@@ -65,16 +65,21 @@ it, edit that slice.
   not motions; integrator studies compare methods (Not done); (c) is Phase 4.
 - **D2. Backend change.** (a) **none: reuse the series already returned**; (b) a denser
   animation series or dense-output endpoint (scientific core, stored-run and contract change,
-  risky); (c) a request field for `n_samples` on the forms. (a) the 400 default samples
-  already exceed the ~480 frames of an 8 s playback (D5); (c) changes stored inputs and every
-  form: Not done, recorded for the author with D9's warning as the evidence.
+  risky); (c) a request field for `n_samples` on the forms. (a) suffices because frames only
+  ever select samples: when the model time advanced per frame (r/f_frame) exceeds the sample
+  spacing, frames **skip** samples (each shown frame is still a computed sample); they never
+  invent one. An 8 s playback of 400 samples has about 480 frames at a nominal 60 Hz, so it can
+  show roughly every sample; a 2 s real-time flight has about 120 frames and skips about 2 of
+  every 3 (observed figures, nominal frame rate). (c) changes stored inputs and every form: Not
+  done, an open note for the author (see "Open notes for the author").
 - **D3. Frames between samples.** (a) **sample-and-hold: the frame shows sample i, the largest
   i with tᵢ ≤ τ, found by binary search, labelled "sample i of N (numerical, solver dense
   output)"**; (b) linear interpolation in the browser, labelled; (c) cubic/Hermite (needs
   velocities the projectile series lack in x/y components). (a) never draws a position the API
-  did not compute, so nothing interpolated can be mistaken for exact; at the default rate the
-  step between frames is at most about one sample. (b) is honest only with a label on every
-  frame and adds an error no check measures.
+  did not compute, so nothing interpolated can be mistaken for exact. Frames may skip samples
+  at high rates or short runs (D2); skipping hides detail, it never misstates a position, and
+  D9 warns when it hides the motion itself. (b) is honest only with a label on every frame and
+  adds an error no check measures.
 - **D4. Shared code and the two-labs rule.** (a) **a Physics-lab component set
   (`lib/animation/timeline.ts`, `components/animation/AnimationPlayer.tsx`, two scenes) used by
   three pages of two model families**; (b) one copy per page; (c) a cross-lab "visualisation
@@ -82,17 +87,23 @@ it, edit that slice.
   as in 2.5's D1 (`numerics/sweep.py`), this plan reads lab-internal sharing as outside that
   rule, and Phase 4 collisions and orbits are the planned next users. (c) would be
   speculative. **Flag for the reviewer**, same as 2.5's; if it disagrees, a stop for the author.
-- **D5. Playback rate.** (a) **a fixed list r ∈ {0.01, 0.02, 0.05, 0.1, 0.2, 0.5, 1, 2, 5, 10,
-  20, 50, 100}× model time per wall second; default 1× ("real time") when the run lasts 2-20 s,
-  else the listed r giving the length nearest 8 s**; (b) "fit to 8 s" always; (c) real time
-  only. (a) keeps the projectile's default flight in real time (a teaching point) and still
-  plays a 1e-3 s or 1e4 s oscillator run; the label always states r. "Real time" is labelled
-  approximate (observed: frame timing).
+- **D5. Playback rate.** (a) **a fixed 1-2-5 list r ∈ {1e-5, 2e-5, 5e-5, ..., 1, 2, 5, ...,
+  1e5}× (model seconds per wall second); default 1× ("real time") when the run lasts 2-20 s,
+  else the listed r nearest in log scale to duration/8 s (minimising |log r − log(D/8)|; a tie
+  takes the slower rate); when even the end of the list leaves a playback outside 4-16 s
+  (D/8 beyond the list's reach), the end rate is used and the label says so ("fastest
+  available rate: plays in … s" / "slowest available rate: plays in … s")**; (b) "fit to 8 s" always; (c) real time only. (a) keeps the projectile's default
+  flight in real time (a teaching point) and plays every oscillator duration up to the schema's 1e6 s (`oscillator/schemas.py:70`)
+  in about 5-13 s (a 1-2-5 step is at most a factor 2.5, so log-nearest is within √2.5); the label always states r. "Real time"
+  is labelled approximate (observed: frame timing). Worked cases (for Slice 1): 0.05 s → 0.005×;
+  100 s → 10×; 1e4 s → 1000×; 1e6 s → 1e5× (plays 10 s); 1e-3 s → 1e-4× (plays 10 s); a
+  synthetic 1e9 s → 1e5×, labelled "fastest available rate: plays in 1e4 s".
 - **D6. Clock.** (a) **anchored: on Play store (wall₀, τ₀); each frame τ = min(τ₀ + r(now −
   wall₀), t_end); a rate change or scrub re-anchors; at t_end it stops (no loop)**; (b) summed
   per-frame Δt. (a) has no drift and hits t_end exactly. A hidden tab jumps forward on return,
   which is true model time. Play at the end restarts from 0.
-- **D7. Scrubbing and keyboard.** (a) **a native range input over sample index 0..N−1 (arrows
+- **D7. Scrubbing and keyboard.** (a) **a native range input over the master track's sample
+  index 0..N_m−1 (D11's master timeline; arrows
   ±1 sample, PageUp/Down ±10%, Home/End built in) with `aria-valuetext` "t = … s, sample i of
   N", plus native Play/Pause, Step back, Step forward and a rate `<select>`**; (b) custom key
   handlers. (a) is accessible without new code; no global shortcuts (they clash with forms).
@@ -102,31 +113,50 @@ it, edit that slice.
   (b) Play allowed but stepped coarsely; (c) ignore. (a) follows WCAG 2.3.3 (motion from
   interaction can be turned off) without losing the content: every sample stays reachable.
   Never autoplay for anyone. The query is read through `matchMedia` and its change event.
-- **D9. Under-resolved motion.** (a) **show a warning when the oscillator series has fewer than
-  8 samples per period, (N − 1)/cycles < 8, saying the picture is not resolved and how to fix it
-  (shorter duration); computed from the response's `cycles`**; (b) refuse to animate; (c)
-  nothing. 8 is a display choice (labelled so), not a theorem: above 2 per period avoids
-  aliasing in principle, 8 keeps sample-and-hold motion readable. The projectile has no period,
-  so no warning there.
+- **D9. Under-resolved motion.** (a) **warn when the oscillator's displayed samples per period
+  S = min((N − 1)/cycles, f_frame·T/r) < 8, with T = duration/cycles (= 2π/max(ω₀, ω), the
+  response's `cycles`, `oscillator/schemas.py:205`), r the current rate and f_frame = 60 Hz,
+  labelled "an assumed nominal frame rate"; recomputed on every rate change; the text says
+  which limit binds and what to change (shorter duration for the series term, a slower rate
+  for the frame term)**; (b) refuse to animate; (c) nothing. The first term is what the series
+  holds; the second is what the screen can show at rate r (frames skip samples, D2). 8 is a
+  display choice (labelled so), not a theorem: above 2 per period avoids aliasing in
+  principle, 8 keeps sample-and-hold motion readable. Example: duration 20 s, ω₀ = 2π, F₀ = 0
+  (20 cycles, T = 1 s): series term 399/20 ≈ 20; at 1× the frame term is 60, no warning; at
+  100× it is 0.6, warning. For an overdamped run T is the 2π/ω₀ time scale, so the warning is
+  conservative there (labelled). The projectile has no period, so no warning there.
 - **D10. Rendering.** (a) **SVG (positions as attributes, testable in jsdom, `<title>` for
   screen readers); React state holds only the index, updated when it changes**; (b) canvas
   (faster, opaque to tests and assistive tech); (c) Plotly frames (heavy per frame, its own
   clock). A few hundred points need no canvas.
 - **D11. Scenes.** Projectile: **equal scales**, ground at y = 0, the full computed path faint,
-  the moving marker solid ("numerical"), a hollow ghost on the reference track (linear: "exact",
-  same grid; quadratic: "vacuum, exact", its own grid, so the drag body holds at landing, labelled
-  "landed", while the vacuum one flies on). Oscillator: a horizontal track, wall, a
+  the moving marker solid ("numerical"), a hollow ghost on the reference track (linear: "exact
+  position at the numerical grid's times", from `x_analytical`/`y_analytical`, so at the last
+  sample the ghost need not be at y = 0; quadratic: "vacuum, exact", on its own grid
+  `vacuum_t`). Oscillator: a horizontal track, wall, a
   **schematic** spring (labelled: "spring drawn schematically; position to scale"), equilibrium
   mark at x = 0, marker at x (numerical) and ghost at x_exact; scale from max |x| of both tracks.
   The player takes **N tracks, each with its own t array** (what Phase 4's bodies need).
-  Alternative: one body only (simpler; loses the exact-versus-numerical teaching point).
+  **Master timeline:** (a) **the master track is the one with the largest t_end (a tie takes
+  the first listed, the numerical track); the slider runs over its sample index and τ is its
+  sample time; every track, the master included, is placed by its own `sampleIndexAt(tₖ, τ)`;
+  a track whose t_end < τ holds its last sample, labelled "landed" (projectile) or "ended"
+  (other scenes)**; (b) the union of all grids (every scrub position a sample of some track;
+  more code, uneven slider steps). (a) keeps every drawn position a sample of its own track and
+  the slider uniform on uniform grids. On the quadratic page the master is the vacuum track
+  (it lasts longer), so End shows t = vacuum flight time with the drag body "landed".
+  **Markers carry `data-x`/`data-y` (model units, m, the series number written with
+  `String(value)`, which round-trips a double exactly) and `data-sample`; tests compare those
+  attributes exactly, never pixels.**
+  Alternative to N tracks: one body only (simpler; loses the exact-versus-numerical point).
 - **D12. Where it appears.** (a) **below the charts in the `visualisation` region, after a
   run; nothing stored, no CSV, no reference-run overlay**; (b) a separate route. (a) keeps one
   page per model; the 1.6 wiring (`frontend/CLAUDE.md`) does not apply (no new model or field).
 
 ## Seams (where tests attach; what each catches and misses)
 1. **Timeline** (`lib/animation/timeline.ts`): `sampleIndexAt(t, τ)`, `clockAt(anchor, now)`,
-   `defaultRate(duration)`, `samplesPerPeriod(n, cycles)`, `fitTransform(bounds, box, equal)`.
+   `defaultRate(duration)`, `masterTimeline(tracks)`, `displayedSamplesPerPeriod(n, cycles, T,
+   r, f_frame)`, `fitTransform(bounds, box, equal)`.
    *Catches* off-by-one, drift, endpoint, rate and aspect errors. *Misses* rendering.
 2. **Player** (`AnimationPlayer`): injected clock and `matchMedia`. *Catches* control, focus,
    reduced-motion and re-anchor bugs. *Misses* real browser timing.
@@ -139,7 +169,7 @@ npm run format:check && npm run typecheck'`. "No backend change" means `git diff
 backend frontend/src/lib/api` is empty. Known red: none (`docs/HANDOFF.md`).
 
 ### Slice 1: the timeline module (risky: decides what the picture claims; `test-writer-risky`, `builder-risky`, 1 `reviewer`)
-D3, D5, D6, D9, D11's transform; pure TypeScript, no React, no DOM.
+D3, D5, D6, D9, D11's master timeline and transform; pure TypeScript, no React, no DOM.
 **Acceptance.**
 - **Test files:** new `frontend/src/lib/animation/timeline.test.ts`.
 - **Commands:** `cd frontend && npx vitest run src/lib/animation/timeline.test.ts`; the lint
@@ -148,10 +178,15 @@ D3, D5, D6, D9, D11's transform; pure TypeScript, no React, no DOM.
   [tᵢ, tᵢ₊₁), 0 for τ < 0 and 3 for τ ≥ 1, and is non-decreasing over 1000 seeded random τ?
   (2) `clockAt` gives τ₀ + r·Δwall exactly for integer-valued inputs, equals t_end (===) past
   the end, and re-anchoring leaves τ continuous? (3) `defaultRate` gives 1 for durations 2 and
-  20, and the listed rate nearest 8 s otherwise (cases 0.05 s, 100 s, 1e4 s worked by hand in
-  the test)? (4) `fitTransform` maps the bounds' corners to the box's corners (within 1e-12
-  relative, the double rounding of one multiply-add) and with `equal` uses one scale on both
-  axes; `samplesPerPeriod(400, 100)` < 8 triggers the warning, `(400, 10)` does not?
+  20 and the D5 worked cases (0.05 s → 0.005, 100 s → 10, 1e4 s → 1000, 1e6 s → 1e5,
+  1e-3 s → 1e-4, each unlabelled; 1e9 s → 1e5 with the "fastest available rate" label), all
+  worked by hand in the test? (4) `masterTimeline` picks the longest track (tie: the first),
+  and on tracks t = [0, 1, 2] and [0, 0.5, 1, 1.5, 2, 2.5, 3] at τ = 3 places the short one at
+  its last sample flagged ended; `fitTransform` maps the bounds' corners to the box's corners
+  (within 1e-12 relative, the double rounding of one multiply-add) and with `equal` uses one
+  scale on both axes? (5) `displayedSamplesPerPeriod(N = 400, cycles = 20, T = 1 s, r, 60 Hz)`
+  is 19.95 at r = 1 (no warning, series term binds) and 0.6 at r = 100 (warning, frame term
+  binds), and (400, 100 cycles, T = 0.2 s, r = 1) warns on the series term (3.99)?
 
 ### Slice 2: the player component (routine: `test-writer`, `builder`)
 D6-D8, D10; `components/animation/AnimationPlayer.tsx` with an injected clock and media query.
@@ -163,8 +198,11 @@ D6-D8, D10; `components/animation/AnimationPlayer.tsx` with an injected clock an
   sample with Play's label back to "Play"? (2) Arrow keys, Home and End on the slider select
   samples i ± 1, 0 and N − 1, and the readout and `aria-valuetext` name that sample's time?
   (3) Under reduced motion Play is disabled with its note, and Step forward still moves one
-  sample? (4) Changing the rate mid-play keeps τ continuous and the rate label reads "real time
-  (approximate)" only at 1×? (5) Nothing plays before the user presses Play?
+  sample? (4) Changing the rate mid-play keeps τ continuous, the rate label reads "real time
+  (approximate)" only at 1×, and the D9 warning appears when the rate is raised from 1× to 100×
+  on the D9 example (20 s, 20 cycles) and disappears when set back? (5) Nothing plays before
+  the user presses Play, and the readout has `aria-live="polite"` while paused and
+  `aria-live="off"` while playing?
 
 ### Slice 3: scenes and the three pages (routine: `test-writer`, `builder`)
 D1, D9, D11, D12; `ProjectileScene.tsx`, `OscillatorScene.tsx`; wiring in `ProjectileLab`,
@@ -177,13 +215,21 @@ D1, D9, D11, D12; `ProjectileScene.tsx`, `OscillatorScene.tsx`; wiring in `Proje
   src/components/ProjectileLab.test.tsx src/components/QuadraticDragLab.test.tsx
   src/components/OscillatorLab.test.tsx`; `cd frontend && CI=1 npx playwright test
   e2e/animation.spec.ts`; "No backend change" (empty diff).
-- **Checks:** (1) On each page, after Run, End on the slider shows t equal to the series' last
-  time (projectiles: the Results "Flight time" to its displayed figures) and the marker at the
-  last sample's coordinates from the response? (2) Quadratic page: past the drag landing the
-  drag marker holds labelled "landed" while the vacuum ghost moves, each on its own grid?
-  (3) The x-y scene's scale is equal on both axes, and the oscillator run with 400 samples over
-  100 cycles shows the D9 warning? (4) With `reducedMotion: "reduce"` Play is disabled on all
-  three pages? (5) The backend diff is empty?
+- **Checks:** (1) After Run and End on the slider, the readout shows t = max t_end over the
+  tracks, and each marker's `data-x`/`data-y` equal (===, as numbers) its track's last sample in
+  the response: **linear page** t = `series.t[-1]`, compared with the Validation table "Analytical vs numerical", row
+  "Flight time", column "Numerical" (`ProjectileResults.tsx:143-170`, to its displayed figures), markers at `x/y_numerical[-1]` and `x/y_analytical[-1]`; **quadratic page**
+  t = `series.vacuum_t[-1]`, compared with the Results table "With and without drag", row
+  "Flight time", column "No drag (exact)" (`QuadraticDragResults.tsx:22,208`), the drag marker
+  at `series.x[-1]`, `series.y[-1]` labelled "landed" (its time `series.t[-1]` matching the
+  Results row "Flight time (numerical)", `:178`; the exact-vertical "Flight time" row at `:29`
+  is not used); **oscillator page** t = `series.t[-1]` equal to the typed Duration, markers at
+  `x[-1]` and `x_exact[-1]`? (2) Quadratic page: at a slider position between the drag landing
+  and the end, the drag marker holds its last sample while the vacuum ghost is at
+  `vacuum_x/y[i]` for that position? (3) The x-y scene uses one scale on both axes? (4)
+  Oscillator page, the D9 example (ω₀ = 2π, F₀ = 0, duration 20 s): no warning at 1×, the
+  warning at 100×; with `reducedMotion: "reduce"` Play is disabled on all three pages? (5) The
+  backend diff is empty?
 
 ### Slice 4: docs, guide, brief and close-out (routine: `builder`)
 `SCIENTIFIC_VALIDATION.md` (new section "Animation (roadmap 2.6)": proved by construction that
@@ -222,6 +268,15 @@ exercises without solutions); `docs/briefs/2.6.md`; `docs/HANDOFF.md`; this plan
   layer (D4c).
 - Collisions and orbits scenes: Phase 4 (they reuse the N-track player); Track A's A2 strip
   stays its own (A2 D11).
+
+## Open notes for the author (not blocking)
+- **`n_samples` on the forms** (D2c): the series default to 400 samples and the forms cannot
+  change it, so a long oscillator run (up to 500 cycles) is under-resolved in the chart and the
+  animation alike; D9 warns, it does not fix. Adding the field changes stored inputs and every
+  form: your call, for a later step.
+- **The two-labs reading** (D4): this plan, like 2.5's D1, treats sharing inside one lab (here a
+  Physics player used by three pages) as outside the "real models from at least two labs" rule.
+  If you read the rule strictly, the player stays local to each page until Phase 4.
 
 ## Genuine stops found
 None, with one flag. Checked: no new dependency (`frontend/package.json`); no backend, schema,
