@@ -4,6 +4,40 @@
  */
 
 export interface paths {
+  "/api/v1/economy/multiplier/info": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Multiplier Info */
+    get: operations["multiplier_info_api_v1_economy_multiplier_info_get"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/economy/multiplier/simulate": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** Simulate Multiplier */
+    post: operations["simulate_multiplier_api_v1_economy_multiplier_simulate_post"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   "/api/v1/economy/solow/info": {
     parameters: {
       query?: never;
@@ -658,6 +692,15 @@ export interface components {
       /** Replay */
       replay: string | null;
     };
+    /** Equation */
+    Equation: {
+      /** Id */
+      id: string;
+      /** Meaning */
+      meaning: string;
+      /** Text */
+      text: string;
+    };
     /** ErrorMetric */
     ErrorMetric: {
       /** Absolute */
@@ -1096,6 +1139,194 @@ export interface components {
        * @description Semantic version of the model's equations and outputs.
        */
       version: string;
+    };
+    /** MultiplierParameters */
+    MultiplierParameters: {
+      /**
+       * Autonomous Consumption
+       * @description C-bar: consumption at zero income.
+       * @default 50
+       */
+      autonomous_consumption?: number;
+      /**
+       * Exports
+       * @description X-bar.
+       * @default 0
+       */
+      exports?: number;
+      /**
+       * Government Spending
+       * @description G-bar.
+       * @default 200
+       */
+      government_spending?: number;
+      /**
+       * Import Propensity
+       * @description m: share of income spent on imports.
+       * @default 0.1
+       */
+      import_propensity?: number;
+      /**
+       * Investment
+       * @description I-bar.
+       * @default 150
+       */
+      investment?: number;
+      /**
+       * Lump Sum Tax
+       * @description T-bar (negative = net transfers).
+       * @default 0
+       */
+      lump_sum_tax?: number;
+      /**
+       * Mpc
+       * @description c: marginal propensity to consume out of disposable income.
+       * @default 0.8
+       */
+      mpc?: number;
+      /**
+       * Tax Rate
+       * @description tau: share of income paid in tax.
+       * @default 0.2
+       */
+      tax_rate?: number;
+    };
+    /**
+     * MultiplierPathResponse
+     * @description One scenario, periods t = 0..H, in model units per period.
+     */
+    MultiplierPathResponse: {
+      /**
+       * Budget Balance
+       * @description tau Y_t + T_t - G_t (positive = surplus).
+       */
+      budget_balance: number[];
+      /** Consumption */
+      consumption: number[];
+      /** Government Spending */
+      government_spending: number[];
+      /** Investment */
+      investment: number[];
+      /**
+       * Net Exports
+       * @description X - M_t.
+       */
+      net_exports: number[];
+      /** Output */
+      output: number[];
+      /**
+       * Tax Revenue
+       * @description tau Y_t + T_t.
+       */
+      tax_revenue: number[];
+    };
+    /** MultiplierRequest */
+    MultiplierRequest: {
+      /**
+       * Horizon
+       * @description Number of periods simulated (t = 0..H).
+       * @default 40
+       */
+      horizon?: number;
+      parameters?: components["schemas"]["MultiplierParameters"];
+      /**
+       * Save Experiment
+       * @default true
+       */
+      save_experiment?: boolean;
+      /** Shocks */
+      shocks?: components["schemas"]["MultiplierShock"][];
+    };
+    /** MultiplierResponse */
+    MultiplierResponse: {
+      /** Assumptions */
+      assumptions: components["schemas"]["Assumption"][];
+      baseline: components["schemas"]["MultiplierPathResponse"];
+      /**
+       * Budget Deviation
+       * @description Scenario minus baseline budget balance, as a difference of the two paths.
+       */
+      budget_deviation: number[];
+      /** Checks */
+      checks: components["schemas"]["ValidationCheck"][];
+      /**
+       * Deviation
+       * @description dY_t, from its own recurrence dY_t = dA_t + b dY_(t-1) with dY_0 = 0.
+       */
+      deviation: number[];
+      /** Equations */
+      equations: components["schemas"]["Equation"][];
+      /** Horizon */
+      horizon: number;
+      /** Illustrative Note */
+      illustrative_note: string;
+      metadata: components["schemas"]["RunMetadata"];
+      /** Method Note */
+      method_note: string;
+      model: components["schemas"]["ModelInfo"];
+      parameters: components["schemas"]["MultiplierParameters"];
+      /** Periods */
+      periods: number[];
+      /**
+       * Rounds
+       * @description The first shock's one-off rounds of spending dA b^j, j = 0..min(H, 30); empty without a shock.
+       */
+      rounds: number[];
+      scenario: components["schemas"]["MultiplierPathResponse"];
+      /** Shocks */
+      shocks: components["schemas"]["MultiplierShock"][];
+      /**
+       * Steady State Output
+       * @description Y* = A / w, the baseline at period 0.
+       */
+      steady_state_output: number;
+      summary: components["schemas"]["MultiplierSummary"];
+      /** Units */
+      units: {
+        [key: string]: string;
+      };
+    };
+    /** MultiplierShock */
+    MultiplierShock: {
+      /**
+       * Kind
+       * @enum {string}
+       */
+      kind: "government_spending" | "lump_sum_tax" | "private_demand";
+      profile: components["schemas"]["ShockProfile"];
+    };
+    /** MultiplierSummary */
+    MultiplierSummary: {
+      /**
+       * Cumulative Multiplier
+       * @description sum dY / sum dG to the horizon; null unless every shock is to spending.
+       */
+      cumulative_multiplier: number | null;
+      /**
+       * Final Deviation
+       * @description dY_H, the response at the horizon.
+       */
+      final_deviation: number;
+      /**
+       * Impact Multiplier
+       * @description dY at the first shock's effective period per unit of that shock alone.
+       */
+      impact_multiplier: number | null;
+      /**
+       * Long Run Deviation
+       * @description dY* from the permanent shocks (closed form); null if none is permanent.
+       */
+      long_run_deviation: number | null;
+      /**
+       * Multiplier
+       * @description k = 1 / w = 1 / (MPS + MPT + MPM).
+       */
+      multiplier: number;
+      /**
+       * Tax Multiplier
+       * @description -c / w: long-run dY per unit of lump-sum tax.
+       */
+      tax_multiplier: number;
     };
     /** NumericSummary */
     NumericSummary: {
@@ -2216,7 +2447,8 @@ export interface components {
         | components["schemas"]["QuadraticAngleSweepResponse"]
         | components["schemas"]["OscillatorResponse"]
         | components["schemas"]["OscillatorIntegratorResponse"]
-        | components["schemas"]["ResonanceSweepResponse"];
+        | components["schemas"]["ResonanceSweepResponse"]
+        | components["schemas"]["MultiplierResponse"];
     };
     /**
      * ReferenceLine
@@ -2571,6 +2803,24 @@ export interface components {
        */
       policy_year?: number;
     };
+    /** ShockProfile */
+    ShockProfile: {
+      /**
+       * Persistence
+       * @description rho: the share of the shock still present next period.
+       */
+      persistence: number;
+      /**
+       * Size
+       * @description Impact of the shock at its start period (model units).
+       */
+      size: number;
+      /**
+       * Start Period
+       * @description First period the shock is present (>= 1).
+       */
+      start_period: number;
+    };
     /** SolowParameters */
     SolowParameters: {
       /**
@@ -2815,6 +3065,59 @@ export interface components {
 }
 export type $defs = Record<string, never>;
 export interface operations {
+  multiplier_info_api_v1_economy_multiplier_info_get: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ModelInfo"];
+        };
+      };
+    };
+  };
+  simulate_multiplier_api_v1_economy_multiplier_simulate_post: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["MultiplierRequest"];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["MultiplierResponse"];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
   solow_info_api_v1_economy_solow_info_get: {
     parameters: {
       query?: never;

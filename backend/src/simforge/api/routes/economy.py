@@ -2,12 +2,22 @@ from __future__ import annotations
 
 from typing import Any
 
+import numpy as np
 from fastapi import APIRouter
 
 from simforge.api.dependencies import Repository
 from simforge.api.runs import ModelEntry, Tolerance, execute
 from simforge.core import formatting as fmt
 from simforge.core.schemas import ModelInfo, RunMetadata
+from simforge.economy.equations import ILLUSTRATIVE_NOTE
+from simforge.economy.multiplier import model as multiplier
+from simforge.economy.multiplier import simulation as msim
+from simforge.economy.multiplier.schemas import (
+    MultiplierPathResponse,
+    MultiplierRequest,
+    MultiplierResponse,
+)
+from simforge.economy.shocks import shock_path
 from simforge.economy.solow import model as solow
 from simforge.economy.solow import simulation as sim
 from simforge.economy.solow.schemas import SolowParameters, SolowRequest, SolowResponse
@@ -105,3 +115,150 @@ def solow_info() -> ModelInfo:
 @router.post("/solow/simulate")
 async def simulate_solow(request: SolowRequest, repo: Repository) -> SolowResponse:
     return await execute(SOLOW, request, repo, save=request.save_experiment)
+
+
+def _paths(p: multiplier.MultiplierPaths) -> MultiplierPathResponse:
+    return MultiplierPathResponse(
+        output=p.output.tolist(),
+        consumption=p.consumption.tolist(),
+        investment=p.investment.tolist(),
+        government_spending=p.government_spending.tolist(),
+        net_exports=p.net_exports.tolist(),
+        tax_revenue=p.tax_revenue.tolist(),
+        budget_balance=p.budget_balance.tolist(),
+    )
+
+
+def _multiplier_response(
+    request: MultiplierRequest, result: multiplier.MultiplierComputation, metadata: RunMetadata
+) -> MultiplierResponse:
+    return MultiplierResponse(
+        model=multiplier.MODEL_INFO,
+        parameters=request.parameters,
+        shocks=request.shocks,
+        horizon=request.horizon,
+        units=multiplier.UNITS,
+        assumptions=multiplier.ASSUMPTIONS,
+        equations=multiplier.EQUATIONS,
+        periods=list(range(request.horizon + 1)),
+        baseline=_paths(result.baseline),
+        scenario=_paths(result.scenario),
+        deviation=result.deviation.tolist(),
+        budget_deviation=(result.scenario.budget_balance - result.baseline.budget_balance).tolist(),
+        steady_state_output=result.steady_state,
+        rounds=result.rounds.tolist(),
+        summary=result.summary,
+        checks=result.checks,
+        method_note=multiplier.METHOD_NOTE,
+        illustrative_note=ILLUSTRATIVE_NOTE,
+        metadata=metadata,
+    )
+
+
+def _gamma(k: int) -> float:
+    return k * _U / (1 - k * _U)
+
+
+def _multiplier_tolerances(inputs: dict[str, Any], summary: dict[str, Any]) -> dict[str, Tolerance]:
+    # Plan D9 and "Tolerances": each value's first-order rounding bound, doubled (two runs on
+    # different CPUs can each be off by up to the bound). A null value is compared exactly.
+    request = MultiplierRequest.model_validate({**inputs, "save_experiment": False})
+    e = multiplier.to_economy(request.parameters)
+    w = msim.withdrawal_rate(e)
+    bound = multiplier.deviation_bound(request)
+    horizon = request.horizon
+    null = Tolerance.exact("Null (no shock of the needed kind): compared exactly.")
+    closed = Tolerance(
+        relative=1e-12,
+        absolute=0.0,
+        reason="A closed form of the inputs (w by a direct sum, gamma_5, then one product and "
+        "one division): a few roundings; 1e-12 relative is the margin (plan D9).",
+    )
+
+    long_run = null
+    if summary["long_run_deviation"] is not None:
+        terms = sum(
+            abs(s.profile.size) * (e.mpc if s.kind == msim.TAX else 1.0) / w
+            for s in request.shocks
+            if s.profile.persistence == 1.0
+        )
+        long_run = Tolerance(
+            relative=0.0,
+            absolute=2 * _gamma(8) * terms,
+            reason="Twice gamma_8 of sum |a/w| (or |c dT/w|) over the permanent shocks: w's "
+            "gamma_5, one product, one division and the sum (plan D9).",
+        )
+
+    impact = null
+    if summary["impact_multiplier"] is not None:
+        impact = Tolerance(
+            relative=2 * _gamma(8),
+            absolute=0.0,
+            reason="dY at the first shock's effective period is its single component (E^D at "
+            "n = 0 is gamma_7 of it), divided by its size (one more rounding); doubled.",
+        )
+
+    cumulative = null
+    paths = [shock_path(s.profile, horizon) for s in request.shocks]
+    spent = abs(float(sum(np.sum(p) for p in paths)))
+    # spent == 0 means the model reports null; a stored number there is compared exactly.
+    if summary["cumulative_multiplier"] is not None and spent > 0:
+        deviation = msim.simulate_deviation(
+            e, [(s.kind, s.profile) for s in request.shocks], horizon
+        )
+        spent_abs = float(sum(np.sum(np.abs(p)) for p in paths))
+        cumulative = Tolerance(
+            relative=2 * (_gamma(horizon + 5) * spent_abs / spent + _U),
+            absolute=2
+            * (float(np.sum(bound)) + _gamma(horizon + 1) * float(np.sum(np.abs(deviation))))
+            / spent,
+            reason="Twice the first-order bound on sum dY / sum dG: sum_t E^D_t plus the sum's "
+            "gamma_(H+1) sum |dY| over |sum dG|, and the spending sum's own rounding "
+            "(gamma_(H+5) relative to sum |dG|) and the division (plan D9).",
+        )
+
+    return {
+        "multiplier": closed,
+        "tax_multiplier": closed,
+        "long_run_deviation": long_run,
+        "impact_multiplier": impact,
+        "cumulative_multiplier": cumulative,
+        "final_deviation": Tolerance(
+            relative=0.0,
+            absolute=2 * float(bound[-1]),
+            reason='Twice the first-order deviation bound E^D_H of the plan\'s "Tolerances" '
+            "(the bound per-run check C3 uses); 0 (exact) when there is no shock.",
+        ),
+    }
+
+
+def _multiplier_headline(s: dict[str, Any]) -> str:
+    long_run = s["long_run_deviation"]
+    tail = "none (no permanent shock)" if long_run is None else fmt.sig(long_run, 4)
+    return f"k {fmt.sig(s['multiplier'], 4)}, long-run ΔY {tail}"
+
+
+MULTIPLIER = ModelEntry(
+    info=multiplier.MODEL_INFO,
+    request_type=MultiplierRequest,
+    compute=multiplier.run,
+    inputs=lambda req, _: req.model_dump(include={"parameters", "shocks", "horizon"}),
+    summary=lambda r: r.summary.model_dump(),
+    respond=_multiplier_response,
+    elapsed_ms=lambda r: r.elapsed_ms,
+    rebuild=lambda inputs, _: MultiplierRequest.model_validate(
+        {**inputs, "save_experiment": False}
+    ),
+    tolerances=_multiplier_tolerances,
+    headline=_multiplier_headline,
+)
+
+
+@router.get("/multiplier/info")
+def multiplier_info() -> ModelInfo:
+    return multiplier.MODEL_INFO
+
+
+@router.post("/multiplier/simulate")
+async def simulate_multiplier(request: MultiplierRequest, repo: Repository) -> MultiplierResponse:
+    return await execute(MULTIPLIER, request, repo, save=request.save_experiment)
