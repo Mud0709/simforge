@@ -606,22 +606,22 @@ is in `CLAUDE.md`).
 - 379-405: Out of scope / Not done
 - 406-415: Genuine stops found
 
-## `docs/plans/ROADMAP_3_1_PLAN.md` (278 lines)
-- 9-20: Scope
-- 21-51: Before deciding
-- 52-111: Decisions
-- 112-125: Reference formulas (derived on paper in slice 1; checked by the reviewers)
-- 126-136: Tolerances (floats against exact rationals; justified, fixed before results are seen)
-- 137-146: Seams (where tests attach; what each catches and misses)
-- 147-257: Slices (test-first with `tdd`)
-  - 155-175: Slice 1: shock paths and the engine (risky: scientific core; `test-writer-risky`, `builder-risky`, 1 `reviewer`)
-  - 176-196: Slice 2: equations, schemas, model and per-run checks (risky: checks, tolerances, limits; `test-writer-risky`, `builder-risky`, 1 `reviewer`)
-  - 197-219: Slice 3: API, registry and contract (risky: inputs and limits; `builder-risky`, `/security-review`)
-  - 220-240: Slice 4: the page (routine: `test-writer`, `builder`)
-  - 241-257: Slice 5: docs, guide, brief and close-out (routine: `builder`)
-- 258-266: Risks
-- 267-272: Out of scope / Not done
-- 273-278: Genuine stops found
+## `docs/plans/ROADMAP_3_1_PLAN.md` (315 lines)
+- 10-21: Scope
+- 22-52: Before deciding
+- 53-117: Decisions
+- 118-136: Reference formulas (derived on paper in slice 1; checked by the reviewers)
+- 137-163: Tolerances (floats against exact rationals; justified, fixed before results are seen)
+- 164-173: Seams (where tests attach; what each catches and misses)
+- 174-286: Slices (test-first with `tdd`)
+  - 182-204: Slice 1: shock paths and the engine (risky: scientific core; `test-writer-risky`, `builder-risky`, 1 `reviewer`)
+  - 205-225: Slice 2: equations, schemas, model and per-run checks (risky: checks, tolerances, limits; `test-writer-risky`, `builder-risky`, 1 `reviewer`)
+  - 226-248: Slice 3: API, registry and contract (risky: inputs and limits; `builder-risky`, `/security-review`)
+  - 249-269: Slice 4: the page (routine: `test-writer`, `builder`)
+  - 270-286: Slice 5: docs, guide, brief and close-out (routine: `builder`)
+- 287-295: Risks
+- 296-309: Out of scope / Not done
+- 310-315: Genuine stops found
 
 ## `docs/plans/TRACK_A_A2_PLAN.md` (503 lines)
 - 15-27: Slice status
