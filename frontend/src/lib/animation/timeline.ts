@@ -11,6 +11,7 @@
  * and i + 1.
  */
 export function sampleIndexAt(t: readonly number[], tau: number): number {
+  if (t.length === 0) throw new RangeError("sampleIndexAt needs a non-empty time grid");
   let lo = 0;
   let hi = t.length - 1;
   while (lo < hi) {
@@ -77,8 +78,10 @@ export function masterTimeline(tracks: readonly { t: readonly number[] }[]): {
   master: number;
   placeAt: (tau: number) => { sample: number; ended: boolean }[];
 } {
-  // Tracks are non-empty series from the API; NaN would only arise from an empty one.
-  const ends = tracks.map(({ t }) => t[t.length - 1] ?? NaN);
+  if (tracks.length === 0 || tracks.some(({ t }) => t.length === 0)) {
+    throw new RangeError("masterTimeline needs at least one track and no empty track");
+  }
+  const ends = tracks.map(({ t }) => t[t.length - 1] as number);
   let master = 0;
   ends.forEach((end, k) => {
     if (end > (ends[master] as number)) master = k;
@@ -108,6 +111,11 @@ export function displayedSamplesPerPeriod(
   rate: number,
   fFrame: number,
 ): { value: number; binding: "series" | "frame"; warn: boolean } {
+  for (const [name, v] of Object.entries({ n, cycles, period, rate, fFrame })) {
+    if (!(v > 0) || !Number.isFinite(v)) {
+      throw new RangeError(`${name} must be a positive finite number, got ${v}`);
+    }
+  }
   const series = (n - 1) / cycles;
   const frame = (fFrame * period) / rate;
   const binding = series <= frame ? "series" : "frame";
@@ -141,6 +149,9 @@ export function fitTransform(
 ): { toX: (x: number) => number; toY: (y: number) => number } {
   const dx = bounds.xMax - bounds.xMin;
   const dy = bounds.yMax - bounds.yMin;
+  if (!(dx > 0) || !(dy > 0) || !Number.isFinite(dx) || !Number.isFinite(dy)) {
+    throw new RangeError(`bounds need a positive finite extent on both axes, got ${dx} x ${dy}`);
+  }
   let sx = box.width / dx;
   let sy = box.height / dy;
   if (equal) sx = sy = Math.min(sx, sy);

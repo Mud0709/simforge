@@ -192,22 +192,23 @@ describe("defaultRate (D5: 1-2-5 list, real time for 2-20 s runs)", () => {
     [20.01, 2],
   ])("duration %s s -> rate %s, unlabelled", (duration, rate) => {
     const result = defaultRate(duration);
-    // List entries may be built as mantissa * power of ten (one rounding), hence 1e-12.
-    expectRelClose(result.rate, rate);
+    // The module parses each rate from a literal such as "5e-3", which is the same double as
+    // the JS literal 0.005, so the worked rates are compared exactly.
+    expect(result.rate).toBe(rate);
     expect(result.label).toBeNull();
   });
 
   it("uses the fastest rate with a label when even 1e5x leaves playback past 16 s", () => {
     // 1e9 s at 1e5x plays in 1e4 s, far outside 4-16 s.
     const result = defaultRate(1e9);
-    expectRelClose(result.rate, 1e5);
-    expect(result.label).toEqual(expect.stringContaining("fastest available rate"));
+    expect(result.rate).toBe(1e5);
+    expect(result.label).toBe("fastest available rate: plays in 10000 s");
   });
 
   it("uses the slowest rate with a label when even 1e-5x leaves playback under 4 s", () => {
     // 1e-6 s at 1e-5x plays in 0.1 s, far below 4 s.
     const result = defaultRate(1e-6);
-    expectRelClose(result.rate, 1e-5);
+    expect(result.rate).toBe(1e-5);
     expect(result.label).toEqual(expect.stringContaining("slowest available rate"));
   });
 
@@ -306,6 +307,43 @@ describe("displayedSamplesPerPeriod (D9: under-resolved motion warning)", () => 
     const s = displayedSamplesPerPeriod(161, 20, 1, 1, 60);
     expect(s.value).toBe(8);
     expect(s.warn).toBe(false);
+  });
+});
+
+describe("input checks (CLAUDE.md: reject non-finite or degenerate input at the boundary)", () => {
+  it("sampleIndexAt rejects an empty grid", () => {
+    expect(() => sampleIndexAt([], 0)).toThrow(RangeError);
+  });
+
+  it("masterTimeline rejects no tracks and any empty track", () => {
+    expect(() => masterTimeline([])).toThrow(RangeError);
+    expect(() => masterTimeline([{ t: [0, 1] }, { t: [] }])).toThrow(RangeError);
+  });
+
+  it.each([
+    ["n", [NaN, 20, 1, 1, 60]],
+    ["n", [0, 20, 1, 1, 60]],
+    ["cycles", [400, 0, 1, 1, 60]],
+    ["cycles", [400, Infinity, 1, 1, 60]],
+    ["period", [400, 20, -1, 1, 60]],
+    ["rate", [400, 20, 1, NaN, 60]],
+    ["fFrame", [400, 20, 1, 1, 0]],
+  ])("displayedSamplesPerPeriod rejects a bad %s (never a silent warn: false)", (_name, args) => {
+    const [n, cycles, period, rate, fFrame] = args as [number, number, number, number, number];
+    expect(() => displayedSamplesPerPeriod(n, cycles, period, rate, fFrame)).toThrow(RangeError);
+  });
+
+  it("fitTransform rejects zero-width and non-finite bounds", () => {
+    const box = { x: 0, y: 0, width: 100, height: 100 };
+    expect(() => fitTransform({ xMin: 1, xMax: 1, yMin: 0, yMax: 1 }, box, false)).toThrow(
+      RangeError,
+    );
+    expect(() => fitTransform({ xMin: 0, xMax: 1, yMin: 2, yMax: 2 }, box, true)).toThrow(
+      RangeError,
+    );
+    expect(() => fitTransform({ xMin: 0, xMax: NaN, yMin: 0, yMax: 1 }, box, false)).toThrow(
+      RangeError,
+    );
   });
 });
 
