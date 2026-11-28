@@ -140,6 +140,9 @@ it, edit that slice.
   over permanent shocks: one division, up to 3 additions; exact when 0); impact gap and price 2γ_6 relative
   (φ̂'s γ_3, the coefficient's 1-2 roundings, one product); final gap and price twice E^x_H and
   E^p_H; a 0 from no shock compared exactly. No work budget: cost O(H·4).
+  (Slice 3:) every rule is derived from the validated stored inputs, never the stored summary
+  (a malformed summary gives a verdict, not a 500); the baseline paths, identically 0 by D2, are
+  not sent (the page draws the zero lines).
 - **D10. Page.** `/economy/ad-as` in `Workspace`: Parameters (η, κ, H, the shock list);
   Visualisation (x_t and p_t against the zero baseline with Δp* dashed; π_t; the AD-AS plane:
   LRAS at x = 0, AD and SRAS at period s_min − 1, s_min and H, and the path of (x_t, p_t));

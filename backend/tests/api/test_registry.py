@@ -125,6 +125,25 @@ CASES: list[tuple[str, str, dict[str, Any], bytes | None]] = [
         },
         None,
     ),
+    (
+        "economy.ad_as",
+        "/api/v1/economy/ad-as/simulate",
+        {
+            "parameters": {"eta": 1.5, "kappa": 0.4},
+            "shocks": [
+                {
+                    "kind": "monetary",
+                    "profile": {"size": 5.0, "start_period": 5, "persistence": 1.0},
+                },
+                {
+                    "kind": "cost_push",
+                    "profile": {"size": 2.0, "start_period": 3, "persistence": 0.5},
+                },
+            ],
+            "horizon": 40,
+        },
+        None,
+    ),
 ]
 
 

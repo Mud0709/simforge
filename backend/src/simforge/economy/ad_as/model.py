@@ -183,6 +183,19 @@ def _path_bound(k: FloatArray, phi: float, s_min: int, extra: int, c0: int, v: f
     return out
 
 
+def path_bounds(request: AdAsRequest) -> tuple[FloatArray, FloatArray]:
+    """The first-order rounding bounds E^x_t and E^p_t on the gap and price paths."""
+    e = to_economy(request.parameters)
+    shocks = _engine_shocks(request)
+    horizon = request.horizon
+    s_min = min((pr.start_period for _, pr in shocks), default=horizon + 1)
+    phi = sim.convergence_factor(e)
+    v = max(1.0, e.eta, e.kappa, e.eta * e.kappa)
+    k_p = np.abs(sim.price_components(e, shocks, horizon)).sum(axis=0)
+    k_x = np.abs(sim.gap_components(e, shocks, horizon)).sum(axis=0)
+    return _path_bound(k_x, phi, s_min, 8, 21, v), _path_bound(k_p, phi, s_min, 7, 13, v)
+
+
 def _ratio(residual: FloatArray, bound: FloatArray) -> tuple[float, int]:
     """max |r_t| / B_t over periods with B_t > 0, and the count of nonzero r_t where B_t = 0."""
     judged = bound > 0
@@ -193,7 +206,8 @@ def _ratio(residual: FloatArray, bound: FloatArray) -> tuple[float, int]:
 def _distance_note(lam: float, shocks: Sequence[sim.Shock], elapsed: int) -> str:
     n = math.ceil(math.log(CONVERGED_SHARE) / math.log(lam))
     note = (
-        f"max(|x_H|, |p_H - Δp*|) in log points. The remaining response decays like λ^n, "
+        f"max(|x_H|, |p_H - Δp*|) in log points. The remaining response decays roughly "
+        f"like λ^n (an estimate), "
         f"λ = max(φ, the largest persistence below 1) = {lam:.4g}: λ^n falls below "
         f"{CONVERGED_SHARE:g} after n = {n} periods from the first shock, about "
         f"{max(0, n - elapsed)} more after the horizon."
@@ -222,10 +236,7 @@ def per_run_checks(
     eta, kappa = e.eta, e.kappa
     phi = sim.convergence_factor(e)
     v = max(1.0, eta, kappa, eta * kappa)
-    k_p = np.abs(sim.price_components(e, shocks, horizon)).sum(axis=0)
-    k_x = np.abs(sim.gap_components(e, shocks, horizon)).sum(axis=0)
-    e_x = _path_bound(k_x, phi, s_min, 8, 21, v)
-    e_p = _path_bound(k_p, phi, s_min, 7, 13, v)
+    e_x, e_p = path_bounds(request)
     dr = _drivers(shocks, horizon)
     n = np.maximum(np.arange(horizon + 1) - s_min, 0)
     live = np.arange(horizon + 1) >= s_min

@@ -534,5 +534,50 @@
    "multiplier": 2.173913043478261,
    "tax_multiplier": -1.7391304347826089
   }
+ },
+ {
+  "environment": {
+   "cpu": "Intel(R) Xeon(R) Processor @ 2.10GHz",
+   "numpy_version": "2.5.4",
+   "platform": "linux-x86_64",
+   "scipy_version": "1.18.1"
+  },
+  "inputs": {
+   "horizon": 40,
+   "parameters": {
+    "eta": 1.5,
+    "kappa": 0.4
+   },
+   "shocks": [
+    {
+     "kind": "monetary",
+     "profile": {
+      "persistence": 1.0,
+      "size": 5.0,
+      "start_period": 5
+     }
+    },
+    {
+     "kind": "cost_push",
+     "profile": {
+      "persistence": 0.5,
+      "size": 2.0,
+      "start_period": 3
+     }
+    }
+   ]
+  },
+  "model_id": "economy.ad_as",
+  "model_version": "1.0.0",
+  "output_digest": "8aa68805fdfcdbdbbf3908c90c69ba3f7e82aaba39a3bac44b656007286cf226",
+  "summary": {
+   "adjustment_half_life": 1.4747698473569486,
+   "convergence_factor": 0.625,
+   "final_output_gap": 7.362273905915929e-08,
+   "final_price_change": 4.999999950918175,
+   "impact_output_gap": 4.6875,
+   "impact_price_change": 1.8750000000000002,
+   "long_run_price_change": 5.0
+  }
  }
 ]
