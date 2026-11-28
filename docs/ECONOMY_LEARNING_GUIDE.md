@@ -792,7 +792,7 @@ the four shares add to 1. By how much does `k` change if `m` doubles, and which 
 
 ### 11.5 Tax changes and the balanced budget **[IB Econ → IB Maths]**
 A change in the lump-sum tax `ΔT` works through consumers: disposable income changes by `−ΔT`, so
-spending changes by `−c·ΔT`, not by `ΔT`. Two differences from spending, both **proved** (R3, R4):
+spending changes by `−c·ΔT`, not by `ΔT`. Two differences from spending (the size is **proved**, R3 and R4; the lag is a model **assumption**):
 - It acts **one period later** in this model (households respond to last period's income).
   A tax cut of 10 at period 5 first raises output in period 6.
 - The **tax multiplier** is smaller: `ΔY* = −c·ΔT/(1 − b)`, and `−c/(1 − b) = −1.739`, against

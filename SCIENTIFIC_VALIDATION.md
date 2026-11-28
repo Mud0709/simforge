@@ -1860,8 +1860,9 @@ A replay on another CPU can differ by the bound on each side, hence twice. A nul
   out, inflation, supply limit, expectations or government debt dynamics.
 - Timing is an assumption (spending and imports follow last period's income; a tax change acts
   one period later). A different timing gives a different build-up, the same long-run k.
-- "ΔG = ΔT" is **ex ante balanced**: at the first period, revenue and spending change together,
-  but the long-run budget moves by `τ(1−c)a/w` (surplus) because the extra income is taxed at τ.
+- "ΔG = ΔT" is **ex ante balanced**: the planned spending and tax changes are equal, but the
+  budget moves at once (at period s output rises by a, so revenue rises by a(1 + τ) and the
+  balance by +τa), and the long-run budget moves by `τ(1−c)a/w` (surplus) because the extra income is taxed at τ.
 - `rounds` (the one-off rounds of spending) and `impact_multiplier` use **the first shock only**;
   with several shocks the other shocks are in `deviation` but not in `rounds`.
 - `b ≥ 0` only (no oscillating rounds); period 0 is always the steady state; no check that
