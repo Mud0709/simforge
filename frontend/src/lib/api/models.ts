@@ -2,6 +2,7 @@ import type {
   AngleSweepResponse,
   IntegratorStudyResponse,
   ModelResponse,
+  MultiplierResponse,
   OscillatorIntegratorResponse,
   OscillatorResponse,
   ProfileResponse,
@@ -23,6 +24,7 @@ export interface ResponseOf {
   "physics.oscillator.integrators": OscillatorIntegratorResponse;
   "physics.oscillator.resonance_sweep": ResonanceSweepResponse;
   "economy.solow": SolowResponse;
+  "economy.multiplier": MultiplierResponse;
   "quant.dataset_profile": ProfileResponse;
 }
 
