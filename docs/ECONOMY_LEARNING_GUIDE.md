@@ -4,8 +4,9 @@
 Lab's models, maths and code well enough to explain and change them.
 
 **What it covers:** the Solow growth model (`economy.solow` v1.0.0), the first Economy Lab
-model. Every number in a worked example was computed by running the code; every quoted code
-excerpt is checked against the real file by a script.
+model (Parts 0-10), and the Keynesian dynamic multiplier (`economy.multiplier` v1.0.0, Part 11).
+Every number in a worked example was computed by running the code; every quoted code excerpt is
+checked against the real file by a script.
 
 **Companion guide:** [LEARNING_GUIDE.md](LEARNING_GUIDE.md) covers the Physics Lab and the
 shared engineering (floating-point numbers, tests as evidence, how a request travels through
@@ -27,7 +28,7 @@ the app). This guide links to it instead of repeating it.
 - **Second pass (deeper):** Parts 7-9: numerical methods, the code and the tests.
 
 Each part ends with a **checkpoint**: one or two questions to answer *before* moving on.
-Exercises are in Part 10. No solutions are printed, on purpose: send me your working and I'll
+Exercises are in Part 10 (Solow) and 11.10 (multiplier; it can be read after Part 1, and 11.7 refers back to Part 7). No solutions are printed, on purpose: send me your working and I'll
 give feedback.
 
 ### Contents
@@ -42,6 +43,7 @@ give feedback.
 - [Part 8 — The code, piece by piece](#part-8--the-code-piece-by-piece)
 - [Part 9 — Proofs, tests and evidence](#part-9--proofs-tests-and-evidence)
 - [Part 10 — Exercises and learning plan](#part-10--exercises-and-learning-plan)
+- [Part 11 — The Keynesian multiplier](#part-11--the-keynesian-multiplier)
 - [Appendix — Symbol table](#appendix--symbol-table)
 
 ---
@@ -669,6 +671,256 @@ still pass?
 | 2 | Parts 3-4 | Checkpoints 3-4, Exercises E2 and E3 | derive k*, ρ and the half-life, and explain why ρ doesn't depend on s |
 | 3 | Parts 5-6 | Checkpoints 5-6, Exercises E4 and E5 | explain the consumption dip and the golden rule to someone else |
 | 4 | Parts 7-9 | Checkpoints 7-8, Exercises E6 and E7 | say which claims are proved, tested or only observed |
+
+---
+
+## Part 11 — The Keynesian multiplier
+
+Open `/economy/multiplier`. The government raises its spending by 10 in period 5 and keeps it
+there. Output does not rise by 10: it rises by 10, then 15.4, then 18.3, and settles near 21.7.
+This Part explains why, with the model `economy.multiplier` v1.0.0. Everything is in **model
+units**: the numbers show how a mechanism works, not what any real economy would do (the page
+says so under "illustrative model output"). Symbols here: `c` is the marginal propensity to
+consume out of *disposable* income (in Parts 2-6, `c` meant consumption per worker; the two never
+meet); `τ` the income-tax rate; `m` the import propensity.
+
+### 11.1 The story: money going round **[IB Econ]**
+Suppose the government pays a builder 10. That 10 is someone's income. The builder spends part of
+it at home, and that part becomes another person's income, who spends part of *that*, and so on.
+Each round is smaller than the one before, because some of every extra unit of income **leaks
+out**: it is **saved** (not spent), **taxed** (paid to the government) or **spent on imports**
+(income for a foreign firm, not a domestic one).
+
+What is left to be spent at home is a fraction `b` of the income (for the defaults, 0.54). The
+rounds are `10, 10b, 10b², …`, a geometric series. Its total is `10/(1 − b)`. That is the
+**multiplier**: `k = 1/(1 − b)`, here 1/0.46 = 2.17, so +10 of spending ends up as about +21.7
+of output. A **leakage** is anything that stops income being re-spent at home; the bigger the
+leakages, the smaller the multiplier.
+
+### 11.2 The model, with its timing **[IB Maths]**
+Time is in periods (period 0 is the starting steady state; shocks start at period 1 or later).
+Spending on domestic output is the sum of four things:
+
+`Y_t = C_t + I_t + G_t + X − M_t`  (E1)
+
+Households spend out of **last** period's income: that is the "lag" and it is an **assumption**
+(a different lag would change the build-up, not the final multiplier).
+
+`C_t = C̄ + c[(1 − τ)Y_{t−1} − T_{t−1}]`  (E2),  `M_t = m·Y_{t−1}`  (E3)
+
+`(1 − τ)Y − T` is disposable income: income after income tax `τY` and a fixed (lump-sum) tax `T`.
+Put E2 and E3 into E1 and collect everything that does not depend on income into
+`A_t = C̄ + I_t + G_t + X − c·T_{t−1}` ("autonomous spending"). Then
+
+`Y_t = A_t + b·Y_{t−1}`,  with `b = c(1 − τ) − m`  (E4)
+
+which is the sequence idea of Part 1.4 again: a rule that turns one value into the next. If
+`A` stays fixed, the output that repeats itself (a fixed point) solves `Y = A + bY`, so
+
+`Y* = A/(1 − b)`  (E5)
+
+The page's inputs are limited so that `b ≥ 0` (imports cannot exceed induced spending) and
+`c ≤ 0.95`, which keeps `1 − b ≥ 0.05` and the multiplier at most 20. **Labelled: proved** that
+`Y*` is the only fixed point and that the gap to it shrinks by `b` each period
+(`SCIENTIFIC_VALIDATION.md`, R1).
+
+### 11.3 Round by round, with the default numbers **[IB Maths]**
+Defaults: `c = 0.8`, `τ = 0.2`, `m = 0.1`, so `b = 0.8×0.8 − 0.1 = 0.54`. Baseline output
+`Y* = 869.57`. A permanent +10 of government spending from period 5. The response `ΔY` is the
+extra output compared with no shock, and it obeys its own version of E4:
+
+`ΔY_t = ΔA_t + b·ΔY_{t−1}`, starting from `ΔY = 0`.
+
+| Period | New spending `ΔA` | Carried over `b·ΔY_{t−1}` | `ΔY` |
+|---|---|---|---|
+| 4 | 0 | 0 | 0 |
+| 5 | 10 | 0 | 10 |
+| 6 | 10 | 0.54 × 10 = 5.4 | 15.4 |
+| 7 | 10 | 0.54 × 15.4 = 8.316 | 18.316 |
+| 8 | 10 | 0.54 × 18.316 = 9.891 | 19.891 |
+| ∞ | 10 | | 10/0.46 = 21.739 |
+
+(These values were computed by running the code; the page shows them too.) Two readings of
+the same numbers. **The build-up:** the first period's effect is the **impact multiplier**, 1
+for a spending change (the spending itself, no rounds yet); the effect grows towards `k`.
+**The rounds:** if the spending were a **one-off** (persistence 0), the chart "rounds of
+spending" shows `10, 5.4, 2.916, 1.575, 0.850, …`, each `b` times the one before; adding them
+up gives `ΔY` for the permanent case. The page's "persistence" `ρ` is the share of the shock
+still present next period: 0 is one-off, 1 is permanent, in between it fades.
+
+After `n` periods the permanent gap to the long-run value is `b^n` of the original: with
+`b = 0.54`, about 0.54^36 = 2.3e-10 by period 40. With `b` near 0.95, 400 periods still leave
+about 1e-9. That is why the validation table reports the distance as information, not a
+pass or fail.
+
+**Checkpoint 11.A.** Without the page: for `b = 0.5`, a one-off spending of 8, what are the
+first four rounds and their sum after infinitely many rounds? Why must `b < 1` for the sum
+to exist?
+
+### 11.4 Leakages and the IB formula **[IB Econ]**
+The IB formula for the multiplier is `1/(MPS + MPT + MPM)`: one over the sum of the marginal
+propensities to save, to be taxed and to import (the extension noted in
+`docs/IB_FOUNDATIONS.md`, HL only; the app only claims the algebra below). In SimForge these are
+shares of **national income** (an extra unit of income Y):
+
+| Leakage | Share of an extra unit of income | Default |
+|---|---|---|
+| saved `MPS` | `(1 − c)(1 − τ)`: of what is left after tax, the part not consumed | 0.2 × 0.8 = 0.16 |
+| taxed `MPT` | `τ` | 0.20 |
+| imported `MPM` | `m` | 0.10 |
+| **re-spent at home** | `b = c(1 − τ) − m` | 0.54 |
+
+The four shares add to exactly 1: `MPS + MPT + MPM + b = 1` (**proved**, R2: expand
+`(1 − c)(1 − τ) + τ + m + c(1 − τ) − m`). Hence `1 − b = MPS + MPT + MPM = 0.46`, and
+`k = 1/(1 − b) = 1/(MPS + MPT + MPM) = 2.17`. Note the trap: `c` is a share of *disposable*
+income, so `1/(1 − c)` is **not** this multiplier unless `τ = m = 0`. With `τ = m = 0`, `MPS = 1 − c`
+and the formula collapses to the textbook `1/(1 − c) = 1/MPS`. With `c = 0.8` that would be 5,
+more than twice the 2.17 above: taxes and imports halve the effect.
+
+The code adds the three leakages directly instead of computing `1 − b`, because when `b` is close
+to 1 the subtraction loses digits (the same lesson as `λ` in Part 7.2).
+
+<!-- src: backend/src/simforge/economy/multiplier/simulation.py:54-56 -->
+```python
+def withdrawal_rate(e: MultiplierEconomy) -> float:
+    """w = 1 - b = MPS + MPT + MPM, by the direct sum (no cancellation)."""
+    return (1.0 - e.mpc) * (1.0 - e.tax_rate) + e.tax_rate + e.import_propensity
+```
+
+**Checkpoint 11.B.** `c = 0.9`, `τ = 0.1`, `m = 0.05`. Find MPS, MPT, MPM, `b` and `k`. Check that
+the four shares add to 1. By how much does `k` change if `m` doubles, and which way?
+
+### 11.5 Tax changes and the balanced budget **[IB Econ → IB Maths]**
+A change in the lump-sum tax `ΔT` works through consumers: disposable income changes by `−ΔT`, so
+spending changes by `−c·ΔT`, not by `ΔT`. Two differences from spending, both **proved** (R3, R4):
+- It acts **one period later** in this model (households respond to last period's income).
+  A tax cut of 10 at period 5 first raises output in period 6.
+- The **tax multiplier** is smaller: `ΔY* = −c·ΔT/(1 − b)`, and `−c/(1 − b) = −1.739`, against
+  `+2.174` for spending. Only the share `c` of the 10 is spent; the rest is saved.
+
+**A balanced-budget change:** raise spending by `a` and taxes by `a`. Spending adds `a`
+to `A`, taxes remove `c·a`: net `(1 − c)a`, so `ΔY* = (1 − c)a/(1 − b)` (**proved**, R5). Only when
+`τ = m = 0` does `1 − b = 1 − c` and the result become exactly `a`: a "balanced-budget multiplier of
+1" (the Haavelmo result). With the defaults it is `0.2 × 10/0.46 = 4.35`, not 10. (**Observed:**
+a run with both shocks at H = 400 gave 4.3478.) A rise of both is "balanced" only *ex ante*: the
+government plans equal changes, but extra income brings extra tax receipts, see 11.6.
+
+**Checkpoint 11.C.** Why does a tax cut of 10 add less to output than a spending rise of 10?
+In what units is each multiplier, and why does the sign differ?
+
+### 11.6 What does the spending cost? **[IB Econ]**
+The page also plots the **budget balance**: `τY_t + T_t − G_t`, tax revenue minus spending (positive
+is a surplus). More output means more tax revenue, so a rise in spending partly pays for itself.
+Long run (permanent `ΔG = a`): `Δbalance* = τa/(1 − b) − a` (**proved**, R6). With the defaults
+`0.2 × 10/0.46 − 10 = −5.65`: of the 10, about 4.35 (a share `τ/(1 − b) = 43%`) comes back as taxes
+and the net cost is 5.65. (**Observed**: a run at H = 40 gave −5.652.) It is always less than the full
+cost when `(1 − c)(1 − τ) + m > 0`. In the balanced-budget case of 11.5 the long-run balance
+*improves* by `τ(1 − c)a/(1 − b) = 0.87`. So "balanced" there means only ex ante.
+
+What this leaves out (so do not read it as a forecast): no interest on debt, no effect of
+borrowing on interest rates (crowding out arrives with the New Keynesian model, roadmap 3.3),
+and no response of private spending to expected taxes.
+
+**Checkpoint 11.D.** If `τ = 0`, what does the formula say about the long-run balance after a
+permanent rise in spending? Does that match your intuition?
+
+### 11.7 Deviations versus differences of levels **[Beyond IB]**
+Two ways to get the extra output from the shock:
+1. **The difference:** run the economy twice (with and without the shock) and subtract.
+2. **The deviation's own rule:** run `ΔY_t = ΔA_t + b ΔY_{t−1}` from 0, as in 11.3.
+
+On paper they are the same (**proved**: the model is linear in the shocks, R7). In a computer
+they are not. Output is about 870 and each stored number is off by up to about 870 × 1.1e-16 ≈
+1e-13 (Part 7.1). A shock whose true effect is 1e-6 would be measured by the subtraction with
+only about 7 correct digits (a rough estimate); the second way never subtracts, so it keeps
+full precision. This is **catastrophic cancellation** again (Part 7.2). SimForge reports the
+second as the response, and keeps the subtraction as a **check** (`deviation_consistency`): the two
+must agree within a bound derived from the rounding model.
+
+<!-- src: backend/src/simforge/economy/multiplier/simulation.py:91-96 -->
+```python
+def _recur(a: FloatArray, b: float, y0: float) -> FloatArray:
+    y = np.empty_like(a)
+    y[0] = y0
+    for t in range(1, len(a)):
+        y[t] = a[t] + b * y[t - 1]
+    return y
+```
+
+<!-- src: backend/src/simforge/economy/multiplier/simulation.py:105-108 -->
+```python
+def simulate_deviation(e: MultiplierEconomy, shocks: Sequence[Shock], horizon: int) -> FloatArray:
+    """dY_0..dY_H by dY_t = dA_t + b dY_{t-1} from dY = 0."""
+    da = _delta_autonomous(e, shocks, horizon)
+    return _recur(da, spending_propensity(e), float(da[0]))
+```
+
+The same function `_recur` makes the level path (`simulate_levels`, starting at `Y*`) and the
+deviation (starting at 0): one recurrence, two inputs. Shocks are plain data too: a size, a
+start period and a persistence, turned into a path by repeated multiplication by `ρ`
+(`economy/shocks.py:27-34`), and the equations E1-E6 you read on the page are sent by the server
+(`economy/equations.py`), not typed into the page.
+
+### 11.8 What is proved, tested and observed **[Beyond IB]**
+- **Proved on paper** (`SCIENTIFIC_VALIDATION.md`, `economy.multiplier`): the fixed point and its
+  convergence (R1), the leakage identity (R2), the closed form of `ΔY` after a shock that fades
+  by `ρ` (R3), the long-run effects (R4), the balanced-budget result (R5), the long-run budget
+  (R6), adding shocks (R7).
+- **Tested:** the code against *exact fractions* (the same inputs as exact rationals, so only
+  the code's rounding is measured), on 44 combinations of parameters and shocks; the closed
+  forms against exact iteration; **three planted mistakes** (leaving out `m`, an unlagged tax,
+  a shock one period late) that the test helper must reject.
+- **Per run, five checks** (the Validation table): same paths before the first effect (an exact
+  identity), the steady-state residual, the response against the difference of levels, the
+  identity `Y = C + I + G + X − M`, and the distance from the long-run value (information
+  only). The thresholds come from counting roundings, twice the count.
+- **Observed**, on one machine: with the defaults the checks sit far below their thresholds
+  (for example, the difference check reads 0.023 against a limit of 2).
+- **Limits.** Demand sets output (spare capacity), prices and interest rates are fixed, shocks are
+  not anticipated, and the first shock only is drawn in "rounds of spending". Timing is a modelling
+  choice. Output is illustrative, never a forecast.
+
+### 11.9 Checkpoints (answers to yourself first)
+1. In your own words: why is the second round smaller than the first, and what are the three
+   places the missing income goes?
+2. The impact multiplier of a spending shock is 1. What is it for a tax shock (the code divides
+   the first effect by the shock's size), and why is it not 1? (Hint: how much of `ΔT` is spent?)
+3. What would have to be true for the balanced-budget multiplier to equal exactly 1?
+4. A friend says "the multiplier is 1/(1 − MPC)". What are they assuming, and what does the
+   page show if they are wrong?
+5. Which of the checks on the page compares the code with a closed form, and which only
+   compares it with itself?
+
+### 11.10 Exercises (no solutions printed: send me your working)
+**Exercise M1: by hand [IB Maths].** With `c = 0.75`, `τ = 0.2`, `m = 0.05` find `b` and `k`; then
+find `ΔY` for periods 5 to 9 after a permanent +20 of spending at period 5. Check on the page.
+
+**Exercise M2: sum the rounds [IB Maths: series].** Show that `10 + 10b + 10b² + …` equals
+`10/(1 − b)`, and for `b = 0.54` find how many rounds are needed to get within 1% of the total.
+Compare with the chart.
+
+**Exercise M3: the tax multiplier [IB Econ].** Find the tax cut that gives the same long-run `ΔY*`
+as a spending rise of 10 at the defaults. What does it cost the budget in the long run, compared
+with the spending rise?
+
+**Exercise M4: a persistence experiment [IB Econ + IB Maths].** Set persistence 0.5 for a +10
+spending shock. Work out `ΔY` for the first three periods by hand using the recurrence, and
+explain why `ΔY` rises, peaks and falls back. Check the peak on the page.
+
+**Exercise M5: leakages [IB Econ].** Find parameters that give a multiplier of exactly 2 and
+exactly 5. For each, list MPS, MPT and MPM. Which leakage would a government find easiest to
+change, and what does that do to the budget balance?
+
+**Exercise M6 (coding): break it on purpose.** In a scratch copy (do not commit), delete the
+`- e.mpc * e.lump_sum_tax` term from `_baseline_autonomous` or change the tax lag in
+`_delta_autonomous`. Run `uv run pytest tests/economy -q`. Which tests fail, and which checks
+on the page would notice? Which kinds of mistake would the page's checks *not* notice?
+
+| Session | Read | Do | You're ready to move on when you can… |
+|---|---|---|---|
+| 1 | 11.1-11.3 | Checkpoint 11.A, Exercises M1-M2 | produce the rounds table for any `c`, `τ`, `m` |
+| 2 | 11.4-11.6 | Checkpoints 11.B-11.D, Exercises M3-M5 | explain the three multipliers and the budget cost |
+| 3 | 11.7-11.8 | Checkpoints 1-5 of 11.9, Exercise M6 | say which claims are proved, tested or observed |
 
 ---
 
