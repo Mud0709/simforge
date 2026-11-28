@@ -16,6 +16,7 @@ import {
   toQuadraticDragParameters,
 } from "@/lib/projectile/quadraticFields";
 import { NumberField } from "./NumberField";
+import { ProjectileScene } from "./animation/ProjectileScene";
 import { QuadraticAngleSweepPanel, QuadraticSweepValidation } from "./QuadraticAngleSweepPanel";
 import {
   QuadraticDragAssumptions,
@@ -178,7 +179,22 @@ export function QuadraticDragLab() {
         )
       }
       visualisation={
-        result && <QuadraticDragCharts result={result} reference={referenceRun.response} />
+        result && (
+          <>
+            <QuadraticDragCharts result={result} reference={referenceRun.response} />
+            <h3>Animation</h3>
+            <ProjectileScene
+              key={result.metadata.run_id}
+              t={result.series.t}
+              x={result.series.x}
+              y={result.series.y}
+              refT={result.series.vacuum_t}
+              refX={result.series.vacuum_x}
+              refY={result.series.vacuum_y}
+              referenceLabel="Vacuum, exact"
+            />
+          </>
+        )
       }
       results={
         result && (

@@ -589,3 +589,16 @@ describe("QuadraticDragLab: the launch-angle sweep", () => {
     ).not.toBeInTheDocument();
   });
 });
+
+describe("QuadraticDragLab: the animation (roadmap 2.6)", () => {
+  it("shows the player and the scene in Visualisation after a run, with the vacuum ghost", async () => {
+    render(<QuadraticDragLab />);
+    expect(region("Visualisation").queryByRole("button", { name: "Play" })).not.toBeInTheDocument();
+    await run();
+    expect(region("Visualisation").getByRole("button", { name: "Play" })).toBeEnabled();
+    expect(region("Visualisation").getByTestId("marker-numerical")).toBeInTheDocument();
+    expect(region("Visualisation").getByTestId("label-reference")).toHaveTextContent(
+      "Vacuum, exact",
+    );
+  });
+});
