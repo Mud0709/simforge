@@ -4,6 +4,40 @@
  */
 
 export interface paths {
+  "/api/v1/economy/ad-as/info": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Ad As Info */
+    get: operations["ad_as_info_api_v1_economy_ad_as_info_get"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/economy/ad-as/simulate": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** Simulate Ad As */
+    post: operations["simulate_ad_as_api_v1_economy_ad_as_simulate_post"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   "/api/v1/economy/multiplier/info": {
     parameters: {
       query?: never;
@@ -375,6 +409,137 @@ export interface paths {
 export type webhooks = Record<string, never>;
 export interface components {
   schemas: {
+    /** AdAsParameters */
+    AdAsParameters: {
+      /**
+       * Eta
+       * @description eta: AD slope in real balances (1 = the quantity equation).
+       * @default 1
+       */
+      eta?: number;
+      /**
+       * Kappa
+       * @description kappa: SRAS slope, the price rise per log point of output gap (0.5 is illustrative).
+       * @default 0.5
+       */
+      kappa?: number;
+    };
+    /** AdAsRequest */
+    AdAsRequest: {
+      /**
+       * Horizon
+       * @description Number of periods simulated (t = 0..H).
+       * @default 40
+       */
+      horizon?: number;
+      parameters?: components["schemas"]["AdAsParameters"];
+      /**
+       * Save Experiment
+       * @default true
+       */
+      save_experiment?: boolean;
+      /** Shocks */
+      shocks?: components["schemas"]["AdAsShock"][];
+    };
+    /** AdAsResponse */
+    AdAsResponse: {
+      /**
+       * Ad Position
+       * @description p*_t = m_t + d_t / eta: the price at potential on period t's AD curve.
+       */
+      ad_position: number[];
+      /** Assumptions */
+      assumptions: components["schemas"]["Assumption"][];
+      /** Checks */
+      checks: components["schemas"]["ValidationCheck"][];
+      /** Equations */
+      equations: components["schemas"]["Equation"][];
+      /** Horizon */
+      horizon: number;
+      /** Illustrative Note */
+      illustrative_note: string;
+      /**
+       * Inflation
+       * @description pi_t = p_t - p_(t-1) (one rounding); 0 at t = 0.
+       */
+      inflation: number[];
+      metadata: components["schemas"]["RunMetadata"];
+      /** Method Note */
+      method_note: string;
+      model: components["schemas"]["ModelInfo"];
+      /**
+       * Output Gap
+       * @description x_t from its own contracting recurrence (D5); the baseline is x = 0 (LRAS).
+       */
+      output_gap: number[];
+      parameters: components["schemas"]["AdAsParameters"];
+      /** Periods */
+      periods: number[];
+      /**
+       * Price
+       * @description p_t from its own contracting recurrence (D5); the baseline is p = 0.
+       */
+      price: number[];
+      /** Shocks */
+      shocks: components["schemas"]["AdAsShock"][];
+      /**
+       * Sras Position
+       * @description p_(t-1) + s_t: the price at potential on period t's SRAS curve; 0 at t = 0.
+       */
+      sras_position: number[];
+      summary: components["schemas"]["AdAsSummary"];
+      /** Units */
+      units: {
+        [key: string]: string;
+      };
+    };
+    /** AdAsShock */
+    AdAsShock: {
+      /**
+       * Kind
+       * @enum {string}
+       */
+      kind: "demand" | "fiscal" | "monetary" | "cost_push";
+      profile: components["schemas"]["ShockProfile"];
+    };
+    /** AdAsSummary */
+    AdAsSummary: {
+      /**
+       * Adjustment Half Life
+       * @description ln 2 / ln(1 + eta kappa) periods: a property of the adjustment mechanism, not of this run's response, which decays at the slower of phi and the shocks' persistence.
+       */
+      adjustment_half_life: number;
+      /**
+       * Convergence Factor
+       * @description phi = 1 / (1 + eta kappa): a property of the adjustment mechanism (the share of a gap left after one period as expectations catch up), not of this run's response, which decays at the slower of phi and the shocks' persistence.
+       */
+      convergence_factor: number;
+      /**
+       * Final Output Gap
+       * @description x_H, the output gap at the horizon.
+       */
+      final_output_gap: number;
+      /**
+       * Final Price Change
+       * @description p_H, the price level at the horizon.
+       */
+      final_price_change: number;
+      /**
+       * Impact Output Gap
+       * @description x at the first-listed shock's start period for that shock alone (closed form), in log points; 0 without a shock.
+       */
+      impact_output_gap: number;
+      /**
+       * Impact Price Change
+       * @description p at the first-listed shock's start period for that shock alone (closed form), in log points; 0 without a shock.
+       */
+      impact_price_change: number;
+      /**
+       * Long Run Price Change
+       * @description Dp* = sum of Dm and Dd / eta over the permanent shocks (closed form), in log points; 0 when every shock is temporary (prices return to the start).
+       */
+      long_run_price_change: number;
+    };
     /** AnalyticalResult */
     AnalyticalResult: {
       /**
@@ -2448,7 +2613,8 @@ export interface components {
         | components["schemas"]["OscillatorResponse"]
         | components["schemas"]["OscillatorIntegratorResponse"]
         | components["schemas"]["ResonanceSweepResponse"]
-        | components["schemas"]["MultiplierResponse"];
+        | components["schemas"]["MultiplierResponse"]
+        | components["schemas"]["AdAsResponse"];
     };
     /**
      * ReferenceLine
@@ -3065,6 +3231,59 @@ export interface components {
 }
 export type $defs = Record<string, never>;
 export interface operations {
+  ad_as_info_api_v1_economy_ad_as_info_get: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ModelInfo"];
+        };
+      };
+    };
+  };
+  simulate_ad_as_api_v1_economy_ad_as_simulate_post: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["AdAsRequest"];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["AdAsResponse"];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
   multiplier_info_api_v1_economy_multiplier_info_get: {
     parameters: {
       query?: never;

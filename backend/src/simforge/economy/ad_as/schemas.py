@@ -12,7 +12,8 @@ from typing import Literal, Self
 
 from pydantic import Field, model_validator
 
-from simforge.core.schemas import StrictModel
+from simforge.core.schemas import Assumption, ModelInfo, RunMetadata, StrictModel, ValidationCheck
+from simforge.economy.equations import Equation
 from simforge.economy.shocks import ShockProfile
 
 MAX_SHOCKS = 4
@@ -55,7 +56,7 @@ class AdAsShock(StrictModel):
         rho = self.profile.persistence
         if self.kind == "cost_push" and rho > MAX_COST_PUSH_PERSISTENCE:
             raise ValueError(
-                f"cost-push persistence {rho:.7g} is above the cap {MAX_COST_PUSH_PERSISTENCE}: "
+                f"cost-push persistence {rho!r} is above the cap {MAX_COST_PUSH_PERSISTENCE}: "
                 "each period of a cost-push shock adds to inflation, so output would take too "
                 f"long (forever at 1) to return to potential; use at most "
                 f"{MAX_COST_PUSH_PERSISTENCE}"
@@ -112,3 +113,32 @@ class AdAsSummary(StrictModel):
     )
     final_output_gap: float = Field(description="x_H, the output gap at the horizon.")
     final_price_change: float = Field(description="p_H, the price level at the horizon.")
+
+
+class AdAsResponse(StrictModel):
+    model: ModelInfo
+    parameters: AdAsParameters
+    shocks: list[AdAsShock]
+    horizon: int
+    units: dict[str, str]
+    assumptions: list[Assumption]
+    equations: list[Equation]
+    periods: list[int]
+    output_gap: list[float] = Field(
+        description="x_t from its own contracting recurrence (D5); the baseline is x = 0 (LRAS)."
+    )
+    price: list[float] = Field(
+        description="p_t from its own contracting recurrence (D5); the baseline is p = 0."
+    )
+    inflation: list[float] = Field(description="pi_t = p_t - p_(t-1) (one rounding); 0 at t = 0.")
+    ad_position: list[float] = Field(
+        description="p*_t = m_t + d_t / eta: the price at potential on period t's AD curve."
+    )
+    sras_position: list[float] = Field(
+        description="p_(t-1) + s_t: the price at potential on period t's SRAS curve; 0 at t = 0."
+    )
+    summary: AdAsSummary
+    checks: list[ValidationCheck]
+    method_note: str
+    illustrative_note: str
+    metadata: RunMetadata
