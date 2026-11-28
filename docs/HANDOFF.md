@@ -1,4 +1,4 @@
-Last updated: 60f4b1d 2026-11-23 (A2 parked; 2.5 PR next)
+Last updated: 2.6 build 2026-11-28 (draft PR #31; Phase 2 complete on merge)
 Working branch: claude/laughing-brahmagupta-50jkiy
 <!-- Overwrite after each meaningful task (skill simforge-status). Keep these headings: the
 start hook prints "Next action" and "Open decisions"; the fresh-session autopilot reads
@@ -9,24 +9,26 @@ other branch is warned by the start brief and shown this file from origin/<worki
 # SimForge handoff
 
 ## Next action
-**A2 parked (2026-11-23); Track B continues.** Sitting 0's stubs and red tests are reverted in 60f4b1d (`git revert 60f4b1d` restores them); the A2 plan, coding guide and pairing brief stay. 2.5 (Generic sweeps) is built, reviewed and fixed; a chat session runs the full check and opens its PR, which the author asked to merge once CI is green. After the merge the autopilot continues with the learning-log draft, then 2.6 (Animation).
-Known red: none
+**Review and merge PR #31 (roadmap 2.6, Animation): Phase 2 is then complete.** It was built in a chat session on its own branch (`claude/project-thread-onns1h`) on 2026-11-28, with the autopilot paused until it merges. After the merge, re-enable the autopilot; its first tick writes the learning-log draft for PR #28 and #31. Phase 3 is planned in PR #30 by another thread, which may build 3.1 next; the autopilot is not authorised for Phase 3 until you say so.
+Known red: none (the Next.js security notice still stops the first `next build`; a retry passes).
 
 ## Open decisions
-- **2.5 review leftovers (not blocking):** D9 note (Δω > γ) not built, recorded as a deviation (default grid is Δω/γ = 1.45); D13 SweepPanel not generalised (not in the roadmap: schedule or accept); two wall-clock budget tests fail under load (make deterministic?); clamp per-run evaluations to the remaining budget; worth-doing list in the journal.
-- **2.5 plan, your call (not blocking):** D1/D5 treat `numerics/` and `physics/sweep_checks.py` as exempt from CLAUDE.md's "two labs" rule (as 2.4 did); the simulated resonance curve is the second user (a 2.3-plan suggestion). Confirm or redirect before the build tick if you disagree.
-- **A2 parked (2026-11-23):** Resume it by saying so: the next chat restores sitting 0 (`git revert 60f4b1d`) on a branch of its own, so it never blocks Track B again. Not blocking.
-- **Learning-log drafts for PR #20, #23, #26 and #27:** read it, edit or approve (remove the DRAFT tag). Not blocking.
-- **Next.js 16.4.1 security notice:** the first `next build` in `scripts/check.sh` now stops on it every run, because the backend runs past the notice's 5-minute retry window; a retry passes. Upgrading Next.js is a dependency change: your call (recommended: upgrade in its own PR). Not blocking.
-- **Further time-stepping models on the workbench:** damped/driven oscillator and quadratic-drag fixed-step studies are not in 2.4; Phase 2's done-when now names Phase 4's long-run integrator comparison (orbits) for further models (recommended: schedule the oscillator ones with 2.5 or Phase 4). Not blocking.
-- Roadmap: "best angle against drag strength" and "drag-law comparison" are in the capability map but no Phase 2 step (recommend: schedule them).
-- Ruleset on `main`: "Require status checks" has no checks selected; branch clean-up (`backup/main-before-rewrite`, `backup/branch-before-rewrite`, `claude/epic-sagan-30vpv3`). Your clicks; not blocking.
-- Not blocking, your call: `StrictModel` accepts `true` and `"2"` as numbers (add `strict=True`?); sweep rate limit; replay "differs" for step counts; five clean-ups from the 2.1 review (PR #13); the 2.4 worth-doing list in `docs/journal/2026-11-19-1207-2-4-plan-and-build.md`.
+- **2.6, taken on the recommended option (not blocking):** D4 one Physics-internal player shared by three pages (the "two labs" reading of 2.5); `n_samples` not exposed on the forms (would change stored inputs; long oscillator runs can have few samples per period, and the on-screen D9 warning says so); D7 deviation, a keydown handler on the slider (real-browser e2e confirms no double step).
+- **Autopilot:** paused 2026-11-28 until PR #31 merges; re-enable it then. Its branch holds fa06475 (daily cap 2, weekly cap 6, your usage-reading gate), not yet on `main`.
+- **2.5 review leftovers (not blocking):** D9 note (Δω > γ) not built; D13 SweepPanel not generalised (schedule or accept); two wall-clock budget tests fail under load (make deterministic?); clamp per-run evaluations to the remaining budget.
+- **2.5 plan, your call (not blocking):** D1/D5 treat `numerics/` and `physics/sweep_checks.py` as exempt from the "two labs" rule.
+- **A2 parked (2026-11-23):** resume by saying so (`git revert 60f4b1d` on its own branch). Not blocking.
+- **Learning-log drafts for PR #20, #23, #26 and #27:** read, edit or approve (remove the DRAFT tag). Not blocking.
+- **Next.js 16.4.1 security notice:** upgrade in its own PR (recommended). Not blocking.
+- **Further time-stepping models on the workbench:** oscillator and quadratic-drag fixed-step studies (recommended: Phase 4). Not blocking.
+- Roadmap: "best angle against drag strength" and "drag-law comparison" are in the capability map but in no step (recommend: schedule them).
+- Ruleset on `main` has no required checks; stale branches (`backup/*`, `claude/epic-sagan-30vpv3`). Your clicks.
+- Not blocking: `StrictModel` accepts `true` and `"2"` as numbers; sweep rate limit; replay "differs" for step counts; 2.1 and 2.4 clean-up lists.
 
-## Last task: 2.5 build tick (autopilot, 2026-11-22)
-- **Pushed to the working branch (no PR):** slices 1-6 (journal `docs/journal/2026-11-22-2041-2-5-build.md`). Unverified until review: slice 3's rounding allowance (differs from plan D10), slice 4's cross-machine replay rules (never run on a second machine), SweepPanel not generalised (D13 deviation).
+## Last task: roadmap 2.6 (chat session, 2026-11-28)
+- **Pushed, draft PR #31 open (not merged):** plan (1 review, 2 must-fix fixed), slices 1-4, slice 1 review (3 fixes), whole-step review (4 fixes). `scripts/check.sh --e2e`: 3621 passed up to the build, which stopped on the Next.js notice; build retry and full Playwright (50) passed.
 
 ## Learning handoff
-- **What it does:** one driver in `numerics/` runs any fixed-step study; the oscillator and the projectile plug in their exact solutions and checks.
-- **Key concept:** a symplectic method keeps a slightly different energy H̃ exactly constant, so the true energy wobbles but never drifts. Measure order over every step, not one period: symplectic Euler looks second order at t = T because its first-order error cancels there.
-- **Trade-off:** each check's threshold is measured (1-2-5, ≥ 10× the worst), so it is evidence, not proof; near θ = 2 the rounding is magnified by H̃'s conditioning, and the check scales for it.
+- **What it does:** a player replays a run's computed samples on the three physics pages; each frame shows the latest sample at or before the playback clock (sample-and-hold), never an invented in-between point.
+- **Key concept:** aliasing. If too few samples (or frames, at high playback rates) fall in each period, the eye sees a false slow motion, like a wagon wheel in a film; the page warns below 8 displayed samples per period.
+- **Trade-off:** sample-and-hold is honest but can look jerky; interpolation would look smoother but draw positions the model never computed.
