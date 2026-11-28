@@ -39,15 +39,22 @@ export interface Frame {
   places: { sample: number; ended: boolean }[];
 }
 
+type MatchMedia = (
+  query: string,
+) => Pick<MediaQueryList, "matches" | "addEventListener" | "removeEventListener"> | undefined;
+
+// Module scope so its identity is stable (the effect below depends on it); looked up at call
+// time so a test that replaces window.matchMedia is honoured. Undefined during server render.
+const browserMatchMedia: MatchMedia = (q) =>
+  typeof window === "undefined" ? undefined : window.matchMedia?.(q);
+
 interface Props {
   /** One time grid per track (non-empty, non-decreasing, ending after 0). */
   tracks: readonly { t: readonly number[] }[];
   /** Oscillator only: the response's `cycles`, which turns on the D9 resolution warning. */
   cycles?: number;
   clock?: Clock;
-  matchMedia?: (
-    query: string,
-  ) => Pick<MediaQueryList, "matches" | "addEventListener" | "removeEventListener">;
+  matchMedia?: MatchMedia;
   children: (frame: Frame) => ReactNode;
 }
 
@@ -65,7 +72,7 @@ export function AnimationPlayer({
   tracks,
   cycles,
   clock = browserClock,
-  matchMedia = typeof window !== "undefined" ? window.matchMedia?.bind(window) : undefined,
+  matchMedia = browserMatchMedia,
   children,
 }: Props) {
   const { master, placeAt } = useMemo(() => masterTimeline(tracks), [tracks]);
@@ -77,11 +84,11 @@ export function AnimationPlayer({
   const [index, setIndex] = useState(0);
   const [playing, setPlaying] = useState(false);
   const [rate, setRate] = useState(initial.rate);
-  const [reduced, setReduced] = useState(() => matchMedia?.(REDUCED).matches ?? false);
+  const [reduced, setReduced] = useState(() => matchMedia(REDUCED)?.matches ?? false);
   const anchor = useRef<ClockAnchor>({ wall0: 0, tau0: 0, rate: initial.rate, tEnd });
 
   useEffect(() => {
-    const mq = matchMedia?.(REDUCED);
+    const mq = matchMedia(REDUCED);
     if (!mq) return;
     const onChange = (e: { matches: boolean }) => {
       setReduced(e.matches);
@@ -191,7 +198,7 @@ export function AnimationPlayer({
       {reduced && (
         <p>
           Playback is off because your device asks for reduced motion. Use the slider or the step
-          buttons to move through the run; the full path is shown.
+          buttons to move through the run; every sample stays reachable.
         </p>
       )}
       <input

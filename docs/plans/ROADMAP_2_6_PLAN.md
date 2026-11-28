@@ -109,6 +109,10 @@ it, edit that slice.
   N", plus native Play/Pause, Step back, Step forward and a rate `<select>`**; (b) custom key
   handlers. (a) is accessible without new code; no global shortcuts (they clash with forms).
   The readout is `aria-live="polite"` only while paused (no per-frame announcements).
+  *Amendment (review fix): built as a keydown handler on the range input (arrows ±1, PageUp/Down
+  ±10%, Home/End) with `preventDefault`, not native keys alone, so jsdom can test them; the
+  `preventDefault` stops the native range step doubling the key. Checked in Playwright
+  (ArrowRight from sample 1 reads "sample 2 of N").*
 - **D8. Reduced motion.** (a) **under `prefers-reduced-motion: reduce`, Play is disabled with a
   visible note; slider and step buttons still move frame by frame; the full path is drawn**;
   (b) Play allowed but stepped coarsely; (c) ignore. (a) follows WCAG 2.3.3 (motion from

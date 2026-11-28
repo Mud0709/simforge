@@ -140,6 +140,33 @@ test("oscillator page: End shows t = the typed duration; the D9 warning appears 
   await expect(vis.getByRole("note")).toHaveCount(0);
 });
 
+test("ArrowRight on the slider moves exactly one sample (no double step from the key handler)", async ({
+  page,
+}) => {
+  await page.goto("/physics/projectile");
+  const s = await runAndSeries(page, "/physics/projectile/simulate");
+  const n = s.t!.length;
+  const readout = region(page, "Visualisation").getByTestId("readout");
+  await slider(page).focus();
+  await expect(readout).toContainText(`sample 1 of ${n}`);
+  await page.keyboard.press("ArrowRight");
+  await expect(readout).toContainText(`sample 2 of ${n}`);
+});
+
+test("Play runs on the real clock to the last sample, then the button returns to Play", async ({
+  page,
+}) => {
+  await page.goto("/physics/projectile");
+  const s = await runAndSeries(page, "/physics/projectile/simulate");
+  const n = s.t!.length;
+  const vis = region(page, "Visualisation");
+  await vis.getByLabel("Playback rate").selectOption("10"); // a short wall-clock run
+  await vis.getByRole("button", { name: "Play" }).click();
+  await expect(vis.getByRole("button", { name: "Pause" })).toBeVisible();
+  await expect(vis.getByTestId("readout")).toContainText(`sample ${n} of ${n}`);
+  await expect(vis.getByRole("button", { name: "Play" })).toBeVisible();
+});
+
 test.describe("reduced motion", () => {
   test.use({ contextOptions: { reducedMotion: "reduce" } });
 
