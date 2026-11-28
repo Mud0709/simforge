@@ -1269,7 +1269,7 @@ export interface components {
       periods: number[];
       /**
        * Rounds
-       * @description The first shock's one-off rounds of spending dA b^j, j = 0..min(H, 30); empty without a shock.
+       * @description The first shock's one-off rounds of spending dA b^j (the other shocks are not shown); round j falls in period e + j, e = the start period (one later for a tax change), j = 0..min(H - e, 30); empty without a shock.
        */
       rounds: number[];
       scenario: components["schemas"]["MultiplierPathResponse"];

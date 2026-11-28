@@ -79,7 +79,8 @@ after it, edit that slice.
   not needed for the multiplier's lesson; Not done.)
 - **D6. Outputs.** Periods 0..H; baseline and scenario paths of Y, C, I, G, X − M, tax revenue
   τY_t + T_t and budget balance τY_t + T_t − G_t; deviation ΔY and Δbudget; `rounds` (the
-  first shock's one-off rounds ΔA·b^j, j = 0..min(H, 30), the IB "rounds of spending"); summary:
+  first shock's one-off rounds ΔA·b^j, round j in period e + j with e = s, or s + 1 for a tax
+  change, j = 0..min(H − e, 30), the IB "rounds of spending"); summary:
   multiplier k = 1/w, tax multiplier −c/w, long-run ΔY* (permanent shocks only, R4; else
   null), impact multiplier of the first shock, cumulative multiplier ΣΔY/ΣΔG (spending shocks
   only; else null), final ΔY; `equations`, `assumptions`, `units`, `method_note`,
