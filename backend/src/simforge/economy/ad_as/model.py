@@ -39,7 +39,7 @@ UNITS: dict[str, str] = {
     "horizon": "periods",
     "output_gap": LOG_POINTS,
     "price": LOG_POINTS,
-    "inflation": "log points per period (approximately percent per period)",
+    "inflation": "log points per period (approximately percent per period for small changes)",
     "ad_position": LOG_POINTS,
     "sras_position": LOG_POINTS,
 }

@@ -296,7 +296,7 @@ test("save, reopen from ?run=, pin as the reference run, and export CSV", async 
     "period [period]," +
       `output_gap [${lp}],` +
       `price [${lp}],` +
-      "inflation [log points per period (approximately percent per period)]," +
+      "inflation [log points per period (approximately percent per period for small changes)]," +
       `ad_position [${lp}],` +
       `sras_position [${lp}]`,
   );

@@ -667,7 +667,7 @@ is in `CLAUDE.md`).
 - 303-316: Out of scope / Not done
 - 317-322: Genuine stops found
 
-## `docs/plans/ROADMAP_3_2_PLAN.md` (380 lines)
+## `docs/plans/ROADMAP_3_2_PLAN.md` (381 lines)
 - 13-29: Scope
 - 30-72: Before deciding
 - 73-164: Decisions
@@ -681,8 +681,8 @@ is in `CLAUDE.md`).
   - 306-331: Slice 4: the page (routine: `test-writer`, `builder`)
   - 332-352: Slice 5: docs, guide, brief and close-out (routine: `builder`)
 - 353-364: Risks
-- 365-373: Out of scope / Not done
-- 374-380: Genuine stops found
+- 365-374: Out of scope / Not done
+- 375-381: Genuine stops found
 
 ## `docs/plans/TRACK_A_A2_PLAN.md` (503 lines)
 - 15-27: Slice status
