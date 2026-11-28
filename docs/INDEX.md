@@ -606,6 +606,21 @@ is in `CLAUDE.md`).
 - 379-405: Out of scope / Not done
 - 406-415: Genuine stops found
 
+## `docs/plans/ROADMAP_2_6_PLAN.md` (285 lines)
+- 10-22: Scope
+- 23-57: Before deciding
+- 58-155: Decisions
+- 156-165: Seams (where tests attach; what each catches and misses)
+- 166-251: Slices (test-first with `tdd`)
+  - 171-190: Slice 1: the timeline module (risky: decides what the picture claims; `test-writer-risky`, `builder-risky`, 1 `reviewer`)
+  - 191-206: Slice 2: the player component (routine: `test-writer`, `builder`)
+  - 207-233: Slice 3: scenes and the three pages (routine: `test-writer`, `builder`)
+  - 234-251: Slice 4: docs, guide, brief and close-out (routine: `builder`)
+- 252-262: Risks
+- 263-271: Out of scope / Not done
+- 272-280: Open notes for the author (not blocking)
+- 281-285: Genuine stops found
+
 ## `docs/plans/TRACK_A_A2_PLAN.md` (503 lines)
 - 15-27: Slice status
 - 28-42: Scope
