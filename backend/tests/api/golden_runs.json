@@ -525,7 +525,7 @@
   },
   "model_id": "economy.multiplier",
   "model_version": "1.0.0",
-  "output_digest": "228452c0eec39a2318089be9cc52841b466f0a97469faabc987e8a43d009f9da",
+  "output_digest": "eee4b2b48d2de9fbbc467cb84c3b487b326277a7088bfccb32bec6d66c8c28c2",
   "summary": {
    "cumulative_multiplier": null,
    "final_deviation": 21.739130441551396,

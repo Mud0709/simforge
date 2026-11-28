@@ -427,6 +427,59 @@ def test_c4_detects_a_broken_identity_and_reports_its_relative_size(which: str) 
     assert check["expenditure_identity"].passed is False
 
 
+def _tiny_output_run() -> tuple[MultiplierRequest, Any]:
+    """A one-off private-demand shock at period 10 sized so that Y_10 is about 1e-6."""
+    y_star = model.run(make_request(DEFAULT, (), 40)).steady_state
+    request = make_request(DEFAULT, ((P, 1e-6 - y_star, 10, 0.0),), 40)
+    c = model.run(request)
+    assert 0.0 < c.scenario.output[10] < 1e-5
+    return request, c
+
+
+def test_c4_passes_the_honest_run_with_one_tiny_output_period() -> None:
+    _, c = _tiny_output_run()
+    assert by_id(c.checks)["expenditure_identity"].passed is True
+
+
+def test_c4_judges_each_period_by_its_own_conditioning() -> None:
+    # Review finding: one period with tiny Y (kappa_10 ~ 1e9) must not loosen the check at
+    # t = 3, where kappa_3 < 4 and the true residual is at most 3.2e-14 relative. A planted
+    # relative error of 1e-8 in C_3 is 3e5 times that bound, so it must fail.
+    request, c = _tiny_output_run()
+    t = 3
+    cons = np.array(c.scenario.consumption, dtype=np.float64, copy=True)
+    cons[t] += 1e-8 * abs(float(c.scenario.output[t]))
+    check = checks_with(request, scenario=dataclasses.replace(c.scenario, consumption=cons))
+    assert check["expenditure_identity"].passed is False
+
+
+# --- rounds (plan D6): the first shock's rounds, from its first effect, inside the horizon ---
+
+
+@pytest.mark.parametrize(
+    ("shocks", "horizon", "count"),
+    [
+        # Round j falls in period e + j, e = s for spending and demand, s + 1 for a tax change
+        # (E3's lag), so min(H - e, 30) + 1 rounds fit in periods 0..H.
+        (((G, 10.0, 3, 0.0),), 10, 8),
+        (((T, 10.0, 3, 0.0),), 10, 7),
+        (((T, 10.0, 3, 0.0), (G, 5.0, 1, 0.0)), 10, 7),  # the first shock only
+        (((T, 10.0, 9, 0.0),), 10, 1),  # its effect is the last period, H
+        (((G, 10.0, 2, 0.0),), 100, 31),
+    ],
+)
+def test_rounds_start_at_the_first_shocks_first_effect(
+    shocks: Shocks, horizon: int, count: int
+) -> None:
+    c = model.run(make_request(DEFAULT, shocks, horizon))
+    assert c.rounds.shape == (count,)
+    if count:
+        kind, size = shocks[0][0], shocks[0][1]
+        impact = -DEFAULT[0] * size if kind == T else size
+        # Round 0 is the impact dA itself: one product (c size) at most, so rel 2u.
+        assert c.rounds[0] == rel_approx(impact, rel=2 * U)
+
+
 # --- C5 distance_to_long_run (informational) ------------------------------------------------
 
 

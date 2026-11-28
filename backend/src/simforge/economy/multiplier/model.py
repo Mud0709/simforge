@@ -132,7 +132,7 @@ COVERED_CONDITIONING = 4.0
 # (c(1 - tau) + m)|Y_{t-1}| + |Y_t| bounding every partial sum, so first order |res_t| <=
 # 36 u sigma_t. Relative to Y_t that is 36 u kappa_t, kappa_t = sigma_t / Y_t; without
 # cancelling signs kappa <= w + 1.9 + 1 < COVERED_CONDITIONING. Twice: 2 * 36 * 4 u = 3.2e-14
-# (scaled up by kappa / 4 on runs whose inputs cancel, where |Y| is small against its terms).
+# (a period whose inputs cancel, kappa_t > 4, has its value scaled by 4 / kappa_t instead).
 EXPENDITURE_IDENTITY_THRESHOLD = 2 * 36 * COVERED_CONDITIONING * U
 # C5's note counts periods until the remaining share falls below this.
 CONVERGED_SHARE = 1e-6
@@ -326,14 +326,15 @@ def per_run_checks(
     # C4.
     a_abs = _abs_autonomous(e)
     induced = e.mpc * (1.0 - e.tax_rate) + e.import_propensity
-    identity, kappa = 0.0, 0.0
+    identity = 0.0
     for path, comps in ((baseline, np.zeros(horizon + 1)), (scenario, k)):
         y = np.abs(path.output)
         y_prev = np.concatenate(([y[0]], y[:-1]))
         total = path.consumption + path.investment + path.government_spending + path.net_exports
-        identity = max(identity, float(np.max(np.abs(path.output - total) / y)))
-        kappa = max(kappa, float(np.max((a_abs + comps + induced * y_prev + y) / y)))
-    identity_threshold = EXPENDITURE_IDENTITY_THRESHOLD * max(1.0, kappa / COVERED_CONDITIONING)
+        kappa = (a_abs + comps + induced * y_prev + y) / y
+        # Per period, so one ill-conditioned period cannot loosen the check at the others.
+        scale = np.minimum(1.0, COVERED_CONDITIONING / kappa)
+        identity = max(identity, float(np.max(np.abs(path.output - total) / y * scale)))
 
     # C5.
     long_run = sim.long_run_deviation(e, shocks)
@@ -386,11 +387,12 @@ def per_run_checks(
             id="expenditure_identity",
             label="Y = C + I + G + X - M",
             value=identity,
-            threshold=identity_threshold,
-            passed=identity <= identity_threshold,
+            threshold=EXPENDITURE_IDENTITY_THRESHOLD,
+            passed=identity <= EXPENDITURE_IDENTITY_THRESHOLD,
             kind="numerical_diagnostic",
-            note="max over both paths and t of |Y - (C + I + G + X - M)| / |Y|. The threshold "
-            "grows when inputs of opposite sign make Y small against its terms.",
+            note="max over both paths and t of |Y - (C + I + G + X - M)| / |Y|, each period "
+            "scaled down by 4 / kappa_t when its inputs of opposite sign make Y_t small against "
+            "its terms (kappa_t = sigma_t / |Y_t| > 4).",
         ),
         ValidationCheck(
             id="distance_to_long_run",
@@ -402,6 +404,18 @@ def per_run_checks(
             note=distance_note,
         ),
     ]
+
+
+def _rounds(e: sim.MultiplierEconomy, shocks: list[sim.Shock], horizon: int) -> FloatArray:
+    """The first shock's rounds dA b^j, round j in period e + j (e = s, s + 1 for a tax change).
+
+    Only the first shock is shown, whatever the others (D6); j = 0..min(H - e, 30), so every
+    round lies in periods 0..H (the request keeps s < H, so e <= H).
+    """
+    if not shocks:
+        return np.zeros(0)
+    kind, profile = shocks[0]
+    return sim.rounds(e, shocks[0], horizon - profile.start_period - (kind == sim.TAX))
 
 
 def _summary(
@@ -456,7 +470,7 @@ def run(request: MultiplierRequest) -> MultiplierComputation:
         scenario=scenario,
         deviation=deviation,
         steady_state=steady_state,
-        rounds=sim.rounds(e, shocks[0], horizon) if shocks else np.zeros(0),
+        rounds=_rounds(e, shocks, horizon),
         summary=_summary(e, shocks, deviation),
         checks=per_run_checks(request, baseline, scenario, deviation, steady_state),
         elapsed_ms=(time.perf_counter() - start) * 1e3,

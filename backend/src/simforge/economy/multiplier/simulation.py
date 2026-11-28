@@ -121,7 +121,11 @@ def long_run_deviation(e: MultiplierEconomy, shocks: Sequence[Shock]) -> float |
 
 
 def rounds(e: MultiplierEconomy, shock: Shock, horizon: int) -> FloatArray:
-    """The one-off rounds of spending dA b^j, j = 0..min(horizon, 30)."""
+    """One shock's one-off rounds of spending dA b^j, j = 0..min(horizon, 30).
+
+    Rounds are counted from the shock's first effect, so ``horizon`` is the number of periods
+    left after it; ``model._rounds`` picks the first shock and applies the tax lag.
+    """
     kind, profile = shock
     b, x = spending_propensity(e), _impact(e, kind, profile.size)
     out = np.empty(min(horizon, 30) + 1)
