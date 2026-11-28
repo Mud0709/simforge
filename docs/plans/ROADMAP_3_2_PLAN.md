@@ -364,6 +364,7 @@ status.
 
 ## Out of scope / Not done
 - A potential-output (LRAS) shift; ȳ and m̄ as inputs (D2b); cost-push persistence above 0.9 (D4b, c).
+- The 0.9 cap on cost-push persistence is enforced by the server only (a 422 beside the form); the shared editor has no per-kind bounds yet (D11 listed it as a prop; whole-step review, 2026-11-28).
 - Interest rates, crowding out and a policy rule (3.3); the sacrifice ratio (3.4); adaptive
   expectations with weight below 1; rational expectations (`ROADMAP.md:51`).
 - Composing the 3.1 multiplier into the fiscal shift (the size is the AD shift).

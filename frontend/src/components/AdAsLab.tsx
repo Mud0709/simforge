@@ -142,7 +142,7 @@ export function AdAsLab() {
       <p className="note">
         Illustrative model units, not a real economy. A shock is present from its start period; its
         persistence ρ is the share still present next period (1 = permanent, 0 = one-off). Sizes are
-        log points (about percent).
+        log points (about percent for small changes; 100 log points is about +172%).
       </p>
       <p className="note">
         Note that demand and fiscal shifts enter identically here (both move d_t); the label records

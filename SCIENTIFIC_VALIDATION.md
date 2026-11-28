@@ -1976,7 +1976,7 @@ On 2026-11-28 the focused backend run (`tests/economy`, the two AD-AS API files,
 golden digests and replay) gave 1893 passed, 0 failed (the AD-AS files hold 718 collected cases:
 377 + 157 + 107 engine, checks, schemas, and 19 + 58 API and limits); four frontend files
 (`AdAsLab`, `ShockListEditor`, `MultiplierLab`, `tables`) gave 102 passed, 0 failed. The Playwright
-spec `ad-as.spec.ts` is run by the full check and is not recorded here.
+spec `ad-as.spec.ts` passed on its own (5 passed, 2026-11-28) and in the full check below.
 
 ### Per-run checks shown in the app
 Four checks come with every run. Thresholds are constants in `model.py`, each with its derivation
