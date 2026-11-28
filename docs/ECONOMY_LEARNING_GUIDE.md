@@ -4,7 +4,7 @@
 Lab's models, maths and code well enough to explain and change them.
 
 **What it covers:** the Solow growth model (`economy.solow` v1.0.0), the first Economy Lab
-model (Parts 0-10), and the Keynesian dynamic multiplier (`economy.multiplier` v1.0.0, Part 11).
+model (Parts 0-10), the Keynesian dynamic multiplier (`economy.multiplier` v1.0.0, Part 11) and AD-AS in the short and long run (`economy.ad_as` v1.0.0, Part 12).
 Every number in a worked example was computed by running the code; every quoted code excerpt is
 checked against the real file by a script.
 
@@ -28,7 +28,7 @@ the app). This guide links to it instead of repeating it.
 - **Second pass (deeper):** Parts 7-9: numerical methods, the code and the tests.
 
 Each part ends with a **checkpoint**: one or two questions to answer *before* moving on.
-Exercises are in Part 10 (Solow) and 11.10 (multiplier; it can be read after Part 1, and 11.7 refers back to Part 7). No solutions are printed, on purpose: send me your working and I'll
+Exercises are in Part 10 (Solow), 11.10 (multiplier; it can be read after Part 1, and 11.7 refers back to Part 7) and 12.11 (AD-AS; it can be read after Part 1, and 12.8 refers back to Parts 7 and 11). No solutions are printed, on purpose: send me your working and I'll
 give feedback.
 
 ### Contents
@@ -44,6 +44,7 @@ give feedback.
 - [Part 9 — Proofs, tests and evidence](#part-9--proofs-tests-and-evidence)
 - [Part 10 — Exercises and learning plan](#part-10--exercises-and-learning-plan)
 - [Part 11 — The Keynesian multiplier](#part-11--the-keynesian-multiplier)
+- [Part 12 — AD-AS: short run, long run and expectations](#part-12--ad-as-short-run-long-run-and-expectations)
 - [Appendix — Symbol table](#appendix--symbol-table)
 
 ---
@@ -921,6 +922,257 @@ on the page would notice? Which kinds of mistake would the page's checks *not* n
 | 1 | 11.1-11.3 | Checkpoint 11.A, Exercises M1-M2 | produce the rounds table for any `c`, `τ`, `m` |
 | 2 | 11.4-11.6 | Checkpoints 11.B-11.D, Exercises M3-M5 | explain the three multipliers and the budget cost |
 | 3 | 11.7-11.8 | Checkpoints 1-5 of 11.9, Exercise M6 | say which claims are proved, tested or observed |
+
+---
+
+## Part 12 — AD-AS: short run, long run and expectations
+
+Open `/economy/ad-as`. The central bank raises the money supply by 5 log points in period 5 and
+keeps it there. Output jumps 3.33 above potential and the price level rises 1.67; then output
+falls back towards potential while prices keep rising until they have gone up the full 5. This
+Part explains why, with the model `economy.ad_as` v1.0.0. Everything is in **log points** from
+the starting steady state (for small changes, about percent) and in **model units**: the numbers
+show how a mechanism works under stated assumptions, not what any real economy would do (the page
+says so under "illustrative model output"). Symbols: `x` is the output gap (output minus
+potential), `p` the price level (both 0 at the start), `η` and `κ` two slopes, `φ` a convergence
+factor. Part 11 used `b` and `k` for the multiplier; they do not appear here.
+
+### 12.1 The diagram you know **[IB Econ]**
+In the standard diagram, **aggregate demand (AD)** slopes down: a higher price level lowers the real
+value of money balances, so people buy less. **Short-run aggregate supply (SRAS)** slopes up:
+when output is above potential, firms pay more for labour and materials and raise prices.
+**Long-run aggregate supply (LRAS)** is vertical at **potential output**: in the long run
+output depends on capacity, not on the price level. The short run is the time while firms' price
+expectations have not caught up; the long run is when they have.
+
+SimForge draws the same picture with the horizontal axis as the **output gap** `x` (0 is
+potential) and the vertical axis the price level `p`. LRAS is the vertical line `x = 0`. A shock
+shifts AD or SRAS; the economy moves along its curves in the short run, then drifts to the new
+point where AD meets LRAS. The page's "AD-AS plane" shows AD and SRAS before the first shock, at
+the first shock and at the horizon, and the path of `(x, p)` between them.
+
+### 12.2 The model in four lines **[IB Maths]**
+Each period `t`, two equations hold **together**:
+
+- AD (E1): `x_t = d_t + η(m_t − p_t)`. Output rises with a demand shift `d_t` (consumers,
+  investors, government) and with **real money balances** `m_t − p_t` (money minus prices, both
+  in logs). With `η = 1` this is the quantity equation `m + v = p + y` with `v` (velocity)
+  absorbed into `d`.
+- SRAS (E2): `p_t = pᵉ_t + κx_t + s_t`. Prices exceed what firms **expected** by `κ` times the
+  output gap, plus a cost-push shock `s_t`.
+- Expectations (E3): `pᵉ_t = p_{t−1}`. Firms expect this period's price to equal last period's.
+  This is an **assumption** (naive or backward-looking expectations), not a result. It is the
+  reason adjustment is gradual.
+- LRAS (E4): `x = 0`.
+
+Demand and fiscal shifts both add to `d_t` one for one (the label only records the cause; there
+is no multiplier and no crowding out here, unlike Part 11 and roadmap 3.3), monetary shifts add
+to `m_t` and cost-push shifts to `s_t`. A shock of size `a` and persistence `ρ` is
+`a·ρ^(t−s)` from its start period `s` (E7): `ρ = 1` is permanent, `ρ = 0` is one period.
+
+**Checkpoint 12.A.** With `η = 1`, a permanent rise of 5 in `m` and no other shock, what is
+output if prices have not moved at all? Why can that not last?
+
+### 12.3 Solving the two equations together **[IB Maths]**
+Put E2 and E3 into E1. Algebra (a **proved** step, R1; `SCIENTIFIC_VALIDATION.md`) gives
+`p_t` as a weighted average of last period's price and the long-run price:
+
+`p_t = φ·p_{t−1} + (1 − φ)(m_t + d_t/η) + φ·s_t`,  with `φ = 1/(1 + ηκ)`  (E5)
+
+`φ` is between 0 and 1: each period the remaining gap to the long-run price shrinks by the
+factor `φ`, without oscillating (R2). The code computes `φ` and, for each of `x` and `p`, a
+recurrence that starts from 0:
+
+<!-- src: backend/src/simforge/economy/ad_as/simulation.py:44-46 -->
+```python
+def convergence_factor(e: AdAsEconomy) -> float:
+    """phi = 1 / (1 + eta kappa): the share of last period's gap left after one period."""
+    return 1.0 / (1.0 + e.eta * e.kappa)
+```
+
+With the defaults `η = 1`, `κ = 0.5`: `φ = 1/1.5 = 2/3`. The shock is `+5` money from period 5.
+The page's numbers (computed by running the code):
+
+| Period | Price rule `p_t = φ(p_{t−1} + κη·m)` | `p` | `x` | `π = p_t − p_{t−1}` |
+|---|---|---|---|---|
+| 4 | nothing yet | 0 | 0 | 0 |
+| 5 | (2/3)(0 + 0.5 × 5) | 1.667 | 3.333 | 1.667 |
+| 6 | (2/3)(1.667 + 2.5) | 2.778 | 2.222 | 1.111 |
+| 7 | (2/3)(2.778 + 2.5) | 3.519 | 1.481 | 0.741 |
+| 8 | (2/3)(3.519 + 2.5) | 4.012 | 0.988 | 0.494 |
+| ∞ | | 5 | 0 | 0 |
+
+Check the two curves in any row: AD says `x + p = 5` (`η = 1`, `m = 5`: 3.333 + 1.667 = 5);
+SRAS says `p_t − p_{t−1} = κx_t`: 2.778 − 1.667 = 1.111 = 0.5 × 2.222. The output gap shrinks
+by `φ` each period (3.333, 2.222 = 3.333 × 2/3, 1.481, …).
+
+### 12.4 The impact split: how much is output, how much is price **[IB Econ]**
+When AD shifts right by `D` (for demand and fiscal, `D = a`; for monetary, `D = ηa`), the
+economy slides along SRAS, so **on impact** (**proved**, R4):
+
+`output rises by φD`,   `prices rise by κφD`
+
+The steeper SRAS is (bigger `κ`), the more of the shift lands on prices. The two textbook limits
+(**proved**, R7; **tested** at the input bounds): a **flat** SRAS (`κ → 0`, the Keynesian case)
+puts almost all of the shift on output; a **vertical** SRAS (`κ → ∞`, the classical case) puts
+almost all on prices and none on output. At `η = 5`, `κ = 0.01` the output share is 0.952 of
+`D`; at `κ = 5` it is 0.038 (`1/26`), and prices take 0.96 of `D/η`.
+
+**Checkpoint 12.B.** For `η = 1`, `κ = 1`: what is `φ`, and how does a demand shift of 8 split
+between output and prices in the first period? Which diagram limit is this closer to?
+
+### 12.5 The long run: self-correction and money neutrality **[IB Econ]**
+The long run is where AD meets LRAS (`x = 0`, E6): `p* = m + d/η`. **Proved** results of this
+model (R5):
+
+- A **permanent money rise** `Δm` raises the long-run price level by exactly `Δm` and output
+  by nothing: money is **neutral**. In the table above, `p → 5` and `x → 0`.
+- A **permanent demand or fiscal shift** `Δd` raises the long-run price level by `Δd/η` and leaves
+  output at potential: higher prices cut real balances until the demand shift is cancelled in real terms.
+- A **temporary shock** (`ρ < 1`) leaves no trace: `p` and `x` return to 0.
+
+The page's summary shows `Δp*` (a number: 0 when every shock is temporary, labelled so). Be
+careful with the claim: this is "self-correcting" **because** firms' expectations catch up with
+prices (E3) and potential output is fixed. Both are assumptions. A real economy may not return
+to the old potential, or may take years, which is why the roadmap plans other assumption
+sets (schools of thought, roadmap 3.5) and keeps rational expectations for a later extension.
+
+How fast? The **convergence factor** `φ` and the **adjustment half-life** `ln 2/ln(1 + ηκ)`
+(the number of periods for a gap to halve, **proved** from `φ^n = ½`) describe the mechanism. At
+the defaults the half-life is 1.71 periods. They are properties of how fast expectations catch up,
+**not** of a particular run: a shock that persists (`ρ` near 1) keeps pushing the economy, so
+the run's response decays at the slower of `φ` and `ρ`. With `ηκ = 0.001`, `φ^400 ≈ 0.67`: even
+400 periods do not reach the long run, which is why the Validation table shows the distance as
+information (C4), not a pass or fail.
+
+**Checkpoint 12.C.** At the defaults, why does output return to potential even though the money
+stock never returns to its old level? What would have to be different for it not to?
+
+### 12.6 The four shifts, and stagflation **[IB Econ + IB Maths]**
+| Shock | Enters through | Impact `x` | Impact `p` | Long run |
+|---|---|---|---|---|
+| Demand | `d_t` | `φa` | `κφa` | `Δp* = a/η` if permanent |
+| Fiscal | `d_t` (same as demand) | `φa` | `κφa` | `Δp* = a/η` if permanent |
+| Monetary | `m_t` | `ηφa` | `κηφa` | `Δp* = a` if permanent (neutral) |
+| Cost-push | `s_t` | `−ηφa` | `φa` | back to the start (permanent refused) |
+
+**Stagflation.** A cost-push shock (higher wages, an oil price jump) lifts prices and **lowers**
+output at once: `p` up, `x` down, which no shift of AD alone can do. At the defaults, a one-off
+cost-push of +5 gives `x = −3.33` and `p = +3.33` in its first period (**tested** against the
+closed form), then both fade back to 0 (**proved**, R5). SimForge treats `s_t` as an
+**inflation shock**: it adds to *this period's* inflation, because firms' expectation is last
+period's price. A shock that persists is therefore an impulse every period it lasts, and the
+total output lost is `−a/(κ(1 − ρ))` (**proved**, R6), which grows without limit as `ρ → 1`.
+That is why the page **caps cost-push persistence at 0.9** and refuses 1: it keeps output's
+return to potential within the horizon, and is a modelling choice, not a law.
+
+The **cumulative output gap** is the total extra (or lost) output over the whole adjustment. For
+a permanent rise in money it is `Δm/κ` (R6; 10 at the defaults), a first look at the cost of
+disinflation that roadmap 3.4 will turn into a sacrifice ratio. Fiscal shifts: the multiplier of
+Part 11 is *not* composed in. The size you enter is the shift of AD itself.
+
+**Checkpoint 12.D.** Why can a demand shock not produce stagflation in this model, but a
+cost-push shock can? Sketch the AD-AS diagram for each.
+
+### 12.7 Why expectations matter **[IB Econ]**
+The only reason this model has a short run is E3. If firms *knew* where prices were going,
+`pᵉ_t = p*_t`, then SRAS would be `p = p* + κx` and AD would give `x(1 + ηκ) = 0`: the economy
+would jump to the long run in the first period, with no output effect at all of a permanent
+money rise (one line of algebra in this model; **not built or tested** in SimForge, which uses
+only naive expectations). The slower the expectations adapt, the bigger and longer the real
+effect of a demand or money shock. That is at the core of the debate between Keynesian and
+monetarist views, which roadmap 3.5 will show side by side. For now:
+**"output returns to potential" is a result of the assumption "firms expect last period's
+price", not an independent fact.**
+
+### 12.8 One recurrence for each variable **[Beyond IB]**
+One might compute `p_t` by the recurrence and then output as `x_t = d_t + η(m_t − p_t)` from AD.
+That subtracts two nearly equal numbers once `p_t` is close to its long-run value, and rounding
+error then dominates a tiny `x_t`. So `x` has **its own contracting recurrence**, in the shock's
+changes `Δe_t` (the shock's size at its start, `(ρ − 1)·e_{t−1}` after it, never the difference
+of two path values):
+
+<!-- src: backend/src/simforge/economy/ad_as/simulation.py:85-89 -->
+```python
+def _recur(drive: FloatArray, phi: float) -> FloatArray:
+    y = np.zeros_like(drive)
+    for t in range(1, len(drive)):
+        y[t] = phi * (y[t - 1] + drive[t])
+    return y
+```
+
+Price and gap both call `_recur`, with different "drive" series. AD and SRAS are then **checks**
+(C2 and C3): the code's `x` and `p` must satisfy both equations within a derived rounding bound.
+Each period is judged against its **own** bound, not one global scale (the 3.1 lesson), and the
+bound includes a tiny absolute term, because in some runs (`η = κ = 5`, for example) the paths fall below the smallest ordinary float
+after about 200 periods, and a bound proportional to the value would be uselessly small. In the
+tests the recurrences are also compared with a separate solve that handles AD and SRAS together
+in each period, in fractions: two independent computations of the same model.
+
+The page's shock list is the same component as Part 11's, `ShockListEditor`, given different
+kinds, size bounds (100 here, 10 000 there), default shock and maximum count as props.
+
+### 12.9 What is proved, tested and observed **[Beyond IB]**
+- **Proved on paper** (`SCIENTIFIC_VALIDATION.md`, `economy.ad_as`): the reduced recurrences (R1),
+  monotone convergence (R2), the paths for each kind (R3), the impact split (R4), neutrality and
+  the long run (R5), the cumulative gap (R6), the two limits (R7), superposition and the half-life
+  formula (R8).
+- **Assumptions** (not proved, not tested as true): naive expectations, the timing within a
+  period, fixed potential output, fiscal equals demand, cost-push as an inflation impulse, log
+  points as approximate percent.
+- **Tested:** the code against *fractions* on a 61-case grid, with `φ` near 1 and near 1/26, a
+  cancelling pair of shocks and a run that goes subnormal; the closed forms against iteration;
+  **four planted mistakes** (η left out of `φ`, no expectation inertia, a shock one period late,
+  a wrong term in the gap recurrence) the test helper must reject; the half-life against 50-digit
+  decimals; the four checks on hand-made faults.
+- **Per run, four checks** (the Validation table): the start is untouched before the first shock
+  (an exact identity), AD holds, SRAS holds (rounding diagnostics, each period against its own
+  bound), and the distance from the long run (information only).
+- **Observed**, on one machine: at the defaults the AD check reads 0.061 and the SRAS check 0.021
+  against a limit of 2; over the whole test grid the worst readings were 0.19 and 0.11.
+- **Limits.** No interest rate or crowding out (3.3), potential output never shifts, no
+  forward-looking expectations, `impact_*` use the first shock only. Output is illustrative.
+
+### 12.10 Checkpoints (answers to yourself first)
+1. In your own words: what is the difference between the short run and the long run in this model,
+   and which single equation creates it?
+2. State the neutrality result and the two assumptions it depends on.
+3. A friend says "demand shocks always raise inflation". In which limit of `κ` is that closest to
+   true, and in which is it false on impact?
+4. What does the adjustment half-life *not* tell you about a run with `ρ = 0.999`?
+5. Which check on the page compares the code with a closed form, and which compares the code
+   with the model's own two equations? Which is information only?
+
+### 12.11 Exercises (no solutions printed: send me your working)
+**Exercise A1: by hand [IB Maths].** With `η = 1`, `κ = 1` and a permanent demand shift of +8 at
+period 3, find `φ`, then `x` and `p` for periods 3 to 6 from the recurrences. Check AD and SRAS in
+each period and compare with the page.
+
+**Exercise A2: the half-life [IB Maths: logs].** For which `ηκ` is the half-life exactly one
+period? What are `φ` and the first-period split for that value?
+
+**Exercise A3: the limits [IB Econ].** Use `η = 5` and set `κ` to 0.01, then 1, then 5 with a
+permanent demand shift. Describe how the impact split and the plane's picture change. Which
+textbook case does each resemble, and what is each missing?
+
+**Exercise A4: stagflation [IB Econ].** At the defaults add a one-off cost-push shock of +5 at
+period 5. Describe the path of `p`, `x` and inflation. Then try persistence 0.5, and find the
+total output lost using the formula `−a/(κ(1 − ρ))`; compare with the sum of `x` from the CSV download.
+
+**Exercise A5: neutrality [IB Econ + IB Maths].** Show from E1-E3 that, with `x = 0` and `p`
+constant, `p = m + d/η`. Then explain in words why a permanent rise in `m` cannot change output
+in the long run here, and what you would change to make it matter.
+
+**Exercise A6 (coding): break it on purpose.** In a scratch copy (do not commit), change
+`-e.eta * path` in `gap_components` or the `(profile.persistence - 1.0)` factor. Run
+`uv run pytest tests/economy/test_ad_as.py tests/economy/test_ad_as_checks.py -q`. Which tests
+fail, and would the page's checks notice? Which kinds of mistake would they not notice?
+
+| Session | Read | Do | You're ready to move on when you can… |
+|---|---|---|---|
+| 1 | 12.1-12.3 | Checkpoint 12.A, Exercises A1-A2 | produce the table of `x` and `p` for any `η`, `κ` |
+| 2 | 12.4-12.7 | Checkpoints 12.B-12.D, Exercises A3-A5 | explain impact split, neutrality and stagflation |
+| 3 | 12.8-12.9 | Checkpoints 1-5 of 12.10, Exercise A6 | say which claims are proved, assumed, tested or observed |
 
 ---
 
