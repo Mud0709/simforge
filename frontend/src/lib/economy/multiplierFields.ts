@@ -1,3 +1,4 @@
+import type { ShockValues } from "@/components/ShockListEditor";
 import { type NumericFieldSpec, spec } from "@/lib/fields";
 
 export const ECONOMY_FIELDS = [
@@ -41,9 +42,6 @@ export const SHOCK_FIELDS = [
     max: 1,
   },
 ].map((f) => ({ description: "", default: 0, ...f })) satisfies NumericFieldSpec[];
-
-/** A shock as typed: every number kept as text, sent as typed. */
-export type ShockValues = { kind: string; size: string; start_period: string; persistence: string };
 
 /** The default shock: a permanent +10 change in government spending from period 5. */
 export const DEFAULT_SHOCK: ShockValues = {

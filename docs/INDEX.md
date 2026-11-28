@@ -388,7 +388,7 @@ is in `CLAUDE.md`).
 - 1936-2265: Part 8 — Tracing one request through the whole application
   - 1954-1979: The layers, and the rule that keeps them separate
   - 1980-2029: [1] The form submit handler: `frontend/src/components/IntegratorLab.tsx:79-102`
-  - 2030-2065: [2] Sending it: `frontend/src/lib/api/client.ts:79-109`
+  - 2030-2065: [2] Sending it: `frontend/src/lib/api/client.ts:83-113`
   - 2066-2082: [3] The proxy: `frontend/next.config.ts:6-13`
   - 2083-2153: [4] The endpoint: `backend/src/simforge/api/routes/physics.py:246-250`
   - 2154-2178: [5] Validation: `integrator_schemas.py:25-51` and `core/schemas.py`

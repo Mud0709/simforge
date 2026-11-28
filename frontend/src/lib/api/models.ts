@@ -1,4 +1,5 @@
 import type {
+  AdAsResponse,
   AngleSweepResponse,
   IntegratorStudyResponse,
   ModelResponse,
@@ -25,6 +26,7 @@ export interface ResponseOf {
   "physics.oscillator.resonance_sweep": ResonanceSweepResponse;
   "economy.solow": SolowResponse;
   "economy.multiplier": MultiplierResponse;
+  "economy.ad_as": AdAsResponse;
   "quant.dataset_profile": ProfileResponse;
 }
 
