@@ -16,38 +16,39 @@ is in `CLAUDE.md`).
 - 283-292: 6. Pausing and resuming
 - 293-302: 7. Reply at the end of a tick
 
-## `ARCHITECTURE.md` (606 lines)
+## `ARCHITECTURE.md` (640 lines)
 - 7-19: System overview
-- 20-113: Repository layout
-- 114-559: Key decisions
-  - 116-121: 1. Modular monolith, not microservices
-  - 122-131: 2. The scientific core is pure and framework-free
-  - 132-151: 3. Validation at the boundary, with stated units
-  - 152-157: 4. One source of truth for the API contract
-  - 158-185: 5. The experiment log stores inputs, not outputs (plus a fingerprint of the outputs)
-  - 186-189: 6. The browser talks only to Next.js
-  - 190-194: 7. Charts: Plotly, loaded lazily
-  - 195-202: 8. Tooling
-  - 203-209: 9. Generic numerics live apart from any model
-  - 210-227: 10. One experiment-log path for every model, and a model registry
-  - 228-255: 11. One scientific workspace for every lab
-  - 256-272: 12. Per-run validation is data, not decoration
-  - 273-296: 13. Imported datasets live for one request; their identity is a hash
-  - 297-306: 14. Request bodies are capped before they are read
-  - 307-316: 15. Replay compares answers, not just questions
-  - 317-328: 16. The experiment log is generic (roadmap 1.5)
-  - 329-395: 17. Comparison and export (roadmap 1.6)
-  - 396-426: 18. Quadratic drag is a new model, not an option (roadmap 2.1)
-  - 427-461: 19. The quadratic-drag angle sweep is a new model built from 2.1 runs (roadmap 2.2)
-  - 462-481: 20. The oscillator is a pure exact solution plus a checked numerical solve (roadmap 2.3)
-  - 482-503: 21. The methods workbench is a model-free driver, with studies per model (roadmap 2.4)
-  - 504-531: 22. A resonance sweep is a new model built from 2.3 runs, on a shared sweep driver (roadmap 2.5)
-  - 532-559: 24. Shocks and equations are data in the response; deviations have their own recurrence (roadmap 3.1)
-- 560-586: API endpoints
-- 587-602: Adding a new model (the intended pattern)
-- 603-606: Deliberately not included (yet)
+- 20-114: Repository layout
+- 115-591: Key decisions
+  - 117-122: 1. Modular monolith, not microservices
+  - 123-132: 2. The scientific core is pure and framework-free
+  - 133-152: 3. Validation at the boundary, with stated units
+  - 153-158: 4. One source of truth for the API contract
+  - 159-186: 5. The experiment log stores inputs, not outputs (plus a fingerprint of the outputs)
+  - 187-190: 6. The browser talks only to Next.js
+  - 191-195: 7. Charts: Plotly, loaded lazily
+  - 196-203: 8. Tooling
+  - 204-210: 9. Generic numerics live apart from any model
+  - 211-228: 10. One experiment-log path for every model, and a model registry
+  - 229-256: 11. One scientific workspace for every lab
+  - 257-273: 12. Per-run validation is data, not decoration
+  - 274-297: 13. Imported datasets live for one request; their identity is a hash
+  - 298-307: 14. Request bodies are capped before they are read
+  - 308-317: 15. Replay compares answers, not just questions
+  - 318-329: 16. The experiment log is generic (roadmap 1.5)
+  - 330-396: 17. Comparison and export (roadmap 1.6)
+  - 397-427: 18. Quadratic drag is a new model, not an option (roadmap 2.1)
+  - 428-462: 19. The quadratic-drag angle sweep is a new model built from 2.1 runs (roadmap 2.2)
+  - 463-482: 20. The oscillator is a pure exact solution plus a checked numerical solve (roadmap 2.3)
+  - 483-504: 21. The methods workbench is a model-free driver, with studies per model (roadmap 2.4)
+  - 505-532: 22. A resonance sweep is a new model built from 2.3 runs, on a shared sweep driver (roadmap 2.5)
+  - 533-560: 24. Shocks and equations are data in the response; deviations have their own recurrence (roadmap 3.1)
+  - 561-591: 25. AD-AS is a gap-form model with two contracting recurrences, and the shock editor is shared (roadmap 3.2)
+- 592-620: API endpoints
+- 621-636: Adding a new model (the intended pattern)
+- 637-640: Deliberately not included (yet)
 
-## `SCIENTIFIC_VALIDATION.md` (2176 lines)
+## `SCIENTIFIC_VALIDATION.md` (2348 lines)
 - 6-29: Principles
 - 30-196: `physics.projectile` v1.1.0: projectile motion with linear drag
   - 35-46: Model
@@ -139,96 +140,118 @@ is in `CLAUDE.md`).
   - 1833-1844: Replay tolerances (`_multiplier_tolerances`)
   - 1845-1856: Observed (2026-11-28, one machine)
   - 1857-1875: Limitations
-- 1876-1957: `quant.dataset_profile` v1.0.0: CSV import and descriptive profile
-  - 1878-1884: What it computes, and what it does not
-  - 1885-1900: Definitions
-  - 1901-1912: Numerical-analysis issues handled
-  - 1913-1927: What is tested (`backend/tests/quant/`, `tests/api/test_quant_api.py`; 226 tests)
-  - 1928-1934: Per-run checks shown in the app
-  - 1935-1939: Observed (2026-10-16; Python 3.12.3, NumPy 2.5.4)
-  - 1940-1957: Limitations
-- 1958-2051: Reproducibility and replay (run record v2, roadmap 1.4)
-  - 1987-2031: Declared tolerances (used only when the digests are unavailable or differ)
-  - 2032-2043: Tests
-  - 2044-2051: Known limitations
-- 2052-2176: Comparison and export (roadmap 1.6)
-  - 2061-2095: Recomputed series: the digest says whether they are exact
-  - 2096-2124: CSV: what is written is the number that was computed
-  - 2125-2132: JSON export
-  - 2133-2166: The comparison: differences, not verdicts
-  - 2167-2176: Limitations
+- 1876-2047: `economy.ad_as` v1.0.0: AD-AS, short and long run (naive price expectations)
+  - 1891-1909: Model
+  - 1910-1924: Assumptions (modelling choices, labelled so on the page; **not proved, not tested as true**)
+  - 1925-1948: Mathematical guarantees (proved on paper; the tests check the implementation obeys them)
+  - 1949-1954: Numerical-analysis issue handled
+  - 1955-1980: What is tested
+  - 1981-1998: Per-run checks shown in the app
+  - 1999-2011: Replay tolerances (`_ad_as_tolerances`)
+  - 2012-2025: Observed (2026-11-28, one machine)
+  - 2026-2047: Limitations
+- 2048-2129: `quant.dataset_profile` v1.0.0: CSV import and descriptive profile
+  - 2050-2056: What it computes, and what it does not
+  - 2057-2072: Definitions
+  - 2073-2084: Numerical-analysis issues handled
+  - 2085-2099: What is tested (`backend/tests/quant/`, `tests/api/test_quant_api.py`; 226 tests)
+  - 2100-2106: Per-run checks shown in the app
+  - 2107-2111: Observed (2026-10-16; Python 3.12.3, NumPy 2.5.4)
+  - 2112-2129: Limitations
+- 2130-2223: Reproducibility and replay (run record v2, roadmap 1.4)
+  - 2159-2203: Declared tolerances (used only when the digests are unavailable or differ)
+  - 2204-2215: Tests
+  - 2216-2223: Known limitations
+- 2224-2348: Comparison and export (roadmap 1.6)
+  - 2233-2267: Recomputed series: the digest says whether they are exact
+  - 2268-2296: CSV: what is written is the number that was computed
+  - 2297-2304: JSON export
+  - 2305-2338: The comparison: differences, not verdicts
+  - 2339-2348: Limitations
 
-## `docs/ECONOMY_LEARNING_GUIDE.md` (952 lines)
-- 17-50: How to use this guide
+## `docs/ECONOMY_LEARNING_GUIDE.md` (1204 lines)
+- 17-51: How to use this guide
   - 19-25: Difficulty labels
   - 26-33: Two passes
-  - 34-50: Contents
-- 51-73: Part 0 — What the Economy Lab does now, and where it is going
-- 74-126: Part 1 — Prerequisite ideas
-  - 76-88: 1.1 Growth rates and compounding **[IB Maths]**
-  - 89-99: 1.2 Per-person quantities **[IB Econ]**
-  - 100-115: 1.3 Production functions and diminishing returns **[IB Econ → IB Maths]**
-  - 116-126: 1.4 Recurrences: one step at a time **[IB Maths]**
-- 127-175: Part 2 — Building the Solow model
-  - 129-134: 2.1 The story in words **[IB Econ]**
-  - 135-142: 2.2 The equations, with timing **[IB Maths]**
-  - 143-175: 2.3 Dividing by effective labour: a full derivation **[IB Maths]**
-- 176-226: Part 3 — The steady state
-  - 178-198: 3.1 Deriving k* **[IB Maths]**
-  - 199-205: 3.2 Discrete and continuous time give different answers **[IB Maths]**
-  - 206-215: 3.3 Why there is exactly one steady state **[IB Maths → Beyond IB]**
-  - 216-226: 3.4 A number with a meaning: the capital-output ratio **[IB Econ]**
-- 227-286: Part 4 — How the economy gets there
-  - 229-241: 4.1 The path is monotone, and never overshoots **[Beyond IB, built on IB Maths]**
-  - 242-256: 4.2 How fast: the convergence factor ρ **[IB Maths: derivatives]**
-  - 257-268: 4.3 Per effective worker vs per actual worker **[IB Econ]**
-  - 269-286: 4.4 The growth rate of output per worker **[Beyond IB]**
-- 287-325: Part 5 — The savings-policy experiment
-  - 289-307: 5.1 Exact timing **[IB Maths]**
-  - 308-315: 5.2 Which side of the new steady state? **[IB Maths]**
-  - 316-325: 5.3 "Identical before the change", bit for bit **[Beyond IB]**
-- 326-366: Part 6 — The golden rule
-  - 328-342: 6.1 Deriving s = α **[IB Maths: optimisation]**
-  - 343-348: 6.2 Saving too much **[IB Econ]**
-  - 349-353: 6.3 What the golden rule is not
-  - 354-366: 6.4 How the tests check it independently
-- 367-429: Part 7 — Numerical methods: what can go wrong with exact formulas
-  - 369-373: 7.1 Exact model, inexact arithmetic **[Beyond IB]**
-  - 374-387: 7.2 Catastrophic cancellation in λ **[Beyond IB]**
-  - 388-398: 7.3 Why rounding errors scale with 1/(1−ρ) **[Beyond IB]**
-  - 399-407: 7.4 When a correct test fails for a numerical reason **[Beyond IB]**
-  - 408-429: 7.5 The continuous-time limit **[Beyond IB]**
-- 430-612: Part 8 — The code, piece by piece
-  - 435-444: 8.1 λ, written to avoid cancellation
-  - 445-455: 8.2 One year of the model
-  - 456-471: 8.3 The steady state
-  - 472-496: 8.4 Speed of convergence
-  - 497-533: 8.5 The policy schedule and the path
-  - 534-567: 8.6 Validation at the boundary
-  - 568-597: 8.7 The workspace and the per-run checks
-  - 598-612: 8.8 A reference run is not the baseline (roadmap 1.6)
-- 613-632: Part 9 — Proofs, tests and evidence
-- 633-676: Part 10 — Exercises and learning plan
-  - 637-640: Exercise E1: one step by hand **[IB Maths]**
-  - 641-644: Exercise E2: the ng term **[IB Maths]**
-  - 645-648: Exercise E3: the half-life by hand **[IB Maths: logs]**
-  - 649-652: Exercise E4: when does the sacrifice pay off? **[IB Econ]**
-  - 653-657: Exercise E5: dynamic inefficiency **[IB Econ + IB Maths]**
-  - 658-661: Exercise E6 (stretch): prove the growth result **[Beyond IB]**
-  - 662-666: Exercise E7 (coding): break it on purpose
-  - 667-676: A suggested learning plan
-- 677-926: Part 11 — The Keynesian multiplier
-  - 687-699: 11.1 The story: money going round **[IB Econ]**
-  - 700-726: 11.2 The model, with its timing **[IB Maths]**
-  - 727-759: 11.3 Round by round, with the default numbers **[IB Maths]**
-  - 760-792: 11.4 Leakages and the IB formula **[IB Econ]**
-  - 793-810: 11.5 Tax changes and the balanced budget **[IB Econ → IB Maths]**
-  - 811-826: 11.6 What does the spending cost? **[IB Econ]**
-  - 827-863: 11.7 Deviations versus differences of levels **[Beyond IB]**
-  - 864-882: 11.8 What is proved, tested and observed **[Beyond IB]**
-  - 883-893: 11.9 Checkpoints (answers to yourself first)
-  - 894-926: 11.10 Exercises (no solutions printed: send me your working)
-- 927-952: Appendix — Symbol table
+  - 34-51: Contents
+- 52-74: Part 0 — What the Economy Lab does now, and where it is going
+- 75-127: Part 1 — Prerequisite ideas
+  - 77-89: 1.1 Growth rates and compounding **[IB Maths]**
+  - 90-100: 1.2 Per-person quantities **[IB Econ]**
+  - 101-116: 1.3 Production functions and diminishing returns **[IB Econ → IB Maths]**
+  - 117-127: 1.4 Recurrences: one step at a time **[IB Maths]**
+- 128-176: Part 2 — Building the Solow model
+  - 130-135: 2.1 The story in words **[IB Econ]**
+  - 136-143: 2.2 The equations, with timing **[IB Maths]**
+  - 144-176: 2.3 Dividing by effective labour: a full derivation **[IB Maths]**
+- 177-227: Part 3 — The steady state
+  - 179-199: 3.1 Deriving k* **[IB Maths]**
+  - 200-206: 3.2 Discrete and continuous time give different answers **[IB Maths]**
+  - 207-216: 3.3 Why there is exactly one steady state **[IB Maths → Beyond IB]**
+  - 217-227: 3.4 A number with a meaning: the capital-output ratio **[IB Econ]**
+- 228-287: Part 4 — How the economy gets there
+  - 230-242: 4.1 The path is monotone, and never overshoots **[Beyond IB, built on IB Maths]**
+  - 243-257: 4.2 How fast: the convergence factor ρ **[IB Maths: derivatives]**
+  - 258-269: 4.3 Per effective worker vs per actual worker **[IB Econ]**
+  - 270-287: 4.4 The growth rate of output per worker **[Beyond IB]**
+- 288-326: Part 5 — The savings-policy experiment
+  - 290-308: 5.1 Exact timing **[IB Maths]**
+  - 309-316: 5.2 Which side of the new steady state? **[IB Maths]**
+  - 317-326: 5.3 "Identical before the change", bit for bit **[Beyond IB]**
+- 327-367: Part 6 — The golden rule
+  - 329-343: 6.1 Deriving s = α **[IB Maths: optimisation]**
+  - 344-349: 6.2 Saving too much **[IB Econ]**
+  - 350-354: 6.3 What the golden rule is not
+  - 355-367: 6.4 How the tests check it independently
+- 368-430: Part 7 — Numerical methods: what can go wrong with exact formulas
+  - 370-374: 7.1 Exact model, inexact arithmetic **[Beyond IB]**
+  - 375-388: 7.2 Catastrophic cancellation in λ **[Beyond IB]**
+  - 389-399: 7.3 Why rounding errors scale with 1/(1−ρ) **[Beyond IB]**
+  - 400-408: 7.4 When a correct test fails for a numerical reason **[Beyond IB]**
+  - 409-430: 7.5 The continuous-time limit **[Beyond IB]**
+- 431-613: Part 8 — The code, piece by piece
+  - 436-445: 8.1 λ, written to avoid cancellation
+  - 446-456: 8.2 One year of the model
+  - 457-472: 8.3 The steady state
+  - 473-497: 8.4 Speed of convergence
+  - 498-534: 8.5 The policy schedule and the path
+  - 535-568: 8.6 Validation at the boundary
+  - 569-598: 8.7 The workspace and the per-run checks
+  - 599-613: 8.8 A reference run is not the baseline (roadmap 1.6)
+- 614-633: Part 9 — Proofs, tests and evidence
+- 634-677: Part 10 — Exercises and learning plan
+  - 638-641: Exercise E1: one step by hand **[IB Maths]**
+  - 642-645: Exercise E2: the ng term **[IB Maths]**
+  - 646-649: Exercise E3: the half-life by hand **[IB Maths: logs]**
+  - 650-653: Exercise E4: when does the sacrifice pay off? **[IB Econ]**
+  - 654-658: Exercise E5: dynamic inefficiency **[IB Econ + IB Maths]**
+  - 659-662: Exercise E6 (stretch): prove the growth result **[Beyond IB]**
+  - 663-667: Exercise E7 (coding): break it on purpose
+  - 668-677: A suggested learning plan
+- 678-927: Part 11 — The Keynesian multiplier
+  - 688-700: 11.1 The story: money going round **[IB Econ]**
+  - 701-727: 11.2 The model, with its timing **[IB Maths]**
+  - 728-760: 11.3 Round by round, with the default numbers **[IB Maths]**
+  - 761-793: 11.4 Leakages and the IB formula **[IB Econ]**
+  - 794-811: 11.5 Tax changes and the balanced budget **[IB Econ → IB Maths]**
+  - 812-827: 11.6 What does the spending cost? **[IB Econ]**
+  - 828-864: 11.7 Deviations versus differences of levels **[Beyond IB]**
+  - 865-883: 11.8 What is proved, tested and observed **[Beyond IB]**
+  - 884-894: 11.9 Checkpoints (answers to yourself first)
+  - 895-927: 11.10 Exercises (no solutions printed: send me your working)
+- 928-1178: Part 12 — AD-AS: short run, long run and expectations
+  - 940-953: 12.1 The diagram you know **[IB Econ]**
+  - 954-975: 12.2 The model in four lines **[IB Maths]**
+  - 976-1008: 12.3 Solving the two equations together **[IB Maths]**
+  - 1009-1023: 12.4 The impact split: how much is output, how much is price **[IB Econ]**
+  - 1024-1050: 12.5 The long run: self-correction and money neutrality **[IB Econ]**
+  - 1051-1076: 12.6 The four shifts, and stagflation **[IB Econ + IB Maths]**
+  - 1077-1087: 12.7 Why expectations matter **[IB Econ]**
+  - 1088-1114: 12.8 One recurrence for each variable **[Beyond IB]**
+  - 1115-1135: 12.9 What is proved, tested and observed **[Beyond IB]**
+  - 1136-1145: 12.10 Checkpoints (answers to yourself first)
+  - 1146-1178: 12.11 Exercises (no solutions printed: send me your working)
+- 1179-1204: Appendix — Symbol table
 
 ## `docs/FOUNDATIONS_CODING_GUIDE.md` (892 lines)
 - 14-72: Chapter 0: How to use this guide

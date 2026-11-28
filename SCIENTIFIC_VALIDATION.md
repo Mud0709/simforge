@@ -1873,6 +1873,178 @@ A replay on another CPU can differ by the bound on each side, hence twice. A nul
 
 ---
 
+## `economy.ad_as` v1.0.0: AD-AS, short and long run (naive price expectations)
+
+Engine: `backend/src/simforge/economy/ad_as/simulation.py` (pure), shock paths
+`economy/shocks.py` (shared with 3.1). Schemas: `schemas.py`; orchestration, equations, assumptions
+and per-run checks: `model.py`; replay tolerances: `api/routes/economy.py` (`_ad_as_tolerances`).
+Plan: `docs/plans/ROADMAP_3_2_PLAN.md` (decisions D1-D12, formulas R1-R8, tolerances). Tests:
+`backend/tests/economy/{test_ad_as,test_ad_as_checks,test_ad_as_schemas}.py`,
+`backend/tests/api/{test_ad_as_api,test_ad_as_limits}.py`, and the AD-AS cases of `test_registry.py`
+and `test_golden_digests.py`; frontend `AdAsLab.test.tsx`, `ShockListEditor.test.tsx`,
+`e2e/ad-as.spec.ts`. Evidence kinds are kept apart below: **proved** is a derivation on paper
+(checked by the plan's three reviewers), **tested** is code against exact rational arithmetic (or
+`decimal` at 50 digits) or an independent float implementation, **observed** is a measured size on
+one machine, not a guarantee. **Assumptions** are listed apart: they are modelling choices, never
+proved.
+
+### Model
+Gap form in **log points from the starting steady state** (period 0: `x = p = 0`, no level inputs).
+`x_t` is the output gap, `p_t` the price level, `d_t` demand plus fiscal shifts, `m_t` money,
+`s_t` cost-push. For `t ≥ 1`, both holding together within period `t`:
+- AD (E1): `x_t = d_t + η(m_t − p_t)`; SRAS (E2): `p_t = pᵉ_t + κx_t + s_t`; LRAS (E4): `x = 0`;
+- expectations (E3): `pᵉ_t = p_{t−1}` (**assumption**, see below);
+- reduced form (E5): `p_t = φp_{t−1} + (1 − φ)(m_t + d_t/η) + φs_t`, `φ = 1/(1 + ηκ)`; long run
+  (E6): `p* = m + d/η`; shock path (E7): `e_t = a·ρ^(t−s)` for `t ≥ s`, 0 before.
+
+Demand and fiscal shocks both add to `d_t` one for one (the label records the cause; no
+multiplier and no crowding out), monetary to `m_t`, cost-push to `s_t`. Accepted inputs: η ∈
+[0.1, 5], κ ∈ [0.01, 5] (so ηκ ∈ [0.001, 25] and φ ∈ [1/26, 0.999]); horizon 1..400; at most 4
+shocks of |size| ≤ 100 log points, start ∈ [1, H − 1], ρ ∈ [0, 1], and **cost-push ρ ≤ 0.9**.
+Refused (422, naming the value): non-finite numbers, unknown fields, a bound broken, a fifth shock,
+cost-push persistence above 0.9. Defaults: η = 1, κ = 0.5 (illustrative, φ = 2/3), H = 40, one
+permanent +5 monetary shock at period 5. The engine computes two contracting recurrences from exact
+zeros, `p_t = φ(p_{t−1} + κd_t + κηm_t + s_t)` and `x_t = φ(x_{t−1} + Δd_t + ηΔm_t − ηs_t)`, where
+`Δe_t = e_s` at the start and `(ρ − 1)e_{t−1}` after it.
+
+### Assumptions (modelling choices, labelled so on the page; **not proved, not tested as true**)
+- **Naive expectations** `pᵉ_t = p_{t−1}`. With forward-looking expectations prices would adjust
+  faster; the "self-correcting" behaviour below is a result **of this assumption**, not a claim
+  about real economies.
+- **Timing**: AD and SRAS hold together in the same period, the expectation was formed at the end
+  of the period before, and a shock acts from its start period.
+- **Fixed potential output** (LRAS at `x = 0`): shocks never change capacity.
+- **Fiscal equals demand here**: both enter `d_t` one for one; the size is the AD shift itself.
+- **Cost-push is an inflation shock**, capped at ρ ≤ 0.9: `s_t` adds to this period's inflation
+  (not a one-off level shift of SRAS), so a persistent one is an impulse every period it lasts; at
+  ρ = 1 output would never return to potential, so it is refused, not modelled.
+- **Log points are an approximation of percent**: the model is exactly linear in log points; reading
+  them as percentage changes of levels is good for small changes only (100 log points is a factor
+  e, about +172%, not +100%).
+
+### Mathematical guarantees (proved on paper; the tests check the implementation obeys them)
+With `φ = 1/(1 + ηκ) ∈ (0, 1)`, `n = t − s`, a shock of size `a` and persistence `ρ`:
+1. **R1.** Substituting AD into SRAS gives the two recurrences above, equal in exact arithmetic to
+   solving AD and SRAS together in each period, from `x_0 = p_0 = 0`.
+2. **R2.** Homogeneous parts decay as `φ^n`, monotonically (no oscillation for η, κ > 0).
+3. **R3.** With AD shift `D` (demand, fiscal: `D = a`; monetary: `D = ηa`), `p_t = κφD·Σ_{j=0..n}
+   φ^j ρ^(n−j) = κφD(φ^(n+1) − ρ^(n+1))/(φ − ρ)` for ρ ≠ φ, `κφD(n + 1)φ^n` for ρ = φ; `x_t` from AD;
+   permanent: `p_t = (D/η)(1 − φ^(n+1))`, `x_t = Dφ^(n+1)`. Cost-push: `p_t = φa(φ^(n+1) − ρ^(n+1))/(φ − ρ)`,
+   `x_t = −ηp_t`.
+4. **R4.** Impact split (`n = 0`): demand and fiscal `x_s = φa`, `p_s = κφa`; monetary `x_s = ηφa`,
+   `p_s = κηφa`; cost-push `p_s = φa`, `x_s = −ηφa` (prices up, output down: stagflation).
+5. **R5.** Long run: a permanent `Δm` gives `Δp* = Δm`, `Δx* = 0` (**money is neutral in this model**);
+   a permanent `Δd` gives `Δp* = Δd/η`; any shock with ρ < 1 leaves `p, x → 0`. At a finite horizon,
+   compare with R3's finite forms, never `p_H` with `Δp*` (the path reaches it only as `t → ∞`).
+6. **R6.** Cumulative gap: permanent `Δm`: `Σx → Δm/κ`; permanent `Δd`: `Δd/(ηκ)`; one-off cost-push
+   `a`: `−a/κ`; cost-push with ρ < 1: `−a/(κ(1 − ρ))`.
+7. **R7.** Limits: as κ → 0 (φ → 1) `p_s/D → 0`, `x_s/D → 1` (flat SRAS, Keynesian); as κ → ∞
+   (φ → 0) `x_s → 0`, `p_s → D/η` (vertical SRAS, classical).
+8. **R8.** Superposition (the model is linear in the shocks). The number of periods for the
+   mechanism's gap to halve, `φ^n = ½`, is `ln 2/ln(1 + ηκ)` (the "adjustment half-life").
+
+The convergence factor and half-life are properties of **the adjustment mechanism** (how fast
+expectations catch up), not of a run's response, which decays at the slower of φ and the shock's ρ.
+
+### Numerical-analysis issue handled
+`x_t` is **not** read off AD as `d + η(m − p)` (that cancels as `p → p*`); it has its own
+contracting recurrence, and AD and SRAS become per-run residual checks. `Δe_t` uses `(ρ − 1)e_{t−1}`,
+never the difference of two nearly equal path values. The monetary price impact is `fl(κη)φa`,
+never `(1 − φ)a` (cancels when ηκ is small). Inflation is one subtraction of consecutive prices.
+
+### What is tested
+Reference arithmetic is `fractions.Fraction` of the exact float inputs, so only the code's own
+rounding is measured. Bounds are the plan's first-order forms (Higham 2002, §3.1; `u = 2⁻⁵³`,
+`γ_k = ku/(1−ku)`), used at **twice** their value (`nHu ≪ 1` for H ≤ 400).
+
+| What | Test file | Kind |
+|---|---|---|
+| Reduced recurrences equal the per-period exact solve of AD and SRAS in `Fraction` (R1) on the 61-case grid (6 (η, κ) pairs including φ near 1 and 1/26 × 8 shock sets at H = 40, 9 more at H = 400, 4 underflow runs); `x_0 = p_0 = 0` bit for bit | `test_ad_as.py` | Two independent methods |
+| R2 monotone decay; R3 and R4 closed forms equal exact iteration for every kind and ρ ∈ {0, ½, φ, 1}; R4 signs and values | `test_ad_as.py` | Closed forms in `Fraction` |
+| Float paths within twice the per-component bounds `E^x_t`, `E^p_t` on the grid (cancelling pair, ρ = 0.999999, H = 400, and the underflow case η = κ = 5, one-off size 5 at period 1) | `test_ad_as.py` | Exact reference |
+| `φ̂` within twice γ_3; half-life against `decimal` (50 digits) within 1e-13 relative | `test_ad_as.py` | High-precision reference |
+| R5 neutrality (the fixed point and the exact approach `φ^t`), temporary shocks return to the start, `Δp*` closed form (0 when all temporary); R6 finite forms and limits; R7 at the input bounds (η = 5, κ = 0.01 and 5, "at the bounds", plus exact monotone limits along κ = 10^±k); R8 superposition | `test_ad_as.py` | Closed forms in `Fraction` |
+| The reference helper accepts a correct independent float implementation and **rejects four planted mutants** (η dropped from φ, no expectation inertia, shock one period late, `+ηs_t` in the gap recurrence) | `test_ad_as.py` | Mutation check |
+| E1-E7 present; E3 and the timing are among the assumptions; the log-point approximation is labelled; no user-facing text calls a float result "exact"; every input and path has a unit | `test_ad_as_checks.py` | Contract |
+| C1 counts a 1-ulp change at any `t <` first start; C2 and C3 flag a residual planted at 4× a late period's own bound, pass 1×, fail a nonzero residual where the bound is 0, pass the underflow case; C4's note names the slower of φ and ρ | `test_ad_as_checks.py` | Check logic |
+| Refusals name the bound or value (NaN, ±∞, unknown fields, η or κ out of range, size above 100, start 0 or at the horizon, five shocks, cost-push ρ above 0.9); values at the bounds accepted | `test_ad_as_schemas.py`, `test_ad_as_limits.py` (HTTP 422, body cap) | Contract |
+| Default run; saved with inputs, rebuilds and replays "identical" and recomputes bit-identical; every summary field has one replay rule; headline; info endpoint | `test_ad_as_api.py`, `test_registry.py` | Contract |
+| Golden digest of one run (pinned per version) | `test_golden_digests.py` with `golden_runs.json` | Regression |
+| The page: both paths against the zero baseline, dashed `Δp*`, inflation, the AD-AS plane, summary under the illustrative note, E1-E7, the checks table; the shared editor offers four kinds, refuses a fifth shock and a size of 101; the multiplier tests pass unchanged with the extracted editor | `AdAsLab.test.tsx`, `ShockListEditor.test.tsx`, `MultiplierLab.test.tsx` (unchanged) | Component tests with a mocked server |
+
+On 2026-11-28 the focused backend run (`tests/economy`, the two AD-AS API files, the registry,
+golden digests and replay) gave 1893 passed, 0 failed (the AD-AS files hold 718 collected cases:
+377 + 157 + 107 engine, checks, schemas, and 19 + 58 API and limits); four frontend files
+(`AdAsLab`, `ShockListEditor`, `MultiplierLab`, `tables`) gave 102 passed, 0 failed. The Playwright
+spec `ad-as.spec.ts` is run by the full check and is not recorded here.
+
+### Per-run checks shown in the app
+Four checks come with every run. Thresholds are constants in `model.py`, each with its derivation
+beside it (twice the first-order bound). `v = max(1, η, κ, ηκ)`, `μ = 2⁻¹⁰⁷⁴` (the absolute error of
+one operation under gradual underflow, Higham 2002 §2.1), `n = t − s_min`, `s_min` the earliest
+start.
+
+| Id | Kind | Value | Threshold, derivation |
+|---|---|---|---|
+| C1 `identical_before_first_effect` | exact identity | number of nonzero entries of `x, p, π` for `t < s_min` | 0. Every value there is computed from exact zeros, so it is 0 bit for bit |
+| C2 `ad_residual` | numerical diagnostic | `max_t \|x_t − (d_t + η(m_t − p_t))\| / B^AD_t`, **each period against its own bound** | 2. `B^AD_t = E^x_t + ηE^p_t + γ_{n+3}(K^d_t + ηK^m_t) + γ_4σ_t + 4vμ`, `σ_t = \|d\| + η\|m\| + η\|p\| + \|x\|`; the path bounds `E` carry the underflow term `v(c_0 + 4n)μ·Σφ^j` (`c_0` = 21 for x, 13 for p), so `B_t > 0` for every `t ≥ s_min` |
+| C3 `sras_residual` | numerical diagnostic | `max_t \|p_t − p_{t−1} − κx_t − s_t\| / B^S_t`, periods 1..H | 2. `B^S_t = E^p_t + E^p_{t−1} + κE^x_t + γ_nK^s_t + γ_4(\|p_t\| + \|p_{t−1}\| + κ\|x_t\| + \|s_t\|) + 5vμ` |
+| C4 `distance_to_long_run` | informational | `max(\|x_H\|, \|p_H − Δp*\|)` | none, `passed = null`; the note estimates the periods until `λ^n < 1e-6` with `λ = max(φ, the largest ρ < 1)`: an estimate of the decay, not a bound |
+
+Only periods `t < s_min` have `B_t = 0`; there the residual must be 0 exactly, or the check fails
+(the note says how many periods are not). Judging each period against its own bound is the 3.1
+lesson: a single global scale would hide a fault at a late, tiny period. C2 and C3 are checks of
+the code against its own rounding model, not of the economics; the economics is what R1-R8 cover.
+
+### Replay tolerances (`_ad_as_tolerances`)
+A replay on another CPU can differ by the bound on each side, hence twice. Every rule is derived
+from the validated stored inputs, never the stored summary.
+
+| Summary field | Rule | Reason |
+|---|---|---|
+| `convergence_factor`, `adjustment_half_life` | 1e-12 relative | closed forms of η and κ: a few roundings, and `log`/`log1p` within a few ulp, which is an **assumption about the platform's libm**; 1e-12 is a margin |
+| `long_run_price_change` | absolute 2·γ_4·Σ\|Δm or Δd/η\| over the permanent shocks | one division, up to 3 additions; 0 (compared exactly) when every shock is temporary |
+| `impact_output_gap`, `impact_price_change` | 2·γ_6 relative; exact 0 without a shock | `φ̂`'s γ_3, the coefficient's 1-2 roundings, one product |
+| `final_output_gap`, `final_price_change` | absolute 2·`E^x_H`, 2·`E^p_H` | the bound C2 and C3 use; exact (0) without a shock |
+
+No work budget: the cost is O(4H) arithmetic with H at most 400.
+
+### Observed (2026-11-28, one machine)
+- Default inputs (η = 1, κ = 0.5, one permanent +5 monetary shock at period 5, H = 40): φ = 2/3,
+  half-life 1.7095 periods, `Δp* = 5`. Output gap 3.3333, 2.2222, 1.4815, 0.9877, 0.6584 and price
+  1.6667, 2.7778, 3.5185, 4.0123, 4.3416 in periods 5-9 (impact `x = φηa`, `p = κφηa`, matching R4);
+  at t = 40 `x = 2.29e-6`, `p = 4.9999977`. Checks: C1 0, C2 0.0613, C3 0.0206 (limit 2 each), C4 2.29e-6
+  (the note: λ = 0.6667, 35 periods from the first shock to λ^n < 1e-6, so none more after H = 40).
+- Worst C2 and C3 over the 61-case grid of `test_ad_as.py::CASES`: C2 0.187, C3 0.111 (each under
+  10% of the threshold 2). Large margins show the bounds are conservative on this grid; they are
+  not a proof for other inputs.
+- Stagflation, default economy, a one-off cost-push of +5 at period 5: impact `x = −3.3333`, `p =
+  +3.3333` (R4), `Δp* = 0`; `p, x` back within 2.3e-6 of 0 at t = 40.
+- Neutrality, default economy, permanent +5 money, H = 400: `x_H = 9.3e-70`, `p_H = 4.999999999999998`
+  (`Δp* = Δm`).
+
+### Limitations
+- A teaching model with **illustrative** output in log points, not a forecast or a calibration:
+  no interest rate or crowding out (3.3), no real-balance effects beyond `η`, no potential-output
+  (LRAS) shift, no policy rule, no forward-looking expectations. "Self-correcting" and "neutral" are
+  results **under the stated assumptions** (naive expectations, fixed potential), not claims about
+  real economies.
+- Naive expectations and the same-period timing are **assumptions**; other timing or expectations
+  give other adjustment paths.
+- Cost-push is an inflation shock, capped at ρ ≤ 0.9; a persistent cost-push gives a long
+  stagflation (cumulative gap `−a/(κ(1 − ρ))`), and a permanent one is refused.
+- A fiscal shift is a demand shift of the stated size: the 3.1 multiplier is not composed in.
+- `impact_*` use **the first-listed shock only**; with several shocks the others are in the paths
+  but not in the impact. `long_run_price_change` is always a number (0 if all temporary).
+- The adjustment half-life and φ describe the mechanism; with ρ near 1 a run's response lasts far
+  longer than the half-life (ρ = 0.999: half-life 1.7 periods, response for hundreds).
+- With φ near 1 (ηκ = 0.001), `φ^400 ≈ 0.67`: a 400-period run is still far from the long run; C4
+  reports the distance as information.
+- The rounding bounds are first order with a factor 2; a correct run that exceeded one would be a
+  finding to debug, not a threshold to loosen. Not checked on any other machine or compiler.
+
+---
+
 ## `quant.dataset_profile` v1.0.0: CSV import and descriptive profile
 
 ### What it computes, and what it does not

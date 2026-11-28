@@ -1,7 +1,7 @@
 # Roadmap 3.2 plan: AD-AS, short and long run
 
-Status: **plan, reviewed (2026-11-28; 3 reviewers, must-fix applied)** (on branch
-`claude/phase3-3-2-ad-as`, stacked on the 3.1 branch; written with the phase plan
+Status: **built** (2026-11-28: slices 1-5 on branch `claude/phase3-3-2-ad-as`; the plan was
+reviewed first, 3 reviewers, must-fix applied) (stacked on the 3.1 branch; written with the phase plan
 `docs/plans/ROADMAP_3_PHASE_PLAN.md`, the recommended answer taken at every fork, each fork
 marked "Fork" below). It touches the scientific core, so it got 3 `reviewer`s (angles a, b, c
 of the autopilot skill, step 3); must-fix M1-M5 applied in Tolerances (underflow), D6-D7

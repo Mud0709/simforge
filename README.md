@@ -10,7 +10,7 @@ each run was produced, and is tested against analytical results wherever they ex
 | Module | Status | Scope |
 |---|---|---|
 | **Physics Lab** | Projectile models (linear and quadratic drag), integrator convergence studies (projectile and oscillator), and simple, damped and driven oscillators | Motion, collisions, energy transfer, orbital mechanics. Numerical results compared with theory. |
-| **Economy Lab** | Solow growth model with a savings-policy experiment; Keynesian dynamic multiplier with fiscal and demand shocks | Growth, then interest rates, taxes, spending and supply shocks, and their effect on inflation, output and unemployment. |
+| **Economy Lab** | Solow growth model with a savings-policy experiment; Keynesian dynamic multiplier with fiscal and demand shocks; AD-AS in the short and long run with demand, fiscal, monetary and cost-push shocks | Growth, then interest rates, taxes, spending and supply shocks, and their effect on inflation, output and unemployment. |
 | **Quant Research Lab** | CSV import and dataset profile | Data import and exploration, then regression, hypothesis tests, time series, backtesting and overfitting checks. |
 
 ## What works today
@@ -104,6 +104,14 @@ shocks (government spending, a lump-sum tax, private demand), see output with an
 round by round, the budget balance and the long-run multiplier 1/(MPS + MPT + MPM). The page
 shows its equations and labels every number as illustrative model output; each run reports its
 own checks.
+
+**AD-AS, short and long run** (`/economy/ad-as`, `POST /api/v1/economy/ad-as/simulate`).
+Aggregate demand against short-run aggregate supply, with firms expecting last period's price
+level, and long-run supply at potential output. Add up to four shocks (demand, fiscal,
+monetary, cost-push), see output and prices with and without them, inflation, the AD-AS
+diagram and the long-run price change; money is neutral in the long run under these
+assumptions. The page shows its equations and assumptions and labels every number as
+illustrative model output; each run reports its own checks.
 
 **Dataset profile** (`/quant/datasets`, the first Quant Research Lab feature). Upload a CSV
 file (UTF-8, at most 2 MiB and 50,000 rows) or use a bundled synthetic sample, and see what
