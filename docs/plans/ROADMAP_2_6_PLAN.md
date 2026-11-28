@@ -1,6 +1,7 @@
 # Roadmap 2.6 plan: Animation
 
-Status: **plan, not yet reviewed** (2026-11-28; written without the author, who authorised
+Status: **slices 1-4 built (slice 4 uncommitted when written); plan amended after its review;
+the whole-step review and the full check are still to run** (2026-11-28; written without the author, who authorised
 building Phase 2: every fork is a labelled decision D1-D12 the author can redirect). It does
 **not** touch the scientific core: no backend change, no model, no numerics, no reference or
 tolerance in `backend/`; the browser only selects and draws samples the API already returns.

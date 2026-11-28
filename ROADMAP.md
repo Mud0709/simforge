@@ -90,7 +90,7 @@ vs adaptive), from-scratch integrator convergence study, range-against-angle swe
 Done when each lab has a real, validated feature in the same workspace and every run can be
 saved, reopened, replayed, compared and exported.
 
-## Phase 2: Physics Lab, mechanics and numerical methods ⏳
+## Phase 2: Physics Lab, mechanics and numerical methods ✅
 Quadratic drag (validated against the exact vertical `tanh` solution, the c → 0 limit,
 terminal speed and energy balance); angle sweeps for both drag laws; simple, damped and driven
 oscillators; the methods workbench for any time-stepping model (symplectic methods, energy
@@ -103,7 +103,7 @@ drift, event-location error); generic sweeps; animation.
 | 2.3 | **Simple, damped and driven oscillators.** Exact solution in every regime checked against a SciPy solve with measured per-run checks, `/api/v1/physics/oscillator/simulate` and the page `/physics/oscillator` (plan: `docs/plans/ROADMAP_2_3_PLAN.md`) | ✅ |
 | 2.4 | **The methods workbench for any time-stepping model.** Symplectic methods, energy drift, event-location error. Built as a generic driver used by two models (the oscillator and the projectile): `POST /api/v1/physics/oscillator/integrators` and the page `/physics/oscillator/integrators`; per-run checks for the three Phase 0 models; landing-time error and a shared landing helper (plan: `docs/plans/ROADMAP_2_4_PLAN.md`) | ✅ |
 | 2.5 | **Generic sweeps.** A model-free sweep driver (`numerics/sweep.py`) used by the two angle sweeps and a new simulated resonance curve for the driven oscillator: `POST /api/v1/physics/oscillator/resonance-sweep` and a panel on `/physics/oscillator` (plan: `docs/plans/ROADMAP_2_5_PLAN.md`) | ✅ |
-| 2.6 | **Animation.** | ⏳ |
+| 2.6 | **Animation.** A player (play, pause, step, scrub, rate, reduced motion) that shows computed samples only, sample-and-hold, with no interpolated frame, on the three projectile and oscillator pages; a warning for an under-resolved oscillator run (plan: `docs/plans/ROADMAP_2_6_PLAN.md`) | ✅ |
 
 Done when every item above is built and validated in the shared workspace: quadratic drag
 against its references, angle sweeps for both drag laws, the three oscillators, the methods

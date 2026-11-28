@@ -14,7 +14,9 @@ drag: finding a best angle when every point is a full simulation. Part 20 covers
 oscillators (simple, damped and driven), whose exact solution checks the numerical one. Part 21 covers the
 methods workbench: symplectic steppers, the shadow energy and event location. Part 22 covers the
 simulated resonance curve: the lock-in, the settle time, the power balance and the shared sweep
-driver. Every line number points at the code as it is
+driver. Part 23 covers the animation: why it shows computed samples rather than motion,
+sample-and-hold, the anchored clock, aliasing and the stroboscope, equal aspect and reduced
+motion. Every line number points at the code as it is
 on the branch that contains this version of the guide, and a script checks every quoted
 code excerpt against the real files. Every number in the worked examples was computed by
 running the code or a short script; none is from memory.
@@ -67,6 +69,9 @@ Don't read straight through in one sitting. Each stage depends on the one before
 15. **The resonance sweep:** Part 22. It needs Part 20 (resonance, `A(ω)`, `δ`), Part 19 (grids, Brent,
     the estimate `u`) and 1.7 (floating point). 22.1, 22.2 and 22.5 are IB-friendly; 22.3 and
     22.6-22.9 are Beyond IB.
+16. **The animation:** Part 23. It needs Part 2 (the projectile), Part 20 (the period of an
+    oscillator) and 1.7 (floating point). Nothing in it is Beyond IB; 23.5 (aliasing) is the
+    idea to take your time over.
 
 If something feels hard, that's a signal to go back one stage, not to push forward.
 
@@ -94,6 +99,7 @@ If something feels hard, that's a signal to go back one stage, not to push forwa
 - [Part 20 — Oscillators: springs, damping and resonance](#part-20--oscillators-springs-damping-and-resonance)
 - [Part 21 — The methods workbench: symplectic steppers, shadow energy and event location](#part-21--the-methods-workbench-symplectic-steppers-shadow-energy-and-event-location)
 - [Part 22 — Measuring a resonance curve: lock-in, settle time, power balance and the sweep driver](#part-22--measuring-a-resonance-curve-lock-in-settle-time-power-balance-and-the-sweep-driver)
+- [Part 23 — Animation: showing samples, not motion](#part-23--animation-showing-samples-not-motion)
 - [Appendix — Symbol table](#appendix--symbol-table)
 
 ### ⚠️ Four name clashes to know before reading code
@@ -5263,6 +5269,282 @@ treated as not applying; this is an open decision, and the author is asked to co
 
 ---
 
+## Part 23 — Animation: showing samples, not motion
+
+**Code:** `frontend/src/lib/animation/timeline.ts` (pure functions), `components/animation/`
+(`AnimationPlayer.tsx`, `ProjectileScene.tsx`, `OscillatorScene.tsx`) and the three pages
+`/physics/projectile`, `/physics/projectile/quadratic-drag` and `/physics/oscillator` (roadmap 2.6).
+**Read after:** Part 2 (the projectile), Part 20 (the oscillator, its period) and 1.7 (floating
+point). Plan and decisions D1-D12: `docs/plans/ROADMAP_2_6_PLAN.md`. There is no backend change in
+this part: it is all about what the browser may honestly draw.
+
+**Labels** used throughout: **proved** (follows from the construction), **tested** (a test against
+a hand-built or independent reference) and **observed** (measured or assumed, no guarantee).
+**IB level:** nothing here is Beyond IB. 23.1-23.3 and 23.6-23.8 are IB-friendly ideas; 23.4 and
+23.5 use simple arithmetic (23.6 adds a little logarithm), and 23.5 names aliasing, which is taught
+properly at university.
+
+### 23.1 Intuition: a film is a list of photographs **[IB-friendly]**
+A film is not motion. It is a list of still photographs shown fast enough that your eye joins
+them. The simulation gives SimForge the same thing: a **list of positions** at chosen times
+(`t[0], t[1], ..., t[N−1]` and `x[0], x[1], ...`), by default `N = 400` of them. Nothing in that
+list says where the ball is *between* two entries.
+
+An animation therefore has one honest rule and one honest choice:
+- **The rule:** show only positions that were computed.
+- **The choice:** what to show at a moment between two entries. SimForge shows the **earlier**
+  entry until the next one is due ("sample-and-hold", 23.3). The alternative, drawing a point on a
+  straight line between the two, looks smoother but is a position nobody computed.
+
+Why care? Because the whole project labels every number "exact", "numerical" or "formula"
+(Standards in `CLAUDE.md`). A smooth, invented in-between frame would be a fourth, unlabelled kind
+of number on the very page that is meant to show the physics.
+
+### 23.2 Where the samples come from, and what "time" means here **[IB-friendly]**
+The solver (Part 4) takes its own steps, but SimForge asks it for a **dense output**: a formula
+it can evaluate between steps. The API evaluates that at `N` evenly spaced times
+`t = linspace(0, T, N)` and returns those. So the samples are *computed*, but they are the
+solver's answer **at times we chose**, not the solver's own steps.
+
+Two clocks appear in this part and they must not be mixed up:
+- **Model time** `τ` (seconds of the *simulated* motion): where we are in the run.
+- **Wall time** `now` (seconds on your screen's clock): how long you have been watching.
+
+The **playback rate** `r` converts them: `r` model seconds pass per wall second. `r = 1` is "real
+time"; `r = 10` shows ten model seconds every second; `r = 0.005` is slow motion. The page always
+says which, and "real time" carries the word *approximate*, because browser frame timing is
+**observed**, not guaranteed (a hidden tab, a slow computer).
+
+**Check yourself:** a flight lasts 0.05 s. At `r = 1` it is over in a twentieth of a second.
+What rate would you want to watch it for about 10 s? (The default picks 0.005, 23.6.)
+
+### 23.3 Sample-and-hold: which sample is on screen **[IB-friendly idea, simple code]**
+Given the model time `τ`, show sample `i`, the **largest `i` with `t[i] ≤ τ`**. At `τ = t[i]` it is
+sample `i`; just before `t[i+1]` it is still `i`; before the start it is sample 0; at or after the
+end it is the last. Worked example from the tests, `t = [0, 0.1, 0.3, 1]`:
+
+| `τ` | 0 | 0.05 | 0.1 | 0.2 | 0.3 | 0.99 | 1 | 5 |
+|---|---|---|---|---|---|---|---|---|
+| sample shown | 0 | 0 | 1 | 1 | 2 | 2 | 3 | 3 |
+
+Because the samples are in order, the answer can be found by **binary search**: look at the middle,
+keep the half that can still contain the answer, repeat. For `N = 400` that takes at most 9 looks
+instead of 400.
+
+<!-- src: frontend/src/lib/animation/timeline.ts:13-23 -->
+```ts
+export function sampleIndexAt(t: readonly number[], tau: number): number {
+  if (t.length === 0) throw new RangeError("sampleIndexAt needs a non-empty time grid");
+  let lo = 0;
+  let hi = t.length - 1;
+  while (lo < hi) {
+    const mid = Math.ceil((lo + hi) / 2);
+    if ((t[mid] as number) <= tau) lo = mid;
+    else hi = mid - 1;
+  }
+  return lo;
+}
+```
+
+Reading it: `lo` and `hi` bracket the answer. `mid` is rounded **up** (`ceil`), so that when the
+bracket has two entries the loop still shrinks; if `t[mid] ≤ τ` the answer is `mid` or later
+(`lo = mid`), otherwise it is earlier (`hi = mid − 1`). It stops when one candidate is left.
+**Tested** against: the table above, 1000 random `τ` (the result never goes backwards and always
+satisfies `t[i] ≤ τ < t[i+1]`), and an independent linear scan on a long uneven grid. That the
+result is always a sample is **proved by construction**: the function returns an index, and the
+scenes read only `x[i]`.
+
+**Frames may skip samples.** The screen draws about 60 frames per second (an assumed *nominal*
+rate, 23.5). A real-time (`r = 1`) 2 s flight with 400 samples has samples 5.0 ms apart, but a
+frame advances the model by 1/60 s = 16.7 ms, about 3.3 samples. So roughly every third sample is
+shown and the others are skipped (**observed**, nominal frame rate). That hides detail; it never
+draws a position that was not computed. If you want to see every sample, step with the buttons or
+the arrow keys (23.4).
+
+### 23.4 The clock: anchor it, do not add it up **[IB-friendly]**
+A naive player keeps a running total: `τ ← τ + Δt` on every frame. It looks fine, but each frame's
+`Δt` is measured and rounded, and the small errors **accumulate**: if every frame were read 0.7 ms
+short, a 1000-frame (about 17 s) playback would end 0.7 s early, and nothing would say so.
+
+SimForge instead **anchors**: when you press Play it stores *where* it was (`τ₀`) and *when*
+(`wall₀`). Every frame it computes, from the anchor alone:
+
+`τ = min(τ₀ + r · (now − wall₀), t_end)`
+
+<!-- src: frontend/src/lib/animation/timeline.ts:37-39 -->
+```ts
+export function clockAt(anchor: ClockAnchor, now: number): number {
+  return Math.min(anchor.tau0 + anchor.rate * (now - anchor.wall0), anchor.tEnd);
+}
+```
+
+Three things follow, each tested:
+1. **No drift.** `τ` depends on one clock reading, not on the history of frames (**proved**: it
+   is the formula; **tested**: exact for integer-valued inputs).
+2. **The end is hit exactly.** `min(…, t_end)` returns `t_end` itself once the formula passes it,
+   so the last frame is the last sample, and the player then stops (no loop). **Tested** with `===`.
+3. **Changing the rate or scrubbing does not jump.** The player stores a *new* anchor with the
+   current `τ` as `τ₀`. Then the line `τ(now)` just bends at that moment. **Tested**: `τ` is
+   continuous across a rate change.
+
+A hidden tab stops drawing frames. When you return, the formula gives the model time that *should*
+have passed, so the animation jumps forward: that is true model time, not an error.
+
+**Controls and keyboard (D7, D8).** The slider is a native `<input type="range">` over the master
+track's sample index, so the arrow keys move one sample, PageUp/PageDown 10%, Home/End the ends,
+and its `aria-valuetext` reads "t = … s, sample i of N" to a screen reader. Play, Pause, Step back
+and Step forward are native buttons. The readout announces itself (`aria-live="polite"`) only while
+paused, not 60 times a second. Nothing plays until you press Play.
+
+### 23.5 Aliasing and the stroboscope: when the samples lie about the motion **[IB-friendly idea]**
+Film a spinning wheel with a camera that takes 24 pictures per second. If the wheel turns almost
+exactly once per picture, each photograph shows it nearly where it was, and on screen the wheel
+seems to turn **slowly, or even backwards**. A stroboscope does the same on purpose. This is
+**aliasing**: sampling a fast motion too rarely makes a *false, slower* motion that fits the same
+samples.
+
+The oscillator page can do this to itself. The series has `N = 400` samples over the whole run,
+and a run can contain up to 500 cycles of the motion. Then there are fewer than one sample per
+period. Worked example (a hand calculation, not a run): 500 cycles in 20 s is a 25 Hz oscillation.
+The samples are `20/399 = 0.0501 s` apart, a sampling rate of `399/20 = 19.95 Hz`. The samples
+therefore look like an oscillation at `|25 − 19.95| = 5.05 Hz`: slow, smooth and wrong. The static
+chart on the page has the same weakness; the animation makes it visible, so the page warns.
+
+How the page decides to warn (D9). The number of samples **displayed per period** is
+
+`S = min( (N − 1)/cycles , f_frame · T / r )`  with `T = duration / cycles`.
+
+<!-- src: frontend/src/lib/animation/timeline.ts:119-123 -->
+```ts
+  const series = (n - 1) / cycles;
+  const frame = (fFrame * period) / rate;
+  const binding = series <= frame ? "series" : "frame";
+  const value = Math.min(series, frame);
+  return { value, binding, warn: value < MIN_SAMPLES_PER_PERIOD };
+```
+
+The first term is what **the data** holds: samples per period in the series. The second is what
+**the screen** can show at rate `r`: `f_frame` frames each second, each advancing the model by `r/f`
+seconds, so `f·T/r` frames per period. The smaller one is the limit, and the warning says which:
+"use a shorter duration" if the data limits, "use a slower rate" if the screen does.
+Worked cases, all **tested** as arithmetic: 20 cycles over 20 s (`T = 1 s`): data term
+`399/20 = 19.95`; at `r = 1` the screen term is `60`, so `S = 19.95`, no warning; at `r = 100` it is
+`0.6`, so `S = 0.6`, warning (the screen is the limit). 100 cycles in 20 s (`T = 0.2 s`) at
+`r = 1`: data term `3.99`, warning (the data is the limit).
+
+**What is a theorem and what is a choice.** Above 2 samples per period you can, in principle,
+avoid aliasing (the sampling theorem; **proved** elsewhere, only named here). The threshold the
+page uses, **8**, is a *display choice*: with sample-and-hold, 2 or 3 samples per period would be
+legal but unreadable. The **60 Hz** frame rate is an *assumption* (many screens run faster or
+slower), which is why the warning says "an assumed nominal 60 Hz". Both are **observed/assumed**,
+never claimed as facts. For an overdamped run `T` is the `2π/ω₀` time scale, so the warning is
+conservative there. A projectile has no period, so it gets no such warning. The page warns; it
+does not repair the data (a field for `n_samples` is an open question for the author).
+
+### 23.6 The default rate, and the master timeline **[IB-friendly]**
+**A good first rate.** The page offers rates 1, 2, 5, 10, 20, 50, ... from `10⁻⁵` to `10⁵`. A run of
+2 to 20 s starts in real time (`r = 1`). Otherwise it picks the listed rate whose logarithm is
+closest to that of `duration / 8 s`, aiming at a playback of about 8 s. (Why a logarithm? The list
+is evenly spaced on a log scale, factor 2, 2.5 or 2, so "closest" must be measured the same way.)
+Worked by hand and tested: 0.05 s gives `0.05/8 = 0.00625`, nearest listed rate `0.005×`, which plays
+in 10 s; 100 s gives `10×`; 10⁴ s gives `1000×`; 10⁶ s gives `10⁵×` (plays in 10 s). If even the
+end of the list cannot reach 4 to 16 s (an invented 10⁹ s), it uses the end and says "fastest
+available rate: plays in … s".
+
+**Two bodies on two clocks.** The quadratic-drag page has two tracks, each with its **own** time
+grid: the drag run (`t`) and the drag-free run (`vacuum_t`), which lands later. One slider needs
+one timeline, so the **master** is the track with the largest `t_end` (a tie takes the first); the
+slider counts its samples, `τ` is its sample time, and **every** track is placed by its *own*
+`sampleIndexAt`. A track whose run is over **holds its last sample** and is labelled "landed" (or
+"ended"). So at the end the drag body sits where it landed while the drag-free body finishes its
+flight. Tested on hand-made tracks `t = [0, 1, 2]` and `[0, 0.5, …, 3]` at `τ = 3`.
+
+### 23.7 Equal aspect and the exact ghost **[IB-friendly]**
+A flight of 3.14 m across and 0.7 m up, drawn into a wide box with each axis stretched to fill it,
+looks like a high, steep throw. The path would be a **lie about the geometry**. SimForge draws the
+x-y scene with **one scale on both axes** (the smaller of the two box-to-model ratios), and centres
+the bounds in the box:
+
+<!-- src: frontend/src/lib/animation/timeline.ts:155-159 -->
+```ts
+  let sx = box.width / dx;
+  let sy = box.height / dy;
+  if (equal) sx = sy = Math.min(sx, sy);
+  const padX = (box.width - sx * dx) / 2;
+  const padY = (box.height - sy * dy) / 2;
+```
+
+Model `y` points up and the screen's `y` points down, so the map flips it. **Tested**: the bounds'
+corners land on the box's corners within `10⁻¹²` relative (one multiply-add of rounding); with
+`equal` the metres per drawn pixel are equal on both axes (to `10⁻⁹` relative in the scene test).
+
+The **solid** marker is the numerical position; the **hollow** one (the "ghost") is the reference:
+on the linear page the exact position at the numerical grid's times, on the quadratic page the
+drag-free flight on its own grid, on the oscillator page `x_exact`. A ghost at the last numerical
+sample need not be at `y = 0`: the numerical flight time differs a little from the exact one, which
+is the point of showing both. The oscillator's spring is drawn **schematically** (the coils are a
+picture) while the positions are **to scale**, and the scene says so. Markers carry `data-x`,
+`data-y` and `data-sample`, the series values, so a test compares numbers, never pixels.
+
+### 23.8 Reduced motion, and not drawing too much **[IB-friendly]**
+Some people are made ill by moving screens, and operating systems let them say so
+(`prefers-reduced-motion: reduce`). SimForge reads that setting and its changes. With it on, **Play
+is disabled** with a visible note, but the slider and step buttons still reach **every sample** and
+the full path is drawn: the content stays, only the automatic motion goes. If the setting turns on
+mid-playback, playback stops. Nobody ever gets autoplay.
+
+Re-drawing is kept cheap on purpose: React keeps only the sample **index** as state, so a frame that
+lands on the same sample draws nothing. The clock and the anchor live outside React's state. The
+picture is SVG, so each position is an attribute a test can read and a screen reader gets a
+`<title>`; a few hundred points do not need a canvas.
+
+### 23.9 What is proved, tested and observed
+| Claim | Label |
+|---|---|
+| Every drawn position is a sample of its own track; no frame is interpolated | **proved** (by construction), **tested** (exact `data-x`/`data-y`) |
+| `sampleIndexAt`, the anchored clock, the master timeline, the transform, the default rate | **tested** (hand-built grids, invariants, an independent scan) |
+| End shows the longest track's last time and markers on the last samples, on all three pages | **tested** (Vitest and Playwright, expected values from the response) |
+| Play is off under reduced motion; nothing autoplays | **tested** |
+| "Real time", 60 Hz, 8 samples per period | **observed / assumed** (display choices, labelled on screen) |
+| The warning catches every aliased run | **not claimed**: it is a threshold on a formula, and the data are unchanged |
+
+### 23.10 Checkpoint **[answer in your own words]**
+1. What is the difference between a *sample* and *motion*, and which one does the API return?
+2. Why does sample-and-hold never show a position the solver did not compute, while a straight line
+   between two samples would?
+3. Why is `τ = min(τ₀ + r(now − wall₀), t_end)` better than adding up each frame's `Δt`?
+4. In `S = min((N − 1)/cycles, f·T/r)`, what does each term describe, and what do you change when
+   each one is the smaller?
+5. Which is **proved**, **tested** or **observed**: "frames skip no position that was not
+   computed"; "the clock ends exactly at `t_end`"; "real-time playback takes the model's duration
+   in seconds"; "8 samples per period are readable"?
+6. Why does the quadratic-drag page need a *master* timeline, and what does the drag body do after
+   it lands?
+
+### 23.11 Exercises (no solutions given)
+- **E23.1** For `t = [0, 0.2, 0.5, 0.9, 1.4]` write the sample shown at `τ = 0, 0.19, 0.2, 0.89, 1.4,
+  3`. Then give one `τ` for which linear interpolation would show a position that sample-and-hold
+  would not.
+- **E23.2** Binary search: for `N = 400`, what is the largest number of halvings needed? (Think
+  `2^k ≥ 400`.) Trace `sampleIndexAt` by hand on `t = [0, 1, 2, 3, 4]` with `τ = 2.5`.
+- **E23.3** A playback is read 0.5 ms short on every frame at 60 fps for 10 s. How early does a
+  summing clock end? What does the anchored clock do instead?
+- **E23.4** Run the oscillator with `ω₀ = 2π`, `F₀ = 0`, duration 20 s. At `1×` there is no
+  warning and at `100×` there is. Work out `S` both times by hand, then check on the page that it
+  names the correct limit.
+- **E23.5** A 6 Hz oscillation is sampled at 8 Hz. What false frequency does it seem to have?
+  (Use `|f − k·f_s|` with the integer `k` giving the smallest value.) Why is the page's number for
+  the same idea built from cycles and `T` instead?
+- **E23.6** Choose a 1000 s run. What default rate does the rule pick, and in how many wall seconds
+  does it play? Check against 23.6.
+- **E23.7** Draw by hand the x-y scene for `x` from 0 to 3.14 m and `y` from 0 to 0.7 m in a
+  552 × 252 box, once with equal scales and once without. What is the ratio of the two scales in the
+  second drawing?
+- **E23.8** (stretch) The plan chose not to let the forms set `N`. List one thing that would get
+  better and one that would get worse if it did, in the animation and in what is stored.
+
+---
+
 ## Appendix — Symbol table
 
 | Symbol | Meaning | Units | Code name |
@@ -5329,11 +5611,24 @@ treated as not applying; this is an open decision, and the author is asked to co
 | `M`, `N_W` (Part 22) | samples per drive period (64) and whole periods in the lock-in window (2). Not a mass | — | `SAMPLES_PER_PERIOD`, `WINDOW_PERIODS` |
 | `e_x` (Part 22) | measured trajectory error `max\|x_num − x_exact\|` over the window | m | `trajectory_error` |
 | `B1`, `r_A` (Part 22) | amplitude bound `2e_x + ε_s A + r_A` (proved given `e_x`) and the rounding allowance | m | `amplitude_bound`, `rounding_allowance` |
+| `τ` (Part 23) | model time shown by the animation. Not the quadratic drag's time scale `τ = v_t/g` (Part 18) | s | `tau` |
+| `r` (Part 23) | playback rate: model seconds per wall second. Not a position vector `r` | — | `rate` |
+| `S` (Part 23) | displayed samples per oscillation period, `min((N − 1)/cycles, f·T/r)`; warns below 8 | — | `displayedSamplesPerPeriod` |
+| `f_frame` (Part 23) | assumed nominal screen frame rate (60 Hz). Not the drive frequency | Hz | `F_FRAME`, `fFrame` |
 | `u` (Part 19) | estimated accuracy of the best angle, `2√(ε_R/K)` (an estimate, not a bound). Not Part 3's `u = k·t`! | degrees | `best_angle_uncertainty_deg` |
 
 ---
 
 ## Changes from the previous version of this guide
+
+**This version (roadmap 2.6, animation):**
+- **Added Part 23:** a film is a list of photographs (samples, not motion); where the samples come
+  from; sample-and-hold and its binary search; the anchored clock (no drift, exact end); aliasing
+  and the stroboscope with the under-resolved-motion warning `S = min((N − 1)/cycles, f·T/r)`
+  and why 8 and 60 Hz are display choices; the default rate and the master timeline; equal aspect;
+  reduced motion; four checked excerpts from `timeline.ts`, checkpoint and exercises E23.1-E23.8.
+- **Added** Part 23 to the header, the reading order (stage 16), the contents and the symbol table
+  (`τ`, `r`, `S`, `f_frame`).
 
 **This version (roadmap 2.5, generic sweeps):**
 - **Added Part 22:** how a resonance curve is measured (from rest, wait, read); the settle time and
