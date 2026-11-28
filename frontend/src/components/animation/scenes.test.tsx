@@ -179,6 +179,6 @@ describe("OscillatorScene", () => {
     expect(screen.getByRole("button", { name: "Play" })).toBeDisabled();
     await userEvent.click(screen.getByRole("button", { name: "Step forward" }));
     expect(num(marker("numerical"), "data-sample")).toBe(1);
-    expect(screen.getByText(/full path/i)).toBeInTheDocument();
+    expect(screen.getByText(/every sample stays reachable/i)).toBeInTheDocument();
   });
 });
