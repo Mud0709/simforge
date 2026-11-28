@@ -484,5 +484,55 @@
    },
    "worst_amplitude_error_ratio": 0.13418508091780237
   }
+ },
+ {
+  "environment": {
+   "cpu": "Intel(R) Xeon(R) Processor @ 2.10GHz",
+   "numpy_version": "2.5.4",
+   "platform": "linux-x86_64",
+   "scipy_version": "1.18.1"
+  },
+  "inputs": {
+   "horizon": 40,
+   "parameters": {
+    "autonomous_consumption": 50.0,
+    "exports": 0.0,
+    "government_spending": 200.0,
+    "import_propensity": 0.1,
+    "investment": 150.0,
+    "lump_sum_tax": 0.0,
+    "mpc": 0.8,
+    "tax_rate": 0.2
+   },
+   "shocks": [
+    {
+     "kind": "government_spending",
+     "profile": {
+      "persistence": 1.0,
+      "size": 10.0,
+      "start_period": 5
+     }
+    },
+    {
+     "kind": "lump_sum_tax",
+     "profile": {
+      "persistence": 0.5,
+      "size": -5.0,
+      "start_period": 3
+     }
+    }
+   ]
+  },
+  "model_id": "economy.multiplier",
+  "model_version": "1.0.0",
+  "output_digest": "228452c0eec39a2318089be9cc52841b466f0a97469faabc987e8a43d009f9da",
+  "summary": {
+   "cumulative_multiplier": null,
+   "final_deviation": 21.739130441551396,
+   "impact_multiplier": 1.0,
+   "long_run_deviation": 21.73913043478261,
+   "multiplier": 2.173913043478261,
+   "tax_multiplier": -1.7391304347826089
+  }
  }
 ]

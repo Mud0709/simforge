@@ -11,7 +11,8 @@ from typing import Literal, Self
 
 from pydantic import Field, model_validator
 
-from simforge.core.schemas import StrictModel
+from simforge.core.schemas import Assumption, ModelInfo, RunMetadata, StrictModel, ValidationCheck
+from simforge.economy.equations import Equation
 from simforge.economy.multiplier import simulation as sim
 from simforge.economy.shocks import ShockProfile
 
@@ -89,6 +90,7 @@ class MultiplierRequest(StrictModel):
     horizon: int = Field(
         default=40, ge=1, le=MAX_HORIZON, description="Number of periods simulated (t = 0..H)."
     )
+    save_experiment: bool = True
 
     @model_validator(mode="after")
     def _shocks_inside_horizon(self) -> Self:
@@ -114,3 +116,44 @@ class MultiplierSummary(StrictModel):
         description="sum dY / sum dG to the horizon; null unless every shock is to spending."
     )
     final_deviation: float = Field(description="dY_H, the response at the horizon.")
+
+
+class MultiplierPathResponse(StrictModel):
+    """One scenario, periods t = 0..H, in model units per period."""
+
+    output: list[float]
+    consumption: list[float]
+    investment: list[float]
+    government_spending: list[float]
+    net_exports: list[float] = Field(description="X - M_t.")
+    tax_revenue: list[float] = Field(description="tau Y_t + T_t.")
+    budget_balance: list[float] = Field(description="tau Y_t + T_t - G_t (positive = surplus).")
+
+
+class MultiplierResponse(StrictModel):
+    model: ModelInfo
+    parameters: MultiplierParameters
+    shocks: list[MultiplierShock]
+    horizon: int
+    units: dict[str, str]
+    assumptions: list[Assumption]
+    equations: list[Equation]
+    periods: list[int]
+    baseline: MultiplierPathResponse
+    scenario: MultiplierPathResponse
+    deviation: list[float] = Field(
+        description="dY_t, from its own recurrence dY_t = dA_t + b dY_(t-1) with dY_0 = 0."
+    )
+    budget_deviation: list[float] = Field(
+        description="Scenario minus baseline budget balance, as a difference of the two paths."
+    )
+    steady_state_output: float = Field(description="Y* = A / w, the baseline at period 0.")
+    rounds: list[float] = Field(
+        description="The first shock's one-off rounds of spending dA b^j, j = 0..min(H, 30); "
+        "empty without a shock."
+    )
+    summary: MultiplierSummary
+    checks: list[ValidationCheck]
+    method_note: str
+    illustrative_note: str
+    metadata: RunMetadata

@@ -256,6 +256,15 @@ def _deviation_bound(
     return out
 
 
+def deviation_bound(request: MultiplierRequest) -> FloatArray:
+    """First-order E^D_t of this request's response dY (the bound C3 uses), for replay."""
+    e = to_economy(request.parameters)
+    shocks = _engine_shocks(request)
+    s_min = min((p.start_period for _, p in shocks), default=request.horizon + 1)
+    delta_b = _gamma(3) * (e.mpc * (1.0 - e.tax_rate) + e.import_propensity)
+    return _deviation_bound(e, _component_abs(e, shocks, request.horizon), s_min, delta_b)
+
+
 def _remaining_note(remaining: float, b: float) -> str:
     if remaining <= CONVERGED_SHARE or b == 0.0:
         return f"Within {CONVERGED_SHARE:g} of the long-run ΔY* (relative)."
