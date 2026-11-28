@@ -620,20 +620,20 @@ is in `CLAUDE.md`).
 - 379-405: Out of scope / Not done
 - 406-415: Genuine stops found
 
-## `docs/plans/ROADMAP_2_6_PLAN.md` (286 lines)
+## `docs/plans/ROADMAP_2_6_PLAN.md` (290 lines)
 - 11-23: Scope
 - 24-58: Before deciding
-- 59-156: Decisions
-- 157-166: Seams (where tests attach; what each catches and misses)
-- 167-252: Slices (test-first with `tdd`)
-  - 172-191: Slice 1: the timeline module (risky: decides what the picture claims; `test-writer-risky`, `builder-risky`, 1 `reviewer`)
-  - 192-207: Slice 2: the player component (routine: `test-writer`, `builder`)
-  - 208-234: Slice 3: scenes and the three pages (routine: `test-writer`, `builder`)
-  - 235-252: Slice 4: docs, guide, brief and close-out (routine: `builder`)
-- 253-263: Risks
-- 264-272: Out of scope / Not done
-- 273-281: Open notes for the author (not blocking)
-- 282-286: Genuine stops found
+- 59-160: Decisions
+- 161-170: Seams (where tests attach; what each catches and misses)
+- 171-256: Slices (test-first with `tdd`)
+  - 176-195: Slice 1: the timeline module (risky: decides what the picture claims; `test-writer-risky`, `builder-risky`, 1 `reviewer`)
+  - 196-211: Slice 2: the player component (routine: `test-writer`, `builder`)
+  - 212-238: Slice 3: scenes and the three pages (routine: `test-writer`, `builder`)
+  - 239-256: Slice 4: docs, guide, brief and close-out (routine: `builder`)
+- 257-267: Risks
+- 268-276: Out of scope / Not done
+- 277-285: Open notes for the author (not blocking)
+- 286-290: Genuine stops found
 
 ## `docs/plans/TRACK_A_A2_PLAN.md` (503 lines)
 - 15-27: Slice status
