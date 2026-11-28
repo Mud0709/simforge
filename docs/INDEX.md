@@ -47,7 +47,7 @@ is in `CLAUDE.md`).
 - 587-602: Adding a new model (the intended pattern)
 - 603-606: Deliberately not included (yet)
 
-## `SCIENTIFIC_VALIDATION.md` (2175 lines)
+## `SCIENTIFIC_VALIDATION.md` (2176 lines)
 - 6-29: Principles
 - 30-196: `physics.projectile` v1.1.0: projectile motion with linear drag
   - 35-46: Model
@@ -130,7 +130,7 @@ is in `CLAUDE.md`).
   - 1719-1728: Per-run checks shown in the app
   - 1729-1733: Observed (2026-10-15, default inputs)
   - 1734-1745: Limitations
-- 1746-1874: `economy.multiplier` v1.0.0: Keynesian dynamic multiplier (expenditure lag)
+- 1746-1875: `economy.multiplier` v1.0.0: Keynesian dynamic multiplier (expenditure lag)
   - 1759-1770: Model
   - 1771-1789: Mathematical guarantees (proved on paper; the tests check the implementation obeys them)
   - 1790-1794: Numerical-analysis issue handled
@@ -138,25 +138,25 @@ is in `CLAUDE.md`).
   - 1818-1832: Per-run checks shown in the app
   - 1833-1844: Replay tolerances (`_multiplier_tolerances`)
   - 1845-1856: Observed (2026-11-28, one machine)
-  - 1857-1874: Limitations
-- 1875-1956: `quant.dataset_profile` v1.0.0: CSV import and descriptive profile
-  - 1877-1883: What it computes, and what it does not
-  - 1884-1899: Definitions
-  - 1900-1911: Numerical-analysis issues handled
-  - 1912-1926: What is tested (`backend/tests/quant/`, `tests/api/test_quant_api.py`; 226 tests)
-  - 1927-1933: Per-run checks shown in the app
-  - 1934-1938: Observed (2026-10-16; Python 3.12.3, NumPy 2.5.4)
-  - 1939-1956: Limitations
-- 1957-2050: Reproducibility and replay (run record v2, roadmap 1.4)
-  - 1986-2030: Declared tolerances (used only when the digests are unavailable or differ)
-  - 2031-2042: Tests
-  - 2043-2050: Known limitations
-- 2051-2175: Comparison and export (roadmap 1.6)
-  - 2060-2094: Recomputed series: the digest says whether they are exact
-  - 2095-2123: CSV: what is written is the number that was computed
-  - 2124-2131: JSON export
-  - 2132-2165: The comparison: differences, not verdicts
-  - 2166-2175: Limitations
+  - 1857-1875: Limitations
+- 1876-1957: `quant.dataset_profile` v1.0.0: CSV import and descriptive profile
+  - 1878-1884: What it computes, and what it does not
+  - 1885-1900: Definitions
+  - 1901-1912: Numerical-analysis issues handled
+  - 1913-1927: What is tested (`backend/tests/quant/`, `tests/api/test_quant_api.py`; 226 tests)
+  - 1928-1934: Per-run checks shown in the app
+  - 1935-1939: Observed (2026-10-16; Python 3.12.3, NumPy 2.5.4)
+  - 1940-1957: Limitations
+- 1958-2051: Reproducibility and replay (run record v2, roadmap 1.4)
+  - 1987-2031: Declared tolerances (used only when the digests are unavailable or differ)
+  - 2032-2043: Tests
+  - 2044-2051: Known limitations
+- 2052-2176: Comparison and export (roadmap 1.6)
+  - 2061-2095: Recomputed series: the digest says whether they are exact
+  - 2096-2124: CSV: what is written is the number that was computed
+  - 2125-2132: JSON export
+  - 2133-2166: The comparison: differences, not verdicts
+  - 2167-2176: Limitations
 
 ## `docs/ECONOMY_LEARNING_GUIDE.md` (952 lines)
 - 17-50: How to use this guide

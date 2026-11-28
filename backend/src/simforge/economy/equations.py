@@ -5,7 +5,7 @@ from __future__ import annotations
 from simforge.core.schemas import StrictModel
 
 ILLUSTRATIVE_NOTE = (
-    "Illustrative model output: the numbers follow exactly from the stated equations and "
+    "Illustrative model output: the numbers follow from the stated equations (up to rounding) and "
     "assumptions in model units, not from data about any real economy. They show how the "
     "mechanism works, not a forecast."
 )
