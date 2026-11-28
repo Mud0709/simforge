@@ -1,4 +1,4 @@
-Last updated: 60f4b1d 2026-11-23 (A2 parked; 2.5 PR next)
+Last updated: 2026-11-28 (autopilot budget and waiting rules; PR #28 awaits your merge)
 Working branch: claude/laughing-brahmagupta-50jkiy
 <!-- Overwrite after each meaningful task (skill simforge-status). Keep these headings: the
 start hook prints "Next action" and "Open decisions"; the fresh-session autopilot reads
@@ -9,10 +9,11 @@ other branch is warned by the start brief and shown this file from origin/<worki
 # SimForge handoff
 
 ## Next action
-**A2 parked (2026-11-23); Track B continues.** Sitting 0's stubs and red tests are reverted in 60f4b1d (`git revert 60f4b1d` restores them); the A2 plan, coding guide and pairing brief stay. 2.5 (Generic sweeps) is built, reviewed and fixed; a chat session runs the full check and opens its PR, which the author asked to merge once CI is green. After the merge the autopilot continues with the learning-log draft, then 2.6 (Animation).
+**A2 parked (2026-11-23); Track B continues.** Sitting 0's stubs and red tests are reverted in 60f4b1d (`git revert 60f4b1d` restores them); the A2 plan, coding guide and pairing brief stay. 2.5 (Generic sweeps) is in [PR #28](https://github.com/Mud0709/simforge/pull/28): CI was green on 2026-11-23 (re-runs on the 2026-11-28 autopilot-rules commit); **merge it** (about 15 ticks waited on it). On 2026-11-28 the author set new autopilot rules (SKILL step 0b and 2.5, STATE Budget): at most 2 working runs a day and 6 per 7 days; no working run while your `usage reading:` in STATE is at or above 0.80 or says `hold`; a tick waiting on an unmerged PR pings once, then pauses the task (say "resume autopilot" after merging). After the merge the autopilot continues with the learning-log draft, then 2.6 (Animation).
 Known red: none
 
 ## Open decisions
+- **Autopilot usage reading (not blocking):** scheduled runs cannot read your Claude usage, so they rely on you: from time to time write `usage reading: <7-day value> on <date>` (or `hold`) in `.claude/autopilot/STATE.md`. The 6-a-week cap is a default; change it there if your usage page shows more or less room.
 - **2.5 review leftovers (not blocking):** D9 note (Δω > γ) not built, recorded as a deviation (default grid is Δω/γ = 1.45); D13 SweepPanel not generalised (not in the roadmap: schedule or accept); two wall-clock budget tests fail under load (make deterministic?); clamp per-run evaluations to the remaining budget; worth-doing list in the journal.
 - **2.5 plan, your call (not blocking):** D1/D5 treat `numerics/` and `physics/sweep_checks.py` as exempt from CLAUDE.md's "two labs" rule (as 2.4 did); the simulated resonance curve is the second user (a 2.3-plan suggestion). Confirm or redirect before the build tick if you disagree.
 - **A2 parked (2026-11-23):** Resume it by saying so: the next chat restores sitting 0 (`git revert 60f4b1d`) on a branch of its own, so it never blocks Track B again. Not blocking.

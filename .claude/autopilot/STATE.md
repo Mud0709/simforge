@@ -23,10 +23,17 @@ Authorised phase: Phase 2 (Physics Lab, mechanics and numerical methods), by the
   a review-and-fix tick (the author's rule of 2026-11-22, replacing plan-then-build of
   2026-11-19). Caps: 4 working subagents per slice across the step and 24 per tick, 5 Haiku
   helper spawns per slice per tick, 12 commits between work-limit resets (skill steps 0b and 4).
-- working runs per day: 3 (the author's rule of 2026-11-22; was 2 from 2026-11-03, 1 before). Days run 24 h from 02:00 UTC.
+- working runs per day: 2 (the author's rule of 2026-11-28; was 3 from 2026-11-22, which equalled
+  the three ticks a day and so never bound; 2 from 2026-11-03, 1 before). Days run 24 h from 02:00 UTC.
   Counted in git from `Autopilot-run: work` commits, because a fresh session cannot read live
-  usage. This replaces the 0.08 daily allowance, which needed live readings. The weekly and
-  five-hour usage caps were removed on 2026-11-15: no scheduled run can read usage.
+  usage. With three ticks a day, the day's third tick usually skips.
+- working runs per 7 days: 6 (the author's rule of 2026-11-28; a default the author may change).
+  A proxy for the account's 7-day limit: one roadmap step takes about 4 working runs (plan,
+  build, review-and-fix, learning-log draft), so 6 is about one and a half steps a week.
+- usage ceiling: 0.80 (7-day utilisation, as Claude's usage page shows it).
+- usage reading: none (written only by the author, e.g. `0.72 on 2026-11-28`, or `hold` to stop
+  all working runs until removed; a reading expires 7 days after its date. The autopilot never
+  writes this line.)
 
 ## Measured tick costs, historical (7-day utilisation before → after; readings existed only in sessions that could read usage)
 - 2026-10-24 12:44 UTC (test tick 2, planning 1.6): 0.73 → 0.73, under 0.01 at the 1%

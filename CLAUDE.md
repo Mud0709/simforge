@@ -142,7 +142,9 @@ lessons are `.claude/autopilot/FINDINGS.md`. A roadmap step takes three kinds of
 thing for all its slices (the author's rule of 2026-11-22): a **plan tick** (every slice
 planned and the plan reviewed), a **build tick** (every slice built to its Acceptance, plus the
 guide chapter and step brief) and a **review-and-fix tick** (the slice and whole-step reviews
-together, their fixes, any debugging, the full check, the PR). Three ticks a day. "Pause/resume autopilot" anytime: it only
+together, their fixes, any debugging, the full check, the PR). Three ticks a day, at most 2 working runs a day and 6 per 7 days, and none while your
+usage reading in STATE is at or above its ceiling; a tick waiting on an unmerged PR pings once,
+then pauses the task. "Pause/resume autopilot" anytime: it only
 disables or enables the scheduled task (`update_trigger`), with no commit or PR.
 
 ## Standards (non-negotiable)
