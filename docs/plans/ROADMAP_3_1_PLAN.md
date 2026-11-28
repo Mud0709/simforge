@@ -1,11 +1,14 @@
 # Roadmap 3.1 plan: Keynesian multiplier
 
-Status: **plan, reviewed** (2026-11-28; 3 reviewers, must-fix applied: M1-M7 in the
-tolerances, C1, R4-R5 and slice 5; worth-doing items under "Not done"; written with the phase
-plan `docs/plans/ROADMAP_3_PHASE_PLAN.md`, recommended answer taken at every fork). It touches the
-scientific core (a new model, its references and tolerances), so it gets 3 `reviewer`s in a
-planning-only tick (`CLAUDE.md`, "Reviews"; angles a, b, c of the autopilot skill, step 3).
-Not authorised for the autopilot yet: the `ROADMAP.md` row is ⏳, not 🔜.
+Status: **built** (2026-11-28: slices 1-5 and the review fixes on branch
+`claude/project-thread-wq6rbc`; the plan was reviewed first by 3 `reviewer`s, must-fix M1-M7
+applied in the tolerances, C1, R4-R5 and slice 5; worth-doing items under "Not done"; written
+with the phase plan `docs/plans/ROADMAP_3_PHASE_PLAN.md`, recommended answer taken at every
+fork). It touches the scientific core (a new model, its references and tolerances), so it got
+3 `reviewer`s in a planning-only tick (`CLAUDE.md`, "Reviews"; angles a, b, c of the autopilot
+skill, step 3). Deviations from the plan as built: C4 is judged per period with the scale
+min(1, 4/κ_t) (D7's check, `SCIENTIFIC_VALIDATION.md`), and the impact multiplier's replay
+tolerance is added to D9.
 
 ## Scope
 **Row:** `ROADMAP.md`, step 3.1 "Keynesian multiplier." Capability map "Short-run macro: Core:
@@ -105,7 +108,10 @@ after it, edit that slice.
   summary as D6; headline "k {k}, long-run ΔY {ΔY*}"); replay tolerances: k and the tax
   multiplier 1e-12 relative (closed forms, a few roundings); ΔY* (a closed form over the
   shocks, a/w and −cΔT/w) twice γ_8 relative to Σ|terms| (ŵ's γ_5, one product, one
-  division, the sum); final ΔY and the cumulative multiplier twice the deviation bound
+  division, the sum); the impact multiplier (the first shock's ΔY at its effective period over
+  its size) twice γ_8 relative: that ΔY is the single component (E^Δ at n = 0 is γ_7 of it) and
+  the division by the size is one more rounding (added in slice 5; it was missing from this
+  list, though slice 3 built it); final ΔY and the cumulative multiplier twice the deviation bound
   E^Δ ("Tolerances"). The summary holds no level; a level field added later needs the level
   bound, initial term included. No work budget: cost is O(H·4) arithmetic.
 - **D10. Page.** `/economy/multiplier` in `Workspace`: Parameters (economy fields via `spec()`,
