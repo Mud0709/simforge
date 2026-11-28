@@ -195,6 +195,18 @@ export function referenceSeries(r: ModelResponse): ChartSeries {
       budget_balance: paths("budget_balance"),
     };
   }
+  if (isModelResponse(r, "economy.ad_as")) {
+    const u = r.units;
+    const periods = axis("period", r.periods, u, "start_period");
+    const one = (label: string, key: "output_gap" | "price" | "inflation"): NamedSeries[] => [
+      { label, x: periods, y: axis(key, r[key], u, key) },
+    ];
+    return {
+      output_gap: one("output gap", "output_gap"),
+      price: one("price", "price"),
+      inflation: one("inflation", "inflation"),
+    };
+  }
   // No overlay for the dataset profile (compared in a table) or the resonance sweep (plan D13,
   // decision 17: its panel sits beside the Workspace, which has no reference run).
   return {};

@@ -1,0 +1,189 @@
+"use client";
+
+import { type FormEvent, useState } from "react";
+
+import {
+  type AdAsRequest,
+  type AdAsResponse,
+  type AdAsShock,
+  ApiError,
+  simulateAdAs,
+} from "@/lib/api/client";
+import {
+  AD_AS_DEFAULT_SHOCK,
+  AD_AS_FIELDS,
+  AD_AS_MAX_SHOCKS,
+  AD_AS_SHOCK_FIELDS,
+  AD_AS_SHOCK_KINDS,
+} from "@/lib/economy/adAsFields";
+import { type NumericFieldSpec, validateField } from "@/lib/fields";
+import { AdAsAssumptions, AdAsCharts, AdAsSummary, AdAsValidation } from "./AdAsResults";
+import { NumberField } from "./NumberField";
+import { ReferenceRunPanel } from "./ReferenceRunPanel";
+import { ShockListEditor, type ShockValues } from "./ShockListEditor";
+import { STALE_INPUTS_NOTE, Workspace, runStatus } from "./Workspace";
+import { useReferenceRun } from "./useReferenceRun";
+import { useReopenedRun } from "./useReopenedRun";
+
+type FormValues = Record<string, string>;
+
+const INITIAL_VALUES: FormValues = Object.fromEntries(
+  AD_AS_FIELDS.map((f) => [f.name, String(f.default)]),
+);
+const PAGE_MODELS = ["economy.ad_as"] as const;
+
+export function AdAsLab() {
+  const [values, setValues] = useState<FormValues>(INITIAL_VALUES);
+  const [shocks, setShocks] = useState<ShockValues[]>([AD_AS_DEFAULT_SHOCK]);
+  const [touched, setTouched] = useState(false);
+  const [status, setStatus] = useState<"idle" | "running">("idle");
+  const [apiError, setApiError] = useState<string | null>(null);
+  const [result, setResult] = useState<AdAsResponse | null>(null);
+  const [resultKey, setResultKey] = useState<string | null>(null);
+  const currentKey = JSON.stringify({ values, shocks });
+  const referenceRun = useReferenceRun();
+
+  const reopened = useReopenedRun(PAGE_MODELS, (run) => {
+    const inputs = run.inputs as {
+      parameters: Record<string, number>;
+      shocks: { kind: string; profile: Record<string, number> }[];
+      horizon: number;
+    };
+    const stored: Record<string, number | undefined> = {
+      ...inputs.parameters,
+      horizon: inputs.horizon,
+    };
+    setValues((prev) =>
+      Object.fromEntries(
+        Object.entries(prev).map(([k, v]) => [k, stored[k] === undefined ? v : String(stored[k])]),
+      ),
+    );
+    setShocks(
+      inputs.shocks.map((s) => ({
+        kind: s.kind,
+        size: String(s.profile.size),
+        start_period: String(s.profile.start_period),
+        persistence: String(s.profile.persistence),
+      })),
+    );
+  });
+
+  const errors = Object.fromEntries(
+    AD_AS_FIELDS.map((f) => [f.name, validateField(f, values[f.name] ?? "")]),
+  );
+  const hasErrors =
+    Object.values(errors).some((e) => e !== null) ||
+    shocks.some((s) =>
+      AD_AS_SHOCK_FIELDS.some((f) => validateField(f, s[f.name as keyof ShockValues]) !== null),
+    );
+
+  async function onSubmit(e: FormEvent) {
+    e.preventDefault();
+    setTouched(true);
+    if (hasErrors) return;
+    const num = (name: string) => Number(values[name]);
+    // Written out field by field so tsc checks every name against the generated contract.
+    const body: AdAsRequest = {
+      parameters: { eta: num("eta"), kappa: num("kappa") },
+      shocks: shocks.map((s) => ({
+        kind: s.kind as AdAsShock["kind"],
+        profile: {
+          size: Number(s.size),
+          start_period: Number(s.start_period),
+          persistence: Number(s.persistence),
+        },
+      })),
+      horizon: num("horizon"),
+    };
+    const key = currentKey;
+    setStatus("running");
+    setApiError(null);
+    try {
+      setResult(await simulateAdAs(body));
+      setResultKey(key);
+    } catch (err) {
+      setApiError(err instanceof ApiError ? err.message : "Unexpected error");
+    } finally {
+      setStatus("idle");
+    }
+  }
+
+  const field = (f: NumericFieldSpec) => (
+    <NumberField
+      key={f.name}
+      field={f}
+      value={values[f.name] ?? ""}
+      error={touched ? (errors[f.name] ?? null) : null}
+      onChange={(v) => setValues((prev) => ({ ...prev, [f.name]: v }))}
+    />
+  );
+
+  const form = (
+    <form onSubmit={onSubmit} noValidate aria-label="AD-AS model inputs">
+      {reopened.note && <p className="note">{reopened.note}</p>}
+      {reopened.error && (
+        <p className="api-error" role="alert">
+          {reopened.error}
+        </p>
+      )}
+      <fieldset>
+        <legend>Economy and horizon</legend>
+        {AD_AS_FIELDS.map(field)}
+      </fieldset>
+      <ShockListEditor
+        shocks={shocks}
+        onChange={setShocks}
+        kinds={AD_AS_SHOCK_KINDS}
+        fields={AD_AS_SHOCK_FIELDS}
+        defaultShock={AD_AS_DEFAULT_SHOCK}
+        maxShocks={AD_AS_MAX_SHOCKS}
+        showErrors={touched}
+      />
+      <p className="note">
+        Illustrative model units, not a real economy. A shock is present from its start period; its
+        persistence ρ is the share still present next period (1 = permanent, 0 = one-off). Sizes are
+        log points (about percent).
+      </p>
+      <p className="note">
+        Note that demand and fiscal shifts enter identically here (both move d_t); the label records
+        the cause.
+      </p>
+      <p className="note">
+        Note that cost-push is an inflation shock: s_t adds to this period&apos;s inflation, so
+        prices rise while output falls. It must fade (persistence at most 0.9).
+      </p>
+      <button type="submit" disabled={status === "running"}>
+        {status === "running" ? "Running…" : "Run model"}
+      </button>
+      {apiError && (
+        <p className="api-error" role="alert">
+          {apiError}
+        </p>
+      )}
+    </form>
+  );
+
+  return (
+    <Workspace
+      parameters={form}
+      status={runStatus(status, result)}
+      staleNote={result && resultKey !== currentKey ? STALE_INPUTS_NOTE : null}
+      reference={
+        (result || referenceRun.reference) && (
+          <ReferenceRunPanel run={referenceRun} current={result} modelIds={PAGE_MODELS} />
+        )
+      }
+      visualisation={result && <AdAsCharts result={result} reference={referenceRun.response} />}
+      results={result && <AdAsSummary result={result} />}
+      assumptions={result && <AdAsAssumptions result={result} />}
+      validation={result && <AdAsValidation result={result} />}
+      placeholders={{
+        visualisation:
+          "Run the model to see the output gap, the price level, inflation and the AD-AS plane.",
+        results: "The adjustment speed and the response to your shocks appear here.",
+        assumptions: "The equations and assumptions are listed with every run.",
+        validation: "Each run reports its own numerical checks here.",
+      }}
+    />
+  );
+}

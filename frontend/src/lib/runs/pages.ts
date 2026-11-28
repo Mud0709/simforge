@@ -13,6 +13,7 @@ const PAGES: Record<string, string> = {
   "physics.oscillator.integrators": "/physics/oscillator/integrators",
   "economy.solow": "/economy/solow",
   "economy.multiplier": "/economy/multiplier",
+  "economy.ad_as": "/economy/ad-as",
   "quant.dataset_profile": "/quant/datasets",
 };
 

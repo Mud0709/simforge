@@ -1,4 +1,5 @@
 import type {
+  AdAsResponse,
   AngleSweepResponse,
   IntegratorStudyResponse,
   MultiplierResponse,
@@ -463,5 +464,46 @@ describe("exportTables: multiplier (roadmap 3.1, slice 4)", () => {
 
   it("has no rounds table when there is no shock (rounds is empty)", () => {
     expect(exportTables(make([])).map((t) => t.name)).toEqual(["paths"]);
+  });
+});
+
+describe("exportTables: AD-AS (roadmap 3.2, slice 4)", () => {
+  // Units written by hand (the names are the keys of UNITS in
+  // backend/src/simforge/economy/ad_as/model.py:33-45; the texts are shortened). The period
+  // column takes the unit of "start_period" (the map has no "periods" key), as the multiplier's.
+  // The API does not send the baseline (identically 0, plan D9), so no baseline columns exist.
+  const units = {
+    start_period: "period",
+    output_gap: "log points",
+    price: "log points",
+    inflation: "log points per period",
+    ad_position: "log points",
+    sras_position: "log points",
+  };
+  // Hand-made rows: only the column order, names, units and number formatting are under test.
+  const make = () =>
+    ({
+      model: { id: "economy.ad_as" },
+      metadata,
+      units,
+      periods: [0, 1, 2],
+      output_gap: [0, 0, 3.5],
+      price: [0, 0, 1.75],
+      inflation: [0, 0, 1.75],
+      ad_position: [0, 0, 5],
+      sras_position: [0, 0, 0],
+    }) as unknown as AdAsResponse;
+
+  it("one paths table: period, then x, p, pi and the two curve positions, `name [unit]` headers", () => {
+    const tables = exportTables(make());
+    expect(tables.map((t) => t.name)).toEqual(["paths"]);
+    expect(tables[0]!.label).toBe("AD-AS paths");
+    expect(toCsv(tables[0]!).split("\r\n").slice(0, 4)).toEqual([
+      "period [period],output_gap [log points],price [log points]," +
+        "inflation [log points per period],ad_position [log points],sras_position [log points]",
+      "0,0,0,0,0,0",
+      "1,0,0,0,0,0",
+      "2,3.5,1.75,1.75,5,0",
+    ]);
   });
 });
