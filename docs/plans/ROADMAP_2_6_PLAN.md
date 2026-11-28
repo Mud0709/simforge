@@ -97,7 +97,7 @@ it, edit that slice.
   in about 5-13 s (a 1-2-5 step is at most a factor 2.5, so log-nearest is within √2.5); the label always states r. "Real time"
   is labelled approximate (observed: frame timing). Worked cases (for Slice 1): 0.05 s → 0.005×;
   100 s → 10×; 1e4 s → 1000×; 1e6 s → 1e5× (plays 10 s); 1e-3 s → 1e-4× (plays 10 s); a
-  synthetic 1e9 s → 1e5×, labelled "fastest available rate: plays in 1e4 s".
+  synthetic 1e9 s → 1e5×, labelled "fastest available rate: plays in 10000 s".
 - **D6. Clock.** (a) **anchored: on Play store (wall₀, τ₀); each frame τ = min(τ₀ + r(now −
   wall₀), t_end); a rate change or scrub re-anchors; at t_end it stops (no loop)**; (b) summed
   per-frame Δt. (a) has no drift and hits t_end exactly. A hidden tab jumps forward on return,
