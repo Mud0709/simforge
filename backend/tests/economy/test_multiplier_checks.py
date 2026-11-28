@@ -58,12 +58,12 @@ from typing import Any
 
 import numpy as np
 import pytest
-from simforge.economy.multiplier.schemas import MultiplierParameters, MultiplierRequest
 
 from simforge.core.errors import ModelDomainError
 from simforge.core.schemas import ValidationCheck
 from simforge.economy import equations
 from simforge.economy.multiplier import model
+from simforge.economy.multiplier.schemas import MultiplierParameters, MultiplierRequest
 from tests.approx import rel_approx
 from tests.economy.test_multiplier import (
     AUTO,

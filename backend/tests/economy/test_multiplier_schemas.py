@@ -16,12 +16,12 @@ from typing import Any
 
 import pytest
 from pydantic import ValidationError
+
 from simforge.economy.multiplier.schemas import (
     MultiplierParameters,
     MultiplierRequest,
     MultiplierShock,
 )
-
 from simforge.economy.shocks import ShockProfile
 
 G, T, P = "government_spending", "lump_sum_tax", "private_demand"
