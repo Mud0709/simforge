@@ -110,6 +110,9 @@ export function inputFields(r: ModelResponse): Fields {
   if (isModelResponse(r, "economy.solow")) {
     return flatten({ parameters: r.parameters, policy: r.policy, horizon_years: r.horizon_years });
   }
+  if (isModelResponse(r, "economy.multiplier")) {
+    return flatten({ parameters: r.parameters, shocks: r.shocks, horizon: r.horizon });
+  }
   if (isModelResponse(r, "quant.dataset_profile")) {
     // The file is identified by its bytes (hash and size), never its name or rows.
     return flatten({
@@ -237,6 +240,10 @@ export function summaryFields(r: ModelResponse): Fields {
       half_life_years: r.convergence.half_life_years,
       final_capital: r.scenario.capital.at(-1),
     };
+  }
+  if (isModelResponse(r, "economy.multiplier")) {
+    // As summary= in backend/.../routes/economy.py: the six summary fields, as stored.
+    return flatten({ ...r.summary });
   }
   if (isModelResponse(r, "quant.dataset_profile")) {
     return {

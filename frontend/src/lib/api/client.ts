@@ -35,6 +35,11 @@ export type SavingsPolicy = Schemas["SavingsPolicy"];
 export type SolowRequest = Schemas["SolowRequest"];
 export type SolowResponse = Schemas["SolowResponse"];
 export type SolowPath = Schemas["SolowPathResponse"];
+export type MultiplierParameters = Schemas["MultiplierParameters"];
+export type MultiplierShock = Schemas["MultiplierShock"];
+export type MultiplierRequest = Schemas["MultiplierRequest"];
+export type MultiplierResponse = Schemas["MultiplierResponse"];
+export type Equation = Schemas["Equation"];
 export type ValidationCheck = Schemas["ValidationCheck"];
 export type Assumption = Schemas["Assumption"];
 export type ProfileRequest = Schemas["ProfileRequest"];
@@ -150,6 +155,10 @@ export function runOscillatorIntegrators(
 
 export function simulateSolow(body: SolowRequest): Promise<SolowResponse> {
   return request("/economy/solow/simulate", { method: "POST", body: JSON.stringify(body) });
+}
+
+export function simulateMultiplier(body: MultiplierRequest): Promise<MultiplierResponse> {
+  return request("/economy/multiplier/simulate", { method: "POST", body: JSON.stringify(body) });
 }
 
 export function listSampleDatasets(): Promise<SampleInfo[]> {
