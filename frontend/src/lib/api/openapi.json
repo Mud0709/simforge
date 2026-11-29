@@ -1398,6 +1398,287 @@
         "title": "HistogramBins",
         "type": "object"
       },
+      "ImpulseRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "horizon": {
+            "default": 40,
+            "description": "Periods H; lags 0..H-1.",
+            "maximum": 400.0,
+            "minimum": 2.0,
+            "title": "Horizon",
+            "type": "integer"
+          },
+          "parameters": {
+            "$ref": "#/components/schemas/Nk3Parameters"
+          },
+          "persistence": {
+            "anyOf": [
+              {
+                "minimum": 0.0,
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "\u03c1 of a persistent preset (default 0.5; at most 0.9 for cost-push). Leave empty for one-off and permanent presets.",
+            "title": "Persistence"
+          },
+          "preset": {
+            "default": "demand.one_off",
+            "description": "A library preset '<kind>.<profile>' (11 ids; no permanent cost-push).",
+            "enum": [
+              "demand.one_off",
+              "demand.persistent",
+              "demand.permanent",
+              "fiscal.one_off",
+              "fiscal.persistent",
+              "fiscal.permanent",
+              "monetary.one_off",
+              "monetary.persistent",
+              "monetary.permanent",
+              "cost_push.one_off",
+              "cost_push.persistent"
+            ],
+            "title": "Preset",
+            "type": "string"
+          },
+          "save_experiment": {
+            "default": true,
+            "title": "Save Experiment",
+            "type": "boolean"
+          }
+        },
+        "title": "ImpulseRequest",
+        "type": "object"
+      },
+      "ImpulseResponse": {
+        "additionalProperties": false,
+        "properties": {
+          "assumptions": {
+            "items": {
+              "$ref": "#/components/schemas/Assumption"
+            },
+            "title": "Assumptions",
+            "type": "array"
+          },
+          "checks": {
+            "items": {
+              "$ref": "#/components/schemas/ValidationCheck"
+            },
+            "title": "Checks",
+            "type": "array"
+          },
+          "equations": {
+            "items": {
+              "$ref": "#/components/schemas/Equation"
+            },
+            "title": "Equations",
+            "type": "array"
+          },
+          "horizon": {
+            "title": "Horizon",
+            "type": "integer"
+          },
+          "illustrative_note": {
+            "title": "Illustrative Note",
+            "type": "string"
+          },
+          "inflation_gap": {
+            "items": {
+              "type": "number"
+            },
+            "title": "Inflation Gap",
+            "type": "array"
+          },
+          "lags": {
+            "items": {
+              "type": "integer"
+            },
+            "title": "Lags",
+            "type": "array"
+          },
+          "metadata": {
+            "$ref": "#/components/schemas/RunMetadata"
+          },
+          "method_note": {
+            "title": "Method Note",
+            "type": "string"
+          },
+          "model": {
+            "$ref": "#/components/schemas/ModelInfo"
+          },
+          "output_gap": {
+            "items": {
+              "type": "number"
+            },
+            "title": "Output Gap",
+            "type": "array"
+          },
+          "parameters": {
+            "$ref": "#/components/schemas/Nk3Parameters"
+          },
+          "preset": {
+            "enum": [
+              "demand.one_off",
+              "demand.persistent",
+              "demand.permanent",
+              "fiscal.one_off",
+              "fiscal.persistent",
+              "fiscal.permanent",
+              "monetary.one_off",
+              "monetary.persistent",
+              "monetary.permanent",
+              "cost_push.one_off",
+              "cost_push.persistent"
+            ],
+            "title": "Preset",
+            "type": "string"
+          },
+          "rate_gap": {
+            "items": {
+              "type": "number"
+            },
+            "title": "Rate Gap",
+            "type": "array"
+          },
+          "sacrifice_ratio_note": {
+            "title": "Sacrifice Ratio Note",
+            "type": "string"
+          },
+          "shock": {
+            "$ref": "#/components/schemas/Nk3Shock"
+          },
+          "summary": {
+            "$ref": "#/components/schemas/ImpulseSummary"
+          },
+          "unemployment_gap": {
+            "items": {
+              "type": "number"
+            },
+            "title": "Unemployment Gap",
+            "type": "array"
+          },
+          "units": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "title": "Units",
+            "type": "object"
+          }
+        },
+        "required": [
+          "model",
+          "parameters",
+          "preset",
+          "shock",
+          "horizon",
+          "units",
+          "assumptions",
+          "equations",
+          "lags",
+          "output_gap",
+          "inflation_gap",
+          "rate_gap",
+          "unemployment_gap",
+          "summary",
+          "sacrifice_ratio_note",
+          "checks",
+          "method_note",
+          "illustrative_note",
+          "metadata"
+        ],
+        "title": "ImpulseResponse",
+        "type": "object"
+      },
+      "ImpulseSummary": {
+        "additionalProperties": false,
+        "properties": {
+          "asymptotic_half_life": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "ln 2 / (-ln r), r = max(\u03c1(A), \u03c1_shock) (\u03c1(A) for a permanent shock): an asymptotic decay rate, a property of the parameters; null when r = 0, or when r rounds to 1 at the stability boundary (decay too slow to state).",
+            "title": "Asymptotic Half Life"
+          },
+          "inflation_gap": {
+            "$ref": "#/components/schemas/SeriesMetrics"
+          },
+          "output_gap": {
+            "$ref": "#/components/schemas/SeriesMetrics"
+          },
+          "rate_gap": {
+            "$ref": "#/components/schemas/SeriesMetrics"
+          },
+          "sacrifice_ratio": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "(-\u03a3_{(p,q]} x) / (\u03c0\u0303_p - \u03c0\u0303_q), output lost per point of inflation removed from its peak p to its trough q; null with a reason when no clear disinflation.",
+            "title": "Sacrifice Ratio"
+          },
+          "sacrifice_ratio_peak_lag": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Sacrifice Ratio Peak Lag"
+          },
+          "sacrifice_ratio_reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Sacrifice Ratio Reason"
+          },
+          "sacrifice_ratio_trough_lag": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Sacrifice Ratio Trough Lag"
+          },
+          "unemployment_gap": {
+            "$ref": "#/components/schemas/SeriesMetrics"
+          }
+        },
+        "required": [
+          "output_gap",
+          "inflation_gap",
+          "rate_gap",
+          "unemployment_gap",
+          "asymptotic_half_life",
+          "sacrifice_ratio",
+          "sacrifice_ratio_peak_lag",
+          "sacrifice_ratio_trough_lag",
+          "sacrifice_ratio_reason"
+        ],
+        "title": "ImpulseSummary",
+        "type": "object"
+      },
       "IntegratorRun": {
         "additionalProperties": false,
         "properties": {
@@ -5148,6 +5429,9 @@
               },
               {
                 "$ref": "#/components/schemas/Nk3Response"
+              },
+              {
+                "$ref": "#/components/schemas/ImpulseResponse"
               }
             ],
             "title": "Response"
@@ -5833,6 +6117,64 @@
           }
         },
         "title": "SavingsPolicy",
+        "type": "object"
+      },
+      "SeriesMetrics": {
+        "additionalProperties": false,
+        "properties": {
+          "cumulative": {
+            "description": "\u03a3_j y_j over lags 0..H-1, within the horizon.",
+            "title": "Cumulative",
+            "type": "number"
+          },
+          "half_life": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Lags after the peak until |y - y_\u221e| stays at or below half the peak deviation, measured within the horizon; null with a reason otherwise.",
+            "title": "Half Life"
+          },
+          "half_life_reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Half Life Reason"
+          },
+          "peak_lag": {
+            "description": "j*, the earliest lag of the largest |y_j - y_\u221e|.",
+            "title": "Peak Lag",
+            "type": "integer"
+          },
+          "peak_value": {
+            "description": "y at the peak lag (signed).",
+            "title": "Peak Value",
+            "type": "number"
+          },
+          "steady_state": {
+            "description": "y_\u221e, the long-run value (0 for a temporary shock).",
+            "title": "Steady State",
+            "type": "number"
+          }
+        },
+        "required": [
+          "steady_state",
+          "peak_lag",
+          "peak_value",
+          "half_life",
+          "half_life_reason",
+          "cumulative"
+        ],
+        "title": "SeriesMetrics",
         "type": "object"
       },
       "ShockProfile": {
@@ -6521,6 +6863,96 @@
           }
         },
         "summary": "Simulate Multiplier",
+        "tags": [
+          "economy"
+        ]
+      }
+    },
+    "/api/v1/economy/nk3/impulse-responses/info": {
+      "get": {
+        "operationId": "nk3_irf_info_api_v1_economy_nk3_impulse_responses_info_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ModelInfo"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Nk3 Irf Info",
+        "tags": [
+          "economy"
+        ]
+      }
+    },
+    "/api/v1/economy/nk3/impulse-responses/library": {
+      "get": {
+        "operationId": "nk3_irf_library_api_v1_economy_nk3_impulse_responses_library_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "additionalProperties": {
+                      "type": "string"
+                    },
+                    "type": "object"
+                  },
+                  "title": "Response Nk3 Irf Library Api V1 Economy Nk3 Impulse Responses Library Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Nk3 Irf Library",
+        "tags": [
+          "economy"
+        ]
+      }
+    },
+    "/api/v1/economy/nk3/impulse-responses/simulate": {
+      "post": {
+        "operationId": "simulate_nk3_irf_api_v1_economy_nk3_impulse_responses_simulate_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ImpulseRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ImpulseResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Simulate Nk3 Irf",
         "tags": [
           "economy"
         ]

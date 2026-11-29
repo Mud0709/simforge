@@ -163,6 +163,17 @@ CASES: list[tuple[str, str, dict[str, Any], bytes | None]] = [
         },
         None,
     ),
+    (  # roadmap 3.4: one unit preset shock; a persistent preset with its persistence stored
+        "economy.nk3.impulse_responses",
+        "/api/v1/economy/nk3/impulse-responses/simulate",
+        {
+            "parameters": {"a": 0.8, "kappa": 0.3, "phi_pi": 1.2, "phi_x": 0.25, "beta": 2.5},
+            "preset": "cost_push.persistent",
+            "persistence": 0.6,
+            "horizon": 40,
+        },
+        None,
+    ),
 ]
 
 

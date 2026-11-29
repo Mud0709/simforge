@@ -117,10 +117,11 @@ def asymptotic_half_life(
     e: sim.Nk3Economy, preset: str, persistence: float | None = None
 ) -> float | None:
     """ln 2 / (-ln r), r = max(rho(A), rho_shock); for a permanent preset r = rho(A), the rate
-    at which the deviation from the new steady state decays. None when r = 0."""
+    at which the deviation from the new steady state decays. None when r = 0, or when the
+    float r rounds to 1 next to the stability boundary."""
     radius = max(abs(v) for v in sim.eigenvalues(e))
     rho = library.persistence_of(preset, persistence)
     r = radius if rho == 1.0 else max(radius, rho)
-    if r == 0.0:
+    if r == 0.0 or r >= 1.0:  # r >= 1 only by rounding 1 ulp inside the stability boundary
         return None
     return math.log(2.0) / -math.log(r)
