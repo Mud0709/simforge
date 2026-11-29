@@ -17,7 +17,6 @@ import {
   SHOCK_FIELDS,
   SHOCK_KINDS,
   SPENDING_FIELDS,
-  type ShockValues,
 } from "@/lib/economy/multiplierFields";
 import { type NumericFieldSpec, validateField } from "@/lib/fields";
 import {
@@ -28,6 +27,7 @@ import {
 } from "./MultiplierResults";
 import { NumberField } from "./NumberField";
 import { ReferenceRunPanel } from "./ReferenceRunPanel";
+import { ShockListEditor, type ShockValues } from "./ShockListEditor";
 import { STALE_INPUTS_NOTE, Workspace, runStatus } from "./Workspace";
 import { useReferenceRun } from "./useReferenceRun";
 import { useReopenedRun } from "./useReopenedRun";
@@ -135,63 +135,6 @@ export function MultiplierLab() {
     />
   );
 
-  const setShock = (i: number, patch: Partial<ShockValues>) =>
-    setShocks((prev) => prev.map((s, j) => (j === i ? { ...s, ...patch } : s)));
-
-  const shockEditor = (
-    <fieldset>
-      <legend>Shocks</legend>
-      {shocks.map((s, i) => {
-        const errs = shockErrors(s);
-        return (
-          <fieldset key={i}>
-            <legend>{`Shock ${i + 1}`}</legend>
-            <div className="field">
-              <label htmlFor={`field-shock${i}-kind`}>Kind</label>
-              <select
-                id={`field-shock${i}-kind`}
-                value={s.kind}
-                onChange={(e) => setShock(i, { kind: e.target.value })}
-              >
-                {SHOCK_KINDS.map(([id, text]) => (
-                  <option key={id} value={id}>
-                    {text}
-                  </option>
-                ))}
-              </select>
-            </div>
-            {SHOCK_FIELDS.map((f, k) => (
-              <NumberField
-                key={f.name}
-                field={f}
-                idPrefix={`shock${i}-`}
-                value={s[f.name as keyof ShockValues]}
-                error={touched ? (errs[k] ?? null) : null}
-                onChange={(v) => setShock(i, { [f.name]: v })}
-              />
-            ))}
-            <button
-              type="button"
-              className="secondary"
-              onClick={() => setShocks((prev) => prev.filter((_, j) => j !== i))}
-            >
-              {`Remove shock ${i + 1}`}
-            </button>
-          </fieldset>
-        );
-      })}
-      <button
-        type="button"
-        className="secondary"
-        disabled={shocks.length >= MAX_SHOCKS}
-        onClick={() => setShocks((prev) => [...prev, DEFAULT_SHOCK])}
-      >
-        Add shock
-      </button>
-      {shocks.length >= MAX_SHOCKS && <p className="note">At most {MAX_SHOCKS} shocks.</p>}
-    </fieldset>
-  );
-
   const form = (
     <form onSubmit={onSubmit} noValidate aria-label="Multiplier model inputs">
       {reopened.note && <p className="note">{reopened.note}</p>}
@@ -208,7 +151,15 @@ export function MultiplierLab() {
         <legend>Baseline spending, tax and horizon</legend>
         {SPENDING_FIELDS.map(field)}
       </fieldset>
-      {shockEditor}
+      <ShockListEditor
+        shocks={shocks}
+        onChange={setShocks}
+        kinds={SHOCK_KINDS}
+        fields={SHOCK_FIELDS}
+        defaultShock={DEFAULT_SHOCK}
+        maxShocks={MAX_SHOCKS}
+        showErrors={touched}
+      />
       <p className="note">
         Illustrative model units, not a real economy. A shock is present from its start period; its
         persistence ρ is the share still present next period (1 = permanent, 0 = one-off).

@@ -9,6 +9,9 @@ from simforge.api.dependencies import Repository
 from simforge.api.runs import ModelEntry, Tolerance, execute
 from simforge.core import formatting as fmt
 from simforge.core.schemas import ModelInfo, RunMetadata
+from simforge.economy.ad_as import model as ad_as
+from simforge.economy.ad_as import simulation as asim
+from simforge.economy.ad_as.schemas import AdAsRequest, AdAsResponse
 from simforge.economy.equations import ILLUSTRATIVE_NOTE
 from simforge.economy.multiplier import model as multiplier
 from simforge.economy.multiplier import simulation as msim
@@ -262,3 +265,105 @@ def multiplier_info() -> ModelInfo:
 @router.post("/multiplier/simulate")
 async def simulate_multiplier(request: MultiplierRequest, repo: Repository) -> MultiplierResponse:
     return await execute(MULTIPLIER, request, repo, save=request.save_experiment)
+
+
+def _ad_as_response(
+    request: AdAsRequest, result: ad_as.AdAsComputation, metadata: RunMetadata
+) -> AdAsResponse:
+    return AdAsResponse(
+        model=ad_as.MODEL_INFO,
+        parameters=request.parameters,
+        shocks=request.shocks,
+        horizon=request.horizon,
+        units=ad_as.UNITS,
+        assumptions=ad_as.ASSUMPTIONS,
+        equations=ad_as.EQUATIONS,
+        periods=list(range(request.horizon + 1)),
+        output_gap=result.output_gap.tolist(),
+        price=result.price.tolist(),
+        inflation=result.inflation.tolist(),
+        ad_position=result.ad_position.tolist(),
+        sras_position=result.sras_position.tolist(),
+        summary=result.summary,
+        checks=result.checks,
+        method_note=ad_as.METHOD_NOTE,
+        illustrative_note=ILLUSTRATIVE_NOTE,
+        metadata=metadata,
+    )
+
+
+def _ad_as_tolerances(inputs: dict[str, Any], summary: dict[str, Any]) -> dict[str, Tolerance]:
+    # Plan D9: each value's first-order rounding bound, doubled (two runs on different CPUs can
+    # each be off by up to the bound). Every rule comes from the validated inputs, never the
+    # stored summary, so a malformed stored summary gives a verdict, not a server error.
+    request = AdAsRequest.model_validate({**inputs, "save_experiment": False})
+    e = ad_as.to_economy(request.parameters)
+    e_x, e_p = ad_as.path_bounds(request)
+    closed = Tolerance(
+        relative=1e-12,
+        absolute=0.0,
+        reason="A closed form of eta and kappa (a few roundings, and log/log1p within a few "
+        "ulp: an assumption about the platform's libm); 1e-12 relative is the margin (plan D9).",
+    )
+    terms = sum(
+        abs(s.profile.size if s.kind == asim.MONETARY else s.profile.size / e.eta)
+        for s in request.shocks
+        if s.profile.persistence == 1.0 and s.kind != asim.COST_PUSH
+    )
+    long_run = Tolerance(
+        relative=0.0,
+        absolute=2 * _gamma(4) * terms,
+        reason="Twice gamma_4 of sum |Dm| or |Dd/eta| over the permanent shocks (one division, "
+        "up to 3 additions); 0 (exact) when every shock is temporary (plan D9).",
+    )
+    impact = Tolerance(
+        relative=2 * _gamma(6) if request.shocks else 0.0,
+        absolute=0.0,
+        reason="Twice gamma_6: phi's gamma_3, the coefficient's 1-2 roundings and one product "
+        "(plan D9); 0 without a shock, compared exactly.",
+    )
+
+    def final(bound: float, name: str) -> Tolerance:
+        return Tolerance(
+            relative=0.0,
+            absolute=2 * bound,
+            reason=f'Twice the first-order path bound {name}_H of the plan\'s "Tolerances" '
+            "(the bound per-run checks C2 and C3 use); 0 (exact) without a shock (plan D9).",
+        )
+
+    return {
+        "convergence_factor": closed,
+        "adjustment_half_life": closed,
+        "long_run_price_change": long_run,
+        "impact_output_gap": impact,
+        "impact_price_change": impact,
+        "final_output_gap": final(float(e_x[-1]), "E^x"),
+        "final_price_change": final(float(e_p[-1]), "E^p"),
+    }
+
+
+AD_AS = ModelEntry(
+    info=ad_as.MODEL_INFO,
+    request_type=AdAsRequest,
+    compute=ad_as.run,
+    inputs=lambda req, _: req.model_dump(include={"parameters", "shocks", "horizon"}),
+    summary=lambda r: r.summary.model_dump(),
+    respond=_ad_as_response,
+    elapsed_ms=lambda r: r.elapsed_ms,
+    rebuild=lambda inputs, _: AdAsRequest.model_validate({**inputs, "save_experiment": False}),
+    tolerances=_ad_as_tolerances,
+    headline=lambda s: (
+        f"φ {fmt.sig(s['convergence_factor'], 4)}, "
+        f"long-run Δp {fmt.sig(s['long_run_price_change'], 4)}"
+    ),
+)
+
+
+@router.get("/ad-as/info")
+def ad_as_info() -> ModelInfo:
+    return ad_as.MODEL_INFO
+
+
+@router.post("/ad-as/simulate")
+async def simulate_ad_as(request: AdAsRequest, repo: Repository) -> AdAsResponse:
+    return await execute(AD_AS, request, repo, save=request.save_experiment)

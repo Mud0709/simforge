@@ -1,6 +1,268 @@
 {
   "components": {
     "schemas": {
+      "AdAsParameters": {
+        "additionalProperties": false,
+        "properties": {
+          "eta": {
+            "default": 1.0,
+            "description": "eta: AD slope in real balances (1 = the quantity equation).",
+            "maximum": 5.0,
+            "minimum": 0.1,
+            "title": "Eta",
+            "type": "number"
+          },
+          "kappa": {
+            "default": 0.5,
+            "description": "kappa: SRAS slope, the price rise per log point of output gap (0.5 is illustrative).",
+            "maximum": 5.0,
+            "minimum": 0.01,
+            "title": "Kappa",
+            "type": "number"
+          }
+        },
+        "title": "AdAsParameters",
+        "type": "object"
+      },
+      "AdAsRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "horizon": {
+            "default": 40,
+            "description": "Number of periods simulated (t = 0..H).",
+            "maximum": 400.0,
+            "minimum": 1.0,
+            "title": "Horizon",
+            "type": "integer"
+          },
+          "parameters": {
+            "$ref": "#/components/schemas/AdAsParameters"
+          },
+          "save_experiment": {
+            "default": true,
+            "title": "Save Experiment",
+            "type": "boolean"
+          },
+          "shocks": {
+            "items": {
+              "$ref": "#/components/schemas/AdAsShock"
+            },
+            "maxItems": 4,
+            "title": "Shocks",
+            "type": "array"
+          }
+        },
+        "title": "AdAsRequest",
+        "type": "object"
+      },
+      "AdAsResponse": {
+        "additionalProperties": false,
+        "properties": {
+          "ad_position": {
+            "description": "p*_t = m_t + d_t / eta: the price at potential on period t's AD curve.",
+            "items": {
+              "type": "number"
+            },
+            "title": "Ad Position",
+            "type": "array"
+          },
+          "assumptions": {
+            "items": {
+              "$ref": "#/components/schemas/Assumption"
+            },
+            "title": "Assumptions",
+            "type": "array"
+          },
+          "checks": {
+            "items": {
+              "$ref": "#/components/schemas/ValidationCheck"
+            },
+            "title": "Checks",
+            "type": "array"
+          },
+          "equations": {
+            "items": {
+              "$ref": "#/components/schemas/Equation"
+            },
+            "title": "Equations",
+            "type": "array"
+          },
+          "horizon": {
+            "title": "Horizon",
+            "type": "integer"
+          },
+          "illustrative_note": {
+            "title": "Illustrative Note",
+            "type": "string"
+          },
+          "inflation": {
+            "description": "pi_t = p_t - p_(t-1) (one rounding); 0 at t = 0.",
+            "items": {
+              "type": "number"
+            },
+            "title": "Inflation",
+            "type": "array"
+          },
+          "metadata": {
+            "$ref": "#/components/schemas/RunMetadata"
+          },
+          "method_note": {
+            "title": "Method Note",
+            "type": "string"
+          },
+          "model": {
+            "$ref": "#/components/schemas/ModelInfo"
+          },
+          "output_gap": {
+            "description": "x_t from its own contracting recurrence (D5); the baseline is x = 0 (LRAS).",
+            "items": {
+              "type": "number"
+            },
+            "title": "Output Gap",
+            "type": "array"
+          },
+          "parameters": {
+            "$ref": "#/components/schemas/AdAsParameters"
+          },
+          "periods": {
+            "items": {
+              "type": "integer"
+            },
+            "title": "Periods",
+            "type": "array"
+          },
+          "price": {
+            "description": "p_t from its own contracting recurrence (D5); the baseline is p = 0.",
+            "items": {
+              "type": "number"
+            },
+            "title": "Price",
+            "type": "array"
+          },
+          "shocks": {
+            "items": {
+              "$ref": "#/components/schemas/AdAsShock"
+            },
+            "title": "Shocks",
+            "type": "array"
+          },
+          "sras_position": {
+            "description": "p_(t-1) + s_t: the price at potential on period t's SRAS curve; 0 at t = 0.",
+            "items": {
+              "type": "number"
+            },
+            "title": "Sras Position",
+            "type": "array"
+          },
+          "summary": {
+            "$ref": "#/components/schemas/AdAsSummary"
+          },
+          "units": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "title": "Units",
+            "type": "object"
+          }
+        },
+        "required": [
+          "model",
+          "parameters",
+          "shocks",
+          "horizon",
+          "units",
+          "assumptions",
+          "equations",
+          "periods",
+          "output_gap",
+          "price",
+          "inflation",
+          "ad_position",
+          "sras_position",
+          "summary",
+          "checks",
+          "method_note",
+          "illustrative_note",
+          "metadata"
+        ],
+        "title": "AdAsResponse",
+        "type": "object"
+      },
+      "AdAsShock": {
+        "additionalProperties": false,
+        "properties": {
+          "kind": {
+            "enum": [
+              "demand",
+              "fiscal",
+              "monetary",
+              "cost_push"
+            ],
+            "title": "Kind",
+            "type": "string"
+          },
+          "profile": {
+            "$ref": "#/components/schemas/ShockProfile"
+          }
+        },
+        "required": [
+          "kind",
+          "profile"
+        ],
+        "title": "AdAsShock",
+        "type": "object"
+      },
+      "AdAsSummary": {
+        "additionalProperties": false,
+        "properties": {
+          "adjustment_half_life": {
+            "description": "ln 2 / ln(1 + eta kappa) periods: a property of the adjustment mechanism, not of this run's response, which decays at the slower of phi and the shocks' persistence.",
+            "title": "Adjustment Half Life",
+            "type": "number"
+          },
+          "convergence_factor": {
+            "description": "phi = 1 / (1 + eta kappa): a property of the adjustment mechanism (the share of a gap left after one period as expectations catch up), not of this run's response, which decays at the slower of phi and the shocks' persistence.",
+            "title": "Convergence Factor",
+            "type": "number"
+          },
+          "final_output_gap": {
+            "description": "x_H, the output gap at the horizon.",
+            "title": "Final Output Gap",
+            "type": "number"
+          },
+          "final_price_change": {
+            "description": "p_H, the price level at the horizon.",
+            "title": "Final Price Change",
+            "type": "number"
+          },
+          "impact_output_gap": {
+            "description": "x at the first-listed shock's start period for that shock alone (closed form), in log points; 0 without a shock.",
+            "title": "Impact Output Gap",
+            "type": "number"
+          },
+          "impact_price_change": {
+            "description": "p at the first-listed shock's start period for that shock alone (closed form), in log points; 0 without a shock.",
+            "title": "Impact Price Change",
+            "type": "number"
+          },
+          "long_run_price_change": {
+            "description": "Dp* = sum of Dm and Dd / eta over the permanent shocks (closed form), in log points; 0 when every shock is temporary (prices return to the start).",
+            "title": "Long Run Price Change",
+            "type": "number"
+          }
+        },
+        "required": [
+          "convergence_factor",
+          "adjustment_half_life",
+          "long_run_price_change",
+          "impact_output_gap",
+          "impact_price_change",
+          "final_output_gap",
+          "final_price_change"
+        ],
+        "title": "AdAsSummary",
+        "type": "object"
+      },
       "AnalyticalResult": {
         "additionalProperties": false,
         "properties": {
@@ -4582,6 +4844,9 @@
               },
               {
                 "$ref": "#/components/schemas/MultiplierResponse"
+              },
+              {
+                "$ref": "#/components/schemas/AdAsResponse"
               }
             ],
             "title": "Response"
@@ -5836,6 +6101,68 @@
   },
   "openapi": "3.1.0",
   "paths": {
+    "/api/v1/economy/ad-as/info": {
+      "get": {
+        "operationId": "ad_as_info_api_v1_economy_ad_as_info_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ModelInfo"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Ad As Info",
+        "tags": [
+          "economy"
+        ]
+      }
+    },
+    "/api/v1/economy/ad-as/simulate": {
+      "post": {
+        "operationId": "simulate_ad_as_api_v1_economy_ad_as_simulate_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AdAsRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdAsResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Simulate Ad As",
+        "tags": [
+          "economy"
+        ]
+      }
+    },
     "/api/v1/economy/multiplier/info": {
       "get": {
         "operationId": "multiplier_info_api_v1_economy_multiplier_info_get",
