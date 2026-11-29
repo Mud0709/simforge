@@ -1,6 +1,6 @@
 ---
 name: test-writer
-description: Writes the tests a routine slice's Acceptance block names (Sonnet); they must fail on the current code.
+description: Writes the tests a slice's Acceptance block names, independently of whoever builds it; they must fail on the current code. The caller passes model opus for a risky slice.
 model: claude-sonnet-5-5
 effort: high
 tools: Read, Grep, Glob, Bash, Edit, Write

@@ -2,9 +2,9 @@
 """Agent-scoped PreToolUse guard (set in each agent's front-matter `hooks:`).
 
     subagent_guard.py all       every subagent: no `git commit`, `git push`, `gh pr`
-    subagent_guard.py readonly  reviewer and explorer: the same, plus no file edits
+    subagent_guard.py readonly  reviewer and Explore: the same, plus no file edits
     subagent_guard.py auto      project-level hook: the main thread is not touched; a subagent
-                                gets `readonly` if it is a reviewer or explorer, else `all`
+                                gets `readonly` if it is a reviewer or Explore, else `all`
 
 Reads the hook JSON on stdin; exit 2 blocks the tool call and sends stderr to the agent.
 `readonly` also blocks the Edit/Write tools and the common ways a shell writes a file
@@ -30,7 +30,7 @@ WRITER = re.compile(r"(?:^|[\s;&|(])(?:rm|mv|cp|touch|mkdir|rmdir|chmod|truncate
 SED_INPLACE = re.compile(r"(?:^|[\s;&|(])sed\s+(?:[^;&|]*?\s)?(?:-[a-zA-Z]*i\b|--in-place)")
 REDIRECT = re.compile(r"(?<![<>&0-9])>{1,2}\s*(?!&)(\S+)")
 EDIT_TOOLS = {"Edit", "Write", "MultiEdit", "NotebookEdit"}
-READ_ONLY_AGENTS = {"reviewer", "explorer"}
+READ_ONLY_AGENTS = {"reviewer", "Explore"}
 
 
 def bare(command: str) -> str:

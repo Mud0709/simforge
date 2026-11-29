@@ -15,7 +15,7 @@ import pytest
 ROOT = Path(__file__).resolve().parents[3]
 AGENTS = ROOT / ".claude" / "agents"
 EDIT_TOOLS = {"Edit", "Write", "MultiEdit", "NotebookEdit"}
-READ_ONLY = {"reviewer", "explorer", "test-runner"}
+READ_ONLY = {"reviewer"}
 
 
 def front_matter(path: Path) -> dict[str, str]:

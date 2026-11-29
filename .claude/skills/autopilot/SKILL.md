@@ -111,7 +111,7 @@ A fresh session cannot read live usage, so the gate counts runs in git.
    review comments on that PR (units 1-2). Otherwise the step's state picks one of three ticks
    (the author's rule of 2026-11-22; each tick does one kind of work, for all slices):
    - **no reviewed plan** (every slice having its Acceptance block): a **plan tick**. The
-     `planner` plans every slice, reviewed as step 3 says; nothing is built.
+     run plans every slice itself, reviewed as step 3 says; nothing is built.
    - **a reviewed plan with unbuilt slices and no deferred failure**: a **build tick** (step 4):
      every remaining slice in order, then the guide chapter and step brief. No reviewers, no
      debugging.
@@ -133,7 +133,8 @@ in the journal, with the alternative and how to reverse it.
 
 **Design decisions: a plan checked by fresh reviewers** (the author's rule of 2026-11-07). For
 a new step's API contracts, schemas, architecture and scientific method:
-1. The `planner` writes `docs/plans/ROADMAP_<step>_PLAN.md`. It first answers, under "Before
+1. The run writes `docs/plans/ROADMAP_<step>_PLAN.md` itself (no planner agent: the plan's
+   reasoning is what the build needs, so it stays in one context). It first answers, under "Before
    deciding": what a professional in the field (a computational physicist, economist or quant
    researcher) would do that a naive plan would not; what raw material to start from; which
    methods and tools; and what, other than Claude saying so, would prove the result right. Then
@@ -145,12 +146,12 @@ a new step's API contracts, schemas, architecture and scientific method:
    independent references; (b) numerical method and tolerances; (c) scope against `ROADMAP.md`
    and the Track A/B rule, and whether the Acceptance blocks are executable and sufficient.
    Each finding is labelled **must-fix**, **worth doing** or **overthinking**.
-3. Only must-fix findings change the plan, applied by the same planner (resumed with
-   `SendMessage`, so no extra subagent); worth-doing ones go to its "Not done" list. One
+3. Only must-fix findings change the plan, applied by the run after it checks each finding
+   against the files; worth-doing ones go to its "Not done" list. One
    round, no re-review. Journal each decision with how to reverse it. A decision or finding
    that is a genuine stop (below) stops instead. The plan's seams and Acceptance blocks are the
    confirmed seams for `tdd`. A plan written before 2026-11-07 (2.3) keeps its decisions; a
-   missing Acceptance block is added one slice at a time by the planner, checked by 1 reviewer
+   missing Acceptance block is added one slice at a time by the run, checked by 1 reviewer
    on angle (c) alone.
 
 **Genuine stops: these need the author now.**
@@ -169,27 +170,28 @@ On a genuine stop: write the question under "Open decisions" in `docs/HANDOFF.md
 and your recommendation, set `stop: blocked`, journal it, and pause (step 6).
 
 ## 4. Do the work, then verify it
-- **Delegate.** The run chooses the unit, delegates, verifies and journals; it writes no plan
-  and no production code itself, except the ladder's one main-session retry (below). Call
-  subagents by name (`.claude/agents/`; model and effort are pinned there, see `CLAUDE.md`):
-  `planner`, `reviewer`, `test-writer` / `builder`, or `test-writer-risky` / `builder-risky`
-  for a risky unit. Give each the unit, the relevant files and the hard rules above. **At most
-  4 working subagents per slice across the step** (test writer, builder, reviewer, one retry)
-  **and 24 per tick**. The Haiku helpers `explorer` and `test-runner` do not count toward them
-  but have their own limit: **at most 5 Haiku helper spawns per slice per tick**. Reviews that
-  would exceed a cap: commit what passes, mark the rest "review pending" in STATE (not in the
-  handoff), and make them the next tick's unit.
+- **Who does what** (`CLAUDE.md`, "Models, subagents and reviews"). The run plans, builds,
+  verifies and journals; a subagent is used only where `CLAUDE.md`'s three tests say so. The
+  **test writer** is always the `test-writer` subagent (tests independent of the build; pass
+  `model: opus` for a risky slice). The **builder** is the run itself for a routine slice, and
+  the `builder` subagent with `model: opus` for a risky slice (this run is Sonnet). Reviews are
+  fresh `reviewer`s. Give each subagent the unit, the relevant files and the hard rules above,
+  and check what it reports against the files before acting. Lookups use `grep` (or the
+  built-in `Explore` agent for a broad sweep); tests run through `scripts/run_logged.sh`
+  directly. **At most 3 subagents per slice across the step** (test writer, reviewer, one
+  `builder`) **and 18 per tick**. Reviews that would exceed a cap: commit what passes, mark the
+  rest "review pending" in STATE (not in the handoff), and make them the next tick's unit.
 - **The build tick** (every remaining slice; no reviews, no debugging). Take the plan's slices
   in order; for each: the test writer (red tests), the builder (Acceptance green), then one
   commit with STATE's current unit updated and the slice marked "review pending" if it is
   risky. Slices depend on each other: never in parallel, and slice N+1 starts only once slice N
-  is committed. A slice without an Acceptance block first gets one from the `planner`, checked
+  is committed. A slice without an Acceptance block first gets one from the run, checked
   by 1 reviewer on angle (c). **A slice whose Acceptance fails after its builder is deferred,
   not debugged** (the author's answer of 2026-11-22): nothing of it is committed, STATE records
   it as "deferred: failed" with the builder's report and the failing output's first lines
   (committed as `Autopilot-run: state`, or with the tick's last slice commit), the loop stops
   and later slices are not attempted. After the last slice, the learning-guide chapter and the
-  **step brief** (below; docs units for a `builder`), committed. If the session ends early, the
+  **step brief** (below; written by the run), committed. If the session ends early, the
   commits so far are safe and the next tick resumes at the next slice.
 - **The review-and-fix tick.** (1) **Debugging first:** a slice deferred as failed is rebuilt
   with the `systematic-debugging` skill and the retry ladder (below): the test writer again,
@@ -226,11 +228,12 @@ and your recommendation, set `stop: blocked`, journal it, and pause (step 6).
   changed line of a helper inside its marked block; any other change is a genuine stop.
 - **Retry ladder, by model** (the author's rule of 2026-11-15, replacing the effort ladder;
   since 2026-11-22 a build tick runs rung 1 only and the review-and-fix tick runs the rest):
-  (1) the unit's builder; if Acceptance fails, (2) **one retry in the main session** (the run
-  fixes the failure from the builder's report and the failing output, re-runs Acceptance, and
-  journals the rung "main session"); (3) a routine unit then goes **one rung up**, Sonnet to
-  Opus: `builder-risky` (a new subagent, counted in the cap); a risky unit is already on Opus
-  and has no rung above; (4) still failing is a **failure**: the `failures` counter in STATE
+  (1) the unit's builder (the run for a routine slice, `builder` on Opus for a risky one); if
+  Acceptance fails, (2) **one retry in the main session** (the run fixes the failure from the
+  failing output, re-runs Acceptance, and journals the rung "main session"); (3) a routine unit
+  then goes **one rung up**, Sonnet to Opus: the `builder` subagent with `model: opus`, a fresh
+  view of the failure (counted in the cap); a risky unit is already on Opus and has no rung
+  above; (4) still failing is a **failure**: the `failures` counter in STATE
   and the two-tick rule; the next tick restarts from the test writer. Never parallel builders.
   Must-fix findings of a review are fixed by the unit's builder, then Acceptance runs again.
 - **Verify content, never only structure.** Journal under "Verified:" at least three claims the

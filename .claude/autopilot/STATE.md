@@ -21,8 +21,8 @@ Authorised phase: Phase 2 (Physics Lab, mechanics and numerical methods), by the
 ## Budget (the author may edit these numbers)
 - unit of work: one phase of a roadmap step for all its slices: a plan tick, a build tick, then
   a review-and-fix tick (the author's rule of 2026-11-22, replacing plan-then-build of
-  2026-11-19). Caps: 4 working subagents per slice across the step and 24 per tick, 5 Haiku
-  helper spawns per slice per tick, 12 commits between work-limit resets (skill steps 0b and 4).
+  2026-11-19). Caps: 3 subagents per slice across the step and 18 per tick (agent-setup
+  revision of 2026-11-29: the run plans and builds routine slices itself), 12 commits between work-limit resets (skill steps 0b and 4).
 - working runs per day: 3 (the author's rule of 2026-11-22; was 2 from 2026-11-03, 1 before). Days run 24 h from 02:00 UTC.
   Counted in git from `Autopilot-run: work` commits, because a fresh session cannot read live
   usage. This replaces the 0.08 daily allowance, which needed live readings. The weekly and

@@ -13,6 +13,7 @@ other branch is warned by the start brief and shown this file from origin/<worki
 Known red: none (the Next.js security notice still stops the first `next build`; a retry passes).
 
 ## Open decisions
+- **Agent-setup revision (PR from `feature/agent-setup-revision`, open, not merged):** 8 agents cut to 3 (`reviewer`, `test-writer`, `builder`); the main session plans and builds; deny rules for pushes to `main`, force-pushes, branch deletion and merges; branch-naming rule. Review and merge. The autopilot branch's STATE caps line may conflict when it merges `main`.
 - **2.6, taken on the recommended option (not blocking):** D4 one Physics-internal player shared by three pages (the "two labs" reading of 2.5); `n_samples` not exposed on the forms (would change stored inputs; long oscillator runs can have few samples per period, and the on-screen D9 warning says so); D7 deviation, a keydown handler on the slider (real-browser e2e confirms no double step).
 - **Autopilot:** paused 2026-11-28 until PR #31 merges; re-enable it then. Its branch holds fa06475 (daily cap 2, weekly cap 6, your usage-reading gate), not yet on `main`.
 - **2.5 review leftovers (not blocking):** D9 note (Δω > γ) not built; D13 SweepPanel not generalised (schedule or accept); two wall-clock budget tests fail under load (make deterministic?); clamp per-run evaluations to the remaining budget.
