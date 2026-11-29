@@ -39,6 +39,10 @@ export type MultiplierParameters = Schemas["MultiplierParameters"];
 export type MultiplierShock = Schemas["MultiplierShock"];
 export type MultiplierRequest = Schemas["MultiplierRequest"];
 export type MultiplierResponse = Schemas["MultiplierResponse"];
+export type AdAsParameters = Schemas["AdAsParameters"];
+export type AdAsShock = Schemas["AdAsShock"];
+export type AdAsRequest = Schemas["AdAsRequest"];
+export type AdAsResponse = Schemas["AdAsResponse"];
 export type Equation = Schemas["Equation"];
 export type ValidationCheck = Schemas["ValidationCheck"];
 export type Assumption = Schemas["Assumption"];
@@ -159,6 +163,10 @@ export function simulateSolow(body: SolowRequest): Promise<SolowResponse> {
 
 export function simulateMultiplier(body: MultiplierRequest): Promise<MultiplierResponse> {
   return request("/economy/multiplier/simulate", { method: "POST", body: JSON.stringify(body) });
+}
+
+export function simulateAdAs(body: AdAsRequest): Promise<AdAsResponse> {
+  return request("/economy/ad-as/simulate", { method: "POST", body: JSON.stringify(body) });
 }
 
 export function listSampleDatasets(): Promise<SampleInfo[]> {

@@ -5,6 +5,7 @@
  */
 
 import type {
+  AdAsResponse,
   AngleSweepResponse,
   IntegratorStudyResponse,
   MultiplierResponse,
@@ -296,6 +297,25 @@ export function multiplierTables(r: MultiplierResponse): Table[] {
   return tables;
 }
 
+/** The baseline is identically 0 and not sent (plan D9), so no baseline columns exist. */
+export function adAsTables(r: AdAsResponse): Table[] {
+  const u = r.units;
+  return [
+    {
+      name: "paths",
+      label: "AD-AS paths",
+      columns: [
+        col("period", r.periods, u, "start_period"),
+        col("output_gap", r.output_gap, u, "output_gap"),
+        col("price", r.price, u, "price"),
+        col("inflation", r.inflation, u, "inflation"),
+        col("ad_position", r.ad_position, u, "ad_position"),
+        col("sras_position", r.sras_position, u, "sras_position"),
+      ],
+    },
+  ];
+}
+
 /** Per-column statistics only. Never the file's rows: no preview, examples or top values. */
 export function profileTables(r: ProfileResponse): Table[] {
   const cs = r.columns;
@@ -350,6 +370,7 @@ export type ExportableResponse =
   | ResonanceSweepResponse
   | SolowResponse
   | MultiplierResponse
+  | AdAsResponse
   | ProfileResponse;
 
 /** The CSV tables for any model's response, chosen by its model id ([] if unknown). */
@@ -375,6 +396,8 @@ export function exportTables(response: ExportableResponse): Table[] {
       return solowTables(response as SolowResponse);
     case "economy.multiplier":
       return multiplierTables(response as MultiplierResponse);
+    case "economy.ad_as":
+      return adAsTables(response as AdAsResponse);
     case "quant.dataset_profile":
       return profileTables(response as ProfileResponse);
     default:

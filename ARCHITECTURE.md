@@ -35,7 +35,8 @@ simforge/
 │   │   ├── economy/solow/           Solow growth model: simulation.py (pure engine),
 │   │   │                              schemas.py, model.py (assumptions, units, per-run checks)
 │   │   ├── economy/multiplier/      Keynesian dynamic multiplier (3.1): the same three files
-│   │   ├── economy/shocks.py        shock paths shared by Economy Lab models (3.1)
+│   │   ├── economy/ad_as/           AD-AS, short and long run (3.2): the same three files
+│   │   ├── economy/shocks.py        shock paths shared by Economy Lab models (3.1, 3.2)
 │   │   ├── economy/equations.py     `Equation` and the illustrative-output note (3.1)
 │   │   ├── physics/projectile/      One model = one package:
 │   │   │   ├── analytical.py          exact solution (pure NumPy/SciPy)
@@ -81,7 +82,7 @@ simforge/
 ├── frontend/                        Next.js 16 App Router, React 19, TypeScript (strict)
 │   ├── src/app/                     Routes: /, /physics/projectile, /physics/projectile/integrators,
 │   │                                /physics/projectile/quadratic-drag, /physics/oscillator, /physics/oscillator/integrators,
-│   │                                /economy/solow, /economy/multiplier,
+│   │                                /economy/solow, /economy/multiplier, /economy/ad-as,
 │   │                                /quant/datasets, /experiments
 │   ├── src/components/              Workspace (shared layout, used by every model page),
 │   │                                SolowLab/Results, ProjectileLab/Results, AngleSweepPanel
@@ -584,6 +585,37 @@ already returns.
   the deviation bound. A null summary value is compared exactly. There is no work budget:
   the cost is O(H x 4) arithmetic with H at most 400.
 
+### 25. AD-AS is a gap-form model with two contracting recurrences, and the shock editor is shared (roadmap 3.2)
+Plan and decisions D1-D12: `docs/plans/ROADMAP_3_2_PLAN.md`; model `economy.ad_as` v1.0.0 in
+`economy/ad_as/`, page `/economy/ad-as`.
+
+- **A new model in gap form, not a change to 3.1.** Output gap `x_t` and price level `p_t` in log
+  points from the starting steady state (no level inputs); AD, SRAS with naive expectations
+  `pᵉ_t = p_{t-1}`, and LRAS at `x = 0`. `economy.multiplier` and `economy.solow` are unchanged
+  and not re-versioned. Expectations and timing are listed in the response `assumptions`, so
+  they are labelled as assumptions wherever the page shows them.
+- **Each path has its own contracting recurrence** (`φ = 1/(1 + ηκ)`), both from exact zeros;
+  the structural AD and SRAS equations are not used to compute `x` but are the per-run checks
+  C2 and C3 (the 3.1 rule "deviations, not differences", decision 24). In the tests, the
+  recurrences are cross-checked against a per-period exact solve of AD and SRAS in `Fraction`.
+- **Per-run checks follow decision 12** (C1 exact identity before the first shock; C2 and C3
+  numerical diagnostics; C4 informational). Each period is judged against its own derived bound,
+  which carries an absolute underflow term (`μ = 2⁻¹⁰⁷⁴`) so paths that go subnormal are still
+  judged; thresholds are constants with derivations in `model.py`.
+- **`ShockProfile` has a second user** (`economy/shocks.py` unchanged); the model wraps it as
+  `AdAsShock{kind: demand | fiscal | monetary | cost_push, profile}`, at most 4, size at most 100 log
+  points, cost-push persistence at most 0.9 (refused above, naming the cap). No shared
+  abstraction beyond the profile was extracted; `_gamma` stays a four-line helper per module.
+- **The shared `ShockListEditor`** (`frontend/src/components/ShockListEditor.tsx`) was extracted
+  from `MultiplierLab` because the AD-AS page is its second real user in the same lab. It is
+  controlled; the kinds, the profile fields with their per-model bounds, the default shock and the
+  maximum count are props. The multiplier's tests and spec pass unchanged.
+- **Replay tolerances are per summary field and derived** (`_ad_as_tolerances`): φ and the
+  half-life at 1e-12 relative, `Δp*` at twice gamma_4 of its terms, the impact values at twice
+  gamma_6, the final values at twice the path bounds the checks use; every rule comes from the
+  validated stored inputs, never the stored summary. No work budget: the cost is O(4H) with H at
+  most 400. The baseline paths (identically 0) are not sent; the page draws the zero lines.
+
 ## API endpoints
 
 | Method | Path | Purpose |
@@ -602,6 +634,8 @@ already returns.
 | POST | `/api/v1/economy/solow/simulate` | Solow baseline and savings-policy scenario, with per-run checks |
 | GET | `/api/v1/economy/multiplier/info` | Model metadata |
 | POST | `/api/v1/economy/multiplier/simulate` | Keynesian dynamic multiplier: baseline and shocked scenario (up to four shocks), the response from its own recurrence, budget balance, rounds, the multiplier formulas, equations as data, and five per-run checks |
+| GET | `/api/v1/economy/ad-as/info` | Model metadata |
+| POST | `/api/v1/economy/ad-as/simulate` | AD-AS, short and long run: output gap and price level from their own recurrences with up to four shocks (demand, fiscal, monetary, cost-push), inflation, AD and SRAS positions, the convergence factor, adjustment half-life and long-run price change, equations as data, and four per-run checks |
 | GET | `/api/v1/quant/datasets/samples` | Bundled synthetic datasets |
 | POST | `/api/v1/quant/datasets/profile` | Profile an uploaded CSV (base64) or a bundled sample |
 | GET | `/api/v1/experiments`, `/api/v1/experiments/{run_id}` | Experiment log |

@@ -199,6 +199,22 @@ const CASES: [string, string, Record<string, unknown>][] = [
       horizon: 37,
     },
   ],
+  [
+    // Roadmap 3.2: AD-AS. A permanent monetary and a temporary cost-push shock (rho = 0.4 is
+    // under the 0.9 cap); the shocks stay a list, and the summary holds seven numbers
+    // (convergence factor, half-life, long-run price change, impact gap and price, final gap and
+    // price). eta = 1.3, kappa = 0.35 and horizon 29 are values no other test uses.
+    "economy.ad_as (monetary and cost-push shocks)",
+    "/economy/ad-as/simulate",
+    {
+      parameters: { eta: 1.3, kappa: 0.35 },
+      shocks: [
+        { kind: "monetary", profile: { size: 4.3, start_period: 3, persistence: 1 } },
+        { kind: "cost_push", profile: { size: 1.7, start_period: 8, persistence: 0.4 } },
+      ],
+      horizon: 29,
+    },
+  ],
 ];
 
 for (const [name, path, body] of CASES) {
