@@ -1,4 +1,4 @@
-Last updated: 2.6 build 2026-11-28 (draft PR #31; Phase 2 complete on merge)
+Last updated: 2026-11-29, main merged into PR #31 (Phase 2 complete on merge)
 Working branch: claude/laughing-brahmagupta-50jkiy
 <!-- Overwrite after each meaningful task (skill simforge-status). Keep these headings: the
 start hook prints "Next action" and "Open decisions"; the fresh-session autopilot reads
@@ -9,7 +9,7 @@ other branch is warned by the start brief and shown this file from origin/<worki
 # SimForge handoff
 
 ## Next action
-**Review and merge PR #31 (roadmap 2.6, Animation): Phase 2 is then complete.** It was built in a chat session on its own branch (`claude/project-thread-onns1h`) on 2026-11-28, with the autopilot paused (your choice) until it merges. After the merge, re-enable the autopilot; its first tick writes the learning-log draft for PR #28 and #31. Phase 3 is planned in PR #30 by another thread, which may build 3.1 next; the autopilot is not authorised for Phase 3 until you say so.
+**Review and merge PR #31 (roadmap 2.6, Animation): Phase 2 is then complete.** It was built in a chat session on its own branch (`claude/project-thread-onns1h`) on 2026-11-28, with the autopilot paused (your choice) until it merges. After the merge, re-enable the autopilot; its first tick writes the learning-log draft for PR #28-#31. Phase 3's plan and step 3.1, the Keynesian multiplier, are already on `main` (PR #30, another thread); the autopilot is not authorised for Phase 3 until you say so.
 Known red: none (the Next.js security notice still stops the first `next build`; a retry passes).
 
 ## Open decisions
@@ -26,7 +26,7 @@ Known red: none (the Next.js security notice still stops the first `next build`;
 - Not blocking: `StrictModel` accepts `true` and `"2"` as numbers; sweep rate limit; replay "differs" for step counts; 2.1 and 2.4 clean-up lists.
 
 ## Last task: roadmap 2.6 (chat session, 2026-11-28)
-- **Pushed, draft PR #31 open (not merged):** plan (1 review, 2 must-fix fixed), slices 1-4, slice 1 review (3 fixes), whole-step review (4 fixes). `scripts/check.sh --e2e`: 3621 passed up to the build, which stopped on the Next.js notice; build retry and full Playwright (50) passed.
+- **Pushed, PR #31 open, ready for review (not merged); main merged in 2026-11-29:** plan (1 review, 2 must-fix fixed), slices 1-4, slice 1 review (3 fixes), whole-step review (4 fixes). `scripts/check.sh --e2e`: 3621 passed up to the build, which stopped on the Next.js notice; build retry and full Playwright (50) passed.
 
 ## Learning handoff
 - **What it does:** a player replays a run's computed samples on the three physics pages; each frame shows the latest sample at or before the playback clock (sample-and-hold), never an invented in-between point.

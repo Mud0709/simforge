@@ -178,6 +178,23 @@ export function referenceSeries(r: ModelResponse): ChartSeries {
       output_per_worker: paths("output_per_worker_index"),
     };
   }
+  if (isModelResponse(r, "economy.multiplier")) {
+    const u = r.units;
+    const periods = axis("period", r.periods, u, "start_period");
+    const paths = (key: "output" | "budget_balance"): NamedSeries[] =>
+      (["baseline", "scenario"] as const).map((path) => ({
+        label: path,
+        x: periods,
+        y: axis(key, r[path][key], u, key),
+      }));
+    return {
+      output: paths("output"),
+      deviation: [
+        { label: "deviation", x: periods, y: axis("deviation", r.deviation, u, "output") },
+      ],
+      budget_balance: paths("budget_balance"),
+    };
+  }
   // No overlay for the dataset profile (compared in a table) or the resonance sweep (plan D13,
   // decision 17: its panel sits beside the Workspace, which has no reference run).
   return {};

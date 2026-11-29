@@ -1,6 +1,7 @@
 import type {
   AngleSweepResponse,
   IntegratorStudyResponse,
+  MultiplierResponse,
   ProfileResponse,
   ProjectileResponse,
   QuadraticAngleSweepResponse,
@@ -386,5 +387,81 @@ describe("exportTables: oscillator (roadmap 2.3, D15)", () => {
       "0,0.004,0",
       "5,0.8,1.57",
     ]);
+  });
+});
+
+describe("exportTables: multiplier (roadmap 3.1, slice 4)", () => {
+  // Units copied by hand from UNITS in backend/src/simforge/economy/multiplier/model.py:35-54.
+  // The period column takes the unit of "start_period" (the map has no "periods" key); the two
+  // deviation columns take the units of "output" and "budget_balance".
+  const units = {
+    start_period: "period",
+    output: "model units per period",
+    consumption: "model units per period",
+    investment: "model units per period",
+    government_spending: "model units per period",
+    net_exports: "model units per period",
+    tax_revenue: "model units per period",
+    budget_balance: "model units per period (positive = surplus)",
+  };
+  const path = (y: number[], balance: number[]) => ({
+    output: y,
+    consumption: [480, 485],
+    investment: [150, 150],
+    government_spending: [200, 210],
+    net_exports: [-87, -88],
+    tax_revenue: [174, 176],
+    budget_balance: balance,
+  });
+  const make = (rounds: number[]) =>
+    ({
+      model: { id: "economy.multiplier" },
+      metadata,
+      units,
+      periods: [0, 1],
+      baseline: path([870, 870], [-26, -26]),
+      scenario: path([870, 880], [-26, -34]),
+      deviation: [0, 10],
+      budget_deviation: [0, -8],
+      rounds,
+    }) as unknown as MultiplierResponse;
+
+  it("paths: both scenarios period by period, then the deviations, with `name [unit]` headers", () => {
+    const tables = exportTables(make([10, 5.4]));
+    expect(tables.map((t) => t.name)).toEqual(["paths", "rounds"]);
+    expect(tables[0]!.label).toBe("baseline and scenario paths");
+    const cols = (p: string) =>
+      [
+        `${p}_output [model units per period]`,
+        `${p}_consumption [model units per period]`,
+        `${p}_investment [model units per period]`,
+        `${p}_government_spending [model units per period]`,
+        `${p}_net_exports [model units per period]`,
+        `${p}_tax_revenue [model units per period]`,
+        `${p}_budget_balance [model units per period (positive = surplus)]`,
+      ].join(",");
+    const lines = toCsv(tables[0]!).split("\r\n");
+    expect(lines[0]).toBe(
+      `period [period],${cols("baseline")},${cols("scenario")},` +
+        "deviation [model units per period]," +
+        "budget_deviation [model units per period (positive = surplus)]",
+    );
+    expect(lines[1]).toBe("0,870,480,150,200,-87,174,-26,870,480,150,200,-87,174,-26,0,0");
+    expect(lines[2]).toBe("1,870,485,150,210,-88,176,-26,880,485,150,210,-88,176,-34,10,-8");
+  });
+
+  it("rounds: one row per round of spending", () => {
+    const [, rounds] = exportTables(make([10, 5.4]));
+    expect(rounds!.name).toBe("rounds");
+    expect(rounds!.label).toBe("rounds of spending");
+    expect(toCsv(rounds!).split("\r\n").slice(0, 3)).toEqual([
+      "round,amount [model units per period]",
+      "0,10",
+      "1,5.4",
+    ]);
+  });
+
+  it("has no rounds table when there is no shock (rounds is empty)", () => {
+    expect(exportTables(make([])).map((t) => t.name)).toEqual(["paths"]);
   });
 });
