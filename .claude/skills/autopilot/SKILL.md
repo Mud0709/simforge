@@ -113,6 +113,8 @@ own usage readings as a proxy for the account limit (the author's rule of 2026-1
    no conflicts (`CLAUDE.md`, "Git and GitHub"). PR text, commit messages, the journal and
    the handoff carry no chat excerpts, paraphrases of the author's messages or personal
    context: only the code, the science, the checks and dated decisions.
+   No "Generated with Claude Code" footer or session link in PR text, and no
+   `Claude-Session:` trailer in commits (`Co-Authored-By: Claude` stays).
    4b. **The learning-log draft after a merge.** If a merged PR is not in the log yet, drafting
    its entry is this tick's whole unit, before any roadmap work. Test: each `Merge pull request
    #N` subject in `git log --first-parent --merges origin/main --format=%s` must have `#N` in

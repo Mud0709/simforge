@@ -183,6 +183,11 @@ excerpts are tagged `<!-- src: path:a-b -->`: when code moves, update the line r
   excerpts, and no personal context (school, assessments, schedule, sleep, devices). Record a
   decision as the decision and its date ("D4: one shared player, 2026-11-28"), not as who
   said what or why in private. The required attribution header lines stay.
+- **No tool footers or session links** (the author's rule of 2026-11-29). PR bodies and
+  comments carry no "Generated with Claude Code" footer and no `claude.ai/code/session_…`
+  link; commit messages carry no `Claude-Session:` trailer. The `Co-Authored-By: Claude`
+  trailer stays (below). If a tool appends a footer by itself, remove it when you can and
+  tell the author when you cannot.
 - **PRs are for builds and code reviews** (the author's rule of 2026-11-15). Turning the
   autopilot on or off, and other minor state, handoff or wording edits, need no PR: the
   scheduled task's flag changes through `update_trigger`, and a small docs or state edit is
