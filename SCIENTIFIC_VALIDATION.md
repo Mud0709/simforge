@@ -1606,6 +1606,64 @@ worst C1 ratio within 1 (both lie in [0, 1] where C1 passes).
   That note was **not built**: the response and page carry the number Δω/γ only, with no warning
   text, even for the default grid where Δω > γ.
 
+## Animation (roadmap 2.6): playing back computed samples
+
+Code: `frontend/src/lib/animation/timeline.ts` (pure functions), `components/animation/`
+(`AnimationPlayer.tsx`, `ProjectileScene.tsx`, `OscillatorScene.tsx`), wired into
+`/physics/projectile`, `/physics/projectile/quadratic-drag` and `/physics/oscillator`. Decisions
+D1-D12: `docs/plans/ROADMAP_2_6_PLAN.md`. Learning guide: Part 23. There is **no backend change**:
+no model, no numerics, no tolerance and no stored data are new. The browser selects and draws
+samples the API already returned (the solver's dense output resampled on `linspace(0, T, n)`).
+
+**Label key.** *Proved*: follows from the code's construction or a short argument, with a test
+that the code obeys it. *Tested*: a Vitest or Playwright check against a hand-built or
+independent reference. *Observed*: measured or assumed, not guaranteed. This section has no
+scientific claim about a model (those are in the sections above); it is about what the moving
+picture is allowed to claim.
+
+**No interpolated frame is drawn.** A frame at model time τ shows sample *i*, the largest *i* with
+tᵢ ≤ τ (sample-and-hold). Between two samples the picture holds the earlier one; it never draws a
+position the API did not compute, so nothing in the animation is a browser estimate that could be
+mistaken for the solver's answer. Frames may **skip** samples when the model time per frame
+exceeds the sample spacing (each shown frame is still a sample); skipping hides detail, it never
+misstates a position.
+
+| Claim | Basis | Label |
+|---|---|---|
+| Every drawn marker position is a sample of its own track's series (no interpolation) | `sampleIndexAt` returns an index into the series and the scenes read `x[i]`, `y[i]` only; markers carry `data-x`, `data-y`, `data-sample` and tests compare them with `===` against the response's last or chosen sample | Proved (by construction), Tested |
+| `sampleIndexAt` returns the largest *i* with tᵢ ≤ τ, clamped to [0, N − 1], non-decreasing in τ | hand-built grid t = [0, 0.1, 0.3, 1] at τ = tᵢ and inside each interval; 1000 seeded random τ; agreement with a linear scan on a long uneven grid | Tested (binary-search argument: Proved) |
+| The anchored clock τ = min(τ₀ + r(now − wall₀), t_end) has no drift and ends exactly at t_end | exact for integer-valued inputs; `=== t_end` past the end; monotone; a rate change re-anchors with τ continuous | Proved (it is computed from the anchor, not summed), Tested |
+| The default rate: 1× for 2-20 s runs, else the listed 1-2-5 rate log-nearest to duration/8 s | worked by hand: 0.05 s → 0.005×, 100 s → 10×, 1e4 s → 1000×, 1e6 s → 1e5×, 1e-3 s → 1e-4×; the end of the list is labelled "fastest/slowest available rate: plays in … s" | Tested |
+| The master track is the longest (tie: first); a shorter track holds its last sample and is flagged landed/ended | tracks t = [0, 1, 2] and [0, 0.5, …, 3] at τ = 3; each track placed by its own grid | Tested |
+| The x-y scene uses one scale on both axes | `fitTransform` maps corners to corners within 1e-12 relative; with `equal` both scales are the smaller; the scene test compares metres per drawn pixel on both axes (1e-9 relative) | Tested |
+| At End the readout equals the last time of the longest track and the markers are on the last samples | Vitest on the scenes and Playwright on the three pages, expected numbers read from the response and the Results table, never from the player | Tested |
+| Under `prefers-reduced-motion: reduce` Play is disabled; slider and step buttons still reach every sample; nothing plays before Play | component tests with an injected `matchMedia`; Playwright with `reducedMotion: "reduce"` on all three pages | Tested |
+| The under-resolved-motion warning: S = min((N − 1)/cycles, f_frame·T/r) < 8 | 19.95 at r = 1 and 0.6 at r = 100 (N = 400, 20 cycles, T = 1 s, f = 60 Hz); 3.99 for 100 cycles, T = 0.2 s; exactly 8 does not warn. The arithmetic is tested | Tested (arithmetic) |
+| 8 samples per period is enough to read the motion; 60 Hz is the screen's frame rate | **display assumptions**, not facts: above 2 per period avoids aliasing in principle, 8 is a readability choice; 60 Hz is a nominal rate, and the label says "an assumed nominal frame rate" | Observed (assumed) |
+| "Real time" playback is real time | the label reads "real time (approximate)"; browser frame timing is not measured here and a hidden tab jumps forward on return (true model time) | Observed (not measured) |
+
+**Counts** (this slice's close; run with `npx vitest run`): 138 tests passed in 6 files (the
+timeline module, the player, the scenes, and the three Lab page files, which also check that the
+player is present after a run). The Playwright file `e2e/animation.spec.ts` is run by the full
+check and its result is not recorded here.
+
+**Not covered / limits.**
+- Browser frame timing, real-time accuracy and the Play test's timing are not measured; the
+  Playwright checks use End, Home and step buttons, never "wait n ms and expect a position".
+- The warning's threshold (8) and frame rate (60 Hz) are display choices (above). For an
+  overdamped run T is the 2π/ω₀ time scale, so the warning is conservative there. The projectile
+  has no period, so no warning is shown for it.
+- A strobing (aliased) oscillator run is **warned, not fixed**: `n_samples` is 400 by default and
+  the forms cannot change it (plan D2c, an open note for the author); the static chart has the
+  same limit.
+- The ghost is "exact position at the numerical grid's times" (linear drag: `x_analytical`,
+  `y_analytical`), "vacuum, exact" on its own grid (quadratic drag) or `x_exact` (oscillator).
+  At the last numerical sample the linear ghost need not be at y = 0, because the numerical flight
+  time differs slightly from the exact one.
+- The oscillator spring is drawn schematically (the coils are a drawing); the marker positions are
+  to scale.
+- Nothing is stored, exported or compared: the animation is a view of a fresh response only.
+
 ## `economy.solow` v1.0.0: Solow growth model in discrete time
 
 Engine: `backend/src/simforge/economy/solow/simulation.py` (pure). Orchestration and per-run
