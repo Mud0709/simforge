@@ -531,6 +531,7 @@ def _irf_response(
         model=irf.MODEL_INFO,
         parameters=request.parameters,
         preset=request.preset,
+        persistence=request.persistence,
         shock=result.shock,
         horizon=request.horizon,
         units=irf.UNITS,

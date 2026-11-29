@@ -1519,6 +1519,17 @@
           "parameters": {
             "$ref": "#/components/schemas/Nk3Parameters"
           },
+          "persistence": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Persistence"
+          },
           "preset": {
             "enum": [
               "demand.one_off",
@@ -1572,6 +1583,7 @@
           "model",
           "parameters",
           "preset",
+          "persistence",
           "shock",
           "horizon",
           "units",

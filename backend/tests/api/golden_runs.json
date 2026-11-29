@@ -655,7 +655,7 @@
   },
   "model_id": "economy.nk3.impulse_responses",
   "model_version": "1.0.0",
-  "output_digest": "b3ba9a0ffc788885f799a36ffb626b1ab5903f8d44b2cdd14f5d2afc7ecc9937",
+  "output_digest": "b13996894255a428224ecdf26dcd4d6dcc2bd47c37509c76c8438871b929c97a",
   "summary": {
    "asymptotic_half_life": 2.669282439038206,
    "inflation_gap": {

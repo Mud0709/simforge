@@ -107,6 +107,9 @@ class ImpulseResponse(StrictModel):
     model: ModelInfo
     parameters: Nk3Parameters
     preset: PresetId
+    # As sent: null when the preset's own (or default) persistence was used; `shock` holds the
+    # value actually simulated.
+    persistence: float | None
     shock: Nk3Shock
     horizon: int
     units: dict[str, str]

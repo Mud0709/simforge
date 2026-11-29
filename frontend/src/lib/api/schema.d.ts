@@ -1166,6 +1166,8 @@ export interface components {
       /** Output Gap */
       output_gap: number[];
       parameters: components["schemas"]["Nk3Parameters"];
+      /** Persistence */
+      persistence: number | null;
       /**
        * Preset
        * @enum {string}

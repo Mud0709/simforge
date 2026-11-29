@@ -17,7 +17,7 @@ export default function Nk3Page() {
           steadies it or makes it overshoot, with the stability triangle showing why.
         </p>
       </header>
-      <Nk3Lab />
+      <Nk3Lab withImpulses />
     </>
   );
 }

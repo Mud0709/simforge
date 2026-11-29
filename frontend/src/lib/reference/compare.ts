@@ -119,6 +119,14 @@ export function inputFields(r: ModelResponse): Fields {
   if (isModelResponse(r, "economy.nk3")) {
     return flatten({ parameters: r.parameters, shocks: r.shocks, horizon: r.horizon });
   }
+  if (isModelResponse(r, "economy.nk3.impulse_responses")) {
+    return flatten({
+      parameters: r.parameters,
+      preset: r.preset,
+      persistence: r.persistence ?? null,
+      horizon: r.horizon,
+    });
+  }
   if (isModelResponse(r, "quant.dataset_profile")) {
     // The file is identified by its bytes (hash and size), never its name or rows.
     return flatten({
@@ -257,6 +265,10 @@ export function summaryFields(r: ModelResponse): Fields {
   }
   if (isModelResponse(r, "economy.nk3")) {
     // As summary= in backend/.../routes/economy.py: the ten summary fields, as stored.
+    return flatten({ ...r.summary });
+  }
+  if (isModelResponse(r, "economy.nk3.impulse_responses")) {
+    // As summary= in backend/.../routes/economy.py (_irf_response), as stored.
     return flatten({ ...r.summary });
   }
   if (isModelResponse(r, "quant.dataset_profile")) {

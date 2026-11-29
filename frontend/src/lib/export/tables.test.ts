@@ -1,6 +1,7 @@
 import type {
   AdAsResponse,
   AngleSweepResponse,
+  ImpulseResponse,
   IntegratorStudyResponse,
   MultiplierResponse,
   Nk3Response,
@@ -545,6 +546,48 @@ describe("exportTables: NK model (roadmap 3.3, slice 4)", () => {
       "0,0,0,0,0",
       "1,0,0,0,0",
       "2,1,0.5,0.75,-0.5",
+    ]);
+  });
+});
+
+describe("exportTables: NK impulse responses (roadmap 3.4, slice 3)", () => {
+  // Units written by hand (the keys of UNITS in backend/src/simforge/economy/nk3_irf/model.py:
+  // the nk3 series units plus "lag"; the texts are shortened). The first column is the lag
+  // (periods after the shock starts), not a calendar period; the zero baseline is not sent by the
+  // API, and the summary (peaks, half-lives, sacrifice ratio) is not a series, so neither is in
+  // the table. Hand-made rows: only the column order, names, units and number formatting are
+  // under test.
+  const units = {
+    lag: "periods after the shock starts",
+    output_gap: "log points",
+    inflation_gap: "percentage points per period",
+    rate_gap: "percentage points per period",
+    unemployment_gap: "percentage points",
+  };
+  const make = () =>
+    ({
+      model: { id: "economy.nk3.impulse_responses" },
+      metadata,
+      units,
+      lags: [0, 1, 2],
+      output_gap: [1, -0.25, 0.0625],
+      inflation_gap: [0.5, 0.375, 0],
+      rate_gap: [0.75, 0.125, -0.5],
+      unemployment_gap: [-0.5, 0.125, -0.03125],
+    }) as unknown as ImpulseResponse;
+
+  it("one paths table: lag, then x, inflation, rate and unemployment gaps, `name [unit]` headers", () => {
+    const tables = exportTables(make());
+    expect(tables.map((t) => t.name)).toEqual(["paths"]);
+    expect(tables[0]!.label).toBe("impulse responses");
+    expect(toCsv(tables[0]!).split("\r\n")).toEqual([
+      "lag [periods after the shock starts],output_gap [log points]," +
+        "inflation_gap [percentage points per period],rate_gap [percentage points per period]," +
+        "unemployment_gap [percentage points]",
+      "0,1,0.5,0.75,-0.5",
+      "1,-0.25,0.375,0.125,0.125",
+      "2,0.0625,0,-0.5,-0.03125",
+      "",
     ]);
   });
 });

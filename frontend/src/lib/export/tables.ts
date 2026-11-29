@@ -9,6 +9,7 @@ import type {
   AngleSweepResponse,
   IntegratorStudyResponse,
   MultiplierResponse,
+  ImpulseResponse,
   Nk3Response,
   OscillatorIntegratorResponse,
   OscillatorResponse,
@@ -335,6 +336,24 @@ export function nk3Tables(r: Nk3Response): Table[] {
   ];
 }
 
+/** Roadmap 3.4: the four gap responses at lags 0..H-1; the zero baselines are not sent. */
+export function impulseTables(r: ImpulseResponse): Table[] {
+  const u = r.units;
+  return [
+    {
+      name: "paths",
+      label: "impulse responses",
+      columns: [
+        col("lag", r.lags, u, "lag"),
+        col("output_gap", r.output_gap, u, "output_gap"),
+        col("inflation_gap", r.inflation_gap, u, "inflation_gap"),
+        col("rate_gap", r.rate_gap, u, "rate_gap"),
+        col("unemployment_gap", r.unemployment_gap, u, "unemployment_gap"),
+      ],
+    },
+  ];
+}
+
 /** Per-column statistics only. Never the file's rows: no preview, examples or top values. */
 export function profileTables(r: ProfileResponse): Table[] {
   const cs = r.columns;
@@ -391,6 +410,7 @@ export type ExportableResponse =
   | MultiplierResponse
   | AdAsResponse
   | Nk3Response
+  | ImpulseResponse
   | ProfileResponse;
 
 /** The CSV tables for any model's response, chosen by its model id ([] if unknown). */
@@ -420,6 +440,8 @@ export function exportTables(response: ExportableResponse): Table[] {
       return adAsTables(response as AdAsResponse);
     case "economy.nk3":
       return nk3Tables(response as Nk3Response);
+    case "economy.nk3.impulse_responses":
+      return impulseTables(response as ImpulseResponse);
     case "quant.dataset_profile":
       return profileTables(response as ProfileResponse);
     default:
