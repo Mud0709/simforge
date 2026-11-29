@@ -1,6 +1,6 @@
 # Roadmap 3.4 plan: shock library and impulse responses
 
-Status: planned, reviewed (3 reviewers). Step 3.4 of `ROADMAP.md` (Phase 3, Economy Lab). It builds on 3.3
+Status: built (slices 1-4), reviewed (3 plan reviewers; slice reviews in the Review record). Step 3.4 of `ROADMAP.md` (Phase 3, Economy Lab). It builds on 3.3
 (`economy.nk3` 1.0.0, merged) and the phase plan's row 3.4 and forks 2-3
 (`docs/plans/ROADMAP_3_PHASE_PLAN.md`).
 
@@ -65,8 +65,9 @@ its owning slice, edit the decision; after that slice, edit the slice.
     - It is defined only when q exists and the numerator and the denominator each exceed twice
       their rounding bounds (a disinflation clearly happened within the horizon); otherwise it is
       `null` with a reason. A float plateau with rounding jitter therefore never yields a noise SR.
-    - At the defaults it is defined for 8 presets: one-off and persistent demand and fiscal, all
-      three monetary, and one-off cost-push. Permanent demand and fiscal give a monotone rise of
+    - At the defaults it equals 1/κ for 8 presets: one-off and persistent demand and fiscal, all
+      three monetary, and one-off cost-push (it is also defined for persistent cost-push, about 2.38,
+      observed in slice 4). Permanent demand and fiscal give a monotone rise of
       π̃ (peak at H, no trough), so SR is `null` there; it is defined for them only under
       alternating parameters.
     - Source and units: the standard sacrifice ratio is output lost per point of permanent

@@ -2298,6 +2298,112 @@ No work budget: the bounds cost O(H²) ≤ 1.6·10⁵ with H at most 400.
 
 ---
 
+## `economy.nk3.impulse_responses` v1.0.0: shock library and impulse responses of the NK model
+
+Plan: `docs/plans/ROADMAP_3_4_PLAN.md` (D1-D7, I1-I7); package `economy/nk3_irf/`; panel
+"Impulse responses" on `/economy/nk3`; `POST /api/v1/economy/nk3/impulse-responses/simulate`,
+`GET .../library`, `GET .../info`. A study built from **one `economy.nk3` run** (unchanged, same
+engine, same C1-C4 checks) with a single **unit shock**: size +1 of its kind, starting at period
+1 from the steady state. Responses are reported at lags `j = 0..H−1` (`H ∈ [2, 400]`, default 40).
+
+### Model
+- **Library** (11 presets, served as data): `demand`, `fiscal`, `monetary`, `cost_push` ×
+  `one_off` (ρ = 0), `persistent` (ρ = 0.5 by default, user-set in [0, 0.95]; [0, 0.9] for
+  cost-push) and `permanent` (ρ = 1), without `cost_push.permanent` (3.3 refuses it).
+- **Metrics** per series `y ∈ {x, π̃, r̃, ũ}`, with `y_∞` the 3.3 steady state:
+  - M1 peak: the earliest lag of the largest `|y_j − y_∞|`, reported signed;
+  - M2 half-life within the horizon: lags after the peak until `|y_k − y_∞| ≤ ½` of the peak
+    deviation for every later `k < H`; `null` with a reason when the horizon ends first or the
+    peak deviation is 0. Beside it, the **asymptotic half-life** `ln 2 / (−ln r)`,
+    `r = max(ρ(A), ρ_shock)` (`r = ρ(A)` for a permanent preset), `null` when `r = 0` or when the
+    float `r` rounds to 1;
+  - M3 cumulative response `Σ_j y_j` within the horizon;
+  - M4 sacrifice ratio `SR = (−Σ_{t∈(p,q]} x_t) / (π̃_p − π̃_q)`, `p` the earliest maximum of `π̃`,
+    `q > p` the earliest minimum after it; `null` with a reason unless the numerator and the
+    denominator each exceed twice their rounding bounds.
+
+### Assumptions (modelling choices; **not proved, not tested as true**)
+Everything in `economy.nk3`'s list, plus: the shock is a **unit** shock (results scale linearly,
+I7), and the sacrifice ratio's **peak-to-trough window** after a temporary shock is this plan's
+adaptation of the standard definition (output lost per point of permanent disinflation, Ball 1994,
+**from memory, not verified in this session**). SR units: log points of output gap × periods per
+percentage point of inflation.
+
+### Mathematical guarantees (proved on paper; the tests check the implementation obeys them)
+- **I1** The IRF is exactly the `economy.nk3` paths of the unit preset shock (lags = periods 1..H).
+- **I2** After a one-off drive ends, `x_j = c₁λ₁^j + c₂λ₂^j` with the two real eigenvalues; since
+  `det A ≤ 0` the only repeated root is `λ = 0`, where the response is 0 after two lags.
+- **I3** A persistent demand IRF is the one-off IRF convolved with `ρ^j`.
+- **I4 / D5** Telescoping the Phillips curve over `(p, q]`: `π̃_q − π̃_p = κΣx_t + Σs_t`. With no
+  cost-push term after `p`, **`SR = 1/κ` exactly wherever SR is defined, whatever the policy rule**
+  (every demand, fiscal and monetary preset, and one-off cost-push). Persistent cost-push differs by
+  `Σ_{(p,q]} s_t`, so no closed form is claimed for it.
+- **I5** `ũ_j = −x_j/β`: the peaks of `ũ` and `x` share a lag and their cumulatives differ by `−1/β`.
+- **I6** Steady states as 3.3's R4 (permanent demand/fiscal `π̃_∞ = 1/(aφ_π)`, `r̃_∞ = 1/a`; permanent
+  monetary `π̃_∞ = −1/φ_π`).
+- **I7** A size-A shock gives A times the unit IRF; responses to two presets add.
+
+### Numerical-analysis issues handled
+- Peak lag, half-life and the SR lags are integers chosen by comparisons, so they can **flip at a
+  tie**. The tests compare them exactly with the `Fraction` reference only on cases whose margin to
+  the tie exceeds the bounds, and assert that margin; replay compares them exactly (D7), so a flip is
+  "differs" and is documented as such.
+- SR is a quotient of two sums that can be tiny on a plateau; requiring each above twice its own
+  rounding bound (which includes the summing roundings `γ_{q−p}Σ|x|` and `u|π̃_p − π̃_q|`) stops a
+  noise SR.
+- Next to the stability boundary the float `r` can round to 1, where `ln r = 0`; the asymptotic
+  half-life is then `null` rather than a division by zero (found by the slice 1 tests).
+
+### What is tested
+Bounds are 3.3's per-period `E^x`, `E^π`, `E^r` used at twice, plus `E^u_t = E^x_t/β + γ_1|ũ_t|`;
+cumulative sums add `γ_H Σ|y_j|`; SR uses the first-order quotient bound (Higham 2002, §3.1).
+
+| What | Test file | Kind |
+|---|---|---|
+| The library: 11 presets, no `cost_push.permanent`, unit size at period 1, the profile's ρ or the user's, refusals | `test_nk3_irf.py` | Contract |
+| I1 against the structural equations iterated in `Fraction` within twice the bounds; closed forms on impact; bit-for-bit equal to lags 1..H of the `economy.nk3` engine; assembly mutants rejected | `test_nk3_irf.py` | Exact reference, mutation check |
+| I2 against `decimal` (50 digits), with the `λ = 0` repeated root; I3 convolution; I5 Okun (with a non-dyadic β); I6 steady states; I7 homogeneity and superposition, on the defaults, `φ_x = 0`, `T = 0`, an alternating case and the repeated root | `test_nk3_irf.py` | Closed forms, independent methods |
+| Peak, half-life, cumulative and SR on **hand-made sequences** (ties, never-crossing, zero peak, permanent level) with values written by hand; planted metric mutants (peak off by one, a half-life that ignores "stays below", an SR window to the horizon) fail | `test_nk3_irf.py` | Hand references, mutation check |
+| I4 on every window; D5: SR = 1/κ in `Fraction` where defined at the defaults, the float SR within its bound, `null` with a reason for permanent demand and fiscal; asymptotic half-life formula, `null` at `r = 0` and when `r` rounds to 1 | `test_nk3_irf.py` | Proved identity, boundary cases |
+| Schema: defaults, the 11 ids equal the library's, non-finite and unknown values refused and named, persistence only with persistent presets and under its cap (0.95, cost-push 0.9), whole horizon in [2, 400], strict types | `test_nk3_irf_schemas.py` | Contract |
+| HTTP 422 for every refusal above and unstable sets (3.3's message); one ulp inside the boundary accepted; body cap | `test_nk3_irf_limits.py` | Contract |
+| The response at the defaults matches the references; saved run rebuilds and replays "identical"; every summary field has one finite rule, lags exact; a changed lag is "differs"; a bad stored summary is a verdict; `economy.nk3` unchanged; info and library endpoints | `test_nk3_irf_api.py`, `test_registry.py` | Contract |
+| Golden digest of one run (pinned per version) | `test_golden_digests.py` with `golden_runs.json` | Regression |
+| The panel: presets from the library grouped by kind, persistence only for persistent presets, client-side bounds, the request body, the 422 alert, four charts against the zero baseline, the metrics table, the asymptotic label, SR "1/κ = …, proved for this preset" only where D5 applies, the fiscal note, checks, equations, CSV | `Nk3ImpulsePanel.test.tsx`, `tables.test.ts` | Component tests with a mocked server |
+| In the browser against the real API: the picker, SR = 2 for monetary presets, the lag-0 and lag-1 values, a `null` SR for permanent demand, the CSV; stored fields equal the comparison's | `e2e/nk3-irf.spec.ts`, `e2e/stored-fields.spec.ts` | End to end |
+
+On 2026-11-29 the focused backend run gave `test_nk3_irf.py` 642, `test_nk3_irf_schemas.py` 91,
+`test_nk3_irf_api.py` 59 and `test_nk3_irf_limits.py` 124 passed, 0 failed. `Nk3ImpulsePanel.test.tsx`
+gave 26 passed; Playwright `nk3-irf.spec.ts`, `stored-fields.spec.ts` and `nk3.spec.ts` gave 30 passed.
+
+### Per-run checks shown in the app
+The underlying `economy.nk3` run's C1-C4, unchanged (see that section).
+
+### Replay tolerances (`_irf_tolerances`)
+Per summary field, from the stored inputs: peak lags, half-lives, their reasons and the SR lags and
+reason **exact**; `x` and `ũ` steady states exact, `π̃` and `r̃` as 3.3's; `peak_value` twice the
+series' largest bound; `cumulative` `2(ΣE_j + γ_H Σ|y_j|)`; `asymptotic_half_life` and
+`sacrifice_ratio` first-order quotient bounds.
+
+### Observed (2026-11-29, one machine, defaults `a = 1`, `κ = 0.5`, `φ_π = φ_x = 0.5`, `β = 2`, H = 40)
+- SR is defined for **9** presets and equals `1/κ = 2` (to within 2 ulps) for **8**: one-off and
+  persistent demand and fiscal, all three monetary, one-off cost-push. Persistent cost-push gives
+  about 2.38; permanent demand and fiscal give `null` ("inflation is still rising at the horizon:
+  no trough"), their `π̃_∞ = 2`, `r̃_∞ = 1`.
+- `demand.one_off`: `x` = 1, −0.75, 0.3125, −0.29688 at lags 0-3; `π̃` = 0.5, 0.125, 0.28125;
+  output half-life 2 lags; asymptotic half-life 4.0605 lags for every preset (`ρ(A) = 0.84307`).
+
+### Limitations
+- Everything in `economy.nk3`'s limitations applies (illustrative, fixed `r*`, backward
+  expectations, abstract periods).
+- **SR = 1/κ is a property of this accelerationist Phillips curve**: policy changes how fast the
+  disinflation is paid for, not how much. It is not a claim about real economies.
+- Half-life and peak are measured within the horizon and can flip at ties; the asymptotic
+  half-life is a formula of the parameters, not a measurement.
+- Only one shock per study; user-defined libraries, Monte Carlo and sensitivity are later steps.
+
+---
+
 ## `quant.dataset_profile` v1.0.0: CSV import and descriptive profile
 
 ### What it computes, and what it does not
