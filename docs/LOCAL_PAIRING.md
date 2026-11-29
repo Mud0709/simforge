@@ -62,7 +62,7 @@ session that restores it names the branch in `docs/HANDOFF.md`.
   author to. A test that looks wrong is reported to the author, not changed.
 - You may run setup commands (`git`, `uv`, `pytest`) and explain what they do and what their
   output means. Plain language first, then the term.
-- **One step at a time.** Give one instruction, wait for the result, then give the next. 
+- **One step at a time.** Give one instruction, wait for the result, then give the next.
 
 ### Git
 - Work only on the working branch named in `docs/HANDOFF.md`. Never push to `main`, never

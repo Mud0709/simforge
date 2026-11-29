@@ -172,6 +172,17 @@ excerpts are tagged `<!-- src: path:a-b -->`: when code moves, update the line r
   unless the user explicitly asks. Open a PR only when asked, except that the autopilot opens a
   PR from its working branch when it holds a finished step (it never merges).
 - One coherent, reviewable capability per PR.
+- **A PR is ready only when it merges cleanly** (the author's rule of 2026-11-29). Before a PR
+  is reported ready, merge the latest `main` into its branch (a merge commit, never a rebase
+  or force-push), resolve every conflict in git, rerun the checks and confirm GitHub shows no
+  conflicts. When another PR merges, any open PR it conflicts with gets the same treatment
+  before it is reported ready again. The author should only ever have to press Merge.
+- **No chat in anything public** (the author's rule of 2026-11-29). PR titles, bodies and
+  comments, commit messages and committed files describe only the code, the science and the
+  checks: no quotes or paraphrases of the author's messages, no conversation or thread
+  excerpts, and no personal context (school, assessments, schedule, sleep, devices). Record a
+  decision as the decision and its date ("D4: one shared player, 2026-11-28"), not as who
+  said what or why in private. The required attribution header lines stay.
 - **PRs are for builds and code reviews** (the author's rule of 2026-11-15). Turning the
   autopilot on or off, and other minor state, handoff or wording edits, need no PR: the
   scheduled task's flag changes through `update_trigger`, and a small docs or state edit is

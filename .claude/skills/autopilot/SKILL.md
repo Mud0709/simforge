@@ -108,6 +108,11 @@ own usage readings as a proxy for the account limit (the author's rule of 2026-1
    branch (a merge commit, never a rebase). When the branch holds a finished step, open a PR
    if the session has GitHub tools; otherwise write "PR not opened (no GitHub access in this
    session): the author opens it" under "Next action". **Never merge**, whatever CI says.
+   Before reporting a PR ready, merge the latest `origin/main` into its branch, resolve every
+   conflict in git (never a rebase or force-push), rerun the checks and confirm GitHub shows
+   no conflicts (`CLAUDE.md`, "Git and GitHub"). PR text, commit messages, the journal and
+   the handoff carry no chat excerpts, paraphrases of the author's messages or personal
+   context: only the code, the science, the checks and dated decisions.
    4b. **The learning-log draft after a merge.** If a merged PR is not in the log yet, drafting
    its entry is this tick's whole unit, before any roadmap work. Test: each `Merge pull request
    #N` subject in `git log --first-parent --merges origin/main --format=%s` must have `#N` in
