@@ -1,0 +1,219 @@
+"use client";
+
+import { type FormEvent, useState } from "react";
+
+import {
+  ApiError,
+  type Nk3Request,
+  type Nk3Response,
+  type Nk3Shock,
+  simulateNk3,
+} from "@/lib/api/client";
+import {
+  NK3_DEFAULT_SHOCK,
+  NK3_FIELDS,
+  NK3_MAX_SHOCKS,
+  NK3_SHOCK_FIELDS,
+  NK3_SHOCK_KINDS,
+} from "@/lib/economy/nk3Fields";
+import { type NumericFieldSpec, validateField } from "@/lib/fields";
+import { formatSig } from "@/lib/format";
+import { NumberField } from "./NumberField";
+import { Nk3Assumptions, Nk3Charts, Nk3Summary, Nk3Validation } from "./Nk3Results";
+import { ReferenceRunPanel } from "./ReferenceRunPanel";
+import { ShockListEditor, type ShockValues } from "./ShockListEditor";
+import { STALE_INPUTS_NOTE, Workspace, runStatus } from "./Workspace";
+import { useReferenceRun } from "./useReferenceRun";
+import { useReopenedRun } from "./useReopenedRun";
+
+type FormValues = Record<string, string>;
+
+const INITIAL_VALUES: FormValues = Object.fromEntries(
+  NK3_FIELDS.map((f) => [f.name, String(f.default)]),
+);
+const PAGE_MODELS = ["economy.nk3"] as const;
+
+/** A form value as a number, or null while it is empty or not a number (nothing is shown then). */
+const parsed = (raw: string | undefined) => (raw?.trim() ? Number(raw) : Number.NaN);
+
+/** The stability condition kappa a phi_pi < 2(1 - a phi_x) from the form: a hint, the server decides. */
+function StabilityHint({ values }: { values: FormValues }) {
+  const [a, kappa, phiPi, phiX] = ["a", "kappa", "phi_pi", "phi_x"].map((n) => parsed(values[n]));
+  if (![a, kappa, phiPi, phiX].every((v) => Number.isFinite(v))) return null;
+  const lhs = kappa! * a! * phiPi!;
+  const rhs = 2 * (1 - a! * phiX!);
+  return (
+    <p className="note">
+      Stability needs 0 &lt; κ·a·φ_π &lt; 2(1 − a·φ_x): here{" "}
+      <span data-testid="stability-lhs">{formatSig(lhs)}</span> against{" "}
+      <span data-testid="stability-rhs">{formatSig(rhs)}</span>, so the form is{" "}
+      <strong data-testid="stability-hint">
+        {lhs < rhs ? "inside the stable region" : "outside the stable region"}
+      </strong>{" "}
+      (a hint only: the server decides).
+    </p>
+  );
+}
+
+export function Nk3Lab() {
+  const [values, setValues] = useState<FormValues>(INITIAL_VALUES);
+  const [shocks, setShocks] = useState<ShockValues[]>([NK3_DEFAULT_SHOCK]);
+  const [touched, setTouched] = useState(false);
+  const [status, setStatus] = useState<"idle" | "running">("idle");
+  const [apiError, setApiError] = useState<string | null>(null);
+  const [result, setResult] = useState<Nk3Response | null>(null);
+  const [resultKey, setResultKey] = useState<string | null>(null);
+  const currentKey = JSON.stringify({ values, shocks });
+  const referenceRun = useReferenceRun();
+
+  const reopened = useReopenedRun(PAGE_MODELS, (run) => {
+    const inputs = run.inputs as {
+      parameters: Record<string, number>;
+      shocks: { kind: string; profile: Record<string, number> }[];
+      horizon: number;
+    };
+    const stored: Record<string, number | undefined> = {
+      ...inputs.parameters,
+      horizon: inputs.horizon,
+    };
+    setValues((prev) =>
+      Object.fromEntries(
+        Object.entries(prev).map(([k, v]) => [k, stored[k] === undefined ? v : String(stored[k])]),
+      ),
+    );
+    setShocks(
+      inputs.shocks.map((s) => ({
+        kind: s.kind,
+        size: String(s.profile.size),
+        start_period: String(s.profile.start_period),
+        persistence: String(s.profile.persistence),
+      })),
+    );
+  });
+
+  const errors = Object.fromEntries(
+    NK3_FIELDS.map((f) => [f.name, validateField(f, values[f.name] ?? "")]),
+  );
+  const hasErrors =
+    Object.values(errors).some((e) => e !== null) ||
+    shocks.some((s) =>
+      NK3_SHOCK_FIELDS.some((f) => validateField(f, s[f.name as keyof ShockValues]) !== null),
+    );
+
+  async function onSubmit(e: FormEvent) {
+    e.preventDefault();
+    setTouched(true);
+    if (hasErrors) return;
+    const num = (name: string) => Number(values[name]);
+    // Written out field by field so tsc checks every name against the generated contract.
+    const body: Nk3Request = {
+      parameters: {
+        a: num("a"),
+        kappa: num("kappa"),
+        phi_pi: num("phi_pi"),
+        phi_x: num("phi_x"),
+        beta: num("beta"),
+      },
+      shocks: shocks.map((s) => ({
+        kind: s.kind as Nk3Shock["kind"],
+        profile: {
+          size: Number(s.size),
+          start_period: Number(s.start_period),
+          persistence: Number(s.persistence),
+        },
+      })),
+      horizon: num("horizon"),
+    };
+    const key = currentKey;
+    setStatus("running");
+    setApiError(null);
+    try {
+      setResult(await simulateNk3(body));
+      setResultKey(key);
+    } catch (err) {
+      setApiError(err instanceof ApiError ? err.message : "Unexpected error");
+    } finally {
+      setStatus("idle");
+    }
+  }
+
+  const field = (f: NumericFieldSpec) => (
+    <NumberField
+      key={f.name}
+      field={f}
+      value={values[f.name] ?? ""}
+      error={touched ? (errors[f.name] ?? null) : null}
+      onChange={(v) => setValues((prev) => ({ ...prev, [f.name]: v }))}
+    />
+  );
+
+  const form = (
+    <form onSubmit={onSubmit} noValidate aria-label="NK model inputs">
+      {reopened.note && <p className="note">{reopened.note}</p>}
+      {reopened.error && (
+        <p className="api-error" role="alert">
+          {reopened.error}
+        </p>
+      )}
+      <fieldset>
+        <legend>Economy, policy rule and horizon</legend>
+        {NK3_FIELDS.map(field)}
+      </fieldset>
+      <ShockListEditor
+        shocks={shocks}
+        onChange={setShocks}
+        kinds={NK3_SHOCK_KINDS}
+        fields={NK3_SHOCK_FIELDS}
+        defaultShock={NK3_DEFAULT_SHOCK}
+        maxShocks={NK3_MAX_SHOCKS}
+        showErrors={touched}
+      />
+      <p className="note">
+        Illustrative model units, not a real economy. A shock is present from its start period; its
+        persistence ρ is the share still present next period (1 = permanent, 0 = one-off).
+      </p>
+      <p className="note">
+        Note that demand and fiscal shifts enter identically here (both move d_t); the label records
+        the cause.
+      </p>
+      <p className="note">
+        Note that cost-push is an inflation shock: s_t adds to this period&apos;s inflation, so
+        prices rise while output falls. It must fade (persistence at most 0.9).
+      </p>
+      <StabilityHint values={values} />
+      <button type="submit" disabled={status === "running"}>
+        {status === "running" ? "Running…" : "Run model"}
+      </button>
+      {apiError && (
+        <p className="api-error" role="alert">
+          {apiError}
+        </p>
+      )}
+    </form>
+  );
+
+  return (
+    <Workspace
+      parameters={form}
+      status={runStatus(status, result)}
+      staleNote={result && resultKey !== currentKey ? STALE_INPUTS_NOTE : null}
+      reference={
+        (result || referenceRun.reference) && (
+          <ReferenceRunPanel run={referenceRun} current={result} modelIds={PAGE_MODELS} />
+        )
+      }
+      visualisation={result && <Nk3Charts result={result} reference={referenceRun.response} />}
+      results={result && <Nk3Summary result={result} />}
+      assumptions={result && <Nk3Assumptions result={result} />}
+      validation={result && <Nk3Validation result={result} />}
+      placeholders={{
+        visualisation:
+          "Run the model to see the four gaps (output, inflation, real rate, unemployment) and the stability triangle.",
+        results:
+          "The eigenvalues, the stability margin and the response to your shocks appear here.",
+        assumptions: "The equations and assumptions are listed with every run.",
+        validation: "Each run reports its own numerical checks here.",
+      }}
+    />
+  );
+}

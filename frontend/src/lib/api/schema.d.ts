@@ -1637,7 +1637,7 @@ export interface components {
     Nk3Summary: {
       /**
        * Alternating Mode
-       * @description True when an eigenvalue is negative (φ_x > 0, or q = 1 - κ·a·φ_π < 0): part of the response overshoots and changes sign from period to period.
+       * @description True when an eigenvalue is negative (φ_x > 0, or q = 1 - κ·a·φ_π < 0, decided in rational arithmetic of the inputs): part of the response overshoots and changes sign from period to period.
        */
       alternating_mode: boolean;
       /**
@@ -1672,7 +1672,7 @@ export interface components {
       spectral_radius: number;
       /**
        * Stability Margin
-       * @description 2(1 - a·φ_x) - κ·a·φ_π: positive for every accepted run (the stability decision itself is made in exact rational arithmetic before the run).
+       * @description 2(1 - a·φ_x) - κ·a·φ_π, evaluated in floating point: positive in exact arithmetic for every accepted run (stability is decided in rational arithmetic before the run); the float value may round to 0 or slightly below near the boundary.
        */
       stability_margin: number;
       /**

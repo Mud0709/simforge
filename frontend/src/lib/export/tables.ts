@@ -9,6 +9,7 @@ import type {
   AngleSweepResponse,
   IntegratorStudyResponse,
   MultiplierResponse,
+  Nk3Response,
   OscillatorIntegratorResponse,
   OscillatorResponse,
   ProfileResponse,
@@ -316,6 +317,24 @@ export function adAsTables(r: AdAsResponse): Table[] {
   ];
 }
 
+/** As AD-AS: the zero baselines are not sent, and the summary is not a series. */
+export function nk3Tables(r: Nk3Response): Table[] {
+  const u = r.units;
+  return [
+    {
+      name: "paths",
+      label: "NK paths",
+      columns: [
+        col("period", r.periods, u, "start_period"),
+        col("output_gap", r.output_gap, u, "output_gap"),
+        col("inflation_gap", r.inflation_gap, u, "inflation_gap"),
+        col("rate_gap", r.rate_gap, u, "rate_gap"),
+        col("unemployment_gap", r.unemployment_gap, u, "unemployment_gap"),
+      ],
+    },
+  ];
+}
+
 /** Per-column statistics only. Never the file's rows: no preview, examples or top values. */
 export function profileTables(r: ProfileResponse): Table[] {
   const cs = r.columns;
@@ -371,6 +390,7 @@ export type ExportableResponse =
   | SolowResponse
   | MultiplierResponse
   | AdAsResponse
+  | Nk3Response
   | ProfileResponse;
 
 /** The CSV tables for any model's response, chosen by its model id ([] if unknown). */
@@ -398,6 +418,8 @@ export function exportTables(response: ExportableResponse): Table[] {
       return multiplierTables(response as MultiplierResponse);
     case "economy.ad_as":
       return adAsTables(response as AdAsResponse);
+    case "economy.nk3":
+      return nk3Tables(response as Nk3Response);
     case "quant.dataset_profile":
       return profileTables(response as ProfileResponse);
     default:

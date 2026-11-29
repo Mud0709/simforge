@@ -3,6 +3,7 @@ import type {
   AngleSweepResponse,
   IntegratorStudyResponse,
   MultiplierResponse,
+  Nk3Response,
   ProfileResponse,
   ProjectileResponse,
   QuadraticAngleSweepResponse,
@@ -504,6 +505,46 @@ describe("exportTables: AD-AS (roadmap 3.2, slice 4)", () => {
       "0,0,0,0,0,0",
       "1,0,0,0,0,0",
       "2,3.5,1.75,1.75,5,0",
+    ]);
+  });
+});
+
+describe("exportTables: NK model (roadmap 3.3, slice 4)", () => {
+  // Units written by hand (the keys of UNITS in backend/src/simforge/economy/nk3/model.py; the
+  // texts are shortened). The period column takes the unit of "start_period", as AD-AS's. The
+  // API does not send the zero baselines (plan D7), so no baseline columns exist, and the
+  // summary (eigenvalues, steady states) is not a series, so it is not in the table.
+  const units = {
+    start_period: "period",
+    output_gap: "log points",
+    inflation_gap: "percentage points per period",
+    rate_gap: "percentage points per period",
+    unemployment_gap: "percentage points",
+  };
+  // Hand-made rows: only the column order, names, units and number formatting are under test.
+  const make = () =>
+    ({
+      model: { id: "economy.nk3" },
+      metadata,
+      units,
+      periods: [0, 1, 2],
+      output_gap: [0, 0, 1],
+      inflation_gap: [0, 0, 0.5],
+      rate_gap: [0, 0, 0.75],
+      unemployment_gap: [0, 0, -0.5],
+    }) as unknown as Nk3Response;
+
+  it("one paths table: period, then x, inflation, rate and unemployment gaps, `name [unit]` headers", () => {
+    const tables = exportTables(make());
+    expect(tables.map((t) => t.name)).toEqual(["paths"]);
+    expect(tables[0]!.label).toBe("NK paths");
+    expect(toCsv(tables[0]!).split("\r\n").slice(0, 4)).toEqual([
+      "period [period],output_gap [log points]," +
+        "inflation_gap [percentage points per period],rate_gap [percentage points per period]," +
+        "unemployment_gap [percentage points]",
+      "0,0,0,0,0",
+      "1,0,0,0,0",
+      "2,1,0.5,0.75,-0.5",
     ]);
   });
 });

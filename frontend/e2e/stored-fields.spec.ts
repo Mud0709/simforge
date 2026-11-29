@@ -215,6 +215,23 @@ const CASES: [string, string, Record<string, unknown>][] = [
       horizon: 29,
     },
   ],
+  [
+    // Roadmap 3.3: the NK model. A permanent demand shock and a temporary cost-push shock
+    // (rho = 0.5 is under the 0.9 cap); the summary holds a list (the two eigenvalues), a boolean
+    // and numbers, and the shocks stay a list. a = 1.2, kappa = 0.4, phi_pi = 0.7, phi_x = 0.3,
+    // beta = 2.5 and horizon 31 are values no other test uses; kappa a phi_pi = 0.336 is below
+    // 2 (1 - a phi_x) = 1.28, so the model accepts them (plan D4).
+    "economy.nk3 (demand and cost-push shocks)",
+    "/economy/nk3/simulate",
+    {
+      parameters: { a: 1.2, kappa: 0.4, phi_pi: 0.7, phi_x: 0.3, beta: 2.5 },
+      shocks: [
+        { kind: "demand", profile: { size: 2.3, start_period: 4, persistence: 1 } },
+        { kind: "cost_push", profile: { size: 1.1, start_period: 9, persistence: 0.5 } },
+      ],
+      horizon: 31,
+    },
+  ],
 ];
 
 for (const [name, path, body] of CASES) {

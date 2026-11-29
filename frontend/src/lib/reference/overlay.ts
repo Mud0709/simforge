@@ -207,6 +207,14 @@ export function referenceSeries(r: ModelResponse): ChartSeries {
       inflation: one("inflation", "inflation"),
     };
   }
+  if (isModelResponse(r, "economy.nk3")) {
+    const u = r.units;
+    const periods = axis("period", r.periods, u, "start_period");
+    const key = ["output_gap", "inflation_gap", "rate_gap", "unemployment_gap"] as const;
+    return Object.fromEntries(
+      key.map((k) => [k, [{ label: k.replace("_", " "), x: periods, y: axis(k, r[k], u, k) }]]),
+    );
+  }
   // No overlay for the dataset profile (compared in a table) or the resonance sweep (plan D13,
   // decision 17: its panel sits beside the Workspace, which has no reference run).
   return {};
