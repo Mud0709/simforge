@@ -115,6 +115,25 @@ generic sweeps and animation.
 Multiplier, AD-AS, the backward-looking three-equation NK model with Okun's law; shock
 library and impulse responses; assumption sets for schools of thought; Monte Carlo runs with
 seeds and fan charts; sensitivity analysis. Rational expectations stays a later extension.
+Every page shows its equations, and every result is labelled as illustrative model output
+(phase plan: `docs/plans/ROADMAP_3_PHASE_PLAN.md`).
+
+| Step | Outcome | Status |
+|---|---|---|
+| 3.1 | **Keynesian multiplier.** A dynamic multiplier in discrete time (spending out of last period's income, with MPC, tax rate and MPM), fiscal and demand changes as baseline against scenario, checked against the closed-form geometric series, the formula 1/(MPS + MPT + MPM) and the balanced-budget result; `/economy/multiplier`; the lab's equations panel and "illustrative model output" label start here (plan: `docs/plans/ROADMAP_3_1_PLAN.md`) | ✅ |
+| 3.2 | **AD-AS, short and long run.** Aggregate demand against short-run aggregate supply with backward-looking expectations, converging to long-run supply at potential output; demand, cost-push, monetary and fiscal shifts as baseline against scenario | ⏳ |
+| 3.3 | **The backward-looking three-equation New Keynesian model with Okun's law.** IS curve, Phillips curve and Taylor rule, with unemployment from Okun's law; steady state and stability (eigenvalues, the Taylor principle); baseline against scenario | ⏳ |
+| 3.4 | **Shock library and impulse responses.** Demand, cost-push supply, monetary and fiscal shocks (one-off, persistent, permanent); impulse responses checked against closed forms | ⏳ |
+| 3.5 | **Schools of thought.** The same shock under named assumption sets (Keynesian, Monetarist, New Classical), framed as "what follows if you assume this" | ⏳ |
+| 3.6 | **Monte Carlo.** Random AR(1) shocks with recorded seeds; fan charts | ⏳ |
+| 3.7 | **Sensitivity analysis.** Parameter sweeps and tornado charts (the first Economy Lab user of `numerics/sweep.py`) | ⏳ |
+
+Done when every item above is built and validated in the shared workspace: the multiplier,
+AD-AS in the short and long run, the backward-looking three-equation NK model with Okun's law,
+the four kinds of shock with impulse responses and baseline against scenario, the three
+schools-of-thought assumption sets, Monte Carlo with recorded seeds and fan charts, parameter
+sweeps and tornado charts, with equations shown in the UI and results labelled as
+illustrative model output. Rational expectations stays a later extension.
 
 ## Phase 4: Physics Lab, collisions and orbits ⏳
 1-D and 2-D collisions with bookkeeping and animation; two-body orbits with Kepler's

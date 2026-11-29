@@ -14,7 +14,7 @@ from typing import Annotated, Any
 from pydantic import Discriminator, Field, Tag
 
 from simforge.api.rerun import DatasetSupply, prepare_rerun
-from simforge.api.routes.economy import SOLOW
+from simforge.api.routes.economy import MULTIPLIER, SOLOW
 from simforge.api.routes.oscillator import (
     OSCILLATOR,
     OSCILLATOR_INTEGRATORS,
@@ -30,6 +30,7 @@ from simforge.api.routes.physics import (
 from simforge.api.routes.quant import DATASET_PROFILE
 from simforge.api.runs import execute_run
 from simforge.core.schemas import StrictModel
+from simforge.economy.multiplier.schemas import MultiplierResponse
 from simforge.economy.solow.schemas import SolowResponse
 from simforge.persistence.experiments import ExperimentRecord, ExperimentRepository
 from simforge.physics.oscillator.integrator_schemas import OscillatorIntegratorResponse
@@ -53,7 +54,7 @@ def _model_id(value: Any) -> str | None:
 
 
 # The responses share no literal field to discriminate on, and adding one would change every
-# output digest, so the union is told apart by ``model.id`` (one schema checked, not ten).
+# output digest, so the union is told apart by ``model.id`` (one schema checked, not eleven).
 ModelResponse = Annotated[
     Annotated[ProjectileResponse, Tag(PROJECTILE.info.id)]
     | Annotated[IntegratorStudyResponse, Tag(INTEGRATOR_STUDY.info.id)]
@@ -64,7 +65,8 @@ ModelResponse = Annotated[
     | Annotated[QuadraticAngleSweepResponse, Tag(QUADRATIC_ANGLE_SWEEP.info.id)]
     | Annotated[OscillatorResponse, Tag(OSCILLATOR.info.id)]
     | Annotated[OscillatorIntegratorResponse, Tag(OSCILLATOR_INTEGRATORS.info.id)]
-    | Annotated[ResonanceSweepResponse, Tag(RESONANCE_SWEEP.info.id)],
+    | Annotated[ResonanceSweepResponse, Tag(RESONANCE_SWEEP.info.id)]
+    | Annotated[MultiplierResponse, Tag(MULTIPLIER.info.id)],
     Discriminator(_model_id),
 ]
 
