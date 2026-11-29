@@ -4,6 +4,7 @@ import type {
   IntegratorStudyResponse,
   ModelResponse,
   MultiplierResponse,
+  Nk3Response,
   OscillatorIntegratorResponse,
   OscillatorResponse,
   ProfileResponse,
@@ -27,6 +28,7 @@ export interface ResponseOf {
   "economy.solow": SolowResponse;
   "economy.multiplier": MultiplierResponse;
   "economy.ad_as": AdAsResponse;
+  "economy.nk3": Nk3Response;
   "quant.dataset_profile": ProfileResponse;
 }
 

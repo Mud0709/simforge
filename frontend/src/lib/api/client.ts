@@ -43,6 +43,10 @@ export type AdAsParameters = Schemas["AdAsParameters"];
 export type AdAsShock = Schemas["AdAsShock"];
 export type AdAsRequest = Schemas["AdAsRequest"];
 export type AdAsResponse = Schemas["AdAsResponse"];
+export type Nk3Parameters = Schemas["Nk3Parameters"];
+export type Nk3Shock = Schemas["Nk3Shock"];
+export type Nk3Request = Schemas["Nk3Request"];
+export type Nk3Response = Schemas["Nk3Response"];
 export type Equation = Schemas["Equation"];
 export type ValidationCheck = Schemas["ValidationCheck"];
 export type Assumption = Schemas["Assumption"];
@@ -167,6 +171,10 @@ export function simulateMultiplier(body: MultiplierRequest): Promise<MultiplierR
 
 export function simulateAdAs(body: AdAsRequest): Promise<AdAsResponse> {
   return request("/economy/ad-as/simulate", { method: "POST", body: JSON.stringify(body) });
+}
+
+export function simulateNk3(body: Nk3Request): Promise<Nk3Response> {
+  return request("/economy/nk3/simulate", { method: "POST", body: JSON.stringify(body) });
 }
 
 export function listSampleDatasets(): Promise<SampleInfo[]> {

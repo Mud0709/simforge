@@ -2103,6 +2103,201 @@ No work budget: the cost is O(4H) arithmetic with H at most 400.
 
 ---
 
+## `economy.nk3` v1.0.0: backward-looking three-equation New Keynesian model with Okun's law
+
+Engine: `backend/src/simforge/economy/nk3/simulation.py` (pure), shock paths `economy/shocks.py`
+(shared with 3.1 and 3.2). Schemas: `schemas.py`; orchestration, equations, assumptions, the
+stability refusal and per-run checks: `model.py`; replay tolerances: `api/routes/economy.py`
+(`_nk3_tolerances`) and `api/replay.py` (`flatten`). Plan: `docs/plans/ROADMAP_3_3_PLAN.md`
+(decisions D1-D12, formulas R1-R8, tolerances). Tests: `backend/tests/economy/test_nk3.py`,
+`test_nk3_checks.py`, `test_nk3_schemas.py`, `test_nk3_review_fixes.py`;
+`backend/tests/api/test_nk3_api.py`, `test_nk3_limits.py`; the NK3 cases of `test_registry.py` and
+`test_golden_digests.py`; frontend `Nk3Lab.test.tsx`, `ShockListEditor.test.tsx`, `e2e/nk3.spec.ts`.
+Evidence kinds are kept apart below: **proved** is a derivation on paper (checked by the plan's
+three reviewers), **tested** is code against exact rational arithmetic (or `decimal` at 50 digits)
+or an independent float implementation, **observed** is a measured size on one machine, not a
+guarantee. **Assumptions** are listed apart: they are modelling choices, never proved.
+
+### Model
+Deviation form: every variable is the departure from its steady state, `x_t` the output gap (log
+points, about percent), `π̃_t = π_t − π^T` the inflation gap and `r̃_t = r_t − r*` the real-rate gap
+(percentage points per period), `ũ_t = u_t − u*` the unemployment gap (percentage points). Period 0
+is the steady state (all zero). For `t ≥ 1`, in the order IS, Phillips curve, rule, Okun:
+- IS (E1): `x_t = −a·r̃_{t−1} + d_t` (demand answers last period's rate: a one-period policy lag);
+- Phillips curve (E2) with `π̃ᵉ_t = π̃_{t−1}` (E3, **assumption**): `π̃_t = π̃_{t−1} + κx_t + s_t`;
+- Taylor rule (E4): `r̃_t = φ_π·π̃_t + φ_x·x_t + m_t`, **`r` is the real rate**; Okun (E5): `ũ_t = −x_t/β`;
+- stability (E6): `0 < κaφ_π < 2(1 − aφ_x)`; steady state (E7); shock path (E8): `e_t = size·ρ^(t−s)`.
+
+Demand and fiscal shocks both add to `d_t` one for one, monetary shocks to `m_t` (hit output one
+period later), cost-push to `s_t`. Accepted inputs: `a, κ, φ_π ∈ [0.01, 5]`, `φ_x ∈ [0, 5]`,
+`β ∈ [0.5, 10]`, horizon 1..400, at most 4 shocks of |size| ≤ 100, start ∈ [1, H − 1],
+ρ ∈ [0, 1], **cost-push ρ ≤ 0.9**. Refused (422, naming the value or bound): non-finite numbers,
+unknown fields, a bound broken, `φ_π ≤ 0` ("φ_π must be positive: at 0 inflation never returns to
+target (a unit root)"), a fifth shock, cost-push persistence above 0.9, **and any parameter set
+outside E6** (`ModelDomainError` before any computation, decided in `Fraction` of the float inputs,
+so there is no rounding at the boundary; the message gives both sides and says what to lower).
+Defaults: `a = 1`, `κ = 0.5` (**arbitrary round numbers, not estimates**), `φ_π = 0.5`, `φ_x = 0.5`,
+`β = 2`, H = 40, one demand +1 shock at period 5 with ρ = 0.8. The engine computes two contracting
+recurrences from exact zeros with `T = 1 − κaφ_π − aφ_x`, `D = −aφ_x`, `q = 1 − κaφ_π`:
+`x_t = T x_{t−1} − D x_{t−2} + Δd_t − aΔm_{t−1} − aφ_π s_{t−1}` and
+`π̃_t = q π̃_{t−1} − κaφ_x x_{t−1} + κ(d_t − a m_{t−1}) + s_t`, where `Δe_t = e_s` at the start and
+`(ρ − 1)e_{t−1}` after it; `r̃_t` and `ũ_t` follow by the rule and Okun (one evaluation each).
+
+### Assumptions (modelling choices, labelled so on the page; **not proved, not tested as true**)
+- **Backward-looking expectations** `π̃ᵉ_t = π̃_{t−1}` (E3). With rational expectations the economy
+  would respond differently; every result below holds **under this assumption**.
+- **Timing**: demand responds to last period's rate (a one-period lag); the central bank sets this
+  period's rate after seeing this period's inflation and output gap.
+- **`r` is the real rate** (as in the Carlin-Soskice three-equation model, **from standard textbook
+  accounts, not verified against the original in this session**). The nominal rate is
+  `i = r + π` under E3, so `φ_π > 0` here is the Taylor principle: the nominal rate rises by
+  `1 + φ_π` per point of inflation. This is a reading of the rule, not an output series.
+- **The neutral real rate `r*` is fixed.** A permanent demand shift is therefore not absorbed by
+  `r*`, and inflation settles off target (`π̃* = D_p/(aφ_π)`): the **steady-state inflation gap
+  from a fixed `r*`**, not the Barro-Gordon inflation bias (that comes from a different mechanism,
+  discretion with an output target above potential).
+- **Linear deviation form**: linear in the model; its link to real economies is an approximation.
+- **Fiscal equals demand; cost-push is an inflation impulse each period it lasts**, capped at
+  ρ ≤ 0.9 (a permanent cost-push leaves `x* = −s/κ` forever).
+- **No lower bound on the rate**, abstract periods, and no forward-looking behaviour anywhere.
+- **Default coefficients are borrowed, not calibrated**: `φ_π = 0.5`, `φ_x = 0.5` are the real-rate
+  form of Taylor's (1993) 1.5 on inflation (minus the 1 that `i = r + π` already contains) and 0.5 on
+  the gap; `β = 2` is the later rule of thumb for Okun's law (the original coefficient was about
+  3). **These figures are from standard textbook accounts, not verified against the original papers
+  in this session** (no source could be opened). Taylor used quarterly data with annualised
+  rates; this model uses abstract periods, so the numbers are not comparable.
+
+### Mathematical guarantees (proved on paper; the tests check the implementation obeys them)
+With `n = t − s`, a shock of size `A` and persistence `ρ` from `s`:
+1. **R1.** The two recurrences equal the structural equations iterated in order, in exact arithmetic.
+2. **R2.** Stability: the state `(x_{t−1}, π̃_{t−1})` has matrix with trace `T` and determinant
+   `D = −aφ_x ≤ 0`, so `T² − 4D ≥ 0` and **both eigenvalues are real** (no complex cycles; a negative
+   eigenvalue gives sign alternation). Jury's conditions for a 2×2 matrix (`|D| < 1`, `1 − T + D > 0`,
+   `1 + T + D > 0`) together are `0 < κaφ_π < 2(1 − aφ_x)` (the stability "triangle" in the
+   `(aφ_x, κaφ_π)` plane); at equality an eigenvalue is −1. For `φ_x = 0` the eigenvalues are 0 and
+   `q`.
+3. **R3.** For `φ_x = 0` the closed forms: permanent demand `D_p`: `x_{s+n} = D_p qⁿ`,
+   `π̃_{s+n} = D_p(1 − q^{n+1})/(aφ_π)`; one-off demand `A`: `x_s = A`, `x_{s+n} = −aφ_πκA q^{n−1}`,
+   `π̃_{s+n} = κA qⁿ`; persistent demand: `π̃_{s+n} = κA(q^{n+1} − ρ^{n+1})/(q − ρ)` (`κA(n + 1)qⁿ`
+   for `ρ = q`); monetary one-off: `x_s = 0`, `x_{s+1} = −aA`; cost-push one-off: `π̃_s = A`,
+   `x_{s+1} = −aφ_πA`.
+4. **R4.** Steady state (stable, permanent shocks `D_p`, `M_p`, no permanent cost-push):
+   `x* = ũ* = 0`, `r̃* = D_p/a`, `π̃* = (D_p/a − M_p)/φ_π`; temporary shocks leave every gap at 0.
+5. **R5.** Cayley-Hamilton: once the drive has ended, `x_t = T x_{t−1} − D x_{t−2}` (checked on the
+   structural reference).
+6. **R6.** Boundedness: the gap's impulse response obeys `|h_j| ≤ (j + 1)ρ(A)^j ≤ j + 1`, so every
+   output is finite for H ≤ 400 and |size| ≤ 100 (no overflow path; a non-finite result would still
+   raise `ModelDomainError` as a guard).
+7. **R7.** Signs: demand up raises `x, π̃, r̃` and lowers `ũ` on impact; a positive monetary shock lowers
+   `x` at `s + 1` and `π̃` after; cost-push raises `π̃` then lowers `x` (stagflation).
+8. **R8.** Superposition (the model is linear in the shocks).
+
+### Numerical-analysis issues handled
+The gap is **not** read off IS as `−a r̃_{t−1} + d_t` (that cancels as the economy settles); it has its
+own contracting recurrence, and IS and the Phillips curve become per-run residual checks. `Δe_t` uses
+`(ρ − 1)e_{t−1}`, never a difference of path values. Stability is decided in rationals, so a set one
+ulp inside the boundary is accepted and the boundary itself is refused. `alternating_mode` is decided
+in rationals too (a float `q` can round to 0 when `κaφ_π` is within an ulp of 1; found in the slice
+1-2 review, `test_nk3_review_fixes.py`). That `x` keeps relative accuracy is **observed, backed by the
+rounding-bound test, not proved**.
+
+### What is tested
+Reference arithmetic is `fractions.Fraction` of the exact float inputs. Bounds are the plan's
+first-order forms (Higham 2002, §3.1; `u = 2⁻⁵³`, `γ_k = ku/(1−ku)`), used at **twice** their value
+(`nHu ≪ 1` for H ≤ 400); every rounding count is derived in `model.py` and rechecked in the tests.
+
+| What | Test file | Kind |
+|---|---|---|
+| Recurrences equal the structural iteration in `Fraction` (R1) on the 71-case grid (parameter sets including cancellation of `T`, all four kinds, ρ values, H = 40 and 400, underflow runs), and equal an independent float implementation | `test_nk3.py` | Two independent methods |
+| Float paths within twice the per-component bounds `E^x_t`, `E^π_t` on the grid (cancelling pair, ρ near 1, H = 400, underflow); coefficients within their **absolute** bounds; the impulse kernel against exact | `test_nk3.py` | Exact reference |
+| The reference helper accepts a correct float implementation and **rejects four planted mutants** (IS on this period's rate, i.e. no policy lag; the Phillips curve without `π̃_{t−1}`; the monetary shock one period early; the wrong sign on the cost-push term of the gap recurrence) | `test_nk3.py` | Mutation check |
+| Eigenvalues against `decimal` (50 digits) within `2γ_10(\|T\| + √(T² + 4aφ_x)) + 2δ_T` absolute; `T = 0` gives ±√(aφ_x); `T = D = 0` gives two zeros; `φ_x = 0` gives 0 and `q` | `test_nk3.py` | High-precision reference |
+| Stability decided exactly: false at the boundary, true one ulp below, false above; grid points stable by `decimal` and Jury | `test_nk3.py`, `test_nk3_checks.py`, `test_nk3_limits.py` | Exact reference, boundary cases |
+| R3 closed forms (`φ_x = 0`) equal exact iteration for every kind and several ρ (the six cost-push ρ = 1 cases are skipped, since ρ = 1 is refused); R4 steady state is a fixed point and the long run reaches it; R5 on the reference; R6 kernel bound; R7 signs; R8 superposition; rate and unemployment against the exact rule and Okun | `test_nk3.py` | Closed forms in `Fraction` |
+| Four monetary or four cost-push shocks (the maximum, cancelling in pairs): the rate within the plan's bound and the checks pass (per-kind rounding counts `n + k − 1`) | `test_nk3_review_fixes.py` | Review fix |
+| E1-E8 present each with a meaning; E3, the timing, the real-rate reading and the fixed `r*` are among the assumptions; temporary shocks label the zero steady state; every input and series has a unit; no user-facing text calls a float result "exact" | `test_nk3_checks.py` | Contract |
+| C1 counts a 1-ulp change at any `t <` first start; C2 and C3 flag a residual planted at 4× a late period's own bound (a period whose bound is far below the run's largest), pass 1×, fail a nonzero residual where the bound is 0, pass the underflow cases; C4's note names the spectral radius | `test_nk3_checks.py` | Check logic |
+| Refusals name the bound or value (NaN, ±∞, unknown fields and kinds, each parameter's range, `φ_π ≤ 0` as a unit root, size above 100, persistence outside [0, 1], cost-push above 0.9, start 0 or at the horizon, five shocks, an unstable set naming both sides); values at the bounds accepted | `test_nk3_schemas.py`, `test_nk3_limits.py` (HTTP 422, body cap) | Contract |
+| Default run saved with its inputs, rebuilds and replays "identical"; every summary field has one replay rule (the eigenvalue list element by element); a one-ulp change in an eigenvalue is "within tolerance"; a bad stored summary is a verdict, never a 500; headline; info endpoint | `test_nk3_api.py`, `test_registry.py` | Contract |
+| Golden digest of one run (pinned per version) | `test_golden_digests.py` with `golden_runs.json` | Regression |
+| The page: four gaps against zero with dashed `π̃*` and `r̃*`, the stability condition with each side's value, the stability triangle with the current point, summary under the illustrative note, E1-E8 and assumptions, the checks table, the server's 422 for `φ_π = 2` and for a permanent cost-push shown beside the form, stored run reopened from `?run=` | `Nk3Lab.test.tsx`, `ShockListEditor.test.tsx` (unchanged) | Component tests with a mocked server |
+
+On 2026-11-29 the focused backend run (`tests/economy`, the two NK3 API files, the registry, golden
+digests and replay) gave 2648 passed, 6 skipped, 0 failed (the NK3 files collect 835 cases: 480 +
+107 + 3 + 130 engine, checks, review fixes and schemas, and 22 + 93 API and limits; the 6 skips are
+the cost-push ρ = 1 closed-form cases above). Four frontend files (`Nk3Lab`, `ShockListEditor` and
+two export test files) gave 111 passed, 0 failed. The Playwright spec `e2e/nk3.spec.ts` (5 tests) was
+**not run** in the unit that wrote this section; it is part of `scripts/check.sh --e2e`.
+
+### Per-run checks shown in the app
+Four checks come with every run. Thresholds are constants in `model.py`, each with its derivation
+beside it (twice the first-order bound). `v = max(1, a, κ, κa, aφ_π, κaφ_x)`, `μ = 2⁻¹⁰⁷⁴`
+(Higham 2002 §2.1), `n = t − s_min`.
+
+| Id | Kind | Value | Threshold, derivation |
+|---|---|---|---|
+| C1 `identical_before_first_effect` | exact identity | number of nonzero entries of `x, π̃, r̃, ũ` for `t < s_min` | 0. Every value there is computed from exact zeros |
+| C2 `is_residual` | numerical diagnostic | `max_t \|x_t − fl(−a r̃_{t−1} + d_t)\| / B^IS_t`, **each period against its own bound** | 2. `B^IS_t = E^x_t + aE^r_{t−1} + γ_{n+3}K^d_t + γ_3(…) + 4vμ`; `E^r` carries the rule's evaluation with `γ_{n+k_m−1}K^m_t` for `k_m` monetary paths |
+| C3 `pc_residual` | numerical diagnostic | `max_t \|π̃_t − π̃_{t−1} − κx_t − s_t\| / B^PC_t` | 2. `B^PC_t = E^π_t + E^π_{t−1} + κE^x_t + γ_{n+k_s−1}K^s_t + γ_4(…) + 5vμ` |
+| C4 `steady_state` | informational | `max(\|x_H\|, \|π̃_H − π̃*\|, \|r̃_H − r̃*\|)` | none, `passed = null`; the note estimates the periods until `Rⁿ·n` (R the spectral radius) and the slowest ρ < 1 fall below 1e-6: an estimate of the decay, not a bound |
+
+The rule and Okun lines are definitions (one evaluation each), so they get no check (a check that
+cannot fail gives no verdict). Only periods `t < s_min` have `B_t = 0`; there the residual must be 0.
+C2 and C3 check the code against its own rounding model, not the economics (R1-R8 cover that).
+**Per-kind rounding counts** (slice 1-2 review): summing `k` paths of one kind adds `k − 1` roundings
+bounded only by `K` (the final `|m|` or `|s|` can cancel), so the count is `n + k − 1`, not `n`.
+
+### Replay tolerances (`_nk3_tolerances`)
+Twice the first-order bound (two CPUs can each be off by it). Every rule is derived from the validated
+stored inputs, never the stored summary; an unstable stored run is refused (422) before the rules.
+The replay comparison (`api/replay.py::flatten`) now descends into **list elements**, numbering them
+(`eigenvalues.0`, `eigenvalues.1`), so each gets its numeric tolerance; before 3.3 a list field was
+compared whole.
+
+| Summary field | Rule | Reason |
+|---|---|---|
+| `eigenvalues*`, `spectral_radius` | absolute `2γ_10(\|T\| + √(T² + 4aφ_x)) + 2δ_T` | the quadratic formula's roundings and `T`'s absolute error (holds when `T` cancels) |
+| `stability_margin` | absolute `2γ_3(2 + 2aφ_x + κaφ_π)` | at most 3 roundings on each term |
+| `alternating_mode` | exact | a yes/no fact of the inputs, decided in rationals |
+| `steady_state_rate_gap` | absolute `2γ_4·Σ\|D_p\|/a` | 0 (exact) when no demand or fiscal shock is permanent |
+| `steady_state_inflation_gap` | absolute `2γ_6(Σ\|D_p\|/a + Σ\|M_p\|)/φ_π` | 0 (exact) when every shock is temporary |
+| `final_*` (four) | absolute twice `E^x_H`, `E^π_H`, `E^r_H`, `E^u_H` | the bounds the checks use; exact (0) without a shock |
+
+No work budget: the bounds cost O(H²) ≤ 1.6·10⁵ with H at most 400.
+
+### Observed (2026-11-29, one machine)
+- Default inputs (`a = 1`, `κ = 0.5`, `φ_π = 0.5`, `φ_x = 0.5`, `β = 2`, one demand +1 shock at period 5
+  with ρ = 0.8, H = 40): eigenvalues 0.84307, −0.59307 (spectral radius 0.84307), margin 0.75,
+  alternating mode yes, `π̃* = r̃* = 0` (the shock is temporary). Period 5: `x` = 1, `π̃` = 0.5, `r̃` = 0.75,
+  `ũ` = −0.5 (matching `π̃ = κx`, `r̃ = φ_π π̃ + φ_x x`, Okun); period 6: `x` = 0.05, `π̃` = 0.525 (the one-period
+  lag and the overshoot); period 7: `x` = 0.3525. At t = 40: `x` = −0.00436, `π̃` = 0.01244, `r̃` = 0.00404,
+  `ũ` = 0.00218. Checks: C1 0, C2 0.0290, C3 0.0257 (limit 2 each), C4 0.01244.
+- Worst C2 and C3 over the 71-case grid of `test_nk3.py::CASES`: C2 0.067, C3 0.056 (each under 4% of
+  the threshold 2). Large margins show the bounds are conservative on this grid; they are not a
+  proof for other inputs.
+
+### Limitations
+- A teaching model with **illustrative** output, not a forecast or a calibration; `a = 1` and
+  `κ = 0.5` are arbitrary round numbers, and the Taylor and Okun defaults are borrowed (see
+  Assumptions), not estimated.
+- **Fixed `r*`**: a permanent demand shift leaves inflation permanently off target. A central bank
+  that moved `r*` would not show this; the model has no such mechanism.
+- **No lower bound** on the rate (the real rate can go as negative as the rule asks), **backward-looking
+  expectations** and **abstract periods** (not quarters or years).
+- Unstable sets are **refused, not shown**: the page cannot display an exploding oscillation (a
+  possible lesson for 3.5). Near the boundary the oscillation decays very slowly (C4 reports it).
+- Eigenvalues are real, so the model shows **no cycles of its own**; the alternation comes from the
+  negative eigenvalue (overshooting policy), not from a complex pair.
+- `φ_π > 0` is the Taylor principle **in this real-rate form**; in a nominal-rate form the threshold
+  would be `φ_π > 1`. The two are different parameterisations, not different economics.
+- The rounding bounds are first order with a factor 2; a correct run that exceeded one would be a
+  finding to debug, not a threshold to loosen. Not checked on any other machine or compiler.
+- Citations (Taylor 1993 coefficients 1.5 and 0.5; Okun's coefficient about 3, rule of thumb 2;
+  Carlin-Soskice's real-rate form) are **from standard textbook accounts, not verified against the
+  original papers in this session**.
+
+---
+
 ## `quant.dataset_profile` v1.0.0: CSV import and descriptive profile
 
 ### What it computes, and what it does not

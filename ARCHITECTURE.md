@@ -36,7 +36,8 @@ simforge/
 │   │   │                              schemas.py, model.py (assumptions, units, per-run checks)
 │   │   ├── economy/multiplier/      Keynesian dynamic multiplier (3.1): the same three files
 │   │   ├── economy/ad_as/           AD-AS, short and long run (3.2): the same three files
-│   │   ├── economy/shocks.py        shock paths shared by Economy Lab models (3.1, 3.2)
+│   │   ├── economy/nk3/             backward-looking three-equation NK model with Okun's law (3.3): the same three files
+│   │   ├── economy/shocks.py        shock paths shared by Economy Lab models (3.1, 3.2, 3.3)
 │   │   ├── economy/equations.py     `Equation` and the illustrative-output note (3.1)
 │   │   ├── physics/projectile/      One model = one package:
 │   │   │   ├── analytical.py          exact solution (pure NumPy/SciPy)
@@ -82,7 +83,7 @@ simforge/
 ├── frontend/                        Next.js 16 App Router, React 19, TypeScript (strict)
 │   ├── src/app/                     Routes: /, /physics/projectile, /physics/projectile/integrators,
 │   │                                /physics/projectile/quadratic-drag, /physics/oscillator, /physics/oscillator/integrators,
-│   │                                /economy/solow, /economy/multiplier, /economy/ad-as,
+│   │                                /economy/solow, /economy/multiplier, /economy/ad-as, /economy/nk3,
 │   │                                /quant/datasets, /experiments
 │   ├── src/components/              Workspace (shared layout, used by every model page),
 │   │                                SolowLab/Results, ProjectileLab/Results, AngleSweepPanel
@@ -616,6 +617,41 @@ Plan and decisions D1-D12: `docs/plans/ROADMAP_3_2_PLAN.md`; model `economy.ad_a
   validated stored inputs, never the stored summary. No work budget: the cost is O(4H) with H at
   most 400. The baseline paths (identically 0) are not sent; the page draws the zero lines.
 
+### 26. The NK model is in deviation form, refuses unstable sets exactly and has a second-order gap recurrence (roadmap 3.3)
+Plan and decisions D1-D12: `docs/plans/ROADMAP_3_3_PLAN.md`; model `economy.nk3` v1.0.0 in
+`economy/nk3/`, page `/economy/nk3`.
+
+- **Deviation form, a new model.** Every variable is a departure from its steady state (output gap
+  `x`, inflation gap `π̃`, real-rate gap `r̃`, unemployment gap `ũ`), period 0 the steady state,
+  no level inputs (as decision 25). `r` is the **real** rate, so the Taylor principle is `φ_π > 0`
+  and the nominal rate is an equation, not an output; `r*` is fixed, so a permanent demand shift
+  leaves a steady-state inflation gap (not the Barro-Gordon bias). Expectations and timing are in
+  the response `assumptions`. `economy.ad_as` and the older models are unchanged.
+- **Recursive timing, a second-order gap recurrence.** IS uses last period's rate, so the model is
+  solved period by period (IS, Phillips curve, rule, Okun). The gap has its own recurrence
+  `x_t = T x_{t-1} - D x_{t-2} + drive` in shock increments (decision 24's rule: deviations, not
+  differences), the inflation gap another; the structural IS and Phillips curve are **cross-checked**
+  as the per-run checks C2 and C3 and, in the tests, against the structural equations iterated in
+  `Fraction`. The rule and Okun are one evaluation each and have no check.
+- **Unstable sets are refused, decided exactly.** `0 < κaφ_π < 2(1 − aφ_x)` (Jury) is evaluated in
+  `Fraction` of the float inputs, and a set outside it raises `ModelDomainError` in `model.run`
+  before any computation, naming both sides and what to lower; no rounding at the boundary, and the
+  replay refuses an unstable stored run (422). Every output stays bounded for H at most 400.
+  `alternating_mode` is decided in rationals too.
+- **Per-run checks C1-C4** follow decision 12 (C1 exact, C2 and C3 per-period diagnostics, C4
+  informational). Rounding counts are **per kind**: summing `k` shock paths of one kind adds `k − 1`
+  roundings bounded by their magnitudes `K`, so the count is `n + k − 1` (found in the slice 1-2
+  review and tested with four monetary or four cost-push shocks).
+- **`ShockListEditor` has a third user** (props: four kinds, size ±100, default demand +1, ρ 0.8,
+  at 5, at most 4); no new abstraction was extracted. `economy/shocks.py` is unchanged.
+- **Replay: `flatten` now descends into list elements** (`api/replay.py`), numbering them
+  (`eigenvalues.0`, `eigenvalues.1`), because the summary holds two eigenvalues and each needs its
+  own numeric tolerance; before 3.3 a list field was compared whole. Tolerances are per summary
+  field, derived from the stored inputs (`_nk3_tolerances`): eigenvalues and spectral radius at
+  `2γ_10(|T| + √(T² + 4aφ_x)) + 2δ_T` absolute, the margin and the steady states at twice γ_3, γ_4 and
+  γ_6 of their terms, the finals at twice the path bounds the checks use. No work budget: the bounds
+  cost O(H²) ≤ 1.6·10⁵.
+
 ## API endpoints
 
 | Method | Path | Purpose |
@@ -636,6 +672,8 @@ Plan and decisions D1-D12: `docs/plans/ROADMAP_3_2_PLAN.md`; model `economy.ad_a
 | POST | `/api/v1/economy/multiplier/simulate` | Keynesian dynamic multiplier: baseline and shocked scenario (up to four shocks), the response from its own recurrence, budget balance, rounds, the multiplier formulas, equations as data, and five per-run checks |
 | GET | `/api/v1/economy/ad-as/info` | Model metadata |
 | POST | `/api/v1/economy/ad-as/simulate` | AD-AS, short and long run: output gap and price level from their own recurrences with up to four shocks (demand, fiscal, monetary, cost-push), inflation, AD and SRAS positions, the convergence factor, adjustment half-life and long-run price change, equations as data, and four per-run checks |
+| GET | `/api/v1/economy/nk3/info` | Model metadata |
+| POST | `/api/v1/economy/nk3/simulate` | Backward-looking three-equation New Keynesian model with Okun's law: output, inflation, real-rate and unemployment gaps from their own recurrences with up to four shocks (demand, fiscal, monetary, cost-push), eigenvalues, spectral radius, stability margin, the steady state, equations as data, and four per-run checks; an unstable parameter set is refused (422) |
 | GET | `/api/v1/quant/datasets/samples` | Bundled synthetic datasets |
 | POST | `/api/v1/quant/datasets/profile` | Profile an uploaded CSV (base64) or a bundled sample |
 | GET | `/api/v1/experiments`, `/api/v1/experiments/{run_id}` | Experiment log |

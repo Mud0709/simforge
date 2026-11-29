@@ -14,6 +14,7 @@ const PAGES: Record<string, string> = {
   "economy.solow": "/economy/solow",
   "economy.multiplier": "/economy/multiplier",
   "economy.ad_as": "/economy/ad-as",
+  "economy.nk3": "/economy/nk3",
   "quant.dataset_profile": "/quant/datasets",
 };
 

@@ -2461,6 +2461,304 @@
         "title": "MultiplierSummary",
         "type": "object"
       },
+      "Nk3Parameters": {
+        "additionalProperties": false,
+        "properties": {
+          "a": {
+            "default": 1.0,
+            "description": "a: how strongly demand falls when the real rate rises (illustrative 1).",
+            "maximum": 5.0,
+            "minimum": 0.01,
+            "title": "A",
+            "type": "number"
+          },
+          "beta": {
+            "default": 2.0,
+            "description": "\u03b2: Okun coefficient, log points of output gap per percentage point of unemployment gap (2, a rule of thumb).",
+            "maximum": 10.0,
+            "minimum": 0.5,
+            "title": "Beta",
+            "type": "number"
+          },
+          "kappa": {
+            "default": 0.5,
+            "description": "\u03ba: Phillips-curve slope, the extra inflation per log point of output gap (illustrative 0.5).",
+            "maximum": 5.0,
+            "minimum": 0.01,
+            "title": "Kappa",
+            "type": "number"
+          },
+          "phi_pi": {
+            "default": 0.5,
+            "description": "\u03c6_\u03c0: real-rate response to the inflation gap (0.5, the real-rate form of Taylor's 1993 coefficient 1.5, from standard textbook accounts, not verified; borrowed, not calibrated).",
+            "maximum": 5.0,
+            "minimum": 0.01,
+            "title": "Phi Pi",
+            "type": "number"
+          },
+          "phi_x": {
+            "default": 0.5,
+            "description": "\u03c6_x: real-rate response to the output gap (0.5, Taylor's 1993 value as given in standard textbook accounts, not verified; borrowed, not calibrated).",
+            "maximum": 5.0,
+            "minimum": 0.0,
+            "title": "Phi X",
+            "type": "number"
+          }
+        },
+        "title": "Nk3Parameters",
+        "type": "object"
+      },
+      "Nk3Request": {
+        "additionalProperties": false,
+        "properties": {
+          "horizon": {
+            "default": 40,
+            "description": "Number of periods simulated (t = 0..H).",
+            "maximum": 400.0,
+            "minimum": 1.0,
+            "title": "Horizon",
+            "type": "integer"
+          },
+          "parameters": {
+            "$ref": "#/components/schemas/Nk3Parameters"
+          },
+          "save_experiment": {
+            "default": true,
+            "title": "Save Experiment",
+            "type": "boolean"
+          },
+          "shocks": {
+            "items": {
+              "$ref": "#/components/schemas/Nk3Shock"
+            },
+            "maxItems": 4,
+            "title": "Shocks",
+            "type": "array"
+          }
+        },
+        "title": "Nk3Request",
+        "type": "object"
+      },
+      "Nk3Response": {
+        "additionalProperties": false,
+        "properties": {
+          "assumptions": {
+            "items": {
+              "$ref": "#/components/schemas/Assumption"
+            },
+            "title": "Assumptions",
+            "type": "array"
+          },
+          "checks": {
+            "items": {
+              "$ref": "#/components/schemas/ValidationCheck"
+            },
+            "title": "Checks",
+            "type": "array"
+          },
+          "equations": {
+            "items": {
+              "$ref": "#/components/schemas/Equation"
+            },
+            "title": "Equations",
+            "type": "array"
+          },
+          "horizon": {
+            "title": "Horizon",
+            "type": "integer"
+          },
+          "illustrative_note": {
+            "title": "Illustrative Note",
+            "type": "string"
+          },
+          "inflation_gap": {
+            "description": "\u03c0\u0303_t from its own contracting recurrence (D6); the baseline is 0.",
+            "items": {
+              "type": "number"
+            },
+            "title": "Inflation Gap",
+            "type": "array"
+          },
+          "metadata": {
+            "$ref": "#/components/schemas/RunMetadata"
+          },
+          "method_note": {
+            "title": "Method Note",
+            "type": "string"
+          },
+          "model": {
+            "$ref": "#/components/schemas/ModelInfo"
+          },
+          "output_gap": {
+            "description": "x_t from its own second-order recurrence in shock increments (D6); the baseline is x = 0.",
+            "items": {
+              "type": "number"
+            },
+            "title": "Output Gap",
+            "type": "array"
+          },
+          "parameters": {
+            "$ref": "#/components/schemas/Nk3Parameters"
+          },
+          "periods": {
+            "items": {
+              "type": "integer"
+            },
+            "title": "Periods",
+            "type": "array"
+          },
+          "rate_gap": {
+            "description": "r\u0303_t = \u03c6_\u03c0\u00b7\u03c0\u0303_t + \u03c6_x\u00b7x_t + m_t (the rule, one evaluation); the baseline is 0.",
+            "items": {
+              "type": "number"
+            },
+            "title": "Rate Gap",
+            "type": "array"
+          },
+          "shocks": {
+            "items": {
+              "$ref": "#/components/schemas/Nk3Shock"
+            },
+            "title": "Shocks",
+            "type": "array"
+          },
+          "summary": {
+            "$ref": "#/components/schemas/Nk3Summary"
+          },
+          "unemployment_gap": {
+            "description": "\u0169_t = -x_t/\u03b2 (Okun, one division); the baseline is 0.",
+            "items": {
+              "type": "number"
+            },
+            "title": "Unemployment Gap",
+            "type": "array"
+          },
+          "units": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "title": "Units",
+            "type": "object"
+          }
+        },
+        "required": [
+          "model",
+          "parameters",
+          "shocks",
+          "horizon",
+          "units",
+          "assumptions",
+          "equations",
+          "periods",
+          "output_gap",
+          "inflation_gap",
+          "rate_gap",
+          "unemployment_gap",
+          "summary",
+          "checks",
+          "method_note",
+          "illustrative_note",
+          "metadata"
+        ],
+        "title": "Nk3Response",
+        "type": "object"
+      },
+      "Nk3Shock": {
+        "additionalProperties": false,
+        "properties": {
+          "kind": {
+            "enum": [
+              "demand",
+              "fiscal",
+              "monetary",
+              "cost_push"
+            ],
+            "title": "Kind",
+            "type": "string"
+          },
+          "profile": {
+            "$ref": "#/components/schemas/ShockProfile"
+          }
+        },
+        "required": [
+          "kind",
+          "profile"
+        ],
+        "title": "Nk3Shock",
+        "type": "object"
+      },
+      "Nk3Summary": {
+        "additionalProperties": false,
+        "properties": {
+          "alternating_mode": {
+            "description": "True when an eigenvalue is negative (\u03c6_x > 0, or q = 1 - \u03ba\u00b7a\u00b7\u03c6_\u03c0 < 0, decided in rational arithmetic of the inputs): part of the response overshoots and changes sign from period to period.",
+            "title": "Alternating Mode",
+            "type": "boolean"
+          },
+          "eigenvalues": {
+            "description": "[\u03bb\u2081, \u03bb\u2082] of the state matrix (both real, R2), from the quadratic formula in floating point (up to rounding); the larger magnitude first.",
+            "items": {
+              "type": "number"
+            },
+            "title": "Eigenvalues",
+            "type": "array"
+          },
+          "final_inflation_gap": {
+            "description": "\u03c0\u0303_H, the inflation gap at the horizon.",
+            "title": "Final Inflation Gap",
+            "type": "number"
+          },
+          "final_output_gap": {
+            "description": "x_H, the output gap at the horizon.",
+            "title": "Final Output Gap",
+            "type": "number"
+          },
+          "final_rate_gap": {
+            "description": "r\u0303_H, the real-rate gap at the horizon.",
+            "title": "Final Rate Gap",
+            "type": "number"
+          },
+          "final_unemployment_gap": {
+            "description": "\u0169_H, the unemployment gap at the horizon.",
+            "title": "Final Unemployment Gap",
+            "type": "number"
+          },
+          "spectral_radius": {
+            "description": "max |\u03bb|: the share of a disturbance left per period in the long run (a property of the policy and the economy, not of this run's shocks).",
+            "title": "Spectral Radius",
+            "type": "number"
+          },
+          "stability_margin": {
+            "description": "2(1 - a\u00b7\u03c6_x) - \u03ba\u00b7a\u00b7\u03c6_\u03c0, evaluated in floating point: positive in exact arithmetic for every accepted run (stability is decided in rational arithmetic before the run); the float value may round to 0 or slightly below near the boundary.",
+            "title": "Stability Margin",
+            "type": "number"
+          },
+          "steady_state_inflation_gap": {
+            "description": "\u03c0\u0303* = (D_p/a - M_p)/\u03c6_\u03c0 over the permanent shocks (closed form, R4), in percentage points; 0 when every shock is temporary (inflation returns to target).",
+            "title": "Steady State Inflation Gap",
+            "type": "number"
+          },
+          "steady_state_rate_gap": {
+            "description": "r\u0303* = D_p/a over the permanent shocks (closed form, R4), in percentage points; 0 when every shock is temporary.",
+            "title": "Steady State Rate Gap",
+            "type": "number"
+          }
+        },
+        "required": [
+          "eigenvalues",
+          "spectral_radius",
+          "stability_margin",
+          "alternating_mode",
+          "steady_state_inflation_gap",
+          "steady_state_rate_gap",
+          "final_output_gap",
+          "final_inflation_gap",
+          "final_rate_gap",
+          "final_unemployment_gap"
+        ],
+        "title": "Nk3Summary",
+        "type": "object"
+      },
       "NumericSummary": {
         "additionalProperties": false,
         "properties": {
@@ -4847,6 +5145,9 @@
               },
               {
                 "$ref": "#/components/schemas/AdAsResponse"
+              },
+              {
+                "$ref": "#/components/schemas/Nk3Response"
               }
             ],
             "title": "Response"
@@ -6220,6 +6521,68 @@
           }
         },
         "summary": "Simulate Multiplier",
+        "tags": [
+          "economy"
+        ]
+      }
+    },
+    "/api/v1/economy/nk3/info": {
+      "get": {
+        "operationId": "nk3_info_api_v1_economy_nk3_info_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ModelInfo"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Nk3 Info",
+        "tags": [
+          "economy"
+        ]
+      }
+    },
+    "/api/v1/economy/nk3/simulate": {
+      "post": {
+        "operationId": "simulate_nk3_api_v1_economy_nk3_simulate_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Nk3Request"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Nk3Response"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Simulate Nk3",
         "tags": [
           "economy"
         ]

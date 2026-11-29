@@ -10,7 +10,7 @@ each run was produced, and is tested against analytical results wherever they ex
 | Module | Status | Scope |
 |---|---|---|
 | **Physics Lab** | Projectile models (linear and quadratic drag), integrator convergence studies (projectile and oscillator), and simple, damped and driven oscillators | Motion, collisions, energy transfer, orbital mechanics. Numerical results compared with theory. |
-| **Economy Lab** | Solow growth model with a savings-policy experiment; Keynesian dynamic multiplier with fiscal and demand shocks; AD-AS in the short and long run with demand, fiscal, monetary and cost-push shocks | Growth, then interest rates, taxes, spending and supply shocks, and their effect on inflation, output and unemployment. |
+| **Economy Lab** | Solow growth model with a savings-policy experiment; Keynesian dynamic multiplier with fiscal and demand shocks; AD-AS in the short and long run with demand, fiscal, monetary and cost-push shocks; a backward-looking three-equation New Keynesian model (IS curve, Phillips curve, Taylor rule) with Okun's law | Growth, then interest rates, taxes, spending and supply shocks, and their effect on inflation, output and unemployment. |
 | **Quant Research Lab** | CSV import and dataset profile | Data import and exploration, then regression, hypothesis tests, time series, backtesting and overfitting checks. |
 
 ## What works today
@@ -119,6 +119,17 @@ monetary, cost-push), see output and prices with and without them, inflation, th
 diagram and the long-run price change; money is neutral in the long run under these
 assumptions. The page shows its equations and assumptions and labels every number as
 illustrative model output; each run reports its own checks.
+
+**Three-equation New Keynesian model** (`/economy/nk3`, `POST /api/v1/economy/nk3/simulate`).
+An IS curve (demand answers last period's real interest rate), a Phillips curve with firms
+expecting last period's inflation, and a Taylor rule for the central bank, with unemployment from
+Okun's law. Add up to four shocks (demand, fiscal, monetary, cost-push), see the output,
+inflation, real-rate and unemployment gaps, the eigenvalues that decide whether the economy
+returns to its target, and the steady-state inflation gap that a fixed neutral rate leaves after a
+permanent demand shift. A parameter set whose policy rule would make the oscillation grow is
+refused, with both sides of the stability condition. The page shows its equations and
+assumptions, the stability triangle, and labels every number as illustrative model output; each
+run reports its own checks.
 
 **Dataset profile** (`/quant/datasets`, the first Quant Research Lab feature). Upload a CSV
 file (UTF-8, at most 2 MiB and 50,000 rows) or use a bundled synthetic sample, and see what

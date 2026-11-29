@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import math
 from typing import Any
 
 import numpy as np
@@ -20,6 +21,9 @@ from simforge.economy.multiplier.schemas import (
     MultiplierRequest,
     MultiplierResponse,
 )
+from simforge.economy.nk3 import model as nk3
+from simforge.economy.nk3 import simulation as nsim
+from simforge.economy.nk3.schemas import Nk3Request, Nk3Response
 from simforge.economy.shocks import shock_path
 from simforge.economy.solow import model as solow
 from simforge.economy.solow import simulation as sim
@@ -367,3 +371,150 @@ def ad_as_info() -> ModelInfo:
 @router.post("/ad-as/simulate")
 async def simulate_ad_as(request: AdAsRequest, repo: Repository) -> AdAsResponse:
     return await execute(AD_AS, request, repo, save=request.save_experiment)
+
+
+def _nk3_response(
+    request: Nk3Request, result: nk3.Nk3Computation, metadata: RunMetadata
+) -> Nk3Response:
+    return Nk3Response(
+        model=nk3.MODEL_INFO,
+        parameters=request.parameters,
+        shocks=request.shocks,
+        horizon=request.horizon,
+        units=nk3.UNITS,
+        assumptions=nk3.ASSUMPTIONS,
+        equations=nk3.EQUATIONS,
+        periods=list(range(request.horizon + 1)),
+        output_gap=result.output_gap.tolist(),
+        inflation_gap=result.inflation_gap.tolist(),
+        rate_gap=result.rate_gap.tolist(),
+        unemployment_gap=result.unemployment_gap.tolist(),
+        summary=result.summary,
+        checks=result.checks,
+        method_note=nk3.METHOD_NOTE,
+        illustrative_note=ILLUSTRATIVE_NOTE,
+        metadata=metadata,
+    )
+
+
+def _nk3_tolerances(inputs: dict[str, Any], summary: dict[str, Any]) -> dict[str, Tolerance]:
+    # Plan D10: each value's first-order rounding bound, doubled (two runs on different CPUs can
+    # each be off by up to the bound). Every rule comes from the validated inputs, never the
+    # stored summary, so a malformed stored summary gives a verdict, not a server error. The
+    # stability refusal is not repeated here: an unstable stored run is refused (422) before
+    # the rules are asked for.
+    request = Nk3Request.model_validate({**inputs, "save_experiment": False})
+    e = nk3.to_economy(request.parameters)
+    shocks = [(s.kind, s.profile) for s in request.shocks]
+    t, _, _ = nsim.coefficients(e)
+    kap, ax = (e.kappa * e.a) * e.phi_pi, e.a * e.phi_x
+    delta_t = _gamma(3) * (1 + kap + ax)  # T's absolute rounding bound (plan "Tolerances")
+    eigen = Tolerance(
+        relative=0.0,
+        absolute=2 * _gamma(10) * (abs(t) + math.sqrt(t * t + 4 * ax)) + 2 * delta_t,
+        reason="2 gamma_10 (|T| + sqrt(T^2 + 4 a phi_x)) + 2 delta_T absolute: the quadratic "
+        "formula's roundings and T's absolute error, which holds when T cancels (plan D10).",
+    )
+    margin = Tolerance(
+        relative=0.0,
+        absolute=2 * _gamma(3) * (2 + 2 * ax + kap),
+        reason="Twice gamma_3 of |2| + |2 a phi_x| + |kappa a phi_pi|: at most 3 roundings on "
+        "each term of 2 (1 - a phi_x) - kappa a phi_pi (plan D10).",
+    )
+    d_terms = (
+        sum(
+            abs(s.profile.size)
+            for s in request.shocks
+            if s.profile.persistence == 1.0 and s.kind in (nsim.DEMAND, nsim.FISCAL)
+        )
+        / e.a
+    )
+    m_terms = sum(
+        abs(s.profile.size)
+        for s in request.shocks
+        if s.profile.persistence == 1.0 and s.kind == nsim.MONETARY
+    )
+    rate_star = Tolerance(
+        relative=0.0,
+        absolute=2 * _gamma(4) * d_terms,
+        reason="Twice gamma_4 of sum |D_p| / a (up to 3 additions, one division); 0 (exact) "
+        "when no demand or fiscal shock is permanent (plan D10).",
+    )
+    inflation_star = Tolerance(
+        relative=0.0,
+        absolute=2 * _gamma(6) * (d_terms + m_terms) / e.phi_pi,
+        reason="Twice gamma_6 of (sum |D_p| / a + sum |M_p|) / phi_pi: r*'s 4 roundings, the "
+        "subtraction and the division; 0 (exact) when every shock is temporary (plan D10).",
+    )
+
+    x = nsim.simulate_gap(e, shocks, request.horizon)
+    pi = nsim.simulate_inflation(e, shocks, request.horizon)
+    e_x, e_pi = nk3.path_bounds(request, x, pi)
+    ex_h, epi_h, x_h, pi_h = float(e_x[-1]), float(e_pi[-1]), abs(x[-1]), abs(pi[-1])
+    m_paths = [shock_path(p, request.horizon)[-1] for k, p in shocks if k == nsim.MONETARY]
+    s_min = min((p.start_period for _, p in shocks), default=request.horizon + 1)
+    n = max(request.horizon - s_min, 0)
+    live = 1.0 if shocks else 0.0  # no shock: every series is exactly 0
+    # The rule r = phi_pi pi + phi_x x + m and Okun u = -x / beta at H, as in C2's E^r_t (the
+    # sum of k monetary paths adds k - 1 roundings to their n):
+    e_r = (
+        e.phi_pi * epi_h
+        + e.phi_x * ex_h
+        + _gamma(3) * (e.phi_pi * pi_h + e.phi_x * x_h + abs(float(sum(m_paths))))
+        + _gamma(n + max(len(m_paths) - 1, 0)) * float(sum(abs(m) for m in m_paths))
+        + 4 * nk3.MU * live
+    )
+    e_u = (ex_h + _gamma(1) * x_h) / e.beta + nk3.MU * live
+
+    def final(bound: float, name: str) -> Tolerance:
+        return Tolerance(
+            relative=0.0,
+            absolute=2 * bound,
+            reason=f'Twice the first-order path bound {name}_H (plan "Tolerances", the bounds '
+            "the per-run checks use); 0 (exact) without a shock (plan D10).",
+        )
+
+    return {
+        "eigenvalues*": eigen,
+        "spectral_radius": eigen,
+        "stability_margin": margin,
+        "alternating_mode": Tolerance.exact("A yes/no fact of the inputs: compared exactly."),
+        "steady_state_inflation_gap": inflation_star,
+        "steady_state_rate_gap": rate_star,
+        "final_output_gap": final(ex_h, "E^x"),
+        "final_inflation_gap": final(epi_h, "E^pi"),
+        "final_rate_gap": final(e_r, "E^r"),
+        "final_unemployment_gap": final(e_u, "E^u"),
+    }
+
+
+def _nk3_headline(s: dict[str, Any]) -> str:
+    big, small = s["eigenvalues"]
+    return (
+        f"λ {fmt.sig(big, 4)}, {fmt.sig(small, 4)}; "
+        f"π̃* {fmt.sig(s['steady_state_inflation_gap'], 4)}"
+    )
+
+
+NK3 = ModelEntry(
+    info=nk3.MODEL_INFO,
+    request_type=Nk3Request,
+    compute=nk3.run,
+    inputs=lambda req, _: req.model_dump(include={"parameters", "shocks", "horizon"}),
+    summary=lambda r: r.summary.model_dump(),
+    respond=_nk3_response,
+    elapsed_ms=lambda r: r.elapsed_ms,
+    rebuild=lambda inputs, _: Nk3Request.model_validate({**inputs, "save_experiment": False}),
+    tolerances=_nk3_tolerances,
+    headline=_nk3_headline,
+)
+
+
+@router.get("/nk3/info")
+def nk3_info() -> ModelInfo:
+    return nk3.MODEL_INFO
+
+
+@router.post("/nk3/simulate")
+async def simulate_nk3(request: Nk3Request, repo: Repository) -> Nk3Response:
+    return await execute(NK3, request, repo, save=request.save_experiment)

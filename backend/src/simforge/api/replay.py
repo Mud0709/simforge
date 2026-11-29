@@ -82,6 +82,8 @@ def flatten(d: dict[str, Any], prefix: str = "") -> dict[str, Any]:
     for key, value in d.items():
         if isinstance(value, dict):
             out |= flatten(value, f"{prefix}{key}.")
+        elif isinstance(value, list):  # element by element, so each gets its numeric tolerance
+            out |= flatten({str(i): v for i, v in enumerate(value)}, f"{prefix}{key}.")
         else:
             out[f"{prefix}{key}"] = value
     return out
