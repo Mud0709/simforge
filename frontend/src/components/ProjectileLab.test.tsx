@@ -243,3 +243,17 @@ describe("ProjectileLab", () => {
     expect(await screen.findByRole("alert")).toHaveTextContent("parameters: zero flight time");
   });
 });
+
+describe("ProjectileLab: the animation (roadmap 2.6)", () => {
+  it("shows the player and the scene in Visualisation after a run, not before", async () => {
+    mockFetch(200, RESPONSE);
+    render(<ProjectileLab />);
+    const vis = () => within(screen.getByRole("region", { name: "Visualisation" }));
+    expect(vis().queryByRole("button", { name: "Play" })).not.toBeInTheDocument();
+    await userEvent.click(screen.getByRole("button", { name: "Run simulation" }));
+    await screen.findByText("Analytical vs numerical");
+    expect(vis().getByRole("button", { name: "Play" })).toBeEnabled();
+    expect(vis().getByRole("slider", { name: "Time" })).toBeInTheDocument();
+    expect(vis().getByTestId("marker-numerical")).toBeInTheDocument();
+  });
+});
