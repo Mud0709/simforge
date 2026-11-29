@@ -13,7 +13,8 @@ from typing import Any, Literal, Self
 
 from pydantic import Field, field_validator, model_validator
 
-from simforge.core.schemas import StrictModel
+from simforge.core.schemas import Assumption, ModelInfo, RunMetadata, StrictModel, ValidationCheck
+from simforge.economy.equations import Equation
 from simforge.economy.shocks import ShockProfile
 
 MAX_SHOCKS = 4
@@ -147,3 +148,32 @@ class Nk3Summary(StrictModel):
     final_inflation_gap: float = Field(description="π̃_H, the inflation gap at the horizon.")
     final_rate_gap: float = Field(description="r̃_H, the real-rate gap at the horizon.")
     final_unemployment_gap: float = Field(description="ũ_H, the unemployment gap at the horizon.")
+
+
+class Nk3Response(StrictModel):
+    model: ModelInfo
+    parameters: Nk3Parameters
+    shocks: list[Nk3Shock]
+    horizon: int
+    units: dict[str, str]
+    assumptions: list[Assumption]
+    equations: list[Equation]
+    periods: list[int]
+    output_gap: list[float] = Field(
+        description="x_t from its own second-order recurrence in shock increments (D6); the "
+        "baseline is x = 0."
+    )
+    inflation_gap: list[float] = Field(
+        description="π̃_t from its own contracting recurrence (D6); the baseline is 0."
+    )
+    rate_gap: list[float] = Field(
+        description="r̃_t = φ_π·π̃_t + φ_x·x_t + m_t (the rule, one evaluation); the baseline is 0."
+    )
+    unemployment_gap: list[float] = Field(
+        description="ũ_t = -x_t/β (Okun, one division); the baseline is 0."
+    )
+    summary: Nk3Summary
+    checks: list[ValidationCheck]
+    method_note: str
+    illustrative_note: str
+    metadata: RunMetadata

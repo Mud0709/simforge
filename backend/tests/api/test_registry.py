@@ -144,6 +144,25 @@ CASES: list[tuple[str, str, dict[str, Any], bytes | None]] = [
         },
         None,
     ),
+    (
+        "economy.nk3",
+        "/api/v1/economy/nk3/simulate",
+        {
+            "parameters": {"a": 0.8, "kappa": 0.3, "phi_pi": 1.2, "phi_x": 0.25, "beta": 2.5},
+            "shocks": [
+                {
+                    "kind": "demand",
+                    "profile": {"size": 2.0, "start_period": 5, "persistence": 1.0},
+                },
+                {
+                    "kind": "cost_push",
+                    "profile": {"size": 1.0, "start_period": 3, "persistence": 0.5},
+                },
+            ],
+            "horizon": 40,
+        },
+        None,
+    ),
 ]
 
 

@@ -579,5 +579,59 @@
    "impact_price_change": 1.8750000000000002,
    "long_run_price_change": 5.0
   }
+ },
+ {
+  "environment": {
+   "cpu": "Intel(R) Xeon(R) Processor @ 2.30GHz",
+   "numpy_version": "2.5.4",
+   "platform": "linux-x86_64",
+   "scipy_version": "1.18.1"
+  },
+  "inputs": {
+   "horizon": 40,
+   "parameters": {
+    "a": 0.8,
+    "beta": 2.5,
+    "kappa": 0.3,
+    "phi_pi": 1.2,
+    "phi_x": 0.25
+   },
+   "shocks": [
+    {
+     "kind": "demand",
+     "profile": {
+      "persistence": 1.0,
+      "size": 2.0,
+      "start_period": 5
+     }
+    },
+    {
+     "kind": "cost_push",
+     "profile": {
+      "persistence": 0.5,
+      "size": 1.0,
+      "start_period": 3
+     }
+    }
+   ]
+  },
+  "model_id": "economy.nk3",
+  "model_version": "1.0.0",
+  "output_digest": "9eda46f6f55cab510a83dbecd53fd5a58258b727332fbf776fbc5d312f7a7716",
+  "summary": {
+   "alternating_mode": true,
+   "eigenvalues": [
+    0.7713018532860133,
+    -0.25930185328601335
+   ],
+   "final_inflation_gap": 2.0833423192118894,
+   "final_output_gap": -8.881316127735172e-06,
+   "final_rate_gap": 2.5000085627252355,
+   "final_unemployment_gap": 3.5525264510940687e-06,
+   "spectral_radius": 0.7713018532860133,
+   "stability_margin": 1.312,
+   "steady_state_inflation_gap": 2.0833333333333335,
+   "steady_state_rate_gap": 2.5
+  }
  }
 ]

@@ -72,6 +72,40 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  "/api/v1/economy/nk3/info": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Nk3 Info */
+    get: operations["nk3_info_api_v1_economy_nk3_info_get"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/economy/nk3/simulate": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** Simulate Nk3 */
+    post: operations["simulate_nk3_api_v1_economy_nk3_simulate_post"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   "/api/v1/economy/solow/info": {
     parameters: {
       query?: never;
@@ -1493,6 +1527,165 @@ export interface components {
        */
       tax_multiplier: number;
     };
+    /** Nk3Parameters */
+    Nk3Parameters: {
+      /**
+       * A
+       * @description a: how strongly demand falls when the real rate rises (illustrative 1).
+       * @default 1
+       */
+      a?: number;
+      /**
+       * Beta
+       * @description β: Okun coefficient, log points of output gap per percentage point of unemployment gap (2, a rule of thumb).
+       * @default 2
+       */
+      beta?: number;
+      /**
+       * Kappa
+       * @description κ: Phillips-curve slope, the extra inflation per log point of output gap (illustrative 0.5).
+       * @default 0.5
+       */
+      kappa?: number;
+      /**
+       * Phi Pi
+       * @description φ_π: real-rate response to the inflation gap (0.5, the real-rate form of Taylor's 1993 coefficient 1.5; borrowed, not calibrated).
+       * @default 0.5
+       */
+      phi_pi?: number;
+      /**
+       * Phi X
+       * @description φ_x: real-rate response to the output gap (0.5, Taylor's 1993 value; borrowed, not calibrated).
+       * @default 0.5
+       */
+      phi_x?: number;
+    };
+    /** Nk3Request */
+    Nk3Request: {
+      /**
+       * Horizon
+       * @description Number of periods simulated (t = 0..H).
+       * @default 40
+       */
+      horizon?: number;
+      parameters?: components["schemas"]["Nk3Parameters"];
+      /**
+       * Save Experiment
+       * @default true
+       */
+      save_experiment?: boolean;
+      /** Shocks */
+      shocks?: components["schemas"]["Nk3Shock"][];
+    };
+    /** Nk3Response */
+    Nk3Response: {
+      /** Assumptions */
+      assumptions: components["schemas"]["Assumption"][];
+      /** Checks */
+      checks: components["schemas"]["ValidationCheck"][];
+      /** Equations */
+      equations: components["schemas"]["Equation"][];
+      /** Horizon */
+      horizon: number;
+      /** Illustrative Note */
+      illustrative_note: string;
+      /**
+       * Inflation Gap
+       * @description π̃_t from its own contracting recurrence (D6); the baseline is 0.
+       */
+      inflation_gap: number[];
+      metadata: components["schemas"]["RunMetadata"];
+      /** Method Note */
+      method_note: string;
+      model: components["schemas"]["ModelInfo"];
+      /**
+       * Output Gap
+       * @description x_t from its own second-order recurrence in shock increments (D6); the baseline is x = 0.
+       */
+      output_gap: number[];
+      parameters: components["schemas"]["Nk3Parameters"];
+      /** Periods */
+      periods: number[];
+      /**
+       * Rate Gap
+       * @description r̃_t = φ_π·π̃_t + φ_x·x_t + m_t (the rule, one evaluation); the baseline is 0.
+       */
+      rate_gap: number[];
+      /** Shocks */
+      shocks: components["schemas"]["Nk3Shock"][];
+      summary: components["schemas"]["Nk3Summary"];
+      /**
+       * Unemployment Gap
+       * @description ũ_t = -x_t/β (Okun, one division); the baseline is 0.
+       */
+      unemployment_gap: number[];
+      /** Units */
+      units: {
+        [key: string]: string;
+      };
+    };
+    /** Nk3Shock */
+    Nk3Shock: {
+      /**
+       * Kind
+       * @enum {string}
+       */
+      kind: "demand" | "fiscal" | "monetary" | "cost_push";
+      profile: components["schemas"]["ShockProfile"];
+    };
+    /** Nk3Summary */
+    Nk3Summary: {
+      /**
+       * Alternating Mode
+       * @description True when an eigenvalue is negative (φ_x > 0, or q = 1 - κ·a·φ_π < 0): part of the response overshoots and changes sign from period to period.
+       */
+      alternating_mode: boolean;
+      /**
+       * Eigenvalues
+       * @description [λ₁, λ₂] of the state matrix (both real, R2), from the quadratic formula in floating point (up to rounding); the larger magnitude first.
+       */
+      eigenvalues: number[];
+      /**
+       * Final Inflation Gap
+       * @description π̃_H, the inflation gap at the horizon.
+       */
+      final_inflation_gap: number;
+      /**
+       * Final Output Gap
+       * @description x_H, the output gap at the horizon.
+       */
+      final_output_gap: number;
+      /**
+       * Final Rate Gap
+       * @description r̃_H, the real-rate gap at the horizon.
+       */
+      final_rate_gap: number;
+      /**
+       * Final Unemployment Gap
+       * @description ũ_H, the unemployment gap at the horizon.
+       */
+      final_unemployment_gap: number;
+      /**
+       * Spectral Radius
+       * @description max |λ|: the share of a disturbance left per period in the long run (a property of the policy and the economy, not of this run's shocks).
+       */
+      spectral_radius: number;
+      /**
+       * Stability Margin
+       * @description 2(1 - a·φ_x) - κ·a·φ_π: positive for every accepted run (the stability decision itself is made in exact rational arithmetic before the run).
+       */
+      stability_margin: number;
+      /**
+       * Steady State Inflation Gap
+       * @description π̃* = (D_p/a - M_p)/φ_π over the permanent shocks (closed form, R4), in percentage points; 0 when every shock is temporary (inflation returns to target).
+       */
+      steady_state_inflation_gap: number;
+      /**
+       * Steady State Rate Gap
+       * @description r̃* = D_p/a over the permanent shocks (closed form, R4), in percentage points; 0 when every shock is temporary.
+       */
+      steady_state_rate_gap: number;
+    };
     /** NumericSummary */
     NumericSummary: {
       /** Count */
@@ -2614,7 +2807,8 @@ export interface components {
         | components["schemas"]["OscillatorIntegratorResponse"]
         | components["schemas"]["ResonanceSweepResponse"]
         | components["schemas"]["MultiplierResponse"]
-        | components["schemas"]["AdAsResponse"];
+        | components["schemas"]["AdAsResponse"]
+        | components["schemas"]["Nk3Response"];
     };
     /**
      * ReferenceLine
@@ -3324,6 +3518,59 @@ export interface operations {
         };
         content: {
           "application/json": components["schemas"]["MultiplierResponse"];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  nk3_info_api_v1_economy_nk3_info_get: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ModelInfo"];
+        };
+      };
+    };
+  };
+  simulate_nk3_api_v1_economy_nk3_simulate_post: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["Nk3Request"];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["Nk3Response"];
         };
       };
       /** @description Validation Error */
