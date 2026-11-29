@@ -90,7 +90,7 @@ vs adaptive), from-scratch integrator convergence study, range-against-angle swe
 Done when each lab has a real, validated feature in the same workspace and every run can be
 saved, reopened, replayed, compared and exported.
 
-## Phase 2: Physics Lab, mechanics and numerical methods ⏳
+## Phase 2: Physics Lab, mechanics and numerical methods ✅
 Quadratic drag (validated against the exact vertical `tanh` solution, the c → 0 limit,
 terminal speed and energy balance); angle sweeps for both drag laws; simple, damped and driven
 oscillators; the methods workbench for any time-stepping model (symplectic methods, energy
@@ -103,7 +103,7 @@ drift, event-location error); generic sweeps; animation.
 | 2.3 | **Simple, damped and driven oscillators.** Exact solution in every regime checked against a SciPy solve with measured per-run checks, `/api/v1/physics/oscillator/simulate` and the page `/physics/oscillator` (plan: `docs/plans/ROADMAP_2_3_PLAN.md`) | ✅ |
 | 2.4 | **The methods workbench for any time-stepping model.** Symplectic methods, energy drift, event-location error. Built as a generic driver used by two models (the oscillator and the projectile): `POST /api/v1/physics/oscillator/integrators` and the page `/physics/oscillator/integrators`; per-run checks for the three Phase 0 models; landing-time error and a shared landing helper (plan: `docs/plans/ROADMAP_2_4_PLAN.md`) | ✅ |
 | 2.5 | **Generic sweeps.** A model-free sweep driver (`numerics/sweep.py`) used by the two angle sweeps and a new simulated resonance curve for the driven oscillator: `POST /api/v1/physics/oscillator/resonance-sweep` and a panel on `/physics/oscillator` (plan: `docs/plans/ROADMAP_2_5_PLAN.md`) | ✅ |
-| 2.6 | **Animation.** | ⏳ |
+| 2.6 | **Animation.** A player (play, pause, step, scrub, rate, reduced motion) that shows computed samples only, sample-and-hold, with no interpolated frame, on the three projectile and oscillator pages; a warning for an under-resolved oscillator run (plan: `docs/plans/ROADMAP_2_6_PLAN.md`) | ✅ |
 
 Done when every item above is built and validated in the shared workspace: quadratic drag
 against its references, angle sweeps for both drag laws, the three oscillators, the methods
@@ -115,6 +115,25 @@ generic sweeps and animation.
 Multiplier, AD-AS, the backward-looking three-equation NK model with Okun's law; shock
 library and impulse responses; assumption sets for schools of thought; Monte Carlo runs with
 seeds and fan charts; sensitivity analysis. Rational expectations stays a later extension.
+Every page shows its equations, and every result is labelled as illustrative model output
+(phase plan: `docs/plans/ROADMAP_3_PHASE_PLAN.md`).
+
+| Step | Outcome | Status |
+|---|---|---|
+| 3.1 | **Keynesian multiplier.** A dynamic multiplier in discrete time (spending out of last period's income, with MPC, tax rate and MPM), fiscal and demand changes as baseline against scenario, checked against the closed-form geometric series, the formula 1/(MPS + MPT + MPM) and the balanced-budget result; `/economy/multiplier`; the lab's equations panel and "illustrative model output" label start here (plan: `docs/plans/ROADMAP_3_1_PLAN.md`) | ✅ |
+| 3.2 | **AD-AS, short and long run.** Aggregate demand against short-run aggregate supply with backward-looking expectations, converging to long-run supply at potential output; demand, cost-push, monetary and fiscal shifts as baseline against scenario | ⏳ |
+| 3.3 | **The backward-looking three-equation New Keynesian model with Okun's law.** IS curve, Phillips curve and Taylor rule, with unemployment from Okun's law; steady state and stability (eigenvalues, the Taylor principle); baseline against scenario | ⏳ |
+| 3.4 | **Shock library and impulse responses.** Demand, cost-push supply, monetary and fiscal shocks (one-off, persistent, permanent); impulse responses checked against closed forms | ⏳ |
+| 3.5 | **Schools of thought.** The same shock under named assumption sets (Keynesian, Monetarist, New Classical), framed as "what follows if you assume this" | ⏳ |
+| 3.6 | **Monte Carlo.** Random AR(1) shocks with recorded seeds; fan charts | ⏳ |
+| 3.7 | **Sensitivity analysis.** Parameter sweeps and tornado charts (the first Economy Lab user of `numerics/sweep.py`) | ⏳ |
+
+Done when every item above is built and validated in the shared workspace: the multiplier,
+AD-AS in the short and long run, the backward-looking three-equation NK model with Okun's law,
+the four kinds of shock with impulse responses and baseline against scenario, the three
+schools-of-thought assumption sets, Monte Carlo with recorded seeds and fan charts, parameter
+sweeps and tornado charts, with equations shown in the UI and results labelled as
+illustrative model output. Rational expectations stays a later extension.
 
 ## Phase 4: Physics Lab, collisions and orbits ⏳
 1-D and 2-D collisions with bookkeeping and animation; two-body orbits with Kepler's

@@ -59,5 +59,9 @@ For scale: on 2026-10-24 a short reply in this session moved the 7-day window by
   reviewed, whole-step review); usage, subagents by agent and rungs unknown (no usage readings).
 
 ## Current unit
-Roadmap 2.5 (Generic sweeps): review-and-fix tick done 2026-11-23 (journal docs/journal/2026-11-23-0321-2-5-review-fix.md). All reviews done, must-fix fixed.
-Remaining: the PR. The author parked A2 on 2026-11-23 (revert 60f4b1d; Known red: none) and asked a chat session to open the 2.5 PR and merge it once CI is green. Next tick: if the PR is merged, the learning-log draft, then 2.6 as the skill says; if it is still open, wait for it.
+Roadmap 2.6 (Animation): planned, built, reviewed and fixed in one chat session on 2026-11-28
+(branch claude/project-thread-onns1h, draft PR #31; the author authorised the night's work and
+paused this task until #31 merges). Phase 2 is complete when #31 merges. Next tick after the
+merge: merge origin/main into the working branch, then the learning-log draft for PR #28-#31
+together (step 2.4b). Phase 3 is not an authorised phase for the autopilot yet (its plan
+and 3.1 were merged in PR #30 by another chat thread): after the drafts, stop and ask the author.

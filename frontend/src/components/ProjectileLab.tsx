@@ -16,6 +16,7 @@ import {
   toProjectileParameters,
 } from "@/lib/projectile/fields";
 import { NumberField } from "./NumberField";
+import { ProjectileScene } from "./animation/ProjectileScene";
 import { ReferenceRunPanel } from "./ReferenceRunPanel";
 import {
   ProjectileAssumptions,
@@ -166,7 +167,22 @@ export function ProjectileLab() {
         )
       }
       visualisation={
-        result && <ProjectileCharts result={result} reference={referenceRun.response} />
+        result && (
+          <>
+            <ProjectileCharts result={result} reference={referenceRun.response} />
+            <h3>Animation</h3>
+            <ProjectileScene
+              key={result.metadata.run_id}
+              t={result.series.t}
+              x={result.series.x_numerical}
+              y={result.series.y_numerical}
+              refT={result.series.t}
+              refX={result.series.x_analytical}
+              refY={result.series.y_analytical}
+              referenceLabel="Exact position at the numerical grid's times"
+            />
+          </>
+        )
       }
       results={result && <ProjectileSummary result={result} referenceRun={referenceRun} />}
       assumptions={result && <ProjectileAssumptions result={result} />}

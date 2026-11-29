@@ -12,6 +12,7 @@ const PAGES: Record<string, string> = {
   "physics.oscillator.resonance_sweep": "/physics/oscillator",
   "physics.oscillator.integrators": "/physics/oscillator/integrators",
   "economy.solow": "/economy/solow",
+  "economy.multiplier": "/economy/multiplier",
   "quant.dataset_profile": "/quant/datasets",
 };
 

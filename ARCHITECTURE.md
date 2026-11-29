@@ -34,6 +34,9 @@ simforge/
 │   │   │   └── convergence.py         order fitting and local orders
 │   │   ├── economy/solow/           Solow growth model: simulation.py (pure engine),
 │   │   │                              schemas.py, model.py (assumptions, units, per-run checks)
+│   │   ├── economy/multiplier/      Keynesian dynamic multiplier (3.1): the same three files
+│   │   ├── economy/shocks.py        shock paths shared by Economy Lab models (3.1)
+│   │   ├── economy/equations.py     `Equation` and the illustrative-output note (3.1)
 │   │   ├── physics/projectile/      One model = one package:
 │   │   │   ├── analytical.py          exact solution (pure NumPy/SciPy)
 │   │   │   ├── numerical.py           ODE integration (pure NumPy/SciPy)
@@ -78,7 +81,7 @@ simforge/
 ├── frontend/                        Next.js 16 App Router, React 19, TypeScript (strict)
 │   ├── src/app/                     Routes: /, /physics/projectile, /physics/projectile/integrators,
 │   │                                /physics/projectile/quadratic-drag, /physics/oscillator, /physics/oscillator/integrators,
-│   │                                /economy/solow,
+│   │                                /economy/solow, /economy/multiplier,
 │   │                                /quant/datasets, /experiments
 │   ├── src/components/              Workspace (shared layout, used by every model page),
 │   │                                SolowLab/Results, ProjectileLab/Results, AngleSweepPanel
@@ -526,6 +529,61 @@ Plan and decisions D1-D14: `docs/plans/ROADMAP_2_5_PLAN.md`; model
   `/physics/oscillator`; `AngleSweepPanel`'s `SweepPanel` was not generalised to any swept
   variable (a D13 deviation). No cross-model overlay (decision 17).
 
+### 23. The animation plays back computed samples; the player is shared inside the Physics lab (roadmap 2.6)
+Plan and decisions D1-D12: `docs/plans/ROADMAP_2_6_PLAN.md`; code in
+`frontend/src/lib/animation/timeline.ts` and `frontend/src/components/animation/`. No backend,
+schema, stored-run or API-contract change: the browser only selects and draws the series the API
+already returns.
+
+- **Sample-and-hold, no interpolation (D3).** A frame at model time τ shows sample *i*, the
+  largest *i* with tᵢ ≤ τ (binary search), labelled as numerical solver output. Nothing between
+  two samples is drawn, so no frame can be mistaken for an exact or computed position it is not.
+  Frames may skip samples at high rates (each shown frame is still a sample); the density of the
+  series is not changed (a field for `n_samples` was left for the author).
+- **Shared inside one lab (D4).** A timeline module, one player and two scenes serve three pages
+  of two model families (linear and quadratic projectile, oscillator). `CLAUDE.md` asks for real
+  models from at least two labs before a shared abstraction; as in decision 21 for the sweep
+  driver (2.5), this is read as lab-internal sharing, outside that rule, with Phase 4 collisions
+  and orbits as the planned next users. If the author reads the rule strictly, the player stays
+  local to each page until then (an open note in the plan).
+- **An anchored clock (D6).** On Play (and on a rate change or scrub) the player stores
+  (wall₀, τ₀); each frame τ = min(τ₀ + r(now − wall₀), t_end). No summed frame times, so no drift;
+  the end is hit exactly by clamping; at t_end it stops (no loop). The clock and the media query
+  are injected into `AnimationPlayer`, so tests drive it by hand. React state holds only the
+  sample index.
+- **Display choices are labelled.** The 1-2-5 rate list, the 8-samples-per-period warning and the
+  assumed 60 Hz frame rate are display decisions, not model results (`SCIENTIFIC_VALIDATION.md`,
+  "Animation"). `prefers-reduced-motion` disables Play without removing any content; nothing
+  autoplays.
+
+### 24. Shocks and equations are data in the response; deviations have their own recurrence (roadmap 3.1)
+(23 is taken by 2.6 Animation, PR #31 on another branch.) Plan and decisions D1-D10:
+`docs/plans/ROADMAP_3_1_PLAN.md`; model `economy.multiplier` v1.0.0 in `economy/multiplier/`.
+
+- **Shocks are a shared profile, not a model option.** `economy/shocks.py` holds
+  `ShockProfile{size, start_period >= 1, persistence in [0, 1]}` and `shock_path` (repeated
+  multiplication, 0 before the start). The multiplier wraps it as `MultiplierShock{kind,
+  profile}` (at most 4 per run, size at most 1e4). Later Economy Lab models can reuse the
+  profile; no abstraction beyond it was extracted (only one economy model uses it so far).
+- **Equations are data, not page text.** `economy/equations.py` holds `Equation{id, text,
+  meaning}` and `ILLUSTRATIVE_NOTE`; the response carries `equations` (E1-E6), `assumptions`,
+  `units`, `method_note` and `illustrative_note`, and the page renders them through
+  `EquationsList` and `IllustrativeNote`. The text the user reads is therefore the text the
+  tests can read. The Solow page does not show equations (a phase-plan fork, not changed).
+- **The response `deviation` is its own recurrence.** dY_t = dA_t + b dY_(t-1) from 0, summed
+  from the shocks' components, never `scenario - baseline` (cancellation when dY is small
+  against Y). The level difference is kept as the per-run check C3, judged against a derived
+  rounding bound; `budget_deviation` is the one place a difference of two paths is reported.
+- **Per-run checks C1-C5** follow decision 12: C1 is an exact identity (bit-identical paths
+  before the first effect, a tax change one period later than spending); C2-C4 are numerical
+  diagnostics whose thresholds are derived in code comments (C4 judged per period); C5 is
+  informational (`passed = null`).
+- **Replay tolerances are per summary field and derived** (`_multiplier_tolerances` in
+  `api/routes/economy.py`): closed forms at 1e-12 relative, the long-run response and the
+  impact multiplier at twice gamma_8, the final response and the cumulative multiplier at twice
+  the deviation bound. A null summary value is compared exactly. There is no work budget:
+  the cost is O(H x 4) arithmetic with H at most 400.
+
 ## API endpoints
 
 | Method | Path | Purpose |
@@ -542,6 +600,8 @@ Plan and decisions D1-D14: `docs/plans/ROADMAP_2_5_PLAN.md`; model
 | POST | `/api/v1/physics/oscillator/resonance-sweep` | Simulated resonance curve: one 2.3 run from rest per drive frequency, lock-in amplitude and phase beside the exact curve, the refined peak with an accuracy estimate and the exact ω_r, and checks over every run |
 | GET | `/api/v1/economy/solow/info` | Model metadata |
 | POST | `/api/v1/economy/solow/simulate` | Solow baseline and savings-policy scenario, with per-run checks |
+| GET | `/api/v1/economy/multiplier/info` | Model metadata |
+| POST | `/api/v1/economy/multiplier/simulate` | Keynesian dynamic multiplier: baseline and shocked scenario (up to four shocks), the response from its own recurrence, budget balance, rounds, the multiplier formulas, equations as data, and five per-run checks |
 | GET | `/api/v1/quant/datasets/samples` | Bundled synthetic datasets |
 | POST | `/api/v1/quant/datasets/profile` | Profile an uploaded CSV (base64) or a bundled sample |
 | GET | `/api/v1/experiments`, `/api/v1/experiments/{run_id}` | Experiment log |

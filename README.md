@@ -10,7 +10,7 @@ each run was produced, and is tested against analytical results wherever they ex
 | Module | Status | Scope |
 |---|---|---|
 | **Physics Lab** | Projectile models (linear and quadratic drag), integrator convergence studies (projectile and oscillator), and simple, damped and driven oscillators | Motion, collisions, energy transfer, orbital mechanics. Numerical results compared with theory. |
-| **Economy Lab** | Solow growth model with a savings-policy experiment | Growth, then interest rates, taxes, spending and supply shocks, and their effect on inflation, output and unemployment. |
+| **Economy Lab** | Solow growth model with a savings-policy experiment; Keynesian dynamic multiplier with fiscal and demand shocks | Growth, then interest rates, taxes, spending and supply shocks, and their effect on inflation, output and unemployment. |
 | **Quant Research Lab** | CSV import and dataset profile | Data import and exploration, then regression, hypothesis tests, time series, backtesting and overfitting checks. |
 
 ## What works today
@@ -72,6 +72,13 @@ an observed peak check) are listed in a checks table inside the sweep panel itse
 (`ResonanceSweepPanel.tsx`), not in the Workspace Validation section. A work budget and a cycle limit refuse
 sweeps that would run too long, naming what to change.
 
+**Animation** (the three projectile and oscillator pages, below the charts after a run). Play,
+pause, step and scrub through the run: a marker moves along the flight or the spring, beside a
+hollow marker for the exact (or drag-free) reference. Each frame shows one *computed* sample, held
+until the next one (no frame between samples is invented). The playback rate is shown, "real time"
+is labelled approximate, an under-resolved spring run is warned about, and Play is switched off
+when the device asks for reduced motion (the slider and step buttons still work).
+
 **Integrator convergence study** (`/physics/projectile/integrators`). Forward Euler, classical
 RK4 and velocity Verlet, written from scratch, solve the same problem over a range of fixed
 time steps. A log-log plot shows the error falling as hᵖ. Orders are fitted only over step
@@ -96,6 +103,14 @@ workspace layout (Parameters, Visualisation, Results, Assumptions, Validation), 
 reports its own numerical checks.
 
 ![Solow workspace: parameters, capital and consumption paths, steady states and per-run checks](docs/images/solow-lab.png)
+
+**Keynesian multiplier** (`/economy/multiplier`, `POST /api/v1/economy/multiplier/simulate`). A
+dynamic multiplier in discrete time: households spend out of last period's income, with a
+marginal propensity to consume, an income tax rate and an import propensity. Add up to four
+shocks (government spending, a lump-sum tax, private demand), see output with and without them
+round by round, the budget balance and the long-run multiplier 1/(MPS + MPT + MPM). The page
+shows its equations and labels every number as illustrative model output; each run reports its
+own checks.
 
 **Dataset profile** (`/quant/datasets`, the first Quant Research Lab feature). Upload a CSV
 file (UTF-8, at most 2 MiB and 50,000 rows) or use a bundled synthetic sample, and see what

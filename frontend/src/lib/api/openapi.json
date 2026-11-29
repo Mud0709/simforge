@@ -708,6 +708,30 @@
         "title": "EnvironmentDifference",
         "type": "object"
       },
+      "Equation": {
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "meaning": {
+            "title": "Meaning",
+            "type": "string"
+          },
+          "text": {
+            "title": "Text",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "text",
+          "meaning"
+        ],
+        "title": "Equation",
+        "type": "object"
+      },
       "ErrorMetric": {
         "additionalProperties": false,
         "properties": {
@@ -1784,6 +1808,395 @@
           "description"
         ],
         "title": "ModelInfo",
+        "type": "object"
+      },
+      "MultiplierParameters": {
+        "additionalProperties": false,
+        "properties": {
+          "autonomous_consumption": {
+            "default": 50.0,
+            "description": "C-bar: consumption at zero income.",
+            "maximum": 10000.0,
+            "minimum": 0.0,
+            "title": "Autonomous Consumption",
+            "type": "number"
+          },
+          "exports": {
+            "default": 0.0,
+            "description": "X-bar.",
+            "maximum": 10000.0,
+            "minimum": -10000.0,
+            "title": "Exports",
+            "type": "number"
+          },
+          "government_spending": {
+            "default": 200.0,
+            "description": "G-bar.",
+            "maximum": 10000.0,
+            "minimum": 0.0,
+            "title": "Government Spending",
+            "type": "number"
+          },
+          "import_propensity": {
+            "default": 0.1,
+            "description": "m: share of income spent on imports.",
+            "maximum": 0.6,
+            "minimum": 0.0,
+            "title": "Import Propensity",
+            "type": "number"
+          },
+          "investment": {
+            "default": 150.0,
+            "description": "I-bar.",
+            "maximum": 10000.0,
+            "minimum": 0.0,
+            "title": "Investment",
+            "type": "number"
+          },
+          "lump_sum_tax": {
+            "default": 0.0,
+            "description": "T-bar (negative = net transfers).",
+            "maximum": 10000.0,
+            "minimum": -10000.0,
+            "title": "Lump Sum Tax",
+            "type": "number"
+          },
+          "mpc": {
+            "default": 0.8,
+            "description": "c: marginal propensity to consume out of disposable income.",
+            "maximum": 0.95,
+            "minimum": 0.0,
+            "title": "Mpc",
+            "type": "number"
+          },
+          "tax_rate": {
+            "default": 0.2,
+            "description": "tau: share of income paid in tax.",
+            "maximum": 0.6,
+            "minimum": 0.0,
+            "title": "Tax Rate",
+            "type": "number"
+          }
+        },
+        "title": "MultiplierParameters",
+        "type": "object"
+      },
+      "MultiplierPathResponse": {
+        "additionalProperties": false,
+        "description": "One scenario, periods t = 0..H, in model units per period.",
+        "properties": {
+          "budget_balance": {
+            "description": "tau Y_t + T_t - G_t (positive = surplus).",
+            "items": {
+              "type": "number"
+            },
+            "title": "Budget Balance",
+            "type": "array"
+          },
+          "consumption": {
+            "items": {
+              "type": "number"
+            },
+            "title": "Consumption",
+            "type": "array"
+          },
+          "government_spending": {
+            "items": {
+              "type": "number"
+            },
+            "title": "Government Spending",
+            "type": "array"
+          },
+          "investment": {
+            "items": {
+              "type": "number"
+            },
+            "title": "Investment",
+            "type": "array"
+          },
+          "net_exports": {
+            "description": "X - M_t.",
+            "items": {
+              "type": "number"
+            },
+            "title": "Net Exports",
+            "type": "array"
+          },
+          "output": {
+            "items": {
+              "type": "number"
+            },
+            "title": "Output",
+            "type": "array"
+          },
+          "tax_revenue": {
+            "description": "tau Y_t + T_t.",
+            "items": {
+              "type": "number"
+            },
+            "title": "Tax Revenue",
+            "type": "array"
+          }
+        },
+        "required": [
+          "output",
+          "consumption",
+          "investment",
+          "government_spending",
+          "net_exports",
+          "tax_revenue",
+          "budget_balance"
+        ],
+        "title": "MultiplierPathResponse",
+        "type": "object"
+      },
+      "MultiplierRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "horizon": {
+            "default": 40,
+            "description": "Number of periods simulated (t = 0..H).",
+            "maximum": 400.0,
+            "minimum": 1.0,
+            "title": "Horizon",
+            "type": "integer"
+          },
+          "parameters": {
+            "$ref": "#/components/schemas/MultiplierParameters"
+          },
+          "save_experiment": {
+            "default": true,
+            "title": "Save Experiment",
+            "type": "boolean"
+          },
+          "shocks": {
+            "items": {
+              "$ref": "#/components/schemas/MultiplierShock"
+            },
+            "maxItems": 4,
+            "title": "Shocks",
+            "type": "array"
+          }
+        },
+        "title": "MultiplierRequest",
+        "type": "object"
+      },
+      "MultiplierResponse": {
+        "additionalProperties": false,
+        "properties": {
+          "assumptions": {
+            "items": {
+              "$ref": "#/components/schemas/Assumption"
+            },
+            "title": "Assumptions",
+            "type": "array"
+          },
+          "baseline": {
+            "$ref": "#/components/schemas/MultiplierPathResponse"
+          },
+          "budget_deviation": {
+            "description": "Scenario minus baseline budget balance, as a difference of the two paths.",
+            "items": {
+              "type": "number"
+            },
+            "title": "Budget Deviation",
+            "type": "array"
+          },
+          "checks": {
+            "items": {
+              "$ref": "#/components/schemas/ValidationCheck"
+            },
+            "title": "Checks",
+            "type": "array"
+          },
+          "deviation": {
+            "description": "dY_t, from its own recurrence dY_t = dA_t + b dY_(t-1) with dY_0 = 0.",
+            "items": {
+              "type": "number"
+            },
+            "title": "Deviation",
+            "type": "array"
+          },
+          "equations": {
+            "items": {
+              "$ref": "#/components/schemas/Equation"
+            },
+            "title": "Equations",
+            "type": "array"
+          },
+          "horizon": {
+            "title": "Horizon",
+            "type": "integer"
+          },
+          "illustrative_note": {
+            "title": "Illustrative Note",
+            "type": "string"
+          },
+          "metadata": {
+            "$ref": "#/components/schemas/RunMetadata"
+          },
+          "method_note": {
+            "title": "Method Note",
+            "type": "string"
+          },
+          "model": {
+            "$ref": "#/components/schemas/ModelInfo"
+          },
+          "parameters": {
+            "$ref": "#/components/schemas/MultiplierParameters"
+          },
+          "periods": {
+            "items": {
+              "type": "integer"
+            },
+            "title": "Periods",
+            "type": "array"
+          },
+          "rounds": {
+            "description": "The first shock's one-off rounds of spending dA b^j (the other shocks are not shown); round j falls in period e + j, e = the start period (one later for a tax change), j = 0..min(H - e, 30); empty without a shock.",
+            "items": {
+              "type": "number"
+            },
+            "title": "Rounds",
+            "type": "array"
+          },
+          "scenario": {
+            "$ref": "#/components/schemas/MultiplierPathResponse"
+          },
+          "shocks": {
+            "items": {
+              "$ref": "#/components/schemas/MultiplierShock"
+            },
+            "title": "Shocks",
+            "type": "array"
+          },
+          "steady_state_output": {
+            "description": "Y* = A / w, the baseline at period 0.",
+            "title": "Steady State Output",
+            "type": "number"
+          },
+          "summary": {
+            "$ref": "#/components/schemas/MultiplierSummary"
+          },
+          "units": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "title": "Units",
+            "type": "object"
+          }
+        },
+        "required": [
+          "model",
+          "parameters",
+          "shocks",
+          "horizon",
+          "units",
+          "assumptions",
+          "equations",
+          "periods",
+          "baseline",
+          "scenario",
+          "deviation",
+          "budget_deviation",
+          "steady_state_output",
+          "rounds",
+          "summary",
+          "checks",
+          "method_note",
+          "illustrative_note",
+          "metadata"
+        ],
+        "title": "MultiplierResponse",
+        "type": "object"
+      },
+      "MultiplierShock": {
+        "additionalProperties": false,
+        "properties": {
+          "kind": {
+            "enum": [
+              "government_spending",
+              "lump_sum_tax",
+              "private_demand"
+            ],
+            "title": "Kind",
+            "type": "string"
+          },
+          "profile": {
+            "$ref": "#/components/schemas/ShockProfile"
+          }
+        },
+        "required": [
+          "kind",
+          "profile"
+        ],
+        "title": "MultiplierShock",
+        "type": "object"
+      },
+      "MultiplierSummary": {
+        "additionalProperties": false,
+        "properties": {
+          "cumulative_multiplier": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "sum dY / sum dG to the horizon; null unless every shock is to spending.",
+            "title": "Cumulative Multiplier"
+          },
+          "final_deviation": {
+            "description": "dY_H, the response at the horizon.",
+            "title": "Final Deviation",
+            "type": "number"
+          },
+          "impact_multiplier": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "dY at the first shock's effective period per unit of that shock alone.",
+            "title": "Impact Multiplier"
+          },
+          "long_run_deviation": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "dY* from the permanent shocks (closed form); null if none is permanent.",
+            "title": "Long Run Deviation"
+          },
+          "multiplier": {
+            "description": "k = 1 / w = 1 / (MPS + MPT + MPM).",
+            "title": "Multiplier",
+            "type": "number"
+          },
+          "tax_multiplier": {
+            "description": "-c / w: long-run dY per unit of lump-sum tax.",
+            "title": "Tax Multiplier",
+            "type": "number"
+          }
+        },
+        "required": [
+          "multiplier",
+          "tax_multiplier",
+          "long_run_deviation",
+          "impact_multiplier",
+          "cumulative_multiplier",
+          "final_deviation"
+        ],
+        "title": "MultiplierSummary",
         "type": "object"
       },
       "NumericSummary": {
@@ -4166,6 +4579,9 @@
               },
               {
                 "$ref": "#/components/schemas/ResonanceSweepResponse"
+              },
+              {
+                "$ref": "#/components/schemas/MultiplierResponse"
               }
             ],
             "title": "Response"
@@ -4853,6 +5269,36 @@
         "title": "SavingsPolicy",
         "type": "object"
       },
+      "ShockProfile": {
+        "additionalProperties": false,
+        "properties": {
+          "persistence": {
+            "description": "rho: the share of the shock still present next period.",
+            "maximum": 1.0,
+            "minimum": 0.0,
+            "title": "Persistence",
+            "type": "number"
+          },
+          "size": {
+            "description": "Impact of the shock at its start period (model units).",
+            "title": "Size",
+            "type": "number"
+          },
+          "start_period": {
+            "description": "First period the shock is present (>= 1).",
+            "minimum": 1.0,
+            "title": "Start Period",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "size",
+          "start_period",
+          "persistence"
+        ],
+        "title": "ShockProfile",
+        "type": "object"
+      },
       "SolowParameters": {
         "additionalProperties": false,
         "properties": {
@@ -5390,6 +5836,68 @@
   },
   "openapi": "3.1.0",
   "paths": {
+    "/api/v1/economy/multiplier/info": {
+      "get": {
+        "operationId": "multiplier_info_api_v1_economy_multiplier_info_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ModelInfo"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Multiplier Info",
+        "tags": [
+          "economy"
+        ]
+      }
+    },
+    "/api/v1/economy/multiplier/simulate": {
+      "post": {
+        "operationId": "simulate_multiplier_api_v1_economy_multiplier_simulate_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/MultiplierRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MultiplierResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Simulate Multiplier",
+        "tags": [
+          "economy"
+        ]
+      }
+    },
     "/api/v1/economy/solow/info": {
       "get": {
         "operationId": "solow_info_api_v1_economy_solow_info_get",

@@ -1606,6 +1606,64 @@ worst C1 ratio within 1 (both lie in [0, 1] where C1 passes).
   That note was **not built**: the response and page carry the number Δω/γ only, with no warning
   text, even for the default grid where Δω > γ.
 
+## Animation (roadmap 2.6): playing back computed samples
+
+Code: `frontend/src/lib/animation/timeline.ts` (pure functions), `components/animation/`
+(`AnimationPlayer.tsx`, `ProjectileScene.tsx`, `OscillatorScene.tsx`), wired into
+`/physics/projectile`, `/physics/projectile/quadratic-drag` and `/physics/oscillator`. Decisions
+D1-D12: `docs/plans/ROADMAP_2_6_PLAN.md`. Learning guide: Part 23. There is **no backend change**:
+no model, no numerics, no tolerance and no stored data are new. The browser selects and draws
+samples the API already returned (the solver's dense output resampled on `linspace(0, T, n)`).
+
+**Label key.** *Proved*: follows from the code's construction or a short argument, with a test
+that the code obeys it. *Tested*: a Vitest or Playwright check against a hand-built or
+independent reference. *Observed*: measured or assumed, not guaranteed. This section has no
+scientific claim about a model (those are in the sections above); it is about what the moving
+picture is allowed to claim.
+
+**No interpolated frame is drawn.** A frame at model time τ shows sample *i*, the largest *i* with
+tᵢ ≤ τ (sample-and-hold). Between two samples the picture holds the earlier one; it never draws a
+position the API did not compute, so nothing in the animation is a browser estimate that could be
+mistaken for the solver's answer. Frames may **skip** samples when the model time per frame
+exceeds the sample spacing (each shown frame is still a sample); skipping hides detail, it never
+misstates a position.
+
+| Claim | Basis | Label |
+|---|---|---|
+| Every drawn marker position is a sample of its own track's series (no interpolation) | `sampleIndexAt` returns an index into the series and the scenes read `x[i]`, `y[i]` only; markers carry `data-x`, `data-y`, `data-sample` and tests compare them with `===` against the response's last or chosen sample | Proved (by construction), Tested |
+| `sampleIndexAt` returns the largest *i* with tᵢ ≤ τ, clamped to [0, N − 1], non-decreasing in τ | hand-built grid t = [0, 0.1, 0.3, 1] at τ = tᵢ and inside each interval; 1000 seeded random τ; agreement with a linear scan on a long uneven grid | Tested (binary-search argument: Proved) |
+| The anchored clock τ = min(τ₀ + r(now − wall₀), t_end) has no drift and ends exactly at t_end | exact for integer-valued inputs; `=== t_end` past the end; monotone; a rate change re-anchors with τ continuous | Proved (it is computed from the anchor, not summed), Tested |
+| The default rate: 1× for 2-20 s runs, else the listed 1-2-5 rate log-nearest to duration/8 s | worked by hand: 0.05 s → 0.005×, 100 s → 10×, 1e4 s → 1000×, 1e6 s → 1e5×, 1e-3 s → 1e-4×; the end of the list is labelled "fastest/slowest available rate: plays in … s" | Tested |
+| The master track is the longest (tie: first); a shorter track holds its last sample and is flagged landed/ended | tracks t = [0, 1, 2] and [0, 0.5, …, 3] at τ = 3; each track placed by its own grid | Tested |
+| The x-y scene uses one scale on both axes | `fitTransform` maps corners to corners within 1e-12 relative; with `equal` both scales are the smaller; the scene test compares metres per drawn pixel on both axes (1e-9 relative) | Tested |
+| At End the readout equals the last time of the longest track and the markers are on the last samples | Vitest on the scenes and Playwright on the three pages, expected numbers read from the response and the Results table, never from the player | Tested |
+| Under `prefers-reduced-motion: reduce` Play is disabled; slider and step buttons still reach every sample; nothing plays before Play | component tests with an injected `matchMedia`; Playwright with `reducedMotion: "reduce"` on all three pages | Tested |
+| The under-resolved-motion warning: S = min((N − 1)/cycles, f_frame·T/r) < 8 | 19.95 at r = 1 and 0.6 at r = 100 (N = 400, 20 cycles, T = 1 s, f = 60 Hz); 3.99 for 100 cycles, T = 0.2 s; exactly 8 does not warn. The arithmetic is tested | Tested (arithmetic) |
+| 8 samples per period is enough to read the motion; 60 Hz is the screen's frame rate | **display assumptions**, not facts: above 2 per period avoids aliasing in principle, 8 is a readability choice; 60 Hz is a nominal rate, and the label says "an assumed nominal frame rate" | Observed (assumed) |
+| "Real time" playback is real time | the label reads "real time (approximate)"; browser frame timing is not measured here and a hidden tab jumps forward on return (true model time) | Observed (not measured) |
+
+**Counts** (this slice's close; run with `npx vitest run`): 138 tests passed in 6 files (the
+timeline module, the player, the scenes, and the three Lab page files, which also check that the
+player is present after a run). The Playwright file `e2e/animation.spec.ts` is run by the full
+check and its result is not recorded here.
+
+**Not covered / limits.**
+- Browser frame timing, real-time accuracy and the Play test's timing are not measured; the
+  Playwright checks use End, Home and step buttons, never "wait n ms and expect a position".
+- The warning's threshold (8) and frame rate (60 Hz) are display choices (above). For an
+  overdamped run T is the 2π/ω₀ time scale, so the warning is conservative there. The projectile
+  has no period, so no warning is shown for it.
+- A strobing (aliased) oscillator run is **warned, not fixed**: `n_samples` is 400 by default and
+  the forms cannot change it (plan D2c, an open note for the author); the static chart has the
+  same limit.
+- The ghost is "exact position at the numerical grid's times" (linear drag: `x_analytical`,
+  `y_analytical`), "vacuum, exact" on its own grid (quadratic drag) or `x_exact` (oscillator).
+  At the last numerical sample the linear ghost need not be at y = 0, because the numerical flight
+  time differs slightly from the exact one.
+- The oscillator spring is drawn schematically (the coils are a drawing); the marker positions are
+  to scale.
+- Nothing is stored, exported or compared: the animation is a view of a fresh response only.
+
 ## `economy.solow` v1.0.0: Solow growth model in discrete time
 
 Engine: `backend/src/simforge/economy/solow/simulation.py` (pure). Orchestration and per-run
@@ -1742,6 +1800,134 @@ residuals 1.1e-16.
 - Numeric strings such as `"100"` are coerced to numbers by the API, as everywhere in
   SimForge; this is deterministic and does not affect hashes.
 
+
+## `economy.multiplier` v1.0.0: Keynesian dynamic multiplier (expenditure lag)
+
+Engine: `backend/src/simforge/economy/multiplier/simulation.py` (pure), shock paths
+`economy/shocks.py`. Schemas: `schemas.py`; orchestration, equations and per-run checks:
+`model.py`; replay tolerances: `api/routes/economy.py` (`_multiplier_tolerances`). Plan:
+`docs/plans/ROADMAP_3_1_PLAN.md` (decisions D1-D10, formulas R1-R7, tolerances). Tests:
+`backend/tests/economy/{test_shocks,test_multiplier,test_multiplier_checks,test_multiplier_schemas}.py`,
+`backend/tests/api/{test_multiplier_api,test_multiplier_limits}.py`, and the multiplier cases of
+`test_registry.py` and `test_golden_digests.py`. Evidence kinds are kept apart below: **proved** is
+a derivation on paper (checked by the plan's three reviewers), **tested** is code against exact
+rational arithmetic or against an independent float implementation, **observed** is a measured
+size on one machine, not a guarantee.
+
+### Model
+Period 0 is the baseline steady state. For t ≥ 1: `Y_t = C_t + I_t + G_t + X − M_t`,
+`C_t = C̄ + c[(1−τ)Y_{t−1} − T_{t−1}]`, `M_t = m·Y_{t−1}`. So `Y_t = A_t + b·Y_{t−1}` with
+`A_t = C̄ + I_t + G_t + X̄ − c·T_{t−1}` and `b = c(1−τ) − m`. Withdrawal rate
+`w = 1 − b = (1−c)(1−τ) + τ + m`, computed as that sum of non-negative terms (no cancellation).
+A shock `a·ρ^(t−s)` from period `s ≥ 1` enters A at t for spending and private demand, and as
+`−c·ΔT_{t−1}` for a lump-sum tax change (one period later). Timing is an **assumption**, shown in
+the UI. Accepted inputs: c ∈ [0, 0.95], τ ∈ [0, 0.6], m ∈ [0, 0.6]; C̄, Ī, Ḡ ∈ [0, 1e4];
+X̄, T̄ ∈ [−1e4, 1e4]; horizon 1..400; at most 4 shocks of |size| ≤ 1e4, ρ ∈ [0, 1], start < horizon.
+Refused: `b < 0` (m above c(1−τ)), baseline `Y* ≤ 0`, non-finite values. A scenario with `Y_t ≤ 0`
+is a domain error (422) naming the period. Since c ≤ 0.95, `w ≥ 0.05` and `k = 1/w ≤ 20`.
+
+### Mathematical guarantees (proved on paper; the tests check the implementation obeys them)
+With `n = t − s` and a shock `ΔA_t = a·ρ^n` (for a tax change, `a = −c·size` and `s` is one later):
+1. **R1.** `Y* = A/w` is the unique fixed point of `Y = A + bY` for 0 ≤ b < 1, and
+   `|Y_t − Y*| = b^t |Y_0 − Y*|`.
+2. **R2.** `MPS + MPT + MPM + b = 1` exactly, with `MPS = (1−c)(1−τ)`, `MPT = τ`, `MPM = m`,
+   so `k = 1/w = 1/(MPS + MPT + MPM)`. (MPS, MPT, MPM and b are shares of *national income*; c is a
+   share of *disposable income*.)
+3. **R3.** `ΔY_t = a·Σ_{j=0..n} b^j ρ^(n−j) = a(b^(n+1) − ρ^(n+1))/(b − ρ)` for ρ ≠ b, and
+   `a(n+1)b^n` for ρ = b; special cases ρ = 0: `a·b^n`; ρ = 1: `a(1 − b^(n+1))/w`.
+4. **R4.** A permanent spending or demand change has `ΔY* = a/w`, a permanent tax change
+   `−c·ΔT/w`. At a finite horizon the exact value is the R3 path: `ΔY_H = a(1 − b^(H−s+1))/w`.
+   The truncation `a·b^(H−s+1)/w` (up to 1.2e-9·a/w at b = 0.95, H = 400) is not a rounding error.
+5. **R5.** Balanced budget (ΔG = ΔT = a, permanent): `ΔY* = (1−c)a/w`, which equals `a` when
+   τ = m = 0 (and when c = 0), so the Haavelmo (1945) result holds only without the other leakages.
+6. **R6.** Permanent ΔG = a: long-run budget `Δbalance* = τa/w − a`; the spending pays for itself
+   by the share `τ/w < 1` whenever `(1−c)(1−τ) + m > 0`.
+7. **R7.** Superposition: the response to several shocks is the sum of the single responses
+   (the model is linear in the shocks).
+
+### Numerical-analysis issue handled
+`w` and `ΔY` avoid cancellation: `w` by the direct sum above (never `1 − b`, which loses digits as
+b → 1), and the response `ΔY_t = ΔA_t + bΔY_{t−1}` from 0 by its own recurrence, never as the
+difference of two level paths (cancellation when ΔY ≪ Y). The level difference is kept as check C3.
+
+### What is tested
+Reference arithmetic is `fractions.Fraction` of the exact float inputs, so only the code's own
+rounding is measured. Bounds are the plan's first-order forms (Higham 2002, §3.1; `u = 2⁻⁵³`,
+`γ_k = ku/(1−ku)`), used at **twice** their value (second-order margin, `nHu ≪ 1` for H ≤ 400).
+
+| What | Test file | Kind |
+|---|---|---|
+| Shock path equals the exact rational path; 0 before the start, size at the start; one-off lasts one period, permanent stays; general ρ within the repeated-multiplication bound; domain refusals; profile immutable | `test_shocks.py` (26 cases) | Exact reference |
+| R1 steady state; R2 as an exact identity on the grid; coefficients `b̂`, `ŵ` within γ_3, γ_5 bounds | `test_multiplier.py` | Exact reference |
+| R3 closed forms equal exact rational iteration (two independent computations) for ρ = 0, ρ = b, ρ = 1, general ρ, spending and tax shocks | `test_multiplier.py` | Two independent methods |
+| Engine deviation and levels within the derived bounds of the exact rational path, on 44 cases (8 parameter sets, including b = 0 three ways, b = 0.95, τ = 0.6 and m = 0.6c(1−τ), times 5 shock sets, including a cancelling pair and a 4-shock mix, at H = 40, plus 4 cases at H = 400) | `test_multiplier.py` | Exact reference |
+| R4 finite-horizon and cumulative forms; R5 balanced budget; R6 long-run budget; R7 superposition | `test_multiplier.py` | Closed forms in `Fraction` |
+| The reference helper accepts a correct independent float implementation and **rejects three planted mutants** (b without m, tax change unlagged, shock one period late) | `test_multiplier.py` | Mutation check |
+| C1-C5 on hand-made perturbations (1-ulp changes before the first effect, a wrong Y*, an off-by-a-millionth ΔY, a broken identity), the tax lag, the raw start for revenue and balance, a run with one tiny output period; each threshold is a named constant with its derivation comment above it | `test_multiplier_checks.py` | Check logic |
+| Domain error naming the first period with `Y_t ≤ 0`; rounds start at the first shock's effective period | `test_multiplier_checks.py` | Check logic |
+| Refusals name the bound or both numbers (b < 0, Y* ≤ 0, start ≥ horizon, five shocks, size, ρ, non-finite, unknown fields); values at the bounds accepted | `test_multiplier_schemas.py`, `test_multiplier_limits.py` (HTTP 422) | Contract |
+| Default run complete and equal to the closed forms; period 0 is the steady state; saved with inputs, rebuilds and replays identically; every summary field has one finite replay rule; headline; info endpoint | `test_multiplier_api.py` | Contract |
+| Golden digest of one run (pinned per version) | `test_golden_digests.py` with `golden_runs.json` | Regression |
+
+On 2026-11-28 the focused run (`tests/economy`, the two multiplier API files, the registry and golden
+digests) gave 1212 passed, 0 failed; the multiplier files hold 549 collected cases (26 + 278 + 84 +
+80 shocks, engine, checks, schemas, and 12 + 69 API and limits).
+
+### Per-run checks shown in the app
+Five checks come with every run. Thresholds are constants in `model.py`, each with its derivation
+beside it (twice the first-order bound).
+
+| Id | Kind | Value | Threshold, derivation |
+|---|---|---|---|
+| C1 `identical_before_first_effect` | exact identity | number of differing entries | 0. Y, C, I, G and X − M compared for `t < e_min` (e = s for spending and demand, s + 1 for a tax change); tax revenue and budget balance for `t < s_min` (a tax change moves revenue at s itself). Same code and inputs, so bit-identical |
+| C2 `steady_state_residual` | numerical diagnostic | `\|A + bY* − Y*\|/Y*` | 26u ≈ 2.9e-15: hand count of the roundings (`b̂`, `ŵ`, the division, the evaluation) gives at most 12.7u·Y, first order 13u, doubled (comment above the constant in `model.py`) |
+| C3 `deviation_consistency` | numerical diagnostic | `max_t \|(Y^scen − Y^base) − ΔY\| / F_t` | 2: `F_t = E^L,base_t + E^L,scen_t + E^Δ_t + u\|Y^scen_t − Y^base_t\|` (level bounds with the initial term `b^t E_0`, the deviation bound `E^Δ_t`; plan "Tolerances"), so a correct run reads at most 2 |
+| C4 `expenditure_identity` | numerical diagnostic | `max_t \|Y − (C+I+G+X−M)\|/\|Y\|` times `min(1, 4/κ_t)` | `2·36·4·u ≈ 3.2e-14`: each side takes at most 35 roundings; the residual is ≤ 36u·σ_t, `σ_t` bounding every partial sum, `κ_t = σ_t/\|Y_t\|`; without cancelling signs `κ < 4`. A period whose inputs cancel (κ_t > 4) has its value scaled by 4/κ_t, **per period**, so one ill-conditioned period cannot loosen the check at the others |
+| C5 `distance_to_long_run` | informational | `\|ΔY_H − ΔY*\|/\|ΔY*\|` (or `\|ΔY_H\|` with no permanent shock) | none, `passed = null`; the note gives how many more periods (`b^n`) would bring the gap under 1e-6 |
+
+C2-C4 are checks of the code against its own rounding model, not of the economics; the economics
+is what R1-R7 and their tests cover.
+
+### Replay tolerances (`_multiplier_tolerances`)
+A replay on another CPU can differ by the bound on each side, hence twice. A null summary value
+(no permanent shock, or not a spending-only run) is compared exactly.
+
+| Summary field | Rule | Reason |
+|---|---|---|
+| `multiplier`, `tax_multiplier` | 1e-12 relative | closed forms of the inputs: `ŵ`'s γ_5, one product, one division; 1e-12 is a margin over a few roundings (plan D9) |
+| `long_run_deviation` | absolute 2·γ_8·Σ\|a/w\| (or \|cΔT/w\|) over the permanent shocks | `ŵ`'s γ_5, one product, one division, the sum (plan D9) |
+| `impact_multiplier` | 2·γ_8 relative | **Not in plan D9 as written; added in slice 5.** The first shock's ΔY at its effective period is a single component (E^Δ at n = 0 is γ_7 of it) and the division by the size is one more rounding, so γ_8; doubled |
+| `final_deviation` | absolute 2·E^Δ_H | the bound C3 uses; exact (0) when there is no shock |
+| `cumulative_multiplier` | relative 2(γ_(H+5)·Σ\|dG\|/\|ΣdG\| + u), absolute 2(Σ_t E^Δ_t + γ_(H+1)Σ\|ΔY\|)/\|ΣdG\| | the sum's own rounding, the sum of the deviation bounds, and the division |
+
+### Observed (2026-11-28, one machine)
+- Default inputs (`c = 0.8, τ = 0.2, m = 0.1`, C̄ = 50, Ī = 150, Ḡ = 200, +10 permanent spending at
+  period 5, H = 40): `b = 0.54`, `w = 0.46`, `k = 2.17391`, `Y* = 869.565`, `ΔY` = 10, 15.4, 18.316,
+  19.8906 in periods 5-8 and 21.7391 at t = 40 (`ΔY* = 21.7391`, remaining share 2.3e-10 = `b^36`
+  as C5 says), impact multiplier 1, cumulative multiplier 2.103, tax multiplier −1.739. Checks:
+  C1 0, C2 1.3e-16 (limit 2.9e-15), C3 0.0226 (limit 2), C4 2.6e-16 (limit 3.2e-14).
+- Worst check values over the 44 cases of the slice-1 grid (`test_multiplier.py::CASES`): C2 0,
+  C3 0.0438 (2.2% of its threshold 2), C4 4.6e-16 (1.4% of 3.2e-14). Large margins show the
+  bounds are conservative on this grid; they are not a proof for other inputs.
+- Balanced budget at the defaults (ΔG = ΔT = 10 from period 5, H = 400): `ΔY_H = 4.3478 =
+  (1−c)a/w` (not 10: τ and m are positive); long-run budget change 0.8696 = τ(1−c)a/w.
+
+### Limitations
+- A teaching model with **illustrative** output in model units, not a forecast or a calibration:
+  demand-determined output with spare capacity, fixed prices and interest rates, no crowding
+  out, inflation, supply limit, expectations or government debt dynamics.
+- Timing is an assumption (spending and imports follow last period's income; a tax change acts
+  one period later). A different timing gives a different build-up, the same long-run k.
+- "ΔG = ΔT" is **ex ante balanced**: the planned spending and tax changes are equal, but the
+  budget moves at once (at period s output rises by a, so revenue rises by a(1 + τ) and the
+  balance by +τa), and the long-run budget moves by `τ(1−c)a/w` (surplus) because the extra income is taxed at τ.
+- `rounds` (the one-off rounds of spending) and `impact_multiplier` use **the first shock only**;
+  with several shocks the other shocks are in `deviation` but not in `rounds`.
+- `b ≥ 0` only (no oscillating rounds); period 0 is always the steady state; no check that
+  consumption or disposable income stays non-negative for a large lump-sum tax.
+- C5 is informational: near b = 0.95 the gap at H = 400 is still about 1.2e-9 of ΔY* (`b^n`), so a short horizon with a large b has not reached its long-run value.
+- The rounding bounds are first order with a factor 2; a correct run that exceeded one would be
+  a finding to debug, not a threshold to loosen. Not checked on any other machine or compiler.
 
 ---
 
