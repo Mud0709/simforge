@@ -139,14 +139,16 @@ def _gamma(k: int) -> float:
 # C2: value = max_t |r^IS_t| / B^IS_t, r^IS_t = x_t - fl(-a r_(t-1) + d_t), with B^IS_t = E^x_t +
 # a E^r_(t-1) + gamma_(n+3) K^d_t + gamma_3 (|x_t| + a |r_(t-1)| + |d_t|) + 4 v mu: the float
 # paths' bounds carried through IS, E^r_t = phi_pi E^pi_t + phi_x E^x_t + gamma_3 (phi_pi |pi_t|
-# + phi_x |x_t| + |m_t|) + gamma_n K^m_t (the rule's evaluation and the monetary path), d as a
-# sum of shock paths of n products each, 3 roundings in evaluating the residual, 4 operations'
-# underflow error mu amplified at most by v, n = t - s_min. Each period is judged against its
-# own B_t. Twice the first-order bound (second-order margin, n u H << 1):
+# + phi_x |x_t| + |m_t|) + gamma_(n+k_m-1) K^m_t (the rule's evaluation; k_m monetary paths of
+# n products each, summed with k_m - 1 roundings), d as a sum of up to 4 shock paths of n
+# products each, 3 roundings in evaluating the residual, 4 operations' underflow error mu
+# amplified at most by v, n = t - s_min. Each period is judged against its own B_t. Twice the
+# first-order bound (second-order margin, n u H << 1):
 IS_RESIDUAL_THRESHOLD = 2.0
 # C3: value = max_t |r^PC_t| / B^PC_t, r^PC_t = pi_t - pi_(t-1) - kappa x_t - s_t, with B^PC_t =
-# E^pi_t + E^pi_(t-1) + kappa E^x_t + gamma_n K^s_t + gamma_4 (|pi_t| + |pi_(t-1)| + kappa |x_t| +
-# |s_t|) + 5 v mu (4 roundings in the residual, 5 operations' mu). Twice the first-order bound:
+# E^pi_t + E^pi_(t-1) + kappa E^x_t + gamma_(n+k_s-1) K^s_t + gamma_4 (|pi_t| + |pi_(t-1)| +
+# kappa |x_t| + |s_t|) + 5 v mu (k_s cost-push paths summed with k_s - 1 roundings, 4 roundings
+# in the residual, 5 operations' mu). Twice the first-order bound:
 PC_RESIDUAL_THRESHOLD = 2.0
 # C4's note counts periods until radius^n max(1, n) and rho^n fall below this.
 CONVERGED_SHARE = 1e-6
@@ -315,11 +317,16 @@ def per_run_checks(
     def lag(w: FloatArray) -> FloatArray:
         return np.concatenate(([0.0], w[:-1]))
 
+    # Summing k paths of a kind adds k - 1 roundings, whose partial sums are bounded only by
+    # K (not by the final |m| or |s|, which can cancel), so K's count is n + k - 1.
+    extra_m, extra_s = (
+        max(sum(kind == k for k, _ in shocks) - 1, 0) for kind in (sim.MONETARY, sim.COST_PUSH)
+    )
     e_r = (
         phi_pi * e_pi
         + phi_x * e_x
         + _gamma(3) * (phi_pi * np.abs(pi) + phi_x * np.abs(x) + np.abs(dr["m"]))
-        + _gamma_array(n) * dr["km"]
+        + _gamma_array(n + extra_m) * dr["km"]
     )
     r1 = lag(r)
     r_is = x - (-a * r1 + dr["d"])
@@ -331,7 +338,9 @@ def per_run_checks(
     pi1 = lag(pi)
     r_pc = ((pi - pi1) - kappa * x) - dr["s"]
     sigma_pc = np.abs(pi) + np.abs(pi1) + kappa * np.abs(x) + np.abs(dr["s"])
-    b_pc = e_pi + lag(e_pi) + kappa * e_x + _gamma_array(n) * dr["ks"] + _gamma(4) * sigma_pc
+    b_pc = (
+        e_pi + lag(e_pi) + kappa * e_x + _gamma_array(n + extra_s) * dr["ks"] + _gamma(4) * sigma_pc
+    )
     b_pc = np.where(live, b_pc + 5 * v_amp * MU, 0.0)
     pc_value, pc_zero = _ratio(r_pc, b_pc)
 
@@ -412,14 +421,13 @@ def _summary(
     series: tuple[FloatArray, FloatArray, FloatArray, FloatArray],
 ) -> Nk3Summary:
     big, small = sim.eigenvalues(e)
-    _, _, q = sim.coefficients(e)
     pi_star, r_star = sim.steady_state(e, shocks)
     x, pi, r, u = series
     return Nk3Summary(
         eigenvalues=[big, small],
         spectral_radius=max(abs(big), abs(small)),
         stability_margin=2.0 * (1.0 - e.a * e.phi_x) - (e.kappa * e.a) * e.phi_pi,
-        alternating_mode=e.phi_x > 0.0 or q < 0.0,
+        alternating_mode=sim.is_alternating_exact(e),
         steady_state_inflation_gap=pi_star,
         steady_state_rate_gap=r_star,
         final_output_gap=float(x[-1]),

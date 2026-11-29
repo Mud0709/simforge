@@ -15,8 +15,9 @@ Numerical notes
   ``D = -a phi_x``, ``q = 1 - kappa a phi_pi``:
   ``x_t = T x_{t-1} - D x_{t-2} + Dd_t - a Dm_{t-1} - a phi_pi s_{t-1}`` and
   ``pi_t = q pi_{t-1} - kappa a phi_x x_{t-1} + kappa (d_t - a m_{t-1}) + s_t``. Every drive
-  term of the gap decays, so x keeps relative accuracy as the economy settles (the structural
-  IS would cancel).
+  term of the gap decays, so the gap is not a difference of large terms as the economy
+  settles (the structural IS would cancel). That x keeps relative accuracy is observed, not
+  proved: it is backed by the E^x rounding-bound test (tests/economy/test_nk3.py).
 * ``De_t`` is ``e_s`` at the start and ``(rho - 1) e_{t-1}`` after it, as in 3.2.
 """
 
@@ -69,6 +70,13 @@ def is_stable_exact(e: Nk3Economy) -> bool:
     """0 < kappa a phi_pi < 2 (1 - a phi_x) (Jury, R2), decided in rationals of the inputs."""
     a, kappa, phi_pi, phi_x = (Fraction(v) for v in (e.a, e.kappa, e.phi_pi, e.phi_x))
     return 0 < kappa * a * phi_pi < 2 * (1 - a * phi_x)
+
+
+def is_alternating_exact(e: Nk3Economy) -> bool:
+    """An eigenvalue is negative: phi_x > 0 (det A < 0) or q = 1 - kappa a phi_pi < 0 (R2),
+    decided in rationals of the inputs (a float q can round to 0 near kappa a phi_pi = 1)."""
+    a, kappa, phi_pi = (Fraction(v) for v in (e.a, e.kappa, e.phi_pi))
+    return e.phi_x > 0.0 or 1 - kappa * a * phi_pi < 0
 
 
 def _increment(profile: ShockProfile, path: FloatArray) -> FloatArray:

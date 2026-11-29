@@ -337,6 +337,9 @@ K_STEP = 7  # k_x = k_pi = n + K_STEP, counted below (plan, "Tolerances", Gap bo
 # A component carries <= n + 2 roundings (n for its path from s_min, 2 for De or for the
 # coefficient and its product); the step sums 6 terms (<= 4 components, the two recurrence
 # products, each product 1 rounding) with at most 5 additions: n + 2 + 5 = n + 7.
+# The monetary component -a * lag((rho - 1) * path) has 3 operations (rho - 1, the product,
+# the times -a), one more than the others; n + 7 still holds only because the one-period lag
+# leaves its path with at most n - 1 roundings. Re-count if that term changes.
 
 
 @cache
@@ -889,17 +892,22 @@ def test_impulse_kernel_matches_exact_within_its_bound(p: Params) -> None:
 def rate_bound(p: Params, shocks: Shocks, horizon: int) -> FloatArr:
     """E^r_t = phi_pi E^pi_t + phi_x E^x_t + gamma_{n+3} (phi_pi |pi_t| + phi_x |x_t| + K^m_t)
     + 4 v mu: the plan's E^r with the monetary path's own gamma_n (n path roundings, then 3 for
-    the two products and two sums) folded into gamma_{n+3}; 0 before s_min."""
+    the two products and two sums) folded into gamma_{n+3}, plus k - 1 for k monetary shocks;
+    0 before s_min."""
     _, _, phi_pi, phi_x = p
     e_x, e_pi = path_bounds(p, shocks, horizon)
     x, pi, _, _ = exact_solution(p, shocks, horizon)
     rows = [exact_path(s, horizon) for s in exact_shocks(shocks) if s[0] == M]
     s_min, vm = earliest_start(shocks), v_max(p)
     out = np.zeros(horizon + 1)
+    # Summing k monetary paths adds k - 1 roundings beyond the one-shock count n + 3.
+    extra = max(len(rows) - 1, 0)
     for t in range(s_min, horizon + 1):
         k_m = float(sum((abs(r[t]) for r in rows), Fraction()))
         mag = phi_pi * abs(float(pi[t])) + phi_x * abs(float(x[t])) + k_m
-        out[t] = phi_pi * e_pi[t] + phi_x * e_x[t] + gamma(t - s_min + 3) * mag + 4 * vm * MU
+        out[t] = (
+            phi_pi * e_pi[t] + phi_x * e_x[t] + gamma(t - s_min + 3 + extra) * mag + 4 * vm * MU
+        )
     return out
 
 

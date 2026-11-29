@@ -455,12 +455,13 @@ def _nk3_tolerances(inputs: dict[str, Any], summary: dict[str, Any]) -> dict[str
     s_min = min((p.start_period for _, p in shocks), default=request.horizon + 1)
     n = max(request.horizon - s_min, 0)
     live = 1.0 if shocks else 0.0  # no shock: every series is exactly 0
-    # The rule r = phi_pi pi + phi_x x + m and Okun u = -x / beta at H, as in C2's E^r_t:
+    # The rule r = phi_pi pi + phi_x x + m and Okun u = -x / beta at H, as in C2's E^r_t (the
+    # sum of k monetary paths adds k - 1 roundings to their n):
     e_r = (
         e.phi_pi * epi_h
         + e.phi_x * ex_h
         + _gamma(3) * (e.phi_pi * pi_h + e.phi_x * x_h + abs(float(sum(m_paths))))
-        + _gamma(n) * float(sum(abs(m) for m in m_paths))
+        + _gamma(n + max(len(m_paths) - 1, 0)) * float(sum(abs(m) for m in m_paths))
         + 4 * nk3.MU * live
     )
     e_u = (ex_h + _gamma(1) * x_h) / e.beta + nk3.MU * live

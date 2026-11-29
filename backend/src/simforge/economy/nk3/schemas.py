@@ -129,11 +129,13 @@ class Nk3Summary(StrictModel):
         "(a property of the policy and the economy, not of this run's shocks)."
     )
     stability_margin: float = Field(
-        description="2(1 - a·φ_x) - κ·a·φ_π: positive for every accepted run (the stability "
-        "decision itself is made in exact rational arithmetic before the run)."
+        description="2(1 - a·φ_x) - κ·a·φ_π, evaluated in floating point: positive in exact "
+        "arithmetic for every accepted run (stability is decided in rational arithmetic before "
+        "the run); the float value may round to 0 or slightly below near the boundary."
     )
     alternating_mode: bool = Field(
-        description="True when an eigenvalue is negative (φ_x > 0, or q = 1 - κ·a·φ_π < 0): "
+        description="True when an eigenvalue is negative (φ_x > 0, or q = 1 - κ·a·φ_π < 0, "
+        "decided in rational arithmetic of the inputs): "
         "part of the response overshoots and changes sign from period to period."
     )
     steady_state_inflation_gap: float = Field(
