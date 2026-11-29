@@ -4,7 +4,7 @@
 Lab's models, maths and code well enough to explain and change them.
 
 **What it covers:** the Solow growth model (`economy.solow` v1.0.0), the first Economy Lab
-model (Parts 0-10), the Keynesian dynamic multiplier (`economy.multiplier` v1.0.0, Part 11) and AD-AS in the short and long run (`economy.ad_as` v1.0.0, Part 12).
+model (Parts 0-10), the Keynesian dynamic multiplier (`economy.multiplier` v1.0.0, Part 11) and AD-AS in the short and long run (`economy.ad_as` v1.0.0, Part 12) and the backward-looking three-equation New Keynesian model with Okun's law (`economy.nk3` v1.0.0, Part 13).
 Every number in a worked example was computed by running the code; every quoted code excerpt is
 checked against the real file by a script.
 
@@ -45,6 +45,7 @@ give feedback.
 - [Part 10 — Exercises and learning plan](#part-10--exercises-and-learning-plan)
 - [Part 11 — The Keynesian multiplier](#part-11--the-keynesian-multiplier)
 - [Part 12 — AD-AS: short run, long run and expectations](#part-12--ad-as-short-run-long-run-and-expectations)
+- [Part 13 — The three-equation New Keynesian model: the central bank steers](#part-13--the-three-equation-new-keynesian-model-the-central-bank-steers)
 - [Appendix — Symbol table](#appendix--symbol-table)
 
 ---
@@ -1173,6 +1174,246 @@ fail, and would the page's checks notice? Which kinds of mistake would they not 
 | 1 | 12.1-12.3 | Checkpoint 12.A, Exercises A1-A2 | produce the table of `x` and `p` for any `η`, `κ` |
 | 2 | 12.4-12.7 | Checkpoints 12.B-12.D, Exercises A3-A5 | explain impact split, neutrality and stagflation |
 | 3 | 12.8-12.9 | Checkpoints 1-5 of 12.10, Exercise A6 | say which claims are proved, assumed, tested or observed |
+
+---
+
+## Part 13 — The three-equation New Keynesian model: the central bank steers
+
+Open `/economy/nk3`. Demand rises by 1 log point in period 5 and fades by 20% a period. Output
+jumps 1 above potential, inflation rises 0.5, and the central bank raises the real interest rate
+0.75. Next period output is back near 0.05, then it bounces to 0.35, then dips below zero, and the
+swings fade over the following periods. This Part explains why, with the model `economy.nk3` v1.0.0. Everything is in
+**model units**: the numbers show how a mechanism works under stated assumptions, not what any real
+economy would do (the page says so under "illustrative model output"). Symbols: `x` is the output
+gap (log points, about percent), `π̃` the inflation gap (inflation minus the target), `r̃` the
+real-rate gap (the real interest rate minus its neutral level `r*`), `ũ` the unemployment gap, all
+0 at the starting steady state. `a`, `κ`, `φ_π`, `φ_x` and `β` are the model's five sensitivities.
+Part 12 used `η`, `κ` and `φ`; `κ` means the same kind of thing (how hard output pushes prices) but
+`φ` does not appear here, and `φ_π` and `φ_x` are new.
+
+### 13.1 The central bank as a thermostat **[IB Econ]**
+A thermostat compares the room with a target and turns the heating up when it is too cold. A central
+bank does the same with inflation and output: when inflation is above target or output above
+potential, it raises the interest rate to cool demand; when below, it lowers it. Two things make
+this harder than a thermostat. **A lag**: firms and households respond to the rate set *last*
+period, so the bank is always acting on yesterday's information. **Expectations**: firms set prices
+by looking at last period's inflation, so inflation has momentum.
+
+The model has three equations, one per idea you know from IB Economics, and a fourth line that is a
+definition:
+- **IS curve (E1)**: `x_t = −a·r̃_{t−1} + d_t`. Output is high when last period's real rate was low
+  (`a` is how sensitive demand is) or when a demand shift `d_t` pushes it up.
+- **Phillips curve (E2, E3)**: `π̃_t = π̃_{t−1} + κ·x_t + s_t`. Inflation is last period's inflation
+  (expectations are **backward-looking**, an assumption), plus `κ` times the output gap, plus a
+  cost-push shock `s_t`.
+- **Taylor rule (E4)**: `r̃_t = φ_π·π̃_t + φ_x·x_t + m_t`. The bank raises the real rate when
+  inflation or output is high; `m_t` is a monetary shock (the bank deviating from its rule).
+- **Okun's law (E5)**: `ũ_t = −x_t/β`. When output is below potential, unemployment is above its
+  natural rate.
+
+Each period they are solved **in this order**: IS (using last period's rate), Phillips, rule, Okun.
+That order is the timing assumption, and it is why the response to a rate change comes one period
+late. Shocks work as in Part 12: size `A`, persistence `ρ`, `A·ρ^(t−s)` from period `s`.
+Demand and fiscal shocks both shift `d_t` one for one; monetary shocks shift `m_t` and so hit output
+one period later; cost-push shocks add to inflation each period they last.
+
+**Checkpoint 13.A.** In period 5 (the first period of the default shock) the rate in IS is last
+period's, which is 0. What is `x_5`? Then compute `π̃_5` and `r̃_5` and compare with the page.
+
+### 13.2 A worked example **[IB Maths]**
+Defaults: `a = 1`, `κ = 0.5`, `φ_π = 0.5`, `φ_x = 0.5`, `β = 2`, and `d = 1·0.8^(t−5)` from period 5.
+(`a = 1` and `κ = 0.5` are **arbitrary round numbers**, not estimates.) The page's numbers, computed by
+running the code and matching the hand arithmetic:
+
+| Period | `x_t = −r̃_{t−1} + d_t` | `π̃_t = π̃_{t−1} + 0.5x_t` | `r̃_t = 0.5π̃_t + 0.5x_t` | `ũ_t = −x_t/2` |
+|---|---|---|---|---|
+| 4 | 0 | 0 | 0 | 0 |
+| 5 | −0 + 1 = **1** | 0 + 0.5 = **0.5** | 0.25 + 0.5 = **0.75** | −0.5 |
+| 6 | −0.75 + 0.8 = **0.05** | 0.5 + 0.025 = **0.525** | 0.2625 + 0.025 = **0.2875** | −0.025 |
+| 7 | −0.2875 + 0.64 = **0.3525** | 0.525 + 0.1763 = **0.7013** | 0.3506 + 0.1763 = **0.5269** | −0.1763 |
+| 8 | −0.5269 + 0.512 = **−0.0149** | 0.7013 − 0.0074 = **0.6938** | 0.3469 − 0.0074 = **0.3395** | 0.0074 |
+
+Read the story: the bank hits hard in period 5, which kills most of the demand boom in period 6
+(`x = 0.05`) because the rate is still high; but the rate then falls with inflation lagging at 0.525,
+so period 7 demand springs back up (0.3525). The economy **overshoots** because of the lag. The
+bank is always steering by last period's picture. Inflation never falls in these rows because it
+only comes down once output is *below* potential for a while; at period 40 it is 0.012.
+
+### 13.3 Why `φ_π > 0` is the Taylor principle here **[IB Econ]**
+Taylor's rule is usually written for the **nominal** interest rate `i`. The principle says the bank
+must raise `i` by *more than one for one* with inflation, so that the **real** rate rises when
+inflation rises. SimForge puts the rule on the **real** rate `r` instead (the way the
+Carlin-Soskice textbook model does): `r̃ = φ_π·π̃ + …`. Under backward expectations the nominal rate
+is `i = r + π`, so a one-point rise in inflation raises `i` by `1 + φ_π`. That is more than one
+exactly when `φ_π > 0`. So here the Taylor principle is the simple condition **`φ_π > 0`**, and the
+form's bound refuses `φ_π = 0` with "at 0 inflation never returns to target (a unit root)". If
+you wrote the rule for the nominal rate, the same condition would read `φ_π > 1`: two
+parameterisations of one idea.
+
+The defaults are borrowed from Taylor's 1993 rule, whose coefficients on inflation and on the gap
+are usually quoted as 1.5 and 0.5 (the real-rate form subtracts the 1 in `i = r + π`, leaving
+0.5 and 0.5). **This is from standard textbook accounts, not verified against Taylor's paper in this
+session**, and Taylor used quarterly data with annualised rates while this model uses abstract
+periods: the numbers are borrowed, not calibrated.
+
+**Checkpoint 13.B.** Why must a bank that keeps the *real* rate fixed when inflation rises (`φ_π =
+0`) fail to bring inflation back? (Think about what the Phillips curve does to `π̃` when `x` stays
+positive.)
+
+### 13.4 Overshooting and the stability triangle **[IB Maths]**
+Can the bank react too strongly? Yes. With a lag, a strong reaction over-corrects, the over-correction
+needs its own correction, and the swings can grow. Take `φ_x = 0` for the simplest case. Then
+`π̃` obeys `π̃_t = (1 − κaφ_π)·π̃_{t−1}` (after a shock has gone), a geometric sequence with ratio
+`q = 1 − κaφ_π`:
+- `0 < κaφ_π < 1`: `0 < q < 1`, inflation falls back smoothly;
+- `1 < κaφ_π < 2`: `−1 < q < 0`, inflation swings above and below target with shrinking swings
+  (an **overshooting** response);
+- `κaφ_π > 2`: `|q| > 1`, the swings **grow**.
+
+With `φ_x > 0` the full condition is **`0 < κ·a·φ_π < 2(1 − a·φ_x)`**, from the two eigenvalues of
+the model (the numbers that give the speed and the sign of the decay; see 13.7). In the plane with
+`a·φ_x` across and `κ·a·φ_π` up, this is a **triangle** with corners `(0, 0)`, `(1, 0)` and `(0, 2)`;
+the page draws it with your current point. Inside, every shock fades; on or outside the edge, the
+oscillation does not shrink. The code decides it in exact fractions, so the edge itself is refused:
+
+<!-- src: backend/src/simforge/economy/nk3/simulation.py:69-72 -->
+```python
+def is_stable_exact(e: Nk3Economy) -> bool:
+    """0 < kappa a phi_pi < 2 (1 - a phi_x) (Jury, R2), decided in rationals of the inputs."""
+    a, kappa, phi_pi, phi_x = (Fraction(v) for v in (e.a, e.kappa, e.phi_pi, e.phi_x))
+    return 0 < kappa * a * phi_pi < 2 * (1 - a * phi_x)
+```
+
+An unstable set is **refused** with a message giving both sides and what to lower, not drawn. Try
+`φ_π = 2` at the defaults: `κaφ_π = 1` and `2(1 − aφ_x) = 1`, so you land exactly on the edge and the
+server answers 422. (Showing the explosion would be a fine lesson; it is left to a later step.)
+
+**Checkpoint 13.C.** At the defaults, the page accepts `φ_π` up to just below 2. What
+bound must `φ_x` stay below (with `φ_π` left at 0.5)? Use the condition.
+
+### 13.5 The steady-state inflation gap from a fixed `r*` **[IB Econ]**
+Make the demand shock **permanent** (persistence 1) and look at the dashed lines. Output returns to
+potential, but inflation settles at `π̃* = 2` and the real rate at `r̃* = 1`. Why? In the long run
+`x = 0`, so IS says `0 = −a·r̃* + D_p`, giving `r̃* = D_p/a = 1`: the bank must keep the real rate
+1 above neutral to hold demand down against a permanent +1 shift. The rule says `r̃* = φ_π·π̃*`, so
+`π̃* = r̃*/φ_π = 2`. The bank can only keep the rate that high by seeing inflation 2 points above
+target: its rule links the two.
+
+This is the **steady-state inflation gap from a fixed neutral rate**. It is **not** the
+**Barro-Gordon inflation bias**, which arises when a central bank *without commitment* targets
+output above potential and the public anticipates it. Here the bank wants exactly potential output;
+the gap arises only because the model's `r*` does not move when demand does. A bank that knew the new
+neutral rate would add a permanent monetary shift `M_p = D_p/a` to its rule and the gap would vanish,
+which is what the formula `π̃* = (D_p/a − M_p)/φ_π` says (try it).
+
+**Checkpoint 13.D.** Give `π̃*` and `r̃*` for a permanent demand shock of 3, `a = 1.5`, `φ_π = 0.5`,
+and no other shock. Then give `π̃*` if you add a permanent monetary shock of 2.
+
+### 13.6 Okun's law and the other shocks **[IB Econ]**
+**Okun's law** is a regularity between output and unemployment: when output falls below potential,
+unemployment rises above its natural rate. The model writes it `ũ = −x/β`. With `β = 2`, a 1-point
+output gap means 0.5 points of unemployment gap, as the table shows. Okun's original estimate of the
+coefficient was about 3 and 2 is a later rule of thumb; **both are from standard textbook accounts,
+not verified against the original papers in this session**. It is a stylised fact, not a law of
+nature; in SimForge it is one line (no check, because a one-evaluation definition cannot fail
+usefully).
+
+The shocks behave as you would expect from Part 12 with the bank now reacting:
+- **Monetary** shock (+1 to `m`): the rule is tighter, so output falls one period later (`x_{s+1} =
+  −a`, for a one-off shock) and inflation after.
+- **Cost-push** shock: inflation rises at once and then output falls (**stagflation**) because the bank
+  raises the rate; capped at persistence 0.9 as in Part 12.
+- **Demand** and **fiscal** shocks behave alike (fiscal is a demand shift of the stated size here;
+  the multiplier of Part 11 is not composed in).
+
+### 13.7 Two recurrences, and what the eigenvalues say **[Beyond IB]**
+Computing `x_t` from IS directly subtracts nearly equal numbers once the economy settles, as in
+Part 12. So `x` and `π̃` each have their **own** recurrence, in the shock's changes `Δe` (the shock
+at its start, `(ρ − 1)·e_{t−1}` after), starting from exact zeros. The gap's recurrence has two lags,
+`x_t = T·x_{t−1} − D·x_{t−2} + (shock terms)`, with these coefficients:
+
+<!-- src: backend/src/simforge/economy/nk3/simulation.py:51-55 -->
+```python
+def coefficients(e: Nk3Economy) -> tuple[float, float, float]:
+    """(T, D, q): trace and determinant of the state matrix, and the inflation coefficient."""
+    kap = (e.kappa * e.a) * e.phi_pi
+    ax = e.a * e.phi_x
+    return (1.0 - kap) - ax, -ax, 1.0 - kap
+```
+
+`T = 1 − κaφ_π − aφ_x` and `D = −aφ_x`. The two **eigenvalues** `λ₁`, `λ₂` are the numbers solving
+`λ² = Tλ − D`. They give the ratios by which the two "modes" of the response change each
+period: the larger decays like `λ₁ⁿ`, and a **negative** eigenvalue means that mode flips sign each
+period (the overshoot). Because `D ≤ 0`, both are real, so the model has no cycles of its own, only
+sign flips. At the defaults `T = 0.25`, `D = −0.5` and the eigenvalues are 0.843 and −0.593: the
+spectral radius is 0.843 (slow decay) and one eigenvalue is negative (the bounce you saw). The
+stability condition in 13.4 is exactly "both eigenvalues are inside −1 to 1".
+
+IS and the Phillips curve are the model's own equations, so after the run they become the
+**per-run checks** C2 and C3: the code's `x` and `π̃` must satisfy them within a derived rounding bound,
+each period against its own bound (the 3.1 lesson). C1 checks that nothing moves before the first
+shock; C4 reports the distance from the steady state (information only). When several shocks of one
+kind are summed, the bound counts one extra rounding per added path (found in review). The
+page's shock list is the same `ShockListEditor` as Parts 11 and 12, now with its third user.
+
+### 13.8 What is proved, tested and observed **[Beyond IB]**
+- **Proved on paper** (`SCIENTIFIC_VALIDATION.md`, `economy.nk3`): the reduction of the recurrences
+  to the equations (R1), stability and the eigenvalues (R2), closed forms when `φ_x = 0` (R3), the
+  steady state (R4), Cayley-Hamilton (R5), boundedness (R6), signs (R7), superposition (R8).
+- **Assumptions** (not proved, not tested as true): backward-looking expectations, the timing, `r` is
+  the real rate, a fixed neutral rate `r*`, linearity, fiscal equals demand, cost-push as an inflation
+  impulse, abstract periods, no lower bound on the rate, and that Taylor's and Okun's coefficients
+  are as the textbook accounts quote them (not checked here).
+- **Tested:** the code against fractions on a 71-case grid, including a case where `T` nearly
+  cancels and runs that go subnormal; the eigenvalues against 50-digit decimals; the closed forms
+  against iteration; **four planted mistakes** (no policy lag, no inflation inertia, a monetary shock
+  one period early, a wrong sign in the gap recurrence) that the test helper must reject; the stability
+  edge, refused exactly and accepted one float step inside; the checks on hand-made faults.
+- **Observed**, on one machine: at the defaults the IS check reads 0.029 and the Phillips check 0.026
+  against a limit of 2; over the whole grid the worst were 0.067 and 0.056.
+- **Limits.** A fixed `r*`, no lower bound on the rate, backward expectations, no cycles of its own,
+  unstable sets refused rather than shown, illustrative output.
+
+### 13.9 Checkpoints (answers to yourself first)
+1. In one sentence each: what do the IS curve, the Phillips curve and the Taylor rule say?
+2. Why does the response to a rate change arrive one period late, and which line of the model is
+   responsible?
+3. State the Taylor principle in this model, and in a nominal-rate version of it.
+4. Why does the model refuse `φ_π = 2` at the defaults, and what would the page have to do to show it?
+5. A friend says the permanent inflation gap after a permanent demand shift is the Barro-Gordon bias.
+   What is different about the cause?
+6. Which check compares the code with a model equation, which with an exact identity, and which is
+   information only?
+
+### 13.10 Exercises (no solutions printed: send me your working)
+**Exercise N1: by hand [IB Maths].** With the defaults but a one-off demand shock of +2 at period 3
+(`ρ = 0`), compute `x`, `π̃`, `r̃` and `ũ` for periods 3 to 6 from the four equations. Compare with the
+page.
+
+**Exercise N2: the edge [IB Maths].** Set `φ_x = 0`. For which `φ_π` is `q = 0` (inflation returns in one
+step), and for which is `q = −1`? Try the value just below and just above on the page.
+
+**Exercise N3: the steady state [IB Econ + IB Maths].** Derive `π̃*` and `r̃*` for a permanent demand
+shift `D_p` and a permanent monetary shift `M_p` from `x = 0`. What `M_p` removes the inflation gap, and
+what does that say about what the central bank would have to know?
+
+**Exercise N4: Okun [IB Econ].** With `β = 3` and then `β = 2`, how much unemployment does a 2-point
+output gap mean? What does the difference tell you about trusting `β` from a textbook?
+
+**Exercise N5: stagflation and policy [IB Econ].** Add a one-off cost-push shock of +2 at period 5.
+Describe `π̃`, `x`, `r̃` and `ũ`. Then raise `φ_π` towards 1.5: what happens to the output loss and to
+how fast inflation returns? Which refusal do you meet if you go past 2?
+
+**Exercise N6 (coding): break it on purpose.** In a scratch copy (do not commit), change the lag in
+`gap_components` for the monetary kind, or the sign of the cost-push term. Run
+`uv run pytest tests/economy/test_nk3.py tests/economy/test_nk3_checks.py -q`. Which tests fail, and
+would the page's checks notice?
+
+| Session | Read | Do | You're ready to move on when you can… |
+|---|---|---|---|
+| 1 | 13.1-13.3 | Checkpoints 13.A-13.B, Exercise N1 | reproduce the table of `x`, `π̃`, `r̃`, `ũ` for any defaults |
+| 2 | 13.4-13.6 | Checkpoints 13.C-13.D, Exercises N2-N5 | explain overshooting, the triangle and the steady-state gap |
+| 3 | 13.7-13.8 | Checkpoints 1-6 of 13.9, Exercise N6 | say which claims are proved, assumed, tested or observed |
 
 ---
 

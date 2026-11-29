@@ -1,6 +1,6 @@
 # Roadmap 3.3 plan: the backward-looking three-equation New Keynesian model with Okun's law
 
-Status: **planned, reviewed (3 reviewers)** (2026-11-29; review record at the end; branch `claude/phase3-3-3-nk`, stacked on 3.2; written with the
+Status: **built** (2026-11-29: slices 1-5 on branch `claude/phase3-3-3-nk`; planned and reviewed first, 3 reviewers; review record at the end; stacked on 3.2; written with the
 phase plan `docs/plans/ROADMAP_3_PHASE_PLAN.md`, the recommended answer taken at every fork, each
 marked "Fork" below). It touches the scientific core, so it gets 3 `reviewer`s (angles a, b, c
 of the autopilot skill, step 3) before any slice is built. The 3.1 and 3.2 lessons are built in:
