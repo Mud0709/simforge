@@ -2367,10 +2367,10 @@ cumulative sums add `γ_H Σ|y_j|`; SR uses the first-order quotient bound (High
 | I4 on every window; D5: SR = 1/κ in `Fraction` where defined at the defaults, the float SR within its bound, `null` with a reason for permanent demand and fiscal; asymptotic half-life formula, `null` at `r = 0` and when `r` rounds to 1 | `test_nk3_irf.py` | Proved identity, boundary cases |
 | Schema: defaults, the 11 ids equal the library's, non-finite and unknown values refused and named, persistence only with persistent presets and under its cap (0.95, cost-push 0.9), whole horizon in [2, 400], strict types | `test_nk3_irf_schemas.py` | Contract |
 | HTTP 422 for every refusal above and unstable sets (3.3's message); one ulp inside the boundary accepted; body cap | `test_nk3_irf_limits.py` | Contract |
-| The response at the defaults matches the references; saved run rebuilds and replays "identical"; every summary field has one finite rule, lags exact; a changed lag is "differs"; a bad stored summary is a verdict; `economy.nk3` unchanged; info and library endpoints | `test_nk3_irf_api.py`, `test_registry.py` | Contract |
+| The response at the defaults matches the references; saved run rebuilds and replays "identical"; the response echoes `persistence` as sent (null when omitted); every summary field has one finite rule, lags exact; a changed lag is "differs"; a bad stored summary is a verdict; `economy.nk3` unchanged; info and library endpoints | `test_nk3_irf_api.py`, `test_registry.py` | Contract |
 | Golden digest of one run (pinned per version) | `test_golden_digests.py` with `golden_runs.json` | Regression |
-| The panel: presets from the library grouped by kind, persistence only for persistent presets, client-side bounds, the request body, the 422 alert, four charts against the zero baseline, the metrics table, the asymptotic label, SR "1/κ = …, proved for this preset" only where D5 applies, the fiscal note, checks, equations, CSV | `Nk3ImpulsePanel.test.tsx`, `tables.test.ts` | Component tests with a mocked server |
-| In the browser against the real API: the picker, SR = 2 for monetary presets, the lag-0 and lag-1 values, a `null` SR for permanent demand, the CSV; stored fields equal the comparison's | `e2e/nk3-irf.spec.ts`, `e2e/stored-fields.spec.ts` | End to end |
+| The panel: presets from the library grouped by kind, persistence only for persistent presets, client-side bounds, the request body, the 422 alert, four charts against the zero baseline, the metrics table, the asymptotic label, SR "1/κ = …, proved for this preset" only where D5 applies, the fiscal note, checks, equations, CSV; a stored IRF run reopened from `?run=` into the form and the panel | `Nk3ImpulsePanel.test.tsx`, `Nk3Lab.test.tsx`, `tables.test.ts` | Component tests with a mocked server |
+| In the browser against the real API: the picker, SR = 2 for two monetary presets (one-off and persistent), the lag-0 and lag-1 values, a `null` SR for permanent demand, the CSV; stored fields equal the comparison's | `e2e/nk3-irf.spec.ts`, `e2e/stored-fields.spec.ts` | End to end |
 
 On 2026-11-29 the focused backend run gave `test_nk3_irf.py` 642, `test_nk3_irf_schemas.py` 91,
 `test_nk3_irf_api.py` 59 and `test_nk3_irf_limits.py` 124 passed, 0 failed. `Nk3ImpulsePanel.test.tsx`
@@ -2386,7 +2386,7 @@ series' largest bound; `cumulative` `2(ΣE_j + γ_H Σ|y_j|)`; `asymptotic_half_
 `sacrifice_ratio` first-order quotient bounds.
 
 ### Observed (2026-11-29, one machine, defaults `a = 1`, `κ = 0.5`, `φ_π = φ_x = 0.5`, `β = 2`, H = 40)
-- SR is defined for **9** presets and equals `1/κ = 2` (to within 2 ulps) for **8**: one-off and
+- SR is defined for **9** presets and equals `1/κ = 2` (within its rounding bound; the furthest, `monetary.permanent`, is 3 ulps below 2) for **8**: one-off and
   persistent demand and fiscal, all three monetary, one-off cost-push. Persistent cost-push gives
   about 2.38; permanent demand and fiscal give `null` ("inflation is still rising at the horizon:
   no trough"), their `π̃_∞ = 2`, `r̃_∞ = 1`.

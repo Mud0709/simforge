@@ -191,6 +191,9 @@ def test_the_profile_sets_the_shocks_persistence(
 ) -> None:
     body = post(client, study_payload(DEFAULT, preset, persistence))
     assert body["shock"]["profile"]["persistence"] == rho
+    # The response echoes the request's persistence as sent (null when the preset's own or the
+    # default rho was used), so the stored inputs and the comparison's fields agree.
+    assert body["persistence"] == persistence
 
 
 # --- Values against the independent references ---------------------------------------------
