@@ -50,6 +50,11 @@ done locally / committed / pushed / PR open / merged distinct; open decisions li
 After a merge the learning handoff becomes a `DRAFT` entry in `docs/LEARNING_LOG.md` (the
 autopilot's first tick after a merge writes it); only the author removes the tag.
 
+## Local sessions (the author's Mac)
+If `~/Brain/Machine/` exists, this session runs locally: read `docs/LOCAL_PAIRING.md` first. The
+repository stays the source of truth; the Obsidian vault at `~/Brain` only gets a short
+session note, a daily activity line and findings. Cloud sessions skip this.
+
 ## Keeping cost down without cutting corners
 - **Token waste:** re-reading conversations or whole documents, restating what a document holds,
   long reports, repeated status checks. Use the brief and handoff; search, open only the section.

@@ -44,3 +44,7 @@ frontend/test-results/
 
 # Obsidian vault settings (the author opens the repository as a vault)
 .obsidian/
+
+# Personal Claude Code settings (scripts/connect_vault.py writes the vault rules here)
+.claude/settings.local.json
+CLAUDE.local.md
