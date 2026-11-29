@@ -2490,7 +2490,7 @@
           },
           "phi_pi": {
             "default": 0.5,
-            "description": "\u03c6_\u03c0: real-rate response to the inflation gap (0.5, the real-rate form of Taylor's 1993 coefficient 1.5; borrowed, not calibrated).",
+            "description": "\u03c6_\u03c0: real-rate response to the inflation gap (0.5, the real-rate form of Taylor's 1993 coefficient 1.5, from standard textbook accounts, not verified; borrowed, not calibrated).",
             "maximum": 5.0,
             "minimum": 0.01,
             "title": "Phi Pi",
@@ -2498,7 +2498,7 @@
           },
           "phi_x": {
             "default": 0.5,
-            "description": "\u03c6_x: real-rate response to the output gap (0.5, Taylor's 1993 value; borrowed, not calibrated).",
+            "description": "\u03c6_x: real-rate response to the output gap (0.5, Taylor's 1993 value as given in standard textbook accounts, not verified; borrowed, not calibrated).",
             "maximum": 5.0,
             "minimum": 0.0,
             "title": "Phi X",

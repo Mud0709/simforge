@@ -1549,13 +1549,13 @@ export interface components {
       kappa?: number;
       /**
        * Phi Pi
-       * @description φ_π: real-rate response to the inflation gap (0.5, the real-rate form of Taylor's 1993 coefficient 1.5; borrowed, not calibrated).
+       * @description φ_π: real-rate response to the inflation gap (0.5, the real-rate form of Taylor's 1993 coefficient 1.5, from standard textbook accounts, not verified; borrowed, not calibrated).
        * @default 0.5
        */
       phi_pi?: number;
       /**
        * Phi X
-       * @description φ_x: real-rate response to the output gap (0.5, Taylor's 1993 value; borrowed, not calibrated).
+       * @description φ_x: real-rate response to the output gap (0.5, Taylor's 1993 value as given in standard textbook accounts, not verified; borrowed, not calibrated).
        * @default 0.5
        */
       phi_x?: number;

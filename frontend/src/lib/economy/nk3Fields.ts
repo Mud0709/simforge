@@ -12,11 +12,13 @@ export const NK3_FIELDS = [
 ] as const satisfies readonly NumericFieldSpec[];
 
 // The shock kinds, count and bounds are AD-AS's (plan D3); only the size unit differs, since
-// the shifts and the cost-push term are in this model's illustrative units.
+// the size is in log points (demand, fiscal) or percentage points (monetary, cost-push).
 export const NK3_MAX_SHOCKS = AD_AS_MAX_SHOCKS;
 export const NK3_SHOCK_KINDS = AD_AS_SHOCK_KINDS;
 export const NK3_SHOCK_FIELDS: NumericFieldSpec[] = AD_AS_SHOCK_FIELDS.map((f) =>
-  f.name === "size" ? { ...f, unit: "model units" } : f,
+  f.name === "size"
+    ? { ...f, unit: "log points (demand, fiscal) or percentage points (monetary, cost-push)" }
+    : f,
 );
 
 /** The default shock: a +1 demand shift from period 5 that fades (persistence 0.8). */

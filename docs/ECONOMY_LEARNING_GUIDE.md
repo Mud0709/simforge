@@ -1236,8 +1236,8 @@ running the code and matching the hand arithmetic:
 Read the story: the bank hits hard in period 5, which kills most of the demand boom in period 6
 (`x = 0.05`) because the rate is still high; but the rate then falls with inflation lagging at 0.525,
 so period 7 demand springs back up (0.3525). The economy **overshoots** because of the lag. The
-bank is always steering by last period's picture. Inflation never falls in these rows because it
-only comes down once output is *below* potential for a while; at period 40 it is 0.012.
+bank is always steering by last period's picture. Inflation rises until output drops below potential (period 8), then starts to fall:
+it only comes down while output is *below* potential; at period 40 it is 0.012.
 
 ### 13.3 Why `φ_π > 0` is the Taylor principle here **[IB Econ]**
 Taylor's rule is usually written for the **nominal** interest rate `i`. The principle says the bank

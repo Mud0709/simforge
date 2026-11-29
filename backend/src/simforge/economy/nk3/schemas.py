@@ -46,14 +46,15 @@ class Nk3Parameters(StrictModel):
         ge=0.01,
         le=5.0,
         description="φ_π: real-rate response to the inflation gap (0.5, the real-rate form of "
-        "Taylor's 1993 coefficient 1.5; borrowed, not calibrated).",
+        "Taylor's 1993 coefficient 1.5, from standard textbook accounts, not verified; borrowed, "
+        "not calibrated).",
     )
     phi_x: float = Field(
         default=0.5,
         ge=0.0,
         le=5.0,
-        description="φ_x: real-rate response to the output gap (0.5, Taylor's 1993 value; "
-        "borrowed, not calibrated).",
+        description="φ_x: real-rate response to the output gap (0.5, Taylor's 1993 value as given "
+        "in standard textbook accounts, not verified; borrowed, not calibrated).",
     )
     beta: float = Field(
         default=2.0,

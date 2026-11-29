@@ -313,7 +313,7 @@ D11: `frontend/src/app/economy/nk3/page.tsx`, `components/Nk3Lab.tsx`, `componen
   stored-fields case; the CSV has `name [unit]` headers? (5) `scripts/check.sh --e2e` passes in full?
 
 ### Slice 5: docs, guide, brief and close-out (routine: `builder`)
-`SCIENTIFIC_VALIDATION.md` section `economy.nk3` v1.0.0 (proved R1-R6; tested; observed;
+`SCIENTIFIC_VALIDATION.md` section `economy.nk3` v1.0.0 (proved R1-R8, R7-R8 on paper and in fractions; tested; observed;
 assumptions apart; thresholds; limitations: fixed r*, no lower bound, backward expectations,
 abstract periods); `ARCHITECTURE.md` decision 26 and the API table; `README.md` endpoint;
 `ROADMAP.md` 3.3 ✅ with this plan's path; `docs/ECONOMY_LEARNING_GUIDE.md` Part 13 (about 250

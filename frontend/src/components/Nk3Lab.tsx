@@ -169,7 +169,8 @@ export function Nk3Lab() {
         showErrors={touched}
       />
       <p className="note">
-        Illustrative model units, not a real economy. A shock is present from its start period; its
+        Illustrative model, not a real economy: sizes are in log points (demand, fiscal) or
+        percentage points (monetary, cost-push). A shock is present from its start period; its
         persistence ρ is the share still present next period (1 = permanent, 0 = one-off).
       </p>
       <p className="note">
