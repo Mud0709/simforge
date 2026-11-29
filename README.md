@@ -72,6 +72,13 @@ an observed peak check) are listed in a checks table inside the sweep panel itse
 (`ResonanceSweepPanel.tsx`), not in the Workspace Validation section. A work budget and a cycle limit refuse
 sweeps that would run too long, naming what to change.
 
+**Animation** (the three projectile and oscillator pages, below the charts after a run). Play,
+pause, step and scrub through the run: a marker moves along the flight or the spring, beside a
+hollow marker for the exact (or drag-free) reference. Each frame shows one *computed* sample, held
+until the next one (no frame between samples is invented). The playback rate is shown, "real time"
+is labelled approximate, an under-resolved spring run is warned about, and Play is switched off
+when the device asks for reduced motion (the slider and step buttons still work).
+
 **Integrator convergence study** (`/physics/projectile/integrators`). Forward Euler, classical
 RK4 and velocity Verlet, written from scratch, solve the same problem over a range of fixed
 time steps. A log-log plot shows the error falling as hᵖ. Orders are fitted only over step
