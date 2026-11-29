@@ -55,6 +55,6 @@ For scale: on 2026-10-24 a short reply in this session moved the 7-day window by
 Roadmap 2.6 (Animation): planned, built, reviewed and fixed in one chat session on 2026-11-28
 (branch claude/project-thread-onns1h, draft PR #31; the author authorised the night's work and
 paused this task until #31 merges). Phase 2 is complete when #31 merges. Next tick after the
-merge: merge origin/main into the working branch, then the learning-log draft for PR #28 and
-#31 together (step 2.4b). Phase 3 is not an authorised phase for the autopilot yet (another
-chat thread plans it in PR #30): after the drafts, stop and ask the author.
+merge: merge origin/main into the working branch, then the learning-log draft for PR #28-#31
+together (step 2.4b). Phase 3 is not an authorised phase for the autopilot yet (its plan
+and 3.1 were merged in PR #30 by another chat thread): after the drafts, stop and ask the author.

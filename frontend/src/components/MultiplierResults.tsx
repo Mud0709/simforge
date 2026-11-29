@@ -1,0 +1,190 @@
+"use client";
+
+import type { Data } from "plotly.js";
+import { memo, useMemo } from "react";
+
+import type { ModelResponse, MultiplierResponse } from "@/lib/api/client";
+import { formatSig } from "@/lib/format";
+import { overlayFor, referenceTraces } from "@/lib/reference/overlay";
+import { AssumptionsList } from "./AssumptionsList";
+import { ChecksTable } from "./ChecksTable";
+import { CsvDownloads } from "./CsvDownloads";
+import { EquationsList } from "./EquationsList";
+import { IllustrativeNote } from "./IllustrativeNote";
+import { PlotlyChart } from "./PlotlyChart";
+
+const BASELINE = "#64748b";
+const SCENARIO = "#ea580c";
+const DEVIATION = "#2563eb";
+
+type Props = { result: MultiplierResponse };
+
+function MultiplierChartsView({
+  result,
+  reference = null,
+}: Props & { reference?: ModelResponse | null }) {
+  const { periods, baseline, scenario, deviation, rounds } = result;
+  const longRun = result.summary.long_run_deviation;
+  const overlay = useMemo(() => overlayFor(reference, "economy.multiplier"), [reference]);
+  const both = (key: "output" | "budget_balance"): Data[] => [
+    { x: periods, y: baseline[key], name: "Baseline", mode: "lines", line: { color: BASELINE } },
+    { x: periods, y: scenario[key], name: "Scenario", mode: "lines", line: { color: SCENARIO } },
+  ];
+
+  const output = useMemo<Data[]>(
+    () => [...referenceTraces(overlay.output), ...both("output")],
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [result, overlay],
+  );
+  const deviationTraces = useMemo<Data[]>(
+    () => [
+      ...referenceTraces(overlay.deviation),
+      { x: periods, y: deviation, name: "ΔY", mode: "lines", line: { color: DEVIATION } },
+      ...(longRun === null
+        ? []
+        : [
+            {
+              x: [periods[0] ?? 0, periods[periods.length - 1] ?? 0],
+              y: [longRun, longRun],
+              name: "ΔY* (long run)",
+              mode: "lines" as const,
+              line: { color: DEVIATION, dash: "dash" as const, width: 1.5 },
+            },
+          ]),
+    ],
+    [periods, deviation, longRun, overlay],
+  );
+  const budget = useMemo<Data[]>(
+    () => [...referenceTraces(overlay.budget_balance), ...both("budget_balance")],
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [result, overlay],
+  );
+  const bars = useMemo<Data[]>(
+    () => [
+      {
+        type: "bar",
+        x: rounds.map((_, j) => j),
+        y: rounds,
+        name: "Round",
+        marker: { color: SCENARIO },
+      },
+    ],
+    [rounds],
+  );
+
+  const xaxis = { title: { text: "Period" } };
+  return (
+    <>
+      <div className="chart-grid">
+        <PlotlyChart
+          title="Output Y: baseline and scenario"
+          data={output}
+          height={300}
+          layout={{ xaxis, yaxis: { title: { text: "Y (model units per period)" } } }}
+        />
+        <PlotlyChart
+          title="Deviation ΔY from baseline"
+          data={deviationTraces}
+          height={300}
+          layout={{ xaxis, yaxis: { title: { text: "ΔY (model units per period)" } } }}
+        />
+        {rounds.length > 0 && (
+          <PlotlyChart
+            title="Rounds of spending"
+            data={bars}
+            height={300}
+            layout={{
+              xaxis: { title: { text: "Round j (0 = the first spending)" } },
+              yaxis: { title: { text: "Extra spending in round j (model units)" } },
+            }}
+          />
+        )}
+        <PlotlyChart
+          title="Budget balance"
+          data={budget}
+          height={300}
+          layout={{
+            xaxis,
+            yaxis: { title: { text: "τY + T − G (positive = surplus)" } },
+          }}
+        />
+      </div>
+      <p className="note">
+        Y is output (= income) per period. ΔY is the scenario minus the baseline; the dashed line is
+        its long-run value ΔY*, shown when a shock is permanent. The bars are the first shock&apos;s
+        rounds of spending, each the previous one times b.
+      </p>
+    </>
+  );
+}
+
+/** One summary line: a number as 6 significant figures, null as a dash. */
+function Stat({ label, id, value }: { label: string; id: string; value: number | null }) {
+  return (
+    <div>
+      <dt>{label}</dt>
+      <dd data-testid={`summary-${id}`}>{value === null ? "—" : formatSig(value)}</dd>
+    </div>
+  );
+}
+
+export function MultiplierSummary({ result }: Props) {
+  const s = result.summary;
+  return (
+    <>
+      <IllustrativeNote note={result.illustrative_note} />
+      <dl className="stats">
+        <Stat label="Multiplier k = 1/(1 − b), formula" id="multiplier" value={s.multiplier} />
+        <Stat
+          label="Tax multiplier −c/(1 − b), formula"
+          id="tax-multiplier"
+          value={s.tax_multiplier}
+        />
+        <Stat
+          label="Long-run ΔY* (permanent shocks), formula"
+          id="long-run"
+          value={s.long_run_deviation}
+        />
+        <Stat label="Impact multiplier, first shock" id="impact" value={s.impact_multiplier} />
+        <Stat
+          label="Cumulative multiplier ΣΔY/ΣΔG"
+          id="cumulative"
+          value={s.cumulative_multiplier}
+        />
+        <Stat label="Final ΔY at the horizon, numerical" id="final" value={s.final_deviation} />
+      </dl>
+      <p className="note">
+        Baseline output Y* = {formatSig(result.steady_state_output)} model units per period. The
+        multiplier and ΔY* are closed forms of the inputs; the rest come from the period-by-period
+        recurrence.
+      </p>
+      <CsvDownloads response={result} />
+    </>
+  );
+}
+
+export function MultiplierAssumptions({ result }: Props) {
+  return (
+    <>
+      <EquationsList equations={result.equations} />
+      <AssumptionsList assumptions={result.assumptions} />
+      <h3>How it is computed</h3>
+      <p className="note">{result.method_note}</p>
+    </>
+  );
+}
+
+export function MultiplierValidation({ result }: Props) {
+  return (
+    <>
+      <ChecksTable checks={result.checks} />
+      <p className="note">
+        These checks describe this run only. The mathematical guarantees are proved in
+        SCIENTIFIC_VALIDATION.md and tested separately.
+      </p>
+    </>
+  );
+}
+
+/** Memoised: the charts redraw only when the result changes, not on every keystroke. */
+export const MultiplierCharts = memo(MultiplierChartsView);

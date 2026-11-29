@@ -107,6 +107,24 @@ CASES: list[tuple[str, str, dict[str, Any], bytes | None]] = [
         },
         None,
     ),
+    (
+        "economy.multiplier",
+        "/api/v1/economy/multiplier/simulate",
+        {
+            "shocks": [
+                {
+                    "kind": "government_spending",
+                    "profile": {"size": 10.0, "start_period": 5, "persistence": 1.0},
+                },
+                {
+                    "kind": "lump_sum_tax",
+                    "profile": {"size": -5.0, "start_period": 3, "persistence": 0.5},
+                },
+            ],
+            "horizon": 40,
+        },
+        None,
+    ),
 ]
 
 

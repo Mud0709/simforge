@@ -7,6 +7,7 @@
 import type {
   AngleSweepResponse,
   IntegratorStudyResponse,
+  MultiplierResponse,
   OscillatorIntegratorResponse,
   OscillatorResponse,
   ProfileResponse,
@@ -263,6 +264,38 @@ export function solowTables(r: SolowResponse): Table[] {
   return [{ name: "paths", label: "baseline and scenario paths", columns }];
 }
 
+const MULTIPLIER_SERIES = [
+  "output",
+  "consumption",
+  "investment",
+  "government_spending",
+  "net_exports",
+  "tax_revenue",
+  "budget_balance",
+] as const;
+
+export function multiplierTables(r: MultiplierResponse): Table[] {
+  const u = r.units;
+  const columns: Column[] = [col("period", r.periods, u, "start_period")];
+  for (const path of ["baseline", "scenario"] as const) {
+    for (const key of MULTIPLIER_SERIES) columns.push(col(`${path}_${key}`, r[path][key], u, key));
+  }
+  columns.push(col("deviation", r.deviation, u, "output"));
+  columns.push(col("budget_deviation", r.budget_deviation, u, "budget_balance"));
+  const tables: Table[] = [{ name: "paths", label: "baseline and scenario paths", columns }];
+  if (r.rounds.length > 0) {
+    tables.push({
+      name: "rounds",
+      label: "rounds of spending",
+      columns: [
+        { name: "round", values: r.rounds.map((_, j) => j) },
+        col("amount", r.rounds, u, "output"),
+      ],
+    });
+  }
+  return tables;
+}
+
 /** Per-column statistics only. Never the file's rows: no preview, examples or top values. */
 export function profileTables(r: ProfileResponse): Table[] {
   const cs = r.columns;
@@ -316,6 +349,7 @@ export type ExportableResponse =
   | OscillatorIntegratorResponse
   | ResonanceSweepResponse
   | SolowResponse
+  | MultiplierResponse
   | ProfileResponse;
 
 /** The CSV tables for any model's response, chosen by its model id ([] if unknown). */
@@ -339,6 +373,8 @@ export function exportTables(response: ExportableResponse): Table[] {
       return resonanceSweepTables(response as ResonanceSweepResponse);
     case "economy.solow":
       return solowTables(response as SolowResponse);
+    case "economy.multiplier":
+      return multiplierTables(response as MultiplierResponse);
     case "quant.dataset_profile":
       return profileTables(response as ProfileResponse);
     default:

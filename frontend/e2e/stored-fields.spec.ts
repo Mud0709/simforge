@@ -172,6 +172,33 @@ const CASES: [string, string, Record<string, unknown>][] = [
       n_frequencies: 7,
     },
   ],
+  [
+    // Roadmap 3.1: the multiplier. b = c(1 - tau) - m = 0.77 x 0.77 - 0.09 = 0.5029 >= 0, and a
+    // lump-sum tax shock is present, so the cumulative multiplier (spending shocks only) is null.
+    // The shocks stay a list (flatten keeps lists) and the long-run deviation is a number.
+    "economy.multiplier (spending and tax shocks: null cumulative multiplier)",
+    "/economy/multiplier/simulate",
+    {
+      parameters: {
+        mpc: 0.77,
+        tax_rate: 0.23,
+        import_propensity: 0.09,
+        autonomous_consumption: 53,
+        investment: 141,
+        government_spending: 187,
+        exports: 6,
+        lump_sum_tax: 4,
+      },
+      shocks: [
+        {
+          kind: "government_spending",
+          profile: { size: 7.3, start_period: 4, persistence: 1 },
+        },
+        { kind: "lump_sum_tax", profile: { size: -2.1, start_period: 9, persistence: 0.6 } },
+      ],
+      horizon: 37,
+    },
+  ],
 ];
 
 for (const [name, path, body] of CASES) {
