@@ -16,6 +16,8 @@ from simforge.economy.nk3 import simulation as sim
 from simforge.economy.nk3_irf import library
 from simforge.economy.shocks import FloatArray
 
+_U = 2.0**-53  # unit roundoff (Higham 2002, section 2.2)
+
 
 @dataclass(frozen=True)
 class Irf:
@@ -100,8 +102,13 @@ def sacrifice_ratio(
     q = p + 1 + int(np.argmin(pi[p + 1 :]))
     num = -float(np.sum(x[p + 1 : q + 1]))
     den = float(pi[p] - pi[q])
-    num_bound = float(np.sum(x_bound[p + 1 : q + 1]))
-    den_bound = float(pi_bound[p] + pi_bound[q])
+    # The per-lag bounds, plus the roundings of this function's own sum (q - p - 1 additions)
+    # and subtraction (one rounding), as in the plan's quotient bound.
+    k = q - p
+    num_bound = float(np.sum(x_bound[p + 1 : q + 1])) + k * _U / (1 - k * _U) * float(
+        np.sum(np.abs(x[p + 1 : q + 1]))
+    )
+    den_bound = float(pi_bound[p] + pi_bound[q]) + _U * abs(float(pi[p] - pi[q]))
     if not (num > 2.0 * num_bound and den > 2.0 * den_bound):
         return SacrificeRatio(
             None,

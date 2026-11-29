@@ -50,9 +50,11 @@ its owning slice, edit the decision; after that slice, edit the slice.
     ½|y_{j*} − y_∞| holds for every k up to H − 1. It is `null` with a reason when the horizon
     ends first, or when the peak deviation is 0.
     - It is reported as the number of lags after the peak, j − j*, and labelled "measured within
-      the horizon". The asymptotic property ln 2 / (−ln r) with r = max(ρ(A), ρ_shock) is reported
+      the horizon". The asymptotic property ln 2 / (−ln r) with r = max(ρ(A), ρ_shock) (r = ρ(A) for a permanent shock, the rate at which
+      the deviation from the new steady state decays) is reported
       beside it, labelled "asymptotic decay rate, a property of the parameters" (as in 3.2's
-      half-life label); it is `null` when r = 0.
+      half-life label); it is `null` when r = 0, or when the float r rounds to 1 next to the
+      stability boundary.
   - **Cumulative response:** Σ_{j=0}^{H−1} y_j, in unit-periods, labelled "within the horizon".
     For x it is the cumulative output gap.
   - **Sacrifice ratio** (one number per run), over the disinflation episode:

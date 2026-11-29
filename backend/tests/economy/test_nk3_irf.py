@@ -1068,3 +1068,13 @@ def test_asymptotic_half_life_of_a_permanent_shock_uses_the_spectral_radius(pres
     got = study.asymptotic_half_life(economy(DEFAULT), preset, None)
     assert got is not None
     assert abs(got - ref) <= asymptotic_tol(ref, float(r), eigen_tol(DEFAULT))
+
+
+def test_asymptotic_half_life_is_null_when_r_rounds_to_one_at_the_boundary() -> None:
+    # One ulp inside the stability boundary kappa a phi_pi < 2 (1 - a phi_x) at a = 1,
+    # kappa = 0.5, phi_x = 0.5 (so phi_pi < 2): exactly stable, but the float spectral radius
+    # rounds to 1, and ln 2 / (-ln r) cannot be stated (study.py's r >= 1 branch).
+    e = sim.Nk3Economy(a=1.0, kappa=0.5, phi_pi=math.nextafter(2.0, 0.0), phi_x=0.5, beta=2.0)
+    assert sim.is_stable_exact(e)
+    assert max(abs(v) for v in sim.eigenvalues(e)) >= 1.0  # precondition: rounds to 1
+    assert study.asymptotic_half_life(e, "demand.one_off") is None
