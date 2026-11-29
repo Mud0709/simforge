@@ -17,6 +17,7 @@ import {
 } from "@/lib/oscillator/fields";
 import { SOLVER_FIELDS, SOLVER_METHODS } from "@/lib/projectile/fields";
 import { NumberField } from "./NumberField";
+import { OscillatorScene } from "./animation/OscillatorScene";
 import {
   OscillatorAssumptions,
   OscillatorCharts,
@@ -185,7 +186,19 @@ export function OscillatorLab() {
           )
         }
         visualisation={
-          result && <OscillatorCharts result={result} reference={referenceRun.response} />
+          result && (
+            <>
+              <OscillatorCharts result={result} reference={referenceRun.response} />
+              <h3>Animation</h3>
+              <OscillatorScene
+                key={result.metadata.run_id}
+                t={result.series.t}
+                x={result.series.x}
+                xExact={result.series.x_exact}
+                cycles={result.diagnostics.cycles}
+              />
+            </>
+          )
         }
         results={result && <OscillatorSummary result={result} />}
         assumptions={result && <OscillatorAssumptions result={result} />}

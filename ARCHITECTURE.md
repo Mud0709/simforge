@@ -530,6 +530,33 @@ Plan and decisions D1-D14: `docs/plans/ROADMAP_2_5_PLAN.md`; model
   `/physics/oscillator`; `AngleSweepPanel`'s `SweepPanel` was not generalised to any swept
   variable (a D13 deviation). No cross-model overlay (decision 17).
 
+### 23. The animation plays back computed samples; the player is shared inside the Physics lab (roadmap 2.6)
+Plan and decisions D1-D12: `docs/plans/ROADMAP_2_6_PLAN.md`; code in
+`frontend/src/lib/animation/timeline.ts` and `frontend/src/components/animation/`. No backend,
+schema, stored-run or API-contract change: the browser only selects and draws the series the API
+already returns.
+
+- **Sample-and-hold, no interpolation (D3).** A frame at model time τ shows sample *i*, the
+  largest *i* with tᵢ ≤ τ (binary search), labelled as numerical solver output. Nothing between
+  two samples is drawn, so no frame can be mistaken for an exact or computed position it is not.
+  Frames may skip samples at high rates (each shown frame is still a sample); the density of the
+  series is not changed (a field for `n_samples` was left for the author).
+- **Shared inside one lab (D4).** A timeline module, one player and two scenes serve three pages
+  of two model families (linear and quadratic projectile, oscillator). `CLAUDE.md` asks for real
+  models from at least two labs before a shared abstraction; as in decision 21 for the sweep
+  driver (2.5), this is read as lab-internal sharing, outside that rule, with Phase 4 collisions
+  and orbits as the planned next users. If the author reads the rule strictly, the player stays
+  local to each page until then (an open note in the plan).
+- **An anchored clock (D6).** On Play (and on a rate change or scrub) the player stores
+  (wall₀, τ₀); each frame τ = min(τ₀ + r(now − wall₀), t_end). No summed frame times, so no drift;
+  the end is hit exactly by clamping; at t_end it stops (no loop). The clock and the media query
+  are injected into `AnimationPlayer`, so tests drive it by hand. React state holds only the
+  sample index.
+- **Display choices are labelled.** The 1-2-5 rate list, the 8-samples-per-period warning and the
+  assumed 60 Hz frame rate are display decisions, not model results (`SCIENTIFIC_VALIDATION.md`,
+  "Animation"). `prefers-reduced-motion` disables Play without removing any content; nothing
+  autoplays.
+
 ### 24. Shocks and equations are data in the response; deviations have their own recurrence (roadmap 3.1)
 (23 is taken by 2.6 Animation, PR #31 on another branch.) Plan and decisions D1-D10:
 `docs/plans/ROADMAP_3_1_PLAN.md`; model `economy.multiplier` v1.0.0 in `economy/multiplier/`.
