@@ -713,6 +713,25 @@ is in `CLAUDE.md`).
 - 365-374: Out of scope / Not done
 - 375-381: Genuine stops found
 
+## `docs/plans/ROADMAP_3_3_PLAN.md` (366 lines)
+- 11-22: Scope
+- 23-61: Before deciding
+- 62-142: Decisions
+- 143-153: Decisions for the author
+- 154-180: Reference formulas (derived on paper in slice 1; checked by the reviewers)
+- 181-204: Tolerances (floats against exact rationals; fixed before results are seen)
+- 205-211: Seams
+- 212-336: Slices (test-first with `tdd`)
+  - 220-249: Slice 1: the engine (risky: scientific core; `test-writer-risky`, `builder-risky`, 1 `reviewer`)
+  - 250-270: Slice 2: equations, schemas, model, checks and the stability refusal (risky: checks, tolerances, limits; `test-writer-risky`, `builder-risky`, 1 `reviewer`)
+  - 271-292: Slice 3: API, registry and contract (risky: inputs and limits; `builder-risky`, `/security-review`)
+  - 293-314: Slice 4: the page (routine: `test-writer`, `builder`)
+  - 315-336: Slice 5: docs, guide, brief and close-out (routine: `builder`)
+- 337-345: Risks
+- 346-350: Out of scope / Not done
+- 351-356: Genuine stops found
+- 357-366: Review record
+
 ## `docs/plans/TRACK_A_A2_PLAN.md` (503 lines)
 - 15-27: Slice status
 - 28-42: Scope
