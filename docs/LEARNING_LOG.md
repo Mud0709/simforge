@@ -14,6 +14,25 @@ maps each to its new hash. GitHub PR pages keep the old hashes.
 
 ---
 
+## Roadmap 2.5 to 3.2: sweeps, the animation player, the multiplier and AD-AS (DRAFT, awaiting the author)
+- **Merged:** PR #28 (2026-11-29, step 2.5, generic sweeps, 56 files), PR #29 (local-session vault
+  pairing, docs only), PR #30 (step 3.1, the Keynesian multiplier, 47 files), PR #31 (step 2.6,
+  animation; Phase 2 complete, 24 files) and PR #32 (step 3.2, AD-AS, 44 files). PR #28 also carried the A2 park.
+- **What it does:** 2.5 adds a generic parameter sweep with a run budget; 2.6 adds a player that
+  replays a run's computed samples on the three physics pages; 3.1 and 3.2 start the Economy
+  Lab with the multiplier and an aggregate demand and supply page (shock editor shared by both).
+  Guide parts: 22 (2.5), 23 (2.6), 11 (3.1) and 12 (3.2) in the learning guides.
+- **Key concepts:** sample-and-hold playback shows only computed samples, and too few samples per
+  period cause aliasing (the page warns below 8); a sweep is bounded by an explicit budget;
+  Economy models keep their own checks and replay tolerances like the Physics ones.
+- **Decisions and trade-offs:** 2.6 took the recommended options (one Physics-internal player,
+  `n_samples` not exposed, a keydown handler on the slider); 2.5 treated `numerics/` as exempt
+  from the "two labs" rule (open, in the handoff). Reviews found fixes in each step (2.6: 3 slice
+  and 4 whole-step fixes; 3.1 and 3.2: whole-step wording fixes).
+- **Revisit:** the 2.5 review leftovers (D9 note, SweepPanel, wall-clock tests); the briefs' demos
+  in a browser; the Next.js upgrade; whether Phase 3 is authorised for the autopilot.
+- **Next:** the author's call on Phase 3 authorisation; until then the autopilot has no step to start.
+
 ## Roadmap 2.4: the methods workbench (DRAFT, awaiting the author)
 - **Merged:** PR #27 (2026-11-20), the whole of step 2.4, planned and built in one chat session
   (5 slices; 64 files changed, about 8 700 lines added).

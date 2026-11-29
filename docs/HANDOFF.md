@@ -1,4 +1,4 @@
-Last updated: 2026-11-29, PR hygiene rules (git-resolved conflicts, no chat content in public PRs); main merged into the working branch
+Last updated: 2026-11-29, main merged into the branch; learning-log draft for PR #28-#32 written
 Working branch: claude/laughing-brahmagupta-50jkiy
 <!-- Overwrite after each meaningful task (skill simforge-status). Keep these headings: the
 start hook prints "Next action" and "Open decisions"; the fresh-session autopilot reads
@@ -19,7 +19,7 @@ Known red: none (the Next.js security notice still stops the first `next build`;
 - **2.5 review leftovers (not blocking):** D9 note (Δω > γ) not built; D13 SweepPanel not generalised (schedule or accept); two wall-clock budget tests fail under load (make deterministic?); clamp per-run evaluations to the remaining budget.
 - **2.5 plan, your call (not blocking):** D1/D5 treat `numerics/` and `physics/sweep_checks.py` as exempt from the "two labs" rule.
 - **A2 parked (2026-11-23):** resume by saying so (`git revert 60f4b1d` on its own branch). Not blocking.
-- **Learning-log drafts for PR #20, #23, #26 and #27:** read, edit or approve (remove the DRAFT tag). Not blocking.
+- **Learning-log drafts for PR #20, #23, #26, #27 and #28-#32 (the newest, "Roadmap 2.5 to 3.2"):** read, edit or approve (remove the DRAFT tag). Not blocking.
 - **Next.js 16.4.1 security notice:** upgrade in its own PR (recommended). Not blocking.
 - **Further time-stepping models on the workbench:** oscillator and quadratic-drag fixed-step studies (recommended: Phase 4). Not blocking.
 - Roadmap: "best angle against drag strength" and "drag-law comparison" are in the capability map but in no step (recommend: schedule them).
