@@ -1,5 +1,5 @@
 Last updated: 2026-11-29, roadmap 3.4 built (shock library and impulse responses)
-Working branch: feature/phase3-3-4-shock-library
+Working branch: autopilot/working
 <!-- Overwrite after each meaningful task (skill simforge-status). Keep these headings: the
 start hook prints "Next action" and "Open decisions"; the fresh-session autopilot reads
 "Working branch" from this file on main. Mark an open decision "(blocks: <unit>)" only if
@@ -27,6 +27,9 @@ Known red: none (the Next.js security notice still stops the first `next build`;
 - **3.3 notes still open:** Taylor/Okun defaults "from textbook accounts, not verified";
   `api/replay.py` `flatten` has no recursion-depth cap (low risk).
 - **Learning-log drafts** for PR #20, #23, #26, #27 and later merges: read, edit or approve.
+- **Agent setup (PR #34 and #35, merged):** the autopilot's branch is now `autopilot/working`; delete the old `claude/laughing-brahmagupta-50jkiy` branch when you like. Its next `git merge origin/main` may conflict on the STATE caps line.
+- **2.5 and 2.6 leftovers (not blocking):** the 2.6 choices (one shared Physics player, `n_samples` not on the forms, a keydown handler on the slider); the 2.5 D9 note, D13 SweepPanel, two wall-clock budget tests, and the "two labs" exemption for `numerics/`.
+- **A2 parked (2026-11-23):** resume by saying so (`git revert 60f4b1d` on its own branch).
 - **Next.js 16.4.1 security notice:** upgrade in its own PR (recommended). Not blocking.
 - Roadmap: "best angle against drag strength" and "drag-law comparison" are in no step.
 - Ruleset on `main` has no required checks; stale branches. Your clicks.
