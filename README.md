@@ -130,6 +130,11 @@ permanent demand shift. A parameter set whose policy rule would make the oscilla
 refused, with both sides of the stability condition. The page shows its equations and
 assumptions, the stability triangle, and labels every number as illustrative model output; each
 run reports its own checks.
+The **Impulse responses** panel on the same page picks one shock from a library of 11 (demand,
+fiscal, monetary and cost-push; one-off, persistent or permanent) and traces the response to a
+unit shock (`POST /api/v1/economy/nk3/impulse-responses/simulate`): its peak, half-life (measured
+and asymptotic), cumulative response, and the sacrifice ratio, which equals `1/κ` wherever the
+Phillips curve's telescoping argument applies.
 
 **Dataset profile** (`/quant/datasets`, the first Quant Research Lab feature). Upload a CSV
 file (UTF-8, at most 2 MiB and 50,000 rows) or use a bundled synthetic sample, and see what

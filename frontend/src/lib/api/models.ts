@@ -1,6 +1,7 @@
 import type {
   AdAsResponse,
   AngleSweepResponse,
+  ImpulseResponse,
   IntegratorStudyResponse,
   ModelResponse,
   MultiplierResponse,
@@ -29,6 +30,7 @@ export interface ResponseOf {
   "economy.multiplier": MultiplierResponse;
   "economy.ad_as": AdAsResponse;
   "economy.nk3": Nk3Response;
+  "economy.nk3.impulse_responses": ImpulseResponse;
   "quant.dataset_profile": ProfileResponse;
 }
 

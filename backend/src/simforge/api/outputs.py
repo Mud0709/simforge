@@ -14,7 +14,7 @@ from typing import Annotated, Any
 from pydantic import Discriminator, Field, Tag
 
 from simforge.api.rerun import DatasetSupply, prepare_rerun
-from simforge.api.routes.economy import AD_AS, MULTIPLIER, NK3, SOLOW
+from simforge.api.routes.economy import AD_AS, IRF, MULTIPLIER, NK3, SOLOW
 from simforge.api.routes.oscillator import (
     OSCILLATOR,
     OSCILLATOR_INTEGRATORS,
@@ -33,6 +33,7 @@ from simforge.core.schemas import StrictModel
 from simforge.economy.ad_as.schemas import AdAsResponse
 from simforge.economy.multiplier.schemas import MultiplierResponse
 from simforge.economy.nk3.schemas import Nk3Response
+from simforge.economy.nk3_irf.schemas import ImpulseResponse
 from simforge.economy.solow.schemas import SolowResponse
 from simforge.persistence.experiments import ExperimentRecord, ExperimentRepository
 from simforge.physics.oscillator.integrator_schemas import OscillatorIntegratorResponse
@@ -70,7 +71,8 @@ ModelResponse = Annotated[
     | Annotated[ResonanceSweepResponse, Tag(RESONANCE_SWEEP.info.id)]
     | Annotated[MultiplierResponse, Tag(MULTIPLIER.info.id)]
     | Annotated[AdAsResponse, Tag(AD_AS.info.id)]
-    | Annotated[Nk3Response, Tag(NK3.info.id)],
+    | Annotated[Nk3Response, Tag(NK3.info.id)]
+    | Annotated[ImpulseResponse, Tag(IRF.info.id)],
     Discriminator(_model_id),
 ]
 

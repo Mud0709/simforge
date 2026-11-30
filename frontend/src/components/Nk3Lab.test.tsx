@@ -665,6 +665,55 @@ describe("Nk3Lab: save, reopen and reference run (slice check 4)", () => {
     expect(screen.getByLabelText(A)).toHaveValue("1");
   });
 
+  it("with the impulse panel, reopens an impulse-response run: parameters in the form, preset, persistence and horizon in the panel", async () => {
+    const library = [
+      {
+        id: "demand.one_off",
+        kind: "demand",
+        profile: "one_off",
+        name: "Demand one-off",
+        description: "d",
+      },
+      {
+        id: "cost_push.persistent",
+        kind: "cost_push",
+        profile: "persistent",
+        name: "Cost-push persistent",
+        description: "c",
+      },
+    ];
+    const irf = record("economy.nk3.impulse_responses", {
+      parameters: { a: 1.2, kappa: 0.4, phi_pi: 0.7, phi_x: 0.3, beta: 2.5 },
+      preset: "cost_push.persistent",
+      persistence: 0.35,
+      horizon: 27,
+    });
+    const methods: string[] = [];
+    const fn = vi.fn((url: string, init?: RequestInit) => {
+      methods.push(init?.method ?? "GET");
+      const body = url.endsWith("/impulse-responses/library")
+        ? library
+        : /\/experiments\/[^/?]+$/.test(url)
+          ? irf
+          : [];
+      return Promise.resolve(
+        new Response(JSON.stringify(body), { headers: { "Content-Type": "application/json" } }),
+      );
+    });
+    vi.stubGlobal("fetch", fn);
+    window.history.pushState({}, "", "/economy/nk3?run=0123456789abcdef");
+    render(<Nk3Lab withImpulses />);
+    expect(await screen.findByText(/impulse-response run/)).toBeInTheDocument();
+    expect(screen.getByLabelText(A)).toHaveValue("1.2");
+    expect(screen.getByLabelText(BETA)).toHaveValue("2.5");
+    await screen.findByRole("option", { name: "Cost-push persistent" });
+    expect(screen.getByLabelText("Shock preset")).toHaveValue("cost_push.persistent");
+    const panel = screen.getByRole("region", { name: "Impulse responses" });
+    expect(within(panel).getByLabelText(/^Persistence ρ/)).toHaveValue("0.35");
+    expect(screen.getByLabelText(/^IRF horizon/)).toHaveValue("27");
+    expect(methods.filter((m) => m === "POST")).toEqual([]);
+  });
+
   it("pins the run on screen as the reference run, with ?ref= in the URL", async () => {
     mockFetch(200, response());
     render(<Nk3Lab />);

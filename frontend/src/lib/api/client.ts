@@ -47,6 +47,18 @@ export type Nk3Parameters = Schemas["Nk3Parameters"];
 export type Nk3Shock = Schemas["Nk3Shock"];
 export type Nk3Request = Schemas["Nk3Request"];
 export type Nk3Response = Schemas["Nk3Response"];
+export type ImpulseRequest = Schemas["ImpulseRequest"];
+export type ImpulseResponse = Schemas["ImpulseResponse"];
+export type ImpulseSummary = Schemas["ImpulseSummary"];
+export type SeriesMetrics = Schemas["SeriesMetrics"];
+/** One preset of the NK shock library (roadmap 3.4, D2), as GET .../library lists it. */
+export interface ImpulseLibraryEntry {
+  id: ImpulseRequest["preset"] & string;
+  kind: string;
+  profile: string;
+  name: string;
+  description: string;
+}
 export type Equation = Schemas["Equation"];
 export type ValidationCheck = Schemas["ValidationCheck"];
 export type Assumption = Schemas["Assumption"];
@@ -175,6 +187,17 @@ export function simulateAdAs(body: AdAsRequest): Promise<AdAsResponse> {
 
 export function simulateNk3(body: Nk3Request): Promise<Nk3Response> {
   return request("/economy/nk3/simulate", { method: "POST", body: JSON.stringify(body) });
+}
+
+export function getImpulseLibrary(): Promise<ImpulseLibraryEntry[]> {
+  return request("/economy/nk3/impulse-responses/library");
+}
+
+export function runImpulseResponses(body: ImpulseRequest): Promise<ImpulseResponse> {
+  return request("/economy/nk3/impulse-responses/simulate", {
+    method: "POST",
+    body: JSON.stringify(body),
+  });
 }
 
 export function listSampleDatasets(): Promise<SampleInfo[]> {

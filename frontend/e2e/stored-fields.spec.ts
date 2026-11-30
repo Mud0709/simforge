@@ -232,6 +232,21 @@ const CASES: [string, string, Record<string, unknown>][] = [
       horizon: 31,
     },
   ],
+  [
+    // Roadmap 3.4: the NK impulse responses. Persistent cost-push (persistence 0.35 is under the
+    // 0.9 cap), so the summary holds numbers, nulls and nested per-series metrics: the stored
+    // record flattens them with dots (output_gap.peak_lag, ...). The parameters are those of the
+    // NK case above (accepted: kappa a phi_pi = 0.336 < 2 (1 - a phi_x) = 1.28); the preset,
+    // persistence 0.35 and horizon 27 are values no other test uses.
+    "economy.nk3.impulse_responses (persistent cost-push)",
+    "/economy/nk3/impulse-responses/simulate",
+    {
+      parameters: { a: 1.2, kappa: 0.4, phi_pi: 0.7, phi_x: 0.3, beta: 2.5 },
+      preset: "cost_push.persistent",
+      persistence: 0.35,
+      horizon: 27,
+    },
+  ],
 ];
 
 for (const [name, path, body] of CASES) {

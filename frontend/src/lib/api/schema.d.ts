@@ -72,6 +72,57 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  "/api/v1/economy/nk3/impulse-responses/info": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Nk3 Irf Info */
+    get: operations["nk3_irf_info_api_v1_economy_nk3_impulse_responses_info_get"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/economy/nk3/impulse-responses/library": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Nk3 Irf Library */
+    get: operations["nk3_irf_library_api_v1_economy_nk3_impulse_responses_library_get"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/economy/nk3/impulse-responses/simulate": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** Simulate Nk3 Irf */
+    post: operations["simulate_nk3_irf_api_v1_economy_nk3_impulse_responses_simulate_post"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   "/api/v1/economy/nk3/info": {
     parameters: {
       query?: never;
@@ -1053,6 +1104,121 @@ export interface components {
       counts: number[];
       /** Edges */
       edges: number[];
+    };
+    /** ImpulseRequest */
+    ImpulseRequest: {
+      /**
+       * Horizon
+       * @description Periods H; lags 0..H-1.
+       * @default 40
+       */
+      horizon?: number;
+      parameters?: components["schemas"]["Nk3Parameters"];
+      /**
+       * Persistence
+       * @description ρ of a persistent preset (default 0.5; at most 0.9 for cost-push). Leave empty for one-off and permanent presets.
+       */
+      persistence?: number | null;
+      /**
+       * Preset
+       * @description A library preset '<kind>.<profile>' (11 ids; no permanent cost-push).
+       * @default demand.one_off
+       * @enum {string}
+       */
+      preset?:
+        | "demand.one_off"
+        | "demand.persistent"
+        | "demand.permanent"
+        | "fiscal.one_off"
+        | "fiscal.persistent"
+        | "fiscal.permanent"
+        | "monetary.one_off"
+        | "monetary.persistent"
+        | "monetary.permanent"
+        | "cost_push.one_off"
+        | "cost_push.persistent";
+      /**
+       * Save Experiment
+       * @default true
+       */
+      save_experiment?: boolean;
+    };
+    /** ImpulseResponse */
+    ImpulseResponse: {
+      /** Assumptions */
+      assumptions: components["schemas"]["Assumption"][];
+      /** Checks */
+      checks: components["schemas"]["ValidationCheck"][];
+      /** Equations */
+      equations: components["schemas"]["Equation"][];
+      /** Horizon */
+      horizon: number;
+      /** Illustrative Note */
+      illustrative_note: string;
+      /** Inflation Gap */
+      inflation_gap: number[];
+      /** Lags */
+      lags: number[];
+      metadata: components["schemas"]["RunMetadata"];
+      /** Method Note */
+      method_note: string;
+      model: components["schemas"]["ModelInfo"];
+      /** Output Gap */
+      output_gap: number[];
+      parameters: components["schemas"]["Nk3Parameters"];
+      /** Persistence */
+      persistence: number | null;
+      /**
+       * Preset
+       * @enum {string}
+       */
+      preset:
+        | "demand.one_off"
+        | "demand.persistent"
+        | "demand.permanent"
+        | "fiscal.one_off"
+        | "fiscal.persistent"
+        | "fiscal.permanent"
+        | "monetary.one_off"
+        | "monetary.persistent"
+        | "monetary.permanent"
+        | "cost_push.one_off"
+        | "cost_push.persistent";
+      /** Rate Gap */
+      rate_gap: number[];
+      /** Sacrifice Ratio Note */
+      sacrifice_ratio_note: string;
+      shock: components["schemas"]["Nk3Shock"];
+      summary: components["schemas"]["ImpulseSummary"];
+      /** Unemployment Gap */
+      unemployment_gap: number[];
+      /** Units */
+      units: {
+        [key: string]: string;
+      };
+    };
+    /** ImpulseSummary */
+    ImpulseSummary: {
+      /**
+       * Asymptotic Half Life
+       * @description ln 2 / (-ln r), r = max(ρ(A), ρ_shock) (ρ(A) for a permanent shock): an asymptotic decay rate, a property of the parameters; null when r = 0, or when r rounds to 1 at the stability boundary (decay too slow to state).
+       */
+      asymptotic_half_life: number | null;
+      inflation_gap: components["schemas"]["SeriesMetrics"];
+      output_gap: components["schemas"]["SeriesMetrics"];
+      rate_gap: components["schemas"]["SeriesMetrics"];
+      /**
+       * Sacrifice Ratio
+       * @description (-Σ_{(p,q]} x) / (π̃_p - π̃_q), output lost per point of inflation removed from its peak p to its trough q; null with a reason when no clear disinflation.
+       */
+      sacrifice_ratio: number | null;
+      /** Sacrifice Ratio Peak Lag */
+      sacrifice_ratio_peak_lag: number | null;
+      /** Sacrifice Ratio Reason */
+      sacrifice_ratio_reason: string | null;
+      /** Sacrifice Ratio Trough Lag */
+      sacrifice_ratio_trough_lag: number | null;
+      unemployment_gap: components["schemas"]["SeriesMetrics"];
     };
     /** IntegratorRun */
     IntegratorRun: {
@@ -2808,7 +2974,8 @@ export interface components {
         | components["schemas"]["ResonanceSweepResponse"]
         | components["schemas"]["MultiplierResponse"]
         | components["schemas"]["AdAsResponse"]
-        | components["schemas"]["Nk3Response"];
+        | components["schemas"]["Nk3Response"]
+        | components["schemas"]["ImpulseResponse"];
     };
     /**
      * ReferenceLine
@@ -3162,6 +3329,36 @@ export interface components {
        * @default 20
        */
       policy_year?: number;
+    };
+    /** SeriesMetrics */
+    SeriesMetrics: {
+      /**
+       * Cumulative
+       * @description Σ_j y_j over lags 0..H-1, within the horizon.
+       */
+      cumulative: number;
+      /**
+       * Half Life
+       * @description Lags after the peak until |y - y_∞| stays at or below half the peak deviation, measured within the horizon; null with a reason otherwise.
+       */
+      half_life: number | null;
+      /** Half Life Reason */
+      half_life_reason: string | null;
+      /**
+       * Peak Lag
+       * @description j*, the earliest lag of the largest |y_j - y_∞|.
+       */
+      peak_lag: number;
+      /**
+       * Peak Value
+       * @description y at the peak lag (signed).
+       */
+      peak_value: number;
+      /**
+       * Steady State
+       * @description y_∞, the long-run value (0 for a temporary shock).
+       */
+      steady_state: number;
     };
     /** ShockProfile */
     ShockProfile: {
@@ -3518,6 +3715,81 @@ export interface operations {
         };
         content: {
           "application/json": components["schemas"]["MultiplierResponse"];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  nk3_irf_info_api_v1_economy_nk3_impulse_responses_info_get: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ModelInfo"];
+        };
+      };
+    };
+  };
+  nk3_irf_library_api_v1_economy_nk3_impulse_responses_library_get: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": {
+            [key: string]: string;
+          }[];
+        };
+      };
+    };
+  };
+  simulate_nk3_irf_api_v1_economy_nk3_impulse_responses_simulate_post: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["ImpulseRequest"];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ImpulseResponse"];
         };
       };
       /** @description Validation Error */

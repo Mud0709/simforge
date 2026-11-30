@@ -18,6 +18,7 @@ import {
 } from "@/lib/economy/nk3Fields";
 import { type NumericFieldSpec, validateField } from "@/lib/fields";
 import { formatSig } from "@/lib/format";
+import { type ImpulseInputs, Nk3ImpulsePanel } from "./Nk3ImpulsePanel";
 import { NumberField } from "./NumberField";
 import { Nk3Assumptions, Nk3Charts, Nk3Summary, Nk3Validation } from "./Nk3Results";
 import { ReferenceRunPanel } from "./ReferenceRunPanel";
@@ -32,6 +33,7 @@ const INITIAL_VALUES: FormValues = Object.fromEntries(
   NK3_FIELDS.map((f) => [f.name, String(f.default)]),
 );
 const PAGE_MODELS = ["economy.nk3"] as const;
+const IRF_MODEL = "economy.nk3.impulse_responses";
 
 /** A form value as a number, or null while it is empty or not a number (nothing is shown then). */
 const parsed = (raw: string | undefined) => (raw?.trim() ? Number(raw) : Number.NaN);
@@ -55,7 +57,11 @@ function StabilityHint({ values }: { values: FormValues }) {
   );
 }
 
-export function Nk3Lab() {
+/**
+ * `withImpulses` adds the impulse-response panel (roadmap 3.4) under the workspace; the page
+ * turns it on, and it is off by default so tests of the simulation alone see only its requests.
+ */
+export function Nk3Lab({ withImpulses = false }: { withImpulses?: boolean } = {}) {
   const [values, setValues] = useState<FormValues>(INITIAL_VALUES);
   const [shocks, setShocks] = useState<ShockValues[]>([NK3_DEFAULT_SHOCK]);
   const [touched, setTouched] = useState(false);
@@ -65,31 +71,64 @@ export function Nk3Lab() {
   const [resultKey, setResultKey] = useState<string | null>(null);
   const currentKey = JSON.stringify({ values, shocks });
   const referenceRun = useReferenceRun();
+  // A reopened impulse-response run's inputs; the key remounts the panel with them.
+  const [impulse, setImpulse] = useState<{ key: number; inputs?: ImpulseInputs }>({ key: 0 });
 
-  const reopened = useReopenedRun(PAGE_MODELS, (run) => {
-    const inputs = run.inputs as {
-      parameters: Record<string, number>;
-      shocks: { kind: string; profile: Record<string, number> }[];
-      horizon: number;
-    };
-    const stored: Record<string, number | undefined> = {
-      ...inputs.parameters,
-      horizon: inputs.horizon,
-    };
-    setValues((prev) =>
-      Object.fromEntries(
-        Object.entries(prev).map(([k, v]) => [k, stored[k] === undefined ? v : String(stored[k])]),
-      ),
-    );
-    setShocks(
-      inputs.shocks.map((s) => ({
-        kind: s.kind,
-        size: String(s.profile.size),
-        start_period: String(s.profile.start_period),
-        persistence: String(s.profile.persistence),
-      })),
-    );
-  });
+  const reopened = useReopenedRun(
+    withImpulses ? [...PAGE_MODELS, IRF_MODEL] : PAGE_MODELS,
+    (run) => {
+      if (run.model_id === IRF_MODEL) {
+        const irf = run.inputs as {
+          parameters: Record<string, number>;
+          preset: string;
+          persistence: number | null;
+          horizon: number;
+        };
+        setValues((prev) =>
+          Object.fromEntries(
+            Object.entries(prev).map(([k, v]) => [
+              k,
+              irf.parameters[k] === undefined ? v : String(irf.parameters[k]),
+            ]),
+          ),
+        );
+        setImpulse((prev) => ({
+          key: prev.key + 1,
+          inputs: {
+            preset: irf.preset,
+            persistence: irf.persistence == null ? "" : String(irf.persistence),
+            horizon: String(irf.horizon),
+          },
+        }));
+        return "It is an impulse-response run: its preset and horizon are in the Impulse responses panel.";
+      }
+      const inputs = run.inputs as {
+        parameters: Record<string, number>;
+        shocks: { kind: string; profile: Record<string, number> }[];
+        horizon: number;
+      };
+      const stored: Record<string, number | undefined> = {
+        ...inputs.parameters,
+        horizon: inputs.horizon,
+      };
+      setValues((prev) =>
+        Object.fromEntries(
+          Object.entries(prev).map(([k, v]) => [
+            k,
+            stored[k] === undefined ? v : String(stored[k]),
+          ]),
+        ),
+      );
+      setShocks(
+        inputs.shocks.map((s) => ({
+          kind: s.kind,
+          size: String(s.profile.size),
+          start_period: String(s.profile.start_period),
+          persistence: String(s.profile.persistence),
+        })),
+      );
+    },
+  );
 
   const errors = Object.fromEntries(
     NK3_FIELDS.map((f) => [f.name, validateField(f, values[f.name] ?? "")]),
@@ -193,7 +232,8 @@ export function Nk3Lab() {
     </form>
   );
 
-  return (
+  const num = (name: string) => parsed(values[name]);
+  const workspace = (
     <Workspace
       parameters={form}
       status={runStatus(status, result)}
@@ -216,5 +256,22 @@ export function Nk3Lab() {
         validation: "Each run reports its own numerical checks here.",
       }}
     />
+  );
+  if (!withImpulses) return workspace;
+  return (
+    <>
+      {workspace}
+      <Nk3ImpulsePanel
+        key={impulse.key}
+        initial={impulse.inputs}
+        parameters={{
+          a: num("a"),
+          kappa: num("kappa"),
+          phi_pi: num("phi_pi"),
+          phi_x: num("phi_x"),
+          beta: num("beta"),
+        }}
+      />
+    </>
   );
 }

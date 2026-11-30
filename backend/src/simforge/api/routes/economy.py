@@ -24,6 +24,9 @@ from simforge.economy.multiplier.schemas import (
 from simforge.economy.nk3 import model as nk3
 from simforge.economy.nk3 import simulation as nsim
 from simforge.economy.nk3.schemas import Nk3Request, Nk3Response
+from simforge.economy.nk3_irf import library as irf_library
+from simforge.economy.nk3_irf import model as irf
+from simforge.economy.nk3_irf.schemas import ImpulseRequest, ImpulseResponse
 from simforge.economy.shocks import shock_path
 from simforge.economy.solow import model as solow
 from simforge.economy.solow import simulation as sim
@@ -518,3 +521,164 @@ def nk3_info() -> ModelInfo:
 @router.post("/nk3/simulate")
 async def simulate_nk3(request: Nk3Request, repo: Repository) -> Nk3Response:
     return await execute(NK3, request, repo, save=request.save_experiment)
+
+
+def _irf_response(
+    request: ImpulseRequest, result: irf.ImpulseComputation, metadata: RunMetadata
+) -> ImpulseResponse:
+    r = result.irf
+    return ImpulseResponse(
+        model=irf.MODEL_INFO,
+        parameters=request.parameters,
+        preset=request.preset,
+        persistence=request.persistence,
+        shock=result.shock,
+        horizon=request.horizon,
+        units=irf.UNITS,
+        assumptions=irf.ASSUMPTIONS,
+        equations=irf.EQUATIONS,
+        lags=list(range(request.horizon)),
+        output_gap=r.output_gap.tolist(),
+        inflation_gap=r.inflation_gap.tolist(),
+        rate_gap=r.rate_gap.tolist(),
+        unemployment_gap=r.unemployment_gap.tolist(),
+        summary=result.summary,
+        sacrifice_ratio_note=result.sacrifice_ratio_note,
+        checks=result.checks,
+        method_note=irf.METHOD_NOTE,
+        illustrative_note=ILLUSTRATIVE_NOTE,
+        metadata=metadata,
+    )
+
+
+def _irf_tolerances(inputs: dict[str, Any], summary: dict[str, Any]) -> dict[str, Tolerance]:
+    # Plan D7: each value's first-order rounding bound, doubled, rebuilt from the validated
+    # inputs (never the stored summary); integer lags and reasons compared exactly.
+    request = ImpulseRequest.model_validate({**inputs, "save_experiment": False})
+    req = irf.nk3_request(request)
+    e = nk3.to_economy(req.parameters)
+    shocks = [(s.kind, s.profile) for s in req.shocks]
+    x = nsim.simulate_gap(e, shocks, req.horizon)
+    pi = nsim.simulate_inflation(e, shocks, req.horizon)
+    bounds = {k: v[1:] for k, v in irf.series_bounds(req, x, pi).items()}
+    result = irf.run(request)
+    rho = req.shocks[0].profile.persistence
+    kind = req.shocks[0].kind
+    d_terms = 1.0 / e.a if rho == 1.0 and kind in (nsim.DEMAND, nsim.FISCAL) else 0.0
+    m_terms = 1.0 if rho == 1.0 and kind == nsim.MONETARY else 0.0
+    exact = Tolerance.exact("An integer lag, a reason or a zero: compared exactly (plan D7).")
+    rules: dict[str, Tolerance] = {
+        "*.peak_lag": exact,
+        "*.half_life": exact,
+        "*.half_life_reason": exact,
+        "sacrifice_ratio_peak_lag": exact,
+        "sacrifice_ratio_trough_lag": exact,
+        "sacrifice_ratio_reason": exact,
+        "output_gap.steady_state": exact,
+        "unemployment_gap.steady_state": exact,
+        "rate_gap.steady_state": Tolerance(
+            relative=0.0,
+            absolute=2 * _gamma(4) * d_terms,
+            reason="Twice gamma_4 of D_p / a, as economy.nk3's r* rule; 0 for a temporary or "
+            "monetary shock.",
+        ),
+        "inflation_gap.steady_state": Tolerance(
+            relative=0.0,
+            absolute=2 * _gamma(6) * (d_terms + m_terms) / e.phi_pi,
+            reason="Twice gamma_6 of (D_p / a + M_p) / phi_pi, as economy.nk3's pi* rule; 0 for "
+            "a temporary shock.",
+        ),
+    }
+    for name in irf.SERIES:
+        y = np.abs(getattr(result.irf, name))
+        b = bounds[name]
+        rules[f"{name}.peak_value"] = Tolerance(
+            relative=0.0,
+            absolute=2 * float(np.max(b)),
+            reason="Twice the largest first-order path bound of the series (the bounds the "
+            "per-run checks use), which covers the value at any peak lag.",
+        )
+        rules[f"{name}.cumulative"] = Tolerance(
+            relative=0.0,
+            absolute=2 * (float(np.sum(b)) + _gamma(request.horizon) * float(np.sum(y))),
+            reason="Twice (sum of the path bounds + gamma_H times the sum of |y|): each term's "
+            "error plus H - 1 additions.",
+        )
+    rules["asymptotic_half_life"] = Tolerance(
+        relative=0.0,
+        absolute=2 * irf.asymptotic_tolerance(e, request.preset, request.persistence),
+        reason="Twice ln 2 / (r ln^2 r) times the eigenvalue bound of r, plus gamma_4 of the "
+        "value; 0 when r = 0 or r is the exact input rho.",
+    )
+    s = result.summary
+    sr_abs = 0.0
+    if s.sacrifice_ratio is not None:
+        p_, q_ = s.sacrifice_ratio_peak_lag, s.sacrifice_ratio_trough_lag
+        assert p_ is not None
+        assert q_ is not None
+        xs, ps = result.irf.output_gap, result.irf.inflation_gap
+        num = -float(np.sum(xs[p_ + 1 : q_ + 1]))
+        den = float(ps[p_] - ps[q_])
+        n_b = float(np.sum(bounds["output_gap"][p_ + 1 : q_ + 1])) + _gamma(q_ - p_) * float(
+            np.sum(np.abs(xs[p_ + 1 : q_ + 1]))
+        )
+        d_b = float(bounds["inflation_gap"][p_] + bounds["inflation_gap"][q_]) + _gamma(1) * abs(
+            den
+        )
+        sr_abs = 2 * (n_b / den + abs(num) * d_b / den**2 + _gamma(1) * abs(num / den))
+    rules["sacrifice_ratio"] = Tolerance(
+        relative=0.0,
+        absolute=sr_abs,
+        reason="Twice the first-order quotient bound |dN|/D + |N| |dD| / D^2 (plus the "
+        "division), dN and dD from the path bounds; exact when the ratio is null.",
+    )
+    return rules
+
+
+def _irf_headline(s: dict[str, Any]) -> str:
+    sr = s.get("sacrifice_ratio")
+    x = s["output_gap"]
+    return (
+        f"x peak {fmt.sig(x['peak_value'], 4)} at lag {x['peak_lag']}; "
+        f"SR {'—' if sr is None else fmt.sig(sr, 4)}"
+    )
+
+
+IRF = ModelEntry(
+    info=irf.MODEL_INFO,
+    request_type=ImpulseRequest,
+    compute=irf.run,
+    inputs=lambda req, _: req.model_dump(
+        include={"parameters", "preset", "persistence", "horizon"}
+    ),
+    summary=lambda r: r.summary.model_dump(),
+    respond=_irf_response,
+    elapsed_ms=lambda r: r.elapsed_ms,
+    rebuild=lambda inputs, _: ImpulseRequest.model_validate({**inputs, "save_experiment": False}),
+    tolerances=_irf_tolerances,
+    headline=_irf_headline,
+)
+
+
+@router.get("/nk3/impulse-responses/info")
+def nk3_irf_info() -> ModelInfo:
+    return irf.MODEL_INFO
+
+
+@router.get("/nk3/impulse-responses/library")
+def nk3_irf_library() -> list[dict[str, str]]:
+    return [
+        {
+            "id": p.id,
+            "kind": p.kind,
+            "profile": p.profile,
+            "name": p.name,
+            "description": p.description,
+        }
+        for p in irf_library.presets()
+    ]
+
+
+@router.post("/nk3/impulse-responses/simulate")
+async def simulate_nk3_irf(request: ImpulseRequest, repo: Repository) -> ImpulseResponse:
+    return await execute(IRF, request, repo, save=request.save_experiment)

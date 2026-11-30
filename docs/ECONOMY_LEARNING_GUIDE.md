@@ -4,7 +4,7 @@
 Lab's models, maths and code well enough to explain and change them.
 
 **What it covers:** the Solow growth model (`economy.solow` v1.0.0), the first Economy Lab
-model (Parts 0-10), the Keynesian dynamic multiplier (`economy.multiplier` v1.0.0, Part 11) and AD-AS in the short and long run (`economy.ad_as` v1.0.0, Part 12) and the backward-looking three-equation New Keynesian model with Okun's law (`economy.nk3` v1.0.0, Part 13).
+model (Parts 0-10), the Keynesian dynamic multiplier (`economy.multiplier` v1.0.0, Part 11) and AD-AS in the short and long run (`economy.ad_as` v1.0.0, Part 12) and the backward-looking three-equation New Keynesian model with Okun's law (`economy.nk3` v1.0.0, Part 13), with its shock library and impulse responses (`economy.nk3.impulse_responses` v1.0.0, Part 14).
 Every number in a worked example was computed by running the code; every quoted code excerpt is
 checked against the real file by a script.
 
@@ -46,6 +46,7 @@ give feedback.
 - [Part 11 — The Keynesian multiplier](#part-11--the-keynesian-multiplier)
 - [Part 12 — AD-AS: short run, long run and expectations](#part-12--ad-as-short-run-long-run-and-expectations)
 - [Part 13 — The three-equation New Keynesian model: the central bank steers](#part-13--the-three-equation-new-keynesian-model-the-central-bank-steers)
+- [Part 14 — Shock library and impulse responses: one push, traced to the end](#part-14--shock-library-and-impulse-responses-one-push-traced-to-the-end)
 - [Appendix — Symbol table](#appendix--symbol-table)
 
 ---
@@ -1414,6 +1415,198 @@ would the page's checks notice?
 | 1 | 13.1-13.3 | Checkpoints 13.A-13.B, Exercise N1 | reproduce the table of `x`, `π̃`, `r̃`, `ũ` for any defaults |
 | 2 | 13.4-13.6 | Checkpoints 13.C-13.D, Exercises N2-N5 | explain overshooting, the triangle and the steady-state gap |
 | 3 | 13.7-13.8 | Checkpoints 1-6 of 13.9, Exercise N6 | say which claims are proved, assumed, tested or observed |
+
+---
+
+## Part 14 — Shock library and impulse responses: one push, traced to the end
+
+Open `/economy/nk3` and scroll below the workspace to **Impulse responses**. Pick "monetary,
+one-off" and press Run. The central bank raises the real rate by 1 percentage point for one
+period. Next period output falls 1 below potential and inflation falls 0.5 below target; then both
+swing back and forth and fade. Under the charts a line says the **sacrifice ratio is 2, which is
+1/κ, proved for this preset**. This Part explains what an impulse response is, how SimForge
+measures one, and why that 2 is not a coincidence. Model: `economy.nk3.impulse_responses` v1.0.0,
+built on Part 13's `economy.nk3`. Same symbols as Part 13; numbers are illustrative model output.
+
+### 14.1 What an impulse response is **[IB Econ]**
+Tap a glass and listen: the sound tells you about the glass, not the tap. An **impulse response
+function** (IRF) does the same for an economy: hit it with one standard shock, from rest, and trace
+how each variable moves at each period afterwards. The shape (how big, how fast, does it overshoot,
+how long until it settles) is a fingerprint of the model's parameters.
+
+SimForge's library has **11 presets**: four kinds (demand, fiscal, monetary, cost-push) times three
+profiles:
+- **one-off**: the shock lasts one period (ρ = 0);
+- **persistent**: it fades by a fraction each period (ρ = 0.5 unless you type another value, at
+  most 0.95, or 0.9 for cost-push);
+- **permanent**: it never fades (ρ = 1).
+
+There is no permanent cost-push preset, because Part 13's model refuses it: it would leave output
+below potential forever. Fiscal presets exist so the IB vocabulary is there, but in this model a
+fiscal shock moves `d_t` in the IS curve exactly as a demand shock does, so the panel says "same
+channel as demand in this model" and the two give identical responses.
+
+### 14.2 Unit shocks and linearity **[IB Maths]**
+Every preset has **size 1** (a log point for demand and fiscal, a percentage point for monetary and
+cost-push) and starts at period 1. Lag `j` means "j periods after the shock starts", so lag 0 is the
+period of impact. Why only size 1? Because the model is **linear**: every equation is a sum of
+constants times variables. Double the shock and every response doubles; a shock of size A gives A
+times these responses (I7, tested). One unit IRF therefore describes every size. Two shocks at once
+give the sum of their IRFs (superposition, also tested).
+
+Linear does not mean the *shape* is simple. Part 13's gap recurrence
+`x_t = T x_{t−1} − D x_{t−2} + drive` has two eigenvalues `λ₁, λ₂`, and once the drive has ended
+the response is a mix of two geometric sequences, `x_j = c₁λ₁^j + c₂λ₂^j` (I2). At the defaults
+`λ₁ = 0.84307` and `λ₂ = −0.59307`: the negative one makes the sign alternate (overshooting), the
+larger one sets how slowly the last of the response fades.
+
+### 14.3 A worked example by hand **[IB Maths]**
+Defaults: `a = 1`, `κ = 0.5`, `φ_π = φ_x = 0.5`, `β = 2`. Preset **demand, one-off**: `d = 1` at lag
+0 and 0 afterwards. From rest:
+
+| Lag | `x_j = −a r̃_{j−1} + d_j` | `π̃_j = π̃_{j−1} + κx_j` | `r̃_j = φ_π π̃_j + φ_x x_j` | `ũ_j = −x_j/β` |
+|---|---|---|---|---|
+| 0 | 0 + 1 = 1 | 0 + 0.5 = 0.5 | 0.25 + 0.5 = 0.75 | −0.5 |
+| 1 | −0.75 | 0.5 − 0.375 = 0.125 | 0.0625 − 0.375 = −0.3125 | 0.375 |
+| 2 | 0.3125 | 0.28125 | … | … |
+
+The page shows 1, −0.75, 0.3125, −0.29688 for `x` at lags 0-3 (computed by the code and matching
+the table). Notice the bounce: the rate rise at lag 0 hits demand at lag 1, by which time the shock
+has gone, so output overshoots below zero.
+
+### 14.4 Peak, half-life and cumulative response **[IB Econ + IB Maths]**
+Three numbers summarise each IRF, all **measured within the horizon** (lags 0 to H − 1):
+- **Peak:** the lag where the variable is furthest from its long-run value, and the signed value
+  there. For demand, one-off, output peaks at lag 0 with 1. If two lags tie, the earlier wins.
+- **Half-life:** how many lags after the peak until the variable is within half the peak distance
+  **and stays there** for the rest of the horizon. For `x` above: the peak is 1, so the threshold is
+  0.5; lag 1 (−0.75) is still outside, lag 2 (0.3125) is inside and so is every later lag. Half-life
+  = 2 lags. "Stays there" matters: with overshooting, a variable can dip inside the band and leave
+  it again. If the horizon ends first, the half-life is "—" with the reason.
+- **Cumulative response:** the sum of the IRF over the horizon, in unit-periods. For output it is
+  the total output gap: the area under the curve.
+
+Beside the table is the **asymptotic half-life** `ln 2 / (−ln r)`, where `r` is the slowest decay
+rate (the larger of `|λ|` and the shock's own ρ). At the defaults `r = 0.84307`, so it is
+`0.6931/0.1707 ≈ 4.06` lags. This is a **formula of the parameters**, not a measurement: it says how
+fast the tail shrinks in the long run, while the measured half-life also depends on the first few
+lags. The two can disagree, and the panel labels them differently on purpose.
+
+**Checkpoint 14.A.** Why can the measured half-life of `x` (2) be shorter than the asymptotic one
+(4.06)? Which part of the response does each describe?
+
+### 14.5 The sacrifice ratio **[IB Econ]**
+Bringing inflation down usually costs output: firms sell less and workers lose jobs while prices
+cool. The **sacrifice ratio** (SR) measures the price: output given up per point of inflation
+removed. The textbook definition is about a permanent disinflation (Ball 1994, quoted from memory,
+not verified here). SimForge adapts it to one shock:
+- find the period `p` where inflation is highest, and the period `q` after it where inflation is
+  lowest;
+- SR = (output lost between them) / (inflation removed) = `(−Σ_{t=p+1}^{q} x_t) / (π̃_p − π̃_q)`.
+
+It is shown only when a real disinflation happened: both the top and the bottom of the fraction
+must be clearly bigger than rounding error. Otherwise the panel shows "—" and the reason. For
+permanent demand at the defaults, inflation keeps rising to a new level (`π̃_∞ = 2`), so there is no
+trough: "inflation is still rising at the horizon".
+
+**Worked example, monetary one-off.** `π̃_0 = 0` (the highest), `x_1 = −1`, `π̃_1 = 0 + 0.5·(−1) = −0.5`
+(the lowest after it). SR = `−(−1) / (0 − (−0.5)) = 1/0.5 = 2`.
+
+### 14.6 Why SR = 1/κ: a telescoping sum **[IB Maths]**
+The Phillips curve says each period's change in inflation is `κx_t + s_t`. Add it up from `p + 1`
+to `q`:
+
+`(π̃_{p+1} − π̃_p) + (π̃_{p+2} − π̃_{p+1}) + … + (π̃_q − π̃_{q−1}) = κ(x_{p+1} + … + x_q) + Σs_t`.
+
+On the left every middle term cancels with its neighbour (like a folding telescope), leaving
+`π̃_q − π̃_p`. If no cost-push shock is active after `p`, `Σs_t = 0`, so
+
+`π̃_p − π̃_q = −κ Σ x_t`, and SR = `(−Σx_t)/(π̃_p − π̃_q) = 1/κ`.
+
+That is a **proof**, and notice what is missing from it: `φ_π`, `φ_x` and `a` never appear. In this
+model the policy rule changes **how fast** the disinflation happens and how the cost is spread over
+time, but **not the total cost** per point. A flatter Phillips curve (smaller κ) means a costlier
+disinflation. This is a property of an accelerationist (backward-looking) Phillips curve, not a
+claim about real economies; with forward-looking expectations, credible policy can lower the cost.
+
+The proof needs no cost-push term after `p`, so it covers every demand, fiscal and monetary preset
+and one-off cost-push. **Persistent cost-push** keeps pushing prices during the window, adding
+`Σs_t`, so its SR differs (about 2.38 at the defaults), and the panel does not call it 1/κ. At the
+defaults SR is defined for 9 presets and equals 2 = 1/κ for 8 of them (observed, to within the last
+digits of floating point).
+
+**Checkpoint 14.B.** Without running anything, predict the SR of "demand, persistent" with κ = 0.25.
+Then check it on the page. What would change if you raised `φ_π`?
+
+### 14.7 How the code is organised **[Beyond IB]**
+- `economy/nk3_irf/library.py`: the 11 presets as data, and `unit_shock(preset, persistence)`, which
+  turns a preset into one `economy.nk3` shock of size 1 at period 1.
+- `economy/nk3_irf/study.py`: runs the NK engine once and slices periods 1..H into lags 0..H−1; then
+  the pure functions `peak`, `half_life`, `cumulative`, `sacrifice_ratio` and
+  `asymptotic_half_life`.
+- `economy/nk3_irf/model.py` and `schemas.py`: the request (preset, persistence only for persistent
+  presets, horizon 2-400), the rounding bounds, and the response with units, equations and notes.
+- The panel `Nk3ImpulsePanel.tsx` reads the library from the API, so adding a preset in Python adds
+  it to the page. `economy.nk3` itself was not changed.
+
+The study adds no new numerics: it **reuses** a tested engine and adds definitions on top. That is
+why most of its tests check definitions (hand-made sequences such as `[1, −3, 3, 2]`, where `|−3| = |3|` tie and the earlier lag 1 must win) and
+identities (the telescoped Phillips curve in exact fractions) rather than new solvers.
+
+### 14.8 What is proved, tested and observed **[Beyond IB]**
+- **Proved on paper** (`SCIENTIFIC_VALIDATION.md`, `economy.nk3.impulse_responses`): the IRF is the
+  NK run of the unit shock (I1), the two-mode form after a one-off drive (I2), the persistent IRF as
+  a convolution (I3), the telescoped Phillips curve and SR = 1/κ where it applies (I4, D5), Okun's
+  link between `ũ` and `x` (I5), the steady states (I6), linearity (I7).
+- **Assumptions:** everything in Part 13, plus the unit size and the peak-to-trough SR window
+  (this plan's adaptation of the standard definition).
+- **Tested:** the IRFs against the equations iterated in exact fractions, eigen-modes against
+  50-digit decimals, the metrics on hand-made sequences with answers written by hand, planted
+  mistakes (a peak one lag off, a half-life that forgets "stays below", an SR window to the horizon)
+  that the tests must catch, every refusal at the API, and the panel in a real browser.
+- **Observed**, on one machine: SR = 2 for 8 presets at the defaults, about 2.38 for persistent
+  cost-push, `null` for permanent demand and fiscal; the asymptotic half-life 4.06 lags.
+- **Limits:** one shock per study; measured metrics can jump at ties; Part 13's limits all apply.
+
+### 14.9 Checkpoints (answers to yourself first)
+1. What does "unit-normalised" mean, and why is one IRF enough for every shock size here?
+2. Define peak, half-life and cumulative response in your own words. Which one needs the phrase
+   "and stays there", and why?
+3. Why is there no "cost-push, permanent" preset?
+4. State the telescoping argument in three lines. Which parameter does SR depend on, and which do
+   not appear?
+5. Why does the panel refuse to call the persistent cost-push SR "1/κ"?
+6. A friend says "SR = 1/κ proves monetary policy doesn't matter". What is wrong with that sentence?
+
+### 14.10 Exercises (no solutions printed: send me your working)
+**Exercise I1: by hand [IB Maths].** Extend the table of 14.3 to lag 4 for `x`, `π̃`, `r̃` and `ũ`.
+Compare with the CSV from the panel.
+
+**Exercise I2: half-life [IB Maths].** Use the monetary one-off IRF of `x` from the page. Find the
+peak and the measured half-life by hand from the first eight values, then compare with the table.
+
+**Exercise I3: telescoping [IB Maths].** Write the telescoping argument for a window `(p, q]` with a
+persistent cost-push shock `s_j = ρ^j` at lag `j` and find the extra term. Does it make SR larger or smaller
+than 1/κ when `s_t > 0`? Check against the page's 2.38.
+
+**Exercise I4: flatter Phillips curve [IB Econ].** Halve κ (keep the model stable). Predict the SR,
+then run "monetary, one-off". What happens to the speed of the disinflation and to its cost? Relate
+this to an IB discussion of the costs of reducing inflation.
+
+**Exercise I5: persistence [IB Econ + IB Maths].** Run "demand, persistent" for ρ = 0.2, 0.5 and 0.9.
+How do the peak, half-life and asymptotic half-life change? When does the shock's own ρ, rather
+than the eigenvalue, set the asymptotic rate?
+
+**Exercise I6 (coding): break it on purpose.** In a scratch copy (do not commit), change
+`half_life` in `study.py` so it stops at the first lag inside the band. Run
+`uv run pytest tests/economy/test_nk3_irf.py -q`. Which tests fail, and which hand-made sequence
+shows the difference?
+
+| Session | Read | Do | You're ready to move on when you can… |
+|---|---|---|---|
+| 1 | 14.1-14.3 | Checkpoints 1, 3; Exercise I1 | reproduce the demand one-off table |
+| 2 | 14.4-14.5 | Checkpoints 14.A, 2; Exercise I2 | measure a peak and a half-life by hand |
+| 3 | 14.6-14.8 | Checkpoints 14.B, 4-6; Exercises I3-I6 | prove SR = 1/κ and say where it fails |
 
 ---
 

@@ -652,6 +652,33 @@ Plan and decisions D1-D12: `docs/plans/ROADMAP_3_3_PLAN.md`; model `economy.nk3`
   γ_6 of their terms, the finals at twice the path bounds the checks use. No work budget: the bounds
   cost O(H²) ≤ 1.6·10⁵.
 
+### 27. Impulse responses are a study model on the NK engine, with the shock library served as data (roadmap 3.4)
+Plan and decisions D1-D7: `docs/plans/ROADMAP_3_4_PLAN.md`; model `economy.nk3.impulse_responses`
+v1.0.0 in `economy/nk3_irf/`, panel "Impulse responses" on `/economy/nk3`.
+
+- **A study, not a new engine** (as decisions 19 and 22 for the sweeps). The model takes
+  `Nk3Parameters`, one preset and a horizon, builds one unit shock and calls `economy.nk3`'s
+  `run` unchanged, so 3.3's response, version and golden digest stay byte-identical. The study's
+  response carries that run's C1-C4 checks as they are.
+- **The library is data.** `library.py` lists the 11 presets (`<kind>.<profile>`, no
+  `cost_push.permanent`) and `GET .../impulse-responses/library` serves them; the schema's
+  `PresetId` enum is asserted equal to the library at import, and the frontend never hard-codes a
+  preset. Persistence is an input only for persistent presets (refused otherwise), with the caps
+  0.95 and 0.9 for cost-push checked in one validator so each message names its own cap.
+- **Measured and asymptotic are kept apart.** Peak, half-life and cumulative are measured within
+  the horizon; the asymptotic half-life is a formula of the parameters; each is labelled so in the
+  response units and on the panel. The sacrifice ratio is `null` with a reason unless both sums
+  clear twice their rounding bounds; the panel claims `SR = 1/κ` ("proved for this preset") only
+  where the telescoping identity applies (not persistent cost-push).
+- **Replay.** Integer metrics (lags, half-lives) and reasons replay exactly, so a tie flip within
+  rounding is "differs" (D7); real metrics get per-field bounds from the stored inputs
+  (`_irf_tolerances`). The response echoes the request's `persistence` (null when the preset's own
+  or the default was used) so the stored inputs and the comparison's fields agree.
+- **Frontend.** `Nk3ImpulsePanel` sits under the NK `Workspace`, outside its five regions, and
+  takes the NK form's parameters; `Nk3Lab` mounts it only with `withImpulses` (the page sets it), so
+  the simulation's own tests see only its requests. A stored IRF run reopens on `/economy/nk3`
+  with its parameters in the form and its preset, persistence and horizon in the panel.
+
 ## API endpoints
 
 | Method | Path | Purpose |
@@ -674,6 +701,9 @@ Plan and decisions D1-D12: `docs/plans/ROADMAP_3_3_PLAN.md`; model `economy.nk3`
 | POST | `/api/v1/economy/ad-as/simulate` | AD-AS, short and long run: output gap and price level from their own recurrences with up to four shocks (demand, fiscal, monetary, cost-push), inflation, AD and SRAS positions, the convergence factor, adjustment half-life and long-run price change, equations as data, and four per-run checks |
 | GET | `/api/v1/economy/nk3/info` | Model metadata |
 | POST | `/api/v1/economy/nk3/simulate` | Backward-looking three-equation New Keynesian model with Okun's law: output, inflation, real-rate and unemployment gaps from their own recurrences with up to four shocks (demand, fiscal, monetary, cost-push), eigenvalues, spectral radius, stability margin, the steady state, equations as data, and four per-run checks; an unstable parameter set is refused (422) |
+| GET | `/api/v1/economy/nk3/impulse-responses/info` | Model metadata |
+| GET | `/api/v1/economy/nk3/impulse-responses/library` | The 11 shock presets (id, kind, profile, name, description) |
+| POST | `/api/v1/economy/nk3/impulse-responses/simulate` | Impulse responses of `economy.nk3` to one unit library shock: x, π̃, r̃, ũ at lags 0..H−1, per-series peak, half-life and cumulative response, the asymptotic half-life, the sacrifice ratio (or why it is undefined), and the underlying run's checks |
 | GET | `/api/v1/quant/datasets/samples` | Bundled synthetic datasets |
 | POST | `/api/v1/quant/datasets/profile` | Profile an uploaded CSV (base64) or a bundled sample |
 | GET | `/api/v1/experiments`, `/api/v1/experiments/{run_id}` | Experiment log |

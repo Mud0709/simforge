@@ -633,5 +633,67 @@
    "steady_state_inflation_gap": 2.0833333333333335,
    "steady_state_rate_gap": 2.5
   }
+ },
+ {
+  "environment": {
+   "cpu": "Intel(R) Xeon(R) Processor @ 2.10GHz",
+   "numpy_version": "2.5.4",
+   "platform": "linux-x86_64",
+   "scipy_version": "1.18.1"
+  },
+  "inputs": {
+   "horizon": 40,
+   "parameters": {
+    "a": 0.8,
+    "beta": 2.5,
+    "kappa": 0.3,
+    "phi_pi": 1.2,
+    "phi_x": 0.25
+   },
+   "persistence": 0.6,
+   "preset": "cost_push.persistent"
+  },
+  "model_id": "economy.nk3.impulse_responses",
+  "model_version": "1.0.0",
+  "output_digest": "b13996894255a428224ecdf26dcd4d6dcc2bd47c37509c76c8438871b929c97a",
+  "summary": {
+   "asymptotic_half_life": 2.669282439038206,
+   "inflation_gap": {
+    "cumulative": 10.416094623360944,
+    "half_life": 5,
+    "half_life_reason": null,
+    "peak_lag": 2,
+    "peak_value": 1.3517439999999998,
+    "steady_state": 0.0
+   },
+   "output_gap": {
+    "cumulative": -8.332767948503129,
+    "half_life": 5,
+    "half_life_reason": null,
+    "peak_lag": 3,
+    "peak_value": -1.08417024,
+    "steady_state": 0.0
+   },
+   "rate_gap": {
+    "cumulative": 10.41612156090735,
+    "half_life": 5,
+    "half_life_reason": null,
+    "peak_lag": 2,
+    "peak_value": 1.3552127999999997,
+    "steady_state": 0.0
+   },
+   "sacrifice_ratio": 4.665113518711611,
+   "sacrifice_ratio_peak_lag": 2,
+   "sacrifice_ratio_reason": null,
+   "sacrifice_ratio_trough_lag": 39,
+   "unemployment_gap": {
+    "cumulative": 3.333107179401252,
+    "half_life": 5,
+    "half_life_reason": null,
+    "peak_lag": 3,
+    "peak_value": 0.433668096,
+    "steady_state": 0.0
+   }
+  }
  }
 ]
