@@ -4,7 +4,7 @@
 Lab's models, maths and code well enough to explain and change them.
 
 **What it covers:** the Solow growth model (`economy.solow` v1.0.0), the first Economy Lab
-model (Parts 0-10), the Keynesian dynamic multiplier (`economy.multiplier` v1.0.0, Part 11) and AD-AS in the short and long run (`economy.ad_as` v1.0.0, Part 12) and the backward-looking three-equation New Keynesian model with Okun's law (`economy.nk3` v1.0.0, Part 13), with its shock library and impulse responses (`economy.nk3.impulse_responses` v1.0.0, Part 14), three schools-of-thought assumption sets (`economy.nk3.schools` v1.0.0, Part 15), and a seeded Monte Carlo with fan charts (`economy.nk3.monte_carlo` v1.0.0, Part 16).
+model (Parts 0-10), the Keynesian dynamic multiplier (`economy.multiplier` v1.0.0, Part 11) and AD-AS in the short and long run (`economy.ad_as` v1.0.0, Part 12) and the backward-looking three-equation New Keynesian model with Okun's law (`economy.nk3` v1.0.0, Part 13), with its shock library and impulse responses (`economy.nk3.impulse_responses` v1.0.0, Part 14), three schools-of-thought assumption sets (`economy.nk3.schools` v1.0.0, Part 15), a seeded Monte Carlo with fan charts (`economy.nk3.monte_carlo` v1.0.0, Part 16), and a sensitivity study with tornado charts and sweeps (`economy.nk3.sensitivity` v1.0.0, Part 17).
 Every number in a worked example was computed by running the code; every quoted code excerpt is
 checked against the real file by a script.
 
@@ -49,6 +49,7 @@ give feedback.
 - [Part 14 — Shock library and impulse responses: one push, traced to the end](#part-14--shock-library-and-impulse-responses-one-push-traced-to-the-end)
 - [Part 15 — Schools of thought: what follows if you assume this](#part-15--schools-of-thought-what-follows-if-you-assume-this)
 - [Part 16 — Monte Carlo: many random futures, one honest band](#part-16--monte-carlo-many-random-futures-one-honest-band)
+- [Part 17 — Sensitivity: which assumption matters most?](#part-17--sensitivity-which-assumption-matters-most)
 - [Appendix — Symbol table](#appendix--symbol-table)
 
 ---
@@ -1887,6 +1888,136 @@ Which test catches it, and why can the mean check alone not?
 | 1 | 16.1-16.3 | Checkpoints 1-2; Exercise M1 | explain the widening fan and the role of the seed |
 | 2 | 16.4-16.6 | Checkpoints 3-5; Exercises M2-M4 | separate estimates from exact values and read a fan honestly |
 | 3 | 16.7-16.8 | Exercise M5 | say what each test proves and what it does not |
+
+---
+
+## Part 17 — Sensitivity: which assumption matters most?
+
+Open `/economy/nk3` and scroll to **Sensitivity**. Leave the defaults (outcome: asymptotic
+half-life; shock: demand, one-off; δ = 0.1; sweep κ from 0.01 to 5 in 41 points) and press Run.
+A **tornado chart** appears: horizontal bars for κ and φ_π (marked "tied"), then a, then φ_x, and
+an empty row for β. Below it, a **sweep** of the half-life against κ dips to a minimum near κ = 1
+and then stops at κ = 2, with the rest of the range left as gaps. This Part explains what these
+pictures say, why κ and φ_π tie, why the curve has a corner, and what one-at-a-time sensitivity
+can never show. Model: `economy.nk3.sensitivity` v1.0.0, built on Parts 13 and 14. Every number is
+illustrative model output.
+
+### 17.1 Why sensitivity analysis **[IB Econ]**
+Every model rests on parameter values that nobody knows exactly: how strongly spending reacts to
+interest rates (a), how fast prices react to a boom (κ), how hard the central bank leans (φ_π,
+φ_x). A result that flips when a parameter moves a little is fragile; one that barely moves is
+robust. Sensitivity analysis asks, before anyone trusts a conclusion: **which assumptions is it
+leaning on?** It is the modeller's version of "evaluate" in an IB essay: not just "what does the
+model say?" but "how much would that change if the assumptions were different?".
+
+### 17.2 The tornado chart **[IB Econ]**
+Take the outcome at the form's parameters (the **base**: a half-life of 4.06 periods at the
+defaults). Now move **one** parameter to 0.9 and then 1.1 times its value, keeping the others
+fixed, and record the outcome each time. The difference between the two is the **swing**. Do this
+for all five parameters and draw each pair as a bar starting from the base value, longest at the
+top: the chart looks like a tornado, hence the name. At the defaults:
+
+| Parameter | Outcome at 0.9× | Outcome at 1.1× | Swing |
+|---|---|---|---|
+| κ (tied) | 4.52 | 3.68 | 0.837 |
+| φ_π (tied) | 4.52 | 3.68 | 0.837 |
+| a | 4.35 | 3.83 | 0.525 |
+| φ_x | 3.91 | 4.21 | 0.308 |
+| β | 4.06 | 4.06 | 0 |
+
+Read it like this: the half-life depends most on κ and φ_π, less on a, and not at all on β (the
+Okun coefficient only converts the output gap into unemployment, Part 13). Notice that a larger
+φ_x makes the half-life **longer**: leaning on the output gap slows the return of inflation here,
+a result you would not guess from words alone.
+
+### 17.3 Why κ and φ_π tie: the blind spot of one-at-a-time **[IB Maths]**
+In Part 13's equations, inflation feeds into the rate as φ_π π̃, and inflation itself is built
+from κ times the output gap. Divide inflation by κ and the model only ever sees the product
+c = κaφ_π. So multiplying κ by 1.1 or multiplying φ_π by 1.1 does exactly the same thing to the
+output gap and to how fast shocks die out: their bars are equal (the page marks them "tied").
+This is the general lesson: **a tornado moves one parameter at a time**, so it cannot show
+interactions. If two parameters only matter through their product, the chart shows two equal bars
+and hides the fact that they are one lever. (The sacrifice ratio is the exception: it is 1/κ,
+Part 14, so there κ alone has a bar.)
+
+### 17.4 The sweep and its corner **[IB Maths]**
+The tornado looks at small changes. The sweep moves one parameter across its whole range. For the
+spectral radius (how fast shocks die out, Part 13), with T = 1 − a(κφ_π + φ_x), the exact formula is
+
+ρ(A) = |T|/2 + √(T²/4 + aφ_x).
+
+While T > 0, raising κ lowers T and ρ falls: shocks die faster. Once T < 0, the largest root is
+negative: the economy **overshoots**, swinging past the target each period, and ρ rises again. The best κ is where T = 0:
+κ* = (1 − aφ_x)/(aφ_π) = 1 at the defaults, with ρ = √(aφ_x) = 0.707 and a half-life of
+ln 2/(−ln 0.707) = 2 periods. The sweep finds this numerically: the grid's lowest point is refined
+between its neighbours with Brent's method (a search that narrows an interval, as in the Physics
+Lab's angle sweeps) to κ = 0.9999995, half-life 2.000001. The curve has a **corner** there (the |T|), so
+it has no smooth bottom to fit: Brent still works because the curve goes down then up. The
+headline lesson: **a more aggressive central bank is not always a faster one.**
+
+### 17.5 Gaps: where the model stops making sense **[IB Econ]**
+Above κ = 2 the default economy is unstable (Part 13's condition κaφ_π < 2(1 − aφ_x)). Those
+points are not errors: they are **gaps** with the reason "unstable", and the sweep never draws a
+line across them. Other outcomes have their own gaps: the sacrifice ratio is undefined when there
+is no clear disinflation, and a half-life with r within 10⁻⁸ of 1 is refused because rounding in r
+would swamp it. In the tornado, a row whose ±δ crosses into a gap is listed **first**: falling off
+the edge of the model is the biggest sensitivity of all.
+
+### 17.6 A surprise: what cumulative output measures **[IB Maths]**
+Choose "Cumulative output gap Σx". The Phillips curve says π̃_t − π̃_(t−1) = κx_t (no cost-push), so
+adding these up from the start telescopes (IB AA sums):
+
+Σ x_j (j = 0 … H−1) = π̃_(H−1)/κ.
+
+After a temporary shock, inflation returns to 0, so the cumulative output gap tends to 0 too (about
+0.00075 at the defaults): the boom is paid back by a later slump. The number does **not** measure
+"output lost"; it measures the inflation still left at the horizon. The run checks this identity
+at every point (check SN-C1).
+
+### 17.7 What is proved, tested and observed
+- **Proved** (on paper, in the plan): the ρ(A) formula and κ*; SR = 1/κ where Part 14 proves it;
+  π̃_∞ = 1/(aφ_π) for a permanent demand shift; Σũ = −Σx/β; Σx = π̃_(H−1)/κ; the κ-φ_π tie.
+- **Tested** (`backend/tests/economy/test_nk3_sens.py`): each against an independent reference
+  (fractions, closed forms), with planted mistakes that must fail.
+- **Per run** (the checks table): SN-C1 the closed form within an engineering rounding bound;
+  SN-C2 the refined extremes stay in their interval and beat the grid; SN-C3 the base equals a
+  separate run.
+- **Observed**: the swings and curves at your parameters.
+
+### 17.8 Limits
+One parameter at a time (no interactions); local ±δ changes (a turning point between low and high
+hides a change: the row says so); no randomness in the parameters (that would be global
+sensitivity, out of scope); a work budget (`numerics/sweep.py`'s `WorkBudget`, shared with the
+Physics Lab's sweeps) caps a run at 200,000 simulated periods.
+
+### 17.9 Checkpoints (answer them yourself first)
+1. Why does β have no bar for the half-life but a bar for cumulative unemployment?
+2. Why are the κ and φ_π bars equal, and what would a two-parameter chart show that this cannot?
+3. Explain in words why raising κ beyond κ* makes shocks die out **more slowly**.
+4. Why is a gap more important than a long bar?
+5. After a one-off demand shock, why is the cumulative output gap so close to zero?
+
+### 17.10 Exercises (no solutions printed: send me your working)
+**Exercise S1: the corner [IB Maths].** With a = 1, φ_π = 0.5, φ_x = 0.5, compute ρ(A) by hand at
+κ = 0.5, 1 and 1.5. Sketch ρ against κ and mark the corner.
+
+**Exercise S2: persistence hides the model [IB Econ].** Choose demand, persistent, ρ = 0.9, and the
+half-life. Every bar is zero. Why? (Hint: r = max(ρ(A), ρ_shock).) What does the half-life measure
+then?
+
+**Exercise S3: tornado for policy [IB Econ].** Run the sacrifice ratio tornado. Write 100 words
+for a central bank: which parameter would you most want to estimate well before a disinflation,
+and why?
+
+**Exercise S4 (coding): break it on purpose.** In a scratch copy (do not commit), make
+`cumulative_unemployment` ignore β. Run `uv run pytest tests/economy/test_nk3_sens.py -q`. Which
+test catches it?
+
+| Session | Read | Do | You're ready to move on when you can… |
+|---|---|---|---|
+| 1 | 17.1-17.3 | Checkpoints 1-2; Exercise S3 | read a tornado and name its blind spot |
+| 2 | 17.4-17.6 | Checkpoints 3-5; Exercises S1-S2 | explain the corner, the gaps and the telescoped sum |
+| 3 | 17.7-17.8 | Exercise S4 | say what each check proves and what it does not |
 
 ---
 

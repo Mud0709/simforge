@@ -2035,7 +2035,7 @@ what's allowed.
 
 ### [2] Sending it: `frontend/src/lib/api/client.ts:87-117`
 
-<!-- src: frontend/src/lib/api/client.ts:123-138 -->
+<!-- src: frontend/src/lib/api/client.ts:126-141 -->
 ```ts
 async function request<T>(path: string, init?: RequestInit): Promise<T> {
   let res: Response;
@@ -2557,7 +2557,7 @@ The refinement lives in `numerics/sweep.py` (roadmap 2.5), so every sweep in Sim
 same code: this one, the quadratic-drag sweep (Part 19) and later ones. It knows nothing about
 projectiles: it only sees numbers.
 
-<!-- src: backend/src/simforge/numerics/sweep.py:24-34 -->
+<!-- src: backend/src/simforge/numerics/sweep.py:26-36 -->
 ```python
     n = len(grid)
     i = max(range(n), key=lambda j: values[j])
@@ -2565,7 +2565,7 @@ projectiles: it only sees numbers.
         lambda x: -objective(float(x)),
         bounds=(grid[max(i - 1, 0)], grid[min(i + 1, n - 1)]),
         method="bounded",
-        options={"xatol": xatol},
+        options={"xatol": xatol} if maxiter is None else {"xatol": xatol, "maxiter": maxiter},
     )
     if values[i] > -float(result.fun):  # the optimum sits on a grid point (to rounding)
         return grid[i], values[i], i
@@ -3055,7 +3055,7 @@ That is exactly what `POST /experiments/{id}/outputs` does. The log never stored
 (ARCHITECTURE decision 5: a projectile run has thousands of numbers, its inputs a dozen), so
 the curves of a stored run exist only after computing it again:
 
-<!-- src: backend/src/simforge/api/outputs.py:104-116 -->
+<!-- src: backend/src/simforge/api/outputs.py:115-127 -->
 ```python
 async def recompute_outputs(
     record: ExperimentRecord, body: RecomputeRequest, repo: ExperimentRepository
@@ -3193,7 +3193,7 @@ For each summary value, with reference value `a` and new value `b`, the table sh
 - the **change** `b − a`, in the value's own units;
 - the **relative change** `(b − a) / |a|`, as a percentage.
 
-<!-- src: frontend/src/lib/reference/compare.ts:355-373 -->
+<!-- src: frontend/src/lib/reference/compare.ts:375-393 -->
 ```ts
 export function summaryDiff(reference: ModelResponse, current: ModelResponse): SummaryRow[] {
   const [a, b] = [summaryFields(reference), summaryFields(current)];
@@ -5212,7 +5212,7 @@ refine it, keep the grid point if it wins". The resonance sweep needed it a thir
 moved it into `numerics/sweep.py`, which knows no physics: the model supplies the grid, the
 objective, units and messages.
 
-<!-- src: backend/src/simforge/numerics/sweep.py:24-34 -->
+<!-- src: backend/src/simforge/numerics/sweep.py:26-36 -->
 ```python
     n = len(grid)
     i = max(range(n), key=lambda j: values[j])
@@ -5220,7 +5220,7 @@ objective, units and messages.
         lambda x: -objective(float(x)),
         bounds=(grid[max(i - 1, 0)], grid[min(i + 1, n - 1)]),
         method="bounded",
-        options={"xatol": xatol},
+        options={"xatol": xatol} if maxiter is None else {"xatol": xatol, "maxiter": maxiter},
     )
     if values[i] > -float(result.fun):  # the optimum sits on a grid point (to rounding)
         return grid[i], values[i], i

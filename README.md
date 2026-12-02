@@ -144,6 +144,11 @@ paths (`POST /api/v1/economy/nk3/monte-carlo/simulate`). The seed is an input, s
 repeated exactly. Fan charts show the sample median with 50 % and 90 % bands, next to the exact
 90 % band from the model's variance. Three statistical checks test the final period against the
 exact mean, variance and coverage.
+The **Sensitivity** panel asks which parameter an outcome leans on
+(`POST /api/v1/economy/nk3/sensitivity/simulate`). A tornado chart moves each parameter by ±δ
+with the others fixed, and a sweep moves one parameter across a range, showing unstable or
+undefined points as gaps. Closed forms (for example the spectral radius and its best κ) sit beside
+the computed values.
 
 **Dataset profile** (`/quant/datasets`, the first Quant Research Lab feature). Upload a CSV
 file (UTF-8, at most 2 MiB and 50,000 rows) or use a bundled synthetic sample, and see what
