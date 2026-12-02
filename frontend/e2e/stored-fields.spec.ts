@@ -247,6 +247,17 @@ const CASES: [string, string, Record<string, unknown>][] = [
       horizon: 27,
     },
   ],
+  [
+    // Roadmap 3.5: schools of thought. A persistent monetary shock (persistence 0.45 is under the
+    // 0.95 cap) run under three fixed sets: the stored inputs are only {preset, persistence,
+    // horizon} (the sets supply the parameters, plan D6), and the stored summary is the 3.4
+    // summary per set id, flattened with dots (keynesian.output_gap.peak_lag, ...), which the
+    // browser rebuilds from the list of sets. The preset with persistence 0.45 and horizon 23 is
+    // a combination no other test uses.
+    "economy.nk3.schools (persistent monetary)",
+    "/economy/nk3/schools/simulate",
+    { preset: "monetary.persistent", persistence: 0.45, horizon: 23 },
+  ],
 ];
 
 for (const [name, path, body] of CASES) {

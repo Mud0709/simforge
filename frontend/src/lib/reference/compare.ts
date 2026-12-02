@@ -119,6 +119,9 @@ export function inputFields(r: ModelResponse): Fields {
   if (isModelResponse(r, "economy.nk3")) {
     return flatten({ parameters: r.parameters, shocks: r.shocks, horizon: r.horizon });
   }
+  if (isModelResponse(r, "economy.nk3.schools")) {
+    return flatten({ preset: r.preset, persistence: r.persistence ?? null, horizon: r.horizon });
+  }
   if (isModelResponse(r, "economy.nk3.impulse_responses")) {
     return flatten({
       parameters: r.parameters,
@@ -266,6 +269,11 @@ export function summaryFields(r: ModelResponse): Fields {
   if (isModelResponse(r, "economy.nk3")) {
     // As summary= in backend/.../routes/economy.py: the ten summary fields, as stored.
     return flatten({ ...r.summary });
+  }
+  if (isModelResponse(r, "economy.nk3.schools")) {
+    // As summary= in backend/.../routes/economy.py (SCHOOLS): {set id: 3.4 summary}, rebuilt
+    // from the response's list (plan D6).
+    return flatten(Object.fromEntries(r.schools.map((s) => [s.id, { ...s.summary }])));
   }
   if (isModelResponse(r, "economy.nk3.impulse_responses")) {
     // As summary= in backend/.../routes/economy.py (_irf_response), as stored.

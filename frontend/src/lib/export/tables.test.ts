@@ -9,6 +9,7 @@ import type {
   ProjectileResponse,
   QuadraticAngleSweepResponse,
   QuadraticDragResponse,
+  SchoolsResponse,
   SolowResponse,
 } from "@/lib/api/client";
 import { toCsv } from "./csv";
@@ -589,5 +590,58 @@ describe("exportTables: NK impulse responses (roadmap 3.4, slice 3)", () => {
       "2,0.0625,0,-0.5,-0.03125",
       "",
     ]);
+  });
+});
+
+describe("exportTables: NK schools of thought (roadmap 3.5, slice 3)", () => {
+  // One paths table: the lag, then for each of the three sets (in the response's order) its four
+  // gap series as `<set id>.<gap> [unit]`, so 1 + 3 * 4 = 13 columns. Units written by hand (the
+  // 3.4 units map, shortened); hand-made rows, so only column order, names, units, the number
+  // formatting and that no set is dropped or merged are under test.
+  const units = {
+    lag: "periods after the shock starts",
+    output_gap: "log points",
+    inflation_gap: "percentage points per period",
+    rate_gap: "percentage points per period",
+    unemployment_gap: "percentage points",
+  };
+  const ids = ["keynesian", "monetarist", "new_classical"] as const;
+  // Every cell differs, so a swapped or repeated set would show: set i, gap g, lag j -> 100 i + 10 g + j / 4.
+  const gaps = ["output_gap", "inflation_gap", "rate_gap", "unemployment_gap"] as const;
+  const cell = (i: number, g: number, j: number) => 100 * i + 10 * g + j / 4;
+  const make = () =>
+    ({
+      model: { id: "economy.nk3.schools" },
+      metadata,
+      units,
+      lags: [0, 1, 2],
+      schools: ids.map((id, i) => ({
+        id,
+        ...Object.fromEntries(gaps.map((g, k) => [g, [0, 1, 2].map((j) => cell(i, k, j))])),
+      })),
+    }) as unknown as SchoolsResponse;
+
+  it("one paths table: the lag, then four gaps per set in historical order, prefixed by the set id", () => {
+    const tables = exportTables(make());
+    expect(tables.map((t) => t.name)).toEqual(["paths"]);
+    expect(tables[0]!.columns).toHaveLength(13);
+    const header = toCsv(tables[0]!).split("\r\n")[0]!;
+    const unitOf = (g: (typeof gaps)[number]) => units[g];
+    expect(header).toBe(
+      [
+        "lag [periods after the shock starts]",
+        ...ids.flatMap((id) => gaps.map((g) => `${id}.${g} [${unitOf(g)}]`)),
+      ].join(","),
+    );
+  });
+
+  it("one row per lag, each set's values in its own columns", () => {
+    const lines = toCsv(exportTables(make())[0]!).split("\r\n");
+    expect(lines).toHaveLength(1 + 3 + 1); // header, three lags, trailing newline
+    for (const j of [0, 1, 2]) {
+      const expected = [j, ...ids.flatMap((_, i) => gaps.map((__, k) => cell(i, k, j)))].join(",");
+      expect(lines[1 + j]).toBe(expected);
+    }
+    expect(lines[4]).toBe("");
   });
 });

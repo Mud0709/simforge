@@ -50,26 +50,31 @@ class ImpulseRequest(StrictModel):
 
     @model_validator(mode="after")
     def _persistence_fits_the_preset(self) -> Self:
-        if self.persistence is None:
-            return self
-        if not self.preset.endswith(".persistent"):
-            raise ValueError(
-                f"persistence applies only to persistent presets; {self.preset} has its own "
-                "fixed persistence, so leave persistence empty"
-            )
-        if self.preset == "cost_push.persistent":
-            cap = library.MAX_COST_PUSH_PERSISTENCE
-            if self.persistence > cap:
-                raise ValueError(
-                    f"cost-push persistence {self.persistence!r} is above the cap {cap}: use at "
-                    f"most {cap} (3.3's cap)"
-                )
-        elif self.persistence > library.MAX_PERSISTENCE:
-            raise ValueError(
-                f"persistence {self.persistence!r} is above {library.MAX_PERSISTENCE}: a "
-                "persistent shock must fade visibly (use a permanent preset for rho = 1)"
-            )
+        check_persistence(self.preset, self.persistence)
         return self
+
+
+def check_persistence(preset: str, persistence: float | None) -> None:
+    """Refuse a persistence that does not fit the preset (D2); shared with 3.5's request."""
+    if persistence is None:
+        return
+    if not preset.endswith(".persistent"):
+        raise ValueError(
+            f"persistence applies only to persistent presets; {preset} has its own "
+            "fixed persistence, so leave persistence empty"
+        )
+    if preset == "cost_push.persistent":
+        cap = library.MAX_COST_PUSH_PERSISTENCE
+        if persistence > cap:
+            raise ValueError(
+                f"cost-push persistence {persistence!r} is above the cap {cap}: use at "
+                f"most {cap} (3.3's cap)"
+            )
+    elif persistence > library.MAX_PERSISTENCE:
+        raise ValueError(
+            f"persistence {persistence!r} is above {library.MAX_PERSISTENCE}: a "
+            "persistent shock must fade visibly (use a permanent preset for rho = 1)"
+        )
 
 
 class SeriesMetrics(StrictModel):

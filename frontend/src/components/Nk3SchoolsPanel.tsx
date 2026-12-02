@@ -1,0 +1,327 @@
+"use client";
+
+import type { Data } from "plotly.js";
+import { useEffect, useMemo, useState } from "react";
+
+import {
+  ApiError,
+  getImpulseLibrary,
+  type ImpulseLibraryEntry,
+  runSchools,
+  type SchoolResult,
+  type SchoolsRequest,
+  type SchoolsResponse,
+} from "@/lib/api/client";
+import { type NumericFieldSpec, spec, validateField } from "@/lib/fields";
+import { formatSig } from "@/lib/format";
+import { ChecksTable } from "./ChecksTable";
+import { CsvDownloads } from "./CsvDownloads";
+import { IllustrativeNote } from "./IllustrativeNote";
+import { NumberField } from "./NumberField";
+import { PlotlyChart } from "./PlotlyChart";
+
+/** Inputs a reopened run brings back to the panel (as typed text, except the preset). */
+export interface SchoolsInputs {
+  preset: string;
+  persistence: string;
+  horizon: string;
+}
+
+const DEFAULT_PRESET = "demand.one_off";
+const COST_PUSH_PERSISTENCE_CAP = 0.9; // 3.3 D3, mirrored from the server
+const PERSISTENCE_CAP = 0.95; // 3.4 D2, mirrored from the server
+
+const HORIZON = spec("SchoolsRequest", "horizon", "Schools horizon", "periods");
+const persistenceField = (kind: string): NumericFieldSpec => ({
+  name: "persistence",
+  label: "Persistence ρ",
+  unit: "",
+  description: "How much of the shock is left the next period (0 to the cap).",
+  default: 0.5,
+  min: 0,
+  max: kind === "cost_push" ? COST_PUSH_PERSISTENCE_CAP : PERSISTENCE_CAP,
+});
+
+const SERIES = [
+  ["output_gap", "Output gap x", "x (log points from potential)"],
+  ["inflation_gap", "Inflation gap π̃", "π̃ (percentage points per period)"],
+  ["rate_gap", "Real-rate gap r̃", "r̃ (percentage points per period)"],
+  ["unemployment_gap", "Unemployment gap ũ", "ũ (percentage points)"],
+] as const;
+
+// Plan D5: equal-weight colours (similar lightness, no "best" highlight) and a dash per set,
+// so the sets stay apart without colour.
+const STYLE: Record<string, { color: string; dash: "solid" | "dash" | "dot" }> = {
+  keynesian: { color: "#2563eb", dash: "solid" },
+  monetarist: { color: "#c2410c", dash: "dash" },
+  new_classical: { color: "#047857", dash: "dot" },
+};
+
+const dash = (v: number | null | undefined) => (v == null ? "—" : formatSig(v, 6));
+
+/**
+ * Schools of thought (roadmap 3.5): one library shock traced under three fixed, stylised
+ * parameter sets of the NK model, side by side, framed as "what follows if you assume this".
+ */
+export function Nk3SchoolsPanel({ initial }: { initial?: SchoolsInputs }) {
+  const [library, setLibrary] = useState<ImpulseLibraryEntry[]>([]);
+  const [preset, setPreset] = useState(initial?.preset ?? "");
+  const [persistence, setPersistence] = useState(initial?.persistence || "0.5");
+  const [horizon, setHorizon] = useState(initial?.horizon ?? String(HORIZON.default));
+  const [touched, setTouched] = useState(false);
+  const [running, setRunning] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const [result, setResult] = useState<SchoolsResponse | null>(null);
+
+  useEffect(() => {
+    let current = true;
+    getImpulseLibrary()
+      .then((entries) => {
+        if (!current) return;
+        setLibrary(entries);
+        setPreset((p) =>
+          entries.some((e) => e.id === p)
+            ? p
+            : ((entries.find((e) => e.id === DEFAULT_PRESET) ?? entries[0])?.id ?? ""),
+        );
+      })
+      .catch((err: unknown) => {
+        if (current) setError(err instanceof ApiError ? err.message : "Unexpected error");
+      });
+    return () => {
+      current = false;
+    };
+  }, []);
+
+  const entry = library.find((e) => e.id === preset);
+  const persistent = entry?.profile === "persistent";
+  const pField = persistenceField(entry?.kind ?? "");
+  const pError = persistent ? validateField(pField, persistence) : null;
+  const hError = validateField(HORIZON, horizon);
+
+  async function run() {
+    setTouched(true);
+    if (!entry || pError || hError) return;
+    setRunning(true);
+    setError(null);
+    try {
+      const body: SchoolsRequest = {
+        preset: entry.id,
+        persistence: persistent ? Number(persistence) : null,
+        horizon: Number(horizon),
+      };
+      setResult(await runSchools(body));
+    } catch (err) {
+      setError(err instanceof ApiError ? err.message : "Unexpected error");
+    } finally {
+      setRunning(false);
+    }
+  }
+
+  return (
+    <section className="card" aria-labelledby="schools-heading">
+      <h2 id="schools-heading">Schools of thought</h2>
+      <p className="note" data-testid="schools-framing">
+        Schools of thought here are assumption sets: what follows if you assume this. Each is one
+        stylised parameter set inside a New Keynesian model, with the same policy rule; they say
+        nothing about which school is right.
+      </p>
+      <p className="note">
+        The same unit shock runs under three fixed sets. They differ only in a (how strongly
+        spending reacts to the real rate) and κ (how fast prices react to the output gap). The
+        parameters of the form above are not used here; type a set&apos;s values into that form to
+        explore around it.
+      </p>
+      <div className="field">
+        <label htmlFor="schools-preset">Shock for the three sets</label>
+        <select
+          id="schools-preset"
+          value={preset}
+          title={entry?.description}
+          onChange={(e) => setPreset(e.target.value)}
+        >
+          {library.map((e) => (
+            <option key={e.id} value={e.id}>
+              {e.name}
+            </option>
+          ))}
+        </select>
+      </div>
+      {persistent && (
+        <NumberField
+          field={pField}
+          value={persistence}
+          error={touched ? pError : null}
+          onChange={setPersistence}
+          idPrefix="schools-"
+        />
+      )}
+      <NumberField
+        field={HORIZON}
+        value={horizon}
+        error={touched ? hError : null}
+        onChange={setHorizon}
+        idPrefix="schools-"
+      />
+      <button type="button" onClick={run} disabled={running || !entry}>
+        {running ? "Running…" : "Compare the three sets"}
+      </button>
+      {error && (
+        <p className="api-error" role="alert">
+          {error}
+        </p>
+      )}
+      {result && <SchoolsResults result={result} />}
+    </section>
+  );
+}
+
+function SchoolsResults({ result }: { result: SchoolsResponse }) {
+  const charts = useMemo(
+    () =>
+      SERIES.map(([key, title, unit]) => {
+        const data: Data[] = result.schools.map((s) => ({
+          x: result.lags,
+          y: s[key],
+          name: s.name,
+          mode: "lines",
+          line: { color: STYLE[s.id]?.color, dash: STYLE[s.id]?.dash, width: 2 },
+        }));
+        return (
+          <PlotlyChart
+            key={key}
+            title={title}
+            data={data}
+            height={300}
+            layout={{
+              xaxis: { title: { text: "Lag (periods after the shock starts)" } },
+              yaxis: { title: { text: unit } },
+            }}
+          />
+        );
+      }),
+    [result],
+  );
+
+  return (
+    <>
+      <p className="note" data-testid="schools-framing-result">
+        {result.framing_note}
+      </p>
+      <IllustrativeNote note={result.illustrative_note} />
+      <div className="chart-grid">{charts}</div>
+      <SetsTable schools={result.schools} />
+      <MetricsTable result={result} />
+      <h3>Shared assumptions</h3>
+      <ul>
+        {result.assumptions
+          .filter((a) => ["common_rule", "shared_phillips_curve", "stylised_sets"].includes(a.id))
+          .map((a) => (
+            <li key={a.id}>{a.statement}</li>
+          ))}
+      </ul>
+      <p className="note">{result.method_note}</p>
+      {result.schools.map((s) => (
+        <details key={s.id}>
+          <summary>Checks for the {s.name} set</summary>
+          <ChecksTable checks={s.checks} />
+        </details>
+      ))}
+      <CsvDownloads response={result} />
+    </>
+  );
+}
+
+function SetsTable({ schools }: { schools: SchoolResult[] }) {
+  return (
+    <div className="table-scroll">
+      <table aria-label="School sets">
+        <caption>
+          What each set assumes. Policy views are described, not modelled: every set uses the same
+          rule (φ_π = 0.5, φ_x = 0).
+        </caption>
+        <thead>
+          <tr>
+            <th scope="col">Set</th>
+            <th scope="col">a</th>
+            <th scope="col">κ</th>
+            <th scope="col">Assumes about the economy</th>
+            <th scope="col">Policy views (not modelled here)</th>
+          </tr>
+        </thead>
+        <tbody>
+          {schools.map((s) => (
+            <tr key={s.id} data-testid={`set-${s.id}`}>
+              <th scope="row">{s.name}</th>
+              <td>{formatSig(s.parameters.a ?? Number.NaN, 6)}</td>
+              <td>{formatSig(s.parameters.kappa ?? Number.NaN, 6)}</td>
+              <td>
+                <ul>
+                  {s.assumes.map((a) => (
+                    <li key={a}>{a}</li>
+                  ))}
+                </ul>
+              </td>
+              <td>{s.policy_views}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  );
+}
+
+function MetricsTable({ result }: { result: SchoolsResponse }) {
+  // 1/κ is proved only when no cost-push acts after the inflation peak (3.4 D5): fail safe for
+  // any cost-push preset that lasts beyond lag 0.
+  const proved = !(result.preset.startsWith("cost_push.") && !result.preset.endsWith(".one_off"));
+  return (
+    <div className="table-scroll">
+      <table aria-label="Metrics by set">
+        <caption>
+          Listed in historical order, not ranked. Peak, half-life and cumulative are measured within
+          the horizon (lags 0 to {result.horizon - 1}). Any difference comes from a and κ alone.
+        </caption>
+        <thead>
+          <tr>
+            <th scope="col">Set</th>
+            <th scope="col">x peak (lag)</th>
+            <th scope="col">π̃ peak (lag)</th>
+            <th scope="col">π̃ half-life (lags, measured)</th>
+            <th scope="col">Cumulative x (measured)</th>
+            <th scope="col">Sacrifice ratio</th>
+          </tr>
+        </thead>
+        <tbody>
+          {result.schools.map((s) => {
+            const m = s.summary;
+            const sr = m.sacrifice_ratio;
+            const kappa = s.parameters.kappa ?? Number.NaN;
+            return (
+              <tr key={s.id}>
+                <th scope="row">{s.name}</th>
+                <td>
+                  {formatSig(m.output_gap.peak_value, 6)} ({m.output_gap.peak_lag})
+                </td>
+                <td>
+                  {formatSig(m.inflation_gap.peak_value, 6)} ({m.inflation_gap.peak_lag})
+                </td>
+                <td title={m.inflation_gap.half_life_reason ?? undefined}>
+                  {dash(m.inflation_gap.half_life)}
+                </td>
+                <td>{formatSig(m.output_gap.cumulative, 6)}</td>
+                <td data-testid={`sr-${s.id}`}>
+                  {sr == null
+                    ? `— (${m.sacrifice_ratio_reason ?? "not defined"})`
+                    : proved
+                      ? `${formatSig(sr, 6)} = 1/κ = ${formatSig(1 / kappa, 6)} (proved)`
+                      : `${formatSig(sr, 6)} (measured)`}
+                </td>
+              </tr>
+            );
+          })}
+        </tbody>
+      </table>
+    </div>
+  );
+}

@@ -135,6 +135,10 @@ fiscal, monetary and cost-push; one-off, persistent or permanent) and traces the
 unit shock (`POST /api/v1/economy/nk3/impulse-responses/simulate`): its peak, half-life (measured
 and asymptotic), cumulative response, and the sacrifice ratio, which equals `1/κ` wherever the
 Phillips curve's telescoping argument applies.
+The **Schools of thought** panel runs one library shock under three fixed, stylised parameter
+sets labelled Keynesian, Monetarist and New Classical (`POST /api/v1/economy/nk3/schools/simulate`),
+side by side. The sets share one policy rule and differ only in `a` and `κ`; each states what it
+assumes, and the page frames them as "what follows if you assume this", never as a verdict.
 
 **Dataset profile** (`/quant/datasets`, the first Quant Research Lab feature). Upload a CSV
 file (UTF-8, at most 2 MiB and 50,000 rows) or use a bundled synthetic sample, and see what

@@ -18,6 +18,7 @@ import type {
   QuadraticAngleSweepResponse,
   QuadraticDragResponse,
   ResonanceSweepResponse,
+  SchoolsResponse,
   SolowResponse,
 } from "@/lib/api/client";
 import type { Cell, Column, Table } from "./csv";
@@ -354,6 +355,22 @@ export function impulseTables(r: ImpulseResponse): Table[] {
   ];
 }
 
+/** Roadmap 3.5: each set's four gap responses at lags 0..H-1, one column per set and gap. */
+export function schoolsTables(r: SchoolsResponse): Table[] {
+  const u = r.units;
+  const gaps = ["output_gap", "inflation_gap", "rate_gap", "unemployment_gap"] as const;
+  return [
+    {
+      name: "paths",
+      label: "responses by school set",
+      columns: [
+        col("lag", r.lags, u, "lag"),
+        ...r.schools.flatMap((s) => gaps.map((g) => col(`${s.id}.${g}`, s[g], u, g))),
+      ],
+    },
+  ];
+}
+
 /** Per-column statistics only. Never the file's rows: no preview, examples or top values. */
 export function profileTables(r: ProfileResponse): Table[] {
   const cs = r.columns;
@@ -411,6 +428,7 @@ export type ExportableResponse =
   | AdAsResponse
   | Nk3Response
   | ImpulseResponse
+  | SchoolsResponse
   | ProfileResponse;
 
 /** The CSV tables for any model's response, chosen by its model id ([] if unknown). */
@@ -442,6 +460,8 @@ export function exportTables(response: ExportableResponse): Table[] {
       return nk3Tables(response as Nk3Response);
     case "economy.nk3.impulse_responses":
       return impulseTables(response as ImpulseResponse);
+    case "economy.nk3.schools":
+      return schoolsTables(response as SchoolsResponse);
     case "quant.dataset_profile":
       return profileTables(response as ProfileResponse);
     default:

@@ -124,7 +124,7 @@ Every page shows its equations, and every result is labelled as illustrative mod
 | 3.2 | **AD-AS, short and long run.** Aggregate demand against short-run aggregate supply with backward-looking expectations, converging to long-run supply at potential output; demand, cost-push, monetary and fiscal shifts as baseline against scenario; `/economy/ad-as` (plan: `docs/plans/ROADMAP_3_2_PLAN.md`) | ✅ |
 | 3.3 | **The backward-looking three-equation New Keynesian model with Okun's law.** IS curve, Phillips curve and Taylor rule, with unemployment from Okun's law; steady state and stability (eigenvalues, the Taylor principle); baseline against scenario; `/economy/nk3` (plan: `docs/plans/ROADMAP_3_3_PLAN.md`) | ✅ |
 | 3.4 | **Shock library and impulse responses.** Demand, cost-push supply, monetary and fiscal shocks (one-off, persistent, permanent); impulse responses checked against closed forms; peak, half-life, cumulative response and the sacrifice ratio (plan: `docs/plans/ROADMAP_3_4_PLAN.md`) | ✅ |
-| 3.5 | **Schools of thought.** The same shock under named assumption sets (Keynesian, Monetarist, New Classical), framed as "what follows if you assume this" | ⏳ |
+| 3.5 | **Schools of thought.** The same shock under named assumption sets (Keynesian, Monetarist, New Classical), framed as "what follows if you assume this"; fixed sets of the NK model that differ only in a and κ, one common rule (plan: `docs/plans/ROADMAP_3_5_PLAN.md`) | ✅ |
 | 3.6 | **Monte Carlo.** Random AR(1) shocks with recorded seeds; fan charts | ⏳ |
 | 3.7 | **Sensitivity analysis.** Parameter sweeps and tornado charts (the first Economy Lab user of `numerics/sweep.py`) | ⏳ |
 

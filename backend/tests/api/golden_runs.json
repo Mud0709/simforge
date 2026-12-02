@@ -695,5 +695,140 @@
     "steady_state": 0.0
    }
   }
+ },
+ {
+  "environment": {
+   "cpu": "Intel(R) Xeon(R) Processor @ 2.30GHz",
+   "numpy_version": "2.5.4",
+   "platform": "linux-x86_64",
+   "scipy_version": "1.18.1"
+  },
+  "inputs": {
+   "horizon": 40,
+   "persistence": 0.7,
+   "preset": "demand.persistent"
+  },
+  "model_id": "economy.nk3.schools",
+  "model_version": "1.0.0",
+  "output_digest": "d36437a7bdc22cc8eeda7c6a42b79671a2947ebae453bf3d2ce1c9ae65d99e76",
+  "summary": {
+   "keynesian": {
+    "asymptotic_half_life": 13.513407333964874,
+    "inflation_gap": {
+     "cumulative": 11.37994974201416,
+     "half_life": 17,
+     "half_life_reason": null,
+     "peak_lag": 5,
+     "peak_value": 0.4939543124999998,
+     "steady_state": 0.0
+    },
+    "output_gap": {
+     "cumulative": 0.5140460795381088,
+     "half_life": 2,
+     "half_life_reason": null,
+     "peak_lag": 0,
+     "peak_value": 1.0,
+     "steady_state": 0.0
+    },
+    "rate_gap": {
+     "cumulative": 5.68997487100708,
+     "half_life": 17,
+     "half_life_reason": null,
+     "peak_lag": 5,
+     "peak_value": 0.2469771562499999,
+     "steady_state": 0.0
+    },
+    "sacrifice_ratio": 4.999999999999998,
+    "sacrifice_ratio_peak_lag": 5,
+    "sacrifice_ratio_reason": null,
+    "sacrifice_ratio_trough_lag": 39,
+    "unemployment_gap": {
+     "cumulative": -0.2570230397690544,
+     "half_life": 2,
+     "half_life_reason": null,
+     "peak_lag": 0,
+     "peak_value": -0.5,
+     "steady_state": 0.0
+    }
+   },
+   "monetarist": {
+    "asymptotic_half_life": 1.9433582098747315,
+    "inflation_gap": {
+     "cumulative": 4.444434616549679,
+     "half_life": 5,
+     "half_life_reason": null,
+     "peak_lag": 1,
+     "peak_value": 0.6625,
+     "steady_state": 0.0
+    },
+    "output_gap": {
+     "cumulative": 8.397843978991126e-06,
+     "half_life": 1,
+     "half_life_reason": null,
+     "peak_lag": 0,
+     "peak_value": 1.0,
+     "steady_state": 0.0
+    },
+    "rate_gap": {
+     "cumulative": 2.2222173082748395,
+     "half_life": 5,
+     "half_life_reason": null,
+     "peak_lag": 1,
+     "peak_value": 0.33125,
+     "steady_state": 0.0
+    },
+    "sacrifice_ratio": 2.0,
+    "sacrifice_ratio_peak_lag": 1,
+    "sacrifice_ratio_reason": null,
+    "sacrifice_ratio_trough_lag": 39,
+    "unemployment_gap": {
+     "cumulative": -4.198921989495563e-06,
+     "half_life": 1,
+     "half_life_reason": null,
+     "peak_lag": 0,
+     "peak_value": -0.5,
+     "steady_state": 0.0
+    }
+   },
+   "new_classical": {
+    "asymptotic_half_life": 1.9433582098747315,
+    "inflation_gap": {
+     "cumulative": 6.666661714706629,
+     "half_life": 4,
+     "half_life_reason": null,
+     "peak_lag": 0,
+     "peak_value": 1.5,
+     "steady_state": 0.0
+    },
+    "output_gap": {
+     "cumulative": 1.4148457247453727e-06,
+     "half_life": 1,
+     "half_life_reason": null,
+     "peak_lag": 0,
+     "peak_value": 1.0,
+     "steady_state": 0.0
+    },
+    "rate_gap": {
+     "cumulative": 3.3333308573533147,
+     "half_life": 4,
+     "half_life_reason": null,
+     "peak_lag": 0,
+     "peak_value": 0.75,
+     "steady_state": 0.0
+    },
+    "sacrifice_ratio": 0.6666666666666666,
+    "sacrifice_ratio_peak_lag": 0,
+    "sacrifice_ratio_reason": null,
+    "sacrifice_ratio_trough_lag": 39,
+    "unemployment_gap": {
+     "cumulative": -7.074228623726864e-07,
+     "half_life": 1,
+     "half_life_reason": null,
+     "peak_lag": 0,
+     "peak_value": -0.5,
+     "steady_state": 0.0
+    }
+   }
+  }
  }
 ]

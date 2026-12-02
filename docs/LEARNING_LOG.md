@@ -14,7 +14,7 @@ maps each to its new hash. GitHub PR pages keep the old hashes.
 
 ---
 
-## Roadmap 2.4: the methods workbench (DRAFT, awaiting the author)
+## Roadmap 2.4: the methods workbench
 - **Merged:** PR #27 (2026-11-20), the whole of step 2.4, planned and built in one chat session
   (5 slices; 64 files changed, about 8 700 lines added).
 - **What it does:** one fixed-step driver in `numerics/` runs any convergence study; the
@@ -38,7 +38,7 @@ maps each to its new hash. GitHub PR pages keep the old hashes.
   the Next.js upgrade; which further models join the workbench.
 - **Next:** 2.5 (generic sweeps) plan tick.
 
-## Roadmap 2.3: the damped, driven oscillator (DRAFT, awaiting the author)
+## Roadmap 2.3: the damped, driven oscillator
 - **Merged:** PR #26 (`bcf6518`, 2026-11-19), which carried the rest of step 2.3 (slices 3 to 5: the
   endpoint and corners test, the frontend lab, the docs close-out) and PR #25's hook fixes. Slices 1
   and 2 were logged with the entries below.
@@ -55,7 +55,7 @@ maps each to its new hash. GitHub PR pages keep the old hashes.
   items (per-method run cost, high-Q resonance curve, `F0 = 0`); the Next.js upgrade decision.
 - **Next:** 2.4 plan tick (🔜 moves to 2.4); the per-step cost line for 2.3 is written by that tick.
 
-## Roadmap 2.3 slice 2 and lean agents (DRAFT, awaiting the author)
+## Roadmap 2.3 slice 2 and lean agents
 - **Merged:** PR #20 (`97ffe6b`, 2026-11-13) and PR #23 (`58396d3`, 2026-11-15). PR #23 carried
   2.3 slice 2 (the numerical oscillator solve, its run model and schemas), the 2.4 notes, the
   excerpt check, the PR template, and the hooks, pinned agents and `run_logged.sh` work.
