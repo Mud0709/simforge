@@ -111,7 +111,7 @@ workbench (2.4: a generic driver used by the oscillator and the projectile; furt
 time-stepping models such as orbits join it in Phase 4's long-run integrator comparison),
 generic sweeps and animation.
 
-## Phase 3: Economy Lab, macro policy studio ⏳
+## Phase 3: Economy Lab, macro policy studio ✅
 Multiplier, AD-AS, the backward-looking three-equation NK model with Okun's law; shock
 library and impulse responses; assumption sets for schools of thought; Monte Carlo runs with
 seeds and fan charts; sensitivity analysis. Rational expectations stays a later extension.
