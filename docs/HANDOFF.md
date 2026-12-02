@@ -1,4 +1,4 @@
-Last updated: 2026-12-02, roadmap 3.7 built (sensitivity analysis)
+Last updated: 2026-12-02, Phase 3 complete; Phase 4 phase plan written and reviewed
 Working branch: autopilot/working
 <!-- Overwrite after each meaningful task (skill simforge-status). Keep these headings: the
 start hook prints "Next action" and "Open decisions"; the fresh-session autopilot reads
@@ -9,39 +9,49 @@ other branch is warned by the start brief and shown this file from origin/<worki
 # SimForge handoff
 
 ## Next action
-**Review and merge the 3.7 PR (sensitivity analysis) from `feature/phase3-3-7-sensitivity`.** It
-also carries the 3.6 learning-log entry as a `DRAFT` for you to approve. After it, Phase 3 moves
-to 3.8. The autopilot is still **paused** (scheduled task disabled 2026-11-29) until you resume it.
+**Read and approve the Phase 4 plan** (`docs/plans/ROADMAP_4_PHASE_PLAN.md`), in the PR from
+`feature/phase4-plan`, which also carries the 3.7 learning-log entry as a `DRAFT`. Once you approve
+the step split (or change it), 4.1 (1-D collisions) gets its own plan and build. The autopilot is
+still **paused** (scheduled task disabled 2026-11-29) until you resume it yourself.
 Known red: none. The Next.js security notice still stops the first `next build` (a retry passes).
+A flaky end-to-end test: `multiplier.spec.ts:158` can read chart data before Plotly attaches it
+(seen once in a full run on 2026-12-02; it passes alone).
 
 ## Open decisions
-- **3.7 forks, taken on the plan's recommended options (not blocking):** one-at-a-time ±δ tornado
-  and a one-parameter sweep (no global or interaction study yet); extremes refined with the shared
-  `numerics/sweep.py`; replay of extreme locations uses an engineering tolerance (Brent's stopping
-  rule, not a proved bound).
-- **3.7 review nits left as they are:** the tie comparator (10⁻¹² relative) is not transitive at
-  rounding level, so the order of three nearly equal swings can depend on input order; a replay
-  recomputes the study once more to get the tolerance floor (up to 165,200 extra periods).
-- **3.6 notes:** a NumPy upgrade changes the draws (re-pin the Monte Carlo golden run then); σ has
-  a floor of 10⁻⁶.
-- **Learning log:** the 3.6 entry is `DRAFT` (in the 3.7 PR); 3.3-3.5 drafts went in with PR #38.
-- **Older notes:** the 3.5 New Classical trough-lag replay note; golden re-pins change the
-  `resonance_sweep` and `ad_as` digests on this CPU; Taylor/Okun defaults "not verified";
-  `flatten` has no recursion cap; delete `claude/laughing-brahmagupta-50jkiy` when you like;
-  Next.js 16.4.1 upgrade, A2 parked, ruleset without required checks: unchanged.
+- **Phase 4 forks, recommended options taken (blocks: 4.1 plan):**
+  1. five steps in the paragraph's order (1-D collisions, 2-D discs, orbits, integrator study,
+     gas);
+  2. 4b (the gas) in this phase, last and gated on 4.2;
+  3. collisions resolved as pairs in a stated order, touching starts refused;
+  4. SI units with cited presets;
+  5. bound orbits only in 4.3;
+  6. 1-D and 2-D as two models on one engine.
+  Reversing 1(b) (orbits first) or 2(b) (no gas) changes the roadmap, so it is your call.
+- **3.7 review nits left as they are:** the tie comparator is not transitive at rounding level;
+  a replay recomputes the study for its tolerance floor.
+- **Learning log:** the 3.7 entry is `DRAFT` (in this PR); the 3.6 entry went in with PR #39 as a
+  `DRAFT`.
+- **Older notes:** a NumPy upgrade changes the Monte Carlo draws (re-pin its golden run); the 3.5
+  New Classical trough-lag replay note; golden re-pins change the `resonance_sweep` and `ad_as`
+  digests on this CPU; Taylor/Okun defaults "not verified"; `flatten` has no recursion cap; the
+  open Projectile Core items (best angle against drag strength, drag-law comparison); delete
+  `claude/laughing-brahmagupta-50jkiy` when you like; the Next.js 16.4.1 upgrade, A2 parked and
+  the ruleset without required checks are unchanged.
 
-## Last task: roadmap 3.7 (project thread, 2026-12-02)
-- **Committed and pushed on `feature/phase3-3-7-sensitivity`, PR open (not merged):** 3.6 log
-  draft, plan (reviewed), backend, panel, docs, backend slice review and whole-step review (no
-  blockers; fixes: tie limited to non-cost-push shocks, no SR closed form after a persistent
-  cost-push, R2 closed-form and SN-C2 planted-fault tests, tornado bars side by side).
-- Focused runs: sensitivity backend files 65 + 78 + 37 + 93 passed; planted mutants on the SR closed
-  form caught; panel 74 passed. Full check and Playwright results: in the PR description.
+## Last task: Phase 4 phase plan (project thread, 2026-12-02)
+- **Committed and pushed on `feature/phase4-plan`, PR pending (not merged):**
+  - the 3.7 learning-log draft and Phase 3 marked ✅;
+  - the Phase 4 phase plan, reviewed by 3 reviewers (science, numerics, scope);
+  - the must-fix findings applied: the Galperin setup, a gravity-free collapse reference, the
+    finite-N speed law, the approximate hard-disc correction, frames as exact samples at event
+    times, stale events and float drift;
+  - the Phase 4 step table in `ROADMAP.md` (all ⏳).
+- No code changed, so no test run was needed (docs index regenerated).
 
 ## Learning handoff
-- **What it does:** shows which NK parameter an outcome leans on: a tornado (each parameter ±δ)
-  and a sweep (one parameter across its range, with gaps where the model is unstable).
-- **Key concept:** one-at-a-time sensitivity hides interactions (κ and φ_π tie because the model
-  only sees c = κaφ_π); the fastest decay is at κ* = (1 − aφ_x)/(aφ_π), not at the largest κ.
-- **Trade-off:** local and one-at-a-time is cheap and readable, but says nothing about global
-  uncertainty or joint changes.
+- **What it is:** a plan that splits Phase 4 into five steps, each with its independent references.
+- **Key concept:** hard bodies move in straight lines between collisions, so an event-driven
+  engine jumps from one collision to the next exactly, with no time step; orbits have an exact
+  answer from Kepler's equation, to test integrators against.
+- **Trade-off:** exact event-driven motion makes edge cases (simultaneous or grazing contacts,
+  inelastic collapse) explicit, and each one needs a stated rule.
