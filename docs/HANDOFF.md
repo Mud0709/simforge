@@ -1,4 +1,4 @@
-Last updated: 2026-11-29, roadmap 3.4 built (shock library and impulse responses)
+Last updated: 2026-12-02, roadmap 3.5 built (schools of thought)
 Working branch: autopilot/working
 <!-- Overwrite after each meaningful task (skill simforge-status). Keep these headings: the
 start hook prints "Next action" and "Open decisions"; the fresh-session autopilot reads
@@ -9,42 +9,39 @@ other branch is warned by the start brief and shown this file from origin/<worki
 # SimForge handoff
 
 ## Next action
-**Review and merge the 3.4 PR (shock library and impulse responses) from
-`feature/phase3-3-4-shock-library`.** Then 3.5 (schools of thought) waits for your go. The
-autopilot is **paused** (scheduled task disabled 2026-11-29, not deleted) until you resume it
-yourself; its STATE still authorises Phase 2 only.
-Known red: none (the Next.js security notice still stops the first `next build`; a retry passes).
+**Review and merge the 3.5 PR (schools of thought) from `feature/phase3-3-5-schools-of-thought`.**
+Then 3.6 (Monte Carlo) waits for your go. The autopilot is still **paused** (scheduled task
+disabled 2026-11-29) until you resume it yourself.
+Known red: none. The Next.js security notice still stops the first `next build` (a retry passes);
+`e2e/ad-as.spec.ts` "save, reopen…" failed once under the full parallel run and passed alone.
 
 ## Open decisions
-- **3.4 forks, taken on the recommended option (not blocking):** D1 a new model id
-  `economy.nk3.impulse_responses` (3.3 unchanged); D2 11 presets, persistent ρ user-set (0.5
-  default, caps 0.95 and 0.9 for cost-push); D4 the SR window from the inflation peak to its
-  trough after it; D3 unit size, start at period 1.
-- **3.4 late change:** the response echoes the request's `persistence` (so stored inputs and the
-  comparison agree); the new golden entry was re-pinned once for it.
-- **3.4 review nits left as they are:** the panel does not call the persistent cost-push SR 1/κ
-  even when ρ = 0 (conservative); for one-off cost-push the SR trough is at the horizon end.
-- **3.3 notes still open:** Taylor/Okun defaults "from textbook accounts, not verified";
-  `api/replay.py` `flatten` has no recursion-depth cap (low risk).
-- **Learning-log drafts** for PR #20, #23, #26, #27 and later merges: read, edit or approve.
-- **Agent setup (PR #34 and #35, merged):** the autopilot's branch is now `autopilot/working`; delete the old `claude/laughing-brahmagupta-50jkiy` branch when you like. Its next `git merge origin/main` may conflict on the STATE caps line.
-- **2.5 and 2.6 leftovers (not blocking):** the 2.6 choices (one shared Physics player, `n_samples` not on the forms, a keydown handler on the slider); the 2.5 D9 note, D13 SweepPanel, two wall-clock budget tests, and the "two labs" exemption for `numerics/`.
-- **A2 parked (2026-11-23):** resume by saying so (`git revert 60f4b1d` on its own branch).
-- **Next.js 16.4.1 security notice:** upgrade in its own PR (recommended). Not blocking.
-- Roadmap: "best angle against drag strength" and "drag-law comparison" are in no step.
-- Ruleset on `main` has no required checks; stale branches. Your clicks.
+- **3.5 forks, taken on the recommended option (not blocking):** D2 fixed sets (editing would
+  break the school name); D3 one common rule φ_π = 0.5, φ_x = 0 for all sets, which differ only in
+  a and κ (K 0.5/0.2, M 1.5/0.5, NC 1/1.5); D4 New Classical labelled "flexible prices,
+  backward-looking expectations" rather than refused or given rational expectations.
+- **3.5 note:** the New Classical `monetary.permanent` trough lag at H = 40 sits where lags differ
+  only by rounding; replay on another CPU could say "differs" (3.4's exact-lag rule).
+- **Golden pins:** re-pinning on this cloud CPU changes the `resonance_sweep` and `ad_as` digests;
+  only the new 3.5 entry was pinned, the others left as they are.
+- **3.4 and 3.3 notes still open:** Taylor/Okun defaults "not verified"; `api/replay.py` `flatten`
+  has no recursion-depth cap (low risk).
+- **Learning log:** entries 2.3 to 3.2 approved (DRAFT tags removed on `autopilot/working`);
+  entries for 3.3 and 3.4 are not written yet.
+- **Agent setup:** delete the old `claude/laughing-brahmagupta-50jkiy` branch when you like.
+- **2.5 and 2.6 leftovers, A2 parked, Next.js 16.4.1 upgrade, roadmap gaps ("best angle against
+  drag strength", "drag-law comparison"), ruleset without required checks:** unchanged.
 
-## Last task: roadmap 3.4 (project thread, 2026-11-29)
-- **Committed and pushed on `feature/phase3-3-4-shock-library`, PR open (not merged):** plan
-  (3 reviewers), slices 1-4, slice 1 review, slice 2 security review, whole-step review (1
-  must-fix and 2 test gaps fixed).
-- Focused runs: backend IRF files 916 passed; `Nk3ImpulsePanel` 26 and `Nk3Lab` 48 passed;
-  Playwright `nk3-irf`, `stored-fields`, `nk3` 30 passed. Full `scripts/check.sh --e2e`: see the PR.
+## Last task: roadmap 3.5 (project thread, 2026-12-02)
+- **Committed and pushed on `feature/phase3-3-5-schools-of-thought`, PR open (not merged):** plan
+  (3 reviewers), slices 1-4, slice 1-2 review, whole-step review, all fixes.
+- Focused runs: backend schools files 174 + 117 + 38 + 85 passed; panel, Nk3Lab and tables 108
+  passed. Full `scripts/check.sh --e2e`: backend 6672 passed (6 skipped), frontend unit 606 passed,
+  build passed on retry; Playwright 81 of 82 (the ad-as flake above, then 5/5 alone).
 
 ## Learning handoff
-- **What it does:** one unit shock from a library of 11, traced through the NK model; peak,
-  half-life (measured and asymptotic), cumulative response and the sacrifice ratio.
-- **Key concept:** the telescoping Phillips curve: SR = 1/κ whatever the policy rule, so policy
-  sets the speed of a disinflation, not its total cost, in this backward-looking model.
-- **Trade-off:** measured metrics are honest about the horizon but can flip at ties; the
-  asymptotic half-life is a formula of the parameters, so both are shown and labelled.
+- **What it does:** one shock under three stylised sets (Keynesian, Monetarist, New Classical)
+  that differ only in a and κ, framed as "what follows if you assume this".
+- **Key concept:** SR = 1/κ (5, 2, 2/3) is about the Phillips-curve slope, not about who is right;
+  faster adjustment leaves the total output response after impact the same (Σ|x_j| = 1).
+- **Trade-off:** one common rule keeps comparisons clean but leaves school policy views as text.
