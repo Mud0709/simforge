@@ -41,7 +41,7 @@ maps each to its new hash. GitHub PR pages keep the old hashes.
   policy sets the speed of a disinflation, not its total cost, in this backward-looking model.
 - **Decisions and trade-offs:** a new model id so 3.3 stays byte-identical; measured metrics are
   honest about the horizon but can flip at ties, so the asymptotic half-life is shown beside them.
-- **Revisit:** the panel does not call the one-off cost-push SR 1/κ even where it is; the 3.3
+- **Revisit:** the panel does not call persistent cost-push SR 1/κ even at ρ = 0 (conservative); the 3.3
   notes (unverified Taylor/Okun defaults, `flatten` without a depth cap).
 - **Next:** 3.5, schools of thought.
 
