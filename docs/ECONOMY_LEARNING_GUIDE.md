@@ -1623,8 +1623,8 @@ illustrative model output.
 ### 15.1 Why compare schools at all **[IB Econ]**
 Macroeconomists disagree less about algebra than about **assumptions**: how sticky are prices, how
 strongly does spending react to interest rates, how do people form expectations? IB groups the
-debate as **Keynesian** against **Monetarist/New Classical** (the AS diagram: an upward-sloping or
-reverse-L SRAS against a vertical LRAS at full employment). A clean way to see what each assumption
+debate as **Keynesian** against **Monetarist/New Classical** (the AS diagram: the Keynesian reverse-L
+AS curve against the Monetarist/New Classical vertical LRAS at full employment). A clean way to see what each assumption
 does is to keep one model and change only the numbers that encode it. That is all this panel does:
 "if you assume this, then this follows".
 
@@ -1637,7 +1637,7 @@ All three use Part 13's equations, the same Okun coefficient β = 2 and the **sa
 
 | Set | a (how much spending reacts to the real rate) | κ (how fast prices react to the output gap) | λ = 1 − κaφ_π |
 |---|---|---|---|
-| Keynesian | 0.5 (small: an IS curve that is steep) | 0.2 (flat SRPC: sticky prices and wages) | 0.95 |
+| Keynesian | 0.5 (small: an IS curve that is steep) | 0.2 (flat SRPC: sticky prices) | 0.95 |
 | Monetarist | 1.5 (large: spending is rate-sensitive) | 0.5 (moderate) | 0.625 |
 | New Classical | 1.0 (the middle value) | 1.5 (steep short-run supply: flexible prices) | 0.25 |
 
@@ -1673,7 +1673,7 @@ shock, lag 0 is the shock period:
 |---|---|---|---|
 | 0 | 1, 0.2 | 1, 0.5 | 1, 1.5 |
 | 1 | −0.05, 0.19 | −0.375, 0.3125 | −0.75, 0.375 |
-| 2 | −0.0475, 0.1805 | −0.234, 0.195 | −0.1875, 0.0938 |
+| 2 | −0.0475, 0.1805 | −0.234375, 0.1953125 | −0.1875, 0.09375 |
 
 Read it as an IB economist: the shock opens an **inflationary gap**; the central bank raises the
 real rate; next period output falls below potential (a **recessionary gap**) while inflation comes

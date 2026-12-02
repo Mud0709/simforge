@@ -90,7 +90,7 @@ export function Nk3Lab({ withImpulses = false }: { withImpulses?: boolean } = {}
             horizon: String(sc.horizon),
           },
         }));
-        return "It is a schools-of-thought run: its preset and horizon are in the Schools of thought panel.";
+        return "It is a schools-of-thought run: its preset, persistence and horizon are in the Schools of thought panel.";
       }
       if (run.model_id === IRF_MODEL) {
         const irf = run.inputs as {

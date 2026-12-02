@@ -272,7 +272,9 @@ function SetsTable({ schools }: { schools: SchoolResult[] }) {
 }
 
 function MetricsTable({ result }: { result: SchoolsResponse }) {
-  const proved = result.preset !== "cost_push.persistent";
+  // 1/κ is proved only when no cost-push acts after the inflation peak (3.4 D5): fail safe for
+  // any cost-push preset that lasts beyond lag 0.
+  const proved = !(result.preset.startsWith("cost_push.") && !result.preset.endsWith(".one_off"));
   return (
     <div className="table-scroll">
       <table aria-label="Metrics by set">

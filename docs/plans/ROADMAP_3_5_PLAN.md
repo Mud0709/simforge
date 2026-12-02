@@ -33,7 +33,7 @@ Each lists the options, the **choice** in bold, and the reason.
 
   | Set | a | κ | λ = 1 − κaφ_π | Assumes about the economy (stylised) |
   |---|---|---|---|---|
-  | `keynesian` | 0.5 | 0.2 | 0.95 | sticky prices and wages (flat short-run Phillips curve, small κ); spending not very rate-sensitive (small a) |
+  | `keynesian` | 0.5 | 0.2 | 0.95 | sticky prices (flat short-run Phillips curve, small κ); spending not very rate-sensitive (small a) |
   | `monetarist` | 1.5 | 0.5 | 0.625 | spending rate-sensitive (large a); prices adjust at a moderate speed |
   | `new_classical` | 1.0 | 1.5 | 0.25 | flexible prices and fast market clearing (steep short-run supply, large κ); expectations here are still backward-looking (D4) |
 
@@ -170,3 +170,6 @@ with the code, "wages" dropped from the Keynesian text (no wage equation). Slice
 panel's horizon label collided with the NK form's "Horizon"; renamed "Schools horizon". Test
 findings: S4(b) holds as a bound only (pinned by a test); the New Classical
 `monetary.permanent` trough lag at H = 40 has no exact margin (documented).
+Whole-step review (2026-12-02): no must-fix; the guide and D3 lost "wages", the panel's "proved"
+SR label now fails safe for any lasting cost-push preset, exact values in the Part 15.4 table,
+the Keynesian reverse-L AS named, the reopen message names persistence.
