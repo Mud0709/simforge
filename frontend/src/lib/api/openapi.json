@@ -1304,6 +1304,54 @@
         "title": "FieldComparison",
         "type": "object"
       },
+      "FinalStats": {
+        "additionalProperties": false,
+        "properties": {
+          "coverage_90_count": {
+            "description": "Paths inside the exact 90 % band at period H.",
+            "title": "Coverage 90 Count",
+            "type": "integer"
+          },
+          "exact_sd": {
+            "description": "Exact sd at period H from \u03a3_t (float evaluation).",
+            "title": "Exact Sd",
+            "type": "number"
+          },
+          "mc_mean": {
+            "description": "Monte Carlo mean at period H (math.fsum).",
+            "title": "Mc Mean",
+            "type": "number"
+          },
+          "mc_q05": {
+            "title": "Mc Q05",
+            "type": "number"
+          },
+          "mc_q50": {
+            "title": "Mc Q50",
+            "type": "number"
+          },
+          "mc_q95": {
+            "title": "Mc Q95",
+            "type": "number"
+          },
+          "mc_sd": {
+            "description": "Monte Carlo standard deviation at period H (N - 1).",
+            "title": "Mc Sd",
+            "type": "number"
+          }
+        },
+        "required": [
+          "mc_mean",
+          "mc_sd",
+          "mc_q05",
+          "mc_q50",
+          "mc_q95",
+          "exact_sd",
+          "coverage_90_count"
+        ],
+        "title": "FinalStats",
+        "type": "object"
+      },
       "FitRule": {
         "additionalProperties": false,
         "properties": {
@@ -2363,6 +2411,220 @@
           "description"
         ],
         "title": "ModelInfo",
+        "type": "object"
+      },
+      "MonteCarloRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "horizon": {
+            "default": 40,
+            "description": "Periods H.",
+            "maximum": 200.0,
+            "minimum": 2.0,
+            "title": "Horizon",
+            "type": "integer"
+          },
+          "n_paths": {
+            "default": 2000,
+            "description": "Paths N.",
+            "maximum": 20000.0,
+            "minimum": 100.0,
+            "title": "N Paths",
+            "type": "integer"
+          },
+          "parameters": {
+            "$ref": "#/components/schemas/Nk3Parameters"
+          },
+          "save_experiment": {
+            "default": true,
+            "title": "Save Experiment",
+            "type": "boolean"
+          },
+          "seed": {
+            "default": 12345,
+            "description": "Seed of PCG64(SeedSequence(seed)); the same seed gives the same paths.",
+            "maximum": 9007199254740991.0,
+            "minimum": 0.0,
+            "title": "Seed",
+            "type": "integer"
+          },
+          "shocks": {
+            "description": "1-4 random AR(1) shocks, each kind at most once.",
+            "items": {
+              "$ref": "#/components/schemas/RandomShockSpec"
+            },
+            "maxItems": 4,
+            "minItems": 1,
+            "title": "Shocks",
+            "type": "array"
+          }
+        },
+        "title": "MonteCarloRequest",
+        "type": "object"
+      },
+      "MonteCarloResponse": {
+        "additionalProperties": false,
+        "properties": {
+          "assumptions": {
+            "items": {
+              "$ref": "#/components/schemas/Assumption"
+            },
+            "title": "Assumptions",
+            "type": "array"
+          },
+          "checks": {
+            "items": {
+              "$ref": "#/components/schemas/ValidationCheck"
+            },
+            "title": "Checks",
+            "type": "array"
+          },
+          "draw_order": {
+            "title": "Draw Order",
+            "type": "string"
+          },
+          "equations": {
+            "items": {
+              "$ref": "#/components/schemas/Equation"
+            },
+            "title": "Equations",
+            "type": "array"
+          },
+          "generator": {
+            "title": "Generator",
+            "type": "string"
+          },
+          "horizon": {
+            "title": "Horizon",
+            "type": "integer"
+          },
+          "illustrative_note": {
+            "title": "Illustrative Note",
+            "type": "string"
+          },
+          "metadata": {
+            "$ref": "#/components/schemas/RunMetadata"
+          },
+          "method_note": {
+            "title": "Method Note",
+            "type": "string"
+          },
+          "model": {
+            "$ref": "#/components/schemas/ModelInfo"
+          },
+          "n_paths": {
+            "title": "N Paths",
+            "type": "integer"
+          },
+          "numpy_version": {
+            "title": "Numpy Version",
+            "type": "string"
+          },
+          "parameters": {
+            "$ref": "#/components/schemas/Nk3Parameters"
+          },
+          "periods": {
+            "items": {
+              "type": "integer"
+            },
+            "title": "Periods",
+            "type": "array"
+          },
+          "sample_paths": {
+            "additionalProperties": {
+              "items": {
+                "items": {
+                  "type": "number"
+                },
+                "type": "array"
+              },
+              "type": "array"
+            },
+            "title": "Sample Paths",
+            "type": "object"
+          },
+          "seed": {
+            "title": "Seed",
+            "type": "integer"
+          },
+          "series": {
+            "additionalProperties": {
+              "$ref": "#/components/schemas/SeriesBands"
+            },
+            "title": "Series",
+            "type": "object"
+          },
+          "shocks": {
+            "items": {
+              "$ref": "#/components/schemas/RandomShockSpec"
+            },
+            "title": "Shocks",
+            "type": "array"
+          },
+          "summary": {
+            "$ref": "#/components/schemas/MonteCarloSummary"
+          },
+          "units": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "title": "Units",
+            "type": "object"
+          }
+        },
+        "required": [
+          "model",
+          "parameters",
+          "shocks",
+          "horizon",
+          "n_paths",
+          "seed",
+          "generator",
+          "draw_order",
+          "numpy_version",
+          "periods",
+          "units",
+          "assumptions",
+          "equations",
+          "series",
+          "sample_paths",
+          "summary",
+          "checks",
+          "method_note",
+          "illustrative_note",
+          "metadata"
+        ],
+        "title": "MonteCarloResponse",
+        "type": "object"
+      },
+      "MonteCarloSummary": {
+        "additionalProperties": false,
+        "properties": {
+          "inflation_gap": {
+            "$ref": "#/components/schemas/FinalStats"
+          },
+          "n_paths": {
+            "title": "N Paths",
+            "type": "integer"
+          },
+          "output_gap": {
+            "$ref": "#/components/schemas/FinalStats"
+          },
+          "rate_gap": {
+            "$ref": "#/components/schemas/FinalStats"
+          },
+          "unemployment_gap": {
+            "$ref": "#/components/schemas/FinalStats"
+          }
+        },
+        "required": [
+          "output_gap",
+          "inflation_gap",
+          "rate_gap",
+          "unemployment_gap",
+          "n_paths"
+        ],
+        "title": "MonteCarloSummary",
         "type": "object"
       },
       "MultiplierParameters": {
@@ -5363,6 +5625,42 @@
         "title": "QuadraticVerticalReference",
         "type": "object"
       },
+      "RandomShockSpec": {
+        "additionalProperties": false,
+        "properties": {
+          "kind": {
+            "enum": [
+              "demand",
+              "fiscal",
+              "monetary",
+              "cost_push"
+            ],
+            "title": "Kind",
+            "type": "string"
+          },
+          "persistence": {
+            "description": "\u03c1: e_t = \u03c1 e_{t-1} + \u03c3 \u03b7_t (at most 0.95; 0.9 for cost-push).",
+            "maximum": 0.95,
+            "minimum": 0.0,
+            "title": "Persistence",
+            "type": "number"
+          },
+          "sigma": {
+            "description": "\u03c3: standard deviation of each period's new draw, in units of the kind (10\u207b\u2076 to 10).",
+            "maximum": 10.0,
+            "minimum": 1e-06,
+            "title": "Sigma",
+            "type": "number"
+          }
+        },
+        "required": [
+          "kind",
+          "persistence",
+          "sigma"
+        ],
+        "title": "RandomShockSpec",
+        "type": "object"
+      },
       "RecomputeRequest": {
         "additionalProperties": false,
         "properties": {
@@ -5447,6 +5745,9 @@
               },
               {
                 "$ref": "#/components/schemas/SchoolsResponse"
+              },
+              {
+                "$ref": "#/components/schemas/MonteCarloResponse"
               }
             ],
             "title": "Response"
@@ -6383,6 +6684,111 @@
         "title": "SchoolsResponse",
         "type": "object"
       },
+      "SeriesBands": {
+        "additionalProperties": false,
+        "properties": {
+          "coverage_90": {
+            "description": "Pointwise share of paths inside the exact 90 % band; null where the exact sd is 0.",
+            "items": {
+              "anyOf": [
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "title": "Coverage 90",
+            "type": "array"
+          },
+          "exact_lower_90": {
+            "items": {
+              "type": "number"
+            },
+            "title": "Exact Lower 90",
+            "type": "array"
+          },
+          "exact_sd": {
+            "items": {
+              "type": "number"
+            },
+            "title": "Exact Sd",
+            "type": "array"
+          },
+          "exact_upper_90": {
+            "items": {
+              "type": "number"
+            },
+            "title": "Exact Upper 90",
+            "type": "array"
+          },
+          "mean": {
+            "items": {
+              "type": "number"
+            },
+            "title": "Mean",
+            "type": "array"
+          },
+          "q05": {
+            "items": {
+              "type": "number"
+            },
+            "title": "Q05",
+            "type": "array"
+          },
+          "q25": {
+            "items": {
+              "type": "number"
+            },
+            "title": "Q25",
+            "type": "array"
+          },
+          "q50": {
+            "items": {
+              "type": "number"
+            },
+            "title": "Q50",
+            "type": "array"
+          },
+          "q75": {
+            "items": {
+              "type": "number"
+            },
+            "title": "Q75",
+            "type": "array"
+          },
+          "q95": {
+            "items": {
+              "type": "number"
+            },
+            "title": "Q95",
+            "type": "array"
+          },
+          "sd": {
+            "items": {
+              "type": "number"
+            },
+            "title": "Sd",
+            "type": "array"
+          }
+        },
+        "required": [
+          "mean",
+          "sd",
+          "q05",
+          "q25",
+          "q50",
+          "q75",
+          "q95",
+          "exact_sd",
+          "exact_lower_90",
+          "exact_upper_90",
+          "coverage_90"
+        ],
+        "title": "SeriesBands",
+        "type": "object"
+      },
       "SeriesMetrics": {
         "additionalProperties": false,
         "properties": {
@@ -6881,6 +7287,7 @@
             "enum": [
               "exact_identity",
               "numerical_diagnostic",
+              "statistical_test",
               "informational"
             ],
             "title": "Kind",
@@ -7238,6 +7645,68 @@
           }
         },
         "summary": "Nk3 Info",
+        "tags": [
+          "economy"
+        ]
+      }
+    },
+    "/api/v1/economy/nk3/monte-carlo/info": {
+      "get": {
+        "operationId": "nk3_mc_info_api_v1_economy_nk3_monte_carlo_info_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ModelInfo"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Nk3 Mc Info",
+        "tags": [
+          "economy"
+        ]
+      }
+    },
+    "/api/v1/economy/nk3/monte-carlo/simulate": {
+      "post": {
+        "operationId": "simulate_nk3_mc_api_v1_economy_nk3_monte_carlo_simulate_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/MonteCarloRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MonteCarloResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Simulate Nk3 Mc",
         "tags": [
           "economy"
         ]

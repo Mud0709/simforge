@@ -769,6 +769,46 @@ describe("Nk3Lab: save, reopen and reference run (slice check 4)", () => {
     expect(methods.filter((m) => m === "POST")).toEqual([]);
   });
 
+  it("with the panels, reopens a Monte Carlo run: parameters in the NK form, shocks, paths, horizon and seed in the Monte Carlo panel, nothing sent", async () => {
+    // Roadmap 3.6 (plan D1, slice 3): a Monte Carlo run stores the NK parameters, the random
+    // shocks, the horizon, N and the seed. The values below are used by no other test here
+    // (kappa a phi_pi = 0.2616 < 2 (1 - a phi_x) = 1.425, so they are stable).
+    const mc = record("economy.nk3.monte_carlo", {
+      parameters: { a: 1.15, kappa: 0.35, phi_pi: 0.65, phi_x: 0.25, beta: 2.4 },
+      shocks: [
+        { kind: "fiscal", persistence: 0.55, sigma: 1.35 },
+        { kind: "monetary", persistence: 0.35, sigma: 0.45 },
+      ],
+      horizon: 21,
+      n_paths: 350,
+      seed: 271828,
+    });
+    const calls = mockApi(mc);
+    window.history.pushState({}, "", "/economy/nk3?run=0123456789abcdef");
+    render(<Nk3Lab withImpulses />);
+    expect(await screen.findByText(/Monte Carlo run/)).toBeInTheDocument();
+    // The NK form holds the stored parameters.
+    expect(screen.getByLabelText(A)).toHaveValue("1.15");
+    expect(screen.getByLabelText(KAPPA)).toHaveValue("0.35");
+    expect(screen.getByLabelText(PHI_PI)).toHaveValue("0.65");
+    expect(screen.getByLabelText(PHI_X)).toHaveValue("0.25");
+    expect(screen.getByLabelText(BETA)).toHaveValue("2.4");
+    // The panel holds the random shocks, N, horizon and seed.
+    const panel = screen.getByRole("region", { name: "Monte Carlo" });
+    const g1 = within(panel).getByRole("group", { name: "Random shock 1" });
+    const g2 = within(panel).getByRole("group", { name: "Random shock 2" });
+    expect(within(g1).getByLabelText(/^Kind/)).toHaveValue("fiscal");
+    expect(within(g1).getByLabelText(/^Persistence/)).toHaveValue("0.55");
+    expect(within(g1).getByLabelText(/^Standard deviation/)).toHaveValue("1.35");
+    expect(within(g2).getByLabelText(/^Kind/)).toHaveValue("monetary");
+    expect(within(g2).getByLabelText(/^Persistence/)).toHaveValue("0.35");
+    expect(within(g2).getByLabelText(/^Standard deviation/)).toHaveValue("0.45");
+    expect(within(panel).getByLabelText(/^Number of paths/)).toHaveValue("350");
+    expect(within(panel).getByLabelText(/^Monte Carlo horizon/)).toHaveValue("21");
+    expect(within(panel).getByLabelText(/^Seed/)).toHaveValue("271828");
+    expect(calls.filter((c) => c.startsWith("POST"))).toEqual([]);
+  });
+
   it("pins the run on screen as the reference run, with ?ref= in the URL", async () => {
     mockFetch(200, response());
     render(<Nk3Lab />);

@@ -14,6 +14,69 @@ maps each to its new hash. GitHub PR pages keep the old hashes.
 
 ---
 
+## Roadmap 3.5: schools of thought (DRAFT, awaiting the author)
+- **Merged:** PR #37 (2026-12-02, step 3.5, 40 files): `economy.nk3.schools` v1.0.0 and the
+  "Schools of thought" panel on `/economy/nk3`.
+- **What it does:** one library shock under three fixed sets labelled Keynesian, Monetarist and
+  New Classical. They share one inflation-only rule and differ only in a and κ, so every gap
+  between them comes from those two assumptions. Guide: Economy Part 15; brief `docs/briefs/3.5.md`.
+- **Key concepts:** the sacrifice ratio is 1/κ (5, 2, 2/3), a fact about the Phillips-curve slope,
+  not a verdict; faster adjustment is not a smaller total (Σ|x_j| = 1 for every set); the New
+  Classical set has backward-looking expectations, so it says nothing about policy ineffectiveness.
+- **Decisions and trade-offs:** the plan review replaced school-specific rules with one common rule
+  (a Taylor rule is not a money-growth rule, and mixed differences confound); fixed sets, not
+  editable; the characterisations are from textbook accounts, not verified.
+- **Revisit:** the New Classical `monetary.permanent` trough lag at H = 40 can flip on another CPU;
+  a rational-expectations extension.
+- **Next:** 3.6, Monte Carlo with recorded seeds.
+
+## Roadmap 3.4: shock library and impulse responses (DRAFT, awaiting the author)
+- **Merged:** PR #36 (2026-11-30, step 3.4, 39 files): `economy.nk3.impulse_responses` v1.0.0 and
+  the "Impulse responses" panel on `/economy/nk3`. PR #34 and #35 (agent setup slimmed from 8
+  agents to 3; the autopilot branch renamed) merged alongside.
+- **What it does:** one unit shock from a library of 11 (4 kinds × one-off, persistent,
+  permanent; no permanent cost-push), traced through the NK model; peak, half-life (measured and
+  asymptotic), cumulative response and the sacrifice ratio. Guide: Economy Part 14.
+- **Key concept:** the telescoping Phillips curve gives SR = 1/κ whatever the policy rule, so
+  policy sets the speed of a disinflation, not its total cost, in this backward-looking model.
+- **Decisions and trade-offs:** a new model id so 3.3 stays byte-identical; measured metrics are
+  honest about the horizon but can flip at ties, so the asymptotic half-life is shown beside them.
+- **Revisit:** the panel does not call persistent cost-push SR 1/κ even at ρ = 0 (conservative); the 3.3
+  notes (unverified Taylor/Okun defaults, `flatten` without a depth cap).
+- **Next:** 3.5, schools of thought.
+
+## Roadmap 3.3: the backward-looking three-equation NK model (DRAFT, awaiting the author)
+- **Merged:** PR #33 (2026-11-29, step 3.3, 42 files): `economy.nk3` v1.0.0 and `/economy/nk3`.
+- **What it does:** an IS curve, an accelerationist Phillips curve and a Taylor rule in gap form,
+  with unemployment from Okun's law; eigenvalues, the stability triangle and steady states.
+  Guide: Economy Part 13.
+- **Key concepts:** stability needs 0 < κaφ_π < 2(1 − aφ_x) (the Jury conditions; the Taylor
+  principle in real-rate form); a permanent demand shift with a fixed r* leaves a steady inflation
+  bias d/(aφ_π).
+- **Decisions and trade-offs:** fiscal policy enters only through demand; abstract periods; the
+  Taylor and Okun defaults are borrowed from textbook accounts and labelled "not verified".
+- **Revisit:** verify the default coefficients; the `flatten` recursion cap (low risk).
+- **Next:** 3.4, the shock library.
+
+## Roadmap 2.5 to 3.2: sweeps, the animation player, the multiplier and AD-AS
+- **Merged:** PR #28 (2026-11-29, step 2.5, generic sweeps, 56 files), PR #29 (local-session vault
+  pairing, docs only), PR #30 (step 3.1, the Keynesian multiplier, 47 files), PR #31 (step 2.6,
+  animation; Phase 2 complete, 24 files) and PR #32 (step 3.2, AD-AS, 44 files). PR #28 also carried the A2 park.
+- **What it does:** 2.5 adds a generic parameter sweep with a run budget; 2.6 adds a player that
+  replays a run's computed samples on the three physics pages; 3.1 and 3.2 start the Economy
+  Lab with the multiplier and an aggregate demand and supply page (shock editor shared by both).
+  Guide parts: 22 (2.5), 23 (2.6), 11 (3.1) and 12 (3.2) in the learning guides.
+- **Key concepts:** sample-and-hold playback shows only computed samples, and too few samples per
+  period cause aliasing (the page warns below 8); a sweep is bounded by an explicit budget;
+  Economy models keep their own checks and replay tolerances like the Physics ones.
+- **Decisions and trade-offs:** 2.6 took the recommended options (one Physics-internal player,
+  `n_samples` not exposed, a keydown handler on the slider); 2.5 treated `numerics/` as exempt
+  from the "two labs" rule (open, in the handoff). Reviews found fixes in each step (2.6: 3 slice
+  and 4 whole-step fixes; 3.1 and 3.2: whole-step wording fixes).
+- **Revisit:** the 2.5 review leftovers (D9 note, SweepPanel, wall-clock tests); the briefs' demos
+  in a browser; the Next.js upgrade; whether Phase 3 is authorised for the autopilot.
+- **Next:** the author's call on Phase 3 authorisation; until then the autopilot has no step to start.
+
 ## Roadmap 2.4: the methods workbench
 - **Merged:** PR #27 (2026-11-20), the whole of step 2.4, planned and built in one chat session
   (5 slices; 64 files changed, about 8 700 lines added).

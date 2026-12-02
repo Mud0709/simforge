@@ -172,9 +172,13 @@ test("demand.one_off: x at lag 0 is 1, at lag 1 is -a phi_pi kappa under phi_x =
   // = 0.25 < 2). The panel reads the page's NK form, so change it there and run again.
   await page.getByLabel(/^Output response φ_x/).fill("0");
   await runIrf(page);
-  x = (await traces(panel(page), "Output gap response x")).find((s) => s.name === "x")!;
+  // Poll: under load the chart can still hold the previous run's traces for a moment.
+  const lagOne = async () => {
+    x = (await traces(panel(page), "Output gap response x")).find((s) => s.name === "x")!;
+    return Math.abs(x.y![1]! - -0.25);
+  };
+  await expect.poll(lagOne, { message: "x at lag 1 after the rerun" }).toBeLessThan(1e-9);
   expect(Math.abs(x.y![0]! - 1)).toBeLessThan(1e-9);
-  expect(Math.abs(x.y![1]! - -0.25)).toBeLessThan(1e-9);
 });
 
 test("demand.permanent at the defaults has no sacrifice ratio: a reason, not a number", async ({

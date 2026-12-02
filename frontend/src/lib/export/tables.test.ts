@@ -3,6 +3,7 @@ import type {
   AngleSweepResponse,
   ImpulseResponse,
   IntegratorStudyResponse,
+  MonteCarloResponse,
   MultiplierResponse,
   Nk3Response,
   ProfileResponse,
@@ -641,6 +642,90 @@ describe("exportTables: NK schools of thought (roadmap 3.5, slice 3)", () => {
     for (const j of [0, 1, 2]) {
       const expected = [j, ...ids.flatMap((_, i) => gaps.map((__, k) => cell(i, k, j)))].join(",");
       expect(lines[1 + j]).toBe(expected);
+    }
+    expect(lines[4]).toBe("");
+  });
+});
+
+describe("exportTables: NK Monte Carlo (roadmap 3.6, slice 3)", () => {
+  // One "bands" table: the period, then for each of the four gaps (in this order) the eleven
+  // per-period columns `<gap>.<field>`: the Monte Carlo estimates (mean, sd, five quantiles), the
+  // exact sd and the exact 90 % band, and the pointwise coverage. Hand-made rows with a different
+  // value in every cell, so a swapped, repeated or dropped column shows; units written by hand.
+  const units = {
+    period: "periods after the start",
+    output_gap: "log points",
+    inflation_gap: "percentage points per period",
+    rate_gap: "percentage points per period",
+    unemployment_gap: "percentage points",
+  };
+  const gaps = ["output_gap", "inflation_gap", "rate_gap", "unemployment_gap"] as const;
+  const fields = [
+    "mean",
+    "sd",
+    "q05",
+    "q25",
+    "q50",
+    "q75",
+    "q95",
+    "exact_sd",
+    "exact_lower_90",
+    "exact_upper_90",
+    "coverage_90",
+  ] as const;
+  // gap g, field f, period row j -> 1000 g + 100 f + j / 4 (exact in a double, distinct per cell).
+  const cell = (g: number, f: number, j: number) => 1000 * g + 100 * f + j / 4;
+  const make = () =>
+    ({
+      model: { id: "economy.nk3.monte_carlo" },
+      metadata,
+      units,
+      n_paths: 500,
+      seed: 777,
+      periods: [1, 2, 3],
+      series: Object.fromEntries(
+        gaps.map((g, gi) => [
+          g,
+          Object.fromEntries(fields.map((f, fi) => [f, [0, 1, 2].map((j) => cell(gi, fi, j))])),
+        ]),
+      ),
+    }) as unknown as MonteCarloResponse;
+
+  const unitOf = (g: (typeof gaps)[number], f: (typeof fields)[number]) =>
+    f === "coverage_90" ? "" : ` [${units[g]}]`;
+
+  it("one table holding the period, every estimate and the exact band and sd of all four gaps", () => {
+    const tables = exportTables(make());
+    expect(tables).toHaveLength(1);
+    const headers = toCsv(tables[0]!).split("\r\n")[0]!.split(",");
+    // The period first, with its unit; each other header is `<gap>.<field>` (+ ` [unit]`).
+    expect(headers[0]).toBe("period [periods after the start]");
+    for (const g of gaps) {
+      for (const f of fields) {
+        expect(headers, `${g}.${f}`).toContain(`${g}.${f}${unitOf(g, f)}`);
+      }
+    }
+    expect(headers).toHaveLength(1 + 4 * 11);
+    expect(new Set(headers).size).toBe(headers.length);
+    // The table's label says it is an estimate, with N and the seed.
+    expect(tables[0]!.label).toMatch(/500/);
+    expect(tables[0]!.label).toMatch(/777/);
+  });
+
+  it("one row per period, each column holding its own series and field", () => {
+    const csv = toCsv(exportTables(make())[0]!);
+    const lines = csv.split("\r\n");
+    expect(lines).toHaveLength(1 + 3 + 1); // header, three periods, trailing newline
+    const headers = lines[0]!.split(",");
+    for (const j of [0, 1, 2]) {
+      const row = lines[1 + j]!.split(",");
+      expect(row[0]).toBe(String(j + 1));
+      gaps.forEach((g, gi) =>
+        fields.forEach((f, fi) => {
+          const at = headers.indexOf(`${g}.${f}${unitOf(g, f)}`);
+          expect(row[at], `${g}.${f} period ${j + 1}`).toBe(String(cell(gi, fi, j)));
+        }),
+      );
     }
     expect(lines[4]).toBe("");
   });

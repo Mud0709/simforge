@@ -140,6 +140,40 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  "/api/v1/economy/nk3/monte-carlo/info": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Nk3 Mc Info */
+    get: operations["nk3_mc_info_api_v1_economy_nk3_monte_carlo_info_get"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/economy/nk3/monte-carlo/simulate": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** Simulate Nk3 Mc */
+    post: operations["simulate_nk3_mc_api_v1_economy_nk3_monte_carlo_simulate_post"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   "/api/v1/economy/nk3/schools/info": {
     parameters: {
       query?: never;
@@ -1122,6 +1156,35 @@ export interface components {
       /** Within Tolerance */
       within_tolerance: boolean;
     };
+    /** FinalStats */
+    FinalStats: {
+      /**
+       * Coverage 90 Count
+       * @description Paths inside the exact 90 % band at period H.
+       */
+      coverage_90_count: number;
+      /**
+       * Exact Sd
+       * @description Exact sd at period H from Σ_t (float evaluation).
+       */
+      exact_sd: number;
+      /**
+       * Mc Mean
+       * @description Monte Carlo mean at period H (math.fsum).
+       */
+      mc_mean: number;
+      /** Mc Q05 */
+      mc_q05: number;
+      /** Mc Q50 */
+      mc_q50: number;
+      /** Mc Q95 */
+      mc_q95: number;
+      /**
+       * Mc Sd
+       * @description Monte Carlo standard deviation at period H (N - 1).
+       */
+      mc_sd: number;
+    };
     /** FitRule */
     FitRule: {
       /** Description */
@@ -1555,6 +1618,92 @@ export interface components {
        * @description Semantic version of the model's equations and outputs.
        */
       version: string;
+    };
+    /** MonteCarloRequest */
+    MonteCarloRequest: {
+      /**
+       * Horizon
+       * @description Periods H.
+       * @default 40
+       */
+      horizon?: number;
+      /**
+       * N Paths
+       * @description Paths N.
+       * @default 2000
+       */
+      n_paths?: number;
+      parameters?: components["schemas"]["Nk3Parameters"];
+      /**
+       * Save Experiment
+       * @default true
+       */
+      save_experiment?: boolean;
+      /**
+       * Seed
+       * @description Seed of PCG64(SeedSequence(seed)); the same seed gives the same paths.
+       * @default 12345
+       */
+      seed?: number;
+      /**
+       * Shocks
+       * @description 1-4 random AR(1) shocks, each kind at most once.
+       */
+      shocks?: components["schemas"]["RandomShockSpec"][];
+    };
+    /** MonteCarloResponse */
+    MonteCarloResponse: {
+      /** Assumptions */
+      assumptions: components["schemas"]["Assumption"][];
+      /** Checks */
+      checks: components["schemas"]["ValidationCheck"][];
+      /** Draw Order */
+      draw_order: string;
+      /** Equations */
+      equations: components["schemas"]["Equation"][];
+      /** Generator */
+      generator: string;
+      /** Horizon */
+      horizon: number;
+      /** Illustrative Note */
+      illustrative_note: string;
+      metadata: components["schemas"]["RunMetadata"];
+      /** Method Note */
+      method_note: string;
+      model: components["schemas"]["ModelInfo"];
+      /** N Paths */
+      n_paths: number;
+      /** Numpy Version */
+      numpy_version: string;
+      parameters: components["schemas"]["Nk3Parameters"];
+      /** Periods */
+      periods: number[];
+      /** Sample Paths */
+      sample_paths: {
+        [key: string]: number[][];
+      };
+      /** Seed */
+      seed: number;
+      /** Series */
+      series: {
+        [key: string]: components["schemas"]["SeriesBands"];
+      };
+      /** Shocks */
+      shocks: components["schemas"]["RandomShockSpec"][];
+      summary: components["schemas"]["MonteCarloSummary"];
+      /** Units */
+      units: {
+        [key: string]: string;
+      };
+    };
+    /** MonteCarloSummary */
+    MonteCarloSummary: {
+      inflation_gap: components["schemas"]["FinalStats"];
+      /** N Paths */
+      n_paths: number;
+      output_gap: components["schemas"]["FinalStats"];
+      rate_gap: components["schemas"]["FinalStats"];
+      unemployment_gap: components["schemas"]["FinalStats"];
     };
     /** MultiplierParameters */
     MultiplierParameters: {
@@ -2994,6 +3143,24 @@ export interface components {
       /** Method Note */
       method_note: string;
     };
+    /** RandomShockSpec */
+    RandomShockSpec: {
+      /**
+       * Kind
+       * @enum {string}
+       */
+      kind: "demand" | "fiscal" | "monetary" | "cost_push";
+      /**
+       * Persistence
+       * @description ρ: e_t = ρ e_{t-1} + σ η_t (at most 0.95; 0.9 for cost-push).
+       */
+      persistence: number;
+      /**
+       * Sigma
+       * @description σ: standard deviation of each period's new draw, in units of the kind (10⁻⁶ to 10).
+       */
+      sigma: number;
+    };
     /** RecomputeRequest */
     RecomputeRequest: {
       /** @description Only for a dataset profile of an uploaded file. */
@@ -3027,7 +3194,8 @@ export interface components {
         | components["schemas"]["AdAsResponse"]
         | components["schemas"]["Nk3Response"]
         | components["schemas"]["ImpulseResponse"]
-        | components["schemas"]["SchoolsResponse"];
+        | components["schemas"]["SchoolsResponse"]
+        | components["schemas"]["MonteCarloResponse"];
     };
     /**
      * ReferenceLine
@@ -3491,6 +3659,34 @@ export interface components {
         [key: string]: string;
       };
     };
+    /** SeriesBands */
+    SeriesBands: {
+      /**
+       * Coverage 90
+       * @description Pointwise share of paths inside the exact 90 % band; null where the exact sd is 0.
+       */
+      coverage_90: (number | null)[];
+      /** Exact Lower 90 */
+      exact_lower_90: number[];
+      /** Exact Sd */
+      exact_sd: number[];
+      /** Exact Upper 90 */
+      exact_upper_90: number[];
+      /** Mean */
+      mean: number[];
+      /** Q05 */
+      q05: number[];
+      /** Q25 */
+      q25: number[];
+      /** Q50 */
+      q50: number[];
+      /** Q75 */
+      q75: number[];
+      /** Q95 */
+      q95: number[];
+      /** Sd */
+      sd: number[];
+    };
     /** SeriesMetrics */
     SeriesMetrics: {
       /**
@@ -3739,7 +3935,7 @@ export interface components {
        * Kind
        * @enum {string}
        */
-      kind: "exact_identity" | "numerical_diagnostic" | "informational";
+      kind: "exact_identity" | "numerical_diagnostic" | "statistical_test" | "informational";
       /** Label */
       label: string;
       /** Note */
@@ -3980,6 +4176,59 @@ export interface operations {
         };
         content: {
           "application/json": components["schemas"]["ModelInfo"];
+        };
+      };
+    };
+  };
+  nk3_mc_info_api_v1_economy_nk3_monte_carlo_info_get: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ModelInfo"];
+        };
+      };
+    };
+  };
+  simulate_nk3_mc_api_v1_economy_nk3_monte_carlo_simulate_post: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["MonteCarloRequest"];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["MonteCarloResponse"];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
         };
       };
     };

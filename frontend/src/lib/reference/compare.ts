@@ -119,6 +119,15 @@ export function inputFields(r: ModelResponse): Fields {
   if (isModelResponse(r, "economy.nk3")) {
     return flatten({ parameters: r.parameters, shocks: r.shocks, horizon: r.horizon });
   }
+  if (isModelResponse(r, "economy.nk3.monte_carlo")) {
+    return flatten({
+      parameters: r.parameters,
+      shocks: r.shocks,
+      horizon: r.horizon,
+      n_paths: r.n_paths,
+      seed: r.seed,
+    });
+  }
   if (isModelResponse(r, "economy.nk3.schools")) {
     return flatten({ preset: r.preset, persistence: r.persistence ?? null, horizon: r.horizon });
   }
@@ -268,6 +277,10 @@ export function summaryFields(r: ModelResponse): Fields {
   }
   if (isModelResponse(r, "economy.nk3")) {
     // As summary= in backend/.../routes/economy.py: the ten summary fields, as stored.
+    return flatten({ ...r.summary });
+  }
+  if (isModelResponse(r, "economy.nk3.monte_carlo")) {
+    // As summary= in backend/.../routes/economy.py (MONTE_CARLO), as stored.
     return flatten({ ...r.summary });
   }
   if (isModelResponse(r, "economy.nk3.schools")) {

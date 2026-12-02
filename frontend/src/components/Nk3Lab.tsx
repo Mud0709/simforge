@@ -19,6 +19,7 @@ import {
 import { type NumericFieldSpec, validateField } from "@/lib/fields";
 import { formatSig } from "@/lib/format";
 import { type ImpulseInputs, Nk3ImpulsePanel } from "./Nk3ImpulsePanel";
+import { type MonteCarloInputs, Nk3MonteCarloPanel } from "./Nk3MonteCarloPanel";
 import { Nk3SchoolsPanel, type SchoolsInputs } from "./Nk3SchoolsPanel";
 import { NumberField } from "./NumberField";
 import { Nk3Assumptions, Nk3Charts, Nk3Summary, Nk3Validation } from "./Nk3Results";
@@ -36,6 +37,7 @@ const INITIAL_VALUES: FormValues = Object.fromEntries(
 const PAGE_MODELS = ["economy.nk3"] as const;
 const IRF_MODEL = "economy.nk3.impulse_responses";
 const SCHOOLS_MODEL = "economy.nk3.schools";
+const MC_MODEL = "economy.nk3.monte_carlo";
 
 /** A form value as a number, or null while it is empty or not a number (nothing is shown then). */
 const parsed = (raw: string | undefined) => (raw?.trim() ? Number(raw) : Number.NaN);
@@ -76,10 +78,44 @@ export function Nk3Lab({ withImpulses = false }: { withImpulses?: boolean } = {}
   // A reopened impulse-response run's inputs; the key remounts the panel with them.
   const [impulse, setImpulse] = useState<{ key: number; inputs?: ImpulseInputs }>({ key: 0 });
   const [schools, setSchools] = useState<{ key: number; inputs?: SchoolsInputs }>({ key: 0 });
+  const [monteCarlo, setMonteCarlo] = useState<{ key: number; inputs?: MonteCarloInputs }>({
+    key: 0,
+  });
 
   const reopened = useReopenedRun(
-    withImpulses ? [...PAGE_MODELS, IRF_MODEL, SCHOOLS_MODEL] : PAGE_MODELS,
+    withImpulses ? [...PAGE_MODELS, IRF_MODEL, SCHOOLS_MODEL, MC_MODEL] : PAGE_MODELS,
     (run) => {
+      if (run.model_id === MC_MODEL) {
+        const mc = run.inputs as {
+          parameters: Record<string, number>;
+          shocks: { kind: string; persistence: number; sigma: number }[];
+          horizon: number;
+          n_paths: number;
+          seed: number;
+        };
+        setValues((prev) =>
+          Object.fromEntries(
+            Object.entries(prev).map(([k, v]) => [
+              k,
+              mc.parameters[k] === undefined ? v : String(mc.parameters[k]),
+            ]),
+          ),
+        );
+        setMonteCarlo((prev) => ({
+          key: prev.key + 1,
+          inputs: {
+            shocks: mc.shocks.map((s) => ({
+              kind: s.kind,
+              persistence: String(s.persistence),
+              sigma: String(s.sigma),
+            })),
+            horizon: String(mc.horizon),
+            n_paths: String(mc.n_paths),
+            seed: String(mc.seed),
+          },
+        }));
+        return "It is a Monte Carlo run: its parameters are in the form, and its shocks, paths, horizon and seed are in the Monte Carlo panel.";
+      }
       if (run.model_id === SCHOOLS_MODEL) {
         const sc = run.inputs as { preset: string; persistence: number | null; horizon: number };
         setSchools((prev) => ({
@@ -288,6 +324,17 @@ export function Nk3Lab({ withImpulses = false }: { withImpulses?: boolean } = {}
         }}
       />
       <Nk3SchoolsPanel key={`schools-${schools.key}`} initial={schools.inputs} />
+      <Nk3MonteCarloPanel
+        key={`mc-${monteCarlo.key}`}
+        initial={monteCarlo.inputs}
+        parameters={{
+          a: num("a"),
+          kappa: num("kappa"),
+          phi_pi: num("phi_pi"),
+          phi_x: num("phi_x"),
+          beta: num("beta"),
+        }}
+      />
     </>
   );
 }

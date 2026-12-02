@@ -180,6 +180,21 @@ CASES: list[tuple[str, str, dict[str, Any], bytes | None]] = [
         {"preset": "demand.persistent", "persistence": 0.7, "horizon": 40},
         None,
     ),
+    (  # roadmap 3.6: two random shocks (demand-type and monetary), a stored seed
+        "economy.nk3.monte_carlo",
+        "/api/v1/economy/nk3/monte-carlo/simulate",
+        {
+            "parameters": {"a": 0.8, "kappa": 0.3, "phi_pi": 1.2, "phi_x": 0.25, "beta": 2.5},
+            "shocks": [
+                {"kind": "demand", "persistence": 0.6, "sigma": 1.5},
+                {"kind": "monetary", "persistence": 0.3, "sigma": 0.5},
+            ],
+            "horizon": 30,
+            "n_paths": 500,
+            "seed": 20261202,
+        },
+        None,
+    ),
 ]
 
 

@@ -4,6 +4,7 @@ import { formatExp } from "@/lib/format";
 const KIND_LABEL: Record<ValidationCheck["kind"], string> = {
   exact_identity: "Exact identity",
   numerical_diagnostic: "Numerical diagnostic",
+  statistical_test: "Statistical test",
   informational: "Information",
 };
 

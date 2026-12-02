@@ -139,6 +139,11 @@ The **Schools of thought** panel runs one library shock under three fixed, styli
 sets labelled Keynesian, Monetarist and New Classical (`POST /api/v1/economy/nk3/schools/simulate`),
 side by side. The sets share one policy rule and differ only in `a` and `κ`; each states what it
 assumes, and the page frames them as "what follows if you assume this", never as a verdict.
+The **Monte Carlo** panel drives the same model with 1-4 random AR(1) shocks over up to 20,000
+paths (`POST /api/v1/economy/nk3/monte-carlo/simulate`). The seed is an input, so a run can be
+repeated exactly. Fan charts show the sample median with 50 % and 90 % bands, next to the exact
+90 % band from the model's variance. Three statistical checks test the final period against the
+exact mean, variance and coverage.
 
 **Dataset profile** (`/quant/datasets`, the first Quant Research Lab feature). Upload a CSV
 file (UTF-8, at most 2 MiB and 50,000 rows) or use a bundled synthetic sample, and see what

@@ -27,6 +27,9 @@ from simforge.economy.nk3.schemas import Nk3Request, Nk3Response
 from simforge.economy.nk3_irf import library as irf_library
 from simforge.economy.nk3_irf import model as irf
 from simforge.economy.nk3_irf.schemas import ImpulseRequest, ImpulseResponse
+from simforge.economy.nk3_mc import model as mc
+from simforge.economy.nk3_mc import simulation as mcsim
+from simforge.economy.nk3_mc.schemas import MonteCarloRequest, MonteCarloResponse
 from simforge.economy.nk3_schools import model as schools
 from simforge.economy.nk3_schools import sets as school_sets
 from simforge.economy.nk3_schools.schemas import SchoolResult, SchoolsRequest, SchoolsResponse
@@ -781,3 +784,95 @@ def nk3_schools_sets() -> list[dict[str, Any]]:
 @router.post("/nk3/schools/simulate")
 async def simulate_nk3_schools(request: SchoolsRequest, repo: Repository) -> SchoolsResponse:
     return await execute(SCHOOLS, request, repo, save=request.save_experiment)
+
+
+def _mc_response(
+    request: MonteCarloRequest, result: mc.MonteCarloComputation, metadata: RunMetadata
+) -> MonteCarloResponse:
+    return MonteCarloResponse(
+        model=mc.MODEL_INFO,
+        parameters=request.parameters,
+        shocks=request.shocks,
+        horizon=request.horizon,
+        n_paths=request.n_paths,
+        seed=request.seed,
+        generator=mc.GENERATOR,
+        draw_order=mc.DRAW_ORDER,
+        numpy_version=np.__version__,
+        periods=list(range(1, request.horizon + 1)),
+        units=mc.UNITS,
+        assumptions=mc.ASSUMPTIONS,
+        equations=mc.EQUATIONS,
+        series=result.bands,
+        sample_paths=result.sample_paths,
+        summary=result.summary,
+        checks=result.checks,
+        method_note=mc.METHOD_NOTE,
+        illustrative_note=ILLUSTRATIVE_NOTE,
+        metadata=metadata,
+    )
+
+
+def _mc_tolerances(inputs: dict[str, Any], summary: dict[str, Any]) -> dict[str, Tolerance]:
+    # Plan D7: exact for the Python-float exact sd and the integer counts; an engineering
+    # tolerance (not a proved bound) for the drawn statistics, rebuilt from the stored inputs.
+    request = MonteCarloRequest.model_validate({**inputs, "save_experiment": False})
+    e = nk3.to_economy(request.parameters)
+    exact_sd = mcsim.exact_sd(e, mc.to_shocks(request), request.horizon)
+    exact = Tolerance.exact(
+        "Deterministic: Python-float Σ_t with math.fsum, or an integer count (plan D7)."
+    )
+    rules: dict[str, Tolerance] = {"n_paths": exact}
+    for name in mcsim.SERIES:
+        sd = exact_sd[name][-1]
+        drawn = Tolerance(
+            relative=0.0,
+            absolute=1e-9 * sd,
+            reason="Engineering tolerance, not a proved bound (plan D7): 1e-9 of the exact sd "
+            "absorbs last-bit changes in a few C-library-dependent normal draws (about 1e-16 "
+            "of the sd), while different draws move these statistics by about sd/sqrt(N), "
+            "at least 7e-3 of the sd, so a real change still differs.",
+        )
+        for field in ("mc_mean", "mc_sd", "mc_q05", "mc_q50", "mc_q95"):
+            rules[f"{name}.{field}"] = drawn
+        rules[f"{name}.exact_sd"] = exact
+        # Exact by plan D7: a count flips only if a path sits within an ulp of a band edge after a
+        # last-bit change in a draw; that case is accepted and documented, not tolerated here.
+        rules[f"{name}.coverage_90_count"] = exact
+    return rules
+
+
+def _mc_headline(s: dict[str, Any]) -> str:
+    x = s["output_gap"]
+    return (
+        f"x sd {fmt.sig(x['mc_sd'], 4)} (exact {fmt.sig(x['exact_sd'], 4)}) at period H, "
+        f"N {s['n_paths']}"
+    )
+
+
+MONTE_CARLO = ModelEntry(
+    info=mc.MODEL_INFO,
+    request_type=MonteCarloRequest,
+    compute=mc.run,
+    inputs=lambda req, _: req.model_dump(
+        include={"parameters", "shocks", "horizon", "n_paths", "seed"}
+    ),
+    summary=lambda r: r.summary.model_dump(),
+    respond=_mc_response,
+    elapsed_ms=lambda r: r.elapsed_ms,
+    rebuild=lambda inputs, _: MonteCarloRequest.model_validate(
+        {**inputs, "save_experiment": False}
+    ),
+    tolerances=_mc_tolerances,
+    headline=_mc_headline,
+)
+
+
+@router.get("/nk3/monte-carlo/info")
+def nk3_mc_info() -> ModelInfo:
+    return mc.MODEL_INFO
+
+
+@router.post("/nk3/monte-carlo/simulate")
+async def simulate_nk3_mc(request: MonteCarloRequest, repo: Repository) -> MonteCarloResponse:
+    return await execute(MONTE_CARLO, request, repo, save=request.save_experiment)
