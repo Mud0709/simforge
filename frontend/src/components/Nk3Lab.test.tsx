@@ -706,11 +706,66 @@ describe("Nk3Lab: save, reopen and reference run (slice check 4)", () => {
     expect(await screen.findByText(/impulse-response run/)).toBeInTheDocument();
     expect(screen.getByLabelText(A)).toHaveValue("1.2");
     expect(screen.getByLabelText(BETA)).toHaveValue("2.5");
-    await screen.findByRole("option", { name: "Cost-push persistent" });
-    expect(screen.getByLabelText("Shock preset")).toHaveValue("cost_push.persistent");
+    // Scoped to the impulse panel: the schools panel (3.5) lists the same presets.
     const panel = screen.getByRole("region", { name: "Impulse responses" });
+    await within(panel).findByRole("option", { name: "Cost-push persistent" });
+    expect(screen.getByLabelText("Shock preset")).toHaveValue("cost_push.persistent");
     expect(within(panel).getByLabelText(/^Persistence ρ/)).toHaveValue("0.35");
     expect(screen.getByLabelText(/^IRF horizon/)).toHaveValue("27");
+    expect(methods.filter((m) => m === "POST")).toEqual([]);
+  });
+
+  it("with the panels, reopens a schools run: preset, persistence and horizon in the Schools panel, the NK form untouched", async () => {
+    // Roadmap 3.5 (plan D6, slice 3): a schools run stores only {preset, persistence, horizon};
+    // the three sets supply the parameters, so the form on the page keeps its own values.
+    // monetary.persistent, 0.45 and 23 are values no other test here uses.
+    const library = [
+      {
+        id: "demand.one_off",
+        kind: "demand",
+        profile: "one_off",
+        name: "Demand one-off",
+        description: "d",
+      },
+      {
+        id: "monetary.persistent",
+        kind: "monetary",
+        profile: "persistent",
+        name: "Monetary persistent",
+        description: "m",
+      },
+    ];
+    const schools = record("economy.nk3.schools", {
+      preset: "monetary.persistent",
+      persistence: 0.45,
+      horizon: 23,
+    });
+    const methods: string[] = [];
+    const fn = vi.fn((url: string, init?: RequestInit) => {
+      methods.push(init?.method ?? "GET");
+      const body = url.endsWith("/impulse-responses/library")
+        ? library
+        : /\/experiments\/[^/?]+$/.test(url)
+          ? schools
+          : [];
+      return Promise.resolve(
+        new Response(JSON.stringify(body), { headers: { "Content-Type": "application/json" } }),
+      );
+    });
+    vi.stubGlobal("fetch", fn);
+    window.history.pushState({}, "", "/economy/nk3?run=0123456789abcdef");
+    render(<Nk3Lab withImpulses />);
+    expect(await screen.findByText(/schools-of-thought run/)).toBeInTheDocument();
+    const panel = screen.getByRole("region", { name: "Schools of thought" });
+    await within(panel).findByRole("option", { name: "Monetary persistent" });
+    expect(within(panel).getByLabelText("Shock for the three sets")).toHaveValue(
+      "monetary.persistent",
+    );
+    expect(within(panel).getByLabelText(/^Persistence/)).toHaveValue("0.45");
+    expect(within(panel).getByLabelText(/horizon/i)).toHaveValue("23");
+    // The NK form is not the run's: it keeps its defaults (a = 1, beta = 2).
+    expect(screen.getByLabelText(A)).toHaveValue("1");
+    expect(screen.getByLabelText(BETA)).toHaveValue("2");
     expect(methods.filter((m) => m === "POST")).toEqual([]);
   });
 

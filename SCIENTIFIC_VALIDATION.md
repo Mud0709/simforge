@@ -2404,6 +2404,90 @@ series' largest bound; `cumulative` `2(ΣE_j + γ_H Σ|y_j|)`; `asymptotic_half_
 
 ---
 
+## `economy.nk3.schools` v1.0.0: schools of thought as assumption sets of the NK model
+
+Plan: `docs/plans/ROADMAP_3_5_PLAN.md` (D1-D8, S1-S5); package `economy/nk3_schools/`; panel
+"Schools of thought" on `/economy/nk3`; `POST /api/v1/economy/nk3/schools/simulate`,
+`GET .../schools/sets`, `GET .../schools/info`. A study of studies: **one 3.4 impulse-response run
+per fixed set**, with the same unit library shock, preset, persistence and horizon (3.4's request
+without parameters; `H ∈ [2, 400]`, default 40).
+
+### Model
+- **Three fixed sets** (data in `sets.py`), all with the same rule `φ_π = 0.5`, `φ_x = 0` and
+  `β = 2`, differing only in `a` and `κ`: Keynesian `a = 0.5, κ = 0.2`; Monetarist `a = 1.5,
+  κ = 0.5`; New Classical `a = 1, κ = 1.5`. With `φ_x = 0` each has one real decay rate
+  `λ = 1 − κaφ_π` = 0.95, 0.625, 0.25 (nominal: 0.2 is not a binary number).
+- Each set carries what it **assumes** and its school's **policy views**, marked "not modelled".
+- The response carries a fixed **framing note**: assumption sets, "what follows if you assume
+  this", one stylised set each inside a New Keynesian model, no verdict on which school is right.
+
+### Assumptions (modelling choices; **not proved, not tested as true**)
+Everything in `economy.nk3.impulse_responses`, plus: the set values are **stylised** to display each
+assumption, not estimated; the characterisations follow standard textbook accounts (Snowdon and
+Vane, *Modern Macroeconomics*, 2005), **from memory, not verified in this session**; one common rule
+(so no school-specific policy, no money-growth rule, fiscal policy only as a demand shift); all sets
+share the accelerationist Phillips curve and **backward-looking expectations**, so the New Classical
+set says nothing about policy ineffectiveness or credible disinflation, which need rational
+expectations.
+
+### Mathematical guarantees (proved on paper; the tests check the implementation obeys them)
+- **S1** Each set's result is a separate 3.4 run with its parameters, itself a 3.3 run of the unit
+  shock (an orchestration identity, not a scientific claim).
+- **S2** With `c = κaφ_π`, `λ = 1 − c`: a one-off unit demand or fiscal shock gives `x_0 = 1`,
+  `π̃_0 = κ`, and `x_j = −aφ_πκλ^{j−1}`, `π̃_j = κλ^j` for `j ≥ 1`.
+- **S3** `SR = 1/κ` (5, 2, 2/3) wherever 3.4 defines it with no cost-push after the peak (3.4 I4/D5).
+- **S4** (a) a one-off monetary shock gives `x_1 = −a` for any `κ`; (b) for demand, fiscal and
+  monetary presets `|π̃_j| ≤ κ Σ_{k≤j}|x_k|`, a **bound, not a lag-by-lag ordering** in `κ` (at later
+  lags a larger `κ` can show less inflation), false for cost-push, and the permanent-demand
+  `π̃_∞ = 1/(aφ_π)` does not depend on `κ`; (c) the tail decays as `λ^j`, and
+  `Σ_{j≥1}|x_j| = 1` for every `c ∈ (0, 1]` (a geometric series), not for `c` outside it.
+- **S5** The page claims an ordering between sets only from S3 and S4; every other comparison is
+  "measured in this run" and attributed to `a` and `κ`, never to a school.
+
+### Numerical-analysis issues handled
+No new numerics. The 3.4 tie issue carries over: the integer metrics are compared exactly on
+replay, and for some cases the SR trough lag sits where neighbouring lags differ only by rounding
+(New Classical, `monetary.permanent`, H = 40: trough lag 27). The SR is still `1/κ` within its
+bound there, but the trough lag may differ on another CPU, and replay then says "differs" (3.4 D7).
+
+### What is tested
+| What | Test file | Kind |
+|---|---|---|
+| The sets: plan values in historical order, frozen data, the common rule, unknown ids refused, exact stability margins positive with one real decay rate; the texts (assumes, policy views "not modelled", New Classical "backward-looking" and rational expectations absent, the framing note) | `test_nk3_schools.py` | Contract |
+| S1 for all 11 presets and each set, against a separate 3.4 run and a separate `economy.nk3` run | `test_nk3_schools.py` | Orchestration identity |
+| S2 in `Fraction` against the structural iteration, and each set's float IRF within twice 3.3's bounds; S3 per set, `null` for permanent demand; metrics against 3.4's references; the asymptotic half-life `ln 2/(−ln λ)` | `test_nk3_schools.py` | Closed forms, exact references |
+| S4 (a)-(c) on the sets and on `κ` sweeps inside the stability region, including where each claim stops holding (cost-push, `c` outside `(0, 1]`, the lag-by-lag counterexample) | `test_nk3_schools.py` | Proved bounds and limits |
+| Schema and HTTP: strict types, unknown fields and presets, non-finite and out-of-range persistence and horizon, the per-preset caps, persistence on a non-persistent preset (422), an over-size body (413), values at the bounds accepted | `test_nk3_schools_schemas.py`, `test_nk3_schools_limits.py` | Contract |
+| The response: framing note and texts, sets endpoint, a saved run rebuilds and replays "identical", every flattened summary field matches exactly one prefixed rule | `test_nk3_schools_api.py`, `test_registry.py` | Contract |
+| Golden digest (and `economy.nk3`, `impulse_responses` digests unchanged) | `test_golden_digests.py` | Regression |
+| The panel: framing note first, three equal-weight lines per chart, the sets and metrics tables with "(proved)"/"(measured)" SR labels, reopening, CSV with all three sets; stored fields equal the comparison's | `Nk3SchoolsPanel.test.tsx`, `Nk3Lab.test.tsx`, `tables.test.ts`, `e2e/nk3-schools.spec.ts`, `e2e/stored-fields.spec.ts` | Component and end to end |
+
+On 2026-12-02 the focused backend run gave `test_nk3_schools.py` 174, `test_nk3_schools_schemas.py`
+117, `test_nk3_schools_api.py` 38 and `test_nk3_schools_limits.py` 85 passed, 0 failed. A planted
+change (Keynesian `κ = 0.25`) made 42 of the 174 fail.
+
+### Per-run checks shown in the app
+Each set's underlying `economy.nk3` run's C1-C4, unchanged, one table per set.
+
+### Replay tolerances (`_schools_tolerances`)
+3.4's `_irf_tolerances` for each set's own study, rebuilt from the stored inputs and prefixed with
+the set id (`keynesian.*.peak_lag`, ...). No new bounds.
+
+### Observed (2026-12-02, one machine, H = 40)
+- `demand.one_off`: SR 4.999999999999999, 2.0 and 0.6666666666666666 (the first one ulp below 5,
+  since 0.2 is not binary); inflation half-life measured 14, 2 and 1 lags; asymptotic 13.513, 1.4748
+  and 0.5 lags.
+- `monetary.one_off`: `x` at lag 1 is −0.5, −1.5 and −1 (S4a).
+- `cost_push.persistent` (ρ = 0.5): SR about 5.45, 2.89 and 1.33 (measured; no closed form claimed).
+
+### Limitations
+- One stylised set per school, one common rule, backward-looking expectations for all; the
+  characterisations are unverified textbook summaries. **Nothing here says which school is right.**
+- The sets are not stored inputs: changing a value needs a version bump.
+- Everything in `economy.nk3.impulse_responses`'s limitations applies.
+
+---
+
 ## `quant.dataset_profile` v1.0.0: CSV import and descriptive profile
 
 ### What it computes, and what it does not

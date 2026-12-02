@@ -19,6 +19,7 @@ import {
 import { type NumericFieldSpec, validateField } from "@/lib/fields";
 import { formatSig } from "@/lib/format";
 import { type ImpulseInputs, Nk3ImpulsePanel } from "./Nk3ImpulsePanel";
+import { Nk3SchoolsPanel, type SchoolsInputs } from "./Nk3SchoolsPanel";
 import { NumberField } from "./NumberField";
 import { Nk3Assumptions, Nk3Charts, Nk3Summary, Nk3Validation } from "./Nk3Results";
 import { ReferenceRunPanel } from "./ReferenceRunPanel";
@@ -34,6 +35,7 @@ const INITIAL_VALUES: FormValues = Object.fromEntries(
 );
 const PAGE_MODELS = ["economy.nk3"] as const;
 const IRF_MODEL = "economy.nk3.impulse_responses";
+const SCHOOLS_MODEL = "economy.nk3.schools";
 
 /** A form value as a number, or null while it is empty or not a number (nothing is shown then). */
 const parsed = (raw: string | undefined) => (raw?.trim() ? Number(raw) : Number.NaN);
@@ -73,10 +75,23 @@ export function Nk3Lab({ withImpulses = false }: { withImpulses?: boolean } = {}
   const referenceRun = useReferenceRun();
   // A reopened impulse-response run's inputs; the key remounts the panel with them.
   const [impulse, setImpulse] = useState<{ key: number; inputs?: ImpulseInputs }>({ key: 0 });
+  const [schools, setSchools] = useState<{ key: number; inputs?: SchoolsInputs }>({ key: 0 });
 
   const reopened = useReopenedRun(
-    withImpulses ? [...PAGE_MODELS, IRF_MODEL] : PAGE_MODELS,
+    withImpulses ? [...PAGE_MODELS, IRF_MODEL, SCHOOLS_MODEL] : PAGE_MODELS,
     (run) => {
+      if (run.model_id === SCHOOLS_MODEL) {
+        const sc = run.inputs as { preset: string; persistence: number | null; horizon: number };
+        setSchools((prev) => ({
+          key: prev.key + 1,
+          inputs: {
+            preset: sc.preset,
+            persistence: sc.persistence == null ? "" : String(sc.persistence),
+            horizon: String(sc.horizon),
+          },
+        }));
+        return "It is a schools-of-thought run: its preset and horizon are in the Schools of thought panel.";
+      }
       if (run.model_id === IRF_MODEL) {
         const irf = run.inputs as {
           parameters: Record<string, number>;
@@ -272,6 +287,7 @@ export function Nk3Lab({ withImpulses = false }: { withImpulses?: boolean } = {}
           beta: num("beta"),
         }}
       />
+      <Nk3SchoolsPanel key={`schools-${schools.key}`} initial={schools.inputs} />
     </>
   );
 }

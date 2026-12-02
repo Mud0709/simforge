@@ -4,7 +4,7 @@
 Lab's models, maths and code well enough to explain and change them.
 
 **What it covers:** the Solow growth model (`economy.solow` v1.0.0), the first Economy Lab
-model (Parts 0-10), the Keynesian dynamic multiplier (`economy.multiplier` v1.0.0, Part 11) and AD-AS in the short and long run (`economy.ad_as` v1.0.0, Part 12) and the backward-looking three-equation New Keynesian model with Okun's law (`economy.nk3` v1.0.0, Part 13), with its shock library and impulse responses (`economy.nk3.impulse_responses` v1.0.0, Part 14).
+model (Parts 0-10), the Keynesian dynamic multiplier (`economy.multiplier` v1.0.0, Part 11) and AD-AS in the short and long run (`economy.ad_as` v1.0.0, Part 12) and the backward-looking three-equation New Keynesian model with Okun's law (`economy.nk3` v1.0.0, Part 13), with its shock library and impulse responses (`economy.nk3.impulse_responses` v1.0.0, Part 14), and three schools-of-thought assumption sets (`economy.nk3.schools` v1.0.0, Part 15).
 Every number in a worked example was computed by running the code; every quoted code excerpt is
 checked against the real file by a script.
 
@@ -47,6 +47,7 @@ give feedback.
 - [Part 12 — AD-AS: short run, long run and expectations](#part-12--ad-as-short-run-long-run-and-expectations)
 - [Part 13 — The three-equation New Keynesian model: the central bank steers](#part-13--the-three-equation-new-keynesian-model-the-central-bank-steers)
 - [Part 14 — Shock library and impulse responses: one push, traced to the end](#part-14--shock-library-and-impulse-responses-one-push-traced-to-the-end)
+- [Part 15 — Schools of thought: what follows if you assume this](#part-15--schools-of-thought-what-follows-if-you-assume-this)
 - [Appendix — Symbol table](#appendix--symbol-table)
 
 ---
@@ -1607,6 +1608,161 @@ shows the difference?
 | 1 | 14.1-14.3 | Checkpoints 1, 3; Exercise I1 | reproduce the demand one-off table |
 | 2 | 14.4-14.5 | Checkpoints 14.A, 2; Exercise I2 | measure a peak and a half-life by hand |
 | 3 | 14.6-14.8 | Checkpoints 14.B, 4-6; Exercises I3-I6 | prove SR = 1/κ and say where it fails |
+
+## Part 15 — Schools of thought: what follows if you assume this
+
+Open `/economy/nk3` and scroll past Impulse responses to **Schools of thought**. Leave "demand,
+one-off" and press Compare. Three lines appear on each chart, labelled Keynesian, Monetarist and New
+Classical. The blue Keynesian inflation line barely moves and then takes ages to fade; the green New
+Classical one jumps to 1.5 and is almost gone within three lags. Above the charts a note says these
+are **assumption sets, not verdicts**. This Part explains what the three sets are, what they can and
+cannot tell you, and why the honest framing matters as much as the maths. Model:
+`economy.nk3.schools` v1.0.0, built on Part 14's study. Same symbols as Parts 13-14; every number is
+illustrative model output.
+
+### 15.1 Why compare schools at all **[IB Econ]**
+Macroeconomists disagree less about algebra than about **assumptions**: how sticky are prices, how
+strongly does spending react to interest rates, how do people form expectations? IB groups the
+debate as **Keynesian** against **Monetarist/New Classical** (the AS diagram: an upward-sloping or
+reverse-L SRAS against a vertical LRAS at full employment). A clean way to see what each assumption
+does is to keep one model and change only the numbers that encode it. That is all this panel does:
+"if you assume this, then this follows".
+
+It is **not** a test of which school is right. Real schools differ in theory, evidence and values;
+one stylised parameter set each cannot settle that, and the page says so before any chart.
+
+### 15.2 The three sets **[IB Econ]**
+All three use Part 13's equations, the same Okun coefficient β = 2 and the **same policy rule**
+(the real rate responds only to inflation: φ_π = 0.5, φ_x = 0). They differ only in two numbers:
+
+| Set | a (how much spending reacts to the real rate) | κ (how fast prices react to the output gap) | λ = 1 − κaφ_π |
+|---|---|---|---|
+| Keynesian | 0.5 (small: an IS curve that is steep) | 0.2 (flat SRPC: sticky prices and wages) | 0.95 |
+| Monetarist | 1.5 (large: spending is rate-sensitive) | 0.5 (moderate) | 0.625 |
+| New Classical | 1.0 (the middle value) | 1.5 (steep short-run supply: flexible prices) | 0.25 |
+
+The values are **stylised**: chosen to display each assumption, not estimated from data. The
+characterisations follow standard textbook accounts (for example Snowdon and Vane, *Modern
+Macroeconomics*, 2005), from memory, not verified in this project.
+
+Why one rule for all? Each school did have policy views (Keynesians: active, often fiscal,
+stabilisation; Monetarists: a steady money-growth rule; New Classicals: credible rules). This model
+has no money-growth rule and no separate fiscal lever (fiscal policy is a demand shift, Part 14), so
+giving each set "its" rule would be a stand-in, and it would mix two differences into every
+comparison. With one rule, **every difference you see comes from a and κ**. The policy views are
+written in the table, marked "not modelled here".
+
+### 15.3 What all three share, and the honest label on New Classical **[IB Econ]**
+- **The accelerationist Phillips curve** π̃_t = π̃_{t−1} + κx_t is in every set. It has a natural
+  rate and a vertical **long-run Phillips curve (LRPC)**; inflation inertia is full. So the
+  "Keynesian" set is a post-1970 Keynesian, not the 1960s stable trade-off along one SRPC.
+- **The whole model is New Keynesian**: a later synthesis. The schools are built inside it.
+- **Expectations are backward-looking in every set.** New Classical economics assumes **rational
+  expectations**, which this model does not have. So two famous New Classical claims, **policy
+  ineffectiveness** and **costless credible disinflation**, are neither shown nor refuted here. The
+  New Classical set's small sacrifice ratio comes from its large κ alone, not from credibility. Its
+  name on the page says "flexible prices, backward-looking expectations" for that reason.
+
+### 15.4 A worked example by hand **[IB Maths]**
+With φ_x = 0 the model has one decay rate, λ = 1 − κaφ_π (Part 13). For a one-off unit demand
+shock, lag 0 is the shock period:
+- x_0 = 1 (the shock itself), π̃_0 = κ (the Phillips curve);
+- from then on x_j = −aφ_πκλ^{j−1} and π̃_j = κλ^j.
+
+| Lag | Keynesian x, π̃ | Monetarist x, π̃ | New Classical x, π̃ |
+|---|---|---|---|
+| 0 | 1, 0.2 | 1, 0.5 | 1, 1.5 |
+| 1 | −0.05, 0.19 | −0.375, 0.3125 | −0.75, 0.375 |
+| 2 | −0.0475, 0.1805 | −0.234, 0.195 | −0.1875, 0.0938 |
+
+Read it as an IB economist: the shock opens an **inflationary gap**; the central bank raises the
+real rate; next period output falls below potential (a **recessionary gap**) while inflation comes
+down. Small κ: inflation hardly reacts and returns slowly. Large κ: inflation reacts a lot and
+returns fast. Try one line of the table yourself before reading the CSV.
+
+### 15.5 What is proved about the differences **[IB Maths]**
+The page only claims an ordering where it is proved; everything else is "measured in this run".
+- **Sacrifice ratio = 1/κ** (Part 14.6): 5, 2 and 0.667. A flatter Phillips curve makes each point
+  of disinflation cost more output. This is the cleanest school contrast in the model, and it is a
+  statement about κ, not about who is right.
+- **The rate channel:** a one-off monetary shock gives x_1 = −a exactly, so −0.5, −1.5 and −1. The
+  Monetarist assumption (large a) makes monetary policy bite harder on output.
+- **Speed is not size:** the tail of x decays like λ^j, faster for larger κa, but the total
+  Σ_{j≥1}|x_j| = 1 for every set (a geometric series: aφ_πκ/(1 − λ) = 1). Faster adjustment does
+  not mean less total output response after impact; it means the same total, sooner.
+- **Inflation at a fixed horizon:** for demand, fiscal and monetary shocks |π̃_j| ≤ κ·Σ|x_k| (the
+  telescoped Phillips curve), so a small κ caps inflation over the horizon (a bound, not a lag-by-lag ordering: at later lags a larger κ can show less inflation). It does not hold
+  for cost-push shocks (they push inflation directly), nor for the permanent-demand long run, where
+  π̃_∞ = 1/(aφ_π) does not depend on κ at all (4, 1.33 and 2 here).
+
+### 15.6 Reading the comparison fairly **[IB Econ]**
+Three habits for an evaluation paragraph:
+1. **Attribute to assumptions, not schools.** Say "with sticky prices (small κ), inflation returns
+   slowly", not "Keynesian economies are slow".
+2. **Separate speed from cost.** The New Classical set adjusts fastest; the total output response
+   after impact is the same for all three; the sacrifice ratio differs because κ differs.
+3. **Name what the model leaves out:** rational expectations, credibility, money-growth rules,
+   separate fiscal policy, different rules per school. A conclusion that needs any of these cannot
+   come from this panel.
+
+This is the IB evaluation skill in action: the conclusion is conditional on stated assumptions.
+
+### 15.7 How the code is organised **[Beyond IB]**
+- `economy/nk3_schools/sets.py`: the three sets as data (`SchoolSet`: id, name, assumes, policy
+  views, parameters) and the common rule. Changing a value needs a version bump: the sets are not
+  stored with a run, so replay trusts the version number.
+- `economy/nk3_schools/model.py`: builds 3.4's request for each set and calls 3.4's `run` three
+  times. No new numerics.
+- `schemas.py`: the request is 3.4's without parameters; the persistence rule is 3.4's own
+  `check_persistence`, shared so both refuse the same inputs with the same message.
+- The route stores `{set id: 3.4 summary}` and replays it with 3.4's tolerance rules, each prefixed
+  with its set id. `Nk3SchoolsPanel.tsx` reads the presets from the API and shows the framing note
+  first.
+
+### 15.8 What is proved, tested and observed **[Beyond IB]**
+- **Proved on paper** (`SCIENTIFIC_VALIDATION.md`, `economy.nk3.schools`): the closed forms of 15.4,
+  SR = 1/κ, x_1 = −a for a monetary shock, the geometric total, the inflation bound.
+- **Tested:** each set's run equals a separate 3.4 run and a separate 3.3 run exactly (this is
+  plumbing evidence, not science); the closed forms and identities in exact fractions; the stability
+  margins; the refusals at the API; the framing in the panel and in a browser.
+- **Assumptions:** the stylised values and the unverified characterisations of 15.2.
+- **Observed**, on one machine: the Keynesian inflation half-life measured as 14 lags (asymptotic
+  13.5); the New Classical one 1 lag (asymptotic 0.5).
+- **Limits:** one set per school; one rule for all; backward-looking expectations everywhere.
+
+### 15.9 Checkpoints (answers to yourself first)
+1. Which two parameters differ between the sets, and what does each encode in words?
+2. Why does the page use one policy rule for all three sets? What would go wrong with three rules?
+3. Why can this model not test the policy-ineffectiveness proposition?
+4. The New Classical SR is 0.667. Give the correct reason in one sentence, and one tempting wrong
+   reason.
+5. "The New Classical economy recovers faster, so it loses less output." Correct this sentence.
+
+### 15.10 Exercises (no solutions printed: send me your working)
+**Exercise S1: by hand [IB Maths].** Extend the table of 15.4 to lag 4 for all three sets, then
+check against the CSV.
+
+**Exercise S2: the rate channel [IB Econ].** Run "monetary, one-off". Read x at lag 1 for each set
+and explain it from the IS curve in one line. Link it to the IB debate on the effectiveness of
+monetary policy.
+
+**Exercise S3: build a fourth set [IB Econ].** Type a = 0.5, κ = 1.5, φ_π = 0.5, φ_x = 0 into the NK
+form above and run Impulse responses with "demand, one-off". Which school's assumptions are you now
+mixing? Is the model stable (check κaφ_π < 2)?
+
+**Exercise S4: evaluation paragraph [IB Econ].** Write 150 words on "Sticky prices make
+disinflation costly" using the panel's sacrifice ratios as evidence, with one sentence on what the
+model leaves out.
+
+**Exercise S5 (coding): break it on purpose.** In a scratch copy (do not commit), change the
+Monetarist κ in `sets.py` to 0.6. Run `uv run pytest tests/economy/test_nk3_schools.py
+tests/api/test_golden_digests.py -q`. Which tests fail, and why does the golden digest catch it?
+
+| Session | Read | Do | You're ready to move on when you can… |
+|---|---|---|---|
+| 1 | 15.1-15.3 | Checkpoints 1-3 | explain the three sets and what they leave out |
+| 2 | 15.4-15.6 | Checkpoints 4-5; Exercises S1, S2, S4 | prove SR = 1/κ per set and write a conditional conclusion |
+| 3 | 15.7-15.8 | Exercises S3, S5 | say what each test proves and what it does not |
 
 ---
 

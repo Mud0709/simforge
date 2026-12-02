@@ -39,7 +39,7 @@ SETS: tuple[SchoolSet, ...] = (
         id="keynesian",
         name="Keynesian",
         assumes=(
-            "Prices and wages are sticky: the short-run Phillips curve is flat (small κ = 0.2).",
+            "Prices are sticky: the short-run Phillips curve is flat (small κ = 0.2).",
             "Spending is not very sensitive to the real rate (small a = 0.5).",
         ),
         policy_views="Keynesians favour active stabilisation, above all fiscal policy and "

@@ -68,7 +68,7 @@ Each lists the options, the **choice** in bold, and the reason.
   (`keynesian.*.peak_lag`, ...): no new bounds (a reviewer checked every flattened field of 4
   presets matches exactly one rule).
 - **D8. Sets served as data** (`GET /api/v1/economy/nk3/schools/sets`). Headline: each set's x
-  peak, e.g. "x peak K 1, M 1, NC 1". No reference overlay (as 3.4).
+  peak and sacrifice ratio, e.g. "keynesian x peak 1, SR 5; monetarist ...". No reference overlay (as 3.4).
 
 ## Reference formulas (independent of the code)
 Timing as 3.4: the unit shock starts at period 1; lag j is period j + 1.
@@ -164,3 +164,9 @@ confounded π̃_∞. Framing: a Taylor rule is not Monetarist; the accelerationi
 New Classical's small SR comes from κ; Keynesian values looked slow by construction and
 confounded. These led to D3's common rule. Architecture: golden digests, a limits file,
 compare.ts mapping, pages.ts, a direct 3.3 identity, the version-bump rule and a headline added.
+Slice reviews (2026-12-02). Slices 1-2 (1 reviewer, correctness and input security): no must-fix;
+the method note's "proved" SR ordering narrowed to where SR = 1/κ, D8's headline brought in line
+with the code, "wages" dropped from the Keynesian text (no wage equation). Slice 3 tests: the
+panel's horizon label collided with the NK form's "Horizon"; renamed "Schools horizon". Test
+findings: S4(b) holds as a bound only (pinned by a test); the New Classical
+`monetary.permanent` trough lag at H = 40 has no exact margin (documented).

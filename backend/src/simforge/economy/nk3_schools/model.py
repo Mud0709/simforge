@@ -55,8 +55,9 @@ EQUATIONS = irf.EQUATIONS
 METHOD_NOTE = (
     "Each set's responses are the 3.4 impulse-response study of the same unit shock with that "
     "set's parameters (itself one economy.nk3 run), with its metrics and per-run checks. "
-    "Comparisons between sets are measured in these runs; an ordering is proved only for the "
-    "sacrifice ratio (1/κ) and the first output response to a monetary shock (-a)."
+    "Comparisons between sets are measured in these runs. An ordering is proved only for the "
+    "sacrifice ratio where it equals 1/κ (no cost-push acting after the inflation peak; "
+    "otherwise it is observed) and for the output response one lag after a monetary shock (-a)."
 )
 
 

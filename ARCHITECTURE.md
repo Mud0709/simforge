@@ -679,6 +679,24 @@ v1.0.0 in `economy/nk3_irf/`, panel "Impulse responses" on `/economy/nk3`.
   the simulation's own tests see only its requests. A stored IRF run reopens on `/economy/nk3`
   with its parameters in the form and its preset, persistence and horizon in the panel.
 
+### 28. Schools of thought are fixed, named parameter sets run through the 3.4 study (roadmap 3.5)
+Plan and decisions D1-D8: `docs/plans/ROADMAP_3_5_PLAN.md`; model `economy.nk3.schools` v1.0.0 in
+`economy/nk3_schools/`, panel "Schools of thought" on `/economy/nk3`.
+
+- **A study of a study.** The request is 3.4's without parameters (preset, persistence, horizon;
+  the persistence rule is 3.4's own `check_persistence`, shared). `run` calls 3.4's `run` once per
+  set, so 3.3 and 3.4 stay byte-identical and their golden digests are unchanged.
+- **The sets are data and fixed** (`sets.py`, `GET .../schools/sets`). They are not stored
+  inputs, so changing any value needs a version bump (replay refuses other versions). Every set
+  uses the same rule (`φ_π = 0.5`, `φ_x = 0`, `β = 2`): differences come from `a` and `κ` alone,
+  and each school's policy views are text marked "not modelled".
+- **Response and replay.** `schools` is a list in historical order; the stored summary is
+  `{set id: 3.4 summary}`, rebuilt by `compare.ts` from the list. Replay uses 3.4's tolerance
+  rules for each set's own study, prefixed with the set id (`keynesian.*.peak_lag`, ...).
+- **Framing is part of the contract**: the response carries `framing_note` and each set's
+  `assumes` and `policy_views`; the panel shows the note before any chart, uses equal-weight
+  colours with a dash per set, and never ranks.
+
 ## API endpoints
 
 | Method | Path | Purpose |
@@ -703,6 +721,9 @@ v1.0.0 in `economy/nk3_irf/`, panel "Impulse responses" on `/economy/nk3`.
 | POST | `/api/v1/economy/nk3/simulate` | Backward-looking three-equation New Keynesian model with Okun's law: output, inflation, real-rate and unemployment gaps from their own recurrences with up to four shocks (demand, fiscal, monetary, cost-push), eigenvalues, spectral radius, stability margin, the steady state, equations as data, and four per-run checks; an unstable parameter set is refused (422) |
 | GET | `/api/v1/economy/nk3/impulse-responses/info` | Model metadata |
 | GET | `/api/v1/economy/nk3/impulse-responses/library` | The 11 shock presets (id, kind, profile, name, description) |
+| GET | `/api/v1/economy/nk3/schools/info` | Model metadata |
+| GET | `/api/v1/economy/nk3/schools/sets` | The three fixed school sets (id, name, assumes, policy views, parameters) |
+| POST | `/api/v1/economy/nk3/schools/simulate` | One unit library shock under the Keynesian, Monetarist and New Classical sets: each set's four responses, 3.4 metrics and checks, with the framing note |
 | POST | `/api/v1/economy/nk3/impulse-responses/simulate` | Impulse responses of `economy.nk3` to one unit library shock: x, π̃, r̃, ũ at lags 0..H−1, per-series peak, half-life and cumulative response, the asymptotic half-life, the sacrifice ratio (or why it is undefined), and the underlying run's checks |
 | GET | `/api/v1/quant/datasets/samples` | Bundled synthetic datasets |
 | POST | `/api/v1/quant/datasets/profile` | Profile an uploaded CSV (base64) or a bundled sample |
