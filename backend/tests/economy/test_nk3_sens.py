@@ -444,7 +444,9 @@ def check_failures(case: Case, comp: Any) -> list[Any]:
 
 
 def exact_column_failures(case: Case, r: SensitivityRequest, comp: Any) -> list[Any]:
-    """The closed form beside the values (Sweep.exact) where one exists: R1, R5, R3."""
+    """The closed form beside the values (Sweep.exact) where one exists: R1, R5, R3, R2."""
+    if case.outcome == "sacrifice_ratio":
+        return sr_exact_column_failures(case, r, comp)
     if case.outcome not in ("spectral_radius", "asymptotic_half_life", "inflation_long_run"):
         return []
     exact = comp.sweep.exact
@@ -458,6 +460,24 @@ def exact_column_failures(case: Case, r: SensitivityRequest, comp: Any) -> list[
                 out.append(("closed form at an unstable point", x))
         elif v is None or distance(v, ref.value) > ref.tol:
             out.append(("closed form", x, v))
+    return out
+
+
+def sr_exact_column_failures(case: Case, r: SensitivityRequest, comp: Any) -> list[Any]:
+    """R2: SR = 1/κ beside every defined value; no closed form after a persistent cost-push."""
+    exact = comp.sweep.exact
+    if case.preset == "cost_push.persistent":
+        return [] if exact is None else [("closed form where R2 does not apply", exact)]
+    if exact is None or len(exact) != r.n_points:
+        return [("closed form missing", exact)]
+    base, out = base_of(r), []
+    for x, v, y in zip(comp.sweep.values, exact, comp.sweep.outcome, strict=True):
+        if y is None:
+            continue
+        kappa = exact_params(params_of(moved(base, r.sweep_parameter, x)))[1]
+        # One correctly rounded division: within one ulp of the exact 1/κ (4u is generous).
+        if v is None or abs(Fraction(v) - 1 / kappa) > 4 * U * (1 / kappa):
+            out.append(("closed form R2", x, v))
     return out
 
 
@@ -1126,3 +1146,26 @@ def test_sn_c3_flags_a_planted_mismatch(monkeypatch: pytest.MonkeyPatch) -> None
     comp = model.run(r)
     assert planted, "SN-C3 must use a separate economy.nk3.impulse_responses run"
     assert checks_of(comp)["SN-C3"].passed is False
+
+
+@pytest.mark.parametrize("fault", ["outside", "worse"])
+def test_sn_c2_flags_a_planted_faulty_refinement(
+    monkeypatch: pytest.MonkeyPatch, fault: str
+) -> None:
+    # The shared refine_maximum never returns such a point (it keeps the grid point unless the
+    # refinement is at least as good, and Brent's bounded method stays in its interval), so
+    # SN-C2 guards against a future regression; here a faulty refinement is planted to show it
+    # can fail. "outside": a point past the neighbour interval with the grid value; "worse": a
+    # point inside the interval whose value is worse than the grid point's by 1 (in the
+    # maximised sense).
+    def faulty(
+        objective: Any, grid: Sequence[float], values: Sequence[float], xatol: float, **kw: Any
+    ) -> tuple[float, float, int]:
+        if fault == "outside":
+            return grid[2] + (grid[2] - grid[0]), values[1], 1
+        return (grid[0] + grid[1]) / 2, values[1] - 1.0, 1
+
+    r = make(DEF)
+    assert checks_of(model.run(r))["SN-C2"].passed is True
+    monkeypatch.setattr(model, "refine_maximum", faulty)
+    assert checks_of(model.run(r))["SN-C2"].passed is False

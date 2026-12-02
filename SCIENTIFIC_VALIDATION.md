@@ -2634,7 +2634,7 @@ between points.
 ### What is tested
 | File | Tests | What it checks (independent reference) |
 |---|---|---|
-| `backend/tests/economy/test_nk3_sens.py` | 63 | R1 against the eigenvalue route and κ* on paper; R2-R6 at every point of seeded runs (written from the equations, not the code); the κ/φ_π tie; gaps keep the grid extreme; clamping, zero-base and turning-point notes; the budget refuses before any work (injected limit); SN-C1 mutants on T and on ũ fail; SN-C3 flags a planted mismatch |
+| `backend/tests/economy/test_nk3_sens.py` | 65 | R1 against the eigenvalue route and κ* on paper; R2-R6 at every point of seeded runs (written from the equations, not the code); the κ/φ_π tie; gaps keep the grid extreme; clamping, zero-base and turning-point notes; the budget refuses before any work (injected limit); SN-C1 mutants on T and on ũ fail; SN-C2 and SN-C3 flag a planted fault; the R2 closed form beside the sacrifice ratio |
 | `backend/tests/economy/test_nk3_sens_schemas.py` | 78 | every bound, non-finite and wrong-type input refused; the sweep range inside the parameter's own bounds; `inflation_long_run` only with a permanent shock |
 | `backend/tests/api/test_nk3_sens_api.py` | 37 | the endpoints against the same independent references; stored inputs rebuild the request; every summary field has exactly one replay rule; changes outside the rules are "differs", never a 500 |
 | `backend/tests/api/test_nk3_sens_limits.py` | 93 | non-finite, unknown, wrong-type and out-of-range inputs refused with the bound named; a whole-range sweep and bounds-edge bases accepted; an oversized body refused before it is read |
@@ -2649,7 +2649,7 @@ between points.
 (generous constants, not derived): ρ(A) against R1 within `16u(1 + |T| + aφ_x)` (for ρ(A) and the
 half-life); R6 within `8Hu(Σ|x| + |π̃_{H−1}|/κ)` (divided by β for ũ) for the cumulative outcomes
 with no cost-push; informational otherwise. **SN-C2** each refined extreme lies in its neighbour
-interval and is no worse than its grid point. **SN-C3** the base value equals a separate run
+interval and is no worse than its grid point (a guard against regressions: `refine_maximum` cannot return such a point today, so the tests plant one). **SN-C3** the base value equals a separate run
 (exact).
 
 ### Replay tolerances (`_sens_tolerances`)

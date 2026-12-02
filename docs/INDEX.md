@@ -226,7 +226,7 @@ is in `CLAUDE.md`).
   - 2930-2963: The comparison: differences, not verdicts
   - 2964-2973: Limitations
 
-## `docs/ECONOMY_LEARNING_GUIDE.md` (2049 lines)
+## `docs/ECONOMY_LEARNING_GUIDE.md` (2052 lines)
 - 17-56: How to use this guide
   - 19-25: Difficulty labels
   - 26-33: Two passes
@@ -352,18 +352,18 @@ is in `CLAUDE.md`).
   - 1852-1860: 16.8 What is proved, tested and observed **[Beyond IB]**
   - 1861-1867: 16.9 Checkpoints (answers to yourself first)
   - 1868-1893: 16.10 Exercises (no solutions printed: send me your working)
-- 1894-2023: Part 17 — Sensitivity: which assumption matters most?
+- 1894-2026: Part 17 — Sensitivity: which assumption matters most?
   - 1905-1912: 17.1 Why sensitivity analysis **[IB Econ]**
   - 1913-1932: 17.2 The tornado chart **[IB Econ]**
-  - 1933-1942: 17.3 Why κ and φ_π tie: the blind spot of one-at-a-time **[IB Maths]**
-  - 1943-1957: 17.4 The sweep and its corner **[IB Maths]**
-  - 1958-1965: 17.5 Gaps: where the model stops making sense **[IB Econ]**
-  - 1966-1976: 17.6 A surprise: what cumulative output measures **[IB Maths]**
-  - 1977-1986: 17.7 What is proved, tested and observed
-  - 1987-1992: 17.8 Limits
-  - 1993-1999: 17.9 Checkpoints (answer them yourself first)
-  - 2000-2023: 17.10 Exercises (no solutions printed: send me your working)
-- 2024-2049: Appendix — Symbol table
+  - 1933-1944: 17.3 Why κ and φ_π tie: the blind spot of one-at-a-time **[IB Maths]**
+  - 1945-1960: 17.4 The sweep and its corner **[IB Maths]**
+  - 1961-1968: 17.5 Gaps: where the model stops making sense **[IB Econ]**
+  - 1969-1979: 17.6 A surprise: what cumulative output measures **[IB Maths]**
+  - 1980-1989: 17.7 What is proved, tested and observed
+  - 1990-1995: 17.8 Limits
+  - 1996-2002: 17.9 Checkpoints (answer them yourself first)
+  - 2003-2026: 17.10 Exercises (no solutions printed: send me your working)
+- 2027-2052: Appendix — Symbol table
 
 ## `docs/FOUNDATIONS_CODING_GUIDE.md` (892 lines)
 - 14-72: Chapter 0: How to use this guide

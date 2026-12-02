@@ -97,13 +97,23 @@ CLOSED_FORMS: dict[str, str] = {
     "inflation_long_run": "π̃_∞ = 1/(aφ_π) (demand, fiscal), −1/φ_π (monetary)",
 }
 
+
+
+def closed_form(request: SensitivityRequest) -> str | None:
+    """The closed form shown beside the values; none for SR after a persistent cost-push."""
+    if request.outcome == "sacrifice_ratio" and request.preset == "cost_push.persistent":
+        return None
+    return CLOSED_FORMS.get(request.outcome)
+
+
 ASSUMPTIONS: list[Assumption] = [
     *irf.ASSUMPTIONS,
     Assumption(
         id="one_at_a_time",
         statement="Each tornado bar moves one parameter with the others at the base, so "
-        "interactions are invisible: κ and φ_π enter the output gap and ρ(A) only through "
-        "c = κaφ_π, so their bars tie for those outcomes.",
+        "interactions are invisible. After a demand, fiscal or monetary shock, κ and φ_π enter "
+        "the output gap and ρ(A) only through c = κaφ_π, so their bars tie for those outcomes; "
+        "a cost-push shock breaks the tie.",
     ),
     Assumption(
         id="sweep_grid",
@@ -464,7 +474,7 @@ def run(request: SensitivityRequest) -> SensitivityComputation:
         undefined_points=sum(v is None for v in values),
         interior_peaks=peaks,
     )
-    has_exact = request.outcome in CLOSED_FORMS
+    has_exact = closed_form(request) is not None
     sweep = Sweep(
         values=grid,
         outcome=values,

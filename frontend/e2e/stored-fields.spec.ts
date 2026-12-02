@@ -285,7 +285,7 @@ const CASES: [string, string, Record<string, unknown>][] = [
     // summary is base_value, tornado.<p>.low/high/swing, minimum/maximum .at/.value,
     // undefined_points and interior_peaks, flattened with dots. The base is stable (kappa a phi_pi
     // = 0.2616 < 2 (1 - a phi_x) = 1.425); phi_x is swept from 0.05 to 2.5, where kappa a phi_pi <
-    // 2 (1 - a phi_x) fails above phi_x = 0.7, so the summary has gaps. The values (fiscal.persistent
+    // 2 (1 - a phi_x) fails above phi_x ≈ 0.756, so the summary has gaps. The values (fiscal.persistent
     // with persistence 0.55, horizon 23, delta 0.15, 17 points) are used by no other test.
     "economy.nk3.sensitivity (cumulative unemployment, fiscal shock, phi_x sweep with gaps)",
     "/economy/nk3/sensitivity/simulate",

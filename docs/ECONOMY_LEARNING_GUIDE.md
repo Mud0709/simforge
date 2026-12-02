@@ -1935,6 +1935,8 @@ In Part 13's equations, inflation feeds into the rate as φ_π π̃, and inflati
 from κ times the output gap. Divide inflation by κ and the model only ever sees the product
 c = κaφ_π. So multiplying κ by 1.1 or multiplying φ_π by 1.1 does exactly the same thing to the
 output gap and to how fast shocks die out: their bars are equal (the page marks them "tied").
+This holds after a demand, fiscal or monetary shock; a cost-push shock enters the Phillips curve
+directly, so it breaks the tie.
 This is the general lesson: **a tornado moves one parameter at a time**, so it cannot show
 interactions. If two parameters only matter through their product, the chart shows two equal bars
 and hides the fact that they are one lever. (The sacrifice ratio is the exception: it is 1/κ,
@@ -1953,7 +1955,8 @@ ln 2/(−ln 0.707) = 2 periods. The sweep finds this numerically: the grid's low
 between its neighbours with Brent's method (a search that narrows an interval, as in the Physics
 Lab's angle sweeps) to κ = 0.9999995, half-life 2.000001. The curve has a **corner** there (the |T|), so
 it has no smooth bottom to fit: Brent still works because the curve goes down then up. The
-headline lesson: **a more aggressive central bank is not always a faster one.**
+headline lesson: **a more aggressive central bank is not always a faster one.** The sweep moves κ,
+but because of the tie (17.3) raising φ_π by the same factor moves c, and so ρ, in exactly the same way.
 
 ### 17.5 Gaps: where the model stops making sense **[IB Econ]**
 Above κ = 2 the default economy is unstable (Part 13's condition κaφ_π < 2(1 − aφ_x)). Those

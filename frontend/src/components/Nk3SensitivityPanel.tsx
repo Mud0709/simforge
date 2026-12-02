@@ -368,7 +368,8 @@ function SensitivityResults({ result }: { result: SensitivityResponse }) {
         data={[side("low"), side("high")]}
         height={300}
         layout={{
-          barmode: "overlay",
+          // Side by side, so both bars show when both sides fall on the same side of the base.
+          barmode: "group",
           xaxis: { title: { text: `${label} (${unit}); bars start at the base value` } },
           yaxis: { automargin: true },
         }}

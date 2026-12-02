@@ -899,7 +899,7 @@ def _sens_response(
         outcome_label=label,
         outcome_unit=unit,
         uses=uses,
-        closed_form=sens.CLOSED_FORMS.get(request.outcome),
+        closed_form=sens.closed_form(request),
         units=irf.UNITS,
         assumptions=sens.ASSUMPTIONS,
         base_value=result.base_value,
