@@ -68,9 +68,9 @@ const sigmaField = (i: number): NumericFieldSpec => ({
   name: `sigma-${i}`,
   label: `Standard deviation σ (shock ${i + 1})`,
   unit: "units of its kind",
-  description: "Size of each period's new random draw (above 0, at most 10).",
+  description: "Size of each period's new random draw (10⁻⁶ to 10).",
   default: 1,
-  min: 0,
+  min: 0.000001,
   max: 10,
 });
 
@@ -111,8 +111,7 @@ export function Nk3MonteCarloPanel({
 
   const shockErrors = shocks.map((s, i) => ({
     persistence: validateField(rhoField(s.kind, i), s.persistence),
-    sigma:
-      validateField(sigmaField(i), s.sigma) ?? (Number(s.sigma) > 0 ? null : "Must be above 0."),
+    sigma: validateField(sigmaField(i), s.sigma),
   }));
   const kinds = shocks.map((s) => s.kind);
   const duplicate = new Set(kinds).size !== kinds.length;
@@ -135,9 +134,24 @@ export function Nk3MonteCarloPanel({
   const update = (i: number, patch: Partial<RandomShockValues>) =>
     setShocks((prev) => prev.map((s, j) => (j === i ? { ...s, ...patch } : s)));
 
+  // A shown result can outlive its inputs (the form's parameters included): say so, never hide it.
+  const stale =
+    result !== null &&
+    JSON.stringify(inputsOf(result)) !==
+      JSON.stringify({
+        parameters: sorted(parameters),
+        shocks: shocks.map((s) => [s.kind, Number(s.persistence), Number(s.sigma)]),
+        horizon: Number(horizon),
+        n_paths: Number(nPaths),
+        seed: Number(seed),
+      });
+
   async function run() {
     setTouched(true);
-    if (invalid) return;
+    if (invalid) {
+      setError(null);
+      return;
+    }
     if (!paramsOk) {
       setError("Fix the model parameters in the form above first.");
       return;
@@ -275,10 +289,29 @@ export function Nk3MonteCarloPanel({
           {error}
         </p>
       )}
+      {stale && (
+        <p className="note" role="status" data-testid="mc-stale">
+          These results are for earlier inputs. Run again to update them.
+        </p>
+      )}
       {result && <MonteCarloResults result={result} />}
     </section>
   );
 }
+
+// Key order differs between the form and the response, so compare parameters as sorted pairs.
+const sorted = (p: Nk3Parameters) =>
+  Object.keys(p)
+    .sort()
+    .map((k) => [k, p[k as keyof Nk3Parameters]]);
+
+const inputsOf = (r: MonteCarloResponse) => ({
+  parameters: sorted(r.parameters),
+  shocks: r.shocks.map((s) => [s.kind, s.persistence, s.sigma]),
+  horizon: r.horizon,
+  n_paths: r.n_paths,
+  seed: r.seed,
+});
 
 function MonteCarloResults({ result }: { result: MonteCarloResponse }) {
   const tag = `Monte Carlo estimate (N ${result.n_paths}, seed ${result.seed})`;

@@ -3157,7 +3157,7 @@ export interface components {
       persistence: number;
       /**
        * Sigma
-       * @description σ: standard deviation of each period's new draw, in units of the kind.
+       * @description σ: standard deviation of each period's new draw, in units of the kind (10⁻⁶ to 10).
        */
       sigma: number;
     };

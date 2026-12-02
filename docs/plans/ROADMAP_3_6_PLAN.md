@@ -19,7 +19,7 @@ Each lists the options, the **choice** in bold, and the reason.
   number of paths and seed; a third panel "Monte Carlo" on `/economy/nk3` using the NK form's
   parameters (as 3.4)**; (b) a new page. (a): same parameters, same page, as 3.4.
 - **D2. Shocks.** Each random shock: `kind` (demand, fiscal, monetary, cost-push; each kind at most
-  once), `persistence` ρ ∈ [0, 0.95] (cost-push ≤ 0.9, 3.3's cap) and `sigma` σ ∈ (0, 10]
+  once), `persistence` ρ ∈ [0, 0.95] (cost-push ≤ 0.9, 3.3's cap) and `sigma` σ ∈ [10⁻⁶, 10]
   (units of the kind, per period). Default: one demand shock, ρ = 0.8, σ = 1. **No deterministic
   shocks** (the mean path is then exactly 0, the steady state); a fan around a 3.3 scenario is a
   later extension. Paths start from the steady state: `e_0 = 0`, shocks act from period 1.
@@ -158,3 +158,8 @@ not Binomial (dropped); an independence statistic named; pointwise versus whole-
 Architecture: exact replay needed a fallback (engineering tolerance for drawn statistics); a NumPy
 bump needs a re-pin; memory bound H·N ≤ 10⁶; Acceptance commands fixed; seed range written as
 2⁵³ − 1.
+Step reviews (2026-12-02, backend slices and whole step): σ below about 10⁻¹⁶⁰ underflowed the
+variances and crashed the checks, so σ now has a floor of 10⁻⁶; "probability 10⁻⁶" became "at
+most 10⁻⁶" (discrete Binomial, rounded-up z); the panel marks a result that no longer matches its
+inputs (the form's parameters included); the exact coverage count on replay is kept and its
+one-ulp edge case documented in the code.

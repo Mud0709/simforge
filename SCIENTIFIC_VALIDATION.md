@@ -2498,7 +2498,7 @@ paths, with the seed recorded, and the exact variance beside the sample estimate
 ### Model
 - **Shocks** (D2): each `e_t = ρe_{t−1} + ση_t`, `η_t` i.i.d. standard normal, `e_0 = 0`, acting
   from period 1; kinds demand, fiscal, monetary, cost-push (each at most once), `ρ ∈ [0, 0.95]`
-  (cost-push ≤ 0.9), `σ ∈ (0, 10]`. Paths start at the steady state; no deterministic shocks, so
+  (cost-push ≤ 0.9), `σ ∈ [10⁻⁶, 10]`. Paths start at the steady state; no deterministic shocks, so
   the exact mean path is 0.
 - **Randomness** (D3): `Generator(PCG64(SeedSequence(seed)))`, `seed` in `[0, 2⁵³ − 1]`, default
   12345, never chosen by the server; one draw `standard_normal((K, H, N))` (shock, period, path).
@@ -2524,7 +2524,7 @@ between kinds); AR(1) persistence; parameters known and fixed (only the shocks a
   sum of squared impulse responses, computed in `Fraction` from the structural equations).
 - **AR(1)** (R1): `Var e_t = σ²(1 − ρ^{2t})/(1 − ρ²)`.
 - **Statistical checks** (D9) are exact in distribution for i.i.d. Gaussian paths: each has
-  false-alarm probability 10⁻⁶, together at most 3·10⁻⁶ per run (union bound).
+  false-alarm probability at most 10⁻⁶ (the Binomial check is discrete and the z threshold is rounded up, so 10⁻⁶ is a bound), together at most 3·10⁻⁶ per run (union bound).
 
 ### Numerical-analysis issues handled
 - **Cross-machine replay.** Paths use elementwise operations only, so the same draws give the same
@@ -2546,10 +2546,10 @@ between kinds); AR(1) persistence; parameters known and fixed (only the shocks a
 | Schema and HTTP: strict types, distinct kinds, the ρ caps, σ, horizon, `n_paths`, seed and `H·N` limits, non-finite values, unknown fields, an over-size body (413), values at the bounds accepted | `test_nk3_mc_schemas.py`, `test_nk3_mc_limits.py` | Contract |
 | The response: generator, draw order, NumPy version, bands, coverage `null` where the exact sd is 0; a saved run rebuilds and replays "identical"; every flattened summary field matches exactly one rule | `test_nk3_mc_api.py`, `test_registry.py` | Contract |
 | Golden digest (falls back to the declared tolerances when the digest differs across CPUs) | `test_golden_digests.py` | Regression |
-| The panel: shock rows, validation, seed and "New seed", fan charts with the exact band, final-period table, checks, CSV, reopening; stored fields equal the comparison's; e2e against independent exact sds and 6-standard-error bounds | `Nk3MonteCarloPanel.test.tsx`, `Nk3Lab.test.tsx`, `tables.test.ts`, `e2e/nk3-mc.spec.ts`, `e2e/stored-fields.spec.ts` | Component and end to end |
+| The panel: shock rows, validation, seed and "New seed", a note when the shown result no longer matches the inputs, fan charts with the exact band, final-period table, checks, CSV, reopening; stored fields equal the comparison's; e2e against independent exact sds and 6-standard-error bounds | `Nk3MonteCarloPanel.test.tsx`, `Nk3Lab.test.tsx`, `tables.test.ts`, `e2e/nk3-mc.spec.ts`, `e2e/stored-fields.spec.ts` | Component and end to end |
 
-On 2026-12-02 the focused backend run gave `test_nk3_mc.py` 92, `test_nk3_mc_schemas.py` 61,
-`test_nk3_mc_api.py` 29 and `test_nk3_mc_limits.py` 83 passed, 0 failed. Planted mutants in the
+On 2026-12-02 the focused backend run gave `test_nk3_mc.py` 92, `test_nk3_mc_schemas.py` 63,
+`test_nk3_mc_api.py` 29 and `test_nk3_mc_limits.py` 85 passed, 0 failed. Planted mutants in the
 engine: σ² in place of σ made 43 of 121 (engine and API files) fail; `Σ_t` in place of `Σ_{t−1}`
 for x, 27; the same draws for every path, 50.
 
@@ -2558,7 +2558,7 @@ Kind "statistical test", each two-sided at false-alarm 10⁻⁶ on the final per
 |sample mean| ≤ 4.8917·exact sd/√N (Φ⁻¹(1 − 5·10⁻⁷) = 4.891638, rounded up); **S-C2** the sample
 variance within the χ²_{N−1} quantiles at 5·10⁻⁷ and 1 − 5·10⁻⁷; **S-C3** the 90 % coverage count
 within the Binomial(N, 0.9) quantiles likewise. Quantiles from SciPy (`chi2.ppf`, `binom.ppf`,
-numerical inverses). The app says a correct model fails one about 3 times in a million runs.
+numerical inverses). The app says a correct model fails one at most about 3 times in a million runs.
 
 ### Replay tolerances (`_mc_tolerances`)
 Exact for `n_paths`, every `exact_sd` and every `coverage_90_count`. The drawn statistics

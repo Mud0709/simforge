@@ -1833,7 +1833,7 @@ is a common mistake.
 Each run tests itself three ways at period H, on the output gap: is the sample mean close enough
 to 0, is the sample variance close enough to the exact one (a χ² test), and is the count inside
 the exact band close enough to 90 % of N (a binomial test)? "Close enough" is set so that a
-**correct** model fails each check with probability 10⁻⁶. That is the honest price of testing
+**correct** model fails each check with probability at most 10⁻⁶. That is the honest price of testing
 random output: no threshold makes false alarms impossible, so the page states the rate (at most
 3 in a million runs for the three together). The automated tests go further: at fixed seeds they
 show that planted mistakes (σ used as the variance, ρ^t in place of ρ^(2t), the same draws reused

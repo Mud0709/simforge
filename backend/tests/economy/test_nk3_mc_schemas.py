@@ -67,7 +67,7 @@ def test_four_distinct_kinds_and_the_bounds_are_accepted() -> None:
         {
             "shocks": [
                 shock("demand", 0.95, 10.0),
-                shock("fiscal", 0.0, 1e-9),
+                shock("fiscal", 0.0, 1e-6),  # the sigma floor itself
                 shock("monetary", 0.95, 0.5),
                 shock("cost_push", 0.9, 10.0),
             ],
@@ -117,8 +117,17 @@ def test_zero_or_more_than_four_shocks_are_refused(shocks: list[dict[str, Any]])
     assert names_field(refusal({"shocks": shocks}), "shocks")
 
 
-@pytest.mark.parametrize(("sigma", "bound"), [(0.0, 0.0), (-1.0, 0.0), (10.000001, 10.0)])
-def test_sigma_outside_0_to_10_is_refused_naming_the_bound(sigma: float, bound: float) -> None:
+@pytest.mark.parametrize(
+    ("sigma", "bound"),
+    [
+        (0.0, 1e-6),
+        (-1.0, 1e-6),
+        (9.99e-7, 1e-6),
+        (1e-200, 1e-6),
+        (10.000001, 10.0),
+    ],
+)
+def test_sigma_outside_1e_6_to_10_is_refused_naming_the_bound(sigma: float, bound: float) -> None:
     err = refusal({"shocks": [shock(sigma=sigma)]})
     assert names_field(err, "sigma"), err
     # rel 1e-12: the bound is a literal of the plan (D2), written exactly.
@@ -191,3 +200,4 @@ def test_random_shock_spec_alone_refuses_sigma_zero() -> None:
     with pytest.raises(ValidationError):
         RandomShockSpec.model_validate(shock(sigma=0.0))
     assert RandomShockSpec.model_validate(shock("cost_push", 0.9, 10.0)).sigma == 10.0
+    assert RandomShockSpec.model_validate(shock(sigma=1e-6)).sigma == 1e-6

@@ -5646,9 +5646,9 @@
             "type": "number"
           },
           "sigma": {
-            "description": "\u03c3: standard deviation of each period's new draw, in units of the kind.",
-            "exclusiveMinimum": 0.0,
+            "description": "\u03c3: standard deviation of each period's new draw, in units of the kind (10\u207b\u2076 to 10).",
             "maximum": 10.0,
+            "minimum": 1e-06,
             "title": "Sigma",
             "type": "number"
           }

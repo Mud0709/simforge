@@ -322,7 +322,8 @@ describe("Nk3MonteCarloPanel: the form and the request", () => {
 describe("Nk3MonteCarloPanel: validation blocks the request (plan D2, D8)", () => {
   // [what, field, typed]; each is refused client-side, nothing is sent.
   it.each([
-    ["sigma 0 (σ must be above 0)", () => sigma(1), "0"],
+    ["sigma 0 (σ must be at least 1e-6)", () => sigma(1), "0"],
+    ["sigma below 1e-6", () => sigma(1), "1e-7"],
     ["sigma negative", () => sigma(1), "-1"],
     ["sigma above 10", () => sigma(1), "10.5"],
     ["sigma empty", () => sigma(1), ""],
@@ -630,5 +631,35 @@ describe("Nk3MonteCarloPanel: a reopened run (initial)", () => {
       n_paths: 350,
       seed: 424242,
     });
+  });
+});
+
+describe("Nk3MonteCarloPanel: results that no longer match the inputs are marked", () => {
+  const initial = {
+    shocks: [{ kind: "demand", persistence: "0.8", sigma: "1" }],
+    horizon: "3",
+    n_paths: "500",
+    seed: "777",
+  };
+
+  it("shows no note right after a run, and one after the form's parameters change", async () => {
+    mockApi();
+    const { rerender } = panel({ parameters: PARAMS, initial });
+    await run();
+    await screen.findByText("Output gap x");
+    expect(screen.queryByTestId("mc-stale")).toBeNull();
+    rerender(<Nk3MonteCarloPanel parameters={{ ...PARAMS, kappa: 0.5 }} initial={initial} />);
+    expect(screen.getByTestId("mc-stale")).toBeTruthy();
+  });
+
+  it("shows the note after the seed is edited, and drops it when the seed is typed back", async () => {
+    mockApi();
+    panel({ parameters: PARAMS, initial });
+    await run();
+    await screen.findByText("Output gap x");
+    await type(SEED_FIELD(), "778");
+    expect(screen.getByTestId("mc-stale")).toBeTruthy();
+    await type(SEED_FIELD(), "777");
+    expect(screen.queryByTestId("mc-stale")).toBeNull();
   });
 });

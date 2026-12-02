@@ -358,8 +358,9 @@ def test_the_quantile_constants_agree_with_independent_inverses() -> None:
     assert rel_approx(decimal_upper_quantile("0.05", "1.6"), 1e-15) == Z_95
     assert rel_approx(decimal_upper_quantile("5e-7", "4.9"), 1e-15) == Z_1E6
     assert rel_approx(decimal_upper_quantile("0.1", "1.3"), 1e-15) == Z_90
-    # D9 writes 4.8916: four decimals, within 4e-5 of the exact quantile.
-    assert abs(Z_1E6 - 4.8916) < 4e-5
+    # D9 uses 4.8917, Φ⁻¹(1 - 5e-7) rounded up, so S-C1's false alarm stays at most 1e-6.
+    assert model.Z_MEAN >= Z_1E6
+    assert model.Z_MEAN - Z_1E6 < 1e-4
 
 
 # --- R5: generator, draw order, reproducibility --------------------------------------------

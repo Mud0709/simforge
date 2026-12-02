@@ -115,8 +115,17 @@ def test_zero_or_more_than_four_shocks_are_refused(
 # --- sigma and persistence (D2) ------------------------------------------------------------
 
 
-@pytest.mark.parametrize(("sigma", "bound"), [(0.0, 0.0), (-0.5, 0.0), (10.000001, 10.0)])
-def test_sigma_outside_0_to_10_is_refused_naming_the_bound(
+@pytest.mark.parametrize(
+    ("sigma", "bound"),
+    [
+        (0.0, 1e-6),
+        (-0.5, 1e-6),
+        (9.99e-7, 1e-6),
+        (1e-200, 1e-6),
+        (10.000001, 10.0),
+    ],
+)
+def test_sigma_outside_1e_6_to_10_is_refused_naming_the_bound(
     client: TestClient, sigma: float, bound: float
 ) -> None:
     r = refused(client, {"shocks": [shock(sigma=sigma)]})

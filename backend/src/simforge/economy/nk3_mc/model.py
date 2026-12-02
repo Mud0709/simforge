@@ -85,8 +85,8 @@ METHOD_NOTE = (
     "equations period by period (elementwise arithmetic only). Per period the page shows the "
     "Monte Carlo mean, standard deviation and the 5, 25, 50, 75 and 95 % sample quantiles "
     "(linear interpolation, Hyndman and Fan type 7), beside the exact sd and 90 % band from Σ_t. "
-    "The three statistical checks each fail a correct model with probability 10⁻⁶ (together "
-    "at most 3·10⁻⁶ per run); their bounds come from SciPy's χ² and binomial quantiles."
+    "The three statistical checks each fail a correct model with probability at most 10⁻⁶ "
+    "(together at most 3·10⁻⁶ per run); their bounds come from SciPy's χ² and binomial quantiles."
 )
 
 
@@ -149,7 +149,7 @@ def _final(y: FloatArray, sd: float) -> FinalStats:
 
 
 def statistical_checks(x_final: FinalStats, n: int) -> list[ValidationCheck]:
-    """D9 on the output gap at period H; each two-sided at false alarm 10⁻⁶."""
+    """D9 on the output gap at period H; each two-sided at false alarm at most 10⁻⁶."""
     sd = x_final.exact_sd
     z = abs(x_final.mc_mean) / (sd / math.sqrt(n))
     chi = (n - 1) * x_final.mc_sd**2 / sd**2
@@ -159,8 +159,8 @@ def statistical_checks(x_final: FinalStats, n: int) -> list[ValidationCheck]:
     chi_dist = max(chi / hi, lo / chi)
     cov_dist = max(count / c_hi, c_lo / count) if count > 0 else math.inf
     note = (
-        "Statistical check: a correct model fails it with probability 10⁻⁶ (any of the three "
-        "about 3 times in a million runs). "
+        "Statistical check: a correct model fails it with probability at most 10⁻⁶ (any of the "
+        "three at most about 3 times in a million runs). "
     )
     return [
         ValidationCheck(

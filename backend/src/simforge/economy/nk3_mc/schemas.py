@@ -19,6 +19,9 @@ from simforge.economy.nk3.schemas import MAX_COST_PUSH_PERSISTENCE, Nk3Parameter
 
 MAX_PERSISTENCE = 0.95
 MAX_SIGMA = 10.0
+# Below about 1e-160 σ² underflows and the sds collapse to 0; 1e-6 keeps every variance far from
+# underflow while staying far below any economically meaningful shock.
+MIN_SIGMA = 1e-6
 MAX_SEED = 2**53 - 1  # JavaScript's largest safe integer
 MAX_WORK = 10**6  # horizon x paths (plan D8)
 
@@ -32,10 +35,12 @@ class RandomShockSpec(StrictModel):
         description="ρ: e_t = ρ e_{t-1} + σ η_t (at most 0.95; 0.9 for cost-push).",
     )
     sigma: float = Field(
-        gt=0.0,
+        ge=MIN_SIGMA,
         le=MAX_SIGMA,
         allow_inf_nan=False,
-        description="σ: standard deviation of each period's new draw, in units of the kind.",
+        description=(
+            "σ: standard deviation of each period's new draw, in units of the kind (10⁻⁶ to 10)."
+        ),
     )
 
     @model_validator(mode="after")

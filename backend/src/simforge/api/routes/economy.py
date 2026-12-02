@@ -836,6 +836,8 @@ def _mc_tolerances(inputs: dict[str, Any], summary: dict[str, Any]) -> dict[str,
         for field in ("mc_mean", "mc_sd", "mc_q05", "mc_q50", "mc_q95"):
             rules[f"{name}.{field}"] = drawn
         rules[f"{name}.exact_sd"] = exact
+        # Exact by plan D7: a count flips only if a path sits within an ulp of a band edge after a
+        # last-bit change in a draw; that case is accepted and documented, not tolerated here.
         rules[f"{name}.coverage_90_count"] = exact
     return rules
 
