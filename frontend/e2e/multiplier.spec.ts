@@ -21,11 +21,18 @@ const region = (page: Page, name: string) => page.getByRole("region", { name });
 const text = (page: Page, testId: string) => page.getByTestId(testId).innerText();
 
 type Trace = { name?: string; type?: string; x?: number[]; y?: number[]; line?: { dash?: string } };
-/** The traces handed to a Plotly chart, read from its graph div (as e2e/reference.spec.ts). */
-const traces = (page: Page, title: string) =>
-  page
-    .getByRole("img", { name: title })
-    .evaluate((el) => (el as unknown as { data: Trace[] }).data.map((t) => ({ ...t })));
+/** The traces handed to a Plotly chart, read from its graph div (as e2e/reference.spec.ts).
+ * After a rerun the chart is drawn again, and Plotly attaches `data` to the new div only once it
+ * has plotted, so wait for it before reading. */
+const traces = async (page: Page, title: string) => {
+  const chart = page.getByRole("img", { name: title });
+  await expect
+    .poll(() => chart.evaluate((el) => Array.isArray((el as unknown as { data?: Trace[] }).data)), {
+      message: `${title}: Plotly has attached its traces`,
+    })
+    .toBe(true);
+  return chart.evaluate((el) => (el as unknown as { data: Trace[] }).data.map((t) => ({ ...t })));
+};
 
 test("the multiplier page: default run, both Y paths, dY and dY*, rounds, budget, equations, checks", async ({
   page,
