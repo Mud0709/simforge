@@ -195,6 +195,24 @@ CASES: list[tuple[str, str, dict[str, Any], bytes | None]] = [
         },
         None,
     ),
+    (  # roadmap 3.7: a persistent monetary shock, β in the outcome, and a sweep of a that
+        # crosses the stability boundary (gaps)
+        "economy.nk3.sensitivity",
+        "/api/v1/economy/nk3/sensitivity/simulate",
+        {
+            "parameters": {"a": 0.8, "kappa": 0.3, "phi_pi": 1.2, "phi_x": 0.15, "beta": 2.5},
+            "outcome": "cumulative_unemployment",
+            "preset": "monetary.persistent",
+            "persistence": 0.4,
+            "horizon": 30,
+            "delta": 0.2,
+            "sweep_parameter": "a",
+            "lower": 0.2,
+            "upper": 4.0,
+            "n_points": 25,
+        },
+        None,
+    ),
 ]
 
 

@@ -2583,6 +2583,93 @@ this model's golden run then**; replay on another NumPy may say "differs".
 
 ---
 
+## `economy.nk3.sensitivity` v1.0.0: one-at-a-time tornado and one-parameter sweeps
+
+Plan: `docs/plans/ROADMAP_3_7_PLAN.md` (D1-D9, R1-R6); package `economy/nk3_sens/`; panel
+"Sensitivity" on `/economy/nk3`; `POST /api/v1/economy/nk3/sensitivity/simulate`,
+`GET .../sensitivity/info`. Each point is one 3.4 run (or, for ρ(A), the model's eigenvalues)
+after 3.3's exact stability test.
+
+### Model
+- **Outcomes** (D2): `spectral_radius`, `asymptotic_half_life`, `sacrifice_ratio`,
+  `cumulative_output`, `cumulative_unemployment`, `inflation_long_run` (permanent shocks only),
+  for one unit 3.4 library shock.
+- **Tornado** (D4): each parameter at `(1 ± δ)` times the base (clamped to its bounds), the others
+  at the base; swing `|high − low|`; rows with a `null` side first, then by swing, ties (10⁻¹²
+  relative with a floor of 10⁻¹² times the base value) kept in the fixed order and marked.
+- **Sweep** (D5): an even grid of one parameter; unstable or undefined points are `null` with their
+  reason; the lowest and highest defined values refined with `numerics/sweep.py`
+  `refine_maximum` (Brent, at most 100 iterations) only when interior with defined neighbours.
+- **Budget** (D6): `WorkBudget`, charged before any work; at most 165,200 periods from valid
+  inputs against a limit of 2·10⁵ (defence in depth).
+
+### Assumptions (modelling choices; **not proved, not tested as true**)
+Everything in `economy.nk3.impulse_responses`, plus: one-at-a-time changes (interactions are
+invisible); relative ±δ changes (a base value of 0 does not move); the grid can miss features
+between points.
+
+### Mathematical guarantees (proved in the plan; the tests check the implementation obeys them)
+- **R1** `ρ(A) = |T|/2 + √(T²/4 + aφ_x)`, `T = 1 − a(κφ_π + φ_x)`; minimum over κ at
+  `κ* = (1 − aφ_x)/(aφ_π)`, where `ρ = √(aφ_x)`.
+- **R2** `SR = 1/κ` wherever 3.4 proves it, so only κ has a swing there.
+- **R3** `π̃_∞ = 1/(aφ_π)` (permanent demand or fiscal), `−1/φ_π` (permanent monetary).
+- **R4** `Σũ = −Σx/β`.
+- **R5** half-life `ln 2/(−ln r)`, `r = max(ρ(A), ρ_shock)`: flat in the model parameters when the
+  shock's persistence dominates.
+- **R6** with no cost-push, `Σ_{j<H} x_j = π̃_{H−1}/κ` (the Phillips curve telescoped).
+- **Ties**: for demand, fiscal and monetary shocks x and ρ(A) depend on κ and φ_π only through
+  `c = κaφ_π`, so their bars tie for ρ(A), the half-life and the cumulative outcomes.
+- The sacrifice ratio's continuity is proved where R2 applies and only **observed** for
+  persistent cost-push.
+
+### Numerical-analysis issues handled
+- **Gaps inside refinement**: the objective returns −∞ at an undefined point, so the grid point is
+  kept; refinement never crosses a gap.
+- **Half-life near the boundary**: `1 − r < 10⁻⁸` gives `null` (rounding in r is amplified by
+  `1/(1 − r)`).
+- **Kink**: ρ(A) has a corner at κ*; Brent's bounded method still converges because ρ is unimodal.
+- **Ties and zero swings**: compared with a floor of 10⁻¹² times the base value, so rounding-level
+  swings (R2's zeros) tie rather than reorder.
+
+### What is tested
+| File | Tests | What it checks (independent reference) |
+|---|---|---|
+| `backend/tests/economy/test_nk3_sens.py` | 65 | R1 against the eigenvalue route and κ* on paper; R2-R6 at every point of seeded runs (written from the equations, not the code); the κ/φ_π tie; gaps keep the grid extreme; clamping, zero-base and turning-point notes; the budget refuses before any work (injected limit); SN-C1 mutants on T and on ũ fail; SN-C2 and SN-C3 flag a planted fault; the R2 closed form beside the sacrifice ratio |
+| `backend/tests/economy/test_nk3_sens_schemas.py` | 78 | every bound, non-finite and wrong-type input refused; the sweep range inside the parameter's own bounds; `inflation_long_run` only with a permanent shock |
+| `backend/tests/api/test_nk3_sens_api.py` | 37 | the endpoints against the same independent references; stored inputs rebuild the request; every summary field has exactly one replay rule; changes outside the rules are "differs", never a 500 |
+| `backend/tests/api/test_nk3_sens_limits.py` | 93 | non-finite, unknown, wrong-type and out-of-range inputs refused with the bound named; a whole-range sweep and bounds-edge bases accepted; an oversized body refused before it is read |
+| `backend/tests/numerics/test_sweep.py` (added) | 4 | `refine_maximum`'s new `maxiter` stops Brent and leaves the default unchanged |
+| `backend/tests/api/test_registry.py` (one case) | 1 | a stored non-default study rebuilds the same computation (golden run) |
+| `frontend/src/components/Nk3SensitivityPanel.test.tsx` | 74 | the form, tornado order and "tied" marks, gaps in the sweep, extremes, stale note, checks |
+| `frontend/src/lib/export/tables.test.ts` (added) | 4 | the CSV tables |
+| `frontend/e2e/nk3-sens.spec.ts` | 4 | in a browser: the default run (tie, minimum 2 near κ = 1, gaps), the sacrifice-ratio tornado, the CSV, reopening from `?run=` |
+
+### Per-run checks shown in the app
+**SN-C1** closed form against computed at every defined point, with **engineering** bounds
+(generous constants, not derived): ρ(A) against R1 within `16u(1 + |T| + aφ_x)` (for ρ(A) and the
+half-life); R6 within `8Hu(Σ|x| + |π̃_{H−1}|/κ)` (divided by β for ũ) for the cumulative outcomes
+with no cost-push; informational otherwise. **SN-C2** each refined extreme lies in its neighbour
+interval and is no worse than its grid point (a guard against regressions: `refine_maximum` cannot return such a point today, so the tests plant one). **SN-C3** the base value equals a separate run
+(exact).
+
+### Replay tolerances (`_sens_tolerances`)
+`undefined_points`, `interior_peaks` exact; `minimum.at`, `maximum.at` absolute
+`2(10⁻⁶(upper − lower) + √ε·max(|lower|, |upper|))` (SciPy's Brent stopping rule); every outcome
+value relative 10⁻⁹ with an absolute floor of 10⁻⁹ times the largest outcome in the recomputed run.
+Both are **engineering tolerances, not proved bounds**.
+
+### Observed (2026-12-02, one machine, defaults: half-life, demand one-off, δ = 0.1, κ over [0.01, 5], 41 points)
+- Base half-life 4.0605; swings κ and φ_π 0.83655 (tied), a 0.52541, φ_x 0.30835, β 0.
+- Refined minimum at κ = 0.9999995, half-life 2.000001 (R1: κ* = 1, 2); 25 of 41 points unstable
+  (κ > 2).
+- About 35 ms per default run; 250 ms at H = 400 and 201 points.
+
+### Limitations
+- One-at-a-time, local changes: no interactions, no global (variance-based) sensitivity.
+- Everything in `economy.nk3.impulse_responses`'s limitations applies.
+
+---
+
 ## `quant.dataset_profile` v1.0.0: CSV import and descriptive profile
 
 ### What it computes, and what it does not

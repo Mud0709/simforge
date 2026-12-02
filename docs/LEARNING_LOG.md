@@ -14,6 +14,23 @@ maps each to its new hash. GitHub PR pages keep the old hashes.
 
 ---
 
+## Roadmap 3.6: Monte Carlo with recorded seeds (DRAFT, awaiting the author)
+- **Merged:** PR #38 (2026-12-02, step 3.6, 43 files): `economy.nk3.monte_carlo` v1.0.0 and the
+  "Monte Carlo" panel on `/economy/nk3`.
+- **What it does:** 1-4 random AR(1) shocks drive the NK model over up to 20,000 paths from a seed
+  you can see and retype; fan charts sit beside the exact 90 % band from Σ_t = MΣ_{t−1}Mᵀ + BBᵀ,
+  and three statistical checks test the final period. Guide: Economy Part 16; brief
+  `docs/briefs/3.6.md`.
+- **Key concepts:** a seed makes randomness repeatable; sampling error shrinks like 1/√N; a 90 %
+  pointwise band holds about 90 % of paths at each period but only about 2.5 % of whole paths;
+  a statistical check fails a correct model at a stated rate (at most 10⁻⁶ each).
+- **Decisions and trade-offs:** randomness is an input, never hidden state; replay is exact for
+  the exact sd and counts and uses an engineering tolerance (not a proved bound) for drawn
+  statistics; the reviews added a floor on σ (underflow) and a note when results are stale.
+- **Revisit:** a NumPy upgrade changes the draws (re-pin the golden run); a deterministic
+  scenario under the fan; whole-path bands.
+- **Next:** 3.7, sensitivity analysis.
+
 ## Roadmap 3.5: schools of thought (DRAFT, awaiting the author)
 - **Merged:** PR #37 (2026-12-02, step 3.5, 40 files): `economy.nk3.schools` v1.0.0 and the
   "Schools of thought" panel on `/economy/nk3`.

@@ -84,6 +84,42 @@ def test_grid_point_is_kept_when_it_beats_the_refinement(
     assert (x_best, f_best) == (GRID[2], values[2])  # kept exactly, not recomputed
 
 
+@pytest.mark.parametrize("maxiter", [3, 10, 100])
+def test_refine_maximum_maxiter_caps_the_objective_evaluations(maxiter: int) -> None:
+    """Roadmap 3.7 D3/D6: the optional ``maxiter`` bounds Brent's evaluations, so a model can
+    charge at most ``maxiter`` evaluations per refinement before doing any work. Counted here
+    on the objective itself (the grid values are passed in, not re-evaluated)."""
+    f = parabola(0.3)
+    calls: list[float] = []
+
+    def counted(x: float) -> float:
+        calls.append(x)
+        return f(x)
+
+    x_best, _, i_grid = refine_maximum(counted, GRID, values_on(f, GRID), 1e-15, maxiter)
+    assert 0 < len(calls) <= maxiter
+    assert GRID[i_grid - 1] <= x_best <= GRID[i_grid + 1]  # still inside the bracket
+
+
+def test_refine_maximum_without_maxiter_is_unchanged() -> None:
+    """Backward compatible: omitting ``maxiter`` and passing None give the same answer, and
+    SciPy's default cap (500) is not reached on a parabola at xatol 1e-6."""
+    f = parabola(0.69)
+    values = values_on(f, GRID)
+    calls: list[float] = []
+
+    def counted(x: float) -> float:
+        calls.append(x)
+        return f(x)
+
+    old = refine_maximum(counted, GRID, values, XATOL)
+    n_old = len(calls)
+    assert refine_maximum(f, GRID, values, XATOL, None) == old
+    assert refine_maximum(f, GRID, values, XATOL, maxiter=None) == old
+    assert abs(old[0] - 0.69) <= XATOL  # Brent's guarantee (see XATOL)
+    assert n_old < 500
+
+
 # --- (2) edge maxima and the curvature estimate --------------------------------------------
 
 

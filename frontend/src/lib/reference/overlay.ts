@@ -215,7 +215,7 @@ export function referenceSeries(r: ModelResponse): ChartSeries {
       key.map((k) => [k, [{ label: k.replace("_", " "), x: periods, y: axis(k, r[k], u, k) }]]),
     );
   }
-  // No overlay for the impulse responses, the schools or the Monte Carlo (3.4-3.6: panels beside the
+  // No overlay for the impulse responses, the schools, the Monte Carlo or the sensitivity study (3.4-3.7: panels beside the
   // Workspace, which has no reference run), the dataset profile (compared in a table) or the resonance sweep (plan D13,
   // decision 17: its panel sits beside the Workspace, which has no reference run).
   return {};

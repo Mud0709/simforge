@@ -126,7 +126,7 @@ Every page shows its equations, and every result is labelled as illustrative mod
 | 3.4 | **Shock library and impulse responses.** Demand, cost-push supply, monetary and fiscal shocks (one-off, persistent, permanent); impulse responses checked against closed forms; peak, half-life, cumulative response and the sacrifice ratio (plan: `docs/plans/ROADMAP_3_4_PLAN.md`) | ✅ |
 | 3.5 | **Schools of thought.** The same shock under named assumption sets (Keynesian, Monetarist, New Classical), framed as "what follows if you assume this"; fixed sets of the NK model that differ only in a and κ, one common rule (plan: `docs/plans/ROADMAP_3_5_PLAN.md`) | ✅ |
 | 3.6 | **Monte Carlo.** Random AR(1) shocks with recorded seeds; fan charts with the exact variance beside the estimates and statistical checks (plan: `docs/plans/ROADMAP_3_6_PLAN.md`) | ✅ |
-| 3.7 | **Sensitivity analysis.** Parameter sweeps and tornado charts (the first Economy Lab user of `numerics/sweep.py`) | ⏳ |
+| 3.7 | **Sensitivity analysis.** Parameter sweeps and tornado charts (the first Economy Lab user of `numerics/sweep.py`; plan: `docs/plans/ROADMAP_3_7_PLAN.md`) | ✅ |
 
 Done when every item above is built and validated in the shared workspace: the multiplier,
 AD-AS in the short and long run, the backward-looking three-equation NK model with Okun's law,

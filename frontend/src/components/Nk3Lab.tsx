@@ -20,6 +20,7 @@ import { type NumericFieldSpec, validateField } from "@/lib/fields";
 import { formatSig } from "@/lib/format";
 import { type ImpulseInputs, Nk3ImpulsePanel } from "./Nk3ImpulsePanel";
 import { type MonteCarloInputs, Nk3MonteCarloPanel } from "./Nk3MonteCarloPanel";
+import { Nk3SensitivityPanel, type SensitivityInputs } from "./Nk3SensitivityPanel";
 import { Nk3SchoolsPanel, type SchoolsInputs } from "./Nk3SchoolsPanel";
 import { NumberField } from "./NumberField";
 import { Nk3Assumptions, Nk3Charts, Nk3Summary, Nk3Validation } from "./Nk3Results";
@@ -38,6 +39,7 @@ const PAGE_MODELS = ["economy.nk3"] as const;
 const IRF_MODEL = "economy.nk3.impulse_responses";
 const SCHOOLS_MODEL = "economy.nk3.schools";
 const MC_MODEL = "economy.nk3.monte_carlo";
+const SENS_MODEL = "economy.nk3.sensitivity";
 
 /** A form value as a number, or null while it is empty or not a number (nothing is shown then). */
 const parsed = (raw: string | undefined) => (raw?.trim() ? Number(raw) : Number.NaN);
@@ -81,10 +83,50 @@ export function Nk3Lab({ withImpulses = false }: { withImpulses?: boolean } = {}
   const [monteCarlo, setMonteCarlo] = useState<{ key: number; inputs?: MonteCarloInputs }>({
     key: 0,
   });
+  const [sensitivity, setSensitivity] = useState<{ key: number; inputs?: SensitivityInputs }>({
+    key: 0,
+  });
 
   const reopened = useReopenedRun(
-    withImpulses ? [...PAGE_MODELS, IRF_MODEL, SCHOOLS_MODEL, MC_MODEL] : PAGE_MODELS,
+    withImpulses ? [...PAGE_MODELS, IRF_MODEL, SCHOOLS_MODEL, MC_MODEL, SENS_MODEL] : PAGE_MODELS,
     (run) => {
+      if (run.model_id === SENS_MODEL) {
+        const sn = run.inputs as {
+          parameters: Record<string, number>;
+          outcome: string;
+          preset: string;
+          persistence: number | null;
+          horizon: number;
+          delta: number;
+          sweep_parameter: string;
+          lower: number;
+          upper: number;
+          n_points: number;
+        };
+        setValues((prev) =>
+          Object.fromEntries(
+            Object.entries(prev).map(([k, v]) => [
+              k,
+              sn.parameters[k] === undefined ? v : String(sn.parameters[k]),
+            ]),
+          ),
+        );
+        setSensitivity((prev) => ({
+          key: prev.key + 1,
+          inputs: {
+            outcome: sn.outcome,
+            preset: sn.preset,
+            persistence: sn.persistence == null ? "" : String(sn.persistence),
+            horizon: String(sn.horizon),
+            delta: String(sn.delta),
+            sweep_parameter: sn.sweep_parameter,
+            lower: String(sn.lower),
+            upper: String(sn.upper),
+            n_points: String(sn.n_points),
+          },
+        }));
+        return "It is a sensitivity run: its parameters are in the form, and its outcome, shock, tornado and sweep settings are in the Sensitivity panel.";
+      }
       if (run.model_id === MC_MODEL) {
         const mc = run.inputs as {
           parameters: Record<string, number>;
@@ -327,6 +369,17 @@ export function Nk3Lab({ withImpulses = false }: { withImpulses?: boolean } = {}
       <Nk3MonteCarloPanel
         key={`mc-${monteCarlo.key}`}
         initial={monteCarlo.inputs}
+        parameters={{
+          a: num("a"),
+          kappa: num("kappa"),
+          phi_pi: num("phi_pi"),
+          phi_x: num("phi_x"),
+          beta: num("beta"),
+        }}
+      />
+      <Nk3SensitivityPanel
+        key={`sens-${sensitivity.key}`}
+        initial={sensitivity.inputs}
         parameters={{
           a: num("a"),
           kappa: num("kappa"),

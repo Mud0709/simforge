@@ -17,17 +17,19 @@ def refine_maximum(
     grid: Sequence[float],
     values: Sequence[float],
     xatol: float,
+    maxiter: int | None = None,
 ) -> tuple[float, float, int]:
     """(x_best, f_best, i_grid): Brent's bounded method on the best grid point's neighbour
     interval [grid[i-1], grid[i+1]] (clamped at an edge); the grid point is kept exactly when
-    its value beats the refinement. ``values[j]`` must be ``objective(grid[j])``."""
+    its value beats the refinement. ``values[j]`` must be ``objective(grid[j])``. ``maxiter``
+    caps Brent's evaluations (SciPy's default, 500, when None)."""
     n = len(grid)
     i = max(range(n), key=lambda j: values[j])
     result = minimize_scalar(
         lambda x: -objective(float(x)),
         bounds=(grid[max(i - 1, 0)], grid[min(i + 1, n - 1)]),
         method="bounded",
-        options={"xatol": xatol},
+        options={"xatol": xatol} if maxiter is None else {"xatol": xatol, "maxiter": maxiter},
     )
     if values[i] > -float(result.fun):  # the optimum sits on a grid point (to rounding)
         return grid[i], values[i], i

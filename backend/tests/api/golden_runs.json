@@ -904,5 +904,74 @@
     "mc_sd": 0.6456258397060756
    }
   }
+ },
+ {
+  "environment": {
+   "cpu": "Intel(R) Xeon(R) Processor @ 2.10GHz",
+   "numpy_version": "2.5.4",
+   "platform": "linux-x86_64",
+   "scipy_version": "1.18.1"
+  },
+  "inputs": {
+   "delta": 0.2,
+   "horizon": 30,
+   "lower": 0.2,
+   "n_points": 25,
+   "outcome": "cumulative_unemployment",
+   "parameters": {
+    "a": 0.8,
+    "beta": 2.5,
+    "kappa": 0.3,
+    "phi_pi": 1.2,
+    "phi_x": 0.15
+   },
+   "persistence": 0.4,
+   "preset": "monetary.persistent",
+   "sweep_parameter": "a",
+   "upper": 4.0
+  },
+  "model_id": "economy.nk3.sensitivity",
+  "model_version": "1.0.0",
+  "output_digest": "9c994ba1d92dba99de4f0313c25237357da51b359439578933507416e633d193",
+  "summary": {
+   "base_value": 0.00019047259747423628,
+   "interior_peaks": 1,
+   "maximum": {
+    "at": 2.8916666666666666,
+    "value": 0.088945592845222
+   },
+   "minimum": {
+    "at": 1.9794119209162018,
+    "value": 6.122742342641715e-08
+   },
+   "tornado": {
+    "a": {
+     "high": 5.15064276571725e-05,
+     "low": 0.0007120919756669531,
+     "swing": 0.0006605855480097807
+    },
+    "beta": {
+     "high": 0.00015872716456184045,
+     "low": 0.0002380907468428162,
+     "swing": 7.936358228097576e-05
+    },
+    "kappa": {
+     "high": 3.305265809471787e-05,
+     "low": 0.0010305530185356021,
+     "swing": 0.0009975003604408843
+    },
+    "phi_pi": {
+     "high": 3.305265809471787e-05,
+     "low": 0.0010305530185356021,
+     "swing": 0.0009975003604408843
+    },
+    "phi_x": {
+     "high": 0.00023132206830109726,
+     "low": 0.00015441051410661737,
+     "swing": 7.69115541944799e-05
+    }
+   },
+   "undefined_points": 7
+  }
  }
 ]

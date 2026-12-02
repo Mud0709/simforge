@@ -1,4 +1,4 @@
-Last updated: 2026-12-02, roadmap 3.6 built (Monte Carlo)
+Last updated: 2026-12-02, roadmap 3.7 built (sensitivity analysis)
 Working branch: autopilot/working
 <!-- Overwrite after each meaningful task (skill simforge-status). Keep these headings: the
 start hook prints "Next action" and "Open decisions"; the fresh-session autopilot reads
@@ -9,40 +9,39 @@ other branch is warned by the start brief and shown this file from origin/<worki
 # SimForge handoff
 
 ## Next action
-**Review and merge the 3.6 PR (Monte Carlo) from `feature/phase3-3-6-monte-carlo`.** It also
-carries the learning-log entries for 3.3, 3.4 and 3.5 as `DRAFT`s for you to approve. Then 3.7
-(sensitivity analysis) waits for your go. The autopilot is still **paused** (scheduled task
-disabled 2026-11-29) until you resume it yourself.
+**Review and merge the 3.7 PR (sensitivity analysis) from `feature/phase3-3-7-sensitivity`.** It
+also carries the 3.6 learning-log entry as a `DRAFT` for you to approve. After it, Phase 3 moves
+to 3.8. The autopilot is still **paused** (scheduled task disabled 2026-11-29) until you resume it.
 Known red: none. The Next.js security notice still stops the first `next build` (a retry passes).
 
 ## Open decisions
-- **3.6 forks, taken on the recommended option (not blocking):** D1 a panel on the NK page using
-  the form's parameters; D2 random shocks only (no deterministic scenario under the fan yet);
-  D7 exact replay of exact sds and counts, an engineering tolerance (1e-9 of the exact sd, not a
-  proved bound) for drawn statistics, and an honest "differs" after a NumPy upgrade.
-- **3.6 note:** a NumPy upgrade changes the draws, so the Monte Carlo golden run must be re-pinned
-  then. σ has a floor of 10⁻⁶ (below about 10⁻¹⁶⁰ the variances underflow).
-- **Learning log:** entries for 3.3, 3.4 and 3.5 are `DRAFT` (in the 3.6 PR); 2.3 to 3.2 approved.
-- **3.5 note:** the New Classical `monetary.permanent` trough lag at H = 40 sits where lags differ
-  only by rounding; replay on another CPU could say "differs".
-- **Golden pins:** re-pinning on this cloud CPU changes the `resonance_sweep` and `ad_as` digests;
-  only new entries are pinned.
-- **Older notes:** Taylor/Okun defaults "not verified"; `api/replay.py` `flatten` has no
-  recursion-depth cap (low risk); delete `claude/laughing-brahmagupta-50jkiy` when you like;
-  2.5/2.6 leftovers, A2 parked, Next.js 16.4.1 upgrade, roadmap gaps, ruleset without required
-  checks: unchanged.
+- **3.7 forks, taken on the plan's recommended options (not blocking):** one-at-a-time ±δ tornado
+  and a one-parameter sweep (no global or interaction study yet); extremes refined with the shared
+  `numerics/sweep.py`; replay of extreme locations uses an engineering tolerance (Brent's stopping
+  rule, not a proved bound).
+- **3.7 review nits left as they are:** the tie comparator (10⁻¹² relative) is not transitive at
+  rounding level, so the order of three nearly equal swings can depend on input order; a replay
+  recomputes the study once more to get the tolerance floor (up to 165,200 extra periods).
+- **3.6 notes:** a NumPy upgrade changes the draws (re-pin the Monte Carlo golden run then); σ has
+  a floor of 10⁻⁶.
+- **Learning log:** the 3.6 entry is `DRAFT` (in the 3.7 PR); 3.3-3.5 drafts went in with PR #38.
+- **Older notes:** the 3.5 New Classical trough-lag replay note; golden re-pins change the
+  `resonance_sweep` and `ad_as` digests on this CPU; Taylor/Okun defaults "not verified";
+  `flatten` has no recursion cap; delete `claude/laughing-brahmagupta-50jkiy` when you like;
+  Next.js 16.4.1 upgrade, A2 parked, ruleset without required checks: unchanged.
 
-## Last task: roadmap 3.6 (project thread, 2026-12-02)
-- **Committed and pushed on `feature/phase3-3-6-monte-carlo`, PR open (not merged):** learning-log
-  drafts, plan (3 reviewers), slices 1-4, backend slice review, whole-step review, all fixes.
-- Focused runs: backend Monte Carlo files 92 + 63 + 29 + 85 passed; planted engine bugs caught
-  (σ² for σ: 43 failures; Σ_t for Σ_{t−1}: 27; reused draws: 50); panel 46 passed.
-- Full check results: in the PR description.
+## Last task: roadmap 3.7 (project thread, 2026-12-02)
+- **Committed and pushed on `feature/phase3-3-7-sensitivity`, PR open (not merged):** 3.6 log
+  draft, plan (reviewed), backend, panel, docs, backend slice review and whole-step review (no
+  blockers; fixes: tie limited to non-cost-push shocks, no SR closed form after a persistent
+  cost-push, R2 closed-form and SN-C2 planted-fault tests, tornado bars side by side).
+- Focused runs: sensitivity backend files 65 + 78 + 37 + 93 passed; planted mutants on the SR closed
+  form caught; panel 74 passed. Full check and Playwright results: in the PR description.
 
 ## Learning handoff
-- **What it does:** runs the NK model over thousands of random futures from a recorded seed and
-  draws fan charts beside the exact variance.
-- **Key concept:** a seed makes randomness repeatable; sampling error shrinks like 1/√N; a 90 %
-  pointwise band holds about 90 % of paths at each period but only about 2.5 % of whole paths.
-- **Trade-off:** exact replay is bit-for-bit only on the same NumPy; across machines the drawn
-  statistics get an engineering tolerance, labelled as such.
+- **What it does:** shows which NK parameter an outcome leans on: a tornado (each parameter ±δ)
+  and a sweep (one parameter across its range, with gaps where the model is unstable).
+- **Key concept:** one-at-a-time sensitivity hides interactions (κ and φ_π tie because the model
+  only sees c = κaφ_π); the fastest decay is at κ* = (1 − aφ_x)/(aφ_π), not at the largest κ.
+- **Trade-off:** local and one-at-a-time is cheap and readable, but says nothing about global
+  uncertainty or joint changes.

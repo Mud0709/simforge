@@ -1225,6 +1225,103 @@
         "title": "Example",
         "type": "object"
       },
+      "Extreme": {
+        "additionalProperties": false,
+        "properties": {
+          "at": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Parameter value of the extreme (refined or grid).",
+            "title": "At"
+          },
+          "grid_index": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Grid Index"
+          },
+          "reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Why the grid point was kept, if it was.",
+            "title": "Reason"
+          },
+          "refined": {
+            "title": "Refined",
+            "type": "boolean"
+          },
+          "value": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Value"
+          }
+        },
+        "required": [
+          "at",
+          "value",
+          "grid_index",
+          "refined",
+          "reason"
+        ],
+        "title": "Extreme",
+        "type": "object"
+      },
+      "ExtremeSummary": {
+        "additionalProperties": false,
+        "properties": {
+          "at": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "At"
+          },
+          "value": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Value"
+          }
+        },
+        "required": [
+          "at",
+          "value"
+        ],
+        "title": "ExtremeSummary",
+        "type": "object"
+      },
       "FieldComparison": {
         "additionalProperties": false,
         "properties": {
@@ -5748,6 +5845,9 @@
               },
               {
                 "$ref": "#/components/schemas/MonteCarloResponse"
+              },
+              {
+                "$ref": "#/components/schemas/SensitivityResponse"
               }
             ],
             "title": "Response"
@@ -6684,6 +6784,386 @@
         "title": "SchoolsResponse",
         "type": "object"
       },
+      "SensitivityRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "delta": {
+            "default": 0.1,
+            "description": "\u03b4: the tornado moves each parameter to (1 \u2212 \u03b4) and (1 + \u03b4) times its base.",
+            "maximum": 0.5,
+            "minimum": 0.01,
+            "title": "Delta",
+            "type": "number"
+          },
+          "horizon": {
+            "default": 40,
+            "description": "Periods H; lags 0..H-1.",
+            "maximum": 400.0,
+            "minimum": 2.0,
+            "title": "Horizon",
+            "type": "integer"
+          },
+          "lower": {
+            "default": 0.01,
+            "description": "Sweep start.",
+            "title": "Lower",
+            "type": "number"
+          },
+          "n_points": {
+            "default": 41,
+            "description": "Evenly spaced sweep points.",
+            "maximum": 201.0,
+            "minimum": 5.0,
+            "title": "N Points",
+            "type": "integer"
+          },
+          "outcome": {
+            "default": "asymptotic_half_life",
+            "description": "The outcome studied.",
+            "enum": [
+              "spectral_radius",
+              "asymptotic_half_life",
+              "sacrifice_ratio",
+              "cumulative_output",
+              "cumulative_unemployment",
+              "inflation_long_run"
+            ],
+            "title": "Outcome",
+            "type": "string"
+          },
+          "parameters": {
+            "$ref": "#/components/schemas/Nk3Parameters",
+            "description": "The base: every change is made from here."
+          },
+          "persistence": {
+            "anyOf": [
+              {
+                "minimum": 0.0,
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "\u03c1 of a persistent preset (3.4's rules); empty otherwise.",
+            "title": "Persistence"
+          },
+          "preset": {
+            "default": "demand.one_off",
+            "description": "The 3.4 library shock (a unit shock).",
+            "enum": [
+              "demand.one_off",
+              "demand.persistent",
+              "demand.permanent",
+              "fiscal.one_off",
+              "fiscal.persistent",
+              "fiscal.permanent",
+              "monetary.one_off",
+              "monetary.persistent",
+              "monetary.permanent",
+              "cost_push.one_off",
+              "cost_push.persistent"
+            ],
+            "title": "Preset",
+            "type": "string"
+          },
+          "save_experiment": {
+            "default": true,
+            "title": "Save Experiment",
+            "type": "boolean"
+          },
+          "sweep_parameter": {
+            "default": "kappa",
+            "description": "The parameter swept.",
+            "enum": [
+              "a",
+              "kappa",
+              "phi_pi",
+              "phi_x",
+              "beta"
+            ],
+            "title": "Sweep Parameter",
+            "type": "string"
+          },
+          "upper": {
+            "default": 5.0,
+            "description": "Sweep end.",
+            "title": "Upper",
+            "type": "number"
+          }
+        },
+        "title": "SensitivityRequest",
+        "type": "object"
+      },
+      "SensitivityResponse": {
+        "additionalProperties": false,
+        "properties": {
+          "assumptions": {
+            "items": {
+              "$ref": "#/components/schemas/Assumption"
+            },
+            "title": "Assumptions",
+            "type": "array"
+          },
+          "base_reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Base Reason"
+          },
+          "base_value": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Base Value"
+          },
+          "checks": {
+            "items": {
+              "$ref": "#/components/schemas/ValidationCheck"
+            },
+            "title": "Checks",
+            "type": "array"
+          },
+          "closed_form": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The closed form shown beside the values, if any.",
+            "title": "Closed Form"
+          },
+          "delta": {
+            "title": "Delta",
+            "type": "number"
+          },
+          "horizon": {
+            "title": "Horizon",
+            "type": "integer"
+          },
+          "illustrative_note": {
+            "title": "Illustrative Note",
+            "type": "string"
+          },
+          "interior_peaks": {
+            "title": "Interior Peaks",
+            "type": "integer"
+          },
+          "lower": {
+            "title": "Lower",
+            "type": "number"
+          },
+          "maximum": {
+            "$ref": "#/components/schemas/Extreme"
+          },
+          "metadata": {
+            "$ref": "#/components/schemas/RunMetadata"
+          },
+          "method_note": {
+            "title": "Method Note",
+            "type": "string"
+          },
+          "minimum": {
+            "$ref": "#/components/schemas/Extreme"
+          },
+          "model": {
+            "$ref": "#/components/schemas/ModelInfo"
+          },
+          "n_points": {
+            "title": "N Points",
+            "type": "integer"
+          },
+          "outcome": {
+            "enum": [
+              "spectral_radius",
+              "asymptotic_half_life",
+              "sacrifice_ratio",
+              "cumulative_output",
+              "cumulative_unemployment",
+              "inflation_long_run"
+            ],
+            "title": "Outcome",
+            "type": "string"
+          },
+          "outcome_label": {
+            "title": "Outcome Label",
+            "type": "string"
+          },
+          "outcome_unit": {
+            "title": "Outcome Unit",
+            "type": "string"
+          },
+          "parameters": {
+            "$ref": "#/components/schemas/Nk3Parameters"
+          },
+          "persistence": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Persistence"
+          },
+          "preset": {
+            "enum": [
+              "demand.one_off",
+              "demand.persistent",
+              "demand.permanent",
+              "fiscal.one_off",
+              "fiscal.persistent",
+              "fiscal.permanent",
+              "monetary.one_off",
+              "monetary.persistent",
+              "monetary.permanent",
+              "cost_push.one_off",
+              "cost_push.persistent"
+            ],
+            "title": "Preset",
+            "type": "string"
+          },
+          "summary": {
+            "$ref": "#/components/schemas/SensitivitySummary"
+          },
+          "sweep": {
+            "$ref": "#/components/schemas/Sweep"
+          },
+          "sweep_parameter": {
+            "enum": [
+              "a",
+              "kappa",
+              "phi_pi",
+              "phi_x",
+              "beta"
+            ],
+            "title": "Sweep Parameter",
+            "type": "string"
+          },
+          "tornado": {
+            "description": "In display order (rank 1 first).",
+            "items": {
+              "$ref": "#/components/schemas/TornadoRow"
+            },
+            "title": "Tornado",
+            "type": "array"
+          },
+          "units": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "title": "Units",
+            "type": "object"
+          },
+          "upper": {
+            "title": "Upper",
+            "type": "number"
+          },
+          "uses": {
+            "description": "The inputs this outcome depends on.",
+            "items": {
+              "type": "string"
+            },
+            "title": "Uses",
+            "type": "array"
+          }
+        },
+        "required": [
+          "model",
+          "parameters",
+          "outcome",
+          "preset",
+          "persistence",
+          "horizon",
+          "delta",
+          "sweep_parameter",
+          "lower",
+          "upper",
+          "n_points",
+          "outcome_label",
+          "outcome_unit",
+          "uses",
+          "closed_form",
+          "units",
+          "assumptions",
+          "base_value",
+          "base_reason",
+          "tornado",
+          "sweep",
+          "minimum",
+          "maximum",
+          "interior_peaks",
+          "summary",
+          "checks",
+          "method_note",
+          "illustrative_note",
+          "metadata"
+        ],
+        "title": "SensitivityResponse",
+        "type": "object"
+      },
+      "SensitivitySummary": {
+        "additionalProperties": false,
+        "properties": {
+          "base_value": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Base Value"
+          },
+          "interior_peaks": {
+            "title": "Interior Peaks",
+            "type": "integer"
+          },
+          "maximum": {
+            "$ref": "#/components/schemas/ExtremeSummary"
+          },
+          "minimum": {
+            "$ref": "#/components/schemas/ExtremeSummary"
+          },
+          "tornado": {
+            "additionalProperties": {
+              "$ref": "#/components/schemas/TornadoSide"
+            },
+            "description": "Keyed by parameter, fixed order.",
+            "title": "Tornado",
+            "type": "object"
+          },
+          "undefined_points": {
+            "title": "Undefined Points",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "base_value",
+          "tornado",
+          "minimum",
+          "maximum",
+          "undefined_points",
+          "interior_peaks"
+        ],
+        "title": "SensitivitySummary",
+        "type": "object"
+      },
       "SeriesBands": {
         "additionalProperties": false,
         "properties": {
@@ -7193,6 +7673,78 @@
         "title": "SteadyState",
         "type": "object"
       },
+      "Sweep": {
+        "additionalProperties": false,
+        "properties": {
+          "exact": {
+            "anyOf": [
+              {
+                "items": {
+                  "anyOf": [
+                    {
+                      "type": "number"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The closed form at each point where the outcome has one (else null).",
+            "title": "Exact"
+          },
+          "outcome": {
+            "description": "Computed outcome; null where undefined.",
+            "items": {
+              "anyOf": [
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "title": "Outcome",
+            "type": "array"
+          },
+          "reasons": {
+            "items": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "title": "Reasons",
+            "type": "array"
+          },
+          "values": {
+            "description": "The swept parameter's grid.",
+            "items": {
+              "type": "number"
+            },
+            "title": "Values",
+            "type": "array"
+          }
+        },
+        "required": [
+          "values",
+          "outcome",
+          "reasons",
+          "exact"
+        ],
+        "title": "Sweep",
+        "type": "object"
+      },
       "Tolerance": {
         "additionalProperties": false,
         "description": "Two values agree if ``|a - b| <= absolute + relative * max(|a|, |b|)``. Both zero means\nexact equality, which is also how non-numbers (counts, names, None) are compared.",
@@ -7219,6 +7771,185 @@
           "reason"
         ],
         "title": "Tolerance",
+        "type": "object"
+      },
+      "TornadoRow": {
+        "additionalProperties": false,
+        "properties": {
+          "base_parameter_value": {
+            "title": "Base Parameter Value",
+            "type": "number"
+          },
+          "high": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "High"
+          },
+          "high_clamped": {
+            "title": "High Clamped",
+            "type": "boolean"
+          },
+          "high_parameter_value": {
+            "description": "(1 + \u03b4)\u00b7base, clamped to the bounds.",
+            "title": "High Parameter Value",
+            "type": "number"
+          },
+          "high_reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "High Reason"
+          },
+          "low": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The outcome at the low value (null with a reason).",
+            "title": "Low"
+          },
+          "low_clamped": {
+            "title": "Low Clamped",
+            "type": "boolean"
+          },
+          "low_parameter_value": {
+            "description": "(1 \u2212 \u03b4)\u00b7base, clamped to the bounds.",
+            "title": "Low Parameter Value",
+            "type": "number"
+          },
+          "low_reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Low Reason"
+          },
+          "note": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Note"
+          },
+          "parameter": {
+            "enum": [
+              "a",
+              "kappa",
+              "phi_pi",
+              "phi_x",
+              "beta"
+            ],
+            "title": "Parameter",
+            "type": "string"
+          },
+          "rank": {
+            "description": "Display position from 1 (null sides first, then by swing).",
+            "title": "Rank",
+            "type": "integer"
+          },
+          "swing": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "|high \u2212 low|; null if either side is.",
+            "title": "Swing"
+          },
+          "tied": {
+            "description": "Its swing equals another row's to 1e-12 relative.",
+            "title": "Tied",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "parameter",
+          "base_parameter_value",
+          "low_parameter_value",
+          "high_parameter_value",
+          "low_clamped",
+          "high_clamped",
+          "low",
+          "high",
+          "low_reason",
+          "high_reason",
+          "swing",
+          "rank",
+          "tied",
+          "note"
+        ],
+        "title": "TornadoRow",
+        "type": "object"
+      },
+      "TornadoSide": {
+        "additionalProperties": false,
+        "properties": {
+          "high": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "High"
+          },
+          "low": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Low"
+          },
+          "swing": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Swing"
+          }
+        },
+        "required": [
+          "low",
+          "high",
+          "swing"
+        ],
+        "title": "TornadoSide",
         "type": "object"
       },
       "TrajectorySample": {
@@ -7795,6 +8526,68 @@
           }
         },
         "summary": "Simulate Nk3 Schools",
+        "tags": [
+          "economy"
+        ]
+      }
+    },
+    "/api/v1/economy/nk3/sensitivity/info": {
+      "get": {
+        "operationId": "nk3_sens_info_api_v1_economy_nk3_sensitivity_info_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ModelInfo"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Nk3 Sens Info",
+        "tags": [
+          "economy"
+        ]
+      }
+    },
+    "/api/v1/economy/nk3/sensitivity/simulate": {
+      "post": {
+        "operationId": "simulate_nk3_sens_api_v1_economy_nk3_sensitivity_simulate_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SensitivityRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SensitivityResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Simulate Nk3 Sens",
         "tags": [
           "economy"
         ]

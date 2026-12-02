@@ -716,6 +716,21 @@ in `economy/nk3_mc/`, panel "Monte Carlo" on `/economy/nk3`.
   under about 100 MB. The stored summary is the final period only; the full bands are recomputed
   on reopening. No reference overlay (a fan is not one curve).
 
+### 30. Sensitivity is a study model over the 3.4 study, on the shared sweep driver (roadmap 3.7)
+Plan and decisions D1-D9: `docs/plans/ROADMAP_3_7_PLAN.md`; model `economy.nk3.sensitivity`
+v1.0.0 in `economy/nk3_sens/`, panel "Sensitivity" on `/economy/nk3`.
+
+- **The first Economy user of `numerics/sweep.py`** (P6): `WorkBudget` (charged before any
+  work), `refine_maximum` (with a new, backward-compatible `maxiter`) and `interior_peaks`. These
+  are now shared by two labs; nothing else moved (`physics/sweep_checks.py` stays in Physics).
+- **Each point is one 3.4 run** (one 3.3 run inside), so 3.3-3.6 are unchanged and the sacrifice
+  ratio keeps 3.4's rounding-bound rule. Unstable or undefined points are data (`null` with a
+  reason), not errors; only an unstable base is refused.
+- **Stored summary**: the tornado keyed by parameter (never the display order, which can change
+  with near-ties), fixed-shape extremes (fields `null` when nothing is defined), counts. Replay
+  uses engineering tolerances (Brent's stopping rule for the refined positions; 10⁻⁹ relative with
+  an absolute floor for values).
+
 ## API endpoints
 
 | Method | Path | Purpose |
@@ -746,6 +761,8 @@ in `economy/nk3_mc/`, panel "Monte Carlo" on `/economy/nk3`.
 | POST | `/api/v1/economy/nk3/impulse-responses/simulate` | Impulse responses of `economy.nk3` to one unit library shock: x, π̃, r̃, ũ at lags 0..H−1, per-series peak, half-life and cumulative response, the asymptotic half-life, the sacrifice ratio (or why it is undefined), and the underlying run's checks |
 | GET | `/api/v1/economy/nk3/monte-carlo/info` | Model metadata |
 | POST | `/api/v1/economy/nk3/monte-carlo/simulate` | Monte Carlo of `economy.nk3` under 1-4 random AR(1) shocks with a recorded seed: per-period mean, sd and quantiles of x, π̃, r̃, ũ beside the exact sd and 90 % band, pointwise coverage, five sample paths, the final-period summary and three statistical checks |
+| GET | `/api/v1/economy/nk3/sensitivity/info` | Model metadata |
+| POST | `/api/v1/economy/nk3/sensitivity/simulate` | Sensitivity of one outcome of `economy.nk3` (spectral radius, half-life, sacrifice ratio, cumulative output or unemployment, long-run inflation) for one library shock: a ±δ one-at-a-time tornado over the five parameters and a sweep of one parameter with gaps, refined extremes, closed forms where they exist, and three per-run checks |
 | GET | `/api/v1/quant/datasets/samples` | Bundled synthetic datasets |
 | POST | `/api/v1/quant/datasets/profile` | Profile an uploaded CSV (base64) or a bundled sample |
 | GET | `/api/v1/experiments`, `/api/v1/experiments/{run_id}` | Experiment log |

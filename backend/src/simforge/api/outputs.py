@@ -14,7 +14,16 @@ from typing import Annotated, Any
 from pydantic import Discriminator, Field, Tag
 
 from simforge.api.rerun import DatasetSupply, prepare_rerun
-from simforge.api.routes.economy import AD_AS, IRF, MONTE_CARLO, MULTIPLIER, NK3, SCHOOLS, SOLOW
+from simforge.api.routes.economy import (
+    AD_AS,
+    IRF,
+    MONTE_CARLO,
+    MULTIPLIER,
+    NK3,
+    SCHOOLS,
+    SENSITIVITY,
+    SOLOW,
+)
 from simforge.api.routes.oscillator import (
     OSCILLATOR,
     OSCILLATOR_INTEGRATORS,
@@ -36,6 +45,7 @@ from simforge.economy.nk3.schemas import Nk3Response
 from simforge.economy.nk3_irf.schemas import ImpulseResponse
 from simforge.economy.nk3_mc.schemas import MonteCarloResponse
 from simforge.economy.nk3_schools.schemas import SchoolsResponse
+from simforge.economy.nk3_sens.schemas import SensitivityResponse
 from simforge.economy.solow.schemas import SolowResponse
 from simforge.persistence.experiments import ExperimentRecord, ExperimentRepository
 from simforge.physics.oscillator.integrator_schemas import OscillatorIntegratorResponse
@@ -76,7 +86,8 @@ ModelResponse = Annotated[
     | Annotated[Nk3Response, Tag(NK3.info.id)]
     | Annotated[ImpulseResponse, Tag(IRF.info.id)]
     | Annotated[SchoolsResponse, Tag(SCHOOLS.info.id)]
-    | Annotated[MonteCarloResponse, Tag(MONTE_CARLO.info.id)],
+    | Annotated[MonteCarloResponse, Tag(MONTE_CARLO.info.id)]
+    | Annotated[SensitivityResponse, Tag(SENSITIVITY.info.id)],
     Discriminator(_model_id),
 ]
 
