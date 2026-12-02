@@ -20,6 +20,7 @@ import type {
   ResonanceSweepResponse,
   SchoolsResponse,
   MonteCarloResponse,
+  SensitivityResponse,
   SolowResponse,
 } from "@/lib/api/client";
 import type { Cell, Column, Table } from "./csv";
@@ -405,6 +406,42 @@ export function monteCarloTables(r: MonteCarloResponse): Table[] {
   ];
 }
 
+/** Roadmap 3.7: the tornado (display order) and the sweep (null where undefined). */
+export function sensitivityTables(r: SensitivityResponse): Table[] {
+  const t = r.tornado;
+  const out = `${r.outcome} (${r.outcome_unit})`;
+  return [
+    {
+      name: "tornado",
+      label: `Tornado of ${r.outcome_label}: each parameter at (1 ± ${r.delta}) × base`,
+      columns: [
+        { name: "parameter", values: t.map((x) => x.parameter) },
+        { name: "rank", values: t.map((x) => x.rank) },
+        { name: "base_parameter_value", values: t.map((x) => x.base_parameter_value) },
+        { name: "low_parameter_value", values: t.map((x) => x.low_parameter_value) },
+        { name: "high_parameter_value", values: t.map((x) => x.high_parameter_value) },
+        { name: `low ${out}`, values: t.map((x) => x.low ?? null) },
+        { name: `high ${out}`, values: t.map((x) => x.high ?? null) },
+        { name: "swing", values: t.map((x) => x.swing ?? null) },
+        { name: "tied", values: t.map((x) => (x.tied ? "yes" : "no")) },
+        { name: "note", values: t.map((x) => x.note ?? x.low_reason ?? x.high_reason ?? "") },
+      ],
+    },
+    {
+      name: "sweep",
+      label: `Sweep of ${r.sweep_parameter} from ${r.lower} to ${r.upper}`,
+      columns: [
+        { name: r.sweep_parameter, values: r.sweep.values },
+        { name: `computed ${out}`, values: r.sweep.outcome.map((v) => v ?? null) },
+        ...(r.sweep.exact
+          ? [{ name: `exact ${out}`, values: r.sweep.exact.map((v) => v ?? null) }]
+          : []),
+        { name: "reason", values: r.sweep.reasons.map((v) => v ?? "") },
+      ],
+    },
+  ];
+}
+
 /** Per-column statistics only. Never the file's rows: no preview, examples or top values. */
 export function profileTables(r: ProfileResponse): Table[] {
   const cs = r.columns;
@@ -464,6 +501,7 @@ export type ExportableResponse =
   | ImpulseResponse
   | SchoolsResponse
   | MonteCarloResponse
+  | SensitivityResponse
   | ProfileResponse;
 
 /** The CSV tables for any model's response, chosen by its model id ([] if unknown). */
@@ -499,6 +537,8 @@ export function exportTables(response: ExportableResponse): Table[] {
       return schoolsTables(response as SchoolsResponse);
     case "economy.nk3.monte_carlo":
       return monteCarloTables(response as MonteCarloResponse);
+    case "economy.nk3.sensitivity":
+      return sensitivityTables(response as SensitivityResponse);
     case "quant.dataset_profile":
       return profileTables(response as ProfileResponse);
     default:

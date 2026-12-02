@@ -72,6 +72,9 @@ export type SchoolsResponse = Schemas["SchoolsResponse"];
 export type SchoolResult = Schemas["SchoolResult"];
 export type MonteCarloRequest = Schemas["MonteCarloRequest"];
 export type MonteCarloResponse = Schemas["MonteCarloResponse"];
+export type SensitivityRequest = Schemas["SensitivityRequest"];
+export type SensitivityResponse = Schemas["SensitivityResponse"];
+export type TornadoRow = Schemas["TornadoRow"];
 export type SeriesBands = Schemas["SeriesBands"];
 export type RandomShockSpec = Schemas["RandomShockSpec"];
 export type Equation = Schemas["Equation"];
@@ -224,6 +227,13 @@ export function runSchools(body: SchoolsRequest): Promise<SchoolsResponse> {
 
 export function runMonteCarlo(body: MonteCarloRequest): Promise<MonteCarloResponse> {
   return request("/economy/nk3/monte-carlo/simulate", {
+    method: "POST",
+    body: JSON.stringify(body),
+  });
+}
+
+export function runSensitivity(body: SensitivityRequest): Promise<SensitivityResponse> {
+  return request("/economy/nk3/sensitivity/simulate", {
     method: "POST",
     body: JSON.stringify(body),
   });

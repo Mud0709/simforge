@@ -5,6 +5,7 @@ import type {
   IntegratorStudyResponse,
   ModelResponse,
   MonteCarloResponse,
+  SensitivityResponse,
   MultiplierResponse,
   Nk3Response,
   OscillatorIntegratorResponse,
@@ -35,6 +36,7 @@ export interface ResponseOf {
   "economy.nk3.impulse_responses": ImpulseResponse;
   "economy.nk3.schools": SchoolsResponse;
   "economy.nk3.monte_carlo": MonteCarloResponse;
+  "economy.nk3.sensitivity": SensitivityResponse;
   "quant.dataset_profile": ProfileResponse;
 }
 

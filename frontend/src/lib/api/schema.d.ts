@@ -225,6 +225,40 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  "/api/v1/economy/nk3/sensitivity/info": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Nk3 Sens Info */
+    get: operations["nk3_sens_info_api_v1_economy_nk3_sensitivity_info_get"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/economy/nk3/sensitivity/simulate": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** Simulate Nk3 Sens */
+    post: operations["simulate_nk3_sens_api_v1_economy_nk3_sensitivity_simulate_post"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   "/api/v1/economy/nk3/simulate": {
     parameters: {
       query?: never;
@@ -1135,6 +1169,32 @@ export interface components {
       row: number;
       /** Value */
       value: string;
+    };
+    /** Extreme */
+    Extreme: {
+      /**
+       * At
+       * @description Parameter value of the extreme (refined or grid).
+       */
+      at: number | null;
+      /** Grid Index */
+      grid_index: number | null;
+      /**
+       * Reason
+       * @description Why the grid point was kept, if it was.
+       */
+      reason: string | null;
+      /** Refined */
+      refined: boolean;
+      /** Value */
+      value: number | null;
+    };
+    /** ExtremeSummary */
+    ExtremeSummary: {
+      /** At */
+      at: number | null;
+      /** Value */
+      value: number | null;
     };
     /** FieldComparison */
     FieldComparison: {
@@ -3195,7 +3255,8 @@ export interface components {
         | components["schemas"]["Nk3Response"]
         | components["schemas"]["ImpulseResponse"]
         | components["schemas"]["SchoolsResponse"]
-        | components["schemas"]["MonteCarloResponse"];
+        | components["schemas"]["MonteCarloResponse"]
+        | components["schemas"]["SensitivityResponse"];
     };
     /**
      * ReferenceLine
@@ -3659,6 +3720,198 @@ export interface components {
         [key: string]: string;
       };
     };
+    /** SensitivityRequest */
+    SensitivityRequest: {
+      /**
+       * Delta
+       * @description δ: the tornado moves each parameter to (1 − δ) and (1 + δ) times its base.
+       * @default 0.1
+       */
+      delta?: number;
+      /**
+       * Horizon
+       * @description Periods H; lags 0..H-1.
+       * @default 40
+       */
+      horizon?: number;
+      /**
+       * Lower
+       * @description Sweep start.
+       * @default 0.01
+       */
+      lower?: number;
+      /**
+       * N Points
+       * @description Evenly spaced sweep points.
+       * @default 41
+       */
+      n_points?: number;
+      /**
+       * Outcome
+       * @description The outcome studied.
+       * @default asymptotic_half_life
+       * @enum {string}
+       */
+      outcome?:
+        | "spectral_radius"
+        | "asymptotic_half_life"
+        | "sacrifice_ratio"
+        | "cumulative_output"
+        | "cumulative_unemployment"
+        | "inflation_long_run";
+      /** @description The base: every change is made from here. */
+      parameters?: components["schemas"]["Nk3Parameters"];
+      /**
+       * Persistence
+       * @description ρ of a persistent preset (3.4's rules); empty otherwise.
+       */
+      persistence?: number | null;
+      /**
+       * Preset
+       * @description The 3.4 library shock (a unit shock).
+       * @default demand.one_off
+       * @enum {string}
+       */
+      preset?:
+        | "demand.one_off"
+        | "demand.persistent"
+        | "demand.permanent"
+        | "fiscal.one_off"
+        | "fiscal.persistent"
+        | "fiscal.permanent"
+        | "monetary.one_off"
+        | "monetary.persistent"
+        | "monetary.permanent"
+        | "cost_push.one_off"
+        | "cost_push.persistent";
+      /**
+       * Save Experiment
+       * @default true
+       */
+      save_experiment?: boolean;
+      /**
+       * Sweep Parameter
+       * @description The parameter swept.
+       * @default kappa
+       * @enum {string}
+       */
+      sweep_parameter?: "a" | "kappa" | "phi_pi" | "phi_x" | "beta";
+      /**
+       * Upper
+       * @description Sweep end.
+       * @default 5
+       */
+      upper?: number;
+    };
+    /** SensitivityResponse */
+    SensitivityResponse: {
+      /** Assumptions */
+      assumptions: components["schemas"]["Assumption"][];
+      /** Base Reason */
+      base_reason: string | null;
+      /** Base Value */
+      base_value: number | null;
+      /** Checks */
+      checks: components["schemas"]["ValidationCheck"][];
+      /**
+       * Closed Form
+       * @description The closed form shown beside the values, if any.
+       */
+      closed_form: string | null;
+      /** Delta */
+      delta: number;
+      /** Horizon */
+      horizon: number;
+      /** Illustrative Note */
+      illustrative_note: string;
+      /** Interior Peaks */
+      interior_peaks: number;
+      /** Lower */
+      lower: number;
+      maximum: components["schemas"]["Extreme"];
+      metadata: components["schemas"]["RunMetadata"];
+      /** Method Note */
+      method_note: string;
+      minimum: components["schemas"]["Extreme"];
+      model: components["schemas"]["ModelInfo"];
+      /** N Points */
+      n_points: number;
+      /**
+       * Outcome
+       * @enum {string}
+       */
+      outcome:
+        | "spectral_radius"
+        | "asymptotic_half_life"
+        | "sacrifice_ratio"
+        | "cumulative_output"
+        | "cumulative_unemployment"
+        | "inflation_long_run";
+      /** Outcome Label */
+      outcome_label: string;
+      /** Outcome Unit */
+      outcome_unit: string;
+      parameters: components["schemas"]["Nk3Parameters"];
+      /** Persistence */
+      persistence: number | null;
+      /**
+       * Preset
+       * @enum {string}
+       */
+      preset:
+        | "demand.one_off"
+        | "demand.persistent"
+        | "demand.permanent"
+        | "fiscal.one_off"
+        | "fiscal.persistent"
+        | "fiscal.permanent"
+        | "monetary.one_off"
+        | "monetary.persistent"
+        | "monetary.permanent"
+        | "cost_push.one_off"
+        | "cost_push.persistent";
+      summary: components["schemas"]["SensitivitySummary"];
+      sweep: components["schemas"]["Sweep"];
+      /**
+       * Sweep Parameter
+       * @enum {string}
+       */
+      sweep_parameter: "a" | "kappa" | "phi_pi" | "phi_x" | "beta";
+      /**
+       * Tornado
+       * @description In display order (rank 1 first).
+       */
+      tornado: components["schemas"]["TornadoRow"][];
+      /** Units */
+      units: {
+        [key: string]: string;
+      };
+      /** Upper */
+      upper: number;
+      /**
+       * Uses
+       * @description The inputs this outcome depends on.
+       */
+      uses: string[];
+    };
+    /** SensitivitySummary */
+    SensitivitySummary: {
+      /** Base Value */
+      base_value: number | null;
+      /** Interior Peaks */
+      interior_peaks: number;
+      maximum: components["schemas"]["ExtremeSummary"];
+      minimum: components["schemas"]["ExtremeSummary"];
+      /**
+       * Tornado
+       * @description Keyed by parameter, fixed order.
+       */
+      tornado: {
+        [key: string]: components["schemas"]["TornadoSide"];
+      };
+      /** Undefined Points */
+      undefined_points: number;
+    };
     /** SeriesBands */
     SeriesBands: {
       /**
@@ -3886,6 +4139,26 @@ export interface components {
       /** Savings Rate */
       savings_rate: number;
     };
+    /** Sweep */
+    Sweep: {
+      /**
+       * Exact
+       * @description The closed form at each point where the outcome has one (else null).
+       */
+      exact: (number | null)[] | null;
+      /**
+       * Outcome
+       * @description Computed outcome; null where undefined.
+       */
+      outcome: (number | null)[];
+      /** Reasons */
+      reasons: (string | null)[];
+      /**
+       * Values
+       * @description The swept parameter's grid.
+       */
+      values: number[];
+    };
     /**
      * Tolerance
      * @description Two values agree if ``|a - b| <= absolute + relative * max(|a|, |b|)``. Both zero means
@@ -3898,6 +4171,67 @@ export interface components {
       reason: string;
       /** Relative */
       relative: number;
+    };
+    /** TornadoRow */
+    TornadoRow: {
+      /** Base Parameter Value */
+      base_parameter_value: number;
+      /** High */
+      high: number | null;
+      /** High Clamped */
+      high_clamped: boolean;
+      /**
+       * High Parameter Value
+       * @description (1 + δ)·base, clamped to the bounds.
+       */
+      high_parameter_value: number;
+      /** High Reason */
+      high_reason: string | null;
+      /**
+       * Low
+       * @description The outcome at the low value (null with a reason).
+       */
+      low: number | null;
+      /** Low Clamped */
+      low_clamped: boolean;
+      /**
+       * Low Parameter Value
+       * @description (1 − δ)·base, clamped to the bounds.
+       */
+      low_parameter_value: number;
+      /** Low Reason */
+      low_reason: string | null;
+      /** Note */
+      note: string | null;
+      /**
+       * Parameter
+       * @enum {string}
+       */
+      parameter: "a" | "kappa" | "phi_pi" | "phi_x" | "beta";
+      /**
+       * Rank
+       * @description Display position from 1 (null sides first, then by swing).
+       */
+      rank: number;
+      /**
+       * Swing
+       * @description |high − low|; null if either side is.
+       */
+      swing: number | null;
+      /**
+       * Tied
+       * @description Its swing equals another row's to 1e-12 relative.
+       */
+      tied: boolean;
+    };
+    /** TornadoSide */
+    TornadoSide: {
+      /** High */
+      high: number | null;
+      /** Low */
+      low: number | null;
+      /** Swing */
+      swing: number | null;
     };
     /** TrajectorySample */
     TrajectorySample: {
@@ -4295,6 +4629,59 @@ export interface operations {
         };
         content: {
           "application/json": components["schemas"]["SchoolsResponse"];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  nk3_sens_info_api_v1_economy_nk3_sensitivity_info_get: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ModelInfo"];
+        };
+      };
+    };
+  };
+  simulate_nk3_sens_api_v1_economy_nk3_sensitivity_simulate_post: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["SensitivityRequest"];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["SensitivityResponse"];
         };
       };
       /** @description Validation Error */

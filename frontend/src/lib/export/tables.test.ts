@@ -11,6 +11,7 @@ import type {
   QuadraticAngleSweepResponse,
   QuadraticDragResponse,
   SchoolsResponse,
+  SensitivityResponse,
   SolowResponse,
 } from "@/lib/api/client";
 import { toCsv } from "./csv";
@@ -728,5 +729,155 @@ describe("exportTables: NK Monte Carlo (roadmap 3.6, slice 3)", () => {
       );
     }
     expect(lines[4]).toBe("");
+  });
+});
+
+describe("exportTables: NK sensitivity (roadmap 3.7, slice 3)", () => {
+  // Two tables: the tornado (display order, one row per parameter) and the sweep. Hand-made rows
+  // with a different binary fraction in every cell, so a swapped or dropped column shows; headers
+  // and lines are written out by hand. A null outcome is an empty cell; the note column is the
+  // row's note, else the low reason, else the high reason, else empty.
+  const UNSTABLE = "unstable: κaφ_π must lie in (0, 2(1 − aφ_x))"; // has a comma: quoted in CSV
+  const trow = (parameter: string, over: Record<string, unknown>) => ({
+    parameter,
+    rank: 1,
+    base_parameter_value: 1,
+    low_parameter_value: 0.75,
+    high_parameter_value: 1.25,
+    low: 1,
+    high: 2,
+    swing: 1,
+    tied: false,
+    note: null,
+    low_reason: null,
+    high_reason: null,
+    ...over,
+  });
+  const make = (exact: (number | null)[] | null) =>
+    ({
+      model: { id: "economy.nk3.sensitivity" },
+      metadata,
+      outcome: "asymptotic_half_life",
+      outcome_label: "Asymptotic half-life",
+      outcome_unit: "periods",
+      delta: 0.25,
+      sweep_parameter: "kappa",
+      lower: 0.5,
+      upper: 2.5,
+      tornado: [
+        trow("phi_x", {
+          rank: 1,
+          base_parameter_value: 0.15,
+          low_parameter_value: 0.1125,
+          high_parameter_value: 0.1875,
+          low: null,
+          high: 4.75,
+          swing: null,
+          low_reason: UNSTABLE,
+          high_reason: "HIGH",
+          note: "NOTE wins",
+        }),
+        trow("kappa", {
+          rank: 2,
+          tied: true,
+          base_parameter_value: 0.45,
+          low_parameter_value: 0.3375,
+          high_parameter_value: 0.5625,
+          low: 5.25,
+          high: 3.75,
+          swing: 1.5,
+        }),
+        trow("phi_pi", {
+          rank: 3,
+          tied: true,
+          base_parameter_value: 0.65,
+          low_parameter_value: 0.4875,
+          high_parameter_value: 0.8125,
+          low: 3,
+          high: 4.5,
+          swing: 1.5,
+          high_reason: "only the high reason",
+        }),
+        trow("a", {
+          rank: 4,
+          base_parameter_value: 4.5,
+          low_parameter_value: 3.375,
+          high_parameter_value: 5,
+          low: 4,
+          high: null,
+          swing: null,
+          low_reason: "only the low reason",
+          high_reason: "high reason loses",
+        }),
+        trow("beta", {
+          rank: 5,
+          base_parameter_value: 2.2,
+          low_parameter_value: 1.65,
+          high_parameter_value: 2.75,
+          low: 4.5,
+          high: 4.5,
+          swing: 0,
+        }),
+      ],
+      sweep: {
+        values: [0.5, 1, 1.5, 2, 2.5],
+        outcome: [5.5, 2.25, 3.5, null, null],
+        reasons: [null, null, null, UNSTABLE, UNSTABLE],
+        exact,
+      },
+    }) as unknown as SensitivityResponse;
+
+  const lines = (t: Parameters<typeof toCsv>[0]) => toCsv(t).split("\r\n");
+
+  it("two tables, the tornado and the sweep, labelled with δ and the range", () => {
+    const tables = exportTables(make([5.5625, 2.1875, 3.4375, null, null]));
+    expect(tables.map((t) => t.name)).toEqual(["tornado", "sweep"]);
+    expect(tables[0]!.label).toBe(
+      "Tornado of Asymptotic half-life: each parameter at (1 ± 0.25) × base",
+    );
+    expect(tables[1]!.label).toBe("Sweep of kappa from 0.5 to 2.5");
+  });
+
+  it("the tornado: one row per parameter in the sent order, null cells empty, the note falling back to the reasons", () => {
+    const l = lines(exportTables(make(null))[0]!);
+    expect(l[0]).toBe(
+      "parameter,rank,base_parameter_value,low_parameter_value,high_parameter_value," +
+        "low asymptotic_half_life (periods),high asymptotic_half_life (periods),swing,tied,note",
+    );
+    expect(l.slice(1)).toEqual([
+      // low and swing null: empty cells; the note is the row's own note, not either reason.
+      "phi_x,1,0.15,0.1125,0.1875,,4.75,,no,NOTE wins",
+      "kappa,2,0.45,0.3375,0.5625,5.25,3.75,1.5,yes,",
+      "phi_pi,3,0.65,0.4875,0.8125,3,4.5,1.5,yes,only the high reason",
+      // high and swing null: the low reason wins over the high one.
+      "a,4,4.5,3.375,5,4,,,no,only the low reason",
+      "beta,5,2.2,1.65,2.75,4.5,4.5,0,no,",
+      "", // the trailing line break
+    ]);
+  });
+
+  it("the sweep with a closed form: the exact column sits between the computed one and the reason, gaps are empty", () => {
+    const l = lines(exportTables(make([5.5625, 2.1875, 3.4375, 7, null]))[1]!);
+    expect(l[0]).toBe(
+      "kappa,computed asymptotic_half_life (periods),exact asymptotic_half_life (periods),reason",
+    );
+    // The closed form's own null is an empty cell; the unstable points' reasons contain a comma,
+    // so they are quoted (RFC 4180).
+    expect(l.slice(1)).toEqual([
+      "0.5,5.5,5.5625,",
+      "1,2.25,2.1875,",
+      "1.5,3.5,3.4375,",
+      '2,,7,"unstable: κaφ_π must lie in (0, 2(1 − aφ_x))"',
+      '2.5,,,"unstable: κaφ_π must lie in (0, 2(1 − aφ_x))"',
+      "",
+    ]);
+  });
+
+  it("the sweep without a closed form has no exact column at all", () => {
+    const l = lines(exportTables(make(null))[1]!);
+    expect(l[0]).toBe("kappa,computed asymptotic_half_life (periods),reason");
+    expect(l[0]).not.toMatch(/exact/);
+    expect(l[1]).toBe("0.5,5.5,");
+    expect(l[4]).toBe('2,,"unstable: κaφ_π must lie in (0, 2(1 − aφ_x))"');
   });
 });

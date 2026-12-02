@@ -279,6 +279,47 @@ const CASES: [string, string, Record<string, unknown>][] = [
       seed: 20261202,
     },
   ],
+  [
+    // Roadmap 3.7: the NK sensitivity study. The stored inputs are the NK parameters, outcome,
+    // preset, persistence, horizon, delta and the sweep (parameter, range, points); the stored
+    // summary is base_value, tornado.<p>.low/high/swing, minimum/maximum .at/.value,
+    // undefined_points and interior_peaks, flattened with dots. The base is stable (kappa a phi_pi
+    // = 0.2616 < 2 (1 - a phi_x) = 1.425); phi_x is swept from 0.05 to 2.5, where kappa a phi_pi <
+    // 2 (1 - a phi_x) fails above phi_x = 0.7, so the summary has gaps. The values (fiscal.persistent
+    // with persistence 0.55, horizon 23, delta 0.15, 17 points) are used by no other test.
+    "economy.nk3.sensitivity (cumulative unemployment, fiscal shock, phi_x sweep with gaps)",
+    "/economy/nk3/sensitivity/simulate",
+    {
+      parameters: { a: 1.15, kappa: 0.35, phi_pi: 0.65, phi_x: 0.25, beta: 2.4 },
+      outcome: "cumulative_unemployment",
+      preset: "fiscal.persistent",
+      persistence: 0.55,
+      horizon: 23,
+      delta: 0.15,
+      sweep_parameter: "phi_x",
+      lower: 0.05,
+      upper: 2.5,
+      n_points: 17,
+    },
+  ],
+  [
+    // Roadmap 3.7, the null path: a is swept from 3 to 5, where kappa a phi_pi = 0.2275 a exceeds
+    // 2 (1 - 0.25 a) for every a >= 3 (0.6825 > 0.5), so no grid point is defined and the stored
+    // extremes are null (the base a = 1.15 is stable).
+    "economy.nk3.sensitivity (no defined grid point: nulls)",
+    "/economy/nk3/sensitivity/simulate",
+    {
+      parameters: { a: 1.15, kappa: 0.35, phi_pi: 0.65, phi_x: 0.25, beta: 2.4 },
+      outcome: "spectral_radius",
+      preset: "demand.one_off",
+      horizon: 17,
+      delta: 0.12,
+      sweep_parameter: "a",
+      lower: 3,
+      upper: 5,
+      n_points: 9,
+    },
+  ],
 ];
 
 for (const [name, path, body] of CASES) {

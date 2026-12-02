@@ -809,6 +809,78 @@ describe("Nk3Lab: save, reopen and reference run (slice check 4)", () => {
     expect(calls.filter((c) => c.startsWith("POST"))).toEqual([]);
   });
 
+  it("with the panels, reopens a sensitivity run: parameters in the NK form, outcome, shock, horizon, delta and sweep in the Sensitivity panel, nothing sent", async () => {
+    // Roadmap 3.7 (plan D7, slice 3): a sensitivity run stores the NK parameters, the outcome, the
+    // preset, persistence, horizon, delta and the sweep (parameter, range, points). The values
+    // below are used by no other test here (kappa a phi_pi = 0.2616 < 2 (1 - a phi_x) = 1.425, so
+    // they are stable).
+    const library = [
+      {
+        id: "demand.one_off",
+        kind: "demand",
+        profile: "one_off",
+        name: "Demand one-off",
+        description: "d",
+      },
+      {
+        id: "monetary.persistent",
+        kind: "monetary",
+        profile: "persistent",
+        name: "Monetary persistent",
+        description: "m",
+      },
+    ];
+    const sens = record("economy.nk3.sensitivity", {
+      parameters: { a: 1.15, kappa: 0.35, phi_pi: 0.65, phi_x: 0.25, beta: 2.4 },
+      outcome: "cumulative_output",
+      preset: "monetary.persistent",
+      persistence: 0.35,
+      horizon: 27,
+      delta: 0.15,
+      sweep_parameter: "phi_pi",
+      lower: 0.2,
+      upper: 3.5,
+      n_points: 23,
+    });
+    const methods: string[] = [];
+    vi.stubGlobal(
+      "fetch",
+      vi.fn((url: string, init?: RequestInit) => {
+        methods.push(init?.method ?? "GET");
+        const body = url.endsWith("/impulse-responses/library")
+          ? library
+          : /\/experiments\/[^/?]+$/.test(url)
+            ? sens
+            : [];
+        return Promise.resolve(
+          new Response(JSON.stringify(body), { headers: { "Content-Type": "application/json" } }),
+        );
+      }),
+    );
+    window.history.pushState({}, "", "/economy/nk3?run=0123456789abcdef");
+    render(<Nk3Lab withImpulses />);
+    expect(await screen.findByText(/sensitivity run/)).toBeInTheDocument();
+    // The NK form holds the stored parameters.
+    expect(screen.getByLabelText(A)).toHaveValue("1.15");
+    expect(screen.getByLabelText(KAPPA)).toHaveValue("0.35");
+    expect(screen.getByLabelText(PHI_PI)).toHaveValue("0.65");
+    expect(screen.getByLabelText(PHI_X)).toHaveValue("0.25");
+    expect(screen.getByLabelText(BETA)).toHaveValue("2.4");
+    // The panel holds the outcome, the shock, the horizon, delta and the sweep.
+    const panel = screen.getByRole("region", { name: "Sensitivity" });
+    await within(panel).findByRole("option", { name: "Monetary persistent" });
+    expect(within(panel).getByLabelText("Outcome")).toHaveValue("cumulative_output");
+    expect(within(panel).getByLabelText("Shock")).toHaveValue("monetary.persistent");
+    expect(within(panel).getByLabelText(/^Shock persistence/)).toHaveValue("0.35");
+    expect(within(panel).getByLabelText(/^Sensitivity horizon/)).toHaveValue("27");
+    expect(within(panel).getByLabelText(/^Tornado change/)).toHaveValue("0.15");
+    expect(within(panel).getByLabelText("Parameter to sweep")).toHaveValue("phi_pi");
+    expect(within(panel).getByLabelText(/^Sweep from/)).toHaveValue("0.2");
+    expect(within(panel).getByLabelText(/^Sweep to/)).toHaveValue("3.5");
+    expect(within(panel).getByLabelText(/^Sweep points/)).toHaveValue("23");
+    expect(methods.filter((m) => m === "POST")).toEqual([]);
+  });
+
   it("pins the run on screen as the reference run, with ?ref= in the URL", async () => {
     mockFetch(200, response());
     render(<Nk3Lab />);

@@ -128,6 +128,22 @@ export function inputFields(r: ModelResponse): Fields {
       seed: r.seed,
     });
   }
+  if (isModelResponse(r, "economy.nk3.sensitivity")) {
+    // As inputs= in backend/.../routes/economy.py (SENSITIVITY): the request without
+    // save_experiment.
+    return flatten({
+      parameters: r.parameters,
+      outcome: r.outcome,
+      preset: r.preset,
+      persistence: r.persistence ?? null,
+      horizon: r.horizon,
+      delta: r.delta,
+      sweep_parameter: r.sweep_parameter,
+      lower: r.lower,
+      upper: r.upper,
+      n_points: r.n_points,
+    });
+  }
   if (isModelResponse(r, "economy.nk3.schools")) {
     return flatten({ preset: r.preset, persistence: r.persistence ?? null, horizon: r.horizon });
   }
@@ -281,6 +297,10 @@ export function summaryFields(r: ModelResponse): Fields {
   }
   if (isModelResponse(r, "economy.nk3.monte_carlo")) {
     // As summary= in backend/.../routes/economy.py (MONTE_CARLO), as stored.
+    return flatten({ ...r.summary });
+  }
+  if (isModelResponse(r, "economy.nk3.sensitivity")) {
+    // As summary= in backend/.../routes/economy.py (SENSITIVITY), as stored.
     return flatten({ ...r.summary });
   }
   if (isModelResponse(r, "economy.nk3.schools")) {
