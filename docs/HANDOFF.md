@@ -14,8 +14,7 @@ other branch is warned by the start brief and shown this file from origin/<worki
 the step split (or change it), 4.1 (1-D collisions) gets its own plan and build. The autopilot is
 still **paused** (scheduled task disabled 2026-11-29) until you resume it yourself.
 Known red: none. The Next.js security notice still stops the first `next build` (a retry passes).
-A flaky end-to-end test: `multiplier.spec.ts:158` can read chart data before Plotly attaches it
-(seen once in a full run on 2026-12-02; it passes alone).
+The flaky `multiplier.spec.ts:158` (chart data read before Plotly attaches it) is fixed in PR #41.
 
 ## Open decisions
 - **Phase 4 forks, recommended options taken (blocks: 4.1 plan):**
@@ -27,8 +26,10 @@ A flaky end-to-end test: `multiplier.spec.ts:158` can read chart data before Plo
   5. bound orbits only in 4.3;
   6. 1-D and 2-D as two models on one engine.
   Reversing 1(b) (orbits first) or 2(b) (no gas) changes the roadmap, so it is your call.
-- **3.7 review nits left as they are:** the tie comparator is not transitive at rounding level;
-  a replay recomputes the study for its tolerance floor.
+- **Phase 3 cleanup PR #41** (`fix/phase3-cleanup`): transitive tie groups, the sensitivity
+  golden digest re-pinned (it matched only within tolerance after the 3.7 review fix), and the
+  multiplier e2e chart-data race. Left as a design note: replay recomputes the impulse-response
+  and sensitivity studies for their tolerance floor (fixing it changes the shared interface).
 - **Learning log:** the 3.7 entry is `DRAFT` (in this PR); the 3.6 entry went in with PR #39 as a
   `DRAFT`.
 - **Older notes:** a NumPy upgrade changes the Monte Carlo draws (re-pin its golden run); the 3.5
@@ -39,7 +40,7 @@ A flaky end-to-end test: `multiplier.spec.ts:158` can read chart data before Plo
   the ruleset without required checks are unchanged.
 
 ## Last task: Phase 4 phase plan (project thread, 2026-12-02)
-- **Committed and pushed on `feature/phase4-plan`, PR pending (not merged):**
+- **Committed and pushed on `feature/phase4-plan`, PR #40 open (draft, not merged):**
   - the 3.7 learning-log draft and Phase 3 marked ✅;
   - the Phase 4 phase plan, reviewed by 3 reviewers (science, numerics, scope);
   - the must-fix findings applied: the Galperin setup, a gravity-free collapse reference, the
