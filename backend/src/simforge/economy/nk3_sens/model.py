@@ -98,7 +98,6 @@ CLOSED_FORMS: dict[str, str] = {
 }
 
 
-
 def closed_form(request: SensitivityRequest) -> str | None:
     """The closed form shown beside the values; none for SR after a persistent cost-push."""
     if request.outcome == "sacrifice_ratio" and request.preset == "cost_push.persistent":
