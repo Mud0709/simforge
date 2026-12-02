@@ -7,7 +7,7 @@ from __future__ import annotations
 
 from typing import Any
 
-from simforge.api.routes.economy import AD_AS, IRF, MULTIPLIER, NK3, SCHOOLS, SOLOW
+from simforge.api.routes.economy import AD_AS, IRF, MONTE_CARLO, MULTIPLIER, NK3, SCHOOLS, SOLOW
 from simforge.api.routes.oscillator import (
     OSCILLATOR,
     OSCILLATOR_INTEGRATORS,
@@ -39,6 +39,7 @@ ENTRIES: tuple[ModelEntry[Any, Any, Any], ...] = (
     NK3,
     IRF,
     SCHOOLS,
+    MONTE_CARLO,
 )
 
 _BY_ID = {entry.info.id: entry for entry in ENTRIES}

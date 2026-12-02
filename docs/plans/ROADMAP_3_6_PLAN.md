@@ -64,7 +64,7 @@ Each lists the options, the **choice** in bold, and the reason.
   panel's "new seed" stays inside it.
 - **D9. Per-run statistical checks** (each two-sided at false-alarm 10⁻⁶; together at most
   3·10⁻⁶ per run, union bound, stated): S-C1 the final-period sample mean of x within
-  4.8916·(exact sd)/√N of 0; S-C2 the final-period sample variance of x within the χ²_{N−1}
+  4.8917·(exact sd) (Φ⁻¹(1 − 5·10⁻⁷) = 4.89164, rounded up)/√N of 0; S-C2 the final-period sample variance of x within the χ²_{N−1}
   quantiles at 5·10⁻⁷ and 1 − 5·10⁻⁷; S-C3 the final-period 90 % coverage count within the
   Binomial(N, 0.9) quantiles likewise. Quantiles from SciPy (`chi2.ppf`, `binom.ppf`, numerical
   inverses, not closed forms). Each is exact in distribution (i.i.d. Gaussian paths, linear

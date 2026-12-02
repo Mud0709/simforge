@@ -74,5 +74,5 @@ class ValidationCheck(StrictModel):
     value: float
     threshold: float | None = Field(description="Pass if value <= threshold; None = info only.")
     passed: bool | None
-    kind: Literal["exact_identity", "numerical_diagnostic", "informational"]
+    kind: Literal["exact_identity", "numerical_diagnostic", "statistical_test", "informational"]
     note: str

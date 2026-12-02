@@ -830,5 +830,79 @@
     }
    }
   }
+ },
+ {
+  "environment": {
+   "cpu": "Intel(R) Xeon(R) Processor @ 2.10GHz",
+   "numpy_version": "2.5.4",
+   "platform": "linux-x86_64",
+   "scipy_version": "1.18.1"
+  },
+  "inputs": {
+   "horizon": 30,
+   "n_paths": 500,
+   "parameters": {
+    "a": 0.8,
+    "beta": 2.5,
+    "kappa": 0.3,
+    "phi_pi": 1.2,
+    "phi_x": 0.25
+   },
+   "seed": 20261202,
+   "shocks": [
+    {
+     "kind": "demand",
+     "persistence": 0.6,
+     "sigma": 1.5
+    },
+    {
+     "kind": "monetary",
+     "persistence": 0.3,
+     "sigma": 0.5
+    }
+   ]
+  },
+  "model_id": "economy.nk3.monte_carlo",
+  "model_version": "1.0.0",
+  "output_digest": "afaa01b8a98e773b3cefdc4c4b5a7950b2e884d97f68de5b9276ce5a120e1fb2",
+  "summary": {
+   "inflation_gap": {
+    "coverage_90_count": 454,
+    "exact_sd": 1.1918174686185423,
+    "mc_mean": 0.10093370580155031,
+    "mc_q05": -1.819947993717611,
+    "mc_q50": 0.12044669934606224,
+    "mc_q95": 1.9577049561293773,
+    "mc_sd": 1.1668478594406233
+   },
+   "n_paths": 500,
+   "output_gap": {
+    "coverage_90_count": 449,
+    "exact_sd": 1.6461075987429699,
+    "mc_mean": -0.10865252920853409,
+    "mc_q05": -2.8435530304084016,
+    "mc_q50": -0.09219208057433814,
+    "mc_q95": 2.4757735847286404,
+    "mc_sd": 1.6140645992651887
+   },
+   "rate_gap": {
+    "coverage_90_count": 455,
+    "exact_sd": 1.6273305540494611,
+    "mc_mean": 0.08426239058415992,
+    "mc_q05": -2.4974702738540677,
+    "mc_q50": 0.05130608519966083,
+    "mc_q95": 2.6891254147992063,
+    "mc_sd": 1.5826007321622162
+   },
+   "unemployment_gap": {
+    "coverage_90_count": 449,
+    "exact_sd": 0.658443039497188,
+    "mc_mean": 0.04346101168341364,
+    "mc_q05": -0.9903094338914563,
+    "mc_q50": 0.03687683222973526,
+    "mc_q95": 1.1374212121633607,
+    "mc_sd": 0.6456258397060756
+   }
+  }
  }
 ]
