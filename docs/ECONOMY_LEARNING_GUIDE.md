@@ -4,7 +4,7 @@
 Lab's models, maths and code well enough to explain and change them.
 
 **What it covers:** the Solow growth model (`economy.solow` v1.0.0), the first Economy Lab
-model (Parts 0-10), the Keynesian dynamic multiplier (`economy.multiplier` v1.0.0, Part 11) and AD-AS in the short and long run (`economy.ad_as` v1.0.0, Part 12) and the backward-looking three-equation New Keynesian model with Okun's law (`economy.nk3` v1.0.0, Part 13), with its shock library and impulse responses (`economy.nk3.impulse_responses` v1.0.0, Part 14), and three schools-of-thought assumption sets (`economy.nk3.schools` v1.0.0, Part 15).
+model (Parts 0-10), the Keynesian dynamic multiplier (`economy.multiplier` v1.0.0, Part 11) and AD-AS in the short and long run (`economy.ad_as` v1.0.0, Part 12) and the backward-looking three-equation New Keynesian model with Okun's law (`economy.nk3` v1.0.0, Part 13), with its shock library and impulse responses (`economy.nk3.impulse_responses` v1.0.0, Part 14), three schools-of-thought assumption sets (`economy.nk3.schools` v1.0.0, Part 15), and a seeded Monte Carlo with fan charts (`economy.nk3.monte_carlo` v1.0.0, Part 16).
 Every number in a worked example was computed by running the code; every quoted code excerpt is
 checked against the real file by a script.
 
@@ -48,6 +48,7 @@ give feedback.
 - [Part 13 — The three-equation New Keynesian model: the central bank steers](#part-13--the-three-equation-new-keynesian-model-the-central-bank-steers)
 - [Part 14 — Shock library and impulse responses: one push, traced to the end](#part-14--shock-library-and-impulse-responses-one-push-traced-to-the-end)
 - [Part 15 — Schools of thought: what follows if you assume this](#part-15--schools-of-thought-what-follows-if-you-assume-this)
+- [Part 16 — Monte Carlo: many random futures, one honest band](#part-16--monte-carlo-many-random-futures-one-honest-band)
 - [Appendix — Symbol table](#appendix--symbol-table)
 
 ---
@@ -1763,6 +1764,129 @@ tests/api/test_golden_digests.py -q`. Which tests fail, and why does the golden 
 | 1 | 15.1-15.3 | Checkpoints 1-3 | explain the three sets and what they leave out |
 | 2 | 15.4-15.6 | Checkpoints 4-5; Exercises S1, S2, S4 | prove SR = 1/κ per set and write a conditional conclusion |
 | 3 | 15.7-15.8 | Exercises S3, S5 | say what each test proves and what it does not |
+
+## Part 16 — Monte Carlo: many random futures, one honest band
+
+Open `/economy/nk3` and scroll to **Monte Carlo**. Leave the defaults (one demand shock with
+ρ = 0.8 and σ = 1, N = 2000 paths, 40 periods, seed 12345) and press Run. Four fan charts appear:
+a shaded band that widens over the first periods and then settles, a median line near zero, five
+thin grey sample paths, and two dashed lines. The table says the output gap's standard deviation
+at period 40 is about 1.120 (estimate) against 1.111 (exact). This Part explains where the fan
+comes from, why the estimate and the exact value differ, and what a fan chart does and does not
+promise. Model: `economy.nk3.monte_carlo` v1.0.0, built on Part 13's equations. Every number is
+illustrative model output.
+
+### 16.1 Why simulate randomness at all **[IB Econ]**
+Parts 13-15 hit the economy with **one** shock and traced it. Real economies are hit by small
+surprises every period: a good harvest, a nervous consumer, an oil price jump. Central banks show
+this uncertainty as a **fan chart** (the Bank of England's inflation fans are the famous example):
+not one forecast line but a band that says "the outcome will probably lie in here". A Monte Carlo
+simulation builds such a band by brute force: draw many random futures and look at how they
+spread.
+
+### 16.2 The random shock: AR(1) **[IB Maths]**
+Each random shock follows e_t = ρ e_(t−1) + σ η_t, where η_t is a fresh standard normal draw each
+period (mean 0, sd 1, independent of everything before). ρ is the memory (Part 14's persistence)
+and σ the size of each new surprise. Starting from e_0 = 0, the variance builds up:
+Var e_1 = σ², Var e_2 = σ²(1 + ρ²), and in general
+
+Var e_t = σ²(1 + ρ² + … + ρ^(2(t−1))) = σ²(1 − ρ^(2t))/(1 − ρ²),
+
+a geometric series (IB AA). It approaches σ²/(1 − ρ²) only as t grows; at ρ = 0.8 and σ = 1 that
+limit is 2.78, but at t = 1 it is only 1. That is why the fan **widens** at first: the paths start
+together at the steady state and spread out. (At ρ = 1 the variance would be tσ² and keep growing:
+the panel caps ρ at 0.95.)
+
+### 16.3 Seeds: randomness you can repeat **[Beyond IB]**
+A computer's "random" numbers come from a deterministic algorithm (here PCG64) started from a
+**seed**. Same seed, same numbers, same paths, every time: that is what makes a Monte Carlo run a
+reproducible experiment and lets SimForge replay it. Change the seed and you get a different, equally
+valid sample. The page shows the seed with every estimate; "New seed" picks one and writes it down.
+The draws are made in one stated order (shock, then period, then path), and the response states
+the NumPy version, because NumPy does not promise identical draws across versions.
+
+### 16.4 Exact against estimate **[IB Maths]**
+The model is linear and the draws are normal, so every gap at every period is **exactly** normal
+with mean 0. Its variance can be computed without any simulation: by linearity each draw η_j
+contributes σ times Part 14's impulse response g at lag t − j, so
+
+Var x_t = σ² Σ_(ℓ=0)^(t−1) g_ℓ²,
+
+summed over the shocks. SimForge computes the same thing with a covariance recursion
+Σ_t = MΣ_(t−1)Mᵀ + BBᵀ (one subtlety: the IS curve uses **last** period's rate, so x_t needs
+Σ_(t−1), not Σ_t). The tests check the two routes agree in exact fractions.
+
+So the table has two kinds of number:
+- **exact** (sd 1.111 at period 40): a property of the model, the same for every seed;
+- **estimate** (sd 1.120 from 2000 paths with seed 12345): a sample statistic, which changes with
+  the seed. Its typical error shrinks like 1/√N: four times the paths halves the error.
+
+### 16.5 Pointwise bands and whole paths **[IB Econ + IB Maths]**
+The dashed lines are the exact 90 % band, 0 ± 1.645 sd_t (1.645 = Φ⁻¹(0.95)). At **each** period
+about 90 % of paths lie inside it (1782 of 2000 at period 40 here: 89.1 %, an estimate). But a fan
+is **pointwise**. Ask instead "what share of whole paths stays inside the band at all 40
+periods?" With the defaults it is only about 2.5 % (observed in this run). Each period gives a path
+another chance to step outside. Reading a central bank's fan as "90 % of futures look like this"
+is a common mistake.
+
+### 16.6 Statistical checks and false alarms **[Beyond IB]**
+Each run tests itself three ways at period H, on the output gap: is the sample mean close enough
+to 0, is the sample variance close enough to the exact one (a χ² test), and is the count inside
+the exact band close enough to 90 % of N (a binomial test)? "Close enough" is set so that a
+**correct** model fails each check with probability 10⁻⁶. That is the honest price of testing
+random output: no threshold makes false alarms impossible, so the page states the rate (at most
+3 in a million runs for the three together). The automated tests go further: at fixed seeds they
+show that planted mistakes (σ used as the variance, ρ^t in place of ρ^(2t), the same draws reused
+on every path) **do** fail.
+
+### 16.7 How the code is organised **[Beyond IB]**
+- `economy/nk3_mc/simulation.py`: `step` (one period of the 3.3 equations, used on arrays of paths
+  and on plain numbers alike), `draws` (the seeded generator), `simulate`, and `exact_sd` (the
+  covariance recursion in plain Python floats).
+- `economy/nk3_mc/model.py`: bands, final-period statistics with `math.fsum`, the three checks.
+- Replay: the exact sd and the counts must match exactly; the drawn statistics allow 10⁻⁹ of the sd,
+  an **engineering** tolerance that absorbs last-bit noise but still catches different draws.
+- `Nk3MonteCarloPanel.tsx`: the inputs, the fans, the table and the checks.
+
+### 16.8 What is proved, tested and observed **[Beyond IB]**
+- **Proved:** the AR(1) variance formula; Var by the impulse response; the mean 0; the exact
+  distributions behind the three checks (normal, χ², binomial).
+- **Tested:** the covariance recursion against fractions; sample moments against them at fixed
+  seeds, with planted mutants; reproducibility of seeds; every refusal at the API; the panel.
+- **Observed:** the numbers on this page for seed 12345; whole-path coverage of about 2.5 %.
+- **Limits:** Gaussian, independent shocks only; no deterministic scenario under the fan;
+  pointwise bands only; everything in Part 13's limits.
+
+### 16.9 Checkpoints (answers to yourself first)
+1. Why does the fan widen at first, even though the shocks are the same size every period?
+2. Which numbers in the table change when you change the seed, and which do not? Why?
+3. You quadruple N. What happens to the gap between the estimated and the exact sd, roughly?
+4. What does "90 % pointwise" mean, and why is whole-path coverage so much lower?
+5. A check fails once in a run. Is the model wrong? What would you do next?
+
+### 16.10 Exercises (no solutions printed: send me your working)
+**Exercise M1: variance by hand [IB Maths].** For ρ = 0.8 and σ = 1, compute Var e_t for t = 1, 2,
+3 and the limit. How many periods until it reaches 90 % of the limit?
+
+**Exercise M2: the 1/√N law [IB Maths].** Run N = 400, 1600 and 6400 with the same seed. Record
+|estimated sd − exact sd| at period 40 each time. Does the error roughly halve each step? Why only
+roughly?
+
+**Exercise M3: monetary noise [IB Econ].** Replace the demand shock with a monetary one. Why is the
+output gap's exact sd 0 at period 1, and what does that say about the lag of monetary policy?
+
+**Exercise M4: fan charts in the news [IB Econ].** Find a central bank fan chart. Write 100 words on
+what it promises and what it does not, using 16.5.
+
+**Exercise M5 (coding): break it on purpose.** In a scratch copy (do not commit), make `draws`
+reuse the first path's numbers for every path. Run `uv run pytest tests/economy/test_nk3_mc.py -q`.
+Which test catches it, and why can the mean check alone not?
+
+| Session | Read | Do | You're ready to move on when you can… |
+|---|---|---|---|
+| 1 | 16.1-16.3 | Checkpoints 1-2; Exercise M1 | explain the widening fan and the role of the seed |
+| 2 | 16.4-16.6 | Checkpoints 3-5; Exercises M2-M4 | separate estimates from exact values and read a fan honestly |
+| 3 | 16.7-16.8 | Exercise M5 | say what each test proves and what it does not |
 
 ---
 

@@ -697,6 +697,25 @@ Plan and decisions D1-D8: `docs/plans/ROADMAP_3_5_PLAN.md`; model `economy.nk3.s
   `assumes` and `policy_views`; the panel shows the note before any chart, uses equal-weight
   colours with a dash per set, and never ranks.
 
+### 29. Monte Carlo is a model of its own on the NK engine, with the seed as an input (roadmap 3.6)
+Plan and decisions D1-D9: `docs/plans/ROADMAP_3_6_PLAN.md`; model `economy.nk3.monte_carlo` v1.0.0
+in `economy/nk3_mc/`, panel "Monte Carlo" on `/economy/nk3`.
+
+- **Randomness is an input, never hidden state.** The seed is part of the request (default
+  12345, a strict integer in `[0, 2⁵³ − 1]` so JavaScript holds it exactly); the server never
+  picks one. `Generator(PCG64(SeedSequence(seed)))` draws everything in one call of shape
+  `(K, H, N)`, and the response names the generator, the draw order and the NumPy version.
+- **Replay across machines.** Paths use elementwise operations only; stored means and sds use
+  `math.fsum`; the exact covariance recursion runs in Python floats. Replay is exact for the
+  exact sd and the counts and uses an engineering tolerance (`10⁻⁹ · exact_sd`, not a proved
+  bound) for drawn statistics. A NumPy upgrade changes the draws, so its golden run is re-pinned
+  then. The golden test compares declared tolerances when a digest differs across CPUs.
+- **Statistical checks are a new check kind** (`statistical_test`): pass or fail at a stated
+  false-alarm probability, shown as such ("Statistical test" in the checks table).
+- **Limits.** `n_paths ∈ [100, 20000]`, `horizon ∈ [2, 200]` and `H·N ≤ 10⁶`, so one run stays
+  under about 100 MB. The stored summary is the final period only; the full bands are recomputed
+  on reopening. No reference overlay (a fan is not one curve).
+
 ## API endpoints
 
 | Method | Path | Purpose |
@@ -725,6 +744,8 @@ Plan and decisions D1-D8: `docs/plans/ROADMAP_3_5_PLAN.md`; model `economy.nk3.s
 | GET | `/api/v1/economy/nk3/schools/sets` | The three fixed school sets (id, name, assumes, policy views, parameters) |
 | POST | `/api/v1/economy/nk3/schools/simulate` | One unit library shock under the Keynesian, Monetarist and New Classical sets: each set's four responses, 3.4 metrics and checks, with the framing note |
 | POST | `/api/v1/economy/nk3/impulse-responses/simulate` | Impulse responses of `economy.nk3` to one unit library shock: x, π̃, r̃, ũ at lags 0..H−1, per-series peak, half-life and cumulative response, the asymptotic half-life, the sacrifice ratio (or why it is undefined), and the underlying run's checks |
+| GET | `/api/v1/economy/nk3/monte-carlo/info` | Model metadata |
+| POST | `/api/v1/economy/nk3/monte-carlo/simulate` | Monte Carlo of `economy.nk3` under 1-4 random AR(1) shocks with a recorded seed: per-period mean, sd and quantiles of x, π̃, r̃, ũ beside the exact sd and 90 % band, pointwise coverage, five sample paths, the final-period summary and three statistical checks |
 | GET | `/api/v1/quant/datasets/samples` | Bundled synthetic datasets |
 | POST | `/api/v1/quant/datasets/profile` | Profile an uploaded CSV (base64) or a bundled sample |
 | GET | `/api/v1/experiments`, `/api/v1/experiments/{run_id}` | Experiment log |

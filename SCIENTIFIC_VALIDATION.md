@@ -2488,6 +2488,101 @@ the set id (`keynesian.*.peak_lag`, ...). No new bounds.
 
 ---
 
+## `economy.nk3.monte_carlo` v1.0.0: random shocks with recorded seeds and fan charts
+
+Plan: `docs/plans/ROADMAP_3_6_PLAN.md` (D1-D9, R1-R5); package `economy/nk3_mc/`; panel
+"Monte Carlo" on `/economy/nk3`; `POST /api/v1/economy/nk3/monte-carlo/simulate`,
+`GET .../monte-carlo/info`. The `economy.nk3` equations driven by 1-4 random AR(1) shocks over N
+paths, with the seed recorded, and the exact variance beside the sample estimates.
+
+### Model
+- **Shocks** (D2): each `e_t = ρe_{t−1} + ση_t`, `η_t` i.i.d. standard normal, `e_0 = 0`, acting
+  from period 1; kinds demand, fiscal, monetary, cost-push (each at most once), `ρ ∈ [0, 0.95]`
+  (cost-push ≤ 0.9), `σ ∈ (0, 10]`. Paths start at the steady state; no deterministic shocks, so
+  the exact mean path is 0.
+- **Randomness** (D3): `Generator(PCG64(SeedSequence(seed)))`, `seed` in `[0, 2⁵³ − 1]`, default
+  12345, never chosen by the server; one draw `standard_normal((K, H, N))` (shock, period, path).
+  The response states the generator, the draw order and the NumPy version.
+- **Simulation** (D4): the 3.3 equations, period by period, on arrays of N paths, with elementwise
+  IEEE operations only. An unstable parameter set is refused (3.3's refusal, reused).
+- **Exact moments** (D5): with `z_t = (π̃_t, r̃_t, e^1_t, …, e^K_t)`, `z_t = Mz_{t−1} + Bη_t` and
+  `Σ_t = MΣ_{t−1}Mᵀ + BBᵀ`, `Σ_0 = 0`, in Python floats with `math.fsum`. Because the IS curve uses
+  `r̃_{t−1}`, `x_t = c·z_{t−1} + b·η_t`, so `Var x_t = cΣ_{t−1}cᵀ + |b|²`; `Var ũ_t = Var x_t/β²`.
+  M, B, c, b are read off the one-period step with unit inputs.
+- **Estimates** (D6): per period the sample mean, sd (N − 1), the 5, 25, 50, 75, 95 % quantiles
+  (NumPy's default linear rule), five sample paths, the exact 90 % band `±1.6448536269514722·sd`,
+  and **pointwise** coverage (share of paths inside the exact band, `null` where the exact sd is 0).
+
+### Assumptions (modelling choices; **not proved, not tested as true**)
+Everything in `economy.nk3`, plus: Gaussian, independent shocks (no fat tails, no correlation
+between kinds); AR(1) persistence; parameters known and fixed (only the shocks are random).
+
+### Mathematical guarantees (proved on paper; the tests check the implementation obeys them)
+- **Exact mean 0** (R3): a linear model driven by zero-mean shocks from the steady state.
+- **Exact variance** (D5): the recursion for `Σ_t` is exact algebra; it is **evaluated in floating
+  point**, so the stored `exact_sd` is exact up to rounding, checked against R2 (the variance as a
+  sum of squared impulse responses, computed in `Fraction` from the structural equations).
+- **AR(1)** (R1): `Var e_t = σ²(1 − ρ^{2t})/(1 − ρ²)`.
+- **Statistical checks** (D9) are exact in distribution for i.i.d. Gaussian paths: each has
+  false-alarm probability 10⁻⁶, together at most 3·10⁻⁶ per run (union bound).
+
+### Numerical-analysis issues handled
+- **Cross-machine replay.** Paths use elementwise operations only, so the same draws give the same
+  paths on any machine; the stored mean and sd use `math.fsum` (correctly rounded, order-free);
+  `exact_sd` uses no BLAS. NumPy's normal sampler calls the C library's `exp`/`log` in rare
+  branches, so a draw could in principle differ in its last bit on another C library.
+- **Degenerate periods.** Where the exact sd is 0 (x at period 1 under monetary or cost-push shocks
+  only), coverage is `null`, not a division by zero.
+- **Memory.** `H·N ≤ 10⁶` keeps the draws under 32 MB.
+
+### What is tested
+| What | Test file | Kind |
+|---|---|---|
+| R5: the draws are `PCG64(SeedSequence(seed))` in the stated order; the same seed is bit-identical, another seed differs | `test_nk3_mc.py` | Reproducibility |
+| The paths against the structural equations iterated in `Fraction`, with planted mutants rejected; paths odd in the draws (R3), bit for bit | `test_nk3_mc.py` | Exact references |
+| R2: `exact_sd` against the impulse-response sum in `Fraction`, within a rounding bound built from entrywise absolute values (and shown tight enough to reject "σ as the variance"); closed forms at period 1; demand and fiscal identical | `test_nk3_mc.py` | Closed forms, exact references |
+| R1 and R4 at fixed seeds, σ = 2 and small t: drawn shock variance (χ²), sample mean (z), sample variance (χ²), independence of paths (lag-1 cross-path correlation), pointwise coverage (Binomial), each with the mutant it must catch | `test_nk3_mc.py` | Statistical tests (false-alarm 10⁻⁶ each) |
+| The z, χ² and Binomial thresholds against independent inverses; the summary equals the final-period statistics of the paths; D9 checks pass on the defaults and fail on planted mutant draws; an unstable set refused | `test_nk3_mc.py` | Contract |
+| Schema and HTTP: strict types, distinct kinds, the ρ caps, σ, horizon, `n_paths`, seed and `H·N` limits, non-finite values, unknown fields, an over-size body (413), values at the bounds accepted | `test_nk3_mc_schemas.py`, `test_nk3_mc_limits.py` | Contract |
+| The response: generator, draw order, NumPy version, bands, coverage `null` where the exact sd is 0; a saved run rebuilds and replays "identical"; every flattened summary field matches exactly one rule | `test_nk3_mc_api.py`, `test_registry.py` | Contract |
+| Golden digest (falls back to the declared tolerances when the digest differs across CPUs) | `test_golden_digests.py` | Regression |
+| The panel: shock rows, validation, seed and "New seed", fan charts with the exact band, final-period table, checks, CSV, reopening; stored fields equal the comparison's; e2e against independent exact sds and 6-standard-error bounds | `Nk3MonteCarloPanel.test.tsx`, `Nk3Lab.test.tsx`, `tables.test.ts`, `e2e/nk3-mc.spec.ts`, `e2e/stored-fields.spec.ts` | Component and end to end |
+
+On 2026-12-02 the focused backend run gave `test_nk3_mc.py` 92, `test_nk3_mc_schemas.py` 61,
+`test_nk3_mc_api.py` 29 and `test_nk3_mc_limits.py` 83 passed, 0 failed. Planted mutants in the
+engine: σ² in place of σ made 43 of 121 (engine and API files) fail; `Σ_t` in place of `Σ_{t−1}`
+for x, 27; the same draws for every path, 50.
+
+### Per-run checks shown in the app
+Kind "statistical test", each two-sided at false-alarm 10⁻⁶ on the final period of x: **S-C1**
+|sample mean| ≤ 4.8917·exact sd/√N (Φ⁻¹(1 − 5·10⁻⁷) = 4.891638, rounded up); **S-C2** the sample
+variance within the χ²_{N−1} quantiles at 5·10⁻⁷ and 1 − 5·10⁻⁷; **S-C3** the 90 % coverage count
+within the Binomial(N, 0.9) quantiles likewise. Quantiles from SciPy (`chi2.ppf`, `binom.ppf`,
+numerical inverses). The app says a correct model fails one about 3 times in a million runs.
+
+### Replay tolerances (`_mc_tolerances`)
+Exact for `n_paths`, every `exact_sd` and every `coverage_90_count`. The drawn statistics
+(`mc_mean`, `mc_sd`, `mc_q05`, `mc_q50`, `mc_q95`) get an **engineering tolerance**, absolute
+`10⁻⁹ · exact_sd`, **not a proved bound**: a last-bit change in a few draws moves them by about
+10⁻¹⁶ of the sd, while different draws move them by about sd/√N ≥ 7·10⁻³ of the sd. A count can
+still flip if a path sits within one ulp of a band edge. **A NumPy upgrade changes the draws: re-pin
+this model's golden run then**; replay on another NumPy may say "differs".
+
+### Observed (2026-12-02, one machine, defaults: one demand shock ρ = 0.8, σ = 1, H = 40, N = 2000, seed 12345)
+- Final period x: sample sd 1.1196 against exact 1.1111; mean 0.0195 (S-C1 statistic 0.79);
+  1782 of 2000 paths inside the exact 90 % band.
+- Pointwise coverage of x over periods 1-40 between 0.887 and 0.9095; **whole-path** coverage (a
+  path inside the band at every period) 2.5 %: a pointwise band is not a band for whole paths.
+- About 20 ms for the run.
+
+### Limitations
+- Gaussian, independent shocks only; no deterministic scenario under the fan; no random
+  parameters; pointwise bands only (no simultaneous bands).
+- Replay depends on the NumPy version (stated in each response).
+- Everything in `economy.nk3`'s limitations applies.
+
+---
+
 ## `quant.dataset_profile` v1.0.0: CSV import and descriptive profile
 
 ### What it computes, and what it does not
