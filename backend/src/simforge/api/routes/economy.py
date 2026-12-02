@@ -33,6 +33,8 @@ from simforge.economy.nk3_mc.schemas import MonteCarloRequest, MonteCarloRespons
 from simforge.economy.nk3_schools import model as schools
 from simforge.economy.nk3_schools import sets as school_sets
 from simforge.economy.nk3_schools.schemas import SchoolResult, SchoolsRequest, SchoolsResponse
+from simforge.economy.nk3_sens import model as sens
+from simforge.economy.nk3_sens.schemas import SensitivityRequest, SensitivityResponse
 from simforge.economy.shocks import shock_path
 from simforge.economy.solow import model as solow
 from simforge.economy.solow import simulation as sim
@@ -876,3 +878,115 @@ def nk3_mc_info() -> ModelInfo:
 @router.post("/nk3/monte-carlo/simulate")
 async def simulate_nk3_mc(request: MonteCarloRequest, repo: Repository) -> MonteCarloResponse:
     return await execute(MONTE_CARLO, request, repo, save=request.save_experiment)
+
+
+def _sens_response(
+    request: SensitivityRequest, result: sens.SensitivityComputation, metadata: RunMetadata
+) -> SensitivityResponse:
+    label, unit, uses = sens.OUTCOMES[request.outcome]
+    return SensitivityResponse(
+        model=sens.MODEL_INFO,
+        parameters=request.parameters,
+        outcome=request.outcome,
+        preset=request.preset,
+        persistence=request.persistence,
+        horizon=request.horizon,
+        delta=request.delta,
+        sweep_parameter=request.sweep_parameter,
+        lower=request.lower,
+        upper=request.upper,
+        n_points=request.n_points,
+        outcome_label=label,
+        outcome_unit=unit,
+        uses=uses,
+        closed_form=sens.CLOSED_FORMS.get(request.outcome),
+        units=irf.UNITS,
+        assumptions=sens.ASSUMPTIONS,
+        base_value=result.base_value,
+        base_reason=result.base_reason,
+        tornado=result.tornado,
+        sweep=result.sweep,
+        minimum=result.minimum,
+        maximum=result.maximum,
+        interior_peaks=result.interior_peaks,
+        summary=result.summary,
+        checks=result.checks,
+        method_note=sens.METHOD_NOTE,
+        illustrative_note=ILLUSTRATIVE_NOTE,
+        metadata=metadata,
+    )
+
+
+def _sens_tolerances(inputs: dict[str, Any], summary: dict[str, Any]) -> dict[str, Tolerance]:
+    # Plan D7, rebuilt from the validated inputs (never the stored summary): one rule per field.
+    request = SensitivityRequest.model_validate({**inputs, "save_experiment": False})
+    result = sens.run(request)
+    s = result.summary
+    values = [s.base_value, s.minimum.value, s.maximum.value]
+    for side in s.tornado.values():
+        values += [side.low, side.high]
+    scale = max((abs(v) for v in values if v is not None), default=0.0)
+    value = Tolerance(
+        relative=1e-9,
+        absolute=1e-9 * scale,
+        reason="Engineering tolerance, not a proved bound (plan D7): each value is one model "
+        "run whose rounding is about 1e-15 relative; the floor of 1e-9 of the largest outcome "
+        "keeps values that are 0 up to rounding from reporting a difference.",
+    )
+    span = max(abs(request.lower), abs(request.upper))
+    at = Tolerance(
+        relative=0.0,
+        absolute=2.0 * (1e-6 * (request.upper - request.lower) + math.sqrt(2.0**-52) * span),
+        reason="Engineering tolerance, not a proved bound (plan D7): SciPy's bounded Brent stops "
+        "within sqrt(eps)|x| + xatol/3, and a last-bit change in the objective can move its path.",
+    )
+    exact = Tolerance.exact("An integer count (plan D7).")
+    rules: dict[str, Tolerance] = {
+        "undefined_points": exact,
+        "interior_peaks": exact,
+        "minimum.at": at,
+        "maximum.at": at,
+        "base_value": value,
+        "minimum.value": value,
+        "maximum.value": value,
+    }
+    for field in ("low", "high", "swing"):
+        rules[f"tornado.*.{field}"] = value
+    return rules
+
+
+def _sens_headline(s: dict[str, Any]) -> str:
+    base = s["base_value"]
+    shown = "undefined" if base is None else fmt.sig(base, 4)
+    top = max(
+        ((k, v["swing"]) for k, v in s["tornado"].items() if v["swing"] is not None),
+        key=lambda kv: kv[1],
+        default=None,
+    )
+    return f"base {shown}" + ("" if top is None else f", largest swing {top[0]}")
+
+
+SENSITIVITY = ModelEntry(
+    info=sens.MODEL_INFO,
+    request_type=SensitivityRequest,
+    compute=sens.run,
+    inputs=lambda req, _: req.model_dump(exclude={"save_experiment"}),
+    summary=lambda r: r.summary.model_dump(),
+    respond=_sens_response,
+    elapsed_ms=lambda r: r.elapsed_ms,
+    rebuild=lambda inputs, _: SensitivityRequest.model_validate(
+        {**inputs, "save_experiment": False}
+    ),
+    tolerances=_sens_tolerances,
+    headline=_sens_headline,
+)
+
+
+@router.get("/nk3/sensitivity/info")
+def nk3_sens_info() -> ModelInfo:
+    return sens.MODEL_INFO
+
+
+@router.post("/nk3/sensitivity/simulate")
+async def simulate_nk3_sens(request: SensitivityRequest, repo: Repository) -> SensitivityResponse:
+    return await execute(SENSITIVITY, request, repo, save=request.save_experiment)
