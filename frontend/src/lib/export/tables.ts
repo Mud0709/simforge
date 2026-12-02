@@ -19,6 +19,7 @@ import type {
   QuadraticDragResponse,
   ResonanceSweepResponse,
   SchoolsResponse,
+  MonteCarloResponse,
   SolowResponse,
 } from "@/lib/api/client";
 import type { Cell, Column, Table } from "./csv";
@@ -371,6 +372,39 @@ export function schoolsTables(r: SchoolsResponse): Table[] {
   ];
 }
 
+/** Roadmap 3.6: per period, each gap's estimates and exact band (no individual paths). */
+export function monteCarloTables(r: MonteCarloResponse): Table[] {
+  const u = r.units;
+  const gaps = ["output_gap", "inflation_gap", "rate_gap", "unemployment_gap"] as const;
+  const fields = [
+    "mean",
+    "sd",
+    "q05",
+    "q25",
+    "q50",
+    "q75",
+    "q95",
+    "exact_sd",
+    "exact_lower_90",
+    "exact_upper_90",
+    "coverage_90",
+  ] as const;
+  return [
+    {
+      name: "bands",
+      label: `Monte Carlo bands (N ${r.n_paths}, seed ${r.seed})`,
+      columns: [
+        col("period", r.periods, u, "period"),
+        ...gaps.flatMap((g) =>
+          fields.map((f) =>
+            col(`${g}.${f}`, r.series[g]?.[f] ?? [], u, f === "coverage_90" ? "" : g),
+          ),
+        ),
+      ],
+    },
+  ];
+}
+
 /** Per-column statistics only. Never the file's rows: no preview, examples or top values. */
 export function profileTables(r: ProfileResponse): Table[] {
   const cs = r.columns;
@@ -429,6 +463,7 @@ export type ExportableResponse =
   | Nk3Response
   | ImpulseResponse
   | SchoolsResponse
+  | MonteCarloResponse
   | ProfileResponse;
 
 /** The CSV tables for any model's response, chosen by its model id ([] if unknown). */
@@ -462,6 +497,8 @@ export function exportTables(response: ExportableResponse): Table[] {
       return impulseTables(response as ImpulseResponse);
     case "economy.nk3.schools":
       return schoolsTables(response as SchoolsResponse);
+    case "economy.nk3.monte_carlo":
+      return monteCarloTables(response as MonteCarloResponse);
     case "quant.dataset_profile":
       return profileTables(response as ProfileResponse);
     default:

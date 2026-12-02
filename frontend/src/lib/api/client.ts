@@ -70,6 +70,10 @@ export interface SchoolSetEntry {
 export type SchoolsRequest = Schemas["SchoolsRequest"];
 export type SchoolsResponse = Schemas["SchoolsResponse"];
 export type SchoolResult = Schemas["SchoolResult"];
+export type MonteCarloRequest = Schemas["MonteCarloRequest"];
+export type MonteCarloResponse = Schemas["MonteCarloResponse"];
+export type SeriesBands = Schemas["SeriesBands"];
+export type RandomShockSpec = Schemas["RandomShockSpec"];
 export type Equation = Schemas["Equation"];
 export type ValidationCheck = Schemas["ValidationCheck"];
 export type Assumption = Schemas["Assumption"];
@@ -213,6 +217,13 @@ export function runImpulseResponses(body: ImpulseRequest): Promise<ImpulseRespon
 
 export function runSchools(body: SchoolsRequest): Promise<SchoolsResponse> {
   return request("/economy/nk3/schools/simulate", {
+    method: "POST",
+    body: JSON.stringify(body),
+  });
+}
+
+export function runMonteCarlo(body: MonteCarloRequest): Promise<MonteCarloResponse> {
+  return request("/economy/nk3/monte-carlo/simulate", {
     method: "POST",
     body: JSON.stringify(body),
   });

@@ -258,6 +258,27 @@ const CASES: [string, string, Record<string, unknown>][] = [
     "/economy/nk3/schools/simulate",
     { preset: "monetary.persistent", persistence: 0.45, horizon: 23 },
   ],
+  [
+    // Roadmap 3.6: the NK Monte Carlo. Two random shocks (persistence 0.55 and 0.35 are under the
+    // 0.95 cap, sigma 1.35 and 0.45 inside (0, 10]) from a recorded seed: the stored inputs are the
+    // NK parameters, the shocks (a list of {kind, persistence, sigma}), horizon, n_paths and seed;
+    // the stored summary is the final-period statistics per gap (mc_mean, mc_sd, mc_q05, mc_q50,
+    // mc_q95, exact_sd, coverage_90_count) and n_paths, flattened with dots. The parameters
+    // (stable: kappa a phi_pi = 0.2616 < 2 (1 - a phi_x) = 1.425), horizon 19, 150 paths and seed
+    // 20261202 are values no other test uses.
+    "economy.nk3.monte_carlo (fiscal and monetary random shocks)",
+    "/economy/nk3/monte-carlo/simulate",
+    {
+      parameters: { a: 1.15, kappa: 0.35, phi_pi: 0.65, phi_x: 0.25, beta: 2.4 },
+      shocks: [
+        { kind: "fiscal", persistence: 0.55, sigma: 1.35 },
+        { kind: "monetary", persistence: 0.35, sigma: 0.45 },
+      ],
+      horizon: 19,
+      n_paths: 150,
+      seed: 20261202,
+    },
+  ],
 ];
 
 for (const [name, path, body] of CASES) {

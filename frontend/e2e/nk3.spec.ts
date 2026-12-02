@@ -30,10 +30,14 @@ const text = (page: Page, testId: string) => page.getByTestId(testId).innerText(
 
 type Trace = { name?: string; x?: number[]; y?: number[]; line?: { dash?: string } };
 /** The traces handed to a Plotly chart, read from its graph div (as e2e/reference.spec.ts). */
-const traces = (page: Page, title: string) =>
-  page
-    .getByRole("img", { name: title })
-    .evaluate((el) => (el as unknown as { data: Trace[] }).data.map((t) => ({ ...t })));
+const traces = async (page: Page, title: string) => {
+  const chart = page.getByRole("img", { name: title });
+  // Plotly attaches `data` to the div once it has drawn; under load that can lag the render.
+  await expect
+    .poll(() => chart.evaluate((el) => Array.isArray((el as unknown as { data?: Trace[] }).data)))
+    .toBe(true);
+  return chart.evaluate((el) => (el as unknown as { data: Trace[] }).data.map((t) => ({ ...t })));
+};
 
 const run = async (page: Page) => {
   await page.getByRole("button", { name: "Run model" }).click();
@@ -189,7 +193,7 @@ test("a permanent demand shock: pi* = d/(a phi_pi) and r* = d/a, dashed on the c
   await page.getByLabel(/^Rate sensitivity a/).fill("1.25");
   await page.getByLabel(/^Inflation response φ_π/).fill("0.4");
   await page.getByLabel(/^Output response φ_x/).fill("0");
-  const g = page.getByRole("group", { name: "Shock 1" });
+  const g = page.getByRole("group", { name: "Shock 1", exact: true });
   await g.getByLabel(/^Size/).fill("3");
   await g.getByLabel(/^Persistence/).fill("1");
   await run(page);
@@ -249,14 +253,17 @@ test("the editor offers four kinds, refuses a size of 101 and a rate sensitivity
   page,
 }) => {
   await page.goto("/economy/nk3");
-  const options = page.getByRole("group", { name: "Shock 1" }).getByLabel("Kind").locator("option");
+  const options = page
+    .getByRole("group", { name: "Shock 1", exact: true })
+    .getByLabel("Kind")
+    .locator("option");
   expect(await options.evaluateAll((os) => os.map((o) => (o as HTMLOptionElement).value))).toEqual([
     "demand",
     "fiscal",
     "monetary",
     "cost_push",
   ]);
-  const size = page.getByRole("group", { name: "Shock 1" }).getByLabel(/^Size/);
+  const size = page.getByRole("group", { name: "Shock 1", exact: true }).getByLabel(/^Size/);
   await size.fill("101");
   await page.getByLabel(/^Rate sensitivity a/).fill("6");
   await page.getByRole("button", { name: "Run model" }).click();
