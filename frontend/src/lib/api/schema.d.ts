@@ -140,6 +140,57 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  "/api/v1/economy/nk3/schools/info": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Nk3 Schools Info */
+    get: operations["nk3_schools_info_api_v1_economy_nk3_schools_info_get"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/economy/nk3/schools/sets": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Nk3 Schools Sets */
+    get: operations["nk3_schools_sets_api_v1_economy_nk3_schools_sets_get"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/economy/nk3/schools/simulate": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** Simulate Nk3 Schools */
+    post: operations["simulate_nk3_schools_api_v1_economy_nk3_schools_simulate_post"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   "/api/v1/economy/nk3/simulate": {
     parameters: {
       query?: never;
@@ -2975,7 +3026,8 @@ export interface components {
         | components["schemas"]["MultiplierResponse"]
         | components["schemas"]["AdAsResponse"]
         | components["schemas"]["Nk3Response"]
-        | components["schemas"]["ImpulseResponse"];
+        | components["schemas"]["ImpulseResponse"]
+        | components["schemas"]["SchoolsResponse"];
     };
     /**
      * ReferenceLine
@@ -3329,6 +3381,115 @@ export interface components {
        * @default 20
        */
       policy_year?: number;
+    };
+    /** SchoolResult */
+    SchoolResult: {
+      /** Assumes */
+      assumes: string[];
+      /** Checks */
+      checks: components["schemas"]["ValidationCheck"][];
+      /** Id */
+      id: string;
+      /** Inflation Gap */
+      inflation_gap: number[];
+      /** Name */
+      name: string;
+      /** Output Gap */
+      output_gap: number[];
+      parameters: components["schemas"]["Nk3Parameters"];
+      /** Policy Views */
+      policy_views: string;
+      /** Rate Gap */
+      rate_gap: number[];
+      /** Sacrifice Ratio Note */
+      sacrifice_ratio_note: string;
+      summary: components["schemas"]["ImpulseSummary"];
+      /** Unemployment Gap */
+      unemployment_gap: number[];
+    };
+    /**
+     * SchoolsRequest
+     * @description 3.4's request without parameters: the three fixed sets supply them (plan D1, D2).
+     */
+    SchoolsRequest: {
+      /**
+       * Horizon
+       * @description Periods H; lags 0..H-1.
+       * @default 40
+       */
+      horizon?: number;
+      /**
+       * Persistence
+       * @description ρ of a persistent preset (default 0.5; at most 0.9 for cost-push). Leave empty for one-off and permanent presets.
+       */
+      persistence?: number | null;
+      /**
+       * Preset
+       * @description A library preset '<kind>.<profile>' (11 ids; no permanent cost-push).
+       * @default demand.one_off
+       * @enum {string}
+       */
+      preset?:
+        | "demand.one_off"
+        | "demand.persistent"
+        | "demand.permanent"
+        | "fiscal.one_off"
+        | "fiscal.persistent"
+        | "fiscal.permanent"
+        | "monetary.one_off"
+        | "monetary.persistent"
+        | "monetary.permanent"
+        | "cost_push.one_off"
+        | "cost_push.persistent";
+      /**
+       * Save Experiment
+       * @default true
+       */
+      save_experiment?: boolean;
+    };
+    /** SchoolsResponse */
+    SchoolsResponse: {
+      /** Assumptions */
+      assumptions: components["schemas"]["Assumption"][];
+      /** Equations */
+      equations: components["schemas"]["Equation"][];
+      /** Framing Note */
+      framing_note: string;
+      /** Horizon */
+      horizon: number;
+      /** Illustrative Note */
+      illustrative_note: string;
+      /** Lags */
+      lags: number[];
+      metadata: components["schemas"]["RunMetadata"];
+      /** Method Note */
+      method_note: string;
+      model: components["schemas"]["ModelInfo"];
+      /** Persistence */
+      persistence: number | null;
+      /**
+       * Preset
+       * @enum {string}
+       */
+      preset:
+        | "demand.one_off"
+        | "demand.persistent"
+        | "demand.permanent"
+        | "fiscal.one_off"
+        | "fiscal.persistent"
+        | "fiscal.permanent"
+        | "monetary.one_off"
+        | "monetary.persistent"
+        | "monetary.permanent"
+        | "cost_push.one_off"
+        | "cost_push.persistent";
+      /** Schools */
+      schools: components["schemas"]["SchoolResult"][];
+      shock: components["schemas"]["Nk3Shock"];
+      /** Units */
+      units: {
+        [key: string]: string;
+      };
     };
     /** SeriesMetrics */
     SeriesMetrics: {
@@ -3819,6 +3980,81 @@ export interface operations {
         };
         content: {
           "application/json": components["schemas"]["ModelInfo"];
+        };
+      };
+    };
+  };
+  nk3_schools_info_api_v1_economy_nk3_schools_info_get: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ModelInfo"];
+        };
+      };
+    };
+  };
+  nk3_schools_sets_api_v1_economy_nk3_schools_sets_get: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": {
+            [key: string]: unknown;
+          }[];
+        };
+      };
+    };
+  };
+  simulate_nk3_schools_api_v1_economy_nk3_schools_simulate_post: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["SchoolsRequest"];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["SchoolsResponse"];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
         };
       };
     };

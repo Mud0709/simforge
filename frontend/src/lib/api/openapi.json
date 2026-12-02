@@ -5444,6 +5444,9 @@
               },
               {
                 "$ref": "#/components/schemas/ImpulseResponse"
+              },
+              {
+                "$ref": "#/components/schemas/SchoolsResponse"
               }
             ],
             "title": "Response"
@@ -6129,6 +6132,255 @@
           }
         },
         "title": "SavingsPolicy",
+        "type": "object"
+      },
+      "SchoolResult": {
+        "additionalProperties": false,
+        "properties": {
+          "assumes": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Assumes",
+            "type": "array"
+          },
+          "checks": {
+            "items": {
+              "$ref": "#/components/schemas/ValidationCheck"
+            },
+            "title": "Checks",
+            "type": "array"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "inflation_gap": {
+            "items": {
+              "type": "number"
+            },
+            "title": "Inflation Gap",
+            "type": "array"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "output_gap": {
+            "items": {
+              "type": "number"
+            },
+            "title": "Output Gap",
+            "type": "array"
+          },
+          "parameters": {
+            "$ref": "#/components/schemas/Nk3Parameters"
+          },
+          "policy_views": {
+            "title": "Policy Views",
+            "type": "string"
+          },
+          "rate_gap": {
+            "items": {
+              "type": "number"
+            },
+            "title": "Rate Gap",
+            "type": "array"
+          },
+          "sacrifice_ratio_note": {
+            "title": "Sacrifice Ratio Note",
+            "type": "string"
+          },
+          "summary": {
+            "$ref": "#/components/schemas/ImpulseSummary"
+          },
+          "unemployment_gap": {
+            "items": {
+              "type": "number"
+            },
+            "title": "Unemployment Gap",
+            "type": "array"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "assumes",
+          "policy_views",
+          "parameters",
+          "output_gap",
+          "inflation_gap",
+          "rate_gap",
+          "unemployment_gap",
+          "summary",
+          "sacrifice_ratio_note",
+          "checks"
+        ],
+        "title": "SchoolResult",
+        "type": "object"
+      },
+      "SchoolsRequest": {
+        "additionalProperties": false,
+        "description": "3.4's request without parameters: the three fixed sets supply them (plan D1, D2).",
+        "properties": {
+          "horizon": {
+            "default": 40,
+            "description": "Periods H; lags 0..H-1.",
+            "maximum": 400.0,
+            "minimum": 2.0,
+            "title": "Horizon",
+            "type": "integer"
+          },
+          "persistence": {
+            "anyOf": [
+              {
+                "minimum": 0.0,
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "\u03c1 of a persistent preset (default 0.5; at most 0.9 for cost-push). Leave empty for one-off and permanent presets.",
+            "title": "Persistence"
+          },
+          "preset": {
+            "default": "demand.one_off",
+            "description": "A library preset '<kind>.<profile>' (11 ids; no permanent cost-push).",
+            "enum": [
+              "demand.one_off",
+              "demand.persistent",
+              "demand.permanent",
+              "fiscal.one_off",
+              "fiscal.persistent",
+              "fiscal.permanent",
+              "monetary.one_off",
+              "monetary.persistent",
+              "monetary.permanent",
+              "cost_push.one_off",
+              "cost_push.persistent"
+            ],
+            "title": "Preset",
+            "type": "string"
+          },
+          "save_experiment": {
+            "default": true,
+            "title": "Save Experiment",
+            "type": "boolean"
+          }
+        },
+        "title": "SchoolsRequest",
+        "type": "object"
+      },
+      "SchoolsResponse": {
+        "additionalProperties": false,
+        "properties": {
+          "assumptions": {
+            "items": {
+              "$ref": "#/components/schemas/Assumption"
+            },
+            "title": "Assumptions",
+            "type": "array"
+          },
+          "equations": {
+            "items": {
+              "$ref": "#/components/schemas/Equation"
+            },
+            "title": "Equations",
+            "type": "array"
+          },
+          "framing_note": {
+            "title": "Framing Note",
+            "type": "string"
+          },
+          "horizon": {
+            "title": "Horizon",
+            "type": "integer"
+          },
+          "illustrative_note": {
+            "title": "Illustrative Note",
+            "type": "string"
+          },
+          "lags": {
+            "items": {
+              "type": "integer"
+            },
+            "title": "Lags",
+            "type": "array"
+          },
+          "metadata": {
+            "$ref": "#/components/schemas/RunMetadata"
+          },
+          "method_note": {
+            "title": "Method Note",
+            "type": "string"
+          },
+          "model": {
+            "$ref": "#/components/schemas/ModelInfo"
+          },
+          "persistence": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Persistence"
+          },
+          "preset": {
+            "enum": [
+              "demand.one_off",
+              "demand.persistent",
+              "demand.permanent",
+              "fiscal.one_off",
+              "fiscal.persistent",
+              "fiscal.permanent",
+              "monetary.one_off",
+              "monetary.persistent",
+              "monetary.permanent",
+              "cost_push.one_off",
+              "cost_push.persistent"
+            ],
+            "title": "Preset",
+            "type": "string"
+          },
+          "schools": {
+            "items": {
+              "$ref": "#/components/schemas/SchoolResult"
+            },
+            "title": "Schools",
+            "type": "array"
+          },
+          "shock": {
+            "$ref": "#/components/schemas/Nk3Shock"
+          },
+          "units": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "title": "Units",
+            "type": "object"
+          }
+        },
+        "required": [
+          "model",
+          "preset",
+          "persistence",
+          "shock",
+          "horizon",
+          "lags",
+          "units",
+          "assumptions",
+          "equations",
+          "schools",
+          "framing_note",
+          "method_note",
+          "illustrative_note",
+          "metadata"
+        ],
+        "title": "SchoolsResponse",
         "type": "object"
       },
       "SeriesMetrics": {
@@ -6986,6 +7238,94 @@
           }
         },
         "summary": "Nk3 Info",
+        "tags": [
+          "economy"
+        ]
+      }
+    },
+    "/api/v1/economy/nk3/schools/info": {
+      "get": {
+        "operationId": "nk3_schools_info_api_v1_economy_nk3_schools_info_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ModelInfo"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Nk3 Schools Info",
+        "tags": [
+          "economy"
+        ]
+      }
+    },
+    "/api/v1/economy/nk3/schools/sets": {
+      "get": {
+        "operationId": "nk3_schools_sets_api_v1_economy_nk3_schools_sets_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "additionalProperties": true,
+                    "type": "object"
+                  },
+                  "title": "Response Nk3 Schools Sets Api V1 Economy Nk3 Schools Sets Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Nk3 Schools Sets",
+        "tags": [
+          "economy"
+        ]
+      }
+    },
+    "/api/v1/economy/nk3/schools/simulate": {
+      "post": {
+        "operationId": "simulate_nk3_schools_api_v1_economy_nk3_schools_simulate_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SchoolsRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SchoolsResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Simulate Nk3 Schools",
         "tags": [
           "economy"
         ]

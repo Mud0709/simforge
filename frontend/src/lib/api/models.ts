@@ -13,6 +13,7 @@ import type {
   QuadraticAngleSweepResponse,
   QuadraticDragResponse,
   ResonanceSweepResponse,
+  SchoolsResponse,
   SolowResponse,
 } from "./client";
 
@@ -31,6 +32,7 @@ export interface ResponseOf {
   "economy.ad_as": AdAsResponse;
   "economy.nk3": Nk3Response;
   "economy.nk3.impulse_responses": ImpulseResponse;
+  "economy.nk3.schools": SchoolsResponse;
   "quant.dataset_profile": ProfileResponse;
 }
 

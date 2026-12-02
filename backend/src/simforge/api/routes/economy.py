@@ -27,6 +27,9 @@ from simforge.economy.nk3.schemas import Nk3Request, Nk3Response
 from simforge.economy.nk3_irf import library as irf_library
 from simforge.economy.nk3_irf import model as irf
 from simforge.economy.nk3_irf.schemas import ImpulseRequest, ImpulseResponse
+from simforge.economy.nk3_schools import model as schools
+from simforge.economy.nk3_schools import sets as school_sets
+from simforge.economy.nk3_schools.schemas import SchoolResult, SchoolsRequest, SchoolsResponse
 from simforge.economy.shocks import shock_path
 from simforge.economy.solow import model as solow
 from simforge.economy.solow import simulation as sim
@@ -682,3 +685,99 @@ def nk3_irf_library() -> list[dict[str, str]]:
 @router.post("/nk3/impulse-responses/simulate")
 async def simulate_nk3_irf(request: ImpulseRequest, repo: Repository) -> ImpulseResponse:
     return await execute(IRF, request, repo, save=request.save_experiment)
+
+
+def _schools_response(
+    request: SchoolsRequest, result: schools.SchoolsComputation, metadata: RunMetadata
+) -> SchoolsResponse:
+    first = result.results[0].computation
+    return SchoolsResponse(
+        model=schools.MODEL_INFO,
+        preset=request.preset,
+        persistence=request.persistence,
+        shock=first.shock,
+        horizon=request.horizon,
+        lags=list(range(request.horizon)),
+        units=schools.UNITS,
+        assumptions=schools.ASSUMPTIONS,
+        equations=schools.EQUATIONS,
+        schools=[
+            SchoolResult(
+                id=r.school.id,
+                name=r.school.name,
+                assumes=list(r.school.assumes),
+                policy_views=r.school.policy_views,
+                parameters=r.school.parameters,
+                output_gap=r.computation.irf.output_gap.tolist(),
+                inflation_gap=r.computation.irf.inflation_gap.tolist(),
+                rate_gap=r.computation.irf.rate_gap.tolist(),
+                unemployment_gap=r.computation.irf.unemployment_gap.tolist(),
+                summary=r.computation.summary,
+                sacrifice_ratio_note=r.computation.sacrifice_ratio_note,
+                checks=r.computation.checks,
+            )
+            for r in result.results
+        ],
+        framing_note=schools.FRAMING_NOTE,
+        method_note=schools.METHOD_NOTE,
+        illustrative_note=ILLUSTRATIVE_NOTE,
+        metadata=metadata,
+    )
+
+
+def _schools_tolerances(inputs: dict[str, Any], summary: dict[str, Any]) -> dict[str, Tolerance]:
+    # Plan D7: 3.4's rules for each set's own study, prefixed with the set id; no new bounds.
+    request = SchoolsRequest.model_validate({**inputs, "save_experiment": False})
+    rules: dict[str, Tolerance] = {}
+    for s in school_sets.SETS:
+        sub = schools.impulse_request(request, s)
+        sub_inputs = sub.model_dump(include={"parameters", "preset", "persistence", "horizon"})
+        for pattern, rule in _irf_tolerances(sub_inputs, summary.get(s.id, {})).items():
+            rules[f"{s.id}.{pattern}"] = rule
+    return rules
+
+
+def _schools_headline(s: dict[str, Any]) -> str:
+    return "; ".join(
+        f"{k} x peak {fmt.sig(v['output_gap']['peak_value'], 4)}, SR "
+        f"{'—' if v.get('sacrifice_ratio') is None else fmt.sig(v['sacrifice_ratio'], 4)}"
+        for k, v in s.items()
+    )
+
+
+SCHOOLS = ModelEntry(
+    info=schools.MODEL_INFO,
+    request_type=SchoolsRequest,
+    compute=schools.run,
+    inputs=lambda req, _: req.model_dump(include={"preset", "persistence", "horizon"}),
+    summary=lambda r: {x.school.id: x.computation.summary.model_dump() for x in r.results},
+    respond=_schools_response,
+    elapsed_ms=lambda r: r.elapsed_ms,
+    rebuild=lambda inputs, _: SchoolsRequest.model_validate({**inputs, "save_experiment": False}),
+    tolerances=_schools_tolerances,
+    headline=_schools_headline,
+)
+
+
+@router.get("/nk3/schools/info")
+def nk3_schools_info() -> ModelInfo:
+    return schools.MODEL_INFO
+
+
+@router.get("/nk3/schools/sets")
+def nk3_schools_sets() -> list[dict[str, Any]]:
+    return [
+        {
+            "id": s.id,
+            "name": s.name,
+            "assumes": list(s.assumes),
+            "policy_views": s.policy_views,
+            "parameters": s.parameters.model_dump(),
+        }
+        for s in school_sets.SETS
+    ]
+
+
+@router.post("/nk3/schools/simulate")
+async def simulate_nk3_schools(request: SchoolsRequest, repo: Repository) -> SchoolsResponse:
+    return await execute(SCHOOLS, request, repo, save=request.save_experiment)

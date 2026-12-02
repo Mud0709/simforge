@@ -59,6 +59,17 @@ export interface ImpulseLibraryEntry {
   name: string;
   description: string;
 }
+/** One named school set of roadmap 3.5 (plan D3), as GET .../schools/sets lists it. */
+export interface SchoolSetEntry {
+  id: string;
+  name: string;
+  assumes: string[];
+  policy_views: string;
+  parameters: Nk3Parameters;
+}
+export type SchoolsRequest = Schemas["SchoolsRequest"];
+export type SchoolsResponse = Schemas["SchoolsResponse"];
+export type SchoolResult = Schemas["SchoolResult"];
 export type Equation = Schemas["Equation"];
 export type ValidationCheck = Schemas["ValidationCheck"];
 export type Assumption = Schemas["Assumption"];
@@ -195,6 +206,13 @@ export function getImpulseLibrary(): Promise<ImpulseLibraryEntry[]> {
 
 export function runImpulseResponses(body: ImpulseRequest): Promise<ImpulseResponse> {
   return request("/economy/nk3/impulse-responses/simulate", {
+    method: "POST",
+    body: JSON.stringify(body),
+  });
+}
+
+export function runSchools(body: SchoolsRequest): Promise<SchoolsResponse> {
+  return request("/economy/nk3/schools/simulate", {
     method: "POST",
     body: JSON.stringify(body),
   });

@@ -174,6 +174,12 @@ CASES: list[tuple[str, str, dict[str, Any], bytes | None]] = [
         },
         None,
     ),
+    (  # roadmap 3.5: the three fixed sets, one persistent preset with its persistence stored
+        "economy.nk3.schools",
+        "/api/v1/economy/nk3/schools/simulate",
+        {"preset": "demand.persistent", "persistence": 0.7, "horizon": 40},
+        None,
+    ),
 ]
 
 

@@ -115,7 +115,7 @@ appended to `tests/api/test_registry.py` and pinned with `uv run python -m tests
 **Acceptance.** `cd backend && uv run pytest tests/economy/test_nk3_schools_schemas.py tests/api/test_nk3_schools_api.py tests/api/test_nk3_schools_limits.py tests/api/test_registry.py tests/api/test_golden_digests.py -q`,
 then `make api-types` and commit, then `git diff --exit-code frontend/src/lib/api`.
 1. Unknown fields or preset, non-finite or out-of-range persistence/horizon, the cost-push cap,
-   persistence on a non-persistent preset and an over-size body are refused with 422 and a
+   persistence on a non-persistent preset are refused with 422 (an over-size body with 413), and a
    message saying what to change; values at the bounds are accepted.
 2. A stored run replays within tolerance; every flattened summary field matches one rule.
 3. The `economy.nk3` and `economy.nk3.impulse_responses` golden digests are unchanged.
