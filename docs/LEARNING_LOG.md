@@ -14,6 +14,24 @@ maps each to its new hash. GitHub PR pages keep the old hashes.
 
 ---
 
+## Roadmap 3.7: sensitivity analysis (DRAFT, awaiting the author)
+- **Merged:** PR #39 (2026-12-02, step 3.7, 40 files): `economy.nk3.sensitivity` v1.0.0 and the
+  "Sensitivity" panel on `/economy/nk3`. Phase 3 is complete.
+- **What it does:** a tornado moves each NK parameter by ±δ with the others fixed, and a sweep
+  moves one parameter across its range, for six outcomes; unstable points are gaps, and the
+  sweep's extremes are refined with Brent's method from `numerics/sweep.py`. Guide: Economy
+  Part 17; brief `docs/briefs/3.7.md`.
+- **Key concepts:** one-at-a-time changes hide interactions (κ and φ_π tie because the model sees
+  only c = κaφ_π, except after a cost-push shock); shocks die out fastest at
+  κ* = (1 − aφ_x)/(aφ_π), not at the largest κ; the sacrifice ratio has only a κ bar (SR = 1/κ).
+- **Decisions and trade-offs:** local and one-at-a-time, so cheap and readable but silent on
+  global uncertainty; the work budget is checked before any work; replay of extreme locations
+  uses Brent's stopping rule as an engineering tolerance, not a proved bound; reviews limited the
+  tie to non-cost-push shocks and added a planted-fault test for SN-C2.
+- **Revisit:** the tie comparator is not transitive at rounding level; replay recomputes the study
+  for its tolerance floor; global and interaction sensitivity.
+- **Next:** Phase 4, collisions and orbits (needs a phase plan first).
+
 ## Roadmap 3.6: Monte Carlo with recorded seeds (DRAFT, awaiting the author)
 - **Merged:** PR #38 (2026-12-02, step 3.6, 43 files): `economy.nk3.monte_carlo` v1.0.0 and the
   "Monte Carlo" panel on `/economy/nk3`.
