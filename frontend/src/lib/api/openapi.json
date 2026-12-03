@@ -1066,7 +1066,7 @@
         "additionalProperties": false,
         "properties": {
           "dke": {
-            "description": "Change in kinetic energy, in J (\u2264 0).",
+            "description": "Change in kinetic energy from the event's formula, in J (\u2264 0).",
             "title": "Dke",
             "type": "number"
           },

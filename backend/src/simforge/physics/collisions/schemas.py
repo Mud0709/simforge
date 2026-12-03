@@ -144,7 +144,7 @@ class EventRow(StrictModel):
     kind: Literal["pair", "left_wall", "right_wall"]
     i: int = Field(description="The left block of a pair, or the block at the wall (from 0).")
     impulse: float = Field(description="Signed impulse on block i, in N s (+ is to the right).")
-    dke: float = Field(description="Change in kinetic energy, in J (≤ 0).")
+    dke: float = Field(description="Change in kinetic energy from the event's formula, in J (≤ 0).")
     v_after: list[float]
     momentum: float = Field(description="Total momentum after the event, in kg m/s.")
     simultaneous: bool

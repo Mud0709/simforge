@@ -1012,10 +1012,10 @@
   },
   "model_id": "physics.collisions.line",
   "model_version": "1.0.0",
-  "output_digest": "06de77af31707d2cdf88bdb35509b8f4ad53d00330041788fd7762991dd29845",
+  "output_digest": "1b70d9b50611a9e6a4241714ecd49832f74b947edfc6910d915b4131f9ce18ce",
   "summary": {
    "collapse_flag": false,
-   "dke_total": -9.724351485078659,
+   "dke_total": -9.724351485078662,
    "events_total": 11,
    "ke_end": 1.5023985149213421,
    "p_end": 0.15116534162096462,

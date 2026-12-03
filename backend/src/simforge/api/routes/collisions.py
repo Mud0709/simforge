@@ -108,7 +108,7 @@ def _tolerances(inputs: dict[str, Any], summary: dict[str, Any]) -> dict[str, To
 def _headline(s: dict[str, Any]) -> str:
     return (
         f"{s['events_total']} collisions ({s['wall_events']} at walls), "
-        f"stopped by {s['stopped_reason'].replace('_', ' ')}, KE {fmt.sig(s['ke_end'])} J"
+        f"stopped by {str(s['stopped_reason']).replace('_', ' ')}, KE {fmt.sig(s['ke_end'])} J"
     )
 
 

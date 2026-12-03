@@ -1158,7 +1158,7 @@ export interface components {
     EventRow: {
       /**
        * Dke
-       * @description Change in kinetic energy, in J (≤ 0).
+       * @description Change in kinetic energy from the event's formula, in J (≤ 0).
        */
       dke: number;
       /**

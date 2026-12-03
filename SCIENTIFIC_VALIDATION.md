@@ -1664,6 +1664,101 @@ check and its result is not recorded here.
   to scale.
 - Nothing is stored, exported or compared: the animation is a view of a fresh response only.
 
+## `physics.collisions.line` v1.0.0: collisions on a line, event-driven (roadmap 4.1)
+
+Up to four blocks on a line, optional walls, restitution e between blocks and e_w at the walls,
+`POST /api/v1/physics/collisions/line/simulate`, page `/physics/collisions`. Code:
+`backend/src/simforge/physics/collisions/{engine,model,schemas}.py`, route
+`api/routes/collisions.py`. Plan, decisions D1-D9 and references R1-R6:
+`docs/plans/ROADMAP_4_1_PLAN.md`.
+
+### What it computes, and how each number is obtained
+- **Exact motion, in floating point.** No forces act between collisions, so each block moves in
+  a straight line; the engine jumps from one collision to the next (time = gap / closing speed),
+  recomputing every candidate (adjacent pairs and the outer blocks with their walls) after each
+  event. Positions are anchors x(t) = x_k + v(t − t_k), never stepped. The samples are this exact
+  motion evaluated at the sample times, labelled "exact samples" (ARCHITECTURE decision 31): not a
+  solver's output, but still rounded.
+- **Collision rule:** J = (1 + e)μc, vᵢ −= J/mᵢ, v_{i+1} += J/m_{i+1}; walls v′ = −e_w v with a
+  signed impulse. **Modelling rules** (stated as assumptions, not physics): simultaneous
+  collisions are resolved one pair at a time from left to right; with e = 0 the touching cluster
+  still closing takes one common velocity in one event (the limit of the sticking cascade), and a
+  stuck group driven into a wall comes to rest in one event when that cascade's ratio
+  r = (M − (1 + e_w)m_wall)/M is ≥ 0 (otherwise it bounces); touching starts are refused.
+- **Per-run checks** (engineering bounds, 8ε × (events + 1) × the quantity's scale; a ratio,
+  pass at or below 1): CL-C1 P_end − P₀ = Σ wall impulses; CL-C2 KE_end − KE₀ = Σ ΔKE, where each
+  event's ΔKE comes from its **formula** (−½μ(1 − e²)c², ½m(e_w² − 1)v², −½Σm(v − V)² when blocks
+  stick), so the check compares two independent routes; CL-C3 the deepest overlap after any
+  event, or the furthest contact snapping moved a block, against δ_g = 8ε(|x| + w + |v|t); CL-C4
+  momentum unchanged at each block-block event.
+- **Inelastic-collapse label:** a **heuristic** (plan D4, with its build change): in a
+  dissipative run, 10 consecutive events at one instant, or 10 consecutive intervals and closing
+  speeds each shrinking by a factor below 0.9. It latches. It is not a proof of collapse.
+
+### Proved, cited, tested
+- **Proved** (algebra in the plan): R1, the pair outcome conserves momentum, reverses the
+  closing speed with factor e and has ΔKE = −½μ(1 − e²)c²; R4, the alternating three-body map
+  M = [[k² − e, k], [−ek, −e]] (k = (1 + e)/2) has real eigenvalues iff e ≤ 7 − 4√3 ≈ 0.0718;
+  R5, with no walls the centre of mass moves uniformly.
+- **Cited:** Galperin (2003), the π-billiard count ⌈π/θ⌉ − 1, θ = arctan√(m₁/m₂); McNamara and
+  Young (1992), collapse below the threshold. Not re-proved here.
+- **Tested, engine and model** (`backend/tests/physics/test_collisions_line.py`, 58 tests;
+  `test_collisions_line_schemas.py`, 58): R1 and R2 in exact `Fraction` arithmetic on unequal
+  masses and widths, e and e_w ∈ {0, 0.3, 1}, with and without walls; Galperin's counts 3, 31,
+  314 and 3,141 (1 : 1 to 1 : 10⁶) **exactly**, against a 60-digit `decimal` reference (Machin's
+  π, a halved-argument arctan series, truncation bound stated); the engine's (u, w) after one
+  (1,2), (2,3) round equals M·(u, w), and the eigenvalues are real at e = 0.0717 and complex at
+  0.0718; the collapse label at e = 0.05 and a finite 5-event run at e = 0.1 (count from an exact
+  replay); R5 through `positions(t)`; R6, a separate exact-rational replay of 9 cases (≤ 40
+  events, next event always > 1 ms away so the order is unambiguous) within the event-scaled
+  bound; simultaneous events resolved left to right and counted; a touching e = 0 chain (masses
+  10⁻² to 10⁶, one-ulp gaps) ends in at most N² events with every velocity P/M; the budget
+  refuses before the engine is called. Every bound and non-finite value at the schema, with the
+  neighbouring float on both sides.
+- **Mutants that fail** (run against the real code loaded from a scratch copy): (1 + e) → (1 + e²)
+  (9 tests), mᵢ and m_{i+1} swapped in the impulse (19), the right-wall impulse sign dropped (11),
+  a wall impulse dropped from the bookkeeping (2), contact snapping off (caught by the exact
+  contact identity x_{i+1} = xᵢ + wᵢ bit for bit; the error it leaves is within δ_g by design, so
+  CL-C3 alone cannot see it).
+- **Tested, API** (`tests/api/test_collisions_api.py`, 53 tests; `test_collisions_line_limits.py`,
+  131): the default run against its hand-derived outcome (collision at t = 1 s, v = (−2, 0) m/s);
+  R1 values and signed impulses through the API; wall impulses ±(1 + e_w)m|v|; Galperin's counts
+  through the API; every event time is a sample up to 2,000 events, the grid only above
+  (`frames_skip_collisions`); every preset runs with all checks passing; a saved run replays
+  "identical", every summary field has exactly one tolerance rule, a 1e-12 change gives
+  "within tolerance" and 14 out-of-rule changes give "differs" without a 500; 422 with a message
+  for non-finite values, bounds, N = 0 or 5, unknown fields, touching or overlapping starts and
+  walls not around the blocks; 413 for an over-size body; the budget at the API with an injected
+  limit of 100 (exactly 100 accepted, 102 refused before the engine runs); the largest valid
+  request (4 blocks, 50,000 events, 2,001 samples) completes with every check passing.
+  Golden run appended to `tests/api/test_registry.py`.
+- **Review regressions** (`tests/physics/test_collisions_line_review.py`, 8 tests, hand-derived;
+  6 of them fail on the code before the fixes): a stuck e = 0 pair driven into a wall (e_w ∈ {0,
+  0.5, 1}) rests after 2 events instead of using up the event cap at one instant; a heavy block at
+  the wall bounces the stuck pair off at +0.25 m/s; a slow pair on the left no longer jumps ahead
+  of the first collision (it had been chosen at t = 11 s, past the duration, while two other
+  blocks passed through each other); a slow pair is not ignored because another block is fast
+  (the closing-speed floor is now 4ε × the pair's own speeds); the largest request reaches the
+  cap with grid samples; a tampered stop reason in a stored summary does not crash the log.
+- **Mutants that fail, API:** `work_cost` without × N (4 tests), `FRAME_EVENTS` = 10 (2),
+  `EVENT_ROWS` = 10 (4), `CHECK_FACTOR` = 0 (6).
+
+### Observed (2026-12-03, x86_64, Python 3.13, this cloud machine)
+- Presets: every check value is 0 except the π billiards (CL-C1 ≤ 0.005, CL-C4 ≤ 0.16 of their
+  bounds); `three_body_collapse` stops with "no more events" after 39 events, flagged; run times
+  2-100 ms (3,141 events: about 0.1 s).
+- The worst valid request (4 blocks, 50,000 events, 2,001 samples) took **0.96 s** in the model
+  (5.9 s before the event history's times were kept as one list for bisection).
+
+### Limitations
+- Near-simultaneous events can reorder under a last-bit change; the replay then honestly says the
+  counts differ. The left-to-right rule is a modelling choice, not physics.
+- Galperin's count is tested only up to 1 : 10⁶; mass ratios up to 10⁸ are allowed but untested.
+- The collapse label is a heuristic; a float run can only suggest collapse. At e = 0.05 the
+  closing speeds fall below the rounding floor c_min after about 40 events, so the run stops
+  with "no more events" rather than reaching the cap.
+- The check allowances are engineering constants, not derived bounds.
+
 ## `economy.solow` v1.0.0: Solow growth model in discrete time
 
 Engine: `backend/src/simforge/economy/solow/simulation.py` (pure). Orchestration and per-run

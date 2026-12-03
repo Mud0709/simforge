@@ -5590,18 +5590,21 @@ If c > 0 they approach and meet after a time g/c; if c ≤ 0 they never meet (on
 Block 2: m = 3 kg, w = 1 m, left edge at 3 m, v = −1 m/s. Gap g = 3 − (0 + 1) = 2 m; closing speed
 c = 1 − (−1) = 2 m/s; so they meet at t = 2/2 = **1 s**.
 
-<!-- src: backend/src/simforge/physics/collisions/engine.py:128-132 -->
+<!-- src: backend/src/simforge/physics/collisions/engine.py:150-155 -->
 ```python
         for i in range(n - 1):
             c = v[i] - v[i + 1]
-            if c > cmin:
+            # approaching by more than rounding in this pair's own speeds (review fix)
+            if c > 4.0 * EPS * max(abs(v[i]), abs(v[i + 1])):
                 g = pos(i + 1, t) - (pos(i, t) + w[i])
                 cands.append((t + max(g, 0.0) / c, i, "pair", i, c))
 ```
 
 Two details from 1.7 (floating point):
-- `cmin` is a tiny speed, 4ε × the largest |v|. Two blocks whose velocities differ only in the
-  last bit are not "approaching"; without this, rounding could invent a collision ages away.
+- The test `c > 4ε × max(|vᵢ|, |v_{i+1}|)`: two blocks whose velocities differ only in the last
+  bit are not "approaching"; without it, rounding could invent a collision ages away. It uses the
+  pair's **own** speeds, so a slow pair is not ignored just because some other block is fast (a
+  review found that bug).
 - `max(g, 0.0)`: a gap that rounding has made slightly negative is treated as touching now.
 
 After each event **all** candidates are recomputed (at most 5, so it is cheap). Bigger engines keep
@@ -5621,12 +5624,15 @@ Solving the two equations (do it: substitute v₂ from the second into the first
 
   J = (1 + e)μc,  v₁ = u₁ − J/m₁,  v₂ = u₂ + J/m₂.
 
-J is the **impulse** (N s): the change of momentum each block receives, equal and opposite.
+J is the **impulse** (N s): the change of momentum each block receives, equal and opposite. The
+event also records its ΔKE from the formula below, not by subtracting kinetic energies, so the
+bookkeeping check (24.5) compares two different routes.
 
-<!-- src: backend/src/simforge/physics/collisions/engine.py:198-202 -->
+<!-- src: backend/src/simforge/physics/collisions/engine.py:228-233 -->
 ```python
                 mu = m[i] * m[i + 1] / (m[i] + m[i + 1])
                 j_ = (1.0 + e) * mu * c
+                dke = -0.5 * mu * (1.0 - e * e) * c * c  # plan R1
                 v[i] -= j_ / m[i]
                 v[i + 1] += j_ / m[i + 1]
                 impulse = -j_
@@ -5660,7 +5666,10 @@ the **only** way the total momentum can change.
 - **e = 0 with touching neighbours:** one sticking collision makes the pair move together, and a
   touching neighbour still closing on them would then collide again at once, without end. The
   engine takes the limit of that cascade: the whole touching cluster takes one common velocity
-  (total momentum over total mass) in one event.
+  (total momentum over total mass) in one event. A stuck group driven into a **wall** is the same
+  idea: bounce, re-stick, bounce, ... shrinks its speed each round by r = (M − (1 + e_w)m_wall)/M,
+  so when r ≥ 0 the limit is rest, taken in one event. (Try it: 1 kg at the wall, 3 kg stuck to
+  it, e_w = 1 gives r = 0.5.)
 
 ### 24.4 Floating point: anchors and snapping **[IB-friendly idea]**
 Two ways to store positions:
@@ -5682,7 +5691,7 @@ The model checks itself against conservation laws (plan D9). Each check reports
 | Check | The law | Why it holds |
 |---|---|---|
 | CL-C1 | P_end − P₀ = Σ wall impulses | collisions between blocks conserve momentum; only walls change it |
-| CL-C2 | KE_end − KE₀ = Σ ΔKE of the events | each event's ΔKE is recorded separately |
+| CL-C2 | KE_end − KE₀ = Σ ΔKE of the events | each event's ΔKE comes from its formula (24.3), a second route to the same total |
 | CL-C3 | no gap below −δ_g after any event | snapping and anchors (24.4) |
 | CL-C4 | total momentum unchanged at each block-block event | the centre of mass keeps its velocity |
 

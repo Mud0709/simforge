@@ -70,7 +70,10 @@ ASSUMPTIONS: list[Assumption] = [
     Assumption(
         id="sticking_cluster",
         statement="With e = 0, a colliding pair and every touching neighbour still closing on it "
-        "take one common velocity: the limit of an endless cascade of sticking collisions.",
+        "take one common velocity: the limit of an endless cascade of sticking collisions. A stuck "
+        "group driven into a wall comes to rest in one event when the cascade of wall bounces and "
+        "re-sticking would shrink its velocity towards 0 (that is, when (1 + e_w) times the mass "
+        "at the wall is at most the group's mass); otherwise it bounces off.",
     ),
 ]
 
@@ -206,7 +209,8 @@ def run(request: LineRequest) -> LineComputation:
         "Energy bookkeeping: KE_end − KE_0 = Σ ΔKE of the events",
         [abs(ke_end - ke0 - dke_total)],
         [k * ke_scale],
-        "Each event's ΔKE is −½μ(1 − e²)c² for a pair and ½m(e_w² − 1)v² at a wall.",
+        "Each event's ΔKE comes from its formula, not from a difference of kinetic energies: "
+        "−½μ(1 − e²)c² for a pair, ½m(e_w² − 1)v² at a wall, −½Σm(v − V)² when blocks stick.",
     )
     span = max(
         [abs(x.x0) for x in b]
@@ -219,8 +223,8 @@ def run(request: LineRequest) -> LineComputation:
         "No overlap: every gap stays above −δ_g",
         [res.max_overlap],
         [delta_g],
-        "The deepest overlap seen at any event, over the rounding allowance "
-        "δ_g = 8ε(|x| + w + |v|t).",
+        "The deepest overlap after any event, or the furthest contact snapping moved a block, "
+        "over the rounding allowance δ_g = 8ε(|x| + w + |v|t).",
     )
     pair_err: list[float] = []
     prev_p = p0

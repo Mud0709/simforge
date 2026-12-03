@@ -202,7 +202,9 @@ Package `backend/src/simforge/physics/collisions/` (`engine.py`, `schemas.py`, `
 Sticky pairs merged into one body (*build change, 2026-12-03:* with e = 0 a colliding pair and
 every touching neighbour still closing on it take one common velocity in one event, the limit of
 the cascade of sticking collisions; a touching chain had taken 70 events without it, but the
-blocks are still separate bodies afterwards); a minimal second reference implementation beside R6 (the closed forms R1-R5 check the
+blocks are still separate bodies afterwards; after the slice review, a stuck group driven into a
+wall rests in one event when the cascade's ratio (M − (1 + e_w)m_wall)/M is ≥ 0, and each event's
+ΔKE comes from its formula so that CL-C2 compares two routes); a minimal second reference implementation beside R6 (the closed forms R1-R5 check the
 logic).
 
 ## Forks for the author (recommended option taken)
