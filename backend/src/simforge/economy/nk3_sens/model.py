@@ -9,7 +9,6 @@ checks compare them with engineering bounds (generous constants, not derived).
 
 from __future__ import annotations
 
-import functools
 import math
 import time
 from dataclasses import dataclass
@@ -293,22 +292,30 @@ def _tied(a: float, b: float, scale: float) -> bool:
 
 def _ranked(rows: list[TornadoRow], scale: float) -> list[TornadoRow]:
     """Plan D4: rows with a null side first, then by swing (largest first); tied swings keep
-    the fixed parameter order."""
-
-    def cmp(r: TornadoRow, s: TornadoRow) -> int:
-        if r.swing is None or s.swing is None:
-            return (r.swing is not None) - (s.swing is not None)
-        if _tied(r.swing, s.swing, scale):
-            return 0
-        return -1 if r.swing > s.swing else 1
-
-    order = sorted(rows, key=functools.cmp_to_key(cmp))  # stable: fixed order on ties
-    swings = [r.swing for r in rows if r.swing is not None]
+    the fixed parameter order. Ties are grouped by chaining neighbours in sorted order (the
+    transitive closure of `_tied`), so the order never depends on the input order."""
+    index = {p: i for i, p in enumerate(PARAMETERS)}
+    defined = sorted((r for r in rows if r.swing is not None), key=lambda r: -r.swing)  # type: ignore[operator]
+    group: dict[str, int] = {}
+    size: dict[int, int] = {}
+    g = -1
+    prev: float | None = None
+    for r in defined:
+        assert r.swing is not None
+        if prev is None or not _tied(prev, r.swing, scale):
+            g += 1
+        group[r.parameter] = g
+        size[g] = size.get(g, 0) + 1
+        prev = r.swing
+    order = sorted(
+        rows,
+        key=lambda r: (r.swing is not None, group.get(r.parameter, -1), index[r.parameter]),
+    )
     return [
         r.model_copy(
             update={
                 "rank": i + 1,
-                "tied": r.swing is not None and sum(_tied(r.swing, s, scale) for s in swings) > 1,
+                "tied": r.parameter in group and size[group[r.parameter]] > 1,
             }
         )
         for i, r in enumerate(order)
