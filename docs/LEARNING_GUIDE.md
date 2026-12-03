@@ -5683,7 +5683,9 @@ When a pair collides, the engine also **snaps** the right block exactly into con
 (x_{i+1} = xᵢ + wᵢ). Otherwise a gap of −10⁻¹⁶ m, created by rounding, would leave the blocks
 very slightly inside each other. Any other gap that rounding has made a tiny bit negative is
 clamped to 0, but only within the stated allowance δ_g = 8ε(|x| + w + |v|t); anything deeper is an
-engine error and the overlap check CL-C3 fails (a test turns snapping off and watches it fail).
+engine error and the overlap check CL-C3 fails. (Snapping itself is tested differently: with it
+turned off, a test sees that the contact x_{i+1} = xᵢ + wᵢ is no longer exact to the last bit. The
+error left is within δ_g, so CL-C3 alone could not see it.)
 
 ### 24.5 The bookkeeping: four checks every run **[IB-friendly]**
 The model checks itself against conservation laws (plan D9). Each check reports
@@ -5716,7 +5718,7 @@ The digits of π appear. Galperin (2003) proved (**cited**) that the count is �
 circle, and each collision is a reflection that turns the state by 2θ around that circle until no
 more collisions can happen.
 
-The test (**tested**) computes ⌈π/θ⌉ − 1 in 50-digit decimal arithmetic (π from Machin's formula,
+The test (**tested**) computes ⌈π/θ⌉ − 1 in 60-digit decimal arithmetic (π from Machin's formula,
 arctan from its series, both independent of the engine) and requires the engine's count to match
 **exactly** for 1 : 1 up to 1 : 10⁶. At 1 : 10⁶ there are 3,141 collisions, more than the 2,000
 the page draws frame by frame, so the animation shows the even grid only and says so.

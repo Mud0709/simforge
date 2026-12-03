@@ -747,9 +747,10 @@ def test_r4_engine_round_equals_m_times_u_w(e: float) -> None:
 
 
 def test_r4_below_threshold_the_run_is_labelled_collapse() -> None:
-    # Exact model at e = 0.05: the alternating sequence never ends (cited, McNamara and Young
-    # 1992); the replay shows its first 20 events alternate with intervals and closing speeds
-    # each shrinking by a factor < 0.9 (independent evidence for the flag's rule).
+    # Exact model at e = 0.05, below 7 - 4*sqrt(3): collapse is possible for suitable starts
+    # (cited, McNamara and Young 1992); the replay shows its first 20 events alternate with
+    # intervals and closing speeds each shrinking by a factor < 0.9 (independent evidence for
+    # the flag's rule).
     ref = replay(COLLAPSE, e=0.05, max_events=20)
     assert ref.stopped_reason == "event_cap"
     assert [ev.i for ev in ref.events] == [k % 2 for k in range(20)]

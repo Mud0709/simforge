@@ -7,6 +7,7 @@
 import { memo, useMemo } from "react";
 
 import { fitTransform } from "@/lib/animation/timeline";
+import { formatSig } from "@/lib/format";
 import { AnimationPlayer, type Frame } from "./AnimationPlayer";
 
 interface Props {
@@ -131,7 +132,7 @@ function CollisionSceneView({
           })}
         </svg>
         <p className="note" data-testid="scene-caption">
-          t = {now} s (sample {k + 1} of {t.length}). Collisions so far:{" "}
+          t = {formatSig(now, 6)} s (sample {k + 1} of {t.length}). Collisions so far:{" "}
           {eventTimes.length < eventsTotal && seen === eventTimes.length
             ? `at least ${seen}`
             : seen}{" "}

@@ -406,6 +406,15 @@ describe("CollisionsLab: running", () => {
     expect(valueOf("Stopped because")).toHaveTextContent(/event cap/i);
   });
 
+  it("says 'no further collisions are computed', not that the blocks move apart", async () => {
+    // e = 0 runs end with the blocks moving together, so "move apart" would be false.
+    mockApi({ sim: withFlags({ stopped_reason: "no_more_events" }, "r-stuck") });
+    render(<CollisionsLab />);
+    await run();
+    expect(valueOf("Stopped because")).toHaveTextContent(/no further collisions are computed/);
+    expect(valueOf("Stopped because")).not.toHaveTextContent(/apart/);
+  });
+
   it("renders every note of the response, in order", async () => {
     const notes = [
       "2 collisions happened within the tolerance of the one before; their order is a convention.",
@@ -496,6 +505,15 @@ describe("CollisionsLab: the presets", () => {
     expect(field(/^Duration/)).toHaveValue("4");
     expect(screen.getByText(PRESETS[0]!.note)).toBeInTheDocument();
     expect(posts(fetchMock)).toHaveLength(0);
+  });
+
+  it("an edit after a preset removes the preset's note (it no longer describes the inputs)", async () => {
+    mockApi({ presets: PRESETS });
+    render(<CollisionsLab />);
+    await userEvent.click(await screen.findByRole("button", { name: "inelastic pair" }));
+    expect(screen.getByText(PRESETS[0]!.note)).toBeInTheDocument();
+    await userEvent.type(block(1).getByLabelText(/^Mass/), "5");
+    expect(screen.queryByText(PRESETS[0]!.note)).not.toBeInTheDocument();
   });
 
   it("a preset with a wall fills it, and a later one without a wall empties it", async () => {

@@ -1168,7 +1168,7 @@ export interface components {
       i: number;
       /**
        * Impulse
-       * @description Signed impulse on block i, in N s (+ is to the right).
+       * @description Signed impulse on block i, in N s (+ is to the right); when a stuck group comes to rest at a wall, the wall's impulse on the whole group.
        */
       impulse: number;
       /**

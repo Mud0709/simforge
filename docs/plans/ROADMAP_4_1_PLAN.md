@@ -36,7 +36,7 @@ blocks passing through each other.
   rounding does not build up over the events. After the move to an event time, the colliding
   pair is set exactly into contact (the right block is placed at xᵢ + wᵢ), and any other gap is
   clamped at 0 if it comes out within −δ_g. Here δ_g = 8ε·(|x| + w + |v|t) is a stated rounding
-  bound; anything more negative is an engine error, and SN-C3 counts it. Events within
+  bound; anything more negative is an engine error, and CL-C3 counts it. Events within
   τ = 4ε·max(t, 1) + 8ε(|x| + w)/c of each other (the time error from rounding in the gap)
   are **simultaneous**. They are resolved **one pair at a time,
   from left to right**, and all candidates are recomputed after each one. The run counts these
@@ -85,7 +85,8 @@ blocks passing through each other.
   - `t_end`, the final velocities, the total momentum P_end, the kinetic energy KE_end, the sum of
     the wall impulses, ΔKE_total and the `collapse_flag`.
   The replay rules: the counts, `stopped_reason` and the flag **exact**; the values relative
-  10⁻⁹ with an absolute floor of 10⁻⁹·(the largest |p| or KE of the recomputed run). This is an
+  10⁻⁹ with an absolute floor of 10⁻⁹·(a scale from the validated inputs, Σm·max|v₀| for momentum and ½Σm·max|v₀|² for
+  energy: upper bounds, since e ≤ 1 never adds kinetic energy). This is an
   engineering tolerance, not a proved bound: a last-bit change could reorder a near-simultaneous
   pair, and then the replay honestly says "differs".
 - **D9. Per-run checks.**
@@ -137,8 +138,8 @@ within the event-count-scaled bound.
 
 ## Slices (test-first with `tdd`)
 ### Slice 1: engine, model, presets, checks (risky: scientific core; `test-writer` with `model: opus`, main session builds, 1 `reviewer`)
-Package `backend/src/simforge/physics/collisions/` (`engine.py`, `schemas.py`, `model.py`,
-`presets.py`).
+Package `backend/src/simforge/physics/collisions/` (`engine.py`, `schemas.py`, `model.py`; the
+presets live in `schemas.py`).
 **Acceptance.** `cd backend && uv run pytest tests/physics/test_collisions_line.py -q`
 1. R1-R6 hold on asymmetric masses and widths, e and e_w ∈ {0, 0.3, 1}, with and without walls;
    the wall impulses are signed and CL-C1 passes with both walls.
@@ -150,7 +151,8 @@ Package `backend/src/simforge/physics/collisions/` (`engine.py`, `schemas.py`, `
    resolves in at most N² events at that instant.
 4. Mutants fail: (1 + e) replaced by (1 + e²) (tested at e = 0.3), mᵢ and m_{i+1} swapped in the
    impulse, a wall impulse dropped from the bookkeeping, a wall impulse's sign dropped, contact
-   snapping removed (the overlap check).
+   snapping removed (*build change:* caught by the exact contact identity x_{i+1} = xᵢ + wᵢ,
+   since the error it leaves is within δ_g and the overlap check cannot see it).
 5. The budget refuses before any work with an injected smaller limit.
 
 ### Slice 2: API, registry, golden, contract (risky: inputs and limits; `test-writer`, main session builds, `/security-review`)

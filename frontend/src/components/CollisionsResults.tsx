@@ -19,7 +19,8 @@ export const SHOWN_EVENT_ROWS = 50;
 const STOP_TEXT: Record<LineResponse["stopped_reason"], string> = {
   duration: "the run reached the duration T",
   event_cap: "the event cap was reached",
-  no_more_events: "no more collisions can happen (the blocks move apart for good)",
+  no_more_events:
+    "no pair is closing (beyond rounding) and no block is heading for a wall, so no further collisions are computed",
 };
 
 const KIND_TEXT: Record<LineResponse["events"][number]["kind"], string> = {
@@ -110,7 +111,8 @@ export function CollisionsSummary({ result: r }: Props) {
       {r.collapse_flag && (
         <p className="api-error" data-testid="collapse-label">
           Looks like inelastic collapse: the collisions crowd together faster and faster. This is a
-          heuristic label, not a proof.
+          heuristic label, not a proof. The run stops where the closing speeds fall below the
+          rounding floor, which is a limit of floating point, not a real end of the collisions.
         </p>
       )}
       <dl className="stats">

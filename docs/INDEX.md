@@ -463,7 +463,7 @@ is in `CLAUDE.md`).
 - 510-522: Product structure (proposed)
 - 523-536: Sources
 
-## `docs/LEARNING_GUIDE.md` (6017 lines)
+## `docs/LEARNING_GUIDE.md` (6019 lines)
 - 27-124: How to use this guide
   - 29-38: Difficulty labels
   - 39-80: Suggested reading order
@@ -671,19 +671,19 @@ is in `CLAUDE.md`).
   - 5505-5514: 23.9 What is proved, tested and observed
   - 5515-5527: 23.10 Checkpoint **[answer in your own words]**
   - 5528-5549: 23.11 Exercises (no solutions given)
-- 5550-5781: Part 24 — Collisions on a line: events, not time steps
+- 5550-5783: Part 24 — Collisions on a line: events, not time steps
   - 5567-5577: 24.1 Intuition: skip the boring part **[IB-friendly]**
   - 5578-5613: 24.2 When is the next collision? **[IB-friendly]**
   - 5614-5673: 24.3 The collision rule: restitution **[IB-friendly]**
-  - 5674-5687: 24.4 Floating point: anchors and snapping **[IB-friendly idea]**
-  - 5688-5701: 24.5 The bookkeeping: four checks every run **[IB-friendly]**
-  - 5702-5723: 24.6 Galperin's billiard: π from collisions **[IB-friendly, with trigonometry]**
-  - 5724-5741: 24.7 Inelastic collapse: when the collisions crowd together **[Beyond IB]**
-  - 5742-5752: 24.8 What is proved, tested and observed
-  - 5753-5762: 24.9 Checkpoint **[answer in your own words]**
-  - 5763-5781: 24.10 Exercises (no solutions given)
-- 5782-5859: Appendix — Symbol table
-- 5860-6017: Changes from the previous version of this guide
+  - 5674-5689: 24.4 Floating point: anchors and snapping **[IB-friendly idea]**
+  - 5690-5703: 24.5 The bookkeeping: four checks every run **[IB-friendly]**
+  - 5704-5725: 24.6 Galperin's billiard: π from collisions **[IB-friendly, with trigonometry]**
+  - 5726-5743: 24.7 Inelastic collapse: when the collisions crowd together **[Beyond IB]**
+  - 5744-5754: 24.8 What is proved, tested and observed
+  - 5755-5764: 24.9 Checkpoint **[answer in your own words]**
+  - 5765-5783: 24.10 Exercises (no solutions given)
+- 5784-5861: Appendix — Symbol table
+- 5862-6019: Changes from the previous version of this guide
 
 ## `docs/LEARNING_LOG.md` (348 lines)
 - 17-34: Roadmap 3.7: sensitivity analysis (DRAFT, awaiting the author)

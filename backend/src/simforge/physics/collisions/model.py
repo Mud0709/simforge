@@ -220,7 +220,7 @@ def run(request: LineRequest) -> LineComputation:
     delta_g = CHECK_FACTOR * EPS * (span + max(w) + v_max * t_end)
     c3 = _ratio_check(
         "CL-C3",
-        "No overlap: every gap stays above −δ_g",
+        "No overlap: after every event, every gap stays above −δ_g",
         [res.max_overlap],
         [delta_g],
         "The deepest overlap after any event, or the furthest contact snapping moved a block, "

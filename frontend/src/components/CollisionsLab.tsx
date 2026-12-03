@@ -64,6 +64,7 @@ export function CollisionsLab() {
 
   const load = (r: Parameters<typeof toFormValues>[0]) => {
     const f = toFormValues(r);
+    setPresetNote(null);
     setValues(f.values);
     setBlocks(f.blocks);
   };
@@ -110,15 +111,24 @@ export function CollisionsLab() {
       field={f}
       value={values[f.name] ?? ""}
       error={touched ? (fieldErrors[f.name] ?? null) : null}
-      onChange={(v) => setValues((prev) => ({ ...prev, [f.name]: v }))}
+      onChange={(v) => {
+        setPresetNote(null);
+        setValues((prev) => ({ ...prev, [f.name]: v }));
+      }}
     />
   );
 
+  // Any edit makes the preset's note out of date.
+  const editBlocks = (change: (prev: BlockRow[]) => BlockRow[]) => {
+    setPresetNote(null);
+    setBlocks(change);
+  };
+
   const setCell = (row: number, k: BlockKey, v: string) =>
-    setBlocks((prev) => prev.map((b, j) => (j === row ? { ...b, [k]: v } : b)));
+    editBlocks((prev) => prev.map((b, j) => (j === row ? { ...b, [k]: v } : b)));
 
   const addBlock = () =>
-    setBlocks((prev) => {
+    editBlocks((prev) => {
       const last = prev[prev.length - 1];
       const x0 = last ? Number(last.x0) + Number(last.width) + 1 : 0;
       return [
@@ -170,7 +180,7 @@ export function CollisionsLab() {
             {blocks.length > 1 && (
               <button
                 type="button"
-                onClick={() => setBlocks((prev) => prev.filter((_, j) => j !== row))}
+                onClick={() => editBlocks((prev) => prev.filter((_, j) => j !== row))}
               >
                 Remove block {row + 1}
               </button>
