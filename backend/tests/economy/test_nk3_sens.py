@@ -1169,3 +1169,38 @@ def test_sn_c2_flags_a_planted_faulty_refinement(
     assert checks_of(model.run(r))["SN-C2"].passed is True
     monkeypatch.setattr(model, "refine_maximum", faulty)
     assert checks_of(model.run(r))["SN-C2"].passed is False
+
+
+@pytest.mark.parametrize("perm", list(itertools.permutations(range(3))))
+def test_near_equal_swings_rank_the_same_whatever_the_input_order(perm: tuple[int, ...]) -> None:
+    # Swings s, s(1 + 0.8e-12), s(1 + 1.6e-12): neighbours are within TIE = 1e-12 relative but
+    # the ends are not, so a pairwise comparator is not transitive. Plan D4: tied rows keep the
+    # fixed parameter order, so all three form one tied group in the order a, kappa, phi_pi,
+    # whatever order they arrive in (the β row, swing 0, comes last and is not tied).
+    from simforge.economy.nk3_sens.schemas import TornadoRow
+
+    s = 0.5
+    swings = {"a": s, "kappa": s * (1 + 0.8e-12), "phi_pi": s * (1 + 1.6e-12), "beta": 0.0}
+
+    def row(p: str) -> TornadoRow:
+        return TornadoRow(
+            parameter=p,  # type: ignore[arg-type]
+            base_parameter_value=1.0,
+            low_parameter_value=0.9,
+            high_parameter_value=1.1,
+            low_clamped=False,
+            high_clamped=False,
+            low=0.0,
+            high=swings[p],
+            low_reason=None,
+            high_reason=None,
+            swing=swings[p],
+            rank=0,
+            tied=False,
+            note=None,
+        )
+
+    three = ["a", "kappa", "phi_pi"]
+    ranked = model._ranked([row(three[i]) for i in perm] + [row("beta")], scale=1.0)
+    assert [r.parameter for r in ranked] == ["a", "kappa", "phi_pi", "beta"]
+    assert [r.tied for r in ranked] == [True, True, True, False]

@@ -42,7 +42,7 @@ Each lists the options, the **choice** in bold, and the reason.
   with its reason if unstable or undefined; `swing = |high − low|`. Stored and returned **keyed
   by parameter** (a, κ, φ_π, φ_x, β); the display order is computed: a row with a `null` side
   first, labelled "leaves the stable or defined region within ±δ" (the largest sensitivity of
-  all); then by swing, largest first; swings equal to 10⁻¹² relative (with an absolute floor of 10⁻¹² times the base value, so rounding-level swings tie) are **tied** and keep the
+  all); then by swing, largest first; swings equal to 10⁻¹² relative (with an absolute floor of 10⁻¹² times the base value, so rounding-level swings tie; grouped by chaining neighbours in sorted order, so the grouping is transitive) are **tied** and keep the
   fixed order, marked "tied". Row notes: φ_x = 0 at the base ("base value 0: a relative change
   moves nothing"); low and high on the same side of the base ("the outcome turns between them:
   the swing understates the change"). κ and φ_π enter x and ρ(A) only through `c = κaφ_π`

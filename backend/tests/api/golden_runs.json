@@ -932,7 +932,7 @@
   },
   "model_id": "economy.nk3.sensitivity",
   "model_version": "1.0.0",
-  "output_digest": "9c994ba1d92dba99de4f0313c25237357da51b359439578933507416e633d193",
+  "output_digest": "4b11c2857758b53c38f4df7f8d3f3d89145ce7ef2262f8e60d180a3235a2bc9a",
   "summary": {
    "base_value": 0.00019047259747423628,
    "interior_peaks": 1,
