@@ -14,6 +14,7 @@ from typing import Annotated, Any
 from pydantic import Discriminator, Field, Tag
 
 from simforge.api.rerun import DatasetSupply, prepare_rerun
+from simforge.api.routes.collisions import LINE
 from simforge.api.routes.economy import (
     AD_AS,
     IRF,
@@ -48,6 +49,7 @@ from simforge.economy.nk3_schools.schemas import SchoolsResponse
 from simforge.economy.nk3_sens.schemas import SensitivityResponse
 from simforge.economy.solow.schemas import SolowResponse
 from simforge.persistence.experiments import ExperimentRecord, ExperimentRepository
+from simforge.physics.collisions.schemas import LineResponse
 from simforge.physics.oscillator.integrator_schemas import OscillatorIntegratorResponse
 from simforge.physics.oscillator.resonance_sweep_schemas import ResonanceSweepResponse
 from simforge.physics.oscillator.schemas import OscillatorResponse
@@ -87,7 +89,8 @@ ModelResponse = Annotated[
     | Annotated[ImpulseResponse, Tag(IRF.info.id)]
     | Annotated[SchoolsResponse, Tag(SCHOOLS.info.id)]
     | Annotated[MonteCarloResponse, Tag(MONTE_CARLO.info.id)]
-    | Annotated[SensitivityResponse, Tag(SENSITIVITY.info.id)],
+    | Annotated[SensitivityResponse, Tag(SENSITIVITY.info.id)]
+    | Annotated[LineResponse, Tag(LINE.info.id)],
     Discriminator(_model_id),
 ]
 

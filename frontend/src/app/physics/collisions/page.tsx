@@ -1,0 +1,24 @@
+import type { Metadata } from "next";
+
+import { CollisionsLab } from "@/components/CollisionsLab";
+
+export const metadata: Metadata = { title: "Collisions on a line" };
+
+export default function CollisionsPage() {
+  return (
+    <>
+      <header className="page-header">
+        <p className="eyebrow">Physics Lab</p>
+        <h1>Collisions on a line</h1>
+        <p>
+          Up to four blocks slide on a frictionless line, with optional walls. Between collisions
+          each block moves at a constant velocity, so the motion is exact; each collision time is
+          found from the gap and the closing speed, with no time step. The coefficient of
+          restitution <i>e</i> sets how much kinetic energy a collision keeps, and every run checks
+          that momentum and energy balance.
+        </p>
+      </header>
+      <CollisionsLab />
+    </>
+  );
+}

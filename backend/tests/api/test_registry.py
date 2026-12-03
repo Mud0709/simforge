@@ -213,6 +213,26 @@ CASES: list[tuple[str, str, dict[str, Any], bytes | None]] = [
         },
         None,
     ),
+    (  # roadmap 4.1: three blocks of unequal mass between two walls, inelastic between blocks
+        # and slightly inelastic at the walls; values used by no other test
+        "physics.collisions.line",
+        "/api/v1/physics/collisions/line/simulate",
+        {
+            "blocks": [
+                {"mass": 1.7, "width": 0.6, "x0": -2.3, "v0": 2.9},
+                {"mass": 0.45, "width": 0.35, "x0": 0.4, "v0": -0.7},
+                {"mass": 3.1, "width": 0.9, "x0": 2.2, "v0": -1.6},
+            ],
+            "left_wall": -4.1,
+            "right_wall": 5.3,
+            "restitution": 0.83,
+            "wall_restitution": 0.97,
+            "duration": 7.5,
+            "max_events": 300,
+            "n_samples": 57,
+        },
+        None,
+    ),
 ]
 
 

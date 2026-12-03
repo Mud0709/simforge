@@ -16,7 +16,8 @@ methods workbench: symplectic steppers, the shadow energy and event location. Pa
 simulated resonance curve: the lock-in, the settle time, the power balance and the shared sweep
 driver. Part 23 covers the animation: why it shows computed samples rather than motion,
 sample-and-hold, the anchored clock, aliasing and the stroboscope, equal aspect and reduced
-motion. Every line number points at the code as it is
+motion. Part 24 covers collisions on a line: an event-driven engine, restitution and impulse,
+the momentum and energy bookkeeping, Galperin's π and inelastic collapse. Every line number points at the code as it is
 on the branch that contains this version of the guide, and a script checks every quoted
 code excerpt against the real files. Every number in the worked examples was computed by
 running the code or a short script; none is from memory.
@@ -72,6 +73,8 @@ Don't read straight through in one sitting. Each stage depends on the one before
 16. **The animation:** Part 23. It needs Part 2 (the projectile), Part 20 (the period of an
     oscillator) and 1.7 (floating point). Nothing in it is Beyond IB; 23.5 (aliasing) is the
     idea to take your time over.
+17. **Collisions:** Part 24. It needs Part 1, 1.7 (floating point), Part 20 (energy) and Part 23
+    (samples). 24.1-24.6 are IB Physics A.2; 24.7 is Beyond IB.
 
 If something feels hard, that's a signal to go back one stage, not to push forward.
 
@@ -100,6 +103,7 @@ If something feels hard, that's a signal to go back one stage, not to push forwa
 - [Part 21 — The methods workbench: symplectic steppers, shadow energy and event location](#part-21--the-methods-workbench-symplectic-steppers-shadow-energy-and-event-location)
 - [Part 22 — Measuring a resonance curve: lock-in, settle time, power balance and the sweep driver](#part-22--measuring-a-resonance-curve-lock-in-settle-time-power-balance-and-the-sweep-driver)
 - [Part 23 — Animation: showing samples, not motion](#part-23--animation-showing-samples-not-motion)
+- [Part 24 — Collisions on a line: events, not time steps](#part-24--collisions-on-a-line-events-not-time-steps)
 - [Appendix — Symbol table](#appendix--symbol-table)
 
 ### ⚠️ Four name clashes to know before reading code
@@ -2035,7 +2039,7 @@ what's allowed.
 
 ### [2] Sending it: `frontend/src/lib/api/client.ts:87-117`
 
-<!-- src: frontend/src/lib/api/client.ts:126-141 -->
+<!-- src: frontend/src/lib/api/client.ts:134-149 -->
 ```ts
 async function request<T>(path: string, init?: RequestInit): Promise<T> {
   let res: Response;
@@ -3055,7 +3059,7 @@ That is exactly what `POST /experiments/{id}/outputs` does. The log never stored
 (ARCHITECTURE decision 5: a projectile run has thousands of numbers, its inputs a dozen), so
 the curves of a stored run exist only after computing it again:
 
-<!-- src: backend/src/simforge/api/outputs.py:115-127 -->
+<!-- src: backend/src/simforge/api/outputs.py:118-130 -->
 ```python
 async def recompute_outputs(
     record: ExperimentRecord, body: RecomputeRequest, repo: ExperimentRepository
@@ -3193,7 +3197,7 @@ For each summary value, with reference value `a` and new value `b`, the table sh
 - the **change** `b − a`, in the value's own units;
 - the **relative change** `(b − a) / |a|`, as a percentage.
 
-<!-- src: frontend/src/lib/reference/compare.ts:375-393 -->
+<!-- src: frontend/src/lib/reference/compare.ts:405-423 -->
 ```ts
 export function summaryDiff(reference: ModelResponse, current: ModelResponse): SummaryRow[] {
   const [a, b] = [summaryFields(reference), summaryFields(current)];
@@ -5543,6 +5547,238 @@ picture is SVG, so each position is an attribute a test can read and a screen re
 - **E23.8** (stretch) The plan chose not to let the forms set `N`. List one thing that would get
   better and one that would get worse if it did, in the animation and in what is stored.
 
+## Part 24 — Collisions on a line: events, not time steps
+
+**Code:** `backend/src/simforge/physics/collisions/` (`engine.py`, `model.py`, `schemas.py`), the
+route `api/routes/collisions.py`, and the page `/physics/collisions` (`CollisionsLab.tsx`,
+`CollisionsResults.tsx`, `animation/CollisionScene.tsx`). Roadmap 4.1; plan and decisions D1-D9:
+`docs/plans/ROADMAP_4_1_PLAN.md`.
+**Read after:** Part 1 (vectors and units), 1.7 (floating point), Part 20 (energy) and Part 23
+(samples, not motion).
+
+**Labels** used throughout: **proved** (algebra you can redo), **tested** (a test against an
+independent reference), **observed** (measured on one machine) and **cited** (a published result
+this project does not re-prove).
+**IB level:** 24.1-24.5 are IB Physics A.2 (momentum, impulse, collisions; 1-D is SL). 24.6 is
+a famous puzzle you can follow with IB trigonometry. 24.7 (inelastic collapse) uses a 2 × 2
+matrix and its eigenvalues, which is Beyond IB (IB AA HL meets matrices only in some courses); the
+idea is still worth reading.
+
+### 24.1 Intuition: skip the boring part **[IB-friendly]**
+Every earlier Physics model stepped through time: work out the forces, move a little, repeat
+(Parts 4 and 21). Blocks on a frictionless line have **no forces between collisions**, so each
+block moves at a constant velocity: x(t) = x₀ + vt, a straight line on a position-time graph. Nothing
+interesting happens until two blocks touch.
+
+So the engine does not take time steps at all. It asks one question, again and again: **which
+collision happens next, and when?** It jumps straight to that instant, applies the collision rule,
+and asks again. This is called an **event-driven** simulation. Between events the motion is exact,
+so there is no truncation error to fit or shrink, unlike Parts 5 and 21.
+
+### 24.2 When is the next collision? **[IB-friendly]**
+On a line only **neighbours** can touch: block 1 cannot reach block 3 without first hitting
+block 2. With N ≤ 4 blocks there are at most 5 candidates: the 3 adjacent pairs, and the outer
+blocks with their walls.
+
+For a pair (i, i+1), take
+- the **gap** g = x_{i+1} − (xᵢ + wᵢ) (left edge of the right block minus right edge of the left one);
+- the **closing speed** c = vᵢ − v_{i+1} (how fast the gap shrinks).
+
+If c > 0 they approach and meet after a time g/c; if c ≤ 0 they never meet (on their own).
+
+**Worked example (the page's default run).** Block 1: m = 1 kg, w = 1 m, left edge at 0, v = +1 m/s.
+Block 2: m = 3 kg, w = 1 m, left edge at 3 m, v = −1 m/s. Gap g = 3 − (0 + 1) = 2 m; closing speed
+c = 1 − (−1) = 2 m/s; so they meet at t = 2/2 = **1 s**.
+
+<!-- src: backend/src/simforge/physics/collisions/engine.py:150-155 -->
+```python
+        for i in range(n - 1):
+            c = v[i] - v[i + 1]
+            # approaching by more than rounding in this pair's own speeds (review fix)
+            if c > 4.0 * EPS * max(abs(v[i]), abs(v[i + 1])):
+                g = pos(i + 1, t) - (pos(i, t) + w[i])
+                cands.append((t + max(g, 0.0) / c, i, "pair", i, c))
+```
+
+Two details from 1.7 (floating point):
+- The test `c > 4ε × max(|vᵢ|, |v_{i+1}|)`: two blocks whose velocities differ only in the last
+  bit are not "approaching"; without it, rounding could invent a collision ages away. It uses the
+  pair's **own** speeds, so a slow pair is not ignored just because some other block is fast (a
+  review found that bug).
+- `max(g, 0.0)`: a gap that rounding has made slightly negative is treated as touching now.
+
+After each event **all** candidates are recomputed (at most 5, so it is cheap). Bigger engines keep
+a queue of future events and must throw away events that have gone stale; with so few candidates,
+SimForge never keeps one, so nothing can go stale (plan D1).
+
+### 24.3 The collision rule: restitution **[IB-friendly]**
+IB uses two ideas for a collision of masses m₁, m₂ with velocities u₁, u₂ before and v₁, v₂ after:
+1. **Momentum is conserved** (no outside force during the instant of contact):
+   m₁u₁ + m₂u₂ = m₁v₁ + m₂v₂.
+2. **Newton's experimental law** with the coefficient of restitution e:
+   v₂ − v₁ = e(u₁ − u₂). e = 1 is elastic (they separate as fast as they closed), e = 0 means they
+   move off together.
+
+Solving the two equations (do it: substitute v₂ from the second into the first) gives the code's
+**stable form**. With the reduced mass μ = m₁m₂/(m₁ + m₂) and the closing speed c = u₁ − u₂:
+
+  J = (1 + e)μc,  v₁ = u₁ − J/m₁,  v₂ = u₂ + J/m₂.
+
+J is the **impulse** (N s): the change of momentum each block receives, equal and opposite. The
+event also records its ΔKE from the formula below, not by subtracting kinetic energies, so the
+bookkeeping check (24.5) compares two different routes.
+
+<!-- src: backend/src/simforge/physics/collisions/engine.py:228-233 -->
+```python
+                mu = m[i] * m[i + 1] / (m[i] + m[i + 1])
+                j_ = (1.0 + e) * mu * c
+                dke = -0.5 * mu * (1.0 - e * e) * c * c  # plan R1
+                v[i] -= j_ / m[i]
+                v[i + 1] += j_ / m[i + 1]
+                impulse = -j_
+```
+
+The event table stores the impulse **on block i**, signed (+ is to the right), so a pair's impulse
+is −J: block i is pushed left.
+
+**Worked example, continued** (e = 1). μ = 1 × 3/4 = 0.75 kg, c = 2 m/s, J = 2 × 0.75 × 2 = 3 N s.
+v₁ = 1 − 3/1 = −2 m/s and v₂ = −1 + 3/3 = 0. Check: momentum before 1 − 3 = −2, after −2 + 0 = −2 ✓;
+kinetic energy before ½(1)(1)² + ½(3)(1)² = 2 J, after ½(1)(2)² + 0 = 2 J ✓ (elastic).
+
+**Energy lost** (proved, plan R1). Expanding KE after minus KE before gives
+
+  ΔKE = −½μ(1 − e²)c².
+
+It is zero for e = 1 and largest for e = 0. **Example (the `inelastic_pair` preset):** m₁ = 2 kg at
++3 m/s, m₂ = 1 kg at −1 m/s, e = 0.5. μ = 2/3 kg, c = 4 m/s, so ΔKE = −½ × (2/3) × 0.75 × 16 = **−4 J**.
+Check by hand: J = 1.5 × (2/3) × 4 = 4 N s, so v₁ = 3 − 2 = 1 m/s, v₂ = −1 + 4 = 3 m/s; KE goes from
+9 + 0.5 = 9.5 J to 1 + 4.5 = 5.5 J, a change of −4 J ✓.
+
+**Walls** are infinitely heavy, so a block bouncing off one keeps no momentum bookkeeping of its own:
+v′ = −e_w v. The wall gives an impulse (1 + e_w)m|v|, + at the left wall, − at the right. This is
+the **only** way the total momentum can change.
+
+**Two modelling rules** (stated on the page as assumptions, not physics):
+- **Simultaneous collisions** (two pairs touching at the same instant, as in Newton's cradle) are
+  resolved one pair at a time, from left to right. Real three-body contact depends on how the
+  blocks deform, which this model does not include; that is why a start with touching blocks is
+  refused and the cradle preset has small gaps.
+- **e = 0 with touching neighbours:** one sticking collision makes the pair move together, and a
+  touching neighbour still closing on them would then collide again at once, without end. The
+  engine takes the limit of that cascade: the whole touching cluster takes one common velocity
+  (total momentum over total mass) in one event. A stuck group driven into a **wall** is the same
+  idea: bounce, re-stick, bounce, ... shrinks its speed each round by r = (M − (1 + e_w)m_wall)/M,
+  so when r ≥ 0 the limit is rest, taken in one event. (Try it: 1 kg at the wall, 3 kg stuck to
+  it, e_w = 1 gives r = 0.5.)
+
+### 24.4 Floating point: anchors and snapping **[IB-friendly idea]**
+Two ways to store positions:
+- **Step forward** at every event: x ← x + v·Δt. Each step adds a rounding error, and after 3,000
+  events they have added up.
+- **Anchor:** keep (x_k, t_k, v) from the block's last event and compute x(t) = x_k + v(t − t_k)
+  only when needed. Each position has the rounding of **one** formula, however many events there
+  were. SimForge does this (plan D3).
+
+When a pair collides, the engine also **snaps** the right block exactly into contact
+(x_{i+1} = xᵢ + wᵢ). Otherwise a gap of −10⁻¹⁶ m, created by rounding, would leave the blocks
+very slightly inside each other. Any other gap that rounding has made a tiny bit negative is
+clamped to 0, but only within the stated allowance δ_g = 8ε(|x| + w + |v|t); anything deeper is an
+engine error and the overlap check CL-C3 fails. (Snapping itself is tested differently: with it
+turned off, a test sees that the contact x_{i+1} = xᵢ + wᵢ is no longer exact to the last bit. The
+error left is within δ_g, so CL-C3 alone could not see it.)
+
+### 24.5 The bookkeeping: four checks every run **[IB-friendly]**
+The model checks itself against conservation laws (plan D9). Each check reports
+(measured error) / (allowed error), and passes at or below 1.
+| Check | The law | Why it holds |
+|---|---|---|
+| CL-C1 | P_end − P₀ = Σ wall impulses | collisions between blocks conserve momentum; only walls change it |
+| CL-C2 | KE_end − KE₀ = Σ ΔKE of the events | each event's ΔKE comes from its formula (24.3), a second route to the same total |
+| CL-C3 | no gap below −δ_g after any event | snapping and anchors (24.4) |
+| CL-C4 | total momentum unchanged at each block-block event | the centre of mass keeps its velocity |
+
+The allowance is 8ε × (number of events + 1) × the scale of the quantity: an **engineering**
+bound, a generous constant, not a proof. These checks are not the tests: they run on **your**
+inputs, every time. The tests compare against independent references (24.8).
+
+### 24.6 Galperin's billiard: π from collisions **[IB-friendly, with trigonometry]**
+A light block m₁ rests between a wall and a heavy block m₂ = 100ⁿ m₁ sliding towards it. Every
+collision is elastic. Count **all** collisions, wall bounces included:
+
+| m₂ : m₁ | collisions |
+|---|---|
+| 1 : 1 | 3 |
+| 100 : 1 | 31 |
+| 10⁴ : 1 | 314 |
+| 10⁶ : 1 | 3,141 |
+
+The digits of π appear. Galperin (2003) proved (**cited**) that the count is ⌈π/θ⌉ − 1 with
+θ = arctan√(m₁/m₂). For 100 : 1, θ = arctan(0.1) ≈ 0.09967 rad, π/θ ≈ 31.52, so the count is
+32 − 1 = 31. The idea behind it: in the scaled velocities (√m₁ v₁, √m₂ v₂) the kinetic energy is a
+circle, and each collision is a reflection that turns the state by 2θ around that circle until no
+more collisions can happen.
+
+The test (**tested**) computes ⌈π/θ⌉ − 1 in 60-digit decimal arithmetic (π from Machin's formula,
+arctan from its series, both independent of the engine) and requires the engine's count to match
+**exactly** for 1 : 1 up to 1 : 10⁶. At 1 : 10⁶ there are 3,141 collisions, more than the 2,000
+the page draws frame by frame, so the animation shows the even grid only and says so.
+
+### 24.7 Inelastic collapse: when the collisions crowd together **[Beyond IB]**
+Three equal blocks, small e, colliding (1,2), (2,3), (1,2), ... Write u = v₁ − v₂ and w = v₂ − v₃ and
+k = (1 + e)/2. One collision (1,2) maps (u, w) to (−eu, w + ku); a (2,3) collision maps it to
+(u + kw, −ew). One round of both is the matrix
+
+  M = [[k² − e, k], [−ek, −e]],  with det M = e² and tr M = k² − 2e.
+
+Its eigenvalues are real when tr² ≥ 4 det, which simplifies to e² − 14e + 1 ≥ 0, that is
+**e ≤ 7 − 4√3 ≈ 0.0718** (**proved**: redo the algebra). McNamara and Young (1992) showed
+(**cited**) that below this threshold infinitely many collisions can happen in a **finite** time:
+the gaps and speeds shrink geometrically, like Zeno's paradox.
+
+A computer cannot show infinity. The `three_body_collapse` preset (e = 0.05) shows the intervals
+shrinking until floating point runs out, and the engine raises a **heuristic** label "looks like
+inelastic collapse" when, in a run that loses energy, 10 events in a row fall at one instant or 10
+intervals and closing speeds in a row each shrink by more than 10 %. It is a label, not a proof;
+a test checks it appears at e = 0.05 and not at e = 0.1, and never on an elastic run.
+
+### 24.8 What is proved, tested and observed
+| Claim | Label |
+|---|---|
+| The pair rule conserves momentum, reverses the closing speed with factor e, ΔKE = −½μ(1 − e²)c² | **proved** (R1), **tested** on asymmetric masses for e ∈ {0, 0.3, 1} |
+| Equal masses with e = 1 exchange velocities; the cradle passes the velocity along | **tested** (R2) |
+| Galperin's counts for 1 : 1 to 1 : 10⁶ | **cited** formula, **tested** exactly |
+| Collapse threshold 7 − 4√3 for the alternating map | **proved** (algebra), collapse itself **cited** |
+| Mutants (1 + e²), swapped masses, a dropped or unsigned wall impulse, no snapping each fail a test | **tested** |
+| The checks' allowances (8ε × events × scale) | **engineering choice**, stated |
+| The collapse label | **heuristic**, labelled on the page |
+
+### 24.9 Checkpoint **[answer in your own words]**
+1. Why does this model need no time step, and what does it compute instead?
+2. Why can only neighbouring blocks collide on a line, and how many candidates are there for 4
+   blocks and two walls?
+3. Write Newton's experimental law and say what e = 1 and e = 0 mean.
+4. Why does storing an anchor (x_k, t_k, v) keep positions more accurate than adding v·Δt at
+   every event?
+5. Which check would catch a wall impulse recorded with the wrong sign, and why?
+6. Is "the collapse label proves inelastic collapse" proved, tested, observed or none of these?
+
+### 24.10 Exercises (no solutions given)
+- **E24.1** Two blocks: m₁ = 2 kg, w₁ = 0.5 m at x = 0 with v = 4 m/s; m₂ = 6 kg at x = 3 m at rest;
+  e = 1. When do they collide, and what are the velocities after? Check momentum and KE.
+- **E24.2** Repeat E24.1 with e = 0.5 and e = 0. Compute ΔKE from −½μ(1 − e²)c² and by subtracting the
+  kinetic energies. Then run both on the page and compare with the event table.
+- **E24.3** Derive J = (1 + e)μc from the two IB equations. Why is the code's form "stable" when one
+  mass is 10⁶ times the other? (Hint: what happens to (m₁ − em₂)/(m₁ + m₂) when the numbers are far apart?)
+- **E24.4** A block at 2 m/s bounces between two walls 5 m apart (its width 1 m) with e_w = 0.8.
+  Write the times of the first three bounces and the impulse at each. Does the run ever stop?
+- **E24.5** Using ⌈π/θ⌉ − 1, predict the count for a mass ratio of 16 : 1. Run it on the page with
+  your own blocks (not a preset) and compare.
+- **E24.6** For e = 0.05, compute k, the trace and the determinant of M, and decide whether its
+  eigenvalues are real.
+- **E24.7** (stretch) Newton's cradle with gaps passes the velocity along. Predict what happens if
+  the first block is twice as heavy as the rest, then check on the page. Which assumption from
+  24.3 matters if you close the gaps?
+
 ---
 
 ## Appendix — Symbol table
@@ -5615,13 +5851,25 @@ picture is SVG, so each position is an attribute a test can read and a screen re
 | `r` (Part 23) | playback rate: model seconds per wall second. Not a position vector `r` | — | `rate` |
 | `S` (Part 23) | displayed samples per oscillation period, `min((N − 1)/cycles, f·T/r)`; warns below 8 | — | `displayedSamplesPerPeriod` |
 | `f_frame` (Part 23) | assumed nominal screen frame rate (60 Hz). Not the drive frequency | Hz | `F_FRAME`, `fFrame` |
+| `e`, `e_w` (Part 24) | coefficients of restitution between blocks and at the walls. Not Euler's number | — | `restitution`, `wall_restitution` |
+| `μ` (Part 24) | reduced mass `m₁m₂/(m₁ + m₂)` | kg | `mu` |
+| `J` (Part 24) | impulse of a collision, `(1 + e)μc` | N s | `impulse` (signed, on block i) |
+| `g`, `c` (Part 24) | gap between neighbours; closing speed `vᵢ − v_{i+1}`. Not gravity, not the drag constant | m, m/s | `g`, `c` |
 | `u` (Part 19) | estimated accuracy of the best angle, `2√(ε_R/K)` (an estimate, not a bound). Not Part 3's `u = k·t`! | degrees | `best_angle_uncertainty_deg` |
 
 ---
 
 ## Changes from the previous version of this guide
 
-**This version (roadmap 2.6, animation):**
+**This version (roadmap 4.1, collisions on a line):**
+- **Added Part 24:** events instead of time steps; the next-collision time from the gap and the
+  closing speed; restitution, impulse and ΔKE = −½μ(1 − e²)c² with worked examples; walls; the
+  simultaneous and e = 0 modelling rules; anchors and contact snapping; the four bookkeeping checks;
+  Galperin's π; the inelastic-collapse threshold 7 − 4√3; two checked excerpts from `engine.py`,
+  checkpoint and exercises E24.1-E24.7.
+- **Added** Part 24 to the header, the reading order (stage 17), the contents and the symbol table.
+
+**The previous version (roadmap 2.6, animation):**
 - **Added Part 23:** a film is a list of photographs (samples, not motion); where the samples come
   from; sample-and-hold and its binary search; the anchored clock (no drift, exact end); aliasing
   and the stroboscope with the under-resolved-motion warning `S = min((N − 1)/cycles, f·T/r)`

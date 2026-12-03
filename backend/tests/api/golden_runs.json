@@ -973,5 +973,62 @@
    },
    "undefined_points": 7
   }
+ },
+ {
+  "environment": {
+   "cpu": "Intel(R) Xeon(R) Processor @ 2.10GHz",
+   "numpy_version": "2.5.4",
+   "platform": "linux-x86_64",
+   "scipy_version": "1.18.1"
+  },
+  "inputs": {
+   "blocks": [
+    {
+     "mass": 1.7,
+     "v0": 2.9,
+     "width": 0.6,
+     "x0": -2.3
+    },
+    {
+     "mass": 0.45,
+     "v0": -0.7,
+     "width": 0.35,
+     "x0": 0.4
+    },
+    {
+     "mass": 3.1,
+     "v0": -1.6,
+     "width": 0.9,
+     "x0": 2.2
+    }
+   ],
+   "duration": 7.5,
+   "left_wall": -4.1,
+   "max_events": 300,
+   "n_samples": 57,
+   "restitution": 0.83,
+   "right_wall": 5.3,
+   "wall_restitution": 0.97
+  },
+  "model_id": "physics.collisions.line",
+  "model_version": "1.0.0",
+  "output_digest": "1b70d9b50611a9e6a4241714ecd49832f74b947edfc6910d915b4131f9ce18ce",
+  "summary": {
+   "collapse_flag": false,
+   "dke_total": -9.724351485078662,
+   "events_total": 11,
+   "ke_end": 1.5023985149213421,
+   "p_end": 0.15116534162096462,
+   "simultaneous_events": 0,
+   "stopped_reason": "duration",
+   "t_end": 7.5,
+   "v_end": [
+    -0.5265456204200369,
+    -1.7832187249693936,
+    0.5963681685713724
+   ],
+   "wall_events": 2,
+   "wall_impulse_total": 0.4961653416209657
+  }
  }
 ]

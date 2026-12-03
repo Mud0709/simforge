@@ -20,6 +20,14 @@ const MODULES: readonly LabCard[] = [
       "the exact solution.",
   },
   {
+    name: "Collisions",
+    href: "/physics/collisions",
+    status: "Collisions on a line available",
+    description:
+      "Blocks on a line with walls and a coefficient of restitution: exact motion between " +
+      "collisions, with momentum and energy bookkeeping.",
+  },
+  {
     name: "Economy Lab",
     href: "/economy/solow",
     status: "Solow growth model available",

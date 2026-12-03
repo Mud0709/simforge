@@ -128,6 +128,20 @@ export function inputFields(r: ModelResponse): Fields {
       seed: r.seed,
     });
   }
+  if (isModelResponse(r, "physics.collisions.line")) {
+    // As inputs= in backend/.../routes/collisions.py (LINE): the request without
+    // save_experiment. The block list is kept whole, as `flatten` keeps lists.
+    return flatten({
+      blocks: r.blocks.map((b) => ({ mass: b.mass, width: b.width, x0: b.x0, v0: b.v0 })),
+      left_wall: r.left_wall ?? null,
+      right_wall: r.right_wall ?? null,
+      restitution: r.restitution,
+      wall_restitution: r.wall_restitution,
+      duration: r.duration,
+      max_events: r.max_events,
+      n_samples: r.n_samples,
+    });
+  }
   if (isModelResponse(r, "economy.nk3.sensitivity")) {
     // As inputs= in backend/.../routes/economy.py (SENSITIVITY): the request without
     // save_experiment.
@@ -298,6 +312,22 @@ export function summaryFields(r: ModelResponse): Fields {
   if (isModelResponse(r, "economy.nk3.monte_carlo")) {
     // As summary= in backend/.../routes/economy.py (MONTE_CARLO), as stored.
     return flatten({ ...r.summary });
+  }
+  if (isModelResponse(r, "physics.collisions.line")) {
+    // As summary= in backend/.../physics/collisions/model.py (run), rebuilt from the response.
+    return flatten({
+      events_total: r.events_total,
+      wall_events: r.wall_events,
+      simultaneous_events: r.simultaneous_events,
+      stopped_reason: r.stopped_reason,
+      t_end: r.t_end,
+      v_end: r.v_end,
+      p_end: r.p_end,
+      ke_end: r.ke_end,
+      wall_impulse_total: r.wall_impulse_total,
+      dke_total: r.dke_total,
+      collapse_flag: r.collapse_flag,
+    });
   }
   if (isModelResponse(r, "economy.nk3.sensitivity")) {
     // As summary= in backend/.../routes/economy.py (SENSITIVITY), as stored.

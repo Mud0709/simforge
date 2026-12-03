@@ -422,6 +422,57 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  "/api/v1/physics/collisions/line/info": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Collisions Line Info */
+    get: operations["collisions_line_info_api_v1_physics_collisions_line_info_get"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/physics/collisions/line/presets": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Collisions Line Presets */
+    get: operations["collisions_line_presets_api_v1_physics_collisions_line_presets_get"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/physics/collisions/line/simulate": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** Simulate Collisions Line */
+    post: operations["simulate_collisions_line_api_v1_physics_collisions_line_simulate_post"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   "/api/v1/physics/oscillator/integrators": {
     parameters: {
       query?: never;
@@ -853,6 +904,29 @@ export interface components {
       /** Statement */
       statement: string;
     };
+    /** Block */
+    Block: {
+      /**
+       * Mass
+       * @description Mass m in kg.
+       */
+      mass: number;
+      /**
+       * V0
+       * @description Velocity at t = 0, in m/s (+ is to the right).
+       */
+      v0: number;
+      /**
+       * Width
+       * @description Width w in m.
+       */
+      width: number;
+      /**
+       * X0
+       * @description Position of the left edge at t = 0, in m.
+       */
+      x0: number;
+    };
     /** CategoricalSummary */
     CategoricalSummary: {
       /** Count */
@@ -1079,6 +1153,40 @@ export interface components {
        * @description |numerical - analytical| / |analytical|; null when the reference is 0.
        */
       relative: number | null;
+    };
+    /** EventRow */
+    EventRow: {
+      /**
+       * Dke
+       * @description Change in kinetic energy from the event's formula, in J (≤ 0).
+       */
+      dke: number;
+      /**
+       * I
+       * @description The left block of a pair, or the block at the wall (from 0).
+       */
+      i: number;
+      /**
+       * Impulse
+       * @description Signed impulse on block i, in N s (+ is to the right); when a stuck group comes to rest at a wall, the wall's impulse on the whole group.
+       */
+      impulse: number;
+      /**
+       * Kind
+       * @enum {string}
+       */
+      kind: "pair" | "left_wall" | "right_wall";
+      /**
+       * Momentum
+       * @description Total momentum after the event, in kg m/s.
+       */
+      momentum: number;
+      /** Simultaneous */
+      simultaneous: boolean;
+      /** T */
+      t: number;
+      /** V After */
+      v_after: number[];
     };
     /**
      * EventRun
@@ -1539,6 +1647,130 @@ export interface components {
       number: number;
       /** Text */
       text: number;
+    };
+    /** LineRequest */
+    LineRequest: {
+      /**
+       * Blocks
+       * @description 1-4 blocks, ordered left to right, not touching.
+       */
+      blocks?: components["schemas"]["Block"][];
+      /**
+       * Duration
+       * @description Run length T in s.
+       * @default 10
+       */
+      duration?: number;
+      /**
+       * Left Wall
+       * @description Position of a wall on the left, in m.
+       */
+      left_wall?: number | null;
+      /**
+       * Max Events
+       * @description The run stops at this many.
+       * @default 1000
+       */
+      max_events?: number;
+      /**
+       * N Samples
+       * @description Evenly spaced sample times.
+       * @default 401
+       */
+      n_samples?: number;
+      /**
+       * Restitution
+       * @description e between blocks: 1 elastic, 0 they stick.
+       * @default 1
+       */
+      restitution?: number;
+      /**
+       * Right Wall
+       * @description Position of a wall on the right, in m.
+       */
+      right_wall?: number | null;
+      /**
+       * Save Experiment
+       * @default true
+       */
+      save_experiment?: boolean;
+      /**
+       * Wall Restitution
+       * @description e at the walls.
+       * @default 1
+       */
+      wall_restitution?: number;
+    };
+    /** LineResponse */
+    LineResponse: {
+      /** Assumptions */
+      assumptions: components["schemas"]["Assumption"][];
+      /** Blocks */
+      blocks: components["schemas"]["Block"][];
+      /** Checks */
+      checks: components["schemas"]["ValidationCheck"][];
+      /** Collapse Flag */
+      collapse_flag: boolean;
+      /** Dke Total */
+      dke_total: number;
+      /** Duration */
+      duration: number;
+      /**
+       * Events
+       * @description The first rows of the event table.
+       */
+      events: components["schemas"]["EventRow"][];
+      /** Events Total */
+      events_total: number;
+      /** Frames Skip Collisions */
+      frames_skip_collisions: boolean;
+      /** Ke0 */
+      ke0: number;
+      /** Ke End */
+      ke_end: number;
+      /** Left Wall */
+      left_wall: number | null;
+      /** Max Events */
+      max_events: number;
+      metadata: components["schemas"]["RunMetadata"];
+      model: components["schemas"]["ModelInfo"];
+      /** N Samples */
+      n_samples: number;
+      /** Notes */
+      notes: string[];
+      /** P0 */
+      p0: number;
+      /** P End */
+      p_end: number;
+      /** Restitution */
+      restitution: number;
+      /** Right Wall */
+      right_wall: number | null;
+      samples: components["schemas"]["Samples"];
+      /** Simultaneous Events */
+      simultaneous_events: number;
+      /**
+       * Stopped Reason
+       * @enum {string}
+       */
+      stopped_reason: "duration" | "event_cap" | "no_more_events";
+      /** T End */
+      t_end: number;
+      /** Units */
+      units: {
+        [key: string]: string;
+      };
+      /**
+       * V End
+       * @description Velocities after the last event, in m/s.
+       */
+      v_end: number[];
+      /** Wall Events */
+      wall_events: number;
+      /** Wall Impulse Total */
+      wall_impulse_total: number;
+      /** Wall Restitution */
+      wall_restitution: number;
     };
     /**
      * LoggedRun
@@ -3256,7 +3488,8 @@ export interface components {
         | components["schemas"]["ImpulseResponse"]
         | components["schemas"]["SchoolsResponse"]
         | components["schemas"]["MonteCarloResponse"]
-        | components["schemas"]["SensitivityResponse"];
+        | components["schemas"]["SensitivityResponse"]
+        | components["schemas"]["LineResponse"];
     };
     /**
      * ReferenceLine
@@ -3595,6 +3828,21 @@ export interface components {
        * @enum {string}
        */
       sample_id: "lab_measurements" | "messy_survey";
+    };
+    /** Samples */
+    Samples: {
+      /** T */
+      t: number[];
+      /**
+       * V
+       * @description Velocities just after any event at that time.
+       */
+      v: number[][];
+      /**
+       * X
+       * @description Left edges, one list per block (exact samples).
+       */
+      x: number[][];
     };
     /** SavingsPolicy */
     SavingsPolicy: {
@@ -4998,6 +5246,81 @@ export interface operations {
         };
         content: {
           "application/json": components["schemas"]["Health"];
+        };
+      };
+    };
+  };
+  collisions_line_info_api_v1_physics_collisions_line_info_get: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ModelInfo"];
+        };
+      };
+    };
+  };
+  collisions_line_presets_api_v1_physics_collisions_line_presets_get: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": {
+            [key: string]: unknown;
+          }[];
+        };
+      };
+    };
+  };
+  simulate_collisions_line_api_v1_physics_collisions_line_simulate_post: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["LineRequest"];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["LineResponse"];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
         };
       };
     };
