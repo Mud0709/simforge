@@ -1744,11 +1744,14 @@ Up to four blocks on a line, optional walls, restitution e between blocks and e_
   `EVENT_ROWS` = 10 (4), `CHECK_FACTOR` = 0 (6).
 
 ### Observed (2026-12-03, x86_64, Python 3.13, this cloud machine)
-- Presets: every check value is 0 except the π billiards (CL-C1 ≤ 0.005, CL-C4 ≤ 0.16 of their
-  bounds); `three_body_collapse` stops with "no more events" after 39 events, flagged; run times
-  2-100 ms (3,141 events: about 0.1 s).
+- Presets (after the review fixes): largest check values over all eight are CL-C1 0.005, CL-C2
+  0.028, CL-C3 0.045 and CL-C4 0.16 of their bounds (the π billiards and the cradle; the rest are
+  0 or near it); `three_body_collapse` stops with "no more events" after 39 events, flagged; run
+  times 1-45 ms (3,141 events: about 0.05 s).
 - The worst valid request (4 blocks, 50,000 events, 2,001 samples) took **0.96 s** in the model
-  (5.9 s before the event history's times were kept as one list for bisection).
+  (5.9 s before the event history's times were kept as one list for bisection; the security
+  review measured 6.25 s end to end before and 0.74 s after); peak traced memory 47 MB, largest
+  response 0.72 MB.
 
 ### Limitations
 - Near-simultaneous events can reorder under a last-bit change; the replay then honestly says the

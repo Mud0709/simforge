@@ -55,7 +55,7 @@ is in `CLAUDE.md`).
 - 802-817: Adding a new model (the intended pattern)
 - 818-821: Deliberately not included (yet)
 
-## `SCIENTIFIC_VALIDATION.md` (3070 lines)
+## `SCIENTIFIC_VALIDATION.md` (3073 lines)
 - 6-29: Principles
 - 30-196: `physics.projectile` v1.1.0: projectile motion with linear drag
   - 35-46: Model
@@ -130,107 +130,107 @@ is in `CLAUDE.md`).
   - 1580-1586: Replay rules (summary: refined ω and A, u and B1 at the peak, worst C1 ratio)
   - 1587-1608: Limitations (slice 4)
 - 1609-1666: Animation (roadmap 2.6): playing back computed samples
-- 1667-1761: `physics.collisions.line` v1.0.0: collisions on a line, event-driven (roadmap 4.1)
+- 1667-1764: `physics.collisions.line` v1.0.0: collisions on a line, event-driven (roadmap 4.1)
   - 1675-1697: What it computes, and how each number is obtained
   - 1698-1745: Proved, cited, tested
-  - 1746-1752: Observed (2026-12-03, x86_64, Python 3.13, this cloud machine)
-  - 1753-1761: Limitations
-- 1762-1898: `economy.solow` v1.0.0: Solow growth model in discrete time
-  - 1768-1789: Model
-  - 1790-1825: Mathematical guarantees (proved; the tests check the implementation obeys them)
-  - 1826-1833: Numerical-analysis issue handled: cancellation in λ
-  - 1834-1855: Empirical evidence (held on the grid; not theorems)
-  - 1856-1871: What is tested
-  - 1872-1881: Per-run checks shown in the app
-  - 1882-1886: Observed (2026-10-15, default inputs)
-  - 1887-1898: Limitations
-- 1899-2028: `economy.multiplier` v1.0.0: Keynesian dynamic multiplier (expenditure lag)
-  - 1912-1923: Model
-  - 1924-1942: Mathematical guarantees (proved on paper; the tests check the implementation obeys them)
-  - 1943-1947: Numerical-analysis issue handled
-  - 1948-1970: What is tested
-  - 1971-1985: Per-run checks shown in the app
-  - 1986-1997: Replay tolerances (`_multiplier_tolerances`)
-  - 1998-2009: Observed (2026-11-28, one machine)
-  - 2010-2028: Limitations
-- 2029-2200: `economy.ad_as` v1.0.0: AD-AS, short and long run (naive price expectations)
-  - 2044-2062: Model
-  - 2063-2077: Assumptions (modelling choices, labelled so on the page; **not proved, not tested as true**)
-  - 2078-2101: Mathematical guarantees (proved on paper; the tests check the implementation obeys them)
-  - 2102-2107: Numerical-analysis issue handled
-  - 2108-2133: What is tested
-  - 2134-2151: Per-run checks shown in the app
-  - 2152-2164: Replay tolerances (`_ad_as_tolerances`)
-  - 2165-2178: Observed (2026-11-28, one machine)
-  - 2179-2200: Limitations
-- 2201-2395: `economy.nk3` v1.0.0: backward-looking three-equation New Keynesian model with Okun's law
-  - 2216-2240: Model
-  - 2241-2264: Assumptions (modelling choices, labelled so on the page; **not proved, not tested as true**)
-  - 2265-2289: Mathematical guarantees (proved on paper; the tests check the implementation obeys them)
-  - 2290-2298: Numerical-analysis issues handled
-  - 2299-2326: What is tested
-  - 2327-2344: Per-run checks shown in the app
-  - 2345-2362: Replay tolerances (`_nk3_tolerances`)
-  - 2363-2373: Observed (2026-11-29, one machine)
-  - 2374-2395: Limitations
-- 2396-2501: `economy.nk3.impulse_responses` v1.0.0: shock library and impulse responses of the NK model
-  - 2404-2419: Model
-  - 2420-2426: Assumptions (modelling choices; **not proved, not tested as true**)
-  - 2427-2440: Mathematical guarantees (proved on paper; the tests check the implementation obeys them)
-  - 2441-2451: Numerical-analysis issues handled
-  - 2452-2473: What is tested
-  - 2474-2476: Per-run checks shown in the app
-  - 2477-2482: Replay tolerances (`_irf_tolerances`)
-  - 2483-2490: Observed (2026-11-29, one machine, defaults `a = 1`, `κ = 0.5`, `φ_π = φ_x = 0.5`, `β = 2`, H = 40)
-  - 2491-2501: Limitations
-- 2502-2585: `economy.nk3.schools` v1.0.0: schools of thought as assumption sets of the NK model
-  - 2510-2518: Model
-  - 2519-2527: Assumptions (modelling choices; **not proved, not tested as true**)
-  - 2528-2541: Mathematical guarantees (proved on paper; the tests check the implementation obeys them)
-  - 2542-2547: Numerical-analysis issues handled
-  - 2548-2563: What is tested
-  - 2564-2566: Per-run checks shown in the app
-  - 2567-2570: Replay tolerances (`_schools_tolerances`)
-  - 2571-2577: Observed (2026-12-02, one machine, H = 40)
-  - 2578-2585: Limitations
-- 2586-2680: `economy.nk3.monte_carlo` v1.0.0: random shocks with recorded seeds and fan charts
-  - 2593-2610: Model
-  - 2611-2614: Assumptions (modelling choices; **not proved, not tested as true**)
-  - 2615-2623: Mathematical guarantees (proved on paper; the tests check the implementation obeys them)
-  - 2624-2632: Numerical-analysis issues handled
-  - 2633-2650: What is tested
-  - 2651-2657: Per-run checks shown in the app
-  - 2658-2665: Replay tolerances (`_mc_tolerances`)
-  - 2666-2672: Observed (2026-12-02, one machine, defaults: one demand shock ρ = 0.8, σ = 1, H = 40, N = 2000, seed 12345)
-  - 2673-2680: Limitations
-- 2681-2769: `economy.nk3.sensitivity` v1.0.0: one-at-a-time tornado and one-parameter sweeps
-  - 2688-2700: Model
-  - 2701-2705: Assumptions (modelling choices; **not proved, not tested as true**)
-  - 2706-2719: Mathematical guarantees (proved in the plan; the tests check the implementation obeys them)
-  - 2720-2730: Numerical-analysis issues handled
-  - 2731-2743: What is tested
-  - 2744-2751: Per-run checks shown in the app
-  - 2752-2757: Replay tolerances (`_sens_tolerances`)
-  - 2758-2763: Observed (2026-12-02, one machine, defaults: half-life, demand one-off, δ = 0.1, κ over [0.01, 5], 41 points)
-  - 2764-2769: Limitations
-- 2770-2851: `quant.dataset_profile` v1.0.0: CSV import and descriptive profile
-  - 2772-2778: What it computes, and what it does not
-  - 2779-2794: Definitions
-  - 2795-2806: Numerical-analysis issues handled
-  - 2807-2821: What is tested (`backend/tests/quant/`, `tests/api/test_quant_api.py`; 226 tests)
-  - 2822-2828: Per-run checks shown in the app
-  - 2829-2833: Observed (2026-10-16; Python 3.12.3, NumPy 2.5.4)
-  - 2834-2851: Limitations
-- 2852-2945: Reproducibility and replay (run record v2, roadmap 1.4)
-  - 2881-2925: Declared tolerances (used only when the digests are unavailable or differ)
-  - 2926-2937: Tests
-  - 2938-2945: Known limitations
-- 2946-3070: Comparison and export (roadmap 1.6)
-  - 2955-2989: Recomputed series: the digest says whether they are exact
-  - 2990-3018: CSV: what is written is the number that was computed
-  - 3019-3026: JSON export
-  - 3027-3060: The comparison: differences, not verdicts
-  - 3061-3070: Limitations
+  - 1746-1755: Observed (2026-12-03, x86_64, Python 3.13, this cloud machine)
+  - 1756-1764: Limitations
+- 1765-1901: `economy.solow` v1.0.0: Solow growth model in discrete time
+  - 1771-1792: Model
+  - 1793-1828: Mathematical guarantees (proved; the tests check the implementation obeys them)
+  - 1829-1836: Numerical-analysis issue handled: cancellation in λ
+  - 1837-1858: Empirical evidence (held on the grid; not theorems)
+  - 1859-1874: What is tested
+  - 1875-1884: Per-run checks shown in the app
+  - 1885-1889: Observed (2026-10-15, default inputs)
+  - 1890-1901: Limitations
+- 1902-2031: `economy.multiplier` v1.0.0: Keynesian dynamic multiplier (expenditure lag)
+  - 1915-1926: Model
+  - 1927-1945: Mathematical guarantees (proved on paper; the tests check the implementation obeys them)
+  - 1946-1950: Numerical-analysis issue handled
+  - 1951-1973: What is tested
+  - 1974-1988: Per-run checks shown in the app
+  - 1989-2000: Replay tolerances (`_multiplier_tolerances`)
+  - 2001-2012: Observed (2026-11-28, one machine)
+  - 2013-2031: Limitations
+- 2032-2203: `economy.ad_as` v1.0.0: AD-AS, short and long run (naive price expectations)
+  - 2047-2065: Model
+  - 2066-2080: Assumptions (modelling choices, labelled so on the page; **not proved, not tested as true**)
+  - 2081-2104: Mathematical guarantees (proved on paper; the tests check the implementation obeys them)
+  - 2105-2110: Numerical-analysis issue handled
+  - 2111-2136: What is tested
+  - 2137-2154: Per-run checks shown in the app
+  - 2155-2167: Replay tolerances (`_ad_as_tolerances`)
+  - 2168-2181: Observed (2026-11-28, one machine)
+  - 2182-2203: Limitations
+- 2204-2398: `economy.nk3` v1.0.0: backward-looking three-equation New Keynesian model with Okun's law
+  - 2219-2243: Model
+  - 2244-2267: Assumptions (modelling choices, labelled so on the page; **not proved, not tested as true**)
+  - 2268-2292: Mathematical guarantees (proved on paper; the tests check the implementation obeys them)
+  - 2293-2301: Numerical-analysis issues handled
+  - 2302-2329: What is tested
+  - 2330-2347: Per-run checks shown in the app
+  - 2348-2365: Replay tolerances (`_nk3_tolerances`)
+  - 2366-2376: Observed (2026-11-29, one machine)
+  - 2377-2398: Limitations
+- 2399-2504: `economy.nk3.impulse_responses` v1.0.0: shock library and impulse responses of the NK model
+  - 2407-2422: Model
+  - 2423-2429: Assumptions (modelling choices; **not proved, not tested as true**)
+  - 2430-2443: Mathematical guarantees (proved on paper; the tests check the implementation obeys them)
+  - 2444-2454: Numerical-analysis issues handled
+  - 2455-2476: What is tested
+  - 2477-2479: Per-run checks shown in the app
+  - 2480-2485: Replay tolerances (`_irf_tolerances`)
+  - 2486-2493: Observed (2026-11-29, one machine, defaults `a = 1`, `κ = 0.5`, `φ_π = φ_x = 0.5`, `β = 2`, H = 40)
+  - 2494-2504: Limitations
+- 2505-2588: `economy.nk3.schools` v1.0.0: schools of thought as assumption sets of the NK model
+  - 2513-2521: Model
+  - 2522-2530: Assumptions (modelling choices; **not proved, not tested as true**)
+  - 2531-2544: Mathematical guarantees (proved on paper; the tests check the implementation obeys them)
+  - 2545-2550: Numerical-analysis issues handled
+  - 2551-2566: What is tested
+  - 2567-2569: Per-run checks shown in the app
+  - 2570-2573: Replay tolerances (`_schools_tolerances`)
+  - 2574-2580: Observed (2026-12-02, one machine, H = 40)
+  - 2581-2588: Limitations
+- 2589-2683: `economy.nk3.monte_carlo` v1.0.0: random shocks with recorded seeds and fan charts
+  - 2596-2613: Model
+  - 2614-2617: Assumptions (modelling choices; **not proved, not tested as true**)
+  - 2618-2626: Mathematical guarantees (proved on paper; the tests check the implementation obeys them)
+  - 2627-2635: Numerical-analysis issues handled
+  - 2636-2653: What is tested
+  - 2654-2660: Per-run checks shown in the app
+  - 2661-2668: Replay tolerances (`_mc_tolerances`)
+  - 2669-2675: Observed (2026-12-02, one machine, defaults: one demand shock ρ = 0.8, σ = 1, H = 40, N = 2000, seed 12345)
+  - 2676-2683: Limitations
+- 2684-2772: `economy.nk3.sensitivity` v1.0.0: one-at-a-time tornado and one-parameter sweeps
+  - 2691-2703: Model
+  - 2704-2708: Assumptions (modelling choices; **not proved, not tested as true**)
+  - 2709-2722: Mathematical guarantees (proved in the plan; the tests check the implementation obeys them)
+  - 2723-2733: Numerical-analysis issues handled
+  - 2734-2746: What is tested
+  - 2747-2754: Per-run checks shown in the app
+  - 2755-2760: Replay tolerances (`_sens_tolerances`)
+  - 2761-2766: Observed (2026-12-02, one machine, defaults: half-life, demand one-off, δ = 0.1, κ over [0.01, 5], 41 points)
+  - 2767-2772: Limitations
+- 2773-2854: `quant.dataset_profile` v1.0.0: CSV import and descriptive profile
+  - 2775-2781: What it computes, and what it does not
+  - 2782-2797: Definitions
+  - 2798-2809: Numerical-analysis issues handled
+  - 2810-2824: What is tested (`backend/tests/quant/`, `tests/api/test_quant_api.py`; 226 tests)
+  - 2825-2831: Per-run checks shown in the app
+  - 2832-2836: Observed (2026-10-16; Python 3.12.3, NumPy 2.5.4)
+  - 2837-2854: Limitations
+- 2855-2948: Reproducibility and replay (run record v2, roadmap 1.4)
+  - 2884-2928: Declared tolerances (used only when the digests are unavailable or differ)
+  - 2929-2940: Tests
+  - 2941-2948: Known limitations
+- 2949-3073: Comparison and export (roadmap 1.6)
+  - 2958-2992: Recomputed series: the digest says whether they are exact
+  - 2993-3021: CSV: what is written is the number that was computed
+  - 3022-3029: JSON export
+  - 3030-3063: The comparison: differences, not verdicts
+  - 3064-3073: Limitations
 
 ## `docs/ECONOMY_LEARNING_GUIDE.md` (2052 lines)
 - 17-56: How to use this guide
