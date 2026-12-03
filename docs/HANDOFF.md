@@ -1,4 +1,4 @@
-Last updated: 2026-12-03, roadmap 4.1 (1-D collisions) built and reviewed
+Last updated: 2026-12-03, 4.1 merged; 4.2 (discs in a box) planned and reviewed
 Working branch: autopilot/working
 <!-- Overwrite after each meaningful task (skill simforge-status). Keep these headings: the
 start hook prints "Next action" and "Open decisions"; the fresh-session autopilot reads
@@ -9,46 +9,42 @@ other branch is warned by the start brief and shown this file from origin/<worki
 # SimForge handoff
 
 ## Next action
-**Review and merge the 4.1 PR** from `feature/phase4-1-collisions-line` (1-D collisions:
-engine, API, page `/physics/collisions`, Physics guide Part 24, brief `docs/briefs/4.1.md`).
-After the merge, 4.2 (2-D discs) gets its own plan. The autopilot is still **paused**
-(scheduled task disabled 2026-11-29) until you resume it yourself.
+**Read the 4.2 plan** (`docs/plans/ROADMAP_4_2_PLAN.md`) in the PR from `docs/phase4-2-plan`,
+which also carries the 4.1 learning-log entry as a `DRAFT`. Say go (or change a fork) and 4.2 is
+built from it. The autopilot is still **paused** (scheduled task disabled 2026-11-29) until you
+resume it yourself.
 Known red: none. The Next.js security notice still stops the first `next build` (a retry passes).
 
 ## Open decisions
-- **4.1 build changes, recommended options taken** (all in `docs/plans/ROADMAP_4_1_PLAN.md`):
-  1. the collapse label needs dissipation and shrinking closing speeds, at 10/10 events (the
-     plan's 50/20 also fired on elastic π-billiard runs);
-  2. with e = 0, a touching group takes one common velocity in one event, and a stuck group
-     driven into a wall rests in one event when the cascade's ratio (M − (1 + e_w)m_wall)/M
-     is ≥ 0; the alternative is refusing such runs;
-  3. the scene's caption counts collisions passed between frames, instead of drawing an extra
-     frame (which would change the shared player).
-- **Learning log:** the 4.1 entry is written as a `DRAFT` after the merge.
+- **4.2 forks, recommended options taken (blocks: 4.2 build):**
+  1. a separate 2-D engine module beside 4.1's (partly reverses phase Q1 "one engine"; 4.1 stays
+     untouched);
+  2. no position correction in 2-D (an approach test and a measured overlap);
+  3. at most 8 discs and 20,000 events;
+  4. one page with a "line | discs" switch and a new `DiscScene` (phase Q7 said extend
+     `CollisionScene`);
+  5. one e for all disc pairs;
+  6. e ≥ 0.01 for discs (e = 0 stays in 4.1, where its stuck-group rules exist);
+  7. four slices instead of five.
+- **4.1 build changes** (taken, in its plan): the collapse label's rule; the e = 0 group rules,
+  including rest at a wall; the scene's caption counting collisions between frames.
+- **Learning log:** entries 3.3-3.7 and 4.1 are `DRAFT`, awaiting you.
 - **Older notes:** a NumPy upgrade changes the Monte Carlo draws (re-pin its golden run); the
   `resonance_sweep`, `ad_as` and Monte Carlo golden runs match only within tolerance on this
   cloud CPU; replay recomputes the impulse-response and sensitivity studies for their tolerance
-  floor (a shared-interface change); a stored summary holding `Infinity`, or a non-object
-  `inputs`, gives a 500 in the shared replay layer (found in the 4.1 security review, not caused
-  by it); Taylor/Okun defaults "not verified"; `flatten` has no recursion cap; the Next.js 16.4.1
-  upgrade, A2 parked and the ruleset without required checks are unchanged.
+  floor; a stored summary holding `Infinity`, or a non-object `inputs`, gives a 500 in the shared
+  replay layer; Taylor/Okun defaults "not verified"; `flatten` has no recursion cap; the Next.js
+  16.4.1 upgrade, A2 parked and the ruleset without required checks are unchanged.
 
-## Last task: roadmap 4.1, 1-D collisions (project thread, 2026-12-03)
-- **Merged before it:** PR #40 (Phase 4 plan) and PR #41 (Phase 3 cleanup); main merged into
-  this branch.
-- **Committed and pushed on `feature/phase4-1-collisions-line`, PR open (not merged):**
-  - `physics/collisions/` (engine, model, schemas, 8 presets), route, registry entry, golden run;
-  - the page, the scene and the 1.6 wiring (CSV, stored fields, reopening; no overlay);
-  - tests: engine 58, schemas 58, review regressions 8, API 53, limits 131; page and scene 26 +
-    10, CSV 5, end-to-end 11 + 2 stored-fields cases;
-  - reviews: plan (3), engine (1), security (1), whole step (1); every must-fix applied;
-  - `SCIENTIFIC_VALIDATION.md`, `ARCHITECTURE.md` decision 31, `ROADMAP.md` 4.1 ✅, `README.md`,
-    guide Part 24, brief.
+## Last task: 4.2 plan (project thread, 2026-12-03)
+- **Merged before it:** PR #42 (4.1, collisions on a line).
+- **Committed and pushed on `docs/phase4-2-plan`, PR open (not merged):** the 4.2 plan, reviewed
+  by 3 reviewers (science, numerics, scope) with every must-fix applied; the 4.1 learning-log
+  `DRAFT`; the roadmap's plan link; this handoff. No code changed (docs index regenerated).
 
 ## Learning handoff
-- **What it is:** blocks on a line, simulated collision by collision with no time step.
-- **Key concept:** between collisions the motion is a straight line, so the engine computes the
-  next collision time from the gap and the closing speed and jumps to it; restitution e sets
-  the energy lost, ΔKE = −½μ(1 − e²)c².
-- **Trade-off:** exact motion makes the awkward cases (simultaneous contacts, e = 0 clusters,
-  inelastic collapse) explicit, and each needs a stated modelling rule rather than a hidden one.
+- **What it is:** a plan for discs colliding in a box, the 2-D version of 4.1.
+- **Key concept:** in 2-D the impulse acts along the line joining the centres, so only the normal
+  part of the relative velocity changes; equal elastic discs then leave at 90°.
+- **Trade-off:** 2-D hard discs are chaotic, so long runs can only be checked by conservation
+  laws and short runs by exact references; contact times near a graze are ill-conditioned.
