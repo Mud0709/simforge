@@ -685,30 +685,31 @@ is in `CLAUDE.md`).
 - 5784-5861: Appendix — Symbol table
 - 5862-6019: Changes from the previous version of this guide
 
-## `docs/LEARNING_LOG.md` (348 lines)
-- 17-34: Roadmap 3.7: sensitivity analysis (DRAFT, awaiting the author)
-- 35-51: Roadmap 3.6: Monte Carlo with recorded seeds (DRAFT, awaiting the author)
-- 52-67: Roadmap 3.5: schools of thought (DRAFT, awaiting the author)
-- 68-82: Roadmap 3.4: shock library and impulse responses (DRAFT, awaiting the author)
-- 83-95: Roadmap 3.3: the backward-looking three-equation NK model (DRAFT, awaiting the author)
-- 96-114: Roadmap 2.5 to 3.2: sweeps, the animation player, the multiplier and AD-AS
-- 115-138: Roadmap 2.4: the methods workbench
-- 139-155: Roadmap 2.3: the damped, driven oscillator
-- 156-172: Roadmap 2.3 slice 2 and lean agents
-- 173-192: Workflow: handoffs, a fresh-session autopilot, author commits and token-saving docs
-- 193-208: Roadmap 2.2: angle sweeps for both drag laws
-- 209-222: Roadmap 2.1: projectile motion with quadratic drag
-- 223-236: Roadmap 1.6: comparison and export
-- 237-250: Roadmap 1.5: a usable experiment log; the autopilot
-- 251-264: Roadmap 1.4: model registry, run record v2 and replay
-- 265-277: Review fixes: Economy, Workspace UI and docs
-- 278-289: Review fixes: Physics and Quant labs
-- 290-297: Claude Code project setup
-- 298-313: Roadmap 1.3: Quant Lab CSV import and dataset profile
-- 314-325: Roadmap 1.2: Physics pages in the shared workspace
-- 326-332: IB Foundations track recorded (docs only)
-- 333-341: Roadmap 1.1: Economy Lab, Solow growth model
-- 342-348: Phase 0: Physics foundation, integrator study and angle sweep
+## `docs/LEARNING_LOG.md` (371 lines)
+- 17-39: Roadmap 4.1: collisions on a line (DRAFT, awaiting the author)
+- 40-57: Roadmap 3.7: sensitivity analysis (DRAFT, awaiting the author)
+- 58-74: Roadmap 3.6: Monte Carlo with recorded seeds (DRAFT, awaiting the author)
+- 75-90: Roadmap 3.5: schools of thought (DRAFT, awaiting the author)
+- 91-105: Roadmap 3.4: shock library and impulse responses (DRAFT, awaiting the author)
+- 106-118: Roadmap 3.3: the backward-looking three-equation NK model (DRAFT, awaiting the author)
+- 119-137: Roadmap 2.5 to 3.2: sweeps, the animation player, the multiplier and AD-AS
+- 138-161: Roadmap 2.4: the methods workbench
+- 162-178: Roadmap 2.3: the damped, driven oscillator
+- 179-195: Roadmap 2.3 slice 2 and lean agents
+- 196-215: Workflow: handoffs, a fresh-session autopilot, author commits and token-saving docs
+- 216-231: Roadmap 2.2: angle sweeps for both drag laws
+- 232-245: Roadmap 2.1: projectile motion with quadratic drag
+- 246-259: Roadmap 1.6: comparison and export
+- 260-273: Roadmap 1.5: a usable experiment log; the autopilot
+- 274-287: Roadmap 1.4: model registry, run record v2 and replay
+- 288-300: Review fixes: Economy, Workspace UI and docs
+- 301-312: Review fixes: Physics and Quant labs
+- 313-320: Claude Code project setup
+- 321-336: Roadmap 1.3: Quant Lab CSV import and dataset profile
+- 337-348: Roadmap 1.2: Physics pages in the shared workspace
+- 349-355: IB Foundations track recorded (docs only)
+- 356-364: Roadmap 1.1: Economy Lab, Solow growth model
+- 365-371: Phase 0: Physics foundation, integrator study and angle sweep
 
 ## `docs/QUANT_LEARNING_GUIDE.md` (668 lines)
 - 18-42: How to use this guide
@@ -883,6 +884,21 @@ is in `CLAUDE.md`).
 - 346-350: Out of scope / Not done
 - 351-356: Genuine stops found
 - 357-366: Review record
+
+## `docs/plans/ROADMAP_4_2_PLAN.md` (281 lines)
+- 10-19: Scope
+- 20-116: Decisions
+- 117-156: Reference formulas (independent of the code; proved here or cited)
+- 157-161: Tolerances
+- 162-228: Slices (test-first with `tdd`)
+  - 163-184: Slice 1: engine, model, schemas, presets, checks (risky: scientific core; `test-writer` with `model: opus`, main session builds, 1 `reviewer`)
+  - 185-198: Slice 2: API, registry, golden, contract (risky: inputs and limits; `test-writer`, main session builds, `/security-review`)
+  - 199-215: Slice 3: the view and the scene (routine; `test-writer`, main session builds)
+  - 216-228: Slice 4: docs, guide, brief (routine: main session)
+- 229-238: Risks
+- 239-242: Out of scope / Not done
+- 243-264: Forks for the author (recommended option taken)
+- 265-281: Review record
 
 ## `docs/plans/TRACK_A_A2_PLAN.md` (503 lines)
 - 15-27: Slice status

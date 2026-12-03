@@ -139,7 +139,7 @@ illustrative model output. Rational expectations stays a later extension.
 1-D and 2-D collisions with bookkeeping and animation; two-body orbits with Kepler's
 equation; long-run integrator studies. **4b:** kinetic-theory gas, only after the collision
 engine is validated.
-(phase plan: `docs/plans/ROADMAP_4_PHASE_PLAN.md`; 4.1 plan: `docs/plans/ROADMAP_4_1_PLAN.md`)
+(phase plan: `docs/plans/ROADMAP_4_PHASE_PLAN.md`; 4.1 plan: `docs/plans/ROADMAP_4_1_PLAN.md`; 4.2 plan, reviewed, awaiting the author: `docs/plans/ROADMAP_4_2_PLAN.md`)
 
 | Step | Outcome | Status |
 |---|---|---|

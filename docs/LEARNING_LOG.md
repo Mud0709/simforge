@@ -14,6 +14,29 @@ maps each to its new hash. GitHub PR pages keep the old hashes.
 
 ---
 
+## Roadmap 4.1: collisions on a line (DRAFT, awaiting the author)
+- **Merged:** PR #42 (2026-12-03, step 4.1, 45 files): `physics.collisions.line` v1.0.0 and the page
+  `/physics/collisions`. Also merged that day: PR #40 (the Phase 4 plan) and PR #41 (Phase 3
+  cleanup: transitive tie groups, a re-pinned sensitivity golden run).
+- **What it does:** up to four blocks on a line with optional walls and restitution e and e_w;
+  an event-driven engine jumps from one collision to the next (time = gap / closing speed), so
+  the motion between events is exact. The page shows the event table, a position-time diagram,
+  momentum and kinetic energy, an animation and four bookkeeping checks. Guide: Physics Part 24;
+  brief `docs/briefs/4.1.md`.
+- **Key concepts:** events instead of time steps; restitution and ΔKE = −½μ(1 − e²)c²; anchored
+  positions so rounding does not build up; Galperin's π (31 collisions at 1 : 100, 3,141 at
+  1 : 10⁶, matched exactly); inelastic collapse below e = 7 − 4√3, shown only as a labelled
+  heuristic.
+- **Decisions and trade-offs:** simultaneous collisions resolved left to right (a modelling rule,
+  so touching starts are refused); with e = 0 a touching group takes one common velocity, and a
+  stuck group driven into a wall rests in one event; each event's ΔKE comes from its formula so
+  the energy check compares two routes. Reviews found a slow pair jumping ahead of the first
+  collision, a missed slow collision beside a fast block, and quadratic-time sampling (6 s to
+  under 1 s); all fixed with regression tests.
+- **Revisit:** Galperin is tested only to 1 : 10⁶; the collapse label is a heuristic; replay of
+  near-simultaneous events can honestly say "differs".
+- **Next:** 4.2, discs in a box (plan first).
+
 ## Roadmap 3.7: sensitivity analysis (DRAFT, awaiting the author)
 - **Merged:** PR #39 (2026-12-02, step 3.7, 40 files): `economy.nk3.sensitivity` v1.0.0 and the
   "Sensitivity" panel on `/economy/nk3`. Phase 3 is complete.
