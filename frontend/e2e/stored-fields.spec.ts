@@ -320,6 +320,47 @@ const CASES: [string, string, Record<string, unknown>][] = [
       n_points: 9,
     },
   ],
+  [
+    // Roadmap 4.1: collisions on a line. Three blocks between two walls, with e = 0.62 and
+    // e_w = 0.83: the stored inputs are the blocks (a list of {mass, width, x0, v0}, kept whole
+    // by flatten), both walls, the two restitutions, duration, max_events and n_samples; the
+    // stored summary is the counts, stop reason, t_end, v_end (a list), p_end, ke_end, the wall
+    // impulse, dke_total and the collapse flag. Gaps: 3.4 - (1.1 + 0.9) = 1.4 m and
+    // 5.2 - (3.4 + 0.7) = 1.1 m are positive; the left wall (-0.5) is left of 1.1 and the right
+    // wall (8.3) right of 5.2 + 0.5 = 5.7. The values are used by no other test.
+    "physics.collisions.line (three blocks, both walls)",
+    "/physics/collisions/line/simulate",
+    {
+      blocks: [
+        { mass: 1.3, width: 0.9, x0: 1.1, v0: 1.7 },
+        { mass: 2.1, width: 0.7, x0: 3.4, v0: -0.6 },
+        { mass: 0.8, width: 0.5, x0: 5.2, v0: -1.9 },
+      ],
+      left_wall: -0.5,
+      right_wall: 8.3,
+      restitution: 0.62,
+      wall_restitution: 0.83,
+      duration: 7,
+      max_events: 300,
+      n_samples: 53,
+    },
+  ],
+  [
+    // Roadmap 4.1, the null path: no walls, so the stored inputs hold left_wall and right_wall
+    // as null, and the blocks drift apart after one collision (m1 = 1.9 at 2.3 m/s meets
+    // m2 = 0.7 at rest; gap 2.6 - (0.2 + 0.6) = 1.8 m), stopping with "no_more_events".
+    "physics.collisions.line (no walls: null walls)",
+    "/physics/collisions/line/simulate",
+    {
+      blocks: [
+        { mass: 1.9, width: 0.6, x0: 0.2, v0: 2.3 },
+        { mass: 0.7, width: 0.4, x0: 2.6, v0: 0 },
+      ],
+      restitution: 0.71,
+      duration: 5,
+      n_samples: 41,
+    },
+  ],
 ];
 
 for (const [name, path, body] of CASES) {

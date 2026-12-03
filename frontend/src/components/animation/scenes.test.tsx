@@ -4,10 +4,11 @@
  * them exactly (===, as numbers) with samples picked by hand from the grids below, never with
  * pixel positions. The one geometric check (equal scale) uses ratios of marker displacements.
  */
-import { fireEvent, render, screen } from "@testing-library/react";
+import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { vi } from "vitest";
 
+import { CollisionScene } from "./CollisionScene";
 import { OscillatorScene } from "./OscillatorScene";
 import { ProjectileScene } from "./ProjectileScene";
 
@@ -180,5 +181,115 @@ describe("OscillatorScene", () => {
     await userEvent.click(screen.getByRole("button", { name: "Step forward" }));
     expect(num(marker("numerical"), "data-sample")).toBe(1);
     expect(screen.getByText(/every sample stays reachable/i)).toBeInTheDocument();
+  });
+});
+
+describe("CollisionScene (roadmap 4.1: blocks on a line, a caption that counts collisions)", () => {
+  // A hand-made run: two blocks, widths 1 and 0.5, on the grid t = 0, 1, 2, 3 (non-round left
+  // edges, so a rounded data-x would fail the === comparison). Collision times are chosen by
+  // hand: one at t = 1.5 (between the frames at 1 and 2) and one at t = 2 (on a frame).
+  const CT = [0, 1, 2, 3];
+  const CX = [
+    [0, 1 / 3, 0.7071067811865476, 2.718281828459045],
+    [4, 3.5, 3.1415926535897931, 3.25],
+  ];
+  const base = {
+    t: CT,
+    x: CX,
+    widths: [1, 0.5],
+    leftWall: null,
+    rightWall: null,
+    eventTimes: [1.5, 2],
+    eventsTotal: 2,
+    framesSkipCollisions: false,
+  };
+  const block = (n: number) => screen.getByTestId(`block-${n}`);
+  const caption = () => screen.getByTestId("scene-caption");
+
+  it("starts at the first sample with no collision counted", () => {
+    render(<CollisionScene {...base} />);
+    expect(num(block(1), "data-x")).toBe(CX[0]![0]);
+    expect(num(block(2), "data-x")).toBe(CX[1]![0]);
+    expect(caption()).toHaveTextContent("t = 0 s (sample 1 of 4). Collisions so far: 0 of 2.");
+  });
+
+  it("at End shows the last sample and the full collision count", () => {
+    render(<CollisionScene {...base} />);
+    fireEvent.keyDown(slider(), { key: "End" });
+    expect(num(block(1), "data-x")).toBe(CX[0]![3]);
+    expect(num(block(2), "data-x")).toBe(CX[1]![3]);
+    expect(caption()).toHaveTextContent("t = 3 s (sample 4 of 4). Collisions so far: 2 of 2.");
+  });
+
+  it("counts a collision that falls between two frames once the frame passes it (stepping)", async () => {
+    render(<CollisionScene {...base} />);
+    const forward = () => userEvent.click(screen.getByRole("button", { name: "Step forward" }));
+    await forward(); // t = 1: both collision times (1.5 and 2) are still ahead
+    expect(caption()).toHaveTextContent("t = 1 s (sample 2 of 4). Collisions so far: 0 of 2.");
+    expect(num(block(1), "data-x")).toBe(CX[0]![1]);
+    await forward(); // t = 2: 1.5 is passed (it was never a frame) and 2 is reached (<=)
+    expect(caption()).toHaveTextContent("t = 2 s (sample 3 of 4). Collisions so far: 2 of 2.");
+    await userEvent.click(screen.getByRole("button", { name: "Step back" }));
+    expect(caption()).toHaveTextContent("t = 1 s (sample 2 of 4). Collisions so far: 0 of 2.");
+  });
+
+  it("counts the one collision between frames at t = 1 and t = 2 as soon as t = 2 is shown", async () => {
+    render(<CollisionScene {...base} eventTimes={[1.5]} eventsTotal={1} />);
+    await userEvent.click(screen.getByRole("button", { name: "Step forward" }));
+    expect(caption()).toHaveTextContent("Collisions so far: 0 of 1.");
+    await userEvent.click(screen.getByRole("button", { name: "Step forward" }));
+    expect(caption()).toHaveTextContent("Collisions so far: 1 of 1.");
+  });
+
+  it("says 'at least' when only some of the collision times are known", () => {
+    // Two rows of a longer table (total 5): once both are passed the count is a lower bound.
+    render(<CollisionScene {...base} eventsTotal={5} />);
+    expect(caption()).toHaveTextContent("Collisions so far: 0 of 5.");
+    fireEvent.keyDown(slider(), { key: "End" });
+    expect(caption()).toHaveTextContent("Collisions so far: at least 2 of 5.");
+  });
+
+  it("draws a wall only when one is given", () => {
+    const { unmount } = render(<CollisionScene {...base} />);
+    expect(screen.queryByTestId("left-wall")).not.toBeInTheDocument();
+    expect(screen.queryByTestId("right-wall")).not.toBeInTheDocument();
+    unmount();
+    render(<CollisionScene {...base} leftWall={-1} />);
+    expect(screen.getByTestId("left-wall")).toBeInTheDocument();
+    expect(screen.queryByTestId("right-wall")).not.toBeInTheDocument();
+    cleanup();
+    render(<CollisionScene {...base} rightWall={6} />);
+    expect(screen.queryByTestId("left-wall")).not.toBeInTheDocument();
+    expect(screen.getByTestId("right-wall")).toBeInTheDocument();
+    cleanup();
+    render(<CollisionScene {...base} leftWall={-1} rightWall={6} />);
+    expect(screen.getByTestId("left-wall")).toBeInTheDocument();
+    expect(screen.getByTestId("right-wall")).toBeInTheDocument();
+  });
+
+  it("draws the walls outside the blocks, on one scale (left wall left of block 1, right wall right of block 2)", () => {
+    render(<CollisionScene {...base} leftWall={-1} rightWall={6} />);
+    const at = (id: string) => num(screen.getByTestId(id), "x");
+    expect(at("left-wall")).toBeLessThan(at("block-1"));
+    expect(at("right-wall")).toBeGreaterThan(at("block-2"));
+  });
+
+  it("draws block widths to scale: block 1 (1 m) is twice as wide as block 2 (0.5 m)", () => {
+    render(<CollisionScene {...base} />);
+    // One scale for positions and widths: widths in pixels are in the ratio of the metres.
+    expect(num(block(1), "width") / num(block(2), "width")).toBeCloseTo(2, 9);
+  });
+
+  it("warns that frames may skip collisions only when framesSkipCollisions is true", () => {
+    const { unmount } = render(<CollisionScene {...base} />);
+    expect(caption()).not.toHaveTextContent(/may skip collisions/);
+    unmount();
+    render(<CollisionScene {...base} framesSkipCollisions />);
+    expect(caption()).toHaveTextContent(/may skip collisions/);
+  });
+
+  it("is an accessible image of the blocks", () => {
+    render(<CollisionScene {...base} />);
+    expect(screen.getByRole("img", { name: /Animated blocks/ })).toBeInTheDocument();
   });
 });

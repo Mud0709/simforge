@@ -3,6 +3,7 @@ import type {
   AngleSweepResponse,
   ImpulseResponse,
   IntegratorStudyResponse,
+  LineResponse,
   MonteCarloResponse,
   MultiplierResponse,
   Nk3Response,
@@ -879,5 +880,101 @@ describe("exportTables: NK sensitivity (roadmap 3.7, slice 3)", () => {
     expect(l[0]).not.toMatch(/exact/);
     expect(l[1]).toBe("0.5,5.5,");
     expect(l[4]).toBe('2,,"unstable: κaφ_π must lie in (0, 2(1 − aφ_x))"');
+  });
+});
+
+describe("exportTables: collisions on a line (roadmap 4.1, slice 3)", () => {
+  // The inelastic pair of docs/plans/ROADMAP_4_1_PLAN.md R1, worked by hand: m1 = 2, v1 = 3,
+  // m2 = 1, v2 = -1, e = 0.5, gap 3 m, so t = 3/4 s, v' = (1, 3), impulse on block 1 =
+  // 2 (1 - 3) = -4 N s, dKE = -1/2 (2/3)(1 - 0.25)(16) = -4 J, total momentum 5 kg m/s.
+  // Positions: block 1 at 3t until 0.75 (2.25) and then 2.25 + 1 (t - 0.75) (5.5 at t = 4);
+  // block 2 at 4 - t (3.25) and then 3.25 + 3 (t - 0.75) (13 at t = 4). The units map is copied
+  // by hand from UNITS in backend/src/simforge/physics/collisions/model.py.
+  const UNITS = {
+    mass: "kg",
+    width: "m",
+    position: "m",
+    velocity: "m/s",
+    time: "s",
+    impulse: "N s",
+    momentum: "kg m/s",
+    energy: "J",
+  };
+  const make = (units: Record<string, string> = UNITS) =>
+    ({
+      model: { id: "physics.collisions.line" },
+      metadata,
+      units,
+      blocks: [{}, {}],
+      events_total: 1,
+      events: [
+        {
+          t: 0.75,
+          kind: "pair",
+          i: 0,
+          impulse: -4,
+          dke: -4,
+          v_after: [1, 3],
+          momentum: 5,
+          simultaneous: false,
+        },
+      ],
+      samples: {
+        t: [0, 0.75, 4],
+        x: [
+          [0, 2.25, 5.5],
+          [4, 3.25, 13],
+        ],
+        v: [
+          [3, 1, 1],
+          [-1, 3, 3],
+        ],
+      },
+    }) as unknown as LineResponse;
+  const lines = (csv: string) => csv.split("\r\n");
+
+  it("two tables: the events, then the exact samples", () => {
+    expect(exportTables(make()).map((t) => t.name)).toEqual(["events", "samples"]);
+  });
+
+  it("the events table: one row per event, a velocity column per block, units from the map", () => {
+    const l = lines(toCsv(exportTables(make())[0]!));
+    expect(l[0]).toBe(
+      "t [s],kind,block,impulse [N s],dKE [J],v1_after [m/s],v2_after [m/s]," +
+        "momentum [kg m/s],simultaneous",
+    );
+    // Block is the 1-based number of the left block; numbers keep their sign, a boolean is a word.
+    expect(l[1]).toBe("0.75,pair,1,-4,-4,1,3,5,no");
+    expect(l.slice(2)).toEqual([""]);
+  });
+
+  it("the samples table: t, then a position column and a velocity column per block", () => {
+    const l = lines(toCsv(exportTables(make())[1]!));
+    expect(l[0]).toBe("t [s],x1 [m],x2 [m],v1 [m/s],v2 [m/s]");
+    expect(l.slice(1)).toEqual(["0,0,4,3,-1", "0.75,2.25,3.25,1,3", "4,5.5,13,1,3", ""]);
+  });
+
+  it("takes the unit of each column from the response's units map, not from a fixed list", () => {
+    const l = lines(
+      toCsv(exportTables(make({ ...UNITS, energy: "kJ", position: "km" }))[0]!),
+    ).concat(lines(toCsv(exportTables(make({ ...UNITS, energy: "kJ", position: "km" }))[1]!)));
+    expect(l[0]).toContain("dKE [kJ]");
+    expect(l.find((x) => x.startsWith("t [s],x1"))).toBe("t [s],x1 [km],x2 [km],v1 [m/s],v2 [m/s]");
+  });
+
+  it("has a column per block: three blocks give three velocities after, positions and velocities", () => {
+    const r = make() as unknown as {
+      blocks: object[];
+      events: { v_after: number[] }[];
+      samples: { x: number[][]; v: number[][] };
+    };
+    r.blocks = [{}, {}, {}];
+    r.events[0]!.v_after = [1, 3, 3];
+    r.samples.x.push([8, 8, 8]);
+    r.samples.v.push([0, 0, 0]);
+    const [events, samples] = exportTables(r as unknown as LineResponse);
+    expect(lines(toCsv(events!))[0]!.split(",")).toHaveLength(10); // t, kind, block, impulse, dKE, 3 v, p, flag
+    expect(lines(toCsv(samples!))[0]).toBe("t [s],x1 [m],x2 [m],x3 [m],v1 [m/s],v2 [m/s],v3 [m/s]");
+    expect(lines(toCsv(samples!))[1]).toBe("0,0,4,8,3,-1,0");
   });
 });
