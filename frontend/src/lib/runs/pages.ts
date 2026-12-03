@@ -11,6 +11,7 @@ const PAGES: Record<string, string> = {
   // The sweep has its own inputs, in its own panel on the oscillator page.
   "physics.oscillator.resonance_sweep": "/physics/oscillator",
   "physics.oscillator.integrators": "/physics/oscillator/integrators",
+  "physics.collisions.line": "/physics/collisions",
   "economy.solow": "/economy/solow",
   "economy.multiplier": "/economy/multiplier",
   "economy.ad_as": "/economy/ad-as",

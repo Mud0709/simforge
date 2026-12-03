@@ -9,7 +9,7 @@ each run was produced, and is tested against analytical results wherever they ex
 
 | Module | Status | Scope |
 |---|---|---|
-| **Physics Lab** | Projectile models (linear and quadratic drag), integrator convergence studies (projectile and oscillator), and simple, damped and driven oscillators | Motion, collisions, energy transfer, orbital mechanics. Numerical results compared with theory. |
+| **Physics Lab** | Projectile models (linear and quadratic drag), integrator convergence studies (projectile and oscillator), simple, damped and driven oscillators, and collisions on a line | Motion, collisions, energy transfer, orbital mechanics. Numerical results compared with theory. |
 | **Economy Lab** | Solow growth model with a savings-policy experiment; Keynesian dynamic multiplier with fiscal and demand shocks; AD-AS in the short and long run with demand, fiscal, monetary and cost-push shocks; a backward-looking three-equation New Keynesian model (IS curve, Phillips curve, Taylor rule) with Okun's law | Growth, then interest rates, taxes, spending and supply shocks, and their effect on inflation, output and unemployment. |
 | **Quant Research Lab** | CSV import and dataset profile | Data import and exploration, then regression, hypothesis tests, time series, backtesting and overfitting checks. |
 
@@ -62,6 +62,16 @@ budget and, for a driven run, the resonance curve. Every quantity is labelled nu
 or formula, and quantities that do not exist for a case (no Q without damping, no steady state
 without a drive) are shown as absent, never as 0. Runs the page cannot do accurately or in time
 are refused with the number to change.
+
+**Collisions on a line** (`/physics/collisions`, `POST
+/api/v1/physics/collisions/line/simulate`). Up to four blocks on a frictionless line, with
+optional walls and a coefficient of restitution for the blocks and one for the walls. There is no
+time step: each block moves in a straight line until the next collision, whose time comes from the
+gap and the closing speed. Presets include equal masses, Newton's cradle (with gaps), an inelastic
+pair, Galperin's π billiard (31 collisions at 1 : 100, 314 at 1 : 10⁴) and a three-block run that
+looks like inelastic collapse (a labelled heuristic). The page shows the table of collisions, a
+position-time diagram, momentum and kinetic energy, an animation, and checks that momentum and
+energy balance against the wall impulses and the ΔKE of each collision.
 
 **Simulated resonance curve** (the "Simulated resonance curve" panel on `/physics/oscillator`,
 `POST /api/v1/physics/oscillator/resonance-sweep`). Drive a damped spring at each frequency in a

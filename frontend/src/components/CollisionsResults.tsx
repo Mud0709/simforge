@@ -1,0 +1,195 @@
+"use client";
+
+import type { Data } from "plotly.js";
+import { memo, useMemo } from "react";
+
+import type { LineResponse } from "@/lib/api/client";
+import { formatSig } from "@/lib/format";
+import { AssumptionsList } from "./AssumptionsList";
+import { ChecksTable } from "./ChecksTable";
+import { CsvDownloads } from "./CsvDownloads";
+import { PlotlyChart } from "./PlotlyChart";
+import { Reproducibility } from "./Reproducibility";
+
+type Props = { result: LineResponse };
+
+/** Rows of the event table drawn on the page (the CSV holds every row the response has). */
+export const SHOWN_EVENT_ROWS = 50;
+
+const STOP_TEXT: Record<LineResponse["stopped_reason"], string> = {
+  duration: "the run reached the duration T",
+  event_cap: "the event cap was reached",
+  no_more_events: "no more collisions can happen (the blocks move apart for good)",
+};
+
+const KIND_TEXT: Record<LineResponse["events"][number]["kind"], string> = {
+  pair: "blocks",
+  left_wall: "left wall",
+  right_wall: "right wall",
+};
+
+/** Visualisation: position-time lines through the exact samples, then momentum and energy. */
+function CollisionsChartsView({ result }: Props) {
+  const { samples: s, blocks } = result;
+  const positions = useMemo<Data[]>(
+    () =>
+      blocks.flatMap((b, j) => [
+        {
+          x: s.t,
+          y: s.x[j] ?? [],
+          name: `Block ${j + 1} left edge`,
+          mode: "lines",
+          line: { width: 2 },
+        } as Data,
+        {
+          x: s.t,
+          y: (s.x[j] ?? []).map((v) => v + b.width),
+          name: `Block ${j + 1} right edge`,
+          mode: "lines",
+          line: { width: 1, dash: "dot" },
+          showlegend: false,
+        } as Data,
+      ]),
+    [s, blocks],
+  );
+  const bookkeeping = useMemo<Data[]>(() => {
+    const m = blocks.map((b) => b.mass);
+    const p = s.t.map((_, k) => m.reduce((acc, mj, j) => acc + mj * (s.v[j]?.[k] ?? 0), 0));
+    const ke = s.t.map((_, k) =>
+      m.reduce((acc, mj, j) => acc + 0.5 * mj * (s.v[j]?.[k] ?? 0) ** 2, 0),
+    );
+    return [
+      { x: s.t, y: p, name: "Momentum (kg m/s)", mode: "lines", line: { shape: "hv" } },
+      {
+        x: s.t,
+        y: ke,
+        name: "Kinetic energy (J)",
+        mode: "lines",
+        line: { shape: "hv" },
+        yaxis: "y2",
+      },
+    ];
+  }, [s, blocks]);
+  return (
+    <>
+      <PlotlyChart
+        title="Position against time (exact samples)"
+        data={positions}
+        layout={{ xaxis: { title: { text: "t (s)" } }, yaxis: { title: { text: "x (m)" } } }}
+      />
+      <PlotlyChart
+        title="Momentum and kinetic energy (from the sampled velocities)"
+        data={bookkeeping}
+        layout={{
+          xaxis: { title: { text: "t (s)" } },
+          yaxis: { title: { text: "p (kg m/s)" } },
+          yaxis2: { title: { text: "KE (J)" }, overlaying: "y", side: "right" },
+        }}
+      />
+    </>
+  );
+}
+
+/** Results: the counts, the stop reason, the bookkeeping and the first rows of the events. */
+export function CollisionsSummary({ result: r }: Props) {
+  const rows: [string, string][] = [
+    ["Collisions (all kinds)", String(r.events_total)],
+    ["At the walls", String(r.wall_events)],
+    ["At the same instant as another", String(r.simultaneous_events)],
+    ["Stopped because", STOP_TEXT[r.stopped_reason]],
+    ["End time", `${formatSig(r.t_end, 8)} s`],
+    ["Momentum P₀ → P_end", `${formatSig(r.p0, 8)} → ${formatSig(r.p_end, 8)} kg m/s`],
+    ["Σ wall impulses", `${formatSig(r.wall_impulse_total, 8)} N s`],
+    ["Kinetic energy KE₀ → KE_end", `${formatSig(r.ke0, 8)} → ${formatSig(r.ke_end, 8)} J`],
+    ["Σ ΔKE of the collisions", `${formatSig(r.dke_total, 8)} J`],
+    ["Final velocities", r.v_end.map((v) => formatSig(v, 8)).join(", ") + " m/s"],
+  ];
+  const shown = r.events.slice(0, SHOWN_EVENT_ROWS);
+  return (
+    <>
+      {r.collapse_flag && (
+        <p className="api-error" data-testid="collapse-label">
+          Looks like inelastic collapse: the collisions crowd together faster and faster. This is a
+          heuristic label, not a proof.
+        </p>
+      )}
+      <dl className="stats">
+        {rows.map(([label, v]) => (
+          <div key={label}>
+            <dt>{label}</dt>
+            <dd>{v}</dd>
+          </div>
+        ))}
+      </dl>
+      <p className="note">
+        Every value is computed from the exact straight-line motion between collisions, in floating
+        point; the momentum and energy lines balance up to rounding (see Validation).
+      </p>
+      {r.notes.map((n) => (
+        <p key={n} className="note" data-testid="run-note">
+          {n}
+        </p>
+      ))}
+      <h3>Collisions</h3>
+      <p className="note">
+        The first {shown.length} of {r.events_total} (the CSV holds the first {r.events.length}).
+        Impulse is on the block named (or the left block of a pair), + to the right.
+      </p>
+      <div className="table-scroll">
+        <table aria-label="Collisions">
+          <thead>
+            <tr>
+              <th>#</th>
+              <th>t (s)</th>
+              <th>Kind</th>
+              <th>Block</th>
+              <th>Impulse (N s)</th>
+              <th>ΔKE (J)</th>
+              <th>Velocities after (m/s)</th>
+            </tr>
+          </thead>
+          <tbody>
+            {shown.map((e, n) => (
+              <tr key={n}>
+                <td>{n + 1}</td>
+                <td>{formatSig(e.t, 8)}</td>
+                <td>
+                  {KIND_TEXT[e.kind]}
+                  {e.simultaneous ? " (same instant)" : ""}
+                </td>
+                <td>{e.kind === "pair" ? `${e.i + 1}-${e.i + 2}` : e.i + 1}</td>
+                <td>{formatSig(e.impulse, 6)}</td>
+                <td>{formatSig(e.dke, 6)}</td>
+                <td>{e.v_after.map((v) => formatSig(v, 6)).join(", ")}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+      <CsvDownloads response={r} />
+    </>
+  );
+}
+
+/** Validation: the per-run bookkeeping checks and the record. */
+export function CollisionsValidation({ result }: Props) {
+  return (
+    <>
+      <ChecksTable checks={result.checks} />
+      <Reproducibility metadata={result.metadata} />
+    </>
+  );
+}
+
+export function CollisionsAssumptions({ result }: Props) {
+  return (
+    <>
+      <p className="note">
+        {result.model.name} · v{result.model.version}
+      </p>
+      <AssumptionsList assumptions={result.assumptions} />
+    </>
+  );
+}
+
+export const CollisionsCharts = memo(CollisionsChartsView);

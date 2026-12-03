@@ -460,6 +460,47 @@
         "title": "Assumption",
         "type": "object"
       },
+      "Block": {
+        "additionalProperties": false,
+        "properties": {
+          "mass": {
+            "description": "Mass m in kg.",
+            "maximum": 1000000.0,
+            "minimum": 0.01,
+            "title": "Mass",
+            "type": "number"
+          },
+          "v0": {
+            "description": "Velocity at t = 0, in m/s (+ is to the right).",
+            "maximum": 10000.0,
+            "minimum": -10000.0,
+            "title": "V0",
+            "type": "number"
+          },
+          "width": {
+            "description": "Width w in m.",
+            "maximum": 1000.0,
+            "minimum": 0.001,
+            "title": "Width",
+            "type": "number"
+          },
+          "x0": {
+            "description": "Position of the left edge at t = 0, in m.",
+            "maximum": 1000000.0,
+            "minimum": -1000000.0,
+            "title": "X0",
+            "type": "number"
+          }
+        },
+        "required": [
+          "mass",
+          "width",
+          "x0",
+          "v0"
+        ],
+        "title": "Block",
+        "type": "object"
+      },
       "CategoricalSummary": {
         "additionalProperties": false,
         "properties": {
@@ -1019,6 +1060,67 @@
           "relative"
         ],
         "title": "ErrorMetric",
+        "type": "object"
+      },
+      "EventRow": {
+        "additionalProperties": false,
+        "properties": {
+          "dke": {
+            "description": "Change in kinetic energy, in J (\u2264 0).",
+            "title": "Dke",
+            "type": "number"
+          },
+          "i": {
+            "description": "The left block of a pair, or the block at the wall (from 0).",
+            "title": "I",
+            "type": "integer"
+          },
+          "impulse": {
+            "description": "Signed impulse on block i, in N s (+ is to the right).",
+            "title": "Impulse",
+            "type": "number"
+          },
+          "kind": {
+            "enum": [
+              "pair",
+              "left_wall",
+              "right_wall"
+            ],
+            "title": "Kind",
+            "type": "string"
+          },
+          "momentum": {
+            "description": "Total momentum after the event, in kg m/s.",
+            "title": "Momentum",
+            "type": "number"
+          },
+          "simultaneous": {
+            "title": "Simultaneous",
+            "type": "boolean"
+          },
+          "t": {
+            "title": "T",
+            "type": "number"
+          },
+          "v_after": {
+            "items": {
+              "type": "number"
+            },
+            "title": "V After",
+            "type": "array"
+          }
+        },
+        "required": [
+          "t",
+          "kind",
+          "i",
+          "impulse",
+          "dke",
+          "v_after",
+          "momentum",
+          "simultaneous"
+        ],
+        "title": "EventRow",
         "type": "object"
       },
       "EventRun": {
@@ -2166,6 +2268,294 @@
           "text"
         ],
         "title": "KindCounts",
+        "type": "object"
+      },
+      "LineRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "blocks": {
+            "description": "1-4 blocks, ordered left to right, not touching.",
+            "items": {
+              "$ref": "#/components/schemas/Block"
+            },
+            "maxItems": 4,
+            "minItems": 1,
+            "title": "Blocks",
+            "type": "array"
+          },
+          "duration": {
+            "default": 10.0,
+            "description": "Run length T in s.",
+            "exclusiveMinimum": 0.0,
+            "maximum": 1000000.0,
+            "title": "Duration",
+            "type": "number"
+          },
+          "left_wall": {
+            "anyOf": [
+              {
+                "maximum": 1000000.0,
+                "minimum": -1000000.0,
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Position of a wall on the left, in m.",
+            "title": "Left Wall"
+          },
+          "max_events": {
+            "default": 1000,
+            "description": "The run stops at this many.",
+            "maximum": 50000.0,
+            "minimum": 1.0,
+            "title": "Max Events",
+            "type": "integer"
+          },
+          "n_samples": {
+            "default": 401,
+            "description": "Evenly spaced sample times.",
+            "maximum": 2001.0,
+            "minimum": 2.0,
+            "title": "N Samples",
+            "type": "integer"
+          },
+          "restitution": {
+            "default": 1.0,
+            "description": "e between blocks: 1 elastic, 0 they stick.",
+            "maximum": 1.0,
+            "minimum": 0.0,
+            "title": "Restitution",
+            "type": "number"
+          },
+          "right_wall": {
+            "anyOf": [
+              {
+                "maximum": 1000000.0,
+                "minimum": -1000000.0,
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Position of a wall on the right, in m.",
+            "title": "Right Wall"
+          },
+          "save_experiment": {
+            "default": true,
+            "title": "Save Experiment",
+            "type": "boolean"
+          },
+          "wall_restitution": {
+            "default": 1.0,
+            "description": "e at the walls.",
+            "maximum": 1.0,
+            "minimum": 0.0,
+            "title": "Wall Restitution",
+            "type": "number"
+          }
+        },
+        "title": "LineRequest",
+        "type": "object"
+      },
+      "LineResponse": {
+        "additionalProperties": false,
+        "properties": {
+          "assumptions": {
+            "items": {
+              "$ref": "#/components/schemas/Assumption"
+            },
+            "title": "Assumptions",
+            "type": "array"
+          },
+          "blocks": {
+            "items": {
+              "$ref": "#/components/schemas/Block"
+            },
+            "title": "Blocks",
+            "type": "array"
+          },
+          "checks": {
+            "items": {
+              "$ref": "#/components/schemas/ValidationCheck"
+            },
+            "title": "Checks",
+            "type": "array"
+          },
+          "collapse_flag": {
+            "title": "Collapse Flag",
+            "type": "boolean"
+          },
+          "dke_total": {
+            "title": "Dke Total",
+            "type": "number"
+          },
+          "duration": {
+            "title": "Duration",
+            "type": "number"
+          },
+          "events": {
+            "description": "The first rows of the event table.",
+            "items": {
+              "$ref": "#/components/schemas/EventRow"
+            },
+            "title": "Events",
+            "type": "array"
+          },
+          "events_total": {
+            "title": "Events Total",
+            "type": "integer"
+          },
+          "frames_skip_collisions": {
+            "title": "Frames Skip Collisions",
+            "type": "boolean"
+          },
+          "ke0": {
+            "title": "Ke0",
+            "type": "number"
+          },
+          "ke_end": {
+            "title": "Ke End",
+            "type": "number"
+          },
+          "left_wall": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Left Wall"
+          },
+          "max_events": {
+            "title": "Max Events",
+            "type": "integer"
+          },
+          "metadata": {
+            "$ref": "#/components/schemas/RunMetadata"
+          },
+          "model": {
+            "$ref": "#/components/schemas/ModelInfo"
+          },
+          "n_samples": {
+            "title": "N Samples",
+            "type": "integer"
+          },
+          "notes": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Notes",
+            "type": "array"
+          },
+          "p0": {
+            "title": "P0",
+            "type": "number"
+          },
+          "p_end": {
+            "title": "P End",
+            "type": "number"
+          },
+          "restitution": {
+            "title": "Restitution",
+            "type": "number"
+          },
+          "right_wall": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Right Wall"
+          },
+          "samples": {
+            "$ref": "#/components/schemas/Samples"
+          },
+          "simultaneous_events": {
+            "title": "Simultaneous Events",
+            "type": "integer"
+          },
+          "stopped_reason": {
+            "enum": [
+              "duration",
+              "event_cap",
+              "no_more_events"
+            ],
+            "title": "Stopped Reason",
+            "type": "string"
+          },
+          "t_end": {
+            "title": "T End",
+            "type": "number"
+          },
+          "units": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "title": "Units",
+            "type": "object"
+          },
+          "v_end": {
+            "description": "Velocities after the last event, in m/s.",
+            "items": {
+              "type": "number"
+            },
+            "title": "V End",
+            "type": "array"
+          },
+          "wall_events": {
+            "title": "Wall Events",
+            "type": "integer"
+          },
+          "wall_impulse_total": {
+            "title": "Wall Impulse Total",
+            "type": "number"
+          },
+          "wall_restitution": {
+            "title": "Wall Restitution",
+            "type": "number"
+          }
+        },
+        "required": [
+          "model",
+          "blocks",
+          "left_wall",
+          "right_wall",
+          "restitution",
+          "wall_restitution",
+          "duration",
+          "max_events",
+          "n_samples",
+          "units",
+          "assumptions",
+          "events",
+          "events_total",
+          "wall_events",
+          "simultaneous_events",
+          "stopped_reason",
+          "t_end",
+          "collapse_flag",
+          "frames_skip_collisions",
+          "samples",
+          "p0",
+          "p_end",
+          "v_end",
+          "ke0",
+          "ke_end",
+          "wall_impulse_total",
+          "dke_total",
+          "checks",
+          "notes",
+          "metadata"
+        ],
+        "title": "LineResponse",
         "type": "object"
       },
       "LoggedRun": {
@@ -5848,6 +6238,9 @@
               },
               {
                 "$ref": "#/components/schemas/SensitivityResponse"
+              },
+              {
+                "$ref": "#/components/schemas/LineResponse"
               }
             ],
             "title": "Response"
@@ -6510,6 +6903,47 @@
           "sample_id"
         ],
         "title": "SampleSource",
+        "type": "object"
+      },
+      "Samples": {
+        "additionalProperties": false,
+        "properties": {
+          "t": {
+            "items": {
+              "type": "number"
+            },
+            "title": "T",
+            "type": "array"
+          },
+          "v": {
+            "description": "Velocities just after any event at that time.",
+            "items": {
+              "items": {
+                "type": "number"
+              },
+              "type": "array"
+            },
+            "title": "V",
+            "type": "array"
+          },
+          "x": {
+            "description": "Left edges, one list per block (exact samples).",
+            "items": {
+              "items": {
+                "type": "number"
+              },
+              "type": "array"
+            },
+            "title": "X",
+            "type": "array"
+          }
+        },
+        "required": [
+          "t",
+          "x",
+          "v"
+        ],
+        "title": "Samples",
         "type": "object"
       },
       "SavingsPolicy": {
@@ -9051,6 +9485,94 @@
         "summary": "Health",
         "tags": [
           "meta"
+        ]
+      }
+    },
+    "/api/v1/physics/collisions/line/info": {
+      "get": {
+        "operationId": "collisions_line_info_api_v1_physics_collisions_line_info_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ModelInfo"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Collisions Line Info",
+        "tags": [
+          "physics"
+        ]
+      }
+    },
+    "/api/v1/physics/collisions/line/presets": {
+      "get": {
+        "operationId": "collisions_line_presets_api_v1_physics_collisions_line_presets_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "additionalProperties": true,
+                    "type": "object"
+                  },
+                  "title": "Response Collisions Line Presets Api V1 Physics Collisions Line Presets Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Collisions Line Presets",
+        "tags": [
+          "physics"
+        ]
+      }
+    },
+    "/api/v1/physics/collisions/line/simulate": {
+      "post": {
+        "operationId": "simulate_collisions_line_api_v1_physics_collisions_line_simulate_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/LineRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LineResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Simulate Collisions Line",
+        "tags": [
+          "physics"
         ]
       }
     },

@@ -8,6 +8,7 @@ import type {
   AdAsResponse,
   AngleSweepResponse,
   IntegratorStudyResponse,
+  LineResponse,
   MultiplierResponse,
   ImpulseResponse,
   Nk3Response,
@@ -442,6 +443,66 @@ export function sensitivityTables(r: SensitivityResponse): Table[] {
   ];
 }
 
+/** Roadmap 4.1: the event table (first rows) and the exact samples of every block. */
+export function collisionsLineTables(r: LineResponse): Table[] {
+  const ev = r.events;
+  const u = r.units;
+  const n = r.blocks.length;
+  const idx = Array.from({ length: n }, (_, j) => j);
+  return [
+    {
+      name: "events",
+      label: `collisions (first ${ev.length} of ${r.events_total})`,
+      columns: [
+        col(
+          "t",
+          ev.map((e) => e.t),
+          u,
+          "time",
+        ),
+        { name: "kind", values: ev.map((e) => e.kind) },
+        { name: "block", values: ev.map((e) => e.i + 1) },
+        col(
+          "impulse",
+          ev.map((e) => e.impulse),
+          u,
+          "impulse",
+        ),
+        col(
+          "dKE",
+          ev.map((e) => e.dke),
+          u,
+          "energy",
+        ),
+        ...idx.map((j) =>
+          col(
+            `v${j + 1}_after`,
+            ev.map((e) => e.v_after[j] ?? null),
+            u,
+            "velocity",
+          ),
+        ),
+        col(
+          "momentum",
+          ev.map((e) => e.momentum),
+          u,
+          "momentum",
+        ),
+        { name: "simultaneous", values: ev.map((e) => (e.simultaneous ? "yes" : "no")) },
+      ],
+    },
+    {
+      name: "samples",
+      label: "positions and velocities (exact samples)",
+      columns: [
+        col("t", r.samples.t, u, "time"),
+        ...idx.map((j) => col(`x${j + 1}`, r.samples.x[j] ?? [], u, "position")),
+        ...idx.map((j) => col(`v${j + 1}`, r.samples.v[j] ?? [], u, "velocity")),
+      ],
+    },
+  ];
+}
+
 /** Per-column statistics only. Never the file's rows: no preview, examples or top values. */
 export function profileTables(r: ProfileResponse): Table[] {
   const cs = r.columns;
@@ -494,6 +555,7 @@ export type ExportableResponse =
   | IntegratorStudyResponse
   | OscillatorIntegratorResponse
   | ResonanceSweepResponse
+  | LineResponse
   | SolowResponse
   | MultiplierResponse
   | AdAsResponse
@@ -523,6 +585,8 @@ export function exportTables(response: ExportableResponse): Table[] {
       return oscillatorIntegratorTables(response as OscillatorIntegratorResponse);
     case "physics.oscillator.resonance_sweep":
       return resonanceSweepTables(response as ResonanceSweepResponse);
+    case "physics.collisions.line":
+      return collisionsLineTables(response as LineResponse);
     case "economy.solow":
       return solowTables(response as SolowResponse);
     case "economy.multiplier":

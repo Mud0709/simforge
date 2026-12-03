@@ -7,6 +7,7 @@ from __future__ import annotations
 
 from typing import Any
 
+from simforge.api.routes.collisions import LINE
 from simforge.api.routes.economy import (
     AD_AS,
     IRF,
@@ -50,6 +51,7 @@ ENTRIES: tuple[ModelEntry[Any, Any, Any], ...] = (
     SCHOOLS,
     MONTE_CARLO,
     SENSITIVITY,
+    LINE,
 )
 
 _BY_ID = {entry.info.id: entry for entry in ENTRIES}

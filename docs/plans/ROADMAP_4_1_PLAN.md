@@ -47,10 +47,13 @@ blocks passing through each other.
   - `max_events`: `"event_cap"`;
   - a "no more events" state, when nothing is approaching and no wall is ahead: `"no_more_events"`,
     with the time stated.
-  If 50 or more consecutive events fall within τ of one instant, or the last 20 non-zero gaps
-  between events each shrink by a factor below 0.9 (zero gaps are counted only by the first rule),
-  the page shows "looks like inelastic collapse". The flag latches once it is set. It is a
-  **heuristic** label, not a proof.
+  In a dissipative run (e < 1 or e_w < 1), if 10 or more consecutive events fall within τ of one
+  instant, or 10 consecutive non-zero intervals between events **and** the closing speeds each
+  shrink by a factor below 0.9 (zero intervals are counted only by the first rule), the page shows
+  "looks like inelastic collapse". The flag latches once it is set. It is a **heuristic** label,
+  not a proof. *Build change (2026-12-03):* the first thresholds (50 and 20, intervals only) also
+  fired on elastic π-billiard runs, whose intervals shrink too; requiring dissipation and
+  shrinking closing speeds removed that, and 10/10 still flags the e = 0.05 test run.
 - **D5. Output size.**
   - `samples`: an even grid of `n_samples` times, plus every event time, while the number of
     events is at most 2,000. Each sample is exact, because motion is straight-line between
@@ -59,8 +62,10 @@ blocks passing through each other.
     gets grid-only frames, and its preset text says so. Samples are produced in one merged pass
     over the grid and the events. The player keeps decision 23's sample-and-hold. These samples
     are exact rather than "numerical solver output", so decision 31 states the new label. When
-    the player's rate makes it skip samples, the scene still draws each event frame it passes
-    over.
+    the player's rate makes it skip samples, the scene's caption still counts every collision up
+    to the time shown, so a collision between two frames is not lost (*build change, 2026-12-03:*
+    a count in the caption rather than an extra drawn frame, which would need the shared player
+    to change).
   - `events`: the first 2,000 rows, plus `events_total`.
 - **D6. Budget.** The work is `max_events × N`, at most 2·10⁵ from the schema bounds, charged
   through `WorkBudget` before the run, so a request over the budget is refused (defence in
@@ -88,7 +93,8 @@ blocks passing through each other.
     8ε·(events + 1)·Σ mᵢ|vᵢ|max. Block-block events conserve momentum exactly in exact arithmetic.
   - **CL-C2, energy bookkeeping:** KE_end − KE_0 = Σ ΔKE_event, within the same form of bound on
     KE.
-  - **CL-C3, no overlap:** every gap at every sample is ≥ −δ_g.
+  - **CL-C3, no overlap:** every gap after every event is ≥ −δ_g (between events the motion is
+    straight lines, so a gap is smallest at an event).
   - **CL-C4, centre of mass:** between wall events, the centre-of-mass velocity is constant
     within the rounding bound.
   All four bounds are **engineering** bounds (generous constants, stated), not derived.
@@ -175,7 +181,7 @@ Package `backend/src/simforge/physics/collisions/` (`engine.py`, `schemas.py`, `
 2. The inelastic pair shows the ΔKE of R1 in the table.
 3. A run reopens with its inputs, and the CSV holds the events and the samples.
 4. The collapse label, the simultaneous-events note and the "frames may skip collisions" note
-   each appear when they apply; the scene draws an event frame it passes over.
+   each appear when they apply; the scene's caption counts a collision it passes over.
 
 ### Slice 4: docs, guide, brief (routine: main session)
 - `SCIENTIFIC_VALIDATION.md`, `ARCHITECTURE.md` (decision 31), `ROADMAP.md` 4.1 ✅, `README.md`;
@@ -193,8 +199,10 @@ Package `backend/src/simforge/physics/collisions/` (`engine.py`, `schemas.py`, `
 - **Collapse detection is a heuristic** (D4), and it is labelled as such.
 
 ## Out of scope / Not done
-Sticky pairs merged into one body (e = 0 shows as repeated contacts, which may hit
-the cap); a minimal second reference implementation beside R6 (the closed forms R1-R5 check the
+Sticky pairs merged into one body (*build change, 2026-12-03:* with e = 0 a colliding pair and
+every touching neighbour still closing on it take one common velocity in one event, the limit of
+the cascade of sticking collisions; a touching chain had taken 70 events without it, but the
+blocks are still separate bodies afterwards); a minimal second reference implementation beside R6 (the closed forms R1-R5 check the
 logic).
 
 ## Forks for the author (recommended option taken)

@@ -74,6 +74,14 @@ export type MonteCarloRequest = Schemas["MonteCarloRequest"];
 export type MonteCarloResponse = Schemas["MonteCarloResponse"];
 export type SensitivityRequest = Schemas["SensitivityRequest"];
 export type SensitivityResponse = Schemas["SensitivityResponse"];
+export type LineRequest = Schemas["LineRequest"];
+export type LineResponse = Schemas["LineResponse"];
+export type CollisionBlock = Schemas["Block"];
+export interface LinePreset {
+  id: string;
+  note: string;
+  request: Partial<LineRequest>;
+}
 export type TornadoRow = Schemas["TornadoRow"];
 export type SeriesBands = Schemas["SeriesBands"];
 export type RandomShockSpec = Schemas["RandomShockSpec"];
@@ -237,6 +245,17 @@ export function runSensitivity(body: SensitivityRequest): Promise<SensitivityRes
     method: "POST",
     body: JSON.stringify(body),
   });
+}
+
+export function simulateCollisionsLine(body: LineRequest): Promise<LineResponse> {
+  return request("/physics/collisions/line/simulate", {
+    method: "POST",
+    body: JSON.stringify(body),
+  });
+}
+
+export function listCollisionPresets(): Promise<LinePreset[]> {
+  return request("/physics/collisions/line/presets");
 }
 
 export function listSampleDatasets(): Promise<SampleInfo[]> {

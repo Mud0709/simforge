@@ -64,6 +64,10 @@ simforge/
 │   │   │   ├── model.py               stiffness guard, run-cost budget, measured checks, series
 │   │   │   ├── schemas.py             request/response contract and input limits
 │   │   │   └── integrator_{study,schemas,model}.py  methods study (roadmap 2.4; route /oscillator/integrators)
+│   │   ├── physics/collisions/      1-D collisions (roadmap 4.1; route in api/routes/collisions.py, page /physics/collisions):
+│   │   │   ├── engine.py              event-driven motion: candidates, anchors, restitution, collapse label
+│   │   │   ├── model.py               work budget, exact samples, bookkeeping, checks CL-C1 to CL-C4
+│   │   │   └── schemas.py             request/response contract, input limits and presets
 │   │   ├── quant/profiling/         Dataset profile: limits.py, parsing.py (bytes -> text table),
 │   │   │                              inference.py (cell and column types), statistics.py,
 │   │   │                              model.py (orchestration, checks), schemas.py, samples/
@@ -731,6 +735,26 @@ v1.0.0 in `economy/nk3_sens/`, panel "Sensitivity" on `/economy/nk3`.
   uses engineering tolerances (Brent's stopping rule for the refined positions; 10⁻⁹ relative with
   an absolute floor for values).
 
+### 31. Collisions are event-driven, and their samples are exact (roadmap 4.1)
+Plan and decisions D1-D9: `docs/plans/ROADMAP_4_1_PLAN.md`; model `physics.collisions.line`
+v1.0.0 in `physics/collisions/` (`engine.py`, `schemas.py`, `model.py`), page `/physics/collisions`.
+
+- **No time step.** Between collisions each block moves in a straight line, so the engine jumps
+  from one collision to the next: it computes every candidate (the adjacent pairs and the outer
+  blocks with their walls, at most 5) after each event, so no event queue can go stale.
+  Positions are anchors x(t) = x_k + v(t − t_k), never stepped, so rounding does not build up.
+- **A third label for computed numbers.** Samples of this model are *exact* motion evaluated at
+  the sample times (in floating point), not the output of a numerical solver and not a closed
+  form of the inputs. The page labels them "exact samples". The animation keeps decision 23's
+  sample-and-hold; the samples include every collision time while there are at most 2,000.
+- **Modelling rules, stated as assumptions:** simultaneous collisions are resolved one pair at a
+  time from left to right; with e = 0 the touching cluster takes one common velocity. Touching
+  starts are refused, so Newton's cradle needs gaps.
+- **Checks are engineering bounds** (8ε × events × scale): momentum against the wall impulses,
+  energy against the ΣΔKE of the events, overlap depth, and momentum at each block-block event.
+  The inelastic-collapse label is a heuristic, not a proof.
+- The work budget is the shared `WorkBudget` (`max_events × N`), charged before any work.
+
 ## API endpoints
 
 | Method | Path | Purpose |
@@ -745,6 +769,9 @@ v1.0.0 in `economy/nk3_sens/`, panel "Sensitivity" on `/economy/nk3`.
 | POST | `/api/v1/physics/oscillator/simulate` | Simple, damped or driven harmonic oscillator: adaptive SciPy solution beside the exact one, derived quantities, steady state and resonance curve (`null` where undefined), and per-run checks |
 | POST | `/api/v1/physics/projectile/quadratic-drag/angle-sweep` | Range against launch angle with quadratic drag (one 2.1 run per angle), the refined best angle with an accuracy estimate, the exact drag-free curve and optimum, and checks over every run |
 | POST | `/api/v1/physics/oscillator/resonance-sweep` | Simulated resonance curve: one 2.3 run from rest per drive frequency, lock-in amplitude and phase beside the exact curve, the refined peak with an accuracy estimate and the exact ω_r, and checks over every run |
+| GET | `/api/v1/physics/collisions/line/info` | Model metadata |
+| GET | `/api/v1/physics/collisions/line/presets` | The eight presets (id, note, request) |
+| POST | `/api/v1/physics/collisions/line/simulate` | Up to four blocks on a line with optional walls and restitution: the event table (first 2,000 rows), exact samples, momentum and energy bookkeeping, the stop reason, the collapse label and four per-run checks |
 | GET | `/api/v1/economy/solow/info` | Model metadata |
 | POST | `/api/v1/economy/solow/simulate` | Solow baseline and savings-policy scenario, with per-run checks |
 | GET | `/api/v1/economy/multiplier/info` | Model metadata |

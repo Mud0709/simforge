@@ -1,0 +1,274 @@
+"""Event-driven motion of blocks on a line (roadmap 4.1, plan D1-D4).
+
+Blocks move in straight lines between collisions, so the motion is exact once each collision
+time is known. On a line only neighbours can touch: the candidates are the adjacent pairs and
+the outer blocks with their walls, all recomputed after every event (at most 5 for 4 blocks,
+so no event queue can go stale). Positions are kept as anchors (x_k, t_k, v) from each block's
+last event, never stepped forward, so rounding does not build up over the events (plan D3).
+
+Units: SI (kg, m, s). Pure: no I/O.
+"""
+
+from __future__ import annotations
+
+import bisect
+import math
+from collections.abc import Sequence
+from dataclasses import dataclass, field
+from typing import Literal
+
+EPS = 2.0**-52
+SNAP = True  # put a colliding pair exactly into contact (plan D3); a mutant test turns it off
+COLLAPSE_SAME_INSTANT = 10  # consecutive events within tau of one instant (plan D4)
+COLLAPSE_SHRINKING = 10  # consecutive non-zero intervals and closing speeds each shrinking ...
+COLLAPSE_RATIO = 0.9  # ... by a factor below this
+
+Kind = Literal["pair", "left_wall", "right_wall"]
+Stop = Literal["duration", "event_cap", "no_more_events"]
+
+
+@dataclass(frozen=True)
+class Event:
+    t: float
+    kind: Kind
+    i: int
+    impulse: float  # signed: the impulse on block i (+x positive)
+    dke: float  # change in kinetic energy (<= 0)
+    v_after: tuple[float, ...]
+    momentum: float  # total momentum after the event
+    simultaneous: bool  # within tau of the previous event
+
+
+@dataclass(frozen=True)
+class _Snapshot:
+    t: float
+    x: tuple[float, ...]  # anchors x_k
+    tk: tuple[float, ...]  # anchor times t_k
+    v: tuple[float, ...]
+
+
+@dataclass(frozen=True)
+class EngineResult:
+    events: list[Event]
+    stopped_reason: Stop
+    t_end: float
+    anchors: list[tuple[float, float, float]]
+    simultaneous_events: int
+    collapse_flag: bool
+    max_overlap: float
+    _history: list[_Snapshot] = field(repr=False)
+
+    def _snapshot(self, t: float, after: bool) -> _Snapshot:
+        times = [s.t for s in self._history]
+        k = (bisect.bisect_right if after else bisect.bisect_left)(times, t) - 1
+        return self._history[max(k, 0)]
+
+    def positions(self, t: float) -> list[float]:
+        """Exact left edges at time t (straight-line motion from the last anchor)."""
+        s = self._snapshot(t, after=True)
+        return [x + v * (t - tk) for x, tk, v in zip(s.x, s.tk, s.v, strict=True)]
+
+    def velocities(self, t: float) -> list[float]:
+        """Velocities at t, taken just after any event at t."""
+        return list(self._snapshot(t, after=True).v)
+
+
+def _ke(m: Sequence[float], v: Sequence[float]) -> float:
+    return math.fsum(0.5 * mi * vi * vi for mi, vi in zip(m, v, strict=True))
+
+
+def _p(m: Sequence[float], v: Sequence[float]) -> float:
+    return math.fsum(mi * vi for mi, vi in zip(m, v, strict=True))
+
+
+def simulate(
+    masses: Sequence[float],
+    widths: Sequence[float],
+    x0: Sequence[float],
+    v0: Sequence[float],
+    *,
+    left_wall: float | None,
+    right_wall: float | None,
+    e: float,
+    e_wall: float,
+    duration: float,
+    max_events: int,
+) -> EngineResult:
+    n = len(masses)
+    m = list(masses)
+    w = list(widths)
+    x = list(x0)
+    tk = [0.0] * n
+    v = list(v0)
+    t = 0.0
+    events: list[Event] = []
+    history = [_Snapshot(0.0, tuple(x), tuple(tk), tuple(v))]
+    scale_x = max([abs(a) for a in x] + [abs(b) for b in (left_wall, right_wall) if b is not None])
+    scale_w = max(w)
+    simultaneous = 0
+    collapse = False
+    same_instant = 0
+    shrinking = 0
+    last_interval: float | None = None
+    last_closing: float | None = None
+    dissipative = e < 1.0 or e_wall < 1.0  # an elastic system cannot collapse
+    max_overlap = 0.0
+    stop: Stop = "duration"
+
+    def pos(i: int, at: float) -> float:
+        return x[i] + v[i] * (at - tk[i])
+
+    def gap_bound(at: float) -> float:
+        return 8.0 * EPS * (scale_x + scale_w + max(abs(a) for a in v) * at)
+
+    while True:
+        cmin = 4.0 * EPS * max(abs(a) for a in v)
+        # (time, order, kind, i, closing speed): order is left to right (plan D3)
+        cands: list[tuple[float, int, Kind, int, float]] = []
+        for i in range(n - 1):
+            c = v[i] - v[i + 1]
+            if c > cmin:
+                g = pos(i + 1, t) - (pos(i, t) + w[i])
+                cands.append((t + max(g, 0.0) / c, i, "pair", i, c))
+        if left_wall is not None and -v[0] > cmin:
+            g = pos(0, t) - left_wall
+            cands.append((t + max(g, 0.0) / -v[0], -1, "left_wall", 0, -v[0]))
+        if right_wall is not None and v[-1] > cmin:
+            g = right_wall - (pos(n - 1, t) + w[-1])
+            cands.append((t + max(g, 0.0) / v[-1], n, "right_wall", n - 1, v[-1]))
+        if not cands:
+            stop = "no_more_events"
+            break
+        t_min = min(c[0] for c in cands)
+        if t_min > duration:
+            stop = "duration"
+            break
+
+        def tau(c: float, t_min: float = t_min) -> float:
+            return 4.0 * EPS * max(t_min, 1.0) + 8.0 * EPS * (scale_x + scale_w) / c
+
+        near = [c for c in cands if c[0] <= t_min + tau(c[4])]
+        t_ev, _, kind, i, closing = min(near, key=lambda c: c[1])
+        t_ev = max(t_ev, t)
+        is_simul = bool(events) and t_ev - events[-1].t <= tau(max(abs(a) for a in v) or 1.0)
+
+        # Re-anchor every block at the event time (exact straight-line motion).
+        for j in range(n):
+            x[j] = pos(j, t_ev)
+            tk[j] = t_ev
+        t = t_ev
+        ke_before = _ke(m, v)
+        if kind == "pair":
+            if SNAP:
+                x[i + 1] = x[i] + w[i]
+            c = v[i] - v[i + 1]
+            if e == 0.0:
+                # Perfectly inelastic: the pair, and every neighbour touching it and still
+                # closing on it, take the cluster's common velocity. This is the limit of the
+                # infinite cascade of sticking collisions (plan D2), so it ends in one event.
+                lo, hi = i, i + 1
+                bound = gap_bound(t)
+                grew = True
+                while grew:
+                    grew = False
+                    common = math.fsum(m[j] * v[j] for j in range(lo, hi + 1)) / math.fsum(
+                        m[lo : hi + 1]
+                    )
+                    if (
+                        lo > 0
+                        and x[lo] - (pos(lo - 1, t) + w[lo - 1]) <= bound
+                        and v[lo - 1] - common > cmin
+                    ):
+                        lo -= 1
+                        grew = True
+                    if (
+                        hi < n - 1
+                        and pos(hi + 1, t) - (x[hi] + w[hi]) <= bound
+                        and common - v[hi + 1] > cmin
+                    ):
+                        hi += 1
+                        grew = True
+                common = math.fsum(m[j] * v[j] for j in range(lo, hi + 1)) / math.fsum(
+                    m[lo : hi + 1]
+                )
+                impulse = m[i] * (common - v[i])
+                for j in range(lo, hi + 1):
+                    v[j] = common
+            else:
+                mu = m[i] * m[i + 1] / (m[i] + m[i + 1])
+                j_ = (1.0 + e) * mu * c
+                v[i] -= j_ / m[i]
+                v[i + 1] += j_ / m[i + 1]
+                impulse = -j_
+        elif kind == "left_wall":
+            assert left_wall is not None
+            if SNAP:
+                x[0] = left_wall
+            impulse = (1.0 + e_wall) * m[0] * abs(v[0])
+            v[0] = -e_wall * v[0]
+        else:
+            assert right_wall is not None
+            if SNAP:
+                x[-1] = right_wall - w[-1]
+            impulse = -(1.0 + e_wall) * m[-1] * abs(v[-1])
+            v[-1] = -e_wall * v[-1]
+
+        # Overlaps left by rounding: measured, then clamped within the bound (plan D3).
+        bound = gap_bound(t)
+        for j in range(n - 1):
+            g = x[j + 1] - (x[j] + w[j])
+            if g < 0.0:
+                max_overlap = max(max_overlap, -g)
+                if SNAP and -g <= bound:
+                    x[j + 1] = x[j] + w[j]
+        if left_wall is not None and x[0] < left_wall:
+            max_overlap = max(max_overlap, left_wall - x[0])
+            if SNAP and left_wall - x[0] <= bound:
+                x[0] = left_wall
+        if right_wall is not None and x[-1] + w[-1] > right_wall:
+            max_overlap = max(max_overlap, x[-1] + w[-1] - right_wall)
+            if SNAP and x[-1] + w[-1] - right_wall <= bound:
+                x[-1] = right_wall - w[-1]
+
+        if is_simul:
+            simultaneous += 1
+            same_instant += 1
+        else:
+            same_instant = 0
+        if events:
+            interval = t - events[-1].t
+            if interval > 0.0 and not is_simul:
+                if (
+                    last_interval is not None
+                    and last_closing is not None
+                    and interval < COLLAPSE_RATIO * last_interval
+                    and closing < COLLAPSE_RATIO * last_closing
+                ):
+                    shrinking += 1
+                else:
+                    shrinking = 0
+                last_interval = interval
+                last_closing = closing
+        if dissipative and (
+            same_instant >= COLLAPSE_SAME_INSTANT or shrinking >= COLLAPSE_SHRINKING
+        ):
+            collapse = True
+        events.append(
+            Event(t, kind, i, impulse, _ke(m, v) - ke_before, tuple(v), _p(m, v), is_simul)
+        )
+        history.append(_Snapshot(t, tuple(x), tuple(tk), tuple(v)))
+        if len(events) >= max_events:
+            stop = "event_cap"
+            break
+
+    t_end = t if stop == "event_cap" else duration
+    return EngineResult(
+        events=events,
+        stopped_reason=stop,
+        t_end=t_end,
+        anchors=[(x[j], tk[j], v[j]) for j in range(n)],
+        simultaneous_events=simultaneous,
+        collapse_flag=collapse,
+        max_overlap=max_overlap,
+        _history=history,
+    )

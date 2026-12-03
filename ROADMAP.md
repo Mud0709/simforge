@@ -139,11 +139,11 @@ illustrative model output. Rational expectations stays a later extension.
 1-D and 2-D collisions with bookkeeping and animation; two-body orbits with Kepler's
 equation; long-run integrator studies. **4b:** kinetic-theory gas, only after the collision
 engine is validated.
-(phase plan: `docs/plans/ROADMAP_4_PHASE_PLAN.md`, awaiting the author's approval)
+(phase plan: `docs/plans/ROADMAP_4_PHASE_PLAN.md`; 4.1 plan: `docs/plans/ROADMAP_4_1_PLAN.md`)
 
 | Step | Outcome | Status |
 |---|---|---|
-| 4.1 | **1-D collisions.** Blocks on a line with optional walls and restitution e ∈ [0, 1]; an event-driven engine, an event table with momentum and energy bookkeeping, a position-time diagram and animation; `/physics/collisions` | ⏳ |
+| 4.1 | **1-D collisions.** Blocks on a line with optional walls and restitution e ∈ [0, 1]; an event-driven engine, an event table with momentum and energy bookkeeping, a position-time diagram and animation; `/physics/collisions` | ✅ |
 | 4.2 | **2-D discs.** Discs in a box on the same engine: contact times, impulses along the line of centres, wall reflections, bookkeeping and animation | ⏳ |
 | 4.3 | **Two-body orbits.** Exact positions from Kepler's equation for bound orbits, conservation laws and Kepler's laws checked per run, animation; `/physics/orbits` | ⏳ |
 | 4.4 | **Long-run integrator comparison.** Euler, RK4, symplectic Euler and velocity Verlet on the 2.4 driver over many orbits, against the exact orbit | ⏳ |
