@@ -422,6 +422,57 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  "/api/v1/physics/collisions/discs/info": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Collisions Discs Info */
+    get: operations["collisions_discs_info_api_v1_physics_collisions_discs_info_get"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/physics/collisions/discs/presets": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Collisions Discs Presets */
+    get: operations["collisions_discs_presets_api_v1_physics_collisions_discs_presets_get"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/physics/collisions/discs/simulate": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** Simulate Collisions Discs */
+    post: operations["simulate_collisions_discs_api_v1_physics_collisions_discs_simulate_post"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   "/api/v1/physics/collisions/line/info": {
     parameters: {
       query?: never;
@@ -1088,6 +1139,237 @@ export interface components {
       span_days: number;
       /** Unique */
       unique: number;
+    };
+    /** Disc */
+    Disc: {
+      /**
+       * Mass
+       * @description Mass m in kg.
+       */
+      mass: number;
+      /**
+       * Radius
+       * @description Radius R in m.
+       */
+      radius: number;
+      /**
+       * Vx0
+       * @description Velocity x-component at t = 0, in m/s.
+       */
+      vx0: number;
+      /**
+       * Vy0
+       * @description Velocity y-component at t = 0, in m/s.
+       */
+      vy0: number;
+      /**
+       * X0
+       * @description Centre x at t = 0, in m.
+       */
+      x0: number;
+      /**
+       * Y0
+       * @description Centre y at t = 0, in m.
+       */
+      y0: number;
+    };
+    /** DiscEventRow */
+    DiscEventRow: {
+      /**
+       * Dke
+       * @description Change in kinetic energy from the event's formula, in J (≤ 0).
+       */
+      dke: number;
+      /**
+       * I
+       * @description The first disc of a pair, or the disc at the wall (from 0).
+       */
+      i: number;
+      /**
+       * Impulse
+       * @description Impulse vector on disc i, [x, y] in N s.
+       */
+      impulse: number[];
+      /**
+       * J
+       * @description The second disc of a pair; null at a wall.
+       */
+      j: number | null;
+      /**
+       * Kind
+       * @enum {string}
+       */
+      kind: "pair" | "left" | "right" | "bottom" | "top";
+      /**
+       * Momentum
+       * @description Total momentum [px, py] after the event, in kg m/s.
+       */
+      momentum: number[];
+      /** Simultaneous */
+      simultaneous: boolean;
+      /** T */
+      t: number;
+      /**
+       * V After
+       * @description Velocities [vx, vy] after the event, in m/s.
+       */
+      v_after: number[][];
+    };
+    /** DiscSamples */
+    DiscSamples: {
+      /** T */
+      t: number[];
+      /**
+       * Vx
+       * @description Velocity x, just after any event at that time.
+       */
+      vx: number[][];
+      /**
+       * Vy
+       * @description Velocity y, just after any event at that time.
+       */
+      vy: number[][];
+      /**
+       * X
+       * @description Centre x, one list per disc (exact samples).
+       */
+      x: number[][];
+      /**
+       * Y
+       * @description Centre y, one list per disc (exact samples).
+       */
+      y: number[][];
+    };
+    /** DiscsRequest */
+    DiscsRequest: {
+      /**
+       * Box Height
+       * @description L_y in m.
+       * @default 5
+       */
+      box_height?: number;
+      /**
+       * Box Width
+       * @description L_x in m.
+       * @default 8
+       */
+      box_width?: number;
+      /**
+       * Discs
+       * @description 1-8 discs, inside the box and not touching.
+       */
+      discs?: components["schemas"]["Disc"][];
+      /**
+       * Duration
+       * @description Run length T in s.
+       * @default 4
+       */
+      duration?: number;
+      /**
+       * Max Events
+       * @description The run stops at this many.
+       * @default 1000
+       */
+      max_events?: number;
+      /**
+       * N Samples
+       * @description Evenly spaced sample times.
+       * @default 401
+       */
+      n_samples?: number;
+      /**
+       * Restitution
+       * @description e between discs: 1 elastic; at least 0.01 (e = 0 is the line view's).
+       * @default 1
+       */
+      restitution?: number;
+      /**
+       * Save Experiment
+       * @default true
+       */
+      save_experiment?: boolean;
+      /**
+       * Wall Restitution
+       * @description e at the walls.
+       * @default 1
+       */
+      wall_restitution?: number;
+    };
+    /** DiscsResponse */
+    DiscsResponse: {
+      /**
+       * Angular Momentum0
+       * @description Σ m r × v about the box's centre at t = 0.
+       */
+      angular_momentum0: number;
+      /** Assumptions */
+      assumptions: components["schemas"]["Assumption"][];
+      /** Box Height */
+      box_height: number;
+      /** Box Width */
+      box_width: number;
+      /** Checks */
+      checks: components["schemas"]["ValidationCheck"][];
+      /** Collapse Flag */
+      collapse_flag: boolean;
+      /** Discs */
+      discs: components["schemas"]["Disc"][];
+      /** Dke Total */
+      dke_total: number;
+      /** Duration */
+      duration: number;
+      /**
+       * Events
+       * @description The first rows of the event table.
+       */
+      events: components["schemas"]["DiscEventRow"][];
+      /** Events Total */
+      events_total: number;
+      /** Frames Skip Collisions */
+      frames_skip_collisions: boolean;
+      /** Ke0 */
+      ke0: number;
+      /** Ke End */
+      ke_end: number;
+      /** Max Events */
+      max_events: number;
+      metadata: components["schemas"]["RunMetadata"];
+      model: components["schemas"]["ModelInfo"];
+      /** N Samples */
+      n_samples: number;
+      /** Notes */
+      notes: string[];
+      /** P0 */
+      p0: number[];
+      /** P End */
+      p_end: number[];
+      /** Restitution */
+      restitution: number;
+      samples: components["schemas"]["DiscSamples"];
+      /** Simultaneous Events */
+      simultaneous_events: number;
+      /**
+       * Stopped Reason
+       * @enum {string}
+       */
+      stopped_reason: "duration" | "event_cap" | "no_more_events";
+      /** T End */
+      t_end: number;
+      /** Units */
+      units: {
+        [key: string]: string;
+      };
+      /**
+       * V End
+       * @description Velocities after the last event, in m/s.
+       */
+      v_end: number[][];
+      /** Wall Events */
+      wall_events: number;
+      /** Wall Impulse Total */
+      wall_impulse_total: number[];
+      /** Wall Restitution */
+      wall_restitution: number;
     };
     /** DuplicateSummary */
     DuplicateSummary: {
@@ -3489,7 +3771,8 @@ export interface components {
         | components["schemas"]["SchoolsResponse"]
         | components["schemas"]["MonteCarloResponse"]
         | components["schemas"]["SensitivityResponse"]
-        | components["schemas"]["LineResponse"];
+        | components["schemas"]["LineResponse"]
+        | components["schemas"]["DiscsResponse"];
     };
     /**
      * ReferenceLine
@@ -5246,6 +5529,81 @@ export interface operations {
         };
         content: {
           "application/json": components["schemas"]["Health"];
+        };
+      };
+    };
+  };
+  collisions_discs_info_api_v1_physics_collisions_discs_info_get: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ModelInfo"];
+        };
+      };
+    };
+  };
+  collisions_discs_presets_api_v1_physics_collisions_discs_presets_get: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": {
+            [key: string]: unknown;
+          }[];
+        };
+      };
+    };
+  };
+  simulate_collisions_discs_api_v1_physics_collisions_discs_simulate_post: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["DiscsRequest"];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["DiscsResponse"];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
         };
       };
     };

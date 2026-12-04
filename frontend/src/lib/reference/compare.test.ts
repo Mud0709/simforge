@@ -618,3 +618,106 @@ describe("oscillator (roadmap 2.3, D12 and D15)", () => {
     expect("steady_state" in f).toBe(false);
   });
 });
+
+describe("discs in a box (roadmap 4.2): inputs and summary as the run record stores them", () => {
+  // The field names are those of `inputs=` (the request without save_experiment) and of the
+  // `summary` dict in backend/src/simforge/physics/collisions/discs_model.py; the response also
+  // echoes the events, samples, p0, ke0, notes and flags, which the record does not store as
+  // summary, so none of them may appear in these fields.
+  const DISCS = [
+    { mass: 1, radius: 0.5, x0: 1, y0: 2.5, vx0: 2, vy0: 0 },
+    { mass: 2, radius: 0.5, x0: 4, y0: 2.5, vx0: -1, vy0: 0 },
+  ];
+  const discs = (o: { ke?: number; dke?: number; n?: number; v?: number[][]; e?: number } = {}) =>
+    as({
+      model: { id: "physics.collisions.discs", version: "1.0.0", name: "D" },
+      discs: DISCS.map((d) => ({ ...d, extra: "not an input" })),
+      box_width: 8,
+      box_height: 5,
+      restitution: o.e ?? 0.8,
+      wall_restitution: 1,
+      duration: 6,
+      max_events: 1000,
+      n_samples: 401,
+      events: [{ t: 0.5 }],
+      events_total: o.n ?? 4,
+      wall_events: 1,
+      simultaneous_events: 0,
+      stopped_reason: "duration",
+      t_end: 6,
+      collapse_flag: false,
+      frames_skip_collisions: false,
+      samples: { t: [0, 6] },
+      p0: [0, 0],
+      p_end: [0, 0],
+      v_end: o.v ?? [
+        [-1, 0],
+        [0.5, 0],
+      ],
+      ke0: 3,
+      ke_end: o.ke ?? 1.5,
+      angular_momentum0: 0,
+      wall_impulse_total: [0, 0],
+      dke_total: o.dke ?? -1.5,
+      notes: ["n"],
+      metadata: meta("d"),
+    });
+
+  it("inputs: the discs kept whole (six fields each), the box, both restitutions and the run", () => {
+    expect(inputFields(discs())).toEqual({
+      discs: DISCS,
+      box_width: 8,
+      box_height: 5,
+      restitution: 0.8,
+      wall_restitution: 1,
+      duration: 6,
+      max_events: 1000,
+      n_samples: 401,
+    });
+  });
+
+  it("summary: the counts, reason, end time, vectors, energies and the flag, and nothing else", () => {
+    expect(summaryFields(discs())).toEqual({
+      events_total: 4,
+      wall_events: 1,
+      simultaneous_events: 0,
+      stopped_reason: "duration",
+      t_end: 6,
+      v_end: [
+        [-1, 0],
+        [0.5, 0],
+      ],
+      p_end: [0, 0],
+      ke_end: 1.5,
+      wall_impulse_total: [0, 0],
+      dke_total: -1.5,
+      collapse_flag: false,
+    });
+  });
+
+  it("compares two disc runs: the changed input, the change of a number, a list as equal or changed", () => {
+    const c = compareRuns(
+      discs({ e: 0.8, ke: 1.5, dke: -1.5, n: 4 }),
+      discs({
+        e: 0.6,
+        ke: 1.2,
+        dke: -1.8,
+        n: 5,
+        v: [
+          [-1, 0],
+          [0.25, 0],
+        ],
+      }),
+    );
+    expect(c?.inputs).toEqual([{ field: "restitution", reference: 0.8, current: 0.6 }]);
+    const by = Object.fromEntries((c?.summary ?? []).map((r) => [r.field, r]));
+    // Hand-worked: 1.5 -> 1.2 is -0.3 (-20%); 4 -> 5 is +1 (+25%); -1.5 -> -1.8 is -0.3 and
+    // -0.3 / |-1.5| = -20%. The velocity list [[-1,0],[0.5,0]] -> [[-1,0],[0.25,0]] has changed.
+    expect(by.ke_end).toMatchObject({ kind: "number", reference: 1.5, current: 1.2 });
+    expect((by.ke_end as { relative: number }).relative).toBeCloseTo(-0.2, 12);
+    expect(by.events_total).toMatchObject({ absolute: 1, relative: 0.25 });
+    expect((by.dke_total as { relative: number }).relative).toBeCloseTo(-0.2, 12);
+    expect(by.v_end).toMatchObject({ kind: "other", equal: false });
+    expect(by.p_end).toMatchObject({ kind: "other", equal: true });
+  });
+});

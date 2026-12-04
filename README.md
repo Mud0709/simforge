@@ -9,7 +9,7 @@ each run was produced, and is tested against analytical results wherever they ex
 
 | Module | Status | Scope |
 |---|---|---|
-| **Physics Lab** | Projectile models (linear and quadratic drag), integrator convergence studies (projectile and oscillator), simple, damped and driven oscillators, and collisions on a line | Motion, collisions, energy transfer, orbital mechanics. Numerical results compared with theory. |
+| **Physics Lab** | Projectile models (linear and quadratic drag), integrator convergence studies (projectile and oscillator), simple, damped and driven oscillators, collisions on a line and discs in a box | Motion, collisions, energy transfer, orbital mechanics. Numerical results compared with theory. |
 | **Economy Lab** | Solow growth model with a savings-policy experiment; Keynesian dynamic multiplier with fiscal and demand shocks; AD-AS in the short and long run with demand, fiscal, monetary and cost-push shocks; a backward-looking three-equation New Keynesian model (IS curve, Phillips curve, Taylor rule) with Okun's law | Growth, then interest rates, taxes, spending and supply shocks, and their effect on inflation, output and unemployment. |
 | **Quant Research Lab** | CSV import and dataset profile | Data import and exploration, then regression, hypothesis tests, time series, backtesting and overfitting checks. |
 
@@ -72,6 +72,16 @@ pair, Galperin's π billiard (31 collisions at 1 : 100, 314 at 1 : 10⁴) and a 
 looks like inelastic collapse (a labelled heuristic). The page shows the table of collisions, a
 position-time diagram, momentum and kinetic energy, an animation, and checks that momentum and
 energy balance against the wall impulses and the ΔKE of each collision.
+
+**Discs in a box** (the second view of `/physics/collisions`, `POST
+/api/v1/physics/collisions/discs/simulate`). Up to eight smooth discs in a rectangular box, with
+one coefficient of restitution between discs (at least 0.01) and one at the walls. Each collision
+time is the root of a quadratic (computed in a numerically stable form), and a collision pushes
+only along the line joining the centres. Presets include the 90° rule (equal elastic discs leave
+at right angles), a head-on pair that matches the line view, a wall bounce, an inelastic
+off-centre hit, a break of a small triangle and eight discs as a preview of a gas. The page shows
+the paths of the centres, momentum and kinetic energy, an animation, the table of collisions and
+checks of momentum, energy, overlap and angular momentum.
 
 **Simulated resonance curve** (the "Simulated resonance curve" panel on `/physics/oscillator`,
 `POST /api/v1/physics/oscillator/resonance-sweep`). Drive a damped spring at each frequency in a

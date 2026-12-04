@@ -3,6 +3,7 @@ import type {
   AngleSweepResponse,
   ImpulseResponse,
   IntegratorStudyResponse,
+  DiscsResponse,
   LineResponse,
   ModelResponse,
   MonteCarloResponse,
@@ -31,6 +32,7 @@ export interface ResponseOf {
   "physics.oscillator.integrators": OscillatorIntegratorResponse;
   "physics.oscillator.resonance_sweep": ResonanceSweepResponse;
   "physics.collisions.line": LineResponse;
+  "physics.collisions.discs": DiscsResponse;
   "economy.solow": SolowResponse;
   "economy.multiplier": MultiplierResponse;
   "economy.ad_as": AdAsResponse;

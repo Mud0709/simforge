@@ -6,6 +6,7 @@ import {
   ApiError,
   type LinePreset,
   type LineResponse,
+  type LoggedRun,
   listCollisionPresets,
   simulateCollisionsLine,
 } from "@/lib/api/client";
@@ -29,19 +30,84 @@ import {
 import { NumberField } from "./NumberField";
 import { ReferenceRunPanel } from "./ReferenceRunPanel";
 import { STALE_INPUTS_NOTE, Workspace, runStatus } from "./Workspace";
+import { DiscsLab } from "./DiscsLab";
 import { CollisionScene } from "./animation/CollisionScene";
 import { useReferenceRun } from "./useReferenceRun";
 import { useReopenedRun } from "./useReopenedRun";
 
-const PAGE_MODELS = ["physics.collisions.line"] as const;
+const LINE_MODEL = "physics.collisions.line";
+const DISCS_MODEL = "physics.collisions.discs";
+/** The page shows both views; a reopened run picks the view from its model id (plan D11). */
+const PAGE_MODELS = [LINE_MODEL, DISCS_MODEL] as const;
+const LINE_MODELS = [LINE_MODEL] as const;
 const WALLS = [WALL_FIELD("left_wall", "Left wall"), WALL_FIELD("right_wall", "Right wall")];
 const INITIAL = toFormValues({});
 
 type BlockRow = Record<BlockKey, string>;
+type View = "line" | "discs";
+type Reopened = { note: string | null; error: string | null };
 
+/** The collisions page: a switch between blocks on a line (4.1) and discs in a box (4.2). */
 export function CollisionsLab() {
-  const [values, setValues] = useState<Record<string, string>>(INITIAL.values);
-  const [blocks, setBlocks] = useState<BlockRow[]>(INITIAL.blocks);
+  const [view, setView] = useState<View>("line");
+  const [run, setRun] = useState<LoggedRun | null>(null);
+  const reopened = useReopenedRun(PAGE_MODELS, (r) => {
+    setView(r.model_id === DISCS_MODEL ? "discs" : "line");
+    setRun(r);
+  });
+  const isLine = !run || run.model_id === LINE_MODEL;
+  return (
+    <>
+      <div className="presets" role="radiogroup" aria-label="View">
+        {(
+          [
+            ["line", "On a line"],
+            ["discs", "Discs in a box"],
+          ] as const
+        ).map(([v, label]) => (
+          <button
+            key={v}
+            type="button"
+            role="radio"
+            aria-checked={view === v}
+            onClick={() => setView(v)}
+          >
+            {label}
+          </button>
+        ))}
+      </div>
+      {/* Only the view shown is mounted (the two forms share field labels), so switching
+          starts that view afresh; a reopened run fills the view of its own model. */}
+      {view === "line" ? (
+        <LineLab
+          key={isLine ? run?.run_id : undefined}
+          reopenedRun={isLine ? run : null}
+          reopened={isLine ? reopened : null}
+        />
+      ) : (
+        <DiscsLab
+          key={isLine ? undefined : run?.run_id}
+          reopenedRun={isLine ? null : run}
+          reopened={isLine ? undefined : reopened}
+        />
+      )}
+    </>
+  );
+}
+
+function LineLab({
+  reopenedRun,
+  reopened,
+}: {
+  reopenedRun: LoggedRun | null;
+  reopened: Reopened | null;
+}) {
+  // A reopened run's inputs fill the form; the page remounts this view for each run.
+  const [init] = useState(() =>
+    reopenedRun ? toFormValues(reopenedRun.inputs as Parameters<typeof toFormValues>[0]) : INITIAL,
+  );
+  const [values, setValues] = useState<Record<string, string>>(init.values);
+  const [blocks, setBlocks] = useState<BlockRow[]>(init.blocks);
   const [presets, setPresets] = useState<LinePreset[]>([]);
   const [presetNote, setPresetNote] = useState<string | null>(null);
   const [touched, setTouched] = useState(false);
@@ -68,10 +134,6 @@ export function CollisionsLab() {
     setValues(f.values);
     setBlocks(f.blocks);
   };
-
-  const reopened = useReopenedRun(PAGE_MODELS, (run) => {
-    load(run.inputs as Parameters<typeof toFormValues>[0]);
-  });
 
   const fieldErrors = Object.fromEntries(
     LINE_FIELDS.map((f) => [f.name, validateField(f, values[f.name] ?? "")]),
@@ -139,8 +201,8 @@ export function CollisionsLab() {
 
   const form = (
     <form onSubmit={onSubmit} noValidate aria-label="Simulation inputs">
-      {reopened.note && <p className="note">{reopened.note}</p>}
-      {reopened.error && (
+      {reopened?.note && <p className="note">{reopened.note}</p>}
+      {reopened?.error && (
         <p className="api-error" role="alert">
           {reopened.error}
         </p>
@@ -219,7 +281,7 @@ export function CollisionsLab() {
       staleNote={result && resultKey !== currentKey ? STALE_INPUTS_NOTE : null}
       reference={
         (result || referenceRun.reference) && (
-          <ReferenceRunPanel run={referenceRun} current={result} modelIds={PAGE_MODELS} />
+          <ReferenceRunPanel run={referenceRun} current={result} modelIds={LINE_MODELS} />
         )
       }
       visualisation={

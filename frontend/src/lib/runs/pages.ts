@@ -12,6 +12,8 @@ const PAGES: Record<string, string> = {
   "physics.oscillator.resonance_sweep": "/physics/oscillator",
   "physics.oscillator.integrators": "/physics/oscillator/integrators",
   "physics.collisions.line": "/physics/collisions",
+  // Discs in a box are the second view of the same page (4.2, plan D11).
+  "physics.collisions.discs": "/physics/collisions",
   "economy.solow": "/economy/solow",
   "economy.multiplier": "/economy/multiplier",
   "economy.ad_as": "/economy/ad-as",

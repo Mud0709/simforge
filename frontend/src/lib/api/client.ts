@@ -82,6 +82,14 @@ export interface LinePreset {
   note: string;
   request: Partial<LineRequest>;
 }
+export type DiscsRequest = Schemas["DiscsRequest"];
+export type DiscsResponse = Schemas["DiscsResponse"];
+export type CollisionDisc = Schemas["Disc"];
+export interface DiscsPreset {
+  id: string;
+  note: string;
+  request: Partial<DiscsRequest>;
+}
 export type TornadoRow = Schemas["TornadoRow"];
 export type SeriesBands = Schemas["SeriesBands"];
 export type RandomShockSpec = Schemas["RandomShockSpec"];
@@ -256,6 +264,17 @@ export function simulateCollisionsLine(body: LineRequest): Promise<LineResponse>
 
 export function listCollisionPresets(): Promise<LinePreset[]> {
   return request("/physics/collisions/line/presets");
+}
+
+export function simulateCollisionsDiscs(body: DiscsRequest): Promise<DiscsResponse> {
+  return request("/physics/collisions/discs/simulate", {
+    method: "POST",
+    body: JSON.stringify(body),
+  });
+}
+
+export function listDiscsPresets(): Promise<DiscsPreset[]> {
+  return request("/physics/collisions/discs/presets");
 }
 
 export function listSampleDatasets(): Promise<SampleInfo[]> {

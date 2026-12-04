@@ -17,7 +17,8 @@ simulated resonance curve: the lock-in, the settle time, the power balance and t
 driver. Part 23 covers the animation: why it shows computed samples rather than motion,
 sample-and-hold, the anchored clock, aliasing and the stroboscope, equal aspect and reduced
 motion. Part 24 covers collisions on a line: an event-driven engine, restitution and impulse,
-the momentum and energy bookkeeping, Galperin's π and inelastic collapse. Every line number points at the code as it is
+the momentum and energy bookkeeping, Galperin's π and inelastic collapse. Part 25 covers
+discs in a box: the contact quadratic and its stable root, the 90° rule and chaos. Every line number points at the code as it is
 on the branch that contains this version of the guide, and a script checks every quoted
 code excerpt against the real files. Every number in the worked examples was computed by
 running the code or a short script; none is from memory.
@@ -75,6 +76,8 @@ Don't read straight through in one sitting. Each stage depends on the one before
     idea to take your time over.
 17. **Collisions:** Part 24. It needs Part 1, 1.7 (floating point), Part 20 (energy) and Part 23
     (samples). 24.1-24.6 are IB Physics A.2; 24.7 is Beyond IB.
+18. **Discs in a box:** Part 25. It needs Part 24 and the dot product. 25.1-25.5 are IB Physics
+    A.2 (2-D collisions are HL); 25.6 (chaos) is Beyond IB, as an idea.
 
 If something feels hard, that's a signal to go back one stage, not to push forward.
 
@@ -104,6 +107,7 @@ If something feels hard, that's a signal to go back one stage, not to push forwa
 - [Part 22 — Measuring a resonance curve: lock-in, settle time, power balance and the sweep driver](#part-22--measuring-a-resonance-curve-lock-in-settle-time-power-balance-and-the-sweep-driver)
 - [Part 23 — Animation: showing samples, not motion](#part-23--animation-showing-samples-not-motion)
 - [Part 24 — Collisions on a line: events, not time steps](#part-24--collisions-on-a-line-events-not-time-steps)
+- [Part 25 — Discs in a box: collisions in two dimensions](#part-25--discs-in-a-box-collisions-in-two-dimensions)
 - [Appendix — Symbol table](#appendix--symbol-table)
 
 ### ⚠️ Four name clashes to know before reading code
@@ -2039,7 +2043,7 @@ what's allowed.
 
 ### [2] Sending it: `frontend/src/lib/api/client.ts:87-117`
 
-<!-- src: frontend/src/lib/api/client.ts:134-149 -->
+<!-- src: frontend/src/lib/api/client.ts:142-157 -->
 ```ts
 async function request<T>(path: string, init?: RequestInit): Promise<T> {
   let res: Response;
@@ -3059,7 +3063,7 @@ That is exactly what `POST /experiments/{id}/outputs` does. The log never stored
 (ARCHITECTURE decision 5: a projectile run has thousands of numbers, its inputs a dozen), so
 the curves of a stored run exist only after computing it again:
 
-<!-- src: backend/src/simforge/api/outputs.py:118-130 -->
+<!-- src: backend/src/simforge/api/outputs.py:120-132 -->
 ```python
 async def recompute_outputs(
     record: ExperimentRecord, body: RecomputeRequest, repo: ExperimentRepository
@@ -3197,7 +3201,7 @@ For each summary value, with reference value `a` and new value `b`, the table sh
 - the **change** `b − a`, in the value's own units;
 - the **relative change** `(b − a) / |a|`, as a percentage.
 
-<!-- src: frontend/src/lib/reference/compare.ts:405-423 -->
+<!-- src: frontend/src/lib/reference/compare.ts:443-461 -->
 ```ts
 export function summaryDiff(reference: ModelResponse, current: ModelResponse): SummaryRow[] {
   const [a, b] = [summaryFields(reference), summaryFields(current)];
@@ -5779,6 +5783,201 @@ a test checks it appears at e = 0.05 and not at e = 0.1, and never on an elastic
   the first block is twice as heavy as the rest, then check on the page. Which assumption from
   24.3 matters if you close the gaps?
 
+## Part 25 — Discs in a box: collisions in two dimensions
+
+**Code:** `backend/src/simforge/physics/collisions/` (`engine_discs.py`, `discs_model.py`,
+`discs_schemas.py`), the route `api/routes/collisions.py`, and the "Discs in a box" view of
+`/physics/collisions` (`DiscsLab.tsx`, `DiscsResults.tsx`, `animation/DiscScene.tsx`). Roadmap
+4.2; plan and decisions D1-D11: `docs/plans/ROADMAP_4_2_PLAN.md`.
+**Read after:** Part 24 (events, restitution, the bookkeeping checks), Part 1 (vectors) and 1.7
+(floating point).
+
+**Labels** as in Part 24: **proved**, **tested**, **observed**, **cited**.
+**IB level:** 25.1-25.3 are IB Physics A.2 (momentum and collisions; 2-D collisions are HL), with
+vectors as in IB AA (the dot product). 25.4 uses the quadratic formula (IB AA) and asks a question
+IB never asks: which way of computing it loses digits. 25.6 (chaos) is Beyond IB, as an idea.
+
+### 25.1 Intuition: the same engine, one more dimension **[IB-friendly]**
+Part 24's engine asked one question again and again: which collision happens next, and when? On a
+line only neighbours could touch. In a box **any two discs can touch**, so with N discs there are
+N(N − 1)/2 pairs to check, plus each disc against the wall it is heading for in x and in y. For
+8 discs that is 28 pairs and at most 16 wall candidates, 44 in all. That is few enough to check
+every one after every collision; a gas of thousands of discs (step 4b) will need something
+cleverer.
+
+Between collisions each disc still moves in a straight line at constant velocity:
+**r**(t) = **r**₀ + **v**t, now with **r** = (x, y) and **v** = (vₓ, v_y). Positions are disc
+**centres** (in Part 24 they were left edges).
+
+### 25.2 When do two discs touch? A quadratic **[IB-friendly]**
+Two discs of radii Rᵢ and R_j touch when their centres are σ = Rᵢ + R_j apart. Write the
+relative position and velocity as Δ**r** = **r**_j − **r**ᵢ and Δ**v** = **v**_j − **v**ᵢ. After a time
+t the centres are Δ**r** + Δ**v** t apart, so they touch when
+
+|Δ**r** + Δ**v** t|² = σ²,
+
+and expanding the dot product gives a quadratic in t:
+
+a t² + 2b t + c = 0, with a = |Δ**v**|², b = Δ**r**·Δ**v**, c = |Δ**r**|² − σ².
+
+Read the three numbers physically:
+- c > 0 means the discs start apart;
+- **b < 0 means they are approaching** (the gap shrinks); if b ≥ 0 they never meet;
+- the discriminant d = b² − ac decides **hit or miss**: d < 0 means they pass each other.
+
+The collision is the **earlier** root, t = (−b − √d)/a: the moment they first touch (the later
+root is when they would separate if they passed through each other).
+
+**Worked example (the "ninety degrees" preset).** Disc 1 at (1, 2.5) m moving at (2, 0) m/s; disc 2
+at rest at (4, 2) m; both R = 0.5 m, so σ = 1 m. Δ**r** = (3, −0.5), Δ**v** = (−2, 0). Then
+a = 4, b = −6, c = 9 + 0.25 − 1 = 8.25 and d = 36 − 33 = 3, so t = (6 − √3)/4 ≈ **1.067 s**.
+
+### 25.3 The collision rule: push along the line of centres **[IB-friendly]**
+The discs are **smooth** (no friction), so at contact the only force is along the line joining the
+centres. Call the unit vector along it n̂ = Δ**r**/|Δ**r**|. The velocity components **across** that
+line (tangential) do not change at all. Along it, the collision is exactly Part 24's 1-D collision
+with the **normal closing speed** u = −Δ**v**·n̂:
+
+J = (1 + e) μ u, **v**ᵢ′ = **v**ᵢ − (J/mᵢ) n̂, **v**_j′ = **v**_j + (J/m_j) n̂, ΔKE = −½μ(1 − e²)u²,
+
+with μ = mᵢm_j/(mᵢ + m_j) as before. The impulse acts through both centres, so it has **no
+torque** about any point: momentum and angular momentum are both kept (**proved**, plan R1).
+Walls are simpler: a side wall reverses only vₓ (vₓ′ = −e_w vₓ), the floor and ceiling only v_y.
+
+<!-- src: backend/src/simforge/physics/collisions/engine_discs.py:218-231 -->
+```python
+
+        if j is not None:
+            dx, dy = x[j] - x[i], y[j] - y[i]
+            dist = math.sqrt(dx * dx + dy * dy)
+            nx, ny = dx / dist, dy / dist
+            u = max(-((vx[j] - vx[i]) * nx + (vy[j] - vy[i]) * ny), 0.0)  # normal closing speed
+            mu = m[i] * m[j] / (m[i] + m[j])
+            jn = (1.0 + e) * mu * u  # plan D3
+            dke = -0.5 * mu * (1.0 - e * e) * u * u
+            vx[i] -= jn / m[i] * nx
+            vy[i] -= jn / m[i] * ny
+            vx[j] += jn / m[j] * nx
+            vy[j] += jn / m[j] * ny
+            impulse: Vec = (-jn * nx, -jn * ny)
+```
+
+**The 90° rule** (**proved**, plan R2). Equal masses, e = 1, the target at rest. Then J = m u and
+u = **v**·n̂, so the target leaves with (**v**·n̂)n̂, the part of **v** along the line of centres, and
+the projectile keeps **v** − (**v**·n̂)n̂, the part across it. These two parts are perpendicular, so
+the discs leave **at 90°** to each other. In the worked example the impact parameter (the
+sideways offset) is β = 0.5 m = σ/2, so sin φ = β/σ = ½: the target leaves at 30° below the
+incoming line at 2 cos 30° ≈ 1.73 m/s and the projectile at 60° above it at 2 sin 30° = 1 m/s.
+Snooker players use this rule every day.
+
+### 25.4 Computing the root without losing digits **[IB-friendly idea]**
+Floating point stores about 16 significant digits (Part 1.7). Subtracting two nearly equal
+numbers keeps only the digits where they differ: this is **cancellation**. The textbook formula
+t = (−b − √d)/a cancels badly when √d is close to −b, which happens for a slow, nearly head-on
+approach from far away. Multiply top and bottom by (−b + √d) and use b² − d = ac:
+
+t = (−b − √d)/a = **c / (−b + √d)**.
+
+Now −b > 0 and √d ≥ 0 are **added**, so nothing cancels. The engine also computes the
+discriminant in a second form, d = aσ² − (Δ**r** × Δ**v**)², with the 2-D cross product
+ΔxΔv_y − ΔyΔvₓ. It equals b² − ac exactly in algebra, but keeps its digits at a **graze** (when
+the discs barely touch and d is tiny).
+
+<!-- src: backend/src/simforge/physics/collisions/engine_discs.py:88-103 -->
+```python
+    b = dx * dvx + dy * dvy
+    dist = math.sqrt(dx * dx + dy * dy)
+    b_min = 4.0 * EPS * dist * (speed_i + speed_j)  # rounding in Δv comes from the discs' speeds
+    if not b < -b_min:
+        return None
+    c = dx * dx + dy * dy - sigma * sigma
+    cross = dx * dvy - dy * dvx
+    d = (dvx * dvx + dvy * dvy) * sigma * sigma - cross * cross  # = b² − ac, without cancellation
+    floor = b_min / dist
+    if c <= 0.0:
+        # A hair inside contact (rounding) and approaching: collide now (plan D2).
+        return 0.0, max(math.sqrt(max(d, 0.0)) / sigma, -b / dist, floor)
+    if d < 0.0:
+        return None
+    root = math.sqrt(d)
+    return c / (-b + root), max(root / sigma, floor)  # the stable form of the earlier root
+```
+
+One thing no formula can fix: when two discs **nearly touch**, c = |Δ**r**|² − σ² is itself a
+difference of nearly equal numbers. Its relative error is about ε(|Δ**r**|² + σ²)/|c|, so the
+contact time inherits it. This is **conditioning** (the problem is sensitive), not a bad method,
+and the tests use exactly that bound (**tested** against 50-digit `decimal` roots).
+
+The `b_min` line is the "approaching" test with a floor: rounding in Δ**v** is about ε times the
+discs' own speeds, so a pair counts as approaching only if b is more negative than that. Without
+it a pair could "collide" again at the same instant forever.
+
+### 25.5 No pushing apart, and the four checks **[IB-friendly]**
+After a collision, rounding can leave two discs a hair **inside** contact (by about 10⁻¹⁶ of the
+box). Part 24 snapped blocks back into contact. In 2-D a push must pick a direction and would move
+the centre of mass, so the engine does **not** correct positions. Instead (Rapaport's rule) only an
+approaching pair can collide, so a pair left a hair inside is already separating. The deepest
+overlap is **measured** after every event and reported. Each run checks (engineering allowances,
+8ε × events × scale, as in Part 24):
+- **CD-C1:** the momentum vector changes only by the wall impulses (each component);
+- **CD-C2:** KE_end − KE₀ equals the sum of each event's ΔKE from its formula;
+- **CD-C3:** no overlap deeper than δ_g = 8ε(L + R_max + V t), with V = √(2KE₀/m_min) a speed no
+  disc can exceed (kinetic energy never grows);
+- **CD-C4:** momentum and angular momentum about the box's centre are unchanged at each disc-disc
+  collision.
+
+e = 0 is refused for discs (e ≥ 0.01): two discs that stick move on together, and near a wall that
+starts Part 24's endless bounce-and-stick cascade. The line view keeps e = 0, with its own rules.
+
+### 25.6 Why 2-D collisions are chaotic **[Beyond IB, as an idea]**
+Two discs hit at angle φ. A tiny change in where the first disc is when it arrives changes φ, and
+after the collision the outgoing direction is off by roughly (2ℓ/σ) times as much, where ℓ is the
+distance it flew. Each collision multiplies a small error by such a factor, so after k collisions
+an error of 10⁻¹⁶ m can grow like (2ℓ/σ)ᵏ. With ℓ = 2 m and σ = 0.5 m that is 8ᵏ: after about 18
+collisions the 16 digits are gone.
+
+So a long run with many discs **cannot be checked against an exact answer**: the computed path is
+not the true path after a while. What can still be checked are the conservation laws (25.5), and
+short runs against exact references. This is why the tests use short runs, why time reversal
+returns to the start only within an estimate built from the run's own collisions, and why the page
+warns that a change in the last digit can change a long run completely. (The statistics of a gas
+in 4b do not need the exact path, only its averages.)
+
+### 25.7 What is proved, tested and observed
+| Claim | Label |
+|---|---|
+| The pair rule conserves momentum and angular momentum, keeps tangential components, ΔKE = −½μ(1 − e²)u² | **proved** (R1), **tested** on unequal masses and radii |
+| Equal elastic discs, target at rest, leave at 90° | **proved** (R2), **tested** on three impact parameters |
+| An elastic hit turns the relative velocity by π − 2 arcsin(β/σ), any masses | **cited** (hard-sphere scattering), **tested** |
+| A head-on run equals the line model's run | **tested** (a consistency check) |
+| The stable root and the cross-product discriminant against 50-digit roots; the textbook root fails a separating case | **tested** |
+| The checks' allowances | **engineering choice**, stated |
+| The worst valid run (8 discs, 20,000 events) takes about 1 s | **observed** on the cloud machine |
+
+### 25.8 Checkpoint **[answer in your own words]**
+1. Why must the engine check every pair of discs, when on a line it checked only neighbours?
+2. In a t² + 2bt + c = 0, what do the signs of b and of d tell you physically?
+3. Why does a smooth collision leave the tangential velocity components unchanged?
+4. Explain the 90° rule using the two parts of **v**.
+5. Why is c / (−b + √d) safer to compute than (−b − √d)/a? When do the two agree?
+6. Is "a long 8-disc run follows the true motion" proved, tested, observed or none of these?
+
+### 25.9 Exercises (no solutions given)
+- **E25.1** Disc 1 (R = 0.5 m) at (0, 0) moving at (3, 1) m/s; disc 2 (R = 0.5 m) at rest at (4, 2) m.
+  Do they collide? If so, when, and where is each centre at that moment?
+- **E25.2** In E25.1 take equal masses and e = 1. Find n̂, u and the velocities after. Check that
+  they are perpendicular and that kinetic energy is kept.
+- **E25.3** Repeat E25.2 with m₂ = 3m₁ and e = 0.5. Compute ΔKE from −½μ(1 − e²)u² and by
+  subtracting kinetic energies.
+- **E25.4** Show that (−b − √d)/a = c/(−b + √d). Then take a = 1, b = −10⁸, c = 1 and compute both
+  on a calculator or in Python. Which one is right?
+- **E25.5** A disc bounces in a 6 m × 6 m box (R = 0.5 m) from (2, 2) at (√3, 1) m/s with e_w = 1.
+  Which wall does it hit first, when, and at what angle does it leave?
+- **E25.6** Run the **head on** preset in the discs view, then build the same run in the line view
+  (widths 2R, left edges x − R, walls at 0 and L_x). Compare the event tables.
+- **E25.7** (stretch) Run **box of eight**, change one starting velocity in its 6th significant
+  digit, and run again. After how many collisions do the two event tables differ?
+
 ---
 
 ## Appendix — Symbol table
@@ -5855,13 +6054,24 @@ a test checks it appears at e = 0.05 and not at e = 0.1, and never on an elastic
 | `μ` (Part 24) | reduced mass `m₁m₂/(m₁ + m₂)` | kg | `mu` |
 | `J` (Part 24) | impulse of a collision, `(1 + e)μc` | N s | `impulse` (signed, on block i) |
 | `g`, `c` (Part 24) | gap between neighbours; closing speed `vᵢ − v_{i+1}`. Not gravity, not the drag constant | m, m/s | `g`, `c` |
+| `σ` (Part 25) | sum of two radii, the centre distance at contact | m | `sigma` |
+| `a`, `b`, `c`, `d` (Part 25) | the contact quadratic `at² + 2bt + c = 0`: `\|Δv\|²`, `Δr·Δv`, `\|Δr\|² − σ²` and its discriminant | m²/s², m²/s, m², m⁴/s² | `b`, `c`, `d` |
+| `n̂`, `u` (Part 25) | unit vector along the line of centres; normal closing speed `−Δv·n̂` | —, m/s | `nx, ny`, `u` |
 | `u` (Part 19) | estimated accuracy of the best angle, `2√(ε_R/K)` (an estimate, not a bound). Not Part 3's `u = k·t`! | degrees | `best_angle_uncertainty_deg` |
 
 ---
 
 ## Changes from the previous version of this guide
 
-**This version (roadmap 4.1, collisions on a line):**
+**This version (roadmap 4.2, discs in a box):**
+- **Added Part 25:** every pair as a candidate; the contact time as a quadratic and what b, c and
+  d mean; the push along the line of centres and the 90° rule; the stable root c/(−b + √d), the
+  cross-product discriminant and the conditioning of a near-contact; no position correction and
+  the four checks CD-C1 to CD-C4; why 2-D collisions are chaotic; two checked excerpts from
+  `engine_discs.py`, checkpoint and exercises E25.1-E25.7.
+- **Added** Part 25 to the header, the reading order (stage 18), the contents and the symbol table.
+
+**The previous version (roadmap 4.1, collisions on a line):**
 - **Added Part 24:** events instead of time steps; the next-collision time from the gap and the
   closing speed; restitution, impulse and ΔKE = −½μ(1 − e²)c² with worked examples; walls; the
   simultaneous and e = 0 modelling rules; anchors and contact snapping; the four bookkeeping checks;

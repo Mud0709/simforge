@@ -128,6 +128,27 @@ export function inputFields(r: ModelResponse): Fields {
       seed: r.seed,
     });
   }
+  if (isModelResponse(r, "physics.collisions.discs")) {
+    // As inputs= in backend/.../routes/collisions.py (DISCS): the request without
+    // save_experiment. The disc list is kept whole, as `flatten` keeps lists.
+    return flatten({
+      discs: r.discs.map((d) => ({
+        mass: d.mass,
+        radius: d.radius,
+        x0: d.x0,
+        y0: d.y0,
+        vx0: d.vx0,
+        vy0: d.vy0,
+      })),
+      box_width: r.box_width,
+      box_height: r.box_height,
+      restitution: r.restitution,
+      wall_restitution: r.wall_restitution,
+      duration: r.duration,
+      max_events: r.max_events,
+      n_samples: r.n_samples,
+    });
+  }
   if (isModelResponse(r, "physics.collisions.line")) {
     // As inputs= in backend/.../routes/collisions.py (LINE): the request without
     // save_experiment. The block list is kept whole, as `flatten` keeps lists.
@@ -312,6 +333,23 @@ export function summaryFields(r: ModelResponse): Fields {
   if (isModelResponse(r, "economy.nk3.monte_carlo")) {
     // As summary= in backend/.../routes/economy.py (MONTE_CARLO), as stored.
     return flatten({ ...r.summary });
+  }
+  if (isModelResponse(r, "physics.collisions.discs")) {
+    // As summary= in backend/.../physics/collisions/discs_model.py (run), rebuilt from the
+    // response.
+    return flatten({
+      events_total: r.events_total,
+      wall_events: r.wall_events,
+      simultaneous_events: r.simultaneous_events,
+      stopped_reason: r.stopped_reason,
+      t_end: r.t_end,
+      v_end: r.v_end,
+      p_end: r.p_end,
+      ke_end: r.ke_end,
+      wall_impulse_total: r.wall_impulse_total,
+      dke_total: r.dke_total,
+      collapse_flag: r.collapse_flag,
+    });
   }
   if (isModelResponse(r, "physics.collisions.line")) {
     // As summary= in backend/.../physics/collisions/model.py (run), rebuilt from the response.

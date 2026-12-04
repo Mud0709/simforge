@@ -8,6 +8,7 @@ import type {
   AdAsResponse,
   AngleSweepResponse,
   IntegratorStudyResponse,
+  DiscsResponse,
   LineResponse,
   MultiplierResponse,
   ImpulseResponse,
@@ -503,6 +504,79 @@ export function collisionsLineTables(r: LineResponse): Table[] {
   ];
 }
 
+/** Roadmap 4.2: the event table (first rows) and the exact samples of every disc. */
+export function collisionsDiscsTables(r: DiscsResponse): Table[] {
+  const ev = r.events;
+  const u = r.units;
+  const idx = Array.from({ length: r.discs.length }, (_, j) => j);
+  const comp = ["x", "y"] as const;
+  return [
+    {
+      name: "events",
+      label: `collisions (first ${ev.length} of ${r.events_total})`,
+      columns: [
+        col(
+          "t",
+          ev.map((e) => e.t),
+          u,
+          "time",
+        ),
+        { name: "kind", values: ev.map((e) => e.kind) },
+        { name: "disc_i", values: ev.map((e) => e.i + 1) },
+        { name: "disc_j", values: ev.map((e) => (e.j == null ? "" : e.j + 1)) },
+        ...comp.map((c, a) =>
+          col(
+            `impulse_${c}`,
+            ev.map((e) => e.impulse[a] ?? null),
+            u,
+            "impulse",
+          ),
+        ),
+        col(
+          "dKE",
+          ev.map((e) => e.dke),
+          u,
+          "energy",
+        ),
+        ...idx.flatMap((j) =>
+          comp.map((c, a) =>
+            col(
+              `v${c}${j + 1}_after`,
+              ev.map((e) => e.v_after[j]?.[a] ?? null),
+              u,
+              "velocity",
+            ),
+          ),
+        ),
+        ...comp.map((c, a) =>
+          col(
+            `p${c}`,
+            ev.map((e) => e.momentum[a] ?? null),
+            u,
+            "momentum",
+          ),
+        ),
+        { name: "simultaneous", values: ev.map((e) => (e.simultaneous ? "yes" : "no")) },
+      ],
+    },
+    {
+      name: "samples",
+      label: "centres and velocities (exact samples)",
+      columns: [
+        col("t", r.samples.t, u, "time"),
+        ...idx.flatMap((j) => [
+          col(`x${j + 1}`, r.samples.x[j] ?? [], u, "position"),
+          col(`y${j + 1}`, r.samples.y[j] ?? [], u, "position"),
+        ]),
+        ...idx.flatMap((j) => [
+          col(`vx${j + 1}`, r.samples.vx[j] ?? [], u, "velocity"),
+          col(`vy${j + 1}`, r.samples.vy[j] ?? [], u, "velocity"),
+        ]),
+      ],
+    },
+  ];
+}
+
 /** Per-column statistics only. Never the file's rows: no preview, examples or top values. */
 export function profileTables(r: ProfileResponse): Table[] {
   const cs = r.columns;
@@ -556,6 +630,7 @@ export type ExportableResponse =
   | OscillatorIntegratorResponse
   | ResonanceSweepResponse
   | LineResponse
+  | DiscsResponse
   | SolowResponse
   | MultiplierResponse
   | AdAsResponse
@@ -587,6 +662,8 @@ export function exportTables(response: ExportableResponse): Table[] {
       return resonanceSweepTables(response as ResonanceSweepResponse);
     case "physics.collisions.line":
       return collisionsLineTables(response as LineResponse);
+    case "physics.collisions.discs":
+      return collisionsDiscsTables(response as DiscsResponse);
     case "economy.solow":
       return solowTables(response as SolowResponse);
     case "economy.multiplier":
