@@ -14,6 +14,28 @@ maps each to its new hash. GitHub PR pages keep the old hashes.
 
 ---
 
+## Roadmap 4.2: discs in a box
+- **Merged:** PR #44 (2026-12-04, step 4.2): `physics.collisions.discs` v1.0.0, the "Discs in a
+  box" view of `/physics/collisions`. Plan merged before it: PR #43.
+- **What it does:** up to eight smooth discs in a rectangular box with restitution e (at least
+  0.01) between discs and e_w at the walls; a second event-driven engine finds each contact time
+  as the root of a quadratic and pushes only along the line of centres. The page shows the paths
+  of the centres, momentum and energy, an animation, the event table and four checks (momentum,
+  energy, overlap, and angular momentum at disc collisions). Guide: Physics Part 25; brief
+  `docs/briefs/4.2.md`.
+- **Key concepts:** the 90° rule for equal elastic discs; the stable root c/(−b + √d) and the
+  cross-product discriminant, with the conditioning of a near-contact stated; no position
+  correction (only an approaching pair can collide, and the overlap is measured); 2-D collisions
+  are chaotic, so long runs are checked by conservation laws.
+- **Decisions and trade-offs:** a separate engine beside 4.1's (4.1 untouched); e = 0 stays in
+  4.1. Reviews found a divide-by-zero from a subnormal speed at a near-contact, rounding floors
+  that underflowed and let a corner jam repeat at one instant, and a false plan claim about small
+  e; all fixed with tests. A disc pressed into a wall or corner with a small e_w still cascades
+  at one instant (labelled): there is no resting-contact rule.
+- **Revisit:** the resting-contact rule; grazing contacts are ill-conditioned; replay "differs"
+  after a code change is expected in a chaotic system.
+- **Next:** 4.3, two-body orbits (plan first).
+
 ## Roadmap 4.1: collisions on a line (DRAFT, awaiting the author)
 - **Merged:** PR #42 (2026-12-03, step 4.1, 45 files): `physics.collisions.line` v1.0.0 and the page
   `/physics/collisions`. Also merged that day: PR #40 (the Phase 4 plan) and PR #41 (Phase 3
