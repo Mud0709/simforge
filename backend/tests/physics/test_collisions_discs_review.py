@@ -116,3 +116,33 @@ def test_the_schema_refuses_a_start_the_engine_would_call_touching() -> None:
             box_width=30,
             box_height=30,
         )
+
+
+@pytest.mark.parametrize(
+    ("e", "e_w", "jams"), [(0.5, 0.0, True), (0.9, 0.0, True), (0.9, 0.1, False)]
+)
+def test_whether_a_wall_jam_forms_depends_on_the_wall_restitution(
+    e: float, e_w: float, jams: bool
+) -> None:
+    # Whole-step review: with e_w = 0 the pair never separates (each round multiplies the speed by
+    # about (1 - e)/2, so it cascades at one instant); with e_w = 0.1 and e = 0.9 the pushed disc
+    # leaves the wall faster than its neighbour follows, so the run ends in a few events.
+    res = engine_discs.simulate(
+        [1.0, 1.0],
+        [1.0, 1.0],
+        [(1.001, 5.0), (3.1, 5.0)],
+        [(0.0, 0.0), (-1.0, 0.0)],
+        box=(10.0, 10.0),
+        e=e,
+        e_wall=e_w,
+        duration=0.2,
+        max_events=20_000,
+    )
+    if jams:
+        assert res.stopped_reason == "no_more_events"
+        assert res.collapse_flag
+        assert len(res.events) > 100
+    else:
+        assert res.stopped_reason == "duration"
+        assert not res.collapse_flag
+        assert len(res.events) < 10

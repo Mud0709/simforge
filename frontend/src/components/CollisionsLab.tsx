@@ -77,7 +77,7 @@ export function CollisionsLab() {
         ))}
       </div>
       {/* Only the view shown is mounted (the two forms share field labels), so switching
-          starts that view afresh; a reopened run fills the view of its own model. */}
+          starts that view afresh (or from the reopened run, for that run's own view). */}
       {view === "line" ? (
         <LineLab
           key={isLine ? run?.run_id : undefined}

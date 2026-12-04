@@ -1788,7 +1788,9 @@ D1-D11 and references R1-R8: `docs/plans/ROADMAP_4_2_PLAN.md`.
   V = √(2KE₀/m_min); CD-C4 momentum and angular momentum about the box's centre unchanged at each
   disc-disc event.
 - **Collapse label:** 4.1's heuristic, copied. It also fires for a **jam**: a disc pressed into a
-  wall or a corner by another cascades at one instant whatever e is (the plan's D4 claim that
+  wall or a corner by another cascades at one instant when e_w is small (with e_w = 0 the speed
+  shrinks by about (1 − e)/2 per round; e_w = 0.1 with e = 0.9 ends in a few events; the plan's
+  D4 claim that
   e ≥ 0.01 ends a cascade in a few events holds only between free discs; corrected in the plan).
   With no resting-contact rule such a jam can use up the event cap; the page says so.
 
@@ -1826,7 +1828,8 @@ D1-D11 and references R1-R8: `docs/plans/ROADMAP_4_2_PLAN.md`.
   the code before the fixes): corner jams keep shrinking the speeds instead of cycling at t + 0
   (|v|² had underflowed and removed the floors), a wall jam comes to rest, a subnormal speed at a
   near-contact no longer divides by zero, the schema refuses a start the engine calls touching.
-- **Tested, page** (`DiscsLab.test.tsx` and others, 58 tests; `e2e/collisions.spec.ts`, 8 new):
+- **Tested, page** (`DiscsLab.test.tsx` and others, 58 tests; `e2e/collisions.spec.ts`, 7 new;
+  `e2e/stored-fields.spec.ts`, 1 case):
   the 90° preset reads 90° and v₁ · v₂ ≈ 0 on the page; the head-on preset's table matches the line
   view's mapped blocks; a saved discs run reopens into the discs view and a line run into the line
   view; the CSV holds the events and samples.

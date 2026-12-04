@@ -5872,8 +5872,9 @@ Snooker players use this rule every day.
 ### 25.4 Computing the root without losing digits **[IB-friendly idea]**
 Floating point stores about 16 significant digits (Part 1.7). Subtracting two nearly equal
 numbers keeps only the digits where they differ: this is **cancellation**. The textbook formula
-t = (−b − √d)/a cancels badly when √d is close to −b, which happens for a slow, nearly head-on
-approach from far away. Multiply top and bottom by (−b + √d) and use b² − d = ac:
+t = (−b − √d)/a cancels badly when √d is close to −b. Since d = b² − ac, that happens when c is
+small next to b²/a: the discs are already nearly touching compared with how far apart their
+centres are, at any speed. Multiply top and bottom by (−b + √d) and use b² − d = ac:
 
 t = (−b − √d)/a = **c / (−b + √d)**.
 
@@ -5935,8 +5936,9 @@ e = 0 is refused for discs (e ≥ 0.01): two discs that stick move on together, 
 starts Part 24's endless bounce-and-stick cascade. The line view keeps e = 0, with its own rules.
 
 Even with e ≥ 0.01 a **jam** remains: a disc pressed into a wall (or a corner) by another bounces
-off the wall, hits its neighbour, is pushed back, hits the wall again... Each round only shrinks
-the speeds (by about half, whatever e is), so the true motion is the limit of infinitely many
+off the wall, hits its neighbour, is pushed back, hits the wall again... When the wall's
+restitution is small (with e_w = 0 each round multiplies the speed by about (1 − e)/2), each round
+only shrinks the speeds and the discs never separate, so the true motion is the limit of infinitely many
 collisions at one instant, and the computer keeps going until the speeds underflow (fall below
 the smallest float). Real discs simply come to rest in contact; this model has no
 **resting-contact** rule, so a jam can use up the event cap, and the page labels it.

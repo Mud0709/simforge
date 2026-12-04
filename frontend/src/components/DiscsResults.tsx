@@ -161,11 +161,20 @@ export function DiscsSummary({ result: r }: Props) {
         point; the momentum and energy lines balance up to rounding (see Validation). Collisions in
         2-D are chaotic: a change in the last digit of an input can change a long run completely.
       </p>
-      {r.notes.map((n) => (
-        <p key={n} className="note" data-testid="run-note">
-          {n}
+      {angle && (
+        <p className="note">
+          The 90° rule applies to one elastic hit between equal masses with the target at rest;
+          after walls, unequal masses or e &lt; 1 the angle can be anything.
         </p>
-      ))}
+      )}
+      {/* The collapse label above already says what the backend's collapse note says. */}
+      {r.notes
+        .filter((n) => !(r.collapse_flag && n.startsWith("Looks like inelastic collapse")))
+        .map((n) => (
+          <p key={n} className="note" data-testid="run-note">
+            {n}
+          </p>
+        ))}
       <h3>Collisions</h3>
       <p className="note">
         The first {shown.length} of {r.events_total} (the CSV holds the first {r.events.length}).
