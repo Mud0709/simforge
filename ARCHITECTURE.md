@@ -64,10 +64,13 @@ simforge/
 │   │   │   ├── model.py               stiffness guard, run-cost budget, measured checks, series
 │   │   │   ├── schemas.py             request/response contract and input limits
 │   │   │   └── integrator_{study,schemas,model}.py  methods study (roadmap 2.4; route /oscillator/integrators)
-│   │   ├── physics/collisions/      1-D collisions (roadmap 4.1; route in api/routes/collisions.py, page /physics/collisions):
+│   │   ├── physics/collisions/      1-D collisions (4.1) and discs in a box (4.2); route in api/routes/collisions.py, page /physics/collisions:
 │   │   │   ├── engine.py              event-driven motion: candidates, anchors, restitution, collapse label
 │   │   │   ├── model.py               work budget, exact samples, bookkeeping, checks CL-C1 to CL-C4
-│   │   │   └── schemas.py             request/response contract, input limits and presets
+│   │   │   ├── schemas.py             request/response contract, input limits and presets
+│   │   │   ├── engine_discs.py        2-D events: stable contact-time root, impulses along the line of centres
+│   │   │   ├── discs_model.py         work budget, exact samples, bookkeeping, checks CD-C1 to CD-C4
+│   │   │   └── discs_schemas.py       discs request/response contract, input limits and presets
 │   │   ├── quant/profiling/         Dataset profile: limits.py, parsing.py (bytes -> text table),
 │   │   │                              inference.py (cell and column types), statistics.py,
 │   │   │                              model.py (orchestration, checks), schemas.py, samples/
@@ -755,6 +758,36 @@ v1.0.0 in `physics/collisions/` (`engine.py`, `schemas.py`, `model.py`), page `/
   The inelastic-collapse label is a heuristic, not a proof.
 - The work budget is the shared `WorkBudget` (`max_events × N`), charged before any work.
 
+### 32. Discs in a box: 2-D events, no position correction, a stable root (roadmap 4.2)
+Plan and decisions D1-D11: `docs/plans/ROADMAP_4_2_PLAN.md`; model `physics.collisions.discs`
+v1.0.0 in `physics/collisions/` (`engine_discs.py`, `discs_schemas.py`, `discs_model.py`), the
+second view ("Discs in a box") of `/physics/collisions`.
+
+- **A second engine beside 4.1's** (plan fork 1): 4.1's validated engine, tests and golden run
+  stay untouched; the disc model imports only 4.1's `_ratio_check`. This partly reverses the
+  phase plan's "one engine"; 4b builds on `engine_discs.py`. A shared module is extracted only
+  when a third user arrives.
+- **All candidates recomputed after every event**: with at most 8 discs that is 28 pairs and at
+  most 16 wall candidates, so no event queue is kept and none can go stale (4b needs one).
+- **The contact time is the root of a quadratic, in its stable form**: t = c / (−b + √d), with
+  the discriminant computed as d = a σ² − (Δr × Δv)², which keeps its digits at a graze. The
+  time's error is still about ε(|Δr|² + σ²)/|c| when a pair nearly touches, whatever the formula:
+  that conditioning is stated, not hidden.
+- **No position correction** (fork 2): a pair is not pushed apart after a collision (in 2-D a
+  push must pick a direction and moves the centre of mass). A root counts only for an
+  approaching pair, with a floor built from the discs' own speeds, so a pair left a hair inside
+  contact is separating and cannot collide again at once. The deepest overlap is measured
+  (check CD-C3) against δ_g = 8ε(L + R_max + V t).
+- **e ≥ 0.01 for discs** (fork 6); e = 0 stays in 4.1, whose stuck-group rules have no 2-D
+  version yet. Without a resting-contact rule, a disc pressed into a wall or a corner by another
+  cascades at one instant when e_w is small, so such a jam can use up the event cap; the page labels
+  it (collapse label and a note).
+- **Checks are engineering bounds**, as in 4.1, and CD-C4 adds the angular momentum about the box's
+  centre at each disc-disc event (the impulse acts through both centres, so it has no torque).
+- **One page, two views** (fork 4): a switch mounts only the view shown (the forms share labels),
+  and a reopened run picks the view from its model id; `DiscScene` is a new scene, not a branch
+  of `CollisionScene`. The work budget is `max_events × (N(N − 1)/2 + 2N)`, limit 880,000.
+
 ## API endpoints
 
 | Method | Path | Purpose |
@@ -772,6 +805,9 @@ v1.0.0 in `physics/collisions/` (`engine.py`, `schemas.py`, `model.py`), page `/
 | GET | `/api/v1/physics/collisions/line/info` | Model metadata |
 | GET | `/api/v1/physics/collisions/line/presets` | The eight presets (id, note, request) |
 | POST | `/api/v1/physics/collisions/line/simulate` | Up to four blocks on a line with optional walls and restitution: the event table (first 2,000 rows), exact samples, momentum and energy bookkeeping, the stop reason, the collapse label and four per-run checks |
+| GET | `/api/v1/physics/collisions/discs/info` | Model metadata |
+| GET | `/api/v1/physics/collisions/discs/presets` | The six presets (id, note, request) |
+| POST | `/api/v1/physics/collisions/discs/simulate` | Up to eight smooth discs in a box with restitution: the event table (first 2,000 rows), exact samples of the centres, momentum (vector) and energy bookkeeping, the stop reason, the collapse label and four per-run checks |
 | GET | `/api/v1/economy/solow/info` | Model metadata |
 | POST | `/api/v1/economy/solow/simulate` | Solow baseline and savings-policy scenario, with per-run checks |
 | GET | `/api/v1/economy/multiplier/info` | Model metadata |

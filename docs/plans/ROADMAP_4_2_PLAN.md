@@ -55,6 +55,17 @@ e (fork 5).
   underflow, numerics review). 4.1 resolves that with its stuck-group rules; their 2-D version
   (contacts at any angle to the wall) is a model of its own. With e ≥ 0.01 the closing speed
   shrinks by e each round, so a cascade ends in a few events. e = 0 stays in 4.1.
+  **Build change (slice-1 review):** the last claim holds between two free discs, not against a
+  wall. A disc pressed into a wall or a corner by another, with a small wall restitution, never
+  separates: with e_w = 0 each round multiplies the shared speed by about (1 − e)/2 (whole-step
+  review), so the cascade runs at one instant until the speeds underflow (about 2,000 events at
+  a wall with e = e_w = 0.01, more than 20,000 in a corner). With e_w = 0.1 and e = 0.9 it ends
+  in a few events. The run then ends at rest
+  ("no more events") or at the event cap, with the collapse label and a note that there is no
+  resting-contact rule; a 2-D resting-contact rule is a model decision left to the author. The
+  rounding floors now use |vₓ| + |v_y| (|v|² underflowed below about 10⁻¹⁵⁴ m/s and removed
+  the floors), a closing speed that underflows to 0 is no approach, and the schema refuses
+  touching starts with the engine's own |Δr|² − σ² ≤ 0 test (security review).
 - **D5. Float drift: no position correction** (fork 2). Positions are anchors
   x(t) = x_k + v(t − t_k), as in 4.1. Unlike 4.1, a pair is **not** moved into contact after a
   collision: in 2-D a correction must choose a direction and moves the centre of mass. Instead
@@ -229,8 +240,8 @@ is chaotic), checkpoints and exercises without solutions; brief `docs/briefs/4.2
 ## Risks
 - **Chaos.** Long 2-D runs depend on every bit; tests use short runs; replay "differs" after a
   code change is expected and the page says so.
-- **Small e against a wall or in a corner jam** ends in a few events per cascade with e ≥ 0.01,
-  but a jam of several discs can still use many events; the cap stops it with the collapse label.
+- **A jam against a wall or in a corner** with a small e_w cascades at one instant (D4's build
+  change): it can use up the event cap, which stops it with the collapse label and a note.
 - **Grazing contacts** are ill-conditioned (a tiny change of β flips hit and miss); R6 tests the
   root and the discriminant, not the physics of a graze.
 - **No position correction**: a measured overlap is bounded by D5's argument and reported by

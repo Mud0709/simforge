@@ -31,7 +31,7 @@ const MARGIN = 20;
 const COLOURS = ["#ea580c", "#2563eb", "#16a34a", "#9333ea"];
 
 /** How many of the sorted times are at or before `tau`. */
-function countUpTo(times: readonly number[], tau: number): number {
+export function countUpTo(times: readonly number[], tau: number): number {
   let lo = 0;
   let hi = times.length;
   while (lo < hi) {

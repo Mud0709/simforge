@@ -22,10 +22,10 @@ const MODULES: readonly LabCard[] = [
   {
     name: "Collisions",
     href: "/physics/collisions",
-    status: "Collisions on a line available",
+    status: "On a line and discs in a box available",
     description:
-      "Blocks on a line with walls and a coefficient of restitution: exact motion between " +
-      "collisions, with momentum and energy bookkeeping.",
+      "Blocks on a line, or discs in a box, with a coefficient of restitution: exact motion " +
+      "between collisions, with momentum and energy bookkeeping.",
   },
   {
     name: "Economy Lab",

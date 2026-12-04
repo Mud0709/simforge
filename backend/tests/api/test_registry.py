@@ -233,6 +233,26 @@ CASES: list[tuple[str, str, dict[str, Any], bytes | None]] = [
         },
         None,
     ),
+    (  # roadmap 4.2: three discs of unequal mass and radius in a box, inelastic between discs
+        # and slightly inelastic at the walls; values used by no other test
+        "physics.collisions.discs",
+        "/api/v1/physics/collisions/discs/simulate",
+        {
+            "discs": [
+                {"mass": 1.3, "radius": 0.35, "x0": 1.1, "y0": 1.7, "vx0": 2.3, "vy0": 0.9},
+                {"mass": 0.6, "radius": 0.25, "x0": 3.4, "y0": 2.1, "vx0": -0.8, "vy0": 1.4},
+                {"mass": 2.2, "radius": 0.45, "x0": 2.6, "y0": 3.8, "vx0": 0.4, "vy0": -1.9},
+            ],
+            "box_width": 5.3,
+            "box_height": 4.9,
+            "restitution": 0.87,
+            "wall_restitution": 0.95,
+            "duration": 6.5,
+            "max_events": 400,
+            "n_samples": 61,
+        },
+        None,
+    ),
 ]
 
 

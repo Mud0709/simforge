@@ -217,6 +217,8 @@ export function referenceSeries(r: ModelResponse): ChartSeries {
   }
   // No overlay for the 1-D collisions (4.1, plan slice 3): a reference run's blocks need not
   // match this run's in number or order, so its position lines would not mean the same thing.
+  // No overlay for the discs (4.2) for the same reason: a reference run's discs need not match
+  // this run's, and 2-D runs are chaotic, so its paths would not mean the same thing.
   // No overlay for the impulse responses, the schools, the Monte Carlo or the sensitivity study (3.4-3.7: panels beside the
   // Workspace, which has no reference run), the dataset profile (compared in a table) or the resonance sweep (plan D13,
   // decision 17: its panel sits beside the Workspace, which has no reference run).

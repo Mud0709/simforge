@@ -9,6 +9,7 @@ import userEvent from "@testing-library/user-event";
 import { vi } from "vitest";
 
 import { CollisionScene } from "./CollisionScene";
+import { DiscScene } from "./DiscScene";
 import { OscillatorScene } from "./OscillatorScene";
 import { ProjectileScene } from "./ProjectileScene";
 
@@ -291,5 +292,124 @@ describe("CollisionScene (roadmap 4.1: blocks on a line, a caption that counts c
   it("is an accessible image of the blocks", () => {
     render(<CollisionScene {...base} />);
     expect(screen.getByRole("img", { name: /Animated blocks/ })).toBeInTheDocument();
+  });
+});
+
+describe("DiscScene (roadmap 4.2: discs in a box, equal aspect, a caption that counts collisions)", () => {
+  // A hand-made run: two discs of radii 0.5 and 0.25 in an 8 x 5 box (not square, so unequal
+  // scales on the two axes would show), on the grid t = 0, 1, 2, 3. Centres are non-round
+  // doubles so a rounded data-x or data-y would fail the === comparison. Collision times are
+  // chosen by hand: one at t = 1.5 (between the frames at 1 and 2) and one at t = 2 (on a frame).
+  const DT = [0, 1, 2, 3];
+  const DX = [
+    [1, 1 / 3 + 1, 0.7071067811865476 + 2, 2.718281828459045 + 3],
+    [4, 3.5, 3.1415926535897931, 6.25],
+  ];
+  const DY = [
+    [2.5, 2.25, 0.5773502691896257 + 1, 4],
+    [2, 2.5, 3.3333333333333335, 1.1],
+  ];
+  const base = {
+    t: DT,
+    x: DX,
+    y: DY,
+    radii: [0.5, 0.25],
+    boxWidth: 8,
+    boxHeight: 5,
+    eventTimes: [1.5, 2],
+    eventsTotal: 2,
+    framesSkipCollisions: false,
+  };
+  const dsc = (n: number) => screen.getByTestId(`disc-${n}`);
+  const caption = () => screen.getByTestId("scene-caption");
+  const forward = () => userEvent.click(screen.getByRole("button", { name: "Step forward" }));
+
+  it("starts at the first sample with the exact centres and no collision counted", () => {
+    render(<DiscScene {...base} />);
+    for (const j of [0, 1]) {
+      expect(num(dsc(j + 1), "data-x")).toBe(DX[j]![0]);
+      expect(num(dsc(j + 1), "data-y")).toBe(DY[j]![0]);
+    }
+    expect(caption()).toHaveTextContent("t = 0 s (sample 1 of 4). Collisions so far: 0 of 2.");
+  });
+
+  it("at End shows the last sample and the full collision count", () => {
+    render(<DiscScene {...base} />);
+    fireEvent.keyDown(slider(), { key: "End" });
+    for (const j of [0, 1]) {
+      expect(num(dsc(j + 1), "data-x")).toBe(DX[j]![3]);
+      expect(num(dsc(j + 1), "data-y")).toBe(DY[j]![3]);
+    }
+    expect(caption()).toHaveTextContent("t = 3 s (sample 4 of 4). Collisions so far: 2 of 2.");
+  });
+
+  it("counts a collision that falls between two frames once the frame passes it (stepping)", async () => {
+    render(<DiscScene {...base} />);
+    await forward(); // t = 1: both collision times (1.5 and 2) are still ahead
+    expect(caption()).toHaveTextContent("t = 1 s (sample 2 of 4). Collisions so far: 0 of 2.");
+    expect(num(dsc(1), "data-y")).toBe(DY[0]![1]);
+    await forward(); // t = 2: 1.5 is passed (it was never a frame) and 2 is reached (<=)
+    expect(caption()).toHaveTextContent("t = 2 s (sample 3 of 4). Collisions so far: 2 of 2.");
+    await userEvent.click(screen.getByRole("button", { name: "Step back" }));
+    expect(caption()).toHaveTextContent("t = 1 s (sample 2 of 4). Collisions so far: 0 of 2.");
+  });
+
+  it("says 'at least' when only some of the collision times are known", () => {
+    render(<DiscScene {...base} eventsTotal={5} />);
+    expect(caption()).toHaveTextContent("Collisions so far: 0 of 5.");
+    fireEvent.keyDown(slider(), { key: "End" });
+    expect(caption()).toHaveTextContent("Collisions so far: at least 2 of 5.");
+  });
+
+  it("warns that frames may skip collisions only when framesSkipCollisions is true", () => {
+    const { unmount } = render(<DiscScene {...base} />);
+    expect(caption()).not.toHaveTextContent(/may skip collisions/);
+    unmount();
+    render(<DiscScene {...base} framesSkipCollisions />);
+    expect(caption()).toHaveTextContent(/may skip collisions/);
+  });
+
+  it("draws every disc with one scale on both axes: radius, x-displacement and y-displacement all in the same pixels per metre", () => {
+    render(<DiscScene {...base} />);
+    const cx0 = num(dsc(1), "cx");
+    const cy0 = num(dsc(1), "cy");
+    fireEvent.keyDown(slider(), { key: "End" });
+    // Disc 1's displacement between the first and last sample, in metres, from the grids above.
+    const dxMetres = DX[0]![3]! - DX[0]![0]!;
+    const dyMetres = DY[0]![3]! - DY[0]![0]!;
+    const pxPerMetreX = (num(dsc(1), "cx") - cx0) / dxMetres;
+    const pxPerMetreY = -(num(dsc(1), "cy") - cy0) / dyMetres; // SVG y points down
+    const pxPerMetreR = num(dsc(1), "r") / 0.5;
+    // Each is one division of doubles: 1e-9 relative covers the rounding.
+    expect(Math.abs(pxPerMetreX / pxPerMetreY - 1)).toBeLessThan(1e-9);
+    expect(Math.abs(pxPerMetreR / pxPerMetreX - 1)).toBeLessThan(1e-9);
+    // The same scale for the other disc: its radius is half of disc 1's (0.25 m against 0.5 m).
+    expect(num(dsc(2), "r") / num(dsc(1), "r")).toBeCloseTo(0.5, 9);
+  });
+
+  it("draws the box to scale: its sides are in the ratio of the box's metres, and the disc radius in the same pixels per metre", () => {
+    render(<DiscScene {...base} />);
+    const box = screen.getByTestId("box");
+    // 8 m wide and 5 m high: the ratio of the sides is 8 / 5, whatever the pixel size.
+    expect(num(box, "width") / num(box, "height")).toBeCloseTo(8 / 5, 9);
+    expect(num(box, "width") / 8).toBeCloseTo(num(dsc(1), "r") / 0.5, 9);
+  });
+
+  it("keeps every disc inside the drawn box at the start (centres are inside, so are the edges here)", () => {
+    // Disc 1 starts at (1, 2.5) with R = 0.5, inside the 8 x 5 box: the circle's edges are
+    // inside the rectangle drawn for the box (an unequal scale would push one out).
+    render(<DiscScene {...base} />);
+    const box = screen.getByTestId("box");
+    const [bx, by, bw, bh] = ["x", "y", "width", "height"].map((a) => num(box, a));
+    const [cx, cy, r] = ["cx", "cy", "r"].map((a) => num(dsc(1), a));
+    expect(cx! - r!).toBeGreaterThanOrEqual(bx!);
+    expect(cx! + r!).toBeLessThanOrEqual(bx! + bw!);
+    expect(cy! - r!).toBeGreaterThanOrEqual(by!);
+    expect(cy! + r!).toBeLessThanOrEqual(by! + bh!);
+  });
+
+  it("is an accessible image of the discs", () => {
+    render(<DiscScene {...base} />);
+    expect(screen.getByRole("img", { name: /Animated discs/ })).toBeInTheDocument();
   });
 });

@@ -1,6 +1,7 @@
 import type {
   AdAsResponse,
   AngleSweepResponse,
+  DiscsResponse,
   ImpulseResponse,
   IntegratorStudyResponse,
   LineResponse,
@@ -976,5 +977,142 @@ describe("exportTables: collisions on a line (roadmap 4.1, slice 3)", () => {
     expect(lines(toCsv(events!))[0]!.split(",")).toHaveLength(10); // t, kind, block, impulse, dKE, 3 v, p, flag
     expect(lines(toCsv(samples!))[0]).toBe("t [s],x1 [m],x2 [m],x3 [m],v1 [m/s],v2 [m/s],v3 [m/s]");
     expect(lines(toCsv(samples!))[1]).toBe("0,0,4,8,3,-1,0");
+  });
+});
+
+describe("exportTables: discs in a box (roadmap 4.2, slice 3)", () => {
+  // Two discs of mass 1 and radius 0.5 in a box 5 m wide (the height does not matter here), on
+  // the line y = 2, worked by hand. Disc 1 starts at x = 1 with v = 2, disc 2 at x = 3 at rest:
+  // the centres are 1 m apart (sigma = 0.5 + 0.5) when 3 - (1 + 2t) = 1, so t = 0.5 s. Equal
+  // masses, e = 1, head on: the velocities are exchanged, v' = (0, 2), impulse on disc 1 =
+  // 1 (0 - 2) = -2 N s along x, dKE = 0, total momentum (2, 0) kg m/s. Disc 2 then travels from
+  // x = 3 at 2 m/s and its right edge meets the wall x = 5 when its centre is at 4.5, that is at
+  // t = 0.5 + (4.5 - 3) / 2 = 1.25 s: e_w = 1 reverses v2 to -2, so the impulse on disc 2 is
+  // 1 (-2 - 2) = -4 N s, dKE = 0 and P = (0 + (-2), 0) = (-2, 0). The units map is copied by hand
+  // from UNITS in backend/src/simforge/physics/collisions/discs_model.py.
+  const UNITS = {
+    mass: "kg",
+    radius: "m",
+    position: "m",
+    velocity: "m/s",
+    time: "s",
+    impulse: "N s",
+    momentum: "kg m/s",
+    angular_momentum: "kg m²/s",
+    energy: "J",
+  };
+  const make = (units: Record<string, string> = UNITS) =>
+    ({
+      model: { id: "physics.collisions.discs" },
+      metadata,
+      units,
+      discs: [{}, {}],
+      events_total: 2,
+      events: [
+        {
+          t: 0.5,
+          kind: "pair",
+          i: 0,
+          j: 1,
+          impulse: [-2, 0],
+          dke: 0,
+          v_after: [
+            [0, 0],
+            [2, 0],
+          ],
+          momentum: [2, 0],
+          simultaneous: false,
+        },
+        {
+          t: 1.25,
+          kind: "right",
+          i: 1,
+          j: null,
+          impulse: [-4, 0],
+          dke: 0,
+          v_after: [
+            [0, 0],
+            [-2, 0],
+          ],
+          momentum: [-2, 0],
+          simultaneous: false,
+        },
+      ],
+      samples: {
+        t: [0, 0.5, 1.25],
+        x: [
+          [1, 2, 2],
+          [3, 3, 4.5],
+        ],
+        y: [
+          [2, 2, 2],
+          [2, 2, 2],
+        ],
+        vx: [
+          [2, 0, 0],
+          [0, 2, -2],
+        ],
+        vy: [
+          [0, 0, 0],
+          [0, 0, 0],
+        ],
+      },
+    }) as unknown as DiscsResponse;
+  const lines = (csv: string) => csv.split("\r\n");
+
+  it("two tables: the events, then the exact samples", () => {
+    expect(exportTables(make()).map((t) => t.name)).toEqual(["events", "samples"]);
+  });
+
+  it("the events table: a row per event, a vector in two columns, units from the map", () => {
+    const l = lines(toCsv(exportTables(make())[0]!));
+    expect(l[0]).toBe(
+      "t [s],kind,disc_i,disc_j,impulse_x [N s],impulse_y [N s],dKE [J],vx1_after [m/s]," +
+        "vy1_after [m/s],vx2_after [m/s],vy2_after [m/s],px [kg m/s],py [kg m/s],simultaneous",
+    );
+    // Discs are numbered from 1; a wall event has no second disc (an empty cell); a boolean is a word.
+    expect(l[1]).toBe("0.5,pair,1,2,-2,0,0,0,0,2,0,2,0,no");
+    expect(l[2]).toBe("1.25,right,2,,-4,0,0,0,0,-2,0,-2,0,no");
+    expect(l.slice(3)).toEqual([""]);
+  });
+
+  it("writes 'yes' for an event at the same instant as the one before", () => {
+    const r = make();
+    r.events[1]!.simultaneous = true;
+    expect(lines(toCsv(exportTables(r)[0]!))[2]!.endsWith(",yes")).toBe(true);
+  });
+
+  it("the samples table: t, then x and y per disc, then vx and vy per disc", () => {
+    const l = lines(toCsv(exportTables(make())[1]!));
+    expect(l[0]).toBe("t [s],x1 [m],y1 [m],x2 [m],y2 [m],vx1 [m/s],vy1 [m/s],vx2 [m/s],vy2 [m/s]");
+    expect(l.slice(1)).toEqual([
+      "0,1,2,3,2,2,0,0,0",
+      "0.5,2,2,3,2,0,0,2,0",
+      "1.25,2,2,4.5,2,0,0,-2,0",
+      "",
+    ]);
+  });
+
+  it("takes the unit of each column from the response's units map, not from a fixed list", () => {
+    const units = { ...UNITS, energy: "kJ", position: "km" };
+    const [events, samples] = exportTables(make(units));
+    expect(lines(toCsv(events!))[0]).toContain("dKE [kJ]");
+    expect(lines(toCsv(samples!))[0]).toContain("x1 [km],y1 [km]");
+  });
+
+  it("has a column per disc: three discs give three pairs of velocity columns", () => {
+    const r = make();
+    r.discs.push({} as DiscsResponse["discs"][number]);
+    r.events[0]!.v_after.push([0, 0]);
+    r.events[1]!.v_after.push([0, 0]);
+    r.samples.x.push([8, 8, 8]);
+    r.samples.y.push([1, 1, 1]);
+    r.samples.vx.push([0, 0, 0]);
+    r.samples.vy.push([0, 0, 0]);
+    const [events, samples] = exportTables(r);
+    // t, kind, disc_i, disc_j, 2 impulse, dKE, 6 velocities after, 2 momentum, flag
+    expect(lines(toCsv(events!))[0]!.split(",")).toHaveLength(4 + 2 + 1 + 6 + 2 + 1);
+    expect(lines(toCsv(samples!))[0]!.split(",")).toHaveLength(1 + 6 + 6);
+    expect(lines(toCsv(samples!))[1]).toBe("0,1,2,3,2,8,1,2,0,0,0,0,0");
   });
 });
