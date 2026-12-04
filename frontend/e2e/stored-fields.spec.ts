@@ -361,6 +361,32 @@ const CASES: [string, string, Record<string, unknown>][] = [
       n_samples: 41,
     },
   ],
+  [
+    // Roadmap 4.2: discs in a box. Three discs with e = 0.64 and e_w = 0.87 in a 9.1 x 6.3 box:
+    // the stored inputs are the discs (a list of {mass, radius, x0, y0, vx0, vy0}, kept whole by
+    // flatten), the box, both restitutions, duration, max_events and n_samples; the stored summary
+    // is the counts, stop reason, t_end, v_end, p_end and wall_impulse_total (lists of vectors),
+    // ke_end, dke_total and the collapse flag. Starts are apart and inside the box: discs 1 and 2
+    // are sqrt(2.9^2 + 0.4^2) = 2.93 m apart (radii sum 1.1), discs 2 and 3 sqrt(2.1^2 + 1.7^2) =
+    // 2.70 m (radii sum 0.9); every centre is more than its radius from each wall. The values are
+    // used by no other test.
+    "physics.collisions.discs (three discs, e and e_w below 1)",
+    "/physics/collisions/discs/simulate",
+    {
+      discs: [
+        { mass: 1.3, radius: 0.6, x0: 1.5, y0: 2.1, vx0: 2.3, vy0: 0.4 },
+        { mass: 2.1, radius: 0.5, x0: 4.4, y0: 2.5, vx0: -0.7, vy0: 0.2 },
+        { mass: 0.8, radius: 0.4, x0: 6.5, y0: 4.2, vx0: -1.1, vy0: -0.9 },
+      ],
+      box_width: 9.1,
+      box_height: 6.3,
+      restitution: 0.64,
+      wall_restitution: 0.87,
+      duration: 6,
+      max_events: 300,
+      n_samples: 47,
+    },
+  ],
 ];
 
 for (const [name, path, body] of CASES) {

@@ -274,3 +274,330 @@ test("add and remove blocks: at most four rows, and a four-block run completes",
   await page.getByRole("button", { name: "Remove block 4" }).click();
   await expect(page.getByRole("group", { name: "Block 4" })).toHaveCount(0);
 });
+
+// ---------------------------------------------------------------------------------------------
+// Discs in a box (roadmap 4.2): the second view of the same page. Expected values are closed forms
+// worked here by hand (docs/plans/ROADMAP_4_2_PLAN.md R1, R2, R4), never read back from the page.
+//
+// NINETY (R2, preset ninety_degrees): m = 1, R = 0.5 (sigma = 1), e = 1, disc 1 at (1, 2.5) with
+// v = (2, 0), disc 2 at (4, 2) at rest, box 8 x 5, T = 2.5. Contact when (3 - 2t)^2 + 0.25 = 1,
+// so t = 3/2 - sqrt(3)/4 = 1.0669873 s. n = (sqrt(3)/2, -1/2), v . n = sqrt(3), so (equal masses)
+// v2' = (3/2, -sqrt(3)/2) and v1' = (1/2, sqrt(3)/2): v1' . v2' = 3/4 - 3/4 = 0, 90 degrees. Neither
+// disc reaches a wall by T = 2.5 (disc 2 ends at (6.15, 0.76), disc 1 at (3.85, 3.74), both inside
+// the 0.5 m margin), so this is the only collision.
+//
+// HEAD ON (R1 for the first collision, R4 for the rest): m1 = 1 at x = 1 with v = 2 and m2 = 2 at
+// x = 4 with v = -1 (R = 0.5, e = 0.8): P = 1 (2) + 2 (-1) = 0. The gap edge to edge is
+// (4 - 0.5) - (1 + 0.5) = 2 m and the closing speed 3 m/s, so t = 2/3 s; then
+// v1' = (P + m2 e (v2 - v1)) / M = 2 (0.8)(-3) / 3 = -1.6 and v2' = (P + m1 e (v1 - v2)) / M
+// = 0.8 m/s. The rest of the run (wall bounces and more collisions) is compared with the line view.
+const S3 = Math.sqrt(3);
+const T_NINETY = 1.5 - S3 / 4;
+
+const switchToDiscs = async (page: Page) => {
+  await page.goto("/physics/collisions");
+  await page.getByRole("radio", { name: "Discs in a box" }).click();
+};
+
+async function runDiscsPreset(page: Page, name: string) {
+  await switchToDiscs(page);
+  await page.getByRole("button", { name, exact: true }).click();
+  await page.getByRole("button", { name: "Run simulation" }).click();
+  return shownRunId(page);
+}
+
+/** Every number in a text, in order. */
+const allNumbers = (text: string): number[] =>
+  (text.match(/-?\d+(?:\.\d+)?(?:e-?\d+)?/gi) ?? []).map(Number);
+
+/** The Collisions table's rows as [kind ("discs" and "blocks" both read as "pair"), t, bodies]. */
+async function eventRows(page: Page): Promise<[string, number, string][]> {
+  const rows = results(page).getByRole("table", { name: "Collisions" }).getByRole("row");
+  const n = await rows.count();
+  const out: [string, number, string][] = [];
+  for (let r = 1; r < n; r++) {
+    const cells = await rows.nth(r).getByRole("cell").allTextContents();
+    out.push([cells[2]!.replace(/^(discs|blocks)/, "pair"), Number(cells[1]), cells[3]!]);
+  }
+  return out;
+}
+
+test("the switch shows the discs form and 'On a line' brings the blocks back", async ({ page }) => {
+  await page.goto("/physics/collisions");
+  await expect(page.getByRole("radio", { name: "On a line" })).toHaveAttribute(
+    "aria-checked",
+    "true",
+  );
+  await page.getByRole("radio", { name: "Discs in a box" }).click();
+  await expect(page.getByRole("group", { name: "Disc 1" })).toBeVisible();
+  await expect(page.getByRole("group", { name: "Block 1" })).toHaveCount(0);
+  // One button per server preset (the ids of PRESETS, underscores as spaces).
+  for (const name of [
+    "ninety degrees",
+    "head on",
+    "wall bounce",
+    "inelastic pair",
+    "break",
+    "box of eight",
+  ]) {
+    await expect(page.getByRole("button", { name, exact: true })).toBeVisible();
+  }
+  await page.getByRole("radio", { name: "On a line" }).click();
+  await expect(page.getByRole("group", { name: "Block 1" })).toBeVisible();
+  await expect(page.getByRole("group", { name: "Disc 1" })).toHaveCount(0);
+});
+
+test("discs: the 90 degree preset leaves the two discs at a right angle (v1 . v2 = 0), as R2 says", async ({
+  page,
+}) => {
+  await runDiscsPreset(page, "ninety degrees");
+  await expect(page.getByText(/90° apart/)).toBeVisible(); // the preset's note
+
+  expect(Number(await valueText(page, "Collisions (all kinds)"))).toBe(1);
+  // The page shows the angle to 8 significant figures, so 90 is shown with a resolution of
+  // 1e-6 degrees (a rounding of at most 5e-7): 1e-6 covers it; the engine's own error is ~1e-14.
+  const angle = (await numbersIn(page, "Angle between the final velocities"))[0]!;
+  expect(Math.abs(angle - 90)).toBeLessThan(1e-6);
+  // v1 . v2 is a sum of products of speeds of about 1 m/s: rounding leaves at most a few 1e-16,
+  // and 1e-12 is far below the 0.75 m^2/s^2 of each term, so a wrong rule could not hide in it.
+  const dot = (await numbersIn(page, "Final v₁ · v₂"))[0]!;
+  expect(Math.abs(dot)).toBeLessThan(1e-12);
+
+  // R2: v1' = (1/2, sqrt(3)/2), v2' = (3/2, -sqrt(3)/2). The page shows 6 significant figures
+  // (a rounding of at most 5e-6 for values of 0.5 to 1.5): 1e-5 covers it.
+  const v = allNumbers(await valueText(page, "Final velocities"));
+  const expected = [0.5, S3 / 2, 1.5, -S3 / 2];
+  expect(v).toHaveLength(4);
+  expected.forEach((e, i) => expect(Math.abs(v[i]! - e)).toBeLessThan(1e-5));
+
+  // The one collision: t = 3/2 - sqrt(3)/4 to 8 significant figures (rounding at most 5e-8).
+  const rows = await eventRows(page);
+  expect(rows).toHaveLength(1);
+  expect(rows[0]![0]).toBe("pair");
+  expect(rows[0]![2]).toBe("1-2");
+  expect(Math.abs(rows[0]![1] - T_NINETY)).toBeLessThan(1e-7);
+
+  // The bookkeeping is balanced and the collision between discs keeps P and L (CD-C1 to CD-C4).
+  for (const id of ["CD-C1", "CD-C2", "CD-C3", "CD-C4"]) {
+    await expect(region(page, "Validation").getByTestId(`check-${id}`)).toContainText("Pass");
+  }
+  // The paths and the bookkeeping are drawn; the scene counts the one collision and has no
+  // warning (1 collision is drawn frame by frame).
+  const vis = region(page, "Visualisation");
+  await expect(vis.locator(".chart .main-svg").first()).toBeVisible();
+  await expect(vis.locator(".chart")).toHaveCount(2);
+  await vis.getByRole("slider", { name: "Time" }).press("End");
+  await expect(vis.getByTestId("scene-caption")).toContainText("Collisions so far: 1 of 1");
+  await expect(vis.getByTestId("scene-caption")).not.toContainText("may skip collisions");
+  await expect(vis.getByTestId("box")).toBeVisible();
+  await expect(vis.getByTestId("disc-2")).toBeVisible();
+});
+
+test("discs: the head-on preset's table matches the line view's for the mapped blocks (R4)", async ({
+  page,
+}) => {
+  await runDiscsPreset(page, "head on");
+  const discsRows = await eventRows(page);
+  const discsCount = Number(await valueText(page, "Collisions (all kinds)"));
+  const discsWalls = Number(await valueText(page, "At the walls"));
+  const discsV = allNumbers(await valueText(page, "Final velocities"));
+
+  // R1 for the first collision: t = 2/3 s between the discs 1 and 2, kind pair. The page shows
+  // 8 significant figures (rounding at most 5e-8): 1e-7 covers it.
+  expect(discsRows[0]![0]).toBe("pair");
+  expect(discsRows[0]![2]).toBe("1-2");
+  expect(Math.abs(discsRows[0]![1] - 2 / 3)).toBeLessThan(1e-7);
+  // All on one line: the discs' y velocities stay exactly 0 (the impulse is along x).
+  expect(discsV).toHaveLength(4);
+  expect([discsV[1], discsV[3]]).toEqual([0, 0]);
+
+  // The line view with the mapped blocks: widths 2R = 1, left edges x - R = 0.5 and 3.5, the
+  // walls at 0 and 8 (the box's width), e = 0.8, e_w = 1 (both defaults), duration 6.
+  await page.goto("/physics/collisions");
+  const inputs: Record<string, string> = {
+    "#field-b1-mass": "1",
+    "#field-b1-width": "1",
+    "#field-b1-x0": "0.5",
+    "#field-b1-v0": "2",
+    "#field-b2-mass": "2",
+    "#field-b2-width": "1",
+    "#field-b2-x0": "3.5",
+    "#field-b2-v0": "-1",
+    "#field-left_wall": "0",
+    "#field-right_wall": "8",
+    "#field-restitution": "0.8",
+    "#field-wall_restitution": "1",
+    "#field-duration": "6",
+  };
+  for (const [sel, value] of Object.entries(inputs)) await page.locator(sel).fill(value);
+  await page.getByRole("button", { name: "Run simulation" }).click();
+  await shownRunId(page);
+  const lineRows = await eventRows(page);
+  const lineCount = Number(await valueText(page, "Collisions (all kinds)"));
+  const lineWalls = Number(await valueText(page, "At the walls"));
+  const lineV = allNumbers(await valueText(page, "Final velocities"));
+
+  // The same events in the same order, the same walls, and the same times and final velocities.
+  // 4.1 snaps contacts and takes gaps as x_j - x_i - w_i, 4.2 solves a quadratic and does not
+  // snap, so the times differ by rounding only (about 1e-15 per event). The tables show 8
+  // significant figures (at most 5e-8 each, 1e-7 for two): 1e-6 on a time, which a wrong
+  // restitution or a missed wall (changes of order 0.1 s) could not hide in. The final
+  // velocities are shown to 6 significant figures in the discs view (at most 5e-6 each): 1e-5.
+  expect(lineCount).toBe(discsCount);
+  expect(lineWalls).toBe(discsWalls);
+  expect(lineRows.length).toBe(discsRows.length);
+  discsRows.forEach(([kind, t, who], k) => {
+    expect(lineRows[k]![0], `event ${k + 1} kind`).toBe(kind);
+    expect(lineRows[k]![2], `event ${k + 1} bodies`).toBe(who);
+    expect(Math.abs(lineRows[k]![1] - t), `event ${k + 1} time`).toBeLessThan(1e-6);
+  });
+  expect(lineV).toHaveLength(2);
+  expect(Math.abs(lineV[0]! - discsV[0]!)).toBeLessThan(1e-5);
+  expect(Math.abs(lineV[1]! - discsV[2]!)).toBeLessThan(1e-5);
+});
+
+test("discs: the CSV downloads hold the events and the samples, made in the browser", async ({
+  page,
+}) => {
+  await runDiscsPreset(page, "ninety degrees");
+
+  const eventsDownload = page.waitForEvent("download");
+  await results(page)
+    .getByRole("button", { name: /^Download collisions/ })
+    .click();
+  const eventsCsv = await eventsDownload;
+  expect(eventsCsv.suggestedFilename()).toMatch(
+    /^physics\.collisions\.discs_[0-9a-f]{8}_events\.csv$/,
+  );
+  const ev = (await readFile((await eventsCsv.path())!, "utf8")).trim().split(/\r?\n/);
+  expect(ev).toHaveLength(2); // the header and the one collision
+  expect(ev[0]!.split(",")).toHaveLength(14); // t, kind, 2 discs, 2 impulse, dKE, 4 v, 2 P, flag
+  for (const unit of ["[s]", "[N s]", "[J]", "[m/s]", "[kg m/s]"]) expect(ev[0]).toContain(unit);
+  // The row holds the hand-worked numbers of the header (full precision, so compared within 1e-9,
+  // far above the rounding of a few operations): t, pair, discs 1 and 2, impulse on disc 1
+  // (-3/2, sqrt(3)/2), dKE = 0, v1' = (1/2, sqrt(3)/2), v2' = (3/2, -sqrt(3)/2), P = (2, 0).
+  const row = ev[1]!.split(",");
+  expect(row[1]).toBe("pair");
+  expect(row[row.length - 1]).toBe("no");
+  const nums = row.filter((_, i) => i !== 1 && i !== row.length - 1).map(Number);
+  const expected = [T_NINETY, 1, 2, -1.5, S3 / 2, 0, 0.5, S3 / 2, 1.5, -S3 / 2, 2, 0];
+  expect(nums).toHaveLength(expected.length);
+  expected.forEach((v, i) => expect(Math.abs(nums[i]! - v), `column ${i}`).toBeLessThan(1e-9));
+
+  const samplesDownload = page.waitForEvent("download");
+  await results(page)
+    .getByRole("button", { name: /^Download centres and velocities/ })
+    .click();
+  const samplesCsv = await samplesDownload;
+  expect(samplesCsv.suggestedFilename()).toMatch(
+    /^physics\.collisions\.discs_[0-9a-f]{8}_samples\.csv$/,
+  );
+  const sm = (await readFile((await samplesCsv.path())!, "utf8")).trim().split(/\r?\n/);
+  // The even grid of 401 samples on [0, 2.5], joined with the collision time (not on the grid,
+  // since 1.0669873 / 0.00625 is not a whole number): 401 or 402 data rows.
+  expect(sm.length - 1).toBeGreaterThanOrEqual(401);
+  expect(sm.length - 1).toBeLessThanOrEqual(402);
+  // t, x1, y1, x2, y2, vx1, vy1, vx2, vy2.
+  expect(sm[0]!.split(",")).toHaveLength(9);
+  expect(sm[0]).toContain("[m]");
+  expect(sm[0]).toContain("[m/s]");
+  const first = sm[1]!.split(",").map(Number);
+  [0, 1, 2.5, 4, 2, 2, 0, 0, 0].forEach((v, i) =>
+    expect(Math.abs(first[i]! - v)).toBeLessThan(1e-12),
+  );
+  // At T = 2.5, after the collision at t1: x1 = 1 + 2 t1 + 1/2 (T - t1), x2 = 4 + 3/2 (T - t1),
+  // y1 = 5/2 + (sqrt(3)/2)(T - t1), y2 = 2 - (sqrt(3)/2)(T - t1), v' as above.
+  const tail = 2.5 - T_NINETY;
+  const last = sm[sm.length - 1]!.split(",").map(Number);
+  const end = [
+    2.5,
+    1 + 2 * T_NINETY + 0.5 * tail,
+    2.5 + (S3 / 2) * tail,
+    4 + 1.5 * tail,
+    2 - (S3 / 2) * tail,
+    0.5,
+    S3 / 2,
+    1.5,
+    -S3 / 2,
+  ];
+  end.forEach((v, i) => expect(Math.abs(last[i]! - v), `column ${i}`).toBeLessThan(1e-9));
+});
+
+test("discs: a saved run reopens from the experiment log into the discs view with its inputs", async ({
+  page,
+}) => {
+  await switchToDiscs(page);
+  await page.getByRole("button", { name: "ninety degrees", exact: true }).click();
+  // Values no other test uses: disc 1 (1.5, 2.1) r 0.6 and disc 2 (4.4, 2.5) r 0.5 are 2.93 m
+  // apart (> 1.1), and inside the 9.1 x 6.3 box.
+  const inputs: Record<string, string> = {
+    "#field-d1-mass": "1.3",
+    "#field-d1-radius": "0.6",
+    "#field-d1-x0": "1.5",
+    "#field-d1-y0": "2.1",
+    "#field-d1-vx0": "2.3",
+    "#field-d1-vy0": "0.4",
+    "#field-d2-mass": "2.1",
+    "#field-d2-x0": "4.4",
+    "#field-d2-y0": "2.5",
+    "#field-d2-vx0": "-0.7",
+    "#field-d2-vy0": "0.2",
+    "#field-d-box_width": "9.1",
+    "#field-d-box_height": "6.3",
+    "#field-d-restitution": "0.64",
+    "#field-d-wall_restitution": "0.87",
+    "#field-d-duration": "3.5",
+    "#field-d-n_samples": "53",
+  };
+  for (const [sel, value] of Object.entries(inputs)) await page.locator(sel).fill(value);
+  await page.getByRole("button", { name: "Run simulation" }).click();
+  const runId = await shownRunId(page);
+
+  await page.getByRole("link", { name: "Experiments" }).click();
+  await page.getByRole("button", { name: "Physics" }).click();
+  const row = logRow(page, runId);
+  await expect(row).toContainText("physics.collisions.discs");
+  await row.getByRole("link", { name: "Open" }).click();
+  await expect(page).toHaveURL(new RegExp(`/physics/collisions\\?run=${runId}`));
+  await expect(page.getByText(/Loaded the inputs of run/)).toBeVisible();
+  // The page opens on the discs view (the run's model), not the line view.
+  await expect(page.getByRole("radio", { name: "Discs in a box" })).toHaveAttribute(
+    "aria-checked",
+    "true",
+  );
+  await expect(page.getByRole("group", { name: "Block 1" })).toHaveCount(0);
+  for (const [sel, value] of Object.entries(inputs)) {
+    await expect(page.locator(sel)).toHaveValue(value);
+  }
+  // The untouched fields come back too (preset values: disc 2's radius is 0.5, e_w and the cap).
+  await expect(page.locator("#field-d2-radius")).toHaveValue("0.5");
+  await expect(page.locator("#field-d-max_events")).toHaveValue("1000");
+  // Nothing runs until the user presses Run.
+  await expect(results(page).getByText("Collisions (all kinds)")).toHaveCount(0);
+});
+
+test("a saved line run still reopens into the line view (the page picks the view by model)", async ({
+  page,
+}) => {
+  await page.goto("/physics/collisions");
+  await page.getByRole("button", { name: "equal masses", exact: true }).click();
+  await page.locator("#field-b1-mass").fill("1.9");
+  await page.getByRole("button", { name: "Run simulation" }).click();
+  const runId = await shownRunId(page);
+  await page.goto(`/physics/collisions?run=${runId}`);
+  await expect(page.getByText(/Loaded the inputs of run/)).toBeVisible();
+  await expect(page.getByRole("radio", { name: "On a line" })).toHaveAttribute(
+    "aria-checked",
+    "true",
+  );
+  await expect(page.locator("#field-b1-mass")).toHaveValue("1.9");
+  await expect(page.getByRole("group", { name: "Disc 1" })).toHaveCount(0);
+});
+
+test("discs: a refused request shows the server's reason (overlapping discs)", async ({ page }) => {
+  await switchToDiscs(page);
+  // Disc 2 starts 0.5 m from disc 1's centre, inside the radii sum of 1 m: the validator refuses.
+  await page.locator("#field-d2-x0").fill("1.5");
+  await page.getByRole("button", { name: "Run simulation" }).click();
+  await expect(page.getByRole("alert").filter({ hasText: /must start apart/ })).toBeVisible();
+});
