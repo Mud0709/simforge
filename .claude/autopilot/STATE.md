@@ -5,7 +5,11 @@ edit it too: set `stop:` to `none` to clear a stop, or add a line starting `Answ
 item in "Open decisions" of `docs/HANDOFF.md`. On/off is not here: it is the scheduled task's
 enabled flag only (skill step 6).
 
-stop: none (the other values, set by a tick: `blocked`, `waiting-review`)
+stop: waiting-review (the other values: `none`, `blocked`). Set by the author on 2026-12-04: a
+  project thread is writing the 4.3 plan (branch `docs/phase4-3-plan`) and has written the
+  approved 4.2 learning-log entry there. Until that plan's PR merges, a tick plans nothing and
+  drafts no learning-log entry. The merge changes "Open decisions" in `docs/HANDOFF.md`, which
+  is the answer that clears this stop (skill step 1.2); the next unit is then the 4.3 build.
 scheduled task: SimForge autopilot (fresh session), id trig_01LWbTdfvYfXswNkcewkKTUU (a fresh
   session per run, repository attached, auto-fix off, model per the `CLAUDE.md` table; three times a day at
   02:59, 10:59 and 18:59 UTC, `59 2,10,18 * * *`, since 2026-11-22; was twice a day from 2026-11-03). The old task
@@ -14,8 +18,8 @@ work limit from: be06b6f
 ladder rung: none (the retry ladder by model, skill step 4)
 failures: none
 branch: see the `Working branch:` line of `docs/HANDOFF.md` on `origin/main`.
-Authorised phase: Phase 2 (Physics Lab, mechanics and numerical methods), by the author on
-2026-10-24. Plans: checked by fresh reviewers as `CLAUDE.md` says, must-fix findings only
+Authorised phase: Phase 4 (Physics Lab, collisions, orbits and many bodies), by the author on
+2026-12-04, starting from the 4.3 build once the 4.3 plan merges (was Phase 2 from 2026-10-24). Plans: checked by fresh reviewers as `CLAUDE.md` says, must-fix findings only
 (since 2026-11-07; before, the autopilot accepted its own defaults).
 
 ## Budget (the author may edit these numbers)
