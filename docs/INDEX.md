@@ -917,6 +917,21 @@ is in `CLAUDE.md`).
 - 254-275: Forks for the author (recommended option taken)
 - 276-292: Review record
 
+## `docs/plans/ROADMAP_4_3_PLAN.md` (285 lines)
+- 8-19: Scope
+- 20-134: Decisions
+- 135-168: Reference formulas (independent of the code; proved here or cited)
+- 169-177: Tolerances
+- 178-243: Slices (test-first with `tdd`)
+  - 179-196: Slice 1: core, model, schemas, presets, checks (risky: scientific core; `test-writer` with `model: opus`, main session builds, 1 `reviewer`)
+  - 197-211: Slice 2: API, registry, golden, contract (risky: inputs and limits; `test-writer`, main session builds, `/security-review`)
+  - 212-228: Slice 3: the page and the scene (routine; `test-writer`, main session builds)
+  - 229-243: Slice 4: docs, guide, brief (routine: main session)
+- 244-254: Risks
+- 255-258: Out of scope / Not done
+- 259-272: Forks for the author (recommended option taken)
+- 273-285: Review record
+
 ## `docs/plans/TRACK_A_A2_PLAN.md` (503 lines)
 - 15-27: Slice status
 - 28-42: Scope
