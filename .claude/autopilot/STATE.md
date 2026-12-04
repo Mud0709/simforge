@@ -18,7 +18,7 @@ work limit from: be06b6f
 ladder rung: none (the retry ladder by model, skill step 4)
 failures: none
 branch: see the `Working branch:` line of `docs/HANDOFF.md` on `origin/main`.
-Authorised phase: Phase 4 (Physics Lab, collisions, orbits and many bodies), by the author on
+Authorised phase: Phase 4 (Physics Lab, collisions and orbits), by the author on
 2026-12-04, starting from the 4.3 build once the 4.3 plan merges (was Phase 2 from 2026-10-24). Plans: checked by fresh reviewers as `CLAUDE.md` says, must-fix findings only
 (since 2026-11-07; before, the autopilot accepted its own defaults).
 
