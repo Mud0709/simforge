@@ -2903,7 +2903,7 @@ On another machine or library version, floats can differ in the last bits, becau
 none), the stored summary is compared field by field, with a tolerance each model declares
 **in advance** and a reason:
 
-<!-- src: backend/src/simforge/api/replay.py:103-117 -->
+<!-- src: backend/src/simforge/api/replay.py:109-123 -->
 ```python
 def compare_field(field: str, a: Any, b: Any, tolerance: Tolerance) -> FieldComparison:
     if _is_number(a) and _is_number(b):
@@ -5844,9 +5844,8 @@ with μ = mᵢm_j/(mᵢ + m_j) as before. The impulse acts through both centres,
 torque** about any point: momentum and angular momentum are both kept (**proved**, plan R1).
 Walls are simpler: a side wall reverses only vₓ (vₓ′ = −e_w vₓ), the floor and ceiling only v_y.
 
-<!-- src: backend/src/simforge/physics/collisions/engine_discs.py:218-231 -->
+<!-- src: backend/src/simforge/physics/collisions/engine_discs.py:227-239 -->
 ```python
-
         if j is not None:
             dx, dy = x[j] - x[i], y[j] - y[i]
             dist = math.sqrt(dx * dx + dy * dy)
@@ -5883,7 +5882,7 @@ discriminant in a second form, d = aσ² − (Δ**r** × Δ**v**)², with the 2-
 ΔxΔv_y − ΔyΔvₓ. It equals b² − ac exactly in algebra, but keeps its digits at a **graze** (when
 the discs barely touch and d is tiny).
 
-<!-- src: backend/src/simforge/physics/collisions/engine_discs.py:88-103 -->
+<!-- src: backend/src/simforge/physics/collisions/engine_discs.py:87-108 -->
 ```python
     b = dx * dvx + dy * dvy
     dist = math.sqrt(dx * dx + dy * dy)
@@ -5896,11 +5895,17 @@ the discs barely touch and d is tiny).
     floor = b_min / dist
     if c <= 0.0:
         # A hair inside contact (rounding) and approaching: collide now (plan D2).
-        return 0.0, max(math.sqrt(max(d, 0.0)) / sigma, -b / dist, floor)
+        closing = max(math.sqrt(max(d, 0.0)) / sigma, -b / dist, floor)
+        # A closing speed that underflows to 0 is no approach at all (security review: it
+        # divided by zero in the simultaneity window).
+        return (0.0, closing) if closing > 0.0 else None
     if d < 0.0:
         return None
     root = math.sqrt(d)
-    return c / (-b + root), max(root / sigma, floor)  # the stable form of the earlier root
+    closing = max(root / sigma, floor)
+    if not closing > 0.0:
+        return None
+    return c / (-b + root), closing  # the stable form of the earlier root
 ```
 
 One thing no formula can fix: when two discs **nearly touch**, c = |Δ**r**|² − σ² is itself a
@@ -5929,6 +5934,13 @@ overlap is **measured** after every event and reported. Each run checks (enginee
 e = 0 is refused for discs (e ≥ 0.01): two discs that stick move on together, and near a wall that
 starts Part 24's endless bounce-and-stick cascade. The line view keeps e = 0, with its own rules.
 
+Even with e ≥ 0.01 a **jam** remains: a disc pressed into a wall (or a corner) by another bounces
+off the wall, hits its neighbour, is pushed back, hits the wall again... Each round only shrinks
+the speeds (by about half, whatever e is), so the true motion is the limit of infinitely many
+collisions at one instant, and the computer keeps going until the speeds underflow (fall below
+the smallest float). Real discs simply come to rest in contact; this model has no
+**resting-contact** rule, so a jam can use up the event cap, and the page labels it.
+
 ### 25.6 Why 2-D collisions are chaotic **[Beyond IB, as an idea]**
 Two discs hit at angle φ. A tiny change in where the first disc is when it arrives changes φ, and
 after the collision the outgoing direction is off by roughly (2ℓ/σ) times as much, where ℓ is the
@@ -5952,7 +5964,8 @@ in 4b do not need the exact path, only its averages.)
 | A head-on run equals the line model's run | **tested** (a consistency check) |
 | The stable root and the cross-product discriminant against 50-digit roots; the textbook root fails a separating case | **tested** |
 | The checks' allowances | **engineering choice**, stated |
-| The worst valid run (8 discs, 20,000 events) takes about 1 s | **observed** on the cloud machine |
+| The worst valid run (8 discs, 20,000 events) takes about 1.5 s | **observed** on the cloud machine |
+| A jam against a wall or in a corner cascades at one instant (no resting-contact rule) | **tested**, labelled on the page |
 
 ### 25.8 Checkpoint **[answer in your own words]**
 1. Why must the engine check every pair of discs, when on a line it checked only neighbours?

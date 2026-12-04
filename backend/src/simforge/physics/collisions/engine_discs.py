@@ -30,7 +30,6 @@ COLLAPSE_RATIO = 0.9  # ... by a factor below this
 Kind = Literal["pair", "left", "right", "bottom", "top"]
 Stop = Literal["duration", "event_cap", "no_more_events"]
 Vec = tuple[float, float]
-_SIDE_ORDER: dict[Kind, int] = {"pair": 0, "left": 0, "right": 1, "bottom": 2, "top": 3}
 
 
 @dataclass(frozen=True)
@@ -96,11 +95,17 @@ def _pair(
     floor = b_min / dist
     if c <= 0.0:
         # A hair inside contact (rounding) and approaching: collide now (plan D2).
-        return 0.0, max(math.sqrt(max(d, 0.0)) / sigma, -b / dist, floor)
+        closing = max(math.sqrt(max(d, 0.0)) / sigma, -b / dist, floor)
+        # A closing speed that underflows to 0 is no approach at all (security review: it
+        # divided by zero in the simultaneity window).
+        return (0.0, closing) if closing > 0.0 else None
     if d < 0.0:
         return None
     root = math.sqrt(d)
-    return c / (-b + root), max(root / sigma, floor)  # the stable form of the earlier root
+    closing = max(root / sigma, floor)
+    if not closing > 0.0:
+        return None
+    return c / (-b + root), closing  # the stable form of the earlier root
 
 
 def contact_time(dr: Vec, dv: Vec, sigma: float, speed_i: float, speed_j: float) -> float | None:
@@ -159,7 +164,10 @@ def simulate(
     pairs = [(i, j) for i in range(n) for j in range(i + 1, n)]
 
     while True:
-        speed = [math.sqrt(vx[i] * vx[i] + vy[i] * vy[i]) for i in range(n)]
+        # |vx| + |vy| (within √2 of |v|) for the rounding floors: squaring a speed below about
+        # 1e-154 m/s underflows to 0, which removed the floors and let a jam repeat at t + 0
+        # until the event cap (review fix).
+        speed = [abs(vx[i]) + abs(vy[i]) for i in range(n)]
         # (time, order key, kind, i, j, normal closing speed)
         cands: list[tuple[float, tuple[int, int, int], Kind, int, int | None, float]] = []
         for pi, pj in pairs:

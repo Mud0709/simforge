@@ -779,7 +779,9 @@ second view ("Discs in a box") of `/physics/collisions`.
   contact is separating and cannot collide again at once. The deepest overlap is measured
   (check CD-C3) against δ_g = 8ε(L + R_max + V t).
 - **e ≥ 0.01 for discs** (fork 6); e = 0 stays in 4.1, whose stuck-group rules have no 2-D
-  version yet.
+  version yet. Without a resting-contact rule, a disc pressed into a wall or a corner by another
+  cascades at one instant whatever e is, so such a jam can use up the event cap; the page labels
+  it (collapse label and a note).
 - **Checks are engineering bounds**, as in 4.1, and CD-C4 adds the angular momentum about the box's
   centre at each disc-disc event (the impulse acts through both centres, so it has no torque).
 - **One page, two views** (fork 4): a switch mounts only the view shown (the forms share labels),

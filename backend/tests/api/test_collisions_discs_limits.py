@@ -542,6 +542,26 @@ def test_the_worst_valid_request_completes_within_a_generous_time_and_size(
     assert size < WORST_BYTES, size
 
 
+def test_the_largest_response_keeps_every_event_time_and_stays_within_the_ceiling(
+    client: TestClient,
+) -> None:
+    # Security review: at 2,000 events or fewer every event time joins the 2,001 grid times, so
+    # the samples nearly double and this response is larger than the 20,000-event one.
+    body = {**worst_request(), "max_events": 2000}
+    start = time.perf_counter()
+    r = client.post(URL, json=body)
+    seconds = time.perf_counter() - start
+    out = finite_body(r)
+    size = len(r.content)
+    print(f"\nlargest response: {seconds:.2f} s, {size} bytes ({size / 1e6:.2f} MB)")
+    assert out["events_total"] == 2000
+    assert out["frames_skip_collisions"] is False
+    assert len(out["samples"]["t"]) > 3000  # the grid plus the event times
+    assert [c["id"] for c in out["checks"] if not c["passed"]] == []
+    assert seconds < WORST_SECONDS, seconds
+    assert size < WORST_BYTES, size
+
+
 # --- request size (ARCHITECTURE decision 14) ----------------------------------------------------
 
 

@@ -90,7 +90,13 @@ def flatten(d: dict[str, Any], prefix: str = "") -> dict[str, Any]:
 
 
 def _is_number(x: object) -> TypeGuard[int | float]:
-    return isinstance(x, int | float) and not isinstance(x, bool)
+    if not isinstance(x, int | float) or isinstance(x, bool):
+        return False
+    try:
+        float(x)  # an int beyond float range (only in a tampered record) is not compared as one
+    except OverflowError:
+        return False
+    return True
 
 
 def _rule_for(field: str, rules: dict[str, Tolerance]) -> Tolerance:

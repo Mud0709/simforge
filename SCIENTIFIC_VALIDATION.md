@@ -1762,6 +1762,92 @@ Up to four blocks on a line, optional walls, restitution e between blocks and e_
   with "no more events" rather than reaching the cap.
 - The check allowances are engineering constants, not derived bounds.
 
+## `physics.collisions.discs` v1.0.0: discs in a box, event-driven (roadmap 4.2)
+
+Up to eight smooth discs in a rectangular box, restitution e ∈ [0.01, 1] between discs and
+e_w ∈ [0, 1] at the walls, `POST /api/v1/physics/collisions/discs/simulate`, the "Discs in a
+box" view of `/physics/collisions`. Code: `backend/src/simforge/physics/collisions/`
+`{engine_discs,discs_model,discs_schemas}.py`, route `api/routes/collisions.py`. Plan, decisions
+D1-D11 and references R1-R8: `docs/plans/ROADMAP_4_2_PLAN.md`.
+
+### What it computes, and how each number is obtained
+- **Exact motion, in floating point.** Each disc moves in a straight line between collisions; the
+  engine recomputes every candidate (all pairs, and each disc against the wall it is heading for
+  in x and in y) after each event. A pair's contact time is the earlier root of
+  at² + 2bt + c = 0, computed as c / (−b + √d) with d = aσ² − (Δr × Δv)²; a root counts only for
+  an approaching pair (b below −4ε|Δr|(|vᵢ|₁ + |v_j|₁), with |v|₁ = |vₓ| + |v_y|). The samples are
+  "exact samples" (ARCHITECTURE decision 31).
+- **Collision rule:** J = (1 + e)μu along n̂ (the line of centres), tangential components
+  unchanged; walls reverse the normal component with factor e_w and a signed impulse vector.
+  **Modelling rules** (assumptions, not physics): same-instant collisions are resolved one at a
+  time (pairs by index, then walls by disc, x before y); touching starts are refused (with the
+  engine's own |Δr|² − σ² ≤ 0 test); no position correction (ARCHITECTURE decision 32).
+- **Per-run checks** (engineering bounds, 8ε × (events + 1) × scale; a ratio, pass at or below
+  1): CD-C1 P_end − P₀ = Σ wall impulses, per component; CD-C2 KE_end − KE₀ = Σ formula ΔKE;
+  CD-C3 the deepest pair or wall overlap after any event against δ_g = 8ε(L + R_max + V t),
+  V = √(2KE₀/m_min); CD-C4 momentum and angular momentum about the box's centre unchanged at each
+  disc-disc event.
+- **Collapse label:** 4.1's heuristic, copied. It also fires for a **jam**: a disc pressed into a
+  wall or a corner by another cascades at one instant whatever e is (the plan's D4 claim that
+  e ≥ 0.01 ends a cascade in a few events holds only between free discs; corrected in the plan).
+  With no resting-contact rule such a jam can use up the event cap; the page says so.
+
+### Proved, cited, tested
+- **Proved** (algebra in the plan): R1, the pair rule conserves momentum and angular momentum,
+  keeps tangential components and has ΔKE = −½μ(1 − e²)u²; R2, the 90° rule for equal elastic
+  discs with the target at rest; c / (−b + √d) = (−b − √d)/a and aσ² − (Δr × Δv)² = b² − ac.
+- **Cited:** the centre-of-mass deflection θ = π − 2 arcsin(β/σ) for hard spheres (Goldstein);
+  Rapaport's approach test for event-driven discs. Not re-proved here.
+- **Tested, engine and model** (`backend/tests/physics/test_collisions_discs.py`, 67 tests;
+  `test_collisions_discs_schemas.py`, 77; written independently of the engine): R1 on unequal
+  masses and radii for e ∈ {0.01, 0.3, 1}; R2 at β/σ ∈ {0.2, 0.5, 0.9}; R3 with masses 1 : 4;
+  R5 wall times as a geometric series in 50-digit `decimal` for e_w ∈ {0, 0.3, 1}; corner hits in
+  either order; the stated simultaneous order and count; R6 (a) dyadic roots within 4ε of a
+  50-digit root, and a case where (−b − √d)/a is off by about 10⁶ε, (b) near-contacts within the
+  conditioning ε(|Δr|² + σ²)/|c|, (c) a graze where b² − ac loses about 10⁶ times more of d;
+  R4 against `Fraction` closed forms and against 4.1's engine with the mapped blocks; R7 a
+  separate 50-digit `decimal` engine over 12 events; R8 (a) a Galilean boost and (b) elastic
+  time reversal within the stated **estimate**; every preset passes CD-C1 to CD-C4; a fast pair
+  moving together at 10⁴ m/s with e = 0.01 never repeats at t + 0; the budget refuses before
+  the engine runs; every bound and non-finite value at the schema.
+- **Mutants that fail** (run against the real engine): (1 + e) → (1 + e²) (21 tests), a changed
+  tangential component (42), the approach test removed (28), the approach floor built from |Δv|
+  (5), a wall impulse's sign dropped (23), the naive root (1), the b² − ac discriminant (1), a
+  wrong ΔKE formula (15), the speed floor from √(vₓ² + v_y²) again (2).
+- **Tested, API** (`tests/api/test_collisions_discs_api.py`, 80 tests;
+  `test_collisions_discs_limits.py`, 171): closed-form starts and the 90° preset through the API;
+  every preset runs with all checks passing; a saved run replays "identical"; every summary field
+  has exactly one tolerance rule; 24 tampered summaries (including integers beyond float range)
+  give "differs" and no 500 from the headline or the log; 422 with a message for non-finite
+  values, bounds, N = 0 or 9, e < 0.01, unknown fields, discs outside the box or touching, a box
+  smaller than a disc; 413 for an over-size body; the budget at the API with injected limits.
+  Golden run appended to `tests/api/test_registry.py`; every other golden digest unchanged.
+- **Review regressions** (`tests/physics/test_collisions_discs_review.py`, 6 tests; 3 fail on
+  the code before the fixes): corner jams keep shrinking the speeds instead of cycling at t + 0
+  (|v|² had underflowed and removed the floors), a wall jam comes to rest, a subnormal speed at a
+  near-contact no longer divides by zero, the schema refuses a start the engine calls touching.
+- **Tested, page** (`DiscsLab.test.tsx` and others, 58 tests; `e2e/collisions.spec.ts`, 8 new):
+  the 90° preset reads 90° and v₁ · v₂ ≈ 0 on the page; the head-on preset's table matches the line
+  view's mapped blocks; a saved discs run reopens into the discs view and a line run into the line
+  view; the CSV holds the events and samples.
+
+### Observed (2026-12-04, x86_64, Python 3.13, this cloud machine)
+- Presets: largest check values CD-C1 0.005, CD-C2 0.049, CD-C3 0.021 and CD-C4 0.035 of their
+  bounds; run times 1-7 ms.
+- The worst valid request (8 discs at 10⁴ m/s, 20,000 events, 2,001 samples): **1.2-1.5 s**
+  through the API (0.9-1.1 s in the model; a corner jam at e = 0.01 about the same), response
+  **2.3 MB**. The largest response is at 2,000 events, where every event time joins the samples:
+  **3.5 MB** in 0.3 s. The work limit 880,000 admits every valid request.
+
+### Limitations
+- Long runs with many discs are chaotic: the computed path leaves the true path after some tens
+  of collisions, so long runs are checked only by the conservation laws. A replay "differs" after
+  a code change is expected.
+- Jams against walls or in corners: no resting-contact rule; the cascade at one instant can use up
+  the event cap (labelled).
+- Grazing contacts are ill-conditioned (a tiny change of β flips hit and miss).
+- The check allowances are engineering constants, not derived bounds; R8 (b) is an estimate.
+
 ## `economy.solow` v1.0.0: Solow growth model in discrete time
 
 Engine: `backend/src/simforge/economy/solow/simulation.py` (pure). Orchestration and per-run

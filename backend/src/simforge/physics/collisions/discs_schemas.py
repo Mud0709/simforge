@@ -80,8 +80,12 @@ class DiscsRequest(StrictModel):
                 )
         for i in range(len(d)):
             for j in range(i + 1, len(d)):
-                dist = math.hypot(d[j].x0 - d[i].x0, d[j].y0 - d[i].y0)
-                if dist <= d[i].radius + d[j].radius:
+                dx, dy = d[j].x0 - d[i].x0, d[j].y0 - d[i].y0
+                sigma = d[i].radius + d[j].radius
+                dist = math.hypot(dx, dy)
+                # The engine's own test (|Δr|² - σ² ≤ 0 means touching), so a start the engine
+                # would treat as in contact is refused here too (review fix).
+                if dx * dx + dy * dy - sigma * sigma <= 0.0 or dist <= sigma:
                     raise ValueError(
                         f"discs {i + 1} and {j + 1} must start apart (centres {dist!r} m apart, "
                         f"radii sum {d[i].radius + d[j].radius!r} m): touching starts make the "

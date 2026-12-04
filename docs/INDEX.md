@@ -16,10 +16,10 @@ is in `CLAUDE.md`).
 - 286-295: 6. Pausing and resuming
 - 296-305: 7. Reply at the end of a tick
 
-## `ARCHITECTURE.md` (855 lines)
+## `ARCHITECTURE.md` (857 lines)
 - 7-19: System overview
 - 20-122: Repository layout
-- 123-788: Key decisions
+- 123-790: Key decisions
   - 125-130: 1. Modular monolith, not microservices
   - 131-140: 2. The scientific core is pure and framework-free
   - 141-160: 3. Validation at the boundary, with stated units
@@ -51,12 +51,12 @@ is in `CLAUDE.md`).
   - 707-725: 29. Monte Carlo is a model of its own on the NK engine, with the seed as an input (roadmap 3.6)
   - 726-740: 30. Sensitivity is a study model over the 3.4 study, on the shared sweep driver (roadmap 3.7)
   - 741-760: 31. Collisions are event-driven, and their samples are exact (roadmap 4.1)
-  - 761-788: 32. Discs in a box: 2-D events, no position correction, a stable root (roadmap 4.2)
-- 789-835: API endpoints
-- 836-851: Adding a new model (the intended pattern)
-- 852-855: Deliberately not included (yet)
+  - 761-790: 32. Discs in a box: 2-D events, no position correction, a stable root (roadmap 4.2)
+- 791-837: API endpoints
+- 838-853: Adding a new model (the intended pattern)
+- 854-857: Deliberately not included (yet)
 
-## `SCIENTIFIC_VALIDATION.md` (3073 lines)
+## `SCIENTIFIC_VALIDATION.md` (3159 lines)
 - 6-29: Principles
 - 30-196: `physics.projectile` v1.1.0: projectile motion with linear drag
   - 35-46: Model
@@ -136,102 +136,107 @@ is in `CLAUDE.md`).
   - 1698-1745: Proved, cited, tested
   - 1746-1755: Observed (2026-12-03, x86_64, Python 3.13, this cloud machine)
   - 1756-1764: Limitations
-- 1765-1901: `economy.solow` v1.0.0: Solow growth model in discrete time
-  - 1771-1792: Model
-  - 1793-1828: Mathematical guarantees (proved; the tests check the implementation obeys them)
-  - 1829-1836: Numerical-analysis issue handled: cancellation in λ
-  - 1837-1858: Empirical evidence (held on the grid; not theorems)
-  - 1859-1874: What is tested
-  - 1875-1884: Per-run checks shown in the app
-  - 1885-1889: Observed (2026-10-15, default inputs)
-  - 1890-1901: Limitations
-- 1902-2031: `economy.multiplier` v1.0.0: Keynesian dynamic multiplier (expenditure lag)
-  - 1915-1926: Model
-  - 1927-1945: Mathematical guarantees (proved on paper; the tests check the implementation obeys them)
-  - 1946-1950: Numerical-analysis issue handled
-  - 1951-1973: What is tested
-  - 1974-1988: Per-run checks shown in the app
-  - 1989-2000: Replay tolerances (`_multiplier_tolerances`)
-  - 2001-2012: Observed (2026-11-28, one machine)
-  - 2013-2031: Limitations
-- 2032-2203: `economy.ad_as` v1.0.0: AD-AS, short and long run (naive price expectations)
-  - 2047-2065: Model
-  - 2066-2080: Assumptions (modelling choices, labelled so on the page; **not proved, not tested as true**)
-  - 2081-2104: Mathematical guarantees (proved on paper; the tests check the implementation obeys them)
-  - 2105-2110: Numerical-analysis issue handled
-  - 2111-2136: What is tested
-  - 2137-2154: Per-run checks shown in the app
-  - 2155-2167: Replay tolerances (`_ad_as_tolerances`)
-  - 2168-2181: Observed (2026-11-28, one machine)
-  - 2182-2203: Limitations
-- 2204-2398: `economy.nk3` v1.0.0: backward-looking three-equation New Keynesian model with Okun's law
-  - 2219-2243: Model
-  - 2244-2267: Assumptions (modelling choices, labelled so on the page; **not proved, not tested as true**)
-  - 2268-2292: Mathematical guarantees (proved on paper; the tests check the implementation obeys them)
-  - 2293-2301: Numerical-analysis issues handled
-  - 2302-2329: What is tested
-  - 2330-2347: Per-run checks shown in the app
-  - 2348-2365: Replay tolerances (`_nk3_tolerances`)
-  - 2366-2376: Observed (2026-11-29, one machine)
-  - 2377-2398: Limitations
-- 2399-2504: `economy.nk3.impulse_responses` v1.0.0: shock library and impulse responses of the NK model
-  - 2407-2422: Model
-  - 2423-2429: Assumptions (modelling choices; **not proved, not tested as true**)
-  - 2430-2443: Mathematical guarantees (proved on paper; the tests check the implementation obeys them)
-  - 2444-2454: Numerical-analysis issues handled
-  - 2455-2476: What is tested
-  - 2477-2479: Per-run checks shown in the app
-  - 2480-2485: Replay tolerances (`_irf_tolerances`)
-  - 2486-2493: Observed (2026-11-29, one machine, defaults `a = 1`, `κ = 0.5`, `φ_π = φ_x = 0.5`, `β = 2`, H = 40)
-  - 2494-2504: Limitations
-- 2505-2588: `economy.nk3.schools` v1.0.0: schools of thought as assumption sets of the NK model
-  - 2513-2521: Model
-  - 2522-2530: Assumptions (modelling choices; **not proved, not tested as true**)
-  - 2531-2544: Mathematical guarantees (proved on paper; the tests check the implementation obeys them)
-  - 2545-2550: Numerical-analysis issues handled
-  - 2551-2566: What is tested
-  - 2567-2569: Per-run checks shown in the app
-  - 2570-2573: Replay tolerances (`_schools_tolerances`)
-  - 2574-2580: Observed (2026-12-02, one machine, H = 40)
-  - 2581-2588: Limitations
-- 2589-2683: `economy.nk3.monte_carlo` v1.0.0: random shocks with recorded seeds and fan charts
-  - 2596-2613: Model
-  - 2614-2617: Assumptions (modelling choices; **not proved, not tested as true**)
-  - 2618-2626: Mathematical guarantees (proved on paper; the tests check the implementation obeys them)
-  - 2627-2635: Numerical-analysis issues handled
-  - 2636-2653: What is tested
-  - 2654-2660: Per-run checks shown in the app
-  - 2661-2668: Replay tolerances (`_mc_tolerances`)
-  - 2669-2675: Observed (2026-12-02, one machine, defaults: one demand shock ρ = 0.8, σ = 1, H = 40, N = 2000, seed 12345)
-  - 2676-2683: Limitations
-- 2684-2772: `economy.nk3.sensitivity` v1.0.0: one-at-a-time tornado and one-parameter sweeps
-  - 2691-2703: Model
-  - 2704-2708: Assumptions (modelling choices; **not proved, not tested as true**)
-  - 2709-2722: Mathematical guarantees (proved in the plan; the tests check the implementation obeys them)
-  - 2723-2733: Numerical-analysis issues handled
-  - 2734-2746: What is tested
-  - 2747-2754: Per-run checks shown in the app
-  - 2755-2760: Replay tolerances (`_sens_tolerances`)
-  - 2761-2766: Observed (2026-12-02, one machine, defaults: half-life, demand one-off, δ = 0.1, κ over [0.01, 5], 41 points)
-  - 2767-2772: Limitations
-- 2773-2854: `quant.dataset_profile` v1.0.0: CSV import and descriptive profile
-  - 2775-2781: What it computes, and what it does not
-  - 2782-2797: Definitions
-  - 2798-2809: Numerical-analysis issues handled
-  - 2810-2824: What is tested (`backend/tests/quant/`, `tests/api/test_quant_api.py`; 226 tests)
-  - 2825-2831: Per-run checks shown in the app
-  - 2832-2836: Observed (2026-10-16; Python 3.12.3, NumPy 2.5.4)
-  - 2837-2854: Limitations
-- 2855-2948: Reproducibility and replay (run record v2, roadmap 1.4)
-  - 2884-2928: Declared tolerances (used only when the digests are unavailable or differ)
-  - 2929-2940: Tests
-  - 2941-2948: Known limitations
-- 2949-3073: Comparison and export (roadmap 1.6)
-  - 2958-2992: Recomputed series: the digest says whether they are exact
-  - 2993-3021: CSV: what is written is the number that was computed
-  - 3022-3029: JSON export
-  - 3030-3063: The comparison: differences, not verdicts
-  - 3064-3073: Limitations
+- 1765-1850: `physics.collisions.discs` v1.0.0: discs in a box, event-driven (roadmap 4.2)
+  - 1773-1794: What it computes, and how each number is obtained
+  - 1795-1833: Proved, cited, tested
+  - 1834-1841: Observed (2026-12-04, x86_64, Python 3.13, this cloud machine)
+  - 1842-1850: Limitations
+- 1851-1987: `economy.solow` v1.0.0: Solow growth model in discrete time
+  - 1857-1878: Model
+  - 1879-1914: Mathematical guarantees (proved; the tests check the implementation obeys them)
+  - 1915-1922: Numerical-analysis issue handled: cancellation in λ
+  - 1923-1944: Empirical evidence (held on the grid; not theorems)
+  - 1945-1960: What is tested
+  - 1961-1970: Per-run checks shown in the app
+  - 1971-1975: Observed (2026-10-15, default inputs)
+  - 1976-1987: Limitations
+- 1988-2117: `economy.multiplier` v1.0.0: Keynesian dynamic multiplier (expenditure lag)
+  - 2001-2012: Model
+  - 2013-2031: Mathematical guarantees (proved on paper; the tests check the implementation obeys them)
+  - 2032-2036: Numerical-analysis issue handled
+  - 2037-2059: What is tested
+  - 2060-2074: Per-run checks shown in the app
+  - 2075-2086: Replay tolerances (`_multiplier_tolerances`)
+  - 2087-2098: Observed (2026-11-28, one machine)
+  - 2099-2117: Limitations
+- 2118-2289: `economy.ad_as` v1.0.0: AD-AS, short and long run (naive price expectations)
+  - 2133-2151: Model
+  - 2152-2166: Assumptions (modelling choices, labelled so on the page; **not proved, not tested as true**)
+  - 2167-2190: Mathematical guarantees (proved on paper; the tests check the implementation obeys them)
+  - 2191-2196: Numerical-analysis issue handled
+  - 2197-2222: What is tested
+  - 2223-2240: Per-run checks shown in the app
+  - 2241-2253: Replay tolerances (`_ad_as_tolerances`)
+  - 2254-2267: Observed (2026-11-28, one machine)
+  - 2268-2289: Limitations
+- 2290-2484: `economy.nk3` v1.0.0: backward-looking three-equation New Keynesian model with Okun's law
+  - 2305-2329: Model
+  - 2330-2353: Assumptions (modelling choices, labelled so on the page; **not proved, not tested as true**)
+  - 2354-2378: Mathematical guarantees (proved on paper; the tests check the implementation obeys them)
+  - 2379-2387: Numerical-analysis issues handled
+  - 2388-2415: What is tested
+  - 2416-2433: Per-run checks shown in the app
+  - 2434-2451: Replay tolerances (`_nk3_tolerances`)
+  - 2452-2462: Observed (2026-11-29, one machine)
+  - 2463-2484: Limitations
+- 2485-2590: `economy.nk3.impulse_responses` v1.0.0: shock library and impulse responses of the NK model
+  - 2493-2508: Model
+  - 2509-2515: Assumptions (modelling choices; **not proved, not tested as true**)
+  - 2516-2529: Mathematical guarantees (proved on paper; the tests check the implementation obeys them)
+  - 2530-2540: Numerical-analysis issues handled
+  - 2541-2562: What is tested
+  - 2563-2565: Per-run checks shown in the app
+  - 2566-2571: Replay tolerances (`_irf_tolerances`)
+  - 2572-2579: Observed (2026-11-29, one machine, defaults `a = 1`, `κ = 0.5`, `φ_π = φ_x = 0.5`, `β = 2`, H = 40)
+  - 2580-2590: Limitations
+- 2591-2674: `economy.nk3.schools` v1.0.0: schools of thought as assumption sets of the NK model
+  - 2599-2607: Model
+  - 2608-2616: Assumptions (modelling choices; **not proved, not tested as true**)
+  - 2617-2630: Mathematical guarantees (proved on paper; the tests check the implementation obeys them)
+  - 2631-2636: Numerical-analysis issues handled
+  - 2637-2652: What is tested
+  - 2653-2655: Per-run checks shown in the app
+  - 2656-2659: Replay tolerances (`_schools_tolerances`)
+  - 2660-2666: Observed (2026-12-02, one machine, H = 40)
+  - 2667-2674: Limitations
+- 2675-2769: `economy.nk3.monte_carlo` v1.0.0: random shocks with recorded seeds and fan charts
+  - 2682-2699: Model
+  - 2700-2703: Assumptions (modelling choices; **not proved, not tested as true**)
+  - 2704-2712: Mathematical guarantees (proved on paper; the tests check the implementation obeys them)
+  - 2713-2721: Numerical-analysis issues handled
+  - 2722-2739: What is tested
+  - 2740-2746: Per-run checks shown in the app
+  - 2747-2754: Replay tolerances (`_mc_tolerances`)
+  - 2755-2761: Observed (2026-12-02, one machine, defaults: one demand shock ρ = 0.8, σ = 1, H = 40, N = 2000, seed 12345)
+  - 2762-2769: Limitations
+- 2770-2858: `economy.nk3.sensitivity` v1.0.0: one-at-a-time tornado and one-parameter sweeps
+  - 2777-2789: Model
+  - 2790-2794: Assumptions (modelling choices; **not proved, not tested as true**)
+  - 2795-2808: Mathematical guarantees (proved in the plan; the tests check the implementation obeys them)
+  - 2809-2819: Numerical-analysis issues handled
+  - 2820-2832: What is tested
+  - 2833-2840: Per-run checks shown in the app
+  - 2841-2846: Replay tolerances (`_sens_tolerances`)
+  - 2847-2852: Observed (2026-12-02, one machine, defaults: half-life, demand one-off, δ = 0.1, κ over [0.01, 5], 41 points)
+  - 2853-2858: Limitations
+- 2859-2940: `quant.dataset_profile` v1.0.0: CSV import and descriptive profile
+  - 2861-2867: What it computes, and what it does not
+  - 2868-2883: Definitions
+  - 2884-2895: Numerical-analysis issues handled
+  - 2896-2910: What is tested (`backend/tests/quant/`, `tests/api/test_quant_api.py`; 226 tests)
+  - 2911-2917: Per-run checks shown in the app
+  - 2918-2922: Observed (2026-10-16; Python 3.12.3, NumPy 2.5.4)
+  - 2923-2940: Limitations
+- 2941-3034: Reproducibility and replay (run record v2, roadmap 1.4)
+  - 2970-3014: Declared tolerances (used only when the digests are unavailable or differ)
+  - 3015-3026: Tests
+  - 3027-3034: Known limitations
+- 3035-3159: Comparison and export (roadmap 1.6)
+  - 3044-3078: Recomputed series: the digest says whether they are exact
+  - 3079-3107: CSV: what is written is the number that was computed
+  - 3108-3115: JSON export
+  - 3116-3149: The comparison: differences, not verdicts
+  - 3150-3159: Limitations
 
 ## `docs/ECONOMY_LEARNING_GUIDE.md` (2052 lines)
 - 17-56: How to use this guide
@@ -464,7 +469,7 @@ is in `CLAUDE.md`).
 - 510-522: Product structure (proposed)
 - 523-536: Sources
 
-## `docs/LEARNING_GUIDE.md` (6229 lines)
+## `docs/LEARNING_GUIDE.md` (6242 lines)
 - 28-128: How to use this guide
   - 30-39: Difficulty labels
   - 40-83: Suggested reading order
@@ -683,18 +688,18 @@ is in `CLAUDE.md`).
   - 5748-5758: 24.8 What is proved, tested and observed
   - 5759-5768: 24.9 Checkpoint **[answer in your own words]**
   - 5769-5785: 24.10 Exercises (no solutions given)
-- 5786-5982: Part 25 — Discs in a box: collisions in two dimensions
+- 5786-5995: Part 25 — Discs in a box: collisions in two dimensions
   - 5800-5811: 25.1 Intuition: the same engine, one more dimension **[IB-friendly]**
   - 5812-5834: 25.2 When do two discs touch? A quadratic **[IB-friendly]**
-  - 5835-5872: 25.3 The collision rule: push along the line of centres **[IB-friendly]**
-  - 5873-5914: 25.4 Computing the root without losing digits **[IB-friendly idea]**
-  - 5915-5931: 25.5 No pushing apart, and the four checks **[IB-friendly]**
-  - 5932-5945: 25.6 Why 2-D collisions are chaotic **[Beyond IB, as an idea]**
-  - 5946-5956: 25.7 What is proved, tested and observed
-  - 5957-5964: 25.8 Checkpoint **[answer in your own words]**
-  - 5965-5982: 25.9 Exercises (no solutions given)
-- 5983-6063: Appendix — Symbol table
-- 6064-6229: Changes from the previous version of this guide
+  - 5835-5871: 25.3 The collision rule: push along the line of centres **[IB-friendly]**
+  - 5872-5919: 25.4 Computing the root without losing digits **[IB-friendly idea]**
+  - 5920-5943: 25.5 No pushing apart, and the four checks **[IB-friendly]**
+  - 5944-5957: 25.6 Why 2-D collisions are chaotic **[Beyond IB, as an idea]**
+  - 5958-5969: 25.7 What is proved, tested and observed
+  - 5970-5977: 25.8 Checkpoint **[answer in your own words]**
+  - 5978-5995: 25.9 Exercises (no solutions given)
+- 5996-6076: Appendix — Symbol table
+- 6077-6242: Changes from the previous version of this guide
 
 ## `docs/LEARNING_LOG.md` (371 lines)
 - 17-39: Roadmap 4.1: collisions on a line (DRAFT, awaiting the author)
@@ -896,20 +901,20 @@ is in `CLAUDE.md`).
 - 351-356: Genuine stops found
 - 357-366: Review record
 
-## `docs/plans/ROADMAP_4_2_PLAN.md` (281 lines)
+## `docs/plans/ROADMAP_4_2_PLAN.md` (290 lines)
 - 10-19: Scope
-- 20-116: Decisions
-- 117-156: Reference formulas (independent of the code; proved here or cited)
-- 157-161: Tolerances
-- 162-228: Slices (test-first with `tdd`)
-  - 163-184: Slice 1: engine, model, schemas, presets, checks (risky: scientific core; `test-writer` with `model: opus`, main session builds, 1 `reviewer`)
-  - 185-198: Slice 2: API, registry, golden, contract (risky: inputs and limits; `test-writer`, main session builds, `/security-review`)
-  - 199-215: Slice 3: the view and the scene (routine; `test-writer`, main session builds)
-  - 216-228: Slice 4: docs, guide, brief (routine: main session)
-- 229-238: Risks
-- 239-242: Out of scope / Not done
-- 243-264: Forks for the author (recommended option taken)
-- 265-281: Review record
+- 20-125: Decisions
+- 126-165: Reference formulas (independent of the code; proved here or cited)
+- 166-170: Tolerances
+- 171-237: Slices (test-first with `tdd`)
+  - 172-193: Slice 1: engine, model, schemas, presets, checks (risky: scientific core; `test-writer` with `model: opus`, main session builds, 1 `reviewer`)
+  - 194-207: Slice 2: API, registry, golden, contract (risky: inputs and limits; `test-writer`, main session builds, `/security-review`)
+  - 208-224: Slice 3: the view and the scene (routine; `test-writer`, main session builds)
+  - 225-237: Slice 4: docs, guide, brief (routine: main session)
+- 238-247: Risks
+- 248-251: Out of scope / Not done
+- 252-273: Forks for the author (recommended option taken)
+- 274-290: Review record
 
 ## `docs/plans/TRACK_A_A2_PLAN.md` (503 lines)
 - 15-27: Slice status

@@ -81,7 +81,10 @@ ASSUMPTIONS: list[Assumption] = [
 ]
 
 # BUILDER MAY SET: the work limit, from the worst valid request's measured time (plan D7).
-# 20,000 events times (28 pairs + 16 wall candidates) for 8 discs = 880,000 units.
+# 20,000 events times (28 pairs + 16 wall candidates) for 8 discs = 880,000 units: every valid
+# request fits. Measured 2026-12-04 on the cloud machine: 0.9-1.1 s in this function for the
+# worst requests (8 fast discs, a corner jam at e = 0.01), 1.2 s through the API, under the
+# plan's 2 s target, so no valid request needs refusing.
 WORK_LIMIT_DISCS = 880_000
 # END BUILDER MAY SET
 EVENT_ROWS = 2000
@@ -277,6 +280,13 @@ def run(request: DiscsRequest) -> DiscsComputation:
         notes.append(
             f"{n_ev} collisions are more than the {FRAME_EVENTS} drawn frame by frame, so the "
             "animation and the paths show the even grid only, and frames may skip collisions."
+        )
+    if res.collapse_flag and res.stopped_reason == "event_cap":
+        notes.append(
+            "Discs pressed into each other against a wall or into a corner collide again and "
+            "again at one instant, each round only shrinking their speeds; the true motion is "
+            "the limit of infinitely many collisions. This model has no resting-contact rule, so "
+            "such a jam can use up the event cap before the duration."
         )
     if res.stopped_reason == "event_cap":
         notes.append(

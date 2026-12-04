@@ -488,6 +488,9 @@ TAMPERS: list[tuple[str, Callable[[dict[str, Any]], dict[str, Any]]]] = [
     ("missing_v_end", lambda s: {k: v for k, v in s.items() if k != "v_end"}),
     ("missing_ke_end", lambda s: {k: v for k, v in s.items() if k != "ke_end"}),
     ("empty", lambda s: {}),
+    # Integers beyond float range (security review): float() overflows on them.
+    ("ke_end_bigint", lambda s: _set(s, "ke_end", 10**400)),
+    ("v_end_bigint", lambda s: _set(s, "v_end", [[10**400, 0], [0, 0]])),
 ]
 
 
@@ -514,7 +517,7 @@ def test_a_tampered_stored_summary_gives_no_500_from_the_headline(
     assert entry is not None
     try:
         direct = entry.headline(tampered)
-    except (KeyError, TypeError, ValueError):  # the shape errors the log turns into a dash
+    except (KeyError, TypeError, ValueError, ArithmeticError):  # errors the log turns into a dash
         pass
     else:
         assert isinstance(direct, str), name
