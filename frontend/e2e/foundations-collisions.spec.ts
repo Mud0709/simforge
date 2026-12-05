@@ -34,7 +34,7 @@ test("default elastic collision: velocities by hand, energy kept, animation play
   page,
 }) => {
   await page.goto("/foundations/physics/collisions");
-  await page.getByRole("button", { name: "Run" }).click();
+  await page.getByRole("button", { name: "Run", exact: true }).click();
   await shownRunId(page);
   expect(await rowText(page, /^Velocity v₁ after/)).toContain("-2 m/s");
   expect(await rowText(page, /^Velocity v₂ after/)).toContain("2 m/s");
@@ -47,11 +47,11 @@ test("default elastic collision: velocities by hand, energy kept, animation play
 test("perfectly inelastic and explosion presets: energy lost and released", async ({ page }) => {
   await page.goto("/foundations/physics/collisions");
   await page.getByRole("button", { name: "perfectly inelastic", exact: true }).click();
-  await page.getByRole("button", { name: "Run" }).click();
+  await page.getByRole("button", { name: "Run", exact: true }).click();
   await shownRunId(page);
   expect(await rowText(page, /^Change in kinetic energy/)).toContain("-15 J");
   await page.getByRole("button", { name: "explosion from rest", exact: true }).click();
-  await page.getByRole("button", { name: "Run" }).click();
+  await page.getByRole("button", { name: "Run", exact: true }).click();
   await expect(results(page).getByTestId("outcome")).toContainText("Explosion");
   expect(await rowText(page, /^Change in kinetic energy/)).toContain("6 J");
   expect(await rowText(page, /^Velocity v₂ after/)).toContain("1 m/s");
@@ -62,9 +62,9 @@ test("HL 2-D: the right-angle example is elastic and the vector diagram is drawn
 }) => {
   await page.goto("/foundations/physics/collisions");
   await page.getByRole("button", { name: "glancing right angle", exact: true }).click();
-  await page.getByRole("button", { name: "Run" }).click();
+  await page.getByRole("button", { name: "Run", exact: true }).click();
   await shownRunId(page);
   expect(await rowText(page, /^Velocity v₂ after/)).toContain("(2, -2) m/s");
   await expect(results(page).getByTestId("outcome")).toContainText("Elastic");
-  await expect(page.getByText(/Momentum vectors, tip to tail/)).toBeVisible();
+  await expect(page.getByRole("img", { name: /^Momentum vectors, tip to tail/ })).toBeVisible();
 });
