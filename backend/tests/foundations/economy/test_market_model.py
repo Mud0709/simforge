@@ -199,6 +199,9 @@ def test_ib_vs_point_bound_holds_for_the_smallest_change() -> None:
         {"demand_shift": -1000.0},  # demand intercept 0 after the shift
         {"price_gap": -10.0},  # the examined price would be 0
         {"price_change_pct": -60.0},
+        {"income": 5e-324},  # a subnormal income: Y(1 + s) would round back to Y
+        {"demand_intercept": 1e-320, "supply_intercept": -1e-320, "demand_shift": 0.0},
+        {"price_gap": 26.5},  # above the new choke price 26
     ],
 )
 def test_refusals(bad: dict[str, float]) -> None:

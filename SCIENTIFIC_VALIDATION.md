@@ -2958,8 +2958,11 @@ not that real markets behave this way (`docs/IB_FOUNDATIONS.md`, "Model identiti
 - **Independent methods**: SciPy's bounded Brent maximiser finds the revenue peak within 1e-7
   relative (near a maximum TR changes with the square of the price error, so rounding hides
   price errors of order √u); SciPy `quad` gives CS and PS within 1e-9 relative (c > 0 case).
-- **Refusals**: zero or tiny percentage changes (< 0.1 %), non-positive slopes or income,
-  non-finite numbers, no positive equilibrium before or after the shifts, an examined price ≤ 0.
+- **Refusals**: zero or tiny percentage changes (< 0.1 %), slopes below 0.001, an income below 1
+  or a demand intercept below 0.001 (both keep every price and income a normal float, so a
+  percentage change never rounds to nothing; found by the step review as a 500 on subnormal
+  inputs), non-finite numbers, no positive equilibrium before or after the shifts, an examined
+  price ≤ 0 or above the choke price.
   Undefined elasticities (a price at or beyond the choke price, or below supply's start) are
   returned as null with a reason, not refused.
 

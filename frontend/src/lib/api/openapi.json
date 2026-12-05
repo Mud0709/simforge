@@ -3382,8 +3382,8 @@
           "demand_intercept": {
             "default": 1000.0,
             "description": "a in Qd = a - bP: the quantity demanded at a price of 0.",
-            "exclusiveMinimum": 0.0,
             "maximum": 1000000.0,
+            "minimum": 0.001,
             "title": "Demand Intercept",
             "type": "number"
           },
@@ -3406,8 +3406,8 @@
           "income": {
             "default": 2000.0,
             "description": "Average consumer income Y at the start.",
-            "exclusiveMinimum": 0.0,
             "maximum": 1000000.0,
+            "minimum": 1.0,
             "title": "Income",
             "type": "number"
           },
@@ -3477,8 +3477,8 @@
           "demand_intercept": {
             "default": 1000.0,
             "description": "a in Qd = a - bP: the quantity demanded at a price of 0.",
-            "exclusiveMinimum": 0.0,
             "maximum": 1000000.0,
+            "minimum": 0.001,
             "title": "Demand Intercept",
             "type": "number"
           },
@@ -3501,8 +3501,8 @@
           "income": {
             "default": 2000.0,
             "description": "Average consumer income Y at the start.",
-            "exclusiveMinimum": 0.0,
             "maximum": 1000000.0,
+            "minimum": 1.0,
             "title": "Income",
             "type": "number"
           },

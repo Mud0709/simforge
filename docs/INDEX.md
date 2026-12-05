@@ -57,7 +57,7 @@ is in `CLAUDE.md`).
 - 866-881: Adding a new model (the intended pattern)
 - 882-885: Deliberately not included (yet)
 
-## `SCIENTIFIC_VALIDATION.md` (3281 lines)
+## `SCIENTIFIC_VALIDATION.md` (3284 lines)
 - 6-29: Principles
 - 30-196: `physics.projectile` v1.1.0: projectile motion with linear drag
   - 35-46: Model
@@ -224,31 +224,31 @@ is in `CLAUDE.md`).
   - 2906-2911: Replay tolerances (`_sens_tolerances`)
   - 2912-2917: Observed (2026-12-02, one machine, defaults: half-life, demand one-off, δ = 0.1, κ over [0.01, 5], 41 points)
   - 2918-2923: Limitations
-- 2924-2980: `economy.foundations.market` v1.0.0: market equilibrium and elasticity (IB Foundations, Track A A1)
+- 2924-2983: `economy.foundations.market` v1.0.0: market equilibrium and elasticity (IB Foundations, Track A A1)
   - 2934-2938: Model
   - 2939-2946: Proved (plan, "Proofs the tests rely on")
-  - 2947-2965: Tested
-  - 2966-2971: Per-run checks
-  - 2972-2975: Replay tolerances
-  - 2976-2980: Known limitations
-- 2981-3062: `quant.dataset_profile` v1.0.0: CSV import and descriptive profile
-  - 2983-2989: What it computes, and what it does not
-  - 2990-3005: Definitions
-  - 3006-3017: Numerical-analysis issues handled
-  - 3018-3032: What is tested (`backend/tests/quant/`, `tests/api/test_quant_api.py`; 226 tests)
-  - 3033-3039: Per-run checks shown in the app
-  - 3040-3044: Observed (2026-10-16; Python 3.12.3, NumPy 2.5.4)
-  - 3045-3062: Limitations
-- 3063-3156: Reproducibility and replay (run record v2, roadmap 1.4)
-  - 3092-3136: Declared tolerances (used only when the digests are unavailable or differ)
-  - 3137-3148: Tests
-  - 3149-3156: Known limitations
-- 3157-3281: Comparison and export (roadmap 1.6)
-  - 3166-3200: Recomputed series: the digest says whether they are exact
-  - 3201-3229: CSV: what is written is the number that was computed
-  - 3230-3237: JSON export
-  - 3238-3271: The comparison: differences, not verdicts
-  - 3272-3281: Limitations
+  - 2947-2968: Tested
+  - 2969-2974: Per-run checks
+  - 2975-2978: Replay tolerances
+  - 2979-2983: Known limitations
+- 2984-3065: `quant.dataset_profile` v1.0.0: CSV import and descriptive profile
+  - 2986-2992: What it computes, and what it does not
+  - 2993-3008: Definitions
+  - 3009-3020: Numerical-analysis issues handled
+  - 3021-3035: What is tested (`backend/tests/quant/`, `tests/api/test_quant_api.py`; 226 tests)
+  - 3036-3042: Per-run checks shown in the app
+  - 3043-3047: Observed (2026-10-16; Python 3.12.3, NumPy 2.5.4)
+  - 3048-3065: Limitations
+- 3066-3159: Reproducibility and replay (run record v2, roadmap 1.4)
+  - 3095-3139: Declared tolerances (used only when the digests are unavailable or differ)
+  - 3140-3151: Tests
+  - 3152-3159: Known limitations
+- 3160-3284: Comparison and export (roadmap 1.6)
+  - 3169-3203: Recomputed series: the digest says whether they are exact
+  - 3204-3232: CSV: what is written is the number that was computed
+  - 3233-3240: JSON export
+  - 3241-3274: The comparison: differences, not verdicts
+  - 3275-3284: Limitations
 
 ## `docs/ECONOMY_LEARNING_GUIDE.md` (2149 lines)
 - 17-56: How to use this guide

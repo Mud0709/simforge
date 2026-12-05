@@ -16,6 +16,7 @@ from simforge.economy.equations import Equation
 from simforge.foundations.economy.market import core
 
 MAX_INTERCEPT = 1e6
+MIN_INTERCEPT = 1e-3  # keeps P* a normal float, so P(1 + r) always differs from P
 MIN_SLOPE = 1e-3
 MAX_SLOPE = 1e3
 MIN_PCT = 0.1  # |percentage change| below this is refused: the change would be mostly rounding
@@ -26,7 +27,7 @@ class MarketInputs(StrictModel):
 
     demand_intercept: float = Field(
         default=1000.0,
-        gt=0.0,
+        ge=MIN_INTERCEPT,
         le=MAX_INTERCEPT,
         description="a in Qd = a - bP: the quantity demanded at a price of 0.",
     )
@@ -78,7 +79,7 @@ class MarketInputs(StrictModel):
     )
     income: float = Field(
         default=2000.0,
-        gt=0.0,
+        ge=1.0,
         le=1e6,
         description="Average consumer income Y at the start.",
     )
@@ -126,6 +127,12 @@ class MarketInputs(StrictModel):
                     "choke price, so raise demand or lower the supply curve"
                 )
         p_new, _ = core.equilibrium(*_after(self))
+        choke = core.choke_price(markets[1][1], b)
+        if self.price_gap > choke:
+            raise ValueError(
+                f"price_gap = {self.price_gap:.6g} is above the choke price {choke:.6g}: nothing "
+                "would be demanded at that price, so use a smaller gap"
+            )
         if not p_new + self.price_gap > 0:
             raise ValueError(
                 f"the examined price P* + gap = {p_new:.6g} + {self.price_gap:.6g} is not above "

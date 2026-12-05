@@ -13,6 +13,7 @@ from __future__ import annotations
 import time
 from dataclasses import dataclass
 
+from simforge.core.errors import ModelDomainError
 from simforge.core.schemas import Assumption, ModelInfo, ValidationCheck
 from simforge.economy.equations import Equation
 from simforge.foundations.economy.market import core
@@ -263,6 +264,13 @@ def run(request: MarketInputs) -> MarketComputation:
     # Elasticities (E2), each only where its quantities are positive.
     r = request.price_change_pct / 100
     p1 = p0 * (1 + r)
+    s = request.income_change_pct / 100
+    y0 = request.income
+    y1 = y0 * (1 + s)
+    if p1 == p0 or y1 == y0:  # unreachable inside the schema's bounds; a guard, not a rule
+        raise ModelDomainError(
+            "the price or income change rounds to nothing at this size: use larger values"
+        )
     qd1 = core.quantity_demanded(a, b, p1)
     qs1 = core.quantity_supplied(c, d, p1)
     checks = [_clearing_check(a, b, c, d, p_star, q_star)]
@@ -299,9 +307,6 @@ def run(request: MarketInputs) -> MarketComputation:
 
     income: IncomeElasticity | None = None
     income_note: str | None = None
-    s = request.income_change_pct / 100
-    y0 = request.income
-    y1 = y0 * (1 + s)
     q_income = core.quantity_demanded(a + request.income_effect * (y1 - y0), b, p0)
     if qd0 > 0 and q_income > 0:
         yed = core.ib_elasticity(qd0, q_income, y0, y1)
