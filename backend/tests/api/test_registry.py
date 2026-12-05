@@ -269,6 +269,25 @@ CASES: list[tuple[str, str, dict[str, Any], bytes | None]] = [
         },
         None,
     ),
+    (  # Track A, A1: a market with both curves shifted, a surplus price and an inferior good;
+        # values used by no other test
+        "economy.foundations.market",
+        "/api/v1/foundations/economy/market/simulate",
+        {
+            "demand_intercept": 830.5,
+            "demand_slope": 17.3,
+            "supply_intercept": -61.25,
+            "supply_slope": 41.9,
+            "demand_shift": -47.5,
+            "supply_shift": 23.75,
+            "price_gap": 1.35,
+            "price_change_pct": -7.5,
+            "income": 1730.0,
+            "income_effect": -0.0625,
+            "income_change_pct": 12.5,
+        },
+        None,
+    ),
 ]
 
 
