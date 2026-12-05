@@ -33,7 +33,7 @@ Known red: none. The Next.js security notice still stops the first `next build` 
   links the 1243 headless shell under the 1194 path before running end-to-end tests.
 
 ## Last task: IB Foundations P1 (project thread, 2026-12-05)
-- **Committed on `feature/ib-foundations-kinematics` (from P5's branch):**
+- **Pushed on `feature/ib-foundations-kinematics` (from P5's branch), PR open as draft, not merged:**
   - Backend `foundations/physics/kinematics/` (`core.py`, `schemas.py`, `model.py`), two kinds
     (`line`, `projectile`), seven presets, checks KIN-SUVAT, KIN-AREA, KIN-GRADIENT, PROJ-ENGINE
     (the main lab's projectile solution at b = 0), PROJ-LANDING, PROJ-SUVAT; an optional
