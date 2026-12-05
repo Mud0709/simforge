@@ -134,16 +134,19 @@ def test_presets_pass_every_check(name: str) -> None:
 def test_check_ratios_on_a_grid_are_small() -> None:
     """Observed, for SCIENTIFIC_VALIDATION.md: the largest check ratio on a grid."""
     worst = 0.0
-    for big_m, r in itertools.product(MASSES[1:], [7e6, 4.2e7, 1.5e11, 1e13]):
-        radius = min(6.371e6, r / 2)
-        for m in (1.0, big_m * 1e-3, big_m):
-            out = model.run(
-                _req(CircularOrbit(big_m=big_m, radius=radius, m=m, r=r, r_new=min(2 * r, 1e13)))
-            )
-            worst = max(worst, *(c.value for c in out.checks))
-    for m1, m2 in itertools.product([1e20, 6e24, 2e30], repeat=2):
-        out = model.run(_req(FieldOnLine(m1=m1, m2=m2, r1=1e6, r2=1e6, d=1e9)))
-        worst = max(worst, *(c.value for c in out.checks))
+    for big_m, r in itertools.product(MASSES, [7e6, 4.2e7, 1.5e11, 1e13]):
+        for radius in (1.0, min(r / 2, 1e10)):
+            for m in (1e-3, 1.0, big_m * 1e-3, big_m):
+                setup = CircularOrbit(big_m=big_m, radius=radius, m=m, r=r, r_new=min(2 * r, 1e13))
+                worst = max(worst, *(c.value for c in model.run(_req(setup)).checks))
+    # Line case: equal and very unequal masses and radii, bodies far apart and nearly touching.
+    radii = [(1e6, 1e6), (1e10, 1.0), (1.0, 1e10), (5e6, 2e3)]
+    for m1, m2 in itertools.product([1e15, 1e20, 6e24, 2e30, 1e32], repeat=2):
+        for r1, r2 in radii:
+            for gap in (1e-6, 1e-3, 1.0, 100.0):
+                d = (r1 + r2) * (1 + gap)
+                out = model.run(_req(FieldOnLine(m1=m1, m2=m2, r1=r1, r2=r2, d=min(d, 1e13))))
+                worst = max(worst, *(c.value for c in out.checks))
     assert worst <= 0.5  # observed 2026-12-05 well below 1; a margin of 2 is kept
 
 
@@ -184,3 +187,11 @@ def test_curves_and_samples() -> None:
 def test_schema_refusals(setup: dict[str, object], fragment: str) -> None:
     with pytest.raises(ValidationError, match=fragment):
         FoundationsGravityRequest.model_validate({"setup": setup})
+
+
+def test_relativistic_inputs_are_noted() -> None:
+    # M = 1e32 kg inside R = 1e3 m: √(2GM/R) = √(2·6.6743e-11·1e32/1e3) ≈ 1.16e8 m/s ≈ 0.39c.
+    r = model.run(_req(CircularOrbit(big_m=1e32, radius=1e3, m=1.0, r=2e3, r_new=4e3)))
+    assert any("general relativity" in n for n in r.notes)
+    # The Earth is far from it: √(2GM/R) ≈ 11.2 km/s.
+    assert not any("general relativity" in n for n in model.run(_req(CircularOrbit())).notes)

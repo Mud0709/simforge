@@ -214,13 +214,13 @@ export function FoundationsGravitySummary({ result: r }: Props) {
       [
         "Two-body period (both bodies move)",
         f(o.engine_period, "s"),
-        "numerical: the 4.3 Kepler engine, started at the IB speed",
+        "4.3 engine elements (closed form from the start state), started at the IB speed",
         BEYOND,
       ],
       [
         "Two-body eccentricity, = m/(M + m)",
         `${formatSig(o.engine_e, 6)} (m/(M + m) = ${formatSig(o.mass_ratio, 6)})`,
-        "numerical: the 4.3 Kepler engine",
+        "4.3 engine elements (closed form from the start state)",
         BEYOND,
       ],
     ];

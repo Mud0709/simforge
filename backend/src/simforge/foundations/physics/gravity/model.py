@@ -72,6 +72,7 @@ ASSUMPTIONS: list[Assumption] = [
 ]
 
 EPS = 2.0**-52
+SPEED_OF_LIGHT = 299_792_458.0  # m/s, exact by definition of the metre
 C = 16.0
 CURVE_POINTS = 121
 LINE_POINTS = 201
@@ -224,6 +225,13 @@ def _orbit(s: CircularOrbit) -> GravityComputation:
         "A small atmospheric drag would make the orbit shrink and the body speed up (IB D.1, "
         "qualitative): lower orbits are faster."
     ]
+    v_esc_surface = core.escape_speed(big_m, big_r)
+    if v_esc_surface > 0.1 * SPEED_OF_LIGHT:
+        notes.append(
+            f"The escape speed from the surface is {v_esc_surface / SPEED_OF_LIGHT:.3g} of the "
+            "speed of light: Newtonian gravity is no longer a good model here (general relativity "
+            "is needed), so these numbers are the formulas' values, not predictions."
+        )
     if ratio > 1e-3:
         notes.append(
             f"m/(M + m) = {ratio:.3g}: the central body is not at rest. The two-body period "
@@ -264,7 +272,9 @@ def _line(s: FieldOnLine) -> GravityComputation:
         "potential_at_null": core.potential_on_line(m1, m2, d, x0),
     }
     scale = G * m1 / (x0 * x0)
-    kappa = 1.0 + x0 / (d - x0) + (d - x0) / x0  # conditioning of g at x₀ to a rounding of x₀
+    # x₀ is rounded relatively, so d − x₀ carries an absolute error of about ε·d: relative to
+    # d − x₀ that is ε·d/(d − x₀) = ε·(1 + x₀/(d − x₀)), doubled by the square in GM₂/(d − x)².
+    kappa = 1.0 + x0 / (d - x0)
     xc = 0.5 * (lo + hi)
     h = H_REL * min(xc, d - xc)
     g_num = (
@@ -279,16 +289,25 @@ def _line(s: FieldOnLine) -> GravityComputation:
             abs(core.field_on_line(m1, m2, d, x0)),
             C * EPS * scale * kappa,
             "The resultant at the null point, against the size of either field there. x₀ itself "
-            "is rounded, and the field changes fast near the lighter body, so the scale includes "
-            "κ = 1 + x₀/(d − x₀) + (d − x₀)/x₀.",
+            "is rounded, and d − x₀ inherits an error of about ε·d, so the scale includes "
+            "κ = 1 + x₀/(d − x₀).",
         ),
         _check(
             "GF-GRADIENT",
             "Field strength is minus the potential gradient: g = −ΔV/Δx",
             abs(g_num + g_exp),  # ΔV/Δx is minus the field
-            C * EPS * abs(core.potential_on_line(m1, m2, d, xc)) / h,
+            # Rounding V, plus rounding the positions xc ± h and d − x (about ε·d each) times
+            # the steepness of V there, all divided by the step.
+            C
+            * EPS
+            * (
+                abs(core.potential_on_line(m1, m2, d, xc))
+                + d * (G * m1 / (xc * xc) + G * m2 / ((d - xc) ** 2))
+            )
+            / h,
             "A central difference of V at the midpoint between the surfaces, compared with its "
-            "exact value; the allowance is the rounding of V divided by the step (HL).",
+            "exact value; the allowance is the rounding of V, and of the positions times the "
+            "field there, divided by the step (HL).",
             kind="numerical_diagnostic",
         ),
     ]

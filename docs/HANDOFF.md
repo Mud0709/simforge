@@ -40,7 +40,7 @@ Known red: none. The Next.js security notice still stops the first `next build` 
   - Frontend `/foundations/physics/gravity` (g against r, T² against r³, V against r, the 4.3
     `OrbitScene`, line charts, SL/HL badges), 1.6 wiring, Vitest and Playwright specs, two
     stored-fields cases; the Physics page lists both modules.
-  - Tests: 48 model tests (50-digit `decimal` references, hand values, vis-viva), 9 API tests.
+  - Tests: 49 model tests (50-digit `decimal` references, hand values, vis-viva), 9 API tests.
   - Docs: SV section, learning guide Part F2, brief `A-P9`, ARCHITECTURE (decision 34 and
     endpoints), README, ROADMAP row P9 ✅ (Track A table only), `IB_FOUNDATIONS.md` P9 status.
 

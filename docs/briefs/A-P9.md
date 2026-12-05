@@ -13,7 +13,7 @@ point. Page `/foundations/physics/gravity`, endpoint
 | Claim | How it was checked | Label |
 |---|---|---|
 | Every formula (g, F, v, T, V, energies, escape speed) is computed correctly | the same formula in 50-digit `decimal` on a grid of masses and radii, within 10⁻¹⁴ relative | Tested |
-| T²/r³ is the same for every orbit round one body: 4π²/(GM) | per-run check GF-THIRD-LAW, worst ratio 0.072 of its allowance | Proved and Observed |
+| T²/r³ is the same for every orbit round one body: 4π²/(GM) | per-run check GF-THIRD-LAW, worst ratio 0.103 of its allowance on the test grid | Proved and Observed |
 | A geostationary orbit (r = 42 164 km) takes one sidereal day | hand-worked: 86 164.1 s, matched to 0.01% | Tested |
 | The field is minus the gradient of the potential | per-run check GF-GRADIENT against the exact difference quotient GM/(r² − h²) | Proved and Tested |
 | The total energy is −Ek and half of Ep | per-run check GF-ENERGY | Proved and Tested |
