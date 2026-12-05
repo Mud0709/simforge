@@ -1913,6 +1913,69 @@ Two point masses on a bound orbit (e ≤ 0.99) in a plane, `POST
   machines. ω is not stored (meaningless for a circular orbit).
 - The check allowances are engineering constants, not derived bounds.
 
+## `physics.foundations.collisions` v1.0.0: IB Foundations P3, momentum and collisions (Track A2)
+
+Two bodies collide or push apart (IB Physics A.2, 1-D SL, 2-D HL), `POST
+/api/v1/foundations/physics/collisions/simulate`, the page `/foundations/physics/collisions`. Code:
+`backend/src/simforge/foundations/physics/collisions/{core,schemas,model}.py`, route
+`api/routes/foundations_physics.py`. Plan and decisions D4-D16: `docs/plans/TRACK_A_A2_PLAN.md`.
+These are **model identities**, not claims about real collisions (`IB_FOUNDATIONS.md`).
+
+### What it computes, and how each number is obtained
+- **1-D collision:** v₁ = V − e·m₂(u₁ − u₂)/(m₁ + m₂), v₂ = V + e·m₁(u₁ − u₂)/(m₁ + m₂) with
+  V the centre-of-mass velocity (e = 0, perfectly inelastic, is momentum alone, syllabus; general
+  e is an **extension**). Kinetic energy lost from the closed form ½μ(1 − e²)(u₁ − u₂)², with no
+  cancellation near e = 1. u₁ > u₂ is required (the bodies must meet).
+- **1-D explosion:** two parts at a common u, v₁ given (v₁ ≤ u), v₂ from momentum; the energy
+  released is ½m₁(v₁ − u)² + ½m₂(v₂ − u)², a sum of squares, so never negative (proved, D8).
+- **2-D (HL):** u₁, u₂ and v₁ given, v₂ from momentum in each component; the kinetic-energy change
+  (by difference) classifies the collision: elastic within the rounding allowance, inelastic,
+  perfectly inelastic (v₁ = v₂), or "energy gained" (flagged: needs a stored energy source).
+- **Force-time graph:** a half-sine pulse of area J over the contact time Δt, beside the average
+  force J/Δt; the peak is π/2 times the average. The **shape is a modelling choice**; only the area
+  and the average come from the syllabus.
+- **Per-run checks** (a ratio of the measured error to C·ε·scale, C = 16, an engineering bound,
+  pass at or below 1): FC-MOMENTUM (each component, scale Σm(|u| + |v|)); FC-THIRD-LAW (J₁ + J₂ = 0);
+  FC-RESTITUTION (1-D collision, scale max|v|); FC-ENERGY (closed form against the difference of
+  the totals, scale KE before + after); FC-ENGINE (1-D collision: the roadmap 4.1 event-driven
+  engine, a separate code path, gives the same v₁ and v₂); FC-PULSE (the trapezoid sum of the
+  pulse equals J·(h/2)cot(h/2), h = π/200, exactly in real arithmetic, since
+  Σₖ sin(kh) = cot(h/2)); FC-ENERGY-2D (informational).
+- **Output cap** (D15, chosen, not physics): any final velocity component above 1000 m/s is refused
+  with a 422 naming it. A 1-D collision never reaches it: |v| ≤ 3·max|u| ≤ 300 m/s (proved: the
+  coefficients of u₁ and u₂ in each formula sum in absolute value to at most 3).
+
+### Proved, tested, observed
+- **Proved:** the identities below follow from the definitions (momentum conservation and
+  Newton's restitution law); the explosion energy is a sum of squares; the pulse's trapezoid sum.
+- **Tested exactly** (`tests/foundations/physics/test_collisions_core.py`, 364 tests): every core function runs on `fractions.Fraction`, so on a grid of masses, velocities and
+  e ∈ {0, ¼, ½, 1} these hold **with no tolerance**: momentum conserved; v₂ − v₁ = e(u₁ − u₂); the
+  loss equals ½μ(1 − e²)(u₁ − u₂)² worked out independently; impulses equal and opposite; the
+  textbook form [(m₁ − e·m₂)u₁ + (1 + e)m₂u₂]/(m₁ + m₂); frame independence (adding w to every
+  velocity adds w to the outcome and leaves the loss unchanged); explosion momentum and energy
+  (two closed forms); 2-D momentum per component and rotation by a right angle. Hand-worked
+  examples: (1, 1), e = 1, (2, 0) → (0, 2); (1, 3), e = 1, (4, 0) → (−2, 2) with impulses −6 and +6
+  N s; (2, 3), e = 0, (5, 0) → (2, 2); explosion (1, 3) from rest, v₁ = −3 → v₂ = 1, 6 J; 2-D equal
+  masses (4, 0) → (2, 2) and (2, −2), 8 J before and after, at 90°.
+- **Tested in floats** (`test_collisions_model.py`, 304 tests): on a corner grid (masses 0.01, 1 and 1000 kg,
+  so mass ratios up to 10⁵ both ways; velocities ±100 m/s; e = 0, 0.3, 1) every check passes, the
+  outcome is within 16ε·max|u| of the exact Fraction answer, and |v| ≤ 3·max|u|; explosions from
+  rest and moving (refused above the cap); 2-D classification; a planted mutant (u₁ and u₂ swapped
+  in v₂'s formula) fails a check; the pulse's Simpson area equals J within 10⁻⁸; the 1-D frames
+  meet at x = 0 at t = 0 and never cross. API (`tests/api/test_foundations_collisions_api.py`, 18 tests):
+  422s for NaN, ±Infinity, each bound, bodies that never meet, v₁ > u, an unknown kind or field, and
+  an output above the cap; the hand-worked examples over HTTP; a saved run replays identically.
+- **Observed** (2026-12-05, this cloud CPU, the 1-D corner grid): the largest check ratios are
+  FC-MOMENTUM 0.03, FC-THIRD-LAW 0.03, FC-RESTITUTION 0.05, FC-ENERGY 0.07, FC-PULSE 0.10 and
+  FC-ENGINE 0.10, so C = 16 has a margin of about 10. The test holds them at or below 0.5.
+
+### Limitations
+- The 2-D case takes v₁ as an input (the IB HL question shape, D9); smooth discs with a contact
+  angle are the Phase 4 model (`physics.collisions.discs`), not this one.
+- The pulse shape is illustrative; real contact forces depend on the materials.
+- The syllabus lines relied on (A.2 momentum, A.3 energy) are the 2026-10-16 reading recorded in
+  `IB_FOUNDATIONS.md`; they were not re-checked against the guide in this session.
+
 ## `economy.solow` v1.0.0: Solow growth model in discrete time
 
 Engine: `backend/src/simforge/economy/solow/simulation.py` (pure). Orchestration and per-run

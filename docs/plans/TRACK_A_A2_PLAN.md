@@ -12,6 +12,21 @@ to code as I don't have much prior coding knowledge."
 **Review before building:** the plan touches the scientific core, so 3 `reviewer`s (angles
 a, b, c of the autopilot skill, step 3) in a planning-only session.
 
+## Revision of 2026-12-05 (build)
+The author asked for the IB modules to be built now, in a separate area kept apart from the main
+labs. So: **D1/D1b are replaced**: Claude wrote the whole module, including `core.py` (the same 13
+functions and signatures, still pure and stdlib-only, so a later coding exercise can reuse them);
+there were no author sittings, no coding guide (D13's `FOUNDATIONS_CODING_GUIDE.md` is not
+written) and no authorship ledger. **D2/D3/D5 move**: package
+`backend/src/simforge/foundations/physics/collisions/`, route module
+`api/routes/foundations_physics.py`, endpoint `/api/v1/foundations/physics/collisions/...`, page
+`/foundations/physics/collisions`, tests `backend/tests/foundations/physics/`; the id stays
+`physics.foundations.collisions`. **D4**: the request is `{setup: <kind>, contact_time}`.
+**D11**: the 1-D animation reuses the 4.1 `CollisionScene` instead of a local strip. **D14** no
+longer applies (built after 4.3 on its own branch; Track B continues on the autopilot branch).
+**Added:** per-run check FC-ENGINE, the 4.1 line engine as a second code path for every 1-D
+collision. D7-D10, D12, D15 and D16 are built as planned. The slice table below is historical.
+
 ## Slice status
 | Slice | Who writes the code | Status |
 |---|---|---|

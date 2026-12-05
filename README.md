@@ -93,6 +93,16 @@ paths about their centre of mass, the separation, the kinetic and potential ener
 velocity (flat: Kepler's second law), an animation and checks of energy, angular momentum, the
 Laplace-Runge-Lenz vector and Kepler's equation.
 
+**IB Foundations: momentum and collisions** (`/foundations/physics/collisions`,
+`POST /api/v1/foundations/physics/collisions/simulate`). The first module of the IB-aligned
+Foundations area (`/foundations`), kept apart from the main labs. Two bodies collide on a line
+(elastic, inelastic or perfectly inelastic, through the coefficient of restitution, an
+extension), push apart in an explosion, or collide in a plane (HL: v₁ given, v₂ from momentum in
+each component). The page shows momentum and kinetic-energy bars before and after, a force-time
+graph whose area is the impulse, the 1-D animation or the 2-D momentum vectors, marks each result
+as IB syllabus, extension or modelling choice, and checks momentum, Newton's third law, the energy
+bookkeeping and agreement with the 4.1 collision engine.
+
 **Simulated resonance curve** (the "Simulated resonance curve" panel on `/physics/oscillator`,
 `POST /api/v1/physics/oscillator/resonance-sweep`). Drive a damped spring at each frequency in a
 range, wait out the transient, and read the steady amplitude and phase lag with a lock-in; the
