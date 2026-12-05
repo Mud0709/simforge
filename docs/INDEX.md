@@ -474,7 +474,7 @@ is in `CLAUDE.md`).
 - 510-522: Product structure (proposed)
 - 523-536: Sources
 
-## `docs/LEARNING_GUIDE.md` (6450 lines)
+## `docs/LEARNING_GUIDE.md` (6451 lines)
 - 30-133: How to use this guide
   - 32-41: Difficulty labels
   - 42-87: Suggested reading order
@@ -703,18 +703,18 @@ is in `CLAUDE.md`).
   - 5965-5976: 25.7 What is proved, tested and observed
   - 5977-5984: 25.8 Checkpoint **[answer in your own words]**
   - 5985-6002: 25.9 Exercises (no solutions given)
-- 6003-6195: Part 26 — Two-body orbits: Kepler's equation instead of time steps
+- 6003-6196: Part 26 — Two-body orbits: Kepler's equation instead of time steps
   - 6017-6036: 26.1 Intuition: two bodies are really one **[IB-friendly]**
   - 6037-6059: 26.2 Ellipses and their numbers **[IB-friendly]**
   - 6060-6072: 26.3 Kepler's three laws as checks **[IB-friendly]**
-  - 6073-6118: 26.4 Kepler's equation and Newton's method **[IB-friendly idea]**
-  - 6119-6138: 26.5 Long ellipses lose digits **[Beyond IB, as an idea]**
-  - 6139-6157: 26.6 The checks, and what they do and do not show
-  - 6158-6168: 26.7 What is proved, tested and observed
-  - 6169-6177: 26.8 Checkpoint **[answer in your own words]**
-  - 6178-6195: 26.9 Exercises (no solutions given)
-- 6196-6276: Appendix — Symbol table
-- 6277-6450: Changes from the previous version of this guide
+  - 6073-6119: 26.4 Kepler's equation and Newton's method **[IB-friendly idea]**
+  - 6120-6139: 26.5 Long ellipses lose digits **[Beyond IB, as an idea]**
+  - 6140-6158: 26.6 The checks, and what they do and do not show
+  - 6159-6169: 26.7 What is proved, tested and observed
+  - 6170-6178: 26.8 Checkpoint **[answer in your own words]**
+  - 6179-6196: 26.9 Exercises (no solutions given)
+- 6197-6277: Appendix — Symbol table
+- 6278-6451: Changes from the previous version of this guide
 
 ## `docs/LEARNING_LOG.md` (393 lines)
 - 17-38: Roadmap 4.2: discs in a box
