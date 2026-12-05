@@ -78,7 +78,7 @@ function OrbitsChartsView({ result }: Props) {
   return (
     <>
       <PlotlyChart
-        title="Paths of both bodies about the barycentre (exact samples, to scale)"
+        title="Paths of both bodies about the barycentre (samples of the exact solution, to scale)"
         data={paths}
         layout={{
           xaxis: { title: { text: "x (m)" } },
@@ -86,7 +86,7 @@ function OrbitsChartsView({ result }: Props) {
         }}
       />
       <PlotlyChart
-        title="Separation r against time (exact samples)"
+        title="Separation r against time (samples of the exact solution)"
         data={radius}
         layout={{
           xaxis: { title: { text: "t (s)" } },

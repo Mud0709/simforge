@@ -6113,8 +6113,9 @@ fly off from a bad guess, so the solver adds two safety features:
 When does it stop? When the step is smaller than the **rounding noise** in f divided by the slope.
 The first version stopped at a fixed 4ε·|E|, ignoring the slope; near periapsis of a long ellipse
 the slope 1 − e cos E is small (about 0.1 at e = 0.9), so the noise in the step was ten times
-bigger than the stop test, and the solver flipped forever between two neighbouring floats. A test
-over 100,000 values of M found it; the fixed rule takes at most 14 iterations (**tested**).
+bigger than the stop test, and the solver flipped forever between two neighbouring floats. A scan
+over 100,000 values of M found it; the tests hold the fixed rule to at most 16 iterations
+(**tested**), and that scan saw at most 14 (**observed**).
 
 ### 26.5 Long ellipses lose digits **[Beyond IB, as an idea]**
 Near periapsis of an orbit with e = 0.99, cos E ≈ 1 and e ≈ 0.99, so cos E − e is a small
@@ -6147,9 +6148,9 @@ These check the **arithmetic** of an exact formula, not the physics: a wrong for
 energy perfectly. The physics is checked in the tests against independent references: Kepler's
 equation against a 50-digit bisection; r = a(1 ± e) at periapsis and half a period later; vis-viva
 at every sample; equal areas by adding up thin triangles; and a numerical integration of
-**r̈** = −μ**r**/r³ with SciPy, which shares no code with the model and agrees to about 10⁻¹² of a
-for the Earth (**observed**: halving the integrator's tolerance shows the gap shrinking, which is
-evidence, not a proof).
+**r̈** = −μ**r**/r³ with SciPy, which shares no code with the model; in the plan's prototype it agreed to about 10⁻¹² of a for the
+Earth (**observed**), and the tests check that the gap shrinks when the integrator's tolerance is
+halved, which is evidence, not a proof.
 
 Rounding in M = M₀ + n t also grows with time: after k periods the phase is off by about
 2πk(1 + 1.5κ)ε radians (n inherits the energy's cancellation). The page prints this estimate for
@@ -6161,7 +6162,7 @@ each run.
 | Two bodies reduce to one in the relative coordinate; both move about a fixed barycentre | **proved** (Newton's third law), **tested** (m₁**r₁** + m₂**r₂** = 0) |
 | Bound orbits are ellipses with a, e from the energy and the eccentricity vector | **cited** (Murray and Dermott), **tested** against an independent integration |
 | Newton from E = π converges for all e < 1 | **cited** (Charles and Tatum 1998); the bracket makes it safe regardless |
-| Kepler's equation is solved to about ε·2π/(1 − e cos E) in at most 14 iterations | **tested** against 50-digit `decimal` |
+| Kepler's equation is solved to about ε·2π/(1 − e cos E) in at most 16 iterations | **tested** against 50-digit `decimal` |
 | Periapsis and apoapsis distances, vis-viva, equal areas, the circular limit | **tested** |
 | The period from T² = 4π²a³/μ closes an independently integrated orbit | **tested**, with an **observed** integration bound |
 | The per-run check allowances | **engineering choice**, stated |

@@ -136,7 +136,7 @@ def test_preset_tables_share_their_keys() -> None:
 # (m1, m2, a, e, periods) from the interface and plan O8.
 EXPECTED = {
     "earth_sun": (GM_SUN / G, 5.9722e24, 1.000001 * AU, 0.0167, 1),
-    "earth_moon": (5.9722e24, 7.342e22, 3.844e8, 0.0549, 2),
+    "earth_moon": (5.9722e24, 7.346e22, 3.844e8, 0.0549, 2),
     "leo_satellite": (5.9722e24, 4.2e5, 6.771e6, 0.0, 2),
     "halley": (GM_SUN / G, 2.2e14, 17.83 * AU, 0.967, 1),
     "equal_binary": (GM_SUN / G, GM_SUN / G, AU, 0.5, 2),

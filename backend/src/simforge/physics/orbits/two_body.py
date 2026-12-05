@@ -67,7 +67,7 @@ def elements(m1: float, m2: float, r0: Vec, v0: Vec) -> Elements:
     e = math.hypot(ex, ey)
     if h == 0.0 or e > E_MAX:
         raise ModelDomainError(
-            f"the orbit is nearly radial (eccentricity {e:.6g}, above the limit {E_MAX}): give "
+            f"the orbit is nearly radial (eccentricity {e:.12g}, above the limit {E_MAX}): give "
             "the moving body more speed across the line joining the bodies"
         )
     a = -mu / (2.0 * energy)

@@ -256,8 +256,10 @@ def _circular_distance(r: float, exact: Fraction) -> float:
 
 
 def test_reduce_is_the_identity_on_its_range() -> None:
+    # Subnormal M (below 2**-1022) is flushed to 0 by design (review fix, see
+    # test_orbits_review.py): an anomaly that small is 0 to every digit that matters.
     for M in R1_GRID:
-        assert reduce_mean_anomaly(M) == M
+        assert reduce_mean_anomaly(M) == (M if M >= 2.0**-1022 else 0.0)
 
 
 @pytest.mark.parametrize("M", [TWO_PI_F, 7.0, 1000.5 * TWO_PI_F, 12345.678, 6.0e3 * TWO_PI_F + 1.0])

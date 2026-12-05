@@ -31,7 +31,7 @@ AU = 149_597_870_700.0  # m, exact (IAU 2012)
 GM_SUN = 1.3271244e20  # m³ s⁻², IAU 2015 nominal
 M_SUN = GM_SUN / G
 M_EARTH = 5.9722e24
-M_MOON = 7.342e22
+M_MOON = 7.346e22
 
 
 def _preset(m1: float, m2: float, a: float, e: float, periods: float) -> dict[str, Any]:

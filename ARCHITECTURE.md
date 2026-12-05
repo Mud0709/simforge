@@ -800,7 +800,7 @@ v1.0.0 in `physics/orbits/` (`kepler.py`, `two_body.py`, `schemas.py`, `model.py
 - **A safeguarded Newton solver:** start at E = π, a closed bracket from the sign of the residual,
   bisection when a step leaves it, and a stop test at the rounding noise of the residual divided by
   the slope 1 − e cos E (the plan's ε-only test flipped between two floats near periapsis). At most
-  64 iterations; 14 at worst in tests.
+  64 iterations; the tests hold it to 16 (a scan of 100,000 values of M saw 14).
 - **Cancellation-free forms:** cos E − e, 1 − e cos E and 1 − e² are written with sin²(E/2) and
   1 − e computed once, because near periapsis at e = 0.99 the textbook forms lose two digits.
   E₀ is measured from the same ω as the rotation, so a circular start (e is rounding noise) is

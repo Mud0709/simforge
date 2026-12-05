@@ -21,11 +21,14 @@ import math
 EPS = 2.0**-52
 TWO_PI = 2.0 * math.pi
 MAX_ITER = 64  # bisection alone shrinks a bracket of 2π below ε·2π in 54 steps
+TINY = 2.0**-1022  # the smallest normal float
 
 
 def reduce_mean_anomaly(m: float) -> float:
     """M reduced into [0, 2π) (``math.fmod`` keeps the sign, so a negative result gains 2π)."""
     r = math.fmod(m, TWO_PI)
+    if abs(r) < TINY:
+        return 0.0  # a subnormal M would slow Newton's method down (up to 29 iterations)
     if r < 0.0:
         r += TWO_PI
     return r if r < TWO_PI else 0.0  # -tiny + 2π can round to 2π

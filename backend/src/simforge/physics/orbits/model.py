@@ -78,6 +78,7 @@ ASSUMPTIONS: list[Assumption] = [
 
 CHECK_FACTOR = 16.0  # engineering constant in the invariant checks (plan O7)
 KEPLER_FACTOR = 8.0  # engineering constant in the Kepler residual check
+MIN_PERIODS = 1e-9  # a shorter run shows no motion, and its anomalies approach underflow
 FEW_SAMPLES = 50  # samples per period below which the animation skips through the orbit
 
 
@@ -121,6 +122,11 @@ def run(request: TwoBodyRequest) -> TwoBodyComputation:
     m1, m2 = request.m1, request.m2
     el = elements(m1, m2, (request.x0, request.y0), (request.vx0, request.vy0))
     periods = request.duration / el.period
+    if not periods >= MIN_PERIODS:
+        raise ModelDomainError(
+            f"the run lasts {request.duration:.6g} s, under {MIN_PERIODS:g} of a period "
+            f"(one period is {el.period:.6g} s): lengthen the duration"
+        )
     if periods > MAX_PERIODS:
         raise ModelDomainError(
             f"the run lasts {periods:.6g} periods (one period is {el.period:.6g} s), above the "
@@ -200,7 +206,7 @@ def run(request: TwoBodyRequest) -> TwoBodyComputation:
     sweep = el.n * request.duration + 1e-9 * TWO_PI
     peri = _passages(el.M0, sweep, 0.0)
     apo = _passages(el.M0, sweep, math.pi)
-    few = (n - 1) / periods < FEW_SAMPLES
+    few = (n - 1) < FEW_SAMPLES * periods  # no division: periods can underflow to 0
     r0 = math.hypot(request.x0, request.y0)
     v_esc = math.sqrt(2.0 * el.mu / r0)
     speed0 = math.hypot(request.vx0, request.vy0)
