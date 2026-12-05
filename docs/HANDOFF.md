@@ -1,4 +1,4 @@
-Last updated: 2026-12-04, 4.3 plan written and reviewed; PR open
+Last updated: 2026-12-05, 4.3 (two-body orbits) built and reviewed; PR open
 Working branch: autopilot/working
 <!-- Overwrite after each meaningful task (skill simforge-status). Keep these headings: the
 start hook prints "Next action" and "Open decisions"; the fresh-session autopilot reads
@@ -9,47 +9,47 @@ other branch is warned by the start brief and shown this file from origin/<worki
 # SimForge handoff
 
 ## Next action
-**Review and merge the 4.3 plan PR** from `docs/phase4-3-plan` (two-body orbits from Kepler's
-equation, reviewed; the approved 4.2 learning-log entry). The autopilot is **on** again (enabled
-2026-12-04) with Phase 4 authorised from the 4.3 build: its STATE holds `stop: waiting-review`
-until this PR merges, which changes this section and clears the stop, so its next tick builds 4.3.
-Separately, the resting-contact plan (PR from `docs/discs-resting-contact-plan`) waits for your
-choice of its forks; it is built by a thread on your go, not by the autopilot.
+**Review and merge the 4.3 PR** from `feature/phase4-3-orbits` (two-body orbits: model, API,
+`/physics/orbits`, guide Part 26, brief 4.3). The autopilot is on with Phase 4 authorised; its
+STATE holds `stop: waiting-review` while 4.3 is in this PR, and the merge (which changes this
+file) clears it. Its next units are then the 4.3 learning-log `DRAFT` and the 4.4 plan.
 Known red: none. The Next.js security notice still stops the first `next build` (a retry passes).
 
 ## Open decisions
-- **4.3 forks** (recommended options taken): the relative state vector as input (elements as
-  output); e ≤ 0.99; barycentre at rest; a new page `/physics/orbits` with `OrbitScene`; four
-  slices. Change any by editing the plan before slice 1.
-- **Jams against walls (4.2):** the resting-contact plan proposes a perfectly inelastic impulse on
-  the jammed contact network. Its fork 1 touches stored data: stored 4.2 discs runs could no
-  longer be rerun (they stay viewable). Options: build it as planned, or keep the status quo (the
-  jam is labelled, no build).
-- **Learning log:** entries 3.3-3.7 and 4.1 are `DRAFT`, awaiting you (4.2 approved).
+- **4.3 forks** (recommended options taken, as planned): the relative state as input; e ≤ 0.99;
+  barycentre at rest; a new page with `OrbitScene`; four slices.
+- **Resting-contact rule for disc jams:** plan merged (PR #46), not built. Building it means stored
+  4.2 discs runs can no longer be rerun (they stay viewable). Build only on the author's go.
+- **Learning log:** entries 3.3-3.7 and 4.1 are `DRAFT`, awaiting you.
 - **Older notes:** a NumPy upgrade changes the Monte Carlo draws (re-pin its golden run); the
-  `resonance_sweep`, `ad_as` and Monte Carlo golden runs match only within tolerance on this
-  cloud CPU; replay recomputes the impulse-response and sensitivity studies for their tolerance
-  floor; a stored summary holding `Infinity`, or a non-object `inputs`, gives a 500 in the shared
-  replay layer; Taylor/Okun defaults "not verified"; `flatten` has no recursion cap; the Next.js
-  16.4.1 upgrade, A2 parked and the ruleset without required checks are unchanged.
+  `resonance_sweep`, `ad_as`, NK, line-collisions and Monte Carlo golden runs match only within
+  tolerance on this cloud CPU; a stored summary holding `Infinity`, or a non-object `inputs`, gives
+  a 500 in the shared replay layer; Taylor/Okun defaults "not verified"; `flatten` has no recursion
+  cap; the Next.js 16.4.1 upgrade, A2 parked and the ruleset without required checks are unchanged.
+- **Cloud Playwright:** the installed browser is build 1243, Playwright asks for 1194; a session
+  links the 1243 headless shell under the 1194 path before running end-to-end tests.
 
-## Last task: 4.3 plan and resting-contact plan (project thread, 2026-12-04)
-- **Merged before it:** PR #44 (4.2 discs in a box).
-- **Autopilot:** scheduled task enabled; `autopilot/working` STATE commits e2bdfc1 and its
-  follow-up (Phase 4 authorised, waiting for this plan) pushed.
-- **Committed and pushed on `docs/phase4-3-plan`, PR open (not merged):** the 4.2 learning-log
-  entry (approved), `docs/plans/ROADMAP_4_3_PLAN.md` (3 reviews, must-fix applied), the ROADMAP
-  link and 🔜 on 4.3, this handoff.
-- **Committed and pushed on `docs/discs-resting-contact-plan`, PR open (not merged):**
-  `docs/plans/DISCS_RESTING_CONTACT_PLAN.md` (3 reviews, must-fix applied).
-- **Prototypes (observed, not committed):** the Kepler solver within 0.67ε·2π/(1 − e cos E) of a
-  50-digit reference in at most 11 iterations; the resting-contact rule matched the pairwise
-  cascade's final velocities to 9 digits on seven jams.
+## Last task: 4.3 build (project thread, 2026-12-05)
+- **Merged before it:** PR #45 (4.3 plan) and PR #46 (resting-contact plan).
+- **Committed and pushed on `feature/phase4-3-orbits`, PR open (not merged):**
+  - `physics/orbits/` (`kepler.py`, `two_body.py`, `schemas.py`, `model.py`), the route
+    `api/routes/orbits.py`, registry, outputs, golden run (appended, others unchanged).
+  - Frontend: `/physics/orbits`, `OrbitsLab`, `OrbitsResults` (apsides marked), `OrbitScene`, the
+    1.6 wiring, nav and home card.
+  - Tests: 231 core tests written independently (7 planned mutants caught), 4 review
+    regressions, 296 API tests, 20 unit, 7 scene and 7 end-to-end tests, a stored-fields case.
+  - Reviews: core (slice 1), security and whole step; must-fix (a tiny duration gave a 500)
+    and worth-doing items applied.
+  - Docs: decision 33, the validation section, README, ROADMAP 4.3 ✅, guide Part 26, brief 4.3.
+- **Build changes to the plan:** the Kepler stop test now scales with 1/(1 − e cos E) (the plan's
+  looped near periapsis at e ≥ 0.9); runs shorter than 10⁻⁹ of a period are refused; subnormal
+  anomalies are flushed to 0; the Moon's mass is 7.346 × 10²² kg.
+- **Checks:** `scripts/check.sh --e2e`: 9,355 passed, 6 skipped, 0 failed, then the build
+  stopped at the known Next.js notice; the retried build passed and Playwright passed 121 of 121.
 
 ## Learning handoff
 - **What it is:** two bodies under gravity, computed exactly at any time from Kepler's equation.
-- **Key concept:** the two-body problem reduces to one body around a fixed centre; Kepler's
-  equation M = E − e sin E has no algebraic solution, so it is solved by Newton's method with a
-  bracket that guarantees it converges.
-- **Trade-off:** near-radial orbits (e → 1) are ill-conditioned: errors grow like 1/(1 − e), so
-  e is capped at 0.99 and every tolerance carries that factor.
+- **Key concept:** two bodies reduce to one around a fixed centre of mass M = m₁ + m₂; Kepler's
+  equation M = E − e sin E has no formula for E, so Newton's method inside a bracket solves it.
+- **Trade-off:** long ellipses lose digits near periapsis, so the code rewrites the formulas with
+  sin²(E/2) and caps e at 0.99; the per-run checks test arithmetic, the tests test the physics.
