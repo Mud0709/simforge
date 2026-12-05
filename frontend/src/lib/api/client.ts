@@ -121,6 +121,14 @@ export interface FoundationsShmPreset {
   note: string;
   request: Partial<FoundationsShmRequest>;
 }
+export type FoundationsKinematicsRequest = Schemas["FoundationsKinematicsRequest"];
+export type FoundationsKinematicsResponse = Schemas["FoundationsKinematicsResponse"];
+export type FoundationsKinematicsSetup = NonNullable<FoundationsKinematicsRequest["setup"]>;
+export interface FoundationsKinematicsPreset {
+  id: string;
+  note: string;
+  request: Partial<FoundationsKinematicsRequest>;
+}
 export type TornadoRow = Schemas["TornadoRow"];
 export type SeriesBands = Schemas["SeriesBands"];
 export type RandomShockSpec = Schemas["RandomShockSpec"];
@@ -356,6 +364,19 @@ export function simulateFoundationsShm(
 
 export function listFoundationsShmPresets(): Promise<FoundationsShmPreset[]> {
   return request("/foundations/physics/shm/presets");
+}
+
+export function simulateFoundationsKinematics(
+  body: FoundationsKinematicsRequest,
+): Promise<FoundationsKinematicsResponse> {
+  return request("/foundations/physics/kinematics/simulate", {
+    method: "POST",
+    body: JSON.stringify(body),
+  });
+}
+
+export function listFoundationsKinematicsPresets(): Promise<FoundationsKinematicsPreset[]> {
+  return request("/foundations/physics/kinematics/presets");
 }
 
 export function listSampleDatasets(): Promise<SampleInfo[]> {

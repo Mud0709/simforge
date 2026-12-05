@@ -20,6 +20,7 @@ from simforge.api.routes.economy import (
 )
 from simforge.api.routes.foundations_physics import COLLISIONS as FOUNDATIONS_COLLISIONS
 from simforge.api.routes.foundations_physics import GRAVITY as FOUNDATIONS_GRAVITY
+from simforge.api.routes.foundations_physics import KINEMATICS as FOUNDATIONS_KINEMATICS
 from simforge.api.routes.foundations_physics import SHM as FOUNDATIONS_SHM
 from simforge.api.routes.orbits import TWO_BODY
 from simforge.api.routes.oscillator import (
@@ -61,6 +62,7 @@ ENTRIES: tuple[ModelEntry[Any, Any, Any], ...] = (
     FOUNDATIONS_COLLISIONS,
     FOUNDATIONS_GRAVITY,
     FOUNDATIONS_SHM,
+    FOUNDATIONS_KINEMATICS,
 )
 
 _BY_ID = {entry.info.id: entry for entry in ENTRIES}

@@ -116,6 +116,12 @@ and a against time, a = −ω²x as a straight line, v against x and the energy 
 phase angle; each result marked SL, HL or beyond IB. The pendulum shows its small-angle period
 beside the exact one. The main lab's oscillator engine animates the motion and checks it.
 
+**IB Foundations: kinematics and motion graphs** (`/foundations/physics/kinematics`,
+`POST /api/v1/foundations/physics/kinematics/simulate`). Constant acceleration on a line, with the
+s-t, v-t and a-t graphs and read-outs of the area under v-t and the gradient of s-t; or a
+projectile without air resistance, its velocity components and an animation, with an optional
+drag path (beyond IB) from the main lab's projectile solution.
+
 **Simulated resonance curve** (the "Simulated resonance curve" panel on `/physics/oscillator`,
 `POST /api/v1/physics/oscillator/resonance-sweep`). Drive a damped spring at each frequency in a
 range, wait out the transient, and read the steady amplitude and phase lag with a lock-in; the

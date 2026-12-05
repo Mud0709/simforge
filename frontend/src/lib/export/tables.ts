@@ -28,6 +28,7 @@ import type {
   FoundationsCollisionsResponse,
   FoundationsGravityResponse,
   FoundationsShmResponse,
+  FoundationsKinematicsResponse,
 } from "@/lib/api/client";
 import type { Cell, Column, Table } from "./csv";
 
@@ -627,6 +628,51 @@ export function foundationsGravityTables(r: FoundationsGravityResponse): Table[]
   return tables;
 }
 
+/** IB Foundations P1: the s-t, v-t and a-t series, or the projectile's path. */
+export function foundationsKinematicsTables(r: FoundationsKinematicsResponse): Table[] {
+  const u = r.units;
+  const tables: Table[] = [];
+  if (r.line_curves) {
+    const c = r.line_curves;
+    tables.push({
+      name: "motion",
+      label: "displacement, velocity and acceleration against time (suvat formulas)",
+      columns: [
+        col("t", c.t, u, "time"),
+        col("s", c.s, u, "displacement"),
+        col("v", c.v, u, "velocity"),
+        col("a", c.a, u, "acceleration"),
+      ],
+    });
+  }
+  if (r.projectile_curves) {
+    const c = r.projectile_curves;
+    tables.push({
+      name: "path",
+      label: "projectile without fluid resistance (suvat formulas)",
+      columns: [
+        col("t", c.t, u, "time"),
+        col("x", c.x, u, "displacement"),
+        col("y", c.y, u, "displacement"),
+        col("vx", c.vx, u, "velocity"),
+        col("vy", c.vy, u, "velocity"),
+      ],
+    });
+    if (c.drag_t && c.drag_x && c.drag_y) {
+      tables.push({
+        name: "drag_path",
+        label: "with linear drag (main lab's exact solution; beyond IB)",
+        columns: [
+          col("t", c.drag_t, u, "time"),
+          col("x", c.drag_x, u, "displacement"),
+          col("y", c.drag_y, u, "displacement"),
+        ],
+      });
+    }
+  }
+  return tables;
+}
+
 /** IB Foundations P5: x, v, a and the energies over two periods, and the engine's x. */
 export function foundationsShmTables(r: FoundationsShmResponse): Table[] {
   const u = r.units;
@@ -819,6 +865,7 @@ export type ExportableResponse =
   | FoundationsCollisionsResponse
   | FoundationsGravityResponse
   | FoundationsShmResponse
+  | FoundationsKinematicsResponse
   | SolowResponse
   | MultiplierResponse
   | AdAsResponse
@@ -860,6 +907,8 @@ export function exportTables(response: ExportableResponse): Table[] {
       return foundationsGravityTables(response as FoundationsGravityResponse);
     case "physics.foundations.shm":
       return foundationsShmTables(response as FoundationsShmResponse);
+    case "physics.foundations.kinematics":
+      return foundationsKinematicsTables(response as FoundationsKinematicsResponse);
     case "economy.solow":
       return solowTables(response as SolowResponse);
     case "economy.multiplier":

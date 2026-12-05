@@ -128,6 +128,10 @@ export function inputFields(r: ModelResponse): Fields {
       seed: r.seed,
     });
   }
+  if (isModelResponse(r, "physics.foundations.kinematics")) {
+    // As inputs= in backend/.../routes/foundations_physics.py (KINEMATICS).
+    return flatten({ setup: { ...r.setup } });
+  }
   if (isModelResponse(r, "physics.foundations.shm")) {
     // As inputs= in backend/.../routes/foundations_physics.py (SHM).
     return flatten({ setup: { ...r.setup } });
@@ -359,6 +363,29 @@ export function summaryFields(r: ModelResponse): Fields {
   if (isModelResponse(r, "economy.nk3.monte_carlo")) {
     // As summary= in backend/.../routes/economy.py (MONTE_CARLO), as stored.
     return flatten({ ...r.summary });
+  }
+  if (isModelResponse(r, "physics.foundations.kinematics")) {
+    // As summary= in backend/.../foundations/physics/kinematics/model.py, from the response.
+    if (r.line) {
+      const l = r.line;
+      return flatten({
+        kind: r.setup.kind,
+        v_end: l.v_end,
+        s_end: l.s_end,
+        distance: l.distance,
+        area_under_vt: l.area_under_vt,
+      });
+    }
+    const p = r.projectile;
+    if (!p) return {};
+    return flatten({
+      kind: r.setup.kind,
+      time_of_flight: p.time_of_flight,
+      range: p.range,
+      max_height: p.max_height,
+      impact_speed: p.impact_speed,
+      ...(p.drag_range == null ? {} : { drag_range: p.drag_range }),
+    });
   }
   if (isModelResponse(r, "physics.foundations.shm")) {
     // As summary= in backend/.../foundations/physics/shm/model.py, from the response.

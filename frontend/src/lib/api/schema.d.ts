@@ -507,6 +507,57 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  "/api/v1/foundations/physics/kinematics/info": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Foundations Kinematics Info */
+    get: operations["foundations_kinematics_info_api_v1_foundations_physics_kinematics_info_get"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/foundations/physics/kinematics/presets": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Foundations Kinematics Presets */
+    get: operations["foundations_kinematics_presets_api_v1_foundations_physics_kinematics_presets_get"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/foundations/physics/kinematics/simulate": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** Simulate Foundations Kinematics */
+    post: operations["simulate_foundations_kinematics_api_v1_foundations_physics_kinematics_simulate_post"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   "/api/v1/foundations/physics/shm/info": {
     parameters: {
       query?: never;
@@ -2222,8 +2273,11 @@ export interface components {
       assumptions: components["schemas"]["Assumption"][];
       /** Checks */
       checks: components["schemas"]["ValidationCheck"][];
-      line: components["schemas"]["LineOut"] | null;
-      line_curves: components["schemas"]["LineCurves"] | null;
+      line:
+        components["schemas"]["simforge__foundations__physics__gravity__schemas__LineOut"] | null;
+      line_curves:
+        | components["schemas"]["simforge__foundations__physics__gravity__schemas__LineCurves"]
+        | null;
       metadata: components["schemas"]["RunMetadata"];
       model: components["schemas"]["ModelInfo"];
       /** Notes */
@@ -2235,6 +2289,41 @@ export interface components {
         | null;
       /** Setup */
       setup: components["schemas"]["CircularOrbit"] | components["schemas"]["FieldOnLine"];
+      /** Units */
+      units: {
+        [key: string]: string;
+      };
+    };
+    /** FoundationsKinematicsRequest */
+    FoundationsKinematicsRequest: {
+      /**
+       * Save Experiment
+       * @default true
+       */
+      save_experiment?: boolean;
+      /** Setup */
+      setup?: components["schemas"]["LineMotion"] | components["schemas"]["ProjectileMotion"];
+    };
+    /** FoundationsKinematicsResponse */
+    FoundationsKinematicsResponse: {
+      /** Assumptions */
+      assumptions: components["schemas"]["Assumption"][];
+      /** Checks */
+      checks: components["schemas"]["ValidationCheck"][];
+      line:
+        | components["schemas"]["simforge__foundations__physics__kinematics__schemas__LineOut"]
+        | null;
+      line_curves:
+        | components["schemas"]["simforge__foundations__physics__kinematics__schemas__LineCurves"]
+        | null;
+      metadata: components["schemas"]["RunMetadata"];
+      model: components["schemas"]["ModelInfo"];
+      /** Notes */
+      notes: string[];
+      projectile: components["schemas"]["ProjectileOut"] | null;
+      projectile_curves: components["schemas"]["ProjectileCurves"] | null;
+      /** Setup */
+      setup: components["schemas"]["LineMotion"] | components["schemas"]["ProjectileMotion"];
       /** Units */
       units: {
         [key: string]: string;
@@ -2569,48 +2658,34 @@ export interface components {
       /** Text */
       text: number;
     };
-    /** LineCurves */
-    LineCurves: {
+    /**
+     * LineMotion
+     * @description Motion on a line with constant acceleration: the s-t, v-t and a-t graphs.
+     */
+    LineMotion: {
       /**
-       * G
-       * @description Resultant g, + towards body 2, in N/kg.
+       * A
+       * @description Acceleration a, in m/s².
+       * @default -2
        */
-      g: number[];
+      a?: number;
       /**
-       * Potential
-       * @description V = −GM₁/x − GM₂/(d − x), in J/kg.
+       * Duration
+       * @description Time shown T, in s.
+       * @default 5
        */
-      potential: number[];
+      duration?: number;
       /**
-       * X
-       * @description Distance from body 1's centre, surface to surface, in m.
+       * @description discriminator enum property added by openapi-typescript
+       * @enum {string}
        */
-      x: number[];
-    };
-    /** LineOut */
-    LineOut: {
+      kind: "line";
       /**
-       * G Surface 1
-       * @description Resultant g at body 1's surface (+ towards body 2).
+       * U
+       * @description Initial velocity u, in m/s.
+       * @default 4
        */
-      g_surface_1: number;
-      /**
-       * G Surface 2
-       * @description Resultant g at body 2's surface (+ towards body 2).
-       */
-      g_surface_2: number;
-      /** Null Between Surfaces */
-      null_between_surfaces: boolean;
-      /**
-       * Null Point
-       * @description x₀ = d/(1 + √(M₂/M₁)) from body 1's centre, in m.
-       */
-      null_point: number;
-      /**
-       * Potential At Null
-       * @description V at the null point, in J/kg (HL).
-       */
-      potential_at_null: number;
+      u?: number;
     };
     /** LineRequest */
     LineRequest: {
@@ -4213,6 +4288,130 @@ export interface components {
       options: components["schemas"]["ParseOptions"];
       preview: components["schemas"]["Preview"];
     };
+    /** ProjectileCurves */
+    ProjectileCurves: {
+      /** Drag T */
+      drag_t?: number[] | null;
+      /** Drag X */
+      drag_x?: number[] | null;
+      /** Drag Y */
+      drag_y?: number[] | null;
+      /** T */
+      t: number[];
+      /** Vx */
+      vx: number[];
+      /** Vy */
+      vy: number[];
+      /** X */
+      x: number[];
+      /** Y */
+      y: number[];
+    };
+    /**
+     * ProjectileMotion
+     * @description A projectile without fluid resistance (quantitative), with an optional drag comparison.
+     */
+    ProjectileMotion: {
+      /**
+       * Angle Deg
+       * @description Launch angle above the horizontal, in degrees.
+       * @default 45
+       */
+      angle_deg?: number;
+      /**
+       * Drag Coefficient
+       * @description Linear drag b in F = −bv, in kg/s. 0 = no comparison; above 0 a second path with drag is drawn (IB: the effect of fluid resistance is qualitative only).
+       * @default 0
+       */
+      drag_coefficient?: number;
+      /**
+       * G
+       * @description g, in m/s² (N/kg).
+       * @default 9.81
+       */
+      g?: number;
+      /**
+       * Height
+       * @description Launch height h, in m.
+       * @default 0
+       */
+      height?: number;
+      /**
+       * @description discriminator enum property added by openapi-typescript
+       * @enum {string}
+       */
+      kind: "projectile";
+      /**
+       * Mass
+       * @description Mass m, in kg (used only for the drag curve).
+       * @default 0.5
+       */
+      mass?: number;
+      /**
+       * Speed
+       * @description Launch speed u, in m/s.
+       * @default 20
+       */
+      speed?: number;
+    };
+    /** ProjectileOut */
+    ProjectileOut: {
+      /**
+       * Apex Time
+       * @description Time of the highest point, in s.
+       */
+      apex_time: number;
+      /**
+       * Drag Max Height
+       * @description With drag: highest y, in m.
+       */
+      drag_max_height: number | null;
+      /**
+       * Drag Range
+       * @description With drag (beyond IB): the range, in m.
+       */
+      drag_range: number | null;
+      /**
+       * Drag Time Of Flight
+       * @description With drag: time of flight, in s.
+       */
+      drag_time_of_flight: number | null;
+      /**
+       * Impact Angle Deg
+       * @description Angle below the horizontal at landing.
+       */
+      impact_angle_deg: number;
+      /**
+       * Impact Speed
+       * @description Speed at landing, in m/s.
+       */
+      impact_speed: number;
+      /**
+       * Max Height
+       * @description Highest y, in m.
+       */
+      max_height: number;
+      /**
+       * Range
+       * @description Horizontal distance at landing, in m.
+       */
+      range: number;
+      /**
+       * Time Of Flight
+       * @description Time to return to y = 0, in s.
+       */
+      time_of_flight: number;
+      /**
+       * Ux
+       * @description u cos θ, in m/s.
+       */
+      ux: number;
+      /**
+       * Uy
+       * @description u sin θ, in m/s.
+       */
+      uy: number;
+    };
     /** ProjectileParameters */
     ProjectileParameters: {
       /**
@@ -4688,7 +4887,8 @@ export interface components {
         | components["schemas"]["TwoBodyResponse"]
         | components["schemas"]["FoundationsCollisionsResponse"]
         | components["schemas"]["FoundationsGravityResponse"]
-        | components["schemas"]["FoundationsShmResponse"];
+        | components["schemas"]["FoundationsShmResponse"]
+        | components["schemas"]["FoundationsKinematicsResponse"];
     };
     /**
      * ReferenceLine
@@ -5991,6 +6191,49 @@ export interface components {
       /** Y */
       y: number[];
     };
+    /** LineCurves */
+    simforge__foundations__physics__gravity__schemas__LineCurves: {
+      /**
+       * G
+       * @description Resultant g, + towards body 2, in N/kg.
+       */
+      g: number[];
+      /**
+       * Potential
+       * @description V = −GM₁/x − GM₂/(d − x), in J/kg.
+       */
+      potential: number[];
+      /**
+       * X
+       * @description Distance from body 1's centre, surface to surface, in m.
+       */
+      x: number[];
+    };
+    /** LineOut */
+    simforge__foundations__physics__gravity__schemas__LineOut: {
+      /**
+       * G Surface 1
+       * @description Resultant g at body 1's surface (+ towards body 2).
+       */
+      g_surface_1: number;
+      /**
+       * G Surface 2
+       * @description Resultant g at body 2's surface (+ towards body 2).
+       */
+      g_surface_2: number;
+      /** Null Between Surfaces */
+      null_between_surfaces: boolean;
+      /**
+       * Null Point
+       * @description x₀ = d/(1 + √(M₂/M₁)) from body 1's centre, in m.
+       */
+      null_point: number;
+      /**
+       * Potential At Null
+       * @description V at the null point, in J/kg (HL).
+       */
+      potential_at_null: number;
+    };
     /** OrbitSamples */
     simforge__foundations__physics__gravity__schemas__OrbitSamples: {
       /** T */
@@ -6009,6 +6252,69 @@ export interface components {
       y1: number[];
       /** Y2 */
       y2: number[];
+    };
+    /** LineCurves */
+    simforge__foundations__physics__kinematics__schemas__LineCurves: {
+      /**
+       * A
+       * @description Acceleration, in m/s².
+       */
+      a: number[];
+      /**
+       * S
+       * @description Displacement, in m.
+       */
+      s: number[];
+      /** T */
+      t: number[];
+      /**
+       * V
+       * @description Velocity, in m/s.
+       */
+      v: number[];
+    };
+    /** LineOut */
+    simforge__foundations__physics__kinematics__schemas__LineOut: {
+      /**
+       * Area Under Vt
+       * @description Trapezoid area under the v-t graph, in m.
+       */
+      area_under_vt: number;
+      /**
+       * Average Velocity
+       * @description s/T, in m/s.
+       */
+      average_velocity: number;
+      /**
+       * Distance
+       * @description Distance travelled over [0, T], in m.
+       */
+      distance: number;
+      /**
+       * Gradient Mid
+       * @description Gradient of the s-t graph at T/2 (central difference).
+       */
+      gradient_mid: number;
+      /**
+       * S End
+       * @description s = uT + ½aT², in m.
+       */
+      s_end: number;
+      /**
+       * Turnaround Time
+       * @description t at which v = 0, if inside the run, in s.
+       */
+      turnaround_time: number | null;
+      /**
+       * V End
+       * @description v = u + aT, in m/s.
+       */
+      v_end: number;
+      /**
+       * V Mid
+       * @description v at T/2, in m/s.
+       */
+      v_mid: number;
     };
     /** OrbitSamples */
     simforge__physics__orbits__schemas__OrbitSamples: {
@@ -6883,6 +7189,81 @@ export interface operations {
         };
         content: {
           "application/json": components["schemas"]["FoundationsGravityResponse"];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  foundations_kinematics_info_api_v1_foundations_physics_kinematics_info_get: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ModelInfo"];
+        };
+      };
+    };
+  };
+  foundations_kinematics_presets_api_v1_foundations_physics_kinematics_presets_get: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": {
+            [key: string]: unknown;
+          }[];
+        };
+      };
+    };
+  };
+  simulate_foundations_kinematics_api_v1_foundations_physics_kinematics_simulate_post: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["FoundationsKinematicsRequest"];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["FoundationsKinematicsResponse"];
         };
       };
       /** @description Validation Error */
