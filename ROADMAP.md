@@ -182,7 +182,7 @@ recorded plan, nothing built yet).
 
 | Step | Module | Possible interleaving point (optional, non-blocking) |
 |---|---|---|
-| A1 | Market equilibrium and elasticity (Econ 2.1-2.3, 2.5-2.6) ✅ built 2026-12-05 (`economy.foundations.market`, `/foundations/economy/market`; the `/foundations` index comes with A2) | built alongside Phase 4, on its own branch; no Track B step waited for it |
+| A1 | Market equilibrium and elasticity (Econ 2.1-2.3, 2.5-2.6) ✅ built 2026-12-05 (`economy.foundations.market`, `/foundations/economy/market`) | built alongside Phase 4, on its own branch; no Track B step waited for it |
 | A2 | Momentum, impulse and collisions (Physics A.2-A.3; 1-D SL, 2-D HL) | after 1.3, if practical (passed without building it; still available between later steps) |
 | A3 | Taxes, subsidies and price controls (Econ 2.7) | after 1.4, if practical |
 | A4 | Kinematics graphs and forces on a slope (Physics A.1-A.2) | after 1.5, if practical |
