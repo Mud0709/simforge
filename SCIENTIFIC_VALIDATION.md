@@ -2098,6 +2098,63 @@ claims about real springs or pendulums (`IB_FOUNDATIONS.md`).
   v = ±ω√(x₀² − x²), E = ½mω²x₀², Ep = ½mω²x², radians) were checked on 2026-12-05 against the
   author's copy of the Physics guide (first assessment 2025).
 
+## `physics.foundations.kinematics` v1.0.0: IB Foundations P1, kinematics and motion graphs
+
+Motion on a line with constant acceleration, or a projectile without fluid resistance (IB
+Physics A.1), `POST /api/v1/foundations/physics/kinematics/simulate`, the page
+`/foundations/physics/kinematics`. Code: `backend/src/simforge/foundations/physics/kinematics/
+{core,schemas,model}.py`, route `api/routes/foundations_physics.py`. These are **model
+identities** for constant acceleration, not claims about real motion (`IB_FOUNDATIONS.md`).
+
+### What it computes, and how each number is obtained
+- **Line** (closed forms): v = u + at and s = ut + ½at² at 201 times over [0, T]; the final v and
+  s, the average velocity s/T, the turnaround time −u/a when it falls inside the run, and the
+  distance travelled (|s| on each side of the turn). Read-outs: the area under the v-t graph by
+  the trapezoid rule (exact for a straight line, so only rounding remains) and the gradient of
+  the s-t graph at T/2 by a central difference with step T/100 (exact for a parabola).
+- **Projectile** (closed forms, g down, no fluid resistance): components u cos θ and u sin θ
+  (exactly 0 across at 90°), the time of flight from h + u_y t − ½gt² = 0 written without
+  cancellation, the range, the highest point, the landing speed and angle. Refused: a horizontal
+  launch from the ground. **Drag comparison** (beyond IB; the guide treats fluid resistance
+  qualitatively): when b > 0, a second path from the main lab's exact linear-drag solution
+  (`physics.projectile.analytical`), with its range, time of flight and highest point.
+- **Per-run checks** (a ratio of the error to C·ε·scale, C = 16, an engineering bound, pass at or
+  below 1): KIN-SUVAT (v² against u² + 2as at every time, scale (|u| + |a|T)²); KIN-AREA (the
+  trapezoid area against s(T), scale 201·(|u| + |a|T)·T, loose); KIN-GRADIENT (the central
+  difference against v(T/2), scale the rounding of s divided by the step); PROJ-ENGINE (x, y, vx,
+  vy from the main lab's solution at b = 0, a separate code path, at 121 times); PROJ-LANDING (the
+  time of flight against the main lab's root-finder, and y there against 0); PROJ-SUVAT (v_y²
+  against u_y² − 2g(y − h)). KIN-SUVAT and PROJ-SUVAT rearrange the same formulas, so they only
+  catch transcription errors.
+
+### Proved, tested, observed
+- **Proved:** v² = u² + 2as follows from the other two; the trapezoid rule is exact for a linear
+  integrand and the central difference for a quadratic; a projectile's motions are independent
+  because gravity has no horizontal component.
+- **Tested** (`tests/foundations/physics/test_kinematics.py`, 113 tests): v and s against exact
+  `Fraction` suvat on a grid of u, a and T (the identity v² = u² + 2as holds exactly there); the time
+  of flight against the quadratic formula in 50-digit `decimal` for upward, downward and level
+  launches; hand values (the default line ends at v = −6 m/s, s = −5 m after 13 m; a ball thrown up
+  at 15 m/s; 20 m/s at 45° flies 2.88321 s over 40.7747 m and 10.1937 m high; a horizontal launch
+  from 45 m lands after 3.02891 s); complementary angles give equal ranges and 45° beats 44° and
+  46°; a horizontal launch's time does not depend on the speed; drag shortens and lowers the path;
+  every preset passes every check; refusals. API (`tests/api/test_foundations_kinematics_api.py`,
+  11 tests): hand values over HTTP, 422s, and saved runs (one ending at s = 0, one with drag)
+  replay identically.
+- **Observed** (2026-12-05, this cloud CPU, on the test's corner grid: u, a and T at their
+  extremes; speeds 0.1 to 200 m/s, angles 0° to 90°, heights 0 and 1000 m, g 1 and 30): the largest
+  ratios are KIN-SUVAT 0.097, KIN-AREA 0.0002, KIN-GRADIENT 0.011, PROJ-ENGINE 0.19, PROJ-LANDING
+  0.015 and PROJ-SUVAT 0.068. The test holds them at or below 0.5. Other inputs within the bounds
+  may differ.
+
+### Limitations
+- Constant acceleration only; the drag path is linear drag (the main lab's Stokes model), drawn
+  to show the effect qualitatively, not quadratic air resistance.
+- The syllabus lines relied on (A.1, SL and HL alike: the equations of motion for uniform
+  acceleration, motion graphs, projectiles without fluid resistance quantitatively, fluid
+  resistance qualitatively) were checked on 2026-12-05 against the author's copy of the Physics
+  guide (first assessment 2025).
+
 ## `economy.solow` v1.0.0: Solow growth model in discrete time
 
 Engine: `backend/src/simforge/economy/solow/simulation.py` (pure). Orchestration and per-run
