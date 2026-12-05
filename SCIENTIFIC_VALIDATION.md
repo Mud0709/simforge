@@ -2044,6 +2044,60 @@ claims about real orbits (`IB_FOUNDATIONS.md`).
   circular, fields along the line joining two bodies) were checked on 2026-12-05 against the
   author's copy of the Physics guide (first assessment 2025).
 
+## `physics.foundations.shm` v1.0.0: IB Foundations P5, simple harmonic motion
+
+A mass on a spring, or a simple pendulum at small angles (IB Physics C.1), `POST
+/api/v1/foundations/physics/shm/simulate`, the page `/foundations/physics/shm`. Code:
+`backend/src/simforge/foundations/physics/shm/{core,schemas,model}.py`, route
+`api/routes/foundations_physics.py`. These are **model identities** for ideal, undamped SHM, not
+claims about real springs or pendulums (`IB_FOUNDATIONS.md`).
+
+### What it computes, and how each number is obtained
+- **SHM, both cases** (closed forms, the guide's convention x = x₀ sin(ωt + φ)): ω = √(k/m) or
+  √(g/l), T = 2π/ω, f = 1/T, ω²x₀ (SL); ωx₀, E = ½mω²x₀², and the start x₀ sin φ, ωx₀ cos φ (HL).
+  Curves over two periods (161 times): x, v, a = −ω²x, ½mv² and ½mω²x².
+- **Pendulum** (x is the arc lθ, θ₀ entered in degrees, at most 90°): the SHM numbers above, then
+  (beyond IB) the exact period for release from rest at θ₀, 2π√(l/g)/AGM(1, cos(θ₀/2)) (the
+  complete elliptic integral by the arithmetic-geometric mean), how much shorter the SHM period
+  is, and the real energy mgl(1 − cos θ₀). A note gives the shortfall every run, and a second
+  note says the motion is not SHM when it exceeds 1%.
+- **Per-run checks** (pass at or below 1): SHM-ENERGY (Ek + Ep against E at every time, C·ε·E);
+  SHM-SPEED (v² against ω²(x₀ − x)(x₀ + x), C·ε·(ωx₀)²); SHM-PERIOD (x(t + T) against x(t), scale
+  x₀ times the phase size); these three are engineering bounds with C = 16 (not proved) and
+  rearrange the same closed forms, so they only catch transcription errors. SHM-ENGINE: the
+  roadmap 2.3 oscillator engine (`physics.oscillator.numerical.integrate`, DOP853 at rtol = atol
+  = 10⁻¹⁰, a separate code path) at its step times against x₀ sin(ωt + φ), within the 2.3
+  model's own measured displacement threshold for two cycles. SHM-PENDULUM-EXACT: θ'' =
+  −(g/l) sin θ integrated without the small-angle step (time to the bottom, times 4, rtol 10⁻¹²)
+  against the AGM period, within 10⁻⁸ relative (a stated choice).
+
+### Proved, tested, observed
+- **Proved:** the closed forms follow from a = −ω²x; the AGM formula for the complete elliptic
+  integral; E = ½mω²x₀² is constant because sin² + cos² = 1.
+- **Tested** (`tests/foundations/physics/test_shm.py`, 56 tests): x, v and a against 50-digit
+  `decimal` with sin and cos from their Taylor series, over x₀ from 1 mm to 2 m, ω from 0.03 to
+  1000 rad/s and φ from −π; hand values (ω = √40 = 6.32456 rad/s and T = 0.993459 s for the
+  default spring, T = 2.00607 s for a 1 m pendulum, the seconds pendulum); the exact period against
+  SciPy's `ellipk` (a different algorithm) from 1° to 90° within 10⁻¹⁴; the tabulated factors
+  1.0019 (10°), 1.0732 (60°) and 1.18034 (90°) and the series 1 + θ₀²/16; period independent of
+  amplitude and halved by 4k; the phase sets the start; every preset passes every check; the
+  large-angle note; refusals (NaN, infinities, each bound). API
+  (`tests/api/test_foundations_shm_api.py`, 9 tests): hand values over HTTP, 422s, and a saved
+  run of each case replays identically.
+- **Observed** (2026-12-05, this cloud CPU, on the test's corner grid: m, k, x₀ and φ at their
+  extremes, pendulums from 0.05 to 50 m, g 1 to 30 N/kg, θ₀ 0.5° to 90°): the largest ratios are
+  SHM-ENERGY 0.19, SHM-SPEED 0.17, SHM-PERIOD 0.063, SHM-ENGINE 0.008 and SHM-PENDULUM-EXACT
+  0.0001. The test holds them at or below 0.5. Other inputs within the bounds may differ.
+
+### Limitations
+- No damping or driving (the main lab's oscillator, roadmap 2.3-2.6, has both).
+- The pendulum's x is the arc length; its SHM curves use sin θ ≈ θ even at large θ₀, where only
+  the exact period and energy (beyond IB) describe the real motion.
+- The syllabus lines relied on (C.1 SL: a = −ω²x, T = 1/f = 2π/ω, T = 2π√(m/k), T = 2π√(l/g),
+  energy changes qualitatively; HL: phase angle, x = x₀ sin(ωt + φ), v = ωx₀ cos(ωt + φ),
+  v = ±ω√(x₀² − x²), E = ½mω²x₀², Ep = ½mω²x², radians) were checked on 2026-12-05 against the
+  author's copy of the Physics guide (first assessment 2025).
+
 ## `economy.solow` v1.0.0: Solow growth model in discrete time
 
 Engine: `backend/src/simforge/economy/solow/simulation.py` (pure). Orchestration and per-run

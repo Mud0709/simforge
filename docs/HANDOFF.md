@@ -1,4 +1,4 @@
-Last updated: 2026-12-05, IB Foundations P9 (gravitational fields and orbits) built; PR open (stacked on P3)
+Last updated: 2026-12-05, IB Foundations P5 (simple harmonic motion) built; PR open (stacked on P9)
 Working branch: autopilot/working
 <!-- Overwrite after each meaningful task (skill simforge-status). Keep these headings: the
 start hook prints "Next action" and "Open decisions"; the fresh-session autopilot reads
@@ -10,16 +10,16 @@ other branch is warned by the start brief and shown this file from origin/<worki
 
 ## Next action
 **Review and merge the IB Foundations PRs in order:** P3 (momentum and collisions, branch
-`feature/ib-foundations-physics`), then P9 (gravitational fields and circular orbits, branch
-`feature/ib-foundations-gravity`, which is built on P3's branch, so its PR shows both until P3
-merges). Track B is unchanged: the autopilot's next units on `autopilot/working` are still the 4.3
-learning-log `DRAFT` and the 4.4 plan. Economics and Quant Foundations modules are on their own
-branches; whichever PR merges second merges `main` and resolves the shared-file conflicts.
+`feature/ib-foundations-physics`), P9 (gravitational fields and circular orbits,
+`feature/ib-foundations-gravity`), then P5 (simple harmonic motion, `feature/ib-foundations-shm`).
+Each is built on the one before, so its PR shows the earlier ones until they merge. Track B is
+unchanged: the autopilot's next units on `autopilot/working` are still the 4.3 learning-log
+`DRAFT` and the 4.4 plan. Economics and Quant Foundations modules are on their own branches;
+whichever PR merges second merges `main` and resolves the shared-file conflicts.
 Known red: none. The Next.js security notice still stops the first `next build` (a retry passes).
 
 ## Open decisions
-- **Next IB Physics modules (chosen 2026-12-05):** SHM (P5, on the oscillator), then motion
-  graphs (P1, on the projectile engine), one PR each.
+- **Next IB Physics module (chosen 2026-12-05):** motion graphs (P1, on the projectile engine).
 - **Resting-contact rule for disc jams:** plan merged (PR #46), not built. Building it means stored
   4.2 discs runs can no longer be rerun (they stay viewable). Build only on the author's go.
 - **Learning log:** entries 3.3-3.7 and 4.1 are `DRAFT`, awaiting you; 4.3's is not written yet.
@@ -31,21 +31,22 @@ Known red: none. The Next.js security notice still stops the first `next build` 
 - **Cloud Playwright:** the installed browser is build 1243, Playwright asks for 1194; a session
   links the 1243 headless shell under the 1194 path before running end-to-end tests.
 
-## Last task: IB Foundations P9 (project thread, 2026-12-05)
-- **Pushed on `feature/ib-foundations-gravity` (from P3's branch), PR #51 open as draft, not merged:**
-  - Backend `foundations/physics/gravity/` (`core.py`, `schemas.py`, `model.py`), two kinds
-    (`circular_orbit`, `field_on_line`), six presets, checks GF-THIRD-LAW, GF-ENERGY, GF-ESCAPE,
-    GF-GRADIENT, GF-ENGINE (the 4.3 two-body engine against vis-viva) and GF-NULL; route, registry,
-    outputs union, one golden run appended.
-  - Frontend `/foundations/physics/gravity` (g against r, T² against r³, V against r, the 4.3
-    `OrbitScene`, line charts, SL/HL badges), 1.6 wiring, Vitest and Playwright specs, two
-    stored-fields cases; the Physics page lists both modules.
-  - Tests: 49 model tests (50-digit `decimal` references, hand values, vis-viva), 9 API tests.
-  - Docs: SV section, learning guide Part F2, brief `A-P9`, ARCHITECTURE (decision 34 and
-    endpoints), README, ROADMAP row P9 ✅ (Track A table only), `IB_FOUNDATIONS.md` P9 status.
+## Last task: IB Foundations P5 (project thread, 2026-12-05)
+- **Committed on `feature/ib-foundations-shm` (from P9's branch):**
+  - Backend `foundations/physics/shm/` (`core.py`, `schemas.py`, `model.py`), two kinds
+    (`spring`, `pendulum`), six presets, checks SHM-ENERGY, SHM-SPEED, SHM-PERIOD, SHM-ENGINE
+    (the 2.3 oscillator engine) and SHM-PENDULUM-EXACT (a direct nonlinear integration); route,
+    registry, outputs union, one golden run appended.
+  - Frontend `/foundations/physics/shm` (x, v, a against t; a against x; v against x; energies;
+    the 2.3 `OscillatorScene`), SL/HL/beyond-IB badges, 1.6 wiring, Vitest and Playwright specs,
+    two stored-fields cases; the Physics page lists three modules.
+  - Tests: 56 model tests (50-digit `decimal`, SciPy `ellipk`, tabulated factors), 9 API tests.
+  - Docs: SV section, learning guide Part F3, brief `A-P5`, ARCHITECTURE (decision 34 and
+    endpoints), README, ROADMAP row P5 ✅ (Track A table only), `IB_FOUNDATIONS.md` P5 status.
+- **Earlier today:** P3 (PR #48) and P9 (PR #51), both open as drafts, CI green.
 
 ## Learning handoff
-- **What it is:** a circular orbit is gravity supplying the centripetal force, so v = √(GM/r) and
-  T² ∝ r³; the potential is negative and the total orbital energy is −Ek.
-- **Key concept:** g = −ΔV/Δr, checked each run with an exact difference quotient.
-- **Trade-off:** the IB picture holds the planet still; the 4.3 engine shows the small correction.
+- **What it is:** SHM is a = −ω²x; the period 2π/ω does not depend on the amplitude, and
+  Ek + Ep stays ½mω²x₀².
+- **Key concept:** the pendulum is SHM only through sin θ ≈ θ; the exact period shows the cost.
+- **Trade-off:** the guide's sine form with a phase angle, so φ = 0 starts at the middle.
