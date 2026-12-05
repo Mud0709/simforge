@@ -1176,5 +1176,37 @@
    "v2x": -0.5350000000000003,
    "v2y": 0.0
   }
+ },
+ {
+  "environment": {
+   "cpu": "Intel(R) Xeon(R) Processor @ 2.30GHz",
+   "numpy_version": "2.5.4",
+   "platform": "linux-x86_64",
+   "scipy_version": "1.18.1"
+  },
+  "inputs": {
+   "setup": {
+    "big_m": 6.42e+23,
+    "kind": "circular_orbit",
+    "m": 1.07e+16,
+    "r": 9380000.0,
+    "r_new": 23500000.0,
+    "radius": 3390000.0
+   }
+  },
+  "model_id": "physics.foundations.gravity",
+  "model_version": "1.0.0",
+  "output_digest": "39d97ff48dd7bc8a7afb594da5f7b5836973263f7691ebba5bd2d47fbcc7382f",
+  "summary": {
+   "change_energy": 1.4684478570303498e+22,
+   "engine_e": 1.6666666047271406e-08,
+   "engine_period": 27574.886630475106,
+   "escape_speed": 3022.622803803428,
+   "g_orbit": 0.48700685576079394,
+   "kind": "circular_orbit",
+   "period": 27574.887549637966,
+   "speed": 2137.317081538499,
+   "total_energy": -2.4439465042643924e+22
+  }
  }
 ]

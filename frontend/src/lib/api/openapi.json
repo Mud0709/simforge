@@ -621,6 +621,60 @@
         "title": "CategoryCount",
         "type": "object"
       },
+      "CircularOrbit": {
+        "additionalProperties": false,
+        "description": "A small body on a circular orbit round a planet or star (SL and HL).",
+        "properties": {
+          "big_m": {
+            "default": 5.972e+24,
+            "description": "Mass M of the central body (default: the Earth), in kg.",
+            "maximum": 1e+32,
+            "minimum": 1000000000000000.0,
+            "title": "Big M",
+            "type": "number"
+          },
+          "kind": {
+            "const": "circular_orbit",
+            "default": "circular_orbit",
+            "title": "Kind",
+            "type": "string"
+          },
+          "m": {
+            "default": 420000.0,
+            "description": "Mass m of the orbiting body, in kg (default: about the ISS).",
+            "maximum": 1e+32,
+            "minimum": 0.001,
+            "title": "M",
+            "type": "number"
+          },
+          "r": {
+            "default": 6791000.0,
+            "description": "Orbit radius r from the centre, in m (default: about 420 km up).",
+            "exclusiveMinimum": 0.0,
+            "maximum": 10000000000000.0,
+            "title": "R",
+            "type": "number"
+          },
+          "r_new": {
+            "default": 42164000.0,
+            "description": "A second orbit radius for the energy needed to change orbit (HL), in m (default: geostationary).",
+            "exclusiveMinimum": 0.0,
+            "maximum": 10000000000000.0,
+            "title": "R New",
+            "type": "number"
+          },
+          "radius": {
+            "default": 6371000.0,
+            "description": "Radius R of the central body (default: the Earth), in m.",
+            "maximum": 10000000000.0,
+            "minimum": 1.0,
+            "title": "Radius",
+            "type": "number"
+          }
+        },
+        "title": "CircularOrbit",
+        "type": "object"
+      },
       "Collision1D": {
         "additionalProperties": false,
         "description": "Two bodies on a line; body 1 starts on the left (SL, IB A.2).",
@@ -2238,6 +2292,60 @@
         "title": "FieldComparison",
         "type": "object"
       },
+      "FieldOnLine": {
+        "additionalProperties": false,
+        "description": "Two bodies d apart: the resultant field along the line joining them (SL; V is HL).",
+        "properties": {
+          "d": {
+            "default": 384400000.0,
+            "description": "Distance d between the centres, in m.",
+            "exclusiveMinimum": 0.0,
+            "maximum": 10000000000000.0,
+            "title": "D",
+            "type": "number"
+          },
+          "kind": {
+            "const": "field_on_line",
+            "default": "field_on_line",
+            "title": "Kind",
+            "type": "string"
+          },
+          "m1": {
+            "default": 5.972e+24,
+            "description": "Mass M\u2081 of body 1 (default: the Earth), in kg.",
+            "maximum": 1e+32,
+            "minimum": 1000000000000000.0,
+            "title": "M1",
+            "type": "number"
+          },
+          "m2": {
+            "default": 7.346e+22,
+            "description": "Mass M\u2082 of body 2 (default: the Moon), in kg.",
+            "maximum": 1e+32,
+            "minimum": 1000000000000000.0,
+            "title": "M2",
+            "type": "number"
+          },
+          "r1": {
+            "default": 6371000.0,
+            "description": "Radius R\u2081 of body 1, in m.",
+            "maximum": 10000000000.0,
+            "minimum": 1.0,
+            "title": "R1",
+            "type": "number"
+          },
+          "r2": {
+            "default": 1737000.0,
+            "description": "Radius R\u2082 of body 2, in m.",
+            "maximum": 10000000000.0,
+            "minimum": 1.0,
+            "title": "R2",
+            "type": "number"
+          }
+        },
+        "title": "FieldOnLine",
+        "type": "object"
+      },
       "FinalStats": {
         "additionalProperties": false,
         "properties": {
@@ -2553,6 +2661,152 @@
           "metadata"
         ],
         "title": "FoundationsCollisionsResponse",
+        "type": "object"
+      },
+      "FoundationsGravityRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "save_experiment": {
+            "default": true,
+            "title": "Save Experiment",
+            "type": "boolean"
+          },
+          "setup": {
+            "discriminator": {
+              "mapping": {
+                "circular_orbit": "#/components/schemas/CircularOrbit",
+                "field_on_line": "#/components/schemas/FieldOnLine"
+              },
+              "propertyName": "kind"
+            },
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/CircularOrbit"
+              },
+              {
+                "$ref": "#/components/schemas/FieldOnLine"
+              }
+            ],
+            "title": "Setup"
+          }
+        },
+        "title": "FoundationsGravityRequest",
+        "type": "object"
+      },
+      "FoundationsGravityResponse": {
+        "additionalProperties": false,
+        "properties": {
+          "assumptions": {
+            "items": {
+              "$ref": "#/components/schemas/Assumption"
+            },
+            "title": "Assumptions",
+            "type": "array"
+          },
+          "checks": {
+            "items": {
+              "$ref": "#/components/schemas/ValidationCheck"
+            },
+            "title": "Checks",
+            "type": "array"
+          },
+          "line": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/LineOut"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "line_curves": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/LineCurves"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "metadata": {
+            "$ref": "#/components/schemas/RunMetadata"
+          },
+          "model": {
+            "$ref": "#/components/schemas/ModelInfo"
+          },
+          "notes": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Notes",
+            "type": "array"
+          },
+          "orbit": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/OrbitOut"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "orbit_curves": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/OrbitCurves"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "samples": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/simforge__foundations__physics__gravity__schemas__OrbitSamples"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "setup": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/CircularOrbit"
+              },
+              {
+                "$ref": "#/components/schemas/FieldOnLine"
+              }
+            ],
+            "title": "Setup"
+          },
+          "units": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "title": "Units",
+            "type": "object"
+          }
+        },
+        "required": [
+          "model",
+          "setup",
+          "units",
+          "assumptions",
+          "orbit",
+          "orbit_curves",
+          "samples",
+          "line",
+          "line_curves",
+          "checks",
+          "notes",
+          "metadata"
+        ],
+        "title": "FoundationsGravityResponse",
         "type": "object"
       },
       "Frames": {
@@ -3274,6 +3528,80 @@
           "text"
         ],
         "title": "KindCounts",
+        "type": "object"
+      },
+      "LineCurves": {
+        "additionalProperties": false,
+        "properties": {
+          "g": {
+            "description": "Resultant g, + towards body 2, in N/kg.",
+            "items": {
+              "type": "number"
+            },
+            "title": "G",
+            "type": "array"
+          },
+          "potential": {
+            "description": "V = \u2212GM\u2081/x \u2212 GM\u2082/(d \u2212 x), in J/kg.",
+            "items": {
+              "type": "number"
+            },
+            "title": "Potential",
+            "type": "array"
+          },
+          "x": {
+            "description": "Distance from body 1's centre, surface to surface, in m.",
+            "items": {
+              "type": "number"
+            },
+            "title": "X",
+            "type": "array"
+          }
+        },
+        "required": [
+          "x",
+          "g",
+          "potential"
+        ],
+        "title": "LineCurves",
+        "type": "object"
+      },
+      "LineOut": {
+        "additionalProperties": false,
+        "properties": {
+          "g_surface_1": {
+            "description": "Resultant g at body 1's surface (+ towards body 2).",
+            "title": "G Surface 1",
+            "type": "number"
+          },
+          "g_surface_2": {
+            "description": "Resultant g at body 2's surface (+ towards body 2).",
+            "title": "G Surface 2",
+            "type": "number"
+          },
+          "null_between_surfaces": {
+            "title": "Null Between Surfaces",
+            "type": "boolean"
+          },
+          "null_point": {
+            "description": "x\u2080 = d/(1 + \u221a(M\u2082/M\u2081)) from body 1's centre, in m.",
+            "title": "Null Point",
+            "type": "number"
+          },
+          "potential_at_null": {
+            "description": "V at the null point, in J/kg (HL).",
+            "title": "Potential At Null",
+            "type": "number"
+          }
+        },
+        "required": [
+          "null_point",
+          "null_between_surfaces",
+          "g_surface_1",
+          "g_surface_2",
+          "potential_at_null"
+        ],
+        "title": "LineOut",
         "type": "object"
       },
       "LineRequest": {
@@ -4932,6 +5260,51 @@
         "title": "NumericalResult",
         "type": "object"
       },
+      "OrbitCurves": {
+        "additionalProperties": false,
+        "properties": {
+          "g": {
+            "description": "GM/r\u00b2, in N/kg.",
+            "items": {
+              "type": "number"
+            },
+            "title": "G",
+            "type": "array"
+          },
+          "period": {
+            "description": "2\u03c0\u221a(r\u00b3/GM), in s.",
+            "items": {
+              "type": "number"
+            },
+            "title": "Period",
+            "type": "array"
+          },
+          "potential": {
+            "description": "\u2212GM/r, in J/kg.",
+            "items": {
+              "type": "number"
+            },
+            "title": "Potential",
+            "type": "array"
+          },
+          "r": {
+            "description": "Radii from R to beyond the larger orbit, in m.",
+            "items": {
+              "type": "number"
+            },
+            "title": "R",
+            "type": "array"
+          }
+        },
+        "required": [
+          "r",
+          "g",
+          "potential",
+          "period"
+        ],
+        "title": "OrbitCurves",
+        "type": "object"
+      },
       "OrbitElementsOut": {
         "additionalProperties": false,
         "properties": {
@@ -5022,134 +5395,127 @@
         "title": "OrbitElementsOut",
         "type": "object"
       },
-      "OrbitSamples": {
+      "OrbitOut": {
         "additionalProperties": false,
         "properties": {
-          "areal_velocity": {
-            "description": "\u00bd |r \u00d7 v|, in m\u00b2/s.",
-            "items": {
-              "type": "number"
-            },
-            "title": "Areal Velocity",
-            "type": "array"
+          "change_energy": {
+            "description": "E(r_new) \u2212 E(r) = (GMm/2)(1/r \u2212 1/r_new), in J (HL).",
+            "title": "Change Energy",
+            "type": "number"
+          },
+          "engine_e": {
+            "description": "4.3 engine: eccentricity when started at v = \u221a(GM/r).",
+            "title": "Engine E",
+            "type": "number"
+          },
+          "engine_period": {
+            "description": "4.3 engine: two-body period, in s.",
+            "title": "Engine Period",
+            "type": "number"
+          },
+          "escape_speed": {
+            "description": "\u221a(2GM/r) at the orbit, in m/s (HL).",
+            "title": "Escape Speed",
+            "type": "number"
+          },
+          "escape_speed_surface": {
+            "description": "\u221a(2GM/R) at the surface, in m/s (HL).",
+            "title": "Escape Speed Surface",
+            "type": "number"
+          },
+          "force": {
+            "description": "F = GMm/r\u00b2, in N.",
+            "title": "Force",
+            "type": "number"
+          },
+          "four_pi_sq_over_gm": {
+            "description": "4\u03c0\u00b2/(GM), in s\u00b2/m\u00b3.",
+            "title": "Four Pi Sq Over Gm",
+            "type": "number"
+          },
+          "g_orbit": {
+            "description": "g = GM/r\u00b2 at the orbit, in N/kg.",
+            "title": "G Orbit",
+            "type": "number"
+          },
+          "g_surface": {
+            "description": "g = GM/R\u00b2 at the surface, in N/kg.",
+            "title": "G Surface",
+            "type": "number"
           },
           "kinetic": {
-            "description": "\u00bd \u03bc_red |v|\u00b2, in J (\u03bc_red = m\u2081m\u2082/(m\u2081 + m\u2082)).",
-            "items": {
-              "type": "number"
-            },
+            "description": "Ek = GMm/(2r), in J.",
             "title": "Kinetic",
-            "type": "array"
+            "type": "number"
+          },
+          "launch_energy": {
+            "description": "E_orbit \u2212 Ep(surface): energy to put m into this orbit from rest on a non-rotating surface, in J (HL).",
+            "title": "Launch Energy",
+            "type": "number"
+          },
+          "mass_ratio": {
+            "description": "m/(M + m): how far from a point-mass-at-rest model.",
+            "title": "Mass Ratio",
+            "type": "number"
+          },
+          "period": {
+            "description": "T = 2\u03c0\u221a(r\u00b3/GM), in s.",
+            "title": "Period",
+            "type": "number"
           },
           "potential": {
-            "description": "\u2212G m\u2081 m\u2082 / r, in J.",
-            "items": {
-              "type": "number"
-            },
+            "description": "V = \u2212GM/r at the orbit, in J/kg (HL).",
             "title": "Potential",
-            "type": "array"
+            "type": "number"
           },
-          "r": {
-            "description": "Separation, in m.",
-            "items": {
-              "type": "number"
-            },
-            "title": "R",
-            "type": "array"
+          "potential_energy": {
+            "description": "Ep = \u2212GMm/r, in J (HL).",
+            "title": "Potential Energy",
+            "type": "number"
           },
-          "t": {
-            "items": {
-              "type": "number"
-            },
-            "title": "T",
-            "type": "array"
+          "speed": {
+            "description": "v = \u221a(GM/r), in m/s.",
+            "title": "Speed",
+            "type": "number"
           },
-          "total": {
-            "description": "Kinetic plus potential, in J.",
-            "items": {
-              "type": "number"
-            },
-            "title": "Total",
-            "type": "array"
+          "speed_new": {
+            "description": "Orbital speed at r_new, in m/s.",
+            "title": "Speed New",
+            "type": "number"
           },
-          "vx": {
-            "description": "Relative velocity, in m/s.",
-            "items": {
-              "type": "number"
-            },
-            "title": "Vx",
-            "type": "array"
+          "t2_over_r3": {
+            "description": "T\u00b2/r\u00b3, in s\u00b2/m\u00b3.",
+            "title": "T2 Over R3",
+            "type": "number"
           },
-          "vy": {
-            "items": {
-              "type": "number"
-            },
-            "title": "Vy",
-            "type": "array"
-          },
-          "x": {
-            "description": "Relative position x = x\u2082 \u2212 x\u2081, in m.",
-            "items": {
-              "type": "number"
-            },
-            "title": "X",
-            "type": "array"
-          },
-          "x1": {
-            "description": "Body 1 about the barycentre, in m.",
-            "items": {
-              "type": "number"
-            },
-            "title": "X1",
-            "type": "array"
-          },
-          "x2": {
-            "description": "Body 2 about the barycentre, in m.",
-            "items": {
-              "type": "number"
-            },
-            "title": "X2",
-            "type": "array"
-          },
-          "y": {
-            "items": {
-              "type": "number"
-            },
-            "title": "Y",
-            "type": "array"
-          },
-          "y1": {
-            "items": {
-              "type": "number"
-            },
-            "title": "Y1",
-            "type": "array"
-          },
-          "y2": {
-            "items": {
-              "type": "number"
-            },
-            "title": "Y2",
-            "type": "array"
+          "total_energy": {
+            "description": "E = \u2212GMm/(2r), in J (HL).",
+            "title": "Total Energy",
+            "type": "number"
           }
         },
         "required": [
-          "t",
-          "x1",
-          "y1",
-          "x2",
-          "y2",
-          "x",
-          "y",
-          "vx",
-          "vy",
-          "r",
-          "kinetic",
+          "g_surface",
+          "g_orbit",
+          "force",
+          "speed",
+          "period",
+          "t2_over_r3",
+          "four_pi_sq_over_gm",
           "potential",
-          "total",
-          "areal_velocity"
+          "kinetic",
+          "potential_energy",
+          "total_energy",
+          "escape_speed",
+          "escape_speed_surface",
+          "launch_energy",
+          "change_energy",
+          "speed_new",
+          "engine_e",
+          "engine_period",
+          "mass_ratio"
         ],
-        "title": "OrbitSamples",
+        "title": "OrbitOut",
         "type": "object"
       },
       "OrderFitResult": {
@@ -7476,6 +7842,9 @@
               },
               {
                 "$ref": "#/components/schemas/FoundationsCollisionsResponse"
+              },
+              {
+                "$ref": "#/components/schemas/FoundationsGravityResponse"
               }
             ],
             "title": "Response"
@@ -9798,7 +10167,7 @@
             "type": "number"
           },
           "samples": {
-            "$ref": "#/components/schemas/OrbitSamples"
+            "$ref": "#/components/schemas/simforge__physics__orbits__schemas__OrbitSamples"
           },
           "third_law_period": {
             "description": "2\u03c0\u221a(a\u00b3/\u03bc), in s: how the period is computed (exact by construction).",
@@ -10008,6 +10377,187 @@
           "y"
         ],
         "title": "XYSeries",
+        "type": "object"
+      },
+      "simforge__foundations__physics__gravity__schemas__OrbitSamples": {
+        "additionalProperties": false,
+        "properties": {
+          "t": {
+            "items": {
+              "type": "number"
+            },
+            "title": "T",
+            "type": "array"
+          },
+          "x1": {
+            "description": "Central body about the barycentre, in m.",
+            "items": {
+              "type": "number"
+            },
+            "title": "X1",
+            "type": "array"
+          },
+          "x2": {
+            "description": "Orbiting body about the barycentre, in m.",
+            "items": {
+              "type": "number"
+            },
+            "title": "X2",
+            "type": "array"
+          },
+          "y1": {
+            "items": {
+              "type": "number"
+            },
+            "title": "Y1",
+            "type": "array"
+          },
+          "y2": {
+            "items": {
+              "type": "number"
+            },
+            "title": "Y2",
+            "type": "array"
+          }
+        },
+        "required": [
+          "t",
+          "x1",
+          "y1",
+          "x2",
+          "y2"
+        ],
+        "title": "OrbitSamples",
+        "type": "object"
+      },
+      "simforge__physics__orbits__schemas__OrbitSamples": {
+        "additionalProperties": false,
+        "properties": {
+          "areal_velocity": {
+            "description": "\u00bd |r \u00d7 v|, in m\u00b2/s.",
+            "items": {
+              "type": "number"
+            },
+            "title": "Areal Velocity",
+            "type": "array"
+          },
+          "kinetic": {
+            "description": "\u00bd \u03bc_red |v|\u00b2, in J (\u03bc_red = m\u2081m\u2082/(m\u2081 + m\u2082)).",
+            "items": {
+              "type": "number"
+            },
+            "title": "Kinetic",
+            "type": "array"
+          },
+          "potential": {
+            "description": "\u2212G m\u2081 m\u2082 / r, in J.",
+            "items": {
+              "type": "number"
+            },
+            "title": "Potential",
+            "type": "array"
+          },
+          "r": {
+            "description": "Separation, in m.",
+            "items": {
+              "type": "number"
+            },
+            "title": "R",
+            "type": "array"
+          },
+          "t": {
+            "items": {
+              "type": "number"
+            },
+            "title": "T",
+            "type": "array"
+          },
+          "total": {
+            "description": "Kinetic plus potential, in J.",
+            "items": {
+              "type": "number"
+            },
+            "title": "Total",
+            "type": "array"
+          },
+          "vx": {
+            "description": "Relative velocity, in m/s.",
+            "items": {
+              "type": "number"
+            },
+            "title": "Vx",
+            "type": "array"
+          },
+          "vy": {
+            "items": {
+              "type": "number"
+            },
+            "title": "Vy",
+            "type": "array"
+          },
+          "x": {
+            "description": "Relative position x = x\u2082 \u2212 x\u2081, in m.",
+            "items": {
+              "type": "number"
+            },
+            "title": "X",
+            "type": "array"
+          },
+          "x1": {
+            "description": "Body 1 about the barycentre, in m.",
+            "items": {
+              "type": "number"
+            },
+            "title": "X1",
+            "type": "array"
+          },
+          "x2": {
+            "description": "Body 2 about the barycentre, in m.",
+            "items": {
+              "type": "number"
+            },
+            "title": "X2",
+            "type": "array"
+          },
+          "y": {
+            "items": {
+              "type": "number"
+            },
+            "title": "Y",
+            "type": "array"
+          },
+          "y1": {
+            "items": {
+              "type": "number"
+            },
+            "title": "Y1",
+            "type": "array"
+          },
+          "y2": {
+            "items": {
+              "type": "number"
+            },
+            "title": "Y2",
+            "type": "array"
+          }
+        },
+        "required": [
+          "t",
+          "x1",
+          "y1",
+          "x2",
+          "y2",
+          "x",
+          "y",
+          "vx",
+          "vy",
+          "r",
+          "kinetic",
+          "potential",
+          "total",
+          "areal_velocity"
+        ],
+        "title": "OrbitSamples",
         "type": "object"
       }
     }
@@ -10989,6 +11539,94 @@
           }
         },
         "summary": "Simulate Foundations Collisions",
+        "tags": [
+          "foundations"
+        ]
+      }
+    },
+    "/api/v1/foundations/physics/gravity/info": {
+      "get": {
+        "operationId": "foundations_gravity_info_api_v1_foundations_physics_gravity_info_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ModelInfo"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Foundations Gravity Info",
+        "tags": [
+          "foundations"
+        ]
+      }
+    },
+    "/api/v1/foundations/physics/gravity/presets": {
+      "get": {
+        "operationId": "foundations_gravity_presets_api_v1_foundations_physics_gravity_presets_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "additionalProperties": true,
+                    "type": "object"
+                  },
+                  "title": "Response Foundations Gravity Presets Api V1 Foundations Physics Gravity Presets Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Foundations Gravity Presets",
+        "tags": [
+          "foundations"
+        ]
+      }
+    },
+    "/api/v1/foundations/physics/gravity/simulate": {
+      "post": {
+        "operationId": "simulate_foundations_gravity_api_v1_foundations_physics_gravity_simulate_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/FoundationsGravityRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FoundationsGravityResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Simulate Foundations Gravity",
         "tags": [
           "foundations"
         ]
