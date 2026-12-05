@@ -34,6 +34,17 @@ from simforge.foundations.physics.gravity.schemas import (
     OrbitOut,
 )
 from simforge.foundations.physics.gravity.schemas import OrbitSamples as GravitySamples
+from simforge.foundations.physics.kinematics import model as kinematics
+from simforge.foundations.physics.kinematics.schemas import PRESET_NOTES as KINEMATICS_NOTES
+from simforge.foundations.physics.kinematics.schemas import PRESETS as KINEMATICS_PRESETS
+from simforge.foundations.physics.kinematics.schemas import (
+    FoundationsKinematicsRequest,
+    FoundationsKinematicsResponse,
+    ProjectileCurves,
+    ProjectileOut,
+)
+from simforge.foundations.physics.kinematics.schemas import LineCurves as KinLineCurves
+from simforge.foundations.physics.kinematics.schemas import LineOut as KinLineOut
 from simforge.foundations.physics.shm import model as shm
 from simforge.foundations.physics.shm.schemas import PRESET_NOTES as SHM_NOTES
 from simforge.foundations.physics.shm.schemas import PRESETS as SHM_PRESETS
@@ -283,3 +294,85 @@ async def simulate_foundations_shm(
     request: FoundationsShmRequest, repo: Repository
 ) -> FoundationsShmResponse:
     return await execute(SHM, request, repo, save=request.save_experiment)
+
+
+def _kinematics_response(
+    request: FoundationsKinematicsRequest,
+    r: kinematics.KinematicsComputation,
+    metadata: RunMetadata,
+) -> FoundationsKinematicsResponse:
+    return FoundationsKinematicsResponse(
+        model=kinematics.MODEL_INFO,
+        setup=request.setup,
+        units=kinematics.UNITS,
+        assumptions=kinematics.ASSUMPTIONS,
+        line=None if r.line is None else KinLineOut(**r.line),
+        line_curves=None if r.line_curves is None else KinLineCurves(**r.line_curves),
+        projectile=None if r.projectile is None else ProjectileOut(**r.projectile),
+        projectile_curves=None
+        if r.projectile_curves is None
+        else ProjectileCurves(**r.projectile_curves),
+        checks=r.checks,
+        notes=r.notes,
+        metadata=metadata,
+    )
+
+
+def _kinematics_tolerances(inputs: dict[str, Any], summary: dict[str, Any]) -> dict[str, Tolerance]:
+    # +, −, ×, ÷ and one square root are correctly rounded, so a line or vacuum projectile run
+    # replays bit for bit; the drag range uses exp and a root-finder (libm may differ in the last
+    # bit between machines, as decision 33): 1e-12 relative for every number.
+    reason = "Rounding only; exp in the drag path can differ in the last bit between machines."
+    rules = dict.fromkeys(
+        [k for k in summary if k != "kind"], Tolerance(relative=1e-12, absolute=0.0, reason=reason)
+    )
+    rules["kind"] = Tolerance(relative=0.0, absolute=0.0, reason="A label: compared exactly.")
+    # A displacement can be exactly 0 (back where it started): an absolute floor of 1e-12 m.
+    for k in ("s_end", "area_under_vt"):
+        if k in rules:
+            rules[k] = Tolerance(relative=1e-12, absolute=1e-12, reason=reason)
+    return rules
+
+
+def _kinematics_headline(s: dict[str, Any]) -> str:
+    if s["kind"] == "line":
+        return f"line: v {fmt.sig(s['v_end'])} m/s, s {fmt.sig(s['s_end'])} m at the end"
+    return (
+        f"projectile: range {fmt.sig(s['range'])} m, flight {fmt.sig(s['time_of_flight'])} s, "
+        f"height {fmt.sig(s['max_height'])} m"
+    )
+
+
+KINEMATICS = ModelEntry(
+    info=kinematics.MODEL_INFO,
+    request_type=FoundationsKinematicsRequest,
+    compute=kinematics.run,
+    inputs=lambda req, _: req.model_dump(exclude={"save_experiment"}),
+    summary=lambda r: r.summary,
+    respond=_kinematics_response,
+    elapsed_ms=lambda r: r.elapsed_ms,
+    rebuild=lambda inputs, _: FoundationsKinematicsRequest.model_validate(
+        {**inputs, "save_experiment": False}
+    ),
+    tolerances=_kinematics_tolerances,
+    headline=_kinematics_headline,
+)
+
+
+@router.get("/kinematics/info")
+def foundations_kinematics_info() -> ModelInfo:
+    return kinematics.MODEL_INFO
+
+
+@router.get("/kinematics/presets")
+def foundations_kinematics_presets() -> list[dict[str, Any]]:
+    return [
+        {"id": k, "note": KINEMATICS_NOTES[k], "request": v} for k, v in KINEMATICS_PRESETS.items()
+    ]
+
+
+@router.post("/kinematics/simulate")
+async def simulate_foundations_kinematics(
+    request: FoundationsKinematicsRequest, repo: Repository
+) -> FoundationsKinematicsResponse:
+    return await execute(KINEMATICS, request, repo, save=request.save_experiment)
