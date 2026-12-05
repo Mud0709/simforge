@@ -196,6 +196,7 @@ def test_large_angle_is_noted() -> None:
         ({"kind": "spring", "x0": float("nan")}, "x0"),
         ({"kind": "spring", "phi": 4.0}, "phi"),
         ({"kind": "pendulum", "theta0_deg": 0.0}, "theta0_deg"),
+        ({"kind": "pendulum", "theta0_deg": 5e-324}, "theta0_deg"),
         ({"kind": "pendulum", "theta0_deg": 95.0}, "theta0_deg"),
         ({"kind": "pendulum", "length": float("inf")}, "length"),
     ],

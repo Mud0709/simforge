@@ -6841,8 +6841,8 @@
           "theta0_deg": {
             "default": 10.0,
             "description": "Angular amplitude \u03b8\u2080, in degrees (the SHM model needs it small).",
-            "exclusiveMinimum": 0.0,
             "maximum": 90.0,
+            "minimum": 0.01,
             "title": "Theta0 Deg",
             "type": "number"
           }

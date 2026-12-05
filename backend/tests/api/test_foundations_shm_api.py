@@ -49,6 +49,7 @@ def test_spring_and_pendulum_by_hand(client: TestClient) -> None:
         ({"setup": {"kind": "spring", "k": "NaN"}}, "k"),
         ({"setup": {"kind": "spring", "m": "Infinity"}}, "m"),
         ({"setup": {"kind": "pendulum", "theta0_deg": 120}}, "theta0_deg"),
+        ({"setup": {"kind": "pendulum", "theta0_deg": 1e-300}}, "theta0_deg"),
         ({"setup": {"kind": "spring", "extra": 1}}, "extra"),
         ({"setup": {"kind": "rocket"}}, "kind"),
     ],

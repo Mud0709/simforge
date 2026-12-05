@@ -51,7 +51,7 @@ class PendulumSHM(StrictModel):
     )
     theta0_deg: float = Field(
         default=10.0,
-        gt=0.0,
+        ge=0.01,
         le=90.0,
         description="Angular amplitude θ₀, in degrees (the SHM model needs it small).",
     )

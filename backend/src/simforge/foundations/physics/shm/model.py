@@ -129,6 +129,8 @@ def nonlinear_quarter_period(length: float, g: float, theta0: float) -> float:
         atol=PENDULUM_RTOL * theta0,
         events=at_bottom,
     )
+    if not sol.success or len(sol.t_events[0]) == 0:
+        raise RuntimeError(f"the pendulum integration did not reach the bottom: {sol.message}")
     return float(sol.t_events[0][0])
 
 

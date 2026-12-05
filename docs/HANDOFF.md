@@ -40,7 +40,7 @@ Known red: none. The Next.js security notice still stops the first `next build` 
   - Frontend `/foundations/physics/shm` (x, v, a against t; a against x; v against x; energies;
     the 2.3 `OscillatorScene`), SL/HL/beyond-IB badges, 1.6 wiring, Vitest and Playwright specs,
     two stored-fields cases; the Physics page lists three modules.
-  - Tests: 56 model tests (50-digit `decimal`, SciPy `ellipk`, tabulated factors), 9 API tests.
+  - Tests: 57 model tests (50-digit `decimal`, SciPy `ellipk`, tabulated factors), 10 API tests.
   - Docs: SV section, learning guide Part F3, brief `A-P5`, ARCHITECTURE (decision 34 and
     endpoints), README, ROADMAP row P5 ✅ (Track A table only), `IB_FOUNDATIONS.md` P5 status.
 - **Earlier today:** P3 (PR #48) and P9 (PR #51), both open as drafts, CI green.

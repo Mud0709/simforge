@@ -87,7 +87,9 @@ function ChartsView({ result: r }: Props) {
       <OscillatorScene key={r.metadata.run_id} t={c.t} x={c.x_engine} xExact={c.x} cycles={2} />
       <p className="note">
         Two periods. Solid: the roadmap 2.3 oscillator engine (numerical); hollow: x₀ sin(ωt + φ).
-        {r.setup.kind === "pendulum" ? " For the pendulum, x is the distance along the arc." : ""}
+        {r.setup.kind === "pendulum"
+          ? " For the pendulum, x is the distance along the arc, and the spring only stands in for the swing."
+          : ""}
       </p>
     </>
   );
@@ -145,7 +147,7 @@ export function FoundationsShmSummary({ result: r }: Props) {
     [
       pendulum ? "Amplitude x₀ = lθ₀ (along the arc)" : "Amplitude x₀",
       f(s.amplitude, "m"),
-      "input",
+      pendulum ? FORMULA : "input",
       SL,
     ],
     ["Largest acceleration ω²x₀", f(s.max_acceleration, "m/s²"), FORMULA, SL],
