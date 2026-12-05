@@ -2024,6 +2024,103 @@ test catches it?
 
 ---
 
+## Part 18 — IB Foundations: market equilibrium and elasticity
+
+Open `/foundations/economy/market` and press Run with the defaults. Demand is `Qd = 1000 − 50P`,
+supply is `Qs = −200 + 100P`, and demand then shifts right by 300 units. The equilibrium moves
+from P* = 8, Q* = 600 to P* = 10, Q* = 800. This Part is the first **IB Foundations** chapter of
+this guide: it follows IB Economics 2.1-2.3 (demand, supply, equilibrium, surplus) and 2.5-2.6
+(PED, YED, PES). Model: `economy.foundations.market` v1.0.0. The straight-line equations are a
+SimForge modelling choice that makes every number exact; in an IB answer you usually reason
+with a diagram, and the guide's own rules on which calculations are required come first.
+
+### 18.1 Where the curves cross **[IB Econ 2.3]**
+Demand slopes down (a higher price, fewer buyers); supply slopes up (a higher price, more
+sellers). At most prices the two quantities differ. **Equilibrium** is the one price where they
+agree: set `a − bP = c + dP` and solve, `P* = (a − c)/(b + d)`, then
+`Q* = (ad + bc)/(b + d)`. For the defaults before the shift: `(1000 + 200)/150 = 8`, and
+`1000 − 50 × 8 = 600`. The code does exactly this:
+
+<!-- src: backend/src/simforge/foundations/economy/market/core.py:30-34 -->
+```python
+def equilibrium(a: Num, b: Num, c: Num, d: Num) -> tuple[Num, Num]:
+    """(P*, Q*) where the two straight lines cross: a - bP = c + dP."""
+    p = (a - c) / (b + d)
+    q = (a * d + b * c) / (b + d)
+    return p, q
+```
+
+A **shift** changes `a` or `c`: "demand shifts right by 300" means 300 more units are wanted at
+*every* price, so `a` becomes 1300. That is different from a **movement along** the curve, which
+is a change of price with `a` fixed.
+
+**Checkpoint.** Supply shifts right (lower costs). Without calculating, what happens to P* and
+Q*? Now check: `P* = (a − c)/(b + d)` has `c` with a minus sign.
+
+### 18.2 Shortage and surplus **[IB Econ 2.3]**
+Set "Examine a price above equilibrium by" to −4, so P = 6. Then `Qd = 1300 − 300 = 1000` and
+`Qs = −200 + 600 = 400`: a **shortage** of 600. Only 400 units change hands, because sellers
+cannot sell what they do not make; the lab calls this the **short side** of the market. A price
+above P* gives a **surplus** instead. In a real market the shortage pushes the price up and the
+surplus pushes it down: the lab compares the two states and does not model that path
+(comparative statics).
+
+### 18.3 Consumer and producer surplus **[IB Econ 2.3, HL]**
+Consumer surplus is the area under demand and above the price: buyers who would have paid more
+than P* keep the difference. On a straight line it is a triangle,
+`CS = ½ × (a/b − P*) × Q*`: after the shift, `½ × (26 − 10) × 800 = 6400`. Producer surplus is
+the area above supply and below P*: `½ × (10 − 2) × 800 = 3200`, where 2 is the price at which
+supply starts (`−c/d`). When `c > 0` supply starts at P = 0 and the shape is a trapezium; the
+lab then treats the first c units as costing nothing to make, and says so.
+
+### 18.4 PED and why the IB formula has a direction **[IB Econ 2.5]**
+`PED = %ΔQd / %ΔP`. With the defaults, the price rises 10 % from 10 to 11, quantity falls from
+800 to 750 (−6.25 %), so PED = −0.625: **inelastic**. Now go back from 11 to 10: quantity rises
+50/750 = 6.67 % while the price falls 9.09 %, so PED = −0.733. Same two points, two answers. The
+IB formula measures each change from where you *start*, so the answer depends on the direction.
+The lab shows both, plus the **midpoint** form (changes measured from the averages, the same in
+both directions), which is an extension, not IB.
+
+A surprise **[HL]**: measured from P₀, the IB formula on a straight line gives *exactly*
+`−bP₀/Q₀`, however large the change. Proof: `ΔQ = −bΔP`, so
+`(ΔQ/Q₀)/(ΔP/P₀) = −bP₀/Q₀`. The slope `b` is the same everywhere, but `P/Q` grows as you move
+up the line, so **PED changes along a straight-line demand curve**. Near the top it is elastic,
+near the bottom inelastic, and exactly in the middle, at `P = a/(2b)`, it is −1.
+
+### 18.5 PED and total revenue **[IB Econ 2.5]**
+Total revenue is `TR = P × Q`. After the 10 % rise, TR goes from 8000 to 8250: revenue rose
+because demand is inelastic (quantity fell by a smaller percentage than price rose). Algebra
+makes this exact: `TR₁ − TR₀ = (P₁ − P₀)(a − b(P₀ + P₁))`. The second bracket is positive exactly
+when the midpoint |PED| is below 1. So a price rise raises revenue when demand is inelastic and
+lowers it when demand is elastic, and revenue is largest at the unit-elastic price
+`a/(2b) = 13`, where it is `a²/(4b) = 8450`. The second chart draws TR along the demand curve:
+a hill with its top at 13.
+
+### 18.6 YED and PES **[IB Econ 2.5-2.6]**
+**YED** = `%ΔQd / %ΔY`. The lab assumes each extra unit of income adds `h` units of demand at
+every price. With Y = 2000, h = 0.15 and a 10 % rise in income, demand rises by 30 units on 800,
+so YED = 3.75 % / 10 % = 0.375: a **normal good, a necessity** (0 to 1). A negative h gives an
+**inferior good** (YED < 0); YED above 1 is a **luxury**. **PES** = `%ΔQs / %ΔP`: at P = 10, a
+10 % rise moves Qs from 800 to 900, so PES = 12.5 % / 10 % = 1.25, elastic.
+
+### 18.7 How we know the numbers are right
+Every formula uses only + − × ÷, so the same code runs on exact fractions in the tests
+(`backend/tests/foundations/economy/test_market_core.py`), where the identities above hold with
+no rounding at all, over 2000 random markets. Independent methods check the rest: SciPy's Brent
+maximiser finds the top of the revenue hill, and numerical integration finds the surplus areas.
+Each run shows three checks (the market clears, the IB PED equals the slope form, revenue moves as
+PED says). These are **model identities**: they prove the code follows the model, not that real
+markets have straight-line curves (`docs/IB_FOUNDATIONS.md`, "Model identities").
+
+### 18.8 Exercises (no solutions)
+1. Demand and supply both shift right by 200. Predict P* and Q*, then run it. Find settings where
+   the price rises, falls, and stays the same.
+2. Find a price change that leaves total revenue (almost) unchanged. Where is it on the line?
+3. Explain in two sentences why a firm facing elastic demand loses revenue by raising its price.
+4. **[HL]** Show that consumer surplus is `Q*²/(2b)`, and check it with the lab's numbers.
+5. Set `h` so that the good is a luxury at the default price. What happens to YED if you raise
+   the examined price, and why?
+
 ## Appendix — Symbol table
 
 | Symbol | Meaning | Units | Code name |

@@ -892,6 +892,100 @@
         "title": "DateSummary",
         "type": "object"
       },
+      "DemandElasticity": {
+        "additionalProperties": false,
+        "description": "PED and total revenue for a price change from P0 to P1 = P0 (1 + r), on new demand.",
+        "properties": {
+          "band": {
+            "description": "From |PED| at P0; 'unit elastic' only when exactly 1.",
+            "enum": [
+              "elastic",
+              "unit elastic",
+              "inelastic"
+            ],
+            "title": "Band",
+            "type": "string"
+          },
+          "max_revenue": {
+            "description": "a^2/(4b).",
+            "title": "Max Revenue",
+            "type": "number"
+          },
+          "ped_ib": {
+            "description": "%dQd / %dP from P0 (the IB formula).",
+            "title": "Ped Ib",
+            "type": "number"
+          },
+          "ped_ib_reverse": {
+            "description": "The same formula from P1 back to P0.",
+            "title": "Ped Ib Reverse",
+            "type": "number"
+          },
+          "ped_midpoint": {
+            "description": "Changes measured from the averages (extension).",
+            "title": "Ped Midpoint",
+            "type": "number"
+          },
+          "ped_point": {
+            "description": "-bP0/Q0, the slope form at P0 (extension).",
+            "title": "Ped Point",
+            "type": "number"
+          },
+          "price_after": {
+            "title": "Price After",
+            "type": "number"
+          },
+          "price_before": {
+            "title": "Price Before",
+            "type": "number"
+          },
+          "quantity_after": {
+            "title": "Quantity After",
+            "type": "number"
+          },
+          "quantity_before": {
+            "title": "Quantity Before",
+            "type": "number"
+          },
+          "revenue_after": {
+            "description": "P1 x Qd(P1).",
+            "title": "Revenue After",
+            "type": "number"
+          },
+          "revenue_before": {
+            "description": "P0 x Qd(P0).",
+            "title": "Revenue Before",
+            "type": "number"
+          },
+          "revenue_change": {
+            "title": "Revenue Change",
+            "type": "number"
+          },
+          "unit_elastic_price": {
+            "description": "a/(2b): |PED| = 1 and revenue is largest.",
+            "title": "Unit Elastic Price",
+            "type": "number"
+          }
+        },
+        "required": [
+          "price_before",
+          "price_after",
+          "quantity_before",
+          "quantity_after",
+          "ped_ib",
+          "ped_ib_reverse",
+          "ped_midpoint",
+          "ped_point",
+          "band",
+          "revenue_before",
+          "revenue_after",
+          "revenue_change",
+          "unit_elastic_price",
+          "max_revenue"
+        ],
+        "title": "DemandElasticity",
+        "type": "object"
+      },
       "Disc": {
         "additionalProperties": false,
         "properties": {
@@ -2426,6 +2520,53 @@
         "title": "ImpulseSummary",
         "type": "object"
       },
+      "IncomeElasticity": {
+        "additionalProperties": false,
+        "description": "YED at the examined price for an income change from Y to Y (1 + s).",
+        "properties": {
+          "band": {
+            "enum": [
+              "inferior",
+              "necessity",
+              "luxury",
+              "no income effect"
+            ],
+            "title": "Band",
+            "type": "string"
+          },
+          "income_after": {
+            "title": "Income After",
+            "type": "number"
+          },
+          "income_before": {
+            "title": "Income Before",
+            "type": "number"
+          },
+          "quantity_after": {
+            "title": "Quantity After",
+            "type": "number"
+          },
+          "quantity_before": {
+            "title": "Quantity Before",
+            "type": "number"
+          },
+          "yed": {
+            "description": "%dQd / %dY from Y (the IB formula).",
+            "title": "Yed",
+            "type": "number"
+          }
+        },
+        "required": [
+          "income_before",
+          "income_after",
+          "quantity_before",
+          "quantity_after",
+          "yed",
+          "band"
+        ],
+        "title": "IncomeElasticity",
+        "type": "object"
+      },
       "IntegratorRun": {
         "additionalProperties": false,
         "properties": {
@@ -3173,6 +3314,575 @@
           "replay_needs_file"
         ],
         "title": "LoggedRun",
+        "type": "object"
+      },
+      "MarketDiagram": {
+        "additionalProperties": false,
+        "description": "The four curves and total revenue on one price grid, for drawing (quantities >= 0).",
+        "properties": {
+          "demand_after": {
+            "items": {
+              "type": "number"
+            },
+            "title": "Demand After",
+            "type": "array"
+          },
+          "demand_before": {
+            "items": {
+              "type": "number"
+            },
+            "title": "Demand Before",
+            "type": "array"
+          },
+          "price": {
+            "items": {
+              "type": "number"
+            },
+            "title": "Price",
+            "type": "array"
+          },
+          "revenue_after": {
+            "description": "P x Qd(P) on the demand curve after shifts.",
+            "items": {
+              "type": "number"
+            },
+            "title": "Revenue After",
+            "type": "array"
+          },
+          "supply_after": {
+            "items": {
+              "type": "number"
+            },
+            "title": "Supply After",
+            "type": "array"
+          },
+          "supply_before": {
+            "items": {
+              "type": "number"
+            },
+            "title": "Supply Before",
+            "type": "array"
+          }
+        },
+        "required": [
+          "price",
+          "demand_before",
+          "supply_before",
+          "demand_after",
+          "supply_after",
+          "revenue_after"
+        ],
+        "title": "MarketDiagram",
+        "type": "object"
+      },
+      "MarketInputs": {
+        "additionalProperties": false,
+        "description": "Every input that determines the numbers (what is stored and replayed).",
+        "properties": {
+          "demand_intercept": {
+            "default": 1000.0,
+            "description": "a in Qd = a - bP: the quantity demanded at a price of 0.",
+            "maximum": 1000000.0,
+            "minimum": 0.001,
+            "title": "Demand Intercept",
+            "type": "number"
+          },
+          "demand_shift": {
+            "default": 300.0,
+            "description": "Moves demand right (positive) or left (negative) by this many units at every price, for example after a change in tastes or in the price of a substitute.",
+            "maximum": 1000000.0,
+            "minimum": -1000000.0,
+            "title": "Demand Shift",
+            "type": "number"
+          },
+          "demand_slope": {
+            "default": 50.0,
+            "description": "b in Qd = a - bP: how many fewer units are demanded per unit rise in price.",
+            "maximum": 1000.0,
+            "minimum": 0.001,
+            "title": "Demand Slope",
+            "type": "number"
+          },
+          "income": {
+            "default": 2000.0,
+            "description": "Average consumer income Y at the start.",
+            "maximum": 1000000.0,
+            "minimum": 1.0,
+            "title": "Income",
+            "type": "number"
+          },
+          "income_change_pct": {
+            "default": 10.0,
+            "description": "The income change used for YED, in percent.",
+            "maximum": 100.0,
+            "minimum": -50.0,
+            "title": "Income Change Pct",
+            "type": "number"
+          },
+          "income_effect": {
+            "default": 0.15,
+            "description": "h: extra units demanded (at every price) per unit rise in income; negative for an inferior good.",
+            "maximum": 1000.0,
+            "minimum": -1000.0,
+            "title": "Income Effect",
+            "type": "number"
+          },
+          "price_change_pct": {
+            "default": 10.0,
+            "description": "The price change used for PED, PES and total revenue, in percent.",
+            "maximum": 100.0,
+            "minimum": -50.0,
+            "title": "Price Change Pct",
+            "type": "number"
+          },
+          "price_gap": {
+            "default": 0.0,
+            "description": "The price examined, as a distance from the new equilibrium price: above 0 gives a surplus, below 0 a shortage. Elasticities are measured from this price.",
+            "maximum": 1000000000.0,
+            "minimum": -1000000000.0,
+            "title": "Price Gap",
+            "type": "number"
+          },
+          "supply_intercept": {
+            "default": -200.0,
+            "description": "c in Qs = c + dP: negative means nothing is supplied until the price reaches -c/d.",
+            "maximum": 1000000.0,
+            "minimum": -1000000.0,
+            "title": "Supply Intercept",
+            "type": "number"
+          },
+          "supply_shift": {
+            "default": 0.0,
+            "description": "Moves supply right (positive) or left (negative) by this many units at every price, for example after a fall or rise in costs of production.",
+            "maximum": 1000000.0,
+            "minimum": -1000000.0,
+            "title": "Supply Shift",
+            "type": "number"
+          },
+          "supply_slope": {
+            "default": 100.0,
+            "description": "d in Qs = c + dP: how many more units are supplied per unit rise in price.",
+            "maximum": 1000.0,
+            "minimum": 0.001,
+            "title": "Supply Slope",
+            "type": "number"
+          }
+        },
+        "title": "MarketInputs",
+        "type": "object"
+      },
+      "MarketRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "demand_intercept": {
+            "default": 1000.0,
+            "description": "a in Qd = a - bP: the quantity demanded at a price of 0.",
+            "maximum": 1000000.0,
+            "minimum": 0.001,
+            "title": "Demand Intercept",
+            "type": "number"
+          },
+          "demand_shift": {
+            "default": 300.0,
+            "description": "Moves demand right (positive) or left (negative) by this many units at every price, for example after a change in tastes or in the price of a substitute.",
+            "maximum": 1000000.0,
+            "minimum": -1000000.0,
+            "title": "Demand Shift",
+            "type": "number"
+          },
+          "demand_slope": {
+            "default": 50.0,
+            "description": "b in Qd = a - bP: how many fewer units are demanded per unit rise in price.",
+            "maximum": 1000.0,
+            "minimum": 0.001,
+            "title": "Demand Slope",
+            "type": "number"
+          },
+          "income": {
+            "default": 2000.0,
+            "description": "Average consumer income Y at the start.",
+            "maximum": 1000000.0,
+            "minimum": 1.0,
+            "title": "Income",
+            "type": "number"
+          },
+          "income_change_pct": {
+            "default": 10.0,
+            "description": "The income change used for YED, in percent.",
+            "maximum": 100.0,
+            "minimum": -50.0,
+            "title": "Income Change Pct",
+            "type": "number"
+          },
+          "income_effect": {
+            "default": 0.15,
+            "description": "h: extra units demanded (at every price) per unit rise in income; negative for an inferior good.",
+            "maximum": 1000.0,
+            "minimum": -1000.0,
+            "title": "Income Effect",
+            "type": "number"
+          },
+          "price_change_pct": {
+            "default": 10.0,
+            "description": "The price change used for PED, PES and total revenue, in percent.",
+            "maximum": 100.0,
+            "minimum": -50.0,
+            "title": "Price Change Pct",
+            "type": "number"
+          },
+          "price_gap": {
+            "default": 0.0,
+            "description": "The price examined, as a distance from the new equilibrium price: above 0 gives a surplus, below 0 a shortage. Elasticities are measured from this price.",
+            "maximum": 1000000000.0,
+            "minimum": -1000000000.0,
+            "title": "Price Gap",
+            "type": "number"
+          },
+          "save_experiment": {
+            "default": true,
+            "title": "Save Experiment",
+            "type": "boolean"
+          },
+          "supply_intercept": {
+            "default": -200.0,
+            "description": "c in Qs = c + dP: negative means nothing is supplied until the price reaches -c/d.",
+            "maximum": 1000000.0,
+            "minimum": -1000000.0,
+            "title": "Supply Intercept",
+            "type": "number"
+          },
+          "supply_shift": {
+            "default": 0.0,
+            "description": "Moves supply right (positive) or left (negative) by this many units at every price, for example after a fall or rise in costs of production.",
+            "maximum": 1000000.0,
+            "minimum": -1000000.0,
+            "title": "Supply Shift",
+            "type": "number"
+          },
+          "supply_slope": {
+            "default": 100.0,
+            "description": "d in Qs = c + dP: how many more units are supplied per unit rise in price.",
+            "maximum": 1000.0,
+            "minimum": 0.001,
+            "title": "Supply Slope",
+            "type": "number"
+          }
+        },
+        "title": "MarketRequest",
+        "type": "object"
+      },
+      "MarketResponse": {
+        "additionalProperties": false,
+        "properties": {
+          "after": {
+            "$ref": "#/components/schemas/MarketState"
+          },
+          "assumptions": {
+            "items": {
+              "$ref": "#/components/schemas/Assumption"
+            },
+            "title": "Assumptions",
+            "type": "array"
+          },
+          "at_price": {
+            "$ref": "#/components/schemas/PriceState"
+          },
+          "before": {
+            "$ref": "#/components/schemas/MarketState"
+          },
+          "checks": {
+            "items": {
+              "$ref": "#/components/schemas/ValidationCheck"
+            },
+            "title": "Checks",
+            "type": "array"
+          },
+          "demand_elasticity": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/DemandElasticity"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "demand_elasticity_note": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Why PED is not defined, if it is not.",
+            "title": "Demand Elasticity Note"
+          },
+          "diagram": {
+            "$ref": "#/components/schemas/MarketDiagram"
+          },
+          "equations": {
+            "items": {
+              "$ref": "#/components/schemas/Equation"
+            },
+            "title": "Equations",
+            "type": "array"
+          },
+          "illustrative_note": {
+            "title": "Illustrative Note",
+            "type": "string"
+          },
+          "income_elasticity": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/IncomeElasticity"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "income_elasticity_note": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Income Elasticity Note"
+          },
+          "metadata": {
+            "$ref": "#/components/schemas/RunMetadata"
+          },
+          "method_note": {
+            "title": "Method Note",
+            "type": "string"
+          },
+          "model": {
+            "$ref": "#/components/schemas/ModelInfo"
+          },
+          "parameters": {
+            "$ref": "#/components/schemas/MarketInputs",
+            "description": "The inputs, echoed."
+          },
+          "summary": {
+            "$ref": "#/components/schemas/MarketSummary"
+          },
+          "supply_elasticity": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/SupplyElasticity"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "supply_elasticity_note": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Supply Elasticity Note"
+          },
+          "units": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "title": "Units",
+            "type": "object"
+          }
+        },
+        "required": [
+          "model",
+          "parameters",
+          "units",
+          "assumptions",
+          "equations",
+          "before",
+          "after",
+          "at_price",
+          "demand_elasticity",
+          "demand_elasticity_note",
+          "income_elasticity",
+          "income_elasticity_note",
+          "supply_elasticity",
+          "supply_elasticity_note",
+          "diagram",
+          "summary",
+          "checks",
+          "method_note",
+          "illustrative_note",
+          "metadata"
+        ],
+        "title": "MarketResponse",
+        "type": "object"
+      },
+      "MarketState": {
+        "additionalProperties": false,
+        "description": "One market (before or after the shifts), at its equilibrium.",
+        "properties": {
+          "choke_price": {
+            "description": "a/b: the price where demand reaches 0.",
+            "title": "Choke Price",
+            "type": "number"
+          },
+          "consumer_surplus": {
+            "title": "Consumer Surplus",
+            "type": "number"
+          },
+          "demand_intercept": {
+            "description": "a, after any shift.",
+            "title": "Demand Intercept",
+            "type": "number"
+          },
+          "equilibrium_price": {
+            "description": "P* = (a - c)/(b + d).",
+            "title": "Equilibrium Price",
+            "type": "number"
+          },
+          "equilibrium_quantity": {
+            "description": "Q* = (ad + bc)/(b + d).",
+            "title": "Equilibrium Quantity",
+            "type": "number"
+          },
+          "producer_surplus": {
+            "title": "Producer Surplus",
+            "type": "number"
+          },
+          "supply_intercept": {
+            "description": "c, after any shift.",
+            "title": "Supply Intercept",
+            "type": "number"
+          },
+          "supply_start_price": {
+            "description": "max(-c/d, 0).",
+            "title": "Supply Start Price",
+            "type": "number"
+          },
+          "total_surplus": {
+            "description": "Consumer plus producer surplus (social surplus).",
+            "title": "Total Surplus",
+            "type": "number"
+          }
+        },
+        "required": [
+          "demand_intercept",
+          "supply_intercept",
+          "equilibrium_price",
+          "equilibrium_quantity",
+          "choke_price",
+          "supply_start_price",
+          "consumer_surplus",
+          "producer_surplus",
+          "total_surplus"
+        ],
+        "title": "MarketState",
+        "type": "object"
+      },
+      "MarketSummary": {
+        "additionalProperties": false,
+        "properties": {
+          "consumer_surplus_after": {
+            "title": "Consumer Surplus After",
+            "type": "number"
+          },
+          "equilibrium_price_after": {
+            "title": "Equilibrium Price After",
+            "type": "number"
+          },
+          "equilibrium_price_before": {
+            "title": "Equilibrium Price Before",
+            "type": "number"
+          },
+          "equilibrium_quantity_after": {
+            "title": "Equilibrium Quantity After",
+            "type": "number"
+          },
+          "equilibrium_quantity_before": {
+            "title": "Equilibrium Quantity Before",
+            "type": "number"
+          },
+          "examined_price": {
+            "title": "Examined Price",
+            "type": "number"
+          },
+          "excess_demand": {
+            "title": "Excess Demand",
+            "type": "number"
+          },
+          "ped_ib": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Null when PED is not defined at this price.",
+            "title": "Ped Ib"
+          },
+          "pes_ib": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Pes Ib"
+          },
+          "producer_surplus_after": {
+            "title": "Producer Surplus After",
+            "type": "number"
+          },
+          "revenue_change": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Revenue Change"
+          },
+          "yed": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Yed"
+          }
+        },
+        "required": [
+          "equilibrium_price_before",
+          "equilibrium_quantity_before",
+          "equilibrium_price_after",
+          "equilibrium_quantity_after",
+          "examined_price",
+          "excess_demand",
+          "consumer_surplus_after",
+          "producer_surplus_after",
+          "ped_ib",
+          "revenue_change",
+          "yed",
+          "pes_ib"
+        ],
+        "title": "MarketSummary",
         "type": "object"
       },
       "MethodStudyResult": {
@@ -5847,6 +6557,54 @@
         "title": "Preview",
         "type": "object"
       },
+      "PriceState": {
+        "additionalProperties": false,
+        "description": "The market after the shifts at the examined price P = P* + gap.",
+        "properties": {
+          "excess_demand": {
+            "description": "Qd - Qs: positive is a shortage.",
+            "title": "Excess Demand",
+            "type": "number"
+          },
+          "price": {
+            "title": "Price",
+            "type": "number"
+          },
+          "quantity_demanded": {
+            "title": "Quantity Demanded",
+            "type": "number"
+          },
+          "quantity_supplied": {
+            "title": "Quantity Supplied",
+            "type": "number"
+          },
+          "quantity_traded": {
+            "description": "min(Qd, Qs): the short side of the market.",
+            "title": "Quantity Traded",
+            "type": "number"
+          },
+          "situation": {
+            "description": "'equilibrium' when |Qd - Qs| is within the rounding bound of check C1.",
+            "enum": [
+              "shortage",
+              "surplus",
+              "equilibrium"
+            ],
+            "title": "Situation",
+            "type": "string"
+          }
+        },
+        "required": [
+          "price",
+          "quantity_demanded",
+          "quantity_supplied",
+          "excess_demand",
+          "quantity_traded",
+          "situation"
+        ],
+        "title": "PriceState",
+        "type": "object"
+      },
       "ProfileRequest": {
         "additionalProperties": false,
         "properties": {
@@ -6955,6 +7713,9 @@
               },
               {
                 "$ref": "#/components/schemas/TwoBodyResponse"
+              },
+              {
+                "$ref": "#/components/schemas/MarketResponse"
               }
             ],
             "title": "Response"
@@ -8821,6 +9582,54 @@
         "title": "SteadyState",
         "type": "object"
       },
+      "SupplyElasticity": {
+        "additionalProperties": false,
+        "description": "PES for a price change from P0 to P1 = P0 (1 + r), on new supply.",
+        "properties": {
+          "band": {
+            "enum": [
+              "elastic",
+              "unit elastic",
+              "inelastic"
+            ],
+            "title": "Band",
+            "type": "string"
+          },
+          "pes_ib": {
+            "description": "%dQs / %dP from P0 (the IB formula).",
+            "title": "Pes Ib",
+            "type": "number"
+          },
+          "pes_midpoint": {
+            "description": "Changes measured from the averages (extension).",
+            "title": "Pes Midpoint",
+            "type": "number"
+          },
+          "pes_point": {
+            "description": "dP0/Qs(P0), the slope form at P0 (extension).",
+            "title": "Pes Point",
+            "type": "number"
+          },
+          "quantity_after": {
+            "title": "Quantity After",
+            "type": "number"
+          },
+          "quantity_before": {
+            "title": "Quantity Before",
+            "type": "number"
+          }
+        },
+        "required": [
+          "quantity_before",
+          "quantity_after",
+          "pes_ib",
+          "pes_midpoint",
+          "pes_point",
+          "band"
+        ],
+        "title": "SupplyElasticity",
+        "type": "object"
+      },
       "Sweep": {
         "additionalProperties": false,
         "properties": {
@@ -10382,6 +11191,68 @@
         "summary": "Replay Experiment",
         "tags": [
           "experiments"
+        ]
+      }
+    },
+    "/api/v1/foundations/economy/market/info": {
+      "get": {
+        "operationId": "market_info_api_v1_foundations_economy_market_info_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ModelInfo"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Market Info",
+        "tags": [
+          "foundations"
+        ]
+      }
+    },
+    "/api/v1/foundations/economy/market/simulate": {
+      "post": {
+        "operationId": "simulate_market_api_v1_foundations_economy_market_simulate_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/MarketRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MarketResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Simulate Market",
+        "tags": [
+          "foundations"
         ]
       }
     },

@@ -97,6 +97,8 @@ export interface TwoBodyPreset {
   note: string;
   request: Partial<TwoBodyRequest>;
 }
+export type MarketRequest = Schemas["MarketRequest"];
+export type MarketResponse = Schemas["MarketResponse"];
 export type TornadoRow = Schemas["TornadoRow"];
 export type SeriesBands = Schemas["SeriesBands"];
 export type RandomShockSpec = Schemas["RandomShockSpec"];
@@ -293,6 +295,13 @@ export function simulateOrbitsTwoBody(body: TwoBodyRequest): Promise<TwoBodyResp
 
 export function listOrbitsPresets(): Promise<TwoBodyPreset[]> {
   return request("/physics/orbits/two-body/presets");
+}
+
+export function simulateMarket(body: MarketRequest): Promise<MarketResponse> {
+  return request("/foundations/economy/market/simulate", {
+    method: "POST",
+    body: JSON.stringify(body),
+  });
 }
 
 export function listSampleDatasets(): Promise<SampleInfo[]> {

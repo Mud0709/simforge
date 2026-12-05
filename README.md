@@ -180,6 +180,13 @@ with the others fixed, and a sweep moves one parameter across a range, showing u
 undefined points as gaps. Closed forms (for example the spectral radius and its best κ) sit beside
 the computed values.
 
+**IB Foundations: market equilibrium and elasticity** (`/foundations/economy/market`, `POST
+/api/v1/foundations/economy/market/simulate`; Track A, IB Economics 2.1-2.3 and 2.5-2.6). Straight-line
+demand and supply: shift either curve, read the equilibrium before and after, set a price to see
+the shortage or surplus, and measure consumer and producer surplus, PED (the IB formula, its
+reverse and the midpoint form), total revenue, YED and PES. Every number is a closed form; the
+equations are a modelling choice, labelled as such.
+
 **Dataset profile** (`/quant/datasets`, the first Quant Research Lab feature). Upload a CSV
 file (UTF-8, at most 2 MiB and 50,000 rows) or use a bundled synthetic sample, and see what
 is actually in it: row and column counts, inferred column types (with the reason for each,

@@ -128,6 +128,11 @@ export function inputFields(r: ModelResponse): Fields {
       seed: r.seed,
     });
   }
+  if (isModelResponse(r, "economy.foundations.market")) {
+    // As inputs= in backend/.../routes/foundations_economy.py: the request without
+    // save_experiment, which the response echoes as `parameters`.
+    return flatten({ ...r.parameters });
+  }
   if (isModelResponse(r, "physics.orbits.two_body")) {
     // As inputs= in backend/.../routes/orbits.py: the request without save_experiment.
     return flatten({
@@ -345,6 +350,10 @@ export function summaryFields(r: ModelResponse): Fields {
   }
   if (isModelResponse(r, "economy.nk3.monte_carlo")) {
     // As summary= in backend/.../routes/economy.py (MONTE_CARLO), as stored.
+    return flatten({ ...r.summary });
+  }
+  if (isModelResponse(r, "economy.foundations.market")) {
+    // As summary= in backend/.../routes/foundations_economy.py: the twelve fields, as stored.
     return flatten({ ...r.summary });
   }
   if (isModelResponse(r, "physics.orbits.two_body")) {

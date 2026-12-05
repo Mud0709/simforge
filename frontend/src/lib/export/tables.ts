@@ -25,6 +25,7 @@ import type {
   SensitivityResponse,
   SolowResponse,
   TwoBodyResponse,
+  MarketResponse,
 } from "@/lib/api/client";
 import type { Cell, Column, Table } from "./csv";
 
@@ -605,6 +606,25 @@ export function orbitsTwoBodyTables(r: TwoBodyResponse): Table[] {
   ];
 }
 
+/** Track A, A1: the market diagram's curves (exact closed forms on a price grid). */
+export function marketTables(r: MarketResponse): Table[] {
+  const { diagram: g, units: u } = r;
+  return [
+    {
+      name: "curves",
+      label: "demand, supply and revenue curves (exact: straight lines on a price grid)",
+      columns: [
+        col("price", g.price, u, "price"),
+        col("demand_before", g.demand_before, u, "quantity"),
+        col("supply_before", g.supply_before, u, "quantity"),
+        col("demand_after", g.demand_after, u, "quantity"),
+        col("supply_after", g.supply_after, u, "quantity"),
+        col("revenue_after", g.revenue_after, u, "revenue"),
+      ],
+    },
+  ];
+}
+
 /** Per-column statistics only. Never the file's rows: no preview, examples or top values. */
 export function profileTables(r: ProfileResponse): Table[] {
   const cs = r.columns;
@@ -660,6 +680,7 @@ export type ExportableResponse =
   | LineResponse
   | DiscsResponse
   | TwoBodyResponse
+  | MarketResponse
   | SolowResponse
   | MultiplierResponse
   | AdAsResponse
@@ -711,6 +732,8 @@ export function exportTables(response: ExportableResponse): Table[] {
       return monteCarloTables(response as MonteCarloResponse);
     case "economy.nk3.sensitivity":
       return sensitivityTables(response as SensitivityResponse);
+    case "economy.foundations.market":
+      return marketTables(response as MarketResponse);
     case "quant.dataset_profile":
       return profileTables(response as ProfileResponse);
     default:

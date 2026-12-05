@@ -2921,6 +2921,66 @@ Both are **engineering tolerances, not proved bounds**.
 
 ---
 
+## `economy.foundations.market` v1.0.0: market equilibrium and elasticity (IB Foundations, Track A A1)
+
+Core: `backend/src/simforge/foundations/economy/market/core.py` (pure, stdlib, + − × ÷, min and
+max only). Schemas, refusals: `schemas.py`; orchestration, per-run checks: `model.py`; replay
+tolerances: `api/routes/foundations_economy.py`. Plan: `docs/plans/TRACK_A_A1_PLAN.md`. Tests:
+`backend/tests/foundations/economy/{test_market_core,test_market_model}.py`,
+`backend/tests/api/test_foundations_market_api.py`, and the market cases of `test_registry.py`,
+`test_replay.py` and `test_golden_digests.py`. **Proved** = a derivation in the plan, **tested**
+= code against exact rationals or an independent method, **observed** = one machine's run.
+
+### Model
+`Qd = a − bP`, `Qs = c + dP` (b, d > 0), shifts move a or c; quantities are clamped at 0 (the
+curves end at the axes). These are **model identities**: they show the code follows the model,
+not that real markets behave this way (`docs/IB_FOUNDATIONS.md`, "Model identities").
+
+### Proved (plan, "Proofs the tests rely on")
+- `P* = (a − c)/(b + d)`, `Q* = (ad + bc)/(b + d)`; the market clears exactly.
+- From P₀, the IB PED `%ΔQd/%ΔP` equals the point form `−bP₀/Q₀` for any size of change; in
+  reverse it equals `−bP₁/Q₁` (the IB formula depends on direction). Same for PES with `dP₀/Q₀`.
+- `TR₁ − TR₀ = (P₁ − P₀)(a − b(P₀ + P₁))`, so revenue moves with the price exactly when the
+  midpoint |PED| < 1; TR is largest at `a/(2b)` (|PED| = 1), value `a²/(4b)`.
+- With a linear income effect, YED from Y equals `hY/Q`.
+
+### Tested
+- **Exact rationals** (`test_market_core.py`): the core run on `fractions.Fraction` (asserted to
+  stay Fraction) over 2000 random markets: clearing, both PED identities, the reverse form, the
+  revenue factorisation and the midpoint rule, PES, and CS and PS against the integrals of the
+  lines by their antiderivatives (independent of the triangle and trapezium formulas); the TR peak
+  and `TR(peak) − TR(peak + h) = bh²`; comparative-statics signs (demand up raises P* and Q*,
+  supply up lowers P* and raises Q*, both up by k leave P* and raise Q* by exactly k).
+- **Hand-worked examples**: Qd = 1000 − 50P, Qs = −200 + 100P gives P* 8, Q* 600; demand +300
+  gives 10 and 800, CS 6400, PS 3200, PED −0.625 (inelastic, revenue +250), YED 0.375, PES 1.25.
+- **Floats against exact closed forms** (`test_market_model.py`, 300 random runs): P* within
+  16u times its condition number `(|a| + |c|)/|a − c|`, Q* likewise; every per-run check passes.
+- **Independent methods**: SciPy's bounded Brent maximiser finds the revenue peak within 1e-7
+  relative (near a maximum TR changes with the square of the price error, so rounding hides
+  price errors of order √u); SciPy `quad` gives CS and PS within 1e-9 relative (c > 0 case).
+- **Refusals**: zero or tiny percentage changes (< 0.1 %), slopes below 0.001, an income below 1
+  or a demand intercept below 0.001 (both keep every price and income a normal float, so a
+  percentage change never rounds to nothing; found by the step review as a 500 on subnormal
+  inputs), non-finite numbers, no positive equilibrium before or after the shifts, an examined
+  price ≤ 0 or above the choke price.
+  Undefined elasticities (a price at or beyond the choke price, or below supply's start) are
+  returned as null with a reason, not refused.
+
+### Per-run checks
+C1 market clears (|Qd − Qs| at P* within twice the first-order bound `8u(b + d)P* + 4uQ*`,
+u = 2⁻⁵³); C2 the IB PED (and PES) from P₀ equals the slope form, within twice a first-order
+bound that grows as 1/|ΔP| (which is why changes below 0.1 % are refused); C3 the sign of ΔTR
+matches the midpoint rule, informational when ΔTR is within rounding of 0.
+
+### Replay tolerances
+Exact (plan D7): only + − × ÷, min and max on Python floats, in a fixed order, each correctly
+rounded by IEEE 754, so a replay on any CPU gives the same bits.
+
+### Known limitations
+Straight lines only; one good, comparative statics, no adjustment path; surplus as welfare with
+equal weights; with c > 0 the first c units are treated as costless to supply; the off-equilibrium
+quantity traded is the short side.
+
 ## `quant.dataset_profile` v1.0.0: CSV import and descriptive profile
 
 ### What it computes, and what it does not

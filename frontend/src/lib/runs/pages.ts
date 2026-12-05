@@ -23,6 +23,7 @@ const PAGES: Record<string, string> = {
   "economy.nk3.schools": "/economy/nk3",
   "economy.nk3.monte_carlo": "/economy/nk3",
   "economy.nk3.sensitivity": "/economy/nk3",
+  "economy.foundations.market": "/foundations/economy/market",
   "quant.dataset_profile": "/quant/datasets",
 };
 
