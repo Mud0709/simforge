@@ -103,6 +103,13 @@ graph whose area is the impulse, the 1-D animation or the 2-D momentum vectors, 
 as IB syllabus, extension or modelling choice, and checks momentum, Newton's third law, the energy
 bookkeeping and agreement with the 4.1 collision engine.
 
+**IB Foundations: gravitational fields and circular orbits** (`/foundations/physics/gravity`,
+`POST /api/v1/foundations/physics/gravity/simulate`). A small body on a circular orbit round a
+planet or star: field strength, orbital speed, period and Kepler's third law as a straight line
+(SL), then the potential, the energies and the escape speed (HL), each marked SL or HL; or the
+field and potential on the line between two bodies, with the null point. The orbit is animated
+with the 4.3 two-body engine, which also checks the textbook period.
+
 **Simulated resonance curve** (the "Simulated resonance curve" panel on `/physics/oscillator`,
 `POST /api/v1/physics/oscillator/resonance-sweep`). Drive a damped spring at each frequency in a
 range, wait out the transient, and read the steady amplitude and phase lag with a lock-in; the

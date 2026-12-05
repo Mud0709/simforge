@@ -83,7 +83,8 @@ Don't read straight through in one sitting. Each stage depends on the one before
 19. **Two-body orbits:** Part 26. It needs Part 1, 1.7, Part 20 and Part 23. 26.1-26.3 are IB
     Physics D.1 and A.2; 26.4 is Newton's method as an idea; 26.5 is Beyond IB.
 - **IB Foundations (any time):** Part F1, momentum and collisions, needs only Part 1. It is a
-  gentler way into Parts 24 and 25.
+  gentler way into Parts 24 and 25. Part F2, gravitational fields and circular orbits, needs
+  Part 1 and circular motion; it is a gentler way into Part 26.
 
 If something feels hard, that's a signal to go back one stage, not to push forward.
 
@@ -116,6 +117,7 @@ If something feels hard, that's a signal to go back one stage, not to push forwa
 - [Part 25 — Discs in a box: collisions in two dimensions](#part-25--discs-in-a-box-collisions-in-two-dimensions)
 - [Part 26 — Two-body orbits: Kepler's equation instead of time steps](#part-26--two-body-orbits-keplers-equation-instead-of-time-steps)
 - [Part F1 — IB Foundations: momentum, impulse and collisions](#part-f1--ib-foundations-momentum-impulse-and-collisions)
+- [Part F2 — IB Foundations: gravitational fields and circular orbits](#part-f2--ib-foundations-gravitational-fields-and-circular-orbits)
 - [Appendix — Symbol table](#appendix--symbol-table)
 
 ### ⚠️ Four name clashes to know before reading code
@@ -6295,6 +6297,89 @@ after, the chain ends at the same point, the total momentum.
   and read the energy lost, scaled by 1000.
 - **EF1.6** Why is "energy gained" impossible for a collision but normal for an explosion?
 
+## Part F2 — IB Foundations: gravitational fields and circular orbits
+
+*IB Physics D.1 (SL: Newton's law, g, Kepler's laws; HL: potential, energies, escape speed).
+The page is `/foundations/physics/gravity`, in the separate IB Foundations area. It is a
+precursor to Part 26 (two-body orbits), which drops the "planet stays still" simplification.*
+
+### F2.1 Field strength falls with the square of the distance **[IB core]**
+
+Intuition first. Gravity from a planet spreads out over bigger and bigger spheres as you move
+away, and the area of a sphere grows as r². So the pull on each kilogram, the field strength
+g = GM/r², falls as 1/r². Double the distance from the centre and g drops to a quarter.
+
+Check it on the page: the Earth's surface is 6371 km from the centre, so g = GM/R² ≈ 9.82 N/kg
+(G·M = 6.6743 × 10⁻¹¹ × 5.972 × 10²⁴ ≈ 3.99 × 10¹⁴ m³/s²). The space station at 6791 km feels
+8.64 N/kg: still most of the surface value. Astronauts float because they are falling, not
+because gravity has gone.
+
+**Checkpoint:** on the log-log chart of g against r the line is straight. What is its gradient,
+and why?
+
+### F2.2 A circular orbit is a fall that never lands **[IB core]**
+
+For a circle, gravity supplies exactly the centripetal force: GMm/r² = mv²/r, so v = √(GM/r).
+The mass m of the satellite cancels. One lap is 2πr, so the period is T = 2πr/v = 2π√(r³/GM).
+Square it: T² = (4π²/GM)·r³. That is Kepler's third law, and 4π²/(GM) is the same number for
+every orbit round one body. The page plots T² against r³: a straight line through the origin.
+
+Worked: r = 6.791 × 10⁶ m gives v = √(3.986 × 10¹⁴ / 6.791 × 10⁶) ≈ 7.66 km/s and T ≈ 5570 s,
+about 93 minutes. The geostationary preset (r = 42 164 km) gives one sidereal day, 86 164 s.
+
+**Checkpoint:** a higher orbit is slower. Use v = √(GM/r) to say by what factor v changes when r
+is multiplied by 4.
+
+### F2.3 Potential and energy **[IB HL]**
+
+The potential V = −GM/r is the work done per kilogram to bring a mass from infinity, where V = 0,
+to r. Gravity pulls inwards, so you do negative work on the way in: V is negative everywhere.
+The field is minus the slope of V: g = −ΔV/Δr. The page checks this every run with the exact
+difference quotient GM/(r² − h²).
+
+On a circular orbit Ek = GMm/(2r) and Ep = −GMm/r, so the total E = −GMm/(2r): negative (the
+satellite is bound) and equal to −Ek. To move out to a higher orbit E must rise (less negative),
+although the satellite ends up slower: the energy goes into Ep, and some Ek is given back. The
+escape speed √(2GM/r) is the speed that makes E = 0, √2 times the orbital speed. Atmospheric drag
+takes energy away, so the orbit sinks and, oddly, the satellite speeds up (described, not
+modelled).
+
+### F2.4 The field between two bodies **[IB HL]**
+
+On the line between the Earth and the Moon the two pulls point opposite ways. They cancel where
+GM₁/x² = GM₂/(d − x)², which gives x₀ = d/(1 + √(M₂/M₁)). For the Earth and the Moon √(M₂/M₁) ≈
+0.111, so x₀ ≈ 3.46 × 10⁸ m, nine-tenths of the way to the Moon. The potential is the sum of the
+two (scalars add), and the null point sits at its highest point on the line.
+
+### F2.5 What the IB picture leaves out **[Beyond IB]**
+
+The formulas above hold the planet still. In fact both bodies circle their common centre of mass
+(Part 26). The page also runs the 4.3 two-body engine, started at v = √(GM/r): it then follows a
+slightly oval path with eccentricity m/(M + m) and a slightly shorter period. For a satellite
+m/M ≈ 10⁻¹⁹ and the difference is invisible; for the Moon round the Earth (m/M ≈ 0.012) the page
+notes it.
+
+### F2.6 How we know it is right
+
+- **A slower, more precise twin:** every formula is evaluated again in the tests with 50-digit
+  decimals, over masses from 10¹⁵ to 10³² kg and radii from 1 km to 10¹³ m.
+- **Hand-worked values:** Earth's surface g, the escape speed of 11.19 km/s, the geostationary
+  sidereal day and the Earth-Moon null point.
+- **A second engine:** the 4.3 two-body code, written separately, must give the eccentricity and
+  period that vis-viva predicts.
+- The per-run checks are **model identities**: they test the arithmetic, not real orbits.
+
+### Exercises (no solutions)
+
+- **EF2.1** Mars has M = 6.42 × 10²³ kg and R = 3390 km. Find g at its surface and the period of a
+  satellite at r = 9400 km. Check on the page.
+- **EF2.2** Explain why the mass of the satellite does not appear in v or T.
+- **EF2.3 (HL)** Find the energy needed to move a 1000 kg satellite from r = 7000 km to
+  geostationary orbit. Why is the answer positive although the satellite slows down?
+- **EF2.4 (HL)** Show that the escape speed is √2 times the circular orbital speed at the same r.
+- **EF2.5 (HL)** Where is the null point between two equal masses? Predict, then test with the
+  "Field between two bodies" case.
+
 ## Appendix — Symbol table
 
 | Symbol | Meaning | Units | Code name |
@@ -6378,7 +6463,13 @@ after, the chain ends at the same point, the total momentum.
 
 ## Changes from the previous version of this guide
 
-**This version (IB Foundations P3, momentum and collisions):**
+**This version (IB Foundations P9, gravitational fields and circular orbits):**
+- **Added Part F2:** g = GM/r²; circular orbits and Kepler's third law; potential, orbital energy
+  and escape speed (HL); the field between two bodies (HL); what the fixed-planet picture leaves
+  out, checked with the Part 26 engine; exercises EF2.1-EF2.5.
+- **Added** Part F2 to the reading order and the contents.
+
+**Earlier (IB Foundations P3, momentum and collisions):**
 - **Added Part F1:** momentum kept and kinetic energy not; impulse and the force-time graph;
   explosions; the coefficient of restitution as an extension; 2-D (HL); exact-fraction tests,
   frame independence and the cross-check with the Part 24 engine; exercises EF1.1-EF1.6.
