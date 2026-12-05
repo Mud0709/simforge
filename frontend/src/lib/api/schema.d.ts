@@ -405,6 +405,40 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  "/api/v1/foundations/quant/descriptive/info": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Descriptive Info */
+    get: operations["descriptive_info_api_v1_foundations_quant_descriptive_info_get"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/foundations/quant/descriptive/run": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** Run Descriptive */
+    post: operations["run_descriptive_api_v1_foundations_quant_descriptive_run_post"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   "/api/v1/health": {
     parameters: {
       query?: never;
@@ -1191,6 +1225,80 @@ export interface components {
       /** Unique */
       unique: number;
     };
+    /** DescriptiveRequest */
+    DescriptiveRequest: {
+      /**
+       * Save Experiment
+       * @default true
+       */
+      save_experiment?: boolean;
+      /**
+       * Scale
+       * @description a in the transformation y = a x + b (dimensionless).
+       * @default 1
+       */
+      scale?: number;
+      /**
+       * Shift
+       * @description b in the transformation y = a x + b, in the data's unit.
+       * @default 0
+       */
+      shift?: number;
+      /**
+       * Values
+       * @description The data set, in its own unit; order does not matter.
+       */
+      values?: number[];
+    };
+    /** DescriptiveResponse */
+    DescriptiveResponse: {
+      /** Assumptions */
+      assumptions: components["schemas"]["Assumption"][];
+      /** Checks */
+      checks: components["schemas"]["ValidationCheck"][];
+      ib: components["schemas"]["IbConventions"];
+      interpolated: components["schemas"]["InterpolatedConventions"];
+      /** Max */
+      max: number;
+      /** Mean */
+      mean: number;
+      /** Median */
+      median: number;
+      metadata: components["schemas"]["RunMetadata"];
+      /** Method Note */
+      method_note: string;
+      /** Min */
+      min: number;
+      /**
+       * Mode Count
+       * @description How often each mode occurs (1 = no repeats).
+       */
+      mode_count: number;
+      model: components["schemas"]["ModelInfo"];
+      /**
+       * Modes
+       * @description Most frequent values; empty if all occur once.
+       */
+      modes: number[];
+      /** N */
+      n: number;
+      /** @description The same statistics predicted by the transformation rules from the original ones (mean -> a mean + b, sigma -> |a| sigma, and so on). */
+      predicted: components["schemas"]["TransformStats"];
+      /** Range */
+      range: number;
+      /** Scale */
+      scale: number;
+      /** Shift */
+      shift: number;
+      /** Sorted Values */
+      sorted_values: number[];
+      /** @description Statistics of y = a x + b, recomputed from the transformed data. */
+      transformed: components["schemas"]["TransformStats"];
+      /** Units */
+      units: {
+        [key: string]: string;
+      };
+    };
     /** Disc */
     Disc: {
       /**
@@ -1720,6 +1828,62 @@ export interface components {
       /** Edges */
       edges: number[];
     };
+    /**
+     * IbConventions
+     * @description What the IB (and a TI-84 or Casio GDC) reports.
+     */
+    IbConventions: {
+      /**
+       * Iqr
+       * @description Q3 - Q1.
+       */
+      iqr: number;
+      /**
+       * Lower Fence
+       * @description Q1 - 1.5 IQR.
+       */
+      lower_fence: number;
+      /**
+       * Outliers
+       * @description Values strictly beyond a fence, ascending.
+       */
+      outliers: number[];
+      /**
+       * Q1
+       * @description Median of the lower half (median excluded when n is odd).
+       */
+      q1: number;
+      /**
+       * Q3
+       * @description Median of the upper half.
+       */
+      q3: number;
+      /**
+       * Standard Deviation
+       * @description sigma, dividing by n.
+       */
+      standard_deviation: number;
+      /**
+       * Upper Fence
+       * @description Q3 + 1.5 IQR.
+       */
+      upper_fence: number;
+      /**
+       * Variance
+       * @description sigma^2 = sum (x - mean)^2 / n.
+       */
+      variance: number;
+      /**
+       * Whisker High
+       * @description Largest value that is not an outlier.
+       */
+      whisker_high: number;
+      /**
+       * Whisker Low
+       * @description Smallest value that is not an outlier.
+       */
+      whisker_low: number;
+    };
     /** ImpulseRequest */
     ImpulseRequest: {
       /**
@@ -1962,6 +2126,35 @@ export interface components {
        * @description max |v| of the exact solution, m/s
        */
       velocity_scale: number;
+    };
+    /**
+     * InterpolatedConventions
+     * @description What the Quant lab's profiler, NumPy's default percentile and Excel's QUARTILE.INC and
+     *     STDEV.S report.
+     */
+    InterpolatedConventions: {
+      /** Iqr */
+      iqr: number;
+      /**
+       * Q1
+       * @description Type 7 quantile at p = 0.25.
+       */
+      q1: number;
+      /**
+       * Q3
+       * @description Type 7 quantile at p = 0.75.
+       */
+      q3: number;
+      /**
+       * Standard Deviation
+       * @description s, dividing by n - 1.
+       */
+      standard_deviation: number;
+      /**
+       * Variance
+       * @description s^2 = sum (x - mean)^2 / (n - 1).
+       */
+      variance: number;
     };
     /**
      * KindCounts
@@ -3950,7 +4143,8 @@ export interface components {
         | components["schemas"]["SensitivityResponse"]
         | components["schemas"]["LineResponse"]
         | components["schemas"]["DiscsResponse"]
-        | components["schemas"]["TwoBodyResponse"];
+        | components["schemas"]["TwoBodyResponse"]
+        | components["schemas"]["DescriptiveResponse"];
     };
     /**
      * ReferenceLine
@@ -4954,6 +5148,24 @@ export interface components {
       /** Y */
       y: number[];
     };
+    /** TransformStats */
+    TransformStats: {
+      /** Iqr */
+      iqr: number;
+      /** Mean */
+      mean: number;
+      /** Median */
+      median: number;
+      /** Q1 */
+      q1: number;
+      /** Q3 */
+      q3: number;
+      /**
+       * Standard Deviation
+       * @description sigma (IB convention).
+       */
+      standard_deviation: number;
+    };
     /** TwoBodyRequest */
     TwoBodyRequest: {
       /**
@@ -5782,6 +5994,59 @@ export interface operations {
         };
         content: {
           "application/json": components["schemas"]["ReplayResponse"];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  descriptive_info_api_v1_foundations_quant_descriptive_info_get: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ModelInfo"];
+        };
+      };
+    };
+  };
+  run_descriptive_api_v1_foundations_quant_descriptive_run_post: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["DescriptiveRequest"];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["DescriptiveResponse"];
         };
       };
       /** @description Validation Error */

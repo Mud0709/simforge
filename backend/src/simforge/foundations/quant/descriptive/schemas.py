@@ -1,0 +1,119 @@
+"""Validated request and response for IB Foundations Q1, describing a data set.
+
+Values are in the data's own unit. The bounds keep every exact sum and square far from float
+overflow once rounded (|x| <= 1e12 and n <= 1000 give variances below 1e24, transformed
+values below 2e15); they are not claims about which data are realistic.
+"""
+
+from __future__ import annotations
+
+import math
+from typing import Self
+
+from pydantic import Field, model_validator
+
+from simforge.core.schemas import Assumption, ModelInfo, RunMetadata, StrictModel, ValidationCheck
+
+MIN_VALUES = 2
+MAX_VALUES = 1000
+MAX_ABS_VALUE = 1e12
+MAX_ABS_SCALE = 1e3
+MAX_ABS_SHIFT = 1e12
+
+_DEFAULT_VALUES = [12.0, 15.0, 15.0, 17.0, 18.0, 20.0, 21.0, 23.0, 24.0, 41.0]
+
+
+class DescriptiveRequest(StrictModel):
+    values: list[float] = Field(
+        default_factory=lambda: list(_DEFAULT_VALUES),
+        min_length=MIN_VALUES,
+        max_length=MAX_VALUES,
+        description="The data set, in its own unit; order does not matter.",
+    )
+    scale: float = Field(
+        default=1.0,
+        ge=-MAX_ABS_SCALE,
+        le=MAX_ABS_SCALE,
+        description="a in the transformation y = a x + b (dimensionless).",
+    )
+    shift: float = Field(
+        default=0.0,
+        ge=-MAX_ABS_SHIFT,
+        le=MAX_ABS_SHIFT,
+        description="b in the transformation y = a x + b, in the data's unit.",
+    )
+    save_experiment: bool = True
+
+    @model_validator(mode="after")
+    def _values_are_bounded(self) -> Self:
+        for i, x in enumerate(self.values, start=1):
+            if not (math.isfinite(x) and abs(x) <= MAX_ABS_VALUE):
+                raise ValueError(
+                    f"value {i} is {x:.6g}; every value must be between -{MAX_ABS_VALUE:.0e} "
+                    f"and {MAX_ABS_VALUE:.0e}"
+                )
+        return self
+
+
+class IbConventions(StrictModel):
+    """What the IB (and a TI-84 or Casio GDC) reports."""
+
+    q1: float = Field(description="Median of the lower half (median excluded when n is odd).")
+    q3: float = Field(description="Median of the upper half.")
+    iqr: float = Field(description="Q3 - Q1.")
+    variance: float = Field(description="sigma^2 = sum (x - mean)^2 / n.")
+    standard_deviation: float = Field(description="sigma, dividing by n.")
+    lower_fence: float = Field(description="Q1 - 1.5 IQR.")
+    upper_fence: float = Field(description="Q3 + 1.5 IQR.")
+    outliers: list[float] = Field(description="Values strictly beyond a fence, ascending.")
+    whisker_low: float = Field(description="Smallest value that is not an outlier.")
+    whisker_high: float = Field(description="Largest value that is not an outlier.")
+
+
+class InterpolatedConventions(StrictModel):
+    """What the Quant lab's profiler, NumPy's default percentile and Excel's QUARTILE.INC and
+    STDEV.S report."""
+
+    q1: float = Field(description="Type 7 quantile at p = 0.25.")
+    q3: float = Field(description="Type 7 quantile at p = 0.75.")
+    iqr: float
+    variance: float = Field(description="s^2 = sum (x - mean)^2 / (n - 1).")
+    standard_deviation: float = Field(description="s, dividing by n - 1.")
+
+
+class TransformStats(StrictModel):
+    mean: float
+    median: float
+    q1: float
+    q3: float
+    iqr: float
+    standard_deviation: float = Field(description="sigma (IB convention).")
+
+
+class DescriptiveResponse(StrictModel):
+    model: ModelInfo
+    units: dict[str, str]
+    assumptions: list[Assumption]
+    n: int
+    sorted_values: list[float]
+    mean: float
+    median: float
+    modes: list[float] = Field(description="Most frequent values; empty if all occur once.")
+    mode_count: int = Field(description="How often each mode occurs (1 = no repeats).")
+    min: float
+    max: float
+    range: float
+    ib: IbConventions
+    interpolated: InterpolatedConventions
+    scale: float
+    shift: float
+    transformed: TransformStats = Field(
+        description="Statistics of y = a x + b, recomputed from the transformed data."
+    )
+    predicted: TransformStats = Field(
+        description="The same statistics predicted by the transformation rules from the "
+        "original ones (mean -> a mean + b, sigma -> |a| sigma, and so on)."
+    )
+    checks: list[ValidationCheck]
+    method_note: str
+    metadata: RunMetadata

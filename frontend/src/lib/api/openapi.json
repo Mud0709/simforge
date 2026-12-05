@@ -892,6 +892,171 @@
         "title": "DateSummary",
         "type": "object"
       },
+      "DescriptiveRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "save_experiment": {
+            "default": true,
+            "title": "Save Experiment",
+            "type": "boolean"
+          },
+          "scale": {
+            "default": 1.0,
+            "description": "a in the transformation y = a x + b (dimensionless).",
+            "maximum": 1000.0,
+            "minimum": -1000.0,
+            "title": "Scale",
+            "type": "number"
+          },
+          "shift": {
+            "default": 0.0,
+            "description": "b in the transformation y = a x + b, in the data's unit.",
+            "maximum": 1000000000000.0,
+            "minimum": -1000000000000.0,
+            "title": "Shift",
+            "type": "number"
+          },
+          "values": {
+            "description": "The data set, in its own unit; order does not matter.",
+            "items": {
+              "type": "number"
+            },
+            "maxItems": 1000,
+            "minItems": 2,
+            "title": "Values",
+            "type": "array"
+          }
+        },
+        "title": "DescriptiveRequest",
+        "type": "object"
+      },
+      "DescriptiveResponse": {
+        "additionalProperties": false,
+        "properties": {
+          "assumptions": {
+            "items": {
+              "$ref": "#/components/schemas/Assumption"
+            },
+            "title": "Assumptions",
+            "type": "array"
+          },
+          "checks": {
+            "items": {
+              "$ref": "#/components/schemas/ValidationCheck"
+            },
+            "title": "Checks",
+            "type": "array"
+          },
+          "ib": {
+            "$ref": "#/components/schemas/IbConventions"
+          },
+          "interpolated": {
+            "$ref": "#/components/schemas/InterpolatedConventions"
+          },
+          "max": {
+            "title": "Max",
+            "type": "number"
+          },
+          "mean": {
+            "title": "Mean",
+            "type": "number"
+          },
+          "median": {
+            "title": "Median",
+            "type": "number"
+          },
+          "metadata": {
+            "$ref": "#/components/schemas/RunMetadata"
+          },
+          "method_note": {
+            "title": "Method Note",
+            "type": "string"
+          },
+          "min": {
+            "title": "Min",
+            "type": "number"
+          },
+          "mode_count": {
+            "description": "How often each mode occurs (1 = no repeats).",
+            "title": "Mode Count",
+            "type": "integer"
+          },
+          "model": {
+            "$ref": "#/components/schemas/ModelInfo"
+          },
+          "modes": {
+            "description": "Most frequent values; empty if all occur once.",
+            "items": {
+              "type": "number"
+            },
+            "title": "Modes",
+            "type": "array"
+          },
+          "n": {
+            "title": "N",
+            "type": "integer"
+          },
+          "predicted": {
+            "$ref": "#/components/schemas/TransformStats",
+            "description": "The same statistics predicted by the transformation rules from the original ones (mean -> a mean + b, sigma -> |a| sigma, and so on)."
+          },
+          "range": {
+            "title": "Range",
+            "type": "number"
+          },
+          "scale": {
+            "title": "Scale",
+            "type": "number"
+          },
+          "shift": {
+            "title": "Shift",
+            "type": "number"
+          },
+          "sorted_values": {
+            "items": {
+              "type": "number"
+            },
+            "title": "Sorted Values",
+            "type": "array"
+          },
+          "transformed": {
+            "$ref": "#/components/schemas/TransformStats",
+            "description": "Statistics of y = a x + b, recomputed from the transformed data."
+          },
+          "units": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "title": "Units",
+            "type": "object"
+          }
+        },
+        "required": [
+          "model",
+          "units",
+          "assumptions",
+          "n",
+          "sorted_values",
+          "mean",
+          "median",
+          "modes",
+          "mode_count",
+          "min",
+          "max",
+          "range",
+          "ib",
+          "interpolated",
+          "scale",
+          "shift",
+          "transformed",
+          "predicted",
+          "checks",
+          "method_note",
+          "metadata"
+        ],
+        "title": "DescriptiveResponse",
+        "type": "object"
+      },
       "Disc": {
         "additionalProperties": false,
         "properties": {
@@ -2133,6 +2298,79 @@
         "title": "HistogramBins",
         "type": "object"
       },
+      "IbConventions": {
+        "additionalProperties": false,
+        "description": "What the IB (and a TI-84 or Casio GDC) reports.",
+        "properties": {
+          "iqr": {
+            "description": "Q3 - Q1.",
+            "title": "Iqr",
+            "type": "number"
+          },
+          "lower_fence": {
+            "description": "Q1 - 1.5 IQR.",
+            "title": "Lower Fence",
+            "type": "number"
+          },
+          "outliers": {
+            "description": "Values strictly beyond a fence, ascending.",
+            "items": {
+              "type": "number"
+            },
+            "title": "Outliers",
+            "type": "array"
+          },
+          "q1": {
+            "description": "Median of the lower half (median excluded when n is odd).",
+            "title": "Q1",
+            "type": "number"
+          },
+          "q3": {
+            "description": "Median of the upper half.",
+            "title": "Q3",
+            "type": "number"
+          },
+          "standard_deviation": {
+            "description": "sigma, dividing by n.",
+            "title": "Standard Deviation",
+            "type": "number"
+          },
+          "upper_fence": {
+            "description": "Q3 + 1.5 IQR.",
+            "title": "Upper Fence",
+            "type": "number"
+          },
+          "variance": {
+            "description": "sigma^2 = sum (x - mean)^2 / n.",
+            "title": "Variance",
+            "type": "number"
+          },
+          "whisker_high": {
+            "description": "Largest value that is not an outlier.",
+            "title": "Whisker High",
+            "type": "number"
+          },
+          "whisker_low": {
+            "description": "Smallest value that is not an outlier.",
+            "title": "Whisker Low",
+            "type": "number"
+          }
+        },
+        "required": [
+          "q1",
+          "q3",
+          "iqr",
+          "variance",
+          "standard_deviation",
+          "lower_fence",
+          "upper_fence",
+          "outliers",
+          "whisker_low",
+          "whisker_high"
+        ],
+        "title": "IbConventions",
+        "type": "object"
+      },
       "ImpulseRequest": {
         "additionalProperties": false,
         "properties": {
@@ -2716,6 +2954,45 @@
           "metadata"
         ],
         "title": "IntegratorStudyResponse",
+        "type": "object"
+      },
+      "InterpolatedConventions": {
+        "additionalProperties": false,
+        "description": "What the Quant lab's profiler, NumPy's default percentile and Excel's QUARTILE.INC and\nSTDEV.S report.",
+        "properties": {
+          "iqr": {
+            "title": "Iqr",
+            "type": "number"
+          },
+          "q1": {
+            "description": "Type 7 quantile at p = 0.25.",
+            "title": "Q1",
+            "type": "number"
+          },
+          "q3": {
+            "description": "Type 7 quantile at p = 0.75.",
+            "title": "Q3",
+            "type": "number"
+          },
+          "standard_deviation": {
+            "description": "s, dividing by n - 1.",
+            "title": "Standard Deviation",
+            "type": "number"
+          },
+          "variance": {
+            "description": "s^2 = sum (x - mean)^2 / (n - 1).",
+            "title": "Variance",
+            "type": "number"
+          }
+        },
+        "required": [
+          "q1",
+          "q3",
+          "iqr",
+          "variance",
+          "standard_deviation"
+        ],
+        "title": "InterpolatedConventions",
         "type": "object"
       },
       "KindCounts": {
@@ -6955,6 +7232,9 @@
               },
               {
                 "$ref": "#/components/schemas/TwoBodyResponse"
+              },
+              {
+                "$ref": "#/components/schemas/DescriptiveResponse"
               }
             ],
             "title": "Response"
@@ -9131,6 +9411,46 @@
         "title": "TrajectorySample",
         "type": "object"
       },
+      "TransformStats": {
+        "additionalProperties": false,
+        "properties": {
+          "iqr": {
+            "title": "Iqr",
+            "type": "number"
+          },
+          "mean": {
+            "title": "Mean",
+            "type": "number"
+          },
+          "median": {
+            "title": "Median",
+            "type": "number"
+          },
+          "q1": {
+            "title": "Q1",
+            "type": "number"
+          },
+          "q3": {
+            "title": "Q3",
+            "type": "number"
+          },
+          "standard_deviation": {
+            "description": "sigma (IB convention).",
+            "title": "Standard Deviation",
+            "type": "number"
+          }
+        },
+        "required": [
+          "mean",
+          "median",
+          "q1",
+          "q3",
+          "iqr",
+          "standard_deviation"
+        ],
+        "title": "TransformStats",
+        "type": "object"
+      },
       "TwoBodyRequest": {
         "additionalProperties": false,
         "properties": {
@@ -10382,6 +10702,68 @@
         "summary": "Replay Experiment",
         "tags": [
           "experiments"
+        ]
+      }
+    },
+    "/api/v1/foundations/quant/descriptive/info": {
+      "get": {
+        "operationId": "descriptive_info_api_v1_foundations_quant_descriptive_info_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ModelInfo"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Descriptive Info",
+        "tags": [
+          "foundations"
+        ]
+      }
+    },
+    "/api/v1/foundations/quant/descriptive/run": {
+      "post": {
+        "operationId": "run_descriptive_api_v1_foundations_quant_descriptive_run_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DescriptiveRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DescriptiveResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Run Descriptive",
+        "tags": [
+          "foundations"
         ]
       }
     },
