@@ -32,7 +32,7 @@ Known red: none. The Next.js security notice still stops the first `next build` 
   links the 1243 headless shell under the 1194 path before running end-to-end tests.
 
 ## Last task: IB Foundations P9 (project thread, 2026-12-05)
-- **Committed on `feature/ib-foundations-gravity` (from P3's branch):**
+- **Pushed on `feature/ib-foundations-gravity` (from P3's branch), PR #51 open as draft, not merged:**
   - Backend `foundations/physics/gravity/` (`core.py`, `schemas.py`, `model.py`), two kinds
     (`circular_orbit`, `field_on_line`), six presets, checks GF-THIRD-LAW, GF-ENERGY, GF-ESCAPE,
     GF-GRADIENT, GF-ENGINE (the 4.3 two-body engine against vis-viva) and GF-NULL; route, registry,
