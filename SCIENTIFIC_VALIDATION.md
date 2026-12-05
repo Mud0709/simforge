@@ -1976,8 +1976,10 @@ These are **model identities**, not claims about real collisions (`IB_FOUNDATION
 - In 2-D nothing checks that the bodies actually meet (v₁ is an input); equal velocities, even
   zero, are classified "perfectly inelastic". A change of kinetic energy below 0.1% gets a note
   that rounded inputs may hide an elastic collision.
-- The syllabus lines relied on (A.2 momentum, A.3 energy) are the 2026-10-16 reading recorded in
-  `IB_FOUNDATIONS.md`; they were not re-checked against the guide in this session.
+- The syllabus lines relied on (A.2: momentum, impulse J = FΔt, elastic and inelastic collisions,
+  explosions and their energy; 1-D quantitative for SL and 2-D for HL; simultaneous momentum and
+  energy equations not required) were re-checked on 2026-12-05 against the author's copy of the
+  Physics guide (first assessment 2025).
 
 ## `economy.solow` v1.0.0: Solow growth model in discrete time
 
