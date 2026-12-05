@@ -12,7 +12,7 @@ scheduled task: SimForge autopilot (fresh session), id trig_01LWbTdfvYfXswNkcewk
   session per run, repository attached, auto-fix off, model per the `CLAUDE.md` table; three times a day at
   02:59, 10:59 and 18:59 UTC, `59 2,10,18 * * *`, since 2026-11-22; was twice a day from 2026-11-03). The old task
   trig_01D81BmGR4kh1SUbMrdbJi4F (bound to one session) is disabled and kept; never re-enable it.
-work limit from: be06b6f
+work limit from: 47901c6
 ladder rung: none (the retry ladder by model, skill step 4)
 failures: none
 branch: see the `Working branch:` line of `docs/HANDOFF.md` on `origin/main`.
