@@ -13,6 +13,14 @@ const MODULES = [
       "Two bodies collide or push apart: momentum is always conserved, kinetic energy only " +
       "in elastic collisions, and the impulse is the area under a force-time graph.",
   },
+  {
+    name: "Gravitational fields and circular orbits",
+    syllabus: "D.1 (SL; potential, energy and escape speed HL)",
+    href: "/foundations/physics/gravity",
+    description:
+      "Field strength, orbital speed and period, Kepler's third law as a straight line, the " +
+      "energy of an orbit, and the null point between two bodies.",
+  },
 ] as const;
 
 export default function FoundationsPhysicsPage() {
@@ -37,7 +45,7 @@ export default function FoundationsPhysicsPage() {
             </p>
             <p>{m.description}</p>
             <Link className="button" href={m.href}>
-              Open
+              Open {m.name}
             </Link>
           </li>
         ))}

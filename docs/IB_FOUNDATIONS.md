@@ -427,8 +427,13 @@ revision of 2026-12-05).
   dissipated.
 
 #### P9. Gravitational fields and circular orbits (cost S-M)
-- **Syllabus:** Physics D.1 Gravitational fields (all students plus additional HL content;
-  detailed lines: verify).
+**Status: built (2026-12-05)** as `physics.foundations.gravity`, page
+`/foundations/physics/gravity` (validation in `SCIENTIFIC_VALIDATION.md`; brief
+`docs/briefs/A-P9.md`).
+- **Syllabus:** Physics D.1 Gravitational fields. SL: Kepler's laws, Newton's law of gravitation,
+  g, field lines. HL: Ep, V, g = −ΔV/Δr, W = mΔV, equipotentials, escape and orbital speed, the
+  qualitative effect of drag; orbits circular, fields along the line joining two bodies
+  (checked 2026-12-05 against the Physics guide, first assessment 2025).
 - **Validation:** `T² ∝ r³` exactly; energy and speed formulas.
 - **Track B link:** a **precursor** to Phase 4 orbits (Kepler's equation, long-run
   integrator studies). Phase 4 remains unchanged.

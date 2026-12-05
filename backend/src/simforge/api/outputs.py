@@ -26,6 +26,7 @@ from simforge.api.routes.economy import (
     SOLOW,
 )
 from simforge.api.routes.foundations_physics import COLLISIONS as FOUNDATIONS_COLLISIONS
+from simforge.api.routes.foundations_physics import GRAVITY as FOUNDATIONS_GRAVITY
 from simforge.api.routes.orbits import TWO_BODY
 from simforge.api.routes.oscillator import (
     OSCILLATOR,
@@ -51,6 +52,7 @@ from simforge.economy.nk3_schools.schemas import SchoolsResponse
 from simforge.economy.nk3_sens.schemas import SensitivityResponse
 from simforge.economy.solow.schemas import SolowResponse
 from simforge.foundations.physics.collisions.schemas import FoundationsCollisionsResponse
+from simforge.foundations.physics.gravity.schemas import FoundationsGravityResponse
 from simforge.persistence.experiments import ExperimentRecord, ExperimentRepository
 from simforge.physics.collisions.discs_schemas import DiscsResponse
 from simforge.physics.collisions.schemas import LineResponse
@@ -98,7 +100,8 @@ ModelResponse = Annotated[
     | Annotated[LineResponse, Tag(LINE.info.id)]
     | Annotated[DiscsResponse, Tag(DISCS.info.id)]
     | Annotated[TwoBodyResponse, Tag(TWO_BODY.info.id)]
-    | Annotated[FoundationsCollisionsResponse, Tag(FOUNDATIONS_COLLISIONS.info.id)],
+    | Annotated[FoundationsCollisionsResponse, Tag(FOUNDATIONS_COLLISIONS.info.id)]
+    | Annotated[FoundationsGravityResponse, Tag(FOUNDATIONS_GRAVITY.info.id)],
     Discriminator(_model_id),
 ]
 

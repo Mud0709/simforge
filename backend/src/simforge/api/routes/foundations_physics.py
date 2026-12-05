@@ -22,6 +22,18 @@ from simforge.foundations.physics.collisions.schemas import (
     FoundationsCollisionsResponse,
     Frames,
 )
+from simforge.foundations.physics.gravity import model as gravity
+from simforge.foundations.physics.gravity.schemas import PRESET_NOTES as GRAVITY_NOTES
+from simforge.foundations.physics.gravity.schemas import PRESETS as GRAVITY_PRESETS
+from simforge.foundations.physics.gravity.schemas import (
+    FoundationsGravityRequest,
+    FoundationsGravityResponse,
+    LineCurves,
+    LineOut,
+    OrbitCurves,
+    OrbitOut,
+)
+from simforge.foundations.physics.gravity.schemas import OrbitSamples as GravitySamples
 
 router = APIRouter(prefix="/foundations/physics", tags=["foundations"])
 
@@ -117,3 +129,81 @@ async def simulate_foundations_collisions(
     request: FoundationsCollisionsRequest, repo: Repository
 ) -> FoundationsCollisionsResponse:
     return await execute(COLLISIONS, request, repo, save=request.save_experiment)
+
+
+def _gravity_response(
+    request: FoundationsGravityRequest, r: gravity.GravityComputation, metadata: RunMetadata
+) -> FoundationsGravityResponse:
+    return FoundationsGravityResponse(
+        model=gravity.MODEL_INFO,
+        setup=request.setup,
+        units=gravity.UNITS,
+        assumptions=gravity.ASSUMPTIONS,
+        orbit=None if r.orbit is None else OrbitOut(**r.orbit),
+        orbit_curves=None if r.orbit_curves is None else OrbitCurves(**r.orbit_curves),
+        samples=None if r.samples is None else GravitySamples(**r.samples),
+        line=None if r.line is None else LineOut(**r.line),
+        line_curves=None if r.line_curves is None else LineCurves(**r.line_curves),
+        checks=r.checks,
+        notes=r.notes,
+        metadata=metadata,
+    )
+
+
+def _gravity_tolerances(inputs: dict[str, Any], summary: dict[str, Any]) -> dict[str, Tolerance]:
+    # sqrt is correctly rounded, but the 4.3 engine uses sin, cos and atan2, which may differ in
+    # the last bit between machines (as decision 33): 1e-9 relative, with an absolute floor for
+    # the eccentricity, which can be rounding noise at 0.
+    reason = "Rounding only; the 4.3 engine's sin, cos and atan2 can differ in the last bit."
+    rel = Tolerance(relative=1e-9, absolute=0.0, reason=reason)
+    request = FoundationsGravityRequest.model_validate({**inputs, "save_experiment": False})
+    orbit = ["speed", "period", "g_orbit", "total_energy", "escape_speed", "change_energy"]
+    line = ["null_point", "g_surface_1", "g_surface_2", "potential_at_null"]
+    fields = [*orbit, "engine_period"] if request.setup.kind == "circular_orbit" else line
+    rules = dict.fromkeys(fields, rel)
+    rules["kind"] = Tolerance(relative=0.0, absolute=0.0, reason="A label: compared exactly.")
+    if request.setup.kind == "circular_orbit":
+        rules["engine_e"] = Tolerance(relative=1e-9, absolute=1e-12, reason=reason)
+    return rules
+
+
+def _gravity_headline(s: dict[str, Any]) -> str:
+    if s["kind"] == "circular_orbit":
+        return (
+            f"circular orbit: v {fmt.sig(s['speed'])} m/s, T {fmt.sig(s['period'])} s, "
+            f"E {fmt.sig(s['total_energy'])} J"
+        )
+    return f"field on a line: null point {fmt.sig(s['null_point'])} m from body 1"
+
+
+GRAVITY = ModelEntry(
+    info=gravity.MODEL_INFO,
+    request_type=FoundationsGravityRequest,
+    compute=gravity.run,
+    inputs=lambda req, _: req.model_dump(exclude={"save_experiment"}),
+    summary=lambda r: r.summary,
+    respond=_gravity_response,
+    elapsed_ms=lambda r: r.elapsed_ms,
+    rebuild=lambda inputs, _: FoundationsGravityRequest.model_validate(
+        {**inputs, "save_experiment": False}
+    ),
+    tolerances=_gravity_tolerances,
+    headline=_gravity_headline,
+)
+
+
+@router.get("/gravity/info")
+def foundations_gravity_info() -> ModelInfo:
+    return gravity.MODEL_INFO
+
+
+@router.get("/gravity/presets")
+def foundations_gravity_presets() -> list[dict[str, Any]]:
+    return [{"id": k, "note": GRAVITY_NOTES[k], "request": v} for k, v in GRAVITY_PRESETS.items()]
+
+
+@router.post("/gravity/simulate")
+async def simulate_foundations_gravity(
+    request: FoundationsGravityRequest, repo: Repository
+) -> FoundationsGravityResponse:
+    return await execute(GRAVITY, request, repo, save=request.save_experiment)

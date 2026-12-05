@@ -456,6 +456,57 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  "/api/v1/foundations/physics/gravity/info": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Foundations Gravity Info */
+    get: operations["foundations_gravity_info_api_v1_foundations_physics_gravity_info_get"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/foundations/physics/gravity/presets": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Foundations Gravity Presets */
+    get: operations["foundations_gravity_presets_api_v1_foundations_physics_gravity_presets_get"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/foundations/physics/gravity/simulate": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** Simulate Foundations Gravity */
+    post: operations["simulate_foundations_gravity_api_v1_foundations_physics_gravity_simulate_post"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   "/api/v1/health": {
     parameters: {
       query?: never;
@@ -1131,6 +1182,47 @@ export interface components {
       count: number;
       /** Value */
       value: string;
+    };
+    /**
+     * CircularOrbit
+     * @description A small body on a circular orbit round a planet or star (SL and HL).
+     */
+    CircularOrbit: {
+      /**
+       * Big M
+       * @description Mass M of the central body (default: the Earth), in kg.
+       * @default 5.972e+24
+       */
+      big_m?: number;
+      /**
+       * @description discriminator enum property added by openapi-typescript
+       * @enum {string}
+       */
+      kind: "circular_orbit";
+      /**
+       * M
+       * @description Mass m of the orbiting body, in kg (default: about the ISS).
+       * @default 420000
+       */
+      m?: number;
+      /**
+       * R
+       * @description Orbit radius r from the centre, in m (default: about 420 km up).
+       * @default 6791000
+       */
+      r?: number;
+      /**
+       * R New
+       * @description A second orbit radius for the energy needed to change orbit (HL), in m (default: geostationary).
+       * @default 42164000
+       */
+      r_new?: number;
+      /**
+       * Radius
+       * @description Radius R of the central body (default: the Earth), in m.
+       * @default 6371000
+       */
+      radius?: number;
     };
     /**
      * Collision1D
@@ -1877,6 +1969,47 @@ export interface components {
       /** Within Tolerance */
       within_tolerance: boolean;
     };
+    /**
+     * FieldOnLine
+     * @description Two bodies d apart: the resultant field along the line joining them (SL; V is HL).
+     */
+    FieldOnLine: {
+      /**
+       * D
+       * @description Distance d between the centres, in m.
+       * @default 384400000
+       */
+      d?: number;
+      /**
+       * @description discriminator enum property added by openapi-typescript
+       * @enum {string}
+       */
+      kind: "field_on_line";
+      /**
+       * M1
+       * @description Mass M₁ of body 1 (default: the Earth), in kg.
+       * @default 5.972e+24
+       */
+      m1?: number;
+      /**
+       * M2
+       * @description Mass M₂ of body 2 (default: the Moon), in kg.
+       * @default 7.346e+22
+       */
+      m2?: number;
+      /**
+       * R1
+       * @description Radius R₁ of body 1, in m.
+       * @default 6371000
+       */
+      r1?: number;
+      /**
+       * R2
+       * @description Radius R₂ of body 2, in m.
+       * @default 1737000
+       */
+      r2?: number;
+    };
     /** FinalStats */
     FinalStats: {
       /**
@@ -2017,6 +2150,40 @@ export interface components {
         | components["schemas"]["Collision1D"]
         | components["schemas"]["Explosion1D"]
         | components["schemas"]["Collision2D"];
+      /** Units */
+      units: {
+        [key: string]: string;
+      };
+    };
+    /** FoundationsGravityRequest */
+    FoundationsGravityRequest: {
+      /**
+       * Save Experiment
+       * @default true
+       */
+      save_experiment?: boolean;
+      /** Setup */
+      setup?: components["schemas"]["CircularOrbit"] | components["schemas"]["FieldOnLine"];
+    };
+    /** FoundationsGravityResponse */
+    FoundationsGravityResponse: {
+      /** Assumptions */
+      assumptions: components["schemas"]["Assumption"][];
+      /** Checks */
+      checks: components["schemas"]["ValidationCheck"][];
+      line: components["schemas"]["LineOut"] | null;
+      line_curves: components["schemas"]["LineCurves"] | null;
+      metadata: components["schemas"]["RunMetadata"];
+      model: components["schemas"]["ModelInfo"];
+      /** Notes */
+      notes: string[];
+      orbit: components["schemas"]["OrbitOut"] | null;
+      orbit_curves: components["schemas"]["OrbitCurves"] | null;
+      samples:
+        | components["schemas"]["simforge__foundations__physics__gravity__schemas__OrbitSamples"]
+        | null;
+      /** Setup */
+      setup: components["schemas"]["CircularOrbit"] | components["schemas"]["FieldOnLine"];
       /** Units */
       units: {
         [key: string]: string;
@@ -2321,6 +2488,49 @@ export interface components {
       number: number;
       /** Text */
       text: number;
+    };
+    /** LineCurves */
+    LineCurves: {
+      /**
+       * G
+       * @description Resultant g, + towards body 2, in N/kg.
+       */
+      g: number[];
+      /**
+       * Potential
+       * @description V = −GM₁/x − GM₂/(d − x), in J/kg.
+       */
+      potential: number[];
+      /**
+       * X
+       * @description Distance from body 1's centre, surface to surface, in m.
+       */
+      x: number[];
+    };
+    /** LineOut */
+    LineOut: {
+      /**
+       * G Surface 1
+       * @description Resultant g at body 1's surface (+ towards body 2).
+       */
+      g_surface_1: number;
+      /**
+       * G Surface 2
+       * @description Resultant g at body 2's surface (+ towards body 2).
+       */
+      g_surface_2: number;
+      /** Null Between Surfaces */
+      null_between_surfaces: boolean;
+      /**
+       * Null Point
+       * @description x₀ = d/(1 + √(M₂/M₁)) from body 1's centre, in m.
+       */
+      null_point: number;
+      /**
+       * Potential At Null
+       * @description V at the null point, in J/kg (HL).
+       */
+      potential_at_null: number;
     };
     /** LineRequest */
     LineRequest: {
@@ -3079,6 +3289,29 @@ export interface components {
       /** Rtol */
       rtol: number;
     };
+    /** OrbitCurves */
+    OrbitCurves: {
+      /**
+       * G
+       * @description GM/r², in N/kg.
+       */
+      g: number[];
+      /**
+       * Period
+       * @description 2π√(r³/GM), in s.
+       */
+      period: number[];
+      /**
+       * Potential
+       * @description −GM/r, in J/kg.
+       */
+      potential: number[];
+      /**
+       * R
+       * @description Radii from R to beyond the larger orbit, in m.
+       */
+      r: number[];
+    };
     /** OrbitElementsOut */
     OrbitElementsOut: {
       /**
@@ -3147,63 +3380,103 @@ export interface components {
        */
       speed0: number;
     };
-    /** OrbitSamples */
-    OrbitSamples: {
+    /** OrbitOut */
+    OrbitOut: {
       /**
-       * Areal Velocity
-       * @description ½ |r × v|, in m²/s.
+       * Change Energy
+       * @description E(r_new) − E(r) = (GMm/2)(1/r − 1/r_new), in J (HL).
        */
-      areal_velocity: number[];
+      change_energy: number;
+      /**
+       * Engine E
+       * @description 4.3 engine: eccentricity when started at v = √(GM/r).
+       */
+      engine_e: number;
+      /**
+       * Engine Period
+       * @description 4.3 engine: two-body period, in s.
+       */
+      engine_period: number;
+      /**
+       * Escape Speed
+       * @description √(2GM/r) at the orbit, in m/s (HL).
+       */
+      escape_speed: number;
+      /**
+       * Escape Speed Surface
+       * @description √(2GM/R) at the surface, in m/s (HL).
+       */
+      escape_speed_surface: number;
+      /**
+       * Force
+       * @description F = GMm/r², in N.
+       */
+      force: number;
+      /**
+       * Four Pi Sq Over Gm
+       * @description 4π²/(GM), in s²/m³.
+       */
+      four_pi_sq_over_gm: number;
+      /**
+       * G Orbit
+       * @description g = GM/r² at the orbit, in N/kg.
+       */
+      g_orbit: number;
+      /**
+       * G Surface
+       * @description g = GM/R² at the surface, in N/kg.
+       */
+      g_surface: number;
       /**
        * Kinetic
-       * @description ½ μ_red |v|², in J (μ_red = m₁m₂/(m₁ + m₂)).
+       * @description Ek = GMm/(2r), in J.
        */
-      kinetic: number[];
+      kinetic: number;
+      /**
+       * Launch Energy
+       * @description E_orbit − Ep(surface): energy to put m into this orbit from rest on a non-rotating surface, in J (HL).
+       */
+      launch_energy: number;
+      /**
+       * Mass Ratio
+       * @description m/(M + m): how far from a point-mass-at-rest model.
+       */
+      mass_ratio: number;
+      /**
+       * Period
+       * @description T = 2π√(r³/GM), in s.
+       */
+      period: number;
       /**
        * Potential
-       * @description −G m₁ m₂ / r, in J.
+       * @description V = −GM/r at the orbit, in J/kg (HL).
        */
-      potential: number[];
+      potential: number;
       /**
-       * R
-       * @description Separation, in m.
+       * Potential Energy
+       * @description Ep = −GMm/r, in J (HL).
        */
-      r: number[];
-      /** T */
-      t: number[];
+      potential_energy: number;
       /**
-       * Total
-       * @description Kinetic plus potential, in J.
+       * Speed
+       * @description v = √(GM/r), in m/s.
        */
-      total: number[];
+      speed: number;
       /**
-       * Vx
-       * @description Relative velocity, in m/s.
+       * Speed New
+       * @description Orbital speed at r_new, in m/s.
        */
-      vx: number[];
-      /** Vy */
-      vy: number[];
+      speed_new: number;
       /**
-       * X
-       * @description Relative position x = x₂ − x₁, in m.
+       * T2 Over R3
+       * @description T²/r³, in s²/m³.
        */
-      x: number[];
+      t2_over_r3: number;
       /**
-       * X1
-       * @description Body 1 about the barycentre, in m.
+       * Total Energy
+       * @description E = −GMm/(2r), in J (HL).
        */
-      x1: number[];
-      /**
-       * X2
-       * @description Body 2 about the barycentre, in m.
-       */
-      x2: number[];
-      /** Y */
-      y: number[];
-      /** Y1 */
-      y1: number[];
-      /** Y2 */
-      y2: number[];
+      total_energy: number;
     };
     /** OrderFitResult */
     OrderFitResult: {
@@ -4292,7 +4565,8 @@ export interface components {
         | components["schemas"]["LineResponse"]
         | components["schemas"]["DiscsResponse"]
         | components["schemas"]["TwoBodyResponse"]
-        | components["schemas"]["FoundationsCollisionsResponse"];
+        | components["schemas"]["FoundationsCollisionsResponse"]
+        | components["schemas"]["FoundationsGravityResponse"];
     };
     /**
      * ReferenceLine
@@ -5381,7 +5655,7 @@ export interface components {
       periapsis_passages: number;
       /** Periods In Run */
       periods_in_run: number;
-      samples: components["schemas"]["OrbitSamples"];
+      samples: components["schemas"]["simforge__physics__orbits__schemas__OrbitSamples"];
       /**
        * Third Law Period
        * @description 2π√(a³/μ), in s: how the period is computed (exact by construction).
@@ -5458,6 +5732,83 @@ export interface components {
       x: number[];
       /** Y */
       y: number[];
+    };
+    /** OrbitSamples */
+    simforge__foundations__physics__gravity__schemas__OrbitSamples: {
+      /** T */
+      t: number[];
+      /**
+       * X1
+       * @description Central body about the barycentre, in m.
+       */
+      x1: number[];
+      /**
+       * X2
+       * @description Orbiting body about the barycentre, in m.
+       */
+      x2: number[];
+      /** Y1 */
+      y1: number[];
+      /** Y2 */
+      y2: number[];
+    };
+    /** OrbitSamples */
+    simforge__physics__orbits__schemas__OrbitSamples: {
+      /**
+       * Areal Velocity
+       * @description ½ |r × v|, in m²/s.
+       */
+      areal_velocity: number[];
+      /**
+       * Kinetic
+       * @description ½ μ_red |v|², in J (μ_red = m₁m₂/(m₁ + m₂)).
+       */
+      kinetic: number[];
+      /**
+       * Potential
+       * @description −G m₁ m₂ / r, in J.
+       */
+      potential: number[];
+      /**
+       * R
+       * @description Separation, in m.
+       */
+      r: number[];
+      /** T */
+      t: number[];
+      /**
+       * Total
+       * @description Kinetic plus potential, in J.
+       */
+      total: number[];
+      /**
+       * Vx
+       * @description Relative velocity, in m/s.
+       */
+      vx: number[];
+      /** Vy */
+      vy: number[];
+      /**
+       * X
+       * @description Relative position x = x₂ − x₁, in m.
+       */
+      x: number[];
+      /**
+       * X1
+       * @description Body 1 about the barycentre, in m.
+       */
+      x1: number[];
+      /**
+       * X2
+       * @description Body 2 about the barycentre, in m.
+       */
+      x2: number[];
+      /** Y */
+      y: number[];
+      /** Y1 */
+      y1: number[];
+      /** Y2 */
+      y2: number[];
     };
   };
   responses: never;
@@ -6199,6 +6550,81 @@ export interface operations {
         };
         content: {
           "application/json": components["schemas"]["FoundationsCollisionsResponse"];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  foundations_gravity_info_api_v1_foundations_physics_gravity_info_get: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ModelInfo"];
+        };
+      };
+    };
+  };
+  foundations_gravity_presets_api_v1_foundations_physics_gravity_presets_get: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": {
+            [key: string]: unknown;
+          }[];
+        };
+      };
+    };
+  };
+  simulate_foundations_gravity_api_v1_foundations_physics_gravity_simulate_post: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["FoundationsGravityRequest"];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["FoundationsGravityResponse"];
         };
       };
       /** @description Validation Error */

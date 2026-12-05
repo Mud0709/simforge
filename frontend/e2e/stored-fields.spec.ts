@@ -418,6 +418,30 @@ const CASES: [string, string, Record<string, unknown>][] = [
       contact_time: 0.07,
     },
   ],
+  [
+    // IB Foundations P9: a Mars-like circular orbit no preset uses (summary: speed, period,
+    // energies, escape speed and the 4.3 engine's eccentricity and period).
+    "physics.foundations.gravity (a circular orbit round a Mars-like planet)",
+    "/foundations/physics/gravity/simulate",
+    {
+      setup: {
+        kind: "circular_orbit",
+        big_m: 6.42e23,
+        radius: 3.39e6,
+        m: 1200,
+        r: 9.4e6,
+        r_new: 2.05e7,
+      },
+    },
+  ],
+  [
+    // IB Foundations P9: the field on the line between two unequal bodies no preset uses.
+    "physics.foundations.gravity (the field on the line between two bodies)",
+    "/foundations/physics/gravity/simulate",
+    {
+      setup: { kind: "field_on_line", m1: 4.1e24, r1: 5.2e6, m2: 9.3e22, r2: 1.4e6, d: 2.6e8 },
+    },
+  ],
 ];
 
 for (const [name, path, body] of CASES) {

@@ -285,6 +285,21 @@ CASES: list[tuple[str, str, dict[str, Any], bytes | None]] = [
         },
         None,
     ),
+    (
+        "physics.foundations.gravity",
+        "/api/v1/foundations/physics/gravity/simulate",
+        {
+            "setup": {
+                "kind": "circular_orbit",
+                "big_m": 6.42e23,
+                "radius": 3.39e6,
+                "m": 1.07e16,
+                "r": 9.38e6,
+                "r_new": 2.35e7,
+            }
+        },
+        None,
+    ),
 ]
 
 

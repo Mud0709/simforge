@@ -1,0 +1,192 @@
+"use client";
+
+import { type FormEvent, useEffect, useState } from "react";
+
+import {
+  ApiError,
+  type FoundationsGravityPreset,
+  type FoundationsGravityResponse,
+  listFoundationsGravityPresets,
+  simulateFoundationsGravity,
+} from "@/lib/api/client";
+import { type NumericFieldSpec, validateField } from "@/lib/fields";
+import {
+  GRAVITY_FIELDS,
+  GRAVITY_KINDS,
+  type GravityKind,
+  toGravityRequest,
+  toGravityValues,
+} from "@/lib/foundations/gravity/fields";
+import {
+  FoundationsGravityAssumptions,
+  FoundationsGravityCharts,
+  FoundationsGravitySummary,
+  FoundationsGravityValidation,
+} from "./FoundationsGravityResults";
+import { NumberField } from "./NumberField";
+import { ReferenceRunPanel } from "./ReferenceRunPanel";
+import { STALE_INPUTS_NOTE, Workspace, runStatus } from "./Workspace";
+import { useReferenceRun } from "./useReferenceRun";
+import { useReopenedRun } from "./useReopenedRun";
+
+const MODELS = ["physics.foundations.gravity"] as const;
+
+type Stored = { setup?: Record<string, unknown> & { kind?: GravityKind } };
+
+/** IB Foundations P9: gravitational fields and circular orbits (IB Physics D.1). */
+export function FoundationsGravityLab() {
+  const [kind, setKind] = useState<GravityKind>("circular_orbit");
+  const [values, setValues] = useState<Record<string, string>>(() =>
+    toGravityValues("circular_orbit", {}),
+  );
+  const [presets, setPresets] = useState<FoundationsGravityPreset[]>([]);
+  const [presetNote, setPresetNote] = useState<string | null>(null);
+  const [touched, setTouched] = useState(false);
+  const [status, setStatus] = useState<"idle" | "running">("idle");
+  const [apiError, setApiError] = useState<string | null>(null);
+  const [result, setResult] = useState<FoundationsGravityResponse | null>(null);
+  const [resultKey, setResultKey] = useState<string | null>(null);
+  const currentKey = JSON.stringify([kind, values]);
+  const referenceRun = useReferenceRun();
+
+  const load = (r: Stored) => {
+    const k = r.setup?.kind ?? "circular_orbit";
+    setKind(k);
+    setValues(toGravityValues(k, r.setup ?? {}));
+  };
+
+  const reopened = useReopenedRun(MODELS, (run) => load(run.inputs as Stored));
+
+  useEffect(() => {
+    let current = true;
+    listFoundationsGravityPresets()
+      .then((p) => current && setPresets(p))
+      .catch(() => current && setPresets([]));
+    return () => {
+      current = false;
+    };
+  }, []);
+
+  const fields = GRAVITY_FIELDS[kind];
+  const errors = Object.fromEntries(
+    fields.map((f) => [f.name, validateField(f, values[f.name] ?? "")]),
+  );
+  const hasErrors = Object.values(errors).some((e) => e !== null);
+
+  async function onSubmit(e: FormEvent) {
+    e.preventDefault();
+    setTouched(true);
+    if (hasErrors) return;
+    const key = currentKey;
+    setStatus("running");
+    setApiError(null);
+    try {
+      setResult(await simulateFoundationsGravity(toGravityRequest(kind, values)));
+      setResultKey(key);
+    } catch (err) {
+      // The server refuses an orbit inside the body or overlapping bodies, and says why.
+      setApiError(err instanceof ApiError ? err.message : "Unexpected error");
+    } finally {
+      setStatus("idle");
+    }
+  }
+
+  const field = (f: NumericFieldSpec) => (
+    <NumberField
+      key={`${kind}-${f.name}`}
+      field={f}
+      value={values[f.name] ?? ""}
+      error={touched ? (errors[f.name] ?? null) : null}
+      onChange={(v) => {
+        setPresetNote(null);
+        setValues((prev) => ({ ...prev, [f.name]: v }));
+      }}
+    />
+  );
+
+  const form = (
+    <form onSubmit={onSubmit} noValidate aria-label="Simulation inputs">
+      {reopened.note && <p className="note">{reopened.note}</p>}
+      {reopened.error && (
+        <p className="api-error" role="alert">
+          {reopened.error}
+        </p>
+      )}
+      <div className="presets" role="group" aria-label="Case">
+        {GRAVITY_KINDS.map((k) => (
+          <button
+            key={k.kind}
+            type="button"
+            aria-pressed={kind === k.kind}
+            onClick={() => {
+              setKind(k.kind);
+              setValues(toGravityValues(k.kind, {}));
+              setPresetNote(null);
+            }}
+          >
+            {k.label}
+          </button>
+        ))}
+      </div>
+      {presets.length > 0 && (
+        <div className="presets" role="group" aria-label="Presets">
+          {presets.map((p) => (
+            <button
+              key={p.id}
+              type="button"
+              onClick={() => {
+                load(p.request as Stored);
+                setPresetNote(p.note);
+              }}
+            >
+              {p.id.replaceAll("_", " ")}
+            </button>
+          ))}
+        </div>
+      )}
+      {presetNote && <p className="note">{presetNote}</p>}
+      <fieldset>
+        <legend>{GRAVITY_KINDS.find((k) => k.kind === kind)?.label}</legend>
+        {fields.map(field)}
+      </fieldset>
+      <button type="submit" disabled={status === "running"}>
+        {status === "running" ? "Running…" : "Run"}
+      </button>
+      {apiError && (
+        <p className="api-error" role="alert">
+          {apiError}
+        </p>
+      )}
+    </form>
+  );
+
+  return (
+    <Workspace
+      parameters={form}
+      status={runStatus(status, result)}
+      staleNote={result && resultKey !== currentKey ? STALE_INPUTS_NOTE : null}
+      reference={
+        (result || referenceRun.reference) && (
+          <ReferenceRunPanel run={referenceRun} current={result} modelIds={MODELS} />
+        )
+      }
+      visualisation={result && <FoundationsGravityCharts result={result} />}
+      results={result && <FoundationsGravitySummary result={result} />}
+      assumptions={result && <FoundationsGravityAssumptions result={result} />}
+      validation={result && <FoundationsGravityValidation result={result} />}
+      placeholders={{
+        visualisation:
+          "Pick a case or a preset, then run. The field and potential against distance, " +
+          "Kepler's third law as a straight line, and the orbit animated (or the field between " +
+          "two bodies) appear here.",
+        results:
+          "Field strength, orbital speed, period and, for HL, the potential, the energies and " +
+          "the escape speed, each marked SL or HL.",
+        assumptions: "The model's assumptions are listed with every run.",
+        validation:
+          "Each run checks Kepler's third law, the energy relations, g = −ΔV/Δr and the 4.3 " +
+          "two-body engine against its closed form.",
+      }}
+    />
+  );
+}
