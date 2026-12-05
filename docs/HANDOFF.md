@@ -20,7 +20,7 @@ Known red: none. The Next.js security notice still stops the first `next build` 
   barycentre at rest; a new page with `OrbitScene`; four slices.
 - **Resting-contact rule for disc jams:** plan merged (PR #46), not built. Building it means stored
   4.2 discs runs can no longer be rerun (they stay viewable). Build only on the author's go.
-- **Learning log:** entries 3.3-3.7 and 4.1 are `DRAFT`, awaiting you.
+- **Learning log:** entries 3.3-3.7, 4.1 and 4.3 are `DRAFT`, awaiting you. Learning-log draft for PR #47: read it, edit or approve (remove the DRAFT tag).
 - **Older notes:** a NumPy upgrade changes the Monte Carlo draws (re-pin its golden run); the
   `resonance_sweep`, `ad_as`, NK, line-collisions and Monte Carlo golden runs match only within
   tolerance on this cloud CPU; a stored summary holding `Infinity`, or a non-object `inputs`, gives
