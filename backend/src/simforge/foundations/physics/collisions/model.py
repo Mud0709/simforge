@@ -267,6 +267,11 @@ def run(request: FoundationsCollisionsRequest) -> CollisionsComputation:
                 "Kinetic energy is gained, so this cannot be a plain collision: it needs a "
                 "stored energy source (a spring released, an explosion). Check v1."
             )
+        if outcome in ("inelastic", "energy_gained") and abs(diff) <= 1e-3 * ke_before:
+            notes.append(
+                "The kinetic energy changes by less than 0.1%: with rounded inputs (such as "
+                "1.732 for √3) this is probably an elastic collision."
+            )
         checks.append(
             ValidationCheck(
                 id="FC-ENERGY-2D",

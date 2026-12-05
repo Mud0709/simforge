@@ -1957,7 +1957,7 @@ These are **model identities**, not claims about real collisions (`IB_FOUNDATION
   examples: (1, 1), e = 1, (2, 0) → (0, 2); (1, 3), e = 1, (4, 0) → (−2, 2) with impulses −6 and +6
   N s; (2, 3), e = 0, (5, 0) → (2, 2); explosion (1, 3) from rest, v₁ = −3 → v₂ = 1, 6 J; 2-D equal
   masses (4, 0) → (2, 2) and (2, −2), 8 J before and after, at 90°.
-- **Tested in floats** (`test_collisions_model.py`, 304 tests): on a corner grid (masses 0.01, 1 and 1000 kg,
+- **Tested in floats** (`test_collisions_model.py`, 305 tests): on a corner grid (masses 0.01, 1 and 1000 kg,
   so mass ratios up to 10⁵ both ways; velocities ±100 m/s; e = 0, 0.3, 1) every check passes, the
   outcome is within 16ε·max|u| of the exact Fraction answer, and |v| ≤ 3·max|u|; explosions from
   rest and moving (refused above the cap); 2-D classification; a planted mutant (u₁ and u₂ swapped
@@ -1973,6 +1973,9 @@ These are **model identities**, not claims about real collisions (`IB_FOUNDATION
 - The 2-D case takes v₁ as an input (the IB HL question shape, D9); smooth discs with a contact
   angle are the Phase 4 model (`physics.collisions.discs`), not this one.
 - The pulse shape is illustrative; real contact forces depend on the materials.
+- In 2-D nothing checks that the bodies actually meet (v₁ is an input); equal velocities, even
+  zero, are classified "perfectly inelastic". A change of kinetic energy below 0.1% gets a note
+  that rounded inputs may hide an elastic collision.
 - The syllabus lines relied on (A.2 momentum, A.3 energy) are the 2026-10-16 reading recorded in
   `IB_FOUNDATIONS.md`; they were not re-checked against the guide in this session.
 

@@ -190,7 +190,9 @@ export function FoundationsCollisionsSummary({ result: r }: Props) {
   const two = is2d(r);
   const [b1, b2] = r.bodies as [(typeof r.bodies)[0], (typeof r.bodies)[0]];
   const kind = r.setup.kind;
-  const ruleBadge = kind === "collision_1d" ? EXTENSION : SYLLABUS;
+  // e = 0 (stuck together) is momentum alone, syllabus; any other e uses the e-formula (D12).
+  const eFormula = r.setup.kind === "collision_1d" && r.setup.e !== 0;
+  const ruleBadge = eFormula ? EXTENSION : SYLLABUS;
   const ruleHow =
     kind === "collision_1d"
       ? "formula: momentum conservation with Newton's restitution law (e)"
@@ -208,7 +210,7 @@ export function FoundationsCollisionsSummary({ result: r }: Props) {
       "Velocity v₁ after",
       `${vec(b1.v, two)} m/s`,
       kind === "collision_1d" ? ruleHow : "input",
-      kind === "collision_1d" ? EXTENSION : SYLLABUS,
+      ruleBadge,
     ],
     ["Velocity v₂ after", `${vec(b2.v, two)} m/s`, ruleHow, ruleBadge],
     ["Total momentum before", `${vec(r.p_before, two)} kg m/s`, "formula: Σmu", SYLLABUS],

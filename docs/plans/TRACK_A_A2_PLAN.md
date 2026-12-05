@@ -25,7 +25,11 @@ written) and no authorship ledger. **D2/D3/D5 move**: package
 **D11**: the 1-D animation reuses the 4.1 `CollisionScene` instead of a local strip. **D14** no
 longer applies (built after 4.3 on its own branch; Track B continues on the autopilot branch).
 **Added:** per-run check FC-ENGINE, the 4.1 line engine as a second code path for every 1-D
-collision. D7-D10, D12, D15 and D16 are built as planned. The slice table below is historical.
+collision. D7-D10 and D15 are built as planned. **D12**: the pulse shape is badged "Modelling
+choice" (not "Extension"), and the 1-D velocities are badged "IB syllabus" when e = 0 (momentum
+alone). **D16**: "centre-of-mass velocity unchanged" is covered by FC-MOMENTUM (V = P/M) and
+"kinetic energy not increased" by the closed form −½μ(1 − e²)c² ≤ 0, so neither is a separate
+check. The slice table below is historical.
 
 ## Slice status
 | Slice | Who writes the code | Status |

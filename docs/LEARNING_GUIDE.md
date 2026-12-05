@@ -6290,8 +6290,9 @@ after, the chain ends at the same point, the total momentum.
   dropped on tiles from the same height.
 - **EF1.4** Show from v₂ − v₁ = e(u₁ − u₂) and momentum conservation that e = 0 gives v₁ = v₂ = V.
 - **EF1.5 (HL)** Two cars of 1200 kg and 800 kg meet at a crossroads, one going east at 15 m/s and
-  one north at 20 m/s, and lock together. Find the speed and direction just after, then enter it
-  on the page as a 2-D case and read the energy lost.
+  one north at 20 m/s, and lock together. Find the speed and direction just after. The page allows
+  masses up to 1000 kg, so enter them as 1.2 and 0.8 kg (why does that not change the velocities?)
+  and read the energy lost, scaled by 1000.
 - **EF1.6** Why is "energy gained" impossible for a collision but normal for an explosion?
 
 ## Appendix — Symbol table

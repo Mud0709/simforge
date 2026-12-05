@@ -148,9 +148,10 @@ PRESETS: dict[str, dict[str, Any]] = {
 
 PRESET_NOTES: dict[str, str] = {
     "elastic_light_on_heavy": "A light body hits a heavier one at rest, elastically: predict the "
-    "light body's direction afterwards.",
+    "light body's direction afterwards. The outcome uses the e-formula with e = 1 (an extension).",
     "elastic_equal": "Equal masses, elastic: the velocities are swapped.",
-    "perfectly_inelastic": "The bodies stick: momentum is kept, 40% of the kinetic energy is not.",
+    "perfectly_inelastic": "The bodies stick: momentum is kept, but only 40% of "
+    "the kinetic energy (15 J of 25 J is lost).",
     "inelastic_head_on": "Head-on, e = 0.5: some kinetic energy is lost, momentum is not.",
     "explosion_from_rest": "From rest: the momenta are equal and opposite; 6 J is released.",
     "glancing_right_angle": "HL: equal masses, one at rest, no kinetic energy lost: the bodies "

@@ -221,3 +221,13 @@ def test_max_check_ratio_on_grid_is_recorded() -> None:
         r = model.run(_req(Collision1D(m1=m1, m2=m2, u1=u1, u2=u2, e=e)))
         worst = max(worst, *(c.value for c in r.checks if c.threshold is not None))
     assert worst <= 0.5  # observed 2026-12-05: well below 1; a margin of 2 is kept
+
+
+def test_rounded_elastic_input_gets_a_note() -> None:
+    # Equal masses, u1 = (4, 0), v1 = (3, 1.732 ≈ √3): exact √3 would give an elastic collision
+    # at 30°; the rounded input loses about 1.8e-4 J of 8 J, below the 0.1% note threshold.
+    r = model.run(
+        _req(Collision2D(m1=1.0, m2=1.0, u1x=4.0, u1y=0.0, u2x=0.0, u2y=0.0, v1x=3.0, v1y=1.732))
+    )
+    assert r.outcome == "inelastic"
+    assert any("probably an elastic collision" in n for n in r.notes)

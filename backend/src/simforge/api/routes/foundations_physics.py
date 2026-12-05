@@ -55,7 +55,7 @@ def _collisions_response(
 
 
 def _collisions_tolerances(inputs: dict[str, Any], summary: dict[str, Any]) -> dict[str, Tolerance]:
-    # Only +, −, ×, ÷ and fsum (correctly rounded everywhere) produce the summary, so a replay
+    # +, −, ×, ÷, fsum and hypot produce the summary (hypot may differ in the last bit), so a replay
     # on another machine should match bit for bit; 1e-12 relative leaves room for a different
     # evaluation order in a future Python, with an absolute floor for values that sit at 0.
     request = FoundationsCollisionsRequest.model_validate({**inputs, "save_experiment": False})
