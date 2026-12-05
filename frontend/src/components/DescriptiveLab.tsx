@@ -1,0 +1,172 @@
+"use client";
+
+import { type FormEvent, useState } from "react";
+
+import { ApiError, type DescriptiveResponse, runDescriptive } from "@/lib/api/client";
+import { validateField } from "@/lib/fields";
+import {
+  DATA_PRESETS,
+  TRANSFORM_FIELDS,
+  formatValues,
+  parseValues,
+  toDescriptiveRequest,
+} from "@/lib/foundations/quant/descriptive";
+import {
+  DescriptiveAssumptions,
+  DescriptiveCharts,
+  DescriptiveSummary,
+  DescriptiveValidation,
+} from "./DescriptiveResults";
+import { NumberField } from "./NumberField";
+import { ReferenceRunPanel } from "./ReferenceRunPanel";
+import { STALE_INPUTS_NOTE, Workspace, runStatus } from "./Workspace";
+import { useReferenceRun } from "./useReferenceRun";
+import { useReopenedRun } from "./useReopenedRun";
+
+const MODELS = ["quant.foundations.descriptive"] as const;
+const FIRST = DATA_PRESETS[0]!;
+
+const defaultFields = () =>
+  Object.fromEntries(TRANSFORM_FIELDS.map((f) => [f.name, String(f.default)]));
+
+/** IB Foundations Q1: describing a data set with the IB conventions. */
+export function DescriptiveLab() {
+  const [text, setText] = useState(() => formatValues(FIRST.values));
+  const [fields, setFields] = useState<Record<string, string>>(defaultFields);
+  const [presetNote, setPresetNote] = useState<string | null>(FIRST.note);
+  const [touched, setTouched] = useState(false);
+  const [status, setStatus] = useState<"idle" | "running">("idle");
+  const [apiError, setApiError] = useState<string | null>(null);
+  const [result, setResult] = useState<DescriptiveResponse | null>(null);
+  const [resultKey, setResultKey] = useState<string | null>(null);
+  const currentKey = JSON.stringify([text, fields]);
+  const referenceRun = useReferenceRun();
+
+  const reopened = useReopenedRun(MODELS, (run) => {
+    const inputs = run.inputs as { values: number[]; scale: number; shift: number };
+    setText(formatValues(inputs.values));
+    setFields({ scale: String(inputs.scale), shift: String(inputs.shift) });
+    setPresetNote(null);
+  });
+
+  const parsed = parseValues(text);
+  const errors = Object.fromEntries(
+    TRANSFORM_FIELDS.map((f) => [f.name, validateField(f, fields[f.name] ?? "")]),
+  );
+  const hasErrors = parsed.error !== null || Object.values(errors).some((e) => e !== null);
+
+  async function onSubmit(e: FormEvent) {
+    e.preventDefault();
+    setTouched(true);
+    if (hasErrors) return;
+    const key = currentKey;
+    setStatus("running");
+    setApiError(null);
+    try {
+      setResult(await runDescriptive(toDescriptiveRequest(parsed.values, fields)));
+      setResultKey(key);
+    } catch (err) {
+      setApiError(err instanceof ApiError ? err.message : "Unexpected error");
+    } finally {
+      setStatus("idle");
+    }
+  }
+
+  const form = (
+    <form onSubmit={onSubmit} noValidate aria-label="Data and transformation">
+      {reopened.note && <p className="note">{reopened.note}</p>}
+      {reopened.error && (
+        <p className="api-error" role="alert">
+          {reopened.error}
+        </p>
+      )}
+      <div className="presets" role="group" aria-label="Example data sets">
+        {DATA_PRESETS.map((p) => (
+          <button
+            key={p.id}
+            type="button"
+            onClick={() => {
+              setText(formatValues(p.values));
+              setPresetNote(p.note);
+            }}
+          >
+            {p.label}
+          </button>
+        ))}
+      </div>
+      {presetNote && <p className="note">{presetNote}</p>}
+      <fieldset>
+        <legend>
+          Data (2 to 1000 values, separated by commas, spaces or new lines; use a point for
+          decimals)
+        </legend>
+        <label htmlFor="descriptive-values">Values</label>
+        <textarea
+          id="descriptive-values"
+          rows={4}
+          value={text}
+          aria-invalid={touched && parsed.error !== null}
+          onChange={(e) => {
+            setPresetNote(null);
+            setText(e.target.value);
+          }}
+        />
+        <p className="note">{parsed.values.length} values read.</p>
+        {touched && parsed.error && (
+          <p className="field-error" role="alert">
+            {parsed.error}
+          </p>
+        )}
+      </fieldset>
+      <fieldset>
+        <legend>Transform the data: y = a x + b</legend>
+        {TRANSFORM_FIELDS.map((f) => (
+          <NumberField
+            key={f.name}
+            field={f}
+            value={fields[f.name] ?? ""}
+            error={touched ? (errors[f.name] ?? null) : null}
+            onChange={(v) => setFields((prev) => ({ ...prev, [f.name]: v }))}
+          />
+        ))}
+      </fieldset>
+      <button type="submit" disabled={status === "running"}>
+        {status === "running" ? "Calculating…" : "Describe the data"}
+      </button>
+      {apiError && (
+        <p className="api-error" role="alert">
+          {apiError}
+        </p>
+      )}
+    </form>
+  );
+
+  return (
+    <Workspace
+      parameters={form}
+      status={runStatus(status, result)}
+      staleNote={result && resultKey !== currentKey ? STALE_INPUTS_NOTE : null}
+      reference={
+        (result || referenceRun.reference) && (
+          <ReferenceRunPanel run={referenceRun} current={result} modelIds={MODELS} />
+        )
+      }
+      visualisation={result && <DescriptiveCharts result={result} />}
+      results={result && <DescriptiveSummary result={result} />}
+      assumptions={result && <DescriptiveAssumptions result={result} />}
+      validation={result && <DescriptiveValidation result={result} />}
+      placeholders={{
+        visualisation:
+          "Pick an example or type your own data, then press Describe. A box plot with the " +
+          "outlier fences and every value appears here.",
+        results:
+          "The mean, median, mode, quartiles, standard deviation and outliers, under the IB's " +
+          "conventions and the interpolated ones side by side, and the effect of y = a x + b.",
+        assumptions: "The conventions used are listed with every run.",
+        validation:
+          "Each run checks the exact results against independent float calculations and " +
+          "checks that the transformation rules hold exactly.",
+      }}
+    />
+  );
+}

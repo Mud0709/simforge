@@ -269,6 +269,13 @@ CASES: list[tuple[str, str, dict[str, Any], bytes | None]] = [
         },
         None,
     ),
+    (  # IB Foundations Q1: an odd-sized set with a tie, an outlier and decimals, transformed
+        # by a negative scale; values used by no other test
+        "quant.foundations.descriptive",
+        "/api/v1/foundations/quant/descriptive/run",
+        {"values": [3.7, -1.2, 3.7, 0.4, 19.5, 2.25, 1.1], "scale": -0.5, "shift": 2.5},
+        None,
+    ),
 ]
 
 

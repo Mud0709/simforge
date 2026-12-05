@@ -3003,6 +3003,63 @@ through the API in-process, with a response of about 9 KB. The end-to-end test u
 - Multi-user isolation is not claimed: there is no authentication, and the experiment log
   (when used) is visible to everyone on the deployment. The server stores no dataset.
 
+## `quant.foundations.descriptive` v1.0.0: describing data the IB way (IB Foundations Q1)
+
+Track A module (Maths AA 4.2-4.3, conventions from secondary sources, see
+`docs/IB_FOUNDATIONS.md` Q1), `POST /api/v1/foundations/quant/descriptive/run`, the page
+`/foundations/quant/descriptive`. Code: `backend/src/simforge/foundations/quant/descriptive/
+{statistics,schemas,model}.py`, route `api/routes/foundations_quant.py`.
+
+### What it computes, and how each number is obtained
+- **Exact, then rounded once.** Each value is read as the shortest decimal naming its double
+  (`Fraction(repr(x))`, so 0.1 is one tenth, as typed); the mean, median, modes, both quartile
+  rules, IQRs, σ², s², fences, outliers and whiskers are exact rationals, each rounded once
+  (within u = 2⁻⁵³ relative). σ and s are `sqrt` of the rounded variance: within 1.5u
+  (first order). The outlier decision is an exact comparison, so a value on a fence in decimal
+  arithmetic is not an outlier (a binary reading would flag `0.6` in `0.1 0.1 0.1 0.3 0.3 0.3
+  0.6`).
+- **Conventions:** IB quartiles are medians of the halves, the median excluded for odd n; σ
+  divides by n. The interpolated (type 7) quartiles and s (n − 1) are shown beside them.
+- **Transformation** `y = a x + b` is applied exactly; the statistics of y are recomputed from
+  the new data and also predicted by the rules from the old ones.
+- **Per-run checks** (ids `mean_fsum`, `sigma_two_pass`, `interpolated_quartiles_numpy`,
+  `five_number_order`, `transform_location`, `transform_spread`): QD-C1 an independent `math.fsum` mean, within 6u|x̄| + 2u·mean|x|; QD-C2
+  an independent two-pass float σ, within 10uσ + 4u|x̄| + 2u·max|x|; QD-C3 NumPy's
+  `percentile(method="linear")` against the type 7 quartiles, within 16u·max|x|. Each bound is
+  twice a first-order rounding bound derived in `model.py` (the u terms in |x| cover the gap
+  between a double and the decimal it stands for). QD-C4 min ≤ Q1 ≤ median ≤ Q3 ≤ max for both
+  rules, and QD-C5, QD-C6 the transformation rules (location: a·stat + b, with Q1 and Q3 swapped
+  for a < 0; spread: σ² × a², IQR × |a|) hold **exactly** in rational arithmetic. QD-C4 to C6
+  check the code; the rules themselves are theorems.
+
+### Proved, tested
+- **Proved:** the transformation rules (linearity of the mean; order statistics of a monotone
+  map; σ² scales by a²); exactness of rational arithmetic; one rounding by `int / int` division
+  and `sqrt` (IEEE 754, correctly rounded).
+- **Tested** (`backend/tests/foundations/test_quant_descriptive.py`, 69 tests, written against
+  independent references): sets worked by hand (even and odd n, n = 2 and 3, ties, all equal);
+  closed forms for 1..n (mean (n + 1)/2, σ² = (n² − 1)/12, s² = n(n + 1)/12, IB quartiles
+  k + 1/2 and 3k + 1/2 for n = 4k) up to n = 1000; fences on and one ulp beyond; Python's
+  `statistics` module on exact fractions (median, mean, `pvariance`, `variance`, `quantiles`
+  inclusive, medians of halves) for 28 random sets including ties, a tiny spread around 10¹² and
+  magnitudes 10⁻¹⁰⁰ to 10¹², with σ and s against a 60-digit `decimal` square root of the exact
+  variance (within 2u); the smallest allowed magnitudes (10⁻¹⁰⁰) pass every check; the transformation for five (a, b) pairs against the `statistics`
+  module; a corrupted mean is caught by QD-C1 and QD-C5; every boundary refused (n < 2, n > 1000,
+  |x| > 10¹², nonzero |x|, |a| or |b| below 10⁻¹⁰⁰, |a| > 1000, |b| > 10¹², NaN, ∞); the largest allowed inputs pass every check.
+- **API:** a recorded run and a 422 in the same file; the registry and golden-digest case.
+- **Frontend:** 8 unit tests (`DescriptiveLab.test.tsx`), 2 end-to-end tests
+  (`e2e/foundations-quant.spec.ts`) and a stored-fields case.
+- **Observed** (cloud machine, 2026-12-05): 1,000 values spanning 10⁻¹⁰⁰ to 10¹² take about 0.05 s
+  (exact fractions with large denominators); 1,000 two-decimal values take 0.02 s.
+
+### Limitations
+- Raw values only: no grouped data, frequency tables or cumulative frequency.
+- A nonzero value, a or b below 10⁻¹⁰⁰ in size is refused: subnormal variances would lose
+  the rounding bounds above (and the float cross-checks would underflow with them).
+- Up to 15 significant digits are kept as typed; a value with more digits is read as the
+  shortest decimal naming its double.
+- The IB conventions are taken from secondary revision notes, not the official AA guide.
+
 ## Reproducibility and replay (run record v2, roadmap 1.4)
 
 `POST /api/v1/experiments/{run_id}/replay` reruns a stored run with its stored inputs and the
