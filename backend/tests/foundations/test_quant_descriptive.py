@@ -11,6 +11,7 @@ from __future__ import annotations
 import math
 import random
 import statistics
+from decimal import Decimal, localcontext
 from fractions import Fraction
 from typing import Any
 
@@ -28,6 +29,23 @@ def run(
     values: list[float], scale: float = 1.0, shift: float = 0.0
 ) -> model.DescriptiveComputation:
     return model.run(DescriptiveRequest(values=values, scale=scale, shift=shift))
+
+
+U = 2.0**-53
+
+
+def exact_sqrt(q: Fraction) -> Decimal:
+    """sqrt of an exact rational to 60 digits: an independent reference for sigma and s."""
+    with localcontext() as ctx:
+        ctx.prec = 60
+        return (Decimal(q.numerator) / Decimal(q.denominator)).sqrt()
+
+
+def assert_sd_close(reported: float, variance: Fraction) -> None:
+    # sqrt of the correctly rounded variance, then rounded: within 1.5u (first order) of the
+    # exact sd while the variance is a normal number; 2u allows the second-order terms.
+    ref = exact_sqrt(variance)
+    assert abs(Decimal(reported) - ref) <= Decimal(2 * U) * ref
 
 
 def all_checks_pass(r: model.DescriptiveComputation) -> bool:
@@ -172,7 +190,7 @@ def _random_sets() -> list[list[float]]:
         sets.append([rng.uniform(-100, 100) for _ in range(n)])
         sets.append([round(rng.gauss(50, 10)) for _ in range(n)])  # integers with ties
         sets.append([1e12 - rng.random() * 1e-3 for _ in range(n)])  # tiny spread, big mean
-        sets.append([rng.choice([-1, 1]) * 10 ** rng.uniform(-300, 12) for _ in range(n)])
+        sets.append([rng.choice([-1, 1]) * 10 ** rng.uniform(-99.9, 12) for _ in range(n)])
     return sets
 
 
@@ -188,8 +206,8 @@ def test_matches_the_statistics_module_on_exact_fractions(values: list[float]) -
     assert isinstance(var, Fraction)  # exact, not rounded
     assert r.ib.variance == float(pvar)
     assert r.interpolated.variance == float(var)
-    # sqrt of the correctly rounded variance, correctly rounded: within 1.5u of the exact sd.
-    assert r.ib.standard_deviation == math.sqrt(float(pvar))
+    assert_sd_close(r.ib.standard_deviation, pvar)
+    assert_sd_close(r.interpolated.standard_deviation, var)
     q = statistics.quantiles(exact, n=4, method="inclusive")
     assert (r.interpolated.q1, r.interpolated.q3) == (float(q[0]), float(q[2]))
     # IB quartiles: the median (statistics module) of each half.
@@ -215,7 +233,7 @@ def test_transformation_rules(scale: float, shift: float) -> None:
     assert r.transformed.median == float(statistics.median(y))
     assert r.transformed.q1 == float(statistics.median(y[:5]))
     assert r.transformed.q3 == float(statistics.median(y[5:]))
-    assert r.transformed.standard_deviation == math.sqrt(float(statistics.pvariance(y)))
+    assert_sd_close(r.transformed.standard_deviation, statistics.pvariance(y))
     assert r.predicted == r.transformed
     assert all_checks_pass(r)
 
@@ -256,6 +274,10 @@ def test_checks_fail_when_a_statistic_is_wrong() -> None:
         {"values": [1.0, 2.0], "shift": 2e12},
         {"values": [1.0, float("nan")]},
         {"values": [1.0, float("inf")]},
+        {"values": [1.0, 9.9e-101]},
+        {"values": [0.0, -5e-324]},
+        {"values": [1.0, 2.0], "scale": 1e-320},
+        {"values": [1.0, 2.0], "shift": -1e-200},
     ],
 )
 def test_invalid_requests_are_rejected(body: dict[str, Any]) -> None:
@@ -268,6 +290,24 @@ def test_the_largest_allowed_inputs_run() -> None:
     r = run(values, -1000.0, 1e12)
     assert r.ib.standard_deviation == 1e12
     assert all_checks_pass(r)
+
+
+def test_the_smallest_allowed_magnitudes_keep_every_bound() -> None:
+    # 1e-100 and 3e-100: sigma is exactly 1e-100 (half the gap); the variance 1e-200 is normal.
+    r = run([1e-100, 3e-100, 0.0], 1e-100, 1e-100)
+    assert_sd_close(
+        r.ib.standard_deviation,
+        statistics.pvariance([Fraction("1e-100"), Fraction("3e-100"), Fraction(0)]),
+    )
+    assert all_checks_pass(r)
+    two = run([1e-100, 3e-100])
+    assert two.ib.standard_deviation == 1e-100
+    assert all_checks_pass(two)
+
+
+def test_error_message_shows_the_value_as_sent() -> None:
+    with pytest.raises(ValidationError, match=r"1000000000000\.1"):
+        DescriptiveRequest(values=[1.0, 1000000000000.1])
 
 
 def test_api_runs_and_records(client: TestClient) -> None:

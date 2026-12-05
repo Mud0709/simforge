@@ -57,7 +57,7 @@ is in `CLAUDE.md`).
 - 866-881: Adding a new model (the intended pattern)
 - 882-885: Deliberately not included (yet)
 
-## `SCIENTIFIC_VALIDATION.md` (3277 lines)
+## `SCIENTIFIC_VALIDATION.md` (3281 lines)
 - 6-29: Principles
 - 30-196: `physics.projectile` v1.1.0: projectile motion with linear drag
   - 35-46: Model
@@ -232,20 +232,20 @@ is in `CLAUDE.md`).
   - 2976-2982: Per-run checks shown in the app
   - 2983-2987: Observed (2026-10-16; Python 3.12.3, NumPy 2.5.4)
   - 2988-3005: Limitations
-- 3006-3058: `quant.foundations.descriptive` v1.0.0: describing data the IB way (IB Foundations Q1)
-  - 3013-3033: What it computes, and how each number is obtained
-  - 3034-3052: Proved, tested
-  - 3053-3058: Limitations
-- 3059-3152: Reproducibility and replay (run record v2, roadmap 1.4)
-  - 3088-3132: Declared tolerances (used only when the digests are unavailable or differ)
-  - 3133-3144: Tests
-  - 3145-3152: Known limitations
-- 3153-3277: Comparison and export (roadmap 1.6)
-  - 3162-3196: Recomputed series: the digest says whether they are exact
-  - 3197-3225: CSV: what is written is the number that was computed
-  - 3226-3233: JSON export
-  - 3234-3267: The comparison: differences, not verdicts
-  - 3268-3277: Limitations
+- 3006-3062: `quant.foundations.descriptive` v1.0.0: describing data the IB way (IB Foundations Q1)
+  - 3013-3034: What it computes, and how each number is obtained
+  - 3035-3054: Proved, tested
+  - 3055-3062: Limitations
+- 3063-3156: Reproducibility and replay (run record v2, roadmap 1.4)
+  - 3092-3136: Declared tolerances (used only when the digests are unavailable or differ)
+  - 3137-3148: Tests
+  - 3149-3156: Known limitations
+- 3157-3281: Comparison and export (roadmap 1.6)
+  - 3166-3200: Recomputed series: the digest says whether they are exact
+  - 3201-3229: CSV: what is written is the number that was computed
+  - 3230-3237: JSON export
+  - 3238-3271: The comparison: differences, not verdicts
+  - 3272-3281: Limitations
 
 ## `docs/ECONOMY_LEARNING_GUIDE.md` (2052 lines)
 - 17-56: How to use this guide

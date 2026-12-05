@@ -115,6 +115,9 @@ describe("parseValues", () => {
   });
   it("names the first value that is not a number", () => {
     expect(parseValues("1, x, 3").error).toMatch(/Value 2 \("x"\)/);
+    expect(parseValues("1, 0x1F").error).toMatch(/not a decimal/);
+    expect(parseValues("1e3, -.5, 2.").values).toEqual([1000, -0.5, 2]);
+    expect(parseValues("0, 1e-101").error).toMatch(/below/);
   });
   it("needs two values and refuses more than 1000 or beyond 1e12", () => {
     expect(parseValues("5").error).toMatch(/at least 2/);

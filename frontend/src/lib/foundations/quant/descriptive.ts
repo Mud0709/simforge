@@ -11,6 +11,10 @@ export const TRANSFORM_FIELDS = [
 export const MIN_VALUES = 2;
 export const MAX_VALUES = 1000;
 export const MAX_ABS_VALUE = 1e12;
+export const MIN_ABS_NONZERO = 1e-100;
+
+/** A plain decimal, optionally in e-notation: no hex, binary or thousands separators. */
+const DECIMAL = /^[+-]?(\d+\.?\d*|\.\d+)([eE][+-]?\d+)?$/;
 
 /** Small data sets to start from; each shows one idea. */
 export const DATA_PRESETS: { id: string; label: string; note: string; values: number[] }[] = [
@@ -40,10 +44,12 @@ export function parseValues(text: string): { values: number[]; error: string | n
   const values: number[] = [];
   for (const [i, p] of parts.entries()) {
     const v = Number(p);
-    if (!Number.isFinite(v))
-      return { values: [], error: `Value ${i + 1} ("${p}") is not a number` };
+    if (!DECIMAL.test(p) || !Number.isFinite(v))
+      return { values: [], error: `Value ${i + 1} ("${p}") is not a decimal number` };
     if (Math.abs(v) > MAX_ABS_VALUE)
       return { values: [], error: `Value ${i + 1} is beyond ±${MAX_ABS_VALUE.toExponential()}` };
+    if (v !== 0 && Math.abs(v) < MIN_ABS_NONZERO)
+      return { values: [], error: `Value ${i + 1} is nonzero but below ${MIN_ABS_NONZERO}` };
     values.push(v);
   }
   if (values.length < MIN_VALUES) return { values, error: `Enter at least ${MIN_VALUES} values` };

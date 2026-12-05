@@ -2,7 +2,10 @@
 
 Values are in the data's own unit. The bounds keep every exact sum and square far from float
 overflow once rounded (|x| <= 1e12 and n <= 1000 give variances below 1e24, transformed
-values below 2e15); they are not claims about which data are realistic.
+values below 2e15) and far from underflow: a nonzero value, a or b must be at least 1e-100 in
+size, so a nonzero spread (at least about 1e-117 between two distinct values written with up
+to 17 digits) has a normal, not subnormal, variance and every rounding bound holds. They are
+not claims about which data are realistic.
 """
 
 from __future__ import annotations
@@ -19,6 +22,7 @@ MAX_VALUES = 1000
 MAX_ABS_VALUE = 1e12
 MAX_ABS_SCALE = 1e3
 MAX_ABS_SHIFT = 1e12
+MIN_ABS_NONZERO = 1e-100
 
 _DEFAULT_VALUES = [12.0, 15.0, 15.0, 17.0, 18.0, 20.0, 21.0, 23.0, 24.0, 41.0]
 
@@ -49,8 +53,18 @@ class DescriptiveRequest(StrictModel):
         for i, x in enumerate(self.values, start=1):
             if not (math.isfinite(x) and abs(x) <= MAX_ABS_VALUE):
                 raise ValueError(
-                    f"value {i} is {x:.6g}; every value must be between -{MAX_ABS_VALUE:.0e} "
+                    f"value {i} is {x!r}; every value must be between -{MAX_ABS_VALUE:.0e} "
                     f"and {MAX_ABS_VALUE:.0e}"
+                )
+            if x != 0 and abs(x) < MIN_ABS_NONZERO:
+                raise ValueError(
+                    f"value {i} is {x!r}; a nonzero value must be at least "
+                    f"{MIN_ABS_NONZERO:.0e} in size (rescale the data)"
+                )
+        for name, v in (("scale a", self.scale), ("shift b", self.shift)):
+            if v != 0 and abs(v) < MIN_ABS_NONZERO:
+                raise ValueError(
+                    f"{name} is {v!r}; it must be 0 or at least {MIN_ABS_NONZERO:.0e} in size"
                 )
         return self
 

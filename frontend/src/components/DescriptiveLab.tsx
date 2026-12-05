@@ -96,7 +96,10 @@ export function DescriptiveLab() {
       </div>
       {presetNote && <p className="note">{presetNote}</p>}
       <fieldset>
-        <legend>Data (2 to 1000 values, separated by commas, spaces or new lines)</legend>
+        <legend>
+          Data (2 to 1000 values, separated by commas, spaces or new lines; use a point for
+          decimals)
+        </legend>
         <label htmlFor="descriptive-values">Values</label>
         <textarea
           id="descriptive-values"

@@ -149,13 +149,15 @@ def per_run_checks(
     scale = max(abs(x) for x in xs)
     mean_abs = math.fsum(abs(x) for x in xs) / len(xs)
 
-    # C1: an independent float mean, math.fsum (correctly rounded sum) / n, is within
+    # QD-C1 (mean_fsum): an independent float mean, math.fsum (correctly rounded sum) / n,
+    # is within
     # (2u + u^2)|mean| of the doubles' exact mean, which is within u mean|x| of the decimals'
     # mean; the reported mean is within u|mean|. First order 3u|mean| + u mean|x|; twice.
     fsum_mean = math.fsum(xs) / len(xs)
     c1 = abs(fsum_mean - mean)
 
-    # C2: an independent float two-pass sigma (fsum mean, rounded deviations, fsum of squares).
+    # QD-C2 (sigma_two_pass): an independent float two-pass sigma (fsum mean, rounded
+    # deviations, fsum of squares).
     # Its variance is (sigma^2 + e^2)(1 + 5u) with e = |mean - fsum mean| <= 2u|mean|, so its
     # sigma is within 3.5u sigma + e of the doubles' exact sigma, which is within u max|x| of
     # the decimals' (sigma is 1-Lipschitz in the largest change of a value); the reported
@@ -163,14 +165,16 @@ def per_run_checks(
     two_pass = math.sqrt(math.fsum((x - fsum_mean) ** 2 for x in xs) / len(xs))
     c2 = abs(two_pass - sigma)
 
-    # C3: NumPy's own interpolated percentile (method "linear", the same type 7 rule, written
+    # QD-C3 (interpolated_quartiles_numpy): NumPy's own interpolated percentile (method
+    # "linear", the same type 7 rule, written
     # independently). Its lerp a + (b - a) g rounds three times, each at most u * 2M with
     # M = max |x|; ours is within u|q|, and the decimals move a quartile (a weighted average
     # of two values) by at most u M. First order 8u M (the b - a term counts 2M); twice.
     np_q = np.percentile(np.asarray(xs, dtype=np.float64), [25.0, 75.0], method="linear")
     c3 = max(abs(float(np_q[0]) - float(s.interp_q1)), abs(float(np_q[1]) - float(s.interp_q3)))
 
-    # C4, C5: the transformation rules hold exactly for the recomputed statistics. With a < 0
+    # QD-C5 (transform_location), QD-C6 (transform_spread): the transformation rules hold
+    # exactly for the recomputed statistics. With a < 0
     # the order reverses, so the new Q1 comes from the old Q3. Exact rational comparisons.
     lo_q, hi_q = (s.ib_q1, s.ib_q3) if a >= 0 else (s.ib_q3, s.ib_q1)
     centre_gaps = [
@@ -186,9 +190,12 @@ def per_run_checks(
     c4 = float(max(abs(g) for g in centre_gaps))
     c5 = float(max(abs(g) for g in spread_gaps))
 
+    # Every nonzero |x| >= 1e-100 (schemas.py), so these thresholds and the variances are
+    # normal numbers: no underflow weakens a bound.
     t1 = 6 * U * abs(mean) + 2 * U * mean_abs
     t2 = 10 * U * sigma + 4 * U * abs(mean) + 2 * U * scale
     t3 = 16 * U * scale
+    # QD-C4 (five_number_order).
     ordered = s.min <= s.ib_q1 <= s.median <= s.ib_q3 <= s.max
     ordered = ordered and s.min <= s.interp_q1 <= s.median <= s.interp_q3 <= s.max
     return [
