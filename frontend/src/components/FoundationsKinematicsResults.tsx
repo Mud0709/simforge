@@ -77,7 +77,15 @@ function ChartsView({ result: r }: Props) {
   }
   if (path && r.projectile_curves) {
     const c = r.projectile_curves;
-    const drag = c.drag_t && c.drag_x && c.drag_y;
+    const ref =
+      c.drag_t && c.drag_x && c.drag_y
+        ? {
+            t: c.drag_t,
+            x: c.drag_x,
+            y: c.drag_y,
+            label: "with drag, main lab's solution (beyond IB)",
+          }
+        : { t: c.t, x: c.x, y: c.y, label: "the same path (no drag set)" };
     return (
       <>
         <PlotlyChart
@@ -102,10 +110,11 @@ function ChartsView({ result: r }: Props) {
           t={c.t}
           x={c.x}
           y={c.y}
-          refT={drag ? c.drag_t! : c.t}
-          refX={drag ? c.drag_x! : c.x}
-          refY={drag ? c.drag_y! : c.y}
-          referenceLabel={drag ? "With drag (beyond IB)" : "Same path"}
+          refT={ref.t}
+          refX={ref.x}
+          refY={ref.y}
+          referenceLabel={ref.label}
+          bodyLabel="no air resistance, closed form (suvat)"
         />
       </>
     );
@@ -192,13 +201,13 @@ export function FoundationsKinematicsSummary({ result: r }: Props) {
         [
           "With drag: range",
           f(p.drag_range, "m"),
-          "main lab's exact linear-drag solution",
+          "main lab's linear-drag solution (landing time by a root-finder, near machine precision)",
           QUALITATIVE,
         ],
         [
           "With drag: time of flight, highest point",
           `${f(p.drag_time_of_flight, "s")}, ${f(p.drag_max_height, "m")}`,
-          "main lab's exact linear-drag solution",
+          "main lab's linear-drag solution (highest point at its apex time)",
           QUALITATIVE,
         ],
       );

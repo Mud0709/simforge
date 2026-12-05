@@ -48,6 +48,7 @@ def components(speed: float, angle_deg: float) -> tuple[float, float]:
 def flight_time(uy: float, g: float, h: float) -> float:
     """The positive root of h + uy·t − ½gt² = 0 (h ≥ 0), s, written without cancellation."""
     disc = math.sqrt(uy * uy + 2.0 * g * h)
+    # The API's angles are 0° to 90°, so uy ≥ 0 there; the uy < 0 branch is for completeness.
     if uy >= 0:
         return (uy + disc) / g
     return 2.0 * h / (disc - uy)

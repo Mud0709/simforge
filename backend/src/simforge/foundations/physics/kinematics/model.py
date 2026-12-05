@@ -252,7 +252,10 @@ def _projectile(s: ProjectileMotion) -> KinematicsComputation:
         td = np.linspace(0.0, drag_t, PROJECTILE_POINTS)
         dx, dy, _, _ = analytical.state(setup_d, td)
         drag_range = float(dx[-1])
-        drag_h = float(np.max(dy))
+        # The highest point at the apex time, not the largest sample (a sample can miss it).
+        drag_h = max(
+            h, float(analytical.state(setup_d, np.array([analytical.apex_time(setup_d)]))[1][0])
+        )
         curves |= {
             "drag_t": [float(v) for v in td],
             "drag_x": [float(v) for v in dx],

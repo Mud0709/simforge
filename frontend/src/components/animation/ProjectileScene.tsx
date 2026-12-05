@@ -20,6 +20,8 @@ interface Props {
   refY: readonly number[];
   /** What the ghost is, e.g. "Vacuum, exact". */
   referenceLabel: string;
+  /** What the solid body is, when not a solver's dense output (e.g. "closed form (suvat)"). */
+  bodyLabel?: string;
 }
 
 const W = 600;
@@ -37,7 +39,7 @@ function bounds(values: readonly number[], otherSpan: number): [number, number] 
   return [lo - h, hi + h];
 }
 
-function ProjectileSceneView({ t, x, y, refT, refX, refY, referenceLabel }: Props) {
+function ProjectileSceneView({ t, x, y, refT, refX, refY, referenceLabel, bodyLabel }: Props) {
   const tracks = useMemo(() => [{ t }, { t: refT }], [t, refT]);
   const scene = useMemo(() => {
     const xs = [...x, ...refX];
@@ -103,8 +105,10 @@ function ProjectileSceneView({ t, x, y, refT, refX, refY, referenceLabel }: Prop
         </svg>
         <ul className="note">
           <li data-testid="label-numerical">
-            Solid marker, numerical: sample {num.sample + 1} of {t.length} (numerical, solver dense
-            output){num.ended ? "; landed" : ""}
+            {bodyLabel
+              ? `Solid marker: sample ${num.sample + 1} of ${t.length} (${bodyLabel})`
+              : `Solid marker, numerical: sample ${num.sample + 1} of ${t.length} (numerical, solver dense output)`}
+            {num.ended ? "; landed" : ""}
           </li>
           <li data-testid="label-reference">
             Hollow marker: {referenceLabel}; sample {ref.sample + 1} of {refT.length}

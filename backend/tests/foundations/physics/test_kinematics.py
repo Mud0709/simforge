@@ -11,7 +11,8 @@ angles give equal ranges; a horizontal launch lands after √(2h/g) whatever the
 from __future__ import annotations
 
 import itertools
-from decimal import Decimal, getcontext
+import math
+from decimal import Decimal, localcontext
 from fractions import Fraction
 
 import pytest
@@ -26,7 +27,6 @@ from simforge.foundations.physics.kinematics.schemas import (
 )
 from tests.approx import rel_approx
 
-getcontext().prec = 50
 F = Fraction
 
 
@@ -102,8 +102,10 @@ def test_flight_time_against_decimal(uy: float, h: float) -> None:
     if h == 0.0 and uy <= 0.0:
         return
     g = 9.81
-    d = (Decimal(uy) ** 2 + 2 * Decimal(g) * Decimal(h)).sqrt()
-    t_ref = (Decimal(uy) + d) / Decimal(g)
+    with localcontext() as ctx:
+        ctx.prec = 50
+        d = (Decimal(uy) ** 2 + 2 * Decimal(g) * Decimal(h)).sqrt()
+        t_ref = (Decimal(uy) + d) / Decimal(g)
     assert core.flight_time(uy, g, h) == rel_approx(float(t_ref), 1e-15)
 
 
@@ -134,6 +136,20 @@ def test_drag_comparison_is_shorter_and_only_when_asked() -> None:
     assert p["drag_max_height"] < p["max_height"]
     assert r.projectile_curves is not None
     assert len(r.projectile_curves["drag_x"]) == 121
+    # The highest point is at the apex, even when no sample lands on it (k = 1000 1/s, a flight
+    # of about 10⁶ s): y(apex) = h + (vy0 − v_t ln(1 + vy0/v_t))/k with v_t = g/k = 0.001 m/s.
+    steep = model.run(
+        _req(
+            ProjectileMotion(
+                speed=200.0, angle_deg=90.0, height=1000.0, g=1.0, mass=0.01, drag_coefficient=10.0
+            )
+        )
+    ).projectile
+    assert steep is not None
+    k, vt = 1000.0, 0.001
+    assert steep["drag_max_height"] == pytest.approx(
+        1000.0 + (200.0 - vt * math.log1p(200.0 / vt)) / k, rel=1e-12
+    )
     plain = model.run(_req(ProjectileMotion())).projectile
     assert plain is not None
     assert plain["drag_range"] is None

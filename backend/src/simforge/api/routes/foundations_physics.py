@@ -319,10 +319,10 @@ def _kinematics_response(
 
 
 def _kinematics_tolerances(inputs: dict[str, Any], summary: dict[str, Any]) -> dict[str, Tolerance]:
-    # +, −, ×, ÷ and one square root are correctly rounded, so a line or vacuum projectile run
-    # replays bit for bit; the drag range uses exp and a root-finder (libm may differ in the last
-    # bit between machines, as decision 33): 1e-12 relative for every number.
-    reason = "Rounding only; exp in the drag path can differ in the last bit between machines."
+    # A line run uses only +, −, × and ÷; a projectile also uses sin, cos, atan2 and hypot, and
+    # the drag path exp and a root-finder, which libm may round differently between machines
+    # (as decision 33): 1e-12 relative for every number.
+    reason = "Rounding only; libm's sin, cos, exp and atan2 can differ in the last bit."
     rules = dict.fromkeys(
         [k for k in summary if k != "kind"], Tolerance(relative=1e-12, absolute=0.0, reason=reason)
     )

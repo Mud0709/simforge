@@ -2117,7 +2117,9 @@ identities** for constant acceleration, not claims about real motion (`IB_FOUNDA
   cancellation, the range, the highest point, the landing speed and angle. Refused: a horizontal
   launch from the ground. **Drag comparison** (beyond IB; the guide treats fluid resistance
   qualitatively): when b > 0, a second path from the main lab's exact linear-drag solution
-  (`physics.projectile.analytical`), with its range, time of flight and highest point.
+  (`physics.projectile.analytical`), with its range and time of flight (the main lab's
+  root-finder, near machine precision) and its highest point (at the apex time, not the largest
+  sample).
 - **Per-run checks** (a ratio of the error to C·ε·scale, C = 16, an engineering bound, pass at or
   below 1): KIN-SUVAT (v² against u² + 2as at every time, scale (|u| + |a|T)²); KIN-AREA (the
   trapezoid area against s(T), scale 201·(|u| + |a|T)·T, loose); KIN-GRADIENT (the central
@@ -2137,15 +2139,16 @@ identities** for constant acceleration, not claims about real motion (`IB_FOUNDA
   launches; hand values (the default line ends at v = −6 m/s, s = −5 m after 13 m; a ball thrown up
   at 15 m/s; 20 m/s at 45° flies 2.88321 s over 40.7747 m and 10.1937 m high; a horizontal launch
   from 45 m lands after 3.02891 s); complementary angles give equal ranges and 45° beats 44° and
-  46°; a horizontal launch's time does not depend on the speed; drag shortens and lowers the path;
+  46°; a horizontal launch's time does not depend on the speed; drag shortens and lowers the path,
+  and its highest point matches the closed form at the apex when no sample lands near it;
   every preset passes every check; refusals. API (`tests/api/test_foundations_kinematics_api.py`,
   11 tests): hand values over HTTP, 422s, and saved runs (one ending at s = 0, one with drag)
   replay identically.
 - **Observed** (2026-12-05, this cloud CPU, on the test's corner grid: u, a and T at their
   extremes; speeds 0.1 to 200 m/s, angles 0° to 90°, heights 0 and 1000 m, g 1 and 30): the largest
   ratios are KIN-SUVAT 0.097, KIN-AREA 0.0002, KIN-GRADIENT 0.011, PROJ-ENGINE 0.19, PROJ-LANDING
-  0.015 and PROJ-SUVAT 0.068. The test holds them at or below 0.5. Other inputs within the bounds
-  may differ.
+  0.015 and PROJ-SUVAT 0.068. The test holds them at or below 0.5. Off the grid, a review's sweep
+  of 20 000 random setups reached PROJ-ENGINE 0.35 (90°, tiny heights), still passing.
 
 ### Limitations
 - Constant acceleration only; the drag path is linear drag (the main lab's Stokes model), drawn
