@@ -18,6 +18,27 @@ const DAY = 86400; // s
 const FORMULA = "formula (from the starting state, in floating point)";
 const THIRD_LAW_LABEL = "exact by construction; the independent check is in the tests";
 
+function apsides(result: TwoBodyResponse): Data[] {
+  const { a, e, omega } = result.elements;
+  if (!(e >= 1e-9)) return [];
+  const f = result.m1 / (result.m1 + result.m2);
+  const c = Math.cos(omega);
+  const sn = Math.sin(omega);
+  const peri = f * a * (1 - e);
+  const apo = -f * a * (1 + e);
+  return [
+    {
+      x: [peri * c, apo * c],
+      y: [peri * sn, apo * sn],
+      text: ["Periapsis", "Apoapsis"],
+      name: "Body 2 at periapsis and apoapsis",
+      mode: "markers+text",
+      textposition: "top center",
+      marker: { symbol: "circle-open", size: 9 },
+    } as Data,
+  ];
+}
+
 /** Visualisation: the paths about the barycentre (equal aspect), r(t), the energies, dA/dt. */
 function OrbitsChartsView({ result }: Props) {
   const { samples: s } = result;
@@ -32,8 +53,11 @@ function OrbitsChartsView({ result }: Props) {
         mode: "markers",
         marker: { symbol: "x", size: 10, color: "#111827" },
       } as Data,
+      // Body 2 at periapsis and apoapsis: r = a(1 ∓ e) along the eccentricity vector, scaled by
+      // m₁/M about the barycentre. A circular orbit has no periapsis (e is rounding noise).
+      ...apsides(result),
     ],
-    [s],
+    [s, result],
   );
   const radius = useMemo<Data[]>(
     () => [{ x: s.t, y: s.r, name: "Separation r", mode: "lines" }],

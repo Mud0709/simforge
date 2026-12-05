@@ -1851,6 +1851,68 @@ D1-D11 and references R1-R8: `docs/plans/ROADMAP_4_2_PLAN.md`.
 - Grazing contacts are ill-conditioned (a tiny change of β flips hit and miss).
 - The check allowances are engineering constants, not derived bounds; R8 (b) is an estimate.
 
+## `physics.orbits.two_body` v1.0.0: two-body orbits from Kepler's equation (roadmap 4.3)
+
+Two point masses on a bound orbit (e ≤ 0.99) in a plane, `POST
+/api/v1/physics/orbits/two-body/simulate`, the page `/physics/orbits`. Code:
+`backend/src/simforge/physics/orbits/{kepler,two_body,schemas,model}.py`, route
+`api/routes/orbits.py`. Plan, decisions O1-O11 and references R1-R8:
+`docs/plans/ROADMAP_4_3_PLAN.md`.
+
+### What it computes, and how each number is obtained
+- **Exact motion, in floating point.** The relative state at t = 0 gives the elements (a from the
+  energy, the eccentricity vector, ω, M₀ from the true anomaly measured from the same ω); the state
+  at any t comes from M = M₀ + n t reduced into [0, 2π) and Kepler's equation M = E − e sin E. Both
+  bodies are placed about the barycentre, at rest at the origin. No time step.
+- **Kepler solver:** Newton from E = π inside a closed bracket, bisection when a step leaves it,
+  stop when the step is below 4ε(|E| + M + 1)/(1 − e cos E) (the residual's rounding noise over the
+  slope; the plan's 4ε·max(|E|, 1) looped near periapsis at e ≥ 0.9, a build change), cap 64.
+- **Cancellation-free forms:** cos E − e = (1 − e) − 2 sin²(E/2), 1 − e cos E =
+  (1 − e) + 2e sin²(E/2), 1 − e² = (1 − e)(1 + e), with 1 − e computed once.
+- **Per-run checks** (engineering bounds, a ratio, pass at or below 1): KP-C1 energy, KP-C2
+  angular momentum, both relative 16ε·κ with κ = (1 + e)/(1 − e); KP-C3 the eccentricity vector,
+  absolute 16ε·κ; KP-C4 the Kepler residual against 8ε·2π. They check the arithmetic of the exact
+  formula, not the physics.
+- **The period** is computed from T = 2π√(a³/μ), so on the page Kepler's third law is exact by
+  construction (labelled so); the independent check is R5 below.
+
+### Proved, cited, tested
+- **Proved / cited:** the reduction to one body and the barycentre (Newton's third law); the
+  element formulas (Murray and Dermott, *Solar System Dynamics*, ch. 2, **cited**); convergence of
+  Newton from E = π for every e < 1 (Charles and Tatum 1998, **cited**; the bracket makes the
+  solver safe regardless).
+- **Tested** (`backend/tests/physics/test_orbits_{kepler,two_body,schemas}.py`, 231 tests, written
+  apart from the code):
+  - R1, Kepler's equation against a 50-digit `decimal` bisection for e ∈ {0, 10⁻³⁰⁰, 0.3, 0.5,
+    0.9, 0.967, 0.99}, including M = 0 and 2π − ulp: within 4ε·2π/(1 − e cos E), at most 16
+    iterations;
+  - R2 periapsis and apoapsis a(1 ∓ e) at t = 0, T/2 and T with r·v = 0; R3 vis-viva at every
+    sample; R6 equal areas by thin triangles, second order under halving Δt; R7 the circular limit
+    from starts at several angles, mirror and rotation symmetry, barycentre fixed; R8 the
+    state-elements round trip and restart; scalars within 16ε·κ, vectors within 4εφ/(1 − e) of a
+    with the phase factor φ = 2π(k + 1)(1 + 1.5κ);
+  - R4 and R5, an independent SciPy DOP853 integration (rtol 10⁻¹²) on prograde and retrograde
+    orbits, and the integrated orbit closing at T: the integration bound is **observed** (halving
+    rtol shrinks the difference), not guaranteed;
+  - mutants caught: the textbook forms of x′ and r, a strict bracket, s = sign(h) dropped,
+    b = a(1 − e²), E₀ from (r·v, 1 − r/a) apart from ω, and the plan's original stop test.
+- **API** (`backend/tests/api/test_orbits_api.py`, 296 tests): every refusal with its message
+  (the escape speed in the unbound one), 413 for an over-size body, the five presets, replay and
+  a tampered stored summary (no 500), barycentre invariants on the response.
+- **Frontend:** 20 unit tests (`OrbitsLab.test.tsx`), 7 scene tests, 7 end-to-end tests
+  (`e2e/orbits.spec.ts`) and a stored-fields case.
+- **Observed** (cloud machine, 2026-12-05): the worst valid request (2,001 samples, e ≈ 0.99,
+  1,000 periods) takes **0.03 s** through the API, response **0.57 MB**, at most 11 Kepler
+  iterations. The presets' checks pass with ratios at most 0.3.
+
+### Limitations
+- Bound orbits only, e ≤ 0.99; no 3-D, no body radii (an orbit may pass through a real body), no
+  third body, no relativity.
+- The phase error grows with time, about 2πk(1 + 1.5κ)ε rad after k periods (printed per run).
+- Replay is within tolerance, not bitwise: sin, cos and atan2 can differ in the last bit between
+  machines. ω is not stored (meaningless for a circular orbit).
+- The check allowances are engineering constants, not derived bounds.
+
 ## `economy.solow` v1.0.0: Solow growth model in discrete time
 
 Engine: `backend/src/simforge/economy/solow/simulation.py` (pure). Orchestration and per-run
