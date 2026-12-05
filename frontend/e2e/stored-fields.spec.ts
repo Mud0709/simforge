@@ -454,6 +454,28 @@ const CASES: [string, string, Record<string, unknown>][] = [
     "/foundations/physics/shm/simulate",
     { setup: { kind: "pendulum", m: 0.8, length: 3.2, g: 1.62, theta0_deg: 35, phi: 0.5 } },
   ],
+  [
+    // IB Foundations P1: motion on a line that turns back.
+    "physics.foundations.kinematics (motion on a line that turns back)",
+    "/foundations/physics/kinematics/simulate",
+    { setup: { kind: "line", u: -7.5, a: 3.2, duration: 6.4 } },
+  ],
+  [
+    // IB Foundations P1: a projectile with the drag comparison (its summary adds drag_range).
+    "physics.foundations.kinematics (a projectile with the drag comparison)",
+    "/foundations/physics/kinematics/simulate",
+    {
+      setup: {
+        kind: "projectile",
+        speed: 26,
+        angle_deg: 31,
+        height: 1.8,
+        g: 9.81,
+        mass: 0.6,
+        drag_coefficient: 0.08,
+      },
+    },
+  ],
 ];
 
 for (const [name, path, body] of CASES) {

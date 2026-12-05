@@ -6,6 +6,14 @@ export const metadata: Metadata = { title: "IB Foundations: Physics" };
 /** The IB Physics modules built so far, by syllabus topic (docs/IB_FOUNDATIONS.md). */
 const MODULES = [
   {
+    name: "Kinematics and motion graphs",
+    syllabus: "A.1 (SL and HL; drag qualitative)",
+    href: "/foundations/physics/kinematics",
+    description:
+      "Constant acceleration on a line with linked s-t, v-t and a-t graphs, then a projectile " +
+      "without air resistance, and how air resistance changes its path.",
+  },
+  {
     name: "Momentum, impulse and collisions",
     syllabus: "A.2 (1-D SL, 2-D HL), energy from A.3",
     href: "/foundations/physics/collisions",

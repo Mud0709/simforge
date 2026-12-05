@@ -1,0 +1,191 @@
+"use client";
+
+import { type FormEvent, useEffect, useState } from "react";
+
+import {
+  ApiError,
+  type FoundationsKinematicsPreset,
+  type FoundationsKinematicsResponse,
+  listFoundationsKinematicsPresets,
+  simulateFoundationsKinematics,
+} from "@/lib/api/client";
+import { type NumericFieldSpec, validateField } from "@/lib/fields";
+import {
+  KINEMATICS_FIELDS,
+  KINEMATICS_KINDS,
+  type KinematicsKind,
+  toKinematicsRequest,
+  toKinematicsValues,
+} from "@/lib/foundations/kinematics/fields";
+import {
+  FoundationsKinematicsAssumptions,
+  FoundationsKinematicsCharts,
+  FoundationsKinematicsSummary,
+  FoundationsKinematicsValidation,
+} from "./FoundationsKinematicsResults";
+import { NumberField } from "./NumberField";
+import { ReferenceRunPanel } from "./ReferenceRunPanel";
+import { STALE_INPUTS_NOTE, Workspace, runStatus } from "./Workspace";
+import { useReferenceRun } from "./useReferenceRun";
+import { useReopenedRun } from "./useReopenedRun";
+
+const MODELS = ["physics.foundations.kinematics"] as const;
+
+type Stored = { setup?: Record<string, unknown> & { kind?: KinematicsKind } };
+
+/** IB Foundations P1: kinematics and motion graphs (IB Physics A.1). */
+export function FoundationsKinematicsLab() {
+  const [kind, setKind] = useState<KinematicsKind>("line");
+  const [values, setValues] = useState<Record<string, string>>(() =>
+    toKinematicsValues("line", {}),
+  );
+  const [presets, setPresets] = useState<FoundationsKinematicsPreset[]>([]);
+  const [presetNote, setPresetNote] = useState<string | null>(null);
+  const [touched, setTouched] = useState(false);
+  const [status, setStatus] = useState<"idle" | "running">("idle");
+  const [apiError, setApiError] = useState<string | null>(null);
+  const [result, setResult] = useState<FoundationsKinematicsResponse | null>(null);
+  const [resultKey, setResultKey] = useState<string | null>(null);
+  const currentKey = JSON.stringify([kind, values]);
+  const referenceRun = useReferenceRun();
+
+  const load = (r: Stored) => {
+    const k = r.setup?.kind ?? "line";
+    setKind(k);
+    setValues(toKinematicsValues(k, r.setup ?? {}));
+  };
+
+  const reopened = useReopenedRun(MODELS, (run) => load(run.inputs as Stored));
+
+  useEffect(() => {
+    let current = true;
+    listFoundationsKinematicsPresets()
+      .then((p) => current && setPresets(p))
+      .catch(() => current && setPresets([]));
+    return () => {
+      current = false;
+    };
+  }, []);
+
+  const fields = KINEMATICS_FIELDS[kind];
+  const errors = Object.fromEntries(
+    fields.map((f) => [f.name, validateField(f, values[f.name] ?? "")]),
+  );
+  const hasErrors = Object.values(errors).some((e) => e !== null);
+
+  async function onSubmit(e: FormEvent) {
+    e.preventDefault();
+    setTouched(true);
+    if (hasErrors) return;
+    const key = currentKey;
+    setStatus("running");
+    setApiError(null);
+    try {
+      setResult(await simulateFoundationsKinematics(toKinematicsRequest(kind, values)));
+      setResultKey(key);
+    } catch (err) {
+      // The server refuses inputs outside the contract's bounds, and says why.
+      setApiError(err instanceof ApiError ? err.message : "Unexpected error");
+    } finally {
+      setStatus("idle");
+    }
+  }
+
+  const field = (f: NumericFieldSpec) => (
+    <NumberField
+      key={`${kind}-${f.name}`}
+      field={f}
+      value={values[f.name] ?? ""}
+      error={touched ? (errors[f.name] ?? null) : null}
+      onChange={(v) => {
+        setPresetNote(null);
+        setValues((prev) => ({ ...prev, [f.name]: v }));
+      }}
+    />
+  );
+
+  const form = (
+    <form onSubmit={onSubmit} noValidate aria-label="Simulation inputs">
+      {reopened.note && <p className="note">{reopened.note}</p>}
+      {reopened.error && (
+        <p className="api-error" role="alert">
+          {reopened.error}
+        </p>
+      )}
+      <div className="presets" role="group" aria-label="Case">
+        {KINEMATICS_KINDS.map((k) => (
+          <button
+            key={k.kind}
+            type="button"
+            aria-pressed={kind === k.kind}
+            onClick={() => {
+              setKind(k.kind);
+              setValues(toKinematicsValues(k.kind, {}));
+              setPresetNote(null);
+            }}
+          >
+            {k.label}
+          </button>
+        ))}
+      </div>
+      {presets.length > 0 && (
+        <div className="presets" role="group" aria-label="Presets">
+          {presets.map((p) => (
+            <button
+              key={p.id}
+              type="button"
+              onClick={() => {
+                load(p.request as Stored);
+                setPresetNote(p.note);
+              }}
+            >
+              {p.id.replaceAll("_", " ")}
+            </button>
+          ))}
+        </div>
+      )}
+      {presetNote && <p className="note">{presetNote}</p>}
+      <fieldset>
+        <legend>{KINEMATICS_KINDS.find((k) => k.kind === kind)?.label}</legend>
+        {fields.map(field)}
+      </fieldset>
+      <button type="submit" disabled={status === "running"}>
+        {status === "running" ? "Running…" : "Run"}
+      </button>
+      {apiError && (
+        <p className="api-error" role="alert">
+          {apiError}
+        </p>
+      )}
+    </form>
+  );
+
+  return (
+    <Workspace
+      parameters={form}
+      status={runStatus(status, result)}
+      staleNote={result && resultKey !== currentKey ? STALE_INPUTS_NOTE : null}
+      reference={
+        (result || referenceRun.reference) && (
+          <ReferenceRunPanel run={referenceRun} current={result} modelIds={MODELS} />
+        )
+      }
+      visualisation={result && <FoundationsKinematicsCharts result={result} />}
+      results={result && <FoundationsKinematicsSummary result={result} />}
+      assumptions={result && <FoundationsKinematicsAssumptions result={result} />}
+      validation={result && <FoundationsKinematicsValidation result={result} />}
+      placeholders={{
+        visualisation:
+          "Pick a case or a preset, then run. The s-t, v-t and a-t graphs, or the projectile's " +
+          "path, its velocity components and an animation, appear here.",
+        results:
+          "The suvat results, the gradient and area read-outs, or the time of flight, range and " +
+          "highest point.",
+        assumptions: "The model's assumptions are listed with every run.",
+        validation:
+          "Each run checks v² = u² + 2as, that area and gradient match the equations, and the " +
+          "main lab's projectile solution.",
+      }}
+    />
+  );
+}
