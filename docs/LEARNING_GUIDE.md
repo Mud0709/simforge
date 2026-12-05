@@ -84,7 +84,8 @@ Don't read straight through in one sitting. Each stage depends on the one before
     Physics D.1 and A.2; 26.4 is Newton's method as an idea; 26.5 is Beyond IB.
 - **IB Foundations (any time):** Part F1, momentum and collisions, needs only Part 1. It is a
   gentler way into Parts 24 and 25. Part F2, gravitational fields and circular orbits, needs
-  Part 1 and circular motion; it is a gentler way into Part 26.
+  Part 1 and circular motion; it is a gentler way into Part 26. Part F3, simple harmonic
+  motion, needs Part 1; it is a gentler way into the oscillator parts.
 
 If something feels hard, that's a signal to go back one stage, not to push forward.
 
@@ -118,6 +119,7 @@ If something feels hard, that's a signal to go back one stage, not to push forwa
 - [Part 26 — Two-body orbits: Kepler's equation instead of time steps](#part-26--two-body-orbits-keplers-equation-instead-of-time-steps)
 - [Part F1 — IB Foundations: momentum, impulse and collisions](#part-f1--ib-foundations-momentum-impulse-and-collisions)
 - [Part F2 — IB Foundations: gravitational fields and circular orbits](#part-f2--ib-foundations-gravitational-fields-and-circular-orbits)
+- [Part F3 — IB Foundations: simple harmonic motion](#part-f3--ib-foundations-simple-harmonic-motion)
 - [Appendix — Symbol table](#appendix--symbol-table)
 
 ### ⚠️ Four name clashes to know before reading code
@@ -2053,7 +2055,7 @@ what's allowed.
 
 ### [2] Sending it: `frontend/src/lib/api/client.ts:87-117`
 
-<!-- src: frontend/src/lib/api/client.ts:165-180 -->
+<!-- src: frontend/src/lib/api/client.ts:173-188 -->
 ```ts
 async function request<T>(path: string, init?: RequestInit): Promise<T> {
   let res: Response;
@@ -3073,7 +3075,7 @@ That is exactly what `POST /experiments/{id}/outputs` does. The log never stored
 (ARCHITECTURE decision 5: a projectile run has thousands of numbers, its inputs a dozen), so
 the curves of a stored run exist only after computing it again:
 
-<!-- src: backend/src/simforge/api/outputs.py:129-141 -->
+<!-- src: backend/src/simforge/api/outputs.py:132-144 -->
 ```python
 async def recompute_outputs(
     record: ExperimentRecord, body: RecomputeRequest, repo: ExperimentRepository
@@ -3211,7 +3213,7 @@ For each summary value, with reference value `a` and new value `b`, the table sh
 - the **change** `b − a`, in the value's own units;
 - the **relative change** `(b − a) / |a|`, as a percentage.
 
-<!-- src: frontend/src/lib/reference/compare.ts:525-543 -->
+<!-- src: frontend/src/lib/reference/compare.ts:542-560 -->
 ```ts
 export function summaryDiff(reference: ModelResponse, current: ModelResponse): SummaryRow[] {
   const [a, b] = [summaryFields(reference), summaryFields(current)];
@@ -6380,6 +6382,77 @@ notes it.
 - **EF2.5 (HL)** Where is the null point between two equal masses? Predict, then test with the
   "Field between two bodies" case.
 
+## Part F3 — IB Foundations: simple harmonic motion
+
+*IB Physics C.1 (SL: a = −ω²x, the period of a spring and of a pendulum; HL: the phase angle, the
+velocity and energy equations). The page is `/foundations/physics/shm`, in the separate IB
+Foundations area. It is a precursor to the oscillator parts of the main guide (damping, driving,
+resonance), which go further.*
+
+### F3.1 The defining equation a = −ω²x **[IB core]**
+
+Intuition first. Pull a mass on a spring to one side: the spring pulls it back, harder the further
+you pulled. It overshoots, and the spring pulls the other way. "Acceleration towards the middle,
+in proportion to the distance" is all SHM is: a = −ω²x. The minus sign says "back towards
+x = 0"; ω² says how strong the pull is per metre.
+
+For a spring F = −kx, so a = −(k/m)x and ω = √(k/m). On the page the a against x chart is a
+straight line through the origin with gradient −ω². With m = 0.5 kg and k = 20 N/m, ω² = 40 s⁻²,
+so at x = 0.1 m the acceleration is −4 m/s².
+
+**Checkpoint:** where in the motion is the acceleration zero, and where is it largest?
+
+### F3.2 The period does not depend on the amplitude **[IB core]**
+
+One full swing takes T = 2π/ω = 2π√(m/k). The amplitude x₀ is not in it. A bigger swing has
+further to go, but the pull is stronger in proportion, so it goes faster and arrives at the same
+time. Try x₀ = 0.01 m and 1 m on the page: the period does not change. Four times the spring
+constant halves the period (the "stiffer spring" preset).
+
+A pendulum is SHM only for small angles: the restoring force is mg sin θ, and sin θ ≈ θ (in
+radians) when θ is small. Then ω = √(g/l) and T = 2π√(l/g), with no mass in it.
+
+### F3.3 Phase, velocity and energy **[IB HL]**
+
+The guide writes x = x₀ sin(ωt + φ). The phase angle φ sets where the motion starts: φ = 0 starts
+at the middle moving outward, φ = π/2 starts at +x₀ at rest. Differentiating, v = ωx₀ cos(ωt + φ):
+the velocity is a quarter cycle ahead of the displacement, so it is largest (ωx₀) at the middle
+and zero at the ends. Eliminating the time gives v = ±ω√(x₀² − x²); the page plots v against x,
+an ellipse.
+
+Energy: Ep = ½mω²x² (for a spring that is ½kx²) and Ek = ½mv². Their sum is ½mω²x₀² at every
+instant, because sin² + cos² = 1. On the energy chart the two curves trade twice per period and
+the total stays flat. For the default spring that total is ½·20·0.1² = 0.1 J.
+
+**Checkpoint:** at what displacement are Ek and Ep equal? (Hint: x = x₀/√2.)
+
+### F3.4 How good is the small-angle pendulum? **[Beyond IB]**
+
+The real pendulum's period grows with the amplitude. Its exact value needs an elliptic integral,
+which the page computes with the arithmetic-geometric mean: T = 2π√(l/g)/AGM(1, cos(θ₀/2)). At
+10° the SHM formula is 0.19% too short; at 60° it is 6.8% too short; at 90°, 15%. The page shows
+both periods and a note once the gap passes 1%.
+
+### F3.5 How we know it is right
+
+- **A slower, more precise twin:** x, v and a are evaluated again in the tests with 50-digit
+  decimals, sin and cos from their series.
+- **A second engine:** the main lab's oscillator solver integrates m x'' + kx = 0 numerically and
+  must follow x₀ sin(ωt + φ); the animation shows both.
+- **A second method for the exact period:** SciPy's elliptic integral in the tests, and a direct
+  integration of the real pendulum's equation every run.
+- The per-run checks are **model identities**: they test the arithmetic, not real springs.
+
+### Exercises (no solutions)
+
+- **EF3.1** A 0.2 kg mass on a spring oscillates with T = 0.5 s. Find k. Check on the page.
+- **EF3.2** Explain, without equations, why the period of a spring does not depend on the
+  amplitude.
+- **EF3.3** Find the length of a pendulum on the Moon (g = 1.62 N/kg) with T = 2 s.
+- **EF3.4 (HL)** For x₀ = 0.1 m and ω = 5 rad/s, find the speed at x = 0.06 m. Where is Ek = Ep?
+- **EF3.5 (HL)** Sketch x, v and a against t for φ = π/2. Which one leads, by how much?
+- **EF3.6** Predict, then test: at what amplitude is the small-angle period 1% too short?
+
 ## Appendix — Symbol table
 
 | Symbol | Meaning | Units | Code name |
@@ -6463,7 +6536,12 @@ notes it.
 
 ## Changes from the previous version of this guide
 
-**This version (IB Foundations P9, gravitational fields and circular orbits):**
+**This version (IB Foundations P5, simple harmonic motion):**
+- **Added Part F3:** a = −ω²x; the period of a spring and a pendulum, independent of amplitude;
+  phase, velocity and energy (HL); the exact pendulum period (beyond IB); exercises EF3.1-EF3.6.
+- **Added** Part F3 to the reading order and the contents.
+
+**Earlier (IB Foundations P9, gravitational fields and circular orbits):**
 - **Added Part F2:** g = GM/r²; circular orbits and Kepler's third law; potential, orbital energy
   and escape speed (HL); the field between two bodies (HL); what the fixed-planet picture leaves
   out, checked with the Part 26 engine; exercises EF2.1-EF2.5.

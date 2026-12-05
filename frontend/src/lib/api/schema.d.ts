@@ -507,6 +507,57 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  "/api/v1/foundations/physics/shm/info": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Foundations Shm Info */
+    get: operations["foundations_shm_info_api_v1_foundations_physics_shm_info_get"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/foundations/physics/shm/presets": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Foundations Shm Presets */
+    get: operations["foundations_shm_presets_api_v1_foundations_physics_shm_presets_get"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/foundations/physics/shm/simulate": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** Simulate Foundations Shm */
+    post: operations["simulate_foundations_shm_api_v1_foundations_physics_shm_simulate_post"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   "/api/v1/health": {
     parameters: {
       query?: never;
@@ -2184,6 +2235,35 @@ export interface components {
         | null;
       /** Setup */
       setup: components["schemas"]["CircularOrbit"] | components["schemas"]["FieldOnLine"];
+      /** Units */
+      units: {
+        [key: string]: string;
+      };
+    };
+    /** FoundationsShmRequest */
+    FoundationsShmRequest: {
+      /**
+       * Save Experiment
+       * @default true
+       */
+      save_experiment?: boolean;
+      /** Setup */
+      setup?: components["schemas"]["SpringSHM"] | components["schemas"]["PendulumSHM"];
+    };
+    /** FoundationsShmResponse */
+    FoundationsShmResponse: {
+      /** Assumptions */
+      assumptions: components["schemas"]["Assumption"][];
+      /** Checks */
+      checks: components["schemas"]["ValidationCheck"][];
+      curves: components["schemas"]["ShmCurves"];
+      metadata: components["schemas"]["RunMetadata"];
+      model: components["schemas"]["ModelInfo"];
+      /** Notes */
+      notes: string[];
+      /** Setup */
+      setup: components["schemas"]["SpringSHM"] | components["schemas"]["PendulumSHM"];
+      shm: components["schemas"]["ShmOut"];
       /** Units */
       units: {
         [key: string]: string;
@@ -4043,6 +4123,47 @@ export interface components {
        */
       missing_markers?: string[];
     };
+    /**
+     * PendulumSHM
+     * @description A simple pendulum at small angles: ω = √(g/l) (SL); x is the arc length lθ.
+     */
+    PendulumSHM: {
+      /**
+       * G
+       * @description Gravitational field strength g, in N/kg.
+       * @default 9.81
+       */
+      g?: number;
+      /**
+       * @description discriminator enum property added by openapi-typescript
+       * @enum {string}
+       */
+      kind: "pendulum";
+      /**
+       * Length
+       * @description Length l, in m.
+       * @default 1
+       */
+      length?: number;
+      /**
+       * M
+       * @description Mass m, in kg.
+       * @default 0.2
+       */
+      m?: number;
+      /**
+       * Phi
+       * @description Phase angle φ in x = x₀ sin(ωt + φ), in rad (HL). 0 starts at the equilibrium position moving in +x; π/2 starts at +x₀ at rest.
+       * @default 0
+       */
+      phi?: number;
+      /**
+       * Theta0 Deg
+       * @description Angular amplitude θ₀, in degrees (the SHM model needs it small).
+       * @default 10
+       */
+      theta0_deg?: number;
+    };
     /** Preview */
     Preview: {
       /** Columns */
@@ -4566,7 +4687,8 @@ export interface components {
         | components["schemas"]["DiscsResponse"]
         | components["schemas"]["TwoBodyResponse"]
         | components["schemas"]["FoundationsCollisionsResponse"]
-        | components["schemas"]["FoundationsGravityResponse"];
+        | components["schemas"]["FoundationsGravityResponse"]
+        | components["schemas"]["FoundationsShmResponse"];
     };
     /**
      * ReferenceLine
@@ -5295,6 +5417,107 @@ export interface components {
        */
       steady_state: number;
     };
+    /** ShmCurves */
+    ShmCurves: {
+      /**
+       * A
+       * @description a = −ω²x, in m/s².
+       */
+      a: number[];
+      /**
+       * Ek
+       * @description ½mv², in J.
+       */
+      ek: number[];
+      /**
+       * Ep
+       * @description ½mω²x², in J.
+       */
+      ep: number[];
+      /**
+       * T
+       * @description Two SHM periods, in s.
+       */
+      t: number[];
+      /**
+       * V
+       * @description v = ωx₀ cos(ωt + φ), in m/s.
+       */
+      v: number[];
+      /**
+       * X
+       * @description x = x₀ sin(ωt + φ), in m.
+       */
+      x: number[];
+      /**
+       * X Engine
+       * @description x from the roadmap 2.3 oscillator engine (numerical), in m.
+       */
+      x_engine: number[];
+    };
+    /** ShmOut */
+    ShmOut: {
+      /**
+       * Amplitude
+       * @description x₀, in m (for the pendulum the arc lθ₀).
+       */
+      amplitude: number;
+      /**
+       * Energy Exact
+       * @description Pendulum only: mgl(1 − cos θ₀), the real pendulum's energy, in J (beyond IB).
+       */
+      energy_exact: number | null;
+      /**
+       * Frequency
+       * @description f = ω/2π, in Hz.
+       */
+      frequency: number;
+      /**
+       * Max Acceleration
+       * @description ω²x₀, in m/s².
+       */
+      max_acceleration: number;
+      /**
+       * Max Speed
+       * @description ωx₀, in m/s.
+       */
+      max_speed: number;
+      /**
+       * Omega
+       * @description Angular frequency ω, in rad/s.
+       */
+      omega: number;
+      /**
+       * Period
+       * @description T = 2π/ω, in s (the SHM period).
+       */
+      period: number;
+      /**
+       * Period Error
+       * @description Pendulum only: (T_exact − T)/T_exact, how short the SHM period is.
+       */
+      period_error: number | null;
+      /**
+       * Period Exact
+       * @description Pendulum only: the exact period for release from rest at θ₀, in s (beyond IB).
+       */
+      period_exact: number | null;
+      /**
+       * Total Energy
+       * @description E = ½mω²x₀², in J (HL).
+       */
+      total_energy: number;
+      /**
+       * V Start
+       * @description v at t = 0, ωx₀ cos φ, in m/s.
+       */
+      v_start: number;
+      /**
+       * X Start
+       * @description x at t = 0, x₀ sin φ, in m.
+       */
+      x_start: number;
+    };
     /** ShockProfile */
     ShockProfile: {
       /**
@@ -5447,6 +5670,41 @@ export interface components {
        * @default 1e-10
        */
       rtol?: number;
+    };
+    /**
+     * SpringSHM
+     * @description A mass on a spring: ω = √(k/m) (SL).
+     */
+    SpringSHM: {
+      /**
+       * K
+       * @description Spring constant k, in N/m.
+       * @default 20
+       */
+      k?: number;
+      /**
+       * @description discriminator enum property added by openapi-typescript
+       * @enum {string}
+       */
+      kind: "spring";
+      /**
+       * M
+       * @description Mass m, in kg.
+       * @default 0.5
+       */
+      m?: number;
+      /**
+       * Phi
+       * @description Phase angle φ in x = x₀ sin(ωt + φ), in rad (HL). 0 starts at the equilibrium position moving in +x; π/2 starts at +x₀ at rest.
+       * @default 0
+       */
+      phi?: number;
+      /**
+       * X0
+       * @description Amplitude x₀, in m.
+       * @default 0.1
+       */
+      x0?: number;
     };
     /** SteadyState */
     SteadyState: {
@@ -6625,6 +6883,81 @@ export interface operations {
         };
         content: {
           "application/json": components["schemas"]["FoundationsGravityResponse"];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  foundations_shm_info_api_v1_foundations_physics_shm_info_get: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ModelInfo"];
+        };
+      };
+    };
+  };
+  foundations_shm_presets_api_v1_foundations_physics_shm_presets_get: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": {
+            [key: string]: unknown;
+          }[];
+        };
+      };
+    };
+  };
+  simulate_foundations_shm_api_v1_foundations_physics_shm_simulate_post: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["FoundationsShmRequest"];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["FoundationsShmResponse"];
         };
       };
       /** @description Validation Error */

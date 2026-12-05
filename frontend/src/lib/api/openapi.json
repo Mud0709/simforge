@@ -2809,6 +2809,105 @@
         "title": "FoundationsGravityResponse",
         "type": "object"
       },
+      "FoundationsShmRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "save_experiment": {
+            "default": true,
+            "title": "Save Experiment",
+            "type": "boolean"
+          },
+          "setup": {
+            "discriminator": {
+              "mapping": {
+                "pendulum": "#/components/schemas/PendulumSHM",
+                "spring": "#/components/schemas/SpringSHM"
+              },
+              "propertyName": "kind"
+            },
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/SpringSHM"
+              },
+              {
+                "$ref": "#/components/schemas/PendulumSHM"
+              }
+            ],
+            "title": "Setup"
+          }
+        },
+        "title": "FoundationsShmRequest",
+        "type": "object"
+      },
+      "FoundationsShmResponse": {
+        "additionalProperties": false,
+        "properties": {
+          "assumptions": {
+            "items": {
+              "$ref": "#/components/schemas/Assumption"
+            },
+            "title": "Assumptions",
+            "type": "array"
+          },
+          "checks": {
+            "items": {
+              "$ref": "#/components/schemas/ValidationCheck"
+            },
+            "title": "Checks",
+            "type": "array"
+          },
+          "curves": {
+            "$ref": "#/components/schemas/ShmCurves"
+          },
+          "metadata": {
+            "$ref": "#/components/schemas/RunMetadata"
+          },
+          "model": {
+            "$ref": "#/components/schemas/ModelInfo"
+          },
+          "notes": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Notes",
+            "type": "array"
+          },
+          "setup": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/SpringSHM"
+              },
+              {
+                "$ref": "#/components/schemas/PendulumSHM"
+              }
+            ],
+            "title": "Setup"
+          },
+          "shm": {
+            "$ref": "#/components/schemas/ShmOut"
+          },
+          "units": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "title": "Units",
+            "type": "object"
+          }
+        },
+        "required": [
+          "model",
+          "setup",
+          "units",
+          "assumptions",
+          "shm",
+          "curves",
+          "checks",
+          "notes",
+          "metadata"
+        ],
+        "title": "FoundationsShmResponse",
+        "type": "object"
+      },
       "Frames": {
         "additionalProperties": false,
         "properties": {
@@ -6697,6 +6796,60 @@
         "title": "ParseOptions",
         "type": "object"
       },
+      "PendulumSHM": {
+        "additionalProperties": false,
+        "description": "A simple pendulum at small angles: \u03c9 = \u221a(g/l) (SL); x is the arc length l\u03b8.",
+        "properties": {
+          "g": {
+            "default": 9.81,
+            "description": "Gravitational field strength g, in N/kg.",
+            "maximum": 30.0,
+            "minimum": 1.0,
+            "title": "G",
+            "type": "number"
+          },
+          "kind": {
+            "const": "pendulum",
+            "default": "pendulum",
+            "title": "Kind",
+            "type": "string"
+          },
+          "length": {
+            "default": 1.0,
+            "description": "Length l, in m.",
+            "maximum": 50.0,
+            "minimum": 0.05,
+            "title": "Length",
+            "type": "number"
+          },
+          "m": {
+            "default": 0.2,
+            "description": "Mass m, in kg.",
+            "maximum": 100.0,
+            "minimum": 0.01,
+            "title": "M",
+            "type": "number"
+          },
+          "phi": {
+            "default": 0.0,
+            "description": "Phase angle \u03c6 in x = x\u2080 sin(\u03c9t + \u03c6), in rad (HL). 0 starts at the equilibrium position moving in +x; \u03c0/2 starts at +x\u2080 at rest.",
+            "maximum": 3.141592653589793,
+            "minimum": -3.141592653589793,
+            "title": "Phi",
+            "type": "number"
+          },
+          "theta0_deg": {
+            "default": 10.0,
+            "description": "Angular amplitude \u03b8\u2080, in degrees (the SHM model needs it small).",
+            "maximum": 90.0,
+            "minimum": 0.01,
+            "title": "Theta0 Deg",
+            "type": "number"
+          }
+        },
+        "title": "PendulumSHM",
+        "type": "object"
+      },
       "Preview": {
         "additionalProperties": false,
         "properties": {
@@ -7845,6 +7998,9 @@
               },
               {
                 "$ref": "#/components/schemas/FoundationsGravityResponse"
+              },
+              {
+                "$ref": "#/components/schemas/FoundationsShmResponse"
               }
             ],
             "title": "Response"
@@ -9365,6 +9521,180 @@
         "title": "SeriesMetrics",
         "type": "object"
       },
+      "ShmCurves": {
+        "additionalProperties": false,
+        "properties": {
+          "a": {
+            "description": "a = \u2212\u03c9\u00b2x, in m/s\u00b2.",
+            "items": {
+              "type": "number"
+            },
+            "title": "A",
+            "type": "array"
+          },
+          "ek": {
+            "description": "\u00bdmv\u00b2, in J.",
+            "items": {
+              "type": "number"
+            },
+            "title": "Ek",
+            "type": "array"
+          },
+          "ep": {
+            "description": "\u00bdm\u03c9\u00b2x\u00b2, in J.",
+            "items": {
+              "type": "number"
+            },
+            "title": "Ep",
+            "type": "array"
+          },
+          "t": {
+            "description": "Two SHM periods, in s.",
+            "items": {
+              "type": "number"
+            },
+            "title": "T",
+            "type": "array"
+          },
+          "v": {
+            "description": "v = \u03c9x\u2080 cos(\u03c9t + \u03c6), in m/s.",
+            "items": {
+              "type": "number"
+            },
+            "title": "V",
+            "type": "array"
+          },
+          "x": {
+            "description": "x = x\u2080 sin(\u03c9t + \u03c6), in m.",
+            "items": {
+              "type": "number"
+            },
+            "title": "X",
+            "type": "array"
+          },
+          "x_engine": {
+            "description": "x from the roadmap 2.3 oscillator engine (numerical), in m.",
+            "items": {
+              "type": "number"
+            },
+            "title": "X Engine",
+            "type": "array"
+          }
+        },
+        "required": [
+          "t",
+          "x",
+          "v",
+          "a",
+          "ek",
+          "ep",
+          "x_engine"
+        ],
+        "title": "ShmCurves",
+        "type": "object"
+      },
+      "ShmOut": {
+        "additionalProperties": false,
+        "properties": {
+          "amplitude": {
+            "description": "x\u2080, in m (for the pendulum the arc l\u03b8\u2080).",
+            "title": "Amplitude",
+            "type": "number"
+          },
+          "energy_exact": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Pendulum only: mgl(1 \u2212 cos \u03b8\u2080), the real pendulum's energy, in J (beyond IB).",
+            "title": "Energy Exact"
+          },
+          "frequency": {
+            "description": "f = \u03c9/2\u03c0, in Hz.",
+            "title": "Frequency",
+            "type": "number"
+          },
+          "max_acceleration": {
+            "description": "\u03c9\u00b2x\u2080, in m/s\u00b2.",
+            "title": "Max Acceleration",
+            "type": "number"
+          },
+          "max_speed": {
+            "description": "\u03c9x\u2080, in m/s.",
+            "title": "Max Speed",
+            "type": "number"
+          },
+          "omega": {
+            "description": "Angular frequency \u03c9, in rad/s.",
+            "title": "Omega",
+            "type": "number"
+          },
+          "period": {
+            "description": "T = 2\u03c0/\u03c9, in s (the SHM period).",
+            "title": "Period",
+            "type": "number"
+          },
+          "period_error": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Pendulum only: (T_exact \u2212 T)/T_exact, how short the SHM period is.",
+            "title": "Period Error"
+          },
+          "period_exact": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Pendulum only: the exact period for release from rest at \u03b8\u2080, in s (beyond IB).",
+            "title": "Period Exact"
+          },
+          "total_energy": {
+            "description": "E = \u00bdm\u03c9\u00b2x\u2080\u00b2, in J (HL).",
+            "title": "Total Energy",
+            "type": "number"
+          },
+          "v_start": {
+            "description": "v at t = 0, \u03c9x\u2080 cos \u03c6, in m/s.",
+            "title": "V Start",
+            "type": "number"
+          },
+          "x_start": {
+            "description": "x at t = 0, x\u2080 sin \u03c6, in m.",
+            "title": "X Start",
+            "type": "number"
+          }
+        },
+        "required": [
+          "omega",
+          "frequency",
+          "period",
+          "amplitude",
+          "max_speed",
+          "max_acceleration",
+          "total_energy",
+          "x_start",
+          "v_start",
+          "period_exact",
+          "period_error",
+          "energy_exact"
+        ],
+        "title": "ShmOut",
+        "type": "object"
+      },
       "ShockProfile": {
         "additionalProperties": false,
         "properties": {
@@ -9674,6 +10004,52 @@
           }
         },
         "title": "SolverSettings",
+        "type": "object"
+      },
+      "SpringSHM": {
+        "additionalProperties": false,
+        "description": "A mass on a spring: \u03c9 = \u221a(k/m) (SL).",
+        "properties": {
+          "k": {
+            "default": 20.0,
+            "description": "Spring constant k, in N/m.",
+            "maximum": 10000.0,
+            "minimum": 0.1,
+            "title": "K",
+            "type": "number"
+          },
+          "kind": {
+            "const": "spring",
+            "default": "spring",
+            "title": "Kind",
+            "type": "string"
+          },
+          "m": {
+            "default": 0.5,
+            "description": "Mass m, in kg.",
+            "maximum": 100.0,
+            "minimum": 0.01,
+            "title": "M",
+            "type": "number"
+          },
+          "phi": {
+            "default": 0.0,
+            "description": "Phase angle \u03c6 in x = x\u2080 sin(\u03c9t + \u03c6), in rad (HL). 0 starts at the equilibrium position moving in +x; \u03c0/2 starts at +x\u2080 at rest.",
+            "maximum": 3.141592653589793,
+            "minimum": -3.141592653589793,
+            "title": "Phi",
+            "type": "number"
+          },
+          "x0": {
+            "default": 0.1,
+            "description": "Amplitude x\u2080, in m.",
+            "maximum": 2.0,
+            "minimum": 0.001,
+            "title": "X0",
+            "type": "number"
+          }
+        },
+        "title": "SpringSHM",
         "type": "object"
       },
       "SteadyState": {
@@ -11627,6 +12003,94 @@
           }
         },
         "summary": "Simulate Foundations Gravity",
+        "tags": [
+          "foundations"
+        ]
+      }
+    },
+    "/api/v1/foundations/physics/shm/info": {
+      "get": {
+        "operationId": "foundations_shm_info_api_v1_foundations_physics_shm_info_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ModelInfo"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Foundations Shm Info",
+        "tags": [
+          "foundations"
+        ]
+      }
+    },
+    "/api/v1/foundations/physics/shm/presets": {
+      "get": {
+        "operationId": "foundations_shm_presets_api_v1_foundations_physics_shm_presets_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "additionalProperties": true,
+                    "type": "object"
+                  },
+                  "title": "Response Foundations Shm Presets Api V1 Foundations Physics Shm Presets Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Foundations Shm Presets",
+        "tags": [
+          "foundations"
+        ]
+      }
+    },
+    "/api/v1/foundations/physics/shm/simulate": {
+      "post": {
+        "operationId": "simulate_foundations_shm_api_v1_foundations_physics_shm_simulate_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/FoundationsShmRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FoundationsShmResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Simulate Foundations Shm",
         "tags": [
           "foundations"
         ]

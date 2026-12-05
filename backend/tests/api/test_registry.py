@@ -300,6 +300,12 @@ CASES: list[tuple[str, str, dict[str, Any], bytes | None]] = [
         },
         None,
     ),
+    (
+        "physics.foundations.shm",
+        "/api/v1/foundations/physics/shm/simulate",
+        {"setup": {"kind": "pendulum", "m": 0.35, "length": 2.3, "g": 3.7, "theta0_deg": 23.0}},
+        None,
+    ),
 ]
 
 

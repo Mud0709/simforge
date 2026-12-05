@@ -34,6 +34,15 @@ from simforge.foundations.physics.gravity.schemas import (
     OrbitOut,
 )
 from simforge.foundations.physics.gravity.schemas import OrbitSamples as GravitySamples
+from simforge.foundations.physics.shm import model as shm
+from simforge.foundations.physics.shm.schemas import PRESET_NOTES as SHM_NOTES
+from simforge.foundations.physics.shm.schemas import PRESETS as SHM_PRESETS
+from simforge.foundations.physics.shm.schemas import (
+    FoundationsShmRequest,
+    FoundationsShmResponse,
+    ShmCurves,
+    ShmOut,
+)
 
 router = APIRouter(prefix="/foundations/physics", tags=["foundations"])
 
@@ -207,3 +216,70 @@ async def simulate_foundations_gravity(
     request: FoundationsGravityRequest, repo: Repository
 ) -> FoundationsGravityResponse:
     return await execute(GRAVITY, request, repo, save=request.save_experiment)
+
+
+def _shm_response(
+    request: FoundationsShmRequest, r: shm.ShmComputation, metadata: RunMetadata
+) -> FoundationsShmResponse:
+    return FoundationsShmResponse(
+        model=shm.MODEL_INFO,
+        setup=request.setup,
+        units=shm.UNITS,
+        assumptions=shm.ASSUMPTIONS,
+        shm=ShmOut(**r.shm),
+        curves=ShmCurves(**r.curves),
+        checks=r.checks,
+        notes=r.notes,
+        metadata=metadata,
+    )
+
+
+def _shm_tolerances(inputs: dict[str, Any], summary: dict[str, Any]) -> dict[str, Tolerance]:
+    # sin, cos and the AGM's square roots: libm's sin and cos may differ in the last bit
+    # between machines (as decision 33), so 1e-12 relative.
+    reason = "Rounding only; sin and cos can differ in the last bit between machines."
+    rules = dict.fromkeys(
+        [k for k in summary if k != "kind"], Tolerance(relative=1e-12, absolute=0.0, reason=reason)
+    )
+    rules["kind"] = Tolerance(relative=0.0, absolute=0.0, reason="A label: compared exactly.")
+    return rules
+
+
+def _shm_headline(s: dict[str, Any]) -> str:
+    head = f"{s['kind']}: T {fmt.sig(s['period'])} s, v_max {fmt.sig(s['max_speed'])} m/s"
+    if "period_exact" in s:
+        head += f", exact T {fmt.sig(s['period_exact'])} s"
+    return head
+
+
+SHM = ModelEntry(
+    info=shm.MODEL_INFO,
+    request_type=FoundationsShmRequest,
+    compute=shm.run,
+    inputs=lambda req, _: req.model_dump(exclude={"save_experiment"}),
+    summary=lambda r: r.summary,
+    respond=_shm_response,
+    elapsed_ms=lambda r: r.elapsed_ms,
+    rebuild=lambda inputs, _: FoundationsShmRequest.model_validate(
+        {**inputs, "save_experiment": False}
+    ),
+    tolerances=_shm_tolerances,
+    headline=_shm_headline,
+)
+
+
+@router.get("/shm/info")
+def foundations_shm_info() -> ModelInfo:
+    return shm.MODEL_INFO
+
+
+@router.get("/shm/presets")
+def foundations_shm_presets() -> list[dict[str, Any]]:
+    return [{"id": k, "note": SHM_NOTES[k], "request": v} for k, v in SHM_PRESETS.items()]
+
+
+@router.post("/shm/simulate")
+async def simulate_foundations_shm(
+    request: FoundationsShmRequest, repo: Repository
+) -> FoundationsShmResponse:
+    return await execute(SHM, request, repo, save=request.save_experiment)

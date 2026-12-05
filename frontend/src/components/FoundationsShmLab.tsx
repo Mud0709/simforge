@@ -1,0 +1,189 @@
+"use client";
+
+import { type FormEvent, useEffect, useState } from "react";
+
+import {
+  ApiError,
+  type FoundationsShmPreset,
+  type FoundationsShmResponse,
+  listFoundationsShmPresets,
+  simulateFoundationsShm,
+} from "@/lib/api/client";
+import { type NumericFieldSpec, validateField } from "@/lib/fields";
+import {
+  SHM_FIELDS,
+  SHM_KINDS,
+  type ShmKind,
+  toShmRequest,
+  toShmValues,
+} from "@/lib/foundations/shm/fields";
+import {
+  FoundationsShmAssumptions,
+  FoundationsShmCharts,
+  FoundationsShmSummary,
+  FoundationsShmValidation,
+} from "./FoundationsShmResults";
+import { NumberField } from "./NumberField";
+import { ReferenceRunPanel } from "./ReferenceRunPanel";
+import { STALE_INPUTS_NOTE, Workspace, runStatus } from "./Workspace";
+import { useReferenceRun } from "./useReferenceRun";
+import { useReopenedRun } from "./useReopenedRun";
+
+const MODELS = ["physics.foundations.shm"] as const;
+
+type Stored = { setup?: Record<string, unknown> & { kind?: ShmKind } };
+
+/** IB Foundations P5: simple harmonic motion of a spring or a pendulum (IB Physics C.1). */
+export function FoundationsShmLab() {
+  const [kind, setKind] = useState<ShmKind>("spring");
+  const [values, setValues] = useState<Record<string, string>>(() => toShmValues("spring", {}));
+  const [presets, setPresets] = useState<FoundationsShmPreset[]>([]);
+  const [presetNote, setPresetNote] = useState<string | null>(null);
+  const [touched, setTouched] = useState(false);
+  const [status, setStatus] = useState<"idle" | "running">("idle");
+  const [apiError, setApiError] = useState<string | null>(null);
+  const [result, setResult] = useState<FoundationsShmResponse | null>(null);
+  const [resultKey, setResultKey] = useState<string | null>(null);
+  const currentKey = JSON.stringify([kind, values]);
+  const referenceRun = useReferenceRun();
+
+  const load = (r: Stored) => {
+    const k = r.setup?.kind ?? "spring";
+    setKind(k);
+    setValues(toShmValues(k, r.setup ?? {}));
+  };
+
+  const reopened = useReopenedRun(MODELS, (run) => load(run.inputs as Stored));
+
+  useEffect(() => {
+    let current = true;
+    listFoundationsShmPresets()
+      .then((p) => current && setPresets(p))
+      .catch(() => current && setPresets([]));
+    return () => {
+      current = false;
+    };
+  }, []);
+
+  const fields = SHM_FIELDS[kind];
+  const errors = Object.fromEntries(
+    fields.map((f) => [f.name, validateField(f, values[f.name] ?? "")]),
+  );
+  const hasErrors = Object.values(errors).some((e) => e !== null);
+
+  async function onSubmit(e: FormEvent) {
+    e.preventDefault();
+    setTouched(true);
+    if (hasErrors) return;
+    const key = currentKey;
+    setStatus("running");
+    setApiError(null);
+    try {
+      setResult(await simulateFoundationsShm(toShmRequest(kind, values)));
+      setResultKey(key);
+    } catch (err) {
+      // The server refuses inputs outside the contract's bounds, and says why.
+      setApiError(err instanceof ApiError ? err.message : "Unexpected error");
+    } finally {
+      setStatus("idle");
+    }
+  }
+
+  const field = (f: NumericFieldSpec) => (
+    <NumberField
+      key={`${kind}-${f.name}`}
+      field={f}
+      value={values[f.name] ?? ""}
+      error={touched ? (errors[f.name] ?? null) : null}
+      onChange={(v) => {
+        setPresetNote(null);
+        setValues((prev) => ({ ...prev, [f.name]: v }));
+      }}
+    />
+  );
+
+  const form = (
+    <form onSubmit={onSubmit} noValidate aria-label="Simulation inputs">
+      {reopened.note && <p className="note">{reopened.note}</p>}
+      {reopened.error && (
+        <p className="api-error" role="alert">
+          {reopened.error}
+        </p>
+      )}
+      <div className="presets" role="group" aria-label="Case">
+        {SHM_KINDS.map((k) => (
+          <button
+            key={k.kind}
+            type="button"
+            aria-pressed={kind === k.kind}
+            onClick={() => {
+              setKind(k.kind);
+              setValues(toShmValues(k.kind, {}));
+              setPresetNote(null);
+            }}
+          >
+            {k.label}
+          </button>
+        ))}
+      </div>
+      {presets.length > 0 && (
+        <div className="presets" role="group" aria-label="Presets">
+          {presets.map((p) => (
+            <button
+              key={p.id}
+              type="button"
+              onClick={() => {
+                load(p.request as Stored);
+                setPresetNote(p.note);
+              }}
+            >
+              {p.id.replaceAll("_", " ")}
+            </button>
+          ))}
+        </div>
+      )}
+      {presetNote && <p className="note">{presetNote}</p>}
+      <fieldset>
+        <legend>{SHM_KINDS.find((k) => k.kind === kind)?.label}</legend>
+        {fields.map(field)}
+      </fieldset>
+      <button type="submit" disabled={status === "running"}>
+        {status === "running" ? "Running…" : "Run"}
+      </button>
+      {apiError && (
+        <p className="api-error" role="alert">
+          {apiError}
+        </p>
+      )}
+    </form>
+  );
+
+  return (
+    <Workspace
+      parameters={form}
+      status={runStatus(status, result)}
+      staleNote={result && resultKey !== currentKey ? STALE_INPUTS_NOTE : null}
+      reference={
+        (result || referenceRun.reference) && (
+          <ReferenceRunPanel run={referenceRun} current={result} modelIds={MODELS} />
+        )
+      }
+      visualisation={result && <FoundationsShmCharts result={result} />}
+      results={result && <FoundationsShmSummary result={result} />}
+      assumptions={result && <FoundationsShmAssumptions result={result} />}
+      validation={result && <FoundationsShmValidation result={result} />}
+      placeholders={{
+        visualisation:
+          "Pick a case or a preset, then run. x, v and a against time, a = −ω²x as a straight " +
+          "line, v against x, the energies, and the motion animated appear here.",
+        results:
+          "Angular frequency, period and frequency, and for HL the largest speed, the energy and " +
+          "the start set by the phase angle, each marked SL or HL.",
+        assumptions: "The model's assumptions are listed with every run.",
+        validation:
+          "Each run checks the energy and speed relations, that the motion repeats after T, " +
+          "the main lab's oscillator engine, and for the pendulum its exact period.",
+      }}
+    />
+  );
+}

@@ -834,6 +834,9 @@ registry, the experiment log, replay and the 1.6 wiring.
 - **P9 gravitational fields and circular orbits:** one model, `setup` told apart by `kind`
   (`circular_orbit`, `field_on_line`); closed forms in a pure core, cross-checked against the 4.3
   two-body engine (`physics.orbits.two_body`), whose run also feeds the page's `OrbitScene`.
+- **P5 simple harmonic motion:** one model, `setup` told apart by `kind` (`spring`,
+  `pendulum`); closed forms in a pure core, cross-checked against the 2.3 oscillator engine
+  (`physics.oscillator.numerical`), whose solution also drives the page's `OscillatorScene`.
 
 ## API endpoints
 
@@ -880,6 +883,8 @@ registry, the experiment log, replay and the 1.6 wiring.
 | POST | `/api/v1/foundations/physics/collisions/simulate` | IB Foundations P3: a 1-D collision (with e), a 1-D explosion, or a 2-D collision from a given v₁; momentum, energy, impulse, force pulse, 1-D frames and per-run checks |
 | GET | `/api/v1/foundations/physics/gravity/info`, `.../presets` | IB Foundations P9: model metadata and presets |
 | POST | `/api/v1/foundations/physics/gravity/simulate` | IB Foundations P9: a circular orbit (g, v, T, Kepler's third law; HL potential, energies, escape speed; the 4.3 engine run) or the field and potential on the line between two bodies, with per-run checks |
+| GET | `/api/v1/foundations/physics/shm/info`, `.../presets` | IB Foundations P5: model metadata and presets |
+| POST | `/api/v1/foundations/physics/shm/simulate` | IB Foundations P5: SHM of a spring or a small-angle pendulum over two periods (x, v, a, energies), the 2.3 engine's x, the pendulum's exact period, and per-run checks |
 | GET | `/api/v1/quant/datasets/samples` | Bundled synthetic datasets |
 | POST | `/api/v1/quant/datasets/profile` | Profile an uploaded CSV (base64) or a bundled sample |
 | GET | `/api/v1/experiments`, `/api/v1/experiments/{run_id}` | Experiment log |
