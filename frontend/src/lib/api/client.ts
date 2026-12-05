@@ -113,6 +113,14 @@ export interface FoundationsGravityPreset {
   note: string;
   request: Partial<FoundationsGravityRequest>;
 }
+export type FoundationsShmRequest = Schemas["FoundationsShmRequest"];
+export type FoundationsShmResponse = Schemas["FoundationsShmResponse"];
+export type FoundationsShmSetup = NonNullable<FoundationsShmRequest["setup"]>;
+export interface FoundationsShmPreset {
+  id: string;
+  note: string;
+  request: Partial<FoundationsShmRequest>;
+}
 export type TornadoRow = Schemas["TornadoRow"];
 export type SeriesBands = Schemas["SeriesBands"];
 export type RandomShockSpec = Schemas["RandomShockSpec"];
@@ -335,6 +343,19 @@ export function simulateFoundationsGravity(
 
 export function listFoundationsGravityPresets(): Promise<FoundationsGravityPreset[]> {
   return request("/foundations/physics/gravity/presets");
+}
+
+export function simulateFoundationsShm(
+  body: FoundationsShmRequest,
+): Promise<FoundationsShmResponse> {
+  return request("/foundations/physics/shm/simulate", {
+    method: "POST",
+    body: JSON.stringify(body),
+  });
+}
+
+export function listFoundationsShmPresets(): Promise<FoundationsShmPreset[]> {
+  return request("/foundations/physics/shm/presets");
 }
 
 export function listSampleDatasets(): Promise<SampleInfo[]> {

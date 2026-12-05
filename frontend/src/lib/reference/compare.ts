@@ -128,6 +128,10 @@ export function inputFields(r: ModelResponse): Fields {
       seed: r.seed,
     });
   }
+  if (isModelResponse(r, "physics.foundations.shm")) {
+    // As inputs= in backend/.../routes/foundations_physics.py (SHM).
+    return flatten({ setup: { ...r.setup } });
+  }
   if (isModelResponse(r, "physics.foundations.gravity")) {
     // As inputs= in backend/.../routes/foundations_physics.py (GRAVITY).
     return flatten({ setup: { ...r.setup } });
@@ -355,6 +359,19 @@ export function summaryFields(r: ModelResponse): Fields {
   if (isModelResponse(r, "economy.nk3.monte_carlo")) {
     // As summary= in backend/.../routes/economy.py (MONTE_CARLO), as stored.
     return flatten({ ...r.summary });
+  }
+  if (isModelResponse(r, "physics.foundations.shm")) {
+    // As summary= in backend/.../foundations/physics/shm/model.py, from the response.
+    const s = r.shm;
+    return flatten({
+      kind: r.setup.kind,
+      omega: s.omega,
+      period: s.period,
+      max_speed: s.max_speed,
+      max_acceleration: s.max_acceleration,
+      total_energy: s.total_energy,
+      ...(s.period_exact == null ? {} : { period_exact: s.period_exact }),
+    });
   }
   if (isModelResponse(r, "physics.foundations.gravity")) {
     // As summary= in backend/.../foundations/physics/gravity/model.py, from the response.

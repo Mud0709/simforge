@@ -223,7 +223,7 @@ export function referenceSeries(r: ModelResponse): ChartSeries {
   // model (Kepler's equation solved at each sample), so there is nothing to compare it with.
   // No overlay for the IB Foundations collisions (Track A2): each run is one exact collision,
   // compared with a reference run in the table, not as curves. The same for IB Foundations
-  // gravity (P9): every curve is a closed form of the inputs.
+  // gravity (P9) and SHM (P5): every curve is a closed form of the inputs.
   // No overlay for the impulse responses, the schools, the Monte Carlo or the sensitivity study (3.4-3.7: panels beside the
   // Workspace, which has no reference run), the dataset profile (compared in a table) or the resonance sweep (plan D13,
   // decision 17: its panel sits beside the Workspace, which has no reference run).

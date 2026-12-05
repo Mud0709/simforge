@@ -18,6 +18,7 @@ const PAGES: Record<string, string> = {
   // IB Foundations (Track A) live in their own area, apart from the main labs.
   "physics.foundations.collisions": "/foundations/physics/collisions",
   "physics.foundations.gravity": "/foundations/physics/gravity",
+  "physics.foundations.shm": "/foundations/physics/shm",
   "economy.solow": "/economy/solow",
   "economy.multiplier": "/economy/multiplier",
   "economy.ad_as": "/economy/ad-as",
