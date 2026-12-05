@@ -57,7 +57,7 @@ is in `CLAUDE.md`).
 - 866-881: Adding a new model (the intended pattern)
 - 882-885: Deliberately not included (yet)
 
-## `SCIENTIFIC_VALIDATION.md` (3224 lines)
+## `SCIENTIFIC_VALIDATION.md` (3277 lines)
 - 6-29: Principles
 - 30-196: `physics.projectile` v1.1.0: projectile motion with linear drag
   - 35-46: Model
@@ -232,16 +232,20 @@ is in `CLAUDE.md`).
   - 2976-2982: Per-run checks shown in the app
   - 2983-2987: Observed (2026-10-16; Python 3.12.3, NumPy 2.5.4)
   - 2988-3005: Limitations
-- 3006-3099: Reproducibility and replay (run record v2, roadmap 1.4)
-  - 3035-3079: Declared tolerances (used only when the digests are unavailable or differ)
-  - 3080-3091: Tests
-  - 3092-3099: Known limitations
-- 3100-3224: Comparison and export (roadmap 1.6)
-  - 3109-3143: Recomputed series: the digest says whether they are exact
-  - 3144-3172: CSV: what is written is the number that was computed
-  - 3173-3180: JSON export
-  - 3181-3214: The comparison: differences, not verdicts
-  - 3215-3224: Limitations
+- 3006-3058: `quant.foundations.descriptive` v1.0.0: describing data the IB way (IB Foundations Q1)
+  - 3013-3033: What it computes, and how each number is obtained
+  - 3034-3052: Proved, tested
+  - 3053-3058: Limitations
+- 3059-3152: Reproducibility and replay (run record v2, roadmap 1.4)
+  - 3088-3132: Declared tolerances (used only when the digests are unavailable or differ)
+  - 3133-3144: Tests
+  - 3145-3152: Known limitations
+- 3153-3277: Comparison and export (roadmap 1.6)
+  - 3162-3196: Recomputed series: the digest says whether they are exact
+  - 3197-3225: CSV: what is written is the number that was computed
+  - 3226-3233: JSON export
+  - 3234-3267: The comparison: differences, not verdicts
+  - 3268-3277: Limitations
 
 ## `docs/ECONOMY_LEARNING_GUIDE.md` (2052 lines)
 - 17-56: How to use this guide
@@ -461,18 +465,19 @@ is in `CLAUDE.md`).
 - 876-884: Authorship ledger
 - 885-892: Review log
 
-## `docs/IB_FOUNDATIONS.md` (536 lines)
+## `docs/IB_FOUNDATIONS.md` (579 lines)
 - 11-18: Purpose
 - 19-34: Preservation rule (non-negotiable)
 - 35-70: Syllabus sources and their limits
 - 71-93: Model identities vs claims about the real world
-- 94-476: Catalogue
+- 94-516: Catalogue
   - 100-289: Economics
-  - 290-476: Physics
-- 477-491: Prioritised shortlist
-- 492-509: How the two tracks coexist
-- 510-522: Product structure (proposed)
-- 523-536: Sources
+  - 290-474: Physics
+  - 475-516: Quant (IB Mathematics: analysis and approaches)
+- 517-531: Prioritised shortlist
+- 532-549: How the two tracks coexist
+- 550-562: Product structure (proposed)
+- 563-579: Sources
 
 ## `docs/LEARNING_GUIDE.md` (6451 lines)
 - 30-133: How to use this guide
@@ -743,37 +748,46 @@ is in `CLAUDE.md`).
 - 378-386: Roadmap 1.1: Economy Lab, Solow growth model
 - 387-393: Phase 0: Physics foundation, integrator study and angle sweep
 
-## `docs/QUANT_LEARNING_GUIDE.md` (668 lines)
-- 18-42: How to use this guide
-  - 29-42: Contents
-- 43-68: Part 0 — What the Quant Lab does now, and where it is going
-- 69-101: Part 1 — The journey of a file
-- 102-186: Part 2 — Parsing: from bytes to a table of text
-  - 104-115: 2.1 Bytes are not text **[IB CS-ish]**
-  - 116-139: 2.2 What CSV actually is
-  - 140-186: 2.3 Never repair silently
-- 187-261: Part 3 — Type inference: what is each value?
-  - 189-227: 3.1 Cells first
-  - 228-239: 3.2 The ambiguous cases, and the decision for each
-  - 240-247: 3.3 Columns
-  - 248-261: 3.4 Overrides never change the data
-- 262-312: Part 4 — Missing values and duplicates
-  - 264-279: 4.1 How "missing" is represented
-  - 280-312: 4.2 Duplicates: exact, counted, not removed
-- 313-433: Part 5 — The statistics, and two numerical traps
-  - 315-344: 5.1 The definitions **[IB Maths]**
-  - 345-384: 5.2 Trap 1: overflow **[Beyond IB]**
-  - 385-417: 5.3 Trap 2: answers that do not fit
-  - 418-433: 5.4 How we know the numbers are right
-- 434-595: Part 6 — Validation, security and privacy decisions
-  - 436-447: 6.1 Uploaded files are untrusted input
-  - 448-499: 6.2 Two size limits, and why base64 makes them different
-  - 500-563: 6.3 Identity: what a hash proves, and what it does not **[IB CS-ish]**
-  - 564-577: 6.4 Privacy: keep as little as possible
-  - 578-595: 6.5 Exporting and comparing a profile (roadmap 1.6)
-- 596-624: Part 7 — What was reused, and what was not
-- 625-652: Part 8 — Exercises
-- 653-668: Changelog
+## `docs/QUANT_LEARNING_GUIDE.md` (765 lines)
+- 18-43: How to use this guide
+  - 29-43: Contents
+- 44-69: Part 0 — What the Quant Lab does now, and where it is going
+- 70-102: Part 1 — The journey of a file
+- 103-187: Part 2 — Parsing: from bytes to a table of text
+  - 105-116: 2.1 Bytes are not text **[IB CS-ish]**
+  - 117-140: 2.2 What CSV actually is
+  - 141-187: 2.3 Never repair silently
+- 188-262: Part 3 — Type inference: what is each value?
+  - 190-228: 3.1 Cells first
+  - 229-240: 3.2 The ambiguous cases, and the decision for each
+  - 241-248: 3.3 Columns
+  - 249-262: 3.4 Overrides never change the data
+- 263-313: Part 4 — Missing values and duplicates
+  - 265-280: 4.1 How "missing" is represented
+  - 281-313: 4.2 Duplicates: exact, counted, not removed
+- 314-434: Part 5 — The statistics, and two numerical traps
+  - 316-345: 5.1 The definitions **[IB Maths]**
+  - 346-385: 5.2 Trap 1: overflow **[Beyond IB]**
+  - 386-418: 5.3 Trap 2: answers that do not fit
+  - 419-434: 5.4 How we know the numbers are right
+- 435-596: Part 6 — Validation, security and privacy decisions
+  - 437-448: 6.1 Uploaded files are untrusted input
+  - 449-500: 6.2 Two size limits, and why base64 makes them different
+  - 501-564: 6.3 Identity: what a hash proves, and what it does not **[IB CS-ish]**
+  - 565-578: 6.4 Privacy: keep as little as possible
+  - 579-596: 6.5 Exporting and comparing a profile (roadmap 1.6)
+- 597-625: Part 7 — What was reused, and what was not
+- 626-653: Part 8 — Exercises
+- 654-746: Part 9 — IB Foundations Q1: describing data the IB way
+  - 661-666: 9.1 What you put in, what you get **[IB Maths]**
+  - 667-691: 9.2 The IB's quartiles: medians of halves
+  - 692-699: 9.3 σ divides by n, s by n − 1
+  - 700-705: 9.4 Outliers and box plots
+  - 706-716: 9.5 Transformations: y = a x + b
+  - 717-726: 9.6 Exact arithmetic, and why 0.1 means one tenth **[Beyond IB]**
+  - 727-738: 9.7 How we know it is right
+  - 739-746: 9.8 Exercises (no solutions on purpose)
+- 747-765: Changelog
 
 ## `docs/plans/ROADMAP_2_1_PLAN.md` (368 lines)
 - 20-34: What 2.1 builds
