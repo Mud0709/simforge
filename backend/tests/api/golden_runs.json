@@ -1142,5 +1142,39 @@
    "x_end": -76602654.1780637,
    "y_end": 50845100.87385779
   }
+ },
+ {
+  "environment": {
+   "cpu": "Intel(R) Xeon(R) Processor @ 2.30GHz",
+   "numpy_version": "2.5.4",
+   "platform": "linux-x86_64",
+   "scipy_version": "1.18.1"
+  },
+  "inputs": {
+   "contact_time": 0.05,
+   "setup": {
+    "e": 0.35,
+    "kind": "collision_1d",
+    "m1": 0.7,
+    "m2": 2.9,
+    "u1": 3.3,
+    "u2": -1.9
+   }
+  },
+  "model_id": "physics.foundations.collisions",
+  "model_version": "1.0.0",
+  "output_digest": "0a8c1102c0811469e4f73dbf5d72eefc270ef3fee1281890dd84fd07739390e5",
+  "summary": {
+   "impulse_magnitude": 3.958499999999999,
+   "ke_after": 2.356135,
+   "ke_before": 9.046,
+   "ke_change": -6.689864999999998,
+   "kind": "collision_1d",
+   "outcome": "inelastic",
+   "v1x": -2.355,
+   "v1y": 0.0,
+   "v2x": -0.5350000000000003,
+   "v2y": 0.0
+  }
  }
 ]
