@@ -71,6 +71,7 @@ simforge/
 │   │   │   ├── engine_discs.py        2-D events: stable contact-time root, impulses along the line of centres
 │   │   │   ├── discs_model.py         work budget, exact samples, bookkeeping, checks CD-C1 to CD-C4
 │   │   │   └── discs_schemas.py       discs request/response contract, input limits and presets
+│   │   ├── physics/orbits/          two-body orbits from Kepler's equation (4.3); route in api/routes/orbits.py, page /physics/orbits
 │   │   ├── quant/profiling/         Dataset profile: limits.py, parsing.py (bytes -> text table),
 │   │   │                              inference.py (cell and column types), statistics.py,
 │   │   │                              model.py (orchestration, checks), schemas.py, samples/
@@ -788,6 +789,30 @@ second view ("Discs in a box") of `/physics/collisions`.
   and a reopened run picks the view from its model id; `DiscScene` is a new scene, not a branch
   of `CollisionScene`. The work budget is `max_events × (N(N − 1)/2 + 2N)`, limit 880,000.
 
+### 33. Two-body orbits: exact from Kepler's equation, a safeguarded solver, replay within tolerance (roadmap 4.3)
+Plan and decisions O1-O11: `docs/plans/ROADMAP_4_3_PLAN.md`; model `physics.orbits.two_body`
+v1.0.0 in `physics/orbits/` (`kepler.py`, `two_body.py`, `schemas.py`, `model.py`), the page
+`/physics/orbits`.
+
+- **Exact, no time step:** the input is the relative state (body 2 seen from body 1); the elements
+  follow from it, and the state at any time from the mean anomaly M = M₀ + n t and Kepler's equation
+  M = E − e sin E. Both bodies are drawn about the barycentre, at rest at the origin.
+- **A safeguarded Newton solver:** start at E = π, a closed bracket from the sign of the residual,
+  bisection when a step leaves it, and a stop test at the rounding noise of the residual divided by
+  the slope 1 − e cos E (the plan's ε-only test flipped between two floats near periapsis). At most
+  64 iterations; 14 at worst in tests.
+- **Cancellation-free forms:** cos E − e, 1 − e cos E and 1 − e² are written with sin²(E/2) and
+  1 − e computed once, because near periapsis at e = 0.99 the textbook forms lose two digits.
+  E₀ is measured from the same ω as the rotation, so a circular start (e is rounding noise) is
+  reproduced where it began.
+- **Bound orbits only, e ≤ 0.99** (fork 2): the conditioning 1/(1 − e) is capped at 100, and the
+  per-run checks (energy, angular momentum, Laplace-Runge-Lenz vector, Kepler residual) are
+  engineering bounds scaled by κ = (1 + e)/(1 − e).
+- **Replay within tolerance, not bitwise:** sin, cos and atan2 are not correctly rounded, so a
+  replay on another machine can differ in the last bit. Every stored field has a rule with an
+  absolute scale (a for positions, √(μ/a) for velocities, 10⁻⁹ for e), and ω is not stored.
+- **No work budget:** the work is at most `n_samples` Kepler solves of at most 64 iterations each.
+
 ## API endpoints
 
 | Method | Path | Purpose |
@@ -808,6 +833,9 @@ second view ("Discs in a box") of `/physics/collisions`.
 | GET | `/api/v1/physics/collisions/discs/info` | Model metadata |
 | GET | `/api/v1/physics/collisions/discs/presets` | The six presets (id, note, request) |
 | POST | `/api/v1/physics/collisions/discs/simulate` | Up to eight smooth discs in a box with restitution: the event table (first 2,000 rows), exact samples of the centres, momentum (vector) and energy bookkeeping, the stop reason, the collapse label and four per-run checks |
+| GET | `/api/v1/physics/orbits/two-body/info` | Model metadata |
+| GET | `/api/v1/physics/orbits/two-body/presets` | The five presets (id, note, request) |
+| POST | `/api/v1/physics/orbits/two-body/simulate` | Two bodies on a bound orbit, exact from Kepler's equation: the elements, both bodies about the barycentre at even sample times, the energy split, the areal velocity, periapsis and apoapsis passages and four per-run checks |
 | GET | `/api/v1/economy/solow/info` | Model metadata |
 | POST | `/api/v1/economy/solow/simulate` | Solow baseline and savings-policy scenario, with per-run checks |
 | GET | `/api/v1/economy/multiplier/info` | Model metadata |

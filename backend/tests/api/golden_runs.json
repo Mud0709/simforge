@@ -1108,5 +1108,39 @@
     2.5906493686245735
    ]
   }
+ },
+ {
+  "environment": {
+   "cpu": "Intel(R) Xeon(R) Processor @ 2.10GHz",
+   "numpy_version": "2.5.4",
+   "platform": "linux-x86_64",
+   "scipy_version": "1.18.1"
+  },
+  "inputs": {
+   "duration": 440000.0,
+   "m1": 3.1e+24,
+   "m2": 7.7e+23,
+   "n_samples": 97,
+   "vx0": -1900.0,
+   "vy0": -3500.0,
+   "x0": 23000000.0,
+   "y0": -11000000.0
+  },
+  "model_id": "physics.orbits.two_body",
+  "model_version": "1.0.0",
+  "output_digest": "62d574a970e35a6caf6af8f609d470e4309404bfe7046d82e07a1d10c8cfda82",
+  "summary": {
+   "a": 58672045.87867911,
+   "apoapsis_passages": 2,
+   "e": 0.5670398183751298,
+   "energy": -2201179.5066265296,
+   "h": -101400000000.0,
+   "periapsis_passages": 3,
+   "period": 175698.62887462202,
+   "vx_end": 607.739877621481,
+   "vy_end": 920.3258734794375,
+   "x_end": -76602654.1780637,
+   "y_end": 50845100.87385779
+  }
  }
 ]

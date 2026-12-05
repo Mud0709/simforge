@@ -18,7 +18,9 @@ driver. Part 23 covers the animation: why it shows computed samples rather than 
 sample-and-hold, the anchored clock, aliasing and the stroboscope, equal aspect and reduced
 motion. Part 24 covers collisions on a line: an event-driven engine, restitution and impulse,
 the momentum and energy bookkeeping, Galperin's π and inelastic collapse. Part 25 covers
-discs in a box: the contact quadratic and its stable root, the 90° rule and chaos. Every line number points at the code as it is
+discs in a box: the contact quadratic and its stable root, the 90° rule and chaos. Part 26 covers
+two-body orbits: the reduction to one body, ellipses, Kepler's equation and Newton's method with a
+bracket, and losing digits on long ellipses. Every line number points at the code as it is
 on the branch that contains this version of the guide, and a script checks every quoted
 code excerpt against the real files. Every number in the worked examples was computed by
 running the code or a short script; none is from memory.
@@ -78,6 +80,8 @@ Don't read straight through in one sitting. Each stage depends on the one before
     (samples). 24.1-24.6 are IB Physics A.2; 24.7 is Beyond IB.
 18. **Discs in a box:** Part 25. It needs Part 24 and the dot product. 25.1-25.5 are IB Physics
     A.2 (2-D collisions are HL); 25.6 (chaos) is Beyond IB, as an idea.
+19. **Two-body orbits:** Part 26. It needs Part 1, 1.7, Part 20 and Part 23. 26.1-26.3 are IB
+    Physics D.1 and A.2; 26.4 is Newton's method as an idea; 26.5 is Beyond IB.
 
 If something feels hard, that's a signal to go back one stage, not to push forward.
 
@@ -108,6 +112,7 @@ If something feels hard, that's a signal to go back one stage, not to push forwa
 - [Part 23 — Animation: showing samples, not motion](#part-23--animation-showing-samples-not-motion)
 - [Part 24 — Collisions on a line: events, not time steps](#part-24--collisions-on-a-line-events-not-time-steps)
 - [Part 25 — Discs in a box: collisions in two dimensions](#part-25--discs-in-a-box-collisions-in-two-dimensions)
+- [Part 26 — Two-body orbits: Kepler's equation instead of time steps](#part-26--two-body-orbits-keplers-equation-instead-of-time-steps)
 - [Appendix — Symbol table](#appendix--symbol-table)
 
 ### ⚠️ Four name clashes to know before reading code
@@ -2043,7 +2048,7 @@ what's allowed.
 
 ### [2] Sending it: `frontend/src/lib/api/client.ts:87-117`
 
-<!-- src: frontend/src/lib/api/client.ts:142-157 -->
+<!-- src: frontend/src/lib/api/client.ts:149-164 -->
 ```ts
 async function request<T>(path: string, init?: RequestInit): Promise<T> {
   let res: Response;
@@ -3063,7 +3068,7 @@ That is exactly what `POST /experiments/{id}/outputs` does. The log never stored
 (ARCHITECTURE decision 5: a projectile run has thousands of numbers, its inputs a dozen), so
 the curves of a stored run exist only after computing it again:
 
-<!-- src: backend/src/simforge/api/outputs.py:120-132 -->
+<!-- src: backend/src/simforge/api/outputs.py:123-135 -->
 ```python
 async def recompute_outputs(
     record: ExperimentRecord, body: RecomputeRequest, repo: ExperimentRepository
@@ -3201,7 +3206,7 @@ For each summary value, with reference value `a` and new value `b`, the table sh
 - the **change** `b − a`, in the value's own units;
 - the **relative change** `(b − a) / |a|`, as a percentage.
 
-<!-- src: frontend/src/lib/reference/compare.ts:443-461 -->
+<!-- src: frontend/src/lib/reference/compare.ts:475-493 -->
 ```ts
 export function summaryDiff(reference: ModelResponse, current: ModelResponse): SummaryRow[] {
   const [a, b] = [summaryFields(reference), summaryFields(current)];
@@ -5995,6 +6000,199 @@ in 4b do not need the exact path, only its averages.)
 
 ---
 
+## Part 26 — Two-body orbits: Kepler's equation instead of time steps
+
+**Code:** `backend/src/simforge/physics/orbits/` (`kepler.py`, `two_body.py`, `schemas.py`,
+`model.py`), the route `api/routes/orbits.py`, and the page `/physics/orbits` (`OrbitsLab.tsx`,
+`OrbitsResults.tsx`, `animation/OrbitScene.tsx`). Roadmap 4.3; plan and decisions O1-O11:
+`docs/plans/ROADMAP_4_3_PLAN.md`.
+**Read after:** Part 1 (vectors), 1.7 (floating point), Part 20 (energy) and Part 23 (samples).
+
+**Labels** as in Part 24: **proved**, **tested**, **observed**, **cited**.
+**IB level:** 26.1-26.3 are IB Physics D.1 (gravitational fields: Newton's law of gravitation,
+orbital speed, Kepler's third law, orbital and escape energy) and A.2 (centre of mass), taken from
+circles to ellipses. 26.4 uses Newton's method, which IB AA HL meets as an idea; 26.5 (losing
+digits) is Beyond IB, as an idea.
+
+### 26.1 Intuition: two bodies are really one **[IB-friendly]**
+Each body pulls the other with a force of size G m₁ m₂ / r², along the line between them. Newton's
+third law makes the two forces equal and opposite, so the total momentum never changes: the
+**centre of mass** (here called the **barycentre**) moves at a constant velocity, and we put it at
+rest at the origin.
+
+Now look at body 2 *from* body 1. Its position relative to body 1 is **r** = **r₂** − **r₁**, and
+subtracting the two equations of motion gives
+
+  **r̈** = −μ **r** / r³,  with μ = G(m₁ + m₂).
+
+That is the motion of **one** body around a fixed centre of "mass" m₁ + m₂. Solve it once, then
+place the real bodies on opposite sides of the barycentre:
+
+  **r₁** = −(m₂/M) **r**,  **r₂** = (m₁/M) **r**,  M = m₁ + m₂.
+
+So the Sun and the Earth both move on ellipses about a point that is (for them) inside the Sun;
+two equal stars move on matching ellipses, always opposite each other. Try the **equal binary**
+preset.
+
+### 26.2 Ellipses and their numbers **[IB-friendly]**
+For a bound orbit the path is an **ellipse** with the centre of attraction at one focus (Kepler's
+first law; **proved** from the inverse-square law in Newtonian mechanics, **cited**). Two numbers
+fix its shape:
+- the **semi-major axis** a (half the long diameter), set by the energy: the specific orbital
+  energy is ε = ½v² − μ/r = −μ/(2a), so a = −μ/(2ε). A bound orbit has ε < 0;
+- the **eccentricity** e: 0 for a circle, close to 1 for a long, thin ellipse.
+
+The closest point (**periapsis**) is at r = a(1 − e) and the farthest (**apoapsis**) at
+r = a(1 + e). From ε you also get **vis-viva**, v² = μ(2/r − 1/a), which says how fast the body
+moves at any distance. When ε reaches 0 the body escapes: v = √(2μ/r) is the **escape speed**,
+which the page shows and which the refusal message quotes if you go faster.
+
+The program finds a and e from the starting position and velocity. e comes from the
+**eccentricity vector** (also called the Laplace-Runge-Lenz vector), **e** = (**v** × **h**)/μ − **r̂**,
+which points at periapsis and has length e. With angular momentum per unit mass h = x v_y − y v_x
+(a signed number in 2-D: positive means anticlockwise), the inverse-square force keeps three things
+fixed: ε, h and the vector **e**. Fixed **e** means the ellipse does not turn: that is special to
+the inverse-square law.
+
+Worked example (the **leo satellite** preset): r = 6.771 × 10⁶ m, μ = G M_⊕ ≈ 3.986 × 10¹⁴ m³ s⁻².
+A circle needs v = √(μ/r) ≈ 7.67 km/s and takes T = 2πr/v ≈ 5,545 s ≈ 92.4 minutes.
+
+### 26.3 Kepler's three laws as checks **[IB-friendly]**
+1. **Ellipses** (26.2): the page draws the path through the exact samples; the tests compare it
+   with an independent numerical integration (26.6).
+2. **Equal areas in equal times:** the line from body 1 to body 2 sweeps area at the rate ½|h|. h
+   is fixed, so the rate is fixed: the **areal velocity** chart on the page is flat, and the body
+   moves fastest at periapsis. (Halley's comet spends most of its 75 years far out.)
+3. **T² = 4π²a³/μ:** the program *computes* the period this way, so on the page this is exact by
+   construction, not a measurement, and the page says so. The independent check is in the tests:
+   a numerical integration, which knows nothing of Kepler, closes the orbit at time T.
+
+IB's version is T² = 4π²r³/(GM) for a circle with a small mass; here r becomes a and M becomes
+m₁ + m₂.
+
+### 26.4 Kepler's equation and Newton's method **[IB-friendly idea]**
+To find where the body is at time t, Kepler introduced two angles:
+- the **mean anomaly** M = M₀ + n t, which grows evenly in time (n = 2π/T);
+- the **eccentric anomaly** E, which fixes the position: x′ = a(cos E − e), y′ = a√(1 − e²) sin E,
+  measured with periapsis on the x′ axis.
+
+They are linked by **Kepler's equation**, M = E − e sin E. Given E you get M at once, but given M
+there is **no formula** for E: the equation mixes E with sin E. So it is solved numerically with
+**Newton's method**: from a guess E, the next guess is
+
+  E − f(E)/f′(E),  with f(E) = E − e sin E − M and f′(E) = 1 − e cos E.
+
+Each step roughly doubles the number of correct digits once you are close. Newton's method can
+fly off from a bad guess, so the solver adds two safety features:
+- it starts at E = π, from which Newton's method is known to converge for every e < 1 (Charles and
+  Tatum, 1998, **cited**);
+- it keeps a **bracket** [lo, hi] that must contain the answer (f is increasing, so the sign of f
+  says which side we are on); a step that leaves the bracket is replaced by its midpoint
+  (bisection, which always works, just slowly).
+
+<!-- src: backend/src/simforge/physics/orbits/kepler.py:38-53 -->
+```python
+    for k in range(1, MAX_ITER + 1):
+        f = big_e - e * math.sin(big_e) - m
+        if f > 0.0:
+            hi = big_e
+        elif f < 0.0:
+            lo = big_e
+        else:
+            return big_e, k
+        slope = 1.0 - e * math.cos(big_e)
+        step = f / slope
+        nxt = big_e - step
+        if abs(step) <= 4.0 * EPS * (abs(big_e) + m + 1.0) / slope:
+            return min(max(nxt, lo), hi), k  # inside the bracket, so E stays in [0, 2π]
+        if not lo <= nxt <= hi:
+            nxt = 0.5 * (lo + hi)
+        big_e = nxt
+```
+
+When does it stop? When the step is smaller than the **rounding noise** in f divided by the slope.
+The first version stopped at a fixed 4ε·|E|, ignoring the slope; near periapsis of a long ellipse
+the slope 1 − e cos E is small (about 0.1 at e = 0.9), so the noise in the step was ten times
+bigger than the stop test, and the solver flipped forever between two neighbouring floats. A test
+over 100,000 values of M found it; the fixed rule takes at most 14 iterations (**tested**).
+
+### 26.5 Long ellipses lose digits **[Beyond IB, as an idea]**
+Near periapsis of an orbit with e = 0.99, cos E ≈ 1 and e ≈ 0.99, so cos E − e is a small
+difference of two numbers near 1: the leading digits cancel and the rounding error (1.7) is now a
+hundred times larger relative to the answer. The same happens to 1 − e cos E and 1 − e². The cure
+is algebra, not more precision: write cos E = 1 − 2 sin²(E/2), so
+
+  cos E − e = (1 − e) − 2 sin²(E/2),  1 − e cos E = (1 − e) + 2e sin²(E/2),
+
+and compute 1 − e once. Nothing large is subtracted any more. A prototype measured the energy
+error at periapsis falling from 47 to 2.3 in units of ε·κ (**observed**), where κ = (1 + e)/(1 − e)
+is how much ½v² and μ/r cancel in ε at periapsis.
+
+The same idea explains the limit e ≤ 0.99: errors near periapsis grow like 1/(1 − e), so the cap
+keeps that factor at 100, and every check's allowance carries the factor κ.
+
+One more trap: for a **circle**, the eccentricity vector is rounding noise, so its direction (ω,
+the argument of periapsis) is meaningless. The program measures the starting angle from that same
+ω, so the start is reproduced wherever the noise points; an earlier version measured it apart from
+ω and put a circular start at the wrong angle (found in review, before any code existed).
+
+### 26.6 The checks, and what they do and do not show
+Every run reports four checks (engineering allowances, a generous constant times ε and κ):
+- **KP-C1:** the energy ½|v|² − μ/r stays at its starting value;
+- **KP-C2:** the angular momentum h stays fixed (Kepler's second law);
+- **KP-C3:** the eccentricity vector stays fixed (the ellipse does not turn);
+- **KP-C4:** each solved Kepler equation's residual |E − e sin E − M| is tiny.
+
+These check the **arithmetic** of an exact formula, not the physics: a wrong formula could conserve
+energy perfectly. The physics is checked in the tests against independent references: Kepler's
+equation against a 50-digit bisection; r = a(1 ± e) at periapsis and half a period later; vis-viva
+at every sample; equal areas by adding up thin triangles; and a numerical integration of
+**r̈** = −μ**r**/r³ with SciPy, which shares no code with the model and agrees to about 10⁻¹² of a
+for the Earth (**observed**: halving the integrator's tolerance shows the gap shrinking, which is
+evidence, not a proof).
+
+Rounding in M = M₀ + n t also grows with time: after k periods the phase is off by about
+2πk(1 + 1.5κ)ε radians (n inherits the energy's cancellation). The page prints this estimate for
+each run.
+
+### 26.7 What is proved, tested and observed
+| Claim | Label |
+|---|---|
+| Two bodies reduce to one in the relative coordinate; both move about a fixed barycentre | **proved** (Newton's third law), **tested** (m₁**r₁** + m₂**r₂** = 0) |
+| Bound orbits are ellipses with a, e from the energy and the eccentricity vector | **cited** (Murray and Dermott), **tested** against an independent integration |
+| Newton from E = π converges for all e < 1 | **cited** (Charles and Tatum 1998); the bracket makes it safe regardless |
+| Kepler's equation is solved to about ε·2π/(1 − e cos E) in at most 14 iterations | **tested** against 50-digit `decimal` |
+| Periapsis and apoapsis distances, vis-viva, equal areas, the circular limit | **tested** |
+| The period from T² = 4π²a³/μ closes an independently integrated orbit | **tested**, with an **observed** integration bound |
+| The per-run check allowances | **engineering choice**, stated |
+
+### 26.8 Checkpoint **[answer in your own words]**
+1. Why can two bodies be replaced by one body moving about a fixed centre? What is the mass of
+   that centre?
+2. Where is the barycentre of the Earth and the Sun, roughly, and why does the Sun still move?
+3. Why does Kepler's equation need Newton's method? What does the bracket add?
+4. Why is the third-law row on the page not a test of anything?
+5. Which conserved quantity tells you the ellipse does not rotate?
+6. Why does an orbit with e = 0.99 lose more digits than a circle, and where on the orbit?
+
+### 26.9 Exercises (no solutions given)
+- **E26.1** A satellite is 400 km above the Earth (R = 6,371 km, M = 5.97 × 10²⁴ kg). Find its
+  speed and period on a circular orbit. Check with the **leo satellite** preset.
+- **E26.2** Halley's comet has a = 17.8 au and e = 0.967. Find its periapsis and apoapsis
+  distances in au and its period in years (μ ≈ G M_⊙).
+- **E26.3** Use vis-viva to find Halley's comet's speed at periapsis and at apoapsis. Check that
+  r × v is the same at both (angular momentum).
+- **E26.4** Solve M = E − 0.5 sin E for M = 1 by hand with Newton's method from E = π. How many
+  steps until four decimal places stop changing?
+- **E26.5** Show that cos E − e = (1 − e) − 2 sin²(E/2). Then take e = 0.99, E = 0.001 and compute
+  both sides in Python. Which keeps more correct digits?
+- **E26.6** Start the Earth with 1.5 times its speed. Is it still bound? What does the page say,
+  and what is the escape speed?
+- **E26.7** (stretch) Run the **equal binary** preset, then make m₂ ten times smaller. How do the
+  two ellipses change, and why does the period change too?
+
+---
+
 ## Appendix — Symbol table
 
 | Symbol | Meaning | Units | Code name |
@@ -6078,7 +6276,15 @@ in 4b do not need the exact path, only its averages.)
 
 ## Changes from the previous version of this guide
 
-**This version (roadmap 4.2, discs in a box):**
+**This version (roadmap 4.3, two-body orbits):**
+- **Added Part 26:** the reduction to one body and the barycentre; ellipses, a, e, vis-viva and the
+  escape speed; Kepler's three laws as checks (and why the third is exact by construction on the
+  page); Kepler's equation and Newton's method with a bracket, with a checked excerpt from
+  `kepler.py`; cancellation near periapsis; the checks KP-C1 to KP-C4; checkpoint and exercises
+  E26.1-E26.7.
+- **Added** Part 26 to the header, the reading order (stage 19) and the contents.
+
+**The previous version (roadmap 4.2, discs in a box):**
 - **Added Part 25:** every pair as a candidate; the contact time as a quadratic and what b, c and
   d mean; the push along the line of centres and the 90° rule; the stable root c/(−b + √d), the
   cross-product discriminant and the conditioning of a near-contact; no position correction and

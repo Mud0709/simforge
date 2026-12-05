@@ -1,0 +1,188 @@
+"use client";
+
+import type { Data } from "plotly.js";
+import { memo, useMemo } from "react";
+
+import type { TwoBodyResponse } from "@/lib/api/client";
+import { formatSig } from "@/lib/format";
+import { AssumptionsList } from "./AssumptionsList";
+import { ChecksTable } from "./ChecksTable";
+import { CsvDownloads } from "./CsvDownloads";
+import { PlotlyChart } from "./PlotlyChart";
+import { Reproducibility } from "./Reproducibility";
+
+type Props = { result: TwoBodyResponse };
+
+const DAY = 86400; // s
+
+const FORMULA = "formula (from the starting state, in floating point)";
+const THIRD_LAW_LABEL = "exact by construction; the independent check is in the tests";
+
+/** Visualisation: the paths about the barycentre (equal aspect), r(t), the energies, dA/dt. */
+function OrbitsChartsView({ result }: Props) {
+  const { samples: s } = result;
+  const paths = useMemo<Data[]>(
+    () => [
+      { x: s.x1, y: s.y1, name: "Body 1", mode: "lines", line: { width: 2 } } as Data,
+      { x: s.x2, y: s.y2, name: "Body 2", mode: "lines", line: { width: 2 } } as Data,
+      {
+        x: [0],
+        y: [0],
+        name: "Barycentre",
+        mode: "markers",
+        marker: { symbol: "x", size: 10, color: "#111827" },
+      } as Data,
+    ],
+    [s],
+  );
+  const radius = useMemo<Data[]>(
+    () => [{ x: s.t, y: s.r, name: "Separation r", mode: "lines" }],
+    [s],
+  );
+  const energies = useMemo<Data[]>(
+    () => [
+      { x: s.t, y: s.kinetic, name: "Kinetic", mode: "lines" },
+      { x: s.t, y: s.potential, name: "Potential", mode: "lines" },
+      { x: s.t, y: s.total, name: "Total", mode: "lines" },
+    ],
+    [s],
+  );
+  const areal = useMemo<Data[]>(
+    () => [{ x: s.t, y: s.areal_velocity, name: "Areal velocity", mode: "lines" }],
+    [s],
+  );
+  return (
+    <>
+      <PlotlyChart
+        title="Paths of both bodies about the barycentre (exact samples, to scale)"
+        data={paths}
+        layout={{
+          xaxis: { title: { text: "x (m)" } },
+          yaxis: { title: { text: "y (m)" }, scaleanchor: "x", scaleratio: 1 },
+        }}
+      />
+      <PlotlyChart
+        title="Separation r against time (exact samples)"
+        data={radius}
+        layout={{
+          xaxis: { title: { text: "t (s)" } },
+          yaxis: { title: { text: "r (m)" }, rangemode: "tozero" },
+        }}
+      />
+      <PlotlyChart
+        title="Kinetic, potential and total energy (total is constant)"
+        data={energies}
+        layout={{ xaxis: { title: { text: "t (s)" } }, yaxis: { title: { text: "E (J)" } } }}
+      />
+      <PlotlyChart
+        title="Areal velocity against time (flat: Kepler's second law)"
+        data={areal}
+        layout={{
+          xaxis: { title: { text: "t (s)" } },
+          yaxis: { title: { text: "dA/dt (m²/s)" }, rangemode: "tozero" },
+        }}
+      />
+    </>
+  );
+}
+
+/** Results: the elements, each labelled by how it was obtained, then the notes and the CSV. */
+export function OrbitsSummary({ result: r }: Props) {
+  const el = r.elements;
+  const speedText = el.speed0 < el.escape_speed0 ? "below the escape speed: bound" : "not bound";
+  const rows: [string, string, string][] = [
+    ["Semi-major axis a", `${formatSig(el.a, 8)} m`, FORMULA],
+    ["Eccentricity e", formatSig(el.e, 8), FORMULA],
+    [
+      "Period T",
+      `${formatSig(el.period, 8)} s = ${formatSig(el.period / DAY, 8)} days`,
+      "formula (Kepler's third law)",
+    ],
+    ["Periapsis a(1 − e)", `${formatSig(el.periapsis, 8)} m`, FORMULA],
+    ["Apoapsis a(1 + e)", `${formatSig(el.apoapsis, 8)} m`, FORMULA],
+    [
+      "Escape speed at the start vs speed",
+      `${formatSig(el.escape_speed0, 8)} m/s vs ${formatSig(el.speed0, 8)} m/s (${speedText})`,
+      FORMULA,
+    ],
+    [
+      "Kepler's third law: T and 2π√(a³/μ)",
+      `${formatSig(el.period, 10)} s and ${formatSig(r.third_law_period, 10)} s`,
+      THIRD_LAW_LABEL,
+    ],
+    ["Specific energy ε", `${formatSig(el.energy, 8)} J/kg`, FORMULA],
+    ["Specific angular momentum h", `${formatSig(el.h, 8)} m²/s`, FORMULA],
+    ["Periods in the run", formatSig(r.periods_in_run, 6), FORMULA],
+    [
+      "Periapsis and apoapsis passages",
+      `${r.periapsis_passages} and ${r.apoapsis_passages}`,
+      "formula (counted from the mean anomaly)",
+    ],
+    [
+      "Kepler iterations (most at one sample)",
+      String(r.kepler_max_iterations),
+      "numerical (Newton's method on Kepler's equation)",
+    ],
+  ];
+  return (
+    <>
+      <div className="table-scroll">
+        <table aria-label="Orbit elements">
+          <thead>
+            <tr>
+              <th>Quantity</th>
+              <th>Value</th>
+              <th>How it was obtained</th>
+            </tr>
+          </thead>
+          <tbody>
+            {rows.map(([label, value, how]) => (
+              <tr key={label}>
+                <th scope="row">{label}</th>
+                <td>{value}</td>
+                <td>{how}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+      <p className="note">
+        The orbit is the exact solution of the two-body problem; the samples are Kepler&apos;s
+        equation solved at each time, to rounding, so there is no step size and no drift to tune.
+        The conservation lines in Validation measure rounding, not a solver error.
+      </p>
+      {/* The table's third-law row says what the backend's third-law note says. */}
+      {r.notes
+        .filter((n) => !n.startsWith("Kepler's third law"))
+        .map((n) => (
+          <p key={n} className="note" data-testid="run-note">
+            {n}
+          </p>
+        ))}
+      <CsvDownloads response={r} />
+    </>
+  );
+}
+
+/** Validation: the per-run conservation checks and the record. */
+export function OrbitsValidation({ result }: Props) {
+  return (
+    <>
+      <ChecksTable checks={result.checks} />
+      <Reproducibility metadata={result.metadata} />
+    </>
+  );
+}
+
+export function OrbitsAssumptions({ result }: Props) {
+  return (
+    <>
+      <p className="note">
+        {result.model.name} · v{result.model.version}
+      </p>
+      <AssumptionsList assumptions={result.assumptions} />
+    </>
+  );
+}
+
+export const OrbitsCharts = memo(OrbitsChartsView);

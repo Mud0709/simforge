@@ -28,6 +28,14 @@ const MODULES: readonly LabCard[] = [
       "between collisions, with momentum and energy bookkeeping.",
   },
   {
+    name: "Two-body orbits",
+    href: "/physics/orbits",
+    status: "Two bodies under gravity available",
+    description:
+      "Planets, moons, comets and binary stars: the orbit's shape and period from the starting " +
+      "state, with energy and angular momentum checked on every run.",
+  },
+  {
     name: "Economy Lab",
     href: "/economy/solow",
     status: "Solow growth model available",

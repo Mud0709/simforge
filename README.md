@@ -9,7 +9,7 @@ each run was produced, and is tested against analytical results wherever they ex
 
 | Module | Status | Scope |
 |---|---|---|
-| **Physics Lab** | Projectile models (linear and quadratic drag), integrator convergence studies (projectile and oscillator), simple, damped and driven oscillators, collisions on a line and discs in a box | Motion, collisions, energy transfer, orbital mechanics. Numerical results compared with theory. |
+| **Physics Lab** | Projectile models (linear and quadratic drag), integrator convergence studies (projectile and oscillator), simple, damped and driven oscillators, collisions on a line, discs in a box and two-body orbits | Motion, collisions, energy transfer, orbital mechanics. Numerical results compared with theory. |
 | **Economy Lab** | Solow growth model with a savings-policy experiment; Keynesian dynamic multiplier with fiscal and demand shocks; AD-AS in the short and long run with demand, fiscal, monetary and cost-push shocks; a backward-looking three-equation New Keynesian model (IS curve, Phillips curve, Taylor rule) with Okun's law | Growth, then interest rates, taxes, spending and supply shocks, and their effect on inflation, output and unemployment. |
 | **Quant Research Lab** | CSV import and dataset profile | Data import and exploration, then regression, hypothesis tests, time series, backtesting and overfitting checks. |
 
@@ -82,6 +82,16 @@ at right angles), a head-on pair that matches the line view, a wall bounce, an i
 off-centre hit, a break of a small triangle and eight discs as a preview of a gas. The page shows
 the paths of the centres, momentum and kinetic energy, an animation, the table of collisions and
 checks of momentum, energy, overlap and angular momentum.
+
+**Two-body orbits** (`/physics/orbits`, `POST /api/v1/physics/orbits/two-body/simulate`). Two
+point masses under their mutual gravity on a bound orbit (eccentricity up to 0.99), given as the
+position and velocity of one seen from the other. The position at any time comes from Kepler's
+equation, solved by Newton's method inside a bracket, so the motion is exact with no time step.
+Presets: the Earth and the Sun, the Earth and the Moon, a space station in low Earth orbit,
+Halley's comet and an equal-mass binary star. The page shows the orbit's elements, both bodies'
+paths about their centre of mass, the separation, the kinetic and potential energy, the areal
+velocity (flat: Kepler's second law), an animation and checks of energy, angular momentum, the
+Laplace-Runge-Lenz vector and Kepler's equation.
 
 **Simulated resonance curve** (the "Simulated resonance curve" panel on `/physics/oscillator`,
 `POST /api/v1/physics/oscillator/resonance-sweep`). Drive a damped spring at each frequency in a
