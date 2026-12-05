@@ -501,6 +501,75 @@
         "title": "Block",
         "type": "object"
       },
+      "BodyOut": {
+        "additionalProperties": false,
+        "properties": {
+          "impulse": {
+            "description": "Impulse on this body m(v \u2212 u) [x, y], in N s.",
+            "items": {
+              "type": "number"
+            },
+            "title": "Impulse",
+            "type": "array"
+          },
+          "ke_after": {
+            "title": "Ke After",
+            "type": "number"
+          },
+          "ke_before": {
+            "description": "Kinetic energy before, in J.",
+            "title": "Ke Before",
+            "type": "number"
+          },
+          "mass": {
+            "title": "Mass",
+            "type": "number"
+          },
+          "p_after": {
+            "items": {
+              "type": "number"
+            },
+            "title": "P After",
+            "type": "array"
+          },
+          "p_before": {
+            "description": "Momentum before [x, y], in kg m/s.",
+            "items": {
+              "type": "number"
+            },
+            "title": "P Before",
+            "type": "array"
+          },
+          "u": {
+            "description": "Velocity before [x, y], in m/s (1-D: y = 0).",
+            "items": {
+              "type": "number"
+            },
+            "title": "U",
+            "type": "array"
+          },
+          "v": {
+            "description": "Velocity after [x, y], in m/s.",
+            "items": {
+              "type": "number"
+            },
+            "title": "V",
+            "type": "array"
+          }
+        },
+        "required": [
+          "mass",
+          "u",
+          "v",
+          "p_before",
+          "p_after",
+          "ke_before",
+          "ke_after",
+          "impulse"
+        ],
+        "title": "BodyOut",
+        "type": "object"
+      },
       "CategoricalSummary": {
         "additionalProperties": false,
         "properties": {
@@ -550,6 +619,138 @@
           "count"
         ],
         "title": "CategoryCount",
+        "type": "object"
+      },
+      "Collision1D": {
+        "additionalProperties": false,
+        "description": "Two bodies on a line; body 1 starts on the left (SL, IB A.2).",
+        "properties": {
+          "e": {
+            "default": 1.0,
+            "description": "Coefficient of restitution (extension): 1 elastic, 0 perfectly inelastic (they stick), in between inelastic.",
+            "maximum": 1.0,
+            "minimum": 0.0,
+            "title": "E",
+            "type": "number"
+          },
+          "kind": {
+            "const": "collision_1d",
+            "default": "collision_1d",
+            "title": "Kind",
+            "type": "string"
+          },
+          "m1": {
+            "default": 1.0,
+            "description": "Mass of body 1 (on the left), in kg.",
+            "maximum": 1000.0,
+            "minimum": 0.01,
+            "title": "M1",
+            "type": "number"
+          },
+          "m2": {
+            "default": 3.0,
+            "description": "Mass of body 2 (on the right), in kg.",
+            "maximum": 1000.0,
+            "minimum": 0.01,
+            "title": "M2",
+            "type": "number"
+          },
+          "u1": {
+            "default": 4.0,
+            "description": "Velocity of body 1 before (+ is to the right), in m/s.",
+            "maximum": 100.0,
+            "minimum": -100.0,
+            "title": "U1",
+            "type": "number"
+          },
+          "u2": {
+            "default": 0.0,
+            "description": "Velocity of body 2 before, in m/s.",
+            "maximum": 100.0,
+            "minimum": -100.0,
+            "title": "U2",
+            "type": "number"
+          }
+        },
+        "title": "Collision1D",
+        "type": "object"
+      },
+      "Collision2D": {
+        "additionalProperties": false,
+        "description": "Two bodies in a plane: given u1, u2 and v1, momentum in each component gives v2 (HL).",
+        "properties": {
+          "kind": {
+            "const": "collision_2d",
+            "default": "collision_2d",
+            "title": "Kind",
+            "type": "string"
+          },
+          "m1": {
+            "default": 1.0,
+            "description": "Mass of body 1, in kg.",
+            "maximum": 1000.0,
+            "minimum": 0.01,
+            "title": "M1",
+            "type": "number"
+          },
+          "m2": {
+            "default": 1.0,
+            "description": "Mass of body 2, in kg.",
+            "maximum": 1000.0,
+            "minimum": 0.01,
+            "title": "M2",
+            "type": "number"
+          },
+          "u1x": {
+            "default": 4.0,
+            "description": "x-component of body 1's velocity before, in m/s.",
+            "maximum": 100.0,
+            "minimum": -100.0,
+            "title": "U1X",
+            "type": "number"
+          },
+          "u1y": {
+            "default": 0.0,
+            "description": "y-component of body 1's velocity before, in m/s.",
+            "maximum": 100.0,
+            "minimum": -100.0,
+            "title": "U1Y",
+            "type": "number"
+          },
+          "u2x": {
+            "default": 0.0,
+            "description": "x-component of body 2's velocity before, in m/s.",
+            "maximum": 100.0,
+            "minimum": -100.0,
+            "title": "U2X",
+            "type": "number"
+          },
+          "u2y": {
+            "default": 0.0,
+            "description": "y-component of body 2's velocity before, in m/s.",
+            "maximum": 100.0,
+            "minimum": -100.0,
+            "title": "U2Y",
+            "type": "number"
+          },
+          "v1x": {
+            "default": 2.0,
+            "description": "x-component of body 1's velocity after, in m/s.",
+            "maximum": 100.0,
+            "minimum": -100.0,
+            "title": "V1X",
+            "type": "number"
+          },
+          "v1y": {
+            "default": 2.0,
+            "description": "y-component of body 1's velocity after, in m/s.",
+            "maximum": 100.0,
+            "minimum": -100.0,
+            "title": "V1Y",
+            "type": "number"
+          }
+        },
+        "title": "Collision2D",
         "type": "object"
       },
       "ColumnOverride": {
@@ -1815,6 +2016,52 @@
         "title": "Example",
         "type": "object"
       },
+      "Explosion1D": {
+        "additionalProperties": false,
+        "description": "Two parts that move together at u, then push apart (SL, IB A.2).",
+        "properties": {
+          "kind": {
+            "const": "explosion_1d",
+            "default": "explosion_1d",
+            "title": "Kind",
+            "type": "string"
+          },
+          "m1": {
+            "default": 1.0,
+            "description": "Mass of fragment 1 (on the left), in kg.",
+            "maximum": 1000.0,
+            "minimum": 0.01,
+            "title": "M1",
+            "type": "number"
+          },
+          "m2": {
+            "default": 3.0,
+            "description": "Mass of fragment 2 (on the right), in kg.",
+            "maximum": 1000.0,
+            "minimum": 0.01,
+            "title": "M2",
+            "type": "number"
+          },
+          "u": {
+            "default": 0.0,
+            "description": "Common velocity before (0: from rest), in m/s.",
+            "maximum": 100.0,
+            "minimum": -100.0,
+            "title": "U",
+            "type": "number"
+          },
+          "v1": {
+            "default": -3.0,
+            "description": "Velocity of fragment 1 after, in m/s.",
+            "maximum": 100.0,
+            "minimum": -100.0,
+            "title": "V1",
+            "type": "number"
+          }
+        },
+        "title": "Explosion1D",
+        "type": "object"
+      },
       "Extreme": {
         "additionalProperties": false,
         "properties": {
@@ -2071,6 +2318,277 @@
           "description"
         ],
         "title": "FitRule",
+        "type": "object"
+      },
+      "ForcePulse": {
+        "additionalProperties": false,
+        "properties": {
+          "average_force": {
+            "description": "|J|/\u0394t, in N (the syllabus F = \u0394p/\u0394t).",
+            "title": "Average Force",
+            "type": "number"
+          },
+          "force": {
+            "description": "Half-sine force on body 2, in N (modelling choice).",
+            "items": {
+              "type": "number"
+            },
+            "title": "Force",
+            "type": "array"
+          },
+          "peak_force": {
+            "description": "\u03c0/2 times the average, in N (pulse-shape choice).",
+            "title": "Peak Force",
+            "type": "number"
+          },
+          "t": {
+            "description": "Times from first contact, in s.",
+            "items": {
+              "type": "number"
+            },
+            "title": "T",
+            "type": "array"
+          }
+        },
+        "required": [
+          "t",
+          "force",
+          "average_force",
+          "peak_force"
+        ],
+        "title": "ForcePulse",
+        "type": "object"
+      },
+      "FoundationsCollisionsRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "contact_time": {
+            "default": 0.1,
+            "description": "Contact time \u0394t in s, for the average force and the force-time graph.",
+            "maximum": 10.0,
+            "minimum": 0.0001,
+            "title": "Contact Time",
+            "type": "number"
+          },
+          "save_experiment": {
+            "default": true,
+            "title": "Save Experiment",
+            "type": "boolean"
+          },
+          "setup": {
+            "discriminator": {
+              "mapping": {
+                "collision_1d": "#/components/schemas/Collision1D",
+                "collision_2d": "#/components/schemas/Collision2D",
+                "explosion_1d": "#/components/schemas/Explosion1D"
+              },
+              "propertyName": "kind"
+            },
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/Collision1D"
+              },
+              {
+                "$ref": "#/components/schemas/Explosion1D"
+              },
+              {
+                "$ref": "#/components/schemas/Collision2D"
+              }
+            ],
+            "title": "Setup"
+          }
+        },
+        "title": "FoundationsCollisionsRequest",
+        "type": "object"
+      },
+      "FoundationsCollisionsResponse": {
+        "additionalProperties": false,
+        "properties": {
+          "assumptions": {
+            "items": {
+              "$ref": "#/components/schemas/Assumption"
+            },
+            "title": "Assumptions",
+            "type": "array"
+          },
+          "bodies": {
+            "items": {
+              "$ref": "#/components/schemas/BodyOut"
+            },
+            "title": "Bodies",
+            "type": "array"
+          },
+          "checks": {
+            "items": {
+              "$ref": "#/components/schemas/ValidationCheck"
+            },
+            "title": "Checks",
+            "type": "array"
+          },
+          "com_velocity": {
+            "description": "Centre-of-mass velocity [x, y], in m/s.",
+            "items": {
+              "type": "number"
+            },
+            "title": "Com Velocity",
+            "type": "array"
+          },
+          "contact_time": {
+            "title": "Contact Time",
+            "type": "number"
+          },
+          "frames": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Frames"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Exact positions for the 1-D animation, else null."
+          },
+          "impulse_magnitude": {
+            "description": "|J| on each body, in N s.",
+            "title": "Impulse Magnitude",
+            "type": "number"
+          },
+          "ke_after": {
+            "title": "Ke After",
+            "type": "number"
+          },
+          "ke_before": {
+            "description": "Total kinetic energy before, in J.",
+            "title": "Ke Before",
+            "type": "number"
+          },
+          "ke_change": {
+            "description": "KE_after \u2212 KE_before, in J, from a closed form for the 1-D kinds (\u2212\u00bd\u03bc(1 \u2212 e\u00b2)(u1 \u2212 u2)\u00b2, or +\u00bdm1(v1 \u2212 u)\u00b2 + \u00bdm2(v2 \u2212 u)\u00b2) and by difference in 2-D.",
+            "title": "Ke Change",
+            "type": "number"
+          },
+          "metadata": {
+            "$ref": "#/components/schemas/RunMetadata"
+          },
+          "model": {
+            "$ref": "#/components/schemas/ModelInfo"
+          },
+          "notes": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Notes",
+            "type": "array"
+          },
+          "outcome": {
+            "enum": [
+              "elastic",
+              "inelastic",
+              "perfectly_inelastic",
+              "explosion",
+              "energy_gained"
+            ],
+            "title": "Outcome",
+            "type": "string"
+          },
+          "p_after": {
+            "items": {
+              "type": "number"
+            },
+            "title": "P After",
+            "type": "array"
+          },
+          "p_before": {
+            "description": "Total momentum before [x, y], in kg m/s.",
+            "items": {
+              "type": "number"
+            },
+            "title": "P Before",
+            "type": "array"
+          },
+          "pulse": {
+            "$ref": "#/components/schemas/ForcePulse"
+          },
+          "setup": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Collision1D"
+              },
+              {
+                "$ref": "#/components/schemas/Explosion1D"
+              },
+              {
+                "$ref": "#/components/schemas/Collision2D"
+              }
+            ],
+            "title": "Setup"
+          },
+          "units": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "title": "Units",
+            "type": "object"
+          }
+        },
+        "required": [
+          "model",
+          "setup",
+          "contact_time",
+          "units",
+          "assumptions",
+          "bodies",
+          "p_before",
+          "p_after",
+          "ke_before",
+          "ke_after",
+          "ke_change",
+          "com_velocity",
+          "outcome",
+          "impulse_magnitude",
+          "pulse",
+          "frames",
+          "checks",
+          "notes",
+          "metadata"
+        ],
+        "title": "FoundationsCollisionsResponse",
+        "type": "object"
+      },
+      "Frames": {
+        "additionalProperties": false,
+        "properties": {
+          "t": {
+            "description": "Times, in s; contact at t = 0.",
+            "items": {
+              "type": "number"
+            },
+            "title": "T",
+            "type": "array"
+          },
+          "x1": {
+            "description": "Front (right) face of body 1, in m.",
+            "items": {
+              "type": "number"
+            },
+            "title": "X1",
+            "type": "array"
+          },
+          "x2": {
+            "description": "Back (left) face of body 2, in m.",
+            "items": {
+              "type": "number"
+            },
+            "title": "X2",
+            "type": "array"
+          }
+        },
+        "required": [
+          "t",
+          "x1",
+          "x2"
+        ],
+        "title": "Frames",
         "type": "object"
       },
       "HTTPValidationError": {
@@ -6955,6 +7473,9 @@
               },
               {
                 "$ref": "#/components/schemas/TwoBodyResponse"
+              },
+              {
+                "$ref": "#/components/schemas/FoundationsCollisionsResponse"
               }
             ],
             "title": "Response"
@@ -10382,6 +10903,94 @@
         "summary": "Replay Experiment",
         "tags": [
           "experiments"
+        ]
+      }
+    },
+    "/api/v1/foundations/physics/collisions/info": {
+      "get": {
+        "operationId": "foundations_collisions_info_api_v1_foundations_physics_collisions_info_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ModelInfo"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Foundations Collisions Info",
+        "tags": [
+          "foundations"
+        ]
+      }
+    },
+    "/api/v1/foundations/physics/collisions/presets": {
+      "get": {
+        "operationId": "foundations_collisions_presets_api_v1_foundations_physics_collisions_presets_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "additionalProperties": true,
+                    "type": "object"
+                  },
+                  "title": "Response Foundations Collisions Presets Api V1 Foundations Physics Collisions Presets Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Foundations Collisions Presets",
+        "tags": [
+          "foundations"
+        ]
+      }
+    },
+    "/api/v1/foundations/physics/collisions/simulate": {
+      "post": {
+        "operationId": "simulate_foundations_collisions_api_v1_foundations_physics_collisions_simulate_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/FoundationsCollisionsRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FoundationsCollisionsResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Simulate Foundations Collisions",
+        "tags": [
+          "foundations"
         ]
       }
     },

@@ -1,4 +1,4 @@
-Last updated: 2026-12-05, 4.3 (two-body orbits) built and reviewed; PR open
+Last updated: 2026-12-05, IB Foundations P3 (momentum and collisions) built and reviewed; PR open
 Working branch: autopilot/working
 <!-- Overwrite after each meaningful task (skill simforge-status). Keep these headings: the
 start hook prints "Next action" and "Open decisions"; the fresh-session autopilot reads
@@ -9,47 +9,52 @@ other branch is warned by the start brief and shown this file from origin/<worki
 # SimForge handoff
 
 ## Next action
-**Review and merge the 4.3 PR** from `feature/phase4-3-orbits` (two-body orbits: model, API,
-`/physics/orbits`, guide Part 26, brief 4.3). The autopilot is on with Phase 4 authorised; its
-STATE holds `stop: waiting-review` while 4.3 is in this PR, and the merge (which changes this
-file) clears it. Its next units are then the 4.3 learning-log `DRAFT` and the 4.4 plan.
+**Review and merge the IB Foundations P3 PR** from `feature/ib-foundations-physics` (Track A2:
+momentum, impulse and collisions in the new `/foundations` area). Track B is unchanged: the
+autopilot's next units on `autopilot/working` are still the 4.3 learning-log `DRAFT` and the 4.4
+plan. Parallel threads are building the Economics and Quant Foundations modules on their own
+branches; whichever PR merges second merges `main` and resolves the shared-file conflicts.
 Known red: none. The Next.js security notice still stops the first `next build` (a retry passes).
 
 ## Open decisions
-- **4.3 forks** (recommended options taken, as planned): the relative state as input; e ≤ 0.99;
-  barycentre at rest; a new page with `OrbitScene`; four slices.
+- **Next IB Physics modules (chosen 2026-12-05):** circular orbits (P9, on 4.3), SHM (P5, on the
+  oscillator), motion graphs (P1, on the projectile engine), one PR each, after P3.
 - **Resting-contact rule for disc jams:** plan merged (PR #46), not built. Building it means stored
   4.2 discs runs can no longer be rerun (they stay viewable). Build only on the author's go.
-- **Learning log:** entries 3.3-3.7 and 4.1 are `DRAFT`, awaiting you.
+- **Learning log:** entries 3.3-3.7 and 4.1 are `DRAFT`, awaiting you; 4.3's is not written yet.
 - **Older notes:** a NumPy upgrade changes the Monte Carlo draws (re-pin its golden run); the
   `resonance_sweep`, `ad_as`, NK, line-collisions and Monte Carlo golden runs match only within
-  tolerance on this cloud CPU; a stored summary holding `Infinity`, or a non-object `inputs`, gives
-  a 500 in the shared replay layer; Taylor/Okun defaults "not verified"; `flatten` has no recursion
-  cap; the Next.js 16.4.1 upgrade, A2 parked and the ruleset without required checks are unchanged.
+  tolerance on this cloud CPU (re-pinning them all changes 21 lines; only new runs were appended);
+  a stored summary holding `Infinity`, or a non-object `inputs`, gives a 500 in the shared replay
+  layer; Taylor/Okun defaults "not verified"; `flatten` has no recursion cap; the Next.js 16.4.1
+  upgrade and the ruleset without required checks are unchanged.
 - **Cloud Playwright:** the installed browser is build 1243, Playwright asks for 1194; a session
   links the 1243 headless shell under the 1194 path before running end-to-end tests.
 
-## Last task: 4.3 build (project thread, 2026-12-05)
-- **Merged before it:** PR #45 (4.3 plan) and PR #46 (resting-contact plan).
-- **Committed and pushed on `feature/phase4-3-orbits`, PR open (not merged):**
-  - `physics/orbits/` (`kepler.py`, `two_body.py`, `schemas.py`, `model.py`), the route
-    `api/routes/orbits.py`, registry, outputs, golden run (appended, others unchanged).
-  - Frontend: `/physics/orbits`, `OrbitsLab`, `OrbitsResults` (apsides marked), `OrbitScene`, the
-    1.6 wiring, nav and home card.
-  - Tests: 231 core tests written independently (7 planned mutants caught), 4 review
-    regressions, 296 API tests, 20 unit, 7 scene and 7 end-to-end tests, a stored-fields case.
-  - Reviews: core (slice 1), security and whole step; must-fix (a tiny duration gave a 500)
-    and worth-doing items applied.
-  - Docs: decision 33, the validation section, README, ROADMAP 4.3 ✅, guide Part 26, brief 4.3.
-- **Build changes to the plan:** the Kepler stop test now scales with 1/(1 − e cos E) (the plan's
-  looped near periapsis at e ≥ 0.9); runs shorter than 10⁻⁹ of a period are refused; subnormal
-  anomalies are flushed to 0; the Moon's mass is 7.346 × 10²² kg.
-- **Checks:** `scripts/check.sh --e2e`: 9,355 passed, 6 skipped, 0 failed, then the build
-  stopped at the known Next.js notice; the retried build passed and Playwright passed 121 of 121.
+## Last task: IB Foundations P3 (project thread, 2026-12-05)
+- **Committed and pushed on `feature/ib-foundations-physics`, PR open (not merged):**
+  - Backend `foundations/physics/collisions/` (`core.py`, `schemas.py`, `model.py`), route
+    `api/routes/foundations_physics.py`, registry, outputs union, one golden run appended.
+  - Frontend: `/foundations` index, `/foundations/physics`, `/foundations/physics/collisions`
+    (bars, force-time graph, 4.1 `CollisionScene` for 1-D, momentum vectors for 2-D), nav link,
+    home card, 1.6 wiring, Vitest and Playwright specs, a stored-fields case.
+  - Tests: 364 exact-Fraction core tests, 305 model tests (corner grid, mutant, pulse, frames),
+    18 API tests.
+  - Review: one whole-step reviewer; must-fix items (a preset note, an exercise above the mass
+    limit) and worth-doing items (badges at e = 0, a rounded-elastic note, plan wording) applied.
+  - Docs: SV section, learning guide Part F1, brief A2, ARCHITECTURE decision 34 (the Foundations
+    layout for all three labs), README, ROADMAP A2 ✅ (Track A rows only), the A2 plan's revision.
+- **Plan changes:** D1 replaced (Claude built the core; no author sittings); paths moved to
+  `/foundations`; check FC-ENGINE added (the 4.1 engine as a second code path).
+- **Checks:** `scripts/check.sh --e2e`: 10,050 passed, 6 skipped, 0 failed, then the build stopped
+  at the known Next.js notice; the retried build passed and Playwright passed 124 of 126; the two
+  failures were in the new spec (an ambiguous button name, a chart found by text), fixed, and the
+  spec plus stored-fields then passed 32 of 32.
 
 ## Learning handoff
-- **What it is:** two bodies under gravity, computed exactly at any time from Kepler's equation.
-- **Key concept:** two bodies reduce to one around a fixed centre of mass M = m₁ + m₂; Kepler's
-  equation M = E − e sin E has no formula for E, so Newton's method inside a bracket solves it.
-- **Trade-off:** long ellipses lose digits near periapsis, so the code rewrites the formulas with
-  sin²(E/2) and caps e at 0.99; the per-run checks test arithmetic, the tests test the physics.
+- **What it is:** two bodies collide or push apart; momentum is always kept, kinetic energy only
+  in elastic collisions; the impulse is the area under the force-time graph.
+- **Key concept:** formulas that use only + − × ÷ can be run on exact fractions, so conservation
+  laws are tested with no tolerance at all.
+- **Trade-off:** the IB guide stops at momentum; e and the pulse shape go beyond it, so the page
+  badges each result as syllabus, extension or modelling choice.

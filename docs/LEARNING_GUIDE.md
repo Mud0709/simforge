@@ -82,6 +82,8 @@ Don't read straight through in one sitting. Each stage depends on the one before
     A.2 (2-D collisions are HL); 25.6 (chaos) is Beyond IB, as an idea.
 19. **Two-body orbits:** Part 26. It needs Part 1, 1.7, Part 20 and Part 23. 26.1-26.3 are IB
     Physics D.1 and A.2; 26.4 is Newton's method as an idea; 26.5 is Beyond IB.
+- **IB Foundations (any time):** Part F1, momentum and collisions, needs only Part 1. It is a
+  gentler way into Parts 24 and 25.
 
 If something feels hard, that's a signal to go back one stage, not to push forward.
 
@@ -113,6 +115,7 @@ If something feels hard, that's a signal to go back one stage, not to push forwa
 - [Part 24 — Collisions on a line: events, not time steps](#part-24--collisions-on-a-line-events-not-time-steps)
 - [Part 25 — Discs in a box: collisions in two dimensions](#part-25--discs-in-a-box-collisions-in-two-dimensions)
 - [Part 26 — Two-body orbits: Kepler's equation instead of time steps](#part-26--two-body-orbits-keplers-equation-instead-of-time-steps)
+- [Part F1 — IB Foundations: momentum, impulse and collisions](#part-f1--ib-foundations-momentum-impulse-and-collisions)
 - [Appendix — Symbol table](#appendix--symbol-table)
 
 ### ⚠️ Four name clashes to know before reading code
@@ -2048,7 +2051,7 @@ what's allowed.
 
 ### [2] Sending it: `frontend/src/lib/api/client.ts:87-117`
 
-<!-- src: frontend/src/lib/api/client.ts:149-164 -->
+<!-- src: frontend/src/lib/api/client.ts:157-172 -->
 ```ts
 async function request<T>(path: string, init?: RequestInit): Promise<T> {
   let res: Response;
@@ -3068,7 +3071,7 @@ That is exactly what `POST /experiments/{id}/outputs` does. The log never stored
 (ARCHITECTURE decision 5: a projectile run has thousands of numbers, its inputs a dozen), so
 the curves of a stored run exist only after computing it again:
 
-<!-- src: backend/src/simforge/api/outputs.py:123-135 -->
+<!-- src: backend/src/simforge/api/outputs.py:126-138 -->
 ```python
 async def recompute_outputs(
     record: ExperimentRecord, body: RecomputeRequest, repo: ExperimentRepository
@@ -3206,7 +3209,7 @@ For each summary value, with reference value `a` and new value `b`, the table sh
 - the **change** `b − a`, in the value's own units;
 - the **relative change** `(b − a) / |a|`, as a percentage.
 
-<!-- src: frontend/src/lib/reference/compare.ts:475-493 -->
+<!-- src: frontend/src/lib/reference/compare.ts:496-514 -->
 ```ts
 export function summaryDiff(reference: ModelResponse, current: ModelResponse): SummaryRow[] {
   const [a, b] = [summaryFields(reference), summaryFields(current)];
@@ -6194,6 +6197,104 @@ each run.
 
 ---
 
+## Part F1 — IB Foundations: momentum, impulse and collisions
+
+*IB Physics A.2 (momentum, impulse, collisions and explosions: 1-D SL, 2-D HL) with energy from
+A.3. The page is `/foundations/physics/collisions`, in the separate IB Foundations area. It is a
+precursor to Part 24 (collisions on a line) and Part 25 (discs), which go further.*
+
+### F1.1 Momentum is kept; kinetic energy usually is not **[IB core]**
+
+Intuition first. When two trolleys collide, each pushes the other for the same time with forces
+that are equal and opposite (Newton's third law). So whatever momentum one gains, the other loses:
+the total p = m₁v₁ + m₂v₂ cannot change, whatever the bodies are made of. Kinetic energy has no
+such protection. Some of it can turn into sound, heat and bent metal, so it is kept only in an
+*elastic* collision.
+
+Try the "perfectly inelastic" preset: m = (2, 3) kg, u = (5, 0) m/s. They stick, so they share one
+velocity V, and momentum alone gives it: 2·5 = (2 + 3)V, so V = 2 m/s. Kinetic energy before is
+½·2·25 = 25 J; after, ½·5·4 = 10 J. The momentum bars are equal; the energy bars are not.
+
+**Checkpoint:** in the "elastic equal" preset the bodies swap velocities. Show that both the
+momentum and the kinetic energy are the same before and after.
+
+### F1.2 Impulse and the force-time graph **[IB core]**
+
+Impulse is the change in momentum of one body: J = Δp = m(v − u). Newton's second law in the form
+F = Δp/Δt says the *average* force is J/Δt. On the page, the force-time graph shows a smooth
+half-sine pulse with the dashed average beside it. Both have the same area, J.
+
+Why crumple zones work: the impulse is fixed by the change in velocity, so making the contact
+time Δt longer makes the average (and peak) force smaller. Change Δt on the page and watch the
+force graph flatten while J stays the same.
+
+The pulse shape is a **modelling choice**, marked so on the page: the IB guide only asks for the
+area and the average. For this shape the peak is π/2 ≈ 1.57 times the average.
+
+### F1.3 Explosions **[IB core]**
+
+Two parts start together at velocity u and push apart. Total momentum stays (m₁ + m₂)u, so if you
+know v₁ you know v₂: v₂ = ((m₁ + m₂)u − m₁v₁)/m₂. From rest, the momenta are equal and opposite,
+so the lighter part moves faster. Kinetic energy *increases*: it comes from a store (a spring,
+chemical energy). The page computes the energy released as ½m₁(v₁ − u)² + ½m₂(v₂ − u)², a sum of
+squares, so it can never come out negative.
+
+**Checkpoint:** m = (1, 3) kg from rest with v₁ = −3 m/s. Find v₂ and the energy released by hand,
+then check on the page.
+
+### F1.4 The coefficient of restitution **[Extension, beyond the IB guide]**
+
+The IB guide does not ask you to solve momentum and energy together. To give every collision
+between "elastic" and "stuck" one number, the page uses Newton's experimental law: the bodies
+separate at e times the speed they approached, v₂ − v₁ = e(u₁ − u₂). With momentum conservation
+this gives
+
+    v₁ = V − e·m₂(u₁ − u₂)/(m₁ + m₂),   v₂ = V + e·m₁(u₁ − u₂)/(m₁ + m₂),
+
+where V is the centre-of-mass velocity. e = 1 is elastic and e = 0 is stuck together. The energy
+lost is ½μ(1 − e²)(u₁ − u₂)², with μ = m₁m₂/(m₁ + m₂). The page computes the loss from this
+formula, not as "energy before minus energy after": near e = 1 the two energies are almost equal,
+and subtracting them would leave mostly rounding noise (Part 1.7).
+
+### F1.5 Two dimensions **[IB HL]**
+
+In a plane, momentum is conserved in x and in y separately. IB HL questions give you three of
+the four velocities; the page does the same: you give u₁, u₂ and v₁, and it finds v₂ from both
+components. Then it checks the kinetic energy to say what kind of collision that was. If the
+energy went *up*, the page flags it: a plain collision cannot do that.
+
+The "glancing right angle" preset is the classic result: equal masses, one at rest, elastic, so
+the two leave at 90° to each other. The vector diagram draws p₁ then p₂ tip to tail: before and
+after, the chain ends at the same point, the total momentum.
+
+### F1.6 How we know it is right
+
+- **Exact tests:** every core function uses only +, −, × and ÷, so the tests run them on exact
+  fractions. Momentum conservation, the restitution law and the energy-loss formula then hold
+  *exactly*, with no tolerance at all.
+- **Frame independence:** adding the same velocity w to every body (watching from a moving train)
+  shifts every answer by w and leaves the energy lost unchanged. This catches sign errors that
+  single examples miss.
+- **A second engine:** each 1-D collision is also run through the Phase 4 event-driven engine
+  (Part 24), a separate piece of code, and the two must agree.
+- The per-run checks on the page are **model identities**: they test the arithmetic, not whether
+  real trolleys behave like this.
+
+### Exercises (no solutions)
+
+- **EF1.1** A 0.5 kg ball at 6 m/s hits a 1.5 kg ball at rest and stops dead. Find the other
+  ball's velocity, then the kinetic energy lost. Is this collision possible? Check e on the page.
+- **EF1.2** Predict, then test: a light cart hits a heavy one at rest, elastically. Which way does
+  the light cart go afterwards? What changes when the masses are equal?
+- **EF1.3** Explain, using impulse, why a phone dropped on carpet is less likely to break than one
+  dropped on tiles from the same height.
+- **EF1.4** Show from v₂ − v₁ = e(u₁ − u₂) and momentum conservation that e = 0 gives v₁ = v₂ = V.
+- **EF1.5 (HL)** Two cars of 1200 kg and 800 kg meet at a crossroads, one going east at 15 m/s and
+  one north at 20 m/s, and lock together. Find the speed and direction just after. The page allows
+  masses up to 1000 kg, so enter them as 1.2 and 0.8 kg (why does that not change the velocities?)
+  and read the energy lost, scaled by 1000.
+- **EF1.6** Why is "energy gained" impossible for a collision but normal for an explosion?
+
 ## Appendix — Symbol table
 
 | Symbol | Meaning | Units | Code name |
@@ -6276,6 +6377,12 @@ each run.
 ---
 
 ## Changes from the previous version of this guide
+
+**This version (IB Foundations P3, momentum and collisions):**
+- **Added Part F1:** momentum kept and kinetic energy not; impulse and the force-time graph;
+  explosions; the coefficient of restitution as an extension; 2-D (HL); exact-fraction tests,
+  frame independence and the cross-check with the Part 24 engine; exercises EF1.1-EF1.6.
+- **Added** Part F1 to the reading order and the contents.
 
 **This version (roadmap 4.3, two-body orbits):**
 - **Added Part 26:** the reduction to one body and the barycentre; ellipses, a, e, vis-viva and the

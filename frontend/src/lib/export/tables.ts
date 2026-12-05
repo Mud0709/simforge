@@ -25,6 +25,7 @@ import type {
   SensitivityResponse,
   SolowResponse,
   TwoBodyResponse,
+  FoundationsCollisionsResponse,
 } from "@/lib/api/client";
 import type { Cell, Column, Table } from "./csv";
 
@@ -578,6 +579,92 @@ export function collisionsDiscsTables(r: DiscsResponse): Table[] {
   ];
 }
 
+/** IB Foundations P3: each body before and after, the force pulse and the 1-D frames. */
+export function foundationsCollisionsTables(r: FoundationsCollisionsResponse): Table[] {
+  const u = r.units;
+  const b = r.bodies;
+  const tables: Table[] = [
+    {
+      name: "bodies",
+      label: "each body before and after (formulas: momentum conservation)",
+      columns: [
+        { name: "body", values: b.map((_, i) => i + 1) },
+        col(
+          "mass",
+          b.map((x) => x.mass),
+          u,
+          "mass",
+        ),
+        col(
+          "ux",
+          b.map((x) => x.u[0] ?? 0),
+          u,
+          "velocity",
+        ),
+        col(
+          "uy",
+          b.map((x) => x.u[1] ?? 0),
+          u,
+          "velocity",
+        ),
+        col(
+          "vx",
+          b.map((x) => x.v[0] ?? 0),
+          u,
+          "velocity",
+        ),
+        col(
+          "vy",
+          b.map((x) => x.v[1] ?? 0),
+          u,
+          "velocity",
+        ),
+        col(
+          "ke_before",
+          b.map((x) => x.ke_before),
+          u,
+          "energy",
+        ),
+        col(
+          "ke_after",
+          b.map((x) => x.ke_after),
+          u,
+          "energy",
+        ),
+        col(
+          "impulse_x",
+          b.map((x) => x.impulse[0] ?? 0),
+          u,
+          "impulse",
+        ),
+        col(
+          "impulse_y",
+          b.map((x) => x.impulse[1] ?? 0),
+          u,
+          "impulse",
+        ),
+      ],
+    },
+    {
+      name: "force_pulse",
+      label: "force on body 2 (half-sine pulse: a modelling choice; its area is the impulse)",
+      columns: [col("t", r.pulse.t, u, "time"), col("force", r.pulse.force, u, "force")],
+    },
+  ];
+  if (r.frames) {
+    tables.push({
+      name: "frames",
+      label: "facing edges of the two bodies (exact straight-line motion; contact at t = 0)",
+      columns: [
+        col("t", r.frames.t, u, "time"),
+        col("x1_front", r.frames.x1, u, "position"),
+        col("x2_back", r.frames.x2, u, "position"),
+      ],
+    });
+  }
+  return tables;
+}
+
 /** Roadmap 4.3: the exact samples of both bodies about the barycentre, and the energy split. */
 export function orbitsTwoBodyTables(r: TwoBodyResponse): Table[] {
   const { samples: s, units: u } = r;
@@ -660,6 +747,7 @@ export type ExportableResponse =
   | LineResponse
   | DiscsResponse
   | TwoBodyResponse
+  | FoundationsCollisionsResponse
   | SolowResponse
   | MultiplierResponse
   | AdAsResponse
@@ -695,6 +783,8 @@ export function exportTables(response: ExportableResponse): Table[] {
       return collisionsDiscsTables(response as DiscsResponse);
     case "physics.orbits.two_body":
       return orbitsTwoBodyTables(response as TwoBodyResponse);
+    case "physics.foundations.collisions":
+      return foundationsCollisionsTables(response as FoundationsCollisionsResponse);
     case "economy.solow":
       return solowTables(response as SolowResponse);
     case "economy.multiplier":

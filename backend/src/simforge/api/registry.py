@@ -18,6 +18,7 @@ from simforge.api.routes.economy import (
     SENSITIVITY,
     SOLOW,
 )
+from simforge.api.routes.foundations_physics import COLLISIONS as FOUNDATIONS_COLLISIONS
 from simforge.api.routes.orbits import TWO_BODY
 from simforge.api.routes.oscillator import (
     OSCILLATOR,
@@ -55,6 +56,7 @@ ENTRIES: tuple[ModelEntry[Any, Any, Any], ...] = (
     LINE,
     DISCS,
     TWO_BODY,
+    FOUNDATIONS_COLLISIONS,
 )
 
 _BY_ID = {entry.info.id: entry for entry in ENTRIES}

@@ -4,6 +4,7 @@ import type {
   ImpulseResponse,
   IntegratorStudyResponse,
   DiscsResponse,
+  FoundationsCollisionsResponse,
   LineResponse,
   ModelResponse,
   MonteCarloResponse,
@@ -35,6 +36,7 @@ export interface ResponseOf {
   "physics.collisions.line": LineResponse;
   "physics.collisions.discs": DiscsResponse;
   "physics.orbits.two_body": TwoBodyResponse;
+  "physics.foundations.collisions": FoundationsCollisionsResponse;
   "economy.solow": SolowResponse;
   "economy.multiplier": MultiplierResponse;
   "economy.ad_as": AdAsResponse;
