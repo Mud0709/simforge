@@ -94,6 +94,7 @@ class DescriptiveResponse(StrictModel):
     model: ModelInfo
     units: dict[str, str]
     assumptions: list[Assumption]
+    values: list[float] = Field(description="The data set as sent, in its original order.")
     n: int
     sorted_values: list[float]
     mean: float

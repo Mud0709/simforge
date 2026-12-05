@@ -1029,12 +1029,21 @@
             },
             "title": "Units",
             "type": "object"
+          },
+          "values": {
+            "description": "The data set as sent, in its original order.",
+            "items": {
+              "type": "number"
+            },
+            "title": "Values",
+            "type": "array"
           }
         },
         "required": [
           "model",
           "units",
           "assumptions",
+          "values",
           "n",
           "sorted_values",
           "mean",

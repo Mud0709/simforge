@@ -407,6 +407,12 @@ const CASES: [string, string, Record<string, unknown>][] = [
       n_samples: 83,
     },
   ],
+  [
+    // IB Foundations Q1: the values are stored in the order sent (a list stays a list).
+    "quant.foundations.descriptive (decimals, a tie and an outlier, a < 0)",
+    "/foundations/quant/descriptive/run",
+    { values: [2.6, -0.4, 2.6, 1.15, 18.25, 0.9, 3.3], scale: -1.5, shift: 0.75 },
+  ],
 ];
 
 for (const [name, path, body] of CASES) {

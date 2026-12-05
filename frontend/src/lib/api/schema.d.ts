@@ -1298,6 +1298,11 @@ export interface components {
       units: {
         [key: string]: string;
       };
+      /**
+       * Values
+       * @description The data set as sent, in its original order.
+       */
+      values: number[];
     };
     /** Disc */
     Disc: {

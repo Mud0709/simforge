@@ -1165,7 +1165,7 @@
   },
   "model_id": "quant.foundations.descriptive",
   "model_version": "1.0.0",
-  "output_digest": "e637357ff803631683a4e0e749e97b8fe0fa4e7f79020c08a31519599e76e619",
+  "output_digest": "3c320372f99aa652859dc68b1e4dc044a4efb59fa2eec544d3d7c594e79dcf4c",
   "summary": {
    "ib_q1": 0.4,
    "ib_q3": 3.7,

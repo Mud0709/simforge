@@ -26,6 +26,7 @@ def _descriptive_response(
         model=descriptive.MODEL_INFO,
         units=descriptive.UNITS,
         assumptions=descriptive.ASSUMPTIONS,
+        values=request.values,
         n=r.n,
         sorted_values=r.sorted_values,
         mean=r.mean,

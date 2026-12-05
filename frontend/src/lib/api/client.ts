@@ -90,6 +90,8 @@ export interface DiscsPreset {
   note: string;
   request: Partial<DiscsRequest>;
 }
+export type DescriptiveRequest = Schemas["DescriptiveRequest"];
+export type DescriptiveResponse = Schemas["DescriptiveResponse"];
 export type TwoBodyRequest = Schemas["TwoBodyRequest"];
 export type TwoBodyResponse = Schemas["TwoBodyResponse"];
 export interface TwoBodyPreset {
@@ -286,6 +288,14 @@ export function listDiscsPresets(): Promise<DiscsPreset[]> {
 
 export function simulateOrbitsTwoBody(body: TwoBodyRequest): Promise<TwoBodyResponse> {
   return request("/physics/orbits/two-body/simulate", {
+    method: "POST",
+    body: JSON.stringify(body),
+  });
+}
+
+/** IB Foundations Q1: describe one data set with the IB conventions. */
+export function runDescriptive(body: DescriptiveRequest): Promise<DescriptiveResponse> {
+  return request("/foundations/quant/descriptive/run", {
     method: "POST",
     body: JSON.stringify(body),
   });
