@@ -32,7 +32,7 @@ Known red: none. The Next.js security notice still stops the first `next build` 
   links the 1243 headless shell under the 1194 path before running end-to-end tests.
 
 ## Last task: IB Foundations P5 (project thread, 2026-12-05)
-- **Committed on `feature/ib-foundations-shm` (from P9's branch):**
+- **Pushed on `feature/ib-foundations-shm` (from P9's branch), PR open as draft, not merged:**
   - Backend `foundations/physics/shm/` (`core.py`, `schemas.py`, `model.py`), two kinds
     (`spring`, `pendulum`), six presets, checks SHM-ENERGY, SHM-SPEED, SHM-PERIOD, SHM-ENGINE
     (the 2.3 oscillator engine) and SHM-PENDULUM-EXACT (a direct nonlinear integration); route,
