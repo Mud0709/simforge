@@ -10,6 +10,7 @@ import { vi } from "vitest";
 
 import { CollisionScene } from "./CollisionScene";
 import { DiscScene } from "./DiscScene";
+import { OrbitScene } from "./OrbitScene";
 import { OscillatorScene } from "./OscillatorScene";
 import { ProjectileScene } from "./ProjectileScene";
 
@@ -411,5 +412,92 @@ describe("DiscScene (roadmap 4.2: discs in a box, equal aspect, a caption that c
   it("is an accessible image of the discs", () => {
     render(<DiscScene {...base} />);
     expect(screen.getByRole("img", { name: /Animated discs/ })).toBeInTheDocument();
+  });
+});
+
+describe("OrbitScene (roadmap 4.3: two bodies about the barycentre, equal aspect, trails)", () => {
+  // A hand-made grid t = 0, 1, 2, 3 for two bodies of equal mass, so body 1 is the mirror image
+  // of body 2 through the barycentre at the origin (x1 = -x2, y1 = -y2). The extents differ on
+  // the two axes (4 against 1.5), so unequal scales would show. Non-round doubles, so a rounded
+  // data-x or data-y would fail the === comparison.
+  const OT = [0, 1, 2, 3];
+  const X2 = [4, 1 / 3, -0.7071067811865476 * 3, 2.718281828459045];
+  const Y2 = [0.25, 1.5, 0.5773502691896257, -1];
+  const X1 = X2.map((v) => -v);
+  const Y1 = Y2.map((v) => -v);
+  const base = { t: OT, x1: X1, y1: Y1, x2: X2, y2: Y2, fewSamples: false };
+  const body = (n: number) => screen.getByTestId(`body-${n}`);
+  const trailPoints = (n: number) =>
+    (screen.getByTestId(`trail-${n}`).getAttribute("points") ?? "").split(" ").length;
+  const caption = () => screen.getByTestId("scene-caption");
+
+  it("starts at the first sample with both bodies at their exact positions", () => {
+    render(<OrbitScene {...base} />);
+    expect(num(body(1), "data-x")).toBe(X1[0]);
+    expect(num(body(1), "data-y")).toBe(Y1[0]);
+    expect(num(body(2), "data-x")).toBe(X2[0]);
+    expect(num(body(2), "data-y")).toBe(Y2[0]);
+    expect(caption()).toHaveTextContent("t = 0 s = 0 days (sample 1 of 4)");
+  });
+
+  it("at End shows the last sample, and each trail holds every point so far", () => {
+    render(<OrbitScene {...base} />);
+    expect(trailPoints(1)).toBe(1);
+    fireEvent.keyDown(slider(), { key: "End" });
+    expect(num(body(2), "data-x")).toBe(X2[3]);
+    expect(num(body(1), "data-y")).toBe(Y1[3]);
+    expect(trailPoints(1)).toBe(4);
+    expect(trailPoints(2)).toBe(4);
+    expect(caption()).toHaveTextContent("t = 3 s = 3.47222e-5 days (sample 4 of 4)");
+  });
+
+  it("uses one scale on both axes: pixels per metre agree for x and for y", () => {
+    render(<OrbitScene {...base} />);
+    const cx0 = num(body(2), "cx");
+    const cy0 = num(body(2), "cy");
+    fireEvent.keyDown(slider(), { key: "End" });
+    const pxPerMetreX = (num(body(2), "cx") - cx0) / (X2[3]! - X2[0]!);
+    const pxPerMetreY = -(num(body(2), "cy") - cy0) / (Y2[3]! - Y2[0]!); // SVG y points down
+    // Each is one division of doubles: 1e-9 relative covers the rounding.
+    expect(Math.abs(pxPerMetreX / pxPerMetreY - 1)).toBeLessThan(1e-9);
+  });
+
+  it("puts the barycentre cross midway between the two bodies, whichever sample is shown", () => {
+    render(<OrbitScene {...base} />);
+    // The cross is drawn as "M x-6 y H x+6 M x y-6 V y+6": its centre is the first pair plus 6.
+    const [x0, y0] = (screen.getByTestId("barycentre").getAttribute("d") ?? "")
+      .match(/-?\d+(\.\d+)?/g)!
+      .map(Number);
+    for (const key of ["Home", "End"]) {
+      fireEvent.keyDown(slider(), { key });
+      expect((num(body(1), "cx") + num(body(2), "cx")) / 2).toBeCloseTo(x0! + 6, 6);
+      expect((num(body(1), "cy") + num(body(2), "cy")) / 2).toBeCloseTo(y0!, 6);
+    }
+  });
+
+  it("keeps both bodies inside the drawn image at every sample", () => {
+    render(<OrbitScene {...base} />);
+    for (let k = 0; k < OT.length; k++) {
+      for (const n of [1, 2]) {
+        expect(num(body(n), "cx")).toBeGreaterThan(0);
+        expect(num(body(n), "cx")).toBeLessThan(600);
+        expect(num(body(n), "cy")).toBeGreaterThan(0);
+        expect(num(body(n), "cy")).toBeLessThan(400);
+      }
+      fireEvent.keyDown(slider(), { key: "ArrowRight" });
+    }
+  });
+
+  it("says the frames skip through the orbit only when fewSamples is true", () => {
+    const { unmount } = render(<OrbitScene {...base} />);
+    expect(caption()).not.toHaveTextContent(/skip through/);
+    unmount();
+    render(<OrbitScene {...base} fewSamples />);
+    expect(caption()).toHaveTextContent(/skip through the orbit/);
+  });
+
+  it("is an accessible image of the orbit", () => {
+    render(<OrbitScene {...base} />);
+    expect(screen.getByRole("img", { name: /Animated two-body orbit/ })).toBeInTheDocument();
   });
 });

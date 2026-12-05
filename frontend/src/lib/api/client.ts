@@ -90,6 +90,13 @@ export interface DiscsPreset {
   note: string;
   request: Partial<DiscsRequest>;
 }
+export type TwoBodyRequest = Schemas["TwoBodyRequest"];
+export type TwoBodyResponse = Schemas["TwoBodyResponse"];
+export interface TwoBodyPreset {
+  id: string;
+  note: string;
+  request: Partial<TwoBodyRequest>;
+}
 export type TornadoRow = Schemas["TornadoRow"];
 export type SeriesBands = Schemas["SeriesBands"];
 export type RandomShockSpec = Schemas["RandomShockSpec"];
@@ -275,6 +282,17 @@ export function simulateCollisionsDiscs(body: DiscsRequest): Promise<DiscsRespon
 
 export function listDiscsPresets(): Promise<DiscsPreset[]> {
   return request("/physics/collisions/discs/presets");
+}
+
+export function simulateOrbitsTwoBody(body: TwoBodyRequest): Promise<TwoBodyResponse> {
+  return request("/physics/orbits/two-body/simulate", {
+    method: "POST",
+    body: JSON.stringify(body),
+  });
+}
+
+export function listOrbitsPresets(): Promise<TwoBodyPreset[]> {
+  return request("/physics/orbits/two-body/presets");
 }
 
 export function listSampleDatasets(): Promise<SampleInfo[]> {

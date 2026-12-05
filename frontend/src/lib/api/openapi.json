@@ -4414,6 +4414,226 @@
         "title": "NumericalResult",
         "type": "object"
       },
+      "OrbitElementsOut": {
+        "additionalProperties": false,
+        "properties": {
+          "M0": {
+            "description": "Mean anomaly at t = 0, in rad.",
+            "title": "M0",
+            "type": "number"
+          },
+          "a": {
+            "description": "Semi-major axis of the relative orbit, in m.",
+            "title": "A",
+            "type": "number"
+          },
+          "apoapsis": {
+            "description": "a(1 + e), in m.",
+            "title": "Apoapsis",
+            "type": "number"
+          },
+          "e": {
+            "description": "Eccentricity.",
+            "title": "E",
+            "type": "number"
+          },
+          "e_vec": {
+            "description": "Eccentricity (Laplace-Runge-Lenz) vector.",
+            "items": {
+              "type": "number"
+            },
+            "title": "E Vec",
+            "type": "array"
+          },
+          "energy": {
+            "description": "Specific orbital energy, in J/kg.",
+            "title": "Energy",
+            "type": "number"
+          },
+          "escape_speed0": {
+            "description": "\u221a(2\u03bc/r) at t = 0, in m/s.",
+            "title": "Escape Speed0",
+            "type": "number"
+          },
+          "h": {
+            "description": "Specific angular momentum, in m\u00b2/s (> 0 anticlockwise).",
+            "title": "H",
+            "type": "number"
+          },
+          "mu": {
+            "description": "\u03bc = G(m\u2081 + m\u2082), in m\u00b3/s\u00b2.",
+            "title": "Mu",
+            "type": "number"
+          },
+          "omega": {
+            "description": "Argument of periapsis, in rad.",
+            "title": "Omega",
+            "type": "number"
+          },
+          "periapsis": {
+            "description": "a(1 \u2212 e), in m.",
+            "title": "Periapsis",
+            "type": "number"
+          },
+          "period": {
+            "description": "Period, in s.",
+            "title": "Period",
+            "type": "number"
+          },
+          "speed0": {
+            "description": "The relative speed at t = 0, in m/s.",
+            "title": "Speed0",
+            "type": "number"
+          }
+        },
+        "required": [
+          "mu",
+          "a",
+          "e",
+          "e_vec",
+          "omega",
+          "h",
+          "energy",
+          "period",
+          "periapsis",
+          "apoapsis",
+          "escape_speed0",
+          "speed0",
+          "M0"
+        ],
+        "title": "OrbitElementsOut",
+        "type": "object"
+      },
+      "OrbitSamples": {
+        "additionalProperties": false,
+        "properties": {
+          "areal_velocity": {
+            "description": "\u00bd |r \u00d7 v|, in m\u00b2/s.",
+            "items": {
+              "type": "number"
+            },
+            "title": "Areal Velocity",
+            "type": "array"
+          },
+          "kinetic": {
+            "description": "\u00bd \u03bc_red |v|\u00b2, in J (\u03bc_red = m\u2081m\u2082/(m\u2081 + m\u2082)).",
+            "items": {
+              "type": "number"
+            },
+            "title": "Kinetic",
+            "type": "array"
+          },
+          "potential": {
+            "description": "\u2212G m\u2081 m\u2082 / r, in J.",
+            "items": {
+              "type": "number"
+            },
+            "title": "Potential",
+            "type": "array"
+          },
+          "r": {
+            "description": "Separation, in m.",
+            "items": {
+              "type": "number"
+            },
+            "title": "R",
+            "type": "array"
+          },
+          "t": {
+            "items": {
+              "type": "number"
+            },
+            "title": "T",
+            "type": "array"
+          },
+          "total": {
+            "description": "Kinetic plus potential, in J.",
+            "items": {
+              "type": "number"
+            },
+            "title": "Total",
+            "type": "array"
+          },
+          "vx": {
+            "description": "Relative velocity, in m/s.",
+            "items": {
+              "type": "number"
+            },
+            "title": "Vx",
+            "type": "array"
+          },
+          "vy": {
+            "items": {
+              "type": "number"
+            },
+            "title": "Vy",
+            "type": "array"
+          },
+          "x": {
+            "description": "Relative position x = x\u2082 \u2212 x\u2081, in m.",
+            "items": {
+              "type": "number"
+            },
+            "title": "X",
+            "type": "array"
+          },
+          "x1": {
+            "description": "Body 1 about the barycentre, in m.",
+            "items": {
+              "type": "number"
+            },
+            "title": "X1",
+            "type": "array"
+          },
+          "x2": {
+            "description": "Body 2 about the barycentre, in m.",
+            "items": {
+              "type": "number"
+            },
+            "title": "X2",
+            "type": "array"
+          },
+          "y": {
+            "items": {
+              "type": "number"
+            },
+            "title": "Y",
+            "type": "array"
+          },
+          "y1": {
+            "items": {
+              "type": "number"
+            },
+            "title": "Y1",
+            "type": "array"
+          },
+          "y2": {
+            "items": {
+              "type": "number"
+            },
+            "title": "Y2",
+            "type": "array"
+          }
+        },
+        "required": [
+          "t",
+          "x1",
+          "y1",
+          "x2",
+          "y2",
+          "x",
+          "y",
+          "vx",
+          "vy",
+          "r",
+          "kinetic",
+          "potential",
+          "total",
+          "areal_velocity"
+        ],
+        "title": "OrbitSamples",
+        "type": "object"
+      },
       "OrderFitResult": {
         "additionalProperties": false,
         "properties": {
@@ -6732,6 +6952,9 @@
               },
               {
                 "$ref": "#/components/schemas/DiscsResponse"
+              },
+              {
+                "$ref": "#/components/schemas/TwoBodyResponse"
               }
             ],
             "title": "Response"
@@ -8908,6 +9131,210 @@
         "title": "TrajectorySample",
         "type": "object"
       },
+      "TwoBodyRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "duration": {
+            "default": 31558195.965114955,
+            "description": "Run length in s (at most 1,000 periods).",
+            "exclusiveMinimum": 0.0,
+            "maximum": 1000000000000000.0,
+            "title": "Duration",
+            "type": "number"
+          },
+          "m1": {
+            "default": 1.988409870698051e+30,
+            "description": "Mass m\u2081 in kg.",
+            "maximum": 1e+31,
+            "minimum": 1.0,
+            "title": "M1",
+            "type": "number"
+          },
+          "m2": {
+            "default": 5.9722e+24,
+            "description": "Mass m\u2082 in kg.",
+            "maximum": 1e+31,
+            "minimum": 1.0,
+            "title": "M2",
+            "type": "number"
+          },
+          "n_samples": {
+            "default": 401,
+            "description": "Evenly spaced sample times.",
+            "maximum": 2001.0,
+            "minimum": 2.0,
+            "title": "N Samples",
+            "type": "integer"
+          },
+          "save_experiment": {
+            "default": true,
+            "title": "Save Experiment",
+            "type": "boolean"
+          },
+          "vx0": {
+            "default": 0.0,
+            "description": "Relative v_x at t = 0, in m/s.",
+            "maximum": 1000000.0,
+            "minimum": -1000000.0,
+            "title": "Vx0",
+            "type": "number"
+          },
+          "vy0": {
+            "default": 30286.35009294769,
+            "description": "Relative v_y at t = 0, in m/s.",
+            "maximum": 1000000.0,
+            "minimum": -1000000.0,
+            "title": "Vy0",
+            "type": "number"
+          },
+          "x0": {
+            "default": 147099733358.89624,
+            "description": "Relative x at t = 0, in m.",
+            "maximum": 100000000000000.0,
+            "minimum": -100000000000000.0,
+            "title": "X0",
+            "type": "number"
+          },
+          "y0": {
+            "default": 0.0,
+            "description": "Relative y at t = 0, in m.",
+            "maximum": 100000000000000.0,
+            "minimum": -100000000000000.0,
+            "title": "Y0",
+            "type": "number"
+          }
+        },
+        "title": "TwoBodyRequest",
+        "type": "object"
+      },
+      "TwoBodyResponse": {
+        "additionalProperties": false,
+        "properties": {
+          "apoapsis_passages": {
+            "title": "Apoapsis Passages",
+            "type": "integer"
+          },
+          "assumptions": {
+            "items": {
+              "$ref": "#/components/schemas/Assumption"
+            },
+            "title": "Assumptions",
+            "type": "array"
+          },
+          "checks": {
+            "items": {
+              "$ref": "#/components/schemas/ValidationCheck"
+            },
+            "title": "Checks",
+            "type": "array"
+          },
+          "duration": {
+            "title": "Duration",
+            "type": "number"
+          },
+          "elements": {
+            "$ref": "#/components/schemas/OrbitElementsOut"
+          },
+          "few_samples_per_period": {
+            "title": "Few Samples Per Period",
+            "type": "boolean"
+          },
+          "kepler_max_iterations": {
+            "title": "Kepler Max Iterations",
+            "type": "integer"
+          },
+          "m1": {
+            "title": "M1",
+            "type": "number"
+          },
+          "m2": {
+            "title": "M2",
+            "type": "number"
+          },
+          "metadata": {
+            "$ref": "#/components/schemas/RunMetadata"
+          },
+          "model": {
+            "$ref": "#/components/schemas/ModelInfo"
+          },
+          "n_samples": {
+            "title": "N Samples",
+            "type": "integer"
+          },
+          "notes": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Notes",
+            "type": "array"
+          },
+          "periapsis_passages": {
+            "title": "Periapsis Passages",
+            "type": "integer"
+          },
+          "periods_in_run": {
+            "title": "Periods In Run",
+            "type": "number"
+          },
+          "samples": {
+            "$ref": "#/components/schemas/OrbitSamples"
+          },
+          "third_law_period": {
+            "description": "2\u03c0\u221a(a\u00b3/\u03bc), in s: how the period is computed (exact by construction).",
+            "title": "Third Law Period",
+            "type": "number"
+          },
+          "units": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "title": "Units",
+            "type": "object"
+          },
+          "vx0": {
+            "title": "Vx0",
+            "type": "number"
+          },
+          "vy0": {
+            "title": "Vy0",
+            "type": "number"
+          },
+          "x0": {
+            "title": "X0",
+            "type": "number"
+          },
+          "y0": {
+            "title": "Y0",
+            "type": "number"
+          }
+        },
+        "required": [
+          "model",
+          "m1",
+          "m2",
+          "x0",
+          "y0",
+          "vx0",
+          "vy0",
+          "duration",
+          "n_samples",
+          "units",
+          "assumptions",
+          "elements",
+          "third_law_period",
+          "periods_in_run",
+          "periapsis_passages",
+          "apoapsis_passages",
+          "few_samples_per_period",
+          "kepler_max_iterations",
+          "samples",
+          "checks",
+          "notes",
+          "metadata"
+        ],
+        "title": "TwoBodyResponse",
+        "type": "object"
+      },
       "UploadSource": {
         "additionalProperties": false,
         "properties": {
@@ -10150,6 +10577,94 @@
           }
         },
         "summary": "Simulate Collisions Line",
+        "tags": [
+          "physics"
+        ]
+      }
+    },
+    "/api/v1/physics/orbits/two-body/info": {
+      "get": {
+        "operationId": "orbits_two_body_info_api_v1_physics_orbits_two_body_info_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ModelInfo"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Orbits Two Body Info",
+        "tags": [
+          "physics"
+        ]
+      }
+    },
+    "/api/v1/physics/orbits/two-body/presets": {
+      "get": {
+        "operationId": "orbits_two_body_presets_api_v1_physics_orbits_two_body_presets_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "additionalProperties": true,
+                    "type": "object"
+                  },
+                  "title": "Response Orbits Two Body Presets Api V1 Physics Orbits Two Body Presets Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Orbits Two Body Presets",
+        "tags": [
+          "physics"
+        ]
+      }
+    },
+    "/api/v1/physics/orbits/two-body/simulate": {
+      "post": {
+        "operationId": "simulate_orbits_two_body_api_v1_physics_orbits_two_body_simulate_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TwoBodyRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TwoBodyResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Simulate Orbits Two Body",
         "tags": [
           "physics"
         ]

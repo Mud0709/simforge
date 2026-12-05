@@ -387,6 +387,26 @@ const CASES: [string, string, Record<string, unknown>][] = [
       n_samples: 47,
     },
   ],
+  [
+    // Roadmap 4.3: two-body orbits. A bound orbit that no preset uses: mu = G (7.1e24 + 3.3e22)
+    // = 4.76e14 m^3/s^2, r0 = sqrt(3.7^2 + 1.1^2) e8 = 3.86e8 m, v0^2 = 180^2 + 880^2 = 8.07e5
+    // (m/s)^2, so the energy is 4.03e5 - 4.76e14 / 3.86e8 = -8.3e5 J/kg < 0 (bound), a = 2.87e8 m
+    // and T = 1.4e6 s, so 2.5e6 s is about 1.8 periods. The stored inputs are the eight request
+    // fields; the stored summary is a, e, period, energy, h, the final relative state and the two
+    // passage counts (omega is not stored).
+    "physics.orbits.two_body (a bound orbit of 1.8 periods)",
+    "/physics/orbits/two-body/simulate",
+    {
+      m1: 7.1e24,
+      m2: 3.3e22,
+      x0: 3.7e8,
+      y0: 1.1e8,
+      vx0: -180,
+      vy0: 880,
+      duration: 2.5e6,
+      n_samples: 83,
+    },
+  ],
 ];
 
 for (const [name, path, body] of CASES) {

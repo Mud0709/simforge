@@ -253,6 +253,22 @@ CASES: list[tuple[str, str, dict[str, Any], bytes | None]] = [
         },
         None,
     ),
+    (  # roadmap 4.3: an eccentric clockwise orbit of unequal masses, started away from
+        # periapsis, over two and a half periods; values used by no other test
+        "physics.orbits.two_body",
+        "/api/v1/physics/orbits/two-body/simulate",
+        {
+            "m1": 3.1e24,
+            "m2": 7.7e23,
+            "x0": 2.3e7,
+            "y0": -1.1e7,
+            "vx0": -1900.0,
+            "vy0": -3500.0,
+            "duration": 4.4e5,
+            "n_samples": 97,
+        },
+        None,
+    ),
 ]
 
 

@@ -35,7 +35,7 @@ clear purpose).
 | Numerical methods workbench | ✅ Euler, RK4, implicit-drag Verlet convergence study (projectile) · ✅ symplectic Euler and velocity Verlet, long-run energy drift and event-location error, on a generic driver used by two models (the oscillator and the projectile) · Core: other time-stepping models on the same driver (orbits, later) · Ext: Boris pusher |
 | Collisions | Core: 1-D elastic and inelastic (restitution), 2-D discs, momentum and energy bookkeeping, animation |
 | Kinetic theory | Ext (after collisions are validated): a gas built from the collision engine; pressure, temperature, Maxwell-Boltzmann distribution checked statistically |
-| Orbits | Core: two-body orbits with Kepler's equation as the exact reference, conservation laws, Kepler's laws, long-run integrator comparison · Ext: Hohmann transfer, figure-eight three-body orbit |
+| Orbits | ✅ two-body orbits with Kepler's equation as the exact reference, conservation laws, Kepler's laws (4.3) · Core: long-run integrator comparison · Ext: Hohmann transfer, figure-eight three-body orbit |
 | Charged particles | Ext: cyclotron motion and E×B drift (exact solutions) |
 | Not planned | CFD, relativity, quantum mechanics (hard to validate honestly at this stage) |
 
@@ -145,7 +145,7 @@ engine is validated.
 |---|---|---|
 | 4.1 | **1-D collisions.** Blocks on a line with optional walls and restitution e ∈ [0, 1]; an event-driven engine, an event table with momentum and energy bookkeeping, a position-time diagram and animation; `/physics/collisions` | ✅ |
 | 4.2 | **2-D discs.** Up to eight smooth discs in a box (a second event-driven engine beside 4.1's): contact times from a stable quadratic root, impulses along the line of centres, wall reflections, momentum, energy and angular-momentum bookkeeping, paths and animation; the "Discs in a box" view of `/physics/collisions` | ✅ |
-| 4.3 | **Two-body orbits.** Exact positions from Kepler's equation for bound orbits, conservation laws and Kepler's laws checked per run, animation; `/physics/orbits` | 🔜 |
+| 4.3 | **Two-body orbits.** Exact positions from Kepler's equation for bound orbits, conservation laws and Kepler's laws checked per run, animation; `/physics/orbits` | ✅ |
 | 4.4 | **Long-run integrator comparison.** Euler, RK4, symplectic Euler and velocity Verlet on the 2.4 driver over many orbits, against the exact orbit | ⏳ |
 | 4b | **Kinetic-theory gas** (only after 4.2 is validated). Pressure, temperature and the speed distribution from the collision engine, checked statistically | ⏳ |
 

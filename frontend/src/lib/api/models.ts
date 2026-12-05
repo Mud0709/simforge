@@ -19,6 +19,7 @@ import type {
   ResonanceSweepResponse,
   SchoolsResponse,
   SolowResponse,
+  TwoBodyResponse,
 } from "./client";
 
 /** Each model id and the response it returns. */
@@ -33,6 +34,7 @@ export interface ResponseOf {
   "physics.oscillator.resonance_sweep": ResonanceSweepResponse;
   "physics.collisions.line": LineResponse;
   "physics.collisions.discs": DiscsResponse;
+  "physics.orbits.two_body": TwoBodyResponse;
   "economy.solow": SolowResponse;
   "economy.multiplier": MultiplierResponse;
   "economy.ad_as": AdAsResponse;

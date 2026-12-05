@@ -18,6 +18,7 @@ from simforge.api.routes.economy import (
     SENSITIVITY,
     SOLOW,
 )
+from simforge.api.routes.orbits import TWO_BODY
 from simforge.api.routes.oscillator import (
     OSCILLATOR,
     OSCILLATOR_INTEGRATORS,
@@ -53,6 +54,7 @@ ENTRIES: tuple[ModelEntry[Any, Any, Any], ...] = (
     SENSITIVITY,
     LINE,
     DISCS,
+    TWO_BODY,
 )
 
 _BY_ID = {entry.info.id: entry for entry in ENTRIES}

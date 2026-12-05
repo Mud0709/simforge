@@ -524,6 +524,57 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  "/api/v1/physics/orbits/two-body/info": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Orbits Two Body Info */
+    get: operations["orbits_two_body_info_api_v1_physics_orbits_two_body_info_get"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/physics/orbits/two-body/presets": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Orbits Two Body Presets */
+    get: operations["orbits_two_body_presets_api_v1_physics_orbits_two_body_presets_get"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/physics/orbits/two-body/simulate": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** Simulate Orbits Two Body */
+    post: operations["simulate_orbits_two_body_api_v1_physics_orbits_two_body_simulate_post"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   "/api/v1/physics/oscillator/integrators": {
     parameters: {
       query?: never;
@@ -2687,6 +2738,132 @@ export interface components {
       /** Rtol */
       rtol: number;
     };
+    /** OrbitElementsOut */
+    OrbitElementsOut: {
+      /**
+       * M0
+       * @description Mean anomaly at t = 0, in rad.
+       */
+      M0: number;
+      /**
+       * A
+       * @description Semi-major axis of the relative orbit, in m.
+       */
+      a: number;
+      /**
+       * Apoapsis
+       * @description a(1 + e), in m.
+       */
+      apoapsis: number;
+      /**
+       * E
+       * @description Eccentricity.
+       */
+      e: number;
+      /**
+       * E Vec
+       * @description Eccentricity (Laplace-Runge-Lenz) vector.
+       */
+      e_vec: number[];
+      /**
+       * Energy
+       * @description Specific orbital energy, in J/kg.
+       */
+      energy: number;
+      /**
+       * Escape Speed0
+       * @description √(2μ/r) at t = 0, in m/s.
+       */
+      escape_speed0: number;
+      /**
+       * H
+       * @description Specific angular momentum, in m²/s (> 0 anticlockwise).
+       */
+      h: number;
+      /**
+       * Mu
+       * @description μ = G(m₁ + m₂), in m³/s².
+       */
+      mu: number;
+      /**
+       * Omega
+       * @description Argument of periapsis, in rad.
+       */
+      omega: number;
+      /**
+       * Periapsis
+       * @description a(1 − e), in m.
+       */
+      periapsis: number;
+      /**
+       * Period
+       * @description Period, in s.
+       */
+      period: number;
+      /**
+       * Speed0
+       * @description The relative speed at t = 0, in m/s.
+       */
+      speed0: number;
+    };
+    /** OrbitSamples */
+    OrbitSamples: {
+      /**
+       * Areal Velocity
+       * @description ½ |r × v|, in m²/s.
+       */
+      areal_velocity: number[];
+      /**
+       * Kinetic
+       * @description ½ μ_red |v|², in J (μ_red = m₁m₂/(m₁ + m₂)).
+       */
+      kinetic: number[];
+      /**
+       * Potential
+       * @description −G m₁ m₂ / r, in J.
+       */
+      potential: number[];
+      /**
+       * R
+       * @description Separation, in m.
+       */
+      r: number[];
+      /** T */
+      t: number[];
+      /**
+       * Total
+       * @description Kinetic plus potential, in J.
+       */
+      total: number[];
+      /**
+       * Vx
+       * @description Relative velocity, in m/s.
+       */
+      vx: number[];
+      /** Vy */
+      vy: number[];
+      /**
+       * X
+       * @description Relative position x = x₂ − x₁, in m.
+       */
+      x: number[];
+      /**
+       * X1
+       * @description Body 1 about the barycentre, in m.
+       */
+      x1: number[];
+      /**
+       * X2
+       * @description Body 2 about the barycentre, in m.
+       */
+      x2: number[];
+      /** Y */
+      y: number[];
+      /** Y1 */
+      y1: number[];
+      /** Y2 */
+      y2: number[];
+    };
     /** OrderFitResult */
     OrderFitResult: {
       /**
@@ -3772,7 +3949,8 @@ export interface components {
         | components["schemas"]["MonteCarloResponse"]
         | components["schemas"]["SensitivityResponse"]
         | components["schemas"]["LineResponse"]
-        | components["schemas"]["DiscsResponse"];
+        | components["schemas"]["DiscsResponse"]
+        | components["schemas"]["TwoBodyResponse"];
     };
     /**
      * ReferenceLine
@@ -4776,6 +4954,110 @@ export interface components {
       /** Y */
       y: number[];
     };
+    /** TwoBodyRequest */
+    TwoBodyRequest: {
+      /**
+       * Duration
+       * @description Run length in s (at most 1,000 periods).
+       * @default 31558195.965114955
+       */
+      duration?: number;
+      /**
+       * M1
+       * @description Mass m₁ in kg.
+       * @default 1.988409870698051e+30
+       */
+      m1?: number;
+      /**
+       * M2
+       * @description Mass m₂ in kg.
+       * @default 5.9722e+24
+       */
+      m2?: number;
+      /**
+       * N Samples
+       * @description Evenly spaced sample times.
+       * @default 401
+       */
+      n_samples?: number;
+      /**
+       * Save Experiment
+       * @default true
+       */
+      save_experiment?: boolean;
+      /**
+       * Vx0
+       * @description Relative v_x at t = 0, in m/s.
+       * @default 0
+       */
+      vx0?: number;
+      /**
+       * Vy0
+       * @description Relative v_y at t = 0, in m/s.
+       * @default 30286.35009294769
+       */
+      vy0?: number;
+      /**
+       * X0
+       * @description Relative x at t = 0, in m.
+       * @default 147099733358.89624
+       */
+      x0?: number;
+      /**
+       * Y0
+       * @description Relative y at t = 0, in m.
+       * @default 0
+       */
+      y0?: number;
+    };
+    /** TwoBodyResponse */
+    TwoBodyResponse: {
+      /** Apoapsis Passages */
+      apoapsis_passages: number;
+      /** Assumptions */
+      assumptions: components["schemas"]["Assumption"][];
+      /** Checks */
+      checks: components["schemas"]["ValidationCheck"][];
+      /** Duration */
+      duration: number;
+      elements: components["schemas"]["OrbitElementsOut"];
+      /** Few Samples Per Period */
+      few_samples_per_period: boolean;
+      /** Kepler Max Iterations */
+      kepler_max_iterations: number;
+      /** M1 */
+      m1: number;
+      /** M2 */
+      m2: number;
+      metadata: components["schemas"]["RunMetadata"];
+      model: components["schemas"]["ModelInfo"];
+      /** N Samples */
+      n_samples: number;
+      /** Notes */
+      notes: string[];
+      /** Periapsis Passages */
+      periapsis_passages: number;
+      /** Periods In Run */
+      periods_in_run: number;
+      samples: components["schemas"]["OrbitSamples"];
+      /**
+       * Third Law Period
+       * @description 2π√(a³/μ), in s: how the period is computed (exact by construction).
+       */
+      third_law_period: number;
+      /** Units */
+      units: {
+        [key: string]: string;
+      };
+      /** Vx0 */
+      vx0: number;
+      /** Vy0 */
+      vy0: number;
+      /** X0 */
+      x0: number;
+      /** Y0 */
+      y0: number;
+    };
     /** UploadSource */
     UploadSource: {
       /**
@@ -5670,6 +5952,81 @@ export interface operations {
         };
         content: {
           "application/json": components["schemas"]["LineResponse"];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  orbits_two_body_info_api_v1_physics_orbits_two_body_info_get: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ModelInfo"];
+        };
+      };
+    };
+  };
+  orbits_two_body_presets_api_v1_physics_orbits_two_body_presets_get: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": {
+            [key: string]: unknown;
+          }[];
+        };
+      };
+    };
+  };
+  simulate_orbits_two_body_api_v1_physics_orbits_two_body_simulate_post: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["TwoBodyRequest"];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["TwoBodyResponse"];
         };
       };
       /** @description Validation Error */

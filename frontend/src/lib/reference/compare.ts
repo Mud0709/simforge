@@ -128,6 +128,19 @@ export function inputFields(r: ModelResponse): Fields {
       seed: r.seed,
     });
   }
+  if (isModelResponse(r, "physics.orbits.two_body")) {
+    // As inputs= in backend/.../routes/orbits.py: the request without save_experiment.
+    return flatten({
+      m1: r.m1,
+      m2: r.m2,
+      x0: r.x0,
+      y0: r.y0,
+      vx0: r.vx0,
+      vy0: r.vy0,
+      duration: r.duration,
+      n_samples: r.n_samples,
+    });
+  }
   if (isModelResponse(r, "physics.collisions.discs")) {
     // As inputs= in backend/.../routes/collisions.py (DISCS): the request without
     // save_experiment. The disc list is kept whole, as `flatten` keeps lists.
@@ -333,6 +346,25 @@ export function summaryFields(r: ModelResponse): Fields {
   if (isModelResponse(r, "economy.nk3.monte_carlo")) {
     // As summary= in backend/.../routes/economy.py (MONTE_CARLO), as stored.
     return flatten({ ...r.summary });
+  }
+  if (isModelResponse(r, "physics.orbits.two_body")) {
+    // As summary= in backend/.../physics/orbits/model.py (run), rebuilt from the response. The
+    // final state is the last sample; omega is not stored (plan O9).
+    const s = r.samples;
+    const last = s.t.length - 1;
+    return flatten({
+      a: r.elements.a,
+      e: r.elements.e,
+      period: r.elements.period,
+      energy: r.elements.energy,
+      h: r.elements.h,
+      x_end: s.x[last],
+      y_end: s.y[last],
+      vx_end: s.vx[last],
+      vy_end: s.vy[last],
+      periapsis_passages: r.periapsis_passages,
+      apoapsis_passages: r.apoapsis_passages,
+    });
   }
   if (isModelResponse(r, "physics.collisions.discs")) {
     // As summary= in backend/.../physics/collisions/discs_model.py (run), rebuilt from the

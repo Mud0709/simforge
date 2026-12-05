@@ -56,6 +56,11 @@ the integrator comparison (4.4, which reuses this model as its exact reference).
   in 54). The stopping test comes **before** the bracket test: a prototype that tested the bracket
   first stalled at the last bit and took up to 58 iterations; with this order it took at most 11 over
   e ∈ {0, 0.3, 0.5, 0.9, 0.967, 0.99} and 2,001 values of M each (Observed, prototype).
+  **Build change:** the stop test 4ε·max(|E|, 1) ignored that the rounding noise of f is
+  amplified by 1/f′, so near periapsis at e ≥ 0.9 the iteration flipped between two neighbouring
+  floats until the cap (64 iterations on a fine grid of M). The test is now
+  |step| ≤ 4ε(|E| + M + 1)/(1 − e cos E), and the result is clamped into the bracket; the worst
+  count on a grid of 100,000 values of M is 14 (e = 0.967).
 - **O5. Positions and velocities.** In the orbit's own frame (periapsis on the +x axis):
   x′ = a(cos E − e), y′ = s·b sin E with b = a√(1 − e²) and s = sign(h) (a clockwise orbit is the
   mirror image); r = a(1 − e cos E); v′ = (√(μa)/r)(−sin E, s√(1 − e²) cos E). Then rotate by ω.

@@ -24,6 +24,7 @@ import type {
   MonteCarloResponse,
   SensitivityResponse,
   SolowResponse,
+  TwoBodyResponse,
 } from "@/lib/api/client";
 import type { Cell, Column, Table } from "./csv";
 
@@ -577,6 +578,33 @@ export function collisionsDiscsTables(r: DiscsResponse): Table[] {
   ];
 }
 
+/** Roadmap 4.3: the exact samples of both bodies about the barycentre, and the energy split. */
+export function orbitsTwoBodyTables(r: TwoBodyResponse): Table[] {
+  const { samples: s, units: u } = r;
+  return [
+    {
+      name: "samples",
+      label: "orbit samples (exact: Kepler's equation solved at each time)",
+      columns: [
+        col("t", s.t, u, "time"),
+        col("x1", s.x1, u, "position"),
+        col("y1", s.y1, u, "position"),
+        col("x2", s.x2, u, "position"),
+        col("y2", s.y2, u, "position"),
+        col("x_rel", s.x, u, "position"),
+        col("y_rel", s.y, u, "position"),
+        col("vx_rel", s.vx, u, "velocity"),
+        col("vy_rel", s.vy, u, "velocity"),
+        col("r", s.r, u, "position"),
+        col("kinetic", s.kinetic, u, "energy"),
+        col("potential", s.potential, u, "energy"),
+        col("total_energy", s.total, u, "energy"),
+        col("areal_velocity", s.areal_velocity, u, "areal_velocity"),
+      ],
+    },
+  ];
+}
+
 /** Per-column statistics only. Never the file's rows: no preview, examples or top values. */
 export function profileTables(r: ProfileResponse): Table[] {
   const cs = r.columns;
@@ -631,6 +659,7 @@ export type ExportableResponse =
   | ResonanceSweepResponse
   | LineResponse
   | DiscsResponse
+  | TwoBodyResponse
   | SolowResponse
   | MultiplierResponse
   | AdAsResponse
@@ -664,6 +693,8 @@ export function exportTables(response: ExportableResponse): Table[] {
       return collisionsLineTables(response as LineResponse);
     case "physics.collisions.discs":
       return collisionsDiscsTables(response as DiscsResponse);
+    case "physics.orbits.two_body":
+      return orbitsTwoBodyTables(response as TwoBodyResponse);
     case "economy.solow":
       return solowTables(response as SolowResponse);
     case "economy.multiplier":

@@ -25,6 +25,7 @@ from simforge.api.routes.economy import (
     SENSITIVITY,
     SOLOW,
 )
+from simforge.api.routes.orbits import TWO_BODY
 from simforge.api.routes.oscillator import (
     OSCILLATOR,
     OSCILLATOR_INTEGRATORS,
@@ -51,6 +52,7 @@ from simforge.economy.solow.schemas import SolowResponse
 from simforge.persistence.experiments import ExperimentRecord, ExperimentRepository
 from simforge.physics.collisions.discs_schemas import DiscsResponse
 from simforge.physics.collisions.schemas import LineResponse
+from simforge.physics.orbits.schemas import TwoBodyResponse
 from simforge.physics.oscillator.integrator_schemas import OscillatorIntegratorResponse
 from simforge.physics.oscillator.resonance_sweep_schemas import ResonanceSweepResponse
 from simforge.physics.oscillator.schemas import OscillatorResponse
@@ -92,7 +94,8 @@ ModelResponse = Annotated[
     | Annotated[MonteCarloResponse, Tag(MONTE_CARLO.info.id)]
     | Annotated[SensitivityResponse, Tag(SENSITIVITY.info.id)]
     | Annotated[LineResponse, Tag(LINE.info.id)]
-    | Annotated[DiscsResponse, Tag(DISCS.info.id)],
+    | Annotated[DiscsResponse, Tag(DISCS.info.id)]
+    | Annotated[TwoBodyResponse, Tag(TWO_BODY.info.id)],
     Discriminator(_model_id),
 ]
 

@@ -14,6 +14,7 @@ const PAGES: Record<string, string> = {
   "physics.collisions.line": "/physics/collisions",
   // Discs in a box are the second view of the same page (4.2, plan D11).
   "physics.collisions.discs": "/physics/collisions",
+  "physics.orbits.two_body": "/physics/orbits",
   "economy.solow": "/economy/solow",
   "economy.multiplier": "/economy/multiplier",
   "economy.ad_as": "/economy/ad-as",
