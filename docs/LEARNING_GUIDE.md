@@ -6090,7 +6090,7 @@ fly off from a bad guess, so the solver adds two safety features:
   says which side we are on); a step that leaves the bracket is replaced by its midpoint
   (bisection, which always works, just slowly).
 
-<!-- src: backend/src/simforge/physics/orbits/kepler.py:38-53 -->
+<!-- src: backend/src/simforge/physics/orbits/kepler.py:41-56 -->
 ```python
     for k in range(1, MAX_ITER + 1):
         f = big_e - e * math.sin(big_e) - m
