@@ -35,7 +35,7 @@ def _headline(record: ExperimentRecord) -> str:
         return "—"
     try:
         return entry.headline(record.summary)
-    except (KeyError, TypeError, ValueError):  # an older summary shape
+    except (KeyError, TypeError, ValueError, ArithmeticError):  # an older or tampered summary
         return "—"
 
 

@@ -7,7 +7,18 @@ from __future__ import annotations
 
 from typing import Any
 
-from simforge.api.routes.economy import AD_AS, MULTIPLIER, SOLOW
+from simforge.api.routes.collisions import DISCS, LINE
+from simforge.api.routes.economy import (
+    AD_AS,
+    IRF,
+    MONTE_CARLO,
+    MULTIPLIER,
+    NK3,
+    SCHOOLS,
+    SENSITIVITY,
+    SOLOW,
+)
+from simforge.api.routes.orbits import TWO_BODY
 from simforge.api.routes.oscillator import (
     OSCILLATOR,
     OSCILLATOR_INTEGRATORS,
@@ -36,6 +47,14 @@ ENTRIES: tuple[ModelEntry[Any, Any, Any], ...] = (
     RESONANCE_SWEEP,
     MULTIPLIER,
     AD_AS,
+    NK3,
+    IRF,
+    SCHOOLS,
+    MONTE_CARLO,
+    SENSITIVITY,
+    LINE,
+    DISCS,
+    TWO_BODY,
 )
 
 _BY_ID = {entry.info.id: entry for entry in ENTRIES}

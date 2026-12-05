@@ -1,5 +1,5 @@
-Last updated: 2026-11-29, main merged into the branch; learning-log draft for PR #28-#32 written
-Working branch: claude/laughing-brahmagupta-50jkiy
+Last updated: 2026-12-05, 4.3 (two-body orbits) built and reviewed; PR open
+Working branch: autopilot/working
 <!-- Overwrite after each meaningful task (skill simforge-status). Keep these headings: the
 start hook prints "Next action" and "Open decisions"; the fresh-session autopilot reads
 "Working branch" from this file on main. Mark an open decision "(blocks: <unit>)" only if
@@ -9,27 +9,47 @@ other branch is warned by the start brief and shown this file from origin/<worki
 # SimForge handoff
 
 ## Next action
-**Review and merge [PR #32](https://github.com/Mud0709/simforge/pull/32) (roadmap 3.2, AD-AS).** Phase 2 is complete (PR #31 merged 2026-11-29) and 3.1 is on `main` (PR #30). The autopilot is re-enabled but authorised for Phase 2 only (STATE): its first tick writes the learning-log draft for PR #28-#31; Phase 3 work by the autopilot needs your say-so. New PR rules (CLAUDE.md "Git and GitHub"): before a PR is reported ready, `main` is merged into its branch and every conflict is resolved in git, then the checks rerun; PR text, commits and committed files carry no chat, thread or personal content.
-Known red: none (the Next.js security notice still stops the first `next build`; a retry passes).
+**Review and merge the 4.3 PR** from `feature/phase4-3-orbits` (two-body orbits: model, API,
+`/physics/orbits`, guide Part 26, brief 4.3). The autopilot is on with Phase 4 authorised; its
+STATE holds `stop: waiting-review` while 4.3 is in this PR, and the merge (which changes this
+file) clears it. Its next units are then the 4.3 learning-log `DRAFT` and the 4.4 plan.
+Known red: none. The Next.js security notice still stops the first `next build` (a retry passes).
 
 ## Open decisions
-- **2.6, taken on the recommended option (not blocking):** D4 one Physics-internal player shared by three pages (the "two labs" reading of 2.5); `n_samples` not exposed on the forms (would change stored inputs; long oscillator runs can have few samples per period, and the on-screen D9 warning says so); D7 deviation, a keydown handler on the slider (real-browser e2e confirms no double step).
-- **Autopilot rules fa06475** (daily cap 2, weekly cap 6, your usage-reading gate) are on the working branch only; they reach `main` with the working branch's next PR.
-- **History you may want cleaned (not blocking):** commit 60f4b1d's message names a personal reason for parking A2. Removing it needs a history rewrite, which only you can authorise; the recommendation is to leave it.
-- **2.5 review leftovers (not blocking):** D9 note (Δω > γ) not built; D13 SweepPanel not generalised (schedule or accept); two wall-clock budget tests fail under load (make deterministic?); clamp per-run evaluations to the remaining budget.
-- **2.5 plan, your call (not blocking):** D1/D5 treat `numerics/` and `physics/sweep_checks.py` as exempt from the "two labs" rule.
-- **A2 parked (2026-11-23):** resume by saying so (`git revert 60f4b1d` on its own branch). Not blocking.
-- **Learning-log drafts for PR #20, #23, #26, #27 and #28-#32 (the newest, "Roadmap 2.5 to 3.2"):** read, edit or approve (remove the DRAFT tag). Not blocking.
-- **Next.js 16.4.1 security notice:** upgrade in its own PR (recommended). Not blocking.
-- **Further time-stepping models on the workbench:** oscillator and quadratic-drag fixed-step studies (recommended: Phase 4). Not blocking.
-- Roadmap: "best angle against drag strength" and "drag-law comparison" are in the capability map but in no step (recommend: schedule them).
-- Ruleset on `main` has no required checks; stale branches (`backup/*`, `claude/epic-sagan-30vpv3`). Your clicks.
-- Not blocking: `StrictModel` accepts `true` and `"2"` as numbers; sweep rate limit; replay "differs" for step counts; 2.1 and 2.4 clean-up lists.
+- **4.3 forks** (recommended options taken, as planned): the relative state as input; e ≤ 0.99;
+  barycentre at rest; a new page with `OrbitScene`; four slices.
+- **Resting-contact rule for disc jams:** plan merged (PR #46), not built. Building it means stored
+  4.2 discs runs can no longer be rerun (they stay viewable). Build only on the author's go.
+- **Learning log:** entries 3.3-3.7 and 4.1 are `DRAFT`, awaiting you.
+- **Older notes:** a NumPy upgrade changes the Monte Carlo draws (re-pin its golden run); the
+  `resonance_sweep`, `ad_as`, NK, line-collisions and Monte Carlo golden runs match only within
+  tolerance on this cloud CPU; a stored summary holding `Infinity`, or a non-object `inputs`, gives
+  a 500 in the shared replay layer; Taylor/Okun defaults "not verified"; `flatten` has no recursion
+  cap; the Next.js 16.4.1 upgrade, A2 parked and the ruleset without required checks are unchanged.
+- **Cloud Playwright:** the installed browser is build 1243, Playwright asks for 1194; a session
+  links the 1243 headless shell under the 1194 path before running end-to-end tests.
 
-## Last task: PR hygiene rules (chat session, 2026-11-29)
-- **Committed and pushed to the working branch (no PR, minor docs edit):** `main` merged into the working branch (HANDOFF conflict resolved in git); both rules added to `CLAUDE.md` and the autopilot skill; personal and chat references removed from `docs/LOCAL_PAIRING.md` and `docs/AUTOPILOT_JOURNAL.md`. Past PR bodies edited on GitHub to match.
+## Last task: 4.3 build (project thread, 2026-12-05)
+- **Merged before it:** PR #45 (4.3 plan) and PR #46 (resting-contact plan).
+- **Committed and pushed on `feature/phase4-3-orbits`, PR open (not merged):**
+  - `physics/orbits/` (`kepler.py`, `two_body.py`, `schemas.py`, `model.py`), the route
+    `api/routes/orbits.py`, registry, outputs, golden run (appended, others unchanged).
+  - Frontend: `/physics/orbits`, `OrbitsLab`, `OrbitsResults` (apsides marked), `OrbitScene`, the
+    1.6 wiring, nav and home card.
+  - Tests: 231 core tests written independently (7 planned mutants caught), 4 review
+    regressions, 296 API tests, 20 unit, 7 scene and 7 end-to-end tests, a stored-fields case.
+  - Reviews: core (slice 1), security and whole step; must-fix (a tiny duration gave a 500)
+    and worth-doing items applied.
+  - Docs: decision 33, the validation section, README, ROADMAP 4.3 ✅, guide Part 26, brief 4.3.
+- **Build changes to the plan:** the Kepler stop test now scales with 1/(1 − e cos E) (the plan's
+  looped near periapsis at e ≥ 0.9); runs shorter than 10⁻⁹ of a period are refused; subnormal
+  anomalies are flushed to 0; the Moon's mass is 7.346 × 10²² kg.
+- **Checks:** `scripts/check.sh --e2e`: 9,355 passed, 6 skipped, 0 failed, then the build
+  stopped at the known Next.js notice; the retried build passed and Playwright passed 121 of 121.
 
 ## Learning handoff
-- **What it does:** a player replays a run's computed samples on the three physics pages; each frame shows the latest sample at or before the playback clock (sample-and-hold), never an invented in-between point.
-- **Key concept:** aliasing. If too few samples (or frames, at high playback rates) fall in each period, the eye sees a false slow motion, like a wagon wheel in a film; the page warns below 8 displayed samples per period.
-- **Trade-off:** sample-and-hold is honest but can look jerky; interpolation would look smoother but draw positions the model never computed.
+- **What it is:** two bodies under gravity, computed exactly at any time from Kepler's equation.
+- **Key concept:** two bodies reduce to one around a fixed centre of mass M = m₁ + m₂; Kepler's
+  equation M = E − e sin E has no formula for E, so Newton's method inside a bracket solves it.
+- **Trade-off:** long ellipses lose digits near periapsis, so the code rewrites the formulas with
+  sin²(E/2) and caps e at 0.99; the per-run checks test arithmetic, the tests test the physics.

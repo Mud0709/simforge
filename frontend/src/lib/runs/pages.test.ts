@@ -18,3 +18,10 @@ describe("reopenLink: the oscillator (roadmap 2.3, D15)", () => {
     expect(reopenLink("physics.oscillator", "r4")).toBe("/physics/oscillator?run=r4");
   });
 });
+
+describe("reopenLink: collisions (roadmap 4.2, D11)", () => {
+  it("reopens a line run and a discs run on the one collisions page", () => {
+    expect(reopenLink("physics.collisions.line", "r5")).toBe("/physics/collisions?run=r5");
+    expect(reopenLink("physics.collisions.discs", "r6")).toBe("/physics/collisions?run=r6");
+  });
+});

@@ -116,6 +116,93 @@ export function inputFields(r: ModelResponse): Fields {
   if (isModelResponse(r, "economy.ad_as")) {
     return flatten({ parameters: r.parameters, shocks: r.shocks, horizon: r.horizon });
   }
+  if (isModelResponse(r, "economy.nk3")) {
+    return flatten({ parameters: r.parameters, shocks: r.shocks, horizon: r.horizon });
+  }
+  if (isModelResponse(r, "economy.nk3.monte_carlo")) {
+    return flatten({
+      parameters: r.parameters,
+      shocks: r.shocks,
+      horizon: r.horizon,
+      n_paths: r.n_paths,
+      seed: r.seed,
+    });
+  }
+  if (isModelResponse(r, "physics.orbits.two_body")) {
+    // As inputs= in backend/.../routes/orbits.py: the request without save_experiment.
+    return flatten({
+      m1: r.m1,
+      m2: r.m2,
+      x0: r.x0,
+      y0: r.y0,
+      vx0: r.vx0,
+      vy0: r.vy0,
+      duration: r.duration,
+      n_samples: r.n_samples,
+    });
+  }
+  if (isModelResponse(r, "physics.collisions.discs")) {
+    // As inputs= in backend/.../routes/collisions.py (DISCS): the request without
+    // save_experiment. The disc list is kept whole, as `flatten` keeps lists.
+    return flatten({
+      discs: r.discs.map((d) => ({
+        mass: d.mass,
+        radius: d.radius,
+        x0: d.x0,
+        y0: d.y0,
+        vx0: d.vx0,
+        vy0: d.vy0,
+      })),
+      box_width: r.box_width,
+      box_height: r.box_height,
+      restitution: r.restitution,
+      wall_restitution: r.wall_restitution,
+      duration: r.duration,
+      max_events: r.max_events,
+      n_samples: r.n_samples,
+    });
+  }
+  if (isModelResponse(r, "physics.collisions.line")) {
+    // As inputs= in backend/.../routes/collisions.py (LINE): the request without
+    // save_experiment. The block list is kept whole, as `flatten` keeps lists.
+    return flatten({
+      blocks: r.blocks.map((b) => ({ mass: b.mass, width: b.width, x0: b.x0, v0: b.v0 })),
+      left_wall: r.left_wall ?? null,
+      right_wall: r.right_wall ?? null,
+      restitution: r.restitution,
+      wall_restitution: r.wall_restitution,
+      duration: r.duration,
+      max_events: r.max_events,
+      n_samples: r.n_samples,
+    });
+  }
+  if (isModelResponse(r, "economy.nk3.sensitivity")) {
+    // As inputs= in backend/.../routes/economy.py (SENSITIVITY): the request without
+    // save_experiment.
+    return flatten({
+      parameters: r.parameters,
+      outcome: r.outcome,
+      preset: r.preset,
+      persistence: r.persistence ?? null,
+      horizon: r.horizon,
+      delta: r.delta,
+      sweep_parameter: r.sweep_parameter,
+      lower: r.lower,
+      upper: r.upper,
+      n_points: r.n_points,
+    });
+  }
+  if (isModelResponse(r, "economy.nk3.schools")) {
+    return flatten({ preset: r.preset, persistence: r.persistence ?? null, horizon: r.horizon });
+  }
+  if (isModelResponse(r, "economy.nk3.impulse_responses")) {
+    return flatten({
+      parameters: r.parameters,
+      preset: r.preset,
+      persistence: r.persistence ?? null,
+      horizon: r.horizon,
+    });
+  }
   if (isModelResponse(r, "quant.dataset_profile")) {
     // The file is identified by its bytes (hash and size), never its name or rows.
     return flatten({
@@ -250,6 +337,79 @@ export function summaryFields(r: ModelResponse): Fields {
   }
   if (isModelResponse(r, "economy.ad_as")) {
     // As summary= in backend/.../routes/economy.py: the seven summary fields, as stored.
+    return flatten({ ...r.summary });
+  }
+  if (isModelResponse(r, "economy.nk3")) {
+    // As summary= in backend/.../routes/economy.py: the ten summary fields, as stored.
+    return flatten({ ...r.summary });
+  }
+  if (isModelResponse(r, "economy.nk3.monte_carlo")) {
+    // As summary= in backend/.../routes/economy.py (MONTE_CARLO), as stored.
+    return flatten({ ...r.summary });
+  }
+  if (isModelResponse(r, "physics.orbits.two_body")) {
+    // As summary= in backend/.../physics/orbits/model.py (run), rebuilt from the response. The
+    // final state is the last sample; omega is not stored (plan O9).
+    const s = r.samples;
+    const last = s.t.length - 1;
+    return flatten({
+      a: r.elements.a,
+      e: r.elements.e,
+      period: r.elements.period,
+      energy: r.elements.energy,
+      h: r.elements.h,
+      x_end: s.x[last],
+      y_end: s.y[last],
+      vx_end: s.vx[last],
+      vy_end: s.vy[last],
+      periapsis_passages: r.periapsis_passages,
+      apoapsis_passages: r.apoapsis_passages,
+    });
+  }
+  if (isModelResponse(r, "physics.collisions.discs")) {
+    // As summary= in backend/.../physics/collisions/discs_model.py (run), rebuilt from the
+    // response.
+    return flatten({
+      events_total: r.events_total,
+      wall_events: r.wall_events,
+      simultaneous_events: r.simultaneous_events,
+      stopped_reason: r.stopped_reason,
+      t_end: r.t_end,
+      v_end: r.v_end,
+      p_end: r.p_end,
+      ke_end: r.ke_end,
+      wall_impulse_total: r.wall_impulse_total,
+      dke_total: r.dke_total,
+      collapse_flag: r.collapse_flag,
+    });
+  }
+  if (isModelResponse(r, "physics.collisions.line")) {
+    // As summary= in backend/.../physics/collisions/model.py (run), rebuilt from the response.
+    return flatten({
+      events_total: r.events_total,
+      wall_events: r.wall_events,
+      simultaneous_events: r.simultaneous_events,
+      stopped_reason: r.stopped_reason,
+      t_end: r.t_end,
+      v_end: r.v_end,
+      p_end: r.p_end,
+      ke_end: r.ke_end,
+      wall_impulse_total: r.wall_impulse_total,
+      dke_total: r.dke_total,
+      collapse_flag: r.collapse_flag,
+    });
+  }
+  if (isModelResponse(r, "economy.nk3.sensitivity")) {
+    // As summary= in backend/.../routes/economy.py (SENSITIVITY), as stored.
+    return flatten({ ...r.summary });
+  }
+  if (isModelResponse(r, "economy.nk3.schools")) {
+    // As summary= in backend/.../routes/economy.py (SCHOOLS): {set id: 3.4 summary}, rebuilt
+    // from the response's list (plan D6).
+    return flatten(Object.fromEntries(r.schools.map((s) => [s.id, { ...s.summary }])));
+  }
+  if (isModelResponse(r, "economy.nk3.impulse_responses")) {
+    // As summary= in backend/.../routes/economy.py (_irf_response), as stored.
     return flatten({ ...r.summary });
   }
   if (isModelResponse(r, "quant.dataset_profile")) {

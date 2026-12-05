@@ -21,7 +21,7 @@ Use it for build and refactor work on production code only. It never applies to 
 validation code, tolerances, independent references or the Acceptance block: those follow
 `CLAUDE.md`'s Standards in full, and "lazy" never means fewer checks. **Turn it off** by saying
 "stop ponytail" or `/ponytail off`; for the build agents remove `ponytail` from the `skills:`
-line of `.claude/agents/builder.md` and `builder-risky.md`; for every session set
+line of `.claude/agents/builder.md`; for every session set
 `"ponytail": "off"` under `skillOverrides` in `.claude/settings.json`.
 
 ## Before you write

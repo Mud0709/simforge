@@ -72,6 +72,210 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  "/api/v1/economy/nk3/impulse-responses/info": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Nk3 Irf Info */
+    get: operations["nk3_irf_info_api_v1_economy_nk3_impulse_responses_info_get"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/economy/nk3/impulse-responses/library": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Nk3 Irf Library */
+    get: operations["nk3_irf_library_api_v1_economy_nk3_impulse_responses_library_get"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/economy/nk3/impulse-responses/simulate": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** Simulate Nk3 Irf */
+    post: operations["simulate_nk3_irf_api_v1_economy_nk3_impulse_responses_simulate_post"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/economy/nk3/info": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Nk3 Info */
+    get: operations["nk3_info_api_v1_economy_nk3_info_get"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/economy/nk3/monte-carlo/info": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Nk3 Mc Info */
+    get: operations["nk3_mc_info_api_v1_economy_nk3_monte_carlo_info_get"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/economy/nk3/monte-carlo/simulate": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** Simulate Nk3 Mc */
+    post: operations["simulate_nk3_mc_api_v1_economy_nk3_monte_carlo_simulate_post"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/economy/nk3/schools/info": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Nk3 Schools Info */
+    get: operations["nk3_schools_info_api_v1_economy_nk3_schools_info_get"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/economy/nk3/schools/sets": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Nk3 Schools Sets */
+    get: operations["nk3_schools_sets_api_v1_economy_nk3_schools_sets_get"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/economy/nk3/schools/simulate": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** Simulate Nk3 Schools */
+    post: operations["simulate_nk3_schools_api_v1_economy_nk3_schools_simulate_post"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/economy/nk3/sensitivity/info": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Nk3 Sens Info */
+    get: operations["nk3_sens_info_api_v1_economy_nk3_sensitivity_info_get"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/economy/nk3/sensitivity/simulate": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** Simulate Nk3 Sens */
+    post: operations["simulate_nk3_sens_api_v1_economy_nk3_sensitivity_simulate_post"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/economy/nk3/simulate": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** Simulate Nk3 */
+    post: operations["simulate_nk3_api_v1_economy_nk3_simulate_post"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   "/api/v1/economy/solow/info": {
     parameters: {
       query?: never;
@@ -212,6 +416,159 @@ export interface paths {
     get: operations["health_api_v1_health_get"];
     put?: never;
     post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/physics/collisions/discs/info": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Collisions Discs Info */
+    get: operations["collisions_discs_info_api_v1_physics_collisions_discs_info_get"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/physics/collisions/discs/presets": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Collisions Discs Presets */
+    get: operations["collisions_discs_presets_api_v1_physics_collisions_discs_presets_get"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/physics/collisions/discs/simulate": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** Simulate Collisions Discs */
+    post: operations["simulate_collisions_discs_api_v1_physics_collisions_discs_simulate_post"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/physics/collisions/line/info": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Collisions Line Info */
+    get: operations["collisions_line_info_api_v1_physics_collisions_line_info_get"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/physics/collisions/line/presets": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Collisions Line Presets */
+    get: operations["collisions_line_presets_api_v1_physics_collisions_line_presets_get"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/physics/collisions/line/simulate": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** Simulate Collisions Line */
+    post: operations["simulate_collisions_line_api_v1_physics_collisions_line_simulate_post"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/physics/orbits/two-body/info": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Orbits Two Body Info */
+    get: operations["orbits_two_body_info_api_v1_physics_orbits_two_body_info_get"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/physics/orbits/two-body/presets": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Orbits Two Body Presets */
+    get: operations["orbits_two_body_presets_api_v1_physics_orbits_two_body_presets_get"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/physics/orbits/two-body/simulate": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** Simulate Orbits Two Body */
+    post: operations["simulate_orbits_two_body_api_v1_physics_orbits_two_body_simulate_post"];
     delete?: never;
     options?: never;
     head?: never;
@@ -649,6 +1006,29 @@ export interface components {
       /** Statement */
       statement: string;
     };
+    /** Block */
+    Block: {
+      /**
+       * Mass
+       * @description Mass m in kg.
+       */
+      mass: number;
+      /**
+       * V0
+       * @description Velocity at t = 0, in m/s (+ is to the right).
+       */
+      v0: number;
+      /**
+       * Width
+       * @description Width w in m.
+       */
+      width: number;
+      /**
+       * X0
+       * @description Position of the left edge at t = 0, in m.
+       */
+      x0: number;
+    };
     /** CategoricalSummary */
     CategoricalSummary: {
       /** Count */
@@ -811,6 +1191,237 @@ export interface components {
       /** Unique */
       unique: number;
     };
+    /** Disc */
+    Disc: {
+      /**
+       * Mass
+       * @description Mass m in kg.
+       */
+      mass: number;
+      /**
+       * Radius
+       * @description Radius R in m.
+       */
+      radius: number;
+      /**
+       * Vx0
+       * @description Velocity x-component at t = 0, in m/s.
+       */
+      vx0: number;
+      /**
+       * Vy0
+       * @description Velocity y-component at t = 0, in m/s.
+       */
+      vy0: number;
+      /**
+       * X0
+       * @description Centre x at t = 0, in m.
+       */
+      x0: number;
+      /**
+       * Y0
+       * @description Centre y at t = 0, in m.
+       */
+      y0: number;
+    };
+    /** DiscEventRow */
+    DiscEventRow: {
+      /**
+       * Dke
+       * @description Change in kinetic energy from the event's formula, in J (≤ 0).
+       */
+      dke: number;
+      /**
+       * I
+       * @description The first disc of a pair, or the disc at the wall (from 0).
+       */
+      i: number;
+      /**
+       * Impulse
+       * @description Impulse vector on disc i, [x, y] in N s.
+       */
+      impulse: number[];
+      /**
+       * J
+       * @description The second disc of a pair; null at a wall.
+       */
+      j: number | null;
+      /**
+       * Kind
+       * @enum {string}
+       */
+      kind: "pair" | "left" | "right" | "bottom" | "top";
+      /**
+       * Momentum
+       * @description Total momentum [px, py] after the event, in kg m/s.
+       */
+      momentum: number[];
+      /** Simultaneous */
+      simultaneous: boolean;
+      /** T */
+      t: number;
+      /**
+       * V After
+       * @description Velocities [vx, vy] after the event, in m/s.
+       */
+      v_after: number[][];
+    };
+    /** DiscSamples */
+    DiscSamples: {
+      /** T */
+      t: number[];
+      /**
+       * Vx
+       * @description Velocity x, just after any event at that time.
+       */
+      vx: number[][];
+      /**
+       * Vy
+       * @description Velocity y, just after any event at that time.
+       */
+      vy: number[][];
+      /**
+       * X
+       * @description Centre x, one list per disc (exact samples).
+       */
+      x: number[][];
+      /**
+       * Y
+       * @description Centre y, one list per disc (exact samples).
+       */
+      y: number[][];
+    };
+    /** DiscsRequest */
+    DiscsRequest: {
+      /**
+       * Box Height
+       * @description L_y in m.
+       * @default 5
+       */
+      box_height?: number;
+      /**
+       * Box Width
+       * @description L_x in m.
+       * @default 8
+       */
+      box_width?: number;
+      /**
+       * Discs
+       * @description 1-8 discs, inside the box and not touching.
+       */
+      discs?: components["schemas"]["Disc"][];
+      /**
+       * Duration
+       * @description Run length T in s.
+       * @default 4
+       */
+      duration?: number;
+      /**
+       * Max Events
+       * @description The run stops at this many.
+       * @default 1000
+       */
+      max_events?: number;
+      /**
+       * N Samples
+       * @description Evenly spaced sample times.
+       * @default 401
+       */
+      n_samples?: number;
+      /**
+       * Restitution
+       * @description e between discs: 1 elastic; at least 0.01 (e = 0 is the line view's).
+       * @default 1
+       */
+      restitution?: number;
+      /**
+       * Save Experiment
+       * @default true
+       */
+      save_experiment?: boolean;
+      /**
+       * Wall Restitution
+       * @description e at the walls.
+       * @default 1
+       */
+      wall_restitution?: number;
+    };
+    /** DiscsResponse */
+    DiscsResponse: {
+      /**
+       * Angular Momentum0
+       * @description Σ m r × v about the box's centre at t = 0.
+       */
+      angular_momentum0: number;
+      /** Assumptions */
+      assumptions: components["schemas"]["Assumption"][];
+      /** Box Height */
+      box_height: number;
+      /** Box Width */
+      box_width: number;
+      /** Checks */
+      checks: components["schemas"]["ValidationCheck"][];
+      /** Collapse Flag */
+      collapse_flag: boolean;
+      /** Discs */
+      discs: components["schemas"]["Disc"][];
+      /** Dke Total */
+      dke_total: number;
+      /** Duration */
+      duration: number;
+      /**
+       * Events
+       * @description The first rows of the event table.
+       */
+      events: components["schemas"]["DiscEventRow"][];
+      /** Events Total */
+      events_total: number;
+      /** Frames Skip Collisions */
+      frames_skip_collisions: boolean;
+      /** Ke0 */
+      ke0: number;
+      /** Ke End */
+      ke_end: number;
+      /** Max Events */
+      max_events: number;
+      metadata: components["schemas"]["RunMetadata"];
+      model: components["schemas"]["ModelInfo"];
+      /** N Samples */
+      n_samples: number;
+      /** Notes */
+      notes: string[];
+      /** P0 */
+      p0: number[];
+      /** P End */
+      p_end: number[];
+      /** Restitution */
+      restitution: number;
+      samples: components["schemas"]["DiscSamples"];
+      /** Simultaneous Events */
+      simultaneous_events: number;
+      /**
+       * Stopped Reason
+       * @enum {string}
+       */
+      stopped_reason: "duration" | "event_cap" | "no_more_events";
+      /** T End */
+      t_end: number;
+      /** Units */
+      units: {
+        [key: string]: string;
+      };
+      /**
+       * V End
+       * @description Velocities after the last event, in m/s.
+       */
+      v_end: number[][];
+      /** Wall Events */
+      wall_events: number;
+      /** Wall Impulse Total */
+      wall_impulse_total: number[];
+      /** Wall Restitution */
+      wall_restitution: number;
+    };
     /** DuplicateSummary */
     DuplicateSummary: {
       /** Distinct Rows */
@@ -875,6 +1486,40 @@ export interface components {
        * @description |numerical - analytical| / |analytical|; null when the reference is 0.
        */
       relative: number | null;
+    };
+    /** EventRow */
+    EventRow: {
+      /**
+       * Dke
+       * @description Change in kinetic energy from the event's formula, in J (≤ 0).
+       */
+      dke: number;
+      /**
+       * I
+       * @description The left block of a pair, or the block at the wall (from 0).
+       */
+      i: number;
+      /**
+       * Impulse
+       * @description Signed impulse on block i, in N s (+ is to the right); when a stuck group comes to rest at a wall, the wall's impulse on the whole group.
+       */
+      impulse: number;
+      /**
+       * Kind
+       * @enum {string}
+       */
+      kind: "pair" | "left_wall" | "right_wall";
+      /**
+       * Momentum
+       * @description Total momentum after the event, in kg m/s.
+       */
+      momentum: number;
+      /** Simultaneous */
+      simultaneous: boolean;
+      /** T */
+      t: number;
+      /** V After */
+      v_after: number[];
     };
     /**
      * EventRun
@@ -966,6 +1611,32 @@ export interface components {
       /** Value */
       value: string;
     };
+    /** Extreme */
+    Extreme: {
+      /**
+       * At
+       * @description Parameter value of the extreme (refined or grid).
+       */
+      at: number | null;
+      /** Grid Index */
+      grid_index: number | null;
+      /**
+       * Reason
+       * @description Why the grid point was kept, if it was.
+       */
+      reason: string | null;
+      /** Refined */
+      refined: boolean;
+      /** Value */
+      value: number | null;
+    };
+    /** ExtremeSummary */
+    ExtremeSummary: {
+      /** At */
+      at: number | null;
+      /** Value */
+      value: number | null;
+    };
     /** FieldComparison */
     FieldComparison: {
       /**
@@ -985,6 +1656,35 @@ export interface components {
       tolerance: components["schemas"]["Tolerance"];
       /** Within Tolerance */
       within_tolerance: boolean;
+    };
+    /** FinalStats */
+    FinalStats: {
+      /**
+       * Coverage 90 Count
+       * @description Paths inside the exact 90 % band at period H.
+       */
+      coverage_90_count: number;
+      /**
+       * Exact Sd
+       * @description Exact sd at period H from Σ_t (float evaluation).
+       */
+      exact_sd: number;
+      /**
+       * Mc Mean
+       * @description Monte Carlo mean at period H (math.fsum).
+       */
+      mc_mean: number;
+      /** Mc Q05 */
+      mc_q05: number;
+      /** Mc Q50 */
+      mc_q50: number;
+      /** Mc Q95 */
+      mc_q95: number;
+      /**
+       * Mc Sd
+       * @description Monte Carlo standard deviation at period H (N - 1).
+       */
+      mc_sd: number;
     };
     /** FitRule */
     FitRule: {
@@ -1019,6 +1719,121 @@ export interface components {
       counts: number[];
       /** Edges */
       edges: number[];
+    };
+    /** ImpulseRequest */
+    ImpulseRequest: {
+      /**
+       * Horizon
+       * @description Periods H; lags 0..H-1.
+       * @default 40
+       */
+      horizon?: number;
+      parameters?: components["schemas"]["Nk3Parameters"];
+      /**
+       * Persistence
+       * @description ρ of a persistent preset (default 0.5; at most 0.9 for cost-push). Leave empty for one-off and permanent presets.
+       */
+      persistence?: number | null;
+      /**
+       * Preset
+       * @description A library preset '<kind>.<profile>' (11 ids; no permanent cost-push).
+       * @default demand.one_off
+       * @enum {string}
+       */
+      preset?:
+        | "demand.one_off"
+        | "demand.persistent"
+        | "demand.permanent"
+        | "fiscal.one_off"
+        | "fiscal.persistent"
+        | "fiscal.permanent"
+        | "monetary.one_off"
+        | "monetary.persistent"
+        | "monetary.permanent"
+        | "cost_push.one_off"
+        | "cost_push.persistent";
+      /**
+       * Save Experiment
+       * @default true
+       */
+      save_experiment?: boolean;
+    };
+    /** ImpulseResponse */
+    ImpulseResponse: {
+      /** Assumptions */
+      assumptions: components["schemas"]["Assumption"][];
+      /** Checks */
+      checks: components["schemas"]["ValidationCheck"][];
+      /** Equations */
+      equations: components["schemas"]["Equation"][];
+      /** Horizon */
+      horizon: number;
+      /** Illustrative Note */
+      illustrative_note: string;
+      /** Inflation Gap */
+      inflation_gap: number[];
+      /** Lags */
+      lags: number[];
+      metadata: components["schemas"]["RunMetadata"];
+      /** Method Note */
+      method_note: string;
+      model: components["schemas"]["ModelInfo"];
+      /** Output Gap */
+      output_gap: number[];
+      parameters: components["schemas"]["Nk3Parameters"];
+      /** Persistence */
+      persistence: number | null;
+      /**
+       * Preset
+       * @enum {string}
+       */
+      preset:
+        | "demand.one_off"
+        | "demand.persistent"
+        | "demand.permanent"
+        | "fiscal.one_off"
+        | "fiscal.persistent"
+        | "fiscal.permanent"
+        | "monetary.one_off"
+        | "monetary.persistent"
+        | "monetary.permanent"
+        | "cost_push.one_off"
+        | "cost_push.persistent";
+      /** Rate Gap */
+      rate_gap: number[];
+      /** Sacrifice Ratio Note */
+      sacrifice_ratio_note: string;
+      shock: components["schemas"]["Nk3Shock"];
+      summary: components["schemas"]["ImpulseSummary"];
+      /** Unemployment Gap */
+      unemployment_gap: number[];
+      /** Units */
+      units: {
+        [key: string]: string;
+      };
+    };
+    /** ImpulseSummary */
+    ImpulseSummary: {
+      /**
+       * Asymptotic Half Life
+       * @description ln 2 / (-ln r), r = max(ρ(A), ρ_shock) (ρ(A) for a permanent shock): an asymptotic decay rate, a property of the parameters; null when r = 0, or when r rounds to 1 at the stability boundary (decay too slow to state).
+       */
+      asymptotic_half_life: number | null;
+      inflation_gap: components["schemas"]["SeriesMetrics"];
+      output_gap: components["schemas"]["SeriesMetrics"];
+      rate_gap: components["schemas"]["SeriesMetrics"];
+      /**
+       * Sacrifice Ratio
+       * @description (-Σ_{(p,q]} x) / (π̃_p - π̃_q), output lost per point of inflation removed from its peak p to its trough q; null with a reason when no clear disinflation.
+       */
+      sacrifice_ratio: number | null;
+      /** Sacrifice Ratio Peak Lag */
+      sacrifice_ratio_peak_lag: number | null;
+      /** Sacrifice Ratio Reason */
+      sacrifice_ratio_reason: string | null;
+      /** Sacrifice Ratio Trough Lag */
+      sacrifice_ratio_trough_lag: number | null;
+      unemployment_gap: components["schemas"]["SeriesMetrics"];
     };
     /** IntegratorRun */
     IntegratorRun: {
@@ -1166,6 +1981,130 @@ export interface components {
       /** Text */
       text: number;
     };
+    /** LineRequest */
+    LineRequest: {
+      /**
+       * Blocks
+       * @description 1-4 blocks, ordered left to right, not touching.
+       */
+      blocks?: components["schemas"]["Block"][];
+      /**
+       * Duration
+       * @description Run length T in s.
+       * @default 10
+       */
+      duration?: number;
+      /**
+       * Left Wall
+       * @description Position of a wall on the left, in m.
+       */
+      left_wall?: number | null;
+      /**
+       * Max Events
+       * @description The run stops at this many.
+       * @default 1000
+       */
+      max_events?: number;
+      /**
+       * N Samples
+       * @description Evenly spaced sample times.
+       * @default 401
+       */
+      n_samples?: number;
+      /**
+       * Restitution
+       * @description e between blocks: 1 elastic, 0 they stick.
+       * @default 1
+       */
+      restitution?: number;
+      /**
+       * Right Wall
+       * @description Position of a wall on the right, in m.
+       */
+      right_wall?: number | null;
+      /**
+       * Save Experiment
+       * @default true
+       */
+      save_experiment?: boolean;
+      /**
+       * Wall Restitution
+       * @description e at the walls.
+       * @default 1
+       */
+      wall_restitution?: number;
+    };
+    /** LineResponse */
+    LineResponse: {
+      /** Assumptions */
+      assumptions: components["schemas"]["Assumption"][];
+      /** Blocks */
+      blocks: components["schemas"]["Block"][];
+      /** Checks */
+      checks: components["schemas"]["ValidationCheck"][];
+      /** Collapse Flag */
+      collapse_flag: boolean;
+      /** Dke Total */
+      dke_total: number;
+      /** Duration */
+      duration: number;
+      /**
+       * Events
+       * @description The first rows of the event table.
+       */
+      events: components["schemas"]["EventRow"][];
+      /** Events Total */
+      events_total: number;
+      /** Frames Skip Collisions */
+      frames_skip_collisions: boolean;
+      /** Ke0 */
+      ke0: number;
+      /** Ke End */
+      ke_end: number;
+      /** Left Wall */
+      left_wall: number | null;
+      /** Max Events */
+      max_events: number;
+      metadata: components["schemas"]["RunMetadata"];
+      model: components["schemas"]["ModelInfo"];
+      /** N Samples */
+      n_samples: number;
+      /** Notes */
+      notes: string[];
+      /** P0 */
+      p0: number;
+      /** P End */
+      p_end: number;
+      /** Restitution */
+      restitution: number;
+      /** Right Wall */
+      right_wall: number | null;
+      samples: components["schemas"]["Samples"];
+      /** Simultaneous Events */
+      simultaneous_events: number;
+      /**
+       * Stopped Reason
+       * @enum {string}
+       */
+      stopped_reason: "duration" | "event_cap" | "no_more_events";
+      /** T End */
+      t_end: number;
+      /** Units */
+      units: {
+        [key: string]: string;
+      };
+      /**
+       * V End
+       * @description Velocities after the last event, in m/s.
+       */
+      v_end: number[];
+      /** Wall Events */
+      wall_events: number;
+      /** Wall Impulse Total */
+      wall_impulse_total: number;
+      /** Wall Restitution */
+      wall_restitution: number;
+    };
     /**
      * LoggedRun
      * @description A stored run as the log shows it: the record plus its lab and a one-line headline.
@@ -1304,6 +2243,92 @@ export interface components {
        * @description Semantic version of the model's equations and outputs.
        */
       version: string;
+    };
+    /** MonteCarloRequest */
+    MonteCarloRequest: {
+      /**
+       * Horizon
+       * @description Periods H.
+       * @default 40
+       */
+      horizon?: number;
+      /**
+       * N Paths
+       * @description Paths N.
+       * @default 2000
+       */
+      n_paths?: number;
+      parameters?: components["schemas"]["Nk3Parameters"];
+      /**
+       * Save Experiment
+       * @default true
+       */
+      save_experiment?: boolean;
+      /**
+       * Seed
+       * @description Seed of PCG64(SeedSequence(seed)); the same seed gives the same paths.
+       * @default 12345
+       */
+      seed?: number;
+      /**
+       * Shocks
+       * @description 1-4 random AR(1) shocks, each kind at most once.
+       */
+      shocks?: components["schemas"]["RandomShockSpec"][];
+    };
+    /** MonteCarloResponse */
+    MonteCarloResponse: {
+      /** Assumptions */
+      assumptions: components["schemas"]["Assumption"][];
+      /** Checks */
+      checks: components["schemas"]["ValidationCheck"][];
+      /** Draw Order */
+      draw_order: string;
+      /** Equations */
+      equations: components["schemas"]["Equation"][];
+      /** Generator */
+      generator: string;
+      /** Horizon */
+      horizon: number;
+      /** Illustrative Note */
+      illustrative_note: string;
+      metadata: components["schemas"]["RunMetadata"];
+      /** Method Note */
+      method_note: string;
+      model: components["schemas"]["ModelInfo"];
+      /** N Paths */
+      n_paths: number;
+      /** Numpy Version */
+      numpy_version: string;
+      parameters: components["schemas"]["Nk3Parameters"];
+      /** Periods */
+      periods: number[];
+      /** Sample Paths */
+      sample_paths: {
+        [key: string]: number[][];
+      };
+      /** Seed */
+      seed: number;
+      /** Series */
+      series: {
+        [key: string]: components["schemas"]["SeriesBands"];
+      };
+      /** Shocks */
+      shocks: components["schemas"]["RandomShockSpec"][];
+      summary: components["schemas"]["MonteCarloSummary"];
+      /** Units */
+      units: {
+        [key: string]: string;
+      };
+    };
+    /** MonteCarloSummary */
+    MonteCarloSummary: {
+      inflation_gap: components["schemas"]["FinalStats"];
+      /** N Paths */
+      n_paths: number;
+      output_gap: components["schemas"]["FinalStats"];
+      rate_gap: components["schemas"]["FinalStats"];
+      unemployment_gap: components["schemas"]["FinalStats"];
     };
     /** MultiplierParameters */
     MultiplierParameters: {
@@ -1493,6 +2518,165 @@ export interface components {
        */
       tax_multiplier: number;
     };
+    /** Nk3Parameters */
+    Nk3Parameters: {
+      /**
+       * A
+       * @description a: how strongly demand falls when the real rate rises (illustrative 1).
+       * @default 1
+       */
+      a?: number;
+      /**
+       * Beta
+       * @description β: Okun coefficient, log points of output gap per percentage point of unemployment gap (2, a rule of thumb).
+       * @default 2
+       */
+      beta?: number;
+      /**
+       * Kappa
+       * @description κ: Phillips-curve slope, the extra inflation per log point of output gap (illustrative 0.5).
+       * @default 0.5
+       */
+      kappa?: number;
+      /**
+       * Phi Pi
+       * @description φ_π: real-rate response to the inflation gap (0.5, the real-rate form of Taylor's 1993 coefficient 1.5, from standard textbook accounts, not verified; borrowed, not calibrated).
+       * @default 0.5
+       */
+      phi_pi?: number;
+      /**
+       * Phi X
+       * @description φ_x: real-rate response to the output gap (0.5, Taylor's 1993 value as given in standard textbook accounts, not verified; borrowed, not calibrated).
+       * @default 0.5
+       */
+      phi_x?: number;
+    };
+    /** Nk3Request */
+    Nk3Request: {
+      /**
+       * Horizon
+       * @description Number of periods simulated (t = 0..H).
+       * @default 40
+       */
+      horizon?: number;
+      parameters?: components["schemas"]["Nk3Parameters"];
+      /**
+       * Save Experiment
+       * @default true
+       */
+      save_experiment?: boolean;
+      /** Shocks */
+      shocks?: components["schemas"]["Nk3Shock"][];
+    };
+    /** Nk3Response */
+    Nk3Response: {
+      /** Assumptions */
+      assumptions: components["schemas"]["Assumption"][];
+      /** Checks */
+      checks: components["schemas"]["ValidationCheck"][];
+      /** Equations */
+      equations: components["schemas"]["Equation"][];
+      /** Horizon */
+      horizon: number;
+      /** Illustrative Note */
+      illustrative_note: string;
+      /**
+       * Inflation Gap
+       * @description π̃_t from its own contracting recurrence (D6); the baseline is 0.
+       */
+      inflation_gap: number[];
+      metadata: components["schemas"]["RunMetadata"];
+      /** Method Note */
+      method_note: string;
+      model: components["schemas"]["ModelInfo"];
+      /**
+       * Output Gap
+       * @description x_t from its own second-order recurrence in shock increments (D6); the baseline is x = 0.
+       */
+      output_gap: number[];
+      parameters: components["schemas"]["Nk3Parameters"];
+      /** Periods */
+      periods: number[];
+      /**
+       * Rate Gap
+       * @description r̃_t = φ_π·π̃_t + φ_x·x_t + m_t (the rule, one evaluation); the baseline is 0.
+       */
+      rate_gap: number[];
+      /** Shocks */
+      shocks: components["schemas"]["Nk3Shock"][];
+      summary: components["schemas"]["Nk3Summary"];
+      /**
+       * Unemployment Gap
+       * @description ũ_t = -x_t/β (Okun, one division); the baseline is 0.
+       */
+      unemployment_gap: number[];
+      /** Units */
+      units: {
+        [key: string]: string;
+      };
+    };
+    /** Nk3Shock */
+    Nk3Shock: {
+      /**
+       * Kind
+       * @enum {string}
+       */
+      kind: "demand" | "fiscal" | "monetary" | "cost_push";
+      profile: components["schemas"]["ShockProfile"];
+    };
+    /** Nk3Summary */
+    Nk3Summary: {
+      /**
+       * Alternating Mode
+       * @description True when an eigenvalue is negative (φ_x > 0, or q = 1 - κ·a·φ_π < 0, decided in rational arithmetic of the inputs): part of the response overshoots and changes sign from period to period.
+       */
+      alternating_mode: boolean;
+      /**
+       * Eigenvalues
+       * @description [λ₁, λ₂] of the state matrix (both real, R2), from the quadratic formula in floating point (up to rounding); the larger magnitude first.
+       */
+      eigenvalues: number[];
+      /**
+       * Final Inflation Gap
+       * @description π̃_H, the inflation gap at the horizon.
+       */
+      final_inflation_gap: number;
+      /**
+       * Final Output Gap
+       * @description x_H, the output gap at the horizon.
+       */
+      final_output_gap: number;
+      /**
+       * Final Rate Gap
+       * @description r̃_H, the real-rate gap at the horizon.
+       */
+      final_rate_gap: number;
+      /**
+       * Final Unemployment Gap
+       * @description ũ_H, the unemployment gap at the horizon.
+       */
+      final_unemployment_gap: number;
+      /**
+       * Spectral Radius
+       * @description max |λ|: the share of a disturbance left per period in the long run (a property of the policy and the economy, not of this run's shocks).
+       */
+      spectral_radius: number;
+      /**
+       * Stability Margin
+       * @description 2(1 - a·φ_x) - κ·a·φ_π, evaluated in floating point: positive in exact arithmetic for every accepted run (stability is decided in rational arithmetic before the run); the float value may round to 0 or slightly below near the boundary.
+       */
+      stability_margin: number;
+      /**
+       * Steady State Inflation Gap
+       * @description π̃* = (D_p/a - M_p)/φ_π over the permanent shocks (closed form, R4), in percentage points; 0 when every shock is temporary (inflation returns to target).
+       */
+      steady_state_inflation_gap: number;
+      /**
+       * Steady State Rate Gap
+       * @description r̃* = D_p/a over the permanent shocks (closed form, R4), in percentage points; 0 when every shock is temporary.
+       */
+      steady_state_rate_gap: number;
+    };
     /** NumericSummary */
     NumericSummary: {
       /** Count */
@@ -1553,6 +2737,132 @@ export interface components {
       range: number;
       /** Rtol */
       rtol: number;
+    };
+    /** OrbitElementsOut */
+    OrbitElementsOut: {
+      /**
+       * M0
+       * @description Mean anomaly at t = 0, in rad.
+       */
+      M0: number;
+      /**
+       * A
+       * @description Semi-major axis of the relative orbit, in m.
+       */
+      a: number;
+      /**
+       * Apoapsis
+       * @description a(1 + e), in m.
+       */
+      apoapsis: number;
+      /**
+       * E
+       * @description Eccentricity.
+       */
+      e: number;
+      /**
+       * E Vec
+       * @description Eccentricity (Laplace-Runge-Lenz) vector.
+       */
+      e_vec: number[];
+      /**
+       * Energy
+       * @description Specific orbital energy, in J/kg.
+       */
+      energy: number;
+      /**
+       * Escape Speed0
+       * @description √(2μ/r) at t = 0, in m/s.
+       */
+      escape_speed0: number;
+      /**
+       * H
+       * @description Specific angular momentum, in m²/s (> 0 anticlockwise).
+       */
+      h: number;
+      /**
+       * Mu
+       * @description μ = G(m₁ + m₂), in m³/s².
+       */
+      mu: number;
+      /**
+       * Omega
+       * @description Argument of periapsis, in rad.
+       */
+      omega: number;
+      /**
+       * Periapsis
+       * @description a(1 − e), in m.
+       */
+      periapsis: number;
+      /**
+       * Period
+       * @description Period, in s.
+       */
+      period: number;
+      /**
+       * Speed0
+       * @description The relative speed at t = 0, in m/s.
+       */
+      speed0: number;
+    };
+    /** OrbitSamples */
+    OrbitSamples: {
+      /**
+       * Areal Velocity
+       * @description ½ |r × v|, in m²/s.
+       */
+      areal_velocity: number[];
+      /**
+       * Kinetic
+       * @description ½ μ_red |v|², in J (μ_red = m₁m₂/(m₁ + m₂)).
+       */
+      kinetic: number[];
+      /**
+       * Potential
+       * @description −G m₁ m₂ / r, in J.
+       */
+      potential: number[];
+      /**
+       * R
+       * @description Separation, in m.
+       */
+      r: number[];
+      /** T */
+      t: number[];
+      /**
+       * Total
+       * @description Kinetic plus potential, in J.
+       */
+      total: number[];
+      /**
+       * Vx
+       * @description Relative velocity, in m/s.
+       */
+      vx: number[];
+      /** Vy */
+      vy: number[];
+      /**
+       * X
+       * @description Relative position x = x₂ − x₁, in m.
+       */
+      x: number[];
+      /**
+       * X1
+       * @description Body 1 about the barycentre, in m.
+       */
+      x1: number[];
+      /**
+       * X2
+       * @description Body 2 about the barycentre, in m.
+       */
+      x2: number[];
+      /** Y */
+      y: number[];
+      /** Y1 */
+      y1: number[];
+      /** Y2 */
+      y2: number[];
     };
     /** OrderFitResult */
     OrderFitResult: {
@@ -2584,6 +3894,24 @@ export interface components {
       /** Method Note */
       method_note: string;
     };
+    /** RandomShockSpec */
+    RandomShockSpec: {
+      /**
+       * Kind
+       * @enum {string}
+       */
+      kind: "demand" | "fiscal" | "monetary" | "cost_push";
+      /**
+       * Persistence
+       * @description ρ: e_t = ρ e_{t-1} + σ η_t (at most 0.95; 0.9 for cost-push).
+       */
+      persistence: number;
+      /**
+       * Sigma
+       * @description σ: standard deviation of each period's new draw, in units of the kind (10⁻⁶ to 10).
+       */
+      sigma: number;
+    };
     /** RecomputeRequest */
     RecomputeRequest: {
       /** @description Only for a dataset profile of an uploaded file. */
@@ -2614,7 +3942,15 @@ export interface components {
         | components["schemas"]["OscillatorIntegratorResponse"]
         | components["schemas"]["ResonanceSweepResponse"]
         | components["schemas"]["MultiplierResponse"]
-        | components["schemas"]["AdAsResponse"];
+        | components["schemas"]["AdAsResponse"]
+        | components["schemas"]["Nk3Response"]
+        | components["schemas"]["ImpulseResponse"]
+        | components["schemas"]["SchoolsResponse"]
+        | components["schemas"]["MonteCarloResponse"]
+        | components["schemas"]["SensitivityResponse"]
+        | components["schemas"]["LineResponse"]
+        | components["schemas"]["DiscsResponse"]
+        | components["schemas"]["TwoBodyResponse"];
     };
     /**
      * ReferenceLine
@@ -2954,6 +4290,21 @@ export interface components {
        */
       sample_id: "lab_measurements" | "messy_survey";
     };
+    /** Samples */
+    Samples: {
+      /** T */
+      t: number[];
+      /**
+       * V
+       * @description Velocities just after any event at that time.
+       */
+      v: number[][];
+      /**
+       * X
+       * @description Left edges, one list per block (exact samples).
+       */
+      x: number[][];
+    };
     /** SavingsPolicy */
     SavingsPolicy: {
       /**
@@ -2968,6 +4319,365 @@ export interface components {
        * @default 20
        */
       policy_year?: number;
+    };
+    /** SchoolResult */
+    SchoolResult: {
+      /** Assumes */
+      assumes: string[];
+      /** Checks */
+      checks: components["schemas"]["ValidationCheck"][];
+      /** Id */
+      id: string;
+      /** Inflation Gap */
+      inflation_gap: number[];
+      /** Name */
+      name: string;
+      /** Output Gap */
+      output_gap: number[];
+      parameters: components["schemas"]["Nk3Parameters"];
+      /** Policy Views */
+      policy_views: string;
+      /** Rate Gap */
+      rate_gap: number[];
+      /** Sacrifice Ratio Note */
+      sacrifice_ratio_note: string;
+      summary: components["schemas"]["ImpulseSummary"];
+      /** Unemployment Gap */
+      unemployment_gap: number[];
+    };
+    /**
+     * SchoolsRequest
+     * @description 3.4's request without parameters: the three fixed sets supply them (plan D1, D2).
+     */
+    SchoolsRequest: {
+      /**
+       * Horizon
+       * @description Periods H; lags 0..H-1.
+       * @default 40
+       */
+      horizon?: number;
+      /**
+       * Persistence
+       * @description ρ of a persistent preset (default 0.5; at most 0.9 for cost-push). Leave empty for one-off and permanent presets.
+       */
+      persistence?: number | null;
+      /**
+       * Preset
+       * @description A library preset '<kind>.<profile>' (11 ids; no permanent cost-push).
+       * @default demand.one_off
+       * @enum {string}
+       */
+      preset?:
+        | "demand.one_off"
+        | "demand.persistent"
+        | "demand.permanent"
+        | "fiscal.one_off"
+        | "fiscal.persistent"
+        | "fiscal.permanent"
+        | "monetary.one_off"
+        | "monetary.persistent"
+        | "monetary.permanent"
+        | "cost_push.one_off"
+        | "cost_push.persistent";
+      /**
+       * Save Experiment
+       * @default true
+       */
+      save_experiment?: boolean;
+    };
+    /** SchoolsResponse */
+    SchoolsResponse: {
+      /** Assumptions */
+      assumptions: components["schemas"]["Assumption"][];
+      /** Equations */
+      equations: components["schemas"]["Equation"][];
+      /** Framing Note */
+      framing_note: string;
+      /** Horizon */
+      horizon: number;
+      /** Illustrative Note */
+      illustrative_note: string;
+      /** Lags */
+      lags: number[];
+      metadata: components["schemas"]["RunMetadata"];
+      /** Method Note */
+      method_note: string;
+      model: components["schemas"]["ModelInfo"];
+      /** Persistence */
+      persistence: number | null;
+      /**
+       * Preset
+       * @enum {string}
+       */
+      preset:
+        | "demand.one_off"
+        | "demand.persistent"
+        | "demand.permanent"
+        | "fiscal.one_off"
+        | "fiscal.persistent"
+        | "fiscal.permanent"
+        | "monetary.one_off"
+        | "monetary.persistent"
+        | "monetary.permanent"
+        | "cost_push.one_off"
+        | "cost_push.persistent";
+      /** Schools */
+      schools: components["schemas"]["SchoolResult"][];
+      shock: components["schemas"]["Nk3Shock"];
+      /** Units */
+      units: {
+        [key: string]: string;
+      };
+    };
+    /** SensitivityRequest */
+    SensitivityRequest: {
+      /**
+       * Delta
+       * @description δ: the tornado moves each parameter to (1 − δ) and (1 + δ) times its base.
+       * @default 0.1
+       */
+      delta?: number;
+      /**
+       * Horizon
+       * @description Periods H; lags 0..H-1.
+       * @default 40
+       */
+      horizon?: number;
+      /**
+       * Lower
+       * @description Sweep start.
+       * @default 0.01
+       */
+      lower?: number;
+      /**
+       * N Points
+       * @description Evenly spaced sweep points.
+       * @default 41
+       */
+      n_points?: number;
+      /**
+       * Outcome
+       * @description The outcome studied.
+       * @default asymptotic_half_life
+       * @enum {string}
+       */
+      outcome?:
+        | "spectral_radius"
+        | "asymptotic_half_life"
+        | "sacrifice_ratio"
+        | "cumulative_output"
+        | "cumulative_unemployment"
+        | "inflation_long_run";
+      /** @description The base: every change is made from here. */
+      parameters?: components["schemas"]["Nk3Parameters"];
+      /**
+       * Persistence
+       * @description ρ of a persistent preset (3.4's rules); empty otherwise.
+       */
+      persistence?: number | null;
+      /**
+       * Preset
+       * @description The 3.4 library shock (a unit shock).
+       * @default demand.one_off
+       * @enum {string}
+       */
+      preset?:
+        | "demand.one_off"
+        | "demand.persistent"
+        | "demand.permanent"
+        | "fiscal.one_off"
+        | "fiscal.persistent"
+        | "fiscal.permanent"
+        | "monetary.one_off"
+        | "monetary.persistent"
+        | "monetary.permanent"
+        | "cost_push.one_off"
+        | "cost_push.persistent";
+      /**
+       * Save Experiment
+       * @default true
+       */
+      save_experiment?: boolean;
+      /**
+       * Sweep Parameter
+       * @description The parameter swept.
+       * @default kappa
+       * @enum {string}
+       */
+      sweep_parameter?: "a" | "kappa" | "phi_pi" | "phi_x" | "beta";
+      /**
+       * Upper
+       * @description Sweep end.
+       * @default 5
+       */
+      upper?: number;
+    };
+    /** SensitivityResponse */
+    SensitivityResponse: {
+      /** Assumptions */
+      assumptions: components["schemas"]["Assumption"][];
+      /** Base Reason */
+      base_reason: string | null;
+      /** Base Value */
+      base_value: number | null;
+      /** Checks */
+      checks: components["schemas"]["ValidationCheck"][];
+      /**
+       * Closed Form
+       * @description The closed form shown beside the values, if any.
+       */
+      closed_form: string | null;
+      /** Delta */
+      delta: number;
+      /** Horizon */
+      horizon: number;
+      /** Illustrative Note */
+      illustrative_note: string;
+      /** Interior Peaks */
+      interior_peaks: number;
+      /** Lower */
+      lower: number;
+      maximum: components["schemas"]["Extreme"];
+      metadata: components["schemas"]["RunMetadata"];
+      /** Method Note */
+      method_note: string;
+      minimum: components["schemas"]["Extreme"];
+      model: components["schemas"]["ModelInfo"];
+      /** N Points */
+      n_points: number;
+      /**
+       * Outcome
+       * @enum {string}
+       */
+      outcome:
+        | "spectral_radius"
+        | "asymptotic_half_life"
+        | "sacrifice_ratio"
+        | "cumulative_output"
+        | "cumulative_unemployment"
+        | "inflation_long_run";
+      /** Outcome Label */
+      outcome_label: string;
+      /** Outcome Unit */
+      outcome_unit: string;
+      parameters: components["schemas"]["Nk3Parameters"];
+      /** Persistence */
+      persistence: number | null;
+      /**
+       * Preset
+       * @enum {string}
+       */
+      preset:
+        | "demand.one_off"
+        | "demand.persistent"
+        | "demand.permanent"
+        | "fiscal.one_off"
+        | "fiscal.persistent"
+        | "fiscal.permanent"
+        | "monetary.one_off"
+        | "monetary.persistent"
+        | "monetary.permanent"
+        | "cost_push.one_off"
+        | "cost_push.persistent";
+      summary: components["schemas"]["SensitivitySummary"];
+      sweep: components["schemas"]["Sweep"];
+      /**
+       * Sweep Parameter
+       * @enum {string}
+       */
+      sweep_parameter: "a" | "kappa" | "phi_pi" | "phi_x" | "beta";
+      /**
+       * Tornado
+       * @description In display order (rank 1 first).
+       */
+      tornado: components["schemas"]["TornadoRow"][];
+      /** Units */
+      units: {
+        [key: string]: string;
+      };
+      /** Upper */
+      upper: number;
+      /**
+       * Uses
+       * @description The inputs this outcome depends on.
+       */
+      uses: string[];
+    };
+    /** SensitivitySummary */
+    SensitivitySummary: {
+      /** Base Value */
+      base_value: number | null;
+      /** Interior Peaks */
+      interior_peaks: number;
+      maximum: components["schemas"]["ExtremeSummary"];
+      minimum: components["schemas"]["ExtremeSummary"];
+      /**
+       * Tornado
+       * @description Keyed by parameter, fixed order.
+       */
+      tornado: {
+        [key: string]: components["schemas"]["TornadoSide"];
+      };
+      /** Undefined Points */
+      undefined_points: number;
+    };
+    /** SeriesBands */
+    SeriesBands: {
+      /**
+       * Coverage 90
+       * @description Pointwise share of paths inside the exact 90 % band; null where the exact sd is 0.
+       */
+      coverage_90: (number | null)[];
+      /** Exact Lower 90 */
+      exact_lower_90: number[];
+      /** Exact Sd */
+      exact_sd: number[];
+      /** Exact Upper 90 */
+      exact_upper_90: number[];
+      /** Mean */
+      mean: number[];
+      /** Q05 */
+      q05: number[];
+      /** Q25 */
+      q25: number[];
+      /** Q50 */
+      q50: number[];
+      /** Q75 */
+      q75: number[];
+      /** Q95 */
+      q95: number[];
+      /** Sd */
+      sd: number[];
+    };
+    /** SeriesMetrics */
+    SeriesMetrics: {
+      /**
+       * Cumulative
+       * @description Σ_j y_j over lags 0..H-1, within the horizon.
+       */
+      cumulative: number;
+      /**
+       * Half Life
+       * @description Lags after the peak until |y - y_∞| stays at or below half the peak deviation, measured within the horizon; null with a reason otherwise.
+       */
+      half_life: number | null;
+      /** Half Life Reason */
+      half_life_reason: string | null;
+      /**
+       * Peak Lag
+       * @description j*, the earliest lag of the largest |y_j - y_∞|.
+       */
+      peak_lag: number;
+      /**
+       * Peak Value
+       * @description y at the peak lag (signed).
+       */
+      peak_value: number;
+      /**
+       * Steady State
+       * @description y_∞, the long-run value (0 for a temporary shock).
+       */
+      steady_state: number;
     };
     /** ShockProfile */
     ShockProfile: {
@@ -3138,6 +4848,26 @@ export interface components {
       /** Savings Rate */
       savings_rate: number;
     };
+    /** Sweep */
+    Sweep: {
+      /**
+       * Exact
+       * @description The closed form at each point where the outcome has one (else null).
+       */
+      exact: (number | null)[] | null;
+      /**
+       * Outcome
+       * @description Computed outcome; null where undefined.
+       */
+      outcome: (number | null)[];
+      /** Reasons */
+      reasons: (string | null)[];
+      /**
+       * Values
+       * @description The swept parameter's grid.
+       */
+      values: number[];
+    };
     /**
      * Tolerance
      * @description Two values agree if ``|a - b| <= absolute + relative * max(|a|, |b|)``. Both zero means
@@ -3151,6 +4881,67 @@ export interface components {
       /** Relative */
       relative: number;
     };
+    /** TornadoRow */
+    TornadoRow: {
+      /** Base Parameter Value */
+      base_parameter_value: number;
+      /** High */
+      high: number | null;
+      /** High Clamped */
+      high_clamped: boolean;
+      /**
+       * High Parameter Value
+       * @description (1 + δ)·base, clamped to the bounds.
+       */
+      high_parameter_value: number;
+      /** High Reason */
+      high_reason: string | null;
+      /**
+       * Low
+       * @description The outcome at the low value (null with a reason).
+       */
+      low: number | null;
+      /** Low Clamped */
+      low_clamped: boolean;
+      /**
+       * Low Parameter Value
+       * @description (1 − δ)·base, clamped to the bounds.
+       */
+      low_parameter_value: number;
+      /** Low Reason */
+      low_reason: string | null;
+      /** Note */
+      note: string | null;
+      /**
+       * Parameter
+       * @enum {string}
+       */
+      parameter: "a" | "kappa" | "phi_pi" | "phi_x" | "beta";
+      /**
+       * Rank
+       * @description Display position from 1 (null sides first, then by swing).
+       */
+      rank: number;
+      /**
+       * Swing
+       * @description |high − low|; null if either side is.
+       */
+      swing: number | null;
+      /**
+       * Tied
+       * @description Its swing equals another row's to 1e-12 relative.
+       */
+      tied: boolean;
+    };
+    /** TornadoSide */
+    TornadoSide: {
+      /** High */
+      high: number | null;
+      /** Low */
+      low: number | null;
+      /** Swing */
+      swing: number | null;
+    };
     /** TrajectorySample */
     TrajectorySample: {
       /**
@@ -3162,6 +4953,110 @@ export interface components {
       x: number[];
       /** Y */
       y: number[];
+    };
+    /** TwoBodyRequest */
+    TwoBodyRequest: {
+      /**
+       * Duration
+       * @description Run length in s (at most 1,000 periods).
+       * @default 31558195.965114955
+       */
+      duration?: number;
+      /**
+       * M1
+       * @description Mass m₁ in kg.
+       * @default 1.988409870698051e+30
+       */
+      m1?: number;
+      /**
+       * M2
+       * @description Mass m₂ in kg.
+       * @default 5.9722e+24
+       */
+      m2?: number;
+      /**
+       * N Samples
+       * @description Evenly spaced sample times.
+       * @default 401
+       */
+      n_samples?: number;
+      /**
+       * Save Experiment
+       * @default true
+       */
+      save_experiment?: boolean;
+      /**
+       * Vx0
+       * @description Relative v_x at t = 0, in m/s.
+       * @default 0
+       */
+      vx0?: number;
+      /**
+       * Vy0
+       * @description Relative v_y at t = 0, in m/s.
+       * @default 30286.35009294769
+       */
+      vy0?: number;
+      /**
+       * X0
+       * @description Relative x at t = 0, in m.
+       * @default 147099733358.89624
+       */
+      x0?: number;
+      /**
+       * Y0
+       * @description Relative y at t = 0, in m.
+       * @default 0
+       */
+      y0?: number;
+    };
+    /** TwoBodyResponse */
+    TwoBodyResponse: {
+      /** Apoapsis Passages */
+      apoapsis_passages: number;
+      /** Assumptions */
+      assumptions: components["schemas"]["Assumption"][];
+      /** Checks */
+      checks: components["schemas"]["ValidationCheck"][];
+      /** Duration */
+      duration: number;
+      elements: components["schemas"]["OrbitElementsOut"];
+      /** Few Samples Per Period */
+      few_samples_per_period: boolean;
+      /** Kepler Max Iterations */
+      kepler_max_iterations: number;
+      /** M1 */
+      m1: number;
+      /** M2 */
+      m2: number;
+      metadata: components["schemas"]["RunMetadata"];
+      model: components["schemas"]["ModelInfo"];
+      /** N Samples */
+      n_samples: number;
+      /** Notes */
+      notes: string[];
+      /** Periapsis Passages */
+      periapsis_passages: number;
+      /** Periods In Run */
+      periods_in_run: number;
+      samples: components["schemas"]["OrbitSamples"];
+      /**
+       * Third Law Period
+       * @description 2π√(a³/μ), in s: how the period is computed (exact by construction).
+       */
+      third_law_period: number;
+      /** Units */
+      units: {
+        [key: string]: string;
+      };
+      /** Vx0 */
+      vx0: number;
+      /** Vy0 */
+      vy0: number;
+      /** X0 */
+      x0: number;
+      /** Y0 */
+      y0: number;
     };
     /** UploadSource */
     UploadSource: {
@@ -3187,7 +5082,7 @@ export interface components {
        * Kind
        * @enum {string}
        */
-      kind: "exact_identity" | "numerical_diagnostic" | "informational";
+      kind: "exact_identity" | "numerical_diagnostic" | "statistical_test" | "informational";
       /** Label */
       label: string;
       /** Note */
@@ -3324,6 +5219,315 @@ export interface operations {
         };
         content: {
           "application/json": components["schemas"]["MultiplierResponse"];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  nk3_irf_info_api_v1_economy_nk3_impulse_responses_info_get: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ModelInfo"];
+        };
+      };
+    };
+  };
+  nk3_irf_library_api_v1_economy_nk3_impulse_responses_library_get: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": {
+            [key: string]: string;
+          }[];
+        };
+      };
+    };
+  };
+  simulate_nk3_irf_api_v1_economy_nk3_impulse_responses_simulate_post: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["ImpulseRequest"];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ImpulseResponse"];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  nk3_info_api_v1_economy_nk3_info_get: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ModelInfo"];
+        };
+      };
+    };
+  };
+  nk3_mc_info_api_v1_economy_nk3_monte_carlo_info_get: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ModelInfo"];
+        };
+      };
+    };
+  };
+  simulate_nk3_mc_api_v1_economy_nk3_monte_carlo_simulate_post: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["MonteCarloRequest"];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["MonteCarloResponse"];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  nk3_schools_info_api_v1_economy_nk3_schools_info_get: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ModelInfo"];
+        };
+      };
+    };
+  };
+  nk3_schools_sets_api_v1_economy_nk3_schools_sets_get: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": {
+            [key: string]: unknown;
+          }[];
+        };
+      };
+    };
+  };
+  simulate_nk3_schools_api_v1_economy_nk3_schools_simulate_post: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["SchoolsRequest"];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["SchoolsResponse"];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  nk3_sens_info_api_v1_economy_nk3_sensitivity_info_get: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ModelInfo"];
+        };
+      };
+    };
+  };
+  simulate_nk3_sens_api_v1_economy_nk3_sensitivity_simulate_post: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["SensitivityRequest"];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["SensitivityResponse"];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  simulate_nk3_api_v1_economy_nk3_simulate_post: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["Nk3Request"];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["Nk3Response"];
         };
       };
       /** @description Validation Error */
@@ -3607,6 +5811,231 @@ export interface operations {
         };
         content: {
           "application/json": components["schemas"]["Health"];
+        };
+      };
+    };
+  };
+  collisions_discs_info_api_v1_physics_collisions_discs_info_get: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ModelInfo"];
+        };
+      };
+    };
+  };
+  collisions_discs_presets_api_v1_physics_collisions_discs_presets_get: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": {
+            [key: string]: unknown;
+          }[];
+        };
+      };
+    };
+  };
+  simulate_collisions_discs_api_v1_physics_collisions_discs_simulate_post: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["DiscsRequest"];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["DiscsResponse"];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  collisions_line_info_api_v1_physics_collisions_line_info_get: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ModelInfo"];
+        };
+      };
+    };
+  };
+  collisions_line_presets_api_v1_physics_collisions_line_presets_get: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": {
+            [key: string]: unknown;
+          }[];
+        };
+      };
+    };
+  };
+  simulate_collisions_line_api_v1_physics_collisions_line_simulate_post: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["LineRequest"];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["LineResponse"];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  orbits_two_body_info_api_v1_physics_orbits_two_body_info_get: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ModelInfo"];
+        };
+      };
+    };
+  };
+  orbits_two_body_presets_api_v1_physics_orbits_two_body_presets_get: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": {
+            [key: string]: unknown;
+          }[];
+        };
+      };
+    };
+  };
+  simulate_orbits_two_body_api_v1_physics_orbits_two_body_simulate_post: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["TwoBodyRequest"];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["TwoBodyResponse"];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
         };
       };
     };

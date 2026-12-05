@@ -1,9 +1,15 @@
 import type {
   AdAsResponse,
   AngleSweepResponse,
+  ImpulseResponse,
   IntegratorStudyResponse,
+  DiscsResponse,
+  LineResponse,
   ModelResponse,
+  MonteCarloResponse,
+  SensitivityResponse,
   MultiplierResponse,
+  Nk3Response,
   OscillatorIntegratorResponse,
   OscillatorResponse,
   ProfileResponse,
@@ -11,7 +17,9 @@ import type {
   QuadraticAngleSweepResponse,
   QuadraticDragResponse,
   ResonanceSweepResponse,
+  SchoolsResponse,
   SolowResponse,
+  TwoBodyResponse,
 } from "./client";
 
 /** Each model id and the response it returns. */
@@ -24,9 +32,17 @@ export interface ResponseOf {
   "physics.oscillator": OscillatorResponse;
   "physics.oscillator.integrators": OscillatorIntegratorResponse;
   "physics.oscillator.resonance_sweep": ResonanceSweepResponse;
+  "physics.collisions.line": LineResponse;
+  "physics.collisions.discs": DiscsResponse;
+  "physics.orbits.two_body": TwoBodyResponse;
   "economy.solow": SolowResponse;
   "economy.multiplier": MultiplierResponse;
   "economy.ad_as": AdAsResponse;
+  "economy.nk3": Nk3Response;
+  "economy.nk3.impulse_responses": ImpulseResponse;
+  "economy.nk3.schools": SchoolsResponse;
+  "economy.nk3.monte_carlo": MonteCarloResponse;
+  "economy.nk3.sensitivity": SensitivityResponse;
   "quant.dataset_profile": ProfileResponse;
 }
 

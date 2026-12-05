@@ -14,6 +14,152 @@ maps each to its new hash. GitHub PR pages keep the old hashes.
 
 ---
 
+## Roadmap 4.3: two-body orbits (DRAFT, awaiting the author)
+- **Merged:** PR #47 (2026-12-05, step 4.3): `physics.orbits.two_body` v1.0.0, the page
+  `/physics/orbits`. Plans merged before it: PR #45 (4.3) and PR #46 (a resting-contact rule for
+  disc jams, not built).
+- **What it does:** two point masses on a bound orbit (e ≤ 0.99), given as the relative position
+  and velocity; the position at any time comes from Kepler's equation M = E − e sin E, solved by
+  Newton's method inside a bracket, so there is no time step. Both bodies move about a fixed
+  barycentre. The page shows the elements, both paths with periapsis and apoapsis, the energy
+  split, the areal velocity, an animation and four checks (energy, angular momentum, the
+  eccentricity vector, the Kepler residual). Guide: Physics Part 26; brief `docs/briefs/4.3.md`.
+- **Key concepts:** two bodies reduce to one around a centre of mass m₁ + m₂; Kepler's equation
+  has no formula for E; long ellipses lose digits near periapsis, so cos E − e and 1 − e cos E are
+  rewritten with sin²(E/2); the third-law row is exact by construction, and the real check is an
+  independent numerical integration in the tests.
+- **Decisions and trade-offs:** the relative state as input, e capped at 0.99, replay within
+  tolerance (sin, cos and atan2 are not correctly rounded). The plan review caught a circular
+  start placed at the wrong angle and a loss of digits near periapsis; the build found that the
+  planned stop test looped near periapsis at e ≥ 0.9; the code review found a 500 on an absurdly
+  short run. All fixed with tests.
+- **Revisit:** unbound orbits; the phase error grows with time (printed per run).
+- **Next:** 4.4, the long-run integrator comparison against this exact orbit (plan first).
+
+## Roadmap 4.2: discs in a box
+- **Merged:** PR #44 (2026-12-04, step 4.2): `physics.collisions.discs` v1.0.0, the "Discs in a
+  box" view of `/physics/collisions`. Plan merged before it: PR #43.
+- **What it does:** up to eight smooth discs in a rectangular box with restitution e (at least
+  0.01) between discs and e_w at the walls; a second event-driven engine finds each contact time
+  as the root of a quadratic and pushes only along the line of centres. The page shows the paths
+  of the centres, momentum and energy, an animation, the event table and four checks (momentum,
+  energy, overlap, and angular momentum at disc collisions). Guide: Physics Part 25; brief
+  `docs/briefs/4.2.md`.
+- **Key concepts:** the 90° rule for equal elastic discs; the stable root c/(−b + √d) and the
+  cross-product discriminant, with the conditioning of a near-contact stated; no position
+  correction (only an approaching pair can collide, and the overlap is measured); 2-D collisions
+  are chaotic, so long runs are checked by conservation laws.
+- **Decisions and trade-offs:** a separate engine beside 4.1's (4.1 untouched); e = 0 stays in
+  4.1. Reviews found a divide-by-zero from a subnormal speed at a near-contact, rounding floors
+  that underflowed and let a corner jam repeat at one instant, and a false plan claim about small
+  e; all fixed with tests. A disc pressed into a wall or corner with a small e_w still cascades
+  at one instant (labelled): there is no resting-contact rule.
+- **Revisit:** the resting-contact rule; grazing contacts are ill-conditioned; replay "differs"
+  after a code change is expected in a chaotic system.
+- **Next:** 4.3, two-body orbits (plan first).
+
+## Roadmap 4.1: collisions on a line (DRAFT, awaiting the author)
+- **Merged:** PR #42 (2026-12-03, step 4.1, 45 files): `physics.collisions.line` v1.0.0 and the page
+  `/physics/collisions`. Also merged that day: PR #40 (the Phase 4 plan) and PR #41 (Phase 3
+  cleanup: transitive tie groups, a re-pinned sensitivity golden run).
+- **What it does:** up to four blocks on a line with optional walls and restitution e and e_w;
+  an event-driven engine jumps from one collision to the next (time = gap / closing speed), so
+  the motion between events is exact. The page shows the event table, a position-time diagram,
+  momentum and kinetic energy, an animation and four bookkeeping checks. Guide: Physics Part 24;
+  brief `docs/briefs/4.1.md`.
+- **Key concepts:** events instead of time steps; restitution and ΔKE = −½μ(1 − e²)c²; anchored
+  positions so rounding does not build up; Galperin's π (31 collisions at 1 : 100, 3,141 at
+  1 : 10⁶, matched exactly); inelastic collapse below e = 7 − 4√3, shown only as a labelled
+  heuristic.
+- **Decisions and trade-offs:** simultaneous collisions resolved left to right (a modelling rule,
+  so touching starts are refused); with e = 0 a touching group takes one common velocity, and a
+  stuck group driven into a wall rests in one event; each event's ΔKE comes from its formula so
+  the energy check compares two routes. Reviews found a slow pair jumping ahead of the first
+  collision, a missed slow collision beside a fast block, and quadratic-time sampling (6 s to
+  under 1 s); all fixed with regression tests.
+- **Revisit:** Galperin is tested only to 1 : 10⁶; the collapse label is a heuristic; replay of
+  near-simultaneous events can honestly say "differs".
+- **Next:** 4.2, discs in a box (plan first).
+
+## Roadmap 3.7: sensitivity analysis (DRAFT, awaiting the author)
+- **Merged:** PR #39 (2026-12-02, step 3.7, 40 files): `economy.nk3.sensitivity` v1.0.0 and the
+  "Sensitivity" panel on `/economy/nk3`. Phase 3 is complete.
+- **What it does:** a tornado moves each NK parameter by ±δ with the others fixed, and a sweep
+  moves one parameter across its range, for six outcomes; unstable points are gaps, and the
+  sweep's extremes are refined with Brent's method from `numerics/sweep.py`. Guide: Economy
+  Part 17; brief `docs/briefs/3.7.md`.
+- **Key concepts:** one-at-a-time changes hide interactions (κ and φ_π tie because the model sees
+  only c = κaφ_π, except after a cost-push shock); shocks die out fastest at
+  κ* = (1 − aφ_x)/(aφ_π), not at the largest κ; the sacrifice ratio has only a κ bar (SR = 1/κ).
+- **Decisions and trade-offs:** local and one-at-a-time, so cheap and readable but silent on
+  global uncertainty; the work budget is checked before any work; replay of extreme locations
+  uses Brent's stopping rule as an engineering tolerance, not a proved bound; reviews limited the
+  tie to non-cost-push shocks and added a planted-fault test for SN-C2.
+- **Revisit:** the tie comparator is not transitive at rounding level; replay recomputes the study
+  for its tolerance floor; global and interaction sensitivity.
+- **Next:** Phase 4, collisions and orbits (needs a phase plan first).
+
+## Roadmap 3.6: Monte Carlo with recorded seeds (DRAFT, awaiting the author)
+- **Merged:** PR #38 (2026-12-02, step 3.6, 43 files): `economy.nk3.monte_carlo` v1.0.0 and the
+  "Monte Carlo" panel on `/economy/nk3`.
+- **What it does:** 1-4 random AR(1) shocks drive the NK model over up to 20,000 paths from a seed
+  you can see and retype; fan charts sit beside the exact 90 % band from Σ_t = MΣ_{t−1}Mᵀ + BBᵀ,
+  and three statistical checks test the final period. Guide: Economy Part 16; brief
+  `docs/briefs/3.6.md`.
+- **Key concepts:** a seed makes randomness repeatable; sampling error shrinks like 1/√N; a 90 %
+  pointwise band holds about 90 % of paths at each period but only about 2.5 % of whole paths;
+  a statistical check fails a correct model at a stated rate (at most 10⁻⁶ each).
+- **Decisions and trade-offs:** randomness is an input, never hidden state; replay is exact for
+  the exact sd and counts and uses an engineering tolerance (not a proved bound) for drawn
+  statistics; the reviews added a floor on σ (underflow) and a note when results are stale.
+- **Revisit:** a NumPy upgrade changes the draws (re-pin the golden run); a deterministic
+  scenario under the fan; whole-path bands.
+- **Next:** 3.7, sensitivity analysis.
+
+## Roadmap 3.5: schools of thought (DRAFT, awaiting the author)
+- **Merged:** PR #37 (2026-12-02, step 3.5, 40 files): `economy.nk3.schools` v1.0.0 and the
+  "Schools of thought" panel on `/economy/nk3`.
+- **What it does:** one library shock under three fixed sets labelled Keynesian, Monetarist and
+  New Classical. They share one inflation-only rule and differ only in a and κ, so every gap
+  between them comes from those two assumptions. Guide: Economy Part 15; brief `docs/briefs/3.5.md`.
+- **Key concepts:** the sacrifice ratio is 1/κ (5, 2, 2/3), a fact about the Phillips-curve slope,
+  not a verdict; faster adjustment is not a smaller total (Σ|x_j| = 1 for every set); the New
+  Classical set has backward-looking expectations, so it says nothing about policy ineffectiveness.
+- **Decisions and trade-offs:** the plan review replaced school-specific rules with one common rule
+  (a Taylor rule is not a money-growth rule, and mixed differences confound); fixed sets, not
+  editable; the characterisations are from textbook accounts, not verified.
+- **Revisit:** the New Classical `monetary.permanent` trough lag at H = 40 can flip on another CPU;
+  a rational-expectations extension.
+- **Next:** 3.6, Monte Carlo with recorded seeds.
+
+## Roadmap 3.4: shock library and impulse responses (DRAFT, awaiting the author)
+- **Merged:** PR #36 (2026-11-30, step 3.4, 39 files): `economy.nk3.impulse_responses` v1.0.0 and
+  the "Impulse responses" panel on `/economy/nk3`. PR #34 and #35 (agent setup slimmed from 8
+  agents to 3; the autopilot branch renamed) merged alongside.
+- **What it does:** one unit shock from a library of 11 (4 kinds × one-off, persistent,
+  permanent; no permanent cost-push), traced through the NK model; peak, half-life (measured and
+  asymptotic), cumulative response and the sacrifice ratio. Guide: Economy Part 14.
+- **Key concept:** the telescoping Phillips curve gives SR = 1/κ whatever the policy rule, so
+  policy sets the speed of a disinflation, not its total cost, in this backward-looking model.
+- **Decisions and trade-offs:** a new model id so 3.3 stays byte-identical; measured metrics are
+  honest about the horizon but can flip at ties, so the asymptotic half-life is shown beside them.
+- **Revisit:** the panel does not call persistent cost-push SR 1/κ even at ρ = 0 (conservative); the 3.3
+  notes (unverified Taylor/Okun defaults, `flatten` without a depth cap).
+- **Next:** 3.5, schools of thought.
+
+## Roadmap 3.3: the backward-looking three-equation NK model (DRAFT, awaiting the author)
+- **Merged:** PR #33 (2026-11-29, step 3.3, 42 files): `economy.nk3` v1.0.0 and `/economy/nk3`.
+- **What it does:** an IS curve, an accelerationist Phillips curve and a Taylor rule in gap form,
+  with unemployment from Okun's law; eigenvalues, the stability triangle and steady states.
+  Guide: Economy Part 13.
+- **Key concepts:** stability needs 0 < κaφ_π < 2(1 − aφ_x) (the Jury conditions; the Taylor
+  principle in real-rate form); a permanent demand shift with a fixed r* leaves a steady inflation
+  bias d/(aφ_π).
+- **Decisions and trade-offs:** fiscal policy enters only through demand; abstract periods; the
+  Taylor and Okun defaults are borrowed from textbook accounts and labelled "not verified".
+- **Revisit:** verify the default coefficients; the `flatten` recursion cap (low risk).
+- **Next:** 3.4, the shock library.
+
 ## Roadmap 2.5 to 3.2: sweeps, the animation player, the multiplier and AD-AS
 - **Merged:** PR #28 (2026-11-29, step 2.5, generic sweeps, 56 files), PR #29 (local-session vault
   pairing, docs only), PR #30 (step 3.1, the Keynesian multiplier, 47 files), PR #31 (step 2.6,

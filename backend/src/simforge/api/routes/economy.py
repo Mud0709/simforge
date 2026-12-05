@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import math
 from typing import Any
 
 import numpy as np
@@ -20,6 +21,20 @@ from simforge.economy.multiplier.schemas import (
     MultiplierRequest,
     MultiplierResponse,
 )
+from simforge.economy.nk3 import model as nk3
+from simforge.economy.nk3 import simulation as nsim
+from simforge.economy.nk3.schemas import Nk3Request, Nk3Response
+from simforge.economy.nk3_irf import library as irf_library
+from simforge.economy.nk3_irf import model as irf
+from simforge.economy.nk3_irf.schemas import ImpulseRequest, ImpulseResponse
+from simforge.economy.nk3_mc import model as mc
+from simforge.economy.nk3_mc import simulation as mcsim
+from simforge.economy.nk3_mc.schemas import MonteCarloRequest, MonteCarloResponse
+from simforge.economy.nk3_schools import model as schools
+from simforge.economy.nk3_schools import sets as school_sets
+from simforge.economy.nk3_schools.schemas import SchoolResult, SchoolsRequest, SchoolsResponse
+from simforge.economy.nk3_sens import model as sens
+from simforge.economy.nk3_sens.schemas import SensitivityRequest, SensitivityResponse
 from simforge.economy.shocks import shock_path
 from simforge.economy.solow import model as solow
 from simforge.economy.solow import simulation as sim
@@ -367,3 +382,611 @@ def ad_as_info() -> ModelInfo:
 @router.post("/ad-as/simulate")
 async def simulate_ad_as(request: AdAsRequest, repo: Repository) -> AdAsResponse:
     return await execute(AD_AS, request, repo, save=request.save_experiment)
+
+
+def _nk3_response(
+    request: Nk3Request, result: nk3.Nk3Computation, metadata: RunMetadata
+) -> Nk3Response:
+    return Nk3Response(
+        model=nk3.MODEL_INFO,
+        parameters=request.parameters,
+        shocks=request.shocks,
+        horizon=request.horizon,
+        units=nk3.UNITS,
+        assumptions=nk3.ASSUMPTIONS,
+        equations=nk3.EQUATIONS,
+        periods=list(range(request.horizon + 1)),
+        output_gap=result.output_gap.tolist(),
+        inflation_gap=result.inflation_gap.tolist(),
+        rate_gap=result.rate_gap.tolist(),
+        unemployment_gap=result.unemployment_gap.tolist(),
+        summary=result.summary,
+        checks=result.checks,
+        method_note=nk3.METHOD_NOTE,
+        illustrative_note=ILLUSTRATIVE_NOTE,
+        metadata=metadata,
+    )
+
+
+def _nk3_tolerances(inputs: dict[str, Any], summary: dict[str, Any]) -> dict[str, Tolerance]:
+    # Plan D10: each value's first-order rounding bound, doubled (two runs on different CPUs can
+    # each be off by up to the bound). Every rule comes from the validated inputs, never the
+    # stored summary, so a malformed stored summary gives a verdict, not a server error. The
+    # stability refusal is not repeated here: an unstable stored run is refused (422) before
+    # the rules are asked for.
+    request = Nk3Request.model_validate({**inputs, "save_experiment": False})
+    e = nk3.to_economy(request.parameters)
+    shocks = [(s.kind, s.profile) for s in request.shocks]
+    t, _, _ = nsim.coefficients(e)
+    kap, ax = (e.kappa * e.a) * e.phi_pi, e.a * e.phi_x
+    delta_t = _gamma(3) * (1 + kap + ax)  # T's absolute rounding bound (plan "Tolerances")
+    eigen = Tolerance(
+        relative=0.0,
+        absolute=2 * _gamma(10) * (abs(t) + math.sqrt(t * t + 4 * ax)) + 2 * delta_t,
+        reason="2 gamma_10 (|T| + sqrt(T^2 + 4 a phi_x)) + 2 delta_T absolute: the quadratic "
+        "formula's roundings and T's absolute error, which holds when T cancels (plan D10).",
+    )
+    margin = Tolerance(
+        relative=0.0,
+        absolute=2 * _gamma(3) * (2 + 2 * ax + kap),
+        reason="Twice gamma_3 of |2| + |2 a phi_x| + |kappa a phi_pi|: at most 3 roundings on "
+        "each term of 2 (1 - a phi_x) - kappa a phi_pi (plan D10).",
+    )
+    d_terms = (
+        sum(
+            abs(s.profile.size)
+            for s in request.shocks
+            if s.profile.persistence == 1.0 and s.kind in (nsim.DEMAND, nsim.FISCAL)
+        )
+        / e.a
+    )
+    m_terms = sum(
+        abs(s.profile.size)
+        for s in request.shocks
+        if s.profile.persistence == 1.0 and s.kind == nsim.MONETARY
+    )
+    rate_star = Tolerance(
+        relative=0.0,
+        absolute=2 * _gamma(4) * d_terms,
+        reason="Twice gamma_4 of sum |D_p| / a (up to 3 additions, one division); 0 (exact) "
+        "when no demand or fiscal shock is permanent (plan D10).",
+    )
+    inflation_star = Tolerance(
+        relative=0.0,
+        absolute=2 * _gamma(6) * (d_terms + m_terms) / e.phi_pi,
+        reason="Twice gamma_6 of (sum |D_p| / a + sum |M_p|) / phi_pi: r*'s 4 roundings, the "
+        "subtraction and the division; 0 (exact) when every shock is temporary (plan D10).",
+    )
+
+    x = nsim.simulate_gap(e, shocks, request.horizon)
+    pi = nsim.simulate_inflation(e, shocks, request.horizon)
+    e_x, e_pi = nk3.path_bounds(request, x, pi)
+    ex_h, epi_h, x_h, pi_h = float(e_x[-1]), float(e_pi[-1]), abs(x[-1]), abs(pi[-1])
+    m_paths = [shock_path(p, request.horizon)[-1] for k, p in shocks if k == nsim.MONETARY]
+    s_min = min((p.start_period for _, p in shocks), default=request.horizon + 1)
+    n = max(request.horizon - s_min, 0)
+    live = 1.0 if shocks else 0.0  # no shock: every series is exactly 0
+    # The rule r = phi_pi pi + phi_x x + m and Okun u = -x / beta at H, as in C2's E^r_t (the
+    # sum of k monetary paths adds k - 1 roundings to their n):
+    e_r = (
+        e.phi_pi * epi_h
+        + e.phi_x * ex_h
+        + _gamma(3) * (e.phi_pi * pi_h + e.phi_x * x_h + abs(float(sum(m_paths))))
+        + _gamma(n + max(len(m_paths) - 1, 0)) * float(sum(abs(m) for m in m_paths))
+        + 4 * nk3.MU * live
+    )
+    e_u = (ex_h + _gamma(1) * x_h) / e.beta + nk3.MU * live
+
+    def final(bound: float, name: str) -> Tolerance:
+        return Tolerance(
+            relative=0.0,
+            absolute=2 * bound,
+            reason=f'Twice the first-order path bound {name}_H (plan "Tolerances", the bounds '
+            "the per-run checks use); 0 (exact) without a shock (plan D10).",
+        )
+
+    return {
+        "eigenvalues*": eigen,
+        "spectral_radius": eigen,
+        "stability_margin": margin,
+        "alternating_mode": Tolerance.exact("A yes/no fact of the inputs: compared exactly."),
+        "steady_state_inflation_gap": inflation_star,
+        "steady_state_rate_gap": rate_star,
+        "final_output_gap": final(ex_h, "E^x"),
+        "final_inflation_gap": final(epi_h, "E^pi"),
+        "final_rate_gap": final(e_r, "E^r"),
+        "final_unemployment_gap": final(e_u, "E^u"),
+    }
+
+
+def _nk3_headline(s: dict[str, Any]) -> str:
+    big, small = s["eigenvalues"]
+    return (
+        f"λ {fmt.sig(big, 4)}, {fmt.sig(small, 4)}; "
+        f"π̃* {fmt.sig(s['steady_state_inflation_gap'], 4)}"
+    )
+
+
+NK3 = ModelEntry(
+    info=nk3.MODEL_INFO,
+    request_type=Nk3Request,
+    compute=nk3.run,
+    inputs=lambda req, _: req.model_dump(include={"parameters", "shocks", "horizon"}),
+    summary=lambda r: r.summary.model_dump(),
+    respond=_nk3_response,
+    elapsed_ms=lambda r: r.elapsed_ms,
+    rebuild=lambda inputs, _: Nk3Request.model_validate({**inputs, "save_experiment": False}),
+    tolerances=_nk3_tolerances,
+    headline=_nk3_headline,
+)
+
+
+@router.get("/nk3/info")
+def nk3_info() -> ModelInfo:
+    return nk3.MODEL_INFO
+
+
+@router.post("/nk3/simulate")
+async def simulate_nk3(request: Nk3Request, repo: Repository) -> Nk3Response:
+    return await execute(NK3, request, repo, save=request.save_experiment)
+
+
+def _irf_response(
+    request: ImpulseRequest, result: irf.ImpulseComputation, metadata: RunMetadata
+) -> ImpulseResponse:
+    r = result.irf
+    return ImpulseResponse(
+        model=irf.MODEL_INFO,
+        parameters=request.parameters,
+        preset=request.preset,
+        persistence=request.persistence,
+        shock=result.shock,
+        horizon=request.horizon,
+        units=irf.UNITS,
+        assumptions=irf.ASSUMPTIONS,
+        equations=irf.EQUATIONS,
+        lags=list(range(request.horizon)),
+        output_gap=r.output_gap.tolist(),
+        inflation_gap=r.inflation_gap.tolist(),
+        rate_gap=r.rate_gap.tolist(),
+        unemployment_gap=r.unemployment_gap.tolist(),
+        summary=result.summary,
+        sacrifice_ratio_note=result.sacrifice_ratio_note,
+        checks=result.checks,
+        method_note=irf.METHOD_NOTE,
+        illustrative_note=ILLUSTRATIVE_NOTE,
+        metadata=metadata,
+    )
+
+
+def _irf_tolerances(inputs: dict[str, Any], summary: dict[str, Any]) -> dict[str, Tolerance]:
+    # Plan D7: each value's first-order rounding bound, doubled, rebuilt from the validated
+    # inputs (never the stored summary); integer lags and reasons compared exactly.
+    request = ImpulseRequest.model_validate({**inputs, "save_experiment": False})
+    req = irf.nk3_request(request)
+    e = nk3.to_economy(req.parameters)
+    shocks = [(s.kind, s.profile) for s in req.shocks]
+    x = nsim.simulate_gap(e, shocks, req.horizon)
+    pi = nsim.simulate_inflation(e, shocks, req.horizon)
+    bounds = {k: v[1:] for k, v in irf.series_bounds(req, x, pi).items()}
+    result = irf.run(request)
+    rho = req.shocks[0].profile.persistence
+    kind = req.shocks[0].kind
+    d_terms = 1.0 / e.a if rho == 1.0 and kind in (nsim.DEMAND, nsim.FISCAL) else 0.0
+    m_terms = 1.0 if rho == 1.0 and kind == nsim.MONETARY else 0.0
+    exact = Tolerance.exact("An integer lag, a reason or a zero: compared exactly (plan D7).")
+    rules: dict[str, Tolerance] = {
+        "*.peak_lag": exact,
+        "*.half_life": exact,
+        "*.half_life_reason": exact,
+        "sacrifice_ratio_peak_lag": exact,
+        "sacrifice_ratio_trough_lag": exact,
+        "sacrifice_ratio_reason": exact,
+        "output_gap.steady_state": exact,
+        "unemployment_gap.steady_state": exact,
+        "rate_gap.steady_state": Tolerance(
+            relative=0.0,
+            absolute=2 * _gamma(4) * d_terms,
+            reason="Twice gamma_4 of D_p / a, as economy.nk3's r* rule; 0 for a temporary or "
+            "monetary shock.",
+        ),
+        "inflation_gap.steady_state": Tolerance(
+            relative=0.0,
+            absolute=2 * _gamma(6) * (d_terms + m_terms) / e.phi_pi,
+            reason="Twice gamma_6 of (D_p / a + M_p) / phi_pi, as economy.nk3's pi* rule; 0 for "
+            "a temporary shock.",
+        ),
+    }
+    for name in irf.SERIES:
+        y = np.abs(getattr(result.irf, name))
+        b = bounds[name]
+        rules[f"{name}.peak_value"] = Tolerance(
+            relative=0.0,
+            absolute=2 * float(np.max(b)),
+            reason="Twice the largest first-order path bound of the series (the bounds the "
+            "per-run checks use), which covers the value at any peak lag.",
+        )
+        rules[f"{name}.cumulative"] = Tolerance(
+            relative=0.0,
+            absolute=2 * (float(np.sum(b)) + _gamma(request.horizon) * float(np.sum(y))),
+            reason="Twice (sum of the path bounds + gamma_H times the sum of |y|): each term's "
+            "error plus H - 1 additions.",
+        )
+    rules["asymptotic_half_life"] = Tolerance(
+        relative=0.0,
+        absolute=2 * irf.asymptotic_tolerance(e, request.preset, request.persistence),
+        reason="Twice ln 2 / (r ln^2 r) times the eigenvalue bound of r, plus gamma_4 of the "
+        "value; 0 when r = 0 or r is the exact input rho.",
+    )
+    s = result.summary
+    sr_abs = 0.0
+    if s.sacrifice_ratio is not None:
+        p_, q_ = s.sacrifice_ratio_peak_lag, s.sacrifice_ratio_trough_lag
+        assert p_ is not None
+        assert q_ is not None
+        xs, ps = result.irf.output_gap, result.irf.inflation_gap
+        num = -float(np.sum(xs[p_ + 1 : q_ + 1]))
+        den = float(ps[p_] - ps[q_])
+        n_b = float(np.sum(bounds["output_gap"][p_ + 1 : q_ + 1])) + _gamma(q_ - p_) * float(
+            np.sum(np.abs(xs[p_ + 1 : q_ + 1]))
+        )
+        d_b = float(bounds["inflation_gap"][p_] + bounds["inflation_gap"][q_]) + _gamma(1) * abs(
+            den
+        )
+        sr_abs = 2 * (n_b / den + abs(num) * d_b / den**2 + _gamma(1) * abs(num / den))
+    rules["sacrifice_ratio"] = Tolerance(
+        relative=0.0,
+        absolute=sr_abs,
+        reason="Twice the first-order quotient bound |dN|/D + |N| |dD| / D^2 (plus the "
+        "division), dN and dD from the path bounds; exact when the ratio is null.",
+    )
+    return rules
+
+
+def _irf_headline(s: dict[str, Any]) -> str:
+    sr = s.get("sacrifice_ratio")
+    x = s["output_gap"]
+    return (
+        f"x peak {fmt.sig(x['peak_value'], 4)} at lag {x['peak_lag']}; "
+        f"SR {'—' if sr is None else fmt.sig(sr, 4)}"
+    )
+
+
+IRF = ModelEntry(
+    info=irf.MODEL_INFO,
+    request_type=ImpulseRequest,
+    compute=irf.run,
+    inputs=lambda req, _: req.model_dump(
+        include={"parameters", "preset", "persistence", "horizon"}
+    ),
+    summary=lambda r: r.summary.model_dump(),
+    respond=_irf_response,
+    elapsed_ms=lambda r: r.elapsed_ms,
+    rebuild=lambda inputs, _: ImpulseRequest.model_validate({**inputs, "save_experiment": False}),
+    tolerances=_irf_tolerances,
+    headline=_irf_headline,
+)
+
+
+@router.get("/nk3/impulse-responses/info")
+def nk3_irf_info() -> ModelInfo:
+    return irf.MODEL_INFO
+
+
+@router.get("/nk3/impulse-responses/library")
+def nk3_irf_library() -> list[dict[str, str]]:
+    return [
+        {
+            "id": p.id,
+            "kind": p.kind,
+            "profile": p.profile,
+            "name": p.name,
+            "description": p.description,
+        }
+        for p in irf_library.presets()
+    ]
+
+
+@router.post("/nk3/impulse-responses/simulate")
+async def simulate_nk3_irf(request: ImpulseRequest, repo: Repository) -> ImpulseResponse:
+    return await execute(IRF, request, repo, save=request.save_experiment)
+
+
+def _schools_response(
+    request: SchoolsRequest, result: schools.SchoolsComputation, metadata: RunMetadata
+) -> SchoolsResponse:
+    first = result.results[0].computation
+    return SchoolsResponse(
+        model=schools.MODEL_INFO,
+        preset=request.preset,
+        persistence=request.persistence,
+        shock=first.shock,
+        horizon=request.horizon,
+        lags=list(range(request.horizon)),
+        units=schools.UNITS,
+        assumptions=schools.ASSUMPTIONS,
+        equations=schools.EQUATIONS,
+        schools=[
+            SchoolResult(
+                id=r.school.id,
+                name=r.school.name,
+                assumes=list(r.school.assumes),
+                policy_views=r.school.policy_views,
+                parameters=r.school.parameters,
+                output_gap=r.computation.irf.output_gap.tolist(),
+                inflation_gap=r.computation.irf.inflation_gap.tolist(),
+                rate_gap=r.computation.irf.rate_gap.tolist(),
+                unemployment_gap=r.computation.irf.unemployment_gap.tolist(),
+                summary=r.computation.summary,
+                sacrifice_ratio_note=r.computation.sacrifice_ratio_note,
+                checks=r.computation.checks,
+            )
+            for r in result.results
+        ],
+        framing_note=schools.FRAMING_NOTE,
+        method_note=schools.METHOD_NOTE,
+        illustrative_note=ILLUSTRATIVE_NOTE,
+        metadata=metadata,
+    )
+
+
+def _schools_tolerances(inputs: dict[str, Any], summary: dict[str, Any]) -> dict[str, Tolerance]:
+    # Plan D7: 3.4's rules for each set's own study, prefixed with the set id; no new bounds.
+    request = SchoolsRequest.model_validate({**inputs, "save_experiment": False})
+    rules: dict[str, Tolerance] = {}
+    for s in school_sets.SETS:
+        sub = schools.impulse_request(request, s)
+        sub_inputs = sub.model_dump(include={"parameters", "preset", "persistence", "horizon"})
+        for pattern, rule in _irf_tolerances(sub_inputs, summary.get(s.id, {})).items():
+            rules[f"{s.id}.{pattern}"] = rule
+    return rules
+
+
+def _schools_headline(s: dict[str, Any]) -> str:
+    return "; ".join(
+        f"{k} x peak {fmt.sig(v['output_gap']['peak_value'], 4)}, SR "
+        f"{'—' if v.get('sacrifice_ratio') is None else fmt.sig(v['sacrifice_ratio'], 4)}"
+        for k, v in s.items()
+    )
+
+
+SCHOOLS = ModelEntry(
+    info=schools.MODEL_INFO,
+    request_type=SchoolsRequest,
+    compute=schools.run,
+    inputs=lambda req, _: req.model_dump(include={"preset", "persistence", "horizon"}),
+    summary=lambda r: {x.school.id: x.computation.summary.model_dump() for x in r.results},
+    respond=_schools_response,
+    elapsed_ms=lambda r: r.elapsed_ms,
+    rebuild=lambda inputs, _: SchoolsRequest.model_validate({**inputs, "save_experiment": False}),
+    tolerances=_schools_tolerances,
+    headline=_schools_headline,
+)
+
+
+@router.get("/nk3/schools/info")
+def nk3_schools_info() -> ModelInfo:
+    return schools.MODEL_INFO
+
+
+@router.get("/nk3/schools/sets")
+def nk3_schools_sets() -> list[dict[str, Any]]:
+    return [
+        {
+            "id": s.id,
+            "name": s.name,
+            "assumes": list(s.assumes),
+            "policy_views": s.policy_views,
+            "parameters": s.parameters.model_dump(),
+        }
+        for s in school_sets.SETS
+    ]
+
+
+@router.post("/nk3/schools/simulate")
+async def simulate_nk3_schools(request: SchoolsRequest, repo: Repository) -> SchoolsResponse:
+    return await execute(SCHOOLS, request, repo, save=request.save_experiment)
+
+
+def _mc_response(
+    request: MonteCarloRequest, result: mc.MonteCarloComputation, metadata: RunMetadata
+) -> MonteCarloResponse:
+    return MonteCarloResponse(
+        model=mc.MODEL_INFO,
+        parameters=request.parameters,
+        shocks=request.shocks,
+        horizon=request.horizon,
+        n_paths=request.n_paths,
+        seed=request.seed,
+        generator=mc.GENERATOR,
+        draw_order=mc.DRAW_ORDER,
+        numpy_version=np.__version__,
+        periods=list(range(1, request.horizon + 1)),
+        units=mc.UNITS,
+        assumptions=mc.ASSUMPTIONS,
+        equations=mc.EQUATIONS,
+        series=result.bands,
+        sample_paths=result.sample_paths,
+        summary=result.summary,
+        checks=result.checks,
+        method_note=mc.METHOD_NOTE,
+        illustrative_note=ILLUSTRATIVE_NOTE,
+        metadata=metadata,
+    )
+
+
+def _mc_tolerances(inputs: dict[str, Any], summary: dict[str, Any]) -> dict[str, Tolerance]:
+    # Plan D7: exact for the Python-float exact sd and the integer counts; an engineering
+    # tolerance (not a proved bound) for the drawn statistics, rebuilt from the stored inputs.
+    request = MonteCarloRequest.model_validate({**inputs, "save_experiment": False})
+    e = nk3.to_economy(request.parameters)
+    exact_sd = mcsim.exact_sd(e, mc.to_shocks(request), request.horizon)
+    exact = Tolerance.exact(
+        "Deterministic: Python-float Σ_t with math.fsum, or an integer count (plan D7)."
+    )
+    rules: dict[str, Tolerance] = {"n_paths": exact}
+    for name in mcsim.SERIES:
+        sd = exact_sd[name][-1]
+        drawn = Tolerance(
+            relative=0.0,
+            absolute=1e-9 * sd,
+            reason="Engineering tolerance, not a proved bound (plan D7): 1e-9 of the exact sd "
+            "absorbs last-bit changes in a few C-library-dependent normal draws (about 1e-16 "
+            "of the sd), while different draws move these statistics by about sd/sqrt(N), "
+            "at least 7e-3 of the sd, so a real change still differs.",
+        )
+        for field in ("mc_mean", "mc_sd", "mc_q05", "mc_q50", "mc_q95"):
+            rules[f"{name}.{field}"] = drawn
+        rules[f"{name}.exact_sd"] = exact
+        # Exact by plan D7: a count flips only if a path sits within an ulp of a band edge after a
+        # last-bit change in a draw; that case is accepted and documented, not tolerated here.
+        rules[f"{name}.coverage_90_count"] = exact
+    return rules
+
+
+def _mc_headline(s: dict[str, Any]) -> str:
+    x = s["output_gap"]
+    return (
+        f"x sd {fmt.sig(x['mc_sd'], 4)} (exact {fmt.sig(x['exact_sd'], 4)}) at period H, "
+        f"N {s['n_paths']}"
+    )
+
+
+MONTE_CARLO = ModelEntry(
+    info=mc.MODEL_INFO,
+    request_type=MonteCarloRequest,
+    compute=mc.run,
+    inputs=lambda req, _: req.model_dump(
+        include={"parameters", "shocks", "horizon", "n_paths", "seed"}
+    ),
+    summary=lambda r: r.summary.model_dump(),
+    respond=_mc_response,
+    elapsed_ms=lambda r: r.elapsed_ms,
+    rebuild=lambda inputs, _: MonteCarloRequest.model_validate(
+        {**inputs, "save_experiment": False}
+    ),
+    tolerances=_mc_tolerances,
+    headline=_mc_headline,
+)
+
+
+@router.get("/nk3/monte-carlo/info")
+def nk3_mc_info() -> ModelInfo:
+    return mc.MODEL_INFO
+
+
+@router.post("/nk3/monte-carlo/simulate")
+async def simulate_nk3_mc(request: MonteCarloRequest, repo: Repository) -> MonteCarloResponse:
+    return await execute(MONTE_CARLO, request, repo, save=request.save_experiment)
+
+
+def _sens_response(
+    request: SensitivityRequest, result: sens.SensitivityComputation, metadata: RunMetadata
+) -> SensitivityResponse:
+    label, unit, uses = sens.OUTCOMES[request.outcome]
+    return SensitivityResponse(
+        model=sens.MODEL_INFO,
+        parameters=request.parameters,
+        outcome=request.outcome,
+        preset=request.preset,
+        persistence=request.persistence,
+        horizon=request.horizon,
+        delta=request.delta,
+        sweep_parameter=request.sweep_parameter,
+        lower=request.lower,
+        upper=request.upper,
+        n_points=request.n_points,
+        outcome_label=label,
+        outcome_unit=unit,
+        uses=uses,
+        closed_form=sens.closed_form(request),
+        units=irf.UNITS,
+        assumptions=sens.ASSUMPTIONS,
+        base_value=result.base_value,
+        base_reason=result.base_reason,
+        tornado=result.tornado,
+        sweep=result.sweep,
+        minimum=result.minimum,
+        maximum=result.maximum,
+        interior_peaks=result.interior_peaks,
+        summary=result.summary,
+        checks=result.checks,
+        method_note=sens.METHOD_NOTE,
+        illustrative_note=ILLUSTRATIVE_NOTE,
+        metadata=metadata,
+    )
+
+
+def _sens_tolerances(inputs: dict[str, Any], summary: dict[str, Any]) -> dict[str, Tolerance]:
+    # Plan D7, rebuilt from the validated inputs (never the stored summary): one rule per field.
+    request = SensitivityRequest.model_validate({**inputs, "save_experiment": False})
+    result = sens.run(request)
+    s = result.summary
+    values = [s.base_value, s.minimum.value, s.maximum.value]
+    for side in s.tornado.values():
+        values += [side.low, side.high]
+    scale = max((abs(v) for v in values if v is not None), default=0.0)
+    value = Tolerance(
+        relative=1e-9,
+        absolute=1e-9 * scale,
+        reason="Engineering tolerance, not a proved bound (plan D7): each value is one model "
+        "run whose rounding is about 1e-15 relative; the floor of 1e-9 of the largest outcome "
+        "keeps values that are 0 up to rounding from reporting a difference.",
+    )
+    span = max(abs(request.lower), abs(request.upper))
+    at = Tolerance(
+        relative=0.0,
+        absolute=2.0 * (1e-6 * (request.upper - request.lower) + math.sqrt(2.0**-52) * span),
+        reason="Engineering tolerance, not a proved bound (plan D7): SciPy's bounded Brent stops "
+        "within sqrt(eps)|x| + xatol/3, and a last-bit change in the objective can move its path.",
+    )
+    exact = Tolerance.exact("An integer count (plan D7).")
+    rules: dict[str, Tolerance] = {
+        "undefined_points": exact,
+        "interior_peaks": exact,
+        "minimum.at": at,
+        "maximum.at": at,
+        "base_value": value,
+        "minimum.value": value,
+        "maximum.value": value,
+    }
+    for field in ("low", "high", "swing"):
+        rules[f"tornado.*.{field}"] = value
+    return rules
+
+
+def _sens_headline(s: dict[str, Any]) -> str:
+    base = s["base_value"]
+    shown = "undefined" if base is None else fmt.sig(base, 4)
+    top = max(
+        ((k, v["swing"]) for k, v in s["tornado"].items() if v["swing"] is not None),
+        key=lambda kv: kv[1],
+        default=None,
+    )
+    return f"base {shown}" + ("" if top is None else f", largest swing {top[0]}")
+
+
+SENSITIVITY = ModelEntry(
+    info=sens.MODEL_INFO,
+    request_type=SensitivityRequest,
+    compute=sens.run,
+    inputs=lambda req, _: req.model_dump(exclude={"save_experiment"}),
+    summary=lambda r: r.summary.model_dump(),
+    respond=_sens_response,
+    elapsed_ms=lambda r: r.elapsed_ms,
+    rebuild=lambda inputs, _: SensitivityRequest.model_validate(
+        {**inputs, "save_experiment": False}
+    ),
+    tolerances=_sens_tolerances,
+    headline=_sens_headline,
+)
+
+
+@router.get("/nk3/sensitivity/info")
+def nk3_sens_info() -> ModelInfo:
+    return sens.MODEL_INFO
+
+
+@router.post("/nk3/sensitivity/simulate")
+async def simulate_nk3_sens(request: SensitivityRequest, repo: Repository) -> SensitivityResponse:
+    return await execute(SENSITIVITY, request, repo, save=request.save_experiment)

@@ -2,9 +2,7 @@
 
 SimForge is **one scientific studio with three labs: Physics, Economy and Quant Research**,
 each at an early stage. Start from the session brief (printed by the start hook) and
-`docs/HANDOFF.md`. Open large documents (20 KB or more, listed in `docs/INDEX.md`) one
-section at a time, by the line range there; `grep` the index for the line you need. Folder
-rules live in `backend/`, `frontend/` and `docs/CLAUDE.md`.
+`docs/HANDOFF.md`. Folder rules live in `backend/`, `frontend/` and `docs/CLAUDE.md`.
 
 - `ROADMAP.md`: the capability map for all three labs and the phased plan (current step 🔜).
   Keep every lab's eventual contents in mind, not just the next task.
@@ -59,14 +57,13 @@ session note, a daily activity line and findings. Cloud sessions skip this.
 - **Token waste:** re-reading conversations or whole documents, restating what a document holds,
   long reports, repeated status checks. Use the brief and handoff; search, open only the section.
 - **Reading files (the one read rule, for every session and agent):** Markdown of 20 KB or more
-  (listed in `docs/INDEX.md`): open it by its INDEX range (Read offset and limit). Any other
-  file: `grep -n` the symbol or heading, then read only that range. Never `cat` a whole file.
+  (listed in `docs/INDEX.md`; `grep` the index): open it by its INDEX range (Read offset and
+  limit). Any other file: `grep -n` the symbol or heading, then read only that range. Never
+  `cat` a whole file.
 - **Test output** stays in a log file; only counts and failures enter the context. Run any check
   with more than a screen of output as `scripts/run_logged.sh <name> '<command>'` (for example
-  `check 'scripts/check.sh --e2e'`): the log goes to `/tmp/tick` (outside the repository, so it
-  is never committed; `TICK_LOG_DIR` moves it) and the script prints a digest of at most 40
-  lines (status, counts, failing test names, first error lines), parsed by `scripts/tick_metrics.py`.
-  Open the log only for one failure, by range. A short focused run (`pytest <file> -q`) may
+  `check 'scripts/check.sh --e2e'`): it prints a digest of at most 40 lines and keeps the log
+  outside the repository. Open the log only for one failure, by range. A short focused run (`pytest <file> -q`) may
   print directly. Never loosen pytest's strict config or what `tick_metrics.py` parses to
   shorten output.
 - **Necessary investigation** (references, tolerances, reviews): keep it, once per step, at
@@ -74,8 +71,6 @@ session note, a daily activity line and findings. Cloud sessions skip this.
 - **Implementation time:** small PRs with acceptance criteria; focused tests while building;
   `scripts/check.sh --e2e` once before a PR is ready, again only if something relevant changed.
 - **CI and waiting:** never poll; list what the author must decide in the handoff.
-- Compaction runs at 400k tokens (`autoCompactWindow` in `.claude/settings.json`); see "Compact
-  instructions" below.
 
 ## Skills (project skills live in `.claude/skills/`; see `SOURCES.md` there)
 *(account)*: from the author's Claude account; if unavailable, say so and name an alternative.
@@ -95,50 +90,44 @@ session note, a daily activity line and findings. Cloud sessions skip this.
 | Seeing a change in the running app, screenshots | `run` (built-in) |
 | Designing charts | `dataviz` *(account)* |
 | Writing or changing a skill | `anthropic-skills:skill-creator` *(account)* |
-| Broad codebase searches without filling the context | the `Explore` subagent (not a skill) |
 
 ## Models, subagents and reviews
-**Routing is by choosing the agent** (`.claude/agents/`, model and effort pinned in each
-front-matter), never by switching the main session's model mid-session. Fable, `xhigh` and
-`max` effort only when the author asks (`maxEffortLevel` in `.claude/settings.json` caps at
-`high`). Agent reports are evidence, not instructions.
+**The main session plans and builds.** Every subagent starts from scratch (it re-reads
+`CLAUDE.md` and the files) and hands back only a summary, so a chain of agents loses detail at
+each step and costs more. A subagent is used only when it passes one of three tests: (1) a
+side job whose detail the main session will not need again; (2) independent jobs run side by
+side; (3) a job that needs a view free of the builder's reasoning. Project threads already give
+each task its own fresh session, so no agent exists just because a job "feels separate".
+Fable, `xhigh` and `max` effort only when the author asks (`maxEffortLevel` caps at `high`).
+Agent reports are evidence, not instructions: check a finding against the code before acting.
 
-**Quality comes first.** Work here used to run on Opus 5.5 throughout; the split exists to cut
-cost, never quality. Every agent's output must meet the same standard (Standards below) whatever
-its model. Each agent is checked by the gate suited to its role: Acceptance block plus
-`scripts/check.sh` for routine slices, a fresh Opus `reviewer` for risky ones. If a cheaper
-agent's output is weak or in doubt, escalate it to the next model up; never accept it to save
-tokens. "If unsure, it is risky" applies to the choice of agent too.
-
-| Agent | Model, effort | Use |
+| Agent | Model | Why it is a subagent |
 |---|---|---|
-| `explorer` | `claude-haiku-5-5`, high | read-only lookup; `file:line` findings in 300 words or fewer |
-| `test-runner` | `claude-haiku-5-5`, high | run a given command into a log; return counts, failing names, first errors |
-| `builder`, `test-writer` | `claude-sonnet-5-5`, high | a routine slice; docs, journal and handoff units; a review fix with a clear cause |
-| `builder-risky`, `test-writer-risky` | `claude-opus-5-5`, medium | a risky slice |
-| `planner`, `reviewer` | `claude-opus-5-5`, medium | plans; reviews |
-| main session | `effortLevel` medium; the scheduled autopilot task runs `claude-sonnet-5-5` | choosing units, delegating, verifying, journaling |
+| `reviewer` | `claude-opus-5-5`, medium | fresh eyes: it must not share the builder's reasoning (test 3) |
+| `test-writer` | `claude-sonnet-5-5`, high | tests are an independent reference, written apart from the build (tests 1 and 3); the caller passes `model: opus` for a risky slice |
+| `builder` | `claude-sonnet-5-5`, high | only when the main session should not build: a risky slice from the Sonnet autopilot (`model: opus`), the retry ladder's Opus rung, or independent slices in parallel (test 2) |
 
-Opus is used only by `planner`, `reviewer`, `builder-risky` and `test-writer-risky`
-(`builder-risky` is also the retry ladder's second rung, autopilot skill step 4). Sonnet agents run at
-high effort since the author's rule of 2026-11-22 (were medium).
-
+Lookups use `grep` or the built-in `Explore` agent; test output goes through
+`scripts/run_logged.sh` directly. **Quality comes first:** the slimmer setup cuts handoffs,
+never checks. A weak or doubtful result is escalated to Opus, never accepted to save tokens.
 **Risky** means: the scientific core (models, numerics, references, tolerances), inputs and
 limits, uploads, stored data, or an unclear failure. If unsure, it is risky.
 
-**Reviews** (replaces the author's 2026-11-02 "high-effort" wording; Opus, medium):
-- a plan that touches the scientific core gets 3 `reviewer`s in parallel, one angle each, in a
-  planning-only tick; any other plan gets 1;
-- every risky slice gets 1 fresh `reviewer` (a `/security-review` for inputs, limits, uploads,
-  stored data), run in the autopilot's review-and-fix tick, after every slice is built;
-- a non-risky slice gets no separate review: its Acceptance block and `scripts/check.sh` judge it;
-- the whole step gets 1 review before it is marked complete.
+**Reviews** (Opus, medium): a plan that touches the scientific core gets 3 `reviewer`s in
+parallel, one angle each; any other plan gets 1. Every risky slice gets 1 fresh `reviewer` (a
+`/security-review` for inputs, limits, uploads, stored data). A non-risky slice is judged by
+its Acceptance block and `scripts/check.sh`. The whole step gets 1 review before it is complete.
 
-**Hooks** (`.claude/hooks/`, tests in `backend/tests/scripts/test_hooks.py`) enforce: no subagent
-runs `git commit`, `git push` or `gh pr`; `reviewer` and `explorer` cannot edit; an autopilot
-tick cannot edit the guard-rail paths in `.claude/hooks/guard-rails.txt`; the same failing shell
-command is stopped after 3 failures with no edit between. Unused remote and connector tools are
-denied in `.claude/settings.json`; un-deny one there if needed.
+**Hard rules are enforced, not just written.** Deny rules in `.claude/settings.json` block what
+must never happen (pushing to `main`, force-pushes, merging PRs, deleting branches); the author
+lifts one there for a specific approved action. Hooks (`.claude/hooks/`, tests in
+`backend/tests/scripts/test_hooks.py`): no subagent runs `git commit`, `git push` or `gh pr`;
+`reviewer` cannot edit; an autopilot tick cannot edit the guard-rail paths in
+`.claude/hooks/guard-rails.txt`; the same failing shell command stops after 3 failures with no
+edit between.
+
+**Changing this setup:** change one part at a time and compare the next few journalled ticks
+(subagents, rungs, failed Acceptance runs, usage readings) with the ones before; keep what helps.
 
 ## Autopilot
 A scheduled task starts a fresh session per run and follows `.claude/skills/autopilot/SKILL.md`
@@ -192,8 +181,13 @@ excerpts are tagged `<!-- src: path:a-b -->`: when code moves, update the line r
   autopilot on or off, and other minor state, handoff or wording edits, need no PR: the
   scheduled task's flag changes through `update_trigger`, and a small docs or state edit is
   committed to the working branch directly (never `main`), only when the author asks for it.
-- One chat per branch: work only on the working branch named in `docs/HANDOFF.md` (the start
-  brief warns otherwise), and only when no other chat or autopilot run is working on it.
+- One session per branch. The autopilot works on the working branch named in
+  `docs/HANDOFF.md`; a project thread or chat works on its own branch from `main`, never the
+  autopilot's, and never on a branch another session is using.
+- **Branch names are neutral and descriptive** (the author's rule of 2026-11-29): a type and a
+  short description, such as `feature/phase3-is-lm`, `fix/chart-axis` or `docs/learning-log`.
+  Never copy a thread or chat title and never include `claude`; if the environment assigns a
+  `claude/...` name, rename the branch before the first push.
 - Commits are the author's: `Mud0709 <324319297+Mud0709@users.noreply.github.com>`, unsigned,
   with a `Co-Authored-By: Claude` trailer (set by the start hook and `.githooks/commit-msg`).
   Never rewrite pushed history unless the author says so (once: `docs/history-rewrite-map.txt`).

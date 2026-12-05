@@ -9,8 +9,8 @@ each run was produced, and is tested against analytical results wherever they ex
 
 | Module | Status | Scope |
 |---|---|---|
-| **Physics Lab** | Projectile models (linear and quadratic drag), integrator convergence studies (projectile and oscillator), and simple, damped and driven oscillators | Motion, collisions, energy transfer, orbital mechanics. Numerical results compared with theory. |
-| **Economy Lab** | Solow growth model with a savings-policy experiment; Keynesian dynamic multiplier with fiscal and demand shocks; AD-AS in the short and long run with demand, fiscal, monetary and cost-push shocks | Growth, then interest rates, taxes, spending and supply shocks, and their effect on inflation, output and unemployment. |
+| **Physics Lab** | Projectile models (linear and quadratic drag), integrator convergence studies (projectile and oscillator), simple, damped and driven oscillators, collisions on a line, discs in a box and two-body orbits | Motion, collisions, energy transfer, orbital mechanics. Numerical results compared with theory. |
+| **Economy Lab** | Solow growth model with a savings-policy experiment; Keynesian dynamic multiplier with fiscal and demand shocks; AD-AS in the short and long run with demand, fiscal, monetary and cost-push shocks; a backward-looking three-equation New Keynesian model (IS curve, Phillips curve, Taylor rule) with Okun's law | Growth, then interest rates, taxes, spending and supply shocks, and their effect on inflation, output and unemployment. |
 | **Quant Research Lab** | CSV import and dataset profile | Data import and exploration, then regression, hypothesis tests, time series, backtesting and overfitting checks. |
 
 ## What works today
@@ -62,6 +62,36 @@ budget and, for a driven run, the resonance curve. Every quantity is labelled nu
 or formula, and quantities that do not exist for a case (no Q without damping, no steady state
 without a drive) are shown as absent, never as 0. Runs the page cannot do accurately or in time
 are refused with the number to change.
+
+**Collisions on a line** (`/physics/collisions`, `POST
+/api/v1/physics/collisions/line/simulate`). Up to four blocks on a frictionless line, with
+optional walls and a coefficient of restitution for the blocks and one for the walls. There is no
+time step: each block moves in a straight line until the next collision, whose time comes from the
+gap and the closing speed. Presets include equal masses, Newton's cradle (with gaps), an inelastic
+pair, Galperin's π billiard (31 collisions at 1 : 100, 314 at 1 : 10⁴) and a three-block run that
+looks like inelastic collapse (a labelled heuristic). The page shows the table of collisions, a
+position-time diagram, momentum and kinetic energy, an animation, and checks that momentum and
+energy balance against the wall impulses and the ΔKE of each collision.
+
+**Discs in a box** (the second view of `/physics/collisions`, `POST
+/api/v1/physics/collisions/discs/simulate`). Up to eight smooth discs in a rectangular box, with
+one coefficient of restitution between discs (at least 0.01) and one at the walls. Each collision
+time is the root of a quadratic (computed in a numerically stable form), and a collision pushes
+only along the line joining the centres. Presets include the 90° rule (equal elastic discs leave
+at right angles), a head-on pair that matches the line view, a wall bounce, an inelastic
+off-centre hit, a break of a small triangle and eight discs as a preview of a gas. The page shows
+the paths of the centres, momentum and kinetic energy, an animation, the table of collisions and
+checks of momentum, energy, overlap and angular momentum.
+
+**Two-body orbits** (`/physics/orbits`, `POST /api/v1/physics/orbits/two-body/simulate`). Two
+point masses under their mutual gravity on a bound orbit (eccentricity up to 0.99), given as the
+position and velocity of one seen from the other. The position at any time comes from Kepler's
+equation, solved by Newton's method inside a bracket, so the motion is exact with no time step.
+Presets: the Earth and the Sun, the Earth and the Moon, a space station in low Earth orbit,
+Halley's comet and an equal-mass binary star. The page shows the orbit's elements, both bodies'
+paths about their centre of mass, the separation, the kinetic and potential energy, the areal
+velocity (flat: Kepler's second law), an animation and checks of energy, angular momentum, the
+Laplace-Runge-Lenz vector and Kepler's equation.
 
 **Simulated resonance curve** (the "Simulated resonance curve" panel on `/physics/oscillator`,
 `POST /api/v1/physics/oscillator/resonance-sweep`). Drive a damped spring at each frequency in a
@@ -119,6 +149,36 @@ monetary, cost-push), see output and prices with and without them, inflation, th
 diagram and the long-run price change; money is neutral in the long run under these
 assumptions. The page shows its equations and assumptions and labels every number as
 illustrative model output; each run reports its own checks.
+
+**Three-equation New Keynesian model** (`/economy/nk3`, `POST /api/v1/economy/nk3/simulate`).
+An IS curve (demand answers last period's real interest rate), a Phillips curve with firms
+expecting last period's inflation, and a Taylor rule for the central bank, with unemployment from
+Okun's law. Add up to four shocks (demand, fiscal, monetary, cost-push), see the output,
+inflation, real-rate and unemployment gaps, the eigenvalues that decide whether the economy
+returns to its target, and the steady-state inflation gap that a fixed neutral rate leaves after a
+permanent demand shift. A parameter set whose policy rule would make the oscillation grow is
+refused, with both sides of the stability condition. The page shows its equations and
+assumptions, the stability triangle, and labels every number as illustrative model output; each
+run reports its own checks.
+The **Impulse responses** panel on the same page picks one shock from a library of 11 (demand,
+fiscal, monetary and cost-push; one-off, persistent or permanent) and traces the response to a
+unit shock (`POST /api/v1/economy/nk3/impulse-responses/simulate`): its peak, half-life (measured
+and asymptotic), cumulative response, and the sacrifice ratio, which equals `1/κ` wherever the
+Phillips curve's telescoping argument applies.
+The **Schools of thought** panel runs one library shock under three fixed, stylised parameter
+sets labelled Keynesian, Monetarist and New Classical (`POST /api/v1/economy/nk3/schools/simulate`),
+side by side. The sets share one policy rule and differ only in `a` and `κ`; each states what it
+assumes, and the page frames them as "what follows if you assume this", never as a verdict.
+The **Monte Carlo** panel drives the same model with 1-4 random AR(1) shocks over up to 20,000
+paths (`POST /api/v1/economy/nk3/monte-carlo/simulate`). The seed is an input, so a run can be
+repeated exactly. Fan charts show the sample median with 50 % and 90 % bands, next to the exact
+90 % band from the model's variance. Three statistical checks test the final period against the
+exact mean, variance and coverage.
+The **Sensitivity** panel asks which parameter an outcome leans on
+(`POST /api/v1/economy/nk3/sensitivity/simulate`). A tornado chart moves each parameter by ±δ
+with the others fixed, and a sweep moves one parameter across a range, showing unstable or
+undefined points as gaps. Closed forms (for example the spectral radius and its best κ) sit beside
+the computed values.
 
 **Dataset profile** (`/quant/datasets`, the first Quant Research Lab feature). Upload a CSV
 file (UTF-8, at most 2 MiB and 50,000 rows) or use a bundled synthetic sample, and see what

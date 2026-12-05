@@ -1664,6 +1664,255 @@ check and its result is not recorded here.
   to scale.
 - Nothing is stored, exported or compared: the animation is a view of a fresh response only.
 
+## `physics.collisions.line` v1.0.0: collisions on a line, event-driven (roadmap 4.1)
+
+Up to four blocks on a line, optional walls, restitution e between blocks and e_w at the walls,
+`POST /api/v1/physics/collisions/line/simulate`, page `/physics/collisions`. Code:
+`backend/src/simforge/physics/collisions/{engine,model,schemas}.py`, route
+`api/routes/collisions.py`. Plan, decisions D1-D9 and references R1-R6:
+`docs/plans/ROADMAP_4_1_PLAN.md`.
+
+### What it computes, and how each number is obtained
+- **Exact motion, in floating point.** No forces act between collisions, so each block moves in
+  a straight line; the engine jumps from one collision to the next (time = gap / closing speed),
+  recomputing every candidate (adjacent pairs and the outer blocks with their walls) after each
+  event. Positions are anchors x(t) = x_k + v(t − t_k), never stepped. The samples are this exact
+  motion evaluated at the sample times, labelled "exact samples" (ARCHITECTURE decision 31): not a
+  solver's output, but still rounded.
+- **Collision rule:** J = (1 + e)μc, vᵢ −= J/mᵢ, v_{i+1} += J/m_{i+1}; walls v′ = −e_w v with a
+  signed impulse. **Modelling rules** (stated as assumptions, not physics): simultaneous
+  collisions are resolved one pair at a time from left to right; with e = 0 the touching cluster
+  still closing takes one common velocity in one event (the limit of the sticking cascade), and a
+  stuck group driven into a wall comes to rest in one event when that cascade's ratio
+  r = (M − (1 + e_w)m_wall)/M is ≥ 0 (otherwise it bounces); touching starts are refused.
+- **Per-run checks** (engineering bounds, 8ε × (events + 1) × the quantity's scale; a ratio,
+  pass at or below 1): CL-C1 P_end − P₀ = Σ wall impulses; CL-C2 KE_end − KE₀ = Σ ΔKE, where each
+  event's ΔKE comes from its **formula** (−½μ(1 − e²)c², ½m(e_w² − 1)v², −½Σm(v − V)² when blocks
+  stick), so the check compares two independent routes; CL-C3 the deepest overlap after any
+  event, or the furthest contact snapping moved a block, against δ_g = 8ε(|x| + w + |v|t); CL-C4
+  momentum unchanged at each block-block event.
+- **Inelastic-collapse label:** a **heuristic** (plan D4, with its build change): in a
+  dissipative run, 10 consecutive events at one instant, or 10 consecutive intervals and closing
+  speeds each shrinking by a factor below 0.9. It latches. It is not a proof of collapse.
+
+### Proved, cited, tested
+- **Proved** (algebra in the plan): R1, the pair outcome conserves momentum, reverses the
+  closing speed with factor e and has ΔKE = −½μ(1 − e²)c²; R4, the alternating three-body map
+  M = [[k² − e, k], [−ek, −e]] (k = (1 + e)/2) has real eigenvalues iff e ≤ 7 − 4√3 ≈ 0.0718;
+  R5, with no walls the centre of mass moves uniformly.
+- **Cited:** Galperin (2003), the π-billiard count ⌈π/θ⌉ − 1, θ = arctan√(m₁/m₂); McNamara and
+  Young (1992), collapse below the threshold. Not re-proved here.
+- **Tested, engine and model** (`backend/tests/physics/test_collisions_line.py`, 58 tests;
+  `test_collisions_line_schemas.py`, 58): R1 and R2 in exact `Fraction` arithmetic on unequal
+  masses and widths, e and e_w ∈ {0, 0.3, 1}, with and without walls; Galperin's counts 3, 31,
+  314 and 3,141 (1 : 1 to 1 : 10⁶) **exactly**, against a 60-digit `decimal` reference (Machin's
+  π, a halved-argument arctan series, truncation bound stated); the engine's (u, w) after one
+  (1,2), (2,3) round equals M·(u, w), and the eigenvalues are real at e = 0.0717 and complex at
+  0.0718; the collapse label at e = 0.05 and a finite 5-event run at e = 0.1 (count from an exact
+  replay); R5 through `positions(t)`; R6, a separate exact-rational replay of 9 cases (≤ 40
+  events, next event always > 1 ms away so the order is unambiguous) within the event-scaled
+  bound; simultaneous events resolved left to right and counted; a touching e = 0 chain (masses
+  10⁻² to 10⁶, one-ulp gaps) ends in at most N² events with every velocity P/M; the budget
+  refuses before the engine is called. Every bound and non-finite value at the schema, with the
+  neighbouring float on both sides.
+- **Mutants that fail** (run against the real code loaded from a scratch copy): (1 + e) → (1 + e²)
+  (9 tests), mᵢ and m_{i+1} swapped in the impulse (19), the right-wall impulse sign dropped (11),
+  a wall impulse dropped from the bookkeeping (2), contact snapping off (caught by the exact
+  contact identity x_{i+1} = xᵢ + wᵢ bit for bit; the error it leaves is within δ_g by design, so
+  CL-C3 alone cannot see it).
+- **Tested, API** (`tests/api/test_collisions_api.py`, 53 tests; `test_collisions_line_limits.py`,
+  131): the default run against its hand-derived outcome (collision at t = 1 s, v = (−2, 0) m/s);
+  R1 values and signed impulses through the API; wall impulses ±(1 + e_w)m|v|; Galperin's counts
+  through the API; every event time is a sample up to 2,000 events, the grid only above
+  (`frames_skip_collisions`); every preset runs with all checks passing; a saved run replays
+  "identical", every summary field has exactly one tolerance rule, a 1e-12 change gives
+  "within tolerance" and 14 out-of-rule changes give "differs" without a 500; 422 with a message
+  for non-finite values, bounds, N = 0 or 5, unknown fields, touching or overlapping starts and
+  walls not around the blocks; 413 for an over-size body; the budget at the API with an injected
+  limit of 100 (exactly 100 accepted, 102 refused before the engine runs); the largest valid
+  request (4 blocks, 50,000 events, 2,001 samples) completes with every check passing.
+  Golden run appended to `tests/api/test_registry.py`.
+- **Review regressions** (`tests/physics/test_collisions_line_review.py`, 8 tests, hand-derived;
+  6 of them fail on the code before the fixes): a stuck e = 0 pair driven into a wall (e_w ∈ {0,
+  0.5, 1}) rests after 2 events instead of using up the event cap at one instant; a heavy block at
+  the wall bounces the stuck pair off at +0.25 m/s; a slow pair on the left no longer jumps ahead
+  of the first collision (it had been chosen at t = 11 s, past the duration, while two other
+  blocks passed through each other); a slow pair is not ignored because another block is fast
+  (the closing-speed floor is now 4ε × the pair's own speeds); the largest request reaches the
+  cap with grid samples; a tampered stop reason in a stored summary does not crash the log.
+- **Mutants that fail, API:** `work_cost` without × N (4 tests), `FRAME_EVENTS` = 10 (2),
+  `EVENT_ROWS` = 10 (4), `CHECK_FACTOR` = 0 (6).
+
+### Observed (2026-12-03, x86_64, Python 3.13, this cloud machine)
+- Presets (after the review fixes): largest check values over all eight are CL-C1 0.005, CL-C2
+  0.028, CL-C3 0.045 and CL-C4 0.16 of their bounds (the π billiards and the cradle; the rest are
+  0 or near it); `three_body_collapse` stops with "no more events" after 39 events, flagged; run
+  times 1-45 ms (3,141 events: about 0.05 s).
+- The worst valid request (4 blocks, 50,000 events, 2,001 samples) took **0.96 s** in the model
+  (5.9 s before the event history's times were kept as one list for bisection; the security
+  review measured 6.25 s end to end before and 0.74 s after); peak traced memory 47 MB, largest
+  response 0.72 MB.
+
+### Limitations
+- Near-simultaneous events can reorder under a last-bit change; the replay then honestly says the
+  counts differ. The left-to-right rule is a modelling choice, not physics.
+- Galperin's count is tested only up to 1 : 10⁶; mass ratios up to 10⁸ are allowed but untested.
+- The collapse label is a heuristic; a float run can only suggest collapse. At e = 0.05 the
+  closing speeds fall below the rounding floor c_min after about 40 events, so the run stops
+  with "no more events" rather than reaching the cap.
+- The check allowances are engineering constants, not derived bounds.
+
+## `physics.collisions.discs` v1.0.0: discs in a box, event-driven (roadmap 4.2)
+
+Up to eight smooth discs in a rectangular box, restitution e ∈ [0.01, 1] between discs and
+e_w ∈ [0, 1] at the walls, `POST /api/v1/physics/collisions/discs/simulate`, the "Discs in a
+box" view of `/physics/collisions`. Code: `backend/src/simforge/physics/collisions/`
+`{engine_discs,discs_model,discs_schemas}.py`, route `api/routes/collisions.py`. Plan, decisions
+D1-D11 and references R1-R8: `docs/plans/ROADMAP_4_2_PLAN.md`.
+
+### What it computes, and how each number is obtained
+- **Exact motion, in floating point.** Each disc moves in a straight line between collisions; the
+  engine recomputes every candidate (all pairs, and each disc against the wall it is heading for
+  in x and in y) after each event. A pair's contact time is the earlier root of
+  at² + 2bt + c = 0, computed as c / (−b + √d) with d = aσ² − (Δr × Δv)²; a root counts only for
+  an approaching pair (b below −4ε|Δr|(|vᵢ|₁ + |v_j|₁), with |v|₁ = |vₓ| + |v_y|). The samples are
+  "exact samples" (ARCHITECTURE decision 31).
+- **Collision rule:** J = (1 + e)μu along n̂ (the line of centres), tangential components
+  unchanged; walls reverse the normal component with factor e_w and a signed impulse vector.
+  **Modelling rules** (assumptions, not physics): same-instant collisions are resolved one at a
+  time (pairs by index, then walls by disc, x before y); touching starts are refused (with the
+  engine's own |Δr|² − σ² ≤ 0 test); no position correction (ARCHITECTURE decision 32).
+- **Per-run checks** (engineering bounds, 8ε × (events + 1) × scale; a ratio, pass at or below
+  1): CD-C1 P_end − P₀ = Σ wall impulses, per component; CD-C2 KE_end − KE₀ = Σ formula ΔKE;
+  CD-C3 the deepest pair or wall overlap after any event against δ_g = 8ε(L + R_max + V t),
+  V = √(2KE₀/m_min); CD-C4 momentum and angular momentum about the box's centre unchanged at each
+  disc-disc event.
+- **Collapse label:** 4.1's heuristic, copied. It also fires for a **jam**: a disc pressed into a
+  wall or a corner by another cascades at one instant when e_w is small (with e_w = 0 the speed
+  shrinks by about (1 − e)/2 per round; e_w = 0.1 with e = 0.9 ends in a few events; the plan's
+  D4 claim that
+  e ≥ 0.01 ends a cascade in a few events holds only between free discs; corrected in the plan).
+  With no resting-contact rule such a jam can use up the event cap; the page says so.
+
+### Proved, cited, tested
+- **Proved** (algebra in the plan): R1, the pair rule conserves momentum and angular momentum,
+  keeps tangential components and has ΔKE = −½μ(1 − e²)u²; R2, the 90° rule for equal elastic
+  discs with the target at rest; c / (−b + √d) = (−b − √d)/a and aσ² − (Δr × Δv)² = b² − ac.
+- **Cited:** the centre-of-mass deflection θ = π − 2 arcsin(β/σ) for hard spheres (Goldstein);
+  Rapaport's approach test for event-driven discs. Not re-proved here.
+- **Tested, engine and model** (`backend/tests/physics/test_collisions_discs.py`, 67 tests;
+  `test_collisions_discs_schemas.py`, 77; written independently of the engine): R1 on unequal
+  masses and radii for e ∈ {0.01, 0.3, 1}; R2 at β/σ ∈ {0.2, 0.5, 0.9}; R3 with masses 1 : 4;
+  R5 wall times as a geometric series in 50-digit `decimal` for e_w ∈ {0, 0.3, 1}; corner hits in
+  either order; the stated simultaneous order and count; R6 (a) dyadic roots within 4ε of a
+  50-digit root, and a case where (−b − √d)/a is off by about 10⁶ε, (b) near-contacts within the
+  conditioning ε(|Δr|² + σ²)/|c|, (c) a graze where b² − ac loses about 10⁶ times more of d;
+  R4 against `Fraction` closed forms and against 4.1's engine with the mapped blocks; R7 a
+  separate 50-digit `decimal` engine over 12 events; R8 (a) a Galilean boost and (b) elastic
+  time reversal within the stated **estimate**; every preset passes CD-C1 to CD-C4; a fast pair
+  moving together at 10⁴ m/s with e = 0.01 never repeats at t + 0; the budget refuses before
+  the engine runs; every bound and non-finite value at the schema.
+- **Mutants that fail** (run against the real engine): (1 + e) → (1 + e²) (21 tests), a changed
+  tangential component (42), the approach test removed (28), the approach floor built from |Δv|
+  (5), a wall impulse's sign dropped (23), the naive root (1), the b² − ac discriminant (1), a
+  wrong ΔKE formula (15), the speed floor from √(vₓ² + v_y²) again (2).
+- **Tested, API** (`tests/api/test_collisions_discs_api.py`, 80 tests;
+  `test_collisions_discs_limits.py`, 171): closed-form starts and the 90° preset through the API;
+  every preset runs with all checks passing; a saved run replays "identical"; every summary field
+  has exactly one tolerance rule; 24 tampered summaries (including integers beyond float range)
+  give "differs" and no 500 from the headline or the log; 422 with a message for non-finite
+  values, bounds, N = 0 or 9, e < 0.01, unknown fields, discs outside the box or touching, a box
+  smaller than a disc; 413 for an over-size body; the budget at the API with injected limits.
+  Golden run appended to `tests/api/test_registry.py`; every other golden digest unchanged.
+- **Review regressions** (`tests/physics/test_collisions_discs_review.py`, 6 tests; 3 fail on
+  the code before the fixes): corner jams keep shrinking the speeds instead of cycling at t + 0
+  (|v|² had underflowed and removed the floors), a wall jam comes to rest, a subnormal speed at a
+  near-contact no longer divides by zero, the schema refuses a start the engine calls touching.
+- **Tested, page** (`DiscsLab.test.tsx` and others, 58 tests; `e2e/collisions.spec.ts`, 7 new;
+  `e2e/stored-fields.spec.ts`, 1 case):
+  the 90° preset reads 90° and v₁ · v₂ ≈ 0 on the page; the head-on preset's table matches the line
+  view's mapped blocks; a saved discs run reopens into the discs view and a line run into the line
+  view; the CSV holds the events and samples.
+
+### Observed (2026-12-04, x86_64, Python 3.13, this cloud machine)
+- Presets: largest check values CD-C1 0.005, CD-C2 0.049, CD-C3 0.021 and CD-C4 0.035 of their
+  bounds; run times 1-7 ms.
+- The worst valid request (8 discs at 10⁴ m/s, 20,000 events, 2,001 samples): **1.2-1.5 s**
+  through the API (0.9-1.1 s in the model; a corner jam at e = 0.01 about the same), response
+  **2.3 MB**. The largest response is at 2,000 events, where every event time joins the samples:
+  **3.5 MB** in 0.3 s. The work limit 880,000 admits every valid request.
+
+### Limitations
+- Long runs with many discs are chaotic: the computed path leaves the true path after some tens
+  of collisions, so long runs are checked only by the conservation laws. A replay "differs" after
+  a code change is expected.
+- Jams against walls or in corners: no resting-contact rule; the cascade at one instant can use up
+  the event cap (labelled).
+- Grazing contacts are ill-conditioned (a tiny change of β flips hit and miss).
+- The check allowances are engineering constants, not derived bounds; R8 (b) is an estimate.
+
+## `physics.orbits.two_body` v1.0.0: two-body orbits from Kepler's equation (roadmap 4.3)
+
+Two point masses on a bound orbit (e ≤ 0.99) in a plane, `POST
+/api/v1/physics/orbits/two-body/simulate`, the page `/physics/orbits`. Code:
+`backend/src/simforge/physics/orbits/{kepler,two_body,schemas,model}.py`, route
+`api/routes/orbits.py`. Plan, decisions O1-O11 and references R1-R8:
+`docs/plans/ROADMAP_4_3_PLAN.md`.
+
+### What it computes, and how each number is obtained
+- **Exact motion, in floating point.** The relative state at t = 0 gives the elements (a from the
+  energy, the eccentricity vector, ω, M₀ from the true anomaly measured from the same ω); the state
+  at any t comes from M = M₀ + n t reduced into [0, 2π) and Kepler's equation M = E − e sin E. Both
+  bodies are placed about the barycentre, at rest at the origin. No time step.
+- **Kepler solver:** Newton from E = π inside a closed bracket, bisection when a step leaves it,
+  stop when the step is below 4ε(|E| + M + 1)/(1 − e cos E) (the residual's rounding noise over the
+  slope; the plan's 4ε·max(|E|, 1) looped near periapsis at e ≥ 0.9, a build change), cap 64.
+- **Cancellation-free forms:** cos E − e = (1 − e) − 2 sin²(E/2), 1 − e cos E =
+  (1 − e) + 2e sin²(E/2), 1 − e² = (1 − e)(1 + e), with 1 − e computed once.
+- **Per-run checks** (engineering bounds, a ratio, pass at or below 1): KP-C1 energy, KP-C2
+  angular momentum, both relative 16ε·κ with κ = (1 + e)/(1 − e); KP-C3 the eccentricity vector,
+  absolute 16ε·κ; KP-C4 the Kepler residual against 8ε·2π. They check the arithmetic of the exact
+  formula, not the physics.
+- **The period** is computed from T = 2π√(a³/μ), so on the page Kepler's third law is exact by
+  construction (labelled so); the independent check is R5 below.
+
+### Proved, cited, tested
+- **Proved / cited:** the reduction to one body and the barycentre (Newton's third law); the
+  element formulas (Murray and Dermott, *Solar System Dynamics*, ch. 2, **cited**); convergence of
+  Newton from E = π for every e < 1 (Charles and Tatum 1998, **cited**; the bracket makes the
+  solver safe regardless).
+- **Tested** (`backend/tests/physics/test_orbits_{kepler,two_body,schemas}.py`, 231 tests, written
+  apart from the code):
+  - R1, Kepler's equation against a 50-digit `decimal` bisection for e ∈ {0, 10⁻³⁰⁰, 0.3, 0.5,
+    0.9, 0.967, 0.99}, including M = 0 and 2π − ulp: within 4ε·2π/(1 − e cos E), at most 16
+    iterations;
+  - R2 periapsis and apoapsis a(1 ∓ e) at t = 0, T/2 and T with r·v = 0; R3 vis-viva at every
+    sample; R6 equal areas by thin triangles, second order under halving Δt; R7 the circular limit
+    from starts at several angles, mirror and rotation symmetry, barycentre fixed; R8 the
+    state-elements round trip and restart; scalars within 16ε·κ, vectors within 4εφ/(1 − e) of a
+    with the phase factor φ = 2π(k + 1)(1 + 1.5κ);
+  - R4 and R5, an independent SciPy DOP853 integration (rtol 10⁻¹²) on prograde and retrograde
+    orbits, and the integrated orbit closing at T: the integration bound is **observed** (halving
+    rtol shrinks the difference), not guaranteed;
+  - mutants caught: the textbook forms of x′ and r, a strict bracket, s = sign(h) dropped,
+    b = a(1 − e²), E₀ from (r·v, 1 − r/a) apart from ω, and the plan's original stop test.
+- **API** (`backend/tests/api/test_orbits_api.py`, 296 tests): every refusal with its message
+  (the escape speed in the unbound one), 413 for an over-size body, the five presets, replay and
+  a tampered stored summary (no 500), barycentre invariants on the response.
+- **Frontend:** 20 unit tests (`OrbitsLab.test.tsx`), 7 scene tests, 7 end-to-end tests
+  (`e2e/orbits.spec.ts`) and a stored-fields case.
+- **Observed** (cloud machine, 2026-12-05): the worst valid request (2,001 samples, e ≈ 0.99,
+  1,000 periods) takes **0.03 s** through the API, response **0.57 MB**, at most 11 Kepler
+  iterations. The presets' checks pass with ratios at most 0.3.
+
+### Limitations
+- Bound orbits only, e ≤ 0.99; no 3-D, no body radii (an orbit may pass through a real body), no
+  third body, no relativity.
+- The phase error grows with time, about 2πk(1 + 1.5κ)ε rad after k periods (printed per run).
+- Replay is within tolerance, not bitwise: sin, cos and atan2 can differ in the last bit between
+  machines. ω is not stored (meaningless for a circular orbit).
+- The check allowances are engineering constants, not derived bounds.
+
 ## `economy.solow` v1.0.0: Solow growth model in discrete time
 
 Engine: `backend/src/simforge/economy/solow/simulation.py` (pure). Orchestration and per-run
@@ -2100,6 +2349,575 @@ No work budget: the cost is O(4H) arithmetic with H at most 400.
   reports the distance as information.
 - The rounding bounds are first order with a factor 2; a correct run that exceeded one would be a
   finding to debug, not a threshold to loosen. Not checked on any other machine or compiler.
+
+---
+
+## `economy.nk3` v1.0.0: backward-looking three-equation New Keynesian model with Okun's law
+
+Engine: `backend/src/simforge/economy/nk3/simulation.py` (pure), shock paths `economy/shocks.py`
+(shared with 3.1 and 3.2). Schemas: `schemas.py`; orchestration, equations, assumptions, the
+stability refusal and per-run checks: `model.py`; replay tolerances: `api/routes/economy.py`
+(`_nk3_tolerances`) and `api/replay.py` (`flatten`). Plan: `docs/plans/ROADMAP_3_3_PLAN.md`
+(decisions D1-D12, formulas R1-R8, tolerances). Tests: `backend/tests/economy/test_nk3.py`,
+`test_nk3_checks.py`, `test_nk3_schemas.py`, `test_nk3_review_fixes.py`;
+`backend/tests/api/test_nk3_api.py`, `test_nk3_limits.py`; the NK3 cases of `test_registry.py` and
+`test_golden_digests.py`; frontend `Nk3Lab.test.tsx`, `ShockListEditor.test.tsx`, `e2e/nk3.spec.ts`.
+Evidence kinds are kept apart below: **proved** is a derivation on paper (checked by the plan's
+three reviewers), **tested** is code against exact rational arithmetic (or `decimal` at 50 digits)
+or an independent float implementation, **observed** is a measured size on one machine, not a
+guarantee. **Assumptions** are listed apart: they are modelling choices, never proved.
+
+### Model
+Deviation form: every variable is the departure from its steady state, `x_t` the output gap (log
+points, about percent), `π̃_t = π_t − π^T` the inflation gap and `r̃_t = r_t − r*` the real-rate gap
+(percentage points per period), `ũ_t = u_t − u*` the unemployment gap (percentage points). Period 0
+is the steady state (all zero). For `t ≥ 1`, in the order IS, Phillips curve, rule, Okun:
+- IS (E1): `x_t = −a·r̃_{t−1} + d_t` (demand answers last period's rate: a one-period policy lag);
+- Phillips curve (E2) with `π̃ᵉ_t = π̃_{t−1}` (E3, **assumption**): `π̃_t = π̃_{t−1} + κx_t + s_t`;
+- Taylor rule (E4): `r̃_t = φ_π·π̃_t + φ_x·x_t + m_t`, **`r` is the real rate**; Okun (E5): `ũ_t = −x_t/β`;
+- stability (E6): `0 < κaφ_π < 2(1 − aφ_x)`; steady state (E7); shock path (E8): `e_t = size·ρ^(t−s)`.
+
+Demand and fiscal shocks both add to `d_t` one for one, monetary shocks to `m_t` (hit output one
+period later), cost-push to `s_t`. Accepted inputs: `a, κ, φ_π ∈ [0.01, 5]`, `φ_x ∈ [0, 5]`,
+`β ∈ [0.5, 10]`, horizon 1..400, at most 4 shocks of |size| ≤ 100, start ∈ [1, H − 1],
+ρ ∈ [0, 1], **cost-push ρ ≤ 0.9**. Refused (422, naming the value or bound): non-finite numbers,
+unknown fields, a bound broken, `φ_π ≤ 0` ("φ_π must be positive: at 0 inflation never returns to
+target (a unit root)"), a fifth shock, cost-push persistence above 0.9, **and any parameter set
+outside E6** (`ModelDomainError` before any computation, decided in `Fraction` of the float inputs,
+so there is no rounding at the boundary; the message gives both sides and says what to lower).
+Defaults: `a = 1`, `κ = 0.5` (**arbitrary round numbers, not estimates**), `φ_π = 0.5`, `φ_x = 0.5`,
+`β = 2`, H = 40, one demand +1 shock at period 5 with ρ = 0.8. The engine computes two contracting
+recurrences from exact zeros with `T = 1 − κaφ_π − aφ_x`, `D = −aφ_x`, `q = 1 − κaφ_π`:
+`x_t = T x_{t−1} − D x_{t−2} + Δd_t − aΔm_{t−1} − aφ_π s_{t−1}` and
+`π̃_t = q π̃_{t−1} − κaφ_x x_{t−1} + κ(d_t − a m_{t−1}) + s_t`, where `Δe_t = e_s` at the start and
+`(ρ − 1)e_{t−1}` after it; `r̃_t` and `ũ_t` follow by the rule and Okun (one evaluation each).
+
+### Assumptions (modelling choices, labelled so on the page; **not proved, not tested as true**)
+- **Backward-looking expectations** `π̃ᵉ_t = π̃_{t−1}` (E3). With rational expectations the economy
+  would respond differently; every result below holds **under this assumption**.
+- **Timing**: demand responds to last period's rate (a one-period lag); the central bank sets this
+  period's rate after seeing this period's inflation and output gap.
+- **`r` is the real rate** (as in the Carlin-Soskice three-equation model, **from standard textbook
+  accounts, not verified against the original in this session**). The nominal rate is
+  `i = r + π` under E3, so `φ_π > 0` here is the Taylor principle: the nominal rate rises by
+  `1 + φ_π` per point of inflation. This is a reading of the rule, not an output series.
+- **The neutral real rate `r*` is fixed.** A permanent demand shift is therefore not absorbed by
+  `r*`, and inflation settles off target (`π̃* = D_p/(aφ_π)`): the **steady-state inflation gap
+  from a fixed `r*`**, not the Barro-Gordon inflation bias (that comes from a different mechanism,
+  discretion with an output target above potential).
+- **Linear deviation form**: linear in the model; its link to real economies is an approximation.
+- **Fiscal equals demand; cost-push is an inflation impulse each period it lasts**, capped at
+  ρ ≤ 0.9 (a permanent cost-push leaves `x* = −s/κ` forever).
+- **No lower bound on the rate**, abstract periods, and no forward-looking behaviour anywhere.
+- **Default coefficients are borrowed, not calibrated**: `φ_π = 0.5`, `φ_x = 0.5` are the real-rate
+  form of Taylor's (1993) 1.5 on inflation (minus the 1 that `i = r + π` already contains) and 0.5 on
+  the gap; `β = 2` is the later rule of thumb for Okun's law (the original coefficient was about
+  3). **These figures are from standard textbook accounts, not verified against the original papers
+  in this session** (no source could be opened). Taylor used quarterly data with annualised
+  rates; this model uses abstract periods, so the numbers are not comparable.
+
+### Mathematical guarantees (proved on paper; the tests check the implementation obeys them)
+With `n = t − s`, a shock of size `A` and persistence `ρ` from `s`:
+1. **R1.** The two recurrences equal the structural equations iterated in order, in exact arithmetic.
+2. **R2.** Stability: the state `(x_{t−1}, π̃_{t−1})` has matrix with trace `T` and determinant
+   `D = −aφ_x ≤ 0`, so `T² − 4D ≥ 0` and **both eigenvalues are real** (no complex cycles; a negative
+   eigenvalue gives sign alternation). Jury's conditions for a 2×2 matrix (`|D| < 1`, `1 − T + D > 0`,
+   `1 + T + D > 0`) together are `0 < κaφ_π < 2(1 − aφ_x)` (the stability "triangle" in the
+   `(aφ_x, κaφ_π)` plane); at equality an eigenvalue is −1. For `φ_x = 0` the eigenvalues are 0 and
+   `q`.
+3. **R3.** For `φ_x = 0` the closed forms: permanent demand `D_p`: `x_{s+n} = D_p qⁿ`,
+   `π̃_{s+n} = D_p(1 − q^{n+1})/(aφ_π)`; one-off demand `A`: `x_s = A`, `x_{s+n} = −aφ_πκA q^{n−1}`,
+   `π̃_{s+n} = κA qⁿ`; persistent demand: `π̃_{s+n} = κA(q^{n+1} − ρ^{n+1})/(q − ρ)` (`κA(n + 1)qⁿ`
+   for `ρ = q`); monetary one-off: `x_s = 0`, `x_{s+1} = −aA`; cost-push one-off: `π̃_s = A`,
+   `x_{s+1} = −aφ_πA`.
+4. **R4.** Steady state (stable, permanent shocks `D_p`, `M_p`, no permanent cost-push):
+   `x* = ũ* = 0`, `r̃* = D_p/a`, `π̃* = (D_p/a − M_p)/φ_π`; temporary shocks leave every gap at 0.
+5. **R5.** Cayley-Hamilton: once the drive has ended, `x_t = T x_{t−1} − D x_{t−2}` (checked on the
+   structural reference).
+6. **R6.** Boundedness: the gap's impulse response obeys `|h_j| ≤ (j + 1)ρ(A)^j ≤ j + 1`, so every
+   output is finite for H ≤ 400 and |size| ≤ 100 (no overflow path; a non-finite result would still
+   raise `ModelDomainError` as a guard).
+7. **R7.** Signs: demand up raises `x, π̃, r̃` and lowers `ũ` on impact; a positive monetary shock lowers
+   `x` at `s + 1` and `π̃` after; cost-push raises `π̃` then lowers `x` (stagflation).
+8. **R8.** Superposition (the model is linear in the shocks).
+
+### Numerical-analysis issues handled
+The gap is **not** read off IS as `−a r̃_{t−1} + d_t` (that cancels as the economy settles); it has its
+own contracting recurrence, and IS and the Phillips curve become per-run residual checks. `Δe_t` uses
+`(ρ − 1)e_{t−1}`, never a difference of path values. Stability is decided in rationals, so a set one
+ulp inside the boundary is accepted and the boundary itself is refused. `alternating_mode` is decided
+in rationals too (a float `q` can round to 0 when `κaφ_π` is within an ulp of 1; found in the slice
+1-2 review, `test_nk3_review_fixes.py`). That `x` keeps relative accuracy is **observed, backed by the
+rounding-bound test, not proved**.
+
+### What is tested
+Reference arithmetic is `fractions.Fraction` of the exact float inputs. Bounds are the plan's
+first-order forms (Higham 2002, §3.1; `u = 2⁻⁵³`, `γ_k = ku/(1−ku)`), used at **twice** their value
+(`nHu ≪ 1` for H ≤ 400); every rounding count is derived in `model.py` and rechecked in the tests.
+
+| What | Test file | Kind |
+|---|---|---|
+| Recurrences equal the structural iteration in `Fraction` (R1) on the 71-case grid (parameter sets including cancellation of `T`, all four kinds, ρ values, H = 40 and 400, underflow runs), and equal an independent float implementation | `test_nk3.py` | Two independent methods |
+| Float paths within twice the per-component bounds `E^x_t`, `E^π_t` on the grid (cancelling pair, ρ near 1, H = 400, underflow); coefficients within their **absolute** bounds; the impulse kernel against exact | `test_nk3.py` | Exact reference |
+| The reference helper accepts a correct float implementation and **rejects four planted mutants** (IS on this period's rate, i.e. no policy lag; the Phillips curve without `π̃_{t−1}`; the monetary shock one period early; the wrong sign on the cost-push term of the gap recurrence) | `test_nk3.py` | Mutation check |
+| Eigenvalues against `decimal` (50 digits) within `2γ_10(\|T\| + √(T² + 4aφ_x)) + 2δ_T` absolute; `T = 0` gives ±√(aφ_x); `T = D = 0` gives two zeros; `φ_x = 0` gives 0 and `q` | `test_nk3.py` | High-precision reference |
+| Stability decided exactly: false at the boundary, true one ulp below, false above; grid points stable by `decimal` and Jury | `test_nk3.py`, `test_nk3_checks.py`, `test_nk3_limits.py` | Exact reference, boundary cases |
+| R3 closed forms (`φ_x = 0`) equal exact iteration for every kind and several ρ (the six cost-push ρ = 1 cases are skipped, since ρ = 1 is refused); R4 steady state is a fixed point and the long run reaches it; R5 on the reference; R6 kernel bound; R7 signs; R8 superposition; rate and unemployment against the exact rule and Okun | `test_nk3.py` | Closed forms in `Fraction` |
+| Four monetary or four cost-push shocks (the maximum, cancelling in pairs): the rate within the plan's bound and the checks pass (per-kind rounding counts `n + k − 1`) | `test_nk3_review_fixes.py` | Review fix |
+| E1-E8 present each with a meaning; E3, the timing, the real-rate reading and the fixed `r*` are among the assumptions; temporary shocks label the zero steady state; every input and series has a unit; no user-facing text calls a float result "exact" | `test_nk3_checks.py` | Contract |
+| C1 counts a 1-ulp change at any `t <` first start; C2 and C3 flag a residual planted at 4× a late period's own bound (a period whose bound is far below the run's largest), pass 1×, fail a nonzero residual where the bound is 0, pass the underflow cases; C4's note names the spectral radius | `test_nk3_checks.py` | Check logic |
+| Refusals name the bound or value (NaN, ±∞, unknown fields and kinds, each parameter's range, `φ_π ≤ 0` as a unit root, size above 100, persistence outside [0, 1], cost-push above 0.9, start 0 or at the horizon, five shocks, an unstable set naming both sides); values at the bounds accepted | `test_nk3_schemas.py`, `test_nk3_limits.py` (HTTP 422, body cap) | Contract |
+| Default run saved with its inputs, rebuilds and replays "identical"; every summary field has one replay rule (the eigenvalue list element by element); a one-ulp change in an eigenvalue is "within tolerance"; a bad stored summary is a verdict, never a 500; headline; info endpoint | `test_nk3_api.py`, `test_registry.py` | Contract |
+| Golden digest of one run (pinned per version) | `test_golden_digests.py` with `golden_runs.json` | Regression |
+| The page: four gaps against zero with dashed `π̃*` and `r̃*`, the stability condition with each side's value, the stability triangle with the current point, summary under the illustrative note, E1-E8 and assumptions, the checks table, the server's 422 for `φ_π = 2` and for a permanent cost-push shown beside the form, stored run reopened from `?run=` | `Nk3Lab.test.tsx`, `ShockListEditor.test.tsx` (unchanged) | Component tests with a mocked server |
+
+On 2026-11-29 the focused backend run (`tests/economy`, the two NK3 API files, the registry, golden
+digests and replay) gave 2648 passed, 6 skipped, 0 failed (the NK3 files collect 835 cases: 480 +
+107 + 3 + 130 engine, checks, review fixes and schemas, and 22 + 93 API and limits; the 6 skips are
+the cost-push ρ = 1 closed-form cases above). Four frontend files (`Nk3Lab`, `ShockListEditor` and
+two export test files) gave 111 passed, 0 failed. The Playwright spec `e2e/nk3.spec.ts` (5 tests) was
+**not run** in the unit that wrote this section; it is part of `scripts/check.sh --e2e`.
+
+### Per-run checks shown in the app
+Four checks come with every run. Thresholds are constants in `model.py`, each with its derivation
+beside it (twice the first-order bound). `v = max(1, a, κ, κa, aφ_π, κaφ_x)`, `μ = 2⁻¹⁰⁷⁴`
+(Higham 2002 §2.1), `n = t − s_min`.
+
+| Id | Kind | Value | Threshold, derivation |
+|---|---|---|---|
+| C1 `identical_before_first_effect` | exact identity | number of nonzero entries of `x, π̃, r̃, ũ` for `t < s_min` | 0. Every value there is computed from exact zeros |
+| C2 `is_residual` | numerical diagnostic | `max_t \|x_t − fl(−a r̃_{t−1} + d_t)\| / B^IS_t`, **each period against its own bound** | 2. `B^IS_t = E^x_t + aE^r_{t−1} + γ_{n+3}K^d_t + γ_3(…) + 4vμ`; `E^r` carries the rule's evaluation with `γ_{n+k_m−1}K^m_t` for `k_m` monetary paths |
+| C3 `pc_residual` | numerical diagnostic | `max_t \|π̃_t − π̃_{t−1} − κx_t − s_t\| / B^PC_t` | 2. `B^PC_t = E^π_t + E^π_{t−1} + κE^x_t + γ_{n+k_s−1}K^s_t + γ_4(…) + 5vμ` |
+| C4 `steady_state` | informational | `max(\|x_H\|, \|π̃_H − π̃*\|, \|r̃_H − r̃*\|)` | none, `passed = null`; the note estimates the periods until `Rⁿ·n` (R the spectral radius) and the slowest ρ < 1 fall below 1e-6: an estimate of the decay, not a bound |
+
+The rule and Okun lines are definitions (one evaluation each), so they get no check (a check that
+cannot fail gives no verdict). Only periods `t < s_min` have `B_t = 0`; there the residual must be 0.
+C2 and C3 check the code against its own rounding model, not the economics (R1-R8 cover that).
+**Per-kind rounding counts** (slice 1-2 review): summing `k` paths of one kind adds `k − 1` roundings
+bounded only by `K` (the final `|m|` or `|s|` can cancel), so the count is `n + k − 1`, not `n`.
+
+### Replay tolerances (`_nk3_tolerances`)
+Twice the first-order bound (two CPUs can each be off by it). Every rule is derived from the validated
+stored inputs, never the stored summary; an unstable stored run is refused (422) before the rules.
+The replay comparison (`api/replay.py::flatten`) now descends into **list elements**, numbering them
+(`eigenvalues.0`, `eigenvalues.1`), so each gets its numeric tolerance; before 3.3 a list field was
+compared whole.
+
+| Summary field | Rule | Reason |
+|---|---|---|
+| `eigenvalues*`, `spectral_radius` | absolute `2γ_10(\|T\| + √(T² + 4aφ_x)) + 2δ_T` | the quadratic formula's roundings and `T`'s absolute error (holds when `T` cancels) |
+| `stability_margin` | absolute `2γ_3(2 + 2aφ_x + κaφ_π)` | at most 3 roundings on each term |
+| `alternating_mode` | exact | a yes/no fact of the inputs, decided in rationals |
+| `steady_state_rate_gap` | absolute `2γ_4·Σ\|D_p\|/a` | 0 (exact) when no demand or fiscal shock is permanent |
+| `steady_state_inflation_gap` | absolute `2γ_6(Σ\|D_p\|/a + Σ\|M_p\|)/φ_π` | 0 (exact) when every shock is temporary |
+| `final_*` (four) | absolute twice `E^x_H`, `E^π_H`, `E^r_H`, `E^u_H` | the bounds the checks use; exact (0) without a shock |
+
+No work budget: the bounds cost O(H²) ≤ 1.6·10⁵ with H at most 400.
+
+### Observed (2026-11-29, one machine)
+- Default inputs (`a = 1`, `κ = 0.5`, `φ_π = 0.5`, `φ_x = 0.5`, `β = 2`, one demand +1 shock at period 5
+  with ρ = 0.8, H = 40): eigenvalues 0.84307, −0.59307 (spectral radius 0.84307), margin 0.75,
+  alternating mode yes, `π̃* = r̃* = 0` (the shock is temporary). Period 5: `x` = 1, `π̃` = 0.5, `r̃` = 0.75,
+  `ũ` = −0.5 (matching `π̃ = κx`, `r̃ = φ_π π̃ + φ_x x`, Okun); period 6: `x` = 0.05, `π̃` = 0.525 (the one-period
+  lag and the overshoot); period 7: `x` = 0.3525. At t = 40: `x` = −0.00436, `π̃` = 0.01244, `r̃` = 0.00404,
+  `ũ` = 0.00218. Checks: C1 0, C2 0.0290, C3 0.0257 (limit 2 each), C4 0.01244.
+- Worst C2 and C3 over the 71-case grid of `test_nk3.py::CASES`: C2 0.067, C3 0.056 (each under 4% of
+  the threshold 2). Large margins show the bounds are conservative on this grid; they are not a
+  proof for other inputs.
+
+### Limitations
+- A teaching model with **illustrative** output, not a forecast or a calibration; `a = 1` and
+  `κ = 0.5` are arbitrary round numbers, and the Taylor and Okun defaults are borrowed (see
+  Assumptions), not estimated.
+- **Fixed `r*`**: a permanent demand shift leaves inflation permanently off target. A central bank
+  that moved `r*` would not show this; the model has no such mechanism.
+- **No lower bound** on the rate (the real rate can go as negative as the rule asks), **backward-looking
+  expectations** and **abstract periods** (not quarters or years).
+- Unstable sets are **refused, not shown**: the page cannot display an exploding oscillation (a
+  possible lesson for 3.5). Near the boundary the oscillation decays very slowly (C4 reports it).
+- Eigenvalues are real, so the model shows **no cycles of its own**; the alternation comes from the
+  negative eigenvalue (overshooting policy), not from a complex pair.
+- `φ_π > 0` is the Taylor principle **in this real-rate form**; in a nominal-rate form the threshold
+  would be `φ_π > 1`. The two are different parameterisations, not different economics.
+- The rounding bounds are first order with a factor 2; a correct run that exceeded one would be a
+  finding to debug, not a threshold to loosen. Not checked on any other machine or compiler.
+- Citations (Taylor 1993 coefficients 1.5 and 0.5; Okun's coefficient about 3, rule of thumb 2;
+  Carlin-Soskice's real-rate form) are **from standard textbook accounts, not verified against the
+  original papers in this session**.
+
+---
+
+## `economy.nk3.impulse_responses` v1.0.0: shock library and impulse responses of the NK model
+
+Plan: `docs/plans/ROADMAP_3_4_PLAN.md` (D1-D7, I1-I7); package `economy/nk3_irf/`; panel
+"Impulse responses" on `/economy/nk3`; `POST /api/v1/economy/nk3/impulse-responses/simulate`,
+`GET .../library`, `GET .../info`. A study built from **one `economy.nk3` run** (unchanged, same
+engine, same C1-C4 checks) with a single **unit shock**: size +1 of its kind, starting at period
+1 from the steady state. Responses are reported at lags `j = 0..H−1` (`H ∈ [2, 400]`, default 40).
+
+### Model
+- **Library** (11 presets, served as data): `demand`, `fiscal`, `monetary`, `cost_push` ×
+  `one_off` (ρ = 0), `persistent` (ρ = 0.5 by default, user-set in [0, 0.95]; [0, 0.9] for
+  cost-push) and `permanent` (ρ = 1), without `cost_push.permanent` (3.3 refuses it).
+- **Metrics** per series `y ∈ {x, π̃, r̃, ũ}`, with `y_∞` the 3.3 steady state:
+  - M1 peak: the earliest lag of the largest `|y_j − y_∞|`, reported signed;
+  - M2 half-life within the horizon: lags after the peak until `|y_k − y_∞| ≤ ½` of the peak
+    deviation for every later `k < H`; `null` with a reason when the horizon ends first or the
+    peak deviation is 0. Beside it, the **asymptotic half-life** `ln 2 / (−ln r)`,
+    `r = max(ρ(A), ρ_shock)` (`r = ρ(A)` for a permanent preset), `null` when `r = 0` or when the
+    float `r` rounds to 1;
+  - M3 cumulative response `Σ_j y_j` within the horizon;
+  - M4 sacrifice ratio `SR = (−Σ_{t∈(p,q]} x_t) / (π̃_p − π̃_q)`, `p` the earliest maximum of `π̃`,
+    `q > p` the earliest minimum after it; `null` with a reason unless the numerator and the
+    denominator each exceed twice their rounding bounds.
+
+### Assumptions (modelling choices; **not proved, not tested as true**)
+Everything in `economy.nk3`'s list, plus: the shock is a **unit** shock (results scale linearly,
+I7), and the sacrifice ratio's **peak-to-trough window** after a temporary shock is this plan's
+adaptation of the standard definition (output lost per point of permanent disinflation, Ball 1994,
+**from memory, not verified in this session**). SR units: log points of output gap × periods per
+percentage point of inflation.
+
+### Mathematical guarantees (proved on paper; the tests check the implementation obeys them)
+- **I1** The IRF is exactly the `economy.nk3` paths of the unit preset shock (lags = periods 1..H).
+- **I2** After a one-off drive ends, `x_j = c₁λ₁^j + c₂λ₂^j` with the two real eigenvalues; since
+  `det A ≤ 0` the only repeated root is `λ = 0`, where the response is 0 after two lags.
+- **I3** A persistent demand IRF is the one-off IRF convolved with `ρ^j`.
+- **I4 / D5** Telescoping the Phillips curve over `(p, q]`: `π̃_q − π̃_p = κΣx_t + Σs_t`. With no
+  cost-push term after `p`, **`SR = 1/κ` exactly wherever SR is defined, whatever the policy rule**
+  (every demand, fiscal and monetary preset, and one-off cost-push). Persistent cost-push differs by
+  `Σ_{(p,q]} s_t`, so no closed form is claimed for it.
+- **I5** `ũ_j = −x_j/β`: the peaks of `ũ` and `x` share a lag and their cumulatives differ by `−1/β`.
+- **I6** Steady states as 3.3's R4 (permanent demand/fiscal `π̃_∞ = 1/(aφ_π)`, `r̃_∞ = 1/a`; permanent
+  monetary `π̃_∞ = −1/φ_π`).
+- **I7** A size-A shock gives A times the unit IRF; responses to two presets add.
+
+### Numerical-analysis issues handled
+- Peak lag, half-life and the SR lags are integers chosen by comparisons, so they can **flip at a
+  tie**. The tests compare them exactly with the `Fraction` reference only on cases whose margin to
+  the tie exceeds the bounds, and assert that margin; replay compares them exactly (D7), so a flip is
+  "differs" and is documented as such.
+- SR is a quotient of two sums that can be tiny on a plateau; requiring each above twice its own
+  rounding bound (which includes the summing roundings `γ_{q−p}Σ|x|` and `u|π̃_p − π̃_q|`) stops a
+  noise SR.
+- Next to the stability boundary the float `r` can round to 1, where `ln r = 0`; the asymptotic
+  half-life is then `null` rather than a division by zero (found by the slice 1 tests).
+
+### What is tested
+Bounds are 3.3's per-period `E^x`, `E^π`, `E^r` used at twice, plus `E^u_t = E^x_t/β + γ_1|ũ_t|`;
+cumulative sums add `γ_H Σ|y_j|`; SR uses the first-order quotient bound (Higham 2002, §3.1).
+
+| What | Test file | Kind |
+|---|---|---|
+| The library: 11 presets, no `cost_push.permanent`, unit size at period 1, the profile's ρ or the user's, refusals | `test_nk3_irf.py` | Contract |
+| I1 against the structural equations iterated in `Fraction` within twice the bounds; closed forms on impact; bit-for-bit equal to lags 1..H of the `economy.nk3` engine; assembly mutants rejected | `test_nk3_irf.py` | Exact reference, mutation check |
+| I2 against `decimal` (50 digits), with the `λ = 0` repeated root; I3 convolution; I5 Okun (with a non-dyadic β); I6 steady states; I7 homogeneity and superposition, on the defaults, `φ_x = 0`, `T = 0`, an alternating case and the repeated root | `test_nk3_irf.py` | Closed forms, independent methods |
+| Peak, half-life, cumulative and SR on **hand-made sequences** (ties, never-crossing, zero peak, permanent level) with values written by hand; planted metric mutants (peak off by one, a half-life that ignores "stays below", an SR window to the horizon) fail | `test_nk3_irf.py` | Hand references, mutation check |
+| I4 on every window; D5: SR = 1/κ in `Fraction` where defined at the defaults, the float SR within its bound, `null` with a reason for permanent demand and fiscal; asymptotic half-life formula, `null` at `r = 0` and when `r` rounds to 1 | `test_nk3_irf.py` | Proved identity, boundary cases |
+| Schema: defaults, the 11 ids equal the library's, non-finite and unknown values refused and named, persistence only with persistent presets and under its cap (0.95, cost-push 0.9), whole horizon in [2, 400], strict types | `test_nk3_irf_schemas.py` | Contract |
+| HTTP 422 for every refusal above and unstable sets (3.3's message); one ulp inside the boundary accepted; body cap | `test_nk3_irf_limits.py` | Contract |
+| The response at the defaults matches the references; saved run rebuilds and replays "identical"; the response echoes `persistence` as sent (null when omitted); every summary field has one finite rule, lags exact; a changed lag is "differs"; a bad stored summary is a verdict; `economy.nk3` unchanged; info and library endpoints | `test_nk3_irf_api.py`, `test_registry.py` | Contract |
+| Golden digest of one run (pinned per version) | `test_golden_digests.py` with `golden_runs.json` | Regression |
+| The panel: presets from the library grouped by kind, persistence only for persistent presets, client-side bounds, the request body, the 422 alert, four charts against the zero baseline, the metrics table, the asymptotic label, SR "1/κ = …, proved for this preset" only where D5 applies, the fiscal note, checks, equations, CSV; a stored IRF run reopened from `?run=` into the form and the panel | `Nk3ImpulsePanel.test.tsx`, `Nk3Lab.test.tsx`, `tables.test.ts` | Component tests with a mocked server |
+| In the browser against the real API: the picker, SR = 2 for two monetary presets (one-off and persistent), the lag-0 and lag-1 values, a `null` SR for permanent demand, the CSV; stored fields equal the comparison's | `e2e/nk3-irf.spec.ts`, `e2e/stored-fields.spec.ts` | End to end |
+
+On 2026-11-29 the focused backend run gave `test_nk3_irf.py` 642, `test_nk3_irf_schemas.py` 91,
+`test_nk3_irf_api.py` 59 and `test_nk3_irf_limits.py` 124 passed, 0 failed. `Nk3ImpulsePanel.test.tsx`
+gave 26 passed; Playwright `nk3-irf.spec.ts`, `stored-fields.spec.ts` and `nk3.spec.ts` gave 30 passed.
+
+### Per-run checks shown in the app
+The underlying `economy.nk3` run's C1-C4, unchanged (see that section).
+
+### Replay tolerances (`_irf_tolerances`)
+Per summary field, from the stored inputs: peak lags, half-lives, their reasons and the SR lags and
+reason **exact**; `x` and `ũ` steady states exact, `π̃` and `r̃` as 3.3's; `peak_value` twice the
+series' largest bound; `cumulative` `2(ΣE_j + γ_H Σ|y_j|)`; `asymptotic_half_life` and
+`sacrifice_ratio` first-order quotient bounds.
+
+### Observed (2026-11-29, one machine, defaults `a = 1`, `κ = 0.5`, `φ_π = φ_x = 0.5`, `β = 2`, H = 40)
+- SR is defined for **9** presets and equals `1/κ = 2` (within its rounding bound; the furthest, `monetary.permanent`, is 3 ulps below 2) for **8**: one-off and
+  persistent demand and fiscal, all three monetary, one-off cost-push. Persistent cost-push gives
+  about 2.38; permanent demand and fiscal give `null` ("inflation is still rising at the horizon:
+  no trough"), their `π̃_∞ = 2`, `r̃_∞ = 1`.
+- `demand.one_off`: `x` = 1, −0.75, 0.3125, −0.29688 at lags 0-3; `π̃` = 0.5, 0.125, 0.28125;
+  output half-life 2 lags; asymptotic half-life 4.0605 lags for every preset (`ρ(A) = 0.84307`).
+
+### Limitations
+- Everything in `economy.nk3`'s limitations applies (illustrative, fixed `r*`, backward
+  expectations, abstract periods).
+- **SR = 1/κ is a property of this accelerationist Phillips curve**: policy changes how fast the
+  disinflation is paid for, not how much. It is not a claim about real economies.
+- Half-life and peak are measured within the horizon and can flip at ties; the asymptotic
+  half-life is a formula of the parameters, not a measurement.
+- Only one shock per study; user-defined libraries, Monte Carlo and sensitivity are later steps.
+
+---
+
+## `economy.nk3.schools` v1.0.0: schools of thought as assumption sets of the NK model
+
+Plan: `docs/plans/ROADMAP_3_5_PLAN.md` (D1-D8, S1-S5); package `economy/nk3_schools/`; panel
+"Schools of thought" on `/economy/nk3`; `POST /api/v1/economy/nk3/schools/simulate`,
+`GET .../schools/sets`, `GET .../schools/info`. A study of studies: **one 3.4 impulse-response run
+per fixed set**, with the same unit library shock, preset, persistence and horizon (3.4's request
+without parameters; `H ∈ [2, 400]`, default 40).
+
+### Model
+- **Three fixed sets** (data in `sets.py`), all with the same rule `φ_π = 0.5`, `φ_x = 0` and
+  `β = 2`, differing only in `a` and `κ`: Keynesian `a = 0.5, κ = 0.2`; Monetarist `a = 1.5,
+  κ = 0.5`; New Classical `a = 1, κ = 1.5`. With `φ_x = 0` each has one real decay rate
+  `λ = 1 − κaφ_π` = 0.95, 0.625, 0.25 (nominal: 0.2 is not a binary number).
+- Each set carries what it **assumes** and its school's **policy views**, marked "not modelled".
+- The response carries a fixed **framing note**: assumption sets, "what follows if you assume
+  this", one stylised set each inside a New Keynesian model, no verdict on which school is right.
+
+### Assumptions (modelling choices; **not proved, not tested as true**)
+Everything in `economy.nk3.impulse_responses`, plus: the set values are **stylised** to display each
+assumption, not estimated; the characterisations follow standard textbook accounts (Snowdon and
+Vane, *Modern Macroeconomics*, 2005), **from memory, not verified in this session**; one common rule
+(so no school-specific policy, no money-growth rule, fiscal policy only as a demand shift); all sets
+share the accelerationist Phillips curve and **backward-looking expectations**, so the New Classical
+set says nothing about policy ineffectiveness or credible disinflation, which need rational
+expectations.
+
+### Mathematical guarantees (proved on paper; the tests check the implementation obeys them)
+- **S1** Each set's result is a separate 3.4 run with its parameters, itself a 3.3 run of the unit
+  shock (an orchestration identity, not a scientific claim).
+- **S2** With `c = κaφ_π`, `λ = 1 − c`: a one-off unit demand or fiscal shock gives `x_0 = 1`,
+  `π̃_0 = κ`, and `x_j = −aφ_πκλ^{j−1}`, `π̃_j = κλ^j` for `j ≥ 1`.
+- **S3** `SR = 1/κ` (5, 2, 2/3) wherever 3.4 defines it with no cost-push after the peak (3.4 I4/D5).
+- **S4** (a) a one-off monetary shock gives `x_1 = −a` for any `κ`; (b) for demand, fiscal and
+  monetary presets `|π̃_j| ≤ κ Σ_{k≤j}|x_k|`, a **bound, not a lag-by-lag ordering** in `κ` (at later
+  lags a larger `κ` can show less inflation), false for cost-push, and the permanent-demand
+  `π̃_∞ = 1/(aφ_π)` does not depend on `κ`; (c) the tail decays as `λ^j`, and
+  `Σ_{j≥1}|x_j| = 1` for every `c ∈ (0, 1]` (a geometric series), not for `c` outside it.
+- **S5** The page claims an ordering between sets only from S3 and S4; every other comparison is
+  "measured in this run" and attributed to `a` and `κ`, never to a school.
+
+### Numerical-analysis issues handled
+No new numerics. The 3.4 tie issue carries over: the integer metrics are compared exactly on
+replay, and for some cases the SR trough lag sits where neighbouring lags differ only by rounding
+(New Classical, `monetary.permanent`, H = 40: trough lag 27). The SR is still `1/κ` within its
+bound there, but the trough lag may differ on another CPU, and replay then says "differs" (3.4 D7).
+
+### What is tested
+| What | Test file | Kind |
+|---|---|---|
+| The sets: plan values in historical order, frozen data, the common rule, unknown ids refused, exact stability margins positive with one real decay rate; the texts (assumes, policy views "not modelled", New Classical "backward-looking" and rational expectations absent, the framing note) | `test_nk3_schools.py` | Contract |
+| S1 for all 11 presets and each set, against a separate 3.4 run and a separate `economy.nk3` run | `test_nk3_schools.py` | Orchestration identity |
+| S2 in `Fraction` against the structural iteration, and each set's float IRF within twice 3.3's bounds; S3 per set, `null` for permanent demand; metrics against 3.4's references; the asymptotic half-life `ln 2/(−ln λ)` | `test_nk3_schools.py` | Closed forms, exact references |
+| S4 (a)-(c) on the sets and on `κ` sweeps inside the stability region, including where each claim stops holding (cost-push, `c` outside `(0, 1]`, the lag-by-lag counterexample) | `test_nk3_schools.py` | Proved bounds and limits |
+| Schema and HTTP: strict types, unknown fields and presets, non-finite and out-of-range persistence and horizon, the per-preset caps, persistence on a non-persistent preset (422), an over-size body (413), values at the bounds accepted | `test_nk3_schools_schemas.py`, `test_nk3_schools_limits.py` | Contract |
+| The response: framing note and texts, sets endpoint, a saved run rebuilds and replays "identical", every flattened summary field matches exactly one prefixed rule | `test_nk3_schools_api.py`, `test_registry.py` | Contract |
+| Golden digest (and `economy.nk3`, `impulse_responses` digests unchanged) | `test_golden_digests.py` | Regression |
+| The panel: framing note first, three equal-weight lines per chart, the sets and metrics tables with "(proved)"/"(measured)" SR labels, reopening, CSV with all three sets; stored fields equal the comparison's | `Nk3SchoolsPanel.test.tsx`, `Nk3Lab.test.tsx`, `tables.test.ts`, `e2e/nk3-schools.spec.ts`, `e2e/stored-fields.spec.ts` | Component and end to end |
+
+On 2026-12-02 the focused backend run gave `test_nk3_schools.py` 174, `test_nk3_schools_schemas.py`
+117, `test_nk3_schools_api.py` 38 and `test_nk3_schools_limits.py` 85 passed, 0 failed. A planted
+change (Keynesian `κ = 0.25`) made 42 of the 174 fail.
+
+### Per-run checks shown in the app
+Each set's underlying `economy.nk3` run's C1-C4, unchanged, one table per set.
+
+### Replay tolerances (`_schools_tolerances`)
+3.4's `_irf_tolerances` for each set's own study, rebuilt from the stored inputs and prefixed with
+the set id (`keynesian.*.peak_lag`, ...). No new bounds.
+
+### Observed (2026-12-02, one machine, H = 40)
+- `demand.one_off`: SR 4.999999999999999, 2.0 and 0.6666666666666666 (the first one ulp below 5,
+  since 0.2 is not binary); inflation half-life measured 14, 2 and 1 lags; asymptotic 13.513, 1.4748
+  and 0.5 lags.
+- `monetary.one_off`: `x` at lag 1 is −0.5, −1.5 and −1 (S4a).
+- `cost_push.persistent` (ρ = 0.5): SR about 5.45, 2.89 and 1.33 (measured; no closed form claimed).
+
+### Limitations
+- One stylised set per school, one common rule, backward-looking expectations for all; the
+  characterisations are unverified textbook summaries. **Nothing here says which school is right.**
+- The sets are not stored inputs: changing a value needs a version bump.
+- Everything in `economy.nk3.impulse_responses`'s limitations applies.
+
+---
+
+## `economy.nk3.monte_carlo` v1.0.0: random shocks with recorded seeds and fan charts
+
+Plan: `docs/plans/ROADMAP_3_6_PLAN.md` (D1-D9, R1-R5); package `economy/nk3_mc/`; panel
+"Monte Carlo" on `/economy/nk3`; `POST /api/v1/economy/nk3/monte-carlo/simulate`,
+`GET .../monte-carlo/info`. The `economy.nk3` equations driven by 1-4 random AR(1) shocks over N
+paths, with the seed recorded, and the exact variance beside the sample estimates.
+
+### Model
+- **Shocks** (D2): each `e_t = ρe_{t−1} + ση_t`, `η_t` i.i.d. standard normal, `e_0 = 0`, acting
+  from period 1; kinds demand, fiscal, monetary, cost-push (each at most once), `ρ ∈ [0, 0.95]`
+  (cost-push ≤ 0.9), `σ ∈ [10⁻⁶, 10]`. Paths start at the steady state; no deterministic shocks, so
+  the exact mean path is 0.
+- **Randomness** (D3): `Generator(PCG64(SeedSequence(seed)))`, `seed` in `[0, 2⁵³ − 1]`, default
+  12345, never chosen by the server; one draw `standard_normal((K, H, N))` (shock, period, path).
+  The response states the generator, the draw order and the NumPy version.
+- **Simulation** (D4): the 3.3 equations, period by period, on arrays of N paths, with elementwise
+  IEEE operations only. An unstable parameter set is refused (3.3's refusal, reused).
+- **Exact moments** (D5): with `z_t = (π̃_t, r̃_t, e^1_t, …, e^K_t)`, `z_t = Mz_{t−1} + Bη_t` and
+  `Σ_t = MΣ_{t−1}Mᵀ + BBᵀ`, `Σ_0 = 0`, in Python floats with `math.fsum`. Because the IS curve uses
+  `r̃_{t−1}`, `x_t = c·z_{t−1} + b·η_t`, so `Var x_t = cΣ_{t−1}cᵀ + |b|²`; `Var ũ_t = Var x_t/β²`.
+  M, B, c, b are read off the one-period step with unit inputs.
+- **Estimates** (D6): per period the sample mean, sd (N − 1), the 5, 25, 50, 75, 95 % quantiles
+  (NumPy's default linear rule), five sample paths, the exact 90 % band `±1.6448536269514722·sd`,
+  and **pointwise** coverage (share of paths inside the exact band, `null` where the exact sd is 0).
+
+### Assumptions (modelling choices; **not proved, not tested as true**)
+Everything in `economy.nk3`, plus: Gaussian, independent shocks (no fat tails, no correlation
+between kinds); AR(1) persistence; parameters known and fixed (only the shocks are random).
+
+### Mathematical guarantees (proved on paper; the tests check the implementation obeys them)
+- **Exact mean 0** (R3): a linear model driven by zero-mean shocks from the steady state.
+- **Exact variance** (D5): the recursion for `Σ_t` is exact algebra; it is **evaluated in floating
+  point**, so the stored `exact_sd` is exact up to rounding, checked against R2 (the variance as a
+  sum of squared impulse responses, computed in `Fraction` from the structural equations).
+- **AR(1)** (R1): `Var e_t = σ²(1 − ρ^{2t})/(1 − ρ²)`.
+- **Statistical checks** (D9) are exact in distribution for i.i.d. Gaussian paths: each has
+  false-alarm probability at most 10⁻⁶ (the Binomial check is discrete and the z threshold is rounded up, so 10⁻⁶ is a bound), together at most 3·10⁻⁶ per run (union bound).
+
+### Numerical-analysis issues handled
+- **Cross-machine replay.** Paths use elementwise operations only, so the same draws give the same
+  paths on any machine; the stored mean and sd use `math.fsum` (correctly rounded, order-free);
+  `exact_sd` uses no BLAS. NumPy's normal sampler calls the C library's `exp`/`log` in rare
+  branches, so a draw could in principle differ in its last bit on another C library.
+- **Degenerate periods.** Where the exact sd is 0 (x at period 1 under monetary or cost-push shocks
+  only), coverage is `null`, not a division by zero.
+- **Memory.** `H·N ≤ 10⁶` keeps the draws under 32 MB.
+
+### What is tested
+| What | Test file | Kind |
+|---|---|---|
+| R5: the draws are `PCG64(SeedSequence(seed))` in the stated order; the same seed is bit-identical, another seed differs | `test_nk3_mc.py` | Reproducibility |
+| The paths against the structural equations iterated in `Fraction`, with planted mutants rejected; paths odd in the draws (R3), bit for bit | `test_nk3_mc.py` | Exact references |
+| R2: `exact_sd` against the impulse-response sum in `Fraction`, within a rounding bound built from entrywise absolute values (and shown tight enough to reject "σ as the variance"); closed forms at period 1; demand and fiscal identical | `test_nk3_mc.py` | Closed forms, exact references |
+| R1 and R4 at fixed seeds, σ = 2 and small t: drawn shock variance (χ²), sample mean (z), sample variance (χ²), independence of paths (lag-1 cross-path correlation), pointwise coverage (Binomial), each with the mutant it must catch | `test_nk3_mc.py` | Statistical tests (false-alarm 10⁻⁶ each) |
+| The z, χ² and Binomial thresholds against independent inverses; the summary equals the final-period statistics of the paths; D9 checks pass on the defaults and fail on planted mutant draws; an unstable set refused | `test_nk3_mc.py` | Contract |
+| Schema and HTTP: strict types, distinct kinds, the ρ caps, σ, horizon, `n_paths`, seed and `H·N` limits, non-finite values, unknown fields, an over-size body (413), values at the bounds accepted | `test_nk3_mc_schemas.py`, `test_nk3_mc_limits.py` | Contract |
+| The response: generator, draw order, NumPy version, bands, coverage `null` where the exact sd is 0; a saved run rebuilds and replays "identical"; every flattened summary field matches exactly one rule | `test_nk3_mc_api.py`, `test_registry.py` | Contract |
+| Golden digest (falls back to the declared tolerances when the digest differs across CPUs) | `test_golden_digests.py` | Regression |
+| The panel: shock rows, validation, seed and "New seed", a note when the shown result no longer matches the inputs, fan charts with the exact band, final-period table, checks, CSV, reopening; stored fields equal the comparison's; e2e against independent exact sds and 6-standard-error bounds | `Nk3MonteCarloPanel.test.tsx`, `Nk3Lab.test.tsx`, `tables.test.ts`, `e2e/nk3-mc.spec.ts`, `e2e/stored-fields.spec.ts` | Component and end to end |
+
+On 2026-12-02 the focused backend run gave `test_nk3_mc.py` 92, `test_nk3_mc_schemas.py` 63,
+`test_nk3_mc_api.py` 29 and `test_nk3_mc_limits.py` 85 passed, 0 failed. Planted mutants in the
+engine: σ² in place of σ made 43 of 121 (engine and API files) fail; `Σ_t` in place of `Σ_{t−1}`
+for x, 27; the same draws for every path, 50.
+
+### Per-run checks shown in the app
+Kind "statistical test", each two-sided at false-alarm 10⁻⁶ on the final period of x: **S-C1**
+|sample mean| ≤ 4.8917·exact sd/√N (Φ⁻¹(1 − 5·10⁻⁷) = 4.891638, rounded up); **S-C2** the sample
+variance within the χ²_{N−1} quantiles at 5·10⁻⁷ and 1 − 5·10⁻⁷; **S-C3** the 90 % coverage count
+within the Binomial(N, 0.9) quantiles likewise. Quantiles from SciPy (`chi2.ppf`, `binom.ppf`,
+numerical inverses). The app says a correct model fails one at most about 3 times in a million runs.
+
+### Replay tolerances (`_mc_tolerances`)
+Exact for `n_paths`, every `exact_sd` and every `coverage_90_count`. The drawn statistics
+(`mc_mean`, `mc_sd`, `mc_q05`, `mc_q50`, `mc_q95`) get an **engineering tolerance**, absolute
+`10⁻⁹ · exact_sd`, **not a proved bound**: a last-bit change in a few draws moves them by about
+10⁻¹⁶ of the sd, while different draws move them by about sd/√N ≥ 7·10⁻³ of the sd. A count can
+still flip if a path sits within one ulp of a band edge. **A NumPy upgrade changes the draws: re-pin
+this model's golden run then**; replay on another NumPy may say "differs".
+
+### Observed (2026-12-02, one machine, defaults: one demand shock ρ = 0.8, σ = 1, H = 40, N = 2000, seed 12345)
+- Final period x: sample sd 1.1196 against exact 1.1111; mean 0.0195 (S-C1 statistic 0.79);
+  1782 of 2000 paths inside the exact 90 % band.
+- Pointwise coverage of x over periods 1-40 between 0.887 and 0.9095; **whole-path** coverage (a
+  path inside the band at every period) 2.5 %: a pointwise band is not a band for whole paths.
+- About 20 ms for the run.
+
+### Limitations
+- Gaussian, independent shocks only; no deterministic scenario under the fan; no random
+  parameters; pointwise bands only (no simultaneous bands).
+- Replay depends on the NumPy version (stated in each response).
+- Everything in `economy.nk3`'s limitations applies.
+
+---
+
+## `economy.nk3.sensitivity` v1.0.0: one-at-a-time tornado and one-parameter sweeps
+
+Plan: `docs/plans/ROADMAP_3_7_PLAN.md` (D1-D9, R1-R6); package `economy/nk3_sens/`; panel
+"Sensitivity" on `/economy/nk3`; `POST /api/v1/economy/nk3/sensitivity/simulate`,
+`GET .../sensitivity/info`. Each point is one 3.4 run (or, for ρ(A), the model's eigenvalues)
+after 3.3's exact stability test.
+
+### Model
+- **Outcomes** (D2): `spectral_radius`, `asymptotic_half_life`, `sacrifice_ratio`,
+  `cumulative_output`, `cumulative_unemployment`, `inflation_long_run` (permanent shocks only),
+  for one unit 3.4 library shock.
+- **Tornado** (D4): each parameter at `(1 ± δ)` times the base (clamped to its bounds), the others
+  at the base; swing `|high − low|`; rows with a `null` side first, then by swing, ties (10⁻¹²
+  relative with a floor of 10⁻¹² times the base value) kept in the fixed order and marked.
+- **Sweep** (D5): an even grid of one parameter; unstable or undefined points are `null` with their
+  reason; the lowest and highest defined values refined with `numerics/sweep.py`
+  `refine_maximum` (Brent, at most 100 iterations) only when interior with defined neighbours.
+- **Budget** (D6): `WorkBudget`, charged before any work; at most 165,200 periods from valid
+  inputs against a limit of 2·10⁵ (defence in depth).
+
+### Assumptions (modelling choices; **not proved, not tested as true**)
+Everything in `economy.nk3.impulse_responses`, plus: one-at-a-time changes (interactions are
+invisible); relative ±δ changes (a base value of 0 does not move); the grid can miss features
+between points.
+
+### Mathematical guarantees (proved in the plan; the tests check the implementation obeys them)
+- **R1** `ρ(A) = |T|/2 + √(T²/4 + aφ_x)`, `T = 1 − a(κφ_π + φ_x)`; minimum over κ at
+  `κ* = (1 − aφ_x)/(aφ_π)`, where `ρ = √(aφ_x)`.
+- **R2** `SR = 1/κ` wherever 3.4 proves it, so only κ has a swing there.
+- **R3** `π̃_∞ = 1/(aφ_π)` (permanent demand or fiscal), `−1/φ_π` (permanent monetary).
+- **R4** `Σũ = −Σx/β`.
+- **R5** half-life `ln 2/(−ln r)`, `r = max(ρ(A), ρ_shock)`: flat in the model parameters when the
+  shock's persistence dominates.
+- **R6** with no cost-push, `Σ_{j<H} x_j = π̃_{H−1}/κ` (the Phillips curve telescoped).
+- **Ties**: for demand, fiscal and monetary shocks x and ρ(A) depend on κ and φ_π only through
+  `c = κaφ_π`, so their bars tie for ρ(A), the half-life and the cumulative outcomes.
+- The sacrifice ratio's continuity is proved where R2 applies and only **observed** for
+  persistent cost-push.
+
+### Numerical-analysis issues handled
+- **Gaps inside refinement**: the objective returns −∞ at an undefined point, so the grid point is
+  kept; refinement never crosses a gap.
+- **Half-life near the boundary**: `1 − r < 10⁻⁸` gives `null` (rounding in r is amplified by
+  `1/(1 − r)`).
+- **Kink**: ρ(A) has a corner at κ*; Brent's bounded method still converges because ρ is unimodal.
+- **Ties and zero swings**: compared with a floor of 10⁻¹² times the base value, so rounding-level
+  swings (R2's zeros) tie rather than reorder. Ties are grouped by chaining neighbours in sorted
+  order (the transitive closure), so three swings each within 10⁻¹² of the next form one group and
+  the display order never depends on the input order.
+
+### What is tested
+| File | Tests | What it checks (independent reference) |
+|---|---|---|
+| `backend/tests/economy/test_nk3_sens.py` | 71 | R1 against the eigenvalue route and κ* on paper; R2-R6 at every point of seeded runs (written from the equations, not the code); the κ/φ_π tie; gaps keep the grid extreme; clamping, zero-base and turning-point notes; the budget refuses before any work (injected limit); SN-C1 mutants on T and on ũ fail; SN-C2 and SN-C3 flag a planted fault; near-equal swings rank the same in every input order; the R2 closed form beside the sacrifice ratio |
+| `backend/tests/economy/test_nk3_sens_schemas.py` | 78 | every bound, non-finite and wrong-type input refused; the sweep range inside the parameter's own bounds; `inflation_long_run` only with a permanent shock |
+| `backend/tests/api/test_nk3_sens_api.py` | 37 | the endpoints against the same independent references; stored inputs rebuild the request; every summary field has exactly one replay rule; changes outside the rules are "differs", never a 500 |
+| `backend/tests/api/test_nk3_sens_limits.py` | 93 | non-finite, unknown, wrong-type and out-of-range inputs refused with the bound named; a whole-range sweep and bounds-edge bases accepted; an oversized body refused before it is read |
+| `backend/tests/numerics/test_sweep.py` (added) | 4 | `refine_maximum`'s new `maxiter` stops Brent and leaves the default unchanged |
+| `backend/tests/api/test_registry.py` (one case) | 1 | a stored non-default study rebuilds the same computation (golden run) |
+| `frontend/src/components/Nk3SensitivityPanel.test.tsx` | 74 | the form, tornado order and "tied" marks, gaps in the sweep, extremes, stale note, checks |
+| `frontend/src/lib/export/tables.test.ts` (added) | 4 | the CSV tables |
+| `frontend/e2e/nk3-sens.spec.ts` | 4 | in a browser: the default run (tie, minimum 2 near κ = 1, gaps), the sacrifice-ratio tornado, the CSV, reopening from `?run=` |
+
+### Per-run checks shown in the app
+**SN-C1** closed form against computed at every defined point, with **engineering** bounds
+(generous constants, not derived): ρ(A) against R1 within `16u(1 + |T| + aφ_x)` (for ρ(A) and the
+half-life); R6 within `8Hu(Σ|x| + |π̃_{H−1}|/κ)` (divided by β for ũ) for the cumulative outcomes
+with no cost-push; informational otherwise. **SN-C2** each refined extreme lies in its neighbour
+interval and is no worse than its grid point (a guard against regressions: `refine_maximum` cannot return such a point today, so the tests plant one). **SN-C3** the base value equals a separate run
+(exact).
+
+### Replay tolerances (`_sens_tolerances`)
+`undefined_points`, `interior_peaks` exact; `minimum.at`, `maximum.at` absolute
+`2(10⁻⁶(upper − lower) + √ε·max(|lower|, |upper|))` (SciPy's Brent stopping rule); every outcome
+value relative 10⁻⁹ with an absolute floor of 10⁻⁹ times the largest outcome in the recomputed run.
+Both are **engineering tolerances, not proved bounds**.
+
+### Observed (2026-12-02, one machine, defaults: half-life, demand one-off, δ = 0.1, κ over [0.01, 5], 41 points)
+- Base half-life 4.0605; swings κ and φ_π 0.83655 (tied), a 0.52541, φ_x 0.30835, β 0.
+- Refined minimum at κ = 0.9999995, half-life 2.000001 (R1: κ* = 1, 2); 25 of 41 points unstable
+  (κ > 2).
+- About 35 ms per default run; 250 ms at H = 400 and 201 points.
+
+### Limitations
+- One-at-a-time, local changes: no interactions, no global (variance-based) sensitivity.
+- Everything in `economy.nk3.impulse_responses`'s limitations applies.
 
 ---
 

@@ -14,7 +14,18 @@ from typing import Annotated, Any
 from pydantic import Discriminator, Field, Tag
 
 from simforge.api.rerun import DatasetSupply, prepare_rerun
-from simforge.api.routes.economy import AD_AS, MULTIPLIER, SOLOW
+from simforge.api.routes.collisions import DISCS, LINE
+from simforge.api.routes.economy import (
+    AD_AS,
+    IRF,
+    MONTE_CARLO,
+    MULTIPLIER,
+    NK3,
+    SCHOOLS,
+    SENSITIVITY,
+    SOLOW,
+)
+from simforge.api.routes.orbits import TWO_BODY
 from simforge.api.routes.oscillator import (
     OSCILLATOR,
     OSCILLATOR_INTEGRATORS,
@@ -32,8 +43,16 @@ from simforge.api.runs import execute_run
 from simforge.core.schemas import StrictModel
 from simforge.economy.ad_as.schemas import AdAsResponse
 from simforge.economy.multiplier.schemas import MultiplierResponse
+from simforge.economy.nk3.schemas import Nk3Response
+from simforge.economy.nk3_irf.schemas import ImpulseResponse
+from simforge.economy.nk3_mc.schemas import MonteCarloResponse
+from simforge.economy.nk3_schools.schemas import SchoolsResponse
+from simforge.economy.nk3_sens.schemas import SensitivityResponse
 from simforge.economy.solow.schemas import SolowResponse
 from simforge.persistence.experiments import ExperimentRecord, ExperimentRepository
+from simforge.physics.collisions.discs_schemas import DiscsResponse
+from simforge.physics.collisions.schemas import LineResponse
+from simforge.physics.orbits.schemas import TwoBodyResponse
 from simforge.physics.oscillator.integrator_schemas import OscillatorIntegratorResponse
 from simforge.physics.oscillator.resonance_sweep_schemas import ResonanceSweepResponse
 from simforge.physics.oscillator.schemas import OscillatorResponse
@@ -55,7 +74,7 @@ def _model_id(value: Any) -> str | None:
 
 
 # The responses share no literal field to discriminate on, and adding one would change every
-# output digest, so the union is told apart by ``model.id`` (one schema checked, not twelve).
+# output digest, so the union is told apart by ``model.id`` (one schema checked, not thirteen).
 ModelResponse = Annotated[
     Annotated[ProjectileResponse, Tag(PROJECTILE.info.id)]
     | Annotated[IntegratorStudyResponse, Tag(INTEGRATOR_STUDY.info.id)]
@@ -68,7 +87,15 @@ ModelResponse = Annotated[
     | Annotated[OscillatorIntegratorResponse, Tag(OSCILLATOR_INTEGRATORS.info.id)]
     | Annotated[ResonanceSweepResponse, Tag(RESONANCE_SWEEP.info.id)]
     | Annotated[MultiplierResponse, Tag(MULTIPLIER.info.id)]
-    | Annotated[AdAsResponse, Tag(AD_AS.info.id)],
+    | Annotated[AdAsResponse, Tag(AD_AS.info.id)]
+    | Annotated[Nk3Response, Tag(NK3.info.id)]
+    | Annotated[ImpulseResponse, Tag(IRF.info.id)]
+    | Annotated[SchoolsResponse, Tag(SCHOOLS.info.id)]
+    | Annotated[MonteCarloResponse, Tag(MONTE_CARLO.info.id)]
+    | Annotated[SensitivityResponse, Tag(SENSITIVITY.info.id)]
+    | Annotated[LineResponse, Tag(LINE.info.id)]
+    | Annotated[DiscsResponse, Tag(DISCS.info.id)]
+    | Annotated[TwoBodyResponse, Tag(TWO_BODY.info.id)],
     Discriminator(_model_id),
 ]
 

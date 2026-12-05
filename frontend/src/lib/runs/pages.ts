@@ -11,9 +11,18 @@ const PAGES: Record<string, string> = {
   // The sweep has its own inputs, in its own panel on the oscillator page.
   "physics.oscillator.resonance_sweep": "/physics/oscillator",
   "physics.oscillator.integrators": "/physics/oscillator/integrators",
+  "physics.collisions.line": "/physics/collisions",
+  // Discs in a box are the second view of the same page (4.2, plan D11).
+  "physics.collisions.discs": "/physics/collisions",
+  "physics.orbits.two_body": "/physics/orbits",
   "economy.solow": "/economy/solow",
   "economy.multiplier": "/economy/multiplier",
   "economy.ad_as": "/economy/ad-as",
+  "economy.nk3": "/economy/nk3",
+  "economy.nk3.impulse_responses": "/economy/nk3",
+  "economy.nk3.schools": "/economy/nk3",
+  "economy.nk3.monte_carlo": "/economy/nk3",
+  "economy.nk3.sensitivity": "/economy/nk3",
   "quant.dataset_profile": "/quant/datasets",
 };
 

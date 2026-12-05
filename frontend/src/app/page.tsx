@@ -20,6 +20,22 @@ const MODULES: readonly LabCard[] = [
       "the exact solution.",
   },
   {
+    name: "Collisions",
+    href: "/physics/collisions",
+    status: "On a line and discs in a box available",
+    description:
+      "Blocks on a line, or discs in a box, with a coefficient of restitution: exact motion " +
+      "between collisions, with momentum and energy bookkeeping.",
+  },
+  {
+    name: "Two-body orbits",
+    href: "/physics/orbits",
+    status: "Two bodies under gravity available",
+    description:
+      "Planets, moons, comets and binary stars: the orbit's shape and period from the starting " +
+      "state, with energy and angular momentum checked on every run.",
+  },
+  {
     name: "Economy Lab",
     href: "/economy/solow",
     status: "Solow growth model available",

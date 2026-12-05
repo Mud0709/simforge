@@ -36,7 +36,8 @@ simforge/
 │   │   │                              schemas.py, model.py (assumptions, units, per-run checks)
 │   │   ├── economy/multiplier/      Keynesian dynamic multiplier (3.1): the same three files
 │   │   ├── economy/ad_as/           AD-AS, short and long run (3.2): the same three files
-│   │   ├── economy/shocks.py        shock paths shared by Economy Lab models (3.1, 3.2)
+│   │   ├── economy/nk3/             backward-looking three-equation NK model with Okun's law (3.3): the same three files
+│   │   ├── economy/shocks.py        shock paths shared by Economy Lab models (3.1, 3.2, 3.3)
 │   │   ├── economy/equations.py     `Equation` and the illustrative-output note (3.1)
 │   │   ├── physics/projectile/      One model = one package:
 │   │   │   ├── analytical.py          exact solution (pure NumPy/SciPy)
@@ -63,6 +64,14 @@ simforge/
 │   │   │   ├── model.py               stiffness guard, run-cost budget, measured checks, series
 │   │   │   ├── schemas.py             request/response contract and input limits
 │   │   │   └── integrator_{study,schemas,model}.py  methods study (roadmap 2.4; route /oscillator/integrators)
+│   │   ├── physics/collisions/      1-D collisions (4.1) and discs in a box (4.2); route in api/routes/collisions.py, page /physics/collisions:
+│   │   │   ├── engine.py              event-driven motion: candidates, anchors, restitution, collapse label
+│   │   │   ├── model.py               work budget, exact samples, bookkeeping, checks CL-C1 to CL-C4
+│   │   │   ├── schemas.py             request/response contract, input limits and presets
+│   │   │   ├── engine_discs.py        2-D events: stable contact-time root, impulses along the line of centres
+│   │   │   ├── discs_model.py         work budget, exact samples, bookkeeping, checks CD-C1 to CD-C4
+│   │   │   └── discs_schemas.py       discs request/response contract, input limits and presets
+│   │   ├── physics/orbits/          two-body orbits from Kepler's equation (4.3); route in api/routes/orbits.py, page /physics/orbits
 │   │   ├── quant/profiling/         Dataset profile: limits.py, parsing.py (bytes -> text table),
 │   │   │                              inference.py (cell and column types), statistics.py,
 │   │   │                              model.py (orchestration, checks), schemas.py, samples/
@@ -82,7 +91,7 @@ simforge/
 ├── frontend/                        Next.js 16 App Router, React 19, TypeScript (strict)
 │   ├── src/app/                     Routes: /, /physics/projectile, /physics/projectile/integrators,
 │   │                                /physics/projectile/quadratic-drag, /physics/oscillator, /physics/oscillator/integrators,
-│   │                                /economy/solow, /economy/multiplier, /economy/ad-as,
+│   │                                /economy/solow, /economy/multiplier, /economy/ad-as, /economy/nk3,
 │   │                                /quant/datasets, /experiments
 │   ├── src/components/              Workspace (shared layout, used by every model page),
 │   │                                SolowLab/Results, ProjectileLab/Results, AngleSweepPanel
@@ -616,6 +625,194 @@ Plan and decisions D1-D12: `docs/plans/ROADMAP_3_2_PLAN.md`; model `economy.ad_a
   validated stored inputs, never the stored summary. No work budget: the cost is O(4H) with H at
   most 400. The baseline paths (identically 0) are not sent; the page draws the zero lines.
 
+### 26. The NK model is in deviation form, refuses unstable sets exactly and has a second-order gap recurrence (roadmap 3.3)
+Plan and decisions D1-D12: `docs/plans/ROADMAP_3_3_PLAN.md`; model `economy.nk3` v1.0.0 in
+`economy/nk3/`, page `/economy/nk3`.
+
+- **Deviation form, a new model.** Every variable is a departure from its steady state (output gap
+  `x`, inflation gap `π̃`, real-rate gap `r̃`, unemployment gap `ũ`), period 0 the steady state,
+  no level inputs (as decision 25). `r` is the **real** rate, so the Taylor principle is `φ_π > 0`
+  and the nominal rate is an equation, not an output; `r*` is fixed, so a permanent demand shift
+  leaves a steady-state inflation gap (not the Barro-Gordon bias). Expectations and timing are in
+  the response `assumptions`. `economy.ad_as` and the older models are unchanged.
+- **Recursive timing, a second-order gap recurrence.** IS uses last period's rate, so the model is
+  solved period by period (IS, Phillips curve, rule, Okun). The gap has its own recurrence
+  `x_t = T x_{t-1} - D x_{t-2} + drive` in shock increments (decision 24's rule: deviations, not
+  differences), the inflation gap another; the structural IS and Phillips curve are **cross-checked**
+  as the per-run checks C2 and C3 and, in the tests, against the structural equations iterated in
+  `Fraction`. The rule and Okun are one evaluation each and have no check.
+- **Unstable sets are refused, decided exactly.** `0 < κaφ_π < 2(1 − aφ_x)` (Jury) is evaluated in
+  `Fraction` of the float inputs, and a set outside it raises `ModelDomainError` in `model.run`
+  before any computation, naming both sides and what to lower; no rounding at the boundary, and the
+  replay refuses an unstable stored run (422). Every output stays bounded for H at most 400.
+  `alternating_mode` is decided in rationals too.
+- **Per-run checks C1-C4** follow decision 12 (C1 exact, C2 and C3 per-period diagnostics, C4
+  informational). Rounding counts are **per kind**: summing `k` shock paths of one kind adds `k − 1`
+  roundings bounded by their magnitudes `K`, so the count is `n + k − 1` (found in the slice 1-2
+  review and tested with four monetary or four cost-push shocks).
+- **`ShockListEditor` has a third user** (props: four kinds, size ±100, default demand +1, ρ 0.8,
+  at 5, at most 4); no new abstraction was extracted. `economy/shocks.py` is unchanged.
+- **Replay: `flatten` now descends into list elements** (`api/replay.py`), numbering them
+  (`eigenvalues.0`, `eigenvalues.1`), because the summary holds two eigenvalues and each needs its
+  own numeric tolerance; before 3.3 a list field was compared whole. Tolerances are per summary
+  field, derived from the stored inputs (`_nk3_tolerances`): eigenvalues and spectral radius at
+  `2γ_10(|T| + √(T² + 4aφ_x)) + 2δ_T` absolute, the margin and the steady states at twice γ_3, γ_4 and
+  γ_6 of their terms, the finals at twice the path bounds the checks use. No work budget: the bounds
+  cost O(H²) ≤ 1.6·10⁵.
+
+### 27. Impulse responses are a study model on the NK engine, with the shock library served as data (roadmap 3.4)
+Plan and decisions D1-D7: `docs/plans/ROADMAP_3_4_PLAN.md`; model `economy.nk3.impulse_responses`
+v1.0.0 in `economy/nk3_irf/`, panel "Impulse responses" on `/economy/nk3`.
+
+- **A study, not a new engine** (as decisions 19 and 22 for the sweeps). The model takes
+  `Nk3Parameters`, one preset and a horizon, builds one unit shock and calls `economy.nk3`'s
+  `run` unchanged, so 3.3's response, version and golden digest stay byte-identical. The study's
+  response carries that run's C1-C4 checks as they are.
+- **The library is data.** `library.py` lists the 11 presets (`<kind>.<profile>`, no
+  `cost_push.permanent`) and `GET .../impulse-responses/library` serves them; the schema's
+  `PresetId` enum is asserted equal to the library at import, and the frontend never hard-codes a
+  preset. Persistence is an input only for persistent presets (refused otherwise), with the caps
+  0.95 and 0.9 for cost-push checked in one validator so each message names its own cap.
+- **Measured and asymptotic are kept apart.** Peak, half-life and cumulative are measured within
+  the horizon; the asymptotic half-life is a formula of the parameters; each is labelled so in the
+  response units and on the panel. The sacrifice ratio is `null` with a reason unless both sums
+  clear twice their rounding bounds; the panel claims `SR = 1/κ` ("proved for this preset") only
+  where the telescoping identity applies (not persistent cost-push).
+- **Replay.** Integer metrics (lags, half-lives) and reasons replay exactly, so a tie flip within
+  rounding is "differs" (D7); real metrics get per-field bounds from the stored inputs
+  (`_irf_tolerances`). The response echoes the request's `persistence` (null when the preset's own
+  or the default was used) so the stored inputs and the comparison's fields agree.
+- **Frontend.** `Nk3ImpulsePanel` sits under the NK `Workspace`, outside its five regions, and
+  takes the NK form's parameters; `Nk3Lab` mounts it only with `withImpulses` (the page sets it), so
+  the simulation's own tests see only its requests. A stored IRF run reopens on `/economy/nk3`
+  with its parameters in the form and its preset, persistence and horizon in the panel.
+
+### 28. Schools of thought are fixed, named parameter sets run through the 3.4 study (roadmap 3.5)
+Plan and decisions D1-D8: `docs/plans/ROADMAP_3_5_PLAN.md`; model `economy.nk3.schools` v1.0.0 in
+`economy/nk3_schools/`, panel "Schools of thought" on `/economy/nk3`.
+
+- **A study of a study.** The request is 3.4's without parameters (preset, persistence, horizon;
+  the persistence rule is 3.4's own `check_persistence`, shared). `run` calls 3.4's `run` once per
+  set, so 3.3 and 3.4 stay byte-identical and their golden digests are unchanged.
+- **The sets are data and fixed** (`sets.py`, `GET .../schools/sets`). They are not stored
+  inputs, so changing any value needs a version bump (replay refuses other versions). Every set
+  uses the same rule (`φ_π = 0.5`, `φ_x = 0`, `β = 2`): differences come from `a` and `κ` alone,
+  and each school's policy views are text marked "not modelled".
+- **Response and replay.** `schools` is a list in historical order; the stored summary is
+  `{set id: 3.4 summary}`, rebuilt by `compare.ts` from the list. Replay uses 3.4's tolerance
+  rules for each set's own study, prefixed with the set id (`keynesian.*.peak_lag`, ...).
+- **Framing is part of the contract**: the response carries `framing_note` and each set's
+  `assumes` and `policy_views`; the panel shows the note before any chart, uses equal-weight
+  colours with a dash per set, and never ranks.
+
+### 29. Monte Carlo is a model of its own on the NK engine, with the seed as an input (roadmap 3.6)
+Plan and decisions D1-D9: `docs/plans/ROADMAP_3_6_PLAN.md`; model `economy.nk3.monte_carlo` v1.0.0
+in `economy/nk3_mc/`, panel "Monte Carlo" on `/economy/nk3`.
+
+- **Randomness is an input, never hidden state.** The seed is part of the request (default
+  12345, a strict integer in `[0, 2⁵³ − 1]` so JavaScript holds it exactly); the server never
+  picks one. `Generator(PCG64(SeedSequence(seed)))` draws everything in one call of shape
+  `(K, H, N)`, and the response names the generator, the draw order and the NumPy version.
+- **Replay across machines.** Paths use elementwise operations only; stored means and sds use
+  `math.fsum`; the exact covariance recursion runs in Python floats. Replay is exact for the
+  exact sd and the counts and uses an engineering tolerance (`10⁻⁹ · exact_sd`, not a proved
+  bound) for drawn statistics. A NumPy upgrade changes the draws, so its golden run is re-pinned
+  then. The golden test compares declared tolerances when a digest differs across CPUs.
+- **Statistical checks are a new check kind** (`statistical_test`): pass or fail at a stated
+  false-alarm probability, shown as such ("Statistical test" in the checks table).
+- **Limits.** `n_paths ∈ [100, 20000]`, `horizon ∈ [2, 200]` and `H·N ≤ 10⁶`, so one run stays
+  under about 100 MB. The stored summary is the final period only; the full bands are recomputed
+  on reopening. No reference overlay (a fan is not one curve).
+
+### 30. Sensitivity is a study model over the 3.4 study, on the shared sweep driver (roadmap 3.7)
+Plan and decisions D1-D9: `docs/plans/ROADMAP_3_7_PLAN.md`; model `economy.nk3.sensitivity`
+v1.0.0 in `economy/nk3_sens/`, panel "Sensitivity" on `/economy/nk3`.
+
+- **The first Economy user of `numerics/sweep.py`** (P6): `WorkBudget` (charged before any
+  work), `refine_maximum` (with a new, backward-compatible `maxiter`) and `interior_peaks`. These
+  are now shared by two labs; nothing else moved (`physics/sweep_checks.py` stays in Physics).
+- **Each point is one 3.4 run** (one 3.3 run inside), so 3.3-3.6 are unchanged and the sacrifice
+  ratio keeps 3.4's rounding-bound rule. Unstable or undefined points are data (`null` with a
+  reason), not errors; only an unstable base is refused.
+- **Stored summary**: the tornado keyed by parameter (never the display order, which can change
+  with near-ties), fixed-shape extremes (fields `null` when nothing is defined), counts. Replay
+  uses engineering tolerances (Brent's stopping rule for the refined positions; 10⁻⁹ relative with
+  an absolute floor for values).
+
+### 31. Collisions are event-driven, and their samples are exact (roadmap 4.1)
+Plan and decisions D1-D9: `docs/plans/ROADMAP_4_1_PLAN.md`; model `physics.collisions.line`
+v1.0.0 in `physics/collisions/` (`engine.py`, `schemas.py`, `model.py`), page `/physics/collisions`.
+
+- **No time step.** Between collisions each block moves in a straight line, so the engine jumps
+  from one collision to the next: it computes every candidate (the adjacent pairs and the outer
+  blocks with their walls, at most 5) after each event, so no event queue can go stale.
+  Positions are anchors x(t) = x_k + v(t − t_k), never stepped, so rounding does not build up.
+- **A third label for computed numbers.** Samples of this model are *exact* motion evaluated at
+  the sample times (in floating point), not the output of a numerical solver and not a closed
+  form of the inputs. The page labels them "exact samples". The animation keeps decision 23's
+  sample-and-hold; the samples include every collision time while there are at most 2,000.
+- **Modelling rules, stated as assumptions:** simultaneous collisions are resolved one pair at a
+  time from left to right; with e = 0 the touching cluster takes one common velocity. Touching
+  starts are refused, so Newton's cradle needs gaps.
+- **Checks are engineering bounds** (8ε × events × scale): momentum against the wall impulses,
+  energy against the ΣΔKE of the events, overlap depth, and momentum at each block-block event.
+  The inelastic-collapse label is a heuristic, not a proof.
+- The work budget is the shared `WorkBudget` (`max_events × N`), charged before any work.
+
+### 32. Discs in a box: 2-D events, no position correction, a stable root (roadmap 4.2)
+Plan and decisions D1-D11: `docs/plans/ROADMAP_4_2_PLAN.md`; model `physics.collisions.discs`
+v1.0.0 in `physics/collisions/` (`engine_discs.py`, `discs_schemas.py`, `discs_model.py`), the
+second view ("Discs in a box") of `/physics/collisions`.
+
+- **A second engine beside 4.1's** (plan fork 1): 4.1's validated engine, tests and golden run
+  stay untouched; the disc model imports only 4.1's `_ratio_check`. This partly reverses the
+  phase plan's "one engine"; 4b builds on `engine_discs.py`. A shared module is extracted only
+  when a third user arrives.
+- **All candidates recomputed after every event**: with at most 8 discs that is 28 pairs and at
+  most 16 wall candidates, so no event queue is kept and none can go stale (4b needs one).
+- **The contact time is the root of a quadratic, in its stable form**: t = c / (−b + √d), with
+  the discriminant computed as d = a σ² − (Δr × Δv)², which keeps its digits at a graze. The
+  time's error is still about ε(|Δr|² + σ²)/|c| when a pair nearly touches, whatever the formula:
+  that conditioning is stated, not hidden.
+- **No position correction** (fork 2): a pair is not pushed apart after a collision (in 2-D a
+  push must pick a direction and moves the centre of mass). A root counts only for an
+  approaching pair, with a floor built from the discs' own speeds, so a pair left a hair inside
+  contact is separating and cannot collide again at once. The deepest overlap is measured
+  (check CD-C3) against δ_g = 8ε(L + R_max + V t).
+- **e ≥ 0.01 for discs** (fork 6); e = 0 stays in 4.1, whose stuck-group rules have no 2-D
+  version yet. Without a resting-contact rule, a disc pressed into a wall or a corner by another
+  cascades at one instant when e_w is small, so such a jam can use up the event cap; the page labels
+  it (collapse label and a note).
+- **Checks are engineering bounds**, as in 4.1, and CD-C4 adds the angular momentum about the box's
+  centre at each disc-disc event (the impulse acts through both centres, so it has no torque).
+- **One page, two views** (fork 4): a switch mounts only the view shown (the forms share labels),
+  and a reopened run picks the view from its model id; `DiscScene` is a new scene, not a branch
+  of `CollisionScene`. The work budget is `max_events × (N(N − 1)/2 + 2N)`, limit 880,000.
+
+### 33. Two-body orbits: exact from Kepler's equation, a safeguarded solver, replay within tolerance (roadmap 4.3)
+Plan and decisions O1-O11: `docs/plans/ROADMAP_4_3_PLAN.md`; model `physics.orbits.two_body`
+v1.0.0 in `physics/orbits/` (`kepler.py`, `two_body.py`, `schemas.py`, `model.py`), the page
+`/physics/orbits`.
+
+- **Exact, no time step:** the input is the relative state (body 2 seen from body 1); the elements
+  follow from it, and the state at any time from the mean anomaly M = M₀ + n t and Kepler's equation
+  M = E − e sin E. Both bodies are drawn about the barycentre, at rest at the origin.
+- **A safeguarded Newton solver:** start at E = π, a closed bracket from the sign of the residual,
+  bisection when a step leaves it, and a stop test at the rounding noise of the residual divided by
+  the slope 1 − e cos E (the plan's ε-only test flipped between two floats near periapsis). At most
+  64 iterations; the tests hold it to 16 (a scan of 100,000 values of M saw 14).
+- **Cancellation-free forms:** cos E − e, 1 − e cos E and 1 − e² are written with sin²(E/2) and
+  1 − e computed once, because near periapsis at e = 0.99 the textbook forms lose two digits.
+  E₀ is measured from the same ω as the rotation, so a circular start (e is rounding noise) is
+  reproduced where it began.
+- **Bound orbits only, e ≤ 0.99** (fork 2): the conditioning 1/(1 − e) is capped at 100, and the
+  per-run checks (energy, angular momentum, Laplace-Runge-Lenz vector, Kepler residual) are
+  engineering bounds scaled by κ = (1 + e)/(1 − e).
+- **Replay within tolerance, not bitwise:** sin, cos and atan2 are not correctly rounded, so a
+  replay on another machine can differ in the last bit. Every stored field has a rule with an
+  absolute scale (a for positions, √(μ/a) for velocities, 10⁻⁹ for e), and ω is not stored.
+- **No work budget:** the work is at most `n_samples` Kepler solves of at most 64 iterations each.
+
 ## API endpoints
 
 | Method | Path | Purpose |
@@ -630,12 +827,33 @@ Plan and decisions D1-D12: `docs/plans/ROADMAP_3_2_PLAN.md`; model `economy.ad_a
 | POST | `/api/v1/physics/oscillator/simulate` | Simple, damped or driven harmonic oscillator: adaptive SciPy solution beside the exact one, derived quantities, steady state and resonance curve (`null` where undefined), and per-run checks |
 | POST | `/api/v1/physics/projectile/quadratic-drag/angle-sweep` | Range against launch angle with quadratic drag (one 2.1 run per angle), the refined best angle with an accuracy estimate, the exact drag-free curve and optimum, and checks over every run |
 | POST | `/api/v1/physics/oscillator/resonance-sweep` | Simulated resonance curve: one 2.3 run from rest per drive frequency, lock-in amplitude and phase beside the exact curve, the refined peak with an accuracy estimate and the exact ω_r, and checks over every run |
+| GET | `/api/v1/physics/collisions/line/info` | Model metadata |
+| GET | `/api/v1/physics/collisions/line/presets` | The eight presets (id, note, request) |
+| POST | `/api/v1/physics/collisions/line/simulate` | Up to four blocks on a line with optional walls and restitution: the event table (first 2,000 rows), exact samples, momentum and energy bookkeeping, the stop reason, the collapse label and four per-run checks |
+| GET | `/api/v1/physics/collisions/discs/info` | Model metadata |
+| GET | `/api/v1/physics/collisions/discs/presets` | The six presets (id, note, request) |
+| POST | `/api/v1/physics/collisions/discs/simulate` | Up to eight smooth discs in a box with restitution: the event table (first 2,000 rows), exact samples of the centres, momentum (vector) and energy bookkeeping, the stop reason, the collapse label and four per-run checks |
+| GET | `/api/v1/physics/orbits/two-body/info` | Model metadata |
+| GET | `/api/v1/physics/orbits/two-body/presets` | The five presets (id, note, request) |
+| POST | `/api/v1/physics/orbits/two-body/simulate` | Two bodies on a bound orbit, exact from Kepler's equation: the elements, both bodies about the barycentre at even sample times, the energy split, the areal velocity, periapsis and apoapsis passages and four per-run checks |
 | GET | `/api/v1/economy/solow/info` | Model metadata |
 | POST | `/api/v1/economy/solow/simulate` | Solow baseline and savings-policy scenario, with per-run checks |
 | GET | `/api/v1/economy/multiplier/info` | Model metadata |
 | POST | `/api/v1/economy/multiplier/simulate` | Keynesian dynamic multiplier: baseline and shocked scenario (up to four shocks), the response from its own recurrence, budget balance, rounds, the multiplier formulas, equations as data, and five per-run checks |
 | GET | `/api/v1/economy/ad-as/info` | Model metadata |
 | POST | `/api/v1/economy/ad-as/simulate` | AD-AS, short and long run: output gap and price level from their own recurrences with up to four shocks (demand, fiscal, monetary, cost-push), inflation, AD and SRAS positions, the convergence factor, adjustment half-life and long-run price change, equations as data, and four per-run checks |
+| GET | `/api/v1/economy/nk3/info` | Model metadata |
+| POST | `/api/v1/economy/nk3/simulate` | Backward-looking three-equation New Keynesian model with Okun's law: output, inflation, real-rate and unemployment gaps from their own recurrences with up to four shocks (demand, fiscal, monetary, cost-push), eigenvalues, spectral radius, stability margin, the steady state, equations as data, and four per-run checks; an unstable parameter set is refused (422) |
+| GET | `/api/v1/economy/nk3/impulse-responses/info` | Model metadata |
+| GET | `/api/v1/economy/nk3/impulse-responses/library` | The 11 shock presets (id, kind, profile, name, description) |
+| GET | `/api/v1/economy/nk3/schools/info` | Model metadata |
+| GET | `/api/v1/economy/nk3/schools/sets` | The three fixed school sets (id, name, assumes, policy views, parameters) |
+| POST | `/api/v1/economy/nk3/schools/simulate` | One unit library shock under the Keynesian, Monetarist and New Classical sets: each set's four responses, 3.4 metrics and checks, with the framing note |
+| POST | `/api/v1/economy/nk3/impulse-responses/simulate` | Impulse responses of `economy.nk3` to one unit library shock: x, π̃, r̃, ũ at lags 0..H−1, per-series peak, half-life and cumulative response, the asymptotic half-life, the sacrifice ratio (or why it is undefined), and the underlying run's checks |
+| GET | `/api/v1/economy/nk3/monte-carlo/info` | Model metadata |
+| POST | `/api/v1/economy/nk3/monte-carlo/simulate` | Monte Carlo of `economy.nk3` under 1-4 random AR(1) shocks with a recorded seed: per-period mean, sd and quantiles of x, π̃, r̃, ũ beside the exact sd and 90 % band, pointwise coverage, five sample paths, the final-period summary and three statistical checks |
+| GET | `/api/v1/economy/nk3/sensitivity/info` | Model metadata |
+| POST | `/api/v1/economy/nk3/sensitivity/simulate` | Sensitivity of one outcome of `economy.nk3` (spectral radius, half-life, sacrifice ratio, cumulative output or unemployment, long-run inflation) for one library shock: a ±δ one-at-a-time tornado over the five parameters and a sweep of one parameter with gaps, refined extremes, closed forms where they exist, and three per-run checks |
 | GET | `/api/v1/quant/datasets/samples` | Bundled synthetic datasets |
 | POST | `/api/v1/quant/datasets/profile` | Profile an uploaded CSV (base64) or a bundled sample |
 | GET | `/api/v1/experiments`, `/api/v1/experiments/{run_id}` | Experiment log |

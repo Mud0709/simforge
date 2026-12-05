@@ -144,6 +144,131 @@ CASES: list[tuple[str, str, dict[str, Any], bytes | None]] = [
         },
         None,
     ),
+    (
+        "economy.nk3",
+        "/api/v1/economy/nk3/simulate",
+        {
+            "parameters": {"a": 0.8, "kappa": 0.3, "phi_pi": 1.2, "phi_x": 0.25, "beta": 2.5},
+            "shocks": [
+                {
+                    "kind": "demand",
+                    "profile": {"size": 2.0, "start_period": 5, "persistence": 1.0},
+                },
+                {
+                    "kind": "cost_push",
+                    "profile": {"size": 1.0, "start_period": 3, "persistence": 0.5},
+                },
+            ],
+            "horizon": 40,
+        },
+        None,
+    ),
+    (  # roadmap 3.4: one unit preset shock; a persistent preset with its persistence stored
+        "economy.nk3.impulse_responses",
+        "/api/v1/economy/nk3/impulse-responses/simulate",
+        {
+            "parameters": {"a": 0.8, "kappa": 0.3, "phi_pi": 1.2, "phi_x": 0.25, "beta": 2.5},
+            "preset": "cost_push.persistent",
+            "persistence": 0.6,
+            "horizon": 40,
+        },
+        None,
+    ),
+    (  # roadmap 3.5: the three fixed sets, one persistent preset with its persistence stored
+        "economy.nk3.schools",
+        "/api/v1/economy/nk3/schools/simulate",
+        {"preset": "demand.persistent", "persistence": 0.7, "horizon": 40},
+        None,
+    ),
+    (  # roadmap 3.6: two random shocks (demand-type and monetary), a stored seed
+        "economy.nk3.monte_carlo",
+        "/api/v1/economy/nk3/monte-carlo/simulate",
+        {
+            "parameters": {"a": 0.8, "kappa": 0.3, "phi_pi": 1.2, "phi_x": 0.25, "beta": 2.5},
+            "shocks": [
+                {"kind": "demand", "persistence": 0.6, "sigma": 1.5},
+                {"kind": "monetary", "persistence": 0.3, "sigma": 0.5},
+            ],
+            "horizon": 30,
+            "n_paths": 500,
+            "seed": 20261202,
+        },
+        None,
+    ),
+    (  # roadmap 3.7: a persistent monetary shock, β in the outcome, and a sweep of a that
+        # crosses the stability boundary (gaps)
+        "economy.nk3.sensitivity",
+        "/api/v1/economy/nk3/sensitivity/simulate",
+        {
+            "parameters": {"a": 0.8, "kappa": 0.3, "phi_pi": 1.2, "phi_x": 0.15, "beta": 2.5},
+            "outcome": "cumulative_unemployment",
+            "preset": "monetary.persistent",
+            "persistence": 0.4,
+            "horizon": 30,
+            "delta": 0.2,
+            "sweep_parameter": "a",
+            "lower": 0.2,
+            "upper": 4.0,
+            "n_points": 25,
+        },
+        None,
+    ),
+    (  # roadmap 4.1: three blocks of unequal mass between two walls, inelastic between blocks
+        # and slightly inelastic at the walls; values used by no other test
+        "physics.collisions.line",
+        "/api/v1/physics/collisions/line/simulate",
+        {
+            "blocks": [
+                {"mass": 1.7, "width": 0.6, "x0": -2.3, "v0": 2.9},
+                {"mass": 0.45, "width": 0.35, "x0": 0.4, "v0": -0.7},
+                {"mass": 3.1, "width": 0.9, "x0": 2.2, "v0": -1.6},
+            ],
+            "left_wall": -4.1,
+            "right_wall": 5.3,
+            "restitution": 0.83,
+            "wall_restitution": 0.97,
+            "duration": 7.5,
+            "max_events": 300,
+            "n_samples": 57,
+        },
+        None,
+    ),
+    (  # roadmap 4.2: three discs of unequal mass and radius in a box, inelastic between discs
+        # and slightly inelastic at the walls; values used by no other test
+        "physics.collisions.discs",
+        "/api/v1/physics/collisions/discs/simulate",
+        {
+            "discs": [
+                {"mass": 1.3, "radius": 0.35, "x0": 1.1, "y0": 1.7, "vx0": 2.3, "vy0": 0.9},
+                {"mass": 0.6, "radius": 0.25, "x0": 3.4, "y0": 2.1, "vx0": -0.8, "vy0": 1.4},
+                {"mass": 2.2, "radius": 0.45, "x0": 2.6, "y0": 3.8, "vx0": 0.4, "vy0": -1.9},
+            ],
+            "box_width": 5.3,
+            "box_height": 4.9,
+            "restitution": 0.87,
+            "wall_restitution": 0.95,
+            "duration": 6.5,
+            "max_events": 400,
+            "n_samples": 61,
+        },
+        None,
+    ),
+    (  # roadmap 4.3: an eccentric clockwise orbit of unequal masses, started away from
+        # periapsis, over two and a half periods; values used by no other test
+        "physics.orbits.two_body",
+        "/api/v1/physics/orbits/two-body/simulate",
+        {
+            "m1": 3.1e24,
+            "m2": 7.7e23,
+            "x0": 2.3e7,
+            "y0": -1.1e7,
+            "vx0": -1900.0,
+            "vy0": -3500.0,
+            "duration": 4.4e5,
+            "n_samples": 97,
+        },
+        None,
+    ),
 ]
 
 

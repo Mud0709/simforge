@@ -104,7 +104,7 @@ def test_auto_mode_limits_subagents_by_type_and_leaves_the_main_thread_alone() -
     assert code("git commit -m x", agent_id="a1", agent_type="builder") == 2
     assert code("echo x > f.txt", agent_id="a1", agent_type="builder") == 0
     assert code("echo x > f.txt", agent_id="a2", agent_type="reviewer") == 2
-    assert code("echo x > f.txt", agent_id="a3", agent_type="explorer") == 2
+    assert code("echo x > f.txt", agent_id="a3", agent_type="Explore") == 2
     assert code("git push", agent_id="a4", agent_type="general-purpose") == 2
 
 

@@ -1,0 +1,261 @@
+"use client";
+
+import { type FormEvent, useEffect, useState } from "react";
+
+import {
+  ApiError,
+  type DiscsPreset,
+  type DiscsResponse,
+  type LoggedRun,
+  listDiscsPresets,
+  simulateCollisionsDiscs,
+} from "@/lib/api/client";
+import {
+  DISC_FIELDS,
+  DISC_KEYS,
+  DISCS_FIELDS,
+  type DiscKey,
+  MAX_DISCS,
+  toDiscsFormValues,
+  toDiscsRequest,
+} from "@/lib/collisions/discs_fields";
+import { type NumericFieldSpec, validateField } from "@/lib/fields";
+import { DiscsAssumptions, DiscsCharts, DiscsSummary, DiscsValidation } from "./DiscsResults";
+import { NumberField } from "./NumberField";
+import { ReferenceRunPanel } from "./ReferenceRunPanel";
+import { STALE_INPUTS_NOTE, Workspace, runStatus } from "./Workspace";
+import { DiscScene } from "./animation/DiscScene";
+import { useReferenceRun } from "./useReferenceRun";
+
+const MODELS = ["physics.collisions.discs"] as const;
+const INITIAL = toDiscsFormValues({});
+
+type DiscRow = Record<DiscKey, string>;
+
+interface Props {
+  /** A saved discs run to load (reopened by the page), and the page's note or error about it. */
+  reopenedRun?: LoggedRun | null;
+  reopened?: { note: string | null; error: string | null };
+}
+
+/** Discs in a box (roadmap 4.2): the second view of the collisions page. */
+export function DiscsLab({ reopenedRun = null, reopened }: Props) {
+  // A reopened run's inputs fill the form; the page remounts this view for each run.
+  const [init] = useState(() =>
+    reopenedRun
+      ? toDiscsFormValues(reopenedRun.inputs as Parameters<typeof toDiscsFormValues>[0])
+      : INITIAL,
+  );
+  const [values, setValues] = useState<Record<string, string>>(init.values);
+  const [discs, setDiscs] = useState<DiscRow[]>(init.discs);
+  const [presets, setPresets] = useState<DiscsPreset[]>([]);
+  const [presetNote, setPresetNote] = useState<string | null>(null);
+  const [touched, setTouched] = useState(false);
+  const [status, setStatus] = useState<"idle" | "running">("idle");
+  const [apiError, setApiError] = useState<string | null>(null);
+  const [result, setResult] = useState<DiscsResponse | null>(null);
+  const [resultKey, setResultKey] = useState<string | null>(null);
+  const currentKey = JSON.stringify([values, discs]);
+  const referenceRun = useReferenceRun();
+
+  useEffect(() => {
+    let current = true;
+    listDiscsPresets()
+      .then((p) => current && setPresets(p))
+      .catch(() => current && setPresets([]));
+    return () => {
+      current = false;
+    };
+  }, []);
+
+  const load = (r: Parameters<typeof toDiscsFormValues>[0]) => {
+    const f = toDiscsFormValues(r);
+    setPresetNote(null);
+    setValues(f.values);
+    setDiscs(f.discs);
+  };
+
+  const fieldErrors = Object.fromEntries(
+    DISCS_FIELDS.map((f) => [f.name, validateField(f, values[f.name] ?? "")]),
+  );
+  const discErrors = discs.map((d) =>
+    Object.fromEntries(DISC_KEYS.map((k) => [k, validateField(DISC_FIELDS[k], d[k])])),
+  );
+  const hasErrors =
+    Object.values(fieldErrors).some((e) => e !== null) ||
+    discErrors.some((row) => Object.values(row).some((e) => e !== null));
+
+  async function onSubmit(e: FormEvent) {
+    e.preventDefault();
+    setTouched(true);
+    if (hasErrors) return;
+    const key = currentKey;
+    setStatus("running");
+    setApiError(null);
+    try {
+      setResult(await simulateCollisionsDiscs(toDiscsRequest(values, discs)));
+      setResultKey(key);
+    } catch (err) {
+      // The server checks the box, the gaps and the work budget and says what to change.
+      setApiError(err instanceof ApiError ? err.message : "Unexpected error");
+    } finally {
+      setStatus("idle");
+    }
+  }
+
+  const field = (f: NumericFieldSpec) => (
+    <NumberField
+      key={f.name}
+      idPrefix="d-"
+      field={f}
+      value={values[f.name] ?? ""}
+      error={touched ? (fieldErrors[f.name] ?? null) : null}
+      onChange={(v) => {
+        setPresetNote(null);
+        setValues((prev) => ({ ...prev, [f.name]: v }));
+      }}
+    />
+  );
+
+  // Any edit makes the preset's note out of date.
+  const editDiscs = (change: (prev: DiscRow[]) => DiscRow[]) => {
+    setPresetNote(null);
+    setDiscs(change);
+  };
+
+  const setCell = (row: number, k: DiscKey, v: string) =>
+    editDiscs((prev) => prev.map((d, j) => (j === row ? { ...d, [k]: v } : d)));
+
+  const addDisc = () =>
+    editDiscs((prev) => [
+      ...prev,
+      // A small disc near the box's centre, at rest; the server refuses it if it overlaps.
+      {
+        mass: "1",
+        radius: "0.2",
+        x0: String(Number(values.box_width) / 2 || 1),
+        y0: String(Number(values.box_height) / 2 || 1),
+        vx0: "0",
+        vy0: "0",
+      },
+    ]);
+
+  const form = (
+    <form onSubmit={onSubmit} noValidate aria-label="Simulation inputs">
+      {reopened?.note && <p className="note">{reopened.note}</p>}
+      {reopened?.error && (
+        <p className="api-error" role="alert">
+          {reopened.error}
+        </p>
+      )}
+      {presets.length > 0 && (
+        <div className="presets" role="group" aria-label="Presets">
+          {presets.map((p) => (
+            <button
+              key={p.id}
+              type="button"
+              onClick={() => {
+                load(p.request);
+                setPresetNote(p.note);
+              }}
+            >
+              {p.id.replaceAll("_", " ")}
+            </button>
+          ))}
+        </div>
+      )}
+      {presetNote && <p className="note">{presetNote}</p>}
+      <fieldset>
+        <legend>Discs (centres inside the box, not touching)</legend>
+        {discs.map((d, row) => (
+          <fieldset key={row} aria-label={`Disc ${row + 1}`}>
+            <legend>Disc {row + 1}</legend>
+            {DISC_KEYS.map((k) => (
+              <NumberField
+                key={k}
+                idPrefix={`d${row + 1}-`}
+                field={DISC_FIELDS[k]}
+                value={d[k]}
+                error={touched ? (discErrors[row]?.[k] ?? null) : null}
+                onChange={(v) => setCell(row, k, v)}
+              />
+            ))}
+            {discs.length > 1 && (
+              <button
+                type="button"
+                onClick={() => editDiscs((prev) => prev.filter((_, j) => j !== row))}
+              >
+                Remove disc {row + 1}
+              </button>
+            )}
+          </fieldset>
+        ))}
+        {discs.length < MAX_DISCS && (
+          <button type="button" onClick={addDisc}>
+            Add a disc
+          </button>
+        )}
+      </fieldset>
+      <fieldset>
+        <legend>Box, collisions and run</legend>
+        {DISCS_FIELDS.map(field)}
+      </fieldset>
+      <button type="submit" disabled={status === "running"}>
+        {status === "running" ? "Running…" : "Run simulation"}
+      </button>
+      {apiError && (
+        <p className="api-error" role="alert">
+          {apiError}
+        </p>
+      )}
+    </form>
+  );
+
+  return (
+    <Workspace
+      parameters={form}
+      status={runStatus(status, result)}
+      staleNote={result && resultKey !== currentKey ? STALE_INPUTS_NOTE : null}
+      reference={
+        (result || referenceRun.reference) && (
+          <ReferenceRunPanel run={referenceRun} current={result} modelIds={MODELS} />
+        )
+      }
+      visualisation={
+        result && (
+          <>
+            <DiscsCharts result={result} />
+            <h3>Animation</h3>
+            <DiscScene
+              key={result.metadata.run_id}
+              t={result.samples.t}
+              x={result.samples.x}
+              y={result.samples.y}
+              radii={result.discs.map((d) => d.radius)}
+              boxWidth={result.box_width}
+              boxHeight={result.box_height}
+              eventTimes={result.events.map((e) => e.t)}
+              eventsTotal={result.events_total}
+              framesSkipCollisions={result.frames_skip_collisions}
+            />
+          </>
+        )
+      }
+      results={result && <DiscsSummary result={result} />}
+      assumptions={result && <DiscsAssumptions result={result} />}
+      validation={result && <DiscsValidation result={result} />}
+      placeholders={{
+        visualisation:
+          "Pick a preset or set the discs, then run. The paths of the centres, momentum and " +
+          "energy, and an animation of the discs appear here.",
+        results:
+          "The number of collisions, why the run stopped, the momentum and energy bookkeeping " +
+          "and the table of collisions.",
+        assumptions: "The model's assumptions are listed with every run.",
+        validation:
+          "Each run checks that momentum and energy balance, that no discs overlap, and that " +
+          "momentum and angular momentum are unchanged at each collision between discs.",
+      }}
+    />
+  );
+}

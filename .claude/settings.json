@@ -1,6 +1,20 @@
 {
   "permissions": {
     "deny": [
+      "Bash(git push * main)",
+      "Bash(git push * main *)",
+      "Bash(git push *:main)",
+      "Bash(git push *:main *)",
+      "Bash(git push --force*)",
+      "Bash(git push -f*)",
+      "Bash(git push * --force*)",
+      "Bash(git push * -f *)",
+      "Bash(git push * -f)",
+      "Bash(git push * --delete *)",
+      "Bash(git branch -D *)",
+      "Bash(gh pr merge*)",
+      "mcp__github__merge_pull_request",
+      "mcp__github__enable_pr_auto_merge",
       "mcp__claude-code-remote__add_repo",
       "mcp__claude-code-remote__archive_session",
       "mcp__claude-code-remote__confirm_repository_trust",

@@ -5,11 +5,9 @@ edit it too: set `stop:` to `none` to clear a stop, or add a line starting `Answ
 item in "Open decisions" of `docs/HANDOFF.md`. On/off is not here: it is the scheduled task's
 enabled flag only (skill step 6).
 
-stop: waiting-review (the other values: `none`, `blocked`). Set on 2026-12-05 at the author's
-  ask: a project thread is building 4.3 (branch `feature/phase4-3-orbits`, from the merged plan).
-  Until that build's PR merges, a tick builds nothing, plans nothing and drafts no learning-log
-  entry. The merge changes "Next action" in `docs/HANDOFF.md`, which clears this stop (skill step
-  1.2); the next unit is then 4.4.
+stop: none (the other values, set by a tick: `blocked`, `waiting-review`). The 4.3 stop cleared
+  on 2026-12-05 when the author merged PR #47; a project thread drafted the 4.3 learning-log entry
+  (PR #47) on this branch the same day, so the next unit is the 4.4 plan.
 scheduled task: SimForge autopilot (fresh session), id trig_01LWbTdfvYfXswNkcewkKTUU (a fresh
   session per run, repository attached, auto-fix off, model per the `CLAUDE.md` table; three times a day at
   02:59, 10:59 and 18:59 UTC, `59 2,10,18 * * *`, since 2026-11-22; was twice a day from 2026-11-03). The old task

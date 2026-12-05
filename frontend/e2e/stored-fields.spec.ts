@@ -215,6 +215,198 @@ const CASES: [string, string, Record<string, unknown>][] = [
       horizon: 29,
     },
   ],
+  [
+    // Roadmap 3.3: the NK model. A permanent demand shock and a temporary cost-push shock
+    // (rho = 0.5 is under the 0.9 cap); the summary holds a list (the two eigenvalues), a boolean
+    // and numbers, and the shocks stay a list. a = 1.2, kappa = 0.4, phi_pi = 0.7, phi_x = 0.3,
+    // beta = 2.5 and horizon 31 are values no other test uses; kappa a phi_pi = 0.336 is below
+    // 2 (1 - a phi_x) = 1.28, so the model accepts them (plan D4).
+    "economy.nk3 (demand and cost-push shocks)",
+    "/economy/nk3/simulate",
+    {
+      parameters: { a: 1.2, kappa: 0.4, phi_pi: 0.7, phi_x: 0.3, beta: 2.5 },
+      shocks: [
+        { kind: "demand", profile: { size: 2.3, start_period: 4, persistence: 1 } },
+        { kind: "cost_push", profile: { size: 1.1, start_period: 9, persistence: 0.5 } },
+      ],
+      horizon: 31,
+    },
+  ],
+  [
+    // Roadmap 3.4: the NK impulse responses. Persistent cost-push (persistence 0.35 is under the
+    // 0.9 cap), so the summary holds numbers, nulls and nested per-series metrics: the stored
+    // record flattens them with dots (output_gap.peak_lag, ...). The parameters are those of the
+    // NK case above (accepted: kappa a phi_pi = 0.336 < 2 (1 - a phi_x) = 1.28); the preset,
+    // persistence 0.35 and horizon 27 are values no other test uses.
+    "economy.nk3.impulse_responses (persistent cost-push)",
+    "/economy/nk3/impulse-responses/simulate",
+    {
+      parameters: { a: 1.2, kappa: 0.4, phi_pi: 0.7, phi_x: 0.3, beta: 2.5 },
+      preset: "cost_push.persistent",
+      persistence: 0.35,
+      horizon: 27,
+    },
+  ],
+  [
+    // Roadmap 3.5: schools of thought. A persistent monetary shock (persistence 0.45 is under the
+    // 0.95 cap) run under three fixed sets: the stored inputs are only {preset, persistence,
+    // horizon} (the sets supply the parameters, plan D6), and the stored summary is the 3.4
+    // summary per set id, flattened with dots (keynesian.output_gap.peak_lag, ...), which the
+    // browser rebuilds from the list of sets. The preset with persistence 0.45 and horizon 23 is
+    // a combination no other test uses.
+    "economy.nk3.schools (persistent monetary)",
+    "/economy/nk3/schools/simulate",
+    { preset: "monetary.persistent", persistence: 0.45, horizon: 23 },
+  ],
+  [
+    // Roadmap 3.6: the NK Monte Carlo. Two random shocks (persistence 0.55 and 0.35 are under the
+    // 0.95 cap, sigma 1.35 and 0.45 inside (0, 10]) from a recorded seed: the stored inputs are the
+    // NK parameters, the shocks (a list of {kind, persistence, sigma}), horizon, n_paths and seed;
+    // the stored summary is the final-period statistics per gap (mc_mean, mc_sd, mc_q05, mc_q50,
+    // mc_q95, exact_sd, coverage_90_count) and n_paths, flattened with dots. The parameters
+    // (stable: kappa a phi_pi = 0.2616 < 2 (1 - a phi_x) = 1.425), horizon 19, 150 paths and seed
+    // 20261202 are values no other test uses.
+    "economy.nk3.monte_carlo (fiscal and monetary random shocks)",
+    "/economy/nk3/monte-carlo/simulate",
+    {
+      parameters: { a: 1.15, kappa: 0.35, phi_pi: 0.65, phi_x: 0.25, beta: 2.4 },
+      shocks: [
+        { kind: "fiscal", persistence: 0.55, sigma: 1.35 },
+        { kind: "monetary", persistence: 0.35, sigma: 0.45 },
+      ],
+      horizon: 19,
+      n_paths: 150,
+      seed: 20261202,
+    },
+  ],
+  [
+    // Roadmap 3.7: the NK sensitivity study. The stored inputs are the NK parameters, outcome,
+    // preset, persistence, horizon, delta and the sweep (parameter, range, points); the stored
+    // summary is base_value, tornado.<p>.low/high/swing, minimum/maximum .at/.value,
+    // undefined_points and interior_peaks, flattened with dots. The base is stable (kappa a phi_pi
+    // = 0.2616 < 2 (1 - a phi_x) = 1.425); phi_x is swept from 0.05 to 2.5, where kappa a phi_pi <
+    // 2 (1 - a phi_x) fails above phi_x ≈ 0.756, so the summary has gaps. The values (fiscal.persistent
+    // with persistence 0.55, horizon 23, delta 0.15, 17 points) are used by no other test.
+    "economy.nk3.sensitivity (cumulative unemployment, fiscal shock, phi_x sweep with gaps)",
+    "/economy/nk3/sensitivity/simulate",
+    {
+      parameters: { a: 1.15, kappa: 0.35, phi_pi: 0.65, phi_x: 0.25, beta: 2.4 },
+      outcome: "cumulative_unemployment",
+      preset: "fiscal.persistent",
+      persistence: 0.55,
+      horizon: 23,
+      delta: 0.15,
+      sweep_parameter: "phi_x",
+      lower: 0.05,
+      upper: 2.5,
+      n_points: 17,
+    },
+  ],
+  [
+    // Roadmap 3.7, the null path: a is swept from 3 to 5, where kappa a phi_pi = 0.2275 a exceeds
+    // 2 (1 - 0.25 a) for every a >= 3 (0.6825 > 0.5), so no grid point is defined and the stored
+    // extremes are null (the base a = 1.15 is stable).
+    "economy.nk3.sensitivity (no defined grid point: nulls)",
+    "/economy/nk3/sensitivity/simulate",
+    {
+      parameters: { a: 1.15, kappa: 0.35, phi_pi: 0.65, phi_x: 0.25, beta: 2.4 },
+      outcome: "spectral_radius",
+      preset: "demand.one_off",
+      horizon: 17,
+      delta: 0.12,
+      sweep_parameter: "a",
+      lower: 3,
+      upper: 5,
+      n_points: 9,
+    },
+  ],
+  [
+    // Roadmap 4.1: collisions on a line. Three blocks between two walls, with e = 0.62 and
+    // e_w = 0.83: the stored inputs are the blocks (a list of {mass, width, x0, v0}, kept whole
+    // by flatten), both walls, the two restitutions, duration, max_events and n_samples; the
+    // stored summary is the counts, stop reason, t_end, v_end (a list), p_end, ke_end, the wall
+    // impulse, dke_total and the collapse flag. Gaps: 3.4 - (1.1 + 0.9) = 1.4 m and
+    // 5.2 - (3.4 + 0.7) = 1.1 m are positive; the left wall (-0.5) is left of 1.1 and the right
+    // wall (8.3) right of 5.2 + 0.5 = 5.7. The values are used by no other test.
+    "physics.collisions.line (three blocks, both walls)",
+    "/physics/collisions/line/simulate",
+    {
+      blocks: [
+        { mass: 1.3, width: 0.9, x0: 1.1, v0: 1.7 },
+        { mass: 2.1, width: 0.7, x0: 3.4, v0: -0.6 },
+        { mass: 0.8, width: 0.5, x0: 5.2, v0: -1.9 },
+      ],
+      left_wall: -0.5,
+      right_wall: 8.3,
+      restitution: 0.62,
+      wall_restitution: 0.83,
+      duration: 7,
+      max_events: 300,
+      n_samples: 53,
+    },
+  ],
+  [
+    // Roadmap 4.1, the null path: no walls, so the stored inputs hold left_wall and right_wall
+    // as null, and the blocks drift apart after one collision (m1 = 1.9 at 2.3 m/s meets
+    // m2 = 0.7 at rest; gap 2.6 - (0.2 + 0.6) = 1.8 m), stopping with "no_more_events".
+    "physics.collisions.line (no walls: null walls)",
+    "/physics/collisions/line/simulate",
+    {
+      blocks: [
+        { mass: 1.9, width: 0.6, x0: 0.2, v0: 2.3 },
+        { mass: 0.7, width: 0.4, x0: 2.6, v0: 0 },
+      ],
+      restitution: 0.71,
+      duration: 5,
+      n_samples: 41,
+    },
+  ],
+  [
+    // Roadmap 4.2: discs in a box. Three discs with e = 0.64 and e_w = 0.87 in a 9.1 x 6.3 box:
+    // the stored inputs are the discs (a list of {mass, radius, x0, y0, vx0, vy0}, kept whole by
+    // flatten), the box, both restitutions, duration, max_events and n_samples; the stored summary
+    // is the counts, stop reason, t_end, v_end, p_end and wall_impulse_total (lists of vectors),
+    // ke_end, dke_total and the collapse flag. Starts are apart and inside the box: discs 1 and 2
+    // are sqrt(2.9^2 + 0.4^2) = 2.93 m apart (radii sum 1.1), discs 2 and 3 sqrt(2.1^2 + 1.7^2) =
+    // 2.70 m (radii sum 0.9); every centre is more than its radius from each wall. The values are
+    // used by no other test.
+    "physics.collisions.discs (three discs, e and e_w below 1)",
+    "/physics/collisions/discs/simulate",
+    {
+      discs: [
+        { mass: 1.3, radius: 0.6, x0: 1.5, y0: 2.1, vx0: 2.3, vy0: 0.4 },
+        { mass: 2.1, radius: 0.5, x0: 4.4, y0: 2.5, vx0: -0.7, vy0: 0.2 },
+        { mass: 0.8, radius: 0.4, x0: 6.5, y0: 4.2, vx0: -1.1, vy0: -0.9 },
+      ],
+      box_width: 9.1,
+      box_height: 6.3,
+      restitution: 0.64,
+      wall_restitution: 0.87,
+      duration: 6,
+      max_events: 300,
+      n_samples: 47,
+    },
+  ],
+  [
+    // Roadmap 4.3: two-body orbits. A bound orbit that no preset uses: mu = G (7.1e24 + 3.3e22)
+    // = 4.76e14 m^3/s^2, r0 = sqrt(3.7^2 + 1.1^2) e8 = 3.86e8 m, v0^2 = 180^2 + 880^2 = 8.07e5
+    // (m/s)^2, so the energy is 4.03e5 - 4.76e14 / 3.86e8 = -8.3e5 J/kg < 0 (bound), a = 2.87e8 m
+    // and T = 1.4e6 s, so 2.5e6 s is about 1.8 periods. The stored inputs are the eight request
+    // fields; the stored summary is a, e, period, energy, h, the final relative state and the two
+    // passage counts (omega is not stored).
+    "physics.orbits.two_body (a bound orbit of 1.8 periods)",
+    "/physics/orbits/two-body/simulate",
+    {
+      m1: 7.1e24,
+      m2: 3.3e22,
+      x0: 3.7e8,
+      y0: 1.1e8,
+      vx0: -180,
+      vy0: 880,
+      duration: 2.5e6,
+      n_samples: 83,
+    },
+  ],
 ];
 
 for (const [name, path, body] of CASES) {

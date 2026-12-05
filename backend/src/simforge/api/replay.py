@@ -82,13 +82,21 @@ def flatten(d: dict[str, Any], prefix: str = "") -> dict[str, Any]:
     for key, value in d.items():
         if isinstance(value, dict):
             out |= flatten(value, f"{prefix}{key}.")
+        elif isinstance(value, list):  # element by element, so each gets its numeric tolerance
+            out |= flatten({str(i): v for i, v in enumerate(value)}, f"{prefix}{key}.")
         else:
             out[f"{prefix}{key}"] = value
     return out
 
 
 def _is_number(x: object) -> TypeGuard[int | float]:
-    return isinstance(x, int | float) and not isinstance(x, bool)
+    if not isinstance(x, int | float) or isinstance(x, bool):
+        return False
+    try:
+        float(x)  # an int beyond float range (only in a tampered record) is not compared as one
+    except OverflowError:
+        return False
+    return True
 
 
 def _rule_for(field: str, rules: dict[str, Tolerance]) -> Tolerance:

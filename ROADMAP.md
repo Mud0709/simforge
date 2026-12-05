@@ -35,7 +35,7 @@ clear purpose).
 | Numerical methods workbench | ✅ Euler, RK4, implicit-drag Verlet convergence study (projectile) · ✅ symplectic Euler and velocity Verlet, long-run energy drift and event-location error, on a generic driver used by two models (the oscillator and the projectile) · Core: other time-stepping models on the same driver (orbits, later) · Ext: Boris pusher |
 | Collisions | Core: 1-D elastic and inelastic (restitution), 2-D discs, momentum and energy bookkeeping, animation |
 | Kinetic theory | Ext (after collisions are validated): a gas built from the collision engine; pressure, temperature, Maxwell-Boltzmann distribution checked statistically |
-| Orbits | Core: two-body orbits with Kepler's equation as the exact reference, conservation laws, Kepler's laws, long-run integrator comparison · Ext: Hohmann transfer, figure-eight three-body orbit |
+| Orbits | ✅ two-body orbits with Kepler's equation as the exact reference, conservation laws, Kepler's laws (4.3) · Core: long-run integrator comparison · Ext: Hohmann transfer, figure-eight three-body orbit |
 | Charged particles | Ext: cyclotron motion and E×B drift (exact solutions) |
 | Not planned | CFD, relativity, quantum mechanics (hard to validate honestly at this stage) |
 
@@ -111,7 +111,7 @@ workbench (2.4: a generic driver used by the oscillator and the projectile; furt
 time-stepping models such as orbits join it in Phase 4's long-run integrator comparison),
 generic sweeps and animation.
 
-## Phase 3: Economy Lab, macro policy studio ⏳
+## Phase 3: Economy Lab, macro policy studio ✅
 Multiplier, AD-AS, the backward-looking three-equation NK model with Okun's law; shock
 library and impulse responses; assumption sets for schools of thought; Monte Carlo runs with
 seeds and fan charts; sensitivity analysis. Rational expectations stays a later extension.
@@ -122,11 +122,11 @@ Every page shows its equations, and every result is labelled as illustrative mod
 |---|---|---|
 | 3.1 | **Keynesian multiplier.** A dynamic multiplier in discrete time (spending out of last period's income, with MPC, tax rate and MPM), fiscal and demand changes as baseline against scenario, checked against the closed-form geometric series, the formula 1/(MPS + MPT + MPM) and the balanced-budget result; `/economy/multiplier`; the lab's equations panel and "illustrative model output" label start here (plan: `docs/plans/ROADMAP_3_1_PLAN.md`) | ✅ |
 | 3.2 | **AD-AS, short and long run.** Aggregate demand against short-run aggregate supply with backward-looking expectations, converging to long-run supply at potential output; demand, cost-push, monetary and fiscal shifts as baseline against scenario; `/economy/ad-as` (plan: `docs/plans/ROADMAP_3_2_PLAN.md`) | ✅ |
-| 3.3 | **The backward-looking three-equation New Keynesian model with Okun's law.** IS curve, Phillips curve and Taylor rule, with unemployment from Okun's law; steady state and stability (eigenvalues, the Taylor principle); baseline against scenario | ⏳ |
-| 3.4 | **Shock library and impulse responses.** Demand, cost-push supply, monetary and fiscal shocks (one-off, persistent, permanent); impulse responses checked against closed forms | ⏳ |
-| 3.5 | **Schools of thought.** The same shock under named assumption sets (Keynesian, Monetarist, New Classical), framed as "what follows if you assume this" | ⏳ |
-| 3.6 | **Monte Carlo.** Random AR(1) shocks with recorded seeds; fan charts | ⏳ |
-| 3.7 | **Sensitivity analysis.** Parameter sweeps and tornado charts (the first Economy Lab user of `numerics/sweep.py`) | ⏳ |
+| 3.3 | **The backward-looking three-equation New Keynesian model with Okun's law.** IS curve, Phillips curve and Taylor rule, with unemployment from Okun's law; steady state and stability (eigenvalues, the Taylor principle); baseline against scenario; `/economy/nk3` (plan: `docs/plans/ROADMAP_3_3_PLAN.md`) | ✅ |
+| 3.4 | **Shock library and impulse responses.** Demand, cost-push supply, monetary and fiscal shocks (one-off, persistent, permanent); impulse responses checked against closed forms; peak, half-life, cumulative response and the sacrifice ratio (plan: `docs/plans/ROADMAP_3_4_PLAN.md`) | ✅ |
+| 3.5 | **Schools of thought.** The same shock under named assumption sets (Keynesian, Monetarist, New Classical), framed as "what follows if you assume this"; fixed sets of the NK model that differ only in a and κ, one common rule (plan: `docs/plans/ROADMAP_3_5_PLAN.md`) | ✅ |
+| 3.6 | **Monte Carlo.** Random AR(1) shocks with recorded seeds; fan charts with the exact variance beside the estimates and statistical checks (plan: `docs/plans/ROADMAP_3_6_PLAN.md`) | ✅ |
+| 3.7 | **Sensitivity analysis.** Parameter sweeps and tornado charts (the first Economy Lab user of `numerics/sweep.py`; plan: `docs/plans/ROADMAP_3_7_PLAN.md`) | ✅ |
 
 Done when every item above is built and validated in the shared workspace: the multiplier,
 AD-AS in the short and long run, the backward-looking three-equation NK model with Okun's law,
@@ -139,6 +139,15 @@ illustrative model output. Rational expectations stays a later extension.
 1-D and 2-D collisions with bookkeeping and animation; two-body orbits with Kepler's
 equation; long-run integrator studies. **4b:** kinetic-theory gas, only after the collision
 engine is validated.
+(phase plan: `docs/plans/ROADMAP_4_PHASE_PLAN.md`; 4.1 plan: `docs/plans/ROADMAP_4_1_PLAN.md`; 4.2 plan: `docs/plans/ROADMAP_4_2_PLAN.md`; 4.3 plan: `docs/plans/ROADMAP_4_3_PLAN.md`)
+
+| Step | Outcome | Status |
+|---|---|---|
+| 4.1 | **1-D collisions.** Blocks on a line with optional walls and restitution e ∈ [0, 1]; an event-driven engine, an event table with momentum and energy bookkeeping, a position-time diagram and animation; `/physics/collisions` | ✅ |
+| 4.2 | **2-D discs.** Up to eight smooth discs in a box (a second event-driven engine beside 4.1's): contact times from a stable quadratic root, impulses along the line of centres, wall reflections, momentum, energy and angular-momentum bookkeeping, paths and animation; the "Discs in a box" view of `/physics/collisions` | ✅ |
+| 4.3 | **Two-body orbits.** Exact positions from Kepler's equation for bound orbits, conservation laws and Kepler's laws checked per run, animation; `/physics/orbits` | ✅ |
+| 4.4 | **Long-run integrator comparison.** Euler, RK4, symplectic Euler and velocity Verlet on the 2.4 driver over many orbits, against the exact orbit | ⏳ |
+| 4b | **Kinetic-theory gas** (only after 4.2 is validated). Pressure, temperature and the speed distribution from the collision engine, checked statistically | ⏳ |
 
 ## Phase 5: Quant Research Lab, data, statistics and forecasting ⏳
 Adds pandas for data handling. Cleaning recipes, exploration, correlation, OLS and diagnostics (NIST StRD references,

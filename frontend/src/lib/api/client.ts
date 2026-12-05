@@ -43,6 +43,63 @@ export type AdAsParameters = Schemas["AdAsParameters"];
 export type AdAsShock = Schemas["AdAsShock"];
 export type AdAsRequest = Schemas["AdAsRequest"];
 export type AdAsResponse = Schemas["AdAsResponse"];
+export type Nk3Parameters = Schemas["Nk3Parameters"];
+export type Nk3Shock = Schemas["Nk3Shock"];
+export type Nk3Request = Schemas["Nk3Request"];
+export type Nk3Response = Schemas["Nk3Response"];
+export type ImpulseRequest = Schemas["ImpulseRequest"];
+export type ImpulseResponse = Schemas["ImpulseResponse"];
+export type ImpulseSummary = Schemas["ImpulseSummary"];
+export type SeriesMetrics = Schemas["SeriesMetrics"];
+/** One preset of the NK shock library (roadmap 3.4, D2), as GET .../library lists it. */
+export interface ImpulseLibraryEntry {
+  id: ImpulseRequest["preset"] & string;
+  kind: string;
+  profile: string;
+  name: string;
+  description: string;
+}
+/** One named school set of roadmap 3.5 (plan D3), as GET .../schools/sets lists it. */
+export interface SchoolSetEntry {
+  id: string;
+  name: string;
+  assumes: string[];
+  policy_views: string;
+  parameters: Nk3Parameters;
+}
+export type SchoolsRequest = Schemas["SchoolsRequest"];
+export type SchoolsResponse = Schemas["SchoolsResponse"];
+export type SchoolResult = Schemas["SchoolResult"];
+export type MonteCarloRequest = Schemas["MonteCarloRequest"];
+export type MonteCarloResponse = Schemas["MonteCarloResponse"];
+export type SensitivityRequest = Schemas["SensitivityRequest"];
+export type SensitivityResponse = Schemas["SensitivityResponse"];
+export type LineRequest = Schemas["LineRequest"];
+export type LineResponse = Schemas["LineResponse"];
+export type CollisionBlock = Schemas["Block"];
+export interface LinePreset {
+  id: string;
+  note: string;
+  request: Partial<LineRequest>;
+}
+export type DiscsRequest = Schemas["DiscsRequest"];
+export type DiscsResponse = Schemas["DiscsResponse"];
+export type CollisionDisc = Schemas["Disc"];
+export interface DiscsPreset {
+  id: string;
+  note: string;
+  request: Partial<DiscsRequest>;
+}
+export type TwoBodyRequest = Schemas["TwoBodyRequest"];
+export type TwoBodyResponse = Schemas["TwoBodyResponse"];
+export interface TwoBodyPreset {
+  id: string;
+  note: string;
+  request: Partial<TwoBodyRequest>;
+}
+export type TornadoRow = Schemas["TornadoRow"];
+export type SeriesBands = Schemas["SeriesBands"];
+export type RandomShockSpec = Schemas["RandomShockSpec"];
 export type Equation = Schemas["Equation"];
 export type ValidationCheck = Schemas["ValidationCheck"];
 export type Assumption = Schemas["Assumption"];
@@ -167,6 +224,75 @@ export function simulateMultiplier(body: MultiplierRequest): Promise<MultiplierR
 
 export function simulateAdAs(body: AdAsRequest): Promise<AdAsResponse> {
   return request("/economy/ad-as/simulate", { method: "POST", body: JSON.stringify(body) });
+}
+
+export function simulateNk3(body: Nk3Request): Promise<Nk3Response> {
+  return request("/economy/nk3/simulate", { method: "POST", body: JSON.stringify(body) });
+}
+
+export function getImpulseLibrary(): Promise<ImpulseLibraryEntry[]> {
+  return request("/economy/nk3/impulse-responses/library");
+}
+
+export function runImpulseResponses(body: ImpulseRequest): Promise<ImpulseResponse> {
+  return request("/economy/nk3/impulse-responses/simulate", {
+    method: "POST",
+    body: JSON.stringify(body),
+  });
+}
+
+export function runSchools(body: SchoolsRequest): Promise<SchoolsResponse> {
+  return request("/economy/nk3/schools/simulate", {
+    method: "POST",
+    body: JSON.stringify(body),
+  });
+}
+
+export function runMonteCarlo(body: MonteCarloRequest): Promise<MonteCarloResponse> {
+  return request("/economy/nk3/monte-carlo/simulate", {
+    method: "POST",
+    body: JSON.stringify(body),
+  });
+}
+
+export function runSensitivity(body: SensitivityRequest): Promise<SensitivityResponse> {
+  return request("/economy/nk3/sensitivity/simulate", {
+    method: "POST",
+    body: JSON.stringify(body),
+  });
+}
+
+export function simulateCollisionsLine(body: LineRequest): Promise<LineResponse> {
+  return request("/physics/collisions/line/simulate", {
+    method: "POST",
+    body: JSON.stringify(body),
+  });
+}
+
+export function listCollisionPresets(): Promise<LinePreset[]> {
+  return request("/physics/collisions/line/presets");
+}
+
+export function simulateCollisionsDiscs(body: DiscsRequest): Promise<DiscsResponse> {
+  return request("/physics/collisions/discs/simulate", {
+    method: "POST",
+    body: JSON.stringify(body),
+  });
+}
+
+export function listDiscsPresets(): Promise<DiscsPreset[]> {
+  return request("/physics/collisions/discs/presets");
+}
+
+export function simulateOrbitsTwoBody(body: TwoBodyRequest): Promise<TwoBodyResponse> {
+  return request("/physics/orbits/two-body/simulate", {
+    method: "POST",
+    body: JSON.stringify(body),
+  });
+}
+
+export function listOrbitsPresets(): Promise<TwoBodyPreset[]> {
+  return request("/physics/orbits/two-body/presets");
 }
 
 export function listSampleDatasets(): Promise<SampleInfo[]> {

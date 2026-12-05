@@ -8,7 +8,11 @@ import type {
   AdAsResponse,
   AngleSweepResponse,
   IntegratorStudyResponse,
+  DiscsResponse,
+  LineResponse,
   MultiplierResponse,
+  ImpulseResponse,
+  Nk3Response,
   OscillatorIntegratorResponse,
   OscillatorResponse,
   ProfileResponse,
@@ -16,7 +20,11 @@ import type {
   QuadraticAngleSweepResponse,
   QuadraticDragResponse,
   ResonanceSweepResponse,
+  SchoolsResponse,
+  MonteCarloResponse,
+  SensitivityResponse,
   SolowResponse,
+  TwoBodyResponse,
 } from "@/lib/api/client";
 import type { Cell, Column, Table } from "./csv";
 
@@ -316,6 +324,287 @@ export function adAsTables(r: AdAsResponse): Table[] {
   ];
 }
 
+/** As AD-AS: the zero baselines are not sent, and the summary is not a series. */
+export function nk3Tables(r: Nk3Response): Table[] {
+  const u = r.units;
+  return [
+    {
+      name: "paths",
+      label: "NK paths",
+      columns: [
+        col("period", r.periods, u, "start_period"),
+        col("output_gap", r.output_gap, u, "output_gap"),
+        col("inflation_gap", r.inflation_gap, u, "inflation_gap"),
+        col("rate_gap", r.rate_gap, u, "rate_gap"),
+        col("unemployment_gap", r.unemployment_gap, u, "unemployment_gap"),
+      ],
+    },
+  ];
+}
+
+/** Roadmap 3.4: the four gap responses at lags 0..H-1; the zero baselines are not sent. */
+export function impulseTables(r: ImpulseResponse): Table[] {
+  const u = r.units;
+  return [
+    {
+      name: "paths",
+      label: "impulse responses",
+      columns: [
+        col("lag", r.lags, u, "lag"),
+        col("output_gap", r.output_gap, u, "output_gap"),
+        col("inflation_gap", r.inflation_gap, u, "inflation_gap"),
+        col("rate_gap", r.rate_gap, u, "rate_gap"),
+        col("unemployment_gap", r.unemployment_gap, u, "unemployment_gap"),
+      ],
+    },
+  ];
+}
+
+/** Roadmap 3.5: each set's four gap responses at lags 0..H-1, one column per set and gap. */
+export function schoolsTables(r: SchoolsResponse): Table[] {
+  const u = r.units;
+  const gaps = ["output_gap", "inflation_gap", "rate_gap", "unemployment_gap"] as const;
+  return [
+    {
+      name: "paths",
+      label: "responses by school set",
+      columns: [
+        col("lag", r.lags, u, "lag"),
+        ...r.schools.flatMap((s) => gaps.map((g) => col(`${s.id}.${g}`, s[g], u, g))),
+      ],
+    },
+  ];
+}
+
+/** Roadmap 3.6: per period, each gap's estimates and exact band (no individual paths). */
+export function monteCarloTables(r: MonteCarloResponse): Table[] {
+  const u = r.units;
+  const gaps = ["output_gap", "inflation_gap", "rate_gap", "unemployment_gap"] as const;
+  const fields = [
+    "mean",
+    "sd",
+    "q05",
+    "q25",
+    "q50",
+    "q75",
+    "q95",
+    "exact_sd",
+    "exact_lower_90",
+    "exact_upper_90",
+    "coverage_90",
+  ] as const;
+  return [
+    {
+      name: "bands",
+      label: `Monte Carlo bands (N ${r.n_paths}, seed ${r.seed})`,
+      columns: [
+        col("period", r.periods, u, "period"),
+        ...gaps.flatMap((g) =>
+          fields.map((f) =>
+            col(`${g}.${f}`, r.series[g]?.[f] ?? [], u, f === "coverage_90" ? "" : g),
+          ),
+        ),
+      ],
+    },
+  ];
+}
+
+/** Roadmap 3.7: the tornado (display order) and the sweep (null where undefined). */
+export function sensitivityTables(r: SensitivityResponse): Table[] {
+  const t = r.tornado;
+  const out = `${r.outcome} (${r.outcome_unit})`;
+  return [
+    {
+      name: "tornado",
+      label: `Tornado of ${r.outcome_label}: each parameter at (1 ± ${r.delta}) × base`,
+      columns: [
+        { name: "parameter", values: t.map((x) => x.parameter) },
+        { name: "rank", values: t.map((x) => x.rank) },
+        { name: "base_parameter_value", values: t.map((x) => x.base_parameter_value) },
+        { name: "low_parameter_value", values: t.map((x) => x.low_parameter_value) },
+        { name: "high_parameter_value", values: t.map((x) => x.high_parameter_value) },
+        { name: `low ${out}`, values: t.map((x) => x.low ?? null) },
+        { name: `high ${out}`, values: t.map((x) => x.high ?? null) },
+        { name: "swing", values: t.map((x) => x.swing ?? null) },
+        { name: "tied", values: t.map((x) => (x.tied ? "yes" : "no")) },
+        { name: "note", values: t.map((x) => x.note ?? x.low_reason ?? x.high_reason ?? "") },
+      ],
+    },
+    {
+      name: "sweep",
+      label: `Sweep of ${r.sweep_parameter} from ${r.lower} to ${r.upper}`,
+      columns: [
+        { name: r.sweep_parameter, values: r.sweep.values },
+        { name: `computed ${out}`, values: r.sweep.outcome.map((v) => v ?? null) },
+        ...(r.sweep.exact
+          ? [{ name: `exact ${out}`, values: r.sweep.exact.map((v) => v ?? null) }]
+          : []),
+        { name: "reason", values: r.sweep.reasons.map((v) => v ?? "") },
+      ],
+    },
+  ];
+}
+
+/** Roadmap 4.1: the event table (first rows) and the exact samples of every block. */
+export function collisionsLineTables(r: LineResponse): Table[] {
+  const ev = r.events;
+  const u = r.units;
+  const n = r.blocks.length;
+  const idx = Array.from({ length: n }, (_, j) => j);
+  return [
+    {
+      name: "events",
+      label: `collisions (first ${ev.length} of ${r.events_total})`,
+      columns: [
+        col(
+          "t",
+          ev.map((e) => e.t),
+          u,
+          "time",
+        ),
+        { name: "kind", values: ev.map((e) => e.kind) },
+        { name: "block", values: ev.map((e) => e.i + 1) },
+        col(
+          "impulse",
+          ev.map((e) => e.impulse),
+          u,
+          "impulse",
+        ),
+        col(
+          "dKE",
+          ev.map((e) => e.dke),
+          u,
+          "energy",
+        ),
+        ...idx.map((j) =>
+          col(
+            `v${j + 1}_after`,
+            ev.map((e) => e.v_after[j] ?? null),
+            u,
+            "velocity",
+          ),
+        ),
+        col(
+          "momentum",
+          ev.map((e) => e.momentum),
+          u,
+          "momentum",
+        ),
+        { name: "simultaneous", values: ev.map((e) => (e.simultaneous ? "yes" : "no")) },
+      ],
+    },
+    {
+      name: "samples",
+      label: "positions and velocities (exact samples)",
+      columns: [
+        col("t", r.samples.t, u, "time"),
+        ...idx.map((j) => col(`x${j + 1}`, r.samples.x[j] ?? [], u, "position")),
+        ...idx.map((j) => col(`v${j + 1}`, r.samples.v[j] ?? [], u, "velocity")),
+      ],
+    },
+  ];
+}
+
+/** Roadmap 4.2: the event table (first rows) and the exact samples of every disc. */
+export function collisionsDiscsTables(r: DiscsResponse): Table[] {
+  const ev = r.events;
+  const u = r.units;
+  const idx = Array.from({ length: r.discs.length }, (_, j) => j);
+  const comp = ["x", "y"] as const;
+  return [
+    {
+      name: "events",
+      label: `collisions (first ${ev.length} of ${r.events_total})`,
+      columns: [
+        col(
+          "t",
+          ev.map((e) => e.t),
+          u,
+          "time",
+        ),
+        { name: "kind", values: ev.map((e) => e.kind) },
+        { name: "disc_i", values: ev.map((e) => e.i + 1) },
+        { name: "disc_j", values: ev.map((e) => (e.j == null ? "" : e.j + 1)) },
+        ...comp.map((c, a) =>
+          col(
+            `impulse_${c}`,
+            ev.map((e) => e.impulse[a] ?? null),
+            u,
+            "impulse",
+          ),
+        ),
+        col(
+          "dKE",
+          ev.map((e) => e.dke),
+          u,
+          "energy",
+        ),
+        ...idx.flatMap((j) =>
+          comp.map((c, a) =>
+            col(
+              `v${c}${j + 1}_after`,
+              ev.map((e) => e.v_after[j]?.[a] ?? null),
+              u,
+              "velocity",
+            ),
+          ),
+        ),
+        ...comp.map((c, a) =>
+          col(
+            `p${c}`,
+            ev.map((e) => e.momentum[a] ?? null),
+            u,
+            "momentum",
+          ),
+        ),
+        { name: "simultaneous", values: ev.map((e) => (e.simultaneous ? "yes" : "no")) },
+      ],
+    },
+    {
+      name: "samples",
+      label: "centres and velocities (exact samples)",
+      columns: [
+        col("t", r.samples.t, u, "time"),
+        ...idx.flatMap((j) => [
+          col(`x${j + 1}`, r.samples.x[j] ?? [], u, "position"),
+          col(`y${j + 1}`, r.samples.y[j] ?? [], u, "position"),
+        ]),
+        ...idx.flatMap((j) => [
+          col(`vx${j + 1}`, r.samples.vx[j] ?? [], u, "velocity"),
+          col(`vy${j + 1}`, r.samples.vy[j] ?? [], u, "velocity"),
+        ]),
+      ],
+    },
+  ];
+}
+
+/** Roadmap 4.3: the exact samples of both bodies about the barycentre, and the energy split. */
+export function orbitsTwoBodyTables(r: TwoBodyResponse): Table[] {
+  const { samples: s, units: u } = r;
+  return [
+    {
+      name: "samples",
+      label: "orbit samples (exact: Kepler's equation solved at each time)",
+      columns: [
+        col("t", s.t, u, "time"),
+        col("x1", s.x1, u, "position"),
+        col("y1", s.y1, u, "position"),
+        col("x2", s.x2, u, "position"),
+        col("y2", s.y2, u, "position"),
+        col("x_rel", s.x, u, "position"),
+        col("y_rel", s.y, u, "position"),
+        col("vx_rel", s.vx, u, "velocity"),
+        col("vy_rel", s.vy, u, "velocity"),
+        col("r", s.r, u, "position"),
+        col("kinetic", s.kinetic, u, "energy"),
+        col("potential", s.potential, u, "energy"),
+        col("total_energy", s.total, u, "energy"),
+        col("areal_velocity", s.areal_velocity, u, "areal_velocity"),
+      ],
+    },
+  ];
+}
+
 /** Per-column statistics only. Never the file's rows: no preview, examples or top values. */
 export function profileTables(r: ProfileResponse): Table[] {
   const cs = r.columns;
@@ -368,9 +657,17 @@ export type ExportableResponse =
   | IntegratorStudyResponse
   | OscillatorIntegratorResponse
   | ResonanceSweepResponse
+  | LineResponse
+  | DiscsResponse
+  | TwoBodyResponse
   | SolowResponse
   | MultiplierResponse
   | AdAsResponse
+  | Nk3Response
+  | ImpulseResponse
+  | SchoolsResponse
+  | MonteCarloResponse
+  | SensitivityResponse
   | ProfileResponse;
 
 /** The CSV tables for any model's response, chosen by its model id ([] if unknown). */
@@ -392,12 +689,28 @@ export function exportTables(response: ExportableResponse): Table[] {
       return oscillatorIntegratorTables(response as OscillatorIntegratorResponse);
     case "physics.oscillator.resonance_sweep":
       return resonanceSweepTables(response as ResonanceSweepResponse);
+    case "physics.collisions.line":
+      return collisionsLineTables(response as LineResponse);
+    case "physics.collisions.discs":
+      return collisionsDiscsTables(response as DiscsResponse);
+    case "physics.orbits.two_body":
+      return orbitsTwoBodyTables(response as TwoBodyResponse);
     case "economy.solow":
       return solowTables(response as SolowResponse);
     case "economy.multiplier":
       return multiplierTables(response as MultiplierResponse);
     case "economy.ad_as":
       return adAsTables(response as AdAsResponse);
+    case "economy.nk3":
+      return nk3Tables(response as Nk3Response);
+    case "economy.nk3.impulse_responses":
+      return impulseTables(response as ImpulseResponse);
+    case "economy.nk3.schools":
+      return schoolsTables(response as SchoolsResponse);
+    case "economy.nk3.monte_carlo":
+      return monteCarloTables(response as MonteCarloResponse);
+    case "economy.nk3.sensitivity":
+      return sensitivityTables(response as SensitivityResponse);
     case "quant.dataset_profile":
       return profileTables(response as ProfileResponse);
     default:

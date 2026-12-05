@@ -1,12 +1,19 @@
 import type {
   AdAsResponse,
   AngleSweepResponse,
+  DiscsResponse,
+  ImpulseResponse,
   IntegratorStudyResponse,
+  LineResponse,
+  MonteCarloResponse,
   MultiplierResponse,
+  Nk3Response,
   ProfileResponse,
   ProjectileResponse,
   QuadraticAngleSweepResponse,
   QuadraticDragResponse,
+  SchoolsResponse,
+  SensitivityResponse,
   SolowResponse,
 } from "@/lib/api/client";
 import { toCsv } from "./csv";
@@ -505,5 +512,607 @@ describe("exportTables: AD-AS (roadmap 3.2, slice 4)", () => {
       "1,0,0,0,0,0",
       "2,3.5,1.75,1.75,5,0",
     ]);
+  });
+});
+
+describe("exportTables: NK model (roadmap 3.3, slice 4)", () => {
+  // Units written by hand (the keys of UNITS in backend/src/simforge/economy/nk3/model.py; the
+  // texts are shortened). The period column takes the unit of "start_period", as AD-AS's. The
+  // API does not send the zero baselines (plan D7), so no baseline columns exist, and the
+  // summary (eigenvalues, steady states) is not a series, so it is not in the table.
+  const units = {
+    start_period: "period",
+    output_gap: "log points",
+    inflation_gap: "percentage points per period",
+    rate_gap: "percentage points per period",
+    unemployment_gap: "percentage points",
+  };
+  // Hand-made rows: only the column order, names, units and number formatting are under test.
+  const make = () =>
+    ({
+      model: { id: "economy.nk3" },
+      metadata,
+      units,
+      periods: [0, 1, 2],
+      output_gap: [0, 0, 1],
+      inflation_gap: [0, 0, 0.5],
+      rate_gap: [0, 0, 0.75],
+      unemployment_gap: [0, 0, -0.5],
+    }) as unknown as Nk3Response;
+
+  it("one paths table: period, then x, inflation, rate and unemployment gaps, `name [unit]` headers", () => {
+    const tables = exportTables(make());
+    expect(tables.map((t) => t.name)).toEqual(["paths"]);
+    expect(tables[0]!.label).toBe("NK paths");
+    expect(toCsv(tables[0]!).split("\r\n").slice(0, 4)).toEqual([
+      "period [period],output_gap [log points]," +
+        "inflation_gap [percentage points per period],rate_gap [percentage points per period]," +
+        "unemployment_gap [percentage points]",
+      "0,0,0,0,0",
+      "1,0,0,0,0",
+      "2,1,0.5,0.75,-0.5",
+    ]);
+  });
+});
+
+describe("exportTables: NK impulse responses (roadmap 3.4, slice 3)", () => {
+  // Units written by hand (the keys of UNITS in backend/src/simforge/economy/nk3_irf/model.py:
+  // the nk3 series units plus "lag"; the texts are shortened). The first column is the lag
+  // (periods after the shock starts), not a calendar period; the zero baseline is not sent by the
+  // API, and the summary (peaks, half-lives, sacrifice ratio) is not a series, so neither is in
+  // the table. Hand-made rows: only the column order, names, units and number formatting are
+  // under test.
+  const units = {
+    lag: "periods after the shock starts",
+    output_gap: "log points",
+    inflation_gap: "percentage points per period",
+    rate_gap: "percentage points per period",
+    unemployment_gap: "percentage points",
+  };
+  const make = () =>
+    ({
+      model: { id: "economy.nk3.impulse_responses" },
+      metadata,
+      units,
+      lags: [0, 1, 2],
+      output_gap: [1, -0.25, 0.0625],
+      inflation_gap: [0.5, 0.375, 0],
+      rate_gap: [0.75, 0.125, -0.5],
+      unemployment_gap: [-0.5, 0.125, -0.03125],
+    }) as unknown as ImpulseResponse;
+
+  it("one paths table: lag, then x, inflation, rate and unemployment gaps, `name [unit]` headers", () => {
+    const tables = exportTables(make());
+    expect(tables.map((t) => t.name)).toEqual(["paths"]);
+    expect(tables[0]!.label).toBe("impulse responses");
+    expect(toCsv(tables[0]!).split("\r\n")).toEqual([
+      "lag [periods after the shock starts],output_gap [log points]," +
+        "inflation_gap [percentage points per period],rate_gap [percentage points per period]," +
+        "unemployment_gap [percentage points]",
+      "0,1,0.5,0.75,-0.5",
+      "1,-0.25,0.375,0.125,0.125",
+      "2,0.0625,0,-0.5,-0.03125",
+      "",
+    ]);
+  });
+});
+
+describe("exportTables: NK schools of thought (roadmap 3.5, slice 3)", () => {
+  // One paths table: the lag, then for each of the three sets (in the response's order) its four
+  // gap series as `<set id>.<gap> [unit]`, so 1 + 3 * 4 = 13 columns. Units written by hand (the
+  // 3.4 units map, shortened); hand-made rows, so only column order, names, units, the number
+  // formatting and that no set is dropped or merged are under test.
+  const units = {
+    lag: "periods after the shock starts",
+    output_gap: "log points",
+    inflation_gap: "percentage points per period",
+    rate_gap: "percentage points per period",
+    unemployment_gap: "percentage points",
+  };
+  const ids = ["keynesian", "monetarist", "new_classical"] as const;
+  // Every cell differs, so a swapped or repeated set would show: set i, gap g, lag j -> 100 i + 10 g + j / 4.
+  const gaps = ["output_gap", "inflation_gap", "rate_gap", "unemployment_gap"] as const;
+  const cell = (i: number, g: number, j: number) => 100 * i + 10 * g + j / 4;
+  const make = () =>
+    ({
+      model: { id: "economy.nk3.schools" },
+      metadata,
+      units,
+      lags: [0, 1, 2],
+      schools: ids.map((id, i) => ({
+        id,
+        ...Object.fromEntries(gaps.map((g, k) => [g, [0, 1, 2].map((j) => cell(i, k, j))])),
+      })),
+    }) as unknown as SchoolsResponse;
+
+  it("one paths table: the lag, then four gaps per set in historical order, prefixed by the set id", () => {
+    const tables = exportTables(make());
+    expect(tables.map((t) => t.name)).toEqual(["paths"]);
+    expect(tables[0]!.columns).toHaveLength(13);
+    const header = toCsv(tables[0]!).split("\r\n")[0]!;
+    const unitOf = (g: (typeof gaps)[number]) => units[g];
+    expect(header).toBe(
+      [
+        "lag [periods after the shock starts]",
+        ...ids.flatMap((id) => gaps.map((g) => `${id}.${g} [${unitOf(g)}]`)),
+      ].join(","),
+    );
+  });
+
+  it("one row per lag, each set's values in its own columns", () => {
+    const lines = toCsv(exportTables(make())[0]!).split("\r\n");
+    expect(lines).toHaveLength(1 + 3 + 1); // header, three lags, trailing newline
+    for (const j of [0, 1, 2]) {
+      const expected = [j, ...ids.flatMap((_, i) => gaps.map((__, k) => cell(i, k, j)))].join(",");
+      expect(lines[1 + j]).toBe(expected);
+    }
+    expect(lines[4]).toBe("");
+  });
+});
+
+describe("exportTables: NK Monte Carlo (roadmap 3.6, slice 3)", () => {
+  // One "bands" table: the period, then for each of the four gaps (in this order) the eleven
+  // per-period columns `<gap>.<field>`: the Monte Carlo estimates (mean, sd, five quantiles), the
+  // exact sd and the exact 90 % band, and the pointwise coverage. Hand-made rows with a different
+  // value in every cell, so a swapped, repeated or dropped column shows; units written by hand.
+  const units = {
+    period: "periods after the start",
+    output_gap: "log points",
+    inflation_gap: "percentage points per period",
+    rate_gap: "percentage points per period",
+    unemployment_gap: "percentage points",
+  };
+  const gaps = ["output_gap", "inflation_gap", "rate_gap", "unemployment_gap"] as const;
+  const fields = [
+    "mean",
+    "sd",
+    "q05",
+    "q25",
+    "q50",
+    "q75",
+    "q95",
+    "exact_sd",
+    "exact_lower_90",
+    "exact_upper_90",
+    "coverage_90",
+  ] as const;
+  // gap g, field f, period row j -> 1000 g + 100 f + j / 4 (exact in a double, distinct per cell).
+  const cell = (g: number, f: number, j: number) => 1000 * g + 100 * f + j / 4;
+  const make = () =>
+    ({
+      model: { id: "economy.nk3.monte_carlo" },
+      metadata,
+      units,
+      n_paths: 500,
+      seed: 777,
+      periods: [1, 2, 3],
+      series: Object.fromEntries(
+        gaps.map((g, gi) => [
+          g,
+          Object.fromEntries(fields.map((f, fi) => [f, [0, 1, 2].map((j) => cell(gi, fi, j))])),
+        ]),
+      ),
+    }) as unknown as MonteCarloResponse;
+
+  const unitOf = (g: (typeof gaps)[number], f: (typeof fields)[number]) =>
+    f === "coverage_90" ? "" : ` [${units[g]}]`;
+
+  it("one table holding the period, every estimate and the exact band and sd of all four gaps", () => {
+    const tables = exportTables(make());
+    expect(tables).toHaveLength(1);
+    const headers = toCsv(tables[0]!).split("\r\n")[0]!.split(",");
+    // The period first, with its unit; each other header is `<gap>.<field>` (+ ` [unit]`).
+    expect(headers[0]).toBe("period [periods after the start]");
+    for (const g of gaps) {
+      for (const f of fields) {
+        expect(headers, `${g}.${f}`).toContain(`${g}.${f}${unitOf(g, f)}`);
+      }
+    }
+    expect(headers).toHaveLength(1 + 4 * 11);
+    expect(new Set(headers).size).toBe(headers.length);
+    // The table's label says it is an estimate, with N and the seed.
+    expect(tables[0]!.label).toMatch(/500/);
+    expect(tables[0]!.label).toMatch(/777/);
+  });
+
+  it("one row per period, each column holding its own series and field", () => {
+    const csv = toCsv(exportTables(make())[0]!);
+    const lines = csv.split("\r\n");
+    expect(lines).toHaveLength(1 + 3 + 1); // header, three periods, trailing newline
+    const headers = lines[0]!.split(",");
+    for (const j of [0, 1, 2]) {
+      const row = lines[1 + j]!.split(",");
+      expect(row[0]).toBe(String(j + 1));
+      gaps.forEach((g, gi) =>
+        fields.forEach((f, fi) => {
+          const at = headers.indexOf(`${g}.${f}${unitOf(g, f)}`);
+          expect(row[at], `${g}.${f} period ${j + 1}`).toBe(String(cell(gi, fi, j)));
+        }),
+      );
+    }
+    expect(lines[4]).toBe("");
+  });
+});
+
+describe("exportTables: NK sensitivity (roadmap 3.7, slice 3)", () => {
+  // Two tables: the tornado (display order, one row per parameter) and the sweep. Hand-made rows
+  // with a different binary fraction in every cell, so a swapped or dropped column shows; headers
+  // and lines are written out by hand. A null outcome is an empty cell; the note column is the
+  // row's note, else the low reason, else the high reason, else empty.
+  const UNSTABLE = "unstable: κaφ_π must lie in (0, 2(1 − aφ_x))"; // has a comma: quoted in CSV
+  const trow = (parameter: string, over: Record<string, unknown>) => ({
+    parameter,
+    rank: 1,
+    base_parameter_value: 1,
+    low_parameter_value: 0.75,
+    high_parameter_value: 1.25,
+    low: 1,
+    high: 2,
+    swing: 1,
+    tied: false,
+    note: null,
+    low_reason: null,
+    high_reason: null,
+    ...over,
+  });
+  const make = (exact: (number | null)[] | null) =>
+    ({
+      model: { id: "economy.nk3.sensitivity" },
+      metadata,
+      outcome: "asymptotic_half_life",
+      outcome_label: "Asymptotic half-life",
+      outcome_unit: "periods",
+      delta: 0.25,
+      sweep_parameter: "kappa",
+      lower: 0.5,
+      upper: 2.5,
+      tornado: [
+        trow("phi_x", {
+          rank: 1,
+          base_parameter_value: 0.15,
+          low_parameter_value: 0.1125,
+          high_parameter_value: 0.1875,
+          low: null,
+          high: 4.75,
+          swing: null,
+          low_reason: UNSTABLE,
+          high_reason: "HIGH",
+          note: "NOTE wins",
+        }),
+        trow("kappa", {
+          rank: 2,
+          tied: true,
+          base_parameter_value: 0.45,
+          low_parameter_value: 0.3375,
+          high_parameter_value: 0.5625,
+          low: 5.25,
+          high: 3.75,
+          swing: 1.5,
+        }),
+        trow("phi_pi", {
+          rank: 3,
+          tied: true,
+          base_parameter_value: 0.65,
+          low_parameter_value: 0.4875,
+          high_parameter_value: 0.8125,
+          low: 3,
+          high: 4.5,
+          swing: 1.5,
+          high_reason: "only the high reason",
+        }),
+        trow("a", {
+          rank: 4,
+          base_parameter_value: 4.5,
+          low_parameter_value: 3.375,
+          high_parameter_value: 5,
+          low: 4,
+          high: null,
+          swing: null,
+          low_reason: "only the low reason",
+          high_reason: "high reason loses",
+        }),
+        trow("beta", {
+          rank: 5,
+          base_parameter_value: 2.2,
+          low_parameter_value: 1.65,
+          high_parameter_value: 2.75,
+          low: 4.5,
+          high: 4.5,
+          swing: 0,
+        }),
+      ],
+      sweep: {
+        values: [0.5, 1, 1.5, 2, 2.5],
+        outcome: [5.5, 2.25, 3.5, null, null],
+        reasons: [null, null, null, UNSTABLE, UNSTABLE],
+        exact,
+      },
+    }) as unknown as SensitivityResponse;
+
+  const lines = (t: Parameters<typeof toCsv>[0]) => toCsv(t).split("\r\n");
+
+  it("two tables, the tornado and the sweep, labelled with δ and the range", () => {
+    const tables = exportTables(make([5.5625, 2.1875, 3.4375, null, null]));
+    expect(tables.map((t) => t.name)).toEqual(["tornado", "sweep"]);
+    expect(tables[0]!.label).toBe(
+      "Tornado of Asymptotic half-life: each parameter at (1 ± 0.25) × base",
+    );
+    expect(tables[1]!.label).toBe("Sweep of kappa from 0.5 to 2.5");
+  });
+
+  it("the tornado: one row per parameter in the sent order, null cells empty, the note falling back to the reasons", () => {
+    const l = lines(exportTables(make(null))[0]!);
+    expect(l[0]).toBe(
+      "parameter,rank,base_parameter_value,low_parameter_value,high_parameter_value," +
+        "low asymptotic_half_life (periods),high asymptotic_half_life (periods),swing,tied,note",
+    );
+    expect(l.slice(1)).toEqual([
+      // low and swing null: empty cells; the note is the row's own note, not either reason.
+      "phi_x,1,0.15,0.1125,0.1875,,4.75,,no,NOTE wins",
+      "kappa,2,0.45,0.3375,0.5625,5.25,3.75,1.5,yes,",
+      "phi_pi,3,0.65,0.4875,0.8125,3,4.5,1.5,yes,only the high reason",
+      // high and swing null: the low reason wins over the high one.
+      "a,4,4.5,3.375,5,4,,,no,only the low reason",
+      "beta,5,2.2,1.65,2.75,4.5,4.5,0,no,",
+      "", // the trailing line break
+    ]);
+  });
+
+  it("the sweep with a closed form: the exact column sits between the computed one and the reason, gaps are empty", () => {
+    const l = lines(exportTables(make([5.5625, 2.1875, 3.4375, 7, null]))[1]!);
+    expect(l[0]).toBe(
+      "kappa,computed asymptotic_half_life (periods),exact asymptotic_half_life (periods),reason",
+    );
+    // The closed form's own null is an empty cell; the unstable points' reasons contain a comma,
+    // so they are quoted (RFC 4180).
+    expect(l.slice(1)).toEqual([
+      "0.5,5.5,5.5625,",
+      "1,2.25,2.1875,",
+      "1.5,3.5,3.4375,",
+      '2,,7,"unstable: κaφ_π must lie in (0, 2(1 − aφ_x))"',
+      '2.5,,,"unstable: κaφ_π must lie in (0, 2(1 − aφ_x))"',
+      "",
+    ]);
+  });
+
+  it("the sweep without a closed form has no exact column at all", () => {
+    const l = lines(exportTables(make(null))[1]!);
+    expect(l[0]).toBe("kappa,computed asymptotic_half_life (periods),reason");
+    expect(l[0]).not.toMatch(/exact/);
+    expect(l[1]).toBe("0.5,5.5,");
+    expect(l[4]).toBe('2,,"unstable: κaφ_π must lie in (0, 2(1 − aφ_x))"');
+  });
+});
+
+describe("exportTables: collisions on a line (roadmap 4.1, slice 3)", () => {
+  // The inelastic pair of docs/plans/ROADMAP_4_1_PLAN.md R1, worked by hand: m1 = 2, v1 = 3,
+  // m2 = 1, v2 = -1, e = 0.5, gap 3 m, so t = 3/4 s, v' = (1, 3), impulse on block 1 =
+  // 2 (1 - 3) = -4 N s, dKE = -1/2 (2/3)(1 - 0.25)(16) = -4 J, total momentum 5 kg m/s.
+  // Positions: block 1 at 3t until 0.75 (2.25) and then 2.25 + 1 (t - 0.75) (5.5 at t = 4);
+  // block 2 at 4 - t (3.25) and then 3.25 + 3 (t - 0.75) (13 at t = 4). The units map is copied
+  // by hand from UNITS in backend/src/simforge/physics/collisions/model.py.
+  const UNITS = {
+    mass: "kg",
+    width: "m",
+    position: "m",
+    velocity: "m/s",
+    time: "s",
+    impulse: "N s",
+    momentum: "kg m/s",
+    energy: "J",
+  };
+  const make = (units: Record<string, string> = UNITS) =>
+    ({
+      model: { id: "physics.collisions.line" },
+      metadata,
+      units,
+      blocks: [{}, {}],
+      events_total: 1,
+      events: [
+        {
+          t: 0.75,
+          kind: "pair",
+          i: 0,
+          impulse: -4,
+          dke: -4,
+          v_after: [1, 3],
+          momentum: 5,
+          simultaneous: false,
+        },
+      ],
+      samples: {
+        t: [0, 0.75, 4],
+        x: [
+          [0, 2.25, 5.5],
+          [4, 3.25, 13],
+        ],
+        v: [
+          [3, 1, 1],
+          [-1, 3, 3],
+        ],
+      },
+    }) as unknown as LineResponse;
+  const lines = (csv: string) => csv.split("\r\n");
+
+  it("two tables: the events, then the exact samples", () => {
+    expect(exportTables(make()).map((t) => t.name)).toEqual(["events", "samples"]);
+  });
+
+  it("the events table: one row per event, a velocity column per block, units from the map", () => {
+    const l = lines(toCsv(exportTables(make())[0]!));
+    expect(l[0]).toBe(
+      "t [s],kind,block,impulse [N s],dKE [J],v1_after [m/s],v2_after [m/s]," +
+        "momentum [kg m/s],simultaneous",
+    );
+    // Block is the 1-based number of the left block; numbers keep their sign, a boolean is a word.
+    expect(l[1]).toBe("0.75,pair,1,-4,-4,1,3,5,no");
+    expect(l.slice(2)).toEqual([""]);
+  });
+
+  it("the samples table: t, then a position column and a velocity column per block", () => {
+    const l = lines(toCsv(exportTables(make())[1]!));
+    expect(l[0]).toBe("t [s],x1 [m],x2 [m],v1 [m/s],v2 [m/s]");
+    expect(l.slice(1)).toEqual(["0,0,4,3,-1", "0.75,2.25,3.25,1,3", "4,5.5,13,1,3", ""]);
+  });
+
+  it("takes the unit of each column from the response's units map, not from a fixed list", () => {
+    const l = lines(
+      toCsv(exportTables(make({ ...UNITS, energy: "kJ", position: "km" }))[0]!),
+    ).concat(lines(toCsv(exportTables(make({ ...UNITS, energy: "kJ", position: "km" }))[1]!)));
+    expect(l[0]).toContain("dKE [kJ]");
+    expect(l.find((x) => x.startsWith("t [s],x1"))).toBe("t [s],x1 [km],x2 [km],v1 [m/s],v2 [m/s]");
+  });
+
+  it("has a column per block: three blocks give three velocities after, positions and velocities", () => {
+    const r = make() as unknown as {
+      blocks: object[];
+      events: { v_after: number[] }[];
+      samples: { x: number[][]; v: number[][] };
+    };
+    r.blocks = [{}, {}, {}];
+    r.events[0]!.v_after = [1, 3, 3];
+    r.samples.x.push([8, 8, 8]);
+    r.samples.v.push([0, 0, 0]);
+    const [events, samples] = exportTables(r as unknown as LineResponse);
+    expect(lines(toCsv(events!))[0]!.split(",")).toHaveLength(10); // t, kind, block, impulse, dKE, 3 v, p, flag
+    expect(lines(toCsv(samples!))[0]).toBe("t [s],x1 [m],x2 [m],x3 [m],v1 [m/s],v2 [m/s],v3 [m/s]");
+    expect(lines(toCsv(samples!))[1]).toBe("0,0,4,8,3,-1,0");
+  });
+});
+
+describe("exportTables: discs in a box (roadmap 4.2, slice 3)", () => {
+  // Two discs of mass 1 and radius 0.5 in a box 5 m wide (the height does not matter here), on
+  // the line y = 2, worked by hand. Disc 1 starts at x = 1 with v = 2, disc 2 at x = 3 at rest:
+  // the centres are 1 m apart (sigma = 0.5 + 0.5) when 3 - (1 + 2t) = 1, so t = 0.5 s. Equal
+  // masses, e = 1, head on: the velocities are exchanged, v' = (0, 2), impulse on disc 1 =
+  // 1 (0 - 2) = -2 N s along x, dKE = 0, total momentum (2, 0) kg m/s. Disc 2 then travels from
+  // x = 3 at 2 m/s and its right edge meets the wall x = 5 when its centre is at 4.5, that is at
+  // t = 0.5 + (4.5 - 3) / 2 = 1.25 s: e_w = 1 reverses v2 to -2, so the impulse on disc 2 is
+  // 1 (-2 - 2) = -4 N s, dKE = 0 and P = (0 + (-2), 0) = (-2, 0). The units map is copied by hand
+  // from UNITS in backend/src/simforge/physics/collisions/discs_model.py.
+  const UNITS = {
+    mass: "kg",
+    radius: "m",
+    position: "m",
+    velocity: "m/s",
+    time: "s",
+    impulse: "N s",
+    momentum: "kg m/s",
+    angular_momentum: "kg m²/s",
+    energy: "J",
+  };
+  const make = (units: Record<string, string> = UNITS) =>
+    ({
+      model: { id: "physics.collisions.discs" },
+      metadata,
+      units,
+      discs: [{}, {}],
+      events_total: 2,
+      events: [
+        {
+          t: 0.5,
+          kind: "pair",
+          i: 0,
+          j: 1,
+          impulse: [-2, 0],
+          dke: 0,
+          v_after: [
+            [0, 0],
+            [2, 0],
+          ],
+          momentum: [2, 0],
+          simultaneous: false,
+        },
+        {
+          t: 1.25,
+          kind: "right",
+          i: 1,
+          j: null,
+          impulse: [-4, 0],
+          dke: 0,
+          v_after: [
+            [0, 0],
+            [-2, 0],
+          ],
+          momentum: [-2, 0],
+          simultaneous: false,
+        },
+      ],
+      samples: {
+        t: [0, 0.5, 1.25],
+        x: [
+          [1, 2, 2],
+          [3, 3, 4.5],
+        ],
+        y: [
+          [2, 2, 2],
+          [2, 2, 2],
+        ],
+        vx: [
+          [2, 0, 0],
+          [0, 2, -2],
+        ],
+        vy: [
+          [0, 0, 0],
+          [0, 0, 0],
+        ],
+      },
+    }) as unknown as DiscsResponse;
+  const lines = (csv: string) => csv.split("\r\n");
+
+  it("two tables: the events, then the exact samples", () => {
+    expect(exportTables(make()).map((t) => t.name)).toEqual(["events", "samples"]);
+  });
+
+  it("the events table: a row per event, a vector in two columns, units from the map", () => {
+    const l = lines(toCsv(exportTables(make())[0]!));
+    expect(l[0]).toBe(
+      "t [s],kind,disc_i,disc_j,impulse_x [N s],impulse_y [N s],dKE [J],vx1_after [m/s]," +
+        "vy1_after [m/s],vx2_after [m/s],vy2_after [m/s],px [kg m/s],py [kg m/s],simultaneous",
+    );
+    // Discs are numbered from 1; a wall event has no second disc (an empty cell); a boolean is a word.
+    expect(l[1]).toBe("0.5,pair,1,2,-2,0,0,0,0,2,0,2,0,no");
+    expect(l[2]).toBe("1.25,right,2,,-4,0,0,0,0,-2,0,-2,0,no");
+    expect(l.slice(3)).toEqual([""]);
+  });
+
+  it("writes 'yes' for an event at the same instant as the one before", () => {
+    const r = make();
+    r.events[1]!.simultaneous = true;
+    expect(lines(toCsv(exportTables(r)[0]!))[2]!.endsWith(",yes")).toBe(true);
+  });
+
+  it("the samples table: t, then x and y per disc, then vx and vy per disc", () => {
+    const l = lines(toCsv(exportTables(make())[1]!));
+    expect(l[0]).toBe("t [s],x1 [m],y1 [m],x2 [m],y2 [m],vx1 [m/s],vy1 [m/s],vx2 [m/s],vy2 [m/s]");
+    expect(l.slice(1)).toEqual([
+      "0,1,2,3,2,2,0,0,0",
+      "0.5,2,2,3,2,0,0,2,0",
+      "1.25,2,2,4.5,2,0,0,-2,0",
+      "",
+    ]);
+  });
+
+  it("takes the unit of each column from the response's units map, not from a fixed list", () => {
+    const units = { ...UNITS, energy: "kJ", position: "km" };
+    const [events, samples] = exportTables(make(units));
+    expect(lines(toCsv(events!))[0]).toContain("dKE [kJ]");
+    expect(lines(toCsv(samples!))[0]).toContain("x1 [km],y1 [km]");
+  });
+
+  it("has a column per disc: three discs give three pairs of velocity columns", () => {
+    const r = make();
+    r.discs.push({} as DiscsResponse["discs"][number]);
+    r.events[0]!.v_after.push([0, 0]);
+    r.events[1]!.v_after.push([0, 0]);
+    r.samples.x.push([8, 8, 8]);
+    r.samples.y.push([1, 1, 1]);
+    r.samples.vx.push([0, 0, 0]);
+    r.samples.vy.push([0, 0, 0]);
+    const [events, samples] = exportTables(r);
+    // t, kind, disc_i, disc_j, 2 impulse, dKE, 6 velocities after, 2 momentum, flag
+    expect(lines(toCsv(events!))[0]!.split(",")).toHaveLength(4 + 2 + 1 + 6 + 2 + 1);
+    expect(lines(toCsv(samples!))[0]!.split(",")).toHaveLength(1 + 6 + 6);
+    expect(lines(toCsv(samples!))[1]).toBe("0,1,2,3,2,8,1,2,0,0,0,0,0");
   });
 });

@@ -460,6 +460,47 @@
         "title": "Assumption",
         "type": "object"
       },
+      "Block": {
+        "additionalProperties": false,
+        "properties": {
+          "mass": {
+            "description": "Mass m in kg.",
+            "maximum": 1000000.0,
+            "minimum": 0.01,
+            "title": "Mass",
+            "type": "number"
+          },
+          "v0": {
+            "description": "Velocity at t = 0, in m/s (+ is to the right).",
+            "maximum": 10000.0,
+            "minimum": -10000.0,
+            "title": "V0",
+            "type": "number"
+          },
+          "width": {
+            "description": "Width w in m.",
+            "maximum": 1000.0,
+            "minimum": 0.001,
+            "title": "Width",
+            "type": "number"
+          },
+          "x0": {
+            "description": "Position of the left edge at t = 0, in m.",
+            "maximum": 1000000.0,
+            "minimum": -1000000.0,
+            "title": "X0",
+            "type": "number"
+          }
+        },
+        "required": [
+          "mass",
+          "width",
+          "x0",
+          "v0"
+        ],
+        "title": "Block",
+        "type": "object"
+      },
       "CategoricalSummary": {
         "additionalProperties": false,
         "properties": {
@@ -851,6 +892,494 @@
         "title": "DateSummary",
         "type": "object"
       },
+      "Disc": {
+        "additionalProperties": false,
+        "properties": {
+          "mass": {
+            "description": "Mass m in kg.",
+            "maximum": 1000000.0,
+            "minimum": 0.01,
+            "title": "Mass",
+            "type": "number"
+          },
+          "radius": {
+            "description": "Radius R in m.",
+            "maximum": 1000.0,
+            "minimum": 0.001,
+            "title": "Radius",
+            "type": "number"
+          },
+          "vx0": {
+            "description": "Velocity x-component at t = 0, in m/s.",
+            "maximum": 10000.0,
+            "minimum": -10000.0,
+            "title": "Vx0",
+            "type": "number"
+          },
+          "vy0": {
+            "description": "Velocity y-component at t = 0, in m/s.",
+            "maximum": 10000.0,
+            "minimum": -10000.0,
+            "title": "Vy0",
+            "type": "number"
+          },
+          "x0": {
+            "description": "Centre x at t = 0, in m.",
+            "maximum": 1000000.0,
+            "minimum": 0.0,
+            "title": "X0",
+            "type": "number"
+          },
+          "y0": {
+            "description": "Centre y at t = 0, in m.",
+            "maximum": 1000000.0,
+            "minimum": 0.0,
+            "title": "Y0",
+            "type": "number"
+          }
+        },
+        "required": [
+          "mass",
+          "radius",
+          "x0",
+          "y0",
+          "vx0",
+          "vy0"
+        ],
+        "title": "Disc",
+        "type": "object"
+      },
+      "DiscEventRow": {
+        "additionalProperties": false,
+        "properties": {
+          "dke": {
+            "description": "Change in kinetic energy from the event's formula, in J (\u2264 0).",
+            "title": "Dke",
+            "type": "number"
+          },
+          "i": {
+            "description": "The first disc of a pair, or the disc at the wall (from 0).",
+            "title": "I",
+            "type": "integer"
+          },
+          "impulse": {
+            "description": "Impulse vector on disc i, [x, y] in N s.",
+            "items": {
+              "type": "number"
+            },
+            "title": "Impulse",
+            "type": "array"
+          },
+          "j": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The second disc of a pair; null at a wall.",
+            "title": "J"
+          },
+          "kind": {
+            "enum": [
+              "pair",
+              "left",
+              "right",
+              "bottom",
+              "top"
+            ],
+            "title": "Kind",
+            "type": "string"
+          },
+          "momentum": {
+            "description": "Total momentum [px, py] after the event, in kg m/s.",
+            "items": {
+              "type": "number"
+            },
+            "title": "Momentum",
+            "type": "array"
+          },
+          "simultaneous": {
+            "title": "Simultaneous",
+            "type": "boolean"
+          },
+          "t": {
+            "title": "T",
+            "type": "number"
+          },
+          "v_after": {
+            "description": "Velocities [vx, vy] after the event, in m/s.",
+            "items": {
+              "items": {
+                "type": "number"
+              },
+              "type": "array"
+            },
+            "title": "V After",
+            "type": "array"
+          }
+        },
+        "required": [
+          "t",
+          "kind",
+          "i",
+          "j",
+          "impulse",
+          "dke",
+          "v_after",
+          "momentum",
+          "simultaneous"
+        ],
+        "title": "DiscEventRow",
+        "type": "object"
+      },
+      "DiscSamples": {
+        "additionalProperties": false,
+        "properties": {
+          "t": {
+            "items": {
+              "type": "number"
+            },
+            "title": "T",
+            "type": "array"
+          },
+          "vx": {
+            "description": "Velocity x, just after any event at that time.",
+            "items": {
+              "items": {
+                "type": "number"
+              },
+              "type": "array"
+            },
+            "title": "Vx",
+            "type": "array"
+          },
+          "vy": {
+            "description": "Velocity y, just after any event at that time.",
+            "items": {
+              "items": {
+                "type": "number"
+              },
+              "type": "array"
+            },
+            "title": "Vy",
+            "type": "array"
+          },
+          "x": {
+            "description": "Centre x, one list per disc (exact samples).",
+            "items": {
+              "items": {
+                "type": "number"
+              },
+              "type": "array"
+            },
+            "title": "X",
+            "type": "array"
+          },
+          "y": {
+            "description": "Centre y, one list per disc (exact samples).",
+            "items": {
+              "items": {
+                "type": "number"
+              },
+              "type": "array"
+            },
+            "title": "Y",
+            "type": "array"
+          }
+        },
+        "required": [
+          "t",
+          "x",
+          "y",
+          "vx",
+          "vy"
+        ],
+        "title": "DiscSamples",
+        "type": "object"
+      },
+      "DiscsRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "box_height": {
+            "default": 5.0,
+            "description": "L_y in m.",
+            "exclusiveMinimum": 0.0,
+            "maximum": 1000000.0,
+            "title": "Box Height",
+            "type": "number"
+          },
+          "box_width": {
+            "default": 8.0,
+            "description": "L_x in m.",
+            "exclusiveMinimum": 0.0,
+            "maximum": 1000000.0,
+            "title": "Box Width",
+            "type": "number"
+          },
+          "discs": {
+            "description": "1-8 discs, inside the box and not touching.",
+            "items": {
+              "$ref": "#/components/schemas/Disc"
+            },
+            "maxItems": 8,
+            "minItems": 1,
+            "title": "Discs",
+            "type": "array"
+          },
+          "duration": {
+            "default": 4.0,
+            "description": "Run length T in s.",
+            "exclusiveMinimum": 0.0,
+            "maximum": 1000000.0,
+            "title": "Duration",
+            "type": "number"
+          },
+          "max_events": {
+            "default": 1000,
+            "description": "The run stops at this many.",
+            "maximum": 20000.0,
+            "minimum": 1.0,
+            "title": "Max Events",
+            "type": "integer"
+          },
+          "n_samples": {
+            "default": 401,
+            "description": "Evenly spaced sample times.",
+            "maximum": 2001.0,
+            "minimum": 2.0,
+            "title": "N Samples",
+            "type": "integer"
+          },
+          "restitution": {
+            "default": 1.0,
+            "description": "e between discs: 1 elastic; at least 0.01 (e = 0 is the line view's).",
+            "maximum": 1.0,
+            "minimum": 0.01,
+            "title": "Restitution",
+            "type": "number"
+          },
+          "save_experiment": {
+            "default": true,
+            "title": "Save Experiment",
+            "type": "boolean"
+          },
+          "wall_restitution": {
+            "default": 1.0,
+            "description": "e at the walls.",
+            "maximum": 1.0,
+            "minimum": 0.0,
+            "title": "Wall Restitution",
+            "type": "number"
+          }
+        },
+        "title": "DiscsRequest",
+        "type": "object"
+      },
+      "DiscsResponse": {
+        "additionalProperties": false,
+        "properties": {
+          "angular_momentum0": {
+            "description": "\u03a3 m r \u00d7 v about the box's centre at t = 0.",
+            "title": "Angular Momentum0",
+            "type": "number"
+          },
+          "assumptions": {
+            "items": {
+              "$ref": "#/components/schemas/Assumption"
+            },
+            "title": "Assumptions",
+            "type": "array"
+          },
+          "box_height": {
+            "title": "Box Height",
+            "type": "number"
+          },
+          "box_width": {
+            "title": "Box Width",
+            "type": "number"
+          },
+          "checks": {
+            "items": {
+              "$ref": "#/components/schemas/ValidationCheck"
+            },
+            "title": "Checks",
+            "type": "array"
+          },
+          "collapse_flag": {
+            "title": "Collapse Flag",
+            "type": "boolean"
+          },
+          "discs": {
+            "items": {
+              "$ref": "#/components/schemas/Disc"
+            },
+            "title": "Discs",
+            "type": "array"
+          },
+          "dke_total": {
+            "title": "Dke Total",
+            "type": "number"
+          },
+          "duration": {
+            "title": "Duration",
+            "type": "number"
+          },
+          "events": {
+            "description": "The first rows of the event table.",
+            "items": {
+              "$ref": "#/components/schemas/DiscEventRow"
+            },
+            "title": "Events",
+            "type": "array"
+          },
+          "events_total": {
+            "title": "Events Total",
+            "type": "integer"
+          },
+          "frames_skip_collisions": {
+            "title": "Frames Skip Collisions",
+            "type": "boolean"
+          },
+          "ke0": {
+            "title": "Ke0",
+            "type": "number"
+          },
+          "ke_end": {
+            "title": "Ke End",
+            "type": "number"
+          },
+          "max_events": {
+            "title": "Max Events",
+            "type": "integer"
+          },
+          "metadata": {
+            "$ref": "#/components/schemas/RunMetadata"
+          },
+          "model": {
+            "$ref": "#/components/schemas/ModelInfo"
+          },
+          "n_samples": {
+            "title": "N Samples",
+            "type": "integer"
+          },
+          "notes": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Notes",
+            "type": "array"
+          },
+          "p0": {
+            "items": {
+              "type": "number"
+            },
+            "title": "P0",
+            "type": "array"
+          },
+          "p_end": {
+            "items": {
+              "type": "number"
+            },
+            "title": "P End",
+            "type": "array"
+          },
+          "restitution": {
+            "title": "Restitution",
+            "type": "number"
+          },
+          "samples": {
+            "$ref": "#/components/schemas/DiscSamples"
+          },
+          "simultaneous_events": {
+            "title": "Simultaneous Events",
+            "type": "integer"
+          },
+          "stopped_reason": {
+            "enum": [
+              "duration",
+              "event_cap",
+              "no_more_events"
+            ],
+            "title": "Stopped Reason",
+            "type": "string"
+          },
+          "t_end": {
+            "title": "T End",
+            "type": "number"
+          },
+          "units": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "title": "Units",
+            "type": "object"
+          },
+          "v_end": {
+            "description": "Velocities after the last event, in m/s.",
+            "items": {
+              "items": {
+                "type": "number"
+              },
+              "type": "array"
+            },
+            "title": "V End",
+            "type": "array"
+          },
+          "wall_events": {
+            "title": "Wall Events",
+            "type": "integer"
+          },
+          "wall_impulse_total": {
+            "items": {
+              "type": "number"
+            },
+            "title": "Wall Impulse Total",
+            "type": "array"
+          },
+          "wall_restitution": {
+            "title": "Wall Restitution",
+            "type": "number"
+          }
+        },
+        "required": [
+          "model",
+          "discs",
+          "box_width",
+          "box_height",
+          "restitution",
+          "wall_restitution",
+          "duration",
+          "max_events",
+          "n_samples",
+          "units",
+          "assumptions",
+          "events",
+          "events_total",
+          "wall_events",
+          "simultaneous_events",
+          "stopped_reason",
+          "t_end",
+          "collapse_flag",
+          "frames_skip_collisions",
+          "samples",
+          "p0",
+          "p_end",
+          "v_end",
+          "ke0",
+          "ke_end",
+          "angular_momentum0",
+          "wall_impulse_total",
+          "dke_total",
+          "checks",
+          "notes",
+          "metadata"
+        ],
+        "title": "DiscsResponse",
+        "type": "object"
+      },
       "DuplicateSummary": {
         "additionalProperties": false,
         "properties": {
@@ -1019,6 +1548,67 @@
           "relative"
         ],
         "title": "ErrorMetric",
+        "type": "object"
+      },
+      "EventRow": {
+        "additionalProperties": false,
+        "properties": {
+          "dke": {
+            "description": "Change in kinetic energy from the event's formula, in J (\u2264 0).",
+            "title": "Dke",
+            "type": "number"
+          },
+          "i": {
+            "description": "The left block of a pair, or the block at the wall (from 0).",
+            "title": "I",
+            "type": "integer"
+          },
+          "impulse": {
+            "description": "Signed impulse on block i, in N s (+ is to the right); when a stuck group comes to rest at a wall, the wall's impulse on the whole group.",
+            "title": "Impulse",
+            "type": "number"
+          },
+          "kind": {
+            "enum": [
+              "pair",
+              "left_wall",
+              "right_wall"
+            ],
+            "title": "Kind",
+            "type": "string"
+          },
+          "momentum": {
+            "description": "Total momentum after the event, in kg m/s.",
+            "title": "Momentum",
+            "type": "number"
+          },
+          "simultaneous": {
+            "title": "Simultaneous",
+            "type": "boolean"
+          },
+          "t": {
+            "title": "T",
+            "type": "number"
+          },
+          "v_after": {
+            "items": {
+              "type": "number"
+            },
+            "title": "V After",
+            "type": "array"
+          }
+        },
+        "required": [
+          "t",
+          "kind",
+          "i",
+          "impulse",
+          "dke",
+          "v_after",
+          "momentum",
+          "simultaneous"
+        ],
+        "title": "EventRow",
         "type": "object"
       },
       "EventRun": {
@@ -1225,6 +1815,103 @@
         "title": "Example",
         "type": "object"
       },
+      "Extreme": {
+        "additionalProperties": false,
+        "properties": {
+          "at": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Parameter value of the extreme (refined or grid).",
+            "title": "At"
+          },
+          "grid_index": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Grid Index"
+          },
+          "reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Why the grid point was kept, if it was.",
+            "title": "Reason"
+          },
+          "refined": {
+            "title": "Refined",
+            "type": "boolean"
+          },
+          "value": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Value"
+          }
+        },
+        "required": [
+          "at",
+          "value",
+          "grid_index",
+          "refined",
+          "reason"
+        ],
+        "title": "Extreme",
+        "type": "object"
+      },
+      "ExtremeSummary": {
+        "additionalProperties": false,
+        "properties": {
+          "at": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "At"
+          },
+          "value": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Value"
+          }
+        },
+        "required": [
+          "at",
+          "value"
+        ],
+        "title": "ExtremeSummary",
+        "type": "object"
+      },
       "FieldComparison": {
         "additionalProperties": false,
         "properties": {
@@ -1302,6 +1989,54 @@
           "within_tolerance"
         ],
         "title": "FieldComparison",
+        "type": "object"
+      },
+      "FinalStats": {
+        "additionalProperties": false,
+        "properties": {
+          "coverage_90_count": {
+            "description": "Paths inside the exact 90 % band at period H.",
+            "title": "Coverage 90 Count",
+            "type": "integer"
+          },
+          "exact_sd": {
+            "description": "Exact sd at period H from \u03a3_t (float evaluation).",
+            "title": "Exact Sd",
+            "type": "number"
+          },
+          "mc_mean": {
+            "description": "Monte Carlo mean at period H (math.fsum).",
+            "title": "Mc Mean",
+            "type": "number"
+          },
+          "mc_q05": {
+            "title": "Mc Q05",
+            "type": "number"
+          },
+          "mc_q50": {
+            "title": "Mc Q50",
+            "type": "number"
+          },
+          "mc_q95": {
+            "title": "Mc Q95",
+            "type": "number"
+          },
+          "mc_sd": {
+            "description": "Monte Carlo standard deviation at period H (N - 1).",
+            "title": "Mc Sd",
+            "type": "number"
+          }
+        },
+        "required": [
+          "mc_mean",
+          "mc_sd",
+          "mc_q05",
+          "mc_q50",
+          "mc_q95",
+          "exact_sd",
+          "coverage_90_count"
+        ],
+        "title": "FinalStats",
         "type": "object"
       },
       "FitRule": {
@@ -1396,6 +2131,299 @@
           "counts"
         ],
         "title": "HistogramBins",
+        "type": "object"
+      },
+      "ImpulseRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "horizon": {
+            "default": 40,
+            "description": "Periods H; lags 0..H-1.",
+            "maximum": 400.0,
+            "minimum": 2.0,
+            "title": "Horizon",
+            "type": "integer"
+          },
+          "parameters": {
+            "$ref": "#/components/schemas/Nk3Parameters"
+          },
+          "persistence": {
+            "anyOf": [
+              {
+                "minimum": 0.0,
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "\u03c1 of a persistent preset (default 0.5; at most 0.9 for cost-push). Leave empty for one-off and permanent presets.",
+            "title": "Persistence"
+          },
+          "preset": {
+            "default": "demand.one_off",
+            "description": "A library preset '<kind>.<profile>' (11 ids; no permanent cost-push).",
+            "enum": [
+              "demand.one_off",
+              "demand.persistent",
+              "demand.permanent",
+              "fiscal.one_off",
+              "fiscal.persistent",
+              "fiscal.permanent",
+              "monetary.one_off",
+              "monetary.persistent",
+              "monetary.permanent",
+              "cost_push.one_off",
+              "cost_push.persistent"
+            ],
+            "title": "Preset",
+            "type": "string"
+          },
+          "save_experiment": {
+            "default": true,
+            "title": "Save Experiment",
+            "type": "boolean"
+          }
+        },
+        "title": "ImpulseRequest",
+        "type": "object"
+      },
+      "ImpulseResponse": {
+        "additionalProperties": false,
+        "properties": {
+          "assumptions": {
+            "items": {
+              "$ref": "#/components/schemas/Assumption"
+            },
+            "title": "Assumptions",
+            "type": "array"
+          },
+          "checks": {
+            "items": {
+              "$ref": "#/components/schemas/ValidationCheck"
+            },
+            "title": "Checks",
+            "type": "array"
+          },
+          "equations": {
+            "items": {
+              "$ref": "#/components/schemas/Equation"
+            },
+            "title": "Equations",
+            "type": "array"
+          },
+          "horizon": {
+            "title": "Horizon",
+            "type": "integer"
+          },
+          "illustrative_note": {
+            "title": "Illustrative Note",
+            "type": "string"
+          },
+          "inflation_gap": {
+            "items": {
+              "type": "number"
+            },
+            "title": "Inflation Gap",
+            "type": "array"
+          },
+          "lags": {
+            "items": {
+              "type": "integer"
+            },
+            "title": "Lags",
+            "type": "array"
+          },
+          "metadata": {
+            "$ref": "#/components/schemas/RunMetadata"
+          },
+          "method_note": {
+            "title": "Method Note",
+            "type": "string"
+          },
+          "model": {
+            "$ref": "#/components/schemas/ModelInfo"
+          },
+          "output_gap": {
+            "items": {
+              "type": "number"
+            },
+            "title": "Output Gap",
+            "type": "array"
+          },
+          "parameters": {
+            "$ref": "#/components/schemas/Nk3Parameters"
+          },
+          "persistence": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Persistence"
+          },
+          "preset": {
+            "enum": [
+              "demand.one_off",
+              "demand.persistent",
+              "demand.permanent",
+              "fiscal.one_off",
+              "fiscal.persistent",
+              "fiscal.permanent",
+              "monetary.one_off",
+              "monetary.persistent",
+              "monetary.permanent",
+              "cost_push.one_off",
+              "cost_push.persistent"
+            ],
+            "title": "Preset",
+            "type": "string"
+          },
+          "rate_gap": {
+            "items": {
+              "type": "number"
+            },
+            "title": "Rate Gap",
+            "type": "array"
+          },
+          "sacrifice_ratio_note": {
+            "title": "Sacrifice Ratio Note",
+            "type": "string"
+          },
+          "shock": {
+            "$ref": "#/components/schemas/Nk3Shock"
+          },
+          "summary": {
+            "$ref": "#/components/schemas/ImpulseSummary"
+          },
+          "unemployment_gap": {
+            "items": {
+              "type": "number"
+            },
+            "title": "Unemployment Gap",
+            "type": "array"
+          },
+          "units": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "title": "Units",
+            "type": "object"
+          }
+        },
+        "required": [
+          "model",
+          "parameters",
+          "preset",
+          "persistence",
+          "shock",
+          "horizon",
+          "units",
+          "assumptions",
+          "equations",
+          "lags",
+          "output_gap",
+          "inflation_gap",
+          "rate_gap",
+          "unemployment_gap",
+          "summary",
+          "sacrifice_ratio_note",
+          "checks",
+          "method_note",
+          "illustrative_note",
+          "metadata"
+        ],
+        "title": "ImpulseResponse",
+        "type": "object"
+      },
+      "ImpulseSummary": {
+        "additionalProperties": false,
+        "properties": {
+          "asymptotic_half_life": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "ln 2 / (-ln r), r = max(\u03c1(A), \u03c1_shock) (\u03c1(A) for a permanent shock): an asymptotic decay rate, a property of the parameters; null when r = 0, or when r rounds to 1 at the stability boundary (decay too slow to state).",
+            "title": "Asymptotic Half Life"
+          },
+          "inflation_gap": {
+            "$ref": "#/components/schemas/SeriesMetrics"
+          },
+          "output_gap": {
+            "$ref": "#/components/schemas/SeriesMetrics"
+          },
+          "rate_gap": {
+            "$ref": "#/components/schemas/SeriesMetrics"
+          },
+          "sacrifice_ratio": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "(-\u03a3_{(p,q]} x) / (\u03c0\u0303_p - \u03c0\u0303_q), output lost per point of inflation removed from its peak p to its trough q; null with a reason when no clear disinflation.",
+            "title": "Sacrifice Ratio"
+          },
+          "sacrifice_ratio_peak_lag": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Sacrifice Ratio Peak Lag"
+          },
+          "sacrifice_ratio_reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Sacrifice Ratio Reason"
+          },
+          "sacrifice_ratio_trough_lag": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Sacrifice Ratio Trough Lag"
+          },
+          "unemployment_gap": {
+            "$ref": "#/components/schemas/SeriesMetrics"
+          }
+        },
+        "required": [
+          "output_gap",
+          "inflation_gap",
+          "rate_gap",
+          "unemployment_gap",
+          "asymptotic_half_life",
+          "sacrifice_ratio",
+          "sacrifice_ratio_peak_lag",
+          "sacrifice_ratio_trough_lag",
+          "sacrifice_ratio_reason"
+        ],
+        "title": "ImpulseSummary",
         "type": "object"
       },
       "IntegratorRun": {
@@ -1728,6 +2756,294 @@
           "text"
         ],
         "title": "KindCounts",
+        "type": "object"
+      },
+      "LineRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "blocks": {
+            "description": "1-4 blocks, ordered left to right, not touching.",
+            "items": {
+              "$ref": "#/components/schemas/Block"
+            },
+            "maxItems": 4,
+            "minItems": 1,
+            "title": "Blocks",
+            "type": "array"
+          },
+          "duration": {
+            "default": 10.0,
+            "description": "Run length T in s.",
+            "exclusiveMinimum": 0.0,
+            "maximum": 1000000.0,
+            "title": "Duration",
+            "type": "number"
+          },
+          "left_wall": {
+            "anyOf": [
+              {
+                "maximum": 1000000.0,
+                "minimum": -1000000.0,
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Position of a wall on the left, in m.",
+            "title": "Left Wall"
+          },
+          "max_events": {
+            "default": 1000,
+            "description": "The run stops at this many.",
+            "maximum": 50000.0,
+            "minimum": 1.0,
+            "title": "Max Events",
+            "type": "integer"
+          },
+          "n_samples": {
+            "default": 401,
+            "description": "Evenly spaced sample times.",
+            "maximum": 2001.0,
+            "minimum": 2.0,
+            "title": "N Samples",
+            "type": "integer"
+          },
+          "restitution": {
+            "default": 1.0,
+            "description": "e between blocks: 1 elastic, 0 they stick.",
+            "maximum": 1.0,
+            "minimum": 0.0,
+            "title": "Restitution",
+            "type": "number"
+          },
+          "right_wall": {
+            "anyOf": [
+              {
+                "maximum": 1000000.0,
+                "minimum": -1000000.0,
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Position of a wall on the right, in m.",
+            "title": "Right Wall"
+          },
+          "save_experiment": {
+            "default": true,
+            "title": "Save Experiment",
+            "type": "boolean"
+          },
+          "wall_restitution": {
+            "default": 1.0,
+            "description": "e at the walls.",
+            "maximum": 1.0,
+            "minimum": 0.0,
+            "title": "Wall Restitution",
+            "type": "number"
+          }
+        },
+        "title": "LineRequest",
+        "type": "object"
+      },
+      "LineResponse": {
+        "additionalProperties": false,
+        "properties": {
+          "assumptions": {
+            "items": {
+              "$ref": "#/components/schemas/Assumption"
+            },
+            "title": "Assumptions",
+            "type": "array"
+          },
+          "blocks": {
+            "items": {
+              "$ref": "#/components/schemas/Block"
+            },
+            "title": "Blocks",
+            "type": "array"
+          },
+          "checks": {
+            "items": {
+              "$ref": "#/components/schemas/ValidationCheck"
+            },
+            "title": "Checks",
+            "type": "array"
+          },
+          "collapse_flag": {
+            "title": "Collapse Flag",
+            "type": "boolean"
+          },
+          "dke_total": {
+            "title": "Dke Total",
+            "type": "number"
+          },
+          "duration": {
+            "title": "Duration",
+            "type": "number"
+          },
+          "events": {
+            "description": "The first rows of the event table.",
+            "items": {
+              "$ref": "#/components/schemas/EventRow"
+            },
+            "title": "Events",
+            "type": "array"
+          },
+          "events_total": {
+            "title": "Events Total",
+            "type": "integer"
+          },
+          "frames_skip_collisions": {
+            "title": "Frames Skip Collisions",
+            "type": "boolean"
+          },
+          "ke0": {
+            "title": "Ke0",
+            "type": "number"
+          },
+          "ke_end": {
+            "title": "Ke End",
+            "type": "number"
+          },
+          "left_wall": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Left Wall"
+          },
+          "max_events": {
+            "title": "Max Events",
+            "type": "integer"
+          },
+          "metadata": {
+            "$ref": "#/components/schemas/RunMetadata"
+          },
+          "model": {
+            "$ref": "#/components/schemas/ModelInfo"
+          },
+          "n_samples": {
+            "title": "N Samples",
+            "type": "integer"
+          },
+          "notes": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Notes",
+            "type": "array"
+          },
+          "p0": {
+            "title": "P0",
+            "type": "number"
+          },
+          "p_end": {
+            "title": "P End",
+            "type": "number"
+          },
+          "restitution": {
+            "title": "Restitution",
+            "type": "number"
+          },
+          "right_wall": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Right Wall"
+          },
+          "samples": {
+            "$ref": "#/components/schemas/Samples"
+          },
+          "simultaneous_events": {
+            "title": "Simultaneous Events",
+            "type": "integer"
+          },
+          "stopped_reason": {
+            "enum": [
+              "duration",
+              "event_cap",
+              "no_more_events"
+            ],
+            "title": "Stopped Reason",
+            "type": "string"
+          },
+          "t_end": {
+            "title": "T End",
+            "type": "number"
+          },
+          "units": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "title": "Units",
+            "type": "object"
+          },
+          "v_end": {
+            "description": "Velocities after the last event, in m/s.",
+            "items": {
+              "type": "number"
+            },
+            "title": "V End",
+            "type": "array"
+          },
+          "wall_events": {
+            "title": "Wall Events",
+            "type": "integer"
+          },
+          "wall_impulse_total": {
+            "title": "Wall Impulse Total",
+            "type": "number"
+          },
+          "wall_restitution": {
+            "title": "Wall Restitution",
+            "type": "number"
+          }
+        },
+        "required": [
+          "model",
+          "blocks",
+          "left_wall",
+          "right_wall",
+          "restitution",
+          "wall_restitution",
+          "duration",
+          "max_events",
+          "n_samples",
+          "units",
+          "assumptions",
+          "events",
+          "events_total",
+          "wall_events",
+          "simultaneous_events",
+          "stopped_reason",
+          "t_end",
+          "collapse_flag",
+          "frames_skip_collisions",
+          "samples",
+          "p0",
+          "p_end",
+          "v_end",
+          "ke0",
+          "ke_end",
+          "wall_impulse_total",
+          "dke_total",
+          "checks",
+          "notes",
+          "metadata"
+        ],
+        "title": "LineResponse",
         "type": "object"
       },
       "LoggedRun": {
@@ -2070,6 +3386,220 @@
           "description"
         ],
         "title": "ModelInfo",
+        "type": "object"
+      },
+      "MonteCarloRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "horizon": {
+            "default": 40,
+            "description": "Periods H.",
+            "maximum": 200.0,
+            "minimum": 2.0,
+            "title": "Horizon",
+            "type": "integer"
+          },
+          "n_paths": {
+            "default": 2000,
+            "description": "Paths N.",
+            "maximum": 20000.0,
+            "minimum": 100.0,
+            "title": "N Paths",
+            "type": "integer"
+          },
+          "parameters": {
+            "$ref": "#/components/schemas/Nk3Parameters"
+          },
+          "save_experiment": {
+            "default": true,
+            "title": "Save Experiment",
+            "type": "boolean"
+          },
+          "seed": {
+            "default": 12345,
+            "description": "Seed of PCG64(SeedSequence(seed)); the same seed gives the same paths.",
+            "maximum": 9007199254740991.0,
+            "minimum": 0.0,
+            "title": "Seed",
+            "type": "integer"
+          },
+          "shocks": {
+            "description": "1-4 random AR(1) shocks, each kind at most once.",
+            "items": {
+              "$ref": "#/components/schemas/RandomShockSpec"
+            },
+            "maxItems": 4,
+            "minItems": 1,
+            "title": "Shocks",
+            "type": "array"
+          }
+        },
+        "title": "MonteCarloRequest",
+        "type": "object"
+      },
+      "MonteCarloResponse": {
+        "additionalProperties": false,
+        "properties": {
+          "assumptions": {
+            "items": {
+              "$ref": "#/components/schemas/Assumption"
+            },
+            "title": "Assumptions",
+            "type": "array"
+          },
+          "checks": {
+            "items": {
+              "$ref": "#/components/schemas/ValidationCheck"
+            },
+            "title": "Checks",
+            "type": "array"
+          },
+          "draw_order": {
+            "title": "Draw Order",
+            "type": "string"
+          },
+          "equations": {
+            "items": {
+              "$ref": "#/components/schemas/Equation"
+            },
+            "title": "Equations",
+            "type": "array"
+          },
+          "generator": {
+            "title": "Generator",
+            "type": "string"
+          },
+          "horizon": {
+            "title": "Horizon",
+            "type": "integer"
+          },
+          "illustrative_note": {
+            "title": "Illustrative Note",
+            "type": "string"
+          },
+          "metadata": {
+            "$ref": "#/components/schemas/RunMetadata"
+          },
+          "method_note": {
+            "title": "Method Note",
+            "type": "string"
+          },
+          "model": {
+            "$ref": "#/components/schemas/ModelInfo"
+          },
+          "n_paths": {
+            "title": "N Paths",
+            "type": "integer"
+          },
+          "numpy_version": {
+            "title": "Numpy Version",
+            "type": "string"
+          },
+          "parameters": {
+            "$ref": "#/components/schemas/Nk3Parameters"
+          },
+          "periods": {
+            "items": {
+              "type": "integer"
+            },
+            "title": "Periods",
+            "type": "array"
+          },
+          "sample_paths": {
+            "additionalProperties": {
+              "items": {
+                "items": {
+                  "type": "number"
+                },
+                "type": "array"
+              },
+              "type": "array"
+            },
+            "title": "Sample Paths",
+            "type": "object"
+          },
+          "seed": {
+            "title": "Seed",
+            "type": "integer"
+          },
+          "series": {
+            "additionalProperties": {
+              "$ref": "#/components/schemas/SeriesBands"
+            },
+            "title": "Series",
+            "type": "object"
+          },
+          "shocks": {
+            "items": {
+              "$ref": "#/components/schemas/RandomShockSpec"
+            },
+            "title": "Shocks",
+            "type": "array"
+          },
+          "summary": {
+            "$ref": "#/components/schemas/MonteCarloSummary"
+          },
+          "units": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "title": "Units",
+            "type": "object"
+          }
+        },
+        "required": [
+          "model",
+          "parameters",
+          "shocks",
+          "horizon",
+          "n_paths",
+          "seed",
+          "generator",
+          "draw_order",
+          "numpy_version",
+          "periods",
+          "units",
+          "assumptions",
+          "equations",
+          "series",
+          "sample_paths",
+          "summary",
+          "checks",
+          "method_note",
+          "illustrative_note",
+          "metadata"
+        ],
+        "title": "MonteCarloResponse",
+        "type": "object"
+      },
+      "MonteCarloSummary": {
+        "additionalProperties": false,
+        "properties": {
+          "inflation_gap": {
+            "$ref": "#/components/schemas/FinalStats"
+          },
+          "n_paths": {
+            "title": "N Paths",
+            "type": "integer"
+          },
+          "output_gap": {
+            "$ref": "#/components/schemas/FinalStats"
+          },
+          "rate_gap": {
+            "$ref": "#/components/schemas/FinalStats"
+          },
+          "unemployment_gap": {
+            "$ref": "#/components/schemas/FinalStats"
+          }
+        },
+        "required": [
+          "output_gap",
+          "inflation_gap",
+          "rate_gap",
+          "unemployment_gap",
+          "n_paths"
+        ],
+        "title": "MonteCarloSummary",
         "type": "object"
       },
       "MultiplierParameters": {
@@ -2461,6 +3991,304 @@
         "title": "MultiplierSummary",
         "type": "object"
       },
+      "Nk3Parameters": {
+        "additionalProperties": false,
+        "properties": {
+          "a": {
+            "default": 1.0,
+            "description": "a: how strongly demand falls when the real rate rises (illustrative 1).",
+            "maximum": 5.0,
+            "minimum": 0.01,
+            "title": "A",
+            "type": "number"
+          },
+          "beta": {
+            "default": 2.0,
+            "description": "\u03b2: Okun coefficient, log points of output gap per percentage point of unemployment gap (2, a rule of thumb).",
+            "maximum": 10.0,
+            "minimum": 0.5,
+            "title": "Beta",
+            "type": "number"
+          },
+          "kappa": {
+            "default": 0.5,
+            "description": "\u03ba: Phillips-curve slope, the extra inflation per log point of output gap (illustrative 0.5).",
+            "maximum": 5.0,
+            "minimum": 0.01,
+            "title": "Kappa",
+            "type": "number"
+          },
+          "phi_pi": {
+            "default": 0.5,
+            "description": "\u03c6_\u03c0: real-rate response to the inflation gap (0.5, the real-rate form of Taylor's 1993 coefficient 1.5, from standard textbook accounts, not verified; borrowed, not calibrated).",
+            "maximum": 5.0,
+            "minimum": 0.01,
+            "title": "Phi Pi",
+            "type": "number"
+          },
+          "phi_x": {
+            "default": 0.5,
+            "description": "\u03c6_x: real-rate response to the output gap (0.5, Taylor's 1993 value as given in standard textbook accounts, not verified; borrowed, not calibrated).",
+            "maximum": 5.0,
+            "minimum": 0.0,
+            "title": "Phi X",
+            "type": "number"
+          }
+        },
+        "title": "Nk3Parameters",
+        "type": "object"
+      },
+      "Nk3Request": {
+        "additionalProperties": false,
+        "properties": {
+          "horizon": {
+            "default": 40,
+            "description": "Number of periods simulated (t = 0..H).",
+            "maximum": 400.0,
+            "minimum": 1.0,
+            "title": "Horizon",
+            "type": "integer"
+          },
+          "parameters": {
+            "$ref": "#/components/schemas/Nk3Parameters"
+          },
+          "save_experiment": {
+            "default": true,
+            "title": "Save Experiment",
+            "type": "boolean"
+          },
+          "shocks": {
+            "items": {
+              "$ref": "#/components/schemas/Nk3Shock"
+            },
+            "maxItems": 4,
+            "title": "Shocks",
+            "type": "array"
+          }
+        },
+        "title": "Nk3Request",
+        "type": "object"
+      },
+      "Nk3Response": {
+        "additionalProperties": false,
+        "properties": {
+          "assumptions": {
+            "items": {
+              "$ref": "#/components/schemas/Assumption"
+            },
+            "title": "Assumptions",
+            "type": "array"
+          },
+          "checks": {
+            "items": {
+              "$ref": "#/components/schemas/ValidationCheck"
+            },
+            "title": "Checks",
+            "type": "array"
+          },
+          "equations": {
+            "items": {
+              "$ref": "#/components/schemas/Equation"
+            },
+            "title": "Equations",
+            "type": "array"
+          },
+          "horizon": {
+            "title": "Horizon",
+            "type": "integer"
+          },
+          "illustrative_note": {
+            "title": "Illustrative Note",
+            "type": "string"
+          },
+          "inflation_gap": {
+            "description": "\u03c0\u0303_t from its own contracting recurrence (D6); the baseline is 0.",
+            "items": {
+              "type": "number"
+            },
+            "title": "Inflation Gap",
+            "type": "array"
+          },
+          "metadata": {
+            "$ref": "#/components/schemas/RunMetadata"
+          },
+          "method_note": {
+            "title": "Method Note",
+            "type": "string"
+          },
+          "model": {
+            "$ref": "#/components/schemas/ModelInfo"
+          },
+          "output_gap": {
+            "description": "x_t from its own second-order recurrence in shock increments (D6); the baseline is x = 0.",
+            "items": {
+              "type": "number"
+            },
+            "title": "Output Gap",
+            "type": "array"
+          },
+          "parameters": {
+            "$ref": "#/components/schemas/Nk3Parameters"
+          },
+          "periods": {
+            "items": {
+              "type": "integer"
+            },
+            "title": "Periods",
+            "type": "array"
+          },
+          "rate_gap": {
+            "description": "r\u0303_t = \u03c6_\u03c0\u00b7\u03c0\u0303_t + \u03c6_x\u00b7x_t + m_t (the rule, one evaluation); the baseline is 0.",
+            "items": {
+              "type": "number"
+            },
+            "title": "Rate Gap",
+            "type": "array"
+          },
+          "shocks": {
+            "items": {
+              "$ref": "#/components/schemas/Nk3Shock"
+            },
+            "title": "Shocks",
+            "type": "array"
+          },
+          "summary": {
+            "$ref": "#/components/schemas/Nk3Summary"
+          },
+          "unemployment_gap": {
+            "description": "\u0169_t = -x_t/\u03b2 (Okun, one division); the baseline is 0.",
+            "items": {
+              "type": "number"
+            },
+            "title": "Unemployment Gap",
+            "type": "array"
+          },
+          "units": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "title": "Units",
+            "type": "object"
+          }
+        },
+        "required": [
+          "model",
+          "parameters",
+          "shocks",
+          "horizon",
+          "units",
+          "assumptions",
+          "equations",
+          "periods",
+          "output_gap",
+          "inflation_gap",
+          "rate_gap",
+          "unemployment_gap",
+          "summary",
+          "checks",
+          "method_note",
+          "illustrative_note",
+          "metadata"
+        ],
+        "title": "Nk3Response",
+        "type": "object"
+      },
+      "Nk3Shock": {
+        "additionalProperties": false,
+        "properties": {
+          "kind": {
+            "enum": [
+              "demand",
+              "fiscal",
+              "monetary",
+              "cost_push"
+            ],
+            "title": "Kind",
+            "type": "string"
+          },
+          "profile": {
+            "$ref": "#/components/schemas/ShockProfile"
+          }
+        },
+        "required": [
+          "kind",
+          "profile"
+        ],
+        "title": "Nk3Shock",
+        "type": "object"
+      },
+      "Nk3Summary": {
+        "additionalProperties": false,
+        "properties": {
+          "alternating_mode": {
+            "description": "True when an eigenvalue is negative (\u03c6_x > 0, or q = 1 - \u03ba\u00b7a\u00b7\u03c6_\u03c0 < 0, decided in rational arithmetic of the inputs): part of the response overshoots and changes sign from period to period.",
+            "title": "Alternating Mode",
+            "type": "boolean"
+          },
+          "eigenvalues": {
+            "description": "[\u03bb\u2081, \u03bb\u2082] of the state matrix (both real, R2), from the quadratic formula in floating point (up to rounding); the larger magnitude first.",
+            "items": {
+              "type": "number"
+            },
+            "title": "Eigenvalues",
+            "type": "array"
+          },
+          "final_inflation_gap": {
+            "description": "\u03c0\u0303_H, the inflation gap at the horizon.",
+            "title": "Final Inflation Gap",
+            "type": "number"
+          },
+          "final_output_gap": {
+            "description": "x_H, the output gap at the horizon.",
+            "title": "Final Output Gap",
+            "type": "number"
+          },
+          "final_rate_gap": {
+            "description": "r\u0303_H, the real-rate gap at the horizon.",
+            "title": "Final Rate Gap",
+            "type": "number"
+          },
+          "final_unemployment_gap": {
+            "description": "\u0169_H, the unemployment gap at the horizon.",
+            "title": "Final Unemployment Gap",
+            "type": "number"
+          },
+          "spectral_radius": {
+            "description": "max |\u03bb|: the share of a disturbance left per period in the long run (a property of the policy and the economy, not of this run's shocks).",
+            "title": "Spectral Radius",
+            "type": "number"
+          },
+          "stability_margin": {
+            "description": "2(1 - a\u00b7\u03c6_x) - \u03ba\u00b7a\u00b7\u03c6_\u03c0, evaluated in floating point: positive in exact arithmetic for every accepted run (stability is decided in rational arithmetic before the run); the float value may round to 0 or slightly below near the boundary.",
+            "title": "Stability Margin",
+            "type": "number"
+          },
+          "steady_state_inflation_gap": {
+            "description": "\u03c0\u0303* = (D_p/a - M_p)/\u03c6_\u03c0 over the permanent shocks (closed form, R4), in percentage points; 0 when every shock is temporary (inflation returns to target).",
+            "title": "Steady State Inflation Gap",
+            "type": "number"
+          },
+          "steady_state_rate_gap": {
+            "description": "r\u0303* = D_p/a over the permanent shocks (closed form, R4), in percentage points; 0 when every shock is temporary.",
+            "title": "Steady State Rate Gap",
+            "type": "number"
+          }
+        },
+        "required": [
+          "eigenvalues",
+          "spectral_radius",
+          "stability_margin",
+          "alternating_mode",
+          "steady_state_inflation_gap",
+          "steady_state_rate_gap",
+          "final_output_gap",
+          "final_inflation_gap",
+          "final_rate_gap",
+          "final_unemployment_gap"
+        ],
+        "title": "Nk3Summary",
+        "type": "object"
+      },
       "NumericSummary": {
         "additionalProperties": false,
         "properties": {
@@ -2584,6 +4412,226 @@
           "n_rhs_evaluations"
         ],
         "title": "NumericalResult",
+        "type": "object"
+      },
+      "OrbitElementsOut": {
+        "additionalProperties": false,
+        "properties": {
+          "M0": {
+            "description": "Mean anomaly at t = 0, in rad.",
+            "title": "M0",
+            "type": "number"
+          },
+          "a": {
+            "description": "Semi-major axis of the relative orbit, in m.",
+            "title": "A",
+            "type": "number"
+          },
+          "apoapsis": {
+            "description": "a(1 + e), in m.",
+            "title": "Apoapsis",
+            "type": "number"
+          },
+          "e": {
+            "description": "Eccentricity.",
+            "title": "E",
+            "type": "number"
+          },
+          "e_vec": {
+            "description": "Eccentricity (Laplace-Runge-Lenz) vector.",
+            "items": {
+              "type": "number"
+            },
+            "title": "E Vec",
+            "type": "array"
+          },
+          "energy": {
+            "description": "Specific orbital energy, in J/kg.",
+            "title": "Energy",
+            "type": "number"
+          },
+          "escape_speed0": {
+            "description": "\u221a(2\u03bc/r) at t = 0, in m/s.",
+            "title": "Escape Speed0",
+            "type": "number"
+          },
+          "h": {
+            "description": "Specific angular momentum, in m\u00b2/s (> 0 anticlockwise).",
+            "title": "H",
+            "type": "number"
+          },
+          "mu": {
+            "description": "\u03bc = G(m\u2081 + m\u2082), in m\u00b3/s\u00b2.",
+            "title": "Mu",
+            "type": "number"
+          },
+          "omega": {
+            "description": "Argument of periapsis, in rad.",
+            "title": "Omega",
+            "type": "number"
+          },
+          "periapsis": {
+            "description": "a(1 \u2212 e), in m.",
+            "title": "Periapsis",
+            "type": "number"
+          },
+          "period": {
+            "description": "Period, in s.",
+            "title": "Period",
+            "type": "number"
+          },
+          "speed0": {
+            "description": "The relative speed at t = 0, in m/s.",
+            "title": "Speed0",
+            "type": "number"
+          }
+        },
+        "required": [
+          "mu",
+          "a",
+          "e",
+          "e_vec",
+          "omega",
+          "h",
+          "energy",
+          "period",
+          "periapsis",
+          "apoapsis",
+          "escape_speed0",
+          "speed0",
+          "M0"
+        ],
+        "title": "OrbitElementsOut",
+        "type": "object"
+      },
+      "OrbitSamples": {
+        "additionalProperties": false,
+        "properties": {
+          "areal_velocity": {
+            "description": "\u00bd |r \u00d7 v|, in m\u00b2/s.",
+            "items": {
+              "type": "number"
+            },
+            "title": "Areal Velocity",
+            "type": "array"
+          },
+          "kinetic": {
+            "description": "\u00bd \u03bc_red |v|\u00b2, in J (\u03bc_red = m\u2081m\u2082/(m\u2081 + m\u2082)).",
+            "items": {
+              "type": "number"
+            },
+            "title": "Kinetic",
+            "type": "array"
+          },
+          "potential": {
+            "description": "\u2212G m\u2081 m\u2082 / r, in J.",
+            "items": {
+              "type": "number"
+            },
+            "title": "Potential",
+            "type": "array"
+          },
+          "r": {
+            "description": "Separation, in m.",
+            "items": {
+              "type": "number"
+            },
+            "title": "R",
+            "type": "array"
+          },
+          "t": {
+            "items": {
+              "type": "number"
+            },
+            "title": "T",
+            "type": "array"
+          },
+          "total": {
+            "description": "Kinetic plus potential, in J.",
+            "items": {
+              "type": "number"
+            },
+            "title": "Total",
+            "type": "array"
+          },
+          "vx": {
+            "description": "Relative velocity, in m/s.",
+            "items": {
+              "type": "number"
+            },
+            "title": "Vx",
+            "type": "array"
+          },
+          "vy": {
+            "items": {
+              "type": "number"
+            },
+            "title": "Vy",
+            "type": "array"
+          },
+          "x": {
+            "description": "Relative position x = x\u2082 \u2212 x\u2081, in m.",
+            "items": {
+              "type": "number"
+            },
+            "title": "X",
+            "type": "array"
+          },
+          "x1": {
+            "description": "Body 1 about the barycentre, in m.",
+            "items": {
+              "type": "number"
+            },
+            "title": "X1",
+            "type": "array"
+          },
+          "x2": {
+            "description": "Body 2 about the barycentre, in m.",
+            "items": {
+              "type": "number"
+            },
+            "title": "X2",
+            "type": "array"
+          },
+          "y": {
+            "items": {
+              "type": "number"
+            },
+            "title": "Y",
+            "type": "array"
+          },
+          "y1": {
+            "items": {
+              "type": "number"
+            },
+            "title": "Y1",
+            "type": "array"
+          },
+          "y2": {
+            "items": {
+              "type": "number"
+            },
+            "title": "Y2",
+            "type": "array"
+          }
+        },
+        "required": [
+          "t",
+          "x1",
+          "y1",
+          "x2",
+          "y2",
+          "x",
+          "y",
+          "vx",
+          "vy",
+          "r",
+          "kinetic",
+          "potential",
+          "total",
+          "areal_velocity"
+        ],
+        "title": "OrbitSamples",
         "type": "object"
       },
       "OrderFitResult": {
@@ -4772,6 +6820,42 @@
         "title": "QuadraticVerticalReference",
         "type": "object"
       },
+      "RandomShockSpec": {
+        "additionalProperties": false,
+        "properties": {
+          "kind": {
+            "enum": [
+              "demand",
+              "fiscal",
+              "monetary",
+              "cost_push"
+            ],
+            "title": "Kind",
+            "type": "string"
+          },
+          "persistence": {
+            "description": "\u03c1: e_t = \u03c1 e_{t-1} + \u03c3 \u03b7_t (at most 0.95; 0.9 for cost-push).",
+            "maximum": 0.95,
+            "minimum": 0.0,
+            "title": "Persistence",
+            "type": "number"
+          },
+          "sigma": {
+            "description": "\u03c3: standard deviation of each period's new draw, in units of the kind (10\u207b\u2076 to 10).",
+            "maximum": 10.0,
+            "minimum": 1e-06,
+            "title": "Sigma",
+            "type": "number"
+          }
+        },
+        "required": [
+          "kind",
+          "persistence",
+          "sigma"
+        ],
+        "title": "RandomShockSpec",
+        "type": "object"
+      },
       "RecomputeRequest": {
         "additionalProperties": false,
         "properties": {
@@ -4847,6 +6931,30 @@
               },
               {
                 "$ref": "#/components/schemas/AdAsResponse"
+              },
+              {
+                "$ref": "#/components/schemas/Nk3Response"
+              },
+              {
+                "$ref": "#/components/schemas/ImpulseResponse"
+              },
+              {
+                "$ref": "#/components/schemas/SchoolsResponse"
+              },
+              {
+                "$ref": "#/components/schemas/MonteCarloResponse"
+              },
+              {
+                "$ref": "#/components/schemas/SensitivityResponse"
+              },
+              {
+                "$ref": "#/components/schemas/LineResponse"
+              },
+              {
+                "$ref": "#/components/schemas/DiscsResponse"
+              },
+              {
+                "$ref": "#/components/schemas/TwoBodyResponse"
               }
             ],
             "title": "Response"
@@ -5511,6 +7619,47 @@
         "title": "SampleSource",
         "type": "object"
       },
+      "Samples": {
+        "additionalProperties": false,
+        "properties": {
+          "t": {
+            "items": {
+              "type": "number"
+            },
+            "title": "T",
+            "type": "array"
+          },
+          "v": {
+            "description": "Velocities just after any event at that time.",
+            "items": {
+              "items": {
+                "type": "number"
+              },
+              "type": "array"
+            },
+            "title": "V",
+            "type": "array"
+          },
+          "x": {
+            "description": "Left edges, one list per block (exact samples).",
+            "items": {
+              "items": {
+                "type": "number"
+              },
+              "type": "array"
+            },
+            "title": "X",
+            "type": "array"
+          }
+        },
+        "required": [
+          "t",
+          "x",
+          "v"
+        ],
+        "title": "Samples",
+        "type": "object"
+      },
       "SavingsPolicy": {
         "additionalProperties": false,
         "properties": {
@@ -5532,6 +7681,798 @@
           }
         },
         "title": "SavingsPolicy",
+        "type": "object"
+      },
+      "SchoolResult": {
+        "additionalProperties": false,
+        "properties": {
+          "assumes": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Assumes",
+            "type": "array"
+          },
+          "checks": {
+            "items": {
+              "$ref": "#/components/schemas/ValidationCheck"
+            },
+            "title": "Checks",
+            "type": "array"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "inflation_gap": {
+            "items": {
+              "type": "number"
+            },
+            "title": "Inflation Gap",
+            "type": "array"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "output_gap": {
+            "items": {
+              "type": "number"
+            },
+            "title": "Output Gap",
+            "type": "array"
+          },
+          "parameters": {
+            "$ref": "#/components/schemas/Nk3Parameters"
+          },
+          "policy_views": {
+            "title": "Policy Views",
+            "type": "string"
+          },
+          "rate_gap": {
+            "items": {
+              "type": "number"
+            },
+            "title": "Rate Gap",
+            "type": "array"
+          },
+          "sacrifice_ratio_note": {
+            "title": "Sacrifice Ratio Note",
+            "type": "string"
+          },
+          "summary": {
+            "$ref": "#/components/schemas/ImpulseSummary"
+          },
+          "unemployment_gap": {
+            "items": {
+              "type": "number"
+            },
+            "title": "Unemployment Gap",
+            "type": "array"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "assumes",
+          "policy_views",
+          "parameters",
+          "output_gap",
+          "inflation_gap",
+          "rate_gap",
+          "unemployment_gap",
+          "summary",
+          "sacrifice_ratio_note",
+          "checks"
+        ],
+        "title": "SchoolResult",
+        "type": "object"
+      },
+      "SchoolsRequest": {
+        "additionalProperties": false,
+        "description": "3.4's request without parameters: the three fixed sets supply them (plan D1, D2).",
+        "properties": {
+          "horizon": {
+            "default": 40,
+            "description": "Periods H; lags 0..H-1.",
+            "maximum": 400.0,
+            "minimum": 2.0,
+            "title": "Horizon",
+            "type": "integer"
+          },
+          "persistence": {
+            "anyOf": [
+              {
+                "minimum": 0.0,
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "\u03c1 of a persistent preset (default 0.5; at most 0.9 for cost-push). Leave empty for one-off and permanent presets.",
+            "title": "Persistence"
+          },
+          "preset": {
+            "default": "demand.one_off",
+            "description": "A library preset '<kind>.<profile>' (11 ids; no permanent cost-push).",
+            "enum": [
+              "demand.one_off",
+              "demand.persistent",
+              "demand.permanent",
+              "fiscal.one_off",
+              "fiscal.persistent",
+              "fiscal.permanent",
+              "monetary.one_off",
+              "monetary.persistent",
+              "monetary.permanent",
+              "cost_push.one_off",
+              "cost_push.persistent"
+            ],
+            "title": "Preset",
+            "type": "string"
+          },
+          "save_experiment": {
+            "default": true,
+            "title": "Save Experiment",
+            "type": "boolean"
+          }
+        },
+        "title": "SchoolsRequest",
+        "type": "object"
+      },
+      "SchoolsResponse": {
+        "additionalProperties": false,
+        "properties": {
+          "assumptions": {
+            "items": {
+              "$ref": "#/components/schemas/Assumption"
+            },
+            "title": "Assumptions",
+            "type": "array"
+          },
+          "equations": {
+            "items": {
+              "$ref": "#/components/schemas/Equation"
+            },
+            "title": "Equations",
+            "type": "array"
+          },
+          "framing_note": {
+            "title": "Framing Note",
+            "type": "string"
+          },
+          "horizon": {
+            "title": "Horizon",
+            "type": "integer"
+          },
+          "illustrative_note": {
+            "title": "Illustrative Note",
+            "type": "string"
+          },
+          "lags": {
+            "items": {
+              "type": "integer"
+            },
+            "title": "Lags",
+            "type": "array"
+          },
+          "metadata": {
+            "$ref": "#/components/schemas/RunMetadata"
+          },
+          "method_note": {
+            "title": "Method Note",
+            "type": "string"
+          },
+          "model": {
+            "$ref": "#/components/schemas/ModelInfo"
+          },
+          "persistence": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Persistence"
+          },
+          "preset": {
+            "enum": [
+              "demand.one_off",
+              "demand.persistent",
+              "demand.permanent",
+              "fiscal.one_off",
+              "fiscal.persistent",
+              "fiscal.permanent",
+              "monetary.one_off",
+              "monetary.persistent",
+              "monetary.permanent",
+              "cost_push.one_off",
+              "cost_push.persistent"
+            ],
+            "title": "Preset",
+            "type": "string"
+          },
+          "schools": {
+            "items": {
+              "$ref": "#/components/schemas/SchoolResult"
+            },
+            "title": "Schools",
+            "type": "array"
+          },
+          "shock": {
+            "$ref": "#/components/schemas/Nk3Shock"
+          },
+          "units": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "title": "Units",
+            "type": "object"
+          }
+        },
+        "required": [
+          "model",
+          "preset",
+          "persistence",
+          "shock",
+          "horizon",
+          "lags",
+          "units",
+          "assumptions",
+          "equations",
+          "schools",
+          "framing_note",
+          "method_note",
+          "illustrative_note",
+          "metadata"
+        ],
+        "title": "SchoolsResponse",
+        "type": "object"
+      },
+      "SensitivityRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "delta": {
+            "default": 0.1,
+            "description": "\u03b4: the tornado moves each parameter to (1 \u2212 \u03b4) and (1 + \u03b4) times its base.",
+            "maximum": 0.5,
+            "minimum": 0.01,
+            "title": "Delta",
+            "type": "number"
+          },
+          "horizon": {
+            "default": 40,
+            "description": "Periods H; lags 0..H-1.",
+            "maximum": 400.0,
+            "minimum": 2.0,
+            "title": "Horizon",
+            "type": "integer"
+          },
+          "lower": {
+            "default": 0.01,
+            "description": "Sweep start.",
+            "title": "Lower",
+            "type": "number"
+          },
+          "n_points": {
+            "default": 41,
+            "description": "Evenly spaced sweep points.",
+            "maximum": 201.0,
+            "minimum": 5.0,
+            "title": "N Points",
+            "type": "integer"
+          },
+          "outcome": {
+            "default": "asymptotic_half_life",
+            "description": "The outcome studied.",
+            "enum": [
+              "spectral_radius",
+              "asymptotic_half_life",
+              "sacrifice_ratio",
+              "cumulative_output",
+              "cumulative_unemployment",
+              "inflation_long_run"
+            ],
+            "title": "Outcome",
+            "type": "string"
+          },
+          "parameters": {
+            "$ref": "#/components/schemas/Nk3Parameters",
+            "description": "The base: every change is made from here."
+          },
+          "persistence": {
+            "anyOf": [
+              {
+                "minimum": 0.0,
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "\u03c1 of a persistent preset (3.4's rules); empty otherwise.",
+            "title": "Persistence"
+          },
+          "preset": {
+            "default": "demand.one_off",
+            "description": "The 3.4 library shock (a unit shock).",
+            "enum": [
+              "demand.one_off",
+              "demand.persistent",
+              "demand.permanent",
+              "fiscal.one_off",
+              "fiscal.persistent",
+              "fiscal.permanent",
+              "monetary.one_off",
+              "monetary.persistent",
+              "monetary.permanent",
+              "cost_push.one_off",
+              "cost_push.persistent"
+            ],
+            "title": "Preset",
+            "type": "string"
+          },
+          "save_experiment": {
+            "default": true,
+            "title": "Save Experiment",
+            "type": "boolean"
+          },
+          "sweep_parameter": {
+            "default": "kappa",
+            "description": "The parameter swept.",
+            "enum": [
+              "a",
+              "kappa",
+              "phi_pi",
+              "phi_x",
+              "beta"
+            ],
+            "title": "Sweep Parameter",
+            "type": "string"
+          },
+          "upper": {
+            "default": 5.0,
+            "description": "Sweep end.",
+            "title": "Upper",
+            "type": "number"
+          }
+        },
+        "title": "SensitivityRequest",
+        "type": "object"
+      },
+      "SensitivityResponse": {
+        "additionalProperties": false,
+        "properties": {
+          "assumptions": {
+            "items": {
+              "$ref": "#/components/schemas/Assumption"
+            },
+            "title": "Assumptions",
+            "type": "array"
+          },
+          "base_reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Base Reason"
+          },
+          "base_value": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Base Value"
+          },
+          "checks": {
+            "items": {
+              "$ref": "#/components/schemas/ValidationCheck"
+            },
+            "title": "Checks",
+            "type": "array"
+          },
+          "closed_form": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The closed form shown beside the values, if any.",
+            "title": "Closed Form"
+          },
+          "delta": {
+            "title": "Delta",
+            "type": "number"
+          },
+          "horizon": {
+            "title": "Horizon",
+            "type": "integer"
+          },
+          "illustrative_note": {
+            "title": "Illustrative Note",
+            "type": "string"
+          },
+          "interior_peaks": {
+            "title": "Interior Peaks",
+            "type": "integer"
+          },
+          "lower": {
+            "title": "Lower",
+            "type": "number"
+          },
+          "maximum": {
+            "$ref": "#/components/schemas/Extreme"
+          },
+          "metadata": {
+            "$ref": "#/components/schemas/RunMetadata"
+          },
+          "method_note": {
+            "title": "Method Note",
+            "type": "string"
+          },
+          "minimum": {
+            "$ref": "#/components/schemas/Extreme"
+          },
+          "model": {
+            "$ref": "#/components/schemas/ModelInfo"
+          },
+          "n_points": {
+            "title": "N Points",
+            "type": "integer"
+          },
+          "outcome": {
+            "enum": [
+              "spectral_radius",
+              "asymptotic_half_life",
+              "sacrifice_ratio",
+              "cumulative_output",
+              "cumulative_unemployment",
+              "inflation_long_run"
+            ],
+            "title": "Outcome",
+            "type": "string"
+          },
+          "outcome_label": {
+            "title": "Outcome Label",
+            "type": "string"
+          },
+          "outcome_unit": {
+            "title": "Outcome Unit",
+            "type": "string"
+          },
+          "parameters": {
+            "$ref": "#/components/schemas/Nk3Parameters"
+          },
+          "persistence": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Persistence"
+          },
+          "preset": {
+            "enum": [
+              "demand.one_off",
+              "demand.persistent",
+              "demand.permanent",
+              "fiscal.one_off",
+              "fiscal.persistent",
+              "fiscal.permanent",
+              "monetary.one_off",
+              "monetary.persistent",
+              "monetary.permanent",
+              "cost_push.one_off",
+              "cost_push.persistent"
+            ],
+            "title": "Preset",
+            "type": "string"
+          },
+          "summary": {
+            "$ref": "#/components/schemas/SensitivitySummary"
+          },
+          "sweep": {
+            "$ref": "#/components/schemas/Sweep"
+          },
+          "sweep_parameter": {
+            "enum": [
+              "a",
+              "kappa",
+              "phi_pi",
+              "phi_x",
+              "beta"
+            ],
+            "title": "Sweep Parameter",
+            "type": "string"
+          },
+          "tornado": {
+            "description": "In display order (rank 1 first).",
+            "items": {
+              "$ref": "#/components/schemas/TornadoRow"
+            },
+            "title": "Tornado",
+            "type": "array"
+          },
+          "units": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "title": "Units",
+            "type": "object"
+          },
+          "upper": {
+            "title": "Upper",
+            "type": "number"
+          },
+          "uses": {
+            "description": "The inputs this outcome depends on.",
+            "items": {
+              "type": "string"
+            },
+            "title": "Uses",
+            "type": "array"
+          }
+        },
+        "required": [
+          "model",
+          "parameters",
+          "outcome",
+          "preset",
+          "persistence",
+          "horizon",
+          "delta",
+          "sweep_parameter",
+          "lower",
+          "upper",
+          "n_points",
+          "outcome_label",
+          "outcome_unit",
+          "uses",
+          "closed_form",
+          "units",
+          "assumptions",
+          "base_value",
+          "base_reason",
+          "tornado",
+          "sweep",
+          "minimum",
+          "maximum",
+          "interior_peaks",
+          "summary",
+          "checks",
+          "method_note",
+          "illustrative_note",
+          "metadata"
+        ],
+        "title": "SensitivityResponse",
+        "type": "object"
+      },
+      "SensitivitySummary": {
+        "additionalProperties": false,
+        "properties": {
+          "base_value": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Base Value"
+          },
+          "interior_peaks": {
+            "title": "Interior Peaks",
+            "type": "integer"
+          },
+          "maximum": {
+            "$ref": "#/components/schemas/ExtremeSummary"
+          },
+          "minimum": {
+            "$ref": "#/components/schemas/ExtremeSummary"
+          },
+          "tornado": {
+            "additionalProperties": {
+              "$ref": "#/components/schemas/TornadoSide"
+            },
+            "description": "Keyed by parameter, fixed order.",
+            "title": "Tornado",
+            "type": "object"
+          },
+          "undefined_points": {
+            "title": "Undefined Points",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "base_value",
+          "tornado",
+          "minimum",
+          "maximum",
+          "undefined_points",
+          "interior_peaks"
+        ],
+        "title": "SensitivitySummary",
+        "type": "object"
+      },
+      "SeriesBands": {
+        "additionalProperties": false,
+        "properties": {
+          "coverage_90": {
+            "description": "Pointwise share of paths inside the exact 90 % band; null where the exact sd is 0.",
+            "items": {
+              "anyOf": [
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "title": "Coverage 90",
+            "type": "array"
+          },
+          "exact_lower_90": {
+            "items": {
+              "type": "number"
+            },
+            "title": "Exact Lower 90",
+            "type": "array"
+          },
+          "exact_sd": {
+            "items": {
+              "type": "number"
+            },
+            "title": "Exact Sd",
+            "type": "array"
+          },
+          "exact_upper_90": {
+            "items": {
+              "type": "number"
+            },
+            "title": "Exact Upper 90",
+            "type": "array"
+          },
+          "mean": {
+            "items": {
+              "type": "number"
+            },
+            "title": "Mean",
+            "type": "array"
+          },
+          "q05": {
+            "items": {
+              "type": "number"
+            },
+            "title": "Q05",
+            "type": "array"
+          },
+          "q25": {
+            "items": {
+              "type": "number"
+            },
+            "title": "Q25",
+            "type": "array"
+          },
+          "q50": {
+            "items": {
+              "type": "number"
+            },
+            "title": "Q50",
+            "type": "array"
+          },
+          "q75": {
+            "items": {
+              "type": "number"
+            },
+            "title": "Q75",
+            "type": "array"
+          },
+          "q95": {
+            "items": {
+              "type": "number"
+            },
+            "title": "Q95",
+            "type": "array"
+          },
+          "sd": {
+            "items": {
+              "type": "number"
+            },
+            "title": "Sd",
+            "type": "array"
+          }
+        },
+        "required": [
+          "mean",
+          "sd",
+          "q05",
+          "q25",
+          "q50",
+          "q75",
+          "q95",
+          "exact_sd",
+          "exact_lower_90",
+          "exact_upper_90",
+          "coverage_90"
+        ],
+        "title": "SeriesBands",
+        "type": "object"
+      },
+      "SeriesMetrics": {
+        "additionalProperties": false,
+        "properties": {
+          "cumulative": {
+            "description": "\u03a3_j y_j over lags 0..H-1, within the horizon.",
+            "title": "Cumulative",
+            "type": "number"
+          },
+          "half_life": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Lags after the peak until |y - y_\u221e| stays at or below half the peak deviation, measured within the horizon; null with a reason otherwise.",
+            "title": "Half Life"
+          },
+          "half_life_reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Half Life Reason"
+          },
+          "peak_lag": {
+            "description": "j*, the earliest lag of the largest |y_j - y_\u221e|.",
+            "title": "Peak Lag",
+            "type": "integer"
+          },
+          "peak_value": {
+            "description": "y at the peak lag (signed).",
+            "title": "Peak Value",
+            "type": "number"
+          },
+          "steady_state": {
+            "description": "y_\u221e, the long-run value (0 for a temporary shock).",
+            "title": "Steady State",
+            "type": "number"
+          }
+        },
+        "required": [
+          "steady_state",
+          "peak_lag",
+          "peak_value",
+          "half_life",
+          "half_life_reason",
+          "cumulative"
+        ],
+        "title": "SeriesMetrics",
         "type": "object"
       },
       "ShockProfile": {
@@ -5880,6 +8821,78 @@
         "title": "SteadyState",
         "type": "object"
       },
+      "Sweep": {
+        "additionalProperties": false,
+        "properties": {
+          "exact": {
+            "anyOf": [
+              {
+                "items": {
+                  "anyOf": [
+                    {
+                      "type": "number"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The closed form at each point where the outcome has one (else null).",
+            "title": "Exact"
+          },
+          "outcome": {
+            "description": "Computed outcome; null where undefined.",
+            "items": {
+              "anyOf": [
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "title": "Outcome",
+            "type": "array"
+          },
+          "reasons": {
+            "items": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "title": "Reasons",
+            "type": "array"
+          },
+          "values": {
+            "description": "The swept parameter's grid.",
+            "items": {
+              "type": "number"
+            },
+            "title": "Values",
+            "type": "array"
+          }
+        },
+        "required": [
+          "values",
+          "outcome",
+          "reasons",
+          "exact"
+        ],
+        "title": "Sweep",
+        "type": "object"
+      },
       "Tolerance": {
         "additionalProperties": false,
         "description": "Two values agree if ``|a - b| <= absolute + relative * max(|a|, |b|)``. Both zero means\nexact equality, which is also how non-numbers (counts, names, None) are compared.",
@@ -5906,6 +8919,185 @@
           "reason"
         ],
         "title": "Tolerance",
+        "type": "object"
+      },
+      "TornadoRow": {
+        "additionalProperties": false,
+        "properties": {
+          "base_parameter_value": {
+            "title": "Base Parameter Value",
+            "type": "number"
+          },
+          "high": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "High"
+          },
+          "high_clamped": {
+            "title": "High Clamped",
+            "type": "boolean"
+          },
+          "high_parameter_value": {
+            "description": "(1 + \u03b4)\u00b7base, clamped to the bounds.",
+            "title": "High Parameter Value",
+            "type": "number"
+          },
+          "high_reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "High Reason"
+          },
+          "low": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The outcome at the low value (null with a reason).",
+            "title": "Low"
+          },
+          "low_clamped": {
+            "title": "Low Clamped",
+            "type": "boolean"
+          },
+          "low_parameter_value": {
+            "description": "(1 \u2212 \u03b4)\u00b7base, clamped to the bounds.",
+            "title": "Low Parameter Value",
+            "type": "number"
+          },
+          "low_reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Low Reason"
+          },
+          "note": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Note"
+          },
+          "parameter": {
+            "enum": [
+              "a",
+              "kappa",
+              "phi_pi",
+              "phi_x",
+              "beta"
+            ],
+            "title": "Parameter",
+            "type": "string"
+          },
+          "rank": {
+            "description": "Display position from 1 (null sides first, then by swing).",
+            "title": "Rank",
+            "type": "integer"
+          },
+          "swing": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "|high \u2212 low|; null if either side is.",
+            "title": "Swing"
+          },
+          "tied": {
+            "description": "Its swing equals another row's to 1e-12 relative.",
+            "title": "Tied",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "parameter",
+          "base_parameter_value",
+          "low_parameter_value",
+          "high_parameter_value",
+          "low_clamped",
+          "high_clamped",
+          "low",
+          "high",
+          "low_reason",
+          "high_reason",
+          "swing",
+          "rank",
+          "tied",
+          "note"
+        ],
+        "title": "TornadoRow",
+        "type": "object"
+      },
+      "TornadoSide": {
+        "additionalProperties": false,
+        "properties": {
+          "high": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "High"
+          },
+          "low": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Low"
+          },
+          "swing": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Swing"
+          }
+        },
+        "required": [
+          "low",
+          "high",
+          "swing"
+        ],
+        "title": "TornadoSide",
         "type": "object"
       },
       "TrajectorySample": {
@@ -5937,6 +9129,210 @@
           "y"
         ],
         "title": "TrajectorySample",
+        "type": "object"
+      },
+      "TwoBodyRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "duration": {
+            "default": 31558195.965114955,
+            "description": "Run length in s (at most 1,000 periods).",
+            "exclusiveMinimum": 0.0,
+            "maximum": 1000000000000000.0,
+            "title": "Duration",
+            "type": "number"
+          },
+          "m1": {
+            "default": 1.988409870698051e+30,
+            "description": "Mass m\u2081 in kg.",
+            "maximum": 1e+31,
+            "minimum": 1.0,
+            "title": "M1",
+            "type": "number"
+          },
+          "m2": {
+            "default": 5.9722e+24,
+            "description": "Mass m\u2082 in kg.",
+            "maximum": 1e+31,
+            "minimum": 1.0,
+            "title": "M2",
+            "type": "number"
+          },
+          "n_samples": {
+            "default": 401,
+            "description": "Evenly spaced sample times.",
+            "maximum": 2001.0,
+            "minimum": 2.0,
+            "title": "N Samples",
+            "type": "integer"
+          },
+          "save_experiment": {
+            "default": true,
+            "title": "Save Experiment",
+            "type": "boolean"
+          },
+          "vx0": {
+            "default": 0.0,
+            "description": "Relative v_x at t = 0, in m/s.",
+            "maximum": 1000000.0,
+            "minimum": -1000000.0,
+            "title": "Vx0",
+            "type": "number"
+          },
+          "vy0": {
+            "default": 30286.35009294769,
+            "description": "Relative v_y at t = 0, in m/s.",
+            "maximum": 1000000.0,
+            "minimum": -1000000.0,
+            "title": "Vy0",
+            "type": "number"
+          },
+          "x0": {
+            "default": 147099733358.89624,
+            "description": "Relative x at t = 0, in m.",
+            "maximum": 100000000000000.0,
+            "minimum": -100000000000000.0,
+            "title": "X0",
+            "type": "number"
+          },
+          "y0": {
+            "default": 0.0,
+            "description": "Relative y at t = 0, in m.",
+            "maximum": 100000000000000.0,
+            "minimum": -100000000000000.0,
+            "title": "Y0",
+            "type": "number"
+          }
+        },
+        "title": "TwoBodyRequest",
+        "type": "object"
+      },
+      "TwoBodyResponse": {
+        "additionalProperties": false,
+        "properties": {
+          "apoapsis_passages": {
+            "title": "Apoapsis Passages",
+            "type": "integer"
+          },
+          "assumptions": {
+            "items": {
+              "$ref": "#/components/schemas/Assumption"
+            },
+            "title": "Assumptions",
+            "type": "array"
+          },
+          "checks": {
+            "items": {
+              "$ref": "#/components/schemas/ValidationCheck"
+            },
+            "title": "Checks",
+            "type": "array"
+          },
+          "duration": {
+            "title": "Duration",
+            "type": "number"
+          },
+          "elements": {
+            "$ref": "#/components/schemas/OrbitElementsOut"
+          },
+          "few_samples_per_period": {
+            "title": "Few Samples Per Period",
+            "type": "boolean"
+          },
+          "kepler_max_iterations": {
+            "title": "Kepler Max Iterations",
+            "type": "integer"
+          },
+          "m1": {
+            "title": "M1",
+            "type": "number"
+          },
+          "m2": {
+            "title": "M2",
+            "type": "number"
+          },
+          "metadata": {
+            "$ref": "#/components/schemas/RunMetadata"
+          },
+          "model": {
+            "$ref": "#/components/schemas/ModelInfo"
+          },
+          "n_samples": {
+            "title": "N Samples",
+            "type": "integer"
+          },
+          "notes": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Notes",
+            "type": "array"
+          },
+          "periapsis_passages": {
+            "title": "Periapsis Passages",
+            "type": "integer"
+          },
+          "periods_in_run": {
+            "title": "Periods In Run",
+            "type": "number"
+          },
+          "samples": {
+            "$ref": "#/components/schemas/OrbitSamples"
+          },
+          "third_law_period": {
+            "description": "2\u03c0\u221a(a\u00b3/\u03bc), in s: how the period is computed (exact by construction).",
+            "title": "Third Law Period",
+            "type": "number"
+          },
+          "units": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "title": "Units",
+            "type": "object"
+          },
+          "vx0": {
+            "title": "Vx0",
+            "type": "number"
+          },
+          "vy0": {
+            "title": "Vy0",
+            "type": "number"
+          },
+          "x0": {
+            "title": "X0",
+            "type": "number"
+          },
+          "y0": {
+            "title": "Y0",
+            "type": "number"
+          }
+        },
+        "required": [
+          "model",
+          "m1",
+          "m2",
+          "x0",
+          "y0",
+          "vx0",
+          "vy0",
+          "duration",
+          "n_samples",
+          "units",
+          "assumptions",
+          "elements",
+          "third_law_period",
+          "periods_in_run",
+          "periapsis_passages",
+          "apoapsis_passages",
+          "few_samples_per_period",
+          "kepler_max_iterations",
+          "samples",
+          "checks",
+          "notes",
+          "metadata"
+        ],
+        "title": "TwoBodyResponse",
         "type": "object"
       },
       "UploadSource": {
@@ -5974,6 +9370,7 @@
             "enum": [
               "exact_identity",
               "numerical_diagnostic",
+              "statistical_test",
               "informational"
             ],
             "title": "Kind",
@@ -6220,6 +9617,370 @@
           }
         },
         "summary": "Simulate Multiplier",
+        "tags": [
+          "economy"
+        ]
+      }
+    },
+    "/api/v1/economy/nk3/impulse-responses/info": {
+      "get": {
+        "operationId": "nk3_irf_info_api_v1_economy_nk3_impulse_responses_info_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ModelInfo"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Nk3 Irf Info",
+        "tags": [
+          "economy"
+        ]
+      }
+    },
+    "/api/v1/economy/nk3/impulse-responses/library": {
+      "get": {
+        "operationId": "nk3_irf_library_api_v1_economy_nk3_impulse_responses_library_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "additionalProperties": {
+                      "type": "string"
+                    },
+                    "type": "object"
+                  },
+                  "title": "Response Nk3 Irf Library Api V1 Economy Nk3 Impulse Responses Library Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Nk3 Irf Library",
+        "tags": [
+          "economy"
+        ]
+      }
+    },
+    "/api/v1/economy/nk3/impulse-responses/simulate": {
+      "post": {
+        "operationId": "simulate_nk3_irf_api_v1_economy_nk3_impulse_responses_simulate_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ImpulseRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ImpulseResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Simulate Nk3 Irf",
+        "tags": [
+          "economy"
+        ]
+      }
+    },
+    "/api/v1/economy/nk3/info": {
+      "get": {
+        "operationId": "nk3_info_api_v1_economy_nk3_info_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ModelInfo"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Nk3 Info",
+        "tags": [
+          "economy"
+        ]
+      }
+    },
+    "/api/v1/economy/nk3/monte-carlo/info": {
+      "get": {
+        "operationId": "nk3_mc_info_api_v1_economy_nk3_monte_carlo_info_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ModelInfo"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Nk3 Mc Info",
+        "tags": [
+          "economy"
+        ]
+      }
+    },
+    "/api/v1/economy/nk3/monte-carlo/simulate": {
+      "post": {
+        "operationId": "simulate_nk3_mc_api_v1_economy_nk3_monte_carlo_simulate_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/MonteCarloRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MonteCarloResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Simulate Nk3 Mc",
+        "tags": [
+          "economy"
+        ]
+      }
+    },
+    "/api/v1/economy/nk3/schools/info": {
+      "get": {
+        "operationId": "nk3_schools_info_api_v1_economy_nk3_schools_info_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ModelInfo"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Nk3 Schools Info",
+        "tags": [
+          "economy"
+        ]
+      }
+    },
+    "/api/v1/economy/nk3/schools/sets": {
+      "get": {
+        "operationId": "nk3_schools_sets_api_v1_economy_nk3_schools_sets_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "additionalProperties": true,
+                    "type": "object"
+                  },
+                  "title": "Response Nk3 Schools Sets Api V1 Economy Nk3 Schools Sets Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Nk3 Schools Sets",
+        "tags": [
+          "economy"
+        ]
+      }
+    },
+    "/api/v1/economy/nk3/schools/simulate": {
+      "post": {
+        "operationId": "simulate_nk3_schools_api_v1_economy_nk3_schools_simulate_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SchoolsRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SchoolsResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Simulate Nk3 Schools",
+        "tags": [
+          "economy"
+        ]
+      }
+    },
+    "/api/v1/economy/nk3/sensitivity/info": {
+      "get": {
+        "operationId": "nk3_sens_info_api_v1_economy_nk3_sensitivity_info_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ModelInfo"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Nk3 Sens Info",
+        "tags": [
+          "economy"
+        ]
+      }
+    },
+    "/api/v1/economy/nk3/sensitivity/simulate": {
+      "post": {
+        "operationId": "simulate_nk3_sens_api_v1_economy_nk3_sensitivity_simulate_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SensitivityRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SensitivityResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Simulate Nk3 Sens",
+        "tags": [
+          "economy"
+        ]
+      }
+    },
+    "/api/v1/economy/nk3/simulate": {
+      "post": {
+        "operationId": "simulate_nk3_api_v1_economy_nk3_simulate_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Nk3Request"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Nk3Response"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Simulate Nk3",
         "tags": [
           "economy"
         ]
@@ -6642,6 +10403,270 @@
         "summary": "Health",
         "tags": [
           "meta"
+        ]
+      }
+    },
+    "/api/v1/physics/collisions/discs/info": {
+      "get": {
+        "operationId": "collisions_discs_info_api_v1_physics_collisions_discs_info_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ModelInfo"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Collisions Discs Info",
+        "tags": [
+          "physics"
+        ]
+      }
+    },
+    "/api/v1/physics/collisions/discs/presets": {
+      "get": {
+        "operationId": "collisions_discs_presets_api_v1_physics_collisions_discs_presets_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "additionalProperties": true,
+                    "type": "object"
+                  },
+                  "title": "Response Collisions Discs Presets Api V1 Physics Collisions Discs Presets Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Collisions Discs Presets",
+        "tags": [
+          "physics"
+        ]
+      }
+    },
+    "/api/v1/physics/collisions/discs/simulate": {
+      "post": {
+        "operationId": "simulate_collisions_discs_api_v1_physics_collisions_discs_simulate_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DiscsRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DiscsResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Simulate Collisions Discs",
+        "tags": [
+          "physics"
+        ]
+      }
+    },
+    "/api/v1/physics/collisions/line/info": {
+      "get": {
+        "operationId": "collisions_line_info_api_v1_physics_collisions_line_info_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ModelInfo"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Collisions Line Info",
+        "tags": [
+          "physics"
+        ]
+      }
+    },
+    "/api/v1/physics/collisions/line/presets": {
+      "get": {
+        "operationId": "collisions_line_presets_api_v1_physics_collisions_line_presets_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "additionalProperties": true,
+                    "type": "object"
+                  },
+                  "title": "Response Collisions Line Presets Api V1 Physics Collisions Line Presets Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Collisions Line Presets",
+        "tags": [
+          "physics"
+        ]
+      }
+    },
+    "/api/v1/physics/collisions/line/simulate": {
+      "post": {
+        "operationId": "simulate_collisions_line_api_v1_physics_collisions_line_simulate_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/LineRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LineResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Simulate Collisions Line",
+        "tags": [
+          "physics"
+        ]
+      }
+    },
+    "/api/v1/physics/orbits/two-body/info": {
+      "get": {
+        "operationId": "orbits_two_body_info_api_v1_physics_orbits_two_body_info_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ModelInfo"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Orbits Two Body Info",
+        "tags": [
+          "physics"
+        ]
+      }
+    },
+    "/api/v1/physics/orbits/two-body/presets": {
+      "get": {
+        "operationId": "orbits_two_body_presets_api_v1_physics_orbits_two_body_presets_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "additionalProperties": true,
+                    "type": "object"
+                  },
+                  "title": "Response Orbits Two Body Presets Api V1 Physics Orbits Two Body Presets Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Orbits Two Body Presets",
+        "tags": [
+          "physics"
+        ]
+      }
+    },
+    "/api/v1/physics/orbits/two-body/simulate": {
+      "post": {
+        "operationId": "simulate_orbits_two_body_api_v1_physics_orbits_two_body_simulate_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TwoBodyRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TwoBodyResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Simulate Orbits Two Body",
+        "tags": [
+          "physics"
         ]
       }
     },

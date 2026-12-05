@@ -16,7 +16,11 @@ methods workbench: symplectic steppers, the shadow energy and event location. Pa
 simulated resonance curve: the lock-in, the settle time, the power balance and the shared sweep
 driver. Part 23 covers the animation: why it shows computed samples rather than motion,
 sample-and-hold, the anchored clock, aliasing and the stroboscope, equal aspect and reduced
-motion. Every line number points at the code as it is
+motion. Part 24 covers collisions on a line: an event-driven engine, restitution and impulse,
+the momentum and energy bookkeeping, Galperin's π and inelastic collapse. Part 25 covers
+discs in a box: the contact quadratic and its stable root, the 90° rule and chaos. Part 26 covers
+two-body orbits: the reduction to one body, ellipses, Kepler's equation and Newton's method with a
+bracket, and losing digits on long ellipses. Every line number points at the code as it is
 on the branch that contains this version of the guide, and a script checks every quoted
 code excerpt against the real files. Every number in the worked examples was computed by
 running the code or a short script; none is from memory.
@@ -72,6 +76,12 @@ Don't read straight through in one sitting. Each stage depends on the one before
 16. **The animation:** Part 23. It needs Part 2 (the projectile), Part 20 (the period of an
     oscillator) and 1.7 (floating point). Nothing in it is Beyond IB; 23.5 (aliasing) is the
     idea to take your time over.
+17. **Collisions:** Part 24. It needs Part 1, 1.7 (floating point), Part 20 (energy) and Part 23
+    (samples). 24.1-24.6 are IB Physics A.2; 24.7 is Beyond IB.
+18. **Discs in a box:** Part 25. It needs Part 24 and the dot product. 25.1-25.5 are IB Physics
+    A.2 (2-D collisions are HL); 25.6 (chaos) is Beyond IB, as an idea.
+19. **Two-body orbits:** Part 26. It needs Part 1, 1.7, Part 20 and Part 23. 26.1-26.3 are IB
+    Physics D.1 and A.2; 26.4 is Newton's method as an idea; 26.5 is Beyond IB.
 
 If something feels hard, that's a signal to go back one stage, not to push forward.
 
@@ -100,6 +110,9 @@ If something feels hard, that's a signal to go back one stage, not to push forwa
 - [Part 21 — The methods workbench: symplectic steppers, shadow energy and event location](#part-21--the-methods-workbench-symplectic-steppers-shadow-energy-and-event-location)
 - [Part 22 — Measuring a resonance curve: lock-in, settle time, power balance and the sweep driver](#part-22--measuring-a-resonance-curve-lock-in-settle-time-power-balance-and-the-sweep-driver)
 - [Part 23 — Animation: showing samples, not motion](#part-23--animation-showing-samples-not-motion)
+- [Part 24 — Collisions on a line: events, not time steps](#part-24--collisions-on-a-line-events-not-time-steps)
+- [Part 25 — Discs in a box: collisions in two dimensions](#part-25--discs-in-a-box-collisions-in-two-dimensions)
+- [Part 26 — Two-body orbits: Kepler's equation instead of time steps](#part-26--two-body-orbits-keplers-equation-instead-of-time-steps)
 - [Appendix — Symbol table](#appendix--symbol-table)
 
 ### ⚠️ Four name clashes to know before reading code
@@ -2033,9 +2046,9 @@ It splits on commas and spaces, then rejects non-numbers, non-positive values, v
 (`steps.ts:7-13` reads `openapi.json`), so the frontend and backend can't disagree about
 what's allowed.
 
-### [2] Sending it: `frontend/src/lib/api/client.ts:83-113`
+### [2] Sending it: `frontend/src/lib/api/client.ts:87-117`
 
-<!-- src: frontend/src/lib/api/client.ts:92-107 -->
+<!-- src: frontend/src/lib/api/client.ts:149-164 -->
 ```ts
 async function request<T>(path: string, init?: RequestInit): Promise<T> {
   let res: Response;
@@ -2557,7 +2570,7 @@ The refinement lives in `numerics/sweep.py` (roadmap 2.5), so every sweep in Sim
 same code: this one, the quadratic-drag sweep (Part 19) and later ones. It knows nothing about
 projectiles: it only sees numbers.
 
-<!-- src: backend/src/simforge/numerics/sweep.py:24-34 -->
+<!-- src: backend/src/simforge/numerics/sweep.py:26-36 -->
 ```python
     n = len(grid)
     i = max(range(n), key=lambda j: values[j])
@@ -2565,7 +2578,7 @@ projectiles: it only sees numbers.
         lambda x: -objective(float(x)),
         bounds=(grid[max(i - 1, 0)], grid[min(i + 1, n - 1)]),
         method="bounded",
-        options={"xatol": xatol},
+        options={"xatol": xatol} if maxiter is None else {"xatol": xatol, "maxiter": maxiter},
     )
     if values[i] > -float(result.fun):  # the optimum sits on a grid point (to rounding)
         return grid[i], values[i], i
@@ -2895,7 +2908,7 @@ On another machine or library version, floats can differ in the last bits, becau
 none), the stored summary is compared field by field, with a tolerance each model declares
 **in advance** and a reason:
 
-<!-- src: backend/src/simforge/api/replay.py:101-115 -->
+<!-- src: backend/src/simforge/api/replay.py:109-123 -->
 ```python
 def compare_field(field: str, a: Any, b: Any, tolerance: Tolerance) -> FieldComparison:
     if _is_number(a) and _is_number(b):
@@ -3055,7 +3068,7 @@ That is exactly what `POST /experiments/{id}/outputs` does. The log never stored
 (ARCHITECTURE decision 5: a projectile run has thousands of numbers, its inputs a dozen), so
 the curves of a stored run exist only after computing it again:
 
-<!-- src: backend/src/simforge/api/outputs.py:96-108 -->
+<!-- src: backend/src/simforge/api/outputs.py:123-135 -->
 ```python
 async def recompute_outputs(
     record: ExperimentRecord, body: RecomputeRequest, repo: ExperimentRepository
@@ -3193,7 +3206,7 @@ For each summary value, with reference value `a` and new value `b`, the table sh
 - the **change** `b − a`, in the value's own units;
 - the **relative change** `(b − a) / |a|`, as a percentage.
 
-<!-- src: frontend/src/lib/reference/compare.ts:315-333 -->
+<!-- src: frontend/src/lib/reference/compare.ts:475-493 -->
 ```ts
 export function summaryDiff(reference: ModelResponse, current: ModelResponse): SummaryRow[] {
   const [a, b] = [summaryFields(reference), summaryFields(current)];
@@ -5212,7 +5225,7 @@ refine it, keep the grid point if it wins". The resonance sweep needed it a thir
 moved it into `numerics/sweep.py`, which knows no physics: the model supplies the grid, the
 objective, units and messages.
 
-<!-- src: backend/src/simforge/numerics/sweep.py:24-34 -->
+<!-- src: backend/src/simforge/numerics/sweep.py:26-36 -->
 ```python
     n = len(grid)
     i = max(range(n), key=lambda j: values[j])
@@ -5220,7 +5233,7 @@ objective, units and messages.
         lambda x: -objective(float(x)),
         bounds=(grid[max(i - 1, 0)], grid[min(i + 1, n - 1)]),
         method="bounded",
-        options={"xatol": xatol},
+        options={"xatol": xatol} if maxiter is None else {"xatol": xatol, "maxiter": maxiter},
     )
     if values[i] > -float(result.fun):  # the optimum sits on a grid point (to rounding)
         return grid[i], values[i], i
@@ -5543,6 +5556,642 @@ picture is SVG, so each position is an attribute a test can read and a screen re
 - **E23.8** (stretch) The plan chose not to let the forms set `N`. List one thing that would get
   better and one that would get worse if it did, in the animation and in what is stored.
 
+## Part 24 — Collisions on a line: events, not time steps
+
+**Code:** `backend/src/simforge/physics/collisions/` (`engine.py`, `model.py`, `schemas.py`), the
+route `api/routes/collisions.py`, and the page `/physics/collisions` (`CollisionsLab.tsx`,
+`CollisionsResults.tsx`, `animation/CollisionScene.tsx`). Roadmap 4.1; plan and decisions D1-D9:
+`docs/plans/ROADMAP_4_1_PLAN.md`.
+**Read after:** Part 1 (vectors and units), 1.7 (floating point), Part 20 (energy) and Part 23
+(samples, not motion).
+
+**Labels** used throughout: **proved** (algebra you can redo), **tested** (a test against an
+independent reference), **observed** (measured on one machine) and **cited** (a published result
+this project does not re-prove).
+**IB level:** 24.1-24.5 are IB Physics A.2 (momentum, impulse, collisions; 1-D is SL). 24.6 is
+a famous puzzle you can follow with IB trigonometry. 24.7 (inelastic collapse) uses a 2 × 2
+matrix and its eigenvalues, which is Beyond IB (IB AA HL meets matrices only in some courses); the
+idea is still worth reading.
+
+### 24.1 Intuition: skip the boring part **[IB-friendly]**
+Every earlier Physics model stepped through time: work out the forces, move a little, repeat
+(Parts 4 and 21). Blocks on a frictionless line have **no forces between collisions**, so each
+block moves at a constant velocity: x(t) = x₀ + vt, a straight line on a position-time graph. Nothing
+interesting happens until two blocks touch.
+
+So the engine does not take time steps at all. It asks one question, again and again: **which
+collision happens next, and when?** It jumps straight to that instant, applies the collision rule,
+and asks again. This is called an **event-driven** simulation. Between events the motion is exact,
+so there is no truncation error to fit or shrink, unlike Parts 5 and 21.
+
+### 24.2 When is the next collision? **[IB-friendly]**
+On a line only **neighbours** can touch: block 1 cannot reach block 3 without first hitting
+block 2. With N ≤ 4 blocks there are at most 5 candidates: the 3 adjacent pairs, and the outer
+blocks with their walls.
+
+For a pair (i, i+1), take
+- the **gap** g = x_{i+1} − (xᵢ + wᵢ) (left edge of the right block minus right edge of the left one);
+- the **closing speed** c = vᵢ − v_{i+1} (how fast the gap shrinks).
+
+If c > 0 they approach and meet after a time g/c; if c ≤ 0 they never meet (on their own).
+
+**Worked example (the page's default run).** Block 1: m = 1 kg, w = 1 m, left edge at 0, v = +1 m/s.
+Block 2: m = 3 kg, w = 1 m, left edge at 3 m, v = −1 m/s. Gap g = 3 − (0 + 1) = 2 m; closing speed
+c = 1 − (−1) = 2 m/s; so they meet at t = 2/2 = **1 s**.
+
+<!-- src: backend/src/simforge/physics/collisions/engine.py:150-155 -->
+```python
+        for i in range(n - 1):
+            c = v[i] - v[i + 1]
+            # approaching by more than rounding in this pair's own speeds (review fix)
+            if c > 4.0 * EPS * max(abs(v[i]), abs(v[i + 1])):
+                g = pos(i + 1, t) - (pos(i, t) + w[i])
+                cands.append((t + max(g, 0.0) / c, i, "pair", i, c))
+```
+
+Two details from 1.7 (floating point):
+- The test `c > 4ε × max(|vᵢ|, |v_{i+1}|)`: two blocks whose velocities differ only in the last
+  bit are not "approaching"; without it, rounding could invent a collision ages away. It uses the
+  pair's **own** speeds, so a slow pair is not ignored just because some other block is fast (a
+  review found that bug).
+- `max(g, 0.0)`: a gap that rounding has made slightly negative is treated as touching now.
+
+After each event **all** candidates are recomputed (at most 5, so it is cheap). Bigger engines keep
+a queue of future events and must throw away events that have gone stale; with so few candidates,
+SimForge never keeps one, so nothing can go stale (plan D1).
+
+### 24.3 The collision rule: restitution **[IB-friendly]**
+IB uses two ideas for a collision of masses m₁, m₂ with velocities u₁, u₂ before and v₁, v₂ after:
+1. **Momentum is conserved** (no outside force during the instant of contact):
+   m₁u₁ + m₂u₂ = m₁v₁ + m₂v₂.
+2. **Newton's experimental law** with the coefficient of restitution e:
+   v₂ − v₁ = e(u₁ − u₂). e = 1 is elastic (they separate as fast as they closed), e = 0 means they
+   move off together.
+
+Solving the two equations (do it: substitute v₂ from the second into the first) gives the code's
+**stable form**. With the reduced mass μ = m₁m₂/(m₁ + m₂) and the closing speed c = u₁ − u₂:
+
+  J = (1 + e)μc,  v₁ = u₁ − J/m₁,  v₂ = u₂ + J/m₂.
+
+J is the **impulse** (N s): the change of momentum each block receives, equal and opposite. The
+event also records its ΔKE from the formula below, not by subtracting kinetic energies, so the
+bookkeeping check (24.5) compares two different routes.
+
+<!-- src: backend/src/simforge/physics/collisions/engine.py:228-233 -->
+```python
+                mu = m[i] * m[i + 1] / (m[i] + m[i + 1])
+                j_ = (1.0 + e) * mu * c
+                dke = -0.5 * mu * (1.0 - e * e) * c * c  # plan R1
+                v[i] -= j_ / m[i]
+                v[i + 1] += j_ / m[i + 1]
+                impulse = -j_
+```
+
+The event table stores the impulse **on block i**, signed (+ is to the right), so a pair's impulse
+is −J: block i is pushed left.
+
+**Worked example, continued** (e = 1). μ = 1 × 3/4 = 0.75 kg, c = 2 m/s, J = 2 × 0.75 × 2 = 3 N s.
+v₁ = 1 − 3/1 = −2 m/s and v₂ = −1 + 3/3 = 0. Check: momentum before 1 − 3 = −2, after −2 + 0 = −2 ✓;
+kinetic energy before ½(1)(1)² + ½(3)(1)² = 2 J, after ½(1)(2)² + 0 = 2 J ✓ (elastic).
+
+**Energy lost** (proved, plan R1). Expanding KE after minus KE before gives
+
+  ΔKE = −½μ(1 − e²)c².
+
+It is zero for e = 1 and largest for e = 0. **Example (the `inelastic_pair` preset):** m₁ = 2 kg at
++3 m/s, m₂ = 1 kg at −1 m/s, e = 0.5. μ = 2/3 kg, c = 4 m/s, so ΔKE = −½ × (2/3) × 0.75 × 16 = **−4 J**.
+Check by hand: J = 1.5 × (2/3) × 4 = 4 N s, so v₁ = 3 − 2 = 1 m/s, v₂ = −1 + 4 = 3 m/s; KE goes from
+9 + 0.5 = 9.5 J to 1 + 4.5 = 5.5 J, a change of −4 J ✓.
+
+**Walls** are infinitely heavy, so a block bouncing off one keeps no momentum bookkeeping of its own:
+v′ = −e_w v. The wall gives an impulse (1 + e_w)m|v|, + at the left wall, − at the right. This is
+the **only** way the total momentum can change.
+
+**Two modelling rules** (stated on the page as assumptions, not physics):
+- **Simultaneous collisions** (two pairs touching at the same instant, as in Newton's cradle) are
+  resolved one pair at a time, from left to right. Real three-body contact depends on how the
+  blocks deform, which this model does not include; that is why a start with touching blocks is
+  refused and the cradle preset has small gaps.
+- **e = 0 with touching neighbours:** one sticking collision makes the pair move together, and a
+  touching neighbour still closing on them would then collide again at once, without end. The
+  engine takes the limit of that cascade: the whole touching cluster takes one common velocity
+  (total momentum over total mass) in one event. A stuck group driven into a **wall** is the same
+  idea: bounce, re-stick, bounce, ... shrinks its speed each round by r = (M − (1 + e_w)m_wall)/M,
+  so when r ≥ 0 the limit is rest, taken in one event. (Try it: 1 kg at the wall, 3 kg stuck to
+  it, e_w = 1 gives r = 0.5.)
+
+### 24.4 Floating point: anchors and snapping **[IB-friendly idea]**
+Two ways to store positions:
+- **Step forward** at every event: x ← x + v·Δt. Each step adds a rounding error, and after 3,000
+  events they have added up.
+- **Anchor:** keep (x_k, t_k, v) from the block's last event and compute x(t) = x_k + v(t − t_k)
+  only when needed. Each position has the rounding of **one** formula, however many events there
+  were. SimForge does this (plan D3).
+
+When a pair collides, the engine also **snaps** the right block exactly into contact
+(x_{i+1} = xᵢ + wᵢ). Otherwise a gap of −10⁻¹⁶ m, created by rounding, would leave the blocks
+very slightly inside each other. Any other gap that rounding has made a tiny bit negative is
+clamped to 0, but only within the stated allowance δ_g = 8ε(|x| + w + |v|t); anything deeper is an
+engine error and the overlap check CL-C3 fails. (Snapping itself is tested differently: with it
+turned off, a test sees that the contact x_{i+1} = xᵢ + wᵢ is no longer exact to the last bit. The
+error left is within δ_g, so CL-C3 alone could not see it.)
+
+### 24.5 The bookkeeping: four checks every run **[IB-friendly]**
+The model checks itself against conservation laws (plan D9). Each check reports
+(measured error) / (allowed error), and passes at or below 1.
+| Check | The law | Why it holds |
+|---|---|---|
+| CL-C1 | P_end − P₀ = Σ wall impulses | collisions between blocks conserve momentum; only walls change it |
+| CL-C2 | KE_end − KE₀ = Σ ΔKE of the events | each event's ΔKE comes from its formula (24.3), a second route to the same total |
+| CL-C3 | no gap below −δ_g after any event | snapping and anchors (24.4) |
+| CL-C4 | total momentum unchanged at each block-block event | the centre of mass keeps its velocity |
+
+The allowance is 8ε × (number of events + 1) × the scale of the quantity: an **engineering**
+bound, a generous constant, not a proof. These checks are not the tests: they run on **your**
+inputs, every time. The tests compare against independent references (24.8).
+
+### 24.6 Galperin's billiard: π from collisions **[IB-friendly, with trigonometry]**
+A light block m₁ rests between a wall and a heavy block m₂ = 100ⁿ m₁ sliding towards it. Every
+collision is elastic. Count **all** collisions, wall bounces included:
+
+| m₂ : m₁ | collisions |
+|---|---|
+| 1 : 1 | 3 |
+| 100 : 1 | 31 |
+| 10⁴ : 1 | 314 |
+| 10⁶ : 1 | 3,141 |
+
+The digits of π appear. Galperin (2003) proved (**cited**) that the count is ⌈π/θ⌉ − 1 with
+θ = arctan√(m₁/m₂). For 100 : 1, θ = arctan(0.1) ≈ 0.09967 rad, π/θ ≈ 31.52, so the count is
+32 − 1 = 31. The idea behind it: in the scaled velocities (√m₁ v₁, √m₂ v₂) the kinetic energy is a
+circle, and each collision is a reflection that turns the state by 2θ around that circle until no
+more collisions can happen.
+
+The test (**tested**) computes ⌈π/θ⌉ − 1 in 60-digit decimal arithmetic (π from Machin's formula,
+arctan from its series, both independent of the engine) and requires the engine's count to match
+**exactly** for 1 : 1 up to 1 : 10⁶. At 1 : 10⁶ there are 3,141 collisions, more than the 2,000
+the page draws frame by frame, so the animation shows the even grid only and says so.
+
+### 24.7 Inelastic collapse: when the collisions crowd together **[Beyond IB]**
+Three equal blocks, small e, colliding (1,2), (2,3), (1,2), ... Write u = v₁ − v₂ and w = v₂ − v₃ and
+k = (1 + e)/2. One collision (1,2) maps (u, w) to (−eu, w + ku); a (2,3) collision maps it to
+(u + kw, −ew). One round of both is the matrix
+
+  M = [[k² − e, k], [−ek, −e]],  with det M = e² and tr M = k² − 2e.
+
+Its eigenvalues are real when tr² ≥ 4 det, which simplifies to e² − 14e + 1 ≥ 0, that is
+**e ≤ 7 − 4√3 ≈ 0.0718** (**proved**: redo the algebra). McNamara and Young (1992) showed
+(**cited**) that below this threshold infinitely many collisions can happen in a **finite** time:
+the gaps and speeds shrink geometrically, like Zeno's paradox.
+
+A computer cannot show infinity. The `three_body_collapse` preset (e = 0.05) shows the intervals
+shrinking until floating point runs out, and the engine raises a **heuristic** label "looks like
+inelastic collapse" when, in a run that loses energy, 10 events in a row fall at one instant or 10
+intervals and closing speeds in a row each shrink by more than 10 %. It is a label, not a proof;
+a test checks it appears at e = 0.05 and not at e = 0.1, and never on an elastic run.
+
+### 24.8 What is proved, tested and observed
+| Claim | Label |
+|---|---|
+| The pair rule conserves momentum, reverses the closing speed with factor e, ΔKE = −½μ(1 − e²)c² | **proved** (R1), **tested** on asymmetric masses for e ∈ {0, 0.3, 1} |
+| Equal masses with e = 1 exchange velocities; the cradle passes the velocity along | **tested** (R2) |
+| Galperin's counts for 1 : 1 to 1 : 10⁶ | **cited** formula, **tested** exactly |
+| Collapse threshold 7 − 4√3 for the alternating map | **proved** (algebra), collapse itself **cited** |
+| Mutants (1 + e²), swapped masses, a dropped or unsigned wall impulse, no snapping each fail a test | **tested** |
+| The checks' allowances (8ε × events × scale) | **engineering choice**, stated |
+| The collapse label | **heuristic**, labelled on the page |
+
+### 24.9 Checkpoint **[answer in your own words]**
+1. Why does this model need no time step, and what does it compute instead?
+2. Why can only neighbouring blocks collide on a line, and how many candidates are there for 4
+   blocks and two walls?
+3. Write Newton's experimental law and say what e = 1 and e = 0 mean.
+4. Why does storing an anchor (x_k, t_k, v) keep positions more accurate than adding v·Δt at
+   every event?
+5. Which check would catch a wall impulse recorded with the wrong sign, and why?
+6. Is "the collapse label proves inelastic collapse" proved, tested, observed or none of these?
+
+### 24.10 Exercises (no solutions given)
+- **E24.1** Two blocks: m₁ = 2 kg, w₁ = 0.5 m at x = 0 with v = 4 m/s; m₂ = 6 kg at x = 3 m at rest;
+  e = 1. When do they collide, and what are the velocities after? Check momentum and KE.
+- **E24.2** Repeat E24.1 with e = 0.5 and e = 0. Compute ΔKE from −½μ(1 − e²)c² and by subtracting the
+  kinetic energies. Then run both on the page and compare with the event table.
+- **E24.3** Derive J = (1 + e)μc from the two IB equations. Why is the code's form "stable" when one
+  mass is 10⁶ times the other? (Hint: what happens to (m₁ − em₂)/(m₁ + m₂) when the numbers are far apart?)
+- **E24.4** A block at 2 m/s bounces between two walls 5 m apart (its width 1 m) with e_w = 0.8.
+  Write the times of the first three bounces and the impulse at each. Does the run ever stop?
+- **E24.5** Using ⌈π/θ⌉ − 1, predict the count for a mass ratio of 16 : 1. Run it on the page with
+  your own blocks (not a preset) and compare.
+- **E24.6** For e = 0.05, compute k, the trace and the determinant of M, and decide whether its
+  eigenvalues are real.
+- **E24.7** (stretch) Newton's cradle with gaps passes the velocity along. Predict what happens if
+  the first block is twice as heavy as the rest, then check on the page. Which assumption from
+  24.3 matters if you close the gaps?
+
+## Part 25 — Discs in a box: collisions in two dimensions
+
+**Code:** `backend/src/simforge/physics/collisions/` (`engine_discs.py`, `discs_model.py`,
+`discs_schemas.py`), the route `api/routes/collisions.py`, and the "Discs in a box" view of
+`/physics/collisions` (`DiscsLab.tsx`, `DiscsResults.tsx`, `animation/DiscScene.tsx`). Roadmap
+4.2; plan and decisions D1-D11: `docs/plans/ROADMAP_4_2_PLAN.md`.
+**Read after:** Part 24 (events, restitution, the bookkeeping checks), Part 1 (vectors) and 1.7
+(floating point).
+
+**Labels** as in Part 24: **proved**, **tested**, **observed**, **cited**.
+**IB level:** 25.1-25.3 are IB Physics A.2 (momentum and collisions; 2-D collisions are HL), with
+vectors as in IB AA (the dot product). 25.4 uses the quadratic formula (IB AA) and asks a question
+IB never asks: which way of computing it loses digits. 25.6 (chaos) is Beyond IB, as an idea.
+
+### 25.1 Intuition: the same engine, one more dimension **[IB-friendly]**
+Part 24's engine asked one question again and again: which collision happens next, and when? On a
+line only neighbours could touch. In a box **any two discs can touch**, so with N discs there are
+N(N − 1)/2 pairs to check, plus each disc against the wall it is heading for in x and in y. For
+8 discs that is 28 pairs and at most 16 wall candidates, 44 in all. That is few enough to check
+every one after every collision; a gas of thousands of discs (step 4b) will need something
+cleverer.
+
+Between collisions each disc still moves in a straight line at constant velocity:
+**r**(t) = **r**₀ + **v**t, now with **r** = (x, y) and **v** = (vₓ, v_y). Positions are disc
+**centres** (in Part 24 they were left edges).
+
+### 25.2 When do two discs touch? A quadratic **[IB-friendly]**
+Two discs of radii Rᵢ and R_j touch when their centres are σ = Rᵢ + R_j apart. Write the
+relative position and velocity as Δ**r** = **r**_j − **r**ᵢ and Δ**v** = **v**_j − **v**ᵢ. After a time
+t the centres are Δ**r** + Δ**v** t apart, so they touch when
+
+|Δ**r** + Δ**v** t|² = σ²,
+
+and expanding the dot product gives a quadratic in t:
+
+a t² + 2b t + c = 0, with a = |Δ**v**|², b = Δ**r**·Δ**v**, c = |Δ**r**|² − σ².
+
+Read the three numbers physically:
+- c > 0 means the discs start apart;
+- **b < 0 means they are approaching** (the gap shrinks); if b ≥ 0 they never meet;
+- the discriminant d = b² − ac decides **hit or miss**: d < 0 means they pass each other.
+
+The collision is the **earlier** root, t = (−b − √d)/a: the moment they first touch (the later
+root is when they would separate if they passed through each other).
+
+**Worked example (the "ninety degrees" preset).** Disc 1 at (1, 2.5) m moving at (2, 0) m/s; disc 2
+at rest at (4, 2) m; both R = 0.5 m, so σ = 1 m. Δ**r** = (3, −0.5), Δ**v** = (−2, 0). Then
+a = 4, b = −6, c = 9 + 0.25 − 1 = 8.25 and d = 36 − 33 = 3, so t = (6 − √3)/4 ≈ **1.067 s**.
+
+### 25.3 The collision rule: push along the line of centres **[IB-friendly]**
+The discs are **smooth** (no friction), so at contact the only force is along the line joining the
+centres. Call the unit vector along it n̂ = Δ**r**/|Δ**r**|. The velocity components **across** that
+line (tangential) do not change at all. Along it, the collision is exactly Part 24's 1-D collision
+with the **normal closing speed** u = −Δ**v**·n̂:
+
+J = (1 + e) μ u, **v**ᵢ′ = **v**ᵢ − (J/mᵢ) n̂, **v**_j′ = **v**_j + (J/m_j) n̂, ΔKE = −½μ(1 − e²)u²,
+
+with μ = mᵢm_j/(mᵢ + m_j) as before. The impulse acts through both centres, so it has **no
+torque** about any point: momentum and angular momentum are both kept (**proved**, plan R1).
+Walls are simpler: a side wall reverses only vₓ (vₓ′ = −e_w vₓ), the floor and ceiling only v_y.
+
+<!-- src: backend/src/simforge/physics/collisions/engine_discs.py:227-239 -->
+```python
+        if j is not None:
+            dx, dy = x[j] - x[i], y[j] - y[i]
+            dist = math.sqrt(dx * dx + dy * dy)
+            nx, ny = dx / dist, dy / dist
+            u = max(-((vx[j] - vx[i]) * nx + (vy[j] - vy[i]) * ny), 0.0)  # normal closing speed
+            mu = m[i] * m[j] / (m[i] + m[j])
+            jn = (1.0 + e) * mu * u  # plan D3
+            dke = -0.5 * mu * (1.0 - e * e) * u * u
+            vx[i] -= jn / m[i] * nx
+            vy[i] -= jn / m[i] * ny
+            vx[j] += jn / m[j] * nx
+            vy[j] += jn / m[j] * ny
+            impulse: Vec = (-jn * nx, -jn * ny)
+```
+
+**The 90° rule** (**proved**, plan R2). Equal masses, e = 1, the target at rest. Then J = m u and
+u = **v**·n̂, so the target leaves with (**v**·n̂)n̂, the part of **v** along the line of centres, and
+the projectile keeps **v** − (**v**·n̂)n̂, the part across it. These two parts are perpendicular, so
+the discs leave **at 90°** to each other. In the worked example the impact parameter (the
+sideways offset) is β = 0.5 m = σ/2, so sin φ = β/σ = ½: the target leaves at 30° below the
+incoming line at 2 cos 30° ≈ 1.73 m/s and the projectile at 60° above it at 2 sin 30° = 1 m/s.
+Snooker players use this rule every day.
+
+### 25.4 Computing the root without losing digits **[IB-friendly idea]**
+Floating point stores about 16 significant digits (Part 1.7). Subtracting two nearly equal
+numbers keeps only the digits where they differ: this is **cancellation**. The textbook formula
+t = (−b − √d)/a cancels badly when √d is close to −b. Since d = b² − ac, that happens when c is
+small next to b²/a: the discs are already nearly touching compared with how far apart their
+centres are, at any speed. Multiply top and bottom by (−b + √d) and use b² − d = ac:
+
+t = (−b − √d)/a = **c / (−b + √d)**.
+
+Now −b > 0 and √d ≥ 0 are **added**, so nothing cancels. The engine also computes the
+discriminant in a second form, d = aσ² − (Δ**r** × Δ**v**)², with the 2-D cross product
+ΔxΔv_y − ΔyΔvₓ. It equals b² − ac exactly in algebra, but keeps its digits at a **graze** (when
+the discs barely touch and d is tiny).
+
+<!-- src: backend/src/simforge/physics/collisions/engine_discs.py:87-108 -->
+```python
+    b = dx * dvx + dy * dvy
+    dist = math.sqrt(dx * dx + dy * dy)
+    b_min = 4.0 * EPS * dist * (speed_i + speed_j)  # rounding in Δv comes from the discs' speeds
+    if not b < -b_min:
+        return None
+    c = dx * dx + dy * dy - sigma * sigma
+    cross = dx * dvy - dy * dvx
+    d = (dvx * dvx + dvy * dvy) * sigma * sigma - cross * cross  # = b² − ac, without cancellation
+    floor = b_min / dist
+    if c <= 0.0:
+        # A hair inside contact (rounding) and approaching: collide now (plan D2).
+        closing = max(math.sqrt(max(d, 0.0)) / sigma, -b / dist, floor)
+        # A closing speed that underflows to 0 is no approach at all (security review: it
+        # divided by zero in the simultaneity window).
+        return (0.0, closing) if closing > 0.0 else None
+    if d < 0.0:
+        return None
+    root = math.sqrt(d)
+    closing = max(root / sigma, floor)
+    if not closing > 0.0:
+        return None
+    return c / (-b + root), closing  # the stable form of the earlier root
+```
+
+One thing no formula can fix: when two discs **nearly touch**, c = |Δ**r**|² − σ² is itself a
+difference of nearly equal numbers. Its relative error is about ε(|Δ**r**|² + σ²)/|c|, so the
+contact time inherits it. This is **conditioning** (the problem is sensitive), not a bad method,
+and the tests use exactly that bound (**tested** against 50-digit `decimal` roots).
+
+The `b_min` line is the "approaching" test with a floor: rounding in Δ**v** is about ε times the
+discs' own speeds, so a pair counts as approaching only if b is more negative than that. Without
+it a pair could "collide" again at the same instant forever.
+
+### 25.5 No pushing apart, and the four checks **[IB-friendly]**
+After a collision, rounding can leave two discs a hair **inside** contact (by about 10⁻¹⁶ of the
+box). Part 24 snapped blocks back into contact. In 2-D a push must pick a direction and would move
+the centre of mass, so the engine does **not** correct positions. Instead (Rapaport's rule) only an
+approaching pair can collide, so a pair left a hair inside is already separating. The deepest
+overlap is **measured** after every event and reported. Each run checks (engineering allowances,
+8ε × events × scale, as in Part 24):
+- **CD-C1:** the momentum vector changes only by the wall impulses (each component);
+- **CD-C2:** KE_end − KE₀ equals the sum of each event's ΔKE from its formula;
+- **CD-C3:** no overlap deeper than δ_g = 8ε(L + R_max + V t), with V = √(2KE₀/m_min) a speed no
+  disc can exceed (kinetic energy never grows);
+- **CD-C4:** momentum and angular momentum about the box's centre are unchanged at each disc-disc
+  collision.
+
+e = 0 is refused for discs (e ≥ 0.01): two discs that stick move on together, and near a wall that
+starts Part 24's endless bounce-and-stick cascade. The line view keeps e = 0, with its own rules.
+
+Even with e ≥ 0.01 a **jam** remains: a disc pressed into a wall (or a corner) by another bounces
+off the wall, hits its neighbour, is pushed back, hits the wall again... When the wall's
+restitution is small (with e_w = 0 each round multiplies the speed by about (1 − e)/2), each round
+only shrinks the speeds and the discs never separate, so the true motion is the limit of infinitely many
+collisions at one instant, and the computer keeps going until the speeds underflow (fall below
+the smallest float). Real discs simply come to rest in contact; this model has no
+**resting-contact** rule, so a jam can use up the event cap, and the page labels it.
+
+### 25.6 Why 2-D collisions are chaotic **[Beyond IB, as an idea]**
+Two discs hit at angle φ. A tiny change in where the first disc is when it arrives changes φ, and
+after the collision the outgoing direction is off by roughly (2ℓ/σ) times as much, where ℓ is the
+distance it flew. Each collision multiplies a small error by such a factor, so after k collisions
+an error of 10⁻¹⁶ m can grow like (2ℓ/σ)ᵏ. With ℓ = 2 m and σ = 0.5 m that is 8ᵏ: after about 18
+collisions the 16 digits are gone.
+
+So a long run with many discs **cannot be checked against an exact answer**: the computed path is
+not the true path after a while. What can still be checked are the conservation laws (25.5), and
+short runs against exact references. This is why the tests use short runs, why time reversal
+returns to the start only within an estimate built from the run's own collisions, and why the page
+warns that a change in the last digit can change a long run completely. (The statistics of a gas
+in 4b do not need the exact path, only its averages.)
+
+### 25.7 What is proved, tested and observed
+| Claim | Label |
+|---|---|
+| The pair rule conserves momentum and angular momentum, keeps tangential components, ΔKE = −½μ(1 − e²)u² | **proved** (R1), **tested** on unequal masses and radii |
+| Equal elastic discs, target at rest, leave at 90° | **proved** (R2), **tested** on three impact parameters |
+| An elastic hit turns the relative velocity by π − 2 arcsin(β/σ), any masses | **cited** (hard-sphere scattering), **tested** |
+| A head-on run equals the line model's run | **tested** (a consistency check) |
+| The stable root and the cross-product discriminant against 50-digit roots; the textbook root fails a separating case | **tested** |
+| The checks' allowances | **engineering choice**, stated |
+| The worst valid run (8 discs, 20,000 events) takes about 1.5 s | **observed** on the cloud machine |
+| A jam against a wall or in a corner cascades at one instant (no resting-contact rule) | **tested**, labelled on the page |
+
+### 25.8 Checkpoint **[answer in your own words]**
+1. Why must the engine check every pair of discs, when on a line it checked only neighbours?
+2. In a t² + 2bt + c = 0, what do the signs of b and of d tell you physically?
+3. Why does a smooth collision leave the tangential velocity components unchanged?
+4. Explain the 90° rule using the two parts of **v**.
+5. Why is c / (−b + √d) safer to compute than (−b − √d)/a? When do the two agree?
+6. Is "a long 8-disc run follows the true motion" proved, tested, observed or none of these?
+
+### 25.9 Exercises (no solutions given)
+- **E25.1** Disc 1 (R = 0.5 m) at (0, 0) moving at (3, 1) m/s; disc 2 (R = 0.5 m) at rest at (4, 2) m.
+  Do they collide? If so, when, and where is each centre at that moment?
+- **E25.2** In E25.1 take equal masses and e = 1. Find n̂, u and the velocities after. Check that
+  they are perpendicular and that kinetic energy is kept.
+- **E25.3** Repeat E25.2 with m₂ = 3m₁ and e = 0.5. Compute ΔKE from −½μ(1 − e²)u² and by
+  subtracting kinetic energies.
+- **E25.4** Show that (−b − √d)/a = c/(−b + √d). Then take a = 1, b = −10⁸, c = 1 and compute both
+  on a calculator or in Python. Which one is right?
+- **E25.5** A disc bounces in a 6 m × 6 m box (R = 0.5 m) from (2, 2) at (√3, 1) m/s with e_w = 1.
+  Which wall does it hit first, when, and at what angle does it leave?
+- **E25.6** Run the **head on** preset in the discs view, then build the same run in the line view
+  (widths 2R, left edges x − R, walls at 0 and L_x). Compare the event tables.
+- **E25.7** (stretch) Run **box of eight**, change one starting velocity in its 6th significant
+  digit, and run again. After how many collisions do the two event tables differ?
+
+---
+
+## Part 26 — Two-body orbits: Kepler's equation instead of time steps
+
+**Code:** `backend/src/simforge/physics/orbits/` (`kepler.py`, `two_body.py`, `schemas.py`,
+`model.py`), the route `api/routes/orbits.py`, and the page `/physics/orbits` (`OrbitsLab.tsx`,
+`OrbitsResults.tsx`, `animation/OrbitScene.tsx`). Roadmap 4.3; plan and decisions O1-O11:
+`docs/plans/ROADMAP_4_3_PLAN.md`.
+**Read after:** Part 1 (vectors), 1.7 (floating point), Part 20 (energy) and Part 23 (samples).
+
+**Labels** as in Part 24: **proved**, **tested**, **observed**, **cited**.
+**IB level:** 26.1-26.3 are IB Physics D.1 (gravitational fields: Newton's law of gravitation,
+orbital speed, Kepler's third law, orbital and escape energy) and A.2 (centre of mass), taken from
+circles to ellipses. 26.4 uses Newton's method, which IB AA HL meets as an idea; 26.5 (losing
+digits) is Beyond IB, as an idea.
+
+### 26.1 Intuition: two bodies are really one **[IB-friendly]**
+Each body pulls the other with a force of size G m₁ m₂ / r², along the line between them. Newton's
+third law makes the two forces equal and opposite, so the total momentum never changes: the
+**centre of mass** (here called the **barycentre**) moves at a constant velocity, and we put it at
+rest at the origin.
+
+Now look at body 2 *from* body 1. Its position relative to body 1 is **r** = **r₂** − **r₁**, and
+subtracting the two equations of motion gives
+
+  **r̈** = −μ **r** / r³,  with μ = G(m₁ + m₂).
+
+That is the motion of **one** body around a fixed centre of "mass" m₁ + m₂. Solve it once, then
+place the real bodies on opposite sides of the barycentre:
+
+  **r₁** = −(m₂/M) **r**,  **r₂** = (m₁/M) **r**,  M = m₁ + m₂.
+
+So the Sun and the Earth both move on ellipses about a point that is (for them) inside the Sun;
+two equal stars move on matching ellipses, always opposite each other. Try the **equal binary**
+preset.
+
+### 26.2 Ellipses and their numbers **[IB-friendly]**
+For a bound orbit the path is an **ellipse** with the centre of attraction at one focus (Kepler's
+first law; **proved** from the inverse-square law in Newtonian mechanics, **cited**). Two numbers
+fix its shape:
+- the **semi-major axis** a (half the long diameter), set by the energy: the specific orbital
+  energy is ε = ½v² − μ/r = −μ/(2a), so a = −μ/(2ε). A bound orbit has ε < 0;
+- the **eccentricity** e: 0 for a circle, close to 1 for a long, thin ellipse.
+
+The closest point (**periapsis**) is at r = a(1 − e) and the farthest (**apoapsis**) at
+r = a(1 + e). From ε you also get **vis-viva**, v² = μ(2/r − 1/a), which says how fast the body
+moves at any distance. When ε reaches 0 the body escapes: v = √(2μ/r) is the **escape speed**,
+which the page shows and which the refusal message quotes if you go faster.
+
+The program finds a and e from the starting position and velocity. e comes from the
+**eccentricity vector** (also called the Laplace-Runge-Lenz vector), **e** = (**v** × **h**)/μ − **r̂**,
+which points at periapsis and has length e. With angular momentum per unit mass h = x v_y − y v_x
+(a signed number in 2-D: positive means anticlockwise), the inverse-square force keeps three things
+fixed: ε, h and the vector **e**. Fixed **e** means the ellipse does not turn: that is special to
+the inverse-square law.
+
+Worked example (the **leo satellite** preset): r = 6.771 × 10⁶ m, μ = G M_⊕ ≈ 3.986 × 10¹⁴ m³ s⁻².
+A circle needs v = √(μ/r) ≈ 7.67 km/s and takes T = 2πr/v ≈ 5,545 s ≈ 92.4 minutes.
+
+### 26.3 Kepler's three laws as checks **[IB-friendly]**
+1. **Ellipses** (26.2): the page draws the path through the exact samples; the tests compare it
+   with an independent numerical integration (26.6).
+2. **Equal areas in equal times:** the line from body 1 to body 2 sweeps area at the rate ½|h|. h
+   is fixed, so the rate is fixed: the **areal velocity** chart on the page is flat, and the body
+   moves fastest at periapsis. (Halley's comet spends most of its 75 years far out.)
+3. **T² = 4π²a³/μ:** the program *computes* the period this way, so on the page this is exact by
+   construction, not a measurement, and the page says so. The independent check is in the tests:
+   a numerical integration, which knows nothing of Kepler, closes the orbit at time T.
+
+IB's version is T² = 4π²r³/(GM) for a circle with a small mass; here r becomes a and M becomes
+m₁ + m₂.
+
+### 26.4 Kepler's equation and Newton's method **[IB-friendly idea]**
+To find where the body is at time t, Kepler introduced two angles:
+- the **mean anomaly** M = M₀ + n t, which grows evenly in time (n = 2π/T);
+- the **eccentric anomaly** E, which fixes the position: x′ = a(cos E − e), y′ = a√(1 − e²) sin E,
+  measured with periapsis on the x′ axis.
+
+They are linked by **Kepler's equation**, M = E − e sin E. Given E you get M at once, but given M
+there is **no formula** for E: the equation mixes E with sin E. So it is solved numerically with
+**Newton's method**: from a guess E, the next guess is
+
+  E − f(E)/f′(E),  with f(E) = E − e sin E − M and f′(E) = 1 − e cos E.
+
+Each step roughly doubles the number of correct digits once you are close. Newton's method can
+fly off from a bad guess, so the solver adds two safety features:
+- it starts at E = π, from which Newton's method is known to converge for every e < 1 (Charles and
+  Tatum, 1998, **cited**);
+- it keeps a **bracket** [lo, hi] that must contain the answer (f is increasing, so the sign of f
+  says which side we are on); a step that leaves the bracket is replaced by its midpoint
+  (bisection, which always works, just slowly).
+
+<!-- src: backend/src/simforge/physics/orbits/kepler.py:41-56 -->
+```python
+    for k in range(1, MAX_ITER + 1):
+        f = big_e - e * math.sin(big_e) - m
+        if f > 0.0:
+            hi = big_e
+        elif f < 0.0:
+            lo = big_e
+        else:
+            return big_e, k
+        slope = 1.0 - e * math.cos(big_e)
+        step = f / slope
+        nxt = big_e - step
+        if abs(step) <= 4.0 * EPS * (abs(big_e) + m + 1.0) / slope:
+            return min(max(nxt, lo), hi), k  # inside the bracket, so E stays in [0, 2π]
+        if not lo <= nxt <= hi:
+            nxt = 0.5 * (lo + hi)
+        big_e = nxt
+```
+
+When does it stop? When the step is smaller than the **rounding noise** in f divided by the slope.
+The first version stopped at a fixed 4ε·|E|, ignoring the slope; near periapsis of a long ellipse
+the slope 1 − e cos E is small (about 0.1 at e = 0.9), so the noise in the step was ten times
+bigger than the stop test, and the solver flipped forever between two neighbouring floats. A scan
+over 100,000 values of M found it; the tests hold the fixed rule to at most 16 iterations
+(**tested**), and that scan saw at most 14 (**observed**).
+
+### 26.5 Long ellipses lose digits **[Beyond IB, as an idea]**
+Near periapsis of an orbit with e = 0.99, cos E ≈ 1 and e ≈ 0.99, so cos E − e is a small
+difference of two numbers near 1: the leading digits cancel and the rounding error (1.7) is now a
+hundred times larger relative to the answer. The same happens to 1 − e cos E and 1 − e². The cure
+is algebra, not more precision: write cos E = 1 − 2 sin²(E/2), so
+
+  cos E − e = (1 − e) − 2 sin²(E/2),  1 − e cos E = (1 − e) + 2e sin²(E/2),
+
+and compute 1 − e once. Nothing large is subtracted any more. A prototype measured the energy
+error at periapsis falling from 47 to 2.3 in units of ε·κ (**observed**), where κ = (1 + e)/(1 − e)
+is how much ½v² and μ/r cancel in ε at periapsis.
+
+The same idea explains the limit e ≤ 0.99: errors near periapsis grow like 1/(1 − e), so the cap
+keeps that factor at 100, and every check's allowance carries the factor κ.
+
+One more trap: for a **circle**, the eccentricity vector is rounding noise, so its direction (ω,
+the argument of periapsis) is meaningless. The program measures the starting angle from that same
+ω, so the start is reproduced wherever the noise points; an earlier version measured it apart from
+ω and put a circular start at the wrong angle (found in review, before any code existed).
+
+### 26.6 The checks, and what they do and do not show
+Every run reports four checks (engineering allowances, a generous constant times ε and κ):
+- **KP-C1:** the energy ½|v|² − μ/r stays at its starting value;
+- **KP-C2:** the angular momentum h stays fixed (Kepler's second law);
+- **KP-C3:** the eccentricity vector stays fixed (the ellipse does not turn);
+- **KP-C4:** each solved Kepler equation's residual |E − e sin E − M| is tiny.
+
+These check the **arithmetic** of an exact formula, not the physics: a wrong formula could conserve
+energy perfectly. The physics is checked in the tests against independent references: Kepler's
+equation against a 50-digit bisection; r = a(1 ± e) at periapsis and half a period later; vis-viva
+at every sample; equal areas by adding up thin triangles; and a numerical integration of
+**r̈** = −μ**r**/r³ with SciPy, which shares no code with the model; in the plan's prototype it agreed to about 10⁻¹² of a for the
+Earth (**observed**), and the tests check that the gap shrinks when the integrator's tolerance is
+halved, which is evidence, not a proof.
+
+Rounding in M = M₀ + n t also grows with time: after k periods the phase is off by about
+2πk(1 + 1.5κ)ε radians (n inherits the energy's cancellation). The page prints this estimate for
+each run.
+
+### 26.7 What is proved, tested and observed
+| Claim | Label |
+|---|---|
+| Two bodies reduce to one in the relative coordinate; both move about a fixed barycentre | **proved** (Newton's third law), **tested** (m₁**r₁** + m₂**r₂** = 0) |
+| Bound orbits are ellipses with a, e from the energy and the eccentricity vector | **cited** (Murray and Dermott), **tested** against an independent integration |
+| Newton from E = π converges for all e < 1 | **cited** (Charles and Tatum 1998); the bracket makes it safe regardless |
+| Kepler's equation is solved to about ε·2π/(1 − e cos E) in at most 16 iterations | **tested** against 50-digit `decimal` |
+| Periapsis and apoapsis distances, vis-viva, equal areas, the circular limit | **tested** |
+| The period from T² = 4π²a³/μ closes an independently integrated orbit | **tested**, with an **observed** integration bound |
+| The per-run check allowances | **engineering choice**, stated |
+
+### 26.8 Checkpoint **[answer in your own words]**
+1. Why can two bodies be replaced by one body moving about a fixed centre? What is the mass of
+   that centre?
+2. Where is the barycentre of the Earth and the Sun, roughly, and why does the Sun still move?
+3. Why does Kepler's equation need Newton's method? What does the bracket add?
+4. Why is the third-law row on the page not a test of anything?
+5. Which conserved quantity tells you the ellipse does not rotate?
+6. Why does an orbit with e = 0.99 lose more digits than a circle, and where on the orbit?
+
+### 26.9 Exercises (no solutions given)
+- **E26.1** A satellite is 400 km above the Earth (R = 6,371 km, M = 5.97 × 10²⁴ kg). Find its
+  speed and period on a circular orbit. Check with the **leo satellite** preset.
+- **E26.2** Halley's comet has a = 17.8 au and e = 0.967. Find its periapsis and apoapsis
+  distances in au and its period in years (μ ≈ G M_⊙).
+- **E26.3** Use vis-viva to find Halley's comet's speed at periapsis and at apoapsis. Check that
+  r × v is the same at both (angular momentum).
+- **E26.4** Solve M = E − 0.5 sin E for M = 1 by hand with Newton's method from E = π. How many
+  steps until four decimal places stop changing?
+- **E26.5** Show that cos E − e = (1 − e) − 2 sin²(E/2). Then take e = 0.99, E = 0.001 and compute
+  both sides in Python. Which keeps more correct digits?
+- **E26.6** Start the Earth with 1.5 times its speed. Is it still bound? What does the page say,
+  and what is the escape speed?
+- **E26.7** (stretch) Run the **equal binary** preset, then make m₂ ten times smaller. How do the
+  two ellipses change, and why does the period change too?
+
 ---
 
 ## Appendix — Symbol table
@@ -5615,13 +6264,44 @@ picture is SVG, so each position is an attribute a test can read and a screen re
 | `r` (Part 23) | playback rate: model seconds per wall second. Not a position vector `r` | — | `rate` |
 | `S` (Part 23) | displayed samples per oscillation period, `min((N − 1)/cycles, f·T/r)`; warns below 8 | — | `displayedSamplesPerPeriod` |
 | `f_frame` (Part 23) | assumed nominal screen frame rate (60 Hz). Not the drive frequency | Hz | `F_FRAME`, `fFrame` |
+| `e`, `e_w` (Part 24) | coefficients of restitution between blocks and at the walls. Not Euler's number | — | `restitution`, `wall_restitution` |
+| `μ` (Part 24) | reduced mass `m₁m₂/(m₁ + m₂)` | kg | `mu` |
+| `J` (Part 24) | impulse of a collision, `(1 + e)μc` | N s | `impulse` (signed, on block i) |
+| `g`, `c` (Part 24) | gap between neighbours; closing speed `vᵢ − v_{i+1}`. Not gravity, not the drag constant | m, m/s | `g`, `c` |
+| `σ` (Part 25) | sum of two radii, the centre distance at contact | m | `sigma` |
+| `a`, `b`, `c`, `d` (Part 25) | the contact quadratic `at² + 2bt + c = 0`: `\|Δv\|²`, `Δr·Δv`, `\|Δr\|² − σ²` and its discriminant | m²/s², m²/s, m², m⁴/s² | `b`, `c`, `d` |
+| `n̂`, `u` (Part 25) | unit vector along the line of centres; normal closing speed `−Δv·n̂` | —, m/s | `nx, ny`, `u` |
 | `u` (Part 19) | estimated accuracy of the best angle, `2√(ε_R/K)` (an estimate, not a bound). Not Part 3's `u = k·t`! | degrees | `best_angle_uncertainty_deg` |
 
 ---
 
 ## Changes from the previous version of this guide
 
-**This version (roadmap 2.6, animation):**
+**This version (roadmap 4.3, two-body orbits):**
+- **Added Part 26:** the reduction to one body and the barycentre; ellipses, a, e, vis-viva and the
+  escape speed; Kepler's three laws as checks (and why the third is exact by construction on the
+  page); Kepler's equation and Newton's method with a bracket, with a checked excerpt from
+  `kepler.py`; cancellation near periapsis; the checks KP-C1 to KP-C4; checkpoint and exercises
+  E26.1-E26.7.
+- **Added** Part 26 to the header, the reading order (stage 19) and the contents.
+
+**The previous version (roadmap 4.2, discs in a box):**
+- **Added Part 25:** every pair as a candidate; the contact time as a quadratic and what b, c and
+  d mean; the push along the line of centres and the 90° rule; the stable root c/(−b + √d), the
+  cross-product discriminant and the conditioning of a near-contact; no position correction and
+  the four checks CD-C1 to CD-C4; why 2-D collisions are chaotic; two checked excerpts from
+  `engine_discs.py`, checkpoint and exercises E25.1-E25.7.
+- **Added** Part 25 to the header, the reading order (stage 18), the contents and the symbol table.
+
+**The previous version (roadmap 4.1, collisions on a line):**
+- **Added Part 24:** events instead of time steps; the next-collision time from the gap and the
+  closing speed; restitution, impulse and ΔKE = −½μ(1 − e²)c² with worked examples; walls; the
+  simultaneous and e = 0 modelling rules; anchors and contact snapping; the four bookkeeping checks;
+  Galperin's π; the inelastic-collapse threshold 7 − 4√3; two checked excerpts from `engine.py`,
+  checkpoint and exercises E24.1-E24.7.
+- **Added** Part 24 to the header, the reading order (stage 17), the contents and the symbol table.
+
+**The previous version (roadmap 2.6, animation):**
 - **Added Part 23:** a film is a list of photographs (samples, not motion); where the samples come
   from; sample-and-hold and its binary search; the anchored clock (no drift, exact end); aliasing
   and the stroboscope with the under-resolved-motion warning `S = min((N − 1)/cycles, f·T/r)`
