@@ -19,6 +19,7 @@ from simforge.api.routes import (
     economy,
     experiments,
     foundations_physics,
+    foundations_quant,
     health,
     orbits,
     oscillator,
@@ -66,6 +67,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         oscillator.router,
         economy.router,
         quant.router,
+        foundations_quant.router,
         experiments.router,
     ):
         app.include_router(router, prefix=API_PREFIX)

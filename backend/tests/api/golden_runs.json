@@ -1176,5 +1176,38 @@
    "v2x": -0.5350000000000003,
    "v2y": 0.0
   }
+ },
+ {
+  "environment": {
+   "cpu": "Intel(R) Xeon(R) Processor @ 2.10GHz",
+   "numpy_version": "2.5.4",
+   "platform": "linux-x86_64",
+   "scipy_version": "1.18.1"
+  },
+  "inputs": {
+   "scale": -0.5,
+   "shift": 2.5,
+   "values": [
+    3.7,
+    -1.2,
+    3.7,
+    0.4,
+    19.5,
+    2.25,
+    1.1
+   ]
+  },
+  "model_id": "quant.foundations.descriptive",
+  "model_version": "1.0.0",
+  "output_digest": "3c320372f99aa652859dc68b1e4dc044a4efb59fa2eec544d3d7c594e79dcf4c",
+  "summary": {
+   "ib_q1": 0.4,
+   "ib_q3": 3.7,
+   "ib_standard_deviation": 6.454258205215518,
+   "mean": 4.207142857142857,
+   "median": 2.25,
+   "n": 7,
+   "outliers": 1
+  }
  }
 ]

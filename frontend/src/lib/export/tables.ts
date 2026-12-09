@@ -7,6 +7,7 @@
 import type {
   AdAsResponse,
   AngleSweepResponse,
+  DescriptiveResponse,
   IntegratorStudyResponse,
   DiscsResponse,
   LineResponse,
@@ -735,6 +736,44 @@ export function profileTables(r: ProfileResponse): Table[] {
   ];
 }
 
+/** IB Foundations Q1: the data (as sent and sorted) and every statistic under both conventions. */
+export function descriptiveTables(r: DescriptiveResponse): Table[] {
+  const stats: [string, Cell, Cell][] = [
+    ["n", r.n, r.n],
+    ["mean", r.mean, r.mean],
+    ["median", r.median, r.median],
+    ["q1", r.ib.q1, r.interpolated.q1],
+    ["q3", r.ib.q3, r.interpolated.q3],
+    ["iqr", r.ib.iqr, r.interpolated.iqr],
+    ["variance", r.ib.variance, r.interpolated.variance],
+    ["standard_deviation", r.ib.standard_deviation, r.interpolated.standard_deviation],
+    ["min", r.min, r.min],
+    ["max", r.max, r.max],
+    ["range", r.range, r.range],
+    ["lower_fence", r.ib.lower_fence, null],
+    ["upper_fence", r.ib.upper_fence, null],
+  ];
+  return [
+    {
+      name: "data",
+      label: "data",
+      columns: [
+        { name: "value_as_sent", values: r.values },
+        { name: "value_sorted", values: r.sorted_values },
+      ],
+    },
+    {
+      name: "statistics",
+      label: "statistics",
+      columns: [
+        { name: "statistic", values: stats.map((s) => s[0]) },
+        { name: "ib_convention", values: stats.map((s) => s[1]) },
+        { name: "interpolated_and_sample", values: stats.map((s) => s[2]) },
+      ],
+    },
+  ];
+}
+
 export type ExportableResponse =
   | ProjectileResponse
   | QuadraticDragResponse
@@ -756,7 +795,8 @@ export type ExportableResponse =
   | SchoolsResponse
   | MonteCarloResponse
   | SensitivityResponse
-  | ProfileResponse;
+  | ProfileResponse
+  | DescriptiveResponse;
 
 /** The CSV tables for any model's response, chosen by its model id ([] if unknown). */
 export function exportTables(response: ExportableResponse): Table[] {
@@ -803,6 +843,8 @@ export function exportTables(response: ExportableResponse): Table[] {
       return sensitivityTables(response as SensitivityResponse);
     case "quant.dataset_profile":
       return profileTables(response as ProfileResponse);
+    case "quant.foundations.descriptive":
+      return descriptiveTables(response as DescriptiveResponse);
     default:
       return [];
   }

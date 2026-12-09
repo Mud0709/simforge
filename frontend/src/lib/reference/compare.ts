@@ -215,6 +215,10 @@ export function inputFields(r: ModelResponse): Fields {
       options: r.options,
     });
   }
+  if (isModelResponse(r, "quant.foundations.descriptive")) {
+    // As inputs= in backend/.../routes/foundations_quant.py: the values as sent, a and b.
+    return flatten({ values: r.values, scale: r.scale, shift: r.shift });
+  }
   return {};
 }
 
@@ -442,6 +446,18 @@ export function summaryFields(r: ModelResponse): Fields {
       missing_cells: r.missing_cells,
       duplicate_rows: r.duplicates.duplicate_rows,
       mixed_columns: r.columns.filter(isMixed).length,
+    };
+  }
+  if (isModelResponse(r, "quant.foundations.descriptive")) {
+    // As summary= in backend/.../routes/foundations_quant.py.
+    return {
+      n: r.n,
+      mean: r.mean,
+      median: r.median,
+      ib_q1: r.ib.q1,
+      ib_q3: r.ib.q3,
+      ib_standard_deviation: r.ib.standard_deviation,
+      outliers: r.ib.outliers.length,
     };
   }
   return {};

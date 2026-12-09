@@ -19,6 +19,7 @@ from simforge.api.routes.economy import (
     SOLOW,
 )
 from simforge.api.routes.foundations_physics import COLLISIONS as FOUNDATIONS_COLLISIONS
+from simforge.api.routes.foundations_quant import DESCRIPTIVE
 from simforge.api.routes.orbits import TWO_BODY
 from simforge.api.routes.oscillator import (
     OSCILLATOR,
@@ -57,6 +58,7 @@ ENTRIES: tuple[ModelEntry[Any, Any, Any], ...] = (
     DISCS,
     TWO_BODY,
     FOUNDATIONS_COLLISIONS,
+    DESCRIPTIVE,
 )
 
 _BY_ID = {entry.info.id: entry for entry in ENTRIES}

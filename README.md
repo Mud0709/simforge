@@ -202,6 +202,12 @@ typed) and a few counts.
 
 ![Dataset profile workspace: missing values, a histogram, column types and accounting checks](docs/images/quant-lab.png)
 
+**IB Foundations: describing data the IB way** (`/foundations/quant/descriptive`, Track A,
+Maths AA 4.2-4.3). Type a data set and get the mean, median, mode, quartiles, σ, the 1.5 × IQR
+outliers and a box plot, with the IB conventions (medians of halves, σ dividing by n) beside
+the interpolated quartiles and s that spreadsheets use, and the effect of y = a x + b. Values
+are read as the decimals typed and every statistic is exact before it is rounded once.
+
 **Experiment log and replay** (`/experiments`). Every saved run from all three labs, newest
 first and filterable by lab, each with a one-line result written by its model. Open a run to
 load its inputs back into its page, give it a name and a note, or replay it.
