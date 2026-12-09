@@ -295,6 +295,11 @@ question, a deeper extension, and links to Track B. Cost is a rough size (S, M o
 ### Physics
 
 #### P1. Kinematics and motion graphs (cost S, high reuse)
+**Status: built (2026-12-05)** as `physics.foundations.kinematics`, page
+`/foundations/physics/kinematics` (validation in `SCIENTIFIC_VALIDATION.md`; brief
+`docs/briefs/A-P1.md`). Not built from the plan below: the shared time cursor and the
+"acceleration" control for projectiles; the drag comparison uses the main lab's linear drag.
+Syllabus lines re-checked 2026-12-05 against the Physics guide (first assessment 2025).
 - **Syllabus:** Physics A.1 Kinematics (SL and HL; no additional HL content): the equations of
   motion; projectiles without fluid resistance treated quantitatively; the effect of fluid
   resistance **qualitatively** only. The trajectory equation is not required.

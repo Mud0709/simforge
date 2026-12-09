@@ -2981,7 +2981,7 @@
           "line": {
             "anyOf": [
               {
-                "$ref": "#/components/schemas/LineOut"
+                "$ref": "#/components/schemas/simforge__foundations__physics__gravity__schemas__LineOut"
               },
               {
                 "type": "null"
@@ -2991,7 +2991,7 @@
           "line_curves": {
             "anyOf": [
               {
-                "$ref": "#/components/schemas/LineCurves"
+                "$ref": "#/components/schemas/simforge__foundations__physics__gravity__schemas__LineCurves"
               },
               {
                 "type": "null"
@@ -3075,6 +3075,141 @@
           "metadata"
         ],
         "title": "FoundationsGravityResponse",
+        "type": "object"
+      },
+      "FoundationsKinematicsRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "save_experiment": {
+            "default": true,
+            "title": "Save Experiment",
+            "type": "boolean"
+          },
+          "setup": {
+            "discriminator": {
+              "mapping": {
+                "line": "#/components/schemas/LineMotion",
+                "projectile": "#/components/schemas/ProjectileMotion"
+              },
+              "propertyName": "kind"
+            },
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/LineMotion"
+              },
+              {
+                "$ref": "#/components/schemas/ProjectileMotion"
+              }
+            ],
+            "title": "Setup"
+          }
+        },
+        "title": "FoundationsKinematicsRequest",
+        "type": "object"
+      },
+      "FoundationsKinematicsResponse": {
+        "additionalProperties": false,
+        "properties": {
+          "assumptions": {
+            "items": {
+              "$ref": "#/components/schemas/Assumption"
+            },
+            "title": "Assumptions",
+            "type": "array"
+          },
+          "checks": {
+            "items": {
+              "$ref": "#/components/schemas/ValidationCheck"
+            },
+            "title": "Checks",
+            "type": "array"
+          },
+          "line": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/simforge__foundations__physics__kinematics__schemas__LineOut"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "line_curves": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/simforge__foundations__physics__kinematics__schemas__LineCurves"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "metadata": {
+            "$ref": "#/components/schemas/RunMetadata"
+          },
+          "model": {
+            "$ref": "#/components/schemas/ModelInfo"
+          },
+          "notes": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Notes",
+            "type": "array"
+          },
+          "projectile": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ProjectileOut"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "projectile_curves": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ProjectileCurves"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "setup": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/LineMotion"
+              },
+              {
+                "$ref": "#/components/schemas/ProjectileMotion"
+              }
+            ],
+            "title": "Setup"
+          },
+          "units": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "title": "Units",
+            "type": "object"
+          }
+        },
+        "required": [
+          "model",
+          "setup",
+          "units",
+          "assumptions",
+          "line",
+          "line_curves",
+          "projectile",
+          "projectile_curves",
+          "checks",
+          "notes",
+          "metadata"
+        ],
+        "title": "FoundationsKinematicsResponse",
         "type": "object"
       },
       "FoundationsShmRequest": {
@@ -4056,78 +4191,42 @@
         "title": "KindCounts",
         "type": "object"
       },
-      "LineCurves": {
+      "LineMotion": {
         "additionalProperties": false,
+        "description": "Motion on a line with constant acceleration: the s-t, v-t and a-t graphs.",
         "properties": {
-          "g": {
-            "description": "Resultant g, + towards body 2, in N/kg.",
-            "items": {
-              "type": "number"
-            },
-            "title": "G",
-            "type": "array"
-          },
-          "potential": {
-            "description": "V = \u2212GM\u2081/x \u2212 GM\u2082/(d \u2212 x), in J/kg.",
-            "items": {
-              "type": "number"
-            },
-            "title": "Potential",
-            "type": "array"
-          },
-          "x": {
-            "description": "Distance from body 1's centre, surface to surface, in m.",
-            "items": {
-              "type": "number"
-            },
-            "title": "X",
-            "type": "array"
-          }
-        },
-        "required": [
-          "x",
-          "g",
-          "potential"
-        ],
-        "title": "LineCurves",
-        "type": "object"
-      },
-      "LineOut": {
-        "additionalProperties": false,
-        "properties": {
-          "g_surface_1": {
-            "description": "Resultant g at body 1's surface (+ towards body 2).",
-            "title": "G Surface 1",
+          "a": {
+            "default": -2.0,
+            "description": "Acceleration a, in m/s\u00b2.",
+            "maximum": 50.0,
+            "minimum": -50.0,
+            "title": "A",
             "type": "number"
           },
-          "g_surface_2": {
-            "description": "Resultant g at body 2's surface (+ towards body 2).",
-            "title": "G Surface 2",
+          "duration": {
+            "default": 5.0,
+            "description": "Time shown T, in s.",
+            "maximum": 100.0,
+            "minimum": 0.1,
+            "title": "Duration",
             "type": "number"
           },
-          "null_between_surfaces": {
-            "title": "Null Between Surfaces",
-            "type": "boolean"
+          "kind": {
+            "const": "line",
+            "default": "line",
+            "title": "Kind",
+            "type": "string"
           },
-          "null_point": {
-            "description": "x\u2080 = d/(1 + \u221a(M\u2082/M\u2081)) from body 1's centre, in m.",
-            "title": "Null Point",
-            "type": "number"
-          },
-          "potential_at_null": {
-            "description": "V at the null point, in J/kg (HL).",
-            "title": "Potential At Null",
+          "u": {
+            "default": 4.0,
+            "description": "Initial velocity u, in m/s.",
+            "maximum": 100.0,
+            "minimum": -100.0,
+            "title": "U",
             "type": "number"
           }
         },
-        "required": [
-          "null_point",
-          "null_between_surfaces",
-          "g_surface_1",
-          "g_surface_2",
-          "potential_at_null"
-        ],
-        "title": "LineOut",
+        "title": "LineMotion",
         "type": "object"
       },
       "LineRequest": {
@@ -8047,6 +8146,255 @@
         "title": "ProfileResponse",
         "type": "object"
       },
+      "ProjectileCurves": {
+        "additionalProperties": false,
+        "properties": {
+          "drag_t": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "number"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Drag T"
+          },
+          "drag_x": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "number"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Drag X"
+          },
+          "drag_y": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "number"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Drag Y"
+          },
+          "t": {
+            "items": {
+              "type": "number"
+            },
+            "title": "T",
+            "type": "array"
+          },
+          "vx": {
+            "items": {
+              "type": "number"
+            },
+            "title": "Vx",
+            "type": "array"
+          },
+          "vy": {
+            "items": {
+              "type": "number"
+            },
+            "title": "Vy",
+            "type": "array"
+          },
+          "x": {
+            "items": {
+              "type": "number"
+            },
+            "title": "X",
+            "type": "array"
+          },
+          "y": {
+            "items": {
+              "type": "number"
+            },
+            "title": "Y",
+            "type": "array"
+          }
+        },
+        "required": [
+          "t",
+          "x",
+          "y",
+          "vx",
+          "vy"
+        ],
+        "title": "ProjectileCurves",
+        "type": "object"
+      },
+      "ProjectileMotion": {
+        "additionalProperties": false,
+        "description": "A projectile without fluid resistance (quantitative), with an optional drag comparison.",
+        "properties": {
+          "angle_deg": {
+            "default": 45.0,
+            "description": "Launch angle above the horizontal, in degrees.",
+            "maximum": 90.0,
+            "minimum": 0.0,
+            "title": "Angle Deg",
+            "type": "number"
+          },
+          "drag_coefficient": {
+            "default": 0.0,
+            "description": "Linear drag b in F = \u2212bv, in kg/s. 0 = no comparison; above 0 a second path with drag is drawn (IB: the effect of fluid resistance is qualitative only).",
+            "maximum": 10.0,
+            "minimum": 0.0,
+            "title": "Drag Coefficient",
+            "type": "number"
+          },
+          "g": {
+            "default": 9.81,
+            "description": "g, in m/s\u00b2 (N/kg).",
+            "maximum": 30.0,
+            "minimum": 1.0,
+            "title": "G",
+            "type": "number"
+          },
+          "height": {
+            "default": 0.0,
+            "description": "Launch height h, in m.",
+            "maximum": 1000.0,
+            "minimum": 0.0,
+            "title": "Height",
+            "type": "number"
+          },
+          "kind": {
+            "const": "projectile",
+            "default": "projectile",
+            "title": "Kind",
+            "type": "string"
+          },
+          "mass": {
+            "default": 0.5,
+            "description": "Mass m, in kg (used only for the drag curve).",
+            "maximum": 100.0,
+            "minimum": 0.01,
+            "title": "Mass",
+            "type": "number"
+          },
+          "speed": {
+            "default": 20.0,
+            "description": "Launch speed u, in m/s.",
+            "maximum": 200.0,
+            "minimum": 0.1,
+            "title": "Speed",
+            "type": "number"
+          }
+        },
+        "title": "ProjectileMotion",
+        "type": "object"
+      },
+      "ProjectileOut": {
+        "additionalProperties": false,
+        "properties": {
+          "apex_time": {
+            "description": "Time of the highest point, in s.",
+            "title": "Apex Time",
+            "type": "number"
+          },
+          "drag_max_height": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "With drag: highest y, in m.",
+            "title": "Drag Max Height"
+          },
+          "drag_range": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "With drag (beyond IB): the range, in m.",
+            "title": "Drag Range"
+          },
+          "drag_time_of_flight": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "With drag: time of flight, in s.",
+            "title": "Drag Time Of Flight"
+          },
+          "impact_angle_deg": {
+            "description": "Angle below the horizontal at landing.",
+            "title": "Impact Angle Deg",
+            "type": "number"
+          },
+          "impact_speed": {
+            "description": "Speed at landing, in m/s.",
+            "title": "Impact Speed",
+            "type": "number"
+          },
+          "max_height": {
+            "description": "Highest y, in m.",
+            "title": "Max Height",
+            "type": "number"
+          },
+          "range": {
+            "description": "Horizontal distance at landing, in m.",
+            "title": "Range",
+            "type": "number"
+          },
+          "time_of_flight": {
+            "description": "Time to return to y = 0, in s.",
+            "title": "Time Of Flight",
+            "type": "number"
+          },
+          "ux": {
+            "description": "u cos \u03b8, in m/s.",
+            "title": "Ux",
+            "type": "number"
+          },
+          "uy": {
+            "description": "u sin \u03b8, in m/s.",
+            "title": "Uy",
+            "type": "number"
+          }
+        },
+        "required": [
+          "ux",
+          "uy",
+          "time_of_flight",
+          "range",
+          "max_height",
+          "apex_time",
+          "impact_speed",
+          "impact_angle_deg",
+          "drag_range",
+          "drag_time_of_flight",
+          "drag_max_height"
+        ],
+        "title": "ProjectileOut",
+        "type": "object"
+      },
       "ProjectileParameters": {
         "additionalProperties": false,
         "properties": {
@@ -9051,6 +9399,9 @@
               },
               {
                 "$ref": "#/components/schemas/FoundationsShmResponse"
+              },
+              {
+                "$ref": "#/components/schemas/FoundationsKinematicsResponse"
               }
             ],
             "title": "Response"
@@ -11893,6 +12244,80 @@
         "title": "XYSeries",
         "type": "object"
       },
+      "simforge__foundations__physics__gravity__schemas__LineCurves": {
+        "additionalProperties": false,
+        "properties": {
+          "g": {
+            "description": "Resultant g, + towards body 2, in N/kg.",
+            "items": {
+              "type": "number"
+            },
+            "title": "G",
+            "type": "array"
+          },
+          "potential": {
+            "description": "V = \u2212GM\u2081/x \u2212 GM\u2082/(d \u2212 x), in J/kg.",
+            "items": {
+              "type": "number"
+            },
+            "title": "Potential",
+            "type": "array"
+          },
+          "x": {
+            "description": "Distance from body 1's centre, surface to surface, in m.",
+            "items": {
+              "type": "number"
+            },
+            "title": "X",
+            "type": "array"
+          }
+        },
+        "required": [
+          "x",
+          "g",
+          "potential"
+        ],
+        "title": "LineCurves",
+        "type": "object"
+      },
+      "simforge__foundations__physics__gravity__schemas__LineOut": {
+        "additionalProperties": false,
+        "properties": {
+          "g_surface_1": {
+            "description": "Resultant g at body 1's surface (+ towards body 2).",
+            "title": "G Surface 1",
+            "type": "number"
+          },
+          "g_surface_2": {
+            "description": "Resultant g at body 2's surface (+ towards body 2).",
+            "title": "G Surface 2",
+            "type": "number"
+          },
+          "null_between_surfaces": {
+            "title": "Null Between Surfaces",
+            "type": "boolean"
+          },
+          "null_point": {
+            "description": "x\u2080 = d/(1 + \u221a(M\u2082/M\u2081)) from body 1's centre, in m.",
+            "title": "Null Point",
+            "type": "number"
+          },
+          "potential_at_null": {
+            "description": "V at the null point, in J/kg (HL).",
+            "title": "Potential At Null",
+            "type": "number"
+          }
+        },
+        "required": [
+          "null_point",
+          "null_between_surfaces",
+          "g_surface_1",
+          "g_surface_2",
+          "potential_at_null"
+        ],
+        "title": "LineOut",
+        "type": "object"
+      },
       "simforge__foundations__physics__gravity__schemas__OrbitSamples": {
         "additionalProperties": false,
         "properties": {
@@ -11942,6 +12367,114 @@
           "y2"
         ],
         "title": "OrbitSamples",
+        "type": "object"
+      },
+      "simforge__foundations__physics__kinematics__schemas__LineCurves": {
+        "additionalProperties": false,
+        "properties": {
+          "a": {
+            "description": "Acceleration, in m/s\u00b2.",
+            "items": {
+              "type": "number"
+            },
+            "title": "A",
+            "type": "array"
+          },
+          "s": {
+            "description": "Displacement, in m.",
+            "items": {
+              "type": "number"
+            },
+            "title": "S",
+            "type": "array"
+          },
+          "t": {
+            "items": {
+              "type": "number"
+            },
+            "title": "T",
+            "type": "array"
+          },
+          "v": {
+            "description": "Velocity, in m/s.",
+            "items": {
+              "type": "number"
+            },
+            "title": "V",
+            "type": "array"
+          }
+        },
+        "required": [
+          "t",
+          "s",
+          "v",
+          "a"
+        ],
+        "title": "LineCurves",
+        "type": "object"
+      },
+      "simforge__foundations__physics__kinematics__schemas__LineOut": {
+        "additionalProperties": false,
+        "properties": {
+          "area_under_vt": {
+            "description": "Trapezoid area under the v-t graph, in m.",
+            "title": "Area Under Vt",
+            "type": "number"
+          },
+          "average_velocity": {
+            "description": "s/T, in m/s.",
+            "title": "Average Velocity",
+            "type": "number"
+          },
+          "distance": {
+            "description": "Distance travelled over [0, T], in m.",
+            "title": "Distance",
+            "type": "number"
+          },
+          "gradient_mid": {
+            "description": "Gradient of the s-t graph at T/2 (central difference).",
+            "title": "Gradient Mid",
+            "type": "number"
+          },
+          "s_end": {
+            "description": "s = uT + \u00bdaT\u00b2, in m.",
+            "title": "S End",
+            "type": "number"
+          },
+          "turnaround_time": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "t at which v = 0, if inside the run, in s.",
+            "title": "Turnaround Time"
+          },
+          "v_end": {
+            "description": "v = u + aT, in m/s.",
+            "title": "V End",
+            "type": "number"
+          },
+          "v_mid": {
+            "description": "v at T/2, in m/s.",
+            "title": "V Mid",
+            "type": "number"
+          }
+        },
+        "required": [
+          "v_end",
+          "s_end",
+          "distance",
+          "turnaround_time",
+          "average_velocity",
+          "area_under_vt",
+          "gradient_mid",
+          "v_mid"
+        ],
+        "title": "LineOut",
         "type": "object"
       },
       "simforge__physics__orbits__schemas__OrbitSamples": {
@@ -13203,6 +13736,94 @@
           }
         },
         "summary": "Simulate Foundations Gravity",
+        "tags": [
+          "foundations"
+        ]
+      }
+    },
+    "/api/v1/foundations/physics/kinematics/info": {
+      "get": {
+        "operationId": "foundations_kinematics_info_api_v1_foundations_physics_kinematics_info_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ModelInfo"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Foundations Kinematics Info",
+        "tags": [
+          "foundations"
+        ]
+      }
+    },
+    "/api/v1/foundations/physics/kinematics/presets": {
+      "get": {
+        "operationId": "foundations_kinematics_presets_api_v1_foundations_physics_kinematics_presets_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "additionalProperties": true,
+                    "type": "object"
+                  },
+                  "title": "Response Foundations Kinematics Presets Api V1 Foundations Physics Kinematics Presets Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Foundations Kinematics Presets",
+        "tags": [
+          "foundations"
+        ]
+      }
+    },
+    "/api/v1/foundations/physics/kinematics/simulate": {
+      "post": {
+        "operationId": "simulate_foundations_kinematics_api_v1_foundations_physics_kinematics_simulate_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/FoundationsKinematicsRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FoundationsKinematicsResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Simulate Foundations Kinematics",
         "tags": [
           "foundations"
         ]

@@ -85,7 +85,8 @@ Don't read straight through in one sitting. Each stage depends on the one before
 - **IB Foundations (any time):** Part F1, momentum and collisions, needs only Part 1. It is a
   gentler way into Parts 24 and 25. Part F2, gravitational fields and circular orbits, needs
   Part 1 and circular motion; it is a gentler way into Part 26. Part F3, simple harmonic
-  motion, needs Part 1; it is a gentler way into the oscillator parts.
+  motion, needs Part 1; it is a gentler way into the oscillator parts. Part F4, kinematics and
+  motion graphs, needs nothing; it is the gentlest start of all, before Part 1.
 
 If something feels hard, that's a signal to go back one stage, not to push forward.
 
@@ -120,6 +121,7 @@ If something feels hard, that's a signal to go back one stage, not to push forwa
 - [Part F1 — IB Foundations: momentum, impulse and collisions](#part-f1--ib-foundations-momentum-impulse-and-collisions)
 - [Part F2 — IB Foundations: gravitational fields and circular orbits](#part-f2--ib-foundations-gravitational-fields-and-circular-orbits)
 - [Part F3 — IB Foundations: simple harmonic motion](#part-f3--ib-foundations-simple-harmonic-motion)
+- [Part F4 — IB Foundations: kinematics and motion graphs](#part-f4--ib-foundations-kinematics-and-motion-graphs)
 - [Appendix — Symbol table](#appendix--symbol-table)
 
 ### ⚠️ Four name clashes to know before reading code
@@ -2055,7 +2057,7 @@ what's allowed.
 
 ### [2] Sending it: `frontend/src/lib/api/client.ts:87-117`
 
-<!-- src: frontend/src/lib/api/client.ts:177-192 -->
+<!-- src: frontend/src/lib/api/client.ts:185-200 -->
 ```ts
 async function request<T>(path: string, init?: RequestInit): Promise<T> {
   let res: Response;
@@ -3075,7 +3077,7 @@ That is exactly what `POST /experiments/{id}/outputs` does. The log never stored
 (ARCHITECTURE decision 5: a projectile run has thousands of numbers, its inputs a dozen), so
 the curves of a stored run exist only after computing it again:
 
-<!-- src: backend/src/simforge/api/outputs.py:138-150 -->
+<!-- src: backend/src/simforge/api/outputs.py:141-153 -->
 ```python
 async def recompute_outputs(
     record: ExperimentRecord, body: RecomputeRequest, repo: ExperimentRepository
@@ -3213,7 +3215,7 @@ For each summary value, with reference value `a` and new value `b`, the table sh
 - the **change** `b − a`, in the value's own units;
 - the **relative change** `(b − a) / |a|`, as a percentage.
 
-<!-- src: frontend/src/lib/reference/compare.ts:567-585 -->
+<!-- src: frontend/src/lib/reference/compare.ts:594-612 -->
 ```ts
 export function summaryDiff(reference: ModelResponse, current: ModelResponse): SummaryRow[] {
   const [a, b] = [summaryFields(reference), summaryFields(current)];
@@ -6453,6 +6455,71 @@ both periods and a note once the gap passes 1%.
 - **EF3.5 (HL)** Sketch x, v and a against t for φ = π/2. Which one leads, by how much?
 - **EF3.6** Predict, then test: at what amplitude is the small-angle period 1% too short?
 
+## Part F4 — IB Foundations: kinematics and motion graphs
+
+*IB Physics A.1 (SL and HL alike: the equations of motion for uniform acceleration, motion graphs,
+projectiles without fluid resistance; fluid resistance qualitatively). The page is
+`/foundations/physics/kinematics`, in the separate IB Foundations area. It is a precursor to
+Part 1 (the projectile with drag), which goes further.*
+
+### F4.1 Three graphs, linked by gradient and area **[IB core]**
+
+Intuition first. If you know where something is at every moment (the s-t graph), its velocity is
+how steeply that graph climbs: the gradient. The velocity's own gradient is the acceleration. Go
+the other way with areas: the area under the v-t graph is how far the position changed, and the
+area under the a-t graph is how far the velocity changed.
+
+The page stacks the three graphs on one time axis. With u = 4 m/s and a = −2 m/s² for 5 s the a-t
+graph is flat at −2, the v-t graph is a straight line falling through zero at t = 2 s, and the s-t
+graph is a parabola that peaks there at 4 m. The read-outs check two of the links: the area under
+v-t is −5 m, the displacement, and the gradient of s-t at 2.5 s is −1 m/s, the velocity then.
+
+**Checkpoint:** in the "steady velocity" preset, what shape is each graph, and why?
+
+### F4.2 The suvat equations **[IB core]**
+
+For constant acceleration: v = u + at (the v-t line), s = ut + ½at² (the area under it: a
+rectangle ut plus a triangle ½at²), and, eliminating t, v² = u² + 2as. Worked: the default run
+ends at v = 4 − 2·5 = −6 m/s and s = 4·5 − ½·2·25 = −5 m. Check the third: 36 = 16 + 2(−2)(−5). ✓
+
+Displacement and distance differ when the motion turns back: the object went 4 m forward, then
+9 m back, so it travelled 13 m but ended 5 m behind the start.
+
+### F4.3 A projectile is two motions at once **[IB core]**
+
+Without air resistance the only force is gravity, straight down. So across, nothing changes:
+vₓ = u cos θ for the whole flight. Up and down, it is suvat with a = −g. The page's velocity chart
+shows a flat vₓ line and a falling v_y line. Worked: 20 m/s at 45° has u_y = 14.14 m/s, so it rises
+for 14.14/9.81 = 1.44 s, reaches 14.14²/(2·9.81) = 10.2 m, lands after 2.88 s and 14.14·2.88 =
+40.8 m away. Launched horizontally from 45 m it lands after √(2·45/9.81) = 3.03 s, whatever its
+speed: try 1 m/s and 50 m/s.
+
+### F4.4 What air resistance changes **[Beyond IB; qualitative in the guide]**
+
+Set the drag b above 0 and the page draws a second, dashed path from the main Physics Lab's
+linear-drag model. It is shorter and lower, and it comes down more steeply than it went up: the
+path is no longer symmetric. The guide asks only for this qualitative picture.
+
+### F4.5 How we know it is right
+
+- **Exact arithmetic:** the suvat formulas are checked in exact fractions, where v² = u² + 2as
+  holds with no tolerance at all.
+- **A second code path:** every projectile is also computed by the main lab's exact solution with
+  b = 0 and must agree to rounding.
+- **Known facts:** 45° beats 44° and 46° on level ground, and 30° and 60° tie.
+- The per-run checks are **model identities**: they test the arithmetic, not real motion.
+
+### Exercises (no solutions)
+
+- **EF4.1** A car at 12 m/s brakes at 3 m/s². How far does it go before stopping? Check with the
+  page (what duration should you choose?).
+- **EF4.2** Sketch s-t, v-t and a-t for a ball thrown straight up and caught at the same height.
+- **EF4.3** Explain why the displacement and the distance in the default run differ.
+- **EF4.4** A ball is kicked at 15 m/s at 30°. Find its time of flight and range on level ground.
+- **EF4.5** Predict, then test: which angle gives the longest range from a 20 m cliff, 45° or
+  less? Why?
+- **EF4.6** Describe, without numbers, how air resistance changes a projectile's path.
+
 ## Appendix — Symbol table
 
 | Symbol | Meaning | Units | Code name |
@@ -6536,7 +6603,13 @@ both periods and a note once the gap passes 1%.
 
 ## Changes from the previous version of this guide
 
-**This version (IB Foundations P5, simple harmonic motion):**
+**This version (IB Foundations P1, kinematics and motion graphs):**
+- **Added Part F4:** three graphs linked by gradient and area; the suvat equations; displacement
+  against distance; a projectile as two motions; what air resistance changes (qualitative);
+  exercises EF4.1-EF4.6.
+- **Added** Part F4 to the reading order and the contents.
+
+**Earlier (IB Foundations P5, simple harmonic motion):**
 - **Added Part F3:** a = −ω²x; the period of a spring and a pendulum, independent of amplitude;
   phase, velocity and energy (HL); the exact pendulum period (beyond IB); exercises EF3.1-EF3.6.
 - **Added** Part F3 to the reading order and the contents.
