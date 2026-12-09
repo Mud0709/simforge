@@ -36,6 +36,7 @@ in Part 8, without solutions on purpose: send me your working and I'll give feed
 - [Part 6 — Validation, security and privacy decisions](#part-6--validation-security-and-privacy-decisions)
 - [Part 7 — What was reused, and what was not](#part-7--what-was-reused-and-what-was-not)
 - [Part 8 — Exercises](#part-8--exercises)
+- [Part 9 — IB Foundations Q1: describing data the IB way](#part-9--ib-foundations-q1-describing-data-the-ib-way)
 - [Changelog](#changelog)
 
 ---
@@ -650,7 +651,103 @@ statistics.
 
 ---
 
+## Part 9 — IB Foundations Q1: describing data the IB way
+
+*Track A (IB Foundations), Maths AA SL 4.2-4.3. Page: `/foundations/quant/descriptive`.
+Model `quant.foundations.descriptive`.* Part 5 described a column of a *file* with the data
+tools' conventions. This module describes a *typed data set* the way an IB paper does, and
+puts the two conventions side by side so the difference stops being a mystery.
+
+### 9.1 What you put in, what you get **[IB Maths]**
+You type 2 to 1000 numbers and, optionally, a transformation `y = a x + b`. You get the mean,
+median, mode(s), range, the IB quartiles and IQR, σ and σ², the 1.5 × IQR outlier fences, the
+outliers, a box plot, the interpolated quartiles and s beside them, and every statistic of y
+twice: recomputed from the new data, and predicted by the rules.
+
+### 9.2 The IB's quartiles: medians of halves
+Sort the data. The lower half is everything below the median position, the upper half
+everything above it; **with an odd n the median itself goes in neither half**. Q1 and Q3 are
+the medians of the halves. This is the TI-84 and Casio rule.
+
+<!-- src: backend/src/simforge/foundations/quant/descriptive/statistics.py:96-99 -->
+```python
+def ib_halves(xs: list[Fraction]) -> tuple[list[Fraction], list[Fraction]]:
+    """Lower and upper halves of sorted values; with an odd count the median is in neither."""
+    n = len(xs)
+    return xs[: n // 2], xs[(n + 1) // 2 :]
+```
+
+`n // 2` is whole-number division: for n = 7 the lower half is `xs[:3]` (3 values) and the
+upper half starts at `(7 + 1) // 2 = 4`, skipping index 3, the median. For n = 10 both halves
+have 5 values and nothing is skipped.
+
+Worked example (the first preset): `12 15 15 17 18 | 20 21 23 24 41`. Median (18 + 20)/2 =
+19; Q1 = median(12 15 15 17 18) = 15; Q3 = median(20 21 23 24 41) = 23; IQR = 8.
+The interpolated rule of Part 5.1 gives h = 9 × 0.25 = 2.25, so Q1 = 15 + 0.25(17 − 15) =
+15.5, and Q3 = 22.5. Same data, two honest answers.
+
+**Checkpoint 9.2.** For `1 3 5 7 9 11 13`, find Q1 both ways before reading on. (Answers: 3
+and 4. Why is the IB's further from the median?)
+
+### 9.3 σ divides by n, s by n − 1
+The IB treats the data as the whole population: `σ² = Σ(xᵢ − x̄)² / n`. Data tools divide by
+`n − 1`, because a sample's own mean sits closer to its values than the population mean does,
+so dividing by n would underestimate the spread of the population. In this module the
+data *are* the whole story, so σ is the IB answer; s is shown so you recognise it when a
+spreadsheet (`STDEV.S`) disagrees with your calculator. For the preset, σ² = 590.4/10 = 59.04
+and s² = 590.4/9 = 65.6.
+
+### 9.4 Outliers and box plots
+An outlier is a value **more than** 1.5 × IQR below Q1 or above Q3. For the preset, the fences
+are 15 − 12 = 3 and 23 + 12 = 35, so 41 is an outlier. A value exactly on a fence is not one.
+In the box plot the whiskers stop at the last values *inside* the fences (12 and 24 here) and
+the outlier is drawn on its own; the dotted lines are the fences.
+
+### 9.5 Transformations: y = a x + b
+Adding b slides every value along: the centre (mean, median, quartiles) moves by b, the gaps
+between values do not change, so σ and the IQR stay the same. Multiplying by a stretches every
+gap by |a|: σ and the IQR are multiplied by |a| and σ² by a². If a is negative the order of the
+data reverses, so **the new Q1 comes from the old Q3**. The page shows each statistic of y
+recomputed from the transformed data next to the rule's prediction, and a per-run check
+confirms they are identical (not merely close).
+
+**Checkpoint 9.5.** Temperatures with mean 20 °C and σ = 4 °C are converted with
+F = 1.8C + 32. Predict the new mean and σ, then check on the page.
+
+### 9.6 Exact arithmetic, and why 0.1 means one tenth **[Beyond IB]**
+A computer stores 0.1 as the nearest binary fraction, which is not exactly 0.1. Usually that
+does not matter, but it can decide an outlier: with data `0.1 0.1 0.1 0.3 0.3 0.3 0.6`, the
+fence is 0.3 + 1.5 × 0.2 = **0.6 exactly** in decimals, so 0.6 is *not* an outlier. In binary,
+the stored 0.1 and 0.3 put the fence a hair below the stored 0.6, which would wrongly flag it.
+So the module reads every value as the decimal you wrote (Python's `Fraction(repr(x))`), does
+all the arithmetic exactly with fractions, and rounds only once at the end. Every reported
+number is the exact answer rounded once; σ is the square root of the rounded σ², within about
+1.5 roundings. The module's last digits therefore never depend on the computer it runs on.
+
+### 9.7 How we know it is right
+- **Tests (independent references):** values worked by hand (above), the closed forms for
+  1..n (mean (n + 1)/2, σ² = (n² − 1)/12, s² = n(n + 1)/12), the fence cases, and Python's
+  `statistics` module run on the same exact fractions for random data sets.
+- **Per-run checks:** an independent float mean (`fsum`) and two-pass σ, and NumPy's own
+  interpolated percentile, each against the exact value within a stated rounding bound; the
+  five-number summary in order; and the transformation rules holding exactly. The rules are
+  theorems, so that check tests the code, not the data.
+- **Not claimed:** the IB conventions were taken from secondary revision sources, not checked
+  against the official Maths AA guide (`docs/IB_FOUNDATIONS.md`, Q1); grouped data and
+  frequency tables are not covered.
+
+### 9.8 Exercises (no solutions on purpose)
+1. Make a set of 8 values whose IB and interpolated Q1 are equal. What has to be true?
+2. Find data where adding one value changes the median but not Q1 (IB rule).
+3. Why can σ never be larger than s for the same data? When are they equal?
+4. With a = −1 and b = 0, explain why the IQR is unchanged but Q1 and Q3 swap roles.
+5. Give a data set where a value is an outlier by the IB rule but would not be one with the
+   interpolated quartiles.
+
 ## Changelog
+- **2026-12-05 (IB Foundations Q1):** Part 9 added: describing data with the IB's quartiles
+  and σ beside the interpolated ones, outliers and box plots, y = a x + b, exact decimal
+  arithmetic.
 - **2026-10-24 (roadmap 1.6):** 6.5 added: the profile's CSV export (statistics only, never
   rows; column names guarded against formula injection) and a profile as a reference run.
 - **2026-10-21 (review of the merged PRs):**

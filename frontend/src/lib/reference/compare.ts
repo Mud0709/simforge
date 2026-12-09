@@ -141,6 +141,11 @@ export function inputFields(r: ModelResponse): Fields {
     // save_experiment; the setup flattens to setup.kind, setup.m1, ...
     return flatten({ setup: { ...r.setup }, contact_time: r.contact_time });
   }
+  if (isModelResponse(r, "economy.foundations.market")) {
+    // As inputs= in backend/.../routes/foundations_economy.py: the request without
+    // save_experiment, which the response echoes as `parameters`.
+    return flatten({ ...r.parameters });
+  }
   if (isModelResponse(r, "physics.orbits.two_body")) {
     // As inputs= in backend/.../routes/orbits.py: the request without save_experiment.
     return flatten({
@@ -222,6 +227,10 @@ export function inputFields(r: ModelResponse): Fields {
       dataset: { sha256: r.dataset.sha256, byte_size: r.dataset.byte_size },
       options: r.options,
     });
+  }
+  if (isModelResponse(r, "quant.foundations.descriptive")) {
+    // As inputs= in backend/.../routes/foundations_quant.py: the values as sent, a and b.
+    return flatten({ values: r.values, scale: r.scale, shift: r.shift });
   }
   return {};
 }
@@ -414,6 +423,10 @@ export function summaryFields(r: ModelResponse): Fields {
       outcome: r.outcome,
     });
   }
+  if (isModelResponse(r, "economy.foundations.market")) {
+    // As summary= in backend/.../routes/foundations_economy.py: the twelve fields, as stored.
+    return flatten({ ...r.summary });
+  }
   if (isModelResponse(r, "physics.orbits.two_body")) {
     // As summary= in backend/.../physics/orbits/model.py (run), rebuilt from the response. The
     // final state is the last sample; omega is not stored (plan O9).
@@ -488,6 +501,18 @@ export function summaryFields(r: ModelResponse): Fields {
       missing_cells: r.missing_cells,
       duplicate_rows: r.duplicates.duplicate_rows,
       mixed_columns: r.columns.filter(isMixed).length,
+    };
+  }
+  if (isModelResponse(r, "quant.foundations.descriptive")) {
+    // As summary= in backend/.../routes/foundations_quant.py.
+    return {
+      n: r.n,
+      mean: r.mean,
+      median: r.median,
+      ib_q1: r.ib.q1,
+      ib_q3: r.ib.q3,
+      ib_standard_deviation: r.ib.standard_deviation,
+      outliers: r.ib.outliers.length,
     };
   }
   return {};
