@@ -408,6 +408,17 @@ const CASES: [string, string, Record<string, unknown>][] = [
     },
   ],
   [
+    // IB Foundations P3 (Track A2): a 1-D inelastic collision no preset or other test uses.
+    // The stored inputs are the setup (flattened to setup.kind, setup.m1, ...) and contact_time;
+    // the summary is the velocities after, the energies, the impulse and the outcome.
+    "physics.foundations.collisions (an inelastic collision on a line)",
+    "/foundations/physics/collisions/simulate",
+    {
+      setup: { kind: "collision_1d", m1: 1.3, m2: 0.45, u1: 2.6, u2: -0.8, e: 0.55 },
+      contact_time: 0.07,
+    },
+  ],
+  [
     // IB Foundations Q1: the values are stored in the order sent (a list stays a list).
     "quant.foundations.descriptive (decimals, a tie and an outlier, a < 0)",
     "/foundations/quant/descriptive/run",

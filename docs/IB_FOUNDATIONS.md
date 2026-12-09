@@ -328,6 +328,10 @@ question, a deeper extension, and links to Track B. Cost is a rough size (S, M o
 - **Inquiry:** find the smallest push that starts the block moving up the slope.
 
 #### P3. Momentum, impulse and one-dimensional collisions (cost M)
+**Status: built (2026-12-05)** as `physics.foundations.collisions`, page
+`/foundations/physics/collisions` (plan `docs/plans/TRACK_A_A2_PLAN.md`; validation in
+`SCIENTIFIC_VALIDATION.md`). Built by Claude rather than in author coding sittings (plan
+revision of 2026-12-05).
 - **Syllabus:** Physics A.2 Forces and momentum (SL and HL): conservation of linear momentum,
   impulse `J = FΔt`, `F = Δp/Δt`, elastic and inelastic collisions of two bodies, explosions,
   and energy considerations in each. Guidance: quantitative collisions and explosions are

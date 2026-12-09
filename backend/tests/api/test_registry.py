@@ -269,6 +269,22 @@ CASES: list[tuple[str, str, dict[str, Any], bytes | None]] = [
         },
         None,
     ),
+    (
+        "physics.foundations.collisions",
+        "/api/v1/foundations/physics/collisions/simulate",
+        {
+            "setup": {
+                "kind": "collision_1d",
+                "m1": 0.7,
+                "m2": 2.9,
+                "u1": 3.3,
+                "u2": -1.9,
+                "e": 0.35,
+            },
+            "contact_time": 0.05,
+        },
+        None,
+    ),
     (  # IB Foundations Q1: an odd-sized set with a tie, an outlier and decimals, transformed
         # by a negative scale; values used by no other test
         "quant.foundations.descriptive",

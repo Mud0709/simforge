@@ -99,6 +99,14 @@ export interface TwoBodyPreset {
   note: string;
   request: Partial<TwoBodyRequest>;
 }
+export type FoundationsCollisionsRequest = Schemas["FoundationsCollisionsRequest"];
+export type FoundationsCollisionsResponse = Schemas["FoundationsCollisionsResponse"];
+export type FoundationsCollisionsSetup = NonNullable<FoundationsCollisionsRequest["setup"]>;
+export interface FoundationsCollisionsPreset {
+  id: string;
+  note: string;
+  request: Partial<FoundationsCollisionsRequest>;
+}
 export type TornadoRow = Schemas["TornadoRow"];
 export type SeriesBands = Schemas["SeriesBands"];
 export type RandomShockSpec = Schemas["RandomShockSpec"];
@@ -303,6 +311,19 @@ export function runDescriptive(body: DescriptiveRequest): Promise<DescriptiveRes
 
 export function listOrbitsPresets(): Promise<TwoBodyPreset[]> {
   return request("/physics/orbits/two-body/presets");
+}
+
+export function simulateFoundationsCollisions(
+  body: FoundationsCollisionsRequest,
+): Promise<FoundationsCollisionsResponse> {
+  return request("/foundations/physics/collisions/simulate", {
+    method: "POST",
+    body: JSON.stringify(body),
+  });
+}
+
+export function listFoundationsCollisionsPresets(): Promise<FoundationsCollisionsPreset[]> {
+  return request("/foundations/physics/collisions/presets");
 }
 
 export function listSampleDatasets(): Promise<SampleInfo[]> {
