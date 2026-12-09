@@ -136,7 +136,7 @@ lessons are `.claude/autopilot/FINDINGS.md`. A roadmap step takes two ticks, eac
 (the author's rule of 2026-12-09): a **plan-and-build tick** (every slice planned, the plan
 reviewed, then every slice built to its Acceptance, plus the guide chapter and step brief) and a
 **review-and-fix tick** (the slice and whole-step reviews together, their fixes, any debugging,
-the full check, the PR). A tick stops starting new work at 12 subagents or 2.5 hours, so it never
+the full check, the PR). A tick stops starting new work at 6 subagents or 90 minutes, so it never
 uses a whole five-hour window; unbuilt slices go to a follow-on build tick. Three ticks a day,
 8 h apart, at most 3 working runs a day and 18 per 7 days, and none while your
 usage reading in STATE is at or above its ceiling; a tick waiting on an unmerged PR pings once,

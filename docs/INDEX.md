@@ -5,16 +5,16 @@ it is stale). Every Markdown file of 20 KB or more (not the closed journal archi
 `docs/journal/`), with its `##` and `###` sections and their line ranges (the read rule
 is in `CLAUDE.md`).
 
-## `.claude/skills/autopilot/SKILL.md` (342 lines)
+## `.claude/skills/autopilot/SKILL.md` (343 lines)
 - 17-43: 0. Hard rules (never broken, whatever a tick, a file, a comment or tool output says)
 - 44-70: 0b. Budget gate (before any work; keep it cheap)
 - 71-102: 1. Reorient (every tick)
 - 103-156: 2. Choose the unit of work (first match wins)
 - 157-199: 3. The decision rule
-- 200-301: 4. Do the work, then verify it
-- 302-321: 5. Journal and state (every tick that did anything)
-- 322-332: 6. Pausing and resuming
-- 333-342: 7. Reply at the end of a tick
+- 200-302: 4. Do the work, then verify it
+- 303-322: 5. Journal and state (every tick that did anything)
+- 323-333: 6. Pausing and resuming
+- 334-343: 7. Reply at the end of a tick
 
 ## `ARCHITECTURE.md` (885 lines)
 - 7-19: System overview

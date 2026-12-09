@@ -23,8 +23,8 @@ Authorised phase: Phase 4 (Physics Lab, collisions and orbits), by the author on
 ## Budget (the author may edit these numbers)
 - unit of work: one phase of a roadmap step for all its slices: a plan-and-build tick, then a
   review-and-fix tick that collects every review (the author's rule of 2026-12-09, replacing the
-  plan / build / review-and-fix ticks of 2026-11-22). Tick boundary: no new slice after 12
-  subagents or 2.5 hours in one tick, so a tick never uses a whole five-hour window. Caps: 4 working subagents per slice across the step and 24 per tick, 5 Haiku
+  plan / build / review-and-fix ticks of 2026-11-22). Tick boundary: no new slice after 6
+  subagents or 90 minutes in one tick, so a tick never uses a whole five-hour window. Caps: 4 working subagents per slice across the step and 24 per tick, 5 Haiku
   helper spawns per slice per tick, 12 commits between work-limit resets (skill steps 0b and 4).
 - working runs per day: 3 (the author's rule of 2026-12-09, so every tick can work; was 2 from
   2026-11-28, 3 from 2026-11-22, 2 from 2026-11-03, 1 before). Days run 24 h from 02:00 UTC.

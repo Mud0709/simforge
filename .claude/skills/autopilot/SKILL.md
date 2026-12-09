@@ -210,12 +210,13 @@ and your recommendation, set `stop: blocked`, journal it, and pause (step 6).
   `builder`) **and 18 per tick**. Reviews that would exceed a cap: commit what passes, mark the
   rest "review pending" in STATE (not in the handoff), and make them the next tick's unit.
 - **The tick boundary** (the author's rule of 2026-12-09: a tick must never use up the
-  account's whole five-hour window; ticks are 8 h apart, so each starts in a fresh window).
+  account's whole five-hour window; ticks are 8 h apart, so each starts in a fresh window; lowered from 12 subagents and 2.5 h the same day, because the
+  reviewers and risky builders run on Opus and a Pro window is small).
   A fresh session cannot read usage, so the boundary is counted: in a plan-and-build or build
-  tick, start no new slice once the tick has used **12 subagents** or **2.5 hours** since it
+  tick, start no new slice once the tick has used **6 subagents** or **90 minutes** since it
   began (`date -u` at the start, written in the journal). Commit what is green; the remaining
-  slices are the next tick's build tick. A review-and-fix tick keeps to the same 12 and 2.5 h:
-  past them it commits what passes and leaves the rest "review pending".
+  slices are the next tick's build tick. A review-and-fix tick keeps to the same 6 and 90 minutes (reviews
+  that do not fit wait for the next tick): past them it commits what passes and leaves the rest "review pending".
 - **The build tick, and the build half of a plan-and-build tick** (every remaining slice, up
   to the tick boundary; no slice reviews, no debugging). Take the plan's slices
   in order; for each: the test writer (red tests), the builder (Acceptance green), then one
