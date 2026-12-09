@@ -21,6 +21,7 @@ from simforge.api.routes.economy import (
 from simforge.api.routes.foundations_economy import MARKET
 from simforge.api.routes.foundations_physics import COLLISIONS as FOUNDATIONS_COLLISIONS
 from simforge.api.routes.foundations_physics import GRAVITY as FOUNDATIONS_GRAVITY
+from simforge.api.routes.foundations_physics import SHM as FOUNDATIONS_SHM
 from simforge.api.routes.foundations_quant import DESCRIPTIVE
 from simforge.api.routes.orbits import TWO_BODY
 from simforge.api.routes.oscillator import (
@@ -63,6 +64,7 @@ ENTRIES: tuple[ModelEntry[Any, Any, Any], ...] = (
     DESCRIPTIVE,
     MARKET,
     FOUNDATIONS_GRAVITY,
+    FOUNDATIONS_SHM,
 )
 
 _BY_ID = {entry.info.id: entry for entry in ENTRIES}

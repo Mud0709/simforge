@@ -7,6 +7,7 @@ import type {
   DiscsResponse,
   FoundationsCollisionsResponse,
   FoundationsGravityResponse,
+  FoundationsShmResponse,
   LineResponse,
   MarketResponse,
   ModelResponse,
@@ -41,6 +42,7 @@ export interface ResponseOf {
   "physics.orbits.two_body": TwoBodyResponse;
   "physics.foundations.collisions": FoundationsCollisionsResponse;
   "physics.foundations.gravity": FoundationsGravityResponse;
+  "physics.foundations.shm": FoundationsShmResponse;
   "economy.solow": SolowResponse;
   "economy.multiplier": MultiplierResponse;
   "economy.ad_as": AdAsResponse;

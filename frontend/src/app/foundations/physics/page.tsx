@@ -21,6 +21,14 @@ const MODULES = [
       "Field strength, orbital speed and period, Kepler's third law as a straight line, the " +
       "energy of an orbit, and the null point between two bodies.",
   },
+  {
+    name: "Simple harmonic motion",
+    syllabus: "C.1 (SL; phase angle and energy HL)",
+    href: "/foundations/physics/shm",
+    description:
+      "A mass on a spring or a pendulum: x, v and a against time, a = −ω²x, the period, the " +
+      "energy trade, and the pendulum's small-angle period beside its exact one.",
+  },
 ] as const;
 
 export default function FoundationsPhysicsPage() {

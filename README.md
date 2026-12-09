@@ -110,6 +110,12 @@ planet or star: field strength, orbital speed, period and Kepler's third law as 
 field and potential on the line between two bodies, with the null point. The orbit is animated
 with the 4.3 two-body engine, which also checks the textbook period.
 
+**IB Foundations: simple harmonic motion** (`/foundations/physics/shm`,
+`POST /api/v1/foundations/physics/shm/simulate`). A mass on a spring or a simple pendulum: x, v
+and a against time, a = −ω²x as a straight line, v against x and the energy trade (HL), with the
+phase angle; each result marked SL, HL or beyond IB. The pendulum shows its small-angle period
+beside the exact one. The main lab's oscillator engine animates the motion and checks it.
+
 **Simulated resonance curve** (the "Simulated resonance curve" panel on `/physics/oscillator`,
 `POST /api/v1/physics/oscillator/resonance-sweep`). Drive a damped spring at each frequency in a
 range, wait out the transient, and read the steady amplitude and phase lag with a lock-in; the

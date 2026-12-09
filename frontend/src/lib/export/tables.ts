@@ -29,6 +29,7 @@ import type {
   FoundationsCollisionsResponse,
   MarketResponse,
   FoundationsGravityResponse,
+  FoundationsShmResponse,
 } from "@/lib/api/client";
 import type { Cell, Column, Table } from "./csv";
 
@@ -628,6 +629,27 @@ export function foundationsGravityTables(r: FoundationsGravityResponse): Table[]
   return tables;
 }
 
+/** IB Foundations P5: x, v, a and the energies over two periods, and the engine's x. */
+export function foundationsShmTables(r: FoundationsShmResponse): Table[] {
+  const u = r.units;
+  const c = r.curves;
+  return [
+    {
+      name: "motion",
+      label: "x, v, a and energies over two periods (formulas); x from the 2.3 engine (numerical)",
+      columns: [
+        col("t", c.t, u, "time"),
+        col("x", c.x, u, "displacement"),
+        col("v", c.v, u, "velocity"),
+        col("a", c.a, u, "acceleration"),
+        col("kinetic_energy", c.ek, u, "energy"),
+        col("potential_energy", c.ep, u, "energy"),
+        col("x_engine", c.x_engine, u, "displacement"),
+      ],
+    },
+  ];
+}
+
 /** IB Foundations P3: each body before and after, the force pulse and the 1-D frames. */
 export function foundationsCollisionsTables(r: FoundationsCollisionsResponse): Table[] {
   const u = r.units;
@@ -856,6 +878,7 @@ export type ExportableResponse =
   | FoundationsCollisionsResponse
   | MarketResponse
   | FoundationsGravityResponse
+  | FoundationsShmResponse
   | SolowResponse
   | MultiplierResponse
   | AdAsResponse
@@ -896,6 +919,8 @@ export function exportTables(response: ExportableResponse): Table[] {
       return foundationsCollisionsTables(response as FoundationsCollisionsResponse);
     case "physics.foundations.gravity":
       return foundationsGravityTables(response as FoundationsGravityResponse);
+    case "physics.foundations.shm":
+      return foundationsShmTables(response as FoundationsShmResponse);
     case "economy.solow":
       return solowTables(response as SolowResponse);
     case "economy.multiplier":

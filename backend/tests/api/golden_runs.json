@@ -1279,5 +1279,35 @@
    "speed": 2137.317081538499,
    "total_energy": -2.4439465042643924e+22
   }
+ },
+ {
+  "environment": {
+   "cpu": "Intel(R) Xeon(R) Processor @ 2.30GHz",
+   "numpy_version": "2.5.4",
+   "platform": "linux-x86_64",
+   "scipy_version": "1.18.1"
+  },
+  "inputs": {
+   "setup": {
+    "g": 3.7,
+    "kind": "pendulum",
+    "length": 2.3,
+    "m": 0.35,
+    "phi": 0.0,
+    "theta0_deg": 23.0
+   }
+  },
+  "model_id": "physics.foundations.shm",
+  "model_version": "1.0.0",
+  "output_digest": "830fc7caf8a6acee6df9eadaa74bb88a5c7afe16e81b8f7c6478bd551be20646",
+  "summary": {
+   "kind": "pendulum",
+   "max_acceleration": 1.4852751934471748,
+   "max_speed": 1.1710352916208833,
+   "omega": 1.268343664853463,
+   "period": 4.953850822368013,
+   "period_exact": 5.004208636757396,
+   "total_energy": 0.23998163948878123
+  }
  }
 ]

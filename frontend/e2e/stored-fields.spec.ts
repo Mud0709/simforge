@@ -469,6 +469,18 @@ const CASES: [string, string, Record<string, unknown>][] = [
       setup: { kind: "field_on_line", m1: 4.1e24, r1: 5.2e6, m2: 9.3e22, r2: 1.4e6, d: 2.6e8 },
     },
   ],
+  [
+    // IB Foundations P5: a spring with a phase angle no preset uses.
+    "physics.foundations.shm (a spring started with a phase angle)",
+    "/foundations/physics/shm/simulate",
+    { setup: { kind: "spring", m: 1.7, k: 230, x0: 0.035, phi: -1.2 } },
+  ],
+  [
+    // IB Foundations P5: a pendulum (its summary adds the exact period).
+    "physics.foundations.shm (a pendulum on a low-gravity world)",
+    "/foundations/physics/shm/simulate",
+    { setup: { kind: "pendulum", m: 0.8, length: 3.2, g: 1.62, theta0_deg: 35, phi: 0.5 } },
+  ],
 ];
 
 for (const [name, path, body] of CASES) {
