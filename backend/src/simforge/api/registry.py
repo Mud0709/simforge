@@ -21,6 +21,7 @@ from simforge.api.routes.economy import (
 from simforge.api.routes.foundations_economy import MARKET
 from simforge.api.routes.foundations_physics import COLLISIONS as FOUNDATIONS_COLLISIONS
 from simforge.api.routes.foundations_quant import DESCRIPTIVE
+from simforge.api.routes.orbit_integrators import ORBIT_INTEGRATORS
 from simforge.api.routes.orbits import TWO_BODY
 from simforge.api.routes.oscillator import (
     OSCILLATOR,
@@ -58,6 +59,7 @@ ENTRIES: tuple[ModelEntry[Any, Any, Any], ...] = (
     LINE,
     DISCS,
     TWO_BODY,
+    ORBIT_INTEGRATORS,
     FOUNDATIONS_COLLISIONS,
     DESCRIPTIVE,
     MARKET,

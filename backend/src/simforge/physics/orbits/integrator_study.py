@@ -75,7 +75,7 @@ def _stepper(method: str, mu: float) -> Stepper:
     return factory(_accel(mu))
 
 
-def _exact(el: Elements, t: FloatArray) -> FloatArray:
+def exact_states(el: Elements, t: FloatArray) -> FloatArray:
     return np.array([[*r, *v] for r, v in (state_at(el, float(tk)) for tk in t)])
 
 
@@ -133,7 +133,7 @@ def run_long(
 
     t = sol.t
     x, y, vx, vy = sol.y.T
-    ex = _exact(el, t)
+    ex = exact_states(el, t)
     dx, dy = x - ex[:, 0], y - ex[:, 1]
     speed = np.hypot(ex[:, 2], ex[:, 3])
     r = np.hypot(x, y)
@@ -174,9 +174,32 @@ def run_orders(
         y0=np.asarray(y0, dtype=np.float64),
         t0=0.0,
         horizon=el.period,
-        exact=lambda t: _exact(el, t),
+        exact=lambda t: exact_states(el, t),
         groups=(ErrorGroup("position", (0, 1), el.a),),
         exclusion=lambda _m, _h, _n: None,
     )
     steppers = {m: _stepper(m, el.mu) for m in methods}
     return run_convergence(problem, steppers, [el.period / n for n in steps_per_orbit])
+
+
+@dataclass(frozen=True, slots=True)
+class Growth:
+    slope: float | None  # s in "grows like t^s"; None with fewer than 3 points
+    r_squared: float | None
+    n_points: int
+
+
+def growth_fit(orbit: FloatArray, error: FloatArray) -> Growth:
+    """Plan D6, observed only: least squares of log10|error| on log10 k over the orbit ends
+    k >= 1 where the error is finite and non-zero."""
+    k = np.asarray(orbit, dtype=np.float64)
+    err = np.abs(np.asarray(error, dtype=np.float64))
+    keep = (k >= 1.0) & np.isfinite(err) & (err > 0.0)
+    n = int(np.sum(keep))
+    if n < 3:
+        return Growth(None, None, n)
+    x, y = np.log10(k[keep]), np.log10(err[keep])
+    slope, intercept = np.polyfit(x, y, 1)
+    ss_tot = float(np.sum((y - y.mean()) ** 2))
+    ss_res = float(np.sum((y - (slope * x + intercept)) ** 2))
+    return Growth(float(slope), 1.0 if ss_tot == 0.0 else 1.0 - ss_res / ss_tot, n)

@@ -643,6 +643,57 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  "/api/v1/physics/orbits/integrators/info": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Orbit Integrators Info */
+    get: operations["orbit_integrators_info_api_v1_physics_orbits_integrators_info_get"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/physics/orbits/integrators/presets": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Orbit Integrators Presets */
+    get: operations["orbit_integrators_presets_api_v1_physics_orbits_integrators_presets_get"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/physics/orbits/integrators/simulate": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** Simulate Orbit Integrators */
+    post: operations["simulate_orbit_integrators_api_v1_physics_orbits_integrators_simulate_post"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   "/api/v1/physics/orbits/two-body/info": {
     parameters: {
       query?: never;
@@ -1850,6 +1901,27 @@ export interface components {
        */
       t_start: number[];
     };
+    /**
+     * EnvelopeSeries
+     * @description Min and max of (E_n − E_0)/|E_0| in at most ENVELOPE_BINS contiguous bins of kept nodes,
+     *     so spikes between orbit ends (periapsis passages) survive the decimation.
+     */
+    EnvelopeSeries: {
+      /** Hi */
+      hi: number[];
+      /** Lo */
+      lo: number[];
+      /**
+       * T End
+       * @description s
+       */
+      t_end: number[];
+      /**
+       * T Start
+       * @description s
+       */
+      t_start: number[];
+    };
     /** EnvironmentDifference */
     EnvironmentDifference: {
       /** Key */
@@ -2249,6 +2321,33 @@ export interface components {
        */
       x2: number[];
     };
+    /**
+     * GrowthFit
+     * @description Observed (fitted), not proved: least squares of log₁₀|error| on log₁₀ k over the orbit
+     *     ends k ≥ 1 where the error is finite and non-zero (plan D6). Null slope: fewer than 3 points.
+     */
+    GrowthFit: {
+      /**
+       * Label
+       * @default observed (fitted)
+       * @constant
+       */
+      label?: "observed (fitted)";
+      /** N Points */
+      n_points: number;
+      /**
+       * Quantity
+       * @enum {string}
+       */
+      quantity: "position" | "energy" | "angular_momentum" | "lrl";
+      /** R Squared */
+      r_squared: number | null;
+      /**
+       * Slope
+       * @description s in 'grows like t^s'; null if not fitted
+       */
+      slope: number | null;
+    };
     /** HTTPValidationError */
     HTTPValidationError: {
       /** Detail */
@@ -2464,6 +2563,49 @@ export interface components {
        * @description %dQd / %dY from Y (the IB formula).
        */
       yed: number;
+    };
+    /** IntegratorOrbitOut */
+    IntegratorOrbitOut: {
+      /**
+       * A
+       * @description Semi-major axis, m
+       */
+      a: number;
+      /**
+       * Apoapsis
+       * @description a(1 + e), m
+       */
+      apoapsis: number;
+      /**
+       * E
+       * @description Eccentricity, dimensionless
+       */
+      e: number;
+      /**
+       * Energy
+       * @description Specific orbital energy E₀ = −μ/(2a), J/kg
+       */
+      energy: number;
+      /**
+       * H
+       * @description Specific angular momentum L₀ = x v_y − y v_x, m²/s
+       */
+      h: number;
+      /**
+       * Mu
+       * @description μ = G(m₁ + m₂), m³/s²
+       */
+      mu: number;
+      /**
+       * Periapsis
+       * @description a(1 − e), m
+       */
+      periapsis: number;
+      /**
+       * Period
+       * @description T = 2π √(a³/μ), s
+       */
+      period: number;
     };
     /** IntegratorRun */
     IntegratorRun: {
@@ -3745,6 +3887,204 @@ export interface components {
        */
       speed0: number;
     };
+    /**
+     * OrbitEndSeries
+     * @description Every error at the orbit ends t = kT, k = 0 … orbits_completed (node k·N_o).
+     */
+    OrbitEndSeries: {
+      /**
+       * Along Track Error
+       * @description m, positive = ahead
+       */
+      along_track_error: number[];
+      /**
+       * Angular Momentum Error
+       * @description (L_n − L_0)/|L_0|
+       */
+      angular_momentum_error: number[];
+      /**
+       * Energy Error
+       * @description (E_n − E_0)/|E_0|
+       */
+      energy_error: number[];
+      /**
+       * Lrl Error
+       * @description |e_n − e_0|
+       */
+      lrl_error: number[];
+      /** Orbit */
+      orbit: number[];
+      /**
+       * Phase Error
+       * @description rad
+       */
+      phase_error: number[];
+      /**
+       * Position Error
+       * @description m
+       */
+      position_error: number[];
+      /**
+       * Radial Error
+       * @description m, positive = away from the centre
+       */
+      radial_error: number[];
+      /**
+       * T
+       * @description s
+       */
+      t: number[];
+    };
+    /** OrbitIntegratorRequest */
+    OrbitIntegratorRequest: {
+      /**
+       * M1
+       * @description Mass m₁ in kg.
+       * @default 1.988409870698051e+30
+       */
+      m1?: number;
+      /**
+       * M2
+       * @description Mass m₂ in kg.
+       * @default 5.9722e+24
+       */
+      m2?: number;
+      /** Methods */
+      methods?: ("euler" | "rk4" | "symplectic_euler" | "velocity_verlet")[];
+      /**
+       * Orbits
+       * @description Run length in orbital periods.
+       * @default 20
+       */
+      orbits?: number;
+      /**
+       * Save Experiment
+       * @default true
+       */
+      save_experiment?: boolean;
+      /**
+       * Steps Per Orbit
+       * @description Steps per period N_o, dimensionless; each run uses h = T/N_o (s).
+       */
+      steps_per_orbit?: number[];
+      /**
+       * Vx0
+       * @description Relative v_x at t = 0, m/s.
+       * @default 0
+       */
+      vx0?: number;
+      /**
+       * Vy0
+       * @description Relative v_y at t = 0, m/s.
+       * @default 30286.35009294769
+       */
+      vy0?: number;
+      /**
+       * X0
+       * @description Relative x at t = 0, m.
+       * @default 147099733358.89624
+       */
+      x0?: number;
+      /**
+       * Y0
+       * @description Relative y at t = 0, m.
+       * @default 0
+       */
+      y0?: number;
+    };
+    /** OrbitIntegratorResponse */
+    OrbitIntegratorResponse: {
+      /** Assumptions */
+      assumptions: components["schemas"]["Assumption"][];
+      /** Checks */
+      checks: components["schemas"]["ValidationCheck"][];
+      /** @description The exact orbit over one period, PATH_POINTS nodes */
+      exact_path: components["schemas"]["PathSeries"];
+      /** M1 */
+      m1: number;
+      /** M2 */
+      m2: number;
+      metadata: components["schemas"]["RunMetadata"];
+      /** Methods */
+      methods: ("euler" | "rk4" | "symplectic_euler" | "velocity_verlet")[];
+      model: components["schemas"]["ModelInfo"];
+      orbit: components["schemas"]["IntegratorOrbitOut"];
+      /** Orbits */
+      orbits: number;
+      /**
+       * Runs
+       * @description Methods outer, steps_per_orbit inner
+       */
+      runs: components["schemas"]["OrbitIntegratorRun"][];
+      /** Steps Per Orbit */
+      steps_per_orbit: number[];
+      /** Units */
+      units: {
+        [key: string]: string;
+      };
+      /** Vx0 */
+      vx0: number;
+      /** Vy0 */
+      vy0: number;
+      /** X0 */
+      x0: number;
+      /** Y0 */
+      y0: number;
+    };
+    /** OrbitIntegratorRun */
+    OrbitIntegratorRun: {
+      energy_envelope: components["schemas"]["EnvelopeSeries"];
+      /** Growth */
+      growth: components["schemas"]["GrowthFit"][];
+      /**
+       * H
+       * @description Step T/N_o, s
+       */
+      h: number;
+      last_orbit_path: components["schemas"]["PathSeries"];
+      /**
+       * Max Abs Angular Momentum Error
+       * @description Max |L_n − L_0|/|L_0|
+       */
+      max_abs_angular_momentum_error: number;
+      /**
+       * Max Abs Energy Error
+       * @description Max |E_n − E_0|/|E_0| over kept nodes
+       */
+      max_abs_energy_error: number;
+      /**
+       * Max Lrl Error
+       * @description Max |e_n − e_0| over kept nodes
+       */
+      max_lrl_error: number;
+      /**
+       * Max Position Error
+       * @description Max over kept nodes, m
+       */
+      max_position_error: number;
+      /**
+       * Method
+       * @enum {string}
+       */
+      method: "euler" | "rk4" | "symplectic_euler" | "velocity_verlet";
+      /**
+       * N Completed
+       * @description Steps kept (fewer if the run stopped)
+       */
+      n_completed: number;
+      /**
+       * N Steps
+       * @description Steps requested, orbits × N_o
+       */
+      n_steps: number;
+      orbit_ends: components["schemas"]["OrbitEndSeries"];
+      /** Orbits Completed */
+      orbits_completed: number;
+      /** Steps Per Orbit */
+      steps_per_orbit: number;
+      /** Stop Reason */
+      stop_reason: ("escape" | "close_encounter" | "diverged") | null;
+    };
     /** OrbitSamples */
     OrbitSamples: {
       /**
@@ -4368,6 +4708,22 @@ export interface components {
        */
       missing_markers?: string[];
     };
+    /**
+     * PathSeries
+     * @description The last kept orbit of the integrated relative position, at most PATH_POINTS nodes.
+     */
+    PathSeries: {
+      /**
+       * X
+       * @description m
+       */
+      x: number[];
+      /**
+       * Y
+       * @description m
+       */
+      y: number[];
+    };
     /** Preview */
     Preview: {
       /** Columns */
@@ -4918,6 +5274,7 @@ export interface components {
         | components["schemas"]["LineResponse"]
         | components["schemas"]["DiscsResponse"]
         | components["schemas"]["TwoBodyResponse"]
+        | components["schemas"]["OrbitIntegratorResponse"]
         | components["schemas"]["FoundationsCollisionsResponse"]
         | components["schemas"]["DescriptiveResponse"]
         | components["schemas"]["MarketResponse"];
@@ -7151,6 +7508,81 @@ export interface operations {
         };
         content: {
           "application/json": components["schemas"]["LineResponse"];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  orbit_integrators_info_api_v1_physics_orbits_integrators_info_get: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ModelInfo"];
+        };
+      };
+    };
+  };
+  orbit_integrators_presets_api_v1_physics_orbits_integrators_presets_get: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": {
+            [key: string]: unknown;
+          }[];
+        };
+      };
+    };
+  };
+  simulate_orbit_integrators_api_v1_physics_orbits_integrators_simulate_post: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["OrbitIntegratorRequest"];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["OrbitIntegratorResponse"];
         };
       };
       /** @description Validation Error */

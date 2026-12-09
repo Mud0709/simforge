@@ -1,4 +1,9 @@
+# ruff: noqa: RUF001, RUF002 (Greek letters and maths symbols are the notation)
 """Request schema and presets of the long-run integrator comparison (roadmap 4.4, D2, D11).
+
+Response (slice 2, plan D6, D8): per run, the series at the orbit ends (at most 201 nodes), an
+energy-error envelope of at most ``ENVELOPE_BINS`` bins over every kept step, the last kept orbit's
+path decimated to at most ``PATH_POINTS`` points, and the observed growth fits.
 
 Units: SI (kg, m, s). The orbit fields are 4.3's (``orbits.schemas.TwoBodyRequest``): the
 relative state at t = 0, body 2 seen from body 1. The eccentricity cap (D3), unbound orbits and
@@ -11,7 +16,13 @@ from typing import Annotated, Any, Literal, Self
 
 from pydantic import Field, model_validator
 
-from simforge.core.schemas import StrictModel
+from simforge.core.schemas import (
+    Assumption,
+    ModelInfo,
+    RunMetadata,
+    StrictModel,
+    ValidationCheck,
+)
 from simforge.physics.orbits.schemas import AU, M_EARTH, M_SUN, _preset
 from simforge.physics.orbits.schemas import PRESETS as TWO_BODY_PRESETS
 
@@ -68,3 +79,100 @@ class OrbitIntegratorRequest(StrictModel):
         if len(set(self.methods)) != len(self.methods):
             raise ValueError("methods must not contain duplicates")
         return self
+
+
+ENVELOPE_BINS = 200  # plan D8: 200 bins, each a min and a max, so at most 400 envelope points
+PATH_POINTS = 200  # nodes of the last kept orbit sent for the path overlay (D11), at most
+GrowthQuantity = Literal["position", "energy", "angular_momentum", "lrl"]
+StopReason = Literal["escape", "close_encounter", "diverged"]
+
+
+class IntegratorOrbitOut(StrictModel):
+    mu: float = Field(description="μ = G(m₁ + m₂), m³/s²")
+    a: float = Field(description="Semi-major axis, m")
+    e: float = Field(description="Eccentricity, dimensionless")
+    period: float = Field(description="T = 2π √(a³/μ), s")
+    energy: float = Field(description="Specific orbital energy E₀ = −μ/(2a), J/kg")
+    h: float = Field(description="Specific angular momentum L₀ = x v_y − y v_x, m²/s")
+    periapsis: float = Field(description="a(1 − e), m")
+    apoapsis: float = Field(description="a(1 + e), m")
+
+
+class OrbitEndSeries(StrictModel):
+    """Every error at the orbit ends t = kT, k = 0 … orbits_completed (node k·N_o)."""
+
+    orbit: list[int]
+    t: list[float] = Field(description="s")
+    position_error: list[float] = Field(description="m")
+    along_track_error: list[float] = Field(description="m, positive = ahead")
+    radial_error: list[float] = Field(description="m, positive = away from the centre")
+    phase_error: list[float] = Field(description="rad")
+    energy_error: list[float] = Field(description="(E_n − E_0)/|E_0|")
+    angular_momentum_error: list[float] = Field(description="(L_n − L_0)/|L_0|")
+    lrl_error: list[float] = Field(description="|e_n − e_0|")
+
+
+class EnvelopeSeries(StrictModel):
+    """Min and max of (E_n − E_0)/|E_0| in at most ENVELOPE_BINS contiguous bins of kept nodes,
+    so spikes between orbit ends (periapsis passages) survive the decimation."""
+
+    t_start: list[float] = Field(description="s")
+    t_end: list[float] = Field(description="s")
+    lo: list[float]
+    hi: list[float]
+
+
+class PathSeries(StrictModel):
+    """The last kept orbit of the integrated relative position, at most PATH_POINTS nodes."""
+
+    x: list[float] = Field(description="m")
+    y: list[float] = Field(description="m")
+
+
+class GrowthFit(StrictModel):
+    """Observed (fitted), not proved: least squares of log₁₀|error| on log₁₀ k over the orbit
+    ends k ≥ 1 where the error is finite and non-zero (plan D6). Null slope: fewer than 3 points."""
+
+    quantity: GrowthQuantity
+    slope: float | None = Field(description="s in 'grows like t^s'; null if not fitted")
+    r_squared: float | None
+    n_points: int
+    label: Literal["observed (fitted)"] = "observed (fitted)"
+
+
+class OrbitIntegratorRun(StrictModel):
+    method: MethodName
+    steps_per_orbit: int
+    h: float = Field(description="Step T/N_o, s")
+    n_steps: int = Field(description="Steps requested, orbits × N_o")
+    n_completed: int = Field(description="Steps kept (fewer if the run stopped)")
+    stop_reason: StopReason | None
+    orbits_completed: int
+    max_position_error: float = Field(description="Max over kept nodes, m")
+    max_abs_energy_error: float = Field(description="Max |E_n − E_0|/|E_0| over kept nodes")
+    max_abs_angular_momentum_error: float = Field(description="Max |L_n − L_0|/|L_0|")
+    max_lrl_error: float = Field(description="Max |e_n − e_0| over kept nodes")
+    orbit_ends: OrbitEndSeries
+    energy_envelope: EnvelopeSeries
+    last_orbit_path: PathSeries
+    growth: list[GrowthFit]
+
+
+class OrbitIntegratorResponse(StrictModel):
+    model: ModelInfo
+    m1: float
+    m2: float
+    x0: float
+    y0: float
+    vx0: float
+    vy0: float
+    orbits: int
+    steps_per_orbit: list[int]
+    methods: list[MethodName]
+    units: dict[str, str]
+    assumptions: list[Assumption]
+    orbit: IntegratorOrbitOut
+    exact_path: PathSeries = Field(description="The exact orbit over one period, PATH_POINTS nodes")
+    runs: list[OrbitIntegratorRun] = Field(description="Methods outer, steps_per_orbit inner")
+    checks: list[ValidationCheck]
+    metadata: RunMetadata

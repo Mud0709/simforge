@@ -1151,6 +1151,114 @@
    "scipy_version": "1.18.1"
   },
   "inputs": {
+   "m1": 3.1e+24,
+   "m2": 7.7e+23,
+   "methods": [
+    "euler",
+    "rk4",
+    "symplectic_euler",
+    "velocity_verlet"
+   ],
+   "orbits": 6,
+   "steps_per_orbit": [
+    24,
+    300
+   ],
+   "vx0": -1900.0,
+   "vy0": -3500.0,
+   "x0": 23000000.0,
+   "y0": -11000000.0
+  },
+  "model_id": "physics.orbits.integrators",
+  "model_version": "1.0.0",
+  "output_digest": "6761860380743cc2d67a30b641be7c75fe9a81233d6992766ef70eca18192b1a",
+  "summary": {
+   "e": 0.5670398183751298,
+   "period": 175698.62887462202,
+   "runs": {
+    "euler@24": {
+     "max_abs_angular_momentum_error": 0.0,
+     "max_abs_energy_error": 0.0,
+     "max_lrl_error": 0.0,
+     "max_position_error": 2.356080457693621e-08,
+     "n_completed": 0,
+     "orbits_completed": 0,
+     "stop_reason": "escape"
+    },
+    "euler@300": {
+     "max_abs_angular_momentum_error": 0.2831505510518381,
+     "max_abs_energy_error": 0.7668518321642482,
+     "max_lrl_error": 0.3138447829360483,
+     "max_position_error": 485210742.84196424,
+     "n_completed": 1800,
+     "orbits_completed": 6,
+     "stop_reason": null
+    },
+    "rk4@24": {
+     "max_abs_angular_momentum_error": 0.8208559373985075,
+     "max_abs_energy_error": 11.264653202002819,
+     "max_lrl_error": 1.0678001395731576,
+     "max_position_error": 116390396.12880011,
+     "n_completed": 136,
+     "orbits_completed": 5,
+     "stop_reason": "escape"
+    },
+    "rk4@300": {
+     "max_abs_angular_momentum_error": 3.2539334494686694e-07,
+     "max_abs_energy_error": 3.085189479894666e-06,
+     "max_lrl_error": 7.489417920511567e-06,
+     "max_position_error": 12554.21806119751,
+     "n_completed": 1800,
+     "orbits_completed": 6,
+     "stop_reason": null
+    },
+    "symplectic_euler@24": {
+     "max_abs_angular_momentum_error": 0.0,
+     "max_abs_energy_error": 0.0,
+     "max_lrl_error": 0.0,
+     "max_position_error": 2.356080457693621e-08,
+     "n_completed": 0,
+     "orbits_completed": 0,
+     "stop_reason": "escape"
+    },
+    "symplectic_euler@300": {
+     "max_abs_angular_momentum_error": 2.7086607803254438e-15,
+     "max_abs_energy_error": 0.0632340477985106,
+     "max_lrl_error": 0.0528970140525766,
+     "max_position_error": 71315790.41016321,
+     "n_completed": 1800,
+     "orbits_completed": 6,
+     "stop_reason": null
+    },
+    "velocity_verlet@24": {
+     "max_abs_angular_momentum_error": 9.02886926775148e-16,
+     "max_abs_energy_error": 0.541614306768495,
+     "max_lrl_error": 0.58992771488274,
+     "max_position_error": 226168081.4455707,
+     "n_completed": 144,
+     "orbits_completed": 6,
+     "stop_reason": null
+    },
+    "velocity_verlet@300": {
+     "max_abs_angular_momentum_error": 3.611547707100592e-15,
+     "max_abs_energy_error": 0.002229737573270592,
+     "max_lrl_error": 0.008192078247945553,
+     "max_position_error": 13588034.183689442,
+     "n_completed": 1800,
+     "orbits_completed": 6,
+     "stop_reason": null
+    }
+   }
+  }
+ },
+ {
+  "environment": {
+   "cpu": "Intel(R) Xeon(R) Processor @ 2.30GHz",
+   "numpy_version": "2.5.4",
+   "platform": "linux-x86_64",
+   "scipy_version": "1.18.1"
+  },
+  "inputs": {
    "contact_time": 0.05,
    "setup": {
     "e": 0.35,

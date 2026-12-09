@@ -13,13 +13,25 @@ from __future__ import annotations
 import math
 import time
 from dataclasses import dataclass
+from typing import Any
 
 import numpy as np
 
 from simforge.core.errors import ModelDomainError
 from simforge.core.schemas import Assumption, ModelInfo, ValidationCheck
+from simforge.numerics.workbench import energy_envelope
 from simforge.physics.orbits import integrator_study as study
-from simforge.physics.orbits.integrator_schemas import OrbitIntegratorRequest
+from simforge.physics.orbits.integrator_schemas import (
+    ENVELOPE_BINS,
+    PATH_POINTS,
+    EnvelopeSeries,
+    GrowthFit,
+    IntegratorOrbitOut,
+    OrbitEndSeries,
+    OrbitIntegratorRequest,
+    OrbitIntegratorRun,
+    PathSeries,
+)
 from simforge.physics.orbits.two_body import Elements, elements, state_at
 
 MODEL_INFO = ModelInfo(
@@ -266,3 +278,113 @@ def run(request: OrbitIntegratorRequest) -> OrbitIntegratorComputation:
         checks=checks,
         elapsed_ms=(time.perf_counter() - start) * 1e3,
     )
+
+
+# --- Response pieces (slice 2, plan D6, D8, D11) --------------------------------------------
+
+_GROWTH = (
+    ("position", "position_error"),
+    ("energy", "energy_error"),
+    ("angular_momentum", "angular_momentum_error"),
+    ("lrl", "lrl_error"),
+)
+
+
+def _floats(a: Any) -> list[float]:
+    return [float(v) for v in a]
+
+
+def orbit_out(el: Elements) -> IntegratorOrbitOut:
+    return IntegratorOrbitOut(
+        mu=el.mu,
+        a=el.a,
+        e=el.e,
+        period=el.period,
+        energy=el.energy,
+        h=el.h,
+        periapsis=el.a * el.one_minus_e,
+        apoapsis=el.a * (1.0 + el.e),
+    )
+
+
+def exact_path(el: Elements) -> PathSeries:
+    """The exact orbit over one period (closed: the first and last points coincide)."""
+    ex = study.exact_states(el, np.linspace(0.0, el.period, PATH_POINTS))
+    return PathSeries(x=_floats(ex[:, 0]), y=_floats(ex[:, 1]))
+
+
+def _path(r: study.LongRun) -> PathSeries:
+    if r.orbits_completed >= 1:
+        end = r.orbits_completed * r.steps_per_orbit
+        start = end - r.steps_per_orbit
+    else:
+        start, end = 0, r.n_completed
+    count = min(PATH_POINTS, end - start + 1)
+    idx = np.unique(np.round(np.linspace(start, end, count)).astype(np.int64))
+    return PathSeries(x=_floats(r.y[idx, 0]), y=_floats(r.y[idx, 1]))
+
+
+def run_out(r: study.LongRun) -> OrbitIntegratorRun:
+    """One run, decimated (plan D8): series at the orbit ends, an energy envelope of at most
+    ENVELOPE_BINS bins over every kept node, the last kept orbit's path, the growth fits."""
+    ends = np.arange(r.orbits_completed + 1) * r.steps_per_orbit
+    orbit = np.arange(r.orbits_completed + 1, dtype=np.float64)
+    env = energy_envelope(r.t, r.energy_error, ENVELOPE_BINS)
+    growth = []
+    for quantity, attr in _GROWTH:
+        g = study.growth_fit(orbit, getattr(r, attr)[ends])
+        growth.append(
+            GrowthFit(quantity=quantity, slope=g.slope, r_squared=g.r_squared, n_points=g.n_points)
+        )
+    return OrbitIntegratorRun(
+        method=r.method,
+        steps_per_orbit=r.steps_per_orbit,
+        h=r.h,
+        n_steps=r.n_steps,
+        n_completed=r.n_completed,
+        stop_reason=r.stop_reason,
+        orbits_completed=r.orbits_completed,
+        max_position_error=float(np.max(r.position_error)),
+        max_abs_energy_error=float(np.max(np.abs(r.energy_error))),
+        max_abs_angular_momentum_error=float(np.max(np.abs(r.angular_momentum_error))),
+        max_lrl_error=float(np.max(r.lrl_error)),
+        orbit_ends=OrbitEndSeries(
+            orbit=[int(k) for k in range(r.orbits_completed + 1)],
+            t=_floats(r.t[ends]),
+            position_error=_floats(r.position_error[ends]),
+            along_track_error=_floats(r.along_track_error[ends]),
+            radial_error=_floats(r.radial_error[ends]),
+            phase_error=_floats(r.phase_error[ends]),
+            energy_error=_floats(r.energy_error[ends]),
+            angular_momentum_error=_floats(r.angular_momentum_error[ends]),
+            lrl_error=_floats(r.lrl_error[ends]),
+        ),
+        energy_envelope=EnvelopeSeries(
+            t_start=_floats(env.t_start),
+            t_end=_floats(env.t_end),
+            lo=_floats(env.lo),
+            hi=_floats(env.hi),
+        ),
+        last_orbit_path=_path(r),
+        growth=growth,
+    )
+
+
+def summary(c: OrbitIntegratorComputation, outs: list[OrbitIntegratorRun]) -> dict[str, Any]:
+    """The stored summary (replay compares it under the route's tolerances)."""
+    return {
+        "e": c.elements.e,
+        "period": c.elements.period,
+        "runs": {
+            f"{o.method}@{o.steps_per_orbit}": {
+                "n_completed": o.n_completed,
+                "orbits_completed": o.orbits_completed,
+                "stop_reason": o.stop_reason,
+                "max_position_error": o.max_position_error,
+                "max_abs_energy_error": o.max_abs_energy_error,
+                "max_abs_angular_momentum_error": o.max_abs_angular_momentum_error,
+                "max_lrl_error": o.max_lrl_error,
+            }
+            for o in outs
+        },
+    }
