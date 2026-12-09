@@ -128,6 +128,10 @@ export function inputFields(r: ModelResponse): Fields {
       seed: r.seed,
     });
   }
+  if (isModelResponse(r, "physics.foundations.gravity")) {
+    // As inputs= in backend/.../routes/foundations_physics.py (GRAVITY).
+    return flatten({ setup: { ...r.setup } });
+  }
   if (isModelResponse(r, "physics.foundations.collisions")) {
     // As inputs= in backend/.../routes/foundations_physics.py: the request without
     // save_experiment; the setup flattens to setup.kind, setup.m1, ...
@@ -360,6 +364,31 @@ export function summaryFields(r: ModelResponse): Fields {
   if (isModelResponse(r, "economy.nk3.monte_carlo")) {
     // As summary= in backend/.../routes/economy.py (MONTE_CARLO), as stored.
     return flatten({ ...r.summary });
+  }
+  if (isModelResponse(r, "physics.foundations.gravity")) {
+    // As summary= in backend/.../foundations/physics/gravity/model.py, from the response.
+    if (r.orbit) {
+      const o = r.orbit;
+      return flatten({
+        kind: r.setup.kind,
+        speed: o.speed,
+        period: o.period,
+        g_orbit: o.g_orbit,
+        total_energy: o.total_energy,
+        escape_speed: o.escape_speed,
+        change_energy: o.change_energy,
+        engine_e: o.engine_e,
+        engine_period: o.engine_period,
+      });
+    }
+    const l = r.line;
+    return flatten({
+      kind: r.setup.kind,
+      null_point: l?.null_point,
+      g_surface_1: l?.g_surface_1,
+      g_surface_2: l?.g_surface_2,
+      potential_at_null: l?.potential_at_null,
+    });
   }
   if (isModelResponse(r, "physics.foundations.collisions")) {
     // As summary= in backend/.../foundations/physics/collisions/model.py (run), from the response.

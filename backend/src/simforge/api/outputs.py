@@ -27,6 +27,7 @@ from simforge.api.routes.economy import (
 )
 from simforge.api.routes.foundations_economy import MARKET
 from simforge.api.routes.foundations_physics import COLLISIONS as FOUNDATIONS_COLLISIONS
+from simforge.api.routes.foundations_physics import GRAVITY as FOUNDATIONS_GRAVITY
 from simforge.api.routes.foundations_quant import DESCRIPTIVE
 from simforge.api.routes.orbits import TWO_BODY
 from simforge.api.routes.oscillator import (
@@ -54,6 +55,7 @@ from simforge.economy.nk3_sens.schemas import SensitivityResponse
 from simforge.economy.solow.schemas import SolowResponse
 from simforge.foundations.economy.market.schemas import MarketResponse
 from simforge.foundations.physics.collisions.schemas import FoundationsCollisionsResponse
+from simforge.foundations.physics.gravity.schemas import FoundationsGravityResponse
 from simforge.foundations.quant.descriptive.schemas import DescriptiveResponse
 from simforge.persistence.experiments import ExperimentRecord, ExperimentRepository
 from simforge.physics.collisions.discs_schemas import DiscsResponse
@@ -104,7 +106,8 @@ ModelResponse = Annotated[
     | Annotated[TwoBodyResponse, Tag(TWO_BODY.info.id)]
     | Annotated[FoundationsCollisionsResponse, Tag(FOUNDATIONS_COLLISIONS.info.id)]
     | Annotated[DescriptiveResponse, Tag(DESCRIPTIVE.info.id)]
-    | Annotated[MarketResponse, Tag(MARKET.info.id)],
+    | Annotated[MarketResponse, Tag(MARKET.info.id)]
+    | Annotated[FoundationsGravityResponse, Tag(FOUNDATIONS_GRAVITY.info.id)],
     Discriminator(_model_id),
 ]
 

@@ -1981,6 +1981,69 @@ These are **model identities**, not claims about real collisions (`IB_FOUNDATION
   energy equations not required) were re-checked on 2026-12-05 against the author's copy of the
   Physics guide (first assessment 2025).
 
+## `physics.foundations.gravity` v1.0.0: IB Foundations P9, gravitational fields and circular orbits
+
+A small body on a circular orbit round a planet or star, or the field and potential on the line
+joining two bodies (IB Physics D.1), `POST /api/v1/foundations/physics/gravity/simulate`, the page
+`/foundations/physics/gravity`. Code: `backend/src/simforge/foundations/physics/gravity/
+{core,schemas,model}.py`, route `api/routes/foundations_physics.py`. G = 6.67430e-11 m³ kg⁻¹ s⁻²
+(CODATA 2018), shared with the 4.3 engine. These are **model identities** for point masses, not
+claims about real orbits (`IB_FOUNDATIONS.md`).
+
+### What it computes, and how each number is obtained
+- **Circular orbit** (every value a closed form): g = GM/R² at the surface and GM/r² at the orbit,
+  F = GMm/r², v = √(GM/r), T = 2π√(r³/GM), T²/r³ beside 4π²/(GM) (SL); V = −GM/r, the kinetic,
+  potential and total energies (GMm/(2r), −GMm/r, −GMm/(2r)), the escape speed √(2GM/r) from the
+  orbit and the surface, the energy to reach the orbit from rest on a non-rotating surface and the
+  energy to move to a second radius (HL). Refused: r or r_new not above the body's radius R, or
+  m > M. A note warns when the surface escape speed exceeds 0.1c (Newtonian gravity no longer a
+  good model); the bounds allow such inputs (M up to 10³² kg inside R = 1 m).
+- **Field on a line** (the resultant g is SL, the potential HL; one axis, + towards body 2): the resultant g and
+  V between the surfaces, the null point x₀ = d/(1 + √(M₂/M₁)) and the potential there. Refused:
+  bodies that overlap. A note says when x₀ lies inside a body.
+- **The IB treatment ignores the central body's motion.** The 4.3 two-body engine
+  (`physics.orbits.two_body`), a separate code path, is started at v = √(GM/r) with μ = G(M + m);
+  vis-viva then gives exactly e = m/(M + m) and a = r(M + m)/(M + 2m), so the engine's period is a
+  little shorter than the IB one. A note appears when m/(M + m) > 10⁻³.
+- **Per-run checks** (a ratio of the error to C·ε·scale, C = 16, an engineering bound, pass at or
+  below 1): GF-THIRD-LAW (T²/r³ against 4π²/(GM)); GF-ENERGY (Ek + ½Ep = 0 and Ek + Ep − E = 0);
+  GF-ESCAPE (v_esc = √2·v). These three rearrange the same closed forms, so they only catch
+  transcription errors. GF-GRADIENT (g against the exact difference quotient −ΔV/Δr =
+  GM/(r² − h²), h = 10⁻⁴r, scale |V|/h); GF-ENGINE (engine e and period against the vis-viva
+  closed forms, a separate code path); on a line GF-NULL (the two pulls cancel at x₀, scaled by
+  κ = 1 + x₀/(d − x₀), since d − x₀ inherits an absolute rounding of about ε·d) and GF-GRADIENT
+  (scale |V| plus d times the field terms, since the positions xc ± h and d − x are rounded by
+  about ε·d; without that term very unequal radii failed the check).
+
+### Proved, tested, observed
+- **Proved:** the closed forms above follow from Newton's law of gravitation for point masses on
+  circular orbits; the difference quotient of −GM/r is GM/(r² − h²) exactly in real arithmetic;
+  the vis-viva result for the engine's start.
+- **Tested** (`tests/foundations/physics/test_gravity.py`, 49 tests): every formula against the same
+  formula in 50-digit `decimal` on a grid of masses 10¹⁵ to 10³² kg and radii 10³ to 10¹³ m (within
+  10⁻¹⁴ relative, about 45ε); hand-worked values (Earth's surface g ≈ 9.82 N/kg, escape speed ≈ 11.19
+  km/s, geostationary period one sidereal day 86 164.1 s to 0.01%, Earth-Moon null point 3.46023 ×
+  10⁸ m); the null point cancels in `decimal`; the engine against the vis-viva forms for
+  m/M from 10⁻²¹ to 1; orbit energies and changes; every preset passes every check; the
+  relativistic note; refusals.
+  API (`tests/api/test_foundations_gravity_api.py`, 9 tests): hand values over HTTP, 422s, and a
+  saved run of each case replays identically.
+- **Observed** (2026-12-05, this cloud CPU, on the test grid: masses 10¹⁵ to 10³² kg, radii to
+  10¹³ m, m/M up to 1; on a line every mass pair with equal, very unequal (10¹⁰ m and 1 m) radii
+  and gaps from 10⁻⁶ of the radii up): the largest check ratios are GF-THIRD-LAW 0.103, GF-ESCAPE
+  0.057, GF-GRADIENT 0.026, GF-ENGINE 0.065, and on a line GF-NULL 0.145 and GF-GRADIENT 0.024, a
+  margin of about 7. Other inputs within the bounds may give other ratios. The test holds them
+  at or below 0.5.
+
+### Limitations
+- Point masses (or spheres, outside them), circular orbits, no other bodies, no drag (its effect is
+  only described, as in the guide), a non-rotating surface for the launch energy.
+- Fields only along the line joining two bodies (the guide's scope); no field maps.
+- The syllabus lines relied on (D.1 SL: Kepler's laws, Newton's law, g, field lines; HL: Ep, V,
+  g = −ΔV/Δr, W = mΔV, equipotentials, escape and orbital speed, drag qualitatively; orbits
+  circular, fields along the line joining two bodies) were checked on 2026-12-05 against the
+  author's copy of the Physics guide (first assessment 2025).
+
 ## `economy.solow` v1.0.0: Solow growth model in discrete time
 
 Engine: `backend/src/simforge/economy/solow/simulation.py` (pure). Orchestration and per-run

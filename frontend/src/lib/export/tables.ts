@@ -28,6 +28,7 @@ import type {
   TwoBodyResponse,
   FoundationsCollisionsResponse,
   MarketResponse,
+  FoundationsGravityResponse,
 } from "@/lib/api/client";
 import type { Cell, Column, Table } from "./csv";
 
@@ -581,6 +582,52 @@ export function collisionsDiscsTables(r: DiscsResponse): Table[] {
   ];
 }
 
+/** IB Foundations P9: the field, potential and period curves, the orbit samples, or the line. */
+export function foundationsGravityTables(r: FoundationsGravityResponse): Table[] {
+  const u = r.units;
+  const tables: Table[] = [];
+  if (r.orbit_curves) {
+    const c = r.orbit_curves;
+    tables.push({
+      name: "curves",
+      label: "field, potential and period against radius (formulas)",
+      columns: [
+        col("r", c.r, u, "distance"),
+        col("g", c.g, u, "field"),
+        col("potential", c.potential, u, "potential"),
+        col("period", c.period, u, "time"),
+      ],
+    });
+  }
+  if (r.samples) {
+    const s = r.samples;
+    tables.push({
+      name: "orbit",
+      label: "both bodies about the barycentre (4.3 engine: Kepler's equation at each time)",
+      columns: [
+        col("t", s.t, u, "time"),
+        col("x1", s.x1, u, "distance"),
+        col("y1", s.y1, u, "distance"),
+        col("x2", s.x2, u, "distance"),
+        col("y2", s.y2, u, "distance"),
+      ],
+    });
+  }
+  if (r.line_curves) {
+    const l = r.line_curves;
+    tables.push({
+      name: "line",
+      label: "resultant field (+ towards body 2) and potential on the line (formulas)",
+      columns: [
+        col("x", l.x, u, "distance"),
+        col("g", l.g, u, "field"),
+        col("potential", l.potential, u, "potential"),
+      ],
+    });
+  }
+  return tables;
+}
+
 /** IB Foundations P3: each body before and after, the force pulse and the 1-D frames. */
 export function foundationsCollisionsTables(r: FoundationsCollisionsResponse): Table[] {
   const u = r.units;
@@ -808,6 +855,7 @@ export type ExportableResponse =
   | TwoBodyResponse
   | FoundationsCollisionsResponse
   | MarketResponse
+  | FoundationsGravityResponse
   | SolowResponse
   | MultiplierResponse
   | AdAsResponse
@@ -846,6 +894,8 @@ export function exportTables(response: ExportableResponse): Table[] {
       return orbitsTwoBodyTables(response as TwoBodyResponse);
     case "physics.foundations.collisions":
       return foundationsCollisionsTables(response as FoundationsCollisionsResponse);
+    case "physics.foundations.gravity":
+      return foundationsGravityTables(response as FoundationsGravityResponse);
     case "economy.solow":
       return solowTables(response as SolowResponse);
     case "economy.multiplier":

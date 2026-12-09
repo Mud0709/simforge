@@ -24,7 +24,7 @@ test("the Foundations index leads to the momentum module", async ({ page }) => {
   await expect(page.getByRole("heading", { level: 1, name: "IB Foundations" })).toBeVisible();
   await page.getByRole("link", { name: "Open Physics" }).click();
   await expect(page.getByText("IB A.2 (1-D SL, 2-D HL), energy from A.3")).toBeVisible();
-  await page.getByRole("link", { name: "Open" }).click();
+  await page.getByRole("link", { name: "Open Momentum, impulse and collisions" }).click();
   await expect(
     page.getByRole("heading", { level: 1, name: "Momentum, impulse and collisions" }),
   ).toBeVisible();
