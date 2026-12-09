@@ -1927,7 +1927,9 @@ schemas,model}.py`, `numerics/workbench.py` (`invariant_error`), route `api/rout
   floating point only rounding moves it. Check IC2 allows 10²·ε·√n_steps (an empirical rounding
   allowance, not a bound), and only while a run has not stopped.
 - **Tested against closed forms (R2):** Euler's per-step ΔL = h²(v × a) and its first-step
-  identity on a circular orbit (|q|², |v|² grow by 1 + θ²), to 10⁻¹²; exact state at t = 0 (IC1,
+  identity on a circular orbit (|q|², |v|² grow by 1 + θ²), to 10⁻¹² (the per-run check IC3
+  applies for e ≤ 10⁻¹³, so a typed circular state whose e rounds to a few ε is checked; e adds
+  only about e·θ² to the residual); exact state at t = 0 (IC1,
   10⁻¹⁰); the exact reference one period later (IC5, a self-consistency check, not independent).
 - **Cited, not proved (R4):** a symplectic method's energy stays bounded for very long times
   (Hairer, Lubich, Wanner, *Geometric Numerical Integration*, ch. IX); the page says "stays
@@ -1939,7 +1941,14 @@ schemas,model}.py`, `numerics/workbench.py` (`invariant_error`), route `api/rout
   orbits; Verlet's stays under (2π/N)² at N = 100 and 1000 (measured 7e-5 and 7e-7); symplectic
   Euler under 2π/N. These are observations at those values, not bounds.
 - **Observed (fitted):** the growth slopes of position, energy, L and the eccentricity vector per
-  run (plan D6); the page labels each "observed (fitted)" and shows no slope for fewer than 3 points.
+  run (plan D6), fitted on **each orbit's largest error** (a review fix: fitted on orbit-end
+  values, Verlet's energy at N = 100 on `earth_sun` read as t^2.0, because its band swings within
+  each orbit and is near its smallest at the end). Tested (`test_energy_growth_is_fitted_on_each_
+  orbits_largest_error`): over 40 orbits of `earth_sun` at N = 100 both symplectic methods' energy
+  slopes are within ±0.3 of 0 (measured 0.0) and RK4's is above 0.7 (measured 1.0), as the cited
+  theory predicts. The page labels each "observed (fitted)" and shows no slope for fewer than 3
+  points. The energy chart draws the energy envelope (largest |ΔE/E₀| per stretch of steps, at
+  most 200 stretches) for the same reason.
 - **Stops (D7):** `escape` (integrated E ≥ 0), `close_encounter` (r < 10⁻³ r_p) and `diverged`
   (1e100). With `eccentric_0_7` at 40 steps per orbit all four methods stop by escape (three
   before orbit 1, RK4 after orbit 4, observed). No real request was found that stops by close

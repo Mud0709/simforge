@@ -220,3 +220,12 @@ and say so. Overthinking, not done: the 10¹⁰⁰ threshold, test-file placemen
 Angle (a) must-fix, applied: symplectic Euler's superconvergent period-end slope (max over all
 nodes), the drift-then-kick mutant needs a one-step test, tolerances scaled by |E₀|, |L₀|, the
 reference's time-growing error (R3), R4 labelled short-time, IC5 labelled self-consistency.
+Build review (2026-12-09, two reviewers: slice 1 and the whole step). Must-fix, applied: growth
+fits (D6) and the energy chart used orbit-end values only, which hid the symplectic band (Verlet's
+energy read as t^2.0); fits now use each orbit's largest error and the chart draws the energy
+envelope; the step brief's figure and guide 27.4 corrected to match. Worth doing, applied: IC3
+applies up to e = 10⁻¹³ (a typed circular state rounds to e of a few ε); the D11 orbit animation
+(`OrbitScene`, exact orbit only) added; guide 27.7 labels the 10⁻¹¹ reference accuracy observed;
+stale test comments. Recorded, not changed: L and phase charts use linear axes (the errors are
+signed, so a log axis would hide sign changes); a near-radial start gets 4.3's eccentricity
+refusal (limit 0.99) before 4.4's (0.9); the CSV exports per-run maxima, not the orbit-end series.

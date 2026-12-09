@@ -6250,12 +6250,20 @@ IC2 allows rounding of 10²·ε·√n_steps, an empirical random-walk allowance,
 At each orbit end t = kT the integrated position is compared with the exact one from Part 26.
 The difference is split along the direction of motion ("along-track", the phase slip) and across
 it, and the **phase error** is the angle between the two position vectors, an independent view of
-the same gap. The **orbit-end** errors are what the three log charts show; between orbit ends,
-an energy **envelope** (the min and max in up to 200 bins) keeps the spikes at periapsis.
+the same gap. The angular-momentum and phase charts show these **orbit-end** values. The energy
+chart is different: a symplectic method's energy error rises and falls *within* every orbit
+(largest near periapsis, where the steps are hardest) and is often near its smallest at the
+orbit end, so the end values alone would hide the band. The energy chart therefore draws an
+**envelope**: the run is cut into at most 200 stretches of steps, and each point is the largest
+|ΔE/E₀| inside its stretch. Only the energy chart has a logarithmic axis; L and phase errors are
+signed, so they use linear axes. Below the charts an animation plays one period of the exact
+orbit (the integrators are not animated).
 
 ### 27.5 Fitted slopes: what the table does and does not say
-For each run the page fits log₁₀(error) against log₁₀(orbit number) by least squares; a slope s
-reads "the error grows like t^s". Every such number is labelled **observed (fitted)**: it
+For each run the page fits log₁₀ of **each orbit's largest error** against log₁₀(orbit number) by
+least squares; a slope s reads "the error grows like t^s". The largest error in each orbit, not
+the value at its end, is used for the reason in 27.4: fitted on end values, Verlet's energy
+looked as if it grew like t², when its band is in fact flat (slope about 0 in these runs). Every such number is labelled **observed (fitted)**: it
 describes these runs, and says nothing about other orbits, which is why a run with fewer than 3
 usable orbit ends shows a dash instead of a slope.
 
@@ -6277,14 +6285,16 @@ periapsis, are the cure; they are not in the engine yet, so e is capped at 0.9.
 | Euler's per-step ΔL = h²(v × a); the first-step identity of Euler on a circle | tested (10⁻¹²) |
 | Fitted orders about 1, 4, 1, 2 over per-method step windows, ±0.25 | tested at the windows, observed |
 | Symplectic energy stays bounded; RK4 and Euler drift | cited (HLW), observed in these runs |
-| The exact reference holds to 10⁻¹¹·(1 + orbits/10) relative up to 200 orbits | tested (self-consistency, IC5) |
+| The exact reference one period later matches the state now within 10⁻⁹·\|r\| per orbit, up to 200 orbits | tested (self-consistency, IC5) |
+| The reference is in fact good to about 6×10⁻¹² relative at 200 orbits | observed (a review measurement) |
 
 ### Checkpoint and exercises
 **Checkpoint.** Why is a symplectic method's L unchanged by a step even though its position error
 is not zero?
 - **E27.1** Run `earth sun` at 100 and 1000 steps per orbit. How does Verlet's energy band change
   when N_o grows tenfold? Predict, then check the chart.
-- **E27.2** Why does the table show a dash for a stopped run?
+- **E27.2** A run that stops in its first two orbits shows a dash instead of a slope. Why can no
+  slope be fitted there, while a run that stops at orbit 10 still gets one?
 - **E27.3** Run `eccentric 0 7` with 200 steps. Which methods survive 20 orbits? What does that say
   about where the steps are needed?
 - **E27.4** Repeat the proof of 27.3 for forward Euler's first step and find the extra term.
