@@ -111,6 +111,25 @@ graph whose area is the impulse, the 1-D animation or the 2-D momentum vectors, 
 as IB syllabus, extension or modelling choice, and checks momentum, Newton's third law, the energy
 bookkeeping and agreement with the 4.1 collision engine.
 
+**IB Foundations: gravitational fields and circular orbits** (`/foundations/physics/gravity`,
+`POST /api/v1/foundations/physics/gravity/simulate`). A small body on a circular orbit round a
+planet or star: field strength, orbital speed, period and Kepler's third law as a straight line
+(SL), then the potential, the energies and the escape speed (HL), each marked SL or HL; or the
+field and potential on the line between two bodies, with the null point. The orbit is animated
+with the 4.3 two-body engine, which also checks the textbook period.
+
+**IB Foundations: simple harmonic motion** (`/foundations/physics/shm`,
+`POST /api/v1/foundations/physics/shm/simulate`). A mass on a spring or a simple pendulum: x, v
+and a against time, a = −ω²x as a straight line, v against x and the energy trade (HL), with the
+phase angle; each result marked SL, HL or beyond IB. The pendulum shows its small-angle period
+beside the exact one. The main lab's oscillator engine animates the motion and checks it.
+
+**IB Foundations: kinematics and motion graphs** (`/foundations/physics/kinematics`,
+`POST /api/v1/foundations/physics/kinematics/simulate`). Constant acceleration on a line, with the
+s-t, v-t and a-t graphs and read-outs of the area under v-t and the gradient of s-t; or a
+projectile without air resistance, its velocity components and an animation, with an optional
+drag path (beyond IB) from the main lab's projectile solution.
+
 **Simulated resonance curve** (the "Simulated resonance curve" panel on `/physics/oscillator`,
 `POST /api/v1/physics/oscillator/resonance-sweep`). Drive a damped spring at each frequency in a
 range, wait out the transient, and read the steady amplitude and phase lag with a lock-in; the

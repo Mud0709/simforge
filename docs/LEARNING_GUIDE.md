@@ -85,7 +85,10 @@ Don't read straight through in one sitting. Each stage depends on the one before
 20. **Long-run integrators on an orbit:** Part 27. It needs Part 21 and Part 26. 27.1-27.2 are
     IB-level ideas; 27.3-27.6 are Beyond IB, as ideas.
 - **IB Foundations (any time):** Part F1, momentum and collisions, needs only Part 1. It is a
-  gentler way into Parts 24 and 25.
+  gentler way into Parts 24 and 25. Part F2, gravitational fields and circular orbits, needs
+  Part 1 and circular motion; it is a gentler way into Part 26. Part F3, simple harmonic
+  motion, needs Part 1; it is a gentler way into the oscillator parts. Part F4, kinematics and
+  motion graphs, needs nothing; it is the gentlest start of all, before Part 1.
 
 If something feels hard, that's a signal to go back one stage, not to push forward.
 
@@ -119,6 +122,9 @@ If something feels hard, that's a signal to go back one stage, not to push forwa
 - [Part 26 — Two-body orbits: Kepler's equation instead of time steps](#part-26--two-body-orbits-keplers-equation-instead-of-time-steps)
 - [Part 27 — Long-run integrators on an orbit: what a fixed step cannot do](#part-27--long-run-integrators-on-an-orbit-what-a-fixed-step-cannot-do)
 - [Part F1 — IB Foundations: momentum, impulse and collisions](#part-f1--ib-foundations-momentum-impulse-and-collisions)
+- [Part F2 — IB Foundations: gravitational fields and circular orbits](#part-f2--ib-foundations-gravitational-fields-and-circular-orbits)
+- [Part F3 — IB Foundations: simple harmonic motion](#part-f3--ib-foundations-simple-harmonic-motion)
+- [Part F4 — IB Foundations: kinematics and motion graphs](#part-f4--ib-foundations-kinematics-and-motion-graphs)
 - [Appendix — Symbol table](#appendix--symbol-table)
 
 ### ⚠️ Four name clashes to know before reading code
@@ -2054,7 +2060,7 @@ what's allowed.
 
 ### [2] Sending it: `frontend/src/lib/api/client.ts:87-117`
 
-<!-- src: frontend/src/lib/api/client.ts:170-185 -->
+<!-- src: frontend/src/lib/api/client.ts:194-209 -->
 ```ts
 async function request<T>(path: string, init?: RequestInit): Promise<T> {
   let res: Response;
@@ -3074,7 +3080,7 @@ That is exactly what `POST /experiments/{id}/outputs` does. The log never stored
 (ARCHITECTURE decision 5: a projectile run has thousands of numbers, its inputs a dozen), so
 the curves of a stored run exist only after computing it again:
 
-<!-- src: backend/src/simforge/api/outputs.py:135-147 -->
+<!-- src: backend/src/simforge/api/outputs.py:144-156 -->
 ```python
 async def recompute_outputs(
     record: ExperimentRecord, body: RecomputeRequest, repo: ExperimentRepository
@@ -3212,7 +3218,7 @@ For each summary value, with reference value `a` and new value `b`, the table sh
 - the **change** `b − a`, in the value's own units;
 - the **relative change** `(b − a) / |a|`, as a percentage.
 
-<!-- src: frontend/src/lib/reference/compare.ts:557-575 -->
+<!-- src: frontend/src/lib/reference/compare.ts:630-648 -->
 ```ts
 export function summaryDiff(reference: ModelResponse, current: ModelResponse): SummaryRow[] {
   const [a, b] = [summaryFields(reference), summaryFields(current)];
@@ -6384,6 +6390,225 @@ after, the chain ends at the same point, the total momentum.
   and read the energy lost, scaled by 1000.
 - **EF1.6** Why is "energy gained" impossible for a collision but normal for an explosion?
 
+## Part F2 — IB Foundations: gravitational fields and circular orbits
+
+*IB Physics D.1 (SL: Newton's law, g, Kepler's laws; HL: potential, energies, escape speed).
+The page is `/foundations/physics/gravity`, in the separate IB Foundations area. It is a
+precursor to Part 26 (two-body orbits), which drops the "planet stays still" simplification.*
+
+### F2.1 Field strength falls with the square of the distance **[IB core]**
+
+Intuition first. Gravity from a planet spreads out over bigger and bigger spheres as you move
+away, and the area of a sphere grows as r². So the pull on each kilogram, the field strength
+g = GM/r², falls as 1/r². Double the distance from the centre and g drops to a quarter.
+
+Check it on the page: the Earth's surface is 6371 km from the centre, so g = GM/R² ≈ 9.82 N/kg
+(G·M = 6.6743 × 10⁻¹¹ × 5.972 × 10²⁴ ≈ 3.99 × 10¹⁴ m³/s²). The space station at 6791 km feels
+8.64 N/kg: still most of the surface value. Astronauts float because they are falling, not
+because gravity has gone.
+
+**Checkpoint:** on the log-log chart of g against r the line is straight. What is its gradient,
+and why?
+
+### F2.2 A circular orbit is a fall that never lands **[IB core]**
+
+For a circle, gravity supplies exactly the centripetal force: GMm/r² = mv²/r, so v = √(GM/r).
+The mass m of the satellite cancels. One lap is 2πr, so the period is T = 2πr/v = 2π√(r³/GM).
+Square it: T² = (4π²/GM)·r³. That is Kepler's third law, and 4π²/(GM) is the same number for
+every orbit round one body. The page plots T² against r³: a straight line through the origin.
+
+Worked: r = 6.791 × 10⁶ m gives v = √(3.986 × 10¹⁴ / 6.791 × 10⁶) ≈ 7.66 km/s and T ≈ 5570 s,
+about 93 minutes. The geostationary preset (r = 42 164 km) gives one sidereal day, 86 164 s.
+
+**Checkpoint:** a higher orbit is slower. Use v = √(GM/r) to say by what factor v changes when r
+is multiplied by 4.
+
+### F2.3 Potential and energy **[IB HL]**
+
+The potential V = −GM/r is the work done per kilogram to bring a mass from infinity, where V = 0,
+to r. Gravity pulls inwards, so you do negative work on the way in: V is negative everywhere.
+The field is minus the slope of V: g = −ΔV/Δr. The page checks this every run with the exact
+difference quotient GM/(r² − h²).
+
+On a circular orbit Ek = GMm/(2r) and Ep = −GMm/r, so the total E = −GMm/(2r): negative (the
+satellite is bound) and equal to −Ek. To move out to a higher orbit E must rise (less negative),
+although the satellite ends up slower: the energy goes into Ep, and some Ek is given back. The
+escape speed √(2GM/r) is the speed that makes E = 0, √2 times the orbital speed. Atmospheric drag
+takes energy away, so the orbit sinks and, oddly, the satellite speeds up (described, not
+modelled).
+
+### F2.4 The field between two bodies **[IB HL]**
+
+On the line between the Earth and the Moon the two pulls point opposite ways. They cancel where
+GM₁/x² = GM₂/(d − x)², which gives x₀ = d/(1 + √(M₂/M₁)). For the Earth and the Moon √(M₂/M₁) ≈
+0.111, so x₀ ≈ 3.46 × 10⁸ m, nine-tenths of the way to the Moon. The potential is the sum of the
+two (scalars add), and the null point sits at its highest point on the line.
+
+### F2.5 What the IB picture leaves out **[Beyond IB]**
+
+The formulas above hold the planet still. In fact both bodies circle their common centre of mass
+(Part 26). The page also runs the 4.3 two-body engine, started at v = √(GM/r): it then follows a
+slightly oval path with eccentricity m/(M + m) and a slightly shorter period. For a satellite
+m/M ≈ 10⁻¹⁹ and the difference is invisible; for the Moon round the Earth (m/M ≈ 0.012) the page
+notes it.
+
+### F2.6 How we know it is right
+
+- **A slower, more precise twin:** every formula is evaluated again in the tests with 50-digit
+  decimals, over masses from 10¹⁵ to 10³² kg and radii from 1 km to 10¹³ m.
+- **Hand-worked values:** Earth's surface g, the escape speed of 11.19 km/s, the geostationary
+  sidereal day and the Earth-Moon null point.
+- **A second engine:** the 4.3 two-body code, written separately, must give the eccentricity and
+  period that vis-viva predicts.
+- The per-run checks are **model identities**: they test the arithmetic, not real orbits.
+
+### Exercises (no solutions)
+
+- **EF2.1** Mars has M = 6.42 × 10²³ kg and R = 3390 km. Find g at its surface and the period of a
+  satellite at r = 9400 km. Check on the page.
+- **EF2.2** Explain why the mass of the satellite does not appear in v or T.
+- **EF2.3 (HL)** Find the energy needed to move a 1000 kg satellite from r = 7000 km to
+  geostationary orbit. Why is the answer positive although the satellite slows down?
+- **EF2.4 (HL)** Show that the escape speed is √2 times the circular orbital speed at the same r.
+- **EF2.5 (HL)** Where is the null point between two equal masses? Predict, then test with the
+  "Field between two bodies" case.
+
+## Part F3 — IB Foundations: simple harmonic motion
+
+*IB Physics C.1 (SL: a = −ω²x, the period of a spring and of a pendulum; HL: the phase angle, the
+velocity and energy equations). The page is `/foundations/physics/shm`, in the separate IB
+Foundations area. It is a precursor to the oscillator parts of the main guide (damping, driving,
+resonance), which go further.*
+
+### F3.1 The defining equation a = −ω²x **[IB core]**
+
+Intuition first. Pull a mass on a spring to one side: the spring pulls it back, harder the further
+you pulled. It overshoots, and the spring pulls the other way. "Acceleration towards the middle,
+in proportion to the distance" is all SHM is: a = −ω²x. The minus sign says "back towards
+x = 0"; ω² says how strong the pull is per metre.
+
+For a spring F = −kx, so a = −(k/m)x and ω = √(k/m). On the page the a against x chart is a
+straight line through the origin with gradient −ω². With m = 0.5 kg and k = 20 N/m, ω² = 40 s⁻²,
+so at x = 0.1 m the acceleration is −4 m/s².
+
+**Checkpoint:** where in the motion is the acceleration zero, and where is it largest?
+
+### F3.2 The period does not depend on the amplitude **[IB core]**
+
+One full swing takes T = 2π/ω = 2π√(m/k). The amplitude x₀ is not in it. A bigger swing has
+further to go, but the pull is stronger in proportion, so it goes faster and arrives at the same
+time. Try x₀ = 0.01 m and 1 m on the page: the period does not change. Four times the spring
+constant halves the period (the "stiffer spring" preset).
+
+A pendulum is SHM only for small angles: the restoring force is mg sin θ, and sin θ ≈ θ (in
+radians) when θ is small. Then ω = √(g/l) and T = 2π√(l/g), with no mass in it.
+
+### F3.3 Phase, velocity and energy **[IB HL]**
+
+The guide writes x = x₀ sin(ωt + φ). The phase angle φ sets where the motion starts: φ = 0 starts
+at the middle moving outward, φ = π/2 starts at +x₀ at rest. Differentiating, v = ωx₀ cos(ωt + φ):
+the velocity is a quarter cycle ahead of the displacement, so it is largest (ωx₀) at the middle
+and zero at the ends. Eliminating the time gives v = ±ω√(x₀² − x²); the page plots v against x,
+an ellipse.
+
+Energy: Ep = ½mω²x² (for a spring that is ½kx²) and Ek = ½mv². Their sum is ½mω²x₀² at every
+instant, because sin² + cos² = 1. On the energy chart the two curves trade twice per period and
+the total stays flat. For the default spring that total is ½·20·0.1² = 0.1 J.
+
+**Checkpoint:** at what displacement are Ek and Ep equal? (Hint: x = x₀/√2.)
+
+### F3.4 How good is the small-angle pendulum? **[Beyond IB]**
+
+The real pendulum's period grows with the amplitude. Its exact value needs an elliptic integral,
+which the page computes with the arithmetic-geometric mean: T = 2π√(l/g)/AGM(1, cos(θ₀/2)). At
+10° the SHM formula is 0.19% too short; at 60° it is 6.8% too short; at 90°, 15%. The page shows
+both periods and a note once the gap passes 1%.
+
+### F3.5 How we know it is right
+
+- **A slower, more precise twin:** x, v and a are evaluated again in the tests with 50-digit
+  decimals, sin and cos from their series.
+- **A second engine:** the main lab's oscillator solver integrates m x'' + kx = 0 numerically and
+  must follow x₀ sin(ωt + φ); the animation shows both.
+- **A second method for the exact period:** SciPy's elliptic integral in the tests, and a direct
+  integration of the real pendulum's equation every run.
+- The per-run checks are **model identities**: they test the arithmetic, not real springs.
+
+### Exercises (no solutions)
+
+- **EF3.1** A 0.2 kg mass on a spring oscillates with T = 0.5 s. Find k. Check on the page.
+- **EF3.2** Explain, without equations, why the period of a spring does not depend on the
+  amplitude.
+- **EF3.3** Find the length of a pendulum on the Moon (g = 1.62 N/kg) with T = 2 s.
+- **EF3.4 (HL)** For x₀ = 0.1 m and ω = 5 rad/s, find the speed at x = 0.06 m. Where is Ek = Ep?
+- **EF3.5 (HL)** Sketch x, v and a against t for φ = π/2. Which one leads, by how much?
+- **EF3.6** Predict, then test: at what amplitude is the small-angle period 1% too short?
+
+## Part F4 — IB Foundations: kinematics and motion graphs
+
+*IB Physics A.1 (SL and HL alike: the equations of motion for uniform acceleration, motion graphs,
+projectiles without fluid resistance; fluid resistance qualitatively). The page is
+`/foundations/physics/kinematics`, in the separate IB Foundations area. It is a precursor to
+Part 1 (the projectile with drag), which goes further.*
+
+### F4.1 Three graphs, linked by gradient and area **[IB core]**
+
+Intuition first. If you know where something is at every moment (the s-t graph), its velocity is
+how steeply that graph climbs: the gradient. The velocity's own gradient is the acceleration. Go
+the other way with areas: the area under the v-t graph is how far the position changed, and the
+area under the a-t graph is how far the velocity changed.
+
+The page stacks the three graphs on one time axis. With u = 4 m/s and a = −2 m/s² for 5 s the a-t
+graph is flat at −2, the v-t graph is a straight line falling through zero at t = 2 s, and the s-t
+graph is a parabola that peaks there at 4 m. The read-outs check two of the links: the area under
+v-t is −5 m, the displacement, and the gradient of s-t at 2.5 s is −1 m/s, the velocity then.
+
+**Checkpoint:** in the "steady velocity" preset, what shape is each graph, and why?
+
+### F4.2 The suvat equations **[IB core]**
+
+For constant acceleration: v = u + at (the v-t line), s = ut + ½at² (the area under it: a
+rectangle ut plus a triangle ½at²), and, eliminating t, v² = u² + 2as. Worked: the default run
+ends at v = 4 − 2·5 = −6 m/s and s = 4·5 − ½·2·25 = −5 m. Check the third: 36 = 16 + 2(−2)(−5). ✓
+
+Displacement and distance differ when the motion turns back: the object went 4 m forward, then
+9 m back, so it travelled 13 m but ended 5 m behind the start.
+
+### F4.3 A projectile is two motions at once **[IB core]**
+
+Without air resistance the only force is gravity, straight down. So across, nothing changes:
+vₓ = u cos θ for the whole flight. Up and down, it is suvat with a = −g. The page's velocity chart
+shows a flat vₓ line and a falling v_y line. Worked: 20 m/s at 45° has u_y = 14.14 m/s, so it rises
+for 14.14/9.81 = 1.44 s, reaches 14.14²/(2·9.81) = 10.2 m, lands after 2.88 s and 14.14·2.88 =
+40.8 m away. Launched horizontally from 45 m it lands after √(2·45/9.81) = 3.03 s, whatever its
+speed: try 1 m/s and 50 m/s.
+
+### F4.4 What air resistance changes **[Beyond IB; qualitative in the guide]**
+
+Set the drag b above 0 and the page draws a second, dashed path from the main Physics Lab's
+linear-drag model. It is shorter and lower, and it comes down more steeply than it went up: the
+path is no longer symmetric. The guide asks only for this qualitative picture.
+
+### F4.5 How we know it is right
+
+- **Exact arithmetic:** the suvat formulas are checked in exact fractions, where v² = u² + 2as
+  holds with no tolerance at all.
+- **A second code path:** every projectile is also computed by the main lab's exact solution with
+  b = 0 and must agree to rounding.
+- **Known facts:** 45° beats 44° and 46° on level ground, and 30° and 60° tie.
+- The per-run checks are **model identities**: they test the arithmetic, not real motion.
+
+### Exercises (no solutions)
+
+- **EF4.1** A car at 12 m/s brakes at 3 m/s². How far does it go before stopping? Check with the
+  page (what duration should you choose?).
+- **EF4.2** Sketch s-t, v-t and a-t for a ball thrown straight up and caught at the same height.
+- **EF4.3** Explain why the displacement and the distance in the default run differ.
+- **EF4.4** A ball is kicked at 15 m/s at 30°. Find its time of flight and range on level ground.
+- **EF4.5** Predict, then test: which angle gives the longest range from a 20 m cliff, 45° or
+  less? Why?
+- **EF4.6** Describe, without numbers, how air resistance changes a projectile's path.
+
 ## Appendix — Symbol table
 
 | Symbol | Meaning | Units | Code name |
@@ -6467,13 +6692,24 @@ after, the chain ends at the same point, the total momentum.
 
 ## Changes from the previous version of this guide
 
-**This version (roadmap 4.4, long-run integrators on an orbit):**
-- **Added Part 27:** why steps matter over many orbits; the four methods and energy; the exact
-  angular-momentum proof for the symplectic pair; errors against the exact orbit; fitted slopes as
-  observations; what a fixed step cannot do; the checks; checkpoint and exercises E27.1-E27.5.
-- **Added** Part 27 to the header, the reading order (stage 20) and the contents.
+**This version (IB Foundations P1, kinematics and motion graphs):**
+- **Added Part F4:** three graphs linked by gradient and area; the suvat equations; displacement
+  against distance; a projectile as two motions; what air resistance changes (qualitative);
+  exercises EF4.1-EF4.6.
+- **Added** Part F4 to the reading order and the contents.
 
-**This version (IB Foundations P3, momentum and collisions):**
+**Earlier (IB Foundations P5, simple harmonic motion):**
+- **Added Part F3:** a = −ω²x; the period of a spring and a pendulum, independent of amplitude;
+  phase, velocity and energy (HL); the exact pendulum period (beyond IB); exercises EF3.1-EF3.6.
+- **Added** Part F3 to the reading order and the contents.
+
+**Earlier (IB Foundations P9, gravitational fields and circular orbits):**
+- **Added Part F2:** g = GM/r²; circular orbits and Kepler's third law; potential, orbital energy
+  and escape speed (HL); the field between two bodies (HL); what the fixed-planet picture leaves
+  out, checked with the Part 26 engine; exercises EF2.1-EF2.5.
+- **Added** Part F2 to the reading order and the contents.
+
+**Earlier (IB Foundations P3, momentum and collisions):**
 - **Added Part F1:** momentum kept and kinetic energy not; impulse and the force-time graph;
   explosions; the coefficient of restitution as an extension; 2-D (HL); exact-fraction tests,
   frame independence and the cross-check with the Part 24 engine; exercises EF1.1-EF1.6.

@@ -465,6 +465,64 @@ const CASES: [string, string, Record<string, unknown>][] = [
       income_change_pct: 15,
     },
   ],
+  [
+    // IB Foundations P9: a Mars-like circular orbit no preset uses (summary: speed, period,
+    // energies, escape speed and the 4.3 engine's eccentricity and period).
+    "physics.foundations.gravity (a circular orbit round a Mars-like planet)",
+    "/foundations/physics/gravity/simulate",
+    {
+      setup: {
+        kind: "circular_orbit",
+        big_m: 6.42e23,
+        radius: 3.39e6,
+        m: 1200,
+        r: 9.4e6,
+        r_new: 2.05e7,
+      },
+    },
+  ],
+  [
+    // IB Foundations P9: the field on the line between two unequal bodies no preset uses.
+    "physics.foundations.gravity (the field on the line between two bodies)",
+    "/foundations/physics/gravity/simulate",
+    {
+      setup: { kind: "field_on_line", m1: 4.1e24, r1: 5.2e6, m2: 9.3e22, r2: 1.4e6, d: 2.6e8 },
+    },
+  ],
+  [
+    // IB Foundations P5: a spring with a phase angle no preset uses.
+    "physics.foundations.shm (a spring started with a phase angle)",
+    "/foundations/physics/shm/simulate",
+    { setup: { kind: "spring", m: 1.7, k: 230, x0: 0.035, phi: -1.2 } },
+  ],
+  [
+    // IB Foundations P5: a pendulum (its summary adds the exact period).
+    "physics.foundations.shm (a pendulum on a low-gravity world)",
+    "/foundations/physics/shm/simulate",
+    { setup: { kind: "pendulum", m: 0.8, length: 3.2, g: 1.62, theta0_deg: 35, phi: 0.5 } },
+  ],
+  [
+    // IB Foundations P1: motion on a line that turns back.
+    "physics.foundations.kinematics (motion on a line that turns back)",
+    "/foundations/physics/kinematics/simulate",
+    { setup: { kind: "line", u: -7.5, a: 3.2, duration: 6.4 } },
+  ],
+  [
+    // IB Foundations P1: a projectile with the drag comparison (its summary adds drag_range).
+    "physics.foundations.kinematics (a projectile with the drag comparison)",
+    "/foundations/physics/kinematics/simulate",
+    {
+      setup: {
+        kind: "projectile",
+        speed: 26,
+        angle_deg: 31,
+        height: 1.8,
+        g: 9.81,
+        mass: 0.6,
+        drag_coefficient: 0.08,
+      },
+    },
+  ],
 ];
 
 for (const [name, path, body] of CASES) {

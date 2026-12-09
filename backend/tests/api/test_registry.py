@@ -328,6 +328,43 @@ CASES: list[tuple[str, str, dict[str, Any], bytes | None]] = [
         },
         None,
     ),
+    (
+        "physics.foundations.gravity",
+        "/api/v1/foundations/physics/gravity/simulate",
+        {
+            "setup": {
+                "kind": "circular_orbit",
+                "big_m": 6.42e23,
+                "radius": 3.39e6,
+                "m": 1.07e16,
+                "r": 9.38e6,
+                "r_new": 2.35e7,
+            }
+        },
+        None,
+    ),
+    (
+        "physics.foundations.shm",
+        "/api/v1/foundations/physics/shm/simulate",
+        {"setup": {"kind": "pendulum", "m": 0.35, "length": 2.3, "g": 3.7, "theta0_deg": 23.0}},
+        None,
+    ),
+    (
+        "physics.foundations.kinematics",
+        "/api/v1/foundations/physics/kinematics/simulate",
+        {
+            "setup": {
+                "kind": "projectile",
+                "speed": 17.5,
+                "angle_deg": 38.0,
+                "height": 2.1,
+                "g": 9.81,
+                "mass": 0.43,
+                "drag_coefficient": 0.02,
+            }
+        },
+        None,
+    ),
 ]
 
 

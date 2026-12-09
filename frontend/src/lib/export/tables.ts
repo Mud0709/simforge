@@ -29,6 +29,9 @@ import type {
   TwoBodyResponse,
   FoundationsCollisionsResponse,
   MarketResponse,
+  FoundationsGravityResponse,
+  FoundationsShmResponse,
+  FoundationsKinematicsResponse,
 } from "@/lib/api/client";
 import type { Cell, Column, Table } from "./csv";
 
@@ -582,6 +585,118 @@ export function collisionsDiscsTables(r: DiscsResponse): Table[] {
   ];
 }
 
+/** IB Foundations P9: the field, potential and period curves, the orbit samples, or the line. */
+export function foundationsGravityTables(r: FoundationsGravityResponse): Table[] {
+  const u = r.units;
+  const tables: Table[] = [];
+  if (r.orbit_curves) {
+    const c = r.orbit_curves;
+    tables.push({
+      name: "curves",
+      label: "field, potential and period against radius (formulas)",
+      columns: [
+        col("r", c.r, u, "distance"),
+        col("g", c.g, u, "field"),
+        col("potential", c.potential, u, "potential"),
+        col("period", c.period, u, "time"),
+      ],
+    });
+  }
+  if (r.samples) {
+    const s = r.samples;
+    tables.push({
+      name: "orbit",
+      label: "both bodies about the barycentre (4.3 engine: Kepler's equation at each time)",
+      columns: [
+        col("t", s.t, u, "time"),
+        col("x1", s.x1, u, "distance"),
+        col("y1", s.y1, u, "distance"),
+        col("x2", s.x2, u, "distance"),
+        col("y2", s.y2, u, "distance"),
+      ],
+    });
+  }
+  if (r.line_curves) {
+    const l = r.line_curves;
+    tables.push({
+      name: "line",
+      label: "resultant field (+ towards body 2) and potential on the line (formulas)",
+      columns: [
+        col("x", l.x, u, "distance"),
+        col("g", l.g, u, "field"),
+        col("potential", l.potential, u, "potential"),
+      ],
+    });
+  }
+  return tables;
+}
+
+/** IB Foundations P1: the s-t, v-t and a-t series, or the projectile's path. */
+export function foundationsKinematicsTables(r: FoundationsKinematicsResponse): Table[] {
+  const u = r.units;
+  const tables: Table[] = [];
+  if (r.line_curves) {
+    const c = r.line_curves;
+    tables.push({
+      name: "motion",
+      label: "displacement, velocity and acceleration against time (suvat formulas)",
+      columns: [
+        col("t", c.t, u, "time"),
+        col("s", c.s, u, "displacement"),
+        col("v", c.v, u, "velocity"),
+        col("a", c.a, u, "acceleration"),
+      ],
+    });
+  }
+  if (r.projectile_curves) {
+    const c = r.projectile_curves;
+    tables.push({
+      name: "path",
+      label: "projectile without fluid resistance (suvat formulas)",
+      columns: [
+        col("t", c.t, u, "time"),
+        col("x", c.x, u, "displacement"),
+        col("y", c.y, u, "displacement"),
+        col("vx", c.vx, u, "velocity"),
+        col("vy", c.vy, u, "velocity"),
+      ],
+    });
+    if (c.drag_t && c.drag_x && c.drag_y) {
+      tables.push({
+        name: "drag_path",
+        label: "with linear drag (main lab's exact solution; beyond IB)",
+        columns: [
+          col("t", c.drag_t, u, "time"),
+          col("x", c.drag_x, u, "displacement"),
+          col("y", c.drag_y, u, "displacement"),
+        ],
+      });
+    }
+  }
+  return tables;
+}
+
+/** IB Foundations P5: x, v, a and the energies over two periods, and the engine's x. */
+export function foundationsShmTables(r: FoundationsShmResponse): Table[] {
+  const u = r.units;
+  const c = r.curves;
+  return [
+    {
+      name: "motion",
+      label: "x, v, a and energies over two periods (formulas); x from the 2.3 engine (numerical)",
+      columns: [
+        col("t", c.t, u, "time"),
+        col("x", c.x, u, "displacement"),
+        col("v", c.v, u, "velocity"),
+        col("a", c.a, u, "acceleration"),
+        col("kinetic_energy", c.ek, u, "energy"),
+        col("potential_energy", c.ep, u, "energy"),
+        col("x_engine", c.x_engine, u, "displacement"),
+      ],
+    },
+  ];
+}
+
 /** IB Foundations P3: each body before and after, the force pulse and the 1-D frames. */
 export function foundationsCollisionsTables(r: FoundationsCollisionsResponse): Table[] {
   const u = r.units;
@@ -872,6 +987,9 @@ export type ExportableResponse =
   | OrbitIntegratorResponse
   | FoundationsCollisionsResponse
   | MarketResponse
+  | FoundationsGravityResponse
+  | FoundationsShmResponse
+  | FoundationsKinematicsResponse
   | SolowResponse
   | MultiplierResponse
   | AdAsResponse
@@ -912,6 +1030,12 @@ export function exportTables(response: ExportableResponse): Table[] {
       return orbitIntegratorTables(response as OrbitIntegratorResponse);
     case "physics.foundations.collisions":
       return foundationsCollisionsTables(response as FoundationsCollisionsResponse);
+    case "physics.foundations.gravity":
+      return foundationsGravityTables(response as FoundationsGravityResponse);
+    case "physics.foundations.shm":
+      return foundationsShmTables(response as FoundationsShmResponse);
+    case "physics.foundations.kinematics":
+      return foundationsKinematicsTables(response as FoundationsKinematicsResponse);
     case "economy.solow":
       return solowTables(response as SolowResponse);
     case "economy.multiplier":

@@ -295,6 +295,11 @@ question, a deeper extension, and links to Track B. Cost is a rough size (S, M o
 ### Physics
 
 #### P1. Kinematics and motion graphs (cost S, high reuse)
+**Status: built (2026-12-05)** as `physics.foundations.kinematics`, page
+`/foundations/physics/kinematics` (validation in `SCIENTIFIC_VALIDATION.md`; brief
+`docs/briefs/A-P1.md`). Not built from the plan below: the shared time cursor and the
+"acceleration" control for projectiles; the drag comparison uses the main lab's linear drag.
+Syllabus lines re-checked 2026-12-05 against the Physics guide (first assessment 2025).
 - **Syllabus:** Physics A.1 Kinematics (SL and HL; no additional HL content): the equations of
   motion; projectiles without fluid resistance treated quantitatively; the effect of fluid
   resistance **qualitatively** only. The trajectory equation is not required.
@@ -396,8 +401,13 @@ revision of 2026-12-05).
   when there is no friction.
 
 #### P5. Simple harmonic motion (cost M)
-- **Syllabus:** Physics C.1 Simple harmonic motion (all students, plus additional HL content
-  such as phase angle; detailed lines: verify).
+**Status: built (2026-12-05)** as `physics.foundations.shm`, page `/foundations/physics/shm`
+(validation in `SCIENTIFIC_VALIDATION.md`; brief `docs/briefs/A-P5.md`). It uses the guide's
+x = x₀ sin(ωt + φ) rather than the cosine form below.
+- **Syllabus:** Physics C.1 Simple harmonic motion. SL: a = −ω²x, T = 1/f = 2π/ω, T = 2π√(m/k),
+  T = 2π√(l/g), energy changes qualitatively. HL: phase angle, x = x₀ sin(ωt + φ),
+  v = ωx₀ cos(ωt + φ), v = ±ω√(x₀² − x²), E = ½mω²x₀², Ep = ½mω²x² (checked 2026-12-05 against
+  the Physics guide, first assessment 2025).
 - **Objective:** see x, v and a out of phase, and the constant exchange of kinetic and
   potential energy.
 - **Equations:** `x = A cos(ωt + φ)`, `ω = √(k/m)`, `T = 2π√(L/g)` for a small-angle pendulum.
@@ -432,8 +442,13 @@ revision of 2026-12-05).
   dissipated.
 
 #### P9. Gravitational fields and circular orbits (cost S-M)
-- **Syllabus:** Physics D.1 Gravitational fields (all students plus additional HL content;
-  detailed lines: verify).
+**Status: built (2026-12-05)** as `physics.foundations.gravity`, page
+`/foundations/physics/gravity` (validation in `SCIENTIFIC_VALIDATION.md`; brief
+`docs/briefs/A-P9.md`).
+- **Syllabus:** Physics D.1 Gravitational fields. SL: Kepler's laws, Newton's law of gravitation,
+  g, field lines. HL: Ep, V, g = −ΔV/Δr, W = mΔV, equipotentials, escape and orbital speed, the
+  qualitative effect of drag; orbits circular, fields along the line joining two bodies
+  (checked 2026-12-05 against the Physics guide, first assessment 2025).
 - **Validation:** `T² ∝ r³` exactly; energy and speed formulas.
 - **Track B link:** a **precursor** to Phase 4 orbits (Kepler's equation, long-run
   integrator studies). Phase 4 remains unchanged.

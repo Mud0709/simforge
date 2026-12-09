@@ -621,6 +621,60 @@
         "title": "CategoryCount",
         "type": "object"
       },
+      "CircularOrbit": {
+        "additionalProperties": false,
+        "description": "A small body on a circular orbit round a planet or star (SL and HL).",
+        "properties": {
+          "big_m": {
+            "default": 5.972e+24,
+            "description": "Mass M of the central body (default: the Earth), in kg.",
+            "maximum": 1e+32,
+            "minimum": 1000000000000000.0,
+            "title": "Big M",
+            "type": "number"
+          },
+          "kind": {
+            "const": "circular_orbit",
+            "default": "circular_orbit",
+            "title": "Kind",
+            "type": "string"
+          },
+          "m": {
+            "default": 420000.0,
+            "description": "Mass m of the orbiting body, in kg (default: about the ISS).",
+            "maximum": 1e+32,
+            "minimum": 0.001,
+            "title": "M",
+            "type": "number"
+          },
+          "r": {
+            "default": 6791000.0,
+            "description": "Orbit radius r from the centre, in m (default: about 420 km up).",
+            "exclusiveMinimum": 0.0,
+            "maximum": 10000000000000.0,
+            "title": "R",
+            "type": "number"
+          },
+          "r_new": {
+            "default": 42164000.0,
+            "description": "A second orbit radius for the energy needed to change orbit (HL), in m (default: geostationary).",
+            "exclusiveMinimum": 0.0,
+            "maximum": 10000000000000.0,
+            "title": "R New",
+            "type": "number"
+          },
+          "radius": {
+            "default": 6371000.0,
+            "description": "Radius R of the central body (default: the Earth), in m.",
+            "maximum": 10000000000.0,
+            "minimum": 1.0,
+            "title": "Radius",
+            "type": "number"
+          }
+        },
+        "title": "CircularOrbit",
+        "type": "object"
+      },
       "Collision1D": {
         "additionalProperties": false,
         "description": "Two bodies on a line; body 1 starts on the left (SL, IB A.2).",
@@ -2550,6 +2604,60 @@
         "title": "FieldComparison",
         "type": "object"
       },
+      "FieldOnLine": {
+        "additionalProperties": false,
+        "description": "Two bodies d apart: the resultant field along the line joining them (SL; V is HL).",
+        "properties": {
+          "d": {
+            "default": 384400000.0,
+            "description": "Distance d between the centres, in m.",
+            "exclusiveMinimum": 0.0,
+            "maximum": 10000000000000.0,
+            "title": "D",
+            "type": "number"
+          },
+          "kind": {
+            "const": "field_on_line",
+            "default": "field_on_line",
+            "title": "Kind",
+            "type": "string"
+          },
+          "m1": {
+            "default": 5.972e+24,
+            "description": "Mass M\u2081 of body 1 (default: the Earth), in kg.",
+            "maximum": 1e+32,
+            "minimum": 1000000000000000.0,
+            "title": "M1",
+            "type": "number"
+          },
+          "m2": {
+            "default": 7.346e+22,
+            "description": "Mass M\u2082 of body 2 (default: the Moon), in kg.",
+            "maximum": 1e+32,
+            "minimum": 1000000000000000.0,
+            "title": "M2",
+            "type": "number"
+          },
+          "r1": {
+            "default": 6371000.0,
+            "description": "Radius R\u2081 of body 1, in m.",
+            "maximum": 10000000000.0,
+            "minimum": 1.0,
+            "title": "R1",
+            "type": "number"
+          },
+          "r2": {
+            "default": 1737000.0,
+            "description": "Radius R\u2082 of body 2, in m.",
+            "maximum": 10000000000.0,
+            "minimum": 1.0,
+            "title": "R2",
+            "type": "number"
+          }
+        },
+        "title": "FieldOnLine",
+        "type": "object"
+      },
       "FinalStats": {
         "additionalProperties": false,
         "properties": {
@@ -2865,6 +2973,386 @@
           "metadata"
         ],
         "title": "FoundationsCollisionsResponse",
+        "type": "object"
+      },
+      "FoundationsGravityRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "save_experiment": {
+            "default": true,
+            "title": "Save Experiment",
+            "type": "boolean"
+          },
+          "setup": {
+            "discriminator": {
+              "mapping": {
+                "circular_orbit": "#/components/schemas/CircularOrbit",
+                "field_on_line": "#/components/schemas/FieldOnLine"
+              },
+              "propertyName": "kind"
+            },
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/CircularOrbit"
+              },
+              {
+                "$ref": "#/components/schemas/FieldOnLine"
+              }
+            ],
+            "title": "Setup"
+          }
+        },
+        "title": "FoundationsGravityRequest",
+        "type": "object"
+      },
+      "FoundationsGravityResponse": {
+        "additionalProperties": false,
+        "properties": {
+          "assumptions": {
+            "items": {
+              "$ref": "#/components/schemas/Assumption"
+            },
+            "title": "Assumptions",
+            "type": "array"
+          },
+          "checks": {
+            "items": {
+              "$ref": "#/components/schemas/ValidationCheck"
+            },
+            "title": "Checks",
+            "type": "array"
+          },
+          "line": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/simforge__foundations__physics__gravity__schemas__LineOut"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "line_curves": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/simforge__foundations__physics__gravity__schemas__LineCurves"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "metadata": {
+            "$ref": "#/components/schemas/RunMetadata"
+          },
+          "model": {
+            "$ref": "#/components/schemas/ModelInfo"
+          },
+          "notes": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Notes",
+            "type": "array"
+          },
+          "orbit": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/OrbitOut"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "orbit_curves": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/OrbitCurves"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "samples": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/simforge__foundations__physics__gravity__schemas__OrbitSamples"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "setup": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/CircularOrbit"
+              },
+              {
+                "$ref": "#/components/schemas/FieldOnLine"
+              }
+            ],
+            "title": "Setup"
+          },
+          "units": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "title": "Units",
+            "type": "object"
+          }
+        },
+        "required": [
+          "model",
+          "setup",
+          "units",
+          "assumptions",
+          "orbit",
+          "orbit_curves",
+          "samples",
+          "line",
+          "line_curves",
+          "checks",
+          "notes",
+          "metadata"
+        ],
+        "title": "FoundationsGravityResponse",
+        "type": "object"
+      },
+      "FoundationsKinematicsRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "save_experiment": {
+            "default": true,
+            "title": "Save Experiment",
+            "type": "boolean"
+          },
+          "setup": {
+            "discriminator": {
+              "mapping": {
+                "line": "#/components/schemas/LineMotion",
+                "projectile": "#/components/schemas/ProjectileMotion"
+              },
+              "propertyName": "kind"
+            },
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/LineMotion"
+              },
+              {
+                "$ref": "#/components/schemas/ProjectileMotion"
+              }
+            ],
+            "title": "Setup"
+          }
+        },
+        "title": "FoundationsKinematicsRequest",
+        "type": "object"
+      },
+      "FoundationsKinematicsResponse": {
+        "additionalProperties": false,
+        "properties": {
+          "assumptions": {
+            "items": {
+              "$ref": "#/components/schemas/Assumption"
+            },
+            "title": "Assumptions",
+            "type": "array"
+          },
+          "checks": {
+            "items": {
+              "$ref": "#/components/schemas/ValidationCheck"
+            },
+            "title": "Checks",
+            "type": "array"
+          },
+          "line": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/simforge__foundations__physics__kinematics__schemas__LineOut"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "line_curves": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/simforge__foundations__physics__kinematics__schemas__LineCurves"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "metadata": {
+            "$ref": "#/components/schemas/RunMetadata"
+          },
+          "model": {
+            "$ref": "#/components/schemas/ModelInfo"
+          },
+          "notes": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Notes",
+            "type": "array"
+          },
+          "projectile": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ProjectileOut"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "projectile_curves": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ProjectileCurves"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "setup": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/LineMotion"
+              },
+              {
+                "$ref": "#/components/schemas/ProjectileMotion"
+              }
+            ],
+            "title": "Setup"
+          },
+          "units": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "title": "Units",
+            "type": "object"
+          }
+        },
+        "required": [
+          "model",
+          "setup",
+          "units",
+          "assumptions",
+          "line",
+          "line_curves",
+          "projectile",
+          "projectile_curves",
+          "checks",
+          "notes",
+          "metadata"
+        ],
+        "title": "FoundationsKinematicsResponse",
+        "type": "object"
+      },
+      "FoundationsShmRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "save_experiment": {
+            "default": true,
+            "title": "Save Experiment",
+            "type": "boolean"
+          },
+          "setup": {
+            "discriminator": {
+              "mapping": {
+                "pendulum": "#/components/schemas/PendulumSHM",
+                "spring": "#/components/schemas/SpringSHM"
+              },
+              "propertyName": "kind"
+            },
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/SpringSHM"
+              },
+              {
+                "$ref": "#/components/schemas/PendulumSHM"
+              }
+            ],
+            "title": "Setup"
+          }
+        },
+        "title": "FoundationsShmRequest",
+        "type": "object"
+      },
+      "FoundationsShmResponse": {
+        "additionalProperties": false,
+        "properties": {
+          "assumptions": {
+            "items": {
+              "$ref": "#/components/schemas/Assumption"
+            },
+            "title": "Assumptions",
+            "type": "array"
+          },
+          "checks": {
+            "items": {
+              "$ref": "#/components/schemas/ValidationCheck"
+            },
+            "title": "Checks",
+            "type": "array"
+          },
+          "curves": {
+            "$ref": "#/components/schemas/ShmCurves"
+          },
+          "metadata": {
+            "$ref": "#/components/schemas/RunMetadata"
+          },
+          "model": {
+            "$ref": "#/components/schemas/ModelInfo"
+          },
+          "notes": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Notes",
+            "type": "array"
+          },
+          "setup": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/SpringSHM"
+              },
+              {
+                "$ref": "#/components/schemas/PendulumSHM"
+              }
+            ],
+            "title": "Setup"
+          },
+          "shm": {
+            "$ref": "#/components/schemas/ShmOut"
+          },
+          "units": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "title": "Units",
+            "type": "object"
+          }
+        },
+        "required": [
+          "model",
+          "setup",
+          "units",
+          "assumptions",
+          "shm",
+          "curves",
+          "checks",
+          "notes",
+          "metadata"
+        ],
+        "title": "FoundationsShmResponse",
         "type": "object"
       },
       "Frames": {
@@ -3859,6 +4347,44 @@
           "text"
         ],
         "title": "KindCounts",
+        "type": "object"
+      },
+      "LineMotion": {
+        "additionalProperties": false,
+        "description": "Motion on a line with constant acceleration: the s-t, v-t and a-t graphs.",
+        "properties": {
+          "a": {
+            "default": -2.0,
+            "description": "Acceleration a, in m/s\u00b2.",
+            "maximum": 50.0,
+            "minimum": -50.0,
+            "title": "A",
+            "type": "number"
+          },
+          "duration": {
+            "default": 5.0,
+            "description": "Time shown T, in s.",
+            "maximum": 100.0,
+            "minimum": 0.1,
+            "title": "Duration",
+            "type": "number"
+          },
+          "kind": {
+            "const": "line",
+            "default": "line",
+            "title": "Kind",
+            "type": "string"
+          },
+          "u": {
+            "default": 4.0,
+            "description": "Initial velocity u, in m/s.",
+            "maximum": 100.0,
+            "minimum": -100.0,
+            "title": "U",
+            "type": "number"
+          }
+        },
+        "title": "LineMotion",
         "type": "object"
       },
       "LineRequest": {
@@ -6086,6 +6612,51 @@
         "title": "NumericalResult",
         "type": "object"
       },
+      "OrbitCurves": {
+        "additionalProperties": false,
+        "properties": {
+          "g": {
+            "description": "GM/r\u00b2, in N/kg.",
+            "items": {
+              "type": "number"
+            },
+            "title": "G",
+            "type": "array"
+          },
+          "period": {
+            "description": "2\u03c0\u221a(r\u00b3/GM), in s.",
+            "items": {
+              "type": "number"
+            },
+            "title": "Period",
+            "type": "array"
+          },
+          "potential": {
+            "description": "\u2212GM/r, in J/kg.",
+            "items": {
+              "type": "number"
+            },
+            "title": "Potential",
+            "type": "array"
+          },
+          "r": {
+            "description": "Radii from R to beyond the larger orbit, in m.",
+            "items": {
+              "type": "number"
+            },
+            "title": "R",
+            "type": "array"
+          }
+        },
+        "required": [
+          "r",
+          "g",
+          "potential",
+          "period"
+        ],
+        "title": "OrbitCurves",
+        "type": "object"
+      },
       "OrbitElementsOut": {
         "additionalProperties": false,
         "properties": {
@@ -6586,134 +7157,127 @@
         "title": "OrbitIntegratorRun",
         "type": "object"
       },
-      "OrbitSamples": {
+      "OrbitOut": {
         "additionalProperties": false,
         "properties": {
-          "areal_velocity": {
-            "description": "\u00bd |r \u00d7 v|, in m\u00b2/s.",
-            "items": {
-              "type": "number"
-            },
-            "title": "Areal Velocity",
-            "type": "array"
+          "change_energy": {
+            "description": "E(r_new) \u2212 E(r) = (GMm/2)(1/r \u2212 1/r_new), in J (HL).",
+            "title": "Change Energy",
+            "type": "number"
+          },
+          "engine_e": {
+            "description": "4.3 engine: eccentricity when started at v = \u221a(GM/r).",
+            "title": "Engine E",
+            "type": "number"
+          },
+          "engine_period": {
+            "description": "4.3 engine: two-body period, in s.",
+            "title": "Engine Period",
+            "type": "number"
+          },
+          "escape_speed": {
+            "description": "\u221a(2GM/r) at the orbit, in m/s (HL).",
+            "title": "Escape Speed",
+            "type": "number"
+          },
+          "escape_speed_surface": {
+            "description": "\u221a(2GM/R) at the surface, in m/s (HL).",
+            "title": "Escape Speed Surface",
+            "type": "number"
+          },
+          "force": {
+            "description": "F = GMm/r\u00b2, in N.",
+            "title": "Force",
+            "type": "number"
+          },
+          "four_pi_sq_over_gm": {
+            "description": "4\u03c0\u00b2/(GM), in s\u00b2/m\u00b3.",
+            "title": "Four Pi Sq Over Gm",
+            "type": "number"
+          },
+          "g_orbit": {
+            "description": "g = GM/r\u00b2 at the orbit, in N/kg.",
+            "title": "G Orbit",
+            "type": "number"
+          },
+          "g_surface": {
+            "description": "g = GM/R\u00b2 at the surface, in N/kg.",
+            "title": "G Surface",
+            "type": "number"
           },
           "kinetic": {
-            "description": "\u00bd \u03bc_red |v|\u00b2, in J (\u03bc_red = m\u2081m\u2082/(m\u2081 + m\u2082)).",
-            "items": {
-              "type": "number"
-            },
+            "description": "Ek = GMm/(2r), in J.",
             "title": "Kinetic",
-            "type": "array"
+            "type": "number"
+          },
+          "launch_energy": {
+            "description": "E_orbit \u2212 Ep(surface): energy to put m into this orbit from rest on a non-rotating surface, in J (HL).",
+            "title": "Launch Energy",
+            "type": "number"
+          },
+          "mass_ratio": {
+            "description": "m/(M + m): how far from a point-mass-at-rest model.",
+            "title": "Mass Ratio",
+            "type": "number"
+          },
+          "period": {
+            "description": "T = 2\u03c0\u221a(r\u00b3/GM), in s.",
+            "title": "Period",
+            "type": "number"
           },
           "potential": {
-            "description": "\u2212G m\u2081 m\u2082 / r, in J.",
-            "items": {
-              "type": "number"
-            },
+            "description": "V = \u2212GM/r at the orbit, in J/kg (HL).",
             "title": "Potential",
-            "type": "array"
+            "type": "number"
           },
-          "r": {
-            "description": "Separation, in m.",
-            "items": {
-              "type": "number"
-            },
-            "title": "R",
-            "type": "array"
+          "potential_energy": {
+            "description": "Ep = \u2212GMm/r, in J (HL).",
+            "title": "Potential Energy",
+            "type": "number"
           },
-          "t": {
-            "items": {
-              "type": "number"
-            },
-            "title": "T",
-            "type": "array"
+          "speed": {
+            "description": "v = \u221a(GM/r), in m/s.",
+            "title": "Speed",
+            "type": "number"
           },
-          "total": {
-            "description": "Kinetic plus potential, in J.",
-            "items": {
-              "type": "number"
-            },
-            "title": "Total",
-            "type": "array"
+          "speed_new": {
+            "description": "Orbital speed at r_new, in m/s.",
+            "title": "Speed New",
+            "type": "number"
           },
-          "vx": {
-            "description": "Relative velocity, in m/s.",
-            "items": {
-              "type": "number"
-            },
-            "title": "Vx",
-            "type": "array"
+          "t2_over_r3": {
+            "description": "T\u00b2/r\u00b3, in s\u00b2/m\u00b3.",
+            "title": "T2 Over R3",
+            "type": "number"
           },
-          "vy": {
-            "items": {
-              "type": "number"
-            },
-            "title": "Vy",
-            "type": "array"
-          },
-          "x": {
-            "description": "Relative position x = x\u2082 \u2212 x\u2081, in m.",
-            "items": {
-              "type": "number"
-            },
-            "title": "X",
-            "type": "array"
-          },
-          "x1": {
-            "description": "Body 1 about the barycentre, in m.",
-            "items": {
-              "type": "number"
-            },
-            "title": "X1",
-            "type": "array"
-          },
-          "x2": {
-            "description": "Body 2 about the barycentre, in m.",
-            "items": {
-              "type": "number"
-            },
-            "title": "X2",
-            "type": "array"
-          },
-          "y": {
-            "items": {
-              "type": "number"
-            },
-            "title": "Y",
-            "type": "array"
-          },
-          "y1": {
-            "items": {
-              "type": "number"
-            },
-            "title": "Y1",
-            "type": "array"
-          },
-          "y2": {
-            "items": {
-              "type": "number"
-            },
-            "title": "Y2",
-            "type": "array"
+          "total_energy": {
+            "description": "E = \u2212GMm/(2r), in J (HL).",
+            "title": "Total Energy",
+            "type": "number"
           }
         },
         "required": [
-          "t",
-          "x1",
-          "y1",
-          "x2",
-          "y2",
-          "x",
-          "y",
-          "vx",
-          "vy",
-          "r",
-          "kinetic",
+          "g_surface",
+          "g_orbit",
+          "force",
+          "speed",
+          "period",
+          "t2_over_r3",
+          "four_pi_sq_over_gm",
           "potential",
-          "total",
-          "areal_velocity"
+          "kinetic",
+          "potential_energy",
+          "total_energy",
+          "escape_speed",
+          "escape_speed_surface",
+          "launch_energy",
+          "change_energy",
+          "speed_new",
+          "engine_e",
+          "engine_period",
+          "mass_ratio"
         ],
-        "title": "OrbitSamples",
+        "title": "OrbitOut",
         "type": "object"
       },
       "OrderFitResult": {
@@ -7923,6 +8487,60 @@
         "title": "PathSeries",
         "type": "object"
       },
+      "PendulumSHM": {
+        "additionalProperties": false,
+        "description": "A simple pendulum at small angles: \u03c9 = \u221a(g/l) (SL); x is the arc length l\u03b8.",
+        "properties": {
+          "g": {
+            "default": 9.81,
+            "description": "Gravitational field strength g, in N/kg.",
+            "maximum": 30.0,
+            "minimum": 1.0,
+            "title": "G",
+            "type": "number"
+          },
+          "kind": {
+            "const": "pendulum",
+            "default": "pendulum",
+            "title": "Kind",
+            "type": "string"
+          },
+          "length": {
+            "default": 1.0,
+            "description": "Length l, in m.",
+            "maximum": 50.0,
+            "minimum": 0.05,
+            "title": "Length",
+            "type": "number"
+          },
+          "m": {
+            "default": 0.2,
+            "description": "Mass m, in kg.",
+            "maximum": 100.0,
+            "minimum": 0.01,
+            "title": "M",
+            "type": "number"
+          },
+          "phi": {
+            "default": 0.0,
+            "description": "Phase angle \u03c6 in x = x\u2080 sin(\u03c9t + \u03c6), in rad (HL). 0 starts at the equilibrium position moving in +x; \u03c0/2 starts at +x\u2080 at rest.",
+            "maximum": 3.141592653589793,
+            "minimum": -3.141592653589793,
+            "title": "Phi",
+            "type": "number"
+          },
+          "theta0_deg": {
+            "default": 10.0,
+            "description": "Angular amplitude \u03b8\u2080, in degrees (the SHM model needs it small).",
+            "maximum": 90.0,
+            "minimum": 0.01,
+            "title": "Theta0 Deg",
+            "type": "number"
+          }
+        },
+        "title": "PendulumSHM",
+        "type": "object"
+      },
       "Preview": {
         "additionalProperties": false,
         "properties": {
@@ -8122,6 +8740,255 @@
           "metadata"
         ],
         "title": "ProfileResponse",
+        "type": "object"
+      },
+      "ProjectileCurves": {
+        "additionalProperties": false,
+        "properties": {
+          "drag_t": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "number"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Drag T"
+          },
+          "drag_x": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "number"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Drag X"
+          },
+          "drag_y": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "number"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Drag Y"
+          },
+          "t": {
+            "items": {
+              "type": "number"
+            },
+            "title": "T",
+            "type": "array"
+          },
+          "vx": {
+            "items": {
+              "type": "number"
+            },
+            "title": "Vx",
+            "type": "array"
+          },
+          "vy": {
+            "items": {
+              "type": "number"
+            },
+            "title": "Vy",
+            "type": "array"
+          },
+          "x": {
+            "items": {
+              "type": "number"
+            },
+            "title": "X",
+            "type": "array"
+          },
+          "y": {
+            "items": {
+              "type": "number"
+            },
+            "title": "Y",
+            "type": "array"
+          }
+        },
+        "required": [
+          "t",
+          "x",
+          "y",
+          "vx",
+          "vy"
+        ],
+        "title": "ProjectileCurves",
+        "type": "object"
+      },
+      "ProjectileMotion": {
+        "additionalProperties": false,
+        "description": "A projectile without fluid resistance (quantitative), with an optional drag comparison.",
+        "properties": {
+          "angle_deg": {
+            "default": 45.0,
+            "description": "Launch angle above the horizontal, in degrees.",
+            "maximum": 90.0,
+            "minimum": 0.0,
+            "title": "Angle Deg",
+            "type": "number"
+          },
+          "drag_coefficient": {
+            "default": 0.0,
+            "description": "Linear drag b in F = \u2212bv, in kg/s. 0 = no comparison; above 0 a second path with drag is drawn (IB: the effect of fluid resistance is qualitative only).",
+            "maximum": 10.0,
+            "minimum": 0.0,
+            "title": "Drag Coefficient",
+            "type": "number"
+          },
+          "g": {
+            "default": 9.81,
+            "description": "g, in m/s\u00b2 (N/kg).",
+            "maximum": 30.0,
+            "minimum": 1.0,
+            "title": "G",
+            "type": "number"
+          },
+          "height": {
+            "default": 0.0,
+            "description": "Launch height h, in m.",
+            "maximum": 1000.0,
+            "minimum": 0.0,
+            "title": "Height",
+            "type": "number"
+          },
+          "kind": {
+            "const": "projectile",
+            "default": "projectile",
+            "title": "Kind",
+            "type": "string"
+          },
+          "mass": {
+            "default": 0.5,
+            "description": "Mass m, in kg (used only for the drag curve).",
+            "maximum": 100.0,
+            "minimum": 0.01,
+            "title": "Mass",
+            "type": "number"
+          },
+          "speed": {
+            "default": 20.0,
+            "description": "Launch speed u, in m/s.",
+            "maximum": 200.0,
+            "minimum": 0.1,
+            "title": "Speed",
+            "type": "number"
+          }
+        },
+        "title": "ProjectileMotion",
+        "type": "object"
+      },
+      "ProjectileOut": {
+        "additionalProperties": false,
+        "properties": {
+          "apex_time": {
+            "description": "Time of the highest point, in s.",
+            "title": "Apex Time",
+            "type": "number"
+          },
+          "drag_max_height": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "With drag: highest y, in m.",
+            "title": "Drag Max Height"
+          },
+          "drag_range": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "With drag (beyond IB): the range, in m.",
+            "title": "Drag Range"
+          },
+          "drag_time_of_flight": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "With drag: time of flight, in s.",
+            "title": "Drag Time Of Flight"
+          },
+          "impact_angle_deg": {
+            "description": "Angle below the horizontal at landing.",
+            "title": "Impact Angle Deg",
+            "type": "number"
+          },
+          "impact_speed": {
+            "description": "Speed at landing, in m/s.",
+            "title": "Impact Speed",
+            "type": "number"
+          },
+          "max_height": {
+            "description": "Highest y, in m.",
+            "title": "Max Height",
+            "type": "number"
+          },
+          "range": {
+            "description": "Horizontal distance at landing, in m.",
+            "title": "Range",
+            "type": "number"
+          },
+          "time_of_flight": {
+            "description": "Time to return to y = 0, in s.",
+            "title": "Time Of Flight",
+            "type": "number"
+          },
+          "ux": {
+            "description": "u cos \u03b8, in m/s.",
+            "title": "Ux",
+            "type": "number"
+          },
+          "uy": {
+            "description": "u sin \u03b8, in m/s.",
+            "title": "Uy",
+            "type": "number"
+          }
+        },
+        "required": [
+          "ux",
+          "uy",
+          "time_of_flight",
+          "range",
+          "max_height",
+          "apex_time",
+          "impact_speed",
+          "impact_angle_deg",
+          "drag_range",
+          "drag_time_of_flight",
+          "drag_max_height"
+        ],
+        "title": "ProjectileOut",
         "type": "object"
       },
       "ProjectileParameters": {
@@ -9125,6 +9992,15 @@
               },
               {
                 "$ref": "#/components/schemas/MarketResponse"
+              },
+              {
+                "$ref": "#/components/schemas/FoundationsGravityResponse"
+              },
+              {
+                "$ref": "#/components/schemas/FoundationsShmResponse"
+              },
+              {
+                "$ref": "#/components/schemas/FoundationsKinematicsResponse"
               }
             ],
             "title": "Response"
@@ -10645,6 +11521,180 @@
         "title": "SeriesMetrics",
         "type": "object"
       },
+      "ShmCurves": {
+        "additionalProperties": false,
+        "properties": {
+          "a": {
+            "description": "a = \u2212\u03c9\u00b2x, in m/s\u00b2.",
+            "items": {
+              "type": "number"
+            },
+            "title": "A",
+            "type": "array"
+          },
+          "ek": {
+            "description": "\u00bdmv\u00b2, in J.",
+            "items": {
+              "type": "number"
+            },
+            "title": "Ek",
+            "type": "array"
+          },
+          "ep": {
+            "description": "\u00bdm\u03c9\u00b2x\u00b2, in J.",
+            "items": {
+              "type": "number"
+            },
+            "title": "Ep",
+            "type": "array"
+          },
+          "t": {
+            "description": "Two SHM periods, in s.",
+            "items": {
+              "type": "number"
+            },
+            "title": "T",
+            "type": "array"
+          },
+          "v": {
+            "description": "v = \u03c9x\u2080 cos(\u03c9t + \u03c6), in m/s.",
+            "items": {
+              "type": "number"
+            },
+            "title": "V",
+            "type": "array"
+          },
+          "x": {
+            "description": "x = x\u2080 sin(\u03c9t + \u03c6), in m.",
+            "items": {
+              "type": "number"
+            },
+            "title": "X",
+            "type": "array"
+          },
+          "x_engine": {
+            "description": "x from the roadmap 2.3 oscillator engine (numerical), in m.",
+            "items": {
+              "type": "number"
+            },
+            "title": "X Engine",
+            "type": "array"
+          }
+        },
+        "required": [
+          "t",
+          "x",
+          "v",
+          "a",
+          "ek",
+          "ep",
+          "x_engine"
+        ],
+        "title": "ShmCurves",
+        "type": "object"
+      },
+      "ShmOut": {
+        "additionalProperties": false,
+        "properties": {
+          "amplitude": {
+            "description": "x\u2080, in m (for the pendulum the arc l\u03b8\u2080).",
+            "title": "Amplitude",
+            "type": "number"
+          },
+          "energy_exact": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Pendulum only: mgl(1 \u2212 cos \u03b8\u2080), the real pendulum's energy, in J (beyond IB).",
+            "title": "Energy Exact"
+          },
+          "frequency": {
+            "description": "f = \u03c9/2\u03c0, in Hz.",
+            "title": "Frequency",
+            "type": "number"
+          },
+          "max_acceleration": {
+            "description": "\u03c9\u00b2x\u2080, in m/s\u00b2.",
+            "title": "Max Acceleration",
+            "type": "number"
+          },
+          "max_speed": {
+            "description": "\u03c9x\u2080, in m/s.",
+            "title": "Max Speed",
+            "type": "number"
+          },
+          "omega": {
+            "description": "Angular frequency \u03c9, in rad/s.",
+            "title": "Omega",
+            "type": "number"
+          },
+          "period": {
+            "description": "T = 2\u03c0/\u03c9, in s (the SHM period).",
+            "title": "Period",
+            "type": "number"
+          },
+          "period_error": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Pendulum only: (T_exact \u2212 T)/T_exact, how short the SHM period is.",
+            "title": "Period Error"
+          },
+          "period_exact": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Pendulum only: the exact period for release from rest at \u03b8\u2080, in s (beyond IB).",
+            "title": "Period Exact"
+          },
+          "total_energy": {
+            "description": "E = \u00bdm\u03c9\u00b2x\u2080\u00b2, in J (HL).",
+            "title": "Total Energy",
+            "type": "number"
+          },
+          "v_start": {
+            "description": "v at t = 0, \u03c9x\u2080 cos \u03c6, in m/s.",
+            "title": "V Start",
+            "type": "number"
+          },
+          "x_start": {
+            "description": "x at t = 0, x\u2080 sin \u03c6, in m.",
+            "title": "X Start",
+            "type": "number"
+          }
+        },
+        "required": [
+          "omega",
+          "frequency",
+          "period",
+          "amplitude",
+          "max_speed",
+          "max_acceleration",
+          "total_energy",
+          "x_start",
+          "v_start",
+          "period_exact",
+          "period_error",
+          "energy_exact"
+        ],
+        "title": "ShmOut",
+        "type": "object"
+      },
       "ShockProfile": {
         "additionalProperties": false,
         "properties": {
@@ -10954,6 +12004,52 @@
           }
         },
         "title": "SolverSettings",
+        "type": "object"
+      },
+      "SpringSHM": {
+        "additionalProperties": false,
+        "description": "A mass on a spring: \u03c9 = \u221a(k/m) (SL).",
+        "properties": {
+          "k": {
+            "default": 20.0,
+            "description": "Spring constant k, in N/m.",
+            "maximum": 10000.0,
+            "minimum": 0.1,
+            "title": "K",
+            "type": "number"
+          },
+          "kind": {
+            "const": "spring",
+            "default": "spring",
+            "title": "Kind",
+            "type": "string"
+          },
+          "m": {
+            "default": 0.5,
+            "description": "Mass m, in kg.",
+            "maximum": 100.0,
+            "minimum": 0.01,
+            "title": "M",
+            "type": "number"
+          },
+          "phi": {
+            "default": 0.0,
+            "description": "Phase angle \u03c6 in x = x\u2080 sin(\u03c9t + \u03c6), in rad (HL). 0 starts at the equilibrium position moving in +x; \u03c0/2 starts at +x\u2080 at rest.",
+            "maximum": 3.141592653589793,
+            "minimum": -3.141592653589793,
+            "title": "Phi",
+            "type": "number"
+          },
+          "x0": {
+            "default": 0.1,
+            "description": "Amplitude x\u2080, in m.",
+            "maximum": 2.0,
+            "minimum": 0.001,
+            "title": "X0",
+            "type": "number"
+          }
+        },
+        "title": "SpringSHM",
         "type": "object"
       },
       "SteadyState": {
@@ -11535,7 +12631,7 @@
             "type": "number"
           },
           "samples": {
-            "$ref": "#/components/schemas/OrbitSamples"
+            "$ref": "#/components/schemas/simforge__physics__orbits__schemas__OrbitSamples"
           },
           "third_law_period": {
             "description": "2\u03c0\u221a(a\u00b3/\u03bc), in s: how the period is computed (exact by construction).",
@@ -11745,6 +12841,369 @@
           "y"
         ],
         "title": "XYSeries",
+        "type": "object"
+      },
+      "simforge__foundations__physics__gravity__schemas__LineCurves": {
+        "additionalProperties": false,
+        "properties": {
+          "g": {
+            "description": "Resultant g, + towards body 2, in N/kg.",
+            "items": {
+              "type": "number"
+            },
+            "title": "G",
+            "type": "array"
+          },
+          "potential": {
+            "description": "V = \u2212GM\u2081/x \u2212 GM\u2082/(d \u2212 x), in J/kg.",
+            "items": {
+              "type": "number"
+            },
+            "title": "Potential",
+            "type": "array"
+          },
+          "x": {
+            "description": "Distance from body 1's centre, surface to surface, in m.",
+            "items": {
+              "type": "number"
+            },
+            "title": "X",
+            "type": "array"
+          }
+        },
+        "required": [
+          "x",
+          "g",
+          "potential"
+        ],
+        "title": "LineCurves",
+        "type": "object"
+      },
+      "simforge__foundations__physics__gravity__schemas__LineOut": {
+        "additionalProperties": false,
+        "properties": {
+          "g_surface_1": {
+            "description": "Resultant g at body 1's surface (+ towards body 2).",
+            "title": "G Surface 1",
+            "type": "number"
+          },
+          "g_surface_2": {
+            "description": "Resultant g at body 2's surface (+ towards body 2).",
+            "title": "G Surface 2",
+            "type": "number"
+          },
+          "null_between_surfaces": {
+            "title": "Null Between Surfaces",
+            "type": "boolean"
+          },
+          "null_point": {
+            "description": "x\u2080 = d/(1 + \u221a(M\u2082/M\u2081)) from body 1's centre, in m.",
+            "title": "Null Point",
+            "type": "number"
+          },
+          "potential_at_null": {
+            "description": "V at the null point, in J/kg (HL).",
+            "title": "Potential At Null",
+            "type": "number"
+          }
+        },
+        "required": [
+          "null_point",
+          "null_between_surfaces",
+          "g_surface_1",
+          "g_surface_2",
+          "potential_at_null"
+        ],
+        "title": "LineOut",
+        "type": "object"
+      },
+      "simforge__foundations__physics__gravity__schemas__OrbitSamples": {
+        "additionalProperties": false,
+        "properties": {
+          "t": {
+            "items": {
+              "type": "number"
+            },
+            "title": "T",
+            "type": "array"
+          },
+          "x1": {
+            "description": "Central body about the barycentre, in m.",
+            "items": {
+              "type": "number"
+            },
+            "title": "X1",
+            "type": "array"
+          },
+          "x2": {
+            "description": "Orbiting body about the barycentre, in m.",
+            "items": {
+              "type": "number"
+            },
+            "title": "X2",
+            "type": "array"
+          },
+          "y1": {
+            "items": {
+              "type": "number"
+            },
+            "title": "Y1",
+            "type": "array"
+          },
+          "y2": {
+            "items": {
+              "type": "number"
+            },
+            "title": "Y2",
+            "type": "array"
+          }
+        },
+        "required": [
+          "t",
+          "x1",
+          "y1",
+          "x2",
+          "y2"
+        ],
+        "title": "OrbitSamples",
+        "type": "object"
+      },
+      "simforge__foundations__physics__kinematics__schemas__LineCurves": {
+        "additionalProperties": false,
+        "properties": {
+          "a": {
+            "description": "Acceleration, in m/s\u00b2.",
+            "items": {
+              "type": "number"
+            },
+            "title": "A",
+            "type": "array"
+          },
+          "s": {
+            "description": "Displacement, in m.",
+            "items": {
+              "type": "number"
+            },
+            "title": "S",
+            "type": "array"
+          },
+          "t": {
+            "items": {
+              "type": "number"
+            },
+            "title": "T",
+            "type": "array"
+          },
+          "v": {
+            "description": "Velocity, in m/s.",
+            "items": {
+              "type": "number"
+            },
+            "title": "V",
+            "type": "array"
+          }
+        },
+        "required": [
+          "t",
+          "s",
+          "v",
+          "a"
+        ],
+        "title": "LineCurves",
+        "type": "object"
+      },
+      "simforge__foundations__physics__kinematics__schemas__LineOut": {
+        "additionalProperties": false,
+        "properties": {
+          "area_under_vt": {
+            "description": "Trapezoid area under the v-t graph, in m.",
+            "title": "Area Under Vt",
+            "type": "number"
+          },
+          "average_velocity": {
+            "description": "s/T, in m/s.",
+            "title": "Average Velocity",
+            "type": "number"
+          },
+          "distance": {
+            "description": "Distance travelled over [0, T], in m.",
+            "title": "Distance",
+            "type": "number"
+          },
+          "gradient_mid": {
+            "description": "Gradient of the s-t graph at T/2 (central difference).",
+            "title": "Gradient Mid",
+            "type": "number"
+          },
+          "s_end": {
+            "description": "s = uT + \u00bdaT\u00b2, in m.",
+            "title": "S End",
+            "type": "number"
+          },
+          "turnaround_time": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "t at which v = 0, if inside the run, in s.",
+            "title": "Turnaround Time"
+          },
+          "v_end": {
+            "description": "v = u + aT, in m/s.",
+            "title": "V End",
+            "type": "number"
+          },
+          "v_mid": {
+            "description": "v at T/2, in m/s.",
+            "title": "V Mid",
+            "type": "number"
+          }
+        },
+        "required": [
+          "v_end",
+          "s_end",
+          "distance",
+          "turnaround_time",
+          "average_velocity",
+          "area_under_vt",
+          "gradient_mid",
+          "v_mid"
+        ],
+        "title": "LineOut",
+        "type": "object"
+      },
+      "simforge__physics__orbits__schemas__OrbitSamples": {
+        "additionalProperties": false,
+        "properties": {
+          "areal_velocity": {
+            "description": "\u00bd |r \u00d7 v|, in m\u00b2/s.",
+            "items": {
+              "type": "number"
+            },
+            "title": "Areal Velocity",
+            "type": "array"
+          },
+          "kinetic": {
+            "description": "\u00bd \u03bc_red |v|\u00b2, in J (\u03bc_red = m\u2081m\u2082/(m\u2081 + m\u2082)).",
+            "items": {
+              "type": "number"
+            },
+            "title": "Kinetic",
+            "type": "array"
+          },
+          "potential": {
+            "description": "\u2212G m\u2081 m\u2082 / r, in J.",
+            "items": {
+              "type": "number"
+            },
+            "title": "Potential",
+            "type": "array"
+          },
+          "r": {
+            "description": "Separation, in m.",
+            "items": {
+              "type": "number"
+            },
+            "title": "R",
+            "type": "array"
+          },
+          "t": {
+            "items": {
+              "type": "number"
+            },
+            "title": "T",
+            "type": "array"
+          },
+          "total": {
+            "description": "Kinetic plus potential, in J.",
+            "items": {
+              "type": "number"
+            },
+            "title": "Total",
+            "type": "array"
+          },
+          "vx": {
+            "description": "Relative velocity, in m/s.",
+            "items": {
+              "type": "number"
+            },
+            "title": "Vx",
+            "type": "array"
+          },
+          "vy": {
+            "items": {
+              "type": "number"
+            },
+            "title": "Vy",
+            "type": "array"
+          },
+          "x": {
+            "description": "Relative position x = x\u2082 \u2212 x\u2081, in m.",
+            "items": {
+              "type": "number"
+            },
+            "title": "X",
+            "type": "array"
+          },
+          "x1": {
+            "description": "Body 1 about the barycentre, in m.",
+            "items": {
+              "type": "number"
+            },
+            "title": "X1",
+            "type": "array"
+          },
+          "x2": {
+            "description": "Body 2 about the barycentre, in m.",
+            "items": {
+              "type": "number"
+            },
+            "title": "X2",
+            "type": "array"
+          },
+          "y": {
+            "items": {
+              "type": "number"
+            },
+            "title": "Y",
+            "type": "array"
+          },
+          "y1": {
+            "items": {
+              "type": "number"
+            },
+            "title": "Y1",
+            "type": "array"
+          },
+          "y2": {
+            "items": {
+              "type": "number"
+            },
+            "title": "Y2",
+            "type": "array"
+          }
+        },
+        "required": [
+          "t",
+          "x1",
+          "y1",
+          "x2",
+          "y2",
+          "x",
+          "y",
+          "vx",
+          "vy",
+          "r",
+          "kinetic",
+          "potential",
+          "total",
+          "areal_velocity"
+        ],
+        "title": "OrbitSamples",
         "type": "object"
       }
     }
@@ -12788,6 +14247,270 @@
           }
         },
         "summary": "Simulate Foundations Collisions",
+        "tags": [
+          "foundations"
+        ]
+      }
+    },
+    "/api/v1/foundations/physics/gravity/info": {
+      "get": {
+        "operationId": "foundations_gravity_info_api_v1_foundations_physics_gravity_info_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ModelInfo"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Foundations Gravity Info",
+        "tags": [
+          "foundations"
+        ]
+      }
+    },
+    "/api/v1/foundations/physics/gravity/presets": {
+      "get": {
+        "operationId": "foundations_gravity_presets_api_v1_foundations_physics_gravity_presets_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "additionalProperties": true,
+                    "type": "object"
+                  },
+                  "title": "Response Foundations Gravity Presets Api V1 Foundations Physics Gravity Presets Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Foundations Gravity Presets",
+        "tags": [
+          "foundations"
+        ]
+      }
+    },
+    "/api/v1/foundations/physics/gravity/simulate": {
+      "post": {
+        "operationId": "simulate_foundations_gravity_api_v1_foundations_physics_gravity_simulate_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/FoundationsGravityRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FoundationsGravityResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Simulate Foundations Gravity",
+        "tags": [
+          "foundations"
+        ]
+      }
+    },
+    "/api/v1/foundations/physics/kinematics/info": {
+      "get": {
+        "operationId": "foundations_kinematics_info_api_v1_foundations_physics_kinematics_info_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ModelInfo"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Foundations Kinematics Info",
+        "tags": [
+          "foundations"
+        ]
+      }
+    },
+    "/api/v1/foundations/physics/kinematics/presets": {
+      "get": {
+        "operationId": "foundations_kinematics_presets_api_v1_foundations_physics_kinematics_presets_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "additionalProperties": true,
+                    "type": "object"
+                  },
+                  "title": "Response Foundations Kinematics Presets Api V1 Foundations Physics Kinematics Presets Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Foundations Kinematics Presets",
+        "tags": [
+          "foundations"
+        ]
+      }
+    },
+    "/api/v1/foundations/physics/kinematics/simulate": {
+      "post": {
+        "operationId": "simulate_foundations_kinematics_api_v1_foundations_physics_kinematics_simulate_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/FoundationsKinematicsRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FoundationsKinematicsResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Simulate Foundations Kinematics",
+        "tags": [
+          "foundations"
+        ]
+      }
+    },
+    "/api/v1/foundations/physics/shm/info": {
+      "get": {
+        "operationId": "foundations_shm_info_api_v1_foundations_physics_shm_info_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ModelInfo"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Foundations Shm Info",
+        "tags": [
+          "foundations"
+        ]
+      }
+    },
+    "/api/v1/foundations/physics/shm/presets": {
+      "get": {
+        "operationId": "foundations_shm_presets_api_v1_foundations_physics_shm_presets_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "additionalProperties": true,
+                    "type": "object"
+                  },
+                  "title": "Response Foundations Shm Presets Api V1 Foundations Physics Shm Presets Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Foundations Shm Presets",
+        "tags": [
+          "foundations"
+        ]
+      }
+    },
+    "/api/v1/foundations/physics/shm/simulate": {
+      "post": {
+        "operationId": "simulate_foundations_shm_api_v1_foundations_physics_shm_simulate_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/FoundationsShmRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FoundationsShmResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Simulate Foundations Shm",
         "tags": [
           "foundations"
         ]

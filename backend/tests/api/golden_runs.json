@@ -1355,5 +1355,97 @@
    "revenue_change": -315.3854806935742,
    "yed": -0.20798448574154413
   }
+ },
+ {
+  "environment": {
+   "cpu": "Intel(R) Xeon(R) Processor @ 2.30GHz",
+   "numpy_version": "2.5.4",
+   "platform": "linux-x86_64",
+   "scipy_version": "1.18.1"
+  },
+  "inputs": {
+   "setup": {
+    "big_m": 6.42e+23,
+    "kind": "circular_orbit",
+    "m": 1.07e+16,
+    "r": 9380000.0,
+    "r_new": 23500000.0,
+    "radius": 3390000.0
+   }
+  },
+  "model_id": "physics.foundations.gravity",
+  "model_version": "1.0.0",
+  "output_digest": "39d97ff48dd7bc8a7afb594da5f7b5836973263f7691ebba5bd2d47fbcc7382f",
+  "summary": {
+   "change_energy": 1.4684478570303498e+22,
+   "engine_e": 1.6666666047271406e-08,
+   "engine_period": 27574.886630475106,
+   "escape_speed": 3022.622803803428,
+   "g_orbit": 0.48700685576079394,
+   "kind": "circular_orbit",
+   "period": 27574.887549637966,
+   "speed": 2137.317081538499,
+   "total_energy": -2.4439465042643924e+22
+  }
+ },
+ {
+  "environment": {
+   "cpu": "Intel(R) Xeon(R) Processor @ 2.30GHz",
+   "numpy_version": "2.5.4",
+   "platform": "linux-x86_64",
+   "scipy_version": "1.18.1"
+  },
+  "inputs": {
+   "setup": {
+    "g": 3.7,
+    "kind": "pendulum",
+    "length": 2.3,
+    "m": 0.35,
+    "phi": 0.0,
+    "theta0_deg": 23.0
+   }
+  },
+  "model_id": "physics.foundations.shm",
+  "model_version": "1.0.0",
+  "output_digest": "830fc7caf8a6acee6df9eadaa74bb88a5c7afe16e81b8f7c6478bd551be20646",
+  "summary": {
+   "kind": "pendulum",
+   "max_acceleration": 1.4852751934471748,
+   "max_speed": 1.1710352916208833,
+   "omega": 1.268343664853463,
+   "period": 4.953850822368013,
+   "period_exact": 5.004208636757396,
+   "total_energy": 0.23998163948878123
+  }
+ },
+ {
+  "environment": {
+   "cpu": "Intel(R) Xeon(R) Processor @ 2.10GHz",
+   "numpy_version": "2.5.4",
+   "platform": "linux-x86_64",
+   "scipy_version": "1.18.1"
+  },
+  "inputs": {
+   "setup": {
+    "angle_deg": 38.0,
+    "drag_coefficient": 0.02,
+    "g": 9.81,
+    "height": 2.1,
+    "kind": "projectile",
+    "mass": 0.43,
+    "speed": 17.5
+   }
+  },
+  "model_id": "physics.foundations.kinematics",
+  "model_version": "1.0.0",
+  "output_digest": "cc0e7019848077967cea5516f02b4a1878271eaf8d277b60054808e9fa8bd95b",
+  "summary": {
+   "drag_range": 30.655060230070216,
+   "impact_speed": 18.640064377571232,
+   "kind": "projectile",
+   "max_height": 8.016447998792094,
+   "range": 32.77498447969305,
+   "time_of_flight": 2.3766887030543744
+  }
  }
 ]

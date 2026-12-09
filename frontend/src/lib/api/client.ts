@@ -118,6 +118,30 @@ export interface FoundationsCollisionsPreset {
 }
 export type MarketRequest = Schemas["MarketRequest"];
 export type MarketResponse = Schemas["MarketResponse"];
+export type FoundationsGravityRequest = Schemas["FoundationsGravityRequest"];
+export type FoundationsGravityResponse = Schemas["FoundationsGravityResponse"];
+export type FoundationsGravitySetup = NonNullable<FoundationsGravityRequest["setup"]>;
+export interface FoundationsGravityPreset {
+  id: string;
+  note: string;
+  request: Partial<FoundationsGravityRequest>;
+}
+export type FoundationsShmRequest = Schemas["FoundationsShmRequest"];
+export type FoundationsShmResponse = Schemas["FoundationsShmResponse"];
+export type FoundationsShmSetup = NonNullable<FoundationsShmRequest["setup"]>;
+export interface FoundationsShmPreset {
+  id: string;
+  note: string;
+  request: Partial<FoundationsShmRequest>;
+}
+export type FoundationsKinematicsRequest = Schemas["FoundationsKinematicsRequest"];
+export type FoundationsKinematicsResponse = Schemas["FoundationsKinematicsResponse"];
+export type FoundationsKinematicsSetup = NonNullable<FoundationsKinematicsRequest["setup"]>;
+export interface FoundationsKinematicsPreset {
+  id: string;
+  note: string;
+  request: Partial<FoundationsKinematicsRequest>;
+}
 export type TornadoRow = Schemas["TornadoRow"];
 export type SeriesBands = Schemas["SeriesBands"];
 export type RandomShockSpec = Schemas["RandomShockSpec"];
@@ -355,6 +379,45 @@ export function simulateMarket(body: MarketRequest): Promise<MarketResponse> {
     method: "POST",
     body: JSON.stringify(body),
   });
+}
+
+export function simulateFoundationsGravity(
+  body: FoundationsGravityRequest,
+): Promise<FoundationsGravityResponse> {
+  return request("/foundations/physics/gravity/simulate", {
+    method: "POST",
+    body: JSON.stringify(body),
+  });
+}
+
+export function listFoundationsGravityPresets(): Promise<FoundationsGravityPreset[]> {
+  return request("/foundations/physics/gravity/presets");
+}
+
+export function simulateFoundationsShm(
+  body: FoundationsShmRequest,
+): Promise<FoundationsShmResponse> {
+  return request("/foundations/physics/shm/simulate", {
+    method: "POST",
+    body: JSON.stringify(body),
+  });
+}
+
+export function listFoundationsShmPresets(): Promise<FoundationsShmPreset[]> {
+  return request("/foundations/physics/shm/presets");
+}
+
+export function simulateFoundationsKinematics(
+  body: FoundationsKinematicsRequest,
+): Promise<FoundationsKinematicsResponse> {
+  return request("/foundations/physics/kinematics/simulate", {
+    method: "POST",
+    body: JSON.stringify(body),
+  });
+}
+
+export function listFoundationsKinematicsPresets(): Promise<FoundationsKinematicsPreset[]> {
+  return request("/foundations/physics/kinematics/presets");
 }
 
 export function listSampleDatasets(): Promise<SampleInfo[]> {

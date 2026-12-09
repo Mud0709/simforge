@@ -849,6 +849,15 @@ registry, the experiment log, replay and the 1.6 wiring.
   model, a request whose `setup` is told apart by `kind` (`collision_1d`, `explosion_1d`,
   `collision_2d`); the core is small pure functions that run on `Fraction`, so its identities are
   tested exactly; the page reuses the 4.1 `CollisionScene` for the 1-D animation.
+- **P9 gravitational fields and circular orbits:** one model, `setup` told apart by `kind`
+  (`circular_orbit`, `field_on_line`); closed forms in a pure core, cross-checked against the 4.3
+  two-body engine (`physics.orbits.two_body`), whose run also feeds the page's `OrbitScene`.
+- **P5 simple harmonic motion:** one model, `setup` told apart by `kind` (`spring`,
+  `pendulum`); closed forms in a pure core, cross-checked against the 2.3 oscillator engine
+  (`physics.oscillator.numerical`), whose solution also drives the page's `OscillatorScene`.
+- **P1 kinematics and motion graphs:** one model, `setup` told apart by `kind` (`line`,
+  `projectile`); suvat closed forms in a pure core, the projectile cross-checked against the main
+  lab's exact solution at b = 0, which with b > 0 also draws the optional drag path.
 
 ## API endpoints
 
@@ -893,6 +902,12 @@ registry, the experiment log, replay and the 1.6 wiring.
 | POST | `/api/v1/economy/nk3/sensitivity/simulate` | Sensitivity of one outcome of `economy.nk3` (spectral radius, half-life, sacrifice ratio, cumulative output or unemployment, long-run inflation) for one library shock: a ±δ one-at-a-time tornado over the five parameters and a sweep of one parameter with gaps, refined extremes, closed forms where they exist, and three per-run checks |
 | GET | `/api/v1/foundations/physics/collisions/info`, `.../presets` | IB Foundations P3: model metadata and presets |
 | POST | `/api/v1/foundations/physics/collisions/simulate` | IB Foundations P3: a 1-D collision (with e), a 1-D explosion, or a 2-D collision from a given v₁; momentum, energy, impulse, force pulse, 1-D frames and per-run checks |
+| GET | `/api/v1/foundations/physics/gravity/info`, `.../presets` | IB Foundations P9: model metadata and presets |
+| POST | `/api/v1/foundations/physics/gravity/simulate` | IB Foundations P9: a circular orbit (g, v, T, Kepler's third law; HL potential, energies, escape speed; the 4.3 engine run) or the field and potential on the line between two bodies, with per-run checks |
+| GET | `/api/v1/foundations/physics/shm/info`, `.../presets` | IB Foundations P5: model metadata and presets |
+| POST | `/api/v1/foundations/physics/shm/simulate` | IB Foundations P5: SHM of a spring or a small-angle pendulum over two periods (x, v, a, energies), the 2.3 engine's x, the pendulum's exact period, and per-run checks |
+| GET | `/api/v1/foundations/physics/kinematics/info`, `.../presets` | IB Foundations P1: model metadata and presets |
+| POST | `/api/v1/foundations/physics/kinematics/simulate` | IB Foundations P1: motion on a line (s-t, v-t, a-t, area and gradient read-outs) or a projectile without fluid resistance (with an optional linear-drag path), and per-run checks |
 | GET | `/api/v1/quant/datasets/samples` | Bundled synthetic datasets |
 | POST | `/api/v1/quant/datasets/profile` | Profile an uploaded CSV (base64) or a bundled sample |
 | GET | `/api/v1/experiments`, `/api/v1/experiments/{run_id}` | Experiment log |
