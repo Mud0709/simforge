@@ -1209,5 +1209,43 @@
    "n": 7,
    "outliers": 1
   }
+ },
+ {
+  "environment": {
+   "cpu": "Intel(R) Xeon(R) Processor @ 2.10GHz",
+   "numpy_version": "2.5.4",
+   "platform": "linux-x86_64",
+   "scipy_version": "1.18.1"
+  },
+  "inputs": {
+   "demand_intercept": 830.5,
+   "demand_shift": -47.5,
+   "demand_slope": 17.3,
+   "income": 1730.0,
+   "income_change_pct": 12.5,
+   "income_effect": -0.0625,
+   "price_change_pct": -7.5,
+   "price_gap": 1.35,
+   "supply_intercept": -61.25,
+   "supply_shift": 23.75,
+   "supply_slope": 41.9
+  },
+  "model_id": "economy.foundations.market",
+  "model_version": "1.0.0",
+  "output_digest": "cc1e5bea3c2cc7f8e68793f96c04e0f499b84883d0d69a2e74dc72dafdeb0104",
+  "summary": {
+   "consumer_surplus_after": 8528.726913038587,
+   "equilibrium_price_after": 13.859797297297296,
+   "equilibrium_price_before": 15.063344594594595,
+   "equilibrium_quantity_after": 543.2255067567567,
+   "equilibrium_quantity_before": 569.9041385135134,
+   "examined_price": 15.209797297297296,
+   "excess_demand": -79.91999999999996,
+   "ped_ib": -0.50614429905784,
+   "pes_ib": 1.062521829834843,
+   "producer_surplus_after": 3521.407532113784,
+   "revenue_change": -315.3854806935742,
+   "yed": -0.20798448574154413
+  }
  }
 ]

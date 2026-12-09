@@ -107,6 +107,8 @@ export interface FoundationsCollisionsPreset {
   note: string;
   request: Partial<FoundationsCollisionsRequest>;
 }
+export type MarketRequest = Schemas["MarketRequest"];
+export type MarketResponse = Schemas["MarketResponse"];
 export type TornadoRow = Schemas["TornadoRow"];
 export type SeriesBands = Schemas["SeriesBands"];
 export type RandomShockSpec = Schemas["RandomShockSpec"];
@@ -324,6 +326,13 @@ export function simulateFoundationsCollisions(
 
 export function listFoundationsCollisionsPresets(): Promise<FoundationsCollisionsPreset[]> {
   return request("/foundations/physics/collisions/presets");
+}
+
+export function simulateMarket(body: MarketRequest): Promise<MarketResponse> {
+  return request("/foundations/economy/market/simulate", {
+    method: "POST",
+    body: JSON.stringify(body),
+  });
 }
 
 export function listSampleDatasets(): Promise<SampleInfo[]> {

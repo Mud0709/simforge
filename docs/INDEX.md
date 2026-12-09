@@ -58,14 +58,14 @@ is in `CLAUDE.md`).
 - 887-902: Adding a new model (the intended pattern)
 - 903-906: Deliberately not included (yet)
 
-## `README.md` (294 lines)
-- 16-237: What works today
-- 238-257: Quick start (macOS or Linux)
-- 258-273: Checks
-- 274-286: Project layout
-- 287-294: Engineering standards
+## `README.md` (301 lines)
+- 16-244: What works today
+- 245-264: Quick start (macOS or Linux)
+- 265-280: Checks
+- 281-293: Project layout
+- 294-301: Engineering standards
 
-## `SCIENTIFIC_VALIDATION.md` (3349 lines)
+## `SCIENTIFIC_VALIDATION.md` (3409 lines)
 - 6-29: Principles
 - 30-196: `physics.projectile` v1.1.0: projectile motion with linear drag
   - 35-46: Model
@@ -236,30 +236,37 @@ is in `CLAUDE.md`).
   - 2974-2979: Replay tolerances (`_sens_tolerances`)
   - 2980-2985: Observed (2026-12-02, one machine, defaults: half-life, demand one-off, δ = 0.1, κ over [0.01, 5], 41 points)
   - 2986-2991: Limitations
-- 2992-3073: `quant.dataset_profile` v1.0.0: CSV import and descriptive profile
-  - 2994-3000: What it computes, and what it does not
-  - 3001-3016: Definitions
-  - 3017-3028: Numerical-analysis issues handled
-  - 3029-3043: What is tested (`backend/tests/quant/`, `tests/api/test_quant_api.py`; 226 tests)
-  - 3044-3050: Per-run checks shown in the app
-  - 3051-3055: Observed (2026-10-16; Python 3.12.3, NumPy 2.5.4)
-  - 3056-3073: Limitations
-- 3074-3130: `quant.foundations.descriptive` v1.0.0: describing data the IB way (IB Foundations Q1)
-  - 3081-3102: What it computes, and how each number is obtained
-  - 3103-3122: Proved, tested
-  - 3123-3130: Limitations
-- 3131-3224: Reproducibility and replay (run record v2, roadmap 1.4)
-  - 3160-3204: Declared tolerances (used only when the digests are unavailable or differ)
-  - 3205-3216: Tests
-  - 3217-3224: Known limitations
-- 3225-3349: Comparison and export (roadmap 1.6)
-  - 3234-3268: Recomputed series: the digest says whether they are exact
-  - 3269-3297: CSV: what is written is the number that was computed
-  - 3298-3305: JSON export
-  - 3306-3339: The comparison: differences, not verdicts
-  - 3340-3349: Limitations
+- 2992-3051: `economy.foundations.market` v1.0.0: market equilibrium and elasticity (IB Foundations, Track A A1)
+  - 3002-3006: Model
+  - 3007-3014: Proved (plan, "Proofs the tests rely on")
+  - 3015-3036: Tested
+  - 3037-3042: Per-run checks
+  - 3043-3046: Replay tolerances
+  - 3047-3051: Known limitations
+- 3052-3133: `quant.dataset_profile` v1.0.0: CSV import and descriptive profile
+  - 3054-3060: What it computes, and what it does not
+  - 3061-3076: Definitions
+  - 3077-3088: Numerical-analysis issues handled
+  - 3089-3103: What is tested (`backend/tests/quant/`, `tests/api/test_quant_api.py`; 226 tests)
+  - 3104-3110: Per-run checks shown in the app
+  - 3111-3115: Observed (2026-10-16; Python 3.12.3, NumPy 2.5.4)
+  - 3116-3133: Limitations
+- 3134-3190: `quant.foundations.descriptive` v1.0.0: describing data the IB way (IB Foundations Q1)
+  - 3141-3162: What it computes, and how each number is obtained
+  - 3163-3182: Proved, tested
+  - 3183-3190: Limitations
+- 3191-3284: Reproducibility and replay (run record v2, roadmap 1.4)
+  - 3220-3264: Declared tolerances (used only when the digests are unavailable or differ)
+  - 3265-3276: Tests
+  - 3277-3284: Known limitations
+- 3285-3409: Comparison and export (roadmap 1.6)
+  - 3294-3328: Recomputed series: the digest says whether they are exact
+  - 3329-3357: CSV: what is written is the number that was computed
+  - 3358-3365: JSON export
+  - 3366-3399: The comparison: differences, not verdicts
+  - 3400-3409: Limitations
 
-## `docs/ECONOMY_LEARNING_GUIDE.md` (2052 lines)
+## `docs/ECONOMY_LEARNING_GUIDE.md` (2149 lines)
 - 17-56: How to use this guide
   - 19-25: Difficulty labels
   - 26-33: Two passes
@@ -396,7 +403,16 @@ is in `CLAUDE.md`).
   - 1990-1995: 17.8 Limits
   - 1996-2002: 17.9 Checkpoints (answer them yourself first)
   - 2003-2026: 17.10 Exercises (no solutions printed: send me your working)
-- 2027-2052: Appendix — Symbol table
+- 2027-2123: Part 18 — IB Foundations: market equilibrium and elasticity
+  - 2037-2059: 18.1 Where the curves cross **[IB Econ 2.3]**
+  - 2060-2067: 18.2 Shortage and surplus **[IB Econ 2.3]**
+  - 2068-2075: 18.3 Consumer and producer surplus **[IB Econ 2.3, HL]**
+  - 2076-2089: 18.4 PED and why the IB formula has a direction **[IB Econ 2.5]**
+  - 2090-2098: 18.5 PED and total revenue **[IB Econ 2.5]**
+  - 2099-2105: 18.6 YED and PES **[IB Econ 2.5-2.6]**
+  - 2106-2114: 18.7 How we know the numbers are right
+  - 2115-2123: 18.8 Exercises (no solutions)
+- 2124-2149: Appendix — Symbol table
 
 ## `docs/FOUNDATIONS_CODING_GUIDE.md` (892 lines)
 - 14-72: Chapter 0: How to use this guide
@@ -477,19 +493,19 @@ is in `CLAUDE.md`).
 - 876-884: Authorship ledger
 - 885-892: Review log
 
-## `docs/IB_FOUNDATIONS.md` (583 lines)
+## `docs/IB_FOUNDATIONS.md` (588 lines)
 - 11-18: Purpose
 - 19-34: Preservation rule (non-negotiable)
 - 35-70: Syllabus sources and their limits
 - 71-93: Model identities vs claims about the real world
-- 94-520: Catalogue
-  - 100-289: Economics
-  - 290-478: Physics
-  - 479-520: Quant (IB Mathematics: analysis and approaches)
-- 521-535: Prioritised shortlist
-- 536-553: How the two tracks coexist
-- 554-566: Product structure (proposed)
-- 567-583: Sources
+- 94-525: Catalogue
+  - 100-294: Economics
+  - 295-483: Physics
+  - 484-525: Quant (IB Mathematics: analysis and approaches)
+- 526-540: Prioritised shortlist
+- 541-558: How the two tracks coexist
+- 559-571: Product structure (proposed)
+- 572-588: Sources
 
 ## `docs/LEARNING_GUIDE.md` (6558 lines)
 - 30-136: How to use this guide

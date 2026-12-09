@@ -100,6 +100,9 @@ question, a deeper extension, and links to Track B. Cost is a rough size (S, M o
 ### Economics
 
 #### E1. Market equilibrium lab: demand, supply, shifts, shortages and surpluses (cost S-M)
+- **Status:** built 2026-12-05 with E2 as one model, `economy.foundations.market`, page
+  `/foundations/economy/market` (plan `docs/plans/TRACK_A_A1_PLAN.md`). Named shift buttons
+  are left for the later UI design; shifts are entered as numbers of units.
 - **Syllabus:** Econ 2.1 Demand, 2.2 Supply, 2.3 Competitive market equilibrium (diagrams of
   shifts, shortages and surpluses; consumer, producer and social surplus). HL: calculating
   consumer and producer surplus from a diagram (2.3). **Extension:** explicit linear
@@ -127,6 +130,8 @@ question, a deeper extension, and links to Track B. Cost is a rough size (S, M o
   that E2, E3, E6 and E7 build on (E4 through E3).
 
 #### E2. Elasticity and total revenue (cost S, built on E1)
+- **Status:** built 2026-12-05 inside the E1 model (see E1). YED uses a linear income effect
+  h (units per unit of income), so YED = hY/Q at the examined price.
 - **Syllabus:** Econ 2.5 Elasticities of demand (PED and its relationship with total revenue;
   YED with the Engel-curve diagram; calculations of PED and YED from data; HL: changing PED
   along a straight-line demand curve) and 2.6 Elasticity of supply (PES; calculations from

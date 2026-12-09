@@ -18,6 +18,7 @@ from simforge.api.routes.economy import (
     SENSITIVITY,
     SOLOW,
 )
+from simforge.api.routes.foundations_economy import MARKET
 from simforge.api.routes.foundations_physics import COLLISIONS as FOUNDATIONS_COLLISIONS
 from simforge.api.routes.foundations_quant import DESCRIPTIVE
 from simforge.api.routes.orbits import TWO_BODY
@@ -59,6 +60,7 @@ ENTRIES: tuple[ModelEntry[Any, Any, Any], ...] = (
     TWO_BODY,
     FOUNDATIONS_COLLISIONS,
     DESCRIPTIVE,
+    MARKET,
 )
 
 _BY_ID = {entry.info.id: entry for entry in ENTRIES}

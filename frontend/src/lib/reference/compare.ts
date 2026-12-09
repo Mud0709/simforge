@@ -133,6 +133,11 @@ export function inputFields(r: ModelResponse): Fields {
     // save_experiment; the setup flattens to setup.kind, setup.m1, ...
     return flatten({ setup: { ...r.setup }, contact_time: r.contact_time });
   }
+  if (isModelResponse(r, "economy.foundations.market")) {
+    // As inputs= in backend/.../routes/foundations_economy.py: the request without
+    // save_experiment, which the response echoes as `parameters`.
+    return flatten({ ...r.parameters });
+  }
   if (isModelResponse(r, "physics.orbits.two_body")) {
     // As inputs= in backend/.../routes/orbits.py: the request without save_experiment.
     return flatten({
@@ -371,6 +376,10 @@ export function summaryFields(r: ModelResponse): Fields {
       impulse_magnitude: r.impulse_magnitude,
       outcome: r.outcome,
     });
+  }
+  if (isModelResponse(r, "economy.foundations.market")) {
+    // As summary= in backend/.../routes/foundations_economy.py: the twelve fields, as stored.
+    return flatten({ ...r.summary });
   }
   if (isModelResponse(r, "physics.orbits.two_body")) {
     // As summary= in backend/.../physics/orbits/model.py (run), rebuilt from the response. The
