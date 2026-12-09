@@ -21,17 +21,19 @@ Authorised phase: Phase 4 (Physics Lab, collisions and orbits), by the author on
 (since 2026-11-07; before, the autopilot accepted its own defaults).
 
 ## Budget (the author may edit these numbers)
-- unit of work: one phase of a roadmap step for all its slices: a plan tick, a build tick, then
-  a review-and-fix tick (the author's rule of 2026-11-22, replacing plan-then-build of
-  2026-11-19). Caps: 4 working subagents per slice across the step and 24 per tick, 5 Haiku
+- unit of work: one phase of a roadmap step for all its slices: a plan-and-build tick, then a
+  review-and-fix tick that collects every review (the author's rule of 2026-12-09, replacing the
+  plan / build / review-and-fix ticks of 2026-11-22). Tick boundary: no new slice after 12
+  subagents or 2.5 hours in one tick, so a tick never uses a whole five-hour window. Caps: 4 working subagents per slice across the step and 24 per tick, 5 Haiku
   helper spawns per slice per tick, 12 commits between work-limit resets (skill steps 0b and 4).
-- working runs per day: 2 (the author's rule of 2026-11-28; was 3 from 2026-11-22, which equalled
-  the three ticks a day and so never bound; 2 from 2026-11-03, 1 before). Days run 24 h from 02:00 UTC.
+- working runs per day: 3 (the author's rule of 2026-12-09, so every tick can work; was 2 from
+  2026-11-28, 3 from 2026-11-22, 2 from 2026-11-03, 1 before). Days run 24 h from 02:00 UTC.
   Counted in git from `Autopilot-run: work` commits, because a fresh session cannot read live
   usage. With three ticks a day, the day's third tick usually skips.
-- working runs per 7 days: 6 (the author's rule of 2026-11-28; a default the author may change).
-  A proxy for the account's 7-day limit: one roadmap step takes about 4 working runs (plan,
-  build, review-and-fix, learning-log draft), so 6 is about one and a half steps a week.
+- working runs per 7 days: 18 (set 2026-12-09 at the author's request for a heavy week; was 6
+  from 2026-11-28). A proxy for the account's 7-day limit: one roadmap step now takes about 2-3
+  working runs (plan-and-build, review-and-fix, sometimes a follow-on build tick); the
+  learning-log draft rides along with the next tick.
 - usage ceiling: 0.80 (7-day utilisation, as Claude's usage page shows it).
 - usage reading: none (written only by the author, e.g. `0.72 on 2026-11-28`, or `hold` to stop
   all working runs until removed; a reading expires 7 days after its date. The autopilot never
@@ -61,9 +63,5 @@ For scale: on 2026-10-24 a short reply in this session moved the 7-day window by
   reviewed, whole-step review); usage, subagents by agent and rungs unknown (no usage readings).
 
 ## Current unit
-Roadmap 2.6 (Animation): planned, built, reviewed and fixed in one chat session on 2026-11-28
-(branch claude/project-thread-onns1h, draft PR #31; the author authorised the night's work and
-paused this task until #31 merges). Phase 2 is complete when #31 merges. Next tick after the
-merge: merge origin/main into the working branch, then the learning-log draft for PR #28-#31
-together (step 2.4b). Phase 3 is not an authorised phase for the autopilot yet (its plan
-and 3.1 were merged in PR #30 by another chat thread): after the drafts, stop and ask the author.
+Roadmap 4.4 (long-run integrator comparison), in Phase 4 (authorised): no plan yet, so the next
+tick is a plan-and-build tick. 4.3 merged (PR #47) and its learning-log draft is written.

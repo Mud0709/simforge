@@ -6,8 +6,9 @@ description: Autonomous progress on SimForge between the author's reviews. Use w
 # SimForge autopilot
 
 Each **tick** (a scheduled run that starts a **fresh session**) moves SimForge forward by **one
-unit of work**: one phase of a roadmap step done for all its slices at once (a plan tick, a
-build tick, then a review-and-fix tick; the author's rule of 2026-11-22, replacing 2026-11-19),
+unit of work**: one phase of a roadmap step done for all its slices at once (a plan-and-build
+tick, then a review-and-fix tick that collects every review; the author's rule of 2026-12-09,
+replacing the plan / build / review-and-fix ticks of 2026-11-22),
 a CI fix, a review fix or a set of docs. Everything
 follows `CLAUDE.md` (standards, model table, risky definition, review rule, read rule, test
 output, commit identity, PR rule); this file is the procedure. Per-run state, the run caps, the
@@ -123,7 +124,9 @@ own usage readings as a proxy for the account limit (the author's rule of 2026-1
    step's journal entries (state only what those show). Its heading ends ` (DRAFT, awaiting
    the author)`; add one line under "Open decisions": "Learning-log draft for PR #N: read it,
    edit or approve (remove the DRAFT tag)". No subagents, no code; check `python3
-   scripts/doc_index.py --check`. It counts as a working run. An existing draft: no match.
+   scripts/doc_index.py --check`. Commit it, then go on to unit 5 in the same tick (the
+   author's rule of 2026-12-09; the draft needs no subagents, so it adds little). An existing
+   draft: no match.
 5. **The 🔜 roadmap step is the unit**, Track B order. Do not start a new step while the
    branch's PR holds an earlier, unmerged step (one capability per PR): act only on red CI or
    review comments on that PR (units 1-2); otherwise change no files and **ping once, then
@@ -132,13 +135,14 @@ own usage readings as a proxy for the account limit (the author's rule of 2026-1
    saw the same PR waiting. Age under 7 h: push "PR #N is ready (CI <as checked>), waiting for
    your merge" and end with that line. Age 7 h or more: pause (step 6, `enabled: false`; not a
    stop, STATE untouched), push "Autopilot paused: PR #N still waits for your merge; merge it,
-   then say resume autopilot", and end with that line. A waiting tick is not a working run. Otherwise the step's state picks one of three ticks
-   (the author's rule of 2026-11-22; each tick does one kind of work, for all slices):
-   - **no reviewed plan** (every slice having its Acceptance block): a **plan tick**. The
-     run plans every slice itself, reviewed as step 3 says; nothing is built.
-   - **a reviewed plan with unbuilt slices and no deferred failure**: a **build tick** (step 4):
-     every remaining slice in order, then the guide chapter and step brief. No reviewers, no
-     debugging.
+   then say resume autopilot", and end with that line. A waiting tick is not a working run. Otherwise the step's state picks the tick
+   (the author's rule of 2026-12-09: plan and build together, reviews collected at the end):
+   - **no reviewed plan** (every slice having its Acceptance block): a **plan-and-build
+     tick**. The run plans every slice itself, reviewed as step 3 says, commits the plan, then
+     builds as a build tick does (step 4), inside the tick boundary (step 4).
+   - **a reviewed plan with unbuilt slices and no deferred failure**: a **build tick** (step 4),
+     the continuation of a plan-and-build tick that reached its boundary: every remaining slice
+     in order, then the guide chapter and step brief. No reviewers, no debugging.
    - **every slice built, or a slice deferred as failed by a build tick**: a **review-and-fix
      tick** (step 4): debug the deferred slice; once every slice is built, the slice and
      whole-step reviews together, their fixes, the full check and the PR. If debugging leaves
@@ -165,7 +169,7 @@ a new step's API contracts, schemas, architecture and scientific method:
    the decisions (options, choice, reason), seams, slices and risks; not an essay. **Every slice
    ends with an Acceptance block**: the exact test files and commands, and 3-5 yes/no checks
    those commands decide.
-2. Review it as `CLAUDE.md` says (3 reviewers in parallel, in a planning-only tick, when the
+2. Review it as `CLAUDE.md` says (3 reviewers in parallel, before any slice is built, when the
    plan touches the scientific core; otherwise 1). Angles: (a) scientific validity and
    independent references; (b) numerical method and tolerances; (c) scope against `ROADMAP.md`
    and the Track A/B rule, and whether the Acceptance blocks are executable and sufficient.
@@ -205,7 +209,15 @@ and your recommendation, set `stop: blocked`, journal it, and pause (step 6).
   directly. **At most 3 subagents per slice across the step** (test writer, reviewer, one
   `builder`) **and 18 per tick**. Reviews that would exceed a cap: commit what passes, mark the
   rest "review pending" in STATE (not in the handoff), and make them the next tick's unit.
-- **The build tick** (every remaining slice; no reviews, no debugging). Take the plan's slices
+- **The tick boundary** (the author's rule of 2026-12-09: a tick must never use up the
+  account's whole five-hour window; ticks are 8 h apart, so each starts in a fresh window).
+  A fresh session cannot read usage, so the boundary is counted: in a plan-and-build or build
+  tick, start no new slice once the tick has used **12 subagents** or **2.5 hours** since it
+  began (`date -u` at the start, written in the journal). Commit what is green; the remaining
+  slices are the next tick's build tick. A review-and-fix tick keeps to the same 12 and 2.5 h:
+  past them it commits what passes and leaves the rest "review pending".
+- **The build tick, and the build half of a plan-and-build tick** (every remaining slice, up
+  to the tick boundary; no slice reviews, no debugging). Take the plan's slices
   in order; for each: the test writer (red tests), the builder (Acceptance green), then one
   commit with STATE's current unit updated and the slice marked "review pending" if it is
   risky. Slices depend on each other: never in parallel, and slice N+1 starts only once slice N
