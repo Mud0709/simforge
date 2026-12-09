@@ -1,4 +1,4 @@
-Last updated: 2026-12-09, autopilot plan-and-build tick for 4.4: plan reviewed, slice 1 built (not pushed as a PR)
+Last updated: 2026-12-09, 4.4 slice 2 (API) built in a project thread after the autopilot's plan-and-build tick
 Working branch: autopilot/working
 <!-- Overwrite after each meaningful task (skill simforge-status). Keep these headings: the
 start hook prints "Next action" and "Open decisions"; the fresh-session autopilot reads
@@ -9,11 +9,10 @@ other branch is warned by the start brief and shown this file from origin/<worki
 # SimForge handoff
 
 ## Next action
-Autopilot, roadmap 4.4 (long-run integrator comparison) on `autopilot/working`: the plan
-(`docs/plans/ROADMAP_4_4_PLAN.md`) is reviewed by 3 reviewers and slice 1 (core, schemas, model,
-checks IC1-IC5, `invariant_error`) is built and green (116 tests), marked review pending. The
-next tick is a build tick: slices 2 (API), 3 (page), 4 (docs, guide Part 27, brief), then the
-review-and-fix tick. No PR yet; nothing in this branch is merged to `main` beyond PRs #48-#50.
+Autopilot, roadmap 4.4 (long-run integrator comparison) on `autopilot/working`: plan reviewed,
+slice 1 (core) and slice 2 (API, registry, golden run, contract) built and green. The next tick is
+a build tick: slice 3 (page) and slice 4 (docs, guide Part 27, brief), then the review-and-fix
+tick (slice 1 reviewer, whole-step review, full check, PR). No PR yet.
 Known red: none. The Next.js security notice still stops the first `next build` (a retry passes).
 
 ## Open decisions
@@ -31,17 +30,19 @@ Known red: none. The Next.js security notice still stops the first `next build` 
 - **Cloud Playwright:** the installed browser is build 1243, Playwright asks for 1194; a session
   links the 1243 headless shell under the 1194 path before running end-to-end tests.
 
-## Last task: autopilot tick 2026-12-09 (plan-and-build, 4.4)
-- **Committed and pushed on `autopilot/working`:** the merge of `origin/main` (PRs #48-#50), the
-  learning-log `DRAFT` for those three PRs, the 4.4 plan (reviewed).
-- **Built, committed locally then pushed with this handoff:** slice 1: `physics/orbits/integrator_*.py`,
-  `invariant_error` in `numerics/workbench.py`, 116 tests (the 3 new files plus the workbench file).
-- **Plan changes found by measurement:** the Euler slope window moved to N_o 1024-16384; RK4 to
-  128-1024; the claim "Verlet 10^2 better than RK4's final energy" was false and removed; escape
-  (E >= 0) is a stop; the stop wrapper returns a NaN state so the shared driver keeps earlier nodes.
-- **Not built yet:** the growth-slope fit (D6), response schema and decimation (D8), calling
-  `run_orders` from the model: slice 2.
-- **Checks:** Acceptance 116 passed; full backend suite 9,420 passed, 0 failed (builder's run).
+## Last task: 4.4 slice 2 by hand (project thread, 2026-12-09 13:10-13:40 UTC)
+- **Committed and pushed on `autopilot/working`:** `api/routes/orbit_integrators.py` (simulate,
+  info, presets; registry entry, tolerances, headline), the response schema (orbit-end series, a
+  200-bin energy envelope, the last orbit's path, growth fits labelled observed), `growth_fit`
+  (D6) in the study, `run_out`/`summary` in the model, registry, outputs union, router, one golden
+  run appended (others untouched), OpenAPI and TypeScript types regenerated, an SV stub with the
+  measured worst request (12.7 s, 544 KB).
+- **Decision taken:** the API does not call `run_orders` (convergence orders stay a slice-1 test;
+  the page's slope table shows the D6 growth fits). Reverse: add an orders block to the response.
+- **Checks run:** slice 2 Acceptance 368 passed; full backend 9,694 passed, 6 skipped; ruff, mypy,
+  tsc, Vitest `src/lib` 221 passed; `/security-review`: no findings.
+- **Earlier today (autopilot tick):** merge of `origin/main`, learning-log draft for PRs #48-#50,
+  the 4.4 plan (3 reviewers), slice 1 (116 tests).
 
 ## Learning handoff
 - **What it is:** two bodies collide or push apart; momentum is always kept, kinetic energy only

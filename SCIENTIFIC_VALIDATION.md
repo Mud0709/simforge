@@ -1913,6 +1913,23 @@ Two point masses on a bound orbit (e ≤ 0.99) in a plane, `POST
   machines. ω is not stored (meaningless for a circular orbit).
 - The check allowances are engineering constants, not derived bounds.
 
+## `physics.orbits.integrators` v1.0.0: long-run integrator comparison (roadmap 4.4; in progress)
+
+Model and API built (slices 1-2); the full proved / cited / tested / observed account follows with
+the page and docs (slice 4, plan `docs/plans/ROADMAP_4_4_PLAN.md`).
+
+### API limits (slice 2, measured)
+- **Worst valid request** (plan D8: 799,800 steps, all four methods, the `earth_sun` preset, 50
+  orbits at 2000, 1000, 500 and 499 steps per orbit): 200 in 12.7 s wall time through the app,
+  response 544 KB (observed once on the 4-CPU cloud container, 2026-12-09; not a bound). The
+  limits test asserts under 25 s and under 2 MB.
+- **Refusals** (`tests/api/test_orbit_integrators_limits.py`): unknown fields, wrong types,
+  every bound, non-finite values, e > 0.9, unbound orbits, the per-run cap (100,000 steps) and the
+  total cap (800,000 steps) give a 422 naming what to change; a body over the size limit gives 413;
+  never a 500. A tampered stored summary gives no 500 in the log or replay.
+- **Replay:** within tolerance, not bitwise (as 4.3: the exact reference uses sin, cos and atan2);
+  counts and stop reasons exact, errors relative 1e-9 with absolute floors (route `_tolerances`).
+
 ## `physics.foundations.collisions` v1.0.0: IB Foundations P3, momentum and collisions (Track A2)
 
 Two bodies collide or push apart (IB Physics A.2, 1-D SL, 2-D HL), `POST
