@@ -93,6 +93,14 @@ paths about their centre of mass, the separation, the kinetic and potential ener
 velocity (flat: Kepler's second law), an animation and checks of energy, angular momentum, the
 Laplace-Runge-Lenz vector and Kepler's equation.
 
+**Long-run integrator comparison** (`/physics/orbits/integrators`, `POST
+/api/v1/physics/orbits/integrators/simulate`). Euler, RK4, symplectic Euler and velocity Verlet step
+the same bound orbit (eccentricity up to 0.9, up to 200 orbits, 8 to 20,000 steps per orbit) and are
+compared with the exact orbit of the page above. The page shows the energy, angular-momentum and phase
+errors against orbit number, the last orbit against the exact ellipse, fitted growth slopes (labelled
+observed) and the reason a run stopped early (the orbit escaped). Presets: the Earth and the Sun, an
+equal-mass binary and a comet-like e = 0.7 orbit.
+
 **IB Foundations: momentum and collisions** (`/foundations/physics/collisions`,
 `POST /api/v1/foundations/physics/collisions/simulate`). The first module of the IB-aligned
 Foundations area (`/foundations`), kept apart from the main labs. Two bodies collide on a line

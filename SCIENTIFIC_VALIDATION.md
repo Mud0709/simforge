@@ -1913,10 +1913,39 @@ Two point masses on a bound orbit (e ≤ 0.99) in a plane, `POST
   machines. ω is not stored (meaningless for a circular orbit).
 - The check allowances are engineering constants, not derived bounds.
 
-## `physics.orbits.integrators` v1.0.0: long-run integrator comparison (roadmap 4.4; in progress)
+## `physics.orbits.integrators` v1.0.0: long-run integrator comparison (roadmap 4.4)
 
-Model and API built (slices 1-2); the full proved / cited / tested / observed account follows with
-the page and docs (slice 4, plan `docs/plans/ROADMAP_4_4_PLAN.md`).
+Euler, RK4, symplectic Euler and velocity Verlet on the relative Kepler problem over up to 200
+orbits at fixed steps per orbit, against the exact orbit of 4.3, `POST
+/api/v1/physics/orbits/integrators/simulate`, the page `/physics/orbits/integrators`. Plan and
+decisions D1-D11: `docs/plans/ROADMAP_4_4_PLAN.md`. Code: `physics/orbits/integrator_{study,
+schemas,model}.py`, `numerics/workbench.py` (`invariant_error`), route `api/routes/orbit_integrators.py`.
+
+### What is proved, cited, tested and observed
+- **Proved (derivation in the plan, R1):** angular momentum L = x v_y − y v_x is conserved exactly in
+  real arithmetic by symplectic Euler and velocity Verlet (q × a = 0 for a central force); in
+  floating point only rounding moves it. Check IC2 allows 10²·ε·√n_steps (an empirical rounding
+  allowance, not a bound), and only while a run has not stopped.
+- **Tested against closed forms (R2):** Euler's per-step ΔL = h²(v × a) and its first-step
+  identity on a circular orbit (|q|², |v|² grow by 1 + θ²), to 10⁻¹²; exact state at t = 0 (IC1,
+  10⁻¹⁰); the exact reference one period later (IC5, a self-consistency check, not independent).
+- **Cited, not proved (R4):** a symplectic method's energy stays bounded for very long times
+  (Hairer, Lubich, Wanner, *Geometric Numerical Integration*, ch. IX); the page says "stays
+  bounded in these runs".
+- **Tested, observed:** fitted convergence orders about {1, 4, 1, 2} within ±0.25 over per-method
+  step windows (measured 0.98 and 4.15 for Euler and RK4); at the period end symplectic Euler is
+  superconvergent, so the fit uses the maximum over all nodes. End-to-end (Playwright,
+  `e2e/orbit-integrators.spec.ts`): on `earth_sun`, Euler's energy error grows past 0.1 within 20
+  orbits; Verlet's stays under (2π/N)² at N = 100 and 1000 (measured 7e-5 and 7e-7); symplectic
+  Euler under 2π/N. These are observations at those values, not bounds.
+- **Observed (fitted):** the growth slopes of position, energy, L and the eccentricity vector per
+  run (plan D6); the page labels each "observed (fitted)" and shows no slope for fewer than 3 points.
+- **Stops (D7):** `escape` (integrated E ≥ 0), `close_encounter` (r < 10⁻³ r_p) and `diverged`
+  (1e100). With `eccentric_0_7` at 40 steps per orbit all four methods stop by escape (three
+  before orbit 1, RK4 after orbit 4, observed). No real request was found that stops by close
+  encounter; that branch is tested with a planted stepper.
+- **Not covered:** orbits with e > 0.9 (capped), adaptive steps, perturbations; a stored 4.4 run
+  replays within tolerance only.
 
 ### API limits (slice 2, measured)
 - **Worst valid request** (plan D8: 799,800 steps, all four methods, the `earth_sun` preset, 50

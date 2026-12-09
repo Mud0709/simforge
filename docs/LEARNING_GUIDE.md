@@ -20,7 +20,7 @@ motion. Part 24 covers collisions on a line: an event-driven engine, restitution
 the momentum and energy bookkeeping, Galperin's π and inelastic collapse. Part 25 covers
 discs in a box: the contact quadratic and its stable root, the 90° rule and chaos. Part 26 covers
 two-body orbits: the reduction to one body, ellipses, Kepler's equation and Newton's method with a
-bracket, and losing digits on long ellipses. Every line number points at the code as it is
+bracket, and losing digits on long ellipses. Part 27 covers long-run integrators on an orbit: Euler, RK4 and the two symplectic methods against the exact orbit, and what a fixed step cannot do. Every line number points at the code as it is
 on the branch that contains this version of the guide, and a script checks every quoted
 code excerpt against the real files. Every number in the worked examples was computed by
 running the code or a short script; none is from memory.
@@ -82,6 +82,8 @@ Don't read straight through in one sitting. Each stage depends on the one before
     A.2 (2-D collisions are HL); 25.6 (chaos) is Beyond IB, as an idea.
 19. **Two-body orbits:** Part 26. It needs Part 1, 1.7, Part 20 and Part 23. 26.1-26.3 are IB
     Physics D.1 and A.2; 26.4 is Newton's method as an idea; 26.5 is Beyond IB.
+20. **Long-run integrators on an orbit:** Part 27. It needs Part 21 and Part 26. 27.1-27.2 are
+    IB-level ideas; 27.3-27.6 are Beyond IB, as ideas.
 - **IB Foundations (any time):** Part F1, momentum and collisions, needs only Part 1. It is a
   gentler way into Parts 24 and 25.
 
@@ -115,6 +117,7 @@ If something feels hard, that's a signal to go back one stage, not to push forwa
 - [Part 24 — Collisions on a line: events, not time steps](#part-24--collisions-on-a-line-events-not-time-steps)
 - [Part 25 — Discs in a box: collisions in two dimensions](#part-25--discs-in-a-box-collisions-in-two-dimensions)
 - [Part 26 — Two-body orbits: Kepler's equation instead of time steps](#part-26--two-body-orbits-keplers-equation-instead-of-time-steps)
+- [Part 27 — Long-run integrators on an orbit: what a fixed step cannot do](#part-27--long-run-integrators-on-an-orbit-what-a-fixed-step-cannot-do)
 - [Part F1 — IB Foundations: momentum, impulse and collisions](#part-f1--ib-foundations-momentum-impulse-and-collisions)
 - [Appendix — Symbol table](#appendix--symbol-table)
 
@@ -2051,7 +2054,7 @@ what's allowed.
 
 ### [2] Sending it: `frontend/src/lib/api/client.ts:87-117`
 
-<!-- src: frontend/src/lib/api/client.ts:161-176 -->
+<!-- src: frontend/src/lib/api/client.ts:170-185 -->
 ```ts
 async function request<T>(path: string, init?: RequestInit): Promise<T> {
   let res: Response;
@@ -3209,7 +3212,7 @@ For each summary value, with reference value `a` and new value `b`, the table sh
 - the **change** `b − a`, in the value's own units;
 - the **relative change** `(b − a) / |a|`, as a percentage.
 
-<!-- src: frontend/src/lib/reference/compare.ts:521-539 -->
+<!-- src: frontend/src/lib/reference/compare.ts:557-575 -->
 ```ts
 export function summaryDiff(reference: ModelResponse, current: ModelResponse): SummaryRow[] {
   const [a, b] = [summaryFields(reference), summaryFields(current)];
@@ -6197,6 +6200,92 @@ each run.
 
 ---
 
+## Part 27 — Long-run integrators on an orbit: what a fixed step cannot do
+
+**Code:** `backend/src/simforge/physics/orbits/` (`integrator_study.py`, `integrator_model.py`,
+`integrator_schemas.py`), the route `api/routes/orbit_integrators.py`, the page
+`/physics/orbits/integrators` (`IntegratorOrbitsLab.tsx`, `IntegratorOrbitsResults.tsx`). Roadmap
+4.4; plan and decisions D1-D11: `docs/plans/ROADMAP_4_4_PLAN.md`.
+**Read after:** Part 21 (the symplectic steppers), Part 26 (the exact orbit) and Part 1.7 (rounding).
+
+**Labels** as in Part 24: **proved**, **tested**, **observed**, **cited**.
+**IB level:** 27.1-27.2 are IB Physics D.1 (orbits, energy) and the idea of a numerical step from
+Maths; 27.3-27.6 are Beyond IB, as ideas, and are explained that way.
+
+### 27.1 Intuition: a step is a small lie, and orbits last a long time
+Part 26 gave the *exact* orbit with no time step. Most real problems have no such formula, so
+programs march forward in small steps of length h. Each step is slightly wrong, and over **many
+orbits** the small errors add up. This page asks how they add up for four methods, using the
+exact orbit as the referee. One orbit is cut into N_o steps (`steps per orbit`), so h = T / N_o
+and a method can be compared across presets, whatever the size of the orbit.
+
+### 27.2 The four methods and what each one does to energy
+- **Forward Euler** moves with the velocity it has, then updates the velocity. It adds a little
+  energy every step: the orbit spirals outward. **Observed** here: its energy error grows with
+  orbit number and is above 10 % by orbit 20 of the earth-sun preset at 100 steps per orbit.
+- **Classical RK4** is much more accurate per step (order 4) but has no built-in conservation: its
+  energy error also grows steadily (secular drift), only more slowly. **Observed**, not proved.
+- **Symplectic Euler** and **velocity Verlet** (orders 1 and 2) update velocity and position in an
+  order that keeps the geometry of the motion. Their energy error does not climb: it wiggles
+  within a band whose width falls as h falls. That is **cited** (Hairer, Lubich, Wanner,
+  *Geometric Numerical Integration*, ch. IX: a symplectic method follows a nearby "modified"
+  system exactly, so its energy stays close for exponentially long); on the page it is shown as
+  "stays bounded in these runs", never as a theorem.
+
+### 27.3 Angular momentum: exact for two methods, by a short proof
+Gravity points along the line to the centre, so q × a = 0 (the cross product of position and
+acceleration vanishes). For symplectic Euler, L₁ = q₁ × v₁ = q × (v + h a) = q × v = L₀. Velocity
+Verlet works the same way in two lines (plan R1). So **L is conserved exactly in real
+arithmetic by both methods, and only rounding moves it** (**proved**). Euler is different: each
+step adds h² (v × a), so L drifts (**tested** against that formula to 10⁻¹²). The page's check
+IC2 allows rounding of 10²·ε·√n_steps, an empirical random-walk allowance, not a bound.
+
+### 27.4 The error measured against the exact orbit
+At each orbit end t = kT the integrated position is compared with the exact one from Part 26.
+The difference is split along the direction of motion ("along-track", the phase slip) and across
+it, and the **phase error** is the angle between the two position vectors, an independent view of
+the same gap. The **orbit-end** errors are what the three log charts show; between orbit ends,
+an energy **envelope** (the min and max in up to 200 bins) keeps the spikes at periapsis.
+
+### 27.5 Fitted slopes: what the table does and does not say
+For each run the page fits log₁₀(error) against log₁₀(orbit number) by least squares; a slope s
+reads "the error grows like t^s". Every such number is labelled **observed (fitted)**: it
+describes these runs, and says nothing about other orbits, which is why a run with fewer than 3
+usable orbit ends shows a dash instead of a slope.
+
+### 27.6 What a fixed step cannot do
+An orbit with e = 0.7 moves fast at periapsis and slowly at apoapsis. A step small enough for
+periapsis wastes work at apoapsis; a step fit for apoapsis is far too coarse at periapsis. The
+study stops a run when it **escapes** (the integrated energy reaches zero: the orbit is no longer
+bound), on a **close encounter** (r below 10⁻³ of the periapsis distance) or on **divergence**,
+and reports the reason and the last orbit reached. With the `eccentric 0 7` preset at 40 steps
+per orbit, Euler, symplectic Euler and Verlet escape before finishing the first orbit and RK4
+after 4 (**observed** in the end-to-end test; no request was found that stops by close
+encounter, so that branch is tested with a planted orbit). Adaptive steps, which shrink near
+periapsis, are the cure; they are not in the engine yet, so e is capped at 0.9.
+
+### 27.7 How we know (and what is cited)
+| Claim | Label |
+|---|---|
+| L conserved exactly by symplectic Euler and velocity Verlet in exact arithmetic | proved |
+| Euler's per-step ΔL = h²(v × a); the first-step identity of Euler on a circle | tested (10⁻¹²) |
+| Fitted orders about 1, 4, 1, 2 over per-method step windows, ±0.25 | tested at the windows, observed |
+| Symplectic energy stays bounded; RK4 and Euler drift | cited (HLW), observed in these runs |
+| The exact reference holds to 10⁻¹¹·(1 + orbits/10) relative up to 200 orbits | tested (self-consistency, IC5) |
+
+### Checkpoint and exercises
+**Checkpoint.** Why is a symplectic method's L unchanged by a step even though its position error
+is not zero?
+- **E27.1** Run `earth sun` at 100 and 1000 steps per orbit. How does Verlet's energy band change
+  when N_o grows tenfold? Predict, then check the chart.
+- **E27.2** Why does the table show a dash for a stopped run?
+- **E27.3** Run `eccentric 0 7` with 200 steps. Which methods survive 20 orbits? What does that say
+  about where the steps are needed?
+- **E27.4** Repeat the proof of 27.3 for forward Euler's first step and find the extra term.
+- **E27.5** Why is the fitted slope called "observed (fitted)" and not "the order of the method"?
+
+---
+
 ## Part F1 — IB Foundations: momentum, impulse and collisions
 
 *IB Physics A.2 (momentum, impulse, collisions and explosions: 1-D SL, 2-D HL) with energy from
@@ -6377,6 +6466,12 @@ after, the chain ends at the same point, the total momentum.
 ---
 
 ## Changes from the previous version of this guide
+
+**This version (roadmap 4.4, long-run integrators on an orbit):**
+- **Added Part 27:** why steps matter over many orbits; the four methods and energy; the exact
+  angular-momentum proof for the symplectic pair; errors against the exact orbit; fitted slopes as
+  observations; what a fixed step cannot do; the checks; checkpoint and exercises E27.1-E27.5.
+- **Added** Part 27 to the header, the reading order (stage 20) and the contents.
 
 **This version (IB Foundations P3, momentum and collisions):**
 - **Added Part F1:** momentum kept and kinetic energy not; impulse and the force-time graph;
