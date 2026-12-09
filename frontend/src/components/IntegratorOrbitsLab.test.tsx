@@ -24,12 +24,14 @@ import { STALE_INPUTS_NOTE } from "./Workspace";
  * Client refusals (no API call): a bad steps list (message names "duplicate" for a duplicate),
  * "Select at least one method". A server 422 shows its detail in role="alert".
  *
- * Visualisation: four PlotlyChart charts, `title` = aria-label: "Energy error against orbit"
- * (layout.yaxis.type "log", so the data are |error|), "Angular-momentum error against orbit",
- * "Phase error against orbit", "Last orbit against the exact ellipse". Each of the first three
- * has, per run with at least one orbit end, a trace named by the method id followed by a
- * non-word character or nothing (e.g. "euler, 100 steps/orbit"), x = orbit number, y = the
- * error at that orbit end (absolute value for energy). The last chart has a trace per run with
+ * Visualisation: four PlotlyChart charts, `title` = aria-label: "Largest energy error against
+ * orbit" (layout.yaxis.type "log"), "Angular-momentum error against orbit", "Phase error against
+ * orbit", "Last orbit against the exact ellipse". Each has, per run with data, a trace named by
+ * the method id followed by a non-word character or nothing (e.g. "euler, 100 steps/orbit").
+ * The energy chart draws the response's energy_envelope (4.4 review fix: a symplectic method's
+ * error swings within each orbit, so orbit-end values alone hide its band): x = bin end t_end /
+ * period (orbits), y = max(|lo|, |hi|) of the bin, zero values left out. The angular-momentum
+ * and phase charts draw x = orbit number, y = the error at that orbit end. The last chart has a trace per run with
  * a path and one for the exact ellipse (same number of points as response.exact_path, x scaled
  * by one common factor if the chart uses km or au).
  *
@@ -61,7 +63,7 @@ vi.mock("./PlotlyChart", () => ({
   },
 }));
 
-const ENERGY = "Energy error against orbit";
+const ENERGY = "Largest energy error against orbit";
 const LMOM = "Angular-momentum error against orbit";
 const PHASE = "Phase error against orbit";
 const LAST = "Last orbit against the exact ellipse";
@@ -75,7 +77,9 @@ type Method = (typeof METHODS)[number];
 //   euler@40 stopped "close_encounter" after orbit 3 (orbit ends 0..3).
 // Energy errors, by hand: euler@100 is 0.03 k (grows 20-fold from k = 1 to k = 20); rk4@100 is
 // -1e-6 k (negative, so a log axis needs its absolute value 2e-5 at k = 20); verlet@100 is the
-// constant -1e-7 (flat); symplectic Euler@100 is 4e-5 k.
+// constant -1e-7 (flat); symplectic Euler@100 is 4e-5 k. The envelope has one bin per orbit,
+// bin k spanning (k-1)T..kT, lo = min(0, f(k)), hi = max(0, f(k)), except Verlet, whose band
+// swings to +5e-7 inside every orbit (hi = 5e-7) while its orbit-end value is -1e-7.
 const ORBITS = 20;
 const ramp = (n: number, f: (k: number) => number) =>
   Array.from({ length: n + 1 }, (_, k) => (k === 0 ? 0 : f(k)));
@@ -128,7 +132,20 @@ function makeRun(method: Method, n: number, stop: { reason: string; done: number
       angular_momentum_error: ramp(k, (i) => 2e-3 * i),
       lrl_error: ramp(k, (i) => 3e-4 * i),
     },
-    energy_envelope: { t_start: [0], t_end: [ORBITS * 3.15e7], lo: [0], hi: [0.6] },
+    energy_envelope: {
+      t_start: KS(k)
+        .slice(1)
+        .map((i) => (i - 1) * 3.15e7),
+      t_end: KS(k)
+        .slice(1)
+        .map((i) => i * 3.15e7),
+      lo: KS(k)
+        .slice(1)
+        .map((i) => Math.min(0, ENERGY_FN[method](i))),
+      hi: KS(k)
+        .slice(1)
+        .map((i) => (method === "velocity_verlet" ? 5e-7 : Math.max(0, ENERGY_FN[method](i)))),
+    },
     last_orbit_path: { x: [1e11, 0, -1e11], y: [0, 1e11, 0] },
     growth: growth(stop !== null && stop.reason === "close_encounter"),
   };
@@ -277,7 +294,7 @@ const tracesOf = (chart: string, method: string) =>
 /** The y value at orbit k on any of the method's traces (undefined if none has that point). */
 const yAt = (chart: string, method: string, k: number) => {
   for (const t of tracesOf(chart, method)) {
-    const i = (t.x ?? []).indexOf(k);
+    const i = (t.x ?? []).findIndex((x) => Math.abs(x - k) < 1e-9);
     if (i >= 0) return t.y![i];
   }
   return undefined;
@@ -423,12 +440,21 @@ describe("IntegratorOrbitsLab: the charts (acceptance 1)", () => {
     // euler@100 is 0.03 k: 20-fold growth from orbit 1 to orbit 20.
     expect(yAt(ENERGY, "euler", 1)).toBeCloseTo(0.03, 12);
     expect(yAt(ENERGY, "euler", 20)).toBeCloseTo(0.6, 12);
-    // Velocity Verlet is the constant 1e-7 in absolute value.
-    expect(yAt(ENERGY, "velocity_verlet", 1)).toBeCloseTo(1e-7, 20);
-    expect(yAt(ENERGY, "velocity_verlet", 20)).toBeCloseTo(1e-7, 20);
+    // Velocity Verlet: the chart shows its band's top, 5e-7, not the orbit-end value 1e-7.
+    expect(yAt(ENERGY, "velocity_verlet", 1)).toBeCloseTo(5e-7, 20);
+    expect(yAt(ENERGY, "velocity_verlet", 20)).toBeCloseTo(5e-7, 20);
     // RK4 is negative in the response (-1e-6 k): the chart shows 2e-5 at orbit 20, not -2e-5.
     expect(yAt(ENERGY, "rk4", 20)).toBeCloseTo(2e-5, 15);
     expect(yAt(ENERGY, "symplectic_euler", 20)).toBeCloseTo(8e-4, 14);
+  });
+
+  it("animates the exact orbit (plan D11 gallery)", async () => {
+    mockApi();
+    render(<IntegratorOrbitsLab />);
+    await runStudy();
+    expect(
+      region("Visualisation").getByRole("heading", { name: /Animation: the exact orbit/ }),
+    ).toBeInTheDocument();
   });
 
   it("a stopped run's curve ends at the orbit it reached (rk4 at 40 steps: orbit 4)", async () => {

@@ -174,6 +174,23 @@ def test_ic3_on_a_circular_orbit(schemas: ModuleType, model: ModuleType) -> None
     assert 0.0 <= row.value <= 1e-12
 
 
+def test_ic3_applies_when_a_typed_circular_state_rounds_to_a_tiny_eccentricity(
+    schemas: ModuleType, model: ModuleType
+) -> None:
+    """Review fix: the circular speed sqrt(mu/r) at r = 1.5e11 m computes to e of a few eps,
+    not 0. R2's residual grows only by about e * theta^2 (q and v are then perpendicular to
+    within e), far below the 1e-12 threshold, so IC3 applies up to e = 1e-13."""
+    body = orbit(0.0, a=1.5e11)
+    c = run(schemas, model, **body, orbits=1, steps_per_orbit=[1000])
+    e = c.elements.e
+    assert 0.0 < e <= 1e-13  # precondition: rounding, not exactly circular
+    row = checks(c)["IC3"]
+    assert row.passed is True
+    assert 0.0 <= row.value <= 1e-12
+    far = run(schemas, model, **orbit(1e-6), orbits=1, steps_per_orbit=[1000])
+    assert checks(far)["IC3"].passed is None  # e = 1e-6: R2 does not apply
+
+
 def test_ic5_and_stops_over_200_orbits(schemas: ModuleType, model: ModuleType) -> None:
     """e = 0.5 at 8 steps per orbit: every method stops (escape after 1-14 steps, observed),
     while IC5 checks the reference over the full 200 orbits."""

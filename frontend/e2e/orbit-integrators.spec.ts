@@ -20,7 +20,7 @@ import { logRow, shownRunId } from "./helpers";
 //  - forward Euler is not symplectic: it is the observed behaviour (not a bound) that its energy
 //    error keeps growing, reaching order 1 within 20 orbits; the test asserts growth and size.
 const API_SIMULATE = /\/api\/v1\/physics\/orbits\/integrators\/simulate$/;
-const ENERGY = "Energy error against orbit";
+const ENERGY = "Largest energy error against orbit";
 
 type Run = {
   method: string;

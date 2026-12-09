@@ -609,3 +609,27 @@ def test_headline_is_a_non_empty_line(client: TestClient) -> None:
     assert headline.strip()
     assert "\n" not in headline
     assert record["headline"] == headline
+
+
+def test_energy_growth_is_fitted_on_each_orbits_largest_error(client: TestClient) -> None:
+    # Review fix (4.4): a symplectic method's energy error swings within every orbit and is
+    # near its smallest at the orbit end, so a fit on orbit-end values alone mistook the
+    # band's tiny end values for growth. The fit now uses each orbit's largest |error|.
+    # Reference (independent of the code): backward error analysis (Hairer, Lubich and
+    # Wanner, Geometric Numerical Integration, ch. IX) predicts no secular energy drift for
+    # a symplectic method, so the per-orbit maximum stays near one level (slope near 0);
+    # RK4 is not symplectic and its small per-step energy errors add up, so its error grows
+    # linearly in t (slope near 1). Euler is left out: at 100 steps per orbit its error is
+    # already of order 1 after one orbit and saturates, so no clean power law is expected.
+    # The bounds 0.3 and 0.7 leave room for start-up transients over 40 orbits; they decide
+    # the two behaviours apart.
+    out = post(client, earth(orbits=40, steps_per_orbit=[100]))
+    slope = {
+        r["method"]: next(g["slope"] for g in r["growth"] if g["quantity"] == "energy")
+        for r in out["runs"]
+    }
+    for m in SYMPLECTIC:
+        assert slope[m] is not None, m
+        assert abs(slope[m]) < 0.3, (m, slope[m])
+    assert slope["rk4"] is not None
+    assert slope["rk4"] > 0.7, slope["rk4"]

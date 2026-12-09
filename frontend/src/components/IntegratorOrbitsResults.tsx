@@ -12,6 +12,7 @@ import { AssumptionsList } from "./AssumptionsList";
 import { ChecksTable } from "./ChecksTable";
 import { CsvDownloads } from "./CsvDownloads";
 import { PlotlyChart } from "./PlotlyChart";
+import { OrbitScene } from "./animation/OrbitScene";
 import { Reproducibility } from "./Reproducibility";
 
 type Props = { result: OrbitIntegratorResponse };
@@ -43,13 +44,10 @@ const runName = (r: OrbitIntegratorRun) => `${r.method}, ${r.steps_per_orbit} st
 function errorTraces(
   result: OrbitIntegratorResponse,
   pick: (r: OrbitIntegratorRun) => number[],
-  absolute: boolean,
 ): Data[] {
   return result.runs.flatMap((r) => {
     const orbit = r.orbit_ends.orbit.slice(1);
-    const y = pick(r)
-      .slice(1)
-      .map((v) => (absolute ? Math.abs(v) : v));
+    const y = pick(r).slice(1);
     if (orbit.length === 0) return [];
     return [
       {
@@ -68,19 +66,40 @@ function errorTraces(
   });
 }
 
+/** One trace per run: the largest |energy error| in each envelope bin, at the bin's end in
+ * orbits. A symplectic method's error swings within every orbit and can be near its smallest
+ * at the orbit end, so orbit-end values alone would hide its band. Zeros are left out (log axis). */
+function energyTraces(result: OrbitIntegratorResponse): Data[] {
+  const period = result.orbit.period;
+  return result.runs.flatMap((r) => {
+    const env = r.energy_envelope;
+    const points = env.t_end
+      .map((t, i) => ({ x: t / period, y: Math.max(Math.abs(env.lo[i]!), Math.abs(env.hi[i]!)) }))
+      .filter((p) => p.x > 0 && p.y > 0);
+    if (points.length === 0) return [];
+    return [
+      {
+        x: points.map((p) => p.x),
+        y: points.map((p) => p.y),
+        name: runName(r),
+        mode: "lines",
+        line: {
+          color: COLORS[r.method],
+          width: 1.5,
+          dash: DASHES[result.steps_per_orbit.indexOf(r.steps_per_orbit) % 4],
+        },
+      } as Data,
+    ];
+  });
+}
+
 export function IntegratorOrbitsCharts({ result }: Props) {
-  const energy = useMemo(
-    () => errorTraces(result, (r) => r.orbit_ends.energy_error, true),
-    [result],
-  );
+  const energy = useMemo(() => energyTraces(result), [result]);
   const lmom = useMemo(
-    () => errorTraces(result, (r) => r.orbit_ends.angular_momentum_error, false),
+    () => errorTraces(result, (r) => r.orbit_ends.angular_momentum_error),
     [result],
   );
-  const phase = useMemo(
-    () => errorTraces(result, (r) => r.orbit_ends.phase_error, false),
-    [result],
-  );
+  const phase = useMemo(() => errorTraces(result, (r) => r.orbit_ends.phase_error), [result]);
   const paths = useMemo<Data[]>(
     () => [
       {
@@ -109,14 +128,36 @@ export function IntegratorOrbitsCharts({ result }: Props) {
     ],
     [result],
   );
+  // The orbit gallery (plan D11): the exact orbit only, about the barycentre. exact_path is the
+  // separation r = r2 − r1 at equal times over one period, so r1 = −m2 r/M and r2 = m1 r/M.
+  const gallery = useMemo(() => {
+    const { x, y } = result.exact_path;
+    const total = result.m1 + result.m2;
+    const [f1, f2] = [-result.m2 / total, result.m1 / total];
+    return {
+      t: x.map((_, i) => (result.orbit.period * i) / (x.length - 1)),
+      x1: x.map((v) => f1 * v),
+      y1: y.map((v) => f1 * v),
+      x2: x.map((v) => f2 * v),
+      y2: y.map((v) => f2 * v),
+    };
+  }, [result]);
   const xaxis = { title: { text: "Orbit number" } };
   return (
     <>
       <PlotlyChart
-        title="Energy error against orbit"
+        title="Largest energy error against orbit"
         data={energy}
-        layout={{ xaxis, yaxis: { title: { text: "|E − E₀| / |E₀|" }, type: "log" } }}
+        layout={{
+          xaxis,
+          yaxis: { title: { text: "largest |E − E₀| / |E₀| in each stretch" }, type: "log" },
+        }}
       />
+      <p className="note">
+        Each point is the largest energy error over a stretch of steps (at most 200 stretches per
+        run), so the swing inside every orbit is kept: the symplectic methods&apos; errors rise and
+        fall within each orbit and are often near their smallest at the orbit end.
+      </p>
       <PlotlyChart
         title="Angular-momentum error against orbit"
         data={lmom}
@@ -135,6 +176,12 @@ export function IntegratorOrbitsCharts({ result }: Props) {
           yaxis: { title: { text: "y (au)" }, scaleanchor: "x" },
         }}
       />
+      <h3>Animation: the exact orbit</h3>
+      <OrbitScene key={result.metadata.run_id} {...gallery} fewSamples={false} />
+      <p className="note">
+        One period of the exact Kepler orbit (roadmap 4.3), to scale; the integrators are not
+        animated.
+      </p>
     </>
   );
 }

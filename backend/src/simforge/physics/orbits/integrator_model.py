@@ -103,6 +103,9 @@ EPS = float(np.finfo(np.float64).eps)
 IC1_TOL = 1e-10  # plan D9
 L_DRIFT_C = 1e2  # plan Tolerances: 1e2 eps sqrt(n), a random-walk rounding allowance
 IC3_TOL = 1e-12  # plan R2
+# R2 is exact at e = 0; at e <= IC3_MAX_E the residual grows by about e·θ², far below IC3_TOL, so
+# a typed circular state whose e rounds to a few eps is still checked (4.4 review fix).
+IC3_MAX_E = 1e-13
 IC5_TOL = 1e-9  # plan D9, per orbit
 SYMPLECTIC = ("symplectic_euler", "velocity_verlet")
 
@@ -182,8 +185,12 @@ def _ic2(r: study.LongRun) -> ValidationCheck:
 def _ic3(el: Elements, y0: list[float], runs: list[study.LongRun]) -> ValidationCheck:
     euler = [r for r in runs if r.method == "euler" and r.n_completed >= 1]
     label = "Euler's first step on a circular orbit multiplies |q|² by 1 + θ²"
-    if el.e != 0.0 or not euler:
-        why = "the orbit is not exactly circular" if el.e != 0.0 else "no Euler step was kept"
+    if el.e > IC3_MAX_E or not euler:
+        why = (
+            f"the eccentricity is above {IC3_MAX_E:g}"
+            if el.e > IC3_MAX_E
+            else "no Euler step was kept"
+        )
         return ValidationCheck(
             id="IC3",
             label=label,
@@ -191,7 +198,7 @@ def _ic3(el: Elements, y0: list[float], runs: list[study.LongRun]) -> Validation
             threshold=None,
             passed=None,
             kind="informational",
-            note=f"Not applicable: {why} (plan R2 holds for e = 0 with Euler requested).",
+            note=f"Not applicable: {why} (plan R2: a circular orbit, Euler requested).",
         )
     r0sq = y0[0] ** 2 + y0[1] ** 2
     value = 0.0
@@ -326,13 +333,14 @@ def _path(r: study.LongRun) -> PathSeries:
 
 def run_out(r: study.LongRun) -> OrbitIntegratorRun:
     """One run, decimated (plan D8): series at the orbit ends, an energy envelope of at most
-    ENVELOPE_BINS bins over every kept node, the last kept orbit's path, the growth fits."""
+    ENVELOPE_BINS bins over every kept node, the last kept orbit's path, the growth fits on each
+    orbit's largest error (so a symplectic method's swing within an orbit is not read as growth)."""
     ends = np.arange(r.orbits_completed + 1) * r.steps_per_orbit
     orbit = np.arange(r.orbits_completed + 1, dtype=np.float64)
     env = energy_envelope(r.t, r.energy_error, ENVELOPE_BINS)
     growth = []
     for quantity, attr in _GROWTH:
-        g = study.growth_fit(orbit, getattr(r, attr)[ends])
+        g = study.growth_fit(orbit, study.per_orbit_max(getattr(r, attr), r))
         growth.append(
             GrowthFit(quantity=quantity, slope=g.slope, r_squared=g.r_squared, n_points=g.n_points)
         )

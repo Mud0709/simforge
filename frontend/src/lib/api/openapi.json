@@ -3393,7 +3393,7 @@
       },
       "GrowthFit": {
         "additionalProperties": false,
-        "description": "Observed (fitted), not proved: least squares of log\u2081\u2080|error| on log\u2081\u2080 k over the orbit\nends k \u2265 1 where the error is finite and non-zero (plan D6). Null slope: fewer than 3 points.",
+        "description": "Observed (fitted), not proved: least squares of log\u2081\u2080 of each orbit's largest |error| on\nlog\u2081\u2080 k over the orbits k \u2265 1 where it is finite and non-zero (plan D6, fitted on the largest\nerror in each orbit since the 4.4 review). Null slope: fewer than 3 points.",
         "properties": {
           "label": {
             "const": "observed (fitted)",

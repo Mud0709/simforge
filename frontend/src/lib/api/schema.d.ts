@@ -2659,8 +2659,9 @@ export interface components {
     };
     /**
      * GrowthFit
-     * @description Observed (fitted), not proved: least squares of log₁₀|error| on log₁₀ k over the orbit
-     *     ends k ≥ 1 where the error is finite and non-zero (plan D6). Null slope: fewer than 3 points.
+     * @description Observed (fitted), not proved: least squares of log₁₀ of each orbit's largest |error| on
+     *     log₁₀ k over the orbits k ≥ 1 where it is finite and non-zero (plan D6, fitted on the largest
+     *     error in each orbit since the 4.4 review). Null slope: fewer than 3 points.
      */
     GrowthFit: {
       /**

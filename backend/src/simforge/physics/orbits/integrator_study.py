@@ -189,9 +189,20 @@ class Growth:
     n_points: int
 
 
+def per_orbit_max(error: FloatArray, r: LongRun) -> FloatArray:
+    """Entry k (k = 1 … orbits_completed) is the largest |error| over the nodes of orbit k,
+    (k-1)·N_o+1 … k·N_o; entry 0 is |error| at t = 0. A symplectic method's energy error swings
+    within each orbit and can be near its smallest at the orbit end, so the end value alone hides
+    the band (4.4 review fix; plan D6 fitted on orbit ends)."""
+    a = np.abs(np.asarray(error, dtype=np.float64))
+    n, k = r.steps_per_orbit, r.orbits_completed
+    within = a[1 : k * n + 1].reshape(k, n).max(axis=1) if k else np.empty(0)
+    return np.concatenate(([a[0]], within))
+
+
 def growth_fit(orbit: FloatArray, error: FloatArray) -> Growth:
-    """Plan D6, observed only: least squares of log10|error| on log10 k over the orbit ends
-    k >= 1 where the error is finite and non-zero."""
+    """Plan D6, observed only: least squares of log10|error| on log10 k over the orbits
+    k >= 1 where the error is finite and non-zero (the model passes each orbit's largest error)."""
     k = np.asarray(orbit, dtype=np.float64)
     err = np.abs(np.asarray(error, dtype=np.float64))
     keep = (k >= 1.0) & np.isfinite(err) & (err > 0.0)

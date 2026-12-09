@@ -68,7 +68,7 @@ import importlib
 import math
 from collections.abc import Callable
 from decimal import Decimal, localcontext
-from types import ModuleType
+from types import ModuleType, SimpleNamespace
 from typing import Any
 
 import numpy as np
@@ -436,9 +436,8 @@ def test_long_run_energy_behaviour(study: ModuleType) -> None:
     and last-10 maxima equal to 3 digits); RK4 grows from 9.9e-6 (first 10 orbits) to 9.3e-5
     (last 10); Euler escapes near orbit 77 with |dE/E0| ~ 1 at its last kept node.
 
-    NOT TESTED, deliberately: the plan's clause "Verlet's max is at least 1e2 times smaller
-    than RK4's final |dE/E0|" is false on correct steppers (2.69e-3 vs 9.27e-5: RK4, order 4,
-    is smaller over 100 orbits); reported to the caller for a plan decision."""
+    The plan (Acceptance 2, as revised) compares Verlet with Euler, not RK4: RK4, order 4, ends
+    smaller than Verlet's band over 100 orbits (9.3e-5 vs 2.69e-3), so no claim is made for it."""
     el, y0 = periapsis_orbit(0.5)
     n_o = 200
     runs = {m: study.run_long(el, y0, m, n_o, 100) for m in ("euler", "rk4", "velocity_verlet")}
@@ -458,10 +457,9 @@ def test_long_run_energy_behaviour(study: ModuleType) -> None:
 
 # --- Convergence through run_convergence (Acceptance 3; observed) ------------------------
 
-# Per-method windows of the plan's Tolerances, EXCEPT RK4: the plan's {32 ... 256} measures
-# 4.43 with fit_order on this orbit (local orders 4.63, 4.42, 4.25: pre-asymptotic), outside
-# 4 +- 0.25; {128 ... 1024} measures 4.15 (scratch run, the shared rk4_step against
-# two_body.state_at). Reported to the caller for a plan decision. Errors at RK4's finest step
+# Per-method windows of the plan's Tolerances. RK4's is {128 ... 1024} (measured 4.15 with
+# fit_order on this orbit; at {32 ... 256} it is 4.43, pre-asymptotic: local orders 4.63, 4.42,
+# 4.25), as the revised plan records. Errors at RK4's finest step
 # (~1.5e-9 a) stay far above the round-off floor 100 N eps a (~2.3e-11 a at N = 1024).
 WINDOWS = {
     "euler": [1024, 2048, 4096, 8192, 16384],
@@ -550,3 +548,13 @@ def test_planted_states_stop_the_run_before_they_are_kept(
     for name in ("position_error", "energy_error", "angular_momentum_error", "lrl_error"):
         assert len(getattr(r, name)) == 3
         assert np.all(np.isfinite(getattr(r, name)))
+
+
+def test_per_orbit_max_takes_each_orbits_largest_absolute_error(study: ModuleType) -> None:
+    # Hand values: 2 orbits of 3 steps, nodes 0..6, then 2 kept nodes of an unfinished orbit.
+    # Orbit 1 is nodes 1..3, orbit 2 is nodes 4..6; the unfinished nodes 7..8 are ignored.
+    err = np.array([0.5, -1.0, 4.0, 0.25, -3.0, 2.0, 1.0, 99.0, -99.0])
+    run = SimpleNamespace(steps_per_orbit=3, orbits_completed=2)
+    assert study.per_orbit_max(err, run).tolist() == [0.5, 4.0, 3.0]
+    none = SimpleNamespace(steps_per_orbit=3, orbits_completed=0)
+    assert study.per_orbit_max(err[:3], none).tolist() == [0.5]
