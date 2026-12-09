@@ -9,7 +9,7 @@ other branch is warned by the start brief and shown this file from origin/<worki
 # SimForge handoff
 
 ## Next action
-**Review and merge the 4.4 PR** (long-run integrator comparison, from `autopilot/working`; latest
+**Review and merge PR #54, roadmap 4.4** (long-run integrator comparison, from `autopilot/working`; latest
 `main` merged in, full check green). Until it merges the autopilot pings once and pauses (skill
 step 2.5). After the merge the next roadmap step is **4.5 (4b, kinetic-theory gas)**, which starts
 with its plan; see the open decision on disc jams below.
