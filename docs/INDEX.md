@@ -1031,6 +1031,23 @@ is in `CLAUDE.md`).
 - 264-277: Forks for the author (recommended option taken)
 - 278-290: Review record
 
+## `docs/plans/ROADMAP_4_5_PLAN.md` (289 lines)
+- 9-22: Scope
+- 23-51: Before deciding
+- 52-160: Decisions
+- 161-180: Reference formulas (independent of the code)
+- 181-193: Tolerances
+- 194-254: Slices (test-first with `tdd`)
+  - 195-207: Slice 1: the engine (risky: scientific core; `test-writer` with `model: opus`, `builder` with `model: opus`, 1 `reviewer` later)
+  - 208-221: Slice 2: model, statistics, checks (risky: scientific core; `test-writer` with `model: opus`, main session builds, 1 `reviewer` later)
+  - 222-233: Slice 3: API, registry, golden, contract (risky: inputs and limits; `test-writer`, main session builds, `/security-review`)
+  - 234-242: Slice 4: the page (routine; `test-writer`, main session builds)
+  - 243-254: Slice 5: docs, guide, brief (routine: main session)
+- 255-263: Risks
+- 264-266: Not done
+- 267-278: Forks for the author (recommended option taken)
+- 279-289: Review record
+
 ## `docs/plans/TRACK_A_A2_PLAN.md` (522 lines)
 - 15-33: Revision of 2026-12-05 (build)
 - 34-46: Slice status
