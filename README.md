@@ -197,6 +197,13 @@ with the others fixed, and a sweep moves one parameter across a range, showing u
 undefined points as gaps. Closed forms (for example the spectral radius and its best κ) sit beside
 the computed values.
 
+**IB Foundations: market equilibrium and elasticity** (`/foundations/economy/market`, `POST
+/api/v1/foundations/economy/market/simulate`; Track A, IB Economics 2.1-2.3 and 2.5-2.6). Straight-line
+demand and supply: shift either curve, read the equilibrium before and after, set a price to see
+the shortage or surplus, and measure consumer and producer surplus, PED (the IB formula, its
+reverse and the midpoint form), total revenue, YED and PES. Every number is a closed form; the
+equations are a modelling choice, labelled as such.
+
 **Dataset profile** (`/quant/datasets`, the first Quant Research Lab feature). Upload a CSV
 file (UTF-8, at most 2 MiB and 50,000 rows) or use a bundled synthetic sample, and see what
 is actually in it: row and column counts, inferred column types (with the reason for each,
@@ -208,6 +215,12 @@ keeps only the file's SHA-256, its size, the settings (including any missing-val
 typed) and a few counts.
 
 ![Dataset profile workspace: missing values, a histogram, column types and accounting checks](docs/images/quant-lab.png)
+
+**IB Foundations: describing data the IB way** (`/foundations/quant/descriptive`, Track A,
+Maths AA 4.2-4.3). Type a data set and get the mean, median, mode, quartiles, σ, the 1.5 × IQR
+outliers and a box plot, with the IB conventions (medians of halves, σ dividing by n) beside
+the interpolated quartiles and s that spreadsheets use, and the effect of y = a x + b. Values
+are read as the decimals typed and every statistic is exact before it is rounded once.
 
 **Experiment log and replay** (`/experiments`). Every saved run from all three labs, newest
 first and filterable by lab, each with a one-line result written by its model. Open a run to
