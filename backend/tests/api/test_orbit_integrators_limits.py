@@ -14,11 +14,12 @@ gives a 500.
 
 from __future__ import annotations
 
+import contextlib
 import copy
 import json
 import math
 import time
-from collections.abc import Callable
+from collections.abc import Callable, Iterator
 from typing import Any
 
 import pytest
@@ -349,6 +350,29 @@ def test_body_over_the_request_cap_is_refused_before_it_is_read(client: TestClie
 # Time: 799,800 steps at the 6-21 us per step measured in the plan (D8) is 5-17 s; 12 s was
 # measured for this request on the build machine. 25 s guards against a regression, not noise.
 WORST_SECONDS = 25.0
+# The bound is for the server as it runs (no tracing). `pytest --cov` (CI, scripts/check.sh)
+# traces every Python line and measured 28 s for the same request that takes 13 s without it,
+# so coverage is paused while the request is timed; the bound itself is unchanged.
+
+
+@contextlib.contextmanager
+def coverage_paused() -> Iterator[None]:
+    try:
+        import coverage
+    except ImportError:  # pragma: no cover - coverage is a dev dependency
+        yield
+        return
+    cov = coverage.Coverage.current()
+    if cov is None:
+        yield
+        return
+    cov.stop()
+    try:
+        yield
+    finally:
+        cov.start()
+
+
 # Size: 4 runs, each at most 51 orbit ends x 9 series, 200 envelope bins x 4, 200 path points x
 # 2, plus 200 exact-path points x 2: about 6,000 floats of at most ~26 bytes of JSON, 160 kB,
 # plus checks and notes. 2 MB is a ceiling with a wide margin.
@@ -369,9 +393,10 @@ def test_the_worst_valid_request_completes_within_a_generous_time_and_size(
     total = 4 * 50 * (2000 + 1000 + 500 + 499)
     assert total == 799_800 <= TOTAL_CAP
     assert PER_RUN_CAP == 50 * 2000  # the per-run cap exactly
-    start = time.perf_counter()
-    r = client.post(URL, json=body)
-    seconds = time.perf_counter() - start
+    with coverage_paused():
+        start = time.perf_counter()
+        r = client.post(URL, json=body)
+        seconds = time.perf_counter() - start
     assert r.status_code == 200, r.text
     out = strict(r.text)
     size = len(r.content)
