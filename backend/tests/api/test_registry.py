@@ -285,6 +285,32 @@ CASES: list[tuple[str, str, dict[str, Any], bytes | None]] = [
         },
         None,
     ),
+    (  # IB Foundations Q1: an odd-sized set with a tie, an outlier and decimals, transformed
+        # by a negative scale; values used by no other test
+        "quant.foundations.descriptive",
+        "/api/v1/foundations/quant/descriptive/run",
+        {"values": [3.7, -1.2, 3.7, 0.4, 19.5, 2.25, 1.1], "scale": -0.5, "shift": 2.5},
+        None,
+    ),
+    (  # Track A, A1: a market with both curves shifted, a surplus price and an inferior good;
+        # values used by no other test
+        "economy.foundations.market",
+        "/api/v1/foundations/economy/market/simulate",
+        {
+            "demand_intercept": 830.5,
+            "demand_slope": 17.3,
+            "supply_intercept": -61.25,
+            "supply_slope": 41.9,
+            "demand_shift": -47.5,
+            "supply_shift": 23.75,
+            "price_gap": 1.35,
+            "price_change_pct": -7.5,
+            "income": 1730.0,
+            "income_effect": -0.0625,
+            "income_change_pct": 12.5,
+        },
+        None,
+    ),
     (
         "physics.foundations.gravity",
         "/api/v1/foundations/physics/gravity/simulate",

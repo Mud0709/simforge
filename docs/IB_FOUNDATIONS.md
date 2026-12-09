@@ -100,6 +100,9 @@ question, a deeper extension, and links to Track B. Cost is a rough size (S, M o
 ### Economics
 
 #### E1. Market equilibrium lab: demand, supply, shifts, shortages and surpluses (cost S-M)
+- **Status:** built 2026-12-05 with E2 as one model, `economy.foundations.market`, page
+  `/foundations/economy/market` (plan `docs/plans/TRACK_A_A1_PLAN.md`). Named shift buttons
+  are left for the later UI design; shifts are entered as numbers of units.
 - **Syllabus:** Econ 2.1 Demand, 2.2 Supply, 2.3 Competitive market equilibrium (diagrams of
   shifts, shortages and surpluses; consumer, producer and social surplus). HL: calculating
   consumer and producer surplus from a diagram (2.3). **Extension:** explicit linear
@@ -127,6 +130,8 @@ question, a deeper extension, and links to Track B. Cost is a rough size (S, M o
   that E2, E3, E6 and E7 build on (E4 through E3).
 
 #### E2. Elasticity and total revenue (cost S, built on E1)
+- **Status:** built 2026-12-05 inside the E1 model (see E1). YED uses a linear income effect
+  h (units per unit of income), so YED = hY/Q at the examined price.
 - **Syllabus:** Econ 2.5 Elasticities of demand (PED and its relationship with total revenue;
   YED with the Engel-curve diagram; calculations of PED and YED from data; HL: changing PED
   along a straight-line demand curve) and 2.6 Elasticity of supply (PES; calculations from
@@ -491,6 +496,46 @@ x = x₀ sin(ωt + φ) rather than the cosine form below.
   investigations involving simulations and modelling, it must not process data for an assessed
   internal assessment unless the teacher approves, and the IA remains the student's own work.
 
+### Quant (IB Mathematics: analysis and approaches)
+The Quant Research Lab's Foundations modules follow IB Maths AA, statistics and probability
+(Topic 4). **Source limit:** the AA guide was not read directly for these entries; the
+syllabus points and conventions below come from secondary revision notes (see "Sources") and
+are marked "verify" until checked against the author's copy of the guide. Modules live under
+`/foundations/quant` (model ids `quant.foundations.*`).
+
+#### Q1. Describing data the IB way (cost S; built 2026-12-05)
+- **Syllabus (verify):** AA SL 4.2 (box-and-whisker diagrams, outliers as more than
+  1.5 × IQR beyond the quartiles) and 4.3 (mean, median, mode; quartiles; range, IQR,
+  variance and standard deviation; the effect of constant changes on the data).
+- **Objective:** compute and interpret the measures of centre and spread, and see why a GDC
+  and a spreadsheet can disagree: IB quartiles are medians of halves (the median excluded for
+  odd n) and σ divides by n, while data tools interpolate quartiles and report s (n − 1).
+- **Equations:** definitions only; transformation rules `mean(ax + b) = a·mean + b`,
+  `σ(ax + b) = |a|σ`, IQR scales by |a| (with a < 0 the quartiles swap).
+- **Validation:** exact rational arithmetic on the values as written in decimal, rounded once;
+  tests against hand-worked sets, closed forms for 1..n and Python's `statistics` module on
+  exact fractions; per-run float cross-checks and exact transformation identities
+  (`SCIENTIFIC_VALIDATION.md`, `quant.foundations.descriptive`).
+- **Track B link:** a **precursor** to the Quant Lab's exploration (✅ 1.3 profiler, whose
+  type 7 quartiles and s it shows beside the IB ones). Phase 5 is unchanged.
+- **Not covered:** grouped data and frequency tables, cumulative frequency graphs.
+
+#### Q2. Correlation and the regression line (cost M; proposed, not built)
+- **Syllabus (verify):** AA SL 4.4 (scatter diagrams, Pearson's r, the y-on-x regression
+  line, interpolation versus extrapolation); HL adds no new regression content here.
+- **Why later:** overlaps Physics **P11** (least squares, graphing) and Phase 5 OLS with
+  NIST references. Build it after P11 or at the start of Phase 5, sharing the least-squares
+  reference tests; Phase 5 remains unchanged.
+
+#### Q3. Binomial and normal distributions by simulation (cost M; proposed, not built)
+- **Syllabus (verify):** AA SL 4.8-4.9 (binomial distribution, mean and variance; normal
+  distribution and standardisation), with 4.5-4.6 probability as background.
+- **Objective:** watch sampled frequencies converge to the binomial probabilities and the
+  normal curve, with statistical tests labelled as such.
+- **Why later:** needs a seeded Monte Carlo engine with statistical checks, which Physics
+  **P10** (radioactive decay as a random process) also needs; build one after P10 and reuse
+  its engine.
+
 ---
 
 ## Prioritised shortlist
@@ -548,6 +593,9 @@ Next wave: E4, P4, P5, P10, E5, P6. Later: E6, E7, E8, P7, P8, P9, E9.
 
 **Secondary (web search only, used for the cohort question and superseded where they
 conflict with the primary sources):**
+- Maths AA conventions for Q1-Q3 (quartile rules differ between hand methods and GDCs; σ,
+  transformation rules): revision notes at https://www.revisiondojo.com/ib/ib-math-aa/sl-4-3-mean-median-mode-mean-of-grouped-data-standard-deviation-quartiles-iqr/notes
+  (to be checked against the official *Mathematics: analysis and approaches guide*).
 - Extended essay guide, first assessment 2027 (the only "first assessment 2027" IB document
   found): https://ibo.org/globalassets/new-structure/university-admission/pdfs/subject-guides/extended-essay-first-assessment-2027-guide-sbs.pdf
 - IB subject briefs: https://ibo.org/globalassets/new-structure/programmes/dp/pdfs/sl-economics-en.pdf

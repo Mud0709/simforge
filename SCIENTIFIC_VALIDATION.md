@@ -3166,6 +3166,66 @@ Both are **engineering tolerances, not proved bounds**.
 
 ---
 
+## `economy.foundations.market` v1.0.0: market equilibrium and elasticity (IB Foundations, Track A A1)
+
+Core: `backend/src/simforge/foundations/economy/market/core.py` (pure, stdlib, + − × ÷, min and
+max only). Schemas, refusals: `schemas.py`; orchestration, per-run checks: `model.py`; replay
+tolerances: `api/routes/foundations_economy.py`. Plan: `docs/plans/TRACK_A_A1_PLAN.md`. Tests:
+`backend/tests/foundations/economy/{test_market_core,test_market_model}.py`,
+`backend/tests/api/test_foundations_market_api.py`, and the market cases of `test_registry.py`,
+`test_replay.py` and `test_golden_digests.py`. **Proved** = a derivation in the plan, **tested**
+= code against exact rationals or an independent method, **observed** = one machine's run.
+
+### Model
+`Qd = a − bP`, `Qs = c + dP` (b, d > 0), shifts move a or c; quantities are clamped at 0 (the
+curves end at the axes). These are **model identities**: they show the code follows the model,
+not that real markets behave this way (`docs/IB_FOUNDATIONS.md`, "Model identities").
+
+### Proved (plan, "Proofs the tests rely on")
+- `P* = (a − c)/(b + d)`, `Q* = (ad + bc)/(b + d)`; the market clears exactly.
+- From P₀, the IB PED `%ΔQd/%ΔP` equals the point form `−bP₀/Q₀` for any size of change; in
+  reverse it equals `−bP₁/Q₁` (the IB formula depends on direction). Same for PES with `dP₀/Q₀`.
+- `TR₁ − TR₀ = (P₁ − P₀)(a − b(P₀ + P₁))`, so revenue moves with the price exactly when the
+  midpoint |PED| < 1; TR is largest at `a/(2b)` (|PED| = 1), value `a²/(4b)`.
+- With a linear income effect, YED from Y equals `hY/Q`.
+
+### Tested
+- **Exact rationals** (`test_market_core.py`): the core run on `fractions.Fraction` (asserted to
+  stay Fraction) over 2000 random markets: clearing, both PED identities, the reverse form, the
+  revenue factorisation and the midpoint rule, PES, and CS and PS against the integrals of the
+  lines by their antiderivatives (independent of the triangle and trapezium formulas); the TR peak
+  and `TR(peak) − TR(peak + h) = bh²`; comparative-statics signs (demand up raises P* and Q*,
+  supply up lowers P* and raises Q*, both up by k leave P* and raise Q* by exactly k).
+- **Hand-worked examples**: Qd = 1000 − 50P, Qs = −200 + 100P gives P* 8, Q* 600; demand +300
+  gives 10 and 800, CS 6400, PS 3200, PED −0.625 (inelastic, revenue +250), YED 0.375, PES 1.25.
+- **Floats against exact closed forms** (`test_market_model.py`, 300 random runs): P* within
+  16u times its condition number `(|a| + |c|)/|a − c|`, Q* likewise; every per-run check passes.
+- **Independent methods**: SciPy's bounded Brent maximiser finds the revenue peak within 1e-7
+  relative (near a maximum TR changes with the square of the price error, so rounding hides
+  price errors of order √u); SciPy `quad` gives CS and PS within 1e-9 relative (c > 0 case).
+- **Refusals**: zero or tiny percentage changes (< 0.1 %), slopes below 0.001, an income below 1
+  or a demand intercept below 0.001 (both keep every price and income a normal float, so a
+  percentage change never rounds to nothing; found by the step review as a 500 on subnormal
+  inputs), non-finite numbers, no positive equilibrium before or after the shifts, an examined
+  price ≤ 0 or above the choke price.
+  Undefined elasticities (a price at or beyond the choke price, or below supply's start) are
+  returned as null with a reason, not refused.
+
+### Per-run checks
+C1 market clears (|Qd − Qs| at P* within twice the first-order bound `8u(b + d)P* + 4uQ*`,
+u = 2⁻⁵³); C2 the IB PED (and PES) from P₀ equals the slope form, within twice a first-order
+bound that grows as 1/|ΔP| (which is why changes below 0.1 % are refused); C3 the sign of ΔTR
+matches the midpoint rule, informational when ΔTR is within rounding of 0.
+
+### Replay tolerances
+Exact (plan D7): only + − × ÷, min and max on Python floats, in a fixed order, each correctly
+rounded by IEEE 754, so a replay on any CPU gives the same bits.
+
+### Known limitations
+Straight lines only; one good, comparative statics, no adjustment path; surplus as welfare with
+equal weights; with c > 0 the first c units are treated as costless to supply; the off-equilibrium
+quantity traded is the short side.
+
 ## `quant.dataset_profile` v1.0.0: CSV import and descriptive profile
 
 ### What it computes, and what it does not
@@ -3247,6 +3307,63 @@ through the API in-process, with a response of about 9 KB. The end-to-end test u
   they are accurate.
 - Multi-user isolation is not claimed: there is no authentication, and the experiment log
   (when used) is visible to everyone on the deployment. The server stores no dataset.
+
+## `quant.foundations.descriptive` v1.0.0: describing data the IB way (IB Foundations Q1)
+
+Track A module (Maths AA 4.2-4.3, conventions from secondary sources, see
+`docs/IB_FOUNDATIONS.md` Q1), `POST /api/v1/foundations/quant/descriptive/run`, the page
+`/foundations/quant/descriptive`. Code: `backend/src/simforge/foundations/quant/descriptive/
+{statistics,schemas,model}.py`, route `api/routes/foundations_quant.py`.
+
+### What it computes, and how each number is obtained
+- **Exact, then rounded once.** Each value is read as the shortest decimal naming its double
+  (`Fraction(repr(x))`, so 0.1 is one tenth, as typed); the mean, median, modes, both quartile
+  rules, IQRs, σ², s², fences, outliers and whiskers are exact rationals, each rounded once
+  (within u = 2⁻⁵³ relative). σ and s are `sqrt` of the rounded variance: within 1.5u
+  (first order). The outlier decision is an exact comparison, so a value on a fence in decimal
+  arithmetic is not an outlier (a binary reading would flag `0.6` in `0.1 0.1 0.1 0.3 0.3 0.3
+  0.6`).
+- **Conventions:** IB quartiles are medians of the halves, the median excluded for odd n; σ
+  divides by n. The interpolated (type 7) quartiles and s (n − 1) are shown beside them.
+- **Transformation** `y = a x + b` is applied exactly; the statistics of y are recomputed from
+  the new data and also predicted by the rules from the old ones.
+- **Per-run checks** (ids `mean_fsum`, `sigma_two_pass`, `interpolated_quartiles_numpy`,
+  `five_number_order`, `transform_location`, `transform_spread`): QD-C1 an independent `math.fsum` mean, within 6u|x̄| + 2u·mean|x|; QD-C2
+  an independent two-pass float σ, within 10uσ + 4u|x̄| + 2u·max|x|; QD-C3 NumPy's
+  `percentile(method="linear")` against the type 7 quartiles, within 16u·max|x|. Each bound is
+  twice a first-order rounding bound derived in `model.py` (the u terms in |x| cover the gap
+  between a double and the decimal it stands for). QD-C4 min ≤ Q1 ≤ median ≤ Q3 ≤ max for both
+  rules, and QD-C5, QD-C6 the transformation rules (location: a·stat + b, with Q1 and Q3 swapped
+  for a < 0; spread: σ² × a², IQR × |a|) hold **exactly** in rational arithmetic. QD-C4 to C6
+  check the code; the rules themselves are theorems.
+
+### Proved, tested
+- **Proved:** the transformation rules (linearity of the mean; order statistics of a monotone
+  map; σ² scales by a²); exactness of rational arithmetic; one rounding by `int / int` division
+  and `sqrt` (IEEE 754, correctly rounded).
+- **Tested** (`backend/tests/foundations/test_quant_descriptive.py`, 69 tests, written against
+  independent references): sets worked by hand (even and odd n, n = 2 and 3, ties, all equal);
+  closed forms for 1..n (mean (n + 1)/2, σ² = (n² − 1)/12, s² = n(n + 1)/12, IB quartiles
+  k + 1/2 and 3k + 1/2 for n = 4k) up to n = 1000; fences on and one ulp beyond; Python's
+  `statistics` module on exact fractions (median, mean, `pvariance`, `variance`, `quantiles`
+  inclusive, medians of halves) for 28 random sets including ties, a tiny spread around 10¹² and
+  magnitudes 10⁻¹⁰⁰ to 10¹², with σ and s against a 60-digit `decimal` square root of the exact
+  variance (within 2u); the smallest allowed magnitudes (10⁻¹⁰⁰) pass every check; the transformation for five (a, b) pairs against the `statistics`
+  module; a corrupted mean is caught by QD-C1 and QD-C5; every boundary refused (n < 2, n > 1000,
+  |x| > 10¹², nonzero |x|, |a| or |b| below 10⁻¹⁰⁰, |a| > 1000, |b| > 10¹², NaN, ∞); the largest allowed inputs pass every check.
+- **API:** a recorded run and a 422 in the same file; the registry and golden-digest case.
+- **Frontend:** 8 unit tests (`DescriptiveLab.test.tsx`), 2 end-to-end tests
+  (`e2e/foundations-quant.spec.ts`) and a stored-fields case.
+- **Observed** (cloud machine, 2026-12-05): 1,000 values spanning 10⁻¹⁰⁰ to 10¹² take about 0.05 s
+  (exact fractions with large denominators); 1,000 two-decimal values take 0.02 s.
+
+### Limitations
+- Raw values only: no grouped data, frequency tables or cumulative frequency.
+- A nonzero value, a or b below 10⁻¹⁰⁰ in size is refused: subnormal variances would lose
+  the rounding bounds above (and the float cross-checks would underflow with them).
+- Up to 15 significant digits are kept as typed; a value with more digits is read as the
+  shortest decimal naming its double.
+- The IB conventions are taken from secondary revision notes, not the official AA guide.
 
 ## Reproducibility and replay (run record v2, roadmap 1.4)
 

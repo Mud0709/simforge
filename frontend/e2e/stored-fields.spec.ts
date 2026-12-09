@@ -419,6 +419,33 @@ const CASES: [string, string, Record<string, unknown>][] = [
     },
   ],
   [
+    // IB Foundations Q1: the values are stored in the order sent (a list stays a list).
+    "quant.foundations.descriptive (decimals, a tie and an outlier, a < 0)",
+    "/foundations/quant/descriptive/run",
+    { values: [2.6, -0.4, 2.6, 1.15, 18.25, 0.9, 3.3], scale: -1.5, shift: 0.75 },
+  ],
+  [
+    // Track A, A1: the market lab. Values no other test uses: Qd = 640 - 12.5P, Qs = -35 + 27P,
+    // demand -22, supply +15, so P* = (618 + 20)/39.5 = 16.15 > 0 and Q* > 0; a price 2.4 below
+    // it (a shortage) and an inferior good. The stored inputs are the eleven request fields;
+    // the stored summary is the twelve summary fields.
+    "economy.foundations.market (a shortage, an inferior good)",
+    "/foundations/economy/market/simulate",
+    {
+      demand_intercept: 640,
+      demand_slope: 12.5,
+      supply_intercept: -35,
+      supply_slope: 27,
+      demand_shift: -22,
+      supply_shift: 15,
+      price_gap: -2.4,
+      price_change_pct: 6.5,
+      income: 910,
+      income_effect: -0.04,
+      income_change_pct: 15,
+    },
+  ],
+  [
     // IB Foundations P9: a Mars-like circular orbit no preset uses (summary: speed, period,
     // energies, escape speed and the 4.3 engine's eccentricity and period).
     "physics.foundations.gravity (a circular orbit round a Mars-like planet)",

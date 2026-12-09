@@ -7,6 +7,7 @@
 import type {
   AdAsResponse,
   AngleSweepResponse,
+  DescriptiveResponse,
   IntegratorStudyResponse,
   DiscsResponse,
   LineResponse,
@@ -26,6 +27,7 @@ import type {
   SolowResponse,
   TwoBodyResponse,
   FoundationsCollisionsResponse,
+  MarketResponse,
   FoundationsGravityResponse,
   FoundationsShmResponse,
   FoundationsKinematicsResponse,
@@ -807,6 +809,25 @@ export function orbitsTwoBodyTables(r: TwoBodyResponse): Table[] {
   ];
 }
 
+/** Track A, A1: the market diagram's curves (exact closed forms on a price grid). */
+export function marketTables(r: MarketResponse): Table[] {
+  const { diagram: g, units: u } = r;
+  return [
+    {
+      name: "curves",
+      label: "demand, supply and revenue curves (exact: straight lines on a price grid)",
+      columns: [
+        col("price", g.price, u, "price"),
+        col("demand_before", g.demand_before, u, "quantity"),
+        col("supply_before", g.supply_before, u, "quantity"),
+        col("demand_after", g.demand_after, u, "quantity"),
+        col("supply_after", g.supply_after, u, "quantity"),
+        col("revenue_after", g.revenue_after, u, "revenue"),
+      ],
+    },
+  ];
+}
+
 /** Per-column statistics only. Never the file's rows: no preview, examples or top values. */
 export function profileTables(r: ProfileResponse): Table[] {
   const cs = r.columns;
@@ -850,6 +871,44 @@ export function profileTables(r: ProfileResponse): Table[] {
   ];
 }
 
+/** IB Foundations Q1: the data (as sent and sorted) and every statistic under both conventions. */
+export function descriptiveTables(r: DescriptiveResponse): Table[] {
+  const stats: [string, Cell, Cell][] = [
+    ["n", r.n, r.n],
+    ["mean", r.mean, r.mean],
+    ["median", r.median, r.median],
+    ["q1", r.ib.q1, r.interpolated.q1],
+    ["q3", r.ib.q3, r.interpolated.q3],
+    ["iqr", r.ib.iqr, r.interpolated.iqr],
+    ["variance", r.ib.variance, r.interpolated.variance],
+    ["standard_deviation", r.ib.standard_deviation, r.interpolated.standard_deviation],
+    ["min", r.min, r.min],
+    ["max", r.max, r.max],
+    ["range", r.range, r.range],
+    ["lower_fence", r.ib.lower_fence, null],
+    ["upper_fence", r.ib.upper_fence, null],
+  ];
+  return [
+    {
+      name: "data",
+      label: "data",
+      columns: [
+        { name: "value_as_sent", values: r.values },
+        { name: "value_sorted", values: r.sorted_values },
+      ],
+    },
+    {
+      name: "statistics",
+      label: "statistics",
+      columns: [
+        { name: "statistic", values: stats.map((s) => s[0]) },
+        { name: "ib_convention", values: stats.map((s) => s[1]) },
+        { name: "interpolated_and_sample", values: stats.map((s) => s[2]) },
+      ],
+    },
+  ];
+}
+
 export type ExportableResponse =
   | ProjectileResponse
   | QuadraticDragResponse
@@ -863,6 +922,7 @@ export type ExportableResponse =
   | DiscsResponse
   | TwoBodyResponse
   | FoundationsCollisionsResponse
+  | MarketResponse
   | FoundationsGravityResponse
   | FoundationsShmResponse
   | FoundationsKinematicsResponse
@@ -874,7 +934,8 @@ export type ExportableResponse =
   | SchoolsResponse
   | MonteCarloResponse
   | SensitivityResponse
-  | ProfileResponse;
+  | ProfileResponse
+  | DescriptiveResponse;
 
 /** The CSV tables for any model's response, chosen by its model id ([] if unknown). */
 export function exportTables(response: ExportableResponse): Table[] {
@@ -925,8 +986,12 @@ export function exportTables(response: ExportableResponse): Table[] {
       return monteCarloTables(response as MonteCarloResponse);
     case "economy.nk3.sensitivity":
       return sensitivityTables(response as SensitivityResponse);
+    case "economy.foundations.market":
+      return marketTables(response as MarketResponse);
     case "quant.dataset_profile":
       return profileTables(response as ProfileResponse);
+    case "quant.foundations.descriptive":
+      return descriptiveTables(response as DescriptiveResponse);
     default:
       return [];
   }

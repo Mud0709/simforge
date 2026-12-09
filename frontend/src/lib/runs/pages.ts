@@ -28,7 +28,9 @@ const PAGES: Record<string, string> = {
   "economy.nk3.schools": "/economy/nk3",
   "economy.nk3.monte_carlo": "/economy/nk3",
   "economy.nk3.sensitivity": "/economy/nk3",
+  "economy.foundations.market": "/foundations/economy/market",
   "quant.dataset_profile": "/quant/datasets",
+  "quant.foundations.descriptive": "/foundations/quant/descriptive",
 };
 
 /** Link that reopens a run on its page, or null for a model SimForge no longer has. */
