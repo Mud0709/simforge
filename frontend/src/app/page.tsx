@@ -36,6 +36,14 @@ const MODULES: readonly LabCard[] = [
       "state, with energy and angular momentum checked on every run.",
   },
   {
+    name: "IB Foundations",
+    href: "/foundations",
+    status: "IB Physics momentum and collisions available",
+    description:
+      "Simpler simulations matched to the IB Diploma syllabus, kept apart from the main labs, " +
+      "each marking what the guide requires and what goes beyond it.",
+  },
+  {
     name: "Economy Lab",
     href: "/economy/solow",
     status: "Solow growth model available",
