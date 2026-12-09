@@ -5,7 +5,7 @@ edit it too: set `stop:` to `none` to clear a stop, or add a line starting `Answ
 item in "Open decisions" of `docs/HANDOFF.md`. On/off is not here: it is the scheduled task's
 enabled flag only (skill step 6).
 
-stop: waiting-review (4.4 PR open, 2026-12-09; the other values, set by a tick: `blocked`, `waiting-review`). The 4.3 stop cleared
+stop: none (the other values, set by a tick: `blocked`, `waiting-review`). The 4.3 stop cleared
   on 2026-12-05 when the author merged PR #47; a project thread drafted the 4.3 learning-log entry
   (PR #47) on this branch the same day, so the next unit is the 4.4 plan.
 scheduled task: SimForge autopilot (fresh session), id trig_01LWbTdfvYfXswNkcewkKTUU (a fresh
