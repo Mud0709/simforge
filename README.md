@@ -93,6 +93,16 @@ paths about their centre of mass, the separation, the kinetic and potential ener
 velocity (flat: Kepler's second law), an animation and checks of energy, angular momentum, the
 Laplace-Runge-Lenz vector and Kepler's equation.
 
+**IB Foundations: momentum and collisions** (`/foundations/physics/collisions`,
+`POST /api/v1/foundations/physics/collisions/simulate`). The first module of the IB-aligned
+Foundations area (`/foundations`), kept apart from the main labs. Two bodies collide on a line
+(elastic, inelastic or perfectly inelastic, through the coefficient of restitution, an
+extension), push apart in an explosion, or collide in a plane (HL: v₁ given, v₂ from momentum in
+each component). The page shows momentum and kinetic-energy bars before and after, a force-time
+graph whose area is the impulse, the 1-D animation or the 2-D momentum vectors, marks each result
+as IB syllabus, extension or modelling choice, and checks momentum, Newton's third law, the energy
+bookkeeping and agreement with the 4.1 collision engine.
+
 **Simulated resonance curve** (the "Simulated resonance curve" panel on `/physics/oscillator`,
 `POST /api/v1/physics/oscillator/resonance-sweep`). Drive a damped spring at each frequency in a
 range, wait out the transient, and read the steady amplitude and phase lag with a lock-in; the
@@ -198,6 +208,12 @@ keeps only the file's SHA-256, its size, the settings (including any missing-val
 typed) and a few counts.
 
 ![Dataset profile workspace: missing values, a histogram, column types and accounting checks](docs/images/quant-lab.png)
+
+**IB Foundations: describing data the IB way** (`/foundations/quant/descriptive`, Track A,
+Maths AA 4.2-4.3). Type a data set and get the mean, median, mode, quartiles, σ, the 1.5 × IQR
+outliers and a box plot, with the IB conventions (medians of halves, σ dividing by n) beside
+the interpolated quartiles and s that spreadsheets use, and the effect of y = a x + b. Values
+are read as the decimals typed and every statistic is exact before it is rounded once.
 
 **Experiment log and replay** (`/experiments`). Every saved run from all three labs, newest
 first and filterable by lab, each with a one-line result written by its model. Open a run to

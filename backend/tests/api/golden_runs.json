@@ -1145,6 +1145,73 @@
  },
  {
   "environment": {
+   "cpu": "Intel(R) Xeon(R) Processor @ 2.30GHz",
+   "numpy_version": "2.5.4",
+   "platform": "linux-x86_64",
+   "scipy_version": "1.18.1"
+  },
+  "inputs": {
+   "contact_time": 0.05,
+   "setup": {
+    "e": 0.35,
+    "kind": "collision_1d",
+    "m1": 0.7,
+    "m2": 2.9,
+    "u1": 3.3,
+    "u2": -1.9
+   }
+  },
+  "model_id": "physics.foundations.collisions",
+  "model_version": "1.0.0",
+  "output_digest": "0a8c1102c0811469e4f73dbf5d72eefc270ef3fee1281890dd84fd07739390e5",
+  "summary": {
+   "impulse_magnitude": 3.958499999999999,
+   "ke_after": 2.356135,
+   "ke_before": 9.046,
+   "ke_change": -6.689864999999998,
+   "kind": "collision_1d",
+   "outcome": "inelastic",
+   "v1x": -2.355,
+   "v1y": 0.0,
+   "v2x": -0.5350000000000003,
+   "v2y": 0.0
+  }
+ },
+ {
+  "environment": {
+   "cpu": "Intel(R) Xeon(R) Processor @ 2.10GHz",
+   "numpy_version": "2.5.4",
+   "platform": "linux-x86_64",
+   "scipy_version": "1.18.1"
+  },
+  "inputs": {
+   "scale": -0.5,
+   "shift": 2.5,
+   "values": [
+    3.7,
+    -1.2,
+    3.7,
+    0.4,
+    19.5,
+    2.25,
+    1.1
+   ]
+  },
+  "model_id": "quant.foundations.descriptive",
+  "model_version": "1.0.0",
+  "output_digest": "3c320372f99aa652859dc68b1e4dc044a4efb59fa2eec544d3d7c594e79dcf4c",
+  "summary": {
+   "ib_q1": 0.4,
+   "ib_q3": 3.7,
+   "ib_standard_deviation": 6.454258205215518,
+   "mean": 4.207142857142857,
+   "median": 2.25,
+   "n": 7,
+   "outliers": 1
+  }
+ },
+ {
+  "environment": {
    "cpu": "Intel(R) Xeon(R) Processor @ 2.10GHz",
    "numpy_version": "2.5.4",
    "platform": "linux-x86_64",

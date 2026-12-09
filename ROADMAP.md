@@ -178,15 +178,17 @@ author supplied; the author confirmed the Economics edition for their course. Ve
 Physics themes, subtopic titles, SL/HL markers, A.1-A.5 and the skills, and Economics Units
 1-4. Detailed Physics B-E content is marked "verify" and is re-checked before a module is
 built. Full catalogue, syllabus mapping and sources: `docs/IB_FOUNDATIONS.md` (status:
-recorded plan, nothing built yet).
+recorded plan; built modules are marked ✅ below).
 
 | Step | Module | Possible interleaving point (optional, non-blocking) |
 |---|---|---|
 | A1 | Market equilibrium and elasticity (Econ 2.1-2.3, 2.5-2.6) ✅ built 2026-12-05 (`economy.foundations.market`, `/foundations/economy/market`) | built alongside Phase 4, on its own branch; no Track B step waited for it |
-| A2 | Momentum, impulse and collisions (Physics A.2-A.3; 1-D SL, 2-D HL) | after 1.3, if practical (passed without building it; still available between later steps) |
+| A2 ✅ | Momentum, impulse and collisions (Physics A.2-A.3; 1-D SL, 2-D HL), plus the `/foundations` index | built after 4.3 (2026-12-05), in the separate `/foundations` area; Track B order unchanged |
 | A3 | Taxes, subsidies and price controls (Econ 2.7) | after 1.4, if practical |
 | A4 | Kinematics graphs and forces on a slope (Physics A.1-A.2) | after 1.5, if practical |
 | A5 | Measurement uncertainty and graphing (Physics Tool 3) | after 1.6, if practical |
+| Q1 | Describing data the IB way (Maths AA 4.2-4.3): IB quartiles and σ beside the interpolated ones, outliers, box plots, y = a x + b ✅ | built after 4.3, alongside Track B |
+| Q2-Q3 | Correlation and regression (after P11 or at Phase 5); binomial and normal distributions by simulation (after P10) | between later Track B steps, if practical |
 | Later | Externalities, energy, SHM, radioactive decay, AD-AS explorer, waves, then the rest of the catalogue | between later Track B steps, if practical |
 
 **Track B is the primary sequence and progresses independently.** The interleaving points are

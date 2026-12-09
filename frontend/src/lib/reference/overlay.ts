@@ -223,6 +223,8 @@ export function referenceSeries(r: ModelResponse): ChartSeries {
   // the shifts as the baseline, and a reference run's curves would add a third pair of lines.
   // No overlay for the two-body orbits (4.3): the run is itself the exact solution of the
   // model (Kepler's equation solved at each sample), so there is nothing to compare it with.
+  // No overlay for the IB Foundations collisions (Track A2): each run is one exact collision,
+  // compared with a reference run in the table, not as curves.
   // No overlay for the impulse responses, the schools, the Monte Carlo or the sensitivity study (3.4-3.7: panels beside the
   // Workspace, which has no reference run), the dataset profile (compared in a table) or the resonance sweep (plan D13,
   // decision 17: its panel sits beside the Workspace, which has no reference run).

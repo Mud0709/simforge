@@ -1913,6 +1913,74 @@ Two point masses on a bound orbit (e ≤ 0.99) in a plane, `POST
   machines. ω is not stored (meaningless for a circular orbit).
 - The check allowances are engineering constants, not derived bounds.
 
+## `physics.foundations.collisions` v1.0.0: IB Foundations P3, momentum and collisions (Track A2)
+
+Two bodies collide or push apart (IB Physics A.2, 1-D SL, 2-D HL), `POST
+/api/v1/foundations/physics/collisions/simulate`, the page `/foundations/physics/collisions`. Code:
+`backend/src/simforge/foundations/physics/collisions/{core,schemas,model}.py`, route
+`api/routes/foundations_physics.py`. Plan and decisions D4-D16: `docs/plans/TRACK_A_A2_PLAN.md`.
+These are **model identities**, not claims about real collisions (`IB_FOUNDATIONS.md`).
+
+### What it computes, and how each number is obtained
+- **1-D collision:** v₁ = V − e·m₂(u₁ − u₂)/(m₁ + m₂), v₂ = V + e·m₁(u₁ − u₂)/(m₁ + m₂) with
+  V the centre-of-mass velocity (e = 0, perfectly inelastic, is momentum alone, syllabus; general
+  e is an **extension**). Kinetic energy lost from the closed form ½μ(1 − e²)(u₁ − u₂)², with no
+  cancellation near e = 1. u₁ > u₂ is required (the bodies must meet).
+- **1-D explosion:** two parts at a common u, v₁ given (v₁ ≤ u), v₂ from momentum; the energy
+  released is ½m₁(v₁ − u)² + ½m₂(v₂ − u)², a sum of squares, so never negative (proved, D8).
+- **2-D (HL):** u₁, u₂ and v₁ given, v₂ from momentum in each component; the kinetic-energy change
+  (by difference) classifies the collision: elastic within the rounding allowance, inelastic,
+  perfectly inelastic (v₁ = v₂), or "energy gained" (flagged: needs a stored energy source).
+- **Force-time graph:** a half-sine pulse of area J over the contact time Δt, beside the average
+  force J/Δt; the peak is π/2 times the average. The **shape is a modelling choice**; only the area
+  and the average come from the syllabus.
+- **Per-run checks** (a ratio of the measured error to C·ε·scale, C = 16, an engineering bound,
+  pass at or below 1): FC-MOMENTUM (each component, scale Σm(|u| + |v|)); FC-THIRD-LAW (J₁ + J₂ = 0);
+  FC-RESTITUTION (1-D collision, scale max|v|); FC-ENERGY (closed form against the difference of
+  the totals, scale KE before + after); FC-ENGINE (1-D collision: the roadmap 4.1 event-driven
+  engine, a separate code path, gives the same v₁ and v₂); FC-PULSE (the trapezoid sum of the
+  pulse equals J·(h/2)cot(h/2), h = π/200, exactly in real arithmetic, since
+  Σₖ sin(kh) = cot(h/2)); FC-ENERGY-2D (informational).
+- **Output cap** (D15, chosen, not physics): any final velocity component above 1000 m/s is refused
+  with a 422 naming it. A 1-D collision never reaches it: |v| ≤ 3·max|u| ≤ 300 m/s (proved: the
+  coefficients of u₁ and u₂ in each formula sum in absolute value to at most 3).
+
+### Proved, tested, observed
+- **Proved:** the identities below follow from the definitions (momentum conservation and
+  Newton's restitution law); the explosion energy is a sum of squares; the pulse's trapezoid sum.
+- **Tested exactly** (`tests/foundations/physics/test_collisions_core.py`, 364 tests): every core function runs on `fractions.Fraction`, so on a grid of masses, velocities and
+  e ∈ {0, ¼, ½, 1} these hold **with no tolerance**: momentum conserved; v₂ − v₁ = e(u₁ − u₂); the
+  loss equals ½μ(1 − e²)(u₁ − u₂)² worked out independently; impulses equal and opposite; the
+  textbook form [(m₁ − e·m₂)u₁ + (1 + e)m₂u₂]/(m₁ + m₂); frame independence (adding w to every
+  velocity adds w to the outcome and leaves the loss unchanged); explosion momentum and energy
+  (two closed forms); 2-D momentum per component and rotation by a right angle. Hand-worked
+  examples: (1, 1), e = 1, (2, 0) → (0, 2); (1, 3), e = 1, (4, 0) → (−2, 2) with impulses −6 and +6
+  N s; (2, 3), e = 0, (5, 0) → (2, 2); explosion (1, 3) from rest, v₁ = −3 → v₂ = 1, 6 J; 2-D equal
+  masses (4, 0) → (2, 2) and (2, −2), 8 J before and after, at 90°.
+- **Tested in floats** (`test_collisions_model.py`, 305 tests): on a corner grid (masses 0.01, 1 and 1000 kg,
+  so mass ratios up to 10⁵ both ways; velocities ±100 m/s; e = 0, 0.3, 1) every check passes, the
+  outcome is within 16ε·max|u| of the exact Fraction answer, and |v| ≤ 3·max|u|; explosions from
+  rest and moving (refused above the cap); 2-D classification; a planted mutant (u₁ and u₂ swapped
+  in v₂'s formula) fails a check; the pulse's Simpson area equals J within 10⁻⁸; the 1-D frames
+  meet at x = 0 at t = 0 and never cross. API (`tests/api/test_foundations_collisions_api.py`, 18 tests):
+  422s for NaN, ±Infinity, each bound, bodies that never meet, v₁ > u, an unknown kind or field, and
+  an output above the cap; the hand-worked examples over HTTP; a saved run replays identically.
+- **Observed** (2026-12-05, this cloud CPU, the 1-D corner grid): the largest check ratios are
+  FC-MOMENTUM 0.03, FC-THIRD-LAW 0.03, FC-RESTITUTION 0.05, FC-ENERGY 0.07, FC-PULSE 0.10 and
+  FC-ENGINE 0.10, so C = 16 has a margin of about 10. The test holds them at or below 0.5.
+
+### Limitations
+- The 2-D case takes v₁ as an input (the IB HL question shape, D9); smooth discs with a contact
+  angle are the Phase 4 model (`physics.collisions.discs`), not this one.
+- The pulse shape is illustrative; real contact forces depend on the materials.
+- In 2-D nothing checks that the bodies actually meet (v₁ is an input); equal velocities, even
+  zero, are classified "perfectly inelastic". A change of kinetic energy below 0.1% gets a note
+  that rounded inputs may hide an elastic collision.
+- The syllabus lines relied on (A.2: momentum, impulse J = FΔt, elastic and inelastic collisions,
+  explosions and their energy; 1-D quantitative for SL and 2-D for HL; simultaneous momentum and
+  energy equations not required) were re-checked on 2026-12-05 against the author's copy of the
+  Physics guide (first assessment 2025).
+
 ## `economy.solow` v1.0.0: Solow growth model in discrete time
 
 Engine: `backend/src/simforge/economy/solow/simulation.py` (pure). Orchestration and per-run
@@ -3062,6 +3130,63 @@ through the API in-process, with a response of about 9 KB. The end-to-end test u
   they are accurate.
 - Multi-user isolation is not claimed: there is no authentication, and the experiment log
   (when used) is visible to everyone on the deployment. The server stores no dataset.
+
+## `quant.foundations.descriptive` v1.0.0: describing data the IB way (IB Foundations Q1)
+
+Track A module (Maths AA 4.2-4.3, conventions from secondary sources, see
+`docs/IB_FOUNDATIONS.md` Q1), `POST /api/v1/foundations/quant/descriptive/run`, the page
+`/foundations/quant/descriptive`. Code: `backend/src/simforge/foundations/quant/descriptive/
+{statistics,schemas,model}.py`, route `api/routes/foundations_quant.py`.
+
+### What it computes, and how each number is obtained
+- **Exact, then rounded once.** Each value is read as the shortest decimal naming its double
+  (`Fraction(repr(x))`, so 0.1 is one tenth, as typed); the mean, median, modes, both quartile
+  rules, IQRs, σ², s², fences, outliers and whiskers are exact rationals, each rounded once
+  (within u = 2⁻⁵³ relative). σ and s are `sqrt` of the rounded variance: within 1.5u
+  (first order). The outlier decision is an exact comparison, so a value on a fence in decimal
+  arithmetic is not an outlier (a binary reading would flag `0.6` in `0.1 0.1 0.1 0.3 0.3 0.3
+  0.6`).
+- **Conventions:** IB quartiles are medians of the halves, the median excluded for odd n; σ
+  divides by n. The interpolated (type 7) quartiles and s (n − 1) are shown beside them.
+- **Transformation** `y = a x + b` is applied exactly; the statistics of y are recomputed from
+  the new data and also predicted by the rules from the old ones.
+- **Per-run checks** (ids `mean_fsum`, `sigma_two_pass`, `interpolated_quartiles_numpy`,
+  `five_number_order`, `transform_location`, `transform_spread`): QD-C1 an independent `math.fsum` mean, within 6u|x̄| + 2u·mean|x|; QD-C2
+  an independent two-pass float σ, within 10uσ + 4u|x̄| + 2u·max|x|; QD-C3 NumPy's
+  `percentile(method="linear")` against the type 7 quartiles, within 16u·max|x|. Each bound is
+  twice a first-order rounding bound derived in `model.py` (the u terms in |x| cover the gap
+  between a double and the decimal it stands for). QD-C4 min ≤ Q1 ≤ median ≤ Q3 ≤ max for both
+  rules, and QD-C5, QD-C6 the transformation rules (location: a·stat + b, with Q1 and Q3 swapped
+  for a < 0; spread: σ² × a², IQR × |a|) hold **exactly** in rational arithmetic. QD-C4 to C6
+  check the code; the rules themselves are theorems.
+
+### Proved, tested
+- **Proved:** the transformation rules (linearity of the mean; order statistics of a monotone
+  map; σ² scales by a²); exactness of rational arithmetic; one rounding by `int / int` division
+  and `sqrt` (IEEE 754, correctly rounded).
+- **Tested** (`backend/tests/foundations/test_quant_descriptive.py`, 69 tests, written against
+  independent references): sets worked by hand (even and odd n, n = 2 and 3, ties, all equal);
+  closed forms for 1..n (mean (n + 1)/2, σ² = (n² − 1)/12, s² = n(n + 1)/12, IB quartiles
+  k + 1/2 and 3k + 1/2 for n = 4k) up to n = 1000; fences on and one ulp beyond; Python's
+  `statistics` module on exact fractions (median, mean, `pvariance`, `variance`, `quantiles`
+  inclusive, medians of halves) for 28 random sets including ties, a tiny spread around 10¹² and
+  magnitudes 10⁻¹⁰⁰ to 10¹², with σ and s against a 60-digit `decimal` square root of the exact
+  variance (within 2u); the smallest allowed magnitudes (10⁻¹⁰⁰) pass every check; the transformation for five (a, b) pairs against the `statistics`
+  module; a corrupted mean is caught by QD-C1 and QD-C5; every boundary refused (n < 2, n > 1000,
+  |x| > 10¹², nonzero |x|, |a| or |b| below 10⁻¹⁰⁰, |a| > 1000, |b| > 10¹², NaN, ∞); the largest allowed inputs pass every check.
+- **API:** a recorded run and a 422 in the same file; the registry and golden-digest case.
+- **Frontend:** 8 unit tests (`DescriptiveLab.test.tsx`), 2 end-to-end tests
+  (`e2e/foundations-quant.spec.ts`) and a stored-fields case.
+- **Observed** (cloud machine, 2026-12-05): 1,000 values spanning 10⁻¹⁰⁰ to 10¹² take about 0.05 s
+  (exact fractions with large denominators); 1,000 two-decimal values take 0.02 s.
+
+### Limitations
+- Raw values only: no grouped data, frequency tables or cumulative frequency.
+- A nonzero value, a or b below 10⁻¹⁰⁰ in size is refused: subnormal variances would lose
+  the rounding bounds above (and the float cross-checks would underflow with them).
+- Up to 15 significant digits are kept as typed; a value with more digits is read as the
+  shortest decimal naming its double.
+- The IB conventions are taken from secondary revision notes, not the official AA guide.
 
 ## Reproducibility and replay (run record v2, roadmap 1.4)
 

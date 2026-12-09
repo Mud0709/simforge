@@ -1,9 +1,11 @@
 import type {
   AdAsResponse,
+  DescriptiveResponse,
   AngleSweepResponse,
   ImpulseResponse,
   IntegratorStudyResponse,
   DiscsResponse,
+  FoundationsCollisionsResponse,
   LineResponse,
   MarketResponse,
   ModelResponse,
@@ -36,6 +38,7 @@ export interface ResponseOf {
   "physics.collisions.line": LineResponse;
   "physics.collisions.discs": DiscsResponse;
   "physics.orbits.two_body": TwoBodyResponse;
+  "physics.foundations.collisions": FoundationsCollisionsResponse;
   "economy.solow": SolowResponse;
   "economy.multiplier": MultiplierResponse;
   "economy.ad_as": AdAsResponse;
@@ -46,6 +49,7 @@ export interface ResponseOf {
   "economy.nk3.sensitivity": SensitivityResponse;
   "economy.foundations.market": MarketResponse;
   "quant.dataset_profile": ProfileResponse;
+  "quant.foundations.descriptive": DescriptiveResponse;
 }
 
 export type ModelId = keyof ResponseOf;

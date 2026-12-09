@@ -269,6 +269,29 @@ CASES: list[tuple[str, str, dict[str, Any], bytes | None]] = [
         },
         None,
     ),
+    (
+        "physics.foundations.collisions",
+        "/api/v1/foundations/physics/collisions/simulate",
+        {
+            "setup": {
+                "kind": "collision_1d",
+                "m1": 0.7,
+                "m2": 2.9,
+                "u1": 3.3,
+                "u2": -1.9,
+                "e": 0.35,
+            },
+            "contact_time": 0.05,
+        },
+        None,
+    ),
+    (  # IB Foundations Q1: an odd-sized set with a tie, an outlier and decimals, transformed
+        # by a negative scale; values used by no other test
+        "quant.foundations.descriptive",
+        "/api/v1/foundations/quant/descriptive/run",
+        {"values": [3.7, -1.2, 3.7, 0.4, 19.5, 2.25, 1.1], "scale": -0.5, "shift": 2.5},
+        None,
+    ),
     (  # Track A, A1: a market with both curves shifted, a surplus price and an inferior good;
         # values used by no other test
         "economy.foundations.market",

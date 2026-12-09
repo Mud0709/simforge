@@ -15,6 +15,8 @@ const PAGES: Record<string, string> = {
   // Discs in a box are the second view of the same page (4.2, plan D11).
   "physics.collisions.discs": "/physics/collisions",
   "physics.orbits.two_body": "/physics/orbits",
+  // IB Foundations (Track A) live in their own area, apart from the main labs.
+  "physics.foundations.collisions": "/foundations/physics/collisions",
   "economy.solow": "/economy/solow",
   "economy.multiplier": "/economy/multiplier",
   "economy.ad_as": "/economy/ad-as",
@@ -25,6 +27,7 @@ const PAGES: Record<string, string> = {
   "economy.nk3.sensitivity": "/economy/nk3",
   "economy.foundations.market": "/foundations/economy/market",
   "quant.dataset_profile": "/quant/datasets",
+  "quant.foundations.descriptive": "/foundations/quant/descriptive",
 };
 
 /** Link that reopens a run on its page, or null for a model SimForge no longer has. */

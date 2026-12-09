@@ -813,6 +813,25 @@ v1.0.0 in `physics/orbits/` (`kepler.py`, `two_body.py`, `schemas.py`, `model.py
   absolute scale (a for positions, √(μ/a) for velocities, 10⁻⁹ for e), and ω is not stored.
 - **No work budget:** the work is at most `n_samples` Kepler solves of at most 64 iterations each.
 
+### 34. IB Foundations live in their own area, on the same studio core (Track A)
+Track A modules (`docs/IB_FOUNDATIONS.md`) are kept apart from the main labs, for a later UI of
+their own, but use everything the labs use: strict schemas, `ModelEntry` and `execute`, the
+registry, the experiment log, replay and the 1.6 wiring.
+
+- **Layout, for all three labs:** backend packages `simforge/foundations/<lab>/<module>/`, route
+  modules `api/routes/foundations_<lab>.py` under `/api/v1/foundations/<lab>/`, pages under
+  `/foundations/<lab>/`, an index at `/foundations` and one "IB Foundations" nav link.
+- **Model ids keep the lab prefix,** `<lab>.foundations.<module>` (e.g.
+  `physics.foundations.collisions`), because the experiment log's lab filter keeps ids starting
+  with `<lab>.`; a Foundations run therefore appears in its lab's log.
+- **Reuse is one-way and same-lab:** a Foundations module may call a main-lab engine of its own
+  lab (P3 cross-checks every 1-D collision with the 4.1 line engine), never the reverse, so no
+  Track B step depends on Track A.
+- **P3 momentum and collisions** (plan `docs/plans/TRACK_A_A2_PLAN.md`, revised 2026-12-05): one
+  model, a request whose `setup` is told apart by `kind` (`collision_1d`, `explosion_1d`,
+  `collision_2d`); the core is small pure functions that run on `Fraction`, so its identities are
+  tested exactly; the page reuses the 4.1 `CollisionScene` for the 1-D animation.
+
 ## API endpoints
 
 | Method | Path | Purpose |
@@ -854,6 +873,8 @@ v1.0.0 in `physics/orbits/` (`kepler.py`, `two_body.py`, `schemas.py`, `model.py
 | POST | `/api/v1/economy/nk3/monte-carlo/simulate` | Monte Carlo of `economy.nk3` under 1-4 random AR(1) shocks with a recorded seed: per-period mean, sd and quantiles of x, π̃, r̃, ũ beside the exact sd and 90 % band, pointwise coverage, five sample paths, the final-period summary and three statistical checks |
 | GET | `/api/v1/economy/nk3/sensitivity/info` | Model metadata |
 | POST | `/api/v1/economy/nk3/sensitivity/simulate` | Sensitivity of one outcome of `economy.nk3` (spectral radius, half-life, sacrifice ratio, cumulative output or unemployment, long-run inflation) for one library shock: a ±δ one-at-a-time tornado over the five parameters and a sweep of one parameter with gaps, refined extremes, closed forms where they exist, and three per-run checks |
+| GET | `/api/v1/foundations/physics/collisions/info`, `.../presets` | IB Foundations P3: model metadata and presets |
+| POST | `/api/v1/foundations/physics/collisions/simulate` | IB Foundations P3: a 1-D collision (with e), a 1-D explosion, or a 2-D collision from a given v₁; momentum, energy, impulse, force pulse, 1-D frames and per-run checks |
 | GET | `/api/v1/quant/datasets/samples` | Bundled synthetic datasets |
 | POST | `/api/v1/quant/datasets/profile` | Profile an uploaded CSV (base64) or a bundled sample |
 | GET | `/api/v1/experiments`, `/api/v1/experiments/{run_id}` | Experiment log |
