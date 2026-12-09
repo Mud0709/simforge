@@ -5,7 +5,7 @@ edit it too: set `stop:` to `none` to clear a stop, or add a line starting `Answ
 item in "Open decisions" of `docs/HANDOFF.md`. On/off is not here: it is the scheduled task's
 enabled flag only (skill step 6).
 
-stop: none (the other values, set by a tick: `blocked`, `waiting-review`). The 4.3 stop cleared
+stop: waiting-review (4.4 PR open, 2026-12-09; the other values, set by a tick: `blocked`, `waiting-review`). The 4.3 stop cleared
   on 2026-12-05 when the author merged PR #47; a project thread drafted the 4.3 learning-log entry
   (PR #47) on this branch the same day, so the next unit is the 4.4 plan.
 scheduled task: SimForge autopilot (fresh session), id trig_01LWbTdfvYfXswNkcewkKTUU (a fresh
@@ -63,12 +63,11 @@ For scale: on 2026-10-24 a short reply in this session moved the 7-day window by
   reviewed, whole-step review); usage, subagents by agent and rungs unknown (no usage readings).
 
 ## Current unit
-Roadmap 4.4 (long-run integrator comparison), Phase 4: plan reviewed (`docs/plans/ROADMAP_4_4_PLAN.md`).
-Slice 1 built and green (risky: review pending, one fresh `reviewer` in the review-and-fix tick).
-Slice 2 (API, registry, golden run, contract) built by hand in a project thread on 2026-12-09
-13:10-13:40 UTC, Acceptance green, `/security-review` done (no findings), so it needs no further
-security review; it is not an `Autopilot-run` commit, so it does not count toward the run caps.
-Slices 3 (page) and 4 (docs, guide Part 27, brief) built 2026-12-09 by the autopilot; Acceptance green.
-All four slices are built: the next tick is the **review-and-fix tick** (slice 1 reviewer, whole-step
-review, fixes, full check, PR). Subagents so far for 4.4: 3 plan reviewers, 4 test writers, 1 builder,
-1 security reviewer.
+Roadmap 4.4 (long-run integrator comparison), Phase 4: complete. The review-and-fix tick was done
+by hand in a project thread on 2026-12-09 19:55-21:00 UTC (not an `Autopilot-run` commit, so it
+does not count toward the run caps): slice 1 reviewer and whole-step reviewer (Opus), must-fix and
+worth-doing fixes applied, latest `main` merged, `scripts/check.sh --e2e` green (backend, then
+frontend and Playwright after one test fix), PR opened from this branch (never merged here).
+Next tick: the PR is the step's own unmerged PR (skill step 2.5). After it merges: the 4.4
+learning-log `DRAFT`, then roadmap 4.5 (4b, kinetic-theory gas), starting with its plan.
+Subagents for 4.4: 3 plan reviewers, 4 test writers, 1 builder, 1 security reviewer, 2 reviewers.
