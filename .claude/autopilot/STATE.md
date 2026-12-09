@@ -68,5 +68,6 @@ Slice 1 built and green (risky: review pending, one fresh `reviewer` in the revi
 Slice 2 (API, registry, golden run, contract) built by hand in a project thread on 2026-12-09
 13:10-13:40 UTC, Acceptance green, `/security-review` done (no findings), so it needs no further
 security review; it is not an `Autopilot-run` commit, so it does not count toward the run caps.
-Slices 3-4 unbuilt: the next tick is a **build tick** (slice 3 page, slice 4 docs, guide Part 27,
-brief). Subagents used so far for 4.4: 3 plan reviewers, 2 test writers, 1 builder, 1 security reviewer.
+Slice 3 (page) built 2026-12-09 by the autopilot (routine; Acceptance green: Vitest 281, Playwright 37).
+Slice 4 (docs, guide Part 27, brief) unbuilt: next in this tick. Subagents so far for 4.4: 3 plan
+reviewers, 4 test writers (two this tick), 1 builder, 1 security reviewer.

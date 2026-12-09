@@ -138,6 +138,21 @@ export function inputFields(r: ModelResponse): Fields {
     // save_experiment, which the response echoes as `parameters`.
     return flatten({ ...r.parameters });
   }
+  if (isModelResponse(r, "physics.orbits.integrators")) {
+    // As inputs= in backend/.../routes/orbit_integrators.py: the request without
+    // save_experiment; the lists stay whole.
+    return flatten({
+      m1: r.m1,
+      m2: r.m2,
+      x0: r.x0,
+      y0: r.y0,
+      vx0: r.vx0,
+      vy0: r.vy0,
+      orbits: r.orbits,
+      steps_per_orbit: r.steps_per_orbit,
+      methods: r.methods,
+    });
+  }
   if (isModelResponse(r, "physics.orbits.two_body")) {
     // As inputs= in backend/.../routes/orbits.py: the request without save_experiment.
     return flatten({
@@ -380,6 +395,27 @@ export function summaryFields(r: ModelResponse): Fields {
   if (isModelResponse(r, "economy.foundations.market")) {
     // As summary= in backend/.../routes/foundations_economy.py: the twelve fields, as stored.
     return flatten({ ...r.summary });
+  }
+  if (isModelResponse(r, "physics.orbits.integrators")) {
+    // As summary() in backend/.../physics/orbits/integrator_model.py, rebuilt from the response.
+    return flatten({
+      e: r.orbit.e,
+      period: r.orbit.period,
+      runs: Object.fromEntries(
+        r.runs.map((o) => [
+          `${o.method}@${o.steps_per_orbit}`,
+          {
+            n_completed: o.n_completed,
+            orbits_completed: o.orbits_completed,
+            stop_reason: o.stop_reason,
+            max_position_error: o.max_position_error,
+            max_abs_energy_error: o.max_abs_energy_error,
+            max_abs_angular_momentum_error: o.max_abs_angular_momentum_error,
+            max_lrl_error: o.max_lrl_error,
+          },
+        ]),
+      ),
+    });
   }
   if (isModelResponse(r, "physics.orbits.two_body")) {
     // As summary= in backend/.../physics/orbits/model.py (run), rebuilt from the response. The

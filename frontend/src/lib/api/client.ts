@@ -99,6 +99,15 @@ export interface TwoBodyPreset {
   note: string;
   request: Partial<TwoBodyRequest>;
 }
+export type OrbitIntegratorRequest = Schemas["OrbitIntegratorRequest"];
+export type OrbitIntegratorResponse = Schemas["OrbitIntegratorResponse"];
+export type OrbitIntegratorRun = Schemas["OrbitIntegratorRun"];
+export type OrbitIntegratorMethod = OrbitIntegratorRun["method"];
+export interface OrbitIntegratorPreset {
+  id: string;
+  note: string;
+  request: Partial<OrbitIntegratorRequest>;
+}
 export type FoundationsCollisionsRequest = Schemas["FoundationsCollisionsRequest"];
 export type FoundationsCollisionsResponse = Schemas["FoundationsCollisionsResponse"];
 export type FoundationsCollisionsSetup = NonNullable<FoundationsCollisionsRequest["setup"]>;
@@ -301,6 +310,19 @@ export function simulateOrbitsTwoBody(body: TwoBodyRequest): Promise<TwoBodyResp
     method: "POST",
     body: JSON.stringify(body),
   });
+}
+
+export function simulateOrbitIntegrators(
+  body: OrbitIntegratorRequest,
+): Promise<OrbitIntegratorResponse> {
+  return request("/physics/orbits/integrators/simulate", {
+    method: "POST",
+    body: JSON.stringify(body),
+  });
+}
+
+export function listOrbitIntegratorPresets(): Promise<OrbitIntegratorPreset[]> {
+  return request("/physics/orbits/integrators/presets");
 }
 
 /** IB Foundations Q1: describe one data set with the IB conventions. */
