@@ -90,6 +90,8 @@ export interface DiscsPreset {
   note: string;
   request: Partial<DiscsRequest>;
 }
+export type DescriptiveRequest = Schemas["DescriptiveRequest"];
+export type DescriptiveResponse = Schemas["DescriptiveResponse"];
 export type TwoBodyRequest = Schemas["TwoBodyRequest"];
 export type TwoBodyResponse = Schemas["TwoBodyResponse"];
 export interface TwoBodyPreset {
@@ -97,6 +99,16 @@ export interface TwoBodyPreset {
   note: string;
   request: Partial<TwoBodyRequest>;
 }
+export type FoundationsCollisionsRequest = Schemas["FoundationsCollisionsRequest"];
+export type FoundationsCollisionsResponse = Schemas["FoundationsCollisionsResponse"];
+export type FoundationsCollisionsSetup = NonNullable<FoundationsCollisionsRequest["setup"]>;
+export interface FoundationsCollisionsPreset {
+  id: string;
+  note: string;
+  request: Partial<FoundationsCollisionsRequest>;
+}
+export type MarketRequest = Schemas["MarketRequest"];
+export type MarketResponse = Schemas["MarketResponse"];
 export type TornadoRow = Schemas["TornadoRow"];
 export type SeriesBands = Schemas["SeriesBands"];
 export type RandomShockSpec = Schemas["RandomShockSpec"];
@@ -291,8 +303,36 @@ export function simulateOrbitsTwoBody(body: TwoBodyRequest): Promise<TwoBodyResp
   });
 }
 
+/** IB Foundations Q1: describe one data set with the IB conventions. */
+export function runDescriptive(body: DescriptiveRequest): Promise<DescriptiveResponse> {
+  return request("/foundations/quant/descriptive/run", {
+    method: "POST",
+    body: JSON.stringify(body),
+  });
+}
+
 export function listOrbitsPresets(): Promise<TwoBodyPreset[]> {
   return request("/physics/orbits/two-body/presets");
+}
+
+export function simulateFoundationsCollisions(
+  body: FoundationsCollisionsRequest,
+): Promise<FoundationsCollisionsResponse> {
+  return request("/foundations/physics/collisions/simulate", {
+    method: "POST",
+    body: JSON.stringify(body),
+  });
+}
+
+export function listFoundationsCollisionsPresets(): Promise<FoundationsCollisionsPreset[]> {
+  return request("/foundations/physics/collisions/presets");
+}
+
+export function simulateMarket(body: MarketRequest): Promise<MarketResponse> {
+  return request("/foundations/economy/market/simulate", {
+    method: "POST",
+    body: JSON.stringify(body),
+  });
 }
 
 export function listSampleDatasets(): Promise<SampleInfo[]> {

@@ -7,6 +7,7 @@
 import type {
   AdAsResponse,
   AngleSweepResponse,
+  DescriptiveResponse,
   IntegratorStudyResponse,
   DiscsResponse,
   LineResponse,
@@ -25,6 +26,8 @@ import type {
   SensitivityResponse,
   SolowResponse,
   TwoBodyResponse,
+  FoundationsCollisionsResponse,
+  MarketResponse,
 } from "@/lib/api/client";
 import type { Cell, Column, Table } from "./csv";
 
@@ -578,6 +581,92 @@ export function collisionsDiscsTables(r: DiscsResponse): Table[] {
   ];
 }
 
+/** IB Foundations P3: each body before and after, the force pulse and the 1-D frames. */
+export function foundationsCollisionsTables(r: FoundationsCollisionsResponse): Table[] {
+  const u = r.units;
+  const b = r.bodies;
+  const tables: Table[] = [
+    {
+      name: "bodies",
+      label: "each body before and after (formulas: momentum conservation)",
+      columns: [
+        { name: "body", values: b.map((_, i) => i + 1) },
+        col(
+          "mass",
+          b.map((x) => x.mass),
+          u,
+          "mass",
+        ),
+        col(
+          "ux",
+          b.map((x) => x.u[0] ?? 0),
+          u,
+          "velocity",
+        ),
+        col(
+          "uy",
+          b.map((x) => x.u[1] ?? 0),
+          u,
+          "velocity",
+        ),
+        col(
+          "vx",
+          b.map((x) => x.v[0] ?? 0),
+          u,
+          "velocity",
+        ),
+        col(
+          "vy",
+          b.map((x) => x.v[1] ?? 0),
+          u,
+          "velocity",
+        ),
+        col(
+          "ke_before",
+          b.map((x) => x.ke_before),
+          u,
+          "energy",
+        ),
+        col(
+          "ke_after",
+          b.map((x) => x.ke_after),
+          u,
+          "energy",
+        ),
+        col(
+          "impulse_x",
+          b.map((x) => x.impulse[0] ?? 0),
+          u,
+          "impulse",
+        ),
+        col(
+          "impulse_y",
+          b.map((x) => x.impulse[1] ?? 0),
+          u,
+          "impulse",
+        ),
+      ],
+    },
+    {
+      name: "force_pulse",
+      label: "force on body 2 (half-sine pulse: a modelling choice; its area is the impulse)",
+      columns: [col("t", r.pulse.t, u, "time"), col("force", r.pulse.force, u, "force")],
+    },
+  ];
+  if (r.frames) {
+    tables.push({
+      name: "frames",
+      label: "facing edges of the two bodies (exact straight-line motion; contact at t = 0)",
+      columns: [
+        col("t", r.frames.t, u, "time"),
+        col("x1_front", r.frames.x1, u, "position"),
+        col("x2_back", r.frames.x2, u, "position"),
+      ],
+    });
+  }
+  return tables;
+}
+
 /** Roadmap 4.3: the exact samples of both bodies about the barycentre, and the energy split. */
 export function orbitsTwoBodyTables(r: TwoBodyResponse): Table[] {
   const { samples: s, units: u } = r;
@@ -600,6 +689,25 @@ export function orbitsTwoBodyTables(r: TwoBodyResponse): Table[] {
         col("potential", s.potential, u, "energy"),
         col("total_energy", s.total, u, "energy"),
         col("areal_velocity", s.areal_velocity, u, "areal_velocity"),
+      ],
+    },
+  ];
+}
+
+/** Track A, A1: the market diagram's curves (exact closed forms on a price grid). */
+export function marketTables(r: MarketResponse): Table[] {
+  const { diagram: g, units: u } = r;
+  return [
+    {
+      name: "curves",
+      label: "demand, supply and revenue curves (exact: straight lines on a price grid)",
+      columns: [
+        col("price", g.price, u, "price"),
+        col("demand_before", g.demand_before, u, "quantity"),
+        col("supply_before", g.supply_before, u, "quantity"),
+        col("demand_after", g.demand_after, u, "quantity"),
+        col("supply_after", g.supply_after, u, "quantity"),
+        col("revenue_after", g.revenue_after, u, "revenue"),
       ],
     },
   ];
@@ -648,6 +756,44 @@ export function profileTables(r: ProfileResponse): Table[] {
   ];
 }
 
+/** IB Foundations Q1: the data (as sent and sorted) and every statistic under both conventions. */
+export function descriptiveTables(r: DescriptiveResponse): Table[] {
+  const stats: [string, Cell, Cell][] = [
+    ["n", r.n, r.n],
+    ["mean", r.mean, r.mean],
+    ["median", r.median, r.median],
+    ["q1", r.ib.q1, r.interpolated.q1],
+    ["q3", r.ib.q3, r.interpolated.q3],
+    ["iqr", r.ib.iqr, r.interpolated.iqr],
+    ["variance", r.ib.variance, r.interpolated.variance],
+    ["standard_deviation", r.ib.standard_deviation, r.interpolated.standard_deviation],
+    ["min", r.min, r.min],
+    ["max", r.max, r.max],
+    ["range", r.range, r.range],
+    ["lower_fence", r.ib.lower_fence, null],
+    ["upper_fence", r.ib.upper_fence, null],
+  ];
+  return [
+    {
+      name: "data",
+      label: "data",
+      columns: [
+        { name: "value_as_sent", values: r.values },
+        { name: "value_sorted", values: r.sorted_values },
+      ],
+    },
+    {
+      name: "statistics",
+      label: "statistics",
+      columns: [
+        { name: "statistic", values: stats.map((s) => s[0]) },
+        { name: "ib_convention", values: stats.map((s) => s[1]) },
+        { name: "interpolated_and_sample", values: stats.map((s) => s[2]) },
+      ],
+    },
+  ];
+}
+
 export type ExportableResponse =
   | ProjectileResponse
   | QuadraticDragResponse
@@ -660,6 +806,8 @@ export type ExportableResponse =
   | LineResponse
   | DiscsResponse
   | TwoBodyResponse
+  | FoundationsCollisionsResponse
+  | MarketResponse
   | SolowResponse
   | MultiplierResponse
   | AdAsResponse
@@ -668,7 +816,8 @@ export type ExportableResponse =
   | SchoolsResponse
   | MonteCarloResponse
   | SensitivityResponse
-  | ProfileResponse;
+  | ProfileResponse
+  | DescriptiveResponse;
 
 /** The CSV tables for any model's response, chosen by its model id ([] if unknown). */
 export function exportTables(response: ExportableResponse): Table[] {
@@ -695,6 +844,8 @@ export function exportTables(response: ExportableResponse): Table[] {
       return collisionsDiscsTables(response as DiscsResponse);
     case "physics.orbits.two_body":
       return orbitsTwoBodyTables(response as TwoBodyResponse);
+    case "physics.foundations.collisions":
+      return foundationsCollisionsTables(response as FoundationsCollisionsResponse);
     case "economy.solow":
       return solowTables(response as SolowResponse);
     case "economy.multiplier":
@@ -711,8 +862,12 @@ export function exportTables(response: ExportableResponse): Table[] {
       return monteCarloTables(response as MonteCarloResponse);
     case "economy.nk3.sensitivity":
       return sensitivityTables(response as SensitivityResponse);
+    case "economy.foundations.market":
+      return marketTables(response as MarketResponse);
     case "quant.dataset_profile":
       return profileTables(response as ProfileResponse);
+    case "quant.foundations.descriptive":
+      return descriptiveTables(response as DescriptiveResponse);
     default:
       return [];
   }

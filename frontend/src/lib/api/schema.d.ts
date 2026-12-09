@@ -405,6 +405,125 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  "/api/v1/foundations/economy/market/info": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Market Info */
+    get: operations["market_info_api_v1_foundations_economy_market_info_get"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/foundations/economy/market/simulate": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** Simulate Market */
+    post: operations["simulate_market_api_v1_foundations_economy_market_simulate_post"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/foundations/physics/collisions/info": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Foundations Collisions Info */
+    get: operations["foundations_collisions_info_api_v1_foundations_physics_collisions_info_get"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/foundations/physics/collisions/presets": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Foundations Collisions Presets */
+    get: operations["foundations_collisions_presets_api_v1_foundations_physics_collisions_presets_get"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/foundations/physics/collisions/simulate": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** Simulate Foundations Collisions */
+    post: operations["simulate_foundations_collisions_api_v1_foundations_physics_collisions_simulate_post"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/foundations/quant/descriptive/info": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Descriptive Info */
+    get: operations["descriptive_info_api_v1_foundations_quant_descriptive_info_get"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/foundations/quant/descriptive/run": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** Run Descriptive */
+    post: operations["run_descriptive_api_v1_foundations_quant_descriptive_run_post"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   "/api/v1/health": {
     parameters: {
       query?: never;
@@ -1029,6 +1148,40 @@ export interface components {
        */
       x0: number;
     };
+    /** BodyOut */
+    BodyOut: {
+      /**
+       * Impulse
+       * @description Impulse on this body m(v − u) [x, y], in N s.
+       */
+      impulse: number[];
+      /** Ke After */
+      ke_after: number;
+      /**
+       * Ke Before
+       * @description Kinetic energy before, in J.
+       */
+      ke_before: number;
+      /** Mass */
+      mass: number;
+      /** P After */
+      p_after: number[];
+      /**
+       * P Before
+       * @description Momentum before [x, y], in kg m/s.
+       */
+      p_before: number[];
+      /**
+       * U
+       * @description Velocity before [x, y], in m/s (1-D: y = 0).
+       */
+      u: number[];
+      /**
+       * V
+       * @description Velocity after [x, y], in m/s.
+       */
+      v: number[];
+    };
     /** CategoricalSummary */
     CategoricalSummary: {
       /** Count */
@@ -1046,6 +1199,106 @@ export interface components {
       count: number;
       /** Value */
       value: string;
+    };
+    /**
+     * Collision1D
+     * @description Two bodies on a line; body 1 starts on the left (SL, IB A.2).
+     */
+    Collision1D: {
+      /**
+       * E
+       * @description Coefficient of restitution (extension): 1 elastic, 0 perfectly inelastic (they stick), in between inelastic.
+       * @default 1
+       */
+      e?: number;
+      /**
+       * @description discriminator enum property added by openapi-typescript
+       * @enum {string}
+       */
+      kind: "collision_1d";
+      /**
+       * M1
+       * @description Mass of body 1 (on the left), in kg.
+       * @default 1
+       */
+      m1?: number;
+      /**
+       * M2
+       * @description Mass of body 2 (on the right), in kg.
+       * @default 3
+       */
+      m2?: number;
+      /**
+       * U1
+       * @description Velocity of body 1 before (+ is to the right), in m/s.
+       * @default 4
+       */
+      u1?: number;
+      /**
+       * U2
+       * @description Velocity of body 2 before, in m/s.
+       * @default 0
+       */
+      u2?: number;
+    };
+    /**
+     * Collision2D
+     * @description Two bodies in a plane: given u1, u2 and v1, momentum in each component gives v2 (HL).
+     */
+    Collision2D: {
+      /**
+       * @description discriminator enum property added by openapi-typescript
+       * @enum {string}
+       */
+      kind: "collision_2d";
+      /**
+       * M1
+       * @description Mass of body 1, in kg.
+       * @default 1
+       */
+      m1?: number;
+      /**
+       * M2
+       * @description Mass of body 2, in kg.
+       * @default 1
+       */
+      m2?: number;
+      /**
+       * U1X
+       * @description x-component of body 1's velocity before, in m/s.
+       * @default 4
+       */
+      u1x?: number;
+      /**
+       * U1Y
+       * @description y-component of body 1's velocity before, in m/s.
+       * @default 0
+       */
+      u1y?: number;
+      /**
+       * U2X
+       * @description x-component of body 2's velocity before, in m/s.
+       * @default 0
+       */
+      u2x?: number;
+      /**
+       * U2Y
+       * @description y-component of body 2's velocity before, in m/s.
+       * @default 0
+       */
+      u2y?: number;
+      /**
+       * V1X
+       * @description x-component of body 1's velocity after, in m/s.
+       * @default 2
+       */
+      v1x?: number;
+      /**
+       * V1Y
+       * @description y-component of body 1's velocity after, in m/s.
+       * @default 2
+       */
+      v1y?: number;
     };
     /** ColumnOverride */
     ColumnOverride: {
@@ -1190,6 +1443,147 @@ export interface components {
       span_days: number;
       /** Unique */
       unique: number;
+    };
+    /**
+     * DemandElasticity
+     * @description PED and total revenue for a price change from P0 to P1 = P0 (1 + r), on new demand.
+     */
+    DemandElasticity: {
+      /**
+       * Band
+       * @description From |PED| at P0; 'unit elastic' only when exactly 1.
+       * @enum {string}
+       */
+      band: "elastic" | "unit elastic" | "inelastic";
+      /**
+       * Max Revenue
+       * @description a^2/(4b).
+       */
+      max_revenue: number;
+      /**
+       * Ped Ib
+       * @description %dQd / %dP from P0 (the IB formula).
+       */
+      ped_ib: number;
+      /**
+       * Ped Ib Reverse
+       * @description The same formula from P1 back to P0.
+       */
+      ped_ib_reverse: number;
+      /**
+       * Ped Midpoint
+       * @description Changes measured from the averages (extension).
+       */
+      ped_midpoint: number;
+      /**
+       * Ped Point
+       * @description -bP0/Q0, the slope form at P0 (extension).
+       */
+      ped_point: number;
+      /** Price After */
+      price_after: number;
+      /** Price Before */
+      price_before: number;
+      /** Quantity After */
+      quantity_after: number;
+      /** Quantity Before */
+      quantity_before: number;
+      /**
+       * Revenue After
+       * @description P1 x Qd(P1).
+       */
+      revenue_after: number;
+      /**
+       * Revenue Before
+       * @description P0 x Qd(P0).
+       */
+      revenue_before: number;
+      /** Revenue Change */
+      revenue_change: number;
+      /**
+       * Unit Elastic Price
+       * @description a/(2b): |PED| = 1 and revenue is largest.
+       */
+      unit_elastic_price: number;
+    };
+    /** DescriptiveRequest */
+    DescriptiveRequest: {
+      /**
+       * Save Experiment
+       * @default true
+       */
+      save_experiment?: boolean;
+      /**
+       * Scale
+       * @description a in the transformation y = a x + b (dimensionless).
+       * @default 1
+       */
+      scale?: number;
+      /**
+       * Shift
+       * @description b in the transformation y = a x + b, in the data's unit.
+       * @default 0
+       */
+      shift?: number;
+      /**
+       * Values
+       * @description The data set, in its own unit; order does not matter.
+       */
+      values?: number[];
+    };
+    /** DescriptiveResponse */
+    DescriptiveResponse: {
+      /** Assumptions */
+      assumptions: components["schemas"]["Assumption"][];
+      /** Checks */
+      checks: components["schemas"]["ValidationCheck"][];
+      ib: components["schemas"]["IbConventions"];
+      interpolated: components["schemas"]["InterpolatedConventions"];
+      /** Max */
+      max: number;
+      /** Mean */
+      mean: number;
+      /** Median */
+      median: number;
+      metadata: components["schemas"]["RunMetadata"];
+      /** Method Note */
+      method_note: string;
+      /** Min */
+      min: number;
+      /**
+       * Mode Count
+       * @description How often each mode occurs (1 = no repeats).
+       */
+      mode_count: number;
+      model: components["schemas"]["ModelInfo"];
+      /**
+       * Modes
+       * @description Most frequent values; empty if all occur once.
+       */
+      modes: number[];
+      /** N */
+      n: number;
+      /** @description The same statistics predicted by the transformation rules from the original ones (mean -> a mean + b, sigma -> |a| sigma, and so on). */
+      predicted: components["schemas"]["TransformStats"];
+      /** Range */
+      range: number;
+      /** Scale */
+      scale: number;
+      /** Shift */
+      shift: number;
+      /** Sorted Values */
+      sorted_values: number[];
+      /** @description Statistics of y = a x + b, recomputed from the transformed data. */
+      transformed: components["schemas"]["TransformStats"];
+      /** Units */
+      units: {
+        [key: string]: string;
+      };
+      /**
+       * Values
+       * @description The data set as sent, in its original order.
+       */
+      values: number[];
     };
     /** Disc */
     Disc: {
@@ -1611,6 +2005,41 @@ export interface components {
       /** Value */
       value: string;
     };
+    /**
+     * Explosion1D
+     * @description Two parts that move together at u, then push apart (SL, IB A.2).
+     */
+    Explosion1D: {
+      /**
+       * @description discriminator enum property added by openapi-typescript
+       * @enum {string}
+       */
+      kind: "explosion_1d";
+      /**
+       * M1
+       * @description Mass of fragment 1 (on the left), in kg.
+       * @default 1
+       */
+      m1?: number;
+      /**
+       * M2
+       * @description Mass of fragment 2 (on the right), in kg.
+       * @default 3
+       */
+      m2?: number;
+      /**
+       * U
+       * @description Common velocity before (0: from rest), in m/s.
+       * @default 0
+       */
+      u?: number;
+      /**
+       * V1
+       * @description Velocity of fragment 1 after, in m/s.
+       * @default -3
+       */
+      v1?: number;
+    };
     /** Extreme */
     Extreme: {
       /**
@@ -1699,6 +2128,127 @@ export interface components {
       /** Roundoff Safety Factor */
       roundoff_safety_factor: number;
     };
+    /** ForcePulse */
+    ForcePulse: {
+      /**
+       * Average Force
+       * @description |J|/Δt, in N (the syllabus F = Δp/Δt).
+       */
+      average_force: number;
+      /**
+       * Force
+       * @description Half-sine force on body 2, in N (modelling choice).
+       */
+      force: number[];
+      /**
+       * Peak Force
+       * @description π/2 times the average, in N (pulse-shape choice).
+       */
+      peak_force: number;
+      /**
+       * T
+       * @description Times from first contact, in s.
+       */
+      t: number[];
+    };
+    /** FoundationsCollisionsRequest */
+    FoundationsCollisionsRequest: {
+      /**
+       * Contact Time
+       * @description Contact time Δt in s, for the average force and the force-time graph.
+       * @default 0.1
+       */
+      contact_time?: number;
+      /**
+       * Save Experiment
+       * @default true
+       */
+      save_experiment?: boolean;
+      /** Setup */
+      setup?:
+        | components["schemas"]["Collision1D"]
+        | components["schemas"]["Explosion1D"]
+        | components["schemas"]["Collision2D"];
+    };
+    /** FoundationsCollisionsResponse */
+    FoundationsCollisionsResponse: {
+      /** Assumptions */
+      assumptions: components["schemas"]["Assumption"][];
+      /** Bodies */
+      bodies: components["schemas"]["BodyOut"][];
+      /** Checks */
+      checks: components["schemas"]["ValidationCheck"][];
+      /**
+       * Com Velocity
+       * @description Centre-of-mass velocity [x, y], in m/s.
+       */
+      com_velocity: number[];
+      /** Contact Time */
+      contact_time: number;
+      /** @description Exact positions for the 1-D animation, else null. */
+      frames: components["schemas"]["Frames"] | null;
+      /**
+       * Impulse Magnitude
+       * @description |J| on each body, in N s.
+       */
+      impulse_magnitude: number;
+      /** Ke After */
+      ke_after: number;
+      /**
+       * Ke Before
+       * @description Total kinetic energy before, in J.
+       */
+      ke_before: number;
+      /**
+       * Ke Change
+       * @description KE_after − KE_before, in J, from a closed form for the 1-D kinds (−½μ(1 − e²)(u1 − u2)², or +½m1(v1 − u)² + ½m2(v2 − u)²) and by difference in 2-D.
+       */
+      ke_change: number;
+      metadata: components["schemas"]["RunMetadata"];
+      model: components["schemas"]["ModelInfo"];
+      /** Notes */
+      notes: string[];
+      /**
+       * Outcome
+       * @enum {string}
+       */
+      outcome: "elastic" | "inelastic" | "perfectly_inelastic" | "explosion" | "energy_gained";
+      /** P After */
+      p_after: number[];
+      /**
+       * P Before
+       * @description Total momentum before [x, y], in kg m/s.
+       */
+      p_before: number[];
+      pulse: components["schemas"]["ForcePulse"];
+      /** Setup */
+      setup:
+        | components["schemas"]["Collision1D"]
+        | components["schemas"]["Explosion1D"]
+        | components["schemas"]["Collision2D"];
+      /** Units */
+      units: {
+        [key: string]: string;
+      };
+    };
+    /** Frames */
+    Frames: {
+      /**
+       * T
+       * @description Times, in s; contact at t = 0.
+       */
+      t: number[];
+      /**
+       * X1
+       * @description Front (right) face of body 1, in m.
+       */
+      x1: number[];
+      /**
+       * X2
+       * @description Back (left) face of body 2, in m.
+       */
+      x2: number[];
+    };
     /** HTTPValidationError */
     HTTPValidationError: {
       /** Detail */
@@ -1719,6 +2269,62 @@ export interface components {
       counts: number[];
       /** Edges */
       edges: number[];
+    };
+    /**
+     * IbConventions
+     * @description What the IB (and a TI-84 or Casio GDC) reports.
+     */
+    IbConventions: {
+      /**
+       * Iqr
+       * @description Q3 - Q1.
+       */
+      iqr: number;
+      /**
+       * Lower Fence
+       * @description Q1 - 1.5 IQR.
+       */
+      lower_fence: number;
+      /**
+       * Outliers
+       * @description Values strictly beyond a fence, ascending.
+       */
+      outliers: number[];
+      /**
+       * Q1
+       * @description Median of the lower half (median excluded when n is odd).
+       */
+      q1: number;
+      /**
+       * Q3
+       * @description Median of the upper half.
+       */
+      q3: number;
+      /**
+       * Standard Deviation
+       * @description sigma, dividing by n.
+       */
+      standard_deviation: number;
+      /**
+       * Upper Fence
+       * @description Q3 + 1.5 IQR.
+       */
+      upper_fence: number;
+      /**
+       * Variance
+       * @description sigma^2 = sum (x - mean)^2 / n.
+       */
+      variance: number;
+      /**
+       * Whisker High
+       * @description Largest value that is not an outlier.
+       */
+      whisker_high: number;
+      /**
+       * Whisker Low
+       * @description Smallest value that is not an outlier.
+       */
+      whisker_low: number;
     };
     /** ImpulseRequest */
     ImpulseRequest: {
@@ -1834,6 +2440,30 @@ export interface components {
       /** Sacrifice Ratio Trough Lag */
       sacrifice_ratio_trough_lag: number | null;
       unemployment_gap: components["schemas"]["SeriesMetrics"];
+    };
+    /**
+     * IncomeElasticity
+     * @description YED at the examined price for an income change from Y to Y (1 + s).
+     */
+    IncomeElasticity: {
+      /**
+       * Band
+       * @enum {string}
+       */
+      band: "inferior" | "necessity" | "luxury" | "no income effect";
+      /** Income After */
+      income_after: number;
+      /** Income Before */
+      income_before: number;
+      /** Quantity After */
+      quantity_after: number;
+      /** Quantity Before */
+      quantity_before: number;
+      /**
+       * Yed
+       * @description %dQd / %dY from Y (the IB formula).
+       */
+      yed: number;
     };
     /** IntegratorRun */
     IntegratorRun: {
@@ -1962,6 +2592,35 @@ export interface components {
        * @description max |v| of the exact solution, m/s
        */
       velocity_scale: number;
+    };
+    /**
+     * InterpolatedConventions
+     * @description What the Quant lab's profiler, NumPy's default percentile and Excel's QUARTILE.INC and
+     *     STDEV.S report.
+     */
+    InterpolatedConventions: {
+      /** Iqr */
+      iqr: number;
+      /**
+       * Q1
+       * @description Type 7 quantile at p = 0.25.
+       */
+      q1: number;
+      /**
+       * Q3
+       * @description Type 7 quantile at p = 0.75.
+       */
+      q3: number;
+      /**
+       * Standard Deviation
+       * @description s, dividing by n - 1.
+       */
+      standard_deviation: number;
+      /**
+       * Variance
+       * @description s^2 = sum (x - mean)^2 / (n - 1).
+       */
+      variance: number;
     };
     /**
      * KindCounts
@@ -2179,6 +2838,286 @@ export interface components {
       summary: {
         [key: string]: unknown;
       };
+    };
+    /**
+     * MarketDiagram
+     * @description The four curves and total revenue on one price grid, for drawing (quantities >= 0).
+     */
+    MarketDiagram: {
+      /** Demand After */
+      demand_after: number[];
+      /** Demand Before */
+      demand_before: number[];
+      /** Price */
+      price: number[];
+      /**
+       * Revenue After
+       * @description P x Qd(P) on the demand curve after shifts.
+       */
+      revenue_after: number[];
+      /** Supply After */
+      supply_after: number[];
+      /** Supply Before */
+      supply_before: number[];
+    };
+    /**
+     * MarketInputs
+     * @description Every input that determines the numbers (what is stored and replayed).
+     */
+    MarketInputs: {
+      /**
+       * Demand Intercept
+       * @description a in Qd = a - bP: the quantity demanded at a price of 0.
+       * @default 1000
+       */
+      demand_intercept?: number;
+      /**
+       * Demand Shift
+       * @description Moves demand right (positive) or left (negative) by this many units at every price, for example after a change in tastes or in the price of a substitute.
+       * @default 300
+       */
+      demand_shift?: number;
+      /**
+       * Demand Slope
+       * @description b in Qd = a - bP: how many fewer units are demanded per unit rise in price.
+       * @default 50
+       */
+      demand_slope?: number;
+      /**
+       * Income
+       * @description Average consumer income Y at the start.
+       * @default 2000
+       */
+      income?: number;
+      /**
+       * Income Change Pct
+       * @description The income change used for YED, in percent.
+       * @default 10
+       */
+      income_change_pct?: number;
+      /**
+       * Income Effect
+       * @description h: extra units demanded (at every price) per unit rise in income; negative for an inferior good.
+       * @default 0.15
+       */
+      income_effect?: number;
+      /**
+       * Price Change Pct
+       * @description The price change used for PED, PES and total revenue, in percent.
+       * @default 10
+       */
+      price_change_pct?: number;
+      /**
+       * Price Gap
+       * @description The price examined, as a distance from the new equilibrium price: above 0 gives a surplus, below 0 a shortage. Elasticities are measured from this price.
+       * @default 0
+       */
+      price_gap?: number;
+      /**
+       * Supply Intercept
+       * @description c in Qs = c + dP: negative means nothing is supplied until the price reaches -c/d.
+       * @default -200
+       */
+      supply_intercept?: number;
+      /**
+       * Supply Shift
+       * @description Moves supply right (positive) or left (negative) by this many units at every price, for example after a fall or rise in costs of production.
+       * @default 0
+       */
+      supply_shift?: number;
+      /**
+       * Supply Slope
+       * @description d in Qs = c + dP: how many more units are supplied per unit rise in price.
+       * @default 100
+       */
+      supply_slope?: number;
+    };
+    /** MarketRequest */
+    MarketRequest: {
+      /**
+       * Demand Intercept
+       * @description a in Qd = a - bP: the quantity demanded at a price of 0.
+       * @default 1000
+       */
+      demand_intercept?: number;
+      /**
+       * Demand Shift
+       * @description Moves demand right (positive) or left (negative) by this many units at every price, for example after a change in tastes or in the price of a substitute.
+       * @default 300
+       */
+      demand_shift?: number;
+      /**
+       * Demand Slope
+       * @description b in Qd = a - bP: how many fewer units are demanded per unit rise in price.
+       * @default 50
+       */
+      demand_slope?: number;
+      /**
+       * Income
+       * @description Average consumer income Y at the start.
+       * @default 2000
+       */
+      income?: number;
+      /**
+       * Income Change Pct
+       * @description The income change used for YED, in percent.
+       * @default 10
+       */
+      income_change_pct?: number;
+      /**
+       * Income Effect
+       * @description h: extra units demanded (at every price) per unit rise in income; negative for an inferior good.
+       * @default 0.15
+       */
+      income_effect?: number;
+      /**
+       * Price Change Pct
+       * @description The price change used for PED, PES and total revenue, in percent.
+       * @default 10
+       */
+      price_change_pct?: number;
+      /**
+       * Price Gap
+       * @description The price examined, as a distance from the new equilibrium price: above 0 gives a surplus, below 0 a shortage. Elasticities are measured from this price.
+       * @default 0
+       */
+      price_gap?: number;
+      /**
+       * Save Experiment
+       * @default true
+       */
+      save_experiment?: boolean;
+      /**
+       * Supply Intercept
+       * @description c in Qs = c + dP: negative means nothing is supplied until the price reaches -c/d.
+       * @default -200
+       */
+      supply_intercept?: number;
+      /**
+       * Supply Shift
+       * @description Moves supply right (positive) or left (negative) by this many units at every price, for example after a fall or rise in costs of production.
+       * @default 0
+       */
+      supply_shift?: number;
+      /**
+       * Supply Slope
+       * @description d in Qs = c + dP: how many more units are supplied per unit rise in price.
+       * @default 100
+       */
+      supply_slope?: number;
+    };
+    /** MarketResponse */
+    MarketResponse: {
+      after: components["schemas"]["MarketState"];
+      /** Assumptions */
+      assumptions: components["schemas"]["Assumption"][];
+      at_price: components["schemas"]["PriceState"];
+      before: components["schemas"]["MarketState"];
+      /** Checks */
+      checks: components["schemas"]["ValidationCheck"][];
+      demand_elasticity: components["schemas"]["DemandElasticity"] | null;
+      /**
+       * Demand Elasticity Note
+       * @description Why PED is not defined, if it is not.
+       */
+      demand_elasticity_note: string | null;
+      diagram: components["schemas"]["MarketDiagram"];
+      /** Equations */
+      equations: components["schemas"]["Equation"][];
+      /** Illustrative Note */
+      illustrative_note: string;
+      income_elasticity: components["schemas"]["IncomeElasticity"] | null;
+      /** Income Elasticity Note */
+      income_elasticity_note: string | null;
+      metadata: components["schemas"]["RunMetadata"];
+      /** Method Note */
+      method_note: string;
+      model: components["schemas"]["ModelInfo"];
+      /** @description The inputs, echoed. */
+      parameters: components["schemas"]["MarketInputs"];
+      summary: components["schemas"]["MarketSummary"];
+      supply_elasticity: components["schemas"]["SupplyElasticity"] | null;
+      /** Supply Elasticity Note */
+      supply_elasticity_note: string | null;
+      /** Units */
+      units: {
+        [key: string]: string;
+      };
+    };
+    /**
+     * MarketState
+     * @description One market (before or after the shifts), at its equilibrium.
+     */
+    MarketState: {
+      /**
+       * Choke Price
+       * @description a/b: the price where demand reaches 0.
+       */
+      choke_price: number;
+      /** Consumer Surplus */
+      consumer_surplus: number;
+      /**
+       * Demand Intercept
+       * @description a, after any shift.
+       */
+      demand_intercept: number;
+      /**
+       * Equilibrium Price
+       * @description P* = (a - c)/(b + d).
+       */
+      equilibrium_price: number;
+      /**
+       * Equilibrium Quantity
+       * @description Q* = (ad + bc)/(b + d).
+       */
+      equilibrium_quantity: number;
+      /** Producer Surplus */
+      producer_surplus: number;
+      /**
+       * Supply Intercept
+       * @description c, after any shift.
+       */
+      supply_intercept: number;
+      /**
+       * Supply Start Price
+       * @description max(-c/d, 0).
+       */
+      supply_start_price: number;
+      /**
+       * Total Surplus
+       * @description Consumer plus producer surplus (social surplus).
+       */
+      total_surplus: number;
+    };
+    /** MarketSummary */
+    MarketSummary: {
+      /** Consumer Surplus After */
+      consumer_surplus_after: number;
+      /** Equilibrium Price After */
+      equilibrium_price_after: number;
+      /** Equilibrium Price Before */
+      equilibrium_price_before: number;
+      /** Equilibrium Quantity After */
+      equilibrium_quantity_after: number;
+      /** Equilibrium Quantity Before */
+      equilibrium_quantity_before: number;
+      /** Examined Price */
+      examined_price: number;
+      /** Excess Demand */
+      excess_demand: number;
+      /**
+       * Ped Ib
+       * @description Null when PED is not defined at this price.
+       */
+      ped_ib: number | null;
+      /** Pes Ib */
+      pes_ib: number | null;
+      /** Producer Surplus After */
+      producer_surplus_after: number;
+      /** Revenue Change */
+      revenue_change: number | null;
+      /** Yed */
+      yed: number | null;
     };
     /** MethodStudyResult */
     MethodStudyResult: {
@@ -3441,6 +4380,34 @@ export interface components {
        */
       truncated_cells: number;
     };
+    /**
+     * PriceState
+     * @description The market after the shifts at the examined price P = P* + gap.
+     */
+    PriceState: {
+      /**
+       * Excess Demand
+       * @description Qd - Qs: positive is a shortage.
+       */
+      excess_demand: number;
+      /** Price */
+      price: number;
+      /** Quantity Demanded */
+      quantity_demanded: number;
+      /** Quantity Supplied */
+      quantity_supplied: number;
+      /**
+       * Quantity Traded
+       * @description min(Qd, Qs): the short side of the market.
+       */
+      quantity_traded: number;
+      /**
+       * Situation
+       * @description 'equilibrium' when |Qd - Qs| is within the rounding bound of check C1.
+       * @enum {string}
+       */
+      situation: "shortage" | "surplus" | "equilibrium";
+    };
     /** ProfileRequest */
     ProfileRequest: {
       options?: components["schemas"]["ParseOptions"];
@@ -3950,7 +4917,10 @@ export interface components {
         | components["schemas"]["SensitivityResponse"]
         | components["schemas"]["LineResponse"]
         | components["schemas"]["DiscsResponse"]
-        | components["schemas"]["TwoBodyResponse"];
+        | components["schemas"]["TwoBodyResponse"]
+        | components["schemas"]["FoundationsCollisionsResponse"]
+        | components["schemas"]["DescriptiveResponse"]
+        | components["schemas"]["MarketResponse"];
     };
     /**
      * ReferenceLine
@@ -4848,6 +5818,36 @@ export interface components {
       /** Savings Rate */
       savings_rate: number;
     };
+    /**
+     * SupplyElasticity
+     * @description PES for a price change from P0 to P1 = P0 (1 + r), on new supply.
+     */
+    SupplyElasticity: {
+      /**
+       * Band
+       * @enum {string}
+       */
+      band: "elastic" | "unit elastic" | "inelastic";
+      /**
+       * Pes Ib
+       * @description %dQs / %dP from P0 (the IB formula).
+       */
+      pes_ib: number;
+      /**
+       * Pes Midpoint
+       * @description Changes measured from the averages (extension).
+       */
+      pes_midpoint: number;
+      /**
+       * Pes Point
+       * @description dP0/Qs(P0), the slope form at P0 (extension).
+       */
+      pes_point: number;
+      /** Quantity After */
+      quantity_after: number;
+      /** Quantity Before */
+      quantity_before: number;
+    };
     /** Sweep */
     Sweep: {
       /**
@@ -4953,6 +5953,24 @@ export interface components {
       x: number[];
       /** Y */
       y: number[];
+    };
+    /** TransformStats */
+    TransformStats: {
+      /** Iqr */
+      iqr: number;
+      /** Mean */
+      mean: number;
+      /** Median */
+      median: number;
+      /** Q1 */
+      q1: number;
+      /** Q3 */
+      q3: number;
+      /**
+       * Standard Deviation
+       * @description sigma (IB convention).
+       */
+      standard_deviation: number;
     };
     /** TwoBodyRequest */
     TwoBodyRequest: {
@@ -5782,6 +6800,187 @@ export interface operations {
         };
         content: {
           "application/json": components["schemas"]["ReplayResponse"];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  market_info_api_v1_foundations_economy_market_info_get: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ModelInfo"];
+        };
+      };
+    };
+  };
+  simulate_market_api_v1_foundations_economy_market_simulate_post: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["MarketRequest"];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["MarketResponse"];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  foundations_collisions_info_api_v1_foundations_physics_collisions_info_get: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ModelInfo"];
+        };
+      };
+    };
+  };
+  foundations_collisions_presets_api_v1_foundations_physics_collisions_presets_get: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": {
+            [key: string]: unknown;
+          }[];
+        };
+      };
+    };
+  };
+  simulate_foundations_collisions_api_v1_foundations_physics_collisions_simulate_post: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["FoundationsCollisionsRequest"];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["FoundationsCollisionsResponse"];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  descriptive_info_api_v1_foundations_quant_descriptive_info_get: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ModelInfo"];
+        };
+      };
+    };
+  };
+  run_descriptive_api_v1_foundations_quant_descriptive_run_post: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["DescriptiveRequest"];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["DescriptiveResponse"];
         };
       };
       /** @description Validation Error */

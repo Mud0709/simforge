@@ -501,6 +501,75 @@
         "title": "Block",
         "type": "object"
       },
+      "BodyOut": {
+        "additionalProperties": false,
+        "properties": {
+          "impulse": {
+            "description": "Impulse on this body m(v \u2212 u) [x, y], in N s.",
+            "items": {
+              "type": "number"
+            },
+            "title": "Impulse",
+            "type": "array"
+          },
+          "ke_after": {
+            "title": "Ke After",
+            "type": "number"
+          },
+          "ke_before": {
+            "description": "Kinetic energy before, in J.",
+            "title": "Ke Before",
+            "type": "number"
+          },
+          "mass": {
+            "title": "Mass",
+            "type": "number"
+          },
+          "p_after": {
+            "items": {
+              "type": "number"
+            },
+            "title": "P After",
+            "type": "array"
+          },
+          "p_before": {
+            "description": "Momentum before [x, y], in kg m/s.",
+            "items": {
+              "type": "number"
+            },
+            "title": "P Before",
+            "type": "array"
+          },
+          "u": {
+            "description": "Velocity before [x, y], in m/s (1-D: y = 0).",
+            "items": {
+              "type": "number"
+            },
+            "title": "U",
+            "type": "array"
+          },
+          "v": {
+            "description": "Velocity after [x, y], in m/s.",
+            "items": {
+              "type": "number"
+            },
+            "title": "V",
+            "type": "array"
+          }
+        },
+        "required": [
+          "mass",
+          "u",
+          "v",
+          "p_before",
+          "p_after",
+          "ke_before",
+          "ke_after",
+          "impulse"
+        ],
+        "title": "BodyOut",
+        "type": "object"
+      },
       "CategoricalSummary": {
         "additionalProperties": false,
         "properties": {
@@ -550,6 +619,138 @@
           "count"
         ],
         "title": "CategoryCount",
+        "type": "object"
+      },
+      "Collision1D": {
+        "additionalProperties": false,
+        "description": "Two bodies on a line; body 1 starts on the left (SL, IB A.2).",
+        "properties": {
+          "e": {
+            "default": 1.0,
+            "description": "Coefficient of restitution (extension): 1 elastic, 0 perfectly inelastic (they stick), in between inelastic.",
+            "maximum": 1.0,
+            "minimum": 0.0,
+            "title": "E",
+            "type": "number"
+          },
+          "kind": {
+            "const": "collision_1d",
+            "default": "collision_1d",
+            "title": "Kind",
+            "type": "string"
+          },
+          "m1": {
+            "default": 1.0,
+            "description": "Mass of body 1 (on the left), in kg.",
+            "maximum": 1000.0,
+            "minimum": 0.01,
+            "title": "M1",
+            "type": "number"
+          },
+          "m2": {
+            "default": 3.0,
+            "description": "Mass of body 2 (on the right), in kg.",
+            "maximum": 1000.0,
+            "minimum": 0.01,
+            "title": "M2",
+            "type": "number"
+          },
+          "u1": {
+            "default": 4.0,
+            "description": "Velocity of body 1 before (+ is to the right), in m/s.",
+            "maximum": 100.0,
+            "minimum": -100.0,
+            "title": "U1",
+            "type": "number"
+          },
+          "u2": {
+            "default": 0.0,
+            "description": "Velocity of body 2 before, in m/s.",
+            "maximum": 100.0,
+            "minimum": -100.0,
+            "title": "U2",
+            "type": "number"
+          }
+        },
+        "title": "Collision1D",
+        "type": "object"
+      },
+      "Collision2D": {
+        "additionalProperties": false,
+        "description": "Two bodies in a plane: given u1, u2 and v1, momentum in each component gives v2 (HL).",
+        "properties": {
+          "kind": {
+            "const": "collision_2d",
+            "default": "collision_2d",
+            "title": "Kind",
+            "type": "string"
+          },
+          "m1": {
+            "default": 1.0,
+            "description": "Mass of body 1, in kg.",
+            "maximum": 1000.0,
+            "minimum": 0.01,
+            "title": "M1",
+            "type": "number"
+          },
+          "m2": {
+            "default": 1.0,
+            "description": "Mass of body 2, in kg.",
+            "maximum": 1000.0,
+            "minimum": 0.01,
+            "title": "M2",
+            "type": "number"
+          },
+          "u1x": {
+            "default": 4.0,
+            "description": "x-component of body 1's velocity before, in m/s.",
+            "maximum": 100.0,
+            "minimum": -100.0,
+            "title": "U1X",
+            "type": "number"
+          },
+          "u1y": {
+            "default": 0.0,
+            "description": "y-component of body 1's velocity before, in m/s.",
+            "maximum": 100.0,
+            "minimum": -100.0,
+            "title": "U1Y",
+            "type": "number"
+          },
+          "u2x": {
+            "default": 0.0,
+            "description": "x-component of body 2's velocity before, in m/s.",
+            "maximum": 100.0,
+            "minimum": -100.0,
+            "title": "U2X",
+            "type": "number"
+          },
+          "u2y": {
+            "default": 0.0,
+            "description": "y-component of body 2's velocity before, in m/s.",
+            "maximum": 100.0,
+            "minimum": -100.0,
+            "title": "U2Y",
+            "type": "number"
+          },
+          "v1x": {
+            "default": 2.0,
+            "description": "x-component of body 1's velocity after, in m/s.",
+            "maximum": 100.0,
+            "minimum": -100.0,
+            "title": "V1X",
+            "type": "number"
+          },
+          "v1y": {
+            "default": 2.0,
+            "description": "y-component of body 1's velocity after, in m/s.",
+            "maximum": 100.0,
+            "minimum": -100.0,
+            "title": "V1Y",
+            "type": "number"
+          }
+        },
+        "title": "Collision2D",
         "type": "object"
       },
       "ColumnOverride": {
@@ -890,6 +1091,274 @@
           "span_days"
         ],
         "title": "DateSummary",
+        "type": "object"
+      },
+      "DemandElasticity": {
+        "additionalProperties": false,
+        "description": "PED and total revenue for a price change from P0 to P1 = P0 (1 + r), on new demand.",
+        "properties": {
+          "band": {
+            "description": "From |PED| at P0; 'unit elastic' only when exactly 1.",
+            "enum": [
+              "elastic",
+              "unit elastic",
+              "inelastic"
+            ],
+            "title": "Band",
+            "type": "string"
+          },
+          "max_revenue": {
+            "description": "a^2/(4b).",
+            "title": "Max Revenue",
+            "type": "number"
+          },
+          "ped_ib": {
+            "description": "%dQd / %dP from P0 (the IB formula).",
+            "title": "Ped Ib",
+            "type": "number"
+          },
+          "ped_ib_reverse": {
+            "description": "The same formula from P1 back to P0.",
+            "title": "Ped Ib Reverse",
+            "type": "number"
+          },
+          "ped_midpoint": {
+            "description": "Changes measured from the averages (extension).",
+            "title": "Ped Midpoint",
+            "type": "number"
+          },
+          "ped_point": {
+            "description": "-bP0/Q0, the slope form at P0 (extension).",
+            "title": "Ped Point",
+            "type": "number"
+          },
+          "price_after": {
+            "title": "Price After",
+            "type": "number"
+          },
+          "price_before": {
+            "title": "Price Before",
+            "type": "number"
+          },
+          "quantity_after": {
+            "title": "Quantity After",
+            "type": "number"
+          },
+          "quantity_before": {
+            "title": "Quantity Before",
+            "type": "number"
+          },
+          "revenue_after": {
+            "description": "P1 x Qd(P1).",
+            "title": "Revenue After",
+            "type": "number"
+          },
+          "revenue_before": {
+            "description": "P0 x Qd(P0).",
+            "title": "Revenue Before",
+            "type": "number"
+          },
+          "revenue_change": {
+            "title": "Revenue Change",
+            "type": "number"
+          },
+          "unit_elastic_price": {
+            "description": "a/(2b): |PED| = 1 and revenue is largest.",
+            "title": "Unit Elastic Price",
+            "type": "number"
+          }
+        },
+        "required": [
+          "price_before",
+          "price_after",
+          "quantity_before",
+          "quantity_after",
+          "ped_ib",
+          "ped_ib_reverse",
+          "ped_midpoint",
+          "ped_point",
+          "band",
+          "revenue_before",
+          "revenue_after",
+          "revenue_change",
+          "unit_elastic_price",
+          "max_revenue"
+        ],
+        "title": "DemandElasticity",
+        "type": "object"
+      },
+      "DescriptiveRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "save_experiment": {
+            "default": true,
+            "title": "Save Experiment",
+            "type": "boolean"
+          },
+          "scale": {
+            "default": 1.0,
+            "description": "a in the transformation y = a x + b (dimensionless).",
+            "maximum": 1000.0,
+            "minimum": -1000.0,
+            "title": "Scale",
+            "type": "number"
+          },
+          "shift": {
+            "default": 0.0,
+            "description": "b in the transformation y = a x + b, in the data's unit.",
+            "maximum": 1000000000000.0,
+            "minimum": -1000000000000.0,
+            "title": "Shift",
+            "type": "number"
+          },
+          "values": {
+            "description": "The data set, in its own unit; order does not matter.",
+            "items": {
+              "type": "number"
+            },
+            "maxItems": 1000,
+            "minItems": 2,
+            "title": "Values",
+            "type": "array"
+          }
+        },
+        "title": "DescriptiveRequest",
+        "type": "object"
+      },
+      "DescriptiveResponse": {
+        "additionalProperties": false,
+        "properties": {
+          "assumptions": {
+            "items": {
+              "$ref": "#/components/schemas/Assumption"
+            },
+            "title": "Assumptions",
+            "type": "array"
+          },
+          "checks": {
+            "items": {
+              "$ref": "#/components/schemas/ValidationCheck"
+            },
+            "title": "Checks",
+            "type": "array"
+          },
+          "ib": {
+            "$ref": "#/components/schemas/IbConventions"
+          },
+          "interpolated": {
+            "$ref": "#/components/schemas/InterpolatedConventions"
+          },
+          "max": {
+            "title": "Max",
+            "type": "number"
+          },
+          "mean": {
+            "title": "Mean",
+            "type": "number"
+          },
+          "median": {
+            "title": "Median",
+            "type": "number"
+          },
+          "metadata": {
+            "$ref": "#/components/schemas/RunMetadata"
+          },
+          "method_note": {
+            "title": "Method Note",
+            "type": "string"
+          },
+          "min": {
+            "title": "Min",
+            "type": "number"
+          },
+          "mode_count": {
+            "description": "How often each mode occurs (1 = no repeats).",
+            "title": "Mode Count",
+            "type": "integer"
+          },
+          "model": {
+            "$ref": "#/components/schemas/ModelInfo"
+          },
+          "modes": {
+            "description": "Most frequent values; empty if all occur once.",
+            "items": {
+              "type": "number"
+            },
+            "title": "Modes",
+            "type": "array"
+          },
+          "n": {
+            "title": "N",
+            "type": "integer"
+          },
+          "predicted": {
+            "$ref": "#/components/schemas/TransformStats",
+            "description": "The same statistics predicted by the transformation rules from the original ones (mean -> a mean + b, sigma -> |a| sigma, and so on)."
+          },
+          "range": {
+            "title": "Range",
+            "type": "number"
+          },
+          "scale": {
+            "title": "Scale",
+            "type": "number"
+          },
+          "shift": {
+            "title": "Shift",
+            "type": "number"
+          },
+          "sorted_values": {
+            "items": {
+              "type": "number"
+            },
+            "title": "Sorted Values",
+            "type": "array"
+          },
+          "transformed": {
+            "$ref": "#/components/schemas/TransformStats",
+            "description": "Statistics of y = a x + b, recomputed from the transformed data."
+          },
+          "units": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "title": "Units",
+            "type": "object"
+          },
+          "values": {
+            "description": "The data set as sent, in its original order.",
+            "items": {
+              "type": "number"
+            },
+            "title": "Values",
+            "type": "array"
+          }
+        },
+        "required": [
+          "model",
+          "units",
+          "assumptions",
+          "values",
+          "n",
+          "sorted_values",
+          "mean",
+          "median",
+          "modes",
+          "mode_count",
+          "min",
+          "max",
+          "range",
+          "ib",
+          "interpolated",
+          "scale",
+          "shift",
+          "transformed",
+          "predicted",
+          "checks",
+          "method_note",
+          "metadata"
+        ],
+        "title": "DescriptiveResponse",
         "type": "object"
       },
       "Disc": {
@@ -1815,6 +2284,52 @@
         "title": "Example",
         "type": "object"
       },
+      "Explosion1D": {
+        "additionalProperties": false,
+        "description": "Two parts that move together at u, then push apart (SL, IB A.2).",
+        "properties": {
+          "kind": {
+            "const": "explosion_1d",
+            "default": "explosion_1d",
+            "title": "Kind",
+            "type": "string"
+          },
+          "m1": {
+            "default": 1.0,
+            "description": "Mass of fragment 1 (on the left), in kg.",
+            "maximum": 1000.0,
+            "minimum": 0.01,
+            "title": "M1",
+            "type": "number"
+          },
+          "m2": {
+            "default": 3.0,
+            "description": "Mass of fragment 2 (on the right), in kg.",
+            "maximum": 1000.0,
+            "minimum": 0.01,
+            "title": "M2",
+            "type": "number"
+          },
+          "u": {
+            "default": 0.0,
+            "description": "Common velocity before (0: from rest), in m/s.",
+            "maximum": 100.0,
+            "minimum": -100.0,
+            "title": "U",
+            "type": "number"
+          },
+          "v1": {
+            "default": -3.0,
+            "description": "Velocity of fragment 1 after, in m/s.",
+            "maximum": 100.0,
+            "minimum": -100.0,
+            "title": "V1",
+            "type": "number"
+          }
+        },
+        "title": "Explosion1D",
+        "type": "object"
+      },
       "Extreme": {
         "additionalProperties": false,
         "properties": {
@@ -2073,6 +2588,277 @@
         "title": "FitRule",
         "type": "object"
       },
+      "ForcePulse": {
+        "additionalProperties": false,
+        "properties": {
+          "average_force": {
+            "description": "|J|/\u0394t, in N (the syllabus F = \u0394p/\u0394t).",
+            "title": "Average Force",
+            "type": "number"
+          },
+          "force": {
+            "description": "Half-sine force on body 2, in N (modelling choice).",
+            "items": {
+              "type": "number"
+            },
+            "title": "Force",
+            "type": "array"
+          },
+          "peak_force": {
+            "description": "\u03c0/2 times the average, in N (pulse-shape choice).",
+            "title": "Peak Force",
+            "type": "number"
+          },
+          "t": {
+            "description": "Times from first contact, in s.",
+            "items": {
+              "type": "number"
+            },
+            "title": "T",
+            "type": "array"
+          }
+        },
+        "required": [
+          "t",
+          "force",
+          "average_force",
+          "peak_force"
+        ],
+        "title": "ForcePulse",
+        "type": "object"
+      },
+      "FoundationsCollisionsRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "contact_time": {
+            "default": 0.1,
+            "description": "Contact time \u0394t in s, for the average force and the force-time graph.",
+            "maximum": 10.0,
+            "minimum": 0.0001,
+            "title": "Contact Time",
+            "type": "number"
+          },
+          "save_experiment": {
+            "default": true,
+            "title": "Save Experiment",
+            "type": "boolean"
+          },
+          "setup": {
+            "discriminator": {
+              "mapping": {
+                "collision_1d": "#/components/schemas/Collision1D",
+                "collision_2d": "#/components/schemas/Collision2D",
+                "explosion_1d": "#/components/schemas/Explosion1D"
+              },
+              "propertyName": "kind"
+            },
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/Collision1D"
+              },
+              {
+                "$ref": "#/components/schemas/Explosion1D"
+              },
+              {
+                "$ref": "#/components/schemas/Collision2D"
+              }
+            ],
+            "title": "Setup"
+          }
+        },
+        "title": "FoundationsCollisionsRequest",
+        "type": "object"
+      },
+      "FoundationsCollisionsResponse": {
+        "additionalProperties": false,
+        "properties": {
+          "assumptions": {
+            "items": {
+              "$ref": "#/components/schemas/Assumption"
+            },
+            "title": "Assumptions",
+            "type": "array"
+          },
+          "bodies": {
+            "items": {
+              "$ref": "#/components/schemas/BodyOut"
+            },
+            "title": "Bodies",
+            "type": "array"
+          },
+          "checks": {
+            "items": {
+              "$ref": "#/components/schemas/ValidationCheck"
+            },
+            "title": "Checks",
+            "type": "array"
+          },
+          "com_velocity": {
+            "description": "Centre-of-mass velocity [x, y], in m/s.",
+            "items": {
+              "type": "number"
+            },
+            "title": "Com Velocity",
+            "type": "array"
+          },
+          "contact_time": {
+            "title": "Contact Time",
+            "type": "number"
+          },
+          "frames": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Frames"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Exact positions for the 1-D animation, else null."
+          },
+          "impulse_magnitude": {
+            "description": "|J| on each body, in N s.",
+            "title": "Impulse Magnitude",
+            "type": "number"
+          },
+          "ke_after": {
+            "title": "Ke After",
+            "type": "number"
+          },
+          "ke_before": {
+            "description": "Total kinetic energy before, in J.",
+            "title": "Ke Before",
+            "type": "number"
+          },
+          "ke_change": {
+            "description": "KE_after \u2212 KE_before, in J, from a closed form for the 1-D kinds (\u2212\u00bd\u03bc(1 \u2212 e\u00b2)(u1 \u2212 u2)\u00b2, or +\u00bdm1(v1 \u2212 u)\u00b2 + \u00bdm2(v2 \u2212 u)\u00b2) and by difference in 2-D.",
+            "title": "Ke Change",
+            "type": "number"
+          },
+          "metadata": {
+            "$ref": "#/components/schemas/RunMetadata"
+          },
+          "model": {
+            "$ref": "#/components/schemas/ModelInfo"
+          },
+          "notes": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Notes",
+            "type": "array"
+          },
+          "outcome": {
+            "enum": [
+              "elastic",
+              "inelastic",
+              "perfectly_inelastic",
+              "explosion",
+              "energy_gained"
+            ],
+            "title": "Outcome",
+            "type": "string"
+          },
+          "p_after": {
+            "items": {
+              "type": "number"
+            },
+            "title": "P After",
+            "type": "array"
+          },
+          "p_before": {
+            "description": "Total momentum before [x, y], in kg m/s.",
+            "items": {
+              "type": "number"
+            },
+            "title": "P Before",
+            "type": "array"
+          },
+          "pulse": {
+            "$ref": "#/components/schemas/ForcePulse"
+          },
+          "setup": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Collision1D"
+              },
+              {
+                "$ref": "#/components/schemas/Explosion1D"
+              },
+              {
+                "$ref": "#/components/schemas/Collision2D"
+              }
+            ],
+            "title": "Setup"
+          },
+          "units": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "title": "Units",
+            "type": "object"
+          }
+        },
+        "required": [
+          "model",
+          "setup",
+          "contact_time",
+          "units",
+          "assumptions",
+          "bodies",
+          "p_before",
+          "p_after",
+          "ke_before",
+          "ke_after",
+          "ke_change",
+          "com_velocity",
+          "outcome",
+          "impulse_magnitude",
+          "pulse",
+          "frames",
+          "checks",
+          "notes",
+          "metadata"
+        ],
+        "title": "FoundationsCollisionsResponse",
+        "type": "object"
+      },
+      "Frames": {
+        "additionalProperties": false,
+        "properties": {
+          "t": {
+            "description": "Times, in s; contact at t = 0.",
+            "items": {
+              "type": "number"
+            },
+            "title": "T",
+            "type": "array"
+          },
+          "x1": {
+            "description": "Front (right) face of body 1, in m.",
+            "items": {
+              "type": "number"
+            },
+            "title": "X1",
+            "type": "array"
+          },
+          "x2": {
+            "description": "Back (left) face of body 2, in m.",
+            "items": {
+              "type": "number"
+            },
+            "title": "X2",
+            "type": "array"
+          }
+        },
+        "required": [
+          "t",
+          "x1",
+          "x2"
+        ],
+        "title": "Frames",
+        "type": "object"
+      },
       "HTTPValidationError": {
         "properties": {
           "detail": {
@@ -2131,6 +2917,79 @@
           "counts"
         ],
         "title": "HistogramBins",
+        "type": "object"
+      },
+      "IbConventions": {
+        "additionalProperties": false,
+        "description": "What the IB (and a TI-84 or Casio GDC) reports.",
+        "properties": {
+          "iqr": {
+            "description": "Q3 - Q1.",
+            "title": "Iqr",
+            "type": "number"
+          },
+          "lower_fence": {
+            "description": "Q1 - 1.5 IQR.",
+            "title": "Lower Fence",
+            "type": "number"
+          },
+          "outliers": {
+            "description": "Values strictly beyond a fence, ascending.",
+            "items": {
+              "type": "number"
+            },
+            "title": "Outliers",
+            "type": "array"
+          },
+          "q1": {
+            "description": "Median of the lower half (median excluded when n is odd).",
+            "title": "Q1",
+            "type": "number"
+          },
+          "q3": {
+            "description": "Median of the upper half.",
+            "title": "Q3",
+            "type": "number"
+          },
+          "standard_deviation": {
+            "description": "sigma, dividing by n.",
+            "title": "Standard Deviation",
+            "type": "number"
+          },
+          "upper_fence": {
+            "description": "Q3 + 1.5 IQR.",
+            "title": "Upper Fence",
+            "type": "number"
+          },
+          "variance": {
+            "description": "sigma^2 = sum (x - mean)^2 / n.",
+            "title": "Variance",
+            "type": "number"
+          },
+          "whisker_high": {
+            "description": "Largest value that is not an outlier.",
+            "title": "Whisker High",
+            "type": "number"
+          },
+          "whisker_low": {
+            "description": "Smallest value that is not an outlier.",
+            "title": "Whisker Low",
+            "type": "number"
+          }
+        },
+        "required": [
+          "q1",
+          "q3",
+          "iqr",
+          "variance",
+          "standard_deviation",
+          "lower_fence",
+          "upper_fence",
+          "outliers",
+          "whisker_low",
+          "whisker_high"
+        ],
+        "title": "IbConventions",
         "type": "object"
       },
       "ImpulseRequest": {
@@ -2426,6 +3285,53 @@
         "title": "ImpulseSummary",
         "type": "object"
       },
+      "IncomeElasticity": {
+        "additionalProperties": false,
+        "description": "YED at the examined price for an income change from Y to Y (1 + s).",
+        "properties": {
+          "band": {
+            "enum": [
+              "inferior",
+              "necessity",
+              "luxury",
+              "no income effect"
+            ],
+            "title": "Band",
+            "type": "string"
+          },
+          "income_after": {
+            "title": "Income After",
+            "type": "number"
+          },
+          "income_before": {
+            "title": "Income Before",
+            "type": "number"
+          },
+          "quantity_after": {
+            "title": "Quantity After",
+            "type": "number"
+          },
+          "quantity_before": {
+            "title": "Quantity Before",
+            "type": "number"
+          },
+          "yed": {
+            "description": "%dQd / %dY from Y (the IB formula).",
+            "title": "Yed",
+            "type": "number"
+          }
+        },
+        "required": [
+          "income_before",
+          "income_after",
+          "quantity_before",
+          "quantity_after",
+          "yed",
+          "band"
+        ],
+        "title": "IncomeElasticity",
+        "type": "object"
+      },
       "IntegratorRun": {
         "additionalProperties": false,
         "properties": {
@@ -2716,6 +3622,45 @@
           "metadata"
         ],
         "title": "IntegratorStudyResponse",
+        "type": "object"
+      },
+      "InterpolatedConventions": {
+        "additionalProperties": false,
+        "description": "What the Quant lab's profiler, NumPy's default percentile and Excel's QUARTILE.INC and\nSTDEV.S report.",
+        "properties": {
+          "iqr": {
+            "title": "Iqr",
+            "type": "number"
+          },
+          "q1": {
+            "description": "Type 7 quantile at p = 0.25.",
+            "title": "Q1",
+            "type": "number"
+          },
+          "q3": {
+            "description": "Type 7 quantile at p = 0.75.",
+            "title": "Q3",
+            "type": "number"
+          },
+          "standard_deviation": {
+            "description": "s, dividing by n - 1.",
+            "title": "Standard Deviation",
+            "type": "number"
+          },
+          "variance": {
+            "description": "s^2 = sum (x - mean)^2 / (n - 1).",
+            "title": "Variance",
+            "type": "number"
+          }
+        },
+        "required": [
+          "q1",
+          "q3",
+          "iqr",
+          "variance",
+          "standard_deviation"
+        ],
+        "title": "InterpolatedConventions",
         "type": "object"
       },
       "KindCounts": {
@@ -3173,6 +4118,575 @@
           "replay_needs_file"
         ],
         "title": "LoggedRun",
+        "type": "object"
+      },
+      "MarketDiagram": {
+        "additionalProperties": false,
+        "description": "The four curves and total revenue on one price grid, for drawing (quantities >= 0).",
+        "properties": {
+          "demand_after": {
+            "items": {
+              "type": "number"
+            },
+            "title": "Demand After",
+            "type": "array"
+          },
+          "demand_before": {
+            "items": {
+              "type": "number"
+            },
+            "title": "Demand Before",
+            "type": "array"
+          },
+          "price": {
+            "items": {
+              "type": "number"
+            },
+            "title": "Price",
+            "type": "array"
+          },
+          "revenue_after": {
+            "description": "P x Qd(P) on the demand curve after shifts.",
+            "items": {
+              "type": "number"
+            },
+            "title": "Revenue After",
+            "type": "array"
+          },
+          "supply_after": {
+            "items": {
+              "type": "number"
+            },
+            "title": "Supply After",
+            "type": "array"
+          },
+          "supply_before": {
+            "items": {
+              "type": "number"
+            },
+            "title": "Supply Before",
+            "type": "array"
+          }
+        },
+        "required": [
+          "price",
+          "demand_before",
+          "supply_before",
+          "demand_after",
+          "supply_after",
+          "revenue_after"
+        ],
+        "title": "MarketDiagram",
+        "type": "object"
+      },
+      "MarketInputs": {
+        "additionalProperties": false,
+        "description": "Every input that determines the numbers (what is stored and replayed).",
+        "properties": {
+          "demand_intercept": {
+            "default": 1000.0,
+            "description": "a in Qd = a - bP: the quantity demanded at a price of 0.",
+            "maximum": 1000000.0,
+            "minimum": 0.001,
+            "title": "Demand Intercept",
+            "type": "number"
+          },
+          "demand_shift": {
+            "default": 300.0,
+            "description": "Moves demand right (positive) or left (negative) by this many units at every price, for example after a change in tastes or in the price of a substitute.",
+            "maximum": 1000000.0,
+            "minimum": -1000000.0,
+            "title": "Demand Shift",
+            "type": "number"
+          },
+          "demand_slope": {
+            "default": 50.0,
+            "description": "b in Qd = a - bP: how many fewer units are demanded per unit rise in price.",
+            "maximum": 1000.0,
+            "minimum": 0.001,
+            "title": "Demand Slope",
+            "type": "number"
+          },
+          "income": {
+            "default": 2000.0,
+            "description": "Average consumer income Y at the start.",
+            "maximum": 1000000.0,
+            "minimum": 1.0,
+            "title": "Income",
+            "type": "number"
+          },
+          "income_change_pct": {
+            "default": 10.0,
+            "description": "The income change used for YED, in percent.",
+            "maximum": 100.0,
+            "minimum": -50.0,
+            "title": "Income Change Pct",
+            "type": "number"
+          },
+          "income_effect": {
+            "default": 0.15,
+            "description": "h: extra units demanded (at every price) per unit rise in income; negative for an inferior good.",
+            "maximum": 1000.0,
+            "minimum": -1000.0,
+            "title": "Income Effect",
+            "type": "number"
+          },
+          "price_change_pct": {
+            "default": 10.0,
+            "description": "The price change used for PED, PES and total revenue, in percent.",
+            "maximum": 100.0,
+            "minimum": -50.0,
+            "title": "Price Change Pct",
+            "type": "number"
+          },
+          "price_gap": {
+            "default": 0.0,
+            "description": "The price examined, as a distance from the new equilibrium price: above 0 gives a surplus, below 0 a shortage. Elasticities are measured from this price.",
+            "maximum": 1000000000.0,
+            "minimum": -1000000000.0,
+            "title": "Price Gap",
+            "type": "number"
+          },
+          "supply_intercept": {
+            "default": -200.0,
+            "description": "c in Qs = c + dP: negative means nothing is supplied until the price reaches -c/d.",
+            "maximum": 1000000.0,
+            "minimum": -1000000.0,
+            "title": "Supply Intercept",
+            "type": "number"
+          },
+          "supply_shift": {
+            "default": 0.0,
+            "description": "Moves supply right (positive) or left (negative) by this many units at every price, for example after a fall or rise in costs of production.",
+            "maximum": 1000000.0,
+            "minimum": -1000000.0,
+            "title": "Supply Shift",
+            "type": "number"
+          },
+          "supply_slope": {
+            "default": 100.0,
+            "description": "d in Qs = c + dP: how many more units are supplied per unit rise in price.",
+            "maximum": 1000.0,
+            "minimum": 0.001,
+            "title": "Supply Slope",
+            "type": "number"
+          }
+        },
+        "title": "MarketInputs",
+        "type": "object"
+      },
+      "MarketRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "demand_intercept": {
+            "default": 1000.0,
+            "description": "a in Qd = a - bP: the quantity demanded at a price of 0.",
+            "maximum": 1000000.0,
+            "minimum": 0.001,
+            "title": "Demand Intercept",
+            "type": "number"
+          },
+          "demand_shift": {
+            "default": 300.0,
+            "description": "Moves demand right (positive) or left (negative) by this many units at every price, for example after a change in tastes or in the price of a substitute.",
+            "maximum": 1000000.0,
+            "minimum": -1000000.0,
+            "title": "Demand Shift",
+            "type": "number"
+          },
+          "demand_slope": {
+            "default": 50.0,
+            "description": "b in Qd = a - bP: how many fewer units are demanded per unit rise in price.",
+            "maximum": 1000.0,
+            "minimum": 0.001,
+            "title": "Demand Slope",
+            "type": "number"
+          },
+          "income": {
+            "default": 2000.0,
+            "description": "Average consumer income Y at the start.",
+            "maximum": 1000000.0,
+            "minimum": 1.0,
+            "title": "Income",
+            "type": "number"
+          },
+          "income_change_pct": {
+            "default": 10.0,
+            "description": "The income change used for YED, in percent.",
+            "maximum": 100.0,
+            "minimum": -50.0,
+            "title": "Income Change Pct",
+            "type": "number"
+          },
+          "income_effect": {
+            "default": 0.15,
+            "description": "h: extra units demanded (at every price) per unit rise in income; negative for an inferior good.",
+            "maximum": 1000.0,
+            "minimum": -1000.0,
+            "title": "Income Effect",
+            "type": "number"
+          },
+          "price_change_pct": {
+            "default": 10.0,
+            "description": "The price change used for PED, PES and total revenue, in percent.",
+            "maximum": 100.0,
+            "minimum": -50.0,
+            "title": "Price Change Pct",
+            "type": "number"
+          },
+          "price_gap": {
+            "default": 0.0,
+            "description": "The price examined, as a distance from the new equilibrium price: above 0 gives a surplus, below 0 a shortage. Elasticities are measured from this price.",
+            "maximum": 1000000000.0,
+            "minimum": -1000000000.0,
+            "title": "Price Gap",
+            "type": "number"
+          },
+          "save_experiment": {
+            "default": true,
+            "title": "Save Experiment",
+            "type": "boolean"
+          },
+          "supply_intercept": {
+            "default": -200.0,
+            "description": "c in Qs = c + dP: negative means nothing is supplied until the price reaches -c/d.",
+            "maximum": 1000000.0,
+            "minimum": -1000000.0,
+            "title": "Supply Intercept",
+            "type": "number"
+          },
+          "supply_shift": {
+            "default": 0.0,
+            "description": "Moves supply right (positive) or left (negative) by this many units at every price, for example after a fall or rise in costs of production.",
+            "maximum": 1000000.0,
+            "minimum": -1000000.0,
+            "title": "Supply Shift",
+            "type": "number"
+          },
+          "supply_slope": {
+            "default": 100.0,
+            "description": "d in Qs = c + dP: how many more units are supplied per unit rise in price.",
+            "maximum": 1000.0,
+            "minimum": 0.001,
+            "title": "Supply Slope",
+            "type": "number"
+          }
+        },
+        "title": "MarketRequest",
+        "type": "object"
+      },
+      "MarketResponse": {
+        "additionalProperties": false,
+        "properties": {
+          "after": {
+            "$ref": "#/components/schemas/MarketState"
+          },
+          "assumptions": {
+            "items": {
+              "$ref": "#/components/schemas/Assumption"
+            },
+            "title": "Assumptions",
+            "type": "array"
+          },
+          "at_price": {
+            "$ref": "#/components/schemas/PriceState"
+          },
+          "before": {
+            "$ref": "#/components/schemas/MarketState"
+          },
+          "checks": {
+            "items": {
+              "$ref": "#/components/schemas/ValidationCheck"
+            },
+            "title": "Checks",
+            "type": "array"
+          },
+          "demand_elasticity": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/DemandElasticity"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "demand_elasticity_note": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Why PED is not defined, if it is not.",
+            "title": "Demand Elasticity Note"
+          },
+          "diagram": {
+            "$ref": "#/components/schemas/MarketDiagram"
+          },
+          "equations": {
+            "items": {
+              "$ref": "#/components/schemas/Equation"
+            },
+            "title": "Equations",
+            "type": "array"
+          },
+          "illustrative_note": {
+            "title": "Illustrative Note",
+            "type": "string"
+          },
+          "income_elasticity": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/IncomeElasticity"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "income_elasticity_note": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Income Elasticity Note"
+          },
+          "metadata": {
+            "$ref": "#/components/schemas/RunMetadata"
+          },
+          "method_note": {
+            "title": "Method Note",
+            "type": "string"
+          },
+          "model": {
+            "$ref": "#/components/schemas/ModelInfo"
+          },
+          "parameters": {
+            "$ref": "#/components/schemas/MarketInputs",
+            "description": "The inputs, echoed."
+          },
+          "summary": {
+            "$ref": "#/components/schemas/MarketSummary"
+          },
+          "supply_elasticity": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/SupplyElasticity"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "supply_elasticity_note": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Supply Elasticity Note"
+          },
+          "units": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "title": "Units",
+            "type": "object"
+          }
+        },
+        "required": [
+          "model",
+          "parameters",
+          "units",
+          "assumptions",
+          "equations",
+          "before",
+          "after",
+          "at_price",
+          "demand_elasticity",
+          "demand_elasticity_note",
+          "income_elasticity",
+          "income_elasticity_note",
+          "supply_elasticity",
+          "supply_elasticity_note",
+          "diagram",
+          "summary",
+          "checks",
+          "method_note",
+          "illustrative_note",
+          "metadata"
+        ],
+        "title": "MarketResponse",
+        "type": "object"
+      },
+      "MarketState": {
+        "additionalProperties": false,
+        "description": "One market (before or after the shifts), at its equilibrium.",
+        "properties": {
+          "choke_price": {
+            "description": "a/b: the price where demand reaches 0.",
+            "title": "Choke Price",
+            "type": "number"
+          },
+          "consumer_surplus": {
+            "title": "Consumer Surplus",
+            "type": "number"
+          },
+          "demand_intercept": {
+            "description": "a, after any shift.",
+            "title": "Demand Intercept",
+            "type": "number"
+          },
+          "equilibrium_price": {
+            "description": "P* = (a - c)/(b + d).",
+            "title": "Equilibrium Price",
+            "type": "number"
+          },
+          "equilibrium_quantity": {
+            "description": "Q* = (ad + bc)/(b + d).",
+            "title": "Equilibrium Quantity",
+            "type": "number"
+          },
+          "producer_surplus": {
+            "title": "Producer Surplus",
+            "type": "number"
+          },
+          "supply_intercept": {
+            "description": "c, after any shift.",
+            "title": "Supply Intercept",
+            "type": "number"
+          },
+          "supply_start_price": {
+            "description": "max(-c/d, 0).",
+            "title": "Supply Start Price",
+            "type": "number"
+          },
+          "total_surplus": {
+            "description": "Consumer plus producer surplus (social surplus).",
+            "title": "Total Surplus",
+            "type": "number"
+          }
+        },
+        "required": [
+          "demand_intercept",
+          "supply_intercept",
+          "equilibrium_price",
+          "equilibrium_quantity",
+          "choke_price",
+          "supply_start_price",
+          "consumer_surplus",
+          "producer_surplus",
+          "total_surplus"
+        ],
+        "title": "MarketState",
+        "type": "object"
+      },
+      "MarketSummary": {
+        "additionalProperties": false,
+        "properties": {
+          "consumer_surplus_after": {
+            "title": "Consumer Surplus After",
+            "type": "number"
+          },
+          "equilibrium_price_after": {
+            "title": "Equilibrium Price After",
+            "type": "number"
+          },
+          "equilibrium_price_before": {
+            "title": "Equilibrium Price Before",
+            "type": "number"
+          },
+          "equilibrium_quantity_after": {
+            "title": "Equilibrium Quantity After",
+            "type": "number"
+          },
+          "equilibrium_quantity_before": {
+            "title": "Equilibrium Quantity Before",
+            "type": "number"
+          },
+          "examined_price": {
+            "title": "Examined Price",
+            "type": "number"
+          },
+          "excess_demand": {
+            "title": "Excess Demand",
+            "type": "number"
+          },
+          "ped_ib": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Null when PED is not defined at this price.",
+            "title": "Ped Ib"
+          },
+          "pes_ib": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Pes Ib"
+          },
+          "producer_surplus_after": {
+            "title": "Producer Surplus After",
+            "type": "number"
+          },
+          "revenue_change": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Revenue Change"
+          },
+          "yed": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Yed"
+          }
+        },
+        "required": [
+          "equilibrium_price_before",
+          "equilibrium_quantity_before",
+          "equilibrium_price_after",
+          "equilibrium_quantity_after",
+          "examined_price",
+          "excess_demand",
+          "consumer_surplus_after",
+          "producer_surplus_after",
+          "ped_ib",
+          "revenue_change",
+          "yed",
+          "pes_ib"
+        ],
+        "title": "MarketSummary",
         "type": "object"
       },
       "MethodStudyResult": {
@@ -5847,6 +7361,54 @@
         "title": "Preview",
         "type": "object"
       },
+      "PriceState": {
+        "additionalProperties": false,
+        "description": "The market after the shifts at the examined price P = P* + gap.",
+        "properties": {
+          "excess_demand": {
+            "description": "Qd - Qs: positive is a shortage.",
+            "title": "Excess Demand",
+            "type": "number"
+          },
+          "price": {
+            "title": "Price",
+            "type": "number"
+          },
+          "quantity_demanded": {
+            "title": "Quantity Demanded",
+            "type": "number"
+          },
+          "quantity_supplied": {
+            "title": "Quantity Supplied",
+            "type": "number"
+          },
+          "quantity_traded": {
+            "description": "min(Qd, Qs): the short side of the market.",
+            "title": "Quantity Traded",
+            "type": "number"
+          },
+          "situation": {
+            "description": "'equilibrium' when |Qd - Qs| is within the rounding bound of check C1.",
+            "enum": [
+              "shortage",
+              "surplus",
+              "equilibrium"
+            ],
+            "title": "Situation",
+            "type": "string"
+          }
+        },
+        "required": [
+          "price",
+          "quantity_demanded",
+          "quantity_supplied",
+          "excess_demand",
+          "quantity_traded",
+          "situation"
+        ],
+        "title": "PriceState",
+        "type": "object"
+      },
       "ProfileRequest": {
         "additionalProperties": false,
         "properties": {
@@ -6955,6 +8517,15 @@
               },
               {
                 "$ref": "#/components/schemas/TwoBodyResponse"
+              },
+              {
+                "$ref": "#/components/schemas/FoundationsCollisionsResponse"
+              },
+              {
+                "$ref": "#/components/schemas/DescriptiveResponse"
+              },
+              {
+                "$ref": "#/components/schemas/MarketResponse"
               }
             ],
             "title": "Response"
@@ -8821,6 +10392,54 @@
         "title": "SteadyState",
         "type": "object"
       },
+      "SupplyElasticity": {
+        "additionalProperties": false,
+        "description": "PES for a price change from P0 to P1 = P0 (1 + r), on new supply.",
+        "properties": {
+          "band": {
+            "enum": [
+              "elastic",
+              "unit elastic",
+              "inelastic"
+            ],
+            "title": "Band",
+            "type": "string"
+          },
+          "pes_ib": {
+            "description": "%dQs / %dP from P0 (the IB formula).",
+            "title": "Pes Ib",
+            "type": "number"
+          },
+          "pes_midpoint": {
+            "description": "Changes measured from the averages (extension).",
+            "title": "Pes Midpoint",
+            "type": "number"
+          },
+          "pes_point": {
+            "description": "dP0/Qs(P0), the slope form at P0 (extension).",
+            "title": "Pes Point",
+            "type": "number"
+          },
+          "quantity_after": {
+            "title": "Quantity After",
+            "type": "number"
+          },
+          "quantity_before": {
+            "title": "Quantity Before",
+            "type": "number"
+          }
+        },
+        "required": [
+          "quantity_before",
+          "quantity_after",
+          "pes_ib",
+          "pes_midpoint",
+          "pes_point",
+          "band"
+        ],
+        "title": "SupplyElasticity",
+        "type": "object"
+      },
       "Sweep": {
         "additionalProperties": false,
         "properties": {
@@ -9129,6 +10748,46 @@
           "y"
         ],
         "title": "TrajectorySample",
+        "type": "object"
+      },
+      "TransformStats": {
+        "additionalProperties": false,
+        "properties": {
+          "iqr": {
+            "title": "Iqr",
+            "type": "number"
+          },
+          "mean": {
+            "title": "Mean",
+            "type": "number"
+          },
+          "median": {
+            "title": "Median",
+            "type": "number"
+          },
+          "q1": {
+            "title": "Q1",
+            "type": "number"
+          },
+          "q3": {
+            "title": "Q3",
+            "type": "number"
+          },
+          "standard_deviation": {
+            "description": "sigma (IB convention).",
+            "title": "Standard Deviation",
+            "type": "number"
+          }
+        },
+        "required": [
+          "mean",
+          "median",
+          "q1",
+          "q3",
+          "iqr",
+          "standard_deviation"
+        ],
+        "title": "TransformStats",
         "type": "object"
       },
       "TwoBodyRequest": {
@@ -10382,6 +12041,218 @@
         "summary": "Replay Experiment",
         "tags": [
           "experiments"
+        ]
+      }
+    },
+    "/api/v1/foundations/economy/market/info": {
+      "get": {
+        "operationId": "market_info_api_v1_foundations_economy_market_info_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ModelInfo"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Market Info",
+        "tags": [
+          "foundations"
+        ]
+      }
+    },
+    "/api/v1/foundations/economy/market/simulate": {
+      "post": {
+        "operationId": "simulate_market_api_v1_foundations_economy_market_simulate_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/MarketRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MarketResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Simulate Market",
+        "tags": [
+          "foundations"
+        ]
+      }
+    },
+    "/api/v1/foundations/physics/collisions/info": {
+      "get": {
+        "operationId": "foundations_collisions_info_api_v1_foundations_physics_collisions_info_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ModelInfo"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Foundations Collisions Info",
+        "tags": [
+          "foundations"
+        ]
+      }
+    },
+    "/api/v1/foundations/physics/collisions/presets": {
+      "get": {
+        "operationId": "foundations_collisions_presets_api_v1_foundations_physics_collisions_presets_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "additionalProperties": true,
+                    "type": "object"
+                  },
+                  "title": "Response Foundations Collisions Presets Api V1 Foundations Physics Collisions Presets Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Foundations Collisions Presets",
+        "tags": [
+          "foundations"
+        ]
+      }
+    },
+    "/api/v1/foundations/physics/collisions/simulate": {
+      "post": {
+        "operationId": "simulate_foundations_collisions_api_v1_foundations_physics_collisions_simulate_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/FoundationsCollisionsRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FoundationsCollisionsResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Simulate Foundations Collisions",
+        "tags": [
+          "foundations"
+        ]
+      }
+    },
+    "/api/v1/foundations/quant/descriptive/info": {
+      "get": {
+        "operationId": "descriptive_info_api_v1_foundations_quant_descriptive_info_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ModelInfo"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Descriptive Info",
+        "tags": [
+          "foundations"
+        ]
+      }
+    },
+    "/api/v1/foundations/quant/descriptive/run": {
+      "post": {
+        "operationId": "run_descriptive_api_v1_foundations_quant_descriptive_run_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DescriptiveRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DescriptiveResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Run Descriptive",
+        "tags": [
+          "foundations"
         ]
       }
     },

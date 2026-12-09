@@ -219,8 +219,12 @@ export function referenceSeries(r: ModelResponse): ChartSeries {
   // match this run's in number or order, so its position lines would not mean the same thing.
   // No overlay for the discs (4.2) for the same reason: a reference run's discs need not match
   // this run's, and 2-D runs are chaotic, so its paths would not mean the same thing.
+  // No overlay for the IB market lab (Track A, A1): its diagram already draws the market before
+  // the shifts as the baseline, and a reference run's curves would add a third pair of lines.
   // No overlay for the two-body orbits (4.3): the run is itself the exact solution of the
   // model (Kepler's equation solved at each sample), so there is nothing to compare it with.
+  // No overlay for the IB Foundations collisions (Track A2): each run is one exact collision,
+  // compared with a reference run in the table, not as curves.
   // No overlay for the impulse responses, the schools, the Monte Carlo or the sensitivity study (3.4-3.7: panels beside the
   // Workspace, which has no reference run), the dataset profile (compared in a table) or the resonance sweep (plan D13,
   // decision 17: its panel sits beside the Workspace, which has no reference run).

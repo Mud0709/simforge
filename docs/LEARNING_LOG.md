@@ -14,6 +14,27 @@ maps each to its new hash. GitHub PR pages keep the old hashes.
 
 ---
 
+## IB Foundations, first three modules: A2 momentum, A1 market, Q1 descriptive statistics (DRAFT, awaiting the author)
+- **Merged:** PR #48 (2026-12-09, Track A2, Physics: momentum, impulse and collisions), PR #49
+  (Q1, Quant: describing data the IB way) and PR #50 (A1, Economy: market equilibrium and
+  elasticity). The first modules of the additive Track A, in the new `/foundations` area; Track B is
+  unchanged.
+- **What they do:** A2 runs 1-D and 2-D collisions and explosions and shows momentum kept and
+  kinetic energy kept only when elastic (pages `/foundations/physics/collisions`). A1 takes
+  straight-line demand and supply, finds equilibrium before and after a shift, surpluses, PED, YED,
+  PES and total revenue (`/foundations/economy/market`). Q1 summarises a data set the IB way
+  (`/foundations/quant/descriptive`). Guides: Physics, Economy and Quant guides; briefs
+  `docs/briefs/A2.md` and `docs/briefs/A1.md`.
+- **Key concepts:** momentum is conserved because the forces between the bodies are equal and
+  opposite; energy lost = ½μ(1 − e²)(u₁ − u₂)²; on a straight-line demand curve PED changes along
+  the curve even though the slope does not; tests check these against exact fraction arithmetic.
+- **Decisions and trade-offs:** Track A modules are simpler precursors; they do not replace the
+  Track B items on the same topics. Detail for each is in its brief and plan
+  (`docs/plans/TRACK_A_A1_PLAN.md`, `TRACK_A_A2_PLAN.md`).
+- **Revisit:** the next IB Physics modules chosen on 2026-12-05 (circular orbits, SHM, motion
+  graphs); Q1 conventions (quartile rules differ between hand methods and GDCs).
+- **Next:** Track B 4.4, the long-run integrator comparison (plan first).
+
 ## Roadmap 4.3: two-body orbits (DRAFT, awaiting the author)
 - **Merged:** PR #47 (2026-12-05, step 4.3): `physics.orbits.two_body` v1.0.0, the page
   `/physics/orbits`. Plans merged before it: PR #45 (4.3) and PR #46 (a resting-contact rule for

@@ -407,6 +407,44 @@ const CASES: [string, string, Record<string, unknown>][] = [
       n_samples: 83,
     },
   ],
+  [
+    // IB Foundations P3 (Track A2): a 1-D inelastic collision no preset or other test uses.
+    // The stored inputs are the setup (flattened to setup.kind, setup.m1, ...) and contact_time;
+    // the summary is the velocities after, the energies, the impulse and the outcome.
+    "physics.foundations.collisions (an inelastic collision on a line)",
+    "/foundations/physics/collisions/simulate",
+    {
+      setup: { kind: "collision_1d", m1: 1.3, m2: 0.45, u1: 2.6, u2: -0.8, e: 0.55 },
+      contact_time: 0.07,
+    },
+  ],
+  [
+    // IB Foundations Q1: the values are stored in the order sent (a list stays a list).
+    "quant.foundations.descriptive (decimals, a tie and an outlier, a < 0)",
+    "/foundations/quant/descriptive/run",
+    { values: [2.6, -0.4, 2.6, 1.15, 18.25, 0.9, 3.3], scale: -1.5, shift: 0.75 },
+  ],
+  [
+    // Track A, A1: the market lab. Values no other test uses: Qd = 640 - 12.5P, Qs = -35 + 27P,
+    // demand -22, supply +15, so P* = (618 + 20)/39.5 = 16.15 > 0 and Q* > 0; a price 2.4 below
+    // it (a shortage) and an inferior good. The stored inputs are the eleven request fields;
+    // the stored summary is the twelve summary fields.
+    "economy.foundations.market (a shortage, an inferior good)",
+    "/foundations/economy/market/simulate",
+    {
+      demand_intercept: 640,
+      demand_slope: 12.5,
+      supply_intercept: -35,
+      supply_slope: 27,
+      demand_shift: -22,
+      supply_shift: 15,
+      price_gap: -2.4,
+      price_change_pct: 6.5,
+      income: 910,
+      income_effect: -0.04,
+      income_change_pct: 15,
+    },
+  ],
 ];
 
 for (const [name, path, body] of CASES) {
