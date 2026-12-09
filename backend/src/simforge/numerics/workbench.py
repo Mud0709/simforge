@@ -1,4 +1,4 @@
-"""Model-free convergence driver and energy envelope (plan 2.4, D1, D7).
+"""Model-free convergence driver, energy envelope (plan 2.4, D1, D7) and invariant drift (4.4).
 
 A model supplies a :class:`Problem` (right-hand side, initial state, exact solution, error
 measures and its own fit-exclusion rule); :func:`run_convergence` runs each method at each
@@ -124,6 +124,22 @@ def run_convergence(
                 [r.h for r in fit_runs], [r.max_errors[g.name] or 0.0 for r in fit_runs]
             )
         out.append(MethodConvergence(method=method, runs=runs, local_orders=orders, fits=fits))
+    return out
+
+
+def invariant_error(t: FloatArray, values: FloatArray, scale: float) -> FloatArray:
+    """Signed drift of a conserved quantity, (values - values[0]) / scale (plan 4.4, D5).
+
+    Subtracts before dividing: dividing first rounds each quotient and can lose a small drift
+    of a large value. ``scale`` (finite, > 0) is the caller's, e.g. |E_0|, |L_0| or 1."""
+    if len(t) != len(values):
+        raise ValueError(f"t and values differ in length ({len(t)} vs {len(values)})")
+    if len(t) == 0:
+        raise ValueError("cannot measure the drift of an empty series")
+    if not (math.isfinite(scale) and scale > 0):
+        raise ValueError(f"scale must be finite and > 0, got {scale!r}")
+    v = np.asarray(values, dtype=np.float64)
+    out: FloatArray = (v - v[0]) / scale
     return out
 
 

@@ -63,5 +63,7 @@ For scale: on 2026-10-24 a short reply in this session moved the 7-day window by
   reviewed, whole-step review); usage, subagents by agent and rungs unknown (no usage readings).
 
 ## Current unit
-Roadmap 4.4 (long-run integrator comparison), in Phase 4 (authorised): no plan yet, so the next
-tick is a plan-and-build tick. 4.3 merged (PR #47) and its learning-log draft is written.
+Roadmap 4.4 (long-run integrator comparison), Phase 4: plan reviewed (`docs/plans/ROADMAP_4_4_PLAN.md`).
+Slice 1 built and green (risky: review pending, one fresh `reviewer` in the review-and-fix tick).
+Slices 2-4 unbuilt: the next tick is a **build tick** (slice 2 API, slice 3 page, slice 4 docs,
+guide Part 27, brief). Subagents used so far for 4.4: 3 plan reviewers, 1 test writer, 1 builder.

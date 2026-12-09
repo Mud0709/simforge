@@ -1,4 +1,4 @@
-Last updated: 2026-12-05, IB Foundations P3 (momentum and collisions) built and reviewed; PR open
+Last updated: 2026-12-09, autopilot plan-and-build tick for 4.4: plan reviewed, slice 1 built (not pushed as a PR)
 Working branch: autopilot/working
 <!-- Overwrite after each meaningful task (skill simforge-status). Keep these headings: the
 start hook prints "Next action" and "Open decisions"; the fresh-session autopilot reads
@@ -9,11 +9,11 @@ other branch is warned by the start brief and shown this file from origin/<worki
 # SimForge handoff
 
 ## Next action
-**Review and merge the IB Foundations P3 PR** from `feature/ib-foundations-physics` (Track A2:
-momentum, impulse and collisions in the new `/foundations` area). Track B is unchanged: the
-autopilot's next units on `autopilot/working` are still the 4.3 learning-log `DRAFT` and the 4.4
-plan. Parallel threads are building the Economics and Quant Foundations modules on their own
-branches; whichever PR merges second merges `main` and resolves the shared-file conflicts.
+Autopilot, roadmap 4.4 (long-run integrator comparison) on `autopilot/working`: the plan
+(`docs/plans/ROADMAP_4_4_PLAN.md`) is reviewed by 3 reviewers and slice 1 (core, schemas, model,
+checks IC1-IC5, `invariant_error`) is built and green (116 tests), marked review pending. The
+next tick is a build tick: slices 2 (API), 3 (page), 4 (docs, guide Part 27, brief), then the
+review-and-fix tick. No PR yet; nothing in this branch is merged to `main` beyond PRs #48-#50.
 Known red: none. The Next.js security notice still stops the first `next build` (a retry passes).
 
 ## Open decisions
@@ -31,25 +31,17 @@ Known red: none. The Next.js security notice still stops the first `next build` 
 - **Cloud Playwright:** the installed browser is build 1243, Playwright asks for 1194; a session
   links the 1243 headless shell under the 1194 path before running end-to-end tests.
 
-## Last task: IB Foundations P3 (project thread, 2026-12-05)
-- **Committed and pushed on `feature/ib-foundations-physics`, PR open (not merged):**
-  - Backend `foundations/physics/collisions/` (`core.py`, `schemas.py`, `model.py`), route
-    `api/routes/foundations_physics.py`, registry, outputs union, one golden run appended.
-  - Frontend: `/foundations` index, `/foundations/physics`, `/foundations/physics/collisions`
-    (bars, force-time graph, 4.1 `CollisionScene` for 1-D, momentum vectors for 2-D), nav link,
-    home card, 1.6 wiring, Vitest and Playwright specs, a stored-fields case.
-  - Tests: 364 exact-Fraction core tests, 305 model tests (corner grid, mutant, pulse, frames),
-    18 API tests.
-  - Review: one whole-step reviewer; must-fix items (a preset note, an exercise above the mass
-    limit) and worth-doing items (badges at e = 0, a rounded-elastic note, plan wording) applied.
-  - Docs: SV section, learning guide Part F1, brief A2, ARCHITECTURE decision 34 (the Foundations
-    layout for all three labs), README, ROADMAP A2 ✅ (Track A rows only), the A2 plan's revision.
-- **Plan changes:** D1 replaced (Claude built the core; no author sittings); paths moved to
-  `/foundations`; check FC-ENGINE added (the 4.1 engine as a second code path).
-- **Checks:** `scripts/check.sh --e2e`: 10,050 passed, 6 skipped, 0 failed, then the build stopped
-  at the known Next.js notice; the retried build passed and Playwright passed 124 of 126; the two
-  failures were in the new spec (an ambiguous button name, a chart found by text), fixed, and the
-  spec plus stored-fields then passed 32 of 32.
+## Last task: autopilot tick 2026-12-09 (plan-and-build, 4.4)
+- **Committed and pushed on `autopilot/working`:** the merge of `origin/main` (PRs #48-#50), the
+  learning-log `DRAFT` for those three PRs, the 4.4 plan (reviewed).
+- **Built, committed locally then pushed with this handoff:** slice 1: `physics/orbits/integrator_*.py`,
+  `invariant_error` in `numerics/workbench.py`, 116 tests (the 3 new files plus the workbench file).
+- **Plan changes found by measurement:** the Euler slope window moved to N_o 1024-16384; RK4 to
+  128-1024; the claim "Verlet 10^2 better than RK4's final energy" was false and removed; escape
+  (E >= 0) is a stop; the stop wrapper returns a NaN state so the shared driver keeps earlier nodes.
+- **Not built yet:** the growth-slope fit (D6), response schema and decimation (D8), calling
+  `run_orders` from the model: slice 2.
+- **Checks:** Acceptance 116 passed; full backend suite 9,420 passed, 0 failed (builder's run).
 
 ## Learning handoff
 - **What it is:** two bodies collide or push apart; momentum is always kept, kinetic energy only

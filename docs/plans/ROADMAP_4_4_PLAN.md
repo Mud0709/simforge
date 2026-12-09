@@ -132,7 +132,7 @@ spoil the 10⁻¹² claims of R2 at large N_o): ≤ 10²·ε·√n_steps (one ru
 an empirical rounding allowance, not a bound: random walk; ε = 2.2×10⁻¹⁶); reviewers measured 27-79 ε at N_o = 1000, and thousands of ε
 at N_o = 8, which is why escape stops the check. Slope fit: through the workbench
 `run_convergence`/`fit_order` (with its round-off floors), per-method windows: Euler N_o ∈
-{1024…16384} (measured slope 0.98; at 64-1024 it is 0.67, pre-asymptotic), RK4 {32…256}, symplectic
+{1024…16384} (measured slope 0.98; at 64-1024 it is 0.67, pre-asymptotic), RK4 {128…1024} (measured 4.15; at 32-256 it is 4.43, not yet asymptotic), symplectic
 Euler and Verlet {64…1024}; tolerance ±0.25 (observed). The fitted error is the maximum over all
 nodes of the orbit, never the end node alone: at the exact period end symplectic Euler is
 superconvergent (measured slope 2.0, not 1), as the 2.4 study already found. Long-run slopes are reported, not asserted. Replay tolerances as 4.3 (relative 10⁻⁹).
@@ -149,7 +149,8 @@ in the orders part), returns node series and invariant errors), `integrator_sche
 1. R1: at N_o = 1000, for e ∈ {0, 0.5}, 20 orbits, symplectic Euler and Verlet keep L within
    10²·ε·√n; Euler's per-step ΔL equals h²(v×a) to 10⁻¹²; R2's first-step identity holds to 10⁻¹².
 2. Long run (e = 0.5, 200 steps per orbit, 100 orbits): Verlet's max |ΔE/E₀| is at least 10²
-   times smaller than Euler's and than RK4's **final** |ΔE/E₀|; the RK4 error at its last 10 orbits
+   times smaller than Euler's last kept |ΔE/E₀| (Euler escapes near orbit 77; RK4's final error, 9×10⁻⁵,
+   is smaller than Verlet's bounded 2.7×10⁻³ here, so no such claim is made for RK4); the RK4 error at its last 10 orbits
    exceeds that at its first 10 (secular growth), while Verlet's last-10 maximum is no more than
    twice its first-10 maximum (bounded; observed, tested at these values only).
 3. Convergence through `run_convergence` (one orbit, e = 0.3) with the per-method windows of
