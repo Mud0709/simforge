@@ -29,9 +29,28 @@ def centred(x: FloatArray) -> FloatArray:
     return d - math.fsum(d.tolist()) / n
 
 
-def is_constant(x: FloatArray) -> bool:
-    """SD at most 8·ε·max|x| after careful centring: a spread at rounding level (5.4's 8ε)."""
-    xs = x * pow2_scale(x)
-    d = centred(xs)
-    sd = math.sqrt(math.fsum((d * d).tolist()) / max(len(x) - 1, 1))
-    return sd <= 8.0 * EPS * float(np.max(np.abs(xs)))
+def rounding_floor(levels: FloatArray, kind: str) -> float:
+    """The spread that rounding of the input levels alone can give the analysed series.
+
+    Each level carries about eps·|x| of rounding. A difference inherits it from the levels, not
+    from its own (small) size; a return divides it by the previous level; a log turns it into
+    about eps absolute. Measured in the review: the differences of 3 + 0.1t and the log returns
+    of 3·1.01^t scatter at this level, so judging them by their own size would analyse noise."""
+    big = float(np.max(np.abs(levels)))
+    if kind == "difference":
+        return big
+    if kind in ("simple_return", "log_return"):
+        return big / float(np.min(np.abs(levels[:-1])))
+    if kind == "log":
+        return max(1.0, float(np.max(np.abs(np.log(levels)))))
+    return big
+
+
+def is_constant(x: FloatArray, floor: float | None = None) -> bool:
+    """SD at most 8·eps·floor after careful centring (5.4's 8 eps): a spread at rounding level.
+    ``floor`` defaults to max|x|; for a transformed series pass ``rounding_floor``."""
+    scale = pow2_scale(x)
+    d = centred(x * scale)
+    sd = math.sqrt(math.fsum((d * d).tolist()) / max(len(x) - 1, 1)) / scale
+    ref = float(np.max(np.abs(x))) if floor is None else floor
+    return sd <= 8.0 * EPS * ref

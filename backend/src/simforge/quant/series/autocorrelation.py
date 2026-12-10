@@ -68,6 +68,9 @@ def pacf(r: FloatArray, nlags: int) -> FloatArray:
         else:
             num = float(r[k]) - float(prev @ r[k - 1 : 0 : -1])
             den = 1.0 - float(prev @ r[1:k])
+            if den <= 0.0:  # the ACF is not positive definite to rounding: stop, undefined
+                out[k - 1 :] = np.nan
+                return out
             phi = num / den
             cur = np.empty(k)
             cur[: k - 1] = prev - phi * prev[::-1]
@@ -79,6 +82,8 @@ def pacf(r: FloatArray, nlags: int) -> FloatArray:
 
 def ljung_box(r: FloatArray, n: int, h: int, fitted: int = 0) -> tuple[float, int, float]:
     """Q = n(n + 2) sum_{k<=h} r_k^2/(n - k), chi-square on h - fitted df (asymptotic)."""
+    if len(r) <= h:
+        raise ValueError("the ACF must reach lag h")
     k = np.arange(1, h + 1)
     q = n * (n + 2) * math.fsum((r[1 : h + 1] ** 2 / (n - k)).tolist())
     df = h - fitted

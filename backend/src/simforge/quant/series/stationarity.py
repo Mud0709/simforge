@@ -4,7 +4,13 @@ Their nulls are opposite: ADF's is "has a unit root", KPSS's "is stationary". On
 setting serves both so the nulls stay opposite. statsmodels warns through the global warnings
 filter, and requests run in a thread pool, so every call holds one lock while it records
 warnings: an InterpolationWarning is expected (KPSS's table ends), a SingularMatrixWarning or a
-non-finite result makes the test "not available", anything else is raised again."""
+non-finite result makes the test "not available" (with the numerical warnings that come with a
+singular regression), anything else is raised again.
+
+Accepted limitation: the lock serialises only these calls. On Python 3.12 the warnings filter is
+global, so a warning raised by another request's thread during a call (at most about 0.8 s) is
+recorded here and re-emitted from here. No other SimForge code records warnings, so nothing is
+lost; Python 3.14's context-aware warnings would remove the overlap."""
 
 from __future__ import annotations
 
@@ -68,13 +74,12 @@ def _record(call: Callable[[], Any]) -> tuple[Any, bool]:
             out = call()
         except (ValueError, np.linalg.LinAlgError, OverflowError, ZeroDivisionError):
             return None, True
-    singular = False
+    singular = any(issubclass(w.category, SingularMatrixWarning) for w in caught)
     for w in caught:
-        if issubclass(w.category, InterpolationWarning):
+        if issubclass(w.category, InterpolationWarning | SingularMatrixWarning):
             continue
-        if issubclass(w.category, SingularMatrixWarning | RuntimeWarning):
-            singular = True
-            continue
+        if singular and issubclass(w.category, RuntimeWarning):
+            continue  # the numerical side effects of the singular regression already reported
         warnings.warn_explicit(w.message, w.category, w.filename, w.lineno)
     return out, singular
 
@@ -95,9 +100,7 @@ def adf(x: FloatArray, deterministic: Deterministic) -> Adf:
 
 def kpss_test(x: FloatArray, deterministic: Deterministic) -> Kpss:
     xs = x * pow2_scale(x)
-    res, bad = _record(
-        lambda: kpss(xs, regression=deterministic, nlags="auto", result_object=True)
-    )
+    res, bad = _record(lambda: kpss(xs, regression=deterministic, nlags="auto", result_object=True))
     if res is None or bad or not math.isfinite(res.statistic):
         return Kpss(None, None, None, None, {}, UNAVAILABLE)
     crit = {k: float(v) for k, v in res.critical_values.items()}

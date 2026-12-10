@@ -23,7 +23,7 @@ IntArray = npt.NDArray[np.int64]
 class Series:
     values: FloatArray  # in time order
     dates: IntArray | None  # microseconds since 1970, same order (None without a date column)
-    source_rows: IntArray  # 1-based file rows, same order
+    source_rows: IntArray  # 1-based data rows (header not counted), same order
     position: int  # the value column's position in the cleaned table
     time_position: int | None
 
@@ -36,7 +36,7 @@ def _position(table: CleanTable, name: str) -> int:
 
 def _refuse(count: int, what: str, first_row: int, fix: str) -> DatasetError:
     return DatasetError(
-        f"{count} row(s) {what} (first: file row {first_row}). {fix} "
+        f"{count} row(s) {what} (first: data row {first_row}). {fix} "
         "A series never bridges a gap, because a two-step change would look like one step."
     )
 

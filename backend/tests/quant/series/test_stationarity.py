@@ -6,8 +6,6 @@ extreme series that must not crash."""
 
 from __future__ import annotations
 
-import warnings
-
 import numpy as np
 import pytest
 from scipy import stats
@@ -22,6 +20,7 @@ from simforge.quant.series.stationarity import (
     adf,
     adf_maxlag,
     joint_reading,
+    kpss_rejects,
     kpss_test,
 )
 from simforge.quant.stats.ols import fit
@@ -71,10 +70,11 @@ def test_size_under_the_null() -> None:
     rng = np.random.default_rng(20261211)
     n = 200
     hits = {"adf0": 0, "kpss_c": 0, "kpss_ct": 0, "ljung_box": 0}
-    with warnings.catch_warnings():
-        warnings.simplefilter("ignore")
+    if True:  # no warning is suppressed: none may reach pytest
         for _ in range(REPS):
             walk = np.cumsum(rng.standard_normal(n))
+            # The wrapper always searches lags by AIC, so this checks statsmodels' p-value
+            # surface at lag 0 directly; the wrapper's AIC size is stated as observed.
             r = adfuller(walk, maxlag=0, autolag=None, regression="c", result_object=True)
             hits["adf0"] += r.pvalue < 0.05
             noise = rng.standard_normal(n)
@@ -88,6 +88,7 @@ def test_size_under_the_null() -> None:
             hits["kpss_ct"] += kt.p_bound == "below" or (
                 kt.p_value is not None and kt.p_value < 0.05
             )
+    # Four counts at 99.9 %: a family-wise false-fail rate of about 0.4 % for a new seed.
     for name, count in hits.items():
         assert LOW <= count / REPS <= HIGH, (name, count)
 
@@ -105,10 +106,10 @@ def test_power_by_construction() -> None:
     for _ in range(reps):
         x = _ar1(rng, n, 0.5)
         a_ar += rejects(adf(x, "c"))
-        k_ar += joint_reading(adf(x, "c"), kpss_test(x, "c")) in ("unit_root", "conflicting")
+        k_ar += bool(kpss_rejects(kpss_test(x, "c")))
         w = np.cumsum(rng.standard_normal(n))
         a_rw += rejects(adf(w, "c"))
-        k_rw += joint_reading(adf(w, "c"), kpss_test(w, "c")) in ("unit_root", "conflicting")
+        k_rw += bool(kpss_rejects(kpss_test(w, "c")))
     assert a_ar >= 0.95 * reps
     assert k_ar <= 0.12 * reps
     assert k_rw >= 0.90 * reps
@@ -119,7 +120,7 @@ def test_kpss_bounds_outside_its_table() -> None:
     rng = np.random.default_rng(1)
     walk = kpss_test(np.cumsum(rng.standard_normal(500)), "c")
     assert (walk.p_value, walk.p_bound) == (None, "below")
-    flat = kpss_test(rng.standard_normal(500) * 0 + np.tile([1.0, -1.0], 250), "c")
+    flat = kpss_test(np.tile([1.0, -1.0], 250), "c")
     assert (flat.p_value, flat.p_bound) == (None, "above")
 
 
@@ -155,6 +156,21 @@ def test_degenerate_and_extreme_series_never_crash(x: np.ndarray, deterministic:
     for value in (a.statistic, a.p_value, k.statistic, k.p_value):
         assert value is None or np.isfinite(value)
     assert (a.statistic is None) == (a.note == UNAVAILABLE)
+    assert (k.statistic is None) == (k.note == UNAVAILABLE)
+
+
+@pytest.mark.parametrize("factor", [1e160, 1e-160, 5e-320])
+@pytest.mark.parametrize("deterministic", ["c", "ct"])
+def test_scaling_makes_extreme_series_testable(factor: float, deterministic: str) -> None:
+    # Both statistics are scale-free; the power-of-two scaling must make them computable and
+    # equal to the unscaled ones. Values near 1e-318 keep about 17 bits (about 5 digits), so
+    # the tolerance is 1e-4 relative.
+    walk = np.cumsum(np.random.default_rng(2).standard_normal(200))
+    for test in (adf, kpss_test):
+        plain = test(walk, deterministic)  # type: ignore[operator]
+        extreme = test(walk * factor, deterministic)  # type: ignore[operator]
+        assert extreme.statistic is not None
+        assert extreme.statistic == pytest.approx(plain.statistic, rel=1e-4)
 
 
 def test_stl_recovers_a_line_and_a_centred_season() -> None:

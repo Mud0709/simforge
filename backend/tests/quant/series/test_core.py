@@ -14,7 +14,6 @@ from fractions import Fraction
 
 import numpy as np
 import pytest
-from scipy import stats
 from statsmodels.stats.diagnostic import acorr_ljungbox
 from statsmodels.tsa.stattools import acf as sm_acf
 from statsmodels.tsa.stattools import pacf as sm_pacf
@@ -34,7 +33,7 @@ from simforge.quant.series.autocorrelation import (
     white_noise_band,
 )
 from simforge.quant.series.load import load_series
-from simforge.quant.series.numerics import is_constant
+from simforge.quant.series.numerics import is_constant, rounding_floor
 from simforge.quant.series.transforms import rolling_sd, transform, window_sd_fsum
 from tests.quant.data.test_explore import UNIVARIATE, exact_stats, lre, read_nist
 
@@ -175,18 +174,32 @@ def test_overflowing_difference_is_infinite() -> None:
     assert np.isinf(transform(np.array([1.7e308, -1.7e308]), "difference")).all()
 
 
-def test_constant_series_rule() -> None:
-    # Powers of two: every log return is ln 2 up to one rounding, so the spread is at rounding
-    # level. A rounded geometric series (3·1.01^t) is NOT constant: each value's rounding
-    # (about eps) divided by the return (0.01) leaves real scatter of about 100·eps.
-    assert is_constant(transform(2.0 ** np.arange(60), "log_return"))
-    assert is_constant(np.full(30, 0.1))
-    assert not is_constant(transform(3.0 * 1.01 ** np.arange(60), "log_return"))
+@pytest.mark.parametrize(
+    ("levels", "kind"),
+    [
+        (2.0 ** np.arange(60), "log_return"),
+        (3.0 * 1.01 ** np.arange(60), "log_return"),  # scatter ~45 eps of the return itself
+        (3.0 * 1.0001 ** np.arange(60), "simple_return"),
+        (3.0 + 0.1 * np.arange(60), "difference"),  # SD 2.4e-15 from the levels' rounding
+        (np.full(30, 0.1), "none"),
+        (np.exp(np.full(30, 0.7)), "log"),
+    ],
+)
+def test_constant_to_the_input_rounding(levels: np.ndarray, kind: str) -> None:
+    # Exact geometric and arithmetic series stored as doubles: the transformed values scatter
+    # only by the levels' rounding (about eps·|x| each), which rounding_floor bounds.
+    y = transform(levels, kind)  # type: ignore[arg-type]
+    assert is_constant(y, rounding_floor(levels, kind))
+
+
+def test_real_variation_is_not_constant() -> None:
+    x = 100.0 * np.exp(np.cumsum(1e-6 * np.random.default_rng(8).standard_normal(60)))
+    assert not is_constant(transform(x, "log_return"), rounding_floor(x, "log_return"))
     assert not is_constant(np.array([1.0, 1.0 + 2**-40, 1.0]))
 
 
 # --- rolling SD ------------------------------------------------------------------------------
-@pytest.mark.parametrize("offset", [0.0, 1e6])
+@pytest.mark.parametrize("offset", [0.0, 1e6, 1e12])
 def test_rolling_sd_against_statistics(offset: float) -> None:
     rng = np.random.default_rng(11)
     x = offset + rng.standard_normal(300)
@@ -195,16 +208,10 @@ def test_rolling_sd_against_statistics(offset: float) -> None:
     assert np.isnan(out[: w - 1]).all()
     for t in range(w - 1, 300):
         ref = statistics.stdev(x[t - w + 1 : t + 1].tolist())  # exact rational inside
-        # Corrected two-pass: about w·eps·(|offset|/sd) relative at worst; 1e-9 at offset 1e6.
-        assert out[t] == pytest.approx(ref, rel=1e-9 if offset else 1e-13), t
+        # Corrected two-pass on power-of-two-scaled values: the second pass removes the mean's
+        # rounding, leaving a few eps relative (measured 1.2e-16 up to offset 1e12).
+        assert out[t] == pytest.approx(ref, rel=1e-13), t
     assert window_sd_fsum(x[-w:]) == pytest.approx(statistics.stdev(x[-w:].tolist()), rel=1e-13)
-
-
-def test_rolling_sd_annualising_is_a_plain_factor() -> None:
-    x = np.random.default_rng(1).standard_normal(50)
-    assert (rolling_sd(x, 10) * math.sqrt(252))[9:] == pytest.approx(
-        rolling_sd(x, 10)[9:] * math.sqrt(252), rel=0
-    )
 
 
 def test_rolling_sd_extremes() -> None:
@@ -236,15 +243,15 @@ def test_loader_orders_by_date() -> None:
     [
         (
             b"d,x\n2024-01-01,1\nNA,2\n2024-01-03,3\n",
-            "1 row(s) have no valid date in 'd' (first: file row 2)",
+            "1 row(s) have no valid date in 'd' (first: data row 2)",
         ),
         (
             b"d,x\n2024-01-01,1\n2024-01-01,2\n2024-01-03,3\n",
-            "1 row(s) repeat an earlier date in 'd' (first: file row 2)",
+            "1 row(s) repeat an earlier date in 'd' (first: data row 2)",
         ),
         (
             b"d,x\n2024-01-01,1\n2024-01-02,NA\n2024-01-03,NA\n",
-            "2 row(s) have no value in 'x' (first: file row 2)",
+            "2 row(s) have no value in 'x' (first: data row 2)",
         ),
     ],
 )
@@ -263,8 +270,3 @@ def test_loader_refusals() -> None:
         load_series(t, "s", None)
     with pytest.raises(DatasetError, match="not a date column"):
         load_series(t, "x", "x")
-
-
-def test_chi2_reference_for_two_df() -> None:
-    # The hand test's closed form: the chi-square(2) survival function is exp(-q/2).
-    assert stats.chi2.sf(3.0, 2) == pytest.approx(math.exp(-1.5), rel=1e-14)
