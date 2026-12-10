@@ -1102,6 +1102,23 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  "/api/v1/quant/data/clean": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** Clean Dataset */
+    post: operations["clean_dataset_api_v1_quant_data_clean_post"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   "/api/v1/quant/datasets/profile": {
     parameters: {
       query?: never;
@@ -1495,6 +1512,56 @@ export interface components {
        * @default 6371000
        */
       radius?: number;
+    };
+    /** CleanRequest */
+    CleanRequest: {
+      options?: components["schemas"]["ParseOptions"];
+      recipe?: components["schemas"]["Recipe"];
+      /**
+       * Save Experiment
+       * @description Opt in to logging this run. Stored: the file's hash and size, the options, the recipe's SHA-256 and number of steps, and a few counts. Not stored: rows, the file name, column names or the recipe itself, so a replay asks for the file and the recipe again.
+       * @default false
+       */
+      save_experiment?: boolean;
+      /** Source */
+      source: components["schemas"]["UploadSource"] | components["schemas"]["SampleSource"];
+    };
+    /** CleanResponse */
+    CleanResponse: {
+      /** Assumptions */
+      assumptions: components["schemas"]["Assumption"][];
+      /** Checks */
+      checks: components["schemas"]["ValidationCheck"][];
+      /** Columns */
+      columns: components["schemas"]["ColumnProfile"][];
+      dataset: components["schemas"]["DatasetIdentity"];
+      duplicates: components["schemas"]["DuplicateSummary"];
+      metadata: components["schemas"]["RunMetadata"];
+      /** Method Note */
+      method_note: string;
+      /** Missing Cells */
+      missing_cells: number;
+      model: components["schemas"]["ModelInfo"];
+      /** N Columns */
+      n_columns: number;
+      /** N Rows */
+      n_rows: number;
+      /** N Rows In */
+      n_rows_in: number;
+      options: components["schemas"]["ParseOptions"];
+      preview: components["schemas"]["Preview"];
+      /**
+       * Preview Source Rows
+       * @description The original 1-based data row of each preview row.
+       */
+      preview_source_rows: number[];
+      /** Recipe Log */
+      recipe_log: components["schemas"]["RecipeStepLog"][];
+      /**
+       * Recipe Sha256
+       * @description SHA-256 of the recipe's canonical JSON.
+       */
+      recipe_sha256: string;
     };
     /**
      * Collision1D
@@ -2112,6 +2179,43 @@ export interface components {
       /** Wall Restitution */
       wall_restitution: number;
     };
+    /** DropColumns */
+    DropColumns: {
+      /** Columns */
+      columns: string[];
+      /**
+       * @description discriminator enum property added by openapi-typescript
+       * @enum {string}
+       */
+      op: "drop_columns";
+    };
+    /** DropDuplicates */
+    DropDuplicates: {
+      /**
+       * @description discriminator enum property added by openapi-typescript
+       * @enum {string}
+       */
+      op: "drop_duplicates";
+    };
+    /** DropMissing */
+    DropMissing: {
+      /**
+       * Columns
+       * @description Columns to check; empty means every column.
+       */
+      columns?: string[];
+      /**
+       * Include Invalid
+       * @description Also drop rows whose value does not fit the column's type.
+       * @default true
+       */
+      include_invalid?: boolean;
+      /**
+       * @description discriminator enum property added by openapi-typescript
+       * @enum {string}
+       */
+      op: "drop_missing";
+    };
     /** DuplicateSummary */
     DuplicateSummary: {
       /** Distinct Rows */
@@ -2444,6 +2548,56 @@ export interface components {
        */
       r2?: number;
     };
+    /** FillMissing */
+    FillMissing: {
+      /** Column */
+      column: string;
+      /**
+       * @description discriminator enum property added by openapi-typescript
+       * @enum {string}
+       */
+      op: "fill_missing";
+      /** Value */
+      value: string;
+    };
+    /** FilterCategories */
+    FilterCategories: {
+      /** Column */
+      column: string;
+      /**
+       * Keep
+       * @description True keeps these values, false drops them.
+       * @default true
+       */
+      keep?: boolean;
+      /**
+       * @description discriminator enum property added by openapi-typescript
+       * @enum {string}
+       */
+      op: "filter_categories";
+      /** Values */
+      values: string[];
+    };
+    /** FilterRange */
+    FilterRange: {
+      /** Column */
+      column: string;
+      /**
+       * Max
+       * @description Inclusive upper bound: a number, or an ISO 8601 date. A date without a time includes that whole day.
+       */
+      max?: string | null;
+      /**
+       * Min
+       * @description Inclusive lower bound: a number, or an ISO 8601 date.
+       */
+      min?: string | null;
+      /**
+       * @description discriminator enum property added by openapi-typescript
+       * @enum {string}
+       */
+      op: "filter_range";
+    };
     /** FinalStats */
     FinalStats: {
       /**
@@ -2508,6 +2662,16 @@ export interface components {
        * @description Times from first contact, in s.
        */
       t: number[];
+    };
+    /** ForwardFill */
+    ForwardFill: {
+      /** Column */
+      column: string;
+      /**
+       * @description discriminator enum property added by openapi-typescript
+       * @enum {string}
+       */
+      op: "forward_fill";
     };
     /** FoundationsCollisionsRequest */
     FoundationsCollisionsRequest: {
@@ -3599,6 +3763,12 @@ export interface components {
        * @description True if replaying needs the user to supply a file again (an upload).
        */
       replay_needs_file: boolean;
+      /**
+       * Replay Needs Recipe
+       * @description True if replaying needs the user to supply a cleaning recipe again.
+       * @default false
+       */
+      replay_needs_recipe?: boolean;
       /**
        * Replay Of
        * @description run_id of the run this record replayed, if it is a replay.
@@ -6096,10 +6266,47 @@ export interface components {
        */
       sigma: number;
     };
+    /** Recipe */
+    Recipe: {
+      /** Steps */
+      steps?: (
+        | components["schemas"]["SelectColumns"]
+        | components["schemas"]["DropColumns"]
+        | components["schemas"]["RenameColumn"]
+        | components["schemas"]["SetType"]
+        | components["schemas"]["DropMissing"]
+        | components["schemas"]["FillMissing"]
+        | components["schemas"]["ForwardFill"]
+        | components["schemas"]["FilterRange"]
+        | components["schemas"]["FilterCategories"]
+        | components["schemas"]["DropDuplicates"]
+        | components["schemas"]["Sort"]
+      )[];
+    };
+    /** RecipeStepLog */
+    RecipeStepLog: {
+      /** Cells Changed */
+      cells_changed: number;
+      /** Note */
+      note: string;
+      /** Op */
+      op: string;
+      /** Rows After */
+      rows_after: number;
+      /** Rows Before */
+      rows_before: number;
+      /**
+       * Step
+       * @description 1-based position in the recipe.
+       */
+      step: number;
+    };
     /** RecomputeRequest */
     RecomputeRequest: {
-      /** @description Only for a dataset profile of an uploaded file. */
+      /** @description Only for a dataset run of an uploaded file. */
       dataset?: components["schemas"]["DatasetSupply"] | null;
+      /** @description Only for a cleaning run whose recipe had steps: the same recipe, checked against the stored SHA-256 (recipes are not stored). */
+      recipe?: components["schemas"]["Recipe"] | null;
     };
     /** RecomputedOutputs */
     RecomputedOutputs: {
@@ -6120,6 +6327,7 @@ export interface components {
         | components["schemas"]["AngleSweepResponse"]
         | components["schemas"]["SolowResponse"]
         | components["schemas"]["ProfileResponse"]
+        | components["schemas"]["CleanResponse"]
         | components["schemas"]["QuadraticDragResponse"]
         | components["schemas"]["QuadraticAngleSweepResponse"]
         | components["schemas"]["OscillatorResponse"]
@@ -6157,10 +6365,24 @@ export interface components {
       /** Order */
       order: number;
     };
+    /** RenameColumn */
+    RenameColumn: {
+      /** Column */
+      column: string;
+      /**
+       * @description discriminator enum property added by openapi-typescript
+       * @enum {string}
+       */
+      op: "rename_column";
+      /** To */
+      to: string;
+    };
     /** ReplayRequest */
     ReplayRequest: {
-      /** @description Only for a dataset profile of an uploaded file. */
+      /** @description Only for a dataset run of an uploaded file. */
       dataset?: components["schemas"]["DatasetSupply"] | null;
+      /** @description Only for a cleaning run whose recipe had steps: the same recipe, checked against the stored SHA-256 (recipes are not stored). */
+      recipe?: components["schemas"]["Recipe"] | null;
       /**
        * Save Experiment
        * @description Store the replay as a new record linked to the original (replay_of). The original record is never changed.
@@ -6621,6 +6843,16 @@ export interface components {
         [key: string]: string;
       };
     };
+    /** SelectColumns */
+    SelectColumns: {
+      /** Columns */
+      columns: string[];
+      /**
+       * @description discriminator enum property added by openapi-typescript
+       * @enum {string}
+       */
+      op: "select_columns";
+    };
     /** SensitivityRequest */
     SensitivityRequest: {
       /**
@@ -6870,6 +7102,21 @@ export interface components {
        * @description y_∞, the long-run value (0 for a temporary shock).
        */
       steady_state: number;
+    };
+    /** SetType */
+    SetType: {
+      /** Column */
+      column: string;
+      /**
+       * @description discriminator enum property added by openapi-typescript
+       * @enum {string}
+       */
+      op: "set_type";
+      /**
+       * Type
+       * @enum {string}
+       */
+      type: "numeric" | "date" | "categorical";
     };
     /** ShmCurves */
     ShmCurves: {
@@ -7124,6 +7371,21 @@ export interface components {
        * @default 1e-10
        */
       rtol?: number;
+    };
+    /** Sort */
+    Sort: {
+      /** Column */
+      column: string;
+      /**
+       * Descending
+       * @default false
+       */
+      descending?: boolean;
+      /**
+       * @description discriminator enum property added by openapi-typescript
+       * @enum {string}
+       */
+      op: "sort";
     };
     /** SpeciesOut */
     SpeciesOut: {
@@ -9471,6 +9733,39 @@ export interface operations {
         };
         content: {
           "application/json": components["schemas"]["ProjectileResponse"];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  clean_dataset_api_v1_quant_data_clean_post: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["CleanRequest"];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["CleanResponse"];
         };
       };
       /** @description Validation Error */

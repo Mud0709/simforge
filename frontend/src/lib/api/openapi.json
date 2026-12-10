@@ -675,6 +675,151 @@
         "title": "CircularOrbit",
         "type": "object"
       },
+      "CleanRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "options": {
+            "$ref": "#/components/schemas/ParseOptions"
+          },
+          "recipe": {
+            "$ref": "#/components/schemas/Recipe"
+          },
+          "save_experiment": {
+            "default": false,
+            "description": "Opt in to logging this run. Stored: the file's hash and size, the options, the recipe's SHA-256 and number of steps, and a few counts. Not stored: rows, the file name, column names or the recipe itself, so a replay asks for the file and the recipe again.",
+            "title": "Save Experiment",
+            "type": "boolean"
+          },
+          "source": {
+            "discriminator": {
+              "mapping": {
+                "sample": "#/components/schemas/SampleSource",
+                "upload": "#/components/schemas/UploadSource"
+              },
+              "propertyName": "kind"
+            },
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/UploadSource"
+              },
+              {
+                "$ref": "#/components/schemas/SampleSource"
+              }
+            ],
+            "title": "Source"
+          }
+        },
+        "required": [
+          "source"
+        ],
+        "title": "CleanRequest",
+        "type": "object"
+      },
+      "CleanResponse": {
+        "additionalProperties": false,
+        "properties": {
+          "assumptions": {
+            "items": {
+              "$ref": "#/components/schemas/Assumption"
+            },
+            "title": "Assumptions",
+            "type": "array"
+          },
+          "checks": {
+            "items": {
+              "$ref": "#/components/schemas/ValidationCheck"
+            },
+            "title": "Checks",
+            "type": "array"
+          },
+          "columns": {
+            "items": {
+              "$ref": "#/components/schemas/ColumnProfile"
+            },
+            "title": "Columns",
+            "type": "array"
+          },
+          "dataset": {
+            "$ref": "#/components/schemas/DatasetIdentity"
+          },
+          "duplicates": {
+            "$ref": "#/components/schemas/DuplicateSummary"
+          },
+          "metadata": {
+            "$ref": "#/components/schemas/RunMetadata"
+          },
+          "method_note": {
+            "title": "Method Note",
+            "type": "string"
+          },
+          "missing_cells": {
+            "title": "Missing Cells",
+            "type": "integer"
+          },
+          "model": {
+            "$ref": "#/components/schemas/ModelInfo"
+          },
+          "n_columns": {
+            "title": "N Columns",
+            "type": "integer"
+          },
+          "n_rows": {
+            "title": "N Rows",
+            "type": "integer"
+          },
+          "n_rows_in": {
+            "title": "N Rows In",
+            "type": "integer"
+          },
+          "options": {
+            "$ref": "#/components/schemas/ParseOptions"
+          },
+          "preview": {
+            "$ref": "#/components/schemas/Preview"
+          },
+          "preview_source_rows": {
+            "description": "The original 1-based data row of each preview row.",
+            "items": {
+              "type": "integer"
+            },
+            "title": "Preview Source Rows",
+            "type": "array"
+          },
+          "recipe_log": {
+            "items": {
+              "$ref": "#/components/schemas/RecipeStepLog"
+            },
+            "title": "Recipe Log",
+            "type": "array"
+          },
+          "recipe_sha256": {
+            "description": "SHA-256 of the recipe's canonical JSON.",
+            "title": "Recipe Sha256",
+            "type": "string"
+          }
+        },
+        "required": [
+          "model",
+          "dataset",
+          "options",
+          "recipe_sha256",
+          "recipe_log",
+          "n_rows_in",
+          "n_rows",
+          "n_columns",
+          "missing_cells",
+          "duplicates",
+          "columns",
+          "preview",
+          "preview_source_rows",
+          "assumptions",
+          "checks",
+          "method_note",
+          "metadata"
+        ],
+        "title": "CleanResponse",
+        "type": "object"
+      },
       "Collision1D": {
         "additionalProperties": false,
         "description": "Two bodies on a line; body 1 starts on the left (SL, IB A.2).",
@@ -1903,6 +2048,80 @@
         "title": "DiscsResponse",
         "type": "object"
       },
+      "DropColumns": {
+        "additionalProperties": false,
+        "properties": {
+          "columns": {
+            "items": {
+              "maxLength": 200,
+              "minLength": 1,
+              "type": "string"
+            },
+            "maxItems": 100,
+            "minItems": 1,
+            "title": "Columns",
+            "type": "array"
+          },
+          "op": {
+            "const": "drop_columns",
+            "title": "Op",
+            "type": "string"
+          }
+        },
+        "required": [
+          "op",
+          "columns"
+        ],
+        "title": "DropColumns",
+        "type": "object"
+      },
+      "DropDuplicates": {
+        "additionalProperties": false,
+        "properties": {
+          "op": {
+            "const": "drop_duplicates",
+            "title": "Op",
+            "type": "string"
+          }
+        },
+        "required": [
+          "op"
+        ],
+        "title": "DropDuplicates",
+        "type": "object"
+      },
+      "DropMissing": {
+        "additionalProperties": false,
+        "properties": {
+          "columns": {
+            "description": "Columns to check; empty means every column.",
+            "items": {
+              "maxLength": 200,
+              "minLength": 1,
+              "type": "string"
+            },
+            "maxItems": 100,
+            "title": "Columns",
+            "type": "array"
+          },
+          "include_invalid": {
+            "default": true,
+            "description": "Also drop rows whose value does not fit the column's type.",
+            "title": "Include Invalid",
+            "type": "boolean"
+          },
+          "op": {
+            "const": "drop_missing",
+            "title": "Op",
+            "type": "string"
+          }
+        },
+        "required": [
+          "op"
+        ],
+        "title": "DropMissing",
+        "type": "object"
+      },
       "DuplicateSummary": {
         "additionalProperties": false,
         "properties": {
@@ -2658,6 +2877,125 @@
         "title": "FieldOnLine",
         "type": "object"
       },
+      "FillMissing": {
+        "additionalProperties": false,
+        "properties": {
+          "column": {
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Column",
+            "type": "string"
+          },
+          "op": {
+            "const": "fill_missing",
+            "title": "Op",
+            "type": "string"
+          },
+          "value": {
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Value",
+            "type": "string"
+          }
+        },
+        "required": [
+          "op",
+          "column",
+          "value"
+        ],
+        "title": "FillMissing",
+        "type": "object"
+      },
+      "FilterCategories": {
+        "additionalProperties": false,
+        "properties": {
+          "column": {
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Column",
+            "type": "string"
+          },
+          "keep": {
+            "default": true,
+            "description": "True keeps these values, false drops them.",
+            "title": "Keep",
+            "type": "boolean"
+          },
+          "op": {
+            "const": "filter_categories",
+            "title": "Op",
+            "type": "string"
+          },
+          "values": {
+            "items": {
+              "maxLength": 200,
+              "minLength": 1,
+              "type": "string"
+            },
+            "maxItems": 100,
+            "minItems": 1,
+            "title": "Values",
+            "type": "array"
+          }
+        },
+        "required": [
+          "op",
+          "column",
+          "values"
+        ],
+        "title": "FilterCategories",
+        "type": "object"
+      },
+      "FilterRange": {
+        "additionalProperties": false,
+        "properties": {
+          "column": {
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Column",
+            "type": "string"
+          },
+          "max": {
+            "anyOf": [
+              {
+                "maxLength": 200,
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Inclusive upper bound: a number, or an ISO 8601 date. A date without a time includes that whole day.",
+            "title": "Max"
+          },
+          "min": {
+            "anyOf": [
+              {
+                "maxLength": 200,
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Inclusive lower bound: a number, or an ISO 8601 date.",
+            "title": "Min"
+          },
+          "op": {
+            "const": "filter_range",
+            "title": "Op",
+            "type": "string"
+          }
+        },
+        "required": [
+          "op",
+          "column"
+        ],
+        "title": "FilterRange",
+        "type": "object"
+      },
       "FinalStats": {
         "additionalProperties": false,
         "properties": {
@@ -2777,6 +3115,28 @@
           "peak_force"
         ],
         "title": "ForcePulse",
+        "type": "object"
+      },
+      "ForwardFill": {
+        "additionalProperties": false,
+        "properties": {
+          "column": {
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Column",
+            "type": "string"
+          },
+          "op": {
+            "const": "forward_fill",
+            "title": "Op",
+            "type": "string"
+          }
+        },
+        "required": [
+          "op",
+          "column"
+        ],
+        "title": "ForwardFill",
         "type": "object"
       },
       "FoundationsCollisionsRequest": {
@@ -5209,6 +5569,12 @@
           "replay_needs_file": {
             "description": "True if replaying needs the user to supply a file again (an upload).",
             "title": "Replay Needs File",
+            "type": "boolean"
+          },
+          "replay_needs_recipe": {
+            "default": false,
+            "description": "True if replaying needs the user to supply a cleaning recipe again.",
+            "title": "Replay Needs Recipe",
             "type": "boolean"
           },
           "replay_of": {
@@ -10327,6 +10693,111 @@
         "title": "RandomShockSpec",
         "type": "object"
       },
+      "Recipe": {
+        "additionalProperties": false,
+        "properties": {
+          "steps": {
+            "items": {
+              "discriminator": {
+                "mapping": {
+                  "drop_columns": "#/components/schemas/DropColumns",
+                  "drop_duplicates": "#/components/schemas/DropDuplicates",
+                  "drop_missing": "#/components/schemas/DropMissing",
+                  "fill_missing": "#/components/schemas/FillMissing",
+                  "filter_categories": "#/components/schemas/FilterCategories",
+                  "filter_range": "#/components/schemas/FilterRange",
+                  "forward_fill": "#/components/schemas/ForwardFill",
+                  "rename_column": "#/components/schemas/RenameColumn",
+                  "select_columns": "#/components/schemas/SelectColumns",
+                  "set_type": "#/components/schemas/SetType",
+                  "sort": "#/components/schemas/Sort"
+                },
+                "propertyName": "op"
+              },
+              "oneOf": [
+                {
+                  "$ref": "#/components/schemas/SelectColumns"
+                },
+                {
+                  "$ref": "#/components/schemas/DropColumns"
+                },
+                {
+                  "$ref": "#/components/schemas/RenameColumn"
+                },
+                {
+                  "$ref": "#/components/schemas/SetType"
+                },
+                {
+                  "$ref": "#/components/schemas/DropMissing"
+                },
+                {
+                  "$ref": "#/components/schemas/FillMissing"
+                },
+                {
+                  "$ref": "#/components/schemas/ForwardFill"
+                },
+                {
+                  "$ref": "#/components/schemas/FilterRange"
+                },
+                {
+                  "$ref": "#/components/schemas/FilterCategories"
+                },
+                {
+                  "$ref": "#/components/schemas/DropDuplicates"
+                },
+                {
+                  "$ref": "#/components/schemas/Sort"
+                }
+              ]
+            },
+            "maxItems": 30,
+            "title": "Steps",
+            "type": "array"
+          }
+        },
+        "title": "Recipe",
+        "type": "object"
+      },
+      "RecipeStepLog": {
+        "additionalProperties": false,
+        "properties": {
+          "cells_changed": {
+            "title": "Cells Changed",
+            "type": "integer"
+          },
+          "note": {
+            "title": "Note",
+            "type": "string"
+          },
+          "op": {
+            "title": "Op",
+            "type": "string"
+          },
+          "rows_after": {
+            "title": "Rows After",
+            "type": "integer"
+          },
+          "rows_before": {
+            "title": "Rows Before",
+            "type": "integer"
+          },
+          "step": {
+            "description": "1-based position in the recipe.",
+            "title": "Step",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "step",
+          "op",
+          "rows_before",
+          "rows_after",
+          "cells_changed",
+          "note"
+        ],
+        "title": "RecipeStepLog",
+        "type": "object"
+      },
       "RecomputeRequest": {
         "additionalProperties": false,
         "properties": {
@@ -10339,7 +10810,18 @@
                 "type": "null"
               }
             ],
-            "description": "Only for a dataset profile of an uploaded file."
+            "description": "Only for a dataset run of an uploaded file."
+          },
+          "recipe": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Recipe"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Only for a cleaning run whose recipe had steps: the same recipe, checked against the stored SHA-256 (recipes are not stored)."
           }
         },
         "title": "RecomputeRequest",
@@ -10381,6 +10863,9 @@
               },
               {
                 "$ref": "#/components/schemas/ProfileResponse"
+              },
+              {
+                "$ref": "#/components/schemas/CleanResponse"
               },
               {
                 "$ref": "#/components/schemas/QuadraticDragResponse"
@@ -10494,6 +10979,35 @@
         "title": "ReferenceLine",
         "type": "object"
       },
+      "RenameColumn": {
+        "additionalProperties": false,
+        "properties": {
+          "column": {
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Column",
+            "type": "string"
+          },
+          "op": {
+            "const": "rename_column",
+            "title": "Op",
+            "type": "string"
+          },
+          "to": {
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "To",
+            "type": "string"
+          }
+        },
+        "required": [
+          "op",
+          "column",
+          "to"
+        ],
+        "title": "RenameColumn",
+        "type": "object"
+      },
       "ReplayRequest": {
         "additionalProperties": false,
         "properties": {
@@ -10506,7 +11020,18 @@
                 "type": "null"
               }
             ],
-            "description": "Only for a dataset profile of an uploaded file."
+            "description": "Only for a dataset run of an uploaded file."
+          },
+          "recipe": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Recipe"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Only for a cleaning run whose recipe had steps: the same recipe, checked against the stored SHA-256 (recipes are not stored)."
           },
           "save_experiment": {
             "default": false,
@@ -11427,6 +11952,33 @@
         "title": "SchoolsResponse",
         "type": "object"
       },
+      "SelectColumns": {
+        "additionalProperties": false,
+        "properties": {
+          "columns": {
+            "items": {
+              "maxLength": 200,
+              "minLength": 1,
+              "type": "string"
+            },
+            "maxItems": 100,
+            "minItems": 1,
+            "title": "Columns",
+            "type": "array"
+          },
+          "op": {
+            "const": "select_columns",
+            "title": "Op",
+            "type": "string"
+          }
+        },
+        "required": [
+          "op",
+          "columns"
+        ],
+        "title": "SelectColumns",
+        "type": "object"
+      },
       "SensitivityRequest": {
         "additionalProperties": false,
         "properties": {
@@ -11970,6 +12522,38 @@
         "title": "SeriesMetrics",
         "type": "object"
       },
+      "SetType": {
+        "additionalProperties": false,
+        "properties": {
+          "column": {
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Column",
+            "type": "string"
+          },
+          "op": {
+            "const": "set_type",
+            "title": "Op",
+            "type": "string"
+          },
+          "type": {
+            "enum": [
+              "numeric",
+              "date",
+              "categorical"
+            ],
+            "title": "Type",
+            "type": "string"
+          }
+        },
+        "required": [
+          "op",
+          "column",
+          "type"
+        ],
+        "title": "SetType",
+        "type": "object"
+      },
       "ShmCurves": {
         "additionalProperties": false,
         "properties": {
@@ -12453,6 +13037,33 @@
           }
         },
         "title": "SolverSettings",
+        "type": "object"
+      },
+      "Sort": {
+        "additionalProperties": false,
+        "properties": {
+          "column": {
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Column",
+            "type": "string"
+          },
+          "descending": {
+            "default": false,
+            "title": "Descending",
+            "type": "boolean"
+          },
+          "op": {
+            "const": "sort",
+            "title": "Op",
+            "type": "string"
+          }
+        },
+        "required": [
+          "op",
+          "column"
+        ],
+        "title": "Sort",
         "type": "object"
       },
       "SpeciesOut": {
@@ -15941,6 +16552,47 @@
         "summary": "Simulate Projectile",
         "tags": [
           "physics"
+        ]
+      }
+    },
+    "/api/v1/quant/data/clean": {
+      "post": {
+        "operationId": "clean_dataset_api_v1_quant_data_clean_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CleanRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CleanResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Clean Dataset",
+        "tags": [
+          "quant"
         ]
       }
     },

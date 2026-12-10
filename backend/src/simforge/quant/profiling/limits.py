@@ -24,7 +24,12 @@ MAX_COLUMN_NAME_CHARS = 200
 # characters and 100 type overrides: a few kilobytes). Generous, and still tiny next to the
 # file itself.
 _OPTIONS_MARGIN_BYTES = 64 * 1024
-MAX_REQUEST_BYTES = MAX_BASE64_CHARS + _OPTIONS_MARGIN_BYTES
+# A cleaning recipe (roadmap 5.1) is at most 32 KiB as canonical UTF-8 JSON; a client may
+# escape every character as \uXXXX (6 bytes for up to 3 UTF-8 bytes, 6 for 1 ASCII byte), so
+# its room in the body is 6 times that. A recipe over 32 KiB is refused by the schema with a
+# 422 that names the limit, never by the body limit with a bare 413.
+_RECIPE_MARGIN_BYTES = 6 * 32 * 1024
+MAX_REQUEST_BYTES = MAX_BASE64_CHARS + _OPTIONS_MARGIN_BYTES + _RECIPE_MARGIN_BYTES
 
 # What the response echoes back: enough to read, never the whole file.
 PREVIEW_ROWS = 20

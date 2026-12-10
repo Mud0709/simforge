@@ -1506,5 +1506,47 @@
    "z": 1.1844545629320309,
    "z_se": 0.0046776104417701235
   }
+ },
+ {
+  "environment": {
+   "cpu": "Intel(R) Xeon(R) Processor @ 2.30GHz",
+   "numpy_version": "2.5.4",
+   "platform": "linux-x86_64",
+   "scipy_version": "1.18.1"
+  },
+  "inputs": {
+   "dataset": {
+    "byte_size": 349,
+    "sha256": "a6e388e91d3d69462d01581e0db05cd095828d48cba09546a09283077ba4245a"
+   },
+   "options": {
+    "column_types": [],
+    "delimiter": "comma",
+    "missing_markers": [
+     "N/A",
+     "NA",
+     "NaN",
+     "None",
+     "null"
+    ]
+   },
+   "recipe": {
+    "sha256": "f7ad8e9e2644faafb4e3c2909d666f005de77f38d38f1d34aa4d07d564efa925",
+    "steps": 4
+   }
+  },
+  "model_id": "quant.data.clean",
+  "model_version": "1.0.0",
+  "output_digest": "f9123dc33e2817fdf0c4b8aabbd89a8061c1251bd7b7085518fefb18fcf883de",
+  "summary": {
+   "cells_changed": 0,
+   "columns": 6,
+   "duplicate_rows": 0,
+   "missing_cells": 2,
+   "rows": 6,
+   "rows_in": 10,
+   "sample_id": "messy_survey",
+   "source": "sample"
+  }
  }
 ]

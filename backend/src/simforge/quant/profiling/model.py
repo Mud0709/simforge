@@ -364,20 +364,19 @@ def _checks(
     ]
 
 
-def run(request: ProfileRequest) -> ProfileComputation:
-    start = time.perf_counter()
-    source = request.source
-    if isinstance(source, UploadSource):
-        data = decode_upload(source)
-    else:
-        data = sample_bytes(source.sample_id)
-    sha256 = hashlib.sha256(data).hexdigest()
-    # The identity is the bytes: an upload identical to a bundled sample *is* that sample, so
-    # it is reported (and replayed) as the sample, whichever way it arrived.
-    sample_id = sample_with_hash(sha256)
-    options = request.options
-    table = parse_csv(data, options.delimiter)
-    overrides = _overrides(options, len(table.header))
+@dataclass(frozen=True, slots=True)
+class TableDescription:
+    columns: list[ColumnProfile]
+    duplicates: DuplicateSummary
+    preview: Preview
+    missing_cells: int
+    checks: list[ValidationCheck]
+
+
+def describe_table(
+    table: ParsedTable, options: ParseOptions, overrides: dict[int, ColumnType]
+) -> TableDescription:
+    """The profile of a text table: shared by this model and the 5.1 cleaned table."""
     markers = frozenset(options.missing_markers)
 
     columns = [
@@ -413,6 +412,35 @@ def run(request: ProfileRequest) -> ProfileComputation:
         truncated += sum(1 for _, cut in shown if cut)
         preview_rows.append([text for text, _ in shown])
 
+    return TableDescription(
+        columns=columns,
+        duplicates=duplicates,
+        preview=Preview(
+            columns=[_display(h)[0] for h in table.header],
+            rows=preview_rows,
+            truncated_cells=truncated,
+        ),
+        missing_cells=sum(c.missing_count for c in columns),
+        checks=_checks(len(table.rows), columns, duplicates),
+    )
+
+
+def run(request: ProfileRequest) -> ProfileComputation:
+    start = time.perf_counter()
+    source = request.source
+    if isinstance(source, UploadSource):
+        data = decode_upload(source)
+    else:
+        data = sample_bytes(source.sample_id)
+    sha256 = hashlib.sha256(data).hexdigest()
+    # The identity is the bytes: an upload identical to a bundled sample *is* that sample, so
+    # it is reported (and replayed) as the sample, whichever way it arrived.
+    sample_id = sample_with_hash(sha256)
+    options = request.options
+    table = parse_csv(data, options.delimiter)
+    overrides = _overrides(options, len(table.header))
+    described = describe_table(table, options, overrides)
+
     return ProfileComputation(
         dataset=DatasetIdentity(
             source="sample" if sample_id else "upload",
@@ -423,14 +451,10 @@ def run(request: ProfileRequest) -> ProfileComputation:
         ),
         options=options,
         table=table,
-        columns=columns,
-        duplicates=duplicates,
-        preview=Preview(
-            columns=[_display(h)[0] for h in table.header],
-            rows=preview_rows,
-            truncated_cells=truncated,
-        ),
-        missing_cells=sum(c.missing_count for c in columns),
-        checks=_checks(len(table.rows), columns, duplicates),
+        columns=described.columns,
+        duplicates=described.duplicates,
+        preview=described.preview,
+        missing_cells=described.missing_cells,
+        checks=described.checks,
         elapsed_ms=(time.perf_counter() - start) * 1e3,
     )

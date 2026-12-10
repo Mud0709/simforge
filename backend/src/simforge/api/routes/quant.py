@@ -8,6 +8,9 @@ from fastapi import APIRouter
 from simforge.api.dependencies import Repository
 from simforge.api.runs import ModelEntry, Tolerance, execute
 from simforge.core.schemas import RunMetadata
+from simforge.quant.data import model as cleaning
+from simforge.quant.data.recipe import RECIPE_SUPPLIED
+from simforge.quant.data.schemas import CleanRequest, CleanResponse
 from simforge.quant.profiling import model as profiling
 from simforge.quant.profiling.schemas import (
     ProfileRequest,
@@ -111,3 +114,105 @@ def list_samples() -> list[SampleInfo]:
 @router.post("/datasets/profile")
 async def profile_dataset(request: ProfileRequest, repo: Repository) -> ProfileResponse:
     return await execute(DATASET_PROFILE, request, repo, save=request.save_experiment)
+
+
+# --- Cleaning recipes (roadmap 5.1) ---------------------------------------------------------
+
+
+def _clean_inputs(_: CleanRequest, result: cleaning.CleanComputation) -> dict[str, Any]:
+    # The recipe names columns and holds values from the file, so only its hash and length
+    # are stored, as with the file itself (plan D6).
+    return {
+        "dataset": {"sha256": result.dataset.sha256, "byte_size": result.dataset.byte_size},
+        "options": result.options.model_dump(mode="json"),
+        "recipe": {"sha256": result.recipe_sha256, "steps": result.recipe_steps},
+    }
+
+
+def _clean_summary(result: cleaning.CleanComputation) -> dict[str, Any]:
+    return {
+        "source": result.dataset.source,
+        "sample_id": result.dataset.sample_id,
+        "rows_in": result.n_rows_in,
+        "rows": len(result.table.rows),
+        "columns": len(result.table.header),
+        "missing_cells": result.description.missing_cells,
+        "duplicate_rows": result.description.duplicates.duplicate_rows,
+        "cells_changed": sum(s.cells_changed for s in result.table.log),
+    }
+
+
+def _clean_response(
+    request: CleanRequest, result: cleaning.CleanComputation, metadata: RunMetadata
+) -> CleanResponse:
+    d = result.description
+    return CleanResponse(
+        model=cleaning.MODEL_INFO,
+        dataset=result.dataset,
+        options=result.options,
+        recipe_sha256=result.recipe_sha256,
+        recipe_log=cleaning.step_logs(result.table),
+        n_rows_in=result.n_rows_in,
+        n_rows=len(result.table.rows),
+        n_columns=len(result.table.header),
+        missing_cells=d.missing_cells,
+        duplicates=d.duplicates,
+        columns=d.columns,
+        preview=d.preview,
+        preview_source_rows=result.preview_source_rows,
+        assumptions=cleaning.ASSUMPTIONS,
+        checks=result.checks,
+        method_note=cleaning.METHOD_NOTE,
+        metadata=metadata,
+    )
+
+
+def _clean_rebuild(inputs: dict[str, Any], dataset: bytes | None) -> CleanRequest:
+    """A clean request from stored inputs. The file and a recipe with steps were never
+    stored: the file comes back as ``dataset`` and the recipe as ``inputs["recipe_supplied"]``,
+    both checked against their stored SHA-256 by ``api/rerun.py`` before this is called."""
+    profile = _profile_rebuild(inputs, dataset)
+    stored = inputs["recipe"]
+    supplied = inputs.get(RECIPE_SUPPLIED)
+    if supplied is None:
+        if stored["steps"] != 0:
+            raise LookupError(
+                "this run used a cleaning recipe, which is not stored; supply the same recipe again"
+            )
+        supplied = {"steps": []}
+    return CleanRequest.model_validate(
+        {
+            "source": profile.source.model_dump(mode="json"),
+            "options": inputs["options"],
+            "recipe": supplied,
+            "save_experiment": False,
+        }
+    )
+
+
+DATA_CLEAN = ModelEntry(
+    info=cleaning.MODEL_INFO,
+    request_type=CleanRequest,
+    compute=cleaning.run,
+    inputs=_clean_inputs,
+    summary=_clean_summary,
+    respond=_clean_response,
+    elapsed_ms=lambda r: r.elapsed_ms,
+    rebuild=_clean_rebuild,
+    tolerances=lambda inputs, summary: {
+        "*": Tolerance.exact("Counts and labels: exact, by definition of a cleaned table.")
+    },
+    replay_needs_file=lambda inputs: (
+        profiling.sample_with_hash(inputs["dataset"]["sha256"]) is None
+    ),
+    replay_needs_recipe=lambda inputs: inputs["recipe"]["steps"] != 0,
+    headline=lambda s: (
+        f"{s['rows_in']} \N{RIGHTWARDS ARROW} {s['rows']} rows \N{MULTIPLICATION SIGN} "
+        f"{s['columns']} columns, {s['cells_changed']} cells filled"
+    ),
+)
+
+
+@router.post("/data/clean")
+async def clean_dataset(request: CleanRequest, repo: Repository) -> CleanResponse:
+    return await execute(DATA_CLEAN, request, repo, save=request.save_experiment)

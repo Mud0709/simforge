@@ -147,3 +147,8 @@ def canonical_json(recipe: Recipe) -> bytes:
 
 def recipe_sha256(recipe: Recipe) -> str:
     return hashlib.sha256(canonical_json(recipe)).hexdigest()
+
+
+# The key under which a replay passes a re-supplied, hash-checked recipe to the model's
+# rebuild (``api/rerun.py``); never stored.
+RECIPE_SUPPLIED = "recipe_supplied"

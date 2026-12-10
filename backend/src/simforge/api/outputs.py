@@ -46,7 +46,7 @@ from simforge.api.routes.physics import (
     QUADRATIC_ANGLE_SWEEP,
     QUADRATIC_DRAG,
 )
-from simforge.api.routes.quant import DATASET_PROFILE
+from simforge.api.routes.quant import DATA_CLEAN, DATASET_PROFILE
 from simforge.api.runs import execute_run
 from simforge.core.schemas import StrictModel
 from simforge.economy.ad_as.schemas import AdAsResponse
@@ -78,6 +78,8 @@ from simforge.physics.projectile.quadratic_schemas import (
     QuadraticDragResponse,
 )
 from simforge.physics.projectile.schemas import AngleSweepResponse, ProjectileResponse
+from simforge.quant.data.recipe import Recipe
+from simforge.quant.data.schemas import CleanResponse
 from simforge.quant.profiling.schemas import ProfileResponse
 
 
@@ -97,6 +99,7 @@ ModelResponse = Annotated[
     | Annotated[AngleSweepResponse, Tag(ANGLE_SWEEP.info.id)]
     | Annotated[SolowResponse, Tag(SOLOW.info.id)]
     | Annotated[ProfileResponse, Tag(DATASET_PROFILE.info.id)]
+    | Annotated[CleanResponse, Tag(DATA_CLEAN.info.id)]
     | Annotated[QuadraticDragResponse, Tag(QUADRATIC_DRAG.info.id)]
     | Annotated[QuadraticAngleSweepResponse, Tag(QUADRATIC_ANGLE_SWEEP.info.id)]
     | Annotated[OscillatorResponse, Tag(OSCILLATOR.info.id)]
@@ -126,7 +129,12 @@ ModelResponse = Annotated[
 
 class RecomputeRequest(StrictModel):
     dataset: DatasetSupply | None = Field(
-        default=None, description="Only for a dataset profile of an uploaded file."
+        default=None, description="Only for a dataset run of an uploaded file."
+    )
+    recipe: Recipe | None = Field(
+        default=None,
+        description="Only for a cleaning run whose recipe had steps: the same recipe, checked "
+        "against the stored SHA-256 (recipes are not stored).",
     )
 
 
@@ -147,7 +155,7 @@ class RecomputedOutputs(StrictModel):
 async def recompute_outputs(
     record: ExperimentRecord, body: RecomputeRequest, repo: ExperimentRepository
 ) -> RecomputedOutputs:
-    entry, request = prepare_rerun(record, body.dataset)
+    entry, request = prepare_rerun(record, body.dataset, body.recipe)
     outcome = await execute_run(
         entry, request, repo, save=False, expected_input_hash=record.input_hash
     )
