@@ -26,6 +26,11 @@ export default function DatasetProfilePage() {
           Explore the cleaned table: scatter matrix, time plots and gaps
         </Link>
       </p>
+      <p className="next-step">
+        <Link href="/quant/correlation" data-testid="to-correlation">
+          Measure correlations, with p-values and confidence intervals
+        </Link>
+      </p>
     </>
   );
 }

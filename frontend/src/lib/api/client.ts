@@ -168,6 +168,10 @@ export type CleanRequest = Schemas["CleanRequest"];
 export type CleanResponse = Schemas["CleanResponse"];
 export type ExploreRequest = Schemas["ExploreRequest"];
 export type ExploreResponse = Schemas["ExploreResponse"];
+export type CorrelationRequest = Schemas["CorrelationRequest"];
+export type CorrelationResponse = Schemas["CorrelationResponse"];
+export type CoverageRequest = Schemas["CoverageRequest"];
+export type CoverageResponse = Schemas["CoverageResponse"];
 export type Recipe = Schemas["Recipe"];
 export type RecipeStep = NonNullable<Recipe["steps"]>[number];
 export type RecipeOp = RecipeStep["op"];
@@ -462,6 +466,19 @@ export function cleanDataset(body: CleanRequest): Promise<CleanResponse> {
 /** Roadmap 5.2: summaries, lag-1 autocorrelation, scatter subset and time plots. */
 export function exploreDataset(body: ExploreRequest): Promise<ExploreResponse> {
   return request("/quant/data/explore", { method: "POST", body: JSON.stringify(body) });
+}
+
+/** Roadmap 5.3: Pearson and Spearman matrices with intervals and p-values. */
+export function correlateDataset(body: CorrelationRequest): Promise<CorrelationResponse> {
+  return request("/quant/stats/correlation", { method: "POST", body: JSON.stringify(body) });
+}
+
+/** Roadmap 5.3: how often the correlation intervals contain a known true value. */
+export function runCorrelationCoverage(body: CoverageRequest): Promise<CoverageResponse> {
+  return request("/quant/stats/correlation/coverage", {
+    method: "POST",
+    body: JSON.stringify(body),
+  });
 }
 
 /** One saved run. */

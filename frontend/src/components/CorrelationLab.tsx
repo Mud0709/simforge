@@ -1,0 +1,509 @@
+"use client";
+
+import type { Data } from "plotly.js";
+import Link from "next/link";
+import { useMemo, useRef, useState } from "react";
+
+import {
+  ApiError,
+  type CorrelationResponse,
+  type CoverageResponse,
+  type ExploreResponse,
+  correlateDataset,
+  exploreDataset,
+  runCorrelationCoverage,
+} from "@/lib/api/client";
+import { formatSig } from "@/lib/format";
+import { requestSource, useQuantData } from "@/lib/quant/dataset";
+import { AssumptionsList } from "./AssumptionsList";
+import { ChecksTable } from "./ChecksTable";
+import { CsvDownloads } from "./CsvDownloads";
+import { parseNames } from "./ExploreLab";
+import { PlotlyChart } from "./PlotlyChart";
+
+type Confidence = 0.9 | 0.95 | 0.99;
+
+const LEVELS = [0.9, 0.95, 0.99] as const;
+const num = (x: number | null | undefined) => (x === null || x === undefined ? "—" : formatSig(x));
+const integer = (x: number) => x.toLocaleString("en-GB");
+const percent = (x: number) => `${(100 * x).toFixed(1)}%`;
+
+type Estimate = CorrelationResponse["pairs"][number]["pearson"];
+
+const P_LABEL: Record<Estimate["p_label"], string> = {
+  exact_if_bivariate_normal: "exact if the pair is bivariate normal (not checked)",
+  exact_permutation: "exact (every ordering counted)",
+  approximate: "approximate",
+};
+
+function pText(e: Estimate): string {
+  if (e.p_below !== null && e.p_below !== undefined) return `< ${e.p_below}`;
+  return num(e.p_value);
+}
+
+function intervalText(e: Estimate): string {
+  if (e.interval_low === null || e.interval_high === null) return "—";
+  return `[${num(e.interval_low)}, ${num(e.interval_high)}]`;
+}
+
+function message(err: unknown): string {
+  return err instanceof ApiError ? err.message : "Could not reach the server. Try again.";
+}
+
+function Heatmap({
+  result,
+  method,
+}: {
+  result: CorrelationResponse;
+  method: "pearson" | "spearman";
+}) {
+  const data = useMemo<Data[]>(() => {
+    const names = result.columns.map((c) => c.name);
+    const k = names.length;
+    const z: (number | null)[][] = Array.from({ length: k }, (_, i) =>
+      Array.from({ length: k }, (_, j) => (i === j ? 1 : null)),
+    );
+    for (const p of result.pairs) {
+      const v = p[method].value;
+      z[p.a]![p.b] = v;
+      z[p.b]![p.a] = v;
+    }
+    return [
+      {
+        type: "heatmap",
+        x: names,
+        y: names,
+        z,
+        zmin: -1,
+        zmax: 1,
+        colorscale: "RdBu",
+        reversescale: true,
+        hovertemplate: "%{y} and %{x}: %{z:.3f}<extra></extra>",
+      } as Data,
+    ];
+  }, [result, method]);
+  return (
+    <PlotlyChart
+      title={`${method === "pearson" ? "Pearson r" : "Spearman r_s"} for every pair of columns`}
+      data={data}
+      layout={{ yaxis: { autorange: "reversed", automargin: true }, xaxis: { automargin: true } }}
+      height={Math.max(320, 70 * result.columns.length)}
+    />
+  );
+}
+
+function PairScatter({ explore }: { explore: ExploreResponse }) {
+  const [a, b] = explore.columns;
+  if (!a || !b) return null;
+  return (
+    <PlotlyChart
+      title={`${b.name} against ${a.name}`}
+      data={[
+        {
+          type: explore.scatter.source_rows.length > 2000 ? "scattergl" : "scatter",
+          mode: "markers",
+          x: explore.scatter.values[0] ?? [],
+          y: explore.scatter.values[1] ?? [],
+          marker: { size: 4, color: "#2563eb", opacity: 0.6 },
+        } as Data,
+      ]}
+      layout={{ xaxis: { title: { text: a.name } }, yaxis: { title: { text: b.name } } }}
+      height={320}
+    />
+  );
+}
+
+function MatrixSection() {
+  const { dataset, recipe } = useQuantData();
+  const [columnsText, setColumnsText] = useState("");
+  const [confidence, setConfidence] = useState<Confidence>(0.95);
+  const [save, setSave] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const [result, setResult] = useState<CorrelationResponse | null>(null);
+  const [resultKey, setResultKey] = useState<string | null>(null);
+  const [method, setMethod] = useState<"pearson" | "spearman">("pearson");
+  const [pair, setPair] = useState(0);
+  const [scatter, setScatter] = useState<ExploreResponse | null>(null);
+  const latest = useRef(0);
+
+  const names = parseNames(columnsText);
+  const key = JSON.stringify([dataset?.label, dataset?.options, recipe, names, confidence]);
+  const stale = result !== null && resultKey !== key;
+  const badCount = names.length === 1 || names.length > 8;
+
+  async function run() {
+    if (!dataset || badCount) return;
+    const id = ++latest.current;
+    const requestKey = key;
+    setBusy(true);
+    setError(null);
+    try {
+      const response = await correlateDataset({
+        source: await requestSource(dataset),
+        options: dataset.options,
+        recipe: { steps: recipe },
+        columns: names,
+        confidence,
+        save_experiment: save,
+      });
+      if (id !== latest.current) return;
+      setResult(response);
+      setResultKey(requestKey);
+      setPair(0);
+      setScatter(null);
+    } catch (err) {
+      if (id === latest.current) setError(message(err));
+    } finally {
+      if (id === latest.current) setBusy(false);
+    }
+  }
+
+  async function showScatter() {
+    if (!dataset || !result) return;
+    const p = result.pairs[pair];
+    if (!p) return;
+    setError(null);
+    try {
+      setScatter(
+        await exploreDataset({
+          source: await requestSource(dataset),
+          options: dataset.options,
+          recipe: { steps: recipe },
+          columns: [result.columns[p.a]!.name, result.columns[p.b]!.name],
+          time_column: null,
+          save_experiment: false,
+        }),
+      );
+    } catch (err) {
+      setError(message(err));
+    }
+  }
+
+  if (!dataset) {
+    return (
+      <p className="note" data-testid="correlation-needs-profile">
+        Choose a file or a sample on the <Link href="/quant/datasets">dataset page</Link> first; its
+        cleaning recipe is applied here too.
+      </p>
+    );
+  }
+  const name = (i: number) => result?.columns[i]?.name ?? "";
+  return (
+    <>
+      <p>
+        Correlating <strong data-testid="correlation-dataset">{dataset.label}</strong>
+        {recipe.length > 0 ? `, cleaned by a recipe of ${recipe.length} step(s)` : ""}.{" "}
+        <Link href="/quant/datasets">Change the file or the recipe</Link>.
+      </p>
+      <label>
+        Numeric columns (2 to 8, one per line or comma-separated; empty = the first 8 numeric)
+        <textarea value={columnsText} onChange={(e) => setColumnsText(e.target.value)} rows={3} />
+      </label>
+      {badCount && (
+        <p className="api-error" role="alert">
+          Choose 2 to 8 columns, or none.
+        </p>
+      )}
+      <label>
+        Confidence level
+        <select
+          value={confidence}
+          onChange={(e) => setConfidence(Number(e.target.value) as Confidence)}
+        >
+          {LEVELS.map((l) => (
+            <option key={l} value={l}>
+              {l * 100}%
+            </option>
+          ))}
+        </select>
+      </label>
+      <label className="checkbox">
+        <input type="checkbox" checked={save} onChange={(e) => setSave(e.target.checked)} />
+        Save to the experiment log (hashes, column positions and the level; never names or rows)
+      </label>
+      <button type="button" onClick={() => void run()} disabled={busy || badCount}>
+        {busy ? "Computing…" : "Compute correlations"}
+      </button>
+      {error && (
+        <p className="api-error" role="alert">
+          {error}
+        </p>
+      )}
+      {result && (
+        <div className={stale ? "stale" : undefined} data-testid="correlation-result">
+          {stale && (
+            <p className="note" role="status">
+              The choices, the recipe or the dataset have changed since this result: compute again.
+            </p>
+          )}
+          <fieldset>
+            <legend>Matrix</legend>
+            {(["pearson", "spearman"] as const).map((m) => (
+              <label key={m} className="checkbox">
+                <input
+                  type="radio"
+                  name="corr-method"
+                  checked={method === m}
+                  onChange={() => setMethod(m)}
+                />
+                {m === "pearson" ? "Pearson r (straight-line)" : "Spearman r_s (ranks)"}
+              </label>
+            ))}
+          </fieldset>
+          <Heatmap result={result} method={method} />
+          <p className="note" data-testid="many-tests">
+            {result.many_tests_note}
+          </p>
+          <table className="data-table" data-testid="correlation-pairs">
+            <caption>
+              {percent(result.confidence)} intervals (approximate) and two-sided p-values for
+              &quot;no correlation&quot;; each pair uses the rows where both values are valid.
+            </caption>
+            <thead>
+              <tr>
+                <th scope="col">Pair</th>
+                <th scope="col">n</th>
+                <th scope="col">Pearson r</th>
+                <th scope="col">Interval</th>
+                <th scope="col">p</th>
+                <th scope="col">Spearman r_s</th>
+                <th scope="col">Interval</th>
+                <th scope="col">p</th>
+              </tr>
+            </thead>
+            <tbody>
+              {result.pairs.map((p) => (
+                <tr key={`${p.a}-${p.b}`}>
+                  <th scope="row">
+                    {name(p.a)} and {name(p.b)}
+                  </th>
+                  <td>{integer(p.n)}</td>
+                  <td>{num(p.pearson.value)}</td>
+                  <td>{intervalText(p.pearson)}</td>
+                  <td title={P_LABEL[p.pearson.p_label]}>{pText(p.pearson)}</td>
+                  <td>{num(p.spearman.value)}</td>
+                  <td>{intervalText(p.spearman)}</td>
+                  <td title={P_LABEL[p.spearman.p_label]}>
+                    {pText(p.spearman)}
+                    {p.spearman.p_label === "exact_permutation" ? " (exact)" : ""}
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+          {result.pairs.some((p) => p.pearson.notes.length + p.spearman.notes.length > 0) && (
+            <ul data-testid="pair-notes">
+              {result.pairs.flatMap((p) =>
+                [...new Set([...p.pearson.notes, ...p.spearman.notes])].map((note) => (
+                  <li key={`${p.a}-${p.b}-${note}`}>
+                    {name(p.a)} and {name(p.b)}: {note}
+                  </li>
+                )),
+              )}
+            </ul>
+          )}
+          <p className="note">
+            Pearson&apos;s p-value is {P_LABEL.exact_if_bivariate_normal}; Spearman&apos;s is exact
+            for at most 9 rows without ties, otherwise approximate. Every p-value and interval
+            assumes the rows are independent: rows in time order usually are not, which makes
+            p-values too small (step 5.5 handles time series). A correlation never says which
+            variable causes the other.
+          </p>
+          <h3>Look at a pair</h3>
+          <p className="note">
+            r measures straight-line association only: always look at the scatter before trusting a
+            number.
+          </p>
+          <label>
+            Pair
+            <select value={pair} onChange={(e) => setPair(Number(e.target.value))}>
+              {result.pairs.map((p, i) => (
+                <option key={`${p.a}-${p.b}`} value={i}>
+                  {name(p.a)} and {name(p.b)}
+                </option>
+              ))}
+            </select>
+          </label>
+          <button type="button" onClick={() => void showScatter()}>
+            Show scatter
+          </button>
+          {scatter && <PairScatter explore={scatter} />}
+          <CsvDownloads response={result} />
+          <h3>Assumptions</h3>
+          <AssumptionsList assumptions={result.assumptions} />
+          <h3>Checks</h3>
+          <ChecksTable checks={result.checks} format={num} />
+          <p className="note">{result.method_note}</p>
+        </div>
+      )}
+    </>
+  );
+}
+
+function CoverageSection() {
+  const [rho, setRho] = useState("0.5");
+  const [n, setN] = useState("20");
+  const [reps, setReps] = useState("5000");
+  const [confidence, setConfidence] = useState<Confidence>(0.95);
+  const [scenario, setScenario] = useState<"normal" | "t3">("normal");
+  const [seed, setSeed] = useState("12345");
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const [result, setResult] = useState<CoverageResponse | null>(null);
+
+  async function run() {
+    setBusy(true);
+    setError(null);
+    try {
+      setResult(
+        await runCorrelationCoverage({
+          rho: Number(rho),
+          n: Number(n),
+          replications: Number(reps),
+          confidence,
+          scenario,
+          seed: Number(seed),
+          save_experiment: false,
+        }),
+      );
+    } catch (err) {
+      setError(message(err));
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  const rows = result
+    ? [
+        { label: "Pearson (Fisher z)", c: result.pearson },
+        ...(result.spearman ? [{ label: "Spearman (Bonett-Wright)", c: result.spearman }] : []),
+      ]
+    : [];
+  return (
+    <>
+      <p>
+        A {percent(confidence)} interval is a claim about a <em>method</em>: over many samples,
+        about {percent(confidence)} of its intervals contain the true value. It is not the chance
+        that one particular interval contains it. Here the true correlation is known, so we can
+        count.
+      </p>
+      <div className="field-row">
+        <label>
+          True correlation ρ (between −0.99 and 0.99)
+          <input type="number" step="0.01" value={rho} onChange={(e) => setRho(e.target.value)} />
+        </label>
+        <label>
+          Pairs per sample n (4 to 1,000)
+          <input type="number" value={n} onChange={(e) => setN(e.target.value)} />
+        </label>
+        <label>
+          Samples (100 to 20,000)
+          <input type="number" value={reps} onChange={(e) => setReps(e.target.value)} />
+        </label>
+        <label>
+          Confidence level
+          <select
+            value={confidence}
+            onChange={(e) => setConfidence(Number(e.target.value) as Confidence)}
+          >
+            {LEVELS.map((l) => (
+              <option key={l} value={l}>
+                {l * 100}%
+              </option>
+            ))}
+          </select>
+        </label>
+        <label>
+          Data
+          <select value={scenario} onChange={(e) => setScenario(e.target.value as "normal" | "t3")}>
+            <option value="normal">Bivariate normal (assumptions hold)</option>
+            <option value="t3">Heavy tails, t with 3 degrees of freedom (assumption broken)</option>
+          </select>
+        </label>
+        <label>
+          Seed
+          <input type="number" value={seed} onChange={(e) => setSeed(e.target.value)} />
+        </label>
+      </div>
+      <button type="button" onClick={() => void run()} disabled={busy}>
+        {busy ? "Simulating…" : "Run coverage simulation"}
+      </button>
+      {error && (
+        <p className="api-error" role="alert">
+          {error}
+        </p>
+      )}
+      {result && (
+        <div data-testid="coverage-result">
+          <table className="data-table" data-testid="coverage-table">
+            <thead>
+              <tr>
+                <th scope="col">Interval</th>
+                <th scope="col">True value</th>
+                <th scope="col">Contained it</th>
+                <th scope="col">Coverage</th>
+                <th scope="col">A perfect method lands in</th>
+              </tr>
+            </thead>
+            <tbody>
+              {rows.map(({ label, c }) => (
+                <tr key={label}>
+                  <th scope="row">{label}</th>
+                  <td>{num(c.target)}</td>
+                  <td>
+                    {integer(c.hits)} of {integer(result.replications)}
+                  </td>
+                  <td>{percent(c.coverage)}</td>
+                  <td>
+                    {percent(c.nominal_band_low)} to {percent(c.nominal_band_high)}
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+          {result.exact_pearson_coverage !== null && (
+            <p data-testid="exact-coverage">
+              Exact coverage of the Pearson interval for bivariate normal data at this ρ and n:{" "}
+              <strong>{percent(result.exact_pearson_coverage)}</strong> (from the exact distribution
+              of r, not simulated). The method is approximate, so this is close to, not exactly,{" "}
+              {percent(result.confidence)}.
+            </p>
+          )}
+          {result.scenario === "t3" && (
+            <p className="note" data-testid="heavy-tails">
+              With heavy tails the intervals&apos; assumption is broken; a coverage well below{" "}
+              {percent(result.confidence)} is the lesson, observed rather than derived.
+              Spearman&apos;s true value has no closed form here, so it is not counted.
+            </p>
+          )}
+          {result.perfect_spearman > 0 && (
+            <p className="note">
+              {integer(result.perfect_spearman)} samples had r_s = ±1: their interval is a single
+              point and counts as a miss.
+            </p>
+          )}
+          <h3>Checks</h3>
+          <ChecksTable checks={result.checks} format={num} />
+          <AssumptionsList assumptions={result.assumptions} />
+        </div>
+      )}
+    </>
+  );
+}
+
+/** Roadmap 5.3: correlation matrices with intervals, and how far to trust the intervals. */
+export function CorrelationLab() {
+  return (
+    <>
+      <section aria-labelledby="corr-heading">
+        <h2 id="corr-heading">Correlation</h2>
+        <MatrixSection />
+      </section>
+      <section aria-labelledby="coverage-heading">
+        <h2 id="coverage-heading">How trustworthy is the interval?</h2>
+        <CoverageSection />
+      </section>
+    </>
+  );
+}

@@ -102,6 +102,23 @@ const CASES: [string, string, Record<string, unknown>][] = [
     },
   ],
   [
+    // Roadmap 5.3: columns are stored as positions in the cleaned table, never names.
+    "quant.stats.correlation",
+    "/quant/stats/correlation",
+    {
+      source: { kind: "sample", sample_id: "lab_measurements" },
+      recipe: { steps: [{ op: "sort", column: "period_s" }] },
+      columns: ["period_s", "length_cm"],
+      confidence: 0.9,
+    },
+  ],
+  [
+    // Roadmap 5.3: the coverage simulation stores its settings (no dataset).
+    "quant.stats.correlation.coverage",
+    "/quant/stats/correlation/coverage",
+    { rho: 0.37, n: 13, replications: 137, confidence: 0.99, scenario: "t3", seed: 4242 },
+  ],
+  [
     "quant.dataset_profile (upload)",
     "/quant/datasets/profile",
     {

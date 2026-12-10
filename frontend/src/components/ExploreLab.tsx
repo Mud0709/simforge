@@ -278,7 +278,11 @@ export function ExploreLab() {
             {recipe.length > 0
               ? `, cleaned by a recipe of ${recipe.length} step${recipe.length === 1 ? "" : "s"}`
               : ", as profiled (no cleaning steps)"}
-            . <Link href="/quant/datasets">Change the file or the recipe</Link>.
+            . <Link href="/quant/datasets">Change the file or the recipe</Link>, or{" "}
+            <Link href="/quant/correlation" data-testid="explore-to-correlation">
+              measure correlations
+            </Link>
+            .
           </p>
           <label>
             Numeric columns (up to {MAX_COLUMNS}, one per line or comma-separated; empty = the first{" "}

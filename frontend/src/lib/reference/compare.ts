@@ -279,6 +279,27 @@ export function inputFields(r: ModelResponse): Fields {
       time_column: r.time?.index ?? null,
     });
   }
+  if (isModelResponse(r, "quant.stats.correlation")) {
+    // As inputs= in backend/.../routes/quant.py: columns by position, never by name.
+    return flatten({
+      dataset: { sha256: r.dataset.sha256, byte_size: r.dataset.byte_size },
+      options: r.options,
+      recipe: { sha256: r.recipe_sha256, steps: r.recipe_steps },
+      columns: r.columns.map((c) => c.index),
+      confidence: r.confidence,
+    });
+  }
+  if (isModelResponse(r, "quant.stats.correlation.coverage")) {
+    // The request as sent, without save_experiment.
+    return flatten({
+      rho: r.rho,
+      n: r.n,
+      replications: r.replications,
+      confidence: r.confidence,
+      scenario: r.scenario,
+      seed: r.seed,
+    });
+  }
   if (isModelResponse(r, "quant.foundations.descriptive")) {
     // As inputs= in backend/.../routes/foundations_quant.py: the values as sent, a and b.
     return flatten({ values: r.values, scale: r.scale, shift: r.shift });
@@ -652,6 +673,29 @@ export function summaryFields(r: ModelResponse): Fields {
       shown_every_k: r.scatter.k,
       time_rows_left_out: r.time?.rows_left_out ?? null,
       gaps: r.time?.gaps_total ?? null,
+    };
+  }
+  if (isModelResponse(r, "quant.stats.correlation")) {
+    // As summary= in backend/.../routes/quant.py (_correlation_summary).
+    return {
+      source: r.dataset.source,
+      sample_id: r.dataset.sample_id,
+      rows: r.n_rows,
+      columns: r.columns.length,
+      pairs: r.pairs.length,
+      pairs_with_pearson: r.pairs.filter((p) => p.pearson.value !== null).length,
+      clipped: r.pairs.reduce(
+        (sum, p) => sum + Number(p.pearson.clipped) + Number(p.spearman.clipped),
+        0,
+      ),
+    };
+  }
+  if (isModelResponse(r, "quant.stats.correlation.coverage")) {
+    // As summary= in backend/.../routes/quant.py (_coverage_summary).
+    return {
+      pearson_hits: r.pearson.hits,
+      spearman_hits: r.spearman?.hits ?? null,
+      replications: r.replications,
     };
   }
   if (isModelResponse(r, "quant.foundations.descriptive")) {

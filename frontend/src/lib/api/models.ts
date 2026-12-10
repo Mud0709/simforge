@@ -21,6 +21,8 @@ import type {
   OscillatorResponse,
   CleanResponse,
   ExploreResponse,
+  CorrelationResponse,
+  CoverageResponse,
   ProfileResponse,
   ProjectileResponse,
   QuadraticAngleSweepResponse,
@@ -63,6 +65,8 @@ export interface ResponseOf {
   "quant.dataset_profile": ProfileResponse;
   "quant.data.clean": CleanResponse;
   "quant.data.explore": ExploreResponse;
+  "quant.stats.correlation": CorrelationResponse;
+  "quant.stats.correlation.coverage": CoverageResponse;
   "quant.foundations.descriptive": DescriptiveResponse;
 }
 

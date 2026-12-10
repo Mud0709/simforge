@@ -34,6 +34,8 @@ const PAGES: Record<string, string> = {
   "quant.dataset_profile": "/quant/datasets",
   "quant.data.clean": "/quant/datasets",
   "quant.data.explore": "/quant/explore",
+  "quant.stats.correlation": "/quant/correlation",
+  "quant.stats.correlation.coverage": "/quant/correlation",
   "quant.foundations.descriptive": "/foundations/quant/descriptive",
 };
 

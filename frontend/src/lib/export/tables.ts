@@ -19,6 +19,8 @@ import type {
   OscillatorResponse,
   CleanResponse,
   ExploreResponse,
+  CorrelationResponse,
+  CoverageResponse,
   ProfileResponse,
   ProjectileResponse,
   QuadraticAngleSweepResponse,
@@ -1067,6 +1069,55 @@ export function exploreTables(r: ExploreResponse): Table[] {
   return tables;
 }
 
+/** Roadmap 5.3: one row per pair of columns, Pearson and Spearman side by side. */
+export function correlationTables(r: CorrelationResponse): Table[] {
+  const ps = r.pairs;
+  const name = (i: number) => r.columns[i]?.name ?? String(i);
+  return [
+    {
+      name: "pairs",
+      label: "correlation by pair",
+      columns: [
+        { name: "column_a", values: ps.map((p) => name(p.a)) },
+        { name: "column_b", values: ps.map((p) => name(p.b)) },
+        { name: "n", values: ps.map((p) => p.n) },
+        { name: "pearson_r", values: ps.map((p) => p.pearson.value) },
+        { name: "pearson_low", values: ps.map((p) => p.pearson.interval_low) },
+        { name: "pearson_high", values: ps.map((p) => p.pearson.interval_high) },
+        { name: "pearson_p", values: ps.map((p) => p.pearson.p_value) },
+        { name: "spearman_r_s", values: ps.map((p) => p.spearman.value) },
+        { name: "spearman_low", values: ps.map((p) => p.spearman.interval_low) },
+        { name: "spearman_high", values: ps.map((p) => p.spearman.interval_high) },
+        { name: "spearman_p", values: ps.map((p) => p.spearman.p_value) },
+        { name: "spearman_p_label", values: ps.map((p) => p.spearman.p_label) },
+      ],
+    },
+  ];
+}
+
+/** Roadmap 5.3: the coverage counts of each interval. */
+export function coverageTables(r: CoverageResponse): Table[] {
+  const rows = [
+    { m: "pearson", c: r.pearson },
+    ...(r.spearman ? [{ m: "spearman", c: r.spearman }] : []),
+  ];
+  return [
+    {
+      name: "coverage",
+      label: "interval coverage",
+      columns: [
+        { name: "method", values: rows.map((x) => x.m) },
+        { name: "target", values: rows.map((x) => x.c.target) },
+        { name: "hits", values: rows.map((x) => x.c.hits) },
+        { name: "coverage", values: rows.map((x) => x.c.coverage) },
+        { name: "nominal_band_low", values: rows.map((x) => x.c.nominal_band_low) },
+        { name: "nominal_band_high", values: rows.map((x) => x.c.nominal_band_high) },
+        { name: "mean_estimate", values: rows.map((x) => x.c.mean_estimate) },
+      ],
+    },
+  ];
+}
+
 /** IB Foundations Q1: the data (as sent and sorted) and every statistic under both conventions. */
 export function descriptiveTables(r: DescriptiveResponse): Table[] {
   const stats: [string, Cell, Cell][] = [
@@ -1135,6 +1186,8 @@ export type ExportableResponse =
   | ProfileResponse
   | CleanResponse
   | ExploreResponse
+  | CorrelationResponse
+  | CoverageResponse
   | DescriptiveResponse;
 
 /** The CSV tables for any model's response, chosen by its model id ([] if unknown). */
@@ -1198,6 +1251,10 @@ export function exportTables(response: ExportableResponse): Table[] {
       return cleanTables(response as CleanResponse);
     case "quant.data.explore":
       return exploreTables(response as ExploreResponse);
+    case "quant.stats.correlation":
+      return correlationTables(response as CorrelationResponse);
+    case "quant.stats.correlation.coverage":
+      return coverageTables(response as CoverageResponse);
     case "quant.foundations.descriptive":
       return descriptiveTables(response as DescriptiveResponse);
     default:
