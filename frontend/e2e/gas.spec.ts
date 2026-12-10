@@ -16,6 +16,18 @@ import { logRow, shownRunId } from "./helpers";
 const region = (page: Page, name: string) => page.getByRole("region", { name });
 const results = (page: Page) => region(page, "Results");
 
+/**
+ * The shown run id, waiting for the server's run first. A gas run is seconds of real work by
+ * design (the work limit allows about 10 s on the worst request); 200 discs × 10,000 events took
+ * over the 5 s default on CI, so the wait is the 30 s the worst request needs with margin.
+ */
+async function runFinished(page: Page): Promise<string> {
+  await expect(page.getByRole("status").filter({ hasText: "Showing run" })).toBeAttached({
+    timeout: 30_000,
+  });
+  return shownRunId(page);
+}
+
 type Trace = { name?: string; x?: number[]; y?: number[] };
 /** The traces handed to a Plotly chart, read from its graph div (as e2e/ad-as.spec.ts). */
 const traces = (page: Page, title: string | RegExp) =>
@@ -29,7 +41,7 @@ async function runPreset(page: Page, name: string, events = "20000") {
   // The preset's own cap is 150 000 events (tens of seconds); 20 000 keeps the run short.
   await page.locator("#field-g-max_events").fill(events);
   await page.getByRole("button", { name: "Run simulation" }).click();
-  return shownRunId(page);
+  return runFinished(page);
 }
 
 test("the default preset: the speed histogram with both laws, Z with its two references", async ({
@@ -108,7 +120,7 @@ test("too few collisions: the page says 'not equilibrated' and draws no histogra
   await page.locator("#field-g-box_height").fill("3.7604e-9");
   await page.locator("#field-g-max_events").fill("10000");
   await page.getByRole("button", { name: "Run simulation" }).click();
-  await shownRunId(page);
+  await runFinished(page);
   await expect(page.getByTestId("not-equilibrated")).toContainText("Not equilibrated");
   await expect(page.getByTestId("not-equilibrated-summary")).toContainText(
     "neither a pass nor a fail",
@@ -131,7 +143,7 @@ test("the animation plays 200 discs and its caption says the frames skip collisi
   await page.locator("#field-g-box_height").fill("2.145e-8");
   await page.locator("#field-g-max_events").fill("10000");
   await page.getByRole("button", { name: "Run simulation" }).click();
-  await shownRunId(page);
+  await runFinished(page);
   const vis = region(page, "Visualisation");
   await expect(vis.getByTestId("gas-disc")).toHaveCount(200);
   await expect(vis.getByTestId("scene-caption")).toContainText(/frames skip collisions/i);
@@ -166,7 +178,7 @@ test("a saved run reopens from the experiment log with its inputs", async ({ pag
   for (const [sel, value] of Object.entries(inputs)) await page.locator(sel).fill(value);
   await page.locator("#field-g-start").selectOption("equal_speeds");
   await page.getByRole("button", { name: "Run simulation" }).click();
-  const runId = await shownRunId(page);
+  const runId = await runFinished(page);
 
   await page.getByRole("link", { name: "Experiments" }).click();
   await page.getByRole("button", { name: "Physics" }).click();
