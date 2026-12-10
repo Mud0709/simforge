@@ -24,6 +24,7 @@ from simforge.quant.data.explore import (
     find_gaps,
     lag1_autocorrelation,
 )
+from simforge.quant.data.order import time_order
 from simforge.quant.data.recipe import recipe_sha256
 from simforge.quant.data.schemas import (
     MAX_EXPLORE_COLUMNS,
@@ -131,12 +132,6 @@ def choose_columns(table: CleanTable, names: list[str]) -> list[int]:
     return positions
 
 
-def _time_order(dates: IntArray, valid: BoolArray) -> IntArray:
-    """Rows with a valid date, sorted stably by it (ties keep the table's order)."""
-    rows = np.flatnonzero(valid).astype(np.int64)
-    return rows[np.argsort(dates[rows], kind="stable")]
-
-
 def _lag1(values: FloatArray, valid: BoolArray, order: IntArray | None) -> tuple[float | None, int]:
     if order is not None:
         values, valid = values[order], valid[order]
@@ -176,7 +171,7 @@ def run(request: ExploreRequest) -> ExploreComputation:
         if table.typing(request.time_column).type != "date":
             raise DatasetError(f"Column {show(request.time_column)!r} is not a date column.")
         dates, date_valid = table.dates(request.time_column)
-        order = _time_order(dates, date_valid)
+        order = time_order(dates, date_valid)
 
     data = [table.numeric(name) for name in names]
     columns: list[ExploreColumn] = []

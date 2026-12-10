@@ -19,6 +19,7 @@ from simforge.core.schemas import Assumption, ModelInfo, ValidationCheck
 from simforge.quant.data.clean import show
 from simforge.quant.data.explore import every_kth
 from simforge.quant.data.explore_model import _position, choose_columns
+from simforge.quant.data.order import time_order
 from simforge.quant.data.recipe import recipe_sha256
 from simforge.quant.data.table import load_table
 from simforge.quant.profiling.parsing import DatasetError
@@ -268,9 +269,7 @@ def run(request: OlsRequest) -> OlsComputation:
         if table.typing(request.time_column).type != "date":
             raise DatasetError(f"Column {show(request.time_column)!r} is not a date column.")
         dates, date_valid = table.dates(request.time_column)
-        dated = date_valid[rows]
-        order = np.flatnonzero(dated)
-        order = order[np.argsort(dates[rows][order], kind="stable")]
+        order = time_order(dates[rows], date_valid[rows])
         statistic = None if f.perfect else dg.durbin_watson(f.resid_scaled[order])
         dw = DurbinWatson(
             statistic=statistic,
