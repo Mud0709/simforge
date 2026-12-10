@@ -280,7 +280,9 @@ def run(request: GasRequest) -> GasComputation:
 
     t_end = engine.t
     ke_end = engine.kinetic_energy()
-    equilibrated = t_eq is not None and t_end > t_eq
+    # The window after equilibration must be far longer than rounding, or the 20 block edges
+    # could collapse onto one float (a zero block duration).
+    equilibrated = t_eq is not None and t_end - t_eq > 1e3 * BLOCKS * EPS * t_end
 
     block_t: list[tuple[float, float]] = []
     block_z: list[float] = []
@@ -529,7 +531,8 @@ def _g5(comp: GasComputation) -> ValidationCheck:
             "species. Run more events.",
         )  # fmt: skip
     p_min = min(p for p in pvals if p is not None)
-    value = alpha_each / p_min if p_min > 0.0 else math.inf
+    # A finite stand-in for "far beyond the limit": a response never holds inf (as 4.1's checks).
+    value = min(alpha_each / p_min, 1e300) if p_min > 0.0 else 1e300
     big_n = (
         " For N ≥ 50 this law and 2-D Maxwell-Boltzmann differ by at most 0.005 in the CDF, so a "
         "pass cannot tell them apart."
@@ -559,7 +562,7 @@ def _g6(comp: GasComputation) -> ValidationCheck:
     d = np.asarray(comp.block_temperature[0]) - np.asarray(comp.block_temperature[1])
     mean = float(np.mean(d))
     se = float(np.std(d, ddof=1)) / math.sqrt(BLOCKS)
-    value = abs(mean) / (3.0 * se) if se > 0.0 else (0.0 if mean == 0.0 else math.inf)
+    value = min(abs(mean) / (3.0 * se), 1e300) if se > 0.0 else (0.0 if mean == 0.0 else 1e300)
     return ValidationCheck(
         id="G6",
         label=label,

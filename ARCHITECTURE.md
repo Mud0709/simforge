@@ -841,7 +841,7 @@ Plan and decisions D1-D8: `docs/plans/ROADMAP_4_5_PLAN.md`; model `physics.kinet
   (O(N²)), fine for eight discs, too slow for 200. The gas engine keeps a heap of candidate events
   and a collision counter per disc; an entry whose counters have moved on is stale and skipped,
   and the heap is compacted when stale entries outnumber live ones three to one. It imports 4.2's
-  `contact_time` and re-implements the short elastic impulse, wall rule and overlap measure, so
+  pair routine `_pair` (contact time and closing speed) and re-implements the short elastic impulse, wall rule and overlap measure, so
   4.2's engine, golden digests and stored runs are untouched. A test ties the two engines
   together: the same next event over 1,000 random states.
 - **Scale-free simultaneity window:** 4.2's τ = 4ε·max(t, 1 s) never drops below about 10⁻¹⁵ s,

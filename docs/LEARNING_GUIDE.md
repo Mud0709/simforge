@@ -6339,7 +6339,7 @@ in two directions, so in 2-D
 
 With e = 1 the total KE never changes (check **G1**: it is constant to rounding, **tested** over
 100,000 events), so T is fixed by the starting temperature T₀ you type: the page sets
-KE₀ = N k_B T₀ exactly. What *does* change is how that energy is shared out (28.4).
+KE₀ = N k_B T₀ up to rounding. What *does* change is how that energy is shared out (28.4).
 
 With two species (say helium-like and argon-like, mass ratio 10) the light discs move faster, but
 in equilibrium **each species has the same mean KE** (equipartition, **cited**). The page measures
@@ -6374,7 +6374,7 @@ faster. Total energy stays fixed; only the sharing changes.
 Which spread? Count the ways to share a fixed energy among N discs. With energy E fixed, the N
 velocity pairs lie on a "sphere" in 2N dimensions, and if the motion visits every part of it
 evenly (**ergodicity: assumed, not proved** for discs in a box), the chance of one disc having
-speed v works out (**cited**, derived in the plan) as
+speed v works out (**proved, given ergodicity**: derived in the plan and in the tests) as
 
   f_N(v) ∝ v (1 − m v² / 2E)^(N−2), up to the largest speed √(2E/m).
 
@@ -6404,7 +6404,7 @@ were true. That chance is the **p-value**.
 
 - The test **fails** if p < α = 0.001. So even when the law is right, about **1 run in 1,000
   fails** by bad luck (the false-alarm rate). With two species each is tested at α/2, so the
-  whole check keeps the 1 in 1,000 rate.
+  whole check keeps a rate of at most 1 in 1,000.
 - A **pass** does not prove the law; it means the data are consistent with it at this sample
   size. A planted wrong law (Maxwell-Boltzmann for N = 2) is rejected in the tests, which shows
   the test has teeth.
@@ -6424,8 +6424,11 @@ is cool, so their errors are linked and adding them separately would understate 
   standard error is the spread of the 20 values divided by √20 (**observed**, not a bound).
 - **References for Z.** The virial series Z ≈ 1 + 2η′ + 3.128η′² (the 2η′ term is **exact** for
   hard discs; the next is **cited**), and Henderson's equation Z = (1 + η′²/8)/(1 − η′)²
-  (**cited, approximate**), where η′ = NπR²/A′ is the fraction of the area the discs cover.
-- **Walls.** In the dense preset Z ≈ 1.88 while Henderson says 2.06: about 9 % low (**observed**).
+  (**cited, approximate**), where η′ = NπR²/A′ compares the discs' area with the reachable
+  area A′ (close to the fraction of the box they cover when the box is large).
+- **Walls.** Even the dilute preset reads Z = 1.0194 ± 0.0001, about 7 standard errors below
+  the virial value 1.0203; the wall layer below predicts about −0.0006 of that (**observed**).
+- In the dense preset Z ≈ 1.88 while Henderson says 2.06: about 9 % low (**observed**).
   In a small box the discs crowd into a layer at the walls, so the middle of the box is slightly
   less dense than N/A′, and the wall pressure is lower. Making the box larger at the same η′
   shrinks the gap: −0.28 at 10 diameters, −0.18 at 15, −0.13 at 24 (**observed**, recorded in
@@ -6471,7 +6474,7 @@ instead, and a test runs the same start scaled down by 10⁸ to show nothing cha
 | One disc's wall pressure m vₓ²/(Lₓ − 2R) | proved by hand, tested to 10⁻¹² |
 | The 2η′ term of Z | proved (exact for hard discs) |
 | Henderson's equation, the next virial term | cited, approximate |
-| The finite-N speed law | cited derivation, assuming ergodicity |
+| The finite-N speed law | proved, given ergodicity (which is assumed) |
 | Speeds follow it; species share T | statistical (α = 0.001; 3 standard errors) |
 | Z in the presets; the wall-layer trend; run times | observed |
 

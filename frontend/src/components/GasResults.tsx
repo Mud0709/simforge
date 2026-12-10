@@ -182,6 +182,11 @@ export function GasSummary({ result: r }: Props) {
     ],
     ["End time", `${formatSig(r.t_end, 6)} s`, "exact event times (in floating point)"],
     [
+      "Temperature T = KE/(N k_B)",
+      `${formatSig(r.temperature_measured, 6)} K`,
+      "from the kinetic energy, constant up to rounding (elastic collisions)",
+    ],
+    [
       "Kinetic energy KE₀ → KE_end",
       `${formatSig(r.ke0, 8)} → ${formatSig(r.ke_end, 8)} J`,
       "conserved up to rounding (check G1)",
@@ -204,7 +209,9 @@ export function GasSummary({ result: r }: Props) {
       [
         `Speed test, ${speciesName(r, k)}`,
         sp.ks_pvalue === null || sp.ks_pvalue === undefined
-          ? `no test (${sp.speed_samples} spaced samples)`
+          ? r.equilibrated
+            ? `no test: not enough samples (${sp.speed_samples} spaced samples, at least 200 needed)`
+            : "no test: not equilibrated"
           : `D = ${orDash(sp.ks_statistic, (d) => formatSig(d, 3))}, p = ${formatSig(sp.ks_pvalue, 3)} (${sp.speed_samples} samples)`,
         `${LABELS.ks}, α = ${r.species_results.length === 2 ? "0.0005 per species" : "0.001"}`,
       ],

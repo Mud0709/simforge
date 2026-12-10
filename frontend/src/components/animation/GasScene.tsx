@@ -40,7 +40,14 @@ function GasSceneView({ t, x, y, species, radius, boxWidth, boxHeight, events }:
       ),
     [boxWidth, boxHeight],
   );
-  const r = Math.max(radius * (toX(1) - toX(0)), 1);
+  // Discs far smaller than the box would vanish, so they are drawn at least 1 px across; the
+  // caption then says the sizes are not to scale (plan D8).
+  const rTrue = radius * (toX(1) - toX(0));
+  const r = Math.max(rTrue, 1);
+  const sizes =
+    rTrue >= 1
+      ? "Positions and sizes to scale."
+      : "Positions to scale; the discs are drawn larger than scale (too small to see).";
 
   const draw = ({ places }: Frame) => {
     const place = places[0] as Frame["places"][number];
@@ -55,7 +62,7 @@ function GasSceneView({ t, x, y, species, radius, boxWidth, boxHeight, events }:
           aria-label="Animated gas of discs in a box"
           style={{ width: "100%", maxWidth: W }}
         >
-          <title>Gas of discs in a box, positions and sizes to scale</title>
+          <title>Gas of discs in a box</title>
           <rect
             data-testid="box"
             x={toX(0)}
@@ -86,8 +93,8 @@ function GasSceneView({ t, x, y, species, radius, boxWidth, boxHeight, events }:
         </svg>
         <p className="note" data-testid="scene-caption">
           t = {formatSig(t[k] as number, 4)} s (frame {k + 1} of {t.length}), {xs.length} discs,{" "}
-          {events} events in the run. Positions and sizes to scale. The frames skip collisions: many
-          happen between two frames and are not drawn.
+          {events} events in the run. {sizes} The frames skip collisions: many happen between two
+          frames and are not drawn.
           {place.ended ? " Ended." : ""}
         </p>
       </div>

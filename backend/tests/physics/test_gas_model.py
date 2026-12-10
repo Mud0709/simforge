@@ -28,6 +28,8 @@ import numpy as np
 import pytest
 from pydantic import ValidationError
 from scipy import stats
+
+from simforge.core.errors import ModelDomainError
 from simforge.physics.kinetic.gas_model import (
     ASSUMPTIONS,
     MODEL_INFO,
@@ -37,8 +39,6 @@ from simforge.physics.kinetic.gas_model import (
     work_cost,
 )
 from simforge.physics.kinetic.gas_schemas import PRESETS, GasRequest
-
-from simforge.core.errors import ModelDomainError
 from tests.approx import rel_approx
 
 EPS = 2.0**-52
@@ -511,3 +511,20 @@ def test_an_accepted_request_always_starts_cleanly(n: int, lx: float, ly: float)
     comp = run(r)
     assert comp.n == n
     assert check(comp, "G2").passed is True
+
+
+def test_a_failed_speed_test_reports_fail_with_a_finite_value(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """Review finding: a p-value of exactly 0 (SciPy returns it for a grossly wrong sample) made
+    G5's value inf, which the response schema refuses: the run crashed instead of showing Fail.
+    Forced here by replacing the KS test; the check must fail with a finite value."""
+    import simforge.physics.kinetic.gas_model as gm
+
+    monkeypatch.setattr(gm, "_ks", lambda *args, **kwargs: (1.0, 0.0))
+    body = {**PRESETS["argon_dilute"], "max_events": 60_000}
+    comp = run(GasRequest.model_validate(body))
+    g5 = check(comp, "G5")
+    assert g5.passed is False
+    assert math.isfinite(g5.value)
+    assert g5.value > 1.0

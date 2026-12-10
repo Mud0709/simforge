@@ -587,3 +587,20 @@ def test_invalid_starts_are_refused(change: dict[str, Any]) -> None:
     # The interface fixes the exception type, not its wording (the builder's choice).
     with pytest.raises(ValueError):  # noqa: PT011
         GasEngine(**{**GOOD, **change})
+
+
+def test_heap_compaction_never_changes_the_event_sequence(monkeypatch: pytest.MonkeyPatch) -> None:
+    """Review finding: dropping a live entry while compacting went unnoticed, because such an
+    entry is usually far in the future and turns stale before it fires. Reference: the same
+    start run with compaction switched off (a huge ratio). Compaction only removes stale entries,
+    which are skipped anyway, so the two runs must apply bitwise the same events."""
+    from simforge.physics.kinetic import engine_gas
+
+    state = lattice_state(random.Random(11), 6, 1.0, 0.2, 1.0)
+    with_compaction = make_engine(*state)
+    events = run(with_compaction, 10_000)
+    monkeypatch.setattr(engine_gas, "COMPACT_RATIO", 10**9)
+    without = make_engine(*state)
+    reference = run(without, 10_000)
+    assert [(e.t, *key(e)) for e in events] == [(e.t, *key(e)) for e in reference]
+    assert with_compaction.heap_peak < without.heap_peak  # compaction did run
