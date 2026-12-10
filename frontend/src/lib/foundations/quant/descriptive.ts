@@ -13,8 +13,6 @@ export const MAX_VALUES = 1000;
 export const MAX_ABS_VALUE = 1e12;
 export const MIN_ABS_NONZERO = 1e-100;
 
-/** A plain decimal, optionally in e-notation: no hex, binary or thousands separators. */
-
 /** Small data sets to start from; each shows one idea. */
 export const DATA_PRESETS: { id: string; label: string; note: string; values: number[] }[] = [
   {
@@ -58,12 +56,14 @@ export function parseValues(text: string): { values: number[]; error: string | n
 
 /**
  * A warning when the text looks like it uses decimal commas ("1,5 2,5"): a comma between two
- * digits while values are also separated by spaces or semicolons. Commas always separate
+ * digits while values are also separated by spaces, new lines or semicolons, and no comma is
+ * followed by a space. Rows such as "1,2\n3,4" are ambiguous and are flagged. Commas always separate
  * values here, so "1,5 2,5" is read as four values; the warning says so instead of guessing.
  */
 export function decimalCommaWarning(text: string): string | null {
   const t = text.trim();
-  if (!/\d,\d/.test(t) || !/[\s;]/.test(t)) return null;
+  // "1,2, 3" uses commas as separators (a comma then a space), so it is not flagged.
+  if (!/\d,\d/.test(t) || !/[\s;]/.test(t) || /,\s/.test(t)) return null;
   return "A comma between digits separates two values here. If you meant decimals such as 1,5, write 1.5.";
 }
 

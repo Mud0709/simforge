@@ -136,6 +136,7 @@ describe("decimalCommaWarning", () => {
     expect(decimalCommaWarning("1,2,3,4")).toBeNull(); // commas alone: a plain list
     expect(decimalCommaWarning("1, 2, 3")).toBeNull(); // no comma between two digits
     expect(decimalCommaWarning("1.5 2.5")).toBeNull();
+    expect(decimalCommaWarning("1,2, 3")).toBeNull(); // comma then space: a separator
   });
 });
 

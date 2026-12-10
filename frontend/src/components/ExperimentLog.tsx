@@ -141,6 +141,7 @@ export function ExperimentLog() {
   }, [lab]);
 
   function chooseLab(next: Lab | null) {
+    if (next === lab) return; // the effect would not run again, leaving "Loading…" forever
     labChoice.current += 1; // a "Load more" still in flight is for the old lab: drop it
     setLab(next);
     setRuns(null);

@@ -152,6 +152,15 @@ describe("ExperimentLog", () => {
     expect(screen.queryByText("Loading…")).not.toBeInTheDocument();
   });
 
+  it("pressing the lab already shown keeps its list", async () => {
+    mockLog([run(1)]);
+    render(<ExperimentLog />);
+    await screen.findByText("headline 1");
+    await userEvent.click(screen.getByRole("button", { name: "All" }));
+    expect(screen.getByText("headline 1")).toBeInTheDocument();
+    expect(screen.queryByText("Loading…")).not.toBeInTheDocument();
+  });
+
   it("says when there are no runs in a lab yet", async () => {
     mockLog([]);
     render(<ExperimentLog />);
