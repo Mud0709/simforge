@@ -263,6 +263,29 @@ describe("RegressionLab", () => {
     expect(within(table).getByRole("row", { name: /^\(intercept\)/ })).toHaveTextContent("—");
   });
 
+  it("states Durbin-Watson's reading and the rows it left out", async () => {
+    const user = userEvent.setup();
+    const ordered = structuredClone(RESULT);
+    ordered.durbin_watson = {
+      statistic: 2.4,
+      rows_left_out: 2,
+      time_column: { index: 2, name: "day" },
+    };
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async () => respond(ordered)),
+    );
+    renderWithData();
+    await screen.findByTestId("regression-dataset");
+    await user.type(screen.getByLabelText(/^Response/), "y");
+    await user.type(screen.getByLabelText(/^Predictors/), "x");
+    await user.click(screen.getByRole("button", { name: "Fit" }));
+    expect(await screen.findByTestId("durbin-watson")).toHaveTextContent("2.4");
+    const row = within(screen.getByTestId("tests-table")).getByRole("row", { name: /Durbin/ });
+    expect(row).toHaveTextContent("near 4, they alternate");
+    expect(row).toHaveTextContent("2 row(s) without a valid date are left out");
+  });
+
   it("refuses a missing response or eleven predictors before sending", async () => {
     const user = userEvent.setup();
     renderWithData();

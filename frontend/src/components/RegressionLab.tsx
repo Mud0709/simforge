@@ -51,17 +51,20 @@ function FitChart({ result }: { result: OlsResponse }) {
     const xs = plot.x;
     const lo = Math.min(...xs);
     const hi = Math.max(...xs);
-    const b0 = result.intercept ? (result.coefficients[0]?.estimate ?? 0) : 0;
-    const b1 = result.coefficients[result.intercept ? 1 : 0]?.estimate ?? 0;
+    const b0 = result.intercept ? (result.coefficients[0]?.estimate ?? null) : 0;
+    const b1 = result.coefficients[result.intercept ? 1 : 0]?.estimate ?? null;
+    const points = {
+      type: xs.length > 2000 ? "scattergl" : "scatter",
+      mode: "markers",
+      name: "data",
+      x: xs,
+      y: plot.y,
+      marker: { size: 5, color: "#2563eb", opacity: 0.6 },
+    } as Data;
+    // An estimate that overflowed is null: draw the data without a wrong line.
+    if (b0 === null || b1 === null) return [points];
     return [
-      {
-        type: xs.length > 2000 ? "scattergl" : "scatter",
-        mode: "markers",
-        name: "data",
-        x: xs,
-        y: plot.y,
-        marker: { size: 5, color: "#2563eb", opacity: 0.6 },
-      } as Data,
+      points,
       {
         type: "scatter",
         mode: "lines",
@@ -97,7 +100,7 @@ function Diagnostics({ result }: { result: OlsResponse }) {
         <>
           <p className="note">
             Residuals against fitted values: look for a curve (a straight line is the wrong shape)
-            or a funnel (the spread changes, so the classical errors are wrong; use the robust
+            or a funnel (the spread changes, so the classical errors can be wrong; use the robust
             ones).
             {plot.k > 1 && ` Every ${plot.k}th row is drawn; every row is used.`}
           </p>
@@ -208,7 +211,11 @@ function Diagnostics({ result }: { result: OlsResponse }) {
               <th scope="row">Durbin-Watson</th>
               <td>
                 In date order ({result.durbin_watson.time_column.name}), do neighbouring residuals
-                resemble each other? About 2 means no; near 0, yes.
+                resemble each other? About 2 means no; near 0, yes; near 4, they alternate (a
+                reading that assumes an intercept). Rows left out are bridged
+                {result.durbin_watson.rows_left_out > 0 &&
+                  `; ${integer(result.durbin_watson.rows_left_out)} row(s) without a valid date are left out`}
+                .
               </td>
               <td data-testid="durbin-watson">{num(result.durbin_watson.statistic)}</td>
               <td>no p-value</td>

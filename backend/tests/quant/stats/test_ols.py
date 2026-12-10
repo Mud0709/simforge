@@ -230,6 +230,28 @@ def test_exact_line_is_a_perfect_fit() -> None:
     assert all(v is None for v in f.hc_t["HC3"])
 
 
+def test_data_above_rounding_level_is_not_a_perfect_fit() -> None:
+    # About 45 ulps of scatter around 1e8 is data, not rounding: R² and t must be reported.
+    # Reference: R² by exact Fraction arithmetic on the same doubles.
+    rng = np.random.default_rng(5)
+    x = np.arange(100.0)
+    y = 1e8 + rng.normal(0.0, 1e-6, 100)
+    f = fit(x[:, None], y, True)
+    assert not f.perfect
+    assert f.t[1] is not None
+    fx = [Fraction(v) for v in x]
+    fy = [Fraction(v) for v in y]
+    mx, my = sum(fx) / 100, sum(fy) / 100
+    sxy = sum((a - mx) * (b - my) for a, b in zip(fx, fy, strict=True))
+    sxx = sum((a - mx) ** 2 for a in fx)
+    syy = sum((b - my) ** 2 for b in fy)
+    r2 = float(sxy * sxy / (sxx * syy))
+    # Only the exact real line reaches r2: a double intercept near 1e8 can be off by
+    # ε·1e8/2 ≈ 1.1e-8, raising RSS by up to 100·(1.1e-8)² ≈ 1.2e-14, about 1.2e-4 of
+    # TSS ≈ 100·(1e-6)². So R² may differ by about 1.2e-4 (measured 2.2e-5).
+    assert f.r2 == pytest.approx(r2, abs=2e-4)
+
+
 def test_constant_response() -> None:
     f = fit(X5[:, None], np.full(5, 7.0), True)
     assert f.perfect
@@ -256,9 +278,16 @@ def test_no_intercept_with_a_constant_predictor_is_noted() -> None:
 
 
 def test_rank_refusals() -> None:
-    with pytest.raises(RankError) as constant:
-        fit(np.column_stack([X5, np.full(5, 3.0)]), Y5, True)
-    assert constant.value.constant
+    # Pivoting usually leaves the intercept for last; the constant predictor must still be named.
+    for c in (3.0, 0.3, 100.0, 1.0):
+        with pytest.raises(RankError) as constant:
+            fit(np.column_stack([X5, np.full(5, c)]), Y5, True)
+        assert (constant.value.column, constant.value.constant) == (2, True)
+    # A dummy for every category: no column is constant, but together they make the intercept.
+    a = np.array([1.0, 0.0, 1.0, 0.0, 1.0])
+    with pytest.raises(RankError) as trap:
+        fit(np.column_stack([X5, a, 1.0 - a]), Y5, True)
+    assert (trap.value.column, trap.value.constant) == (0, False)
     combo = np.column_stack([X5, X5**2, X5 + X5**2])
     with pytest.raises(RankError) as combination:
         fit(combo, Y5, True)

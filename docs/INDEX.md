@@ -899,7 +899,7 @@ is in `CLAUDE.md`).
 - 456-464: Roadmap 1.1: Economy Lab, Solow growth model
 - 465-471: Phase 0: Physics foundation, integrator study and angle sweep
 
-## `docs/QUANT_LEARNING_GUIDE.md` (1330 lines)
+## `docs/QUANT_LEARNING_GUIDE.md` (1334 lines)
 - 18-44: How to use this guide
   - 29-44: Contents
 - 45-70: Part 0 — What the Quant Lab does now, and where it is going
@@ -962,18 +962,18 @@ is in `CLAUDE.md`).
   - 1018-1049: 12.5 What "95 %" means: a simulation that counts
   - 1050-1063: 12.6 How we know it works
   - 1064-1073: Exercises (no solutions)
-- 1074-1300: Part 13 — Regression with honest standard errors (roadmap 5.4)
+- 1074-1304: Part 13 — Regression with honest standard errors (roadmap 5.4)
   - 1076-1103: 13.1 The idea: the line that misses least
   - 1104-1118: 13.2 How much of the variation is fitted: R², and what it is not
   - 1119-1147: 13.3 Standard errors, t, p and intervals (classical)
   - 1148-1181: 13.4 When the spread is not constant: robust (HC) standard errors
   - 1182-1202: 13.5 Which interval keeps its promise? A simulation
-  - 1203-1229: 13.6 Diagnostics: is the straight line reasonable?
-  - 1230-1265: 13.7 Getting the digits right
-  - 1266-1275: 13.8 What regression cannot tell you
-  - 1276-1289: 13.9 How we know it works
-  - 1290-1300: Exercises (no solutions)
-- 1301-1330: Changelog
+  - 1203-1231: 13.6 Diagnostics: is the straight line reasonable?
+  - 1232-1269: 13.7 Getting the digits right
+  - 1270-1279: 13.8 What regression cannot tell you
+  - 1280-1293: 13.9 How we know it works
+  - 1294-1304: Exercises (no solutions)
+- 1305-1334: Changelog
 
 ## `docs/plans/ROADMAP_2_1_PLAN.md` (368 lines)
 - 20-34: What 2.1 builds

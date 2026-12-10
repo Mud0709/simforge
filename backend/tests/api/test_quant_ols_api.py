@@ -66,7 +66,7 @@ def test_refusals(client: TestClient) -> None:
     _refused(client, URL, upload(predictors=[f"c{i}" for i in range(11)]))
     _refused(client, URL, upload(predictors=[]))
     assert "0.95" in _refused(client, URL, upload(confidence=0.9500001))
-    assert "duplicates the intercept" in _refused(
+    assert "flat_c is constant, so it duplicates the intercept" in _refused(
         client, URL, upload(predictors=["alpha_x", "flat_c"])
     )
     assert "not a date column" in _refused(client, URL, upload(time_column="alpha_x"))

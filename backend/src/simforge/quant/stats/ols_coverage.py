@@ -85,12 +85,14 @@ def simulate(
         se["HC1"] = se["HC0"] * hc1
         for method in METHODS:
             hits[method] += int(np.sum(miss <= tq * se[method]))
-        total += math.fsum(slope.tolist())
-        squares += math.fsum((slope * slope).tolist())
+        shifted = slope - TRUE_SLOPE  # shifted sums: the mean is near 2, so no cancellation
+        total += math.fsum(shifted.tolist())
+        squares += math.fsum((shifted * shifted).tolist())
         done += m
 
-    mean = total / replications
-    var = max(0.0, (squares - replications * mean * mean) / (replications - 1))
+    shift = total / replications
+    mean = TRUE_SLOPE + shift
+    var = max(0.0, (squares - replications * shift * shift) / (replications - 1))
     return OlsCoverageResult(
         hits=hits,
         max_leverage=float(np.max(h)),

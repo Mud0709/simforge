@@ -92,16 +92,16 @@ prediction intervals for forecasts), Track A's Q2 (correlation and the regressio
   errors still stand. Those rows' standardised residuals and Cook's distances are null too,
   left out of the Q-Q plot and counted. When κε > 10⁻⁹ a note says HC2 and HC3 are unreliable
   for rows with leverage near 1.
-- **Perfect fit (RSS = 0).** When RSS ≤ (n · ε)² · Σy² (uncentred, so an exact line whose y
+- **Perfect fit (RSS = 0).** When RSS ≤ (8ε)² · Σy² (build-time correction of (n · ε)², which let n times too much through; uncentred, so an exact line whose y
   values were rounded on input is caught: measured 2.4e-32 ≤ 1.7e-31 for y = 0.3 + 0.1x, n = 3,
   where TSS would miss it), s is 0: the SEs are 0, and t, p, the intervals (classical and HC), F
   and its p, the standardised residuals, Cook's distance, JB and BP are null with the note "the fit is exact:
   there is no scatter left to measure". A constant response gives R² null with its own note;
-  "constant" uses the same rounding rule, TSS ≤ (n · ε)² · Σy² (added at build time).
+  "constant" uses the same rounding rule, TSS ≤ (8ε)² · Σy² (added at build time).
 - **Degenerate diagnostics.** Residuals with zero spread about their mean but not zero (possible
   without an intercept: x = −1, 0, 1, y = x + 5 gives e = 5, 5, 5) make JB 0/0; a constant e²
   makes BP's auxiliary R² 0/0. Each is null with a note, tested. Since rounding leaves a spread
-  of order ε rather than exactly 0, JB is null when m₂ ≤ (n · ε)² · mean(e²), and BP inherits
+  of order ε rather than exactly 0, JB is null when m₂ ≤ (8ε)² · mean(e²), and BP inherits
   the auxiliary fit's constant-response rule (both added at build time).
 - **No intercept but a constant predictor.** A column of one value acts as an intercept; it is
   detected and noted (R² is then still the uncentred kind, and F and BP stay off, stated).

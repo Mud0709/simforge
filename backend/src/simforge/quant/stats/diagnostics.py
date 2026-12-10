@@ -13,7 +13,7 @@ import numpy as np
 import numpy.typing as npt
 from scipy import stats
 
-from simforge.quant.stats.ols import EPS, LEVERAGE_ONE, OlsFit, RankError, fit
+from simforge.quant.stats.ols import LEVERAGE_ONE, ROUNDING, OlsFit, RankError, fit
 
 FloatArray = npt.NDArray[np.float64]
 IntArray = npt.NDArray[np.int64]
@@ -71,7 +71,9 @@ def breusch_pagan(predictors: FloatArray, f: OlsFit) -> Test:
     if not f.intercept or f.p < 2:
         return Test(None, max(df, 0), None, "Needs an intercept and at least one predictor.")
     if f.perfect:
-        return Test(None, df, None, "The fit is exact: there is no scatter left to measure.")
+        return Test(
+            None, df, None, "The fit is exact to rounding: there is no scatter left to measure."
+        )
     e = f.resid_scaled
     try:
         aux = fit(predictors, e * e, True)
@@ -87,12 +89,14 @@ def jarque_bera(f: OlsFit) -> Test:
     """n/6 (S² + (K - 3)²/4) from the residuals' skewness S and kurtosis K (biased moments,
     centred on the residuals' mean); chi-square on 2 df, asymptotic."""
     if f.perfect:
-        return Test(None, 2, None, "The fit is exact: there is no scatter left to measure.")
+        return Test(
+            None, 2, None, "The fit is exact to rounding: there is no scatter left to measure."
+        )
     d = _centred(f.resid_scaled)
     n = len(d)
     m2 = math.fsum((d * d).tolist()) / n
     raw = math.fsum((f.resid_scaled * f.resid_scaled).tolist()) / n
-    if m2 <= (n * EPS) ** 2 * raw:  # spread at rounding level: no spread at all
+    if m2 <= ROUNDING**2 * raw:  # spread at rounding level: no spread at all
         return Test(
             None, 2, None, "The residuals do not vary: skewness and kurtosis are undefined."
         )

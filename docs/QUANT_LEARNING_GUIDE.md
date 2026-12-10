@@ -1166,7 +1166,7 @@ the simulations of Long and Ervin, 2000), with HC0-HC2 on request. HC errors are
 freedom by convention, not by proof. A row with leverage 1 is fitted exactly (its residual is 0
 whatever the data), so HC2 and HC3 are undefined there and the page shows a dash and a note.
 
-<!-- src: backend/src/simforge/quant/stats/ols.py:160-164 -->
+<!-- src: backend/src/simforge/quant/stats/ols.py:172-176 -->
 ```python
     one_minus_h = 1.0 - leverage
     weights: dict[str, FloatArray | None] = {
@@ -1193,8 +1193,8 @@ interval contains the true slope 2.
   as n grows (the asymptotic label), but at n = 30 it still under-covers.
 
 A fact the simulation also shows, which is **proved**, not observed: on every sample HC0's
-interval lies inside HC1's and HC2's, and HC2's inside HC3's (each divides by a number at most
-1), so along those steps the counts can never fall. The page checks this on every run.
+interval lies inside HC1's and HC2's, and HC2's inside HC3's (along each step every row's
+weight is at least what it was before), so along those steps the counts can never fall. The page checks this on every run.
 
 **Checkpoint 13.5.** A colleague runs the equal-spread simulation with 1,000 samples and gets
 93.8 %. Should they conclude the classical interval is wrong? What would you compare the number
@@ -1220,8 +1220,10 @@ The page keeps these folded under "Diagnostics" so the first view stays small.
   compared with χ² on 2 degrees of freedom. A small p says the errors are not normal.
 - **Durbin-Watson**, only when you name a date column: Σ(eₜ − eₜ₋₁)² / Σeₜ² in date order.
   About 2 means neighbouring residuals are unrelated; near 0, they follow each other (the rows
-  are not independent, which every SE here assumes; steps 5.5-5.6 handle time series). No
-  p-value is given: its exact distribution depends on the x values.
+  are not independent, which every SE here assumes; steps 5.5-5.6 handle time series); near 4,
+  they alternate. That reading assumes an intercept. Rows left out (a missing value or no valid
+  date, counted on the page) are bridged: the residuals either side of a gap count as
+  neighbours. No p-value is given: its exact distribution depends on the x values.
 
 Both tests are **asymptotic**, and both answer only "would this data be surprising if the
 assumption held?". A large p is not proof that the assumption holds, and with a huge n even a
@@ -1235,14 +1237,16 @@ nearly the predictors duplicate each other), so a problem with κ = 10⁵ loses 
 1. Each column is scaled by a power of two (exact: only the exponent changes) so they are of
    similar size.
 2. X is factorised by a **pivoted QR decomposition** (X = QR with Q's columns at right angles
-   and R triangular), which loses digits in proportion to κ, not κ². A tiny diagonal entry of R
+   and R triangular), which loses digits in proportion to κ, not κ², when the residuals are
+   small (with large residuals any method's answer moves with up to κ², because the problem
+   itself is that sensitive: Wampler3-5 below). A tiny diagonal entry of R
    means a predictor is (nearly) a combination of the others: that request is refused with the
    predictor named, because its coefficient is not determined.
 3. One step of **iterative refinement**: compute the residual y − Xβ̂ *exactly* (each product
    split into two parts whose sum is exact, Dekker's trick, and each row summed by
    `math.fsum`), solve for the correction, and add it.
 
-<!-- src: backend/src/simforge/quant/stats/ols.py:129-134 -->
+<!-- src: backend/src/simforge/quant/stats/ols.py:141-146 -->
 ```python
     b = solve(ys)
     resid = exact_residual(xs, ys, b)
@@ -1277,8 +1281,8 @@ intercept, but not when there is none?
 | Claim | How it was checked | Label |
 |---|---|---|
 | Coefficients, SEs, s and R² are accurate | All 11 NIST StRD linear regression files against the certified values, by LRE, with floors set from measurement and labelled a regression guard | Tested (independent reference) |
-| The solver reaches the input's ceiling | Against exact least squares in `Fraction` arithmetic on the same doubles | Tested (independent reference) |
-| The hand example | slope 0.6, intercept 2.2, R² 0.6, s, SE, HC0, HC1 by hand; HC2 and HC3 on a 4-row design with leverages by hand | Tested (by hand) |
+| The solver is as accurate as the problem's conditioning allows | Against exact least squares in `Fraction` arithmetic on the same doubles: Filip is limited by its rounded inputs and reaches them; Longley and Wampler3-5 lose digits to κ (and κ² times the residual size) | Tested (independent reference) |
+| The hand example | slope 0.6, intercept 2.2, R² 0.6, s, SE, HC0, HC1 by hand; HC2 and HC3 on the same design with its leverages by hand | Tested (by hand) |
 | HC errors, F, BP, JB, DW, Cook's distance | Against `statsmodels` (a development-only reference library) on the same data | Tested (independent implementation) |
 | Cook's distance means what it says | Equal to refitting with each row left out | Tested (independent method) |
 | Classical interval exact under its assumptions | Simulated coverage inside the 99.9 % band at n = 6, 30, 300 | Tested (statistical, seeded) |

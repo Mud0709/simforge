@@ -80,7 +80,7 @@ def test_refusals() -> None:
         request(robust=["HC3", "HC3"])
     with pytest.raises(pydantic.ValidationError):
         request(predictors=[f"c{i}" for i in range(11)])
-    with pytest.raises(DatasetError, match="duplicates the intercept"):
+    with pytest.raises(DatasetError, match=r"^z is constant, so it duplicates the intercept"):
         run(request(predictors=["x", "z"]))
     with pytest.raises(DatasetError, match="not numeric"):
         run(request(predictors=["day"]))
@@ -88,6 +88,12 @@ def test_refusals() -> None:
         run(request(time_column="x"))
     with pytest.raises(DatasetError, match="more complete rows than coefficients"):
         run(request(text="x,y\n1,2\n2,3\n"))
+
+
+def test_predictors_adding_to_a_constant_are_explained() -> None:
+    text = "a,b,y\n1,0,1\n0,1,2\n1,0,2\n0,1,4\n1,0,5\n"
+    with pytest.raises(DatasetError, match="together add up to a constant"):
+        run(request(text=text, predictors=["a", "b"]))
 
 
 def test_combination_is_named() -> None:

@@ -92,7 +92,9 @@ METHOD_NOTE = (
     "exact rational least squares, a regression worked by hand and statsmodels."
 )
 
-PERFECT_NOTE = "The fit is exact: there is no scatter left to measure, so no interval or test."
+PERFECT_NOTE = (
+    "The fit is exact to rounding: there is no scatter left to measure, so no interval or test."
+)
 
 
 @dataclass(frozen=True, slots=True)
@@ -130,11 +132,12 @@ def _p(p: float | None) -> tuple[float | None, float | None]:
 def _rank_message(err: RankError, names: list[str], intercept: bool) -> str:
     """names are the design's columns in order (the intercept first when there is one)."""
     if err.constant and intercept:
-        constant = next((n for i, n in enumerate(names) if i > 0 and n == names[err.column]), None)
-        culprit = names[err.column] if err.column > 0 else constant
-        if culprit is None:
-            culprit = names[err.column]
-        return f"{show(culprit)} is constant, so it duplicates the intercept."
+        return f"{show(names[err.column])} is constant, so it duplicates the intercept."
+    if intercept and err.column == 0:
+        return (
+            "The predictors together add up to a constant (such as a dummy for every category, "
+            "or shares that sum to 1), so they duplicate the intercept. Remove one of them."
+        )
     return (
         f"{show(names[err.column])} is a combination of the other predictors, so its "
         "coefficient is not determined. Remove it or another of them."

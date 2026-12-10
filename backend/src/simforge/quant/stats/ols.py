@@ -24,12 +24,16 @@ FloatArray = npt.NDArray[np.float64]
 EPS = 2.0**-52
 LEVERAGE_ONE = 1.0 - 1e-8  # a leverage at or above this counts as 1 (the row is fitted exactly)
 HC_TYPES = ("HC0", "HC1", "HC2", "HC3")
+# A spread of squares at most (8ε)²·Σy² is rounding, not data: decimal inputs on an exact line
+# measured at most 2.2·ε²·Σy² (3,000 random lines, n up to 20,000), so 8ε leaves a margin of 29.
+ROUNDING = 8.0 * EPS
 _SPLIT = 134217729.0  # 2^27 + 1, Veltkamp's splitter for doubles
 
 
 class RankError(ValueError):
     """A design column is (nearly) a combination of the others. ``column`` indexes X's columns
-    (0 = the intercept when there is one); ``constant`` says the column is constant."""
+    (0 = the intercept when there is one); ``constant`` says the column is constant. With an
+    intercept, column 0 means the predictors together add up to a constant."""
 
     def __init__(self, column: int, constant: bool) -> None:
         super().__init__(f"column {column} is not determined")
@@ -116,7 +120,15 @@ def fit(predictors: FloatArray, y: FloatArray, intercept: bool) -> OlsFit:
     tol = max(n, p) * EPS * diag[0] if p else 0.0
     for k in range(p):
         if diag[k] <= tol:
+            if intercept:
+                # Pivoting often leaves the intercept for last: name a constant predictor first,
+                # and report column 0 (not constant) when predictors only add up to a constant.
+                for j in range(1, p):
+                    if np.all(x[:, j] == x[0, j]):
+                        raise RankError(j, True)
             col = int(perm[k])
+            if intercept and col == 0:
+                raise RankError(0, False)
             column = x[:, col]
             raise RankError(col, bool(np.all(column == column[0])))
 
@@ -136,7 +148,7 @@ def fit(predictors: FloatArray, y: FloatArray, intercept: bool) -> OlsFit:
     df = n - p
     rss = math.fsum((resid * resid).tolist())
     sumy2 = math.fsum((ys * ys).tolist())
-    perfect = rss <= (n * EPS) ** 2 * sumy2
+    perfect = rss <= ROUNDING**2 * sumy2
     if perfect:
         rss = 0.0
     s2 = rss / df
@@ -195,7 +207,7 @@ def fit(predictors: FloatArray, y: FloatArray, intercept: bool) -> OlsFit:
         kind = "uncentred"
         i = 0
     # A response whose spread is at rounding level (relative to Σy²) is constant: R² undefined.
-    constant_response = tss <= (n * EPS) ** 2 * sumy2
+    constant_response = tss <= ROUNDING**2 * sumy2
     r2 = None if constant_response else 1.0 - rss / tss
     adj = None if r2 is None else 1.0 - (1.0 - r2) * (n - i) / df
     f = f_p = None

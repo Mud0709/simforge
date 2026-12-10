@@ -3711,11 +3711,11 @@ about causation or about x values outside the data.
 | HC0-HC3 | diag of M·diag(ω)·Mᵀ with ω = e², e²/(1 − h), e²/(1 − h)²; HC1 = HC0·√(n/(n − p)); t on n − p df | Asymptotic |
 | Leverage h | row sums of squares of Q; h ≥ 1 − 10⁻⁸ counts as 1, and HC2/HC3 are then null (noted) | Computed |
 | R² | 1 − RSS/TSS with an intercept (TSS centred twice, `fsum`); 1 − RSS/Σy² without (uncentred, labelled) | Computed |
-| Perfect fit | RSS ≤ (nε)²·Σy² (uncentred): RSS set to 0; t, p, F, BP, JB null with a note; SEs 0 | Stated rule |
-| Constant response | TSS ≤ (nε)²·Σy²: R² and adjusted R² null | Stated rule |
+| Perfect fit | RSS ≤ (8ε)²·Σy² (uncentred): RSS set to 0; t, p, F, BP, JB null with a note ("exact to rounding"); SEs 0. Decimal inputs on an exact line measured at most 2.2·ε²·Σy² (3,000 random lines, n up to 20,000); a test shows 45 ulps of scatter around 1e8 is reported as data | Stated rule, measured margin |
+| Constant response | TSS ≤ (8ε)²·Σy²: R² and adjusted R² null | Stated rule |
 | Cook's distance, standardised residuals | rᵢ = eᵢ/(s√(1 − hᵢ)); Dᵢ = rᵢ² hᵢ/(p(1 − hᵢ)) | Computed |
 | Breusch-Pagan | Koenker (1981): n·R² of e² on the same predictors with an intercept, χ² on p − 1 df; null without an intercept, at a perfect fit, or when e² has no spread | Asymptotic |
-| Jarque-Bera | n/6·(S² + (K − 3)²/4) from biased moments centred on the residual mean, χ² on 2 df; null when m₂ ≤ (nε)²·mean(e²) | Asymptotic |
+| Jarque-Bera | n/6·(S² + (K − 3)²/4) from biased moments centred on the residual mean, χ² on 2 df; null when m₂ ≤ (8ε)²·mean(e²) | Asymptotic |
 | Durbin-Watson | Σ(eₜ − eₜ₋₁)²/Σeₜ² in stable date order; rows without a valid date left out (counted); no p-value | Computed |
 | Q-Q positions | Blom: Φ⁻¹((i − 3/8)/(m + 1/4)); rows with leverage 1 left out (counted) | Computed |
 
@@ -3725,7 +3725,7 @@ about causation or about x values outside the data.
 | All 11 NIST StRD linear regression files (Norris, Pontius, NoInt1-2, Filip, Longley, Wampler1-5): coefficients, SEs, s and R² against the certified values by LRE; floors set at planning time from measurement (measured − 0.5, capped by C − 0.5), a **regression guard**, labelled so | Independent reference |
 | The same files against exact least squares in `Fraction` arithmetic on the same doubles (the solver's own error, separated from the input's) | Independent reference |
 | The normal equations hold at the solution on every NIST file: max \|Xⱼᵀe\|/(‖Xⱼ‖‖y‖) ≤ 10·ε·κ | Identity |
-| x = 1..5, y = 2, 4, 5, 4, 5 by hand: slope 0.6, intercept 2.2, R² 0.6, s, SE(slope), HC0 and HC1 SE(slope); HC2 and HC3 on a 4-row design with hand leverages; t p-value and interval by hand | Hand-derived |
+| x = 1..5, y = 2, 4, 5, 4, 5 by hand: slope 0.6, intercept 2.2, R² 0.6, s, SE(slope), HC0 and HC1 SE(slope); HC2 and HC3 with the same design's hand leverages; t p-value and interval by hand | Hand-derived |
 | HC0-HC3 SEs and p, classical SE, F and its p, R², adjusted R², Breusch-Pagan, Jarque-Bera, Durbin-Watson, Cook's distance and standardised residuals against `statsmodels` 0.15 (development-only dependency) | Independent implementation |
 | Cook's distance equal to refitting with each row left out | Independent method |
 | Edge cases: exact line (perfect, nulls, no errors); constant response; no intercept (uncentred, no F, constant predictor noted); leverage 1 (HC2/HC3 null only); 1 degree of freedom; inputs near 10³⁰⁰ and 10⁻³⁰⁰; rank refusals naming the predictor | Hand-derived, stated rules |
