@@ -254,6 +254,13 @@ followed by the cleaned table's profile and exact accounting checks. The file is
 and the recipe is never stored: a saved run keeps only its SHA-256, and a replay asks for the
 recipe again (copy it as JSON from the editor).
 
+**Exploration** (roadmap 5.2, `/quant/explore`). Pick up to 8 numeric columns of the cleaned
+table and an optional date column: a scatter matrix, a time plot per column with gaps shaded
+(intervals over 1.5 × the median, a heuristic), and per column the profile's statistics plus
+the lag-1 autocorrelation, computed in time order when a date column is chosen. Charts draw
+every k-th complete row (stated on the page); statistics use every row. Checked against NIST
+StRD certified values.
+
 **IB Foundations: describing data the IB way** (`/foundations/quant/descriptive`, Track A,
 Maths AA 4.2-4.3). Type a data set and get the mean, median, mode, quartiles, σ, the 1.5 × IQR
 outliers and a box plot, with the IB conventions (medians of halves, σ dividing by n) beside

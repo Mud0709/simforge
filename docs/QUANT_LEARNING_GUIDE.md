@@ -519,7 +519,7 @@ It does **not** show the data are accurate. A file of invented numbers hashes pe
 A profile depends on more than the file: the delimiter, the markers and the overrides change
 the result. So the run's identity (`input_hash`) covers all of them:
 
-<!-- src: backend/src/simforge/api/routes/quant.py:24-30 -->
+<!-- src: backend/src/simforge/api/routes/quant.py:31-37 -->
 ```python
 def _profile_inputs(_: ProfileRequest, result: profiling.ProfileComputation) -> dict[str, Any]:
     # Identity of the computation: the file's bytes (by hash and size) and every option.
@@ -835,7 +835,93 @@ keep it.
 3. Put "drop duplicates" last instead of first. Can the row count differ? Explain with an
    example of two rows.
 
+## Part 11 — Exploring the cleaned table (roadmap 5.2)
+
+### 11.1 Look before you model
+Before fitting a line or a forecast, look at the data. Two pictures do most of the work. A
+**scatter matrix** is a grid of scatter plots, one for every pair of chosen columns, so you
+can see at a glance which columns move together, which form clusters and which have odd
+points. A **time plot** draws each column against a date column, so you can see trends,
+jumps and holes in the record. The page `/quant/explore` draws both for the cleaned table
+from Part 10 (the same file and recipe, kept in the browser's memory).
+
+### 11.2 Drawing a subset, honestly
+A file of 50,000 rows would draw 50,000 points in every panel: the browser stalls and the
+response grows to megabytes. So the charts draw a **stated subset**: with n complete rows
+(rows where every chosen column holds a valid number), k = ⌈n / 5,000⌉ and every k-th
+complete row is drawn, starting with the first. There is no random draw, so the same table
+always gives the same picture, and the page says "every k-th complete row". Every count and
+statistic still uses **all** rows. Time plots use the same rule with 10,000 points.
+
+**Checkpoint 11.2.** A table has 12,001 complete rows. What is k, and how many points does
+each scatter panel draw?
+
+### 11.3 Lag-1 autocorrelation: does each value resemble the next?
+For a series x₁, x₂, …, xₙ with mean m,
+
+r₁ = Σ (xₜ − m)(xₜ₊₁ − m) / Σ (xₜ − m)²
+
+The top multiplies each value's distance from the mean by the next value's. If neighbours
+sit on the same side of the mean (a slow drift or a trend), the products are mostly positive
+and r₁ is near +1. If they flip sides (up, down, up), r₁ is negative. With no relation, r₁ is
+near 0. A small example: 1, 2, 3, 4 has m = 2.5, distances −1.5, −0.5, 0.5, 1.5, products
+0.75 − 0.25 + 0.75 = 1.25 and squares adding to 5, so r₁ = 0.25. This is NIST's definition
+(the usual one in time-series books); it divides by the whole sum of squares, so even a
+perfect straight line gives less than 1 for a short series.
+
+Two things follow:
+- **r₁ depends on the order of the rows.** Shuffle the rows and the mean and standard
+  deviation stay the same, but r₁ changes (1, 3, 2, 4 gives −0.35). So SimForge computes it in
+  time order when a date column is chosen (rows without a valid date left out, ties kept in
+  table order) and otherwise in the table's order, and the page says which. For a table whose
+  order means nothing, r₁ means nothing either.
+- **A missing value breaks the chain.** Only pairs of neighbours that are both valid enter the
+  top; every valid value enters the bottom. The page shows how many pairs were used.
+
+**Checkpoint 11.3.** Part 10 warned that forward fill "adds zero changes". Using the formula,
+explain why filling a few gaps by carrying the last value forward pushes r₁ up.
+
+### 11.4 Gaps in time
+A **gap** is an interval longer than 1.5 × the median interval between consecutive distinct
+timestamps. The median, not the mean, so that one long hole does not hide itself by stretching
+the yardstick. It is a heuristic, labelled so: daily prices skip weekends, so every weekend
+shows as a gap, which is exactly what you need to know before Phase 5's time-series steps treat
+the data as evenly spaced. Repeated timestamps are counted, never merged. Gaps are shaded on
+the time plots and at most 100 are listed, with the total.
+
+### 11.5 Why "centring" needs care
+NIST's NumAcc4 file holds values like 10000000.2, 10000000.1, 10000000.3: the information
+sits in the ninth digit. Subtract a mean that is off by one rounding step and the error is a
+visible share of each tiny distance. So the code centres twice: subtract the mean, then
+subtract the mean of what is left (it should be zero; any remainder is the first mean's
+rounding error). Sums are added with correct rounding (`math.fsum`). With that, r₁ matches
+exact fraction arithmetic on the same numbers to 13+ digits.
+
+### 11.6 How we know it works
+| Claim | How it was checked | Label |
+|---|---|---|
+| Mean, s and r₁ are accurate | NIST StRD's certified values for 9 files (PiDigits, Lottery, Lew, Mavro, Michelso, NumAcc1-4): at most half a digit lost beyond what reading the decimals as doubles allows, and 13+ digits against exact fractions on the same doubles | Tested (independent reference) |
+| r₁ follows the stated conventions | hand-worked series: 1, 2, 3, 4 → 0.25; 1, −1, 1, −1 → −0.75; a missing value; time order with a tie and a missing date | Tested (by hand) |
+| The subset rule | 5,001 complete rows → k = 2; 5,000 → k = 1; incomplete rows interleaved | Tested (by hand) and checked per run |
+| Gaps | a daily series with one missing week; one timestamp → no gap | Tested (by hand) |
+| Saved runs hold no column names | a test reads the database row after a save | Tested |
+
+**Checkpoint 11.6.** NumAcc4's standard deviation is correct to only about 8 digits, yet the
+test passes. Why is that not a weakness of the code? (Hint: 11.5 and "reading the decimals as
+doubles".)
+
+### Exercises (no solutions)
+1. Explore the lab measurements sample with `date` as the time column. Predict, before
+   pressing Explore, whether r₁ of `length_cm` will be positive. Then sort by `period_s` in
+   the recipe (with no time column) and explain why r₁ changes.
+2. Make a CSV of 10 daily dates with two days missing. Predict the median interval, the number
+   of gaps and their lengths.
+3. Why does the scatter matrix draw only complete rows, while each column's statistics use
+   every valid value? Give an example where the two differ.
+
 ## Changelog
+- **2026-12-10 (roadmap 5.2):** Part 11 added: scatter matrices and time plots, the stated
+  subset rule, lag-1 autocorrelation and row order, gaps, and careful centring (NIST NumAcc4).
 - **2026-12-10 (roadmap 5.1):** Part 10 added: cleaning recipes, why filling is not measuring,
   forward fill and order, stable sorting, and why a recipe is stored only as a hash.
 - **2026-12-05 (IB Foundations Q1):** Part 9 added: describing data with the IB's quartiles

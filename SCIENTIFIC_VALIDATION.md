@@ -3551,6 +3551,58 @@ fills and filters) took 1.2-1.9 s: each distinct cell text is classified once an
 permuted with the rows. The file limit bounds the work, so no separate work budget is charged.
 Observed, not a guarantee for other machines.
 
+## `quant.data.explore` v1.0.0: exploration (roadmap 5.2)
+
+### What it computes, and what it does not
+For up to 8 numeric columns of the 5.1 cleaned table: 1.3's numeric summary (the same code),
+the lag-1 autocorrelation r₁ = Σ(xₜ − m)(xₜ₊₁ − m) / Σ(xₜ − m)² (NIST StRD's definition, the
+biased estimator), a scatter-matrix subset and, with a date column, time plots with gaps. It
+estimates nothing and tests nothing. Conventions, all stated on the page:
+| Rule | Definition |
+|---|---|
+| Order for r₁ | Time order (stable sort by the date column; rows without a valid date left out, so r₁'s mean can differ from the summary's) when a date column is chosen, else table order |
+| Missing values in r₁ | Numerator: adjacent pairs where both are valid; denominator: all valid values; null with < 3 valid values, no pair, or zero variance |
+| Centring | m from 1.3's `numeric_stats`, then corrected by the mean of the deviations (corrected two-pass); sums by `math.fsum`; inputs scaled by a power of two against overflow |
+| Drawn subset | n complete rows (every chosen column valid): every k-th, k = ⌈n / 5,000⌉ (time plots: all dated rows, 10,000); no random draw; statistics use every row |
+| Gap | An interval > 1.5 × the median interval between consecutive distinct timestamps (a heuristic); repeated timestamps counted; at most 100 listed |
+
+### What is tested (`backend/tests/quant/data/test_explore.py`, `tests/api/test_quant_explore_api.py`)
+| Check | Kind |
+|---|---|
+| NIST StRD univariate (PiDigits, Lottery, Lew, Mavro, Michelso, NumAcc1-4), certified values read from the files: for mean, s and r₁ the code's LRE ≥ min(13, C − 0.5), C the LRE of exact `Fraction` arithmetic on the same doubles (the ceiling set by reading decimals as doubles); and ≥ 13 digits against that exact computation | Independent reference |
+| r₁ of 1, 2, 3, 4 = 0.25 and of 1, −1, 1, −1 = −0.75; with a missing value; null cases; a permutation keeps m and s and changes r₁ (1, 3, 2, 4 → −0.35); time order with a tie and a missing date | Hand-derived |
+| The subset at 5,001 and 5,000 complete rows with incomplete rows interleaved, and at 10,002 rows through the model | Hand-derived |
+| Gaps on a daily series with a missing week; capped list with the full count (149); one timestamp gives no gap | Hand-derived |
+| A five-row file through the API, every number by hand (both orders, the gap, the left-out row) | Hand-derived |
+| 422 for a non-numeric column, a non-date time column, a repeated column, 9 columns, an unknown name, a table with no numeric column | Contract |
+| A saved run's database row holds no column name; replay with the file and recipe is identical; a sample replays without anything | Data handling, determinism |
+
+Measured LRE (code / exact on the same doubles), 2026-12-10:
+| File | n | mean | s | r₁ |
+|---|---|---|---|---|
+| PiDigits | 5,000 | 16.0 / 16.0 | 15.2 / 15.2 | 14.9 / 15.3 |
+| Lottery | 218 | 15.2 / 15.2 | 15.9 / 15.5 | 15.0 / 15.0 |
+| Lew | 200 | 16.0 / 16.0 | 15.4 / 15.4 | 14.8 / 14.8 |
+| Mavro | 50 | 16.0 / 16.0 | 13.1 / 13.1 | 13.9 / 13.9 |
+| Michelso | 100 | 16.0 / 16.0 | 13.8 / 13.8 | 13.4 / 13.4 |
+| NumAcc1 | 3 | 16.0 / 16.0 | 16.0 / 16.0 | 16.0 / 16.0 |
+| NumAcc2 | 1,001 | 16.0 / 16.0 | 15.7 / 15.7 | 16.0 / 16.0 |
+| NumAcc3 | 1,001 | 16.0 / 16.0 | 9.5 / 9.5 | 12.2 / 12.2 |
+| NumAcc4 | 1,001 | 16.0 / 16.0 | 8.3 / 8.3 | 11.0 / 11.0 |
+
+NumAcc3-4's s and r₁ are limited by the input, not the method: their decimals (values near 1e7
+and 1e13 apart by 0.1) are not exact doubles, and exact arithmetic on those doubles reaches the
+same LRE. Without the corrected centring r₁ on NumAcc4 agreed with the exact value to only 11
+digits (found while building; fixed, not loosened).
+
+### Per-run checks
+The drawn rows equal the every-k-th rule (exact); each pair's complete count ≤ either column's
+valid count; with a date column, dated rows + left-out rows = rows. All exact identities.
+
+### Measured cost (2026-12-10, cloud CPU)
+The largest request (a 2 MiB file of 27,292 rows × 8 numeric columns and a date column, with
+time plots) took 0.97 s and returned 1.09 MB. Observed, not a guarantee for other machines.
+
 ## `quant.foundations.descriptive` v1.0.0: describing data the IB way (IB Foundations Q1)
 
 Track A module (Maths AA 4.2-4.3, conventions from secondary sources, see

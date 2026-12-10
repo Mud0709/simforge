@@ -77,7 +77,8 @@ simforge/
 │   │   │                              inference.py (cell and column types), statistics.py,
 │   │   │                              model.py (orchestration, checks), schemas.py, samples/
 │   │   ├── quant/data/              Shared data layer (5.1): recipe.py (steps), clean.py (apply,
-│   │   │                              log, CleanTable), table.py (load_table), model.py, schemas.py
+│   │   │                              log, CleanTable), table.py (load_table), model.py, schemas.py;
+│   │   │                              explore.py (r1, subset, gaps) + explore_model.py (5.2)
 │   │   ├── persistence/             SQLite experiment log (stdlib sqlite3)
 │   │   ├── api/                     FastAPI routes (physics, oscillator, economy, quant, experiments; each
 │   │   │                              model's registry entry sits next to its route),
@@ -332,6 +333,15 @@ its SHA-256 before use and passes it to the model's rebuild under `recipe_suppli
 limit has room for a 32 KiB recipe escaped six-fold, so an oversized recipe is a 422 that
 names the limit, never a bare 413. The browser keeps the chosen file, options and recipe in a
 `QuantDataProvider` around every `/quant` page, in memory only.
+
+**Exploration (roadmap 5.2).** `quant.data.explore` loads the cleaned table with
+`load_table` and reuses 1.3's `numeric_stats` (through the shared `numeric_summary`) for every
+summary; only the lag-1 autocorrelation (`quant/data/explore.py`, corrected two-pass centring,
+`math.fsum`), the subset rule and the gap finder are new. Charts receive a stated subset
+(every k-th complete row, at most 5,000 scatter or 10,000 time points), so the largest response
+(a 2 MiB file, 8 columns and a time plot) is about 1.1 MB. Saved runs store the chosen columns
+as **positions in the cleaned table**, never names; the rebuild loads the cleaned table to map
+positions back to names, so a replay needs the file and recipe as for 5.1.
 
 ### 14. Request bodies are capped before they are read
 `api/body_limit.py` refuses any request body larger than `MAX_REQUEST_BYTES` with 413: at once
@@ -981,6 +991,7 @@ registry, the experiment log, replay and the 1.6 wiring.
 | GET | `/api/v1/quant/datasets/samples` | Bundled synthetic datasets |
 | POST | `/api/v1/quant/datasets/profile` | Profile an uploaded CSV (base64) or a bundled sample |
 | POST | `/api/v1/quant/data/clean` | Apply a cleaning recipe to an upload or a sample: a log of every step and the cleaned table's profile (roadmap 5.1) |
+| POST | `/api/v1/quant/data/explore` | Explore up to 8 numeric columns of the cleaned table: summaries, lag-1 autocorrelation, a stated scatter subset, time plots with gaps (roadmap 5.2) |
 | GET | `/api/v1/experiments`, `/api/v1/experiments/{run_id}` | Experiment log |
 | GET | `/api/v1/experiments?lab=&limit=&offset=` | The log, newest first, with each model's one-line headline |
 | PATCH | `/api/v1/experiments/{run_id}` | Set a run's name and note (nothing else can change) |
