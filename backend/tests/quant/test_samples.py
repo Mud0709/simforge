@@ -166,3 +166,26 @@ def test_unequal_spread_matches_its_generator() -> None:
     p = profile("unequal_spread")
     assert (len(p.table.rows), len(p.table.header), p.missing_cells) == (200, 2, 0)
     assert [c.type for c in p.columns] == ["numeric", "numeric"]
+
+
+def test_series_samples_match_their_generator() -> None:
+    # The committed files are exactly what the seeded script writes (plan ROADMAP_5_5_PLAN.md,
+    # D6); each profiles as a date column and a numeric column with nothing missing.
+    import importlib.util
+    from pathlib import Path
+
+    script = Path(__file__).parents[3] / "scripts" / "make_series_samples.py"
+    spec = importlib.util.spec_from_file_location("make_series_samples", script)
+    assert spec is not None
+    assert spec.loader is not None
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    folder = Path(model.__file__).parent / "samples"
+    made = module.make()
+    for sample, rows in (("random_walk_prices", 500), ("ar1_series", 300), ("monthly_season", 144)):
+        assert (folder / f"{sample}.csv").read_text() == made[f"{sample}.csv"]
+        p = profile(sample)
+        assert (len(p.table.rows), len(p.table.header), p.missing_cells) == (rows, 2, 0)
+        assert [c.type for c in p.columns] == ["date", "numeric"]
+    # The first price is the stated start, 100.
+    assert made["random_walk_prices.csv"].splitlines()[1] == "2024-01-01,100.0000"

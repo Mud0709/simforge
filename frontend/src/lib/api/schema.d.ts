@@ -1170,6 +1170,23 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  "/api/v1/quant/series/analyse": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** Series Analyse */
+    post: operations["series_analyse_api_v1_quant_series_analyse_post"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   "/api/v1/quant/stats/correlation": {
     parameters: {
       query?: never;
@@ -1373,6 +1390,29 @@ export interface components {
        */
       long_run_price_change: number;
     };
+    /** AdfOut */
+    AdfOut: {
+      /** Critical */
+      critical: {
+        [key: string]: number;
+      };
+      /**
+       * Label
+       * @default asymptotic
+       * @constant
+       */
+      label?: "asymptotic";
+      /** Lags */
+      lags: number | null;
+      /** Maxlag */
+      maxlag: number;
+      /** Note */
+      note: string | null;
+      /** P Value */
+      p_value: number | null;
+      /** Statistic */
+      statistic: number | null;
+    };
     /** AnalyticalResult */
     AnalyticalResult: {
       /**
@@ -1481,6 +1521,29 @@ export interface components {
       id: string;
       /** Statement */
       statement: string;
+    };
+    /** Autocorrelation */
+    Autocorrelation: {
+      /**
+       * Acf
+       * @description r_1..r_K.
+       */
+      acf: number[];
+      /** Bartlett Band */
+      bartlett_band: number[];
+      /**
+       * Label
+       * @default approximate
+       * @constant
+       */
+      label?: "approximate";
+      /**
+       * Pacf
+       * @description phi_11..phi_KK (None if undefined).
+       */
+      pacf: (number | null)[];
+      /** White Noise Band */
+      white_noise_band: number;
     };
     /** Block */
     Block: {
@@ -2049,7 +2112,16 @@ export interface components {
       /** Had Bom */
       had_bom: boolean;
       /** Sample Id */
-      sample_id: ("lab_measurements" | "messy_survey" | "unequal_spread") | null;
+      sample_id:
+        | (
+            | "lab_measurements"
+            | "messy_survey"
+            | "unequal_spread"
+            | "random_walk_prices"
+            | "ar1_series"
+            | "monthly_season"
+          )
+        | null;
       /**
        * Sha256
        * @description SHA-256 of the exact bytes: an identity, not a quality check.
@@ -3978,6 +4050,32 @@ export interface components {
       /** Text */
       text: number;
     };
+    /** KpssOut */
+    KpssOut: {
+      /** Bandwidth */
+      bandwidth: number | null;
+      /** Critical */
+      critical: {
+        [key: string]: number;
+      };
+      /**
+       * Label
+       * @default asymptotic
+       * @constant
+       */
+      label?: "asymptotic";
+      /** Note */
+      note: string | null;
+      /**
+       * P Bound
+       * @description below: p < 0.01; above: p > 0.10 (outside KPSS's table).
+       */
+      p_bound: ("below" | "above") | null;
+      /** P Value */
+      p_value: number | null;
+      /** Statistic */
+      statistic: number | null;
+    };
     /**
      * LineMotion
      * @description Motion on a line with constant acceleration: the s-t, v-t and a-t graphs.
@@ -4130,6 +4228,25 @@ export interface components {
       wall_impulse_total: number;
       /** Wall Restitution */
       wall_restitution: number;
+    };
+    /** LjungBox */
+    LjungBox: {
+      /** Df */
+      df: number;
+      /** H */
+      h: number;
+      /**
+       * Label
+       * @default asymptotic
+       * @constant
+       */
+      label?: "asymptotic";
+      /** P Below */
+      p_below?: number | null;
+      /** P Value */
+      p_value: number | null;
+      /** Statistic */
+      statistic: number;
     };
     /**
      * LoggedRun
@@ -7101,6 +7218,7 @@ export interface components {
         | components["schemas"]["CoverageResponse"]
         | components["schemas"]["OlsResponse"]
         | components["schemas"]["OlsCoverageResponse"]
+        | components["schemas"]["SeriesResponse"]
         | components["schemas"]["QuadraticDragResponse"]
         | components["schemas"]["QuadraticAngleSweepResponse"]
         | components["schemas"]["OscillatorResponse"]
@@ -7509,7 +7627,13 @@ export interface components {
        * Id
        * @enum {string}
        */
-      id: "lab_measurements" | "messy_survey" | "unequal_spread";
+      id:
+        | "lab_measurements"
+        | "messy_survey"
+        | "unequal_spread"
+        | "random_walk_prices"
+        | "ar1_series"
+        | "monthly_season";
       /** Title */
       title: string;
     };
@@ -7524,7 +7648,13 @@ export interface components {
        * Sample Id
        * @enum {string}
        */
-      sample_id: "lab_measurements" | "messy_survey" | "unequal_spread";
+      sample_id:
+        | "lab_measurements"
+        | "messy_survey"
+        | "unequal_spread"
+        | "random_walk_prices"
+        | "ar1_series"
+        | "monthly_season";
     };
     /** Samples */
     Samples: {
@@ -7922,6 +8052,16 @@ export interface components {
       /** Sd */
       sd: number[];
     };
+    /** SeriesColumn */
+    SeriesColumn: {
+      /**
+       * Index
+       * @description Position in the cleaned table.
+       */
+      index: number;
+      /** Name */
+      name: string;
+    };
     /** SeriesMetrics */
     SeriesMetrics: {
       /**
@@ -7951,6 +8091,179 @@ export interface components {
        * @description y_∞, the long-run value (0 for a temporary shock).
        */
       steady_state: number;
+    };
+    /**
+     * SeriesPlot
+     * @description Every k-th point of the analysed series (5.2's rule, at most ``cap``), shared by all
+     *     plotted lines; ``positions`` index the analysed series (after the transform), ``source_rows``
+     *     are the file's data rows of the same time points. A difference or return starts at the
+     *     second time point, so the first level is not plotted.
+     */
+    SeriesPlot: {
+      /** Cap */
+      cap: number;
+      /** Dates */
+      dates: string[] | null;
+      /** K */
+      k: number;
+      /** Positions */
+      positions: number[];
+      /** Remainder */
+      remainder: number[] | null;
+      /**
+       * Rolling Sd
+       * @description None for the first w - 1 positions.
+       */
+      rolling_sd: (number | null)[];
+      /** Seasonal */
+      seasonal: number[] | null;
+      /** Source Rows */
+      source_rows: number[];
+      /**
+       * Transformed
+       * @description None when the transform is none.
+       */
+      transformed: number[] | null;
+      /** Trend */
+      trend: number[] | null;
+      /**
+       * Values
+       * @description The column's value at each plotted time point.
+       */
+      values: number[];
+    };
+    /** SeriesRequest */
+    SeriesRequest: {
+      /**
+       * Annualise
+       * @description Periods per year for annualising the rolling SD of returns (multiplied by √a); only with a return transform.
+       */
+      annualise?: (4 | 12 | 52 | 252) | null;
+      /**
+       * Column
+       * @description The numeric column read as a series.
+       */
+      column: string;
+      /**
+       * Deterministic
+       * @description ADF and KPSS both with a constant (c) or a constant and a trend (ct).
+       * @default c
+       * @enum {string}
+       */
+      deterministic?: "c" | "ct";
+      /**
+       * Lags
+       * @description ACF and PACF lags; null = min(floor(10 log10 n), floor(n/2) - 1).
+       */
+      lags?: number | null;
+      options?: components["schemas"]["ParseOptions"];
+      /**
+       * Period
+       * @description Seasonal period for STL (e.g. 12 for monthly data with a yearly cycle); null = no decomposition.
+       */
+      period?: number | null;
+      recipe?: components["schemas"]["Recipe"];
+      /**
+       * Save Experiment
+       * @description Opt in to logging this run. Stored: hashes, options, column positions and the settings; never names or values.
+       * @default false
+       */
+      save_experiment?: boolean;
+      /** Source */
+      source: components["schemas"]["UploadSource"] | components["schemas"]["SampleSource"];
+      /**
+       * Stl Robust
+       * @description STL with robust (outlier) weights.
+       * @default false
+       */
+      stl_robust?: boolean;
+      /**
+       * Time Column
+       * @description A date column giving the time order; without it the file's order is used.
+       */
+      time_column?: string | null;
+      /**
+       * Transform
+       * @description none, log, difference, simple_return ((x_t - x_{t-1})/x_{t-1}) or log_return (ln(x_t/x_{t-1})); log and returns need every value > 0.
+       * @default none
+       * @enum {string}
+       */
+      transform?: "none" | "log" | "difference" | "simple_return" | "log_return";
+      /**
+       * Window
+       * @description Rolling-SD window (trailing); null = min(20, n).
+       */
+      window?: number | null;
+    };
+    /** SeriesResponse */
+    SeriesResponse: {
+      /** Assumptions */
+      assumptions: components["schemas"]["Assumption"][];
+      autocorrelation: components["schemas"]["Autocorrelation"];
+      /** Checks */
+      checks: components["schemas"]["ValidationCheck"][];
+      column: components["schemas"]["SeriesColumn"];
+      dataset: components["schemas"]["DatasetIdentity"];
+      /** Decomposed */
+      decomposed: boolean;
+      ljung_box: components["schemas"]["LjungBox"];
+      metadata: components["schemas"]["RunMetadata"];
+      /** Method Note */
+      method_note: string;
+      model: components["schemas"]["ModelInfo"];
+      /** N Rows */
+      n_rows: number;
+      /** Notes */
+      notes: string[];
+      options: components["schemas"]["ParseOptions"];
+      /** Pandas Version */
+      pandas_version: string;
+      plot: components["schemas"]["SeriesPlot"];
+      /** Recipe Sha256 */
+      recipe_sha256: string;
+      /** Recipe Steps */
+      recipe_steps: number;
+      stationarity: components["schemas"]["Stationarity"];
+      /** Statsmodels Version */
+      statsmodels_version: string;
+      summary: components["schemas"]["SeriesSummary"];
+      time_column: components["schemas"]["SeriesColumn"] | null;
+      /**
+       * Transform
+       * @enum {string}
+       */
+      transform: "none" | "log" | "difference" | "simple_return" | "log_return";
+    };
+    /** SeriesSummary */
+    SeriesSummary: {
+      /** Annualise */
+      annualise: number | null;
+      /** Lags */
+      lags: number;
+      /** Low Pass Window */
+      low_pass_window: number | null;
+      /** Mean */
+      mean: number;
+      /**
+       * N
+       * @description Values analysed (after the transform).
+       */
+      n: number;
+      /**
+       * N Levels
+       * @description Values of the column in the series.
+       */
+      n_levels: number;
+      /** Period */
+      period: number | null;
+      /** Sd */
+      sd: number;
+      /** Stl Robust */
+      stl_robust: boolean;
+      /** Trend Window */
+      trend_window: number | null;
+      /** Window */
+      window: number;
     };
     /** SetType */
     SetType: {
@@ -8315,6 +8628,25 @@ export interface components {
        * @default 0.1
        */
       x0?: number;
+    };
+    /** Stationarity */
+    Stationarity: {
+      adf: components["schemas"]["AdfOut"] | null;
+      /**
+       * Deterministic
+       * @enum {string}
+       */
+      deterministic: "c" | "ct";
+      kpss: components["schemas"]["KpssOut"] | null;
+      /** Note */
+      note: string | null;
+      /** Reading */
+      reading: ("stationary" | "unit_root" | "conflicting" | "inconclusive") | null;
+      /**
+       * Run
+       * @description False below 50 values (the tests are badly sized there).
+       */
+      run: boolean;
     };
     /** SteadyState */
     SteadyState: {
@@ -10765,6 +11097,39 @@ export interface operations {
         };
         content: {
           "application/json": components["schemas"]["SampleInfo"][];
+        };
+      };
+    };
+  };
+  series_analyse_api_v1_quant_series_analyse_post: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["SeriesRequest"];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["SeriesResponse"];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
         };
       };
     };

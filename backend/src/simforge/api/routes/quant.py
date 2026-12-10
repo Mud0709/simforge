@@ -24,6 +24,8 @@ from simforge.quant.profiling.schemas import (
     ProfileResponse,
     SampleInfo,
 )
+from simforge.quant.series import model as analysing
+from simforge.quant.series.schemas import SeriesRequest, SeriesResponse
 from simforge.quant.stats import correlation_model as correlating
 from simforge.quant.stats import coverage_model as covering
 from simforge.quant.stats import ols_coverage_model as ols_covering
@@ -678,3 +680,132 @@ STATS_OLS_COVERAGE = ModelEntry(
 @router.post("/stats/ols/coverage")
 async def ols_coverage(request: OlsCoverageRequest, repo: Repository) -> OlsCoverageResponse:
     return await execute(STATS_OLS_COVERAGE, request, repo, save=request.save_experiment)
+
+
+# --- Time series (roadmap 5.5) ------------------------------------------------------------------
+
+
+def _series_inputs(request: SeriesRequest, result: analysing.SeriesComputation) -> dict[str, Any]:
+    # Columns as positions in the cleaned table, never names; the other settings as sent, so
+    # nulls (the defaults that depend on n) stay null and replay chooses them again.
+    return {
+        "dataset": {"sha256": result.dataset.sha256, "byte_size": result.dataset.byte_size},
+        "options": result.options.model_dump(mode="json"),
+        "recipe": {"sha256": result.recipe_sha256, "steps": result.recipe_steps},
+        "column": result.column.index,
+        "time_column": None if result.time_column is None else result.time_column.index,
+        "transform": request.transform,
+        "window": request.window,
+        "annualise": request.annualise,
+        "lags": request.lags,
+        "period": request.period,
+        "stl_robust": request.stl_robust,
+        "deterministic": request.deterministic,
+    }
+
+
+def _series_summary(result: analysing.SeriesComputation) -> dict[str, Any]:
+    tests = result.stationarity
+    return {
+        "source": result.dataset.source,
+        "sample_id": result.dataset.sample_id,
+        "rows": result.n_rows,
+        "n": result.summary.n,
+        "lags": result.summary.lags,
+        "ljung_box_h": result.ljung_box.h,
+        "adf_ran": tests.adf is not None and tests.adf.statistic is not None,
+        "kpss_ran": tests.kpss is not None and tests.kpss.statistic is not None,
+        "stl_ran": result.decomposed,
+        "statsmodels_version": result.statsmodels_version,
+    }
+
+
+def _series_response(
+    request: SeriesRequest, result: analysing.SeriesComputation, metadata: RunMetadata
+) -> SeriesResponse:
+    return SeriesResponse(
+        model=analysing.MODEL_INFO,
+        dataset=result.dataset,
+        options=result.options,
+        recipe_sha256=result.recipe_sha256,
+        recipe_steps=result.recipe_steps,
+        n_rows=result.n_rows,
+        column=result.column,
+        time_column=result.time_column,
+        transform=result.transform,
+        summary=result.summary,
+        plot=result.plot,
+        autocorrelation=result.autocorrelation,
+        ljung_box=result.ljung_box,
+        stationarity=result.stationarity,
+        decomposed=result.decomposed,
+        statsmodels_version=result.statsmodels_version,
+        pandas_version=result.pandas_version,
+        notes=result.notes,
+        assumptions=analysing.ASSUMPTIONS,
+        checks=result.checks,
+        method_note=analysing.METHOD_NOTE,
+        metadata=metadata,
+    )
+
+
+def _series_rebuild(inputs: dict[str, Any], dataset: bytes | None) -> SeriesRequest:
+    """As regression: the file and recipe as for a cleaning run, then positions to names."""
+    clean = _clean_rebuild(inputs, dataset)
+    _, table = load_table(clean.source, clean.options, clean.recipe)
+    header = table.header
+    column: int = inputs["column"]
+    time_position: int | None = inputs["time_column"]
+    extra = [] if time_position is None else [time_position]
+    if any(not 0 <= i < len(header) for i in [column, *extra]):
+        raise LookupError("the stored column positions do not fit the cleaned table")
+    return SeriesRequest.model_validate(
+        {
+            "source": clean.source.model_dump(mode="json"),
+            "options": inputs["options"],
+            "recipe": clean.recipe.model_dump(mode="json"),
+            "column": header[column],
+            "time_column": None if time_position is None else header[time_position],
+            "transform": inputs["transform"],
+            "window": inputs["window"],
+            "annualise": inputs["annualise"],
+            "lags": inputs["lags"],
+            "period": inputs["period"],
+            "stl_robust": inputs["stl_robust"],
+            "deterministic": inputs["deterministic"],
+            "save_experiment": False,
+        }
+    )
+
+
+SERIES_ANALYSE = ModelEntry(
+    info=analysing.MODEL_INFO,
+    request_type=SeriesRequest,
+    compute=analysing.run,
+    inputs=_series_inputs,
+    summary=_series_summary,
+    respond=_series_response,
+    elapsed_ms=lambda r: r.elapsed_ms,
+    rebuild=_series_rebuild,
+    # Counts, flags and the statsmodels version only; a different version shows as a mismatch,
+    # since ADF, KPSS and STL come from it.
+    tolerances=lambda inputs, summary: {
+        "*": Tolerance.exact(
+            "Counts and flags: exact by definition; the statsmodels version must match."
+        )
+    },
+    replay_needs_file=lambda inputs: (
+        profiling.sample_with_hash(inputs["dataset"]["sha256"]) is None
+    ),
+    replay_needs_recipe=lambda inputs: inputs["recipe"]["steps"] != 0,
+    headline=lambda s: (
+        f"{s['n']} values, {s['lags']} lags"
+        + (", ADF and KPSS" if s["adf_ran"] or s["kpss_ran"] else "")
+        + (", STL" if s["stl_ran"] else "")
+    ),
+)
+
+
+@router.post("/series/analyse")
+async def series_analyse(request: SeriesRequest, repo: Repository) -> SeriesResponse:
+    return await execute(SERIES_ANALYSE, request, repo, save=request.save_experiment)

@@ -1740,5 +1740,58 @@
    "hc3_hits": 272,
    "replications": 300
   }
+ },
+ {
+  "environment": {
+   "cpu": "Intel(R) Xeon(R) Processor @ 2.10GHz",
+   "numpy_version": "2.5.4",
+   "platform": "linux-x86_64",
+   "scipy_version": "1.18.1"
+  },
+  "inputs": {
+   "annualise": null,
+   "column": 1,
+   "dataset": {
+    "byte_size": 2748,
+    "sha256": "c8d621f5f73d5f0245ea4cc79bd2551e639cf611a590bea08e5c6089ba009f5f"
+   },
+   "deterministic": "ct",
+   "lags": null,
+   "options": {
+    "column_types": [],
+    "delimiter": "comma",
+    "missing_markers": [
+     "N/A",
+     "NA",
+     "NaN",
+     "None",
+     "null"
+    ]
+   },
+   "period": 12,
+   "recipe": {
+    "sha256": "4430e7786edc0f8419f02e909c15422ebf572287a58132d8f6f33250ce053121",
+    "steps": 0
+   },
+   "stl_robust": false,
+   "time_column": 0,
+   "transform": "log",
+   "window": null
+  },
+  "model_id": "quant.series.analyse",
+  "model_version": "1.0.0",
+  "output_digest": "d43e133f5cb6c2d461fb7a76a62a642ca14a2b546dda1a1b6f3093f2fbda5b03",
+  "summary": {
+   "adf_ran": true,
+   "kpss_ran": true,
+   "lags": 21,
+   "ljung_box_h": 24,
+   "n": 144,
+   "rows": 144,
+   "sample_id": "monthly_season",
+   "source": "sample",
+   "statsmodels_version": "0.15.0",
+   "stl_ran": true
+  }
  }
 ]

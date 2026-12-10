@@ -444,6 +444,19 @@ CASES: list[tuple[str, str, dict[str, Any], bytes | None]] = [
         {"n": 12, "replications": 300, "scenario": "unequal", "seed": 77},
         None,
     ),
+    (
+        "quant.series.analyse",
+        "/api/v1/quant/series/analyse",
+        {
+            "source": {"kind": "sample", "sample_id": "monthly_season"},
+            "column": "value",
+            "time_column": "month",
+            "transform": "log",
+            "period": 12,
+            "deterministic": "ct",
+        },
+        None,
+    ),
 ]
 
 

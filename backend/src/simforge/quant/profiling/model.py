@@ -87,6 +87,36 @@ SAMPLES: dict[SampleId, tuple[str, SampleInfo]] = {
             "scripts/make_unequal_spread.py with a fixed seed.",
         ),
     ),
+    "random_walk_prices": (
+        "random_walk_prices.csv",
+        SampleInfo(
+            id="random_walk_prices",
+            title="Random-walk prices (synthetic)",
+            description="500 generated daily prices from 100 whose log returns are independent "
+            "normal with mean 0.0003 and standard deviation 0.01: the prices have a unit root, "
+            "the returns are white noise. Made by scripts/make_series_samples.py.",
+        ),
+    ),
+    "ar1_series": (
+        "ar1_series.csv",
+        SampleInfo(
+            id="ar1_series",
+            title="AR(1) series (synthetic)",
+            description="300 generated daily values of x_t = 0.7 x_(t-1) + e_t with e_t "
+            "standard normal (after 100 burn-in values): stationary, with ACF 0.7^k. Made by "
+            "scripts/make_series_samples.py.",
+        ),
+    ),
+    "monthly_season": (
+        "monthly_season.csv",
+        SampleInfo(
+            id="monthly_season",
+            title="Monthly series with a season (synthetic)",
+            description="144 generated months of 50 + 0.2t + 6 sin(2 pi m/12) + noise "
+            "(standard normal), m the month of the year: a trend plus a 12-month pattern. "
+            "Made by scripts/make_series_samples.py.",
+        ),
+    ),
 }
 
 ASSUMPTIONS: list[Assumption] = [
