@@ -1475,8 +1475,8 @@
    "temperature": 250.0
   },
   "model_id": "physics.kinetic.gas",
-  "model_version": "1.0.0",
-  "output_digest": "09ea605fecf91415585aab3fe67ec66849dbde53cccf5f40182e874f12a65afb",
+  "model_version": "1.1.0",
+  "output_digest": "d8a798e1952d668769f3ae1adc7bf91db326000ae5d4ee8af232b96de8021f1d",
   "summary": {
    "equilibrated": true,
    "eta": 0.09920818906073031,
@@ -1491,20 +1491,20 @@
     "0": {
      "ks_pvalue": null,
      "ks_statistic": null,
-     "samples": 77,
-     "temperature": 247.32841237235317
+     "samples": 40,
+     "temperature": 247.3825867371272
     },
     "1": {
      "ks_pvalue": null,
      "ks_statistic": null,
-     "samples": 96,
-     "temperature": 252.67158762764348
+     "samples": 53,
+     "temperature": 252.6174132628693
     }
    },
    "t_end": 2.1499067770331263e-09,
    "temperature": 249.99999999999997,
-   "z": 1.1844545629320309,
-   "z_se": 0.0046776104417701235
+   "z": 1.1834753625597785,
+   "z_se": 0.00354299717317671
   }
  }
 ]

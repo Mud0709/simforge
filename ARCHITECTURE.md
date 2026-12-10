@@ -848,7 +848,7 @@ the page `/physics/orbits/integrators`.
   exact.
 
 ### 36. A kinetic-theory gas: an event-queue engine beside 4.2's, statistics with stated error rates (roadmap 4.5)
-Plan and decisions D1-D8: `docs/plans/ROADMAP_4_5_PLAN.md`; model `physics.kinetic.gas` v1.0.0 in
+Plan and decisions D1-D8: `docs/plans/ROADMAP_4_5_PLAN.md`; model `physics.kinetic.gas` v1.1.0 in
 `physics/kinetic/` (`engine_gas.py`, `speed_law.py`, `gas_schemas.py`, `gas_model.py`), the page
 `/physics/gas`.
 

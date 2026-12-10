@@ -34,7 +34,7 @@ from simforge.physics.kinetic.speed_law import FloatArray, finite_n_cdf, finite_
 
 MODEL_INFO = ModelInfo(
     id="physics.kinetic.gas",
-    version="1.0.0",
+    version="1.1.0",
     name="Kinetic-theory gas of hard discs",
     description="Up to 200 perfectly elastic hard discs in a box, run event by event. Pressure "
     "comes from the momentum given to the walls, temperature from the kinetic energy; the "
@@ -97,7 +97,7 @@ ASSUMPTIONS: list[Assumption] = [
 # wall hits, so for an elongated box q is expected (not measured) to be over-estimated too.
 EVENT_BASE = 20
 PAIR_WALL_COEFF = 1.3
-# The limit is the costliest preset's work (he_ar_mixture, 12,886,191), rounded up: no request
+# The limit is the costliest preset's work (same_speed, 12,886,191), rounded up: no request
 # costs more than a preset, about 13-14 s on the machine above. Raising it lengthens the worst
 # request; lowering it below a preset would refuse that preset.
 WORK_LIMIT_GAS = 12_900_000
@@ -105,6 +105,23 @@ BLOCKS = 20
 EQUILIBRATION_COLLISIONS = 10  # pair collisions every disc must have before statistics (D5)
 SPACING_COLLISIONS = 5  # pair collisions per disc, on average, between speed snapshots (D5)
 K_MIN = 200
+
+
+def mass_ratio_factor(masses: list[float]) -> float:
+    """(m₁ + m₂)² / (4 m₁ m₂) for the lightest and heaviest species (1 for one species).
+
+    A head-on elastic collision passes at most 4 m₁ m₂ / (m₁ + m₂)² of the energy between
+    unequal masses, so speeds decorrelate more slowly. Equilibration and sample spacing are
+    multiplied by this factor. A heuristic, not derived, and not a full fix (measured
+    2026-12-10 at the largest accepted event count): 3 + 3 discs at mass ratio 50 went from a
+    failed speed test (p = 3.5e-5) to a pass; 2 + 2 at ratio 30 improved (p 2e-6 to 4e-4) but
+    still fails; 1 + 1 at ratio 99 now has too few samples for a test instead of failing.
+    Single-species runs are unchanged (factor 1).
+    """
+    lo, hi = min(masses), max(masses)
+    return (lo + hi) ** 2 / (4.0 * lo * hi)
+
+
 K_MAX = 2_000  # per species
 ALPHA = 1e-3
 HIST_BINS = 40
@@ -246,7 +263,10 @@ def run(request: GasRequest) -> GasComputation:
 
     disc_ke = [0.5 * m * (a * a + b * b) for m, (a, b) in zip(masses, vel, strict=True)]
     ke_species = [math.fsum(disc_ke[k] for k in range(n) if sp[k] == s) for s in range(n_species)]
-    below = n  # discs with fewer than EQUILIBRATION_COLLISIONS pair collisions
+    factor = mass_ratio_factor([spec.mass for spec in request.species])
+    equilibration = math.ceil(EQUILIBRATION_COLLISIONS * factor)
+    spacing = math.ceil(SPACING_COLLISIONS * factor * n)
+    below = n  # discs with fewer than `equilibration` pair collisions
     t_eq: float | None = None
     ev_t: list[float] = []
     ev_ke: list[list[float]] = [[] for _ in range(n_species)]
@@ -270,7 +290,7 @@ def run(request: GasRequest) -> GasComputation:
                 new = 0.5 * masses[k] * (vx * vx + vy * vy)
                 ke_species[sp[k]] += new - disc_ke[k]
                 disc_ke[k] = new
-                if engine.pair_collisions[k] == EQUILIBRATION_COLLISIONS:
+                if engine.pair_collisions[k] == equilibration:
                     below -= 1
             if count % 10_000 == 0:  # re-sum to keep rounding drift out of the time averages
                 ke_species = [
@@ -290,7 +310,7 @@ def run(request: GasRequest) -> GasComputation:
                 wall_t.append(ev.t)
                 wall_imp.append(ev.impulse)
             total = sum(engine.pair_collisions) if ev.j is not None else last_sum
-            if total - last_sum >= SPACING_COLLISIONS * n:
+            if total - last_sum >= spacing:
                 last_sum = total
                 k = int(rng.integers(n))
                 s = sp[k]
@@ -574,7 +594,8 @@ def _g5(comp: GasComputation) -> ValidationCheck:
         kind="statistical_test",
         note=f"Smallest p-value {p_min:.3g} against α = {alpha_each:g} per species: a 1 in 1,000 "
         "false alarm rate if the law holds. Samples: one disc per snapshot, snapshots at least "
-        f"{SPACING_COLLISIONS} collisions per disc apart." + big_n,
+        f"{SPACING_COLLISIONS * mass_ratio_factor([sp.mass for sp in comp.species]):.3g} "
+        "collisions per disc apart (5 times the mass-ratio factor)." + big_n,
     )
 
 
