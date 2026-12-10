@@ -519,7 +519,7 @@ It does **not** show the data are accurate. A file of invented numbers hashes pe
 A profile depends on more than the file: the delimiter, the markers and the overrides change
 the result. So the run's identity (`input_hash`) covers all of them:
 
-<!-- src: backend/src/simforge/api/routes/quant.py:39-45 -->
+<!-- src: backend/src/simforge/api/routes/quant.py:45-51 -->
 ```python
 def _profile_inputs(_: ProfileRequest, result: profiling.ProfileComputation) -> dict[str, Any]:
     # Identity of the computation: the file's bytes (by hash and size) and every option.
@@ -1071,7 +1071,238 @@ that evidence that the method under-covers? What would you compare it with?
 3. Repeat exercise 2 with heavy tails. Explain in two sentences why a larger sample does not
    rescue the interval here.
 
+## Part 13 — Regression with honest standard errors (roadmap 5.4)
+
+### 13.1 The idea: the line that misses least
+A regression asks: how does one column (the **response**, y) change with others (the
+**predictors**, x₁, …, x_k)? Ordinary least squares (OLS) draws the line, or with several
+predictors the flat surface, y ≈ β₀ + β₁x₁ + … + β_k x_k that makes the **sum of squared
+misses** as small as possible. Each miss is a **residual**, eᵢ = yᵢ − ŷᵢ: the gap between a
+row's actual y and the fitted ŷ. Squaring makes misses above and below count the same and
+punishes a big miss more than two small ones.
+
+With one predictor the answer has a closed form you can do by hand. With deviations from the
+means, Sxx = Σ(xᵢ − x̄)² and Sxy = Σ(xᵢ − x̄)(yᵢ − ȳ),
+
+slope b = Sxy / Sxx, intercept a = ȳ − b x̄.
+
+The example the tests and the page's e2e test use: x = 1, 2, 3, 4, 5 and y = 2, 4, 5, 4, 5.
+x̄ = 3 and ȳ = 4; the deviations are −2, −1, 0, 1, 2 and −2, 0, 1, 0, 1, so Sxx = 10 and
+Sxy = 4 + 0 + 0 + 0 + 2 = 6. The slope is 0.6 and the intercept 4 − 0.6 · 3 = 2.2. The fitted
+values are 2.8, 3.4, 4.0, 4.6, 5.2, and the residuals −0.8, 0.6, 1.0, −0.6, −0.2 (they add to 0,
+which always happens with an intercept).
+
+**What a coefficient means.** The slope is the change in the *fitted* y per unit of x. With
+several predictors, βⱼ is the change per unit of xⱼ **with the other predictors held fixed**.
+That phrase matters: in a regression of house price on floor area and number of rooms, the
+rooms coefficient can be negative (more rooms in the same area means smaller rooms), even though
+houses with more rooms cost more on average.
+
+**Checkpoint 13.1.** Add 10 to every y in the example. Which of slope, intercept and residuals
+change, and by how much?
+
+### 13.2 How much of the variation is fitted: R², and what it is not
+Split the variation of y around its mean (TSS = Σ(yᵢ − ȳ)²) into the part the line fits and the
+part it misses (RSS = Σeᵢ²). R² = 1 − RSS/TSS is the **share fitted**. In the example
+TSS = 4 + 0 + 1 + 0 + 1 = 6 and RSS = 0.64 + 0.36 + 1 + 0.36 + 0.04 = 2.4, so R² = 0.6.
+
+R² is a description, not a verdict:
+- It **never falls when a predictor is added**, even a column of random noise. The **adjusted
+  R²**, 1 − (1 − R²)(n − 1)/(n − p) with p coefficients, charges for each one (0.466667 here).
+- A high R² does not mean the straight-line model is right. Anscombe's quartet is four small
+  data sets with the same slope, intercept and R² (about 0.67): one is a fair line, one is a
+  clean curve, one is a line with one outlier, one is a vertical stack with one far point. Only
+  a plot tells them apart, which is why the page draws the data and the residuals.
+- Without an intercept, SimForge reports the **uncentred** R² = 1 − RSS/Σyᵢ², labelled so: it
+  measures something else and is usually much larger, so the two must not be compared.
+
+### 13.3 Standard errors, t, p and intervals (classical)
+Imagine taking a fresh sample from the same process and fitting again: the slope would come out
+a little different. The **standard error** (SE) is the typical size of that wobble. The
+classical formula for the slope with one predictor is SE = s / √Sxx, where
+s = √(RSS / (n − p)) is the residual standard deviation, the typical size of a miss. Here
+s = √(2.4 / 3) = 0.894427 and SE = 0.894427 / √10 = 0.282843. Dividing by n − p, not n, makes
+s² unbiased: p numbers were already fitted from the same data.
+
+From the SE come three things:
+- **t = estimate / SE** (2.12 here): how many standard errors the estimate is from 0.
+- **p**: the probability, **if the true coefficient were 0**, of a t at least this far from 0,
+  from Student's t on n − p degrees of freedom. It is **not** the probability that the
+  coefficient is 0, and a large p is **not** evidence of no effect: with 5 rows the slope's
+  p is 0.12 although the slope is plainly positive. Small samples give large p-values to real
+  effects.
+- **The interval**, estimate ± t* · SE, with t* from the t distribution (3.182 at 95 % and
+  3 degrees of freedom): [−0.30, 1.50] here. As in Part 12, "95 %" describes the **method**:
+  over many samples, 95 % of such intervals contain the true slope. Section 13.5 shows it.
+
+These are **exact if the classical assumptions hold**: the relationship really is a straight
+line, the errors are independent, normal, and have the **same spread everywhere**. The page
+labels them `exact_if_classical_assumptions` and checks none of these itself; the diagnostics
+(13.6) help you judge them. The **F test** asks whether all the slopes together are 0; with one
+predictor F = t² (4.5 here) and gives the same p.
+
+**Checkpoint 13.3.** Two studies estimate the same slope, 0.6. One has SE 0.28, the other
+SE 0.05. Which interval contains 0? What would you tell someone who says "study 1 shows there is
+no effect"?
+
+### 13.4 When the spread is not constant: robust (HC) standard errors
+The classical SE assumes every error has the same spread. Often it does not: the error in a
+measurement can grow with the thing measured, or richer households vary more in spending. The
+slope estimate itself is still fine on average; what goes wrong is the SE, and with it every p
+and interval.
+
+**Heteroskedasticity-consistent (HC)** standard errors, from White (1980), replace the single
+s² by each row's own squared residual, weighted by how much that row pulls on the slope. With
+one predictor, HC0's SE for the slope is √(Σ(xᵢ − x̄)² eᵢ²) / Sxx: rows far from x̄ with big
+residuals count most. HC0 is too small in small samples, so three corrections exist:
+- **HC1** multiplies by √(n/(n − p)), the same correction as in s.
+- **HC2** divides each eᵢ² by (1 − hᵢ), and **HC3** by (1 − hᵢ)², where hᵢ is the row's
+  **leverage** (13.6). A high-leverage row drags the line towards itself, so its residual
+  understates its error; dividing by (1 − hᵢ) undoes some of that.
+
+The page shows **HC3 by default** beside the classical SE (it behaves best in small samples in
+the simulations of Long and Ervin, 2000), with HC0-HC2 on request. HC errors are labelled
+**asymptotic**: they are right in large samples, and their t is compared with n − p degrees of
+freedom by convention, not by proof. A row with leverage 1 is fitted exactly (its residual is 0
+whatever the data), so HC2 and HC3 are undefined there and the page shows a dash and a note.
+
+<!-- src: backend/src/simforge/quant/stats/ols.py:160-164 -->
+```python
+    one_minus_h = 1.0 - leverage
+    weights: dict[str, FloatArray | None] = {
+        "HC0": e2,
+        "HC2": None if ones.any() else e2 / one_minus_h,
+        "HC3": None if ones.any() else e2 / (one_minus_h * one_minus_h),
+```
+
+The **Line with unequal spread** sample (200 rows from y = 1 + 2x + error, the error's standard
+deviation 0.5x) shows the difference: slope 2.067, classical SE 0.041, HC3 SE 0.124. The
+classical SE is about three times too small.
+
+### 13.5 Which interval keeps its promise? A simulation
+The page's second section tests the claim "95 %" directly, as Part 12 did for correlation. It
+fixes one design (n values of x from a log-normal distribution, so a few x values are large),
+draws many samples of y = 1 + 2x + error, fits each, and counts how often each method's
+interval contains the true slope 2.
+- **Equal spread:** the classical interval is exact, and its count lands inside the 99.9 %
+  binomial band around 95 %. That is a per-run check (informational: by design it misses
+  about 1 run in 1,000).
+- **Spread growing with x:** observed with seed 12345, the classical interval covers only
+  about 70 % at n = 30 and 73 % at n = 300; HC3 covers 89.6 % and 94.0 %. More data does not
+  rescue the classical interval, because its formula is wrong, not noisy. HC3 approaches 95 %
+  as n grows (the asymptotic label), but at n = 30 it still under-covers.
+
+A fact the simulation also shows, which is **proved**, not observed: on every sample HC0's
+interval lies inside HC1's and HC2's, and HC2's inside HC3's (each divides by a number at most
+1), so along those steps the counts can never fall. The page checks this on every run.
+
+**Checkpoint 13.5.** A colleague runs the equal-spread simulation with 1,000 samples and gets
+93.8 %. Should they conclude the classical interval is wrong? What would you compare the number
+with?
+
+### 13.6 Diagnostics: is the straight line reasonable?
+The page keeps these folded under "Diagnostics" so the first view stays small.
+- **Residuals against fitted values.** If the model is right, a shapeless horizontal band. A
+  **curve** says a straight line is the wrong shape; a **funnel** says the spread changes (use
+  the HC errors).
+- **Normal Q-Q plot** of the standardised residuals against normal quantiles (Blom's positions).
+  Points near the line y = x mean roughly normal errors; curling ends mean heavy or light tails.
+- **Leverage hᵢ**: how unusual a row's x values are, between 0 and 1 (they add to p). A row
+  with h above 2p/n is counted as high leverage.
+- **Cook's distance**: how much all the fitted values move if that one row is removed. The ten
+  largest are listed with their row numbers in the file. Above 4/n is a common prompt for a
+  closer look, **not** a reason to delete a row: an influential point may be the most
+  informative one.
+- **Breusch-Pagan** (Koenker's form): regress e² on the predictors; n·R² of that regression is
+  compared with χ² on k degrees of freedom. A small p says the spread changes with the
+  predictors.
+- **Jarque-Bera**: n/6 · (S² + (K − 3)²/4) from the residuals' skewness S and kurtosis K,
+  compared with χ² on 2 degrees of freedom. A small p says the errors are not normal.
+- **Durbin-Watson**, only when you name a date column: Σ(eₜ − eₜ₋₁)² / Σeₜ² in date order.
+  About 2 means neighbouring residuals are unrelated; near 0, they follow each other (the rows
+  are not independent, which every SE here assumes; steps 5.5-5.6 handle time series). No
+  p-value is given: its exact distribution depends on the x values.
+
+Both tests are **asymptotic**, and both answer only "would this data be surprising if the
+assumption held?". A large p is not proof that the assumption holds, and with a huge n even a
+harmless departure gives a tiny p. Look at the plots first.
+
+### 13.7 Getting the digits right
+Solving for the coefficients is where careless code loses accuracy. The textbook route forms
+XᵀX and solves the normal equations; that **squares the condition number κ** (a measure of how
+nearly the predictors duplicate each other), so a problem with κ = 10⁵ loses about 10 digits of
+16. SimForge never forms XᵀX:
+1. Each column is scaled by a power of two (exact: only the exponent changes) so they are of
+   similar size.
+2. X is factorised by a **pivoted QR decomposition** (X = QR with Q's columns at right angles
+   and R triangular), which loses digits in proportion to κ, not κ². A tiny diagonal entry of R
+   means a predictor is (nearly) a combination of the others: that request is refused with the
+   predictor named, because its coefficient is not determined.
+3. One step of **iterative refinement**: compute the residual y − Xβ̂ *exactly* (each product
+   split into two parts whose sum is exact, Dekker's trick, and each row summed by
+   `math.fsum`), solve for the correction, and add it.
+
+<!-- src: backend/src/simforge/quant/stats/ols.py:129-134 -->
+```python
+    b = solve(ys)
+    resid = exact_residual(xs, ys, b)
+    if np.all(np.isfinite(resid)):
+        b = b + solve(resid)
+        resid = exact_residual(xs, ys, b)
+    fitted = ys - resid
+```
+
+The yardstick is NIST's Statistical Reference Datasets: eleven files with certified answers to
+15 digits, some built to break naive code. Accuracy is measured as the **log relative error**
+(LRE), roughly the number of correct digits. On Norris (an easy line) SimForge gets about 14
+digits; on Longley (economic data with strongly related predictors) 11; on Filip (a 10th-degree
+polynomial, κ about 5 × 10⁹) about 7.4, which is all the input itself allows once its decimals
+are rounded to binary (exact fraction arithmetic on the same numbers gets 7.6). The page shows κ
+and adds a note when κ ≥ 10⁶. The full table is in `SCIENTIFIC_VALIDATION.md`.
+
+**Checkpoint 13.7.** Why does a constant predictor make the fit impossible when there is an
+intercept, but not when there is none?
+
+### 13.8 What regression cannot tell you
+- **Association, not causation.** A slope says how y and x move together in this data. Whether
+  changing x would change y needs an experiment or a careful argument about what else differs.
+- **Only inside the data.** The line is trusted only over the range of x it was fitted on. The
+  pendulum's period against length looks straight over a short range but is a square root.
+- **Rows are assumed independent.** Monthly data usually are not; the SEs then come out too
+  small. Durbin-Watson hints at it; 5.5-5.6 deal with it.
+- **Many predictors, many tests.** Ten coefficients tested at 5 % give about one "significant"
+  result by chance alone.
+
+### 13.9 How we know it works
+| Claim | How it was checked | Label |
+|---|---|---|
+| Coefficients, SEs, s and R² are accurate | All 11 NIST StRD linear regression files against the certified values, by LRE, with floors set from measurement and labelled a regression guard | Tested (independent reference) |
+| The solver reaches the input's ceiling | Against exact least squares in `Fraction` arithmetic on the same doubles | Tested (independent reference) |
+| The hand example | slope 0.6, intercept 2.2, R² 0.6, s, SE, HC0, HC1 by hand; HC2 and HC3 on a 4-row design with leverages by hand | Tested (by hand) |
+| HC errors, F, BP, JB, DW, Cook's distance | Against `statsmodels` (a development-only reference library) on the same data | Tested (independent implementation) |
+| Cook's distance means what it says | Equal to refitting with each row left out | Tested (independent method) |
+| Classical interval exact under its assumptions | Simulated coverage inside the 99.9 % band at n = 6, 30, 300 | Tested (statistical, seeded) |
+| The simulation counts correctly | Hits recounted with `statsmodels` on the same draws | Tested (independent implementation) |
+| HC counts nested | Proved; checked on every run | Proved |
+| Classical under-covers with unequal spread | Seeded simulation | Observed |
+| Saved runs hold no column names | A test reads the database row after a save | Tested |
+
+### Exercises (no solutions)
+1. Load the **Line with unequal spread** sample, fit `y` on `x`, and compare the classical and
+   HC3 intervals for the slope. Open the diagnostics: which plot shows the problem, and which
+   test agrees?
+2. In the lab measurements sample, fit `period_s` on `length_cm`. Look at the residual plot.
+   What shape do you see, and what does physics say the true relationship is? Which column,
+   made from `length_cm`, would turn it into a straight line, and what slope would you expect?
+3. Run the coverage simulation with unequal spread at n = 10, 100 and 1,000 (same seed).
+   Describe in three sentences what happens to the classical and HC3 coverages, and why one
+   approaches 95 % and the other does not.
+
 ## Changelog
+- **2026-12-10 (roadmap 5.4):** Part 13 added: least squares by hand, R² and its limits,
+  classical and robust (HC) standard errors, a seeded simulation of which interval keeps its
+  promise, diagnostics, accurate solving (QR with refinement, NIST), and what regression cannot
+  tell you.
 - **2026-12-10 (roadmap 5.3):** Part 12 added: Pearson and Spearman correlation, pairwise
   missing values, exact and approximate p-values, many tests, Fisher's z interval, and a seeded
   simulation of what "95 %" means, with the exact coverage and a heavy-tailed counterexample.

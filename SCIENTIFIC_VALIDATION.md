@@ -3688,6 +3688,116 @@ Pearson count inside the 99.9 % band of the exact coverage. A statistical test, 
 The worst request (n = 1,000, 20,000 replications) took 4.41 s with normal data and 1.44 s
 under t₃ (no Spearman), peak memory about 194 MB. Observed, not a guarantee for other machines.
 
+## `quant.stats.ols` v1.0.0: linear regression with classical and robust errors (roadmap 5.4)
+
+### What it computes, and what it does not
+Least squares of one numeric response on 1-10 numeric predictors of the 5.1 cleaned table, with
+an intercept unless switched off, over the rows complete in all of them (listwise; the number
+left out is shown). Per coefficient: estimate, classical SE, t, two-sided p and interval at 90,
+95 or 99 %, and the chosen HC SEs (default HC3) with their t, p and interval. Fit: n used, df,
+R² (centred, or uncentred without an intercept, labelled), adjusted R², F with its p, s, the
+condition number κ of the column-scaled design. Diagnostics: residuals against fitted values and
+a normal Q-Q plot (every k-th row by fitted value when n > 5,000, the last row always kept),
+the 10 largest Cook's distances with their file rows, the count of leverages above 2p/n,
+Breusch-Pagan, Jarque-Bera, and Durbin-Watson when a date column is named. It does not check
+linearity, independence or normality itself, does not correct for many tests, and says nothing
+about causation or about x values outside the data.
+
+| Quantity | Definition | Label |
+|---|---|---|
+| β̂ | Each column of X and y scaled by an exact power of two; pivoted Householder QR (`scipy.linalg.qr`, LAPACK `dgeqp3`); one refinement step on an exactly computed residual (Dekker two-product with Veltkamp splitting, `math.fsum` per row) | Computed |
+| Rank | A pivoted \|R_kk\| ≤ max(n, p)·ε·\|R_11\| refuses the request (422) naming the predictor; a constant predictor with an intercept has its own message | Stated rule |
+| Classical SE, t, p, interval | s² = RSS/(n − p), diag of (XᵀX)⁻¹ = row sums of squares of M = R⁻¹Qᵀ; Student's t on n − p df | Exact if the classical assumptions hold (not checked) |
+| HC0-HC3 | diag of M·diag(ω)·Mᵀ with ω = e², e²/(1 − h), e²/(1 − h)²; HC1 = HC0·√(n/(n − p)); t on n − p df | Asymptotic |
+| Leverage h | row sums of squares of Q; h ≥ 1 − 10⁻⁸ counts as 1, and HC2/HC3 are then null (noted) | Computed |
+| R² | 1 − RSS/TSS with an intercept (TSS centred twice, `fsum`); 1 − RSS/Σy² without (uncentred, labelled) | Computed |
+| Perfect fit | RSS ≤ (nε)²·Σy² (uncentred): RSS set to 0; t, p, F, BP, JB null with a note; SEs 0 | Stated rule |
+| Constant response | TSS ≤ (nε)²·Σy²: R² and adjusted R² null | Stated rule |
+| Cook's distance, standardised residuals | rᵢ = eᵢ/(s√(1 − hᵢ)); Dᵢ = rᵢ² hᵢ/(p(1 − hᵢ)) | Computed |
+| Breusch-Pagan | Koenker (1981): n·R² of e² on the same predictors with an intercept, χ² on p − 1 df; null without an intercept, at a perfect fit, or when e² has no spread | Asymptotic |
+| Jarque-Bera | n/6·(S² + (K − 3)²/4) from biased moments centred on the residual mean, χ² on 2 df; null when m₂ ≤ (nε)²·mean(e²) | Asymptotic |
+| Durbin-Watson | Σ(eₜ − eₜ₋₁)²/Σeₜ² in stable date order; rows without a valid date left out (counted); no p-value | Computed |
+| Q-Q positions | Blom: Φ⁻¹((i − 3/8)/(m + 1/4)); rows with leverage 1 left out (counted) | Computed |
+
+### What is tested (`backend/tests/quant/stats/test_ols.py`, `test_ols_diagnostics.py`, `test_ols_model.py`, `tests/api/test_quant_ols_api.py`)
+| Check | Kind |
+|---|---|
+| All 11 NIST StRD linear regression files (Norris, Pontius, NoInt1-2, Filip, Longley, Wampler1-5): coefficients, SEs, s and R² against the certified values by LRE; floors set at planning time from measurement (measured − 0.5, capped by C − 0.5), a **regression guard**, labelled so | Independent reference |
+| The same files against exact least squares in `Fraction` arithmetic on the same doubles (the solver's own error, separated from the input's) | Independent reference |
+| The normal equations hold at the solution on every NIST file: max \|Xⱼᵀe\|/(‖Xⱼ‖‖y‖) ≤ 10·ε·κ | Identity |
+| x = 1..5, y = 2, 4, 5, 4, 5 by hand: slope 0.6, intercept 2.2, R² 0.6, s, SE(slope), HC0 and HC1 SE(slope); HC2 and HC3 on a 4-row design with hand leverages; t p-value and interval by hand | Hand-derived |
+| HC0-HC3 SEs and p, classical SE, F and its p, R², adjusted R², Breusch-Pagan, Jarque-Bera, Durbin-Watson, Cook's distance and standardised residuals against `statsmodels` 0.15 (development-only dependency) | Independent implementation |
+| Cook's distance equal to refitting with each row left out | Independent method |
+| Edge cases: exact line (perfect, nulls, no errors); constant response; no intercept (uncentred, no F, constant predictor noted); leverage 1 (HC2/HC3 null only); 1 degree of freedom; inputs near 10³⁰⁰ and 10⁻³⁰⁰; rank refusals naming the predictor | Hand-derived, stated rules |
+| Durbin-Watson by hand; Blom positions and the plot subset (count and last row) by hand | Hand-derived |
+| Listwise rows and the date order through the model; Wampler1 as a perfect fit with nulls | Hand-derived |
+| 422s: unknown, repeated or non-numeric column, the response among the predictors, 11 predictors, a repeated HC type, too few rows, a non-date date column, confidence 0.9500001 | Contract |
+| A saved run's database row holds column positions, never names; replay and recompute with the file and recipe are identical | Data handling, determinism |
+
+Measured (2026-12-10), coefficient and SE LRE against the certified values:
+
+| File | κ (scaled X) | Coefficients | SEs | Exact least squares (C) |
+|---|---|---|---|---|
+| Norris | 2.8 | 14.1 | 13.9 | 14.1 |
+| Pontius | 18 | 13.5 | 13.8 | 13.5 |
+| NoInt1 | 1 | 14.7 | 15.2 | 14.7 |
+| NoInt2 | 1 | 15.3 | 14.8 | 15.4 |
+| Filip | 5.2e9 | 7.4 | 7.9 | 7.6 |
+| Longley | 4.3e4 | 11.2 | 12.6 | 14.6 |
+| Wampler1-2 | 2.2e3 | exact fit (s = 0) | | 16.0 / 13.2 |
+| Wampler3 | 2.2e3 | 11.2 | | 16.0 |
+| Wampler4 | 2.2e3 | 9.2 | | 16.0 |
+| Wampler5 | 2.2e3 | 7.2 | | 16.0 |
+
+Wampler3-5 have large residuals by design; a least-squares solution's sensitivity grows with κ²
+times the residual size, so those digits are lost by the problem, not the method. Filip's
+inputs, read as doubles, allow only 7.6 digits, and the code reaches 7.4 (7.8 against the exact
+solution on the same doubles). Planning-time measurements of QR alone and of QR with refinement
+are in `docs/plans/ROADMAP_5_4_PLAN.md`.
+
+### Per-run checks
+`normal_equations`: max |Xⱼᵀe|/(‖Xⱼ‖‖y‖) divided by ε·κ, at most 10 (numerical diagnostic,
+normalised by ‖y‖ because ‖e‖ can be 0). `leverages_consistent`: leverages in [0, 1] and their
+sum within 10⁻⁸ (relative) of p, an identity in real arithmetic.
+
+### Measured cost (2026-12-10, cloud CPU)
+The worst request (50,000 rows, 10 predictors, every HC type) took 1.54 s (plan limit 2 s).
+Observed, not a guarantee for other machines.
+
+## `quant.stats.ols.coverage` v1.0.0: coverage of regression intervals by simulation (roadmap 5.4)
+
+### What it computes, and what it does not
+Seeded (PCG64) simulation: one design of n values x drawn log-normal(0, 0.5) and sorted, then
+`replications` samples of y = 1 + 2x + σ(x)·z with z standard normal and σ = 1 ("equal") or
+σ = x ("unequal"). For each sample, the slope's classical and HC0-HC3 intervals, and whether each
+contains 2. Shown: the hits and coverage per method, the 99.9 % binomial band for a method with
+exactly the nominal coverage (as in 5.3), the design's range and largest leverage, and the
+slopes' mean and SD. Draws in chunks of at most 10⁶ values; work capped at 20,000,000 units
+(`WorkBudget`). One drawn design per seed: other seeds give other designs and counts.
+
+### What is tested (`backend/tests/quant/stats/test_ols_coverage.py`, `tests/api/test_quant_ols_api.py`)
+| Check | Kind |
+|---|---|
+| Every method's hits recounted with `statsmodels` on the same draws (n = 12, 300 samples, both scenarios) | Independent implementation |
+| Equal spread: the classical coverage inside the 99.9 % band at n = 6, 30, 300 (20,000 samples, fixed seeds) | Statistical (seeded) |
+| Unequal spread at n = 30: the classical coverage below the band | Observed (seeded) |
+| HC0 ≤ HC1 and HC0 ≤ HC2 ≤ HC3 hits on 6 seeds | Proved (each weight is at least the one before), tested |
+| Same seed, same answer; 422s for n outside 6-1,000, a non-integer n, replications or seed out of range, an unknown scenario; replay without a file | Contract, determinism |
+
+Observed (2026-12-10, seed 12345, 20,000 samples, 95 %, unequal): classical 0.704 and HC3 0.896
+at n = 30; classical 0.731 and HC3 0.940 at n = 300. With seed 1 at n = 1,000: classical 0.595,
+HC3 0.943.
+
+### Per-run checks
+`counts_bounded`: hits ≤ replications (exact). `nested_counts`: HC0 ≤ HC1, HC0 ≤ HC2 ≤ HC3
+(exact, by the weights). `classical_matches_nominal` (equal spread only): the classical count
+inside the 99.9 % band; informational (`passed` null), since it misses about 1 run in 1,000 by
+design.
+
+### Measured cost (2026-12-10, cloud CPU)
+The worst request (n = 1,000, 20,000 samples) took 0.74 s (equal) and 0.71 s (unequal), peak
+memory about 143 MB. Observed, not a guarantee for other machines.
+
 ## `quant.foundations.descriptive` v1.0.0: describing data the IB way (IB Foundations Q1)
 
 Track A module (Maths AA 4.2-4.3, conventions from secondary sources, see

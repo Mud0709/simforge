@@ -79,9 +79,12 @@ simforge/
 │   │   ├── quant/data/              Shared data layer (5.1): recipe.py (steps), clean.py (apply,
 │   │   │                              log, CleanTable), table.py (load_table), model.py, schemas.py;
 │   │   │                              explore.py (r1, subset, gaps) + explore_model.py (5.2)
-│   │   ├── quant/stats/             Statistics (5.3): correlation.py (r, r_s, p, Fisher interval),
+│   │   ├── quant/stats/             Statistics (5.3-5.4): correlation.py (r, r_s, p, Fisher interval),
 │   │   │                              correlation_model.py, coverage.py + coverage_model.py
-│   │   │                              (seeded interval-coverage simulation), schemas.py
+│   │   │                              (seeded interval-coverage simulation); ols.py (QR fit,
+│   │   │                              refinement, classical and HC errors), diagnostics.py (Cook's,
+│   │   │                              BP, JB, DW, Q-Q), ols_model.py, ols_coverage.py +
+│   │   │                              ols_coverage_model.py; schemas.py
 │   │   ├── persistence/             SQLite experiment log (stdlib sqlite3)
 │   │   ├── api/                     FastAPI routes (physics, oscillator, economy, quant, experiments; each
 │   │   │                              model's registry entry sits next to its route),
@@ -356,6 +359,18 @@ page is a separate 5.2 explore call for two columns, so the correlation response
 only (28 pairs at most). `quant.stats.correlation.coverage` is a separate seeded model with no
 dataset: its inputs are its settings, so a stored run replays without any file, and its cost is
 capped by a `WorkBudget` (20,000,000 units; the worst request takes about 4.4 s).
+
+**Regression (roadmap 5.4).** `quant.stats.ols` follows the same shape: the model loads the
+cleaned table, keeps the rows complete in the response and every predictor, and stores the
+response, predictors and optional date column as positions. `ols.py` is pure and never forms
+XᵀX: power-of-two column scaling, pivoted QR from SciPy, and one refinement step on a residual
+computed exactly (Dekker products, `math.fsum`), checked against all 11 NIST StRD linear
+regression files and exact fractions. `diagnostics.py` reuses `fit()` for the Breusch-Pagan
+auxiliary regression. statsmodels is a development dependency only, used by tests as an
+independent implementation; the app does not import it. The plots carry at most 5,000 points
+(every k-th by fitted value, stated). `quant.stats.ols.coverage` is a separate seeded model like
+5.3's (one log-normal design per seed, `WorkBudget` 20,000,000; the worst request takes about
+0.7 s).
 
 ### 14. Request bodies are capped before they are read
 `api/body_limit.py` refuses any request body larger than `MAX_REQUEST_BYTES` with 413: at once
@@ -1008,6 +1023,8 @@ registry, the experiment log, replay and the 1.6 wiring.
 | POST | `/api/v1/quant/data/explore` | Explore up to 8 numeric columns of the cleaned table: summaries, lag-1 autocorrelation, a stated scatter subset, time plots with gaps (roadmap 5.2) |
 | POST | `/api/v1/quant/stats/correlation` | Pearson and Spearman correlation for every pair of 2-8 numeric columns of the cleaned table, with p-values and intervals (roadmap 5.3) |
 | POST | `/api/v1/quant/stats/correlation/coverage` | Seeded simulation of how often the correlation intervals contain the true value, beside the exact coverage (roadmap 5.3) |
+| POST | `/api/v1/quant/stats/ols` | Least squares of one numeric column on 1-10 others of the cleaned table, with classical and HC0-HC3 standard errors and diagnostics (roadmap 5.4) |
+| POST | `/api/v1/quant/stats/ols/coverage` | Seeded simulation of how often the classical and HC slope intervals contain the true slope, with equal or unequal error spread (roadmap 5.4) |
 | GET | `/api/v1/experiments`, `/api/v1/experiments/{run_id}` | Experiment log |
 | GET | `/api/v1/experiments?lab=&limit=&offset=` | The log, newest first, with each model's one-line headline |
 | PATCH | `/api/v1/experiments/{run_id}` | Set a run's name and note (nothing else can change) |

@@ -270,6 +270,14 @@ what "95 %" means: how often the interval contains a known true correlation, bes
 coverage for normal data and with heavy-tailed data that breaks the assumption. Checked against
 NIST StRD Norris and exact arithmetic.
 
+**Regression** (roadmap 5.4, `/quant/regression`). Least squares of one numeric column on 1-10
+others, with classical standard errors (exact under the textbook assumptions) beside robust
+HC3 ones (HC0-HC2 on request), R² and adjusted R², F, and folded diagnostics: residual and Q-Q
+plots, leverage and Cook's distance, Breusch-Pagan, Jarque-Bera and, with a date column,
+Durbin-Watson. A seeded simulation shows which slope interval keeps its "95 %" when the error
+spread grows with x. Solved by QR with one refinement step, never the normal equations; checked
+against all 11 NIST StRD linear regression files.
+
 **IB Foundations: describing data the IB way** (`/foundations/quant/descriptive`, Track A,
 Maths AA 4.2-4.3). Type a data set and get the mean, median, mode, quartiles, σ, the 1.5 × IQR
 outliers and a box plot, with the IB conventions (medians of halves, σ dividing by n) beside

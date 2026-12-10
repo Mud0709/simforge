@@ -16,56 +16,56 @@ is in `CLAUDE.md`).
 - 323-333: 6. Pausing and resuming
 - 334-343: 7. Reply at the end of a tick
 
-## `ARCHITECTURE.md` (1037 lines)
+## `ARCHITECTURE.md` (1054 lines)
 - 7-19: System overview
-- 20-130: Repository layout
-- 131-952: Key decisions
-  - 133-138: 1. Modular monolith, not microservices
-  - 139-148: 2. The scientific core is pure and framework-free
-  - 149-168: 3. Validation at the boundary, with stated units
-  - 169-174: 4. One source of truth for the API contract
-  - 175-202: 5. The experiment log stores inputs, not outputs (plus a fingerprint of the outputs)
-  - 203-206: 6. The browser talks only to Next.js
-  - 207-214: 7. Charts: Plotly, loaded lazily
-  - 215-222: 8. Tooling
-  - 223-229: 9. Generic numerics live apart from any model
-  - 230-247: 10. One experiment-log path for every model, and a model registry
-  - 248-277: 11. One scientific workspace for every lab
-  - 278-294: 12. Per-run validation is data, not decoration
-  - 295-359: 13. Imported datasets live for one request; their identity is a hash
-  - 360-369: 14. Request bodies are capped before they are read
-  - 370-379: 15. Replay compares answers, not just questions
-  - 380-395: 16. The experiment log is generic (roadmap 1.5)
-  - 396-462: 17. Comparison and export (roadmap 1.6)
-  - 463-493: 18. Quadratic drag is a new model, not an option (roadmap 2.1)
-  - 494-528: 19. The quadratic-drag angle sweep is a new model built from 2.1 runs (roadmap 2.2)
-  - 529-548: 20. The oscillator is a pure exact solution plus a checked numerical solve (roadmap 2.3)
-  - 549-570: 21. The methods workbench is a model-free driver, with studies per model (roadmap 2.4)
-  - 571-598: 22. A resonance sweep is a new model built from 2.3 runs, on a shared sweep driver (roadmap 2.5)
-  - 599-625: 23. The animation plays back computed samples; the player is shared inside the Physics lab (roadmap 2.6)
-  - 626-653: 24. Shocks and equations are data in the response; deviations have their own recurrence (roadmap 3.1)
-  - 654-684: 25. AD-AS is a gap-form model with two contracting recurrences, and the shock editor is shared (roadmap 3.2)
-  - 685-719: 26. The NK model is in deviation form, refuses unstable sets exactly and has a second-order gap recurrence (roadmap 3.3)
-  - 720-746: 27. Impulse responses are a study model on the NK engine, with the shock library served as data (roadmap 3.4)
-  - 747-764: 28. Schools of thought are fixed, named parameter sets run through the 3.4 study (roadmap 3.5)
-  - 765-783: 29. Monte Carlo is a model of its own on the NK engine, with the seed as an input (roadmap 3.6)
-  - 784-798: 30. Sensitivity is a study model over the 3.4 study, on the shared sweep driver (roadmap 3.7)
-  - 799-818: 31. Collisions are event-driven, and their samples are exact (roadmap 4.1)
-  - 819-848: 32. Discs in a box: 2-D events, no position correction, a stable root (roadmap 4.2)
-  - 849-872: 33. Two-body orbits: exact from Kepler's equation, a safeguarded solver, replay within tolerance (roadmap 4.3)
-  - 873-890: 35. Long-run integrator comparison: a relative-motion study on the 2.4 driver, errors against the 4.3 exact orbit (roadmap 4.4)
-  - 891-920: 36. A kinetic-theory gas: an event-queue engine beside 4.2's, statistics with stated error rates (roadmap 4.5)
-  - 921-952: 34. IB Foundations live in their own area, on the same studio core (Track A)
-- 953-1017: API endpoints
-- 1018-1033: Adding a new model (the intended pattern)
-- 1034-1037: Deliberately not included (yet)
+- 20-133: Repository layout
+- 134-967: Key decisions
+  - 136-141: 1. Modular monolith, not microservices
+  - 142-151: 2. The scientific core is pure and framework-free
+  - 152-171: 3. Validation at the boundary, with stated units
+  - 172-177: 4. One source of truth for the API contract
+  - 178-205: 5. The experiment log stores inputs, not outputs (plus a fingerprint of the outputs)
+  - 206-209: 6. The browser talks only to Next.js
+  - 210-217: 7. Charts: Plotly, loaded lazily
+  - 218-225: 8. Tooling
+  - 226-232: 9. Generic numerics live apart from any model
+  - 233-250: 10. One experiment-log path for every model, and a model registry
+  - 251-280: 11. One scientific workspace for every lab
+  - 281-297: 12. Per-run validation is data, not decoration
+  - 298-374: 13. Imported datasets live for one request; their identity is a hash
+  - 375-384: 14. Request bodies are capped before they are read
+  - 385-394: 15. Replay compares answers, not just questions
+  - 395-410: 16. The experiment log is generic (roadmap 1.5)
+  - 411-477: 17. Comparison and export (roadmap 1.6)
+  - 478-508: 18. Quadratic drag is a new model, not an option (roadmap 2.1)
+  - 509-543: 19. The quadratic-drag angle sweep is a new model built from 2.1 runs (roadmap 2.2)
+  - 544-563: 20. The oscillator is a pure exact solution plus a checked numerical solve (roadmap 2.3)
+  - 564-585: 21. The methods workbench is a model-free driver, with studies per model (roadmap 2.4)
+  - 586-613: 22. A resonance sweep is a new model built from 2.3 runs, on a shared sweep driver (roadmap 2.5)
+  - 614-640: 23. The animation plays back computed samples; the player is shared inside the Physics lab (roadmap 2.6)
+  - 641-668: 24. Shocks and equations are data in the response; deviations have their own recurrence (roadmap 3.1)
+  - 669-699: 25. AD-AS is a gap-form model with two contracting recurrences, and the shock editor is shared (roadmap 3.2)
+  - 700-734: 26. The NK model is in deviation form, refuses unstable sets exactly and has a second-order gap recurrence (roadmap 3.3)
+  - 735-761: 27. Impulse responses are a study model on the NK engine, with the shock library served as data (roadmap 3.4)
+  - 762-779: 28. Schools of thought are fixed, named parameter sets run through the 3.4 study (roadmap 3.5)
+  - 780-798: 29. Monte Carlo is a model of its own on the NK engine, with the seed as an input (roadmap 3.6)
+  - 799-813: 30. Sensitivity is a study model over the 3.4 study, on the shared sweep driver (roadmap 3.7)
+  - 814-833: 31. Collisions are event-driven, and their samples are exact (roadmap 4.1)
+  - 834-863: 32. Discs in a box: 2-D events, no position correction, a stable root (roadmap 4.2)
+  - 864-887: 33. Two-body orbits: exact from Kepler's equation, a safeguarded solver, replay within tolerance (roadmap 4.3)
+  - 888-905: 35. Long-run integrator comparison: a relative-motion study on the 2.4 driver, errors against the 4.3 exact orbit (roadmap 4.4)
+  - 906-935: 36. A kinetic-theory gas: an event-queue engine beside 4.2's, statistics with stated error rates (roadmap 4.5)
+  - 936-967: 34. IB Foundations live in their own area, on the same studio core (Track A)
+- 968-1034: API endpoints
+- 1035-1050: Adding a new model (the intended pattern)
+- 1051-1054: Deliberately not included (yet)
 
-## `README.md` (362 lines)
-- 16-305: What works today
-- 306-325: Quick start (macOS or Linux)
-- 326-341: Checks
-- 342-354: Project layout
-- 355-362: Engineering standards
+## `README.md` (370 lines)
+- 16-313: What works today
+- 314-333: Quick start (macOS or Linux)
+- 334-349: Checks
+- 350-362: Project layout
+- 363-370: Engineering standards
 
 ## `ROADMAP.md` (210 lines)
 - 25-75: Capability map: what each lab will eventually contain
@@ -83,7 +83,7 @@ is in `CLAUDE.md`).
 - 170-175: Phase 7: Integration and visual polish ⏳
 - 176-210: Track A: IB Foundations (ADDITIVE) ⏳
 
-## `SCIENTIFIC_VALIDATION.md` (3968 lines)
+## `SCIENTIFIC_VALIDATION.md` (4078 lines)
 - 6-29: Principles
 - 30-198: `physics.projectile` v1.1.0: projectile motion with linear drag
   - 35-46: Model
@@ -310,20 +310,30 @@ is in `CLAUDE.md`).
   - 3666-3681: What is tested (`backend/tests/quant/stats/test_coverage.py`, `tests/api/test_quant_correlation_api.py`)
   - 3682-3686: Per-run checks
   - 3687-3690: Measured cost (2026-12-10, cloud CPU)
-- 3691-3749: `quant.foundations.descriptive` v1.0.0: describing data the IB way (IB Foundations Q1)
-  - 3698-3719: What it computes, and how each number is obtained
-  - 3720-3741: Proved, tested
-  - 3742-3749: Limitations
-- 3750-3843: Reproducibility and replay (run record v2, roadmap 1.4)
-  - 3779-3823: Declared tolerances (used only when the digests are unavailable or differ)
-  - 3824-3835: Tests
-  - 3836-3843: Known limitations
-- 3844-3968: Comparison and export (roadmap 1.6)
-  - 3853-3887: Recomputed series: the digest says whether they are exact
-  - 3888-3916: CSV: what is written is the number that was computed
-  - 3917-3924: JSON export
-  - 3925-3958: The comparison: differences, not verdicts
-  - 3959-3968: Limitations
+- 3691-3766: `quant.stats.ols` v1.0.0: linear regression with classical and robust errors (roadmap 5.4)
+  - 3693-3721: What it computes, and what it does not
+  - 3722-3757: What is tested (`backend/tests/quant/stats/test_ols.py`, `test_ols_diagnostics.py`, `test_ols_model.py`, `tests/api/test_quant_ols_api.py`)
+  - 3758-3762: Per-run checks
+  - 3763-3766: Measured cost (2026-12-10, cloud CPU)
+- 3767-3800: `quant.stats.ols.coverage` v1.0.0: coverage of regression intervals by simulation (roadmap 5.4)
+  - 3769-3777: What it computes, and what it does not
+  - 3778-3790: What is tested (`backend/tests/quant/stats/test_ols_coverage.py`, `tests/api/test_quant_ols_api.py`)
+  - 3791-3796: Per-run checks
+  - 3797-3800: Measured cost (2026-12-10, cloud CPU)
+- 3801-3859: `quant.foundations.descriptive` v1.0.0: describing data the IB way (IB Foundations Q1)
+  - 3808-3829: What it computes, and how each number is obtained
+  - 3830-3851: Proved, tested
+  - 3852-3859: Limitations
+- 3860-3953: Reproducibility and replay (run record v2, roadmap 1.4)
+  - 3889-3933: Declared tolerances (used only when the digests are unavailable or differ)
+  - 3934-3945: Tests
+  - 3946-3953: Known limitations
+- 3954-4078: Comparison and export (roadmap 1.6)
+  - 3963-3997: Recomputed series: the digest says whether they are exact
+  - 3998-4026: CSV: what is written is the number that was computed
+  - 4027-4034: JSON export
+  - 4035-4068: The comparison: differences, not verdicts
+  - 4069-4078: Limitations
 
 ## `docs/ECONOMY_LEARNING_GUIDE.md` (2149 lines)
 - 17-56: How to use this guide
@@ -889,7 +899,7 @@ is in `CLAUDE.md`).
 - 456-464: Roadmap 1.1: Economy Lab, Solow growth model
 - 465-471: Phase 0: Physics foundation, integrator study and angle sweep
 
-## `docs/QUANT_LEARNING_GUIDE.md` (1099 lines)
+## `docs/QUANT_LEARNING_GUIDE.md` (1330 lines)
 - 18-44: How to use this guide
   - 29-44: Contents
 - 45-70: Part 0 — What the Quant Lab does now, and where it is going
@@ -952,7 +962,18 @@ is in `CLAUDE.md`).
   - 1018-1049: 12.5 What "95 %" means: a simulation that counts
   - 1050-1063: 12.6 How we know it works
   - 1064-1073: Exercises (no solutions)
-- 1074-1099: Changelog
+- 1074-1300: Part 13 — Regression with honest standard errors (roadmap 5.4)
+  - 1076-1103: 13.1 The idea: the line that misses least
+  - 1104-1118: 13.2 How much of the variation is fitted: R², and what it is not
+  - 1119-1147: 13.3 Standard errors, t, p and intervals (classical)
+  - 1148-1181: 13.4 When the spread is not constant: robust (HC) standard errors
+  - 1182-1202: 13.5 Which interval keeps its promise? A simulation
+  - 1203-1229: 13.6 Diagnostics: is the straight line reasonable?
+  - 1230-1265: 13.7 Getting the digits right
+  - 1266-1275: 13.8 What regression cannot tell you
+  - 1276-1289: 13.9 How we know it works
+  - 1290-1300: Exercises (no solutions)
+- 1301-1330: Changelog
 
 ## `docs/plans/ROADMAP_2_1_PLAN.md` (368 lines)
 - 20-34: What 2.1 builds
@@ -1142,6 +1163,20 @@ is in `CLAUDE.md`).
 - 264-266: Not done
 - 267-278: Forks for the author (recommended option taken)
 - 279-289: Review record
+
+## `docs/plans/ROADMAP_5_4_PLAN.md` (285 lines)
+- 8-20: Scope
+- 21-169: Before deciding
+- 170-207: Decisions
+- 208-235: Reference results (independent of the code)
+- 236-276: Slices (test-first with `tdd`)
+  - 237-243: Slice 1: fit and inference (risky: scientific core)
+  - 244-250: Slice 2: diagnostics and the sample (risky: statistics)
+  - 251-255: Slice 3: coverage simulation (risky: statistics, limits)
+  - 256-263: Slice 4: API, registry, golden runs, contract (risky: inputs and stored data)
+  - 264-269: Slice 5: page (routine)
+  - 270-276: Slice 6: docs (routine)
+- 277-285: Forks for the author (recommended option taken)
 
 ## `docs/plans/TRACK_A_A2_PLAN.md` (522 lines)
 - 15-33: Revision of 2026-12-05 (build)

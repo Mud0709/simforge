@@ -96,10 +96,13 @@ prediction intervals for forecasts), Track A's Q2 (correlation and the regressio
   values were rounded on input is caught: measured 2.4e-32 ≤ 1.7e-31 for y = 0.3 + 0.1x, n = 3,
   where TSS would miss it), s is 0: the SEs are 0, and t, p, the intervals (classical and HC), F
   and its p, the standardised residuals, Cook's distance, JB and BP are null with the note "the fit is exact:
-  there is no scatter left to measure". A constant response gives R² null with its own note.
+  there is no scatter left to measure". A constant response gives R² null with its own note;
+  "constant" uses the same rounding rule, TSS ≤ (n · ε)² · Σy² (added at build time).
 - **Degenerate diagnostics.** Residuals with zero spread about their mean but not zero (possible
   without an intercept: x = −1, 0, 1, y = x + 5 gives e = 5, 5, 5) make JB 0/0; a constant e²
-  makes BP's auxiliary R² 0/0. Each is null with a note, tested.
+  makes BP's auxiliary R² 0/0. Each is null with a note, tested. Since rounding leaves a spread
+  of order ε rather than exactly 0, JB is null when m₂ ≤ (n · ε)² · mean(e²), and BP inherits
+  the auxiliary fit's constant-response rule (both added at build time).
 - **No intercept but a constant predictor.** A column of one value acts as an intercept; it is
   detected and noted (R² is then still the uncentred kind, and F and BP stay off, stated).
 - **Diagnostics** (each labelled; none is a verdict):
