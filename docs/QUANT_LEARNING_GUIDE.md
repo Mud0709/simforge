@@ -37,6 +37,7 @@ in Part 8, without solutions on purpose: send me your working and I'll give feed
 - [Part 7 — What was reused, and what was not](#part-7--what-was-reused-and-what-was-not)
 - [Part 8 — Exercises](#part-8--exercises)
 - [Part 9 — IB Foundations Q1: describing data the IB way](#part-9--ib-foundations-q1-describing-data-the-ib-way)
+- [Part 10 — Cleaning recipes (roadmap 5.1)](#part-10--cleaning-recipes-roadmap-51)
 - [Changelog](#changelog)
 
 ---
@@ -746,7 +747,90 @@ number is the exact answer rounded once; σ is the square root of the rounded σ
 5. Give a data set where a value is an outlier by the IB rule but would not be one with the
    interpolated quartiles.
 
+## Part 10 — Cleaning recipes (roadmap 5.1)
+
+### 10.1 Why a recipe, not an edit
+Real files need cleaning: a duplicated row, a missing age, a column you do not need. The
+tempting way is to open the file and fix it. The trouble is that nobody, including you next
+month, can then tell what was changed, or check that a result came from the data rather than
+from the fixing. So SimForge never edits the file. A **recipe** is an ordered list of small,
+named steps ("drop duplicate rows", "drop rows where age is missing", "sort by age"). Every
+time you press Apply, the recipe runs again on the **original bytes**, and the page shows a
+log: rows before and after each step, and how many cells it changed.
+
+This is the same idea as a lab method: the raw readings stay in your notebook, and the method
+says exactly what you did to them. Professionals call it a reproducible pipeline.
+
+**Checkpoint 10.1.** Why is "rows before, rows after" for every step more useful than just
+the final row count? (Think about which step you would blame if the final count looked wrong.)
+
+### 10.2 The eleven steps
+Keep columns, drop columns, rename, set a type, drop rows with missing values, fill missing
+values with a constant, carry the last value forward, keep rows in a range, keep or drop
+categories, drop duplicate rows, and sort. Three rules hold for all of them:
+- **Cells keep their exact text.** `1.50` stays `1.50`; what a cell *is* (missing, a number, a
+  date) follows Part 3's rules. A type that you did not set is worked out again from the rows
+  that remain, so dropping the text rows of a mixed column can make it numeric, and the log
+  says so.
+- **Columns are named as they are at that step**, after any earlier renames. A recipe that
+  names a column the file does not have is refused with the step number: never guessed.
+- **Ranges are inclusive**, and a date without a time means the whole day, so "up to
+  2024-01-31" keeps 31 January at 15:00.
+
+### 10.3 Filling is not measuring
+Filling a missing value invents a number. Filling with a constant (say 0) changes the count,
+the mean and every spread computed later. **Mean filling** looks harmless but is worse in a
+hidden way: every filled value sits exactly on the mean, so the spread shrinks, and every
+standard error computed later (Phase 5's correlations and regressions) comes out too small:
+the analysis looks more certain than the data allow. That is why SimForge does not offer it
+(decision recorded in the 5.1 plan).
+
+**Carrying the last value forward** is common for time series (yesterday's price stands until
+a new one arrives), but it only makes sense in time order. So it is allowed only straight after
+an ascending sort by a date column, rows without a valid date are never filled, and the log
+warns that carried values add *zero changes*: measured volatility goes down and
+autocorrelation goes up (Part 5's statistics will see a calmer series than the real one).
+
+**Checkpoint 10.3.** A column of five daily temperatures, 10, ?, ?, 16, 14, is forward-filled.
+Write the filled column, then say whether its standard deviation went up or down compared with
+the three real readings.
+
+### 10.4 Sorting fairly
+Sorting is **stable**: rows with equal values keep their order, in both directions, and
+missing or invalid values always go last. Stability matters because "sort by date, then by
+city" should not shuffle rows randomly between runs; the same recipe must give the same table
+every time (the replay checks this by comparing a fingerprint of the whole answer).
+
+### 10.5 Privacy: a recipe is part of the data
+A recipe names columns and can hold values from the file (a fill value, a category). So the
+experiment log stores only the recipe's **SHA-256** and its number of steps, exactly as it
+stores only the file's hash. To replay a saved cleaning run you paste the same recipe; it is
+checked against the stored hash before it is used. Copy the recipe as JSON from the editor to
+keep it.
+
+### 10.6 How we know it works
+| Claim | How it was checked | Label |
+|---|---|---|
+| Each step does what its definition says | 127 tests on hand-built tables of 3-8 rows, each expected table written out by hand | Tested |
+| A cleaned table is profiled exactly as Part 2-5 describe | the cleaned profile equals the 1.3 profile of the hand-cleaned file's bytes | Tested |
+| Rows are accounted for | per run: rows in minus each step's drops = rows out (exact) | Checked per run |
+| The same recipe gives the same answer | replay gives an identical output digest | Tested (determinism only) |
+| The recipe is never stored | a test reads the database row after a save | Tested |
+
+**Checkpoint 10.6.** The determinism test passes. Does that prove the recipe engine is
+*correct*? What else is needed, and where in the table above is it?
+
+### Exercises (no solutions)
+1. With the messy survey sample, build a recipe that drops duplicates and then rows with a
+   missing age. Predict the row count after each step from the CSV before pressing Apply.
+2. Add "keep categories: UK" on `country`. Why does `" UK "` (with spaces) survive, given
+   that duplicates treat `" UK"` and `"UK"` as different?
+3. Put "drop duplicates" last instead of first. Can the row count differ? Explain with an
+   example of two rows.
+
 ## Changelog
+- **2026-12-10 (roadmap 5.1):** Part 10 added: cleaning recipes, why filling is not measuring,
+  forward fill and order, stable sorting, and why a recipe is stored only as a hash.
 - **2026-12-05 (IB Foundations Q1):** Part 9 added: describing data with the IB's quartiles
   and σ beside the interpolated ones, outliers and box plots, y = a x + b, exact decimal
   arithmetic.

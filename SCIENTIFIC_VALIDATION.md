@@ -3506,6 +3506,51 @@ through the API in-process, with a response of about 9 KB. The end-to-end test u
 - Multi-user isolation is not claimed: there is no authentication, and the experiment log
   (when used) is visible to everyone on the deployment. The server stores no dataset.
 
+## `quant.data.clean` v1.0.0: cleaning recipes (roadmap 5.1)
+
+### What it computes, and what it does not
+Applies an ordered recipe of named steps (keep, drop or rename columns; set a type; drop or
+fill missing values; carry the last value forward; keep rows in a range or by category; drop
+duplicates; sort) to the 1.3 text table of the original file, logs rows before and after and
+cells changed for every step, and profiles the cleaned table with `quant.dataset_profile`'s own
+description (`describe_table`). **Every count is exact.** Nothing is estimated: the statistics
+of the cleaned table are those of 1.3, with the same labels. Cells keep their exact text; what
+a cell is follows 1.3's rules, never pandas' type guessing (pandas holds `object` columns of
+Python `str`, asserted after every step).
+
+### Definitions that matter for later steps
+| Rule | Definition |
+|---|---|
+| Fill | Missing cells (not invalid ones) get the value, which must be valid for the column's type |
+| Forward fill | Only while an ascending sort by a date column is in force; rows without a valid date are never filled; carried values add zero changes (lower volatility, higher autocorrelation) |
+| Range | Inclusive; numbers as doubles; dates as whole microseconds from 1.3's parser; a date-only maximum covers that whole day (9999-12-31 included); bounds must be 1.3 dates (time zones refused) |
+| Sort | Stable in both directions; missing and invalid last, in their previous order |
+| Types | Set by `set_type` (or 1.3 overrides) or re-inferred on the remaining rows, with the change logged |
+
+### What is tested (`backend/tests/quant/data/`, `tests/api/test_quant_clean_api.py`)
+| Check | Kind |
+|---|---|
+| Every operation on a hand-built table of 3-8 rows, the expected table written out by hand, plus a refusal per operation (unknown column, wrong-type fill, forward fill without a date sort, min > max, a time-zone bound) | Hand-derived |
+| The cleaned profile equals `quant.dataset_profile` on the hand-cleaned CSV bytes (with `set_type` passed as overrides); an empty recipe gives the profile exactly | Independent path (1.3 parser) |
+| Ties keep order ascending and descending; `2024-01-01` and `2024-01-01T00:00` tie; a date-only maximum keeps 15:00 that day; the last calendar day | Hand-derived |
+| Every cell is a `str` after every step; unfilled markers keep their text | Invariant |
+| Replay gives an identical output digest; dropping duplicates or missing rows twice changes nothing | Determinism only |
+| 422 naming the step for a missing column, an unknown op, a non-finite bound, 31 steps; a recipe over 32 KiB is a 422 naming the limit, and a 2 MiB file with a maximal escaped recipe is never a 413 | Contract |
+| A saved run's database row holds the recipe's SHA-256 and length and no column name or value; replay needs the recipe, refuses a different one (SHA-256) and is identical with the same one | Data handling |
+| A recipe that keeps no rows is profiled (0 %), not a 500 (review fix, 2026-12-10) | Edge case |
+
+### Per-run checks
+Rows in minus each step's drops equals rows out; no duplicate left when duplicates were
+dropped and later steps only filter, sort, rename or retype; nothing missing where
+`drop_missing` dropped it and later steps only filter or sort; then 1.3's checks on the
+cleaned table. All exact identities.
+
+### Measured cost (2026-12-10, cloud CPU)
+The worst accepted requests (a 2 MiB file of 49,000 × 20 or 10,000 × 100 cells with 30 sorts,
+fills and filters) took 1.2-1.9 s: each distinct cell text is classified once and kinds are
+permuted with the rows. The file limit bounds the work, so no separate work budget is charged.
+Observed, not a guarantee for other machines.
+
 ## `quant.foundations.descriptive` v1.0.0: describing data the IB way (IB Foundations Q1)
 
 Track A module (Maths AA 4.2-4.3, conventions from secondary sources, see
