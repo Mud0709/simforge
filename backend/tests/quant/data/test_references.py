@@ -13,10 +13,10 @@ import hashlib
 import json
 
 import pytest
-from simforge.quant.data.table import load_table
 
 from simforge.quant.data.clean import CleanTable, apply_recipe
 from simforge.quant.data.recipe import Recipe
+from simforge.quant.data.table import load_table
 from simforge.quant.profiling.model import run
 from simforge.quant.profiling.schemas import (
     ColumnOverride,
