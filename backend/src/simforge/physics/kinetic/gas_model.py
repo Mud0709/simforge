@@ -94,7 +94,7 @@ ASSUMPTIONS: list[Assumption] = [
 # the run as r/(1 + r), r = PAIR_WALL_COEFF √(N η′): pair rate over wall rate grows as the
 # number of discs across the box, n·2R·L ∝ √(N η′) (measured q: 0.37 at η′ = 0.0011, 0.89 at
 # 0.4, N = 200; r/√(Nη′) was 0.9-1.25, so 1.3 over-estimates q). A square box has the fewest
-# wall hits, so for an elongated box q is over-estimated too: the estimate errs towards cost.
+# wall hits, so for an elongated box q is expected (not measured) to be over-estimated too.
 EVENT_BASE = 20
 PAIR_WALL_COEFF = 1.3
 # The limit is the costliest preset's work (he_ar_mixture, 12,886,191), rounded up: no request
