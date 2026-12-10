@@ -408,6 +408,26 @@ const CASES: [string, string, Record<string, unknown>][] = [
     },
   ],
   [
+    // Roadmap 4.4: the long-run integrator comparison. The 4.3 orbit again (mu = 4.76e14, r0 =
+    // 3.86e8 m, e = 0.355, T = 1.4e6 s) with a step list and orbit count no other test uses.
+    // The stored inputs are the nine request fields (lists whole); the stored summary is e,
+    // period and, per run keyed "<method>@<steps>", seven values. With 8 steps per orbit Euler
+    // and RK4 escape early, so a null and a text stop reason are both compared.
+    "physics.orbits.integrators (an orbit of e = 0.355, 8 and 61 steps per orbit)",
+    "/physics/orbits/integrators/simulate",
+    {
+      m1: 7.1e24,
+      m2: 3.3e22,
+      x0: 3.7e8,
+      y0: 1.1e8,
+      vx0: -180,
+      vy0: 880,
+      orbits: 6,
+      steps_per_orbit: [8, 61],
+      methods: ["euler", "rk4", "symplectic_euler", "velocity_verlet"],
+    },
+  ],
+  [
     // IB Foundations P3 (Track A2): a 1-D inelastic collision no preset or other test uses.
     // The stored inputs are the setup (flattened to setup.kind, setup.m1, ...) and contact_time;
     // the summary is the velocities after, the energies, the impulse and the outcome.

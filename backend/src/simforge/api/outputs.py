@@ -31,6 +31,7 @@ from simforge.api.routes.foundations_physics import GRAVITY as FOUNDATIONS_GRAVI
 from simforge.api.routes.foundations_physics import KINEMATICS as FOUNDATIONS_KINEMATICS
 from simforge.api.routes.foundations_physics import SHM as FOUNDATIONS_SHM
 from simforge.api.routes.foundations_quant import DESCRIPTIVE
+from simforge.api.routes.orbit_integrators import ORBIT_INTEGRATORS
 from simforge.api.routes.orbits import TWO_BODY
 from simforge.api.routes.oscillator import (
     OSCILLATOR,
@@ -64,6 +65,7 @@ from simforge.foundations.quant.descriptive.schemas import DescriptiveResponse
 from simforge.persistence.experiments import ExperimentRecord, ExperimentRepository
 from simforge.physics.collisions.discs_schemas import DiscsResponse
 from simforge.physics.collisions.schemas import LineResponse
+from simforge.physics.orbits.integrator_schemas import OrbitIntegratorResponse
 from simforge.physics.orbits.schemas import TwoBodyResponse
 from simforge.physics.oscillator.integrator_schemas import OscillatorIntegratorResponse
 from simforge.physics.oscillator.resonance_sweep_schemas import ResonanceSweepResponse
@@ -108,6 +110,7 @@ ModelResponse = Annotated[
     | Annotated[LineResponse, Tag(LINE.info.id)]
     | Annotated[DiscsResponse, Tag(DISCS.info.id)]
     | Annotated[TwoBodyResponse, Tag(TWO_BODY.info.id)]
+    | Annotated[OrbitIntegratorResponse, Tag(ORBIT_INTEGRATORS.info.id)]
     | Annotated[FoundationsCollisionsResponse, Tag(FOUNDATIONS_COLLISIONS.info.id)]
     | Annotated[DescriptiveResponse, Tag(DESCRIPTIVE.info.id)]
     | Annotated[MarketResponse, Tag(MARKET.info.id)]

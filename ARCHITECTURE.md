@@ -71,7 +71,7 @@ simforge/
 │   │   │   ├── engine_discs.py        2-D events: stable contact-time root, impulses along the line of centres
 │   │   │   ├── discs_model.py         work budget, exact samples, bookkeeping, checks CD-C1 to CD-C4
 │   │   │   └── discs_schemas.py       discs request/response contract, input limits and presets
-│   │   ├── physics/orbits/          two-body orbits from Kepler's equation (4.3); route in api/routes/orbits.py, page /physics/orbits
+│   │   ├── physics/orbits/          two-body orbits from Kepler's equation (4.3); route in api/routes/orbits.py, page /physics/orbits; long-run integrator comparison (4.4, integrator_*.py), page /physics/orbits/integrators
 │   │   ├── quant/profiling/         Dataset profile: limits.py, parsing.py (bytes -> text table),
 │   │   │                              inference.py (cell and column types), statistics.py,
 │   │   │                              model.py (orchestration, checks), schemas.py, samples/
@@ -812,6 +812,24 @@ v1.0.0 in `physics/orbits/` (`kepler.py`, `two_body.py`, `schemas.py`, `model.py
   replay on another machine can differ in the last bit. Every stored field has a rule with an
   absolute scale (a for positions, √(μ/a) for velocities, 10⁻⁹ for e), and ω is not stored.
 - **No work budget:** the work is at most `n_samples` Kepler solves of at most 64 iterations each.
+
+### 35. Long-run integrator comparison: a relative-motion study on the 2.4 driver, errors against the 4.3 exact orbit (roadmap 4.4)
+Plan and decisions D1-D11: `docs/plans/ROADMAP_4_4_PLAN.md`; model `physics.orbits.integrators`
+v1.0.0 in `physics/orbits/` (`integrator_study.py`, `integrator_schemas.py`, `integrator_model.py`),
+the page `/physics/orbits/integrators`.
+
+- **Reuse, no new driver:** the study integrates the relative state with `integrate_fixed` and the
+  symplectic steppers of 2.4, and measures every node against 4.3's exact Kepler orbit. Early stops
+  (escape, close encounter, divergence) are a thin wrapper around each stepper; the shared driver is
+  unchanged.
+- **Workbench function `invariant_error(t, values, scale)`:** the relative drift of a conserved
+  quantity, in `numerics/workbench.py`. Used by this model only; promoted to shared use only when a
+  second lab needs it (the two-lab rule of `CLAUDE.md`).
+- **Honest labels:** growth slopes are least-squares fits labelled "observed (fitted)"; the symplectic
+  energy bound is cited, not proved. Response size is bounded by decimation (orbit-end series, 200
+  energy bins, the last orbit's path); total work is capped at 800,000 steps per request.
+- **Replay:** within tolerance (sin, cos, atan2 are not correctly rounded); counts and stop reasons
+  exact.
 
 ### 34. IB Foundations live in their own area, on the same studio core (Track A)
 Track A modules (`docs/IB_FOUNDATIONS.md`) are kept apart from the main labs, for a later UI of

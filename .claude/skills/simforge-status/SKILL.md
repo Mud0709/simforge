@@ -43,6 +43,9 @@ the hook can read them; about 60 lines at most). Rules for it:
 - States stay distinct: done locally, committed, pushed, PR open, merged. Name the commit
   or PR for each claim.
 - Checks: exact commands that ran and their results; say what did not run.
+- The handoff, the learning log and the journal are committed and public: no chat excerpts,
+  paraphrases of the author's messages or personal context (`CLAUDE.md`, "No chat in anything
+  public"). Record decisions with their date only.
 - "Open decisions" is the only list of what the author must decide. Remove answered items.
   STATE and the journal link to it rather than copying it.
 - The learning handoff: what the feature does in plain English, why it matters, the key

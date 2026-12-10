@@ -132,11 +132,15 @@ edit between.
 ## Autopilot
 A scheduled task starts a fresh session per run and follows `.claude/skills/autopilot/SKILL.md`
 (procedure, limits, ladder, stops); its per-run state is `.claude/autopilot/STATE.md` and its
-lessons are `.claude/autopilot/FINDINGS.md`. A roadmap step takes three kinds of tick, each doing one
-thing for all its slices (the author's rule of 2026-11-22): a **plan tick** (every slice
-planned and the plan reviewed), a **build tick** (every slice built to its Acceptance, plus the
-guide chapter and step brief) and a **review-and-fix tick** (the slice and whole-step reviews
-together, their fixes, any debugging, the full check, the PR). Three ticks a day. "Pause/resume autopilot" anytime: it only
+lessons are `.claude/autopilot/FINDINGS.md`. A roadmap step takes two ticks, each for all its slices
+(the author's rule of 2026-12-09): a **plan-and-build tick** (every slice planned, the plan
+reviewed, then every slice built to its Acceptance, plus the guide chapter and step brief) and a
+**review-and-fix tick** (the slice and whole-step reviews together, their fixes, any debugging,
+the full check, the PR). A tick stops starting new work at 6 subagents or 90 minutes, so it never
+uses a whole five-hour window; unbuilt slices go to a follow-on build tick. Three ticks a day,
+8 h apart, at most 3 working runs a day and 18 per 7 days, and none while your
+usage reading in STATE is at or above its ceiling; a tick waiting on an unmerged PR pings once,
+then pauses the task. "Pause/resume autopilot" anytime: it only
 disables or enables the scheduled task (`update_trigger`), with no commit or PR.
 
 ## Standards (non-negotiable)
@@ -159,6 +163,22 @@ excerpts are tagged `<!-- src: path:a-b -->`: when code moves, update the line r
   unless the user explicitly asks. Open a PR only when asked, except that the autopilot opens a
   PR from its working branch when it holds a finished step (it never merges).
 - One coherent, reviewable capability per PR.
+- **A PR is ready only when it merges cleanly** (the author's rule of 2026-11-29). Before a PR
+  is reported ready, merge the latest `main` into its branch (a merge commit, never a rebase
+  or force-push), resolve every conflict in git, rerun the checks and confirm GitHub shows no
+  conflicts. When another PR merges, any open PR it conflicts with gets the same treatment
+  before it is reported ready again. The author should only ever have to press Merge.
+- **No chat in anything public** (the author's rule of 2026-11-29). PR titles, bodies and
+  comments, commit messages and committed files describe only the code, the science and the
+  checks: no quotes or paraphrases of the author's messages, no conversation or thread
+  excerpts, and no personal context (school, assessments, schedule, sleep, devices). Record a
+  decision as the decision and its date ("D4: one shared player, 2026-11-28"), not as who
+  said what or why in private. The required attribution header lines stay.
+- **No tool footers or session links** (the author's rule of 2026-11-29). PR bodies and
+  comments carry no "Generated with Claude Code" footer and no `claude.ai/code/session_…`
+  link; commit messages carry no `Claude-Session:` trailer. The `Co-Authored-By: Claude`
+  trailer stays (below). If a tool appends a footer by itself, remove it when you can and
+  tell the author when you cannot.
 - **PRs are for builds and code reviews** (the author's rule of 2026-11-15). Turning the
   autopilot on or off, and other minor state, handoff or wording edits, need no PR: the
   scheduled task's flag changes through `update_trigger`, and a small docs or state edit is

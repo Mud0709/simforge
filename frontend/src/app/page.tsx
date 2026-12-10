@@ -36,6 +36,14 @@ const MODULES: readonly LabCard[] = [
       "state, with energy and angular momentum checked on every run.",
   },
   {
+    name: "Long-run orbit integrators",
+    href: "/physics/orbits/integrators",
+    status: "Four methods over many orbits available",
+    description:
+      "Euler, RK4, symplectic Euler and velocity Verlet on the same orbit, with energy, " +
+      "angular-momentum and phase errors against the exact orbit.",
+  },
+  {
     name: "IB Foundations",
     href: "/foundations",
     status: "IB Physics momentum and collisions available",

@@ -269,6 +269,23 @@ CASES: list[tuple[str, str, dict[str, Any], bytes | None]] = [
         },
         None,
     ),
+    (  # roadmap 4.4: an unequal-mass, clockwise e ≈ 0.57 orbit started away from periapsis,
+        # four methods at two step counts, one of them coarse enough that a method stops early
+        "physics.orbits.integrators",
+        "/api/v1/physics/orbits/integrators/simulate",
+        {
+            "m1": 3.1e24,
+            "m2": 7.7e23,
+            "x0": 2.3e7,
+            "y0": -1.1e7,
+            "vx0": -1900.0,
+            "vy0": -3500.0,
+            "orbits": 6,
+            "steps_per_orbit": [24, 300],
+            "methods": ["euler", "rk4", "symplectic_euler", "velocity_verlet"],
+        },
+        None,
+    ),
     (
         "physics.foundations.collisions",
         "/api/v1/foundations/physics/collisions/simulate",

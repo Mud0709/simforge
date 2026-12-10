@@ -14,6 +14,49 @@ maps each to its new hash. GitHub PR pages keep the old hashes.
 
 ---
 
+## IB Foundations, first three modules: A2 momentum, A1 market, Q1 descriptive statistics (DRAFT, awaiting the author)
+- **Merged:** PR #48 (2026-12-09, Track A2, Physics: momentum, impulse and collisions), PR #49
+  (Q1, Quant: describing data the IB way) and PR #50 (A1, Economy: market equilibrium and
+  elasticity). The first modules of the additive Track A, in the new `/foundations` area; Track B is
+  unchanged.
+- **What they do:** A2 runs 1-D and 2-D collisions and explosions and shows momentum kept and
+  kinetic energy kept only when elastic (pages `/foundations/physics/collisions`). A1 takes
+  straight-line demand and supply, finds equilibrium before and after a shift, surpluses, PED, YED,
+  PES and total revenue (`/foundations/economy/market`). Q1 summarises a data set the IB way
+  (`/foundations/quant/descriptive`). Guides: Physics, Economy and Quant guides; briefs
+  `docs/briefs/A2.md` and `docs/briefs/A1.md`.
+- **Key concepts:** momentum is conserved because the forces between the bodies are equal and
+  opposite; energy lost = ½μ(1 − e²)(u₁ − u₂)²; on a straight-line demand curve PED changes along
+  the curve even though the slope does not; tests check these against exact fraction arithmetic.
+- **Decisions and trade-offs:** Track A modules are simpler precursors; they do not replace the
+  Track B items on the same topics. Detail for each is in its brief and plan
+  (`docs/plans/TRACK_A_A1_PLAN.md`, `TRACK_A_A2_PLAN.md`).
+- **Revisit:** the next IB Physics modules chosen on 2026-12-05 (circular orbits, SHM, motion
+  graphs); Q1 conventions (quartile rules differ between hand methods and GDCs).
+- **Next:** Track B 4.4, the long-run integrator comparison (plan first).
+
+## Roadmap 4.3: two-body orbits (DRAFT, awaiting the author)
+- **Merged:** PR #47 (2026-12-05, step 4.3): `physics.orbits.two_body` v1.0.0, the page
+  `/physics/orbits`. Plans merged before it: PR #45 (4.3) and PR #46 (a resting-contact rule for
+  disc jams, not built).
+- **What it does:** two point masses on a bound orbit (e ≤ 0.99), given as the relative position
+  and velocity; the position at any time comes from Kepler's equation M = E − e sin E, solved by
+  Newton's method inside a bracket, so there is no time step. Both bodies move about a fixed
+  barycentre. The page shows the elements, both paths with periapsis and apoapsis, the energy
+  split, the areal velocity, an animation and four checks (energy, angular momentum, the
+  eccentricity vector, the Kepler residual). Guide: Physics Part 26; brief `docs/briefs/4.3.md`.
+- **Key concepts:** two bodies reduce to one around a centre of mass m₁ + m₂; Kepler's equation
+  has no formula for E; long ellipses lose digits near periapsis, so cos E − e and 1 − e cos E are
+  rewritten with sin²(E/2); the third-law row is exact by construction, and the real check is an
+  independent numerical integration in the tests.
+- **Decisions and trade-offs:** the relative state as input, e capped at 0.99, replay within
+  tolerance (sin, cos and atan2 are not correctly rounded). The plan review caught a circular
+  start placed at the wrong angle and a loss of digits near periapsis; the build found that the
+  planned stop test looped near periapsis at e ≥ 0.9; the code review found a 500 on an absurdly
+  short run. All fixed with tests.
+- **Revisit:** unbound orbits; the phase error grows with time (printed per run).
+- **Next:** 4.4, the long-run integrator comparison against this exact orbit (plan first).
+
 ## Roadmap 4.2: discs in a box
 - **Merged:** PR #44 (2026-12-04, step 4.2): `physics.collisions.discs` v1.0.0, the "Discs in a
   box" view of `/physics/collisions`. Plan merged before it: PR #43.

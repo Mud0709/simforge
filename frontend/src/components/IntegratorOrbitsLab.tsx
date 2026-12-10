@@ -1,0 +1,210 @@
+"use client";
+
+import { type FormEvent, useEffect, useState } from "react";
+
+import {
+  ApiError,
+  type OrbitIntegratorMethod,
+  type OrbitIntegratorPreset,
+  type OrbitIntegratorResponse,
+  listOrbitIntegratorPresets,
+  simulateOrbitIntegrators,
+} from "@/lib/api/client";
+import { type NumericFieldSpec, validateField } from "@/lib/fields";
+import {
+  DEFAULT_STEPS_TEXT,
+  INTEGRATOR_FIELDS,
+  METHOD_ORDER,
+  parseStepsPerOrbit,
+  toIntegratorFormValues,
+  toIntegratorRequest,
+} from "@/lib/orbits/integratorFields";
+import {
+  IntegratorOrbitsAssumptions,
+  IntegratorOrbitsCharts,
+  IntegratorOrbitsSummary,
+  IntegratorOrbitsValidation,
+  METHOD_LABELS,
+} from "./IntegratorOrbitsResults";
+import { NumberField } from "./NumberField";
+import { ReferenceRunPanel } from "./ReferenceRunPanel";
+import { STALE_INPUTS_NOTE, Workspace, runStatus } from "./Workspace";
+import { useReferenceRun } from "./useReferenceRun";
+import { useReopenedRun } from "./useReopenedRun";
+
+const MODELS = ["physics.orbits.integrators"] as const;
+
+/** Long-run integrator comparison on the Kepler problem (roadmap 4.4). */
+export function IntegratorOrbitsLab() {
+  const [values, setValues] = useState<Record<string, string>>(() => toIntegratorFormValues({}));
+  const [stepsText, setStepsText] = useState(DEFAULT_STEPS_TEXT);
+  const [methods, setMethods] = useState<OrbitIntegratorMethod[]>([...METHOD_ORDER]);
+  const [presets, setPresets] = useState<OrbitIntegratorPreset[]>([]);
+  const [presetNote, setPresetNote] = useState<string | null>(null);
+  const [touched, setTouched] = useState(false);
+  const [running, setRunning] = useState(false);
+  const [apiError, setApiError] = useState<string | null>(null);
+  const [result, setResult] = useState<OrbitIntegratorResponse | null>(null);
+  const [resultKey, setResultKey] = useState<string | null>(null);
+  const currentKey = JSON.stringify([values, stepsText, [...methods].sort()]);
+  const referenceRun = useReferenceRun();
+
+  const reopened = useReopenedRun(MODELS, (run) => {
+    const inputs = run.inputs as Parameters<typeof toIntegratorFormValues>[0];
+    setValues(toIntegratorFormValues(inputs));
+    if (inputs.steps_per_orbit) setStepsText(inputs.steps_per_orbit.join(", "));
+    if (inputs.methods) setMethods(inputs.methods);
+  });
+
+  useEffect(() => {
+    let current = true;
+    listOrbitIntegratorPresets()
+      .then((p) => current && setPresets(p))
+      .catch(() => current && setPresets([]));
+    return () => {
+      current = false;
+    };
+  }, []);
+
+  const errors = Object.fromEntries(
+    INTEGRATOR_FIELDS.map((f) => [f.name, validateField(f, values[f.name] ?? "")]),
+  );
+  const steps = parseStepsPerOrbit(stepsText);
+  const methodsError = methods.length === 0 ? "Select at least one method" : null;
+  const hasErrors =
+    Object.values(errors).some((e) => e !== null) || !steps.ok || methodsError !== null;
+
+  async function onSubmit(e: FormEvent) {
+    e.preventDefault();
+    setTouched(true);
+    if (hasErrors || !steps.ok) return;
+    const key = currentKey;
+    setRunning(true);
+    setApiError(null);
+    try {
+      setResult(await simulateOrbitIntegrators(toIntegratorRequest(values, steps.values, methods)));
+      setResultKey(key);
+    } catch (err) {
+      setApiError(err instanceof ApiError ? err.message : "Unexpected error");
+    } finally {
+      setRunning(false);
+    }
+  }
+
+  const field = (f: NumericFieldSpec) => (
+    <NumberField
+      key={f.name}
+      field={f}
+      value={values[f.name] ?? ""}
+      error={touched ? (errors[f.name] ?? null) : null}
+      onChange={(v) => {
+        setPresetNote(null);
+        setValues((prev) => ({ ...prev, [f.name]: v }));
+      }}
+    />
+  );
+
+  const form = (
+    <form onSubmit={onSubmit} noValidate aria-label="Study inputs">
+      {reopened.note && <p className="note">{reopened.note}</p>}
+      {reopened.error && (
+        <p className="api-error" role="alert">
+          {reopened.error}
+        </p>
+      )}
+      {presets.length > 0 && (
+        <div className="presets" role="group" aria-label="Presets">
+          {presets.map((p) => (
+            <button
+              key={p.id}
+              type="button"
+              onClick={() => {
+                setValues(toIntegratorFormValues(p.request));
+                setPresetNote(p.note);
+              }}
+            >
+              {p.id.replaceAll("_", " ")}
+            </button>
+          ))}
+        </div>
+      )}
+      {presetNote && <p className="note">{presetNote}</p>}
+      <fieldset>
+        <legend>The orbit (body 2 seen from body 1 at t = 0) and its length</legend>
+        {INTEGRATOR_FIELDS.map(field)}
+      </fieldset>
+      <fieldset>
+        <legend>Integrators and step sizes</legend>
+        {METHOD_ORDER.map((m) => (
+          <label key={m} className="checkbox">
+            <input
+              type="checkbox"
+              checked={methods.includes(m)}
+              onChange={(e) =>
+                setMethods((prev) =>
+                  e.target.checked ? [...prev, m] : prev.filter((x) => x !== m),
+                )
+              }
+            />
+            {METHOD_LABELS[m]}
+          </label>
+        ))}
+        {touched && methodsError && <p className="field-error">{methodsError}</p>}
+        <div className="field">
+          <label htmlFor="field-steps">
+            Steps per orbit{" "}
+            <span className="unit">(whole numbers 8-20000, up to 4, comma-separated)</span>
+          </label>
+          <textarea
+            id="field-steps"
+            rows={2}
+            value={stepsText}
+            aria-invalid={touched && !steps.ok}
+            aria-describedby={touched && !steps.ok ? "field-steps-error" : undefined}
+            onChange={(e) => setStepsText(e.target.value)}
+          />
+          {touched && !steps.ok && (
+            <p className="field-error" id="field-steps-error">
+              {steps.error}
+            </p>
+          )}
+        </div>
+      </fieldset>
+      <button type="submit" disabled={running}>
+        {running ? "Running…" : "Run study"}
+      </button>
+      {apiError && (
+        <p className="api-error" role="alert">
+          {apiError}
+        </p>
+      )}
+    </form>
+  );
+
+  return (
+    <Workspace
+      parameters={form}
+      status={runStatus(running ? "running" : "idle", result)}
+      staleNote={result && resultKey !== currentKey ? STALE_INPUTS_NOTE : null}
+      reference={
+        (result || referenceRun.reference) && (
+          <ReferenceRunPanel run={referenceRun} current={result} modelIds={MODELS} />
+        )
+      }
+      visualisation={result && <IntegratorOrbitsCharts result={result} />}
+      results={result && <IntegratorOrbitsSummary result={result} />}
+      assumptions={result && <IntegratorOrbitsAssumptions result={result} />}
+      validation={result && <IntegratorOrbitsValidation result={result} />}
+      placeholders={{
+        visualisation:
+          "Pick a preset, choose the methods and how many steps per orbit, then run. The energy, " +
+          "angular-momentum and phase errors against orbit number, and the last orbit against " +
+          "the exact ellipse, appear here.",
+        results: "Fitted growth of each method's error, and any run that stopped early.",
+        assumptions: "The study's assumptions are listed with every run.",
+        validation:
+          "Each run checks the exact reference, the rounding of L and Euler's first step.",
+      }}
+    />
+  );
+}
