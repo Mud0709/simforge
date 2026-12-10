@@ -69,5 +69,8 @@ does not count toward the run caps): slice 1 reviewer and whole-step reviewer (O
 worth-doing fixes applied, latest `main` merged, `scripts/check.sh --e2e` green (backend, then
 frontend and Playwright after one test fix), PR opened from this branch (never merged here).
 Next tick: the PR is the step's own unmerged PR (skill step 2.5). After it merges: the 4.4
-learning-log `DRAFT`, then roadmap 4.5 (4b, kinetic-theory gas), starting with its plan.
+learning-log `DRAFT` only. Roadmap 4.5 (4b, kinetic-theory gas) is **not the autopilot's**: its plan
+was reviewed on `docs/phase4-5-plan` and the author asked (2026-12-10) for a project thread to build it
+on `feature/phase4-5-kinetic-gas` with every recommended fork; the autopilot does not plan or build
+4.5 and touches neither branch. After the 4.4 learning-log draft, it waits (no new step) until 4.5 merges.
 Subagents for 4.4: 3 plan reviewers, 4 test writers, 1 builder, 1 security reviewer, 2 reviewers.
