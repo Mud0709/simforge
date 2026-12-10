@@ -12,6 +12,7 @@ pass/fail; G5 and G6 are statistical tests at stated false-alarm rates with fixe
 from __future__ import annotations
 
 import math
+import time
 from dataclasses import dataclass, field
 from typing import Any
 
@@ -153,6 +154,7 @@ class GasComputation:
     disc_species: list[int]
     checks: list[ValidationCheck] = field(default_factory=list)
     notes: list[str] = field(default_factory=list)
+    elapsed_ms: float = 0.0
 
 
 def starting_state(
@@ -205,6 +207,7 @@ def run(request: GasRequest) -> GasComputation:
             f"{WORK_LIMIT_GAS // request.n:,} or use fewer discs"
         ) from err
 
+    started = time.perf_counter()
     n, rad = request.n, request.radius
     lx, ly = request.box_width, request.box_height
     n_species = len(request.species)
@@ -359,7 +362,36 @@ def run(request: GasRequest) -> GasComputation:
     )
     comp.checks = _checks(comp, engine, masses, rad, lx, ly)
     comp.notes = _notes(comp)
+    comp.elapsed_ms = (time.perf_counter() - started) * 1000.0
     return comp
+
+
+def summary(comp: GasComputation) -> dict[str, Any]:
+    """The stored summary (plan D7): counts, flags and the headline values."""
+    return {
+        "n": comp.n,
+        "eta": comp.eta,
+        "events": comp.events,
+        "pair_events": comp.pair_events,
+        "simultaneous_events": comp.simultaneous_events,
+        "equilibrated": comp.equilibrated,
+        "t_end": comp.t_end,
+        "ke0": comp.ke0,
+        "ke_end": comp.ke_end,
+        "temperature": comp.temperature,
+        "z": comp.z,
+        "z_se": comp.z_se,
+        "pair_collisions_per_disc": comp.pair_collisions_per_disc,
+        "species": {
+            str(k): {
+                "temperature": s.temperature,
+                "ks_statistic": s.ks_statistic,
+                "ks_pvalue": s.ks_pvalue,
+                "samples": len(s.speed_samples),
+            }
+            for k, s in enumerate(comp.species)
+        },
+    }
 
 
 def _ks(samples: list[float], mass: float, energy: float, n: int) -> tuple[float, float]:

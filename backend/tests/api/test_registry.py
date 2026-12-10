@@ -348,6 +348,21 @@ CASES: list[tuple[str, str, dict[str, Any], bytes | None]] = [
         },
         None,
     ),
+    (  # roadmap 4.5: a small two-species gas of hard discs, seeded
+        "physics.kinetic.gas",
+        "/api/v1/physics/kinetic/gas/simulate",
+        {
+            "species": [{"count": 6, "mass": 6.6e-26}, {"count": 6, "mass": 1.3e-26}],
+            "radius": 2.0e-10,
+            "box_width": 4.4e-9,
+            "box_height": 4.2e-9,
+            "temperature": 250.0,
+            "start": "equal_speeds",
+            "seed": 7,
+            "max_events": 10_000,
+        },
+        None,
+    ),
 ]
 
 

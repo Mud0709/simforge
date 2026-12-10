@@ -3347,6 +3347,452 @@
         "title": "Frames",
         "type": "object"
       },
+      "GasBlocks": {
+        "additionalProperties": false,
+        "properties": {
+          "t_end": {
+            "description": "s",
+            "items": {
+              "type": "number"
+            },
+            "title": "T End",
+            "type": "array"
+          },
+          "t_start": {
+            "description": "s",
+            "items": {
+              "type": "number"
+            },
+            "title": "T Start",
+            "type": "array"
+          },
+          "temperature": {
+            "description": "K, one list per species",
+            "items": {
+              "items": {
+                "type": "number"
+              },
+              "type": "array"
+            },
+            "title": "Temperature",
+            "type": "array"
+          },
+          "z": {
+            "items": {
+              "type": "number"
+            },
+            "title": "Z",
+            "type": "array"
+          }
+        },
+        "required": [
+          "t_start",
+          "t_end",
+          "z",
+          "temperature"
+        ],
+        "title": "GasBlocks",
+        "type": "object"
+      },
+      "GasFrames": {
+        "additionalProperties": false,
+        "properties": {
+          "species": {
+            "description": "Species index of each disc",
+            "items": {
+              "type": "integer"
+            },
+            "title": "Species",
+            "type": "array"
+          },
+          "t": {
+            "description": "s",
+            "items": {
+              "type": "number"
+            },
+            "title": "T",
+            "type": "array"
+          },
+          "x": {
+            "description": "m, one list per frame",
+            "items": {
+              "items": {
+                "type": "number"
+              },
+              "type": "array"
+            },
+            "title": "X",
+            "type": "array"
+          },
+          "y": {
+            "description": "m, one list per frame",
+            "items": {
+              "items": {
+                "type": "number"
+              },
+              "type": "array"
+            },
+            "title": "Y",
+            "type": "array"
+          }
+        },
+        "required": [
+          "t",
+          "x",
+          "y",
+          "species"
+        ],
+        "title": "GasFrames",
+        "type": "object"
+      },
+      "GasRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "box_height": {
+            "default": 2.1432e-08,
+            "description": "L_y in m.",
+            "maximum": 1e-05,
+            "minimum": 1e-10,
+            "title": "Box Height",
+            "type": "number"
+          },
+          "box_width": {
+            "default": 2.1432e-08,
+            "description": "L_x in m.",
+            "maximum": 1e-05,
+            "minimum": 1e-10,
+            "title": "Box Width",
+            "type": "number"
+          },
+          "max_events": {
+            "default": 150000,
+            "description": "Events in the run.",
+            "maximum": 500000.0,
+            "minimum": 10000.0,
+            "title": "Max Events",
+            "type": "integer"
+          },
+          "radius": {
+            "default": 1.88e-10,
+            "description": "Radius R of every disc, in m.",
+            "maximum": 1e-08,
+            "minimum": 1e-11,
+            "title": "Radius",
+            "type": "number"
+          },
+          "save_experiment": {
+            "default": true,
+            "title": "Save Experiment",
+            "type": "boolean"
+          },
+          "seed": {
+            "default": 1,
+            "description": "Random seed.",
+            "maximum": 4294967295.0,
+            "minimum": 0.0,
+            "title": "Seed",
+            "type": "integer"
+          },
+          "species": {
+            "description": "One or two species; 2-200 discs in all.",
+            "items": {
+              "$ref": "#/components/schemas/GasSpecies"
+            },
+            "maxItems": 2,
+            "minItems": 1,
+            "title": "Species",
+            "type": "array"
+          },
+          "start": {
+            "default": "maxwell_boltzmann",
+            "enum": [
+              "equal_speeds",
+              "maxwell_boltzmann"
+            ],
+            "title": "Start",
+            "type": "string"
+          },
+          "temperature": {
+            "default": 300.0,
+            "description": "Starting temperature T\u2080 in K: KE\u2080 = N k_B T\u2080.",
+            "maximum": 100000.0,
+            "minimum": 1.0,
+            "title": "Temperature",
+            "type": "number"
+          }
+        },
+        "title": "GasRequest",
+        "type": "object"
+      },
+      "GasResponse": {
+        "additionalProperties": false,
+        "properties": {
+          "area": {
+            "description": "A\u2032 in m\u00b2",
+            "title": "Area",
+            "type": "number"
+          },
+          "assumptions": {
+            "items": {
+              "$ref": "#/components/schemas/Assumption"
+            },
+            "title": "Assumptions",
+            "type": "array"
+          },
+          "blocks": {
+            "$ref": "#/components/schemas/GasBlocks"
+          },
+          "box_height": {
+            "title": "Box Height",
+            "type": "number"
+          },
+          "box_width": {
+            "title": "Box Width",
+            "type": "number"
+          },
+          "checks": {
+            "items": {
+              "$ref": "#/components/schemas/ValidationCheck"
+            },
+            "title": "Checks",
+            "type": "array"
+          },
+          "equilibrated": {
+            "title": "Equilibrated",
+            "type": "boolean"
+          },
+          "eta": {
+            "description": "\u03b7\u2032 = N \u03c0 R\u00b2/A\u2032",
+            "title": "Eta",
+            "type": "number"
+          },
+          "events": {
+            "title": "Events",
+            "type": "integer"
+          },
+          "frames": {
+            "$ref": "#/components/schemas/GasFrames"
+          },
+          "frames_skip_collisions": {
+            "default": true,
+            "title": "Frames Skip Collisions",
+            "type": "boolean"
+          },
+          "histograms": {
+            "items": {
+              "$ref": "#/components/schemas/SpeedHistogram"
+            },
+            "title": "Histograms",
+            "type": "array"
+          },
+          "ke0": {
+            "description": "J",
+            "title": "Ke0",
+            "type": "number"
+          },
+          "ke_end": {
+            "description": "J",
+            "title": "Ke End",
+            "type": "number"
+          },
+          "max_events": {
+            "title": "Max Events",
+            "type": "integer"
+          },
+          "metadata": {
+            "$ref": "#/components/schemas/RunMetadata"
+          },
+          "model": {
+            "$ref": "#/components/schemas/ModelInfo"
+          },
+          "n": {
+            "title": "N",
+            "type": "integer"
+          },
+          "notes": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Notes",
+            "type": "array"
+          },
+          "pair_collisions_per_disc": {
+            "title": "Pair Collisions Per Disc",
+            "type": "number"
+          },
+          "pair_events": {
+            "title": "Pair Events",
+            "type": "integer"
+          },
+          "perimeter": {
+            "description": "perimeter\u2032 in m",
+            "title": "Perimeter",
+            "type": "number"
+          },
+          "radius": {
+            "title": "Radius",
+            "type": "number"
+          },
+          "seed": {
+            "title": "Seed",
+            "type": "integer"
+          },
+          "simultaneous_events": {
+            "title": "Simultaneous Events",
+            "type": "integer"
+          },
+          "species": {
+            "items": {
+              "$ref": "#/components/schemas/GasSpecies"
+            },
+            "title": "Species",
+            "type": "array"
+          },
+          "species_results": {
+            "items": {
+              "$ref": "#/components/schemas/SpeciesOut"
+            },
+            "title": "Species Results",
+            "type": "array"
+          },
+          "start": {
+            "enum": [
+              "equal_speeds",
+              "maxwell_boltzmann"
+            ],
+            "title": "Start",
+            "type": "string"
+          },
+          "t_end": {
+            "description": "s",
+            "title": "T End",
+            "type": "number"
+          },
+          "t_equilibrated": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "s; null if never",
+            "title": "T Equilibrated"
+          },
+          "temperature": {
+            "title": "Temperature",
+            "type": "number"
+          },
+          "temperature_measured": {
+            "description": "T = KE\u2080/(N k_B), K",
+            "title": "Temperature Measured",
+            "type": "number"
+          },
+          "units": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "title": "Units",
+            "type": "object"
+          },
+          "z": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Z"
+          },
+          "z_henderson": {
+            "title": "Z Henderson",
+            "type": "number"
+          },
+          "z_se": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Z Se"
+          },
+          "z_virial": {
+            "title": "Z Virial",
+            "type": "number"
+          }
+        },
+        "required": [
+          "model",
+          "species",
+          "radius",
+          "box_width",
+          "box_height",
+          "temperature",
+          "start",
+          "seed",
+          "max_events",
+          "units",
+          "assumptions",
+          "n",
+          "eta",
+          "area",
+          "perimeter",
+          "ke0",
+          "ke_end",
+          "temperature_measured",
+          "events",
+          "pair_events",
+          "simultaneous_events",
+          "t_end",
+          "equilibrated",
+          "t_equilibrated",
+          "pair_collisions_per_disc",
+          "z",
+          "z_se",
+          "z_virial",
+          "z_henderson",
+          "blocks",
+          "species_results",
+          "histograms",
+          "frames",
+          "checks",
+          "notes",
+          "metadata"
+        ],
+        "title": "GasResponse",
+        "type": "object"
+      },
+      "GasSpecies": {
+        "additionalProperties": false,
+        "properties": {
+          "count": {
+            "description": "Number of discs n_s.",
+            "maximum": 200.0,
+            "minimum": 1.0,
+            "title": "Count",
+            "type": "integer"
+          },
+          "mass": {
+            "description": "Mass of one disc m, in kg.",
+            "maximum": 1e-20,
+            "minimum": 1e-27,
+            "title": "Mass",
+            "type": "number"
+          }
+        },
+        "required": [
+          "count",
+          "mass"
+        ],
+        "title": "GasSpecies",
+        "type": "object"
+      },
       "HTTPValidationError": {
         "properties": {
           "detail": {
@@ -9402,6 +9848,9 @@
               },
               {
                 "$ref": "#/components/schemas/FoundationsKinematicsResponse"
+              },
+              {
+                "$ref": "#/components/schemas/GasResponse"
               }
             ],
             "title": "Response"
@@ -11405,6 +11854,113 @@
           }
         },
         "title": "SolverSettings",
+        "type": "object"
+      },
+      "SpeciesOut": {
+        "additionalProperties": false,
+        "properties": {
+          "count": {
+            "title": "Count",
+            "type": "integer"
+          },
+          "ks_pvalue": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Null with fewer than K_MIN samples",
+            "title": "Ks Pvalue"
+          },
+          "ks_statistic": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ks Statistic"
+          },
+          "mass": {
+            "description": "kg",
+            "title": "Mass",
+            "type": "number"
+          },
+          "speed_samples": {
+            "description": "Spaced single-disc samples in the test",
+            "title": "Speed Samples",
+            "type": "integer"
+          },
+          "temperature": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "K; time-averaged KE_s/(n_s k_B); null if not equilibrated",
+            "title": "Temperature"
+          }
+        },
+        "required": [
+          "mass",
+          "count",
+          "temperature",
+          "speed_samples",
+          "ks_statistic",
+          "ks_pvalue"
+        ],
+        "title": "SpeciesOut",
+        "type": "object"
+      },
+      "SpeedHistogram": {
+        "additionalProperties": false,
+        "description": "Per species: 40 bins of all N speeds at each snapshot, with both laws on the bin\ncentres scaled to counts.",
+        "properties": {
+          "counts": {
+            "items": {
+              "type": "integer"
+            },
+            "title": "Counts",
+            "type": "array"
+          },
+          "edges": {
+            "description": "m/s",
+            "items": {
+              "type": "number"
+            },
+            "title": "Edges",
+            "type": "array"
+          },
+          "finite_n": {
+            "items": {
+              "type": "number"
+            },
+            "title": "Finite N",
+            "type": "array"
+          },
+          "maxwell_boltzmann": {
+            "items": {
+              "type": "number"
+            },
+            "title": "Maxwell Boltzmann",
+            "type": "array"
+          }
+        },
+        "required": [
+          "edges",
+          "counts",
+          "finite_n",
+          "maxwell_boltzmann"
+        ],
+        "title": "SpeedHistogram",
         "type": "object"
       },
       "SpringSHM": {
@@ -14171,6 +14727,94 @@
           }
         },
         "summary": "Simulate Collisions Line",
+        "tags": [
+          "physics"
+        ]
+      }
+    },
+    "/api/v1/physics/kinetic/gas/info": {
+      "get": {
+        "operationId": "kinetic_gas_info_api_v1_physics_kinetic_gas_info_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ModelInfo"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Kinetic Gas Info",
+        "tags": [
+          "physics"
+        ]
+      }
+    },
+    "/api/v1/physics/kinetic/gas/presets": {
+      "get": {
+        "operationId": "kinetic_gas_presets_api_v1_physics_kinetic_gas_presets_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "additionalProperties": true,
+                    "type": "object"
+                  },
+                  "title": "Response Kinetic Gas Presets Api V1 Physics Kinetic Gas Presets Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Kinetic Gas Presets",
+        "tags": [
+          "physics"
+        ]
+      }
+    },
+    "/api/v1/physics/kinetic/gas/simulate": {
+      "post": {
+        "operationId": "simulate_kinetic_gas_api_v1_physics_kinetic_gas_simulate_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/GasRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GasResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Simulate Kinetic Gas",
         "tags": [
           "physics"
         ]

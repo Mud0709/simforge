@@ -24,6 +24,7 @@ from simforge.api.routes.foundations_physics import GRAVITY as FOUNDATIONS_GRAVI
 from simforge.api.routes.foundations_physics import KINEMATICS as FOUNDATIONS_KINEMATICS
 from simforge.api.routes.foundations_physics import SHM as FOUNDATIONS_SHM
 from simforge.api.routes.foundations_quant import DESCRIPTIVE
+from simforge.api.routes.kinetic import GAS
 from simforge.api.routes.orbits import TWO_BODY
 from simforge.api.routes.oscillator import (
     OSCILLATOR,
@@ -67,6 +68,7 @@ ENTRIES: tuple[ModelEntry[Any, Any, Any], ...] = (
     FOUNDATIONS_GRAVITY,
     FOUNDATIONS_SHM,
     FOUNDATIONS_KINEMATICS,
+    GAS,
 )
 
 _BY_ID = {entry.info.id: entry for entry in ENTRIES}
