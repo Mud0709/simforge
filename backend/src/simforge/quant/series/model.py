@@ -73,8 +73,8 @@ ASSUMPTIONS: list[Assumption] = [
     Assumption(
         id="bands",
         statement="The ±1.96/√n band is approximate and assumes white noise (independent "
-        "values); Bartlett's band assumes the autocorrelations beyond each lag are zero. About "
-        "1 lag in 20 crosses a 95 % band by chance alone.",
+        "values); Bartlett's band at lag k assumes the autocorrelations from lag k on are "
+        "zero. About 1 lag in 20 crosses a 95 % band by chance alone.",
     ),
     Assumption(
         id="tests",
@@ -218,6 +218,7 @@ def _stationarity(y: FloatArray, request: SeriesRequest) -> tuple[Stationarity, 
                 statistic=a.statistic,
                 p_value=a.p_value,
                 p_below=a.p_below,
+                p_above=a.p_above,
                 lags=a.lags,
                 maxlag=a.maxlag,
                 critical=a.critical,

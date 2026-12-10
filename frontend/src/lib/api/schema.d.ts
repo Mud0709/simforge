@@ -1409,6 +1409,11 @@ export interface components {
       /** Note */
       note: string | null;
       /**
+       * P Above
+       * @description Set (0.99) when the approximation gives exactly 1 (a statistic above its table); p_value is then null.
+       */
+      p_above?: number | null;
+      /**
        * P Below
        * @description Set (0.001) when the statistic is beyond MacKinnon's table and its approximation gives exactly 0; p_value is then null.
        */

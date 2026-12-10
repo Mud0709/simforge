@@ -1,7 +1,7 @@
 import { expect, test } from "@playwright/test";
 
-// 30 values given newest first (the date column puts them in order): 0.5t plus a repeating
-// pattern (7t mod 11), so the series is analysed in date order, not file order.
+// 30 values given newest first, so the date column has to put them in order (the order itself
+// is checked in backend/tests/quant/series/test_model.py): 0.5t plus a repeating pattern.
 const rows = Array.from({ length: 30 }, (_, t) => {
   const day = String(t + 1).padStart(2, "0");
   return `2024-01-${day},${((7 * t) % 11) + 0.5 * t}`;

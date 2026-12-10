@@ -83,7 +83,7 @@ is in `CLAUDE.md`).
 - 170-175: Phase 7: Integration and visual polish ⏳
 - 176-210: Track A: IB Foundations (ADDITIVE) ⏳
 
-## `SCIENTIFIC_VALIDATION.md` (4154 lines)
+## `SCIENTIFIC_VALIDATION.md` (4155 lines)
 - 6-29: Principles
 - 30-198: `physics.projectile` v1.1.0: projectile motion with linear drag
   - 35-46: Model
@@ -320,25 +320,25 @@ is in `CLAUDE.md`).
   - 3778-3790: What is tested (`backend/tests/quant/stats/test_ols_coverage.py`, `tests/api/test_quant_ols_api.py`)
   - 3791-3796: Per-run checks
   - 3797-3800: Measured cost (2026-12-10, cloud CPU)
-- 3801-3876: `quant.series.analyse` v1.0.0: time-series analysis (roadmap 5.5)
+- 3801-3877: `quant.series.analyse` v1.0.0: time-series analysis (roadmap 5.5)
   - 3803-3831: What it computes, and what it does not
-  - 3832-3866: What is tested (`backend/tests/quant/series/`, `tests/api/test_quant_series_api.py`)
-  - 3867-3872: Per-run checks
-  - 3873-3876: Measured cost (2026-12-10, cloud CPU)
-- 3877-3935: `quant.foundations.descriptive` v1.0.0: describing data the IB way (IB Foundations Q1)
-  - 3884-3905: What it computes, and how each number is obtained
-  - 3906-3927: Proved, tested
-  - 3928-3935: Limitations
-- 3936-4029: Reproducibility and replay (run record v2, roadmap 1.4)
-  - 3965-4009: Declared tolerances (used only when the digests are unavailable or differ)
-  - 4010-4021: Tests
-  - 4022-4029: Known limitations
-- 4030-4154: Comparison and export (roadmap 1.6)
-  - 4039-4073: Recomputed series: the digest says whether they are exact
-  - 4074-4102: CSV: what is written is the number that was computed
-  - 4103-4110: JSON export
-  - 4111-4144: The comparison: differences, not verdicts
-  - 4145-4154: Limitations
+  - 3832-3867: What is tested (`backend/tests/quant/series/`, `tests/api/test_quant_series_api.py`)
+  - 3868-3873: Per-run checks
+  - 3874-3877: Measured cost (2026-12-10, cloud CPU)
+- 3878-3936: `quant.foundations.descriptive` v1.0.0: describing data the IB way (IB Foundations Q1)
+  - 3885-3906: What it computes, and how each number is obtained
+  - 3907-3928: Proved, tested
+  - 3929-3936: Limitations
+- 3937-4030: Reproducibility and replay (run record v2, roadmap 1.4)
+  - 3966-4010: Declared tolerances (used only when the digests are unavailable or differ)
+  - 4011-4022: Tests
+  - 4023-4030: Known limitations
+- 4031-4155: Comparison and export (roadmap 1.6)
+  - 4040-4074: Recomputed series: the digest says whether they are exact
+  - 4075-4103: CSV: what is written is the number that was computed
+  - 4104-4111: JSON export
+  - 4112-4145: The comparison: differences, not verdicts
+  - 4146-4155: Limitations
 
 ## `docs/ECONOMY_LEARNING_GUIDE.md` (2149 lines)
 - 17-56: How to use this guide

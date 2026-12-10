@@ -157,6 +157,11 @@ class AdfOut(StrictModel):
         description="Set (0.001) when the statistic is beyond MacKinnon's table and its "
         "approximation gives exactly 0; p_value is then null.",
     )
+    p_above: float | None = Field(
+        default=None,
+        description="Set (0.99) when the approximation gives exactly 1 (a statistic above its "
+        "table); p_value is then null.",
+    )
     lags: int | None
     maxlag: int
     critical: dict[str, float]

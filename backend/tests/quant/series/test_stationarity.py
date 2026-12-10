@@ -143,6 +143,13 @@ def test_adf_p_beyond_mackinnon_is_a_bound() -> None:
     assert a.statistic is not None
     assert a.statistic < -19
     assert (a.p_value, a.p_below) == (None, 0.001)
+    # An explosive series: the statistic is far above the table, where statsmodels returns 1.
+    grow = np.exp(0.05 * np.arange(200)) + np.random.default_rng(3).standard_normal(200)
+    b = adf(grow, "c")
+    assert b.statistic is not None
+    assert b.statistic > 3
+    assert (b.p_value, b.p_above) == (None, 0.99)
+    assert joint_reading(b, Kpss(1.0, None, "below", 5, {}, None)) == "unit_root"
 
 
 @pytest.mark.parametrize(

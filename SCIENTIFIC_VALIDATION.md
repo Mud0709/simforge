@@ -3818,7 +3818,7 @@ a transform for you, and it does not forecast (roadmap 5.6).
 | Bands | ±1.96/√n (white noise); Bartlett 1.96·√((1 + 2Σ_{j<k} rⱼ²)/n) | Approximate |
 | PACF | Durbin-Levinson on r; stops (null) where the denominator is ≤ 0 | Computed |
 | Ljung-Box | Q = n(n + 2)Σ_{k≤h} rₖ²/(n − k), χ² on h df; h = 10, or 2m with period m, capped at ⌊n/5⌋ and 200 | Asymptotic |
-| ADF | statsmodels `adfuller`, AIC lag search up to min(⌈12(n/100)^¼⌉, 24, ⌊n/2⌋ − 1 − n_trend); MacKinnon p-value, shown as "< 0.001" where the approximation returns exactly 0 (a statistic beyond its table) | Asymptotic |
+| ADF | statsmodels `adfuller`, AIC lag search up to min(⌈12(n/100)^¼⌉, 24, ⌊n/2⌋ − 1 − n_trend); MacKinnon p-value, shown as "< 0.001" or "> 0.99" where the approximation returns exactly 0 or 1 (a statistic beyond its table) | Asymptotic |
 | KPSS | statsmodels `kpss`, automatic bandwidth; p interpolated in the 0.01-0.10 table, outside it a bound | Asymptotic |
 | Joint reading | At 5 % from the two p-values (or KPSS's bound): stationary, unit root, conflicting, inconclusive | Stated rule |
 | STL | statsmodels `STL`, additive, seasonal window 7, statsmodels' trend and low-pass windows, smoothers evaluated every ⌈window/10⌉ points; period 2 to min(1,000, ⌊n/2⌋) | Computed |
@@ -3861,7 +3861,8 @@ Measured (2026-12-10, seeds as in the tests):
 | ADF / KPSS | AR(1) φ = 0.5, n = 2,000 | 100 % / 5.5 % |
 | ADF / KPSS | random walk, n = 2,000 | 4 % / 97 % |
 
-The AIC rows are observed (1,000 replications), not tested; they are why the tests need 50
+At n = 20 the AIC-selected ADF rejected 23.9 % and at n = 30 11.9 % (`c`, measured at plan
+review, `docs/plans/ROADMAP_5_5_PLAN.md`). The AIC rows are observed (1,000 replications), not tested; they are why the tests need 50
 values and why a note gives the size from 50 to 99.
 
 ### Per-run checks

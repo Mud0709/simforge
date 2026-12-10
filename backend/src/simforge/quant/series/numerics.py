@@ -53,4 +53,6 @@ def is_constant(x: FloatArray, floor: float | None = None) -> bool:
     d = centred(x * scale)
     sd = math.sqrt(math.fsum((d * d).tolist()) / max(len(x) - 1, 1)) / scale
     ref = float(np.max(np.abs(x))) if floor is None else floor
+    if not math.isfinite(ref):  # levels spanning beyond the float range plainly vary
+        return False
     return sd <= 8.0 * EPS * ref

@@ -1446,8 +1446,8 @@ unit root, with a break, or with a trend that `c` leaves out. Neither test prove
 
 **Honest limits.** KPSS's p-value comes from a short table (0.01 to 0.10); outside it the page
 shows a bound ("< 0.01" or "> 0.10"). ADF's p-value comes from MacKinnon's approximation, which
-returns exactly 0 for a statistic beyond its table; the page shows "< 0.001" instead of a 0 that
-would look exact. Below 50 values the tests are not run: with an AIC lag
+returns exactly 0 or 1 for a statistic beyond either end of its table; the page shows "< 0.001"
+or "> 0.99" instead of a 0 or a 1 that would look exact. Below 50 values the tests are not run: with an AIC lag
 search ADF rejects a true unit root 24 % of the time at n = 20 (measured), so the table would
 often say "stationary" for a random walk. From 50 to 99 a note gives the measured size.
 
@@ -1485,7 +1485,7 @@ as a mismatch rather than passing silently.
 | Returns, rolling SD | Exact fractions and 60-digit logs; `statistics.stdev` per window | Tested (independent reference) |
 | ADF at lag 0 | Equals the slope's t from our own OLS (5.4) | Tested (independent method) |
 | Test size | ADF (lag 0), KPSS (c, ct), Ljung-Box inside the binomial 99.9 % band around 5 % | Tested (statistical, seeded) |
-| Test power | ADF rejects 100 % on an AR(1), KPSS 97 % on a random walk (n = 2,000) | Tested (statistical, seeded) |
+| Test power | Tested: ADF rejects ≥ 95 % on an AR(1) and KPSS ≥ 90 % on a random walk (n = 2,000); measured 100 % and 97 % | Tested (statistical, seeded) |
 | STL | A line plus a centred season recovered within 10⁻¹¹; parts add up on every run | Tested; checked per run |
 | Saved runs hold no names or values | A test reads the database row after a save | Tested |
 

@@ -170,8 +170,8 @@ function Autocorrelation({ result }: { result: SeriesResponse }) {
       <BarsChart title="PACF" values={a.pacf} band={a.white_noise_band} />
       <p className="note">
         Bands are approximate 95% bands: ±1.96/√n = ±{num(a.white_noise_band)} if the values were
-        independent; Bartlett&apos;s band if the autocorrelations beyond each lag were zero. About 1
-        lag in 20 crosses a 95% band by chance alone.
+        independent; Bartlett&apos;s band at lag k if the autocorrelations from lag k on were zero.
+        About 1 lag in 20 crosses a 95% band by chance alone.
       </p>
       <p data-testid="ljung-box">
         Ljung-Box over {lb.h} lags: Q = {num(lb.statistic)} on {lb.df} degrees of freedom, p ={" "}
@@ -222,7 +222,13 @@ function Stationarity({ result }: { result: SeriesResponse }) {
             <th scope="row">ADF</th>
             <td>has a unit root</td>
             <td>{num(adf?.statistic)}</td>
-            <td>{adf?.p_below ? `< ${adf.p_below}` : num(adf?.p_value)}</td>
+            <td>
+              {adf?.p_below
+                ? `< ${adf.p_below}`
+                : adf?.p_above
+                  ? `> ${adf.p_above}`
+                  : num(adf?.p_value)}
+            </td>
             <td>
               {adf?.note ?? `${adf?.lags ?? "—"} lags chosen by AIC (at most ${adf?.maxlag})`}
             </td>

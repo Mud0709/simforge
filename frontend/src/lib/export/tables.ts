@@ -1198,6 +1198,9 @@ export function seriesTables(r: SeriesResponse): Table[] {
   const kpss = r.stationarity.kpss;
   const tests: [string, Cell][] = [
     ["n", r.summary.n],
+    // The rolling_sd column is annualised (× √annualise) when annualise is set.
+    ["window", r.summary.window],
+    ["annualise", r.summary.annualise],
     ["mean", r.summary.mean],
     ["sd", r.summary.sd],
     ["ljung_box_h", r.ljung_box.h],
@@ -1209,6 +1212,7 @@ export function seriesTables(r: SeriesResponse): Table[] {
     ["adf_statistic", adf?.statistic ?? null],
     ["adf_p", adf?.p_value ?? null],
     ["adf_p_below", adf?.p_below ?? null],
+    ["adf_p_above", adf?.p_above ?? null],
     ["adf_lags", adf?.lags ?? null],
     ["kpss_statistic", kpss?.statistic ?? null],
     ["kpss_p", kpss?.p_value ?? null],
