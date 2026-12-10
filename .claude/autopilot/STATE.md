@@ -5,9 +5,10 @@ edit it too: set `stop:` to `none` to clear a stop, or add a line starting `Answ
 item in "Open decisions" of `docs/HANDOFF.md`. On/off is not here: it is the scheduled task's
 enabled flag only (skill step 6).
 
-stop: none (the other values, set by a tick: `blocked`, `waiting-review`). The 4.3 stop cleared
-  on 2026-12-05 when the author merged PR #47; a project thread drafted the 4.3 learning-log entry
-  (PR #47) on this branch the same day, so the next unit is the 4.4 plan.
+stop: waiting-review (set 2026-12-10 by a project thread; the other values: `none`, `blocked`).
+  A project thread is building Phase 5 step by step on its own branches, so a tick does no
+  Phase 5 work while this stop stands. It clears only when the author sets `stop: none` here;
+  a merged Phase 5 PR or a change to "Open decisions" is not an answer to this stop.
 scheduled task: SimForge autopilot (fresh session), id trig_01LWbTdfvYfXswNkcewkKTUU (a fresh
   session per run, repository attached, auto-fix off, model per the `CLAUDE.md` table; three times a day at
   02:59, 10:59 and 18:59 UTC, `59 2,10,18 * * *`, since 2026-11-22; was twice a day from 2026-11-03). The old task
@@ -16,8 +17,8 @@ work limit from: 47901c6
 ladder rung: none (the retry ladder by model, skill step 4)
 failures: none
 branch: see the `Working branch:` line of `docs/HANDOFF.md` on `origin/main`.
-Authorised phase: Phase 4 (Physics Lab, collisions and orbits), by the author on
-2026-12-04, starting from the 4.3 build once the 4.3 plan merges (was Phase 2 from 2026-10-24). Plans: checked by fresh reviewers as `CLAUDE.md` says, must-fix findings only
+Authorised phase: Phase 5 (Quant Research Lab, data, statistics and forecasting), by the
+author on 2026-12-10 (was Phase 4 from 2026-12-04, complete with PR #55). Plans: checked by fresh reviewers as `CLAUDE.md` says, must-fix findings only
 (since 2026-11-07; before, the autopilot accepted its own defaults).
 
 ## Budget (the author may edit these numbers)
