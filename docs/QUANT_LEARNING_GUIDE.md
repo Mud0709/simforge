@@ -511,7 +511,7 @@ It does **not** show the data are accurate. A file of invented numbers hashes pe
 A profile depends on more than the file: the delimiter, the markers and the overrides change
 the result. So the run's identity (`input_hash`) covers all of them:
 
-<!-- src: backend/src/simforge/api/routes/quant.py:24-30 -->
+<!-- src: backend/src/simforge/api/routes/quant.py:21-27 -->
 ```python
 def _profile_inputs(_: ProfileRequest, result: profiling.ProfileComputation) -> dict[str, Any]:
     # Identity of the computation: the file's bytes (by hash and size) and every option.

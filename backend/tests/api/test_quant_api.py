@@ -76,6 +76,35 @@ def test_a_column_a_rounding_step_wide_is_profiled(client: TestClient) -> None:
     assert r.status_code == 200, r.text
 
 
+def _replay(client: TestClient, run_id: str, data: bytes | None = None) -> dict[str, Any]:
+    body: dict[str, Any] = {"save_experiment": False}
+    if data is not None:
+        body["dataset"] = {"content_base64": base64.b64encode(data).decode()}
+    r = client.post(f"/api/v1/experiments/{run_id}/replay", json=body)
+    assert r.status_code == 200, r.text
+    result: dict[str, Any] = r.json()
+    return result
+
+
+def test_an_upload_of_a_samples_bytes_is_that_sample_and_replays_identically(
+    client: TestClient,
+) -> None:
+    # The identity is the bytes, so the provenance label must not depend on the route: before
+    # 2026-12-10 this upload was labelled "upload", replayed (without a file) as the sample,
+    # and the verdict was "differs" on `source` and `sample_id` alone.
+    r = client.post(URL, json=upload(sample_bytes("messy_survey"), save_experiment=True)).json()
+    assert r["dataset"]["source"] == "sample"
+    assert r["dataset"]["sample_id"] == "messy_survey"
+    assert _replay(client, r["metadata"]["run_id"])["verdict"] == "identical"
+
+
+def test_a_sample_run_replayed_with_its_file_supplied_is_identical(client: TestClient) -> None:
+    body = {"source": {"kind": "sample", "sample_id": "lab_measurements"}, "save_experiment": True}
+    run_id = client.post(URL, json=body).json()["metadata"]["run_id"]
+    replay = _replay(client, run_id, sample_bytes("lab_measurements"))
+    assert replay["verdict"] == "identical"
+
+
 def test_every_setting_is_part_of_the_identity(client: TestClient) -> None:
     def key(data: bytes = CSV, **options: Any) -> str:
         r = client.post(URL, json=upload(data, options=options))

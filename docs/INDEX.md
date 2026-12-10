@@ -16,10 +16,10 @@ is in `CLAUDE.md`).
 - 323-333: 6. Pausing and resuming
 - 334-343: 7. Reply at the end of a tick
 
-## `ARCHITECTURE.md` (981 lines)
+## `ARCHITECTURE.md` (987 lines)
 - 7-19: System overview
 - 20-124: Repository layout
-- 125-900: Key decisions
+- 125-906: Key decisions
   - 127-132: 1. Modular monolith, not microservices
   - 133-142: 2. The scientific core is pure and framework-free
   - 143-162: 3. Validation at the boundary, with stated units
@@ -32,33 +32,33 @@ is in `CLAUDE.md`).
   - 221-238: 10. One experiment-log path for every model, and a model registry
   - 239-268: 11. One scientific workspace for every lab
   - 269-285: 12. Per-run validation is data, not decoration
-  - 286-309: 13. Imported datasets live for one request; their identity is a hash
-  - 310-319: 14. Request bodies are capped before they are read
-  - 320-329: 15. Replay compares answers, not just questions
-  - 330-345: 16. The experiment log is generic (roadmap 1.5)
-  - 346-412: 17. Comparison and export (roadmap 1.6)
-  - 413-443: 18. Quadratic drag is a new model, not an option (roadmap 2.1)
-  - 444-478: 19. The quadratic-drag angle sweep is a new model built from 2.1 runs (roadmap 2.2)
-  - 479-498: 20. The oscillator is a pure exact solution plus a checked numerical solve (roadmap 2.3)
-  - 499-520: 21. The methods workbench is a model-free driver, with studies per model (roadmap 2.4)
-  - 521-548: 22. A resonance sweep is a new model built from 2.3 runs, on a shared sweep driver (roadmap 2.5)
-  - 549-575: 23. The animation plays back computed samples; the player is shared inside the Physics lab (roadmap 2.6)
-  - 576-603: 24. Shocks and equations are data in the response; deviations have their own recurrence (roadmap 3.1)
-  - 604-634: 25. AD-AS is a gap-form model with two contracting recurrences, and the shock editor is shared (roadmap 3.2)
-  - 635-669: 26. The NK model is in deviation form, refuses unstable sets exactly and has a second-order gap recurrence (roadmap 3.3)
-  - 670-696: 27. Impulse responses are a study model on the NK engine, with the shock library served as data (roadmap 3.4)
-  - 697-714: 28. Schools of thought are fixed, named parameter sets run through the 3.4 study (roadmap 3.5)
-  - 715-733: 29. Monte Carlo is a model of its own on the NK engine, with the seed as an input (roadmap 3.6)
-  - 734-748: 30. Sensitivity is a study model over the 3.4 study, on the shared sweep driver (roadmap 3.7)
-  - 749-768: 31. Collisions are event-driven, and their samples are exact (roadmap 4.1)
-  - 769-798: 32. Discs in a box: 2-D events, no position correction, a stable root (roadmap 4.2)
-  - 799-822: 33. Two-body orbits: exact from Kepler's equation, a safeguarded solver, replay within tolerance (roadmap 4.3)
-  - 823-840: 35. Long-run integrator comparison: a relative-motion study on the 2.4 driver, errors against the 4.3 exact orbit (roadmap 4.4)
-  - 841-868: 36. A kinetic-theory gas: an event-queue engine beside 4.2's, statistics with stated error rates (roadmap 4.5)
-  - 869-900: 34. IB Foundations live in their own area, on the same studio core (Track A)
-- 901-961: API endpoints
-- 962-977: Adding a new model (the intended pattern)
-- 978-981: Deliberately not included (yet)
+  - 286-315: 13. Imported datasets live for one request; their identity is a hash
+  - 316-325: 14. Request bodies are capped before they are read
+  - 326-335: 15. Replay compares answers, not just questions
+  - 336-351: 16. The experiment log is generic (roadmap 1.5)
+  - 352-418: 17. Comparison and export (roadmap 1.6)
+  - 419-449: 18. Quadratic drag is a new model, not an option (roadmap 2.1)
+  - 450-484: 19. The quadratic-drag angle sweep is a new model built from 2.1 runs (roadmap 2.2)
+  - 485-504: 20. The oscillator is a pure exact solution plus a checked numerical solve (roadmap 2.3)
+  - 505-526: 21. The methods workbench is a model-free driver, with studies per model (roadmap 2.4)
+  - 527-554: 22. A resonance sweep is a new model built from 2.3 runs, on a shared sweep driver (roadmap 2.5)
+  - 555-581: 23. The animation plays back computed samples; the player is shared inside the Physics lab (roadmap 2.6)
+  - 582-609: 24. Shocks and equations are data in the response; deviations have their own recurrence (roadmap 3.1)
+  - 610-640: 25. AD-AS is a gap-form model with two contracting recurrences, and the shock editor is shared (roadmap 3.2)
+  - 641-675: 26. The NK model is in deviation form, refuses unstable sets exactly and has a second-order gap recurrence (roadmap 3.3)
+  - 676-702: 27. Impulse responses are a study model on the NK engine, with the shock library served as data (roadmap 3.4)
+  - 703-720: 28. Schools of thought are fixed, named parameter sets run through the 3.4 study (roadmap 3.5)
+  - 721-739: 29. Monte Carlo is a model of its own on the NK engine, with the seed as an input (roadmap 3.6)
+  - 740-754: 30. Sensitivity is a study model over the 3.4 study, on the shared sweep driver (roadmap 3.7)
+  - 755-774: 31. Collisions are event-driven, and their samples are exact (roadmap 4.1)
+  - 775-804: 32. Discs in a box: 2-D events, no position correction, a stable root (roadmap 4.2)
+  - 805-828: 33. Two-body orbits: exact from Kepler's equation, a safeguarded solver, replay within tolerance (roadmap 4.3)
+  - 829-846: 35. Long-run integrator comparison: a relative-motion study on the 2.4 driver, errors against the 4.3 exact orbit (roadmap 4.4)
+  - 847-874: 36. A kinetic-theory gas: an event-queue engine beside 4.2's, statistics with stated error rates (roadmap 4.5)
+  - 875-906: 34. IB Foundations live in their own area, on the same studio core (Track A)
+- 907-967: API endpoints
+- 968-983: Adding a new model (the intended pattern)
+- 984-987: Deliberately not included (yet)
 
 ## `README.md` (338 lines)
 - 16-281: What works today
@@ -67,7 +67,7 @@ is in `CLAUDE.md`).
 - 318-330: Project layout
 - 331-338: Engineering standards
 
-## `SCIENTIFIC_VALIDATION.md` (3768 lines)
+## `SCIENTIFIC_VALIDATION.md` (3770 lines)
 - 6-29: Principles
 - 30-198: `physics.projectile` v1.1.0: projectile motion with linear drag
   - 35-46: Model
@@ -258,35 +258,35 @@ is in `CLAUDE.md`).
   - 3326-3331: Replay tolerances (`_sens_tolerances`)
   - 3332-3337: Observed (2026-12-02, one machine, defaults: half-life, demand one-off, δ = 0.1, κ over [0.01, 5], 41 points)
   - 3338-3343: Limitations
-- 3344-3403: `economy.foundations.market` v1.0.0: market equilibrium and elasticity (IB Foundations, Track A A1)
+- 3344-3404: `economy.foundations.market` v1.0.0: market equilibrium and elasticity (IB Foundations, Track A A1)
   - 3354-3358: Model
   - 3359-3366: Proved (plan, "Proofs the tests rely on")
-  - 3367-3388: Tested
-  - 3389-3394: Per-run checks
-  - 3395-3398: Replay tolerances
-  - 3399-3403: Known limitations
-- 3404-3490: `quant.dataset_profile` v1.0.0: CSV import and descriptive profile
-  - 3406-3412: What it computes, and what it does not
-  - 3413-3428: Definitions
-  - 3429-3445: Numerical-analysis issues handled
-  - 3446-3460: What is tested (`backend/tests/quant/`, `tests/api/test_quant_api.py`; 226 tests)
-  - 3461-3467: Per-run checks shown in the app
-  - 3468-3472: Observed (2026-10-16; Python 3.12.3, NumPy 2.5.4)
-  - 3473-3490: Limitations
-- 3491-3549: `quant.foundations.descriptive` v1.0.0: describing data the IB way (IB Foundations Q1)
-  - 3498-3519: What it computes, and how each number is obtained
-  - 3520-3541: Proved, tested
-  - 3542-3549: Limitations
-- 3550-3643: Reproducibility and replay (run record v2, roadmap 1.4)
-  - 3579-3623: Declared tolerances (used only when the digests are unavailable or differ)
-  - 3624-3635: Tests
-  - 3636-3643: Known limitations
-- 3644-3768: Comparison and export (roadmap 1.6)
-  - 3653-3687: Recomputed series: the digest says whether they are exact
-  - 3688-3716: CSV: what is written is the number that was computed
-  - 3717-3724: JSON export
-  - 3725-3758: The comparison: differences, not verdicts
-  - 3759-3768: Limitations
+  - 3367-3389: Tested
+  - 3390-3395: Per-run checks
+  - 3396-3399: Replay tolerances
+  - 3400-3404: Known limitations
+- 3405-3492: `quant.dataset_profile` v1.0.0: CSV import and descriptive profile
+  - 3407-3413: What it computes, and what it does not
+  - 3414-3429: Definitions
+  - 3430-3446: Numerical-analysis issues handled
+  - 3447-3462: What is tested (`backend/tests/quant/`, `tests/api/test_quant_api.py`; 226 tests)
+  - 3463-3469: Per-run checks shown in the app
+  - 3470-3474: Observed (2026-10-16; Python 3.12.3, NumPy 2.5.4)
+  - 3475-3492: Limitations
+- 3493-3551: `quant.foundations.descriptive` v1.0.0: describing data the IB way (IB Foundations Q1)
+  - 3500-3521: What it computes, and how each number is obtained
+  - 3522-3543: Proved, tested
+  - 3544-3551: Limitations
+- 3552-3645: Reproducibility and replay (run record v2, roadmap 1.4)
+  - 3581-3625: Declared tolerances (used only when the digests are unavailable or differ)
+  - 3626-3637: Tests
+  - 3638-3645: Known limitations
+- 3646-3770: Comparison and export (roadmap 1.6)
+  - 3655-3689: Recomputed series: the digest says whether they are exact
+  - 3690-3718: CSV: what is written is the number that was computed
+  - 3719-3726: JSON export
+  - 3727-3760: The comparison: differences, not verdicts
+  - 3761-3770: Limitations
 
 ## `docs/ECONOMY_LEARNING_GUIDE.md` (2149 lines)
 - 17-56: How to use this guide
