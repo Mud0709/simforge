@@ -496,3 +496,32 @@ describe("Nk3ImpulsePanel: results", () => {
     ).toBeInTheDocument();
   });
 });
+
+describe("Nk3ImpulsePanel: results for earlier inputs are marked, never hidden", () => {
+  it("shows no note after a run, one after the preset, horizon or NK parameters change", async () => {
+    mockApi(response());
+    const { rerender } = render(<Nk3ImpulsePanel parameters={PARAMS} />);
+    await screen.findByRole("option", { name: "demand one_off name" });
+    await pick("monetary.one_off");
+    await run();
+    await screen.findByTestId("sacrifice-ratio");
+    expect(screen.queryByTestId("irf-stale")).toBeNull();
+
+    await pick("demand.one_off");
+    expect(screen.getByTestId("irf-stale")).toBeTruthy();
+    await pick("monetary.one_off");
+    expect(screen.queryByTestId("irf-stale")).toBeNull();
+
+    await userEvent.clear(screen.getByLabelText(/^IRF horizon/));
+    await userEvent.type(screen.getByLabelText(/^IRF horizon/), "41");
+    expect(screen.getByTestId("irf-stale")).toBeTruthy();
+    await userEvent.clear(screen.getByLabelText(/^IRF horizon/));
+    await userEvent.type(screen.getByLabelText(/^IRF horizon/), "40");
+    expect(screen.queryByTestId("irf-stale")).toBeNull();
+
+    rerender(<Nk3ImpulsePanel parameters={{ ...PARAMS, kappa: 0.25 }} />);
+    expect(screen.getByTestId("irf-stale")).toBeTruthy();
+    // The old result stays on screen with the note.
+    expect(screen.getByTestId("sacrifice-ratio")).toBeTruthy();
+  });
+});

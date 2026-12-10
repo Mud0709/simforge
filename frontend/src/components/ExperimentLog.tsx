@@ -1,6 +1,6 @@
 "use client";
 
-import { Fragment, useEffect, useState } from "react";
+import { Fragment, useEffect, useRef, useState } from "react";
 
 import {
   ApiError,
@@ -86,6 +86,8 @@ export function ExperimentLog() {
   const [runs, setRuns] = useState<LoggedRun[] | null>(null);
   const [more, setMore] = useState(false);
   const [loading, setLoading] = useState(false);
+  // Bumped on every lab choice, so a reply for an earlier choice is recognised and dropped.
+  const labChoice = useRef(0);
   const [error, setError] = useState<string | null>(null);
   const [saveReplays, setSaveReplays] = useState(false);
   const [replays, setReplays] = useState<Record<string, ReplayState>>({});
@@ -139,12 +141,16 @@ export function ExperimentLog() {
   }, [lab]);
 
   function chooseLab(next: Lab | null) {
+    labChoice.current += 1; // a "Load more" still in flight is for the old lab: drop it
     setLab(next);
     setRuns(null);
+    setMore(false);
+    setLoading(false);
     setError(null);
   }
 
   async function loadMore() {
+    const choice = labChoice.current;
     setLoading(true);
     try {
       const page = await listExperiments({
@@ -152,12 +158,13 @@ export function ExperimentLog() {
         limit: PAGE_SIZE,
         offset: runs?.length ?? 0,
       });
+      if (choice !== labChoice.current) return;
       setRuns((prev) => [...(prev ?? []), ...page]);
       setMore(page.length === PAGE_SIZE);
     } catch (err) {
-      fail(err);
+      if (choice === labChoice.current) fail(err);
     } finally {
-      setLoading(false);
+      if (choice === labChoice.current) setLoading(false);
     }
   }
 
@@ -190,7 +197,9 @@ export function ExperimentLog() {
         </p>
       )}
       {runs === null ? (
-        <p className="note">Loading…</p>
+        error ? null : (
+          <p className="note">Loading…</p>
+        )
       ) : runs.length === 0 ? (
         <p className="empty">No saved runs here yet. Run a model with saving switched on.</p>
       ) : (

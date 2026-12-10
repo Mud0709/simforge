@@ -122,6 +122,24 @@ describe("QuantLab", () => {
     expect(profileCalls(api)).toHaveLength(0);
   });
 
+  it("forgets a chosen file when the source switches to a sample and back", async () => {
+    const api = mockApi(() => json(200, PROFILE));
+    render(<QuantLab />);
+    await userEvent.click(screen.getByLabelText("Upload a CSV file"));
+    const file = new File(["a,b\n1,2\n"], "a.csv", { type: "text/csv" });
+    await userEvent.upload(screen.getByLabelText(/^CSV file/), file);
+    await userEvent.click(screen.getByRole("button", { name: "Profile dataset" }));
+    await screen.findByTestId("profile-rows");
+
+    await userEvent.click(screen.getByLabelText("Bundled sample"));
+    await userEvent.click(screen.getByLabelText("Upload a CSV file"));
+    // The new file input is empty, so nothing may be sent and the old profile is not current.
+    expect(screen.getAllByText(/have changed since this profile/).length).toBeGreaterThan(0);
+    await userEvent.click(screen.getByRole("button", { name: /^Profile/ }));
+    expect(await screen.findByRole("alert")).toHaveTextContent("Choose a CSV file first.");
+    expect(profileCalls(api)).toHaveLength(1);
+  });
+
   it("asks for a file when none is chosen", async () => {
     mockApi(() => json(200, PROFILE));
     render(<QuantLab />);

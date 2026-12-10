@@ -72,6 +72,7 @@ export function Nk3SchoolsPanel({ initial }: { initial?: SchoolsInputs }) {
   const [running, setRunning] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [result, setResult] = useState<SchoolsResponse | null>(null);
+  const [resultKey, setResultKey] = useState<string | null>(null);
 
   useEffect(() => {
     let current = true;
@@ -98,19 +99,25 @@ export function Nk3SchoolsPanel({ initial }: { initial?: SchoolsInputs }) {
   const pField = persistenceField(entry?.kind ?? "");
   const pError = persistent ? validateField(pField, persistence) : null;
   const hError = validateField(HORIZON, horizon);
-
-  async function run() {
-    setTouched(true);
-    if (!entry || pError || hError) return;
-    setRunning(true);
-    setError(null);
-    try {
-      const body: SchoolsRequest = {
+  const body: SchoolsRequest | null = entry
+    ? {
         preset: entry.id,
         persistence: persistent ? Number(persistence) : null,
         horizon: Number(horizon),
-      };
+      }
+    : null;
+  // A shown result can outlive its inputs: say so, never hide it.
+  const stale = result !== null && resultKey !== JSON.stringify(body);
+
+  async function run() {
+    setTouched(true);
+    if (!body || pError || hError) return;
+    setRunning(true);
+    setError(null);
+    try {
+      const key = JSON.stringify(body);
       setResult(await runSchools(body));
+      setResultKey(key);
     } catch (err) {
       setError(err instanceof ApiError ? err.message : "Unexpected error");
     } finally {
@@ -169,6 +176,11 @@ export function Nk3SchoolsPanel({ initial }: { initial?: SchoolsInputs }) {
       {error && (
         <p className="api-error" role="alert">
           {error}
+        </p>
+      )}
+      {stale && (
+        <p className="note" role="status" data-testid="schools-stale">
+          These results are for earlier inputs. Run again to update them.
         </p>
       )}
       {result && <SchoolsResults result={result} />}

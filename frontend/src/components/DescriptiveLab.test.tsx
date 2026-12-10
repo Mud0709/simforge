@@ -2,7 +2,7 @@ import { render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { vi } from "vitest";
 
-import { parseValues } from "@/lib/foundations/quant/descriptive";
+import { decimalCommaWarning, parseValues } from "@/lib/foundations/quant/descriptive";
 import { DescriptiveLab } from "./DescriptiveLab";
 import { STALE_INPUTS_NOTE } from "./Workspace";
 
@@ -123,6 +123,19 @@ describe("parseValues", () => {
     expect(parseValues("5").error).toMatch(/at least 2/);
     expect(parseValues(Array(1001).fill("1").join(",")).error).toMatch(/At most 1000/);
     expect(parseValues("1, 2e12").error).toMatch(/beyond/);
+  });
+});
+
+describe("decimalCommaWarning", () => {
+  it("warns when commas sit between digits and spaces or semicolons separate values", () => {
+    expect(decimalCommaWarning("1,5 2,5 3,5")).toMatch(/write 1\.5/);
+    expect(decimalCommaWarning("1,5; 2,5")).toMatch(/separates two values/);
+    expect(parseValues("1,5 2,5").values).toEqual([1, 5, 2, 5]); // still read as four values
+  });
+  it("stays quiet for ordinary lists", () => {
+    expect(decimalCommaWarning("1,2,3,4")).toBeNull(); // commas alone: a plain list
+    expect(decimalCommaWarning("1, 2, 3")).toBeNull(); // no comma between two digits
+    expect(decimalCommaWarning("1.5 2.5")).toBeNull();
   });
 });
 

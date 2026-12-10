@@ -88,6 +88,70 @@ describe("ExperimentLog", () => {
     expect(link).toHaveAttribute("download");
   });
 
+  it("drops a 'Load more' reply that arrives after another lab was chosen", async () => {
+    const full = Array.from({ length: PAGE_SIZE }, (_, i) => run(i));
+    let answerLoadMore: (r: Response) => void = () => {};
+    const json = (body: unknown) =>
+      new Response(JSON.stringify(body), { headers: { "Content-Type": "application/json" } });
+    vi.stubGlobal(
+      "fetch",
+      vi.fn((url: string) => {
+        if (url.includes(`offset=${PAGE_SIZE}`))
+          return new Promise<Response>((r) => (answerLoadMore = r));
+        if (url.includes("lab=physics")) return Promise.resolve(json([run(500)]));
+        return Promise.resolve(json(full));
+      }),
+    );
+    render(<ExperimentLog />);
+    await screen.findByText("headline 0");
+    await userEvent.click(screen.getByRole("button", { name: "Load more" }));
+    await userEvent.click(screen.getByRole("button", { name: "Physics" }));
+    expect(await screen.findByText("headline 500")).toBeInTheDocument();
+    answerLoadMore(json([run(999)]));
+    await new Promise((r) => setTimeout(r, 0));
+    expect(screen.queryByText("headline 999")).not.toBeInTheDocument();
+    expect(screen.getAllByRole("row", { name: /economy\.solow/ })).toHaveLength(1);
+  });
+
+  it("hides 'Load more' while a newly chosen lab's first page is loading", async () => {
+    const full = Array.from({ length: PAGE_SIZE }, (_, i) => run(i));
+    vi.stubGlobal(
+      "fetch",
+      vi.fn((url: string) =>
+        url.includes("lab=quant")
+          ? new Promise<Response>(() => {}) // never answers
+          : Promise.resolve(
+              new Response(JSON.stringify(full), {
+                headers: { "Content-Type": "application/json" },
+              }),
+            ),
+      ),
+    );
+    render(<ExperimentLog />);
+    await screen.findByText("headline 0");
+    expect(screen.getByRole("button", { name: "Load more" })).toBeInTheDocument();
+    await userEvent.click(screen.getByRole("button", { name: "Quant" }));
+    expect(screen.queryByRole("button", { name: "Load more" })).not.toBeInTheDocument();
+    expect(screen.getByText("Loading…")).toBeInTheDocument();
+  });
+
+  it("shows a failed first load as an error, not as loading forever", async () => {
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(() =>
+        Promise.resolve(
+          new Response(JSON.stringify({ detail: "The log is unavailable." }), {
+            status: 500,
+            headers: { "Content-Type": "application/json" },
+          }),
+        ),
+      ),
+    );
+    render(<ExperimentLog />);
+    expect(await screen.findByRole("alert")).toHaveTextContent("The log is unavailable.");
+    expect(screen.queryByText("Loading…")).not.toBeInTheDocument();
+  });
+
   it("says when there are no runs in a lab yet", async () => {
     mockLog([]);
     render(<ExperimentLog />);

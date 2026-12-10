@@ -189,7 +189,14 @@ export function QuantLab() {
             type="radio"
             name="source"
             checked={sourceKind === "sample"}
-            onChange={() => changeSource(() => setSourceKind("sample"))}
+            onChange={() =>
+              changeSource(() => {
+                setSourceKind("sample");
+                // The file input is unmounted, so a chosen file would be sent unseen later.
+                setFile(null);
+                setFileVersion((v) => v + 1);
+              })
+            }
           />
           Bundled sample
         </label>

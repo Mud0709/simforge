@@ -53,11 +53,18 @@ export function spec(schema: string, name: string, label: string, unit: string):
   };
 }
 
+/**
+ * A plain decimal number: optional sign, digits with an optional point, optional exponent.
+ * `Number()` alone also accepts hex ("0x10" is 16), binary and octal, which no form means.
+ */
+export const DECIMAL = /^[+-]?(\d+\.?\d*|\.\d+)([eE][+-]?\d+)?$/;
+
 /** Returns an error message, or null if `raw` is a valid value for `field`. */
 export function validateField(field: NumericFieldSpec, raw: string): string | null {
   if (raw.trim() === "") return "Required";
   const value = Number(raw);
   if (!Number.isFinite(value)) return "Must be a finite number";
+  if (!DECIMAL.test(raw.trim())) return "Must be a decimal number (such as 2.5 or 1e-3)";
   if (field.integer && !Number.isInteger(value)) return "Must be a whole number";
   if (field.min !== undefined && value < field.min) return `Must be ≥ ${field.min}`;
   if (field.max !== undefined && value > field.max) return `Must be ≤ ${field.max}`;
