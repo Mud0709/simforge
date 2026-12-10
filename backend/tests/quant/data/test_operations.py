@@ -535,3 +535,33 @@ def test_categories_accessor_strips_and_flags_missing() -> None:
     values, valid = ct.categories("c")
     assert valid.tolist() == [True, False, True]
     assert [v for v, ok in zip(values, valid, strict=True) if ok] == ["x", "y"]
+
+
+# ---- review fixes (2026-12-10) ------------------------------------------------------------------
+
+
+def test_a_recipe_may_remove_every_row() -> None:
+    ct = clean("a,b\n1,x\n2,y\n", {"op": "filter_categories", "column": "b", "values": ["z"]})
+    assert ct.rows == []
+    assert ct.log[0].rows_after == 0
+
+
+def test_a_date_only_max_on_the_last_calendar_day_keeps_that_day() -> None:
+    ct = clean(
+        "d\n9999-12-31T23:59\n2024-01-01\n",
+        {"op": "filter_range", "column": "d", "max": "9999-12-31"},
+    )
+    assert ct.rows == rows("9999-12-31T23:59", "2024-01-01")
+
+
+def test_filling_the_sorted_date_column_breaks_the_forward_fill_guard() -> None:
+    # The filled date (2000-01-01) sits last, out of order, so carrying values is refused.
+    refusal(
+        "d,x\n2024-01-01,1\n2024-01-03,2\n,\n",
+        {"op": "sort", "column": "d"},
+        {"op": "fill_missing", "column": "d", "value": "2000-01-01"},
+        {"op": "forward_fill", "column": "x"},
+        step=3,
+        op="forward_fill",
+        mention="sort",
+    )

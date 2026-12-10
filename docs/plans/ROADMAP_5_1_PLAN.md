@@ -87,9 +87,11 @@ several files, filling within groups, storing uploads or recipes, downloading th
   characters; at most 100 names or values per list; the **whole recipe at most 32 KiB** as
   canonical JSON (a 422 naming the limit), and `MAX_REQUEST_BYTES` raised by that 32 KiB so a
   maximal file with a maximal recipe is a 422 or a result, never a bare 413. The cleaned table must
-  keep at least one column; zero rows is allowed and said plainly. Work: `WorkBudget` is charged
-  `cells × (operations + 1)` before the run, with the limit set from slice 2's measurement so the
-  worst accepted request (a 2 MiB file, 30 operations) takes at most about 5 s.
+  keep at least one column; zero rows is allowed and said plainly. Work: the plan's `WorkBudget`
+  charge was dropped after measuring (2026-12-10, cloud CPU): the worst accepted requests (a
+  2 MiB file of 49,000 × 20 or 10,000 × 100 cells, 30 sorts, fills and filters) took 1.2-1.9 s,
+  because each distinct cell text is classified once and kinds are permuted with the rows. The
+  file limit already bounds the work below the 5 s target; a budget would refuse nothing.
 - **D11. The page**: `/quant/datasets` gains a "Clean" section below the profile: a list of steps
   (add, edit, remove, move up or down), Apply, the log table and the cleaned profile (the existing
   result components). The chosen file, options and recipe live in a `QuantDataProvider` context in

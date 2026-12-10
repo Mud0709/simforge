@@ -15,7 +15,7 @@ from __future__ import annotations
 
 from collections import Counter
 from dataclasses import dataclass, field
-from datetime import datetime, timedelta
+from datetime import date, datetime, timedelta
 
 import numpy as np
 import numpy.typing as npt
@@ -60,6 +60,7 @@ _VALID_KINDS: dict[InferredType, frozenset[Kind]] = {
 }
 _EPOCH = datetime(1970, 1, 1)
 _MICROSECOND = timedelta(microseconds=1)
+_DAY_US = 86_400_000_000
 
 BoolArray = npt.NDArray[np.bool_]
 
@@ -320,6 +321,8 @@ def _apply(t: _Table, step: int, op: Operation) -> tuple[int, str]:
             for k in where.tolist():
                 cells[k] = op.value
             t.set_cells(op.column, cells)
+            if t.date_order == op.column:  # filled dates are not in sorted order
+                t.date_order = None
         return len(where), (
             f"{len(where)} missing cell(s) now hold {show(op.value)!r}. This changes the counts, "
             "the mean and every spread computed later: a filled value is not a measurement."
@@ -421,7 +424,12 @@ def _filter_range(t: _Table, step: int, op: FilterRange) -> tuple[int, str]:
                 raise _fail(step, name, _bad_date(op.max))
             # A date without a time includes that whole day; a time is exact (inclusive).
             date_only = len(op.max.strip()) == 10
-            hi_us = date_micros(d + timedelta(days=1)) if date_only else date_micros(d) + 1
+            if date_only:
+                # The whole day: below the next midnight (none after 9999-12-31).
+                end = d + timedelta(days=1) if d.date() < date.max else None
+                hi_us = date_micros(end) if end is not None else date_micros(d) + _DAY_US
+            else:
+                hi_us = date_micros(d) + 1
         if lo_us is not None and hi_us is not None and lo_us >= hi_us:
             raise _fail(step, name, f"min {show(op.min or '')} is after max {show(op.max or '')}.")
         keys = np.zeros(t.n, dtype=np.int64)

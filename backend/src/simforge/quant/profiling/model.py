@@ -247,8 +247,9 @@ def _profile_column(
         missing_count=typing.missing,
         invalid_count=typing.invalid,
         valid_count=len(valid),
-        missing_percent=100.0 * typing.missing / n,
-        invalid_percent=100.0 * typing.invalid / n,
+        # A cleaned table may keep no rows (5.1); a parsed file always has at least one.
+        missing_percent=100.0 * typing.missing / n if n else 0.0,
+        invalid_percent=100.0 * typing.invalid / n if n else 0.0,
         missing_markers_found=dict(sorted(found.items())),
         kind_counts=KindCounts(
             number=k[Kind.NUMBER],

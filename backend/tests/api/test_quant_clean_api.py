@@ -163,3 +163,12 @@ def test_a_recipe_sent_to_a_model_without_one_is_refused(client: TestClient) -> 
     run_id = client.post("/api/v1/quant/datasets/profile", json=body).json()["metadata"]["run_id"]
     r = _replay(client, run_id, recipe=RECIPE)
     assert r.status_code == 422
+
+
+def test_a_recipe_that_keeps_no_rows_is_profiled_not_a_500(client: TestClient) -> None:
+    recipe = {"steps": [{"op": "filter_categories", "column": "city", "values": ["Nowhere"]}]}
+    r = client.post(URL, json=upload(CSV, recipe=recipe))
+    assert r.status_code == 200, r.text
+    body = r.json()
+    assert body["n_rows"] == 0
+    assert all(c["missing_percent"] == 0.0 for c in body["columns"])
