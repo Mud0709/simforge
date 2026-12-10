@@ -10,6 +10,8 @@ from fastapi.encoders import jsonable_encoder
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
 
+from simforge.persistence.experiments import UnreadableRecordError
+
 MAX_ECHO_CHARS = 200
 
 
@@ -70,5 +72,17 @@ async def _validation_error(_: Request, exc: Exception) -> JSONResponse:
     )
 
 
+async def _unreadable_record(_: Request, exc: Exception) -> JSONResponse:
+    assert isinstance(exc, UnreadableRecordError)
+    return JSONResponse(
+        status_code=status.HTTP_422_UNPROCESSABLE_CONTENT,
+        content={
+            "detail": f"{str(exc)[0].upper()}{str(exc)[1:]}. Its saved data was changed outside "
+            "SimForge, so it cannot be shown, exported or rerun."
+        },
+    )
+
+
 def register_error_handlers(app: FastAPI) -> None:
     app.add_exception_handler(RequestValidationError, _validation_error)
+    app.add_exception_handler(UnreadableRecordError, _unreadable_record)

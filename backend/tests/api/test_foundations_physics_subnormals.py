@@ -1,0 +1,58 @@
+"""Subnormal inputs to the IB Foundations physics modules: a 422 naming the field, never a
+false check failure or a 500.
+
+A subnormal double (0 < |x| < 2.2e-308) carries fewer than 53 bits; the per-run checks divide
+by relative scales built from such inputs, which underflow to 0. Each case below gave a false
+Fail (value 1e300 against threshold 1) or a 500 before the shared floor (2026-12-10); 0 itself
+stays a valid input.
+"""
+
+from __future__ import annotations
+
+from typing import Any
+
+import pytest
+from fastapi.testclient import TestClient
+
+ROOT = "/api/v1/foundations/physics"
+TINY = 5e-324  # the smallest positive subnormal double
+
+
+def _post(client: TestClient, module: str, body: dict[str, Any]) -> Any:
+    return client.post(f"{ROOT}/{module}/simulate", json={**body, "save_experiment": False})
+
+
+@pytest.mark.parametrize(
+    ("module", "setup", "field"),
+    [
+        ("collisions", {"kind": "collision_1d", "u1": TINY}, "u1"),
+        ("collisions", {"kind": "collision_1d", "u1": 1e-310}, "u1"),
+        ("collisions", {"kind": "explosion_1d", "v1": -TINY}, "v1"),
+        ("kinematics", {"kind": "line", "u": TINY, "a": 0.0}, "u"),
+        ("kinematics", {"kind": "projectile", "angle_deg": TINY}, "angle_deg"),
+    ],
+)
+def test_a_subnormal_input_is_refused_naming_its_field(
+    client: TestClient, module: str, setup: dict[str, Any], field: str
+) -> None:
+    r = _post(client, module, {"setup": setup})
+    assert r.status_code == 422, r.text
+    assert f"{field} = " in r.text
+    assert "too close to 0" in r.text
+
+
+@pytest.mark.parametrize(
+    ("module", "setup"),
+    [
+        ("collisions", {"kind": "collision_1d", "u1": 1e-300}),  # small but normal
+        ("collisions", {"kind": "explosion_1d", "v1": 0.0}),
+        ("kinematics", {"kind": "line", "u": 0.0, "a": 1.0}),
+        ("kinematics", {"kind": "projectile", "angle_deg": 0.0, "height": 10.0}),
+    ],
+)
+def test_zero_and_small_normal_inputs_still_run_with_no_failed_check(
+    client: TestClient, module: str, setup: dict[str, Any]
+) -> None:
+    r = _post(client, module, {"setup": setup})
+    assert r.status_code == 200, r.text
+    assert all(c["passed"] is not False for c in r.json()["checks"]), r.json()["checks"]

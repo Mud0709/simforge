@@ -15,6 +15,7 @@ from typing import Annotated, Any, Literal, Self
 from pydantic import Field, model_validator
 
 from simforge.core.schemas import Assumption, ModelInfo, RunMetadata, StrictModel, ValidationCheck
+from simforge.foundations.physics.inputs import FoundationsInput
 
 M_MIN, M_MAX = 1e-2, 1e3
 V_MAX = 100.0
@@ -29,7 +30,7 @@ def _vel(default: float, what: str) -> Any:
     return Field(default=default, ge=-V_MAX, le=V_MAX, description=f"{what}, in m/s.")
 
 
-class Collision1D(StrictModel):
+class Collision1D(FoundationsInput):
     """Two bodies on a line; body 1 starts on the left (SL, IB A.2)."""
 
     kind: Literal["collision_1d"] = "collision_1d"
@@ -55,7 +56,7 @@ class Collision1D(StrictModel):
         return self
 
 
-class Explosion1D(StrictModel):
+class Explosion1D(FoundationsInput):
     """Two parts that move together at u, then push apart (SL, IB A.2)."""
 
     kind: Literal["explosion_1d"] = "explosion_1d"
@@ -74,7 +75,7 @@ class Explosion1D(StrictModel):
         return self
 
 
-class Collision2D(StrictModel):
+class Collision2D(FoundationsInput):
     """Two bodies in a plane: given u1, u2 and v1, momentum in each component gives v2 (HL)."""
 
     kind: Literal["collision_2d"] = "collision_2d"
@@ -91,7 +92,7 @@ class Collision2D(StrictModel):
 Setup = Annotated[Collision1D | Explosion1D | Collision2D, Field(discriminator="kind")]
 
 
-class FoundationsCollisionsRequest(StrictModel):
+class FoundationsCollisionsRequest(FoundationsInput):
     setup: Setup = Field(default_factory=Collision1D)
     contact_time: float = Field(
         default=0.1,

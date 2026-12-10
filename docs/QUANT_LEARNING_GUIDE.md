@@ -281,7 +281,7 @@ Percentages are of **all rows**: `age` is 3 of 10 → 30.0%.
 ### 4.2 Duplicates: exact, counted, not removed
 A duplicate row is identical, *character for character*, to an earlier row:
 
-<!-- src: backend/src/simforge/quant/profiling/statistics.py:203-214 -->
+<!-- src: backend/src/simforge/quant/profiling/statistics.py:223-234 -->
 ```python
 def duplicate_rows(rows: list[tuple[str, ...]], max_examples: int) -> Duplicates:
     """Rows whose cells are identical, character for character, to an earlier row."""
@@ -341,7 +341,9 @@ gives 2).
 
 **Histogram:** `k = ⌈log₂ n⌉ + 1` equal-width bins (Sturges' rule, at most 50), every bin
 `[left, right)` except the last, which includes the maximum. Each valid value lands in
-exactly one bin, which a per-run check confirms.
+exactly one bin, which a per-run check confirms. One exception: if the values differ only in
+their last binary digits (1 and 1.0000000000000002), there are not k distinct numbers between
+them to use as edges, so the histogram gets fewer bins and a note says so.
 
 ### 5.2 Trap 1: overflow **[Beyond IB]**
 A double can hold numbers up to about 1.8 × 10³⁰⁸. Now take the column `[1e308, 1e308]`. The
@@ -351,7 +353,7 @@ still inf. Squares overflow even sooner.
 The fix: divide every value by a power of two 2ᵉ ≥ max|x| first, so every value is between −1
 and 1, do the sums, then multiply back.
 
-<!-- src: backend/src/simforge/quant/profiling/statistics.py:125-139 -->
+<!-- src: backend/src/simforge/quant/profiling/statistics.py:126-140 -->
 ```python
     # Scale by a power of two, 2^e >= max |x|: multiplying by 2^-e only changes the binary
     # exponent, so it is exact (it cannot round), and every |y| <= 1 keeps the sums finite.
@@ -393,7 +395,7 @@ The same thinking protects the quartiles. The textbook formula `a + g(b − a)` 
 `b − a`, which overflows when a = −1.7e308 and b = 1.7e308. The code uses `(1 − g)a + gb` and
 clamps to `[a, b]`:
 
-<!-- src: backend/src/simforge/quant/profiling/statistics.py:86-101 -->
+<!-- src: backend/src/simforge/quant/profiling/statistics.py:87-102 -->
 ```python
 def quantile(sorted_x: FloatArray, p: float) -> float:
     """Type 7 quantile of already sorted, finite values; never overflows.

@@ -13,9 +13,10 @@ from typing import Annotated, Any, Literal, Self
 from pydantic import Field, model_validator
 
 from simforge.core.schemas import Assumption, ModelInfo, RunMetadata, StrictModel, ValidationCheck
+from simforge.foundations.physics.inputs import FoundationsInput
 
 
-class LineMotion(StrictModel):
+class LineMotion(FoundationsInput):
     """Motion on a line with constant acceleration: the s-t, v-t and a-t graphs."""
 
     kind: Literal["line"] = "line"
@@ -24,7 +25,7 @@ class LineMotion(StrictModel):
     duration: float = Field(default=5.0, ge=0.1, le=100.0, description="Time shown T, in s.")
 
 
-class ProjectileMotion(StrictModel):
+class ProjectileMotion(FoundationsInput):
     """A projectile without fluid resistance (quantitative), with an optional drag comparison."""
 
     kind: Literal["projectile"] = "projectile"
@@ -58,7 +59,7 @@ class ProjectileMotion(StrictModel):
 Setup = Annotated[LineMotion | ProjectileMotion, Field(discriminator="kind")]
 
 
-class FoundationsKinematicsRequest(StrictModel):
+class FoundationsKinematicsRequest(FoundationsInput):
     setup: Setup = Field(default_factory=LineMotion)
     save_experiment: bool = True
 

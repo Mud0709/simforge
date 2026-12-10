@@ -18,10 +18,12 @@ from typing import Self
 from pydantic import Field, model_validator
 
 from simforge.core.schemas import Assumption, ModelInfo, RunMetadata, StrictModel, ValidationCheck
+from simforge.physics.oscillator import analytical
 from simforge.physics.oscillator.resonance_sweep import MAX_N_FREQUENCIES, ResonanceSweepInputs
 from simforge.physics.oscillator.schemas import (
     MAX_DRIVE_RATIO,
     MAX_NATURAL_ANGULAR_FREQUENCY,
+    MIN_AMPLITUDE,
     MIN_NATURAL_ANGULAR_FREQUENCY,
     OscillatorResonance,
 )
@@ -101,6 +103,18 @@ class ResonanceSweepParameters(StrictModel):
         # The other representability rules of one run, at the highest frequency (raises
         # ValueError, which becomes a 422).
         self.to_inputs(3).at(self.omega_max)
+        # A(w) rises to at most one peak and then falls, so its smallest value over the range
+        # is at an end. Below MIN_AMPLITUDE the settle time and the checks divide by ~0.
+        grid = self.to_inputs(3)
+        for w in (self.omega_min, self.omega_max):
+            steady = analytical.steady_state(grid.at(w))
+            if steady is not None and steady.amplitude < MIN_AMPLITUDE:
+                raise ValueError(
+                    f"the drive is too weak: the steady amplitude at w = {w:.3g} rad/s is "
+                    f"A = {steady.amplitude:.3g} m, below {MIN_AMPLITUDE:g} m (the settle time "
+                    "and the checks would divide by a number that rounds to 0); raise "
+                    "drive_amplitude"
+                )
         return self
 
     def to_inputs(self, n_frequencies: int) -> ResonanceSweepInputs:

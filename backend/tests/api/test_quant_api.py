@@ -70,6 +70,12 @@ def test_sample_and_identical_upload_share_their_identity(client: TestClient) ->
     assert a["columns"] == b["columns"]
 
 
+def test_a_column_a_rounding_step_wide_is_profiled(client: TestClient) -> None:
+    # Values 2^-52 apart: NumPy cannot make Sturges' bins, which gave a 500 (2026-12-10).
+    r = client.post(URL, json=upload(b"x\n1\n1.0000000000000002\n1\n"))
+    assert r.status_code == 200, r.text
+
+
 def test_every_setting_is_part_of_the_identity(client: TestClient) -> None:
     def key(data: bytes = CSV, **options: Any) -> str:
         r = client.post(URL, json=upload(data, options=options))

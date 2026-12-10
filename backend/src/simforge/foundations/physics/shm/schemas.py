@@ -14,6 +14,7 @@ from typing import Annotated, Any, Literal
 from pydantic import Field
 
 from simforge.core.schemas import Assumption, ModelInfo, RunMetadata, StrictModel, ValidationCheck
+from simforge.foundations.physics.inputs import FoundationsInput
 
 
 def _mass(default: float) -> Any:
@@ -30,7 +31,7 @@ def _phase() -> Any:
     )
 
 
-class SpringSHM(StrictModel):
+class SpringSHM(FoundationsInput):
     """A mass on a spring: ω = √(k/m) (SL)."""
 
     kind: Literal["spring"] = "spring"
@@ -40,7 +41,7 @@ class SpringSHM(StrictModel):
     phi: float = _phase()
 
 
-class PendulumSHM(StrictModel):
+class PendulumSHM(FoundationsInput):
     """A simple pendulum at small angles: ω = √(g/l) (SL); x is the arc length lθ."""
 
     kind: Literal["pendulum"] = "pendulum"
@@ -61,7 +62,7 @@ class PendulumSHM(StrictModel):
 Setup = Annotated[SpringSHM | PendulumSHM, Field(discriminator="kind")]
 
 
-class FoundationsShmRequest(StrictModel):
+class FoundationsShmRequest(FoundationsInput):
     setup: Setup = Field(default_factory=SpringSHM)
     save_experiment: bool = True
 

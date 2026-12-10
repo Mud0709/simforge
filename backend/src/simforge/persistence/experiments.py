@@ -19,7 +19,7 @@ from contextlib import contextmanager
 from pathlib import Path
 from typing import Any
 
-from pydantic import Field
+from pydantic import Field, ValidationError
 
 from simforge.core.reproducibility import canonical_json
 from simforge.core.schemas import StrictModel
@@ -225,22 +225,53 @@ class ExperimentRepository:
         query += " ORDER BY created_at DESC, rowid DESC LIMIT ? OFFSET ?"
         with _connect(self._path) as conn:
             rows = conn.execute(query, (*params, limit, offset)).fetchall()
-        return [_to_record(r) for r in rows]
+        # A damaged row is left out rather than failing the whole page; it is still refused
+        # by run_id (UnreadableRecordError), so it is never shown as if it were valid.
+        records = []
+        for row in rows:
+            try:
+                records.append(_to_record(row))
+            except UnreadableRecordError:
+                continue
+        return records
+
+
+class UnreadableRecordError(ValueError):
+    """A stored row that is not a valid record: JSON that does not parse, a non-finite number
+    (the app never stores one), or a field of the wrong shape. Only a database edited outside
+    SimForge can hold one."""
+
+    def __init__(self, run_id: str, reason: str) -> None:
+        super().__init__(f"the stored run {run_id!r} cannot be read: {reason}")
+        self.run_id = run_id
+
+
+def _reject_constant(name: str) -> Any:
+    raise ValueError(f"it holds the non-finite number {name}")
+
+
+def _load(text: str) -> Any:
+    return json.loads(text, parse_constant=_reject_constant)
 
 
 def _to_record(row: sqlite3.Row) -> ExperimentRecord:
-    return ExperimentRecord(
-        run_id=row["run_id"],
-        model_id=row["model_id"],
-        model_version=row["model_version"],
-        created_at=row["created_at"],
-        input_hash=row["input_hash"],
-        inputs=json.loads(row["inputs"]),
-        summary=json.loads(row["summary"]),
-        environment=json.loads(row["environment"]),
-        record_version=row["record_version"],
-        output_digest=row["output_digest"],
-        replay_of=row["replay_of"],
-        name=row["name"],
-        note=row["note"],
-    )
+    try:
+        return ExperimentRecord(
+            run_id=row["run_id"],
+            model_id=row["model_id"],
+            model_version=row["model_version"],
+            created_at=row["created_at"],
+            input_hash=row["input_hash"],
+            inputs=_load(row["inputs"]),
+            summary=_load(row["summary"]),
+            environment=_load(row["environment"]),
+            record_version=row["record_version"],
+            output_digest=row["output_digest"],
+            replay_of=row["replay_of"],
+            name=row["name"],
+            note=row["note"],
+        )
+    except ValidationError as exc:
+        raise UnreadableRecordError(row["run_id"], "a field has the wrong shape") from exc
+    except (ValueError, TypeError, RecursionError) as exc:
+        raise UnreadableRecordError(row["run_id"], str(exc) or type(exc).__name__) from exc

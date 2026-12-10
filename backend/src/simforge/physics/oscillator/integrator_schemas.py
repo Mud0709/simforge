@@ -15,6 +15,7 @@ from pydantic import Field, model_validator
 from simforge.core.schemas import Assumption, ModelInfo, RunMetadata, StrictModel, ValidationCheck
 from simforge.physics.oscillator.schemas import (
     MAX_NATURAL_ANGULAR_FREQUENCY,
+    MIN_AMPLITUDE,
     MIN_NATURAL_ANGULAR_FREQUENCY,
 )
 from simforge.physics.projectile.integrator_schemas import OrderFitResult
@@ -22,9 +23,8 @@ from simforge.physics.projectile.schemas import MIN_MASS
 
 MethodName = Literal["euler", "rk4", "symplectic_euler", "velocity_verlet"]
 ALL_METHODS: tuple[MethodName, ...] = ("euler", "rk4", "symplectic_euler", "velocity_verlet")
-# A diverged state reaches |x|, |v| ~ 1e100, so E ~ x^2 + (v/w)^2 <= 1e206 m^2 (w >= 1e-3 rad/s);
-# X >= 1e-50 m keeps E/E_0 <= 1e306, finite in float64.
-MIN_AMPLITUDE = 1e-50  # m
+# MIN_AMPLITUDE (1e-50 m, from oscillator.schemas): a diverged state reaches |x|, |v| ~ 1e100,
+# so E ~ x^2 + (v/w)^2 <= 1e206 m^2 (w >= 1e-3 rad/s); X >= 1e-50 m keeps E/E_0 <= 1e306.
 Step = Annotated[float, Field(gt=0, le=1e4, description="Requested time step in s.")]
 
 

@@ -1296,6 +1296,12 @@ slice 4 the page `/physics/oscillator`.
   1e-3: 23 567 evaluations; DOP853 at the loosest pair: 13 193)
   (`tests/physics/test_oscillator_overflow.py`). An analytic Jacobian would remove the cause;
   not done, as it changes Radau's numerics that slice 2's thresholds were measured with.
+- **Smallest motion (2026-12-10).** The checks divide by the scale X, by k X² and by the
+  steady amplitude A; below ~1e-154 m their squares underflow to 0 and a run gave a 500 (found
+  by a fuzz test, e.g. x₀ = 1e-170 m). The request now refuses X < 1e-50 m, and A < 1e-50 m when
+  there is a steady state, the floor the 2.4 methods study already used (shared constant
+  `schemas.MIN_AMPLITUDE`). Tested in `test_oscillator_limits.py` with the failing inputs and
+  x₀ = 1e-49 m accepted with every check passing.
 - **Tested** (`tests/api/test_oscillator_api.py`, `test_oscillator_limits.py`,
   `tests/physics/test_oscillator_run_cost.py`, the appended registry case and golden run):
   the response against textbook formulas for the three presets, overdamped and critical
@@ -1531,7 +1537,9 @@ detuning in `fractions`).
 (exact, in rationals; D6: above it no sweep fits the 500-cycle limit at any allowed ε_s); no
 initial state, duration, series or budget field. **Model, before any solve:** Radau (naming
 DOP853 and RK45), ζ ≥ 1, and a grid point over 500 cycles (naming the worst ω). **After each
-run:** the budget, naming the evaluations and "fewer frequencies". Tested in
+run:** the budget, naming the evaluations and "fewer frequencies". **Amplitude floor
+(2026-12-10):** A ≥ 1e-50 m at both ends of the range (A(ω) has at most one peak, so its
+minimum is at an end); a tiny F₀ had given a 500 in the settle time. Tested in
 `tests/api/test_resonance_sweep_limits.py` (each refusal worked by hand, with a fixture failing
 any solve before a pre-solve refusal) and `tests/api/test_resonance_sweep_api.py` (contract,
 R1/R2 written out, saved run replays "identical", stored inputs rebuild the request).
@@ -2306,6 +2314,11 @@ identities** for constant acceleration, not claims about real motion (`IB_FOUNDA
   ratios are KIN-SUVAT 0.097, KIN-AREA 0.0002, KIN-GRADIENT 0.011, PROJ-ENGINE 0.19, PROJ-LANDING
   0.015 and PROJ-SUVAT 0.068. The test holds them at or below 0.5. Off the grid, a review's sweep
   of 20 000 random setups reached PROJ-ENGINE 0.35 (90°, tiny heights), still passing.
+- **Subnormal inputs refused (2026-12-10),** in all four Foundations physics modules: a fuzz
+  test found u = 5e-324 m/s failing KIN-AREA and KIN-GRADIENT, 5e-324° a 500, and the same for
+  the collisions checks FC-MOMENTUM, FC-THIRD-LAW, FC-ENGINE and FC-PULSE (relative scales
+  underflowed to 0). A float with 0 < |x| < 2.2e-308 is now a 422 naming the field; 0 and 1e-300
+  still run with every check passing (`tests/api/test_foundations_physics_subnormals.py`).
 
 ### Limitations
 - Constant acceleration only; the drag path is linear drag (the main lab's Stokes model), drawn
@@ -3419,6 +3432,11 @@ rounding, not exact.
 - **Interpolation between extremes.** `a + g(b − a)` overflows for `a = −max, b = max`; the
   quantile uses `(1 − g)a + gb` and clamps to `[a, b]`, which only removes a rounding step,
   because the exact value lies in that interval. The mean is clamped to `[min, max]` likewise.
+- **A range of a few rounding steps** (2026-12-10). For values such as 1 and 1.0000000000000002
+  (one step of 2⁻⁵² apart), Sturges' k equal-width edges cannot all be distinct doubles: NumPy
+  refused, which gave a 500. The histogram now uses the largest k′ ≤ k whose edges are strictly
+  increasing (k′ = 1 always works when min < max) and adds a note. Tested on one, four and
+  subnormal steps (`test_statistics.py`) and through HTTP (`test_quant_api.py`).
 
 ### What is tested (`backend/tests/quant/`, `tests/api/test_quant_api.py`; 226 tests)
 | Check | Kind |

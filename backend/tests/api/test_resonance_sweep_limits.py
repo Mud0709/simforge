@@ -25,6 +25,7 @@ from simforge.physics.oscillator.resonance_sweep import (
     MAX_N_FREQUENCIES,
     MAX_RESONANCE_SWEEP_RHS_EVALUATIONS,
 )
+from simforge.physics.oscillator.resonance_sweep_schemas import ResonanceSweepParameters
 
 URL = "/api/v1/physics/oscillator/resonance-sweep"
 # Plan check (3) of slice 4: the slowest request must answer within half of the 30 s Next.js
@@ -173,6 +174,25 @@ def test_not_underdamped_is_refused_saying_what_to_change(
     assert r.status_code == 422
     assert explained(r)
     assert "damping" in detail_text(r)
+
+
+@pytest.mark.parametrize("f0", [5e-324, 1e-300, 1e-200, 1e-48])
+def test_a_drive_too_weak_to_check_is_refused(
+    client: TestClient, no_solve: None, f0: float
+) -> None:
+    # Defaults m = 1 kg, k = 25 N/m, b = 1 kg/s (gamma = 0.5 1/s), w from 0.5 to 15 rad/s. The
+    # smallest A is at w = 15: A = F0 / sqrt((25 - 225)^2 + 15^2) = F0 / 200.56, so F0 = 1e-48 N
+    # gives A ~ 5e-51 m, below the 1e-50 m floor. Smaller F0 gave a 500 before (2026-12-10).
+    r = post(client, {"drive_amplitude": f0})
+    assert r.status_code == 422, r.text
+    assert explained(r)
+    assert "1e-50" in detail_text(r)
+    assert "drive_amplitude" in detail_text(r)
+
+
+def test_a_drive_just_above_the_amplitude_floor_passes_validation() -> None:
+    # F0 = 1e-47 N gives A ~ 5e-50 m at w = 15 rad/s (worked above), above the floor.
+    ResonanceSweepParameters(drive_amplitude=1e-47)
 
 
 def test_quality_factor_above_300_is_refused_saying_what_to_change(

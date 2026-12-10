@@ -335,7 +335,10 @@ lab page fills its form from the stored inputs without running anything. A run c
 **name** and a **note** (schema v3, migrated like v2: backup, one transaction). They are
 labels, not part of the scientific record: `PATCH` can change only them, and the page shows
 them as plain text. With no authentication, anyone using the deployment can edit labels;
-deletion stays deferred because it could destroy records.
+deletion stays deferred because it could destroy records. A row that no longer parses as a
+record (only possible if the database is edited outside SimForge: a non-object `inputs`, a
+non-finite number, bad JSON) raises `UnreadableRecordError`: the list leaves it out, and the
+run's own endpoints answer 422 naming it, never a 500 (2026-12-10).
 
 ### 17. Comparison and export (roadmap 1.6)
 A lab page can pin a run as its **reference run**: the charts draw the reference's curves
@@ -887,6 +890,10 @@ registry, the experiment log, replay and the 1.6 wiring.
 - **P1 kinematics and motion graphs:** one model, `setup` told apart by `kind` (`line`,
   `projectile`); suvat closed forms in a pure core, the projectile cross-checked against the main
   lab's exact solution at b = 0, which with b > 0 also draws the optional drag path.
+- **No subnormal inputs** (2026-12-10): every Foundations physics request model derives from
+  `foundations/physics/inputs.py::FoundationsInput`, which refuses a float with
+  0 < |x| < 2.2e-308 (422 naming the field; 0 stays valid). The checks' relative scales
+  underflowed to 0 on such inputs and gave false Fails or a 500.
 
 ## API endpoints
 
