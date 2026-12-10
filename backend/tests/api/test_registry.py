@@ -408,6 +408,23 @@ CASES: list[tuple[str, str, dict[str, Any], bytes | None]] = [
         },
         None,
     ),
+    (
+        "quant.stats.correlation",
+        "/api/v1/quant/stats/correlation",
+        {
+            "source": {"kind": "sample", "sample_id": "lab_measurements"},
+            "recipe": {"steps": [{"op": "sort", "column": "period_s"}]},
+            "columns": ["period_s", "length_cm", "trial"],
+            "confidence": 0.9,
+        },
+        None,
+    ),
+    (
+        "quant.stats.correlation.coverage",
+        "/api/v1/quant/stats/correlation/coverage",
+        {"rho": 0.6, "n": 15, "replications": 400, "scenario": "normal", "seed": 77},
+        None,
+    ),
 ]
 
 

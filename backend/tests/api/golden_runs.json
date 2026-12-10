@@ -1595,5 +1595,76 @@
    "source": "sample",
    "time_rows_left_out": 0
   }
+ },
+ {
+  "environment": {
+   "cpu": "Intel(R) Xeon(R) Processor @ 2.30GHz",
+   "numpy_version": "2.5.4",
+   "platform": "linux-x86_64",
+   "scipy_version": "1.18.1"
+  },
+  "inputs": {
+   "columns": [
+    4,
+    3,
+    0
+   ],
+   "confidence": 0.9,
+   "dataset": {
+    "byte_size": 382,
+    "sha256": "78f4873f95afad908a219eb3e5ad133111b1b3f5c449a987033b09a6b21acd84"
+   },
+   "options": {
+    "column_types": [],
+    "delimiter": "comma",
+    "missing_markers": [
+     "N/A",
+     "NA",
+     "NaN",
+     "None",
+     "null"
+    ]
+   },
+   "recipe": {
+    "sha256": "16298fbec3ca2a0faaad4960fe2b67c7fc27cfc6e8702b9dae3d7b5333b86266",
+    "steps": 1
+   }
+  },
+  "model_id": "quant.stats.correlation",
+  "model_version": "1.0.0",
+  "output_digest": "f11a00e7ea7da734116725715f2b10526f160457add4e368249c289717619316",
+  "summary": {
+   "clipped": 0,
+   "columns": 3,
+   "pairs": 3,
+   "pairs_with_pearson": 3,
+   "rows": 12,
+   "sample_id": "lab_measurements",
+   "source": "sample"
+  }
+ },
+ {
+  "environment": {
+   "cpu": "Intel(R) Xeon(R) Processor @ 2.30GHz",
+   "numpy_version": "2.5.4",
+   "platform": "linux-x86_64",
+   "scipy_version": "1.18.1"
+  },
+  "inputs": {
+   "confidence": 0.95,
+   "n": 15,
+   "replications": 400,
+   "rho": 0.6,
+   "scenario": "normal",
+   "seed": 77
+  },
+  "model_id": "quant.stats.correlation.coverage",
+  "model_version": "1.0.0",
+  "output_digest": "976eff61e87c643f252fa17b694f0068852bb381cc97fd6e7e4cbc59ac564be7",
+  "summary": {
+   "pearson_hits": 378,
+   "replications": 400,
+   "spearman_hits": 387
+  }
  }
 ]

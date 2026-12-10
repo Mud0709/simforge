@@ -1170,6 +1170,40 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  "/api/v1/quant/stats/correlation": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** Correlation */
+    post: operations["correlation_api_v1_quant_stats_correlation_post"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/quant/stats/correlation/coverage": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** Correlation Coverage */
+    post: operations["correlation_coverage_api_v1_quant_stats_correlation_coverage_post"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -1784,6 +1818,184 @@ export interface components {
        */
       rho: number;
     };
+    /** CorrelationColumn */
+    CorrelationColumn: {
+      /**
+       * Index
+       * @description Position in the cleaned table (0-based).
+       */
+      index: number;
+      /** Name */
+      name: string;
+      /** Valid Count */
+      valid_count: number;
+    };
+    /** CorrelationRequest */
+    CorrelationRequest: {
+      /**
+       * Columns
+       * @description 2-8 numeric columns of the cleaned table; empty = the first 8 numeric.
+       */
+      columns?: string[];
+      /**
+       * Confidence
+       * @description Confidence level of the intervals: 0.9, 0.95 or 0.99.
+       * @default 0.95
+       * @enum {number}
+       */
+      confidence?: 0.9 | 0.95 | 0.99;
+      options?: components["schemas"]["ParseOptions"];
+      recipe?: components["schemas"]["Recipe"];
+      /**
+       * Save Experiment
+       * @description Opt in to logging this run. Stored as for exploration: hashes, options, column positions and the confidence; never names or rows.
+       * @default false
+       */
+      save_experiment?: boolean;
+      /** Source */
+      source: components["schemas"]["UploadSource"] | components["schemas"]["SampleSource"];
+    };
+    /** CorrelationResponse */
+    CorrelationResponse: {
+      /** Assumptions */
+      assumptions: components["schemas"]["Assumption"][];
+      /** Checks */
+      checks: components["schemas"]["ValidationCheck"][];
+      /** Columns */
+      columns: components["schemas"]["CorrelationColumn"][];
+      /** Confidence */
+      confidence: number;
+      dataset: components["schemas"]["DatasetIdentity"];
+      /** Many Tests Note */
+      many_tests_note: string;
+      metadata: components["schemas"]["RunMetadata"];
+      /** Method Note */
+      method_note: string;
+      model: components["schemas"]["ModelInfo"];
+      /** N Rows */
+      n_rows: number;
+      options: components["schemas"]["ParseOptions"];
+      /** Pairs */
+      pairs: components["schemas"]["PairResult"][];
+      /** Recipe Sha256 */
+      recipe_sha256: string;
+      /** Recipe Steps */
+      recipe_steps: number;
+    };
+    /** CoverageCount */
+    CoverageCount: {
+      /**
+       * Coverage
+       * @description hits / replications.
+       */
+      coverage: number;
+      /** Hits */
+      hits: number;
+      /**
+       * Mean Estimate
+       * @description Mean of the simulated coefficients.
+       */
+      mean_estimate: number;
+      /** Nominal Band High */
+      nominal_band_high: number;
+      /**
+       * Nominal Band Low
+       * @description Central 99.9 % range of hits / replications for a method whose coverage is exactly the nominal level.
+       */
+      nominal_band_low: number;
+      /** Sd Estimate */
+      sd_estimate: number;
+      /**
+       * Target
+       * @description The true value the interval should contain.
+       */
+      target: number;
+    };
+    /** CoverageRequest */
+    CoverageRequest: {
+      /**
+       * Confidence
+       * @description Confidence level of the intervals: 0.9, 0.95 or 0.99.
+       * @default 0.95
+       * @enum {number}
+       */
+      confidence?: 0.9 | 0.95 | 0.99;
+      /**
+       * N
+       * @description Pairs per sample.
+       * @default 20
+       */
+      n?: number;
+      /**
+       * Replications
+       * @description Simulated samples.
+       * @default 5000
+       */
+      replications?: number;
+      /**
+       * Rho
+       * @description True correlation rho of the simulated pairs, |rho| ≤ 0.99.
+       * @default 0.5
+       */
+      rho?: number;
+      /**
+       * Save Experiment
+       * @default false
+       */
+      save_experiment?: boolean;
+      /**
+       * Scenario
+       * @description normal: bivariate normal (the labels' assumption holds); t3: bivariate t with 3 degrees of freedom (heavy tails, the assumption broken on purpose).
+       * @default normal
+       * @enum {string}
+       */
+      scenario?: "normal" | "t3";
+      /**
+       * Seed
+       * @description Seed of PCG64(SeedSequence(seed)); the same seed gives the same samples.
+       * @default 12345
+       */
+      seed?: number;
+    };
+    /** CoverageResponse */
+    CoverageResponse: {
+      /** Assumptions */
+      assumptions: components["schemas"]["Assumption"][];
+      /** Checks */
+      checks: components["schemas"]["ValidationCheck"][];
+      /** Confidence */
+      confidence: number;
+      /**
+       * Exact Pearson Coverage
+       * @description The Fisher interval's exact coverage under bivariate normality (numerical integration of Hotelling's density); None under t3.
+       */
+      exact_pearson_coverage: number | null;
+      metadata: components["schemas"]["RunMetadata"];
+      /** Method Note */
+      method_note: string;
+      model: components["schemas"]["ModelInfo"];
+      /** N */
+      n: number;
+      pearson: components["schemas"]["CoverageCount"];
+      /**
+       * Perfect Spearman
+       * @description Samples with |r_s| = 1: their interval misses.
+       */
+      perfect_spearman: number;
+      /** Replications */
+      replications: number;
+      /** Rho */
+      rho: number;
+      /**
+       * Scenario
+       * @enum {string}
+       */
+      scenario: "normal" | "t3";
+      /** Seed */
+      seed: number;
+      /** @description None under t3 (no closed-form target). */
+      spearman: components["schemas"]["CoverageCount"] | null;
+    };
     /** DatasetIdentity */
     DatasetIdentity: {
       /** Byte Size */
@@ -2318,6 +2530,46 @@ export interface components {
        * @description |numerical - analytical| / |analytical|; null when the reference is 0.
        */
       relative: number | null;
+    };
+    /** Estimate */
+    Estimate: {
+      /**
+       * Clipped
+       * @description Rounding took |value| past 1 by at most 4ε; set to ±1.
+       */
+      clipped: boolean;
+      /** Interval High */
+      interval_high: number | null;
+      /**
+       * Interval Label
+       * @default approximate
+       * @constant
+       */
+      interval_label?: "approximate";
+      /**
+       * Interval Low
+       * @description None with fewer than 4 rows.
+       */
+      interval_low: number | null;
+      /** Notes */
+      notes: string[];
+      /** P Below */
+      p_below?: number | null;
+      /**
+       * P Label
+       * @enum {string}
+       */
+      p_label: "exact_if_bivariate_normal" | "exact_permutation" | "approximate";
+      /**
+       * P Value
+       * @description Two-sided, for 'no correlation'. None at |value| = 1 or when below 1e-300 (then `p_below` is 1e-300).
+       */
+      p_value: number | null;
+      /**
+       * Value
+       * @description None with fewer than 3 rows or a constant column.
+       */
+      value: number | null;
     };
     /** EventRow */
     EventRow: {
@@ -5663,6 +5915,23 @@ export interface components {
        */
       complete: number;
     };
+    /** PairResult */
+    PairResult: {
+      /**
+       * A
+       * @description Position in `columns`.
+       */
+      a: number;
+      /** B */
+      b: number;
+      /**
+       * N
+       * @description Rows where both values are valid (pairwise complete).
+       */
+      n: number;
+      pearson: components["schemas"]["Estimate"];
+      spearman: components["schemas"]["Estimate"];
+    };
     /** ParseOptions */
     ParseOptions: {
       /**
@@ -6437,6 +6706,8 @@ export interface components {
         | components["schemas"]["ProfileResponse"]
         | components["schemas"]["CleanResponse"]
         | components["schemas"]["ExploreResponse"]
+        | components["schemas"]["CorrelationResponse"]
+        | components["schemas"]["CoverageResponse"]
         | components["schemas"]["QuadraticDragResponse"]
         | components["schemas"]["QuadraticAngleSweepResponse"]
         | components["schemas"]["OscillatorResponse"]
@@ -10052,6 +10323,72 @@ export interface operations {
         };
         content: {
           "application/json": components["schemas"]["SampleInfo"][];
+        };
+      };
+    };
+  };
+  correlation_api_v1_quant_stats_correlation_post: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["CorrelationRequest"];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["CorrelationResponse"];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  correlation_coverage_api_v1_quant_stats_correlation_coverage_post: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["CoverageRequest"];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["CoverageResponse"];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
         };
       };
     };

@@ -24,6 +24,14 @@ from simforge.quant.profiling.schemas import (
     ProfileResponse,
     SampleInfo,
 )
+from simforge.quant.stats import correlation_model as correlating
+from simforge.quant.stats import coverage_model as covering
+from simforge.quant.stats.schemas import (
+    CorrelationRequest,
+    CorrelationResponse,
+    CoverageRequest,
+    CoverageResponse,
+)
 
 router = APIRouter(prefix="/quant", tags=["quant"])
 
@@ -324,3 +332,157 @@ DATA_EXPLORE = ModelEntry(
 @router.post("/data/explore")
 async def explore_dataset(request: ExploreRequest, repo: Repository) -> ExploreResponse:
     return await execute(DATA_EXPLORE, request, repo, save=request.save_experiment)
+
+
+# --- Correlation (roadmap 5.3) ---------------------------------------------------------------
+
+
+def _correlation_inputs(
+    _: CorrelationRequest, result: correlating.CorrelationComputation
+) -> dict[str, Any]:
+    # As exploration: columns as positions in the cleaned table, never names.
+    return {
+        "dataset": {"sha256": result.dataset.sha256, "byte_size": result.dataset.byte_size},
+        "options": result.options.model_dump(mode="json"),
+        "recipe": {"sha256": result.recipe_sha256, "steps": result.recipe_steps},
+        "columns": result.positions,
+        "confidence": result.confidence,
+    }
+
+
+def _correlation_summary(result: correlating.CorrelationComputation) -> dict[str, Any]:
+    return {
+        "source": result.dataset.source,
+        "sample_id": result.dataset.sample_id,
+        "rows": result.n_rows,
+        "columns": len(result.columns),
+        "pairs": len(result.pairs),
+        "pairs_with_pearson": sum(p.pearson.value is not None for p in result.pairs),
+        "clipped": result.clipped,
+    }
+
+
+def _correlation_response(
+    request: CorrelationRequest, result: correlating.CorrelationComputation, metadata: RunMetadata
+) -> CorrelationResponse:
+    return CorrelationResponse(
+        model=correlating.MODEL_INFO,
+        dataset=result.dataset,
+        options=result.options,
+        recipe_sha256=result.recipe_sha256,
+        recipe_steps=result.recipe_steps,
+        n_rows=result.n_rows,
+        confidence=result.confidence,
+        columns=result.columns,
+        pairs=result.pairs,
+        many_tests_note=correlating.many_tests_note(len(result.pairs)),
+        assumptions=correlating.ASSUMPTIONS,
+        checks=result.checks,
+        method_note=correlating.METHOD_NOTE,
+        metadata=metadata,
+    )
+
+
+def _correlation_rebuild(inputs: dict[str, Any], dataset: bytes | None) -> CorrelationRequest:
+    """As exploration: the file and recipe as for a cleaning run, then positions to names."""
+    clean = _clean_rebuild(inputs, dataset)
+    _, table = load_table(clean.source, clean.options, clean.recipe)
+    positions: list[int] = inputs["columns"]
+    if any(not 0 <= i < len(table.header) for i in positions):
+        raise LookupError("the stored column positions do not fit the cleaned table")
+    return CorrelationRequest.model_validate(
+        {
+            "source": clean.source.model_dump(mode="json"),
+            "options": inputs["options"],
+            "recipe": clean.recipe.model_dump(mode="json"),
+            "columns": [table.header[i] for i in positions],
+            "confidence": inputs["confidence"],
+            "save_experiment": False,
+        }
+    )
+
+
+STATS_CORRELATION = ModelEntry(
+    info=correlating.MODEL_INFO,
+    request_type=CorrelationRequest,
+    compute=correlating.run,
+    inputs=_correlation_inputs,
+    summary=_correlation_summary,
+    respond=_correlation_response,
+    elapsed_ms=lambda r: r.elapsed_ms,
+    rebuild=_correlation_rebuild,
+    # Counts only in the stored summary; coefficients stay in the response (and its digest).
+    tolerances=lambda inputs, summary: {
+        "*": Tolerance.exact("Counts: exact, by definition of the pairs and rows used.")
+    },
+    replay_needs_file=lambda inputs: (
+        profiling.sample_with_hash(inputs["dataset"]["sha256"]) is None
+    ),
+    replay_needs_recipe=lambda inputs: inputs["recipe"]["steps"] != 0,
+    headline=lambda s: f"{s['columns']} columns, {s['pairs']} pairs, {s['rows']} rows",
+)
+
+
+@router.post("/stats/correlation")
+async def correlation(request: CorrelationRequest, repo: Repository) -> CorrelationResponse:
+    return await execute(STATS_CORRELATION, request, repo, save=request.save_experiment)
+
+
+def _coverage_inputs(request: CoverageRequest, _: covering.CoverageComputation) -> dict[str, Any]:
+    return request.model_dump(mode="json", exclude={"save_experiment"})
+
+
+def _coverage_summary(result: covering.CoverageComputation) -> dict[str, Any]:
+    return {
+        "pearson_hits": result.pearson.hits,
+        "spearman_hits": None if result.spearman is None else result.spearman.hits,
+        "replications": result.request.replications,
+    }
+
+
+def _coverage_response(
+    request: CoverageRequest, result: covering.CoverageComputation, metadata: RunMetadata
+) -> CoverageResponse:
+    return CoverageResponse(
+        model=covering.MODEL_INFO,
+        rho=request.rho,
+        n=request.n,
+        replications=request.replications,
+        confidence=request.confidence,
+        scenario=request.scenario,
+        seed=request.seed,
+        pearson=result.pearson,
+        exact_pearson_coverage=result.exact,
+        spearman=result.spearman,
+        perfect_spearman=result.result.perfect_spearman,
+        assumptions=covering.ASSUMPTIONS,
+        checks=result.checks,
+        method_note=covering.METHOD_NOTE,
+        metadata=metadata,
+    )
+
+
+STATS_CORRELATION_COVERAGE = ModelEntry(
+    info=covering.MODEL_INFO,
+    request_type=CoverageRequest,
+    compute=covering.run,
+    inputs=_coverage_inputs,
+    summary=_coverage_summary,
+    respond=_coverage_response,
+    elapsed_ms=lambda r: r.elapsed_ms,
+    rebuild=lambda inputs, dataset: CoverageRequest.model_validate(
+        {**inputs, "save_experiment": False}
+    ),
+    # Seeded counts: the same seed gives the same draws, so any change is a real change.
+    tolerances=lambda inputs, summary: {
+        "*": Tolerance.exact("Seeded counts: exact for the same NumPy generator.")
+    },
+    headline=lambda s: (
+        f"Pearson {s['pearson_hits']} of {s['replications']} intervals contained the true value"
+    ),
+)
+
+
+@router.post("/stats/correlation/coverage")
+async def correlation_coverage(request: CoverageRequest, repo: Repository) -> CoverageResponse:
+    return await execute(STATS_CORRELATION_COVERAGE, request, repo, save=request.save_experiment)

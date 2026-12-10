@@ -1193,6 +1193,400 @@
         "title": "Convergence",
         "type": "object"
       },
+      "CorrelationColumn": {
+        "additionalProperties": false,
+        "properties": {
+          "index": {
+            "description": "Position in the cleaned table (0-based).",
+            "title": "Index",
+            "type": "integer"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "valid_count": {
+            "title": "Valid Count",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "index",
+          "name",
+          "valid_count"
+        ],
+        "title": "CorrelationColumn",
+        "type": "object"
+      },
+      "CorrelationRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "columns": {
+            "description": "2-8 numeric columns of the cleaned table; empty = the first 8 numeric.",
+            "items": {
+              "maxLength": 200,
+              "minLength": 1,
+              "type": "string"
+            },
+            "maxItems": 8,
+            "title": "Columns",
+            "type": "array"
+          },
+          "confidence": {
+            "default": 0.95,
+            "description": "Confidence level of the intervals: 0.9, 0.95 or 0.99.",
+            "enum": [
+              0.9,
+              0.95,
+              0.99
+            ],
+            "title": "Confidence",
+            "type": "number"
+          },
+          "options": {
+            "$ref": "#/components/schemas/ParseOptions"
+          },
+          "recipe": {
+            "$ref": "#/components/schemas/Recipe"
+          },
+          "save_experiment": {
+            "default": false,
+            "description": "Opt in to logging this run. Stored as for exploration: hashes, options, column positions and the confidence; never names or rows.",
+            "title": "Save Experiment",
+            "type": "boolean"
+          },
+          "source": {
+            "discriminator": {
+              "mapping": {
+                "sample": "#/components/schemas/SampleSource",
+                "upload": "#/components/schemas/UploadSource"
+              },
+              "propertyName": "kind"
+            },
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/UploadSource"
+              },
+              {
+                "$ref": "#/components/schemas/SampleSource"
+              }
+            ],
+            "title": "Source"
+          }
+        },
+        "required": [
+          "source"
+        ],
+        "title": "CorrelationRequest",
+        "type": "object"
+      },
+      "CorrelationResponse": {
+        "additionalProperties": false,
+        "properties": {
+          "assumptions": {
+            "items": {
+              "$ref": "#/components/schemas/Assumption"
+            },
+            "title": "Assumptions",
+            "type": "array"
+          },
+          "checks": {
+            "items": {
+              "$ref": "#/components/schemas/ValidationCheck"
+            },
+            "title": "Checks",
+            "type": "array"
+          },
+          "columns": {
+            "items": {
+              "$ref": "#/components/schemas/CorrelationColumn"
+            },
+            "title": "Columns",
+            "type": "array"
+          },
+          "confidence": {
+            "title": "Confidence",
+            "type": "number"
+          },
+          "dataset": {
+            "$ref": "#/components/schemas/DatasetIdentity"
+          },
+          "many_tests_note": {
+            "title": "Many Tests Note",
+            "type": "string"
+          },
+          "metadata": {
+            "$ref": "#/components/schemas/RunMetadata"
+          },
+          "method_note": {
+            "title": "Method Note",
+            "type": "string"
+          },
+          "model": {
+            "$ref": "#/components/schemas/ModelInfo"
+          },
+          "n_rows": {
+            "title": "N Rows",
+            "type": "integer"
+          },
+          "options": {
+            "$ref": "#/components/schemas/ParseOptions"
+          },
+          "pairs": {
+            "items": {
+              "$ref": "#/components/schemas/PairResult"
+            },
+            "title": "Pairs",
+            "type": "array"
+          },
+          "recipe_sha256": {
+            "title": "Recipe Sha256",
+            "type": "string"
+          },
+          "recipe_steps": {
+            "title": "Recipe Steps",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "model",
+          "dataset",
+          "options",
+          "recipe_sha256",
+          "recipe_steps",
+          "n_rows",
+          "confidence",
+          "columns",
+          "pairs",
+          "many_tests_note",
+          "assumptions",
+          "checks",
+          "method_note",
+          "metadata"
+        ],
+        "title": "CorrelationResponse",
+        "type": "object"
+      },
+      "CoverageCount": {
+        "additionalProperties": false,
+        "properties": {
+          "coverage": {
+            "description": "hits / replications.",
+            "title": "Coverage",
+            "type": "number"
+          },
+          "hits": {
+            "title": "Hits",
+            "type": "integer"
+          },
+          "mean_estimate": {
+            "description": "Mean of the simulated coefficients.",
+            "title": "Mean Estimate",
+            "type": "number"
+          },
+          "nominal_band_high": {
+            "title": "Nominal Band High",
+            "type": "number"
+          },
+          "nominal_band_low": {
+            "description": "Central 99.9 % range of hits / replications for a method whose coverage is exactly the nominal level.",
+            "title": "Nominal Band Low",
+            "type": "number"
+          },
+          "sd_estimate": {
+            "title": "Sd Estimate",
+            "type": "number"
+          },
+          "target": {
+            "description": "The true value the interval should contain.",
+            "title": "Target",
+            "type": "number"
+          }
+        },
+        "required": [
+          "target",
+          "hits",
+          "coverage",
+          "nominal_band_low",
+          "nominal_band_high",
+          "mean_estimate",
+          "sd_estimate"
+        ],
+        "title": "CoverageCount",
+        "type": "object"
+      },
+      "CoverageRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "confidence": {
+            "default": 0.95,
+            "description": "Confidence level of the intervals: 0.9, 0.95 or 0.99.",
+            "enum": [
+              0.9,
+              0.95,
+              0.99
+            ],
+            "title": "Confidence",
+            "type": "number"
+          },
+          "n": {
+            "default": 20,
+            "description": "Pairs per sample.",
+            "maximum": 1000.0,
+            "minimum": 4.0,
+            "title": "N",
+            "type": "integer"
+          },
+          "replications": {
+            "default": 5000,
+            "description": "Simulated samples.",
+            "maximum": 20000.0,
+            "minimum": 100.0,
+            "title": "Replications",
+            "type": "integer"
+          },
+          "rho": {
+            "default": 0.5,
+            "description": "True correlation rho of the simulated pairs, |rho| \u2264 0.99.",
+            "maximum": 0.99,
+            "minimum": -0.99,
+            "title": "Rho",
+            "type": "number"
+          },
+          "save_experiment": {
+            "default": false,
+            "title": "Save Experiment",
+            "type": "boolean"
+          },
+          "scenario": {
+            "default": "normal",
+            "description": "normal: bivariate normal (the labels' assumption holds); t3: bivariate t with 3 degrees of freedom (heavy tails, the assumption broken on purpose).",
+            "enum": [
+              "normal",
+              "t3"
+            ],
+            "title": "Scenario",
+            "type": "string"
+          },
+          "seed": {
+            "default": 12345,
+            "description": "Seed of PCG64(SeedSequence(seed)); the same seed gives the same samples.",
+            "maximum": 9007199254740991.0,
+            "minimum": 0.0,
+            "title": "Seed",
+            "type": "integer"
+          }
+        },
+        "title": "CoverageRequest",
+        "type": "object"
+      },
+      "CoverageResponse": {
+        "additionalProperties": false,
+        "properties": {
+          "assumptions": {
+            "items": {
+              "$ref": "#/components/schemas/Assumption"
+            },
+            "title": "Assumptions",
+            "type": "array"
+          },
+          "checks": {
+            "items": {
+              "$ref": "#/components/schemas/ValidationCheck"
+            },
+            "title": "Checks",
+            "type": "array"
+          },
+          "confidence": {
+            "title": "Confidence",
+            "type": "number"
+          },
+          "exact_pearson_coverage": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The Fisher interval's exact coverage under bivariate normality (numerical integration of Hotelling's density); None under t3.",
+            "title": "Exact Pearson Coverage"
+          },
+          "metadata": {
+            "$ref": "#/components/schemas/RunMetadata"
+          },
+          "method_note": {
+            "title": "Method Note",
+            "type": "string"
+          },
+          "model": {
+            "$ref": "#/components/schemas/ModelInfo"
+          },
+          "n": {
+            "title": "N",
+            "type": "integer"
+          },
+          "pearson": {
+            "$ref": "#/components/schemas/CoverageCount"
+          },
+          "perfect_spearman": {
+            "description": "Samples with |r_s| = 1: their interval misses.",
+            "title": "Perfect Spearman",
+            "type": "integer"
+          },
+          "replications": {
+            "title": "Replications",
+            "type": "integer"
+          },
+          "rho": {
+            "title": "Rho",
+            "type": "number"
+          },
+          "scenario": {
+            "enum": [
+              "normal",
+              "t3"
+            ],
+            "title": "Scenario",
+            "type": "string"
+          },
+          "seed": {
+            "title": "Seed",
+            "type": "integer"
+          },
+          "spearman": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/CoverageCount"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "None under t3 (no closed-form target)."
+          }
+        },
+        "required": [
+          "model",
+          "rho",
+          "n",
+          "replications",
+          "confidence",
+          "scenario",
+          "seed",
+          "pearson",
+          "exact_pearson_coverage",
+          "spearman",
+          "perfect_spearman",
+          "assumptions",
+          "checks",
+          "method_note",
+          "metadata"
+        ],
+        "title": "CoverageResponse",
+        "type": "object"
+      },
       "DatasetIdentity": {
         "additionalProperties": false,
         "properties": {
@@ -2334,6 +2728,107 @@
           "relative"
         ],
         "title": "ErrorMetric",
+        "type": "object"
+      },
+      "Estimate": {
+        "additionalProperties": false,
+        "properties": {
+          "clipped": {
+            "description": "Rounding took |value| past 1 by at most 4\u03b5; set to \u00b11.",
+            "title": "Clipped",
+            "type": "boolean"
+          },
+          "interval_high": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Interval High"
+          },
+          "interval_label": {
+            "const": "approximate",
+            "default": "approximate",
+            "title": "Interval Label",
+            "type": "string"
+          },
+          "interval_low": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "None with fewer than 4 rows.",
+            "title": "Interval Low"
+          },
+          "notes": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Notes",
+            "type": "array"
+          },
+          "p_below": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "P Below"
+          },
+          "p_label": {
+            "enum": [
+              "exact_if_bivariate_normal",
+              "exact_permutation",
+              "approximate"
+            ],
+            "title": "P Label",
+            "type": "string"
+          },
+          "p_value": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Two-sided, for 'no correlation'. None at |value| = 1 or when below 1e-300 (then `p_below` is 1e-300).",
+            "title": "P Value"
+          },
+          "value": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "None with fewer than 3 rows or a constant column.",
+            "title": "Value"
+          }
+        },
+        "required": [
+          "value",
+          "interval_low",
+          "interval_high",
+          "p_value",
+          "p_label",
+          "clipped",
+          "notes"
+        ],
+        "title": "Estimate",
         "type": "object"
       },
       "EventRow": {
@@ -9471,6 +9966,40 @@
         "title": "PairCount",
         "type": "object"
       },
+      "PairResult": {
+        "additionalProperties": false,
+        "properties": {
+          "a": {
+            "description": "Position in `columns`.",
+            "title": "A",
+            "type": "integer"
+          },
+          "b": {
+            "title": "B",
+            "type": "integer"
+          },
+          "n": {
+            "description": "Rows where both values are valid (pairwise complete).",
+            "title": "N",
+            "type": "integer"
+          },
+          "pearson": {
+            "$ref": "#/components/schemas/Estimate"
+          },
+          "spearman": {
+            "$ref": "#/components/schemas/Estimate"
+          }
+        },
+        "required": [
+          "a",
+          "b",
+          "n",
+          "pearson",
+          "spearman"
+        ],
+        "title": "PairResult",
+        "type": "object"
+      },
       "ParseOptions": {
         "additionalProperties": false,
         "properties": {
@@ -11105,6 +11634,12 @@
               },
               {
                 "$ref": "#/components/schemas/ExploreResponse"
+              },
+              {
+                "$ref": "#/components/schemas/CorrelationResponse"
+              },
+              {
+                "$ref": "#/components/schemas/CoverageResponse"
               },
               {
                 "$ref": "#/components/schemas/QuadraticDragResponse"
@@ -17113,6 +17648,88 @@
           }
         },
         "summary": "List Samples",
+        "tags": [
+          "quant"
+        ]
+      }
+    },
+    "/api/v1/quant/stats/correlation": {
+      "post": {
+        "operationId": "correlation_api_v1_quant_stats_correlation_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CorrelationRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CorrelationResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Correlation",
+        "tags": [
+          "quant"
+        ]
+      }
+    },
+    "/api/v1/quant/stats/correlation/coverage": {
+      "post": {
+        "operationId": "correlation_coverage_api_v1_quant_stats_correlation_coverage_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CoverageRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CoverageResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Correlation Coverage",
         "tags": [
           "quant"
         ]
