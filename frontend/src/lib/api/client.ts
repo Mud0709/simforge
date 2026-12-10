@@ -166,6 +166,8 @@ export type SampleInfo = Schemas["SampleInfo"];
 export type SampleId = SampleInfo["id"];
 export type CleanRequest = Schemas["CleanRequest"];
 export type CleanResponse = Schemas["CleanResponse"];
+export type ExploreRequest = Schemas["ExploreRequest"];
+export type ExploreResponse = Schemas["ExploreResponse"];
 export type Recipe = Schemas["Recipe"];
 export type RecipeStep = NonNullable<Recipe["steps"]>[number];
 export type RecipeOp = RecipeStep["op"];
@@ -455,6 +457,11 @@ export function profileDataset(body: ProfileRequest): Promise<ProfileResponse> {
 
 export function cleanDataset(body: CleanRequest): Promise<CleanResponse> {
   return request("/quant/data/clean", { method: "POST", body: JSON.stringify(body) });
+}
+
+/** Roadmap 5.2: summaries, lag-1 autocorrelation, scatter subset and time plots. */
+export function exploreDataset(body: ExploreRequest): Promise<ExploreResponse> {
+  return request("/quant/data/explore", { method: "POST", body: JSON.stringify(body) });
 }
 
 /** One saved run. */

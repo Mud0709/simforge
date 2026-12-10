@@ -2514,6 +2514,8 @@ export interface components {
       options: components["schemas"]["ParseOptions"];
       /** Recipe Sha256 */
       recipe_sha256: string;
+      /** Recipe Steps */
+      recipe_steps: number;
       scatter: components["schemas"]["ScatterSubset"];
       time: components["schemas"]["TimePlot"] | null;
     };
@@ -7692,6 +7694,11 @@ export interface components {
       gaps: components["schemas"]["TimeGap"][];
       /** Gaps Total */
       gaps_total: number;
+      /**
+       * Index
+       * @description The date column's position in the cleaned table.
+       */
+      index: number;
       /** K */
       k: number;
       /** Median Interval Days */

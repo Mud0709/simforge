@@ -216,13 +216,19 @@ def run(request: ExploreRequest) -> ExploreComputation:
     )
 
     time_plot: TimePlot | None = None
-    if order is not None and dates is not None and request.time_column is not None:
+    if (
+        order is not None
+        and dates is not None
+        and request.time_column is not None
+        and time_position is not None
+    ):
         sorted_times = dates[order]
         picked, tk = every_kth(np.ones(len(order), dtype=bool), TIME_CAP)
         rows = order[picked]
         gaps = find_gaps(sorted_times)
         time_plot = TimePlot(
             column=request.time_column,
+            index=time_position,
             rows_left_out=n - len(order),
             k=tk,
             cap=TIME_CAP,

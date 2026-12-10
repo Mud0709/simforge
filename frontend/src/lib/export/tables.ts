@@ -18,6 +18,7 @@ import type {
   OscillatorIntegratorResponse,
   OscillatorResponse,
   CleanResponse,
+  ExploreResponse,
   ProfileResponse,
   ProjectileResponse,
   QuadraticAngleSweepResponse,
@@ -1025,6 +1026,47 @@ export function cleanTables(r: CleanResponse): Table[] {
   ];
 }
 
+/** Roadmap 5.2: per-column statistics, the shown scatter rows and the time-plot gaps. */
+export function exploreTables(r: ExploreResponse): Table[] {
+  const cols = r.columns;
+  const tables: Table[] = [
+    {
+      name: "columns",
+      label: "column statistics",
+      columns: [
+        { name: "column", values: cols.map((c) => c.name) },
+        { name: "count", values: cols.map((c) => c.summary?.count ?? 0) },
+        { name: "mean", values: cols.map((c) => c.summary?.mean ?? null) },
+        { name: "std", values: cols.map((c) => c.summary?.std ?? null) },
+        { name: "lag1_autocorrelation", values: cols.map((c) => c.lag1) },
+        { name: "lag1_pairs", values: cols.map((c) => c.lag1_pairs) },
+        { name: "lag1_order", values: cols.map((c) => c.lag1_order) },
+      ],
+    },
+    {
+      name: "scatter_rows",
+      label: `shown scatter rows (every ${r.scatter.k}th complete row)`,
+      columns: [
+        { name: "source_row", values: r.scatter.source_rows },
+        ...cols.map((c, i) => ({ name: c.name, values: r.scatter.values[i] ?? [] })),
+      ],
+    },
+  ];
+  if (r.time) {
+    const gaps = r.time.gaps;
+    tables.push({
+      name: "time_gaps",
+      label: "time gaps",
+      columns: [
+        { name: "start", values: gaps.map((g) => g.start) },
+        { name: "end", values: gaps.map((g) => g.end) },
+        { name: "days", values: gaps.map((g) => g.days) },
+      ],
+    });
+  }
+  return tables;
+}
+
 /** IB Foundations Q1: the data (as sent and sorted) and every statistic under both conventions. */
 export function descriptiveTables(r: DescriptiveResponse): Table[] {
   const stats: [string, Cell, Cell][] = [
@@ -1092,6 +1134,7 @@ export type ExportableResponse =
   | SensitivityResponse
   | ProfileResponse
   | CleanResponse
+  | ExploreResponse
   | DescriptiveResponse;
 
 /** The CSV tables for any model's response, chosen by its model id ([] if unknown). */
@@ -1153,6 +1196,8 @@ export function exportTables(response: ExportableResponse): Table[] {
       return profileTables(response as ProfileResponse);
     case "quant.data.clean":
       return cleanTables(response as CleanResponse);
+    case "quant.data.explore":
+      return exploreTables(response as ExploreResponse);
     case "quant.foundations.descriptive":
       return descriptiveTables(response as DescriptiveResponse);
     default:

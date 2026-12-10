@@ -269,6 +269,16 @@ export function inputFields(r: ModelResponse): Fields {
       recipe: { sha256: r.recipe_sha256, steps: r.recipe_log.length },
     });
   }
+  if (isModelResponse(r, "quant.data.explore")) {
+    // As inputs= in backend/.../routes/quant.py: columns by position, never by name.
+    return flatten({
+      dataset: { sha256: r.dataset.sha256, byte_size: r.dataset.byte_size },
+      options: r.options,
+      recipe: { sha256: r.recipe_sha256, steps: r.recipe_steps },
+      columns: r.columns.map((c) => c.index),
+      time_column: r.time?.index ?? null,
+    });
+  }
   if (isModelResponse(r, "quant.foundations.descriptive")) {
     // As inputs= in backend/.../routes/foundations_quant.py: the values as sent, a and b.
     return flatten({ values: r.values, scale: r.scale, shift: r.shift });
@@ -629,6 +639,19 @@ export function summaryFields(r: ModelResponse): Fields {
       missing_cells: r.missing_cells,
       duplicate_rows: r.duplicates.duplicate_rows,
       cells_changed: r.recipe_log.reduce((sum, s) => sum + s.cells_changed, 0),
+    };
+  }
+  if (isModelResponse(r, "quant.data.explore")) {
+    // As summary= in backend/.../routes/quant.py (_explore_summary).
+    return {
+      source: r.dataset.source,
+      sample_id: r.dataset.sample_id,
+      rows: r.n_rows,
+      columns: r.columns.length,
+      complete_rows: r.scatter.n_complete,
+      shown_every_k: r.scatter.k,
+      time_rows_left_out: r.time?.rows_left_out ?? null,
+      gaps: r.time?.gaps_total ?? null,
     };
   }
   if (isModelResponse(r, "quant.foundations.descriptive")) {

@@ -135,6 +135,7 @@ class TimeGap(StrictModel):
 
 class TimePlot(StrictModel):
     column: str
+    index: int = Field(description="The date column's position in the cleaned table.")
     rows_left_out: int = Field(description="Rows with a missing or invalid date.")
     k: int
     cap: int
@@ -151,6 +152,7 @@ class ExploreResponse(StrictModel):
     dataset: DatasetIdentity
     options: ParseOptions
     recipe_sha256: str
+    recipe_steps: int
     n_rows: int = Field(description="Rows of the cleaned table.")
     columns: list[ExploreColumn]
     scatter: ScatterSubset

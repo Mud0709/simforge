@@ -91,6 +91,17 @@ const CASES: [string, string, Record<string, unknown>][] = [
     },
   ],
   [
+    // Roadmap 5.2: columns are stored as positions in the cleaned table, never names.
+    "quant.data.explore",
+    "/quant/data/explore",
+    {
+      source: { kind: "sample", sample_id: "lab_measurements" },
+      recipe: { steps: [{ op: "sort", column: "period_s" }] },
+      columns: ["period_s", "length_cm"],
+      time_column: "date",
+    },
+  ],
+  [
     "quant.dataset_profile (upload)",
     "/quant/datasets/profile",
     {

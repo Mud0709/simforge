@@ -2775,6 +2775,10 @@
             "title": "Recipe Sha256",
             "type": "string"
           },
+          "recipe_steps": {
+            "title": "Recipe Steps",
+            "type": "integer"
+          },
           "scatter": {
             "$ref": "#/components/schemas/ScatterSubset"
           },
@@ -2794,6 +2798,7 @@
           "dataset",
           "options",
           "recipe_sha256",
+          "recipe_steps",
           "n_rows",
           "columns",
           "scatter",
@@ -13711,6 +13716,11 @@
             "title": "Gaps Total",
             "type": "integer"
           },
+          "index": {
+            "description": "The date column's position in the cleaned table.",
+            "title": "Index",
+            "type": "integer"
+          },
           "k": {
             "title": "K",
             "type": "integer"
@@ -13765,6 +13775,7 @@
         },
         "required": [
           "column",
+          "index",
           "rows_left_out",
           "k",
           "cap",

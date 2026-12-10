@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 
 import { CleanPanel } from "@/components/CleanPanel";
 import { QuantLab } from "@/components/QuantLab";
@@ -20,6 +21,11 @@ export default function DatasetProfilePage() {
       </header>
       <QuantLab />
       <CleanPanel />
+      <p className="next-step">
+        <Link href="/quant/explore" data-testid="to-explore">
+          Explore the cleaned table: scatter matrix, time plots and gaps
+        </Link>
+      </p>
     </>
   );
 }

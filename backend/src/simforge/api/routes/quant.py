@@ -261,6 +261,7 @@ def _explore_response(
         dataset=result.dataset,
         options=result.options,
         recipe_sha256=result.recipe_sha256,
+        recipe_steps=result.recipe_steps,
         n_rows=result.n_rows,
         columns=result.columns,
         scatter=result.scatter,
