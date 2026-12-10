@@ -15,6 +15,7 @@ const PAGES: Record<string, string> = {
   // Discs in a box are the second view of the same page (4.2, plan D11).
   "physics.collisions.discs": "/physics/collisions",
   "physics.orbits.two_body": "/physics/orbits",
+  "physics.kinetic.gas": "/physics/gas",
   "physics.orbits.integrators": "/physics/orbits/integrators",
   // IB Foundations (Track A) live in their own area, apart from the main labs.
   "physics.foundations.collisions": "/foundations/physics/collisions",

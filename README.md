@@ -9,7 +9,7 @@ each run was produced, and is tested against analytical results wherever they ex
 
 | Module | Status | Scope |
 |---|---|---|
-| **Physics Lab** | Projectile models (linear and quadratic drag), integrator convergence studies (projectile and oscillator), simple, damped and driven oscillators, collisions on a line, discs in a box and two-body orbits | Motion, collisions, energy transfer, orbital mechanics. Numerical results compared with theory. |
+| **Physics Lab** | Projectile models (linear and quadratic drag), integrator convergence studies (projectile and oscillator), simple, damped and driven oscillators, collisions on a line, discs in a box, two-body orbits, a long-run integrator comparison and a kinetic-theory gas of hard discs | Motion, collisions, energy transfer, orbital mechanics. Numerical results compared with theory. |
 | **Economy Lab** | Solow growth model with a savings-policy experiment; Keynesian dynamic multiplier with fiscal and demand shocks; AD-AS in the short and long run with demand, fiscal, monetary and cost-push shocks; a backward-looking three-equation New Keynesian model (IS curve, Phillips curve, Taylor rule) with Okun's law | Growth, then interest rates, taxes, spending and supply shocks, and their effect on inflation, output and unemployment. |
 | **Quant Research Lab** | CSV import and dataset profile | Data import and exploration, then regression, hypothesis tests, time series, backtesting and overfitting checks. |
 
@@ -100,6 +100,16 @@ compared with the exact orbit of the page above. The page shows the energy, angu
 errors against orbit number, the last orbit against the exact ellipse, fitted growth slopes (labelled
 observed) and the reason a run stopped early (the orbit escaped). Presets: the Earth and the Sun, an
 equal-mass binary and a comet-like e = 0.7 orbit.
+
+**Kinetic-theory gas** (`/physics/gas`, `POST /api/v1/physics/kinetic/gas/simulate`). Up to 200
+smooth, perfectly elastic discs (one or two species, one radius) in a box, in SI units, run for
+many collisions by an event-driven engine. The page shows each species' speed histogram against the
+exact law for N discs and the 2-D Maxwell-Boltzmann law, the compressibility factor Z from the wall
+impulses beside two approximate references (the virial series and Henderson's equation), the
+temperature per time block and an animation. Each run checks energy, overlaps and every
+collision's momentum, tests the speeds (Kolmogorov-Smirnov, α = 0.001) and, for two species,
+equipartition. Presets: a dilute argon-like gas, a dense fluid, a helium-argon mixture and an
+all-same-speed start.
 
 **IB Foundations: momentum and collisions** (`/foundations/physics/collisions`,
 `POST /api/v1/foundations/physics/collisions/simulate`). The first module of the IB-aligned

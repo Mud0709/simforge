@@ -722,6 +722,129 @@ describe("discs in a box (roadmap 4.2): inputs and summary as the run record sto
   });
 });
 
+describe("hard-disc gas (roadmap 4.5): inputs and summary as the run record stores them", () => {
+  // inputs= is request.model_dump(exclude={"save_experiment"}) in
+  // backend/src/simforge/api/routes/kinetic.py; summary() in
+  // backend/src/simforge/physics/kinetic/gas_model.py has the keys n, eta, events, pair_events,
+  // simultaneous_events, equilibrated, t_end, ke0, ke_end, temperature, z, z_se,
+  // pair_collisions_per_disc and species: {"0": {temperature, ks_statistic, ks_pvalue,
+  // samples}, ...}. The record flattens nested dicts with dots, so a species is "species.0.x".
+  const gas = (over: Record<string, unknown> = {}) =>
+    as({
+      model: { id: "physics.kinetic.gas", version: "1.0.0", name: "G" },
+      n: 4,
+      species: [
+        { count: 2, mass: 6.6e-27, extra: "not an input" },
+        { count: 2, mass: 6.6e-26 },
+      ],
+      radius: 1.88e-10,
+      box_width: 2e-9,
+      box_height: 2e-9,
+      temperature: 300,
+      start: "maxwell_boltzmann",
+      seed: 1,
+      max_events: 10000,
+      area: 1,
+      perimeter: 1,
+      eta: 0.25,
+      temperature_measured: 299.5,
+      events: 100,
+      pair_events: 60,
+      simultaneous_events: 0,
+      pair_collisions_per_disc: 30,
+      equilibrated: true,
+      t_equilibrated: 2,
+      t_end: 10,
+      ke0: 8,
+      ke_end: 8,
+      z: 1.5,
+      z_se: 0.25,
+      z_virial: 1.4,
+      z_henderson: 1.6,
+      species_results: [
+        {
+          count: 2,
+          mass: 6.6e-27,
+          temperature: 301,
+          speed_samples: 5,
+          ks_statistic: 0.5,
+          ks_pvalue: 0.75,
+        },
+        {
+          count: 2,
+          mass: 6.6e-26,
+          temperature: 299,
+          speed_samples: 6,
+          ks_statistic: 0.25,
+          ks_pvalue: 0.5,
+        },
+      ],
+      notes: ["n"],
+      metadata: meta("g"),
+      ...over,
+    });
+
+  it("inputs: the species list whole, the box, temperature, start, seed and events, nothing else", () => {
+    expect(inputFields(gas())).toEqual({
+      species: [
+        { count: 2, mass: 6.6e-27 },
+        { count: 2, mass: 6.6e-26 },
+      ],
+      radius: 1.88e-10,
+      box_width: 2e-9,
+      box_height: 2e-9,
+      temperature: 300,
+      start: "maxwell_boltzmann",
+      seed: 1,
+      max_events: 10000,
+    });
+  });
+
+  it("summary: exactly the backend's keys, with species flattened as species.<k>.<name>", () => {
+    expect(summaryFields(gas())).toEqual({
+      n: 4,
+      eta: 0.25,
+      events: 100,
+      pair_events: 60,
+      simultaneous_events: 0,
+      equilibrated: true,
+      t_end: 10,
+      ke0: 8,
+      ke_end: 8,
+      temperature: 299.5, // the backend's "temperature" is the response's temperature_measured
+      z: 1.5,
+      z_se: 0.25,
+      pair_collisions_per_disc: 30,
+      "species.0.temperature": 301,
+      "species.0.ks_statistic": 0.5,
+      "species.0.ks_pvalue": 0.75,
+      "species.0.samples": 5,
+      "species.1.temperature": 299,
+      "species.1.ks_statistic": 0.25,
+      "species.1.ks_pvalue": 0.5,
+      "species.1.samples": 6,
+    });
+  });
+
+  it("not equilibrated: the null statistics stay null (the backend stores None)", () => {
+    const f = summaryFields(
+      gas({
+        equilibrated: false,
+        z: null,
+        z_se: null,
+        species_results: [
+          { speed_samples: 0, temperature: null, ks_statistic: null, ks_pvalue: null },
+        ],
+      }),
+    );
+    expect(f.z).toBeNull();
+    expect(f.z_se).toBeNull();
+    expect(f["species.0.temperature"]).toBeNull();
+    expect(f["species.0.ks_pvalue"]).toBeNull();
+    expect(f["species.0.samples"]).toBe(0);
+    expect(f.equilibrated).toBe(false);
+  });
+});
 describe("long-run orbit integrators (roadmap 4.4, slice 3): inputs and summary as stored", () => {
   // The stored inputs are `req.model_dump(exclude={"save_experiment"})` and the stored summary is
   // `summary()` in backend/src/simforge/physics/orbits/integrator_model.py:373-390: e, period and

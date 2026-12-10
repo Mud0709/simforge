@@ -31,6 +31,7 @@ from simforge.api.routes.foundations_physics import GRAVITY as FOUNDATIONS_GRAVI
 from simforge.api.routes.foundations_physics import KINEMATICS as FOUNDATIONS_KINEMATICS
 from simforge.api.routes.foundations_physics import SHM as FOUNDATIONS_SHM
 from simforge.api.routes.foundations_quant import DESCRIPTIVE
+from simforge.api.routes.kinetic import GAS
 from simforge.api.routes.orbit_integrators import ORBIT_INTEGRATORS
 from simforge.api.routes.orbits import TWO_BODY
 from simforge.api.routes.oscillator import (
@@ -65,6 +66,7 @@ from simforge.foundations.quant.descriptive.schemas import DescriptiveResponse
 from simforge.persistence.experiments import ExperimentRecord, ExperimentRepository
 from simforge.physics.collisions.discs_schemas import DiscsResponse
 from simforge.physics.collisions.schemas import LineResponse
+from simforge.physics.kinetic.gas_schemas import GasResponse
 from simforge.physics.orbits.integrator_schemas import OrbitIntegratorResponse
 from simforge.physics.orbits.schemas import TwoBodyResponse
 from simforge.physics.oscillator.integrator_schemas import OscillatorIntegratorResponse
@@ -116,7 +118,8 @@ ModelResponse = Annotated[
     | Annotated[MarketResponse, Tag(MARKET.info.id)]
     | Annotated[FoundationsGravityResponse, Tag(FOUNDATIONS_GRAVITY.info.id)]
     | Annotated[FoundationsShmResponse, Tag(FOUNDATIONS_SHM.info.id)]
-    | Annotated[FoundationsKinematicsResponse, Tag(FOUNDATIONS_KINEMATICS.info.id)],
+    | Annotated[FoundationsKinematicsResponse, Tag(FOUNDATIONS_KINEMATICS.info.id)]
+    | Annotated[GasResponse, Tag(GAS.info.id)],
     Discriminator(_model_id),
 ]
 

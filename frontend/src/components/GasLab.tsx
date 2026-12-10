@@ -1,0 +1,260 @@
+"use client";
+
+import { type FormEvent, useEffect, useState } from "react";
+
+import {
+  ApiError,
+  type GasPreset,
+  type GasResponse,
+  listGasPresets,
+  simulateKineticGas,
+} from "@/lib/api/client";
+import { type NumericFieldSpec, validateField } from "@/lib/fields";
+import {
+  GAS_FIELDS,
+  type GasFormValues,
+  type GasStart,
+  M_HELIUM,
+  MAX_SPECIES,
+  SPECIES_FIELDS,
+  SPECIES_KEYS,
+  START_OPTIONS,
+  type SpeciesKey,
+  toGasFormValues,
+  toGasRequest,
+} from "@/lib/kinetic/gas_fields";
+import { GasAssumptions, GasCharts, GasSummary, GasValidation } from "./GasResults";
+import { NumberField } from "./NumberField";
+import { ReferenceRunPanel } from "./ReferenceRunPanel";
+import { STALE_INPUTS_NOTE, Workspace, runStatus } from "./Workspace";
+import { GasScene } from "./animation/GasScene";
+import { useReferenceRun } from "./useReferenceRun";
+import { useReopenedRun } from "./useReopenedRun";
+
+const MODELS = ["physics.kinetic.gas"] as const;
+
+type SpeciesRow = Record<SpeciesKey, string>;
+
+/** A kinetic-theory gas of hard discs (roadmap 4.5). */
+export function GasLab() {
+  const [form, setForm] = useState<GasFormValues>(() => toGasFormValues({}));
+  const [presets, setPresets] = useState<GasPreset[]>([]);
+  const [presetNote, setPresetNote] = useState<string | null>(null);
+  const [touched, setTouched] = useState(false);
+  const [status, setStatus] = useState<"idle" | "running">("idle");
+  const [apiError, setApiError] = useState<string | null>(null);
+  const [result, setResult] = useState<GasResponse | null>(null);
+  const [resultKey, setResultKey] = useState<string | null>(null);
+  const currentKey = JSON.stringify(form);
+  const referenceRun = useReferenceRun();
+
+  const reopened = useReopenedRun(MODELS, (run) => {
+    setForm(toGasFormValues(run.inputs as Parameters<typeof toGasFormValues>[0]));
+  });
+
+  useEffect(() => {
+    let current = true;
+    listGasPresets()
+      .then((p) => current && setPresets(p))
+      .catch(() => current && setPresets([]));
+    return () => {
+      current = false;
+    };
+  }, []);
+
+  const fieldErrors = Object.fromEntries(
+    GAS_FIELDS.map((f) => [f.name, validateField(f, form.values[f.name] ?? "")]),
+  );
+  const speciesErrors = form.species.map((s) =>
+    Object.fromEntries(SPECIES_KEYS.map((k) => [k, validateField(SPECIES_FIELDS[k], s[k])])),
+  );
+  const hasErrors =
+    Object.values(fieldErrors).some((e) => e !== null) ||
+    speciesErrors.some((row) => Object.values(row).some((e) => e !== null));
+
+  // Any edit makes the preset's note out of date.
+  const edit = (change: (prev: GasFormValues) => GasFormValues) => {
+    setPresetNote(null);
+    setForm(change);
+  };
+
+  async function onSubmit(e: FormEvent) {
+    e.preventDefault();
+    setTouched(true);
+    if (hasErrors) return;
+    const key = currentKey;
+    setStatus("running");
+    setApiError(null);
+    try {
+      setResult(await simulateKineticGas(toGasRequest(form)));
+      setResultKey(key);
+    } catch (err) {
+      // The server checks the packing fraction, the box, the lattice and the work budget.
+      setApiError(err instanceof ApiError ? err.message : "Unexpected error");
+    } finally {
+      setStatus("idle");
+    }
+  }
+
+  const field = (f: NumericFieldSpec) => (
+    <NumberField
+      key={f.name}
+      idPrefix="g-"
+      field={f}
+      value={form.values[f.name] ?? ""}
+      error={touched ? (fieldErrors[f.name] ?? null) : null}
+      onChange={(v) => edit((prev) => ({ ...prev, values: { ...prev.values, [f.name]: v } }))}
+    />
+  );
+
+  const setCell = (row: number, k: SpeciesKey, v: string) =>
+    edit((prev) => ({
+      ...prev,
+      species: prev.species.map((s, j) => (j === row ? { ...s, [k]: v } : s)),
+    }));
+
+  const addSpecies = () =>
+    edit((prev) => ({
+      ...prev,
+      species: [...prev.species, { count: "20", mass: String(M_HELIUM) } as SpeciesRow],
+    }));
+
+  const formView = (
+    <form onSubmit={onSubmit} noValidate aria-label="Simulation inputs">
+      {reopened.note && <p className="note">{reopened.note}</p>}
+      {reopened.error && (
+        <p className="api-error" role="alert">
+          {reopened.error}
+        </p>
+      )}
+      {presets.length > 0 && (
+        <div className="presets" role="group" aria-label="Presets">
+          {presets.map((p) => (
+            <button
+              key={p.id}
+              type="button"
+              onClick={() => {
+                setForm(toGasFormValues(p.request));
+                setPresetNote(p.note);
+              }}
+            >
+              {p.id.replaceAll("_", " ")}
+            </button>
+          ))}
+        </div>
+      )}
+      {presetNote && <p className="note">{presetNote}</p>}
+      <fieldset>
+        <legend>Species (same radius; 2 to 200 discs in all; mass ratio at most 100)</legend>
+        {form.species.map((s, row) => (
+          <fieldset key={row} aria-label={`Species ${row + 1}`}>
+            <legend>Species {row + 1}</legend>
+            {SPECIES_KEYS.map((k) => (
+              <NumberField
+                key={k}
+                idPrefix={`s${row + 1}-`}
+                field={SPECIES_FIELDS[k]}
+                value={s[k]}
+                error={touched ? (speciesErrors[row]?.[k] ?? null) : null}
+                onChange={(v) => setCell(row, k, v)}
+              />
+            ))}
+            {form.species.length > 1 && (
+              <button
+                type="button"
+                onClick={() =>
+                  edit((prev) => ({ ...prev, species: prev.species.filter((_, j) => j !== row) }))
+                }
+              >
+                Remove species {row + 1}
+              </button>
+            )}
+          </fieldset>
+        ))}
+        {form.species.length < MAX_SPECIES && (
+          <button type="button" onClick={addSpecies}>
+            Add a second species
+          </button>
+        )}
+        <p className="note">
+          Masses are in kg: an argon atom is about 6.63e-26 kg and a helium atom about 6.65e-27 kg.
+        </p>
+      </fieldset>
+      <fieldset>
+        <legend>Box, temperature and run</legend>
+        {GAS_FIELDS.map(field)}
+        <div className="field">
+          <label htmlFor="field-g-start">Starting speeds</label>
+          <select
+            id="field-g-start"
+            name="start"
+            value={form.start}
+            onChange={(e) => edit((prev) => ({ ...prev, start: e.target.value as GasStart }))}
+          >
+            {START_OPTIONS.map((o) => (
+              <option key={o.value} value={o.value}>
+                {o.label}
+              </option>
+            ))}
+          </select>
+        </div>
+      </fieldset>
+      <button type="submit" disabled={status === "running"}>
+        {status === "running" ? "Running…" : "Run simulation"}
+      </button>
+      {apiError && (
+        <p className="api-error" role="alert">
+          {apiError}
+        </p>
+      )}
+    </form>
+  );
+
+  return (
+    <Workspace
+      parameters={formView}
+      status={runStatus(status, result)}
+      staleNote={result && resultKey !== currentKey ? STALE_INPUTS_NOTE : null}
+      reference={
+        (result || referenceRun.reference) && (
+          <ReferenceRunPanel run={referenceRun} current={result} modelIds={MODELS} />
+        )
+      }
+      visualisation={
+        result && (
+          <>
+            <GasCharts result={result} />
+            <h3>Animation</h3>
+            <GasScene
+              key={result.metadata.run_id}
+              t={result.frames.t}
+              x={result.frames.x}
+              y={result.frames.y}
+              species={result.frames.species}
+              radius={result.radius}
+              boxWidth={result.box_width}
+              boxHeight={result.box_height}
+              events={result.events}
+            />
+          </>
+        )
+      }
+      results={result && <GasSummary result={result} />}
+      assumptions={result && <GasAssumptions result={result} />}
+      validation={result && <GasValidation result={result} />}
+      placeholders={{
+        visualisation:
+          "Pick a preset or set the gas, then run. Each species' speed histogram against the " +
+          "exact law for N discs and the Maxwell-Boltzmann law, the pressure and temperature per " +
+          "time block, and an animation of the discs appear here.",
+        results:
+          "The compressibility factor Z with its two approximate references, each species' " +
+          "temperature and the speed test, each labelled by how it was obtained.",
+        assumptions: "The model's assumptions are listed with every run.",
+        validation:
+          "Each run checks energy, overlaps and each collision's momentum, then tests the speeds " +
+          "against the exact law and, for two species, compares their temperatures.",
+      }}
+    />
+  );
+}

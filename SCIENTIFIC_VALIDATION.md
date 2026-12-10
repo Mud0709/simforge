@@ -1968,6 +1968,108 @@ schemas,model}.py`, `numerics/workbench.py` (`invariant_error`), route `api/rout
 - **Replay:** within tolerance, not bitwise (as 4.3: the exact reference uses sin, cos and atan2);
   counts and stop reasons exact, errors relative 1e-9 with absolute floors (route `_tolerances`).
 
+## `physics.kinetic.gas` v1.0.0: a kinetic-theory gas of hard discs (roadmap 4.5, 4b)
+
+Up to 200 smooth, perfectly elastic discs of one radius (one or two species) in a rectangular
+box, `POST /api/v1/physics/kinetic/gas/simulate`, the page `/physics/gas`. Code:
+`backend/src/simforge/physics/kinetic/{engine_gas,speed_law,gas_schemas,gas_model}.py`, route
+`api/routes/kinetic.py`. Plan, decisions D1-D8 and references R1-R4:
+`docs/plans/ROADMAP_4_5_PLAN.md`. SI units throughout (kg, m, s, K); k_B = 1.380649 × 10⁻²³ J/K
+(exact, SI 2019).
+
+### What it computes, and how each number is obtained
+- **Exact motion between events, in floating point.** A second event-driven engine beside 4.2's
+  (plan D1): each disc keeps an anchor x(t) = x_k + v(t − t_k), a binary heap holds candidate
+  events, and per-disc collision counters mark entries made stale by a later collision. Contact
+  times come from 4.2's pair routine `_pair` (contact time and closing speed); the elastic impulse, wall rule and overlap measure are
+  re-implemented (about 30 lines), so 4.2's engine and stored runs are untouched. Events within
+  the window τ = 4ε·max(t, t_s) + 8ε·(L + R)/c of each other are resolved one at a time in 4.2's
+  fixed order (a modelling rule); τ is scale-free (t_s = L/V), so argon-sized runs behave like
+  metre-sized ones.
+- **Starting state, seeded:** centres on a lattice filling the box; species shuffled onto sites;
+  speeds either all equal (random directions) or drawn from 2-D Maxwell-Boltzmann, then rescaled
+  so KE₀ = N k_B T₀. PCG64 from the user's seed (the 3.6 rule).
+- **Measurements, after equilibration** (every disc has had at least 10 collisions with other
+  discs; otherwise "not equilibrated", neither a pass nor a fail):
+  - T = KE/(N k_B) (2-D: two degrees of freedom), and Tₛ per species as time averages;
+  - Z = P A′/(N k_B T) with P the wall impulses per unit time per unit reachable perimeter, in
+    the reachable-area convention A′ = (L_x − 2R)(L_y − 2R), η′ = NπR²/A′ (so a gas of discs
+    that never meet has Z = 1 exactly, R1);
+  - error bars from 20 equal time blocks, s/√20;
+  - the speed test: one seeded disc per snapshot, snapshots at least 5 pair collisions per disc
+    apart, 200 ≤ K ≤ 2,000 samples per species, Kolmogorov-Smirnov against the exact finite-N law.
+- **Per-run checks:** G1 energy within 8ε(events + 1)KE₀; G2 deepest overlap against 4.2's δ_g;
+  G3 pair momentum and angular momentum (4.2's CD-C4); G4 pressure, **observed, never pass or
+  fail**, shown beside the virial series Z_v = 1 + 2η′ + 3.128η′² and Henderson's
+  Z_H = (1 + η′²/8)/(1 − η′)²; G5 KS at α = 0.001 (α/2 per species for two, Bonferroni);
+  G6 equipartition, T₁ − T₂ against 3 standard errors of the per-block difference (0.74 %
+  two-sided false alarm with 19 degrees of freedom).
+
+### Proved, cited, tested, statistical
+- **Proved / cited:** B₂ = πσ²/2 for hard discs (exact); B₃ and Henderson's equation (Mol. Phys.
+  30, 971, 1975), **cited, approximate**; the finite-N microcanonical speed law
+  f_N(v) ∝ v(1 − mv²/2E)^(N−2) and its two-species form in mass-weighted coordinates, derived in
+  the plan and **assuming ergodicity** (not proved for hard discs in a box); its N → ∞ limit,
+  2-D Maxwell-Boltzmann; equipartition as a consequence.
+- **Tested** (written apart from the code): `tests/physics/test_gas_engine.py` (29):
+  the next event agrees with 4.2's engine over 1,000 random states, the sequence agrees for at
+  least 40 events (chaos ends agreement after that; measured), R1 for one and two discs per wall,
+  G1 and G3 over 100,000 events at N = 100, the same kinds and pairs when lengths are scaled by
+  10⁻⁸ and speeds by 10³; heap compaction leaves the event sequence bitwise unchanged; mutants
+  caught: τ with 4.2's 1 s floor, no counter check, a dropped partner or wall entry.
+  `test_gas_speed_law.py` (94): the CDF against numerical integration to 10⁻¹² and its
+  Maxwell-Boltzmann limit. `test_gas_schemas.py` (75): every refusal names what to change.
+  `test_gas_model.py` (26): dilute Z within 3 s.e. plus a derived wall-layer allowance (doubled)
+  of Z_v, since the measured Z sits about 7 s.e. below Z_v (the derived wall shift is about
+  −0.0006 of the observed −0.0010); the
+  finite-box trend's direction; a planted wrong law (Maxwell-Boltzmann at N = 2) rejected;
+  "not equilibrated" is not a failure.
+- **API** (`tests/api/test_gas_api.py` 117, `test_gas_limits.py` 114): every bound, unknown fields,
+  non-finite values, 413, the work budget refusing before the engine runs, replay identical, a
+  tampered stored summary (no 500), the presets, one golden run.
+- **Statistical (fixed seeds, never re-seeded to pass):** G5 is asserted at the seeds of
+  `argon_dilute` and `same_speed`, and G6 for `he_ar_mixture`; `dense_fluid`'s G5 pass (p = 0.61) is
+  observed, not asserted. A forced p = 0 is shown as a Fail with a finite value (never a crash).
+- **Frontend:** 24 unit tests (`GasLab.test.tsx`), table, comparison and reopen cases, 8
+  end-to-end tests (`e2e/gas.spec.ts`) and a stored-fields case.
+
+### Observed (2026-12-10, x86_64, Python 3.12, this cloud machine)
+| Preset | N | η′ | Z ± s.e. | Z_v | Z_H | KS p | Time |
+|---|---|---|---|---|---|---|---|
+| argon_dilute | 40 | 0.01 | 1.01936 ± 0.00013 | 1.02031 | 1.02032 | 0.80 | 9.2 s |
+| dense_fluid | 80 | 0.30 | 1.8832 ± 0.0034 | 1.8815 | 2.0638 | 0.61 | 10.3 s |
+| he_ar_mixture | 40 | 0.05 | 1.0994 ± 0.0005 | 1.1078 | 1.1084 | 0.98, 0.28 | 10.2 s |
+| same_speed | 40 | 0.05 | 1.0996 ± 0.0005 | 1.1078 | 1.1084 | 0.16 | 9.6 s |
+
+- **G4 finite-box trend** at η′ = 0.3 (dense preset's seed): Z − Z_H = −0.276 ± 0.004 at
+  L/σ = 10 (N = 31), −0.178 ± 0.009 at L/σ = 15 (N = 75), −0.134 ± 0.026 at L/σ = 24 (N = 200).
+  The offset shrinks as the box grows, as the wall layer predicts (∝ σ/L); with N ≤ 200 the
+  plan's L/σ = 40 is out of reach at η′ = 0.3. So in these small boxes the measured Z is **below**
+  Henderson's bulk value by 7-13 %: a finite-size effect of the walls, not an error in either.
+  The dense preset's closeness to Z_v is a coincidence of the two errors.
+- **A small, very unequal mixture fails the speed test** (found in review): one disc of
+  10⁻²⁷ kg and one of 10⁻²⁵ kg (mass ratio 100), 200,000 events, gives p ≈ 10⁻¹⁹ (G5 Fail);
+  10 of each passes (p = 0.40, 0.15). Likely cause, not verified: one collision moves only about
+  4 % of the energy between such masses, so samples 5 collisions apart are not independent. The
+  check reports it honestly as a Fail; the sample spacing is an open decision.
+- The mixture's temperatures, 297.6 K and 302.4 K, agree within G6's 3 standard errors (ratio
+  0.48).
+- The worst valid request (N = 200, η′ = 0.3, 30,000 events, the work limit 6,000,000) takes
+  **11.1 s** through the API with a **0.87 MB** response: just over the plan's 10 s target on
+  this machine (the presets sit at the same work limit; kept, and listed for the author).
+- "Not equilibrated" is reachable over HTTP with a thin box (200 discs in 6.5 µm × 3.76 nm,
+  10,000 events: about 2 pair collisions per disc); a square box at η′ = 0.001 still equilibrates.
+
+### Limitations
+- The speed test's sample spacing (5 collisions per disc) assumes collisions mix energy quickly;
+  for very unequal masses in a small gas it does not (above).
+- One radius for all discs; at most two species, mass ratio ≤ 100; N ≤ 200 (no cell lists);
+  η′ ≤ 0.4 (fluid only); elastic walls at rest (no work, no compression); 2-D only.
+- Equilibrium statistics assume ergodicity. A statistical test fails about once in 1,000 runs even
+  when the law holds, and a pass cannot tell the finite-N law from Maxwell-Boltzmann for N ≥ 50.
+- The animation shows 100 frames; the collisions between them are not drawn.
+- Z is measured at the walls of a small box; it is not the bulk equation of state.
+
 ## `physics.foundations.collisions` v1.0.0: IB Foundations P3, momentum and collisions (Track A2)
 
 Two bodies collide or push apart (IB Physics A.2, 1-D SL, 2-D HL), `POST

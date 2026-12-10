@@ -796,6 +796,57 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  "/api/v1/physics/kinetic/gas/info": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Kinetic Gas Info */
+    get: operations["kinetic_gas_info_api_v1_physics_kinetic_gas_info_get"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/physics/kinetic/gas/presets": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Kinetic Gas Presets */
+    get: operations["kinetic_gas_presets_api_v1_physics_kinetic_gas_presets_get"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/physics/kinetic/gas/simulate": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** Simulate Kinetic Gas */
+    post: operations["simulate_kinetic_gas_api_v1_physics_kinetic_gas_simulate_post"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   "/api/v1/physics/orbits/integrators/info": {
     parameters: {
       query?: never;
@@ -2656,6 +2707,222 @@ export interface components {
        * @description Back (left) face of body 2, in m.
        */
       x2: number[];
+    };
+    /** GasBlocks */
+    GasBlocks: {
+      /**
+       * T End
+       * @description s
+       */
+      t_end: number[];
+      /**
+       * T Start
+       * @description s
+       */
+      t_start: number[];
+      /**
+       * Temperature
+       * @description K, one list per species
+       */
+      temperature: number[][];
+      /** Z */
+      z: number[];
+    };
+    /** GasFrames */
+    GasFrames: {
+      /**
+       * Species
+       * @description Species index of each disc
+       */
+      species: number[];
+      /**
+       * T
+       * @description s
+       */
+      t: number[];
+      /**
+       * X
+       * @description m, one list per frame
+       */
+      x: number[][];
+      /**
+       * Y
+       * @description m, one list per frame
+       */
+      y: number[][];
+    };
+    /** GasRequest */
+    GasRequest: {
+      /**
+       * Box Height
+       * @description L_y in m.
+       * @default 2.1432e-8
+       */
+      box_height?: number;
+      /**
+       * Box Width
+       * @description L_x in m.
+       * @default 2.1432e-8
+       */
+      box_width?: number;
+      /**
+       * Max Events
+       * @description Events in the run.
+       * @default 150000
+       */
+      max_events?: number;
+      /**
+       * Radius
+       * @description Radius R of every disc, in m.
+       * @default 1.88e-10
+       */
+      radius?: number;
+      /**
+       * Save Experiment
+       * @default true
+       */
+      save_experiment?: boolean;
+      /**
+       * Seed
+       * @description Random seed.
+       * @default 1
+       */
+      seed?: number;
+      /**
+       * Species
+       * @description One or two species; 2-200 discs in all.
+       */
+      species?: components["schemas"]["GasSpecies"][];
+      /**
+       * Start
+       * @default maxwell_boltzmann
+       * @enum {string}
+       */
+      start?: "equal_speeds" | "maxwell_boltzmann";
+      /**
+       * Temperature
+       * @description Starting temperature T₀ in K: KE₀ = N k_B T₀.
+       * @default 300
+       */
+      temperature?: number;
+    };
+    /** GasResponse */
+    GasResponse: {
+      /**
+       * Area
+       * @description A′ in m²
+       */
+      area: number;
+      /** Assumptions */
+      assumptions: components["schemas"]["Assumption"][];
+      blocks: components["schemas"]["GasBlocks"];
+      /** Box Height */
+      box_height: number;
+      /** Box Width */
+      box_width: number;
+      /** Checks */
+      checks: components["schemas"]["ValidationCheck"][];
+      /** Equilibrated */
+      equilibrated: boolean;
+      /**
+       * Eta
+       * @description η′ = N π R²/A′
+       */
+      eta: number;
+      /** Events */
+      events: number;
+      frames: components["schemas"]["GasFrames"];
+      /**
+       * Frames Skip Collisions
+       * @default true
+       */
+      frames_skip_collisions?: boolean;
+      /** Histograms */
+      histograms: components["schemas"]["SpeedHistogram"][];
+      /**
+       * Ke0
+       * @description J
+       */
+      ke0: number;
+      /**
+       * Ke End
+       * @description J
+       */
+      ke_end: number;
+      /** Max Events */
+      max_events: number;
+      metadata: components["schemas"]["RunMetadata"];
+      model: components["schemas"]["ModelInfo"];
+      /** N */
+      n: number;
+      /** Notes */
+      notes: string[];
+      /** Pair Collisions Per Disc */
+      pair_collisions_per_disc: number;
+      /** Pair Events */
+      pair_events: number;
+      /**
+       * Perimeter
+       * @description perimeter′ in m
+       */
+      perimeter: number;
+      /** Radius */
+      radius: number;
+      /** Seed */
+      seed: number;
+      /** Simultaneous Events */
+      simultaneous_events: number;
+      /** Species */
+      species: components["schemas"]["GasSpecies"][];
+      /** Species Results */
+      species_results: components["schemas"]["SpeciesOut"][];
+      /**
+       * Start
+       * @enum {string}
+       */
+      start: "equal_speeds" | "maxwell_boltzmann";
+      /**
+       * T End
+       * @description s
+       */
+      t_end: number;
+      /**
+       * T Equilibrated
+       * @description s; null if never
+       */
+      t_equilibrated: number | null;
+      /** Temperature */
+      temperature: number;
+      /**
+       * Temperature Measured
+       * @description T = KE₀/(N k_B), K
+       */
+      temperature_measured: number;
+      /** Units */
+      units: {
+        [key: string]: string;
+      };
+      /** Z */
+      z: number | null;
+      /** Z Henderson */
+      z_henderson: number;
+      /** Z Se */
+      z_se: number | null;
+      /** Z Virial */
+      z_virial: number;
+    };
+    /** GasSpecies */
+    GasSpecies: {
+      /**
+       * Count
+       * @description Number of discs n_s.
+       */
+      count: number;
+      /**
+       * Mass
+       * @description Mass of one disc m, in kg.
+       */
+      mass: number;
     };
     /**
      * GrowthFit
@@ -5874,7 +6141,8 @@ export interface components {
         | components["schemas"]["MarketResponse"]
         | components["schemas"]["FoundationsGravityResponse"]
         | components["schemas"]["FoundationsShmResponse"]
-        | components["schemas"]["FoundationsKinematicsResponse"];
+        | components["schemas"]["FoundationsKinematicsResponse"]
+        | components["schemas"]["GasResponse"];
     };
     /**
      * ReferenceLine
@@ -6856,6 +7124,51 @@ export interface components {
        * @default 1e-10
        */
       rtol?: number;
+    };
+    /** SpeciesOut */
+    SpeciesOut: {
+      /** Count */
+      count: number;
+      /**
+       * Ks Pvalue
+       * @description Null with fewer than K_MIN samples
+       */
+      ks_pvalue: number | null;
+      /** Ks Statistic */
+      ks_statistic: number | null;
+      /**
+       * Mass
+       * @description kg
+       */
+      mass: number;
+      /**
+       * Speed Samples
+       * @description Spaced single-disc samples in the test
+       */
+      speed_samples: number;
+      /**
+       * Temperature
+       * @description K; time-averaged KE_s/(n_s k_B); null if not equilibrated
+       */
+      temperature: number | null;
+    };
+    /**
+     * SpeedHistogram
+     * @description Per species: 40 bins of all N speeds at each snapshot, with both laws on the bin
+     *     centres scaled to counts.
+     */
+    SpeedHistogram: {
+      /** Counts */
+      counts: number[];
+      /**
+       * Edges
+       * @description m/s
+       */
+      edges: number[];
+      /** Finite N */
+      finite_n: number[];
+      /** Maxwell Boltzmann */
+      maxwell_boltzmann: number[];
     };
     /**
      * SpringSHM
@@ -8649,6 +8962,81 @@ export interface operations {
         };
         content: {
           "application/json": components["schemas"]["LineResponse"];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  kinetic_gas_info_api_v1_physics_kinetic_gas_info_get: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ModelInfo"];
+        };
+      };
+    };
+  };
+  kinetic_gas_presets_api_v1_physics_kinetic_gas_presets_get: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": {
+            [key: string]: unknown;
+          }[];
+        };
+      };
+    };
+  };
+  simulate_kinetic_gas_api_v1_physics_kinetic_gas_simulate_post: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["GasRequest"];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["GasResponse"];
         };
       };
       /** @description Validation Error */

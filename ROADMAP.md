@@ -135,11 +135,11 @@ schools-of-thought assumption sets, Monte Carlo with recorded seeds and fan char
 sweeps and tornado charts, with equations shown in the UI and results labelled as
 illustrative model output. Rational expectations stays a later extension.
 
-## Phase 4: Physics Lab, collisions and orbits ⏳
+## Phase 4: Physics Lab, collisions and orbits ✅
 1-D and 2-D collisions with bookkeeping and animation; two-body orbits with Kepler's
 equation; long-run integrator studies. **4b:** kinetic-theory gas, only after the collision
 engine is validated.
-(phase plan: `docs/plans/ROADMAP_4_PHASE_PLAN.md`; 4.1 plan: `docs/plans/ROADMAP_4_1_PLAN.md`; 4.2 plan: `docs/plans/ROADMAP_4_2_PLAN.md`; 4.3 plan: `docs/plans/ROADMAP_4_3_PLAN.md`; 4.4 plan: `docs/plans/ROADMAP_4_4_PLAN.md`)
+(phase plan: `docs/plans/ROADMAP_4_PHASE_PLAN.md`; 4.1 plan: `docs/plans/ROADMAP_4_1_PLAN.md`; 4.2 plan: `docs/plans/ROADMAP_4_2_PLAN.md`; 4.3 plan: `docs/plans/ROADMAP_4_3_PLAN.md`; 4.4 plan: `docs/plans/ROADMAP_4_4_PLAN.md`; 4.5 (4b) plan: `docs/plans/ROADMAP_4_5_PLAN.md`)
 
 | Step | Outcome | Status |
 |---|---|---|
@@ -147,7 +147,7 @@ engine is validated.
 | 4.2 | **2-D discs.** Up to eight smooth discs in a box (a second event-driven engine beside 4.1's): contact times from a stable quadratic root, impulses along the line of centres, wall reflections, momentum, energy and angular-momentum bookkeeping, paths and animation; the "Discs in a box" view of `/physics/collisions` | ✅ |
 | 4.3 | **Two-body orbits.** Exact positions from Kepler's equation for bound orbits, conservation laws and Kepler's laws checked per run, animation; `/physics/orbits` | ✅ |
 | 4.4 | **Long-run integrator comparison.** Euler, RK4, symplectic Euler and velocity Verlet on the 2.4 driver over many orbits, against the exact orbit; `/physics/orbits/integrators` | ✅ |
-| 4b | **Kinetic-theory gas** (only after 4.2 is validated). Pressure, temperature and the speed distribution from the collision engine, checked statistically | ⏳ |
+| 4b | **Kinetic-theory gas** (4.5). Up to 200 elastic hard discs, one or two species, in an event-queue engine cross-checked with 4.2's: pressure from the wall impulses (Z beside the virial and Henderson references), temperature, the speed distribution tested against the exact finite-N law, equipartition; `/physics/gas` | ✅ |
 
 ## Phase 5: Quant Research Lab, data, statistics and forecasting ⏳
 Adds pandas for data handling. Cleaning recipes, exploration, correlation, OLS and diagnostics (NIST StRD references,

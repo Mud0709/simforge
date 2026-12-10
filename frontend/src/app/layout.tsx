@@ -24,6 +24,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
             <Link href="/physics/oscillator">Oscillators</Link>
             <Link href="/physics/collisions">Collisions</Link>
             <Link href="/physics/orbits">Orbits</Link>
+            <Link href="/physics/gas">Gas</Link>
             <Link href="/economy/solow">Economy Lab</Link>
             <Link href="/economy/multiplier">Multiplier</Link>
             <Link href="/economy/ad-as">AD-AS</Link>
