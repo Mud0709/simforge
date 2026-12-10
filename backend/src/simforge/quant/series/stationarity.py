@@ -45,6 +45,7 @@ class Adf:
     maxlag: int
     critical: dict[str, float]
     note: str | None
+    p_below: float | None = None  # set when MacKinnon's approximation is clamped at 0
 
 
 @dataclass(frozen=True)
@@ -58,6 +59,9 @@ class Kpss:
 
 
 UNAVAILABLE = "Not available for this series: the regression behind the test is degenerate."
+# MacKinnon's p-value surface returns exactly 0 below its smallest tabulated statistic (about -19
+# with a constant), where the asymptotic p is far below 0.001: shown as that bound, not as 0.
+ADF_P_BOUND = 0.001
 
 
 def adf_maxlag(n: int, deterministic: Deterministic) -> int:
@@ -95,7 +99,10 @@ def adf(x: FloatArray, deterministic: Deterministic) -> Adf:
     if res is None or bad or not (math.isfinite(res.statistic) and math.isfinite(res.pvalue)):
         return Adf(None, None, None, maxlag, {}, UNAVAILABLE)
     crit = {k: float(v) for k, v in res.critical_values.items()}
-    return Adf(float(res.statistic), float(res.pvalue), int(res.lags), maxlag, crit, None)
+    p = float(res.pvalue)
+    if p == 0.0:
+        return Adf(float(res.statistic), None, int(res.lags), maxlag, crit, None, ADF_P_BOUND)
+    return Adf(float(res.statistic), p, int(res.lags), maxlag, crit, None)
 
 
 def kpss_test(x: FloatArray, deterministic: Deterministic) -> Kpss:
@@ -126,9 +133,9 @@ def kpss_rejects(k: Kpss) -> bool | None:
 def joint_reading(a: Adf, k: Kpss) -> Reading | None:
     """The four cells at 5 %, by the p-values (ADF p < 0.05; KPSS p or its bound < 0.05)."""
     kr = kpss_rejects(k)
-    if a.p_value is None or kr is None:
+    if kr is None or (a.p_value is None and a.p_below is None):
         return None
-    ar = a.p_value < LEVEL
+    ar = a.p_value < LEVEL if a.p_value is not None else True  # p_below 0.001 < 0.05
     if ar and not kr:
         return "stationary"
     if kr and not ar:

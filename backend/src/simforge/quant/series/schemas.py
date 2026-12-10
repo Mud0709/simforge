@@ -152,6 +152,11 @@ class LjungBox(StrictModel):
 class AdfOut(StrictModel):
     statistic: float | None
     p_value: float | None
+    p_below: float | None = Field(
+        default=None,
+        description="Set (0.001) when the statistic is beyond MacKinnon's table and its "
+        "approximation gives exactly 0; p_value is then null.",
+    )
     lags: int | None
     maxlag: int
     critical: dict[str, float]

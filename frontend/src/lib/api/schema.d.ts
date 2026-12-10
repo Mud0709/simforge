@@ -1408,6 +1408,11 @@ export interface components {
       maxlag: number;
       /** Note */
       note: string | null;
+      /**
+       * P Below
+       * @description Set (0.001) when the statistic is beyond MacKinnon's table and its approximation gives exactly 0; p_value is then null.
+       */
+      p_below?: number | null;
       /** P Value */
       p_value: number | null;
       /** Statistic */

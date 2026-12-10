@@ -222,7 +222,7 @@ function Stationarity({ result }: { result: SeriesResponse }) {
             <th scope="row">ADF</th>
             <td>has a unit root</td>
             <td>{num(adf?.statistic)}</td>
-            <td>{num(adf?.p_value)}</td>
+            <td>{adf?.p_below ? `< ${adf.p_below}` : num(adf?.p_value)}</td>
             <td>
               {adf?.note ?? `${adf?.lags ?? "—"} lags chosen by AIC (at most ${adf?.maxlag})`}
             </td>

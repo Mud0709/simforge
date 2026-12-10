@@ -152,7 +152,7 @@ engine is validated.
 ## Phase 5: Quant Research Lab, data, statistics and forecasting 🔜
 Adds pandas for data handling. Cleaning recipes, exploration, correlation, OLS and diagnostics (NIST StRD references,
 confidence-interval coverage simulations), time series and forecasting against baselines.
-(phase plan: `docs/plans/ROADMAP_5_PHASE_PLAN.md`; 5.1 plan: `docs/plans/ROADMAP_5_1_PLAN.md`; 5.2 plan: `docs/plans/ROADMAP_5_2_PLAN.md`; 5.3 plan: `docs/plans/ROADMAP_5_3_PLAN.md`; 5.4 plan: `docs/plans/ROADMAP_5_4_PLAN.md`)
+(phase plan: `docs/plans/ROADMAP_5_PHASE_PLAN.md`; 5.1 plan: `docs/plans/ROADMAP_5_1_PLAN.md`; 5.2 plan: `docs/plans/ROADMAP_5_2_PLAN.md`; 5.3 plan: `docs/plans/ROADMAP_5_3_PLAN.md`; 5.4 plan: `docs/plans/ROADMAP_5_4_PLAN.md`; 5.5 plan: `docs/plans/ROADMAP_5_5_PLAN.md`)
 
 | Step | Outcome | Status |
 |---|---|---|
@@ -160,8 +160,8 @@ confidence-interval coverage simulations), time series and forecasting against b
 | 5.2 | **Exploration.** Scatter matrix and time plots of the cleaned table with gaps, lag-1 autocorrelation in a stated order, a stated drawing subset; NIST StRD univariate references; `quant.data.explore`, `/quant/explore` | ✅ |
 | 5.3 | **Correlation.** Pearson and Spearman for every pair of up to 8 columns (pairwise rows), exact and approximate p-values, Fisher z intervals, a stated many-tests warning; a seeded coverage simulation beside the exact coverage (Hotelling's density) and a heavy-tailed counterexample; NIST StRD Norris; `quant.stats.correlation`, `quant.stats.correlation.coverage`, `/quant/correlation` | ✅ |
 | 5.4 | **OLS.** Least squares by pivoted QR with one refinement step on an exact residual (all 11 NIST StRD linear regression files), classical and HC0-HC3 standard errors, residual and Q-Q plots, Cook's distance, Breusch-Pagan, Jarque-Bera, Durbin-Watson; a seeded coverage simulation with equal and unequal spread; `quant.stats.ols`, `quant.stats.ols.coverage`, `/quant/regression` | ✅ |
-| 5.5 | **Time-series analysis**: returns, rolling volatility, autocorrelation, decomposition, ADF and KPSS; `/quant/series` | 🔜 |
-| 5.6 | **Forecasting** against naive baselines, with prediction intervals and rolling-origin evaluation; `/quant/forecast` | ⏳ |
+| 5.5 | **Time-series analysis.** One column in date order (gaps refused, never bridged); log, differences and returns without cancellation; trailing rolling SD with annualising; ACF and PACF with white-noise and Bartlett bands, Ljung-Box; ADF and KPSS side by side (from 50 values) with a joint reading; STL decomposition; seeded size and power tests; three seeded samples; `quant.series.analyse`, `/quant/series` | ✅ |
+| 5.6 | **Forecasting** against naive baselines, with prediction intervals and rolling-origin evaluation; `/quant/forecast` | 🔜 |
 
 ## Phase 6: Quant Research Lab, backtesting and overfitting ⏳
 Walk-forward engine with a no-look-ahead guarantee test, costs, out-of-sample validation,

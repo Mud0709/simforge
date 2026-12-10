@@ -278,6 +278,14 @@ Durbin-Watson. A seeded simulation shows which slope interval keeps its "95 %" w
 spread grows with x. Solved by QR with one refinement step, never the normal equations; checked
 against all 11 NIST StRD linear regression files.
 
+**Time series** (roadmap 5.5, `/quant/series`). One column in date order (missing values, rows
+without a date and repeated dates are refused, never bridged): log, differences or returns, a
+trailing rolling standard deviation (annualised for returns), the ACF and PACF with their bands,
+Ljung-Box, ADF and KPSS side by side with a joint reading, and an STL decomposition when a period
+is given. Checked against NIST's lag-1 autocorrelations, hand-worked examples, AR(1) theory,
+statsmodels and seeded size and power simulations; three seeded samples (random-walk prices, an
+AR(1) series, a monthly series with a season) come with it.
+
 **IB Foundations: describing data the IB way** (`/foundations/quant/descriptive`, Track A,
 Maths AA 4.2-4.3). Type a data set and get the mean, median, mode, quartiles, σ, the 1.5 × IQR
 outliers and a box plot, with the IB conventions (medians of halves, σ dividing by n) beside

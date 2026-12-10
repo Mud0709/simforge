@@ -3798,6 +3798,82 @@ design.
 The worst request (n = 1,000, 20,000 samples) took 0.74 s (equal) and 0.71 s (unequal), peak
 memory about 143 MB. Observed, not a guarantee for other machines.
 
+## `quant.series.analyse` v1.0.0: time-series analysis (roadmap 5.5)
+
+### What it computes, and what it does not
+One numeric column of the 5.1 cleaned table in date order (stable sort on a date column) or in
+the file's order. A missing value, a row without a valid date or a repeated date is refused
+(422 with the count and the first data row); a gap is never bridged, and uneven spacing between
+dates is not detected (stated). Then one transform, and on the transformed series (n ≥ 20) the
+rolling SD, ACF, PACF, Ljung-Box, ADF and KPSS (n ≥ 50) and, with a period, STL. Plots show every
+k-th value (cap 5,000); every statistic uses all of them. It does not choose a period, a model or
+a transform for you, and it does not forecast (roadmap 5.6).
+
+| Quantity | Definition | Label |
+|---|---|---|
+| Transforms | log; xₜ − xₜ₋₁; (xₜ − xₜ₋₁)/xₜ₋₁; log1p of that ratio. log and returns need every x > 0; a non-finite result is a 422 | Computed |
+| Constant series | SD (corrected two-pass, power-of-two scaled) ≤ 8ε × the rounding inherited from the levels: max\|x\| (none, difference), max\|x\|/min\|xₜ₋₁\| (returns), max(1, max\|ln x\|) (log). A 422 | Stated rule |
+| Rolling SD | Trailing window w (default min(20, n)), divisor w − 1, each window centred on its own mean in two passes; null for the first w − 1; annualised × √a (a ∈ {4, 12, 52, 252}, returns only) | Computed; annualising a stated convention |
+| ACF | rₖ = Σ(xₜ − x̄)(xₜ₊ₖ − x̄)/Σ(xₜ − x̄)², the biased form; BLAS dots on scaled, centred values. K = min(⌊10 log₁₀ n⌋, ⌊n/2⌋ − 1) unless chosen (≤ 200) | Computed |
+| Bands | ±1.96/√n (white noise); Bartlett 1.96·√((1 + 2Σ_{j<k} rⱼ²)/n) | Approximate |
+| PACF | Durbin-Levinson on r; stops (null) where the denominator is ≤ 0 | Computed |
+| Ljung-Box | Q = n(n + 2)Σ_{k≤h} rₖ²/(n − k), χ² on h df; h = 10, or 2m with period m, capped at ⌊n/5⌋ and 200 | Asymptotic |
+| ADF | statsmodels `adfuller`, AIC lag search up to min(⌈12(n/100)^¼⌉, 24, ⌊n/2⌋ − 1 − n_trend); MacKinnon p-value, shown as "< 0.001" where the approximation returns exactly 0 (a statistic beyond its table) | Asymptotic |
+| KPSS | statsmodels `kpss`, automatic bandwidth; p interpolated in the 0.01-0.10 table, outside it a bound | Asymptotic |
+| Joint reading | At 5 % from the two p-values (or KPSS's bound): stationary, unit root, conflicting, inconclusive | Stated rule |
+| STL | statsmodels `STL`, additive, seasonal window 7, statsmodels' trend and low-pass windows, smoothers evaluated every ⌈window/10⌉ points; period 2 to min(1,000, ⌊n/2⌋) | Computed |
+
+The series is multiplied by an exact power of two before the ACF, rolling SD, ADF, KPSS and STL
+(every one is scale-free); the STL parts and the rolling SD are multiplied back. statsmodels'
+warnings are recorded under a lock: an interpolation warning is expected, a singular-matrix
+warning makes the test "not available" (noted), any other warning is raised again. statsmodels'
+and pandas' versions are in the response; statsmodels' is in a saved run's summary.
+
+### What is tested (`backend/tests/quant/series/`, `tests/api/test_quant_series_api.py`)
+| Check | Kind |
+|---|---|
+| r₁ of the 9 NIST StRD univariate files against the certified values (LRE ≥ min(13, the exact value's own LRE − 0.5)) and against exact fractions (LRE ≥ 12.5); within 10⁻¹² of 5.2's r₁ | Independent reference |
+| x = 1, 3, 2, 5, 4, 6 by hand in fractions: r₁ = 0.1, r₂ = 12/35, φ₂₂, Q and its χ²(2) p | Hand-derived |
+| ACF, PACF (`ldb`) and Ljung-Box against statsmodels (abs 10⁻¹² on r and φ; rel 10⁻⁹ on Q and p), also with an offset of 10³ | Independent implementation |
+| AR(1), φ = 0.7, n = 20,000: r₁..r₁₀ within 4 asymptotic SEs of φᵏ; φₖₖ (k ≥ 2) within 4/√n of 0 | Statistical (seeded) |
+| Returns of size 10⁻⁶ against exact fractions (simple: ≤ ε relative) and 60-digit logarithms (log: ≤ 4ε) | Independent reference |
+| Rolling SD against `statistics.stdev` per window (rel 10⁻¹³) with offsets 0, 10⁶, 10¹²; extremes near 10³⁰⁰ | Independent reference |
+| Constant to rounding: an exact line's differences and a geometric series' returns refused; log returns of size 10⁻⁶ and a 2⁻⁴⁰ wobble around 1 are not | Stated rule |
+| ADF's statistic at lag 0 equals the slope's t in 5.4's OLS of Δxₜ on xₜ₋₁ (with `c` and `ct`) | Independent method |
+| Size (n = 200, 2,000 replications): ADF at lag 0 on random walks, KPSS (`c` on white noise, `ct` on a trend plus noise), Ljung-Box on white noise inside the binomial 99.9 % band around 5 % (3.45-6.65 %) | Statistical (seeded) |
+| Power (n = 2,000, 200 replications): ADF ≥ 95 % and KPSS ≤ 12 % on an AR(1) with φ = 0.5; the reverse on a random walk | Statistical (seeded) |
+| KPSS bounds outside its table; the four joint-reading cells; a line, an exponential and values near 10¹⁶⁰, 10⁻¹⁶⁰ and subnormal never crash ("not available" with a note where statsmodels cannot run); n = 50-53 both settings | Stated rules |
+| Scaling: the same answers for a series times 10¹⁶⁰, 10⁻¹⁶⁰ and 5·10⁻³²⁰ (rel 10⁻⁴: subnormal inputs keep fewer digits) | Invariant |
+| STL: a line plus a centred 12-month season recovered within 10⁻¹¹; the parts add up | Independent reference |
+| Through the model: date order, the transform's alignment (first time point dropped), defaults, every D1 422 including overflow of the rolling SD and the STL parts, an empty cleaned table; ADF through the model against a direct statsmodels call | Hand-derived, contract |
+| A saved run holds column positions and the settings as sent, never names or values; replay with the file and recipe, and of a sample, identical | Data handling, determinism |
+
+Measured (2026-12-10, seeds as in the tests):
+
+| Test | Setting | Rejects at 5 % |
+|---|---|---|
+| ADF, lag 0 fixed | random walk, n = 200 | 5.25 % |
+| KPSS `c` | white noise, n = 200 | 4.7 % |
+| KPSS `ct` | trend plus white noise, n = 200 | 4.6 % |
+| Ljung-Box, h = 10 | white noise, n = 200 | 6.0 % |
+| ADF with AIC lags (the page's ADF) | random walk, n = 50 / 100 / 200, `c` | 8.3 % / 6.6 % / 6.5 % |
+| ADF with AIC lags | random walk, n = 50 / 100 / 200, `ct` | 13.2 % / 6.4 % / 4.8 % |
+| ADF / KPSS | AR(1) φ = 0.5, n = 2,000 | 100 % / 5.5 % |
+| ADF / KPSS | random walk, n = 2,000 | 4 % / 97 % |
+
+The AIC rows are observed (1,000 replications), not tested; they are why the tests need 50
+values and why a note gives the size from 50 to 99.
+
+### Per-run checks
+`acf_bounded`: max |rₖ| ≤ 1 + 4ε (Cauchy-Schwarz). `pacf_bounded`: max defined |φₖₖ| ≤ 1 + 4ε.
+`rolling_sd_matches`: the last window recomputed with `math.fsum` in two passes, relative
+difference ≤ 10⁻¹². `stl_adds_up` (with a period): max |T + S + R − x|/max |x| ≤ 64ε, on the
+scaled values. All numerical diagnostics.
+
+### Measured cost (2026-12-10, cloud CPU)
+The worst request (50,000 values, period 1,000 with robust STL, window 1,000, 200 lags, `ct`)
+took 3.0 s (STL 1.8 s, ADF 0.7 s; plan target 4 s). Observed, not a guarantee for other machines.
+
 ## `quant.foundations.descriptive` v1.0.0: describing data the IB way (IB Foundations Q1)
 
 Track A module (Maths AA 4.2-4.3, conventions from secondary sources, see

@@ -48,9 +48,11 @@ guide).
   the rolling SD, ADF, KPSS and STL (5.2's rule): those statistics do not depend on scale, and
   measured at review, statsmodels fails without it (KPSS raises on a random walk × 1e160; ADF
   warns of a singular matrix). The STL parts and the rolling SD are multiplied back exactly.
-- **Constant series.** After corrected two-pass centring, SD ≤ 8·ε·max|x| (8ε as 5.4's rounding
-  rule) is a 422 ("the series does not vary"); this also catches the log returns of an exact
-  geometric series, which are constant up to rounding.
+- **Constant series.** After corrected two-pass centring, SD ≤ 8·ε·F (8ε as 5.4's rounding
+  rule) is a 422 ("the series does not vary"), where F is the rounding the analysed values
+  inherit from the levels (corrected at build after review): max|x| for none and differences,
+  max|x|/min|xₜ₋₁| for returns, max(1, max|ln x|) for log. This catches the differences of an
+  exact line and the log returns of an exact geometric series, which are constant up to rounding.
 - **Length.** At least 20 values for the ACF, PACF, Ljung-Box, rolling SD and STL. **ADF and
   KPSS only from 50 values**: measured at review, ADF with an AIC lag search on random walks
   rejects 23.9 % at n = 20 and 11.9 % at n = 30 (nominal 5 %), so the joint table would often
@@ -97,7 +99,7 @@ guide).
   so the nulls stay opposite. With `ct`, "stationary" means trend-stationary; use it when the
   plot shows a trend (the drifted price sample).
   - ADF (Dickey and Fuller 1979): H₀ "has a unit root". Lag length by AIC up to
-    maxlag = min(⌈12 (n/100)^¼⌉ (Schwert 1989), 24, ⌊n/2⌋ − 2 − n_trend), passed explicitly
+    maxlag = min(⌈12 (n/100)^¼⌉ (Schwert 1989), 24, ⌊n/2⌋ − 1 − n_trend, with n_trend 1 for `c` and 2 for `ct`: statsmodels' cap, corrected at build), passed explicitly
     (capped at 24 because the search at n = 50,000 took 4.0 s with 56 lags and 0.8 s with 24).
     `result_object=True`. p from MacKinnon (1994)'s response surface (asymptotic), critical
     values MacKinnon (2010). The p-value ignores the lag search (stated).

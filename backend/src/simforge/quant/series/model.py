@@ -205,8 +205,8 @@ def _stationarity(y: FloatArray, request: SeriesRequest) -> tuple[Stationarity, 
     if n < 100:
         size_note = (
             "With fewer than 100 values ADF rejects a true unit root more often than its "
-            "nominal 5 % (8.6 % at n = 50 with a constant, measured), so read a rejection "
-            "with care."
+            "nominal 5 % (measured at n = 50: about 8 % with a constant, 13 % with a "
+            "trend), so read a rejection with care."
         )
     if k.p_bound is not None:
         notes.append("KPSS's p-value table spans 0.01 to 0.10; outside it only a bound is shown.")
@@ -217,6 +217,7 @@ def _stationarity(y: FloatArray, request: SeriesRequest) -> tuple[Stationarity, 
             adf=AdfOut(
                 statistic=a.statistic,
                 p_value=a.p_value,
+                p_below=a.p_below,
                 lags=a.lags,
                 maxlag=a.maxlag,
                 critical=a.critical,

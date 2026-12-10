@@ -38,6 +38,10 @@ in Part 8, without solutions on purpose: send me your working and I'll give feed
 - [Part 8 — Exercises](#part-8--exercises)
 - [Part 9 — IB Foundations Q1: describing data the IB way](#part-9--ib-foundations-q1-describing-data-the-ib-way)
 - [Part 10 — Cleaning recipes (roadmap 5.1)](#part-10--cleaning-recipes-roadmap-51)
+- [Part 11 — Exploring the cleaned table (roadmap 5.2)](#part-11--exploring-the-cleaned-table-roadmap-52)
+- [Part 12 — Correlation, and how far to trust its interval (roadmap 5.3)](#part-12--correlation-and-how-far-to-trust-its-interval-roadmap-53)
+- [Part 13 — Regression with honest standard errors (roadmap 5.4)](#part-13--regression-with-honest-standard-errors-roadmap-54)
+- [Part 14 — Time series: memory, stationarity and seasons (roadmap 5.5)](#part-14--time-series-memory-stationarity-and-seasons-roadmap-55)
 - [Changelog](#changelog)
 
 ---
@@ -519,7 +523,7 @@ It does **not** show the data are accurate. A file of invented numbers hashes pe
 A profile depends on more than the file: the delimiter, the markers and the overrides change
 the result. So the run's identity (`input_hash`) covers all of them:
 
-<!-- src: backend/src/simforge/api/routes/quant.py:45-51 -->
+<!-- src: backend/src/simforge/api/routes/quant.py:47-53 -->
 ```python
 def _profile_inputs(_: ProfileRequest, result: profiling.ProfileComputation) -> dict[str, Any]:
     # Identity of the computation: the file's bytes (by hash and size) and every option.
@@ -533,7 +537,7 @@ def _profile_inputs(_: ProfileRequest, result: profiling.ProfileComputation) -> 
 Settings that *mean* the same thing must give the same identity, so the options are made
 canonical first: markers trimmed, de-duplicated and sorted; overrides sorted by column.
 
-<!-- src: backend/src/simforge/quant/profiling/schemas.py:55-66 -->
+<!-- src: backend/src/simforge/quant/profiling/schemas.py:62-73 -->
 ```python
     @field_validator("missing_markers")
     @classmethod
@@ -1302,7 +1306,205 @@ intercept, but not when there is none?
    Describe in three sentences what happens to the classical and HC3 coverages, and why one
    approaches 95 % and the other does not.
 
+## Part 14 — Time series: memory, stationarity and seasons (roadmap 5.5)
+
+### 14.1 Order is information
+Every model so far treated rows as a bag: shuffle them and the mean, the correlation and the
+regression stay the same. A **time series** is a column read in time order, where the order
+*is* the information. Today's price is close to yesterday's; this January looks like last
+January. The page `/quant/series` reads one numeric column, puts it in order by a date column
+(or keeps the file's order when there is none) and asks four questions: how does it move, how
+much does each value remember the ones before it, does it settle around a level or wander off,
+and is there a repeating season?
+
+**Gaps are refused, never bridged.** A missing value, a row without a date or two rows with the
+same date stop the analysis with the count and the first row, pointing to the cleaning recipe.
+Why not just skip the row? Because skipping joins its neighbours: a two-day change would look
+like a one-day change, and every lag after it would be off by one. Uneven spacing *between*
+dates (a missing weekend, say) is not detected; that is stated as an assumption.
+
+**Checkpoint 14.1.** A file has prices for Monday, Tuesday and Thursday. Why does dropping
+Wednesday's empty row change the lag-1 autocorrelation, even though no value changes?
+
+### 14.2 Transforms: levels, changes and returns
+Prices are usually studied as **returns**, not levels, because a 1-unit move means something
+different at 10 and at 1,000.
+
+| Transform | Formula | Needs |
+|---|---|---|
+| log | ln xₜ | every x > 0 |
+| difference | xₜ − xₜ₋₁ | — |
+| simple return | (xₜ − xₜ₋₁)/xₜ₋₁ | every x > 0 |
+| log return | ln(xₜ/xₜ₋₁) | every x > 0 |
+
+A difference or a return has one value fewer than the column (the first time point has no
+previous value). Log returns *add up* over time (the log return over a week is the sum of the
+daily ones); simple returns do not.
+
+**A numerical trap.** The obvious formula xₜ/xₜ₋₁ − 1 subtracts two numbers close to 1, so a
+return of 10⁻⁶ keeps only about 10 of its 16 digits. SimForge computes the difference first,
+(xₜ − xₜ₋₁)/xₜ₋₁, and the log return as log1p of that ratio: measured on 3,000 returns of size
+10⁻⁶ against exact fractions, the errors were 0 and 2.2 × 10⁻¹⁶ (relative), against 8 × 10⁻⁷
+for the obvious formulas. **[Beyond IB]**
+
+**A series that does not vary is refused.** But "does not vary" has to allow for rounding: the
+log returns of 3 × 1.01ᵗ should all be ln 1.01, yet each carries the rounding of the prices it
+came from. The test compares the spread with 8ε times the size of that inherited rounding (ε ≈
+2.2 × 10⁻¹⁶), not with the size of the returns themselves.
+
+### 14.3 Rolling volatility
+A **rolling standard deviation** is the SD of the last w values, recomputed at every time point.
+For returns it is called **rolling volatility**: it shows calm and turbulent stretches. Two
+choices are stated, not hidden:
+- **Trailing window.** The value at t uses xₜ₋w₊₁ … xₜ only, never the future, so the same line
+  could have been drawn on that day (forecasting in 5.6 and back-testing in Phase 6 need this).
+  The first w − 1 points have no value and the line starts later.
+- **Annualising** (returns only) multiplies by √a, a = 252 trading days, 52 weeks, 12 months or
+  4 quarters. Why a square root? If returns are **uncorrelated with constant variance**, the
+  variance of a sum of a returns is a times one return's variance, so the SD grows like √a.
+  That is exact for log returns under those assumptions and an approximation for simple ones.
+
+Each window's SD is centred on its own mean in two passes (as in 5.2), because the
+one-pass formula Σx² − n x̄² loses every digit when the level is large and the spread small.
+
+### 14.4 Autocorrelation: how much does each value remember?
+The **autocorrelation at lag k** is the correlation between the series and itself shifted by k:
+
+rₖ = Σₜ (xₜ − x̄)(xₜ₊ₖ − x̄) / Σₜ (xₜ − x̄)².
+
+<!-- src: backend/src/simforge/quant/series/autocorrelation.py:37-45 -->
+```python
+def acf(x: FloatArray, nlags: int) -> FloatArray:
+    """r_0 = 1, r_1..r_nlags."""
+    d = centred(x * pow2_scale(x))
+    den = float(d @ d)
+    out = np.empty(nlags + 1)
+    out[0] = 1.0
+    for k in range(1, nlags + 1):
+        out[k] = float(d[:-k] @ d[k:]) / den
+    return out
+```
+
+A worked example (the tests use it): x = 1, 3, 2, 5, 4, 6. The mean is 3.5 and the deviations
+are −2.5, −0.5, −1.5, 1.5, 0.5, 2.5, whose squares add to 17.5. The lag-1 products are 1.25 +
+0.75 − 2.25 + 0.75 + 1.25 = 1.75, so r₁ = 1.75/17.5 = 0.1. The bottom always uses all n values;
+the top has only n − k products, which pulls long lags towards 0 (the standard "biased" form,
+chosen because it always gives a valid set of correlations).
+
+The **ACF chart** plots r₁, r₂, … as bars with two bands:
+- **±1.96/√n** is where about 95 % of the bars fall *if the values were independent*
+  (white noise). With 20 lags, about one bar crossing by chance is expected.
+- **Bartlett's band** widens with the lag: at lag k it assumes the autocorrelations *beyond*
+  k − 1 are zero, so it asks "is there anything left at lag k, given what came before?".
+
+The **partial autocorrelation** φₖₖ is the correlation at lag k after removing what lags 1 to
+k − 1 already explain. An AR(1) process, xₜ = φxₜ₋₁ + eₜ, has ACF φ, φ², φ³, … (slowly fading)
+but PACF φ at lag 1 and 0 after: the PACF says how many past values matter directly. SimForge
+computes it from the ACF by the Durbin-Levinson recursion; if rounding makes the
+autocorrelations inconsistent, the PACF stops and says so rather than showing nonsense.
+
+**Ljung-Box** turns the first h autocorrelations into one test of "all of them are zero":
+Q = n(n + 2) Σₖ rₖ²/(n − k), compared with a chi-square on h degrees of freedom. h is 10, or 2m
+with a season of period m, capped at n/5 (the rule in Hyndman and Athanasopoulos, FPP3). The
+p-value is **asymptotic**: good for large n.
+
+**Checkpoint 14.2.** Why is r₁ of a random walk close to 1, and r₁ of its differences close to
+0?
+
+### 14.5 Stationarity: does it settle or wander?
+A series is (loosely) **stationary** if its mean, spread and autocorrelations do not drift over
+time: it keeps coming back to a level. A **random walk**, xₜ = xₜ₋₁ + eₜ, is not: it has a
+**unit root**, every shock stays for ever, and its variance grows with t. The difference
+matters because a regression of one random walk on another finds "significant" slopes far more
+often than 5 % (a **spurious regression**), and a forecast of a random walk gets less certain the
+further ahead it goes.
+
+Two tests, with **opposite null hypotheses**:
+
+| Test | Null | Small p means |
+|---|---|---|
+| ADF (augmented Dickey-Fuller) | the series has a unit root | evidence it is stationary |
+| KPSS | the series is stationary | evidence it is not |
+
+ADF regresses the change Δxₜ on the previous level xₜ₋₁ (plus some lagged changes, chosen by
+AIC, up to a cap that grows like n^¼). If the series wanders, the level does not predict the
+change, so the coefficient is 0; the test asks whether it is clearly negative. Its t statistic
+does **not** follow Student's t under the null, which is why it has its own critical values
+(MacKinnon's). KPSS measures how far the running sum of deviations strays. Both use the same
+**deterministic part**: a constant (`c`) or a constant and a trend (`ct`), so their nulls stay
+exact opposites.
+
+Read together at 5 %:
+
+| | KPSS does not reject | KPSS rejects |
+|---|---|---|
+| **ADF rejects** | stationary | conflicting |
+| **ADF does not reject** | inconclusive | unit root |
+
+"Inconclusive" usually means the series is too short to tell. "Conflicting" is common near a
+unit root, with a break, or with a trend that `c` leaves out. Neither test proves its null.
+
+**Honest limits.** KPSS's p-value comes from a short table (0.01 to 0.10); outside it the page
+shows a bound ("< 0.01" or "> 0.10"). ADF's p-value comes from MacKinnon's approximation, which
+returns exactly 0 for a statistic beyond its table; the page shows "< 0.001" instead of a 0 that
+would look exact. Below 50 values the tests are not run: with an AIC lag
+search ADF rejects a true unit root 24 % of the time at n = 20 (measured), so the table would
+often say "stationary" for a random walk. From 50 to 99 a note gives the measured size.
+
+**Checkpoint 14.3.** ADF gives p = 0.30 and KPSS gives p < 0.01. Which cell, and what would you
+try next?
+
+### 14.6 Seasons: STL decomposition
+Monthly sales, temperatures and electricity use repeat every year. **STL** (Seasonal-Trend
+decomposition by Loess, Cleveland et al. 1990) splits a series additively:
+
+series = trend + seasonal + remainder.
+
+It smooths with **loess** (local weighted regressions): first the seasonal pattern, one
+smoother per position in the cycle (all Januaries, then all Februaries, …), then the trend from
+what is left. The **remainder** is defined as what is left over, so the three parts add back to
+the series exactly up to rounding; a per-run check confirms it. **Robust** weights make outliers
+move the trend and season less. You choose the period (12 for monthly data with a yearly cycle);
+the page never guesses it. A decomposition describes the data; it is not a model of how they
+were made.
+
+### 14.7 Scaling and libraries
+Every statistic here (r, φ, the tests, the shape of STL) is **scale-free**, so the series is
+first multiplied by an exact power of two to bring it near 1, and the STL parts and the rolling
+SD are multiplied back exactly. Measured at review, statsmodels fails without this on extreme
+data (KPSS raises on a random walk times 10¹⁶⁰). ADF, KPSS and STL come from **statsmodels**; its
+version is in the response and in a saved run's summary, so a replay under another version shows
+as a mismatch rather than passing silently.
+
+### 14.8 How we know it works
+| Claim | How it was checked | Label |
+|---|---|---|
+| r₁ is accurate | NIST's certified lag-1 autocorrelations (9 files) | Tested (independent reference) |
+| ACF, PACF, Ljung-Box | The hand example in exact fractions; statsmodels on the same data | Tested (by hand, independent implementation) |
+| ACF of an AR(1) | Within 4 standard errors of φᵏ at n = 20,000 | Tested (statistical, seeded) |
+| Returns, rolling SD | Exact fractions and 60-digit logs; `statistics.stdev` per window | Tested (independent reference) |
+| ADF at lag 0 | Equals the slope's t from our own OLS (5.4) | Tested (independent method) |
+| Test size | ADF (lag 0), KPSS (c, ct), Ljung-Box inside the binomial 99.9 % band around 5 % | Tested (statistical, seeded) |
+| Test power | ADF rejects 100 % on an AR(1), KPSS 97 % on a random walk (n = 2,000) | Tested (statistical, seeded) |
+| STL | A line plus a centred season recovered within 10⁻¹¹; parts add up on every run | Tested; checked per run |
+| Saved runs hold no names or values | A test reads the database row after a save | Tested |
+
+### Exercises (no solutions)
+1. Load **Random-walk prices**. Analyse `price` with no transform, then with `log_return`. For
+   each, write down r₁, the Ljung-Box p and the joint reading, and explain the change in two
+   sentences.
+2. Load **AR(1) series**. Read φ off the ACF and off the PACF. Which is easier, and why? What
+   should r₃ be in theory?
+3. Load **Monthly series with a season**. Run with period 12, then with period 6. Which
+   remainder looks more like noise, and what does the wrong period do to the seasonal part?
+4. Take the monthly sample with `c`, then with `ct`. Which cell of the joint table changes, and
+   which description of the series (a level, or a level plus a trend) fits the plot?
+
 ## Changelog
+- **2026-12-10 (roadmap 5.5):** Part 14 added: order as information and why gaps are refused,
+  transforms and returns computed without cancellation, trailing rolling volatility and
+  annualising, the ACF, PACF, their bands and Ljung-Box, ADF and KPSS read together, STL
+  decomposition, and scaling before library calls. Contents now lists Parts 11-14.
 - **2026-12-10 (roadmap 5.4):** Part 13 added: least squares by hand, R² and its limits,
   classical and robust (HC) standard errors, a seeded simulation of which interval keeps its
   promise, diagnostics, accurate solving (QR with refinement, NIST), and what regression cannot

@@ -85,6 +85,11 @@ simforge/
 │   │   │                              refinement, classical and HC errors), diagnostics.py (Cook's,
 │   │   │                              BP, JB, DW, Q-Q), ols_model.py, ols_coverage.py +
 │   │   │                              ols_coverage_model.py; schemas.py
+│   │   ├── quant/series/            Time series (5.5): load.py (one column in date order, gaps
+│   │   │                              refused), transforms.py (returns, rolling SD),
+│   │   │                              autocorrelation.py (ACF, PACF, bands, Ljung-Box),
+│   │   │                              stationarity.py (ADF, KPSS by statsmodels), decompose.py
+│   │   │                              (STL), numerics.py, model.py, schemas.py
 │   │   ├── persistence/             SQLite experiment log (stdlib sqlite3)
 │   │   ├── api/                     FastAPI routes (physics, oscillator, economy, quant, experiments; each
 │   │   │                              model's registry entry sits next to its route),
@@ -366,11 +371,24 @@ response, predictors and optional date column as positions. `ols.py` is pure and
 XᵀX: power-of-two column scaling, pivoted QR from SciPy, and one refinement step on a residual
 computed exactly (Dekker products, `math.fsum`), checked against all 11 NIST StRD linear
 regression files and exact fractions. `diagnostics.py` reuses `fit()` for the Breusch-Pagan
-auxiliary regression. statsmodels is a development dependency only, used by tests as an
-independent implementation; the app does not import it. The plots carry at most 5,000 points
+auxiliary regression. In 5.4 statsmodels was a development dependency only, used by tests as
+an independent implementation; from 5.5 it is a runtime dependency (below). The plots carry at most 5,000 points
 (every k-th by fitted value, stated). `quant.stats.ols.coverage` is a separate seeded model like
 5.3's (one log-normal design per seed, `WorkBudget` 20,000,000; the worst request takes about
 0.7 s).
+
+**Time series (roadmap 5.5).** `quant.series.analyse` loads the cleaned table and reads one
+column through `quant/series/load.py`, the shared series loader 5.6 reuses: date order by a stable
+sort (`quant/data/order.py`, shared with exploration and regression), and a refusal, never a
+bridge, for a missing value, a missing date or a repeated date. The pure core (transforms,
+rolling SD, ACF, PACF, Ljung-Box) is SimForge's own code; ADF, KPSS and STL call statsmodels,
+now a runtime dependency (decided 2026-12-10), always on a power-of-two-scaled copy. statsmodels
+reports problems through Python's global warnings filter while requests run in a thread pool,
+so each call records warnings under one lock (`stationarity.py` states the accepted overlap). The
+stored inputs are the column positions and the settings as sent (nulls stay null, so a replay
+re-derives the defaults); the stored summary holds counts, flags and the statsmodels version,
+so a replay under a different statsmodels shows a mismatch. The version is not put in the run
+metadata's environment, which would change every model's stored environment.
 
 ### 14. Request bodies are capped before they are read
 `api/body_limit.py` refuses any request body larger than `MAX_REQUEST_BYTES` with 413: at once
@@ -1025,6 +1043,7 @@ registry, the experiment log, replay and the 1.6 wiring.
 | POST | `/api/v1/quant/stats/correlation/coverage` | Seeded simulation of how often the correlation intervals contain the true value, beside the exact coverage (roadmap 5.3) |
 | POST | `/api/v1/quant/stats/ols` | Least squares of one numeric column on 1-10 others of the cleaned table, with classical and HC0-HC3 standard errors and diagnostics (roadmap 5.4) |
 | POST | `/api/v1/quant/stats/ols/coverage` | Seeded simulation of how often the classical and HC slope intervals contain the true slope, with equal or unequal error spread (roadmap 5.4) |
+| POST | `/api/v1/quant/series/analyse` | One column of the cleaned table in date order: a transform, rolling SD, ACF and PACF with bands, Ljung-Box, ADF and KPSS, and STL with a period (roadmap 5.5) |
 | GET | `/api/v1/experiments`, `/api/v1/experiments/{run_id}` | Experiment log |
 | GET | `/api/v1/experiments?lab=&limit=&offset=` | The log, newest first, with each model's one-line headline |
 | PATCH | `/api/v1/experiments/{run_id}` | Set a run's name and note (nothing else can change) |

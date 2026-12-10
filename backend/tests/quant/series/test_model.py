@@ -130,7 +130,7 @@ def test_stationarity_plumbing_matches_statsmodels() -> None:
     small = model.run(request(csv(walk[:60], dates[:60])))
     assert small.stationarity.run
     assert small.stationarity.note is not None
-    assert "8.6 %" in small.stationarity.note
+    assert "13 %" in small.stationarity.note
 
 
 def test_stl_adds_up_on_a_sample() -> None:

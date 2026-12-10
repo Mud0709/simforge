@@ -305,6 +305,18 @@
             ],
             "title": "Note"
           },
+          "p_below": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Set (0.001) when the statistic is beyond MacKinnon's table and its approximation gives exactly 0; p_value is then null.",
+            "title": "P Below"
+          },
           "p_value": {
             "anyOf": [
               {

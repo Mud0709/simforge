@@ -1208,6 +1208,7 @@ export function seriesTables(r: SeriesResponse): Table[] {
     ["deterministic", r.stationarity.deterministic],
     ["adf_statistic", adf?.statistic ?? null],
     ["adf_p", adf?.p_value ?? null],
+    ["adf_p_below", adf?.p_below ?? null],
     ["adf_lags", adf?.lags ?? null],
     ["kpss_statistic", kpss?.statistic ?? null],
     ["kpss_p", kpss?.p_value ?? null],

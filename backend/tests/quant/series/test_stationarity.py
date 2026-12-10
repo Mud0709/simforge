@@ -70,24 +70,20 @@ def test_size_under_the_null() -> None:
     rng = np.random.default_rng(20261211)
     n = 200
     hits = {"adf0": 0, "kpss_c": 0, "kpss_ct": 0, "ljung_box": 0}
-    if True:  # no warning is suppressed: none may reach pytest
-        for _ in range(REPS):
-            walk = np.cumsum(rng.standard_normal(n))
-            # The wrapper always searches lags by AIC, so this checks statsmodels' p-value
-            # surface at lag 0 directly; the wrapper's AIC size is stated as observed.
-            r = adfuller(walk, maxlag=0, autolag=None, regression="c", result_object=True)
-            hits["adf0"] += r.pvalue < 0.05
-            noise = rng.standard_normal(n)
-            kp = kpss_test(noise, "c")
-            hits["kpss_c"] += kp.p_bound == "below" or (
-                kp.p_value is not None and kp.p_value < 0.05
-            )
-            hits["ljung_box"] += ljung_box(acf(noise, 10), n, 10)[2] < 0.05
-            trend = rng.standard_normal(n) + 0.1 * np.arange(n)
-            kt = kpss_test(trend, "ct")
-            hits["kpss_ct"] += kt.p_bound == "below" or (
-                kt.p_value is not None and kt.p_value < 0.05
-            )
+    # No warning is suppressed: none may reach pytest.
+    for _ in range(REPS):
+        walk = np.cumsum(rng.standard_normal(n))
+        # The wrapper always searches lags by AIC, so this checks statsmodels' p-value
+        # surface at lag 0 directly; the wrapper's AIC size is stated as observed.
+        r = adfuller(walk, maxlag=0, autolag=None, regression="c", result_object=True)
+        hits["adf0"] += r.pvalue < 0.05
+        noise = rng.standard_normal(n)
+        kp = kpss_test(noise, "c")
+        hits["kpss_c"] += kp.p_bound == "below" or (kp.p_value is not None and kp.p_value < 0.05)
+        hits["ljung_box"] += ljung_box(acf(noise, 10), n, 10)[2] < 0.05
+        trend = rng.standard_normal(n) + 0.1 * np.arange(n)
+        kt = kpss_test(trend, "ct")
+        hits["kpss_ct"] += kt.p_bound == "below" or (kt.p_value is not None and kt.p_value < 0.05)
     # Four counts at 99.9 %: a family-wise false-fail rate of about 0.4 % for a new seed.
     for name, count in hits.items():
         assert LOW <= count / REPS <= HIGH, (name, count)
@@ -101,7 +97,7 @@ def test_power_by_construction() -> None:
     a_ar = k_ar = a_rw = k_rw = 0
 
     def rejects(a: Adf) -> bool:
-        return a.p_value is not None and a.p_value < 0.05
+        return a.p_below is not None or (a.p_value is not None and a.p_value < 0.05)
 
     for _ in range(reps):
         x = _ar1(rng, n, 0.5)
@@ -136,6 +132,17 @@ def test_joint_reading_cells() -> None:
     assert joint_reading(a(0.01), k(0.02)) == "conflicting"
     assert joint_reading(a(0.5), k(None, "above")) == "inconclusive"
     assert joint_reading(Adf(None, None, None, 1, {}, UNAVAILABLE), k(0.5)) is None
+    assert joint_reading(Adf(-30.0, None, 0, 1, {}, None, 0.001), k(0.5)) == "stationary"
+
+
+def test_adf_p_beyond_mackinnon_is_a_bound() -> None:
+    # White noise of 500 values: the DF statistic is about -22, beyond MacKinnon's smallest
+    # tabulated value with a constant (about -19), where statsmodels returns p = 0 exactly.
+    x = np.random.default_rng(3).standard_normal(500)
+    a = adf(x, "c")
+    assert a.statistic is not None
+    assert a.statistic < -19
+    assert (a.p_value, a.p_below) == (None, 0.001)
 
 
 @pytest.mark.parametrize(
