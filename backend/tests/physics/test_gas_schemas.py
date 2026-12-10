@@ -20,6 +20,7 @@ from typing import Any
 
 import pytest
 from pydantic import ValidationError
+
 from simforge.physics.kinetic.gas_schemas import (
     ETA_MAX,
     ETA_MIN,

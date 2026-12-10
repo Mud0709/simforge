@@ -26,8 +26,8 @@ import math
 import numpy as np
 import pytest
 from scipy import integrate, stats
-from simforge.physics.kinetic.speed_law import finite_n_cdf, finite_n_pdf, mb_cdf, mb_pdf
 
+from simforge.physics.kinetic.speed_law import finite_n_cdf, finite_n_pdf, mb_cdf, mb_pdf
 from tests.approx import rel_approx
 
 K_B = 1.380649e-23  # J/K, exact (SI 2019)
