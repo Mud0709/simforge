@@ -99,6 +99,8 @@ class CleanTable:
     fixed_types: dict[str, ColumnType]  # types set by the user (set_type or 1.3 overrides)
     markers: frozenset[str]
     log: list[StepLog] = field(default_factory=list)
+    # Typing a column classifies every cell; the table never changes, so each is typed once.
+    _typings: dict[str, ColumnTyping] = field(default_factory=dict, compare=False, repr=False)
 
     def _cells(self, name: str) -> list[str]:
         if name not in self.header:
@@ -107,7 +109,11 @@ class CleanTable:
         return [row[i] for row in self.rows]
 
     def typing(self, name: str) -> ColumnTyping:
-        return type_column(self._cells(name), self.markers, self.fixed_types.get(name))
+        if name not in self._typings:
+            self._typings[name] = type_column(
+                self._cells(name), self.markers, self.fixed_types.get(name)
+            )
+        return self._typings[name]
 
     def _valid(self, name: str) -> tuple[list[str], BoolArray]:
         cells = self._cells(name)
