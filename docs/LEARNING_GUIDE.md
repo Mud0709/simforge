@@ -2060,7 +2060,7 @@ what's allowed.
 
 ### [2] Sending it: `frontend/src/lib/api/client.ts:87-117`
 
-<!-- src: frontend/src/lib/api/client.ts:202-217 -->
+<!-- src: frontend/src/lib/api/client.ts:207-222 -->
 ```ts
 async function request<T>(path: string, init?: RequestInit): Promise<T> {
   let res: Response;
@@ -2133,7 +2133,7 @@ The endpoint's `execute` hands over to the shared path, `execute_run`
 (`backend/src/simforge/api/runs.py:111-146`). It is the same for all six models, and replay
 (roadmap 1.4, Part 15) uses it too:
 
-<!-- src: backend/src/simforge/api/runs.py:111-146 -->
+<!-- src: backend/src/simforge/api/runs.py:113-148 -->
 ```python
 async def execute_run[Req: StrictModel, Res: StrictModel, Result](
     entry: ModelEntry[Req, Res, Result],
@@ -2920,7 +2920,7 @@ On another machine or library version, floats can differ in the last bits, becau
 none), the stored summary is compared field by field, with a tolerance each model declares
 **in advance** and a reason:
 
-<!-- src: backend/src/simforge/api/replay.py:109-123 -->
+<!-- src: backend/src/simforge/api/replay.py:115-129 -->
 ```python
 def compare_field(field: str, a: Any, b: Any, tolerance: Tolerance) -> FieldComparison:
     if _is_number(a) and _is_number(b):
@@ -3010,7 +3010,7 @@ Clicking "Physics" and then quickly "Economy" sends two requests. If the Physics
 second, it must not overwrite the Economy list. Each request remembers whether it is still
 wanted:
 
-<!-- src: frontend/src/components/ExperimentLog.tsx:129-141 -->
+<!-- src: frontend/src/components/ExperimentLog.tsx:138-150 -->
 ```tsx
   useEffect(() => {
     let current = true;
@@ -3080,12 +3080,12 @@ That is exactly what `POST /experiments/{id}/outputs` does. The log never stored
 (ARCHITECTURE decision 5: a projectile run has thousands of numbers, its inputs a dozen), so
 the curves of a stored run exist only after computing it again:
 
-<!-- src: backend/src/simforge/api/outputs.py:147-159 -->
+<!-- src: backend/src/simforge/api/outputs.py:155-167 -->
 ```python
 async def recompute_outputs(
     record: ExperimentRecord, body: RecomputeRequest, repo: ExperimentRepository
 ) -> RecomputedOutputs:
-    entry, request = prepare_rerun(record, body.dataset)
+    entry, request = prepare_rerun(record, body.dataset, body.recipe)
     outcome = await execute_run(
         entry, request, repo, save=False, expected_input_hash=record.input_hash
     )
@@ -3218,7 +3218,7 @@ For each summary value, with reference value `a` and new value `b`, the table sh
 - the **change** `b − a`, in the value's own units;
 - the **relative change** `(b − a) / |a|`, as a percentage.
 
-<!-- src: frontend/src/lib/reference/compare.ts:674-692 -->
+<!-- src: frontend/src/lib/reference/compare.ts:695-713 -->
 ```ts
 export function summaryDiff(reference: ModelResponse, current: ModelResponse): SummaryRow[] {
   const [a, b] = [summaryFields(reference), summaryFields(current)];

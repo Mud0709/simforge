@@ -459,12 +459,19 @@ MAX_BASE64_CHARS = 4 * ((MAX_FILE_BYTES + 2) // 3)
 ```
 
 2 MiB = 2,097,152 bytes → 699,051 groups of 3 (rounding up) → 2,796,204 characters. The
-whole request may be at most that plus 64 KiB for the JSON and options:
+whole request may be at most that plus 64 KiB for the JSON and options, plus room for a
+cleaning recipe (roadmap 5.1, Part 10: 32 KiB, allowed six times over because a client may
+escape every character as `\uXXXX`):
 
-<!-- src: backend/src/simforge/quant/profiling/limits.py:26-27 -->
+<!-- src: backend/src/simforge/quant/profiling/limits.py:26-32 -->
 ```python
 _OPTIONS_MARGIN_BYTES = 64 * 1024
-MAX_REQUEST_BYTES = MAX_BASE64_CHARS + _OPTIONS_MARGIN_BYTES
+# A cleaning recipe (roadmap 5.1) is at most 32 KiB as canonical UTF-8 JSON; a client may
+# escape every character as \uXXXX (6 bytes for up to 3 UTF-8 bytes, 6 for 1 ASCII byte), so
+# its room in the body is 6 times that. A recipe over 32 KiB is refused by the schema with a
+# 422 that names the limit, never by the body limit with a bare 413.
+_RECIPE_MARGIN_BYTES = 6 * 32 * 1024
+MAX_REQUEST_BYTES = MAX_BASE64_CHARS + _OPTIONS_MARGIN_BYTES + _RECIPE_MARGIN_BYTES
 ```
 
 A subtle point: 2,097,152 is not a multiple of 3, so a string of 2,796,204 characters can
@@ -512,7 +519,7 @@ It does **not** show the data are accurate. A file of invented numbers hashes pe
 A profile depends on more than the file: the delimiter, the markers and the overrides change
 the result. So the run's identity (`input_hash`) covers all of them:
 
-<!-- src: backend/src/simforge/api/routes/quant.py:21-27 -->
+<!-- src: backend/src/simforge/api/routes/quant.py:24-30 -->
 ```python
 def _profile_inputs(_: ProfileRequest, result: profiling.ProfileComputation) -> dict[str, Any]:
     # Identity of the computation: the file's bytes (by hash and size) and every option.
@@ -546,7 +553,7 @@ The page applies the same idea so that changed settings can never pass as fresh 
 remembers the exact settings each result was computed with, and shows a "settings have
 changed" notice the moment they differ:
 
-<!-- src: frontend/src/components/QuantLab.tsx:41-52 -->
+<!-- src: frontend/src/components/QuantLab.tsx:42-53 -->
 ```tsx
 function settingsKey(
   source: string,

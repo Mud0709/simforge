@@ -872,7 +872,7 @@ is in `CLAUDE.md`).
 - 421-429: Roadmap 1.1: Economy Lab, Solow growth model
 - 430-436: Phase 0: Physics foundation, integrator study and angle sweep
 
-## `docs/QUANT_LEARNING_GUIDE.md` (851 lines)
+## `docs/QUANT_LEARNING_GUIDE.md` (858 lines)
 - 18-44: How to use this guide
   - 29-44: Contents
 - 45-70: Part 0 — What the Quant Lab does now, and where it is going
@@ -894,32 +894,32 @@ is in `CLAUDE.md`).
   - 349-388: 5.2 Trap 1: overflow **[Beyond IB]**
   - 389-421: 5.3 Trap 2: answers that do not fit
   - 422-437: 5.4 How we know the numbers are right
-- 438-599: Part 6 — Validation, security and privacy decisions
+- 438-606: Part 6 — Validation, security and privacy decisions
   - 440-451: 6.1 Uploaded files are untrusted input
-  - 452-503: 6.2 Two size limits, and why base64 makes them different
-  - 504-567: 6.3 Identity: what a hash proves, and what it does not **[IB CS-ish]**
-  - 568-581: 6.4 Privacy: keep as little as possible
-  - 582-599: 6.5 Exporting and comparing a profile (roadmap 1.6)
-- 600-628: Part 7 — What was reused, and what was not
-- 629-656: Part 8 — Exercises
-- 657-749: Part 9 — IB Foundations Q1: describing data the IB way
-  - 664-669: 9.1 What you put in, what you get **[IB Maths]**
-  - 670-694: 9.2 The IB's quartiles: medians of halves
-  - 695-702: 9.3 σ divides by n, s by n − 1
-  - 703-708: 9.4 Outliers and box plots
-  - 709-719: 9.5 Transformations: y = a x + b
-  - 720-729: 9.6 Exact arithmetic, and why 0.1 means one tenth **[Beyond IB]**
-  - 730-741: 9.7 How we know it is right
-  - 742-749: 9.8 Exercises (no solutions on purpose)
-- 750-830: Part 10 — Cleaning recipes (roadmap 5.1)
-  - 752-766: 10.1 Why a recipe, not an edit
-  - 767-779: 10.2 The eleven steps
-  - 780-797: 10.3 Filling is not measuring
-  - 798-803: 10.4 Sorting fairly
-  - 804-810: 10.5 Privacy: a recipe is part of the data
-  - 811-822: 10.6 How we know it works
-  - 823-830: Exercises (no solutions)
-- 831-851: Changelog
+  - 452-510: 6.2 Two size limits, and why base64 makes them different
+  - 511-574: 6.3 Identity: what a hash proves, and what it does not **[IB CS-ish]**
+  - 575-588: 6.4 Privacy: keep as little as possible
+  - 589-606: 6.5 Exporting and comparing a profile (roadmap 1.6)
+- 607-635: Part 7 — What was reused, and what was not
+- 636-663: Part 8 — Exercises
+- 664-756: Part 9 — IB Foundations Q1: describing data the IB way
+  - 671-676: 9.1 What you put in, what you get **[IB Maths]**
+  - 677-701: 9.2 The IB's quartiles: medians of halves
+  - 702-709: 9.3 σ divides by n, s by n − 1
+  - 710-715: 9.4 Outliers and box plots
+  - 716-726: 9.5 Transformations: y = a x + b
+  - 727-736: 9.6 Exact arithmetic, and why 0.1 means one tenth **[Beyond IB]**
+  - 737-748: 9.7 How we know it is right
+  - 749-756: 9.8 Exercises (no solutions on purpose)
+- 757-837: Part 10 — Cleaning recipes (roadmap 5.1)
+  - 759-773: 10.1 Why a recipe, not an edit
+  - 774-786: 10.2 The eleven steps
+  - 787-804: 10.3 Filling is not measuring
+  - 805-810: 10.4 Sorting fairly
+  - 811-817: 10.5 Privacy: a recipe is part of the data
+  - 818-829: 10.6 How we know it works
+  - 830-837: Exercises (no solutions)
+- 838-858: Changelog
 
 ## `docs/plans/ROADMAP_2_1_PLAN.md` (368 lines)
 - 20-34: What 2.1 builds
