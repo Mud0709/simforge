@@ -28,7 +28,7 @@ export interface ReferenceRun {
 }
 
 /** Sets or removes `?ref=` without reloading, keeping every other part of the address. */
-function setRefParam(runId: string | null) {
+export function setRefParam(runId: string | null) {
   const url = new URL(window.location.href);
   if (runId === null) url.searchParams.delete("ref");
   else url.searchParams.set("ref", runId);

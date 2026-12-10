@@ -11,8 +11,13 @@ function saveFile(text: string, filename: string) {
   const a = document.createElement("a");
   a.href = url;
   a.download = filename;
+  a.hidden = true;
+  // Some browsers (older Firefox and Safari) ignore a click on a link outside the document,
+  // or cancel the download if its URL is revoked at once: attach it, and revoke a moment later.
+  document.body.appendChild(a);
   a.click();
-  URL.revokeObjectURL(url);
+  a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
 
 /** One CSV download button per table this model exports, from the response on screen. */

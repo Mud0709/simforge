@@ -201,7 +201,10 @@ the backend address out of client bundles. CORS is still configurable for direct
 ### 7. Charts: Plotly, loaded lazily
 Plotly gives zoom, pan, hover and export for free, which suits exploratory science. It needs
 `window`, so `PlotlyChart` imports it inside an effect. The wrapper is about 50 lines
-instead of a dependency on `react-plotly.js`.
+instead of a dependency on `react-plotly.js`. It also says what a chart cannot show: a note
+under a log axis counts the values of 0 or below that are left out, and a failed load of the
+library is an alert, not an empty box (2026-12-10). An unexpected error while drawing a page
+reaches the app's error boundary (`app/error.tsx`) instead of blanking the page.
 
 ### 8. Tooling
 | Concern | Backend | Frontend |

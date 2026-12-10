@@ -1,7 +1,7 @@
 "use client";
 
 import type { Config, Data, Layout } from "plotly.js";
-import { useEffect, useRef } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 
 interface Props {
   data: Data[];
@@ -24,37 +24,58 @@ function loadPlotly() {
   return plotly;
 }
 
+/** Values a log axis cannot show (zero or negative), counted over every trace. */
+export function hiddenOnLogAxes(data: Data[], layout: Partial<Layout>): number {
+  const count = (values: unknown) =>
+    Array.isArray(values) ? values.filter((v) => typeof v === "number" && v <= 0).length : 0;
+  let hidden = 0;
+  for (const trace of data as { x?: unknown; y?: unknown }[]) {
+    if (layout.xaxis?.type === "log") hidden += count(trace.x);
+    if (layout.yaxis?.type === "log") hidden += count(trace.y);
+  }
+  return hidden;
+}
+
 /**
  * Thin wrapper around Plotly. Plotly touches `window`, so it is imported lazily on the
  * client inside an effect; `Plotly.react` diffs against the previous figure for cheap updates.
  */
 export function PlotlyChart({ data, layout, title, height }: Props) {
   const ref = useRef<HTMLDivElement>(null);
+  const [failed, setFailed] = useState(false);
+  const hidden = useMemo(() => hiddenOnLogAxes(data, layout), [data, layout]);
 
   useEffect(() => {
     let cancelled = false;
     const el = ref.current;
-    void loadPlotly().then(({ default: Plotly }) => {
-      if (cancelled || !el) return;
-      const styles = getComputedStyle(document.documentElement);
-      const fg = styles.getPropertyValue("--fg").trim() || "#1a1d24";
-      const grid = styles.getPropertyValue("--grid").trim() || "#e3e6ec";
-      void Plotly.react(
-        el,
-        data,
-        {
-          margin: { l: 64, r: 16, t: 16, b: 52 },
-          paper_bgcolor: "transparent",
-          plot_bgcolor: "transparent",
-          font: { family: "inherit", color: fg, size: 12 },
-          legend: { orientation: "h", y: -0.22 },
-          ...layout,
-          xaxis: { gridcolor: grid, zerolinecolor: grid, ...layout.xaxis },
-          yaxis: { gridcolor: grid, zerolinecolor: grid, ...layout.yaxis },
-        },
-        CONFIG,
-      );
-    });
+    loadPlotly()
+      .then(({ default: Plotly }) => {
+        if (cancelled || !el) return;
+        const styles = getComputedStyle(document.documentElement);
+        const fg = styles.getPropertyValue("--fg").trim() || "#1a1d24";
+        const grid = styles.getPropertyValue("--grid").trim() || "#e3e6ec";
+        void Plotly.react(
+          el,
+          data,
+          {
+            margin: { l: 64, r: 16, t: 16, b: 52 },
+            paper_bgcolor: "transparent",
+            plot_bgcolor: "transparent",
+            font: { family: "inherit", color: fg, size: 12 },
+            legend: { orientation: "h", y: -0.22 },
+            ...layout,
+            xaxis: { gridcolor: grid, zerolinecolor: grid, ...layout.xaxis },
+            yaxis: { gridcolor: grid, zerolinecolor: grid, ...layout.yaxis },
+          },
+          CONFIG,
+        );
+        setFailed(false);
+      })
+      .catch(() => {
+        // The chart library could not be fetched (offline, or a new deployment): say so
+        // instead of leaving an empty box.
+        if (!cancelled) setFailed(true);
+      });
     return () => {
       cancelled = true;
     };
@@ -63,17 +84,34 @@ export function PlotlyChart({ data, layout, title, height }: Props) {
   useEffect(() => {
     const el = ref.current;
     return () => {
-      if (el) void loadPlotly().then(({ default: Plotly }) => Plotly.purge(el));
+      if (el)
+        loadPlotly()
+          .then(({ default: Plotly }) => Plotly.purge(el))
+          .catch(() => {}); // nothing was drawn, so nothing to clean up
     };
   }, []);
 
   return (
-    <div
-      ref={ref}
-      className="chart"
-      role="img"
-      aria-label={title}
-      style={height ? { height } : undefined}
-    />
+    <>
+      <div
+        ref={ref}
+        className="chart"
+        role="img"
+        aria-label={title}
+        style={height ? { height } : undefined}
+      />
+      {hidden > 0 && (
+        <p className="note" data-testid="log-hidden">
+          {hidden === 1 ? "1 value" : `${hidden} values`} of 0 or below cannot be drawn on this
+          chart&apos;s log scale and {hidden === 1 ? "is" : "are"} left out (an error of exactly 0
+          means none was measured).
+        </p>
+      )}
+      {failed && (
+        <p className="api-error" role="alert">
+          The chart “{title}” could not be loaded. Check the connection and reload the page.
+        </p>
+      )}
+    </>
   );
 }
