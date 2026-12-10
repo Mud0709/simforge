@@ -3010,7 +3010,7 @@ Clicking "Physics" and then quickly "Economy" sends two requests. If the Physics
 second, it must not overwrite the Economy list. Each request remembers whether it is still
 wanted:
 
-<!-- src: frontend/src/components/ExperimentLog.tsx:127-139 -->
+<!-- src: frontend/src/components/ExperimentLog.tsx:129-141 -->
 ```tsx
   useEffect(() => {
     let current = true;

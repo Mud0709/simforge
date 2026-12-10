@@ -104,6 +104,7 @@ export function Nk3ImpulsePanel({
   const [running, setRunning] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [result, setResult] = useState<ImpulseResponse | null>(null);
+  const [resultKey, setResultKey] = useState<string | null>(null);
 
   useEffect(() => {
     let current = true;
@@ -137,10 +138,20 @@ export function Nk3ImpulsePanel({
   const pError = persistent ? validateField(pField, persistence) : null;
   const hError = validateField(HORIZON, horizon);
   const paramsOk = Object.values(parameters).every((v) => Number.isFinite(v));
+  const body: ImpulseRequest | null = entry
+    ? {
+        parameters,
+        preset: entry.id,
+        persistence: persistent ? Number(persistence) : null,
+        horizon: Number(horizon),
+      }
+    : null;
+  // A shown result can outlive its inputs (the form's parameters included): say so, never hide it.
+  const stale = result !== null && resultKey !== JSON.stringify(body);
 
   async function run() {
     setTouched(true);
-    if (!entry || pError || hError) return;
+    if (!body || pError || hError) return;
     if (!paramsOk) {
       setError("Fix the model parameters in the form above first.");
       return;
@@ -148,13 +159,9 @@ export function Nk3ImpulsePanel({
     setRunning(true);
     setError(null);
     try {
-      const body: ImpulseRequest = {
-        parameters,
-        preset: entry.id,
-        persistence: persistent ? Number(persistence) : null,
-        horizon: Number(horizon),
-      };
+      const key = JSON.stringify(body);
       setResult(await runImpulseResponses(body));
+      setResultKey(key);
     } catch (err) {
       setError(err instanceof ApiError ? err.message : "Unexpected error");
     } finally {
@@ -218,6 +225,11 @@ export function Nk3ImpulsePanel({
       {error && (
         <p className="api-error" role="alert">
           {error}
+        </p>
+      )}
+      {stale && (
+        <p className="note" role="status" data-testid="irf-stale">
+          These results are for earlier inputs. Run again to update them.
         </p>
       )}
       {result && <ImpulseResults result={result} />}

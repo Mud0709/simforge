@@ -3038,7 +3038,7 @@ cumulative sums add `γ_H Σ|y_j|`; SR uses the first-order quotient bound (High
 | HTTP 422 for every refusal above and unstable sets (3.3's message); one ulp inside the boundary accepted; body cap | `test_nk3_irf_limits.py` | Contract |
 | The response at the defaults matches the references; saved run rebuilds and replays "identical"; the response echoes `persistence` as sent (null when omitted); every summary field has one finite rule, lags exact; a changed lag is "differs"; a bad stored summary is a verdict; `economy.nk3` unchanged; info and library endpoints | `test_nk3_irf_api.py`, `test_registry.py` | Contract |
 | Golden digest of one run (pinned per version) | `test_golden_digests.py` with `golden_runs.json` | Regression |
-| The panel: presets from the library grouped by kind, persistence only for persistent presets, client-side bounds, the request body, the 422 alert, four charts against the zero baseline, the metrics table, the asymptotic label, SR "1/κ = …, proved for this preset" only where D5 applies, the fiscal note, checks, equations, CSV; a stored IRF run reopened from `?run=` into the form and the panel | `Nk3ImpulsePanel.test.tsx`, `Nk3Lab.test.tsx`, `tables.test.ts` | Component tests with a mocked server |
+| The panel: presets from the library grouped by kind, persistence only for persistent presets, client-side bounds, the request body, the 422 alert, four charts against the zero baseline, the metrics table, the asymptotic label, SR "1/κ = …, proved for this preset" only where D5 applies, the fiscal note, checks, equations, CSV; a stored IRF run reopened from `?run=` into the form and the panel; a result marked "for earlier inputs" once the preset, persistence, horizon or the NK form's parameters change (2026-12-10) | `Nk3ImpulsePanel.test.tsx`, `Nk3Lab.test.tsx`, `tables.test.ts` | Component tests with a mocked server |
 | In the browser against the real API: the picker, SR = 2 for two monetary presets (one-off and persistent), the lag-0 and lag-1 values, a `null` SR for permanent demand, the CSV; stored fields equal the comparison's | `e2e/nk3-irf.spec.ts`, `e2e/stored-fields.spec.ts` | End to end |
 
 On 2026-11-29 the focused backend run gave `test_nk3_irf.py` 642, `test_nk3_irf_schemas.py` 91,
@@ -3129,7 +3129,7 @@ bound there, but the trough lag may differ on another CPU, and replay then says 
 | Schema and HTTP: strict types, unknown fields and presets, non-finite and out-of-range persistence and horizon, the per-preset caps, persistence on a non-persistent preset (422), an over-size body (413), values at the bounds accepted | `test_nk3_schools_schemas.py`, `test_nk3_schools_limits.py` | Contract |
 | The response: framing note and texts, sets endpoint, a saved run rebuilds and replays "identical", every flattened summary field matches exactly one prefixed rule | `test_nk3_schools_api.py`, `test_registry.py` | Contract |
 | Golden digest (and `economy.nk3`, `impulse_responses` digests unchanged) | `test_golden_digests.py` | Regression |
-| The panel: framing note first, three equal-weight lines per chart, the sets and metrics tables with "(proved)"/"(measured)" SR labels, reopening, CSV with all three sets; stored fields equal the comparison's | `Nk3SchoolsPanel.test.tsx`, `Nk3Lab.test.tsx`, `tables.test.ts`, `e2e/nk3-schools.spec.ts`, `e2e/stored-fields.spec.ts` | Component and end to end |
+| The panel: framing note first, three equal-weight lines per chart, the sets and metrics tables with "(proved)"/"(measured)" SR labels, reopening, CSV with all three sets; stored fields equal the comparison's; a result marked "for earlier inputs" once the preset, persistence or horizon change (2026-12-10) | `Nk3SchoolsPanel.test.tsx`, `Nk3Lab.test.tsx`, `tables.test.ts`, `e2e/nk3-schools.spec.ts`, `e2e/stored-fields.spec.ts` | Component and end to end |
 
 On 2026-12-02 the focused backend run gave `test_nk3_schools.py` 174, `test_nk3_schools_schemas.py`
 117, `test_nk3_schools_api.py` 38 and `test_nk3_schools_limits.py` 85 passed, 0 failed. A planted
@@ -3532,8 +3532,10 @@ Track A module (Maths AA 4.2-4.3, conventions from secondary sources, see
   module; a corrupted mean is caught by QD-C1 and QD-C5; every boundary refused (n < 2, n > 1000,
   |x| > 10¹², nonzero |x|, |a| or |b| below 10⁻¹⁰⁰, |a| > 1000, |b| > 10¹², NaN, ∞); the largest allowed inputs pass every check.
 - **API:** a recorded run and a 422 in the same file; the registry and golden-digest case.
-- **Frontend:** 8 unit tests (`DescriptiveLab.test.tsx`), 2 end-to-end tests
-  (`e2e/foundations-quant.spec.ts`) and a stored-fields case.
+- **Frontend:** 10 unit tests (`DescriptiveLab.test.tsx`), 2 end-to-end tests
+  (`e2e/foundations-quant.spec.ts`) and a stored-fields case. Commas always separate values,
+  so "1,5 2,5" is four values; since 2026-12-10 the page warns when a comma sits between digits
+  while spaces or semicolons also separate values (decimal commas, likely meant as 1.5 and 2.5).
 - **Observed** (cloud machine, 2026-12-05): 1,000 values spanning 10⁻¹⁰⁰ to 10¹² take about 0.05 s
   (exact fractions with large denominators); 1,000 two-decimal values take 0.02 s.
 

@@ -255,7 +255,9 @@ The workspace also owns three behaviours every page needs, so no lab can forget 
 - **Out-of-date results.** Each page remembers the inputs its result was computed from (one
   string of all the form's values). When the form no longer matches, the page passes a
   `staleNote` and the workspace marks Visualisation, Results and Validation. Old results stay
-  visible, labelled, rather than disappearing or passing as current.
+  visible, labelled, rather than disappearing or passing as current. Panels outside the
+  workspace regions (the NK3 impulse, schools, Monte Carlo and sensitivity panels) keep the
+  same rule with their own note.
 - **One short live status line.** Screen readers hear "Running…" and "Run complete. Showing run
   …", not every chart and table (the regions themselves are not live).
 
