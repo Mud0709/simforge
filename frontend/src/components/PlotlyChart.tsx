@@ -24,7 +24,10 @@ function loadPlotly() {
   return plotly;
 }
 
-/** Values a log axis cannot show (zero or negative), counted over every trace. */
+/**
+ * Values a log axis cannot show (zero or negative), counted over every trace's plain-array x
+ * and y on the main axes (typed arrays and second axes are not used by any chart yet).
+ */
 export function hiddenOnLogAxes(data: Data[], layout: Partial<Layout>): number {
   const count = (values: unknown) =>
     Array.isArray(values) ? values.filter((v) => typeof v === "number" && v <= 0).length : 0;
@@ -103,8 +106,7 @@ export function PlotlyChart({ data, layout, title, height }: Props) {
       {hidden > 0 && (
         <p className="note" data-testid="log-hidden">
           {hidden === 1 ? "1 value" : `${hidden} values`} of 0 or below cannot be drawn on this
-          chart&apos;s log scale and {hidden === 1 ? "is" : "are"} left out (an error of exactly 0
-          means none was measured).
+          chart&apos;s log scale and {hidden === 1 ? "is" : "are"} left out.
         </p>
       )}
       {failed && (
