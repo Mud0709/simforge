@@ -25,6 +25,7 @@ import type {
   CoverageResponse,
   OlsCoverageResponse,
   OlsResponse,
+  SeriesResponse,
   ProfileResponse,
   ProjectileResponse,
   QuadraticAngleSweepResponse,
@@ -71,6 +72,7 @@ export interface ResponseOf {
   "quant.stats.correlation.coverage": CoverageResponse;
   "quant.stats.ols": OlsResponse;
   "quant.stats.ols.coverage": OlsCoverageResponse;
+  "quant.series.analyse": SeriesResponse;
   "quant.foundations.descriptive": DescriptiveResponse;
 }
 

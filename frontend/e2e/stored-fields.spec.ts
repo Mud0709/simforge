@@ -140,6 +140,22 @@ const CASES: [string, string, Record<string, unknown>][] = [
     { n: 17, replications: 137, confidence: 0.99, scenario: "equal", seed: 4242 },
   ],
   [
+    // Roadmap 5.5: column and date column as positions, the settings as sent.
+    "quant.series.analyse",
+    "/quant/series/analyse",
+    {
+      source: { kind: "sample", sample_id: "monthly_season" },
+      column: "value",
+      time_column: "month",
+      transform: "difference",
+      window: 7,
+      lags: 13,
+      period: 12,
+      stl_robust: true,
+      deterministic: "ct",
+    },
+  ],
+  [
     "quant.dataset_profile (upload)",
     "/quant/datasets/profile",
     {

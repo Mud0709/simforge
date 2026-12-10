@@ -24,6 +24,7 @@ import type {
   OlsCoverageResponse,
   OlsResponse,
   ProfileResponse,
+  SeriesResponse,
   ProjectileResponse,
   QuadraticAngleSweepResponse,
   QuadraticDragResponse,
@@ -1188,6 +1189,67 @@ export function olsTables(r: OlsResponse): Table[] {
   ];
 }
 
+/** Roadmap 5.5: the plotted series, the autocorrelations and the tests. */
+export function seriesTables(r: SeriesResponse): Table[] {
+  const p = r.plot;
+  const a = r.autocorrelation;
+  const lags = a.acf.map((_, i) => i + 1);
+  const adf = r.stationarity.adf;
+  const kpss = r.stationarity.kpss;
+  const tests: [string, Cell][] = [
+    ["n", r.summary.n],
+    ["mean", r.summary.mean],
+    ["sd", r.summary.sd],
+    ["ljung_box_h", r.ljung_box.h],
+    ["ljung_box_q", r.ljung_box.statistic],
+    ["ljung_box_df", r.ljung_box.df],
+    ["ljung_box_p", r.ljung_box.p_value],
+    ["ljung_box_p_below", r.ljung_box.p_below ?? null],
+    ["deterministic", r.stationarity.deterministic],
+    ["adf_statistic", adf?.statistic ?? null],
+    ["adf_p", adf?.p_value ?? null],
+    ["adf_lags", adf?.lags ?? null],
+    ["kpss_statistic", kpss?.statistic ?? null],
+    ["kpss_p", kpss?.p_value ?? null],
+    ["kpss_p_bound", kpss?.p_bound ?? null],
+    ["kpss_bandwidth", kpss?.bandwidth ?? null],
+    ["reading", r.stationarity.reading],
+  ];
+  const series: Column[] = [
+    { name: "position", values: p.positions },
+    { name: "source_row", values: p.source_rows },
+    ...(p.dates ? [{ name: "date", values: p.dates }] : []),
+    { name: "value", values: p.values },
+    ...(p.transformed ? [{ name: r.transform, values: p.transformed }] : []),
+    { name: "rolling_sd", values: p.rolling_sd },
+    ...(p.trend ? [{ name: "trend", values: p.trend }] : []),
+    ...(p.seasonal ? [{ name: "seasonal", values: p.seasonal }] : []),
+    ...(p.remainder ? [{ name: "remainder", values: p.remainder }] : []),
+  ];
+  return [
+    { name: "series", label: "plotted series", columns: series },
+    {
+      name: "autocorrelation",
+      label: "ACF and PACF",
+      columns: [
+        { name: "lag", values: lags },
+        { name: "acf", values: a.acf },
+        { name: "pacf", values: a.pacf },
+        { name: "bartlett_band", values: a.bartlett_band },
+        { name: "white_noise_band", values: lags.map(() => a.white_noise_band) },
+      ],
+    },
+    {
+      name: "tests",
+      label: "summary and tests",
+      columns: [
+        { name: "quantity", values: tests.map((t) => t[0]) },
+        { name: "value", values: tests.map((t) => t[1]) },
+      ],
+    },
+  ];
+}
+
 /** Roadmap 5.4: how often each slope interval contained the true slope. */
 export function olsCoverageTables(r: OlsCoverageResponse): Table[] {
   return [
@@ -1277,6 +1339,7 @@ export type ExportableResponse =
   | CoverageResponse
   | OlsResponse
   | OlsCoverageResponse
+  | SeriesResponse
   | DescriptiveResponse;
 
 /** The CSV tables for any model's response, chosen by its model id ([] if unknown). */
@@ -1348,6 +1411,8 @@ export function exportTables(response: ExportableResponse): Table[] {
       return olsTables(response as OlsResponse);
     case "quant.stats.ols.coverage":
       return olsCoverageTables(response as OlsCoverageResponse);
+    case "quant.series.analyse":
+      return seriesTables(response as SeriesResponse);
     case "quant.foundations.descriptive":
       return descriptiveTables(response as DescriptiveResponse);
     default:

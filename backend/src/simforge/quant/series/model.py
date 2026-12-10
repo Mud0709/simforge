@@ -37,6 +37,7 @@ from simforge.quant.series.schemas import (
     SeriesColumn,
     SeriesPlot,
     SeriesRequest,
+    SeriesSettings,
     SeriesSummary,
     Stationarity,
     TransformKind,
@@ -119,6 +120,7 @@ class SeriesComputation:
     column: SeriesColumn
     time_column: SeriesColumn | None
     transform: TransformKind
+    settings: SeriesSettings
     summary: SeriesSummary
     plot: SeriesPlot
     autocorrelation: Autocorrelation
@@ -412,6 +414,14 @@ def run(request: SeriesRequest) -> SeriesComputation:
         if series.time_position is None or request.time_column is None
         else SeriesColumn(index=series.time_position, name=request.time_column),
         transform=kind,
+        settings=SeriesSettings(
+            window=request.window,
+            annualise=request.annualise,
+            lags=request.lags,
+            period=request.period,
+            stl_robust=request.stl_robust,
+            deterministic=request.deterministic,
+        ),
         summary=SeriesSummary(
             n_levels=len(levels),
             n=n,

@@ -685,7 +685,7 @@ async def ols_coverage(request: OlsCoverageRequest, repo: Repository) -> OlsCove
 # --- Time series (roadmap 5.5) ------------------------------------------------------------------
 
 
-def _series_inputs(request: SeriesRequest, result: analysing.SeriesComputation) -> dict[str, Any]:
+def _series_inputs(_: SeriesRequest, result: analysing.SeriesComputation) -> dict[str, Any]:
     # Columns as positions in the cleaned table, never names; the other settings as sent, so
     # nulls (the defaults that depend on n) stay null and replay chooses them again.
     return {
@@ -694,13 +694,8 @@ def _series_inputs(request: SeriesRequest, result: analysing.SeriesComputation) 
         "recipe": {"sha256": result.recipe_sha256, "steps": result.recipe_steps},
         "column": result.column.index,
         "time_column": None if result.time_column is None else result.time_column.index,
-        "transform": request.transform,
-        "window": request.window,
-        "annualise": request.annualise,
-        "lags": request.lags,
-        "period": request.period,
-        "stl_robust": request.stl_robust,
-        "deterministic": request.deterministic,
+        "transform": result.transform,
+        **result.settings.model_dump(mode="json"),
     }
 
 
@@ -733,6 +728,7 @@ def _series_response(
         column=result.column,
         time_column=result.time_column,
         transform=result.transform,
+        settings=result.settings,
         summary=result.summary,
         plot=result.plot,
         autocorrelation=result.autocorrelation,

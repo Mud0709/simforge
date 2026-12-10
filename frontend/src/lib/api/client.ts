@@ -176,6 +176,8 @@ export type OlsRequest = Schemas["OlsRequest"];
 export type OlsResponse = Schemas["OlsResponse"];
 export type OlsCoverageRequest = Schemas["OlsCoverageRequest"];
 export type OlsCoverageResponse = Schemas["OlsCoverageResponse"];
+export type SeriesRequest = Schemas["SeriesRequest"];
+export type SeriesResponse = Schemas["SeriesResponse"];
 export type Recipe = Schemas["Recipe"];
 export type RecipeStep = NonNullable<Recipe["steps"]>[number];
 export type RecipeOp = RecipeStep["op"];
@@ -488,6 +490,11 @@ export function runCorrelationCoverage(body: CoverageRequest): Promise<CoverageR
 /** Roadmap 5.4: least squares with classical and robust errors and residual diagnostics. */
 export function fitOls(body: OlsRequest): Promise<OlsResponse> {
   return request("/quant/stats/ols", { method: "POST", body: JSON.stringify(body) });
+}
+
+/** Roadmap 5.5: one column in time order: transform, rolling SD, ACF, PACF, tests, STL. */
+export function analyseSeries(body: SeriesRequest): Promise<SeriesResponse> {
+  return request("/quant/series/analyse", { method: "POST", body: JSON.stringify(body) });
 }
 
 /** Roadmap 5.4: how often the slope intervals contain the true slope. */

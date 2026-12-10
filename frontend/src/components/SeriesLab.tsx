@@ -1,0 +1,524 @@
+"use client";
+
+import type { Data } from "plotly.js";
+import Link from "next/link";
+import { useMemo, useRef, useState } from "react";
+
+import { ApiError, type SeriesResponse, analyseSeries } from "@/lib/api/client";
+import { formatSig } from "@/lib/format";
+import { requestSource, useQuantData } from "@/lib/quant/dataset";
+import { AssumptionsList } from "./AssumptionsList";
+import { ChecksTable } from "./ChecksTable";
+import { CsvDownloads } from "./CsvDownloads";
+import { PlotlyChart } from "./PlotlyChart";
+
+type Transform = SeriesResponse["transform"];
+type Annualise = 4 | 12 | 52 | 252;
+type Deterministic = "c" | "ct";
+
+const TRANSFORMS: [Transform, string][] = [
+  ["none", "none (the values as they are)"],
+  ["log", "natural log"],
+  ["difference", "difference (change from the previous value)"],
+  ["simple_return", "simple return ((x − previous) / previous)"],
+  ["log_return", "log return (ln(x / previous))"],
+];
+const ANNUALISE: [Annualise, string][] = [
+  [252, "252 (trading days)"],
+  [52, "52 (weeks)"],
+  [12, "12 (months)"],
+  [4, "4 (quarters)"],
+];
+const READING: Record<string, string> = {
+  stationary: "Stationary: ADF rejects a unit root and KPSS does not reject stationarity.",
+  unit_root: "Unit root: KPSS rejects stationarity and ADF does not reject a unit root.",
+  conflicting:
+    "Conflicting: both reject. Common near a unit root, with a break or with a trend the setting leaves out.",
+  inconclusive: "Inconclusive: neither rejects. The series may be too short to tell.",
+};
+
+const num = (x: number | null | undefined) => (x === null || x === undefined ? "—" : formatSig(x));
+const isReturn = (t: Transform) => t === "simple_return" || t === "log_return";
+
+function message(err: unknown): string {
+  return err instanceof ApiError ? err.message : "Could not reach the server. Try again.";
+}
+
+/** A whole number in [lo, hi] from a text box; "" is null (the server's default). */
+export function parseBounded(text: string, lo: number, hi: number): number | null | "bad" {
+  const t = text.trim();
+  if (t === "") return null;
+  if (!/^\d+$/.test(t)) return "bad";
+  const n = Number(t);
+  return n >= lo && n <= hi ? n : "bad";
+}
+
+function SeriesChart({ result }: { result: SeriesResponse }) {
+  const p = result.plot;
+  const x = p.dates ?? p.positions;
+  const data = useMemo<Data[]>(() => {
+    const lines: Data[] = [
+      { type: "scatter", mode: "lines", name: result.column.name, x, y: p.values } as Data,
+    ];
+    if (p.transformed) {
+      lines.push({
+        type: "scatter",
+        mode: "lines",
+        name: `${result.transform} (right axis)`,
+        x,
+        y: p.transformed,
+        yaxis: "y2",
+      } as Data);
+    }
+    return lines;
+  }, [p, x, result.column.name, result.transform]);
+  return (
+    <PlotlyChart
+      title={`${result.column.name} in time order${p.transformed ? `, and its ${result.transform}` : ""}`}
+      data={data}
+      layout={{
+        xaxis: { title: { text: p.dates ? "date" : "position" } },
+        yaxis: { title: { text: result.column.name } },
+        ...(p.transformed
+          ? { yaxis2: { title: { text: result.transform }, overlaying: "y", side: "right" } }
+          : {}),
+      }}
+      height={320}
+    />
+  );
+}
+
+function RollingChart({ result }: { result: SeriesResponse }) {
+  const p = result.plot;
+  const x = p.dates ?? p.positions;
+  const annual = result.summary.annualise;
+  return (
+    <PlotlyChart
+      title={`Rolling standard deviation, trailing window of ${result.summary.window}${annual ? `, annualised (×√${annual})` : ""}`}
+      data={[
+        {
+          type: "scatter",
+          mode: "lines",
+          name: "rolling SD",
+          x,
+          y: p.rolling_sd,
+          connectgaps: false,
+        } as Data,
+      ]}
+      layout={{
+        xaxis: { title: { text: p.dates ? "date" : "position" } },
+        yaxis: { title: { text: "standard deviation" }, rangemode: "tozero" },
+      }}
+      height={280}
+    />
+  );
+}
+
+function BarsChart({
+  title,
+  values,
+  band,
+  bartlett,
+}: {
+  title: string;
+  values: (number | null)[];
+  band: number;
+  bartlett?: number[];
+}) {
+  const lags = values.map((_, i) => i + 1);
+  const data: Data[] = [
+    { type: "bar", name: title, x: lags, y: values, marker: { color: "#2563eb" } } as Data,
+    {
+      type: "scatter",
+      mode: "lines",
+      name: "±1.96/√n (white noise)",
+      x: [0.5, lags.length + 0.5, null, 0.5, lags.length + 0.5],
+      y: [band, band, null, -band, -band],
+      line: { color: "#dc2626", dash: "dash" },
+    } as Data,
+  ];
+  if (bartlett) {
+    data.push({
+      type: "scatter",
+      mode: "lines",
+      name: "Bartlett band",
+      x: [...lags, null, ...lags],
+      y: [...bartlett, null, ...bartlett.map((b) => -b)],
+      line: { color: "#9333ea", dash: "dot", shape: "hvh" },
+    } as Data);
+  }
+  return (
+    <PlotlyChart
+      title={title}
+      data={data}
+      layout={{
+        xaxis: { title: { text: "lag" } },
+        yaxis: { title: { text: title }, range: [-1, 1] },
+      }}
+      height={280}
+    />
+  );
+}
+
+function Autocorrelation({ result }: { result: SeriesResponse }) {
+  const a = result.autocorrelation;
+  const lb = result.ljung_box;
+  return (
+    <section aria-labelledby="series-acf-heading" data-testid="series-acf">
+      <h3 id="series-acf-heading">Autocorrelation</h3>
+      <BarsChart title="ACF" values={a.acf} band={a.white_noise_band} bartlett={a.bartlett_band} />
+      <BarsChart title="PACF" values={a.pacf} band={a.white_noise_band} />
+      <p className="note">
+        Bands are approximate 95% bands: ±1.96/√n = ±{num(a.white_noise_band)} if the values were
+        independent; Bartlett&apos;s band if the autocorrelations beyond each lag were zero. About 1
+        lag in 20 crosses a 95% band by chance alone.
+      </p>
+      <p data-testid="ljung-box">
+        Ljung-Box over {lb.h} lags: Q = {num(lb.statistic)} on {lb.df} degrees of freedom, p ={" "}
+        {lb.p_below ? `< ${lb.p_below}` : num(lb.p_value)} (asymptotic). A small p says the values
+        are not independent; a large p does not prove they are.
+      </p>
+    </section>
+  );
+}
+
+function Stationarity({ result }: { result: SeriesResponse }) {
+  const st = result.stationarity;
+  if (!st.run) {
+    return (
+      <section aria-labelledby="series-tests-heading" data-testid="series-tests">
+        <h3 id="series-tests-heading">Stationarity tests</h3>
+        <p className="note">{st.note}</p>
+      </section>
+    );
+  }
+  const adf = st.adf;
+  const kpss = st.kpss;
+  const kpssP =
+    kpss?.p_bound === "below"
+      ? "< 0.01"
+      : kpss?.p_bound === "above"
+        ? "> 0.10"
+        : num(kpss?.p_value);
+  return (
+    <section aria-labelledby="series-tests-heading" data-testid="series-tests">
+      <h3 id="series-tests-heading">Stationarity tests</h3>
+      <table className="data-table">
+        <caption>
+          Both tests with {st.deterministic === "c" ? "a constant" : "a constant and a trend"}.
+          Their nulls are opposite, so they are read together. p-values are asymptotic.
+        </caption>
+        <thead>
+          <tr>
+            <th scope="col">Test</th>
+            <th scope="col">Null hypothesis</th>
+            <th scope="col">Statistic</th>
+            <th scope="col">p</th>
+            <th scope="col">Detail</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <th scope="row">ADF</th>
+            <td>has a unit root</td>
+            <td>{num(adf?.statistic)}</td>
+            <td>{num(adf?.p_value)}</td>
+            <td>
+              {adf?.note ?? `${adf?.lags ?? "—"} lags chosen by AIC (at most ${adf?.maxlag})`}
+            </td>
+          </tr>
+          <tr>
+            <th scope="row">KPSS</th>
+            <td>is stationary</td>
+            <td>{num(kpss?.statistic)}</td>
+            <td>{kpssP}</td>
+            <td>{kpss?.note ?? `bandwidth ${kpss?.bandwidth ?? "—"}`}</td>
+          </tr>
+        </tbody>
+      </table>
+      <p data-testid="series-reading">
+        <strong>Joint reading at 5%:</strong>{" "}
+        {st.reading ? READING[st.reading] : "not available (a test could not be computed)."}
+      </p>
+      {st.note && <p className="note">{st.note}</p>}
+    </section>
+  );
+}
+
+function Decomposition({ result }: { result: SeriesResponse }) {
+  const p = result.plot;
+  const x = p.dates ?? p.positions;
+  if (!result.decomposed || !p.trend || !p.seasonal || !p.remainder) return null;
+  const part = (name: string, y: number[]) =>
+    ({ type: "scatter", mode: "lines", name, x, y }) as Data;
+  return (
+    <section aria-labelledby="series-stl-heading" data-testid="series-stl">
+      <h3 id="series-stl-heading">Decomposition (STL)</h3>
+      <PlotlyChart
+        title={`Trend, seasonal and remainder, period ${result.summary.period}`}
+        data={[
+          part("trend", p.trend),
+          part("seasonal", p.seasonal),
+          part("remainder", p.remainder),
+        ]}
+        layout={{ xaxis: { title: { text: p.dates ? "date" : "position" } } }}
+        height={320}
+      />
+      <p className="note">
+        Additive: series = trend + seasonal + remainder. Trend window {result.summary.trend_window},
+        seasonal window 7{result.summary.stl_robust ? ", robust weights" : ""}. A description of the
+        data, not a model of how they were made.
+      </p>
+    </section>
+  );
+}
+
+function AnalyseSection() {
+  const { dataset, recipe } = useQuantData();
+  const [column, setColumn] = useState("");
+  const [timeColumn, setTimeColumn] = useState("");
+  const [transform, setTransform] = useState<Transform>("none");
+  const [windowText, setWindowText] = useState("");
+  const [annualise, setAnnualise] = useState<Annualise | null>(null);
+  const [lagsText, setLagsText] = useState("");
+  const [periodText, setPeriodText] = useState("");
+  const [robust, setRobust] = useState(false);
+  const [deterministic, setDeterministic] = useState<Deterministic>("c");
+  const [save, setSave] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const [result, setResult] = useState<SeriesResponse | null>(null);
+  const [resultKey, setResultKey] = useState<string | null>(null);
+  const latest = useRef(0);
+
+  const windowSize = parseBounded(windowText, 2, 1000);
+  const lags = parseBounded(lagsText, 1, 200);
+  const period = parseBounded(periodText, 2, 1000);
+  const sentAnnualise = isReturn(transform) ? annualise : null;
+  const sentRobust = period !== null && period !== "bad" ? robust : false;
+  const key = JSON.stringify([
+    dataset?.label,
+    dataset?.options,
+    recipe,
+    column.trim(),
+    timeColumn.trim(),
+    transform,
+    windowSize,
+    sentAnnualise,
+    lags,
+    period,
+    sentRobust,
+    deterministic,
+  ]);
+  const stale = result !== null && resultKey !== key;
+  const problem =
+    column.trim() === ""
+      ? "Name the column to analyse."
+      : windowSize === "bad"
+        ? "The window is a whole number from 2 to 1,000 (or empty for the default)."
+        : lags === "bad"
+          ? "Lags is a whole number from 1 to 200 (or empty for the default)."
+          : period === "bad"
+            ? "The period is a whole number from 2 to 1,000 (or empty for none)."
+            : null;
+
+  async function run() {
+    if (!dataset || problem || windowSize === "bad" || lags === "bad" || period === "bad") return;
+    const id = ++latest.current;
+    const requestKey = key;
+    setBusy(true);
+    setError(null);
+    try {
+      const out = await analyseSeries({
+        source: await requestSource(dataset),
+        options: dataset.options,
+        recipe: { steps: recipe },
+        column: column.trim(),
+        time_column: timeColumn.trim() === "" ? null : timeColumn.trim(),
+        transform,
+        window: windowSize,
+        annualise: sentAnnualise,
+        lags,
+        period,
+        stl_robust: sentRobust,
+        deterministic,
+        save_experiment: save,
+      });
+      if (id !== latest.current) return;
+      setResult(out);
+      setResultKey(requestKey);
+    } catch (err) {
+      if (id === latest.current) setError(message(err));
+    } finally {
+      if (id === latest.current) setBusy(false);
+    }
+  }
+
+  if (!dataset) {
+    return (
+      <p className="note" data-testid="series-needs-profile">
+        Choose a file or a sample on the <Link href="/quant/datasets">dataset page</Link> first (the{" "}
+        <em>Random-walk prices</em>, <em>AR(1) series</em> and <em>Monthly series with a season</em>{" "}
+        samples are made for this page); its cleaning recipe is applied here too.
+      </p>
+    );
+  }
+  return (
+    <>
+      <p>
+        Analysing <strong data-testid="series-dataset">{dataset.label}</strong>
+        {recipe.length > 0 ? `, cleaned by a recipe of ${recipe.length} step(s)` : ""}.{" "}
+        <Link href="/quant/datasets">Change the file or the recipe</Link>.
+      </p>
+      <label>
+        Column (numeric)
+        <input value={column} onChange={(e) => setColumn(e.target.value)} />
+      </label>
+      <label>
+        Date column (optional: without it the file&apos;s row order is the time order)
+        <input value={timeColumn} onChange={(e) => setTimeColumn(e.target.value)} />
+      </label>
+      <label>
+        Transform
+        <select value={transform} onChange={(e) => setTransform(e.target.value as Transform)}>
+          {TRANSFORMS.map(([t, label]) => (
+            <option key={t} value={t}>
+              {label}
+            </option>
+          ))}
+        </select>
+      </label>
+      <label>
+        Rolling window (values; empty = 20, or n if shorter)
+        <input
+          value={windowText}
+          onChange={(e) => setWindowText(e.target.value)}
+          inputMode="numeric"
+        />
+      </label>
+      {isReturn(transform) && (
+        <label>
+          Annualise the rolling SD (periods per year)
+          <select
+            value={annualise ?? ""}
+            onChange={(e) =>
+              setAnnualise(e.target.value === "" ? null : (Number(e.target.value) as Annualise))
+            }
+          >
+            <option value="">no</option>
+            {ANNUALISE.map(([a, label]) => (
+              <option key={a} value={a}>
+                {label}
+              </option>
+            ))}
+          </select>
+        </label>
+      )}
+      <label>
+        ACF and PACF lags (empty = the default, about 10 log₁₀ n)
+        <input value={lagsText} onChange={(e) => setLagsText(e.target.value)} inputMode="numeric" />
+      </label>
+      <label>
+        Seasonal period for STL (empty = no decomposition; 12 for monthly data with a yearly cycle)
+        <input
+          value={periodText}
+          onChange={(e) => setPeriodText(e.target.value)}
+          inputMode="numeric"
+        />
+      </label>
+      {period !== null && period !== "bad" && (
+        <label className="checkbox">
+          <input type="checkbox" checked={robust} onChange={(e) => setRobust(e.target.checked)} />
+          Robust STL (outliers move the trend and season less)
+        </label>
+      )}
+      <label>
+        Stationarity tests include
+        <select
+          value={deterministic}
+          onChange={(e) => setDeterministic(e.target.value as Deterministic)}
+        >
+          <option value="c">a constant (a level)</option>
+          <option value="ct">a constant and a trend</option>
+        </select>
+      </label>
+      <label className="checkbox">
+        <input type="checkbox" checked={save} onChange={(e) => setSave(e.target.checked)} />
+        Save to the experiment log (hashes, column positions and the settings; never names or rows)
+      </label>
+      {problem && column !== "" && (
+        <p className="api-error" role="alert">
+          {problem}
+        </p>
+      )}
+      <button type="button" onClick={() => void run()} disabled={busy || problem !== null}>
+        {busy ? "Analysing…" : "Analyse"}
+      </button>
+      {error && (
+        <p className="api-error" role="alert">
+          {error}
+        </p>
+      )}
+      {result && (
+        <div className={stale ? "stale" : undefined} data-testid="series-result">
+          {stale && (
+            <p className="note" role="status">
+              The choices, the recipe or the dataset have changed since this analysis: analyse
+              again.
+            </p>
+          )}
+          <dl className="fit-summary" data-testid="series-summary">
+            <dt>Values analysed</dt>
+            <dd>
+              {result.summary.n.toLocaleString("en-GB")}
+              {result.summary.n !== result.summary.n_levels &&
+                ` (from ${result.summary.n_levels.toLocaleString("en-GB")} values of the column)`}
+            </dd>
+            <dt>Mean and standard deviation</dt>
+            <dd>
+              {num(result.summary.mean)} and {num(result.summary.sd)}
+            </dd>
+          </dl>
+          <SeriesChart result={result} />
+          <RollingChart result={result} />
+          {result.plot.k > 1 && (
+            <p className="note">
+              Charts show every {result.plot.k}th value (at most{" "}
+              {result.plot.cap.toLocaleString("en-GB")}
+              ); every statistic uses all of them.
+            </p>
+          )}
+          {result.notes.length > 0 && (
+            <ul data-testid="series-notes">
+              {result.notes.map((n) => (
+                <li key={n}>{n}</li>
+              ))}
+            </ul>
+          )}
+          <Autocorrelation result={result} />
+          <Stationarity result={result} />
+          <Decomposition result={result} />
+          <CsvDownloads response={result} />
+          <h3>Assumptions</h3>
+          <AssumptionsList assumptions={result.assumptions} />
+          <h3>Checks</h3>
+          <ChecksTable checks={result.checks} format={num} />
+          <p className="note">
+            {result.method_note} statsmodels {result.statsmodels_version}, pandas{" "}
+            {result.pandas_version}.
+          </p>
+        </div>
+      )}
+    </>
+  );
+}
+
+/** Roadmap 5.5: one column in time order, its memory, its stationarity and its season. */
+export function SeriesLab() {
+  return (
+    <section aria-labelledby="series-heading">
+      <h2 id="series-heading">Analyse a series</h2>
+      <AnalyseSection />
+    </section>
+  );
+}

@@ -15135,6 +15135,9 @@
             "title": "Recipe Steps",
             "type": "integer"
           },
+          "settings": {
+            "$ref": "#/components/schemas/SeriesSettings"
+          },
           "stationarity": {
             "$ref": "#/components/schemas/Stationarity"
           },
@@ -15177,6 +15180,7 @@
           "column",
           "time_column",
           "transform",
+          "settings",
           "summary",
           "plot",
           "autocorrelation",
@@ -15192,6 +15196,84 @@
           "metadata"
         ],
         "title": "SeriesResponse",
+        "type": "object"
+      },
+      "SeriesSettings": {
+        "additionalProperties": false,
+        "description": "The settings as sent (nulls stay null): what a saved run stores beside the columns.",
+        "properties": {
+          "annualise": {
+            "anyOf": [
+              {
+                "enum": [
+                  4,
+                  12,
+                  52,
+                  252
+                ],
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Annualise"
+          },
+          "deterministic": {
+            "enum": [
+              "c",
+              "ct"
+            ],
+            "title": "Deterministic",
+            "type": "string"
+          },
+          "lags": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Lags"
+          },
+          "period": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Period"
+          },
+          "stl_robust": {
+            "title": "Stl Robust",
+            "type": "boolean"
+          },
+          "window": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Window"
+          }
+        },
+        "required": [
+          "window",
+          "annualise",
+          "lags",
+          "period",
+          "stl_robust",
+          "deterministic"
+        ],
+        "title": "SeriesSettings",
         "type": "object"
       },
       "SeriesSummary": {

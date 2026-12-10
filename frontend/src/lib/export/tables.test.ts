@@ -11,6 +11,7 @@ import type {
   MultiplierResponse,
   Nk3Response,
   OlsResponse,
+  SeriesResponse,
   ProfileResponse,
   ProjectileResponse,
   QuadraticAngleSweepResponse,
@@ -1402,5 +1403,57 @@ describe("exportTables: least squares (roadmap 5.4)", () => {
       "term,estimate,se,low,high,p,p_below,HC3_se,HC3_low,HC3_high,HC3_p,HC3_p_below",
       "x,0.6,0.282843,-0.300137,1.500137,,1e-300,0.35,-0.51,1.71,0.19,",
     ]);
+  });
+});
+
+describe("exportTables: time series (roadmap 5.5)", () => {
+  // Written by hand: a 3-point plot with a null rolling SD and no decomposition; the ACF table
+  // repeats the white-noise band on every lag; the KPSS bound is exported as text.
+  const response = {
+    model: { id: "quant.series.analyse" },
+    metadata,
+    transform: "difference",
+    summary: { n: 3, mean: 0.5, sd: 1.5 },
+    plot: {
+      positions: [0, 1, 2],
+      source_rows: [2, 3, 4],
+      dates: null,
+      values: [3, 2, 5],
+      transformed: [2, -1, 3],
+      rolling_sd: [null, 2.12132, 2.828427],
+      trend: null,
+      seasonal: null,
+      remainder: null,
+    },
+    autocorrelation: {
+      acf: [0.1, -0.2],
+      pacf: [0.1, null],
+      white_noise_band: 0.8,
+      bartlett_band: [0.8, 0.81],
+    },
+    ljung_box: { h: 1, statistic: 0.08, df: 1, p_value: 0.77 },
+    stationarity: {
+      deterministic: "c",
+      adf: { statistic: -3.9, p_value: 0.002, lags: 0 },
+      kpss: { statistic: 0.1, p_value: null, p_bound: "above", bandwidth: 2 },
+      reading: "stationary",
+    },
+  } as unknown as SeriesResponse;
+
+  it("exports the plotted series, the autocorrelations and the tests", () => {
+    const [series, acf, tests] = exportTables(response);
+    expect(toCsv(series!).trim().split(/\r?\n/)).toEqual([
+      "position,source_row,value,difference,rolling_sd",
+      "0,2,3,2,",
+      "1,3,2,-1,2.12132",
+      "2,4,5,3,2.828427",
+    ]);
+    expect(toCsv(acf!).trim().split(/\r?\n/)).toEqual([
+      "lag,acf,pacf,bartlett_band,white_noise_band",
+      "1,0.1,0.1,0.8,0.8",
+      "2,-0.2,,0.81,0.8",
+    ]);
+    expect(toCsv(tests!)).toContain("kpss_p_bound,above");
+    expect(toCsv(tests!)).toContain("reading,stationary");
   });
 });

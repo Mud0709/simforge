@@ -1780,7 +1780,7 @@
   },
   "model_id": "quant.series.analyse",
   "model_version": "1.0.0",
-  "output_digest": "8dd85bbfda251093b655893cdf31f16b79b48911b3cd09f07d014e1c6ff9b407",
+  "output_digest": "5d46a360805752a8f96479a5f69c5302a9221104a5d81d9bc4687fa9e76392c2",
   "summary": {
    "adf_ran": true,
    "kpss_ran": true,

@@ -8227,6 +8227,7 @@ export interface components {
       recipe_sha256: string;
       /** Recipe Steps */
       recipe_steps: number;
+      settings: components["schemas"]["SeriesSettings"];
       stationarity: components["schemas"]["Stationarity"];
       /** Statsmodels Version */
       statsmodels_version: string;
@@ -8237,6 +8238,27 @@ export interface components {
        * @enum {string}
        */
       transform: "none" | "log" | "difference" | "simple_return" | "log_return";
+    };
+    /**
+     * SeriesSettings
+     * @description The settings as sent (nulls stay null): what a saved run stores beside the columns.
+     */
+    SeriesSettings: {
+      /** Annualise */
+      annualise: (4 | 12 | 52 | 252) | null;
+      /**
+       * Deterministic
+       * @enum {string}
+       */
+      deterministic: "c" | "ct";
+      /** Lags */
+      lags: number | null;
+      /** Period */
+      period: number | null;
+      /** Stl Robust */
+      stl_robust: boolean;
+      /** Window */
+      window: number | null;
     };
     /** SeriesSummary */
     SeriesSummary: {

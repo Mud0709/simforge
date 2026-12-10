@@ -36,6 +36,11 @@ export default function DatasetProfilePage() {
           Fit a regression, with diagnostics and robust standard errors
         </Link>
       </p>
+      <p className="next-step">
+        <Link href="/quant/series" data-testid="to-series">
+          Analyse a time series: returns, autocorrelation, stationarity tests and seasons
+        </Link>
+      </p>
     </>
   );
 }

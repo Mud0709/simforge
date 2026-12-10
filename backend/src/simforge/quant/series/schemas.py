@@ -79,6 +79,17 @@ class SeriesRequest(StrictModel):
     )
 
 
+class SeriesSettings(StrictModel):
+    """The settings as sent (nulls stay null): what a saved run stores beside the columns."""
+
+    window: int | None
+    annualise: Annualise | None
+    lags: int | None
+    period: int | None
+    stl_robust: bool
+    deterministic: DeterministicKind
+
+
 class SeriesColumn(StrictModel):
     index: int = Field(description="Position in the cleaned table.")
     name: str
@@ -181,6 +192,7 @@ class SeriesResponse(StrictModel):
     column: SeriesColumn
     time_column: SeriesColumn | None
     transform: TransformKind
+    settings: SeriesSettings
     summary: SeriesSummary
     plot: SeriesPlot
     autocorrelation: Autocorrelation

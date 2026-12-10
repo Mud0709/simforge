@@ -311,7 +311,11 @@ function FitSection() {
       <p>
         Fitting <strong data-testid="regression-dataset">{dataset.label}</strong>
         {recipe.length > 0 ? `, cleaned by a recipe of ${recipe.length} step(s)` : ""}.{" "}
-        <Link href="/quant/datasets">Change the file or the recipe</Link>.
+        <Link href="/quant/datasets">Change the file or the recipe</Link>, or{" "}
+        <Link href="/quant/series" data-testid="regression-to-series">
+          analyse a time series
+        </Link>{" "}
+        (rows in time order are rarely independent).
       </p>
       <label>
         Response (the column to explain, y)

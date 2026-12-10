@@ -324,6 +324,18 @@ export function inputFields(r: ModelResponse): Fields {
       seed: r.seed,
     });
   }
+  if (isModelResponse(r, "quant.series.analyse")) {
+    // As inputs= in backend/.../routes/quant.py (_series_inputs): positions, settings as sent.
+    return flatten({
+      dataset: { sha256: r.dataset.sha256, byte_size: r.dataset.byte_size },
+      options: r.options,
+      recipe: { sha256: r.recipe_sha256, steps: r.recipe_steps },
+      column: r.column.index,
+      time_column: r.time_column?.index ?? null,
+      transform: r.transform,
+      ...r.settings,
+    });
+  }
   if (isModelResponse(r, "quant.foundations.descriptive")) {
     // As inputs= in backend/.../routes/foundations_quant.py: the values as sent, a and b.
     return flatten({ values: r.values, scale: r.scale, shift: r.shift });
@@ -740,6 +752,22 @@ export function summaryFields(r: ModelResponse): Fields {
       pearson_hits: r.pearson.hits,
       spearman_hits: r.spearman?.hits ?? null,
       replications: r.replications,
+    };
+  }
+  if (isModelResponse(r, "quant.series.analyse")) {
+    // As summary= in backend/.../routes/quant.py (_series_summary).
+    const st = r.stationarity;
+    return {
+      source: r.dataset.source,
+      sample_id: r.dataset.sample_id,
+      rows: r.n_rows,
+      n: r.summary.n,
+      lags: r.summary.lags,
+      ljung_box_h: r.ljung_box.h,
+      adf_ran: st.adf !== null && st.adf !== undefined && st.adf.statistic !== null,
+      kpss_ran: st.kpss !== null && st.kpss !== undefined && st.kpss.statistic !== null,
+      stl_ran: r.decomposed,
+      statsmodels_version: r.statsmodels_version,
     };
   }
   if (isModelResponse(r, "quant.foundations.descriptive")) {
