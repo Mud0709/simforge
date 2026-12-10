@@ -1666,5 +1666,79 @@
    "replications": 400,
    "spearman_hits": 387
   }
+ },
+ {
+  "environment": {
+   "cpu": "Intel(R) Xeon(R) Processor @ 2.10GHz",
+   "numpy_version": "2.5.4",
+   "platform": "linux-x86_64",
+   "scipy_version": "1.18.1"
+  },
+  "inputs": {
+   "confidence": 0.95,
+   "dataset": {
+    "byte_size": 382,
+    "sha256": "78f4873f95afad908a219eb3e5ad133111b1b3f5c449a987033b09a6b21acd84"
+   },
+   "intercept": true,
+   "options": {
+    "column_types": [],
+    "delimiter": "comma",
+    "missing_markers": [
+     "N/A",
+     "NA",
+     "NaN",
+     "None",
+     "null"
+    ]
+   },
+   "predictors": [
+    3
+   ],
+   "recipe": {
+    "sha256": "fb1550bc1ded647e016aa3b83772e26fff3d10827f5e688a27914e9e099fac50",
+    "steps": 1
+   },
+   "response": 4,
+   "robust": [
+    "HC1",
+    "HC3"
+   ],
+   "time_column": 1
+  },
+  "model_id": "quant.stats.ols",
+  "model_version": "1.0.0",
+  "output_digest": "b8fcdba490a0d1ee4e5466c665f90f9caa5de562beb5263620d492f35e10160e",
+  "summary": {
+   "coefficients": 2,
+   "perfect": false,
+   "rows": 12,
+   "rows_used": 12,
+   "sample_id": "lab_measurements",
+   "source": "sample"
+  }
+ },
+ {
+  "environment": {
+   "cpu": "Intel(R) Xeon(R) Processor @ 2.10GHz",
+   "numpy_version": "2.5.4",
+   "platform": "linux-x86_64",
+   "scipy_version": "1.18.1"
+  },
+  "inputs": {
+   "confidence": 0.95,
+   "n": 12,
+   "replications": 300,
+   "scenario": "unequal",
+   "seed": 77
+  },
+  "model_id": "quant.stats.ols.coverage",
+  "model_version": "1.0.0",
+  "output_digest": "f9e21d8ef7d37fd61e7ec912a52a2f197766990cebb4c82b4e4e0861aebabda6",
+  "summary": {
+   "classical_hits": 203,
+   "hc3_hits": 272,
+   "replications": 300
+  }
  }
 ]

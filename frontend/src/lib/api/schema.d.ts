@@ -1204,6 +1204,40 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  "/api/v1/quant/stats/ols": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** Ols */
+    post: operations["ols_api_v1_quant_stats_ols_post"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/quant/stats/ols/coverage": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** Ols Coverage */
+    post: operations["ols_coverage_api_v1_quant_stats_ols_coverage_post"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -1818,6 +1852,18 @@ export interface components {
        */
       rho: number;
     };
+    /** CookRow */
+    CookRow: {
+      /** Distance */
+      distance: number;
+      /** Leverage */
+      leverage: number;
+      /**
+       * Row
+       * @description Row number in the source file.
+       */
+      row: number;
+    };
     /** CorrelationColumn */
     CorrelationColumn: {
       /**
@@ -2003,7 +2049,7 @@ export interface components {
       /** Had Bom */
       had_bom: boolean;
       /** Sample Id */
-      sample_id: ("lab_measurements" | "messy_survey") | null;
+      sample_id: ("lab_measurements" | "messy_survey" | "unequal_spread") | null;
       /**
        * Sha256
        * @description SHA-256 of the exact bytes: an identity, not a quality check.
@@ -2176,6 +2222,32 @@ export interface components {
        * @description The data set as sent, in its original order.
        */
       values: number[];
+    };
+    /** DiagnosticTest */
+    DiagnosticTest: {
+      /** Df */
+      df: number;
+      /**
+       * Id
+       * @enum {string}
+       */
+      id: "breusch_pagan" | "jarque_bera";
+      /**
+       * Label
+       * @default asymptotic
+       * @constant
+       */
+      label?: "asymptotic";
+      /** Name */
+      name: string;
+      /** Note */
+      note: string | null;
+      /** P Below */
+      p_below?: number | null;
+      /** P Value */
+      p_value: number | null;
+      /** Statistic */
+      statistic: number | null;
     };
     /** Disc */
     Disc: {
@@ -2458,6 +2530,17 @@ export interface components {
       examples: number[][];
       /** Groups */
       groups: number;
+    };
+    /** DurbinWatson */
+    DurbinWatson: {
+      /**
+       * Rows Left Out
+       * @description Complete rows without a valid date.
+       */
+      rows_left_out: number;
+      /** Statistic */
+      statistic: number | null;
+      time_column: components["schemas"]["OlsColumn"];
     };
     /**
      * EnergyEnvelopeSeries
@@ -4967,6 +5050,302 @@ export interface components {
       /** Rtol */
       rtol: number;
     };
+    /** OlsCoefficient */
+    OlsCoefficient: {
+      /**
+       * Estimate
+       * @description None only if unscaling overflowed.
+       */
+      estimate: number | null;
+      /** Interval High */
+      interval_high: number | null;
+      /** Interval Low */
+      interval_low: number | null;
+      /**
+       * Label
+       * @default exact_if_classical_assumptions
+       * @constant
+       */
+      label?: "exact_if_classical_assumptions";
+      /**
+       * Name
+       * @description The predictor's name, or '(intercept)'.
+       */
+      name: string;
+      /** P Below */
+      p_below?: number | null;
+      /**
+       * P Value
+       * @description Two-sided, for 'coefficient = 0'.
+       */
+      p_value: number | null;
+      /** Robust */
+      robust: components["schemas"]["RobustEstimate"][];
+      /** Se */
+      se: number | null;
+      /**
+       * T
+       * @description None at a perfect fit.
+       */
+      t: number | null;
+    };
+    /** OlsColumn */
+    OlsColumn: {
+      /**
+       * Index
+       * @description Position in the cleaned table (0-based).
+       */
+      index: number;
+      /** Name */
+      name: string;
+    };
+    /** OlsCoverageCount */
+    OlsCoverageCount: {
+      /** Coverage */
+      coverage: number;
+      /** Hits */
+      hits: number;
+      /**
+       * Method
+       * @enum {string}
+       */
+      method: "classical" | "HC0" | "HC1" | "HC2" | "HC3";
+    };
+    /** OlsCoverageRequest */
+    OlsCoverageRequest: {
+      /**
+       * Confidence
+       * @description Confidence level of the intervals: 0.9, 0.95 or 0.99.
+       * @default 0.95
+       * @enum {number}
+       */
+      confidence?: 0.9 | 0.95 | 0.99;
+      /**
+       * N
+       * @description Rows per sample.
+       * @default 30
+       */
+      n?: number;
+      /**
+       * Replications
+       * @description Simulated samples.
+       * @default 5000
+       */
+      replications?: number;
+      /**
+       * Save Experiment
+       * @default false
+       */
+      save_experiment?: boolean;
+      /**
+       * Scenario
+       * @description equal: errors N(0, 1), the classical interval is exact; unequal: errors N(0, x²), the spread grows with x (the equal-variance assumption broken on purpose).
+       * @default unequal
+       * @enum {string}
+       */
+      scenario?: "equal" | "unequal";
+      /**
+       * Seed
+       * @description Seed of PCG64(SeedSequence(seed)); it also draws the design.
+       * @default 12345
+       */
+      seed?: number;
+    };
+    /** OlsCoverageResponse */
+    OlsCoverageResponse: {
+      /** Assumptions */
+      assumptions: components["schemas"]["Assumption"][];
+      /** Checks */
+      checks: components["schemas"]["ValidationCheck"][];
+      /** Confidence */
+      confidence: number;
+      /** Counts */
+      counts: components["schemas"]["OlsCoverageCount"][];
+      /**
+       * Max Leverage
+       * @description The drawn design's largest leverage.
+       */
+      max_leverage: number;
+      metadata: components["schemas"]["RunMetadata"];
+      /** Method Note */
+      method_note: string;
+      model: components["schemas"]["ModelInfo"];
+      /** N */
+      n: number;
+      /** Nominal Band High */
+      nominal_band_high: number;
+      /**
+       * Nominal Band Low
+       * @description 99.9 % binomial range of a perfect method.
+       */
+      nominal_band_low: number;
+      /** Replications */
+      replications: number;
+      /**
+       * Scenario
+       * @enum {string}
+       */
+      scenario: "equal" | "unequal";
+      /** Seed */
+      seed: number;
+      /** Slope Mean */
+      slope_mean: number;
+      /** Slope Sd */
+      slope_sd: number;
+      /** True Slope */
+      true_slope: number;
+      /** X Max */
+      x_max: number;
+      /** X Min */
+      x_min: number;
+    };
+    /** OlsFitSummary */
+    OlsFitSummary: {
+      /** Adj R2 */
+      adj_r2: number | null;
+      /** Constant Predictor */
+      constant_predictor: boolean;
+      /** Df */
+      df: number;
+      /**
+       * F
+       * @description Only with an intercept and at least one predictor.
+       */
+      f: number | null;
+      /** F Df1 */
+      f_df1: number | null;
+      /** F Df2 */
+      f_df2: number | null;
+      /** F P */
+      f_p: number | null;
+      /** F P Below */
+      f_p_below?: number | null;
+      /**
+       * Kappa
+       * @description Condition number of the column-scaled design.
+       */
+      kappa: number;
+      /** Leverage Ones */
+      leverage_ones: number;
+      /** N Dropped */
+      n_dropped: number;
+      /**
+       * N Used
+       * @description Complete rows (response and every predictor valid).
+       */
+      n_used: number;
+      /**
+       * P
+       * @description Coefficients, the intercept included.
+       */
+      p: number;
+      /** Perfect */
+      perfect: boolean;
+      /** R2 */
+      r2: number | null;
+      /**
+       * R2 Kind
+       * @enum {string}
+       */
+      r2_kind: "centred" | "uncentred";
+      /**
+       * S
+       * @description Residual standard deviation, √(RSS/(n - p)).
+       */
+      s: number | null;
+    };
+    /** OlsRequest */
+    OlsRequest: {
+      /**
+       * Confidence
+       * @description Confidence level of the intervals: 0.9, 0.95 or 0.99.
+       * @default 0.95
+       * @enum {number}
+       */
+      confidence?: 0.9 | 0.95 | 0.99;
+      /**
+       * Intercept
+       * @description Fit a constant term.
+       * @default true
+       */
+      intercept?: boolean;
+      options?: components["schemas"]["ParseOptions"];
+      /**
+       * Predictors
+       * @description 1-10 distinct numeric columns (the x's), not the response.
+       */
+      predictors: string[];
+      recipe?: components["schemas"]["Recipe"];
+      /**
+       * Response
+       * @description The numeric column to explain (y).
+       */
+      response: string;
+      /**
+       * Robust
+       * @description Heteroscedasticity-consistent standard errors to show beside the classical ones (distinct; stored in HC0-HC3 order; empty = classical only).
+       */
+      robust?: ("HC0" | "HC1" | "HC2" | "HC3")[];
+      /**
+       * Save Experiment
+       * @description Opt in to logging this run. Stored: hashes, options, column positions, the intercept, level and HC choice; never names or rows.
+       * @default false
+       */
+      save_experiment?: boolean;
+      /** Source */
+      source: components["schemas"]["UploadSource"] | components["schemas"]["SampleSource"];
+      /**
+       * Time Column
+       * @description A date column putting the rows in time order, for Durbin-Watson only.
+       */
+      time_column?: string | null;
+    };
+    /** OlsResponse */
+    OlsResponse: {
+      /** Assumptions */
+      assumptions: components["schemas"]["Assumption"][];
+      /** Checks */
+      checks: components["schemas"]["ValidationCheck"][];
+      /** Coefficients */
+      coefficients: components["schemas"]["OlsCoefficient"][];
+      /** Confidence */
+      confidence: number;
+      /** Cooks */
+      cooks: components["schemas"]["CookRow"][];
+      dataset: components["schemas"]["DatasetIdentity"];
+      durbin_watson: components["schemas"]["DurbinWatson"] | null;
+      fit: components["schemas"]["OlsFitSummary"];
+      /**
+       * High Leverage
+       * @description Rows with leverage above 2p/n (a rule of thumb).
+       */
+      high_leverage: number;
+      /** Intercept */
+      intercept: boolean;
+      metadata: components["schemas"]["RunMetadata"];
+      /** Method Note */
+      method_note: string;
+      model: components["schemas"]["ModelInfo"];
+      /** N Rows */
+      n_rows: number;
+      /** Notes */
+      notes: string[];
+      options: components["schemas"]["ParseOptions"];
+      /** Predictors */
+      predictors: components["schemas"]["OlsColumn"][];
+      qq: components["schemas"]["QQPlot"] | null;
+      /** Recipe Sha256 */
+      recipe_sha256: string;
+      /** Recipe Steps */
+      recipe_steps: number;
+      /** @description None at a perfect fit. */
+      residual_plot: components["schemas"]["ResidualPlot"] | null;
+      response: components["schemas"]["OlsColumn"];
+      /** Robust */
+      robust: ("HC0" | "HC1" | "HC2" | "HC3")[];
+      /** Tests */
+      tests: components["schemas"]["DiagnosticTest"][];
+    };
     /** OrbitCurves */
     OrbitCurves: {
       /**
@@ -6309,6 +6688,18 @@ export interface components {
       /** Y Numerical */
       y_numerical: number[];
     };
+    /** QQPlot */
+    QQPlot: {
+      /**
+       * Left Out
+       * @description Rows with leverage 1 (no standardised residual).
+       */
+      left_out: number;
+      /** Standardised */
+      standardised: number[];
+      /** Theoretical */
+      theoretical: number[];
+    };
     /**
      * QuadraticAngleSweepRequest
      * @description Every input rule is the 2.1 request's, checked once at the sweep's smallest flown angle
@@ -6708,6 +7099,8 @@ export interface components {
         | components["schemas"]["ExploreResponse"]
         | components["schemas"]["CorrelationResponse"]
         | components["schemas"]["CoverageResponse"]
+        | components["schemas"]["OlsResponse"]
+        | components["schemas"]["OlsCoverageResponse"]
         | components["schemas"]["QuadraticDragResponse"]
         | components["schemas"]["QuadraticAngleSweepResponse"]
         | components["schemas"]["OscillatorResponse"]
@@ -6805,6 +7198,26 @@ export interface components {
        * @enum {string}
        */
       verdict: "identical" | "within_tolerance" | "differs";
+    };
+    /** ResidualPlot */
+    ResidualPlot: {
+      /** Cap */
+      cap: number;
+      /** Fitted */
+      fitted: number[];
+      /** K */
+      k: number;
+      /** Residuals */
+      residuals: number[];
+      /** Source Rows */
+      source_rows: number[];
+      /**
+       * X
+       * @description The single predictor's values, else None.
+       */
+      x: number[] | null;
+      /** Y */
+      y: number[];
     };
     /**
      * ResonanceSweepParameters
@@ -6971,6 +7384,35 @@ export interface components {
         [key: string]: string;
       };
     };
+    /** RobustEstimate */
+    RobustEstimate: {
+      /** Interval High */
+      interval_high: number | null;
+      /** Interval Low */
+      interval_low: number | null;
+      /**
+       * Label
+       * @default asymptotic
+       * @constant
+       */
+      label?: "asymptotic";
+      /** P Below */
+      p_below?: number | null;
+      /** P Value */
+      p_value: number | null;
+      /**
+       * Se
+       * @description None for HC2 and HC3 when a row has leverage 1.
+       */
+      se: number | null;
+      /** T */
+      t: number | null;
+      /**
+       * Type
+       * @enum {string}
+       */
+      type: "HC0" | "HC1" | "HC2" | "HC3";
+    };
     /**
      * RunExport
      * @description A stored run as a versioned, downloadable JSON file (roadmap 1.6, decision D5). The
@@ -7067,7 +7509,7 @@ export interface components {
        * Id
        * @enum {string}
        */
-      id: "lab_measurements" | "messy_survey";
+      id: "lab_measurements" | "messy_survey" | "unequal_spread";
       /** Title */
       title: string;
     };
@@ -7082,7 +7524,7 @@ export interface components {
        * Sample Id
        * @enum {string}
        */
-      sample_id: "lab_measurements" | "messy_survey";
+      sample_id: "lab_measurements" | "messy_survey" | "unequal_spread";
     };
     /** Samples */
     Samples: {
@@ -10380,6 +10822,72 @@ export interface operations {
         };
         content: {
           "application/json": components["schemas"]["CoverageResponse"];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  ols_api_v1_quant_stats_ols_post: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["OlsRequest"];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["OlsResponse"];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  ols_coverage_api_v1_quant_stats_ols_coverage_post: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["OlsCoverageRequest"];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["OlsCoverageResponse"];
         };
       };
       /** @description Validation Error */

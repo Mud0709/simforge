@@ -18,7 +18,7 @@ import numpy.typing as npt
 from simforge.core.schemas import Assumption, ModelInfo, ValidationCheck
 from simforge.quant.data.clean import show
 from simforge.quant.data.explore import every_kth
-from simforge.quant.data.explore_model import choose_columns
+from simforge.quant.data.explore_model import _position, choose_columns
 from simforge.quant.data.recipe import recipe_sha256
 from simforge.quant.data.table import load_table
 from simforge.quant.profiling.parsing import DatasetError
@@ -261,9 +261,7 @@ def run(request: OlsRequest) -> OlsComputation:
     time_position: int | None = None
     dw: DurbinWatson | None = None
     if request.time_column is not None:
-        if request.time_column not in table.header:
-            raise DatasetError(f"Column {show(request.time_column)!r} is not in the cleaned table.")
-        time_position = table.header.index(request.time_column)
+        time_position = _position(table, request.time_column)
         if table.typing(request.time_column).type != "date":
             raise DatasetError(f"Column {show(request.time_column)!r} is not a date column.")
         dates, date_valid = table.dates(request.time_column)

@@ -425,6 +425,25 @@ CASES: list[tuple[str, str, dict[str, Any], bytes | None]] = [
         {"rho": 0.6, "n": 15, "replications": 400, "scenario": "normal", "seed": 77},
         None,
     ),
+    (
+        "quant.stats.ols",
+        "/api/v1/quant/stats/ols",
+        {
+            "source": {"kind": "sample", "sample_id": "lab_measurements"},
+            "recipe": {"steps": [{"op": "sort", "column": "length_cm"}]},
+            "response": "period_s",
+            "predictors": ["length_cm"],
+            "robust": ["HC3", "HC1"],
+            "time_column": "date",
+        },
+        None,
+    ),
+    (
+        "quant.stats.ols.coverage",
+        "/api/v1/quant/stats/ols/coverage",
+        {"n": 12, "replications": 300, "scenario": "unequal", "seed": 77},
+        None,
+    ),
 ]
 
 

@@ -26,11 +26,17 @@ from simforge.quant.profiling.schemas import (
 )
 from simforge.quant.stats import correlation_model as correlating
 from simforge.quant.stats import coverage_model as covering
+from simforge.quant.stats import ols_coverage_model as ols_covering
+from simforge.quant.stats import ols_model as regressing
 from simforge.quant.stats.schemas import (
     CorrelationRequest,
     CorrelationResponse,
     CoverageRequest,
     CoverageResponse,
+    OlsCoverageRequest,
+    OlsCoverageResponse,
+    OlsRequest,
+    OlsResponse,
 )
 
 router = APIRouter(prefix="/quant", tags=["quant"])
@@ -486,3 +492,189 @@ STATS_CORRELATION_COVERAGE = ModelEntry(
 @router.post("/stats/correlation/coverage")
 async def correlation_coverage(request: CoverageRequest, repo: Repository) -> CoverageResponse:
     return await execute(STATS_CORRELATION_COVERAGE, request, repo, save=request.save_experiment)
+
+
+# --- OLS (roadmap 5.4) --------------------------------------------------------------------------
+
+
+def _ols_inputs(_: OlsRequest, result: regressing.OlsComputation) -> dict[str, Any]:
+    # As exploration: columns as positions in the cleaned table, never names.
+    return {
+        "dataset": {"sha256": result.dataset.sha256, "byte_size": result.dataset.byte_size},
+        "options": result.options.model_dump(mode="json"),
+        "recipe": {"sha256": result.recipe_sha256, "steps": result.recipe_steps},
+        "response": result.response.index,
+        "predictors": [c.index for c in result.predictors],
+        "intercept": result.intercept,
+        "confidence": result.confidence,
+        "robust": list(result.robust),
+        "time_column": result.time_position,
+    }
+
+
+def _ols_summary(result: regressing.OlsComputation) -> dict[str, Any]:
+    return {
+        "source": result.dataset.source,
+        "sample_id": result.dataset.sample_id,
+        "rows": result.n_rows,
+        "rows_used": result.fit.n_used,
+        "coefficients": result.fit.p,
+        "perfect": result.fit.perfect,
+    }
+
+
+def _ols_response(
+    request: OlsRequest, result: regressing.OlsComputation, metadata: RunMetadata
+) -> OlsResponse:
+    return OlsResponse(
+        model=regressing.MODEL_INFO,
+        dataset=result.dataset,
+        options=result.options,
+        recipe_sha256=result.recipe_sha256,
+        recipe_steps=result.recipe_steps,
+        n_rows=result.n_rows,
+        response=result.response,
+        predictors=result.predictors,
+        intercept=result.intercept,
+        confidence=result.confidence,
+        robust=result.robust,
+        coefficients=result.coefficients,
+        fit=result.fit,
+        residual_plot=result.residual_plot,
+        qq=result.qq,
+        cooks=result.cooks,
+        high_leverage=result.high_leverage,
+        tests=result.tests,
+        durbin_watson=result.durbin_watson,
+        notes=result.notes,
+        assumptions=regressing.ASSUMPTIONS,
+        checks=result.checks,
+        method_note=regressing.METHOD_NOTE,
+        metadata=metadata,
+    )
+
+
+def _ols_rebuild(inputs: dict[str, Any], dataset: bytes | None) -> OlsRequest:
+    """As exploration: the file and recipe as for a cleaning run, then positions to names."""
+    clean = _clean_rebuild(inputs, dataset)
+    _, table = load_table(clean.source, clean.options, clean.recipe)
+    header = table.header
+    response: int = inputs["response"]
+    predictors: list[int] = inputs["predictors"]
+    time_position: int | None = inputs["time_column"]
+    extra = [] if time_position is None else [time_position]
+    if any(not 0 <= i < len(header) for i in [response, *predictors, *extra]):
+        raise LookupError("the stored column positions do not fit the cleaned table")
+    return OlsRequest.model_validate(
+        {
+            "source": clean.source.model_dump(mode="json"),
+            "options": inputs["options"],
+            "recipe": clean.recipe.model_dump(mode="json"),
+            "response": header[response],
+            "predictors": [header[i] for i in predictors],
+            "intercept": inputs["intercept"],
+            "confidence": inputs["confidence"],
+            "robust": inputs["robust"],
+            "time_column": None if time_position is None else header[time_position],
+            "save_experiment": False,
+        }
+    )
+
+
+STATS_OLS = ModelEntry(
+    info=regressing.MODEL_INFO,
+    request_type=OlsRequest,
+    compute=regressing.run,
+    inputs=_ols_inputs,
+    summary=_ols_summary,
+    respond=_ols_response,
+    elapsed_ms=lambda r: r.elapsed_ms,
+    rebuild=_ols_rebuild,
+    # Counts only in the stored summary; coefficients stay in the response (and its digest).
+    tolerances=lambda inputs, summary: {
+        "*": Tolerance.exact("Counts: exact, by definition of the rows and coefficients used.")
+    },
+    replay_needs_file=lambda inputs: (
+        profiling.sample_with_hash(inputs["dataset"]["sha256"]) is None
+    ),
+    replay_needs_recipe=lambda inputs: inputs["recipe"]["steps"] != 0,
+    headline=lambda s: (
+        f"{s['coefficients']} coefficients from {s['rows_used']} of {s['rows']} rows"
+        + (" (exact fit)" if s["perfect"] else "")
+    ),
+)
+
+
+@router.post("/stats/ols")
+async def ols(request: OlsRequest, repo: Repository) -> OlsResponse:
+    return await execute(STATS_OLS, request, repo, save=request.save_experiment)
+
+
+def _ols_coverage_inputs(
+    request: OlsCoverageRequest, _: ols_covering.OlsCoverageComputation
+) -> dict[str, Any]:
+    return request.model_dump(mode="json", exclude={"save_experiment"})
+
+
+def _ols_coverage_summary(result: ols_covering.OlsCoverageComputation) -> dict[str, Any]:
+    return {
+        "classical_hits": result.result.hits["classical"],
+        "hc3_hits": result.result.hits["HC3"],
+        "replications": result.request.replications,
+    }
+
+
+def _ols_coverage_response(
+    request: OlsCoverageRequest,
+    result: ols_covering.OlsCoverageComputation,
+    metadata: RunMetadata,
+) -> OlsCoverageResponse:
+    r = result.result
+    return OlsCoverageResponse(
+        model=ols_covering.MODEL_INFO,
+        n=request.n,
+        replications=request.replications,
+        confidence=request.confidence,
+        scenario=request.scenario,
+        seed=request.seed,
+        true_slope=2.0,
+        counts=result.counts,
+        nominal_band_low=result.band[0],
+        nominal_band_high=result.band[1],
+        max_leverage=r.max_leverage,
+        x_min=r.x_min,
+        x_max=r.x_max,
+        slope_mean=r.slope_mean,
+        slope_sd=r.slope_sd,
+        assumptions=ols_covering.ASSUMPTIONS,
+        checks=result.checks,
+        method_note=ols_covering.METHOD_NOTE,
+        metadata=metadata,
+    )
+
+
+STATS_OLS_COVERAGE = ModelEntry(
+    info=ols_covering.MODEL_INFO,
+    request_type=OlsCoverageRequest,
+    compute=ols_covering.run,
+    inputs=_ols_coverage_inputs,
+    summary=_ols_coverage_summary,
+    respond=_ols_coverage_response,
+    elapsed_ms=lambda r: r.elapsed_ms,
+    rebuild=lambda inputs, dataset: OlsCoverageRequest.model_validate(
+        {**inputs, "save_experiment": False}
+    ),
+    # Seeded counts: the same seed gives the same draws, so any change is a real change.
+    tolerances=lambda inputs, summary: {
+        "*": Tolerance.exact("Seeded counts: exact for the same NumPy generator.")
+    },
+    headline=lambda s: (
+        f"Classical {s['classical_hits']}, HC3 {s['hc3_hits']} of {s['replications']} slope "
+        "intervals contained the true value"
+    ),
+)
+
+
+@router.post("/stats/ols/coverage")
+async def ols_coverage(request: OlsCoverageRequest, repo: Repository) -> OlsCoverageResponse:
+    return await execute(STATS_OLS_COVERAGE, request, repo, save=request.save_experiment)

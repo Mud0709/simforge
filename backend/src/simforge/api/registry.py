@@ -45,6 +45,8 @@ from simforge.api.routes.quant import (
     DATASET_PROFILE,
     STATS_CORRELATION,
     STATS_CORRELATION_COVERAGE,
+    STATS_OLS,
+    STATS_OLS_COVERAGE,
 )
 from simforge.api.runs import ModelEntry
 
@@ -58,6 +60,8 @@ ENTRIES: tuple[ModelEntry[Any, Any, Any], ...] = (
     DATA_EXPLORE,
     STATS_CORRELATION,
     STATS_CORRELATION_COVERAGE,
+    STATS_OLS,
+    STATS_OLS_COVERAGE,
     QUADRATIC_DRAG,
     QUADRATIC_ANGLE_SWEEP,
     OSCILLATOR,
