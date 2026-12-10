@@ -46,7 +46,7 @@ from simforge.api.routes.physics import (
     QUADRATIC_ANGLE_SWEEP,
     QUADRATIC_DRAG,
 )
-from simforge.api.routes.quant import DATA_CLEAN, DATASET_PROFILE
+from simforge.api.routes.quant import DATA_CLEAN, DATA_EXPLORE, DATASET_PROFILE
 from simforge.api.runs import execute_run
 from simforge.core.schemas import StrictModel
 from simforge.economy.ad_as.schemas import AdAsResponse
@@ -79,7 +79,7 @@ from simforge.physics.projectile.quadratic_schemas import (
 )
 from simforge.physics.projectile.schemas import AngleSweepResponse, ProjectileResponse
 from simforge.quant.data.recipe import Recipe
-from simforge.quant.data.schemas import CleanResponse
+from simforge.quant.data.schemas import CleanResponse, ExploreResponse
 from simforge.quant.profiling.schemas import ProfileResponse
 
 
@@ -100,6 +100,7 @@ ModelResponse = Annotated[
     | Annotated[SolowResponse, Tag(SOLOW.info.id)]
     | Annotated[ProfileResponse, Tag(DATASET_PROFILE.info.id)]
     | Annotated[CleanResponse, Tag(DATA_CLEAN.info.id)]
+    | Annotated[ExploreResponse, Tag(DATA_EXPLORE.info.id)]
     | Annotated[QuadraticDragResponse, Tag(QUADRATIC_DRAG.info.id)]
     | Annotated[QuadraticAngleSweepResponse, Tag(QUADRATIC_ANGLE_SWEEP.info.id)]
     | Annotated[OscillatorResponse, Tag(OSCILLATOR.info.id)]

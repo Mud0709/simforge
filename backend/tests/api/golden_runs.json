@@ -1548,5 +1548,52 @@
    "sample_id": "messy_survey",
    "source": "sample"
   }
+ },
+ {
+  "environment": {
+   "cpu": "Intel(R) Xeon(R) Processor @ 2.30GHz",
+   "numpy_version": "2.5.4",
+   "platform": "linux-x86_64",
+   "scipy_version": "1.18.1"
+  },
+  "inputs": {
+   "columns": [
+    4,
+    3
+   ],
+   "dataset": {
+    "byte_size": 382,
+    "sha256": "78f4873f95afad908a219eb3e5ad133111b1b3f5c449a987033b09a6b21acd84"
+   },
+   "options": {
+    "column_types": [],
+    "delimiter": "comma",
+    "missing_markers": [
+     "N/A",
+     "NA",
+     "NaN",
+     "None",
+     "null"
+    ]
+   },
+   "recipe": {
+    "sha256": "16298fbec3ca2a0faaad4960fe2b67c7fc27cfc6e8702b9dae3d7b5333b86266",
+    "steps": 1
+   },
+   "time_column": 1
+  },
+  "model_id": "quant.data.explore",
+  "model_version": "1.0.0",
+  "output_digest": "b3416d4bc5cd1a89d7bef4407f287a06aa1292a5d4f218bc2c6d8bbff8502226",
+  "summary": {
+   "columns": 2,
+   "complete_rows": 12,
+   "gaps": 0,
+   "rows": 12,
+   "sample_id": "lab_measurements",
+   "shown_every_k": 1,
+   "source": "sample",
+   "time_rows_left_out": 0
+  }
  }
 ]

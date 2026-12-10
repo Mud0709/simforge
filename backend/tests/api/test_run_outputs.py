@@ -28,6 +28,14 @@ def file_payload(dataset: bytes) -> dict[str, Any]:
     return {"dataset": {"content_base64": base64.b64encode(dataset).decode()}}
 
 
+def supplied(body: dict[str, Any], dataset: bytes | None) -> dict[str, Any]:
+    """What a recompute must send again: an uploaded file and a recipe are never stored."""
+    payload = file_payload(dataset) if dataset else {}
+    if "recipe" in body:
+        payload["recipe"] = body["recipe"]
+    return payload
+
+
 def without(data: dict[str, Any], exclude: dict[str, Any]) -> dict[str, Any]:
     """``data`` minus the nested keys marked True in ``exclude`` (Pydantic's exclude shape)."""
     out = dict(data)
@@ -58,7 +66,7 @@ def test_every_model_recomputes_to_the_stored_digest(
     client: TestClient, model_id: str, url: str, body: dict[str, Any], dataset: bytes | None
 ) -> None:
     record = run_and_record(client, url, body)
-    r = client.post(outputs_url(record["run_id"]), json=file_payload(dataset) if dataset else {})
+    r = client.post(outputs_url(record["run_id"]), json=supplied(body, dataset))
     assert r.status_code == 200, r.text
     out = r.json()
     assert set(out) == {"original_run_id", "digest_match", "response"}
@@ -106,7 +114,7 @@ def test_recomputing_saves_nothing(
 ) -> None:
     record = run_and_record(client, url, body)
     before = log_size(client)
-    r = client.post(outputs_url(record["run_id"]), json=file_payload(dataset) if dataset else {})
+    r = client.post(outputs_url(record["run_id"]), json=supplied(body, dataset))
     assert r.status_code == 200, r.text
     assert log_size(client) == before
     assert (

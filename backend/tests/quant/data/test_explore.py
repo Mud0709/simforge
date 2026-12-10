@@ -12,6 +12,7 @@ must agree with that exact computation to 13 digits (the method's own accuracy).
 
 from __future__ import annotations
 
+import base64
 import math
 import re
 from fractions import Fraction
@@ -21,6 +22,9 @@ import numpy as np
 import pytest
 
 from simforge.quant.data.explore import every_kth, find_gaps, lag1_autocorrelation
+from simforge.quant.data.explore_model import ExploreComputation
+from simforge.quant.data.explore_model import run as run_explore
+from simforge.quant.data.schemas import ExploreRequest
 from simforge.quant.profiling.statistics import numeric_stats
 
 NIST = Path(__file__).parents[1] / "nist"
@@ -181,3 +185,51 @@ def test_gaps_listed_are_capped_but_counted() -> None:
     g = find_gaps(np.array(times, dtype=np.int64), listed=100)
     assert g.total == 149
     assert len(g.starts) == 100
+
+
+def _explore(csv: bytes, **extra: object) -> ExploreComputation:
+    source = {"kind": "upload", "content_base64": base64.b64encode(csv).decode()}
+    return run_explore(ExploreRequest.model_validate({"source": source, **extra}))
+
+
+def test_permuting_rows_keeps_mean_and_s_but_changes_r1() -> None:
+    # 1,2,3,4 has r1 = 0.25 (hand-worked above); 1,3,2,4 has deviations -1.5,0.5,-0.5,1.5:
+    # products -0.75 - 0.25 - 0.75 = -1.75 over 5, r1 = -0.35.
+    a = _explore(b"x\n1\n2\n3\n4\n")
+    b = _explore(b"x\n1\n3\n2\n4\n")
+    sa, sb = a.columns[0].summary, b.columns[0].summary
+    assert sa is not None
+    assert sb is not None
+    assert (sa.mean, sa.std) == (sb.mean, sb.std)
+    assert a.columns[0].lag1 == 0.25
+    assert b.columns[0].lag1 == -0.35
+
+
+def test_time_order_keeps_ties_in_table_order_and_leaves_out_missing_dates() -> None:
+    # Sorted stably by date: 2024-01-01 (x=1), then the tie on 01-02 in table order (x=2, then
+    # x=3), then 01-03 (x=4); the row without a date (x=9) is left out: r1 of 1,2,3,4 = 0.25.
+    # Its mean is 2.5 while the summary's (all five values) is 19/5.
+    csv = b"d,x\n2024-01-02,2\n2024-01-01,1\nNA,9\n2024-01-02,3\n2024-01-03,4\n"
+    result = _explore(csv, time_column="d")
+    col = result.columns[0]
+    assert col.lag1 == 0.25
+    assert col.lag1_pairs == 3
+    assert col.summary is not None
+    assert col.summary.mean == 19 / 5
+    assert result.time is not None
+    assert result.time.values == [[1, 2, 3, 4]]
+    assert result.time.repeated == 1
+    assert result.time.rows_left_out == 1
+
+
+def test_scatter_shows_every_kth_complete_row_of_a_large_table() -> None:
+    # 10,002 rows: odd rows miss y, so 5,001 complete rows (data rows 1, 3, ..., 10,001),
+    # k = ceil(5001 / 5000) = 2: shown data rows 1, 5, 9, ..., 10,001 (2,501 rows).
+    lines = [b"x,y"] + [b"%d,%s" % (i, b"1" if i % 2 == 0 else b"NA") for i in range(10_002)]
+    result = _explore(b"\n".join(lines) + b"\n")
+    assert result.scatter.n_complete == 5_001
+    assert result.scatter.k == 2
+    assert result.scatter.source_rows[:3] == [1, 5, 9]
+    assert result.scatter.source_rows[-1] == 10_001
+    assert len(result.scatter.source_rows) == 2_501
+    assert all(c.passed for c in result.checks)

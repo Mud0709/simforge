@@ -193,6 +193,21 @@ def _overrides(options: ParseOptions, n_columns: int) -> dict[int, ColumnType]:
     return out
 
 
+def numeric_summary(s: st.NumericStats) -> NumericSummary:
+    """The API form of 1.3's numeric statistics (shared with the 5.2 exploration)."""
+    return NumericSummary(
+        count=s.count,
+        mean=s.mean,
+        std=s.std,
+        min=s.min,
+        q1=s.q1,
+        median=s.median,
+        q3=s.q3,
+        max=s.max,
+        histogram=HistogramBins(edges=s.bin_edges, counts=s.bin_counts),
+    )
+
+
 def _profile_column(
     index: int, name: str, cells: list[str], markers: frozenset[str], override: ColumnType | None
 ) -> ColumnProfile:
@@ -206,17 +221,7 @@ def _profile_column(
     if valid and typing.type == "numeric":
         s = st.numeric_stats([float(v) for v in valid])
         notes.extend(s.notes)
-        numeric = NumericSummary(
-            count=s.count,
-            mean=s.mean,
-            std=s.std,
-            min=s.min,
-            q1=s.q1,
-            median=s.median,
-            q3=s.q3,
-            max=s.max,
-            histogram=HistogramBins(edges=s.bin_edges, counts=s.bin_counts),
-        )
+        numeric = numeric_summary(s)
     elif valid and typing.type == "date":
         pairs = [(v, parse_date(v)) for v in valid]
         d = st.date_stats([(v, p) for v, p in pairs if p is not None])

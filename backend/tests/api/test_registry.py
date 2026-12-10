@@ -397,6 +397,17 @@ CASES: list[tuple[str, str, dict[str, Any], bytes | None]] = [
         },
         None,
     ),
+    (
+        "quant.data.explore",
+        "/api/v1/quant/data/explore",
+        {
+            "source": {"kind": "sample", "sample_id": "lab_measurements"},
+            "recipe": {"steps": [{"op": "sort", "column": "period_s"}]},
+            "columns": ["period_s", "length_cm"],
+            "time_column": "date",
+        },
+        None,
+    ),
 ]
 
 

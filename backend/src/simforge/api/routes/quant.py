@@ -8,9 +8,16 @@ from fastapi import APIRouter
 from simforge.api.dependencies import Repository
 from simforge.api.runs import ModelEntry, Tolerance, execute
 from simforge.core.schemas import RunMetadata
+from simforge.quant.data import explore_model as exploring
 from simforge.quant.data import model as cleaning
 from simforge.quant.data.recipe import RECIPE_SUPPLIED
-from simforge.quant.data.schemas import CleanRequest, CleanResponse
+from simforge.quant.data.schemas import (
+    CleanRequest,
+    CleanResponse,
+    ExploreRequest,
+    ExploreResponse,
+)
+from simforge.quant.data.table import load_table
 from simforge.quant.profiling import model as profiling
 from simforge.quant.profiling.schemas import (
     ProfileRequest,
@@ -216,3 +223,103 @@ DATA_CLEAN = ModelEntry(
 @router.post("/data/clean")
 async def clean_dataset(request: CleanRequest, repo: Repository) -> CleanResponse:
     return await execute(DATA_CLEAN, request, repo, save=request.save_experiment)
+
+
+# --- Exploration (roadmap 5.2) ---------------------------------------------------------------
+
+
+def _explore_inputs(_: ExploreRequest, result: exploring.ExploreComputation) -> dict[str, Any]:
+    # Columns are stored as positions in the cleaned table, never names, which are file
+    # content (plan, slice 2); the empty choice is stored as the columns it resolved to.
+    return {
+        "dataset": {"sha256": result.dataset.sha256, "byte_size": result.dataset.byte_size},
+        "options": result.options.model_dump(mode="json"),
+        "recipe": {"sha256": result.recipe_sha256, "steps": result.recipe_steps},
+        "columns": result.positions,
+        "time_column": result.time_position,
+    }
+
+
+def _explore_summary(result: exploring.ExploreComputation) -> dict[str, Any]:
+    return {
+        "source": result.dataset.source,
+        "sample_id": result.dataset.sample_id,
+        "rows": result.n_rows,
+        "columns": len(result.columns),
+        "complete_rows": result.scatter.n_complete,
+        "shown_every_k": result.scatter.k,
+        "time_rows_left_out": None if result.time is None else result.time.rows_left_out,
+        "gaps": None if result.time is None else result.time.gaps_total,
+    }
+
+
+def _explore_response(
+    request: ExploreRequest, result: exploring.ExploreComputation, metadata: RunMetadata
+) -> ExploreResponse:
+    return ExploreResponse(
+        model=exploring.MODEL_INFO,
+        dataset=result.dataset,
+        options=result.options,
+        recipe_sha256=result.recipe_sha256,
+        n_rows=result.n_rows,
+        columns=result.columns,
+        scatter=result.scatter,
+        time=result.time,
+        assumptions=exploring.ASSUMPTIONS,
+        checks=result.checks,
+        method_note=exploring.METHOD_NOTE,
+        metadata=metadata,
+    )
+
+
+def _explore_rebuild(inputs: dict[str, Any], dataset: bytes | None) -> ExploreRequest:
+    """An explore request from stored inputs: the file and recipe as for a cleaning run, then
+    the stored positions mapped back to the cleaned table's names."""
+    clean = _clean_rebuild(inputs, dataset)
+    _, table = load_table(clean.source, clean.options, clean.recipe)
+    header = table.header
+    positions: list[int] = inputs["columns"]
+    time_position: int | None = inputs["time_column"]
+    extra = [] if time_position is None else [time_position]
+    if any(not 0 <= i < len(header) for i in [*positions, *extra]):
+        raise LookupError("the stored column positions do not fit the cleaned table")
+    return ExploreRequest.model_validate(
+        {
+            "source": clean.source.model_dump(mode="json"),
+            "options": inputs["options"],
+            "recipe": clean.recipe.model_dump(mode="json"),
+            "columns": [header[i] for i in positions],
+            "time_column": None if time_position is None else header[time_position],
+            "save_experiment": False,
+        }
+    )
+
+
+DATA_EXPLORE = ModelEntry(
+    info=exploring.MODEL_INFO,
+    request_type=ExploreRequest,
+    compute=exploring.run,
+    inputs=_explore_inputs,
+    summary=_explore_summary,
+    respond=_explore_response,
+    elapsed_ms=lambda r: r.elapsed_ms,
+    rebuild=_explore_rebuild,
+    # The stored summary holds counts only (statistics stay in the response), so any change
+    # is a real change.
+    tolerances=lambda inputs, summary: {
+        "*": Tolerance.exact("Counts: exact, by definition of the shown subset and the gaps.")
+    },
+    replay_needs_file=lambda inputs: (
+        profiling.sample_with_hash(inputs["dataset"]["sha256"]) is None
+    ),
+    replay_needs_recipe=lambda inputs: inputs["recipe"]["steps"] != 0,
+    headline=lambda s: (
+        f"{s['columns']} columns, {s['complete_rows']} of {s['rows']} rows complete"
+        + ("" if s["gaps"] is None else f", {s['gaps']} time gaps")
+    ),
+)
+
+
+@router.post("/data/explore")
+async def explore_dataset(request: ExploreRequest, repo: Repository) -> ExploreResponse:
+    return await execute(DATA_EXPLORE, request, repo, save=request.save_experiment)
