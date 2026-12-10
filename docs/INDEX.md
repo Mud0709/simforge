@@ -821,34 +821,35 @@ is in `CLAUDE.md`).
 - 6818-6898: Appendix — Symbol table
 - 6899-7095: Changes from the previous version of this guide
 
-## `docs/LEARNING_LOG.md` (436 lines)
-- 17-37: IB Foundations, first three modules: A2 momentum, A1 market, Q1 descriptive statistics (DRAFT, awaiting the author)
-- 38-59: Roadmap 4.3: two-body orbits (DRAFT, awaiting the author)
-- 60-81: Roadmap 4.2: discs in a box
-- 82-104: Roadmap 4.1: collisions on a line (DRAFT, awaiting the author)
-- 105-122: Roadmap 3.7: sensitivity analysis (DRAFT, awaiting the author)
-- 123-139: Roadmap 3.6: Monte Carlo with recorded seeds (DRAFT, awaiting the author)
-- 140-155: Roadmap 3.5: schools of thought (DRAFT, awaiting the author)
-- 156-170: Roadmap 3.4: shock library and impulse responses (DRAFT, awaiting the author)
-- 171-183: Roadmap 3.3: the backward-looking three-equation NK model (DRAFT, awaiting the author)
-- 184-202: Roadmap 2.5 to 3.2: sweeps, the animation player, the multiplier and AD-AS
-- 203-226: Roadmap 2.4: the methods workbench
-- 227-243: Roadmap 2.3: the damped, driven oscillator
-- 244-260: Roadmap 2.3 slice 2 and lean agents
-- 261-280: Workflow: handoffs, a fresh-session autopilot, author commits and token-saving docs
-- 281-296: Roadmap 2.2: angle sweeps for both drag laws
-- 297-310: Roadmap 2.1: projectile motion with quadratic drag
-- 311-324: Roadmap 1.6: comparison and export
-- 325-338: Roadmap 1.5: a usable experiment log; the autopilot
-- 339-352: Roadmap 1.4: model registry, run record v2 and replay
-- 353-365: Review fixes: Economy, Workspace UI and docs
-- 366-377: Review fixes: Physics and Quant labs
-- 378-385: Claude Code project setup
-- 386-401: Roadmap 1.3: Quant Lab CSV import and dataset profile
-- 402-413: Roadmap 1.2: Physics pages in the shared workspace
-- 414-420: IB Foundations track recorded (docs only)
-- 421-429: Roadmap 1.1: Economy Lab, Solow growth model
-- 430-436: Phase 0: Physics foundation, integrator study and angle sweep
+## `docs/LEARNING_LOG.md` (461 lines)
+- 17-41: Roadmap 4.4 and 4.5, and IB Foundations P9, P5, P1 (DRAFT, awaiting the author)
+- 42-62: IB Foundations, first three modules: A2 momentum, A1 market, Q1 descriptive statistics (DRAFT, awaiting the author)
+- 63-84: Roadmap 4.3: two-body orbits (DRAFT, awaiting the author)
+- 85-106: Roadmap 4.2: discs in a box
+- 107-129: Roadmap 4.1: collisions on a line (DRAFT, awaiting the author)
+- 130-147: Roadmap 3.7: sensitivity analysis (DRAFT, awaiting the author)
+- 148-164: Roadmap 3.6: Monte Carlo with recorded seeds (DRAFT, awaiting the author)
+- 165-180: Roadmap 3.5: schools of thought (DRAFT, awaiting the author)
+- 181-195: Roadmap 3.4: shock library and impulse responses (DRAFT, awaiting the author)
+- 196-208: Roadmap 3.3: the backward-looking three-equation NK model (DRAFT, awaiting the author)
+- 209-227: Roadmap 2.5 to 3.2: sweeps, the animation player, the multiplier and AD-AS
+- 228-251: Roadmap 2.4: the methods workbench
+- 252-268: Roadmap 2.3: the damped, driven oscillator
+- 269-285: Roadmap 2.3 slice 2 and lean agents
+- 286-305: Workflow: handoffs, a fresh-session autopilot, author commits and token-saving docs
+- 306-321: Roadmap 2.2: angle sweeps for both drag laws
+- 322-335: Roadmap 2.1: projectile motion with quadratic drag
+- 336-349: Roadmap 1.6: comparison and export
+- 350-363: Roadmap 1.5: a usable experiment log; the autopilot
+- 364-377: Roadmap 1.4: model registry, run record v2 and replay
+- 378-390: Review fixes: Economy, Workspace UI and docs
+- 391-402: Review fixes: Physics and Quant labs
+- 403-410: Claude Code project setup
+- 411-426: Roadmap 1.3: Quant Lab CSV import and dataset profile
+- 427-438: Roadmap 1.2: Physics pages in the shared workspace
+- 439-445: IB Foundations track recorded (docs only)
+- 446-454: Roadmap 1.1: Economy Lab, Solow growth model
+- 455-461: Phase 0: Physics foundation, integrator study and angle sweep
 
 ## `docs/QUANT_LEARNING_GUIDE.md` (765 lines)
 - 18-43: How to use this guide

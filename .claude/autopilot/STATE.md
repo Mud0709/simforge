@@ -63,14 +63,6 @@ For scale: on 2026-10-24 a short reply in this session moved the 7-day window by
   reviewed, whole-step review); usage, subagents by agent and rungs unknown (no usage readings).
 
 ## Current unit
-Roadmap 4.4 (long-run integrator comparison), Phase 4: complete. The review-and-fix tick was done
-by hand in a project thread on 2026-12-09 19:55-21:00 UTC (not an `Autopilot-run` commit, so it
-does not count toward the run caps): slice 1 reviewer and whole-step reviewer (Opus), must-fix and
-worth-doing fixes applied, latest `main` merged, `scripts/check.sh --e2e` green (backend, then
-frontend and Playwright after one test fix), PR opened from this branch (never merged here).
-Next tick: the PR is the step's own unmerged PR (skill step 2.5). After it merges: the 4.4
-learning-log `DRAFT` only. Roadmap 4.5 (4b, kinetic-theory gas) is **not the autopilot's**: its plan
-was reviewed on `docs/phase4-5-plan` and the author asked (2026-12-10) for a project thread to build it
-on `feature/phase4-5-kinetic-gas` with every recommended fork; the autopilot does not plan or build
-4.5 and touches neither branch. After the 4.4 learning-log draft, it waits (no new step) until 4.5 merges.
-Subagents for 4.4: 3 plan reviewers, 4 test writers, 1 builder, 1 security reviewer, 2 reviewers.
+Phase 4 complete: 4.4 (PR #54) and 4.5 (PR #55) merged 2026-12-10. The 4.4/4.5/P9/P5/P1 learning-log
+`DRAFT` was written by the 2026-12-10 10:59 UTC tick. Nothing further is authorised: Phase 5 needs
+the author's authorisation (skill step 1.4), so later ticks change no files and ping once.

@@ -1,4 +1,4 @@
-Last updated: 2026-12-10, 4.5 (4b, kinetic gas) built, reviewed and checked in a project thread; PR open
+Last updated: 2026-12-10, autopilot drafted the learning-log entry for PRs #51-#55; Phase 4 complete
 Working branch: autopilot/working
 <!-- Overwrite after each meaningful task (skill simforge-status). Keep these headings: the
 start hook prints "Next action" and "Open decisions"; the fresh-session autopilot reads
@@ -9,10 +9,10 @@ other branch is warned by the start brief and shown this file from origin/<worki
 # SimForge handoff
 
 ## Next action
-**Review and merge the 4.5 PR** (4b, kinetic-theory gas, from `feature/phase4-5-kinetic-gas`;
-latest `main` with 4.4 merged in, full check green). With it **Phase 4 is complete**; Phase 5 needs
-the author's authorisation before the autopilot starts it.
-Known red: none. The Next.js security notice still stops the first `next build` (a retry passes).
+**Phase 4 is complete** (4.4 and 4.5 merged, PRs #54 and #55). The autopilot has no step to start:
+Phase 5 needs your authorisation (STATE "Authorised phase"). Read the learning-log `DRAFT` and
+decide the open points below. Known red: none.
+CI: not run (no PR open). Open PR: none.
 
 ## Open decisions
 - **4.5 speed-test spacing:** a 1 + 1 mixture with mass ratio 100 fails G5 (p ≈ 1e-19) while 10 + 10
@@ -26,8 +26,8 @@ Known red: none. The Next.js security notice still stops the first `next build` 
   give mixtures one common speed.
 - **Disc jams:** the resting-contact rule (plan PR #46) is still unbuilt; 4.5 does not need it
   (e = 1). Build only on the author's go (stored 4.2 runs could no longer be rerun).
-- **Learning log:** entries 3.3-3.7, 4.1, 4.3, 4.4 and the IB Foundations entry are `DRAFT`,
-  awaiting you; 4.5's is written after its merge.
+- **Learning log:** entries 3.3-3.7, 4.1, 4.3, the IB Foundations entry (PRs #48-#50) and the new 4.4/4.5/P9/P5/P1
+  entry (PRs #51-#55) are `DRAFT`, awaiting you: read, edit or approve (remove the DRAFT tag).
 - **Older notes:** a NumPy upgrade changes the Monte Carlo draws (re-pin its golden run); several
   golden runs match only within tolerance on this cloud CPU; a stored summary holding `Infinity`,
   or a non-object `inputs`, gives a 500 in the shared replay layer; Taylor/Okun defaults "not
@@ -36,15 +36,9 @@ Known red: none. The Next.js security notice still stops the first `next build` 
 - **Cloud Playwright:** the installed browser is build 1243, Playwright asks for 1194; a session
   links `/opt/pw-browsers/chromium_headless_shell-1243` as `...-1194` before end-to-end tests.
 
-## Last task: 4.5 build (project thread, 2026-12-10)
-- **Committed and pushed on `feature/phase4-5-kinetic-gas`, PR open, not merged:** slices 1-5
-  (engine, model and statistics, API and golden run, page, docs), a merge of `main` (4.4).
-- **Reviews:** engine, model and statistics, security of inputs and limits, whole step (four
-  fresh Opus reviewers). Fixed: a failed G5 or G6 could produce inf and crash the run (now a
-  finite Fail, tested); a zero-length measurement window guarded; heap compaction tested against
-  a run without it; the animation says when discs are drawn larger than scale; overall T and the
-  reason for a missing speed test on the page; labels in the guide and validation file.
-- **Checks run:** see the PR (full `scripts/check.sh --e2e` once before it was marked ready).
+## Last task: autopilot tick 2026-12-10 (learning-log draft)
+- **Done locally, to be committed and pushed on `autopilot/working`:** merge of `main`, the draft
+  entry for PRs #51-#55 at the top of `docs/LEARNING_LOG.md`. No code, no subagents.
 
 ## Learning handoff
 - **What it is:** up to 200 elastic discs; pressure from wall hits, temperature from kinetic

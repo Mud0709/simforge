@@ -14,6 +14,31 @@ maps each to its new hash. GitHub PR pages keep the old hashes.
 
 ---
 
+## Roadmap 4.4 and 4.5, and IB Foundations P9, P5, P1 (DRAFT, awaiting the author)
+- **Merged:** PR #54 (2026-12-10, step 4.4), PR #55 (2026-12-10, step 4.5 / 4b) and the Track A
+  modules PR #51 (P9 gravity), PR #52 (P5 simple harmonic motion) and PR #53 (P1 kinematics,
+  2026-12-09). With 4.4 and 4.5 **Phase 4 is complete**; Track B is unchanged.
+- **4.4, integrators:** Euler, RK4, symplectic Euler and velocity Verlet stepped for up to 200
+  orbits and compared with the exact 4.3 orbit; energy, angular-momentum and phase errors against
+  orbit number, fitted growth slopes and the reason a run stopped (`/physics/orbits/integrators`;
+  brief `docs/briefs/4.4.md`). The two symplectic methods keep angular momentum exactly in exact
+  arithmetic, and their energy error stays in a band instead of drifting.
+- **4.5, kinetic gas:** up to 200 elastic discs in a box on a new event-driven engine; pressure is
+  measured from wall hits, temperature from kinetic energy, and the spread of speeds is tested
+  against the exact law for N discs (`/physics/gas`; brief `docs/briefs/4.5.md`).
+- **Track A:** P9 gravitational fields and circular orbits (`/foundations/physics/gravity`), P5
+  simple harmonic motion (`/foundations/physics/shm`) and P1 kinematics and motion graphs
+  (`/foundations/physics/kinematics`); briefs `docs/briefs/A-P9.md`, `A-P5.md`, `A-P1.md`.
+- **Key concepts:** a statistical test can only fail to find a difference, and fails about 1 time
+  in 1,000 by design; a small box reads a lower pressure than the bulk law because of wall layers;
+  an event queue is much faster than re-checking every pair but needs stale-event bookkeeping,
+  cross-checked against the simpler 4.2 engine; the review of 4.4 found that plotting each
+  orbit's end value hid the symplectic energy band, so the charts use each orbit's largest error.
+- **Open points (see HANDOFF):** a 1 + 1 mixture with mass ratio 100 fails the speed test (spacing
+  of samples), the worst valid 4.5 request takes about 11 s against a 10 s target, and the
+  resting-contact rule for jams is still unbuilt.
+- **Next:** Phase 5 needs the author's authorisation before the autopilot starts it.
+
 ## IB Foundations, first three modules: A2 momentum, A1 market, Q1 descriptive statistics (DRAFT, awaiting the author)
 - **Merged:** PR #48 (2026-12-09, Track A2, Physics: momentum, impulse and collisions), PR #49
   (Q1, Quant: describing data the IB way) and PR #50 (A1, Economy: market equilibrium and
