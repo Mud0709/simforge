@@ -1,12 +1,12 @@
 # Roadmap 5.4 plan: ordinary least squares with diagnostics (`quant.stats.ols`)
 
-Status: **plan, in review** (2026-12-10). Phase plan row 5.4; capability map "Statistics, Core:
+Status: **plan, in review** (2026-12-10; 6 slices, one more than the phase plan's estimate of 5, because diagnostics are split from the fit). Phase plan row 5.4; capability map "Statistics, Core:
 OLS with robust standard errors, residual diagnostics". Touches the scientific core, so 3 fresh
 reviewers (statistics, numerics and inputs, scope and teaching) before any build. At every fork
 the recommended option is taken and listed at the end.
 
 ## Scope
-**In:** a straight-line (linear in the coefficients) fit of one numeric response on 1-10 numeric
+**In:** a linear fit (linear in the coefficients: a line for one predictor, a plane or more for several) of one numeric response on 1-10 numeric
 predictors of the 5.1 cleaned table, with an optional intercept: coefficients, classical and
 heteroscedasticity-consistent (HC) standard errors, t intervals and p-values, R², adjusted R²,
 the overall F test, the residual standard deviation, the design's condition number, and
@@ -16,7 +16,7 @@ distance, Breusch-Pagan, Jarque-Bera, Durbin-Watson), each labelled with what it
 bundled sample with known true parameters. **Out:** derived terms (x², interactions, dummies
 from categories; a user can add columns to the file), weighted or generalised least squares,
 regularised regression, stepwise selection, prediction intervals for new x (5.6 brings
-prediction intervals for forecasts), the Track A Q3 module.
+prediction intervals for forecasts), Track A's Q2 (correlation and the regression line), which stays a separate, additive module and is no gate on this step.
 
 ## Before deciding
 - **Model and notation.** y = Xβ + ε with n complete rows and p coefficients (p = predictors +
@@ -55,11 +55,13 @@ prediction intervals for forecasts), the Track A Q3 module.
   predictor ("x3 is a combination of the other predictors, so its coefficient is not
   determined"). The condition number κ of the column-scaled X (from its singular values) is
   always shown; at κ ≥ 10⁶ a note says that the predictors are nearly collinear and about
-  log₁₀ κ digits of the coefficients are at risk.
+  at least log₁₀ κ digits of the coefficients are at risk (up to 2 log₁₀ κ when the residuals
+  are large).
 - **Classical inference.** s² = Σe²/(n − p); Cov(β̂) = s² (XᵀX)⁻¹ = s² R⁻¹R⁻ᵀ (permutation and
   scaling undone). t = β̂ⱼ/SEⱼ on n − p degrees of freedom; interval β̂ⱼ ± t₁₋α/₂ SEⱼ. Labelled
-  **exact if the errors are independent, normal and of equal variance** (not checked; the
-  diagnostics speak to it). n − p ≥ 1 required (422 otherwise). F = (explained / (p − 1)) /
+  **exact if the linear model is correct (E[ε | X] = 0: no curve left out) and the errors are
+  independent, normal and of equal variance, conditional on X** (not checked; the diagnostics
+  speak to it). n − p ≥ 1 required (422 otherwise). F = (explained / (p − 1)) /
   s² with p − 1 and n − p df, exact under the same assumptions, only with an intercept and
   p ≥ 2.
 - **R².** With an intercept, 1 − RSS/TSS with TSS centred on ȳ; without one, the uncentred
@@ -69,15 +71,24 @@ prediction intervals for forecasts), the Track A Q3 module.
 - **HC standard errors** (fork 1): Cov_HC = (XᵀX)⁻¹ Xᵀ diag(ωᵢ) X (XᵀX)⁻¹ = R⁻¹ Qᵀ diag(ωᵢ) Q R⁻ᵀ,
   ω = e² (HC0, White 1980), e² n/(n − p) (HC1), e²/(1 − hᵢ) (HC2), e²/(1 − hᵢ)² (HC3, MacKinnon
   and White 1985), hᵢ = ‖row i of Q‖² the leverage. **HC3 is shown beside the classical errors;
-  HC0-HC2 on request.** Intervals and p-values from t on n − p df, labelled **asymptotic**
+  HC0-HC2 on request.** Intervals and p-values from t on n − p df (a stated convention, as
+  Stata's; the normal is the asymptotic alternative), labelled **asymptotic**
   (valid for large n with unequal variances; HC3 is the one that behaves best in small samples,
   shown by the coverage simulation, not claimed). **Leverage 1:** a row with hᵢ ≥ 1 − 10⁻⁸
   (leverage is computed with rounding of order κε; the threshold is stated) fits exactly, so
   HC2 and HC3 are null with a note naming the count of such rows; HC0, HC1 and the classical
-  errors still stand.
+  errors still stand. Those rows' standardised residuals and Cook's distances are null too,
+  left out of the Q-Q plot and counted. When κε > 10⁻⁹ a note says HC2 and HC3 are unreliable
+  for rows with leverage near 1.
+- **Perfect fit (RSS = 0).** When RSS ≤ (n · ε)² · TSS (a residual at rounding level; with no
+  intercept, Σy² in place of TSS), s is 0: the SEs are 0 and t, p, the intervals, the
+  standardised residuals, Cook's distance, JB and BP are null with the note "the fit is exact:
+  there is no scatter left to measure". A constant response gives R² null with its own note.
+- **No intercept but a constant predictor.** A column of one value acts as an intercept; it is
+  detected and noted (R² is then still the uncentred kind, and F and BP stay off, stated).
 - **Diagnostics** (each labelled; none is a verdict):
   - Residuals against fitted values (look for curves and funnels) and a **normal Q-Q plot** of
-    the standardised residals rᵢ = eᵢ/(s√(1 − hᵢ)) against normal quantiles at
+    the standardised residuals rᵢ = eᵢ/(s√(1 − hᵢ)) against normal quantiles at
     (i − 0.375)/(n + 0.25) (Blom). Charts draw the 5.2 subset rule (every k-th, ≤ 5,000 points;
     for Q-Q every k-th of the sorted values, keeping both tails' last points).
   - **Leverage** hᵢ (mean p/n; > 2p/n flagged, a rule of thumb, labelled) and **Cook's
@@ -87,23 +98,33 @@ prediction intervals for forecasts), the Track A Q3 module.
     χ² on p − 1 df, **asymptotic**, robust to non-normal errors. Only with an intercept and
     p ≥ 2.
   - **Jarque-Bera**: n/6 · (S² + (K − 3)²/4) from the residuals' (biased) skewness S and kurtosis
-    K; χ² on 2 df, **asymptotic** and known to be poor below a few hundred rows (stated).
+    K, both centred on the residuals' mean (which is not 0 without an intercept); χ² on 2 df, **asymptotic** and known to be poor below a few hundred rows (stated).
   - **Durbin-Watson** d = Σ(eₜ − eₜ₋₁)²/Σeₜ², in time order when a date column is chosen (the
     5.2 rule: stable sort, rows without a valid date left out of d only, counted), otherwise in
     table order with the note that d means nothing if the order means nothing. **No p-value**
     (its exact distribution depends on X; the bounds tables are not implemented): d ≈ 2 means no
-    lag-1 correlation of the residuals, near 0 positive, near 4 negative, stated.
+    lag-1 correlation of the residuals (a reading that assumes an intercept), near 0 positive,
+    near 4 negative, stated. Rows dropped for a missing date are bridged, so d spans those gaps
+    (stated). **Shown only when a date column is chosen** (phase plan: "for ordered data").
 - **p-values** below 1e-300 are shown as a bound (5.3's `p_below`), never 0; nothing non-finite
   reaches JSON.
 - **Coverage simulation:** a separate seeded model `quant.stats.ols.coverage` (no dataset), as
   5.3's. Simple regression y = 1 + 2x + ε on a **fixed design**: x drawn once per run from a
-  log-normal(0, 1) (skewed, so a few rows have high leverage, as in real data), sorted, then
+  log-normal(0, 0.5) (skewed, so a few rows have high leverage, as in real data), sorted, then
   `replications` error vectors. Scenarios: (a) `equal`: ε ~ N(0, 1), every classical label
   holds; (b) `unequal`: ε ~ N(0, xᵢ²) (spread grows with x). Counts how often the slope's
   intervals contain 2: classical, HC0, HC1, HC2, HC3. Under (a) the classical interval is
   **exact**, so its count must fall within the 99.9 % binomial band of the nominal level (an
-  informational per-run check as 5.3's; a real test in the suite with fixed seeds). Under (b) the
-  classical shortfall and the ordering HC0 < HC1 < HC2 < HC3 are the lesson, labelled observed.
+  informational per-run check as 5.3's; a real test in the suite with fixed seeds). On the same
+  draws HC1 = HC0 · √(n/(n − 2)) and the HC2 and HC3 weights are ≥ 1 with HC3's ≥ HC2's, so the
+  intervals are nested: **HC0 ≤ HC1 and HC0 ≤ HC2 ≤ HC3 in every replication** (proved; an exact
+  per-run check on the counts). Where HC1 falls against HC2, and how close each comes to the
+  nominal level, are observed. The design is one log-normal draw, so results vary with the seed
+  (measured at review: HC3 0.83-0.91 at n = 30 over 4 seeds): the page shows the run's largest
+  leverage beside the counts and says "one drawn design; another seed gives another design".
+  The log-normal's σ is 0.5 (milder leverage; measured at review, HC3 reaches 0.944-0.950 at
+  n = 1,000 over 4 seeds), stated. Under (b) the classical interval usually under-covers; it can
+  over-cover in tiny samples, so "usually" is the honest word.
   Vectorised: A = (XᵀX)⁻¹Xᵀ is fixed, so β̂ = A·Y for a chunk of replications at once; work
   charged before the run (replications × n ≤ 2 × 10⁷, `WorkBudget`), chunks ≤ 10⁶ values. Inputs:
   n strict int in [6, 1,000], replications [100, 20,000], confidence (0.90, 0.95, 0.99),
@@ -113,8 +134,18 @@ prediction intervals for forecasts), the Track A Q3 module.
   (true parameters in the sample's description). A page demo, not a test reference.
 - **Dependency:** statsmodels was approved on 2026-12-10 (phase plan fork 1). In 5.4 it is used
   **only in tests**, as a second, independent implementation of HC0-HC3, Breusch-Pagan,
-  Jarque-Bera, Durbin-Watson and Cook's distance; it is added to the project's dependencies now
-  (5.5 uses it in production code).
+  Jarque-Bera, Durbin-Watson and Cook's distance, so it is added as a dev dependency now and
+  moves to the runtime dependencies in 5.5, which uses it in production code. OLS stays our own
+  code. HC SEs are compared directly, and HC p-values with statsmodels' `use_t=True`.
+- **What the page and the guide state beside the numbers** (phase plan risk "misread
+  statistics"): a coefficient is the change in the fitted y per unit of xⱼ *with the other
+  predictors held fixed*; its SE is how much β̂ⱼ would vary from sample to sample; a 95 %
+  interval comes from a method that captures the true β in 95 % of samples (the coverage section
+  shows it); p is the probability of a t at least this large *if βⱼ = 0*, not the probability
+  that the hypothesis is true, and a large p is not evidence of no effect; R² is the share of
+  variance fitted, not a measure of a correct or useful model (Anscombe's quartet; it never falls
+  when a predictor is added); regression is not causation; a fit is trusted only inside the range
+  of the data (no extrapolation); rows are assumed independent (5.5).
 
 ## Decisions
 - **D1. Model** `quant.stats.ols` v1.0.0, `POST /api/v1/quant/stats/ols`. Request: source,
@@ -141,18 +172,22 @@ prediction intervals for forecasts), the Track A Q3 module.
 - **D5. Stored data:** as 5.2: hashes, options, the response and predictor positions (never
   names), intercept, confidence, the HC list, the date column position; the summary holds counts
   only. Coverage runs store their settings and replay without a file.
-- **D6. Page** `/quant/regression`: the shared dataset and recipe, response and predictor
-  pickers, a coefficient table (classical beside HC3, labels as tooltips and text), the fit
-  block, residual and Q-Q charts, the Cook's table, the tests table, the coverage section
-  ("which interval keeps its promise when the spread is unequal?"). Links from the datasets,
-  explore and correlation pages.
+- **D6. Page** `/quant/regression`, default view kept small: the shared dataset and recipe,
+  response and predictor pickers; for one predictor, a scatter with the fitted line; the
+  coefficient table (estimate, classical SE, interval, p, with HC3's SE and interval as extra
+  columns; labels as text); the fit block (n, R², s) with the notes above. Behind a
+  "Diagnostics" disclosure: residuals against fitted values first, then Q-Q, the Cook's table
+  and the tests table (Durbin-Watson only with a date column). The coverage simulation is its
+  own section below ("which interval keeps its promise when the spread is unequal?"). Links
+  from the datasets, explore and correlation pages.
 
 ## Reference results (independent of the code)
 1. **NIST StRD linear regression, all 11 files** (Norris, Pontius, NoInt1, NoInt2, Filip,
    Longley, Wampler1-5): coefficients, standard errors, residual SD and R² against the certified
-   values by LRE, each with a floor of min(measured − 0.5, C − 0.5) per quantity, where C is the
-   exact `Fraction` computation's LRE on the same doubles; coefficients also against that exact
-   computation, with the floors from the table above minus 0.5. Polynomial files build the
+   values by LRE. The independent references are the certified values and C, the exact
+   `Fraction` computation's LRE on the same doubles; the per-quantity floors min(measured − 0.5,
+   C − 0.5), and the coefficient floors against the exact computation from the table above minus
+   0.5, are a **regression guard** calibrated at planning time, labelled so. Polynomial files build the
    power columns in the test; Pontius has x and x² as NIST specifies.
 2. **Simple regression by hand:** slope Sxy/Sxx, intercept ȳ − b x̄, SE(slope) = s/√Sxx, HC0
    SE(slope) = √(Σ(xᵢ − x̄)² eᵢ²)/Sxx, HC1 = HC0 · √(n/(n − 2)); HC2 and HC3 on a 4-row design
@@ -166,20 +201,25 @@ prediction intervals for forecasts), the Track A Q3 module.
 6. **Exact t coverage:** under scenario (a) with fixed seeds, the classical count in the 99.9 %
    binomial band of the nominal level (n = 6, 30, 300); under (b) at n = 30 the classical
    coverage below the band (observed, labelled).
-7. Edge cases: no intercept (uncentred R², no F, no BP), one predictor, n = p + 1 (df 1), a
-   constant predictor with an intercept (rank refusal), a constant response (R² null with a
-   note), huge and tiny scales (scaling), the 10-predictor limit.
+7. Edge cases: no intercept (uncentred R², no F, no BP), no intercept with a constant predictor
+   (noted), one predictor, n = p + 1 (df 1), a constant predictor with an intercept (rank
+   refusal), an exact line with non-constant y (perfect-fit nulls), a constant response (R² null
+   with a note), huge and tiny scales (scaling), the 10-predictor limit.
 
 ## Slices (test-first with `tdd`)
 ### Slice 1: fit and inference (risky: scientific core)
 `quant/stats/ols.py`, schemas, model without diagnostics. **Acceptance:** `cd backend && uv run
-pytest tests/quant/stats/test_ols.py -q` with references 1-3 and 7; worst request timed
-(≤ 2 s); ruff (no cache), mypy clean.
+pytest tests/quant/stats/test_ols.py -q` passes; `uv run ruff check --no-cache` and `uv run mypy
+src tests` clean. Yes/no: all 11 NIST files meet their floors? the hand-worked simple regression
+(including HC0-HC3) matches? leverage 1 and perfect fit give nulls, not errors? the worst request
+(50,000 rows, 10 predictors, every HC) timed at ≤ 2 s?
 
 ### Slice 2: diagnostics and the sample (risky: statistics)
 `quant/stats/diagnostics.py`, wired into the model; `unequal_spread` sample and its generator.
-**Acceptance:** `uv run pytest tests/quant/stats/test_ols_diagnostics.py -q` with references 4
-and 5 (statsmodels added); the sample's generator reproduces the committed file.
+**Acceptance:** `cd backend && uv run pytest tests/quant/stats/test_ols_diagnostics.py -q`
+passes. Yes/no: Cook's equals the leave-one-out definition? statsmodels agrees on HC0-HC3, BP,
+JB, DW and Cook's to 1e-10? statsmodels is a dev dependency and `grep -rn statsmodels src` finds
+nothing? the generator reproduces the committed sample byte for byte?
 
 ### Slice 3: coverage simulation (risky: statistics, limits)
 `quant/stats/ols_coverage.py`, model. **Acceptance:** `uv run pytest
@@ -189,9 +229,10 @@ replications) timed (< 10 s) and its peak memory recorded.
 ### Slice 4: API, registry, golden runs, contract (risky: inputs and stored data)
 Both models: routes, `ModelEntry`, `registry.py`, `outputs.py`, a golden run each, `make
 api-types`. **Acceptance:** `uv run pytest tests/api/test_quant_ols_api.py tests/api/test_registry.py
-tests/api/test_replay.py tests/api/test_run_outputs.py -q -k "ols or every_model"`; every 422 of
-D1; a saved run holds no column name; replay with the recipe supplied; a coverage run replays
-without anything.
+tests/api/test_replay.py tests/api/test_run_outputs.py -q -k "ols or every_model"` and `uv run pytest
+tests/api/test_golden_digests.py -k ols` pass; `make api-types` leaves no diff. Yes/no: every
+422 of D1 tested? a saved run's database row holds no column name? replay with the recipe
+supplied is identical? a coverage run replays without anything?
 
 ### Slice 5: page (routine)
 `/quant/regression`, `RegressionLab`, Vitest, `e2e/quant-regression.spec.ts`; 1.6 wiring for
@@ -202,7 +243,9 @@ e2e/stored-fields.spec.ts` pass; lint, Prettier, `tsc` clean.
 ### Slice 6: docs (routine)
 Guide Part 13, `SCIENTIFIC_VALIDATION.md` (the measured LRE table), `ARCHITECTURE.md`,
 `ROADMAP.md`, `README.md`, brief. **Acceptance:** `python3 scripts/check_excerpts.py` and
-`python3 scripts/doc_index.py` clean; the full check in GitHub CI.
+`python3 scripts/doc_index.py` clean; the full check in GitHub CI. Yes/no: Part 13 covers each
+item of "What the page and the guide state", has checkpoints and exercises without solutions,
+and runs to about 250 lines? the measured LRE table is in `SCIENTIFIC_VALIDATION.md`?
 
 ## Forks for the author (recommended option taken)
 1. Robust errors: (a) **HC3 beside classical, HC0-HC2 on request** (phase plan fork 5); (b)

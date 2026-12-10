@@ -20,8 +20,8 @@ Lab rows, the Core items only:
 
 **Out:** "Data, Later" (public-domain samples; NIST StRD files are used as test fixtures only),
 Backtesting and Overfitting (Phase 6), the design system and report export (Phase 7). Track A's
-Q2-Q3 (correlation and regression the IB way, `docs/IB_FOUNDATIONS.md`) are an optional
-precursor only: nothing here builds them or waits for them, and no Track B item is shortened.
+Q2 (correlation and the regression line the IB way, `docs/IB_FOUNDATIONS.md`) is an optional
+precursor only: nothing here builds it or waits for it, and no Track B item is shortened.
 
 ## Before deciding
 1. **What a statistician would do that a naive plan would not.**
