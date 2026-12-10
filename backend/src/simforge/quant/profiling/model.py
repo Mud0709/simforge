@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import base64
 import binascii
+import functools
 import hashlib
 import time
 from collections import Counter
@@ -151,6 +152,16 @@ class ProfileComputation:
 def sample_bytes(sample_id: SampleId) -> bytes:
     filename, _ = SAMPLES[sample_id]
     return (files("simforge.quant.profiling") / "samples" / filename).read_bytes()
+
+
+@functools.cache
+def _sample_hashes() -> dict[str, SampleId]:
+    return {hashlib.sha256(sample_bytes(i)).hexdigest(): i for i in SAMPLES}
+
+
+def sample_with_hash(sha256: str) -> SampleId | None:
+    """The bundled sample whose bytes have this SHA-256, if any."""
+    return _sample_hashes().get(sha256)
 
 
 def decode_upload(source: UploadSource) -> bytes:
@@ -357,9 +368,13 @@ def run(request: ProfileRequest) -> ProfileComputation:
     start = time.perf_counter()
     source = request.source
     if isinstance(source, UploadSource):
-        data, sample_id = decode_upload(source), None
+        data = decode_upload(source)
     else:
-        data, sample_id = sample_bytes(source.sample_id), source.sample_id
+        data = sample_bytes(source.sample_id)
+    sha256 = hashlib.sha256(data).hexdigest()
+    # The identity is the bytes: an upload identical to a bundled sample *is* that sample, so
+    # it is reported (and replayed) as the sample, whichever way it arrived.
+    sample_id = sample_with_hash(sha256)
     options = request.options
     table = parse_csv(data, options.delimiter)
     overrides = _overrides(options, len(table.header))
@@ -402,7 +417,7 @@ def run(request: ProfileRequest) -> ProfileComputation:
         dataset=DatasetIdentity(
             source="sample" if sample_id else "upload",
             sample_id=sample_id,
-            sha256=hashlib.sha256(data).hexdigest(),
+            sha256=sha256,
             byte_size=len(data),
             had_bom=table.had_bom,
         ),

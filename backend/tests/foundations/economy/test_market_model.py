@@ -201,12 +201,28 @@ def test_ib_vs_point_bound_holds_for_the_smallest_change() -> None:
         {"price_change_pct": -60.0},
         {"income": 5e-324},  # a subnormal income: Y(1 + s) would round back to Y
         {"demand_intercept": 1e-320, "supply_intercept": -1e-320, "demand_shift": 0.0},
-        {"price_gap": 26.5},  # above the new choke price 26
+        {"price_gap": 26.5},  # P = 10 + 26.5, above the new choke price 26
     ],
 )
 def test_refusals(bad: dict[str, float]) -> None:
     with pytest.raises(ValidationError):
         MarketRequest(**bad)
+
+
+# Defaults after the shifts: P* = 10, choke price 1300/50 = 26 (worked in test_market_core.py).
+# The rule is on the examined price P* + gap, not the gap alone (fixed 2026-12-10: a gap of 19
+# put the price at 29, above the choke price, and was accepted).
+@pytest.mark.parametrize("gap", [16.5, 19.0, 20.5])
+def test_an_examined_price_above_the_choke_price_is_refused(gap: float) -> None:
+    with pytest.raises(ValidationError, match="above the choke price 26"):
+        MarketRequest(price_gap=gap)
+
+
+@pytest.mark.parametrize("gap", [15.0, 16.0])
+def test_an_examined_price_up_to_the_choke_price_runs(gap: float) -> None:
+    # At P = 26 exactly nothing is demanded; the elasticity is then null with a reason.
+    r = model.run(MarketRequest(price_gap=gap))
+    assert r.at_price.situation == "surplus"
 
 
 def test_yed_bands() -> None:

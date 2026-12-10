@@ -3364,7 +3364,8 @@ not that real markets behave this way (`docs/IB_FOUNDATIONS.md`, "Model identiti
   or a demand intercept below 0.001 (both keep every price and income a normal float, so a
   percentage change never rounds to nothing; found by the step review as a 500 on subnormal
   inputs), non-finite numbers, no positive equilibrium before or after the shifts, an examined
-  price ≤ 0 or above the choke price.
+  price ≤ 0 or above the choke price (the examined price P* + gap; until 2026-12-10 the gap
+  alone was compared with the choke price, so a gap of 19 at the defaults, P = 29 > 26, ran).
   Undefined elasticities (a price at or beyond the choke price, or below supply's start) are
   returned as null with a reason, not refused.
 
@@ -3426,6 +3427,7 @@ rounding, not exact.
 | Mean and SD against `statistics.fmean` / `statistics.stdev` (exact rational arithmetic), quartiles against `statistics.quantiles(method="inclusive")` (type 7), on 20 seeded random samples over 12 orders of magnitude; quantiles against `numpy.quantile(method="linear")` for n = 1-11 | Independent reference |
 | Hand-worked examples: `2,4,4,4,5,5,7,9`; `1..7` shows type 7 (Q1 = 2.5) differs from the "median of each half" rule (Q1 = 2); histogram edges and counts for 0..10 | Hand-derived |
 | Both bundled samples, every count and statistic derived by hand from the CSV text | Hand-derived (known answers) |
+| An upload with a bundled sample's exact bytes is reported as that sample and replays "identical" without the file; a sample run replayed with its file supplied is "identical" (2026-12-10) | Replay contract |
 | Extremes: `[1e308]*3`, `[max, max]`, `[−1.7e308, 1.7e308]` (SD `null`), subnormal values, all zeros, one value, constant columns of non-binary values (SD exactly 0) | Overflow and edge cases |
 | 39 cell classifications (numbers, leading zeros, non-finite, ISO and impossible dates, ambiguous dates, Arabic-Indic digits, `1_000`, `inf`, case-sensitive markers) and 9 column inferences | Type rules |
 | Overrides: numeric on a mixed column (invalid counted with row numbers), date on a numeric column (no statistics), categorical (all valid); missing + invalid + valid = rows | Override rules |

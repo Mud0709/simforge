@@ -298,7 +298,10 @@ to the experiment log is opt-in and stores only the hash, size, options and coun
 file name or column names (overrides refer to column positions). The options do include the
 missing-value markers the user typed; a marker is, by definition, text that occurs in the
 data, so markers should be generic tokens (`NA`, `-999`), not personal values. Replay (roadmap 1.4)
-will ask for the file again and check the hash. Because there is no authentication, the
+will ask for the file again and check the hash. Because identity is the bytes, an upload whose
+bytes equal a bundled sample is reported as that sample (`source: "sample"`, its `sample_id`),
+whichever way it arrived, so it replays without the file and with an identical verdict
+(2026-12-10; before, the provenance label alone made such a replay "differs"). Because there is no authentication, the
 experiment log is visible to anyone using the deployment; no stronger isolation is claimed.
 
 Parsing uses the standard `csv` module and statistics use NumPy; pandas is not needed yet

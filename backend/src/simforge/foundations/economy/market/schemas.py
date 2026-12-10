@@ -128,10 +128,11 @@ class MarketInputs(StrictModel):
                 )
         p_new, _ = core.equilibrium(*_after(self))
         choke = core.choke_price(markets[1][1], b)
-        if self.price_gap > choke:
+        if p_new + self.price_gap > choke:
             raise ValueError(
-                f"price_gap = {self.price_gap:.6g} is above the choke price {choke:.6g}: nothing "
-                "would be demanded at that price, so use a smaller gap"
+                f"the examined price P* + gap = {p_new:.6g} + {self.price_gap:.6g} is above the "
+                f"choke price {choke:.6g}: nothing would be demanded at that price, so use a gap "
+                f"of at most {choke - p_new:.6g}"
             )
         if not p_new + self.price_gap > 0:
             raise ValueError(
