@@ -96,6 +96,11 @@ def test_refusals(client: TestClient) -> None:
     assert "no column named" in _refusal(client, columns=["nope"])
 
 
+def test_a_recipe_that_keeps_no_rows_says_so(client: TestClient) -> None:
+    recipe = {"steps": [{"op": "filter_categories", "column": "secret_label", "values": ["q"]}]}
+    assert "no rows" in _refusal(client, recipe=recipe)
+
+
 def test_a_table_without_numbers_is_refused(client: TestClient) -> None:
     assert client.post(URL, json=upload(b"a,b\nx,y\n")).status_code == 422
 

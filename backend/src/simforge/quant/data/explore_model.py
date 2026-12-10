@@ -162,6 +162,8 @@ def _check(id_: str, label: str, bad: float, note: str) -> ValidationCheck:
 def run(request: ExploreRequest) -> ExploreComputation:
     start = time.perf_counter()
     identity, table = load_table(request.source, request.options, request.recipe)
+    if not table.rows:
+        raise DatasetError("The cleaned table has no rows: the recipe removed them all.")
     positions = choose_columns(table, request.columns)
     names = [table.header[i] for i in positions]
     n = len(table.rows)

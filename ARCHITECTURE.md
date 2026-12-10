@@ -338,8 +338,9 @@ names the limit, never a bare 413. The browser keeps the chosen file, options an
 `load_table` and reuses 1.3's `numeric_stats` (through the shared `numeric_summary`) for every
 summary; only the lag-1 autocorrelation (`quant/data/explore.py`, corrected two-pass centring,
 `math.fsum`), the subset rule and the gap finder are new. Charts receive a stated subset
-(every k-th complete row, at most 5,000 scatter or 10,000 time points), so the largest response
-(a 2 MiB file, 8 columns and a time plot) is about 1.1 MB. Saved runs store the chosen columns
+(every k-th complete row, at most 5,000 scatter or 10,000 time points), so the response is
+bounded by the caps, not the file: the largest measured is about 2.9 MB (10,000 dated rows of
+8 full-precision columns). Saved runs store the chosen columns
 as **positions in the cleaned table**, never names; the rebuild loads the cleaned table to map
 positions back to names, so a replay needs the file and recipe as for 5.1.
 

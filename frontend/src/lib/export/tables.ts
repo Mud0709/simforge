@@ -1045,7 +1045,7 @@ export function exploreTables(r: ExploreResponse): Table[] {
     },
     {
       name: "scatter_rows",
-      label: `shown scatter rows (every ${r.scatter.k}th complete row)`,
+      label: `shown scatter rows (every k-th complete row, k = ${r.scatter.k})`,
       columns: [
         { name: "source_row", values: r.scatter.source_rows },
         ...cols.map((c, i) => ({ name: c.name, values: r.scatter.values[i] ?? [] })),

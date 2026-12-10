@@ -146,7 +146,7 @@ function Results({ result }: { result: ExploreResponse }) {
       <p className="note" data-testid="scatter-subset">
         {result.scatter.k === 1
           ? `All ${integer(result.scatter.n_complete)} complete rows are drawn`
-          : `Every ${result.scatter.k}th complete row is drawn (${integer(
+          : `Every k-th complete row is drawn, k = ${result.scatter.k} (${integer(
               result.scatter.source_rows.length,
             )} of ${integer(result.scatter.n_complete)})`}
         ; a row is complete when every chosen column holds a valid number. Statistics use every row.
@@ -181,7 +181,7 @@ function Results({ result }: { result: ExploreResponse }) {
                 )} gaps (intervals over 1.5 × the median, shaded; a heuristic).`}{" "}
             {result.time.repeated > 0 &&
               `${integer(result.time.repeated)} repeated timestamps are kept, not merged.`}
-            {result.time.k > 1 && ` Every ${result.time.k}th row is drawn.`}
+            {result.time.k > 1 && ` Every k-th dated row is drawn, k = ${result.time.k}.`}
           </p>
           {result.columns.map((c, i) => (
             <TimeChart key={c.index} result={result} i={i} />

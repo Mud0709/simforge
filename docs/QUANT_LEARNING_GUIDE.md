@@ -851,7 +851,8 @@ response grows to megabytes. So the charts draw a **stated subset**: with n comp
 (rows where every chosen column holds a valid number), k = ⌈n / 5,000⌉ and every k-th
 complete row is drawn, starting with the first. There is no random draw, so the same table
 always gives the same picture, and the page says "every k-th complete row". Every count and
-statistic still uses **all** rows. Time plots use the same rule with 10,000 points.
+statistic still uses **all** rows. Time plots draw every k-th row with a valid date (up to
+10,000 points), missing values left as breaks in the line, with k = ⌈n / 10,000⌉ for n dated rows.
 
 **Checkpoint 11.2.** A table has 12,001 complete rows. What is k, and how many points does
 each scatter panel draw?

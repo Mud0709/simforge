@@ -40,10 +40,12 @@ def lag1_autocorrelation(values: FloatArray, valid: BoolArray, mean: float) -> L
     # Scale by a power of two (exact in binary) so that x - mean and its square cannot overflow
     # for values near the double-precision limit; the ratio r1 does not depend on the scale.
     biggest = max(float(np.max(np.abs(x))), abs(mean))
-    scale = 2.0 ** -math.ceil(math.log2(biggest)) if biggest > 0 else 1.0
+    # The exponent is capped at 1023: for subnormal data (max |x| <= 2^-1023) 2^-e would not be
+    # representable; 2^1023 still lifts their squares far above the underflow threshold.
+    scale = math.ldexp(1.0, min(1023, -math.frexp(biggest)[1])) if biggest > 0 else 1.0
     d = (values * scale) - (mean * scale)
     # The mean is a rounded double. For data with a large common offset (NIST NumAcc4: values
-    # near 1e13 that differ by 0.1) that rounding is a visible share of each deviation, so the
+    # near 1e7 that differ by 0.1) that rounding is a visible share of each deviation, so the
     # centre is corrected by the mean of the deviations (the corrected two-pass algorithm).
     d = d - math.fsum(float(v) for v in d[valid]) / n_valid
     den = math.fsum(float(v) * float(v) for v in d[valid])

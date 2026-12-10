@@ -3590,8 +3590,8 @@ Measured LRE (code / exact on the same doubles), 2026-12-10:
 | NumAcc3 | 1,001 | 16.0 / 16.0 | 9.5 / 9.5 | 12.2 / 12.2 |
 | NumAcc4 | 1,001 | 16.0 / 16.0 | 8.3 / 8.3 | 11.0 / 11.0 |
 
-NumAcc3-4's s and r₁ are limited by the input, not the method: their decimals (values near 1e7
-and 1e13 apart by 0.1) are not exact doubles, and exact arithmetic on those doubles reaches the
+NumAcc3-4's s and r₁ are limited by the input, not the method: their decimals (values near 1e6
+and 1e7 apart by 0.1) are not exact doubles, and exact arithmetic on those doubles reaches the
 same LRE. Without the corrected centring r₁ on NumAcc4 agreed with the exact value to only 11
 digits (found while building; fixed, not loosened).
 
@@ -3600,8 +3600,12 @@ The drawn rows equal the every-k-th rule (exact); each pair's complete count ≤
 valid count; with a date column, dated rows + left-out rows = rows. All exact identities.
 
 ### Measured cost (2026-12-10, cloud CPU)
-The largest request (a 2 MiB file of 27,292 rows × 8 numeric columns and a date column, with
-time plots) took 0.97 s and returned 1.09 MB. Observed, not a guarantee for other machines.
+A 2 MiB file of 27,292 rows × 8 numeric columns and a date column took 0.97 s and returned
+1.09 MB (time plots thinned to every 3rd row). The largest response found is just under the
+10,000-row time-plot cap, where every row is drawn: 10,000 rows × 8 columns of full-precision
+doubles (about 23 characters each in JSON) returned 2.92 MB in 0.60 s. Observed, not a
+guarantee for other machines; the response is bounded by the caps (5,000 scatter and 10,000
+time points per column, 100 gaps), not by the file size.
 
 ## `quant.foundations.descriptive` v1.0.0: describing data the IB way (IB Foundations Q1)
 

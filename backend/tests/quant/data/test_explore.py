@@ -135,6 +135,15 @@ def test_lag1_near_the_double_limit_does_not_overflow() -> None:
     assert r.value == -0.75  # the alternating case, scaled
 
 
+def test_lag1_of_subnormal_values_neither_overflows_nor_underflows() -> None:
+    # 1, 2, 3, 4 times 2^-1070 (exact subnormals): scaling is exact, so r1 is exactly 0.25 as
+    # for 1, 2, 3, 4; unscaled, the squares would underflow to 0 and r1 would be null.
+    tiny = np.array([1.0, 2, 3, 4]) * 2.0**-1070
+    assert list(tiny / 2.0**-1070) == [1.0, 2, 3, 4]  # the values are exact
+    r = lag1_autocorrelation(tiny, np.ones(4, bool), float(np.mean(tiny)))
+    assert r.value == 0.25
+
+
 def test_every_kth_counts_complete_rows_only() -> None:
     complete = np.ones(5_001, dtype=bool)
     rows, k = every_kth(complete, 5_000)
