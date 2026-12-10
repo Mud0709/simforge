@@ -281,6 +281,10 @@ export function ExploreLab() {
             . <Link href="/quant/datasets">Change the file or the recipe</Link>, or{" "}
             <Link href="/quant/correlation" data-testid="explore-to-correlation">
               measure correlations
+            </Link>{" "}
+            or{" "}
+            <Link href="/quant/regression" data-testid="explore-to-regression">
+              fit a regression
             </Link>
             .
           </p>

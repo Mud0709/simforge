@@ -31,6 +31,11 @@ export default function DatasetProfilePage() {
           Measure correlations, with p-values and confidence intervals
         </Link>
       </p>
+      <p className="next-step">
+        <Link href="/quant/regression" data-testid="to-regression">
+          Fit a regression, with diagnostics and robust standard errors
+        </Link>
+      </p>
     </>
   );
 }

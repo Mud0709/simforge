@@ -195,7 +195,11 @@ function MatrixSection() {
       <p>
         Correlating <strong data-testid="correlation-dataset">{dataset.label}</strong>
         {recipe.length > 0 ? `, cleaned by a recipe of ${recipe.length} step(s)` : ""}.{" "}
-        <Link href="/quant/datasets">Change the file or the recipe</Link>.
+        <Link href="/quant/datasets">Change the file or the recipe</Link>, or{" "}
+        <Link href="/quant/regression" data-testid="correlation-to-regression">
+          fit a regression
+        </Link>
+        .
       </p>
       <label>
         Numeric columns (2 to 8, one per line or comma-separated; empty = the first 8 numeric)

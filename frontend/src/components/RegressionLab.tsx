@@ -1,0 +1,637 @@
+"use client";
+
+import type { Data } from "plotly.js";
+import Link from "next/link";
+import { useMemo, useRef, useState } from "react";
+
+import {
+  ApiError,
+  type OlsCoverageResponse,
+  type OlsResponse,
+  fitOls,
+  runOlsCoverage,
+} from "@/lib/api/client";
+import { formatSig } from "@/lib/format";
+import { requestSource, useQuantData } from "@/lib/quant/dataset";
+import { AssumptionsList } from "./AssumptionsList";
+import { ChecksTable } from "./ChecksTable";
+import { CsvDownloads } from "./CsvDownloads";
+import { parseNames } from "./ExploreLab";
+import { PlotlyChart } from "./PlotlyChart";
+
+type Confidence = 0.9 | 0.95 | 0.99;
+type Hc = "HC0" | "HC1" | "HC2" | "HC3";
+
+const LEVELS = [0.9, 0.95, 0.99] as const;
+const HC_TYPES: Hc[] = ["HC0", "HC1", "HC2", "HC3"];
+const MAX_PREDICTORS = 10;
+const num = (x: number | null | undefined) => (x === null || x === undefined ? "—" : formatSig(x));
+const integer = (x: number) => x.toLocaleString("en-GB");
+const percent = (x: number) => `${(100 * x).toFixed(1)}%`;
+
+function pText(p: number | null | undefined, below: number | null | undefined): string {
+  if (below !== null && below !== undefined) return `< ${below}`;
+  return num(p);
+}
+
+function interval(low: number | null | undefined, high: number | null | undefined): string {
+  if (low === null || low === undefined || high === null || high === undefined) return "—";
+  return `[${num(low)}, ${num(high)}]`;
+}
+
+function message(err: unknown): string {
+  return err instanceof ApiError ? err.message : "Could not reach the server. Try again.";
+}
+
+/** One predictor: the data and the fitted line across the range of x. */
+function FitChart({ result }: { result: OlsResponse }) {
+  const plot = result.residual_plot;
+  const data = useMemo<Data[]>(() => {
+    if (!plot?.x) return [];
+    const xs = plot.x;
+    const lo = Math.min(...xs);
+    const hi = Math.max(...xs);
+    const b0 = result.intercept ? (result.coefficients[0]?.estimate ?? 0) : 0;
+    const b1 = result.coefficients[result.intercept ? 1 : 0]?.estimate ?? 0;
+    return [
+      {
+        type: xs.length > 2000 ? "scattergl" : "scatter",
+        mode: "markers",
+        name: "data",
+        x: xs,
+        y: plot.y,
+        marker: { size: 5, color: "#2563eb", opacity: 0.6 },
+      } as Data,
+      {
+        type: "scatter",
+        mode: "lines",
+        name: "fitted line",
+        x: [lo, hi],
+        y: [b0 + b1 * lo, b0 + b1 * hi],
+        line: { color: "#dc2626", width: 2 },
+      } as Data,
+    ];
+  }, [plot, result]);
+  if (!plot?.x) return null;
+  const predictor = result.predictors[0]?.name ?? "x";
+  return (
+    <PlotlyChart
+      title={`${result.response.name} against ${predictor}, with the fitted line`}
+      data={data}
+      layout={{
+        xaxis: { title: { text: predictor } },
+        yaxis: { title: { text: result.response.name } },
+      }}
+      height={340}
+    />
+  );
+}
+
+function Diagnostics({ result }: { result: OlsResponse }) {
+  const plot = result.residual_plot;
+  const qq = result.qq;
+  return (
+    <details data-testid="diagnostics">
+      <summary>Diagnostics: is the straight-line model reasonable?</summary>
+      {plot && (
+        <>
+          <p className="note">
+            Residuals against fitted values: look for a curve (a straight line is the wrong shape)
+            or a funnel (the spread changes, so the classical errors are wrong; use the robust
+            ones).
+            {plot.k > 1 && ` Every ${plot.k}th row is drawn; every row is used.`}
+          </p>
+          <PlotlyChart
+            title="Residuals against fitted values"
+            data={[
+              {
+                type: plot.fitted.length > 2000 ? "scattergl" : "scatter",
+                mode: "markers",
+                x: plot.fitted,
+                y: plot.residuals,
+                marker: { size: 4, color: "#2563eb", opacity: 0.6 },
+              } as Data,
+            ]}
+            layout={{
+              xaxis: { title: { text: "fitted value" } },
+              yaxis: { title: { text: "residual" }, zeroline: true },
+            }}
+            height={300}
+          />
+        </>
+      )}
+      {qq && (
+        <>
+          <p className="note">
+            Normal Q-Q plot: if the errors are normal, the points lie near the line y = x. Curved
+            ends mean heavy or light tails.
+            {qq.left_out > 0 && ` ${qq.left_out} row(s) with leverage 1 are left out.`}
+          </p>
+          <PlotlyChart
+            title="Normal Q-Q plot of the standardised residuals"
+            data={[
+              {
+                type: "scatter",
+                mode: "markers",
+                x: qq.theoretical,
+                y: qq.standardised,
+                marker: { size: 4, color: "#2563eb" },
+              } as Data,
+              {
+                type: "scatter",
+                mode: "lines",
+                x: [qq.theoretical[0] ?? -3, qq.theoretical[qq.theoretical.length - 1] ?? 3],
+                y: [qq.theoretical[0] ?? -3, qq.theoretical[qq.theoretical.length - 1] ?? 3],
+                line: { color: "#9ca3af", dash: "dash" },
+              } as Data,
+            ]}
+            layout={{
+              showlegend: false,
+              xaxis: { title: { text: "normal quantile" } },
+              yaxis: { title: { text: "standardised residual" } },
+            }}
+            height={300}
+          />
+        </>
+      )}
+      <h4>Influential rows</h4>
+      <p className="note">
+        Cook&apos;s distance measures how much the fit moves if a row is removed; above 4/n is a
+        rule of thumb for a closer look, not a reason to delete the row. {result.high_leverage}{" "}
+        row(s) have leverage above 2p/n (unusual x values).
+      </p>
+      {result.cooks.length > 0 && (
+        <table className="data-table" data-testid="cooks-table">
+          <thead>
+            <tr>
+              <th scope="col">Row in the file</th>
+              <th scope="col">Cook&apos;s distance</th>
+              <th scope="col">Leverage</th>
+            </tr>
+          </thead>
+          <tbody>
+            {result.cooks.map((c) => (
+              <tr key={c.row}>
+                <td>{c.row}</td>
+                <td>{num(c.distance)}</td>
+                <td>{num(c.leverage)}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      )}
+      <h4>Tests (asymptotic: trustworthy for large n)</h4>
+      <table className="data-table" data-testid="tests-table">
+        <thead>
+          <tr>
+            <th scope="col">Test</th>
+            <th scope="col">Asks</th>
+            <th scope="col">Statistic</th>
+            <th scope="col">p</th>
+          </tr>
+        </thead>
+        <tbody>
+          {result.tests.map((t) => (
+            <tr key={t.id}>
+              <th scope="row">{t.name}</th>
+              <td>
+                {t.id === "breusch_pagan"
+                  ? "Does the spread of the residuals change with the predictors?"
+                  : "Are the residuals normal (skewness and kurtosis)?"}
+              </td>
+              <td>{t.note ?? num(t.statistic)}</td>
+              <td>{pText(t.p_value, t.p_below)}</td>
+            </tr>
+          ))}
+          {result.durbin_watson && (
+            <tr>
+              <th scope="row">Durbin-Watson</th>
+              <td>
+                In date order ({result.durbin_watson.time_column.name}), do neighbouring residuals
+                resemble each other? About 2 means no; near 0, yes.
+              </td>
+              <td data-testid="durbin-watson">{num(result.durbin_watson.statistic)}</td>
+              <td>no p-value</td>
+            </tr>
+          )}
+        </tbody>
+      </table>
+      <p className="note">
+        A small p says the data would be surprising if the assumption held. A large p is not proof
+        that it holds, only a lack of evidence against it.
+      </p>
+    </details>
+  );
+}
+
+function FitSection() {
+  const { dataset, recipe } = useQuantData();
+  const [response, setResponse] = useState("");
+  const [predictorsText, setPredictorsText] = useState("");
+  const [intercept, setIntercept] = useState(true);
+  const [confidence, setConfidence] = useState<Confidence>(0.95);
+  const [robust, setRobust] = useState<Hc[]>(["HC3"]);
+  const [timeColumn, setTimeColumn] = useState("");
+  const [save, setSave] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const [result, setResult] = useState<OlsResponse | null>(null);
+  const [resultKey, setResultKey] = useState<string | null>(null);
+  const latest = useRef(0);
+
+  const predictors = parseNames(predictorsText);
+  const key = JSON.stringify([
+    dataset?.label,
+    dataset?.options,
+    recipe,
+    response.trim(),
+    predictors,
+    intercept,
+    confidence,
+    robust,
+    timeColumn.trim(),
+  ]);
+  const stale = result !== null && resultKey !== key;
+  const problem =
+    response.trim() === ""
+      ? "Name the response column."
+      : predictors.length === 0
+        ? "Name at least one predictor."
+        : predictors.length > MAX_PREDICTORS
+          ? `At most ${MAX_PREDICTORS} predictors: remove ${predictors.length - MAX_PREDICTORS}.`
+          : null;
+
+  async function run() {
+    if (!dataset || problem) return;
+    const id = ++latest.current;
+    const requestKey = key;
+    setBusy(true);
+    setError(null);
+    try {
+      const out = await fitOls({
+        source: await requestSource(dataset),
+        options: dataset.options,
+        recipe: { steps: recipe },
+        response: response.trim(),
+        predictors,
+        intercept,
+        confidence,
+        robust,
+        time_column: timeColumn.trim() === "" ? null : timeColumn.trim(),
+        save_experiment: save,
+      });
+      if (id !== latest.current) return;
+      setResult(out);
+      setResultKey(requestKey);
+    } catch (err) {
+      if (id === latest.current) setError(message(err));
+    } finally {
+      if (id === latest.current) setBusy(false);
+    }
+  }
+
+  if (!dataset) {
+    return (
+      <p className="note" data-testid="regression-needs-profile">
+        Choose a file or a sample on the <Link href="/quant/datasets">dataset page</Link> first (the{" "}
+        <em>Line with unequal spread</em> sample is made for this page); its cleaning recipe is
+        applied here too.
+      </p>
+    );
+  }
+  return (
+    <>
+      <p>
+        Fitting <strong data-testid="regression-dataset">{dataset.label}</strong>
+        {recipe.length > 0 ? `, cleaned by a recipe of ${recipe.length} step(s)` : ""}.{" "}
+        <Link href="/quant/datasets">Change the file or the recipe</Link>.
+      </p>
+      <label>
+        Response (the column to explain, y)
+        <input value={response} onChange={(e) => setResponse(e.target.value)} />
+      </label>
+      <label>
+        Predictors (1 to {MAX_PREDICTORS}, one per line or comma-separated)
+        <textarea
+          value={predictorsText}
+          onChange={(e) => setPredictorsText(e.target.value)}
+          rows={2}
+        />
+      </label>
+      {problem && (predictorsText !== "" || response !== "") && (
+        <p className="api-error" role="alert">
+          {problem}
+        </p>
+      )}
+      <label className="checkbox">
+        <input
+          type="checkbox"
+          checked={intercept}
+          onChange={(e) => setIntercept(e.target.checked)}
+        />
+        Fit an intercept (almost always wanted)
+      </label>
+      <label>
+        Confidence level
+        <select
+          value={confidence}
+          onChange={(e) => setConfidence(Number(e.target.value) as Confidence)}
+        >
+          {LEVELS.map((l) => (
+            <option key={l} value={l}>
+              {l * 100}%
+            </option>
+          ))}
+        </select>
+      </label>
+      <fieldset>
+        <legend>Robust standard errors to show beside the classical ones</legend>
+        {HC_TYPES.map((hc) => (
+          <label key={hc} className="checkbox">
+            <input
+              type="checkbox"
+              checked={robust.includes(hc)}
+              onChange={(e) =>
+                setRobust(
+                  e.target.checked
+                    ? HC_TYPES.filter((h) => h === hc || robust.includes(h))
+                    : robust.filter((h) => h !== hc),
+                )
+              }
+            />
+            {hc}
+            {hc === "HC3" ? " (recommended)" : ""}
+          </label>
+        ))}
+      </fieldset>
+      <label>
+        Date column (optional: puts the rows in time order for Durbin-Watson)
+        <input value={timeColumn} onChange={(e) => setTimeColumn(e.target.value)} />
+      </label>
+      <label className="checkbox">
+        <input type="checkbox" checked={save} onChange={(e) => setSave(e.target.checked)} />
+        Save to the experiment log (hashes, column positions and the settings; never names or rows)
+      </label>
+      <button type="button" onClick={() => void run()} disabled={busy || problem !== null}>
+        {busy ? "Fitting…" : "Fit"}
+      </button>
+      {error && (
+        <p className="api-error" role="alert">
+          {error}
+        </p>
+      )}
+      {result && (
+        <div className={stale ? "stale" : undefined} data-testid="regression-result">
+          {stale && (
+            <p className="note" role="status">
+              The choices, the recipe or the dataset have changed since this fit: fit again.
+            </p>
+          )}
+          <FitChart result={result} />
+          <table className="data-table" data-testid="coefficients">
+            <caption>
+              {percent(result.confidence)} intervals and two-sided p-values for &quot;this
+              coefficient is 0&quot;. Classical: exact if the line is the right shape and the errors
+              are independent, normal and equally spread. Robust: asymptotic, no equal-spread
+              assumption.
+            </caption>
+            <thead>
+              <tr>
+                <th scope="col">Term</th>
+                <th scope="col">Estimate</th>
+                <th scope="col">Standard error</th>
+                <th scope="col">Interval</th>
+                <th scope="col">p</th>
+                {result.robust.map((hc) => (
+                  <th key={hc} scope="col">
+                    {hc} SE and interval
+                  </th>
+                ))}
+              </tr>
+            </thead>
+            <tbody>
+              {result.coefficients.map((c) => (
+                <tr key={c.name}>
+                  <th scope="row">{c.name}</th>
+                  <td>{num(c.estimate)}</td>
+                  <td>{num(c.se)}</td>
+                  <td>{interval(c.interval_low, c.interval_high)}</td>
+                  <td>{pText(c.p_value, c.p_below)}</td>
+                  {c.robust.map((h) => (
+                    <td key={h.type}>
+                      {num(h.se)} {interval(h.interval_low, h.interval_high)}
+                    </td>
+                  ))}
+                </tr>
+              ))}
+            </tbody>
+          </table>
+          <dl className="fit-summary" data-testid="fit-summary">
+            <dt>Rows used</dt>
+            <dd>
+              {integer(result.fit.n_used)}
+              {result.fit.n_dropped > 0 &&
+                ` (${integer(result.fit.n_dropped)} left out for a missing value)`}
+            </dd>
+            <dt>R²{result.fit.r2_kind === "uncentred" ? " (uncentred)" : ""}</dt>
+            <dd data-testid="r2">
+              {num(result.fit.r2)} (adjusted {num(result.fit.adj_r2)})
+            </dd>
+            <dt>Residual standard deviation s</dt>
+            <dd>{num(result.fit.s)}</dd>
+            {result.fit.f !== null && (
+              <>
+                <dt>
+                  F test (all slopes 0; {result.fit.f_df1} and {result.fit.f_df2} degrees of
+                  freedom)
+                </dt>
+                <dd>
+                  F = {num(result.fit.f)}, p = {pText(result.fit.f_p, result.fit.f_p_below)}
+                </dd>
+              </>
+            )}
+            <dt>Condition number of the predictors</dt>
+            <dd>{num(result.fit.kappa)}</dd>
+          </dl>
+          {result.notes.length > 0 && (
+            <ul data-testid="regression-notes">
+              {result.notes.map((n) => (
+                <li key={n}>{n}</li>
+              ))}
+            </ul>
+          )}
+          <p className="note" data-testid="meaning">
+            How to read this: a coefficient is the change in the fitted {result.response.name} per
+            unit of its predictor <em>with the other predictors held fixed</em>. Its standard error
+            is how much it would vary from sample to sample. p is the chance of a t at least this
+            large <em>if the coefficient were 0</em>, not the chance that it is 0; a large p is not
+            evidence of no effect. R² is the share of the variation fitted, not a verdict on the
+            model (it never falls when a predictor is added). Regression is not causation, and the
+            line is trusted only inside the range of the data.
+          </p>
+          <Diagnostics result={result} />
+          <CsvDownloads response={result} />
+          <h3>Assumptions</h3>
+          <AssumptionsList assumptions={result.assumptions} />
+          <h3>Checks</h3>
+          <ChecksTable checks={result.checks} format={num} />
+          <p className="note">{result.method_note}</p>
+        </div>
+      )}
+    </>
+  );
+}
+
+function CoverageSection() {
+  const [n, setN] = useState("30");
+  const [reps, setReps] = useState("5000");
+  const [confidence, setConfidence] = useState<Confidence>(0.95);
+  const [scenario, setScenario] = useState<"equal" | "unequal">("unequal");
+  const [seed, setSeed] = useState("12345");
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const [result, setResult] = useState<OlsCoverageResponse | null>(null);
+  const [resultKey, setResultKey] = useState<string | null>(null);
+  const key = JSON.stringify([n, reps, confidence, scenario, seed]);
+  const stale = result !== null && resultKey !== key;
+  const latest = useRef(0);
+
+  async function run() {
+    const id = ++latest.current;
+    const requestKey = key;
+    setBusy(true);
+    setError(null);
+    try {
+      const out = await runOlsCoverage({
+        n: Number(n),
+        replications: Number(reps),
+        confidence,
+        scenario,
+        seed: Number(seed),
+        save_experiment: false,
+      });
+      if (id !== latest.current) return;
+      setResult(out);
+      setResultKey(requestKey);
+    } catch (err) {
+      if (id === latest.current) setError(message(err));
+    } finally {
+      if (id === latest.current) setBusy(false);
+    }
+  }
+
+  return (
+    <>
+      <p>
+        Samples are drawn from the line y = 1 + 2x + error, so the true slope is known (2). Each
+        method builds its {percent(confidence)} interval for the slope; we count how often it
+        contains 2. With equal spread the classical interval is exact; with spread growing with x,
+        see which interval keeps its promise.
+      </p>
+      <div className="field-row">
+        <label>
+          Rows per sample n (6 to 1,000)
+          <input type="number" value={n} onChange={(e) => setN(e.target.value)} />
+        </label>
+        <label>
+          Samples (100 to 20,000)
+          <input type="number" value={reps} onChange={(e) => setReps(e.target.value)} />
+        </label>
+        <label>
+          Confidence level
+          <select
+            value={confidence}
+            onChange={(e) => setConfidence(Number(e.target.value) as Confidence)}
+          >
+            {LEVELS.map((l) => (
+              <option key={l} value={l}>
+                {l * 100}%
+              </option>
+            ))}
+          </select>
+        </label>
+        <label>
+          Error spread
+          <select
+            value={scenario}
+            onChange={(e) => setScenario(e.target.value as "equal" | "unequal")}
+          >
+            <option value="unequal">Grows with x (equal-spread assumption broken)</option>
+            <option value="equal">Equal everywhere (assumptions hold)</option>
+          </select>
+        </label>
+        <label>
+          Seed
+          <input type="number" value={seed} onChange={(e) => setSeed(e.target.value)} />
+        </label>
+      </div>
+      <button type="button" onClick={() => void run()} disabled={busy}>
+        {busy ? "Simulating…" : "Run coverage simulation"}
+      </button>
+      {error && (
+        <p className="api-error" role="alert">
+          {error}
+        </p>
+      )}
+      {result && (
+        <div className={stale ? "stale" : undefined} data-testid="ols-coverage-result">
+          {stale && (
+            <p className="note" role="status">
+              The settings have changed since this simulation: run it again.
+            </p>
+          )}
+          <table className="data-table" data-testid="ols-coverage-table">
+            <thead>
+              <tr>
+                <th scope="col">Interval</th>
+                <th scope="col">Contained the true slope</th>
+                <th scope="col">Coverage</th>
+              </tr>
+            </thead>
+            <tbody>
+              {result.counts.map((c) => (
+                <tr key={c.method}>
+                  <th scope="row">{c.method}</th>
+                  <td>
+                    {integer(c.hits)} of {integer(result.replications)}
+                  </td>
+                  <td>{percent(c.coverage)}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+          <p data-testid="ols-band">
+            A perfect {percent(result.confidence)} method lands between{" "}
+            {percent(result.nominal_band_low)} and {percent(result.nominal_band_high)} in at least
+            999 simulations out of 1,000.
+          </p>
+          <p className="note">
+            One drawn design: x from {num(result.x_min)} to {num(result.x_max)}, largest leverage{" "}
+            {num(result.max_leverage)}. Another seed draws another design and gives other counts. On
+            every sample HC0&apos;s interval sits inside HC1&apos;s and HC2&apos;s, and HC2&apos;s
+            inside HC3&apos;s, so along those steps the count never falls.
+          </p>
+          <h3>Checks</h3>
+          <ChecksTable checks={result.checks} format={num} />
+          <AssumptionsList assumptions={result.assumptions} />
+        </div>
+      )}
+    </>
+  );
+}
+
+/** Roadmap 5.4: least squares with honest errors, and how far to trust its intervals. */
+export function RegressionLab() {
+  return (
+    <>
+      <section aria-labelledby="ols-heading">
+        <h2 id="ols-heading">Fit a line</h2>
+        <FitSection />
+      </section>
+      <section aria-labelledby="ols-coverage-heading">
+        <h2 id="ols-coverage-heading">Which interval keeps its promise?</h2>
+        <CoverageSection />
+      </section>
+    </>
+  );
+}

@@ -289,6 +289,30 @@ export function inputFields(r: ModelResponse): Fields {
       confidence: r.confidence,
     });
   }
+  if (isModelResponse(r, "quant.stats.ols")) {
+    // As inputs= in backend/.../routes/quant.py: columns by position, never by name.
+    return flatten({
+      dataset: { sha256: r.dataset.sha256, byte_size: r.dataset.byte_size },
+      options: r.options,
+      recipe: { sha256: r.recipe_sha256, steps: r.recipe_steps },
+      response: r.response.index,
+      predictors: r.predictors.map((c) => c.index),
+      intercept: r.intercept,
+      confidence: r.confidence,
+      robust: r.robust,
+      time_column: r.durbin_watson?.time_column.index ?? null,
+    });
+  }
+  if (isModelResponse(r, "quant.stats.ols.coverage")) {
+    // The request as sent, without save_experiment.
+    return flatten({
+      n: r.n,
+      replications: r.replications,
+      confidence: r.confidence,
+      scenario: r.scenario,
+      seed: r.seed,
+    });
+  }
   if (isModelResponse(r, "quant.stats.correlation.coverage")) {
     // The request as sent, without save_experiment.
     return flatten({
@@ -688,6 +712,26 @@ export function summaryFields(r: ModelResponse): Fields {
         (sum, p) => sum + Number(p.pearson.clipped) + Number(p.spearman.clipped),
         0,
       ),
+    };
+  }
+  if (isModelResponse(r, "quant.stats.ols")) {
+    // As summary= in backend/.../routes/quant.py (_ols_summary).
+    return {
+      source: r.dataset.source,
+      sample_id: r.dataset.sample_id,
+      rows: r.n_rows,
+      rows_used: r.fit.n_used,
+      coefficients: r.fit.p,
+      perfect: r.fit.perfect,
+    };
+  }
+  if (isModelResponse(r, "quant.stats.ols.coverage")) {
+    // As summary= in backend/.../routes/quant.py (_ols_coverage_summary).
+    const hits = (m: string) => r.counts.find((c) => c.method === m)?.hits ?? null;
+    return {
+      classical_hits: hits("classical"),
+      hc3_hits: hits("HC3"),
+      replications: r.replications,
     };
   }
   if (isModelResponse(r, "quant.stats.correlation.coverage")) {

@@ -10,6 +10,7 @@ import type {
   MonteCarloResponse,
   MultiplierResponse,
   Nk3Response,
+  OlsResponse,
   ProfileResponse,
   ProjectileResponse,
   QuadraticAngleSweepResponse,
@@ -1352,6 +1353,54 @@ describe("exportTables: correlation (roadmap 5.3)", () => {
         "pearson_p_label,spearman_r_s,spearman_low,spearman_high,spearman_p,spearman_p_below," +
         "spearman_p_label",
       "a,b,9,0.5,0.1,0.8,,1e-300,exact_if_bivariate_normal,0.5,0.1,0.8,0.25,,exact_permutation",
+    ]);
+  });
+});
+
+describe("exportTables: least squares (roadmap 5.4)", () => {
+  // Written by hand: the hand regression's slope (x = 1..5, y = 2, 4, 5, 4, 5) with one HC3
+  // column; the robust columns follow the response's robust list, and bounds stay exported.
+  const response = {
+    model: { id: "quant.stats.ols" },
+    metadata,
+    robust: ["HC3"],
+    coefficients: [
+      {
+        name: "x",
+        estimate: 0.6,
+        se: 0.282843,
+        interval_low: -0.300137,
+        interval_high: 1.500137,
+        p_value: null,
+        p_below: 1e-300,
+        robust: [
+          { type: "HC3", se: 0.35, interval_low: -0.51, interval_high: 1.71, p_value: 0.19 },
+        ],
+      },
+    ],
+    fit: {
+      n_used: 5,
+      n_dropped: 0,
+      p: 2,
+      df: 3,
+      r2: 0.6,
+      r2_kind: "centred",
+      adj_r2: 0.466667,
+      f: 4.5,
+      f_p: 0.124,
+      s: 0.894427,
+      kappa: 8.5,
+    },
+    durbin_watson: null,
+    tests: [{ id: "jarque_bera", statistic: 0.4, p_value: 0.82 }],
+    cooks: [{ row: 4, distance: 0.6, leverage: 0.2 }],
+  } as unknown as OlsResponse;
+
+  it("exports the coefficients with the bound and the robust columns", () => {
+    const [table] = exportTables(response);
+    expect(headAndFirstRow(toCsv(table!))).toEqual([
+      "term,estimate,se,low,high,p,p_below,HC3_se,HC3_low,HC3_high,HC3_p,HC3_p_below",
+      "x,0.6,0.282843,-0.300137,1.500137,,1e-300,0.35,-0.51,1.71,0.19,",
     ]);
   });
 });

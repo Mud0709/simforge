@@ -21,6 +21,8 @@ import type {
   ExploreResponse,
   CorrelationResponse,
   CoverageResponse,
+  OlsCoverageResponse,
+  OlsResponse,
   ProfileResponse,
   ProjectileResponse,
   QuadraticAngleSweepResponse,
@@ -1121,6 +1123,88 @@ export function coverageTables(r: CoverageResponse): Table[] {
   ];
 }
 
+/** Roadmap 5.4: coefficients (classical and each chosen HC type), the fit, Cook's and tests. */
+export function olsTables(r: OlsResponse): Table[] {
+  const cs = r.coefficients;
+  const robust = r.robust.flatMap((hc, i) => [
+    { name: `${hc}_se`, values: cs.map((c) => c.robust[i]?.se ?? null) },
+    { name: `${hc}_low`, values: cs.map((c) => c.robust[i]?.interval_low ?? null) },
+    { name: `${hc}_high`, values: cs.map((c) => c.robust[i]?.interval_high ?? null) },
+    { name: `${hc}_p`, values: cs.map((c) => c.robust[i]?.p_value ?? null) },
+    { name: `${hc}_p_below`, values: cs.map((c) => c.robust[i]?.p_below ?? null) },
+  ]);
+  const fit: [string, Cell][] = [
+    ["n_used", r.fit.n_used],
+    ["n_dropped", r.fit.n_dropped],
+    ["coefficients", r.fit.p],
+    ["df", r.fit.df],
+    ["r2", r.fit.r2],
+    ["r2_kind", r.fit.r2_kind],
+    ["adj_r2", r.fit.adj_r2],
+    ["f", r.fit.f],
+    ["f_p", r.fit.f_p],
+    ["f_p_below", r.fit.f_p_below ?? null],
+    ["s", r.fit.s],
+    ["condition_number", r.fit.kappa],
+    ["durbin_watson", r.durbin_watson?.statistic ?? null],
+    ...r.tests.flatMap((t): [string, Cell][] => [
+      [t.id, t.statistic],
+      [`${t.id}_p`, t.p_value],
+      [`${t.id}_p_below`, t.p_below ?? null],
+    ]),
+  ];
+  return [
+    {
+      name: "coefficients",
+      label: "coefficients",
+      columns: [
+        { name: "term", values: cs.map((c) => c.name) },
+        { name: "estimate", values: cs.map((c) => c.estimate) },
+        { name: "se", values: cs.map((c) => c.se) },
+        { name: "low", values: cs.map((c) => c.interval_low) },
+        { name: "high", values: cs.map((c) => c.interval_high) },
+        { name: "p", values: cs.map((c) => c.p_value) },
+        { name: "p_below", values: cs.map((c) => c.p_below ?? null) },
+        ...robust,
+      ],
+    },
+    {
+      name: "fit",
+      label: "fit and tests",
+      columns: [
+        { name: "quantity", values: fit.map((f) => f[0]) },
+        { name: "value", values: fit.map((f) => f[1]) },
+      ],
+    },
+    {
+      name: "cooks",
+      label: "largest Cook's distances",
+      columns: [
+        { name: "row", values: r.cooks.map((c) => c.row) },
+        { name: "cooks_distance", values: r.cooks.map((c) => c.distance) },
+        { name: "leverage", values: r.cooks.map((c) => c.leverage) },
+      ],
+    },
+  ];
+}
+
+/** Roadmap 5.4: how often each slope interval contained the true slope. */
+export function olsCoverageTables(r: OlsCoverageResponse): Table[] {
+  return [
+    {
+      name: "coverage",
+      label: "slope interval coverage",
+      columns: [
+        { name: "method", values: r.counts.map((c) => c.method) },
+        { name: "hits", values: r.counts.map((c) => c.hits) },
+        { name: "coverage", values: r.counts.map((c) => c.coverage) },
+        { name: "nominal_band_low", values: r.counts.map(() => r.nominal_band_low) },
+        { name: "nominal_band_high", values: r.counts.map(() => r.nominal_band_high) },
+      ],
+    },
+  ];
+}
+
 /** IB Foundations Q1: the data (as sent and sorted) and every statistic under both conventions. */
 export function descriptiveTables(r: DescriptiveResponse): Table[] {
   const stats: [string, Cell, Cell][] = [
@@ -1191,6 +1275,8 @@ export type ExportableResponse =
   | ExploreResponse
   | CorrelationResponse
   | CoverageResponse
+  | OlsResponse
+  | OlsCoverageResponse
   | DescriptiveResponse;
 
 /** The CSV tables for any model's response, chosen by its model id ([] if unknown). */
@@ -1258,6 +1344,10 @@ export function exportTables(response: ExportableResponse): Table[] {
       return correlationTables(response as CorrelationResponse);
     case "quant.stats.correlation.coverage":
       return coverageTables(response as CoverageResponse);
+    case "quant.stats.ols":
+      return olsTables(response as OlsResponse);
+    case "quant.stats.ols.coverage":
+      return olsCoverageTables(response as OlsCoverageResponse);
     case "quant.foundations.descriptive":
       return descriptiveTables(response as DescriptiveResponse);
     default:

@@ -23,6 +23,8 @@ import type {
   ExploreResponse,
   CorrelationResponse,
   CoverageResponse,
+  OlsCoverageResponse,
+  OlsResponse,
   ProfileResponse,
   ProjectileResponse,
   QuadraticAngleSweepResponse,
@@ -67,6 +69,8 @@ export interface ResponseOf {
   "quant.data.explore": ExploreResponse;
   "quant.stats.correlation": CorrelationResponse;
   "quant.stats.correlation.coverage": CoverageResponse;
+  "quant.stats.ols": OlsResponse;
+  "quant.stats.ols.coverage": OlsCoverageResponse;
   "quant.foundations.descriptive": DescriptiveResponse;
 }
 

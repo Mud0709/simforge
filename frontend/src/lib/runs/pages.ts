@@ -36,6 +36,8 @@ const PAGES: Record<string, string> = {
   "quant.data.explore": "/quant/explore",
   "quant.stats.correlation": "/quant/correlation",
   "quant.stats.correlation.coverage": "/quant/correlation",
+  "quant.stats.ols": "/quant/regression",
+  "quant.stats.ols.coverage": "/quant/regression",
   "quant.foundations.descriptive": "/foundations/quant/descriptive",
 };
 

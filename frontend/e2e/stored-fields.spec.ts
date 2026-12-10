@@ -119,6 +119,27 @@ const CASES: [string, string, Record<string, unknown>][] = [
     { rho: 0.37, n: 13, replications: 137, confidence: 0.99, scenario: "t3", seed: 4242 },
   ],
   [
+    // Roadmap 5.4: response, predictors and date column are stored as positions, never names.
+    "quant.stats.ols",
+    "/quant/stats/ols",
+    {
+      source: { kind: "sample", sample_id: "lab_measurements" },
+      recipe: { steps: [{ op: "sort", column: "length_cm" }] },
+      response: "period_s",
+      predictors: ["length_cm"],
+      intercept: true,
+      confidence: 0.9,
+      robust: ["HC1", "HC3"],
+      time_column: "date",
+    },
+  ],
+  [
+    // Roadmap 5.4: the coverage simulation stores its settings (no dataset).
+    "quant.stats.ols.coverage",
+    "/quant/stats/ols/coverage",
+    { n: 17, replications: 137, confidence: 0.99, scenario: "equal", seed: 4242 },
+  ],
+  [
     "quant.dataset_profile (upload)",
     "/quant/datasets/profile",
     {
