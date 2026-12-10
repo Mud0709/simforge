@@ -77,6 +77,16 @@ SAMPLES: dict[SampleId, tuple[str, SampleInfo]] = {
             "and ambiguous columns, and 'NA' used for Namibia.",
         ),
     ),
+    "unequal_spread": (
+        "unequal_spread.csv",
+        SampleInfo(
+            id="unequal_spread",
+            title="Line with unequal spread (synthetic)",
+            description="200 generated rows from y = 1 + 2x + e, x log-normal(0, 1), e normal "
+            "with standard deviation 0.5x: the scatter grows with x. Made by "
+            "scripts/make_unequal_spread.py with a fixed seed.",
+        ),
+    ),
 }
 
 ASSUMPTIONS: list[Assumption] = [

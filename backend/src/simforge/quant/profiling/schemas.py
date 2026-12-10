@@ -26,7 +26,7 @@ from simforge.quant.profiling.inference import ColumnType, InferredType
 from simforge.quant.profiling.limits import MAX_BASE64_CHARS, MAX_COLUMNS
 from simforge.quant.profiling.parsing import Delimiter
 
-SampleId = Literal["lab_measurements", "messy_survey"]
+SampleId = Literal["lab_measurements", "messy_survey", "unequal_spread"]
 
 DEFAULT_MISSING_MARKERS = ["N/A", "NA", "NaN", "None", "null"]
 MAX_MARKERS = 20

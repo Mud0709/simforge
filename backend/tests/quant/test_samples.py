@@ -147,3 +147,22 @@ def test_messy_survey_with_overrides_and_namibia_kept() -> None:
     assert rating.numeric is not None
     assert rating.numeric.mean == pytest.approx(31 / 9, rel=1e-15)
     assert {c.id: c.value for c in p.checks}["invalid_values"] == 3.0
+
+
+def test_unequal_spread_matches_its_generator() -> None:
+    # The committed file is exactly what the seeded script writes (plan ROADMAP_5_4_PLAN.md,
+    # slice 2), and it profiles as 200 rows of two numeric columns with nothing missing.
+    import importlib.util
+    from pathlib import Path
+
+    script = Path(__file__).parents[3] / "scripts" / "make_unequal_spread.py"
+    spec = importlib.util.spec_from_file_location("make_unequal_spread", script)
+    assert spec is not None
+    assert spec.loader is not None
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    sample = Path(model.__file__).parent / "samples" / "unequal_spread.csv"
+    assert sample.read_text() == module.make()
+    p = profile("unequal_spread")
+    assert (len(p.table.rows), len(p.table.header), p.missing_cells) == (200, 2, 0)
+    assert [c.type for c in p.columns] == ["numeric", "numeric"]

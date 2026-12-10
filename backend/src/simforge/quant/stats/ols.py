@@ -194,10 +194,12 @@ def fit(predictors: FloatArray, y: FloatArray, intercept: bool) -> OlsFit:
         tss = sumy2
         kind = "uncentred"
         i = 0
-    r2 = None if tss == 0.0 else 1.0 - rss / tss
+    # A response whose spread is at rounding level (relative to Σy²) is constant: R² undefined.
+    constant_response = tss <= (n * EPS) ** 2 * sumy2
+    r2 = None if constant_response else 1.0 - rss / tss
     adj = None if r2 is None else 1.0 - (1.0 - r2) * (n - i) / df
     f = f_p = None
-    if intercept and p >= 2 and not perfect and tss > 0.0:
+    if intercept and p >= 2 and not perfect and not constant_response:
         f = ((tss - rss) / (p - 1)) / s2
         f_p = float(stats.f.sf(f, p - 1, df))
 
