@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 
 import { CollisionsLab } from "@/components/CollisionsLab";
 
@@ -17,7 +18,8 @@ export default function CollisionsPage() {
           restitution <i>e</i> sets how much kinetic energy a collision keeps, and every run checks
           that momentum and energy balance. The second view puts up to eight smooth discs in a box:
           a collision pushes only along the line joining the centres, and each collision time is the
-          root of a quadratic.
+          root of a quadratic. For many discs at once, with pressure, temperature and the spread of
+          speeds, see the <Link href="/physics/gas">kinetic gas</Link>.
         </p>
       </header>
       <CollisionsLab />

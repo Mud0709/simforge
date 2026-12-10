@@ -10,6 +10,7 @@ import type {
   DescriptiveResponse,
   IntegratorStudyResponse,
   DiscsResponse,
+  GasResponse,
   LineResponse,
   MultiplierResponse,
   ImpulseResponse,
@@ -809,6 +810,76 @@ export function orbitsTwoBodyTables(r: TwoBodyResponse): Table[] {
   ];
 }
 
+/** Roadmap 4.5: the run's summary, the time blocks, and each species' speed histogram. */
+export function kineticGasTables(r: GasResponse): Table[] {
+  const u = r.units;
+  const unit = (k: string) => u?.[k] ?? "";
+  const summary: [string, Cell, string][] = [
+    ["discs", r.n, ""],
+    ["packing_fraction_eta", r.eta, unit("eta")],
+    ["events", r.events, ""],
+    ["pair_events", r.pair_events, ""],
+    ["simultaneous_events", r.simultaneous_events, ""],
+    ["equilibrated", r.equilibrated, ""],
+    ["t_equilibrated", r.t_equilibrated ?? null, unit("time")],
+    ["t_end", r.t_end, unit("time")],
+    ["ke0", r.ke0, unit("energy")],
+    ["ke_end", r.ke_end, unit("energy")],
+    ["temperature_measured", r.temperature_measured, unit("temperature")],
+    ["pair_collisions_per_disc", r.pair_collisions_per_disc, ""],
+    ["z", r.z ?? null, unit("z")],
+    ["z_standard_error", r.z_se ?? null, unit("z")],
+    ["z_virial", r.z_virial, unit("z")],
+    ["z_henderson", r.z_henderson, unit("z")],
+    ...r.species_results.flatMap((sp, k): [string, Cell, string][] => [
+      [`species${k + 1}_temperature`, sp.temperature ?? null, unit("temperature")],
+      [`species${k + 1}_speed_samples`, sp.speed_samples, ""],
+      [`species${k + 1}_ks_statistic`, sp.ks_statistic ?? null, ""],
+      [`species${k + 1}_ks_pvalue`, sp.ks_pvalue ?? null, ""],
+    ]),
+  ];
+  const b = r.blocks;
+  const tables: Table[] = [
+    {
+      name: "summary",
+      label: "run summary (time averages after equilibration; empty if not equilibrated)",
+      columns: [
+        { name: "quantity", values: summary.map((row) => row[0]) },
+        { name: "value", values: summary.map((row) => row[1]) },
+        { name: "unit", values: summary.map((row) => row[2]) },
+      ],
+    },
+  ];
+  if (b.z.length > 0) {
+    tables.push({
+      name: "blocks",
+      label: "time blocks (Z and each species' temperature per block)",
+      columns: [
+        col("t_start", b.t_start, u, "time"),
+        col("t_end", b.t_end, u, "time"),
+        col("z", b.z, u, "z"),
+        ...r.species_results.map((_, k) =>
+          col(`temperature_species${k + 1}`, b.temperature[k] ?? [], u, "temperature"),
+        ),
+      ],
+    });
+  }
+  r.histograms.forEach((h, k) => {
+    tables.push({
+      name: `speeds_species${k + 1}`,
+      label: `speed histogram, species ${k + 1} (counts and expected counts per bin)`,
+      columns: [
+        col("speed_low", h.edges.slice(0, -1), u, "speed"),
+        col("speed_high", h.edges.slice(1), u, "speed"),
+        { name: "count", values: h.counts },
+        { name: "expected_finite_n", values: h.finite_n },
+        { name: "expected_maxwell_boltzmann", values: h.maxwell_boltzmann },
+      ],
+    });
+  });
+  return tables;
+}
+
 /** Track A, A1: the market diagram's curves (exact closed forms on a price grid). */
 export function marketTables(r: MarketResponse): Table[] {
   const { diagram: g, units: u } = r;
@@ -920,6 +991,7 @@ export type ExportableResponse =
   | ResonanceSweepResponse
   | LineResponse
   | DiscsResponse
+  | GasResponse
   | TwoBodyResponse
   | FoundationsCollisionsResponse
   | MarketResponse
@@ -960,6 +1032,8 @@ export function exportTables(response: ExportableResponse): Table[] {
       return collisionsLineTables(response as LineResponse);
     case "physics.collisions.discs":
       return collisionsDiscsTables(response as DiscsResponse);
+    case "physics.kinetic.gas":
+      return kineticGasTables(response as GasResponse);
     case "physics.orbits.two_body":
       return orbitsTwoBodyTables(response as TwoBodyResponse);
     case "physics.foundations.collisions":

@@ -163,6 +163,20 @@ export function inputFields(r: ModelResponse): Fields {
       n_samples: r.n_samples,
     });
   }
+  if (isModelResponse(r, "physics.kinetic.gas")) {
+    // As inputs= in backend/.../routes/kinetic.py (GAS): the request without save_experiment.
+    // The species list is kept whole, as `flatten` keeps lists.
+    return flatten({
+      species: r.species.map((sp) => ({ count: sp.count, mass: sp.mass })),
+      radius: r.radius,
+      box_width: r.box_width,
+      box_height: r.box_height,
+      temperature: r.temperature,
+      start: r.start,
+      seed: r.seed,
+      max_events: r.max_events,
+    });
+  }
   if (isModelResponse(r, "physics.collisions.discs")) {
     // As inputs= in backend/.../routes/collisions.py (DISCS): the request without
     // save_experiment. The disc list is kept whole, as `flatten` keeps lists.
@@ -471,6 +485,36 @@ export function summaryFields(r: ModelResponse): Fields {
       vy_end: s.vy[last],
       periapsis_passages: r.periapsis_passages,
       apoapsis_passages: r.apoapsis_passages,
+    });
+  }
+  if (isModelResponse(r, "physics.kinetic.gas")) {
+    // As summary= in backend/.../physics/kinetic/gas_model.py (summary), rebuilt from the
+    // response: species are keyed by their index as text.
+    return flatten({
+      n: r.n,
+      eta: r.eta,
+      events: r.events,
+      pair_events: r.pair_events,
+      simultaneous_events: r.simultaneous_events,
+      equilibrated: r.equilibrated,
+      t_end: r.t_end,
+      ke0: r.ke0,
+      ke_end: r.ke_end,
+      temperature: r.temperature_measured,
+      z: r.z ?? null,
+      z_se: r.z_se ?? null,
+      pair_collisions_per_disc: r.pair_collisions_per_disc,
+      species: Object.fromEntries(
+        r.species_results.map((sp, k) => [
+          String(k),
+          {
+            temperature: sp.temperature ?? null,
+            ks_statistic: sp.ks_statistic ?? null,
+            ks_pvalue: sp.ks_pvalue ?? null,
+            samples: sp.speed_samples,
+          },
+        ]),
+      ),
     });
   }
   if (isModelResponse(r, "physics.collisions.discs")) {

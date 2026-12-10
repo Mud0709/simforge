@@ -25,3 +25,9 @@ describe("reopenLink: collisions (roadmap 4.2, D11)", () => {
     expect(reopenLink("physics.collisions.discs", "r6")).toBe("/physics/collisions?run=r6");
   });
 });
+
+describe("reopenLink: the hard-disc gas (roadmap 4.5)", () => {
+  it("reopens a gas run on /physics/gas", () => {
+    expect(reopenLink("physics.kinetic.gas", "r7")).toBe("/physics/gas?run=r7");
+  });
+});

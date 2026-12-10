@@ -6,6 +6,7 @@ import type {
   IntegratorStudyResponse,
   DiscsResponse,
   FoundationsCollisionsResponse,
+  GasResponse,
   FoundationsGravityResponse,
   FoundationsShmResponse,
   FoundationsKinematicsResponse,
@@ -41,6 +42,7 @@ export interface ResponseOf {
   "physics.collisions.line": LineResponse;
   "physics.collisions.discs": DiscsResponse;
   "physics.orbits.two_body": TwoBodyResponse;
+  "physics.kinetic.gas": GasResponse;
   "physics.foundations.collisions": FoundationsCollisionsResponse;
   "physics.foundations.gravity": FoundationsGravityResponse;
   "physics.foundations.shm": FoundationsShmResponse;

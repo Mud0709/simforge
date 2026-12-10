@@ -36,6 +36,14 @@ const MODULES: readonly LabCard[] = [
       "state, with energy and angular momentum checked on every run.",
   },
   {
+    name: "Kinetic gas",
+    href: "/physics/gas",
+    status: "Up to 200 hard discs available",
+    description:
+      "Pressure from wall impacts, temperature from kinetic energy, and the spread of speeds " +
+      "tested against the exact law for a finite gas.",
+  },
+  {
     name: "IB Foundations",
     href: "/foundations",
     status: "IB Physics momentum and collisions available",

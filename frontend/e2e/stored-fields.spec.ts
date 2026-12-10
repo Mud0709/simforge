@@ -408,6 +408,32 @@ const CASES: [string, string, Record<string, unknown>][] = [
     },
   ],
   [
+    // Roadmap 4.5: a hard-disc gas of two species. 12 helium-like (6.6464e-27 kg) and 8
+    // argon-like (6.6335e-26 kg) discs, R = 1.9e-10 m, a 4e-9 m square box, T0 = 350 K, seed 17.
+    // The request is valid: N = 20 (2 to 200 in all); the reachable side is 4e-9 - 2R = 3.62e-9,
+    // so the packing fraction eta' = N pi R^2 / A' = 20 pi (1.9e-10)^2 / (3.62e-9)^2 = 0.173,
+    // inside [0.001, 0.4]; the box side 4e-9 is at least 20 R = 3.8e-9; the mass ratio
+    // 6.6335e-26 / 6.6464e-27 = 9.98 is at most 100; max_events 10000 is the contract's minimum.
+    // The stored inputs keep the species list whole (flatten keeps lists); the stored summary has
+    // the counts, the headline values and species.0.* and species.1.* (the species keyed by
+    // their index as text, flattened with dots).
+    "physics.kinetic.gas (two species, helium-like and argon-like)",
+    "/physics/kinetic/gas/simulate",
+    {
+      species: [
+        { count: 12, mass: 6.6464e-27 },
+        { count: 8, mass: 6.6335e-26 },
+      ],
+      radius: 1.9e-10,
+      box_width: 4e-9,
+      box_height: 4e-9,
+      temperature: 350,
+      start: "maxwell_boltzmann",
+      seed: 17,
+      max_events: 10000,
+    },
+  ],
+  [
     // IB Foundations P3 (Track A2): a 1-D inelastic collision no preset or other test uses.
     // The stored inputs are the setup (flattened to setup.kind, setup.m1, ...) and contact_time;
     // the summary is the velocities after, the energies, the impulse and the outcome.

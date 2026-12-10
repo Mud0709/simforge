@@ -1,0 +1,105 @@
+import type { GasRequest, GasSpecies } from "@/lib/api/client";
+import openapi from "@/lib/api/openapi.json";
+import { type NumericFieldSpec, spec } from "@/lib/fields";
+
+/**
+ * The gas form's fields (roadmap 4.5), with bounds and defaults from the contract. Lengths are
+ * in metres and masses in kilograms (plan D3: SI units), so the form takes e-notation such as
+ * 1.88e-10. A species' fields have bounds but no default (the request's default list supplies
+ * them), so they are built here from the schema's bounds, as the discs view's are.
+ */
+export const GAS_FIELDS = [
+  spec("GasRequest", "radius", "Disc radius R", "m"),
+  spec("GasRequest", "box_width", "Box width L_x", "m"),
+  spec("GasRequest", "box_height", "Box height L_y", "m"),
+  spec("GasRequest", "temperature", "Starting temperature T₀", "K"),
+  spec("GasRequest", "max_events", "Events", ""),
+  spec("GasRequest", "seed", "Random seed", ""),
+] as const satisfies readonly NumericFieldSpec[];
+
+type Prop = { description?: string; minimum?: number; maximum?: number; type?: string };
+const schemas = openapi.components.schemas as unknown as Record<
+  string,
+  { properties: Record<string, Prop & Record<string, unknown>> }
+>;
+
+export type SpeciesKey = keyof GasSpecies & string;
+export const SPECIES_KEYS: readonly SpeciesKey[] = ["count", "mass"];
+const SPECIES_LABELS: Record<SpeciesKey, [string, string]> = {
+  count: ["Number of discs", ""],
+  mass: ["Mass of one disc", "kg"],
+};
+
+export const SPECIES_FIELDS: Record<SpeciesKey, NumericFieldSpec> = Object.fromEntries(
+  SPECIES_KEYS.map((k) => {
+    const p = schemas.GasSpecies?.properties[k] ?? {};
+    const [label, unit] = SPECIES_LABELS[k];
+    return [
+      k,
+      {
+        name: k,
+        label,
+        unit,
+        description: p.description ?? "",
+        default: 0,
+        min: p.minimum,
+        max: p.maximum,
+        ...(p.type === "integer" ? { integer: true } : {}),
+      },
+    ];
+  }),
+) as Record<SpeciesKey, NumericFieldSpec>;
+
+/** At most two species (plan D4). */
+export const MAX_SPECIES = 2;
+
+/** Atomic mass constant (CODATA 2018) and the argon-like and helium-like masses, as the server. */
+const U = 1.6605390666e-27;
+export const M_ARGON = 39.948 * U;
+export const M_HELIUM = 4.002602 * U;
+
+/** The request's default species (the server's own default list). */
+export const DEFAULT_SPECIES: GasSpecies[] = [{ count: 40, mass: M_ARGON }];
+
+export type GasStart = GasRequest["start"];
+export const START_OPTIONS: readonly { value: GasStart; label: string }[] = [
+  { value: "maxwell_boltzmann", label: "Random speeds (the 2-D Maxwell-Boltzmann law)" },
+  { value: "equal_speeds", label: "Every disc at the same speed, random directions" },
+];
+
+export interface GasFormValues {
+  values: Record<string, string>;
+  species: Record<SpeciesKey, string>[];
+  start: GasStart;
+}
+
+/** The form's text values for every field of a request. */
+export function toGasFormValues(r: Partial<GasRequest>): GasFormValues {
+  const values: Record<string, string> = Object.fromEntries(
+    GAS_FIELDS.map((f) => {
+      const v = (r as Record<string, unknown>)[f.name];
+      return [f.name, String(typeof v === "number" ? v : f.default)];
+    }),
+  );
+  const species = (r.species ?? DEFAULT_SPECIES).map(
+    (s) =>
+      Object.fromEntries(SPECIES_KEYS.map((k) => [k, String(s[k])])) as Record<SpeciesKey, string>,
+  );
+  const start: GasStart = r.start === "equal_speeds" ? "equal_speeds" : "maxwell_boltzmann";
+  return { values, species, start };
+}
+
+/** The request from the form's text values (the server checks the packing and the lattice). */
+export function toGasRequest(f: GasFormValues): GasRequest {
+  const num = (s: string | undefined) => Number(s);
+  return {
+    species: f.species.map((s) => ({ count: num(s.count), mass: num(s.mass) })),
+    radius: num(f.values.radius),
+    box_width: num(f.values.box_width),
+    box_height: num(f.values.box_height),
+    temperature: num(f.values.temperature),
+    start: f.start,
+    seed: num(f.values.seed),
+    max_events: num(f.values.max_events),
+  };
+}

@@ -90,6 +90,14 @@ export interface DiscsPreset {
   note: string;
   request: Partial<DiscsRequest>;
 }
+export type GasRequest = Schemas["GasRequest"];
+export type GasResponse = Schemas["GasResponse"];
+export type GasSpecies = Schemas["GasSpecies"];
+export interface GasPreset {
+  id: string;
+  note: string;
+  request: Partial<GasRequest>;
+}
 export type DescriptiveRequest = Schemas["DescriptiveRequest"];
 export type DescriptiveResponse = Schemas["DescriptiveResponse"];
 export type TwoBodyRequest = Schemas["TwoBodyRequest"];
@@ -318,6 +326,18 @@ export function simulateCollisionsDiscs(body: DiscsRequest): Promise<DiscsRespon
 
 export function listDiscsPresets(): Promise<DiscsPreset[]> {
   return request("/physics/collisions/discs/presets");
+}
+
+/** Roadmap 4.5: a kinetic-theory gas of hard discs. */
+export function simulateKineticGas(body: GasRequest): Promise<GasResponse> {
+  return request("/physics/kinetic/gas/simulate", {
+    method: "POST",
+    body: JSON.stringify(body),
+  });
+}
+
+export function listGasPresets(): Promise<GasPreset[]> {
+  return request("/physics/kinetic/gas/presets");
 }
 
 export function simulateOrbitsTwoBody(body: TwoBodyRequest): Promise<TwoBodyResponse> {

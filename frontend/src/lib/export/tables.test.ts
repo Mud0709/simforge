@@ -2,6 +2,7 @@ import type {
   AdAsResponse,
   AngleSweepResponse,
   DiscsResponse,
+  GasResponse,
   ImpulseResponse,
   IntegratorStudyResponse,
   LineResponse,
@@ -1114,5 +1115,114 @@ describe("exportTables: discs in a box (roadmap 4.2, slice 3)", () => {
     expect(lines(toCsv(events!))[0]!.split(",")).toHaveLength(4 + 2 + 1 + 6 + 2 + 1);
     expect(lines(toCsv(samples!))[0]!.split(",")).toHaveLength(1 + 6 + 6);
     expect(lines(toCsv(samples!))[1]).toBe("0,1,2,3,2,8,1,2,0,0,0,0,0");
+  });
+});
+
+describe("exportTables: the hard-disc gas (roadmap 4.5)", () => {
+  // A hand-made response: two species, three blocks, 2-bin histograms. The units map is typed by
+  // hand from the response's names (time s, energy J, temperature K, speed m/s, z unitless).
+  const UNITS = { time: "s", energy: "J", temperature: "K", speed: "m/s", eta: "", z: "" };
+  const make = (over: Record<string, unknown> = {}) =>
+    ({
+      model: { id: "physics.kinetic.gas" },
+      metadata,
+      units: UNITS,
+      n: 4,
+      eta: 0.25,
+      events: 100,
+      pair_events: 60,
+      simultaneous_events: 0,
+      equilibrated: true,
+      t_equilibrated: 2,
+      t_end: 10,
+      ke0: 8,
+      ke_end: 8,
+      temperature_measured: 300,
+      pair_collisions_per_disc: 30,
+      z: 1.5,
+      z_se: 0.25,
+      z_virial: 1.4,
+      z_henderson: 1.6,
+      species_results: [
+        { speed_samples: 5, temperature: 301, ks_statistic: 0.5, ks_pvalue: 0.75 },
+        { speed_samples: 6, temperature: 299, ks_statistic: 0.25, ks_pvalue: 0.5 },
+      ],
+      blocks: {
+        t_start: [2, 4.67, 7.33],
+        t_end: [4.67, 7.33, 10],
+        z: [1.25, 1.5, 1.75],
+        temperature: [
+          [300, 301, 302],
+          [298, 299, 300],
+        ],
+      },
+      histograms: [
+        { edges: [0, 10, 20], counts: [3, 7], finite_n: [3.5, 6.5], maxwell_boltzmann: [4, 6] },
+        { edges: [0, 5, 15], counts: [2, 8], finite_n: [2.5, 7.5], maxwell_boltzmann: [3, 7] },
+      ],
+      ...over,
+    }) as unknown as GasResponse;
+  const lines = (csv: string) => csv.split("\r\n");
+
+  it("tables: summary, blocks, then one histogram per species", () => {
+    expect(exportTables(make()).map((t) => t.name)).toEqual([
+      "summary",
+      "blocks",
+      "speeds_species1",
+      "speeds_species2",
+    ]);
+  });
+
+  it("the summary is quantity, value, unit rows including each species' temperature and test", () => {
+    const l = lines(toCsv(exportTables(make())[0]!));
+    expect(l[0]).toBe("quantity,value,unit");
+    expect(l).toContain("discs,4,");
+    expect(l).toContain("z,1.5,");
+    expect(l).toContain("z_standard_error,0.25,");
+    expect(l).toContain("z_virial,1.4,");
+    expect(l).toContain("z_henderson,1.6,");
+    expect(l).toContain("t_end,10,s");
+    expect(l).toContain("ke0,8,J");
+    expect(l).toContain("species1_temperature,301,K");
+    expect(l).toContain("species2_temperature,299,K");
+    expect(l).toContain("species1_ks_pvalue,0.75,");
+    expect(l).toContain("species2_speed_samples,6,");
+  });
+
+  it("the blocks table has the temperature of species k from blocks.temperature[k]", () => {
+    const l = lines(toCsv(exportTables(make())[1]!));
+    expect(l[0]).toBe("t_start [s],t_end [s],z,temperature_species1 [K],temperature_species2 [K]");
+    expect(l[1]).toBe("2,4.67,1.25,300,298");
+    expect(l[3]).toBe("7.33,10,1.75,302,300");
+  });
+
+  it("a histogram table gives each bin's low and high edge (edges[i], edges[i+1])", () => {
+    const l = lines(toCsv(exportTables(make())[3]!));
+    expect(l[0]).toBe(
+      "speed_low [m/s],speed_high [m/s],count,expected_finite_n,expected_maxwell_boltzmann",
+    );
+    expect(l[1]).toBe("0,5,2,2.5,3");
+    expect(l[2]).toBe("5,15,8,7.5,7");
+  });
+
+  it("not equilibrated: the statistics are empty cells, and there is no blocks or histogram table", () => {
+    const r = make({
+      equilibrated: false,
+      t_equilibrated: null,
+      z: null,
+      z_se: null,
+      species_results: [
+        { speed_samples: 0, temperature: null, ks_statistic: null, ks_pvalue: null },
+        { speed_samples: 0, temperature: null, ks_statistic: null, ks_pvalue: null },
+      ],
+      blocks: { t_start: [], t_end: [], z: [], temperature: [[], []] },
+      histograms: [],
+    });
+    const tables = exportTables(r);
+    expect(tables.map((t) => t.name)).toEqual(["summary"]);
+    const l = lines(toCsv(tables[0]!));
+    expect(l).toContain("equilibrated,false,");
+    expect(l).toContain("z,,");
+    expect(l).toContain("species1_temperature,,K");
   });
 });
