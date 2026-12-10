@@ -19,6 +19,13 @@ describe("Solow fields derived from the OpenAPI contract", () => {
     for (const f of ALL_SOLOW_FIELDS) expect(validateField(f, String(f.default))).toBeNull();
   });
 
+  it("accepts only decimal notation, not hex, binary or octal", () => {
+    const f = byName("savings_rate");
+    for (const raw of ["0x10", "0b1", "0o7"]) expect(validateField(f, raw)).toMatch(/decimal/);
+    for (const raw of ["0.25", " 0.25 ", ".25", "2.5e-1", "+0.25"])
+      expect(validateField(f, raw)).toBeNull();
+  });
+
   it("enforces whole numbers only for integer fields", () => {
     expect(validateField(byName("policy_year"), "3.5")).toBe("Must be a whole number");
     expect(validateField(byName("policy_year"), "3")).toBeNull();

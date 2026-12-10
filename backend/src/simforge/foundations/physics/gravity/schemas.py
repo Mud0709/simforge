@@ -14,6 +14,7 @@ from typing import Annotated, Any, Literal, Self
 from pydantic import Field, model_validator
 
 from simforge.core.schemas import Assumption, ModelInfo, RunMetadata, StrictModel, ValidationCheck
+from simforge.foundations.physics.inputs import FoundationsInput
 
 BIG_M = (1e15, 1e32)  # kg
 RADIUS = (1.0, 1e10)  # m, the central body's radius
@@ -28,7 +29,7 @@ def _radius(default: float, what: str) -> Any:
     return Field(default=default, ge=RADIUS[0], le=RADIUS[1], description=f"{what}, in m.")
 
 
-class CircularOrbit(StrictModel):
+class CircularOrbit(FoundationsInput):
     """A small body on a circular orbit round a planet or star (SL and HL)."""
 
     kind: Literal["circular_orbit"] = "circular_orbit"
@@ -67,7 +68,7 @@ class CircularOrbit(StrictModel):
         return self
 
 
-class FieldOnLine(StrictModel):
+class FieldOnLine(FoundationsInput):
     """Two bodies d apart: the resultant field along the line joining them (SL; V is HL)."""
 
     kind: Literal["field_on_line"] = "field_on_line"
@@ -89,7 +90,7 @@ class FieldOnLine(StrictModel):
 Setup = Annotated[CircularOrbit | FieldOnLine, Field(discriminator="kind")]
 
 
-class FoundationsGravityRequest(StrictModel):
+class FoundationsGravityRequest(FoundationsInput):
     setup: Setup = Field(default_factory=CircularOrbit)
     save_experiment: bool = True
 

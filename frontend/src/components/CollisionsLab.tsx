@@ -1,6 +1,6 @@
 "use client";
 
-import { type FormEvent, useEffect, useState } from "react";
+import { type FormEvent, type KeyboardEvent, useEffect, useState } from "react";
 
 import {
   ApiError,
@@ -32,7 +32,7 @@ import { ReferenceRunPanel } from "./ReferenceRunPanel";
 import { STALE_INPUTS_NOTE, Workspace, runStatus } from "./Workspace";
 import { DiscsLab } from "./DiscsLab";
 import { CollisionScene } from "./animation/CollisionScene";
-import { useReferenceRun } from "./useReferenceRun";
+import { setRefParam, useReferenceRun } from "./useReferenceRun";
 import { useReopenedRun } from "./useReopenedRun";
 
 const LINE_MODEL = "physics.collisions.line";
@@ -45,6 +45,10 @@ const INITIAL = toFormValues({});
 
 type BlockRow = Record<BlockKey, string>;
 type View = "line" | "discs";
+const VIEWS = [
+  ["line", "On a line"],
+  ["discs", "Discs in a box"],
+] as const satisfies readonly (readonly [View, string])[];
 type Reopened = { note: string | null; error: string | null };
 
 /** The collisions page: a switch between blocks on a line (4.1) and discs in a box (4.2). */
@@ -56,21 +60,33 @@ export function CollisionsLab() {
     setRun(r);
   });
   const isLine = !run || run.model_id === LINE_MODEL;
+  const choose = (next: View) => {
+    if (next === view) return;
+    // A pinned reference belongs to the other view's model: drop it rather than recompute it
+    // there as an "other model" run.
+    setRefParam(null);
+    setView(next);
+  };
+  // ARIA radio group: one tab stop (the checked radio); arrow keys move and select.
+  const onKeyDown = (e: KeyboardEvent<HTMLDivElement>) => {
+    const step = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 }[e.key];
+    if (step === undefined) return;
+    e.preventDefault();
+    const i = (VIEWS.findIndex(([v]) => v === view) + step + VIEWS.length) % VIEWS.length;
+    choose(VIEWS[i]![0]);
+    e.currentTarget.querySelectorAll<HTMLButtonElement>('[role="radio"]')[i]?.focus();
+  };
   return (
     <>
-      <div className="presets" role="radiogroup" aria-label="View">
-        {(
-          [
-            ["line", "On a line"],
-            ["discs", "Discs in a box"],
-          ] as const
-        ).map(([v, label]) => (
+      <div className="presets" role="radiogroup" aria-label="View" onKeyDown={onKeyDown}>
+        {VIEWS.map(([v, label]) => (
           <button
             key={v}
             type="button"
             role="radio"
             aria-checked={view === v}
-            onClick={() => setView(v)}
+            tabIndex={view === v ? 0 : -1}
+            onClick={() => choose(v)}
           >
             {label}
           </button>

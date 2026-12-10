@@ -24,6 +24,7 @@ infinity.
 
 from __future__ import annotations
 
+import itertools
 import math
 from collections import Counter
 from dataclasses import dataclass
@@ -148,11 +149,30 @@ def numeric_stats(values: list[float]) -> NumericStats:
     if lo == hi:
         edges, counts = [lo, hi], [n]
     else:
-        k = sturges_bins(n)
-        # Bin in scaled units so that hi - lo cannot overflow.
-        counts_arr, edges_y = np.histogram(y, bins=k, range=(float(y[0]), float(y[-1])))
-        edges = [math.ldexp(float(b), e) for b in edges_y]
-        edges[0], edges[-1] = lo, hi
+        k = wanted = sturges_bins(n)
+        # Bin in scaled units so that hi - lo cannot overflow. When the values span only a few
+        # rounding steps (e.g. 1 and 1.0000000000000002, or subnormals), k equal-width edges
+        # cannot all be distinct doubles: NumPy refuses, or edges coincide once unscaled. Fewer
+        # bins are then made; one always works, since lo < hi.
+        while True:
+            try:
+                counts_arr, edges_y = np.histogram(y, bins=k, range=(float(y[0]), float(y[-1])))
+            except ValueError:
+                counts_arr = None
+            if counts_arr is not None:
+                edges = [math.ldexp(float(b), e) for b in edges_y]
+                edges[0], edges[-1] = lo, hi
+                if all(a < b for a, b in itertools.pairwise(edges)):
+                    break
+            if k == 1:  # pragma: no cover - lo < hi makes one bin always valid
+                raise ValueError("no histogram bin fits between the minimum and the maximum")
+            k -= 1
+        if k < wanted:
+            notes.append(
+                f"The values span only a few rounding steps of double precision, so the "
+                f"histogram has {k} bin{'s' if k > 1 else ''} instead of the {wanted} that "
+                "Sturges' rule asks for."
+            )
         counts = [int(c) for c in counts_arr]
     return NumericStats(
         count=n,

@@ -588,3 +588,25 @@ describe("Nk3SchoolsPanel: checks and CSV", () => {
     ).toBeInTheDocument();
   });
 });
+
+describe("Nk3SchoolsPanel: results for earlier inputs are marked, never hidden", () => {
+  it("shows no note after a run, and one after the preset or the horizon changes", async () => {
+    mockApi(response());
+    await open();
+    await pick("monetary.one_off");
+    await run();
+    await sets();
+    expect(screen.queryByTestId("schools-stale")).toBeNull();
+
+    await pick("demand.one_off");
+    expect(screen.getByTestId("schools-stale")).toBeTruthy();
+    await pick("monetary.one_off");
+    expect(screen.queryByTestId("schools-stale")).toBeNull();
+
+    const horizon = screen.getByLabelText(/horizon/i);
+    await userEvent.clear(horizon);
+    await userEvent.type(horizon, "12");
+    expect(screen.getByTestId("schools-stale")).toBeTruthy();
+    expect(await sets()).toBeTruthy(); // the old result stays, marked
+  });
+});

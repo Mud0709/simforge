@@ -15,7 +15,9 @@ slice 3). Combined rules, each refused with a message saying what to change:
 * at most ``model.MAX_CYCLES`` cycles, duration max(w0, w) / 2 pi (measured in slice 2);
   w counts only when the run is driven (F0 > 0), here and in the next rule;
 * max(w0, w, gamma) duration at least ``analytical.MIN_DURATION_RATE_PRODUCT`` (1);
-* not all of x0, v0 and F0 zero (nothing would move).
+* not all of x0, v0 and F0 zero (nothing would move);
+* the scale X, and the steady amplitude A when there is one, at least ``MIN_AMPLITUDE``
+  (1e-50 m), so that no check divides by a square that underflows to 0.
 
 The stiffness guard (explicit methods refused when the stiffness number exceeds 1e4) is the
 model's (``model.run``), as for the other models, since it depends on the method.
@@ -37,6 +39,11 @@ from simforge.physics.projectile.schemas import MAX_DRAG_RATE, MIN_MASS, SolverS
 MIN_NATURAL_ANGULAR_FREQUENCY = 1e-3  # rad/s
 MAX_NATURAL_ANGULAR_FREQUENCY = 1e4  # rad/s
 MAX_DRIVE_RATIO = 100.0  # w <= 100 w0
+# The smallest motion a run accepts. The checks divide by X, k X^2 and A; below ~1e-154 m their
+# squares underflow to 0 in float64 (a 500, found 2026-12-10). A diverged integrator state
+# reaches |x|, |v| ~ 1e100, so E ~ x^2 + (v/w)^2 <= 1e206 m^2 (w >= 1e-3 rad/s); X >= 1e-50 m
+# also keeps E/E_0 <= 1e306, finite in float64 (the 2.4 methods study's reason, shared here).
+MIN_AMPLITUDE = 1e-50  # m
 
 
 class OscillatorParameters(StrictModel):
@@ -109,6 +116,20 @@ class OscillatorParameters(StrictModel):
                 f"the run is too short: max(w0, w, gamma) duration = {product:.3g}, below "
                 f"{analytical.MIN_DURATION_RATE_PRODUCT:g} (the exact solution's rounding "
                 "would dominate such a short motion); lengthen duration"
+            )
+        x_scale = analytical.scale(inputs, self.duration)
+        if x_scale < MIN_AMPLITUDE:
+            raise ValueError(
+                f"the motion is too small: its scale X = {x_scale:.3g} m is below "
+                f"{MIN_AMPLITUDE:g} m (the checks would divide by a number that rounds to 0); "
+                "raise initial_displacement, initial_velocity or drive_amplitude"
+            )
+        steady = analytical.steady_state(inputs)
+        if steady is not None and steady.amplitude < MIN_AMPLITUDE:
+            raise ValueError(
+                f"the drive is too weak: the steady amplitude A = {steady.amplitude:.3g} m is "
+                f"below {MIN_AMPLITUDE:g} m (the checks would divide by a number that rounds to "
+                "0); raise drive_amplitude, or set it to 0 for an undriven run"
             )
         return self
 

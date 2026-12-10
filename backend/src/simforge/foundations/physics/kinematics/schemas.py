@@ -13,9 +13,10 @@ from typing import Annotated, Any, Literal, Self
 from pydantic import Field, model_validator
 
 from simforge.core.schemas import Assumption, ModelInfo, RunMetadata, StrictModel, ValidationCheck
+from simforge.foundations.physics.inputs import FoundationsInput
 
 
-class LineMotion(StrictModel):
+class LineMotion(FoundationsInput):
     """Motion on a line with constant acceleration: the s-t, v-t and a-t graphs."""
 
     kind: Literal["line"] = "line"
@@ -24,7 +25,13 @@ class LineMotion(StrictModel):
     duration: float = Field(default=5.0, ge=0.1, le=100.0, description="Time shown T, in s.")
 
 
-class ProjectileMotion(StrictModel):
+# Below this, a launch from the ground lasts ~1e-110 s for angles near 1e-108 degrees and the
+# main lab's flight-time root finder failed to converge (a 500, found 2026-12-10). No classroom
+# launch is under a thousandth of a degree.
+MIN_ANGLE_DEG = 1e-3
+
+
+class ProjectileMotion(FoundationsInput):
     """A projectile without fluid resistance (quantitative), with an optional drag comparison."""
 
     kind: Literal["projectile"] = "projectile"
@@ -47,6 +54,11 @@ class ProjectileMotion(StrictModel):
 
     @model_validator(mode="after")
     def _must_fly(self) -> Self:
+        if 0 < self.angle_deg < MIN_ANGLE_DEG:
+            raise ValueError(
+                f"angle_deg = {self.angle_deg:.3g} is too small to compute with: use 0 (a "
+                f"horizontal launch) or at least {MIN_ANGLE_DEG:g} degrees"
+            )
         if self.height == 0 and self.angle_deg == 0:
             raise ValueError(
                 "launched horizontally from the ground it never leaves it: raise "
@@ -58,7 +70,7 @@ class ProjectileMotion(StrictModel):
 Setup = Annotated[LineMotion | ProjectileMotion, Field(discriminator="kind")]
 
 
-class FoundationsKinematicsRequest(StrictModel):
+class FoundationsKinematicsRequest(FoundationsInput):
     setup: Setup = Field(default_factory=LineMotion)
     save_experiment: bool = True
 

@@ -8,6 +8,7 @@ import {
   DATA_PRESETS,
   TRANSFORM_FIELDS,
   formatValues,
+  decimalCommaWarning,
   parseValues,
   toDescriptiveRequest,
 } from "@/lib/foundations/quant/descriptive";
@@ -112,6 +113,11 @@ export function DescriptiveLab() {
           }}
         />
         <p className="note">{parsed.values.length} values read.</p>
+        {decimalCommaWarning(text) && (
+          <p className="note" role="status" data-testid="decimal-comma">
+            {decimalCommaWarning(text)}
+          </p>
+        )}
         {touched && parsed.error && (
           <p className="field-error" role="alert">
             {parsed.error}

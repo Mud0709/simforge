@@ -101,7 +101,9 @@ arithmetic could overflow or underflow (before the limits, `m = 1e-305, b = 1e6`
 division by zero). The test runs every corner of the allowed space through the API: each one
 either runs (finite, and agreeing with the exact solution to rel 1e-5 wherever the motion is
 much larger than the solver's 1e-10 m absolute tolerance) or is refused with a 422 that
-explains why. None returns a 500.
+explains why. None returns a 500. Since 2026-12-10 the simulator and the integrator study also
+refuse a launch whose drag-free flight lasts under 1 µs, the quadratic-drag rule (a bug hunt
+found 1e-120° from the ground giving a 500; 1e-10° from the ground, 7e-11 s, is now refused too).
 
 API tests (`backend/tests/api/`) check input validation, including `NaN` and `±Infinity`,
 which Python's JSON parser accepts. They also check that errors are reported in valid JSON,
@@ -1296,6 +1298,12 @@ slice 4 the page `/physics/oscillator`.
   1e-3: 23 567 evaluations; DOP853 at the loosest pair: 13 193)
   (`tests/physics/test_oscillator_overflow.py`). An analytic Jacobian would remove the cause;
   not done, as it changes Radau's numerics that slice 2's thresholds were measured with.
+- **Smallest motion (2026-12-10).** The checks divide by the scale X, by k X² and by the
+  steady amplitude A; below ~1e-154 m their squares underflow to 0 and a run gave a 500 (found
+  by a fuzz test, e.g. x₀ = 1e-170 m). The request now refuses X < 1e-50 m, and A < 1e-50 m when
+  there is a steady state, the floor the 2.4 methods study already used (shared constant
+  `schemas.MIN_AMPLITUDE`). Tested in `test_oscillator_limits.py` with the failing inputs and
+  x₀ = 1e-49 m accepted with every check passing.
 - **Tested** (`tests/api/test_oscillator_api.py`, `test_oscillator_limits.py`,
   `tests/physics/test_oscillator_run_cost.py`, the appended registry case and golden run):
   the response against textbook formulas for the three presets, overdamped and critical
@@ -1531,7 +1539,9 @@ detuning in `fractions`).
 (exact, in rationals; D6: above it no sweep fits the 500-cycle limit at any allowed ε_s); no
 initial state, duration, series or budget field. **Model, before any solve:** Radau (naming
 DOP853 and RK45), ζ ≥ 1, and a grid point over 500 cycles (naming the worst ω). **After each
-run:** the budget, naming the evaluations and "fewer frequencies". Tested in
+run:** the budget, naming the evaluations and "fewer frequencies". **Amplitude floor
+(2026-12-10):** A ≥ 1e-50 m at both ends of the range (A(ω) has at most one peak, so its
+minimum is at an end); a tiny F₀ had given a 500 in the settle time. Tested in
 `tests/api/test_resonance_sweep_limits.py` (each refusal worked by hand, with a fixture failing
 any solve before a pre-solve refusal) and `tests/api/test_resonance_sweep_api.py` (contract,
 R1/R2 written out, saved run replays "identical", stored inputs rebuild the request).
@@ -2054,9 +2064,25 @@ box, `POST /api/v1/physics/kinetic/gas/simulate`, the page `/physics/gas`. Code:
   check reports it honestly as a Fail; the sample spacing is an open decision.
 - The mixture's temperatures, 297.6 K and 302.4 K, agree within G6's 3 standard errors (ratio
   0.48).
-- The worst valid request (N = 200, η′ = 0.3, 30,000 events, the work limit 6,000,000) takes
-  **11.1 s** through the API with a **0.87 MB** response: just over the plan's 10 s target on
-  this machine (the presets sit at the same work limit; kept, and listed for the author).
+- **Work model (2026-12-10).** The first limit charged max_events × N (6,000,000), which ignored
+  a fixed cost per event and the extra rescheduling after pair collisions: the presets took
+  12-14 s and N = 200 at η′ = 0.4 with mass ratio 100 about 14 s, against the 11.1 s first
+  recorded. Ten timed runs (N = 40 to 200, η′ = 0.001 to 0.4, 4-core cloud x86_64, CPython 3.12)
+  fit `time ≈ max_events × (20 + N (1 + q)) µs` within about 15 %, where q, the share of pair
+  events, was 0.37 at η′ = 0.0011 and 0.89 at 0.4 (N = 200). Before a run q is estimated as
+  r/(1 + r), r = 1.3 √(N η′) (pair rate over wall rate grows with the discs across the box;
+  measured r/√(Nη′) was 0.9-1.25 in square boxes, so the estimate errs towards cost; an
+  elongated box, with more wall hits, is expected to be over-charged too, not measured). `WORK_LIMIT_GAS` = 12,900,000 is the costliest
+  preset (he_ar_mixture, 12,886,191) rounded up, so no request costs more than a preset; the
+  presets and their results are unchanged. Observed: the worst valid request (N = 200,
+  η′ = 0.4, 31,915 events) took 14.8 s through the API with a 0.88 MB response, above the
+  plan's 10 s target; the target was set aside so that the presets keep their length (a
+  decision of 2026-12-10). `tests/physics/test_gas_model.py` and `tests/api/test_gas_limits.py`
+  check the formula transcribed independently, the one-event-over refusal and its message,
+  and that every preset fits with the costliest within 1 % of the limit; that the formula
+  predicts time is checked only by the worst-request timing test. Requests the old limit
+  admitted are now refused where the model predicts more time than a preset: N = 5-12 at
+  500,000 events, and the default 40 discs at 150,000 events above η′ ≈ 0.1.
 - "Not equilibrated" is reachable over HTTP with a thin box (200 discs in 6.5 µm × 3.76 nm,
   10,000 events: about 2 pair collisions per disc); a square box at η′ = 0.001 still equilibrates.
 
@@ -2306,6 +2332,14 @@ identities** for constant acceleration, not claims about real motion (`IB_FOUNDA
   ratios are KIN-SUVAT 0.097, KIN-AREA 0.0002, KIN-GRADIENT 0.011, PROJ-ENGINE 0.19, PROJ-LANDING
   0.015 and PROJ-SUVAT 0.068. The test holds them at or below 0.5. Off the grid, a review's sweep
   of 20 000 random setups reached PROJ-ENGINE 0.35 (90°, tiny heights), still passing.
+- **Subnormal inputs refused (2026-12-10),** in every Foundations physics request: a fuzz
+  test found u = 5e-324 m/s failing KIN-AREA and KIN-GRADIENT, 5e-324° a 500, and the same for
+  the collisions checks FC-MOMENTUM, FC-THIRD-LAW, FC-ENGINE and FC-PULSE (relative scales
+  underflowed to 0). A float with 0 < |x| < 2.2e-308 is now a 422 naming the field; 0 and 1e-300
+  still run with every check passing (`tests/api/test_foundations_physics_subnormals.py`, which
+  covers kinematics and collisions; gravity and SHM bounds already excluded such values). A
+  projectile launched at 0 < θ < 0.001° is refused too: 1e-120° to 1e-138° from the ground
+  failed the checks or gave a 500 (a flight shorter than the arithmetic can resolve).
 
 ### Limitations
 - Constant acceleration only; the drag path is linear drag (the main lab's Stokes model), drawn
@@ -3020,7 +3054,7 @@ cumulative sums add `γ_H Σ|y_j|`; SR uses the first-order quotient bound (High
 | HTTP 422 for every refusal above and unstable sets (3.3's message); one ulp inside the boundary accepted; body cap | `test_nk3_irf_limits.py` | Contract |
 | The response at the defaults matches the references; saved run rebuilds and replays "identical"; the response echoes `persistence` as sent (null when omitted); every summary field has one finite rule, lags exact; a changed lag is "differs"; a bad stored summary is a verdict; `economy.nk3` unchanged; info and library endpoints | `test_nk3_irf_api.py`, `test_registry.py` | Contract |
 | Golden digest of one run (pinned per version) | `test_golden_digests.py` with `golden_runs.json` | Regression |
-| The panel: presets from the library grouped by kind, persistence only for persistent presets, client-side bounds, the request body, the 422 alert, four charts against the zero baseline, the metrics table, the asymptotic label, SR "1/κ = …, proved for this preset" only where D5 applies, the fiscal note, checks, equations, CSV; a stored IRF run reopened from `?run=` into the form and the panel | `Nk3ImpulsePanel.test.tsx`, `Nk3Lab.test.tsx`, `tables.test.ts` | Component tests with a mocked server |
+| The panel: presets from the library grouped by kind, persistence only for persistent presets, client-side bounds, the request body, the 422 alert, four charts against the zero baseline, the metrics table, the asymptotic label, SR "1/κ = …, proved for this preset" only where D5 applies, the fiscal note, checks, equations, CSV; a stored IRF run reopened from `?run=` into the form and the panel; a result marked "for earlier inputs" once the preset, persistence, horizon or the NK form's parameters change (2026-12-10) | `Nk3ImpulsePanel.test.tsx`, `Nk3Lab.test.tsx`, `tables.test.ts` | Component tests with a mocked server |
 | In the browser against the real API: the picker, SR = 2 for two monetary presets (one-off and persistent), the lag-0 and lag-1 values, a `null` SR for permanent demand, the CSV; stored fields equal the comparison's | `e2e/nk3-irf.spec.ts`, `e2e/stored-fields.spec.ts` | End to end |
 
 On 2026-11-29 the focused backend run gave `test_nk3_irf.py` 642, `test_nk3_irf_schemas.py` 91,
@@ -3111,7 +3145,7 @@ bound there, but the trough lag may differ on another CPU, and replay then says 
 | Schema and HTTP: strict types, unknown fields and presets, non-finite and out-of-range persistence and horizon, the per-preset caps, persistence on a non-persistent preset (422), an over-size body (413), values at the bounds accepted | `test_nk3_schools_schemas.py`, `test_nk3_schools_limits.py` | Contract |
 | The response: framing note and texts, sets endpoint, a saved run rebuilds and replays "identical", every flattened summary field matches exactly one prefixed rule | `test_nk3_schools_api.py`, `test_registry.py` | Contract |
 | Golden digest (and `economy.nk3`, `impulse_responses` digests unchanged) | `test_golden_digests.py` | Regression |
-| The panel: framing note first, three equal-weight lines per chart, the sets and metrics tables with "(proved)"/"(measured)" SR labels, reopening, CSV with all three sets; stored fields equal the comparison's | `Nk3SchoolsPanel.test.tsx`, `Nk3Lab.test.tsx`, `tables.test.ts`, `e2e/nk3-schools.spec.ts`, `e2e/stored-fields.spec.ts` | Component and end to end |
+| The panel: framing note first, three equal-weight lines per chart, the sets and metrics tables with "(proved)"/"(measured)" SR labels, reopening, CSV with all three sets; stored fields equal the comparison's; a result marked "for earlier inputs" once the preset, persistence or horizon change (2026-12-10) | `Nk3SchoolsPanel.test.tsx`, `Nk3Lab.test.tsx`, `tables.test.ts`, `e2e/nk3-schools.spec.ts`, `e2e/stored-fields.spec.ts` | Component and end to end |
 
 On 2026-12-02 the focused backend run gave `test_nk3_schools.py` 174, `test_nk3_schools_schemas.py`
 117, `test_nk3_schools_api.py` 38 and `test_nk3_schools_limits.py` 85 passed, 0 failed. A planted
@@ -3364,7 +3398,8 @@ not that real markets behave this way (`docs/IB_FOUNDATIONS.md`, "Model identiti
   or a demand intercept below 0.001 (both keep every price and income a normal float, so a
   percentage change never rounds to nothing; found by the step review as a 500 on subnormal
   inputs), non-finite numbers, no positive equilibrium before or after the shifts, an examined
-  price ≤ 0 or above the choke price.
+  price ≤ 0 or above the choke price (the examined price P* + gap; until 2026-12-10 the gap
+  alone was compared with the choke price, so a gap of 19 at the defaults, P = 29 > 26, ran).
   Undefined elasticities (a price at or beyond the choke price, or below supply's start) are
   returned as null with a reason, not refused.
 
@@ -3419,6 +3454,11 @@ rounding, not exact.
 - **Interpolation between extremes.** `a + g(b − a)` overflows for `a = −max, b = max`; the
   quantile uses `(1 − g)a + gb` and clamps to `[a, b]`, which only removes a rounding step,
   because the exact value lies in that interval. The mean is clamped to `[min, max]` likewise.
+- **A range of a few rounding steps** (2026-12-10). For values such as 1 and 1.0000000000000002
+  (one step of 2⁻⁵² apart), Sturges' k equal-width edges cannot all be distinct doubles: NumPy
+  refused, which gave a 500. The histogram now uses the largest k′ ≤ k whose edges are strictly
+  increasing (k′ = 1 always works when min < max) and adds a note. Tested on one, four and
+  subnormal steps (`test_statistics.py`) and through HTTP (`test_quant_api.py`).
 
 ### What is tested (`backend/tests/quant/`, `tests/api/test_quant_api.py`; 226 tests)
 | Check | Kind |
@@ -3426,6 +3466,7 @@ rounding, not exact.
 | Mean and SD against `statistics.fmean` / `statistics.stdev` (exact rational arithmetic), quartiles against `statistics.quantiles(method="inclusive")` (type 7), on 20 seeded random samples over 12 orders of magnitude; quantiles against `numpy.quantile(method="linear")` for n = 1-11 | Independent reference |
 | Hand-worked examples: `2,4,4,4,5,5,7,9`; `1..7` shows type 7 (Q1 = 2.5) differs from the "median of each half" rule (Q1 = 2); histogram edges and counts for 0..10 | Hand-derived |
 | Both bundled samples, every count and statistic derived by hand from the CSV text | Hand-derived (known answers) |
+| An upload with a bundled sample's exact bytes is reported as that sample and replays "identical" without the file; a sample run replayed with its file supplied is "identical" (2026-12-10) | Replay contract |
 | Extremes: `[1e308]*3`, `[max, max]`, `[−1.7e308, 1.7e308]` (SD `null`), subnormal values, all zeros, one value, constant columns of non-binary values (SD exactly 0) | Overflow and edge cases |
 | 39 cell classifications (numbers, leading zeros, non-finite, ISO and impossible dates, ambiguous dates, Arabic-Indic digits, `1_000`, `inf`, case-sensitive markers) and 9 column inferences | Type rules |
 | Overrides: numeric on a mixed column (invalid counted with row numbers), date on a numeric column (no statistics), categorical (all valid); missing + invalid + valid = rows | Override rules |
@@ -3509,8 +3550,10 @@ Track A module (Maths AA 4.2-4.3, conventions from secondary sources, see
   module; a corrupted mean is caught by QD-C1 and QD-C5; every boundary refused (n < 2, n > 1000,
   |x| > 10¹², nonzero |x|, |a| or |b| below 10⁻¹⁰⁰, |a| > 1000, |b| > 10¹², NaN, ∞); the largest allowed inputs pass every check.
 - **API:** a recorded run and a 422 in the same file; the registry and golden-digest case.
-- **Frontend:** 8 unit tests (`DescriptiveLab.test.tsx`), 2 end-to-end tests
-  (`e2e/foundations-quant.spec.ts`) and a stored-fields case.
+- **Frontend:** 10 unit tests (`DescriptiveLab.test.tsx`), 2 end-to-end tests
+  (`e2e/foundations-quant.spec.ts`) and a stored-fields case. Commas always separate values,
+  so "1,5 2,5" is four values; since 2026-12-10 the page warns when a comma sits between digits
+  while spaces or semicolons also separate values (decimal commas, likely meant as 1.5 and 2.5).
 - **Observed** (cloud machine, 2026-12-05): 1,000 values spanning 10⁻¹⁰⁰ to 10¹² take about 0.05 s
   (exact fractions with large denominators); 1,000 two-decimal values take 0.02 s.
 

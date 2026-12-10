@@ -7,6 +7,7 @@ worked out by hand.
 
 from __future__ import annotations
 
+import itertools
 import math
 import random
 import statistics
@@ -150,6 +151,28 @@ def test_histogram_bins_and_edges() -> None:
     # [0,2) [2,4) [4,6) [6,8) [8,10]: interior edges go to the right; max is in the last bin.
     assert s.bin_counts == [2, 2, 2, 2, 4]
     assert sum(s.bin_counts) == s.count
+
+
+@pytest.mark.parametrize(
+    "values",
+    [
+        [1.0, 1.0000000000000002, 1.0],  # one rounding step apart (2^-52): a 500 before
+        [1.0, math.nextafter(1.0, 2.0), 1.0, 1.0, 1.0, 1.0, 1.0, 1.0],
+        [0.0, 5e-324, 0.0, 0.0],  # the smallest subnormal step
+        [1.0, 1.0 + 4 * 2.0**-52] * 20,  # four steps: some, not all, of Sturges' bins fit
+    ],
+)
+def test_a_range_of_a_few_rounding_steps_gets_fewer_bins_not_an_error(
+    values: list[float],
+) -> None:
+    s = numeric_stats(values)
+    edges = s.bin_edges
+    assert edges[0] == min(values)
+    assert edges[-1] == max(values)
+    assert all(a < b for a, b in itertools.pairwise(edges))  # distinct, increasing
+    assert len(s.bin_counts) == len(edges) - 1 < sturges_bins(len(values))
+    assert sum(s.bin_counts) == len(values)
+    assert any("rounding steps" in note for note in s.notes)
 
 
 def test_dates_are_shown_as_written_and_distinct_means_distinct_moments() -> None:

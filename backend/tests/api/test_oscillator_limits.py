@@ -251,6 +251,36 @@ def test_nothing_moving_is_refused(client: TestClient) -> None:
     assert "nothing moves" in text.lower()
 
 
+# A tiny motion: the checks divide by X, k X^2 and the steady amplitude A, whose squares underflow
+# to 0 below ~1e-154 m. These inputs gave a 500 before the floor (2026-12-10).
+@pytest.mark.parametrize(
+    ("params", "needle"),
+    [
+        # X = |x0| = 1e-170 m (no velocity, no drive).
+        ({"initial_displacement": 1e-170}, "scale x"),
+        # X = |v0| / w0 = 1e-300 / 5 m (defaults m = 1 kg, k = 25 N/m, w0 = 5 rad/s).
+        ({"initial_displacement": 0.0, "initial_velocity": 1e-300}, "scale x"),
+        # From rest, F0 = 1e-200 N: X ~ F0/k and A ~ F0/k, both ~1e-201 m.
+        ({"initial_displacement": 0.0, "drive_amplitude": 1e-200}, "scale x"),
+        # x0 = 0.1 m keeps X large, but A = F0 / (m (2 gamma w)) at w = w0 = 5 rad/s and
+        # gamma = 0.25 1/s is 5e-324 / 2.5, which rounds to 0.
+        ({"drive_amplitude": 5e-324}, "steady amplitude"),
+    ],
+)
+def test_a_motion_too_small_to_check_is_refused(
+    client: TestClient, params: dict[str, float], needle: str
+) -> None:
+    text = refused(client, params).lower()
+    assert "1e-50" in text
+    assert needle in text
+
+
+def test_a_small_motion_just_above_the_floor_is_accepted(client: TestClient) -> None:
+    # X = 1e-49 m, ten times the floor, undriven: a normal run with every check passing.
+    body = accepted(client, {"initial_displacement": 1e-49})
+    assert all(c["passed"] is not False for c in body["checks"]), body["checks"]
+
+
 def test_stiffness_rule_at_its_boundary(client: TestClient) -> None:
     # m = 1, k = 25, b = 1000: gamma = 500, beta = sqrt(500^2 - 25), fastest decay rate
     # gamma + beta. The stiffness number (gamma + beta) T may reach 1e4 for explicit methods.

@@ -7,6 +7,7 @@ Units are part of the contract: every field name and description states its SI u
 
 from __future__ import annotations
 
+import math
 from typing import Literal, Self
 
 from pydantic import Field, model_validator
@@ -19,6 +20,11 @@ from simforge.core.schemas import Assumption, ModelInfo, RunMetadata, StrictMode
 MIN_MASS = 1e-6  # kg
 MIN_SPEED = 1e-3  # m/s
 MAX_DRAG_RATE = 1e4  # k = b/m in s^-1: drag acts over at least 0.1 ms
+# A flight must last at least this long without drag (shared with quadratic drag): SciPy
+# locates the landing only to about 1e-15 s, and a launch at a vanishing angle from the
+# ground otherwise crashed the run. With k <= 1e4 s^-1, drag changes so short a flight by
+# under 1%, so the drag-free time is a fair measure of it.
+MIN_FLIGHT_TIME = 1e-6  # s
 
 
 class ProjectileParameters(StrictModel):
@@ -61,6 +67,15 @@ class ProjectileParameters(StrictModel):
             raise ValueError(
                 "launch_angle_deg = 0 with launch_height = 0 gives zero flight time; "
                 "raise the angle or the launch height"
+            )
+        g, h = self.gravity, self.launch_height
+        vy0 = self.initial_speed * math.sin(math.radians(self.launch_angle_deg))
+        t = (vy0 + math.sqrt(vy0 * vy0 + 2 * g * h)) / g
+        if t < MIN_FLIGHT_TIME:
+            raise ValueError(
+                f"the flight would last {t:.3g} s without drag, under one microsecond "
+                f"({MIN_FLIGHT_TIME:g} s): too short to resolve, since the solver locates the "
+                "landing only to about 1e-15 s; raise the angle, the speed or the launch height"
             )
 
 

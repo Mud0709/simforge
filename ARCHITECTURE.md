@@ -201,7 +201,10 @@ the backend address out of client bundles. CORS is still configurable for direct
 ### 7. Charts: Plotly, loaded lazily
 Plotly gives zoom, pan, hover and export for free, which suits exploratory science. It needs
 `window`, so `PlotlyChart` imports it inside an effect. The wrapper is about 50 lines
-instead of a dependency on `react-plotly.js`.
+instead of a dependency on `react-plotly.js`. It also says what a chart cannot show: a note
+under a log axis counts the values of 0 or below that are left out, and a failed load of the
+library is an alert, not an empty box (2026-12-10). An unexpected error while drawing a page
+reaches the app's error boundary (`app/error.tsx`) instead of blanking the page.
 
 ### 8. Tooling
 | Concern | Backend | Frontend |
@@ -255,7 +258,9 @@ The workspace also owns three behaviours every page needs, so no lab can forget 
 - **Out-of-date results.** Each page remembers the inputs its result was computed from (one
   string of all the form's values). When the form no longer matches, the page passes a
   `staleNote` and the workspace marks Visualisation, Results and Validation. Old results stay
-  visible, labelled, rather than disappearing or passing as current.
+  visible, labelled, rather than disappearing or passing as current. Panels outside the
+  workspace regions (the NK3 impulse, schools, Monte Carlo and sensitivity panels) keep the
+  same rule with their own note.
 - **One short live status line.** Screen readers hear "Running…" and "Run complete. Showing run
   …", not every chart and table (the regions themselves are not live).
 
@@ -298,7 +303,13 @@ to the experiment log is opt-in and stores only the hash, size, options and coun
 file name or column names (overrides refer to column positions). The options do include the
 missing-value markers the user typed; a marker is, by definition, text that occurs in the
 data, so markers should be generic tokens (`NA`, `-999`), not personal values. Replay (roadmap 1.4)
-will ask for the file again and check the hash. Because there is no authentication, the
+will ask for the file again and check the hash. Because identity is the bytes, an upload whose
+bytes equal a bundled sample is reported as that sample (`source: "sample"`, its `sample_id`),
+whichever way it arrived, so it replays without the file and with an identical verdict
+(2026-12-10; before, the provenance label alone made such a replay "differs"). The model stays
+v1.0.0: no output changes for any other input, and a version bump would refuse every stored
+profile's replay (409). The one exception to "outputs change only with a version bump": such
+an upload saved before the change still replays "differs", on `source` and `sample_id` alone. Because there is no authentication, the
 experiment log is visible to anyone using the deployment; no stronger isolation is claimed.
 
 Parsing uses the standard `csv` module and statistics use NumPy; pandas is not needed yet
@@ -335,7 +346,11 @@ lab page fills its form from the stored inputs without running anything. A run c
 **name** and a **note** (schema v3, migrated like v2: backup, one transaction). They are
 labels, not part of the scientific record: `PATCH` can change only them, and the page shows
 them as plain text. With no authentication, anyone using the deployment can edit labels;
-deletion stays deferred because it could destroy records.
+deletion stays deferred because it could destroy records. A row that no longer parses as a
+record (only possible if the database is edited outside SimForge: a non-object `inputs`, a
+non-finite number, bad JSON) raises `UnreadableRecordError`: the list shows it as a placeholder
+(its identity columns, no data, a note saying it cannot be read) so pages keep their size, and
+the run's own endpoints answer 422 naming it, never a 500 (2026-12-10).
 
 ### 17. Comparison and export (roadmap 1.6)
 A lab page can pin a run as its **reference run**: the charts draw the reference's curves
@@ -847,8 +862,10 @@ Plan and decisions D1-D8: `docs/plans/ROADMAP_4_5_PLAN.md`; model `physics.kinet
 - **Scale-free simultaneity window:** 4.2's τ = 4ε·max(t, 1 s) never drops below about 10⁻¹⁵ s,
   harmless for metre-sized discs but too coarse for argon-sized ones (about 10⁻¹³ s between events); the gas uses the box crossing time
   instead, and a test runs the same start scaled by 10⁻⁸ in length.
-- **N ≤ 200, no cell lists** (fork 2): the work max_events × N is charged to the `WorkBudget`
-  before the run (`WORK_LIMIT_GAS` = 6,000,000; the worst request takes about 11 s here).
+- **N ≤ 200, no cell lists** (fork 2): the work max_events × (20 + N (1 + q̂)), with q̂ the
+  estimated share of pair events from the packing, is charged to the `WorkBudget` before the
+  run (`WORK_LIMIT_GAS` = 12,900,000, the costliest preset's work; measured model and the worst
+  request, about 15 s, in `SCIENTIFIC_VALIDATION.md`; changed 2026-12-10).
 - **SI units and up to two species of one radius** (forks 3, 4), so the one-component virial and
   Henderson references apply to the mixture too.
 - **Statistics as model output, each with its error rate:** block averages (20 blocks) for error
@@ -887,6 +904,10 @@ registry, the experiment log, replay and the 1.6 wiring.
 - **P1 kinematics and motion graphs:** one model, `setup` told apart by `kind` (`line`,
   `projectile`); suvat closed forms in a pure core, the projectile cross-checked against the main
   lab's exact solution at b = 0, which with b > 0 also draws the optional drag path.
+- **No subnormal inputs** (2026-12-10): every Foundations physics request model derives from
+  `foundations/physics/inputs.py::FoundationsInput`, which refuses a float with
+  0 < |x| < 2.2e-308 (422 naming the field; 0 stays valid). The checks' relative scales
+  underflowed to 0 on such inputs and gave false Fails or a 500.
 
 ## API endpoints
 

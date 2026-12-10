@@ -124,3 +124,25 @@ def test_sweep_ignores_the_launch_angle_so_zero_is_allowed(client: TestClient) -
     # The simulator and the study do use the angle: from the ground, 0 degrees cannot fly.
     assert "zero flight time" in post(client, SIM, flat).text
     assert "zero flight time" in post(client, STUDY, flat).text
+
+
+@pytest.mark.parametrize("angle", [1e-150, 1e-138, 1e-120, 1e-10])
+@pytest.mark.parametrize("url", [SIM, STUDY])
+def test_a_flight_under_a_microsecond_is_refused(
+    client: TestClient, url: str, angle: float
+) -> None:
+    # From the ground, the drag-free flight time is 2 v0 sin(theta) / g. At v0 = 20 m/s and
+    # g = 9.80665 m/s^2 that is about 7.1e-11 s at 1e-10 degrees, far under 1e-6 s; the
+    # smaller angles used to crash the solver with a 500.
+    r = post(client, url, {"launch_angle_deg": angle, "launch_height": 0.0})
+    assert r.status_code == 422, r.text[:200]
+    assert "under one microsecond" in r.text
+
+
+def test_a_flight_just_over_a_microsecond_runs(client: TestClient) -> None:
+    # In vacuum, 2 v0 sin(theta) / g = 2e-6 s at v0 = 20 m/s, g = 9.80665 m/s^2.
+    angle = math.degrees(math.asin(2e-6 * 9.80665 / (2 * 20.0)))
+    params = {"launch_angle_deg": angle, "launch_height": 0.0, "drag_coefficient": 0.0}
+    r = post(client, SIM, params)
+    assert r.status_code == 200, r.text[:200]
+    assert r.json()["analytical"]["flight_time"] == rel_approx(2e-6, rel=1e-9)

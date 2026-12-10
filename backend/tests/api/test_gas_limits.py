@@ -33,6 +33,7 @@ from fastapi.testclient import TestClient
 
 from simforge.physics.kinetic import gas_model
 from simforge.physics.kinetic.gas_model import WORK_LIMIT_GAS
+from simforge.physics.kinetic.gas_schemas import GasRequest
 from simforge.quant.profiling.limits import MAX_REQUEST_BYTES
 from tests.api.test_multiplier_limits import message, numbers_in
 
@@ -68,6 +69,24 @@ def valid(
         "max_events": 10_000,
         **changes,
     }
+
+
+def per_event(n: int, eta: float) -> float:
+    """The work model written out (gas_model's comment): 20 + N (1 + q), q = r/(1 + r),
+    r = 1.3 sqrt(N eta')."""
+    r = 1.3 * math.sqrt(n * eta)
+    return 20 + n * (1 + r / (1 + r))
+
+
+def eta_of(body: dict[str, Any]) -> float:
+    n = sum(s["count"] for s in body["species"])
+    rad = body["radius"]
+    return n * math.pi * rad**2 / ((body["box_width"] - 2 * rad) * (body["box_height"] - 2 * rad))
+
+
+def cost_of(body: dict[str, Any]) -> int:
+    n = sum(s["count"] for s in body["species"])
+    return math.ceil(body["max_events"] * per_event(n, eta_of(body)))
 
 
 def box_for(n: int, eta: float, radius: float = R) -> float:
@@ -307,10 +326,9 @@ def budget_probe(client: TestClient, monkeypatch: pytest.MonkeyPatch) -> Any:
     def probe(body: dict[str, Any]) -> None:
         r = client.post(URL, json={"save_experiment": False, **body})
         assert r.status_code == 422, r.text
-        n = sum(s["count"] for s in body["species"])
         msg = message(r)
         assert "work" in msg.lower(), msg  # the budget's message, not a validation one
-        assert names_number(msg, body["max_events"] * n), msg
+        assert names_number(msg, cost_of({"max_events": 10_000, **body}), rel=1e-9), msg
 
     return probe
 
@@ -436,10 +454,14 @@ def no_work(monkeypatch: pytest.MonkeyPatch) -> None:
 def test_the_real_limit_refuses_an_over_limit_request_quickly_with_no_work_done(
     client: TestClient, no_work: None
 ) -> None:
-    # The largest N with the largest event count: 500,000 x n above the limit.
-    n = WORK_LIMIT_GAS // 500_000 + 1
+    # The smallest N that 500,000 events take over the limit.
+    n = next(
+        k
+        for k in range(2, 201)
+        if cost_of(valid(counts=(k,), max_events=500_000, box=50.0)) > WORK_LIMIT_GAS
+    )
     body = valid(counts=(n,), max_events=500_000, box=50.0)
-    cost = 500_000 * n
+    cost = cost_of(body)
     assert cost > WORK_LIMIT_GAS
     start = time.perf_counter()
     r = refused(client, body)
@@ -451,32 +473,42 @@ def test_the_real_limit_refuses_an_over_limit_request_quickly_with_no_work_done(
     assert seconds < 5.0, seconds  # a refusal, not a run: generous for a slow runner
 
 
-def test_the_work_is_events_times_discs_one_unit_over_is_refused(
+def test_one_event_over_the_limit_is_refused_and_the_message_says_how_many_fit(
     client: TestClient, no_work: None
 ) -> None:
-    # N = 200: the cost passes the limit with max_events = limit // 200 + 1.
-    events = WORK_LIMIT_GAS // 200 + 1
-    assert 10_000 <= events <= 500_000
-    r = refused(client, valid(counts=(200,), max_events=events, box=50.0))
-    assert names_number(message(r), events * 200), message(r)
+    # N = 200 in a 50 R box: the cost passes the limit one event above floor(limit / per event).
+    fit = math.floor(WORK_LIMIT_GAS / per_event(200, eta_of(valid(counts=(200,), box=50.0))))
+    assert 10_000 <= fit < 500_000
+    body = valid(counts=(200,), max_events=fit + 1, box=50.0)
+    msg = message(refused(client, body))
+    assert names_number(msg, cost_of(body), rel=1e-9), msg
+    assert names_number(msg, fit), msg  # the largest max_events that fits
+
+
+def test_the_largest_event_count_that_fits_is_within_the_budget() -> None:
+    base = valid(counts=(200,), box=50.0)
+    fit = math.floor(WORK_LIMIT_GAS / per_event(200, eta_of(base)))
+    request = GasRequest.model_validate({**base, "max_events": fit})
+    assert gas_model.work_cost(request) == cost_of({**base, "max_events": fit}) <= WORK_LIMIT_GAS
 
 
 def test_an_injected_smaller_limit_refuses_before_the_engine_runs(
     client: TestClient, monkeypatch: pytest.MonkeyPatch, no_work: None
 ) -> None:
-    body = valid()  # N = 10, 10,000 events: cost 100,000
-    monkeypatch.setattr(gas_model, "WORK_LIMIT_GAS", 99_999)  # one unit short
+    body = valid()  # N = 10, 10,000 events
+    cost = cost_of(body)
+    monkeypatch.setattr(gas_model, "WORK_LIMIT_GAS", cost - 1)  # one unit short
     r = refused(client, body)
     msg = message(r)
-    assert names_number(msg, 100_000), msg  # the cost asked
-    assert names_number(msg, 99_999), msg  # the limit
+    assert names_number(msg, cost), msg  # the cost asked
+    assert names_number(msg, cost - 1), msg  # the limit
     assert "max_events" in msg, msg
 
 
 def test_a_request_exactly_at_the_injected_limit_is_accepted(
     client: TestClient, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    monkeypatch.setattr(gas_model, "WORK_LIMIT_GAS", 100_000)
+    monkeypatch.setattr(gas_model, "WORK_LIMIT_GAS", cost_of(valid()))
     out = accepted(client, valid())
     assert out["events"] == 10_000
 
@@ -485,13 +517,14 @@ def test_a_request_exactly_at_the_injected_limit_is_accepted(
 
 
 def worst_request() -> dict[str, Any]:
-    """N = 200 argon-like discs on a dense-ish lattice (eta' = 0.3), work exactly at the limit."""
-    side = box_for(200, 0.3)
+    """N = 200 argon-like discs at the densest packing (eta' = 0.4, the largest cost per event),
+    with as many events as the limit allows."""
+    side = box_for(200, 0.4)
     return valid(
         counts=(200,),
         box_width=side,
         box_height=side,
-        max_events=WORK_LIMIT_GAS // 200,
+        max_events=math.floor(WORK_LIMIT_GAS / per_event(200, 0.4)),
         save_experiment=False,
     )
 
@@ -503,7 +536,7 @@ def test_the_worst_valid_request_completes_within_the_time_and_size_ceilings(
     client: TestClient,
 ) -> None:
     body = worst_request()
-    assert body["max_events"] * 200 == WORK_LIMIT_GAS, "the worst request sits exactly at the limit"
+    assert cost_of(body) <= WORK_LIMIT_GAS < cost_of({**body, "max_events": body["max_events"] + 1})
     assert 10_000 <= body["max_events"] <= 500_000
     start = time.perf_counter()
     r = client.post(URL, json=body)
@@ -513,7 +546,7 @@ def test_the_worst_valid_request_completes_within_the_time_and_size_ceilings(
     print(f"\nworst valid request: {seconds:.2f} s, {size} bytes ({size / 1e6:.2f} MB)")
     assert out["n"] == 200
     assert out["events"] == body["max_events"]
-    assert out["eta"] == pytest.approx(0.3, rel=1e-9)
+    assert out["eta"] == pytest.approx(0.4, rel=1e-9)
     assert [c["passed"] for c in out["checks"] if c["id"] in ("G1", "G2", "G3")] == [True] * 3
     assert 2 <= len(out["frames"]["t"]) <= 101
     assert all(len(xs) == 200 for xs in out["frames"]["x"])
