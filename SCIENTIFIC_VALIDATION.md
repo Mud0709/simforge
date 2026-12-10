@@ -2064,9 +2064,22 @@ box, `POST /api/v1/physics/kinetic/gas/simulate`, the page `/physics/gas`. Code:
   check reports it honestly as a Fail; the sample spacing is an open decision.
 - The mixture's temperatures, 297.6 K and 302.4 K, agree within G6's 3 standard errors (ratio
   0.48).
-- The worst valid request (N = 200, η′ = 0.3, 30,000 events, the work limit 6,000,000) takes
-  **11.1 s** through the API with a **0.87 MB** response: just over the plan's 10 s target on
-  this machine (the presets sit at the same work limit; kept, and listed for the author).
+- **Work model (2026-12-10).** The first limit charged max_events × N (6,000,000), which ignored
+  a fixed cost per event and the extra rescheduling after pair collisions: the presets took
+  12-14 s and N = 200 at η′ = 0.4 with mass ratio 100 about 14 s, against the 11.1 s first
+  recorded. Ten timed runs (N = 40 to 200, η′ = 0.001 to 0.4, 4-core cloud x86_64, CPython 3.12)
+  fit `time ≈ max_events × (20 + N (1 + q)) µs` within about 15 %, where q, the share of pair
+  events, was 0.37 at η′ = 0.0011 and 0.89 at 0.4 (N = 200). Before a run q is estimated as
+  r/(1 + r), r = 1.3 √(N η′) (pair rate over wall rate grows with the discs across the box;
+  measured r/√(Nη′) was 0.9-1.25, so the estimate errs towards cost, and an elongated box,
+  with more wall hits, is over-charged too). `WORK_LIMIT_GAS` = 12,900,000 is the costliest
+  preset (he_ar_mixture, 12,886,191) rounded up, so no request costs more than a preset; the
+  presets and their results are unchanged. Observed: the worst valid request (N = 200,
+  η′ = 0.4, 31,915 events) took 14.8 s through the API with a 0.88 MB response, above the
+  plan's 10 s target; the target was set aside so that the presets keep their length (a
+  decision of 2026-12-10). `tests/physics/test_gas_model.py` and `tests/api/test_gas_limits.py`
+  check the formula written out independently, the one-event-over refusal and its message,
+  and that every preset fits with the costliest within 1 % of the limit.
 - "Not equilibrated" is reachable over HTTP with a thin box (200 discs in 6.5 µm × 3.76 nm,
   10,000 events: about 2 pair collisions per disc); a square box at η′ = 0.001 still equilibrates.
 

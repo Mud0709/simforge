@@ -87,8 +87,20 @@ ASSUMPTIONS: list[Assumption] = [
     ),
 ]
 
-# BUILDER MAY SET: set from the worst valid request's measured time (plan D2, slice 3).
-WORK_LIMIT_GAS = 6_000_000  # events × discs
+# Work model (measured 2026-12-10, 4-core cloud x86_64, CPython 3.12, 10 runs from N = 40 to 200,
+# η′ = 0.001 to 0.4, fit within about 15 %): a run takes about max_events × (EVENT_BASE +
+# N (1 + q)) µs. Each event reschedules one disc against all N (two after a pair collision, so
+# 1 + q, with q the share of pair events), plus a fixed bookkeeping cost. q is estimated before
+# the run as r/(1 + r), r = PAIR_WALL_COEFF √(N η′): pair rate over wall rate grows as the
+# number of discs across the box, n·2R·L ∝ √(N η′) (measured q: 0.37 at η′ = 0.0011, 0.89 at
+# 0.4, N = 200; r/√(Nη′) was 0.9-1.25, so 1.3 over-estimates q). A square box has the fewest
+# wall hits, so for an elongated box q is over-estimated too: the estimate errs towards cost.
+EVENT_BASE = 20
+PAIR_WALL_COEFF = 1.3
+# The limit is the costliest preset's work (he_ar_mixture, 12,886,191), rounded up: no request
+# costs more than a preset, about 13-14 s on the machine above. Raising it lengthens the worst
+# request; lowering it below a preset would refuse that preset.
+WORK_LIMIT_GAS = 12_900_000
 BLOCKS = 20
 EQUILIBRATION_COLLISIONS = 10  # pair collisions every disc must have before statistics (D5)
 SPACING_COLLISIONS = 5  # pair collisions per disc, on average, between speed snapshots (D5)
@@ -101,8 +113,21 @@ G3_BOUND = 16.0 * EPS  # per pair event: a handful of roundings (slice 1's measu
 B3_COEFF = 3.128  # B₃ ρ² = (4/3 − √3/π)·(2η′)² ≈ 3.128 η′² for hard discs (cited)
 
 
+def pair_share_estimate(n: int, eta: float) -> float:
+    """q̂ = r/(1 + r), r = PAIR_WALL_COEFF √(N eta): the expected share of pair events."""
+    r = PAIR_WALL_COEFF * math.sqrt(n * eta)
+    return r / (1.0 + r)
+
+
+def event_cost(request: GasRequest) -> float:
+    """Work units (about 1 µs each on the measuring machine) per event: EVENT_BASE + N (1 + q̂)."""
+    n = request.n
+    eta = packing_fraction(n, request.radius, request.box_width, request.box_height)
+    return EVENT_BASE + n * (1.0 + pair_share_estimate(n, eta))
+
+
 def work_cost(request: GasRequest) -> int:
-    return request.max_events * request.n
+    return math.ceil(request.max_events * event_cost(request))
 
 
 @dataclass
@@ -202,9 +227,10 @@ def run(request: GasRequest) -> GasComputation:
         WorkBudget(WORK_LIMIT_GAS).charge(work_cost(request))  # refuses before any work
     except WorkBudgetExceededError as err:
         raise ModelDomainError(
-            f"the run needs max_events × discs = {work_cost(request):,} units of work, above the "
-            f"limit {WORK_LIMIT_GAS:,}: lower max_events to at most "
-            f"{WORK_LIMIT_GAS // request.n:,} or use fewer discs"
+            f"the run needs about {work_cost(request):,} units of work (max_events × "
+            f"{event_cost(request):.1f} per event for {request.n} discs at this packing), above "
+            f"the limit {WORK_LIMIT_GAS:,}: lower max_events to at most "
+            f"{math.floor(WORK_LIMIT_GAS / event_cost(request)):,} or use fewer discs"
         ) from err
 
     started = time.perf_counter()

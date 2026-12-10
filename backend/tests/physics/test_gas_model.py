@@ -127,17 +127,36 @@ def test_metadata() -> None:
     assert WORK_LIMIT_GAS > 0
 
 
-def test_work_cost_is_events_times_discs() -> None:
+def per_event(n: int, side: float, radius: float = R0) -> float:
+    """The work model written out (gas_model's comment): 20 + N (1 + q̂), q̂ = r/(1 + r),
+    r = 1.3 √(N η′), η′ = N π R² / (L − 2R)² for a square box of side L."""
+    eta = n * math.pi * radius**2 / (side - 2 * radius) ** 2
+    r = 1.3 * math.sqrt(n * eta)
+    return 20 + n * (1 + r / (1 + r))
+
+
+def test_work_cost_follows_the_measured_work_model() -> None:
     r = request(species=[{"count": 3, "mass": M_HE}, {"count": 2, "mass": M_AR}], max_events=12_345)
-    assert work_cost(r) == 12_345 * 5
+    assert work_cost(r) == math.ceil(12_345 * per_event(5, side_for(4, R0, 0.02)))
+    # Denser packing costs more per event at the same N and event count (more pair events).
+    dilute, dense = (
+        request(species=[{"count": 50, "mass": M_AR}], box_width=s, box_height=s)
+        for s in (side_for(50, R0, 0.01), side_for(50, R0, 0.3))
+    )
+    assert work_cost(dilute) < work_cost(dense) < 10_000 * (20 + 2 * 50)
+
+
+def test_no_preset_is_over_the_limit_and_the_costliest_sets_it() -> None:
+    costs = [work_cost(GasRequest.model_validate(p)) for p in PRESETS.values()]
+    assert max(costs) <= WORK_LIMIT_GAS < 1.01 * max(costs)
 
 
 def test_work_above_the_limit_is_refused_before_any_work() -> None:
     n = 200
-    events = WORK_LIMIT_GAS // n + 1
+    side = side_for(n, R0, 0.01)
+    events = math.floor(WORK_LIMIT_GAS / per_event(n, side)) + 1
     assert events <= 500_000, "WORK_LIMIT_GAS is above the worst valid request: the cap never bites"
     events = max(events, 10_000)
-    side = side_for(n, R0, 0.01)
     r = request(
         species=[{"count": n, "mass": M_AR}], box_width=side, box_height=side, max_events=events
     )
@@ -309,7 +328,9 @@ def dense_run(n: int, events: int) -> tuple[float, float, float, float]:
         species=[{"count": n, "mass": base.species[0].mass}],
         box_width=side,
         box_height=side,
-        max_events=max(10_000, min(events, WORK_LIMIT_GAS // n)),
+        max_events=max(
+            10_000, min(events, math.floor(WORK_LIMIT_GAS / per_event(n, side, base.radius)))
+        ),
         save_experiment=False,
     )
     comp = run(GasRequest.model_validate(body))
@@ -383,7 +404,7 @@ def test_a_planted_wrong_law_is_rejected() -> None:
     need about 10⁵ events; 2.5 × 10⁵ leaves a factor 2.5 (work 5 × 10⁵, a few seconds).
     """
     side = 20.0 * R0
-    events = min(250_000, WORK_LIMIT_GAS // 2)
+    events = min(250_000, math.floor(WORK_LIMIT_GAS / per_event(2, side)))
     r = request(
         species=[{"count": 2, "mass": M_AR}],
         box_width=side,
@@ -452,7 +473,6 @@ def test_too_few_pair_collisions_is_not_equilibrated_not_a_failure() -> None:
     ly = 60.0 * R0
     lx = 2 * R0 + n * math.pi * R0**2 / (1.05e-3 * (ly - 2 * R0))
     events = 10_000
-    assert n * events <= WORK_LIMIT_GAS, "the minimum run at N = 200 is over the work limit"
     r = request(
         species=[{"count": 100, "mass": M_AR}, {"count": 100, "mass": M_HE}],
         box_width=lx,
@@ -460,6 +480,7 @@ def test_too_few_pair_collisions_is_not_equilibrated_not_a_failure() -> None:
         max_events=events,
         seed=4506,
     )
+    assert work_cost(r) <= WORK_LIMIT_GAS, "the minimum run at N = 200 is over the work limit"
     comp = run(r)
     assert comp.equilibrated is False
     for cid in ("G4", "G5", "G6"):

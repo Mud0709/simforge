@@ -862,8 +862,10 @@ Plan and decisions D1-D8: `docs/plans/ROADMAP_4_5_PLAN.md`; model `physics.kinet
 - **Scale-free simultaneity window:** 4.2's τ = 4ε·max(t, 1 s) never drops below about 10⁻¹⁵ s,
   harmless for metre-sized discs but too coarse for argon-sized ones (about 10⁻¹³ s between events); the gas uses the box crossing time
   instead, and a test runs the same start scaled by 10⁻⁸ in length.
-- **N ≤ 200, no cell lists** (fork 2): the work max_events × N is charged to the `WorkBudget`
-  before the run (`WORK_LIMIT_GAS` = 6,000,000; the worst request takes about 11 s here).
+- **N ≤ 200, no cell lists** (fork 2): the work max_events × (20 + N (1 + q̂)), with q̂ the
+  estimated share of pair events from the packing, is charged to the `WorkBudget` before the
+  run (`WORK_LIMIT_GAS` = 12,900,000, the costliest preset's work; measured model and the worst
+  request, about 15 s, in `SCIENTIFIC_VALIDATION.md`; changed 2026-12-10).
 - **SI units and up to two species of one radius** (forks 3, 4), so the one-component virial and
   Henderson references apply to the mixture too.
 - **Statistics as model output, each with its error rate:** block averages (20 blocks) for error
