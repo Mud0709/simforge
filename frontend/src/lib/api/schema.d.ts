@@ -1119,6 +1119,23 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  "/api/v1/quant/data/explore": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** Explore Dataset */
+    post: operations["explore_dataset_api_v1_quant_data_explore_post"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   "/api/v1/quant/datasets/profile": {
     parameters: {
       query?: never;
@@ -2425,6 +2442,80 @@ export interface components {
       row: number;
       /** Value */
       value: string;
+    };
+    /** ExploreColumn */
+    ExploreColumn: {
+      /**
+       * Index
+       * @description Position in the cleaned table (0-based).
+       */
+      index: number;
+      /**
+       * Lag1
+       * @description Lag-1 autocorrelation in `lag1_order`; None with fewer than 3 valid values, no adjacent valid pair, or zero variance.
+       */
+      lag1: number | null;
+      /**
+       * Lag1 Order
+       * @enum {string}
+       */
+      lag1_order: "time" | "table";
+      /**
+       * Lag1 Pairs
+       * @description Adjacent pairs where both values are valid.
+       */
+      lag1_pairs: number;
+      /** Name */
+      name: string;
+      /** @description 1.3's summary; None if no valid value. */
+      summary: components["schemas"]["NumericSummary"] | null;
+    };
+    /** ExploreRequest */
+    ExploreRequest: {
+      /**
+       * Columns
+       * @description Numeric columns of the cleaned table to explore; empty = the first 8.
+       */
+      columns?: string[];
+      options?: components["schemas"]["ParseOptions"];
+      recipe?: components["schemas"]["Recipe"];
+      /**
+       * Save Experiment
+       * @description Opt in to logging this run. Stored as for a cleaning run, plus the chosen columns as positions in the cleaned table, never their names.
+       * @default false
+       */
+      save_experiment?: boolean;
+      /** Source */
+      source: components["schemas"]["UploadSource"] | components["schemas"]["SampleSource"];
+      /**
+       * Time Column
+       * @description A date column of the cleaned table for the time plots.
+       */
+      time_column?: string | null;
+    };
+    /** ExploreResponse */
+    ExploreResponse: {
+      /** Assumptions */
+      assumptions: components["schemas"]["Assumption"][];
+      /** Checks */
+      checks: components["schemas"]["ValidationCheck"][];
+      /** Columns */
+      columns: components["schemas"]["ExploreColumn"][];
+      dataset: components["schemas"]["DatasetIdentity"];
+      metadata: components["schemas"]["RunMetadata"];
+      /** Method Note */
+      method_note: string;
+      model: components["schemas"]["ModelInfo"];
+      /**
+       * N Rows
+       * @description Rows of the cleaned table.
+       */
+      n_rows: number;
+      options: components["schemas"]["ParseOptions"];
+      /** Recipe Sha256 */
+      recipe_sha256: string;
+      scatter: components["schemas"]["ScatterSubset"];
+      time: components["schemas"]["TimePlot"] | null;
     };
     /**
      * Explosion1D
@@ -5555,6 +5646,21 @@ export interface components {
        */
       phase_lag: number;
     };
+    /** PairCount */
+    PairCount: {
+      /**
+       * A
+       * @description Position in `columns`.
+       */
+      a: number;
+      /** B */
+      b: number;
+      /**
+       * Complete
+       * @description Rows where both columns hold a valid value.
+       */
+      complete: number;
+    };
     /** ParseOptions */
     ParseOptions: {
       /**
@@ -6328,6 +6434,7 @@ export interface components {
         | components["schemas"]["SolowResponse"]
         | components["schemas"]["ProfileResponse"]
         | components["schemas"]["CleanResponse"]
+        | components["schemas"]["ExploreResponse"]
         | components["schemas"]["QuadraticDragResponse"]
         | components["schemas"]["QuadraticAngleSweepResponse"]
         | components["schemas"]["OscillatorResponse"]
@@ -6733,6 +6840,33 @@ export interface components {
        * @default 20
        */
       policy_year?: number;
+    };
+    /** ScatterSubset */
+    ScatterSubset: {
+      /** Cap */
+      cap: number;
+      /**
+       * K
+       * @description Every k-th complete row is shown, k = ceil(n_complete / cap).
+       */
+      k: number;
+      /**
+       * N Complete
+       * @description Rows where every chosen column is valid.
+       */
+      n_complete: number;
+      /** Pair Counts */
+      pair_counts: components["schemas"]["PairCount"][];
+      /**
+       * Source Rows
+       * @description Original 1-based data row of each shown row.
+       */
+      source_rows: number[];
+      /**
+       * Values
+       * @description Per column, the shown rows' values.
+       */
+      values: number[][];
     };
     /** SchoolResult */
     SchoolResult: {
@@ -7532,6 +7666,56 @@ export interface components {
        * @description The swept parameter's grid.
        */
       values: number[];
+    };
+    /** TimeGap */
+    TimeGap: {
+      /** Days */
+      days: number;
+      /** End */
+      end: string;
+      /**
+       * Start
+       * @description The timestamp before the gap (ISO 8601).
+       */
+      start: string;
+    };
+    /** TimePlot */
+    TimePlot: {
+      /** Cap */
+      cap: number;
+      /** Column */
+      column: string;
+      /**
+       * Gaps
+       * @description At most 100, in time order.
+       */
+      gaps: components["schemas"]["TimeGap"][];
+      /** Gaps Total */
+      gaps_total: number;
+      /** K */
+      k: number;
+      /** Median Interval Days */
+      median_interval_days: number | null;
+      /**
+       * Repeated
+       * @description Timestamps equal to an earlier one (all rows).
+       */
+      repeated: number;
+      /**
+       * Rows Left Out
+       * @description Rows with a missing or invalid date.
+       */
+      rows_left_out: number;
+      /**
+       * Times
+       * @description Shown timestamps in time order (ISO 8601).
+       */
+      times: string[];
+      /**
+       * Values
+       * @description Per column; None where not valid.
+       */
+      values: (number | null)[][];
     };
     /**
      * Tolerance
@@ -9766,6 +9950,39 @@ export interface operations {
         };
         content: {
           "application/json": components["schemas"]["CleanResponse"];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  explore_dataset_api_v1_quant_data_explore_post: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["ExploreRequest"];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ExploreResponse"];
         };
       };
       /** @description Validation Error */

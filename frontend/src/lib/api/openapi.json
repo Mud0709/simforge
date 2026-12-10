@@ -2601,6 +2601,211 @@
         "title": "Example",
         "type": "object"
       },
+      "ExploreColumn": {
+        "additionalProperties": false,
+        "properties": {
+          "index": {
+            "description": "Position in the cleaned table (0-based).",
+            "title": "Index",
+            "type": "integer"
+          },
+          "lag1": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Lag-1 autocorrelation in `lag1_order`; None with fewer than 3 valid values, no adjacent valid pair, or zero variance.",
+            "title": "Lag1"
+          },
+          "lag1_order": {
+            "enum": [
+              "time",
+              "table"
+            ],
+            "title": "Lag1 Order",
+            "type": "string"
+          },
+          "lag1_pairs": {
+            "description": "Adjacent pairs where both values are valid.",
+            "title": "Lag1 Pairs",
+            "type": "integer"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "summary": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/NumericSummary"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "1.3's summary; None if no valid value."
+          }
+        },
+        "required": [
+          "index",
+          "name",
+          "summary",
+          "lag1",
+          "lag1_pairs",
+          "lag1_order"
+        ],
+        "title": "ExploreColumn",
+        "type": "object"
+      },
+      "ExploreRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "columns": {
+            "description": "Numeric columns of the cleaned table to explore; empty = the first 8.",
+            "items": {
+              "maxLength": 200,
+              "minLength": 1,
+              "type": "string"
+            },
+            "maxItems": 8,
+            "title": "Columns",
+            "type": "array"
+          },
+          "options": {
+            "$ref": "#/components/schemas/ParseOptions"
+          },
+          "recipe": {
+            "$ref": "#/components/schemas/Recipe"
+          },
+          "save_experiment": {
+            "default": false,
+            "description": "Opt in to logging this run. Stored as for a cleaning run, plus the chosen columns as positions in the cleaned table, never their names.",
+            "title": "Save Experiment",
+            "type": "boolean"
+          },
+          "source": {
+            "discriminator": {
+              "mapping": {
+                "sample": "#/components/schemas/SampleSource",
+                "upload": "#/components/schemas/UploadSource"
+              },
+              "propertyName": "kind"
+            },
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/UploadSource"
+              },
+              {
+                "$ref": "#/components/schemas/SampleSource"
+              }
+            ],
+            "title": "Source"
+          },
+          "time_column": {
+            "anyOf": [
+              {
+                "maxLength": 200,
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "A date column of the cleaned table for the time plots.",
+            "title": "Time Column"
+          }
+        },
+        "required": [
+          "source"
+        ],
+        "title": "ExploreRequest",
+        "type": "object"
+      },
+      "ExploreResponse": {
+        "additionalProperties": false,
+        "properties": {
+          "assumptions": {
+            "items": {
+              "$ref": "#/components/schemas/Assumption"
+            },
+            "title": "Assumptions",
+            "type": "array"
+          },
+          "checks": {
+            "items": {
+              "$ref": "#/components/schemas/ValidationCheck"
+            },
+            "title": "Checks",
+            "type": "array"
+          },
+          "columns": {
+            "items": {
+              "$ref": "#/components/schemas/ExploreColumn"
+            },
+            "title": "Columns",
+            "type": "array"
+          },
+          "dataset": {
+            "$ref": "#/components/schemas/DatasetIdentity"
+          },
+          "metadata": {
+            "$ref": "#/components/schemas/RunMetadata"
+          },
+          "method_note": {
+            "title": "Method Note",
+            "type": "string"
+          },
+          "model": {
+            "$ref": "#/components/schemas/ModelInfo"
+          },
+          "n_rows": {
+            "description": "Rows of the cleaned table.",
+            "title": "N Rows",
+            "type": "integer"
+          },
+          "options": {
+            "$ref": "#/components/schemas/ParseOptions"
+          },
+          "recipe_sha256": {
+            "title": "Recipe Sha256",
+            "type": "string"
+          },
+          "scatter": {
+            "$ref": "#/components/schemas/ScatterSubset"
+          },
+          "time": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/TimePlot"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "model",
+          "dataset",
+          "options",
+          "recipe_sha256",
+          "n_rows",
+          "columns",
+          "scatter",
+          "time",
+          "assumptions",
+          "checks",
+          "method_note",
+          "metadata"
+        ],
+        "title": "ExploreResponse",
+        "type": "object"
+      },
       "Explosion1D": {
         "additionalProperties": false,
         "description": "Two parts that move together at u, then push apart (SL, IB A.2).",
@@ -9235,6 +9440,32 @@
         "title": "OscillatorSteadyState",
         "type": "object"
       },
+      "PairCount": {
+        "additionalProperties": false,
+        "properties": {
+          "a": {
+            "description": "Position in `columns`.",
+            "title": "A",
+            "type": "integer"
+          },
+          "b": {
+            "title": "B",
+            "type": "integer"
+          },
+          "complete": {
+            "description": "Rows where both columns hold a valid value.",
+            "title": "Complete",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "a",
+          "b",
+          "complete"
+        ],
+        "title": "PairCount",
+        "type": "object"
+      },
       "ParseOptions": {
         "additionalProperties": false,
         "properties": {
@@ -10868,6 +11099,9 @@
                 "$ref": "#/components/schemas/CleanResponse"
               },
               {
+                "$ref": "#/components/schemas/ExploreResponse"
+              },
+              {
                 "$ref": "#/components/schemas/QuadraticDragResponse"
               },
               {
@@ -11701,6 +11935,61 @@
           }
         },
         "title": "SavingsPolicy",
+        "type": "object"
+      },
+      "ScatterSubset": {
+        "additionalProperties": false,
+        "properties": {
+          "cap": {
+            "title": "Cap",
+            "type": "integer"
+          },
+          "k": {
+            "description": "Every k-th complete row is shown, k = ceil(n_complete / cap).",
+            "title": "K",
+            "type": "integer"
+          },
+          "n_complete": {
+            "description": "Rows where every chosen column is valid.",
+            "title": "N Complete",
+            "type": "integer"
+          },
+          "pair_counts": {
+            "items": {
+              "$ref": "#/components/schemas/PairCount"
+            },
+            "title": "Pair Counts",
+            "type": "array"
+          },
+          "source_rows": {
+            "description": "Original 1-based data row of each shown row.",
+            "items": {
+              "type": "integer"
+            },
+            "title": "Source Rows",
+            "type": "array"
+          },
+          "values": {
+            "description": "Per column, the shown rows' values.",
+            "items": {
+              "items": {
+                "type": "number"
+              },
+              "type": "array"
+            },
+            "title": "Values",
+            "type": "array"
+          }
+        },
+        "required": [
+          "n_complete",
+          "k",
+          "cap",
+          "source_rows",
+          "values",
+          "pair_counts"
+        ],
+        "title": "ScatterSubset",
         "type": "object"
       },
       "SchoolResult": {
@@ -13372,6 +13661,121 @@
           "exact"
         ],
         "title": "Sweep",
+        "type": "object"
+      },
+      "TimeGap": {
+        "additionalProperties": false,
+        "properties": {
+          "days": {
+            "title": "Days",
+            "type": "number"
+          },
+          "end": {
+            "title": "End",
+            "type": "string"
+          },
+          "start": {
+            "description": "The timestamp before the gap (ISO 8601).",
+            "title": "Start",
+            "type": "string"
+          }
+        },
+        "required": [
+          "start",
+          "end",
+          "days"
+        ],
+        "title": "TimeGap",
+        "type": "object"
+      },
+      "TimePlot": {
+        "additionalProperties": false,
+        "properties": {
+          "cap": {
+            "title": "Cap",
+            "type": "integer"
+          },
+          "column": {
+            "title": "Column",
+            "type": "string"
+          },
+          "gaps": {
+            "description": "At most 100, in time order.",
+            "items": {
+              "$ref": "#/components/schemas/TimeGap"
+            },
+            "title": "Gaps",
+            "type": "array"
+          },
+          "gaps_total": {
+            "title": "Gaps Total",
+            "type": "integer"
+          },
+          "k": {
+            "title": "K",
+            "type": "integer"
+          },
+          "median_interval_days": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Median Interval Days"
+          },
+          "repeated": {
+            "description": "Timestamps equal to an earlier one (all rows).",
+            "title": "Repeated",
+            "type": "integer"
+          },
+          "rows_left_out": {
+            "description": "Rows with a missing or invalid date.",
+            "title": "Rows Left Out",
+            "type": "integer"
+          },
+          "times": {
+            "description": "Shown timestamps in time order (ISO 8601).",
+            "items": {
+              "type": "string"
+            },
+            "title": "Times",
+            "type": "array"
+          },
+          "values": {
+            "description": "Per column; None where not valid.",
+            "items": {
+              "items": {
+                "anyOf": [
+                  {
+                    "type": "number"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "type": "array"
+            },
+            "title": "Values",
+            "type": "array"
+          }
+        },
+        "required": [
+          "column",
+          "rows_left_out",
+          "k",
+          "cap",
+          "times",
+          "values",
+          "repeated",
+          "median_interval_days",
+          "gaps",
+          "gaps_total"
+        ],
+        "title": "TimePlot",
         "type": "object"
       },
       "Tolerance": {
@@ -16591,6 +16995,47 @@
           }
         },
         "summary": "Clean Dataset",
+        "tags": [
+          "quant"
+        ]
+      }
+    },
+    "/api/v1/quant/data/explore": {
+      "post": {
+        "operationId": "explore_dataset_api_v1_quant_data_explore_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ExploreRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ExploreResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Explore Dataset",
         "tags": [
           "quant"
         ]
