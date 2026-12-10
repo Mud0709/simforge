@@ -14,6 +14,41 @@ maps each to its new hash. GitHub PR pages keep the old hashes.
 
 ---
 
+## Bug hunt fixes: input crashes, stale results, gas work limit (DRAFT, awaiting the author)
+- **Merged:** PR #56 (2026-12-10), one combined PR for a 26-item bug hunt after Phase 4: backend
+  crashes on extreme but valid inputs, frontend panels that did not mark results stale, small
+  correctness fixes, polish, and the gas model's work limit.
+- **What changed:** tiny amplitudes and drives no longer underflow into a 500 (oscillator
+  simulate and resonance sweep); a profile whose values differ only by rounding no longer
+  breaks the histogram; a projectile launched at a tiny angle from the ground gets a stated
+  minimum flight time; NK3 impulse and schools panels mark old results stale; gas runs are
+  charged by a measured cost model capped at the costliest preset.
+- **Key concepts:** "valid input" includes the extremes (1e-300 is a legal amplitude); a crash
+  there is a bug, not a misuse. A work limit should follow measured cost (events × particles),
+  not a guess, and must still admit every preset.
+- **Decisions and trade-offs:** one combined PR checked by GitHub CI, because local full checks
+  are slow in the cloud. Six polish items (row-remove focus, request cancellation, dark-mode
+  chart colours, a resonance pre-estimate, a discs reopen error, chart accessibility) moved to
+  the Phase 7 refactor.
+- **Revisit:** the Phase 7 list above.
+- **Next:** Phase 5 (data, statistics, forecasting).
+
+## Roadmap 4.5: kinetic-theory gas (DRAFT, awaiting the author)
+- **Merged:** PR #55 (2026-12-10, step 4b): `physics.kinetic.gas`, the page `/physics/gas`.
+  Phase 4 complete.
+- **What it does:** up to 200 elastic hard discs of one or two species in an event-queue engine;
+  pressure from the impulses on the walls (compared with the ideal-gas, virial and Henderson
+  references), temperature from kinetic energy, the distribution of speeds tested against the
+  exact finite-N law, equipartition between species.
+- **Key concepts:** a statistical test can only fail to find a difference, and fails about 1 time
+  in 1,000 by design; a small box reads a lower pressure than the bulk law because of the layers
+  next to the walls.
+- **Decisions and trade-offs:** an event queue is far faster than re-checking every pair, but
+  needs stale-event bookkeeping; it is cross-checked against the simpler 4.2 engine.
+- **Revisit:** speed-test sample spacing for small unequal-mass mixtures (follow-up decided
+  2026-12-10: scale the spacing by (m₁ + m₂)²/(4m₁m₂)).
+- **Next:** the bug-hunt fixes, then Phase 5.
+
 ## IB Foundations, first three modules: A2 momentum, A1 market, Q1 descriptive statistics (DRAFT, awaiting the author)
 - **Merged:** PR #48 (2026-12-09, Track A2, Physics: momentum, impulse and collisions), PR #49
   (Q1, Quant: describing data the IB way) and PR #50 (A1, Economy: market equilibrium and

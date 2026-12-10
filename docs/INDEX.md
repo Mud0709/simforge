@@ -848,34 +848,36 @@ is in `CLAUDE.md`).
 - 6820-6900: Appendix — Symbol table
 - 6901-7097: Changes from the previous version of this guide
 
-## `docs/LEARNING_LOG.md` (436 lines)
-- 17-37: IB Foundations, first three modules: A2 momentum, A1 market, Q1 descriptive statistics (DRAFT, awaiting the author)
-- 38-59: Roadmap 4.3: two-body orbits (DRAFT, awaiting the author)
-- 60-81: Roadmap 4.2: discs in a box
-- 82-104: Roadmap 4.1: collisions on a line (DRAFT, awaiting the author)
-- 105-122: Roadmap 3.7: sensitivity analysis (DRAFT, awaiting the author)
-- 123-139: Roadmap 3.6: Monte Carlo with recorded seeds (DRAFT, awaiting the author)
-- 140-155: Roadmap 3.5: schools of thought (DRAFT, awaiting the author)
-- 156-170: Roadmap 3.4: shock library and impulse responses (DRAFT, awaiting the author)
-- 171-183: Roadmap 3.3: the backward-looking three-equation NK model (DRAFT, awaiting the author)
-- 184-202: Roadmap 2.5 to 3.2: sweeps, the animation player, the multiplier and AD-AS
-- 203-226: Roadmap 2.4: the methods workbench
-- 227-243: Roadmap 2.3: the damped, driven oscillator
-- 244-260: Roadmap 2.3 slice 2 and lean agents
-- 261-280: Workflow: handoffs, a fresh-session autopilot, author commits and token-saving docs
-- 281-296: Roadmap 2.2: angle sweeps for both drag laws
-- 297-310: Roadmap 2.1: projectile motion with quadratic drag
-- 311-324: Roadmap 1.6: comparison and export
-- 325-338: Roadmap 1.5: a usable experiment log; the autopilot
-- 339-352: Roadmap 1.4: model registry, run record v2 and replay
-- 353-365: Review fixes: Economy, Workspace UI and docs
-- 366-377: Review fixes: Physics and Quant labs
-- 378-385: Claude Code project setup
-- 386-401: Roadmap 1.3: Quant Lab CSV import and dataset profile
-- 402-413: Roadmap 1.2: Physics pages in the shared workspace
-- 414-420: IB Foundations track recorded (docs only)
-- 421-429: Roadmap 1.1: Economy Lab, Solow growth model
-- 430-436: Phase 0: Physics foundation, integrator study and angle sweep
+## `docs/LEARNING_LOG.md` (471 lines)
+- 17-35: Bug hunt fixes: input crashes, stale results, gas work limit (DRAFT, awaiting the author)
+- 36-51: Roadmap 4.5: kinetic-theory gas (DRAFT, awaiting the author)
+- 52-72: IB Foundations, first three modules: A2 momentum, A1 market, Q1 descriptive statistics (DRAFT, awaiting the author)
+- 73-94: Roadmap 4.3: two-body orbits (DRAFT, awaiting the author)
+- 95-116: Roadmap 4.2: discs in a box
+- 117-139: Roadmap 4.1: collisions on a line (DRAFT, awaiting the author)
+- 140-157: Roadmap 3.7: sensitivity analysis (DRAFT, awaiting the author)
+- 158-174: Roadmap 3.6: Monte Carlo with recorded seeds (DRAFT, awaiting the author)
+- 175-190: Roadmap 3.5: schools of thought (DRAFT, awaiting the author)
+- 191-205: Roadmap 3.4: shock library and impulse responses (DRAFT, awaiting the author)
+- 206-218: Roadmap 3.3: the backward-looking three-equation NK model (DRAFT, awaiting the author)
+- 219-237: Roadmap 2.5 to 3.2: sweeps, the animation player, the multiplier and AD-AS
+- 238-261: Roadmap 2.4: the methods workbench
+- 262-278: Roadmap 2.3: the damped, driven oscillator
+- 279-295: Roadmap 2.3 slice 2 and lean agents
+- 296-315: Workflow: handoffs, a fresh-session autopilot, author commits and token-saving docs
+- 316-331: Roadmap 2.2: angle sweeps for both drag laws
+- 332-345: Roadmap 2.1: projectile motion with quadratic drag
+- 346-359: Roadmap 1.6: comparison and export
+- 360-373: Roadmap 1.5: a usable experiment log; the autopilot
+- 374-387: Roadmap 1.4: model registry, run record v2 and replay
+- 388-400: Review fixes: Economy, Workspace UI and docs
+- 401-412: Review fixes: Physics and Quant labs
+- 413-420: Claude Code project setup
+- 421-436: Roadmap 1.3: Quant Lab CSV import and dataset profile
+- 437-448: Roadmap 1.2: Physics pages in the shared workspace
+- 449-455: IB Foundations track recorded (docs only)
+- 456-464: Roadmap 1.1: Economy Lab, Solow growth model
+- 465-471: Phase 0: Physics foundation, integrator study and angle sweep
 
 ## `docs/QUANT_LEARNING_GUIDE.md` (945 lines)
 - 18-44: How to use this guide
