@@ -25,6 +25,7 @@ from simforge.api.routes.foundations_physics import KINEMATICS as FOUNDATIONS_KI
 from simforge.api.routes.foundations_physics import SHM as FOUNDATIONS_SHM
 from simforge.api.routes.foundations_quant import DESCRIPTIVE
 from simforge.api.routes.kinetic import GAS
+from simforge.api.routes.orbit_integrators import ORBIT_INTEGRATORS
 from simforge.api.routes.orbits import TWO_BODY
 from simforge.api.routes.oscillator import (
     OSCILLATOR,
@@ -62,6 +63,7 @@ ENTRIES: tuple[ModelEntry[Any, Any, Any], ...] = (
     LINE,
     DISCS,
     TWO_BODY,
+    ORBIT_INTEGRATORS,
     FOUNDATIONS_COLLISIONS,
     DESCRIPTIVE,
     MARKET,

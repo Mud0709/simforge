@@ -1226,3 +1226,93 @@ describe("exportTables: the hard-disc gas (roadmap 4.5)", () => {
     expect(l).toContain("species1_temperature,,K");
   });
 });
+describe("exportTables: long-run orbit integrators (roadmap 4.4, slice 3)", () => {
+  /*
+   * Contract assumed (see the report): orbitIntegratorTables returns a table whose `name`
+   * contains "node_summar" (one row per run, in the response's order: methods outer, steps per
+   * orbit inner) with columns named method, steps_per_orbit, orbits_completed, stop_reason,
+   * max_position_error, max_abs_energy_error, max_abs_angular_momentum_error and max_lrl_error;
+   * a unit, if any, is added to the header by the shared writer, so columns are found by their
+   * name's start. The values are copied, never recomputed. The fixture is hand-made.
+   */
+  const run = (
+    method: string,
+    n: number,
+    o: { stop?: string | null; done: number; pos: number; en: number; lm: number; lrl: number },
+  ) => ({
+    method,
+    steps_per_orbit: n,
+    h: 1e6 / n,
+    n_steps: 3 * n,
+    n_completed: o.done * n,
+    stop_reason: o.stop ?? null,
+    orbits_completed: o.done,
+    max_position_error: o.pos,
+    max_abs_energy_error: o.en,
+    max_abs_angular_momentum_error: o.lm,
+    max_lrl_error: o.lrl,
+    orbit_ends: {
+      orbit: [0, 1],
+      t: [0, 1e6],
+      position_error: [0, o.pos],
+      along_track_error: [0, o.pos],
+      radial_error: [0, 0],
+      phase_error: [0, 0.5],
+      energy_error: [0, o.en],
+      angular_momentum_error: [0, o.lm],
+      lrl_error: [0, o.lrl],
+    },
+    energy_envelope: { t_start: [0], t_end: [1e6], lo: [0], hi: [o.en] },
+    last_orbit_path: { x: [1, 2], y: [0, 1] },
+    growth: [],
+  });
+  const response = {
+    model: { id: "physics.orbits.integrators" },
+    metadata,
+    units: { position_error: "m" },
+    methods: ["euler", "rk4"],
+    steps_per_orbit: [50, 200],
+    orbits: 3,
+    runs: [
+      run("euler", 50, { done: 3, pos: 4e9, en: 0.5, lm: 0.25, lrl: 0.75 }),
+      run("euler", 200, { done: 3, pos: 1e9, en: 0.125, lm: 0.0625, lrl: 0.5 }),
+      run("rk4", 50, { stop: "escape", done: 1, pos: 2e5, en: 1e-6, lm: 1e-9, lrl: 1e-7 }),
+      run("rk4", 200, { done: 3, pos: 3e3, en: 2e-9, lm: 3e-12, lrl: 4e-10 }),
+    ],
+  } as unknown as Parameters<typeof exportTables>[0];
+
+  const nodeSummary = () => {
+    const t = exportTables(response).find((x) => /node_summar/.test(x.name));
+    expect(t, "a table named node_summar...").toBeDefined();
+    return t!;
+  };
+  const column = (name: string) => {
+    const c = nodeSummary().columns.find((x) => x.name.startsWith(name));
+    expect(c, `column ${name}`).toBeDefined();
+    return c!.values;
+  };
+
+  it("has a node-summary table with one row per (method, steps per orbit) run", () => {
+    expect(column("method")).toEqual(["euler", "euler", "rk4", "rk4"]);
+    expect(column("steps_per_orbit")).toEqual([50, 200, 50, 200]);
+    expect(nodeSummary().label.length).toBeGreaterThan(0);
+    // Every column has the same length: four runs.
+    for (const c of nodeSummary().columns) expect(c.values).toHaveLength(4);
+  });
+
+  it("copies the stop reason (empty for a run that finished), the orbits reached and the maxima", () => {
+    expect(column("stop_reason")).toEqual([null, null, "escape", null]);
+    expect(column("orbits_completed")).toEqual([3, 3, 1, 3]);
+    expect(column("max_position_error")).toEqual([4e9, 1e9, 2e5, 3e3]);
+    expect(column("max_abs_energy_error")).toEqual([0.5, 0.125, 1e-6, 2e-9]);
+    expect(column("max_abs_angular_momentum_error")).toEqual([0.25, 0.0625, 1e-9, 3e-12]);
+    expect(column("max_lrl_error")).toEqual([0.75, 0.5, 1e-7, 4e-10]);
+  });
+
+  it("writes it as CSV: a header line, then four data lines", () => {
+    const lines = toCsv(nodeSummary()).split("\r\n");
+    expect(lines).toHaveLength(6); // header + 4 rows + the empty piece after the last CRLF
+    expect(lines[1]).toMatch(/^euler,50,/);
+    expect(lines[3]).toMatch(/^rk4,50,.*escape/);
+  });
+});

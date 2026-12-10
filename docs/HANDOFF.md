@@ -1,4 +1,4 @@
-Last updated: 2026-12-05, IB Foundations P1 (kinematics and motion graphs) built; PR open (stacked on P5)
+Last updated: 2026-12-09, 4.4 reviewed, fixed and checked in a project thread; PR open
 Working branch: autopilot/working
 <!-- Overwrite after each meaningful task (skill simforge-status). Keep these headings: the
 start hook prints "Next action" and "Open decisions"; the fresh-session autopilot reads
@@ -9,46 +9,42 @@ other branch is warned by the start brief and shown this file from origin/<worki
 # SimForge handoff
 
 ## Next action
-**Review and merge the IB Foundations Physics PRs in order:** P3 (momentum and collisions, branch
-`feature/ib-foundations-physics`), P9 (orbits, `feature/ib-foundations-gravity`), P5 (SHM,
-`feature/ib-foundations-shm`), then P1 (kinematics, `feature/ib-foundations-kinematics`). Each is
-built on the one before, so its PR shows the earlier ones until they merge. Track B is unchanged:
-the autopilot's next units on `autopilot/working` are still the 4.3 learning-log `DRAFT` and the
-4.4 plan. Economics and Quant Foundations modules are on their own branches; whichever PR merges
-second merges `main` and resolves the shared-file conflicts.
+**Review and merge PR #54, roadmap 4.4** (long-run integrator comparison, from `autopilot/working`; latest
+`main` merged in, full check green). Until it merges the autopilot pings once and pauses (skill
+step 2.5). After the merge the next roadmap step is **4.5 (4b, kinetic-theory gas)**, which starts
+with its plan; see the open decision on disc jams below.
 Known red: none. The Next.js security notice still stops the first `next build` (a retry passes).
 
 ## Open decisions
-- **IB Physics modules chosen on 2026-12-05 are all built** (P3, P9, P5, P1). The others (P2,
-  P4, P6-P8, P10, P11) need new engines; which next, if any, is the author's call.
-- **Resting-contact rule for disc jams:** plan merged (PR #46), not built. Building it means stored
-  4.2 discs runs can no longer be rerun (they stay viewable). Build only on the author's go.
-- **Learning log:** entries 3.3-3.7 and 4.1 are `DRAFT`, awaiting you; 4.3's is not written yet.
+- **4.5 plan and disc jams:** 4b runs many discs on the 4.2 engine, where the resting-contact rule
+  for jams (plan merged in PR #46, not built) may matter at high density. Building that rule means
+  stored 4.2 discs runs can no longer be rerun (they stay viewable). Build only on the author's go.
+- **Learning log:** entries 3.3-3.7, 4.1, 4.3 and the IB Foundations entry (PRs #48-#50) are
+  `DRAFT`, awaiting you; 4.4's is written after its merge.
 - **Older notes:** a NumPy upgrade changes the Monte Carlo draws (re-pin its golden run); several
   golden runs match only within tolerance on this cloud CPU (only new runs were appended); a stored
   summary holding `Infinity`, or a non-object `inputs`, gives a 500 in the shared replay layer;
   Taylor/Okun defaults "not verified"; `flatten` has no recursion cap; the Next.js 16.4.1 upgrade
   and the ruleset without required checks are unchanged.
 - **Cloud Playwright:** the installed browser is build 1243, Playwright asks for 1194; a session
-  links the 1243 headless shell under the 1194 path before running end-to-end tests.
+  links `/opt/pw-browsers/chromium_headless_shell-1243` as `...-1194` before end-to-end tests.
 
-## Last task: IB Foundations P1 (project thread, 2026-12-05)
-- **Pushed on `feature/ib-foundations-kinematics` (from P5's branch), PR open as draft, not merged:**
-  - Backend `foundations/physics/kinematics/` (`core.py`, `schemas.py`, `model.py`), two kinds
-    (`line`, `projectile`), seven presets, checks KIN-SUVAT, KIN-AREA, KIN-GRADIENT, PROJ-ENGINE
-    (the main lab's projectile solution at b = 0), PROJ-LANDING, PROJ-SUVAT; an optional
-    linear-drag path; route, registry, outputs union, one golden run appended.
-  - Frontend `/foundations/physics/kinematics` (stacked s-t, v-t, a-t; path and velocity
-    components; the `ProjectileScene`), 1.6 wiring, Vitest and Playwright specs, two
-    stored-fields cases; the Physics page lists four modules.
-  - Tests: 113 model tests (exact fractions, 50-digit `decimal`, hand values), 11 API tests.
-  - Docs: SV section, learning guide Part F4, brief `A-P1`, ARCHITECTURE (decision 34 and
-    endpoints), README, ROADMAP row A4 (Track A table only), `IB_FOUNDATIONS.md` P1 status.
-- **Earlier today:** P3 (PR #48), P9 (PR #51), P5 (PR #52), all open as drafts.
+## Last task: 4.4 review-and-fix (project thread, 2026-12-09 19:55-21:30 UTC)
+- **Committed and pushed on `autopilot/working`, PR open, not merged:** merge of `main` (IB
+  Foundations P9, P5, P1; contract and index regenerated, three guide excerpt references moved).
+- **Reviews:** slice 1 (scientific core) and the whole step, one fresh Opus reviewer each.
+- **Fixes:** growth fits use each orbit's largest error and the energy chart draws the energy
+  envelope (orbit-end values hid the symplectic band: Verlet's energy read as t^2.0); IC3 applies
+  up to e = 1e-13; the plan's orbit animation added; guide 27.4, 27.5, 27.7, E27.2, the brief's
+  figure and demo, and `SCIENTIFIC_VALIDATION.md` corrected; the plan's review record updated.
+- **Timing test:** the worst-request test failed only under `pytest --cov` (28 s against 13 s);
+  it now pauses coverage while timing, with the 25 s bound unchanged.
+- **Checks run:** backend 9,960 passed (the timing test then fixed and passed alone with `--cov`);
+  contract, frontend lint, format, types, Vitest, build and Playwright: see the PR's CI.
 
 ## Learning handoff
-- **What it is:** the gradient of each motion graph is the next one down, the area under each is
-  the change in the one above; a projectile is two independent motions.
-- **Key concept:** the trapezoid rule and the central difference are exact for these straight
-  lines and parabolas, so the read-outs differ from the formulas only by rounding.
-- **Trade-off:** fluid resistance is drawn (beyond IB) but never computed into the IB numbers.
+- **What it is:** four time-stepping methods run on one orbit for many orbits against the exact
+  orbit; Euler's energy drifts, RK4's drifts slowly, the symplectic methods stay in a band.
+- **Key concept:** where you sample matters. A symplectic method's energy error swings inside each
+  orbit, so sampling only at orbit ends made a flat band look like growth.
+- **Trade-off:** the per-orbit maximum is a fairer summary, but it is still observed, not proved.

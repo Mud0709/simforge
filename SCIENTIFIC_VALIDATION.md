@@ -1913,6 +1913,61 @@ Two point masses on a bound orbit (e ≤ 0.99) in a plane, `POST
   machines. ω is not stored (meaningless for a circular orbit).
 - The check allowances are engineering constants, not derived bounds.
 
+## `physics.orbits.integrators` v1.0.0: long-run integrator comparison (roadmap 4.4)
+
+Euler, RK4, symplectic Euler and velocity Verlet on the relative Kepler problem over up to 200
+orbits at fixed steps per orbit, against the exact orbit of 4.3, `POST
+/api/v1/physics/orbits/integrators/simulate`, the page `/physics/orbits/integrators`. Plan and
+decisions D1-D11: `docs/plans/ROADMAP_4_4_PLAN.md`. Code: `physics/orbits/integrator_{study,
+schemas,model}.py`, `numerics/workbench.py` (`invariant_error`), route `api/routes/orbit_integrators.py`.
+
+### What is proved, cited, tested and observed
+- **Proved (derivation in the plan, R1):** angular momentum L = x v_y − y v_x is conserved exactly in
+  real arithmetic by symplectic Euler and velocity Verlet (q × a = 0 for a central force); in
+  floating point only rounding moves it. Check IC2 allows 10²·ε·√n_steps (an empirical rounding
+  allowance, not a bound), and only while a run has not stopped.
+- **Tested against closed forms (R2):** Euler's per-step ΔL = h²(v × a) and its first-step
+  identity on a circular orbit (|q|², |v|² grow by 1 + θ²), to 10⁻¹² (the per-run check IC3
+  applies for e ≤ 10⁻¹³, so a typed circular state whose e rounds to a few ε is checked; e adds
+  only about e·θ² to the residual); exact state at t = 0 (IC1,
+  10⁻¹⁰); the exact reference one period later (IC5, a self-consistency check, not independent).
+- **Cited, not proved (R4):** a symplectic method's energy stays bounded for very long times
+  (Hairer, Lubich, Wanner, *Geometric Numerical Integration*, ch. IX); the page says "stays
+  bounded in these runs".
+- **Tested, observed:** fitted convergence orders about {1, 4, 1, 2} within ±0.25 over per-method
+  step windows (measured 0.98 and 4.15 for Euler and RK4); at the period end symplectic Euler is
+  superconvergent, so the fit uses the maximum over all nodes. End-to-end (Playwright,
+  `e2e/orbit-integrators.spec.ts`): on `earth_sun`, Euler's energy error grows past 0.1 within 20
+  orbits; Verlet's stays under (2π/N)² at N = 100 and 1000 (measured 7e-5 and 7e-7); symplectic
+  Euler under 2π/N. These are observations at those values, not bounds.
+- **Observed (fitted):** the growth slopes of position, energy, L and the eccentricity vector per
+  run (plan D6), fitted on **each orbit's largest error** (a review fix: fitted on orbit-end
+  values, Verlet's energy at N = 100 on `earth_sun` read as t^2.0, because its band swings within
+  each orbit and is near its smallest at the end). Tested (`test_energy_growth_is_fitted_on_each_
+  orbits_largest_error`): over 40 orbits of `earth_sun` at N = 100 both symplectic methods' energy
+  slopes are within ±0.3 of 0 (measured 0.0) and RK4's is above 0.7 (measured 1.0), as the cited
+  theory predicts. The page labels each "observed (fitted)" and shows no slope for fewer than 3
+  points. The energy chart draws the energy envelope (largest |ΔE/E₀| per stretch of steps, at
+  most 200 stretches) for the same reason.
+- **Stops (D7):** `escape` (integrated E ≥ 0), `close_encounter` (r < 10⁻³ r_p) and `diverged`
+  (1e100). With `eccentric_0_7` at 40 steps per orbit all four methods stop by escape (three
+  before orbit 1, RK4 after orbit 4, observed). No real request was found that stops by close
+  encounter; that branch is tested with a planted stepper.
+- **Not covered:** orbits with e > 0.9 (capped), adaptive steps, perturbations; a stored 4.4 run
+  replays within tolerance only.
+
+### API limits (slice 2, measured)
+- **Worst valid request** (plan D8: 799,800 steps, all four methods, the `earth_sun` preset, 50
+  orbits at 2000, 1000, 500 and 499 steps per orbit): 200 in 12.7 s wall time through the app,
+  response 544 KB (observed once on the 4-CPU cloud container, 2026-12-09; not a bound). The
+  limits test asserts under 25 s and under 2 MB.
+- **Refusals** (`tests/api/test_orbit_integrators_limits.py`): unknown fields, wrong types,
+  every bound, non-finite values, e > 0.9, unbound orbits, the per-run cap (100,000 steps) and the
+  total cap (800,000 steps) give a 422 naming what to change; a body over the size limit gives 413;
+  never a 500. A tampered stored summary gives no 500 in the log or replay.
+- **Replay:** within tolerance, not bitwise (as 4.3: the exact reference uses sin, cos and atan2);
+  counts and stop reasons exact, errors relative 1e-9 with absolute floors (route `_tolerances`).
+
 ## `physics.foundations.collisions` v1.0.0: IB Foundations P3, momentum and collisions (Track A2)
 
 Two bodies collide or push apart (IB Physics A.2, 1-D SL, 2-D HL), `POST

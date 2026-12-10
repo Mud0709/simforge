@@ -31,3 +31,11 @@ describe("reopenLink: the hard-disc gas (roadmap 4.5)", () => {
     expect(reopenLink("physics.kinetic.gas", "r7")).toBe("/physics/gas?run=r7");
   });
 });
+describe("reopenLink: the long-run orbit integrators (roadmap 4.4, slice 3)", () => {
+  it("reopens an integrator-comparison run on its own page, not the two-body page", () => {
+    expect(reopenLink("physics.orbits.integrators", "r7")).toBe(
+      "/physics/orbits/integrators?run=r7",
+    );
+    expect(reopenLink("physics.orbits.two_body", "r8")).toBe("/physics/orbits?run=r8");
+  });
+});

@@ -26,6 +26,7 @@ import type {
   ResonanceSweepResponse,
   SchoolsResponse,
   SolowResponse,
+  OrbitIntegratorResponse,
   TwoBodyResponse,
 } from "./client";
 
@@ -43,6 +44,7 @@ export interface ResponseOf {
   "physics.collisions.discs": DiscsResponse;
   "physics.orbits.two_body": TwoBodyResponse;
   "physics.kinetic.gas": GasResponse;
+  "physics.orbits.integrators": OrbitIntegratorResponse;
   "physics.foundations.collisions": FoundationsCollisionsResponse;
   "physics.foundations.gravity": FoundationsGravityResponse;
   "physics.foundations.shm": FoundationsShmResponse;

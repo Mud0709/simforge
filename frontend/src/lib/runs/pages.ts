@@ -16,6 +16,7 @@ const PAGES: Record<string, string> = {
   "physics.collisions.discs": "/physics/collisions",
   "physics.orbits.two_body": "/physics/orbits",
   "physics.kinetic.gas": "/physics/gas",
+  "physics.orbits.integrators": "/physics/orbits/integrators",
   // IB Foundations (Track A) live in their own area, apart from the main labs.
   "physics.foundations.collisions": "/foundations/physics/collisions",
   "physics.foundations.gravity": "/foundations/physics/gravity",

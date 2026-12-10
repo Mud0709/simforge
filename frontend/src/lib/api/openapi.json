@@ -1983,6 +1983,50 @@
         "title": "EnergyEnvelopeSeries",
         "type": "object"
       },
+      "EnvelopeSeries": {
+        "additionalProperties": false,
+        "description": "Min and max of (E_n \u2212 E_0)/|E_0| in at most ENVELOPE_BINS contiguous bins of kept nodes,\nso spikes between orbit ends (periapsis passages) survive the decimation.",
+        "properties": {
+          "hi": {
+            "items": {
+              "type": "number"
+            },
+            "title": "Hi",
+            "type": "array"
+          },
+          "lo": {
+            "items": {
+              "type": "number"
+            },
+            "title": "Lo",
+            "type": "array"
+          },
+          "t_end": {
+            "description": "s",
+            "items": {
+              "type": "number"
+            },
+            "title": "T End",
+            "type": "array"
+          },
+          "t_start": {
+            "description": "s",
+            "items": {
+              "type": "number"
+            },
+            "title": "T Start",
+            "type": "array"
+          }
+        },
+        "required": [
+          "t_start",
+          "t_end",
+          "lo",
+          "hi"
+        ],
+        "title": "EnvelopeSeries",
+        "type": "object"
+      },
       "EnvironmentDifference": {
         "additionalProperties": false,
         "properties": {
@@ -3793,6 +3837,63 @@
         "title": "GasSpecies",
         "type": "object"
       },
+      "GrowthFit": {
+        "additionalProperties": false,
+        "description": "Observed (fitted), not proved: least squares of log\u2081\u2080 of each orbit's largest |error| on\nlog\u2081\u2080 k over the orbits k \u2265 1 where it is finite and non-zero (plan D6, fitted on the largest\nerror in each orbit since the 4.4 review). Null slope: fewer than 3 points.",
+        "properties": {
+          "label": {
+            "const": "observed (fitted)",
+            "default": "observed (fitted)",
+            "title": "Label",
+            "type": "string"
+          },
+          "n_points": {
+            "title": "N Points",
+            "type": "integer"
+          },
+          "quantity": {
+            "enum": [
+              "position",
+              "energy",
+              "angular_momentum",
+              "lrl"
+            ],
+            "title": "Quantity",
+            "type": "string"
+          },
+          "r_squared": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "R Squared"
+          },
+          "slope": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "s in 'grows like t^s'; null if not fitted",
+            "title": "Slope"
+          }
+        },
+        "required": [
+          "quantity",
+          "slope",
+          "r_squared",
+          "n_points"
+        ],
+        "title": "GrowthFit",
+        "type": "object"
+      },
       "HTTPValidationError": {
         "properties": {
           "detail": {
@@ -4264,6 +4365,63 @@
           "band"
         ],
         "title": "IncomeElasticity",
+        "type": "object"
+      },
+      "IntegratorOrbitOut": {
+        "additionalProperties": false,
+        "properties": {
+          "a": {
+            "description": "Semi-major axis, m",
+            "title": "A",
+            "type": "number"
+          },
+          "apoapsis": {
+            "description": "a(1 + e), m",
+            "title": "Apoapsis",
+            "type": "number"
+          },
+          "e": {
+            "description": "Eccentricity, dimensionless",
+            "title": "E",
+            "type": "number"
+          },
+          "energy": {
+            "description": "Specific orbital energy E\u2080 = \u2212\u03bc/(2a), J/kg",
+            "title": "Energy",
+            "type": "number"
+          },
+          "h": {
+            "description": "Specific angular momentum L\u2080 = x v_y \u2212 y v_x, m\u00b2/s",
+            "title": "H",
+            "type": "number"
+          },
+          "mu": {
+            "description": "\u03bc = G(m\u2081 + m\u2082), m\u00b3/s\u00b2",
+            "title": "Mu",
+            "type": "number"
+          },
+          "periapsis": {
+            "description": "a(1 \u2212 e), m",
+            "title": "Periapsis",
+            "type": "number"
+          },
+          "period": {
+            "description": "T = 2\u03c0 \u221a(a\u00b3/\u03bc), s",
+            "title": "Period",
+            "type": "number"
+          }
+        },
+        "required": [
+          "mu",
+          "a",
+          "e",
+          "period",
+          "energy",
+          "h",
+          "periapsis",
+          "apoapsis"
+        ],
+        "title": "IntegratorOrbitOut",
         "type": "object"
       },
       "IntegratorRun": {
@@ -7035,6 +7193,416 @@
         "title": "OrbitElementsOut",
         "type": "object"
       },
+      "OrbitEndSeries": {
+        "additionalProperties": false,
+        "description": "Every error at the orbit ends t = kT, k = 0 \u2026 orbits_completed (node k\u00b7N_o).",
+        "properties": {
+          "along_track_error": {
+            "description": "m, positive = ahead",
+            "items": {
+              "type": "number"
+            },
+            "title": "Along Track Error",
+            "type": "array"
+          },
+          "angular_momentum_error": {
+            "description": "(L_n \u2212 L_0)/|L_0|",
+            "items": {
+              "type": "number"
+            },
+            "title": "Angular Momentum Error",
+            "type": "array"
+          },
+          "energy_error": {
+            "description": "(E_n \u2212 E_0)/|E_0|",
+            "items": {
+              "type": "number"
+            },
+            "title": "Energy Error",
+            "type": "array"
+          },
+          "lrl_error": {
+            "description": "|e_n \u2212 e_0|",
+            "items": {
+              "type": "number"
+            },
+            "title": "Lrl Error",
+            "type": "array"
+          },
+          "orbit": {
+            "items": {
+              "type": "integer"
+            },
+            "title": "Orbit",
+            "type": "array"
+          },
+          "phase_error": {
+            "description": "rad",
+            "items": {
+              "type": "number"
+            },
+            "title": "Phase Error",
+            "type": "array"
+          },
+          "position_error": {
+            "description": "m",
+            "items": {
+              "type": "number"
+            },
+            "title": "Position Error",
+            "type": "array"
+          },
+          "radial_error": {
+            "description": "m, positive = away from the centre",
+            "items": {
+              "type": "number"
+            },
+            "title": "Radial Error",
+            "type": "array"
+          },
+          "t": {
+            "description": "s",
+            "items": {
+              "type": "number"
+            },
+            "title": "T",
+            "type": "array"
+          }
+        },
+        "required": [
+          "orbit",
+          "t",
+          "position_error",
+          "along_track_error",
+          "radial_error",
+          "phase_error",
+          "energy_error",
+          "angular_momentum_error",
+          "lrl_error"
+        ],
+        "title": "OrbitEndSeries",
+        "type": "object"
+      },
+      "OrbitIntegratorRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "m1": {
+            "default": 1.988409870698051e+30,
+            "description": "Mass m\u2081 in kg.",
+            "maximum": 1e+31,
+            "minimum": 1.0,
+            "title": "M1",
+            "type": "number"
+          },
+          "m2": {
+            "default": 5.9722e+24,
+            "description": "Mass m\u2082 in kg.",
+            "maximum": 1e+31,
+            "minimum": 1.0,
+            "title": "M2",
+            "type": "number"
+          },
+          "methods": {
+            "items": {
+              "enum": [
+                "euler",
+                "rk4",
+                "symplectic_euler",
+                "velocity_verlet"
+              ],
+              "type": "string"
+            },
+            "maxItems": 4,
+            "minItems": 1,
+            "title": "Methods",
+            "type": "array"
+          },
+          "orbits": {
+            "default": 20,
+            "description": "Run length in orbital periods.",
+            "maximum": 200.0,
+            "minimum": 1.0,
+            "title": "Orbits",
+            "type": "integer"
+          },
+          "save_experiment": {
+            "default": true,
+            "title": "Save Experiment",
+            "type": "boolean"
+          },
+          "steps_per_orbit": {
+            "description": "Steps per period N_o, dimensionless; each run uses h = T/N_o (s).",
+            "items": {
+              "maximum": 20000.0,
+              "minimum": 8.0,
+              "type": "integer"
+            },
+            "maxItems": 4,
+            "minItems": 1,
+            "title": "Steps Per Orbit",
+            "type": "array"
+          },
+          "vx0": {
+            "default": 0.0,
+            "description": "Relative v_x at t = 0, m/s.",
+            "maximum": 1000000.0,
+            "minimum": -1000000.0,
+            "title": "Vx0",
+            "type": "number"
+          },
+          "vy0": {
+            "default": 30286.35009294769,
+            "description": "Relative v_y at t = 0, m/s.",
+            "maximum": 1000000.0,
+            "minimum": -1000000.0,
+            "title": "Vy0",
+            "type": "number"
+          },
+          "x0": {
+            "default": 147099733358.89624,
+            "description": "Relative x at t = 0, m.",
+            "maximum": 100000000000000.0,
+            "minimum": -100000000000000.0,
+            "title": "X0",
+            "type": "number"
+          },
+          "y0": {
+            "default": 0.0,
+            "description": "Relative y at t = 0, m.",
+            "maximum": 100000000000000.0,
+            "minimum": -100000000000000.0,
+            "title": "Y0",
+            "type": "number"
+          }
+        },
+        "title": "OrbitIntegratorRequest",
+        "type": "object"
+      },
+      "OrbitIntegratorResponse": {
+        "additionalProperties": false,
+        "properties": {
+          "assumptions": {
+            "items": {
+              "$ref": "#/components/schemas/Assumption"
+            },
+            "title": "Assumptions",
+            "type": "array"
+          },
+          "checks": {
+            "items": {
+              "$ref": "#/components/schemas/ValidationCheck"
+            },
+            "title": "Checks",
+            "type": "array"
+          },
+          "exact_path": {
+            "$ref": "#/components/schemas/PathSeries",
+            "description": "The exact orbit over one period, PATH_POINTS nodes"
+          },
+          "m1": {
+            "title": "M1",
+            "type": "number"
+          },
+          "m2": {
+            "title": "M2",
+            "type": "number"
+          },
+          "metadata": {
+            "$ref": "#/components/schemas/RunMetadata"
+          },
+          "methods": {
+            "items": {
+              "enum": [
+                "euler",
+                "rk4",
+                "symplectic_euler",
+                "velocity_verlet"
+              ],
+              "type": "string"
+            },
+            "title": "Methods",
+            "type": "array"
+          },
+          "model": {
+            "$ref": "#/components/schemas/ModelInfo"
+          },
+          "orbit": {
+            "$ref": "#/components/schemas/IntegratorOrbitOut"
+          },
+          "orbits": {
+            "title": "Orbits",
+            "type": "integer"
+          },
+          "runs": {
+            "description": "Methods outer, steps_per_orbit inner",
+            "items": {
+              "$ref": "#/components/schemas/OrbitIntegratorRun"
+            },
+            "title": "Runs",
+            "type": "array"
+          },
+          "steps_per_orbit": {
+            "items": {
+              "type": "integer"
+            },
+            "title": "Steps Per Orbit",
+            "type": "array"
+          },
+          "units": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "title": "Units",
+            "type": "object"
+          },
+          "vx0": {
+            "title": "Vx0",
+            "type": "number"
+          },
+          "vy0": {
+            "title": "Vy0",
+            "type": "number"
+          },
+          "x0": {
+            "title": "X0",
+            "type": "number"
+          },
+          "y0": {
+            "title": "Y0",
+            "type": "number"
+          }
+        },
+        "required": [
+          "model",
+          "m1",
+          "m2",
+          "x0",
+          "y0",
+          "vx0",
+          "vy0",
+          "orbits",
+          "steps_per_orbit",
+          "methods",
+          "units",
+          "assumptions",
+          "orbit",
+          "exact_path",
+          "runs",
+          "checks",
+          "metadata"
+        ],
+        "title": "OrbitIntegratorResponse",
+        "type": "object"
+      },
+      "OrbitIntegratorRun": {
+        "additionalProperties": false,
+        "properties": {
+          "energy_envelope": {
+            "$ref": "#/components/schemas/EnvelopeSeries"
+          },
+          "growth": {
+            "items": {
+              "$ref": "#/components/schemas/GrowthFit"
+            },
+            "title": "Growth",
+            "type": "array"
+          },
+          "h": {
+            "description": "Step T/N_o, s",
+            "title": "H",
+            "type": "number"
+          },
+          "last_orbit_path": {
+            "$ref": "#/components/schemas/PathSeries"
+          },
+          "max_abs_angular_momentum_error": {
+            "description": "Max |L_n \u2212 L_0|/|L_0|",
+            "title": "Max Abs Angular Momentum Error",
+            "type": "number"
+          },
+          "max_abs_energy_error": {
+            "description": "Max |E_n \u2212 E_0|/|E_0| over kept nodes",
+            "title": "Max Abs Energy Error",
+            "type": "number"
+          },
+          "max_lrl_error": {
+            "description": "Max |e_n \u2212 e_0| over kept nodes",
+            "title": "Max Lrl Error",
+            "type": "number"
+          },
+          "max_position_error": {
+            "description": "Max over kept nodes, m",
+            "title": "Max Position Error",
+            "type": "number"
+          },
+          "method": {
+            "enum": [
+              "euler",
+              "rk4",
+              "symplectic_euler",
+              "velocity_verlet"
+            ],
+            "title": "Method",
+            "type": "string"
+          },
+          "n_completed": {
+            "description": "Steps kept (fewer if the run stopped)",
+            "title": "N Completed",
+            "type": "integer"
+          },
+          "n_steps": {
+            "description": "Steps requested, orbits \u00d7 N_o",
+            "title": "N Steps",
+            "type": "integer"
+          },
+          "orbit_ends": {
+            "$ref": "#/components/schemas/OrbitEndSeries"
+          },
+          "orbits_completed": {
+            "title": "Orbits Completed",
+            "type": "integer"
+          },
+          "steps_per_orbit": {
+            "title": "Steps Per Orbit",
+            "type": "integer"
+          },
+          "stop_reason": {
+            "anyOf": [
+              {
+                "enum": [
+                  "escape",
+                  "close_encounter",
+                  "diverged"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Stop Reason"
+          }
+        },
+        "required": [
+          "method",
+          "steps_per_orbit",
+          "h",
+          "n_steps",
+          "n_completed",
+          "stop_reason",
+          "orbits_completed",
+          "max_position_error",
+          "max_abs_energy_error",
+          "max_abs_angular_momentum_error",
+          "max_lrl_error",
+          "orbit_ends",
+          "energy_envelope",
+          "last_orbit_path",
+          "growth"
+        ],
+        "title": "OrbitIntegratorRun",
+        "type": "object"
+      },
       "OrbitOut": {
         "additionalProperties": false,
         "properties": {
@@ -8335,6 +8903,34 @@
           }
         },
         "title": "ParseOptions",
+        "type": "object"
+      },
+      "PathSeries": {
+        "additionalProperties": false,
+        "description": "The last kept orbit of the integrated relative position, at most PATH_POINTS nodes.",
+        "properties": {
+          "x": {
+            "description": "m",
+            "items": {
+              "type": "number"
+            },
+            "title": "X",
+            "type": "array"
+          },
+          "y": {
+            "description": "m",
+            "items": {
+              "type": "number"
+            },
+            "title": "Y",
+            "type": "array"
+          }
+        },
+        "required": [
+          "x",
+          "y"
+        ],
+        "title": "PathSeries",
         "type": "object"
       },
       "PendulumSHM": {
@@ -9830,6 +10426,9 @@
               },
               {
                 "$ref": "#/components/schemas/TwoBodyResponse"
+              },
+              {
+                "$ref": "#/components/schemas/OrbitIntegratorResponse"
               },
               {
                 "$ref": "#/components/schemas/FoundationsCollisionsResponse"
@@ -14815,6 +15414,94 @@
           }
         },
         "summary": "Simulate Kinetic Gas",
+        "tags": [
+          "physics"
+        ]
+      }
+    },
+    "/api/v1/physics/orbits/integrators/info": {
+      "get": {
+        "operationId": "orbit_integrators_info_api_v1_physics_orbits_integrators_info_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ModelInfo"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Orbit Integrators Info",
+        "tags": [
+          "physics"
+        ]
+      }
+    },
+    "/api/v1/physics/orbits/integrators/presets": {
+      "get": {
+        "operationId": "orbit_integrators_presets_api_v1_physics_orbits_integrators_presets_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "additionalProperties": true,
+                    "type": "object"
+                  },
+                  "title": "Response Orbit Integrators Presets Api V1 Physics Orbits Integrators Presets Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Orbit Integrators Presets",
+        "tags": [
+          "physics"
+        ]
+      }
+    },
+    "/api/v1/physics/orbits/integrators/simulate": {
+      "post": {
+        "operationId": "simulate_orbit_integrators_api_v1_physics_orbits_integrators_simulate_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/OrbitIntegratorRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OrbitIntegratorResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Simulate Orbit Integrators",
         "tags": [
           "physics"
         ]

@@ -26,6 +26,7 @@ import type {
   MonteCarloResponse,
   SensitivityResponse,
   SolowResponse,
+  OrbitIntegratorResponse,
   TwoBodyResponse,
   FoundationsCollisionsResponse,
   MarketResponse,
@@ -879,6 +880,67 @@ export function kineticGasTables(r: GasResponse): Table[] {
   });
   return tables;
 }
+/** Roadmap 4.4: one summary row per (method, steps per orbit) run; errors are numerical. */
+export function orbitIntegratorTables(r: OrbitIntegratorResponse): Table[] {
+  const u = r.units;
+  const runs = r.runs;
+  return [
+    {
+      name: "node_summaries",
+      label: "node summaries (numerical: errors against the exact orbit at the nodes)",
+      columns: [
+        col(
+          "method",
+          runs.map((o) => o.method),
+          u,
+          "method",
+        ),
+        col(
+          "steps_per_orbit",
+          runs.map((o) => o.steps_per_orbit),
+          u,
+          "steps_per_orbit",
+        ),
+        col(
+          "orbits_completed",
+          runs.map((o) => o.orbits_completed),
+          u,
+          "orbits_completed",
+        ),
+        col(
+          "stop_reason",
+          runs.map((o) => o.stop_reason),
+          u,
+          "stop_reason",
+        ),
+        col(
+          "max_position_error",
+          runs.map((o) => o.max_position_error),
+          u,
+          "position",
+        ),
+        col(
+          "max_abs_energy_error",
+          runs.map((o) => o.max_abs_energy_error),
+          u,
+          "steps_per_orbit",
+        ),
+        col(
+          "max_abs_angular_momentum_error",
+          runs.map((o) => o.max_abs_angular_momentum_error),
+          u,
+          "steps_per_orbit",
+        ),
+        col(
+          "max_lrl_error",
+          runs.map((o) => o.max_lrl_error),
+          u,
+          "lrl_error",
+        ),
+      ],
+    },
+  ];
+}
 
 /** Track A, A1: the market diagram's curves (exact closed forms on a price grid). */
 export function marketTables(r: MarketResponse): Table[] {
@@ -993,6 +1055,7 @@ export type ExportableResponse =
   | DiscsResponse
   | GasResponse
   | TwoBodyResponse
+  | OrbitIntegratorResponse
   | FoundationsCollisionsResponse
   | MarketResponse
   | FoundationsGravityResponse
@@ -1036,6 +1099,8 @@ export function exportTables(response: ExportableResponse): Table[] {
       return kineticGasTables(response as GasResponse);
     case "physics.orbits.two_body":
       return orbitsTwoBodyTables(response as TwoBodyResponse);
+    case "physics.orbits.integrators":
+      return orbitIntegratorTables(response as OrbitIntegratorResponse);
     case "physics.foundations.collisions":
       return foundationsCollisionsTables(response as FoundationsCollisionsResponse);
     case "physics.foundations.gravity":

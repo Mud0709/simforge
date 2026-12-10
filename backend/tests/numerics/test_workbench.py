@@ -219,3 +219,53 @@ def test_envelope_rejects_bad_input() -> None:
         energy_envelope(t, np.zeros(4), 3)
     with pytest.raises(ValueError, match="empty"):
         energy_envelope(np.array([]), np.array([]), 3)
+
+
+# --- invariant_error (roadmap 4.4, slice 1; plan D5) ---------------------------------------
+# API the builder must implement, in ``simforge.numerics.workbench``:
+# ``invariant_error(t: FloatArray, values: FloatArray, scale: float) -> FloatArray``, the
+# relative drift series (values - values[0]) / scale (signed, same length as t; the first
+# entry exactly 0). ``ValueError`` whose message contains "length" for mismatched lengths,
+# "empty" for no nodes and "scale" for a scale that is not finite and > 0. Generic: no model
+# knowledge (E is passed with scale |E0|, L with |L0|, the LRL components with 1).
+# Imported inside each test so the slice-2.4 tests above keep running before it exists.
+# References: binary-exact hand values, and a case where dividing before subtracting loses
+# the answer.
+
+
+def test_invariant_error_is_the_signed_relative_drift() -> None:
+    from simforge.numerics.workbench import invariant_error
+
+    t = np.array([0.0, 0.5, 1.0, 1.5])
+    values = np.array([3.0, 3.5, 2.0, 3.0])
+    out = invariant_error(t, values, 2.0)
+    # Every value and quotient is a binary fraction: exact in float64.
+    np.testing.assert_array_equal(out, np.array([0.0, 0.25, -0.5, 0.0]))
+    assert out.shape == t.shape
+    # Negative invariants (a bound orbit's energy) are scaled by the magnitude given.
+    neg = invariant_error(t, -values, 2.0)
+    np.testing.assert_array_equal(neg, np.array([0.0, -0.25, 0.5, 0.0]))
+
+
+def test_invariant_error_subtracts_before_scaling() -> None:
+    """values = (1e16, 1e16 + 2): the difference 2 is exact (float spacing 2 at 1e16), so the
+    drift is 2/3 to one rounding. Dividing first (v/3 - v0/3) rounds each quotient to a
+    spacing of 0.5 and returns 0.5 or 1.0, not 0.667."""
+    from simforge.numerics.workbench import invariant_error
+
+    out = invariant_error(np.array([0.0, 1.0]), np.array([1e16, 1e16 + 2.0]), 3.0)
+    assert out[0] == 0.0
+    assert out[1] == rel_approx(2.0 / 3.0, EPS)
+
+
+def test_invariant_error_rejects_bad_input() -> None:
+    from simforge.numerics.workbench import invariant_error
+
+    t = np.arange(3.0)
+    with pytest.raises(ValueError, match="length"):
+        invariant_error(t, np.zeros(2), 1.0)
+    with pytest.raises(ValueError, match="empty"):
+        invariant_error(np.array([]), np.array([]), 1.0)
+    for bad in (0.0, -1.0, np.nan, np.inf):
+        with pytest.raises(ValueError, match="scale"):
+            invariant_error(t, np.zeros(3), bad)

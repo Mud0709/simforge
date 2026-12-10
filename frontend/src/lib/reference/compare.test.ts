@@ -845,3 +845,106 @@ describe("hard-disc gas (roadmap 4.5): inputs and summary as the run record stor
     expect(f.equilibrated).toBe(false);
   });
 });
+describe("long-run orbit integrators (roadmap 4.4, slice 3): inputs and summary as stored", () => {
+  // The stored inputs are `req.model_dump(exclude={"save_experiment"})` and the stored summary is
+  // `summary()` in backend/src/simforge/physics/orbits/integrator_model.py:373-390: e, period and
+  // `runs`, a dict keyed "<method>@<steps per orbit>" holding seven values per run (flattened with
+  // dots: "runs.euler@50.n_completed"). The response also echoes the orbit's other elements, the
+  // series, the paths and the checks, which are shown, not stored: none may appear here.
+  const RUN = (
+    method: string,
+    n: number,
+    o: { stop: string | null; done: number; en: number; pos?: number },
+  ) => ({
+    method,
+    steps_per_orbit: n,
+    h: 1e6 / n,
+    n_steps: 3 * n,
+    n_completed: o.done * n,
+    stop_reason: o.stop,
+    orbits_completed: o.done,
+    max_position_error: o.pos ?? 1e3,
+    max_abs_energy_error: o.en,
+    max_abs_angular_momentum_error: 2e-9,
+    max_lrl_error: 3e-7,
+    orbit_ends: { orbit: [0] },
+    energy_envelope: { lo: [] },
+    last_orbit_path: { x: [] },
+    growth: [],
+  });
+  const orb = (o: { en?: number; steps?: number[]; stop?: string | null } = {}) =>
+    as({
+      model: { id: "physics.orbits.integrators", version: "1.0.0", name: "I" },
+      m1: 7.1e24,
+      m2: 3.3e22,
+      x0: 3.7e8,
+      y0: 1.1e8,
+      vx0: -180,
+      vy0: 880,
+      orbits: 3,
+      steps_per_orbit: o.steps ?? [50, 200],
+      methods: ["euler", "rk4"],
+      units: { mass: "kg" },
+      orbit: { mu: 4.76e14, a: 2.87e8, e: 0.355, period: 1.4e6, energy: -8.3e5, h: 1e13 },
+      exact_path: { x: [1], y: [1] },
+      runs: [
+        RUN("euler", 50, { stop: o.stop ?? null, done: 3, en: o.en ?? 0.5 }),
+        RUN("euler", 200, { stop: null, done: 3, en: 0.125 }),
+        RUN("rk4", 50, { stop: "escape", done: 1, en: 1e-6, pos: 2e5 }),
+        RUN("rk4", 200, { stop: null, done: 3, en: 2e-9 }),
+      ],
+      checks: [],
+      metadata: meta("orb"),
+    });
+
+  it("inputs: the six orbit fields, orbits, and both lists kept whole (no save_experiment)", () => {
+    expect(inputFields(orb())).toEqual({
+      m1: 7.1e24,
+      m2: 3.3e22,
+      x0: 3.7e8,
+      y0: 1.1e8,
+      vx0: -180,
+      vy0: 880,
+      orbits: 3,
+      steps_per_orbit: [50, 200],
+      methods: ["euler", "rk4"],
+    });
+  });
+
+  it("summary: e and period, then seven values per run under 'method@steps', nothing else", () => {
+    const s = summaryFields(orb());
+    expect(s.e).toBe(0.355);
+    expect(s.period).toBe(1.4e6);
+    expect(Object.keys(s).filter((k) => !k.startsWith("runs."))).toEqual(["e", "period"]);
+    expect(Object.keys(s).filter((k) => k.startsWith("runs."))).toHaveLength(4 * 7);
+    expect(s["runs.euler@50.n_completed"]).toBe(150); // 3 orbits x 50 steps
+    expect(s["runs.euler@50.orbits_completed"]).toBe(3);
+    expect(s["runs.euler@50.stop_reason"]).toBeNull();
+    expect(s["runs.euler@50.max_abs_energy_error"]).toBe(0.5);
+    expect(s["runs.euler@200.max_abs_energy_error"]).toBe(0.125);
+    expect(s["runs.rk4@50.stop_reason"]).toBe("escape");
+    expect(s["runs.rk4@50.orbits_completed"]).toBe(1);
+    expect(s["runs.rk4@50.n_completed"]).toBe(50);
+    expect(s["runs.rk4@50.max_position_error"]).toBe(2e5);
+    expect(s["runs.rk4@200.max_abs_angular_momentum_error"]).toBe(2e-9);
+    expect(s["runs.rk4@200.max_lrl_error"]).toBe(3e-7);
+    expect(s["runs.rk4@200.max_abs_energy_error"]).toBe(2e-9);
+  });
+
+  it("compares two runs: a changed step list is an input change, a changed energy a number change", () => {
+    const c = compareRuns(orb({ en: 0.5 }), orb({ en: 0.25, steps: [50, 100] }));
+    expect(c?.inputs).toEqual([
+      { field: "steps_per_orbit", reference: [50, 200], current: [50, 100] },
+    ]);
+    const by = Object.fromEntries((c?.summary ?? []).map((r) => [r.field, r]));
+    // Hand-worked: 0.5 -> 0.25 is -0.25 and -0.25 / 0.5 = -50%.
+    expect(by["runs.euler@50.max_abs_energy_error"]).toMatchObject({
+      kind: "number",
+      reference: 0.5,
+      current: 0.25,
+      absolute: -0.25,
+      relative: -0.5,
+    });
+    expect(by["runs.rk4@50.stop_reason"]).toMatchObject({ kind: "other", equal: true });
+  });
+});
