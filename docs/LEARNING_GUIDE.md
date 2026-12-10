@@ -2060,7 +2060,7 @@ what's allowed.
 
 ### [2] Sending it: `frontend/src/lib/api/client.ts:87-117`
 
-<!-- src: frontend/src/lib/api/client.ts:194-209 -->
+<!-- src: frontend/src/lib/api/client.ts:202-217 -->
 ```ts
 async function request<T>(path: string, init?: RequestInit): Promise<T> {
   let res: Response;
@@ -3080,7 +3080,7 @@ That is exactly what `POST /experiments/{id}/outputs` does. The log never stored
 (ARCHITECTURE decision 5: a projectile run has thousands of numbers, its inputs a dozen), so
 the curves of a stored run exist only after computing it again:
 
-<!-- src: backend/src/simforge/api/outputs.py:144-156 -->
+<!-- src: backend/src/simforge/api/outputs.py:147-159 -->
 ```python
 async def recompute_outputs(
     record: ExperimentRecord, body: RecomputeRequest, repo: ExperimentRepository
@@ -3218,7 +3218,7 @@ For each summary value, with reference value `a` and new value `b`, the table sh
 - the **change** `b − a`, in the value's own units;
 - the **relative change** `(b − a) / |a|`, as a percentage.
 
-<!-- src: frontend/src/lib/reference/compare.ts:630-648 -->
+<!-- src: frontend/src/lib/reference/compare.ts:674-692 -->
 ```ts
 export function summaryDiff(reference: ModelResponse, current: ModelResponse): SummaryRow[] {
   const [a, b] = [summaryFields(reference), summaryFields(current)];
@@ -6299,6 +6299,199 @@ is not zero?
   about where the steps are needed?
 - **E27.4** Repeat the proof of 27.3 for forward Euler's first step and find the extra term.
 - **E27.5** Why is the fitted slope called "observed (fitted)" and not "the order of the method"?
+
+## Part 28 — A gas of hard discs: pressure, temperature and the spread of speeds
+
+**Code:** `backend/src/simforge/physics/kinetic/` (`engine_gas.py`, `speed_law.py`,
+`gas_schemas.py`, `gas_model.py`), the route `api/routes/kinetic.py`, the page `/physics/gas`
+(`GasLab.tsx`, `GasResults.tsx`, `animation/GasScene.tsx`). Roadmap 4.5 (4b); plan and decisions
+D1-D8: `docs/plans/ROADMAP_4_5_PLAN.md`.
+**Read after:** Part 25 (discs in a box: contact times and the collision rule) and Part 1.7
+(rounding).
+
+**Labels** as in Part 24: **proved**, **cited**, **tested**, **statistical**, **observed**.
+**IB level:** 28.1-28.3 are IB Physics B.3 (gas laws and the kinetic model) as listed for P7 in
+`IB_FOUNDATIONS.md` (the detailed syllabus lines are not verified there), here in two dimensions;
+28.4-28.6 are Beyond IB, as ideas, and are explained that way.
+
+### 28.1 Intuition: a gas is many collisions, and its numbers are averages **[IB-friendly]**
+The IB kinetic model says: a gas is many small particles moving at random, bouncing off each other
+and the walls; **pressure** is the push of the wall hits, and **temperature** measures the mean
+kinetic energy. This page builds exactly that, with no formula for pressure put in: 200 discs at
+most, each moving in a straight line until it meets another disc or a wall, and the simulation
+**measures** what comes out.
+
+Three things make it a real experiment rather than a cartoon:
+- the collisions are **exact** (the same rule as Part 25, with e = 1: no energy is lost);
+- the answers are **averages over time**, so each has an error bar;
+- the answers are compared with laws found by other people (**cited**), never with the code's own
+  output.
+
+Units are SI: an argon-like disc has m ≈ 6.63 × 10⁻²⁶ kg and R = 1.88 × 10⁻¹⁰ m (a model
+radius, of the order of argon's size). In 2-D a "volume" is an area A and a "pressure" is a force
+per unit **length** of wall (N/m).
+
+### 28.2 Temperature is kinetic energy **[IB-friendly]**
+In 3-D the IB result is ½m⟨v²⟩ = (3/2)k_B T: three directions, ½k_B T each. A disc can only move
+in two directions, so in 2-D
+
+  KE per disc = k_B T, that is T = KE / (N k_B).
+
+With e = 1 the total KE never changes (check **G1**: it is constant to rounding, **tested** over
+100,000 events), so T is fixed by the starting temperature T₀ you type: the page sets
+KE₀ = N k_B T₀ exactly. What *does* change is how that energy is shared out (28.4).
+
+With two species (say helium-like and argon-like, mass ratio 10) the light discs move faster, but
+in equilibrium **each species has the same mean KE** (equipartition, **cited**). The page measures
+T₁ and T₂ separately and tests whether they agree (check **G6**, 28.5).
+
+### 28.3 Pressure from wall hits **[IB-friendly]**
+When a disc of mass m hits the right wall with velocity component vₓ, the wall reverses vₓ and
+receives impulse 2m|vₓ|. Add up every wall impulse over a long time Δt and divide by Δt: that is
+the average force. Divide by the length of wall and you have the 2-D pressure P.
+
+**One disc, by hand (R1, tested to 10⁻¹²).** A disc in a box of width Lₓ can travel only
+Lₓ − 2R between the walls (its centre stops R from each wall). It hits the right wall every
+2(Lₓ − 2R)/|vₓ| seconds, so the average force on that wall is
+
+  2m|vₓ| / (2(Lₓ − 2R)/|vₓ|) = m vₓ² / (Lₓ − 2R).
+
+This is why the page uses the **reachable area** A′ = (Lₓ − 2R)(L_y − 2R) and the reachable
+perimeter: with them, discs that never meet each other give exactly the 2-D ideal gas law
+P A′ = N k_B T.
+
+The page reports the **compressibility factor**
+
+  Z = P A′ / (N k_B T),
+
+which is 1 for an ideal gas. Any departure from 1 is caused by the discs hitting **each other**.
+
+### 28.4 Why the speeds spread out, and which law they follow **[Beyond IB, as an idea]**
+Start every disc at the same speed (preset `same speed`). After a few collisions per disc the
+speeds are spread out: a glancing collision can leave one disc almost at rest and the other
+faster. Total energy stays fixed; only the sharing changes.
+
+Which spread? Count the ways to share a fixed energy among N discs. With energy E fixed, the N
+velocity pairs lie on a "sphere" in 2N dimensions, and if the motion visits every part of it
+evenly (**ergodicity: assumed, not proved** for discs in a box), the chance of one disc having
+speed v works out (**cited**, derived in the plan) as
+
+  f_N(v) ∝ v (1 − m v² / 2E)^(N−2), up to the largest speed √(2E/m).
+
+For many discs this becomes the 2-D **Maxwell-Boltzmann** law f(v) = (m v / k_B T) e^(−m v² / 2k_B T).
+The code uses the exact finite-N form for the test, as a cumulative probability:
+
+<!-- src: backend/src/simforge/physics/kinetic/speed_law.py:58-63 -->
+```python
+def finite_n_cdf(v: float | FloatArray, mass: float, energy: float, n: int) -> float | FloatArray:
+    """R3: F_N(v) = 1 − (1 − m v²/2E)^(n−1), 0 below v = 0 and 1 above √(2E/m)."""
+    _check_n(n)
+    va = np.asarray(v, dtype=np.float64)
+    x = _x(va, mass, energy)
+    return _out(np.where(va <= 0.0, 0.0, 1.0 - (1.0 - x) ** (n - 1)), v)
+```
+
+On the page each species gets a histogram (grey bars) with both laws drawn as expected counts:
+the exact law for N discs (solid) and Maxwell-Boltzmann (dashed). For 40 discs they are already
+close; for 50 or more they differ by at most 0.005 in cumulative probability, so the test cannot
+tell them apart (the page says so).
+
+### 28.5 What a statistical test can and cannot say **[Beyond IB, as an idea]**
+The speeds are random, so "the histogram matches the curve" needs a rule. The page uses the
+**Kolmogorov-Smirnov** test: it finds the largest gap D between the measured cumulative
+proportion and the law's, and asks how often a gap that large would happen by chance if the law
+were true. That chance is the **p-value**.
+
+- The test **fails** if p < α = 0.001. So even when the law is right, about **1 run in 1,000
+  fails** by bad luck (the false-alarm rate). With two species each is tested at α/2, so the
+  whole check keeps the 1 in 1,000 rate.
+- A **pass** does not prove the law; it means the data are consistent with it at this sample
+  size. A planted wrong law (Maxwell-Boltzmann for N = 2) is rejected in the tests, which shows
+  the test has teeth.
+- The samples must be close to independent: one disc per snapshot, snapshots at least 5
+  collisions per disc apart, at least 200 samples (otherwise "not enough samples").
+
+Equipartition (G6) compares T₁ − T₂ with 3 standard errors. The error is taken from the
+**difference in each time block**, because n₁T₁ + n₂T₂ is fixed: when one species is hot the other
+is cool, so their errors are linked and adding them separately would understate the spread.
+
+### 28.6 Error bars, equilibration and the walls **[Beyond IB, as an idea]**
+- **Equilibration.** Statistics start only once **every** disc has had at least 10 collisions
+  with other discs (wall hits do not change a speed). If that never happens the page says **"not
+  equilibrated"**: no statistics, which is neither a pass nor a fail. A thin box is the easy way to
+  see it.
+- **Error bars.** The measurement time is cut into 20 blocks; Z is measured in each, and the
+  standard error is the spread of the 20 values divided by √20 (**observed**, not a bound).
+- **References for Z.** The virial series Z ≈ 1 + 2η′ + 3.128η′² (the 2η′ term is **exact** for
+  hard discs; the next is **cited**), and Henderson's equation Z = (1 + η′²/8)/(1 − η′)²
+  (**cited, approximate**), where η′ = NπR²/A′ is the fraction of the area the discs cover.
+- **Walls.** In the dense preset Z ≈ 1.88 while Henderson says 2.06: about 9 % low (**observed**).
+  In a small box the discs crowd into a layer at the walls, so the middle of the box is slightly
+  less dense than N/A′, and the wall pressure is lower. Making the box larger at the same η′
+  shrinks the gap: −0.28 at 10 diameters, −0.18 at 15, −0.13 at 24 (**observed**, recorded in
+  `SCIENTIFIC_VALIDATION.md`). Henderson describes an infinite gas; this is a small box.
+
+### 28.7 Engineering: an event queue **[Beyond IB, as an idea]**
+Part 25 re-checked every pair after every collision: fine for 8 discs, far too slow for 200
+(about 20,000 pairs, hundreds of thousands of times). The gas engine keeps a **queue** of
+predicted events sorted by time (a heap), and each disc carries a **collision counter**. When a
+disc collides, every prediction involving it is now wrong, but rather than search the queue for
+them, the engine just notes that the counter moved on: a popped prediction whose counters do not
+match is **stale** and skipped.
+
+<!-- src: backend/src/simforge/physics/kinetic/engine_gas.py:182-190 -->
+```python
+    def _valid(self, e: _Entry) -> bool:
+        _, _, _, i, j, _, ci, cj = e
+        return ci == self.count[i] and (j < 0 or cj == self.count[j])
+
+    def _pop_valid(self) -> _Entry | None:
+        while self._heap:
+            e = heapq.heappop(self._heap)
+            if self._valid(e):
+                return e
+```
+
+How do we know the new engine is right? It is **cross-checked** against Part 25's engine, an
+independent implementation of the same rules: the same next event over 1,000 random states
+(**tested**), and the same sequence for at least 40 events. After that the two drift apart, not
+because one is wrong but because hard discs are **chaotic** (Part 25.6): a difference in the last
+digit grows at every collision.
+
+One more trap: events closer in time than rounding are treated as simultaneous. Part 25's window
+had a floor of about 10⁻¹⁵ s, harmless for metre-sized discs; but argon-sized discs collide every
+10⁻¹³ s, so that floor would have merged unrelated events. The gas uses the box crossing time
+instead, and a test runs the same start scaled down by 10⁸ to show nothing changes.
+
+### 28.8 What is proved, cited, tested, statistical and observed
+| Claim | Label |
+|---|---|
+| KE constant to rounding; no overlap; pair momentum and angular momentum kept (G1-G3) | tested bounds, checked every run |
+| The engine finds the same next event as 4.2's | tested (1,000 states) |
+| One disc's wall pressure m vₓ²/(Lₓ − 2R) | proved by hand, tested to 10⁻¹² |
+| The 2η′ term of Z | proved (exact for hard discs) |
+| Henderson's equation, the next virial term | cited, approximate |
+| The finite-N speed law | cited derivation, assuming ergodicity |
+| Speeds follow it; species share T | statistical (α = 0.001; 3 standard errors) |
+| Z in the presets; the wall-layer trend; run times | observed |
+
+### 28.9 Checkpoint **[answer in your own words]**
+Why does a run of 40 discs that all start at the same speed end up with a spread of speeds, even
+though no energy is added or lost?
+
+### 28.10 Exercises (no solutions given)
+- **E28.1** Run `argon dilute`. Z is about 1.02. Use 28.6 to say which part of the 0.02 comes from
+  the discs' own size.
+- **E28.2** Run `he ar mixture`. Which species has the wider speed histogram? Use 28.2 to explain
+  why, given that both have the same temperature.
+- **E28.3** Change the seed of `same speed` five times and note the KS p-value each time. Roughly
+  how many failures would you expect in 1,000 seeds? Why must a failing seed never be swapped for a
+  passing one?
+- **E28.4** Make a run that shows "not equilibrated". What did you change, and why does that cut
+  the number of collisions between discs?
+- **E28.5** Use 28.3 to show that one disc pushes on the right wall with pressure m vₓ²/A′ and on
+  the top wall with m v_y²/A′. Why does the average of the two give k_B T/A′ for one disc, and
+  P A′ = N k_B T for N discs that never meet?
 
 ---
 

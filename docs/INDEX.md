@@ -16,57 +16,58 @@ is in `CLAUDE.md`).
 - 323-333: 6. Pausing and resuming
 - 334-343: 7. Reply at the end of a tick
 
-## `ARCHITECTURE.md` (939 lines)
+## `ARCHITECTURE.md` (971 lines)
 - 7-19: System overview
-- 20-123: Repository layout
-- 124-861: Key decisions
-  - 126-131: 1. Modular monolith, not microservices
-  - 132-141: 2. The scientific core is pure and framework-free
-  - 142-161: 3. Validation at the boundary, with stated units
-  - 162-167: 4. One source of truth for the API contract
-  - 168-195: 5. The experiment log stores inputs, not outputs (plus a fingerprint of the outputs)
-  - 196-199: 6. The browser talks only to Next.js
-  - 200-204: 7. Charts: Plotly, loaded lazily
-  - 205-212: 8. Tooling
-  - 213-219: 9. Generic numerics live apart from any model
-  - 220-237: 10. One experiment-log path for every model, and a model registry
-  - 238-265: 11. One scientific workspace for every lab
-  - 266-282: 12. Per-run validation is data, not decoration
-  - 283-306: 13. Imported datasets live for one request; their identity is a hash
-  - 307-316: 14. Request bodies are capped before they are read
-  - 317-326: 15. Replay compares answers, not just questions
-  - 327-338: 16. The experiment log is generic (roadmap 1.5)
-  - 339-405: 17. Comparison and export (roadmap 1.6)
-  - 406-436: 18. Quadratic drag is a new model, not an option (roadmap 2.1)
-  - 437-471: 19. The quadratic-drag angle sweep is a new model built from 2.1 runs (roadmap 2.2)
-  - 472-491: 20. The oscillator is a pure exact solution plus a checked numerical solve (roadmap 2.3)
-  - 492-513: 21. The methods workbench is a model-free driver, with studies per model (roadmap 2.4)
-  - 514-541: 22. A resonance sweep is a new model built from 2.3 runs, on a shared sweep driver (roadmap 2.5)
-  - 542-568: 23. The animation plays back computed samples; the player is shared inside the Physics lab (roadmap 2.6)
-  - 569-596: 24. Shocks and equations are data in the response; deviations have their own recurrence (roadmap 3.1)
-  - 597-627: 25. AD-AS is a gap-form model with two contracting recurrences, and the shock editor is shared (roadmap 3.2)
-  - 628-662: 26. The NK model is in deviation form, refuses unstable sets exactly and has a second-order gap recurrence (roadmap 3.3)
-  - 663-689: 27. Impulse responses are a study model on the NK engine, with the shock library served as data (roadmap 3.4)
-  - 690-707: 28. Schools of thought are fixed, named parameter sets run through the 3.4 study (roadmap 3.5)
-  - 708-726: 29. Monte Carlo is a model of its own on the NK engine, with the seed as an input (roadmap 3.6)
-  - 727-741: 30. Sensitivity is a study model over the 3.4 study, on the shared sweep driver (roadmap 3.7)
-  - 742-761: 31. Collisions are event-driven, and their samples are exact (roadmap 4.1)
-  - 762-791: 32. Discs in a box: 2-D events, no position correction, a stable root (roadmap 4.2)
-  - 792-815: 33. Two-body orbits: exact from Kepler's equation, a safeguarded solver, replay within tolerance (roadmap 4.3)
-  - 816-833: 35. Long-run integrator comparison: a relative-motion study on the 2.4 driver, errors against the 4.3 exact orbit (roadmap 4.4)
-  - 834-861: 34. IB Foundations live in their own area, on the same studio core (Track A)
-- 862-919: API endpoints
-- 920-935: Adding a new model (the intended pattern)
-- 936-939: Deliberately not included (yet)
+- 20-124: Repository layout
+- 125-890: Key decisions
+  - 127-132: 1. Modular monolith, not microservices
+  - 133-142: 2. The scientific core is pure and framework-free
+  - 143-162: 3. Validation at the boundary, with stated units
+  - 163-168: 4. One source of truth for the API contract
+  - 169-196: 5. The experiment log stores inputs, not outputs (plus a fingerprint of the outputs)
+  - 197-200: 6. The browser talks only to Next.js
+  - 201-205: 7. Charts: Plotly, loaded lazily
+  - 206-213: 8. Tooling
+  - 214-220: 9. Generic numerics live apart from any model
+  - 221-238: 10. One experiment-log path for every model, and a model registry
+  - 239-266: 11. One scientific workspace for every lab
+  - 267-283: 12. Per-run validation is data, not decoration
+  - 284-307: 13. Imported datasets live for one request; their identity is a hash
+  - 308-317: 14. Request bodies are capped before they are read
+  - 318-327: 15. Replay compares answers, not just questions
+  - 328-339: 16. The experiment log is generic (roadmap 1.5)
+  - 340-406: 17. Comparison and export (roadmap 1.6)
+  - 407-437: 18. Quadratic drag is a new model, not an option (roadmap 2.1)
+  - 438-472: 19. The quadratic-drag angle sweep is a new model built from 2.1 runs (roadmap 2.2)
+  - 473-492: 20. The oscillator is a pure exact solution plus a checked numerical solve (roadmap 2.3)
+  - 493-514: 21. The methods workbench is a model-free driver, with studies per model (roadmap 2.4)
+  - 515-542: 22. A resonance sweep is a new model built from 2.3 runs, on a shared sweep driver (roadmap 2.5)
+  - 543-569: 23. The animation plays back computed samples; the player is shared inside the Physics lab (roadmap 2.6)
+  - 570-597: 24. Shocks and equations are data in the response; deviations have their own recurrence (roadmap 3.1)
+  - 598-628: 25. AD-AS is a gap-form model with two contracting recurrences, and the shock editor is shared (roadmap 3.2)
+  - 629-663: 26. The NK model is in deviation form, refuses unstable sets exactly and has a second-order gap recurrence (roadmap 3.3)
+  - 664-690: 27. Impulse responses are a study model on the NK engine, with the shock library served as data (roadmap 3.4)
+  - 691-708: 28. Schools of thought are fixed, named parameter sets run through the 3.4 study (roadmap 3.5)
+  - 709-727: 29. Monte Carlo is a model of its own on the NK engine, with the seed as an input (roadmap 3.6)
+  - 728-742: 30. Sensitivity is a study model over the 3.4 study, on the shared sweep driver (roadmap 3.7)
+  - 743-762: 31. Collisions are event-driven, and their samples are exact (roadmap 4.1)
+  - 763-792: 32. Discs in a box: 2-D events, no position correction, a stable root (roadmap 4.2)
+  - 793-816: 33. Two-body orbits: exact from Kepler's equation, a safeguarded solver, replay within tolerance (roadmap 4.3)
+  - 817-834: 35. Long-run integrator comparison: a relative-motion study on the 2.4 driver, errors against the 4.3 exact orbit (roadmap 4.4)
+  - 835-862: 36. A kinetic-theory gas: an event-queue engine beside 4.2's, statistics with stated error rates (roadmap 4.5)
+  - 863-890: 34. IB Foundations live in their own area, on the same studio core (Track A)
+- 891-951: API endpoints
+- 952-967: Adding a new model (the intended pattern)
+- 968-971: Deliberately not included (yet)
 
-## `README.md` (328 lines)
-- 16-271: What works today
-- 272-291: Quick start (macOS or Linux)
-- 292-307: Checks
-- 308-320: Project layout
-- 321-328: Engineering standards
+## `README.md` (338 lines)
+- 16-281: What works today
+- 282-301: Quick start (macOS or Linux)
+- 302-317: Checks
+- 318-330: Project layout
+- 331-338: Engineering standards
 
-## `SCIENTIFIC_VALIDATION.md` (3641 lines)
+## `SCIENTIFIC_VALIDATION.md` (3732 lines)
 - 6-29: Principles
 - 30-196: `physics.projectile` v1.1.0: projectile motion with linear drag
   - 35-46: Model
@@ -158,129 +159,134 @@ is in `CLAUDE.md`).
 - 1916-1970: `physics.orbits.integrators` v1.0.0: long-run integrator comparison (roadmap 4.4)
   - 1924-1958: What is proved, cited, tested and observed
   - 1959-1970: API limits (slice 2, measured)
-- 1971-2038: `physics.foundations.collisions` v1.0.0: IB Foundations P3, momentum and collisions (Track A2)
-  - 1979-2002: What it computes, and how each number is obtained
-  - 2003-2026: Proved, tested, observed
-  - 2027-2038: Limitations
-- 2039-2101: `physics.foundations.gravity` v1.0.0: IB Foundations P9, gravitational fields and circular orbits
-  - 2048-2072: What it computes, and how each number is obtained
-  - 2073-2092: Proved, tested, observed
-  - 2093-2101: Limitations
-- 2102-2155: `physics.foundations.shm` v1.0.0: IB Foundations P5, simple harmonic motion
-  - 2110-2128: What it computes, and how each number is obtained
-  - 2129-2146: Proved, tested, observed
-  - 2147-2155: Limitations
-- 2156-2215: `physics.foundations.kinematics` v1.0.0: IB Foundations P1, kinematics and motion graphs
-  - 2164-2186: What it computes, and how each number is obtained
-  - 2187-2207: Proved, tested, observed
-  - 2208-2215: Limitations
-- 2216-2352: `economy.solow` v1.0.0: Solow growth model in discrete time
-  - 2222-2243: Model
-  - 2244-2279: Mathematical guarantees (proved; the tests check the implementation obeys them)
-  - 2280-2287: Numerical-analysis issue handled: cancellation in λ
-  - 2288-2309: Empirical evidence (held on the grid; not theorems)
-  - 2310-2325: What is tested
-  - 2326-2335: Per-run checks shown in the app
-  - 2336-2340: Observed (2026-10-15, default inputs)
-  - 2341-2352: Limitations
-- 2353-2482: `economy.multiplier` v1.0.0: Keynesian dynamic multiplier (expenditure lag)
-  - 2366-2377: Model
-  - 2378-2396: Mathematical guarantees (proved on paper; the tests check the implementation obeys them)
-  - 2397-2401: Numerical-analysis issue handled
-  - 2402-2424: What is tested
-  - 2425-2439: Per-run checks shown in the app
-  - 2440-2451: Replay tolerances (`_multiplier_tolerances`)
-  - 2452-2463: Observed (2026-11-28, one machine)
-  - 2464-2482: Limitations
-- 2483-2654: `economy.ad_as` v1.0.0: AD-AS, short and long run (naive price expectations)
-  - 2498-2516: Model
-  - 2517-2531: Assumptions (modelling choices, labelled so on the page; **not proved, not tested as true**)
-  - 2532-2555: Mathematical guarantees (proved on paper; the tests check the implementation obeys them)
-  - 2556-2561: Numerical-analysis issue handled
-  - 2562-2587: What is tested
-  - 2588-2605: Per-run checks shown in the app
-  - 2606-2618: Replay tolerances (`_ad_as_tolerances`)
-  - 2619-2632: Observed (2026-11-28, one machine)
-  - 2633-2654: Limitations
-- 2655-2849: `economy.nk3` v1.0.0: backward-looking three-equation New Keynesian model with Okun's law
-  - 2670-2694: Model
-  - 2695-2718: Assumptions (modelling choices, labelled so on the page; **not proved, not tested as true**)
-  - 2719-2743: Mathematical guarantees (proved on paper; the tests check the implementation obeys them)
-  - 2744-2752: Numerical-analysis issues handled
-  - 2753-2780: What is tested
-  - 2781-2798: Per-run checks shown in the app
-  - 2799-2816: Replay tolerances (`_nk3_tolerances`)
-  - 2817-2827: Observed (2026-11-29, one machine)
-  - 2828-2849: Limitations
-- 2850-2955: `economy.nk3.impulse_responses` v1.0.0: shock library and impulse responses of the NK model
-  - 2858-2873: Model
-  - 2874-2880: Assumptions (modelling choices; **not proved, not tested as true**)
-  - 2881-2894: Mathematical guarantees (proved on paper; the tests check the implementation obeys them)
-  - 2895-2905: Numerical-analysis issues handled
-  - 2906-2927: What is tested
-  - 2928-2930: Per-run checks shown in the app
-  - 2931-2936: Replay tolerances (`_irf_tolerances`)
-  - 2937-2944: Observed (2026-11-29, one machine, defaults `a = 1`, `κ = 0.5`, `φ_π = φ_x = 0.5`, `β = 2`, H = 40)
-  - 2945-2955: Limitations
-- 2956-3039: `economy.nk3.schools` v1.0.0: schools of thought as assumption sets of the NK model
-  - 2964-2972: Model
-  - 2973-2981: Assumptions (modelling choices; **not proved, not tested as true**)
-  - 2982-2995: Mathematical guarantees (proved on paper; the tests check the implementation obeys them)
-  - 2996-3001: Numerical-analysis issues handled
-  - 3002-3017: What is tested
-  - 3018-3020: Per-run checks shown in the app
-  - 3021-3024: Replay tolerances (`_schools_tolerances`)
-  - 3025-3031: Observed (2026-12-02, one machine, H = 40)
-  - 3032-3039: Limitations
-- 3040-3134: `economy.nk3.monte_carlo` v1.0.0: random shocks with recorded seeds and fan charts
-  - 3047-3064: Model
-  - 3065-3068: Assumptions (modelling choices; **not proved, not tested as true**)
-  - 3069-3077: Mathematical guarantees (proved on paper; the tests check the implementation obeys them)
-  - 3078-3086: Numerical-analysis issues handled
-  - 3087-3104: What is tested
-  - 3105-3111: Per-run checks shown in the app
-  - 3112-3119: Replay tolerances (`_mc_tolerances`)
-  - 3120-3126: Observed (2026-12-02, one machine, defaults: one demand shock ρ = 0.8, σ = 1, H = 40, N = 2000, seed 12345)
-  - 3127-3134: Limitations
-- 3135-3223: `economy.nk3.sensitivity` v1.0.0: one-at-a-time tornado and one-parameter sweeps
-  - 3142-3154: Model
-  - 3155-3159: Assumptions (modelling choices; **not proved, not tested as true**)
-  - 3160-3173: Mathematical guarantees (proved in the plan; the tests check the implementation obeys them)
-  - 3174-3184: Numerical-analysis issues handled
-  - 3185-3197: What is tested
-  - 3198-3205: Per-run checks shown in the app
-  - 3206-3211: Replay tolerances (`_sens_tolerances`)
-  - 3212-3217: Observed (2026-12-02, one machine, defaults: half-life, demand one-off, δ = 0.1, κ over [0.01, 5], 41 points)
-  - 3218-3223: Limitations
-- 3224-3283: `economy.foundations.market` v1.0.0: market equilibrium and elasticity (IB Foundations, Track A A1)
-  - 3234-3238: Model
-  - 3239-3246: Proved (plan, "Proofs the tests rely on")
-  - 3247-3268: Tested
-  - 3269-3274: Per-run checks
-  - 3275-3278: Replay tolerances
-  - 3279-3283: Known limitations
-- 3284-3365: `quant.dataset_profile` v1.0.0: CSV import and descriptive profile
-  - 3286-3292: What it computes, and what it does not
-  - 3293-3308: Definitions
-  - 3309-3320: Numerical-analysis issues handled
-  - 3321-3335: What is tested (`backend/tests/quant/`, `tests/api/test_quant_api.py`; 226 tests)
-  - 3336-3342: Per-run checks shown in the app
-  - 3343-3347: Observed (2026-10-16; Python 3.12.3, NumPy 2.5.4)
-  - 3348-3365: Limitations
-- 3366-3422: `quant.foundations.descriptive` v1.0.0: describing data the IB way (IB Foundations Q1)
-  - 3373-3394: What it computes, and how each number is obtained
-  - 3395-3414: Proved, tested
-  - 3415-3422: Limitations
-- 3423-3516: Reproducibility and replay (run record v2, roadmap 1.4)
-  - 3452-3496: Declared tolerances (used only when the digests are unavailable or differ)
-  - 3497-3508: Tests
-  - 3509-3516: Known limitations
-- 3517-3641: Comparison and export (roadmap 1.6)
-  - 3526-3560: Recomputed series: the digest says whether they are exact
-  - 3561-3589: CSV: what is written is the number that was computed
-  - 3590-3597: JSON export
-  - 3598-3631: The comparison: differences, not verdicts
-  - 3632-3641: Limitations
+- 1971-2061: `physics.kinetic.gas` v1.0.0: a kinetic-theory gas of hard discs (roadmap 4.5, 4b)
+  - 1980-2007: What it computes, and how each number is obtained
+  - 2008-2031: Proved, cited, tested, statistical
+  - 2032-2053: Observed (2026-12-10, x86_64, Python 3.12, this cloud machine)
+  - 2054-2061: Limitations
+- 2062-2129: `physics.foundations.collisions` v1.0.0: IB Foundations P3, momentum and collisions (Track A2)
+  - 2070-2093: What it computes, and how each number is obtained
+  - 2094-2117: Proved, tested, observed
+  - 2118-2129: Limitations
+- 2130-2192: `physics.foundations.gravity` v1.0.0: IB Foundations P9, gravitational fields and circular orbits
+  - 2139-2163: What it computes, and how each number is obtained
+  - 2164-2183: Proved, tested, observed
+  - 2184-2192: Limitations
+- 2193-2246: `physics.foundations.shm` v1.0.0: IB Foundations P5, simple harmonic motion
+  - 2201-2219: What it computes, and how each number is obtained
+  - 2220-2237: Proved, tested, observed
+  - 2238-2246: Limitations
+- 2247-2306: `physics.foundations.kinematics` v1.0.0: IB Foundations P1, kinematics and motion graphs
+  - 2255-2277: What it computes, and how each number is obtained
+  - 2278-2298: Proved, tested, observed
+  - 2299-2306: Limitations
+- 2307-2443: `economy.solow` v1.0.0: Solow growth model in discrete time
+  - 2313-2334: Model
+  - 2335-2370: Mathematical guarantees (proved; the tests check the implementation obeys them)
+  - 2371-2378: Numerical-analysis issue handled: cancellation in λ
+  - 2379-2400: Empirical evidence (held on the grid; not theorems)
+  - 2401-2416: What is tested
+  - 2417-2426: Per-run checks shown in the app
+  - 2427-2431: Observed (2026-10-15, default inputs)
+  - 2432-2443: Limitations
+- 2444-2573: `economy.multiplier` v1.0.0: Keynesian dynamic multiplier (expenditure lag)
+  - 2457-2468: Model
+  - 2469-2487: Mathematical guarantees (proved on paper; the tests check the implementation obeys them)
+  - 2488-2492: Numerical-analysis issue handled
+  - 2493-2515: What is tested
+  - 2516-2530: Per-run checks shown in the app
+  - 2531-2542: Replay tolerances (`_multiplier_tolerances`)
+  - 2543-2554: Observed (2026-11-28, one machine)
+  - 2555-2573: Limitations
+- 2574-2745: `economy.ad_as` v1.0.0: AD-AS, short and long run (naive price expectations)
+  - 2589-2607: Model
+  - 2608-2622: Assumptions (modelling choices, labelled so on the page; **not proved, not tested as true**)
+  - 2623-2646: Mathematical guarantees (proved on paper; the tests check the implementation obeys them)
+  - 2647-2652: Numerical-analysis issue handled
+  - 2653-2678: What is tested
+  - 2679-2696: Per-run checks shown in the app
+  - 2697-2709: Replay tolerances (`_ad_as_tolerances`)
+  - 2710-2723: Observed (2026-11-28, one machine)
+  - 2724-2745: Limitations
+- 2746-2940: `economy.nk3` v1.0.0: backward-looking three-equation New Keynesian model with Okun's law
+  - 2761-2785: Model
+  - 2786-2809: Assumptions (modelling choices, labelled so on the page; **not proved, not tested as true**)
+  - 2810-2834: Mathematical guarantees (proved on paper; the tests check the implementation obeys them)
+  - 2835-2843: Numerical-analysis issues handled
+  - 2844-2871: What is tested
+  - 2872-2889: Per-run checks shown in the app
+  - 2890-2907: Replay tolerances (`_nk3_tolerances`)
+  - 2908-2918: Observed (2026-11-29, one machine)
+  - 2919-2940: Limitations
+- 2941-3046: `economy.nk3.impulse_responses` v1.0.0: shock library and impulse responses of the NK model
+  - 2949-2964: Model
+  - 2965-2971: Assumptions (modelling choices; **not proved, not tested as true**)
+  - 2972-2985: Mathematical guarantees (proved on paper; the tests check the implementation obeys them)
+  - 2986-2996: Numerical-analysis issues handled
+  - 2997-3018: What is tested
+  - 3019-3021: Per-run checks shown in the app
+  - 3022-3027: Replay tolerances (`_irf_tolerances`)
+  - 3028-3035: Observed (2026-11-29, one machine, defaults `a = 1`, `κ = 0.5`, `φ_π = φ_x = 0.5`, `β = 2`, H = 40)
+  - 3036-3046: Limitations
+- 3047-3130: `economy.nk3.schools` v1.0.0: schools of thought as assumption sets of the NK model
+  - 3055-3063: Model
+  - 3064-3072: Assumptions (modelling choices; **not proved, not tested as true**)
+  - 3073-3086: Mathematical guarantees (proved on paper; the tests check the implementation obeys them)
+  - 3087-3092: Numerical-analysis issues handled
+  - 3093-3108: What is tested
+  - 3109-3111: Per-run checks shown in the app
+  - 3112-3115: Replay tolerances (`_schools_tolerances`)
+  - 3116-3122: Observed (2026-12-02, one machine, H = 40)
+  - 3123-3130: Limitations
+- 3131-3225: `economy.nk3.monte_carlo` v1.0.0: random shocks with recorded seeds and fan charts
+  - 3138-3155: Model
+  - 3156-3159: Assumptions (modelling choices; **not proved, not tested as true**)
+  - 3160-3168: Mathematical guarantees (proved on paper; the tests check the implementation obeys them)
+  - 3169-3177: Numerical-analysis issues handled
+  - 3178-3195: What is tested
+  - 3196-3202: Per-run checks shown in the app
+  - 3203-3210: Replay tolerances (`_mc_tolerances`)
+  - 3211-3217: Observed (2026-12-02, one machine, defaults: one demand shock ρ = 0.8, σ = 1, H = 40, N = 2000, seed 12345)
+  - 3218-3225: Limitations
+- 3226-3314: `economy.nk3.sensitivity` v1.0.0: one-at-a-time tornado and one-parameter sweeps
+  - 3233-3245: Model
+  - 3246-3250: Assumptions (modelling choices; **not proved, not tested as true**)
+  - 3251-3264: Mathematical guarantees (proved in the plan; the tests check the implementation obeys them)
+  - 3265-3275: Numerical-analysis issues handled
+  - 3276-3288: What is tested
+  - 3289-3296: Per-run checks shown in the app
+  - 3297-3302: Replay tolerances (`_sens_tolerances`)
+  - 3303-3308: Observed (2026-12-02, one machine, defaults: half-life, demand one-off, δ = 0.1, κ over [0.01, 5], 41 points)
+  - 3309-3314: Limitations
+- 3315-3374: `economy.foundations.market` v1.0.0: market equilibrium and elasticity (IB Foundations, Track A A1)
+  - 3325-3329: Model
+  - 3330-3337: Proved (plan, "Proofs the tests rely on")
+  - 3338-3359: Tested
+  - 3360-3365: Per-run checks
+  - 3366-3369: Replay tolerances
+  - 3370-3374: Known limitations
+- 3375-3456: `quant.dataset_profile` v1.0.0: CSV import and descriptive profile
+  - 3377-3383: What it computes, and what it does not
+  - 3384-3399: Definitions
+  - 3400-3411: Numerical-analysis issues handled
+  - 3412-3426: What is tested (`backend/tests/quant/`, `tests/api/test_quant_api.py`; 226 tests)
+  - 3427-3433: Per-run checks shown in the app
+  - 3434-3438: Observed (2026-10-16; Python 3.12.3, NumPy 2.5.4)
+  - 3439-3456: Limitations
+- 3457-3513: `quant.foundations.descriptive` v1.0.0: describing data the IB way (IB Foundations Q1)
+  - 3464-3485: What it computes, and how each number is obtained
+  - 3486-3505: Proved, tested
+  - 3506-3513: Limitations
+- 3514-3607: Reproducibility and replay (run record v2, roadmap 1.4)
+  - 3543-3587: Declared tolerances (used only when the digests are unavailable or differ)
+  - 3588-3599: Tests
+  - 3600-3607: Known limitations
+- 3608-3732: Comparison and export (roadmap 1.6)
+  - 3617-3651: Recomputed series: the digest says whether they are exact
+  - 3652-3680: CSV: what is written is the number that was computed
+  - 3681-3688: JSON export
+  - 3689-3722: The comparison: differences, not verdicts
+  - 3723-3732: Limitations
 
 ## `docs/ECONOMY_LEARNING_GUIDE.md` (2149 lines)
 - 17-56: How to use this guide
@@ -523,7 +529,7 @@ is in `CLAUDE.md`).
 - 574-586: Product structure (proposed)
 - 587-603: Sources
 
-## `docs/LEARNING_GUIDE.md` (6899 lines)
+## `docs/LEARNING_GUIDE.md` (7092 lines)
 - 30-145: How to use this guide
   - 32-41: Difficulty labels
   - 42-94: Suggested reading order
@@ -762,7 +768,7 @@ is in `CLAUDE.md`).
   - 6171-6181: 26.7 What is proved, tested and observed
   - 6182-6190: 26.8 Checkpoint **[answer in your own words]**
   - 6191-6208: 26.9 Exercises (no solutions given)
-- 6209-6304: Part 27 — Long-run integrators on an orbit: what a fixed step cannot do
+- 6209-6302: Part 27 — Long-run integrators on an orbit: what a fixed step cannot do
   - 6221-6227: 27.1 Intuition: a step is a small lie, and orbits last a long time
   - 6228-6240: 27.2 The four methods and what each one does to energy
   - 6241-6248: 27.3 Angular momentum: exact for two methods, by a short proof
@@ -770,39 +776,50 @@ is in `CLAUDE.md`).
   - 6262-6269: 27.5 Fitted slopes: what the table does and does not say
   - 6270-6280: 27.6 What a fixed step cannot do
   - 6281-6290: 27.7 How we know (and what is cited)
-  - 6291-6304: Checkpoint and exercises
-- 6305-6402: Part F1 — IB Foundations: momentum, impulse and collisions
-  - 6311-6325: F1.1 Momentum is kept; kinetic energy usually is not **[IB core]**
-  - 6326-6338: F1.2 Impulse and the force-time graph **[IB core]**
-  - 6339-6349: F1.3 Explosions **[IB core]**
-  - 6350-6363: F1.4 The coefficient of restitution **[Extension, beyond the IB guide]**
-  - 6364-6374: F1.5 Two dimensions **[IB HL]**
-  - 6375-6387: F1.6 How we know it is right
-  - 6388-6402: Exercises (no solutions)
-- 6403-6485: Part F2 — IB Foundations: gravitational fields and circular orbits
-  - 6409-6422: F2.1 Field strength falls with the square of the distance **[IB core]**
-  - 6423-6435: F2.2 A circular orbit is a fall that never lands **[IB core]**
-  - 6436-6449: F2.3 Potential and energy **[IB HL]**
-  - 6450-6456: F2.4 The field between two bodies **[IB HL]**
-  - 6457-6464: F2.5 What the IB picture leaves out **[Beyond IB]**
-  - 6465-6474: F2.6 How we know it is right
-  - 6475-6485: Exercises (no solutions)
-- 6486-6556: Part F3 — IB Foundations: simple harmonic motion
-  - 6493-6505: F3.1 The defining equation a = −ω²x **[IB core]**
-  - 6506-6515: F3.2 The period does not depend on the amplitude **[IB core]**
-  - 6516-6529: F3.3 Phase, velocity and energy **[IB HL]**
-  - 6530-6536: F3.4 How good is the small-angle pendulum? **[Beyond IB]**
-  - 6537-6546: F3.5 How we know it is right
-  - 6547-6556: Exercises (no solutions)
-- 6557-6621: Part F4 — IB Foundations: kinematics and motion graphs
-  - 6564-6577: F4.1 Three graphs, linked by gradient and area **[IB core]**
-  - 6578-6586: F4.2 The suvat equations **[IB core]**
-  - 6587-6595: F4.3 A projectile is two motions at once **[IB core]**
-  - 6596-6601: F4.4 What air resistance changes **[Beyond IB; qualitative in the guide]**
-  - 6602-6610: F4.5 How we know it is right
-  - 6611-6621: Exercises (no solutions)
-- 6622-6702: Appendix — Symbol table
-- 6703-6899: Changes from the previous version of this guide
+  - 6291-6302: Checkpoint and exercises
+- 6303-6497: Part 28 — A gas of hard discs: pressure, temperature and the spread of speeds
+  - 6317-6333: 28.1 Intuition: a gas is many collisions, and its numbers are averages **[IB-friendly]**
+  - 6334-6347: 28.2 Temperature is kinetic energy **[IB-friendly]**
+  - 6348-6368: 28.3 Pressure from wall hits **[IB-friendly]**
+  - 6369-6398: 28.4 Why the speeds spread out, and which law they follow **[Beyond IB, as an idea]**
+  - 6399-6417: 28.5 What a statistical test can and cannot say **[Beyond IB, as an idea]**
+  - 6418-6433: 28.6 Error bars, equilibration and the walls **[Beyond IB, as an idea]**
+  - 6434-6465: 28.7 Engineering: an event queue **[Beyond IB, as an idea]**
+  - 6466-6477: 28.8 What is proved, cited, tested, statistical and observed
+  - 6478-6481: 28.9 Checkpoint **[answer in your own words]**
+  - 6482-6497: 28.10 Exercises (no solutions given)
+- 6498-6595: Part F1 — IB Foundations: momentum, impulse and collisions
+  - 6504-6518: F1.1 Momentum is kept; kinetic energy usually is not **[IB core]**
+  - 6519-6531: F1.2 Impulse and the force-time graph **[IB core]**
+  - 6532-6542: F1.3 Explosions **[IB core]**
+  - 6543-6556: F1.4 The coefficient of restitution **[Extension, beyond the IB guide]**
+  - 6557-6567: F1.5 Two dimensions **[IB HL]**
+  - 6568-6580: F1.6 How we know it is right
+  - 6581-6595: Exercises (no solutions)
+- 6596-6678: Part F2 — IB Foundations: gravitational fields and circular orbits
+  - 6602-6615: F2.1 Field strength falls with the square of the distance **[IB core]**
+  - 6616-6628: F2.2 A circular orbit is a fall that never lands **[IB core]**
+  - 6629-6642: F2.3 Potential and energy **[IB HL]**
+  - 6643-6649: F2.4 The field between two bodies **[IB HL]**
+  - 6650-6657: F2.5 What the IB picture leaves out **[Beyond IB]**
+  - 6658-6667: F2.6 How we know it is right
+  - 6668-6678: Exercises (no solutions)
+- 6679-6749: Part F3 — IB Foundations: simple harmonic motion
+  - 6686-6698: F3.1 The defining equation a = −ω²x **[IB core]**
+  - 6699-6708: F3.2 The period does not depend on the amplitude **[IB core]**
+  - 6709-6722: F3.3 Phase, velocity and energy **[IB HL]**
+  - 6723-6729: F3.4 How good is the small-angle pendulum? **[Beyond IB]**
+  - 6730-6739: F3.5 How we know it is right
+  - 6740-6749: Exercises (no solutions)
+- 6750-6814: Part F4 — IB Foundations: kinematics and motion graphs
+  - 6757-6770: F4.1 Three graphs, linked by gradient and area **[IB core]**
+  - 6771-6779: F4.2 The suvat equations **[IB core]**
+  - 6780-6788: F4.3 A projectile is two motions at once **[IB core]**
+  - 6789-6794: F4.4 What air resistance changes **[Beyond IB; qualitative in the guide]**
+  - 6795-6803: F4.5 How we know it is right
+  - 6804-6814: Exercises (no solutions)
+- 6815-6895: Appendix — Symbol table
+- 6896-7092: Changes from the previous version of this guide
 
 ## `docs/LEARNING_LOG.md` (436 lines)
 - 17-37: IB Foundations, first three modules: A2 momentum, A1 market, Q1 descriptive statistics (DRAFT, awaiting the author)

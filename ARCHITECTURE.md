@@ -72,6 +72,7 @@ simforge/
 │   │   │   ├── discs_model.py         work budget, exact samples, bookkeeping, checks CD-C1 to CD-C4
 │   │   │   └── discs_schemas.py       discs request/response contract, input limits and presets
 │   │   ├── physics/orbits/          two-body orbits from Kepler's equation (4.3); route in api/routes/orbits.py, page /physics/orbits; long-run integrator comparison (4.4, integrator_*.py), page /physics/orbits/integrators
+│   │   ├── physics/kinetic/         hard-disc gas (4.5): engine_gas.py (event queue), speed_law.py, gas_schemas.py, gas_model.py; route api/routes/kinetic.py, page /physics/gas
 │   │   ├── quant/profiling/         Dataset profile: limits.py, parsing.py (bytes -> text table),
 │   │   │                              inference.py (cell and column types), statistics.py,
 │   │   │                              model.py (orchestration, checks), schemas.py, samples/
@@ -831,6 +832,34 @@ the page `/physics/orbits/integrators`.
 - **Replay:** within tolerance (sin, cos, atan2 are not correctly rounded); counts and stop reasons
   exact.
 
+### 36. A kinetic-theory gas: an event-queue engine beside 4.2's, statistics with stated error rates (roadmap 4.5)
+Plan and decisions D1-D8: `docs/plans/ROADMAP_4_5_PLAN.md`; model `physics.kinetic.gas` v1.0.0 in
+`physics/kinetic/` (`engine_gas.py`, `speed_law.py`, `gas_schemas.py`, `gas_model.py`), the page
+`/physics/gas`.
+
+- **A second engine, not a mode of 4.2's** (fork 1): 4.2 recomputes every pair at every event
+  (O(N²)), fine for eight discs, too slow for 200. The gas engine keeps a heap of candidate events
+  and a collision counter per disc; an entry whose counters have moved on is stale and skipped,
+  and the heap is compacted when stale entries outnumber live ones three to one. It imports 4.2's
+  `contact_time` and re-implements the short elastic impulse, wall rule and overlap measure, so
+  4.2's engine, golden digests and stored runs are untouched. A test ties the two engines
+  together: the same next event over 1,000 random states.
+- **Scale-free simultaneity window:** 4.2's τ = 4ε·max(t, 1 s) never drops below about 10⁻¹⁵ s,
+  harmless for metre-sized discs but too coarse for argon-sized ones (about 10⁻¹³ s between events); the gas uses the box crossing time
+  instead, and a test runs the same start scaled by 10⁻⁸ in length.
+- **N ≤ 200, no cell lists** (fork 2): the work max_events × N is charged to the `WorkBudget`
+  before the run (`WORK_LIMIT_GAS` = 6,000,000; the worst request takes about 11 s here).
+- **SI units and up to two species of one radius** (forks 3, 4), so the one-component virial and
+  Henderson references apply to the mixture too.
+- **Statistics as model output, each with its error rate:** block averages (20 blocks) for error
+  bars, a Kolmogorov-Smirnov test with α = 0.001 against the exact finite-N law, a 3-standard-error
+  test for equipartition; Z itself is observed and never pass or fail. "Not equilibrated" is a
+  third outcome, not a failure.
+- **Replay identical:** only +, −, ×, /, √ and `math.fsum` in the engine and NumPy's PCG64 for the
+  start; the stored statistics allow 10⁻⁹ relative for a library's last bit.
+- **Own page** (fork 5) `/physics/gas`, with its own scene (`GasScene`: species colours, 100
+  frames that skip collisions, labelled so) rather than 4.2's per-event `DiscScene`.
+
 ### 34. IB Foundations live in their own area, on the same studio core (Track A)
 Track A modules (`docs/IB_FOUNDATIONS.md`) are kept apart from the main labs, for a later UI of
 their own, but use everything the labs use: strict schemas, `ModelEntry` and `execute`, the
@@ -882,6 +911,9 @@ registry, the experiment log, replay and the 1.6 wiring.
 | GET | `/api/v1/physics/orbits/two-body/info` | Model metadata |
 | GET | `/api/v1/physics/orbits/two-body/presets` | The five presets (id, note, request) |
 | POST | `/api/v1/physics/orbits/two-body/simulate` | Two bodies on a bound orbit, exact from Kepler's equation: the elements, both bodies about the barycentre at even sample times, the energy split, the areal velocity, periapsis and apoapsis passages and four per-run checks |
+| GET | `/api/v1/physics/kinetic/gas/info` | Model metadata |
+| GET | `/api/v1/physics/kinetic/gas/presets` | The four presets (id, note, request) |
+| POST | `/api/v1/physics/kinetic/gas/simulate` | Up to 200 elastic hard discs (one or two species) in a box: Z with its standard error beside the virial and Henderson references, temperatures, speed histograms with both laws, the Kolmogorov-Smirnov test, 20 time blocks, 100 animation frames and six per-run checks |
 | GET | `/api/v1/economy/solow/info` | Model metadata |
 | POST | `/api/v1/economy/solow/simulate` | Solow baseline and savings-policy scenario, with per-run checks |
 | GET | `/api/v1/economy/multiplier/info` | Model metadata |
