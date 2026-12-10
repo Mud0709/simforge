@@ -148,11 +148,14 @@ test("the animation plays 200 discs and its caption says the frames skip collisi
   await expect(vis.getByTestId("gas-disc")).toHaveCount(200);
   await expect(vis.getByTestId("scene-caption")).toContainText(/frames skip collisions/i);
   await expect(vis.getByTestId("scene-caption")).toContainText("200 discs");
-  // Play to the last frame: 100 frames in a few seconds at 10x.
+  // Play to the last frame at 10x.
   await vis.getByLabel("Playback rate").selectOption("10");
   await vis.getByRole("button", { name: "Play" }).click();
-  await expect(vis.getByRole("button", { name: "Pause" })).toBeVisible();
-  await expect(vis.getByRole("button", { name: "Play" })).toBeVisible({ timeout: 30_000 });
+  // The end state, not the transient "Pause" label: a short run can finish playing before a
+  // check for "Pause" runs (it did on CI), so wait for the last frame ("frame k of k") instead.
+  await expect(vis.getByTestId("scene-caption")).toContainText(/frame (\d+) of \1\b/, {
+    timeout: 30_000,
+  });
   await expect(vis.getByTestId("gas-disc")).toHaveCount(200);
 });
 
