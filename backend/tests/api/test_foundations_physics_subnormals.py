@@ -56,3 +56,24 @@ def test_zero_and_small_normal_inputs_still_run_with_no_failed_check(
     r = _post(client, module, {"setup": setup})
     assert r.status_code == 200, r.text
     assert all(c["passed"] is not False for c in r.json()["checks"]), r.json()["checks"]
+
+
+# Small but normal launch angles from the ground: the flight-time root finder failed to
+# converge for angles near 1e-108 to 1e-160 degrees (a 500, found by review 2026-12-10).
+@pytest.mark.parametrize("angle", [1e-120, 1e-138, 1e-10, 9.99e-4])
+def test_a_launch_angle_below_a_thousandth_of_a_degree_is_refused(
+    client: TestClient, angle: float
+) -> None:
+    r = _post(client, "kinematics", {"setup": {"kind": "projectile", "angle_deg": angle}})
+    assert r.status_code == 422, r.text
+    assert "at least 0.001 degrees" in r.text
+
+
+@pytest.mark.parametrize("height", [0.0, 1000.0])
+def test_the_smallest_allowed_angle_runs_with_every_check_passing(
+    client: TestClient, height: float
+) -> None:
+    setup = {"kind": "projectile", "angle_deg": 1e-3, "height": height, "speed": 0.1, "g": 30.0}
+    r = _post(client, "kinematics", {"setup": setup})
+    assert r.status_code == 200, r.text
+    assert all(c["passed"] is not False for c in r.json()["checks"]), r.json()["checks"]

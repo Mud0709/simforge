@@ -39,6 +39,7 @@ from simforge.core.schemas import Assumption, ModelInfo, RunMetadata, StrictMode
 from simforge.physics.projectile import quadratic_reference as qr
 from simforge.physics.projectile.schemas import (
     MAX_DRAG_RATE,
+    MIN_FLIGHT_TIME,
     MIN_MASS,
     MIN_SPEED,
     ErrorMetric,
@@ -48,7 +49,6 @@ from simforge.physics.projectile.schemas import (
 )
 
 ATOL_FRACTION = 0.01  # atol <= ATOL_FRACTION x min(v0, v_t)
-MIN_FLIGHT_TIME = 1e-6  # s, the drag-free flight time
 
 
 class QuadraticDragParameters(StrictModel):

@@ -225,14 +225,14 @@ class ExperimentRepository:
         query += " ORDER BY created_at DESC, rowid DESC LIMIT ? OFFSET ?"
         with _connect(self._path) as conn:
             rows = conn.execute(query, (*params, limit, offset)).fetchall()
-        # A damaged row is left out rather than failing the whole page; it is still refused
-        # by run_id (UnreadableRecordError), so it is never shown as if it were valid.
+        # A damaged row stays on the page as a placeholder, so pages keep their size and
+        # offsets stay in step; by run_id it is refused (UnreadableRecordError).
         records = []
         for row in rows:
             try:
                 records.append(_to_record(row))
             except UnreadableRecordError:
-                continue
+                records.append(_placeholder(row))
         return records
 
 
@@ -252,6 +252,33 @@ def _reject_constant(name: str) -> Any:
 
 def _load(text: str) -> Any:
     return json.loads(text, parse_constant=_reject_constant)
+
+
+UNREADABLE_NOTE = (
+    "This run's saved data cannot be read: it was changed outside SimForge, so it cannot be "
+    "shown, exported or rerun."
+)
+
+
+def _placeholder(row: sqlite3.Row) -> ExperimentRecord:
+    """A list entry for a damaged row: its identity columns, empty data and a note saying so."""
+
+    def text(key: str) -> str:
+        value = row[key]
+        return value if isinstance(value, str) else "?"
+
+    return ExperimentRecord(
+        run_id=text("run_id"),
+        model_id=text("model_id"),
+        model_version=text("model_version"),
+        created_at=text("created_at"),
+        input_hash=text("input_hash"),
+        inputs={},
+        summary={},
+        environment={},
+        record_version=2,
+        note=UNREADABLE_NOTE,
+    )
 
 
 def _to_record(row: sqlite3.Row) -> ExperimentRecord:

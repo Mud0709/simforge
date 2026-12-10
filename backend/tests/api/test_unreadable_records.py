@@ -1,5 +1,6 @@
-"""A stored row changed outside SimForge: the log still lists the other runs, and the damaged
-run is a 422 that says so, never a 500 (found 2026-12-10).
+"""A stored row changed outside SimForge: the log lists it as a placeholder that says its data
+cannot be read (so pages keep their size), and the damaged run itself is a 422 that says so,
+never a 500 (found 2026-12-10).
 
 The rows are damaged directly in SQLite, the only way such a row can exist: the app itself
 never stores a non-object ``inputs`` or a non-finite number.
@@ -51,7 +52,13 @@ def test_a_damaged_row_is_refused_alone(client: TestClient, column: str, text: s
 
     listed = client.get(LOG)
     assert listed.status_code == 200, listed.text
-    assert [r["run_id"] for r in listed.json()] == [intact]
+    entries = listed.json()
+    # Newest first; the damaged run keeps its place, with no data and a note saying why.
+    assert [r["run_id"] for r in entries] == [intact, damaged]
+    assert entries[0]["inputs"] != {}
+    assert entries[1]["inputs"] == entries[1]["summary"] == {}
+    assert "cannot be read" in entries[1]["note"]
+    assert entries[1]["model_id"] == "economy.solow"
 
     for method, suffix, body in (
         ("GET", "", None),
@@ -66,3 +73,13 @@ def test_a_damaged_row_is_refused_alone(client: TestClient, column: str, text: s
         assert damaged in r.json()["detail"]
 
     assert client.get(f"{LOG}/{intact}").status_code == 200
+
+
+def test_paging_counts_a_damaged_row(client: TestClient) -> None:
+    # A page of 1 that lands on the damaged run must still hold one entry, so the next
+    # offset reaches the intact run instead of skipping it.
+    damaged, intact = _two_runs(client)
+    _damage(client, damaged, "inputs", "{not json")
+    first = client.get(LOG, params={"limit": 1, "offset": 0}).json()
+    second = client.get(LOG, params={"limit": 1, "offset": 1}).json()
+    assert [r["run_id"] for r in first + second] == [intact, damaged]

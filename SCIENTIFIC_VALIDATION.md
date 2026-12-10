@@ -101,7 +101,9 @@ arithmetic could overflow or underflow (before the limits, `m = 1e-305, b = 1e6`
 division by zero). The test runs every corner of the allowed space through the API: each one
 either runs (finite, and agreeing with the exact solution to rel 1e-5 wherever the motion is
 much larger than the solver's 1e-10 m absolute tolerance) or is refused with a 422 that
-explains why. None returns a 500.
+explains why. None returns a 500. Since 2026-12-10 the simulator and the integrator study also
+refuse a launch whose drag-free flight lasts under 1 µs, the quadratic-drag rule (a bug hunt
+found 1e-120° from the ground giving a 500; 1e-10° from the ground, 7e-11 s, is now refused too).
 
 API tests (`backend/tests/api/`) check input validation, including `NaN` and `±Infinity`,
 which Python's JSON parser accepts. They also check that errors are reported in valid JSON,
@@ -2314,11 +2316,14 @@ identities** for constant acceleration, not claims about real motion (`IB_FOUNDA
   ratios are KIN-SUVAT 0.097, KIN-AREA 0.0002, KIN-GRADIENT 0.011, PROJ-ENGINE 0.19, PROJ-LANDING
   0.015 and PROJ-SUVAT 0.068. The test holds them at or below 0.5. Off the grid, a review's sweep
   of 20 000 random setups reached PROJ-ENGINE 0.35 (90°, tiny heights), still passing.
-- **Subnormal inputs refused (2026-12-10),** in all four Foundations physics modules: a fuzz
+- **Subnormal inputs refused (2026-12-10),** in every Foundations physics request: a fuzz
   test found u = 5e-324 m/s failing KIN-AREA and KIN-GRADIENT, 5e-324° a 500, and the same for
   the collisions checks FC-MOMENTUM, FC-THIRD-LAW, FC-ENGINE and FC-PULSE (relative scales
   underflowed to 0). A float with 0 < |x| < 2.2e-308 is now a 422 naming the field; 0 and 1e-300
-  still run with every check passing (`tests/api/test_foundations_physics_subnormals.py`).
+  still run with every check passing (`tests/api/test_foundations_physics_subnormals.py`, which
+  covers kinematics and collisions; gravity and SHM bounds already excluded such values). A
+  projectile launched at 0 < θ < 0.001° is refused too: 1e-120° to 1e-138° from the ground
+  failed the checks or gave a 500 (a flight shorter than the arithmetic can resolve).
 
 ### Limitations
 - Constant acceleration only; the drag path is linear drag (the main lab's Stokes model), drawn

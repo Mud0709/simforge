@@ -268,6 +268,14 @@ CORNERS = [
         [1e-6, 1e6], [1e-3, 1e4], [0.0, 1e4], [0.01, 1000.0], [0.0, 1e5], [0.001, 90.0]
     )
     if c[2] * c[0] <= 1e6  # b = k m within its schema limit
+    # and a drag-free flight time (v sin + sqrt((v sin)^2 + 2 g h)) / g of at least 1 us,
+    # which the request refuses below (test_physics_limits.py checks that refusal)
+    and (
+        c[1] * math.sin(math.radians(c[5]))
+        + math.sqrt((c[1] * math.sin(math.radians(c[5]))) ** 2 + 2 * c[3] * c[4])
+    )
+    / c[3]
+    >= 1e-6
 ]
 
 

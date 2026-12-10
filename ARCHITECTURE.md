@@ -337,8 +337,9 @@ labels, not part of the scientific record: `PATCH` can change only them, and the
 them as plain text. With no authentication, anyone using the deployment can edit labels;
 deletion stays deferred because it could destroy records. A row that no longer parses as a
 record (only possible if the database is edited outside SimForge: a non-object `inputs`, a
-non-finite number, bad JSON) raises `UnreadableRecordError`: the list leaves it out, and the
-run's own endpoints answer 422 naming it, never a 500 (2026-12-10).
+non-finite number, bad JSON) raises `UnreadableRecordError`: the list shows it as a placeholder
+(its identity columns, no data, a note saying it cannot be read) so pages keep their size, and
+the run's own endpoints answer 422 naming it, never a 500 (2026-12-10).
 
 ### 17. Comparison and export (roadmap 1.6)
 A lab page can pin a run as its **reference run**: the charts draw the reference's curves
