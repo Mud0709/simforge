@@ -367,3 +367,63 @@ class OlsResponse(StrictModel):
     checks: list[ValidationCheck]
     method_note: str
     metadata: RunMetadata
+
+
+class OlsCoverageRequest(StrictModel):
+    n: int = Field(default=30, ge=6, le=1000, strict=True, description="Rows per sample.")
+    replications: int = Field(
+        default=5000, ge=100, le=20000, strict=True, description="Simulated samples."
+    )
+    confidence: float = Field(
+        default=0.95,
+        description="Confidence level of the intervals: 0.9, 0.95 or 0.99.",
+        json_schema_extra={"enum": list(CONFIDENCE_LEVELS)},
+    )
+    scenario: Literal["equal", "unequal"] = Field(
+        default="unequal",
+        description="equal: errors N(0, 1), the classical interval is exact; unequal: errors "
+        "N(0, x²), the spread grows with x (the equal-variance assumption broken on purpose).",
+    )
+    seed: int = Field(
+        default=12345,
+        ge=0,
+        le=MAX_SEED,
+        strict=True,
+        description="Seed of PCG64(SeedSequence(seed)); it also draws the design.",
+    )
+    save_experiment: bool = False
+
+    @field_validator("confidence")
+    @classmethod
+    def _level(cls, value: float) -> float:
+        if value not in CONFIDENCE_LEVELS:
+            raise ValueError("the confidence level must be 0.9, 0.95 or 0.99")
+        return value
+
+
+class OlsCoverageCount(StrictModel):
+    method: Literal["classical", "HC0", "HC1", "HC2", "HC3"]
+    hits: int
+    coverage: float
+
+
+class OlsCoverageResponse(StrictModel):
+    model: ModelInfo
+    n: int
+    replications: int
+    confidence: float
+    scenario: Literal["equal", "unequal"]
+    seed: int
+    true_slope: float
+    counts: list[OlsCoverageCount]
+    nominal_band_low: float = Field(description="99.9 % binomial range of a perfect method.")
+    nominal_band_high: float
+    max_leverage: float = Field(description="The drawn design's largest leverage.")
+    x_min: float
+    x_max: float
+    slope_mean: float
+    slope_sd: float
+    assumptions: list[Assumption]
+    checks: list[ValidationCheck]
+    method_note: str
+    metadata: RunMetadata
