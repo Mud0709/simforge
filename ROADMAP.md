@@ -152,14 +152,14 @@ engine is validated.
 ## Phase 5: Quant Research Lab, data, statistics and forecasting 🔜
 Adds pandas for data handling. Cleaning recipes, exploration, correlation, OLS and diagnostics (NIST StRD references,
 confidence-interval coverage simulations), time series and forecasting against baselines.
-(phase plan: `docs/plans/ROADMAP_5_PHASE_PLAN.md`; 5.1 plan: `docs/plans/ROADMAP_5_1_PLAN.md`; 5.2 plan: `docs/plans/ROADMAP_5_2_PLAN.md`)
+(phase plan: `docs/plans/ROADMAP_5_PHASE_PLAN.md`; 5.1 plan: `docs/plans/ROADMAP_5_1_PLAN.md`; 5.2 plan: `docs/plans/ROADMAP_5_2_PLAN.md`; 5.3 plan: `docs/plans/ROADMAP_5_3_PLAN.md`)
 
 | Step | Outcome | Status |
 |---|---|---|
 | 5.1 | **Cleaning recipes and the shared data layer.** An ordered recipe of named steps applied to the original file every time, with a log of rows and cells each step changed and the cleaned table's profile; recipes stored only as a hash; `quant.data.clean`, a Clean section on `/quant/datasets` | ✅ |
 | 5.2 | **Exploration.** Scatter matrix and time plots of the cleaned table with gaps, lag-1 autocorrelation in a stated order, a stated drawing subset; NIST StRD univariate references; `quant.data.explore`, `/quant/explore` | ✅ |
-| 5.3 | **Correlation** with confidence intervals and a coverage simulation; `/quant/correlation` | 🔜 |
-| 5.4 | **OLS** by QR with robust standard errors and diagnostics, against NIST StRD; `/quant/regression` | ⏳ |
+| 5.3 | **Correlation.** Pearson and Spearman for every pair of up to 8 columns (pairwise rows), exact and approximate p-values, Fisher z intervals, a stated many-tests warning; a seeded coverage simulation beside the exact coverage (Hotelling's density) and a heavy-tailed counterexample; NIST StRD Norris; `quant.stats.correlation`, `quant.stats.correlation.coverage`, `/quant/correlation` | ✅ |
+| 5.4 | **OLS** by QR with robust standard errors and diagnostics, against NIST StRD; `/quant/regression` | 🔜 |
 | 5.5 | **Time-series analysis**: returns, rolling volatility, autocorrelation, decomposition, ADF and KPSS; `/quant/series` | ⏳ |
 | 5.6 | **Forecasting** against naive baselines, with prediction intervals and rolling-origin evaluation; `/quant/forecast` | ⏳ |
 

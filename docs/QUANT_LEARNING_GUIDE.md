@@ -519,7 +519,7 @@ It does **not** show the data are accurate. A file of invented numbers hashes pe
 A profile depends on more than the file: the delimiter, the markers and the overrides change
 the result. So the run's identity (`input_hash`) covers all of them:
 
-<!-- src: backend/src/simforge/api/routes/quant.py:31-37 -->
+<!-- src: backend/src/simforge/api/routes/quant.py:39-45 -->
 ```python
 def _profile_inputs(_: ProfileRequest, result: profiling.ProfileComputation) -> dict[str, Any]:
     # Identity of the computation: the file's bytes (by hash and size) and every option.
@@ -920,7 +920,161 @@ doubles".)
 3. Why does the scatter matrix draw only complete rows, while each column's statistics use
    every valid value? Give an example where the two differ.
 
+## Part 12 — Correlation, and how far to trust its interval (roadmap 5.3)
+
+### 12.1 What r measures, and what it does not
+**Pearson's r** asks: if one column sits above its mean, does the other tend to as well? With
+deviations dₓ = x − x̄ and d_y = y − ȳ,
+
+r = Σ dₓ d_y / √(Σ dₓ² · Σ d_y²)
+
+The top is positive when the two sit on the same side of their means together; the bottom
+scales the answer into [−1, 1]. r = ±1 only when the points lie exactly on a line. A small
+example (from the tests): x = 1, 2, 4, 5 and y = 2, 1, 4, 5 have deviations −2, −1, 1, 2 and
+−1, −2, 1, 2, so Σ dₓ d_y = 9, each sum of squares is 10, and r = 0.9.
+
+Three warnings the page repeats:
+- **r measures straight-line association only.** y = x² for x = −2, …, 2 gives r = 0 exactly,
+  although y is completely determined by x. Always look at the scatter ("Show scatter" on the
+  page) before trusting a number.
+- **Correlation is not causation.** Ice-cream sales and drownings are correlated because both
+  follow the weather.
+- **Rows in time order are usually not independent** (Part 11's r₁). Every p-value and interval
+  here assumes independent rows; with dependent rows they come out too confident. Steps 5.5 and
+  5.6 deal with time series properly.
+
+**Spearman's r_s** is Pearson's r applied to the **ranks** of the values instead of the values
+(tied values share the average of their ranks). It asks whether y tends to rise when x rises,
+in a straight line or not, and one extreme value can move it by only one rank. Any increasing
+change of scale (y → eʸ, say) leaves r_s unchanged. In the example the ranks are 1, 2, 3, 4 and
+2, 1, 3, 4: one swap, Σd² = 2, and r_s = 1 − 6·2/(4·15) = 0.8.
+
+**Checkpoint 12.1.** Without computing: what are r and r_s for y = x³ with x = −3, …, 3? Which
+of the two is exactly 1, and why?
+
+### 12.2 Missing values: pairwise, with n per pair
+A row with a missing value in one column can still be used for every pair that does not involve
+that column. SimForge uses, for each pair, the rows where **both** values are valid, and shows
+that pair's n. The price: different pairs can rest on different rows, so the matrix can show
+combinations that no single set of rows would produce. That is why n is shown in every row of
+the table.
+
+### 12.3 The p-value: "how surprising, if there were no correlation?"
+The p-value is the probability, **if the true correlation were zero**, of a sample correlation
+at least as far from zero as the one observed. For Pearson it comes from
+
+t = r √((n − 2) / (1 − r²)), compared with Student's t on n − 2 degrees of freedom.
+
+This is exact **if the pair comes from a bivariate normal distribution** (two bell curves tied
+together), which the page says and does not check. With n = 4 there are 2 degrees of freedom,
+and the formula simplifies to p = 1 − |r|, so the example's p is 0.1: a sample of 4 that
+correlates at 0.9 is not very surprising even with no real link.
+
+For Spearman with at most 9 rows and no ties, the p-value is **exact** with no assumption about
+the shape of the data: the code lists all n! orderings of the ranks (9! = 362,880) and counts the
+share at least as extreme. For n = 4: 8 of the 24 orderings have |r_s| ≥ 0.8, so p = 1/3.
+Otherwise the same t formula is used, labelled approximate (at n = 7 it is within 0.03 of the
+exact value).
+
+A tiny p is shown as "< 1e-300" rather than as 0: it is never exactly zero.
+
+**Many pairs, many tests.** Eight columns make 28 pairs. Testing each at 5 % means about 1.4
+"significant" pairs are expected even when nothing is related. The page states this count and
+does not correct for it (a correction such as Holm's is a choice the reader should make
+knowingly).
+
+**Checkpoint 12.3.** A table has 20 columns and none are really related. About how many of the
+pairs will show p < 0.05?
+
+### 12.4 The interval: Fisher's z trick
+r cannot go past ±1, so its sampling distribution is squashed and lopsided near the ends, and
+"r ± 2 standard errors" can spill outside [−1, 1]. Fisher's trick: stretch the scale with
+z = atanh r (which runs from −∞ to ∞), where the distribution is close to normal with standard
+error 1/√(n − 3); build the interval there; squeeze it back with tanh. For Spearman the same
+recipe is used with the standard error multiplied by √(1 + r_s²/2) (Bonett and Wright, 2000).
+Both intervals are **approximate**, and labelled so.
+
+<!-- src: backend/src/simforge/quant/stats/correlation.py:107-120 -->
+```python
+def fisher_interval(
+    r: float, n: int, confidence: float, variance_factor: float = 1.0
+) -> tuple[float, float] | None:
+    """tanh(atanh r ± z √(variance_factor / (n - 3))); [r, r] at |r| = 1; None for n < 4.
+    variance_factor 1 is Fisher's (Pearson); 1 + r_s²/2 is Bonett and Wright's (Spearman)."""
+    if n < 4:
+        return None
+    if abs(r) >= 1.0:
+        return (r, r)
+    z = float(stats.norm.ppf(0.5 + confidence / 2))
+    half = z * math.sqrt(variance_factor / (n - 3))
+    centre = math.atanh(r)
+    return (math.tanh(centre - half), math.tanh(centre + half))
+
+```
+
+By hand for r = 0.5, n = 28: atanh 0.5 = 0.549306, 1.959964/√25 = 0.391993, and
+tanh(0.549306 ± 0.391993) = [0.156028, 0.735818], which the tests check.
+
+### 12.5 What "95 %" means: a simulation that counts
+A 95 % interval is a claim about the **method**: over many samples, about 95 % of the intervals
+it builds contain the true correlation. It is **not** the chance that one particular interval
+contains it (the true value is fixed; it is either in or not). With real data we never know
+the true value, so this cannot be checked there. In a simulation we choose it.
+
+The page's second section draws many samples of n pairs from a population with a chosen true
+correlation ρ (normal data, or heavy-tailed data from a t distribution with 3 degrees of
+freedom), builds the interval for each, and counts how many contain the truth. It is seeded:
+the same settings always give the same counts. Two yardsticks come with it:
+- **The exact coverage.** For normal data, the exact distribution of r is known (Hotelling,
+  1953), so the true coverage of Fisher's interval can be computed by integration, without
+  simulating. At n = 10 and 95 % it is 0.94892, 0.94961 and 0.95146 for ρ = 0, 0.5 and 0.9:
+  close to 95 %, not exactly, because the method is an approximation.
+- **The band a perfect method would land in.** Even a perfect 95 % method gives a count that
+  varies from run to run (a binomial count). The page shows the range that holds 99.9 % of such
+  counts. A simulated coverage inside the band is consistent with the stated level; the
+  per-run check compares the Pearson count with the exact coverage's band and, by design,
+  misses about 1 run in 1,000 even when everything is right, so it is informational, never a
+  red failure.
+
+Spearman's target is not ρ but (6/π) asin(ρ/2), the value r_s settles to in large normal
+samples; for heavy-tailed data it has no closed form, so Spearman is not counted there.
+
+**What the heavy-tailed run teaches.** With t₃ data the normal assumption is broken, and the
+Pearson interval's coverage falls well below 95 % and gets worse as n grows (about 51 % at
+n = 1,000 in one run): more data makes the interval narrower around a wobblier estimate. This is
+observed in the simulation, not derived.
+
+**Checkpoint 12.5.** A simulation with 5,000 samples gives 4,730 hits for a 95 % interval. Is
+that evidence that the method under-covers? What would you compare it with?
+
+### 12.6 How we know it works
+| Claim | How it was checked | Label |
+|---|---|---|
+| r is accurate | NIST StRD Norris (r² against the certified R²) and offset data near 10⁷, against exact fraction arithmetic on the same doubles, 13+ digits | Tested (independent reference) |
+| Known cases | perfect lines → ±1; y = x² on a symmetric x → 0; affine and increasing-map invariance; ties by hand | Tested (by hand and by identity) |
+| Pearson's p | the exact null density of r integrated numerically, and the closed-form t CDF for 2 degrees of freedom | Tested (independent reference) |
+| Spearman's exact p | every ordering enumerated separately with `itertools` (n = 5) | Tested (independent enumeration) |
+| Fisher interval | by hand at r = 0.5, n = 28 | Tested (by hand) |
+| Exact coverage | Hotelling's density integrates to 1; equals the Beta form at ρ = 0; its mean matches a simulation | Tested (independent reference) |
+| Simulated coverage | inside the 99.9 % binomial band of the exact coverage (normal data, fixed seeds) | Tested (statistical, seeded) |
+| Spearman's mean | Moran's (1948) formula for E[r_s] at n = 50 | Tested (statistical, seeded) |
+| Heavy tails break the interval | coverage far below 95 % at large n | Observed |
+| Saved runs hold no column names | a test reads the database row after a save | Tested |
+
+### Exercises (no solutions)
+1. Correlate `length_cm` and `period_s` in the lab measurements sample. Then predict whether
+   r_s will be larger or smaller than r, and check. (Hint: what is the physical law relating
+   them, and is it a straight line?)
+2. Run the coverage simulation at ρ = 0.9 with n = 5 and then n = 50 (normal data). Compare each
+   coverage with the exact coverage and its band. Which run is closer to 95 %, and why might the
+   approximation be worse for small n?
+3. Repeat exercise 2 with heavy tails. Explain in two sentences why a larger sample does not
+   rescue the interval here.
+
 ## Changelog
+- **2026-12-10 (roadmap 5.3):** Part 12 added: Pearson and Spearman correlation, pairwise
+  missing values, exact and approximate p-values, many tests, Fisher's z interval, and a seeded
+  simulation of what "95 %" means, with the exact coverage and a heavy-tailed counterexample.
 - **2026-12-10 (roadmap 5.2):** Part 11 added: scatter matrices and time plots, the stated
   subset rule, lag-1 autocorrelation and row order, gaps, and careful centring (NIST NumAcc4).
 - **2026-12-10 (roadmap 5.1):** Part 10 added: cleaning recipes, why filling is not measuring,

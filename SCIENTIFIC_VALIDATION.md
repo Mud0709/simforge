@@ -3607,6 +3607,86 @@ doubles (about 23 characters each in JSON) returned 2.92 MB in 0.60 s. Observed,
 guarantee for other machines; the response is bounded by the caps (5,000 scatter and 10,000
 time points per column, 100 gaps), not by the file size.
 
+## `quant.stats.correlation` v1.0.0: correlation with p-values and intervals (roadmap 5.3)
+
+### What it computes, and what it does not
+For 2-8 numeric columns of the 5.1 cleaned table (empty = the first 8 numeric), every pair
+a < b: Pearson's r and Spearman's r_s over the pair's complete rows (pairwise deletion, n per
+pair), a two-sided p-value for "no correlation" and an interval at 90, 95 or 99 %. It does not
+correct for many tests (the number of pairs and the expected false positives are stated), does
+not check normality or independence, and says nothing about causation.
+| Quantity | Definition | Label |
+|---|---|---|
+| r | Sxy / (√Sxx · √Syy); per pair, inputs scaled by a power of two, centred twice (corrected two-pass), sums by `math.fsum`; |r| − 1 ≤ 4ε clipped to ±1 and counted, a larger excess fails a check | Computed |
+| r_s | r of average ranks (`scipy.stats.rankdata`) | Computed |
+| p (Pearson) | t = r√((n − 2)/((1 − r)(1 + r))) on n − 2 df, two-sided | Exact if the pair is bivariate normal (not checked) |
+| p (Spearman) | n ≤ 9 without ties: share of the n! orderings with \|r_s\| at least the observed (cached Σd² distribution); otherwise the t formula | Exact (permutation) / approximate |
+| Interval | tanh(atanh r ± z·√(v/(n − 3))), v = 1 (Fisher) for r, v = 1 + r_s²/2 (Bonett and Wright, 2000) for r_s | Approximate |
+| Edge cases | n < 3: no p; n < 4: no interval; \|r\| = 1: interval [r, r], no p; a constant pair: r null; p below 1e-300 shown as a bound (`p_below`) | Stated rules |
+
+### What is tested (`backend/tests/quant/stats/test_correlation.py`, `tests/api/test_quant_correlation_api.py`)
+| Check | Kind |
+|---|---|
+| NIST StRD Norris (a straight-line fit with an intercept, so r² = R² exactly): r² against the certified R² by LRE ≥ min(13, C − 0.5), and 1 − r² against 1 − R² by LRE ≥ min(9, C₁ − 1), C and C₁ the LREs of exact `Fraction` arithmetic on the same doubles; r² against that exact computation to 13 digits for Norris and Pontius | Independent reference |
+| Offset data near 10⁷ apart by 0.1 to 13 digits against exact arithmetic; subnormal and near-overflow inputs keep r exactly | Independent reference |
+| Perfect lines → ±1; y = x² on x = −2..2 → 0 exactly; a constant column → null; r(ax + b, cy + d) = sign(ac)·r; r_s unchanged under y → eʸ | Hand-derived, identity |
+| Average ranks and r_s with ties by hand; all-tied → null | Hand-derived |
+| Spearman's exact p against an independent `itertools` enumeration (n = 5, all 120 orderings); the t approximation within 0.03 of the exact null at n = 7 (largest gap 0.0273) | Independent enumeration |
+| Pearson's p against the exact null density of r, (1 − r²)^((n−4)/2)/B(½, (n−2)/2), integrated numerically (n = 4, 10), and against the closed-form t CDF for 2 df | Independent reference |
+| Fisher interval at r = 0.5, n = 28: [0.156028, 0.735818] | Hand-derived |
+| A five-row file through the API, every number by hand (r = 0.9, r_s = 0.8, n = 4, the Fisher bounds) | Hand-derived |
+| 422 for 1 or 9 columns, a repeated, unknown or non-numeric column, confidence 0.9500001 | Contract |
+| A saved run's database row holds no column name; replay and recompute with the file and recipe are identical | Data handling, determinism |
+
+Measured (2026-12-10): Norris r² LRE 15.1 against the certified value (ceiling 15.5) and 15.3
+against exact arithmetic; 1 − r² LRE 9.9 (ceiling 10.4: R² = 0.99999 hides digits in 1 − R²).
+
+### Per-run checks
+`coefficients_within_rounding`: no |r| or |r_s| beyond 1 + 4ε before clipping (clip count shown);
+`intervals_contain_estimates`: every interval contains its estimate and lies in [−1, 1]. Exact
+identities, with the 4ε allowance justified by the four roundings in Sxy/(√Sxx·√Syy).
+
+### Measured cost (2026-12-10, cloud CPU)
+The worst request (50,000 rows, 8 columns, 28 pairs) took 1.62 s (plan limit 2 s). Observed,
+not a guarantee for other machines.
+
+## `quant.stats.correlation.coverage` v1.0.0: interval coverage by simulation (roadmap 5.3)
+
+### What it computes, and what it does not
+Seeded (PCG64) simulation: `replications` samples of n pairs with true correlation ρ, either
+bivariate normal or bivariate t with 3 df (one shared χ²₃ draw per observation); for each sample
+the 5.3 intervals; the share that contain the target. Targets: ρ for Pearson,
+(6/π) asin(ρ/2) for Spearman under normality (no closed form under t₃, so Spearman is not
+counted there). Draws are made in chunks of at most 10⁶ values; work is capped at 20,000,000
+units (`WorkBudget`). Two yardsticks: the **exact coverage** of Fisher's interval for normal
+data, by integrating Hotelling's (1953) density of r in log space (`gammaln`, `hyp2f1`); and the
+**99.9 % band** of a binomial count for a method with exactly that coverage (`binom.ppf` at
+0.0005 and 0.9995). Samples with r_s = ±1 have a one-point interval and count as misses (shown).
+
+### What is tested (`backend/tests/quant/stats/test_coverage.py`, `tests/api/test_quant_correlation_api.py`)
+| Check | Kind |
+|---|---|
+| Hotelling's density integrates to 1 (to 1e-10); at ρ = 0 it equals the closed form r² ~ Beta(½, (n − 2)/2); its mean matches a 200,000-draw simulation (n = 4, 10, 50; ρ = 0, 0.5, 0.9) | Independent reference |
+| Exact 95 % coverage at n = 10: 0.94892, 0.94961, 0.95146 at ρ = 0, 0.5, 0.9 (computed at planning time); finite at large n | Independent reference |
+| The binomial band by hand | Hand-derived |
+| Simulated Pearson coverage (normal, 20,000 replications, fixed seeds) inside the 99.9 % band of the exact coverage | Statistical (seeded) |
+| Spearman's sample mean against Moran's (1948) E[r_s] = 6/(π(n + 1))·[asin ρ + (n − 2) asin(ρ/2)] at n = 50, within 4 standard errors | Statistical (seeded) |
+| Under t₃ the shared-χ² construction keeps the correlation ρ (a 10⁶-draw sample within 4 s.e.) | Statistical (seeded) |
+| The same seed gives the same answer; 422s for \|ρ\| > 0.99, non-finite ρ, n < 4 or > 1,000, replications or seed out of range, a non-integer n, an unknown scenario; a coverage run replays without any file | Contract, determinism |
+
+Observed (2026-12-10, labelled, not derived): under t₃ the Pearson coverage falls as n grows
+(0.512 at n = 1,000, 95 % nominal), because heavy tails inflate the spread of r while the
+interval narrows.
+
+### Per-run checks
+`counts_bounded`: hits ≤ replications (exact). `pearson_matches_exact` (normal data only): the
+Pearson count inside the 99.9 % band of the exact coverage. A statistical test, informational
+(`passed` is null): by design it misses about 1 run in 1,000 when everything is right.
+
+### Measured cost (2026-12-10, cloud CPU)
+The worst request (n = 1,000, 20,000 replications) took 4.41 s with normal data and 1.44 s
+under t₃ (no Spearman), peak memory about 194 MB. Observed, not a guarantee for other machines.
+
 ## `quant.foundations.descriptive` v1.0.0: describing data the IB way (IB Foundations Q1)
 
 Track A module (Maths AA 4.2-4.3, conventions from secondary sources, see

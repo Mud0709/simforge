@@ -79,6 +79,9 @@ simforge/
 │   │   ├── quant/data/              Shared data layer (5.1): recipe.py (steps), clean.py (apply,
 │   │   │                              log, CleanTable), table.py (load_table), model.py, schemas.py;
 │   │   │                              explore.py (r1, subset, gaps) + explore_model.py (5.2)
+│   │   ├── quant/stats/             Statistics (5.3): correlation.py (r, r_s, p, Fisher interval),
+│   │   │                              correlation_model.py, coverage.py + coverage_model.py
+│   │   │                              (seeded interval-coverage simulation), schemas.py
 │   │   ├── persistence/             SQLite experiment log (stdlib sqlite3)
 │   │   ├── api/                     FastAPI routes (physics, oscillator, economy, quant, experiments; each
 │   │   │                              model's registry entry sits next to its route),
@@ -343,6 +346,16 @@ bounded by the caps, not the file: the largest measured is about 2.9 MB (10,000 
 8 full-precision columns). Saved runs store the chosen columns
 as **positions in the cleaned table**, never names; the rebuild loads the cleaned table to map
 positions back to names, so a replay needs the file and recipe as for 5.1.
+
+**Correlation (roadmap 5.3).** `quant/stats/` is the statistics package that 5.4 (OLS) joins.
+`quant.stats.correlation` loads the cleaned table as 5.2 does and stores columns as positions;
+the pure functions in `correlation.py` take float arrays and know nothing about tables. SciPy
+supplies only quantiles, CDFs and ranks; r itself is SimForge's own (scaled, corrected
+two-pass, `math.fsum`), checked against NIST StRD and exact fractions. The pair scatter on the
+page is a separate 5.2 explore call for two columns, so the correlation response holds numbers
+only (28 pairs at most). `quant.stats.correlation.coverage` is a separate seeded model with no
+dataset: its inputs are its settings, so a stored run replays without any file, and its cost is
+capped by a `WorkBudget` (20,000,000 units; the worst request takes about 4.4 s).
 
 ### 14. Request bodies are capped before they are read
 `api/body_limit.py` refuses any request body larger than `MAX_REQUEST_BYTES` with 413: at once
@@ -993,6 +1006,8 @@ registry, the experiment log, replay and the 1.6 wiring.
 | POST | `/api/v1/quant/datasets/profile` | Profile an uploaded CSV (base64) or a bundled sample |
 | POST | `/api/v1/quant/data/clean` | Apply a cleaning recipe to an upload or a sample: a log of every step and the cleaned table's profile (roadmap 5.1) |
 | POST | `/api/v1/quant/data/explore` | Explore up to 8 numeric columns of the cleaned table: summaries, lag-1 autocorrelation, a stated scatter subset, time plots with gaps (roadmap 5.2) |
+| POST | `/api/v1/quant/stats/correlation` | Pearson and Spearman correlation for every pair of 2-8 numeric columns of the cleaned table, with p-values and intervals (roadmap 5.3) |
+| POST | `/api/v1/quant/stats/correlation/coverage` | Seeded simulation of how often the correlation intervals contain the true value, beside the exact coverage (roadmap 5.3) |
 | GET | `/api/v1/experiments`, `/api/v1/experiments/{run_id}` | Experiment log |
 | GET | `/api/v1/experiments?lab=&limit=&offset=` | The log, newest first, with each model's one-line headline |
 | PATCH | `/api/v1/experiments/{run_id}` | Set a run's name and note (nothing else can change) |

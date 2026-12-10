@@ -261,6 +261,15 @@ the lag-1 autocorrelation, computed in time order when a date column is chosen. 
 every k-th complete row (stated on the page); statistics use every row. Checked against NIST
 StRD certified values.
 
+**Correlation** (roadmap 5.3, `/quant/correlation`). Pearson's r and Spearman's r_s for every
+pair of 2-8 numeric columns, each pair over its own complete rows, with a two-sided p-value
+(exact under bivariate normality for r; exact by enumeration for r_s up to 9 rows) and an
+approximate 90, 95 or 99 % interval (Fisher's z). The page warns about many tests, dependence
+in time-ordered rows and causation, and draws the scatter of any pair. A seeded simulation shows
+what "95 %" means: how often the interval contains a known true correlation, beside the exact
+coverage for normal data and with heavy-tailed data that breaks the assumption. Checked against
+NIST StRD Norris and exact arithmetic.
+
 **IB Foundations: describing data the IB way** (`/foundations/quant/descriptive`, Track A,
 Maths AA 4.2-4.3). Type a data set and get the mean, median, mode, quartiles, σ, the 1.5 × IQR
 outliers and a box plot, with the IB conventions (medians of halves, σ dividing by n) beside
