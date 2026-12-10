@@ -61,6 +61,19 @@ def test_exact_coverage_values_at_planning_time() -> None:
         assert exact_fisher_coverage(rho, 10, 0.95) == pytest.approx(ref, abs=1e-5)
 
 
+@pytest.mark.parametrize("n", [4, 10, 50])
+@pytest.mark.parametrize("confidence", [0.9, 0.95, 0.99])
+def test_exact_coverage_at_zero_from_the_beta_law(n: int, confidence: float) -> None:
+    # Independent closed form: at rho = 0 the interval contains 0 exactly when
+    # |r| <= tanh(z / sqrt(n - 3)), and r² ~ Beta(1/2, (n - 2)/2), so the coverage is that Beta
+    # CDF at tanh²(z / sqrt(n - 3)). (At n = 4, r is uniform and this is tanh(z).) This also
+    # confirms the planning-time 0.94892 at n = 10.
+    z = stats.norm.ppf(0.5 + confidence / 2)
+    edge = math.tanh(z / math.sqrt(n - 3))
+    expected = stats.beta.cdf(edge * edge, 0.5, (n - 2) / 2)
+    assert exact_fisher_coverage(0.0, n, confidence) == pytest.approx(expected, abs=1e-9)
+
+
 def test_exact_coverage_survives_large_n() -> None:
     c = exact_fisher_coverage(0.5, 1000, 0.95)
     assert c is not None

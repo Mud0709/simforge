@@ -1,6 +1,7 @@
 import type {
   AdAsResponse,
   AngleSweepResponse,
+  CorrelationResponse,
   DiscsResponse,
   GasResponse,
   ImpulseResponse,
@@ -1314,5 +1315,43 @@ describe("exportTables: long-run orbit integrators (roadmap 4.4, slice 3)", () =
     expect(lines).toHaveLength(6); // header + 4 rows + the empty piece after the last CRLF
     expect(lines[1]).toMatch(/^euler,50,/);
     expect(lines[3]).toMatch(/^rk4,50,.*escape/);
+  });
+});
+
+describe("exportTables: correlation (roadmap 5.3)", () => {
+  // One pair, written by hand: a p-value below the 1e-300 floor must stay distinguishable from
+  // an undefined one (p_value null in both), so the bound and the labels are exported.
+  const est = (p_value: number | null, p_below: number | null, p_label: string) => ({
+    value: 0.5,
+    interval_low: 0.1,
+    interval_high: 0.8,
+    p_value,
+    p_below,
+    p_label,
+    notes: [],
+  });
+  const response = {
+    model: { id: "quant.stats.correlation" },
+    metadata,
+    columns: [{ name: "a" }, { name: "b" }],
+    pairs: [
+      {
+        a: 0,
+        b: 1,
+        n: 9,
+        pearson: est(null, 1e-300, "exact_if_bivariate_normal"),
+        spearman: est(0.25, null, "exact_permutation"),
+      },
+    ],
+  } as unknown as CorrelationResponse;
+
+  it("exports the p-value bound and both labels", () => {
+    const [table] = exportTables(response);
+    expect(headAndFirstRow(toCsv(table!))).toEqual([
+      "column_a,column_b,n,pearson_r,pearson_low,pearson_high,pearson_p,pearson_p_below," +
+        "pearson_p_label,spearman_r_s,spearman_low,spearman_high,spearman_p,spearman_p_below," +
+        "spearman_p_label",
+      "a,b,9,0.5,0.1,0.8,,1e-300,exact_if_bivariate_normal,0.5,0.1,0.8,0.25,,exact_permutation",
+    ]);
   });
 });

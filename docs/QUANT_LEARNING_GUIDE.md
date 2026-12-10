@@ -994,7 +994,7 @@ error 1/√(n − 3); build the interval there; squeeze it back with tanh. For S
 recipe is used with the standard error multiplied by √(1 + r_s²/2) (Bonett and Wright, 2000).
 Both intervals are **approximate**, and labelled so.
 
-<!-- src: backend/src/simforge/quant/stats/correlation.py:107-120 -->
+<!-- src: backend/src/simforge/quant/stats/correlation.py:111-124 -->
 ```python
 def fisher_interval(
     r: float, n: int, confidence: float, variance_factor: float = 1.0
@@ -1041,7 +1041,7 @@ samples; for heavy-tailed data it has no closed form, so Spearman is not counted
 
 **What the heavy-tailed run teaches.** With t₃ data the normal assumption is broken, and the
 Pearson interval's coverage falls well below 95 % and gets worse as n grows (about 51 % at
-n = 1,000 in one run): more data makes the interval narrower around a wobblier estimate. This is
+n = 1,000 and ρ = 0.5, seed 12345, 20,000 samples): more data makes the interval narrower around a wobblier estimate. This is
 observed in the simulation, not derived.
 
 **Checkpoint 12.5.** A simulation with 5,000 samples gives 4,730 hits for a 95 % interval. Is
@@ -1055,7 +1055,7 @@ that evidence that the method under-covers? What would you compare it with?
 | Pearson's p | the exact null density of r integrated numerically, and the closed-form t CDF for 2 degrees of freedom | Tested (independent reference) |
 | Spearman's exact p | every ordering enumerated separately with `itertools` (n = 5) | Tested (independent enumeration) |
 | Fisher interval | by hand at r = 0.5, n = 28 | Tested (by hand) |
-| Exact coverage | Hotelling's density integrates to 1; equals the Beta form at ρ = 0; its mean matches a simulation | Tested (independent reference) |
+| Exact coverage | Hotelling's density integrates to 1; equals the Beta form at ρ = 0, where the coverage also has a closed form; its mean matches a simulation | Tested (independent reference) |
 | Simulated coverage | inside the 99.9 % binomial band of the exact coverage (normal data, fixed seeds) | Tested (statistical, seeded) |
 | Spearman's mean | Moran's (1948) formula for E[r_s] at n = 50 | Tested (statistical, seeded) |
 | Heavy tails break the interval | coverage far below 95 % at large n | Observed |

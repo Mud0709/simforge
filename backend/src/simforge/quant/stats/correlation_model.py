@@ -242,7 +242,8 @@ def _checks(pairs: list[PairResult], largest_excess: float, clipped: int) -> lis
             threshold=CLIP_LIMIT / EPS,
             passed=largest_excess <= CLIP_LIMIT,
             kind="numerical_diagnostic",
-            note=f"Largest excess {largest_excess / EPS:.2g}ε; {clipped} value(s) set to ±1. "
+            note=f"Largest excess {largest_excess / EPS:.2g}ε; {clipped} value(s) within "
+            "rounding of ±1 (or beyond it) set to ±1. "
             "Cauchy-Schwarz holds exactly for the centred values, so only rounding can do this.",
         ),
         ValidationCheck(

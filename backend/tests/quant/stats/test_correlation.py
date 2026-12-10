@@ -27,7 +27,7 @@ from simforge.quant.stats.correlation import (
     spearman_exact_pvalue,
     t_pvalue,
 )
-from simforge.quant.stats.correlation_model import CorrelationComputation
+from simforge.quant.stats.correlation_model import CorrelationComputation, _checks, _estimate
 from simforge.quant.stats.correlation_model import run as run_correlation
 from simforge.quant.stats.schemas import CorrelationRequest
 
@@ -104,6 +104,25 @@ def test_subnormal_and_huge_values() -> None:
 
 
 # --- 2. hand cases and invariances ---------------------------------------------------------------
+
+
+def test_a_perfect_line_one_rounding_short_is_reported_as_perfect() -> None:
+    # y = 3.1x + 0.7 is an exact line in real numbers, but each y is rounded to a double, so the
+    # computed r lands within a few ε of 1 (here below it). It is indistinguishable from a
+    # perfect fit, so it is reported as 1, counted as clipped, and gets no t p-value.
+    x = np.array([2.74, -4.6, -9.18, -9.67, 6.27, 8.26])
+    coef = pearson(x, 3.1 * x + 0.7)
+    assert (coef.value, coef.clipped) == (1.0, True)
+    estimate = _estimate(coef, 6, 0.95, None)
+    assert estimate.p_value is None
+    assert (estimate.interval_low, estimate.interval_high) == (1.0, 1.0)
+    assert any("perfect fit" in note for note in estimate.notes)
+
+
+def test_the_rounding_check_fails_beyond_four_eps() -> None:
+    # The check's threshold is 4ε (the justified rounding allowance); 5ε must fail, 4ε pass.
+    assert _checks([], 5 * EPS, 1)[0].passed is False
+    assert _checks([], 4 * EPS, 1)[0].passed is True
 
 
 def test_perfect_zero_and_constant() -> None:

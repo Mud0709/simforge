@@ -83,7 +83,7 @@ is in `CLAUDE.md`).
 - 170-175: Phase 7: Integration and visual polish ⏳
 - 176-210: Track A: IB Foundations (ADDITIVE) ⏳
 
-## `SCIENTIFIC_VALIDATION.md` (3967 lines)
+## `SCIENTIFIC_VALIDATION.md` (3968 lines)
 - 6-29: Principles
 - 30-198: `physics.projectile` v1.1.0: projectile motion with linear drag
   - 35-46: Model
@@ -305,25 +305,25 @@ is in `CLAUDE.md`).
   - 3627-3643: What is tested (`backend/tests/quant/stats/test_correlation.py`, `tests/api/test_quant_correlation_api.py`)
   - 3644-3648: Per-run checks
   - 3649-3652: Measured cost (2026-12-10, cloud CPU)
-- 3653-3689: `quant.stats.correlation.coverage` v1.0.0: interval coverage by simulation (roadmap 5.3)
+- 3653-3690: `quant.stats.correlation.coverage` v1.0.0: interval coverage by simulation (roadmap 5.3)
   - 3655-3665: What it computes, and what it does not
-  - 3666-3680: What is tested (`backend/tests/quant/stats/test_coverage.py`, `tests/api/test_quant_correlation_api.py`)
-  - 3681-3685: Per-run checks
-  - 3686-3689: Measured cost (2026-12-10, cloud CPU)
-- 3690-3748: `quant.foundations.descriptive` v1.0.0: describing data the IB way (IB Foundations Q1)
-  - 3697-3718: What it computes, and how each number is obtained
-  - 3719-3740: Proved, tested
-  - 3741-3748: Limitations
-- 3749-3842: Reproducibility and replay (run record v2, roadmap 1.4)
-  - 3778-3822: Declared tolerances (used only when the digests are unavailable or differ)
-  - 3823-3834: Tests
-  - 3835-3842: Known limitations
-- 3843-3967: Comparison and export (roadmap 1.6)
-  - 3852-3886: Recomputed series: the digest says whether they are exact
-  - 3887-3915: CSV: what is written is the number that was computed
-  - 3916-3923: JSON export
-  - 3924-3957: The comparison: differences, not verdicts
-  - 3958-3967: Limitations
+  - 3666-3681: What is tested (`backend/tests/quant/stats/test_coverage.py`, `tests/api/test_quant_correlation_api.py`)
+  - 3682-3686: Per-run checks
+  - 3687-3690: Measured cost (2026-12-10, cloud CPU)
+- 3691-3749: `quant.foundations.descriptive` v1.0.0: describing data the IB way (IB Foundations Q1)
+  - 3698-3719: What it computes, and how each number is obtained
+  - 3720-3741: Proved, tested
+  - 3742-3749: Limitations
+- 3750-3843: Reproducibility and replay (run record v2, roadmap 1.4)
+  - 3779-3823: Declared tolerances (used only when the digests are unavailable or differ)
+  - 3824-3835: Tests
+  - 3836-3843: Known limitations
+- 3844-3968: Comparison and export (roadmap 1.6)
+  - 3853-3887: Recomputed series: the digest says whether they are exact
+  - 3888-3916: CSV: what is written is the number that was computed
+  - 3917-3924: JSON export
+  - 3925-3958: The comparison: differences, not verdicts
+  - 3959-3968: Limitations
 
 ## `docs/ECONOMY_LEARNING_GUIDE.md` (2149 lines)
 - 17-56: How to use this guide

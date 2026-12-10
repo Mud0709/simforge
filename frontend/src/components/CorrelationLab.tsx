@@ -160,23 +160,24 @@ function MatrixSection() {
   }
 
   async function showScatter() {
-    if (!dataset || !result) return;
+    // Only for a current result, so the scatter shows the same rows as the coefficients.
+    if (!dataset || !result || stale) return;
     const p = result.pairs[pair];
     if (!p) return;
+    const id = latest.current;
     setError(null);
     try {
-      setScatter(
-        await exploreDataset({
-          source: await requestSource(dataset),
-          options: dataset.options,
-          recipe: { steps: recipe },
-          columns: [result.columns[p.a]!.name, result.columns[p.b]!.name],
-          time_column: null,
-          save_experiment: false,
-        }),
-      );
+      const explored = await exploreDataset({
+        source: await requestSource(dataset),
+        options: dataset.options,
+        recipe: { steps: recipe },
+        columns: [result.columns[p.a]!.name, result.columns[p.b]!.name],
+        time_column: null,
+        save_experiment: false,
+      });
+      if (id === latest.current) setScatter(explored);
     } catch (err) {
-      setError(message(err));
+      if (id === latest.current) setError(message(err));
     }
   }
 
@@ -317,7 +318,13 @@ function MatrixSection() {
           </p>
           <label>
             Pair
-            <select value={pair} onChange={(e) => setPair(Number(e.target.value))}>
+            <select
+              value={pair}
+              onChange={(e) => {
+                setPair(Number(e.target.value));
+                setScatter(null);
+              }}
+            >
               {result.pairs.map((p, i) => (
                 <option key={`${p.a}-${p.b}`} value={i}>
                   {name(p.a)} and {name(p.b)}
@@ -325,7 +332,7 @@ function MatrixSection() {
               ))}
             </select>
           </label>
-          <button type="button" onClick={() => void showScatter()}>
+          <button type="button" onClick={() => void showScatter()} disabled={stale}>
             Show scatter
           </button>
           {scatter && <PairScatter explore={scatter} />}
@@ -351,8 +358,12 @@ function CoverageSection() {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [result, setResult] = useState<CoverageResponse | null>(null);
+  const [resultKey, setResultKey] = useState<string | null>(null);
+  const key = JSON.stringify([rho, n, reps, confidence, scenario, seed]);
+  const stale = result !== null && resultKey !== key;
 
   async function run() {
+    const requestKey = key;
     setBusy(true);
     setError(null);
     try {
@@ -367,6 +378,7 @@ function CoverageSection() {
           save_experiment: false,
         }),
       );
+      setResultKey(requestKey);
     } catch (err) {
       setError(message(err));
     } finally {
@@ -435,7 +447,12 @@ function CoverageSection() {
         </p>
       )}
       {result && (
-        <div data-testid="coverage-result">
+        <div className={stale ? "stale" : undefined} data-testid="coverage-result">
+          {stale && (
+            <p className="note" role="status">
+              The settings have changed since this simulation: run it again.
+            </p>
+          )}
           <table className="data-table" data-testid="coverage-table">
             <thead>
               <tr>

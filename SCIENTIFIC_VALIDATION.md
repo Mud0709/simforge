@@ -3617,7 +3617,7 @@ correct for many tests (the number of pairs and the expected false positives are
 not check normality or independence, and says nothing about causation.
 | Quantity | Definition | Label |
 |---|---|---|
-| r | Sxy / (√Sxx · √Syy); per pair, inputs scaled by a power of two, centred twice (corrected two-pass), sums by `math.fsum`; |r| − 1 ≤ 4ε clipped to ±1 and counted, a larger excess fails a check | Computed |
+| r | Sxy / (√Sxx · √Syy); per pair, inputs scaled by a power of two, centred twice (corrected two-pass), sums by `math.fsum`; any \|r\| within 4ε of 1 (either side) is reported as ±1 and counted as clipped, so a perfect line that rounds 1 ulp short gets the perfect-fit rules; an excess over 4ε is also set to ±1 and fails a check | Computed |
 | r_s | r of average ranks (`scipy.stats.rankdata`) | Computed |
 | p (Pearson) | t = r√((n − 2)/((1 − r)(1 + r))) on n − 2 df, two-sided | Exact if the pair is bivariate normal (not checked) |
 | p (Spearman) | n ≤ 9 without ties: share of the n! orderings with \|r_s\| at least the observed (cached Σd² distribution); otherwise the t formula | Exact (permutation) / approximate |
@@ -3629,7 +3629,7 @@ not check normality or independence, and says nothing about causation.
 |---|---|
 | NIST StRD Norris (a straight-line fit with an intercept, so r² = R² exactly): r² against the certified R² by LRE ≥ min(13, C − 0.5), and 1 − r² against 1 − R² by LRE ≥ min(9, C₁ − 1), C and C₁ the LREs of exact `Fraction` arithmetic on the same doubles; r² against that exact computation to 13 digits for Norris and Pontius | Independent reference |
 | Offset data near 10⁷ apart by 0.1 to 13 digits against exact arithmetic; subnormal and near-overflow inputs keep r exactly | Independent reference |
-| Perfect lines → ±1; y = x² on x = −2..2 → 0 exactly; a constant column → null; r(ax + b, cy + d) = sign(ac)·r; r_s unchanged under y → eʸ | Hand-derived, identity |
+| Perfect lines → ±1, including a line whose rounded y values give r one rounding short of 1 (reported as 1, clipped, no t p-value); the rounding check fails at 5ε and passes at 4ε; y = x² on x = −2..2 → 0 exactly; a constant column → null; r(ax + b, cy + d) = sign(ac)·r; r_s unchanged under y → eʸ | Hand-derived, identity |
 | Average ranks and r_s with ties by hand; all-tied → null | Hand-derived |
 | Spearman's exact p against an independent `itertools` enumeration (n = 5, all 120 orderings); the t approximation within 0.03 of the exact null at n = 7 (largest gap 0.0273) | Independent enumeration |
 | Pearson's p against the exact null density of r, (1 − r²)^((n−4)/2)/B(½, (n−2)/2), integrated numerically (n = 4, 10), and against the closed-form t CDF for 2 df | Independent reference |
@@ -3666,16 +3666,17 @@ data, by integrating Hotelling's (1953) density of r in log space (`gammaln`, `h
 ### What is tested (`backend/tests/quant/stats/test_coverage.py`, `tests/api/test_quant_correlation_api.py`)
 | Check | Kind |
 |---|---|
-| Hotelling's density integrates to 1 (to 1e-10); at ρ = 0 it equals the closed form r² ~ Beta(½, (n − 2)/2); its mean matches a 200,000-draw simulation (n = 4, 10, 50; ρ = 0, 0.5, 0.9) | Independent reference |
-| Exact 95 % coverage at n = 10: 0.94892, 0.94961, 0.95146 at ρ = 0, 0.5, 0.9 (computed at planning time); finite at large n | Independent reference |
+| Hotelling's density integrates to 1 (to 1e-9; n = 4, 10, 50, 300; ρ = 0, 0.5, 0.9, −0.7); at ρ = 0 it equals the closed form r² ~ Beta(½, (n − 2)/2); its mean matches a 200,000-draw simulation at (n, ρ) = (4, 0.5), (10, 0.9), (50, −0.5) | Independent reference |
+| Exact coverage at ρ = 0 equals the Beta CDF of r² at tanh²(z/√(n − 3)) (n = 4, 10, 50; 90, 95, 99 %), to 1e-9 | Independent reference (closed form) |
+| Exact 95 % coverage at n = 10: 0.94892, 0.94961, 0.95146 at ρ = 0, 0.5, 0.9 (computed at planning time by a script outside the repository; the ρ = 0 value is confirmed by the Beta law above); finite at large n | Planning-time values |
 | The binomial band by hand | Hand-derived |
 | Simulated Pearson coverage (normal, 20,000 replications, fixed seeds) inside the 99.9 % band of the exact coverage | Statistical (seeded) |
 | Spearman's sample mean against Moran's (1948) E[r_s] = 6/(π(n + 1))·[asin ρ + (n − 2) asin(ρ/2)] at n = 50, within 4 standard errors | Statistical (seeded) |
-| Under t₃ the shared-χ² construction keeps the correlation ρ (a 10⁶-draw sample within 4 s.e.) | Statistical (seeded) |
+| Under t₃ the shared-χ² construction keeps the correlation ρ: the mean r of 200 samples of n = 1,000 within 4 s.e. of ρ (the plan's single 10⁶-draw check was replaced by this) | Statistical (seeded) |
 | The same seed gives the same answer; 422s for \|ρ\| > 0.99, non-finite ρ, n < 4 or > 1,000, replications or seed out of range, a non-integer n, an unknown scenario; a coverage run replays without any file | Contract, determinism |
 
 Observed (2026-12-10, labelled, not derived): under t₃ the Pearson coverage falls as n grows
-(0.512 at n = 1,000, 95 % nominal), because heavy tails inflate the spread of r while the
+(0.510 at n = 1,000 with ρ = 0.5, seed 12345 and 20,000 replications: 10,202 hits, 95 % nominal), because heavy tails inflate the spread of r while the
 interval narrows.
 
 ### Per-run checks

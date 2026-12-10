@@ -2,11 +2,13 @@
 
 Pure functions on NumPy arrays holding one pair's complete rows (both values valid).
 
-Pearson r = Sxy / (√Sxx · √Syy) on values scaled by a power of two (exact) and centred twice
-(the corrected two-pass algorithm of 5.2), with sums by ``math.fsum``. Cauchy-Schwarz holds
-exactly for the centred doubles, so |r| can pass 1 only through the rounding of the products,
-the square roots and the division (about 3ε): an excess up to 4ε is clipped and counted, a
-larger one is reported by a per-run check (and still clipped, so nothing non-finite escapes).
+Pearson r = Sxy / (√Sxx · √Syy) on values scaled by a power of two (exact unless the values
+span so many orders of magnitude that the smallest underflow) and centred twice (the corrected
+two-pass algorithm of 5.2), with sums by ``math.fsum``. Cauchy-Schwarz holds exactly for the
+centred doubles, so |r| can pass 1 only through the rounding of the products, the square roots
+and the division (about 3ε). Any |r| within 4ε of 1, on either side, is reported as ±1 and
+counted as clipped (a perfect fit computed in floating point often lands 1 ulp short); an excess
+over 4ε is also set to ±1 and counted, and fails a per-run check.
 Spearman r_s is Pearson's r of the ranks, ties given their average rank.
 """
 
@@ -58,8 +60,10 @@ def pearson(x: FloatArray, y: FloatArray) -> Coefficient:
     sxy = math.fsum((a * b).tolist())
     r = sxy / (math.sqrt(sxx) * math.sqrt(syy))
     excess = abs(r) - 1.0
-    if excess > 0:
-        return Coefficient(math.copysign(1.0, r), excess <= CLIP_LIMIT, excess)
+    if excess > -CLIP_LIMIT:
+        # Within rounding of a perfect fit (either side of 1): indistinguishable from ±1, so it
+        # is reported as ±1 and counted, and the perfect-fit rules apply (no t p-value).
+        return Coefficient(math.copysign(1.0, r), abs(r) != 1.0, max(excess, 0.0))
     return Coefficient(r, False, 0.0)
 
 

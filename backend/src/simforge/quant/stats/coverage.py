@@ -1,10 +1,10 @@
 """Coverage simulation for correlation intervals (roadmap 5.3).
 
 Draws `replications` samples of n pairs with a known correlation, computes each sample's Pearson
-and Spearman intervals exactly as the correlation model does (vectorised), and counts how often
-each contains its true value. Under bivariate normality the Fisher z interval's exact coverage is
-also computed, by integrating Hotelling's exact density of r, so the count can be compared with
-an exact number rather than only with the nominal level.
+and Spearman intervals with the same formulas as the correlation model (vectorised), and counts
+how often each contains its true value. Under bivariate normality the Fisher z interval's exact
+coverage is also computed, by integrating Hotelling's exact density of r, so the count can be
+compared with an exact number rather than only with the nominal level.
 
 Scenarios: ``normal`` (bivariate normal, every label's assumption holds) and ``t3`` (bivariate t
 with 3 degrees of freedom, one shared chi-square draw per observation so the shape stays
@@ -23,7 +23,8 @@ import numpy.typing as npt
 from scipy import integrate, special, stats
 
 Scenario = Literal["normal", "t3"]
-CHUNK_VALUES = 1_000_000  # values per drawn array, so the peak memory stays about 50 MB
+# Values per drawn array, bounding memory (measured peak about 194 MB at the largest request).
+CHUNK_VALUES = 1_000_000
 FloatArray = npt.NDArray[np.float64]
 
 

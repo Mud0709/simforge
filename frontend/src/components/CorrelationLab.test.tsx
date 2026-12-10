@@ -178,6 +178,8 @@ describe("CorrelationLab", () => {
 
     await user.type(screen.getByLabelText(/^Numeric columns/), "x");
     expect(screen.getByRole("status")).toHaveTextContent("compute again");
+    // A stale result's scatter would come from other rows than its coefficients.
+    expect(screen.getByRole("button", { name: "Show scatter" })).toBeDisabled();
   });
 
   it("shows a p-value below the floor as a bound", async () => {
@@ -248,5 +250,9 @@ describe("CorrelationLab", () => {
     expect(within(table).queryByText(/Spearman/)).not.toBeInTheDocument();
     expect(screen.getByTestId("exact-coverage")).toHaveTextContent("95.1%");
     expect(screen.getByTestId("heavy-tails")).toBeInTheDocument();
+    expect(screen.queryByRole("status")).not.toBeInTheDocument();
+
+    await user.type(screen.getByLabelText(/^Seed/), "1");
+    expect(screen.getByRole("status")).toHaveTextContent("run it again");
   });
 });
