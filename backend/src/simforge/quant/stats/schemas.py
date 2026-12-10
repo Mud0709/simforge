@@ -105,3 +105,79 @@ class CorrelationResponse(StrictModel):
     checks: list[ValidationCheck]
     method_note: str
     metadata: RunMetadata
+
+
+MAX_SEED = 2**53 - 1  # JavaScript's largest safe integer (as nk3's Monte Carlo)
+
+
+class CoverageRequest(StrictModel):
+    rho: float = Field(
+        default=0.5,
+        ge=-0.99,
+        le=0.99,
+        allow_inf_nan=False,
+        description="True correlation rho of the simulated pairs, |rho| ≤ 0.99.",
+    )
+    n: int = Field(default=20, ge=4, le=1000, strict=True, description="Pairs per sample.")
+    replications: int = Field(
+        default=5000, ge=100, le=20000, strict=True, description="Simulated samples."
+    )
+    confidence: float = Field(
+        default=0.95,
+        description="Confidence level of the intervals: 0.9, 0.95 or 0.99.",
+        json_schema_extra={"enum": list(CONFIDENCE_LEVELS)},
+    )
+    scenario: Literal["normal", "t3"] = Field(
+        default="normal",
+        description="normal: bivariate normal (the labels' assumption holds); t3: bivariate t "
+        "with 3 degrees of freedom (heavy tails, the assumption broken on purpose).",
+    )
+    seed: int = Field(
+        default=12345,
+        ge=0,
+        le=MAX_SEED,
+        strict=True,
+        description="Seed of PCG64(SeedSequence(seed)); the same seed gives the same samples.",
+    )
+    save_experiment: bool = False
+
+    @field_validator("confidence")
+    @classmethod
+    def _level(cls, value: float) -> float:
+        if value not in CONFIDENCE_LEVELS:
+            raise ValueError("the confidence level must be 0.9, 0.95 or 0.99")
+        return value
+
+
+class CoverageCount(StrictModel):
+    target: float = Field(description="The true value the interval should contain.")
+    hits: int
+    coverage: float = Field(description="hits / replications.")
+    nominal_band_low: float = Field(
+        description="Central 99.9 % range of hits / replications for a method whose coverage "
+        "is exactly the nominal level."
+    )
+    nominal_band_high: float
+    mean_estimate: float = Field(description="Mean of the simulated coefficients.")
+    sd_estimate: float
+
+
+class CoverageResponse(StrictModel):
+    model: ModelInfo
+    rho: float
+    n: int
+    replications: int
+    confidence: float
+    scenario: Literal["normal", "t3"]
+    seed: int
+    pearson: CoverageCount
+    exact_pearson_coverage: float | None = Field(
+        description="The Fisher interval's exact coverage under bivariate normality (numerical "
+        "integration of Hotelling's density); None under t3."
+    )
+    spearman: CoverageCount | None = Field(description="None under t3 (no closed-form target).")
+    perfect_spearman: int = Field(description="Samples with |r_s| = 1: their interval misses.")
+    assumptions: list[Assumption]
+    checks: list[ValidationCheck]
+    method_note: str
+    metadata: RunMetadata
