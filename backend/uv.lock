@@ -1187,6 +1187,7 @@ dependencies = [
     { name = "pydantic" },
     { name = "pydantic-settings" },
     { name = "scipy" },
+    { name = "statsmodels" },
     { name = "uvicorn", extra = ["standard"] },
 ]
 
@@ -1199,7 +1200,6 @@ dev = [
     { name = "pytest-cov" },
     { name = "ruff" },
     { name = "scipy-stubs" },
-    { name = "statsmodels" },
 ]
 
 [package.metadata]
@@ -1210,6 +1210,7 @@ requires-dist = [
     { name = "pydantic", specifier = ">=2.8" },
     { name = "pydantic-settings", specifier = ">=2.4" },
     { name = "scipy", specifier = ">=1.13" },
+    { name = "statsmodels", specifier = ">=0.15.0" },
     { name = "uvicorn", extras = ["standard"], specifier = ">=0.30" },
 ]
 
@@ -1222,7 +1223,6 @@ dev = [
     { name = "pytest-cov", specifier = ">=5.0" },
     { name = "ruff", specifier = ">=0.6" },
     { name = "scipy-stubs", specifier = ">=1.14" },
-    { name = "statsmodels", specifier = ">=0.15.0" },
 ]
 
 [[package]]
