@@ -4,7 +4,7 @@
 * ``ar1_series``: 300 daily values of x_t = 0.7 x_{t-1} + e_t, e_t ~ N(0, 1), after 100 burn-in
   values from x = 0.
 * ``monthly_season``: 144 months of 50 + 0.2t + 6 sin(2 pi m / 12) + N(0, 1), t = 0..143 and
-  m the month of the year (the sine sums to zero over a year, so the pattern is centred).
+  m = t mod 12 (January 0); the sine sums to zero over a year, so the pattern is centred.
 
 Values are rounded to 4 decimals as written. Run from the repository root:
 `python3 scripts/make_series_samples.py` (needs NumPy).

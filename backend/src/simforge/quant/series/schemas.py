@@ -122,7 +122,11 @@ class Autocorrelation(StrictModel):
     pacf: list[float | None] = Field(description="phi_11..phi_KK (None if undefined).")
     white_noise_band: float
     bartlett_band: list[float]
-    label: Literal["approximate"] = "approximate"
+    bands_label: Literal["approximate"] = Field(
+        default="approximate",
+        description="The bands are approximate; the ACF and PACF themselves are computed to "
+        "rounding.",
+    )
 
 
 class LjungBox(StrictModel):
@@ -145,6 +149,8 @@ class AdfOut(StrictModel):
 
 
 class KpssOut(StrictModel):
+    """p is interpolated in KPSS's table of asymptotic critical values (0.01 to 0.10)."""
+
     statistic: float | None
     p_value: float | None
     p_bound: Literal["below", "above"] | None = Field(

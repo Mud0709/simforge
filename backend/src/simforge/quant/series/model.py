@@ -283,9 +283,7 @@ def _checks(
         ),
     ]
     if dec is not None:
-        big = float(np.max(np.abs(y)))
-        gap = float(np.max(np.abs(dec.trend + dec.seasonal + dec.remainder - y)))
-        value = gap / big if big > 0.0 else gap
+        value = dec.gap
         checks.append(
             ValidationCheck(
                 id="stl_adds_up",
@@ -295,7 +293,8 @@ def _checks(
                 passed=value <= STL_LIMIT,
                 kind="numerical_diagnostic",
                 note="The remainder is defined as what is left, so the parts add up to "
-                "rounding; shown is max |T + S + R - x| / max |x|.",
+                "rounding; shown is max |T + S + R - x| / max |x|, on the values scaled by a "
+                "power of two (so subnormal data lose no digits before the check).",
             )
         )
     return checks
@@ -354,6 +353,13 @@ def run(request: SeriesRequest) -> SeriesComputation:
     stationarity, notes = _stationarity(y, request)
 
     dec = stl(y, request.period, request.stl_robust) if request.period is not None else None
+    if dec is not None and not all(
+        bool(np.all(np.isfinite(part))) for part in (dec.trend, dec.seasonal, dec.remainder)
+    ):
+        raise DatasetError(
+            "The decomposition of the series is too large to represent as numbers (overflow); "
+            "rescale the column first."
+        )
 
     shown, k = every_kth(np.ones(n, dtype=bool), PLOT_CAP)
     pick = shown.tolist()

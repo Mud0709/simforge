@@ -113,8 +113,8 @@ SAMPLES: dict[SampleId, tuple[str, SampleInfo]] = {
             id="monthly_season",
             title="Monthly series with a season (synthetic)",
             description="144 generated months of 50 + 0.2t + 6 sin(2 pi m/12) + noise "
-            "(standard normal), m the month of the year: a trend plus a 12-month pattern. "
-            "Made by scripts/make_series_samples.py.",
+            "(standard normal), t = 0..143 and m = t mod 12 (January 0): a trend plus a "
+            "12-month pattern. Made by scripts/make_series_samples.py.",
         ),
     ),
 }

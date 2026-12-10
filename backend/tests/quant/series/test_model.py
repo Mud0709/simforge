@@ -198,3 +198,44 @@ def test_geometric_log_returns_are_constant() -> None:
     # 3 * 1.01^t: the log returns are all ln 1.01 up to rounding (plan, review M1).
     levels = [3.0 * 1.01**t for t in range(30)]
     assert "does not vary" in refused(data=csv(levels), transform="log_return")
+
+
+def test_overflow_is_refused_not_a_crash() -> None:
+    # Review finding: alternating ±1.7e308 has a spread (and STL parts) beyond the largest float.
+    huge = [1.7e308 * (-1) ** t for t in range(60)]
+    days = [f"{2000 + i // 12}-{i % 12 + 1:02d}-01" for i in range(60)]
+    assert "rescale the column" in refused(data=csv(huge, days), window=2)
+    # The default window's SD fits, but the STL parts do not (the review's reproduction).
+    assert "decomposition" in refused(data=csv(huge, days), period=3)
+
+
+def test_stl_check_holds_for_subnormal_data() -> None:
+    # Review finding: un-scaling into the subnormal range lost digits before the check; the
+    # check is now made on the power-of-two-scaled parts, where nothing is lost.
+    tiny = (np.random.default_rng(1).normal(size=60) * 1e-310).tolist()
+    days = [f"{2000 + i // 12}-{i % 12 + 1:02d}-01" for i in range(60)]
+    out = model.run(request(csv([repr(v) for v in tiny], days), period=5))
+    assert {c.id: c for c in out.checks}["stl_adds_up"].passed
+
+
+def test_no_rows_left_is_refused() -> None:
+    recipe = {"steps": [{"op": "filter_range", "column": "level", "max": "-1000"}]}
+    with pytest.raises(DatasetError, match="no rows"):
+        model.run(request(recipe=recipe))
+
+
+def test_a_pacf_that_stops_is_shown_as_null(monkeypatch: pytest.MonkeyPatch) -> None:
+    # The Durbin-Levinson stop itself is tested in test_core.py; here the model's handling.
+    real = model.ac.pacf
+
+    def stopping(r: np.ndarray, nlags: int) -> np.ndarray:
+        out = real(r, nlags)
+        out[3:] = np.nan
+        return out
+
+    monkeypatch.setattr(model.ac, "pacf", stopping)
+    out = model.run(request())
+    assert out.autocorrelation.pacf[3:] == [None] * (out.summary.lags - 3)
+    assert out.autocorrelation.pacf[0] is not None
+    assert any("PACF stops" in n for n in out.notes)
+    assert {c.id: c for c in out.checks}["pacf_bounded"].passed

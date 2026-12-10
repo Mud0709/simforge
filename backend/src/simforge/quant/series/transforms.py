@@ -58,7 +58,8 @@ def rolling_sd(x: FloatArray, window: int) -> FloatArray:
         out[window - 1 + start : window - 1 + start + len(block)] = np.sqrt(
             np.sum(d * d, axis=1) / (window - 1)
         )
-    return out / scale
+    with np.errstate(over="ignore"):
+        return out / scale  # overflow gives inf, which the caller refuses
 
 
 def window_sd_fsum(values: FloatArray) -> float:

@@ -38,7 +38,7 @@ def test_analyse(client: TestClient) -> None:
     assert out["model"]["id"] == "quant.series.analyse"
     assert out["summary"]["n"] == 29
     assert len(out["autocorrelation"]["acf"]) == 5
-    assert out["autocorrelation"]["label"] == "approximate"
+    assert out["autocorrelation"]["bands_label"] == "approximate"
     assert out["ljung_box"]["label"] == "asymptotic"
     assert out["stationarity"]["run"] is False
     assert out["column"] == {"index": 1, "name": "secret_level"}

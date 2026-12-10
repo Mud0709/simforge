@@ -27,6 +27,7 @@ class Decomposition:
     remainder: FloatArray
     trend_window: int
     low_pass_window: int
+    gap: float  # max |T + S + R - x| / max |x|, on the scaled values (before un-scaling)
 
 
 def windows(period: int) -> tuple[int, int]:
@@ -52,10 +53,15 @@ def stl(x: FloatArray, period: int, robust: bool) -> Decomposition:
         trend_jump=math.ceil(trend_w / 10),
         low_pass_jump=math.ceil(low_w / 10),
     ).fit()
-    return Decomposition(
-        np.asarray(fit.trend) / scale,
-        np.asarray(fit.seasonal) / scale,
-        np.asarray(fit.resid) / scale,
-        trend_w,
-        low_w,
-    )
+    xs = x * scale
+    parts = np.asarray(fit.trend) + np.asarray(fit.seasonal) + np.asarray(fit.resid)
+    gap = float(np.max(np.abs(parts - xs))) / float(np.max(np.abs(xs)))
+    with np.errstate(over="ignore"):
+        return Decomposition(
+            np.asarray(fit.trend) / scale,
+            np.asarray(fit.seasonal) / scale,
+            np.asarray(fit.resid) / scale,
+            trend_w,
+            low_w,
+            gap,
+        )

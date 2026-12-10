@@ -1529,14 +1529,15 @@ export interface components {
        * @description r_1..r_K.
        */
       acf: number[];
-      /** Bartlett Band */
-      bartlett_band: number[];
       /**
-       * Label
+       * Bands Label
+       * @description The bands are approximate; the ACF and PACF themselves are computed to rounding.
        * @default approximate
        * @constant
        */
-      label?: "approximate";
+      bands_label?: "approximate";
+      /** Bartlett Band */
+      bartlett_band: number[];
       /**
        * Pacf
        * @description phi_11..phi_KK (None if undefined).
@@ -4050,7 +4051,10 @@ export interface components {
       /** Text */
       text: number;
     };
-    /** KpssOut */
+    /**
+     * KpssOut
+     * @description p is interpolated in KPSS's table of asymptotic critical values (0.01 to 0.10).
+     */
     KpssOut: {
       /** Bandwidth */
       bandwidth: number | null;

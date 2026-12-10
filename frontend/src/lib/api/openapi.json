@@ -547,18 +547,19 @@
             "title": "Acf",
             "type": "array"
           },
+          "bands_label": {
+            "const": "approximate",
+            "default": "approximate",
+            "description": "The bands are approximate; the ACF and PACF themselves are computed to rounding.",
+            "title": "Bands Label",
+            "type": "string"
+          },
           "bartlett_band": {
             "items": {
               "type": "number"
             },
             "title": "Bartlett Band",
             "type": "array"
-          },
-          "label": {
-            "const": "approximate",
-            "default": "approximate",
-            "title": "Label",
-            "type": "string"
           },
           "pacf": {
             "description": "phi_11..phi_KK (None if undefined).",
@@ -6132,6 +6133,7 @@
       },
       "KpssOut": {
         "additionalProperties": false,
+        "description": "p is interpolated in KPSS's table of asymptotic critical values (0.01 to 0.10).",
         "properties": {
           "bandwidth": {
             "anyOf": [
