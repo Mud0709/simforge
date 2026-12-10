@@ -268,6 +268,15 @@ describe("AnimationPlayer", () => {
       c.advance(100); // reaches the end and stops
       expect(readout()).toHaveAttribute("aria-live", "polite");
     });
+
+    it('is "off" while the slider has focus, which announces its own aria-valuetext', async () => {
+      const user = userEvent.setup();
+      setup();
+      await user.click(screen.getByRole("slider", { name: "Time" }));
+      expect(readout()).toHaveAttribute("aria-live", "off");
+      await user.click(screen.getByRole("button", { name: "Step forward" }));
+      expect(readout()).toHaveAttribute("aria-live", "polite");
+    });
   });
 
   it("places every track by its own grid; the longest is the master the slider runs over", () => {

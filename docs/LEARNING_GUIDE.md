@@ -5419,7 +5419,9 @@ have passed, so the animation jumps forward: that is true model time, not an err
 track's sample index, so the arrow keys move one sample, PageUp/PageDown 10%, Home/End the ends,
 and its `aria-valuetext` reads "t = … s, sample i of N" to a screen reader. Play, Pause, Step back
 and Step forward are native buttons. The readout announces itself (`aria-live="polite"`) only while
-paused, not 60 times a second. Nothing plays until you press Play.
+paused, not 60 times a second, and stays quiet while the slider has focus, because the slider
+already reads its own `aria-valuetext` (otherwise every step is heard twice). Nothing plays until
+you press Play.
 
 ### 23.5 Aliasing and the stroboscope: when the samples lie about the motion **[IB-friendly idea]**
 Film a spinning wheel with a camera that takes 24 pictures per second. If the wheel turns almost

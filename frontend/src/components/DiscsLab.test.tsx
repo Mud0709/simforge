@@ -730,6 +730,30 @@ describe("CollisionsLab: the switch between the two views", () => {
     expect(field(/^Left wall/)).toHaveValue("");
   });
 
+  it("is one tab stop, and the arrow keys move between the views (ARIA radio group)", async () => {
+    mockApi();
+    render(<CollisionsLab />);
+    expect(radio("On a line")).toHaveAttribute("tabindex", "0");
+    expect(radio("Discs in a box")).toHaveAttribute("tabindex", "-1");
+    radio("On a line").focus();
+    await userEvent.keyboard("{ArrowRight}");
+    expect(radio("Discs in a box")).toHaveAttribute("aria-checked", "true");
+    expect(radio("Discs in a box")).toHaveFocus();
+    expect(screen.getByRole("group", { name: "Disc 1" })).toBeInTheDocument();
+    await userEvent.keyboard("{ArrowRight}"); // wraps round
+    expect(radio("On a line")).toHaveAttribute("aria-checked", "true");
+    expect(radio("On a line")).toHaveFocus();
+  });
+
+  it("switching views drops a pinned reference of the other view's model from the address", async () => {
+    mockApi();
+    window.history.replaceState(null, "", "/physics/collisions?ref=line-run&x=1");
+    render(<CollisionsLab />);
+    await userEvent.click(radio("Discs in a box"));
+    expect(window.location.search).toBe("?x=1");
+    window.history.replaceState(null, "", "/");
+  });
+
   it("the discs view runs from the page: the request goes to the discs endpoint", async () => {
     const fetchMock = mockApi();
     render(<CollisionsLab />);

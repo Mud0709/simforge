@@ -83,6 +83,9 @@ export function AnimationPlayer({
 
   const [index, setIndex] = useState(0);
   const [playing, setPlaying] = useState(false);
+  // While the slider has focus a screen reader already reads its aria-valuetext, so the live
+  // readout stays quiet then (else every step is announced twice).
+  const [sliderFocused, setSliderFocused] = useState(false);
   const [rate, setRate] = useState(initial.rate);
   const [reduced, setReduced] = useState(() => matchMedia(REDUCED)?.matches ?? false);
   const anchor = useRef<ClockAnchor>({ wall0: 0, tau0: 0, rate: initial.rate, tEnd });
@@ -211,8 +214,10 @@ export function AnimationPlayer({
         aria-valuetext={text}
         onChange={(e) => goTo(Number(e.target.value))}
         onKeyDown={onKeyDown}
+        onFocus={() => setSliderFocused(true)}
+        onBlur={() => setSliderFocused(false)}
       />
-      <p data-testid="readout" aria-live={playing ? "off" : "polite"}>
+      <p data-testid="readout" aria-live={playing || sliderFocused ? "off" : "polite"}>
         {text}
       </p>
       {resolution?.warn && (

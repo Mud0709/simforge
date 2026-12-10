@@ -29,10 +29,12 @@ describe("CsvDownloads", () => {
       revokeObjectURL: vi.fn(),
     });
     const names: string[] = [];
+    const attached: boolean[] = [];
     const click = vi.spyOn(HTMLAnchorElement.prototype, "click").mockImplementation(function (
       this: HTMLAnchorElement,
     ) {
       names.push(this.download);
+      attached.push(document.body.contains(this));
     });
 
     render(<CsvDownloads response={RESPONSE} />);
@@ -41,6 +43,11 @@ describe("CsvDownloads", () => {
     );
 
     expect(names).toEqual(["physics.projectile.angle_sweep_89abcdef_range_vs_angle.csv"]);
+    // The link is in the document when clicked (some browsers ignore a detached link), is
+    // removed afterwards, and its URL is not revoked in the same moment.
+    expect(attached).toEqual([true]);
+    expect(document.querySelector("a[download]")).toBeNull();
+    expect(URL.revokeObjectURL).not.toHaveBeenCalled();
     expect(blobs[0]!.type).toBe("text/csv;charset=utf-8");
     expect(screen.getByText(/full precision/)).toHaveTextContent(/with units in the headers/);
     expect(await blobs[0]!.text()).toBe(
