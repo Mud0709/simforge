@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 
+import { CleanPanel } from "@/components/CleanPanel";
 import { QuantLab } from "@/components/QuantLab";
 
 export const metadata: Metadata = { title: "Dataset profile" };
@@ -18,6 +19,7 @@ export default function DatasetProfilePage() {
         </p>
       </header>
       <QuantLab />
+      <CleanPanel />
     </>
   );
 }

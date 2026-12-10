@@ -17,6 +17,7 @@ import type {
   Nk3Response,
   OscillatorIntegratorResponse,
   OscillatorResponse,
+  CleanResponse,
   ProfileResponse,
   ProjectileResponse,
   QuadraticAngleSweepResponse,
@@ -962,7 +963,7 @@ export function marketTables(r: MarketResponse): Table[] {
 }
 
 /** Per-column statistics only. Never the file's rows: no preview, examples or top values. */
-export function profileTables(r: ProfileResponse): Table[] {
+export function profileTables(r: Pick<ProfileResponse, "columns">): Table[] {
   const cs = r.columns;
   const c = (name: string, pick: (x: (typeof cs)[number]) => Cell): Column => ({
     name,
@@ -1001,6 +1002,26 @@ export function profileTables(r: ProfileResponse): Table[] {
         c("date_span_days", (x) => x.date?.span_days),
       ],
     },
+  ];
+}
+
+/** Roadmap 5.1: what every recipe step did, then the cleaned table's column statistics. */
+export function cleanTables(r: CleanResponse): Table[] {
+  const log = r.recipe_log;
+  return [
+    {
+      name: "recipe_log",
+      label: "recipe log",
+      columns: [
+        { name: "step", values: log.map((s) => s.step) },
+        { name: "op", values: log.map((s) => s.op) },
+        { name: "rows_before", values: log.map((s) => s.rows_before) },
+        { name: "rows_after", values: log.map((s) => s.rows_after) },
+        { name: "cells_changed", values: log.map((s) => s.cells_changed) },
+        { name: "note", values: log.map((s) => s.note) },
+      ],
+    },
+    ...profileTables(r),
   ];
 }
 
@@ -1070,6 +1091,7 @@ export type ExportableResponse =
   | MonteCarloResponse
   | SensitivityResponse
   | ProfileResponse
+  | CleanResponse
   | DescriptiveResponse;
 
 /** The CSV tables for any model's response, chosen by its model id ([] if unknown). */
@@ -1129,6 +1151,8 @@ export function exportTables(response: ExportableResponse): Table[] {
       return marketTables(response as MarketResponse);
     case "quant.dataset_profile":
       return profileTables(response as ProfileResponse);
+    case "quant.data.clean":
+      return cleanTables(response as CleanResponse);
     case "quant.foundations.descriptive":
       return descriptiveTables(response as DescriptiveResponse);
     default:

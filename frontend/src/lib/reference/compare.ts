@@ -261,6 +261,14 @@ export function inputFields(r: ModelResponse): Fields {
       options: r.options,
     });
   }
+  if (isModelResponse(r, "quant.data.clean")) {
+    // As inputs= in backend/.../routes/quant.py: the recipe by its hash and length only.
+    return flatten({
+      dataset: { sha256: r.dataset.sha256, byte_size: r.dataset.byte_size },
+      options: r.options,
+      recipe: { sha256: r.recipe_sha256, steps: r.recipe_log.length },
+    });
+  }
   if (isModelResponse(r, "quant.foundations.descriptive")) {
     // As inputs= in backend/.../routes/foundations_quant.py: the values as sent, a and b.
     return flatten({ values: r.values, scale: r.scale, shift: r.shift });
@@ -608,6 +616,19 @@ export function summaryFields(r: ModelResponse): Fields {
       missing_cells: r.missing_cells,
       duplicate_rows: r.duplicates.duplicate_rows,
       mixed_columns: r.columns.filter(isMixed).length,
+    };
+  }
+  if (isModelResponse(r, "quant.data.clean")) {
+    // As summary= in backend/.../routes/quant.py (_clean_summary).
+    return {
+      source: r.dataset.source,
+      sample_id: r.dataset.sample_id,
+      rows_in: r.n_rows_in,
+      rows: r.n_rows,
+      columns: r.n_columns,
+      missing_cells: r.missing_cells,
+      duplicate_rows: r.duplicates.duplicate_rows,
+      cells_changed: r.recipe_log.reduce((sum, s) => sum + s.cells_changed, 0),
     };
   }
   if (isModelResponse(r, "quant.foundations.descriptive")) {

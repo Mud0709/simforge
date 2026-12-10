@@ -82,6 +82,15 @@ const CASES: [string, string, Record<string, unknown>][] = [
     { source: { kind: "sample", sample_id: "messy_survey" }, options: { missing_markers: ["?"] } },
   ],
   [
+    // Roadmap 5.1: the recipe is stored by its hash and length only.
+    "quant.data.clean",
+    "/quant/data/clean",
+    {
+      source: { kind: "sample", sample_id: "messy_survey" },
+      recipe: { steps: [{ op: "drop_duplicates" }, { op: "sort", column: "age" }] },
+    },
+  ],
+  [
     "quant.dataset_profile (upload)",
     "/quant/datasets/profile",
     {

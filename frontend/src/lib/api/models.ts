@@ -19,6 +19,7 @@ import type {
   Nk3Response,
   OscillatorIntegratorResponse,
   OscillatorResponse,
+  CleanResponse,
   ProfileResponse,
   ProjectileResponse,
   QuadraticAngleSweepResponse,
@@ -59,6 +60,7 @@ export interface ResponseOf {
   "economy.nk3.sensitivity": SensitivityResponse;
   "economy.foundations.market": MarketResponse;
   "quant.dataset_profile": ProfileResponse;
+  "quant.data.clean": CleanResponse;
   "quant.foundations.descriptive": DescriptiveResponse;
 }
 

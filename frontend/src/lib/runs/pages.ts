@@ -32,6 +32,7 @@ const PAGES: Record<string, string> = {
   "economy.nk3.sensitivity": "/economy/nk3",
   "economy.foundations.market": "/foundations/economy/market",
   "quant.dataset_profile": "/quant/datasets",
+  "quant.data.clean": "/quant/datasets",
   "quant.foundations.descriptive": "/foundations/quant/descriptive",
 };
 
