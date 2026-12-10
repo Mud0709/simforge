@@ -8,7 +8,7 @@ from __future__ import annotations
 
 from typing import Annotated, Literal
 
-from pydantic import Field, field_validator
+from pydantic import Field, field_validator, model_validator
 
 from simforge.core.schemas import Assumption, ModelInfo, RunMetadata, StrictModel, ValidationCheck
 from simforge.quant.data.recipe import Recipe
@@ -177,6 +177,192 @@ class CoverageResponse(StrictModel):
     )
     spearman: CoverageCount | None = Field(description="None under t3 (no closed-form target).")
     perfect_spearman: int = Field(description="Samples with |r_s| = 1: their interval misses.")
+    assumptions: list[Assumption]
+    checks: list[ValidationCheck]
+    method_note: str
+    metadata: RunMetadata
+
+
+# --- OLS (roadmap 5.4) ---------------------------------------------------------------------------
+
+MAX_PREDICTORS = 10
+HcType = Literal["HC0", "HC1", "HC2", "HC3"]
+HC_ORDER: tuple[HcType, ...] = ("HC0", "HC1", "HC2", "HC3")
+
+
+def _default_robust() -> list[HcType]:
+    return ["HC3"]
+
+
+class OlsRequest(StrictModel):
+    source: Annotated[UploadSource | SampleSource, Field(discriminator="kind")]
+    options: ParseOptions = Field(default_factory=ParseOptions)
+    recipe: Recipe = Field(default_factory=Recipe)
+    response: ColumnName = Field(description="The numeric column to explain (y).")
+    predictors: list[ColumnName] = Field(
+        min_length=1,
+        max_length=MAX_PREDICTORS,
+        description="1-10 distinct numeric columns (the x's), not the response.",
+    )
+    intercept: bool = Field(default=True, description="Fit a constant term.")
+    confidence: float = Field(
+        default=0.95,
+        description="Confidence level of the intervals: 0.9, 0.95 or 0.99.",
+        json_schema_extra={"enum": list(CONFIDENCE_LEVELS)},
+    )
+    robust: list[HcType] = Field(
+        default_factory=_default_robust,
+        max_length=4,
+        description="Heteroscedasticity-consistent standard errors to show beside the classical "
+        "ones (distinct; stored in HC0-HC3 order; empty = classical only).",
+    )
+    time_column: ColumnName | None = Field(
+        default=None,
+        description="A date column putting the rows in time order, for Durbin-Watson only.",
+    )
+    save_experiment: bool = Field(
+        default=False,
+        description="Opt in to logging this run. Stored: hashes, options, column positions, the "
+        "intercept, level and HC choice; never names or rows.",
+    )
+
+    @field_validator("confidence")
+    @classmethod
+    def _level(cls, value: float) -> float:
+        if value not in CONFIDENCE_LEVELS:
+            raise ValueError("the confidence level must be 0.9, 0.95 or 0.99")
+        return value
+
+    @field_validator("predictors")
+    @classmethod
+    def _distinct(cls, value: list[str]) -> list[str]:
+        if len(set(value)) != len(value):
+            raise ValueError("each predictor may be chosen only once")
+        return value
+
+    @field_validator("robust")
+    @classmethod
+    def _robust(cls, value: list[HcType]) -> list[HcType]:
+        if len(set(value)) != len(value):
+            raise ValueError("each standard-error type may be chosen only once")
+        return sorted(value, key=HC_ORDER.index)
+
+    @model_validator(mode="after")
+    def _response_apart(self) -> OlsRequest:
+        if self.response in self.predictors:
+            raise ValueError("the response cannot also be a predictor")
+        return self
+
+
+class OlsColumn(StrictModel):
+    index: int = Field(description="Position in the cleaned table (0-based).")
+    name: str
+
+
+class RobustEstimate(StrictModel):
+    type: HcType
+    se: float | None = Field(description="None for HC2 and HC3 when a row has leverage 1.")
+    t: float | None
+    p_value: float | None
+    p_below: float | None = None
+    interval_low: float | None
+    interval_high: float | None
+    label: Literal["asymptotic"] = "asymptotic"
+
+
+class OlsCoefficient(StrictModel):
+    name: str = Field(description="The predictor's name, or '(intercept)'.")
+    estimate: float | None = Field(description="None only if unscaling overflowed.")
+    se: float | None
+    t: float | None = Field(description="None at a perfect fit.")
+    p_value: float | None = Field(description="Two-sided, for 'coefficient = 0'.")
+    p_below: float | None = None
+    interval_low: float | None
+    interval_high: float | None
+    label: Literal["exact_if_classical_assumptions"] = "exact_if_classical_assumptions"
+    robust: list[RobustEstimate]
+
+
+class OlsFitSummary(StrictModel):
+    n_used: int = Field(description="Complete rows (response and every predictor valid).")
+    n_dropped: int
+    p: int = Field(description="Coefficients, the intercept included.")
+    df: int
+    r2: float | None
+    r2_kind: Literal["centred", "uncentred"]
+    adj_r2: float | None
+    f: float | None = Field(description="Only with an intercept and at least one predictor.")
+    f_df1: int | None
+    f_df2: int | None
+    f_p: float | None
+    f_p_below: float | None = None
+    s: float | None = Field(description="Residual standard deviation, √(RSS/(n - p)).")
+    kappa: float = Field(description="Condition number of the column-scaled design.")
+    perfect: bool
+    leverage_ones: int
+    constant_predictor: bool
+
+
+class DiagnosticTest(StrictModel):
+    id: Literal["breusch_pagan", "jarque_bera"]
+    name: str
+    statistic: float | None
+    df: int
+    p_value: float | None
+    p_below: float | None = None
+    label: Literal["asymptotic"] = "asymptotic"
+    note: str | None
+
+
+class CookRow(StrictModel):
+    row: int = Field(description="Row number in the source file.")
+    distance: float
+    leverage: float
+
+
+class ResidualPlot(StrictModel):
+    k: int
+    cap: int
+    source_rows: list[int]
+    fitted: list[float]
+    residuals: list[float]
+    x: list[float] | None = Field(description="The single predictor's values, else None.")
+    y: list[float]
+
+
+class QQPlot(StrictModel):
+    theoretical: list[float]
+    standardised: list[float]
+    left_out: int = Field(description="Rows with leverage 1 (no standardised residual).")
+
+
+class DurbinWatson(StrictModel):
+    statistic: float | None
+    time_column: OlsColumn
+    rows_left_out: int = Field(description="Complete rows without a valid date.")
+
+
+class OlsResponse(StrictModel):
+    model: ModelInfo
+    dataset: DatasetIdentity
+    options: ParseOptions
+    recipe_sha256: str
+    recipe_steps: int
+    n_rows: int
+    response: OlsColumn
+    predictors: list[OlsColumn]
+    intercept: bool
+    confidence: float
+    robust: list[HcType]
+    coefficients: list[OlsCoefficient]
+    fit: OlsFitSummary
+    residual_plot: ResidualPlot | None = Field(description="None at a perfect fit.")
+    qq: QQPlot | None
+    cooks: list[CookRow]
+    high_leverage: int = Field(description="Rows with leverage above 2p/n (a rule of thumb).")
+    tests: list[DiagnosticTest]
+    durbin_watson: DurbinWatson | None
+    notes: list[str]
     assumptions: list[Assumption]
     checks: list[ValidationCheck]
     method_note: str
