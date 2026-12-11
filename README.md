@@ -301,7 +301,7 @@ with only the prices seen so far and trading at the next close, paying a cost pe
 The metrics (return, volatility, Sharpe ratio, drawdown, turnover, the break-even cost) sit beside
 buy-and-hold over the same days and are labelled point estimates. A test cuts the series after
 every day and demands identical signals, and a deliberately leaky rule must fail it. Two new
-samples carry a planted momentum and a planted mean-reversion edge.
+samples carry a planted momentum edge (trends lasting weeks) and a planted mean-reversion edge.
 
 **IB Foundations: describing data the IB way** (`/foundations/quant/descriptive`, Track A,
 Maths AA 4.2-4.3). Type a data set and get the mean, median, mode, quartiles, σ, the 1.5 × IQR

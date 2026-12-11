@@ -207,9 +207,9 @@ def _sample_prices(name: str) -> tuple[list[str], np.ndarray]:
 
 
 def test_backtest_samples_planted_edges() -> None:
-    """Roadmap 6.1 samples: business days, and the planted coefficients recovered within their
-    sampling error. For an AR(1) with coefficient phi, the least-squares estimate from n values
-    has standard error about sqrt((1 - phi^2)/n) (Box and Jenkins); 4 standard errors keep the
+    """Roadmap 6.1 samples: business days, and the planted edges visible within their sampling
+    error. For an AR(1) with coefficient phi, the least-squares estimate from n values has
+    standard error about sqrt((1 - phi^2)/n) (Box and Jenkins); 4 standard errors keep the
     false-alarm rate below 1e-4 for this one fixed draw (the files are fixed, so it either
     passes or the generator changed)."""
     from datetime import date
@@ -219,10 +219,17 @@ def test_backtest_samples_planted_edges() -> None:
         assert len(p) == 1000
         assert all(date.fromisoformat(d).weekday() < 5 for d in dates)
         assert np.all(p > 0)
+    # Momentum: log returns = a hidden AR(1) trend (0.98, SD 0.003) + noise (SD 0.01), so the
+    # lag-k autocorrelation is 0.98^k x 9e-6/(9e-6 + 1e-4) and r_1 + ... + r_20 is about 1.34
+    # in theory. Without an edge (white noise) that sum has SD about sqrt(20/n) = 0.14, so a
+    # sum above 4 of those SDs shows the trend is there (false alarm below 1e-4). Its spread for
+    # this process is wide (SD about 0.5 in a 2,000-draw simulation, plan review), so the upper
+    # side is only checked loosely, at theory + 4 x 0.5.
     _, p = _sample_prices("momentum_prices")
     u = np.diff(np.log(p))
-    phi = float(np.dot(u[1:] - u.mean(), u[:-1] - u.mean()) / np.dot(u - u.mean(), u - u.mean()))
-    assert abs(phi - 0.15) <= 4 * math.sqrt((1 - 0.15**2) / len(u))
+    d = u - u.mean()
+    s20 = sum(float(np.dot(d[k:], d[:-k]) / np.dot(d, d)) for k in range(1, 21))
+    assert 4 * math.sqrt(20 / len(u)) < s20 < 1.34 + 4 * 0.5
     _, p = _sample_prices("mean_reverting_prices")
     x = np.log(p) - math.log(100.0)
     phi = float(np.dot(x[1:], x[:-1]) / np.dot(x[:-1], x[:-1]))  # no intercept: mean 0 known

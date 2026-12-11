@@ -246,4 +246,36 @@ describe("BacktestLab", () => {
     await user.type(screen.getByLabelText(/^Fast window/), "60");
     expect(screen.getByRole("alert")).toHaveTextContent(/shorter than the slow/);
   });
+
+  it("restores a saved run's settings from ?run and says what to choose", async () => {
+    window.history.pushState({}, "", "/quant/backtest?run=abcdef123456");
+    const stored = {
+      run_id: "abcdef123456",
+      model_id: "quant.backtest.run",
+      created_at: "2026-12-11T08:00:00Z",
+      inputs: {
+        column: 1,
+        time_column: 0,
+        strategy: { kind: "mean_reversion", window: 15, entry: 1.25 },
+        direction: "long_short",
+        cost_bps: 7.5,
+        periods_per_year: 250,
+      },
+    };
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async () => respond(stored)),
+    );
+    renderWithData();
+    expect(await screen.findByTestId("backtest-reopened")).toHaveTextContent(
+      "price column 2, date column 1",
+    );
+    expect(screen.getByLabelText(/^Rule/)).toHaveValue("mean_reversion");
+    expect(screen.getByLabelText(/^Window/)).toHaveValue("15");
+    expect(screen.getByLabelText(/^Entry threshold/)).toHaveValue("1.25");
+    expect(screen.getByLabelText(/^Cost per unit/)).toHaveValue("7.5");
+    expect(screen.getByLabelText(/^Periods per year/)).toHaveValue("250");
+    expect(screen.getByLabelText(/long and short/)).toBeChecked();
+    window.history.pushState({}, "", "/");
+  });
 });

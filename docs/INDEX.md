@@ -915,7 +915,7 @@ is in `CLAUDE.md`).
 - 456-464: Roadmap 1.1: Economy Lab, Solow growth model
 - 465-471: Phase 0: Physics foundation, integrator study and angle sweep
 
-## `docs/QUANT_LEARNING_GUIDE.md` (1910 lines)
+## `docs/QUANT_LEARNING_GUIDE.md` (1918 lines)
 - 18-50: How to use this guide
   - 29-50: Contents
 - 51-76: Part 0 — What the Quant Lab does now, and where it is going
@@ -1008,16 +1008,16 @@ is in `CLAUDE.md`).
   - 1662-1683: 15.6 Plug-in intervals are too narrow
   - 1684-1695: 15.7 How we know it works
   - 1696-1707: Exercises (no solutions)
-- 1708-1868: Part 16 — Backtesting a trading rule honestly (roadmap 6.1)
+- 1708-1876: Part 16 — Backtesting a trading rule honestly (roadmap 6.1)
   - 1710-1734: 16.1 A backtest replays decisions in time order
-  - 1735-1771: 16.2 When the trade happens
-  - 1772-1802: 16.3 Costs, turnover and the break-even cost
-  - 1803-1824: 16.4 Reading the metrics
-  - 1825-1839: 16.5 Numerical care **[Beyond IB]**
-  - 1840-1846: 16.6 What one backtest cannot tell you
-  - 1847-1857: 16.7 How we know it works
-  - 1858-1868: Exercises (no solutions)
-- 1869-1910: Changelog
+  - 1735-1776: 16.2 When the trade happens
+  - 1777-1809: 16.3 Costs, turnover and the break-even cost
+  - 1810-1831: 16.4 Reading the metrics
+  - 1832-1846: 16.5 Numerical care **[Beyond IB]**
+  - 1847-1853: 16.6 What one backtest cannot tell you
+  - 1854-1864: 16.7 How we know it works
+  - 1865-1876: Exercises (no solutions)
+- 1877-1918: Changelog
 
 ## `docs/plans/ROADMAP_2_1_PLAN.md` (368 lines)
 - 20-34: What 2.1 builds

@@ -3985,7 +3985,7 @@ point estimate from one path (intervals: 6.2).
 | Ruin | 1 + gₜ ≤ 0 (a short through a doubling): equity 0 from t, metrics stop at t | Stated rule |
 
 Refused (422): a price ≤ 0 (count and first row), fewer than 30 evaluable periods, no periods per
-year without a date column, fast ≥ slow, any bound of the schema (windows 1-1,000, k 0.25-5,
+year without a date column, fast ≥ slow, any bound of the schema (fast 2-999 below slow 3-1,000, lookback 1-1,000, mean-reversion window 5-1,000, k 0.25-5,
 costs 0-500 bps, strict numbers), and prices whose ratios or compounded equity overflow.
 
 ### What is tested (`backend/tests/quant/backtest/test_engine.py`, `tests/api/test_quant_backtest_api.py`, `tests/api/test_backtest_limits.py`, `tests/quant/test_samples.py`)
@@ -3995,11 +3995,11 @@ costs 0-500 bps, strict numbers), and prices whose ratios or compounded equity o
 | P = 100 … 105 (8 prices), momentum L = 1, long only: c* = 10661/1649545 in fractions, mean(R) = 0 exactly at c*; in floats \|mean(R)\| ≤ 4ε·max(1 + \|g\|) | Hand-derived, rounding bound |
 | Benchmark against (1 − c)P_end/P_start within γ(4m + 3) (3 seeds × 4 values of f × 3 costs) | Closed form |
 | Truncation: for every t, signals on P[:t + 1] equal the full run's prefix, bit-exact, on 3 random series and the price samples, every rule and direction; a centred moving average fails | Invariant (with a power check) |
-| Constant prices (123.456, 0.1, 1/3, 1.7 × 10³⁰⁸): at most one trade; series scaled by 2⁶⁶⁴ and 2⁻⁵⁶⁵: identical signals and returns | Stated rules |
+| Constant prices (123.456, 0.1, 1/3, 1.7 × 10³⁰⁸): at most one trade; series scaled by 2⁶⁶⁴ and 2⁻⁵⁶⁵: identical signals and returns | Invariant |
 | Drawdown against the O(m²) definition (exact); momentum on 1/P is the negation (where 1/P keeps the order); q = 1 equals per period, Sharpe × √q | Brute force, invariants |
 | Ruin: a short through an exact doubling ends at the right period with equity 0; long only never ruins | Hand-derived |
 | Every 422 above; periods per year 252, 365, 52, 12 and 8,766 (hourly); a saved run holds positions and settings as sent, never names or values; replay identical; per-run checks pass for 3 samples × 4 rules × 2 directions | Contract, data handling |
-| Samples: business days; AR coefficients 0.15 (momentum log returns) and 0.97 (mean-reverting log price) recovered within 4 standard errors | Fixed files |
+| Samples: business days; the momentum sample's r₁ + … + r₂₀ above 4 × √(20/n) (noise would not reach it); the mean-reverting log price's AR coefficient 0.97 within 4 standard errors | Fixed files |
 
 ### Per-run checks
 `no_look_ahead` (5 cuts spread over the span, bit-exact, exact identity), `cost_identity`

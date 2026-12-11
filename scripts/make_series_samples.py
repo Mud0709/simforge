@@ -5,8 +5,10 @@
   values from x = 0.
 * ``monthly_season``: 144 months of 50 + 0.2t + 6 sin(2 pi m / 12) + N(0, 1), t = 0..143 and
   m = t mod 12 (January 0); the sine sums to zero over a year, so the pattern is centred.
-* ``momentum_prices`` (roadmap 6.1): 1,000 business-day prices from 100 whose log returns
-  follow u_t = 0.15 u_(t-1) + e_t, e_t ~ N(0.0002, 0.01^2), u_0 = 0: a planted momentum edge.
+* ``momentum_prices`` (roadmap 6.1): 1,000 business-day prices from 100 whose log returns are
+  u_t = m_t + e_t: a hidden trend m_t = 0.98 m_(t-1) + h_t (SD of m_t 0.003, m_0 = 0) plus noise
+  e_t ~ N(0.0002, 0.01^2). Trends last weeks (half-life about 34 days), so a momentum rule can
+  profit even when it trades a day late: a planted momentum edge.
 * ``mean_reverting_prices`` (roadmap 6.1): 1,000 business-day prices with
   x_t = ln P_t - ln 100 = 0.97 x_(t-1) + e_t, e_t ~ N(0, 0.01^2), x_0 = 0: a planted
   mean-reversion edge (a discrete Ornstein-Uhlenbeck log price, so prices stay positive).
@@ -78,13 +80,15 @@ def make() -> dict[str, str]:
 
 
 def _momentum() -> np.ndarray:
-    e = np.random.default_rng(MOMENTUM_SEED).normal(0.0002, 0.01, 999)
-    u = np.zeros(999)
+    rng = np.random.default_rng(MOMENTUM_SEED)
+    shocks = rng.normal(0.0, 0.003 * np.sqrt(1.0 - 0.98**2), 999)
+    noise = rng.normal(0.0002, 0.01, 999)
+    trend = np.zeros(999)
     previous = 0.0
     for t in range(999):
-        u[t] = 0.15 * previous + e[t]
-        previous = u[t]
-    return 100.0 * np.exp(np.concatenate([[0.0], np.cumsum(u)]))
+        trend[t] = 0.98 * previous + shocks[t]
+        previous = trend[t]
+    return 100.0 * np.exp(np.concatenate([[0.0], np.cumsum(trend + noise)]))
 
 
 def _reverting() -> np.ndarray:

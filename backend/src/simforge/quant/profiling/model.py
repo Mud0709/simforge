@@ -122,9 +122,11 @@ SAMPLES: dict[SampleId, tuple[str, SampleInfo]] = {
         SampleInfo(
             id="momentum_prices",
             title="Prices with momentum (synthetic)",
-            description="1,000 generated business-day prices from 100 whose log returns follow "
-            "u_t = 0.15 u_(t-1) + e_t, e_t normal with mean 0.0002 and standard deviation 0.01: "
-            "a small planted momentum edge for backtests. Made by scripts/make_series_samples.py.",
+            description="1,000 generated business-day prices from 100 whose log returns are a "
+            "hidden trend m_t = 0.98 m_(t-1) + h_t (standard deviation 0.003) plus normal noise "
+            "(mean 0.0002, standard deviation 0.01): trends last weeks, a planted momentum edge "
+            "for backtests, far stronger than real markets. Made by "
+            "scripts/make_series_samples.py.",
         ),
     ),
     "mean_reverting_prices": (

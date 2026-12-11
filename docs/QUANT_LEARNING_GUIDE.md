@@ -1763,8 +1763,13 @@ the **span** is t = 3 to 6 (m = 4 periods). Each period's gross return is gₜ =
 −1/12, −1/11, −1/10 (short while the price rose 10 %), −1/11. Every one is a loss. The rule
 keeps arriving one day late on a zig-zag. Section 16.3 adds the costs; equity ends at
 **1323/2000 = 0.6615**, a 33.85 % loss. The same signals traded at the close they saw would have
-ended at about 0.943: the delay alone moves the result by more than a quarter of the starting
-money. A test pins both numbers, so a change to the timing cannot pass unnoticed.
+ended at 64827/68750 ≈ 0.943: the delay alone moves the result by more than a quarter of the
+starting money. A test pins both numbers, so a change to the timing cannot pass unnoticed.
+
+The delay also decides which patterns a rule can use. If today's return only predicts
+*tomorrow's* (a one-day memory), a rule that trades a day late earns the return two days ahead,
+where the memory has almost gone. The *Prices with momentum* sample has trends that last weeks
+instead, so momentum with L = 20 profits there while L = 1 earns about nothing.
 
 **Checkpoint 16.2.** On P = 10, 12, 14, 16, 18 with momentum L = 1, long only, at which close is
 the first trade, and which period first earns?
@@ -1785,8 +1790,10 @@ zero exactly when
 
   c* = Σ gₜ / Σ τₜ(1 + gₜ).
 
-At c*, the mean return and so the **Sharpe ratio** are exactly zero: c* is the largest cost the
-rule survives. The page shows it in bps, or says "no trades", "loses before costs" (Σg ≤ 0, as
+At c*, the average period return and so the **Sharpe ratio** are exactly zero. Equity still
+shrinks a little at c*: returns that average zero compound to less than 1 (a 10 % gain then a
+10 % loss leaves 0.99). So c* is where the rule stops having any average edge, not where it
+breaks even in money. The page shows it in bps, or says "no trades", "loses before costs" (Σg ≤ 0, as
 in the example) or "above 500 bps" (beyond the model's range).
 
 *Second example.* P = 100, 101, 102, 103, 102, 103, 104, 105, momentum L = 1, long only. The
@@ -1829,8 +1836,8 @@ ruined, because a price cannot fall below 0.
   windows, so memory stays small at 50,000 rows), which also makes the truncation test exact.
 - **A tie band.** Two averages of the same constant prices can still differ by rounding. The
   crossover counts as a tie (signal 0) when |fast − slow| ≤ 4 × slow × ε × the largest price in
-  the window, where ε = 2⁻⁵² ≈ 2.2 × 10⁻¹⁶. The tests measured the real worst case at about 17
-  times smaller.
+  the window, where ε = 2⁻⁵² ≈ 2.2 × 10⁻¹⁶. (Observed in the plan's review, not a test: on
+  hundreds of constant series the largest gap was about 17 times smaller than the band.)
 - **Exact rescaling.** Prices are multiplied by a power of two before any window statistic, so
   10⁻¹⁷⁰ or 10²⁰⁰ cannot underflow or overflow, and signals are unchanged.
 - **Error bounds that fit the arithmetic.** A long period's factor is the ratio Pₜ/Pₜ₋₁ itself
@@ -1853,11 +1860,12 @@ visible.
 | Benchmark | (1 − c)P_end/P_start within (4m + 3)ε, also on every run | Tested; checked per run |
 | Drawdown | Against the O(m²) definition, exact | Tested (brute force) |
 | Extreme and constant prices | 10⁻¹⁷⁰, 10²⁰⁰, 1.7 × 10³⁰⁸ constant: same signals, no false trades | Tested |
-| Samples' planted edges | AR coefficients 0.15 and 0.97 recovered within 4 standard errors | Tested (fixed files) |
+| Samples' planted edges | Momentum: return autocorrelations far above noise; mean reversion: AR coefficient 0.97 within 4 standard errors | Tested (fixed files) |
 
 ### Exercises (no solutions)
 1. Load **Prices with momentum**. Run momentum with L = 1, 5 and 20, long only, at 10 bps. Which
-   L has the best Sharpe, and is it above buy-and-hold's? Note the break-even cost of each.
+   L has the best Sharpe, and is it above buy-and-hold's? Note the break-even cost of each, and
+   explain with 16.2 why L = 1 does worst.
 2. Load **Mean-reverting prices**. Run mean reversion (window 20, k = 1.5) long and short, then
    momentum L = 20. Explain from the sample's description why one wins.
 3. Load **Random-walk prices**. Try several rules. Its log returns are independent, so no rule

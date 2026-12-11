@@ -17,6 +17,7 @@ import { ChecksTable } from "./ChecksTable";
 import { CsvDownloads } from "./CsvDownloads";
 import { PlotlyChart } from "./PlotlyChart";
 import { parseBounded } from "./SeriesLab";
+import { useReopenedRun } from "./useReopenedRun";
 
 type Kind = BacktestRequest["strategy"]["kind"];
 type Direction = NonNullable<BacktestRequest["direction"]>;
@@ -28,6 +29,8 @@ const KINDS: [Kind, string][] = [
   ["momentum", "momentum (long when the price is above its level L periods ago)"],
   ["mean_reversion", "mean reversion (short when the price is k SDs above its average)"],
 ];
+
+const MODELS = ["quant.backtest.run"] as const;
 
 const num = (x: number | null | undefined) => (x === null || x === undefined ? "—" : formatSig(x));
 const pct = (x: number | null | undefined) =>
@@ -216,6 +219,37 @@ export function BacktestLab() {
   const [resultKey, setResultKey] = useState<string | null>(null);
   const latest = useRef(0);
 
+  const reopened = useReopenedRun(MODELS, (run) => {
+    const inputs = run.inputs as {
+      strategy: BacktestRequest["strategy"];
+      direction: Direction;
+      cost_bps: number;
+      periods_per_year: number | null;
+      column: number;
+      time_column: number | null;
+    };
+    const st = inputs.strategy;
+    setKind(st.kind);
+    if (st.kind === "momentum") setA(String(st.lookback));
+    if (st.kind === "ma_crossover") {
+      setA(String(st.fast));
+      setB(String(st.slow));
+    }
+    if (st.kind === "mean_reversion") {
+      setA(String(st.window));
+      setEntry(String(st.entry));
+    }
+    setDirection(inputs.direction);
+    setCostText(String(inputs.cost_bps));
+    setQText(inputs.periods_per_year === null ? "" : String(inputs.periods_per_year));
+    return (
+      "The file and column names are not stored, only positions (price column " +
+      `${inputs.column + 1}` +
+      (inputs.time_column === null ? "" : `, date column ${inputs.time_column + 1}`) +
+      "): choose the same file and type its columns."
+    );
+  });
+
   const strategy = strategyFrom(kind, a, b, entry);
   const cost = Number(costText);
   const q = parseBounded(qText, 1, 100000);
@@ -273,19 +307,38 @@ export function BacktestLab() {
     }
   }
 
+  const reopenedNotes = (
+    <>
+      {reopened.note && (
+        <p className="note" role="status" data-testid="backtest-reopened">
+          {reopened.note}
+        </p>
+      )}
+      {reopened.error && (
+        <p className="api-error" role="alert">
+          {reopened.error}
+        </p>
+      )}
+    </>
+  );
+
   if (!dataset) {
     return (
-      <p className="note" data-testid="backtest-needs-profile">
-        Choose a file or a sample on the <Link href="/quant/datasets">dataset page</Link> first (the{" "}
-        <em>Prices with momentum</em>, <em>Mean-reverting prices</em> and{" "}
-        <em>Random-walk prices</em> samples suit this page); its cleaning recipe is applied here
-        too.
-      </p>
+      <>
+        {reopenedNotes}
+        <p className="note" data-testid="backtest-needs-profile">
+          Choose a file or a sample on the <Link href="/quant/datasets">dataset page</Link> first
+          (the <em>Prices with momentum</em>, <em>Mean-reverting prices</em> and{" "}
+          <em>Random-walk prices</em> samples suit this page); its cleaning recipe is applied here
+          too.
+        </p>
+      </>
     );
   }
   return (
     <section aria-labelledby="backtest-heading">
       <h2 id="backtest-heading">Backtest a rule</h2>
+      {reopenedNotes}
       <p>
         Backtesting <strong data-testid="backtest-dataset">{dataset.label}</strong>
         {recipe.length > 0 ? `, cleaned by a recipe of ${recipe.length} step(s)` : ""}.{" "}

@@ -49,7 +49,7 @@ CUTS = 5  # truncation cut points per run (plan D8)
 MICROS_PER_DAY = 86_400_000_000
 # Work units: n x (largest window + 1) x (1 + CUTS) (plan D9). Every accepted request fits: the
 # data layer caps n at 50,000 and the schemas cap windows at 1000; the limit is that worst case,
-# measured at about 1.3 s on the cloud CPU (SCIENTIFIC_VALIDATION).
+# measured at about 1.5 s with the upload on the cloud CPU (SCIENTIFIC_VALIDATION).
 WORK_LIMIT = 50_000 * 1001 * (1 + CUTS)
 
 MODEL_INFO = ModelInfo(
