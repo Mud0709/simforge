@@ -65,7 +65,8 @@ def run(request: ForecastCoverageRequest) -> ForecastCoverageComputation:
         WorkBudget(WORK_LIMIT).charge(request.replications * per)
     except WorkBudgetExceededError as err:
         raise ModelDomainError(
-            f"this run needs {err.total:,} simulated values (replications x (n + h + 100)), "
+            f"this run is charged {err.total:,} values (replications x (n + h + 100), the "
+            "AR(1) burn-in charged for both scenarios), "
             f"above the limit of {err.limit:,}: lower replications or n"
         ) from err
     res = cov.simulate(

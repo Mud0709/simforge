@@ -1586,7 +1586,7 @@ export interface components {
       /** Coefficients */
       coefficients: components["schemas"]["ArCoefficient"][];
       /** Largest Root */
-      largest_root: number;
+      largest_root: number | null;
       /** Ljung Box Df */
       ljung_box_df: number | null;
       /** Ljung Box H */
@@ -5052,7 +5052,7 @@ export interface components {
       step_mae: (number | null)[];
       /**
        * Worse Than Benchmark
-       * @description MAE above the benchmark's on the same origins; None if not comparable.
+       * @description MASE above the benchmark's on the same origins; None if either MASE is missing or either method failed at any origin.
        */
       worse_than_benchmark: boolean | null;
     };

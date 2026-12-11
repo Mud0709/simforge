@@ -201,14 +201,22 @@ def test_coverage_refusals(client: TestClient, bad: dict[str, Any]) -> None:
 # no_cover: wall-clock test; coverage tracing slows pure Python, so the limit is checked on
 # untraced code, as the server runs it.
 @pytest.mark.no_cover
-@pytest.mark.parametrize("extra", [{"origins": 200, "ar_order": 1}, {"origins": 70}])
+@pytest.mark.parametrize(
+    "extra",
+    [
+        {"origins": 200, "ar_order": 1},
+        {"origins": 70},
+        {"origins": 80, "ar_order": 24, "log": True, "horizon": 100, "period": 1000},
+    ],
+)
 def test_worst_request_completes_in_time(client: TestClient, extra: dict[str, Any]) -> None:
     # Near the work limit at the row limit: 50,000 values, every method, 200 origins with a
-    # given AR(1) (144 million units) or 70 origins with AIC up to order 12 (141 million). The
+    # given AR(1) (144 million units), 70 origins with AIC up to order 12 (141 million), or the
+    # widest design (AR(24), log, h = 100, period 1,000; QR cost grows faster than its units). The
     # plan's target is 4 s (measured on the cloud machine: see SCIENTIFIC_VALIDATION); 8 s
     # leaves a factor of two for a slower CI runner, as 5.5's test does.
     rng = np.random.default_rng(1)
-    data = plain((np.cumsum(rng.normal(size=50_000)) + 1000.0).round(6).tolist())
+    data = plain((np.cumsum(rng.normal(size=50_000)) + 1e4).round(6).tolist())
     body = upload(data, column="v", time_column=None, **extra)
     start = time.perf_counter()
     r = client.post(URL, json=body)

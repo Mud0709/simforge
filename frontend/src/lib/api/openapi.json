@@ -621,8 +621,15 @@
             "type": "array"
           },
           "largest_root": {
-            "title": "Largest Root",
-            "type": "number"
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Largest Root"
           },
           "ljung_box_df": {
             "anyOf": [
@@ -8447,7 +8454,7 @@
                 "type": "null"
               }
             ],
-            "description": "MAE above the benchmark's on the same origins; None if not comparable.",
+            "description": "MASE above the benchmark's on the same origins; None if either MASE is missing or either method failed at any origin.",
             "title": "Worse Than Benchmark"
           }
         },

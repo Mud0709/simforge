@@ -353,7 +353,7 @@ class ArDetails(StrictModel):
     n_eff: int
     coefficients: list[ArCoefficient]
     sigma: float | None
-    largest_root: float
+    largest_root: float | None
     stationary: bool
     ljung_box_h: int
     ljung_box_df: int | None
@@ -371,7 +371,8 @@ class MethodScore(StrictModel):
     failed: int
     mase_dropped: int
     worse_than_benchmark: bool | None = Field(
-        description="MAE above the benchmark's on the same origins; None if not comparable."
+        description="MASE above the benchmark's on the same origins; None if either MASE is "
+        "missing or either method failed at any origin."
     )
 
 

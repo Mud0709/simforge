@@ -151,3 +151,37 @@ def test_plot_keeps_the_last_two_horizons() -> None:
     out = fm.run(request(y, origins=0, methods=["naive"], horizon=7))
     assert out.plot.k == 3
     assert out.plot.positions[-14:] == list(range(12_000 - 14, 12_000))
+
+
+def test_explosive_ar_on_huge_values_gives_nulls_not_errors() -> None:
+    # phi 1.2 at about 1e306: the AR's forecasts and psi-weights overflow within the horizon.
+    rng = np.random.default_rng(2)
+    x = np.zeros(80)
+    for t in range(1, 80):
+        x[t] = 1.2 * x[t - 1] + rng.normal()
+    y = x / np.max(np.abs(x)) * 1e306
+    for order in (None, 2):
+        out = fm.run(request(y.tolist(), horizon=39, ar_order=order, origins=10))
+        ar = next(f for f in out.forecasts if f.method == "ar")
+        assert ar.point[-1] is None or abs(ar.point[-1]) > 1e306
+        assert any("too large to represent" in n for n in out.notes)
+        assert all(c.passed for c in out.checks)
+        assert out.evaluation is not None
+
+
+def test_psi_weights_overflow_without_error() -> None:
+    from simforge.quant.series import forecast as fc
+
+    for phi in ([1e4], [1e4, -1.0]):
+        psi = fc.psi_weights(np.array(phi), 100)
+        assert psi[1] == phi[0]
+        assert not np.all(np.isfinite(psi))
+
+
+def test_mase_too_large_to_represent_is_null() -> None:
+    rng = np.random.default_rng(1)
+    y = np.concatenate([1e-300 * rng.normal(size=100), 1e300 * rng.normal(size=100)])
+    out = fm.run(request(y.tolist(), horizon=20, origins=20, initial=95, methods=["naive"]))
+    assert out.evaluation is not None
+    assert out.evaluation.scores[0].mase is None
+    assert any("MASE is too large" in n for n in out.notes)

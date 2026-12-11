@@ -55,7 +55,8 @@ def mean_method(y: FloatArray, h: int) -> Forecast:
     mean = _fsum(ys) / t
     sigma = _sd(centred(ys), t - 1)
     steps = np.ones(h)
-    return Forecast(steps * mean / s, steps * sigma * math.sqrt(1 + 1 / t) / s, sigma / s)
+    with np.errstate(over="ignore"):
+        return Forecast(steps * mean / s, steps * sigma * math.sqrt(1 + 1 / t) / s, sigma / s)
 
 
 def naive_method(y: FloatArray, h: int) -> Forecast:
@@ -64,7 +65,8 @@ def naive_method(y: FloatArray, h: int) -> Forecast:
     ys = y * s
     sigma = _sd(ys[1:] - ys[:-1], len(y) - 1)
     j = np.arange(1, h + 1, dtype=np.float64)
-    return Forecast(np.full(h, ys[-1]) / s, sigma * np.sqrt(j) / s, sigma / s)
+    with np.errstate(over="ignore"):
+        return Forecast(np.full(h, ys[-1]) / s, sigma * np.sqrt(j) / s, sigma / s)
 
 
 def seasonal_naive_method(y: FloatArray, h: int, m: int) -> Forecast:
@@ -77,7 +79,8 @@ def seasonal_naive_method(y: FloatArray, h: int, m: int) -> Forecast:
     j = np.arange(1, h + 1)
     k = (j - 1) // m
     point = ys[t - 1 + j - m * (k + 1)]
-    return Forecast(point / s, sigma * np.sqrt(k + 1.0) / s, sigma / s)
+    with np.errstate(over="ignore"):
+        return Forecast(point / s, sigma * np.sqrt(k + 1.0) / s, sigma / s)
 
 
 def drift_method(y: FloatArray, h: int) -> Forecast:
@@ -93,7 +96,8 @@ def drift_method(y: FloatArray, h: int) -> Forecast:
     with np.errstate(over="ignore"):
         point = (ys[-1] + j * slope) / s
         sd = sigma * np.sqrt(j * (1 + j / (t - 1))) / s
-    return Forecast(point, sd, sigma / s)
+    with np.errstate(over="ignore"):
+        return Forecast(point, sd, sigma / s)
 
 
 # --- AR(p) ---------------------------------------------------------------------------------------
@@ -176,31 +180,55 @@ def fit_ar(y: FloatArray, p: int) -> ArFit | None:
     return ArFit(p, float(beta[0]) / s, beta[1:].astype(np.float64), sigma / s, n)
 
 
+def _dot(a: FloatArray, b: FloatArray) -> float:
+    """Σ aᵢbᵢ, letting overflow become inf or nan (mapped to null by the model)."""
+    with np.errstate(over="ignore", invalid="ignore"):
+        terms = a * b
+        if not np.all(np.isfinite(terms)):
+            return float(np.sum(terms))
+        biggest = float(np.max(np.abs(terms))) if len(terms) else 0.0
+        if biggest == 0.0:
+            return 0.0
+        return biggest * math.fsum((terms / biggest).tolist())
+
+
 def ar_points(history: FloatArray, intercept: float, phi: FloatArray, h: int) -> FloatArray:
-    """ŷ_{T+j} = c + Σ φᵢ ŷ_{T+j-i}, with observed values where j - i ≤ 0."""
+    """ŷ_{T+j} = c + Σ φᵢ ŷ_{T+j-i}, with observed values where j - i ≤ 0. Run on the history
+    and c scaled by one power of two (exact), so large data overflow only when the forecasts
+    themselves do; an overflowing (explosive) path gives inf or nan, never an error."""
     p = len(phi)
-    buf = list(history[-p:].tolist())
+    tail = history[-p:]
+    if not math.isfinite(intercept):
+        return np.full(h, math.nan)
+    s = pow2_scale(np.concatenate([tail, [intercept]]))
+    c = intercept * s
+    rev = phi[::-1]
+    buf = list((tail * s).tolist())
     out = np.empty(h)
     for j in range(h):
-        nxt = intercept + math.fsum(phi[i] * buf[-1 - i] for i in range(p))
+        with np.errstate(over="ignore", invalid="ignore"):
+            nxt = c + _dot(rev, np.array(buf[-p:]))
         out[j] = nxt
         buf.append(nxt)
-    return out
+    with np.errstate(over="ignore", invalid="ignore"):
+        return out / s
 
 
 def psi_weights(phi: FloatArray, h: int) -> FloatArray:
-    """ψ₀ = 1, ψⱼ = Σ_{i ≤ min(j, p)} φᵢ ψⱼ₋ᵢ, for j = 0..h - 1."""
+    """ψ₀ = 1, ψⱼ = Σ_{i ≤ min(j, p)} φᵢ ψⱼ₋ᵢ, for j = 0..h - 1 (inf or nan once they overflow,
+    for an explosive AR)."""
     psi = np.zeros(h)
     psi[0] = 1.0
     for j in range(1, h):
-        psi[j] = math.fsum(phi[i - 1] * psi[j - i] for i in range(1, min(j, len(phi)) + 1))
+        k = min(j, len(phi))
+        psi[j] = _dot(phi[:k], psi[j - k : j][::-1])
     return psi
 
 
 def ar_forecast(y: FloatArray, fit: ArFit, h: int) -> Forecast:
     """Points by recursion; error SD sigma_hat·√(Σ_{j<h} ψⱼ²), the plug-in (φ̂ taken as known)."""
     psi = psi_weights(fit.phi, h)
-    with np.errstate(over="ignore"):
+    with np.errstate(over="ignore", invalid="ignore"):
         sd = fit.sigma * np.sqrt(np.cumsum(psi * psi))
         point = ar_points(y, fit.intercept, fit.phi, h)
     return Forecast(point, sd, fit.sigma)

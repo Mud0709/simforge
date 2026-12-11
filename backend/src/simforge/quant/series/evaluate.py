@@ -76,6 +76,7 @@ class Score:
     forecasts: int  # origins where the method produced a forecast
     failed: int  # origins with no usable forecast: not fitted (AR) or errors not finite
     mase_dropped: int  # origins left out of MASE (a flat training window)
+    mase_overflow: bool = False  # the scaled errors overflowed: MASE None
 
 
 @dataclass(frozen=True)
@@ -98,6 +99,14 @@ def _scale(train: FloatArray, period: int | None) -> tuple[float, float] | None:
     q = math.fsum(d.tolist()) / len(d)
     floor = rounding_floor(ts, "difference")
     return None if q <= 8.0 * EPS * floor else (q, s)
+
+
+def _mean(values: list[float]) -> float:
+    """Mean of finite non-negative values, summed after dividing by the largest (no overflow)."""
+    biggest = max(values)
+    if biggest == 0.0:
+        return 0.0
+    return biggest * (math.fsum(v / biggest for v in values) / len(values))
 
 
 def evaluate(
@@ -132,7 +141,8 @@ def evaluate(
                 continue
             with np.errstate(over="ignore"):
                 point = np.exp(f.point) if log else f.point
-            err = actual - point
+            with np.errstate(over="ignore", invalid="ignore"):
+                err = actual - point
             if not np.all(np.isfinite(err)):
                 failed[m] += 1
                 continue
@@ -143,7 +153,8 @@ def evaluate(
                 dropped[m] += 1
             else:
                 q, s_q = scale
-                scaled[m].extend((np.abs(err) * s_q / q).tolist())
+                with np.errstate(over="ignore"):
+                    scaled[m].extend((np.abs(err) * (s_q / q)).tolist())
     scores: dict[str, Score] = {}
     for m in methods:
         flat = [e for step in sums[m] for e in step]
@@ -154,9 +165,10 @@ def evaluate(
         s = 1.0 if biggest == 0.0 else biggest
         mae = s * (math.fsum(abs(e) / s for e in flat) / len(flat))
         rmse = s * math.sqrt(math.fsum((e / s) ** 2 for e in flat) / len(flat))
-        mase = math.fsum(scaled[m]) / len(scaled[m]) if scaled[m] else None
+        overflow = not all(math.isfinite(v) for v in scaled[m])
+        mase = None if overflow or not scaled[m] else _mean(scaled[m])
         step = [
             s * (math.fsum(abs(e) / s for e in col) / len(col)) if col else None for col in sums[m]
         ]
-        scores[m] = Score(mae, rmse, mase, step, count[m], failed[m], dropped[m])
+        scores[m] = Score(mae, rmse, mase, step, count[m], failed[m], dropped[m], overflow)
     return Evaluation(origins, scores, "naive" if period is None else "seasonal_naive", trained_on)

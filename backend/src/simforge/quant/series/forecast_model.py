@@ -225,11 +225,13 @@ def _intervals(f: fc.Forecast, log: bool) -> tuple[list[float | None], list[Inte
 
 
 def _ar_details(
-    y: FloatArray, order: int, chosen_by: str, aics: list[float | None] | None, period: int | None
-) -> tuple[ArDetails, fc.ArFit, list[str]]:
-    fit = fc.fit_ar(y, order)
-    if fit is None:  # pragma: no cover - guarded by the caller
-        raise DatasetError(f"AR({order}) cannot be fitted on this series.")
+    y: FloatArray,
+    fit: fc.ArFit,
+    chosen_by: str,
+    aics: list[float | None] | None,
+    period: int | None,
+) -> tuple[ArDetails, list[str]]:
+    order = fit.order
     notes: list[str] = []
     lags = np.column_stack([y[order - i : len(y) - i] for i in range(1, order + 1)])
     target = y[order:]
@@ -278,14 +280,14 @@ def _ar_details(
             for nm, b, s in zip(names, estimates, ses, strict=True)
         ],
         sigma=_finite(fit.sigma),
-        largest_root=root,
+        largest_root=_finite(root),
         stationary=stationary,
         ljung_box_h=lb_h,
         ljung_box_df=lb_df if lb_df > 0 else None,
         ljung_box_statistic=stat,
         ljung_box_p=p_val,
     )
-    return details, fit, notes
+    return details, notes
 
 
 def _psi_gap(fit: fc.ArFit, h: int) -> float:
@@ -296,7 +298,13 @@ def _psi_gap(fit: fc.ArFit, h: int) -> float:
     history = np.zeros(p)
     history[-1] = 1.0
     response = np.concatenate([[1.0], fc.ar_points(history, 0.0, fit.phi, h - 1)])[:h]
-    gap = np.abs(psi - response) / np.maximum(np.abs(psi), PSI_FLOOR)
+    both = np.isfinite(psi) & np.isfinite(response)
+    one = np.isfinite(psi) ^ np.isfinite(response)
+    if bool(np.any(one)):
+        return 1.0  # one recursion overflowed where the other did not: a mismatch
+    if not bool(np.any(both)):
+        return 0.0
+    gap = np.abs(psi[both] - response[both]) / np.maximum(np.abs(psi[both]), PSI_FLOOR)
     return float(np.max(gap))
 
 
@@ -351,7 +359,9 @@ def _checks(
                 passed=gap <= PSI_REL,
                 kind="numerical_diagnostic",
                 note="ψ_j computed by its own recursion against the point-forecast recursion "
-                "run with c = 0, zero history and a unit shock; relative, floor 1e-300.",
+                "run with c = 0, zero history and a unit shock; relative, floor 1e-300. For an "
+                "explosive AR, steps where both overflow are not compared; a step where only "
+                "one overflows counts as a gap of 1.",
             )
         )
     if evaluation is not None:
@@ -399,8 +409,8 @@ def _scores(evaluation: ev.Evaluation, initial: int) -> ForecastEvaluation:
             continue
         s = evaluation.scores[name]
         comparable = (
-            s.mae is not None
-            and bench.mae is not None
+            s.mase is not None
+            and bench.mase is not None
             and s.failed == 0
             and bench.failed == 0
             and name != evaluation.benchmark
@@ -415,7 +425,7 @@ def _scores(evaluation: ev.Evaluation, initial: int) -> ForecastEvaluation:
                 forecasts=s.forecasts,
                 failed=s.failed,
                 mase_dropped=s.mase_dropped,
-                worse_than_benchmark=(s.mae > bench.mae)  # type: ignore[operator]
+                worse_than_benchmark=(s.mase > bench.mase)  # type: ignore[operator]
                 if comparable
                 else None,
             )
@@ -473,7 +483,8 @@ def run(request: ForecastRequest) -> ForecastComputation:
         if request.ar_order is not None:
             order: int | None = request.ar_order
             aics = None
-            if fc.fit_ar(y, request.ar_order) is None:
+            ar_fit = fc.fit_ar(y, request.ar_order)
+            if ar_fit is None:
                 raise DatasetError(
                     f"AR({request.ar_order}) cannot be fitted: its lags are collinear on this "
                     "series (a straight line or a short repeating cycle). Lower the order or let "
@@ -481,11 +492,13 @@ def run(request: ForecastRequest) -> ForecastComputation:
                 )
         else:
             order, aics = fc.select_order(y, fc.auto_order_limit(len(y)))
-        if order is None:
+        if order is not None and ar_fit is None:
+            ar_fit = fc.fit_ar(y, order)
+        if order is None or ar_fit is None:
             notes.append("No AR order could be fitted (every order was collinear): AR left out.")
             continue
-        ar, ar_fit, ar_notes = _ar_details(
-            y, order, "given" if request.ar_order is not None else "aic", aics, request.period
+        ar, ar_notes = _ar_details(
+            y, ar_fit, "given" if request.ar_order is not None else "aic", aics, request.period
         )
         notes.extend(ar_notes)
         forecasts["ar"] = fc.ar_forecast(y, ar_fit, plan.h)
@@ -541,6 +554,11 @@ def run(request: ForecastRequest) -> ForecastComputation:
             notes.append(
                 f"The AR could not be fitted (collinear lags) or overflowed at {failed} origin(s); "
                 "they are left out of its scores."
+            )
+        if any(s.mase_overflow for s in evaluation.scores.values()):
+            notes.append(
+                "MASE is too large to represent for some method (its errors dwarf the in-sample "
+                "naive error of a training window) and is shown as empty."
             )
         dropped = max(s.mase_dropped for s in evaluation.scores.values())
         if dropped:
