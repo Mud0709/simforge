@@ -14,6 +14,35 @@ maps each to its new hash. GitHub PR pages keep the old hashes.
 
 ---
 
+## Roadmap 6.1-6.2: an honest backtester and out-of-sample validation (DRAFT, awaiting the author)
+- **Merged:** PR #64 (2026-12-11): the Phase 6 plan, 6.1 `quant.backtest.run` and 6.2
+  `quant.backtest.walk_forward` (+ its coverage simulation), page `/quant/backtest`.
+- **What changed:** a fixed strategy menu replayed in time order with a one-bar delay and
+  costs, beside buy-and-hold; a grid of settings chosen on train periods only (holdout or
+  walk-forward) and judged on the periods after; Lo, Mertens and stationary-bootstrap intervals
+  for the Sharpe ratio, with a simulation of how often each keeps its 95 % promise.
+- **Key concepts:** look-ahead is tested by cutting the series (bit-exact truncation); a Sharpe
+  ratio has a standard error; choosing on the same data you report flatters.
+- **Decisions and trade-offs:** selection by in-sample Sharpe only; block length by the n^(1/3)
+  rule; drawdown interval illustrative, with no coverage row.
+- **Revisit:** a CPU-dependent LAPACK result made one OLS accuracy floor fail on one CI runner;
+  the floors now allow 1.0 digit (2026-12-11).
+- **Next:** 6.3-6.4, the overfitting dashboard and the deflated Sharpe ratio.
+
+## Phase 5: data layer, correlation and regression, time series and forecasting (DRAFT, awaiting the author)
+- **Merged:** PRs #60 (data 5.1-5.2), #61 (gas mixture spacing follow-up), #62 (statistics
+  5.3-5.4) and #63 (time series 5.5-5.6), 2026-12-10 to 2026-12-11.
+- **What changed:** uploads cleaned by a stored recipe (hash only) and explored; correlation
+  with intervals and its coverage; OLS checked against all 11 NIST StRD files; stationarity
+  tests, STL and ARIMA (statsmodels, a decided dependency); baseline and AR forecasts with
+  rolling-origin evaluation and MASE.
+- **Key concepts:** a recipe makes cleaning reproducible; certified reference data tests
+  numerics; a forecast is judged on data it never saw, against a naive baseline.
+- **Decisions and trade-offs:** pandas + statsmodels added (OLS and correlation are own code);
+  three PRs stacked and merged in order; GitHub CI as the full check.
+- **Revisit:** accuracy floors measured on one machine need a cross-machine allowance.
+- **Next:** Phase 6.
+
 ## Bug hunt fixes: input crashes, stale results, gas work limit (DRAFT, awaiting the author)
 - **Merged:** PR #56 (2026-12-10), one combined PR for a 26-item bug hunt after Phase 4: backend
   crashes on extreme but valid inputs, frontend panels that did not mark results stale, small

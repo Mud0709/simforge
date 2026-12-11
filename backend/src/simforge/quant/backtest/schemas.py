@@ -484,3 +484,170 @@ class SharpeCoverageResponse(StrictModel):
     checks: list[ValidationCheck]
     method_note: str
     metadata: RunMetadata
+
+
+# ------------------------------------------------------------- 6.3-6.4: the overfitting dashboard
+class OverfitRequest(StrictModel):
+    source: Annotated[UploadSource | SampleSource, Field(discriminator="kind")]
+    options: ParseOptions = Field(default_factory=ParseOptions)
+    recipe: Recipe = Field(default_factory=Recipe)
+    column: ColumnName = Field(description="The price column (every value must be above 0).")
+    time_column: ColumnName | None = Field(
+        default=None,
+        description="A date column giving the time order; without it the file's order is used "
+        "and periods_per_year must be given.",
+    )
+    grid: GridSpec
+    train_share: float = Field(
+        default=0.7,
+        ge=0.5,
+        le=0.9,
+        strict=True,
+        allow_inf_nan=False,
+        description="Share of the periods used to rank the settings (in-sample); the rest "
+        "judges them (out-of-sample).",
+    )
+    direction: Direction = Field(default="long_only")
+    cost_bps: float = Field(default=10.0, ge=0.0, le=500.0, strict=True, allow_inf_nan=False)
+    periods_per_year: int | None = Field(default=None, ge=1, le=100_000, strict=True)
+    null_reps: int = Field(
+        default=200,
+        ge=100,
+        le=2000,
+        strict=True,
+        description="Shuffles B: each reruns the whole search on the in-sample returns in a "
+        "random order.",
+    )
+    seed: int = Field(default=12345, ge=0, le=MAX_SEED, strict=True, description="Shuffle seed.")
+    save_experiment: bool = Field(
+        default=False,
+        description="Opt in to logging this run. Stored: hashes, options, column positions and "
+        "the settings; never names or values.",
+    )
+
+
+class OverfitSettings(StrictModel):
+    """The settings as sent (nulls stay null)."""
+
+    grid: GridSpec
+    train_share: float
+    direction: Direction
+    cost_bps: float
+    periods_per_year: int | None
+    null_reps: int
+    seed: int
+
+
+class OverfitResolved(StrictModel):
+    n: int = Field(description="Prices in the series.")
+    trials: int = Field(description="N: settings tried (every setting in the grid).")
+    span_start: int = Field(description="S: the first period every setting can trade.")
+    train_end: int = Field(description="One past the last in-sample period (= first test period).")
+    train_periods: int
+    test_periods: int
+    periods_per_year: int
+    periods_per_year_source: Literal["given", "dates"]
+    start: SpanEnd = Field(description="The close before the first in-sample period.")
+    split: SpanEnd = Field(description="The last in-sample close.")
+    end: SpanEnd = Field(description="The last close.")
+
+
+class SettingRow(StrictModel):
+    index: int = Field(description="Index into `configurations`.")
+    in_sample_sharpe: float | None = Field(
+        description="Train periods, net of costs, annualised; null if undefined (constant "
+        "returns or a ruin)."
+    )
+    out_of_sample_sharpe: float | None = Field(
+        description="Test periods, this setting alone from flat (pays to enter), annualised."
+    )
+    in_sample_rank: int | None = Field(description="1 = best among defined values.")
+    out_of_sample_rank: int | None
+
+
+class BestSetting(StrictModel):
+    index: int = Field(description="The best in-sample setting (ties to the first).")
+    in_sample_sharpe: float | None
+    out_of_sample_sharpe: float | None
+    difference: float | None = Field(description="Out-of-sample minus in-sample (annualised).")
+    out_of_sample_rank: int | None = Field(description="Its rank out of sample (1 = best).")
+    ranked: int = Field(description="Settings with a defined out-of-sample Sharpe ratio.")
+
+
+class Degradation(StrictModel):
+    rank_correlation: float | None = Field(
+        description="Spearman's correlation of in- and out-of-sample Sharpe ratios over the "
+        "settings with both defined (observed; no p-value: the settings are dependent)."
+    )
+    pairs: int
+
+
+class NoiseGuide(StrictModel):
+    trials: int
+    expected_max: float = Field(description="E[max of N standard normals], numerical quadrature.")
+    expected_max_approx: float | None = Field(
+        description="Bailey and Lopez de Prado's approximation (approximate; null at N = 1)."
+    )
+    expected_best_sharpe: float = Field(
+        description="E[max] / sqrt(train periods), annualised: the best in-sample Sharpe ratio "
+        "N independent settings with true Sharpe 0 would show on average (asymptotic; an upper "
+        "guide for a grid)."
+    )
+
+
+class PermutationNull(StrictModel):
+    reps: int
+    seed: int
+    observed: float | None = Field(
+        description="Best in-sample Sharpe ratio, annualised, on the prices rebuilt from their "
+        "returns (equal to the table's best to rounding)."
+    )
+    values: list[float] = Field(description="Best in-sample Sharpe ratio of each shuffle.")
+    undefined: int = Field(description="Shuffles where every setting's Sharpe was undefined.")
+    exceed: int = Field(description="Shuffles at or above the observed value.")
+    p_value: float | None = Field(
+        description="(1 + exceed) / (B + 1): Monte Carlo permutation p-value, valid when the "
+        "returns are exchangeable."
+    )
+
+
+class DeflatedSharpe(StrictModel):
+    periods: int = Field(description="n: in-sample periods of the best setting.")
+    sharpe: float | None = Field(description="Its in-sample Sharpe ratio, per period.")
+    skew: float | None
+    kurtosis: float | None = Field(description="Sample kurtosis (not excess).")
+    psr: float | None = Field(description="PSR(0): asymptotic, i.i.d. returns.")
+    trials: int
+    variance: float | None = Field(
+        description="V: variance (ddof 1) of the settings' per-period in-sample Sharpe ratios."
+    )
+    expected_max: float
+    expected_max_approx: float | None
+    benchmark: float | None = Field(description="SR0 = sqrt(V) E[max], per period.")
+    benchmark_annual: float | None
+    dsr: float | None = Field(description="PSR(SR0): asymptotic, i.i.d. returns.")
+
+
+class OverfitResponse(StrictModel):
+    model: ModelInfo
+    dataset: DatasetIdentity
+    options: ParseOptions
+    recipe_sha256: str
+    recipe_steps: int
+    n_rows: int
+    column: SeriesColumn
+    time_column: SeriesColumn | None
+    settings: OverfitSettings
+    resolved: OverfitResolved
+    configurations: list[StrategySpec]
+    rows: list[SettingRow]
+    best: BestSetting
+    degradation: Degradation
+    noise: NoiseGuide
+    null: PermutationNull
+    deflated: DeflatedSharpe
+    notes: list[str]
+    assumptions: list[Assumption]
+    checks: list[ValidationCheck]
+    method_note: str
+    metadata: RunMetadata

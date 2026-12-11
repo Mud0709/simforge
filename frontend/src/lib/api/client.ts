@@ -186,6 +186,8 @@ export type BacktestRequest = Schemas["BacktestRequest"];
 export type BacktestResponse = Schemas["BacktestResponse"];
 export type WalkForwardRequest = Schemas["WalkForwardRequest"];
 export type WalkForwardResponse = Schemas["WalkForwardResponse"];
+export type OverfitRequest = Schemas["OverfitRequest"];
+export type OverfitResponse = Schemas["OverfitResponse"];
 export type SharpeCoverageRequest = Schemas["SharpeCoverageRequest"];
 export type SharpeCoverageResponse = Schemas["SharpeCoverageResponse"];
 export type Recipe = Schemas["Recipe"];
@@ -528,6 +530,11 @@ export function runSharpeCoverage(body: SharpeCoverageRequest): Promise<SharpeCo
     method: "POST",
     body: JSON.stringify(body),
   });
+}
+
+/** Roadmap 6.3: one grid on a holdout split, in- and out-of-sample Sharpe, a shuffle null, DSR. */
+export function runOverfit(body: OverfitRequest): Promise<OverfitResponse> {
+  return request("/quant/backtest/overfit", { method: "POST", body: JSON.stringify(body) });
 }
 
 /** Roadmap 5.6: how often forecast intervals catch the simulated future. */

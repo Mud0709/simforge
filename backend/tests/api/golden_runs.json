@@ -2042,5 +2042,74 @@
    "mertens_hits": 168,
    "replications": 200
   }
+ },
+ {
+  "environment": {
+   "cpu": "Intel(R) Xeon(R) Processor @ 2.30GHz",
+   "numpy_version": "2.5.4",
+   "platform": "linux-x86_64",
+   "scipy_version": "1.18.1"
+  },
+  "inputs": {
+   "column": 1,
+   "cost_bps": 5.0,
+   "dataset": {
+    "byte_size": 19276,
+    "sha256": "b4564b8177893663f89ddbd1f0feef3a2c13422a1c1b530166d700d7be58f51d"
+   },
+   "direction": "long_short",
+   "grid": {
+    "kind": "momentum",
+    "lookback": [
+     5,
+     20,
+     60
+    ]
+   },
+   "null_reps": 100,
+   "options": {
+    "column_types": [],
+    "delimiter": "comma",
+    "missing_markers": [
+     "N/A",
+     "NA",
+     "NaN",
+     "None",
+     "null"
+    ]
+   },
+   "periods_per_year": null,
+   "recipe": {
+    "sha256": "4430e7786edc0f8419f02e909c15422ebf572287a58132d8f6f33250ce053121",
+    "steps": 0
+   },
+   "seed": 12345,
+   "time_column": 0,
+   "train_share": 0.7
+  },
+  "model_id": "quant.backtest.overfit",
+  "model_version": "1.0.0",
+  "output_digest": "64b0f2c15ebbcecca880e403b24719c8dc3b32d022546b4f467d9be888f187e5",
+  "summary": {
+   "best": 1,
+   "best_out_of_sample_rank": 2,
+   "direction": "long_short",
+   "dsr": 0.9998272145417942,
+   "in_sample_sharpe": 2.7109315330151422,
+   "null_exceed": 0,
+   "null_reps": 100,
+   "out_of_sample_sharpe": 4.647536688358646,
+   "p_value": 0.009900990099009901,
+   "periods_per_year": 252,
+   "psr": 0.9999927143175497,
+   "rank_correlation": 0.5,
+   "rows": 1000,
+   "rule": "momentum",
+   "sample_id": "momentum_prices",
+   "seed": 12345,
+   "settings": 3,
+   "source": "sample",
+   "train_share": 0.7
+  }
  }
 ]

@@ -511,6 +511,20 @@ CASES: list[tuple[str, str, dict[str, Any], bytes | None]] = [
         {"scenario": "ar1", "n": 100, "replications": 200, "bootstrap": True},
         None,
     ),
+    (
+        "quant.backtest.overfit",
+        "/api/v1/quant/backtest/overfit",
+        {
+            "source": {"kind": "sample", "sample_id": "momentum_prices"},
+            "column": "price",
+            "time_column": "date",
+            "grid": {"kind": "momentum", "lookback": [5, 20, 60]},
+            "direction": "long_short",
+            "cost_bps": 5.0,
+            "null_reps": 100,
+        },
+        None,
+    ),
 ]
 
 

@@ -99,3 +99,66 @@ def test_worst_walk_forward_request_time(client: TestClient, case: str) -> None:
     assert r.status_code == 200, r.text
     assert all(c["passed"] is not False for c in r.json()["checks"])
     assert elapsed < WORST_SECONDS, elapsed
+
+
+OF_URL = "/api/v1/quant/backtest/overfit"
+
+# Each case sits just under the null limit of quant.backtest.overfit (3,000,000,000 units, plan
+# 6.3 D9 and "Review changes"), one per cost shape: 400 MA settings on a short series (the fixed
+# cost per setting), 20 mean-reversion windows with one entry each (the fixed cost per window),
+# a 10 x 10 mean-reversion grid, long MA windows, and 20 momentum settings on the longest
+# series. Units from the model's formula, B = 100 (+ 10 checked shuffles), in the comments.
+OF_CASES: dict[str, tuple[int, dict[str, object], float]] = {
+    # T = 228: 2.61e9
+    "settings": (
+        300,
+        {"kind": "ma_crossover", "fast": list(range(2, 22)), "slow": list(range(22, 42))},
+        0.7,
+    ),
+    # T = 5,762: 2.93e9
+    "windows": (
+        6_400,
+        {"kind": "mean_reversion", "window": list(range(5, 25)), "entry": [1.0]},
+        0.9,
+    ),
+    # T = 3,655: 2.97e9
+    "grid": (
+        5_200,
+        {
+            "kind": "mean_reversion",
+            "window": list(range(5, 55, 5)),
+            "entry": [0.25 + 0.25 * i for i in range(10)],
+        },
+        0.7,
+    ),
+    # T = 3,730: 3.0e9 at n = 5,000; 4,900 gives about 2.96e9
+    "long_windows": (
+        4_900,
+        {"kind": "ma_crossover", "fast": [2, 5, 10, 20], "slow": [200, 400, 600, 800, 1000]},
+        0.7,
+    ),
+    # T = 35,006: 2.81e9
+    "long_series": (50_000, {"kind": "momentum", "lookback": list(range(2, 22))}, 0.7),
+}
+
+
+@pytest.mark.no_cover
+@pytest.mark.parametrize("case", list(OF_CASES))
+def test_worst_overfit_request_time(client: TestClient, case: str) -> None:
+    n, grid, share = OF_CASES[case]
+    body = {
+        "source": {"kind": "upload", "content_base64": _upload(n)},
+        "column": "v",
+        "grid": grid,
+        "train_share": share,
+        "direction": "long_short",
+        "periods_per_year": 252,
+        "null_reps": 100,
+    }
+    start = time.perf_counter()
+    r = client.post(OF_URL, json=body)
+    elapsed = time.perf_counter() - start
+    print(f"\nworst overfit request ({case}): {elapsed:.2f} s")
+    assert r.status_code == 200, r.text
+    assert all(c["passed"] is not False for c in r.json()["checks"])
+    assert elapsed < WORST_SECONDS, elapsed

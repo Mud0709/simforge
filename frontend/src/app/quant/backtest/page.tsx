@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 
 import { BacktestLab } from "@/components/BacktestLab";
 import { OutOfSampleLab } from "@/components/OutOfSampleLab";
@@ -20,6 +21,11 @@ export default function BacktestPage() {
       </header>
       <BacktestLab />
       <OutOfSampleLab />
+      <p className="next-step">
+        <Link href="/quant/overfitting" data-testid="backtest-to-overfitting">
+          Try a whole grid of settings and see how much of the best one is luck
+        </Link>
+      </p>
     </>
   );
 }

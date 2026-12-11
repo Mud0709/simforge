@@ -30,6 +30,7 @@ import type {
   BacktestResponse,
   SharpeCoverageResponse,
   WalkForwardResponse,
+  OverfitResponse,
   ProjectileResponse,
   QuadraticAngleSweepResponse,
   QuadraticDragResponse,
@@ -1534,7 +1535,75 @@ export function descriptiveTables(r: DescriptiveResponse): Table[] {
   ];
 }
 
+/** Roadmap 6.3-6.4: every setting's two Sharpe ratios and ranks, the shuffle null, the DSR card. */
+export function overfitTables(r: OverfitResponse): Table[] {
+  const rows = r.rows;
+  const d = r.deflated;
+  return [
+    {
+      name: "settings",
+      label: "every setting: in- and out-of-sample Sharpe ratio (annualised) and ranks",
+      columns: [
+        { name: "setting", values: rows.map((x) => JSON.stringify(r.configurations[x.index])) },
+        { name: "in_sample_sharpe", values: rows.map((x) => x.in_sample_sharpe) },
+        { name: "out_of_sample_sharpe", values: rows.map((x) => x.out_of_sample_sharpe) },
+        { name: "in_sample_rank", values: rows.map((x) => x.in_sample_rank) },
+        { name: "out_of_sample_rank", values: rows.map((x) => x.out_of_sample_rank) },
+      ],
+    },
+    {
+      name: "shuffle_null",
+      label: "best in-sample Sharpe ratio (annualised) of each shuffle of the in-sample returns",
+      columns: [
+        { name: "shuffle", values: r.null.values.map((_, i) => i + 1) },
+        { name: "best_in_sample_sharpe", values: r.null.values },
+      ],
+    },
+    {
+      name: "deflated_sharpe",
+      label: "PSR and DSR of the in-sample best (asymptotic, i.i.d. returns; per-period Sharpe)",
+      columns: [
+        {
+          name: "quantity",
+          values: [
+            "periods",
+            "sharpe_per_period",
+            "skew",
+            "kurtosis",
+            "psr_0",
+            "trials",
+            "variance_of_trial_sharpes",
+            "expected_max_quadrature",
+            "expected_max_approx",
+            "benchmark_sr0_per_period",
+            "benchmark_sr0_annual",
+            "dsr",
+          ],
+        },
+        {
+          name: "value",
+          values: [
+            d.periods,
+            d.sharpe,
+            d.skew,
+            d.kurtosis,
+            d.psr,
+            d.trials,
+            d.variance,
+            d.expected_max,
+            d.expected_max_approx,
+            d.benchmark,
+            d.benchmark_annual,
+            d.dsr,
+          ],
+        },
+      ],
+    },
+  ];
+}
+
 export type ExportableResponse =
+  | OverfitResponse
   | WalkForwardResponse
   | SharpeCoverageResponse
   | ProjectileResponse
@@ -1655,6 +1724,8 @@ export function exportTables(response: ExportableResponse): Table[] {
       return backtestTables(response as BacktestResponse);
     case "quant.backtest.walk_forward":
       return walkForwardTables(response as WalkForwardResponse);
+    case "quant.backtest.overfit":
+      return overfitTables(response as OverfitResponse);
     case "quant.backtest.walk_forward.coverage":
       return sharpeCoverageTables(response as SharpeCoverageResponse);
     case "quant.foundations.descriptive":

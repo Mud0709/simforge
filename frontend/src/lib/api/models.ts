@@ -31,6 +31,7 @@ import type {
   BacktestResponse,
   SharpeCoverageResponse,
   WalkForwardResponse,
+  OverfitResponse,
   ProfileResponse,
   ProjectileResponse,
   QuadraticAngleSweepResponse,
@@ -83,6 +84,7 @@ export interface ResponseOf {
   "quant.backtest.run": BacktestResponse;
   "quant.backtest.walk_forward": WalkForwardResponse;
   "quant.backtest.walk_forward.coverage": SharpeCoverageResponse;
+  "quant.backtest.overfit": OverfitResponse;
   "quant.foundations.descriptive": DescriptiveResponse;
 }
 

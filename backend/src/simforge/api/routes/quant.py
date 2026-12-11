@@ -9,11 +9,14 @@ from simforge.api.dependencies import Repository
 from simforge.api.runs import ModelEntry, Tolerance, execute
 from simforge.core.schemas import RunMetadata
 from simforge.quant.backtest import model as backtesting
+from simforge.quant.backtest import overfit_model as overfitting
 from simforge.quant.backtest import sharpe_coverage_model as sharpe_covering
 from simforge.quant.backtest import walk_forward_model as walking
 from simforge.quant.backtest.schemas import (
     BacktestRequest,
     BacktestResponse,
+    OverfitRequest,
+    OverfitResponse,
     SharpeCoverageRequest,
     SharpeCoverageResponse,
     WalkForwardRequest,
@@ -1342,3 +1345,160 @@ async def backtest_walk_forward_coverage(
     request: SharpeCoverageRequest, repo: Repository
 ) -> SharpeCoverageResponse:
     return await execute(BACKTEST_SHARPE_COVERAGE, request, repo, save=request.save_experiment)
+
+
+def _overfit_inputs(_: OverfitRequest, result: overfitting.OverfitComputation) -> dict[str, Any]:
+    # As 6.1-6.2: columns as positions, the settings as sent (nulls stay null for replay).
+    return {
+        "dataset": {"sha256": result.dataset.sha256, "byte_size": result.dataset.byte_size},
+        "options": result.options.model_dump(mode="json"),
+        "recipe": {"sha256": result.recipe_sha256, "steps": result.recipe_steps},
+        "column": result.column.index,
+        "time_column": None if result.time_column is None else result.time_column.index,
+        **result.settings.model_dump(mode="json"),
+    }
+
+
+def _overfit_summary(result: overfitting.OverfitComputation) -> dict[str, Any]:
+    b, d = result.best, result.deflated
+    return {
+        "source": result.dataset.source,
+        "sample_id": result.dataset.sample_id,
+        "rows": result.n_rows,
+        "rule": result.settings.grid.kind,
+        "direction": result.settings.direction,
+        "train_share": result.settings.train_share,
+        "settings": result.resolved.trials,
+        "periods_per_year": result.resolved.periods_per_year,
+        "null_reps": result.null.reps,
+        "seed": result.null.seed,
+        "best": b.index,
+        "best_out_of_sample_rank": b.out_of_sample_rank,
+        "in_sample_sharpe": b.in_sample_sharpe,
+        "out_of_sample_sharpe": b.out_of_sample_sharpe,
+        "rank_correlation": result.degradation.rank_correlation,
+        "null_exceed": result.null.exceed,
+        "p_value": result.null.p_value,
+        "psr": d.psr,
+        "dsr": d.dsr,
+    }
+
+
+def _overfit_response(
+    request: OverfitRequest, result: overfitting.OverfitComputation, metadata: RunMetadata
+) -> OverfitResponse:
+    return OverfitResponse(
+        model=overfitting.MODEL_INFO,
+        dataset=result.dataset,
+        options=result.options,
+        recipe_sha256=result.recipe_sha256,
+        recipe_steps=result.recipe_steps,
+        n_rows=result.n_rows,
+        column=result.column,
+        time_column=result.time_column,
+        settings=result.settings,
+        resolved=result.resolved,
+        configurations=result.configurations,
+        rows=result.rows,
+        best=result.best,
+        degradation=result.degradation,
+        noise=result.noise,
+        null=result.null,
+        deflated=result.deflated,
+        notes=result.notes,
+        assumptions=overfitting.ASSUMPTIONS,
+        checks=result.checks,
+        method_note=overfitting.METHOD_NOTE,
+        metadata=metadata,
+    )
+
+
+def _overfit_rebuild(inputs: dict[str, Any], dataset: bytes | None) -> OverfitRequest:
+    """As 6.1: the file and recipe as for a cleaning run, then positions to names."""
+    clean = _clean_rebuild(inputs, dataset)
+    _, table = load_table(clean.source, clean.options, clean.recipe)
+    header = table.header
+    column: int = inputs["column"]
+    time_position: int | None = inputs["time_column"]
+    extra = [] if time_position is None else [time_position]
+    if any(not 0 <= i < len(header) for i in [column, *extra]):
+        raise LookupError("the stored column positions do not fit the cleaned table")
+    keys = ("grid", "train_share", "direction", "cost_bps", "periods_per_year", "null_reps")
+    return OverfitRequest.model_validate(
+        {
+            "source": clean.source.model_dump(mode="json"),
+            "options": inputs["options"],
+            "recipe": clean.recipe.model_dump(mode="json"),
+            "column": header[column],
+            "time_column": None if time_position is None else header[time_position],
+            **{k: inputs[k] for k in keys},
+            "seed": inputs["seed"],
+            "save_experiment": False,
+        }
+    )
+
+
+def _overfit_tolerances(_: dict[str, Any], __: dict[str, Any]) -> dict[str, Tolerance]:
+    exact = Tolerance.exact(
+        "A count, a label, a setting, a rank or a seeded shuffle count: a different value is a "
+        "different run. Near-ties are the one way another machine could differ: two settings' "
+        "Sharpe ratios within rounding (the best and the ranks), or a shuffle's best within "
+        "rounding of the observed value (the count and p)."
+    )
+    close = Tolerance(
+        relative=1e-9,
+        absolute=1e-12,
+        reason="Engineering tolerance, not a proved bound, as 6.1-6.2: chains of rounded "
+        "operations over at most 50,000 periods (about 1e-11 accumulated).",
+    )
+    counts = (
+        "source",
+        "sample_id",
+        "rows",
+        "rule",
+        "direction",
+        "train_share",
+        "settings",
+        "periods_per_year",
+        "null_reps",
+        "seed",
+        "best",
+        "best_out_of_sample_rank",
+        "null_exceed",
+        "p_value",
+    )
+    values = (
+        "in_sample_sharpe",
+        "out_of_sample_sharpe",
+        "rank_correlation",
+        "psr",
+        "dsr",
+    )
+    return {**dict.fromkeys(counts, exact), **dict.fromkeys(values, close)}
+
+
+BACKTEST_OVERFIT = ModelEntry(
+    info=overfitting.MODEL_INFO,
+    request_type=OverfitRequest,
+    compute=overfitting.run,
+    inputs=_overfit_inputs,
+    summary=_overfit_summary,
+    respond=_overfit_response,
+    elapsed_ms=lambda r: r.elapsed_ms,
+    rebuild=_overfit_rebuild,
+    tolerances=_overfit_tolerances,
+    replay_needs_file=lambda inputs: (
+        profiling.sample_with_hash(inputs["dataset"]["sha256"]) is None
+    ),
+    replay_needs_recipe=lambda inputs: inputs["recipe"]["steps"] != 0,
+    headline=lambda s: (
+        f"{s['rule'].replace('_', ' ')}: {s['settings']} settings, best ranked "
+        f"{s['best_out_of_sample_rank'] if s['best_out_of_sample_rank'] is not None else '-'} "
+        "out of sample" + ("" if s["p_value"] is None else f", shuffle p = {s['p_value']:.3f}")
+    ),
+)
+
+
+@router.post("/backtest/overfit")
+async def backtest_overfit(request: OverfitRequest, repo: Repository) -> OverfitResponse:
+    return await execute(BACKTEST_OVERFIT, request, repo, save=request.save_experiment)

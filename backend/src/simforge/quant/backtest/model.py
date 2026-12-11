@@ -27,6 +27,7 @@ from simforge.quant.backtest.schemas import (
     BuyAndHoldSpec,
     MaCrossoverSpec,
     MomentumSpec,
+    OverfitRequest,
     Ruin,
     SpanEnd,
     StrategySpec,
@@ -294,7 +295,7 @@ class LoadedPrices:
 
 
 def load_prices(
-    request: BacktestRequest | WalkForwardRequest,
+    request: BacktestRequest | WalkForwardRequest | OverfitRequest,
 ) -> LoadedPrices:
     """5.5's loader (gaps refused), then every price must be above 0."""
     identity, table = load_table(request.source, request.options, request.recipe)

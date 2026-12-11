@@ -44,6 +44,7 @@ const PAGES: Record<string, string> = {
   "quant.backtest.run": "/quant/backtest",
   "quant.backtest.walk_forward": "/quant/backtest",
   "quant.backtest.walk_forward.coverage": "/quant/backtest",
+  "quant.backtest.overfit": "/quant/overfitting",
   "quant.foundations.descriptive": "/foundations/quant/descriptive",
 };
 
