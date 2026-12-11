@@ -220,3 +220,7 @@ entries, architecture, README, roadmap (6.3 ✅, 6.4 ✅), briefs 6.3 and 6.4. *
   decay, shuffling as a null, E[max] and its √(2 ln N) growth, PSR and DSR, then "what this
   cannot tell you" (one series is one draw, effective N, exchangeability); checkpoints and
   exercises; about 250 lines.
+- **Build changes, slice 1 (2026-12-11).** Reference 4 runs on a 2 × 2 MA grid (fast 3, 8;
+  slow 20, 60) and a 200-series tied-settings case, not 3 × 3: the 3 × 3 version took 32 s in
+  CI terms; the size claim does not depend on the grid. `spearman` and `psr` refuse non-finite
+  inputs; V = 0 gives SR₀ = 0 (identical trials are one trial).

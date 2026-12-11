@@ -204,7 +204,7 @@ def toy_prices(seed: int = 3, n: int = 60) -> FloatArray:
     return 100.0 * np.exp(np.cumsum(rng.normal(0.0, 0.01, n)))
 
 
-def total_growth(p: FloatArray) -> float | None:
+def largest_step_rise(p: FloatArray) -> float | None:
     """A cheap deterministic 'search': the log of the first-to-last price ratio is order-free,
     so use something order-dependent instead: the largest single-step rise."""
     return float(np.max(p[1:] / p[:-1]))
@@ -224,9 +224,9 @@ def test_same_seed_identical_and_seed_matters() -> None:
 def test_observed_is_search_on_rebuilt_prices_in_original_order() -> None:
     p = toy_prices()
     g = p[1:] / p[:-1] - 1.0
-    res = permutation_null(p, len(p), total_growth, 10, seed=1)
-    assert res.observed == total_growth(rebuild(float(p[0]), g))
-    assert res.observed == pytest.approx(total_growth(p), abs=1e-12)
+    res = permutation_null(p, len(p), largest_step_rise, 10, seed=1)
+    assert res.observed == largest_step_rise(rebuild(float(p[0]), g))
+    assert res.observed == pytest.approx(largest_step_rise(p), abs=1e-12)
 
 
 def test_p_value_by_hand_on_tiny_deterministic_search() -> None:
@@ -296,15 +296,15 @@ def test_only_prefix_before_train_end_is_used() -> None:
 def test_permutation_null_argument_checks_and_overflow() -> None:
     p = toy_prices()
     with pytest.raises(ValueError, match=ANY):
-        permutation_null(p, len(p), total_growth, 0, 1)
+        permutation_null(p, len(p), largest_step_rise, 0, 1)
     with pytest.raises(ValueError, match=ANY):
-        permutation_null(p, 2, total_growth, 5, 1)
+        permutation_null(p, 2, largest_step_rise, 5, 1)
     with pytest.raises(ValueError, match=ANY):
-        permutation_null(p, len(p) + 1, total_growth, 5, 1)
+        permutation_null(p, len(p) + 1, largest_step_rise, 5, 1)
     huge = np.array([1.0, 1e150, 1e300, 1e150, 1e300, 1e150])
     # Returns are 1e150-1, 1e150-1, ...: the observed order itself overflows when rebuilt.
     with quiet(), pytest.raises(RebuildOverflowError):
-        permutation_null(huge, len(huge), total_growth, 5, 1)
+        permutation_null(huge, len(huge), largest_step_rise, 5, 1)
 
 
 # ---------------------------------------------------------------------------------------------
@@ -510,3 +510,21 @@ def test_trial_variance_by_hand() -> None:
 def test_engine_import_used() -> None:
     # Guard: the 6.2 machinery the size test relies on is the engine's, not a copy.
     assert engine.first_signal(MaCrossover(2, 20)) == 19
+
+
+def test_non_finite_inputs_are_refused() -> None:
+    """Reject non-finite values at the boundary (studio standard), not a silent 1.0 or NaN."""
+    with pytest.raises(ValueError, match="finite"):
+        spearman(np.array([1.0, np.nan, 3.0, 4.0]), np.array([1.0, 2.0, 3.0, 4.0]))
+    with pytest.raises(ValueError, match="finite"):
+        psr(float("nan"), 0.0, 100, 0.0, 3.0)
+    with pytest.raises(ValueError, match="finite"):
+        psr(0.1, 0.0, 100, float("inf"), 3.0)
+
+
+def test_dsr_wrapper_equals_psr_at_its_benchmark() -> None:
+    """dsr(...).dsr is PSR at SR0 = sqrt(V) E[max_N Z] (hand composition of the two pieces)."""
+    d = dsr(0.12, 500, -0.4, 4.5, 25, 0.0021)
+    sr0 = math.sqrt(0.0021) * expected_max_normal(25)
+    assert d.benchmark == sr0
+    assert d.dsr == psr(0.12, sr0, 500, -0.4, 4.5)

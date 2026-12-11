@@ -77,6 +77,8 @@ def spearman(x: FloatArray, y: FloatArray) -> float | None:
     ranks. None for fewer than 3 pairs or a constant rank column."""
     if len(x) != len(y):
         raise ValueError("x and y need the same length")
+    if not (np.all(np.isfinite(x)) and np.all(np.isfinite(y))):
+        raise ValueError("the Sharpe ratios to rank must be finite")
     if len(x) < 3:
         return None
     rx = stats.rankdata(x) - (len(x) + 1) / 2.0  # ranks centred on their exact mean
@@ -92,7 +94,10 @@ def psr(sharpe: float, benchmark: float, n: int, skew: float, kurt: float) -> fl
     """PSR(SR*) = Phi((SR - SR*) sqrt(n - 1) / sqrt(1 - skew SR + (kurt - 1) SR^2 / 4)), per-period
     Sharpe ratios, biased sample skewness and kurtosis (not excess). For sample moments
     kurt >= 1 + skew^2, so the bracket is >= (1 - skew SR / 2)^2 >= 0; None when it is 0 to
-    rounding (8 eps of its largest term) or n < 2."""
+    rounding (8 eps of its largest term) or n < 2 (so also for an absurd Sharpe ratio whose
+    squared term overflows)."""
+    if not all(math.isfinite(v) for v in (sharpe, benchmark, skew, kurt)):
+        raise ValueError("PSR needs a finite Sharpe ratio, benchmark, skewness and kurtosis")
     if n < 2:
         return None
     terms = (1.0, -skew * sharpe, (kurt - 1.0) * sharpe * sharpe / 4.0)
@@ -116,7 +121,8 @@ def dsr(
     sharpe: float, n: int, skew: float, kurt: float, trials: int, variance: float | None
 ) -> Deflated:
     """DSR = PSR(SR0), SR0 = sqrt(V) E[max_N Z]. N = 1 gives SR0 = 0, so DSR = PSR(0) exactly;
-    otherwise V is required (None gives no DSR)."""
+    otherwise V is required (None gives no DSR). V = 0 (every trial scored the same) also gives
+    SR0 = 0: identical trials are one trial."""
     emax = expected_max_normal(trials)
     approx = expected_max_approx(trials)
     if trials == 1:
