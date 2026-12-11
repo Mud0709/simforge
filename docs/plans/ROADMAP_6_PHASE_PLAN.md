@@ -58,8 +58,9 @@ phase; nothing here changes Track A.
    stationary block bootstrap (Politis and Romano 1994; labelled approximate). A coverage
    simulation shows where each interval holds and where it fails (i.i.d. interval on
    autocorrelated returns: the shortfall is the lesson, labelled observed). Drawdown has no
-   simple interval; it gets the bootstrap one only, and it is in the coverage simulation too
-   (bootstrap intervals for path maxima are known to under-cover; labelled observed).
+   simple interval; it gets the bootstrap one only, labelled illustrative (amended 2026-12-11 by
+   the 6.2 review: a maximum drawdown has no single true value to cover, so it has no coverage
+   row).
    Annualising a Sharpe ratio by √q assumes uncorrelated returns (Lo 2002); the page says so.
    (e) **Out-of-sample means "not used for any choice".** An in-/out-of-sample split holds back
    the last part of the series; **walk-forward** repeats this: choose parameters on a training
