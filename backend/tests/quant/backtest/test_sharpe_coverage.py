@@ -264,7 +264,8 @@ def test_rows_labels_and_bands(client: TestClient, scenario: str) -> None:
 def test_without_bootstrap_there_are_two_rows_and_no_block(client: TestClient) -> None:
     out = ok(client, n=100, replications=200)
     assert [r["row"] for r in out["rows"]] == ["lo", "mertens"]
-    assert out["bootstrap_reps"] is None
+    assert out["bootstrap"] is False
+    assert out["bootstrap_reps"] == 200  # as sent (the default), unused
     assert out["block"] is None
 
 

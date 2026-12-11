@@ -28,6 +28,8 @@ import type {
   ForecastResponse,
   ForecastCoverageResponse,
   BacktestResponse,
+  SharpeCoverageResponse,
+  WalkForwardResponse,
   ProjectileResponse,
   QuadraticAngleSweepResponse,
   QuadraticDragResponse,
@@ -1316,6 +1318,77 @@ export function backtestTables(r: BacktestResponse): Table[] {
   ];
 }
 
+/** Roadmap 6.2: the folds, the out-of-sample metrics with intervals, and the joined curve. */
+export function walkForwardTables(r: WalkForwardResponse): Table[] {
+  const u = r.uncertainty;
+  const b = u.bootstrap;
+  const iv = (x: [number, number] | null | undefined, i: 0 | 1) => (x ? x[i] : null);
+  const [metrics, curves] = backtestTables({
+    ...r,
+    strategy: r.out_of_sample,
+  } as unknown as BacktestResponse) as [Table, Table];
+  return [
+    {
+      name: "folds",
+      label: "each fold: train and test periods, chosen setting, in- and out-of-sample Sharpe",
+      columns: [
+        { name: "fold", values: r.folds.map((f) => f.index + 1) },
+        { name: "train_start", values: r.folds.map((f) => f.train_start) },
+        { name: "train_end", values: r.folds.map((f) => f.train_end) },
+        { name: "test_start", values: r.folds.map((f) => f.test_start) },
+        { name: "test_end", values: r.folds.map((f) => f.test_end) },
+        {
+          name: "chosen_setting",
+          values: r.folds.map((f) => JSON.stringify(r.configurations[f.chosen])),
+        },
+        { name: "in_sample_sharpe", values: r.folds.map((f) => f.train_sharpe) },
+        { name: "out_of_sample_sharpe", values: r.folds.map((f) => f.test_sharpe) },
+      ],
+    },
+    { ...metrics, label: "out-of-sample and buy-and-hold metrics" },
+    {
+      name: "sharpe_intervals",
+      label: "out-of-sample Sharpe ratio: standard errors and 95% intervals",
+      columns: [
+        {
+          name: "method",
+          values: ["lo_asymptotic", "mertens_asymptotic", "bootstrap_approximate"],
+        },
+        { name: "se", values: [u.lo_se, u.mertens_se, null] },
+        {
+          name: "low",
+          values: [iv(u.lo_interval, 0), iv(u.mertens_interval, 0), iv(b.sharpe, 0)],
+        },
+        {
+          name: "high",
+          values: [iv(u.lo_interval, 1), iv(u.mertens_interval, 1), iv(b.sharpe, 1)],
+        },
+      ],
+    },
+    curves,
+  ];
+}
+
+/** Roadmap 6.2: coverage of the Sharpe-ratio intervals in a simulation. */
+export function sharpeCoverageTables(r: SharpeCoverageResponse): Table[] {
+  return [
+    {
+      name: "coverage",
+      label: "coverage of 95% Sharpe-ratio intervals (observed)",
+      columns: [
+        { name: "interval", values: r.rows.map((x) => x.row) },
+        { name: "label", values: r.rows.map((x) => x.label) },
+        { name: "hits", values: r.rows.map((x) => x.hits) },
+        { name: "replications", values: r.rows.map(() => r.replications) },
+        { name: "coverage", values: r.rows.map((x) => x.coverage) },
+        { name: "limit_is_95", values: r.rows.map((x) => x.limit_is_nominal) },
+        { name: "band_low", values: r.rows.map((x) => x.band_low) },
+        { name: "band_high", values: r.rows.map((x) => x.band_high) },
+      ],
+    },
+  ];
+}
+
 /** Roadmap 5.6: each method's forecasts and intervals, the accuracy table and the AR. */
 export function forecastTables(r: ForecastResponse): Table[] {
   const h = r.resolved.horizon;
@@ -1440,6 +1513,8 @@ export function descriptiveTables(r: DescriptiveResponse): Table[] {
 }
 
 export type ExportableResponse =
+  | WalkForwardResponse
+  | SharpeCoverageResponse
   | ProjectileResponse
   | QuadraticDragResponse
   | OscillatorResponse
@@ -1556,6 +1631,10 @@ export function exportTables(response: ExportableResponse): Table[] {
       return forecastCoverageTables(response as ForecastCoverageResponse);
     case "quant.backtest.run":
       return backtestTables(response as BacktestResponse);
+    case "quant.backtest.walk_forward":
+      return walkForwardTables(response as WalkForwardResponse);
+    case "quant.backtest.walk_forward.coverage":
+      return sharpeCoverageTables(response as SharpeCoverageResponse);
     case "quant.foundations.descriptive":
       return descriptiveTables(response as DescriptiveResponse);
     default:

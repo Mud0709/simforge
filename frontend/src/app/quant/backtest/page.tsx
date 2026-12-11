@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 
 import { BacktestLab } from "@/components/BacktestLab";
+import { OutOfSampleLab } from "@/components/OutOfSampleLab";
 
 export const metadata: Metadata = { title: "Backtesting" };
 
@@ -18,6 +19,7 @@ export default function BacktestPage() {
         </p>
       </header>
       <BacktestLab />
+      <OutOfSampleLab />
     </>
   );
 }

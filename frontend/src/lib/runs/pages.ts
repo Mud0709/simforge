@@ -42,6 +42,8 @@ const PAGES: Record<string, string> = {
   "quant.series.forecast": "/quant/forecast",
   "quant.series.forecast.coverage": "/quant/forecast",
   "quant.backtest.run": "/quant/backtest",
+  "quant.backtest.walk_forward": "/quant/backtest",
+  "quant.backtest.walk_forward.coverage": "/quant/backtest",
   "quant.foundations.descriptive": "/foundations/quant/descriptive",
 };
 

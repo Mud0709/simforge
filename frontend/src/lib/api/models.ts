@@ -29,6 +29,8 @@ import type {
   ForecastResponse,
   ForecastCoverageResponse,
   BacktestResponse,
+  SharpeCoverageResponse,
+  WalkForwardResponse,
   ProfileResponse,
   ProjectileResponse,
   QuadraticAngleSweepResponse,
@@ -79,6 +81,8 @@ export interface ResponseOf {
   "quant.series.forecast": ForecastResponse;
   "quant.series.forecast.coverage": ForecastCoverageResponse;
   "quant.backtest.run": BacktestResponse;
+  "quant.backtest.walk_forward": WalkForwardResponse;
+  "quant.backtest.walk_forward.coverage": SharpeCoverageResponse;
   "quant.foundations.descriptive": DescriptiveResponse;
 }
 

@@ -468,7 +468,8 @@ class SharpeCoverageResponse(StrictModel):
     sharpe: float
     n: int
     replications: int
-    bootstrap_reps: int | None
+    bootstrap: bool
+    bootstrap_reps: int = Field(description="As sent (used only when bootstrap is true).")
     block: int | None
     seed: int
     rows: list[SharpeCoverageRow]

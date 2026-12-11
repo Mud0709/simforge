@@ -2035,7 +2035,7 @@
   },
   "model_id": "quant.backtest.walk_forward.coverage",
   "model_version": "1.0.0",
-  "output_digest": "3437cbf1035a08cb74d2042dd29f2fa4786649771c0fc5de3b5bb36aaba7df11",
+  "output_digest": "0e21473d2c3ab3d589663a78470a555822ac88a3c3c259f0b22568b21449cb3b",
   "summary": {
    "bootstrap_hits": 177,
    "lo_hits": 168,

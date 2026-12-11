@@ -193,6 +193,38 @@ const CASES: [string, string, Record<string, unknown>][] = [
     },
   ],
   [
+    // Roadmap 6.2: a grid, a split and the bootstrap settings as sent, column positions only.
+    "quant.backtest.walk_forward",
+    "/quant/backtest/walk-forward",
+    {
+      source: { kind: "sample", sample_id: "momentum_prices" },
+      column: "price",
+      time_column: "date",
+      grid: { kind: "ma_crossover", fast: [5, 10], slow: [20, 40] },
+      split: { kind: "walk_forward", train: 200, test: 150, anchored: true },
+      direction: "long_short",
+      cost_bps: 3.5,
+      periods_per_year: 250,
+      bootstrap_reps: 300,
+      block: 6,
+      seed: 7,
+    },
+  ],
+  [
+    // Roadmap 6.2: the Sharpe-interval coverage simulation stores its settings (no dataset).
+    "quant.backtest.walk_forward.coverage",
+    "/quant/backtest/walk-forward/coverage",
+    {
+      scenario: "iid_t5",
+      sharpe: 0.15,
+      n: 120,
+      replications: 150,
+      bootstrap: true,
+      bootstrap_reps: 100,
+      seed: 3,
+    },
+  ],
+  [
     "quant.dataset_profile (upload)",
     "/quant/datasets/profile",
     {

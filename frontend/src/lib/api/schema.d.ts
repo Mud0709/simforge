@@ -9292,8 +9292,13 @@ export interface components {
       assumptions: components["schemas"]["Assumption"][];
       /** Block */
       block: number | null;
-      /** Bootstrap Reps */
-      bootstrap_reps: number | null;
+      /** Bootstrap */
+      bootstrap: boolean;
+      /**
+       * Bootstrap Reps
+       * @description As sent (used only when bootstrap is true).
+       */
+      bootstrap_reps: number;
       /** Checks */
       checks: components["schemas"]["ValidationCheck"][];
       metadata: components["schemas"]["RunMetadata"];

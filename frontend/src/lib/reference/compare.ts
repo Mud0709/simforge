@@ -358,6 +358,29 @@ export function inputFields(r: ModelResponse): Fields {
       ...r.settings,
     });
   }
+  if (isModelResponse(r, "quant.backtest.walk_forward")) {
+    // As inputs= in backend/.../routes/quant.py (_walk_forward_inputs).
+    return flatten({
+      dataset: { sha256: r.dataset.sha256, byte_size: r.dataset.byte_size },
+      options: r.options,
+      recipe: { sha256: r.recipe_sha256, steps: r.recipe_steps },
+      column: r.column.index,
+      time_column: r.time_column?.index ?? null,
+      ...r.settings,
+    });
+  }
+  if (isModelResponse(r, "quant.backtest.walk_forward.coverage")) {
+    // The request as sent, without save_experiment (BACKTEST_SHARPE_COVERAGE).
+    return flatten({
+      scenario: r.scenario,
+      sharpe: r.sharpe,
+      n: r.n,
+      replications: r.replications,
+      bootstrap: r.bootstrap,
+      bootstrap_reps: r.bootstrap_reps,
+      seed: r.seed,
+    });
+  }
   if (isModelResponse(r, "quant.series.forecast.coverage")) {
     // The request as sent, without save_experiment.
     return flatten({
@@ -836,6 +859,40 @@ export function summaryFields(r: ModelResponse): Fields {
       break_even_status: s.break_even_status,
       benchmark_total_return: r.benchmark.total_return,
       ruined: r.ruined !== null && r.ruined !== undefined,
+    };
+  }
+  if (isModelResponse(r, "quant.backtest.walk_forward")) {
+    // As summary= in backend/.../routes/quant.py (_walk_forward_summary).
+    const o = r.out_of_sample;
+    const boot = r.uncertainty.bootstrap.sharpe;
+    return {
+      source: r.dataset.source,
+      sample_id: r.dataset.sample_id,
+      rows: r.n_rows,
+      rule: r.settings.grid.kind,
+      split: r.settings.split.kind,
+      direction: r.settings.direction,
+      configurations: r.resolved.configurations,
+      folds: r.resolved.folds,
+      chosen: r.folds.map((f) => f.chosen),
+      periods: r.resolved.periods,
+      periods_per_year: r.resolved.periods_per_year,
+      block: r.resolved.block,
+      trades: o.trades,
+      total_return: o.total_return,
+      sharpe: o.sharpe,
+      benchmark_total_return: r.benchmark.total_return,
+      lo_se: r.uncertainty.lo_se,
+      bootstrap_sharpe_low: boot ? boot[0] : null,
+      bootstrap_sharpe_high: boot ? boot[1] : null,
+      ruined: r.ruined !== null && r.ruined !== undefined,
+    };
+  }
+  if (isModelResponse(r, "quant.backtest.walk_forward.coverage")) {
+    // As summary= in backend/.../routes/quant.py (BACKTEST_SHARPE_COVERAGE): hits per row.
+    return {
+      ...Object.fromEntries(r.rows.map((x) => [`${x.row}_hits`, x.hits])),
+      replications: r.replications,
     };
   }
   if (isModelResponse(r, "quant.series.forecast.coverage")) {

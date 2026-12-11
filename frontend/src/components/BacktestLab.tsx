@@ -31,9 +31,15 @@ const KINDS: [Kind, string][] = [
 ];
 
 const MODELS = ["quant.backtest.run"] as const;
+/** Reopened by the out-of-sample sections of the same page. */
+export const OOS_MODELS = [
+  "quant.backtest.walk_forward",
+  "quant.backtest.walk_forward.coverage",
+] as const;
 
-const num = (x: number | null | undefined) => (x === null || x === undefined ? "—" : formatSig(x));
-const pct = (x: number | null | undefined) =>
+export const num = (x: number | null | undefined) =>
+  x === null || x === undefined ? "—" : formatSig(x);
+export const pct = (x: number | null | undefined) =>
   x === null || x === undefined ? "—" : `${(x * 100).toFixed(2)}%`;
 
 function message(err: unknown): string {
@@ -108,7 +114,7 @@ function MetricsTable({ result }: { result: BacktestResponse }) {
         {result.resolved.periods_per_year_source === "given"
           ? "as given"
           : "suggested from the dates"}
-        ). Point estimates from one path: no interval yet.
+        ). Point estimates from one path; intervals come with the out-of-sample test below.
       </caption>
       <thead>
         <tr>
@@ -130,7 +136,7 @@ function MetricsTable({ result }: { result: BacktestResponse }) {
   );
 }
 
-function Charts({ result }: { result: BacktestResponse }) {
+export function Charts({ result }: { result: Pick<BacktestResponse, "plot"> }) {
   const p = result.plot;
   const x = p.dates ?? p.positions;
   const equity = useMemo<Data[]>(
@@ -219,36 +225,40 @@ export function BacktestLab() {
   const [resultKey, setResultKey] = useState<string | null>(null);
   const latest = useRef(0);
 
-  const reopened = useReopenedRun(MODELS, (run) => {
-    const inputs = run.inputs as {
-      strategy: BacktestRequest["strategy"];
-      direction: Direction;
-      cost_bps: number;
-      periods_per_year: number | null;
-      column: number;
-      time_column: number | null;
-    };
-    const st = inputs.strategy;
-    setKind(st.kind);
-    if (st.kind === "momentum") setA(String(st.lookback));
-    if (st.kind === "ma_crossover") {
-      setA(String(st.fast));
-      setB(String(st.slow));
-    }
-    if (st.kind === "mean_reversion") {
-      setA(String(st.window));
-      setEntry(String(st.entry));
-    }
-    setDirection(inputs.direction);
-    setCostText(String(inputs.cost_bps));
-    setQText(inputs.periods_per_year === null ? "" : String(inputs.periods_per_year));
-    return (
-      "The file and column names are not stored, only positions (price column " +
-      `${inputs.column + 1}` +
-      (inputs.time_column === null ? "" : `, date column ${inputs.time_column + 1}`) +
-      "): choose the same file and type its columns."
-    );
-  });
+  const reopened = useReopenedRun(
+    MODELS,
+    (run) => {
+      const inputs = run.inputs as {
+        strategy: BacktestRequest["strategy"];
+        direction: Direction;
+        cost_bps: number;
+        periods_per_year: number | null;
+        column: number;
+        time_column: number | null;
+      };
+      const st = inputs.strategy;
+      setKind(st.kind);
+      if (st.kind === "momentum") setA(String(st.lookback));
+      if (st.kind === "ma_crossover") {
+        setA(String(st.fast));
+        setB(String(st.slow));
+      }
+      if (st.kind === "mean_reversion") {
+        setA(String(st.window));
+        setEntry(String(st.entry));
+      }
+      setDirection(inputs.direction);
+      setCostText(String(inputs.cost_bps));
+      setQText(inputs.periods_per_year === null ? "" : String(inputs.periods_per_year));
+      return (
+        "The file and column names are not stored, only positions (price column " +
+        `${inputs.column + 1}` +
+        (inputs.time_column === null ? "" : `, date column ${inputs.time_column + 1}`) +
+        "): choose the same file and type its columns."
+      );
+    },
+    OOS_MODELS,
+  );
 
   const strategy = strategyFrom(kind, a, b, entry);
   const cost = Number(costText);

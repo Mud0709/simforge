@@ -184,6 +184,10 @@ export type ForecastCoverageRequest = Schemas["ForecastCoverageRequest"];
 export type ForecastCoverageResponse = Schemas["ForecastCoverageResponse"];
 export type BacktestRequest = Schemas["BacktestRequest"];
 export type BacktestResponse = Schemas["BacktestResponse"];
+export type WalkForwardRequest = Schemas["WalkForwardRequest"];
+export type WalkForwardResponse = Schemas["WalkForwardResponse"];
+export type SharpeCoverageRequest = Schemas["SharpeCoverageRequest"];
+export type SharpeCoverageResponse = Schemas["SharpeCoverageResponse"];
 export type Recipe = Schemas["Recipe"];
 export type RecipeStep = NonNullable<Recipe["steps"]>[number];
 export type RecipeOp = RecipeStep["op"];
@@ -511,6 +515,19 @@ export function forecastSeries(body: ForecastRequest): Promise<ForecastResponse>
 /** Roadmap 6.1: one strategy on one price series, beside buy-and-hold. */
 export function runBacktest(body: BacktestRequest): Promise<BacktestResponse> {
   return request("/quant/backtest/run", { method: "POST", body: JSON.stringify(body) });
+}
+
+/** Roadmap 6.2: settings chosen in-sample, judged out-of-sample, with Sharpe intervals. */
+export function runWalkForward(body: WalkForwardRequest): Promise<WalkForwardResponse> {
+  return request("/quant/backtest/walk-forward", { method: "POST", body: JSON.stringify(body) });
+}
+
+/** Roadmap 6.2: how often Sharpe-ratio intervals contain the true Sharpe ratio. */
+export function runSharpeCoverage(body: SharpeCoverageRequest): Promise<SharpeCoverageResponse> {
+  return request("/quant/backtest/walk-forward/coverage", {
+    method: "POST",
+    body: JSON.stringify(body),
+  });
 }
 
 /** Roadmap 5.6: how often forecast intervals catch the simulated future. */

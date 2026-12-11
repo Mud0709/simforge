@@ -17667,16 +17667,14 @@
             ],
             "title": "Block"
           },
+          "bootstrap": {
+            "title": "Bootstrap",
+            "type": "boolean"
+          },
           "bootstrap_reps": {
-            "anyOf": [
-              {
-                "type": "integer"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Bootstrap Reps"
+            "description": "As sent (used only when bootstrap is true).",
+            "title": "Bootstrap Reps",
+            "type": "integer"
           },
           "checks": {
             "items": {
@@ -17734,6 +17732,7 @@
           "sharpe",
           "n",
           "replications",
+          "bootstrap",
           "bootstrap_reps",
           "block",
           "seed",
