@@ -3923,7 +3923,8 @@ n 20-1,000, h 1-20, replications 100-20,000, level 0.8 or 0.95; work replication
 | AR(1), true parameters | the nominal level | Exact |
 | AR(1), fitted plug-in | none derived | Observed |
 
-Measured (2026-12-11, 20,000 replications, seed 101, 95 % level; exact value after the slash):
+Measured (2026-12-11, 20,000 replications, seed 101 (the tests use other seeds), 95 % level, in
+%, cut to two decimals; exact value after the slash):
 
 | n, h | naive true σ | naive σ̂ | drift σ̂ | AR(1) true | AR(1) fitted |
 |---|---|---|---|---|---|
@@ -3942,7 +3943,7 @@ The fitted AR(1) interval under-covers most with a short history and a long hori
 | Drift variance h(1 + h/(T − 1)) by simulation at T = 6 (200,000 replications, 4 SEs) | Statistical (seeded) |
 | AR coefficients, forecasts and SEs against statsmodels `AutoReg` (rel 10⁻¹⁰, SEs rescaled by √(n_eff/(n_eff − p − 1))); orders against `ar_select_order` on three seeded series | Independent implementation |
 | AR(1): ψ-sum equals σ²(1 − φ²ʰ)/(1 − φ²); ψ-weights equal the impulse response of the recursion | Closed form |
-| Ljung-Box on AR residuals against `acorr_ljungbox(model_df=p)` (rel 10⁻⁸) | Independent implementation |
+| Ljung-Box on AR residuals against `acorr_ljungbox(model_df=p)` (statistic rel 10⁻⁸, p rel 10⁻⁷) | Independent implementation |
 | Origins by hand (7 cases); MASE on y = 1, 3, 2, 4, 3, 5, 4, 6, 5, 7, 6, 8 with three origins = (5/8 + 7/11 + 9/14)/3 | Hand-derived |
 | No look-ahead: changing every value from an origin on leaves every forecast made there unchanged, for all five methods, with and without log, AR given and by AIC | Invariant |
 | Coverage: true-σ and true-parameter rows inside the 99.9 % binomial band around the nominal level; naive and drift inside the band around their exact values (n = 30, 300; 20,000 replications); the vectorised simulation formulas equal the model's methods (rel 10⁻¹²) | Statistical (seeded), cross-check |

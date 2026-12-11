@@ -1619,7 +1619,10 @@ naive method made *inside that origin's training window*:
 
   MASE = mean of |error| / Q.
 
-**MASE below 1 means better than naive on average; above 1, worse.** RMSE (root mean squared
+**MASE below 1 means the method's errors are smaller, on average, than naive's one-step errors
+inside the training window; above 1, larger.** For one step ahead that is "better than naive";
+further ahead even naive scores above 1 (below), so compare methods by their MASE on the same
+origins. RMSE (root mean squared
 error) punishes big misses more than MAE does; both are shown.
 
 **Worked example.** y = 1, 3, 2, 4, 3, 5, 4, 6, 5, 7, 6, 8, origins after 6, 8 and 10 values,
@@ -1674,7 +1677,7 @@ remove it. The fitted AR's shortfall is bigger and grows with h, because an erro
 raised to the power h in the forecast. That is why every interval on the page is labelled
 *approximate*.
 
-**Checkpoint 15.6.** At n = 300 the fitted AR(1) covered 94.3 %. Why does a longer history
+**Checkpoint 15.6.** At n = 300 and h = 5 the fitted AR(1) covered 94.3 %. Why does a longer history
 help?
 
 ### 15.7 How we know it works
@@ -1692,8 +1695,9 @@ help?
 ### Exercises (no solutions)
 1. Load **Monthly series with a season**, period 12. Which methods beat seasonal naive, by how
    much, and does the per-step MAE chart say the advantage holds at every horizon?
-2. Load **Random-walk prices** with log. Read the naive interval's half-width at steps 1, 4 and 9.
-   Do their ratios match √h?
+2. Load **Random-walk prices** without log, choose naive's bands, and read its 95 % half-width at
+   steps 1, 4 and 9 from the CSV. Do their ratios match √h? (With log the bands are exp-mapped and
+   lopsided, so take ln of the ends first.)
 3. Load **AR(1) series**. AIC's order and φ̂: how close to the true φ = 0.7 in its description?
    Set the AR order to 6 and compare the MASE. What does a too-large order cost?
 4. In the coverage section, keep n = 30 and raise h from 1 to 10 for the AR(1). Plot the fitted

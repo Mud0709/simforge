@@ -83,7 +83,7 @@ is in `CLAUDE.md`).
 - 170-175: Phase 7: Integration and visual polish ⏳
 - 176-210: Track A: IB Foundations (ADDITIVE) ⏳
 
-## `SCIENTIFIC_VALIDATION.md` (4241 lines)
+## `SCIENTIFIC_VALIDATION.md` (4242 lines)
 - 6-29: Principles
 - 30-198: `physics.projectile` v1.1.0: projectile motion with linear drag
   - 35-46: Model
@@ -325,26 +325,26 @@ is in `CLAUDE.md`).
   - 3832-3867: What is tested (`backend/tests/quant/series/`, `tests/api/test_quant_series_api.py`)
   - 3868-3873: Per-run checks
   - 3874-3877: Measured cost (2026-12-10, cloud CPU)
-- 3878-3963: `quant.series.forecast` v1.0.0: forecasting against baselines (roadmap 5.6)
+- 3878-3964: `quant.series.forecast` v1.0.0: forecasting against baselines (roadmap 5.6)
   - 3880-3912: What it computes, and what it does not
-  - 3913-3937: Coverage simulation: `quant.series.forecast.coverage` v1.0.0
-  - 3938-3951: What is tested (`backend/tests/quant/series/test_forecast*.py`, `test_evaluate.py`, `tests/api/test_quant_forecast_api.py`)
-  - 3952-3957: Per-run checks
-  - 3958-3963: Measured cost (2026-12-11, cloud CPU)
-- 3964-4022: `quant.foundations.descriptive` v1.0.0: describing data the IB way (IB Foundations Q1)
-  - 3971-3992: What it computes, and how each number is obtained
-  - 3993-4014: Proved, tested
-  - 4015-4022: Limitations
-- 4023-4116: Reproducibility and replay (run record v2, roadmap 1.4)
-  - 4052-4096: Declared tolerances (used only when the digests are unavailable or differ)
-  - 4097-4108: Tests
-  - 4109-4116: Known limitations
-- 4117-4241: Comparison and export (roadmap 1.6)
-  - 4126-4160: Recomputed series: the digest says whether they are exact
-  - 4161-4189: CSV: what is written is the number that was computed
-  - 4190-4197: JSON export
-  - 4198-4231: The comparison: differences, not verdicts
-  - 4232-4241: Limitations
+  - 3913-3938: Coverage simulation: `quant.series.forecast.coverage` v1.0.0
+  - 3939-3952: What is tested (`backend/tests/quant/series/test_forecast*.py`, `test_evaluate.py`, `tests/api/test_quant_forecast_api.py`)
+  - 3953-3958: Per-run checks
+  - 3959-3964: Measured cost (2026-12-11, cloud CPU)
+- 3965-4023: `quant.foundations.descriptive` v1.0.0: describing data the IB way (IB Foundations Q1)
+  - 3972-3993: What it computes, and how each number is obtained
+  - 3994-4015: Proved, tested
+  - 4016-4023: Limitations
+- 4024-4117: Reproducibility and replay (run record v2, roadmap 1.4)
+  - 4053-4097: Declared tolerances (used only when the digests are unavailable or differ)
+  - 4098-4109: Tests
+  - 4110-4117: Known limitations
+- 4118-4242: Comparison and export (roadmap 1.6)
+  - 4127-4161: Recomputed series: the digest says whether they are exact
+  - 4162-4190: CSV: what is written is the number that was computed
+  - 4191-4198: JSON export
+  - 4199-4232: The comparison: differences, not verdicts
+  - 4233-4242: Limitations
 
 ## `docs/ECONOMY_LEARNING_GUIDE.md` (2149 lines)
 - 17-56: How to use this guide
@@ -910,7 +910,7 @@ is in `CLAUDE.md`).
 - 456-464: Roadmap 1.1: Economy Lab, Solow growth model
 - 465-471: Phase 0: Physics foundation, integrator study and angle sweep
 
-## `docs/QUANT_LEARNING_GUIDE.md` (1740 lines)
+## `docs/QUANT_LEARNING_GUIDE.md` (1744 lines)
 - 18-49: How to use this guide
   - 29-49: Contents
 - 50-75: Part 0 — What the Quant Lab does now, and where it is going
@@ -994,16 +994,16 @@ is in `CLAUDE.md`).
   - 1472-1479: 14.7 Scaling and libraries
   - 1480-1492: 14.8 How we know it works
   - 1493-1503: Exercises (no solutions)
-- 1504-1702: Part 15 — Forecasting, and scoring forecasts honestly (roadmap 5.6)
+- 1504-1706: Part 15 — Forecasting, and scoring forecasts honestly (roadmap 5.6)
   - 1506-1536: 15.1 The simplest honest guesses
   - 1537-1579: 15.2 Why intervals widen
   - 1580-1613: 15.3 Training data and test data
-  - 1614-1645: 15.4 MASE: better than naive?
-  - 1646-1657: 15.5 Logs: the median, not the mean
-  - 1658-1679: 15.6 Plug-in intervals are too narrow
-  - 1680-1691: 15.7 How we know it works
-  - 1692-1702: Exercises (no solutions)
-- 1703-1740: Changelog
+  - 1614-1648: 15.4 MASE: better than naive?
+  - 1649-1660: 15.5 Logs: the median, not the mean
+  - 1661-1682: 15.6 Plug-in intervals are too narrow
+  - 1683-1694: 15.7 How we know it works
+  - 1695-1706: Exercises (no solutions)
+- 1707-1744: Changelog
 
 ## `docs/plans/ROADMAP_2_1_PLAN.md` (368 lines)
 - 20-34: What 2.1 builds

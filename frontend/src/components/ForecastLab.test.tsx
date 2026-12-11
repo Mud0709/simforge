@@ -7,8 +7,12 @@ import type { ForecastCoverageResponse, ForecastResponse } from "@/lib/api/clien
 import { type ChosenDataset, QuantDataProvider, useQuantData } from "@/lib/quant/dataset";
 import { ForecastLab } from "./ForecastLab";
 
+const traces: { title: string; names: string[] }[] = [];
 vi.mock("./PlotlyChart", () => ({
-  PlotlyChart: ({ title }: { title: string }) => <div role="img" aria-label={title} />,
+  PlotlyChart: ({ title, data }: { title: string; data: { name?: string }[] }) => {
+    traces.push({ title, names: data.map((d) => d.name ?? "") });
+    return <div role="img" aria-label={title} />;
+  },
 }));
 
 const DATASET: ChosenDataset = {
@@ -246,6 +250,14 @@ describe("ForecastLab", () => {
     expect(screen.getByRole("img", { name: "price and 2-step forecasts" })).toBeVisible();
     // The AR's bands are shown first when there is an AR.
     expect(screen.getByLabelText(/^Show the intervals of/)).toHaveValue("ar");
+    const chart = traces.filter((t) => t.title === "price and 2-step forecasts").at(-1)!;
+    expect(chart.names).toEqual([
+      "AR 95% interval",
+      "AR 80% interval",
+      "price",
+      "naive (mean)",
+      "AR (mean)",
+    ]);
     const table = within(screen.getByTestId("forecast-table"));
     const step1 = within(table.getByRole("row", { name: /^1/ })).getAllByRole("cell");
     expect(step1.map((c) => c.textContent)).toEqual(["8", "7.5"]);
@@ -287,11 +299,49 @@ describe("ForecastLab", () => {
     });
   });
 
-  it("runs the coverage simulation and shows exact coverage with its band", async () => {
+  it("labels log forecasts as medians", async () => {
+    const user = userEvent.setup();
+    const logged = structuredClone(RESULT);
+    logged.settings.log = true;
+    for (const f of logged.forecasts) f.point_label = "median";
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async () => respond(logged)),
+    );
+    renderWithData();
+    await screen.findByTestId("forecast-dataset");
+    await user.type(screen.getByLabelText(/^Column/), "price");
+    await user.click(screen.getByRole("button", { name: "Forecast" }));
+    expect(await screen.findByTestId("forecast-table")).toHaveTextContent("medians, from the log");
+    const chart = traces.filter((t) => t.title === "price and 2-step forecasts").at(-1)!;
+    expect(chart.names).toContain("naive (median)");
+  });
+
+  it("keeps a ticked seasonal naive untickable after the period is cleared", async () => {
+    const user = userEvent.setup();
+    renderWithData();
+    await screen.findByTestId("forecast-dataset");
+    await user.type(screen.getByLabelText(/^Column/), "price");
+    await user.type(screen.getByLabelText(/^Seasonal period/), "12");
+    await user.click(screen.getByLabelText(/^seasonal naive/));
+    await user.clear(screen.getByLabelText(/^Seasonal period/));
+    expect(screen.getByRole("alert")).toHaveTextContent("needs a period");
+    const box = screen.getByLabelText(/^seasonal naive/);
+    expect(box).toBeEnabled();
+    await user.click(box);
+    expect(box).toBeDisabled();
+    expect(screen.getByRole("button", { name: "Forecast" })).toBeEnabled();
+  });
+
+  it("runs the coverage simulation without a dataset and shows exact coverage", async () => {
     const user = userEvent.setup();
     const fetchMock = vi.fn(async () => respond(COVERAGE));
     vi.stubGlobal("fetch", fetchMock);
-    renderWithData();
+    render(
+      <QuantDataProvider>
+        <ForecastLab />
+      </QuantDataProvider>,
+    );
     await user.click(screen.getByRole("button", { name: "Run coverage simulation" }));
     const [url, init] = fetchMock.mock.calls[0] as unknown as [string, RequestInit];
     expect(url).toMatch(/\/quant\/series\/forecast\/coverage$/);

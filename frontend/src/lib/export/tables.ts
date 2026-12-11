@@ -1280,7 +1280,7 @@ export function forecastTables(r: ForecastResponse): Table[] {
   const steps = Array.from({ length: h }, (_, j) => j + 1);
   const forecastCols: Column[] = [{ name: "step", values: steps }];
   for (const f of r.forecasts) {
-    forecastCols.push({ name: `${f.method}_${f.point_label}`, values: f.point });
+    forecastCols.push({ name: `${f.method}_point_${f.point_label}`, values: f.point });
     for (const iv of f.intervals) {
       const pct = Math.round(iv.level * 100);
       forecastCols.push({ name: `${f.method}_lower_${pct}`, values: iv.lower });

@@ -53,10 +53,9 @@ function message(err: unknown): string {
 }
 
 function ForecastChart({ result, banded }: { result: ForecastResponse; banded: Method | null }) {
-  const t = result.resolved.t;
   const h = result.resolved.horizon;
-  const future = Array.from({ length: h }, (_, j) => t + j);
   const data = useMemo<Data[]>(() => {
+    const future = Array.from({ length: h }, (_, j) => result.resolved.t + j);
     const lines: Data[] = [];
     const f = result.forecasts.find((x) => x.method === banded);
     if (f) {
@@ -93,7 +92,7 @@ function ForecastChart({ result, banded }: { result: ForecastResponse; banded: M
       } as Data);
     }
     return lines;
-  }, [result, banded, future]);
+  }, [result, banded, h]);
   return (
     <PlotlyChart
       title={`${result.column.name} and ${h}-step forecasts`}
@@ -430,7 +429,7 @@ function ForecastSection() {
             <input
               type="checkbox"
               checked={chosen.includes(m)}
-              disabled={m === "seasonal_naive" && !hasPeriod}
+              disabled={m === "seasonal_naive" && !hasPeriod && !chosen.includes(m)}
               onChange={(e) => toggle(m, e.target.checked)}
             />
             {label}
@@ -509,13 +508,19 @@ function ForecastSection() {
             </select>
           </label>
           <ForecastChart result={result} banded={banded} />
-          <p className="note">
-            Shaded: the 80% (darker) and 95% intervals of the chosen method, approximate (normal
-            quantiles with an estimated σ). Each is right only if that method&apos;s own model of
-            the series is right.
-            {result.plot.k > 1 &&
-              ` The history shows every ${result.plot.k}th value plus the last ${2 * result.resolved.horizon}.`}
-          </p>
+          {banded !== null && (
+            <p className="note">
+              Shaded: the 80% (darker) and 95% intervals of the chosen method, approximate (normal
+              quantiles with an estimated σ). Each is right only if that method&apos;s own model of
+              the series is right.
+            </p>
+          )}
+          {result.plot.k > 1 && (
+            <p className="note">
+              The history shows every {result.plot.k}th value plus the last{" "}
+              {2 * result.resolved.horizon}; every statistic uses all of them.
+            </p>
+          )}
           <ForecastTable result={result} />
           {result.notes.length > 0 && (
             <ul data-testid="forecast-notes">

@@ -32,7 +32,9 @@ test("forecast a seasonal sample against the baselines", async ({ page }) => {
   await page.getByLabel(/^Series to simulate/).selectOption("ar1");
   await page.getByRole("button", { name: "Run coverage simulation" }).click();
   const coverage = page.getByTestId("forecast-coverage-table");
+  // Exact column: the nominal level; the coverage cell itself is seeded and lands nearby.
   await expect(coverage.getByRole("row", { name: /true parameters/ })).toContainText("95.0%");
+  await expect(coverage.getByRole("row", { name: /true parameters/ })).toContainText("of 5,000");
   await expect(coverage.getByRole("row", { name: /fitted/ })).toContainText("observed only");
 });
 

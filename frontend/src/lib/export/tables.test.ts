@@ -1505,7 +1505,7 @@ describe("exportTables: forecasting (roadmap 5.6)", () => {
       "ar",
     ]);
     expect(toCsv(tables[1]!).trim().split(/\r?\n/)).toEqual([
-      "step,naive_mean,naive_lower_80,naive_upper_80,naive_lower_95,naive_upper_95",
+      "step,naive_point_mean,naive_lower_80,naive_upper_80,naive_lower_95,naive_upper_95",
       "1,5,4,6,3,7",
       "2,5,3.5,6.5,2,",
     ]);
