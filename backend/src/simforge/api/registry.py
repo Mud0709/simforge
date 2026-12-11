@@ -39,7 +39,7 @@ from simforge.api.routes.physics import (
     QUADRATIC_ANGLE_SWEEP,
     QUADRATIC_DRAG,
 )
-from simforge.api.routes.quant import DATASET_PROFILE
+from simforge.api.routes.quant import DATA_CLEAN, DATA_EXPLORE, DATASET_PROFILE
 from simforge.api.runs import ModelEntry
 
 ENTRIES: tuple[ModelEntry[Any, Any, Any], ...] = (
@@ -48,6 +48,8 @@ ENTRIES: tuple[ModelEntry[Any, Any, Any], ...] = (
     ANGLE_SWEEP,
     SOLOW,
     DATASET_PROFILE,
+    DATA_CLEAN,
+    DATA_EXPLORE,
     QUADRATIC_DRAG,
     QUADRATIC_ANGLE_SWEEP,
     OSCILLATOR,

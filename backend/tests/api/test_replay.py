@@ -49,7 +49,11 @@ def test_every_model_replays_bit_identically_here(
     client: TestClient, model_id: str, url: str, body: dict[str, Any], dataset: bytes | None
 ) -> None:
     record = run_and_record(client, url, body)
-    payload = {"dataset": {"content_base64": base64.b64encode(dataset).decode()}} if dataset else {}
+    payload: dict[str, Any] = (
+        {"dataset": {"content_base64": base64.b64encode(dataset).decode()}} if dataset else {}
+    )
+    if "recipe" in body:  # recipes are not stored (5.1 plan D6): a replay supplies them again
+        payload["recipe"] = body["recipe"]
     r = client.post(replay_url(record["run_id"]), json=payload)
     assert r.status_code == 200, r.text
     replay = r.json()

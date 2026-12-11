@@ -164,6 +164,13 @@ export type ColumnType = Schemas["ColumnOverride"]["type"];
 export type Delimiter = NonNullable<ParseOptions["delimiter"]>;
 export type SampleInfo = Schemas["SampleInfo"];
 export type SampleId = SampleInfo["id"];
+export type CleanRequest = Schemas["CleanRequest"];
+export type CleanResponse = Schemas["CleanResponse"];
+export type ExploreRequest = Schemas["ExploreRequest"];
+export type ExploreResponse = Schemas["ExploreResponse"];
+export type Recipe = Schemas["Recipe"];
+export type RecipeStep = NonNullable<Recipe["steps"]>[number];
+export type RecipeOp = RecipeStep["op"];
 export type RecomputeRequest = Schemas["RecomputeRequest"];
 export type RecomputedOutputs = Schemas["RecomputedOutputs"];
 /** Any model's response: the union the recompute route returns. */
@@ -446,6 +453,15 @@ export function listSampleDatasets(): Promise<SampleInfo[]> {
 
 export function profileDataset(body: ProfileRequest): Promise<ProfileResponse> {
   return request("/quant/datasets/profile", { method: "POST", body: JSON.stringify(body) });
+}
+
+export function cleanDataset(body: CleanRequest): Promise<CleanResponse> {
+  return request("/quant/data/clean", { method: "POST", body: JSON.stringify(body) });
+}
+
+/** Roadmap 5.2: summaries, lag-1 autocorrelation, scatter subset and time plots. */
+export function exploreDataset(body: ExploreRequest): Promise<ExploreResponse> {
+  return request("/quant/data/explore", { method: "POST", body: JSON.stringify(body) });
 }
 
 /** One saved run. */

@@ -1506,5 +1506,94 @@
    "z": 1.1834753625597785,
    "z_se": 0.00354299717317671
   }
+ },
+ {
+  "environment": {
+   "cpu": "Intel(R) Xeon(R) Processor @ 2.30GHz",
+   "numpy_version": "2.5.4",
+   "platform": "linux-x86_64",
+   "scipy_version": "1.18.1"
+  },
+  "inputs": {
+   "dataset": {
+    "byte_size": 349,
+    "sha256": "a6e388e91d3d69462d01581e0db05cd095828d48cba09546a09283077ba4245a"
+   },
+   "options": {
+    "column_types": [],
+    "delimiter": "comma",
+    "missing_markers": [
+     "N/A",
+     "NA",
+     "NaN",
+     "None",
+     "null"
+    ]
+   },
+   "recipe": {
+    "sha256": "f7ad8e9e2644faafb4e3c2909d666f005de77f38d38f1d34aa4d07d564efa925",
+    "steps": 4
+   }
+  },
+  "model_id": "quant.data.clean",
+  "model_version": "1.0.0",
+  "output_digest": "f9123dc33e2817fdf0c4b8aabbd89a8061c1251bd7b7085518fefb18fcf883de",
+  "summary": {
+   "cells_changed": 0,
+   "columns": 6,
+   "duplicate_rows": 0,
+   "missing_cells": 2,
+   "rows": 6,
+   "rows_in": 10,
+   "sample_id": "messy_survey",
+   "source": "sample"
+  }
+ },
+ {
+  "environment": {
+   "cpu": "Intel(R) Xeon(R) Processor @ 2.30GHz",
+   "numpy_version": "2.5.4",
+   "platform": "linux-x86_64",
+   "scipy_version": "1.18.1"
+  },
+  "inputs": {
+   "columns": [
+    4,
+    3
+   ],
+   "dataset": {
+    "byte_size": 382,
+    "sha256": "78f4873f95afad908a219eb3e5ad133111b1b3f5c449a987033b09a6b21acd84"
+   },
+   "options": {
+    "column_types": [],
+    "delimiter": "comma",
+    "missing_markers": [
+     "N/A",
+     "NA",
+     "NaN",
+     "None",
+     "null"
+    ]
+   },
+   "recipe": {
+    "sha256": "16298fbec3ca2a0faaad4960fe2b67c7fc27cfc6e8702b9dae3d7b5333b86266",
+    "steps": 1
+   },
+   "time_column": 1
+  },
+  "model_id": "quant.data.explore",
+  "model_version": "1.0.0",
+  "output_digest": "be06e3c487e1ee4188105494adc48d06174ef3c8916b9bd212e219da8bb5a253",
+  "summary": {
+   "columns": 2,
+   "complete_rows": 12,
+   "gaps": 0,
+   "rows": 12,
+   "sample_id": "lab_measurements",
+   "shown_every_k": 1,
+   "source": "sample",
+   "time_rows_left_out": 0
+  }
  }
 ]

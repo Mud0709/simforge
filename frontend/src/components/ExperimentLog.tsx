@@ -12,10 +12,12 @@ import {
   labelExperiment,
   listExperiments,
   replayExperiment,
+  type Recipe,
 } from "@/lib/api/client";
 import openapi from "@/lib/api/openapi.json";
 import { fileToBase64 } from "@/lib/quant/upload";
 import { reopenLink } from "@/lib/runs/pages";
+import { parseRecipeJson } from "./RecipeEditor";
 
 /** Runs fetched at a time. A shorter page means there are no more. */
 export const PAGE_SIZE = 50;
@@ -89,6 +91,12 @@ export function ExperimentLog() {
   // Bumped on every lab choice, so a reply for an earlier choice is recognised and dropped.
   const labChoice = useRef(0);
   const [error, setError] = useState<string | null>(null);
+  const [recipeReplay, setRecipeReplay] = useState<{
+    runId: string;
+    text: string;
+    file: File | null;
+    error: string | null;
+  } | null>(null);
   const [saveReplays, setSaveReplays] = useState(false);
   const [replays, setReplays] = useState<Record<string, ReplayState>>({});
   const [editing, setEditing] = useState<Editing | null>(null);
@@ -106,12 +114,13 @@ export function ExperimentLog() {
     }
   }
 
-  async function replay(run: LoggedRun, file?: File) {
+  async function replay(run: LoggedRun, file?: File, recipe?: Recipe) {
     const set = (state: ReplayState) => setReplays((prev) => ({ ...prev, [run.run_id]: state }));
     set({ status: "running" });
     try {
       const body: ReplayRequest = { save_experiment: saveReplays };
       if (file) body.dataset = { content_base64: await fileToBase64(file) };
+      if (recipe) body.recipe = recipe;
       set({ status: "done", result: await replayExperiment(run.run_id, body) });
     } catch (err) {
       set({
@@ -259,7 +268,23 @@ export function ExperimentLog() {
                         >
                           Edit labels
                         </button>
-                        {r.replay_needs_file ? (
+                        {r.replay_needs_recipe ? (
+                          <button
+                            type="button"
+                            className="secondary"
+                            disabled={replays[r.run_id]?.status === "running"}
+                            onClick={() =>
+                              setRecipeReplay({
+                                runId: r.run_id,
+                                text: "",
+                                file: null,
+                                error: null,
+                              })
+                            }
+                          >
+                            Replay with recipe…
+                          </button>
+                        ) : r.replay_needs_file ? (
                           <label className="button secondary">
                             Replay with file
                             <input
@@ -286,6 +311,79 @@ export function ExperimentLog() {
                       </div>
                     </td>
                   </tr>
+                  {recipeReplay?.runId === r.run_id && (
+                    <tr className="replay-row">
+                      <td colSpan={5}>
+                        <form
+                          className="label-form"
+                          aria-label={`Recipe replay for run ${r.run_id.slice(0, 8)}`}
+                          onSubmit={(e) => {
+                            e.preventDefault();
+                            let recipe: Recipe;
+                            try {
+                              recipe = { steps: parseRecipeJson(recipeReplay.text) };
+                            } catch (err) {
+                              setRecipeReplay({
+                                ...recipeReplay,
+                                error: err instanceof Error ? err.message : "Not valid JSON.",
+                              });
+                              return;
+                            }
+                            if (r.replay_needs_file && !recipeReplay.file) {
+                              setRecipeReplay({ ...recipeReplay, error: "Choose the same file." });
+                              return;
+                            }
+                            setRecipeReplay(null);
+                            void replay(r, recipeReplay.file ?? undefined, recipe);
+                          }}
+                        >
+                          <p className="note">
+                            Recipes are not stored (they name columns and hold values from the
+                            file): paste the same recipe JSON. It is checked against the stored
+                            SHA-256 before it is used.
+                          </p>
+                          <label className="field">
+                            <span>Recipe JSON</span>
+                            <textarea
+                              rows={5}
+                              value={recipeReplay.text}
+                              onChange={(e) =>
+                                setRecipeReplay({ ...recipeReplay, text: e.target.value })
+                              }
+                            />
+                          </label>
+                          {r.replay_needs_file && (
+                            <label className="field">
+                              <span>The same file</span>
+                              <input
+                                type="file"
+                                accept=".csv,text/csv,text/plain"
+                                onChange={(e) =>
+                                  setRecipeReplay({
+                                    ...recipeReplay,
+                                    file: e.target.files?.[0] ?? null,
+                                  })
+                                }
+                              />
+                            </label>
+                          )}
+                          {recipeReplay.error && (
+                            <p className="api-error" role="alert">
+                              {recipeReplay.error}
+                            </p>
+                          )}
+                          <button type="submit">Replay</button>
+                          <button
+                            type="button"
+                            className="secondary"
+                            onClick={() => setRecipeReplay(null)}
+                          >
+                            Cancel
+                          </button>
+                        </form>
+                      </td>
+                    </tr>
+                  )}
                   {editing?.runId === r.run_id && (
                     <tr className="replay-row">
                       <td colSpan={5}>

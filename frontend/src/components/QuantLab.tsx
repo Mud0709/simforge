@@ -13,6 +13,7 @@ import {
   listSampleDatasets,
   profileDataset,
 } from "@/lib/api/client";
+import { useQuantData } from "@/lib/quant/dataset";
 import { fileSizeProblem, fileToBase64, parseMarkers } from "@/lib/quant/upload";
 import { QuantAssumptions, QuantCharts, QuantSummary, QuantValidation } from "./QuantResults";
 import { ReferenceRunPanel } from "./ReferenceRunPanel";
@@ -68,6 +69,7 @@ export function QuantLab() {
   const [resultSource, setResultSource] = useState<string | null>(null);
   const latestRequest = useRef(0);
   const referenceRun = useReferenceRun();
+  const { setDataset } = useQuantData();
 
   const reopened = useReopenedRun(["quant.dataset_profile"], (run) => {
     const inputs = run.inputs as {
@@ -164,6 +166,16 @@ export function QuantLab() {
       setResult(response);
       setResultKey(key);
       setResultSource(requestSource);
+      setDataset({
+        label:
+          sourceKind === "upload" && file ? file.name : `sample: ${sampleId.replace("_", " ")}`,
+        source:
+          sourceKind === "upload" && file
+            ? { kind: "upload", file }
+            : { kind: "sample", sample_id: sampleId },
+        options: body.options ?? {},
+        columns: response.columns.map((c) => c.name),
+      });
     } catch (err) {
       if (id !== latestRequest.current) return;
       setError(

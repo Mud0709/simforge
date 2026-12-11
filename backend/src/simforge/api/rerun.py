@@ -20,6 +20,7 @@ from simforge.api.registry import get_entry
 from simforge.api.runs import ModelEntry
 from simforge.core.schemas import StrictModel
 from simforge.persistence.experiments import ExperimentRecord
+from simforge.quant.data.recipe import RECIPE_SUPPLIED, Recipe, recipe_sha256
 
 
 class DatasetSupply(StrictModel):
@@ -55,8 +56,24 @@ def _supplied_dataset(record: ExperimentRecord, supply: DatasetSupply | None) ->
     return data
 
 
+def _supplied_recipe(record: ExperimentRecord, recipe: Recipe | None) -> dict[str, Any]:
+    """The stored inputs, plus a re-supplied recipe checked against the stored SHA-256."""
+    stored = record.inputs.get("recipe")
+    if recipe is None:
+        return record.inputs
+    if not isinstance(stored, dict):
+        raise _unprocessable(f"{record.model_id} takes no recipe; send none to rerun it.")
+    digest = recipe_sha256(recipe)
+    if digest != stored.get("sha256"):
+        raise _unprocessable(
+            "The supplied recipe is not the one this run used: its SHA-256 differs (supplied "
+            f"{digest[:12]}…, the run used {str(stored.get('sha256'))[:12]}…)."
+        )
+    return {**record.inputs, RECIPE_SUPPLIED: recipe.model_dump(mode="json")}
+
+
 def prepare_rerun(
-    record: ExperimentRecord, supply: DatasetSupply | None
+    record: ExperimentRecord, supply: DatasetSupply | None, recipe: Recipe | None = None
 ) -> tuple[ModelEntry[Any, Any, Any], StrictModel]:
     """The registry entry and the rebuilt request for ``record``, or the HTTP refusal: 422 for
     an unknown model, inputs that no longer validate or a missing or different file; 409 for
@@ -72,8 +89,9 @@ def prepare_rerun(
             "reproduction. Run the model again instead.",
         )
     dataset = _supplied_dataset(record, supply)
+    inputs = _supplied_recipe(record, recipe)
     try:
-        request = entry.rebuild(record.inputs, dataset)
+        request = entry.rebuild(inputs, dataset)
     except ValidationError as exc:
         raise _unprocessable(
             "The stored inputs are no longer valid for the current model: "

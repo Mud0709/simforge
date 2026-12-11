@@ -65,6 +65,8 @@ class ModelEntry[Req: StrictModel, Res: StrictModel, Result]:
     digest_exclude: dict[str, Any] | None = None
     #: Whether replaying a run needs a file the user must supply again (from stored inputs).
     replay_needs_file: Callable[[dict[str, Any]], bool] = lambda inputs: False
+    #: Whether replaying needs a cleaning recipe the user must supply again (roadmap 5.1).
+    replay_needs_recipe: Callable[[dict[str, Any]], bool] = lambda inputs: False
 
 
 def compute_or_explain[Req: StrictModel, Res: StrictModel, Result](
