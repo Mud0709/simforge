@@ -62,20 +62,43 @@ def test_mertens_equals_lo_at_normal_moments(sr: float, n: int) -> None:
     assert math.isclose(mertens_se(sr, 0.0, 3.0, n), lo_se(sr, n), rel_tol=4 * EPS, abs_tol=0.0)
 
 
-def test_mertens_matches_student_t_monte_carlo() -> None:
-    n, reps, chunk = 500, 100_000, 5_000
-    sigma, sr0 = 1.0, 0.1
-    mu = sr0 * sigma
-    rng = np.random.default_rng(20261211)
-    scale = sigma / math.sqrt(5.0 / 3.0)  # t5 has variance 5/3
+def _mc_sharpe_sd(draw, mu: float, sigma: float, n: int, reps: int, seed: int) -> float:
+    """SD of the per-period Sharpe estimate over reps samples of mu + sigma * Z, chunked."""
+    rng = np.random.default_rng(seed)
+    chunk = 5_000
     srs = np.empty(reps)
     for k in range(0, reps, chunk):
-        x = mu + scale * rng.standard_t(5, size=(chunk, n))
+        x = mu + sigma * draw(rng, (chunk, n))
         srs[k : k + chunk] = x.mean(axis=1) / x.std(axis=1, ddof=1)
-    mc_sd = float(srs.std(ddof=1))
-    se = mertens_se(sr0, 0.0, 9.0, n)  # t5 population moments: skew 0, kurtosis 9
+    return float(srs.std(ddof=1))
+
+
+def _std_laplace(rng: np.random.Generator, size: tuple[int, int]) -> np.ndarray:
+    return rng.laplace(0.0, 1.0 / math.sqrt(2.0), size=size)  # Laplace(b) has variance 2b^2
+
+
+def _std_chi2_5(rng: np.random.Generator, size: tuple[int, int]) -> np.ndarray:
+    return (rng.chisquare(5, size=size) - 5.0) / math.sqrt(10.0)  # mean 5, variance 10
+
+
+# Population moments: Laplace skew 0, kurtosis 6; chi-square(5) skew sqrt(8/5), kurtosis
+# 3 + 12/5. Both have every moment finite, so the finite-n gap is O(1/n). (Student-t with
+# 5 df was tried first: its 8th moment is infinite and the gap closes far more slowly,
+# observed 3.6 % at n = 500, 1.5 % at n = 2,000, 0.3 % at n = 8,000.)
+@pytest.mark.parametrize(
+    ("draw", "skew", "kurt", "seed"),
+    [(_std_laplace, 0.0, 6.0, 20261211), (_std_chi2_5, math.sqrt(8.0 / 5.0), 3.0 + 12.0 / 5.0, 5)],
+)
+def test_mertens_matches_monte_carlo_and_lo_does_not(
+    draw, skew: float, kurt: float, seed: int
+) -> None:
+    n, reps, sr0 = 500, 100_000, 0.5  # SR 0.5 makes the kurtosis and skew terms large
+    mc_sd = _mc_sharpe_sd(draw, sr0, 1.0, n, reps, seed)
     # Monte Carlo SD error is 1/sqrt(2R) relative (4 sigma) plus 3/n for the finite-n gap.
-    assert se == pytest.approx(mc_sd, rel=4.0 / math.sqrt(2 * reps) + 3.0 / n)
+    tol = 4.0 / math.sqrt(2 * reps) + 3.0 / n
+    assert mertens_se(sr0, skew, kurt, n) == pytest.approx(mc_sd, rel=tol)
+    # Power: Lo's SE (normal moments) is outside the same band, so the test tells them apart.
+    assert lo_se(sr0, n) != pytest.approx(mc_sd, rel=tol)
 
 
 # ----------------------------------------------------------------------- 3. Hand examples
@@ -350,3 +373,33 @@ def test_bootstrap_accepts_block_equal_to_n() -> None:
     r = np.array([0.01, -0.02, 0.03, 0.0, 0.015, -0.005])
     res = bootstrap(r, float(len(r)), 50, 2)
     assert res.reps == 50
+    for iv in (res.sharpe, res.mean, res.max_drawdown):
+        assert iv is not None
+        assert iv[0] <= iv[1]
+
+
+@pytest.mark.parametrize("bad", [math.inf, -math.inf, math.nan, -1.5])
+def test_bootstrap_rejects_non_finite_and_below_minus_one(bad: float) -> None:
+    r = np.array([0.01, -0.02, 0.03, 0.0, 0.015, -0.005])
+    r[2] = bad
+    with pytest.raises(ValueError, match=r".+"):
+        bootstrap(r, 2.0, 50, 2)
+
+
+def test_bootstrap_total_loss_pins_drawdown_at_one() -> None:
+    # Every resample of [-1, -1, -1, -1] loses everything at its first period: drawdown 1.
+    # (Constant returns, so no Sharpe interval; drawdown still computed per resample.)
+    r = np.array([-1.0, 0.01, -1.0, 0.02, -1.0, 0.0, -1.0, 0.03])
+    res = bootstrap(r, 1.0, 200, 3)
+    assert res.max_drawdown is not None
+    # Each resample of 8 draws from 4 total losses misses all of them with prob (1/2)^8 = 0.4 %;
+    # the 97.5 % point is therefore exactly 1.
+    assert res.max_drawdown[1] == 1.0
+
+
+def test_percentile_interval_by_hand() -> None:
+    # The interval is np.quantile's default (linear) method at 2.5 % and 97.5 %; by hand, on
+    # 41 values 0..40 those points are 0.025 * 40 = 1 and 0.975 * 40 = 39.
+    from simforge.quant.backtest.uncertainty import _interval
+
+    assert _interval(np.arange(41.0)) == (1.0, 39.0)

@@ -68,7 +68,8 @@ def normal_interval(estimate: float, se: float, z: float = Z95) -> tuple[float, 
 
 
 def default_block(n: int) -> int:
-    """ceil(n^(1/3)) in integers (a stated rule of thumb, not Politis-White)."""
+    """ceil(n^(1/3)) in integers (a stated rule of thumb, not Politis-White). For n < 64 this
+    can exceed n/4; the model layer clamps it to D7's range."""
     b = max(1, int(n ** (1.0 / 3.0)))
     while b**3 < n:
         b += 1
@@ -104,6 +105,9 @@ BoolArray = npt.NDArray[np.bool_]
 
 
 def _row_stats(x: FloatArray) -> tuple[FloatArray, FloatArray, FloatArray, BoolArray]:
+    """Per-row mean, Sharpe, max drawdown and the constant flag. The flag uses is_constant's
+    threshold (sd <= 8 eps max|x|) with numpy's two-pass SD rather than its scaled fsum; the two
+    differ only by rounding, at the threshold itself."""
     mean = x.mean(axis=1)
     sd = x.std(axis=1, ddof=1)
     constant = sd <= 8.0 * EPS * np.max(np.abs(x), axis=1)
@@ -122,7 +126,12 @@ def _interval(v: FloatArray) -> tuple[float, float]:
 
 
 def bootstrap(r: FloatArray, block: float, reps: int, seed: int) -> BootstrapResult:
+    """Percentile (np.quantile, linear) 95 % intervals over the non-constant resamples. Needs
+    finite returns >= -1 (a net return below -1 would make equity negative; 6.1's engine never
+    produces one: ruin sets the factor to 0)."""
     n = len(r)
+    if not np.all(np.isfinite(r)) or np.any(r < -1.0):
+        raise ValueError("bootstrap needs finite returns of at least -1")
     if n < 4 or reps < 1 or not 1.0 <= block <= n:
         raise ValueError(f"bootstrap needs n >= 4, reps >= 1 and 1 <= block <= n (n = {n})")
     rng = np.random.default_rng(seed)
