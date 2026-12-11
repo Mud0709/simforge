@@ -46,6 +46,11 @@ export default function DatasetProfilePage() {
           Forecast a series against simple baselines, and score the forecasts honestly
         </Link>
       </p>
+      <p className="next-step">
+        <Link href="/quant/backtest" data-testid="to-backtest">
+          Backtest a trading rule on a price series, with costs and no look-ahead
+        </Link>
+      </p>
     </>
   );
 }

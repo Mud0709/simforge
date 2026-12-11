@@ -692,6 +692,11 @@ export function ForecastLab() {
         <h2 id="forecast-coverage-heading">Do the intervals keep their promise?</h2>
         <CoverageSection />
       </section>
+      <p className="next-step">
+        <Link href="/quant/backtest" data-testid="forecast-to-backtest">
+          Turn a view about the next move into a trading rule, and backtest it
+        </Link>
+      </p>
     </>
   );
 }

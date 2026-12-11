@@ -179,6 +179,20 @@ const CASES: [string, string, Record<string, unknown>][] = [
     { scenario: "ar1", n: 33, horizon: 3, replications: 211, level: 0.8, seed: 99 },
   ],
   [
+    // Roadmap 6.1: a strategy object and the settings as sent, column positions only.
+    "quant.backtest.run",
+    "/quant/backtest/run",
+    {
+      source: { kind: "sample", sample_id: "mean_reverting_prices" },
+      column: "price",
+      time_column: "date",
+      strategy: { kind: "mean_reversion", window: 15, entry: 1.25 },
+      direction: "long_short",
+      cost_bps: 7.5,
+      periods_per_year: 250,
+    },
+  ],
+  [
     "quant.dataset_profile (upload)",
     "/quant/datasets/profile",
     {

@@ -182,6 +182,8 @@ export type ForecastRequest = Schemas["ForecastRequest"];
 export type ForecastResponse = Schemas["ForecastResponse"];
 export type ForecastCoverageRequest = Schemas["ForecastCoverageRequest"];
 export type ForecastCoverageResponse = Schemas["ForecastCoverageResponse"];
+export type BacktestRequest = Schemas["BacktestRequest"];
+export type BacktestResponse = Schemas["BacktestResponse"];
 export type Recipe = Schemas["Recipe"];
 export type RecipeStep = NonNullable<Recipe["steps"]>[number];
 export type RecipeOp = RecipeStep["op"];
@@ -504,6 +506,11 @@ export function analyseSeries(body: SeriesRequest): Promise<SeriesResponse> {
 /** Roadmap 5.6: forecasts from four baselines and an AR(p), scored by rolling origin. */
 export function forecastSeries(body: ForecastRequest): Promise<ForecastResponse> {
   return request("/quant/series/forecast", { method: "POST", body: JSON.stringify(body) });
+}
+
+/** Roadmap 6.1: one strategy on one price series, beside buy-and-hold. */
+export function runBacktest(body: BacktestRequest): Promise<BacktestResponse> {
+  return request("/quant/backtest/run", { method: "POST", body: JSON.stringify(body) });
 }
 
 /** Roadmap 5.6: how often forecast intervals catch the simulated future. */

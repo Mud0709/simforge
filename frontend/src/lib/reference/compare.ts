@@ -347,6 +347,17 @@ export function inputFields(r: ModelResponse): Fields {
       ...r.settings,
     });
   }
+  if (isModelResponse(r, "quant.backtest.run")) {
+    // As inputs= in backend/.../routes/quant.py (_backtest_inputs): positions, settings as sent.
+    return flatten({
+      dataset: { sha256: r.dataset.sha256, byte_size: r.dataset.byte_size },
+      options: r.options,
+      recipe: { sha256: r.recipe_sha256, steps: r.recipe_steps },
+      column: r.column.index,
+      time_column: r.time_column?.index ?? null,
+      ...r.settings,
+    });
+  }
   if (isModelResponse(r, "quant.series.forecast.coverage")) {
     // The request as sent, without save_experiment.
     return flatten({
@@ -805,6 +816,26 @@ export function summaryFields(r: ModelResponse): Fields {
       origins_used: s.origins_used,
       initial: s.initial,
       ar_order: r.ar?.order ?? null,
+    };
+  }
+  if (isModelResponse(r, "quant.backtest.run")) {
+    // As summary= in backend/.../routes/quant.py (_backtest_summary).
+    const s = r.strategy;
+    return {
+      source: r.dataset.source,
+      sample_id: r.dataset.sample_id,
+      rows: r.n_rows,
+      strategy: r.settings.strategy.kind,
+      direction: r.settings.direction,
+      periods: r.resolved.periods,
+      periods_per_year: r.resolved.periods_per_year,
+      trades: s.trades,
+      total_return: s.total_return,
+      sharpe: s.sharpe,
+      max_drawdown: s.max_drawdown,
+      break_even_status: s.break_even_status,
+      benchmark_total_return: r.benchmark.total_return,
+      ruined: r.ruined !== null && r.ruined !== undefined,
     };
   }
   if (isModelResponse(r, "quant.series.forecast.coverage")) {

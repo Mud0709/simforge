@@ -27,6 +27,7 @@ import type {
   SeriesResponse,
   ForecastResponse,
   ForecastCoverageResponse,
+  BacktestResponse,
   ProjectileResponse,
   QuadraticAngleSweepResponse,
   QuadraticDragResponse,
@@ -1274,6 +1275,47 @@ export function olsCoverageTables(r: OlsCoverageResponse): Table[] {
   ];
 }
 
+/** Roadmap 6.1: the metrics of the strategy and the benchmark, and the plotted curves. */
+export function backtestTables(r: BacktestResponse): Table[] {
+  const rows = [r.strategy, r.benchmark];
+  const p = r.plot;
+  return [
+    {
+      name: "metrics",
+      label: "strategy and buy-and-hold metrics",
+      columns: [
+        { name: "series", values: ["strategy", "buy_and_hold"] },
+        { name: "periods", values: rows.map((m) => m.periods) },
+        { name: "total_return", values: rows.map((m) => m.total_return) },
+        { name: "annual_return", values: rows.map((m) => m.annual_return) },
+        { name: "volatility", values: rows.map((m) => m.volatility) },
+        { name: "sharpe", values: rows.map((m) => m.sharpe) },
+        { name: "max_drawdown", values: rows.map((m) => m.max_drawdown) },
+        { name: "turnover_per_year", values: rows.map((m) => m.turnover) },
+        { name: "exposure", values: rows.map((m) => m.exposure) },
+        { name: "hit_rate", values: rows.map((m) => m.hit_rate) },
+        { name: "trades", values: rows.map((m) => m.trades) },
+        { name: "break_even_bps", values: rows.map((m) => m.break_even_bps) },
+        { name: "break_even_status", values: rows.map((m) => m.break_even_status) },
+      ],
+    },
+    {
+      name: "curves",
+      label: "plotted equity, drawdown and position",
+      columns: [
+        { name: "position_in_series", values: p.positions },
+        { name: "source_row", values: p.source_rows },
+        ...(p.dates ? [{ name: "date", values: p.dates }] : []),
+        { name: "price", values: p.price },
+        { name: "equity", values: p.equity },
+        { name: "buy_and_hold_equity", values: p.benchmark },
+        { name: "drawdown", values: p.drawdown },
+        { name: "position", values: p.position },
+      ],
+    },
+  ];
+}
+
 /** Roadmap 5.6: each method's forecasts and intervals, the accuracy table and the AR. */
 export function forecastTables(r: ForecastResponse): Table[] {
   const h = r.resolved.horizon;
@@ -1434,6 +1476,7 @@ export type ExportableResponse =
   | SeriesResponse
   | ForecastResponse
   | ForecastCoverageResponse
+  | BacktestResponse
   | DescriptiveResponse;
 
 /** The CSV tables for any model's response, chosen by its model id ([] if unknown). */
@@ -1511,6 +1554,8 @@ export function exportTables(response: ExportableResponse): Table[] {
       return forecastTables(response as ForecastResponse);
     case "quant.series.forecast.coverage":
       return forecastCoverageTables(response as ForecastCoverageResponse);
+    case "quant.backtest.run":
+      return backtestTables(response as BacktestResponse);
     case "quant.foundations.descriptive":
       return descriptiveTables(response as DescriptiveResponse);
     default:
