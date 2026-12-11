@@ -99,3 +99,54 @@ def test_worst_walk_forward_request_time(client: TestClient, case: str) -> None:
     assert r.status_code == 200, r.text
     assert all(c["passed"] is not False for c in r.json()["checks"])
     assert elapsed < WORST_SECONDS, elapsed
+
+
+OF_URL = "/api/v1/quant/backtest/overfit"
+
+# Each case sits near the null limit of quant.backtest.overfit (plan 6.3 D9 and "Review
+# changes"), where the shuffled reruns dominate: many settings on a short series (the fixed
+# cost per setting), a long series with a few momentum settings (per-period cost), and a
+# mid-length series with a 10 x 10 mean-reversion grid. Work units (the model's formula, limit
+# 400,000,000) are in the comments.
+OF_CASES = {
+    # 280 MA settings, T = 365: 110 x (365 x 61 + 280 x 11,460) = about 356M units.
+    "settings": (
+        500,
+        {"kind": "ma_crossover", "fast": list(range(2, 16)), "slow": list(range(30, 50))},
+    ),
+    # 8 settings, T = 35,003: about 332M units.
+    "long": (
+        50_000,
+        {"kind": "momentum", "lookback": list(range(2, 10))},
+    ),
+    # 100 settings, T = 3,515: about 375M units.
+    "mid": (
+        5_000,
+        {
+            "kind": "mean_reversion",
+            "window": list(range(5, 55, 5)),
+            "entry": [0.25 + 0.25 * i for i in range(10)],
+        },
+    ),
+}
+
+
+@pytest.mark.no_cover
+@pytest.mark.parametrize("case", list(OF_CASES))
+def test_worst_overfit_request_time(client: TestClient, case: str) -> None:
+    n, grid = OF_CASES[case]
+    body = {
+        "source": {"kind": "upload", "content_base64": _upload(n)},
+        "column": "v",
+        "grid": grid,
+        "direction": "long_short",
+        "periods_per_year": 252,
+        "null_reps": 100,
+    }
+    start = time.perf_counter()
+    r = client.post(OF_URL, json=body)
+    elapsed = time.perf_counter() - start
+    print(f"\nworst overfit request ({case}): {elapsed:.2f} s")
+    assert r.status_code == 200, r.text
+    assert all(c["passed"] is not False for c in r.json()["checks"])
+    assert elapsed < WORST_SECONDS, elapsed

@@ -169,6 +169,7 @@ class NullResult:
     undefined: int  # replications where every Sharpe ratio was undefined (counted as below)
     exceed: int  # #null >= observed
     p_value: float | None
+    trace: FloatArray  # every replication's value in order, NaN where undefined
 
 
 def permutation_null(
@@ -193,16 +194,13 @@ def permutation_null(
     g = p[1:] / p[:-1] - 1.0
     observed = search(rebuild(float(p[0]), g))
     rng = np.random.Generator(np.random.PCG64(seed))
-    values: list[float] = []
-    undefined = 0
-    for _ in range(reps):
+    trace = np.empty(reps, dtype=np.float64)
+    for b in range(reps):
         s = search(rebuild(float(p[0]), g[rng.permutation(len(g))]))
-        if s is None:
-            undefined += 1
-        else:
-            values.append(s)
-    arr = np.array(values, dtype=np.float64)
+        trace[b] = math.nan if s is None else s
+    arr = trace[~np.isnan(trace)]
+    undefined = reps - len(arr)
     if observed is None:
-        return NullResult(None, arr, undefined, 0, None)
+        return NullResult(None, arr, undefined, 0, None, trace)
     exceed = int(np.count_nonzero(arr >= observed))
-    return NullResult(observed, arr, undefined, exceed, (1 + exceed) / (reps + 1))
+    return NullResult(observed, arr, undefined, exceed, (1 + exceed) / (reps + 1), trace)

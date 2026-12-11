@@ -1355,6 +1355,77 @@
         "title": "BacktestSettings",
         "type": "object"
       },
+      "BestSetting": {
+        "additionalProperties": false,
+        "properties": {
+          "difference": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Out-of-sample minus in-sample (annualised).",
+            "title": "Difference"
+          },
+          "in_sample_sharpe": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "In Sample Sharpe"
+          },
+          "index": {
+            "description": "The best in-sample setting (ties to the first).",
+            "title": "Index",
+            "type": "integer"
+          },
+          "out_of_sample_rank": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Its rank out of sample (1 = best).",
+            "title": "Out Of Sample Rank"
+          },
+          "out_of_sample_sharpe": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Out Of Sample Sharpe"
+          },
+          "ranked": {
+            "description": "Settings with a defined out-of-sample Sharpe ratio.",
+            "title": "Ranked",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "index",
+          "in_sample_sharpe",
+          "out_of_sample_sharpe",
+          "difference",
+          "out_of_sample_rank",
+          "ranked"
+        ],
+        "title": "BestSetting",
+        "type": "object"
+      },
       "Block": {
         "additionalProperties": false,
         "properties": {
@@ -2719,6 +2790,172 @@
           "span_days"
         ],
         "title": "DateSummary",
+        "type": "object"
+      },
+      "DeflatedSharpe": {
+        "additionalProperties": false,
+        "properties": {
+          "benchmark": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "SR0 = sqrt(V) E[max], per period.",
+            "title": "Benchmark"
+          },
+          "benchmark_annual": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Benchmark Annual"
+          },
+          "dsr": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "PSR(SR0): asymptotic, i.i.d. returns.",
+            "title": "Dsr"
+          },
+          "expected_max": {
+            "title": "Expected Max",
+            "type": "number"
+          },
+          "expected_max_approx": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Expected Max Approx"
+          },
+          "kurtosis": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Sample kurtosis (not excess).",
+            "title": "Kurtosis"
+          },
+          "periods": {
+            "description": "n: in-sample periods of the best setting.",
+            "title": "Periods",
+            "type": "integer"
+          },
+          "psr": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "PSR(0): asymptotic, i.i.d. returns.",
+            "title": "Psr"
+          },
+          "sharpe": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Its in-sample Sharpe ratio, per period.",
+            "title": "Sharpe"
+          },
+          "skew": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Skew"
+          },
+          "trials": {
+            "title": "Trials",
+            "type": "integer"
+          },
+          "variance": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "V: variance (ddof 1) of the settings' per-period in-sample Sharpe ratios.",
+            "title": "Variance"
+          }
+        },
+        "required": [
+          "periods",
+          "sharpe",
+          "skew",
+          "kurtosis",
+          "psr",
+          "trials",
+          "variance",
+          "expected_max",
+          "expected_max_approx",
+          "benchmark",
+          "benchmark_annual",
+          "dsr"
+        ],
+        "title": "DeflatedSharpe",
+        "type": "object"
+      },
+      "Degradation": {
+        "additionalProperties": false,
+        "properties": {
+          "pairs": {
+            "title": "Pairs",
+            "type": "integer"
+          },
+          "rank_correlation": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Spearman's correlation of in- and out-of-sample Sharpe ratios over the settings with both defined (observed; no p-value: the settings are dependent).",
+            "title": "Rank Correlation"
+          }
+        },
+        "required": [
+          "rank_correlation",
+          "pairs"
+        ],
+        "title": "Degradation",
         "type": "object"
       },
       "DemandElasticity": {
@@ -10545,6 +10782,45 @@
         "title": "Nk3Summary",
         "type": "object"
       },
+      "NoiseGuide": {
+        "additionalProperties": false,
+        "properties": {
+          "expected_best_sharpe": {
+            "description": "E[max] / sqrt(train periods), annualised: the best in-sample Sharpe ratio N independent settings with true Sharpe 0 would show on average (asymptotic; an upper guide for a grid).",
+            "title": "Expected Best Sharpe",
+            "type": "number"
+          },
+          "expected_max": {
+            "description": "E[max of N standard normals], numerical quadrature.",
+            "title": "Expected Max",
+            "type": "number"
+          },
+          "expected_max_approx": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Bailey and Lopez de Prado's approximation (approximate; null at N = 1).",
+            "title": "Expected Max Approx"
+          },
+          "trials": {
+            "title": "Trials",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "trials",
+          "expected_max",
+          "expected_max_approx",
+          "expected_best_sharpe"
+        ],
+        "title": "NoiseGuide",
+        "type": "object"
+      },
       "NumericSummary": {
         "additionalProperties": false,
         "properties": {
@@ -13259,6 +13535,440 @@
         "title": "OscillatorSteadyState",
         "type": "object"
       },
+      "OverfitRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "column": {
+            "description": "The price column (every value must be above 0).",
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Column",
+            "type": "string"
+          },
+          "cost_bps": {
+            "default": 10.0,
+            "maximum": 500.0,
+            "minimum": 0.0,
+            "title": "Cost Bps",
+            "type": "number"
+          },
+          "direction": {
+            "default": "long_only",
+            "enum": [
+              "long_only",
+              "long_short"
+            ],
+            "title": "Direction",
+            "type": "string"
+          },
+          "grid": {
+            "discriminator": {
+              "mapping": {
+                "ma_crossover": "#/components/schemas/MaCrossoverGrid",
+                "mean_reversion": "#/components/schemas/MeanReversionGrid",
+                "momentum": "#/components/schemas/MomentumGrid"
+              },
+              "propertyName": "kind"
+            },
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/MaCrossoverGrid"
+              },
+              {
+                "$ref": "#/components/schemas/MomentumGrid"
+              },
+              {
+                "$ref": "#/components/schemas/MeanReversionGrid"
+              }
+            ],
+            "title": "Grid"
+          },
+          "null_reps": {
+            "default": 200,
+            "description": "Shuffles B: each reruns the whole search on the in-sample returns in a random order.",
+            "maximum": 2000.0,
+            "minimum": 100.0,
+            "title": "Null Reps",
+            "type": "integer"
+          },
+          "options": {
+            "$ref": "#/components/schemas/ParseOptions"
+          },
+          "periods_per_year": {
+            "anyOf": [
+              {
+                "maximum": 100000.0,
+                "minimum": 1.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Periods Per Year"
+          },
+          "recipe": {
+            "$ref": "#/components/schemas/Recipe"
+          },
+          "save_experiment": {
+            "default": false,
+            "description": "Opt in to logging this run. Stored: hashes, options, column positions and the settings; never names or values.",
+            "title": "Save Experiment",
+            "type": "boolean"
+          },
+          "seed": {
+            "default": 12345,
+            "description": "Shuffle seed.",
+            "maximum": 9007199254740991.0,
+            "minimum": 0.0,
+            "title": "Seed",
+            "type": "integer"
+          },
+          "source": {
+            "discriminator": {
+              "mapping": {
+                "sample": "#/components/schemas/SampleSource",
+                "upload": "#/components/schemas/UploadSource"
+              },
+              "propertyName": "kind"
+            },
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/UploadSource"
+              },
+              {
+                "$ref": "#/components/schemas/SampleSource"
+              }
+            ],
+            "title": "Source"
+          },
+          "time_column": {
+            "anyOf": [
+              {
+                "maxLength": 200,
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "A date column giving the time order; without it the file's order is used and periods_per_year must be given.",
+            "title": "Time Column"
+          },
+          "train_share": {
+            "default": 0.7,
+            "description": "Share of the periods used to rank the settings (in-sample); the rest judges them (out-of-sample).",
+            "maximum": 0.9,
+            "minimum": 0.5,
+            "title": "Train Share",
+            "type": "number"
+          }
+        },
+        "required": [
+          "source",
+          "column",
+          "grid"
+        ],
+        "title": "OverfitRequest",
+        "type": "object"
+      },
+      "OverfitResolved": {
+        "additionalProperties": false,
+        "properties": {
+          "end": {
+            "$ref": "#/components/schemas/SpanEnd",
+            "description": "The last close."
+          },
+          "n": {
+            "description": "Prices in the series.",
+            "title": "N",
+            "type": "integer"
+          },
+          "periods_per_year": {
+            "title": "Periods Per Year",
+            "type": "integer"
+          },
+          "periods_per_year_source": {
+            "enum": [
+              "given",
+              "dates"
+            ],
+            "title": "Periods Per Year Source",
+            "type": "string"
+          },
+          "span_start": {
+            "description": "S: the first period every setting can trade.",
+            "title": "Span Start",
+            "type": "integer"
+          },
+          "split": {
+            "$ref": "#/components/schemas/SpanEnd",
+            "description": "The last in-sample close."
+          },
+          "start": {
+            "$ref": "#/components/schemas/SpanEnd",
+            "description": "The close before the first in-sample period."
+          },
+          "test_periods": {
+            "title": "Test Periods",
+            "type": "integer"
+          },
+          "train_end": {
+            "description": "One past the last in-sample period (= first test period).",
+            "title": "Train End",
+            "type": "integer"
+          },
+          "train_periods": {
+            "title": "Train Periods",
+            "type": "integer"
+          },
+          "trials": {
+            "description": "N: settings tried (every setting in the grid).",
+            "title": "Trials",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "n",
+          "trials",
+          "span_start",
+          "train_end",
+          "train_periods",
+          "test_periods",
+          "periods_per_year",
+          "periods_per_year_source",
+          "start",
+          "split",
+          "end"
+        ],
+        "title": "OverfitResolved",
+        "type": "object"
+      },
+      "OverfitResponse": {
+        "additionalProperties": false,
+        "properties": {
+          "assumptions": {
+            "items": {
+              "$ref": "#/components/schemas/Assumption"
+            },
+            "title": "Assumptions",
+            "type": "array"
+          },
+          "best": {
+            "$ref": "#/components/schemas/BestSetting"
+          },
+          "checks": {
+            "items": {
+              "$ref": "#/components/schemas/ValidationCheck"
+            },
+            "title": "Checks",
+            "type": "array"
+          },
+          "column": {
+            "$ref": "#/components/schemas/SeriesColumn"
+          },
+          "configurations": {
+            "items": {
+              "discriminator": {
+                "mapping": {
+                  "buy_and_hold": "#/components/schemas/BuyAndHoldSpec",
+                  "ma_crossover": "#/components/schemas/MaCrossoverSpec",
+                  "mean_reversion": "#/components/schemas/MeanReversionSpec",
+                  "momentum": "#/components/schemas/MomentumSpec"
+                },
+                "propertyName": "kind"
+              },
+              "oneOf": [
+                {
+                  "$ref": "#/components/schemas/BuyAndHoldSpec"
+                },
+                {
+                  "$ref": "#/components/schemas/MaCrossoverSpec"
+                },
+                {
+                  "$ref": "#/components/schemas/MomentumSpec"
+                },
+                {
+                  "$ref": "#/components/schemas/MeanReversionSpec"
+                }
+              ]
+            },
+            "title": "Configurations",
+            "type": "array"
+          },
+          "dataset": {
+            "$ref": "#/components/schemas/DatasetIdentity"
+          },
+          "deflated": {
+            "$ref": "#/components/schemas/DeflatedSharpe"
+          },
+          "degradation": {
+            "$ref": "#/components/schemas/Degradation"
+          },
+          "metadata": {
+            "$ref": "#/components/schemas/RunMetadata"
+          },
+          "method_note": {
+            "title": "Method Note",
+            "type": "string"
+          },
+          "model": {
+            "$ref": "#/components/schemas/ModelInfo"
+          },
+          "n_rows": {
+            "title": "N Rows",
+            "type": "integer"
+          },
+          "noise": {
+            "$ref": "#/components/schemas/NoiseGuide"
+          },
+          "notes": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Notes",
+            "type": "array"
+          },
+          "null": {
+            "$ref": "#/components/schemas/PermutationNull"
+          },
+          "options": {
+            "$ref": "#/components/schemas/ParseOptions"
+          },
+          "recipe_sha256": {
+            "title": "Recipe Sha256",
+            "type": "string"
+          },
+          "recipe_steps": {
+            "title": "Recipe Steps",
+            "type": "integer"
+          },
+          "resolved": {
+            "$ref": "#/components/schemas/OverfitResolved"
+          },
+          "rows": {
+            "items": {
+              "$ref": "#/components/schemas/SettingRow"
+            },
+            "title": "Rows",
+            "type": "array"
+          },
+          "settings": {
+            "$ref": "#/components/schemas/OverfitSettings"
+          },
+          "time_column": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/SeriesColumn"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "model",
+          "dataset",
+          "options",
+          "recipe_sha256",
+          "recipe_steps",
+          "n_rows",
+          "column",
+          "time_column",
+          "settings",
+          "resolved",
+          "configurations",
+          "rows",
+          "best",
+          "degradation",
+          "noise",
+          "null",
+          "deflated",
+          "notes",
+          "assumptions",
+          "checks",
+          "method_note",
+          "metadata"
+        ],
+        "title": "OverfitResponse",
+        "type": "object"
+      },
+      "OverfitSettings": {
+        "additionalProperties": false,
+        "description": "The settings as sent (nulls stay null).",
+        "properties": {
+          "cost_bps": {
+            "title": "Cost Bps",
+            "type": "number"
+          },
+          "direction": {
+            "enum": [
+              "long_only",
+              "long_short"
+            ],
+            "title": "Direction",
+            "type": "string"
+          },
+          "grid": {
+            "discriminator": {
+              "mapping": {
+                "ma_crossover": "#/components/schemas/MaCrossoverGrid",
+                "mean_reversion": "#/components/schemas/MeanReversionGrid",
+                "momentum": "#/components/schemas/MomentumGrid"
+              },
+              "propertyName": "kind"
+            },
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/MaCrossoverGrid"
+              },
+              {
+                "$ref": "#/components/schemas/MomentumGrid"
+              },
+              {
+                "$ref": "#/components/schemas/MeanReversionGrid"
+              }
+            ],
+            "title": "Grid"
+          },
+          "null_reps": {
+            "title": "Null Reps",
+            "type": "integer"
+          },
+          "periods_per_year": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Periods Per Year"
+          },
+          "seed": {
+            "title": "Seed",
+            "type": "integer"
+          },
+          "train_share": {
+            "title": "Train Share",
+            "type": "number"
+          }
+        },
+        "required": [
+          "grid",
+          "train_share",
+          "direction",
+          "cost_bps",
+          "periods_per_year",
+          "null_reps",
+          "seed"
+        ],
+        "title": "OverfitSettings",
+        "type": "object"
+      },
       "PairCount": {
         "additionalProperties": false,
         "properties": {
@@ -13435,6 +14145,72 @@
           }
         },
         "title": "PendulumSHM",
+        "type": "object"
+      },
+      "PermutationNull": {
+        "additionalProperties": false,
+        "properties": {
+          "exceed": {
+            "description": "Shuffles at or above the observed value.",
+            "title": "Exceed",
+            "type": "integer"
+          },
+          "observed": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Best in-sample Sharpe ratio, annualised, on the prices rebuilt from their returns (equal to the table's best to rounding).",
+            "title": "Observed"
+          },
+          "p_value": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "(1 + exceed) / (B + 1): Monte Carlo permutation p-value, valid when the returns are exchangeable.",
+            "title": "P Value"
+          },
+          "reps": {
+            "title": "Reps",
+            "type": "integer"
+          },
+          "seed": {
+            "title": "Seed",
+            "type": "integer"
+          },
+          "undefined": {
+            "description": "Shuffles where every setting's Sharpe was undefined.",
+            "title": "Undefined",
+            "type": "integer"
+          },
+          "values": {
+            "description": "Best in-sample Sharpe ratio of each shuffle.",
+            "items": {
+              "type": "number"
+            },
+            "title": "Values",
+            "type": "array"
+          }
+        },
+        "required": [
+          "reps",
+          "seed",
+          "observed",
+          "values",
+          "undefined",
+          "exceed",
+          "p_value"
+        ],
+        "title": "PermutationNull",
         "type": "object"
       },
       "Preview": {
@@ -15014,6 +15790,9 @@
               },
               {
                 "$ref": "#/components/schemas/SharpeCoverageResponse"
+              },
+              {
+                "$ref": "#/components/schemas/OverfitResponse"
               },
               {
                 "$ref": "#/components/schemas/QuadraticDragResponse"
@@ -17578,6 +18357,72 @@
           "type"
         ],
         "title": "SetType",
+        "type": "object"
+      },
+      "SettingRow": {
+        "additionalProperties": false,
+        "properties": {
+          "in_sample_rank": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "1 = best among defined values.",
+            "title": "In Sample Rank"
+          },
+          "in_sample_sharpe": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Train periods, net of costs, annualised; null if undefined (constant returns or a ruin).",
+            "title": "In Sample Sharpe"
+          },
+          "index": {
+            "description": "Index into `configurations`.",
+            "title": "Index",
+            "type": "integer"
+          },
+          "out_of_sample_rank": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Out Of Sample Rank"
+          },
+          "out_of_sample_sharpe": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Test periods, this setting alone from flat (pays to enter), annualised.",
+            "title": "Out Of Sample Sharpe"
+          }
+        },
+        "required": [
+          "index",
+          "in_sample_sharpe",
+          "out_of_sample_sharpe",
+          "in_sample_rank",
+          "out_of_sample_rank"
+        ],
+        "title": "SettingRow",
         "type": "object"
       },
       "SharpeCoverageRequest": {
@@ -22725,6 +23570,47 @@
         "summary": "Simulate Projectile",
         "tags": [
           "physics"
+        ]
+      }
+    },
+    "/api/v1/quant/backtest/overfit": {
+      "post": {
+        "operationId": "backtest_overfit_api_v1_quant_backtest_overfit_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/OverfitRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OverfitResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Backtest Overfit",
+        "tags": [
+          "quant"
         ]
       }
     },

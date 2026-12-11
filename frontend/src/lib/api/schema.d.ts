@@ -1102,6 +1102,23 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  "/api/v1/quant/backtest/overfit": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** Backtest Overfit */
+    post: operations["backtest_overfit_api_v1_quant_backtest_overfit_post"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   "/api/v1/quant/backtest/run": {
     parameters: {
       query?: never;
@@ -1926,6 +1943,33 @@ export interface components {
         | components["schemas"]["MomentumSpec"]
         | components["schemas"]["MeanReversionSpec"];
     };
+    /** BestSetting */
+    BestSetting: {
+      /**
+       * Difference
+       * @description Out-of-sample minus in-sample (annualised).
+       */
+      difference: number | null;
+      /** In Sample Sharpe */
+      in_sample_sharpe: number | null;
+      /**
+       * Index
+       * @description The best in-sample setting (ties to the first).
+       */
+      index: number;
+      /**
+       * Out Of Sample Rank
+       * @description Its rank out of sample (1 = best).
+       */
+      out_of_sample_rank: number | null;
+      /** Out Of Sample Sharpe */
+      out_of_sample_sharpe: number | null;
+      /**
+       * Ranked
+       * @description Settings with a defined out-of-sample Sharpe ratio.
+       */
+      ranked: number;
+    };
     /** Block */
     Block: {
       /**
@@ -2571,6 +2615,64 @@ export interface components {
       span_days: number;
       /** Unique */
       unique: number;
+    };
+    /** DeflatedSharpe */
+    DeflatedSharpe: {
+      /**
+       * Benchmark
+       * @description SR0 = sqrt(V) E[max], per period.
+       */
+      benchmark: number | null;
+      /** Benchmark Annual */
+      benchmark_annual: number | null;
+      /**
+       * Dsr
+       * @description PSR(SR0): asymptotic, i.i.d. returns.
+       */
+      dsr: number | null;
+      /** Expected Max */
+      expected_max: number;
+      /** Expected Max Approx */
+      expected_max_approx: number | null;
+      /**
+       * Kurtosis
+       * @description Sample kurtosis (not excess).
+       */
+      kurtosis: number | null;
+      /**
+       * Periods
+       * @description n: in-sample periods of the best setting.
+       */
+      periods: number;
+      /**
+       * Psr
+       * @description PSR(0): asymptotic, i.i.d. returns.
+       */
+      psr: number | null;
+      /**
+       * Sharpe
+       * @description Its in-sample Sharpe ratio, per period.
+       */
+      sharpe: number | null;
+      /** Skew */
+      skew: number | null;
+      /** Trials */
+      trials: number;
+      /**
+       * Variance
+       * @description V: variance (ddof 1) of the settings' per-period in-sample Sharpe ratios.
+       */
+      variance: number | null;
+    };
+    /** Degradation */
+    Degradation: {
+      /** Pairs */
+      pairs: number;
+      /**
+       * Rank Correlation
+       * @description Spearman's correlation of in- and out-of-sample Sharpe ratios over the settings with both defined (observed; no p-value: the settings are dependent).
+       */
+      rank_correlation: number | null;
     };
     /**
      * DemandElasticity
@@ -6024,6 +6126,26 @@ export interface components {
        */
       steady_state_rate_gap: number;
     };
+    /** NoiseGuide */
+    NoiseGuide: {
+      /**
+       * Expected Best Sharpe
+       * @description E[max] / sqrt(train periods), annualised: the best in-sample Sharpe ratio N independent settings with true Sharpe 0 would show on average (asymptotic; an upper guide for a grid).
+       */
+      expected_best_sharpe: number;
+      /**
+       * Expected Max
+       * @description E[max of N standard normals], numerical quadrature.
+       */
+      expected_max: number;
+      /**
+       * Expected Max Approx
+       * @description Bailey and Lopez de Prado's approximation (approximate; null at N = 1).
+       */
+      expected_max_approx: number | null;
+      /** Trials */
+      trials: number;
+    };
     /** NumericSummary */
     NumericSummary: {
       /** Count */
@@ -7314,6 +7436,170 @@ export interface components {
        */
       phase_lag: number;
     };
+    /** OverfitRequest */
+    OverfitRequest: {
+      /**
+       * Column
+       * @description The price column (every value must be above 0).
+       */
+      column: string;
+      /**
+       * Cost Bps
+       * @default 10
+       */
+      cost_bps?: number;
+      /**
+       * Direction
+       * @default long_only
+       * @enum {string}
+       */
+      direction?: "long_only" | "long_short";
+      /** Grid */
+      grid:
+        | components["schemas"]["MaCrossoverGrid"]
+        | components["schemas"]["MomentumGrid"]
+        | components["schemas"]["MeanReversionGrid"];
+      /**
+       * Null Reps
+       * @description Shuffles B: each reruns the whole search on the in-sample returns in a random order.
+       * @default 200
+       */
+      null_reps?: number;
+      options?: components["schemas"]["ParseOptions"];
+      /** Periods Per Year */
+      periods_per_year?: number | null;
+      recipe?: components["schemas"]["Recipe"];
+      /**
+       * Save Experiment
+       * @description Opt in to logging this run. Stored: hashes, options, column positions and the settings; never names or values.
+       * @default false
+       */
+      save_experiment?: boolean;
+      /**
+       * Seed
+       * @description Shuffle seed.
+       * @default 12345
+       */
+      seed?: number;
+      /** Source */
+      source: components["schemas"]["UploadSource"] | components["schemas"]["SampleSource"];
+      /**
+       * Time Column
+       * @description A date column giving the time order; without it the file's order is used and periods_per_year must be given.
+       */
+      time_column?: string | null;
+      /**
+       * Train Share
+       * @description Share of the periods used to rank the settings (in-sample); the rest judges them (out-of-sample).
+       * @default 0.7
+       */
+      train_share?: number;
+    };
+    /** OverfitResolved */
+    OverfitResolved: {
+      /** @description The last close. */
+      end: components["schemas"]["SpanEnd"];
+      /**
+       * N
+       * @description Prices in the series.
+       */
+      n: number;
+      /** Periods Per Year */
+      periods_per_year: number;
+      /**
+       * Periods Per Year Source
+       * @enum {string}
+       */
+      periods_per_year_source: "given" | "dates";
+      /**
+       * Span Start
+       * @description S: the first period every setting can trade.
+       */
+      span_start: number;
+      /** @description The last in-sample close. */
+      split: components["schemas"]["SpanEnd"];
+      /** @description The close before the first in-sample period. */
+      start: components["schemas"]["SpanEnd"];
+      /** Test Periods */
+      test_periods: number;
+      /**
+       * Train End
+       * @description One past the last in-sample period (= first test period).
+       */
+      train_end: number;
+      /** Train Periods */
+      train_periods: number;
+      /**
+       * Trials
+       * @description N: settings tried (every setting in the grid).
+       */
+      trials: number;
+    };
+    /** OverfitResponse */
+    OverfitResponse: {
+      /** Assumptions */
+      assumptions: components["schemas"]["Assumption"][];
+      best: components["schemas"]["BestSetting"];
+      /** Checks */
+      checks: components["schemas"]["ValidationCheck"][];
+      column: components["schemas"]["SeriesColumn"];
+      /** Configurations */
+      configurations: (
+        | components["schemas"]["BuyAndHoldSpec"]
+        | components["schemas"]["MaCrossoverSpec"]
+        | components["schemas"]["MomentumSpec"]
+        | components["schemas"]["MeanReversionSpec"]
+      )[];
+      dataset: components["schemas"]["DatasetIdentity"];
+      deflated: components["schemas"]["DeflatedSharpe"];
+      degradation: components["schemas"]["Degradation"];
+      metadata: components["schemas"]["RunMetadata"];
+      /** Method Note */
+      method_note: string;
+      model: components["schemas"]["ModelInfo"];
+      /** N Rows */
+      n_rows: number;
+      noise: components["schemas"]["NoiseGuide"];
+      /** Notes */
+      notes: string[];
+      null: components["schemas"]["PermutationNull"];
+      options: components["schemas"]["ParseOptions"];
+      /** Recipe Sha256 */
+      recipe_sha256: string;
+      /** Recipe Steps */
+      recipe_steps: number;
+      resolved: components["schemas"]["OverfitResolved"];
+      /** Rows */
+      rows: components["schemas"]["SettingRow"][];
+      settings: components["schemas"]["OverfitSettings"];
+      time_column: components["schemas"]["SeriesColumn"] | null;
+    };
+    /**
+     * OverfitSettings
+     * @description The settings as sent (nulls stay null).
+     */
+    OverfitSettings: {
+      /** Cost Bps */
+      cost_bps: number;
+      /**
+       * Direction
+       * @enum {string}
+       */
+      direction: "long_only" | "long_short";
+      /** Grid */
+      grid:
+        | components["schemas"]["MaCrossoverGrid"]
+        | components["schemas"]["MomentumGrid"]
+        | components["schemas"]["MeanReversionGrid"];
+      /** Null Reps */
+      null_reps: number;
+      /** Periods Per Year */
+      periods_per_year: number | null;
+      /** Seed */
+      seed: number;
+      /** Train Share */
+      train_share: number;
+    };
     /** PairCount */
     PairCount: {
       /**
@@ -7421,6 +7707,38 @@ export interface components {
        * @default 10
        */
       theta0_deg?: number;
+    };
+    /** PermutationNull */
+    PermutationNull: {
+      /**
+       * Exceed
+       * @description Shuffles at or above the observed value.
+       */
+      exceed: number;
+      /**
+       * Observed
+       * @description Best in-sample Sharpe ratio, annualised, on the prices rebuilt from their returns (equal to the table's best to rounding).
+       */
+      observed: number | null;
+      /**
+       * P Value
+       * @description (1 + exceed) / (B + 1): Monte Carlo permutation p-value, valid when the returns are exchangeable.
+       */
+      p_value: number | null;
+      /** Reps */
+      reps: number;
+      /** Seed */
+      seed: number;
+      /**
+       * Undefined
+       * @description Shuffles where every setting's Sharpe was undefined.
+       */
+      undefined: number;
+      /**
+       * Values
+       * @description Best in-sample Sharpe ratio of each shuffle.
+       */
+      values: number[];
     };
     /** Preview */
     Preview: {
@@ -8142,6 +8460,7 @@ export interface components {
         | components["schemas"]["BacktestResponse"]
         | components["schemas"]["WalkForwardResponse"]
         | components["schemas"]["SharpeCoverageResponse"]
+        | components["schemas"]["OverfitResponse"]
         | components["schemas"]["QuadraticDragResponse"]
         | components["schemas"]["QuadraticAngleSweepResponse"]
         | components["schemas"]["OscillatorResponse"]
@@ -9237,6 +9556,31 @@ export interface components {
        * @enum {string}
        */
       type: "numeric" | "date" | "categorical";
+    };
+    /** SettingRow */
+    SettingRow: {
+      /**
+       * In Sample Rank
+       * @description 1 = best among defined values.
+       */
+      in_sample_rank: number | null;
+      /**
+       * In Sample Sharpe
+       * @description Train periods, net of costs, annualised; null if undefined (constant returns or a ruin).
+       */
+      in_sample_sharpe: number | null;
+      /**
+       * Index
+       * @description Index into `configurations`.
+       */
+      index: number;
+      /** Out Of Sample Rank */
+      out_of_sample_rank: number | null;
+      /**
+       * Out Of Sample Sharpe
+       * @description Test periods, this setting alone from flat (pays to enter), annualised.
+       */
+      out_of_sample_sharpe: number | null;
     };
     /** SharpeCoverageRequest */
     SharpeCoverageRequest: {
@@ -12287,6 +12631,39 @@ export interface operations {
         };
         content: {
           "application/json": components["schemas"]["ProjectileResponse"];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  backtest_overfit_api_v1_quant_backtest_overfit_post: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["OverfitRequest"];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["OverfitResponse"];
         };
       };
       /** @description Validation Error */

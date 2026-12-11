@@ -47,6 +47,7 @@ from simforge.api.routes.physics import (
     QUADRATIC_DRAG,
 )
 from simforge.api.routes.quant import (
+    BACKTEST_OVERFIT,
     BACKTEST_RUN,
     BACKTEST_SHARPE_COVERAGE,
     BACKTEST_WALK_FORWARD,
@@ -94,6 +95,7 @@ from simforge.physics.projectile.quadratic_schemas import (
 from simforge.physics.projectile.schemas import AngleSweepResponse, ProjectileResponse
 from simforge.quant.backtest.schemas import (
     BacktestResponse,
+    OverfitResponse,
     SharpeCoverageResponse,
     WalkForwardResponse,
 )
@@ -141,6 +143,7 @@ ModelResponse = Annotated[
     | Annotated[BacktestResponse, Tag(BACKTEST_RUN.info.id)]
     | Annotated[WalkForwardResponse, Tag(BACKTEST_WALK_FORWARD.info.id)]
     | Annotated[SharpeCoverageResponse, Tag(BACKTEST_SHARPE_COVERAGE.info.id)]
+    | Annotated[OverfitResponse, Tag(BACKTEST_OVERFIT.info.id)]
     | Annotated[QuadraticDragResponse, Tag(QUADRATIC_DRAG.info.id)]
     | Annotated[QuadraticAngleSweepResponse, Tag(QUADRATIC_ANGLE_SWEEP.info.id)]
     | Annotated[OscillatorResponse, Tag(OSCILLATOR.info.id)]
