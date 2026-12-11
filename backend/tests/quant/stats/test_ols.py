@@ -35,36 +35,41 @@ FILES = {
     "Wampler5": (5, True),
 }
 
-# Regression guard, calibrated on 2026-12-10 (measured minimum LRE minus 0.5, rounded down, and
+# Regression guard, calibrated on 2026-12-10 (measured minimum LRE minus 1.0, rounded down, and
 # never above C - 0.5 where C is the exact computation's LRE against the certified value): the
 # independent references are the certified values and the exact computation; these floors only
 # stop the accuracy from silently getting worse. (coefficients, standard errors)
+# The allowance is 1.0, not 0.5, because LAPACK's QR takes CPU-dependent code paths: on one
+# GitHub runner (2026-12-11) Wampler3-5's coefficients reached LRE 10.61, 8.61 and 6.61 against
+# 11.2, 9.2 and 7.2 on the machine that set the floors (a spread of 0.6). Floors that stay at the
+# exact-fit cap (15.5) are unchanged.
 FLOORS = {
-    "Norris": (13.6, 13.4),
-    "Pontius": (13.0, 13.3),
-    "NoInt1": (14.2, 14.7),
-    "NoInt2": (14.8, 14.3),
-    "Filip": (6.9, 7.1),
-    "Longley": (10.7, 12.1),
+    "Norris": (13.1, 12.9),
+    "Pontius": (12.5, 12.8),
+    "NoInt1": (13.7, 14.2),
+    "NoInt2": (14.3, 13.8),
+    "Filip": (6.4, 6.6),
+    "Longley": (10.2, 11.6),
     "Wampler1": (15.5, 15.5),
-    "Wampler2": (12.7, 15.5),
-    "Wampler3": (10.7, 12.6),
-    "Wampler4": (8.7, 12.6),
-    "Wampler5": (6.7, 12.6),
+    "Wampler2": (12.2, 15.5),
+    "Wampler3": (10.2, 12.1),
+    "Wampler4": (8.2, 12.1),
+    "Wampler5": (6.2, 12.1),
 }
-# Against exact least squares on the same doubles (the plan's table, QR + refinement, minus 0.5).
+# Against exact least squares on the same doubles (the plan's table, QR + refinement, minus 1.0,
+# the same cross-machine allowance).
 EXACT_FLOORS = {
-    "Norris": 15.2,
-    "Pontius": 15.0,
+    "Norris": 14.7,
+    "Pontius": 14.5,
     "NoInt1": 15.5,
     "NoInt2": 15.5,
-    "Filip": 7.1,
-    "Longley": 10.9,
+    "Filip": 6.6,
+    "Longley": 10.4,
     "Wampler1": 15.5,
     "Wampler2": 15.5,
-    "Wampler3": 10.4,
-    "Wampler4": 8.4,
-    "Wampler5": 6.4,
+    "Wampler3": 9.9,
+    "Wampler4": 7.9,
+    "Wampler5": 5.9,
 }
 
 

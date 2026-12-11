@@ -3722,7 +3722,7 @@ about causation or about x values outside the data.
 ### What is tested (`backend/tests/quant/stats/test_ols.py`, `test_ols_diagnostics.py`, `test_ols_model.py`, `tests/api/test_quant_ols_api.py`)
 | Check | Kind |
 |---|---|
-| All 11 NIST StRD linear regression files (Norris, Pontius, NoInt1-2, Filip, Longley, Wampler1-5): coefficients, SEs, s and R² against the certified values by LRE; floors set at planning time from measurement (measured − 0.5, capped by C − 0.5), a **regression guard**, labelled so | Independent reference |
+| All 11 NIST StRD linear regression files (Norris, Pontius, NoInt1-2, Filip, Longley, Wampler1-5): coefficients, SEs, s and R² against the certified values by LRE; floors set at planning time from measurement (measured − 1.0, capped by C − 0.5; the 1.0 allows for CPU-dependent LAPACK code paths, which moved Wampler3-5 by 0.6 between machines), a **regression guard**, labelled so | Independent reference |
 | The same files against exact least squares in `Fraction` arithmetic on the same doubles (the solver's own error, separated from the input's) | Independent reference |
 | The normal equations hold at the solution on every NIST file: max \|Xⱼᵀe\|/(‖Xⱼ‖‖y‖) ≤ 10·ε·κ | Identity |
 | x = 1..5, y = 2, 4, 5, 4, 5 by hand: slope 0.6, intercept 2.2, R² 0.6, s, SE(slope), HC0 and HC1 SE(slope); HC2 and HC3 with the same design's hand leverages; t p-value and interval by hand | Hand-derived |
