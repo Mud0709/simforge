@@ -151,7 +151,7 @@ function Heat({
     const annotations = grid.cells.flatMap((c) => {
       const v = c[which];
       const marks: string[] = [];
-      if (c.state === "ok" && v === null) marks.push("—");
+      if (c.state !== "invalid" && v === null) marks.push("—");
       if (c.best) marks.push("★");
       if (marks.length === 0) return [];
       return [
@@ -545,11 +545,11 @@ export function OverfitLab() {
   const [column, setColumn] = useState("");
   const [timeColumn, setTimeColumn] = useState("");
   const [kind, setKind] = useState<GridKind>("momentum");
-  const [a, setA] = useState("5, 10, 20, 40, 60");
+  const [a, setA] = useState("1, 5, 10, 20, 40, 60, 120");
   const [b, setB] = useState("50, 100, 200");
   const [entry, setEntry] = useState("1, 1.5, 2");
   const [share, setShare] = useState("0.7");
-  const [direction, setDirection] = useState<Direction>("long_short");
+  const [direction, setDirection] = useState<Direction>("long_only");
   const [costText, setCostText] = useState("10");
   const [qText, setQText] = useState("");
   const [repsText, setRepsText] = useState("200");

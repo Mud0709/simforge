@@ -310,7 +310,7 @@ bootstrap); *How sure is a Sharpe ratio?* simulates how often each interval keep
 out-of-sample periods and draws both as heatmaps on one scale: how far the in-sample best decays,
 whether the in-sample ranking survives, the best Sharpe ratio the same number of useless settings
 would show on noise, a shuffle test that reruns the whole search on the returns in random order
-(with an exact p-value for independent returns), and the probabilistic and deflated Sharpe
+(a valid test when returns are independent; its p-value is a Monte Carlo estimate), and the probabilistic and deflated Sharpe
 ratios, each labelled by how it was obtained.
 
 **IB Foundations: describing data the IB way** (`/foundations/quant/descriptive`, Track A,

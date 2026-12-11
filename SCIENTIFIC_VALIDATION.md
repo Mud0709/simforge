@@ -4125,7 +4125,7 @@ probability of backtest overfitting (CSCV), an effective-N estimate, block or si
 | Paper's approximation | (1 − γ)Φ⁻¹(1 − 1/N) + γΦ⁻¹(1 − 1/(Ne)); None at N = 1 | Approximate |
 | Best expected on noise | E[max of N]/√(T − S) × √q | Asymptotic; an upper guide (independent settings, true Sharpe 0) |
 | Shuffle null | returns g₁..g_{T−1} permuted (one PCG64 stream, one permutation per shuffle), prices rebuilt from P₀, the whole search rerun; observed = the search on the same rebuild in the original order | Monte Carlo |
-| p-value | (1 + #null ≥ observed)/(B + 1); all-undefined shuffles count below | Exact size when returns are exchangeable |
+| p-value | (1 + #null ≥ observed)/(B + 1); all-undefined shuffles count below | Monte Carlo p; the test is valid (P(p ≤ α) ≤ α) when returns are exchangeable |
 | PSR(0) | Φ(SR̂√(n − 1)/√(1 − γ₃SR̂ + (γ₄ − 1)SR̂²/4)), biased sample moments of the best's train returns; None if the bracket is 0 to rounding | Asymptotic, i.i.d. returns |
 | DSR | PSR(SR₀), SR₀ = √V·E[max of N], V = sample variance (ddof 1) of the defined in-sample Sharpe ratios, N = all settings; N = 1 gives PSR(0) | Asymptotic; conservative for correlated settings |
 
@@ -4162,7 +4162,7 @@ prices; 20 mean-reversion windows; a 10 × 10 grid; long MA windows; 50,000 pric
 not a guarantee for other machines.
 
 ### Observed, not derived
-Momentum lookbacks 1, 5, 10, 20, 40, 60, 120, long and short, 10 bps, B = 200: *Prices with
+Momentum lookbacks 1, 5, 10, 20, 40, 60, 120, long only, 10 bps, B = 200, seed 12345: *Prices with
 momentum* p ≈ 0.005, PSR(0) ≈ 0.9996, DSR ≈ 0.88; *Random-walk prices* p ≈ 0.83, DSR ≈ 0.41. The
 momentum sample gives p ≤ 0.05 for seeds 1-5 at B = 100 (a regression guard, not a reference).
 

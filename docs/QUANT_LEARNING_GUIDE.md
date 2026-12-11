@@ -2042,7 +2042,9 @@ table under the charts holds the same numbers.
 
 Three things to look for:
 - **Decay of the best.** The in-sample best's out-of-sample Sharpe ratio is usually lower. That
-  gap is not bad luck: it is the selection effect of 18.1 being removed.
+  gap is not bad luck: it is the selection effect of 18.1 being removed. On one run it can go
+  either way: on both bundled samples the best happens to do *better* out of sample, because
+  the test period is short and one draw is noisy.
 - **Does in-sample rank predict out-of-sample rank?** Spearman's rank correlation over all
   settings (Part 7's rank idea) is near +1 if good settings stay good, near 0 if the ranking was
   luck, and negative in the classic overfitting picture. It is labelled *observed*: one series
@@ -2066,7 +2068,8 @@ E[max of N], is an integral that the code evaluates numerically (to better than 
 It grows like √(2 ln N) for very large N (3.03 at N = 100, so that formula is only a rough
 guide for real grids). The page's "best expected on noise" is E[max of N] / √n, annualised: with
 7 momentum lookbacks it is about 0.87 a year on *Prices with momentum* (1,000 prices) and 1.59 on
-*Random-walk prices* (500 prices: fewer periods, bigger luck). It is an
+*Random-walk prices* (500 prices, and 365 periods a year from its daily dates: fewer periods
+mean bigger luck, and the annualisation differs). It is an
 **upper guide**: grid settings are strongly correlated (lookback 20 and 25 make similar trades),
 so the effective number of independent tries is smaller than N, and costs pull a useless
 setting's true Sharpe below 0.
@@ -2107,8 +2110,9 @@ contains the luck of trying N correlated settings: no correction for N is needed
 What a small p means, precisely: the search exploits the **order** of the returns. That order
 could be a trend, mean reversion, or just volatility clustering (calm and wild days bunching
 together), which shuffling also destroys. It does **not** mean the strategy is profitable, or
-that it beats buying and holding after costs. On *Prices with momentum* (lookbacks 1-120,
-B = 200) p ≈ 0.005; on *Random-walk prices* p ≈ 0.83.
+that it beats buying and holding after costs. On *Prices with momentum* (the page's
+defaults: lookbacks 1, 5, 10, 20, 40, 60, 120, long only, 10 bps, 200 shuffles, seed 12345)
+p ≈ 0.005; on *Random-walk prices* with the same inputs p ≈ 0.83.
 
 **Checkpoint 18.4.** Why must the shuffles use only in-sample returns?
 
@@ -2176,7 +2180,7 @@ it charges for 7 tries as if they were independent.
 ## Changelog
 - **2026-12-11 (roadmap 6.3-6.4):** Part 18 added: overfitting by search (the coin experiment),
   reading the in- and out-of-sample heatmaps and the rank correlation, E[max of N] and the best
-  Sharpe ratio expected on noise, the shuffle null and its exact p-value, PSR and DSR (and why
+  Sharpe ratio expected on noise, the shuffle null and its p-value (an exactly valid test), PSR and DSR (and why
   DSR is conservative), and what this cannot tell you. Contents now lists Part 18.
 - **2026-12-11 (roadmap 6.2):** Part 17 added: why choosing settings on the reported data
   flatters, holdout and walk-forward, the joined out-of-sample path, Lo's and Mertens' standard

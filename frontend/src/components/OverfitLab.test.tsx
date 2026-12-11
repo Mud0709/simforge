@@ -187,9 +187,9 @@ describe("OverfitLab", () => {
     expect(JSON.parse(String(init.body))).toMatchObject({
       column: "price",
       time_column: "date",
-      grid: { kind: "momentum", lookback: [5, 10, 20, 40, 60] },
+      grid: { kind: "momentum", lookback: [1, 5, 10, 20, 40, 60, 120] },
       train_share: 0.7,
-      direction: "long_short",
+      direction: "long_only",
       null_reps: 200,
       seed: 12345,
     });
@@ -239,6 +239,19 @@ describe("OverfitLab", () => {
     expect(text).toContain("invalid pair (fast ≥ slow)");
     // the invalid cell (fast 50, slow 20) is among the four cells; the table is the fallback
     expect(screen.getByTestId("overfit-settings")).toBeInTheDocument();
+  });
+
+  it("marks a setting with no Sharpe ratio at all with a dash, unlike an invalid pair", async () => {
+    const rows = MA.rows.map((r) =>
+      r.index === 1 ? { ...r, in_sample_sharpe: null, out_of_sample_sharpe: null } : r,
+    );
+    await runWith({ ...MA, rows });
+    const maps = charts.filter((c) => c.title.includes("Sharpe ratio (annualised), every setting"));
+    const notes = (maps[0]!.layout.annotations ?? []) as { x: string; y: string; text: string }[];
+    // fast 5, slow 50 has no Sharpe ratio: a dash; fast 50, slow 50 is not in the grid
+    // (an invalid pair): no mark
+    expect(notes.find((a) => a.x === "50" && a.y === "5")?.text).toContain("—");
+    expect(notes.find((a) => a.x === "50" && a.y === "50")).toBeUndefined();
   });
 
   it("says what to fix before sending", async () => {

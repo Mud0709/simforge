@@ -928,7 +928,7 @@ is in `CLAUDE.md`).
 - 456-464: Roadmap 1.1: Economy Lab, Solow growth model
 - 465-471: Phase 0: Physics foundation, integrator study and angle sweep
 
-## `docs/QUANT_LEARNING_GUIDE.md` (2225 lines)
+## `docs/QUANT_LEARNING_GUIDE.md` (2229 lines)
 - 18-52: How to use this guide
   - 29-52: Contents
 - 53-78: Part 0 — What the Quant Lab does now, and where it is going
@@ -1038,16 +1038,16 @@ is in `CLAUDE.md`).
   - 1969-1993: 17.5 Does "95 %" keep its promise? A simulation
   - 1994-2005: 17.6 How we know it works
   - 2006-2018: Exercises (no solutions)
-- 2019-2175: Part 18 — Overfitting: why the best backtest flatters, and how to deflate it (roadmap 6.3-6.4)
+- 2019-2179: Part 18 — Overfitting: why the best backtest flatters, and how to deflate it (roadmap 6.3-6.4)
   - 2021-2034: 18.1 An experiment you can do with coins
-  - 2035-2055: 18.2 Reading the dashboard on `/quant/overfitting`
-  - 2056-2076: 18.3 How good does the best look on pure noise?
-  - 2077-2114: 18.4 Shuffling: a null that accounts for every setting
-  - 2115-2140: 18.5 PSR and DSR: one probability for the best **[Beyond IB]**
-  - 2141-2148: 18.6 What this cannot tell you
-  - 2149-2162: 18.7 How we know it works
-  - 2163-2175: Exercises (no solutions)
-- 2176-2225: Changelog
+  - 2035-2057: 18.2 Reading the dashboard on `/quant/overfitting`
+  - 2058-2079: 18.3 How good does the best look on pure noise?
+  - 2080-2118: 18.4 Shuffling: a null that accounts for every setting
+  - 2119-2144: 18.5 PSR and DSR: one probability for the best **[Beyond IB]**
+  - 2145-2152: 18.6 What this cannot tell you
+  - 2153-2166: 18.7 How we know it works
+  - 2167-2179: Exercises (no solutions)
+- 2180-2229: Changelog
 
 ## `docs/plans/ROADMAP_2_1_PLAN.md` (368 lines)
 - 20-34: What 2.1 builds
