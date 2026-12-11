@@ -188,7 +188,7 @@ const PRESETS: GasPreset[] = [
   },
   {
     id: "he_ar_mixture",
-    note: "20 helium-like and 20 argon-like discs.",
+    note: "10 helium-like and 10 argon-like discs.",
     request: {
       species: [
         { count: 20, mass: M_HE },

@@ -35,10 +35,11 @@ from simforge.physics.kinetic.gas_model import (
     MODEL_INFO,
     UNITS,
     WORK_LIMIT_GAS,
+    mass_ratio_factor,
     run,
     work_cost,
 )
-from simforge.physics.kinetic.gas_schemas import PRESETS, GasRequest
+from simforge.physics.kinetic.gas_schemas import M_ARGON, PRESETS, GasRequest, _preset
 from tests.approx import rel_approx
 
 EPS = 2.0**-52
@@ -549,3 +550,30 @@ def test_a_failed_speed_test_reports_fail_with_a_finite_value(
     assert g5.passed is False
     assert math.isfinite(g5.value)
     assert g5.value > 1.0
+
+
+# --- 7. sample spacing for unequal masses (follow-up to 4.5, decided 2026-12-10) ----------------
+
+
+def test_mass_ratio_factor_by_hand() -> None:
+    # (m1 + m2)^2 / (4 m1 m2): 1 for equal masses; ratio 10 gives 121/40; order does not matter.
+    assert mass_ratio_factor([2.0, 2.0]) == 1.0
+    assert mass_ratio_factor([1.0]) == 1.0
+    assert mass_ratio_factor([1.0, 10.0]) == 121 / 40
+    assert mass_ratio_factor([10.0, 1.0]) == 121 / 40
+
+
+def test_a_small_unequal_mixture_passes_the_speed_test_with_scaled_spacing() -> None:
+    """3 + 3 discs at mass ratio 50 failed G5 with the fixed 5-collision spacing (p = 3.5e-5,
+    measured 2026-12-10, same request); spacing scaled by the mass-ratio factor passes. This is
+    evidence for the heuristic on one seed, not a proof (2 + 2 at ratio 30 still fails)."""
+    body = _preset(
+        [{"count": 3, "mass": M_ARGON / 50}, {"count": 3, "mass": M_ARGON * 0.999}],
+        0.045,
+        453_000,
+        "maxwell_boltzmann",
+        1,
+    )
+    comp = run(GasRequest.model_validate(body))
+    assert all(len(sp.speed_samples) >= 200 for sp in comp.species)
+    assert check(comp, "G5").passed is True

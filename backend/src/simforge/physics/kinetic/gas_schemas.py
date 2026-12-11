@@ -152,9 +152,9 @@ PRESETS: dict[str, dict[str, Any]] = {
     ),
     "dense_fluid": _preset([{"count": 80, "mass": M_ARGON}], 0.3, 75_000, "maxwell_boltzmann", 2),
     "he_ar_mixture": _preset(
-        [{"count": 20, "mass": M_HELIUM}, {"count": 20, "mass": M_ARGON}],
+        [{"count": 10, "mass": M_HELIUM}, {"count": 10, "mass": M_ARGON}],
         0.05,
-        150_000,
+        200_000,
         "maxwell_boltzmann",
         3,
     ),
@@ -166,7 +166,7 @@ PRESET_NOTES: dict[str, str] = {
     "so P A = N k T almost holds; the small excess is the discs' own size (B₂).",
     "dense_fluid": "80 discs at packing fraction 0.3: the pressure is about twice the ideal "
     "gas value, compared with Henderson's approximate equation of state.",
-    "he_ar_mixture": "20 helium-like and 20 argon-like discs (mass ratio 10, same radius): the "
+    "he_ar_mixture": "10 helium-like and 10 argon-like discs (mass ratio 10, same radius): the "
     "light discs move faster, but both species end with the same mean kinetic energy.",
     "same_speed": "Every disc starts with the same speed in a random direction: collisions "
     "spread the speeds into the equilibrium law.",
