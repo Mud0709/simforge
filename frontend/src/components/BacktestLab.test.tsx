@@ -33,7 +33,8 @@ type Metrics = BacktestResponse["strategy"];
 /**
  * The backend's hand example P = 10, 11, 12, 11, 10, 11, 12 with momentum L = 1, long and
  * short, c = 1 %: equity ends at 1323/2000, so the total return is -33.85 %; every gross return
- * is negative, so no cost makes it break even. (Too short for the server's 30-period minimum:
+ * is negative, so no cost makes it break even. Buy-and-hold over the same span enters at
+ * P_2 = 12 and ends at P_6 = 12, so it loses only its 1 % entry cost. (Too short for the server's 30-period minimum:
  * this response only checks what the page shows.)
  */
 const STRATEGY: Metrics = {
@@ -53,7 +54,7 @@ const STRATEGY: Metrics = {
 };
 const BENCHMARK: Metrics = {
   ...STRATEGY,
-  total_return: 0.99 * (12 / 11) - 1,
+  total_return: 0.99 * (12 / 12) - 1, // (1 - c) P_6 / P_2: entry cost only
   sharpe: 0.5,
   trades: 1,
   break_even_bps: null,
@@ -202,7 +203,7 @@ describe("BacktestLab", () => {
     const table = await screen.findByTestId("backtest-metrics");
     const total = within(table).getByRole("row", { name: /^Total return/ });
     expect(total).toHaveTextContent("-33.85%"); // 1323/2000 - 1
-    expect(total).toHaveTextContent("8.00%"); // 0.99 x 12/11 - 1
+    expect(total).toHaveTextContent("-1.00%"); // 0.99 x 12/12 - 1
     expect(within(table).getByRole("row", { name: /^Break-even/ })).toHaveTextContent(
       "loses before costs",
     );

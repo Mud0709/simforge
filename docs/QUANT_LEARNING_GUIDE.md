@@ -43,6 +43,7 @@ in Part 8, without solutions on purpose: send me your working and I'll give feed
 - [Part 13 — Regression with honest standard errors (roadmap 5.4)](#part-13--regression-with-honest-standard-errors-roadmap-54)
 - [Part 14 — Time series: memory, stationarity and seasons (roadmap 5.5)](#part-14--time-series-memory-stationarity-and-seasons-roadmap-55)
 - [Part 15 — Forecasting, and scoring forecasts honestly (roadmap 5.6)](#part-15--forecasting-and-scoring-forecasts-honestly-roadmap-56)
+- [Part 16 — Backtesting a trading rule honestly (roadmap 6.1)](#part-16--backtesting-a-trading-rule-honestly-roadmap-61)
 - [Changelog](#changelog)
 
 ---
@@ -524,7 +525,7 @@ It does **not** show the data are accurate. A file of invented numbers hashes pe
 A profile depends on more than the file: the delimiter, the markers and the overrides change
 the result. So the run's identity (`input_hash`) covers all of them:
 
-<!-- src: backend/src/simforge/api/routes/quant.py:56-62 -->
+<!-- src: backend/src/simforge/api/routes/quant.py:58-64 -->
 ```python
 def _profile_inputs(_: ProfileRequest, result: profiling.ProfileComputation) -> dict[str, Any]:
     # Identity of the computation: the file's bytes (by hash and size) and every option.
@@ -538,7 +539,7 @@ def _profile_inputs(_: ProfileRequest, result: profiling.ProfileComputation) -> 
 Settings that *mean* the same thing must give the same identity, so the options are made
 canonical first: markers trimmed, de-duplicated and sorted; overrides sorted by column.
 
-<!-- src: backend/src/simforge/quant/profiling/schemas.py:62-73 -->
+<!-- src: backend/src/simforge/quant/profiling/schemas.py:64-75 -->
 ```python
     @field_validator("missing_markers")
     @classmethod
@@ -1704,7 +1705,172 @@ help?
    coverage against h by hand. Explain the shape in two sentences.
 
 
+## Part 16 — Backtesting a trading rule honestly (roadmap 6.1)
+
+### 16.1 A backtest replays decisions in time order
+A **backtest** asks: "if I had followed this rule in the past, what would have happened?" The
+page `/quant/backtest` takes one price series and one rule, and walks through the days in order.
+On each day the rule may look at prices **up to and including that day's close**, and nothing
+after. Then it decides to be long (+1, own the asset), flat (0) or short (−1, gain when the price
+falls).
+
+The easiest way to fool yourself is to let the rule peek. A *centred* moving average (the
+average of the 5 days around today, 2 of them in the future) looks smooth and clever in a
+backtest and cannot be computed on the day. This kind of mistake is called **look-ahead**. Real
+research code leaks like this in one line: a z-score over the whole sample, or a parameter
+chosen on all the data.
+
+SimForge guards against it in two ways:
+- **By construction.** Every window statistic is computed one window at a time from that
+  window's own prices, so a signal on day t cannot depend on day t + 1.
+- **By a test that can fail.** Cut the price series after day t and rerun the rule. If the
+  signals up to t change, the rule looked ahead. The tests do this for **every** t on random
+  and sample series and demand bit-for-bit equality. A deliberately leaky rule (the centred
+  average) is kept in the tests, and the check must catch it, which shows the check has teeth.
+  Every run on the page repeats it at 5 cut points (the *no_look_ahead* check).
+
+**Checkpoint 16.1.** A rule goes long when today's price is below the average of the *whole*
+series. Explain in one sentence why this leaks, and which cut of the series would expose it.
+
+### 16.2 When the trade happens
+Deciding at a close and trading at that same close assumes you can act on a price the instant
+you see it. SimForge is more careful: **a decision at the close of day t is traded at the close
+of day t + 1**, so it first earns the return from t + 1 to t + 2. In symbols, with sₜ the signal
+and wₜ the position held after the trade at the close of t:
+
+  wₜ = sₜ₋₁,  and the position over (t − 1, t] is wₜ₋₁, earning rₜ = Pₜ/Pₜ₋₁ − 1.
+
+<!-- src: backend/src/simforge/quant/backtest/engine.py:138-142 -->
+```python
+def positions(s: SignalArray) -> SignalArray:
+    """w_0..w_{n-1}: w_0 = 0, w_t = s_{t-1}."""
+    w = np.zeros(len(s), dtype=np.int8)
+    w[1:] = s[:-1]
+    return w
+```
+
+**Worked example (by hand).** P = 10, 11, 12, 11, 10, 11, 12 (days 0-6). Rule: momentum with
+L = 1 (long if the price rose since yesterday, short if it fell), long and short, cost 1 %.
+
+| Day t | 0 | 1 | 2 | 3 | 4 | 5 | 6 |
+|---|---|---|---|---|---|---|---|
+| Pₜ | 10 | 11 | 12 | 11 | 10 | 11 | 12 |
+| signal sₜ | 0 (undefined) | +1 | +1 | −1 | −1 | +1 | +1 |
+| position wₜ = sₜ₋₁ | 0 | 0 | +1 | +1 | −1 | −1 | +1 |
+
+The first signal is defined at f = 1, so the first period a position can earn is t = f + 2 = 3;
+the **span** is t = 3 to 6 (m = 4 periods). Each period's gross return is gₜ = wₜ₋₁ rₜ:
+−1/12, −1/11, −1/10 (short while the price rose 10 %), −1/11. Every one is a loss. The rule
+keeps arriving one day late on a zig-zag. Section 16.3 adds the costs; equity ends at
+**1323/2000 = 0.6615**, a 33.85 % loss. The same signals traded at the close they saw would have
+ended at about 0.943: the delay alone moves the result by more than a quarter of the starting
+money. A test pins both numbers, so a change to the timing cannot pass unnoticed.
+
+**Checkpoint 16.2.** On P = 10, 12, 14, 16, 18 with momentum L = 1, long only, at which close is
+the first trade, and which period first earns?
+
+### 16.3 Costs, turnover and the break-even cost
+Every trade costs something: commission plus about half the gap between the buying and the
+selling price (half the **bid-ask spread**). SimForge charges c per unit traded, in basis points
+(1 bp = 0.01 %), paid from equity when the trade happens. Going from long to short trades 2
+units. With τₜ = |wₜ₋₁ − wₜ₋₂| the units traded at the close before period t:
+
+  1 + Rₜ = (1 − c·τₜ)(1 + gₜ),  equity Eₜ = Eₜ₋₁ (1 + Rₜ), E = 1 at the start of the span.
+
+In the example, τ = 1, 0, 2, 0, so the factors are 0.99 × 11/12, 10/11, 0.98 × 9/10 and 10/11,
+whose product is 1323/2000.
+
+**The break-even cost.** Expand the formula: Rₜ = gₜ − c·τₜ(1 + gₜ). The average net return is
+zero exactly when
+
+  c* = Σ gₜ / Σ τₜ(1 + gₜ).
+
+At c*, the mean return and so the **Sharpe ratio** are exactly zero: c* is the largest cost the
+rule survives. The page shows it in bps, or says "no trades", "loses before costs" (Σg ≤ 0, as
+in the example) or "above 500 bps" (beyond the model's range).
+
+*Second example.* P = 100, 101, 102, 103, 102, 103, 104, 105, momentum L = 1, long only. The
+positions over the span are long, long, long, flat, long, so g = 1/102, −1/103, 1/102, 0, 1/104
+and τ = 1, 0, 0, 1, 1. Then c* = 10661/1649545 ≈ 0.00646, **64.6 bps**. The test checks this in
+exact fractions and that the mean net return at c* is zero.
+
+A rule that trades every day can have a real edge and still lose it all to costs: compare the
+break-even cost with what trading really costs you.
+
+**Checkpoint 16.3.** Why does a long-to-short switch count as 2 units, and what happens to c*
+if a rule trades twice as often with the same gross returns?
+
+### 16.4 Reading the metrics
+Every number is for the span, for both the rule and **buy-and-hold over the same days** (long
+from the same close, paying the same entry cost, so its equity is exactly (1 − c)·P_end/P_start).
+A rule is only interesting if it beats doing nothing clever.
+
+| Metric | Meaning | Watch out |
+|---|---|---|
+| Total return | E_end − 1 | one path, one number |
+| Annual return | E_end^(q/m) − 1, geometric | q periods per year: 252 trading days, 52 weeks, 12 months |
+| Volatility | SD of the period returns × √q | |
+| Sharpe ratio | mean / SD × √q, risk-free rate 0 | √q assumes uncorrelated returns (Lo 2002) |
+| Largest drawdown | the biggest fall from a running peak | starts from E = 1, so an early loss counts |
+| Exposure, hit rate | share of periods holding, share of those that gained | |
+
+Periods per year are suggested from the dates: about one day apart with at least 95 % weekdays
+gives 252, other daily data 365, otherwise 365.25 divided by the median gap in days (so hourly
+data give 8,766).
+
+**Ruin.** A short loses everything if the price doubles in one period (1 + gₜ ≤ 0). Then equity
+is 0 from that day, the metrics stop there and the page says so. A long-only rule cannot be
+ruined, because a price cannot fall below 0.
+
+### 16.5 Numerical care **[Beyond IB]**
+- **Bit-exact windows.** A moving average computed as a difference of running sums is fast but
+  inexact: on a constant series of 123.456 the fast and slow averages differed in the last bits
+  and created false crossings. Each window is therefore summed on its own (in blocks of 4,096
+  windows, so memory stays small at 50,000 rows), which also makes the truncation test exact.
+- **A tie band.** Two averages of the same constant prices can still differ by rounding. The
+  crossover counts as a tie (signal 0) when |fast − slow| ≤ 4 × slow × ε × the largest price in
+  the window, where ε = 2⁻⁵² ≈ 2.2 × 10⁻¹⁶. The tests measured the real worst case at about 17
+  times smaller.
+- **Exact rescaling.** Prices are multiplied by a power of two before any window statistic, so
+  10⁻¹⁷⁰ or 10²⁰⁰ cannot underflow or overflow, and signals are unchanged.
+- **Error bounds that fit the arithmetic.** A long period's factor is the ratio Pₜ/Pₜ₋₁ itself
+  (one rounding). The benchmark is checked against its closed form within (4m + 3)ε. The float
+  check of c* bounds the mean by 4ε(1 + |g|), not by ε|R|, because Rₜ = (1 + Rₜ) − 1 cancels.
+
+### 16.6 What one backtest cannot tell you
+A backtest is one path through history. Its Sharpe ratio is an estimate with a standard error
+of roughly √((1 + SR²/2)/n) for independent returns, so a few hundred days can make a lucky rule
+look skilled. And if you try many rules and settings and keep the best, the best looks better
+than it is. Roadmap 6.2 adds out-of-sample testing and intervals; 6.3 makes the overfitting
+visible.
+
+### 16.7 How we know it works
+| Claim | How it was checked | Label |
+|---|---|---|
+| Positions, costs, equity | The 7-price example in fractions; delay and no delay differ | Tested (by hand) |
+| Break-even cost | The 8-price example in fractions; mean net return 0 at c* in floats | Tested (by hand) |
+| No look-ahead | Every cut of 3 random and the sample series, bit-exact; a leaky rule fails | Tested (invariant) |
+| Benchmark | (1 − c)P_end/P_start within (4m + 3)ε, also on every run | Tested; checked per run |
+| Drawdown | Against the O(m²) definition, exact | Tested (brute force) |
+| Extreme and constant prices | 10⁻¹⁷⁰, 10²⁰⁰, 1.7 × 10³⁰⁸ constant: same signals, no false trades | Tested |
+| Samples' planted edges | AR coefficients 0.15 and 0.97 recovered within 4 standard errors | Tested (fixed files) |
+
+### Exercises (no solutions)
+1. Load **Prices with momentum**. Run momentum with L = 1, 5 and 20, long only, at 10 bps. Which
+   L has the best Sharpe, and is it above buy-and-hold's? Note the break-even cost of each.
+2. Load **Mean-reverting prices**. Run mean reversion (window 20, k = 1.5) long and short, then
+   momentum L = 20. Explain from the sample's description why one wins.
+3. Load **Random-walk prices**. Try several rules. Its log returns are independent, so no rule
+   has a timing edge. What do the results tell you about trusting one good-looking backtest?
+4. Raise the cost on your best rule from Exercise 1 until the Sharpe ratio reaches zero. Does
+   that match the break-even cost the page printed?
+
+
 ## Changelog
+- **2026-12-11 (roadmap 6.1):** Part 16 added: a backtest as decisions replayed in time order,
+  look-ahead and the truncation test, the one-bar delay worked by hand, costs and the break-even
+  cost, the metrics beside buy-and-hold, ruin, numerical care, and what one backtest cannot
+  tell you. Contents now lists Part 16.
 - **2026-12-11 (roadmap 5.6):** Part 15 added: the four baselines and the AR(p), why intervals
   widen (σ√h, drift's extra term, a stationary AR levelling off, ψ-weights), training versus test
   data and rolling-origin evaluation, MASE against naive, the median after exp, and why plug-in

@@ -57,7 +57,7 @@ clear purpose).
 | Exploration | ✅ summary statistics, histograms, category counts, scatter matrix, time plots (5.2) |
 | Statistics | Core: correlation with confidence intervals; OLS with robust standard errors, residual diagnostics (pandas for data handling, statsmodels where established implementations fit, checked against NIST certified values) |
 | Time series | Core: returns, rolling volatility, decomposition, autocorrelation, stationarity tests, forecasts with prediction intervals always compared with naive baselines |
-| Backtesting | Core: walk-forward engine that cannot look ahead, transaction costs, in- and out-of-sample splits, metrics with uncertainty |
+| Backtesting | ✅ an engine that cannot look ahead, transaction costs (6.1) · Core: walk-forward parameter choice, in- and out-of-sample splits, metrics with uncertainty |
 | Overfitting | Core: parameter heatmaps, out-of-sample degradation, number of configurations tried, random/permutation nulls · Ext: deflated Sharpe ratio |
 
 ### Shared studio capabilities (built once)
@@ -166,12 +166,12 @@ confidence-interval coverage simulations), time series and forecasting against b
 ## Phase 6: Quant Research Lab, backtesting and overfitting 🔜
 Walk-forward engine with a no-look-ahead guarantee test, costs, out-of-sample validation,
 overfitting dashboard.
-(phase plan: `docs/plans/ROADMAP_6_PHASE_PLAN.md`)
+(phase plan: `docs/plans/ROADMAP_6_PHASE_PLAN.md`; 6.1 plan: `docs/plans/ROADMAP_6_1_PLAN.md`)
 
 | Step | Outcome | Status |
 |---|---|---|
-| 6.1 | **Backtest engine**: a fixed strategy menu on one price series, a one-bar execution delay, proportional costs, equity and drawdown, point metrics, break-even cost, a bit-exact truncation (no-look-ahead) test; `quant.backtest.run`, `/quant/backtest` | 🔜 |
-| 6.2 | **Out-of-sample validation**: holdout and walk-forward parameter choice, Sharpe intervals (asymptotic and stationary bootstrap) with a coverage simulation; `quant.backtest.walk_forward` | ⏳ |
+| 6.1 | **Backtest engine**: a fixed strategy menu on one price series, a one-bar execution delay, proportional costs, equity and drawdown, point metrics, break-even cost, a bit-exact truncation (no-look-ahead) test; `quant.backtest.run`, `/quant/backtest` | ✅ |
+| 6.2 | **Out-of-sample validation**: holdout and walk-forward parameter choice, Sharpe intervals (asymptotic and stationary bootstrap) with a coverage simulation; `quant.backtest.walk_forward` | 🔜 |
 | 6.3 | **Overfitting dashboard**: in- and out-of-sample heatmaps, configurations tried, degradation, a permutation null of the best Sharpe; `quant.backtest.overfit`, `/quant/overfitting` | ⏳ |
 | 6.4 | **Deflated Sharpe ratio** (extension, if chosen) | ⏳ |
 

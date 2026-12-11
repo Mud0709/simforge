@@ -3962,6 +3962,57 @@ only; limit 150,000,000. About 14-18 ns per unit at T = 50,000. The costliest ac
 (50,000 values: 200 origins with AR(1); 70 origins with AIC; AR(24), log, h = 100, period 1,000,
 80 origins) took 2.3-2.8 s (target 4 s). Observed, not a guarantee for other machines.
 
+## `quant.backtest.run` v1.0.0: the backtest engine (roadmap 6.1)
+
+### What it computes, and what it does not
+One price column of the 5.1 cleaned table, read by 5.5's loader (date order; gaps refused, never
+bridged; every price > 0), one rule from a fixed menu, and buy-and-hold over the same span. It
+fits nothing and chooses no parameter: the rule's settings are given. It models no market
+impact, borrowing fee, cash interest or financing; the risk-free rate is 0. Every metric is a
+point estimate from one path (intervals: 6.2).
+
+| Quantity | Definition | Label |
+|---|---|---|
+| Signals | buy-and-hold +1; MA crossover sign(MA_fast − MA_slow) with a tie band 4·slow·ε·max(P in the slow window); momentum sign(Pₜ − Pₜ₋L) by exact comparison; mean reversion −1 if z ≥ k, +1 if z ≤ −k, z over the window ending at t (SD with n − 1; SD ≤ 8ε·max gives 0); long only maps −1 to 0 | Stated rules |
+| Window statistics | each window reduced on its own (blocks of 4,096), on P × 2^k (exact rescaling) | Bit-exact under truncation (tested) |
+| Positions | w₀ = 0, wₜ = sₜ₋₁: decided at close t, traded at close t + 1 | Stated rule |
+| Span | t = f + 2 .. n − 1, m = n − f − 2 ≥ 30 periods; E = 1 at the close of f + 1 | Stated rule |
+| Equity | 1 + Rₜ = (1 − c·τₜ)(1 + gₜ), gₜ = wₜ₋₁(Pₜ/Pₜ₋₁ − 1), τₜ = \|wₜ₋₁ − wₜ₋₂\|; a long factor is the ratio itself | Exact up to rounding |
+| Benchmark | buy-and-hold from the close of f + 1: (1 − c)P_{n−1}/P_{f+1} | Closed form |
+| Metrics | total E − 1; annual E^{q/m} − 1; volatility SD(R)·√q; Sharpe mean/SD·√q (null if SD = 0); drawdown max(1 − E/running peak) from E = 1; turnover Στ·q/m; exposure; hit rate | Point estimates; √q assumes uncorrelated returns (Lo 2002) |
+| Break-even cost | c* = Σg/Στ(1 + g), so mean(R) = 0 exactly at c*; statuses no trades, loses before costs, above 500 bps, ruined | Exact identity |
+| Periods per year | given, or from the median date gap: 0.5-1.5 days gives 252 if ≥ 95 % weekdays else 365; otherwise round(365.25/median days) | Stated rule (heuristic) |
+| Ruin | 1 + gₜ ≤ 0 (a short through a doubling): equity 0 from t, metrics stop at t | Stated rule |
+
+Refused (422): a price ≤ 0 (count and first row), fewer than 30 evaluable periods, no periods per
+year without a date column, fast ≥ slow, any bound of the schema (windows 1-1,000, k 0.25-5,
+costs 0-500 bps, strict numbers), and prices whose ratios or compounded equity overflow.
+
+### What is tested (`backend/tests/quant/backtest/test_engine.py`, `tests/api/test_quant_backtest_api.py`, `tests/api/test_backtest_limits.py`, `tests/quant/test_samples.py`)
+| Check | Kind |
+|---|---|
+| P = 10, 11, 12, 11, 10, 11, 12, momentum L = 1, long and short, c = 1 %: positions, τ, gross, net and equity 1323/2000 in fractions; trading at the close seen gives 64827/68750 instead | Hand-derived |
+| P = 100 … 105 (8 prices), momentum L = 1, long only: c* = 10661/1649545 in fractions, mean(R) = 0 exactly at c*; in floats \|mean(R)\| ≤ 4ε·max(1 + \|g\|) | Hand-derived, rounding bound |
+| Benchmark against (1 − c)P_end/P_start within γ(4m + 3) (3 seeds × 4 values of f × 3 costs) | Closed form |
+| Truncation: for every t, signals on P[:t + 1] equal the full run's prefix, bit-exact, on 3 random series and the price samples, every rule and direction; a centred moving average fails | Invariant (with a power check) |
+| Constant prices (123.456, 0.1, 1/3, 1.7 × 10³⁰⁸): at most one trade; series scaled by 2⁶⁶⁴ and 2⁻⁵⁶⁵: identical signals and returns | Stated rules |
+| Drawdown against the O(m²) definition (exact); momentum on 1/P is the negation (where 1/P keeps the order); q = 1 equals per period, Sharpe × √q | Brute force, invariants |
+| Ruin: a short through an exact doubling ends at the right period with equity 0; long only never ruins | Hand-derived |
+| Every 422 above; periods per year 252, 365, 52, 12 and 8,766 (hourly); a saved run holds positions and settings as sent, never names or values; replay identical; per-run checks pass for 3 samples × 4 rules × 2 directions | Contract, data handling |
+| Samples: business days; AR coefficients 0.15 (momentum log returns) and 0.97 (mean-reverting log price) recovered within 4 standard errors | Fixed files |
+
+### Per-run checks
+`no_look_ahead` (5 cuts spread over the span, bit-exact, exact identity), `cost_identity`
+(1 + R = (1 − cτ)(1 + g) per period within 4ε(1 + |g|): a consistency check of the bookkeeping,
+not independent evidence), `benchmark_closed_form` (relative error ≤ γ(4m + 3)).
+
+### Measured cost (2026-12-11, cloud CPU)
+Work units n × (largest window + 1) × 6, limit 300,300,000 = the largest request the schema and
+data limits allow (50,000 prices, window 1,000), so the limit documents the worst case rather
+than refusing. That request (mean reversion, long and short) took 1.5 s including the upload
+(target 4 s); window statistics in blocks keep memory near 32 MB instead of 373 MB. Observed,
+not a guarantee for other machines.
+
 ## `quant.foundations.descriptive` v1.0.0: describing data the IB way (IB Foundations Q1)
 
 Track A module (Maths AA 4.2-4.3, conventions from secondary sources, see

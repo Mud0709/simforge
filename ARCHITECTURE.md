@@ -93,6 +93,9 @@ simforge/
 │   │   │                              (5.6): forecast.py (baselines, AR(p) by QR, ψ-weights),
 │   │   │                              evaluate.py (rolling origin, MASE), forecast_model.py,
 │   │   │                              forecast_coverage.py + forecast_coverage_model.py
+│   │   ├── quant/backtest/          Backtesting (6.1): engine.py (signals window by window,
+│   │   │                              one-bar delay, costs, equity, metrics, break-even),
+│   │   │                              model.py, schemas.py
 │   │   ├── persistence/             SQLite experiment log (stdlib sqlite3)
 │   │   ├── api/                     FastAPI routes (physics, oscillator, economy, quant, experiments; each
 │   │   │                              model's registry entry sits next to its route),
@@ -402,6 +405,16 @@ refused before any fit, and the work (Σ n_eff·(columns + 4) over all fits, an 
 the settings alone) is charged to a `WorkBudget` of 150,000,000 before running. Stored inputs are
 the column positions and the settings as sent; the summary holds counts and the resolved settings.
 `quant.series.forecast.coverage` is a separate seeded model like 5.3's and 5.4's.
+
+**Backtesting (roadmap 6.1).** `quant.backtest.run` reuses the 5.5 loader and adds no dependency.
+`quant/backtest/engine.py` is pure NumPy: a fixed menu of rules as functions of the prices up to
+each close, a one-bar delay (wₜ = sₜ₋₁), costs charged from equity at the trade, and point
+metrics. The no-look-ahead guarantee is structural (each window statistic is reduced on its own,
+on prices rescaled by an exact power of two, so a prefix gives bit-identical signals) and tested
+(truncation at every t; a deliberately leaky rule fails), and every run repeats the truncation at
+5 cuts. Buy-and-hold over the same span is always computed beside the rule. Stored inputs follow
+5.5-5.6 (positions, hashes, the settings as sent, with the strategy as a tagged object); the
+summary holds counts, labels and four metrics compared within 10⁻⁹ on replay.
 
 ### 14. Request bodies are capped before they are read
 `api/body_limit.py` refuses any request body larger than `MAX_REQUEST_BYTES` with 413: at once
@@ -1059,6 +1072,7 @@ registry, the experiment log, replay and the 1.6 wiring.
 | POST | `/api/v1/quant/series/analyse` | One column of the cleaned table in date order: a transform, rolling SD, ACF and PACF with bands, Ljung-Box, ADF and KPSS, and STL with a period (roadmap 5.5) |
 | POST | `/api/v1/quant/series/forecast` | Forecasts from the mean, naive, seasonal naive and drift baselines and an AR(p) with 80 % and 95 % intervals, scored by rolling origin against the naive benchmark (roadmap 5.6) |
 | POST | `/api/v1/quant/series/forecast/coverage` | Seeded coverage of forecast intervals on random walks and AR(1) series, with exact targets where known (roadmap 5.6) |
+| POST | `/api/v1/quant/backtest/run` | One rule from a fixed menu on one price series, with a one-bar delay and proportional costs, beside buy-and-hold over the same span (roadmap 6.1) |
 | GET | `/api/v1/experiments`, `/api/v1/experiments/{run_id}` | Experiment log |
 | GET | `/api/v1/experiments?lab=&limit=&offset=` | The log, newest first, with each model's one-line headline |
 | PATCH | `/api/v1/experiments/{run_id}` | Set a run's name and note (nothing else can change) |

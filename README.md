@@ -295,6 +295,14 @@ only. A seeded simulation checks how often the intervals catch the future, again
 coverage where it is known. Checked against hand-worked fractions, statsmodels' AutoReg and
 Ljung-Box, AR(1) theory and the no-look-ahead perturbation test.
 
+**Backtesting** (roadmap 6.1, `/quant/backtest`). Replay one trading rule (buy and hold, a
+moving-average crossover, momentum or mean reversion) on a price series, deciding at each close
+with only the prices seen so far and trading at the next close, paying a cost per unit traded.
+The metrics (return, volatility, Sharpe ratio, drawdown, turnover, the break-even cost) sit beside
+buy-and-hold over the same days and are labelled point estimates. A test cuts the series after
+every day and demands identical signals, and a deliberately leaky rule must fail it. Two new
+samples carry a planted momentum and a planted mean-reversion edge.
+
 **IB Foundations: describing data the IB way** (`/foundations/quant/descriptive`, Track A,
 Maths AA 4.2-4.3). Type a data set and get the mean, median, mode, quartiles, σ, the 1.5 × IQR
 outliers and a box plot, with the IB conventions (medians of halves, σ dividing by n) beside
