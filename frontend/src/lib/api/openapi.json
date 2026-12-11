@@ -1518,7 +1518,7 @@
                 "type": "null"
               }
             ],
-            "description": "Mean period return times periods per year; approximate.",
+            "description": "Mean period return times periods per year (simple, not compounded); approximate.",
             "title": "Mean Return"
           },
           "reps": {
@@ -17788,6 +17788,18 @@
             "title": "Label",
             "type": "string"
           },
+          "limit": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The large-n coverage by the delta method, where derived (null: bootstrap).",
+            "title": "Limit"
+          },
           "limit_is_nominal": {
             "description": "Whether the large-n coverage limit is 95 % in this scenario.",
             "title": "Limit Is Nominal",
@@ -17812,6 +17824,7 @@
           "hits",
           "coverage",
           "limit_is_nominal",
+          "limit",
           "limit_note",
           "label",
           "band_low",
@@ -17870,6 +17883,18 @@
             ],
             "description": "Lo (2002), annualised; asymptotic, i.i.d.",
             "title": "Lo Se"
+          },
+          "mean_return": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Mean period return times periods per year (simple, not compounded).",
+            "title": "Mean Return"
           },
           "mertens_interval": {
             "anyOf": [
@@ -17930,6 +17955,7 @@
         },
         "required": [
           "sharpe",
+          "mean_return",
           "skew",
           "kurtosis",
           "lo_se",

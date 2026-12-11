@@ -206,6 +206,7 @@ def _uncertainty(
     if mo is None:
         return SharpeUncertainty(
             sharpe=None,
+            mean_return=None,
             skew=None,
             kurtosis=None,
             lo_se=None,
@@ -219,6 +220,7 @@ def _uncertainty(
     me = unc.mertens_se(mo.sharpe, mo.skew, mo.kurt, mo.n) * root
     return SharpeUncertainty(
         sharpe=sr,
+        mean_return=mo.mean * q,
         skew=mo.skew,
         kurtosis=mo.kurt,
         lo_se=lo,

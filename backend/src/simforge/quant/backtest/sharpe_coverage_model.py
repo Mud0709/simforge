@@ -34,11 +34,11 @@ ASSUMPTIONS: list[Assumption] = [
     ),
     Assumption(
         id="limits",
-        statement="No row has an exact finite-n coverage. Each row states its large-n limit: "
-        "95 % for Lo on i.i.d. normal returns and for Mertens on any i.i.d. returns with a "
-        "finite fourth moment; not 95 % for either with autocorrelated returns, nor for Lo with "
-        "fat tails; about 95 % for the bootstrap only as its block length grows. Measured "
-        "coverage is observed.",
+        statement="No row has an exact finite-n coverage. Each row states its large-n limit "
+        "(delta method): 95 % for Lo on i.i.d. normal returns and for Mertens on any i.i.d. "
+        "returns with a finite fourth moment; below 95 % for both with autocorrelated returns "
+        "(about 85 %), and for Lo with fat tails unless the true Sharpe ratio is 0; about 95 % "
+        "for the bootstrap only as its block length grows. Measured coverage is observed.",
     ),
     Assumption(
         id="scenarios",
@@ -89,14 +89,16 @@ def run(request: SharpeCoverageRequest) -> SharpeCoverageComputation:
     )
     band = binomial_band(0.95, request.replications)
     rows: list[SharpeCoverageRow] = []
+    stated = cov.limits(request.scenario, request.sharpe)
     for key, hits in counts.hits.items():
-        nominal, note = cov.LIMITS[request.scenario][key]
+        nominal, limit, note = stated[key]
         rows.append(
             SharpeCoverageRow(
                 row=key,
                 hits=hits,
                 coverage=hits / request.replications,
                 limit_is_nominal=nominal,
+                limit=limit,
                 limit_note=note,
                 label="approximate" if key == "bootstrap" else "asymptotic",
                 band_low=band[0] if nominal else None,

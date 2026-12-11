@@ -1960,7 +1960,10 @@ resamples **blocks** of consecutive days instead, with random lengths averaging 
 the end. Inside a block the order survives. SimForge uses b = ⌈n^{1/3}⌉ by default (a rule of
 thumb, stated as such), draws everything from one seeded generator, and reports **percentile**
 intervals: the middle 95 % of the resampled values. They are labelled **approximate**. The
-drawdown interval is labelled **illustrative**: no result says it covers anything.
+mean-return interval is for the simple average period return × periods per year, not the
+compounded annual return in the metrics table (compounding makes that one larger when returns
+are volatile). The drawdown interval is labelled **illustrative**: no result says it covers
+anything.
 
 ### 17.5 Does "95 %" keep its promise? A simulation
 The section **How sure is a Sharpe ratio?** simulates many return series whose true Sharpe
@@ -1970,10 +1973,11 @@ states its large-n limit:
 | Returns | Lo | Mertens | Bootstrap |
 |---|---|---|---|
 | independent, normal | 95 % | 95 % | about 95 % as b grows |
-| independent, Student-t (5 df) | not 95 % | 95 %, reached slowly | about 95 % |
-| AR(1), φ = 0.3 | about 85 % | not 95 % | about 95 % as b grows |
+| independent, Student-t (5 df) | 95 % only if the true SR is 0; below otherwise (94.8 % at 0.1, 91.0 % at 0.5) | 95 %, reached slowly | about 95 % |
+| AR(1), φ = 0.3 | about 85 % | about 85 % (the returns are normal, so it equals Lo) | about 95 % as b grows |
 
-Why about 85 % for AR(1)? Positively correlated returns make the mean wobble more: its variance
+For Student-t returns, Lo's formula misses the fat-tail term (γ₄ − 3)SR²/4 = 1.5 SR², which is
+zero only at SR = 0. Why about 85 % for AR(1)? Positively correlated returns make the mean wobble more: its variance
 is about (1 + φ)/(1 − φ) ≈ 1.86 times the independent value, so the true SE is √1.86 ≈ 1.36
 times Lo's, and a ±1.96 Lo interval is really ±1.44 true SEs, which catches about 85 %.
 
@@ -2004,7 +2008,8 @@ distribution's 8th moment is infinite. Asymptotic means "eventually", not "at yo
 2. Run the same grid on *Random-walk prices*. The in-sample Sharpe ratios are still positive.
    Explain why, using 17.1.
 3. Switch from rolling to anchored. Does the chosen setting change less often? Why might it?
-4. In the simulation, set AR(1) and raise n from 100 to 2,000 with the bootstrap on. What happens
+4. In the simulation, set AR(1), 100 series, and raise n from 100 to 2,000 with the bootstrap on
+   (more series would pass the work limit). What happens
    to Lo's coverage, and to the bootstrap's? Connect each to its stated limit.
 5. Compute Lo's SE by hand for a daily SR of 0.05 over 500 days, then annualise (× √252). Is an
    annual Sharpe ratio of 0.8 distinguishable from 0?

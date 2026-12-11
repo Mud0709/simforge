@@ -117,6 +117,7 @@ const RESULT: WalkForwardResponse = {
   benchmark: { ...OOS, total_return: 0.05, sharpe: 0.3, trades: 1 },
   uncertainty: {
     sharpe: 0.8,
+    mean_return: 0.12,
     skew: 0.1,
     kurtosis: 3.2,
     lo_se: 1.02,
@@ -174,6 +175,7 @@ const COVERAGE: SharpeCoverageResponse = {
       hits: 838,
       coverage: 0.838,
       limit_is_nominal: false,
+      limit: 0.8496,
       limit_note: "Not 95 %.",
       label: "asymptotic",
       band_low: null,
@@ -184,6 +186,7 @@ const COVERAGE: SharpeCoverageResponse = {
       hits: 839,
       coverage: 0.839,
       limit_is_nominal: false,
+      limit: 0.8496,
       limit_note: "Not 95 %.",
       label: "asymptotic",
       band_low: null,
@@ -287,6 +290,9 @@ describe("OutOfSampleLab", () => {
       "illustrative only",
     );
     expect(screen.getByTestId("oos-metrics")).toHaveTextContent("12.50%");
+    expect(within(intervals).getByRole("row", { name: /mean period return/ })).toHaveTextContent(
+      "not compounded: 12.00%",
+    );
   });
 
   it("checks the split before sending", async () => {
@@ -323,5 +329,6 @@ describe("OutOfSampleLab", () => {
     expect(lo).toHaveTextContent("83.80%");
     expect(lo).toHaveTextContent("Not 95 %.");
     expect(lo).toHaveTextContent("95% is not the limit here");
+    expect(lo).toHaveTextContent("84.96%"); // the derived large-n limit
   });
 });

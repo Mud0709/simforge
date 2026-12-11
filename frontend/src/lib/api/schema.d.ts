@@ -1999,7 +1999,7 @@ export interface components {
       max_drawdown: [number, number] | null;
       /**
        * Mean Return
-       * @description Mean period return times periods per year; approximate.
+       * @description Mean period return times periods per year (simple, not compounded); approximate.
        */
       mean_return: [number, number] | null;
       /** Reps */
@@ -9343,6 +9343,11 @@ export interface components {
        */
       label: "asymptotic" | "approximate";
       /**
+       * Limit
+       * @description The large-n coverage by the delta method, where derived (null: bootstrap).
+       */
+      limit: number | null;
+      /**
        * Limit Is Nominal
        * @description Whether the large-n coverage limit is 95 % in this scenario.
        */
@@ -9370,6 +9375,11 @@ export interface components {
        * @description Lo (2002), annualised; asymptotic, i.i.d.
        */
       lo_se: number | null;
+      /**
+       * Mean Return
+       * @description Mean period return times periods per year (simple, not compounded).
+       */
+      mean_return: number | null;
       /** Mertens Interval */
       mertens_interval: [number, number] | null;
       /**

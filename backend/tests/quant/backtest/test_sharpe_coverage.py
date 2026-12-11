@@ -357,3 +357,33 @@ def test_non_finite_sharpe_is_refused(client: TestClient, literal: str) -> None:
 def test_bounds_are_inclusive(client: TestClient) -> None:
     for sharpe in (-0.2, 0.5):
         assert ok(client, sharpe=sharpe, n=50, replications=100)["sharpe"] == sharpe
+
+
+def test_stated_limits_follow_the_delta_method() -> None:
+    # Independent arithmetic: n var(SR) -> 1 + SR^2/2 + (k - 3) SR^2 / 4 for i.i.d. returns
+    # with kurtosis k (t5: k = 9); a normal AR(1) adds the long-run variance (1 + phi)/(1 - phi)
+    # of the mean and var(s^2) = 2 (1 + phi^2)/(1 - phi^2) (sigma = 1). Coverage of Lo's
+    # interval is 2 Phi(1.96 sqrt(v_Lo / v_true)) - 1.
+    from simforge.quant.backtest.sharpe_coverage import limits
+
+    def cover(v_true: float, v_lo: float) -> float:
+        return 2 * stats.norm.cdf(stats.norm.ppf(0.975) * (v_lo / v_true) ** 0.5) - 1
+
+    assert limits("iid_t5", 0.0)["lo"][:2] == (True, 0.95)  # the kurtosis term vanishes
+    nominal, value, _ = limits("iid_t5", 0.5)["lo"]
+    assert nominal is False
+    assert value == pytest.approx(cover(1 + 6 * 0.25 / 4 + 0.125, 1.125), rel=1e-12)
+    phi = 0.3
+    for sr in (0.0, 0.2):
+        v = (1 + phi) / (1 - phi) + sr**2 * (1 + phi**2) / (2 * (1 - phi**2))
+        expected = cover(v, 1 + sr**2 / 2)
+        assert limits("ar1", sr)["lo"][1] == pytest.approx(expected, rel=1e-12)
+        assert limits("ar1", sr)["mertens"][1] == pytest.approx(expected, rel=1e-12)
+    assert limits("ar1", 0.0)["lo"][1] == pytest.approx(0.8496, abs=1e-4)
+
+
+def test_t5_lo_band_shown_at_a_true_sharpe_of_zero(client: TestClient) -> None:
+    out = ok(client, scenario="iid_t5", sharpe=0.0, n=100, replications=200)
+    lo = next(r for r in out["rows"] if r["row"] == "lo")
+    assert lo["limit_is_nominal"] is True
+    assert lo["band_low"] is not None

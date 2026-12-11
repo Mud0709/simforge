@@ -378,7 +378,8 @@ class BootstrapIntervals(StrictModel):
     constant: int = Field(description="Resamples left out: returns constant to rounding.")
     sharpe: tuple[float, float] | None = Field(description="Annualised; approximate.")
     mean_return: tuple[float, float] | None = Field(
-        description="Mean period return times periods per year; approximate."
+        description="Mean period return times periods per year (simple, not compounded); "
+        "approximate."
     )
     max_drawdown: tuple[float, float] | None = Field(
         description="Illustrative only: no coverage evidence."
@@ -387,6 +388,9 @@ class BootstrapIntervals(StrictModel):
 
 class SharpeUncertainty(StrictModel):
     sharpe: float | None = Field(description="Out-of-sample Sharpe ratio, annualised.")
+    mean_return: float | None = Field(
+        description="Mean period return times periods per year (simple, not compounded)."
+    )
     skew: float | None
     kurtosis: float | None = Field(description="Raw (3 for a normal distribution).")
     lo_se: float | None = Field(description="Lo (2002), annualised; asymptotic, i.i.d.")
@@ -453,6 +457,9 @@ class SharpeCoverageRow(StrictModel):
     coverage: float = Field(description="Observed share of 95 % intervals containing the truth.")
     limit_is_nominal: bool = Field(
         description="Whether the large-n coverage limit is 95 % in this scenario."
+    )
+    limit: float | None = Field(
+        description="The large-n coverage by the delta method, where derived (null: bootstrap)."
     )
     limit_note: str
     label: Literal["asymptotic", "approximate"]

@@ -8,12 +8,14 @@ import { ApiError, type LoggedRun, getExperiment } from "@/lib/api/client";
  * If the page was opened with `?run=<id>`, fetch that run and hand it to `apply` (which fills
  * the form). Nothing is run: the user presses Run. Returns a note to show, or an error if the
  * run is missing or belongs to another model. Runs of `elsewhere` (models another section of
- * the same page reopens) are left to that section, silently.
+ * the same page reopens) are left to that section, silently; such a section passes
+ * `reportFailures: false` so a missing run is reported once, by the page's first section.
  */
 export function useReopenedRun(
   modelIds: readonly string[],
   apply: (run: LoggedRun) => string | void,
   elsewhere: readonly string[] = [],
+  reportFailures = true,
 ): { note: string | null; error: string | null } {
   const [note, setNote] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -40,7 +42,8 @@ export function useReopenedRun(
         );
       })
       .catch((err: unknown) => {
-        if (current) setError(err instanceof ApiError ? err.message : "Unexpected error");
+        if (current && reportFailures)
+          setError(err instanceof ApiError ? err.message : "Unexpected error");
       });
     return () => {
       current = false;

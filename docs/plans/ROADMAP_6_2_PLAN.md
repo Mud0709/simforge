@@ -165,6 +165,15 @@ brief 6.2. **Acceptance:** `check_excerpts.py`, `doc_index.py` then `--check`.
   summary fields), `src/lib/runs/pages.ts`, `src/lib/export/tables.ts`. The per-fold in- and
   out-of-sample Sharpe table stays a table: no statistic across configurations (that is 6.3).
 
+- **Build changes (2026-12-11, after the slice reviews).** D9's leak check cuts the series at
+  each checked train end instead of perturbing later prices (cheaper, and it also catches a leak
+  through an order-free statistic). Limits re-timed so the worst accepted request stays under
+  4 s: signals 300,300,000 as planned; a new ranking limit, settings × (n + Σ train lengths) ≤
+  200,000,000; walk-forward bootstrap B × m ≤ 10,000,000 (planned 50,000,000); coverage
+  replications × B × n ≤ 50,000,000 (planned 100,000,000). A ruined out-of-sample path gets no
+  standard error or interval. The coverage rows state each large-n limit by the delta method,
+  as a function of SR₀ (Lo on t₅ is 95 % at SR₀ = 0).
+
 ## Forks for the author (recommended option taken)
 1. Selection by in-sample Sharpe only (not a choice of metric): one rule, easy to reason about.
 2. Block length by n^{1/3} (stated rule) rather than Politis-White automatic selection.

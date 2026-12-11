@@ -4082,8 +4082,8 @@ n ≤ 5 × 10⁷.
 
 | Row | Large-n limit | Label |
 |---|---|---|
-| Lo | 95 % for i.i.d. normal; not 95 % for t₅ (fat tails) or AR(1) (about 2Φ(1.96/√1.857) − 1 ≈ 85 %) | Asymptotic |
-| Mertens | 95 % for any i.i.d. returns with a finite fourth moment (t₅: reached slowly); not 95 % for AR(1) | Asymptotic |
+| Lo | 95 % for i.i.d. normal; t₅: 2Φ(1.96√((1 + SR₀²/2)/(1 + 2SR₀²))) − 1, 95 % only at SR₀ = 0 (94.8 % at 0.1); AR(1): 2Φ(1.96√((1 + SR₀²/2)/v)) − 1 with v = (1 + φ)/(1 − φ) + SR₀²(1 + φ²)/(2(1 − φ²)), 85.0 % at SR₀ = 0 | Asymptotic (delta method) |
+| Mertens | 95 % for any i.i.d. returns with a finite fourth moment (t₅: reached slowly); AR(1): as Lo (normal returns) | Asymptotic (delta method) |
 | Bootstrap | about 95 % only as b grows with n | Approximate |
 
 Measured coverage is labelled observed; the 99.9 % binomial band around 95 % is shown only where

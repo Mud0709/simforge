@@ -922,7 +922,7 @@ is in `CLAUDE.md`).
 - 456-464: Roadmap 1.1: Economy Lab, Solow growth model
 - 465-471: Phase 0: Physics foundation, integrator study and angle sweep
 
-## `docs/QUANT_LEARNING_GUIDE.md` (2058 lines)
+## `docs/QUANT_LEARNING_GUIDE.md` (2063 lines)
 - 18-51: How to use this guide
   - 29-51: Contents
 - 52-77: Part 0 — What the Quant Lab does now, and where it is going
@@ -1024,15 +1024,15 @@ is in `CLAUDE.md`).
   - 1848-1854: 16.6 What one backtest cannot tell you
   - 1855-1865: 16.7 How we know it works
   - 1866-1877: Exercises (no solutions)
-- 1878-2012: Part 17 — Out-of-sample testing, and how sure a Sharpe ratio is (roadmap 6.2)
+- 1878-2017: Part 17 — Out-of-sample testing, and how sure a Sharpe ratio is (roadmap 6.2)
   - 1880-1894: 17.1 A backtest that chose its own settings grades its own exam
   - 1895-1933: 17.2 Holdout and walk-forward
   - 1934-1954: 17.3 A Sharpe ratio has a standard error
-  - 1955-1964: 17.4 The stationary bootstrap: resampling without losing the order
-  - 1965-1988: 17.5 Does "95 %" keep its promise? A simulation
-  - 1989-2000: 17.6 How we know it works
-  - 2001-2012: Exercises (no solutions)
-- 2013-2058: Changelog
+  - 1955-1967: 17.4 The stationary bootstrap: resampling without losing the order
+  - 1968-1992: 17.5 Does "95 %" keep its promise? A simulation
+  - 1993-2004: 17.6 How we know it works
+  - 2005-2017: Exercises (no solutions)
+- 2018-2063: Changelog
 
 ## `docs/plans/ROADMAP_2_1_PLAN.md` (368 lines)
 - 20-34: What 2.1 builds

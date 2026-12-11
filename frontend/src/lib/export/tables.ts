@@ -1351,17 +1351,38 @@ export function walkForwardTables(r: WalkForwardResponse): Table[] {
       label: "out-of-sample Sharpe ratio: standard errors and 95% intervals",
       columns: [
         {
-          name: "method",
-          values: ["lo_asymptotic", "mertens_asymptotic", "bootstrap_approximate"],
+          name: "quantity",
+          values: ["sharpe", "sharpe", "sharpe", "mean_return_x_q", "max_drawdown"],
         },
-        { name: "se", values: [u.lo_se, u.mertens_se, null] },
+        { name: "method", values: ["lo", "mertens", "bootstrap", "bootstrap", "bootstrap"] },
+        {
+          name: "kind",
+          values: ["asymptotic", "asymptotic", "approximate", "approximate", "illustrative"],
+        },
+        {
+          name: "estimate",
+          values: [u.sharpe, u.sharpe, u.sharpe, u.mean_return, r.out_of_sample.max_drawdown],
+        },
+        { name: "se", values: [u.lo_se, u.mertens_se, null, null, null] },
         {
           name: "low",
-          values: [iv(u.lo_interval, 0), iv(u.mertens_interval, 0), iv(b.sharpe, 0)],
+          values: [
+            iv(u.lo_interval, 0),
+            iv(u.mertens_interval, 0),
+            iv(b.sharpe, 0),
+            iv(b.mean_return, 0),
+            iv(b.max_drawdown, 0),
+          ],
         },
         {
           name: "high",
-          values: [iv(u.lo_interval, 1), iv(u.mertens_interval, 1), iv(b.sharpe, 1)],
+          values: [
+            iv(u.lo_interval, 1),
+            iv(u.mertens_interval, 1),
+            iv(b.sharpe, 1),
+            iv(b.mean_return, 1),
+            iv(b.max_drawdown, 1),
+          ],
         },
       ],
     },
@@ -1382,6 +1403,7 @@ export function sharpeCoverageTables(r: SharpeCoverageResponse): Table[] {
         { name: "replications", values: r.rows.map(() => r.replications) },
         { name: "coverage", values: r.rows.map((x) => x.coverage) },
         { name: "limit_is_95", values: r.rows.map((x) => x.limit_is_nominal) },
+        { name: "limit", values: r.rows.map((x) => x.limit ?? null) },
         { name: "band_low", values: r.rows.map((x) => x.band_low) },
         { name: "band_high", values: r.rows.map((x) => x.band_high) },
       ],

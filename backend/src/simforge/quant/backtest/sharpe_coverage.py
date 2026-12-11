@@ -2,7 +2,7 @@
 
 Each replication draws n returns with SD 1 and mean SR0 (so the true per-period Sharpe ratio
 is SR0), builds the 95 % intervals of Lo, Mertens and (optionally) the stationary bootstrap,
-and counts how often each contains SR0. Large-n limits per row are stated in ``LIMITS``; the
+and counts how often each contains SR0. Large-n limits per row are stated by ``limits``; the
 measured coverage is observed, never exact.
 """
 
@@ -10,6 +10,7 @@ from __future__ import annotations
 
 import math
 from dataclasses import dataclass
+from statistics import NormalDist
 from typing import Literal
 
 import numpy as np
@@ -26,34 +27,71 @@ T_DF = 5
 CHUNK_VALUES = 1_000_000
 RETURN_SD = 1e-3  # scale of the returns handed to the bootstrap
 
-# (limit is 95 %?, statement) per scenario and row (Review changes, D8).
-LIMITS: dict[Scenario, dict[Row, tuple[bool, str]]] = {
-    "iid_normal": {
-        "lo": (True, "Exact large-n limit 95 %: Lo's variance is right for i.i.d. normal data."),
-        "mertens": (True, "Large-n limit 95 %: any i.i.d. returns with a finite fourth moment."),
-        "bootstrap": (True, "About 95 % for large n (approximate; b grows like n^(1/3))."),
-    },
-    "iid_t5": {
-        "lo": (False, "Not 95 %: fat tails (kurtosis 9) widen the true spread beyond Lo's."),
+
+def _delta_coverage(var_true: float, var_used: float) -> float:
+    """Large-n coverage of SR ± 1.96 SE when SE uses var_used but the truth is var_true."""
+    return 2.0 * NormalDist().cdf(unc.Z95 * math.sqrt(var_used / var_true)) - 1.0
+
+
+def limits(scenario: Scenario, sr0: float) -> dict[Row, tuple[bool, float | None, str]]:
+    """(limit is 95 %?, the large-n coverage where derived, statement) per row.
+
+    Delta method for SR = mean / SD with n var(SR) -> v: i.i.d. v = 1 + SR²/2 - g3 SR +
+    (g4 - 3) SR²/4 (Mertens); normal AR(1) v = (1 + phi)/(1 - phi) + SR²(1 + phi²)/(2(1 - phi²))
+    (the mean's long-run variance, and var(s²) = 2 sigma⁴ (1 + phi²)/(1 - phi²) / n)."""
+    lo_v = 1.0 + sr0 * sr0 / 2.0
+    if scenario == "iid_normal":
+        return {
+            "lo": (True, 0.95, "95 %: Lo's variance is right for i.i.d. normal returns."),
+            "mertens": (True, 0.95, "95 %: any i.i.d. returns with a finite fourth moment."),
+            "bootstrap": (
+                True,
+                None,
+                "About 95 % for large n (approximate; b grows like n^(1/3)).",
+            ),
+        }
+    if scenario == "iid_t5":
+        true_v = 1.0 + 2.0 * sr0 * sr0  # g3 = 0, g4 = 9
+        c = _delta_coverage(true_v, lo_v)
+        lo_row = (
+            (True, 0.95, "95 % at a true Sharpe ratio of 0 (the kurtosis term vanishes).")
+            if sr0 == 0.0
+            else (
+                False,
+                c,
+                f"{100 * c:.1f} %: fat tails (kurtosis 9) widen the true spread by "
+                f"(9 - 3) SR²/4 beyond Lo's.",
+            )
+        )
+        return {
+            "lo": lo_row,
+            "mertens": (
+                True,
+                0.95,
+                "95 %, reached slowly: t with 5 df has an infinite 8th moment.",
+            ),
+            "bootstrap": (True, None, "About 95 % for large n (approximate)."),
+        }
+    true_v = (1.0 + PHI) / (1.0 - PHI) + sr0 * sr0 * (1.0 + PHI * PHI) / (2.0 * (1.0 - PHI * PHI))
+    c = _delta_coverage(true_v, lo_v)
+    note = (
+        f"{100 * c:.1f} %: with phi = 0.3 the mean's variance is (1 + phi)/(1 - phi) = 1.86 "
+        "times the i.i.d. value."
+    )
+    return {
+        "lo": (False, c, note),
         "mertens": (
-            True,
-            "Large-n limit 95 %, reached slowly: t with 5 df has an infinite 8th moment.",
-        ),
-        "bootstrap": (True, "About 95 % for large n (approximate)."),
-    },
-    "ar1": {
-        "lo": (
             False,
-            "Not 95 %: with phi = 0.3 the mean's variance is about (1 + phi)/(1 - phi) = 1.86 "
-            "times the i.i.d. value, so roughly 85 %.",
+            c,
+            f"As Lo here ({100 * c:.1f} %): the AR(1) returns are normal, "
+            "and Mertens also assumes independence.",
         ),
-        "mertens": (False, "Not 95 %: it also assumes independent returns."),
         "bootstrap": (
             True,
+            None,
             "About 95 % only as the block length grows with n (approximate).",
         ),
-    },
-}
+    }
 
 
 def draw(scenario: Scenario, sr0: float, rows: int, n: int, rng: np.random.Generator) -> FloatArray:

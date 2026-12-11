@@ -1986,7 +1986,7 @@
   },
   "model_id": "quant.backtest.walk_forward",
   "model_version": "1.0.0",
-  "output_digest": "5ec84860da1afdae71184d27cd153dbb78ef30707da4190259c688476fa3b1a8",
+  "output_digest": "f93250fc3fbf4b60d850f30b4e0060919d5f1b7d609cf8465f5ea45f4161ae74",
   "summary": {
    "benchmark_total_return": 0.7744902721559834,
    "block": 9,
@@ -2035,7 +2035,7 @@
   },
   "model_id": "quant.backtest.walk_forward.coverage",
   "model_version": "1.0.0",
-  "output_digest": "0e21473d2c3ab3d589663a78470a555822ac88a3c3c259f0b22568b21449cb3b",
+  "output_digest": "289b21315b4259360685c869017b51622dc907cb8fbf69f65a315c4dd8314845",
   "summary": {
    "bootstrap_hits": 177,
    "lo_hits": 168,

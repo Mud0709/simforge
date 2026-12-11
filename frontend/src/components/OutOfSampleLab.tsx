@@ -221,7 +221,10 @@ function Intervals({ result }: { result: WalkForwardResponse }) {
           </td>
         </tr>
         <tr>
-          <th scope="row">Stationary bootstrap, mean return per year</th>
+          <th scope="row">
+            Stationary bootstrap, mean period return × {result.resolved.periods_per_year} (simple,
+            not compounded: {pct(u.mean_return)})
+          </th>
           <td>—</td>
           <td>{b.mean_return ? `${pct(b.mean_return[0])} to ${pct(b.mean_return[1])}` : "—"}</td>
           <td>approximate</td>
@@ -313,6 +316,7 @@ function WalkForwardSection() {
       );
     },
     [...OTHERS, ...COVERAGE_MODELS],
+    false,
   );
 
   const grid = gridFrom(kind, a, b, entry);
@@ -668,9 +672,36 @@ function SharpeCoverageSection() {
       setSeed(String(i.seed));
     },
     [...OTHERS, ...WF_MODELS],
+    false,
   );
 
+  const srValue = Number(sharpe);
+  const nValue = parseBounded(n, 50, 2000);
+  const repsValue = parseBounded(reps, 100, 5000);
+  const bootValue = parseBounded(bootReps, 100, 1000);
+  const seedValue = parseBounded(seed, 0, Number.MAX_SAFE_INTEGER);
+  const problem =
+    sharpe.trim() === "" || !Number.isFinite(srValue) || srValue < -0.2 || srValue > 0.5
+      ? "The true Sharpe ratio is a number from −0.2 to 0.5."
+      : typeof nValue !== "number"
+        ? "Returns per series: a whole number from 50 to 2,000."
+        : typeof repsValue !== "number"
+          ? "Simulated series: a whole number from 100 to 5,000."
+          : typeof bootValue !== "number"
+            ? "Bootstrap resamples: a whole number from 100 to 1,000."
+            : typeof seedValue !== "number"
+              ? "The seed is a whole number from 0."
+              : null;
+
   async function run() {
+    if (
+      problem ||
+      typeof nValue !== "number" ||
+      typeof repsValue !== "number" ||
+      typeof bootValue !== "number" ||
+      typeof seedValue !== "number"
+    )
+      return;
     const id = ++latest.current;
     const requestKey = key;
     setBusy(true);
@@ -678,12 +709,12 @@ function SharpeCoverageSection() {
     try {
       const out = await runSharpeCoverage({
         scenario,
-        sharpe: Number(sharpe),
-        n: Number(n),
-        replications: Number(reps),
+        sharpe: srValue,
+        n: nValue,
+        replications: repsValue,
         bootstrap: withBootstrap,
-        bootstrap_reps: Number(bootReps),
-        seed: Number(seed),
+        bootstrap_reps: bootValue,
+        seed: seedValue,
         save_experiment: false,
       });
       if (id !== latest.current) return;
@@ -754,7 +785,12 @@ function SharpeCoverageSection() {
           <input type="number" value={seed} onChange={(e) => setSeed(e.target.value)} />
         </label>
       </div>
-      <button type="button" onClick={() => void run()} disabled={busy}>
+      {problem && (
+        <p className="api-error" role="alert">
+          {problem}
+        </p>
+      )}
+      <button type="button" onClick={() => void run()} disabled={busy || problem !== null}>
         {busy ? "Simulating…" : "Run coverage simulation"}
       </button>
       {error && (
@@ -777,6 +813,7 @@ function SharpeCoverageSection() {
                 <th scope="col">Contained the truth</th>
                 <th scope="col">Coverage (observed)</th>
                 <th scope="col">Large-n limit</th>
+                <th scope="col">Limit, where derived</th>
                 <th scope="col">99.9% band around 95%</th>
               </tr>
             </thead>
@@ -792,6 +829,7 @@ function SharpeCoverageSection() {
                   </td>
                   <td>{pct(r.coverage)}</td>
                   <td>{r.limit_note}</td>
+                  <td>{r.limit === null || r.limit === undefined ? "—" : pct(r.limit)}</td>
                   <td>
                     {r.band_low === null || r.band_high === null
                       ? "— (95% is not the limit here)"
