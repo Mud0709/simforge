@@ -1206,6 +1206,20 @@ is in `CLAUDE.md`).
   - 257-263: Slice 5: docs (routine)
 - 264-276: Forks for the author (recommended option taken)
 
+## `docs/plans/ROADMAP_5_6_PLAN.md` (250 lines)
+- 9-21: Scope
+- 22-86: Before deciding
+- 87-141: Decisions
+- 142-162: Reference results (independent of the code)
+- 163-197: Slices (test-first with `tdd`)
+  - 164-168: Slice 1: forecasting core (risky: scientific core)
+  - 169-173: Slice 2: rolling origin and coverage (risky: statistics, cost)
+  - 174-178: Slice 3: models, schemas, API, registry, golden runs (risky: inputs, stored data)
+  - 179-184: Slice 4: page (routine)
+  - 185-197: Slice 5: docs (routine)
+- 198-237: Review changes (2026-12-11, supersede the text above where they differ)
+- 238-250: Forks for the author (recommended option taken)
+
 ## `docs/plans/TRACK_A_A2_PLAN.md` (522 lines)
 - 15-33: Revision of 2026-12-05 (build)
 - 34-46: Slice status

@@ -1,6 +1,8 @@
 # Roadmap 5.6 plan: forecasting against baselines (`quant.series.forecast`)
 
-Status: **plan, in review** (2026-12-11). Phase plan row 5.6; capability map "Time series,
+Status: **plan, reviewed** (2026-12-11; 3 fresh reviewers: statistics, numerics and cost,
+scope and teaching; every must-fix and should-fix applied, the larger ones in "Review
+changes" below). Phase plan row 5.6; capability map "Time series,
 Core: forecasting against naive baselines, with prediction intervals and rolling-origin
 evaluation". At every fork the recommended option is taken and listed at the end.
 
@@ -36,8 +38,10 @@ steps (steps are counted, not dated), bootstrapped intervals, automatic period d
 - **σ estimated from each method's own one-step residuals**, with the divisor that makes σ̂²
   unbiased under that method's model: mean Σ(yₜ − ȳ)²/(T − 1); naive Σ(yₜ − yₜ₋₁)²/(T − 1);
   seasonal naive Σ(yₜ − yₜ₋ₘ)²/(T − m); drift Σ(dₜ − d̄)²/(T − 2) over the increments dₜ.
-  With σ̂ the intervals are **approximate** (normal quantiles with an estimated σ; Student-t
-  would be exact for the mean method only): labelled so on every row. Exact coverage is tested
+  With σ̂ the intervals are **approximate**: a Student-t quantile would make them exact under
+  each baseline's normal model (t_{T−1} for mean and naive, t_{T−m} for seasonal naive, t_{T−2}
+  for drift), but SimForge uses z (FPP3's convention), so they are slightly too narrow for small
+  T; labelled so on every row. Exact coverage is tested
   with known σ (simulation, D5).
 - **AR(p).** yₜ = c + φ₁yₜ₋₁ + … + φₚyₜ₋ₚ + eₜ, fitted by conditional least squares with 5.4's
   `fit` (QR, never XᵀX) on rows p+1..T. **Order:** given (1-24), or by AIC over 1..P with
@@ -106,8 +110,9 @@ steps (steps are counted, not dated), bootstrapped intervals, automatic period d
   use statsmodels' `AutoReg`, `ar_select_order` and `acorr_ljungbox` as an independent
   implementation.
 - **D4. Per-run checks:** `intervals_nested` (80 % inside 95 % for every method and step;
-  exact); `ar_psi_matches` (the ψ-weight variance at h = 1 equals σ̂²; an identity checked to
-  rounding, rel 1e-12);
+  exact); `ar_psi_matches` (the ψ-weights equal the impulse response of the point-forecast
+  recursion run with c = 0, zero history and a unit shock, steps 0..h − 1; rel 1e-12 with an
+  absolute floor of 1e-300; for p = 1 also σ̂²(1 − φ̂²ʰ)/(1 − φ̂²));
   `evaluation_no_future` (every origin's training length equals its origin; exact);
   `variance_monotone` (half-widths non-decreasing in h for naive, drift and AR; exact).
 - **D5. Coverage simulation** `quant.series.forecast.coverage` v1.0.0, `POST
@@ -117,8 +122,10 @@ steps (steps are counted, not dated), bootstrapped intervals, automatic period d
   futures, the share that landed inside the interval; the target is 80 % or 95 %. For each replication, simulate n + h values; count whether y_{n+h} lies in
   each interval: random walk: naive with **known σ (exact)**, naive with σ̂, drift with σ̂; AR(1):
   the **known-parameter** interval (exact), the fitted AR(1) plug-in interval. Shown: hits,
-  coverage, the 99.9 % binomial band (5.3's rule). Work budget replications × (n + h) ≤
-  20,000,000 (as 5.4).
+  coverage, the 99.9 % binomial band (5.3's rule) around each row's exact coverage where one is
+  known (nominal for known σ; the t formulas above for naive and drift with σ̂). Work budget
+  replications × (n + h + 100) ≤ 20,000,000; draws in chunks of at most 10⁶; the AR(1) fits of
+  all replications at once in vectorised closed form (one regressor and an intercept).
 - **D6. Samples:** 5.5's `random_walk_prices`, `ar1_series`, `monthly_season` (their true
   parameters are in their descriptions).
 - **D7. Page `/quant/forecast`:** the shared dataset-and-recipe panel, column, date column, log,
@@ -136,13 +143,17 @@ steps (steps are counted, not dated), bootstrapped intervals, automatic period d
 1. **By hand** on y = 3, 5, 4, 6, 8 (T = 5) and m = 2, h = 3: each baseline's points, σ̂ and
    both interval ends in fractions (worked in the guide).
 2. **AR against statsmodels** `AutoReg(y, p, trend="c")` (an independent implementation of the
-   same conditional least squares): coefficients rel 1e-10, forecasts rel 1e-10, forecast SEs
-   (its `get_prediction` uses the same ψ-weight plug-in) rel 1e-9; `ar_select_order(maxlag=P,
+   same conditional least squares): coefficients rel 1e-10, forecasts rel 1e-10; forecast SEs
+   and coefficient SEs rel 1e-9 after rescaling statsmodels' by √(n_eff/(n_eff − p − 1)),
+   because statsmodels uses σ̂² = RSS/n_eff and SimForge RSS/(n_eff − p − 1) (both the same
+   ψ-weight plug-in); the seeded series must have AIC at lag 0 above the chosen order (asserted:
+   statsmodels also tries lag 0, which SimForge does not offer); `ar_select_order(maxlag=P,
    ic="aic")` the same order on three seeded series (orders 1, 2, 3).
 3. **AR(1) exact variance** σ²(1 − φ²ʰ)/(1 − φ²) equals the ψ-sum for known φ (h = 1..50).
 4. **Coverage with known σ** (random walk naive, AR(1) known parameters): inside the 99.9 %
-   binomial band at n = 30, 300 (20,000 replications). Estimated-σ and plug-in coverages:
-   observed, stated.
+   binomial band around the nominal level at n = 30, 300 (20,000 replications). **With σ̂ on a
+   random walk** the coverage is known exactly: naive 2F_{t,n−1}(z) − 1, drift (true drift 0)
+   2F_{t,n−2}(z) − 1; inside the band around those values. The AR plug-in coverage: observed.
 5. **No look-ahead:** the perturbation test above, for every method, with and without log.
 6. **MASE by hand** on a 12-value series with 3 origins and h = 2 (fractions).
 7. **Ljung-Box on AR residuals** against `acorr_ljungbox(model_df=p)`.
@@ -183,6 +194,46 @@ plug-in intervals are too narrow, shown by the coverage section. Yes/no: Part 15
 intuition? the hand example y = 3, 5, 4, 6, 8 worked in fractions? checkpoints and exercises,
 about 250 lines? the coverage table in `SCIENTIFIC_VALIDATION.md` labelled exact, approximate
 and observed? Contents list updated?
+
+## Review changes (2026-12-11, supersede the text above where they differ)
+- **Fitting path and cost.** Measured: 5.4's `fit` costs about 0.42 µs per n_eff·(p + 1) (275 ms
+  at n = 50,000, 13 columns), so 200 origins with AIC by full fits would take minutes. AIC and
+  every per-origin fit use a **QR-only path**: one unpivoted QR (`mode="r"`) of [1, y_{t−1} ..
+  y_{t−P}, y] on the common rows gives RSS_k = ‖R[k+1:, −1]‖² for every order k at once (about
+  14 ns per unit, measured); a rank-deficient order (|R_jj| ≤ max(n, P)·ε·|R_11|, 5.4's rule)
+  is skipped; ties and RSS = 0 go to the smaller order; the chosen order is refitted by one
+  small QR. 5.4's full `fit` runs once, for the full-series AR whose SEs are shown. Work units
+  = Σ over fits of n_eff·(columns + 4), charged **before** running as an upper bound (the
+  refit counted at order P), so the charge never depends on the data; the limit is set at build
+  so the worst request is under 4 s (about 1.5×10⁸ units expected).
+- **Rank deficiency.** A given order that is rank-deficient on the full series is a 422 naming
+  the order (a straight line or a short cycle with p ≥ 2); at an evaluation origin the AR row is
+  null for that origin, counted in a note.
+- **Scaling and overflow.** Every method works on the series scaled by a power of two (as 5.4
+  and 5.5) and scales back; any non-finite output (an interval end after exp, a drift beyond
+  the float range) is null with a note, never inf in the JSON.
+- **Perfect fits.** σ̂ = 0 (a straight line at p = 1): intervals of width 0 with a note,
+  Ljung-Box on the residuals null with a note; the line's φ̂ = 1 also gives the unit-root note
+  (reference 8 expects both).
+- **Log.** σ̂ is reported on the log scale, labelled; Q_t and every error of the evaluation are
+  on the original scale.
+- **Evaluation details.** Origins tₖ = T₀ + ⌊k(T − h − T₀)/(K − 1)⌋ for k = 0..K − 1 (integer
+  arithmetic; K = 1 means T₀; duplicates removed, the count used returned). The default initial
+  is max(⌈T/2⌉, m + 1, 3P₀ + 3) with P₀ = min(12, ⌊⌈T/2⌉/10⌋) or the given order; a given
+  `initial` must be at least max(10, m + 1, 3p_max + 3) (so the AR has n_eff > 2(p + 1)). P is
+  recomputed at each origin as min(12, ⌊t/10⌋); the no-look-ahead test covers it. Q_t at or
+  below 8ε × 5.5's rounding floor of the training window counts as 0: that origin is dropped
+  from the method's MASE (MAE and RMSE keep it), and the count dropped is returned.
+- **Roots.** `numpy.roots` of the trimmed polynomial (trailing zero coefficients removed; tested
+  with φₚ = 0); |root| ≥ 1 − 1e-8 is "on or outside stationarity", a stated choice. The note says
+  the intervals then grow linearly (unit root) or faster (explosive).
+- **AR coefficient SEs** are labelled "conditional, asymptotic" (t is not exact for AR).
+- **Response size.** At most 5 methods × h = 100 × 5 numbers plus the history (≤ 5,000 + 2h):
+  about 100 KB. Per-origin forecasts are never returned, only the per-method and per-step
+  accuracy.
+- **Stored summary (D8):** T, horizon, methods, origins used, the resolved initial and the AR
+  order chosen on the full series (not per origin).
+- **Reference 1** uses T = 5, below the API's minimum of 20: it tests the pure functions.
 
 ## Forks for the author (recommended option taken)
 1. Fitted model: (a) **AR(p) by SimForge's own least squares**, statsmodels as the test
