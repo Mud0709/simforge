@@ -144,3 +144,17 @@ def test_fit_units_upper_bound_is_data_free() -> None:
         ev.fit_units("ar", 100, None)
         == 2 * (100 - limit) * (limit + 2 + ev.COST_PER_ROW) + 100 * ev.COST_PER_ROW
     )
+
+
+def test_values_near_the_float_limit() -> None:
+    rng = np.random.default_rng(9)
+    walk = np.cumsum(rng.standard_normal(40))
+    y = walk / np.max(np.abs(walk)) * 1.5e308
+    big = ev.evaluate(y, y, False, ["naive", "mean"], 2, None, None, 20, 3).scores
+    unit = walk / np.max(np.abs(walk))
+    small = ev.evaluate(unit, unit, False, ["naive", "mean"], 2, None, None, 20, 3).scores
+    for m in ("naive", "mean"):
+        # The scale cancels in MASE; MAE scales by 1.5e308.
+        assert big[m].mase == pytest.approx(small[m].mase, rel=1e-12)
+        assert big[m].mae == pytest.approx(small[m].mae * 1.5e308, rel=1e-12)
+        assert all(math.isfinite(v) for v in big[m].step_mae if v is not None)

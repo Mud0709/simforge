@@ -43,7 +43,24 @@ def test_seasonal_naive_by_hand() -> None:
     # step 2 repeats y₅ = 8, step 3 (k = 1) repeats y₄ again; SD √6·√(k + 1).
     f = fc.seasonal_naive_method(Y, 3, 2)
     assert f.point.tolist() == [6.0, 8.0, 6.0]
-    assert f.sd == pytest.approx([sqrt(Fraction(6)), sqrt(Fraction(6)), sqrt(Fraction(12))])
+    assert f.sd == pytest.approx(
+        [sqrt(Fraction(6)), sqrt(Fraction(6)), sqrt(Fraction(12))], rel=1e-15
+    )
+
+
+def test_seasonal_naive_beyond_two_seasons() -> None:
+    # h = 5, m = 2: k = 0, 0, 1, 1, 2, so points 6, 8, 6, 8, 6 and SD √6·√(1, 1, 2, 2, 3).
+    f = fc.seasonal_naive_method(Y, 5, 2)
+    assert f.point.tolist() == [6.0, 8.0, 6.0, 8.0, 6.0]
+    assert f.sd == pytest.approx([sqrt(Fraction(6) * k) for k in (1, 1, 2, 2, 3)], rel=1e-15)
+
+
+def test_too_short_for_the_order() -> None:
+    # n_eff = T - p must exceed p + 1 for sigma_hat: 4 values cannot fit an AR(2).
+    y = np.array([1.0, 3.0, 2.0, 5.0])
+    assert fc.fit_ar(y, 2) is None
+    assert fc.select_order(y, 2) == (None, [])
+    assert fc.fit_ar(np.array([1.0, 3.0, 2.0, 5.0, 4.0]), 1) is not None
 
 
 def test_drift_by_hand() -> None:
@@ -67,6 +84,9 @@ def test_drift_variance_is_exact_for_a_random_walk_with_drift() -> None:
     y0 = np.zeros((reps, 1))
     y = np.hstack([y0, hist])
     pred = y[:, -1] + h * (y[:, -1] - y[:, 0]) / (t - 1)
+    for row in range(20):  # the formula above is the one drift_method uses
+        f = fc.drift_method(y[row], h)
+        assert f.point[-1] == pytest.approx(pred[row], rel=1e-12, abs=1e-12)
     var = float(np.var(future - pred))
     exact = h * (1 + h / (t - 1))  # 7.2; FPP3's T would give 6.67
     # SE of a variance estimate ≈ var·√(2/reps) ≈ 0.023: 4 SEs.

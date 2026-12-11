@@ -3,7 +3,7 @@
 Seeded (PCG64). Each replication simulates n + h values, forecasts h steps ahead from the
 first n, and counts whether the value h steps ahead lies inside each interval.
 
-* ``random_walk`` (y_t = y_{t-1} + e_t, e ~ N(0, 1), from 0): the naive interval with the true
+* ``random_walk`` (y_t = y_{t-1} + e_t, e ~ N(0, 1), y_1 = e_1): the naive interval with the true
   sigma (exact: nominal coverage), naive with sigma_hat (exact coverage 2F_{t,n-1}(z) - 1, since
   (y_{n+h} - y_n)/(sigma_hat·√h) is Student-t on n - 1 df) and drift with sigma_hat (the true drift
   0 lies inside the drift model, so the coverage is exactly 2F_{t,n-2}(z) - 1).
@@ -12,7 +12,7 @@ first n, and counts whether the value h steps ahead lies inside each interval.
   the estimates).
 
 Vectorised over replications in chunks of at most 10⁶ simulated values; the AR(1) fits are
-closed-form least squares (one regressor and an intercept), row by row."""
+closed-form least squares (one regressor and an intercept), vectorised over rows."""
 
 from __future__ import annotations
 
@@ -62,23 +62,34 @@ def _random_walk(
 ) -> dict[str, BoolArray]:
     walk = np.cumsum(rng.standard_normal((rows, n + h)), axis=1)
     hist, target = walk[:, :n], walk[:, n + h - 1]
+    naive_sd, drift_point, drift_sd = naive_drift_forecast(hist, h)
+    miss = np.abs(target - hist[:, -1])
+    return {
+        "naive_known_sigma": miss <= z * math.sqrt(h),
+        "naive": miss <= z * naive_sd,
+        "drift": np.abs(target - drift_point) <= z * drift_sd,
+    }
+
+
+def naive_drift_forecast(hist: FloatArray, h: int) -> tuple[FloatArray, FloatArray, FloatArray]:
+    """For each row, the h-step naive error SD and the drift point and error SD, the same
+    formulas as ``forecast.naive_method`` and ``forecast.drift_method`` (cross-checked in the
+    tests), vectorised over rows."""
+    n = hist.shape[1]
     d = hist[:, 1:] - hist[:, :-1]
-    last = hist[:, -1]
     sigma_naive = np.sqrt(np.sum(d * d, axis=1) / (n - 1))
     dbar = (hist[:, -1] - hist[:, 0]) / (n - 1)
     dc = d - dbar[:, None]
     sigma_drift = np.sqrt(np.sum(dc * dc, axis=1) / (n - 2))
-    miss = np.abs(target - last)
-    drift_miss = np.abs(target - (last + h * dbar))
-    return {
-        "naive_known_sigma": miss <= z * math.sqrt(h),
-        "naive": miss <= z * sigma_naive * math.sqrt(h),
-        "drift": drift_miss <= z * sigma_drift * math.sqrt(h * (1 + h / (n - 1))),
-    }
+    return (
+        sigma_naive * math.sqrt(h),
+        hist[:, -1] + h * dbar,
+        sigma_drift * math.sqrt(h * (1 + h / (n - 1))),
+    )
 
 
 def ar1_fit_forecast(hist: FloatArray, h: int) -> tuple[FloatArray, FloatArray]:
-    """Row by row: least squares of x_t on (1, x_{t-1}) over the n - 1 pairs, then the h-step
+    """For each row: least squares of x_t on (1, x_{t-1}) over the n - 1 pairs, then the h-step
     point and plug-in error SD (sigma_hat² = RSS/(n - 3), psi_j = phi_hat^j)."""
     n = hist.shape[1]
     xl, yl = hist[:, :-1], hist[:, 1:]

@@ -16,7 +16,7 @@ import numpy as np
 import numpy.typing as npt
 
 from simforge.quant.series import forecast as fc
-from simforge.quant.series.numerics import EPS
+from simforge.quant.series.numerics import EPS, pow2_scale, rounding_floor
 
 FloatArray = npt.NDArray[np.float64]
 COST_PER_ROW = 4  # the fixed O(n) work of any fit (copies, sums), in work units per row
@@ -74,7 +74,7 @@ class Score:
     mase: float | None
     step_mae: list[float | None]  # j = 1..h
     forecasts: int  # origins where the method produced a forecast
-    failed: int  # origins where it could not be fitted (AR, rank-deficient)
+    failed: int  # origins with no usable forecast: not fitted (AR) or errors not finite
     mase_dropped: int  # origins left out of MASE (a flat training window)
 
 
@@ -85,12 +85,18 @@ class Evaluation:
     benchmark: fc.Method
 
 
-def _scale(train: FloatArray, period: int | None) -> float | None:
-    """In-sample one-step MAE of naive (or seasonal naive); None if at rounding level."""
+def _scale(train: FloatArray, period: int | None) -> tuple[float, float] | None:
+    """In-sample one-step MAE of naive (or seasonal naive) as (q, s) with the MAE equal to q/s:
+    computed on train·s (s a power of two, so exact) so that data near the float limit cannot
+    overflow. None when q is at or below 8 eps times 5.5's rounding floor of the window (for
+    levels, max|y|): that window is flat to rounding."""
+    s = pow2_scale(train)
+    ts = train * s
     lag = 1 if period is None else period
-    d = np.abs(train[lag:] - train[:-lag])
+    d = np.abs(ts[lag:] - ts[:-lag])
     q = math.fsum(d.tolist()) / len(d)
-    return None if q <= 8.0 * EPS * float(np.max(np.abs(train))) else q
+    floor = rounding_floor(ts, "difference")
+    return None if q <= 8.0 * EPS * floor else (q, s)
 
 
 def evaluate(
@@ -115,7 +121,7 @@ def evaluate(
     for t in origins:
         train = y_work[:t].copy()  # the only slice of the data: nothing after t is visible
         actual = y_orig[t : t + h]
-        q = _scale(y_orig[:t].copy(), period)
+        scale = _scale(y_orig[:t].copy(), period)
         for m in methods:
             f, _ = forecast_with(m, train, h, period, ar_order)
             if f is None:
@@ -130,10 +136,11 @@ def evaluate(
             count[m] += 1
             for j in range(h):
                 sums[m][j].append(float(err[j]))
-            if q is None:
+            if scale is None:
                 dropped[m] += 1
             else:
-                scaled[m].extend((np.abs(err) / q).tolist())
+                q, s_q = scale
+                scaled[m].extend((np.abs(err) * s_q / q).tolist())
     scores: dict[str, Score] = {}
     for m in methods:
         flat = [e for step in sums[m] for e in step]
@@ -145,6 +152,8 @@ def evaluate(
         mae = s * (math.fsum(abs(e) / s for e in flat) / len(flat))
         rmse = s * math.sqrt(math.fsum((e / s) ** 2 for e in flat) / len(flat))
         mase = math.fsum(scaled[m]) / len(scaled[m]) if scaled[m] else None
-        step = [math.fsum(abs(e) for e in col) / len(col) if col else None for col in sums[m]]
+        step = [
+            s * (math.fsum(abs(e) / s for e in col) / len(col)) if col else None for col in sums[m]
+        ]
         scores[m] = Score(mae, rmse, mase, step, count[m], failed[m], dropped[m])
     return Evaluation(origins, scores, "naive" if period is None else "seasonal_naive")

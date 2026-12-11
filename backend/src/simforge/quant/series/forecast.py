@@ -46,7 +46,8 @@ def _sd(residuals: FloatArray, divisor: int) -> float:
 
 
 def mean_method(y: FloatArray, h: int) -> Forecast:
-    """ȳ; sigma_hat² = Σ(y - ȳ)²/(T - 1); error SD sigma√(1 + 1/T), exact for i.i.d. normal data."""
+    """ȳ; sigma_hat² = Σ(y - ȳ)²/(T - 1); error SD sigma√(1 + 1/T), exact for i.i.d. normal data
+    with sigma known (with sigma_hat the z interval is approximate)."""
     t = len(y)
     s = pow2_scale(y)
     ys = y * s
@@ -131,10 +132,14 @@ class ArFit:
 def select_order(y: FloatArray, limit: int) -> tuple[int | None, list[float | None]]:
     """AIC = n_eff·ln(RSS/n_eff) + 2(k + 1) for k = 1..limit, every order on the same rows
     (limit..T-1), from one QR of [1, lags, y]: RSS_k = ‖R[k+1:, -1]‖². Rank-deficient orders
-    are skipped (None); ties and RSS = 0 go to the smaller order. None if no order is valid."""
+    are skipped (None); ties and RSS = 0 go to the smaller order. None if no order is valid.
+    A None AIC therefore means rank-deficient or a perfect fit (RSS = 0, AIC -inf): the caller
+    only reports that the order was not scored. No order is tried when n_eff <= limit + 1."""
+    n = len(y) - limit
+    if limit < 1 or n <= limit + 1:
+        return None, []
     s = pow2_scale(y)
     ys = y * s
-    n = len(y) - limit
     r = _r(ys, limit, limit)
     aics: list[float | None] = []
     best: int | None = None
@@ -152,10 +157,13 @@ def select_order(y: FloatArray, limit: int) -> tuple[int | None, list[float | No
 
 
 def fit_ar(y: FloatArray, p: int) -> ArFit | None:
-    """Conditional least squares on rows p..T-1 by one QR; None if rank-deficient."""
+    """Conditional least squares on rows p..T-1 by one QR; None if rank-deficient or if
+    n_eff = T - p leaves no degree of freedom for sigma_hat (n_eff <= p + 1)."""
+    n = len(y) - p
+    if p < 1 or n <= p + 1:
+        return None
     s = pow2_scale(y)
     ys = y * s
-    n = len(y) - p
     r = _r(ys, p, p)
     if not _rank_ok(r, p, n):
         return None

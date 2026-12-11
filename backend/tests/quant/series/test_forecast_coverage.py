@@ -2,8 +2,8 @@
 
 The known-sigma and known-parameter rows must cover at the nominal level; naive and drift with
 sigma_hat at the exact Student-t level. Each check uses the central 99.9 % binomial range
-(``binomial_band``), so a correct implementation fails one check about once in a thousand
-seeds; the seeds are fixed."""
+(``binomial_band``). With about 25 such checks, a correct implementation would fail one of
+them for roughly 2.5 % of seed choices; the seeds are fixed, so the run is deterministic."""
 
 from __future__ import annotations
 
@@ -62,6 +62,18 @@ def test_ar1_fit_forecast_matches_forecast_module() -> None:
         f = fc.ar_forecast(hist[i], fit, 5)
         assert point[i] == pytest.approx(f.point[-1], rel=1e-10, abs=1e-12)
         assert sd[i] == pytest.approx(f.sd[-1], rel=1e-10)
+
+
+def test_naive_drift_match_forecast_module() -> None:
+    rng = np.random.default_rng(12)
+    hist = np.cumsum(rng.standard_normal((6, 25)), axis=1)
+    naive_sd, drift_point, drift_sd = cov.naive_drift_forecast(hist, 4)
+    for i in range(len(hist)):
+        naive = fc.naive_method(hist[i], 4)
+        drift = fc.drift_method(hist[i], 4)
+        assert naive_sd[i] == pytest.approx(naive.sd[-1], rel=1e-12)
+        assert drift_point[i] == pytest.approx(drift.point[-1], rel=1e-12, abs=1e-12)
+        assert drift_sd[i] == pytest.approx(drift.sd[-1], rel=1e-12)
 
 
 def test_seeded() -> None:
