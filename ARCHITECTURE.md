@@ -89,7 +89,10 @@ simforge/
 │   │   │                              refused), transforms.py (returns, rolling SD),
 │   │   │                              autocorrelation.py (ACF, PACF, bands, Ljung-Box),
 │   │   │                              stationarity.py (ADF, KPSS by statsmodels), decompose.py
-│   │   │                              (STL), numerics.py, model.py, schemas.py
+│   │   │                              (STL), numerics.py, model.py, schemas.py; forecasting
+│   │   │                              (5.6): forecast.py (baselines, AR(p) by QR, ψ-weights),
+│   │   │                              evaluate.py (rolling origin, MASE), forecast_model.py,
+│   │   │                              forecast_coverage.py + forecast_coverage_model.py
 │   │   ├── persistence/             SQLite experiment log (stdlib sqlite3)
 │   │   ├── api/                     FastAPI routes (physics, oscillator, economy, quant, experiments; each
 │   │   │                              model's registry entry sits next to its route),
@@ -389,6 +392,16 @@ stored inputs are the column positions and the settings as sent (nulls stay null
 re-derives the defaults); the stored summary holds counts, flags and the statsmodels version,
 so a replay under a different statsmodels shows a mismatch. The version is not put in the run
 metadata's environment, which would change every model's stored environment.
+
+**Forecasting (roadmap 5.6).** `quant.series.forecast` reuses the 5.5 loader and adds no
+dependency: the four baselines and the AR(p) are SimForge's own code (`forecast.py`), the AR fitted
+through one unpivoted QR whose R also gives every lower order's RSS, so the AIC search costs one
+factorisation. `evaluate.py` holds the rolling origin; the training slice `y[:t].copy()` is made in
+one place, the no-look-ahead guarantee a perturbation test checks. Every bound that depends on T is
+refused before any fit, and the work (Σ n_eff·(columns + 4) over all fits, an upper bound from T and
+the settings alone) is charged to a `WorkBudget` of 150,000,000 before running. Stored inputs are
+the column positions and the settings as sent; the summary holds counts and the resolved settings.
+`quant.series.forecast.coverage` is a separate seeded model like 5.3's and 5.4's.
 
 ### 14. Request bodies are capped before they are read
 `api/body_limit.py` refuses any request body larger than `MAX_REQUEST_BYTES` with 413: at once
@@ -1044,6 +1057,8 @@ registry, the experiment log, replay and the 1.6 wiring.
 | POST | `/api/v1/quant/stats/ols` | Least squares of one numeric column on 1-10 others of the cleaned table, with classical and HC0-HC3 standard errors and diagnostics (roadmap 5.4) |
 | POST | `/api/v1/quant/stats/ols/coverage` | Seeded simulation of how often the classical and HC slope intervals contain the true slope, with equal or unequal error spread (roadmap 5.4) |
 | POST | `/api/v1/quant/series/analyse` | One column of the cleaned table in date order: a transform, rolling SD, ACF and PACF with bands, Ljung-Box, ADF and KPSS, and STL with a period (roadmap 5.5) |
+| POST | `/api/v1/quant/series/forecast` | Forecasts from the mean, naive, seasonal naive and drift baselines and an AR(p) with 80 % and 95 % intervals, scored by rolling origin against the naive benchmark (roadmap 5.6) |
+| POST | `/api/v1/quant/series/forecast/coverage` | Seeded coverage of forecast intervals on random walks and AR(1) series, with exact targets where known (roadmap 5.6) |
 | GET | `/api/v1/experiments`, `/api/v1/experiments/{run_id}` | Experiment log |
 | GET | `/api/v1/experiments?lab=&limit=&offset=` | The log, newest first, with each model's one-line headline |
 | PATCH | `/api/v1/experiments/{run_id}` | Set a run's name and note (nothing else can change) |

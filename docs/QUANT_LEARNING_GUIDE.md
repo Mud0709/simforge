@@ -42,6 +42,7 @@ in Part 8, without solutions on purpose: send me your working and I'll give feed
 - [Part 12 — Correlation, and how far to trust its interval (roadmap 5.3)](#part-12--correlation-and-how-far-to-trust-its-interval-roadmap-53)
 - [Part 13 — Regression with honest standard errors (roadmap 5.4)](#part-13--regression-with-honest-standard-errors-roadmap-54)
 - [Part 14 — Time series: memory, stationarity and seasons (roadmap 5.5)](#part-14--time-series-memory-stationarity-and-seasons-roadmap-55)
+- [Part 15 — Forecasting, and scoring forecasts honestly (roadmap 5.6)](#part-15--forecasting-and-scoring-forecasts-honestly-roadmap-56)
 - [Changelog](#changelog)
 
 ---
@@ -523,7 +524,7 @@ It does **not** show the data are accurate. A file of invented numbers hashes pe
 A profile depends on more than the file: the delimiter, the markers and the overrides change
 the result. So the run's identity (`input_hash`) covers all of them:
 
-<!-- src: backend/src/simforge/api/routes/quant.py:47-53 -->
+<!-- src: backend/src/simforge/api/routes/quant.py:56-62 -->
 ```python
 def _profile_inputs(_: ProfileRequest, result: profiling.ProfileComputation) -> dict[str, Any]:
     # Identity of the computation: the file's bytes (by hash and size) and every option.
@@ -1500,7 +1501,210 @@ as a mismatch rather than passing silently.
 4. Take the monthly sample with `c`, then with `ct`. Which cell of the joint table changes, and
    which description of the series (a level, or a level plus a trend) fits the plot?
 
+## Part 15 — Forecasting, and scoring forecasts honestly (roadmap 5.6)
+
+### 15.1 The simplest honest guesses
+Before trusting a clever forecast, ask what a lazy one would have said. The page `/quant/forecast`
+always offers four lazy forecasts, the **baselines** (Hyndman and Athanasopoulos, *Forecasting:
+Principles and Practice*, 3rd ed., §5.2, "FPP3"):
+
+| Method | Forecast for every step ahead | When it is the right model |
+|---|---|---|
+| Mean | the average of the past, ȳ | values scattered around a fixed level |
+| Naive | the last value, y_T | a random walk (prices, often) |
+| Seasonal naive | the value one season ago | a strong repeating season |
+| Drift | the line from the first value to the last, y_T + j(y_T − y₁)/(T − 1) | a random walk with a steady trend |
+
+and one fitted model, the **AR(p)** (autoregression): yₜ = c + φ₁yₜ₋₁ + … + φₚyₜ₋ₚ + eₜ, a
+regression of each value on the p before it. Part 13's least squares fits it; Part 14's PACF
+hints at p; here AIC chooses it unless you do.
+
+Why bother with baselines? Because a complicated model that cannot beat "tomorrow equals today"
+is not forecasting, it is decorating. Every score on the page is relative to naive (or seasonal
+naive when you give a period).
+
+**Worked example (by hand).** y = 3, 5, 4, 6, 8 (T = 5), period m = 2, three steps ahead.
+
+- **Mean:** ȳ = 26/5 = 5.2 at every step.
+- **Naive:** 8, 8, 8.
+- **Seasonal naive:** step 1 repeats the value one season back from step 1, y₄ = 6; step 2
+  repeats y₅ = 8; step 3 goes round again, y₄ = 6. So 6, 8, 6.
+- **Drift:** slope (8 − 3)/4 = 5/4, so 8 + 5/4 = 9.25, then 10.5, then 11.75.
+
+**Checkpoint 15.1.** For y = 2, 4, 3, 5, 7, 6 write down all four baselines three steps ahead
+(m = 2). Which two methods agree at step 2, and why?
+
+### 15.2 Why intervals widen
+A forecast without an interval hides how unsure it is. Each method has its own model of how the
+series moves, and the interval comes from that model's errors.
+
+**Naive, on a random walk.** If yₜ = yₜ₋₁ + eₜ with independent errors of SD σ, then
+y_{T+h} = y_T + e_{T+1} + … + e_{T+h}. The forecast error is a sum of h independent errors, so
+its variance is hσ² and its SD is **σ√h**. Errors add up; the fan opens like a square root.
+
+**σ has to be estimated.** For naive, σ̂² is the average squared one-step change:
+σ̂² = Σ(yₜ − yₜ₋₁)²/(T − 1). In the example the changes are 2, −1, 2, 2, so
+σ̂² = (4 + 1 + 4 + 4)/4 = 13/4. The 95 % interval one step ahead is
+
+  8 ± 1.96 × √(13/4) = 8 ± 3.53, from 4.47 to 11.53,
+
+and three steps ahead 8 ± 1.96 × √(39/4) = 8 ± 6.12.
+
+Each method divides by its own count of usable pieces (degrees of freedom), so that σ̂² is
+unbiased: the mean by T − 1 (one mean estimated), naive by T − 1 (T − 1 changes), seasonal naive
+by T − m (T − m seasonal changes), drift by T − 2 (T − 1 changes, one slope estimated).
+
+**Drift needs one more term.** The slope is estimated from the same data, and its error grows
+with the horizon: the forecast error's variance is σ²h(1 + h/(T − 1)). FPP3 prints T in place of
+T − 1; with T − 1 increments the variance is exactly this (a test checks it by simulation at
+T = 6, where the two differ most). **[Beyond IB]**
+
+**A stationary AR levels off.** For an AR(1) with |φ| < 1, the error variance h steps ahead is
+σ²(1 + φ² + φ⁴ + … + φ^{2(h−1)}) = σ²(1 − φ^{2h})/(1 − φ²), a geometric series. As h grows it
+approaches σ²/(1 − φ²), the variance of the series itself: far ahead, the best guess is the
+long-run mean, and the interval is as wide as the series' own spread. For a general AR(p) the
+1, φ, φ², … become the **ψ-weights**: how much a shock today still moves the series j steps
+later. A per-run check confirms them against the forecast recursion fed a single unit shock.
+
+| Method | SD of the error h steps ahead |
+|---|---|
+| Mean | σ̂√(1 + 1/T) (flat) |
+| Naive | σ̂√h |
+| Seasonal naive | σ̂√(k + 1), k = full seasons already passed |
+| Drift | σ̂√(h(1 + h/(T − 1))) |
+| AR(p) | σ̂√(ψ₀² + … + ψ²_{h−1}) |
+
+**Checkpoint 15.2.** An AR(1) has φ = 0.7 and σ = 1. Compute the 95 % half-width one step and
+very many steps ahead. Why does the second not keep growing?
+
+### 15.3 Training data and test data
+How good is a forecaster? The tempting answer is to fit it to all the data and measure how
+closely it follows them. That flatters it: the model has already *seen* those values, and a
+model with enough knobs can follow anything it has seen. The question that matters is how well
+it predicts values it has **not** seen.
+
+**Rolling-origin evaluation** (FPP3 §5.10, "time series cross-validation") answers that
+question many times over. Pick an origin t. Refit every method on y₁ … yₜ only, forecast the
+next h values, and record the errors against what actually happened. Move the origin forward
+and repeat. The page uses up to 200 origins spread evenly from an initial window to T − h.
+
+```
+origin 1:  [train train train train] test test
+origin 2:  [train train train train train] test test
+origin 3:  [train train train train train train] test test
+```
+
+The training data are cut in exactly one line of code, so a mistake cannot hide anywhere else:
+
+<!-- src: backend/src/simforge/quant/series/evaluate.py:132-135 -->
+```python
+    for t in origins:
+        train = y_work[:t].copy()  # the only slice of the data: nothing after t is visible
+        trained_on.append(len(train))
+        actual = y_orig[t : t + h]
+```
+
+A test changes every value after an origin and checks that nothing forecast at that origin
+moved, for every method. A per-run check confirms that each origin's fits saw exactly t values.
+Phase 6's backtests rest on the same guarantee.
+
+**Checkpoint 15.3.** Someone fits an AR(12) to all 144 months, then reports its one-step errors
+on months 100 to 144. Why is that score too good, and what would the page do instead?
+
+### 15.4 MASE: better than naive?
+Mean absolute error (MAE) is in the series' own units: 2.4 units of sales means nothing for
+temperatures. Comparing across series needs a scale-free measure. **MASE** (mean absolute
+scaled error; Hyndman and Koehler 2006) divides each error by Q, the average one-step error the
+naive method made *inside that origin's training window*:
+
+  MASE = mean of |error| / Q.
+
+**MASE below 1 means better than naive on average; above 1, worse.** RMSE (root mean squared
+error) punishes big misses more than MAE does; both are shown.
+
+**Worked example.** y = 1, 3, 2, 4, 3, 5, 4, 6, 5, 7, 6, 8, origins after 6, 8 and 10 values,
+h = 2, the naive method. At each origin naive forecasts the last value twice; the next two
+actual values are one below and one above it, so every error is ±1 and MAE = 1. The scales:
+the first six values change by 2, 1, 2, 1, 2, so Q = 8/5; after eight values Q = 11/7; after ten,
+Q = 14/9. So
+
+  MASE = (5/8 + 7/11 + 9/14)/3 ≈ 0.635.
+
+Notice that MASE can be above 1 even for naive itself when h > 1: its errors several steps
+ahead are bigger than its own one-step errors in the training window. The fair comparison is
+between methods on the same origins, which is what the "against naive" column does.
+
+A training window that is flat to rounding has Q ≈ 0; dividing by it would be meaningless, so
+that origin is left out of MASE (MAE and RMSE keep it) and the page counts how many were.
+
+The accuracy table is captioned *observed on this series and period, not a general ranking*. A
+method that wins here can lose on the next series. **Scores are evidence, not verdicts.**
+
+**Checkpoint 15.4.** Method A has MAE 3.0 and MASE 0.9; method B has MAE 2.8 and MASE 1.1 on a
+different series. Can you say which method is better? What would you need?
+
+### 15.5 Logs: the median, not the mean
+Prices and sales grow by percentages, so their changes are often steadier on the log scale.
+With **log** ticked, every method forecasts ln y, and the page maps back with exp.
+
+The interval maps back exactly: exp keeps order, so if ln y lies between a and b with 95 %
+probability, y lies between eᵃ and eᵇ with 95 % probability. The point does not map so simply.
+If ln y is normal with mean μ and SD s, then e^μ is the **median** of y (half above, half below),
+but the **mean** of y is e^{μ + s²/2}, larger. The page labels the point "median" and says so.
+With s = 0.1 the two differ by 0.5 %; with s = 1 by 65 %.
+
+**Checkpoint 15.5.** Why is the interval in the original units not symmetric around the median?
+
+### 15.6 Plug-in intervals are too narrow
+Every interval above uses σ̂ (and for the AR, φ̂) as if they were the true values. They are
+estimates, so the intervals are a little too narrow. How much? The coverage section at the
+bottom of the page simulates thousands of series and counts how often the true future value
+lands inside each interval.
+
+| Interval | What theory says | Label |
+|---|---|---|
+| Naive with the true σ, on a random walk | 95 % exactly | Exact |
+| Naive with σ̂ | 2F_t(1.96) − 1 on n − 1 degrees of freedom: 94.03 % at n = 30 | Exact |
+| Drift with σ̂ | the same on n − 2: 94.00 % at n = 30 | Exact |
+| AR(1) with the true φ | 95 % exactly | Exact |
+| AR(1) fitted (plug-in) | nothing simple | Observed: 88.9 % at n = 30, h = 5 |
+
+The σ̂ shortfall is small and known exactly: using a Student-t quantile instead of 1.96 would
+remove it. The fitted AR's shortfall is bigger and grows with h, because an error in φ̂ is
+raised to the power h in the forecast. That is why every interval on the page is labelled
+*approximate*.
+
+**Checkpoint 15.6.** At n = 300 the fitted AR(1) covered 94.3 %. Why does a longer history
+help?
+
+### 15.7 How we know it works
+| Claim | How it was checked | Label |
+|---|---|---|
+| Baselines and intervals | The y = 3, 5, 4, 6, 8 example in fractions; drift variance by simulation | Tested (by hand, seeded) |
+| AR fit, forecasts, SEs, order | statsmodels' AutoReg and ar_select_order on seeded series | Tested (independent implementation) |
+| Ljung-Box on AR residuals | statsmodels' acorr_ljungbox | Tested (independent implementation) |
+| ψ-weights | AR(1) closed form; the recursion's impulse response on every run | Tested; checked per run |
+| No look-ahead | Perturbing the future changes nothing at the origin, every method | Tested (invariant) |
+| MASE | The 12-value example in fractions | Tested (by hand) |
+| Coverage | True-σ, true-parameter and Student-t rows inside the 99.9 % binomial band | Tested (seeded) |
+| Huge, tiny and explosive data | Values near 10³⁰⁰ and 10⁻³⁰⁰ give the same answers scaled; overflow is null with a note | Tested |
+
+### Exercises (no solutions)
+1. Load **Monthly series with a season**, period 12. Which methods beat seasonal naive, by how
+   much, and does the per-step MAE chart say the advantage holds at every horizon?
+2. Load **Random-walk prices** with log. Read the naive interval's half-width at steps 1, 4 and 9.
+   Do their ratios match √h?
+3. Load **AR(1) series**. AIC's order and φ̂: how close to the true φ = 0.7 in its description?
+   Set the AR order to 6 and compare the MASE. What does a too-large order cost?
+4. In the coverage section, keep n = 30 and raise h from 1 to 10 for the AR(1). Plot the fitted
+   coverage against h by hand. Explain the shape in two sentences.
+
+
 ## Changelog
+- **2026-12-11 (roadmap 5.6):** Part 15 added: the four baselines and the AR(p), why intervals
+  widen (σ√h, drift's extra term, a stationary AR levelling off, ψ-weights), training versus test
+  data and rolling-origin evaluation, MASE against naive, the median after exp, and why plug-in
+  intervals are too narrow. Contents now lists Part 15.
 - **2026-12-10 (roadmap 5.5):** Part 14 added: order as information and why gaps are refused,
   transforms and returns computed without cancellation, trailing rolling volatility and
   annualising, the ACF, PACF, their bands and Ljung-Box, ADF and KPSS read together, STL

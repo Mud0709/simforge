@@ -286,6 +286,15 @@ is given. Checked against NIST's lag-1 autocorrelations, hand-worked examples, A
 statsmodels and seeded size and power simulations; three seeded samples (random-walk prices, an
 AR(1) series, a monthly series with a season) come with it.
 
+**Forecasting** (roadmap 5.6, `/quant/forecast`). Forecast a column a few steps ahead with four
+simple baselines (the mean, the last value, the value one season ago, a straight-line drift) and an
+AR(p) model whose order AIC can choose, each with 80 % and 95 % intervals (the log option gives
+medians). Every method is refitted at up to 200 past origins using only the data before each, and
+scored by MAE, RMSE and MASE against the naive forecast, labelled as evidence about this series
+only. A seeded simulation checks how often the intervals catch the future, against exact
+coverage where it is known. Checked against hand-worked fractions, statsmodels' AutoReg and
+Ljung-Box, AR(1) theory and the no-look-ahead perturbation test.
+
 **IB Foundations: describing data the IB way** (`/foundations/quant/descriptive`, Track A,
 Maths AA 4.2-4.3). Type a data set and get the mean, median, mode, quartiles, σ, the 1.5 × IQR
 outliers and a box plot, with the IB conventions (medians of halves, σ dividing by n) beside

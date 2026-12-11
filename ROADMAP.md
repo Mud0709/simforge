@@ -149,10 +149,10 @@ engine is validated.
 | 4.4 | **Long-run integrator comparison.** Euler, RK4, symplectic Euler and velocity Verlet on the 2.4 driver over many orbits, against the exact orbit; `/physics/orbits/integrators` | ✅ |
 | 4b | **Kinetic-theory gas** (4.5). Up to 200 elastic hard discs, one or two species, in an event-queue engine cross-checked with 4.2's: pressure from the wall impulses (Z beside the virial and Henderson references), temperature, the speed distribution tested against the exact finite-N law, equipartition; `/physics/gas` | ✅ |
 
-## Phase 5: Quant Research Lab, data, statistics and forecasting 🔜
+## Phase 5: Quant Research Lab, data, statistics and forecasting ✅
 Adds pandas for data handling. Cleaning recipes, exploration, correlation, OLS and diagnostics (NIST StRD references,
 confidence-interval coverage simulations), time series and forecasting against baselines.
-(phase plan: `docs/plans/ROADMAP_5_PHASE_PLAN.md`; 5.1 plan: `docs/plans/ROADMAP_5_1_PLAN.md`; 5.2 plan: `docs/plans/ROADMAP_5_2_PLAN.md`; 5.3 plan: `docs/plans/ROADMAP_5_3_PLAN.md`; 5.4 plan: `docs/plans/ROADMAP_5_4_PLAN.md`; 5.5 plan: `docs/plans/ROADMAP_5_5_PLAN.md`)
+(phase plan: `docs/plans/ROADMAP_5_PHASE_PLAN.md`; 5.1 plan: `docs/plans/ROADMAP_5_1_PLAN.md`; 5.2 plan: `docs/plans/ROADMAP_5_2_PLAN.md`; 5.3 plan: `docs/plans/ROADMAP_5_3_PLAN.md`; 5.4 plan: `docs/plans/ROADMAP_5_4_PLAN.md`; 5.5 plan: `docs/plans/ROADMAP_5_5_PLAN.md`; 5.6 plan: `docs/plans/ROADMAP_5_6_PLAN.md`)
 
 | Step | Outcome | Status |
 |---|---|---|
@@ -161,9 +161,9 @@ confidence-interval coverage simulations), time series and forecasting against b
 | 5.3 | **Correlation.** Pearson and Spearman for every pair of up to 8 columns (pairwise rows), exact and approximate p-values, Fisher z intervals, a stated many-tests warning; a seeded coverage simulation beside the exact coverage (Hotelling's density) and a heavy-tailed counterexample; NIST StRD Norris; `quant.stats.correlation`, `quant.stats.correlation.coverage`, `/quant/correlation` | ✅ |
 | 5.4 | **OLS.** Least squares by pivoted QR with one refinement step on an exact residual (all 11 NIST StRD linear regression files), classical and HC0-HC3 standard errors, residual and Q-Q plots, Cook's distance, Breusch-Pagan, Jarque-Bera, Durbin-Watson; a seeded coverage simulation with equal and unequal spread; `quant.stats.ols`, `quant.stats.ols.coverage`, `/quant/regression` | ✅ |
 | 5.5 | **Time-series analysis.** One column in date order (gaps refused, never bridged); log, differences and returns without cancellation; trailing rolling SD with annualising; ACF and PACF with white-noise and Bartlett bands, Ljung-Box; ADF and KPSS side by side (from 50 values) with a joint reading; STL decomposition; seeded size and power tests; three seeded samples; `quant.series.analyse`, `/quant/series` | ✅ |
-| 5.6 | **Forecasting** against naive baselines, with prediction intervals and rolling-origin evaluation; `/quant/forecast` | 🔜 |
+| 5.6 | **Forecasting.** Mean, naive, seasonal naive and drift baselines and an AR(p) (own least squares by QR, AIC order) with 80 % and 95 % intervals, a log option (medians); rolling-origin evaluation with no look-ahead, MAE, RMSE and MASE against the naive benchmark; a seeded interval-coverage simulation with exact Student-t targets; `quant.series.forecast`, `quant.series.forecast.coverage`, `/quant/forecast` | ✅ |
 
-## Phase 6: Quant Research Lab, backtesting and overfitting ⏳
+## Phase 6: Quant Research Lab, backtesting and overfitting 🔜
 Walk-forward engine with a no-look-ahead guarantee test, costs, out-of-sample validation,
 overfitting dashboard.
 

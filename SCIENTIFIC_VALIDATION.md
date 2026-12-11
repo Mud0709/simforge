@@ -3875,6 +3875,92 @@ scaled values. All numerical diagnostics.
 The worst request (50,000 values, period 1,000 with robust STL, window 1,000, 200 lags, `ct`)
 took 3.0 s (STL 1.8 s, ADF 0.7 s; plan target 4 s). Observed, not a guarantee for other machines.
 
+## `quant.series.forecast` v1.0.0: forecasting against baselines (roadmap 5.6)
+
+### What it computes, and what it does not
+One column of the 5.1 cleaned table, read by 5.5's loader (date order; gaps refused, never
+bridged), optionally on the log scale, forecast h steps ahead by up to five methods, each with
+80 % and 95 % intervals; then a rolling-origin evaluation that refits every method at up to 200
+past origins and scores it against the naive (or seasonal naive) benchmark. It does not choose a
+period or a transform, it fits no ARIMA, ETS or GARCH, and a good score is evidence about this
+series and period only. No statsmodels at run time: every method is SimForge's own code.
+
+| Quantity | Definition | Label |
+|---|---|---|
+| Mean | ŷ = ȳ; σ̂² = Σ(y − ȳ)²/(T − 1); SD of the error σ̂√(1 + 1/T) | Approximate (exact with σ known for i.i.d. normal data) |
+| Naive | ŷ = y_T; σ̂² = Σ(yₜ − yₜ₋₁)²/(T − 1); SD σ̂√h | Approximate (exact with σ known for a random walk) |
+| Seasonal naive | ŷ_{T+j} = y_{T+j−m(k+1)}, k = ⌊(j − 1)/m⌋; σ̂² over the T − m seasonal changes; SD σ̂√(k + 1) | Approximate |
+| Drift | ŷ = y_T + j(y_T − y₁)/(T − 1); σ̂² = Σ(dₜ − d̄)²/(T − 2) over the increments; SD σ̂√(j(1 + j/(T − 1))) (FPP3 prints T; T − 1 is the exact variance) | Approximate (variance exact for a random walk with drift) |
+| AR(p) | Conditional least squares on rows p+1..T by one unpivoted QR of [1, lags, y]; σ̂² = RSS/(n_eff − p − 1); RSS ≤ (8ε)²Σy² is an exact fit (σ̂ = 0); points by recursion; SD σ̂√(Σ_{j<h} ψⱼ²) (plug-in) | Approximate (estimates taken as known) |
+| AR order | AIC = n ln(RSS/n) + 2(k + 1) for k = 1..min(12, ⌊T/10⌋), every order on the same rows from one QR; rank-deficient orders skipped; ties to the smaller order | Stated rule |
+| AR SEs | 5.4's classical SEs of the same regression | Conditional, asymptotic |
+| AR roots | `numpy.roots`; largest \|root\| ≥ 1 − 10⁻⁸ is "not stationary" (a note: intervals grow without bound) | Stated rule |
+| Ljung-Box on AR residuals | 5.5's Q with h = 10 (or 2m), capped at ⌊n_eff/5⌋; χ² on h − p df, null if ≤ 0 or σ̂ = 0 | Asymptotic |
+| Intervals | point ± z·SD, z = 1.2816 (80 %), 1.9600 (95 %) | Approximate (Student-t would be exact for the baselines with σ̂) |
+| Log | every method on ln y; exp of the point (the median of y) and of both ends | Exact mapping of the interval; the point is a median |
+| Rolling origin | origins tᵢ = T₀ + ⌊i(T − h − T₀)/(K − 1)⌋, repeats removed; each fit sees y[:t] only | Stated rule |
+| MAE, RMSE | over every origin and step, on the original scale | Observed |
+| MASE | mean of \|error\|/Q_t, Q_t = the in-sample one-step MAE of naive (seasonal naive with a period) on that training window (Hyndman and Koehler 2006); a window with Q_t ≤ 8ε × its rounding floor is left out (counted) | Observed |
+| Worse than benchmark | MASE above the benchmark's, on the same origins; null if either failed anywhere | Observed |
+
+Defaults: horizon min(10, ⌈T/2⌉ − 1); initial window max(⌈T/2⌉, m + 1, 3P₀ + 3). Refused (422)
+before any fit: fewer than 20 values, a constant series, log with a value ≤ 0, seasonal naive
+without a period, period > ⌊T/2⌋, horizon ≥ T/2, a given AR order with T − p ≤ 2(p + 1) or
+collinear lags, an initial window below max(10, m + 1, 3p + 3) or with initial + h > T, and work
+above the limit. Every method works on the series scaled by an exact power of two; a value that
+overflows (an explosive AR, exp of a huge log) is null with a note, never inf.
+
+### Coverage simulation: `quant.series.forecast.coverage` v1.0.0
+Seeded (PCG64). Random walk (σ = 1, y₁ = e₁) or AR(1) (φ = 0.7, c = 0, σ = 1, 100 burn-in);
+n 20-1,000, h 1-20, replications 100-20,000, level 0.8 or 0.95; work replications × (n + h + 100)
+≤ 20,000,000. Each row counts how often y_{n+h} lands inside the interval.
+
+| Row | Coverage | Label |
+|---|---|---|
+| Naive, true σ (random walk) | the nominal level | Exact |
+| Naive, σ̂ (random walk) | 2F_{t,n−1}(z) − 1: (y_{n+h} − y_n)/(σ̂√h) is Student-t on n − 1 df | Exact |
+| Drift, σ̂ (random walk, true drift 0) | 2F_{t,n−2}(z) − 1 | Exact |
+| AR(1), true parameters | the nominal level | Exact |
+| AR(1), fitted plug-in | none derived | Observed |
+
+Measured (2026-12-11, 20,000 replications, seed 101, 95 % level; exact value after the slash):
+
+| n, h | naive true σ | naive σ̂ | drift σ̂ | AR(1) true | AR(1) fitted |
+|---|---|---|---|---|---|
+| 20, 1 | 95.14 / 95.00 | 93.82 / 93.52 | 93.56 / 93.43 | 94.86 / 95.00 | 91.39 (observed) |
+| 30, 1 | 94.94 / 95.00 | 93.99 / 94.03 | 93.70 / 94.00 | 94.87 / 95.00 | 92.93 (observed) |
+| 30, 5 | 95.00 / 95.00 | 93.77 / 94.03 | 94.11 / 94.00 | 94.90 / 95.00 | 88.92 (observed) |
+| 300, 5 | 95.25 / 95.00 | 95.08 / 94.91 | 94.98 / 94.91 | 94.88 / 95.00 | 94.25 (observed) |
+
+The fitted AR(1) interval under-covers most with a short history and a long horizon: it treats
+φ̂ as known, and an error in φ̂ grows with h.
+
+### What is tested (`backend/tests/quant/series/test_forecast*.py`, `test_evaluate.py`, `tests/api/test_quant_forecast_api.py`)
+| Check | Kind |
+|---|---|
+| y = 3, 5, 4, 6, 8, m = 2: every baseline's points, σ̂ and SDs in fractions (rel 10⁻¹⁵), seasonal naive beyond two seasons | Hand-derived |
+| Drift variance h(1 + h/(T − 1)) by simulation at T = 6 (200,000 replications, 4 SEs) | Statistical (seeded) |
+| AR coefficients, forecasts and SEs against statsmodels `AutoReg` (rel 10⁻¹⁰, SEs rescaled by √(n_eff/(n_eff − p − 1))); orders against `ar_select_order` on three seeded series | Independent implementation |
+| AR(1): ψ-sum equals σ²(1 − φ²ʰ)/(1 − φ²); ψ-weights equal the impulse response of the recursion | Closed form |
+| Ljung-Box on AR residuals against `acorr_ljungbox(model_df=p)` (rel 10⁻⁸) | Independent implementation |
+| Origins by hand (7 cases); MASE on y = 1, 3, 2, 4, 3, 5, 4, 6, 5, 7, 6, 8 with three origins = (5/8 + 7/11 + 9/14)/3 | Hand-derived |
+| No look-ahead: changing every value from an origin on leaves every forecast made there unchanged, for all five methods, with and without log, AR given and by AIC | Invariant |
+| Coverage: true-σ and true-parameter rows inside the 99.9 % binomial band around the nominal level; naive and drift inside the band around their exact values (n = 30, 300; 20,000 replications); the vectorised simulation formulas equal the model's methods (rel 10⁻¹²) | Statistical (seeded), cross-check |
+| A straight line (an exact AR(1) fit: σ̂ = 0, width-0 intervals, unit-root note), a flat training window (MASE left out), values near 10³⁰⁰ and 10⁻³⁰⁰ (scale invariance, rel 10⁻⁹), an explosive AR at 10³⁰⁶, a MASE too large to represent, n = 20 | Stated rules |
+| Every 422 above; schema bounds; a saved run holds positions and settings as sent, never names or values; replay identical for an upload and the three samples | Contract, data handling |
+
+### Per-run checks
+`intervals_nested` (80 % inside 95 %, exact identity), `variance_monotone` (naive, drift and AR
+SDs never fall with h, exact identity), `ar_psi_matches` (ψ against the impulse response, relative
+≤ 10⁻¹², floor 10⁻³⁰⁰; steps where both overflow are skipped), `evaluation_no_future` (each
+origin's training length equals the origin, exact identity).
+
+### Measured cost (2026-12-11, cloud CPU)
+Work units Σ n_eff·(columns + 4) over every fit, charged before running from T and the settings
+only; limit 150,000,000. About 14-18 ns per unit at T = 50,000. The costliest accepted requests
+(50,000 values: 200 origins with AR(1); 70 origins with AIC; AR(24), log, h = 100, period 1,000,
+80 origins) took 2.3-2.8 s (target 4 s). Observed, not a guarantee for other machines.
+
 ## `quant.foundations.descriptive` v1.0.0: describing data the IB way (IB Foundations Q1)
 
 Track A module (Maths AA 4.2-4.3, conventions from secondary sources, see
