@@ -198,7 +198,6 @@ class BacktestResponse(StrictModel):
 
 # ---------------------------------------------------------------- 6.2: out-of-sample validation
 MAX_GRID_VALUES = 20
-MAX_CONFIGURATIONS = 400
 MAX_SEED = 2**53 - 1  # JavaScript's largest safe integer (as 5.3's coverage)
 
 WindowList = Annotated[

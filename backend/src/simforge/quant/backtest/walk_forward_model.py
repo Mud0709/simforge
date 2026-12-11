@@ -60,7 +60,8 @@ CHECKED_FOLDS = 3  # selection_no_future reruns (first, middle, last fold)
 # CPU (SCIENTIFIC_VALIDATION), so a request stays under 4 s:
 # signals: n x sum over distinct windows of (window + 1) x (1 + checked folds);
 SIGNAL_LIMIT = 300_300_000  # 6.1's limit (its worst case: 1.5 s)
-# selection: configurations x (n + sum of train lengths) values;
+# selection: configurations x (n + sum of train lengths) values (the leak check's reruns, at
+# most 3 x configurations x n more, are not charged: the timed worst cases include them);
 SELECTION_LIMIT = 200_000_000
 # bootstrap: replications x out-of-sample periods values.
 BOOTSTRAP_LIMIT = 10_000_000
@@ -178,10 +179,18 @@ def _annual(x: float | None, q: int) -> float | None:
     return None if x is None or not math.isfinite(x) else x * math.sqrt(q)
 
 
-def _uncertainty(r: eng.FloatArray, q: int, reps: int, block: int, seed: int) -> SharpeUncertainty:
+def _uncertainty(
+    r: eng.FloatArray, q: int, reps: int, block: int, seed: int, ruined: bool
+) -> SharpeUncertainty:
+    """No standard errors or intervals after a ruin: the metrics stop there, and a path that
+    lost everything has no sampling distribution worth stating."""
     root = math.sqrt(q)
-    mo = unc.moments(r)
-    boot = unc.bootstrap(r, float(block), reps, seed)
+    mo = None if ruined else unc.moments(r)
+    boot = (
+        unc.BootstrapResult(reps, float(block), 0, None, None, None)
+        if ruined
+        else unc.bootstrap(r, float(block), reps, seed)
+    )
 
     def scaled(iv: tuple[float, float] | None, k: float) -> tuple[float, float] | None:
         return None if iv is None else (iv[0] * k, iv[1] * k)
@@ -257,7 +266,7 @@ def _checks(
             passed=wrong == 0,
             kind="exact_identity",
             note="Counted: test windows whose joined positions differ from the chosen "
-            "configuration's own.",
+            "configuration's own. This checks how the windows are joined, not the choice.",
         ),
         ValidationCheck(
             id="bootstrap_seeded",
@@ -338,7 +347,7 @@ def run(request: WalkForwardRequest) -> WalkForwardComputation:
         )
         for i, (c, f) in enumerate(zip(res.selection.chosen, folds, strict=True))
     ]
-    notes = _notes(request, res, rows, specs, block, q)
+    notes = _notes(request, res, rows, specs, block, m, om)
     ruined: Ruin | None = None
     if res.oos.ruined_at is not None:
         t = res.oos.ruined_at
@@ -349,9 +358,13 @@ def run(request: WalkForwardRequest) -> WalkForwardComputation:
         )
         notes.append(
             "The out-of-sample path was ruined: a short position lost everything when the "
-            f"price at least doubled in one period (position {t}). Metrics stop there."
+            f"price at least doubled in one period (position {t}). Metrics stop there, and no "
+            "standard error or interval is given."
         )
-    sharpe_unc = _uncertainty(res.oos.net, q, request.bootstrap_reps, block, request.seed)
+    ruined_flag = res.oos.ruined_at is not None
+    sharpe_unc = _uncertainty(
+        res.oos.net, q, request.bootstrap_reps, block, request.seed, ruined_flag
+    )
     boot = sharpe_unc.bootstrap
     if boot.sharpe is None and boot.constant:
         notes.append(
@@ -411,7 +424,8 @@ def _notes(
     rows: list[FoldRow],
     specs: list[StrategySpec],
     block: int,
-    q: int,
+    m: int,
+    om: eng.Metrics,
 ) -> list[str]:
     notes: list[str] = []
     distinct = len(set(res.selection.chosen))
@@ -426,7 +440,7 @@ def _notes(
             f"In {undefined} fold(s) no setting had a defined in-sample Sharpe ratio (flat or "
             "ruined in every train period); the first setting was used."
         )
-    if request.block is None and block < unc.default_block(len(res.oos.net)):
+    if request.block is None and block < unc.default_block(m):
         notes.append(
             f"The rule-of-thumb block length was cut to a quarter of the periods ({block})."
         )
@@ -434,7 +448,7 @@ def _notes(
         notes.append("Long only: a short signal means no position.")
     if request.time_column is None:
         notes.append("No date column: the file's row order is taken as the time order.")
-    if res.oos.ruined_at is None and eng.metrics(res.oos, q).sharpe is None:
+    if res.oos.ruined_at is None and om.sharpe is None:
         notes.append(
             "Every out-of-sample return is the same (to rounding), so no Sharpe ratio or "
             "interval is defined."

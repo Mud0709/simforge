@@ -648,3 +648,40 @@ def test_sample_runs_replay_identically(
 def test_an_unsaved_run_leaves_the_log_empty(client: TestClient) -> None:
     ok(client, sample(MOMENTUM))
     assert client.get(LOG).json() == []
+
+
+def _ruin_body(lift_from: int) -> dict[str, object]:
+    """A falling series (momentum lookback 1 is short) whose price jumps x5 at a test period."""
+    import base64
+
+    n = 200
+    p = [100 * 0.99**t for t in range(n)]
+    for i in range(lift_from, n):
+        p[i] *= 5
+    data = ("x\n" + "".join(f"{v!r}\n" for v in p)).encode()
+    return {
+        "source": {"kind": "upload", "content_base64": base64.b64encode(data).decode()},
+        "column": "x",
+        "periods_per_year": 252,
+        "grid": {"kind": "momentum", "lookback": [1]},
+        "direction": "long_short",
+    }
+
+
+@pytest.mark.parametrize("offset", [1, 10])
+def test_ruined_out_of_sample_path_gives_no_intervals(client: TestClient, offset: int) -> None:
+    # Holdout 0.7 of 197 periods from span start 3: test starts at period 3 + 137 = 140. A x5
+    # jump while short ruins the path at that period (offset 1: one period left before ruin,
+    # fewer than the bootstrap needs; offset 10: more, but the metrics stop at the ruin).
+    r = client.post(WF_URL_RUIN, json=_ruin_body(140 + offset))
+    assert r.status_code == 200, r.text
+    out = r.json()
+    assert out["ruined"] is not None
+    u = out["uncertainty"]
+    assert u["sharpe"] is None
+    assert u["lo_interval"] is None
+    assert u["bootstrap"]["sharpe"] is None
+    assert any("ruined" in note for note in out["notes"])
+
+
+WF_URL_RUIN = "/api/v1/quant/backtest/walk-forward"

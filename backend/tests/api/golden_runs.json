@@ -1986,7 +1986,7 @@
   },
   "model_id": "quant.backtest.walk_forward",
   "model_version": "1.0.0",
-  "output_digest": "36b1fc6c578c38991683c00911df5a155ae706a8ef8961befd7ae6070a1fc460",
+  "output_digest": "5ec84860da1afdae71184d27cd153dbb78ef30707da4190259c688476fa3b1a8",
   "summary": {
    "benchmark_total_return": 0.7744902721559834,
    "block": 9,
