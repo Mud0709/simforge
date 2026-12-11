@@ -211,6 +211,23 @@ const CASES: [string, string, Record<string, unknown>][] = [
     },
   ],
   [
+    // Roadmap 6.3-6.4: a grid, the holdout share and the shuffle settings as sent.
+    "quant.backtest.overfit",
+    "/quant/backtest/overfit",
+    {
+      source: { kind: "sample", sample_id: "momentum_prices" },
+      column: "price",
+      time_column: "date",
+      grid: { kind: "ma_crossover", fast: [5, 10], slow: [20, 40] },
+      train_share: 0.65,
+      direction: "long_only",
+      cost_bps: 4.5,
+      periods_per_year: 250,
+      null_reps: 100,
+      seed: 9,
+    },
+  ],
+  [
     // Roadmap 6.2: the Sharpe-interval coverage simulation stores its settings (no dataset).
     "quant.backtest.walk_forward.coverage",
     "/quant/backtest/walk-forward/coverage",

@@ -12,6 +12,7 @@ describe("reopenLink", () => {
     expect(reopenLink("quant.backtest.run", "r4")).toBe("/quant/backtest?run=r4");
     expect(reopenLink("quant.backtest.walk_forward", "r5")).toBe("/quant/backtest?run=r5");
     expect(reopenLink("quant.backtest.walk_forward.coverage", "r6")).toBe("/quant/backtest?run=r6");
+    expect(reopenLink("quant.backtest.overfit", "r7")).toBe("/quant/overfitting?run=r7");
   });
 
   it("has no link for a model SimForge does not have", () => {

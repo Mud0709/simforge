@@ -51,6 +51,11 @@ export default function DatasetProfilePage() {
           Backtest a trading rule on a price series, with costs and no look-ahead
         </Link>
       </p>
+      <p className="next-step">
+        <Link href="/quant/overfitting" data-testid="to-overfitting">
+          See how much of the best of many trading-rule settings is luck
+        </Link>
+      </p>
     </>
   );
 }

@@ -369,6 +369,17 @@ export function inputFields(r: ModelResponse): Fields {
       ...r.settings,
     });
   }
+  if (isModelResponse(r, "quant.backtest.overfit")) {
+    // As inputs= in backend/.../routes/quant.py (_overfit_inputs).
+    return flatten({
+      dataset: { sha256: r.dataset.sha256, byte_size: r.dataset.byte_size },
+      options: r.options,
+      recipe: { sha256: r.recipe_sha256, steps: r.recipe_steps },
+      column: r.column.index,
+      time_column: r.time_column?.index ?? null,
+      ...r.settings,
+    });
+  }
   if (isModelResponse(r, "quant.backtest.walk_forward.coverage")) {
     // The request as sent, without save_experiment (BACKTEST_SHARPE_COVERAGE).
     return flatten({
@@ -886,6 +897,30 @@ export function summaryFields(r: ModelResponse): Fields {
       bootstrap_sharpe_low: boot ? boot[0] : null,
       bootstrap_sharpe_high: boot ? boot[1] : null,
       ruined: r.ruined !== null && r.ruined !== undefined,
+    };
+  }
+  if (isModelResponse(r, "quant.backtest.overfit")) {
+    // As summary= in backend/.../routes/quant.py (_overfit_summary).
+    return {
+      source: r.dataset.source,
+      sample_id: r.dataset.sample_id,
+      rows: r.n_rows,
+      rule: r.settings.grid.kind,
+      direction: r.settings.direction,
+      train_share: r.settings.train_share,
+      settings: r.resolved.trials,
+      periods_per_year: r.resolved.periods_per_year,
+      null_reps: r.null.reps,
+      seed: r.null.seed,
+      best: r.best.index,
+      best_out_of_sample_rank: r.best.out_of_sample_rank,
+      in_sample_sharpe: r.best.in_sample_sharpe,
+      out_of_sample_sharpe: r.best.out_of_sample_sharpe,
+      rank_correlation: r.degradation.rank_correlation,
+      null_exceed: r.null.exceed,
+      p_value: r.null.p_value,
+      psr: r.deflated.psr,
+      dsr: r.deflated.dsr,
     };
   }
   if (isModelResponse(r, "quant.backtest.walk_forward.coverage")) {
