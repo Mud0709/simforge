@@ -1760,6 +1760,11 @@ export interface components {
       price: number[];
       /** Source Rows */
       source_rows: number[];
+      /**
+       * Thinned
+       * @description True when the position changes were too many to add within the cap.
+       */
+      thinned: boolean;
     };
     /** BacktestRequest */
     BacktestRequest: {

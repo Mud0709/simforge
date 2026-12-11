@@ -47,7 +47,11 @@ class MeanReversionSpec(StrictModel):
     kind: Literal["mean_reversion"]
     window: int = Field(ge=5, le=MAX_WINDOW, strict=True, description="z-score window (values).")
     entry: float = Field(
-        ge=0.25, le=5.0, allow_inf_nan=False, description="Enter when |z| reaches this."
+        ge=0.25,
+        le=5.0,
+        strict=True,
+        allow_inf_nan=False,
+        description="Enter when |z| reaches this.",
     )
 
 
@@ -78,6 +82,7 @@ class BacktestRequest(StrictModel):
         default=10.0,
         ge=0.0,
         le=500.0,
+        strict=True,
         allow_inf_nan=False,
         description="Cost per unit traded, in basis points of equity (commission plus half the "
         "bid-ask spread). A switch from long to short trades 2 units.",
@@ -150,6 +155,9 @@ class BacktestPlot(StrictModel):
 
     k: int
     cap: int
+    thinned: bool = Field(
+        description="True when the position changes were too many to add within the cap."
+    )
     positions: list[int] = Field(description="Series positions (period f + 1 is the start).")
     source_rows: list[int]
     dates: list[str] | None

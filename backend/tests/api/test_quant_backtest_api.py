@@ -439,3 +439,61 @@ def test_sample_runs_replay_identically(client: TestClient, strategy: dict[str, 
     replay = client.post(f"{LOG}/{out['metadata']['run_id']}/replay", json={})
     assert replay.status_code == 200, replay.text
     assert replay.json()["verdict"] == "identical"
+
+
+# ---------------------------------------------------------------------------------------------
+# Slice 2 review (2026-12-11): extreme prices, intraday spacing, strict floats, thinned plot
+# ---------------------------------------------------------------------------------------------
+
+
+@pytest.mark.parametrize(
+    ("values", "strategy", "direction"),
+    [
+        # A ratio of consecutive prices beyond the float range (1e200 / 1e-200 = 1e400).
+        ([1e-200] * 40 + [1e200] * 40, {"kind": "buy_and_hold"}, "long_only"),
+        # Every ratio finite (1e300 or 1e-300), but the compounded equity overflows.
+        ([1e150, 1e-150] * 40, MOMENTUM_1, "long_short"),
+    ],
+)
+def test_overflowing_prices_are_refused_not_a_500(
+    client: TestClient, values: list[float], strategy: dict[str, Any], direction: str
+) -> None:
+    r = client.post(URL, json=bare(values, strategy=strategy, direction=direction))
+    assert r.status_code == 422
+    assert "too large to represent" in r.json()["detail"]
+
+
+def test_hourly_dates_annualise_by_hours_not_days(client: TestClient) -> None:
+    # 60 hourly prices: the median spacing is 1/24 day, so 365.25 x 24 = 8,766 per year.
+    start = dt.datetime(2024, 1, 1)
+    rows = "".join(f"{(start + dt.timedelta(hours=t)).isoformat()},{100 + t}\n" for t in range(60))
+    data = ("secret_day,secret_price\n" + rows).encode()
+    r = client.post(URL, json=upload(data))
+    assert r.status_code == 200, r.text
+    assert r.json()["resolved"]["periods_per_year"] == 8766
+
+
+@pytest.mark.parametrize(
+    "bad", [{"entry": True}, {"entry": "1.5"}], ids=["bool entry", "string entry"]
+)
+def test_float_fields_are_strict(client: TestClient, bad: dict[str, Any]) -> None:
+    strategy = {"kind": "mean_reversion", "window": 5, "entry": 1.5, **bad}
+    assert (
+        client.post(URL, json=bare([100.0 + t for t in range(60)], strategy=strategy)).status_code
+        == 422
+    )
+    assert (
+        client.post(URL, json=bare([100.0 + t for t in range(60)], cost_bps=True)).status_code
+        == 422
+    )
+
+
+def test_a_thinned_plot_is_stated(client: TestClient) -> None:
+    # 5,000 alternating prices with momentum L = 1: the position flips every close, so the
+    # change points (about 5,000) exceed the 2,000 cap and only every k-th close is shown.
+    values = [100.0 if t % 2 else 101.0 for t in range(5000)]
+    r = client.post(URL, json=bare(values, direction="long_short"))
+    assert r.status_code == 200, r.text
+    b = r.json()
+    assert b["plot"]["thinned"] is True
+    assert any("every k-th close (k = 3)" in n for n in b["notes"])

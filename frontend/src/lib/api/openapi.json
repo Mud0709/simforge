@@ -982,11 +982,17 @@
             },
             "title": "Source Rows",
             "type": "array"
+          },
+          "thinned": {
+            "description": "True when the position changes were too many to add within the cap.",
+            "title": "Thinned",
+            "type": "boolean"
           }
         },
         "required": [
           "k",
           "cap",
+          "thinned",
           "positions",
           "source_rows",
           "dates",

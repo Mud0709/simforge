@@ -139,14 +139,17 @@ def largest_window(spec: StrategySpec) -> int:
 
 
 def suggest_periods_per_year(dates: IntArray) -> int:
-    """From the median spacing: about a day gives 252 if at least 95 % of the dates are
-    Monday-Friday (a trading calendar), else 365; otherwise round(365.25 / median days)."""
+    """From the median spacing: half a day to a day and a half gives 252 if at least 95 % of
+    the dates are Monday-Friday (a trading calendar), else 365; otherwise round(365.25 / median
+    days), so hourly data give about 8,766."""
     gaps = np.diff(dates)
     median_days = float(np.median(gaps)) / MICROS_PER_DAY
-    if median_days <= 1.5:
+    if 0.5 <= median_days <= 1.5:
         weekday = (dates // MICROS_PER_DAY + 3) % 7  # 1970-01-01 was a Thursday: Monday = 0
         return 252 if np.mean(weekday < 5) >= 0.95 else 365
-    return max(1, round(365.25 / median_days))
+    if median_days <= 0.0:
+        return 1  # unreachable: load_series refuses repeated dates
+    return max(1, min(100_000, round(365.25 / median_days)))
 
 
 def _metrics(m: eng.Metrics) -> BacktestMetrics:
@@ -195,7 +198,7 @@ def _checks(
     gap = np.abs((1.0 + r) - (1.0 - cost * tau) * (1.0 + g)) / (4.0 * EPS * (1.0 + np.abs(g)))
     worst = float(np.max(gap)) if keep else 0.0
     m = len(bench.net)
-    exact = (1.0 - cost) * (prices[-1] / prices[f + 1])
+    exact = (1.0 - cost) * (prices[-1] / prices[f + 1])  # finite: the equity was checked
     rel = abs(float(bench.equity[-1]) - exact) / exact
     k = 4 * m + 3
     gamma = k * EPS / (1.0 - k * EPS)
@@ -251,10 +254,15 @@ def _plot(
     shown, k = every_kth(np.ones(len(span), dtype=bool), PLOT_CAP)
     changes = np.flatnonzero(np.diff(bt.positions[first:]) != 0) + 1
     pick = sorted(set(shown.tolist()) | set(changes.tolist()))
-    if len(pick) > PLOT_CAP:
+    thinned = len(pick) > PLOT_CAP
+    if thinned:
         pick = shown.tolist()
     idx = [first + i for i in pick]
+    held = bt.positions.copy()
+    if bt.ruined_at is not None:
+        held[bt.ruined_at :] = 0  # nothing is held after ruin
     return BacktestPlot(
+        thinned=thinned,
         k=k,
         cap=PLOT_CAP,
         positions=idx,
@@ -264,7 +272,7 @@ def _plot(
         equity=[float(equity[i]) for i in pick],
         benchmark=[float(bench.equity[i]) for i in pick],
         drawdown=[float(drawdown[i]) for i in pick],
-        position=[int(bt.positions[i]) for i in idx],
+        position=[int(held[i]) for i in idx],
     )
 
 
@@ -319,6 +327,12 @@ def run(request: BacktestRequest) -> BacktestComputation:
     cost = request.cost_bps / 1e4
     bt = eng.run(prices, strategy, request.direction, cost)
     bench = eng.benchmark(prices, f, cost)
+    if not (np.all(np.isfinite(bt.equity)) and np.all(np.isfinite(bench.equity))):
+        raise DatasetError(
+            f"The prices of {name!r} move by factors too large to represent: a ratio of "
+            "consecutive prices or the compounded equity overflows (beyond about 1e308). "
+            "Rescale the column or check it for errors."
+        )
     notes: list[str] = []
     ruined: Ruin | None = None
     if bt.ruined_at is not None:
@@ -339,6 +353,13 @@ def run(request: BacktestRequest) -> BacktestComputation:
     if request.time_column is None:
         notes.append("No date column: the file's row order is taken as the time order.")
     sm, bm = eng.metrics(bt, q), eng.metrics(bench, q)
+    plot = _plot(prices, series.source_rows, series.dates, bt, bench)
+    if plot.thinned:
+        notes.append(
+            f"The chart shows only every k-th close (k = {plot.k}): the position changes too "
+            f"often to show every change within {PLOT_CAP:,} points. The metrics use every "
+            "period."
+        )
     if sm.sharpe is None:
         notes.append("Every period return is the same, so the Sharpe ratio is not defined.")
 
@@ -370,7 +391,7 @@ def run(request: BacktestRequest) -> BacktestComputation:
         strategy=_metrics(sm),
         benchmark=_metrics(bm),
         ruined=ruined,
-        plot=_plot(prices, series.source_rows, series.dates, bt, bench),
+        plot=plot,
         notes=notes,
         checks=_checks(prices, strategy, request, bt, bench, cost, f),
         elapsed_ms=(time.perf_counter() - start) * 1e3,

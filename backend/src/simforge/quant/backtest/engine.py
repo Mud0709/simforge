@@ -159,7 +159,8 @@ def _evaluate(prices: FloatArray, w: SignalArray, f: int, cost: float) -> Backte
     if n - start < 1:
         raise ValueError(f"no period to evaluate: n = {n}, first signal at {f}")
     p = np.asarray(prices, dtype=np.float64)
-    ratio = p[start:] / p[start - 1 : -1]  # a_t = P_t / P_{t-1}, one rounding
+    with np.errstate(over="ignore"):  # an overflow is refused by the model (non-finite)
+        ratio = p[start:] / p[start - 1 : -1]  # a_t = P_t / P_{t-1}, one rounding
     held = w[start - 1 : n - 1].astype(np.float64)  # w_{t-1}
     before = w[start - 2 : n - 2].astype(np.float64)  # w_{t-2}
     gross = held * (ratio - 1.0)
@@ -175,7 +176,8 @@ def _evaluate(prices: FloatArray, w: SignalArray, f: int, cost: float) -> Backte
         gross, tau, factor = gross[: k + 1], tau[: k + 1], factor[: k + 1].copy()
         factor[k] = 0.0
     net = factor - 1.0
-    equity = np.concatenate([[1.0], np.cumprod(factor)])
+    with np.errstate(over="ignore", invalid="ignore"):
+        equity = np.concatenate([[1.0], np.cumprod(factor)])
     return Backtest(start, gross, tau, net, equity, w, ruined_at)
 
 
