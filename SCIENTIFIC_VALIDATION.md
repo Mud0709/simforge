@@ -4106,6 +4106,66 @@ against a brute-force loop. **Observed** (seed 1, n = 250, 1,000 series, SR₀ =
 0.985 at 2,000, 1.003 at 8,000; the 8th moment is infinite), so the unit tests use Laplace and
 χ²(5) returns instead.
 
+## `quant.backtest.overfit` v1.0.0: overfitting dashboard and the deflated Sharpe ratio (roadmaps 6.3-6.4)
+
+### What it computes, and what it does not
+One rule, a grid of its settings (as 6.2: 1-20 values per parameter, at most 400 settings), one
+holdout split (train share 0.5-0.9). Every setting's in-sample and out-of-sample Sharpe ratio,
+the in-sample best's decay, a shuffle null of the best in-sample Sharpe ratio, and the best's
+PSR and DSR. Plan: `docs/plans/ROADMAP_6_3_PLAN.md`. Not computed: walk-forward heatmaps, the
+probability of backtest overfitting (CSCV), an effective-N estimate, block or sign-flip nulls.
+
+| Quantity | Definition | Label |
+|---|---|---|
+| In-sample Sharpe | 6.2's train score over periods S..T−1 (net, per period, × √q; None if constant to rounding or a ruin inside) | Point estimate |
+| Out-of-sample Sharpe | the setting alone over T..n−1, flat at T − 2 so it pays to enter | Point estimate |
+| Ranks; best | 1 + number of defined values strictly above; best = 6.2's `select` (ties to the first) | Stated rule |
+| Rank correlation | Spearman (average ranks) over settings with both values defined, ≥ 3 pairs | Observed (no p-value: settings are dependent) |
+| E[max of N] | ∫ x N φ(x) Φ(x)^{N−1} dx on [−12, 12], quadrature error < 1e-10 | Numerical |
+| Paper's approximation | (1 − γ)Φ⁻¹(1 − 1/N) + γΦ⁻¹(1 − 1/(Ne)); None at N = 1 | Approximate |
+| Best expected on noise | E[max of N]/√(T − S) × √q | Asymptotic; an upper guide (independent settings, true Sharpe 0) |
+| Shuffle null | returns g₁..g_{T−1} permuted (one PCG64 stream, one permutation per shuffle), prices rebuilt from P₀, the whole search rerun; observed = the search on the same rebuild in the original order | Monte Carlo |
+| p-value | (1 + #null ≥ observed)/(B + 1); all-undefined shuffles count below | Exact size when returns are exchangeable |
+| PSR(0) | Φ(SR̂√(n − 1)/√(1 − γ₃SR̂ + (γ₄ − 1)SR̂²/4)), biased sample moments of the best's train returns; None if the bracket is 0 to rounding | Asymptotic, i.i.d. returns |
+| DSR | PSR(SR₀), SR₀ = √V·E[max of N], V = sample variance (ddof 1) of the defined in-sample Sharpe ratios, N = all settings; N = 1 gives PSR(0) | Asymptotic; conservative for correlated settings |
+
+Refused (422): every schema bound, a split leaving fewer than 20 train or test periods, the 6.1
+data refusals, a rebuilt shuffle that overflows, and the work limits below.
+
+### What is tested (`tests/quant/backtest/test_overfit.py`, `tests/api/test_quant_backtest_overfit_api.py`, `tests/api/test_backtest_limits.py`)
+| Check | Kind |
+|---|---|
+| E[max of N]: closed forms N = 1, 2, 3 (1e-12); Harter (1961) N = 4, 5, 10, 100 to 6 decimals; 200,000-replication Monte Carlo at N = 20 | Independent reference |
+| Mean best Sharpe of N independent normal series (n = 250; N = 10, 50; R = 20,000) = E[max]/√n within 4 MC SE + 3/n relative (the estimate's SD exceeds 1/√n by about 1/n) | Monte Carlo |
+| Spearman by hand (ties, ±1, constant, < 3 pairs) and against `scipy.stats.spearmanr` | Hand-derived; independent implementation |
+| Shuffle p size: 400 random-walk series (n = 300, 2 × 2 MA grid, B = 99; 3 × 3 was too slow for CI): share with p ≤ 0.05 ≤ binom.ppf(0.999, 400, 0.05)/400 (measured 0.0525); a tied-settings case | Simulation |
+| DSR published example (Bailey and López de Prado 2014: q = 250, n = 1,250, N = 100, V = 0.5/q, γ₃ = −3, γ₄ = 10, their approximation): 0.9004 (q = 252 gives 0.8997) | Published example |
+| PSR calibration: true SR 0.1, n = 500, R = 20,000: share PSR(0.1) > 0.95 in the 99.9 % band of 5 % ± 0.5 % | Simulation |
+| DSR false alarms with V known: N = 1 at 5 % (band ± 0.5 %); N = 10 at 1 − Φ(E[max] + z₀.₉₅)^N = 0.0072 within its band (measured 0.0071). With V estimated from the trials the rate is far lower (about 0.0004 at N = 10, reviewer's simulation): DSR is conservative, and the phase plan's "about α" was corrected | Simulation; derived |
+| Out-of-sample column against a plain NumPy momentum backtest (1e-9 relative) | Independent reference |
+| No future: two series equal up to the train end give identical in-sample values, best, null and PSR/DSR | Invariant |
+| API: every 422, stored inputs hold positions and settings only, replay identical, all-undefined and ruin paths give None | Contract, data handling |
+
+### Per-run checks
+`selection_in_sample_only` (series cut at the train end: same best and in-sample Sharpe column,
+exact), `null_in_sample_only` (the observed value and first 10 shuffles rerun on the cut series,
+exact; the null cuts the series itself, so this guards that cut), `null_seeded`
+(informational).
+
+### Measured cost (2026-12-11, cloud CPU)
+Signals n × Σ(w + 1) × 2 ≤ 300,300,000. The null is charged (B + 10) × [T × Σ over distinct
+windows (a(w + 1) + b) + settings × (35T + 50,000)] ≤ 3,000,000,000, with (a, b) = (2, 20) for MA
+crossover, (0, 0) for momentum and (5, 110) for mean reversion, fitted from timed runs (about
+0.5-0.9 ns per unit). Five worst accepted requests, one per cost shape (400 settings on 300
+prices; 20 mean-reversion windows; a 10 × 10 grid; long MA windows; 50,000 prices), took
+1.7-3.0 s (target 4 s). A 400-setting grid fits only at B = 100 on a short series. Observed,
+not a guarantee for other machines.
+
+### Observed, not derived
+Momentum lookbacks 1, 5, 10, 20, 40, 60, 120, long and short, 10 bps, B = 200: *Prices with
+momentum* p ≈ 0.005, PSR(0) ≈ 0.9996, DSR ≈ 0.88; *Random-walk prices* p ≈ 0.83, DSR ≈ 0.41. The
+momentum sample gives p ≤ 0.05 for seeds 1-5 at B = 100 (a regression guard, not a reference).
+
 ## `quant.foundations.descriptive` v1.0.0: describing data the IB way (IB Foundations Q1)
 
 Track A module (Maths AA 4.2-4.3, conventions from secondary sources, see

@@ -98,7 +98,9 @@ simforge/
 │   │   │                              model.py, schemas.py; 6.2: walk_forward.py (folds,
 │   │   │                              selection, joined path), uncertainty.py (Lo, Mertens,
 │   │   │                              stationary bootstrap), walk_forward_model.py,
-│   │   │                              sharpe_coverage.py + sharpe_coverage_model.py
+│   │   │                              sharpe_coverage.py + sharpe_coverage_model.py;
+│   │   │                              6.3-6.4: overfit.py (E[max of N], rank correlation,
+│   │   │                              shuffle null, PSR, DSR), overfit_model.py
 │   │   ├── persistence/             SQLite experiment log (stdlib sqlite3)
 │   │   ├── api/                     FastAPI routes (physics, oscillator, economy, quant, experiments; each
 │   │   │                              model's registry entry sits next to its route),
@@ -430,6 +432,17 @@ limits (signals, ranking, bootstrap) are charged before any work. Stored inputs 
 positions and the settings as sent (grid, split, block, seed); the summary adds the chosen
 setting per fold, compared exactly on replay. `quant.backtest.walk_forward.coverage` is a seeded
 model like 5.3's, with each row's large-n limit stated.
+
+**Overfitting dashboard (roadmaps 6.3-6.4).** `quant.backtest.overfit` reuses 6.2's grid,
+`holdout`, `select` and window cache on one split: every setting's in-sample Sharpe ratio (6.2's
+train score) and out-of-sample one (the setting alone from flat). `overfit.py` is pure
+statistics: E[max of N normals] by quadrature, Spearman by ranks, the shuffle null (the in-sample
+returns permuted, prices rebuilt, the whole search rerun B times on one seeded PCG64 stream), PSR
+and DSR. The null's cost is charged per rule type with coefficients fitted from timed runs
+(window statistics per distinct window, plus a per-setting cost), limit 3,000,000,000 units.
+Per run, the series cut at the train end must leave the best, every in-sample Sharpe ratio and
+the first 10 shuffles identical. Stored inputs as 6.2 (positions, settings as sent, seed); the
+summary's best, ranks, shuffle count and p compare exactly on replay.
 
 ### 14. Request bodies are capped before they are read
 `api/body_limit.py` refuses any request body larger than `MAX_REQUEST_BYTES` with 413: at once
@@ -1090,6 +1103,7 @@ registry, the experiment log, replay and the 1.6 wiring.
 | POST | `/api/v1/quant/backtest/run` | One rule from a fixed menu on one price series, with a one-bar delay and proportional costs, beside buy-and-hold over the same span (roadmap 6.1) |
 | POST | `/api/v1/quant/backtest/walk-forward` | A grid of one rule's settings chosen in-sample (holdout or walk-forward) and judged out-of-sample, with Lo, Mertens and stationary-bootstrap intervals for the Sharpe ratio (roadmap 6.2) |
 | POST | `/api/v1/quant/backtest/walk-forward/coverage` | Seeded simulation: how often each Sharpe-ratio interval contains the true value (roadmap 6.2) |
+| POST | `/api/v1/quant/backtest/overfit` | Every setting of one rule in- and out-of-sample, the best's decay, the best expected on noise, a shuffle null with its p-value, PSR and DSR (roadmaps 6.3-6.4) |
 | GET | `/api/v1/experiments`, `/api/v1/experiments/{run_id}` | Experiment log |
 | GET | `/api/v1/experiments?lab=&limit=&offset=` | The log, newest first, with each model's one-line headline |
 | PATCH | `/api/v1/experiments/{run_id}` | Set a run's name and note (nothing else can change) |

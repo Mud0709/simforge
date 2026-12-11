@@ -306,6 +306,12 @@ On the same page (roadmap 6.2), *Out of sample* tries a grid of settings, choose
 only (holdout or walk-forward) and judges the winners on the periods after, with in- and
 out-of-sample Sharpe ratios side by side and labelled intervals (Lo, Mertens, stationary
 bootstrap); *How sure is a Sharpe ratio?* simulates how often each interval keeps its promise.
+**Overfitting** (`/quant/overfitting`, roadmaps 6.3-6.4) runs every setting of a rule on in- and
+out-of-sample periods and draws both as heatmaps on one scale: how far the in-sample best decays,
+whether the in-sample ranking survives, the best Sharpe ratio the same number of useless settings
+would show on noise, a shuffle test that reruns the whole search on the returns in random order
+(with an exact p-value for independent returns), and the probabilistic and deflated Sharpe
+ratios, each labelled by how it was obtained.
 
 **IB Foundations: describing data the IB way** (`/foundations/quant/descriptive`, Track A,
 Maths AA 4.2-4.3). Type a data set and get the mean, median, mode, quartiles, σ, the 1.5 × IQR

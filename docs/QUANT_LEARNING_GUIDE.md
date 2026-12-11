@@ -45,6 +45,7 @@ in Part 8, without solutions on purpose: send me your working and I'll give feed
 - [Part 15 — Forecasting, and scoring forecasts honestly (roadmap 5.6)](#part-15--forecasting-and-scoring-forecasts-honestly-roadmap-56)
 - [Part 16 — Backtesting a trading rule honestly (roadmap 6.1)](#part-16--backtesting-a-trading-rule-honestly-roadmap-61)
 - [Part 17 — Out-of-sample testing, and how sure a Sharpe ratio is (roadmap 6.2)](#part-17--out-of-sample-testing-and-how-sure-a-sharpe-ratio-is-roadmap-62)
+- [Part 18 — Overfitting: why the best backtest flatters, and how to deflate it (roadmap 6.3-6.4)](#part-18--overfitting-why-the-best-backtest-flatters-and-how-to-deflate-it-roadmap-63-64)
 - [Changelog](#changelog)
 
 ---
@@ -526,7 +527,7 @@ It does **not** show the data are accurate. A file of invented numbers hashes pe
 A profile depends on more than the file: the delimiter, the markers and the overrides change
 the result. So the run's identity (`input_hash`) covers all of them:
 
-<!-- src: backend/src/simforge/api/routes/quant.py:67-73 -->
+<!-- src: backend/src/simforge/api/routes/quant.py:70-76 -->
 ```python
 def _profile_inputs(_: ProfileRequest, result: profiling.ProfileComputation) -> dict[str, Any]:
     # Identity of the computation: the file's bytes (by hash and size) and every option.
@@ -1849,8 +1850,8 @@ ruined, because a price cannot fall below 0.
 A backtest is one path through history. Its Sharpe ratio is an estimate with a standard error
 of roughly √((1 + SR²/2)/n) for independent returns, so a few hundred days can make a lucky rule
 look skilled. And if you try many rules and settings and keep the best, the best looks better
-than it is. Part 17 (roadmap 6.2) adds out-of-sample testing and intervals; 6.3 makes the
-overfitting visible.
+than it is. Part 17 (roadmap 6.2) adds out-of-sample testing and intervals; Part 18 (6.3-6.4) makes the
+overfitting visible and deflates it.
 
 ### 16.7 How we know it works
 | Claim | How it was checked | Label |
@@ -2015,7 +2016,167 @@ distribution's 8th moment is infinite. Asymptotic means "eventually", not "at yo
    annual Sharpe ratio of 0.8 distinguishable from 0?
 
 
+## Part 18 — Overfitting: why the best backtest flatters, and how to deflate it (roadmap 6.3-6.4)
+
+### 18.1 An experiment you can do with coins
+Give 20 friends a coin each. Each friend is a "strategy": heads means the market goes up
+tomorrow. Toss for 100 days and score each friend. Nobody has any skill, yet the best friend
+will look impressive, often 60 or more correct out of 100. Choose that friend as your
+"strategy" and you will be disappointed, because tomorrow they are as good as a coin again.
+
+A grid of trading settings is the same 20 friends. Each setting gets a Sharpe ratio on the
+past; the best one is partly skill (if any) and partly the luckiest coin. The more settings you
+try, the luckier the luckiest one is. This is **overfitting by search**, and it is the most
+common way a backtest lies without anyone cheating.
+
+**Checkpoint 18.1.** If you tried 200 friends instead of 20, would the best score go up, down
+or stay the same? Would the best friend's *skill* change?
+
+### 18.2 Reading the dashboard on `/quant/overfitting`
+The page runs every setting of one rule on a **holdout split** (Part 17): Sharpe ratios on the
+first 70 % (in-sample, where you would choose) and on the rest (out-of-sample, where you are
+judged). For moving-average crossover and mean reversion the two grids are drawn as
+**heatmaps** on one shared colour scale (red below 0, blue above); for momentum, with one
+parameter, as two lines against the lookback. A ★ marks the in-sample best. The settings
+table under the charts holds the same numbers.
+
+Three things to look for:
+- **Decay of the best.** The in-sample best's out-of-sample Sharpe ratio is usually lower. That
+  gap is not bad luck: it is the selection effect of 18.1 being removed.
+- **Does in-sample rank predict out-of-sample rank?** Spearman's rank correlation over all
+  settings (Part 7's rank idea) is near +1 if good settings stay good, near 0 if the ranking was
+  luck, and negative in the classic overfitting picture. It is labelled *observed*: one series
+  gives one draw, so it has no p-value here (neighbouring settings are not independent).
+- **Islands versus plateaus.** A lone bright cell among dull ones is suspicious; a broad
+  plateau of similar values suggests the rule is not balanced on a knife-edge.
+
+**Checkpoint 18.2.** Why do both heatmaps share one colour scale? What could you wrongly
+conclude if each had its own?
+
+### 18.3 How good does the best look on pure noise?
+Turn 18.1 into numbers. A Sharpe ratio estimated from n periods of returns with true Sharpe 0
+has a standard error of about 1/√n (Lo, Part 17.3). If N settings were *independent*, the best
+would be the largest of N such estimates. The expected largest of N standard normal numbers,
+E[max of N], is an integral that the code evaluates numerically (to better than 1e-10):
+
+| N | 1 | 2 | 10 | 20 | 100 | 400 |
+|---|---|---|---|---|---|---|
+| E[max of N] | 0 | 0.564 | 1.539 | 1.867 | 2.508 | 2.968 |
+
+It grows like √(2 ln N) for very large N (3.03 at N = 100, so that formula is only a rough
+guide for real grids). The page's "best expected on noise" is E[max of N] / √n, annualised: on
+*Random-walk prices* with 7 momentum lookbacks it is about 0.87 a year for 1,000 prices. It is an
+**upper guide**: grid settings are strongly correlated (lookback 20 and 25 make similar trades),
+so the effective number of independent tries is smaller than N, and costs pull a useless
+setting's true Sharpe below 0.
+
+**Checkpoint 18.3.** Two settings that always make the same trades count as N = 2 on the page.
+How many independent tries are they really?
+
+### 18.4 Shuffling: a null that accounts for every setting
+To ask "could the whole search have found this on structureless data?", build that data from
+the series itself. Take the in-sample returns and put them in a random order: the same ups and
+downs, the same average, spread, skew and fat tails, but no order. Rebuild a price path,
+rerun **the whole search** (every setting, choose the best) and record the best Sharpe ratio.
+Do this B times.
+
+<!-- src: backend/src/simforge/quant/backtest/overfit.py:194-206 -->
+```python
+    g = p[1:] / p[:-1] - 1.0
+    observed = search(rebuild(float(p[0]), g))
+    rng = np.random.Generator(np.random.PCG64(seed))
+    trace = np.empty(reps, dtype=np.float64)
+    for b in range(reps):
+        s = search(rebuild(float(p[0]), g[rng.permutation(len(g))]))
+        trace[b] = math.nan if s is None else s
+    arr = trace[~np.isnan(trace)]
+    undefined = reps - len(arr)
+    if observed is None:
+        return NullResult(None, arr, undefined, 0, None, trace)
+    exceed = int(np.count_nonzero(arr >= observed))
+    return NullResult(observed, arr, undefined, exceed, (1 + exceed) / (reps + 1), trace)
+```
+
+The p-value is (1 + number of shuffles at or above the observed best) / (B + 1). The "1 +"
+counts the real series as one of the orders, which makes the test **exactly valid** when the
+returns are exchangeable (any order equally likely, as for independent returns): it rejects at
+most 5 % of the time at p ≤ 0.05. Because each shuffle reruns the whole search, the null already
+contains the luck of trying N correlated settings: no correction for N is needed.
+
+What a small p means, precisely: the search exploits the **order** of the returns. That order
+could be a trend, mean reversion, or just volatility clustering (calm and wild days bunching
+together), which shuffling also destroys. It does **not** mean the strategy is profitable, or
+that it beats buying and holding after costs. On *Prices with momentum* (lookbacks 1-120,
+B = 200) p ≈ 0.005; on *Random-walk prices* p ≈ 0.83.
+
+**Checkpoint 18.4.** Why must the shuffles use only in-sample returns?
+
+### 18.5 PSR and DSR: one probability for the best **[Beyond IB]**
+The **probabilistic Sharpe ratio** (Bailey and López de Prado, 2012) asks how confidently a
+measured Sharpe ratio SR̂ clears a benchmark SR*:
+
+PSR(SR*) = Φ( (SR̂ − SR*)·√(n − 1) / √(1 − γ₃·SR̂ + (γ₄ − 1)·SR̂²/4) ),
+
+with per-period Sharpe ratios, sample skewness γ₃ and kurtosis γ₄ (3 for a normal). Negative skew
+and fat tails widen the denominator, so they lower PSR: a strategy that earns small gains and
+rare crashes gets less credit. It is asymptotic and assumes independent returns.
+
+The **deflated Sharpe ratio** (2014) sets the benchmark to the best you would expect from N
+useless tries: SR₀ = √V · E[max of N], where V is the variance of the N settings' in-sample
+Sharpe ratios. DSR = PSR(SR₀). With N = 1, SR₀ = 0 and DSR = PSR(0). Read both as confidence
+levels with 0.95 as the usual bar; neither is a p-value, and neither is the probability of
+making money.
+
+Why the shuffle p and DSR can disagree: the shuffle reruns the real, correlated search; DSR
+pretends the N settings were independent, which overstates the luck, so DSR is **conservative**.
+Our tests found it is far more conservative than "5 % false alarms": with N = 10 independent
+noise strategies and V known, DSR > 0.95 happens about 0.7 % of the time (exactly
+1 − Φ(E[max] + 1.645)^N), and less with V estimated. On *Prices with momentum* above, PSR(0) ≈
+0.9996 but DSR ≈ 0.88: the edge is real (the shuffle says so), yet DSR is not convinced, because
+it charges for 7 tries as if they were independent.
+
+**Checkpoint 18.5.** Show that the DSR formula with N = 1 is exactly PSR(0).
+
+### 18.6 What this cannot tell you
+- One series is one draw. A good dashboard on one asset is weak evidence about the next asset.
+- The grid itself was chosen by someone who had seen the data: no test can deflate choices that
+  were never written down.
+- Exchangeability fails when volatility clusters, so a small shuffle p can come from volatility
+  timing rather than direction timing.
+- The effective N is unknown; this page shows N and leaves its interpretation to you.
+
+### 18.7 How we know it works
+| Claim | How it was checked | Label |
+|---|---|---|
+| E[max of N] | Closed forms for N = 1-3, Harter's (1961) table for N = 4, 5, 10, 100 (6 decimals), a Monte Carlo at N = 20 | Tested (independent reference) |
+| Best Sharpe on noise | 20,000 Monte Carlo grids of N independent normal series: mean best = E[max]/√n within 4 standard errors plus 3/n | Tested (simulation) |
+| Shuffle p-value size | 400 random-walk series, a 2 × 2 MA grid, B = 99: p ≤ 0.05 in at most the exact binomial 99.9 % bound | Tested (simulation) |
+| DSR | The paper's worked example (annual SR 2.5, 1,250 days, N = 100): 0.9004; N = 1 equals PSR(0) | Tested (published example; algebra) |
+| PSR calibration | 20,000 normal series at the true Sharpe: PSR > 0.95 in 5 % ± band | Tested (simulation) |
+| DSR false alarms | N = 1: 5 %; N = 10 with V known: the exact formula above, within binomial bands | Tested (simulation) |
+| Out-of-sample column | Against a plain NumPy momentum backtest | Tested (independent reference) |
+| No future | Cutting the series at the train end leaves every in-sample number and the shuffles unchanged; also on every run | Tested; checked per run |
+| Detection of a real edge | *Prices with momentum*: p ≤ 0.05 for seeds 1-5 (p = 0.0099 at B = 100) | Observed (regression guard) |
+| Request time | Worst accepted requests 1.7-3.0 s on the cloud CPU, under 4 s | Observed (timed test) |
+
+### Exercises (no solutions)
+1. On *Random-walk prices*, run momentum with lookbacks 1, 2, 3, ... 20. Note the best
+   in-sample Sharpe and the "best expected on noise". Are they close? Repeat with 3 lookbacks.
+2. On *Prices with momentum*, compare the shuffle p with DSR. Explain the disagreement in two
+   sentences, using 18.4 and 18.5.
+3. Run a 10 × 10 mean-reversion grid on *Mean-reverting prices*. Is the bright region an island
+   or a plateau? What does that suggest?
+4. Raise the cost to 50 bps on *Prices with momentum*. Which number moves most: the in-sample
+   best, the out-of-sample best, or p? Why does p move at all?
+5. Using the E[max] table, how many independent useless settings would you need before the
+   best one's expected Sharpe ratio passes 1.0 a year over 1,000 daily prices (q = 252)?
+
+
 ## Changelog
+- **2026-12-11 (roadmap 6.3-6.4):** Part 18 added: overfitting by search (the coin experiment),
+  reading the in- and out-of-sample heatmaps and the rank correlation, E[max of N] and the best
+  Sharpe ratio expected on noise, the shuffle null and its exact p-value, PSR and DSR (and why
+  DSR is conservative), and what this cannot tell you. Contents now lists Part 18.
 - **2026-12-11 (roadmap 6.2):** Part 17 added: why choosing settings on the reported data
   flatters, holdout and walk-forward, the joined out-of-sample path, Lo's and Mertens' standard
   errors, the stationary bootstrap, and a coverage simulation with each row's large-n limit.

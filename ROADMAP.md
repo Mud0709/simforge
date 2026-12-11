@@ -57,7 +57,7 @@ clear purpose).
 | Exploration | ✅ summary statistics, histograms, category counts, scatter matrix, time plots (5.2) |
 | Statistics | Core: correlation with confidence intervals; OLS with robust standard errors, residual diagnostics (pandas for data handling, statsmodels where established implementations fit, checked against NIST certified values) |
 | Time series | Core: returns, rolling volatility, decomposition, autocorrelation, stationarity tests, forecasts with prediction intervals always compared with naive baselines |
-| Backtesting | ✅ an engine that cannot look ahead, transaction costs (6.1); walk-forward parameter choice, in- and out-of-sample splits, Sharpe intervals with a coverage simulation (6.2) |
+| Backtesting | ✅ an engine that cannot look ahead, transaction costs (6.1); walk-forward parameter choice, in- and out-of-sample splits, Sharpe intervals with a coverage simulation (6.2); overfitting dashboard with a shuffle null (6.3) and the deflated Sharpe ratio (6.4) |
 | Overfitting | Core: parameter heatmaps, out-of-sample degradation, number of configurations tried, random/permutation nulls · Ext: deflated Sharpe ratio |
 
 ### Shared studio capabilities (built once)
@@ -163,17 +163,17 @@ confidence-interval coverage simulations), time series and forecasting against b
 | 5.5 | **Time-series analysis.** One column in date order (gaps refused, never bridged); log, differences and returns without cancellation; trailing rolling SD with annualising; ACF and PACF with white-noise and Bartlett bands, Ljung-Box; ADF and KPSS side by side (from 50 values) with a joint reading; STL decomposition; seeded size and power tests; three seeded samples; `quant.series.analyse`, `/quant/series` | ✅ |
 | 5.6 | **Forecasting.** Mean, naive, seasonal naive and drift baselines and an AR(p) (own least squares by QR, AIC order) with 80 % and 95 % intervals, a log option (medians); rolling-origin evaluation with no look-ahead, MAE, RMSE and MASE against the naive benchmark; a seeded interval-coverage simulation with exact Student-t targets; `quant.series.forecast`, `quant.series.forecast.coverage`, `/quant/forecast` | ✅ |
 
-## Phase 6: Quant Research Lab, backtesting and overfitting 🔜
+## Phase 6: Quant Research Lab, backtesting and overfitting ✅
 Walk-forward engine with a no-look-ahead guarantee test, costs, out-of-sample validation,
 overfitting dashboard.
-(phase plan: `docs/plans/ROADMAP_6_PHASE_PLAN.md`; 6.1 plan: `docs/plans/ROADMAP_6_1_PLAN.md`; 6.2 plan: `docs/plans/ROADMAP_6_2_PLAN.md`)
+(phase plan: `docs/plans/ROADMAP_6_PHASE_PLAN.md`; 6.1 plan: `docs/plans/ROADMAP_6_1_PLAN.md`; 6.2 plan: `docs/plans/ROADMAP_6_2_PLAN.md`; 6.3-6.4 plan: `docs/plans/ROADMAP_6_3_PLAN.md`)
 
 | Step | Outcome | Status |
 |---|---|---|
 | 6.1 | **Backtest engine**: a fixed strategy menu on one price series, a one-bar execution delay, proportional costs, equity and drawdown, point metrics, break-even cost, a bit-exact truncation (no-look-ahead) test; `quant.backtest.run`, `/quant/backtest` | ✅ |
 | 6.2 | **Out-of-sample validation**: holdout and walk-forward parameter choice, Sharpe intervals (asymptotic and stationary bootstrap) with a coverage simulation; `quant.backtest.walk_forward` | ✅ |
-| 6.3 | **Overfitting dashboard**: in- and out-of-sample heatmaps, configurations tried, degradation, a permutation null of the best Sharpe; `quant.backtest.overfit`, `/quant/overfitting` | 🔜 |
-| 6.4 | **Deflated Sharpe ratio** (extension, if chosen) | ⏳ |
+| 6.3 | **Overfitting dashboard**: in- and out-of-sample heatmaps, configurations tried, degradation, a permutation null of the best Sharpe; `quant.backtest.overfit`, `/quant/overfitting` | ✅ |
+| 6.4 | **Deflated Sharpe ratio** (extension, chosen 2026-12-11): probabilistic and deflated Sharpe ratios of the in-sample best, in `quant.backtest.overfit` | ✅ |
 
 ## Phase 7: Integration and visual polish ⏳
 Design system, named studies, report export, Docker deployment, accessibility audit.
