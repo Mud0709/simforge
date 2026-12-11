@@ -3969,7 +3969,7 @@ One price column of the 5.1 cleaned table, read by 5.5's loader (date order; gap
 bridged; every price > 0), one rule from a fixed menu, and buy-and-hold over the same span. It
 fits nothing and chooses no parameter: the rule's settings are given. It models no market
 impact, borrowing fee, cash interest or financing; the risk-free rate is 0. Every metric is a
-point estimate from one path (intervals: 6.2).
+point estimate from one path (intervals: `quant.backtest.walk_forward`, 6.2).
 
 | Quantity | Definition | Label |
 |---|---|---|
@@ -3979,7 +3979,7 @@ point estimate from one path (intervals: 6.2).
 | Span | t = f + 2 .. n − 1, m = n − f − 2 ≥ 30 periods; E = 1 at the close of f + 1 | Stated rule |
 | Equity | 1 + Rₜ = (1 − c·τₜ)(1 + gₜ), gₜ = wₜ₋₁(Pₜ/Pₜ₋₁ − 1), τₜ = \|wₜ₋₁ − wₜ₋₂\|; a long factor is the ratio itself | Exact up to rounding |
 | Benchmark | buy-and-hold from the close of f + 1: (1 − c)P_{n−1}/P_{f+1} | Closed form |
-| Metrics | total E − 1; annual E^{q/m} − 1; volatility SD(R)·√q; Sharpe mean/SD·√q (null if SD = 0); drawdown max(1 − E/running peak) from E = 1; turnover Στ·q/m; exposure; hit rate | Point estimates; √q assumes uncorrelated returns (Lo 2002) |
+| Metrics | total E − 1; annual E^{q/m} − 1; volatility SD(R)·√q; Sharpe mean/SD·√q (null if the returns are constant to rounding, SD ≤ 8ε·max\|R\|); drawdown max(1 − E/running peak) from E = 1; turnover Στ·q/m; exposure; hit rate | Point estimates; √q assumes uncorrelated returns (Lo 2002) |
 | Break-even cost | c* = Σg/Στ(1 + g), so mean(R) = 0 exactly at c*; statuses no trades, loses before costs, above 500 bps, ruined | Exact identity |
 | Periods per year | given, or from the median date gap: 0.5-1.5 days gives 252 if ≥ 95 % weekdays else 365; otherwise round(365.25/median days) | Stated rule (heuristic) |
 | Ruin | 1 + gₜ ≤ 0 (a short through a doubling): equity 0 from t, metrics stop at t | Stated rule |
@@ -4012,6 +4012,90 @@ data limits allow (50,000 prices, window 1,000), so the limit documents the wors
 than refusing. That request (mean reversion, long and short) took 1.5 s including the upload
 (target 4 s); window statistics in blocks keep memory near 32 MB instead of 373 MB. Observed,
 not a guarantee for other machines.
+
+## `quant.backtest.walk_forward` v1.0.0: out-of-sample validation and Sharpe intervals (roadmap 6.2)
+
+### What it computes, and what it does not
+One rule from 6.1's menu (not buy-and-hold), a grid of its settings (1-20 values per parameter,
+sorted and de-duplicated; MA crossover keeps fast < slow pairs; at most 400 settings), and a
+split. Each fold ranks every setting by its in-sample Sharpe ratio on the train periods only and
+uses the winner on the test periods after them; the test windows join into one out-of-sample
+path beside buy-and-hold over the same periods. Plan: `docs/plans/ROADMAP_6_2_PLAN.md`.
+
+| Quantity | Definition | Label |
+|---|---|---|
+| Common span | S = max first signal + 2 over the grid, the same for every setting | Stated rule |
+| Holdout | train the first ⌊ρM⌋ periods (ρ 0.5-0.9), test the rest; both ≥ 20 | Stated rule |
+| Walk-forward | test windows of L_test stepping by L_test (the last cut at the end), train the last L_train periods (rolling) or all since S (anchored); windows ≥ 20; ≤ 100 folds | Stated rule |
+| Selection | per-period mean/SD of net returns (not cut at an earlier ruin) over the train periods; undefined if constant to rounding or a ruin inside; best wins, ties to the first in lexicographic grid order; all undefined → the first | Stated rule |
+| Joined path | w[t − 1] = the winner's w[t − 1] for every test period t; flat before; evaluated by 6.1's engine from f = T₁ − 2, so it starts flat and pays to enter, and a switch at a boundary is a trade | Exact (engine's arithmetic) |
+| Lo SE | √((1 + SR²/2)/m) per period, × √q | Asymptotic, i.i.d. returns |
+| Mertens SE | √((1 + SR²/2 − γ₃SR + (γ₄ − 3)SR²/4)/m), population skew and raw kurtosis, × √q | Asymptotic, i.i.d. returns |
+| Intervals | SR ± 1.959964·SE | Asymptotic |
+| Stationary bootstrap | block starts uniform, a new block with probability 1/b at each position (b = 1: i.i.d.), wrap-round; b = smallest integer with b³ ≥ m, capped at m/4; B 200-5,000; one seeded PCG64 stream (starts, then flags, in chunks of 10⁶ values); percentile 2.5 %/97.5 % (linear); resamples constant to rounding left out, no interval above 1 % | Approximate (Sharpe, mean × q); drawdown illustrative, no coverage evidence |
+| Ruin of the joined path | metrics stop there; no SE or interval | Stated rule |
+
+Refused (422): every schema bound (strict integers and numbers, list lengths), a split that
+leaves fewer than 20 train or test periods or more than 100 folds, a block above m/4, the 6.1
+data refusals, and the three work limits below.
+
+### What is tested (`tests/quant/backtest/test_uncertainty.py`, `test_walk_forward.py`, `tests/api/test_quant_backtest_wf_api.py`, `tests/api/test_backtest_limits.py`)
+| Check | Kind |
+|---|---|
+| Lo's SE against the exact SD of the Sharpe estimate under i.i.d. normal returns, from the noncentral t (√n·SR̂ ~ t′ₙ₋₁(√n·SR₀), scipy), relative 3/n at n = 50, 250, 1,000, SR₀ = 0, 0.1; the closed form √((n − 1)/((n − 3)n)) at SR₀ = 0 | Independent reference |
+| Mertens' SE equals Lo's at γ₃ = 0, γ₄ = 3 (4 ulps); against 100,000-series Monte Carlos at n = 500, SR₀ = 0.5, for Laplace (γ₄ = 6) and standardised χ²(5) (γ₃ = √1.6) returns within 4/√(2R) + 3/n, where Lo's SE is outside that band | Monte Carlo, with a power check |
+| Bootstrap indices: b = 1 equals the uniform draws exactly; chi-square on index counts (α = 0.001); completed block lengths average b within 4 SE; wrap-round; seed reproduces; chunked equals one draw | Invariants of the code path |
+| Folds by hand (holdout, rolling, anchored, cut last window, every refusal); selection on a hand grid with a known winner, ties, all undefined; joined positions and boundary costs in fractions | Hand-derived |
+| No future: cutting at a train end leaves the choice and the train Sharpe column identical; independently, random factors on later prices; a peeking grid is caught | Invariant (with a power check) |
+| One walk-forward fold with the holdout's train length equals the holdout (positions and metrics) | Invariant |
+| API: every 422 above, stored inputs hold positions and settings only, replay identical, ruined paths answer 200 without intervals | Contract, data handling |
+
+### Per-run checks
+`selection_no_future` (the series cut at the train end of the first, middle and last fold, every
+setting recomputed, that fold's choice and in-sample Sharpe ratios compared exactly),
+`oos_positions_match` (each test window holds the winner's positions exactly: checks the joining,
+not the choice), `bootstrap_seeded` (informational).
+
+### Measured cost (2026-12-11, cloud CPU)
+Three limits, each charged before any work: signals n × Σ over distinct windows (w + 1) × 4 ≤
+300,300,000; ranking settings × (n + Σ train lengths) ≤ 200,000,000 (the leak check's reruns,
+at most 3 × settings × n more, are not charged but are inside the timed cases); bootstrap B × m ≤
+10,000,000. The worst accepted requests (50,000 prices, 400 settings: anchored folds near the
+ranking limit; 20 mean-reversion windows near the signal limit; 100 rolling folds; B = 200)
+took 2.9-3.2 s with the upload (target 4 s). Observed, not a guarantee for other machines.
+
+### Observed, not derived
+On *Prices with momentum*, lookbacks 1, 5, 10, 20, 40, rolling 250/125, long and short, 5 bps:
+an out-of-sample Sharpe ratio of about 2.4 against 1.2 for buy-and-hold; one fold scored 4.7
+in-sample and −1.8 out-of-sample.
+
+## `quant.backtest.walk_forward.coverage` v1.0.0: coverage of Sharpe-ratio intervals (roadmap 6.2)
+
+Simulates series of n returns with SD 1 and mean SR₀ (so the true per-period Sharpe ratio is
+SR₀) and counts how often each 95 % interval contains SR₀. Scenarios: i.i.d. normal; i.i.d.
+Student-t, 5 df, scaled to SD 1 (kurtosis 9); AR(1) with φ = 0.3 started from its stationary
+distribution (by a linear filter). SR₀ −0.2 to 0.5, n 50-2,000, 100-5,000 series, bootstrap
+optional (100-1,000 resamples, b = ⌈n^{1/3}⌉ capped at n/4, each series from its own seed drawn
+after all the returns; returns scaled to SD 0.001 so all are above −1, which leaves the Sharpe
+ratio unchanged). Limits: series × n ≤ 2 × 10⁷ (not reachable within the schema), series × B ×
+n ≤ 5 × 10⁷.
+
+| Row | Large-n limit | Label |
+|---|---|---|
+| Lo | 95 % for i.i.d. normal; not 95 % for t₅ (fat tails) or AR(1) (about 2Φ(1.96/√1.857) − 1 ≈ 85 %) | Asymptotic |
+| Mertens | 95 % for any i.i.d. returns with a finite fourth moment (t₅: reached slowly); not 95 % for AR(1) | Asymptotic |
+| Bootstrap | about 95 % only as b grows with n | Approximate |
+
+Measured coverage is labelled observed; the 99.9 % binomial band around 95 % is shown only where
+95 % is the limit, as an informational check. **Tested:** Lo's coverage at n = 2,000, 5,000
+normal series, SR₀ = 0 and 0.2 (fixed seed), inside the 99.9 % binomial band of 95 % widened by
+0.5 % for the finite-n gap (also Mertens); AR(1) Lo coverage near 85 % (± 4 %); the AR(1)
+recursion against a loop on the same draws; moments against scipy; Lo and Mertens hit counts
+against a brute-force loop. **Observed** (seed 1, n = 250, 1,000 series, SR₀ = 0.1): normal Lo
+94.5 %, Mertens 94.5 %, bootstrap 92.5 %; AR(1) Lo 83.8 %, Mertens 83.9 %, bootstrap 90.9 %.
+**Finding:** on t₅ returns, Mertens' SE converges slowly (Monte Carlo SD / SE 0.964 at n = 500,
+0.985 at 2,000, 1.003 at 8,000; the 8th moment is infinite), so the unit tests use Laplace and
+χ²(5) returns instead.
 
 ## `quant.foundations.descriptive` v1.0.0: describing data the IB way (IB Foundations Q1)
 

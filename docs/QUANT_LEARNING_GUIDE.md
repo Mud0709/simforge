@@ -44,6 +44,7 @@ in Part 8, without solutions on purpose: send me your working and I'll give feed
 - [Part 14 — Time series: memory, stationarity and seasons (roadmap 5.5)](#part-14--time-series-memory-stationarity-and-seasons-roadmap-55)
 - [Part 15 — Forecasting, and scoring forecasts honestly (roadmap 5.6)](#part-15--forecasting-and-scoring-forecasts-honestly-roadmap-56)
 - [Part 16 — Backtesting a trading rule honestly (roadmap 6.1)](#part-16--backtesting-a-trading-rule-honestly-roadmap-61)
+- [Part 17 — Out-of-sample testing, and how sure a Sharpe ratio is (roadmap 6.2)](#part-17--out-of-sample-testing-and-how-sure-a-sharpe-ratio-is-roadmap-62)
 - [Changelog](#changelog)
 
 ---
@@ -525,7 +526,7 @@ It does **not** show the data are accurate. A file of invented numbers hashes pe
 A profile depends on more than the file: the delimiter, the markers and the overrides change
 the result. So the run's identity (`input_hash`) covers all of them:
 
-<!-- src: backend/src/simforge/api/routes/quant.py:58-64 -->
+<!-- src: backend/src/simforge/api/routes/quant.py:67-73 -->
 ```python
 def _profile_inputs(_: ProfileRequest, result: profiling.ProfileComputation) -> dict[str, Any]:
     # Identity of the computation: the file's bytes (by hash and size) and every option.
@@ -1740,7 +1741,7 @@ and wₜ the position held after the trade at the close of t:
 
   wₜ = sₜ₋₁,  and the position over (t − 1, t] is wₜ₋₁, earning rₜ = Pₜ/Pₜ₋₁ − 1.
 
-<!-- src: backend/src/simforge/quant/backtest/engine.py:138-142 -->
+<!-- src: backend/src/simforge/quant/backtest/engine.py:157-161 -->
 ```python
 def positions(s: SignalArray) -> SignalArray:
     """w_0..w_{n-1}: w_0 = 0, w_t = s_{t-1}."""
@@ -1848,8 +1849,8 @@ ruined, because a price cannot fall below 0.
 A backtest is one path through history. Its Sharpe ratio is an estimate with a standard error
 of roughly √((1 + SR²/2)/n) for independent returns, so a few hundred days can make a lucky rule
 look skilled. And if you try many rules and settings and keep the best, the best looks better
-than it is. Roadmap 6.2 adds out-of-sample testing and intervals; 6.3 makes the overfitting
-visible.
+than it is. Part 17 (roadmap 6.2) adds out-of-sample testing and intervals; 6.3 makes the
+overfitting visible.
 
 ### 16.7 How we know it works
 | Claim | How it was checked | Label |
@@ -1874,7 +1875,146 @@ visible.
    that match the break-even cost the page printed?
 
 
+## Part 17 — Out-of-sample testing, and how sure a Sharpe ratio is (roadmap 6.2)
+
+### 17.1 A backtest that chose its own settings grades its own exam
+In Part 16 you picked one setting (say momentum with L = 20) and ran it. In practice people try
+many settings and keep the best. The trouble: the best of many backtests is partly the best
+*luck*. Imagine 20 students each guessing a 10-question true/false test. The top score will be
+well above 5 out of 10, yet nobody knew anything. Picking the best setting on the same prices
+you then report is the same mistake, and the reported Sharpe ratio flatters it.
+
+The fix is the one every exam uses: study on some questions, get graded on others. Split the
+history into **train** periods (where you choose) and **test** periods (where you are judged).
+The test periods come **after** the train periods, because in real life you cannot study
+tomorrow's prices.
+
+**Checkpoint 17.1.** Why must the test periods come after the train periods for prices, when a
+random split is fine for, say, a survey of students?
+
+### 17.2 Holdout and walk-forward
+The section **Out of sample** on `/quant/backtest` offers two splits:
+- **Holdout.** Choose on the first 70 % of the periods (you can set 50-90 %), test once on the
+  rest.
+- **Walk-forward.** Choose on a train window, test on the next test window, then slide forward
+  and choose again. *Rolling* uses only the last train window (the market may have changed);
+  *anchored* uses everything so far (more data, older data).
+
+Every setting's positions are computed once on the whole series with the causal engine from
+Part 16, so a window of them never contains a later price. In each fold the setting with the
+best **in-sample** Sharpe ratio wins (ties go to the first in the grid). Then the test windows
+are joined into one **out-of-sample path**. It starts flat and pays to enter, and when the
+chosen setting changes at a fold boundary, that change is a trade and pays its cost:
+
+<!-- src: backend/src/simforge/quant/backtest/walk_forward.py:141-147 -->
+```python
+def joined_positions(grid: GridArray, chosen: list[int], folds: list[Fold]) -> SignalArray:
+    """w[t-1] = the chosen configuration's w[t-1] for every test period t; 0 elsewhere, so the
+    path starts flat (w[T1-2] = 0) and a switch at a boundary is charged like any trade."""
+    w = np.zeros(grid.shape[1], dtype=np.int8)
+    for c, f in zip(chosen, folds, strict=True):
+        w[f.test_start - 1 : f.test_end - 1] = grid[c, f.test_start - 1 : f.test_end - 1]
+    return w
+```
+
+The folds table shows, for every fold, the chosen setting, its **in-sample** Sharpe ratio (the
+winner's own score) and the **out-of-sample** Sharpe ratio of the test window side by side. The
+gap between the two columns is the first sign of overfitting; roadmap 6.3 turns it into a
+dashboard.
+
+Each run checks itself: the series is **cut** at a fold's train end and every setting is
+recomputed. If anything chosen in that fold changes, something used a later price. The tests
+also feed it a deliberately peeking grid, which it must catch.
+
+**Example (observed, 2026-12-11).** On *Prices with momentum*, momentum lookbacks 1, 5, 10, 20
+and 40, rolling 250/125, long and short, 5 bps: 6 folds, 4 different winners, an
+out-of-sample Sharpe ratio of about 2.4 against 1.2 for buy-and-hold. One fold's winner scored
+4.7 in-sample and −1.8 out-of-sample: the in-sample column flatters.
+
+### 17.3 A Sharpe ratio has a standard error
+A Sharpe ratio from n returns is an **estimate**, so it has a standard error (SE): how much it
+would wobble if history were replayed with fresh luck. For independent, normally distributed
+returns, Lo (2002) gives, per period,
+
+  SE ≈ √((1 + SR²/2) / n).
+
+Intuition: the 1 is the uncertainty in the mean (as for any average), the SR²/2 is the extra
+uncertainty from estimating the SD too. With n = 250 days and a daily SR of 0.05 (about 0.8 a
+year), SE ≈ 0.063 a day, about 1.0 a year. So a one-year backtest with an annual Sharpe of 0.8
+cannot tell skill from no skill: the 95 % interval, 0.8 ± 1.96 × 1.0, includes 0.
+
+Mertens (2002) keeps independence but allows **skewed** and **fat-tailed** returns:
+
+  SE ≈ √((1 + SR²/2 − γ₃·SR + (γ₄ − 3)·SR²/4) / n),
+
+with skewness γ₃ and kurtosis γ₄ (3 for a normal distribution). Both are **asymptotic**: they are
+the large-n answer. Both assume independent returns, and the page says so.
+
+**Checkpoint 17.3.** Show from the formula that Mertens' SE equals Lo's when γ₃ = 0 and γ₄ = 3.
+
+### 17.4 The stationary bootstrap: resampling without losing the order
+The **bootstrap** asks "what other paths could this one have been?" by resampling the returns
+you have. Plain resampling shuffles single days, which destroys any pattern from one day to the
+next (momentum lives in exactly that). The **stationary bootstrap** (Politis and Romano 1994)
+resamples **blocks** of consecutive days instead, with random lengths averaging b, wrapping round
+the end. Inside a block the order survives. SimForge uses b = ⌈n^{1/3}⌉ by default (a rule of
+thumb, stated as such), draws everything from one seeded generator, and reports **percentile**
+intervals: the middle 95 % of the resampled values. They are labelled **approximate**. The
+drawdown interval is labelled **illustrative**: no result says it covers anything.
+
+### 17.5 Does "95 %" keep its promise? A simulation
+The section **How sure is a Sharpe ratio?** simulates many return series whose true Sharpe
+ratio is known, builds each interval, and counts how often it contains the truth. Each row
+states its large-n limit:
+
+| Returns | Lo | Mertens | Bootstrap |
+|---|---|---|---|
+| independent, normal | 95 % | 95 % | about 95 % as b grows |
+| independent, Student-t (5 df) | not 95 % | 95 %, reached slowly | about 95 % |
+| AR(1), φ = 0.3 | about 85 % | not 95 % | about 95 % as b grows |
+
+Why about 85 % for AR(1)? Positively correlated returns make the mean wobble more: its variance
+is about (1 + φ)/(1 − φ) ≈ 1.86 times the independent value, so the true SE is √1.86 ≈ 1.36
+times Lo's, and a ±1.96 Lo interval is really ±1.44 true SEs, which catches about 85 %.
+
+**Observed (seed 1, n = 250, 1,000 series, SR = 0.1):** independent normal: Lo 94.5 %, Mertens
+94.5 %, bootstrap 92.5 %. AR(1): Lo 83.8 %, Mertens 83.9 %, bootstrap 90.9 %. The bootstrap is
+the only one that partly corrects for the correlation; at this n its blocks (b = 7) are still
+short, so it falls short of 95 %.
+
+A finding from building it: with Student-t (5 df) returns, Mertens' SE approaches the truth
+**slowly** (measured SE ratios 0.964 at n = 500, 0.985 at 2,000, 1.003 at 8,000), because that
+distribution's 8th moment is infinite. Asymptotic means "eventually", not "at your n".
+
+### 17.6 How we know it works
+| Claim | How it was checked | Label |
+|---|---|---|
+| Lo's SE | Against the exact SD of the Sharpe estimate from the noncentral t distribution (scipy), within relative 3/n at n = 50, 250, 1,000 | Tested (independent reference) |
+| Mertens' SE | Equals Lo's at normal moments; matches 100,000-series Monte Carlos for Laplace and skewed χ²(5) returns, where Lo's does not | Tested (Monte Carlo) |
+| Bootstrap draws | b = 1 gives i.i.d. indices (chi-square test); block lengths average b; wrap-round; same seed, same draws | Tested (invariants of the code path) |
+| Folds and selection | Hand-worked folds; a 3-setting grid with a known winner; ties to the first | Tested (by hand) |
+| No future in selection | Cutting at a train end changes no choice; a peeking grid is caught; also on every run | Tested; checked per run |
+| One walk-forward fold = holdout | Identical positions and metrics | Tested (invariant) |
+| Lo's coverage at n = 2,000 | 5,000 normal series, SR 0 and 0.2: inside the 99.9 % binomial band of 95 %, widened 0.5 % | Tested (simulation) |
+| Request time | Worst accepted requests 2.9-3.2 s on the cloud CPU, under 4 s | Observed (timed test) |
+
+### Exercises (no solutions)
+1. On *Prices with momentum*, run lookbacks 1, 5, 20, 60 with walk-forward 250/125. Compare the
+   in-sample and out-of-sample columns. Which fold flattered most?
+2. Run the same grid on *Random-walk prices*. The in-sample Sharpe ratios are still positive.
+   Explain why, using 17.1.
+3. Switch from rolling to anchored. Does the chosen setting change less often? Why might it?
+4. In the simulation, set AR(1) and raise n from 100 to 2,000 with the bootstrap on. What happens
+   to Lo's coverage, and to the bootstrap's? Connect each to its stated limit.
+5. Compute Lo's SE by hand for a daily SR of 0.05 over 500 days, then annualise (× √252). Is an
+   annual Sharpe ratio of 0.8 distinguishable from 0?
+
+
 ## Changelog
+- **2026-12-11 (roadmap 6.2):** Part 17 added: why choosing settings on the reported data
+  flatters, holdout and walk-forward, the joined out-of-sample path, Lo's and Mertens' standard
+  errors, the stationary bootstrap, and a coverage simulation with each row's large-n limit.
+  16.6 now points to Part 17. Contents now lists Part 17.
 - **2026-12-11 (roadmap 6.1):** Part 16 added: a backtest as decisions replayed in time order,
   look-ahead and the truncation test, the one-bar delay worked by hand, costs and the break-even
   cost, the metrics beside buy-and-hold, ruin, numerical care, and what one backtest cannot

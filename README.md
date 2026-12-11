@@ -302,6 +302,10 @@ The metrics (return, volatility, Sharpe ratio, drawdown, turnover, the break-eve
 buy-and-hold over the same days and are labelled point estimates. A test cuts the series after
 every day and demands identical signals, and a deliberately leaky rule must fail it. Two new
 samples carry a planted momentum edge (trends lasting weeks) and a planted mean-reversion edge.
+On the same page (roadmap 6.2), *Out of sample* tries a grid of settings, chooses on train periods
+only (holdout or walk-forward) and judges the winners on the periods after, with in- and
+out-of-sample Sharpe ratios side by side and labelled intervals (Lo, Mertens, stationary
+bootstrap); *How sure is a Sharpe ratio?* simulates how often each interval keeps its promise.
 
 **IB Foundations: describing data the IB way** (`/foundations/quant/descriptive`, Track A,
 Maths AA 4.2-4.3). Type a data set and get the mean, median, mode, quartiles, σ, the 1.5 × IQR

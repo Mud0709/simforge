@@ -95,7 +95,10 @@ simforge/
 │   │   │                              forecast_coverage.py + forecast_coverage_model.py
 │   │   ├── quant/backtest/          Backtesting (6.1): engine.py (signals window by window,
 │   │   │                              one-bar delay, costs, equity, metrics, break-even),
-│   │   │                              model.py, schemas.py
+│   │   │                              model.py, schemas.py; 6.2: walk_forward.py (folds,
+│   │   │                              selection, joined path), uncertainty.py (Lo, Mertens,
+│   │   │                              stationary bootstrap), walk_forward_model.py,
+│   │   │                              sharpe_coverage.py + sharpe_coverage_model.py
 │   │   ├── persistence/             SQLite experiment log (stdlib sqlite3)
 │   │   ├── api/                     FastAPI routes (physics, oscillator, economy, quant, experiments; each
 │   │   │                              model's registry entry sits next to its route),
@@ -415,6 +418,18 @@ on prices rescaled by an exact power of two, so a prefix gives bit-identical sig
 5 cuts. Buy-and-hold over the same span is always computed beside the rule. Stored inputs follow
 5.5-5.6 (positions, hashes, the settings as sent, with the strategy as a tagged object); the
 summary holds counts, labels and four metrics compared within 10⁻⁹ on replay.
+
+**Out-of-sample validation (roadmap 6.2).** `quant.backtest.walk_forward` reuses the 6.1 loader
+and engine and adds no dependency. The engine gained a window-statistic cache shared across the
+settings of one grid (keyed by window and statistic, private to one price series) and uncut
+per-period returns for ranking. `walk_forward.py` builds the folds, ranks the settings on train
+periods only, and joins the winners' positions into one path evaluated by the 6.1 engine;
+`uncertainty.py` holds the Sharpe standard errors and the stationary bootstrap. Every run cuts
+the series at three train ends and recomputes the choice (`selection_no_future`). Three work
+limits (signals, ranking, bootstrap) are charged before any work. Stored inputs are the column
+positions and the settings as sent (grid, split, block, seed); the summary adds the chosen
+setting per fold, compared exactly on replay. `quant.backtest.walk_forward.coverage` is a seeded
+model like 5.3's, with each row's large-n limit stated.
 
 ### 14. Request bodies are capped before they are read
 `api/body_limit.py` refuses any request body larger than `MAX_REQUEST_BYTES` with 413: at once
@@ -1073,6 +1088,8 @@ registry, the experiment log, replay and the 1.6 wiring.
 | POST | `/api/v1/quant/series/forecast` | Forecasts from the mean, naive, seasonal naive and drift baselines and an AR(p) with 80 % and 95 % intervals, scored by rolling origin against the naive benchmark (roadmap 5.6) |
 | POST | `/api/v1/quant/series/forecast/coverage` | Seeded coverage of forecast intervals on random walks and AR(1) series, with exact targets where known (roadmap 5.6) |
 | POST | `/api/v1/quant/backtest/run` | One rule from a fixed menu on one price series, with a one-bar delay and proportional costs, beside buy-and-hold over the same span (roadmap 6.1) |
+| POST | `/api/v1/quant/backtest/walk-forward` | A grid of one rule's settings chosen in-sample (holdout or walk-forward) and judged out-of-sample, with Lo, Mertens and stationary-bootstrap intervals for the Sharpe ratio (roadmap 6.2) |
+| POST | `/api/v1/quant/backtest/walk-forward/coverage` | Seeded simulation: how often each Sharpe-ratio interval contains the true value (roadmap 6.2) |
 | GET | `/api/v1/experiments`, `/api/v1/experiments/{run_id}` | Experiment log |
 | GET | `/api/v1/experiments?lab=&limit=&offset=` | The log, newest first, with each model's one-line headline |
 | PATCH | `/api/v1/experiments/{run_id}` | Set a run's name and note (nothing else can change) |
