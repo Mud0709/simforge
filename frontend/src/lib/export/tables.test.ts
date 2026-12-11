@@ -1,6 +1,7 @@
 import type {
   AdAsResponse,
   AngleSweepResponse,
+  CorrelationResponse,
   DiscsResponse,
   GasResponse,
   ImpulseResponse,
@@ -9,6 +10,9 @@ import type {
   MonteCarloResponse,
   MultiplierResponse,
   Nk3Response,
+  OlsResponse,
+  SeriesResponse,
+  ForecastResponse,
   ProfileResponse,
   ProjectileResponse,
   QuadraticAngleSweepResponse,
@@ -1314,5 +1318,198 @@ describe("exportTables: long-run orbit integrators (roadmap 4.4, slice 3)", () =
     expect(lines).toHaveLength(6); // header + 4 rows + the empty piece after the last CRLF
     expect(lines[1]).toMatch(/^euler,50,/);
     expect(lines[3]).toMatch(/^rk4,50,.*escape/);
+  });
+});
+
+describe("exportTables: correlation (roadmap 5.3)", () => {
+  // One pair, written by hand: a p-value below the 1e-300 floor must stay distinguishable from
+  // an undefined one (p_value null in both), so the bound and the labels are exported.
+  const est = (p_value: number | null, p_below: number | null, p_label: string) => ({
+    value: 0.5,
+    interval_low: 0.1,
+    interval_high: 0.8,
+    p_value,
+    p_below,
+    p_label,
+    notes: [],
+  });
+  const response = {
+    model: { id: "quant.stats.correlation" },
+    metadata,
+    columns: [{ name: "a" }, { name: "b" }],
+    pairs: [
+      {
+        a: 0,
+        b: 1,
+        n: 9,
+        pearson: est(null, 1e-300, "exact_if_bivariate_normal"),
+        spearman: est(0.25, null, "exact_permutation"),
+      },
+    ],
+  } as unknown as CorrelationResponse;
+
+  it("exports the p-value bound and both labels", () => {
+    const [table] = exportTables(response);
+    expect(headAndFirstRow(toCsv(table!))).toEqual([
+      "column_a,column_b,n,pearson_r,pearson_low,pearson_high,pearson_p,pearson_p_below," +
+        "pearson_p_label,spearman_r_s,spearman_low,spearman_high,spearman_p,spearman_p_below," +
+        "spearman_p_label",
+      "a,b,9,0.5,0.1,0.8,,1e-300,exact_if_bivariate_normal,0.5,0.1,0.8,0.25,,exact_permutation",
+    ]);
+  });
+});
+
+describe("exportTables: least squares (roadmap 5.4)", () => {
+  // Written by hand: the hand regression's slope (x = 1..5, y = 2, 4, 5, 4, 5) with one HC3
+  // column; the robust columns follow the response's robust list, and bounds stay exported.
+  const response = {
+    model: { id: "quant.stats.ols" },
+    metadata,
+    robust: ["HC3"],
+    coefficients: [
+      {
+        name: "x",
+        estimate: 0.6,
+        se: 0.282843,
+        interval_low: -0.300137,
+        interval_high: 1.500137,
+        p_value: null,
+        p_below: 1e-300,
+        robust: [
+          { type: "HC3", se: 0.35, interval_low: -0.51, interval_high: 1.71, p_value: 0.19 },
+        ],
+      },
+    ],
+    fit: {
+      n_used: 5,
+      n_dropped: 0,
+      p: 2,
+      df: 3,
+      r2: 0.6,
+      r2_kind: "centred",
+      adj_r2: 0.466667,
+      f: 4.5,
+      f_p: 0.124,
+      s: 0.894427,
+      kappa: 8.5,
+    },
+    durbin_watson: null,
+    tests: [{ id: "jarque_bera", statistic: 0.4, p_value: 0.82 }],
+    cooks: [{ row: 4, distance: 0.6, leverage: 0.2 }],
+  } as unknown as OlsResponse;
+
+  it("exports the coefficients with the bound and the robust columns", () => {
+    const [table] = exportTables(response);
+    expect(headAndFirstRow(toCsv(table!))).toEqual([
+      "term,estimate,se,low,high,p,p_below,HC3_se,HC3_low,HC3_high,HC3_p,HC3_p_below",
+      "x,0.6,0.282843,-0.300137,1.500137,,1e-300,0.35,-0.51,1.71,0.19,",
+    ]);
+  });
+});
+
+describe("exportTables: time series (roadmap 5.5)", () => {
+  // Written by hand: a 3-point plot with a null rolling SD and no decomposition; the ACF table
+  // repeats the white-noise band on every lag; the KPSS bound is exported as text.
+  const response = {
+    model: { id: "quant.series.analyse" },
+    metadata,
+    transform: "difference",
+    summary: { n: 3, mean: 0.5, sd: 1.5 },
+    plot: {
+      positions: [0, 1, 2],
+      source_rows: [2, 3, 4],
+      dates: null,
+      values: [3, 2, 5],
+      transformed: [2, -1, 3],
+      rolling_sd: [null, 2.12132, 2.828427],
+      trend: null,
+      seasonal: null,
+      remainder: null,
+    },
+    autocorrelation: {
+      acf: [0.1, -0.2],
+      pacf: [0.1, null],
+      white_noise_band: 0.8,
+      bartlett_band: [0.8, 0.81],
+    },
+    ljung_box: { h: 1, statistic: 0.08, df: 1, p_value: 0.77 },
+    stationarity: {
+      deterministic: "c",
+      adf: { statistic: -3.9, p_value: 0.002, lags: 0 },
+      kpss: { statistic: 0.1, p_value: null, p_bound: "above", bandwidth: 2 },
+      reading: "stationary",
+    },
+  } as unknown as SeriesResponse;
+
+  it("exports the plotted series, the autocorrelations and the tests", () => {
+    const [series, acf, tests] = exportTables(response);
+    expect(toCsv(series!).trim().split(/\r?\n/)).toEqual([
+      "position,source_row,value,difference,rolling_sd",
+      "0,2,3,2,",
+      "1,3,2,-1,2.12132",
+      "2,4,5,3,2.828427",
+    ]);
+    expect(toCsv(acf!).trim().split(/\r?\n/)).toEqual([
+      "lag,acf,pacf,bartlett_band,white_noise_band",
+      "1,0.1,0.1,0.8,0.8",
+      "2,-0.2,,0.81,0.8",
+    ]);
+    expect(toCsv(tests!)).toContain("kpss_p_bound,above");
+    expect(toCsv(tests!)).toContain("reading,stationary");
+  });
+});
+
+describe("exportTables: forecasting (roadmap 5.6)", () => {
+  // Written by hand: one method with a null (overflowed) upper end, two origins, an AR(1).
+  const response = {
+    model: { id: "quant.series.forecast" },
+    metadata,
+    resolved: { horizon: 2 },
+    plot: { positions: [0, 1], source_rows: [2, 3], dates: null, values: [3, 5] },
+    forecasts: [
+      {
+        method: "naive",
+        point: [5, 5],
+        point_label: "mean",
+        intervals: [
+          { level: 0.8, lower: [4, 3.5], upper: [6, 6.5] },
+          { level: 0.95, lower: [3, 2], upper: [7, null] },
+        ],
+      },
+    ],
+    evaluation: {
+      scores: [
+        {
+          method: "naive",
+          mae: 1,
+          rmse: 1.2,
+          mase: 0.9,
+          step_mae: [0.5, 1.5],
+          forecasts: 2,
+          failed: 0,
+          mase_dropped: 0,
+          worse_than_benchmark: null,
+        },
+      ],
+    },
+    ar: { coefficients: [{ name: "intercept", estimate: 1.5, se: 0.5 }] },
+  } as unknown as ForecastResponse;
+
+  it("exports the history, the forecasts with both intervals, the accuracy and the AR", () => {
+    const tables = exportTables(response);
+    expect(tables.map((t) => t.name)).toEqual([
+      "history",
+      "forecasts",
+      "accuracy",
+      "step_mae",
+      "ar",
+    ]);
+    expect(toCsv(tables[1]!).trim().split(/\r?\n/)).toEqual([
+      "step,naive_point_mean,naive_lower_80,naive_upper_80,naive_lower_95,naive_upper_95",
+      "1,5,4,6,3,7",
+      "2,5,3.5,6.5,2,",
+    ]);
+    expect(toCsv(tables[3]!).trim().split(/\r?\n/)).toEqual(["step,naive_mae", "1,0.5", "2,1.5"]);
+    expect(toCsv(tables[4]!)).toContain("term,estimate,se_conditional_asymptotic");
   });
 });

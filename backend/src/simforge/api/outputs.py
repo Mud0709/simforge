@@ -46,7 +46,21 @@ from simforge.api.routes.physics import (
     QUADRATIC_ANGLE_SWEEP,
     QUADRATIC_DRAG,
 )
-from simforge.api.routes.quant import DATA_CLEAN, DATA_EXPLORE, DATASET_PROFILE
+from simforge.api.routes.quant import (
+    BACKTEST_RUN,
+    BACKTEST_SHARPE_COVERAGE,
+    BACKTEST_WALK_FORWARD,
+    DATA_CLEAN,
+    DATA_EXPLORE,
+    DATASET_PROFILE,
+    SERIES_ANALYSE,
+    SERIES_FORECAST,
+    SERIES_FORECAST_COVERAGE,
+    STATS_CORRELATION,
+    STATS_CORRELATION_COVERAGE,
+    STATS_OLS,
+    STATS_OLS_COVERAGE,
+)
 from simforge.api.runs import execute_run
 from simforge.core.schemas import StrictModel
 from simforge.economy.ad_as.schemas import AdAsResponse
@@ -78,9 +92,25 @@ from simforge.physics.projectile.quadratic_schemas import (
     QuadraticDragResponse,
 )
 from simforge.physics.projectile.schemas import AngleSweepResponse, ProjectileResponse
+from simforge.quant.backtest.schemas import (
+    BacktestResponse,
+    SharpeCoverageResponse,
+    WalkForwardResponse,
+)
 from simforge.quant.data.recipe import Recipe
 from simforge.quant.data.schemas import CleanResponse, ExploreResponse
 from simforge.quant.profiling.schemas import ProfileResponse
+from simforge.quant.series.schemas import (
+    ForecastCoverageResponse,
+    ForecastResponse,
+    SeriesResponse,
+)
+from simforge.quant.stats.schemas import (
+    CorrelationResponse,
+    CoverageResponse,
+    OlsCoverageResponse,
+    OlsResponse,
+)
 
 
 def _model_id(value: Any) -> str | None:
@@ -101,6 +131,16 @@ ModelResponse = Annotated[
     | Annotated[ProfileResponse, Tag(DATASET_PROFILE.info.id)]
     | Annotated[CleanResponse, Tag(DATA_CLEAN.info.id)]
     | Annotated[ExploreResponse, Tag(DATA_EXPLORE.info.id)]
+    | Annotated[CorrelationResponse, Tag(STATS_CORRELATION.info.id)]
+    | Annotated[CoverageResponse, Tag(STATS_CORRELATION_COVERAGE.info.id)]
+    | Annotated[OlsResponse, Tag(STATS_OLS.info.id)]
+    | Annotated[OlsCoverageResponse, Tag(STATS_OLS_COVERAGE.info.id)]
+    | Annotated[SeriesResponse, Tag(SERIES_ANALYSE.info.id)]
+    | Annotated[ForecastResponse, Tag(SERIES_FORECAST.info.id)]
+    | Annotated[ForecastCoverageResponse, Tag(SERIES_FORECAST_COVERAGE.info.id)]
+    | Annotated[BacktestResponse, Tag(BACKTEST_RUN.info.id)]
+    | Annotated[WalkForwardResponse, Tag(BACKTEST_WALK_FORWARD.info.id)]
+    | Annotated[SharpeCoverageResponse, Tag(BACKTEST_SHARPE_COVERAGE.info.id)]
     | Annotated[QuadraticDragResponse, Tag(QUADRATIC_DRAG.info.id)]
     | Annotated[QuadraticAngleSweepResponse, Tag(QUADRATIC_ANGLE_SWEEP.info.id)]
     | Annotated[OscillatorResponse, Tag(OSCILLATOR.info.id)]

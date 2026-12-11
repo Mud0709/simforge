@@ -261,6 +261,52 @@ the lag-1 autocorrelation, computed in time order when a date column is chosen. 
 every k-th complete row (stated on the page); statistics use every row. Checked against NIST
 StRD certified values.
 
+**Correlation** (roadmap 5.3, `/quant/correlation`). Pearson's r and Spearman's r_s for every
+pair of 2-8 numeric columns, each pair over its own complete rows, with a two-sided p-value
+(exact under bivariate normality for r; exact by enumeration for r_s up to 9 rows) and an
+approximate 90, 95 or 99 % interval (Fisher's z). The page warns about many tests, dependence
+in time-ordered rows and causation, and draws the scatter of any pair. A seeded simulation shows
+what "95 %" means: how often the interval contains a known true correlation, beside the exact
+coverage for normal data and with heavy-tailed data that breaks the assumption. Checked against
+NIST StRD Norris and exact arithmetic.
+
+**Regression** (roadmap 5.4, `/quant/regression`). Least squares of one numeric column on 1-10
+others, with classical standard errors (exact under the textbook assumptions) beside robust
+HC3 ones (HC0-HC2 on request), R² and adjusted R², F, and folded diagnostics: residual and Q-Q
+plots, leverage and Cook's distance, Breusch-Pagan, Jarque-Bera and, with a date column,
+Durbin-Watson. A seeded simulation shows which slope interval keeps its "95 %" when the error
+spread grows with x. Solved by QR with one refinement step, never the normal equations; checked
+against all 11 NIST StRD linear regression files.
+
+**Time series** (roadmap 5.5, `/quant/series`). One column in date order (missing values, rows
+without a date and repeated dates are refused, never bridged): log, differences or returns, a
+trailing rolling standard deviation (annualised for returns), the ACF and PACF with their bands,
+Ljung-Box, ADF and KPSS side by side with a joint reading, and an STL decomposition when a period
+is given. Checked against NIST's lag-1 autocorrelations, hand-worked examples, AR(1) theory,
+statsmodels and seeded size and power simulations; three seeded samples (random-walk prices, an
+AR(1) series, a monthly series with a season) come with it.
+
+**Forecasting** (roadmap 5.6, `/quant/forecast`). Forecast a column a few steps ahead with four
+simple baselines (the mean, the last value, the value one season ago, a straight-line drift) and an
+AR(p) model whose order AIC can choose, each with 80 % and 95 % intervals (the log option gives
+medians). Every method is refitted at up to 200 past origins using only the data before each, and
+scored by MAE, RMSE and MASE against the naive forecast, labelled as evidence about this series
+only. A seeded simulation checks how often the intervals catch the future, against exact
+coverage where it is known. Checked against hand-worked fractions, statsmodels' AutoReg and
+Ljung-Box, AR(1) theory and the no-look-ahead perturbation test.
+
+**Backtesting** (roadmap 6.1, `/quant/backtest`). Replay one trading rule (buy and hold, a
+moving-average crossover, momentum or mean reversion) on a price series, deciding at each close
+with only the prices seen so far and trading at the next close, paying a cost per unit traded.
+The metrics (return, volatility, Sharpe ratio, drawdown, turnover, the break-even cost) sit beside
+buy-and-hold over the same days and are labelled point estimates. A test cuts the series after
+every day and demands identical signals, and a deliberately leaky rule must fail it. Two new
+samples carry a planted momentum edge (trends lasting weeks) and a planted mean-reversion edge.
+On the same page (roadmap 6.2), *Out of sample* tries a grid of settings, chooses on train periods
+only (holdout or walk-forward) and judges the winners on the periods after, with in- and
+out-of-sample Sharpe ratios side by side and labelled intervals (Lo, Mertens, stationary
+bootstrap); *How sure is a Sharpe ratio?* simulates how often each interval keeps its promise.
+
 **IB Foundations: describing data the IB way** (`/foundations/quant/descriptive`, Track A,
 Maths AA 4.2-4.3). Type a data set and get the mean, median, mode, quartiles, σ, the 1.5 × IQR
 outliers and a box plot, with the IB conventions (medians of halves, σ dividing by n) beside

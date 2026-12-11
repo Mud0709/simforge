@@ -19,7 +19,17 @@ import type {
   OscillatorResponse,
   CleanResponse,
   ExploreResponse,
+  CorrelationResponse,
+  CoverageResponse,
+  OlsCoverageResponse,
+  OlsResponse,
   ProfileResponse,
+  SeriesResponse,
+  ForecastResponse,
+  ForecastCoverageResponse,
+  BacktestResponse,
+  SharpeCoverageResponse,
+  WalkForwardResponse,
   ProjectileResponse,
   QuadraticAngleSweepResponse,
   QuadraticDragResponse,
@@ -1067,6 +1077,425 @@ export function exploreTables(r: ExploreResponse): Table[] {
   return tables;
 }
 
+/** Roadmap 5.3: one row per pair of columns, Pearson and Spearman side by side. */
+export function correlationTables(r: CorrelationResponse): Table[] {
+  const ps = r.pairs;
+  const name = (i: number) => r.columns[i]?.name ?? String(i);
+  return [
+    {
+      name: "pairs",
+      label: "correlation by pair",
+      columns: [
+        { name: "column_a", values: ps.map((p) => name(p.a)) },
+        { name: "column_b", values: ps.map((p) => name(p.b)) },
+        { name: "n", values: ps.map((p) => p.n) },
+        { name: "pearson_r", values: ps.map((p) => p.pearson.value) },
+        { name: "pearson_low", values: ps.map((p) => p.pearson.interval_low) },
+        { name: "pearson_high", values: ps.map((p) => p.pearson.interval_high) },
+        { name: "pearson_p", values: ps.map((p) => p.pearson.p_value) },
+        { name: "pearson_p_below", values: ps.map((p) => p.pearson.p_below ?? null) },
+        { name: "pearson_p_label", values: ps.map((p) => p.pearson.p_label) },
+        { name: "spearman_r_s", values: ps.map((p) => p.spearman.value) },
+        { name: "spearman_low", values: ps.map((p) => p.spearman.interval_low) },
+        { name: "spearman_high", values: ps.map((p) => p.spearman.interval_high) },
+        { name: "spearman_p", values: ps.map((p) => p.spearman.p_value) },
+        { name: "spearman_p_below", values: ps.map((p) => p.spearman.p_below ?? null) },
+        { name: "spearman_p_label", values: ps.map((p) => p.spearman.p_label) },
+      ],
+    },
+  ];
+}
+
+/** Roadmap 5.3: the coverage counts of each interval. */
+export function coverageTables(r: CoverageResponse): Table[] {
+  const rows = [
+    { m: "pearson", c: r.pearson },
+    ...(r.spearman ? [{ m: "spearman", c: r.spearman }] : []),
+  ];
+  return [
+    {
+      name: "coverage",
+      label: "interval coverage",
+      columns: [
+        { name: "method", values: rows.map((x) => x.m) },
+        { name: "target", values: rows.map((x) => x.c.target) },
+        { name: "hits", values: rows.map((x) => x.c.hits) },
+        { name: "coverage", values: rows.map((x) => x.c.coverage) },
+        { name: "nominal_band_low", values: rows.map((x) => x.c.nominal_band_low) },
+        { name: "nominal_band_high", values: rows.map((x) => x.c.nominal_band_high) },
+        { name: "mean_estimate", values: rows.map((x) => x.c.mean_estimate) },
+      ],
+    },
+  ];
+}
+
+/** Roadmap 5.4: coefficients (classical and each chosen HC type), the fit, Cook's and tests. */
+export function olsTables(r: OlsResponse): Table[] {
+  const cs = r.coefficients;
+  const robust = r.robust.flatMap((hc, i) => [
+    { name: `${hc}_se`, values: cs.map((c) => c.robust[i]?.se ?? null) },
+    { name: `${hc}_low`, values: cs.map((c) => c.robust[i]?.interval_low ?? null) },
+    { name: `${hc}_high`, values: cs.map((c) => c.robust[i]?.interval_high ?? null) },
+    { name: `${hc}_p`, values: cs.map((c) => c.robust[i]?.p_value ?? null) },
+    { name: `${hc}_p_below`, values: cs.map((c) => c.robust[i]?.p_below ?? null) },
+  ]);
+  const fit: [string, Cell][] = [
+    ["n_used", r.fit.n_used],
+    ["n_dropped", r.fit.n_dropped],
+    ["coefficients", r.fit.p],
+    ["df", r.fit.df],
+    ["r2", r.fit.r2],
+    ["r2_kind", r.fit.r2_kind],
+    ["adj_r2", r.fit.adj_r2],
+    ["f", r.fit.f],
+    ["f_p", r.fit.f_p],
+    ["f_p_below", r.fit.f_p_below ?? null],
+    ["s", r.fit.s],
+    ["condition_number", r.fit.kappa],
+    ["durbin_watson", r.durbin_watson?.statistic ?? null],
+    ...r.tests.flatMap((t): [string, Cell][] => [
+      [t.id, t.statistic],
+      [`${t.id}_p`, t.p_value],
+      [`${t.id}_p_below`, t.p_below ?? null],
+    ]),
+  ];
+  return [
+    {
+      name: "coefficients",
+      label: "coefficients",
+      columns: [
+        { name: "term", values: cs.map((c) => c.name) },
+        { name: "estimate", values: cs.map((c) => c.estimate) },
+        { name: "se", values: cs.map((c) => c.se) },
+        { name: "low", values: cs.map((c) => c.interval_low) },
+        { name: "high", values: cs.map((c) => c.interval_high) },
+        { name: "p", values: cs.map((c) => c.p_value) },
+        { name: "p_below", values: cs.map((c) => c.p_below ?? null) },
+        ...robust,
+      ],
+    },
+    {
+      name: "fit",
+      label: "fit and tests",
+      columns: [
+        { name: "quantity", values: fit.map((f) => f[0]) },
+        { name: "value", values: fit.map((f) => f[1]) },
+      ],
+    },
+    {
+      name: "cooks",
+      label: "largest Cook's distances",
+      columns: [
+        { name: "row", values: r.cooks.map((c) => c.row) },
+        { name: "cooks_distance", values: r.cooks.map((c) => c.distance) },
+        { name: "leverage", values: r.cooks.map((c) => c.leverage) },
+      ],
+    },
+  ];
+}
+
+/** Roadmap 5.5: the plotted series, the autocorrelations and the tests. */
+export function seriesTables(r: SeriesResponse): Table[] {
+  const p = r.plot;
+  const a = r.autocorrelation;
+  const lags = a.acf.map((_, i) => i + 1);
+  const adf = r.stationarity.adf;
+  const kpss = r.stationarity.kpss;
+  const tests: [string, Cell][] = [
+    ["n", r.summary.n],
+    // The rolling_sd column is annualised (× √annualise) when annualise is set.
+    ["window", r.summary.window],
+    ["annualise", r.summary.annualise],
+    ["mean", r.summary.mean],
+    ["sd", r.summary.sd],
+    ["ljung_box_h", r.ljung_box.h],
+    ["ljung_box_q", r.ljung_box.statistic],
+    ["ljung_box_df", r.ljung_box.df],
+    ["ljung_box_p", r.ljung_box.p_value],
+    ["ljung_box_p_below", r.ljung_box.p_below ?? null],
+    ["deterministic", r.stationarity.deterministic],
+    ["adf_statistic", adf?.statistic ?? null],
+    ["adf_p", adf?.p_value ?? null],
+    ["adf_p_below", adf?.p_below ?? null],
+    ["adf_p_above", adf?.p_above ?? null],
+    ["adf_lags", adf?.lags ?? null],
+    ["kpss_statistic", kpss?.statistic ?? null],
+    ["kpss_p", kpss?.p_value ?? null],
+    ["kpss_p_bound", kpss?.p_bound ?? null],
+    ["kpss_bandwidth", kpss?.bandwidth ?? null],
+    ["reading", r.stationarity.reading],
+  ];
+  const series: Column[] = [
+    { name: "position", values: p.positions },
+    { name: "source_row", values: p.source_rows },
+    ...(p.dates ? [{ name: "date", values: p.dates }] : []),
+    { name: "value", values: p.values },
+    ...(p.transformed ? [{ name: r.transform, values: p.transformed }] : []),
+    { name: "rolling_sd", values: p.rolling_sd },
+    ...(p.trend ? [{ name: "trend", values: p.trend }] : []),
+    ...(p.seasonal ? [{ name: "seasonal", values: p.seasonal }] : []),
+    ...(p.remainder ? [{ name: "remainder", values: p.remainder }] : []),
+  ];
+  return [
+    { name: "series", label: "plotted series", columns: series },
+    {
+      name: "autocorrelation",
+      label: "ACF and PACF",
+      columns: [
+        { name: "lag", values: lags },
+        { name: "acf", values: a.acf },
+        { name: "pacf", values: a.pacf },
+        { name: "bartlett_band", values: a.bartlett_band },
+        { name: "white_noise_band", values: lags.map(() => a.white_noise_band) },
+      ],
+    },
+    {
+      name: "tests",
+      label: "summary and tests",
+      columns: [
+        { name: "quantity", values: tests.map((t) => t[0]) },
+        { name: "value", values: tests.map((t) => t[1]) },
+      ],
+    },
+  ];
+}
+
+/** Roadmap 5.4: how often each slope interval contained the true slope. */
+export function olsCoverageTables(r: OlsCoverageResponse): Table[] {
+  return [
+    {
+      name: "coverage",
+      label: "slope interval coverage",
+      columns: [
+        { name: "method", values: r.counts.map((c) => c.method) },
+        { name: "hits", values: r.counts.map((c) => c.hits) },
+        { name: "coverage", values: r.counts.map((c) => c.coverage) },
+        { name: "nominal_band_low", values: r.counts.map(() => r.nominal_band_low) },
+        { name: "nominal_band_high", values: r.counts.map(() => r.nominal_band_high) },
+      ],
+    },
+  ];
+}
+
+/** Roadmap 6.1: the metrics of the strategy and the benchmark, and the plotted curves. */
+export function backtestTables(r: BacktestResponse): Table[] {
+  const rows = [r.strategy, r.benchmark];
+  const p = r.plot;
+  return [
+    {
+      name: "metrics",
+      label: "strategy and buy-and-hold metrics",
+      columns: [
+        { name: "series", values: ["strategy", "buy_and_hold"] },
+        { name: "periods", values: rows.map((m) => m.periods) },
+        { name: "total_return", values: rows.map((m) => m.total_return) },
+        { name: "annual_return", values: rows.map((m) => m.annual_return) },
+        { name: "volatility", values: rows.map((m) => m.volatility) },
+        { name: "sharpe", values: rows.map((m) => m.sharpe) },
+        { name: "max_drawdown", values: rows.map((m) => m.max_drawdown) },
+        { name: "turnover_per_year", values: rows.map((m) => m.turnover) },
+        { name: "exposure", values: rows.map((m) => m.exposure) },
+        { name: "hit_rate", values: rows.map((m) => m.hit_rate) },
+        { name: "trades", values: rows.map((m) => m.trades) },
+        { name: "break_even_bps", values: rows.map((m) => m.break_even_bps) },
+        { name: "break_even_status", values: rows.map((m) => m.break_even_status) },
+      ],
+    },
+    {
+      name: "curves",
+      label: "plotted equity, drawdown and position",
+      columns: [
+        { name: "position_in_series", values: p.positions },
+        { name: "source_row", values: p.source_rows },
+        ...(p.dates ? [{ name: "date", values: p.dates }] : []),
+        { name: "price", values: p.price },
+        { name: "equity", values: p.equity },
+        { name: "buy_and_hold_equity", values: p.benchmark },
+        { name: "drawdown", values: p.drawdown },
+        { name: "position", values: p.position },
+      ],
+    },
+  ];
+}
+
+/** Roadmap 6.2: the folds, the out-of-sample metrics with intervals, and the joined curve. */
+export function walkForwardTables(r: WalkForwardResponse): Table[] {
+  const u = r.uncertainty;
+  const b = u.bootstrap;
+  const iv = (x: [number, number] | null | undefined, i: 0 | 1) => (x ? x[i] : null);
+  const [metrics, curves] = backtestTables({
+    ...r,
+    strategy: r.out_of_sample,
+  } as unknown as BacktestResponse) as [Table, Table];
+  return [
+    {
+      name: "folds",
+      label: "each fold: train and test periods, chosen setting, in- and out-of-sample Sharpe",
+      columns: [
+        { name: "fold", values: r.folds.map((f) => f.index + 1) },
+        { name: "train_start", values: r.folds.map((f) => f.train_start) },
+        { name: "train_end", values: r.folds.map((f) => f.train_end) },
+        { name: "test_start", values: r.folds.map((f) => f.test_start) },
+        { name: "test_end", values: r.folds.map((f) => f.test_end) },
+        {
+          name: "chosen_setting",
+          values: r.folds.map((f) => JSON.stringify(r.configurations[f.chosen])),
+        },
+        { name: "in_sample_sharpe", values: r.folds.map((f) => f.train_sharpe) },
+        { name: "out_of_sample_sharpe", values: r.folds.map((f) => f.test_sharpe) },
+      ],
+    },
+    { ...metrics, label: "out-of-sample and buy-and-hold metrics" },
+    {
+      name: "sharpe_intervals",
+      label: "out-of-sample Sharpe ratio: standard errors and 95% intervals",
+      columns: [
+        {
+          name: "quantity",
+          values: ["sharpe", "sharpe", "sharpe", "mean_return_x_q", "max_drawdown"],
+        },
+        { name: "method", values: ["lo", "mertens", "bootstrap", "bootstrap", "bootstrap"] },
+        {
+          name: "kind",
+          values: ["asymptotic", "asymptotic", "approximate", "approximate", "illustrative"],
+        },
+        {
+          name: "estimate",
+          values: [u.sharpe, u.sharpe, u.sharpe, u.mean_return, r.out_of_sample.max_drawdown],
+        },
+        { name: "se", values: [u.lo_se, u.mertens_se, null, null, null] },
+        {
+          name: "low",
+          values: [
+            iv(u.lo_interval, 0),
+            iv(u.mertens_interval, 0),
+            iv(b.sharpe, 0),
+            iv(b.mean_return, 0),
+            iv(b.max_drawdown, 0),
+          ],
+        },
+        {
+          name: "high",
+          values: [
+            iv(u.lo_interval, 1),
+            iv(u.mertens_interval, 1),
+            iv(b.sharpe, 1),
+            iv(b.mean_return, 1),
+            iv(b.max_drawdown, 1),
+          ],
+        },
+      ],
+    },
+    curves,
+  ];
+}
+
+/** Roadmap 6.2: coverage of the Sharpe-ratio intervals in a simulation. */
+export function sharpeCoverageTables(r: SharpeCoverageResponse): Table[] {
+  return [
+    {
+      name: "coverage",
+      label: "coverage of 95% Sharpe-ratio intervals (observed)",
+      columns: [
+        { name: "interval", values: r.rows.map((x) => x.row) },
+        { name: "label", values: r.rows.map((x) => x.label) },
+        { name: "hits", values: r.rows.map((x) => x.hits) },
+        { name: "replications", values: r.rows.map(() => r.replications) },
+        { name: "coverage", values: r.rows.map((x) => x.coverage) },
+        { name: "limit_is_95", values: r.rows.map((x) => x.limit_is_nominal) },
+        { name: "limit", values: r.rows.map((x) => x.limit ?? null) },
+        { name: "band_low", values: r.rows.map((x) => x.band_low) },
+        { name: "band_high", values: r.rows.map((x) => x.band_high) },
+      ],
+    },
+  ];
+}
+
+/** Roadmap 5.6: each method's forecasts and intervals, the accuracy table and the AR. */
+export function forecastTables(r: ForecastResponse): Table[] {
+  const h = r.resolved.horizon;
+  const steps = Array.from({ length: h }, (_, j) => j + 1);
+  const forecastCols: Column[] = [{ name: "step", values: steps }];
+  for (const f of r.forecasts) {
+    forecastCols.push({ name: `${f.method}_point_${f.point_label}`, values: f.point });
+    for (const iv of f.intervals) {
+      const pct = Math.round(iv.level * 100);
+      forecastCols.push({ name: `${f.method}_lower_${pct}`, values: iv.lower });
+      forecastCols.push({ name: `${f.method}_upper_${pct}`, values: iv.upper });
+    }
+  }
+  const tables: Table[] = [
+    {
+      name: "history",
+      label: "plotted history",
+      columns: [
+        { name: "position", values: r.plot.positions },
+        { name: "source_row", values: r.plot.source_rows },
+        ...(r.plot.dates ? [{ name: "date", values: r.plot.dates }] : []),
+        { name: "value", values: r.plot.values },
+      ],
+    },
+    { name: "forecasts", label: "forecasts and intervals", columns: forecastCols },
+  ];
+  const ev = r.evaluation;
+  if (ev) {
+    const sc = ev.scores;
+    tables.push({
+      name: "accuracy",
+      label: "rolling-origin accuracy",
+      columns: [
+        { name: "method", values: sc.map((s) => s.method) },
+        { name: "mae", values: sc.map((s) => s.mae) },
+        { name: "rmse", values: sc.map((s) => s.rmse) },
+        { name: "mase", values: sc.map((s) => s.mase) },
+        { name: "forecasts", values: sc.map((s) => s.forecasts) },
+        { name: "failed", values: sc.map((s) => s.failed) },
+        { name: "mase_dropped", values: sc.map((s) => s.mase_dropped) },
+        { name: "worse_than_benchmark", values: sc.map((s) => s.worse_than_benchmark) },
+      ],
+    });
+    tables.push({
+      name: "step_mae",
+      label: "MAE by steps ahead",
+      columns: [
+        { name: "step", values: steps },
+        ...sc.map((s) => ({ name: `${s.method}_mae`, values: s.step_mae })),
+      ],
+    });
+  }
+  if (r.ar) {
+    const c = r.ar.coefficients;
+    tables.push({
+      name: "ar",
+      label: "AR coefficients",
+      columns: [
+        { name: "term", values: c.map((x) => x.name) },
+        { name: "estimate", values: c.map((x) => x.estimate) },
+        { name: "se_conditional_asymptotic", values: c.map((x) => x.se) },
+      ],
+    });
+  }
+  return tables;
+}
+
+export function forecastCoverageTables(r: ForecastCoverageResponse): Table[] {
+  return [
+    {
+      name: "coverage",
+      label: "forecast interval coverage",
+      columns: [
+        { name: "interval", values: r.rows.map((x) => x.row) },
+        { name: "hits", values: r.rows.map((x) => x.hits) },
+        { name: "coverage", values: r.rows.map((x) => x.coverage) },
+        { name: "exact", values: r.rows.map((x) => x.exact) },
+        { name: "band_low", values: r.rows.map((x) => x.band_low) },
+        { name: "band_high", values: r.rows.map((x) => x.band_high) },
+        { name: "label", values: r.rows.map((x) => x.label) },
+      ],
+    },
+  ];
+}
+
 /** IB Foundations Q1: the data (as sent and sorted) and every statistic under both conventions. */
 export function descriptiveTables(r: DescriptiveResponse): Table[] {
   const stats: [string, Cell, Cell][] = [
@@ -1106,6 +1535,8 @@ export function descriptiveTables(r: DescriptiveResponse): Table[] {
 }
 
 export type ExportableResponse =
+  | WalkForwardResponse
+  | SharpeCoverageResponse
   | ProjectileResponse
   | QuadraticDragResponse
   | OscillatorResponse
@@ -1135,6 +1566,14 @@ export type ExportableResponse =
   | ProfileResponse
   | CleanResponse
   | ExploreResponse
+  | CorrelationResponse
+  | CoverageResponse
+  | OlsResponse
+  | OlsCoverageResponse
+  | SeriesResponse
+  | ForecastResponse
+  | ForecastCoverageResponse
+  | BacktestResponse
   | DescriptiveResponse;
 
 /** The CSV tables for any model's response, chosen by its model id ([] if unknown). */
@@ -1198,6 +1637,26 @@ export function exportTables(response: ExportableResponse): Table[] {
       return cleanTables(response as CleanResponse);
     case "quant.data.explore":
       return exploreTables(response as ExploreResponse);
+    case "quant.stats.correlation":
+      return correlationTables(response as CorrelationResponse);
+    case "quant.stats.correlation.coverage":
+      return coverageTables(response as CoverageResponse);
+    case "quant.stats.ols":
+      return olsTables(response as OlsResponse);
+    case "quant.stats.ols.coverage":
+      return olsCoverageTables(response as OlsCoverageResponse);
+    case "quant.series.analyse":
+      return seriesTables(response as SeriesResponse);
+    case "quant.series.forecast":
+      return forecastTables(response as ForecastResponse);
+    case "quant.series.forecast.coverage":
+      return forecastCoverageTables(response as ForecastCoverageResponse);
+    case "quant.backtest.run":
+      return backtestTables(response as BacktestResponse);
+    case "quant.backtest.walk_forward":
+      return walkForwardTables(response as WalkForwardResponse);
+    case "quant.backtest.walk_forward.coverage":
+      return sharpeCoverageTables(response as SharpeCoverageResponse);
     case "quant.foundations.descriptive":
       return descriptiveTables(response as DescriptiveResponse);
     default:

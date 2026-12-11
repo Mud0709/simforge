@@ -102,6 +102,129 @@ const CASES: [string, string, Record<string, unknown>][] = [
     },
   ],
   [
+    // Roadmap 5.3: columns are stored as positions in the cleaned table, never names.
+    "quant.stats.correlation",
+    "/quant/stats/correlation",
+    {
+      source: { kind: "sample", sample_id: "lab_measurements" },
+      recipe: { steps: [{ op: "sort", column: "period_s" }] },
+      columns: ["period_s", "length_cm"],
+      confidence: 0.9,
+    },
+  ],
+  [
+    // Roadmap 5.3: the coverage simulation stores its settings (no dataset).
+    "quant.stats.correlation.coverage",
+    "/quant/stats/correlation/coverage",
+    { rho: 0.37, n: 13, replications: 137, confidence: 0.99, scenario: "t3", seed: 4242 },
+  ],
+  [
+    // Roadmap 5.4: response, predictors and date column are stored as positions, never names.
+    "quant.stats.ols",
+    "/quant/stats/ols",
+    {
+      source: { kind: "sample", sample_id: "lab_measurements" },
+      recipe: { steps: [{ op: "sort", column: "length_cm" }] },
+      response: "period_s",
+      predictors: ["length_cm"],
+      intercept: true,
+      confidence: 0.9,
+      robust: ["HC1", "HC3"],
+      time_column: "date",
+    },
+  ],
+  [
+    // Roadmap 5.4: the coverage simulation stores its settings (no dataset).
+    "quant.stats.ols.coverage",
+    "/quant/stats/ols/coverage",
+    { n: 17, replications: 137, confidence: 0.99, scenario: "equal", seed: 4242 },
+  ],
+  [
+    // Roadmap 5.5: column and date column as positions, the settings as sent.
+    "quant.series.analyse",
+    "/quant/series/analyse",
+    {
+      source: { kind: "sample", sample_id: "monthly_season" },
+      column: "value",
+      time_column: "month",
+      transform: "difference",
+      window: 7,
+      lags: 13,
+      period: 12,
+      stl_robust: true,
+      deterministic: "ct",
+    },
+  ],
+  [
+    // Roadmap 5.6: column and date column as positions, the settings as sent.
+    "quant.series.forecast",
+    "/quant/series/forecast",
+    {
+      source: { kind: "sample", sample_id: "monthly_season" },
+      column: "value",
+      time_column: "month",
+      log: true,
+      horizon: 7,
+      period: 12,
+      methods: ["naive", "seasonal_naive", "ar"],
+      ar_order: 2,
+      origins: 9,
+      initial: 80,
+    },
+  ],
+  [
+    // Roadmap 5.6: the coverage simulation stores its settings (no dataset).
+    "quant.series.forecast.coverage",
+    "/quant/series/forecast/coverage",
+    { scenario: "ar1", n: 33, horizon: 3, replications: 211, level: 0.8, seed: 99 },
+  ],
+  [
+    // Roadmap 6.1: a strategy object and the settings as sent, column positions only.
+    "quant.backtest.run",
+    "/quant/backtest/run",
+    {
+      source: { kind: "sample", sample_id: "mean_reverting_prices" },
+      column: "price",
+      time_column: "date",
+      strategy: { kind: "mean_reversion", window: 15, entry: 1.25 },
+      direction: "long_short",
+      cost_bps: 7.5,
+      periods_per_year: 250,
+    },
+  ],
+  [
+    // Roadmap 6.2: a grid, a split and the bootstrap settings as sent, column positions only.
+    "quant.backtest.walk_forward",
+    "/quant/backtest/walk-forward",
+    {
+      source: { kind: "sample", sample_id: "momentum_prices" },
+      column: "price",
+      time_column: "date",
+      grid: { kind: "ma_crossover", fast: [5, 10], slow: [20, 40] },
+      split: { kind: "walk_forward", train: 200, test: 150, anchored: true },
+      direction: "long_short",
+      cost_bps: 3.5,
+      periods_per_year: 250,
+      bootstrap_reps: 300,
+      block: 6,
+      seed: 7,
+    },
+  ],
+  [
+    // Roadmap 6.2: the Sharpe-interval coverage simulation stores its settings (no dataset).
+    "quant.backtest.walk_forward.coverage",
+    "/quant/backtest/walk-forward/coverage",
+    {
+      scenario: "iid_t5",
+      sharpe: 0.15,
+      n: 120,
+      replications: 150,
+      bootstrap: true,
+      bootstrap_reps: 100,
+      seed: 3,
+    },
+  ],
+  [
     "quant.dataset_profile (upload)",
     "/quant/datasets/profile",
     {

@@ -38,6 +38,13 @@ in Part 8, without solutions on purpose: send me your working and I'll give feed
 - [Part 8 — Exercises](#part-8--exercises)
 - [Part 9 — IB Foundations Q1: describing data the IB way](#part-9--ib-foundations-q1-describing-data-the-ib-way)
 - [Part 10 — Cleaning recipes (roadmap 5.1)](#part-10--cleaning-recipes-roadmap-51)
+- [Part 11 — Exploring the cleaned table (roadmap 5.2)](#part-11--exploring-the-cleaned-table-roadmap-52)
+- [Part 12 — Correlation, and how far to trust its interval (roadmap 5.3)](#part-12--correlation-and-how-far-to-trust-its-interval-roadmap-53)
+- [Part 13 — Regression with honest standard errors (roadmap 5.4)](#part-13--regression-with-honest-standard-errors-roadmap-54)
+- [Part 14 — Time series: memory, stationarity and seasons (roadmap 5.5)](#part-14--time-series-memory-stationarity-and-seasons-roadmap-55)
+- [Part 15 — Forecasting, and scoring forecasts honestly (roadmap 5.6)](#part-15--forecasting-and-scoring-forecasts-honestly-roadmap-56)
+- [Part 16 — Backtesting a trading rule honestly (roadmap 6.1)](#part-16--backtesting-a-trading-rule-honestly-roadmap-61)
+- [Part 17 — Out-of-sample testing, and how sure a Sharpe ratio is (roadmap 6.2)](#part-17--out-of-sample-testing-and-how-sure-a-sharpe-ratio-is-roadmap-62)
 - [Changelog](#changelog)
 
 ---
@@ -519,7 +526,7 @@ It does **not** show the data are accurate. A file of invented numbers hashes pe
 A profile depends on more than the file: the delimiter, the markers and the overrides change
 the result. So the run's identity (`input_hash`) covers all of them:
 
-<!-- src: backend/src/simforge/api/routes/quant.py:31-37 -->
+<!-- src: backend/src/simforge/api/routes/quant.py:67-73 -->
 ```python
 def _profile_inputs(_: ProfileRequest, result: profiling.ProfileComputation) -> dict[str, Any]:
     # Identity of the computation: the file's bytes (by hash and size) and every option.
@@ -533,7 +540,7 @@ def _profile_inputs(_: ProfileRequest, result: profiling.ProfileComputation) -> 
 Settings that *mean* the same thing must give the same identity, so the options are made
 canonical first: markers trimmed, de-duplicated and sorted; overrides sorted by column.
 
-<!-- src: backend/src/simforge/quant/profiling/schemas.py:55-66 -->
+<!-- src: backend/src/simforge/quant/profiling/schemas.py:64-75 -->
 ```python
     @field_validator("missing_markers")
     @classmethod
@@ -920,7 +927,1118 @@ doubles".)
 3. Why does the scatter matrix draw only complete rows, while each column's statistics use
    every valid value? Give an example where the two differ.
 
+## Part 12 — Correlation, and how far to trust its interval (roadmap 5.3)
+
+### 12.1 What r measures, and what it does not
+**Pearson's r** asks: if one column sits above its mean, does the other tend to as well? With
+deviations dₓ = x − x̄ and d_y = y − ȳ,
+
+r = Σ dₓ d_y / √(Σ dₓ² · Σ d_y²)
+
+The top is positive when the two sit on the same side of their means together; the bottom
+scales the answer into [−1, 1]. r = ±1 only when the points lie exactly on a line. A small
+example (from the tests): x = 1, 2, 4, 5 and y = 2, 1, 4, 5 have deviations −2, −1, 1, 2 and
+−1, −2, 1, 2, so Σ dₓ d_y = 9, each sum of squares is 10, and r = 0.9.
+
+Three warnings the page repeats:
+- **r measures straight-line association only.** y = x² for x = −2, …, 2 gives r = 0 exactly,
+  although y is completely determined by x. Always look at the scatter ("Show scatter" on the
+  page) before trusting a number.
+- **Correlation is not causation.** Ice-cream sales and drownings are correlated because both
+  follow the weather.
+- **Rows in time order are usually not independent** (Part 11's r₁). Every p-value and interval
+  here assumes independent rows; with dependent rows they come out too confident. Steps 5.5 and
+  5.6 deal with time series properly.
+
+**Spearman's r_s** is Pearson's r applied to the **ranks** of the values instead of the values
+(tied values share the average of their ranks). It asks whether y tends to rise when x rises,
+in a straight line or not, and one extreme value can move it by only one rank. Any increasing
+change of scale (y → eʸ, say) leaves r_s unchanged. In the example the ranks are 1, 2, 3, 4 and
+2, 1, 3, 4: one swap, Σd² = 2, and r_s = 1 − 6·2/(4·15) = 0.8.
+
+**Checkpoint 12.1.** Without computing: what are r and r_s for y = x³ with x = −3, …, 3? Which
+of the two is exactly 1, and why?
+
+### 12.2 Missing values: pairwise, with n per pair
+A row with a missing value in one column can still be used for every pair that does not involve
+that column. SimForge uses, for each pair, the rows where **both** values are valid, and shows
+that pair's n. The price: different pairs can rest on different rows, so the matrix can show
+combinations that no single set of rows would produce. That is why n is shown in every row of
+the table.
+
+### 12.3 The p-value: "how surprising, if there were no correlation?"
+The p-value is the probability, **if the true correlation were zero**, of a sample correlation
+at least as far from zero as the one observed. For Pearson it comes from
+
+t = r √((n − 2) / (1 − r²)), compared with Student's t on n − 2 degrees of freedom.
+
+This is exact **if the pair comes from a bivariate normal distribution** (two bell curves tied
+together), which the page says and does not check. With n = 4 there are 2 degrees of freedom,
+and the formula simplifies to p = 1 − |r|, so the example's p is 0.1: a sample of 4 that
+correlates at 0.9 is not very surprising even with no real link.
+
+For Spearman with at most 9 rows and no ties, the p-value is **exact** with no assumption about
+the shape of the data: the code lists all n! orderings of the ranks (9! = 362,880) and counts the
+share at least as extreme. For n = 4: 8 of the 24 orderings have |r_s| ≥ 0.8, so p = 1/3.
+Otherwise the same t formula is used, labelled approximate (at n = 7 it is within 0.03 of the
+exact value).
+
+A tiny p is shown as "< 1e-300" rather than as 0: it is never exactly zero.
+
+**Many pairs, many tests.** Eight columns make 28 pairs. Testing each at 5 % means about 1.4
+"significant" pairs are expected even when nothing is related. The page states this count and
+does not correct for it (a correction such as Holm's is a choice the reader should make
+knowingly).
+
+**Checkpoint 12.3.** A table has 20 columns and none are really related. About how many of the
+pairs will show p < 0.05?
+
+### 12.4 The interval: Fisher's z trick
+r cannot go past ±1, so its sampling distribution is squashed and lopsided near the ends, and
+"r ± 2 standard errors" can spill outside [−1, 1]. Fisher's trick: stretch the scale with
+z = atanh r (which runs from −∞ to ∞), where the distribution is close to normal with standard
+error 1/√(n − 3); build the interval there; squeeze it back with tanh. For Spearman the same
+recipe is used with the standard error multiplied by √(1 + r_s²/2) (Bonett and Wright, 2000).
+Both intervals are **approximate**, and labelled so.
+
+<!-- src: backend/src/simforge/quant/stats/correlation.py:111-124 -->
+```python
+def fisher_interval(
+    r: float, n: int, confidence: float, variance_factor: float = 1.0
+) -> tuple[float, float] | None:
+    """tanh(atanh r ± z √(variance_factor / (n - 3))); [r, r] at |r| = 1; None for n < 4.
+    variance_factor 1 is Fisher's (Pearson); 1 + r_s²/2 is Bonett and Wright's (Spearman)."""
+    if n < 4:
+        return None
+    if abs(r) >= 1.0:
+        return (r, r)
+    z = float(stats.norm.ppf(0.5 + confidence / 2))
+    half = z * math.sqrt(variance_factor / (n - 3))
+    centre = math.atanh(r)
+    return (math.tanh(centre - half), math.tanh(centre + half))
+
+```
+
+By hand for r = 0.5, n = 28: atanh 0.5 = 0.549306, 1.959964/√25 = 0.391993, and
+tanh(0.549306 ± 0.391993) = [0.156028, 0.735818], which the tests check.
+
+### 12.5 What "95 %" means: a simulation that counts
+A 95 % interval is a claim about the **method**: over many samples, about 95 % of the intervals
+it builds contain the true correlation. It is **not** the chance that one particular interval
+contains it (the true value is fixed; it is either in or not). With real data we never know
+the true value, so this cannot be checked there. In a simulation we choose it.
+
+The page's second section draws many samples of n pairs from a population with a chosen true
+correlation ρ (normal data, or heavy-tailed data from a t distribution with 3 degrees of
+freedom), builds the interval for each, and counts how many contain the truth. It is seeded:
+the same settings always give the same counts. Two yardsticks come with it:
+- **The exact coverage.** For normal data, the exact distribution of r is known (Hotelling,
+  1953), so the true coverage of Fisher's interval can be computed by integration, without
+  simulating. At n = 10 and 95 % it is 0.94892, 0.94961 and 0.95146 for ρ = 0, 0.5 and 0.9:
+  close to 95 %, not exactly, because the method is an approximation.
+- **The band a perfect method would land in.** Even a perfect 95 % method gives a count that
+  varies from run to run (a binomial count). The page shows the range that holds 99.9 % of such
+  counts. A simulated coverage inside the band is consistent with the stated level; the
+  per-run check compares the Pearson count with the exact coverage's band and, by design,
+  misses about 1 run in 1,000 even when everything is right, so it is informational, never a
+  red failure.
+
+Spearman's target is not ρ but (6/π) asin(ρ/2), the value r_s settles to in large normal
+samples; for heavy-tailed data it has no closed form, so Spearman is not counted there.
+
+**What the heavy-tailed run teaches.** With t₃ data the normal assumption is broken, and the
+Pearson interval's coverage falls well below 95 % and gets worse as n grows (about 51 % at
+n = 1,000 and ρ = 0.5, seed 12345, 20,000 samples): more data makes the interval narrower around a wobblier estimate. This is
+observed in the simulation, not derived.
+
+**Checkpoint 12.5.** A simulation with 5,000 samples gives 4,730 hits for a 95 % interval. Is
+that evidence that the method under-covers? What would you compare it with?
+
+### 12.6 How we know it works
+| Claim | How it was checked | Label |
+|---|---|---|
+| r is accurate | NIST StRD Norris (r² against the certified R²) and offset data near 10⁷, against exact fraction arithmetic on the same doubles, 13+ digits | Tested (independent reference) |
+| Known cases | perfect lines → ±1; y = x² on a symmetric x → 0; affine and increasing-map invariance; ties by hand | Tested (by hand and by identity) |
+| Pearson's p | the exact null density of r integrated numerically, and the closed-form t CDF for 2 degrees of freedom | Tested (independent reference) |
+| Spearman's exact p | every ordering enumerated separately with `itertools` (n = 5) | Tested (independent enumeration) |
+| Fisher interval | by hand at r = 0.5, n = 28 | Tested (by hand) |
+| Exact coverage | Hotelling's density integrates to 1; equals the Beta form at ρ = 0, where the coverage also has a closed form; its mean matches a simulation | Tested (independent reference) |
+| Simulated coverage | inside the 99.9 % binomial band of the exact coverage (normal data, fixed seeds) | Tested (statistical, seeded) |
+| Spearman's mean | Moran's (1948) formula for E[r_s] at n = 50 | Tested (statistical, seeded) |
+| Heavy tails break the interval | coverage far below 95 % at large n | Observed |
+| Saved runs hold no column names | a test reads the database row after a save | Tested |
+
+### Exercises (no solutions)
+1. Correlate `length_cm` and `period_s` in the lab measurements sample. Then predict whether
+   r_s will be larger or smaller than r, and check. (Hint: what is the physical law relating
+   them, and is it a straight line?)
+2. Run the coverage simulation at ρ = 0.9 with n = 5 and then n = 50 (normal data). Compare each
+   coverage with the exact coverage and its band. Which run is closer to 95 %, and why might the
+   approximation be worse for small n?
+3. Repeat exercise 2 with heavy tails. Explain in two sentences why a larger sample does not
+   rescue the interval here.
+
+## Part 13 — Regression with honest standard errors (roadmap 5.4)
+
+### 13.1 The idea: the line that misses least
+A regression asks: how does one column (the **response**, y) change with others (the
+**predictors**, x₁, …, x_k)? Ordinary least squares (OLS) draws the line, or with several
+predictors the flat surface, y ≈ β₀ + β₁x₁ + … + β_k x_k that makes the **sum of squared
+misses** as small as possible. Each miss is a **residual**, eᵢ = yᵢ − ŷᵢ: the gap between a
+row's actual y and the fitted ŷ. Squaring makes misses above and below count the same and
+punishes a big miss more than two small ones.
+
+With one predictor the answer has a closed form you can do by hand. With deviations from the
+means, Sxx = Σ(xᵢ − x̄)² and Sxy = Σ(xᵢ − x̄)(yᵢ − ȳ),
+
+slope b = Sxy / Sxx, intercept a = ȳ − b x̄.
+
+The example the tests and the page's e2e test use: x = 1, 2, 3, 4, 5 and y = 2, 4, 5, 4, 5.
+x̄ = 3 and ȳ = 4; the deviations are −2, −1, 0, 1, 2 and −2, 0, 1, 0, 1, so Sxx = 10 and
+Sxy = 4 + 0 + 0 + 0 + 2 = 6. The slope is 0.6 and the intercept 4 − 0.6 · 3 = 2.2. The fitted
+values are 2.8, 3.4, 4.0, 4.6, 5.2, and the residuals −0.8, 0.6, 1.0, −0.6, −0.2 (they add to 0,
+which always happens with an intercept).
+
+**What a coefficient means.** The slope is the change in the *fitted* y per unit of x. With
+several predictors, βⱼ is the change per unit of xⱼ **with the other predictors held fixed**.
+That phrase matters: in a regression of house price on floor area and number of rooms, the
+rooms coefficient can be negative (more rooms in the same area means smaller rooms), even though
+houses with more rooms cost more on average.
+
+**Checkpoint 13.1.** Add 10 to every y in the example. Which of slope, intercept and residuals
+change, and by how much?
+
+### 13.2 How much of the variation is fitted: R², and what it is not
+Split the variation of y around its mean (TSS = Σ(yᵢ − ȳ)²) into the part the line fits and the
+part it misses (RSS = Σeᵢ²). R² = 1 − RSS/TSS is the **share fitted**. In the example
+TSS = 4 + 0 + 1 + 0 + 1 = 6 and RSS = 0.64 + 0.36 + 1 + 0.36 + 0.04 = 2.4, so R² = 0.6.
+
+R² is a description, not a verdict:
+- It **never falls when a predictor is added**, even a column of random noise. The **adjusted
+  R²**, 1 − (1 − R²)(n − 1)/(n − p) with p coefficients, charges for each one (0.466667 here).
+- A high R² does not mean the straight-line model is right. Anscombe's quartet is four small
+  data sets with the same slope, intercept and R² (about 0.67): one is a fair line, one is a
+  clean curve, one is a line with one outlier, one is a vertical stack with one far point. Only
+  a plot tells them apart, which is why the page draws the data and the residuals.
+- Without an intercept, SimForge reports the **uncentred** R² = 1 − RSS/Σyᵢ², labelled so: it
+  measures something else and is usually much larger, so the two must not be compared.
+
+### 13.3 Standard errors, t, p and intervals (classical)
+Imagine taking a fresh sample from the same process and fitting again: the slope would come out
+a little different. The **standard error** (SE) is the typical size of that wobble. The
+classical formula for the slope with one predictor is SE = s / √Sxx, where
+s = √(RSS / (n − p)) is the residual standard deviation, the typical size of a miss. Here
+s = √(2.4 / 3) = 0.894427 and SE = 0.894427 / √10 = 0.282843. Dividing by n − p, not n, makes
+s² unbiased: p numbers were already fitted from the same data.
+
+From the SE come three things:
+- **t = estimate / SE** (2.12 here): how many standard errors the estimate is from 0.
+- **p**: the probability, **if the true coefficient were 0**, of a t at least this far from 0,
+  from Student's t on n − p degrees of freedom. It is **not** the probability that the
+  coefficient is 0, and a large p is **not** evidence of no effect: with 5 rows the slope's
+  p is 0.12 although the slope is plainly positive. Small samples give large p-values to real
+  effects.
+- **The interval**, estimate ± t* · SE, with t* from the t distribution (3.182 at 95 % and
+  3 degrees of freedom): [−0.30, 1.50] here. As in Part 12, "95 %" describes the **method**:
+  over many samples, 95 % of such intervals contain the true slope. Section 13.5 shows it.
+
+These are **exact if the classical assumptions hold**: the relationship really is a straight
+line, the errors are independent, normal, and have the **same spread everywhere**. The page
+labels them `exact_if_classical_assumptions` and checks none of these itself; the diagnostics
+(13.6) help you judge them. The **F test** asks whether all the slopes together are 0; with one
+predictor F = t² (4.5 here) and gives the same p.
+
+**Checkpoint 13.3.** Two studies estimate the same slope, 0.6. One has SE 0.28, the other
+SE 0.05. Which interval contains 0? What would you tell someone who says "study 1 shows there is
+no effect"?
+
+### 13.4 When the spread is not constant: robust (HC) standard errors
+The classical SE assumes every error has the same spread. Often it does not: the error in a
+measurement can grow with the thing measured, or richer households vary more in spending. The
+slope estimate itself is still fine on average; what goes wrong is the SE, and with it every p
+and interval.
+
+**Heteroskedasticity-consistent (HC)** standard errors, from White (1980), replace the single
+s² by each row's own squared residual, weighted by how much that row pulls on the slope. With
+one predictor, HC0's SE for the slope is √(Σ(xᵢ − x̄)² eᵢ²) / Sxx: rows far from x̄ with big
+residuals count most. HC0 is too small in small samples, so three corrections exist:
+- **HC1** multiplies by √(n/(n − p)), the same correction as in s.
+- **HC2** divides each eᵢ² by (1 − hᵢ), and **HC3** by (1 − hᵢ)², where hᵢ is the row's
+  **leverage** (13.6). A high-leverage row drags the line towards itself, so its residual
+  understates its error; dividing by (1 − hᵢ) undoes some of that.
+
+The page shows **HC3 by default** beside the classical SE (it behaves best in small samples in
+the simulations of Long and Ervin, 2000), with HC0-HC2 on request. HC errors are labelled
+**asymptotic**: they are right in large samples, and their t is compared with n − p degrees of
+freedom by convention, not by proof. A row with leverage 1 is fitted exactly (its residual is 0
+whatever the data), so HC2 and HC3 are undefined there and the page shows a dash and a note.
+
+<!-- src: backend/src/simforge/quant/stats/ols.py:172-176 -->
+```python
+    one_minus_h = 1.0 - leverage
+    weights: dict[str, FloatArray | None] = {
+        "HC0": e2,
+        "HC2": None if ones.any() else e2 / one_minus_h,
+        "HC3": None if ones.any() else e2 / (one_minus_h * one_minus_h),
+```
+
+The **Line with unequal spread** sample (200 rows from y = 1 + 2x + error, the error's standard
+deviation 0.5x) shows the difference: slope 2.067, classical SE 0.041, HC3 SE 0.124. The
+classical SE is about three times too small.
+
+### 13.5 Which interval keeps its promise? A simulation
+The page's second section tests the claim "95 %" directly, as Part 12 did for correlation. It
+fixes one design (n values of x from a log-normal distribution, so a few x values are large),
+draws many samples of y = 1 + 2x + error, fits each, and counts how often each method's
+interval contains the true slope 2.
+- **Equal spread:** the classical interval is exact, and its count lands inside the 99.9 %
+  binomial band around 95 %. That is a per-run check (informational: by design it misses
+  about 1 run in 1,000).
+- **Spread growing with x:** observed with seed 12345, the classical interval covers only
+  about 70 % at n = 30 and 73 % at n = 300; HC3 covers 89.6 % and 94.0 %. More data does not
+  rescue the classical interval, because its formula is wrong, not noisy. HC3 approaches 95 %
+  as n grows (the asymptotic label), but at n = 30 it still under-covers.
+
+A fact the simulation also shows, which is **proved**, not observed: on every sample HC0's
+interval lies inside HC1's and HC2's, and HC2's inside HC3's (along each step every row's
+weight is at least what it was before), so along those steps the counts can never fall. The page checks this on every run.
+
+**Checkpoint 13.5.** A colleague runs the equal-spread simulation with 1,000 samples and gets
+93.8 %. Should they conclude the classical interval is wrong? What would you compare the number
+with?
+
+### 13.6 Diagnostics: is the straight line reasonable?
+The page keeps these folded under "Diagnostics" so the first view stays small.
+- **Residuals against fitted values.** If the model is right, a shapeless horizontal band. A
+  **curve** says a straight line is the wrong shape; a **funnel** says the spread changes (use
+  the HC errors).
+- **Normal Q-Q plot** of the standardised residuals against normal quantiles (Blom's positions).
+  Points near the line y = x mean roughly normal errors; curling ends mean heavy or light tails.
+- **Leverage hᵢ**: how unusual a row's x values are, between 0 and 1 (they add to p). A row
+  with h above 2p/n is counted as high leverage.
+- **Cook's distance**: how much all the fitted values move if that one row is removed. The ten
+  largest are listed with their row numbers in the file. Above 4/n is a common prompt for a
+  closer look, **not** a reason to delete a row: an influential point may be the most
+  informative one.
+- **Breusch-Pagan** (Koenker's form): regress e² on the predictors; n·R² of that regression is
+  compared with χ² on k degrees of freedom. A small p says the spread changes with the
+  predictors.
+- **Jarque-Bera**: n/6 · (S² + (K − 3)²/4) from the residuals' skewness S and kurtosis K,
+  compared with χ² on 2 degrees of freedom. A small p says the errors are not normal.
+- **Durbin-Watson**, only when you name a date column: Σ(eₜ − eₜ₋₁)² / Σeₜ² in date order.
+  About 2 means neighbouring residuals are unrelated; near 0, they follow each other (the rows
+  are not independent, which every SE here assumes; steps 5.5-5.6 handle time series); near 4,
+  they alternate. That reading assumes an intercept. Rows left out (a missing value or no valid
+  date, counted on the page) are bridged: the residuals either side of a gap count as
+  neighbours. No p-value is given: its exact distribution depends on the x values.
+
+Both tests are **asymptotic**, and both answer only "would this data be surprising if the
+assumption held?". A large p is not proof that the assumption holds, and with a huge n even a
+harmless departure gives a tiny p. Look at the plots first.
+
+### 13.7 Getting the digits right
+Solving for the coefficients is where careless code loses accuracy. The textbook route forms
+XᵀX and solves the normal equations; that **squares the condition number κ** (a measure of how
+nearly the predictors duplicate each other), so a problem with κ = 10⁵ loses about 10 digits of
+16. SimForge never forms XᵀX:
+1. Each column is scaled by a power of two (exact: only the exponent changes) so they are of
+   similar size.
+2. X is factorised by a **pivoted QR decomposition** (X = QR with Q's columns at right angles
+   and R triangular), which loses digits in proportion to κ, not κ², when the residuals are
+   small (with large residuals any method's answer moves with up to κ², because the problem
+   itself is that sensitive: Wampler3-5 below). A tiny diagonal entry of R
+   means a predictor is (nearly) a combination of the others: that request is refused with the
+   predictor named, because its coefficient is not determined.
+3. One step of **iterative refinement**: compute the residual y − Xβ̂ *exactly* (each product
+   split into two parts whose sum is exact, Dekker's trick, and each row summed by
+   `math.fsum`), solve for the correction, and add it.
+
+<!-- src: backend/src/simforge/quant/stats/ols.py:141-146 -->
+```python
+    b = solve(ys)
+    resid = exact_residual(xs, ys, b)
+    if np.all(np.isfinite(resid)):
+        b = b + solve(resid)
+        resid = exact_residual(xs, ys, b)
+    fitted = ys - resid
+```
+
+The yardstick is NIST's Statistical Reference Datasets: eleven files with certified answers to
+15 digits, some built to break naive code. Accuracy is measured as the **log relative error**
+(LRE), roughly the number of correct digits. On Norris (an easy line) SimForge gets about 14
+digits; on Longley (economic data with strongly related predictors) 11; on Filip (a 10th-degree
+polynomial, κ about 5 × 10⁹) about 7.4, which is all the input itself allows once its decimals
+are rounded to binary (exact fraction arithmetic on the same numbers gets 7.6). The page shows κ
+and adds a note when κ ≥ 10⁶. The full table is in `SCIENTIFIC_VALIDATION.md`.
+
+**Checkpoint 13.7.** Why does a constant predictor make the fit impossible when there is an
+intercept, but not when there is none?
+
+### 13.8 What regression cannot tell you
+- **Association, not causation.** A slope says how y and x move together in this data. Whether
+  changing x would change y needs an experiment or a careful argument about what else differs.
+- **Only inside the data.** The line is trusted only over the range of x it was fitted on. The
+  pendulum's period against length looks straight over a short range but is a square root.
+- **Rows are assumed independent.** Monthly data usually are not; the SEs then come out too
+  small. Durbin-Watson hints at it; 5.5-5.6 deal with it.
+- **Many predictors, many tests.** Ten coefficients tested at 5 % give about one "significant"
+  result by chance alone.
+
+### 13.9 How we know it works
+| Claim | How it was checked | Label |
+|---|---|---|
+| Coefficients, SEs, s and R² are accurate | All 11 NIST StRD linear regression files against the certified values, by LRE, with floors set from measurement and labelled a regression guard | Tested (independent reference) |
+| The solver is as accurate as the problem's conditioning allows | Against exact least squares in `Fraction` arithmetic on the same doubles: Filip is limited by its rounded inputs and reaches them; Longley and Wampler3-5 lose digits to κ (and κ² times the residual size) | Tested (independent reference) |
+| The hand example | slope 0.6, intercept 2.2, R² 0.6, s, SE, HC0, HC1 by hand; HC2 and HC3 on the same design with its leverages by hand | Tested (by hand) |
+| HC errors, F, BP, JB, DW, Cook's distance | Against `statsmodels` (a development-only reference library) on the same data | Tested (independent implementation) |
+| Cook's distance means what it says | Equal to refitting with each row left out | Tested (independent method) |
+| Classical interval exact under its assumptions | Simulated coverage inside the 99.9 % band at n = 6, 30, 300 | Tested (statistical, seeded) |
+| The simulation counts correctly | Hits recounted with `statsmodels` on the same draws | Tested (independent implementation) |
+| HC counts nested | Proved; checked on every run | Proved |
+| Classical under-covers with unequal spread | Seeded simulation | Observed |
+| Saved runs hold no column names | A test reads the database row after a save | Tested |
+
+### Exercises (no solutions)
+1. Load the **Line with unequal spread** sample, fit `y` on `x`, and compare the classical and
+   HC3 intervals for the slope. Open the diagnostics: which plot shows the problem, and which
+   test agrees?
+2. In the lab measurements sample, fit `period_s` on `length_cm`. Look at the residual plot.
+   What shape do you see, and what does physics say the true relationship is? Which column,
+   made from `length_cm`, would turn it into a straight line, and what slope would you expect?
+3. Run the coverage simulation with unequal spread at n = 10, 100 and 1,000 (same seed).
+   Describe in three sentences what happens to the classical and HC3 coverages, and why one
+   approaches 95 % and the other does not.
+
+## Part 14 — Time series: memory, stationarity and seasons (roadmap 5.5)
+
+### 14.1 Order is information
+Every model so far treated rows as a bag: shuffle them and the mean, the correlation and the
+regression stay the same. A **time series** is a column read in time order, where the order
+*is* the information. Today's price is close to yesterday's; this January looks like last
+January. The page `/quant/series` reads one numeric column, puts it in order by a date column
+(or keeps the file's order when there is none) and asks four questions: how does it move, how
+much does each value remember the ones before it, does it settle around a level or wander off,
+and is there a repeating season?
+
+**Gaps are refused, never bridged.** A missing value, a row without a date or two rows with the
+same date stop the analysis with the count and the first row, pointing to the cleaning recipe.
+Why not just skip the row? Because skipping joins its neighbours: a two-day change would look
+like a one-day change, and every lag after it would be off by one. Uneven spacing *between*
+dates (a missing weekend, say) is not detected; that is stated as an assumption.
+
+**Checkpoint 14.1.** A file has prices for Monday, Tuesday and Thursday. Why does dropping
+Wednesday's empty row change the lag-1 autocorrelation, even though no value changes?
+
+### 14.2 Transforms: levels, changes and returns
+Prices are usually studied as **returns**, not levels, because a 1-unit move means something
+different at 10 and at 1,000.
+
+| Transform | Formula | Needs |
+|---|---|---|
+| log | ln xₜ | every x > 0 |
+| difference | xₜ − xₜ₋₁ | — |
+| simple return | (xₜ − xₜ₋₁)/xₜ₋₁ | every x > 0 |
+| log return | ln(xₜ/xₜ₋₁) | every x > 0 |
+
+A difference or a return has one value fewer than the column (the first time point has no
+previous value). Log returns *add up* over time (the log return over a week is the sum of the
+daily ones); simple returns do not.
+
+**A numerical trap.** The obvious formula xₜ/xₜ₋₁ − 1 subtracts two numbers close to 1, so a
+return of 10⁻⁶ keeps only about 10 of its 16 digits. SimForge computes the difference first,
+(xₜ − xₜ₋₁)/xₜ₋₁, and the log return as log1p of that ratio: measured on 3,000 returns of size
+10⁻⁶ against exact fractions, the errors were 0 and 2.2 × 10⁻¹⁶ (relative), against 8 × 10⁻⁷
+for the obvious formulas. **[Beyond IB]**
+
+**A series that does not vary is refused.** But "does not vary" has to allow for rounding: the
+log returns of 3 × 1.01ᵗ should all be ln 1.01, yet each carries the rounding of the prices it
+came from. The test compares the spread with 8ε times the size of that inherited rounding (ε ≈
+2.2 × 10⁻¹⁶), not with the size of the returns themselves.
+
+### 14.3 Rolling volatility
+A **rolling standard deviation** is the SD of the last w values, recomputed at every time point.
+For returns it is called **rolling volatility**: it shows calm and turbulent stretches. Two
+choices are stated, not hidden:
+- **Trailing window.** The value at t uses xₜ₋w₊₁ … xₜ only, never the future, so the same line
+  could have been drawn on that day (forecasting in 5.6 and back-testing in Phase 6 need this).
+  The first w − 1 points have no value and the line starts later.
+- **Annualising** (returns only) multiplies by √a, a = 252 trading days, 52 weeks, 12 months or
+  4 quarters. Why a square root? If returns are **uncorrelated with constant variance**, the
+  variance of a sum of a returns is a times one return's variance, so the SD grows like √a.
+  That is exact for log returns under those assumptions and an approximation for simple ones.
+
+Each window's SD is centred on its own mean in two passes (as in 5.2), because the
+one-pass formula Σx² − n x̄² loses every digit when the level is large and the spread small.
+
+### 14.4 Autocorrelation: how much does each value remember?
+The **autocorrelation at lag k** is the correlation between the series and itself shifted by k:
+
+rₖ = Σₜ (xₜ − x̄)(xₜ₊ₖ − x̄) / Σₜ (xₜ − x̄)².
+
+<!-- src: backend/src/simforge/quant/series/autocorrelation.py:37-45 -->
+```python
+def acf(x: FloatArray, nlags: int) -> FloatArray:
+    """r_0 = 1, r_1..r_nlags."""
+    d = centred(x * pow2_scale(x))
+    den = float(d @ d)
+    out = np.empty(nlags + 1)
+    out[0] = 1.0
+    for k in range(1, nlags + 1):
+        out[k] = float(d[:-k] @ d[k:]) / den
+    return out
+```
+
+A worked example (the tests use it): x = 1, 3, 2, 5, 4, 6. The mean is 3.5 and the deviations
+are −2.5, −0.5, −1.5, 1.5, 0.5, 2.5, whose squares add to 17.5. The lag-1 products are 1.25 +
+0.75 − 2.25 + 0.75 + 1.25 = 1.75, so r₁ = 1.75/17.5 = 0.1. The bottom always uses all n values;
+the top has only n − k products, which pulls long lags towards 0 (the standard "biased" form,
+chosen because it always gives a valid set of correlations).
+
+The **ACF chart** plots r₁, r₂, … as bars with two bands:
+- **±1.96/√n** is where about 95 % of the bars fall *if the values were independent*
+  (white noise). With 20 lags, about one bar crossing by chance is expected.
+- **Bartlett's band** widens with the lag: at lag k it assumes the autocorrelations *beyond*
+  k − 1 are zero, so it asks "is there anything left at lag k, given what came before?".
+
+The **partial autocorrelation** φₖₖ is the correlation at lag k after removing what lags 1 to
+k − 1 already explain. An AR(1) process, xₜ = φxₜ₋₁ + eₜ, has ACF φ, φ², φ³, … (slowly fading)
+but PACF φ at lag 1 and 0 after: the PACF says how many past values matter directly. SimForge
+computes it from the ACF by the Durbin-Levinson recursion; if rounding makes the
+autocorrelations inconsistent, the PACF stops and says so rather than showing nonsense.
+
+**Ljung-Box** turns the first h autocorrelations into one test of "all of them are zero":
+Q = n(n + 2) Σₖ rₖ²/(n − k), compared with a chi-square on h degrees of freedom. h is 10, or 2m
+with a season of period m, capped at n/5 (the rule in Hyndman and Athanasopoulos, FPP3). The
+p-value is **asymptotic**: good for large n.
+
+**Checkpoint 14.2.** Why is r₁ of a random walk close to 1, and r₁ of its differences close to
+0?
+
+### 14.5 Stationarity: does it settle or wander?
+A series is (loosely) **stationary** if its mean, spread and autocorrelations do not drift over
+time: it keeps coming back to a level. A **random walk**, xₜ = xₜ₋₁ + eₜ, is not: it has a
+**unit root**, every shock stays for ever, and its variance grows with t. The difference
+matters because a regression of one random walk on another finds "significant" slopes far more
+often than 5 % (a **spurious regression**), and a forecast of a random walk gets less certain the
+further ahead it goes.
+
+Two tests, with **opposite null hypotheses**:
+
+| Test | Null | Small p means |
+|---|---|---|
+| ADF (augmented Dickey-Fuller) | the series has a unit root | evidence it is stationary |
+| KPSS | the series is stationary | evidence it is not |
+
+ADF regresses the change Δxₜ on the previous level xₜ₋₁ (plus some lagged changes, chosen by
+AIC, up to a cap that grows like n^¼). If the series wanders, the level does not predict the
+change, so the coefficient is 0; the test asks whether it is clearly negative. Its t statistic
+does **not** follow Student's t under the null, which is why it has its own critical values
+(MacKinnon's). KPSS measures how far the running sum of deviations strays. Both use the same
+**deterministic part**: a constant (`c`) or a constant and a trend (`ct`), so their nulls stay
+exact opposites.
+
+Read together at 5 %:
+
+| | KPSS does not reject | KPSS rejects |
+|---|---|---|
+| **ADF rejects** | stationary | conflicting |
+| **ADF does not reject** | inconclusive | unit root |
+
+"Inconclusive" usually means the series is too short to tell. "Conflicting" is common near a
+unit root, with a break, or with a trend that `c` leaves out. Neither test proves its null.
+
+**Honest limits.** KPSS's p-value comes from a short table (0.01 to 0.10); outside it the page
+shows a bound ("< 0.01" or "> 0.10"). ADF's p-value comes from MacKinnon's approximation, which
+returns exactly 0 or 1 for a statistic beyond either end of its table; the page shows "< 0.001"
+or "> 0.99" instead of a 0 or a 1 that would look exact. Below 50 values the tests are not run: with an AIC lag
+search ADF rejects a true unit root 24 % of the time at n = 20 (measured), so the table would
+often say "stationary" for a random walk. From 50 to 99 a note gives the measured size.
+
+**Checkpoint 14.3.** ADF gives p = 0.30 and KPSS gives p < 0.01. Which cell, and what would you
+try next?
+
+### 14.6 Seasons: STL decomposition
+Monthly sales, temperatures and electricity use repeat every year. **STL** (Seasonal-Trend
+decomposition by Loess, Cleveland et al. 1990) splits a series additively:
+
+series = trend + seasonal + remainder.
+
+It smooths with **loess** (local weighted regressions): first the seasonal pattern, one
+smoother per position in the cycle (all Januaries, then all Februaries, …), then the trend from
+what is left. The **remainder** is defined as what is left over, so the three parts add back to
+the series exactly up to rounding; a per-run check confirms it. **Robust** weights make outliers
+move the trend and season less. You choose the period (12 for monthly data with a yearly cycle);
+the page never guesses it. A decomposition describes the data; it is not a model of how they
+were made.
+
+### 14.7 Scaling and libraries
+Every statistic here (r, φ, the tests, the shape of STL) is **scale-free**, so the series is
+first multiplied by an exact power of two to bring it near 1, and the STL parts and the rolling
+SD are multiplied back exactly. Measured at review, statsmodels fails without this on extreme
+data (KPSS raises on a random walk times 10¹⁶⁰). ADF, KPSS and STL come from **statsmodels**; its
+version is in the response and in a saved run's summary, so a replay under another version shows
+as a mismatch rather than passing silently.
+
+### 14.8 How we know it works
+| Claim | How it was checked | Label |
+|---|---|---|
+| r₁ is accurate | NIST's certified lag-1 autocorrelations (9 files) | Tested (independent reference) |
+| ACF, PACF, Ljung-Box | The hand example in exact fractions; statsmodels on the same data | Tested (by hand, independent implementation) |
+| ACF of an AR(1) | Within 4 standard errors of φᵏ at n = 20,000 | Tested (statistical, seeded) |
+| Returns, rolling SD | Exact fractions and 60-digit logs; `statistics.stdev` per window | Tested (independent reference) |
+| ADF at lag 0 | Equals the slope's t from our own OLS (5.4) | Tested (independent method) |
+| Test size | ADF (lag 0), KPSS (c, ct), Ljung-Box inside the binomial 99.9 % band around 5 % | Tested (statistical, seeded) |
+| Test power | Tested: ADF rejects ≥ 95 % on an AR(1) and KPSS ≥ 90 % on a random walk (n = 2,000); measured 100 % and 97 % | Tested (statistical, seeded) |
+| STL | A line plus a centred season recovered within 10⁻¹¹; parts add up on every run | Tested; checked per run |
+| Saved runs hold no names or values | A test reads the database row after a save | Tested |
+
+### Exercises (no solutions)
+1. Load **Random-walk prices**. Analyse `price` with no transform, then with `log_return`. For
+   each, write down r₁, the Ljung-Box p and the joint reading, and explain the change in two
+   sentences.
+2. Load **AR(1) series**. Read φ off the ACF and off the PACF. Which is easier, and why? What
+   should r₃ be in theory?
+3. Load **Monthly series with a season**. Run with period 12, then with period 6. Which
+   remainder looks more like noise, and what does the wrong period do to the seasonal part?
+4. Take the monthly sample with `c`, then with `ct`. Which cell of the joint table changes, and
+   which description of the series (a level, or a level plus a trend) fits the plot?
+
+## Part 15 — Forecasting, and scoring forecasts honestly (roadmap 5.6)
+
+### 15.1 The simplest honest guesses
+Before trusting a clever forecast, ask what a lazy one would have said. The page `/quant/forecast`
+always offers four lazy forecasts, the **baselines** (Hyndman and Athanasopoulos, *Forecasting:
+Principles and Practice*, 3rd ed., §5.2, "FPP3"):
+
+| Method | Forecast for every step ahead | When it is the right model |
+|---|---|---|
+| Mean | the average of the past, ȳ | values scattered around a fixed level |
+| Naive | the last value, y_T | a random walk (prices, often) |
+| Seasonal naive | the value one season ago | a strong repeating season |
+| Drift | the line from the first value to the last, y_T + j(y_T − y₁)/(T − 1) | a random walk with a steady trend |
+
+and one fitted model, the **AR(p)** (autoregression): yₜ = c + φ₁yₜ₋₁ + … + φₚyₜ₋ₚ + eₜ, a
+regression of each value on the p before it. Part 13's least squares fits it; Part 14's PACF
+hints at p; here AIC chooses it unless you do.
+
+Why bother with baselines? Because a complicated model that cannot beat "tomorrow equals today"
+is not forecasting, it is decorating. Every score on the page is relative to naive (or seasonal
+naive when you give a period).
+
+**Worked example (by hand).** y = 3, 5, 4, 6, 8 (T = 5), period m = 2, three steps ahead.
+
+- **Mean:** ȳ = 26/5 = 5.2 at every step.
+- **Naive:** 8, 8, 8.
+- **Seasonal naive:** step 1 repeats the value one season back from step 1, y₄ = 6; step 2
+  repeats y₅ = 8; step 3 goes round again, y₄ = 6. So 6, 8, 6.
+- **Drift:** slope (8 − 3)/4 = 5/4, so 8 + 5/4 = 9.25, then 10.5, then 11.75.
+
+**Checkpoint 15.1.** For y = 2, 4, 3, 5, 7, 6 write down all four baselines three steps ahead
+(m = 2). Which two methods agree at step 2, and why?
+
+### 15.2 Why intervals widen
+A forecast without an interval hides how unsure it is. Each method has its own model of how the
+series moves, and the interval comes from that model's errors.
+
+**Naive, on a random walk.** If yₜ = yₜ₋₁ + eₜ with independent errors of SD σ, then
+y_{T+h} = y_T + e_{T+1} + … + e_{T+h}. The forecast error is a sum of h independent errors, so
+its variance is hσ² and its SD is **σ√h**. Errors add up; the fan opens like a square root.
+
+**σ has to be estimated.** For naive, σ̂² is the average squared one-step change:
+σ̂² = Σ(yₜ − yₜ₋₁)²/(T − 1). In the example the changes are 2, −1, 2, 2, so
+σ̂² = (4 + 1 + 4 + 4)/4 = 13/4. The 95 % interval one step ahead is
+
+  8 ± 1.96 × √(13/4) = 8 ± 3.53, from 4.47 to 11.53,
+
+and three steps ahead 8 ± 1.96 × √(39/4) = 8 ± 6.12.
+
+Each method divides by its own count of usable pieces (degrees of freedom), so that σ̂² is
+unbiased: the mean by T − 1 (one mean estimated), naive by T − 1 (T − 1 changes), seasonal naive
+by T − m (T − m seasonal changes), drift by T − 2 (T − 1 changes, one slope estimated).
+
+**Drift needs one more term.** The slope is estimated from the same data, and its error grows
+with the horizon: the forecast error's variance is σ²h(1 + h/(T − 1)). FPP3 prints T in place of
+T − 1; with T − 1 increments the variance is exactly this (a test checks it by simulation at
+T = 6, where the two differ most). **[Beyond IB]**
+
+**A stationary AR levels off.** For an AR(1) with |φ| < 1, the error variance h steps ahead is
+σ²(1 + φ² + φ⁴ + … + φ^{2(h−1)}) = σ²(1 − φ^{2h})/(1 − φ²), a geometric series. As h grows it
+approaches σ²/(1 − φ²), the variance of the series itself: far ahead, the best guess is the
+long-run mean, and the interval is as wide as the series' own spread. For a general AR(p) the
+1, φ, φ², … become the **ψ-weights**: how much a shock today still moves the series j steps
+later. A per-run check confirms them against the forecast recursion fed a single unit shock.
+
+| Method | SD of the error h steps ahead |
+|---|---|
+| Mean | σ̂√(1 + 1/T) (flat) |
+| Naive | σ̂√h |
+| Seasonal naive | σ̂√(k + 1), k = full seasons already passed |
+| Drift | σ̂√(h(1 + h/(T − 1))) |
+| AR(p) | σ̂√(ψ₀² + … + ψ²_{h−1}) |
+
+**Checkpoint 15.2.** An AR(1) has φ = 0.7 and σ = 1. Compute the 95 % half-width one step and
+very many steps ahead. Why does the second not keep growing?
+
+### 15.3 Training data and test data
+How good is a forecaster? The tempting answer is to fit it to all the data and measure how
+closely it follows them. That flatters it: the model has already *seen* those values, and a
+model with enough knobs can follow anything it has seen. The question that matters is how well
+it predicts values it has **not** seen.
+
+**Rolling-origin evaluation** (FPP3 §5.10, "time series cross-validation") answers that
+question many times over. Pick an origin t. Refit every method on y₁ … yₜ only, forecast the
+next h values, and record the errors against what actually happened. Move the origin forward
+and repeat. The page uses up to 200 origins spread evenly from an initial window to T − h.
+
+```
+origin 1:  [train train train train] test test
+origin 2:  [train train train train train] test test
+origin 3:  [train train train train train train] test test
+```
+
+The training data are cut in exactly one line of code, so a mistake cannot hide anywhere else:
+
+<!-- src: backend/src/simforge/quant/series/evaluate.py:132-135 -->
+```python
+    for t in origins:
+        train = y_work[:t].copy()  # the only slice of the data: nothing after t is visible
+        trained_on.append(len(train))
+        actual = y_orig[t : t + h]
+```
+
+A test changes every value after an origin and checks that nothing forecast at that origin
+moved, for every method. A per-run check confirms that each origin's fits saw exactly t values.
+Phase 6's backtests rest on the same guarantee.
+
+**Checkpoint 15.3.** Someone fits an AR(12) to all 144 months, then reports its one-step errors
+on months 100 to 144. Why is that score too good, and what would the page do instead?
+
+### 15.4 MASE: better than naive?
+Mean absolute error (MAE) is in the series' own units: 2.4 units of sales means nothing for
+temperatures. Comparing across series needs a scale-free measure. **MASE** (mean absolute
+scaled error; Hyndman and Koehler 2006) divides each error by Q, the average one-step error the
+naive method made *inside that origin's training window*:
+
+  MASE = mean of |error| / Q.
+
+**MASE below 1 means the method's errors are smaller, on average, than naive's one-step errors
+inside the training window; above 1, larger.** For one step ahead that is "better than naive";
+further ahead even naive scores above 1 (below), so compare methods by their MASE on the same
+origins. RMSE (root mean squared
+error) punishes big misses more than MAE does; both are shown.
+
+**Worked example.** y = 1, 3, 2, 4, 3, 5, 4, 6, 5, 7, 6, 8, origins after 6, 8 and 10 values,
+h = 2, the naive method. At each origin naive forecasts the last value twice; the next two
+actual values are one below and one above it, so every error is ±1 and MAE = 1. The scales:
+the first six values change by 2, 1, 2, 1, 2, so Q = 8/5; after eight values Q = 11/7; after ten,
+Q = 14/9. So
+
+  MASE = (5/8 + 7/11 + 9/14)/3 ≈ 0.635.
+
+Notice that MASE can be above 1 even for naive itself when h > 1: its errors several steps
+ahead are bigger than its own one-step errors in the training window. The fair comparison is
+between methods on the same origins, which is what the "against naive" column does.
+
+A training window that is flat to rounding has Q ≈ 0; dividing by it would be meaningless, so
+that origin is left out of MASE (MAE and RMSE keep it) and the page counts how many were.
+
+The accuracy table is captioned *observed on this series and period, not a general ranking*. A
+method that wins here can lose on the next series. **Scores are evidence, not verdicts.**
+
+**Checkpoint 15.4.** Method A has MAE 3.0 and MASE 0.9; method B has MAE 2.8 and MASE 1.1 on a
+different series. Can you say which method is better? What would you need?
+
+### 15.5 Logs: the median, not the mean
+Prices and sales grow by percentages, so their changes are often steadier on the log scale.
+With **log** ticked, every method forecasts ln y, and the page maps back with exp.
+
+The interval maps back exactly: exp keeps order, so if ln y lies between a and b with 95 %
+probability, y lies between eᵃ and eᵇ with 95 % probability. The point does not map so simply.
+If ln y is normal with mean μ and SD s, then e^μ is the **median** of y (half above, half below),
+but the **mean** of y is e^{μ + s²/2}, larger. The page labels the point "median" and says so.
+With s = 0.1 the two differ by 0.5 %; with s = 1 by 65 %.
+
+**Checkpoint 15.5.** Why is the interval in the original units not symmetric around the median?
+
+### 15.6 Plug-in intervals are too narrow
+Every interval above uses σ̂ (and for the AR, φ̂) as if they were the true values. They are
+estimates, so the intervals are a little too narrow. How much? The coverage section at the
+bottom of the page simulates thousands of series and counts how often the true future value
+lands inside each interval.
+
+| Interval | What theory says | Label |
+|---|---|---|
+| Naive with the true σ, on a random walk | 95 % exactly | Exact |
+| Naive with σ̂ | 2F_t(1.96) − 1 on n − 1 degrees of freedom: 94.03 % at n = 30 | Exact |
+| Drift with σ̂ | the same on n − 2: 94.00 % at n = 30 | Exact |
+| AR(1) with the true φ | 95 % exactly | Exact |
+| AR(1) fitted (plug-in) | nothing simple | Observed: 88.9 % at n = 30, h = 5 |
+
+The σ̂ shortfall is small and known exactly: using a Student-t quantile instead of 1.96 would
+remove it. The fitted AR's shortfall is bigger and grows with h, because an error in φ̂ is
+raised to the power h in the forecast. That is why every interval on the page is labelled
+*approximate*.
+
+**Checkpoint 15.6.** At n = 300 and h = 5 the fitted AR(1) covered 94.3 %. Why does a longer history
+help?
+
+### 15.7 How we know it works
+| Claim | How it was checked | Label |
+|---|---|---|
+| Baselines and intervals | The y = 3, 5, 4, 6, 8 example in fractions; drift variance by simulation | Tested (by hand, seeded) |
+| AR fit, forecasts, SEs, order | statsmodels' AutoReg and ar_select_order on seeded series | Tested (independent implementation) |
+| Ljung-Box on AR residuals | statsmodels' acorr_ljungbox | Tested (independent implementation) |
+| ψ-weights | AR(1) closed form; the recursion's impulse response on every run | Tested; checked per run |
+| No look-ahead | Perturbing the future changes nothing at the origin, every method | Tested (invariant) |
+| MASE | The 12-value example in fractions | Tested (by hand) |
+| Coverage | True-σ, true-parameter and Student-t rows inside the 99.9 % binomial band | Tested (seeded) |
+| Huge, tiny and explosive data | Values near 10³⁰⁰ and 10⁻³⁰⁰ give the same answers scaled; overflow is null with a note | Tested |
+
+### Exercises (no solutions)
+1. Load **Monthly series with a season**, period 12. Which methods beat seasonal naive, by how
+   much, and does the per-step MAE chart say the advantage holds at every horizon?
+2. Load **Random-walk prices** without log, choose naive's bands, and read its 95 % half-width at
+   steps 1, 4 and 9 from the CSV. Do their ratios match √h? (With log the bands are exp-mapped and
+   lopsided, so take ln of the ends first.)
+3. Load **AR(1) series**. AIC's order and φ̂: how close to the true φ = 0.7 in its description?
+   Set the AR order to 6 and compare the MASE. What does a too-large order cost?
+4. In the coverage section, keep n = 30 and raise h from 1 to 10 for the AR(1). Plot the fitted
+   coverage against h by hand. Explain the shape in two sentences.
+
+
+## Part 16 — Backtesting a trading rule honestly (roadmap 6.1)
+
+### 16.1 A backtest replays decisions in time order
+A **backtest** asks: "if I had followed this rule in the past, what would have happened?" The
+page `/quant/backtest` takes one price series and one rule, and walks through the days in order.
+On each day the rule may look at prices **up to and including that day's close**, and nothing
+after. Then it decides to be long (+1, own the asset), flat (0) or short (−1, gain when the price
+falls).
+
+The easiest way to fool yourself is to let the rule peek. A *centred* moving average (the
+average of the 5 days around today, 2 of them in the future) looks smooth and clever in a
+backtest and cannot be computed on the day. This kind of mistake is called **look-ahead**. Real
+research code leaks like this in one line: a z-score over the whole sample, or a parameter
+chosen on all the data.
+
+SimForge guards against it in two ways:
+- **By construction.** Every window statistic is computed one window at a time from that
+  window's own prices, so a signal on day t cannot depend on day t + 1.
+- **By a test that can fail.** Cut the price series after day t and rerun the rule. If the
+  signals up to t change, the rule looked ahead. The tests do this for **every** t on random
+  and sample series and demand bit-for-bit equality. A deliberately leaky rule (the centred
+  average) is kept in the tests, and the check must catch it, which shows the check has teeth.
+  Every run on the page repeats it at 5 cut points (the *no_look_ahead* check).
+
+**Checkpoint 16.1.** A rule goes long when today's price is below the average of the *whole*
+series. Explain in one sentence why this leaks, and which cut of the series would expose it.
+
+### 16.2 When the trade happens
+Deciding at a close and trading at that same close assumes you can act on a price the instant
+you see it. SimForge is more careful: **a decision at the close of day t is traded at the close
+of day t + 1**, so it first earns the return from t + 1 to t + 2. In symbols, with sₜ the signal
+and wₜ the position held after the trade at the close of t:
+
+  wₜ = sₜ₋₁,  and the position over (t − 1, t] is wₜ₋₁, earning rₜ = Pₜ/Pₜ₋₁ − 1.
+
+<!-- src: backend/src/simforge/quant/backtest/engine.py:157-161 -->
+```python
+def positions(s: SignalArray) -> SignalArray:
+    """w_0..w_{n-1}: w_0 = 0, w_t = s_{t-1}."""
+    w = np.zeros(len(s), dtype=np.int8)
+    w[1:] = s[:-1]
+    return w
+```
+
+**Worked example (by hand).** P = 10, 11, 12, 11, 10, 11, 12 (days 0-6). Rule: momentum with
+L = 1 (long if the price rose since yesterday, short if it fell), long and short, cost 1 %.
+
+| Day t | 0 | 1 | 2 | 3 | 4 | 5 | 6 |
+|---|---|---|---|---|---|---|---|
+| Pₜ | 10 | 11 | 12 | 11 | 10 | 11 | 12 |
+| signal sₜ | 0 (undefined) | +1 | +1 | −1 | −1 | +1 | +1 |
+| position wₜ = sₜ₋₁ | 0 | 0 | +1 | +1 | −1 | −1 | +1 |
+
+The first signal is defined at f = 1, so the first period a position can earn is t = f + 2 = 3;
+the **span** is t = 3 to 6 (m = 4 periods). Each period's gross return is gₜ = wₜ₋₁ rₜ:
+−1/12, −1/11, −1/10 (short while the price rose 10 %), −1/11. Every one is a loss. The rule
+keeps arriving one day late on a zig-zag. Section 16.3 adds the costs; equity ends at
+**1323/2000 = 0.6615**, a 33.85 % loss. The same signals traded at the close they saw would have
+ended at 64827/68750 ≈ 0.943: the delay alone moves the result by more than a quarter of the
+starting money. A test pins both numbers, so a change to the timing cannot pass unnoticed.
+
+The delay also decides which patterns a rule can use. If today's return only predicts
+*tomorrow's* (a one-day memory), a rule that trades a day late earns the return two days ahead,
+where the memory has almost gone. The *Prices with momentum* sample has trends that last weeks
+instead, so momentum with L = 20 profits there while L = 1 earns about nothing.
+
+**Checkpoint 16.2.** On P = 10, 12, 14, 16, 18 with momentum L = 1, long only, at which close is
+the first trade, and which period first earns?
+
+### 16.3 Costs, turnover and the break-even cost
+Every trade costs something: commission plus about half the gap between the buying and the
+selling price (half the **bid-ask spread**). SimForge charges c per unit traded, in basis points
+(1 bp = 0.01 %), paid from equity when the trade happens. Going from long to short trades 2
+units. With τₜ = |wₜ₋₁ − wₜ₋₂| the units traded at the close before period t:
+
+  1 + Rₜ = (1 − c·τₜ)(1 + gₜ),  equity Eₜ = Eₜ₋₁ (1 + Rₜ), E = 1 at the start of the span.
+
+In the example, τ = 1, 0, 2, 0, so the factors are 0.99 × 11/12, 10/11, 0.98 × 9/10 and 10/11,
+whose product is 1323/2000.
+
+**The break-even cost.** Expand the formula: Rₜ = gₜ − c·τₜ(1 + gₜ). The average net return is
+zero exactly when
+
+  c* = Σ gₜ / Σ τₜ(1 + gₜ).
+
+At c*, the average period return and so the **Sharpe ratio** are exactly zero. Equity still
+shrinks a little at c*: returns that average zero compound to less than 1 (a 10 % gain then a
+10 % loss leaves 0.99). So c* is where the rule stops having any average edge, not where it
+breaks even in money. The page shows it in bps, or says "no trades", "loses before costs" (Σg ≤ 0, as
+in the example) or "above 500 bps" (beyond the model's range).
+
+*Second example.* P = 100, 101, 102, 103, 102, 103, 104, 105, momentum L = 1, long only. The
+positions over the span are long, long, long, flat, long, so g = 1/102, −1/103, 1/102, 0, 1/104
+and τ = 1, 0, 0, 1, 1. Then c* = 10661/1649545 ≈ 0.00646, **64.6 bps**. The test checks this in
+exact fractions and that the mean net return at c* is zero.
+
+A rule that trades every day can have a real edge and still lose it all to costs: compare the
+break-even cost with what trading really costs you.
+
+**Checkpoint 16.3.** Why does a long-to-short switch count as 2 units, and what happens to c*
+if a rule trades twice as often with the same gross returns?
+
+### 16.4 Reading the metrics
+Every number is for the span, for both the rule and **buy-and-hold over the same days** (long
+from the same close, paying the same entry cost, so its equity is exactly (1 − c)·P_end/P_start).
+A rule is only interesting if it beats doing nothing clever.
+
+| Metric | Meaning | Watch out |
+|---|---|---|
+| Total return | E_end − 1 | one path, one number |
+| Annual return | E_end^(q/m) − 1, geometric | q periods per year: 252 trading days, 52 weeks, 12 months |
+| Volatility | SD of the period returns × √q | |
+| Sharpe ratio | mean / SD × √q, risk-free rate 0 | √q assumes uncorrelated returns (Lo 2002) |
+| Largest drawdown | the biggest fall from a running peak | starts from E = 1, so an early loss counts |
+| Exposure, hit rate | share of periods holding, share of those that gained | |
+
+Periods per year are suggested from the dates: about one day apart with at least 95 % weekdays
+gives 252, other daily data 365, otherwise 365.25 divided by the median gap in days (so hourly
+data give 8,766).
+
+**Ruin.** A short loses everything if the price doubles in one period (1 + gₜ ≤ 0). Then equity
+is 0 from that day, the metrics stop there and the page says so. A long-only rule cannot be
+ruined, because a price cannot fall below 0.
+
+### 16.5 Numerical care **[Beyond IB]**
+- **Bit-exact windows.** A moving average computed as a difference of running sums is fast but
+  inexact: on a constant series of 123.456 the fast and slow averages differed in the last bits
+  and created false crossings. Each window is therefore summed on its own (in blocks of 4,096
+  windows, so memory stays small at 50,000 rows), which also makes the truncation test exact.
+- **A tie band.** Two averages of the same constant prices can still differ by rounding. The
+  crossover counts as a tie (signal 0) when |fast − slow| ≤ 4 × slow × ε × the largest price in
+  the window, where ε = 2⁻⁵² ≈ 2.2 × 10⁻¹⁶. (Observed in the plan's review, not a test: on
+  hundreds of constant series the largest gap was about 17 times smaller than the band.)
+- **Exact rescaling.** Prices are multiplied by a power of two before any window statistic, so
+  10⁻¹⁷⁰ or 10²⁰⁰ cannot underflow or overflow, and signals are unchanged.
+- **Error bounds that fit the arithmetic.** A long period's factor is the ratio Pₜ/Pₜ₋₁ itself
+  (one rounding). The benchmark is checked against its closed form within (4m + 3)ε. The float
+  check of c* bounds the mean by 4ε(1 + |g|), not by ε|R|, because Rₜ = (1 + Rₜ) − 1 cancels.
+
+### 16.6 What one backtest cannot tell you
+A backtest is one path through history. Its Sharpe ratio is an estimate with a standard error
+of roughly √((1 + SR²/2)/n) for independent returns, so a few hundred days can make a lucky rule
+look skilled. And if you try many rules and settings and keep the best, the best looks better
+than it is. Part 17 (roadmap 6.2) adds out-of-sample testing and intervals; 6.3 makes the
+overfitting visible.
+
+### 16.7 How we know it works
+| Claim | How it was checked | Label |
+|---|---|---|
+| Positions, costs, equity | The 7-price example in fractions; delay and no delay differ | Tested (by hand) |
+| Break-even cost | The 8-price example in fractions; mean net return 0 at c* in floats | Tested (by hand) |
+| No look-ahead | Every cut of 3 random and the sample series, bit-exact; a leaky rule fails | Tested (invariant) |
+| Benchmark | (1 − c)P_end/P_start within (4m + 3)ε, also on every run | Tested; checked per run |
+| Drawdown | Against the O(m²) definition, exact | Tested (brute force) |
+| Extreme and constant prices | 10⁻¹⁷⁰, 10²⁰⁰, 1.7 × 10³⁰⁸ constant: same signals, no false trades | Tested |
+| Samples' planted edges | Momentum: return autocorrelations far above noise; mean reversion: AR coefficient 0.97 within 4 standard errors | Tested (fixed files) |
+
+### Exercises (no solutions)
+1. Load **Prices with momentum**. Run momentum with L = 1, 5 and 20, long only, at 10 bps. Which
+   L has the best Sharpe, and is it above buy-and-hold's? Note the break-even cost of each, and
+   explain with 16.2 why L = 1 does worst.
+2. Load **Mean-reverting prices**. Run mean reversion (window 20, k = 1.5) long and short, then
+   momentum L = 20. Explain from the sample's description why one wins.
+3. Load **Random-walk prices**. Try several rules. Its log returns are independent, so no rule
+   has a timing edge. What do the results tell you about trusting one good-looking backtest?
+4. Raise the cost on your best rule from Exercise 1 until the Sharpe ratio reaches zero. Does
+   that match the break-even cost the page printed?
+
+
+## Part 17 — Out-of-sample testing, and how sure a Sharpe ratio is (roadmap 6.2)
+
+### 17.1 A backtest that chose its own settings grades its own exam
+In Part 16 you picked one setting (say momentum with L = 20) and ran it. In practice people try
+many settings and keep the best. The trouble: the best of many backtests is partly the best
+*luck*. Imagine 20 students each guessing a 10-question true/false test. The top score will be
+well above 5 out of 10, yet nobody knew anything. Picking the best setting on the same prices
+you then report is the same mistake, and the reported Sharpe ratio flatters it.
+
+The fix is the one every exam uses: study on some questions, get graded on others. Split the
+history into **train** periods (where you choose) and **test** periods (where you are judged).
+The test periods come **after** the train periods, because in real life you cannot study
+tomorrow's prices.
+
+**Checkpoint 17.1.** Why must the test periods come after the train periods for prices, when a
+random split is fine for, say, a survey of students?
+
+### 17.2 Holdout and walk-forward
+The section **Out of sample** on `/quant/backtest` offers two splits:
+- **Holdout.** Choose on the first 70 % of the periods (you can set 50-90 %), test once on the
+  rest.
+- **Walk-forward.** Choose on a train window, test on the next test window, then slide forward
+  and choose again. *Rolling* uses only the last train window (the market may have changed);
+  *anchored* uses everything so far (more data, older data).
+
+Every setting's positions are computed once on the whole series with the causal engine from
+Part 16, so a window of them never contains a later price. In each fold the setting with the
+best **in-sample** Sharpe ratio wins (ties go to the first in the grid). Then the test windows
+are joined into one **out-of-sample path**. It starts flat and pays to enter, and when the
+chosen setting changes at a fold boundary, that change is a trade and pays its cost:
+
+<!-- src: backend/src/simforge/quant/backtest/walk_forward.py:141-147 -->
+```python
+def joined_positions(grid: GridArray, chosen: list[int], folds: list[Fold]) -> SignalArray:
+    """w[t-1] = the chosen configuration's w[t-1] for every test period t; 0 elsewhere, so the
+    path starts flat (w[T1-2] = 0) and a switch at a boundary is charged like any trade."""
+    w = np.zeros(grid.shape[1], dtype=np.int8)
+    for c, f in zip(chosen, folds, strict=True):
+        w[f.test_start - 1 : f.test_end - 1] = grid[c, f.test_start - 1 : f.test_end - 1]
+    return w
+```
+
+The folds table shows, for every fold, the chosen setting, its **in-sample** Sharpe ratio (the
+winner's own score) and the **out-of-sample** Sharpe ratio of the test window side by side. The
+gap between the two columns is the first sign of overfitting; roadmap 6.3 turns it into a
+dashboard.
+
+Each run checks itself: the series is **cut** at a fold's train end and every setting is
+recomputed. If anything chosen in that fold changes, something used a later price. The tests
+also feed it a deliberately peeking grid, which it must catch.
+
+**Example (observed, 2026-12-11).** On *Prices with momentum*, momentum lookbacks 1, 5, 10, 20
+and 40, rolling 250/125, long and short, 5 bps: 6 folds, 4 different winners, an
+out-of-sample Sharpe ratio of about 2.4 against 1.2 for buy-and-hold. One fold's winner scored
+4.7 in-sample and −1.8 out-of-sample: the in-sample column flatters.
+
+### 17.3 A Sharpe ratio has a standard error
+A Sharpe ratio from n returns is an **estimate**, so it has a standard error (SE): how much it
+would wobble if history were replayed with fresh luck. For independent, normally distributed
+returns, Lo (2002) gives, per period,
+
+  SE ≈ √((1 + SR²/2) / n).
+
+Intuition: the 1 is the uncertainty in the mean (as for any average), the SR²/2 is the extra
+uncertainty from estimating the SD too. With n = 250 days and a daily SR of 0.05 (about 0.8 a
+year), SE ≈ 0.063 a day, about 1.0 a year. So a one-year backtest with an annual Sharpe of 0.8
+cannot tell skill from no skill: the 95 % interval, 0.8 ± 1.96 × 1.0, includes 0.
+
+Mertens (2002) keeps independence but allows **skewed** and **fat-tailed** returns:
+
+  SE ≈ √((1 + SR²/2 − γ₃·SR + (γ₄ − 3)·SR²/4) / n),
+
+with skewness γ₃ and kurtosis γ₄ (3 for a normal distribution). Both are **asymptotic**: they are
+the large-n answer. Both assume independent returns, and the page says so.
+
+**Checkpoint 17.3.** Show from the formula that Mertens' SE equals Lo's when γ₃ = 0 and γ₄ = 3.
+
+### 17.4 The stationary bootstrap: resampling without losing the order
+The **bootstrap** asks "what other paths could this one have been?" by resampling the returns
+you have. Plain resampling shuffles single days, which destroys any pattern from one day to the
+next (momentum lives in exactly that). The **stationary bootstrap** (Politis and Romano 1994)
+resamples **blocks** of consecutive days instead, with random lengths averaging b, wrapping round
+the end. Inside a block the order survives. SimForge uses b = ⌈n^{1/3}⌉ by default (a rule of
+thumb, stated as such), draws everything from one seeded generator, and reports **percentile**
+intervals: the middle 95 % of the resampled values. They are labelled **approximate**. The
+mean-return interval is for the simple average period return × periods per year, not the
+compounded annual return in the metrics table (compounding makes that one larger when returns
+are volatile). The drawdown interval is labelled **illustrative**: no result says it covers
+anything.
+
+### 17.5 Does "95 %" keep its promise? A simulation
+The section **How sure is a Sharpe ratio?** simulates many return series whose true Sharpe
+ratio is known, builds each interval, and counts how often it contains the truth. Each row
+states its large-n limit:
+
+| Returns | Lo | Mertens | Bootstrap |
+|---|---|---|---|
+| independent, normal | 95 % | 95 % | about 95 % as b grows |
+| independent, Student-t (5 df) | 95 % only if the true SR is 0; below otherwise (94.8 % at 0.1, 91.0 % at 0.5) | 95 %, reached slowly | about 95 % |
+| AR(1), φ = 0.3 | about 85 % | about 85 % (the returns are normal, so it equals Lo) | about 95 % as b grows |
+
+For Student-t returns, Lo's formula misses the fat-tail term (γ₄ − 3)SR²/4 = 1.5 SR², which is
+zero only at SR = 0. Why about 85 % for AR(1)? Positively correlated returns make the mean wobble more: its variance
+is about (1 + φ)/(1 − φ) ≈ 1.86 times the independent value, so the true SE is √1.86 ≈ 1.36
+times Lo's, and a ±1.96 Lo interval is really ±1.44 true SEs, which catches about 85 %.
+
+**Observed (seed 1, n = 250, 1,000 series, SR = 0.1):** independent normal: Lo 94.5 %, Mertens
+94.5 %, bootstrap 92.5 %. AR(1): Lo 83.8 %, Mertens 83.9 %, bootstrap 90.9 %. The bootstrap is
+the only one that partly corrects for the correlation; at this n its blocks (b = 7) are still
+short, so it falls short of 95 %.
+
+A finding from building it: with Student-t (5 df) returns, Mertens' SE approaches the truth
+**slowly** (measured SE ratios 0.964 at n = 500, 0.985 at 2,000, 1.003 at 8,000), because that
+distribution's 8th moment is infinite. Asymptotic means "eventually", not "at your n".
+
+### 17.6 How we know it works
+| Claim | How it was checked | Label |
+|---|---|---|
+| Lo's SE | Against the exact SD of the Sharpe estimate from the noncentral t distribution (scipy), within relative 3/n at n = 50, 250, 1,000 | Tested (independent reference) |
+| Mertens' SE | Equals Lo's at normal moments; matches 100,000-series Monte Carlos for Laplace and skewed χ²(5) returns, where Lo's does not | Tested (Monte Carlo) |
+| Bootstrap draws | b = 1 gives i.i.d. indices (chi-square test); block lengths average b; wrap-round; same seed, same draws | Tested (invariants of the code path) |
+| Folds and selection | Hand-worked folds; a 3-setting grid with a known winner; ties to the first | Tested (by hand) |
+| No future in selection | Cutting at a train end changes no choice; a peeking grid is caught; also on every run | Tested; checked per run |
+| One walk-forward fold = holdout | Identical positions and metrics | Tested (invariant) |
+| Lo's coverage at n = 2,000 | 5,000 normal series, SR 0 and 0.2: inside the 99.9 % binomial band of 95 %, widened 0.5 % | Tested (simulation) |
+| Request time | Worst accepted requests 2.9-3.2 s on the cloud CPU, under 4 s | Observed (timed test) |
+
+### Exercises (no solutions)
+1. On *Prices with momentum*, run lookbacks 1, 5, 20, 60 with walk-forward 250/125. Compare the
+   in-sample and out-of-sample columns. Which fold flattered most?
+2. Run the same grid on *Random-walk prices*. The in-sample Sharpe ratios are still positive.
+   Explain why, using 17.1.
+3. Switch from rolling to anchored. Does the chosen setting change less often? Why might it?
+4. In the simulation, set AR(1), 100 series, and raise n from 100 to 2,000 with the bootstrap on
+   (more series would pass the work limit). What happens
+   to Lo's coverage, and to the bootstrap's? Connect each to its stated limit.
+5. Compute Lo's SE by hand for a daily SR of 0.05 over 500 days, then annualise (× √252). Is an
+   annual Sharpe ratio of 0.8 distinguishable from 0?
+
+
 ## Changelog
+- **2026-12-11 (roadmap 6.2):** Part 17 added: why choosing settings on the reported data
+  flatters, holdout and walk-forward, the joined out-of-sample path, Lo's and Mertens' standard
+  errors, the stationary bootstrap, and a coverage simulation with each row's large-n limit.
+  16.6 now points to Part 17. Contents now lists Part 17.
+- **2026-12-11 (roadmap 6.1):** Part 16 added: a backtest as decisions replayed in time order,
+  look-ahead and the truncation test, the one-bar delay worked by hand, costs and the break-even
+  cost, the metrics beside buy-and-hold, ruin, numerical care, and what one backtest cannot
+  tell you. Contents now lists Part 16.
+- **2026-12-11 (roadmap 5.6):** Part 15 added: the four baselines and the AR(p), why intervals
+  widen (σ√h, drift's extra term, a stationary AR levelling off, ψ-weights), training versus test
+  data and rolling-origin evaluation, MASE against naive, the median after exp, and why plug-in
+  intervals are too narrow. Contents now lists Part 15.
+- **2026-12-10 (roadmap 5.5):** Part 14 added: order as information and why gaps are refused,
+  transforms and returns computed without cancellation, trailing rolling volatility and
+  annualising, the ACF, PACF, their bands and Ljung-Box, ADF and KPSS read together, STL
+  decomposition, and scaling before library calls. Contents now lists Parts 11-14.
+- **2026-12-10 (roadmap 5.4):** Part 13 added: least squares by hand, R² and its limits,
+  classical and robust (HC) standard errors, a seeded simulation of which interval keeps its
+  promise, diagnostics, accurate solving (QR with refinement, NIST), and what regression cannot
+  tell you.
+- **2026-12-10 (roadmap 5.3):** Part 12 added: Pearson and Spearman correlation, pairwise
+  missing values, exact and approximate p-values, many tests, Fisher's z interval, and a seeded
+  simulation of what "95 %" means, with the exact coverage and a heavy-tailed counterexample.
 - **2026-12-10 (roadmap 5.2):** Part 11 added: scatter matrices and time plots, the stated
   subset rule, lag-1 autocorrelation and row order, gaps, and careful centring (NIST NumAcc4).
 - **2026-12-10 (roadmap 5.1):** Part 10 added: cleaning recipes, why filling is not measuring,

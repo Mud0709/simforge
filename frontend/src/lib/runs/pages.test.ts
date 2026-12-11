@@ -8,6 +8,12 @@ describe("reopenLink", () => {
     );
   });
 
+  it("reopens a backtest on the backtest page", () => {
+    expect(reopenLink("quant.backtest.run", "r4")).toBe("/quant/backtest?run=r4");
+    expect(reopenLink("quant.backtest.walk_forward", "r5")).toBe("/quant/backtest?run=r5");
+    expect(reopenLink("quant.backtest.walk_forward.coverage", "r6")).toBe("/quant/backtest?run=r6");
+  });
+
   it("has no link for a model SimForge does not have", () => {
     expect(reopenLink("physics.unknown", "r3")).toBeNull();
   });

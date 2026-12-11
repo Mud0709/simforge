@@ -8,6 +8,17 @@ from fastapi import APIRouter
 from simforge.api.dependencies import Repository
 from simforge.api.runs import ModelEntry, Tolerance, execute
 from simforge.core.schemas import RunMetadata
+from simforge.quant.backtest import model as backtesting
+from simforge.quant.backtest import sharpe_coverage_model as sharpe_covering
+from simforge.quant.backtest import walk_forward_model as walking
+from simforge.quant.backtest.schemas import (
+    BacktestRequest,
+    BacktestResponse,
+    SharpeCoverageRequest,
+    SharpeCoverageResponse,
+    WalkForwardRequest,
+    WalkForwardResponse,
+)
 from simforge.quant.data import explore_model as exploring
 from simforge.quant.data import model as cleaning
 from simforge.quant.data.recipe import RECIPE_SUPPLIED
@@ -23,6 +34,31 @@ from simforge.quant.profiling.schemas import (
     ProfileRequest,
     ProfileResponse,
     SampleInfo,
+)
+from simforge.quant.series import forecast_coverage_model as forecast_covering
+from simforge.quant.series import forecast_model as forecasting
+from simforge.quant.series import model as analysing
+from simforge.quant.series.schemas import (
+    ForecastCoverageRequest,
+    ForecastCoverageResponse,
+    ForecastRequest,
+    ForecastResponse,
+    SeriesRequest,
+    SeriesResponse,
+)
+from simforge.quant.stats import correlation_model as correlating
+from simforge.quant.stats import coverage_model as covering
+from simforge.quant.stats import ols_coverage_model as ols_covering
+from simforge.quant.stats import ols_model as regressing
+from simforge.quant.stats.schemas import (
+    CorrelationRequest,
+    CorrelationResponse,
+    CoverageRequest,
+    CoverageResponse,
+    OlsCoverageRequest,
+    OlsCoverageResponse,
+    OlsRequest,
+    OlsResponse,
 )
 
 router = APIRouter(prefix="/quant", tags=["quant"])
@@ -324,3 +360,985 @@ DATA_EXPLORE = ModelEntry(
 @router.post("/data/explore")
 async def explore_dataset(request: ExploreRequest, repo: Repository) -> ExploreResponse:
     return await execute(DATA_EXPLORE, request, repo, save=request.save_experiment)
+
+
+# --- Correlation (roadmap 5.3) ---------------------------------------------------------------
+
+
+def _correlation_inputs(
+    _: CorrelationRequest, result: correlating.CorrelationComputation
+) -> dict[str, Any]:
+    # As exploration: columns as positions in the cleaned table, never names.
+    return {
+        "dataset": {"sha256": result.dataset.sha256, "byte_size": result.dataset.byte_size},
+        "options": result.options.model_dump(mode="json"),
+        "recipe": {"sha256": result.recipe_sha256, "steps": result.recipe_steps},
+        "columns": result.positions,
+        "confidence": result.confidence,
+    }
+
+
+def _correlation_summary(result: correlating.CorrelationComputation) -> dict[str, Any]:
+    return {
+        "source": result.dataset.source,
+        "sample_id": result.dataset.sample_id,
+        "rows": result.n_rows,
+        "columns": len(result.columns),
+        "pairs": len(result.pairs),
+        "pairs_with_pearson": sum(p.pearson.value is not None for p in result.pairs),
+        "clipped": result.clipped,
+    }
+
+
+def _correlation_response(
+    request: CorrelationRequest, result: correlating.CorrelationComputation, metadata: RunMetadata
+) -> CorrelationResponse:
+    return CorrelationResponse(
+        model=correlating.MODEL_INFO,
+        dataset=result.dataset,
+        options=result.options,
+        recipe_sha256=result.recipe_sha256,
+        recipe_steps=result.recipe_steps,
+        n_rows=result.n_rows,
+        confidence=result.confidence,
+        columns=result.columns,
+        pairs=result.pairs,
+        many_tests_note=correlating.many_tests_note(len(result.pairs)),
+        assumptions=correlating.ASSUMPTIONS,
+        checks=result.checks,
+        method_note=correlating.METHOD_NOTE,
+        metadata=metadata,
+    )
+
+
+def _correlation_rebuild(inputs: dict[str, Any], dataset: bytes | None) -> CorrelationRequest:
+    """As exploration: the file and recipe as for a cleaning run, then positions to names."""
+    clean = _clean_rebuild(inputs, dataset)
+    _, table = load_table(clean.source, clean.options, clean.recipe)
+    positions: list[int] = inputs["columns"]
+    if any(not 0 <= i < len(table.header) for i in positions):
+        raise LookupError("the stored column positions do not fit the cleaned table")
+    return CorrelationRequest.model_validate(
+        {
+            "source": clean.source.model_dump(mode="json"),
+            "options": inputs["options"],
+            "recipe": clean.recipe.model_dump(mode="json"),
+            "columns": [table.header[i] for i in positions],
+            "confidence": inputs["confidence"],
+            "save_experiment": False,
+        }
+    )
+
+
+STATS_CORRELATION = ModelEntry(
+    info=correlating.MODEL_INFO,
+    request_type=CorrelationRequest,
+    compute=correlating.run,
+    inputs=_correlation_inputs,
+    summary=_correlation_summary,
+    respond=_correlation_response,
+    elapsed_ms=lambda r: r.elapsed_ms,
+    rebuild=_correlation_rebuild,
+    # Counts only in the stored summary; coefficients stay in the response (and its digest).
+    tolerances=lambda inputs, summary: {
+        "*": Tolerance.exact("Counts: exact, by definition of the pairs and rows used.")
+    },
+    replay_needs_file=lambda inputs: (
+        profiling.sample_with_hash(inputs["dataset"]["sha256"]) is None
+    ),
+    replay_needs_recipe=lambda inputs: inputs["recipe"]["steps"] != 0,
+    headline=lambda s: f"{s['columns']} columns, {s['pairs']} pairs, {s['rows']} rows",
+)
+
+
+@router.post("/stats/correlation")
+async def correlation(request: CorrelationRequest, repo: Repository) -> CorrelationResponse:
+    return await execute(STATS_CORRELATION, request, repo, save=request.save_experiment)
+
+
+def _coverage_inputs(request: CoverageRequest, _: covering.CoverageComputation) -> dict[str, Any]:
+    return request.model_dump(mode="json", exclude={"save_experiment"})
+
+
+def _coverage_summary(result: covering.CoverageComputation) -> dict[str, Any]:
+    return {
+        "pearson_hits": result.pearson.hits,
+        "spearman_hits": None if result.spearman is None else result.spearman.hits,
+        "replications": result.request.replications,
+    }
+
+
+def _coverage_response(
+    request: CoverageRequest, result: covering.CoverageComputation, metadata: RunMetadata
+) -> CoverageResponse:
+    return CoverageResponse(
+        model=covering.MODEL_INFO,
+        rho=request.rho,
+        n=request.n,
+        replications=request.replications,
+        confidence=request.confidence,
+        scenario=request.scenario,
+        seed=request.seed,
+        pearson=result.pearson,
+        exact_pearson_coverage=result.exact,
+        spearman=result.spearman,
+        perfect_spearman=result.result.perfect_spearman,
+        assumptions=covering.ASSUMPTIONS,
+        checks=result.checks,
+        method_note=covering.METHOD_NOTE,
+        metadata=metadata,
+    )
+
+
+STATS_CORRELATION_COVERAGE = ModelEntry(
+    info=covering.MODEL_INFO,
+    request_type=CoverageRequest,
+    compute=covering.run,
+    inputs=_coverage_inputs,
+    summary=_coverage_summary,
+    respond=_coverage_response,
+    elapsed_ms=lambda r: r.elapsed_ms,
+    rebuild=lambda inputs, dataset: CoverageRequest.model_validate(
+        {**inputs, "save_experiment": False}
+    ),
+    # Seeded counts: the same seed gives the same draws, so any change is a real change.
+    tolerances=lambda inputs, summary: {
+        "*": Tolerance.exact("Seeded counts: exact for the same NumPy generator.")
+    },
+    headline=lambda s: (
+        f"Pearson {s['pearson_hits']} of {s['replications']} intervals contained the true value"
+    ),
+)
+
+
+@router.post("/stats/correlation/coverage")
+async def correlation_coverage(request: CoverageRequest, repo: Repository) -> CoverageResponse:
+    return await execute(STATS_CORRELATION_COVERAGE, request, repo, save=request.save_experiment)
+
+
+# --- OLS (roadmap 5.4) --------------------------------------------------------------------------
+
+
+def _ols_inputs(_: OlsRequest, result: regressing.OlsComputation) -> dict[str, Any]:
+    # As exploration: columns as positions in the cleaned table, never names.
+    return {
+        "dataset": {"sha256": result.dataset.sha256, "byte_size": result.dataset.byte_size},
+        "options": result.options.model_dump(mode="json"),
+        "recipe": {"sha256": result.recipe_sha256, "steps": result.recipe_steps},
+        "response": result.response.index,
+        "predictors": [c.index for c in result.predictors],
+        "intercept": result.intercept,
+        "confidence": result.confidence,
+        "robust": list(result.robust),
+        "time_column": result.time_position,
+    }
+
+
+def _ols_summary(result: regressing.OlsComputation) -> dict[str, Any]:
+    return {
+        "source": result.dataset.source,
+        "sample_id": result.dataset.sample_id,
+        "rows": result.n_rows,
+        "rows_used": result.fit.n_used,
+        "coefficients": result.fit.p,
+        "perfect": result.fit.perfect,
+    }
+
+
+def _ols_response(
+    request: OlsRequest, result: regressing.OlsComputation, metadata: RunMetadata
+) -> OlsResponse:
+    return OlsResponse(
+        model=regressing.MODEL_INFO,
+        dataset=result.dataset,
+        options=result.options,
+        recipe_sha256=result.recipe_sha256,
+        recipe_steps=result.recipe_steps,
+        n_rows=result.n_rows,
+        response=result.response,
+        predictors=result.predictors,
+        intercept=result.intercept,
+        confidence=result.confidence,
+        robust=result.robust,
+        coefficients=result.coefficients,
+        fit=result.fit,
+        residual_plot=result.residual_plot,
+        qq=result.qq,
+        cooks=result.cooks,
+        high_leverage=result.high_leverage,
+        tests=result.tests,
+        durbin_watson=result.durbin_watson,
+        notes=result.notes,
+        assumptions=regressing.ASSUMPTIONS,
+        checks=result.checks,
+        method_note=regressing.METHOD_NOTE,
+        metadata=metadata,
+    )
+
+
+def _ols_rebuild(inputs: dict[str, Any], dataset: bytes | None) -> OlsRequest:
+    """As exploration: the file and recipe as for a cleaning run, then positions to names."""
+    clean = _clean_rebuild(inputs, dataset)
+    _, table = load_table(clean.source, clean.options, clean.recipe)
+    header = table.header
+    response: int = inputs["response"]
+    predictors: list[int] = inputs["predictors"]
+    time_position: int | None = inputs["time_column"]
+    extra = [] if time_position is None else [time_position]
+    if any(not 0 <= i < len(header) for i in [response, *predictors, *extra]):
+        raise LookupError("the stored column positions do not fit the cleaned table")
+    return OlsRequest.model_validate(
+        {
+            "source": clean.source.model_dump(mode="json"),
+            "options": inputs["options"],
+            "recipe": clean.recipe.model_dump(mode="json"),
+            "response": header[response],
+            "predictors": [header[i] for i in predictors],
+            "intercept": inputs["intercept"],
+            "confidence": inputs["confidence"],
+            "robust": inputs["robust"],
+            "time_column": None if time_position is None else header[time_position],
+            "save_experiment": False,
+        }
+    )
+
+
+STATS_OLS = ModelEntry(
+    info=regressing.MODEL_INFO,
+    request_type=OlsRequest,
+    compute=regressing.run,
+    inputs=_ols_inputs,
+    summary=_ols_summary,
+    respond=_ols_response,
+    elapsed_ms=lambda r: r.elapsed_ms,
+    rebuild=_ols_rebuild,
+    # Counts only in the stored summary; coefficients stay in the response (and its digest).
+    tolerances=lambda inputs, summary: {
+        "*": Tolerance.exact("Counts: exact, by definition of the rows and coefficients used.")
+    },
+    replay_needs_file=lambda inputs: (
+        profiling.sample_with_hash(inputs["dataset"]["sha256"]) is None
+    ),
+    replay_needs_recipe=lambda inputs: inputs["recipe"]["steps"] != 0,
+    headline=lambda s: (
+        f"{s['coefficients']} coefficients from {s['rows_used']} of {s['rows']} rows"
+        + (" (exact fit)" if s["perfect"] else "")
+    ),
+)
+
+
+@router.post("/stats/ols")
+async def ols(request: OlsRequest, repo: Repository) -> OlsResponse:
+    return await execute(STATS_OLS, request, repo, save=request.save_experiment)
+
+
+def _ols_coverage_inputs(
+    request: OlsCoverageRequest, _: ols_covering.OlsCoverageComputation
+) -> dict[str, Any]:
+    return request.model_dump(mode="json", exclude={"save_experiment"})
+
+
+def _ols_coverage_summary(result: ols_covering.OlsCoverageComputation) -> dict[str, Any]:
+    return {
+        "classical_hits": result.result.hits["classical"],
+        "hc3_hits": result.result.hits["HC3"],
+        "replications": result.request.replications,
+    }
+
+
+def _ols_coverage_response(
+    request: OlsCoverageRequest,
+    result: ols_covering.OlsCoverageComputation,
+    metadata: RunMetadata,
+) -> OlsCoverageResponse:
+    r = result.result
+    return OlsCoverageResponse(
+        model=ols_covering.MODEL_INFO,
+        n=request.n,
+        replications=request.replications,
+        confidence=request.confidence,
+        scenario=request.scenario,
+        seed=request.seed,
+        true_slope=2.0,
+        counts=result.counts,
+        nominal_band_low=result.band[0],
+        nominal_band_high=result.band[1],
+        max_leverage=r.max_leverage,
+        x_min=r.x_min,
+        x_max=r.x_max,
+        slope_mean=r.slope_mean,
+        slope_sd=r.slope_sd,
+        assumptions=ols_covering.ASSUMPTIONS,
+        checks=result.checks,
+        method_note=ols_covering.METHOD_NOTE,
+        metadata=metadata,
+    )
+
+
+STATS_OLS_COVERAGE = ModelEntry(
+    info=ols_covering.MODEL_INFO,
+    request_type=OlsCoverageRequest,
+    compute=ols_covering.run,
+    inputs=_ols_coverage_inputs,
+    summary=_ols_coverage_summary,
+    respond=_ols_coverage_response,
+    elapsed_ms=lambda r: r.elapsed_ms,
+    rebuild=lambda inputs, dataset: OlsCoverageRequest.model_validate(
+        {**inputs, "save_experiment": False}
+    ),
+    # Seeded counts: the same seed gives the same draws, so any change is a real change.
+    tolerances=lambda inputs, summary: {
+        "*": Tolerance.exact("Seeded counts: exact for the same NumPy generator.")
+    },
+    headline=lambda s: (
+        f"Classical {s['classical_hits']}, HC3 {s['hc3_hits']} of {s['replications']} slope "
+        "intervals contained the true value"
+    ),
+)
+
+
+@router.post("/stats/ols/coverage")
+async def ols_coverage(request: OlsCoverageRequest, repo: Repository) -> OlsCoverageResponse:
+    return await execute(STATS_OLS_COVERAGE, request, repo, save=request.save_experiment)
+
+
+# --- Time series (roadmap 5.5) ------------------------------------------------------------------
+
+
+def _series_inputs(_: SeriesRequest, result: analysing.SeriesComputation) -> dict[str, Any]:
+    # Columns as positions in the cleaned table, never names; the other settings as sent, so
+    # nulls (the defaults that depend on n) stay null and replay chooses them again.
+    return {
+        "dataset": {"sha256": result.dataset.sha256, "byte_size": result.dataset.byte_size},
+        "options": result.options.model_dump(mode="json"),
+        "recipe": {"sha256": result.recipe_sha256, "steps": result.recipe_steps},
+        "column": result.column.index,
+        "time_column": None if result.time_column is None else result.time_column.index,
+        "transform": result.transform,
+        **result.settings.model_dump(mode="json"),
+    }
+
+
+def _series_summary(result: analysing.SeriesComputation) -> dict[str, Any]:
+    tests = result.stationarity
+    return {
+        "source": result.dataset.source,
+        "sample_id": result.dataset.sample_id,
+        "rows": result.n_rows,
+        "n": result.summary.n,
+        "lags": result.summary.lags,
+        "ljung_box_h": result.ljung_box.h,
+        "adf_ran": tests.adf is not None and tests.adf.statistic is not None,
+        "kpss_ran": tests.kpss is not None and tests.kpss.statistic is not None,
+        "stl_ran": result.decomposed,
+        "statsmodels_version": result.statsmodels_version,
+    }
+
+
+def _series_response(
+    request: SeriesRequest, result: analysing.SeriesComputation, metadata: RunMetadata
+) -> SeriesResponse:
+    return SeriesResponse(
+        model=analysing.MODEL_INFO,
+        dataset=result.dataset,
+        options=result.options,
+        recipe_sha256=result.recipe_sha256,
+        recipe_steps=result.recipe_steps,
+        n_rows=result.n_rows,
+        column=result.column,
+        time_column=result.time_column,
+        transform=result.transform,
+        settings=result.settings,
+        summary=result.summary,
+        plot=result.plot,
+        autocorrelation=result.autocorrelation,
+        ljung_box=result.ljung_box,
+        stationarity=result.stationarity,
+        decomposed=result.decomposed,
+        statsmodels_version=result.statsmodels_version,
+        pandas_version=result.pandas_version,
+        notes=result.notes,
+        assumptions=analysing.ASSUMPTIONS,
+        checks=result.checks,
+        method_note=analysing.METHOD_NOTE,
+        metadata=metadata,
+    )
+
+
+def _series_rebuild(inputs: dict[str, Any], dataset: bytes | None) -> SeriesRequest:
+    """As regression: the file and recipe as for a cleaning run, then positions to names."""
+    clean = _clean_rebuild(inputs, dataset)
+    _, table = load_table(clean.source, clean.options, clean.recipe)
+    header = table.header
+    column: int = inputs["column"]
+    time_position: int | None = inputs["time_column"]
+    extra = [] if time_position is None else [time_position]
+    if any(not 0 <= i < len(header) for i in [column, *extra]):
+        raise LookupError("the stored column positions do not fit the cleaned table")
+    return SeriesRequest.model_validate(
+        {
+            "source": clean.source.model_dump(mode="json"),
+            "options": inputs["options"],
+            "recipe": clean.recipe.model_dump(mode="json"),
+            "column": header[column],
+            "time_column": None if time_position is None else header[time_position],
+            "transform": inputs["transform"],
+            "window": inputs["window"],
+            "annualise": inputs["annualise"],
+            "lags": inputs["lags"],
+            "period": inputs["period"],
+            "stl_robust": inputs["stl_robust"],
+            "deterministic": inputs["deterministic"],
+            "save_experiment": False,
+        }
+    )
+
+
+SERIES_ANALYSE = ModelEntry(
+    info=analysing.MODEL_INFO,
+    request_type=SeriesRequest,
+    compute=analysing.run,
+    inputs=_series_inputs,
+    summary=_series_summary,
+    respond=_series_response,
+    elapsed_ms=lambda r: r.elapsed_ms,
+    rebuild=_series_rebuild,
+    # Counts, flags and the statsmodels version only; a different version shows as a mismatch,
+    # since ADF, KPSS and STL come from it.
+    tolerances=lambda inputs, summary: {
+        "*": Tolerance.exact(
+            "Counts and flags: exact by definition; the statsmodels version must match."
+        )
+    },
+    replay_needs_file=lambda inputs: (
+        profiling.sample_with_hash(inputs["dataset"]["sha256"]) is None
+    ),
+    replay_needs_recipe=lambda inputs: inputs["recipe"]["steps"] != 0,
+    headline=lambda s: (
+        f"{s['n']} values, {s['lags']} lags"
+        + (", ADF and KPSS" if s["adf_ran"] or s["kpss_ran"] else "")
+        + (", STL" if s["stl_ran"] else "")
+    ),
+)
+
+
+@router.post("/series/analyse")
+async def series_analyse(request: SeriesRequest, repo: Repository) -> SeriesResponse:
+    return await execute(SERIES_ANALYSE, request, repo, save=request.save_experiment)
+
+
+# --- Forecasting (roadmap 5.6) ------------------------------------------------------------------
+
+
+def _forecast_inputs(_: ForecastRequest, result: forecasting.ForecastComputation) -> dict[str, Any]:
+    # As 5.5: columns as positions, the settings as sent (nulls stay null for replay).
+    return {
+        "dataset": {"sha256": result.dataset.sha256, "byte_size": result.dataset.byte_size},
+        "options": result.options.model_dump(mode="json"),
+        "recipe": {"sha256": result.recipe_sha256, "steps": result.recipe_steps},
+        "column": result.column.index,
+        "time_column": None if result.time_column is None else result.time_column.index,
+        **result.settings.model_dump(mode="json"),
+    }
+
+
+def _forecast_summary(result: forecasting.ForecastComputation) -> dict[str, Any]:
+    r = result.resolved
+    return {
+        "source": result.dataset.source,
+        "sample_id": result.dataset.sample_id,
+        "rows": result.n_rows,
+        "t": r.t,
+        "horizon": r.horizon,
+        "methods": list(r.methods),
+        "origins_used": r.origins_used,
+        "initial": r.initial,
+        "ar_order": None if result.ar is None else result.ar.order,
+    }
+
+
+def _forecast_response(
+    request: ForecastRequest, result: forecasting.ForecastComputation, metadata: RunMetadata
+) -> ForecastResponse:
+    return ForecastResponse(
+        model=forecasting.MODEL_INFO,
+        dataset=result.dataset,
+        options=result.options,
+        recipe_sha256=result.recipe_sha256,
+        recipe_steps=result.recipe_steps,
+        n_rows=result.n_rows,
+        column=result.column,
+        time_column=result.time_column,
+        settings=result.settings,
+        resolved=result.resolved,
+        plot=result.plot,
+        forecasts=result.forecasts,
+        ar=result.ar,
+        evaluation=result.evaluation,
+        notes=result.notes,
+        assumptions=forecasting.ASSUMPTIONS,
+        checks=result.checks,
+        method_note=forecasting.METHOD_NOTE,
+        metadata=metadata,
+    )
+
+
+def _forecast_rebuild(inputs: dict[str, Any], dataset: bytes | None) -> ForecastRequest:
+    """As 5.5: the file and recipe as for a cleaning run, then positions to names."""
+    clean = _clean_rebuild(inputs, dataset)
+    _, table = load_table(clean.source, clean.options, clean.recipe)
+    header = table.header
+    column: int = inputs["column"]
+    time_position: int | None = inputs["time_column"]
+    extra = [] if time_position is None else [time_position]
+    if any(not 0 <= i < len(header) for i in [column, *extra]):
+        raise LookupError("the stored column positions do not fit the cleaned table")
+    return ForecastRequest.model_validate(
+        {
+            "source": clean.source.model_dump(mode="json"),
+            "options": inputs["options"],
+            "recipe": clean.recipe.model_dump(mode="json"),
+            "column": header[column],
+            "time_column": None if time_position is None else header[time_position],
+            "log": inputs["log"],
+            "horizon": inputs["horizon"],
+            "period": inputs["period"],
+            "methods": inputs["methods"],
+            "ar_order": inputs["ar_order"],
+            "origins": inputs["origins"],
+            "initial": inputs["initial"],
+            "save_experiment": False,
+        }
+    )
+
+
+SERIES_FORECAST = ModelEntry(
+    info=forecasting.MODEL_INFO,
+    request_type=ForecastRequest,
+    compute=forecasting.run,
+    inputs=_forecast_inputs,
+    summary=_forecast_summary,
+    respond=_forecast_response,
+    elapsed_ms=lambda r: r.elapsed_ms,
+    rebuild=_forecast_rebuild,
+    # Counts, the resolved settings and the chosen order only: exact for the same inputs.
+    tolerances=lambda inputs, summary: {
+        "*": Tolerance.exact("Counts and resolved settings: exact by definition.")
+    },
+    replay_needs_file=lambda inputs: (
+        profiling.sample_with_hash(inputs["dataset"]["sha256"]) is None
+    ),
+    replay_needs_recipe=lambda inputs: inputs["recipe"]["steps"] != 0,
+    headline=lambda s: (
+        f"{len(s['methods'])} methods, {s['horizon']} steps ahead of {s['t']} values"
+        + (f", AR({s['ar_order']})" if s["ar_order"] is not None else "")
+        + (f", {s['origins_used']} origins" if s["origins_used"] else "")
+    ),
+)
+
+
+@router.post("/series/forecast")
+async def series_forecast(request: ForecastRequest, repo: Repository) -> ForecastResponse:
+    return await execute(SERIES_FORECAST, request, repo, save=request.save_experiment)
+
+
+def _forecast_coverage_response(
+    request: ForecastCoverageRequest,
+    result: forecast_covering.ForecastCoverageComputation,
+    metadata: RunMetadata,
+) -> ForecastCoverageResponse:
+    return ForecastCoverageResponse(
+        model=forecast_covering.MODEL_INFO,
+        scenario=request.scenario,
+        n=request.n,
+        horizon=request.horizon,
+        replications=request.replications,
+        level=request.level,
+        seed=request.seed,
+        rows=result.rows,
+        assumptions=forecast_covering.ASSUMPTIONS,
+        checks=result.checks,
+        method_note=forecast_covering.METHOD_NOTE,
+        metadata=metadata,
+    )
+
+
+SERIES_FORECAST_COVERAGE = ModelEntry(
+    info=forecast_covering.MODEL_INFO,
+    request_type=ForecastCoverageRequest,
+    compute=forecast_covering.run,
+    inputs=lambda request, _: request.model_dump(mode="json", exclude={"save_experiment"}),
+    summary=lambda result: {
+        **{f"{r.row}_hits": r.hits for r in result.rows},
+        "replications": result.request.replications,
+    },
+    respond=_forecast_coverage_response,
+    elapsed_ms=lambda r: r.elapsed_ms,
+    rebuild=lambda inputs, dataset: ForecastCoverageRequest.model_validate(
+        {**inputs, "save_experiment": False}
+    ),
+    # Seeded counts: the same seed gives the same draws, so any change is a real change.
+    tolerances=lambda inputs, summary: {
+        "*": Tolerance.exact("Seeded counts: exact for the same NumPy generator.")
+    },
+    headline=lambda s: f"{s['replications']} simulated forecasts per interval",
+)
+
+
+@router.post("/series/forecast/coverage")
+async def series_forecast_coverage(
+    request: ForecastCoverageRequest, repo: Repository
+) -> ForecastCoverageResponse:
+    return await execute(SERIES_FORECAST_COVERAGE, request, repo, save=request.save_experiment)
+
+
+def _backtest_inputs(_: BacktestRequest, result: backtesting.BacktestComputation) -> dict[str, Any]:
+    # As 5.5-5.6: columns as positions, the settings as sent (nulls stay null for replay).
+    return {
+        "dataset": {"sha256": result.dataset.sha256, "byte_size": result.dataset.byte_size},
+        "options": result.options.model_dump(mode="json"),
+        "recipe": {"sha256": result.recipe_sha256, "steps": result.recipe_steps},
+        "column": result.column.index,
+        "time_column": None if result.time_column is None else result.time_column.index,
+        **result.settings.model_dump(mode="json"),
+    }
+
+
+def _backtest_summary(result: backtesting.BacktestComputation) -> dict[str, Any]:
+    s, b = result.strategy, result.benchmark
+    return {
+        "source": result.dataset.source,
+        "sample_id": result.dataset.sample_id,
+        "rows": result.n_rows,
+        "strategy": result.settings.strategy.kind,
+        "direction": result.settings.direction,
+        "periods": result.resolved.periods,
+        "periods_per_year": result.resolved.periods_per_year,
+        "trades": s.trades,
+        "total_return": s.total_return,
+        "sharpe": s.sharpe,
+        "max_drawdown": s.max_drawdown,
+        "break_even_status": s.break_even_status,
+        "benchmark_total_return": b.total_return,
+        "ruined": result.ruined is not None,
+    }
+
+
+def _backtest_response(
+    request: BacktestRequest, result: backtesting.BacktestComputation, metadata: RunMetadata
+) -> BacktestResponse:
+    return BacktestResponse(
+        model=backtesting.MODEL_INFO,
+        dataset=result.dataset,
+        options=result.options,
+        recipe_sha256=result.recipe_sha256,
+        recipe_steps=result.recipe_steps,
+        n_rows=result.n_rows,
+        column=result.column,
+        time_column=result.time_column,
+        settings=result.settings,
+        resolved=result.resolved,
+        strategy=result.strategy,
+        benchmark=result.benchmark,
+        ruined=result.ruined,
+        plot=result.plot,
+        notes=result.notes,
+        assumptions=backtesting.ASSUMPTIONS,
+        checks=result.checks,
+        method_note=backtesting.METHOD_NOTE,
+        metadata=metadata,
+    )
+
+
+def _backtest_rebuild(inputs: dict[str, Any], dataset: bytes | None) -> BacktestRequest:
+    """As 5.5: the file and recipe as for a cleaning run, then positions to names."""
+    clean = _clean_rebuild(inputs, dataset)
+    _, table = load_table(clean.source, clean.options, clean.recipe)
+    header = table.header
+    column: int = inputs["column"]
+    time_position: int | None = inputs["time_column"]
+    extra = [] if time_position is None else [time_position]
+    if any(not 0 <= i < len(header) for i in [column, *extra]):
+        raise LookupError("the stored column positions do not fit the cleaned table")
+    return BacktestRequest.model_validate(
+        {
+            "source": clean.source.model_dump(mode="json"),
+            "options": inputs["options"],
+            "recipe": clean.recipe.model_dump(mode="json"),
+            "column": header[column],
+            "time_column": None if time_position is None else header[time_position],
+            "strategy": inputs["strategy"],
+            "direction": inputs["direction"],
+            "cost_bps": inputs["cost_bps"],
+            "periods_per_year": inputs["periods_per_year"],
+            "save_experiment": False,
+        }
+    )
+
+
+def _backtest_tolerances(_: dict[str, Any], __: dict[str, Any]) -> dict[str, Tolerance]:
+    exact = Tolerance.exact("A count, a label or a flag: a different value is a different run.")
+    close = Tolerance(
+        relative=1e-9,
+        absolute=1e-12,
+        reason="Engineering tolerance, not a proved bound: each metric is a chain of rounded "
+        "operations over at most 50,000 periods (about 1e-16 relative each, so about 1e-11 "
+        "accumulated); 1e-9 leaves a wide margin for a different CPU's summation order. Signals "
+        "and counts must match exactly.",
+    )
+    counts = (
+        "source",
+        "sample_id",
+        "rows",
+        "strategy",
+        "direction",
+        "periods",
+        "periods_per_year",
+        "trades",
+        "break_even_status",
+        "ruined",
+    )
+    metrics = ("total_return", "sharpe", "max_drawdown", "benchmark_total_return")
+    return {**dict.fromkeys(counts, exact), **dict.fromkeys(metrics, close)}
+
+
+BACKTEST_RUN = ModelEntry(
+    info=backtesting.MODEL_INFO,
+    request_type=BacktestRequest,
+    compute=backtesting.run,
+    inputs=_backtest_inputs,
+    summary=_backtest_summary,
+    respond=_backtest_response,
+    elapsed_ms=lambda r: r.elapsed_ms,
+    rebuild=_backtest_rebuild,
+    tolerances=_backtest_tolerances,
+    replay_needs_file=lambda inputs: (
+        profiling.sample_with_hash(inputs["dataset"]["sha256"]) is None
+    ),
+    replay_needs_recipe=lambda inputs: inputs["recipe"]["steps"] != 0,
+    headline=lambda s: (
+        f"{s['strategy'].replace('_', ' ')} ({s['direction'].replace('_', ' ')}), "
+        f"{s['periods']} periods, {s['trades']} trades" + (", ruined" if s["ruined"] else "")
+    ),
+)
+
+
+@router.post("/backtest/run")
+async def backtest_run(request: BacktestRequest, repo: Repository) -> BacktestResponse:
+    return await execute(BACKTEST_RUN, request, repo, save=request.save_experiment)
+
+
+def _walk_forward_inputs(
+    _: WalkForwardRequest, result: walking.WalkForwardComputation
+) -> dict[str, Any]:
+    # As 6.1: columns as positions, the settings as sent (nulls stay null for replay).
+    return {
+        "dataset": {"sha256": result.dataset.sha256, "byte_size": result.dataset.byte_size},
+        "options": result.options.model_dump(mode="json"),
+        "recipe": {"sha256": result.recipe_sha256, "steps": result.recipe_steps},
+        "column": result.column.index,
+        "time_column": None if result.time_column is None else result.time_column.index,
+        **result.settings.model_dump(mode="json"),
+    }
+
+
+def _walk_forward_summary(result: walking.WalkForwardComputation) -> dict[str, Any]:
+    o, b, u = result.out_of_sample, result.benchmark, result.uncertainty
+    boot = u.bootstrap.sharpe
+    return {
+        "source": result.dataset.source,
+        "sample_id": result.dataset.sample_id,
+        "rows": result.n_rows,
+        "rule": result.settings.grid.kind,
+        "split": result.settings.split.kind,
+        "direction": result.settings.direction,
+        "configurations": result.resolved.configurations,
+        "folds": result.resolved.folds,
+        "chosen": [f.chosen for f in result.folds],
+        "periods": result.resolved.periods,
+        "periods_per_year": result.resolved.periods_per_year,
+        "block": result.resolved.block,
+        "trades": o.trades,
+        "total_return": o.total_return,
+        "sharpe": o.sharpe,
+        "benchmark_total_return": b.total_return,
+        "lo_se": u.lo_se,
+        "bootstrap_sharpe_low": None if boot is None else boot[0],
+        "bootstrap_sharpe_high": None if boot is None else boot[1],
+        "ruined": result.ruined is not None,
+    }
+
+
+def _walk_forward_response(
+    request: WalkForwardRequest, result: walking.WalkForwardComputation, metadata: RunMetadata
+) -> WalkForwardResponse:
+    return WalkForwardResponse(
+        model=walking.MODEL_INFO,
+        dataset=result.dataset,
+        options=result.options,
+        recipe_sha256=result.recipe_sha256,
+        recipe_steps=result.recipe_steps,
+        n_rows=result.n_rows,
+        column=result.column,
+        time_column=result.time_column,
+        settings=result.settings,
+        resolved=result.resolved,
+        configurations=result.configurations,
+        folds=result.folds,
+        out_of_sample=result.out_of_sample,
+        benchmark=result.benchmark,
+        uncertainty=result.uncertainty,
+        ruined=result.ruined,
+        plot=result.plot,
+        notes=result.notes,
+        assumptions=walking.ASSUMPTIONS,
+        checks=result.checks,
+        method_note=walking.METHOD_NOTE,
+        metadata=metadata,
+    )
+
+
+def _walk_forward_rebuild(inputs: dict[str, Any], dataset: bytes | None) -> WalkForwardRequest:
+    """As 6.1: the file and recipe as for a cleaning run, then positions to names."""
+    clean = _clean_rebuild(inputs, dataset)
+    _, table = load_table(clean.source, clean.options, clean.recipe)
+    header = table.header
+    column: int = inputs["column"]
+    time_position: int | None = inputs["time_column"]
+    extra = [] if time_position is None else [time_position]
+    if any(not 0 <= i < len(header) for i in [column, *extra]):
+        raise LookupError("the stored column positions do not fit the cleaned table")
+    keys = ("grid", "split", "direction", "cost_bps", "periods_per_year", "bootstrap_reps")
+    return WalkForwardRequest.model_validate(
+        {
+            "source": clean.source.model_dump(mode="json"),
+            "options": inputs["options"],
+            "recipe": clean.recipe.model_dump(mode="json"),
+            "column": header[column],
+            "time_column": None if time_position is None else header[time_position],
+            **{k: inputs[k] for k in keys},
+            "block": inputs["block"],
+            "seed": inputs["seed"],
+            "save_experiment": False,
+        }
+    )
+
+
+def _walk_forward_tolerances(_: dict[str, Any], __: dict[str, Any]) -> dict[str, Tolerance]:
+    exact = Tolerance.exact(
+        "A count, a label, a flag or a chosen setting: a different value is a different run."
+    )
+    close = Tolerance(
+        relative=1e-9,
+        absolute=1e-12,
+        reason="Engineering tolerance, not a proved bound, as 6.1: chains of rounded "
+        "operations over at most 50,000 periods (about 1e-11 accumulated); the bootstrap "
+        "draws are the same for the same seed and NumPy, so its interval ends differ only by "
+        "such rounding. Choices and counts must match exactly.",
+    )
+    counts = (
+        "source",
+        "sample_id",
+        "rows",
+        "rule",
+        "split",
+        "direction",
+        "configurations",
+        "folds",
+        "chosen*",  # the list and each of its entries (one per fold)
+        "periods",
+        "periods_per_year",
+        "block",
+        "trades",
+        "ruined",
+    )
+    metrics = (
+        "total_return",
+        "sharpe",
+        "benchmark_total_return",
+        "lo_se",
+        "bootstrap_sharpe_low",
+        "bootstrap_sharpe_high",
+    )
+    return {**dict.fromkeys(counts, exact), **dict.fromkeys(metrics, close)}
+
+
+BACKTEST_WALK_FORWARD = ModelEntry(
+    info=walking.MODEL_INFO,
+    request_type=WalkForwardRequest,
+    compute=walking.run,
+    inputs=_walk_forward_inputs,
+    summary=_walk_forward_summary,
+    respond=_walk_forward_response,
+    elapsed_ms=lambda r: r.elapsed_ms,
+    rebuild=_walk_forward_rebuild,
+    tolerances=_walk_forward_tolerances,
+    replay_needs_file=lambda inputs: (
+        profiling.sample_with_hash(inputs["dataset"]["sha256"]) is None
+    ),
+    replay_needs_recipe=lambda inputs: inputs["recipe"]["steps"] != 0,
+    headline=lambda s: (
+        f"{s['rule'].replace('_', ' ')}: {s['configurations']} settings, "
+        f"{s['split'].replace('_', ' ')} with {s['folds']} fold(s), "
+        f"{s['periods']} out-of-sample periods" + (", ruined" if s["ruined"] else "")
+    ),
+)
+
+
+@router.post("/backtest/walk-forward")
+async def backtest_walk_forward(
+    request: WalkForwardRequest, repo: Repository
+) -> WalkForwardResponse:
+    return await execute(BACKTEST_WALK_FORWARD, request, repo, save=request.save_experiment)
+
+
+def _sharpe_coverage_response(
+    request: SharpeCoverageRequest,
+    result: sharpe_covering.SharpeCoverageComputation,
+    metadata: RunMetadata,
+) -> SharpeCoverageResponse:
+    return SharpeCoverageResponse(
+        model=sharpe_covering.MODEL_INFO,
+        scenario=request.scenario,
+        sharpe=request.sharpe,
+        n=request.n,
+        replications=request.replications,
+        bootstrap=request.bootstrap,
+        bootstrap_reps=request.bootstrap_reps,
+        block=result.block,
+        seed=request.seed,
+        rows=result.rows,
+        assumptions=sharpe_covering.ASSUMPTIONS,
+        checks=result.checks,
+        method_note=sharpe_covering.METHOD_NOTE,
+        metadata=metadata,
+    )
+
+
+BACKTEST_SHARPE_COVERAGE = ModelEntry(
+    info=sharpe_covering.MODEL_INFO,
+    request_type=SharpeCoverageRequest,
+    compute=sharpe_covering.run,
+    inputs=lambda request, _: request.model_dump(mode="json", exclude={"save_experiment"}),
+    summary=lambda result: {
+        **{f"{r.row}_hits": r.hits for r in result.rows},
+        "replications": result.request.replications,
+    },
+    respond=_sharpe_coverage_response,
+    elapsed_ms=lambda r: r.elapsed_ms,
+    rebuild=lambda inputs, dataset: SharpeCoverageRequest.model_validate(
+        {**inputs, "save_experiment": False}
+    ),
+    # Seeded counts: the same seed gives the same draws, so any change is a real change.
+    tolerances=lambda inputs, summary: {
+        "*": Tolerance.exact("Seeded counts: exact for the same NumPy generator.")
+    },
+    headline=lambda s: f"{s['replications']} simulated series per interval",
+)
+
+
+@router.post("/backtest/walk-forward/coverage")
+async def backtest_walk_forward_coverage(
+    request: SharpeCoverageRequest, repo: Repository
+) -> SharpeCoverageResponse:
+    return await execute(BACKTEST_SHARPE_COVERAGE, request, repo, save=request.save_experiment)

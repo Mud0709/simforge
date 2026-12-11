@@ -57,7 +57,7 @@ clear purpose).
 | Exploration | ✅ summary statistics, histograms, category counts, scatter matrix, time plots (5.2) |
 | Statistics | Core: correlation with confidence intervals; OLS with robust standard errors, residual diagnostics (pandas for data handling, statsmodels where established implementations fit, checked against NIST certified values) |
 | Time series | Core: returns, rolling volatility, decomposition, autocorrelation, stationarity tests, forecasts with prediction intervals always compared with naive baselines |
-| Backtesting | Core: walk-forward engine that cannot look ahead, transaction costs, in- and out-of-sample splits, metrics with uncertainty |
+| Backtesting | ✅ an engine that cannot look ahead, transaction costs (6.1); walk-forward parameter choice, in- and out-of-sample splits, Sharpe intervals with a coverage simulation (6.2) |
 | Overfitting | Core: parameter heatmaps, out-of-sample degradation, number of configurations tried, random/permutation nulls · Ext: deflated Sharpe ratio |
 
 ### Shared studio capabilities (built once)
@@ -149,23 +149,31 @@ engine is validated.
 | 4.4 | **Long-run integrator comparison.** Euler, RK4, symplectic Euler and velocity Verlet on the 2.4 driver over many orbits, against the exact orbit; `/physics/orbits/integrators` | ✅ |
 | 4b | **Kinetic-theory gas** (4.5). Up to 200 elastic hard discs, one or two species, in an event-queue engine cross-checked with 4.2's: pressure from the wall impulses (Z beside the virial and Henderson references), temperature, the speed distribution tested against the exact finite-N law, equipartition; `/physics/gas` | ✅ |
 
-## Phase 5: Quant Research Lab, data, statistics and forecasting 🔜
+## Phase 5: Quant Research Lab, data, statistics and forecasting ✅
 Adds pandas for data handling. Cleaning recipes, exploration, correlation, OLS and diagnostics (NIST StRD references,
 confidence-interval coverage simulations), time series and forecasting against baselines.
-(phase plan: `docs/plans/ROADMAP_5_PHASE_PLAN.md`; 5.1 plan: `docs/plans/ROADMAP_5_1_PLAN.md`; 5.2 plan: `docs/plans/ROADMAP_5_2_PLAN.md`)
+(phase plan: `docs/plans/ROADMAP_5_PHASE_PLAN.md`; 5.1 plan: `docs/plans/ROADMAP_5_1_PLAN.md`; 5.2 plan: `docs/plans/ROADMAP_5_2_PLAN.md`; 5.3 plan: `docs/plans/ROADMAP_5_3_PLAN.md`; 5.4 plan: `docs/plans/ROADMAP_5_4_PLAN.md`; 5.5 plan: `docs/plans/ROADMAP_5_5_PLAN.md`; 5.6 plan: `docs/plans/ROADMAP_5_6_PLAN.md`)
 
 | Step | Outcome | Status |
 |---|---|---|
 | 5.1 | **Cleaning recipes and the shared data layer.** An ordered recipe of named steps applied to the original file every time, with a log of rows and cells each step changed and the cleaned table's profile; recipes stored only as a hash; `quant.data.clean`, a Clean section on `/quant/datasets` | ✅ |
 | 5.2 | **Exploration.** Scatter matrix and time plots of the cleaned table with gaps, lag-1 autocorrelation in a stated order, a stated drawing subset; NIST StRD univariate references; `quant.data.explore`, `/quant/explore` | ✅ |
-| 5.3 | **Correlation** with confidence intervals and a coverage simulation; `/quant/correlation` | 🔜 |
-| 5.4 | **OLS** by QR with robust standard errors and diagnostics, against NIST StRD; `/quant/regression` | ⏳ |
-| 5.5 | **Time-series analysis**: returns, rolling volatility, autocorrelation, decomposition, ADF and KPSS; `/quant/series` | ⏳ |
-| 5.6 | **Forecasting** against naive baselines, with prediction intervals and rolling-origin evaluation; `/quant/forecast` | ⏳ |
+| 5.3 | **Correlation.** Pearson and Spearman for every pair of up to 8 columns (pairwise rows), exact and approximate p-values, Fisher z intervals, a stated many-tests warning; a seeded coverage simulation beside the exact coverage (Hotelling's density) and a heavy-tailed counterexample; NIST StRD Norris; `quant.stats.correlation`, `quant.stats.correlation.coverage`, `/quant/correlation` | ✅ |
+| 5.4 | **OLS.** Least squares by pivoted QR with one refinement step on an exact residual (all 11 NIST StRD linear regression files), classical and HC0-HC3 standard errors, residual and Q-Q plots, Cook's distance, Breusch-Pagan, Jarque-Bera, Durbin-Watson; a seeded coverage simulation with equal and unequal spread; `quant.stats.ols`, `quant.stats.ols.coverage`, `/quant/regression` | ✅ |
+| 5.5 | **Time-series analysis.** One column in date order (gaps refused, never bridged); log, differences and returns without cancellation; trailing rolling SD with annualising; ACF and PACF with white-noise and Bartlett bands, Ljung-Box; ADF and KPSS side by side (from 50 values) with a joint reading; STL decomposition; seeded size and power tests; three seeded samples; `quant.series.analyse`, `/quant/series` | ✅ |
+| 5.6 | **Forecasting.** Mean, naive, seasonal naive and drift baselines and an AR(p) (own least squares by QR, AIC order) with 80 % and 95 % intervals, a log option (medians); rolling-origin evaluation with no look-ahead, MAE, RMSE and MASE against the naive benchmark; a seeded interval-coverage simulation with exact Student-t targets; `quant.series.forecast`, `quant.series.forecast.coverage`, `/quant/forecast` | ✅ |
 
-## Phase 6: Quant Research Lab, backtesting and overfitting ⏳
+## Phase 6: Quant Research Lab, backtesting and overfitting 🔜
 Walk-forward engine with a no-look-ahead guarantee test, costs, out-of-sample validation,
 overfitting dashboard.
+(phase plan: `docs/plans/ROADMAP_6_PHASE_PLAN.md`; 6.1 plan: `docs/plans/ROADMAP_6_1_PLAN.md`; 6.2 plan: `docs/plans/ROADMAP_6_2_PLAN.md`)
+
+| Step | Outcome | Status |
+|---|---|---|
+| 6.1 | **Backtest engine**: a fixed strategy menu on one price series, a one-bar execution delay, proportional costs, equity and drawdown, point metrics, break-even cost, a bit-exact truncation (no-look-ahead) test; `quant.backtest.run`, `/quant/backtest` | ✅ |
+| 6.2 | **Out-of-sample validation**: holdout and walk-forward parameter choice, Sharpe intervals (asymptotic and stationary bootstrap) with a coverage simulation; `quant.backtest.walk_forward` | ✅ |
+| 6.3 | **Overfitting dashboard**: in- and out-of-sample heatmaps, configurations tried, degradation, a permutation null of the best Sharpe; `quant.backtest.overfit`, `/quant/overfitting` | 🔜 |
+| 6.4 | **Deflated Sharpe ratio** (extension, if chosen) | ⏳ |
 
 ## Phase 7: Integration and visual polish ⏳
 Design system, named studies, report export, Docker deployment, accessibility audit.

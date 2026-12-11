@@ -79,6 +79,26 @@ simforge/
 │   │   ├── quant/data/              Shared data layer (5.1): recipe.py (steps), clean.py (apply,
 │   │   │                              log, CleanTable), table.py (load_table), model.py, schemas.py;
 │   │   │                              explore.py (r1, subset, gaps) + explore_model.py (5.2)
+│   │   ├── quant/stats/             Statistics (5.3-5.4): correlation.py (r, r_s, p, Fisher interval),
+│   │   │                              correlation_model.py, coverage.py + coverage_model.py
+│   │   │                              (seeded interval-coverage simulation); ols.py (QR fit,
+│   │   │                              refinement, classical and HC errors), diagnostics.py (Cook's,
+│   │   │                              BP, JB, DW, Q-Q), ols_model.py, ols_coverage.py +
+│   │   │                              ols_coverage_model.py; schemas.py
+│   │   ├── quant/series/            Time series (5.5): load.py (one column in date order, gaps
+│   │   │                              refused), transforms.py (returns, rolling SD),
+│   │   │                              autocorrelation.py (ACF, PACF, bands, Ljung-Box),
+│   │   │                              stationarity.py (ADF, KPSS by statsmodels), decompose.py
+│   │   │                              (STL), numerics.py, model.py, schemas.py; forecasting
+│   │   │                              (5.6): forecast.py (baselines, AR(p) by QR, ψ-weights),
+│   │   │                              evaluate.py (rolling origin, MASE), forecast_model.py,
+│   │   │                              forecast_coverage.py + forecast_coverage_model.py
+│   │   ├── quant/backtest/          Backtesting (6.1): engine.py (signals window by window,
+│   │   │                              one-bar delay, costs, equity, metrics, break-even),
+│   │   │                              model.py, schemas.py; 6.2: walk_forward.py (folds,
+│   │   │                              selection, joined path), uncertainty.py (Lo, Mertens,
+│   │   │                              stationary bootstrap), walk_forward_model.py,
+│   │   │                              sharpe_coverage.py + sharpe_coverage_model.py
 │   │   ├── persistence/             SQLite experiment log (stdlib sqlite3)
 │   │   ├── api/                     FastAPI routes (physics, oscillator, economy, quant, experiments; each
 │   │   │                              model's registry entry sits next to its route),
@@ -343,6 +363,73 @@ bounded by the caps, not the file: the largest measured is about 2.9 MB (10,000 
 8 full-precision columns). Saved runs store the chosen columns
 as **positions in the cleaned table**, never names; the rebuild loads the cleaned table to map
 positions back to names, so a replay needs the file and recipe as for 5.1.
+
+**Correlation (roadmap 5.3).** `quant/stats/` is the statistics package that 5.4 (OLS) joins.
+`quant.stats.correlation` loads the cleaned table as 5.2 does and stores columns as positions;
+the pure functions in `correlation.py` take float arrays and know nothing about tables. SciPy
+supplies only quantiles, CDFs and ranks; r itself is SimForge's own (scaled, corrected
+two-pass, `math.fsum`), checked against NIST StRD and exact fractions. The pair scatter on the
+page is a separate 5.2 explore call for two columns, so the correlation response holds numbers
+only (28 pairs at most). `quant.stats.correlation.coverage` is a separate seeded model with no
+dataset: its inputs are its settings, so a stored run replays without any file, and its cost is
+capped by a `WorkBudget` (20,000,000 units; the worst request takes about 4.4 s).
+
+**Regression (roadmap 5.4).** `quant.stats.ols` follows the same shape: the model loads the
+cleaned table, keeps the rows complete in the response and every predictor, and stores the
+response, predictors and optional date column as positions. `ols.py` is pure and never forms
+XᵀX: power-of-two column scaling, pivoted QR from SciPy, and one refinement step on a residual
+computed exactly (Dekker products, `math.fsum`), checked against all 11 NIST StRD linear
+regression files and exact fractions. `diagnostics.py` reuses `fit()` for the Breusch-Pagan
+auxiliary regression. In 5.4 statsmodels was a development dependency only, used by tests as
+an independent implementation; from 5.5 it is a runtime dependency (below). The plots carry at most 5,000 points
+(every k-th by fitted value, stated). `quant.stats.ols.coverage` is a separate seeded model like
+5.3's (one log-normal design per seed, `WorkBudget` 20,000,000; the worst request takes about
+0.7 s).
+
+**Time series (roadmap 5.5).** `quant.series.analyse` loads the cleaned table and reads one
+column through `quant/series/load.py`, the shared series loader 5.6 reuses: date order by a stable
+sort (`quant/data/order.py`, shared with exploration and regression), and a refusal, never a
+bridge, for a missing value, a missing date or a repeated date. The pure core (transforms,
+rolling SD, ACF, PACF, Ljung-Box) is SimForge's own code; ADF, KPSS and STL call statsmodels,
+now a runtime dependency (decided 2026-12-10), always on a power-of-two-scaled copy. statsmodels
+reports problems through Python's global warnings filter while requests run in a thread pool,
+so each call records warnings under one lock (`stationarity.py` states the accepted overlap). The
+stored inputs are the column positions and the settings as sent (nulls stay null, so a replay
+re-derives the defaults); the stored summary holds counts, flags and the statsmodels version,
+so a replay under a different statsmodels shows a mismatch. The version is not put in the run
+metadata's environment, which would change every model's stored environment.
+
+**Forecasting (roadmap 5.6).** `quant.series.forecast` reuses the 5.5 loader and adds no
+dependency: the four baselines and the AR(p) are SimForge's own code (`forecast.py`), the AR fitted
+through one unpivoted QR whose R also gives every lower order's RSS, so the AIC search costs one
+factorisation. `evaluate.py` holds the rolling origin; the training slice `y[:t].copy()` is made in
+one place, the no-look-ahead guarantee a perturbation test checks. Every bound that depends on T is
+refused before any fit, and the work (Σ n_eff·(columns + 4) over all fits, an upper bound from T and
+the settings alone) is charged to a `WorkBudget` of 150,000,000 before running. Stored inputs are
+the column positions and the settings as sent; the summary holds counts and the resolved settings.
+`quant.series.forecast.coverage` is a separate seeded model like 5.3's and 5.4's.
+
+**Backtesting (roadmap 6.1).** `quant.backtest.run` reuses the 5.5 loader and adds no dependency.
+`quant/backtest/engine.py` is pure NumPy: a fixed menu of rules as functions of the prices up to
+each close, a one-bar delay (wₜ = sₜ₋₁), costs charged from equity at the trade, and point
+metrics. The no-look-ahead guarantee is structural (each window statistic is reduced on its own,
+on prices rescaled by an exact power of two, so a prefix gives bit-identical signals) and tested
+(truncation at every t; a deliberately leaky rule fails), and every run repeats the truncation at
+5 cuts. Buy-and-hold over the same span is always computed beside the rule. Stored inputs follow
+5.5-5.6 (positions, hashes, the settings as sent, with the strategy as a tagged object); the
+summary holds counts, labels and four metrics compared within 10⁻⁹ on replay.
+
+**Out-of-sample validation (roadmap 6.2).** `quant.backtest.walk_forward` reuses the 6.1 loader
+and engine and adds no dependency. The engine gained a window-statistic cache shared across the
+settings of one grid (keyed by window and statistic, private to one price series) and uncut
+per-period returns for ranking. `walk_forward.py` builds the folds, ranks the settings on train
+periods only, and joins the winners' positions into one path evaluated by the 6.1 engine;
+`uncertainty.py` holds the Sharpe standard errors and the stationary bootstrap. Every run cuts
+the series at three train ends and recomputes the choice (`selection_no_future`). Three work
+limits (signals, ranking, bootstrap) are charged before any work. Stored inputs are the column
+positions and the settings as sent (grid, split, block, seed); the summary adds the chosen
+setting per fold, compared exactly on replay. `quant.backtest.walk_forward.coverage` is a seeded
+model like 5.3's, with each row's large-n limit stated.
 
 ### 14. Request bodies are capped before they are read
 `api/body_limit.py` refuses any request body larger than `MAX_REQUEST_BYTES` with 413: at once
@@ -993,6 +1080,16 @@ registry, the experiment log, replay and the 1.6 wiring.
 | POST | `/api/v1/quant/datasets/profile` | Profile an uploaded CSV (base64) or a bundled sample |
 | POST | `/api/v1/quant/data/clean` | Apply a cleaning recipe to an upload or a sample: a log of every step and the cleaned table's profile (roadmap 5.1) |
 | POST | `/api/v1/quant/data/explore` | Explore up to 8 numeric columns of the cleaned table: summaries, lag-1 autocorrelation, a stated scatter subset, time plots with gaps (roadmap 5.2) |
+| POST | `/api/v1/quant/stats/correlation` | Pearson and Spearman correlation for every pair of 2-8 numeric columns of the cleaned table, with p-values and intervals (roadmap 5.3) |
+| POST | `/api/v1/quant/stats/correlation/coverage` | Seeded simulation of how often the correlation intervals contain the true value, beside the exact coverage (roadmap 5.3) |
+| POST | `/api/v1/quant/stats/ols` | Least squares of one numeric column on 1-10 others of the cleaned table, with classical and HC0-HC3 standard errors and diagnostics (roadmap 5.4) |
+| POST | `/api/v1/quant/stats/ols/coverage` | Seeded simulation of how often the classical and HC slope intervals contain the true slope, with equal or unequal error spread (roadmap 5.4) |
+| POST | `/api/v1/quant/series/analyse` | One column of the cleaned table in date order: a transform, rolling SD, ACF and PACF with bands, Ljung-Box, ADF and KPSS, and STL with a period (roadmap 5.5) |
+| POST | `/api/v1/quant/series/forecast` | Forecasts from the mean, naive, seasonal naive and drift baselines and an AR(p) with 80 % and 95 % intervals, scored by rolling origin against the naive benchmark (roadmap 5.6) |
+| POST | `/api/v1/quant/series/forecast/coverage` | Seeded coverage of forecast intervals on random walks and AR(1) series, with exact targets where known (roadmap 5.6) |
+| POST | `/api/v1/quant/backtest/run` | One rule from a fixed menu on one price series, with a one-bar delay and proportional costs, beside buy-and-hold over the same span (roadmap 6.1) |
+| POST | `/api/v1/quant/backtest/walk-forward` | A grid of one rule's settings chosen in-sample (holdout or walk-forward) and judged out-of-sample, with Lo, Mertens and stationary-bootstrap intervals for the Sharpe ratio (roadmap 6.2) |
+| POST | `/api/v1/quant/backtest/walk-forward/coverage` | Seeded simulation: how often each Sharpe-ratio interval contains the true value (roadmap 6.2) |
 | GET | `/api/v1/experiments`, `/api/v1/experiments/{run_id}` | Experiment log |
 | GET | `/api/v1/experiments?lab=&limit=&offset=` | The log, newest first, with each model's one-line headline |
 | PATCH | `/api/v1/experiments/{run_id}` | Set a run's name and note (nothing else can change) |

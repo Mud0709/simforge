@@ -77,6 +77,69 @@ SAMPLES: dict[SampleId, tuple[str, SampleInfo]] = {
             "and ambiguous columns, and 'NA' used for Namibia.",
         ),
     ),
+    "unequal_spread": (
+        "unequal_spread.csv",
+        SampleInfo(
+            id="unequal_spread",
+            title="Line with unequal spread (synthetic)",
+            description="200 generated rows from y = 1 + 2x + e, x log-normal(0, 1), e normal "
+            "with standard deviation 0.5x: the scatter grows with x. Made by "
+            "scripts/make_unequal_spread.py with a fixed seed.",
+        ),
+    ),
+    "random_walk_prices": (
+        "random_walk_prices.csv",
+        SampleInfo(
+            id="random_walk_prices",
+            title="Random-walk prices (synthetic)",
+            description="500 generated daily prices from 100 whose log returns are independent "
+            "normal with mean 0.0003 and standard deviation 0.01: the prices have a unit root, "
+            "the returns are white noise. Made by scripts/make_series_samples.py.",
+        ),
+    ),
+    "ar1_series": (
+        "ar1_series.csv",
+        SampleInfo(
+            id="ar1_series",
+            title="AR(1) series (synthetic)",
+            description="300 generated daily values of x_t = 0.7 x_(t-1) + e_t with e_t "
+            "standard normal (after 100 burn-in values): stationary, with ACF 0.7^k. Made by "
+            "scripts/make_series_samples.py.",
+        ),
+    ),
+    "monthly_season": (
+        "monthly_season.csv",
+        SampleInfo(
+            id="monthly_season",
+            title="Monthly series with a season (synthetic)",
+            description="144 generated months of 50 + 0.2t + 6 sin(2 pi m/12) + noise "
+            "(standard normal), t = 0..143 and m = t mod 12 (January 0): a trend plus a "
+            "12-month pattern. Made by scripts/make_series_samples.py.",
+        ),
+    ),
+    "momentum_prices": (
+        "momentum_prices.csv",
+        SampleInfo(
+            id="momentum_prices",
+            title="Prices with momentum (synthetic)",
+            description="1,000 generated business-day prices from 100 whose log returns are a "
+            "hidden trend m_t = 0.98 m_(t-1) + h_t (standard deviation 0.003) plus normal noise "
+            "(mean 0.0002, standard deviation 0.01): trends last weeks, a planted momentum edge "
+            "for backtests, far stronger than real markets. Made by "
+            "scripts/make_series_samples.py.",
+        ),
+    ),
+    "mean_reverting_prices": (
+        "mean_reverting_prices.csv",
+        SampleInfo(
+            id="mean_reverting_prices",
+            title="Mean-reverting prices (synthetic)",
+            description="1,000 generated business-day prices whose log, ln P - ln 100, follows "
+            "x_t = 0.97 x_(t-1) + e_t with e_t normal (standard deviation 0.01): prices drift "
+            "back towards 100, a planted mean-reversion edge for backtests. Made by "
+            "scripts/make_series_samples.py.",
+        ),
+    ),
 }
 
 ASSUMPTIONS: list[Assumption] = [

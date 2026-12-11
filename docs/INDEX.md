@@ -16,58 +16,58 @@ is in `CLAUDE.md`).
 - 323-333: 6. Pausing and resuming
 - 334-343: 7. Reply at the end of a tick
 
-## `ARCHITECTURE.md` (1022 lines)
+## `ARCHITECTURE.md` (1119 lines)
 - 7-19: System overview
-- 20-127: Repository layout
-- 128-939: Key decisions
-  - 130-135: 1. Modular monolith, not microservices
-  - 136-145: 2. The scientific core is pure and framework-free
-  - 146-165: 3. Validation at the boundary, with stated units
-  - 166-171: 4. One source of truth for the API contract
-  - 172-199: 5. The experiment log stores inputs, not outputs (plus a fingerprint of the outputs)
-  - 200-203: 6. The browser talks only to Next.js
-  - 204-211: 7. Charts: Plotly, loaded lazily
-  - 212-219: 8. Tooling
-  - 220-226: 9. Generic numerics live apart from any model
-  - 227-244: 10. One experiment-log path for every model, and a model registry
-  - 245-274: 11. One scientific workspace for every lab
-  - 275-291: 12. Per-run validation is data, not decoration
-  - 292-346: 13. Imported datasets live for one request; their identity is a hash
-  - 347-356: 14. Request bodies are capped before they are read
-  - 357-366: 15. Replay compares answers, not just questions
-  - 367-382: 16. The experiment log is generic (roadmap 1.5)
-  - 383-449: 17. Comparison and export (roadmap 1.6)
-  - 450-480: 18. Quadratic drag is a new model, not an option (roadmap 2.1)
-  - 481-515: 19. The quadratic-drag angle sweep is a new model built from 2.1 runs (roadmap 2.2)
-  - 516-535: 20. The oscillator is a pure exact solution plus a checked numerical solve (roadmap 2.3)
-  - 536-557: 21. The methods workbench is a model-free driver, with studies per model (roadmap 2.4)
-  - 558-585: 22. A resonance sweep is a new model built from 2.3 runs, on a shared sweep driver (roadmap 2.5)
-  - 586-612: 23. The animation plays back computed samples; the player is shared inside the Physics lab (roadmap 2.6)
-  - 613-640: 24. Shocks and equations are data in the response; deviations have their own recurrence (roadmap 3.1)
-  - 641-671: 25. AD-AS is a gap-form model with two contracting recurrences, and the shock editor is shared (roadmap 3.2)
-  - 672-706: 26. The NK model is in deviation form, refuses unstable sets exactly and has a second-order gap recurrence (roadmap 3.3)
-  - 707-733: 27. Impulse responses are a study model on the NK engine, with the shock library served as data (roadmap 3.4)
-  - 734-751: 28. Schools of thought are fixed, named parameter sets run through the 3.4 study (roadmap 3.5)
-  - 752-770: 29. Monte Carlo is a model of its own on the NK engine, with the seed as an input (roadmap 3.6)
-  - 771-785: 30. Sensitivity is a study model over the 3.4 study, on the shared sweep driver (roadmap 3.7)
-  - 786-805: 31. Collisions are event-driven, and their samples are exact (roadmap 4.1)
-  - 806-835: 32. Discs in a box: 2-D events, no position correction, a stable root (roadmap 4.2)
-  - 836-859: 33. Two-body orbits: exact from Kepler's equation, a safeguarded solver, replay within tolerance (roadmap 4.3)
-  - 860-877: 35. Long-run integrator comparison: a relative-motion study on the 2.4 driver, errors against the 4.3 exact orbit (roadmap 4.4)
-  - 878-907: 36. A kinetic-theory gas: an event-queue engine beside 4.2's, statistics with stated error rates (roadmap 4.5)
-  - 908-939: 34. IB Foundations live in their own area, on the same studio core (Track A)
-- 940-1002: API endpoints
-- 1003-1018: Adding a new model (the intended pattern)
-- 1019-1022: Deliberately not included (yet)
+- 20-147: Repository layout
+- 148-1026: Key decisions
+  - 150-155: 1. Modular monolith, not microservices
+  - 156-165: 2. The scientific core is pure and framework-free
+  - 166-185: 3. Validation at the boundary, with stated units
+  - 186-191: 4. One source of truth for the API contract
+  - 192-219: 5. The experiment log stores inputs, not outputs (plus a fingerprint of the outputs)
+  - 220-223: 6. The browser talks only to Next.js
+  - 224-231: 7. Charts: Plotly, loaded lazily
+  - 232-239: 8. Tooling
+  - 240-246: 9. Generic numerics live apart from any model
+  - 247-264: 10. One experiment-log path for every model, and a model registry
+  - 265-294: 11. One scientific workspace for every lab
+  - 295-311: 12. Per-run validation is data, not decoration
+  - 312-433: 13. Imported datasets live for one request; their identity is a hash
+  - 434-443: 14. Request bodies are capped before they are read
+  - 444-453: 15. Replay compares answers, not just questions
+  - 454-469: 16. The experiment log is generic (roadmap 1.5)
+  - 470-536: 17. Comparison and export (roadmap 1.6)
+  - 537-567: 18. Quadratic drag is a new model, not an option (roadmap 2.1)
+  - 568-602: 19. The quadratic-drag angle sweep is a new model built from 2.1 runs (roadmap 2.2)
+  - 603-622: 20. The oscillator is a pure exact solution plus a checked numerical solve (roadmap 2.3)
+  - 623-644: 21. The methods workbench is a model-free driver, with studies per model (roadmap 2.4)
+  - 645-672: 22. A resonance sweep is a new model built from 2.3 runs, on a shared sweep driver (roadmap 2.5)
+  - 673-699: 23. The animation plays back computed samples; the player is shared inside the Physics lab (roadmap 2.6)
+  - 700-727: 24. Shocks and equations are data in the response; deviations have their own recurrence (roadmap 3.1)
+  - 728-758: 25. AD-AS is a gap-form model with two contracting recurrences, and the shock editor is shared (roadmap 3.2)
+  - 759-793: 26. The NK model is in deviation form, refuses unstable sets exactly and has a second-order gap recurrence (roadmap 3.3)
+  - 794-820: 27. Impulse responses are a study model on the NK engine, with the shock library served as data (roadmap 3.4)
+  - 821-838: 28. Schools of thought are fixed, named parameter sets run through the 3.4 study (roadmap 3.5)
+  - 839-857: 29. Monte Carlo is a model of its own on the NK engine, with the seed as an input (roadmap 3.6)
+  - 858-872: 30. Sensitivity is a study model over the 3.4 study, on the shared sweep driver (roadmap 3.7)
+  - 873-892: 31. Collisions are event-driven, and their samples are exact (roadmap 4.1)
+  - 893-922: 32. Discs in a box: 2-D events, no position correction, a stable root (roadmap 4.2)
+  - 923-946: 33. Two-body orbits: exact from Kepler's equation, a safeguarded solver, replay within tolerance (roadmap 4.3)
+  - 947-964: 35. Long-run integrator comparison: a relative-motion study on the 2.4 driver, errors against the 4.3 exact orbit (roadmap 4.4)
+  - 965-994: 36. A kinetic-theory gas: an event-queue engine beside 4.2's, statistics with stated error rates (roadmap 4.5)
+  - 995-1026: 34. IB Foundations live in their own area, on the same studio core (Track A)
+- 1027-1099: API endpoints
+- 1100-1115: Adding a new model (the intended pattern)
+- 1116-1119: Deliberately not included (yet)
 
-## `README.md` (353 lines)
-- 16-296: What works today
-- 297-316: Quick start (macOS or Linux)
-- 317-332: Checks
-- 333-345: Project layout
-- 346-353: Engineering standards
+## `README.md` (399 lines)
+- 16-342: What works today
+- 343-362: Quick start (macOS or Linux)
+- 363-378: Checks
+- 379-391: Project layout
+- 392-399: Engineering standards
 
-## `ROADMAP.md` (210 lines)
+## `ROADMAP.md` (218 lines)
 - 25-75: Capability map: what each lab will eventually contain
   - 30-41: Physics Lab
   - 42-52: Economy Lab
@@ -78,12 +78,12 @@ is in `CLAUDE.md`).
 - 93-113: Phase 2: Physics Lab, mechanics and numerical methods ✅
 - 114-137: Phase 3: Economy Lab, macro policy studio ✅
 - 138-151: Phase 4: Physics Lab, collisions and orbits ✅
-- 152-165: Phase 5: Quant Research Lab, data, statistics and forecasting 🔜
-- 166-169: Phase 6: Quant Research Lab, backtesting and overfitting ⏳
-- 170-175: Phase 7: Integration and visual polish ⏳
-- 176-210: Track A: IB Foundations (ADDITIVE) ⏳
+- 152-165: Phase 5: Quant Research Lab, data, statistics and forecasting ✅
+- 166-177: Phase 6: Quant Research Lab, backtesting and overfitting 🔜
+- 178-183: Phase 7: Integration and visual polish ⏳
+- 184-218: Track A: IB Foundations (ADDITIVE) ⏳
 
-## `SCIENTIFIC_VALIDATION.md` (3887 lines)
+## `SCIENTIFIC_VALIDATION.md` (4377 lines)
 - 6-29: Principles
 - 30-198: `physics.projectile` v1.1.0: projectile motion with linear drag
   - 35-46: Model
@@ -300,20 +300,63 @@ is in `CLAUDE.md`).
   - 3569-3597: What is tested (`backend/tests/quant/data/test_explore.py`, `tests/api/test_quant_explore_api.py`)
   - 3598-3601: Per-run checks
   - 3602-3609: Measured cost (2026-12-10, cloud CPU)
-- 3610-3668: `quant.foundations.descriptive` v1.0.0: describing data the IB way (IB Foundations Q1)
-  - 3617-3638: What it computes, and how each number is obtained
-  - 3639-3660: Proved, tested
-  - 3661-3668: Limitations
-- 3669-3762: Reproducibility and replay (run record v2, roadmap 1.4)
-  - 3698-3742: Declared tolerances (used only when the digests are unavailable or differ)
-  - 3743-3754: Tests
-  - 3755-3762: Known limitations
-- 3763-3887: Comparison and export (roadmap 1.6)
-  - 3772-3806: Recomputed series: the digest says whether they are exact
-  - 3807-3835: CSV: what is written is the number that was computed
-  - 3836-3843: JSON export
-  - 3844-3877: The comparison: differences, not verdicts
-  - 3878-3887: Limitations
+- 3610-3652: `quant.stats.correlation` v1.0.0: correlation with p-values and intervals (roadmap 5.3)
+  - 3612-3626: What it computes, and what it does not
+  - 3627-3643: What is tested (`backend/tests/quant/stats/test_correlation.py`, `tests/api/test_quant_correlation_api.py`)
+  - 3644-3648: Per-run checks
+  - 3649-3652: Measured cost (2026-12-10, cloud CPU)
+- 3653-3690: `quant.stats.correlation.coverage` v1.0.0: interval coverage by simulation (roadmap 5.3)
+  - 3655-3665: What it computes, and what it does not
+  - 3666-3681: What is tested (`backend/tests/quant/stats/test_coverage.py`, `tests/api/test_quant_correlation_api.py`)
+  - 3682-3686: Per-run checks
+  - 3687-3690: Measured cost (2026-12-10, cloud CPU)
+- 3691-3766: `quant.stats.ols` v1.0.0: linear regression with classical and robust errors (roadmap 5.4)
+  - 3693-3721: What it computes, and what it does not
+  - 3722-3757: What is tested (`backend/tests/quant/stats/test_ols.py`, `test_ols_diagnostics.py`, `test_ols_model.py`, `tests/api/test_quant_ols_api.py`)
+  - 3758-3762: Per-run checks
+  - 3763-3766: Measured cost (2026-12-10, cloud CPU)
+- 3767-3800: `quant.stats.ols.coverage` v1.0.0: coverage of regression intervals by simulation (roadmap 5.4)
+  - 3769-3777: What it computes, and what it does not
+  - 3778-3790: What is tested (`backend/tests/quant/stats/test_ols_coverage.py`, `tests/api/test_quant_ols_api.py`)
+  - 3791-3796: Per-run checks
+  - 3797-3800: Measured cost (2026-12-10, cloud CPU)
+- 3801-3877: `quant.series.analyse` v1.0.0: time-series analysis (roadmap 5.5)
+  - 3803-3831: What it computes, and what it does not
+  - 3832-3867: What is tested (`backend/tests/quant/series/`, `tests/api/test_quant_series_api.py`)
+  - 3868-3873: Per-run checks
+  - 3874-3877: Measured cost (2026-12-10, cloud CPU)
+- 3878-3964: `quant.series.forecast` v1.0.0: forecasting against baselines (roadmap 5.6)
+  - 3880-3912: What it computes, and what it does not
+  - 3913-3938: Coverage simulation: `quant.series.forecast.coverage` v1.0.0
+  - 3939-3952: What is tested (`backend/tests/quant/series/test_forecast*.py`, `test_evaluate.py`, `tests/api/test_quant_forecast_api.py`)
+  - 3953-3958: Per-run checks
+  - 3959-3964: Measured cost (2026-12-11, cloud CPU)
+- 3965-4015: `quant.backtest.run` v1.0.0: the backtest engine (roadmap 6.1)
+  - 3967-3990: What it computes, and what it does not
+  - 3991-4003: What is tested (`backend/tests/quant/backtest/test_engine.py`, `tests/api/test_quant_backtest_api.py`, `tests/api/test_backtest_limits.py`, `tests/quant/test_samples.py`)
+  - 4004-4008: Per-run checks
+  - 4009-4015: Measured cost (2026-12-11, cloud CPU)
+- 4016-4071: `quant.backtest.walk_forward` v1.0.0: out-of-sample validation and Sharpe intervals (roadmap 6.2)
+  - 4018-4041: What it computes, and what it does not
+  - 4042-4052: What is tested (`tests/quant/backtest/test_uncertainty.py`, `test_walk_forward.py`, `tests/api/test_quant_backtest_wf_api.py`, `tests/api/test_backtest_limits.py`)
+  - 4053-4058: Per-run checks
+  - 4059-4066: Measured cost (2026-12-11, cloud CPU)
+  - 4067-4071: Observed, not derived
+- 4072-4099: `quant.backtest.walk_forward.coverage` v1.0.0: coverage of Sharpe-ratio intervals (roadmap 6.2)
+- 4100-4158: `quant.foundations.descriptive` v1.0.0: describing data the IB way (IB Foundations Q1)
+  - 4107-4128: What it computes, and how each number is obtained
+  - 4129-4150: Proved, tested
+  - 4151-4158: Limitations
+- 4159-4252: Reproducibility and replay (run record v2, roadmap 1.4)
+  - 4188-4232: Declared tolerances (used only when the digests are unavailable or differ)
+  - 4233-4244: Tests
+  - 4245-4252: Known limitations
+- 4253-4377: Comparison and export (roadmap 1.6)
+  - 4262-4296: Recomputed series: the digest says whether they are exact
+  - 4297-4325: CSV: what is written is the number that was computed
+  - 4326-4333: JSON export
+  - 4334-4367: The comparison: differences, not verdicts
+  - 4368-4377: Limitations
 
 ## `docs/ECONOMY_LEARNING_GUIDE.md` (2149 lines)
 - 17-56: How to use this guide
@@ -879,62 +922,117 @@ is in `CLAUDE.md`).
 - 456-464: Roadmap 1.1: Economy Lab, Solow growth model
 - 465-471: Phase 0: Physics foundation, integrator study and angle sweep
 
-## `docs/QUANT_LEARNING_GUIDE.md` (945 lines)
-- 18-44: How to use this guide
-  - 29-44: Contents
-- 45-70: Part 0 — What the Quant Lab does now, and where it is going
-- 71-103: Part 1 — The journey of a file
-- 104-188: Part 2 — Parsing: from bytes to a table of text
-  - 106-117: 2.1 Bytes are not text **[IB CS-ish]**
-  - 118-141: 2.2 What CSV actually is
-  - 142-188: 2.3 Never repair silently
-- 189-263: Part 3 — Type inference: what is each value?
-  - 191-229: 3.1 Cells first
-  - 230-241: 3.2 The ambiguous cases, and the decision for each
-  - 242-249: 3.3 Columns
-  - 250-263: 3.4 Overrides never change the data
-- 264-314: Part 4 — Missing values and duplicates
-  - 266-281: 4.1 How "missing" is represented
-  - 282-314: 4.2 Duplicates: exact, counted, not removed
-- 315-437: Part 5 — The statistics, and two numerical traps
-  - 317-348: 5.1 The definitions **[IB Maths]**
-  - 349-388: 5.2 Trap 1: overflow **[Beyond IB]**
-  - 389-421: 5.3 Trap 2: answers that do not fit
-  - 422-437: 5.4 How we know the numbers are right
-- 438-606: Part 6 — Validation, security and privacy decisions
-  - 440-451: 6.1 Uploaded files are untrusted input
-  - 452-510: 6.2 Two size limits, and why base64 makes them different
-  - 511-574: 6.3 Identity: what a hash proves, and what it does not **[IB CS-ish]**
-  - 575-588: 6.4 Privacy: keep as little as possible
-  - 589-606: 6.5 Exporting and comparing a profile (roadmap 1.6)
-- 607-635: Part 7 — What was reused, and what was not
-- 636-663: Part 8 — Exercises
-- 664-756: Part 9 — IB Foundations Q1: describing data the IB way
-  - 671-676: 9.1 What you put in, what you get **[IB Maths]**
-  - 677-701: 9.2 The IB's quartiles: medians of halves
-  - 702-709: 9.3 σ divides by n, s by n − 1
-  - 710-715: 9.4 Outliers and box plots
-  - 716-726: 9.5 Transformations: y = a x + b
-  - 727-736: 9.6 Exact arithmetic, and why 0.1 means one tenth **[Beyond IB]**
-  - 737-748: 9.7 How we know it is right
-  - 749-756: 9.8 Exercises (no solutions on purpose)
-- 757-837: Part 10 — Cleaning recipes (roadmap 5.1)
-  - 759-773: 10.1 Why a recipe, not an edit
-  - 774-786: 10.2 The eleven steps
-  - 787-804: 10.3 Filling is not measuring
-  - 805-810: 10.4 Sorting fairly
-  - 811-817: 10.5 Privacy: a recipe is part of the data
-  - 818-829: 10.6 How we know it works
-  - 830-837: Exercises (no solutions)
-- 838-922: Part 11 — Exploring the cleaned table (roadmap 5.2)
-  - 840-847: 11.1 Look before you model
-  - 848-859: 11.2 Drawing a subset, honestly
-  - 860-884: 11.3 Lag-1 autocorrelation: does each value resemble the next?
-  - 885-892: 11.4 Gaps in time
-  - 893-900: 11.5 Why "centring" needs care
-  - 901-913: 11.6 How we know it works
-  - 914-922: Exercises (no solutions)
-- 923-945: Changelog
+## `docs/QUANT_LEARNING_GUIDE.md` (2063 lines)
+- 18-51: How to use this guide
+  - 29-51: Contents
+- 52-77: Part 0 — What the Quant Lab does now, and where it is going
+- 78-110: Part 1 — The journey of a file
+- 111-195: Part 2 — Parsing: from bytes to a table of text
+  - 113-124: 2.1 Bytes are not text **[IB CS-ish]**
+  - 125-148: 2.2 What CSV actually is
+  - 149-195: 2.3 Never repair silently
+- 196-270: Part 3 — Type inference: what is each value?
+  - 198-236: 3.1 Cells first
+  - 237-248: 3.2 The ambiguous cases, and the decision for each
+  - 249-256: 3.3 Columns
+  - 257-270: 3.4 Overrides never change the data
+- 271-321: Part 4 — Missing values and duplicates
+  - 273-288: 4.1 How "missing" is represented
+  - 289-321: 4.2 Duplicates: exact, counted, not removed
+- 322-444: Part 5 — The statistics, and two numerical traps
+  - 324-355: 5.1 The definitions **[IB Maths]**
+  - 356-395: 5.2 Trap 1: overflow **[Beyond IB]**
+  - 396-428: 5.3 Trap 2: answers that do not fit
+  - 429-444: 5.4 How we know the numbers are right
+- 445-613: Part 6 — Validation, security and privacy decisions
+  - 447-458: 6.1 Uploaded files are untrusted input
+  - 459-517: 6.2 Two size limits, and why base64 makes them different
+  - 518-581: 6.3 Identity: what a hash proves, and what it does not **[IB CS-ish]**
+  - 582-595: 6.4 Privacy: keep as little as possible
+  - 596-613: 6.5 Exporting and comparing a profile (roadmap 1.6)
+- 614-642: Part 7 — What was reused, and what was not
+- 643-670: Part 8 — Exercises
+- 671-763: Part 9 — IB Foundations Q1: describing data the IB way
+  - 678-683: 9.1 What you put in, what you get **[IB Maths]**
+  - 684-708: 9.2 The IB's quartiles: medians of halves
+  - 709-716: 9.3 σ divides by n, s by n − 1
+  - 717-722: 9.4 Outliers and box plots
+  - 723-733: 9.5 Transformations: y = a x + b
+  - 734-743: 9.6 Exact arithmetic, and why 0.1 means one tenth **[Beyond IB]**
+  - 744-755: 9.7 How we know it is right
+  - 756-763: 9.8 Exercises (no solutions on purpose)
+- 764-844: Part 10 — Cleaning recipes (roadmap 5.1)
+  - 766-780: 10.1 Why a recipe, not an edit
+  - 781-793: 10.2 The eleven steps
+  - 794-811: 10.3 Filling is not measuring
+  - 812-817: 10.4 Sorting fairly
+  - 818-824: 10.5 Privacy: a recipe is part of the data
+  - 825-836: 10.6 How we know it works
+  - 837-844: Exercises (no solutions)
+- 845-929: Part 11 — Exploring the cleaned table (roadmap 5.2)
+  - 847-854: 11.1 Look before you model
+  - 855-866: 11.2 Drawing a subset, honestly
+  - 867-891: 11.3 Lag-1 autocorrelation: does each value resemble the next?
+  - 892-899: 11.4 Gaps in time
+  - 900-907: 11.5 Why "centring" needs care
+  - 908-920: 11.6 How we know it works
+  - 921-929: Exercises (no solutions)
+- 930-1080: Part 12 — Correlation, and how far to trust its interval (roadmap 5.3)
+  - 932-961: 12.1 What r measures, and what it does not
+  - 962-968: 12.2 Missing values: pairwise, with n per pair
+  - 969-995: 12.3 The p-value: "how surprising, if there were no correlation?"
+  - 996-1024: 12.4 The interval: Fisher's z trick
+  - 1025-1056: 12.5 What "95 %" means: a simulation that counts
+  - 1057-1070: 12.6 How we know it works
+  - 1071-1080: Exercises (no solutions)
+- 1081-1311: Part 13 — Regression with honest standard errors (roadmap 5.4)
+  - 1083-1110: 13.1 The idea: the line that misses least
+  - 1111-1125: 13.2 How much of the variation is fitted: R², and what it is not
+  - 1126-1154: 13.3 Standard errors, t, p and intervals (classical)
+  - 1155-1188: 13.4 When the spread is not constant: robust (HC) standard errors
+  - 1189-1209: 13.5 Which interval keeps its promise? A simulation
+  - 1210-1238: 13.6 Diagnostics: is the straight line reasonable?
+  - 1239-1276: 13.7 Getting the digits right
+  - 1277-1286: 13.8 What regression cannot tell you
+  - 1287-1300: 13.9 How we know it works
+  - 1301-1311: Exercises (no solutions)
+- 1312-1505: Part 14 — Time series: memory, stationarity and seasons (roadmap 5.5)
+  - 1314-1331: 14.1 Order is information
+  - 1332-1357: 14.2 Transforms: levels, changes and returns
+  - 1358-1372: 14.3 Rolling volatility
+  - 1373-1416: 14.4 Autocorrelation: how much does each value remember?
+  - 1417-1459: 14.5 Stationarity: does it settle or wander?
+  - 1460-1473: 14.6 Seasons: STL decomposition
+  - 1474-1481: 14.7 Scaling and libraries
+  - 1482-1494: 14.8 How we know it works
+  - 1495-1505: Exercises (no solutions)
+- 1506-1708: Part 15 — Forecasting, and scoring forecasts honestly (roadmap 5.6)
+  - 1508-1538: 15.1 The simplest honest guesses
+  - 1539-1581: 15.2 Why intervals widen
+  - 1582-1615: 15.3 Training data and test data
+  - 1616-1650: 15.4 MASE: better than naive?
+  - 1651-1662: 15.5 Logs: the median, not the mean
+  - 1663-1684: 15.6 Plug-in intervals are too narrow
+  - 1685-1696: 15.7 How we know it works
+  - 1697-1708: Exercises (no solutions)
+- 1709-1877: Part 16 — Backtesting a trading rule honestly (roadmap 6.1)
+  - 1711-1735: 16.1 A backtest replays decisions in time order
+  - 1736-1777: 16.2 When the trade happens
+  - 1778-1810: 16.3 Costs, turnover and the break-even cost
+  - 1811-1832: 16.4 Reading the metrics
+  - 1833-1847: 16.5 Numerical care **[Beyond IB]**
+  - 1848-1854: 16.6 What one backtest cannot tell you
+  - 1855-1865: 16.7 How we know it works
+  - 1866-1877: Exercises (no solutions)
+- 1878-2017: Part 17 — Out-of-sample testing, and how sure a Sharpe ratio is (roadmap 6.2)
+  - 1880-1894: 17.1 A backtest that chose its own settings grades its own exam
+  - 1895-1933: 17.2 Holdout and walk-forward
+  - 1934-1954: 17.3 A Sharpe ratio has a standard error
+  - 1955-1967: 17.4 The stationary bootstrap: resampling without losing the order
+  - 1968-1992: 17.5 Does "95 %" keep its promise? A simulation
+  - 1993-2004: 17.6 How we know it works
+  - 2005-2017: Exercises (no solutions)
+- 2018-2063: Changelog
 
 ## `docs/plans/ROADMAP_2_1_PLAN.md` (368 lines)
 - 20-34: What 2.1 builds
@@ -1124,6 +1222,47 @@ is in `CLAUDE.md`).
 - 264-266: Not done
 - 267-278: Forks for the author (recommended option taken)
 - 279-289: Review record
+
+## `docs/plans/ROADMAP_5_4_PLAN.md` (285 lines)
+- 8-20: Scope
+- 21-169: Before deciding
+- 170-207: Decisions
+- 208-235: Reference results (independent of the code)
+- 236-276: Slices (test-first with `tdd`)
+  - 237-243: Slice 1: fit and inference (risky: scientific core)
+  - 244-250: Slice 2: diagnostics and the sample (risky: statistics)
+  - 251-255: Slice 3: coverage simulation (risky: statistics, limits)
+  - 256-263: Slice 4: API, registry, golden runs, contract (risky: inputs and stored data)
+  - 264-269: Slice 5: page (routine)
+  - 270-276: Slice 6: docs (routine)
+- 277-285: Forks for the author (recommended option taken)
+
+## `docs/plans/ROADMAP_5_5_PLAN.md` (276 lines)
+- 8-23: Scope
+- 24-156: Before deciding
+- 157-201: Decisions
+- 202-234: Reference results (independent of the code)
+- 235-263: Slices (test-first with `tdd`)
+  - 236-240: Slice 1: loader, transforms, rolling SD, ACF, PACF, Ljung-Box (risky: scientific core)
+  - 241-244: Slice 2: stationarity and decomposition wrappers (risky: statistics, library use)
+  - 245-250: Slice 3: model, schemas, API, samples, registry, golden run (risky: inputs, stored data)
+  - 251-256: Slice 4: page (routine)
+  - 257-263: Slice 5: docs (routine)
+- 264-276: Forks for the author (recommended option taken)
+
+## `docs/plans/ROADMAP_5_6_PLAN.md` (250 lines)
+- 9-21: Scope
+- 22-86: Before deciding
+- 87-141: Decisions
+- 142-162: Reference results (independent of the code)
+- 163-197: Slices (test-first with `tdd`)
+  - 164-168: Slice 1: forecasting core (risky: scientific core)
+  - 169-173: Slice 2: rolling origin and coverage (risky: statistics, cost)
+  - 174-178: Slice 3: models, schemas, API, registry, golden runs (risky: inputs, stored data)
+  - 179-184: Slice 4: page (routine)
+  - 185-197: Slice 5: docs (routine)
+- 198-237: Review changes (2026-12-11, supersede the text above where they differ)
+- 238-250: Forks for the author (recommended option taken)
 
 ## `docs/plans/TRACK_A_A2_PLAN.md` (522 lines)
 - 15-33: Revision of 2026-12-05 (build)
