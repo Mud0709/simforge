@@ -42,7 +42,6 @@ from simforge.quant.backtest.schemas import (
     StrategySpec,
 )
 from simforge.quant.backtest.walk_forward_model import (
-    SELECTION_LIMIT,
     SIGNAL_LIMIT,
     _annual,
     _charge,
@@ -189,7 +188,8 @@ def run(request: OverfitRequest) -> OverfitComputation:
         "the signals",
         "use a shorter series, fewer or shorter windows",
     )
-    _charge(SELECTION_LIMIT, len(configs) * 2 * n, "ranking the settings", "use fewer settings")
+    # Ranking costs settings x 2n <= 400 x 2 x 50,000 = 40M values, under 6.2's 200M limit
+    # for any accepted request, so it is not charged separately.
     shuffles = request.null_reps + min(request.null_reps, CHECKED_SHUFFLES)
     _charge(
         NULL_LIMIT,
