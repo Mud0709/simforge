@@ -117,6 +117,27 @@ SAMPLES: dict[SampleId, tuple[str, SampleInfo]] = {
             "12-month pattern. Made by scripts/make_series_samples.py.",
         ),
     ),
+    "momentum_prices": (
+        "momentum_prices.csv",
+        SampleInfo(
+            id="momentum_prices",
+            title="Prices with momentum (synthetic)",
+            description="1,000 generated business-day prices from 100 whose log returns follow "
+            "u_t = 0.15 u_(t-1) + e_t, e_t normal with mean 0.0002 and standard deviation 0.01: "
+            "a small planted momentum edge for backtests. Made by scripts/make_series_samples.py.",
+        ),
+    ),
+    "mean_reverting_prices": (
+        "mean_reverting_prices.csv",
+        SampleInfo(
+            id="mean_reverting_prices",
+            title="Mean-reverting prices (synthetic)",
+            description="1,000 generated business-day prices whose log, ln P - ln 100, follows "
+            "x_t = 0.97 x_(t-1) + e_t with e_t normal (standard deviation 0.01): prices drift "
+            "back towards 100, a planted mean-reversion edge for backtests. Made by "
+            "scripts/make_series_samples.py.",
+        ),
+    ),
 }
 
 ASSUMPTIONS: list[Assumption] = [

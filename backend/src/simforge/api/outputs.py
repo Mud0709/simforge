@@ -47,6 +47,7 @@ from simforge.api.routes.physics import (
     QUADRATIC_DRAG,
 )
 from simforge.api.routes.quant import (
+    BACKTEST_RUN,
     DATA_CLEAN,
     DATA_EXPLORE,
     DATASET_PROFILE,
@@ -89,6 +90,7 @@ from simforge.physics.projectile.quadratic_schemas import (
     QuadraticDragResponse,
 )
 from simforge.physics.projectile.schemas import AngleSweepResponse, ProjectileResponse
+from simforge.quant.backtest.schemas import BacktestResponse
 from simforge.quant.data.recipe import Recipe
 from simforge.quant.data.schemas import CleanResponse, ExploreResponse
 from simforge.quant.profiling.schemas import ProfileResponse
@@ -130,6 +132,7 @@ ModelResponse = Annotated[
     | Annotated[SeriesResponse, Tag(SERIES_ANALYSE.info.id)]
     | Annotated[ForecastResponse, Tag(SERIES_FORECAST.info.id)]
     | Annotated[ForecastCoverageResponse, Tag(SERIES_FORECAST_COVERAGE.info.id)]
+    | Annotated[BacktestResponse, Tag(BACKTEST_RUN.info.id)]
     | Annotated[QuadraticDragResponse, Tag(QUADRATIC_DRAG.info.id)]
     | Annotated[QuadraticAngleSweepResponse, Tag(QUADRATIC_ANGLE_SWEEP.info.id)]
     | Annotated[OscillatorResponse, Tag(OSCILLATOR.info.id)]

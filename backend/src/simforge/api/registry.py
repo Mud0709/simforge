@@ -40,6 +40,7 @@ from simforge.api.routes.physics import (
     QUADRATIC_DRAG,
 )
 from simforge.api.routes.quant import (
+    BACKTEST_RUN,
     DATA_CLEAN,
     DATA_EXPLORE,
     DATASET_PROFILE,
@@ -68,6 +69,7 @@ ENTRIES: tuple[ModelEntry[Any, Any, Any], ...] = (
     SERIES_ANALYSE,
     SERIES_FORECAST,
     SERIES_FORECAST_COVERAGE,
+    BACKTEST_RUN,
     QUADRATIC_DRAG,
     QUADRATIC_ANGLE_SWEEP,
     OSCILLATOR,

@@ -8,6 +8,8 @@ from fastapi import APIRouter
 from simforge.api.dependencies import Repository
 from simforge.api.runs import ModelEntry, Tolerance, execute
 from simforge.core.schemas import RunMetadata
+from simforge.quant.backtest import model as backtesting
+from simforge.quant.backtest.schemas import BacktestRequest, BacktestResponse
 from simforge.quant.data import explore_model as exploring
 from simforge.quant.data import model as cleaning
 from simforge.quant.data.recipe import RECIPE_SUPPLIED
@@ -979,3 +981,139 @@ async def series_forecast_coverage(
     request: ForecastCoverageRequest, repo: Repository
 ) -> ForecastCoverageResponse:
     return await execute(SERIES_FORECAST_COVERAGE, request, repo, save=request.save_experiment)
+
+
+def _backtest_inputs(_: BacktestRequest, result: backtesting.BacktestComputation) -> dict[str, Any]:
+    # As 5.5-5.6: columns as positions, the settings as sent (nulls stay null for replay).
+    return {
+        "dataset": {"sha256": result.dataset.sha256, "byte_size": result.dataset.byte_size},
+        "options": result.options.model_dump(mode="json"),
+        "recipe": {"sha256": result.recipe_sha256, "steps": result.recipe_steps},
+        "column": result.column.index,
+        "time_column": None if result.time_column is None else result.time_column.index,
+        **result.settings.model_dump(mode="json"),
+    }
+
+
+def _backtest_summary(result: backtesting.BacktestComputation) -> dict[str, Any]:
+    s, b = result.strategy, result.benchmark
+    return {
+        "source": result.dataset.source,
+        "sample_id": result.dataset.sample_id,
+        "rows": result.n_rows,
+        "strategy": result.settings.strategy.kind,
+        "direction": result.settings.direction,
+        "periods": result.resolved.periods,
+        "periods_per_year": result.resolved.periods_per_year,
+        "trades": s.trades,
+        "total_return": s.total_return,
+        "sharpe": s.sharpe,
+        "max_drawdown": s.max_drawdown,
+        "break_even_status": s.break_even_status,
+        "benchmark_total_return": b.total_return,
+        "ruined": result.ruined is not None,
+    }
+
+
+def _backtest_response(
+    request: BacktestRequest, result: backtesting.BacktestComputation, metadata: RunMetadata
+) -> BacktestResponse:
+    return BacktestResponse(
+        model=backtesting.MODEL_INFO,
+        dataset=result.dataset,
+        options=result.options,
+        recipe_sha256=result.recipe_sha256,
+        recipe_steps=result.recipe_steps,
+        n_rows=result.n_rows,
+        column=result.column,
+        time_column=result.time_column,
+        settings=result.settings,
+        resolved=result.resolved,
+        strategy=result.strategy,
+        benchmark=result.benchmark,
+        ruined=result.ruined,
+        plot=result.plot,
+        notes=result.notes,
+        assumptions=backtesting.ASSUMPTIONS,
+        checks=result.checks,
+        method_note=backtesting.METHOD_NOTE,
+        metadata=metadata,
+    )
+
+
+def _backtest_rebuild(inputs: dict[str, Any], dataset: bytes | None) -> BacktestRequest:
+    """As 5.5: the file and recipe as for a cleaning run, then positions to names."""
+    clean = _clean_rebuild(inputs, dataset)
+    _, table = load_table(clean.source, clean.options, clean.recipe)
+    header = table.header
+    column: int = inputs["column"]
+    time_position: int | None = inputs["time_column"]
+    extra = [] if time_position is None else [time_position]
+    if any(not 0 <= i < len(header) for i in [column, *extra]):
+        raise LookupError("the stored column positions do not fit the cleaned table")
+    return BacktestRequest.model_validate(
+        {
+            "source": clean.source.model_dump(mode="json"),
+            "options": inputs["options"],
+            "recipe": clean.recipe.model_dump(mode="json"),
+            "column": header[column],
+            "time_column": None if time_position is None else header[time_position],
+            "strategy": inputs["strategy"],
+            "direction": inputs["direction"],
+            "cost_bps": inputs["cost_bps"],
+            "periods_per_year": inputs["periods_per_year"],
+            "save_experiment": False,
+        }
+    )
+
+
+def _backtest_tolerances(_: dict[str, Any], __: dict[str, Any]) -> dict[str, Tolerance]:
+    exact = Tolerance.exact("A count, a label or a flag: a different value is a different run.")
+    close = Tolerance(
+        relative=1e-9,
+        absolute=1e-12,
+        reason="Engineering tolerance, not a proved bound: each metric is a chain of rounded "
+        "operations over at most 50,000 periods (about 1e-16 relative each, so about 1e-11 "
+        "accumulated); 1e-9 leaves a wide margin for a different CPU's summation order. Signals "
+        "and counts must match exactly.",
+    )
+    counts = (
+        "source",
+        "sample_id",
+        "rows",
+        "strategy",
+        "direction",
+        "periods",
+        "periods_per_year",
+        "trades",
+        "break_even_status",
+        "ruined",
+    )
+    metrics = ("total_return", "sharpe", "max_drawdown", "benchmark_total_return")
+    return {**dict.fromkeys(counts, exact), **dict.fromkeys(metrics, close)}
+
+
+BACKTEST_RUN = ModelEntry(
+    info=backtesting.MODEL_INFO,
+    request_type=BacktestRequest,
+    compute=backtesting.run,
+    inputs=_backtest_inputs,
+    summary=_backtest_summary,
+    respond=_backtest_response,
+    elapsed_ms=lambda r: r.elapsed_ms,
+    rebuild=_backtest_rebuild,
+    tolerances=_backtest_tolerances,
+    replay_needs_file=lambda inputs: (
+        profiling.sample_with_hash(inputs["dataset"]["sha256"]) is None
+    ),
+    replay_needs_recipe=lambda inputs: inputs["recipe"]["steps"] != 0,
+    headline=lambda s: (
+        f"{s['strategy'].replace('_', ' ')} ({s['direction'].replace('_', ' ')}), "
+        f"{s['periods']} periods, {s['trades']} trades" + (", ruined" if s["ruined"] else "")
+    ),
+)
+
+
+@router.post("/backtest/run")
+async def backtest_run(request: BacktestRequest, repo: Repository) -> BacktestResponse:
+    return await execute(BACKTEST_RUN, request, repo, save=request.save_experiment)

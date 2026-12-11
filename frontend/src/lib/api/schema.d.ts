@@ -1102,6 +1102,23 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  "/api/v1/quant/backtest/run": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** Backtest Run */
+    post: operations["backtest_run_api_v1_quant_backtest_run_post"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   "/api/v1/quant/data/clean": {
     parameters: {
       query?: never;
@@ -1638,6 +1655,238 @@ export interface components {
       /** White Noise Band */
       white_noise_band: number;
     };
+    /** BacktestMetrics */
+    BacktestMetrics: {
+      /**
+       * Annual Return
+       * @description Geometric; None if it overflows.
+       */
+      annual_return: number | null;
+      /**
+       * Break Even Bps
+       * @description The cost at which the mean net return is exactly 0 (and so the Sharpe).
+       */
+      break_even_bps: number | null;
+      /**
+       * Break Even Status
+       * @enum {string}
+       */
+      break_even_status: "value" | "no_trades" | "loses_before_costs" | "above_range" | "ruined";
+      /**
+       * Exposure
+       * @description Share of periods with a position.
+       */
+      exposure: number;
+      /**
+       * Hit Rate
+       * @description Share of held periods with a positive return.
+       */
+      hit_rate: number | null;
+      /**
+       * Label
+       * @description One path, no interval: uncertainty comes in roadmap 6.2.
+       * @default point_estimate
+       * @constant
+       */
+      label?: "point_estimate";
+      /**
+       * Max Drawdown
+       * @description Largest fall from a running peak, as a fraction.
+       */
+      max_drawdown: number;
+      /** Periods */
+      periods: number;
+      /**
+       * Sharpe
+       * @description mean / SD times sqrt(q), risk-free rate 0; None when every return is equal.
+       */
+      sharpe: number | null;
+      /** Total Return */
+      total_return: number;
+      /**
+       * Trades
+       * @description Closes where the position changed.
+       */
+      trades: number;
+      /**
+       * Turnover
+       * @description Units traded per year.
+       */
+      turnover: number;
+      /**
+       * Volatility
+       * @description SD of period returns (n - 1) times sqrt(q).
+       */
+      volatility: number;
+    };
+    /**
+     * BacktestPlot
+     * @description Every k-th close of the evaluated span (5.2's rule, at most ``cap``), plus every close
+     *     where the position changes while the total stays within the cap.
+     */
+    BacktestPlot: {
+      /**
+       * Benchmark
+       * @description Buy-and-hold equity over the same span.
+       */
+      benchmark: number[];
+      /** Cap */
+      cap: number;
+      /** Dates */
+      dates: string[] | null;
+      /**
+       * Drawdown
+       * @description Strategy drawdown at each shown close.
+       */
+      drawdown: number[];
+      /**
+       * Equity
+       * @description Strategy equity (1 at the start; 0 after ruin).
+       */
+      equity: number[];
+      /** K */
+      k: number;
+      /**
+       * Position
+       * @description Position held after the trade at that close.
+       */
+      position: number[];
+      /**
+       * Positions
+       * @description Series positions (period f + 1 is the start).
+       */
+      positions: number[];
+      /** Price */
+      price: number[];
+      /** Source Rows */
+      source_rows: number[];
+    };
+    /** BacktestRequest */
+    BacktestRequest: {
+      /**
+       * Column
+       * @description The price column (every value must be above 0).
+       */
+      column: string;
+      /**
+       * Cost Bps
+       * @description Cost per unit traded, in basis points of equity (commission plus half the bid-ask spread). A switch from long to short trades 2 units.
+       * @default 10
+       */
+      cost_bps?: number;
+      /**
+       * Direction
+       * @description long_only turns a short signal into no position; buy-and-hold ignores it.
+       * @default long_only
+       * @enum {string}
+       */
+      direction?: "long_only" | "long_short";
+      options?: components["schemas"]["ParseOptions"];
+      /**
+       * Periods Per Year
+       * @description For annualising; null = suggested from the median date spacing.
+       */
+      periods_per_year?: number | null;
+      recipe?: components["schemas"]["Recipe"];
+      /**
+       * Save Experiment
+       * @description Opt in to logging this run. Stored: hashes, options, column positions and the settings; never names or values.
+       * @default false
+       */
+      save_experiment?: boolean;
+      /** Source */
+      source: components["schemas"]["UploadSource"] | components["schemas"]["SampleSource"];
+      /** Strategy */
+      strategy:
+        | components["schemas"]["BuyAndHoldSpec"]
+        | components["schemas"]["MaCrossoverSpec"]
+        | components["schemas"]["MomentumSpec"]
+        | components["schemas"]["MeanReversionSpec"];
+      /**
+       * Time Column
+       * @description A date column giving the time order; without it the file's order is used and periods_per_year must be given.
+       */
+      time_column?: string | null;
+    };
+    /** BacktestResolved */
+    BacktestResolved: {
+      /** @description The last close evaluated. */
+      end: components["schemas"]["SpanEnd"];
+      /**
+       * First Signal
+       * @description f: the first position where the signal is defined.
+       */
+      first_signal: number;
+      /**
+       * N
+       * @description Prices in the series.
+       */
+      n: number;
+      /**
+       * Periods
+       * @description m = n - f - 2: periods evaluated.
+       */
+      periods: number;
+      /** Periods Per Year */
+      periods_per_year: number;
+      /**
+       * Periods Per Year Source
+       * @enum {string}
+       */
+      periods_per_year_source: "given" | "dates";
+      /** @description The close where equity is 1 (period f + 1). */
+      start: components["schemas"]["SpanEnd"];
+    };
+    /** BacktestResponse */
+    BacktestResponse: {
+      /** Assumptions */
+      assumptions: components["schemas"]["Assumption"][];
+      benchmark: components["schemas"]["BacktestMetrics"];
+      /** Checks */
+      checks: components["schemas"]["ValidationCheck"][];
+      column: components["schemas"]["SeriesColumn"];
+      dataset: components["schemas"]["DatasetIdentity"];
+      metadata: components["schemas"]["RunMetadata"];
+      /** Method Note */
+      method_note: string;
+      model: components["schemas"]["ModelInfo"];
+      /** N Rows */
+      n_rows: number;
+      /** Notes */
+      notes: string[];
+      options: components["schemas"]["ParseOptions"];
+      plot: components["schemas"]["BacktestPlot"];
+      /** Recipe Sha256 */
+      recipe_sha256: string;
+      /** Recipe Steps */
+      recipe_steps: number;
+      resolved: components["schemas"]["BacktestResolved"];
+      ruined: components["schemas"]["Ruin"] | null;
+      settings: components["schemas"]["BacktestSettings"];
+      strategy: components["schemas"]["BacktestMetrics"];
+      time_column: components["schemas"]["SeriesColumn"] | null;
+    };
+    /**
+     * BacktestSettings
+     * @description The settings as sent (nulls stay null).
+     */
+    BacktestSettings: {
+      /** Cost Bps */
+      cost_bps: number;
+      /**
+       * Direction
+       * @enum {string}
+       */
+      direction: "long_only" | "long_short";
+      /** Periods Per Year */
+      periods_per_year: number | null;
+      /** Strategy */
+      strategy:
+        | components["schemas"]["BuyAndHoldSpec"]
+        | components["schemas"]["MaCrossoverSpec"]
+        | components["schemas"]["MomentumSpec"]
+        | components["schemas"]["MeanReversionSpec"];
+    };
     /** Block */
     Block: {
       /**
@@ -1694,6 +1943,14 @@ export interface components {
        * @description Velocity after [x, y], in m/s.
        */
       v: number[];
+    };
+    /** BuyAndHoldSpec */
+    BuyAndHoldSpec: {
+      /**
+       * @description discriminator enum property added by openapi-typescript
+       * @enum {string}
+       */
+      kind: "buy_and_hold";
     };
     /** CategoricalSummary */
     CategoricalSummary: {
@@ -2213,6 +2470,8 @@ export interface components {
             | "random_walk_prices"
             | "ar1_series"
             | "monthly_season"
+            | "momentum_prices"
+            | "mean_reverting_prices"
           )
         | null;
       /**
@@ -4715,6 +4974,24 @@ export interface components {
         [key: string]: unknown;
       };
     };
+    /** MaCrossoverSpec */
+    MaCrossoverSpec: {
+      /**
+       * Fast
+       * @description Fast window (values).
+       */
+      fast: number;
+      /**
+       * @description discriminator enum property added by openapi-typescript
+       * @enum {string}
+       */
+      kind: "ma_crossover";
+      /**
+       * Slow
+       * @description Slow window, above fast.
+       */
+      slow: number;
+    };
     /**
      * MarketDiagram
      * @description The four curves and total revenue on one price grid, for drawing (quantities >= 0).
@@ -4995,6 +5272,24 @@ export interface components {
       /** Yed */
       yed: number | null;
     };
+    /** MeanReversionSpec */
+    MeanReversionSpec: {
+      /**
+       * Entry
+       * @description Enter when |z| reaches this.
+       */
+      entry: number;
+      /**
+       * @description discriminator enum property added by openapi-typescript
+       * @enum {string}
+       */
+      kind: "mean_reversion";
+      /**
+       * Window
+       * @description z-score window (values).
+       */
+      window: number;
+    };
     /** MethodForecast */
     MethodForecast: {
       /**
@@ -5119,6 +5414,19 @@ export interface components {
        * @description Semantic version of the model's equations and outputs.
        */
       version: string;
+    };
+    /** MomentumSpec */
+    MomentumSpec: {
+      /**
+       * @description discriminator enum property added by openapi-typescript
+       * @enum {string}
+       */
+      kind: "momentum";
+      /**
+       * Lookback
+       * @description Compare today's price with L periods ago.
+       */
+      lookback: number;
     };
     /** MonteCarloRequest */
     MonteCarloRequest: {
@@ -7668,6 +7976,7 @@ export interface components {
         | components["schemas"]["SeriesResponse"]
         | components["schemas"]["ForecastResponse"]
         | components["schemas"]["ForecastCoverageResponse"]
+        | components["schemas"]["BacktestResponse"]
         | components["schemas"]["QuadraticDragResponse"]
         | components["schemas"]["QuadraticAngleSweepResponse"]
         | components["schemas"]["OscillatorResponse"]
@@ -7980,6 +8289,15 @@ export interface components {
        */
       type: "HC0" | "HC1" | "HC2" | "HC3";
     };
+    /** Ruin */
+    Ruin: {
+      /** Date */
+      date: string | null;
+      /** Period */
+      period: number;
+      /** Source Row */
+      source_row: number;
+    };
     /**
      * RunExport
      * @description A stored run as a versioned, downloadable JSON file (roadmap 1.6, decision D5). The
@@ -8082,7 +8400,9 @@ export interface components {
         | "unequal_spread"
         | "random_walk_prices"
         | "ar1_series"
-        | "monthly_season";
+        | "monthly_season"
+        | "momentum_prices"
+        | "mean_reverting_prices";
       /** Title */
       title: string;
     };
@@ -8103,7 +8423,9 @@ export interface components {
         | "unequal_spread"
         | "random_walk_prices"
         | "ar1_series"
-        | "monthly_season";
+        | "monthly_season"
+        | "momentum_prices"
+        | "mean_reverting_prices";
     };
     /** Samples */
     Samples: {
@@ -9019,6 +9341,18 @@ export interface components {
        * @enum {string}
        */
       op: "sort";
+    };
+    /** SpanEnd */
+    SpanEnd: {
+      /** Date */
+      date: string | null;
+      /**
+       * Period
+       * @description Position in the series (0 = the first price).
+       */
+      period: number;
+      /** Source Row */
+      source_row: number;
     };
     /** SpeciesOut */
     SpeciesOut: {
@@ -11440,6 +11774,39 @@ export interface operations {
         };
         content: {
           "application/json": components["schemas"]["ProjectileResponse"];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  backtest_run_api_v1_quant_backtest_run_post: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["BacktestRequest"];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["BacktestResponse"];
         };
       };
       /** @description Validation Error */

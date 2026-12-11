@@ -33,6 +33,8 @@ SampleId = Literal[
     "random_walk_prices",
     "ar1_series",
     "monthly_season",
+    "momentum_prices",
+    "mean_reverting_prices",
 ]
 
 DEFAULT_MISSING_MARKERS = ["N/A", "NA", "NaN", "None", "null"]

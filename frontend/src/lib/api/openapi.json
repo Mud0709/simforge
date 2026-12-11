@@ -783,6 +783,572 @@
         "title": "Autocorrelation",
         "type": "object"
       },
+      "BacktestMetrics": {
+        "additionalProperties": false,
+        "properties": {
+          "annual_return": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Geometric; None if it overflows.",
+            "title": "Annual Return"
+          },
+          "break_even_bps": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The cost at which the mean net return is exactly 0 (and so the Sharpe).",
+            "title": "Break Even Bps"
+          },
+          "break_even_status": {
+            "enum": [
+              "value",
+              "no_trades",
+              "loses_before_costs",
+              "above_range",
+              "ruined"
+            ],
+            "title": "Break Even Status",
+            "type": "string"
+          },
+          "exposure": {
+            "description": "Share of periods with a position.",
+            "title": "Exposure",
+            "type": "number"
+          },
+          "hit_rate": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Share of held periods with a positive return.",
+            "title": "Hit Rate"
+          },
+          "label": {
+            "const": "point_estimate",
+            "default": "point_estimate",
+            "description": "One path, no interval: uncertainty comes in roadmap 6.2.",
+            "title": "Label",
+            "type": "string"
+          },
+          "max_drawdown": {
+            "description": "Largest fall from a running peak, as a fraction.",
+            "title": "Max Drawdown",
+            "type": "number"
+          },
+          "periods": {
+            "title": "Periods",
+            "type": "integer"
+          },
+          "sharpe": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "mean / SD times sqrt(q), risk-free rate 0; None when every return is equal.",
+            "title": "Sharpe"
+          },
+          "total_return": {
+            "title": "Total Return",
+            "type": "number"
+          },
+          "trades": {
+            "description": "Closes where the position changed.",
+            "title": "Trades",
+            "type": "integer"
+          },
+          "turnover": {
+            "description": "Units traded per year.",
+            "title": "Turnover",
+            "type": "number"
+          },
+          "volatility": {
+            "description": "SD of period returns (n - 1) times sqrt(q).",
+            "title": "Volatility",
+            "type": "number"
+          }
+        },
+        "required": [
+          "periods",
+          "total_return",
+          "annual_return",
+          "volatility",
+          "sharpe",
+          "max_drawdown",
+          "turnover",
+          "exposure",
+          "hit_rate",
+          "trades",
+          "break_even_bps",
+          "break_even_status"
+        ],
+        "title": "BacktestMetrics",
+        "type": "object"
+      },
+      "BacktestPlot": {
+        "additionalProperties": false,
+        "description": "Every k-th close of the evaluated span (5.2's rule, at most ``cap``), plus every close\nwhere the position changes while the total stays within the cap.",
+        "properties": {
+          "benchmark": {
+            "description": "Buy-and-hold equity over the same span.",
+            "items": {
+              "type": "number"
+            },
+            "title": "Benchmark",
+            "type": "array"
+          },
+          "cap": {
+            "title": "Cap",
+            "type": "integer"
+          },
+          "dates": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Dates"
+          },
+          "drawdown": {
+            "description": "Strategy drawdown at each shown close.",
+            "items": {
+              "type": "number"
+            },
+            "title": "Drawdown",
+            "type": "array"
+          },
+          "equity": {
+            "description": "Strategy equity (1 at the start; 0 after ruin).",
+            "items": {
+              "type": "number"
+            },
+            "title": "Equity",
+            "type": "array"
+          },
+          "k": {
+            "title": "K",
+            "type": "integer"
+          },
+          "position": {
+            "description": "Position held after the trade at that close.",
+            "items": {
+              "type": "integer"
+            },
+            "title": "Position",
+            "type": "array"
+          },
+          "positions": {
+            "description": "Series positions (period f + 1 is the start).",
+            "items": {
+              "type": "integer"
+            },
+            "title": "Positions",
+            "type": "array"
+          },
+          "price": {
+            "items": {
+              "type": "number"
+            },
+            "title": "Price",
+            "type": "array"
+          },
+          "source_rows": {
+            "items": {
+              "type": "integer"
+            },
+            "title": "Source Rows",
+            "type": "array"
+          }
+        },
+        "required": [
+          "k",
+          "cap",
+          "positions",
+          "source_rows",
+          "dates",
+          "price",
+          "equity",
+          "benchmark",
+          "drawdown",
+          "position"
+        ],
+        "title": "BacktestPlot",
+        "type": "object"
+      },
+      "BacktestRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "column": {
+            "description": "The price column (every value must be above 0).",
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Column",
+            "type": "string"
+          },
+          "cost_bps": {
+            "default": 10.0,
+            "description": "Cost per unit traded, in basis points of equity (commission plus half the bid-ask spread). A switch from long to short trades 2 units.",
+            "maximum": 500.0,
+            "minimum": 0.0,
+            "title": "Cost Bps",
+            "type": "number"
+          },
+          "direction": {
+            "default": "long_only",
+            "description": "long_only turns a short signal into no position; buy-and-hold ignores it.",
+            "enum": [
+              "long_only",
+              "long_short"
+            ],
+            "title": "Direction",
+            "type": "string"
+          },
+          "options": {
+            "$ref": "#/components/schemas/ParseOptions"
+          },
+          "periods_per_year": {
+            "anyOf": [
+              {
+                "maximum": 100000.0,
+                "minimum": 1.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "For annualising; null = suggested from the median date spacing.",
+            "title": "Periods Per Year"
+          },
+          "recipe": {
+            "$ref": "#/components/schemas/Recipe"
+          },
+          "save_experiment": {
+            "default": false,
+            "description": "Opt in to logging this run. Stored: hashes, options, column positions and the settings; never names or values.",
+            "title": "Save Experiment",
+            "type": "boolean"
+          },
+          "source": {
+            "discriminator": {
+              "mapping": {
+                "sample": "#/components/schemas/SampleSource",
+                "upload": "#/components/schemas/UploadSource"
+              },
+              "propertyName": "kind"
+            },
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/UploadSource"
+              },
+              {
+                "$ref": "#/components/schemas/SampleSource"
+              }
+            ],
+            "title": "Source"
+          },
+          "strategy": {
+            "discriminator": {
+              "mapping": {
+                "buy_and_hold": "#/components/schemas/BuyAndHoldSpec",
+                "ma_crossover": "#/components/schemas/MaCrossoverSpec",
+                "mean_reversion": "#/components/schemas/MeanReversionSpec",
+                "momentum": "#/components/schemas/MomentumSpec"
+              },
+              "propertyName": "kind"
+            },
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/BuyAndHoldSpec"
+              },
+              {
+                "$ref": "#/components/schemas/MaCrossoverSpec"
+              },
+              {
+                "$ref": "#/components/schemas/MomentumSpec"
+              },
+              {
+                "$ref": "#/components/schemas/MeanReversionSpec"
+              }
+            ],
+            "title": "Strategy"
+          },
+          "time_column": {
+            "anyOf": [
+              {
+                "maxLength": 200,
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "A date column giving the time order; without it the file's order is used and periods_per_year must be given.",
+            "title": "Time Column"
+          }
+        },
+        "required": [
+          "source",
+          "column",
+          "strategy"
+        ],
+        "title": "BacktestRequest",
+        "type": "object"
+      },
+      "BacktestResolved": {
+        "additionalProperties": false,
+        "properties": {
+          "end": {
+            "$ref": "#/components/schemas/SpanEnd",
+            "description": "The last close evaluated."
+          },
+          "first_signal": {
+            "description": "f: the first position where the signal is defined.",
+            "title": "First Signal",
+            "type": "integer"
+          },
+          "n": {
+            "description": "Prices in the series.",
+            "title": "N",
+            "type": "integer"
+          },
+          "periods": {
+            "description": "m = n - f - 2: periods evaluated.",
+            "title": "Periods",
+            "type": "integer"
+          },
+          "periods_per_year": {
+            "title": "Periods Per Year",
+            "type": "integer"
+          },
+          "periods_per_year_source": {
+            "enum": [
+              "given",
+              "dates"
+            ],
+            "title": "Periods Per Year Source",
+            "type": "string"
+          },
+          "start": {
+            "$ref": "#/components/schemas/SpanEnd",
+            "description": "The close where equity is 1 (period f + 1)."
+          }
+        },
+        "required": [
+          "n",
+          "first_signal",
+          "periods",
+          "periods_per_year",
+          "periods_per_year_source",
+          "start",
+          "end"
+        ],
+        "title": "BacktestResolved",
+        "type": "object"
+      },
+      "BacktestResponse": {
+        "additionalProperties": false,
+        "properties": {
+          "assumptions": {
+            "items": {
+              "$ref": "#/components/schemas/Assumption"
+            },
+            "title": "Assumptions",
+            "type": "array"
+          },
+          "benchmark": {
+            "$ref": "#/components/schemas/BacktestMetrics"
+          },
+          "checks": {
+            "items": {
+              "$ref": "#/components/schemas/ValidationCheck"
+            },
+            "title": "Checks",
+            "type": "array"
+          },
+          "column": {
+            "$ref": "#/components/schemas/SeriesColumn"
+          },
+          "dataset": {
+            "$ref": "#/components/schemas/DatasetIdentity"
+          },
+          "metadata": {
+            "$ref": "#/components/schemas/RunMetadata"
+          },
+          "method_note": {
+            "title": "Method Note",
+            "type": "string"
+          },
+          "model": {
+            "$ref": "#/components/schemas/ModelInfo"
+          },
+          "n_rows": {
+            "title": "N Rows",
+            "type": "integer"
+          },
+          "notes": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Notes",
+            "type": "array"
+          },
+          "options": {
+            "$ref": "#/components/schemas/ParseOptions"
+          },
+          "plot": {
+            "$ref": "#/components/schemas/BacktestPlot"
+          },
+          "recipe_sha256": {
+            "title": "Recipe Sha256",
+            "type": "string"
+          },
+          "recipe_steps": {
+            "title": "Recipe Steps",
+            "type": "integer"
+          },
+          "resolved": {
+            "$ref": "#/components/schemas/BacktestResolved"
+          },
+          "ruined": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Ruin"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "settings": {
+            "$ref": "#/components/schemas/BacktestSettings"
+          },
+          "strategy": {
+            "$ref": "#/components/schemas/BacktestMetrics"
+          },
+          "time_column": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/SeriesColumn"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "model",
+          "dataset",
+          "options",
+          "recipe_sha256",
+          "recipe_steps",
+          "n_rows",
+          "column",
+          "time_column",
+          "settings",
+          "resolved",
+          "strategy",
+          "benchmark",
+          "ruined",
+          "plot",
+          "notes",
+          "assumptions",
+          "checks",
+          "method_note",
+          "metadata"
+        ],
+        "title": "BacktestResponse",
+        "type": "object"
+      },
+      "BacktestSettings": {
+        "additionalProperties": false,
+        "description": "The settings as sent (nulls stay null).",
+        "properties": {
+          "cost_bps": {
+            "title": "Cost Bps",
+            "type": "number"
+          },
+          "direction": {
+            "enum": [
+              "long_only",
+              "long_short"
+            ],
+            "title": "Direction",
+            "type": "string"
+          },
+          "periods_per_year": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Periods Per Year"
+          },
+          "strategy": {
+            "discriminator": {
+              "mapping": {
+                "buy_and_hold": "#/components/schemas/BuyAndHoldSpec",
+                "ma_crossover": "#/components/schemas/MaCrossoverSpec",
+                "mean_reversion": "#/components/schemas/MeanReversionSpec",
+                "momentum": "#/components/schemas/MomentumSpec"
+              },
+              "propertyName": "kind"
+            },
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/BuyAndHoldSpec"
+              },
+              {
+                "$ref": "#/components/schemas/MaCrossoverSpec"
+              },
+              {
+                "$ref": "#/components/schemas/MomentumSpec"
+              },
+              {
+                "$ref": "#/components/schemas/MeanReversionSpec"
+              }
+            ],
+            "title": "Strategy"
+          }
+        },
+        "required": [
+          "strategy",
+          "direction",
+          "cost_bps",
+          "periods_per_year"
+        ],
+        "title": "BacktestSettings",
+        "type": "object"
+      },
       "Block": {
         "additionalProperties": false,
         "properties": {
@@ -891,6 +1457,21 @@
           "impulse"
         ],
         "title": "BodyOut",
+        "type": "object"
+      },
+      "BuyAndHoldSpec": {
+        "additionalProperties": false,
+        "properties": {
+          "kind": {
+            "const": "buy_and_hold",
+            "title": "Kind",
+            "type": "string"
+          }
+        },
+        "required": [
+          "kind"
+        ],
+        "title": "BuyAndHoldSpec",
         "type": "object"
       },
       "CategoricalSummary": {
@@ -1955,7 +2536,9 @@
                   "unequal_spread",
                   "random_walk_prices",
                   "ar1_series",
-                  "monthly_season"
+                  "monthly_season",
+                  "momentum_prices",
+                  "mean_reverting_prices"
                 ],
                 "type": "string"
               },
@@ -7729,6 +8312,37 @@
         "title": "LoggedRun",
         "type": "object"
       },
+      "MaCrossoverSpec": {
+        "additionalProperties": false,
+        "properties": {
+          "fast": {
+            "description": "Fast window (values).",
+            "maximum": 999.0,
+            "minimum": 2.0,
+            "title": "Fast",
+            "type": "integer"
+          },
+          "kind": {
+            "const": "ma_crossover",
+            "title": "Kind",
+            "type": "string"
+          },
+          "slow": {
+            "description": "Slow window, above fast.",
+            "maximum": 1000.0,
+            "minimum": 3.0,
+            "title": "Slow",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "kind",
+          "fast",
+          "slow"
+        ],
+        "title": "MaCrossoverSpec",
+        "type": "object"
+      },
       "MarketDiagram": {
         "additionalProperties": false,
         "description": "The four curves and total revenue on one price grid, for drawing (quantities >= 0).",
@@ -8298,6 +8912,37 @@
         "title": "MarketSummary",
         "type": "object"
       },
+      "MeanReversionSpec": {
+        "additionalProperties": false,
+        "properties": {
+          "entry": {
+            "description": "Enter when |z| reaches this.",
+            "maximum": 5.0,
+            "minimum": 0.25,
+            "title": "Entry",
+            "type": "number"
+          },
+          "kind": {
+            "const": "mean_reversion",
+            "title": "Kind",
+            "type": "string"
+          },
+          "window": {
+            "description": "z-score window (values).",
+            "maximum": 1000.0,
+            "minimum": 5.0,
+            "title": "Window",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "kind",
+          "window",
+          "entry"
+        ],
+        "title": "MeanReversionSpec",
+        "type": "object"
+      },
       "MethodForecast": {
         "additionalProperties": false,
         "properties": {
@@ -8683,6 +9328,29 @@
           "description"
         ],
         "title": "ModelInfo",
+        "type": "object"
+      },
+      "MomentumSpec": {
+        "additionalProperties": false,
+        "properties": {
+          "kind": {
+            "const": "momentum",
+            "title": "Kind",
+            "type": "string"
+          },
+          "lookback": {
+            "description": "Compare today's price with L periods ago.",
+            "maximum": 1000.0,
+            "minimum": 1.0,
+            "title": "Lookback",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "kind",
+          "lookback"
+        ],
+        "title": "MomentumSpec",
         "type": "object"
       },
       "MonteCarloRequest": {
@@ -14048,6 +14716,9 @@
                 "$ref": "#/components/schemas/ForecastCoverageResponse"
               },
               {
+                "$ref": "#/components/schemas/BacktestResponse"
+              },
+              {
                 "$ref": "#/components/schemas/QuadraticDragResponse"
               },
               {
@@ -14784,6 +15455,37 @@
         "title": "RobustEstimate",
         "type": "object"
       },
+      "Ruin": {
+        "additionalProperties": false,
+        "properties": {
+          "date": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Date"
+          },
+          "period": {
+            "title": "Period",
+            "type": "integer"
+          },
+          "source_row": {
+            "title": "Source Row",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "period",
+          "source_row",
+          "date"
+        ],
+        "title": "Ruin",
+        "type": "object"
+      },
       "RunExport": {
         "additionalProperties": false,
         "description": "A stored run as a versioned, downloadable JSON file (roadmap 1.6, decision D5). The\nversion lets a future import or report check what it reads. No series: the log stores\ninputs, not curves (ARCHITECTURE decision 5).",
@@ -14946,7 +15648,9 @@
               "unequal_spread",
               "random_walk_prices",
               "ar1_series",
-              "monthly_season"
+              "monthly_season",
+              "momentum_prices",
+              "mean_reverting_prices"
             ],
             "title": "Id",
             "type": "string"
@@ -14979,7 +15683,9 @@
               "unequal_spread",
               "random_walk_prices",
               "ar1_series",
-              "monthly_season"
+              "monthly_season",
+              "momentum_prices",
+              "mean_reverting_prices"
             ],
             "title": "Sample Id",
             "type": "string"
@@ -17087,6 +17793,38 @@
           "column"
         ],
         "title": "Sort",
+        "type": "object"
+      },
+      "SpanEnd": {
+        "additionalProperties": false,
+        "properties": {
+          "date": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Date"
+          },
+          "period": {
+            "description": "Position in the series (0 = the first price).",
+            "title": "Period",
+            "type": "integer"
+          },
+          "source_row": {
+            "title": "Source Row",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "period",
+          "source_row",
+          "date"
+        ],
+        "title": "SpanEnd",
         "type": "object"
       },
       "SpeciesOut": {
@@ -20772,6 +21510,47 @@
         "summary": "Simulate Projectile",
         "tags": [
           "physics"
+        ]
+      }
+    },
+    "/api/v1/quant/backtest/run": {
+      "post": {
+        "operationId": "backtest_run_api_v1_quant_backtest_run_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/BacktestRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BacktestResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Backtest Run",
+        "tags": [
+          "quant"
         ]
       }
     },

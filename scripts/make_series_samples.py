@@ -5,6 +5,13 @@
   values from x = 0.
 * ``monthly_season``: 144 months of 50 + 0.2t + 6 sin(2 pi m / 12) + N(0, 1), t = 0..143 and
   m = t mod 12 (January 0); the sine sums to zero over a year, so the pattern is centred.
+* ``momentum_prices`` (roadmap 6.1): 1,000 business-day prices from 100 whose log returns
+  follow u_t = 0.15 u_(t-1) + e_t, e_t ~ N(0.0002, 0.01^2), u_0 = 0: a planted momentum edge.
+* ``mean_reverting_prices`` (roadmap 6.1): 1,000 business-day prices with
+  x_t = ln P_t - ln 100 = 0.97 x_(t-1) + e_t, e_t ~ N(0, 0.01^2), x_0 = 0: a planted
+  mean-reversion edge (a discrete Ornstein-Uhlenbeck log price, so prices stay positive).
+
+The 6.1 samples have their own seeds and are drawn after the others, which do not change.
 
 Values are rounded to 4 decimals as written. Run from the repository root:
 `python3 scripts/make_series_samples.py` (needs NumPy).
@@ -19,12 +26,24 @@ from pathlib import Path
 import numpy as np
 
 SEED = 20261211
+MOMENTUM_SEED = 202612111
+REVERTING_SEED = 202612112
 OUT = Path(__file__).parents[1] / "backend/src/simforge/quant/profiling/samples"
 
 
 def _days(n: int) -> list[str]:
     start = date(2024, 1, 1)
     return [(start + timedelta(days=i)).isoformat() for i in range(n)]
+
+
+def _business_days(n: int) -> list[str]:
+    out: list[str] = []
+    day = date(2024, 1, 1)  # a Monday
+    while len(out) < n:
+        if day.weekday() < 5:
+            out.append(day.isoformat())
+        day += timedelta(days=1)
+    return out
 
 
 def _months(n: int) -> list[str]:
@@ -53,7 +72,27 @@ def make() -> dict[str, str]:
         "random_walk_prices.csv": _csv("date,price", _days(500), prices),
         "ar1_series.csv": _csv("date,value", _days(300), ar1),
         "monthly_season.csv": _csv("month,value", _months(144), season),
+        "momentum_prices.csv": _csv("date,price", _business_days(1000), _momentum()),
+        "mean_reverting_prices.csv": _csv("date,price", _business_days(1000), _reverting()),
     }
+
+
+def _momentum() -> np.ndarray:
+    e = np.random.default_rng(MOMENTUM_SEED).normal(0.0002, 0.01, 999)
+    u = np.zeros(999)
+    previous = 0.0
+    for t in range(999):
+        u[t] = 0.15 * previous + e[t]
+        previous = u[t]
+    return 100.0 * np.exp(np.concatenate([[0.0], np.cumsum(u)]))
+
+
+def _reverting() -> np.ndarray:
+    e = np.random.default_rng(REVERTING_SEED).normal(0.0, 0.01, 999)
+    x = np.zeros(1000)
+    for t in range(1, 1000):
+        x[t] = 0.97 * x[t - 1] + e[t - 1]
+    return 100.0 * np.exp(x)
 
 
 if __name__ == "__main__":

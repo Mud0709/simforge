@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import math
 
+import numpy as np
 import pytest
 
 from simforge.quant.profiling import model
@@ -182,10 +183,47 @@ def test_series_samples_match_their_generator() -> None:
     spec.loader.exec_module(module)
     folder = Path(model.__file__).parent / "samples"
     made = module.make()
-    for sample, rows in (("random_walk_prices", 500), ("ar1_series", 300), ("monthly_season", 144)):
+    for sample, rows in (
+        ("random_walk_prices", 500),
+        ("ar1_series", 300),
+        ("monthly_season", 144),
+        ("momentum_prices", 1000),
+        ("mean_reverting_prices", 1000),
+    ):
         assert (folder / f"{sample}.csv").read_text() == made[f"{sample}.csv"]
         p = profile(sample)
         assert (len(p.table.rows), len(p.table.header), p.missing_cells) == (rows, 2, 0)
         assert [c.type for c in p.columns] == ["date", "numeric"]
     # The first price is the stated start, 100.
     assert made["random_walk_prices.csv"].splitlines()[1] == "2024-01-01,100.0000"
+
+
+def _sample_prices(name: str) -> tuple[list[str], np.ndarray]:
+    from pathlib import Path
+
+    lines = (Path(model.__file__).parent / "samples" / f"{name}.csv").read_text().splitlines()[1:]
+    dates = [line.split(",")[0] for line in lines]
+    return dates, np.array([float(line.split(",")[1]) for line in lines])
+
+
+def test_backtest_samples_planted_edges() -> None:
+    """Roadmap 6.1 samples: business days, and the planted coefficients recovered within their
+    sampling error. For an AR(1) with coefficient phi, the least-squares estimate from n values
+    has standard error about sqrt((1 - phi^2)/n) (Box and Jenkins); 4 standard errors keep the
+    false-alarm rate below 1e-4 for this one fixed draw (the files are fixed, so it either
+    passes or the generator changed)."""
+    from datetime import date
+
+    for name in ("momentum_prices", "mean_reverting_prices"):
+        dates, p = _sample_prices(name)
+        assert len(p) == 1000
+        assert all(date.fromisoformat(d).weekday() < 5 for d in dates)
+        assert np.all(p > 0)
+    _, p = _sample_prices("momentum_prices")
+    u = np.diff(np.log(p))
+    phi = float(np.dot(u[1:] - u.mean(), u[:-1] - u.mean()) / np.dot(u - u.mean(), u - u.mean()))
+    assert abs(phi - 0.15) <= 4 * math.sqrt((1 - 0.15**2) / len(u))
+    _, p = _sample_prices("mean_reverting_prices")
+    x = np.log(p) - math.log(100.0)
+    phi = float(np.dot(x[1:], x[:-1]) / np.dot(x[:-1], x[:-1]))  # no intercept: mean 0 known
+    assert abs(phi - 0.97) <= 4 * math.sqrt((1 - 0.97**2) / (len(x) - 1))

@@ -1875,5 +1875,63 @@
    "ar1_known_parameters_hits": 290,
    "replications": 300
   }
+ },
+ {
+  "environment": {
+   "cpu": "Intel(R) Xeon(R) Processor @ 2.10GHz",
+   "numpy_version": "2.5.4",
+   "platform": "linux-x86_64",
+   "scipy_version": "1.18.1"
+  },
+  "inputs": {
+   "column": 1,
+   "cost_bps": 5.0,
+   "dataset": {
+    "byte_size": 19430,
+    "sha256": "ecf9f44afbe766fbfc3d19a8123ac6d17f2ac32efab1d6b5f0e5118d8ab97574"
+   },
+   "direction": "long_short",
+   "options": {
+    "column_types": [],
+    "delimiter": "comma",
+    "missing_markers": [
+     "N/A",
+     "NA",
+     "NaN",
+     "None",
+     "null"
+    ]
+   },
+   "periods_per_year": null,
+   "recipe": {
+    "sha256": "4430e7786edc0f8419f02e909c15422ebf572287a58132d8f6f33250ce053121",
+    "steps": 0
+   },
+   "strategy": {
+    "entry": 1.5,
+    "kind": "mean_reversion",
+    "window": 20
+   },
+   "time_column": 0
+  },
+  "model_id": "quant.backtest.run",
+  "model_version": "1.0.0",
+  "output_digest": "31f9465b8a1c90e61a6edd8fb8f52050c6ff6fb430d7904eb309323681b581e4",
+  "summary": {
+   "benchmark_total_return": -0.015605572430543946,
+   "break_even_status": "value",
+   "direction": "long_short",
+   "max_drawdown": 0.14350928163980115,
+   "periods": 979,
+   "periods_per_year": 252,
+   "rows": 1000,
+   "ruined": false,
+   "sample_id": "mean_reverting_prices",
+   "sharpe": 0.6703260541518613,
+   "source": "sample",
+   "strategy": "mean_reversion",
+   "total_return": 0.23048202760226744,
+   "trades": 203
+  }
  }
 ]

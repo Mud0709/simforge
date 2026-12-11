@@ -477,6 +477,19 @@ CASES: list[tuple[str, str, dict[str, Any], bytes | None]] = [
         {"scenario": "ar1", "n": 40, "horizon": 3, "replications": 300, "seed": 21},
         None,
     ),
+    (
+        "quant.backtest.run",
+        "/api/v1/quant/backtest/run",
+        {
+            "source": {"kind": "sample", "sample_id": "mean_reverting_prices"},
+            "column": "price",
+            "time_column": "date",
+            "strategy": {"kind": "mean_reversion", "window": 20, "entry": 1.5},
+            "direction": "long_short",
+            "cost_bps": 5.0,
+        },
+        None,
+    ),
 ]
 
 

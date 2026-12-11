@@ -43,6 +43,8 @@ def test_samples_are_listed(client: TestClient) -> None:
         "random_walk_prices",
         "ar1_series",
         "monthly_season",
+        "momentum_prices",
+        "mean_reverting_prices",
     ]
 
 
