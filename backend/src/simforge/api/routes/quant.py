@@ -24,8 +24,17 @@ from simforge.quant.profiling.schemas import (
     ProfileResponse,
     SampleInfo,
 )
+from simforge.quant.series import forecast_coverage_model as forecast_covering
+from simforge.quant.series import forecast_model as forecasting
 from simforge.quant.series import model as analysing
-from simforge.quant.series.schemas import SeriesRequest, SeriesResponse
+from simforge.quant.series.schemas import (
+    ForecastCoverageRequest,
+    ForecastCoverageResponse,
+    ForecastRequest,
+    ForecastResponse,
+    SeriesRequest,
+    SeriesResponse,
+)
 from simforge.quant.stats import correlation_model as correlating
 from simforge.quant.stats import coverage_model as covering
 from simforge.quant.stats import ols_coverage_model as ols_covering
@@ -805,3 +814,168 @@ SERIES_ANALYSE = ModelEntry(
 @router.post("/series/analyse")
 async def series_analyse(request: SeriesRequest, repo: Repository) -> SeriesResponse:
     return await execute(SERIES_ANALYSE, request, repo, save=request.save_experiment)
+
+
+# --- Forecasting (roadmap 5.6) ------------------------------------------------------------------
+
+
+def _forecast_inputs(_: ForecastRequest, result: forecasting.ForecastComputation) -> dict[str, Any]:
+    # As 5.5: columns as positions, the settings as sent (nulls stay null for replay).
+    return {
+        "dataset": {"sha256": result.dataset.sha256, "byte_size": result.dataset.byte_size},
+        "options": result.options.model_dump(mode="json"),
+        "recipe": {"sha256": result.recipe_sha256, "steps": result.recipe_steps},
+        "column": result.column.index,
+        "time_column": None if result.time_column is None else result.time_column.index,
+        **result.settings.model_dump(mode="json"),
+    }
+
+
+def _forecast_summary(result: forecasting.ForecastComputation) -> dict[str, Any]:
+    r = result.resolved
+    return {
+        "source": result.dataset.source,
+        "sample_id": result.dataset.sample_id,
+        "rows": result.n_rows,
+        "t": r.t,
+        "horizon": r.horizon,
+        "methods": list(r.methods),
+        "origins_used": r.origins_used,
+        "initial": r.initial,
+        "ar_order": None if result.ar is None else result.ar.order,
+    }
+
+
+def _forecast_response(
+    request: ForecastRequest, result: forecasting.ForecastComputation, metadata: RunMetadata
+) -> ForecastResponse:
+    return ForecastResponse(
+        model=forecasting.MODEL_INFO,
+        dataset=result.dataset,
+        options=result.options,
+        recipe_sha256=result.recipe_sha256,
+        recipe_steps=result.recipe_steps,
+        n_rows=result.n_rows,
+        column=result.column,
+        time_column=result.time_column,
+        settings=result.settings,
+        resolved=result.resolved,
+        plot=result.plot,
+        forecasts=result.forecasts,
+        ar=result.ar,
+        evaluation=result.evaluation,
+        notes=result.notes,
+        assumptions=forecasting.ASSUMPTIONS,
+        checks=result.checks,
+        method_note=forecasting.METHOD_NOTE,
+        metadata=metadata,
+    )
+
+
+def _forecast_rebuild(inputs: dict[str, Any], dataset: bytes | None) -> ForecastRequest:
+    """As 5.5: the file and recipe as for a cleaning run, then positions to names."""
+    clean = _clean_rebuild(inputs, dataset)
+    _, table = load_table(clean.source, clean.options, clean.recipe)
+    header = table.header
+    column: int = inputs["column"]
+    time_position: int | None = inputs["time_column"]
+    extra = [] if time_position is None else [time_position]
+    if any(not 0 <= i < len(header) for i in [column, *extra]):
+        raise LookupError("the stored column positions do not fit the cleaned table")
+    return ForecastRequest.model_validate(
+        {
+            "source": clean.source.model_dump(mode="json"),
+            "options": inputs["options"],
+            "recipe": clean.recipe.model_dump(mode="json"),
+            "column": header[column],
+            "time_column": None if time_position is None else header[time_position],
+            "log": inputs["log"],
+            "horizon": inputs["horizon"],
+            "period": inputs["period"],
+            "methods": inputs["methods"],
+            "ar_order": inputs["ar_order"],
+            "origins": inputs["origins"],
+            "initial": inputs["initial"],
+            "save_experiment": False,
+        }
+    )
+
+
+SERIES_FORECAST = ModelEntry(
+    info=forecasting.MODEL_INFO,
+    request_type=ForecastRequest,
+    compute=forecasting.run,
+    inputs=_forecast_inputs,
+    summary=_forecast_summary,
+    respond=_forecast_response,
+    elapsed_ms=lambda r: r.elapsed_ms,
+    rebuild=_forecast_rebuild,
+    # Counts, the resolved settings and the chosen order only: exact for the same inputs.
+    tolerances=lambda inputs, summary: {
+        "*": Tolerance.exact("Counts and resolved settings: exact by definition.")
+    },
+    replay_needs_file=lambda inputs: (
+        profiling.sample_with_hash(inputs["dataset"]["sha256"]) is None
+    ),
+    replay_needs_recipe=lambda inputs: inputs["recipe"]["steps"] != 0,
+    headline=lambda s: (
+        f"{len(s['methods'])} methods, {s['horizon']} steps ahead of {s['t']} values"
+        + (f", AR({s['ar_order']})" if s["ar_order"] is not None else "")
+        + (f", {s['origins_used']} origins" if s["origins_used"] else "")
+    ),
+)
+
+
+@router.post("/series/forecast")
+async def series_forecast(request: ForecastRequest, repo: Repository) -> ForecastResponse:
+    return await execute(SERIES_FORECAST, request, repo, save=request.save_experiment)
+
+
+def _forecast_coverage_response(
+    request: ForecastCoverageRequest,
+    result: forecast_covering.ForecastCoverageComputation,
+    metadata: RunMetadata,
+) -> ForecastCoverageResponse:
+    return ForecastCoverageResponse(
+        model=forecast_covering.MODEL_INFO,
+        scenario=request.scenario,
+        n=request.n,
+        horizon=request.horizon,
+        replications=request.replications,
+        level=request.level,
+        seed=request.seed,
+        rows=result.rows,
+        assumptions=forecast_covering.ASSUMPTIONS,
+        checks=result.checks,
+        method_note=forecast_covering.METHOD_NOTE,
+        metadata=metadata,
+    )
+
+
+SERIES_FORECAST_COVERAGE = ModelEntry(
+    info=forecast_covering.MODEL_INFO,
+    request_type=ForecastCoverageRequest,
+    compute=forecast_covering.run,
+    inputs=lambda request, _: request.model_dump(mode="json", exclude={"save_experiment"}),
+    summary=lambda result: {
+        **{f"{r.row}_hits": r.hits for r in result.rows},
+        "replications": result.request.replications,
+    },
+    respond=_forecast_coverage_response,
+    elapsed_ms=lambda r: r.elapsed_ms,
+    rebuild=lambda inputs, dataset: ForecastCoverageRequest.model_validate(
+        {**inputs, "save_experiment": False}
+    ),
+    # Seeded counts: the same seed gives the same draws, so any change is a real change.
+    tolerances=lambda inputs, summary: {
+        "*": Tolerance.exact("Seeded counts: exact for the same NumPy generator.")
+    },
+    headline=lambda s: f"{s['replications']} simulated forecasts per interval",
+)
+
+
+@router.post("/series/forecast/coverage")
+async def series_forecast_coverage(
+    request: ForecastCoverageRequest, repo: Repository
+) -> ForecastCoverageResponse:
+    return await execute(SERIES_FORECAST_COVERAGE, request, repo, save=request.save_experiment)

@@ -540,6 +540,168 @@
         "title": "AngleSweepResponse",
         "type": "object"
       },
+      "ArCoefficient": {
+        "additionalProperties": false,
+        "properties": {
+          "estimate": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Estimate"
+          },
+          "name": {
+            "description": "intercept, or lag k.",
+            "title": "Name",
+            "type": "string"
+          },
+          "se": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Classical SE: conditional, asymptotic.",
+            "title": "Se"
+          }
+        },
+        "required": [
+          "name",
+          "estimate",
+          "se"
+        ],
+        "title": "ArCoefficient",
+        "type": "object"
+      },
+      "ArDetails": {
+        "additionalProperties": false,
+        "properties": {
+          "aics": {
+            "anyOf": [
+              {
+                "items": {
+                  "anyOf": [
+                    {
+                      "type": "number"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "AIC for orders 1..P on a common sample (None: not scored); None if given.",
+            "title": "Aics"
+          },
+          "chosen_by": {
+            "enum": [
+              "aic",
+              "given"
+            ],
+            "title": "Chosen By",
+            "type": "string"
+          },
+          "coefficients": {
+            "items": {
+              "$ref": "#/components/schemas/ArCoefficient"
+            },
+            "title": "Coefficients",
+            "type": "array"
+          },
+          "largest_root": {
+            "title": "Largest Root",
+            "type": "number"
+          },
+          "ljung_box_df": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ljung Box Df"
+          },
+          "ljung_box_h": {
+            "title": "Ljung Box H",
+            "type": "integer"
+          },
+          "ljung_box_p": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ljung Box P"
+          },
+          "ljung_box_statistic": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ljung Box Statistic"
+          },
+          "n_eff": {
+            "title": "N Eff",
+            "type": "integer"
+          },
+          "order": {
+            "title": "Order",
+            "type": "integer"
+          },
+          "sigma": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Sigma"
+          },
+          "stationary": {
+            "title": "Stationary",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "order",
+          "chosen_by",
+          "aics",
+          "n_eff",
+          "coefficients",
+          "sigma",
+          "largest_root",
+          "stationary",
+          "ljung_box_h",
+          "ljung_box_df",
+          "ljung_box_statistic",
+          "ljung_box_p"
+        ],
+        "title": "ArDetails",
+        "type": "object"
+      },
       "Assumption": {
         "additionalProperties": false,
         "description": "A modelling assumption, stated so a reader can judge when the model stops applying.",
@@ -4117,6 +4279,763 @@
         "title": "ForcePulse",
         "type": "object"
       },
+      "ForecastCoverageRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "horizon": {
+            "default": 1,
+            "description": "Steps ahead.",
+            "maximum": 20.0,
+            "minimum": 1.0,
+            "title": "Horizon",
+            "type": "integer"
+          },
+          "level": {
+            "default": 0.95,
+            "description": "Interval level: 0.8 or 0.95.",
+            "enum": [
+              0.8,
+              0.95
+            ],
+            "title": "Level",
+            "type": "number"
+          },
+          "n": {
+            "default": 30,
+            "description": "History length.",
+            "maximum": 1000.0,
+            "minimum": 20.0,
+            "title": "N",
+            "type": "integer"
+          },
+          "replications": {
+            "default": 5000,
+            "description": "Simulated series.",
+            "maximum": 20000.0,
+            "minimum": 100.0,
+            "title": "Replications",
+            "type": "integer"
+          },
+          "save_experiment": {
+            "default": false,
+            "title": "Save Experiment",
+            "type": "boolean"
+          },
+          "scenario": {
+            "default": "random_walk",
+            "description": "random_walk (y_t = y_{t-1} + e_t) or ar1 (phi 0.7, 100 burn-in values); e ~ N(0, 1).",
+            "enum": [
+              "random_walk",
+              "ar1"
+            ],
+            "title": "Scenario",
+            "type": "string"
+          },
+          "seed": {
+            "default": 12345,
+            "description": "Seed of PCG64(seed).",
+            "maximum": 9007199254740991.0,
+            "minimum": 0.0,
+            "title": "Seed",
+            "type": "integer"
+          }
+        },
+        "title": "ForecastCoverageRequest",
+        "type": "object"
+      },
+      "ForecastCoverageResponse": {
+        "additionalProperties": false,
+        "properties": {
+          "assumptions": {
+            "items": {
+              "$ref": "#/components/schemas/Assumption"
+            },
+            "title": "Assumptions",
+            "type": "array"
+          },
+          "checks": {
+            "items": {
+              "$ref": "#/components/schemas/ValidationCheck"
+            },
+            "title": "Checks",
+            "type": "array"
+          },
+          "horizon": {
+            "title": "Horizon",
+            "type": "integer"
+          },
+          "level": {
+            "title": "Level",
+            "type": "number"
+          },
+          "metadata": {
+            "$ref": "#/components/schemas/RunMetadata"
+          },
+          "method_note": {
+            "title": "Method Note",
+            "type": "string"
+          },
+          "model": {
+            "$ref": "#/components/schemas/ModelInfo"
+          },
+          "n": {
+            "title": "N",
+            "type": "integer"
+          },
+          "replications": {
+            "title": "Replications",
+            "type": "integer"
+          },
+          "rows": {
+            "items": {
+              "$ref": "#/components/schemas/ForecastCoverageRow"
+            },
+            "title": "Rows",
+            "type": "array"
+          },
+          "scenario": {
+            "enum": [
+              "random_walk",
+              "ar1"
+            ],
+            "title": "Scenario",
+            "type": "string"
+          },
+          "seed": {
+            "title": "Seed",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "model",
+          "scenario",
+          "n",
+          "horizon",
+          "replications",
+          "level",
+          "seed",
+          "rows",
+          "assumptions",
+          "checks",
+          "method_note",
+          "metadata"
+        ],
+        "title": "ForecastCoverageResponse",
+        "type": "object"
+      },
+      "ForecastCoverageRow": {
+        "additionalProperties": false,
+        "properties": {
+          "band_high": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Band High"
+          },
+          "band_low": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "99.9 % binomial range around ``exact``.",
+            "title": "Band Low"
+          },
+          "coverage": {
+            "title": "Coverage",
+            "type": "number"
+          },
+          "exact": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The exact coverage, or None where only observed.",
+            "title": "Exact"
+          },
+          "hits": {
+            "title": "Hits",
+            "type": "integer"
+          },
+          "label": {
+            "enum": [
+              "exact",
+              "observed"
+            ],
+            "title": "Label",
+            "type": "string"
+          },
+          "row": {
+            "enum": [
+              "naive_known_sigma",
+              "naive",
+              "drift",
+              "ar1_known_parameters",
+              "ar1_fitted"
+            ],
+            "title": "Row",
+            "type": "string"
+          }
+        },
+        "required": [
+          "row",
+          "hits",
+          "coverage",
+          "exact",
+          "band_low",
+          "band_high",
+          "label"
+        ],
+        "title": "ForecastCoverageRow",
+        "type": "object"
+      },
+      "ForecastEvaluation": {
+        "additionalProperties": false,
+        "properties": {
+          "benchmark": {
+            "enum": [
+              "naive",
+              "seasonal_naive"
+            ],
+            "title": "Benchmark",
+            "type": "string"
+          },
+          "initial": {
+            "title": "Initial",
+            "type": "integer"
+          },
+          "origins": {
+            "description": "Training lengths t at each origin.",
+            "items": {
+              "type": "integer"
+            },
+            "title": "Origins",
+            "type": "array"
+          },
+          "scores": {
+            "items": {
+              "$ref": "#/components/schemas/MethodScore"
+            },
+            "title": "Scores",
+            "type": "array"
+          }
+        },
+        "required": [
+          "origins",
+          "initial",
+          "scores",
+          "benchmark"
+        ],
+        "title": "ForecastEvaluation",
+        "type": "object"
+      },
+      "ForecastPlot": {
+        "additionalProperties": false,
+        "description": "Every k-th value of the series (5.2's rule, at most ``cap``) plus the last 2h always.",
+        "properties": {
+          "cap": {
+            "title": "Cap",
+            "type": "integer"
+          },
+          "dates": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Dates"
+          },
+          "k": {
+            "title": "K",
+            "type": "integer"
+          },
+          "positions": {
+            "items": {
+              "type": "integer"
+            },
+            "title": "Positions",
+            "type": "array"
+          },
+          "source_rows": {
+            "items": {
+              "type": "integer"
+            },
+            "title": "Source Rows",
+            "type": "array"
+          },
+          "values": {
+            "items": {
+              "type": "number"
+            },
+            "title": "Values",
+            "type": "array"
+          }
+        },
+        "required": [
+          "k",
+          "cap",
+          "positions",
+          "source_rows",
+          "dates",
+          "values"
+        ],
+        "title": "ForecastPlot",
+        "type": "object"
+      },
+      "ForecastRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "ar_order": {
+            "anyOf": [
+              {
+                "maximum": 24.0,
+                "minimum": 1.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "AR order p; null = chosen by AIC from 1..min(12, floor(T/10)).",
+            "title": "Ar Order"
+          },
+          "column": {
+            "description": "The numeric column forecast.",
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Column",
+            "type": "string"
+          },
+          "horizon": {
+            "anyOf": [
+              {
+                "maximum": 100.0,
+                "minimum": 1.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Steps ahead; null = min(10, ceil(T/2) - 1). Must be below T/2.",
+            "title": "Horizon"
+          },
+          "initial": {
+            "anyOf": [
+              {
+                "maximum": 50000.0,
+                "minimum": 10.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Values in the first training window; null = max(ceil(T/2), m + 1, 3P + 3).",
+            "title": "Initial"
+          },
+          "log": {
+            "default": false,
+            "description": "Forecast ln y and map back with exp (every value must be > 0); the point forecast is then the median.",
+            "title": "Log",
+            "type": "boolean"
+          },
+          "methods": {
+            "anyOf": [
+              {
+                "items": {
+                  "enum": [
+                    "mean",
+                    "naive",
+                    "seasonal_naive",
+                    "drift",
+                    "ar"
+                  ],
+                  "type": "string"
+                },
+                "maxItems": 5,
+                "minItems": 1,
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Any of mean, naive, seasonal_naive (needs a period), drift, ar; no repeats. null = every method that applies.",
+            "title": "Methods"
+          },
+          "options": {
+            "$ref": "#/components/schemas/ParseOptions"
+          },
+          "origins": {
+            "default": 20,
+            "description": "Rolling-origin evaluation: the number of forecast origins (0 = none).",
+            "maximum": 200.0,
+            "minimum": 0.0,
+            "title": "Origins",
+            "type": "integer"
+          },
+          "period": {
+            "anyOf": [
+              {
+                "maximum": 1000.0,
+                "minimum": 2.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Seasonal period (seasonal naive and the MASE scale); at most T/2.",
+            "title": "Period"
+          },
+          "recipe": {
+            "$ref": "#/components/schemas/Recipe"
+          },
+          "save_experiment": {
+            "default": false,
+            "description": "Opt in to logging this run. Stored: hashes, options, column positions and the settings; never names or values.",
+            "title": "Save Experiment",
+            "type": "boolean"
+          },
+          "source": {
+            "discriminator": {
+              "mapping": {
+                "sample": "#/components/schemas/SampleSource",
+                "upload": "#/components/schemas/UploadSource"
+              },
+              "propertyName": "kind"
+            },
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/UploadSource"
+              },
+              {
+                "$ref": "#/components/schemas/SampleSource"
+              }
+            ],
+            "title": "Source"
+          },
+          "time_column": {
+            "anyOf": [
+              {
+                "maxLength": 200,
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "A date column giving the time order; without it the file's order is used.",
+            "title": "Time Column"
+          }
+        },
+        "required": [
+          "source",
+          "column"
+        ],
+        "title": "ForecastRequest",
+        "type": "object"
+      },
+      "ForecastResolved": {
+        "additionalProperties": false,
+        "description": "The settings as used.",
+        "properties": {
+          "benchmark": {
+            "enum": [
+              "naive",
+              "seasonal_naive"
+            ],
+            "title": "Benchmark",
+            "type": "string"
+          },
+          "horizon": {
+            "title": "Horizon",
+            "type": "integer"
+          },
+          "initial": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "None without an evaluation.",
+            "title": "Initial"
+          },
+          "methods": {
+            "items": {
+              "enum": [
+                "mean",
+                "naive",
+                "seasonal_naive",
+                "drift",
+                "ar"
+              ],
+              "type": "string"
+            },
+            "title": "Methods",
+            "type": "array"
+          },
+          "origins_used": {
+            "description": "Distinct origins (repeats removed); 0 = none.",
+            "title": "Origins Used",
+            "type": "integer"
+          },
+          "t": {
+            "description": "Values in the series (T).",
+            "title": "T",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "t",
+          "horizon",
+          "methods",
+          "initial",
+          "origins_used",
+          "benchmark"
+        ],
+        "title": "ForecastResolved",
+        "type": "object"
+      },
+      "ForecastResponse": {
+        "additionalProperties": false,
+        "properties": {
+          "ar": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ArDetails"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "assumptions": {
+            "items": {
+              "$ref": "#/components/schemas/Assumption"
+            },
+            "title": "Assumptions",
+            "type": "array"
+          },
+          "checks": {
+            "items": {
+              "$ref": "#/components/schemas/ValidationCheck"
+            },
+            "title": "Checks",
+            "type": "array"
+          },
+          "column": {
+            "$ref": "#/components/schemas/SeriesColumn"
+          },
+          "dataset": {
+            "$ref": "#/components/schemas/DatasetIdentity"
+          },
+          "evaluation": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ForecastEvaluation"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "forecasts": {
+            "items": {
+              "$ref": "#/components/schemas/MethodForecast"
+            },
+            "title": "Forecasts",
+            "type": "array"
+          },
+          "metadata": {
+            "$ref": "#/components/schemas/RunMetadata"
+          },
+          "method_note": {
+            "title": "Method Note",
+            "type": "string"
+          },
+          "model": {
+            "$ref": "#/components/schemas/ModelInfo"
+          },
+          "n_rows": {
+            "title": "N Rows",
+            "type": "integer"
+          },
+          "notes": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Notes",
+            "type": "array"
+          },
+          "options": {
+            "$ref": "#/components/schemas/ParseOptions"
+          },
+          "plot": {
+            "$ref": "#/components/schemas/ForecastPlot"
+          },
+          "recipe_sha256": {
+            "title": "Recipe Sha256",
+            "type": "string"
+          },
+          "recipe_steps": {
+            "title": "Recipe Steps",
+            "type": "integer"
+          },
+          "resolved": {
+            "$ref": "#/components/schemas/ForecastResolved"
+          },
+          "settings": {
+            "$ref": "#/components/schemas/ForecastSettings"
+          },
+          "time_column": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/SeriesColumn"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "model",
+          "dataset",
+          "options",
+          "recipe_sha256",
+          "recipe_steps",
+          "n_rows",
+          "column",
+          "time_column",
+          "settings",
+          "resolved",
+          "plot",
+          "forecasts",
+          "ar",
+          "evaluation",
+          "notes",
+          "assumptions",
+          "checks",
+          "method_note",
+          "metadata"
+        ],
+        "title": "ForecastResponse",
+        "type": "object"
+      },
+      "ForecastSettings": {
+        "additionalProperties": false,
+        "description": "The settings as sent (nulls stay null).",
+        "properties": {
+          "ar_order": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ar Order"
+          },
+          "horizon": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Horizon"
+          },
+          "initial": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Initial"
+          },
+          "log": {
+            "title": "Log",
+            "type": "boolean"
+          },
+          "methods": {
+            "anyOf": [
+              {
+                "items": {
+                  "enum": [
+                    "mean",
+                    "naive",
+                    "seasonal_naive",
+                    "drift",
+                    "ar"
+                  ],
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Methods"
+          },
+          "origins": {
+            "title": "Origins",
+            "type": "integer"
+          },
+          "period": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Period"
+          }
+        },
+        "required": [
+          "log",
+          "horizon",
+          "period",
+          "methods",
+          "ar_order",
+          "origins",
+          "initial"
+        ],
+        "title": "ForecastSettings",
+        "type": "object"
+      },
       "ForwardFill": {
         "additionalProperties": false,
         "properties": {
@@ -6115,6 +7034,51 @@
         "title": "InterpolatedConventions",
         "type": "object"
       },
+      "Interval": {
+        "additionalProperties": false,
+        "properties": {
+          "level": {
+            "title": "Level",
+            "type": "number"
+          },
+          "lower": {
+            "description": "None where exp or a sum overflowed.",
+            "items": {
+              "anyOf": [
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "title": "Lower",
+            "type": "array"
+          },
+          "upper": {
+            "items": {
+              "anyOf": [
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "title": "Upper",
+            "type": "array"
+          }
+        },
+        "required": [
+          "level",
+          "lower",
+          "upper"
+        ],
+        "title": "Interval",
+        "type": "object"
+      },
       "KindCounts": {
         "additionalProperties": false,
         "description": "How the non-missing cells were classified, before any override.",
@@ -7325,6 +8289,180 @@
           "pes_ib"
         ],
         "title": "MarketSummary",
+        "type": "object"
+      },
+      "MethodForecast": {
+        "additionalProperties": false,
+        "properties": {
+          "intervals": {
+            "description": "80 % and 95 %.",
+            "items": {
+              "$ref": "#/components/schemas/Interval"
+            },
+            "title": "Intervals",
+            "type": "array"
+          },
+          "label": {
+            "const": "approximate",
+            "default": "approximate",
+            "title": "Label",
+            "type": "string"
+          },
+          "method": {
+            "enum": [
+              "mean",
+              "naive",
+              "seasonal_naive",
+              "drift",
+              "ar"
+            ],
+            "title": "Method",
+            "type": "string"
+          },
+          "point": {
+            "description": "Steps 1..h; the median on the original scale with log.",
+            "items": {
+              "anyOf": [
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "title": "Point",
+            "type": "array"
+          },
+          "point_label": {
+            "enum": [
+              "mean",
+              "median"
+            ],
+            "title": "Point Label",
+            "type": "string"
+          },
+          "sigma": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "One-step sigma_hat, on the log scale with log; None if it overflowed.",
+            "title": "Sigma"
+          }
+        },
+        "required": [
+          "method",
+          "point",
+          "point_label",
+          "intervals",
+          "sigma"
+        ],
+        "title": "MethodForecast",
+        "type": "object"
+      },
+      "MethodScore": {
+        "additionalProperties": false,
+        "properties": {
+          "failed": {
+            "title": "Failed",
+            "type": "integer"
+          },
+          "forecasts": {
+            "title": "Forecasts",
+            "type": "integer"
+          },
+          "mae": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Mae"
+          },
+          "mase": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Mase"
+          },
+          "mase_dropped": {
+            "title": "Mase Dropped",
+            "type": "integer"
+          },
+          "method": {
+            "enum": [
+              "mean",
+              "naive",
+              "seasonal_naive",
+              "drift",
+              "ar"
+            ],
+            "title": "Method",
+            "type": "string"
+          },
+          "rmse": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Rmse"
+          },
+          "step_mae": {
+            "items": {
+              "anyOf": [
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "title": "Step Mae",
+            "type": "array"
+          },
+          "worse_than_benchmark": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "MAE above the benchmark's on the same origins; None if not comparable.",
+            "title": "Worse Than Benchmark"
+          }
+        },
+        "required": [
+          "method",
+          "mae",
+          "rmse",
+          "mase",
+          "step_mae",
+          "forecasts",
+          "failed",
+          "mase_dropped",
+          "worse_than_benchmark"
+        ],
+        "title": "MethodScore",
         "type": "object"
       },
       "MethodStudyResult": {
@@ -12895,6 +14033,12 @@
               },
               {
                 "$ref": "#/components/schemas/SeriesResponse"
+              },
+              {
+                "$ref": "#/components/schemas/ForecastResponse"
+              },
+              {
+                "$ref": "#/components/schemas/ForecastCoverageResponse"
               },
               {
                 "$ref": "#/components/schemas/QuadraticDragResponse"
@@ -19808,6 +20952,88 @@
           }
         },
         "summary": "Series Analyse",
+        "tags": [
+          "quant"
+        ]
+      }
+    },
+    "/api/v1/quant/series/forecast": {
+      "post": {
+        "operationId": "series_forecast_api_v1_quant_series_forecast_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ForecastRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ForecastResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Series Forecast",
+        "tags": [
+          "quant"
+        ]
+      }
+    },
+    "/api/v1/quant/series/forecast/coverage": {
+      "post": {
+        "operationId": "series_forecast_coverage_api_v1_quant_series_forecast_coverage_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ForecastCoverageRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ForecastCoverageResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Series Forecast Coverage",
         "tags": [
           "quant"
         ]

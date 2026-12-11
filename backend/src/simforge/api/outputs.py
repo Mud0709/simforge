@@ -51,6 +51,8 @@ from simforge.api.routes.quant import (
     DATA_EXPLORE,
     DATASET_PROFILE,
     SERIES_ANALYSE,
+    SERIES_FORECAST,
+    SERIES_FORECAST_COVERAGE,
     STATS_CORRELATION,
     STATS_CORRELATION_COVERAGE,
     STATS_OLS,
@@ -90,7 +92,11 @@ from simforge.physics.projectile.schemas import AngleSweepResponse, ProjectileRe
 from simforge.quant.data.recipe import Recipe
 from simforge.quant.data.schemas import CleanResponse, ExploreResponse
 from simforge.quant.profiling.schemas import ProfileResponse
-from simforge.quant.series.schemas import SeriesResponse
+from simforge.quant.series.schemas import (
+    ForecastCoverageResponse,
+    ForecastResponse,
+    SeriesResponse,
+)
 from simforge.quant.stats.schemas import (
     CorrelationResponse,
     CoverageResponse,
@@ -122,6 +128,8 @@ ModelResponse = Annotated[
     | Annotated[OlsResponse, Tag(STATS_OLS.info.id)]
     | Annotated[OlsCoverageResponse, Tag(STATS_OLS_COVERAGE.info.id)]
     | Annotated[SeriesResponse, Tag(SERIES_ANALYSE.info.id)]
+    | Annotated[ForecastResponse, Tag(SERIES_FORECAST.info.id)]
+    | Annotated[ForecastCoverageResponse, Tag(SERIES_FORECAST_COVERAGE.info.id)]
     | Annotated[QuadraticDragResponse, Tag(QUADRATIC_DRAG.info.id)]
     | Annotated[QuadraticAngleSweepResponse, Tag(QUADRATIC_ANGLE_SWEEP.info.id)]
     | Annotated[OscillatorResponse, Tag(OSCILLATOR.info.id)]

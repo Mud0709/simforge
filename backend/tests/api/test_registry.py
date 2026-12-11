@@ -457,6 +457,26 @@ CASES: list[tuple[str, str, dict[str, Any], bytes | None]] = [
         },
         None,
     ),
+    (
+        "quant.series.forecast",
+        "/api/v1/quant/series/forecast",
+        {
+            "source": {"kind": "sample", "sample_id": "monthly_season"},
+            "column": "value",
+            "time_column": "month",
+            "log": True,
+            "period": 12,
+            "horizon": 12,
+            "origins": 10,
+        },
+        None,
+    ),
+    (
+        "quant.series.forecast.coverage",
+        "/api/v1/quant/series/forecast/coverage",
+        {"scenario": "ar1", "n": 40, "horizon": 3, "replications": 300, "seed": 21},
+        None,
+    ),
 ]
 
 

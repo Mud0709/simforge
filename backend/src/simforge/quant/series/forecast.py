@@ -25,6 +25,7 @@ LEVELS = (0.8, 0.95)
 Z = {level: float(stats.norm.ppf(0.5 + level / 2)) for level in LEVELS}
 MAX_AUTO_ORDER = 12
 ROOT_TOLERANCE = 1e-8
+PERFECT = 8.0 * EPS  # RSS at or below (8 eps)²·Σy² is an exact fit (5.4's rounding rule)
 
 
 @dataclass(frozen=True)
@@ -169,6 +170,8 @@ def fit_ar(y: FloatArray, p: int) -> ArFit | None:
         return None
     beta = linalg.solve_triangular(r[: p + 1, : p + 1], r[: p + 1, -1], check_finite=False)
     rss = math.fsum((r[p + 1 :, -1] ** 2).tolist())
+    if rss <= PERFECT**2 * _fsum(ys[p:] * ys[p:]):  # 5.4's rule: an exact fit to rounding
+        rss = 0.0
     sigma = math.sqrt(rss / (n - p - 1))
     return ArFit(p, float(beta[0]) / s, beta[1:].astype(np.float64), sigma / s, n)
 

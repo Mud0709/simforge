@@ -1793,5 +1793,87 @@
    "statsmodels_version": "0.15.0",
    "stl_ran": true
   }
+ },
+ {
+  "environment": {
+   "cpu": "Intel(R) Xeon(R) Processor @ 2.30GHz",
+   "numpy_version": "2.5.4",
+   "platform": "linux-x86_64",
+   "scipy_version": "1.18.1"
+  },
+  "inputs": {
+   "ar_order": null,
+   "column": 1,
+   "dataset": {
+    "byte_size": 2748,
+    "sha256": "c8d621f5f73d5f0245ea4cc79bd2551e639cf611a590bea08e5c6089ba009f5f"
+   },
+   "horizon": 12,
+   "initial": null,
+   "log": true,
+   "methods": null,
+   "options": {
+    "column_types": [],
+    "delimiter": "comma",
+    "missing_markers": [
+     "N/A",
+     "NA",
+     "NaN",
+     "None",
+     "null"
+    ]
+   },
+   "origins": 10,
+   "period": 12,
+   "recipe": {
+    "sha256": "4430e7786edc0f8419f02e909c15422ebf572287a58132d8f6f33250ce053121",
+    "steps": 0
+   },
+   "time_column": 0
+  },
+  "model_id": "quant.series.forecast",
+  "model_version": "1.0.0",
+  "output_digest": "9d00098d1cc56d7a560c8bb9f5fa4b9e6e2c376ce1065ecbc8cefc2422202243",
+  "summary": {
+   "ar_order": 12,
+   "horizon": 12,
+   "initial": 72,
+   "methods": [
+    "mean",
+    "naive",
+    "seasonal_naive",
+    "drift",
+    "ar"
+   ],
+   "origins_used": 10,
+   "rows": 144,
+   "sample_id": "monthly_season",
+   "source": "sample",
+   "t": 144
+  }
+ },
+ {
+  "environment": {
+   "cpu": "Intel(R) Xeon(R) Processor @ 2.30GHz",
+   "numpy_version": "2.5.4",
+   "platform": "linux-x86_64",
+   "scipy_version": "1.18.1"
+  },
+  "inputs": {
+   "horizon": 3,
+   "level": 0.95,
+   "n": 40,
+   "replications": 300,
+   "scenario": "ar1",
+   "seed": 21
+  },
+  "model_id": "quant.series.forecast.coverage",
+  "model_version": "1.0.0",
+  "output_digest": "4c8f1aa54e3f1c4507fae409af453c67ccced62f423afc55d59e14d31c52058e",
+  "summary": {
+   "ar1_fitted_hits": 285,
+   "ar1_known_parameters_hits": 290,
+   "replications": 300
+  }
  }
 ]

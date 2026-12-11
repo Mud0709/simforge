@@ -83,6 +83,7 @@ class Evaluation:
     origins: list[int]
     scores: dict[str, Score]
     benchmark: fc.Method
+    trained_on: list[int]  # the training length each origin's fits received, in order
 
 
 def _scale(train: FloatArray, period: int | None) -> tuple[float, float] | None:
@@ -118,8 +119,10 @@ def evaluate(
     failed = dict.fromkeys(methods, 0)
     dropped = dict.fromkeys(methods, 0)
     count = dict.fromkeys(methods, 0)
+    trained_on: list[int] = []
     for t in origins:
         train = y_work[:t].copy()  # the only slice of the data: nothing after t is visible
+        trained_on.append(len(train))
         actual = y_orig[t : t + h]
         scale = _scale(y_orig[:t].copy(), period)
         for m in methods:
@@ -156,4 +159,4 @@ def evaluate(
             s * (math.fsum(abs(e) / s for e in col) / len(col)) if col else None for col in sums[m]
         ]
         scores[m] = Score(mae, rmse, mase, step, count[m], failed[m], dropped[m])
-    return Evaluation(origins, scores, "naive" if period is None else "seasonal_naive")
+    return Evaluation(origins, scores, "naive" if period is None else "seasonal_naive", trained_on)

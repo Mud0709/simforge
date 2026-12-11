@@ -1187,6 +1187,40 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  "/api/v1/quant/series/forecast": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** Series Forecast */
+    post: operations["series_forecast_api_v1_quant_series_forecast_post"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/quant/series/forecast/coverage": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** Series Forecast Coverage */
+    post: operations["series_forecast_coverage_api_v1_quant_series_forecast_coverage_post"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   "/api/v1/quant/stats/correlation": {
     parameters: {
       query?: never;
@@ -1521,6 +1555,54 @@ export interface components {
        * @description m, closed form with no drag
        */
       vacuum_best_range: number;
+    };
+    /** ArCoefficient */
+    ArCoefficient: {
+      /** Estimate */
+      estimate: number | null;
+      /**
+       * Name
+       * @description intercept, or lag k.
+       */
+      name: string;
+      /**
+       * Se
+       * @description Classical SE: conditional, asymptotic.
+       */
+      se: number | null;
+    };
+    /** ArDetails */
+    ArDetails: {
+      /**
+       * Aics
+       * @description AIC for orders 1..P on a common sample (None: not scored); None if given.
+       */
+      aics: (number | null)[] | null;
+      /**
+       * Chosen By
+       * @enum {string}
+       */
+      chosen_by: "aic" | "given";
+      /** Coefficients */
+      coefficients: components["schemas"]["ArCoefficient"][];
+      /** Largest Root */
+      largest_root: number;
+      /** Ljung Box Df */
+      ljung_box_df: number | null;
+      /** Ljung Box H */
+      ljung_box_h: number;
+      /** Ljung Box P */
+      ljung_box_p: number | null;
+      /** Ljung Box Statistic */
+      ljung_box_statistic: number | null;
+      /** N Eff */
+      n_eff: number;
+      /** Order */
+      order: number;
+      /** Sigma */
+      sigma: number | null;
+      /** Stationary */
+      stationary: boolean;
     };
     /**
      * Assumption
@@ -3174,6 +3256,284 @@ export interface components {
        */
       t: number[];
     };
+    /** ForecastCoverageRequest */
+    ForecastCoverageRequest: {
+      /**
+       * Horizon
+       * @description Steps ahead.
+       * @default 1
+       */
+      horizon?: number;
+      /**
+       * Level
+       * @description Interval level: 0.8 or 0.95.
+       * @default 0.95
+       * @enum {number}
+       */
+      level?: 0.8 | 0.95;
+      /**
+       * N
+       * @description History length.
+       * @default 30
+       */
+      n?: number;
+      /**
+       * Replications
+       * @description Simulated series.
+       * @default 5000
+       */
+      replications?: number;
+      /**
+       * Save Experiment
+       * @default false
+       */
+      save_experiment?: boolean;
+      /**
+       * Scenario
+       * @description random_walk (y_t = y_{t-1} + e_t) or ar1 (phi 0.7, 100 burn-in values); e ~ N(0, 1).
+       * @default random_walk
+       * @enum {string}
+       */
+      scenario?: "random_walk" | "ar1";
+      /**
+       * Seed
+       * @description Seed of PCG64(seed).
+       * @default 12345
+       */
+      seed?: number;
+    };
+    /** ForecastCoverageResponse */
+    ForecastCoverageResponse: {
+      /** Assumptions */
+      assumptions: components["schemas"]["Assumption"][];
+      /** Checks */
+      checks: components["schemas"]["ValidationCheck"][];
+      /** Horizon */
+      horizon: number;
+      /** Level */
+      level: number;
+      metadata: components["schemas"]["RunMetadata"];
+      /** Method Note */
+      method_note: string;
+      model: components["schemas"]["ModelInfo"];
+      /** N */
+      n: number;
+      /** Replications */
+      replications: number;
+      /** Rows */
+      rows: components["schemas"]["ForecastCoverageRow"][];
+      /**
+       * Scenario
+       * @enum {string}
+       */
+      scenario: "random_walk" | "ar1";
+      /** Seed */
+      seed: number;
+    };
+    /** ForecastCoverageRow */
+    ForecastCoverageRow: {
+      /** Band High */
+      band_high: number | null;
+      /**
+       * Band Low
+       * @description 99.9 % binomial range around ``exact``.
+       */
+      band_low: number | null;
+      /** Coverage */
+      coverage: number;
+      /**
+       * Exact
+       * @description The exact coverage, or None where only observed.
+       */
+      exact: number | null;
+      /** Hits */
+      hits: number;
+      /**
+       * Label
+       * @enum {string}
+       */
+      label: "exact" | "observed";
+      /**
+       * Row
+       * @enum {string}
+       */
+      row: "naive_known_sigma" | "naive" | "drift" | "ar1_known_parameters" | "ar1_fitted";
+    };
+    /** ForecastEvaluation */
+    ForecastEvaluation: {
+      /**
+       * Benchmark
+       * @enum {string}
+       */
+      benchmark: "naive" | "seasonal_naive";
+      /** Initial */
+      initial: number;
+      /**
+       * Origins
+       * @description Training lengths t at each origin.
+       */
+      origins: number[];
+      /** Scores */
+      scores: components["schemas"]["MethodScore"][];
+    };
+    /**
+     * ForecastPlot
+     * @description Every k-th value of the series (5.2's rule, at most ``cap``) plus the last 2h always.
+     */
+    ForecastPlot: {
+      /** Cap */
+      cap: number;
+      /** Dates */
+      dates: string[] | null;
+      /** K */
+      k: number;
+      /** Positions */
+      positions: number[];
+      /** Source Rows */
+      source_rows: number[];
+      /** Values */
+      values: number[];
+    };
+    /** ForecastRequest */
+    ForecastRequest: {
+      /**
+       * Ar Order
+       * @description AR order p; null = chosen by AIC from 1..min(12, floor(T/10)).
+       */
+      ar_order?: number | null;
+      /**
+       * Column
+       * @description The numeric column forecast.
+       */
+      column: string;
+      /**
+       * Horizon
+       * @description Steps ahead; null = min(10, ceil(T/2) - 1). Must be below T/2.
+       */
+      horizon?: number | null;
+      /**
+       * Initial
+       * @description Values in the first training window; null = max(ceil(T/2), m + 1, 3P + 3).
+       */
+      initial?: number | null;
+      /**
+       * Log
+       * @description Forecast ln y and map back with exp (every value must be > 0); the point forecast is then the median.
+       * @default false
+       */
+      log?: boolean;
+      /**
+       * Methods
+       * @description Any of mean, naive, seasonal_naive (needs a period), drift, ar; no repeats. null = every method that applies.
+       */
+      methods?: ("mean" | "naive" | "seasonal_naive" | "drift" | "ar")[] | null;
+      options?: components["schemas"]["ParseOptions"];
+      /**
+       * Origins
+       * @description Rolling-origin evaluation: the number of forecast origins (0 = none).
+       * @default 20
+       */
+      origins?: number;
+      /**
+       * Period
+       * @description Seasonal period (seasonal naive and the MASE scale); at most T/2.
+       */
+      period?: number | null;
+      recipe?: components["schemas"]["Recipe"];
+      /**
+       * Save Experiment
+       * @description Opt in to logging this run. Stored: hashes, options, column positions and the settings; never names or values.
+       * @default false
+       */
+      save_experiment?: boolean;
+      /** Source */
+      source: components["schemas"]["UploadSource"] | components["schemas"]["SampleSource"];
+      /**
+       * Time Column
+       * @description A date column giving the time order; without it the file's order is used.
+       */
+      time_column?: string | null;
+    };
+    /**
+     * ForecastResolved
+     * @description The settings as used.
+     */
+    ForecastResolved: {
+      /**
+       * Benchmark
+       * @enum {string}
+       */
+      benchmark: "naive" | "seasonal_naive";
+      /** Horizon */
+      horizon: number;
+      /**
+       * Initial
+       * @description None without an evaluation.
+       */
+      initial: number | null;
+      /** Methods */
+      methods: ("mean" | "naive" | "seasonal_naive" | "drift" | "ar")[];
+      /**
+       * Origins Used
+       * @description Distinct origins (repeats removed); 0 = none.
+       */
+      origins_used: number;
+      /**
+       * T
+       * @description Values in the series (T).
+       */
+      t: number;
+    };
+    /** ForecastResponse */
+    ForecastResponse: {
+      ar: components["schemas"]["ArDetails"] | null;
+      /** Assumptions */
+      assumptions: components["schemas"]["Assumption"][];
+      /** Checks */
+      checks: components["schemas"]["ValidationCheck"][];
+      column: components["schemas"]["SeriesColumn"];
+      dataset: components["schemas"]["DatasetIdentity"];
+      evaluation: components["schemas"]["ForecastEvaluation"] | null;
+      /** Forecasts */
+      forecasts: components["schemas"]["MethodForecast"][];
+      metadata: components["schemas"]["RunMetadata"];
+      /** Method Note */
+      method_note: string;
+      model: components["schemas"]["ModelInfo"];
+      /** N Rows */
+      n_rows: number;
+      /** Notes */
+      notes: string[];
+      options: components["schemas"]["ParseOptions"];
+      plot: components["schemas"]["ForecastPlot"];
+      /** Recipe Sha256 */
+      recipe_sha256: string;
+      /** Recipe Steps */
+      recipe_steps: number;
+      resolved: components["schemas"]["ForecastResolved"];
+      settings: components["schemas"]["ForecastSettings"];
+      time_column: components["schemas"]["SeriesColumn"] | null;
+    };
+    /**
+     * ForecastSettings
+     * @description The settings as sent (nulls stay null).
+     */
+    ForecastSettings: {
+      /** Ar Order */
+      ar_order: number | null;
+      /** Horizon */
+      horizon: number | null;
+      /** Initial */
+      initial: number | null;
+      /** Log */
+      log: boolean;
+      /** Methods */
+      methods: ("mean" | "naive" | "seasonal_naive" | "drift" | "ar")[] | null;
+      /** Origins */
+      origins: number;
+      /** Period */
+      period: number | null;
+    };
     /** ForwardFill */
     ForwardFill: {
       /** Column */
@@ -4043,6 +4403,18 @@ export interface components {
        */
       variance: number;
     };
+    /** Interval */
+    Interval: {
+      /** Level */
+      level: number;
+      /**
+       * Lower
+       * @description None where exp or a sum overflowed.
+       */
+      lower: (number | null)[];
+      /** Upper */
+      upper: (number | null)[];
+    };
     /**
      * KindCounts
      * @description How the non-missing cells were classified, before any override.
@@ -4622,6 +4994,67 @@ export interface components {
       revenue_change: number | null;
       /** Yed */
       yed: number | null;
+    };
+    /** MethodForecast */
+    MethodForecast: {
+      /**
+       * Intervals
+       * @description 80 % and 95 %.
+       */
+      intervals: components["schemas"]["Interval"][];
+      /**
+       * Label
+       * @default approximate
+       * @constant
+       */
+      label?: "approximate";
+      /**
+       * Method
+       * @enum {string}
+       */
+      method: "mean" | "naive" | "seasonal_naive" | "drift" | "ar";
+      /**
+       * Point
+       * @description Steps 1..h; the median on the original scale with log.
+       */
+      point: (number | null)[];
+      /**
+       * Point Label
+       * @enum {string}
+       */
+      point_label: "mean" | "median";
+      /**
+       * Sigma
+       * @description One-step sigma_hat, on the log scale with log; None if it overflowed.
+       */
+      sigma: number | null;
+    };
+    /** MethodScore */
+    MethodScore: {
+      /** Failed */
+      failed: number;
+      /** Forecasts */
+      forecasts: number;
+      /** Mae */
+      mae: number | null;
+      /** Mase */
+      mase: number | null;
+      /** Mase Dropped */
+      mase_dropped: number;
+      /**
+       * Method
+       * @enum {string}
+       */
+      method: "mean" | "naive" | "seasonal_naive" | "drift" | "ar";
+      /** Rmse */
+      rmse: number | null;
+      /** Step Mae */
+      step_mae: (number | null)[];
+      /**
+       * Worse Than Benchmark
+       * @description MAE above the benchmark's on the same origins; None if not comparable.
+       */
+      worse_than_benchmark: boolean | null;
     };
     /** MethodStudyResult */
     MethodStudyResult: {
@@ -7233,6 +7666,8 @@ export interface components {
         | components["schemas"]["OlsResponse"]
         | components["schemas"]["OlsCoverageResponse"]
         | components["schemas"]["SeriesResponse"]
+        | components["schemas"]["ForecastResponse"]
+        | components["schemas"]["ForecastCoverageResponse"]
         | components["schemas"]["QuadraticDragResponse"]
         | components["schemas"]["QuadraticAngleSweepResponse"]
         | components["schemas"]["OscillatorResponse"]
@@ -11157,6 +11592,72 @@ export interface operations {
         };
         content: {
           "application/json": components["schemas"]["SeriesResponse"];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  series_forecast_api_v1_quant_series_forecast_post: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["ForecastRequest"];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ForecastResponse"];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  series_forecast_coverage_api_v1_quant_series_forecast_coverage_post: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["ForecastCoverageRequest"];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ForecastCoverageResponse"];
         };
       };
       /** @description Validation Error */

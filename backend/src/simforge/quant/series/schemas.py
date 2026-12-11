@@ -8,7 +8,7 @@ from __future__ import annotations
 
 from typing import Annotated, Literal
 
-from pydantic import Field
+from pydantic import Field, field_validator
 
 from simforge.core.schemas import Assumption, ModelInfo, RunMetadata, StrictModel, ValidationCheck
 from simforge.quant.data.recipe import Recipe
@@ -212,6 +212,257 @@ class SeriesResponse(StrictModel):
     statsmodels_version: str
     pandas_version: str
     notes: list[str]
+    assumptions: list[Assumption]
+    checks: list[ValidationCheck]
+    method_note: str
+    metadata: RunMetadata
+
+
+# --- Forecasting (roadmap 5.6) -------------------------------------------------------------------
+
+ForecastMethod = Literal["mean", "naive", "seasonal_naive", "drift", "ar"]
+CoverageScenario = Literal["random_walk", "ar1"]
+MAX_SEED = 2**53 - 1  # JavaScript's largest safe integer (as 5.3's coverage)
+
+
+class ForecastRequest(StrictModel):
+    source: Annotated[UploadSource | SampleSource, Field(discriminator="kind")]
+    options: ParseOptions = Field(default_factory=ParseOptions)
+    recipe: Recipe = Field(default_factory=Recipe)
+    column: ColumnName = Field(description="The numeric column forecast.")
+    time_column: ColumnName | None = Field(
+        default=None,
+        description="A date column giving the time order; without it the file's order is used.",
+    )
+    log: bool = Field(
+        default=False,
+        strict=True,
+        description="Forecast ln y and map back with exp (every value must be > 0); the point "
+        "forecast is then the median.",
+    )
+    horizon: int | None = Field(
+        default=None,
+        ge=1,
+        le=100,
+        strict=True,
+        description="Steps ahead; null = min(10, ceil(T/2) - 1). Must be below T/2.",
+    )
+    period: int | None = Field(
+        default=None,
+        ge=2,
+        le=1000,
+        strict=True,
+        description="Seasonal period (seasonal naive and the MASE scale); at most T/2.",
+    )
+    methods: list[ForecastMethod] | None = Field(
+        default=None,
+        min_length=1,
+        max_length=5,
+        description="Any of mean, naive, seasonal_naive (needs a period), drift, ar; no repeats. "
+        "null = every method that applies.",
+    )
+    ar_order: int | None = Field(
+        default=None,
+        ge=1,
+        le=24,
+        strict=True,
+        description="AR order p; null = chosen by AIC from 1..min(12, floor(T/10)).",
+    )
+    origins: int = Field(
+        default=20,
+        ge=0,
+        le=200,
+        strict=True,
+        description="Rolling-origin evaluation: the number of forecast origins (0 = none).",
+    )
+    initial: int | None = Field(
+        default=None,
+        ge=10,
+        le=50000,
+        strict=True,
+        description="Values in the first training window; null = max(ceil(T/2), m + 1, 3P + 3).",
+    )
+    save_experiment: bool = Field(
+        default=False,
+        description="Opt in to logging this run. Stored: hashes, options, column positions and "
+        "the settings; never names or values.",
+    )
+
+    @field_validator("methods")
+    @classmethod
+    def _no_repeats(cls, value: list[ForecastMethod] | None) -> list[ForecastMethod] | None:
+        if value is not None and len(set(value)) != len(value):
+            raise ValueError("each method may be listed once")
+        return value
+
+
+class ForecastSettings(StrictModel):
+    """The settings as sent (nulls stay null)."""
+
+    log: bool
+    horizon: int | None
+    period: int | None
+    methods: list[ForecastMethod] | None
+    ar_order: int | None
+    origins: int
+    initial: int | None
+
+
+class ForecastResolved(StrictModel):
+    """The settings as used."""
+
+    t: int = Field(description="Values in the series (T).")
+    horizon: int
+    methods: list[ForecastMethod]
+    initial: int | None = Field(description="None without an evaluation.")
+    origins_used: int = Field(description="Distinct origins (repeats removed); 0 = none.")
+    benchmark: Literal["naive", "seasonal_naive"]
+
+
+class Interval(StrictModel):
+    level: float
+    lower: list[float | None] = Field(description="None where exp or a sum overflowed.")
+    upper: list[float | None]
+
+
+class MethodForecast(StrictModel):
+    method: ForecastMethod
+    point: list[float | None] = Field(
+        description="Steps 1..h; the median on the original scale with log."
+    )
+    point_label: Literal["mean", "median"]
+    intervals: list[Interval] = Field(description="80 % and 95 %.")
+    sigma: float | None = Field(
+        description="One-step sigma_hat, on the log scale with log; None if it overflowed."
+    )
+    label: Literal["approximate"] = "approximate"
+
+
+class ArCoefficient(StrictModel):
+    name: str = Field(description="intercept, or lag k.")
+    estimate: float | None
+    se: float | None = Field(description="Classical SE: conditional, asymptotic.")
+
+
+class ArDetails(StrictModel):
+    order: int
+    chosen_by: Literal["aic", "given"]
+    aics: list[float | None] | None = Field(
+        description="AIC for orders 1..P on a common sample (None: not scored); None if given."
+    )
+    n_eff: int
+    coefficients: list[ArCoefficient]
+    sigma: float | None
+    largest_root: float
+    stationary: bool
+    ljung_box_h: int
+    ljung_box_df: int | None
+    ljung_box_statistic: float | None
+    ljung_box_p: float | None
+
+
+class MethodScore(StrictModel):
+    method: ForecastMethod
+    mae: float | None
+    rmse: float | None
+    mase: float | None
+    step_mae: list[float | None]
+    forecasts: int
+    failed: int
+    mase_dropped: int
+    worse_than_benchmark: bool | None = Field(
+        description="MAE above the benchmark's on the same origins; None if not comparable."
+    )
+
+
+class ForecastEvaluation(StrictModel):
+    origins: list[int] = Field(description="Training lengths t at each origin.")
+    initial: int
+    scores: list[MethodScore]
+    benchmark: Literal["naive", "seasonal_naive"]
+
+
+class ForecastPlot(StrictModel):
+    """Every k-th value of the series (5.2's rule, at most ``cap``) plus the last 2h always."""
+
+    k: int
+    cap: int
+    positions: list[int]
+    source_rows: list[int]
+    dates: list[str] | None
+    values: list[float]
+
+
+class ForecastResponse(StrictModel):
+    model: ModelInfo
+    dataset: DatasetIdentity
+    options: ParseOptions
+    recipe_sha256: str
+    recipe_steps: int
+    n_rows: int
+    column: SeriesColumn
+    time_column: SeriesColumn | None
+    settings: ForecastSettings
+    resolved: ForecastResolved
+    plot: ForecastPlot
+    forecasts: list[MethodForecast]
+    ar: ArDetails | None
+    evaluation: ForecastEvaluation | None
+    notes: list[str]
+    assumptions: list[Assumption]
+    checks: list[ValidationCheck]
+    method_note: str
+    metadata: RunMetadata
+
+
+class ForecastCoverageRequest(StrictModel):
+    scenario: CoverageScenario = Field(
+        default="random_walk",
+        description="random_walk (y_t = y_{t-1} + e_t) or ar1 (phi 0.7, 100 burn-in values); "
+        "e ~ N(0, 1).",
+    )
+    n: int = Field(default=30, ge=20, le=1000, strict=True, description="History length.")
+    horizon: int = Field(default=1, ge=1, le=20, strict=True, description="Steps ahead.")
+    replications: int = Field(
+        default=5000, ge=100, le=20000, strict=True, description="Simulated series."
+    )
+    level: float = Field(
+        default=0.95,
+        description="Interval level: 0.8 or 0.95.",
+        json_schema_extra={"enum": [0.8, 0.95]},
+    )
+    seed: int = Field(
+        default=12345, ge=0, le=MAX_SEED, strict=True, description="Seed of PCG64(seed)."
+    )
+    save_experiment: bool = False
+
+    @field_validator("level")
+    @classmethod
+    def _level(cls, value: float) -> float:
+        if value not in (0.8, 0.95):
+            raise ValueError("the level must be 0.8 or 0.95")
+        return value
+
+
+class ForecastCoverageRow(StrictModel):
+    row: Literal["naive_known_sigma", "naive", "drift", "ar1_known_parameters", "ar1_fitted"]
+    hits: int
+    coverage: float
+    exact: float | None = Field(description="The exact coverage, or None where only observed.")
+    band_low: float | None = Field(description="99.9 % binomial range around ``exact``.")
+    band_high: float | None
+    label: Literal["exact", "observed"]
+
+
+class ForecastCoverageResponse(StrictModel):
+    model: ModelInfo
+    scenario: CoverageScenario
+    n: int
+    horizon: int
+    replications: int
+    level: float
+    seed: int
+    rows: list[ForecastCoverageRow]
     assumptions: list[Assumption]
     checks: list[ValidationCheck]
     method_note: str
