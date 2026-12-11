@@ -6411,7 +6411,10 @@ were true. That chance is the **p-value**.
   size. A planted wrong law (Maxwell-Boltzmann for N = 2) is rejected in the tests, which shows
   the test has teeth.
 - The samples must be close to independent: one disc per snapshot, snapshots at least 5
-  collisions per disc apart, at least 200 samples (otherwise "not enough samples").
+  collisions per disc apart, at least 200 samples (otherwise "not enough samples"). For two
+  species the 5 is multiplied by f = (m₁ + m₂)²/(4m₁m₂): a head-on collision between masses 1
+  and 10 passes at most 40/121 of the energy, so f = 121/40 ≈ 3 collisions do the mixing one
+  equal-mass collision does. A rule of thumb (labelled a heuristic), not a derivation.
 
 Equipartition (G6) compares T₁ − T₂ with 3 standard errors. The error is taken from the
 **difference in each time block**, because n₁T₁ + n₂T₂ is fixed: when one species is hot the other

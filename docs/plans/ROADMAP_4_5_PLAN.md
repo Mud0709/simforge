@@ -213,8 +213,9 @@ checks G1-G6, presets), the R3 density and CDF in `physics/kinetic/speed_law.py`
 2. Dilute preset (η′ ≈ 0.01, L/σ ≥ 40): Z within 3 s.e. of Z_v; the G4 trend (Z − Z_H at three box
    sizes) is measured and its direction asserted.
 3. KS passes at the presets' seeds; a planted wrong law (Maxwell-Boltzmann at N = 2, CDF gap 0.153,
-   against the critical 0.044 at K = 2,000) is rejected; two species: G6 passes, and T₁, T₂ start
-   apart in the "all the same speed" start.
+   against the critical 0.044 at K = 2,000) is rejected; two species: G6 passes. (Amended 2026-12-10:
+   the earlier "T₁, T₂ start apart in the 'all the same speed' start" contradicted D4, whose equal
+   speeds per mass give every disc k_BT₀ of kinetic energy, so both species start at T₀.)
 4. Too few pair collisions gives "not equilibrated" / "not enough samples", not a failure.
 5. Refusals: η outside [10⁻³, 0.4], a lattice that does not fit, N > 200, mass ratio > 100,
    non-finite values, each naming what to change.

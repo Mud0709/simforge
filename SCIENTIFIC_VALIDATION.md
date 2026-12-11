@@ -1978,7 +1978,7 @@ schemas,model}.py`, `numerics/workbench.py` (`invariant_error`), route `api/rout
 - **Replay:** within tolerance, not bitwise (as 4.3: the exact reference uses sin, cos and atan2);
   counts and stop reasons exact, errors relative 1e-9 with absolute floors (route `_tolerances`).
 
-## `physics.kinetic.gas` v1.0.0: a kinetic-theory gas of hard discs (roadmap 4.5, 4b)
+## `physics.kinetic.gas` v1.1.0: a kinetic-theory gas of hard discs (roadmap 4.5, 4b)
 
 Up to 200 smooth, perfectly elastic discs of one radius (one or two species) in a rectangular
 box, `POST /api/v1/physics/kinetic/gas/simulate`, the page `/physics/gas`. Code:
@@ -2006,8 +2006,10 @@ box, `POST /api/v1/physics/kinetic/gas/simulate`, the page `/physics/gas`. Code:
     the reachable-area convention A′ = (L_x − 2R)(L_y − 2R), η′ = NπR²/A′ (so a gas of discs
     that never meet has Z = 1 exactly, R1);
   - error bars from 20 equal time blocks, s/√20;
-  - the speed test: one seeded disc per snapshot, snapshots at least 5 pair collisions per disc
-    apart, 200 ≤ K ≤ 2,000 samples per species, Kolmogorov-Smirnov against the exact finite-N law.
+  - the speed test: one seeded disc per snapshot, snapshots at least 5f pair collisions per disc
+    apart and equilibration after 10f per disc, with f = (m₁ + m₂)²/(4m₁m₂) for the lightest and
+    heaviest species (f = 1 for one species; a heuristic, v1.1.0, below), 200 ≤ K ≤ 2,000 samples
+    per species, Kolmogorov-Smirnov against the exact finite-N law.
 - **Per-run checks:** G1 energy within 8ε(events + 1)KE₀; G2 deepest overlap against 4.2's δ_g;
   G3 pair momentum and angular momentum (4.2's CD-C4); G4 pressure, **observed, never pass or
   fail**, shown beside the virial series Z_v = 1 + 2η′ + 3.128η′² and Henderson's
@@ -2048,7 +2050,7 @@ box, `POST /api/v1/physics/kinetic/gas/simulate`, the page `/physics/gas`. Code:
 |---|---|---|---|---|---|---|---|
 | argon_dilute | 40 | 0.01 | 1.01936 ± 0.00013 | 1.02031 | 1.02032 | 0.80 | 9.2 s |
 | dense_fluid | 80 | 0.30 | 1.8832 ± 0.0034 | 1.8815 | 2.0638 | 0.61 | 10.3 s |
-| he_ar_mixture | 40 | 0.05 | 1.0994 ± 0.0005 | 1.1078 | 1.1084 | 0.98, 0.28 | 10.2 s |
+| he_ar_mixture (v1.1.0: 10 + 10 discs, 200,000 events) | 20 | 0.05 | 1.0953 ± 0.0004 | 1.1078 | 1.1084 | 0.63, 0.56 | about 8 s |
 | same_speed | 40 | 0.05 | 1.0996 ± 0.0005 | 1.1078 | 1.1084 | 0.16 | 9.6 s |
 
 - **G4 finite-box trend** at η′ = 0.3 (dense preset's seed): Z − Z_H = −0.276 ± 0.004 at
@@ -2060,10 +2062,17 @@ box, `POST /api/v1/physics/kinetic/gas/simulate`, the page `/physics/gas`. Code:
 - **A small, very unequal mixture fails the speed test** (found in review): one disc of
   10⁻²⁷ kg and one of 10⁻²⁵ kg (mass ratio 100), 200,000 events, gives p ≈ 10⁻¹⁹ (G5 Fail);
   10 of each passes (p = 0.40, 0.15). Likely cause, not verified: one collision moves only about
-  4 % of the energy between such masses, so samples 5 collisions apart are not independent. The
-  check reports it honestly as a Fail; the sample spacing is an open decision.
-- The mixture's temperatures, 297.6 K and 302.4 K, agree within G6's 3 standard errors (ratio
-  0.48).
+  4 % of the energy between such masses, so samples 5 collisions apart are not independent.
+  **v1.1.0 (decided 2026-12-10):** spacing and equilibration are multiplied by f = (m₁ + m₂)²/(4m₁m₂),
+  the inverse of the largest share of energy one head-on collision can pass. A heuristic, measured
+  at the largest accepted event count, not derived: 3 + 3 discs at mass ratio 50 went from a Fail
+  (p = 3.5 × 10⁻⁵) to a pass (asserted in the tests); 2 + 2 at ratio 30 improved (p from 2 × 10⁻⁶
+  to 4 × 10⁻⁴) but still fails; 1 + 1 at ratio 99 now collects too few samples for a test
+  ("not enough samples") instead of failing. With f ≈ 3 the 20 + 20 mixture preset no longer
+  reached 200 samples per species (163 and 146), so the preset became 10 + 10 discs and 200,000
+  events (349 and 353 samples), cheaper than before.
+- The mixture's temperatures (v1.1.0 preset), 302.4 K and 297.6 K, agree within G6's 3 standard
+  errors (ratio 0.85).
 - **Work model (2026-12-10).** The first limit charged max_events × N (6,000,000), which ignored
   a fixed cost per event and the extra rescheduling after pair collisions: the presets took
   12-14 s and N = 200 at η′ = 0.4 with mass ratio 100 about 14 s, against the 11.1 s first
@@ -2073,7 +2082,7 @@ box, `POST /api/v1/physics/kinetic/gas/simulate`, the page `/physics/gas`. Code:
   r/(1 + r), r = 1.3 √(N η′) (pair rate over wall rate grows with the discs across the box;
   measured r/√(Nη′) was 0.9-1.25 in square boxes, so the estimate errs towards cost; an
   elongated box, with more wall hits, is expected to be over-charged too, not measured). `WORK_LIMIT_GAS` = 12,900,000 is the costliest
-  preset (he_ar_mixture, 12,886,191) rounded up, so no request costs more than a preset; the
+  preset (he_ar_mixture in v1.0.0 and same_speed, both 12,886,191; in v1.1.0 he_ar_mixture costs 9,915,841) rounded up, so no request costs more than a preset; the
   presets and their results are unchanged. Observed: the worst valid request (N = 200,
   η′ = 0.4, 31,915 events) took 14.8 s through the API with a 0.88 MB response, above the
   plan's 10 s target; the target was set aside so that the presets keep their length (a
@@ -2087,8 +2096,8 @@ box, `POST /api/v1/physics/kinetic/gas/simulate`, the page `/physics/gas`. Code:
   10,000 events: about 2 pair collisions per disc); a square box at η′ = 0.001 still equilibrates.
 
 ### Limitations
-- The speed test's sample spacing (5 collisions per disc) assumes collisions mix energy quickly;
-  for very unequal masses in a small gas it does not (above).
+- The speed test's sample spacing (5f collisions per disc) is a heuristic; a very unequal mixture
+  of a few discs can still fail it or collect too few samples (above).
 - One radius for all discs; at most two species, mass ratio ≤ 100; N ≤ 200 (no cell lists);
   η′ ≤ 0.4 (fluid only); elastic walls at rest (no work, no compression); 2-D only.
 - Equilibrium statistics assume ergodicity. A statistical test fails about once in 1,000 runs even
