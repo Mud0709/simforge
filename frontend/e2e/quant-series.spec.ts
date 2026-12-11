@@ -43,6 +43,7 @@ test("a sample with a season: both tests and the decomposition", async ({ page }
   await page.getByRole("button", { name: "Profile dataset" }).click();
   await expect(page.getByTestId("profile-rows")).toHaveText("144");
   await page.getByTestId("to-series").click();
+  await expect(page.getByTestId("series-dataset")).toBeVisible();
   await page.getByLabel(/^Column/).fill("value");
   await page.getByLabel(/^Date column/).fill("month");
   await page.getByLabel(/^Seasonal period/).fill("12");

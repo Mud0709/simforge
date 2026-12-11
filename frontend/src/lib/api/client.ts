@@ -178,6 +178,10 @@ export type OlsCoverageRequest = Schemas["OlsCoverageRequest"];
 export type OlsCoverageResponse = Schemas["OlsCoverageResponse"];
 export type SeriesRequest = Schemas["SeriesRequest"];
 export type SeriesResponse = Schemas["SeriesResponse"];
+export type ForecastRequest = Schemas["ForecastRequest"];
+export type ForecastResponse = Schemas["ForecastResponse"];
+export type ForecastCoverageRequest = Schemas["ForecastCoverageRequest"];
+export type ForecastCoverageResponse = Schemas["ForecastCoverageResponse"];
 export type Recipe = Schemas["Recipe"];
 export type RecipeStep = NonNullable<Recipe["steps"]>[number];
 export type RecipeOp = RecipeStep["op"];
@@ -495,6 +499,21 @@ export function fitOls(body: OlsRequest): Promise<OlsResponse> {
 /** Roadmap 5.5: one column in time order: transform, rolling SD, ACF, PACF, tests, STL. */
 export function analyseSeries(body: SeriesRequest): Promise<SeriesResponse> {
   return request("/quant/series/analyse", { method: "POST", body: JSON.stringify(body) });
+}
+
+/** Roadmap 5.6: forecasts from four baselines and an AR(p), scored by rolling origin. */
+export function forecastSeries(body: ForecastRequest): Promise<ForecastResponse> {
+  return request("/quant/series/forecast", { method: "POST", body: JSON.stringify(body) });
+}
+
+/** Roadmap 5.6: how often forecast intervals catch the simulated future. */
+export function runForecastCoverage(
+  body: ForecastCoverageRequest,
+): Promise<ForecastCoverageResponse> {
+  return request("/quant/series/forecast/coverage", {
+    method: "POST",
+    body: JSON.stringify(body),
+  });
 }
 
 /** Roadmap 5.4: how often the slope intervals contain the true slope. */

@@ -25,6 +25,8 @@ import type {
   OlsResponse,
   ProfileResponse,
   SeriesResponse,
+  ForecastResponse,
+  ForecastCoverageResponse,
   ProjectileResponse,
   QuadraticAngleSweepResponse,
   QuadraticDragResponse,
@@ -1272,6 +1274,91 @@ export function olsCoverageTables(r: OlsCoverageResponse): Table[] {
   ];
 }
 
+/** Roadmap 5.6: each method's forecasts and intervals, the accuracy table and the AR. */
+export function forecastTables(r: ForecastResponse): Table[] {
+  const h = r.resolved.horizon;
+  const steps = Array.from({ length: h }, (_, j) => j + 1);
+  const forecastCols: Column[] = [{ name: "step", values: steps }];
+  for (const f of r.forecasts) {
+    forecastCols.push({ name: `${f.method}_${f.point_label}`, values: f.point });
+    for (const iv of f.intervals) {
+      const pct = Math.round(iv.level * 100);
+      forecastCols.push({ name: `${f.method}_lower_${pct}`, values: iv.lower });
+      forecastCols.push({ name: `${f.method}_upper_${pct}`, values: iv.upper });
+    }
+  }
+  const tables: Table[] = [
+    {
+      name: "history",
+      label: "plotted history",
+      columns: [
+        { name: "position", values: r.plot.positions },
+        { name: "source_row", values: r.plot.source_rows },
+        ...(r.plot.dates ? [{ name: "date", values: r.plot.dates }] : []),
+        { name: "value", values: r.plot.values },
+      ],
+    },
+    { name: "forecasts", label: "forecasts and intervals", columns: forecastCols },
+  ];
+  const ev = r.evaluation;
+  if (ev) {
+    const sc = ev.scores;
+    tables.push({
+      name: "accuracy",
+      label: "rolling-origin accuracy",
+      columns: [
+        { name: "method", values: sc.map((s) => s.method) },
+        { name: "mae", values: sc.map((s) => s.mae) },
+        { name: "rmse", values: sc.map((s) => s.rmse) },
+        { name: "mase", values: sc.map((s) => s.mase) },
+        { name: "forecasts", values: sc.map((s) => s.forecasts) },
+        { name: "failed", values: sc.map((s) => s.failed) },
+        { name: "mase_dropped", values: sc.map((s) => s.mase_dropped) },
+        { name: "worse_than_benchmark", values: sc.map((s) => s.worse_than_benchmark) },
+      ],
+    });
+    tables.push({
+      name: "step_mae",
+      label: "MAE by steps ahead",
+      columns: [
+        { name: "step", values: steps },
+        ...sc.map((s) => ({ name: `${s.method}_mae`, values: s.step_mae })),
+      ],
+    });
+  }
+  if (r.ar) {
+    const c = r.ar.coefficients;
+    tables.push({
+      name: "ar",
+      label: "AR coefficients",
+      columns: [
+        { name: "term", values: c.map((x) => x.name) },
+        { name: "estimate", values: c.map((x) => x.estimate) },
+        { name: "se_conditional_asymptotic", values: c.map((x) => x.se) },
+      ],
+    });
+  }
+  return tables;
+}
+
+export function forecastCoverageTables(r: ForecastCoverageResponse): Table[] {
+  return [
+    {
+      name: "coverage",
+      label: "forecast interval coverage",
+      columns: [
+        { name: "interval", values: r.rows.map((x) => x.row) },
+        { name: "hits", values: r.rows.map((x) => x.hits) },
+        { name: "coverage", values: r.rows.map((x) => x.coverage) },
+        { name: "exact", values: r.rows.map((x) => x.exact) },
+        { name: "band_low", values: r.rows.map((x) => x.band_low) },
+        { name: "band_high", values: r.rows.map((x) => x.band_high) },
+        { name: "label", values: r.rows.map((x) => x.label) },
+      ],
+    },
+  ];
+}
+
 /** IB Foundations Q1: the data (as sent and sorted) and every statistic under both conventions. */
 export function descriptiveTables(r: DescriptiveResponse): Table[] {
   const stats: [string, Cell, Cell][] = [
@@ -1345,6 +1432,8 @@ export type ExportableResponse =
   | OlsResponse
   | OlsCoverageResponse
   | SeriesResponse
+  | ForecastResponse
+  | ForecastCoverageResponse
   | DescriptiveResponse;
 
 /** The CSV tables for any model's response, chosen by its model id ([] if unknown). */
@@ -1418,6 +1507,10 @@ export function exportTables(response: ExportableResponse): Table[] {
       return olsCoverageTables(response as OlsCoverageResponse);
     case "quant.series.analyse":
       return seriesTables(response as SeriesResponse);
+    case "quant.series.forecast":
+      return forecastTables(response as ForecastResponse);
+    case "quant.series.forecast.coverage":
+      return forecastCoverageTables(response as ForecastCoverageResponse);
     case "quant.foundations.descriptive":
       return descriptiveTables(response as DescriptiveResponse);
     default:

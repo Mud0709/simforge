@@ -156,6 +156,29 @@ const CASES: [string, string, Record<string, unknown>][] = [
     },
   ],
   [
+    // Roadmap 5.6: column and date column as positions, the settings as sent.
+    "quant.series.forecast",
+    "/quant/series/forecast",
+    {
+      source: { kind: "sample", sample_id: "monthly_season" },
+      column: "value",
+      time_column: "month",
+      log: true,
+      horizon: 7,
+      period: 12,
+      methods: ["naive", "seasonal_naive", "ar"],
+      ar_order: 2,
+      origins: 9,
+      initial: 80,
+    },
+  ],
+  [
+    // Roadmap 5.6: the coverage simulation stores its settings (no dataset).
+    "quant.series.forecast.coverage",
+    "/quant/series/forecast/coverage",
+    { scenario: "ar1", n: 33, horizon: 3, replications: 211, level: 0.8, seed: 99 },
+  ],
+  [
     "quant.dataset_profile (upload)",
     "/quant/datasets/profile",
     {

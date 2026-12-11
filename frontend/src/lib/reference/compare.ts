@@ -336,6 +336,28 @@ export function inputFields(r: ModelResponse): Fields {
       ...r.settings,
     });
   }
+  if (isModelResponse(r, "quant.series.forecast")) {
+    // As inputs= in backend/.../routes/quant.py (_forecast_inputs): positions, settings as sent.
+    return flatten({
+      dataset: { sha256: r.dataset.sha256, byte_size: r.dataset.byte_size },
+      options: r.options,
+      recipe: { sha256: r.recipe_sha256, steps: r.recipe_steps },
+      column: r.column.index,
+      time_column: r.time_column?.index ?? null,
+      ...r.settings,
+    });
+  }
+  if (isModelResponse(r, "quant.series.forecast.coverage")) {
+    // The request as sent, without save_experiment.
+    return flatten({
+      scenario: r.scenario,
+      n: r.n,
+      horizon: r.horizon,
+      replications: r.replications,
+      level: r.level,
+      seed: r.seed,
+    });
+  }
   if (isModelResponse(r, "quant.foundations.descriptive")) {
     // As inputs= in backend/.../routes/foundations_quant.py: the values as sent, a and b.
     return flatten({ values: r.values, scale: r.scale, shift: r.shift });
@@ -768,6 +790,28 @@ export function summaryFields(r: ModelResponse): Fields {
       kpss_ran: st.kpss !== null && st.kpss !== undefined && st.kpss.statistic !== null,
       stl_ran: r.decomposed,
       statsmodels_version: r.statsmodels_version,
+    };
+  }
+  if (isModelResponse(r, "quant.series.forecast")) {
+    // As summary= in backend/.../routes/quant.py (_forecast_summary).
+    const s = r.resolved;
+    return {
+      source: r.dataset.source,
+      sample_id: r.dataset.sample_id,
+      rows: r.n_rows,
+      t: s.t,
+      horizon: s.horizon,
+      methods: s.methods,
+      origins_used: s.origins_used,
+      initial: s.initial,
+      ar_order: r.ar?.order ?? null,
+    };
+  }
+  if (isModelResponse(r, "quant.series.forecast.coverage")) {
+    // As summary= in backend/.../routes/quant.py (SERIES_FORECAST_COVERAGE): hits per row.
+    return {
+      ...Object.fromEntries(r.rows.map((x) => [`${x.row}_hits`, x.hits])),
+      replications: r.replications,
     };
   }
   if (isModelResponse(r, "quant.foundations.descriptive")) {

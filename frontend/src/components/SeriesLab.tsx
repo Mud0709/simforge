@@ -525,6 +525,11 @@ export function SeriesLab() {
     <section aria-labelledby="series-heading">
       <h2 id="series-heading">Analyse a series</h2>
       <AnalyseSection />
+      <p className="next-step">
+        <Link href="/quant/forecast" data-testid="series-to-forecast">
+          Forecast this series against simple baselines
+        </Link>
+      </p>
     </section>
   );
 }

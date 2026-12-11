@@ -41,6 +41,11 @@ export default function DatasetProfilePage() {
           Analyse a time series: returns, autocorrelation, stationarity tests and seasons
         </Link>
       </p>
+      <p className="next-step">
+        <Link href="/quant/forecast" data-testid="to-forecast">
+          Forecast a series against simple baselines, and score the forecasts honestly
+        </Link>
+      </p>
     </>
   );
 }

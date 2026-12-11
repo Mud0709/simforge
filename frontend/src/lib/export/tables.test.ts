@@ -12,6 +12,7 @@ import type {
   Nk3Response,
   OlsResponse,
   SeriesResponse,
+  ForecastResponse,
   ProfileResponse,
   ProjectileResponse,
   QuadraticAngleSweepResponse,
@@ -1455,5 +1456,60 @@ describe("exportTables: time series (roadmap 5.5)", () => {
     ]);
     expect(toCsv(tests!)).toContain("kpss_p_bound,above");
     expect(toCsv(tests!)).toContain("reading,stationary");
+  });
+});
+
+describe("exportTables: forecasting (roadmap 5.6)", () => {
+  // Written by hand: one method with a null (overflowed) upper end, two origins, an AR(1).
+  const response = {
+    model: { id: "quant.series.forecast" },
+    metadata,
+    resolved: { horizon: 2 },
+    plot: { positions: [0, 1], source_rows: [2, 3], dates: null, values: [3, 5] },
+    forecasts: [
+      {
+        method: "naive",
+        point: [5, 5],
+        point_label: "mean",
+        intervals: [
+          { level: 0.8, lower: [4, 3.5], upper: [6, 6.5] },
+          { level: 0.95, lower: [3, 2], upper: [7, null] },
+        ],
+      },
+    ],
+    evaluation: {
+      scores: [
+        {
+          method: "naive",
+          mae: 1,
+          rmse: 1.2,
+          mase: 0.9,
+          step_mae: [0.5, 1.5],
+          forecasts: 2,
+          failed: 0,
+          mase_dropped: 0,
+          worse_than_benchmark: null,
+        },
+      ],
+    },
+    ar: { coefficients: [{ name: "intercept", estimate: 1.5, se: 0.5 }] },
+  } as unknown as ForecastResponse;
+
+  it("exports the history, the forecasts with both intervals, the accuracy and the AR", () => {
+    const tables = exportTables(response);
+    expect(tables.map((t) => t.name)).toEqual([
+      "history",
+      "forecasts",
+      "accuracy",
+      "step_mae",
+      "ar",
+    ]);
+    expect(toCsv(tables[1]!).trim().split(/\r?\n/)).toEqual([
+      "step,naive_mean,naive_lower_80,naive_upper_80,naive_lower_95,naive_upper_95",
+      "1,5,4,6,3,7",
+      "2,5,3.5,6.5,2,",
+    ]);
+    expect(toCsv(tables[3]!).trim().split(/\r?\n/)).toEqual(["step,naive_mae", "1,0.5", "2,1.5"]);
+    expect(toCsv(tables[4]!)).toContain("term,estimate,se_conditional_asymptotic");
   });
 });

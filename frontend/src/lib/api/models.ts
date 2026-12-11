@@ -26,6 +26,8 @@ import type {
   OlsCoverageResponse,
   OlsResponse,
   SeriesResponse,
+  ForecastResponse,
+  ForecastCoverageResponse,
   ProfileResponse,
   ProjectileResponse,
   QuadraticAngleSweepResponse,
@@ -73,6 +75,8 @@ export interface ResponseOf {
   "quant.stats.ols": OlsResponse;
   "quant.stats.ols.coverage": OlsCoverageResponse;
   "quant.series.analyse": SeriesResponse;
+  "quant.series.forecast": ForecastResponse;
+  "quant.series.forecast.coverage": ForecastCoverageResponse;
   "quant.foundations.descriptive": DescriptiveResponse;
 }
 
