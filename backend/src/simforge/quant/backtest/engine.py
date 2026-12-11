@@ -53,7 +53,8 @@ class MeanReversion:
 
 Strategy = BuyAndHold | MaCrossover | Momentum | MeanReversion
 SignalFn = Callable[[FloatArray], SignalArray]
-WindowCache = dict[tuple[int, str], FloatArray]  # (window, statistic) -> values, one series
+# (window, statistic) -> values. Keyed without the series: never share one across series.
+WindowCache = dict[tuple[int, str], FloatArray]
 CHUNK = 4096  # windows per block: bounds the (block x window) temporaries (plan review: memory)
 MAX_COST = 0.05  # 500 bps, the model's cost range
 BreakEvenStatus = Literal["value", "no_trades", "loses_before_costs", "above_range", "ruined"]

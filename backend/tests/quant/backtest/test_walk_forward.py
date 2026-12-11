@@ -37,6 +37,7 @@ from simforge.quant.backtest.walk_forward import (
     Fold,
     holdout,
     joined_positions,
+    positions_grid,
     run,
     select,
     selection_no_future,
@@ -655,7 +656,26 @@ def test_selection_no_future_vouches(anchored: bool) -> None:
     p = run_series()
     start = span_start(RUN_CONFIGS)
     folds = walk_forward(start, 600, 200, 100, anchored=anchored)
-    assert selection_no_future(p, RUN_CONFIGS, "long_short", COST, folds, start, [0, 1, 2, 3])
+    base = select(p, positions_grid(p, RUN_CONFIGS, "long_short"), COST, folds, start)
+    assert selection_no_future(p, RUN_CONFIGS, "long_short", COST, folds, start, [0, 1, 2, 3], base)
+
+
+def test_selection_no_future_catches_a_look_ahead_grid(monkeypatch: pytest.MonkeyPatch) -> None:
+    # A grid that peeks: row 0 holds w_t = sign(P_{t+50} - P_t), so near a train end it uses
+    # prices after it; row 1 is flat. The leak check must refuse to vouch for it.
+    import simforge.quant.backtest.walk_forward as wf
+
+    def peeking(prices: FloatArray, configs: Sequence[Strategy], direction: Direction):
+        g = np.zeros((2, len(prices)), dtype=np.int8)
+        g[0, :-50] = np.sign(prices[50:] - prices[:-50]).astype(np.int8)
+        return g
+
+    monkeypatch.setattr(wf, "positions_grid", peeking)
+    p = run_series()
+    start = 2
+    folds = walk_forward(start, 600, 200, 100, anchored=False)
+    base = select(p, peeking(p, [], "long_short"), COST, folds, start)
+    assert not wf.selection_no_future(p, [], "long_short", COST, folds, start, [0], base)
 
 
 @pytest.mark.parametrize("seed", [31, 32, 33])

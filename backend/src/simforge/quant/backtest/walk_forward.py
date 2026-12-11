@@ -86,15 +86,22 @@ def positions_grid(
     return grid
 
 
+def _sharpe(r: FloatArray) -> float | None:
+    """mean / SD (ddof 1), None when constant to rounding; no ruin check (the caller's)."""
+    mean = float(np.add.reduce(r)) / len(r)
+    d = r - mean
+    sd = math.sqrt(float(np.add.reduce(d * d)) / (len(r) - 1))
+    if sd <= 8.0 * EPS * max(-float(r.min()), float(r.max())):
+        return None
+    return mean / sd
+
+
 def sharpe_or_none(r: FloatArray) -> float | None:
     """Per-period mean / SD (ddof 1); None for fewer than 2 returns, a ruin (R <= -1) inside,
     or returns constant to rounding (SD <= 8 eps max|R|, is_constant's threshold)."""
-    if len(r) < 2 or bool(np.any(r <= -1.0)):
+    if len(r) < 2 or float(r.min()) <= -1.0:
         return None
-    sd = float(np.std(r, ddof=1))
-    if sd <= 8.0 * EPS * float(np.max(np.abs(r))):
-        return None
-    return float(np.mean(r)) / sd
+    return _sharpe(r)
 
 
 @dataclass(frozen=True, slots=True)
@@ -108,12 +115,20 @@ def select(
 ) -> Selection:
     """Each fold's best in-sample Sharpe ratio (train periods only); ties to the first
     configuration; a configuration with an undefined Sharpe ratio is chosen only if all are
-    (then the first)."""
+    (then the first).
+
+    Returns are per period and not cut at ruin, so each train window judges a rule as if it
+    started there: a rule ruined in an earlier window can still be chosen in a later rolling
+    window (its ruin is not inside that window). Values equal ``sharpe_or_none`` exactly."""
     table = np.full((len(grid), len(folds)), np.nan)
+    spans = [(f.train_start - start, f.train_end - start) for f in folds]
     for c in range(len(grid)):
         r = engine.period_returns(prices, grid[c], start, cost)
-        for i, f in enumerate(folds):
-            v = sharpe_or_none(r[f.train_start - start : f.train_end - start])
+        ruins = np.concatenate([[0], np.cumsum(r <= -1.0)])  # exact integer counts
+        for i, (a, b) in enumerate(spans):
+            if b - a < 2 or ruins[b] != ruins[a]:
+                continue
+            v = _sharpe(r[a:b])  # = sharpe_or_none here: ruin and length checked above
             if v is not None:
                 table[c, i] = v
     chosen = [
@@ -171,10 +186,14 @@ def selection_no_future(
     folds: list[Fold],
     start: int,
     which: Sequence[int],
+    base: Selection,
 ) -> bool:
     """Reverse every price from each checked fold's train end onwards and redo that fold's
-    selection: the choice and the train Sharpe column must be identical (exact)."""
-    base = select(prices, positions_grid(prices, configs, direction), cost, folds, start)
+    selection: the choice and the train Sharpe column must equal ``base`` (exact).
+
+    Limit: a reversal keeps every order-free statistic of the later prices (their maximum, their
+    mean), so a leak through such a statistic alone would pass. The one whole-series statistic
+    the engine uses, the power-of-two scale, is exact and cannot change a comparison."""
     for i in which:
         p = np.array(prices, dtype=np.float64)
         t = folds[i].train_end
