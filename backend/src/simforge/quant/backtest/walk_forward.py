@@ -1,0 +1,187 @@
+"""Out-of-sample validation: holdout and walk-forward choice of a rule's settings (plan 6.2).
+
+A backtest that picks its settings on the same data it reports grades its own exam. Here the
+settings are chosen on a *train* window only (best in-sample Sharpe ratio) and judged on the
+*test* window that follows; the test windows join into one out-of-sample path.
+
+Periods t are the 6.1 engine's: period t is (t-1, t], earned by position w_{t-1}. Folds are
+half-open period ranges [start, end). Every configuration's positions are computed once on the
+whole series by the causal 6.1 engine, so a window of them never uses a later price (checked
+per run by ``selection_no_future``).
+"""
+
+from __future__ import annotations
+
+import math
+from collections.abc import Sequence
+from dataclasses import dataclass
+
+import numpy as np
+import numpy.typing as npt
+
+from simforge.quant.backtest import engine
+from simforge.quant.backtest.engine import Backtest, Direction, SignalArray, Strategy
+from simforge.quant.series.numerics import EPS
+
+FloatArray = npt.NDArray[np.float64]
+GridArray = npt.NDArray[np.int8]
+
+MIN_WINDOW = 20  # periods in a train or a full test window
+MAX_FOLDS = 100
+
+
+@dataclass(frozen=True, slots=True)
+class Fold:
+    train_start: int
+    train_end: int
+    test_start: int
+    test_end: int
+
+
+def span_start(configs: Sequence[Strategy]) -> int:
+    """S = max first signal + 2: the common first period of every configuration."""
+    return max(engine.first_signal(c) for c in configs) + 2
+
+
+def holdout(start: int, n: int, ratio: float) -> list[Fold]:
+    if not 0.5 <= ratio <= 0.9:
+        raise ValueError(f"the train share must be 0.5 to 0.9, got {ratio}")
+    m = n - start
+    k = math.floor(ratio * m)
+    if k < MIN_WINDOW or m - k < MIN_WINDOW:
+        raise ValueError(
+            f"a holdout needs at least {MIN_WINDOW} train and {MIN_WINDOW} test periods; "
+            f"{m} periods with share {ratio} give {k} and {m - k}"
+        )
+    return [Fold(start, start + k, start + k, n)]
+
+
+def walk_forward(start: int, n: int, train: int, test: int, anchored: bool) -> list[Fold]:
+    """Test windows of ``test`` periods stepping by ``test``; the last is cut at the series end
+    (kept whatever its length). Rolling trains on the last ``train`` periods; anchored on
+    everything since ``start``."""
+    if train < MIN_WINDOW or test < MIN_WINDOW:
+        raise ValueError(f"train and test windows need at least {MIN_WINDOW} periods")
+    if start + train + test > n:
+        raise ValueError(
+            f"{n - start} periods leave no full test window after a {train}-period train window"
+        )
+    folds = []
+    t = start + train
+    while t < n:
+        folds.append(Fold(start if anchored else t - train, t, t, min(t + test, n)))
+        t += test
+    if len(folds) > MAX_FOLDS:
+        raise ValueError(f"{len(folds)} folds; at most {MAX_FOLDS} (lengthen the test window)")
+    return folds
+
+
+def positions_grid(
+    prices: FloatArray, configs: Sequence[Strategy], direction: Direction
+) -> GridArray:
+    cache: engine.WindowCache = {}
+    grid = np.empty((len(configs), len(prices)), dtype=np.int8)
+    for i, c in enumerate(configs):
+        grid[i] = engine.positions(engine.signals(prices, c, direction, cache))
+    return grid
+
+
+def sharpe_or_none(r: FloatArray) -> float | None:
+    """Per-period mean / SD (ddof 1); None for fewer than 2 returns, a ruin (R <= -1) inside,
+    or returns constant to rounding (SD <= 8 eps max|R|, is_constant's threshold)."""
+    if len(r) < 2 or bool(np.any(r <= -1.0)):
+        return None
+    sd = float(np.std(r, ddof=1))
+    if sd <= 8.0 * EPS * float(np.max(np.abs(r))):
+        return None
+    return float(np.mean(r)) / sd
+
+
+@dataclass(frozen=True, slots=True)
+class Selection:
+    chosen: list[int]
+    train_sharpe: FloatArray  # (configurations, folds); NaN where undefined
+
+
+def select(
+    prices: FloatArray, grid: GridArray, cost: float, folds: list[Fold], start: int
+) -> Selection:
+    """Each fold's best in-sample Sharpe ratio (train periods only); ties to the first
+    configuration; a configuration with an undefined Sharpe ratio is chosen only if all are
+    (then the first)."""
+    table = np.full((len(grid), len(folds)), np.nan)
+    for c in range(len(grid)):
+        r = engine.period_returns(prices, grid[c], start, cost)
+        for i, f in enumerate(folds):
+            v = sharpe_or_none(r[f.train_start - start : f.train_end - start])
+            if v is not None:
+                table[c, i] = v
+    chosen = [
+        int(np.argmax(np.where(np.isnan(col), -np.inf, col))) if not np.all(np.isnan(col)) else 0
+        for col in table.T
+    ]
+    return Selection(chosen, table)
+
+
+def joined_positions(grid: GridArray, chosen: list[int], folds: list[Fold]) -> SignalArray:
+    """w[t-1] = the chosen configuration's w[t-1] for every test period t; 0 elsewhere, so the
+    path starts flat (w[T1-2] = 0) and a switch at a boundary is charged like any trade."""
+    w = np.zeros(grid.shape[1], dtype=np.int8)
+    for c, f in zip(chosen, folds, strict=True):
+        w[f.test_start - 1 : f.test_end - 1] = grid[c, f.test_start - 1 : f.test_end - 1]
+    return w
+
+
+@dataclass(frozen=True, slots=True)
+class WalkForwardResult:
+    folds: list[Fold]
+    selection: Selection
+    positions: SignalArray
+    oos: Backtest
+    benchmark: Backtest
+    fold_oos_sharpe: list[float | None]
+
+
+def run(
+    prices: FloatArray,
+    configs: Sequence[Strategy],
+    direction: Direction,
+    cost: float,
+    folds: list[Fold],
+    start: int,
+) -> WalkForwardResult:
+    grid = positions_grid(prices, configs, direction)
+    sel = select(prices, grid, cost, folds, start)
+    w = joined_positions(grid, sel.chosen, folds)
+    f0 = folds[0].test_start - 2
+    oos = engine._evaluate(prices, w, f0, cost)
+    bench = engine.benchmark(prices, f0, cost)
+    per_fold: list[float | None] = []
+    for f in folds:
+        a, b = f.test_start - oos.start, f.test_end - oos.start
+        per_fold.append(sharpe_or_none(oos.net[a:b]) if b <= len(oos.net) else None)
+    return WalkForwardResult(folds, sel, w, oos, bench, per_fold)
+
+
+def selection_no_future(
+    prices: FloatArray,
+    configs: Sequence[Strategy],
+    direction: Direction,
+    cost: float,
+    folds: list[Fold],
+    start: int,
+    which: Sequence[int],
+) -> bool:
+    """Reverse every price from each checked fold's train end onwards and redo that fold's
+    selection: the choice and the train Sharpe column must be identical (exact)."""
+    base = select(prices, positions_grid(prices, configs, direction), cost, folds, start)
+    for i in which:
+        p = np.array(prices, dtype=np.float64)
+        t = folds[i].train_end
+        p[t:] = p[t:][::-1].copy()
+        got = select(p, positions_grid(p, configs, direction), cost, [folds[i]], start)
+        if got.chosen[0] != base.chosen[i]:
+            return False
+        if not np.array_equal(got.train_sharpe[:, 0], base.train_sharpe[:, i], equal_nan=True):
+            return False
+    return True

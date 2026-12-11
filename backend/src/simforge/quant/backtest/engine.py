@@ -53,6 +53,7 @@ class MeanReversion:
 
 Strategy = BuyAndHold | MaCrossover | Momentum | MeanReversion
 SignalFn = Callable[[FloatArray], SignalArray]
+WindowCache = dict[tuple[int, str], FloatArray]  # (window, statistic) -> values, one series
 CHUNK = 4096  # windows per block: bounds the (block x window) temporaries (plan review: memory)
 MAX_COST = 0.05  # 500 bps, the model's cost range
 BreakEvenStatus = Literal["value", "no_trades", "loses_before_costs", "above_range", "ruined"]
@@ -96,12 +97,29 @@ def _sd(block: FloatArray) -> FloatArray:
     return np.asarray(block.std(axis=1, ddof=1), dtype=np.float64)
 
 
-def signals(prices: FloatArray, strategy: Strategy, direction: Direction) -> SignalArray:
+def signals(
+    prices: FloatArray,
+    strategy: Strategy,
+    direction: Direction,
+    cache: WindowCache | None = None,
+) -> SignalArray:
     """s_0..s_{n-1} (int8). long_only maps -1 to 0; buy-and-hold ignores direction.
 
     Prices are first scaled by an exact power of two (``pow2_scale``): comparisons are
-    unchanged, and extreme levels can neither overflow nor underflow the window statistics."""
+    unchanged, and extreme levels can neither overflow nor underflow the window statistics.
+    ``cache`` (for one price series only) reuses window statistics across strategies; the
+    values are the same arrays, so the signals are identical bit for bit."""
     n = len(prices)
+    stats = {"mean": _mean, "sd": _sd, "max_abs": _max_abs}
+
+    def win(w: int, name: str) -> FloatArray:
+        if cache is None:
+            return _windows(x, w, stats[name])
+        key = (w, name)
+        if key not in cache:
+            cache[key] = _windows(x, w, stats[name])
+        return cache[key]
+
     s = np.zeros(n, dtype=np.int8)
     if isinstance(strategy, BuyAndHold):
         s[:] = 1
@@ -110,11 +128,11 @@ def signals(prices: FloatArray, strategy: Strategy, direction: Direction) -> Sig
     f = first_signal(strategy)
     if n > f:
         if isinstance(strategy, MaCrossover):
-            fast = _windows(x, strategy.fast, _mean)[strategy.slow - strategy.fast :]
-            slow = _windows(x, strategy.slow, _mean)
+            fast = win(strategy.fast, "mean")[strategy.slow - strategy.fast :]
+            slow = win(strategy.slow, "mean")
             # Tie band: two means of at most `slow` terms each carry about slow·eps·max|x| of
             # rounding; within 4·slow·eps·max the crossing is not distinguishable (plan D1).
-            band = 4.0 * strategy.slow * EPS * _windows(x, strategy.slow, _max_abs)
+            band = 4.0 * strategy.slow * EPS * win(strategy.slow, "max_abs")
             d = fast - slow
             s[f:] = np.where(d > band, 1, np.where(d < -band, -1, 0))
         elif isinstance(strategy, Momentum):
@@ -122,9 +140,9 @@ def signals(prices: FloatArray, strategy: Strategy, direction: Direction) -> Sig
             s[f:] = np.where(now > then, 1, np.where(now < then, -1, 0))
         else:
             w = strategy.window
-            mean = _windows(x, w, _mean)
-            sd = _windows(x, w, _sd)
-            flat = sd <= 8.0 * EPS * _windows(x, w, _max_abs)  # is_constant's rule
+            mean = win(w, "mean")
+            sd = win(w, "sd")
+            flat = sd <= 8.0 * EPS * win(w, "max_abs")  # is_constant's rule
             with np.errstate(divide="ignore", invalid="ignore"):
                 z = (x[f:] - mean) / sd
             s[f:] = np.where(
@@ -153,21 +171,36 @@ class Backtest:
     ruined_at: int | None  # the period t where 1 + g_t <= 0, else None
 
 
-def _evaluate(prices: FloatArray, w: SignalArray, f: int, cost: float) -> Backtest:
-    n = len(prices)
-    start = f + 2
-    if n - start < 1:
-        raise ValueError(f"no period to evaluate: n = {n}, first signal at {f}")
+def _factors(
+    prices: FloatArray, w: SignalArray, start: int, cost: float
+) -> tuple[FloatArray, FloatArray, FloatArray, FloatArray]:
+    """g_t, tau_t, growth 1 + g_t and factor (1 - c tau_t)(1 + g_t) for t = start..n-1."""
     p = np.asarray(prices, dtype=np.float64)
     with np.errstate(over="ignore"):  # an overflow is refused by the model (non-finite)
         ratio = p[start:] / p[start - 1 : -1]  # a_t = P_t / P_{t-1}, one rounding
+    n = len(p)
     held = w[start - 1 : n - 1].astype(np.float64)  # w_{t-1}
     before = w[start - 2 : n - 2].astype(np.float64)  # w_{t-2}
     gross = held * (ratio - 1.0)
     # 1 + g_t: the ratio itself when long (one rounding), 1 when flat, 2 - a when short.
     growth = np.where(held == 1.0, ratio, np.where(held == 0.0, 1.0, 1.0 + gross))
     tau = np.abs(held - before)
-    factor = (1.0 - cost * tau) * growth
+    return gross, tau, growth, (1.0 - cost * tau) * growth
+
+
+def period_returns(prices: FloatArray, w: SignalArray, start: int, cost: float) -> FloatArray:
+    """Net R_t for t = start..n-1, not cut at ruin: R_t = -1 where 1 + g_t <= 0. Before any
+    ruin it equals ``_evaluate(prices, w, start - 2, cost).net`` exactly."""
+    _, _, growth, factor = _factors(prices, w, start, cost)
+    return np.asarray(np.where(growth <= 0.0, 0.0, factor) - 1.0, dtype=np.float64)
+
+
+def _evaluate(prices: FloatArray, w: SignalArray, f: int, cost: float) -> Backtest:
+    n = len(prices)
+    start = f + 2
+    if n - start < 1:
+        raise ValueError(f"no period to evaluate: n = {n}, first signal at {f}")
+    gross, tau, growth, factor = _factors(prices, w, start, cost)
     ruined_at: int | None = None
     bad = np.flatnonzero(growth <= 0.0)
     if len(bad):
