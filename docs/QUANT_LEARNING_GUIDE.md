@@ -2064,8 +2064,9 @@ E[max of N], is an integral that the code evaluates numerically (to better than 
 | E[max of N] | 0 | 0.564 | 1.539 | 1.867 | 2.508 | 2.968 |
 
 It grows like √(2 ln N) for very large N (3.03 at N = 100, so that formula is only a rough
-guide for real grids). The page's "best expected on noise" is E[max of N] / √n, annualised: on
-*Random-walk prices* with 7 momentum lookbacks it is about 0.87 a year for 1,000 prices. It is an
+guide for real grids). The page's "best expected on noise" is E[max of N] / √n, annualised: with
+7 momentum lookbacks it is about 0.87 a year on *Prices with momentum* (1,000 prices) and 1.59 on
+*Random-walk prices* (500 prices: fewer periods, bigger luck). It is an
 **upper guide**: grid settings are strongly correlated (lookback 20 and 25 make similar trades),
 so the effective number of independent tries is smaller than N, and costs pull a useless
 setting's true Sharpe below 0.
