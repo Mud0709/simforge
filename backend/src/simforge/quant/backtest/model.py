@@ -361,7 +361,9 @@ def run(request: BacktestRequest) -> BacktestComputation:
             "period."
         )
     if sm.sharpe is None:
-        notes.append("Every period return is the same, so the Sharpe ratio is not defined.")
+        notes.append(
+            "Every period return is the same (to rounding), so the Sharpe ratio is not defined."
+        )
 
     return BacktestComputation(
         dataset=identity,

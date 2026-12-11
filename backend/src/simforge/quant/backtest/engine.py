@@ -22,7 +22,7 @@ import numpy as np
 import numpy.typing as npt
 from numpy.lib.stride_tricks import sliding_window_view
 
-from simforge.quant.series.numerics import EPS, pow2_scale
+from simforge.quant.series.numerics import EPS, is_constant, pow2_scale
 
 FloatArray = npt.NDArray[np.float64]
 SignalArray = npt.NDArray[np.int8]
@@ -200,7 +200,7 @@ class Metrics:
     total_return: float
     annual_return: float | None  # None if it overflows
     volatility: float
-    sharpe: float | None  # None when sd(R) = 0
+    sharpe: float | None  # None when R is constant to rounding (is_constant: sd <= 8 eps max|R|)
     max_drawdown: float
     turnover: float  # per year
     exposure: float
@@ -260,7 +260,7 @@ def metrics(bt: Backtest, periods_per_year: float) -> Metrics:
         total_return=end - 1.0,
         annual_return=annual,
         volatility=sd * math.sqrt(q),
-        sharpe=mean / sd * math.sqrt(q) if sd > 0.0 else None,
+        sharpe=None if m < 2 or is_constant(r) else mean / sd * math.sqrt(q),
         max_drawdown=max_drawdown(bt.equity),
         turnover=math.fsum(bt.turnover.tolist()) * q / m,
         exposure=float(np.count_nonzero(exposed)) / m,
