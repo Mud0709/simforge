@@ -1119,6 +1119,40 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  "/api/v1/quant/backtest/walk-forward": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** Backtest Walk Forward */
+    post: operations["backtest_walk_forward_api_v1_quant_backtest_walk_forward_post"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/quant/backtest/walk-forward/coverage": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** Backtest Walk Forward Coverage */
+    post: operations["backtest_walk_forward_coverage_api_v1_quant_backtest_walk_forward_coverage_post"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   "/api/v1/quant/data/clean": {
     parameters: {
       query?: never;
@@ -1948,6 +1982,33 @@ export interface components {
        * @description Velocity after [x, y], in m/s.
        */
       v: number[];
+    };
+    /** BootstrapIntervals */
+    BootstrapIntervals: {
+      /** Block */
+      block: number;
+      /**
+       * Constant
+       * @description Resamples left out: returns constant to rounding.
+       */
+      constant: number;
+      /**
+       * Max Drawdown
+       * @description Illustrative only: no coverage evidence.
+       */
+      max_drawdown: [number, number] | null;
+      /**
+       * Mean Return
+       * @description Mean period return times periods per year; approximate.
+       */
+      mean_return: [number, number] | null;
+      /** Reps */
+      reps: number;
+      /**
+       * Sharpe
+       * @description Annualised; approximate.
+       */
+      sharpe: [number, number] | null;
     };
     /** BuyAndHoldSpec */
     BuyAndHoldSpec: {
@@ -3497,6 +3558,40 @@ export interface components {
       /** Roundoff Safety Factor */
       roundoff_safety_factor: number;
     };
+    /** FoldRow */
+    FoldRow: {
+      /**
+       * Chosen
+       * @description Index into `configurations`.
+       */
+      chosen: number;
+      /** Index */
+      index: number;
+      /** Test End */
+      test_end: number;
+      /**
+       * Test Sharpe
+       * @description The joined path over this test window, annualised (out-of-sample).
+       */
+      test_sharpe: number | null;
+      /** Test Start */
+      test_start: number;
+      /**
+       * Train End
+       * @description One past the last train period.
+       */
+      train_end: number;
+      /**
+       * Train Sharpe
+       * @description Chosen configuration, train periods, annualised (in-sample).
+       */
+      train_sharpe: number | null;
+      /**
+       * Train Start
+       * @description First train period (series position).
+       */
+      train_start: number;
+    };
     /** ForcePulse */
     ForcePulse: {
       /**
@@ -4272,6 +4367,20 @@ export interface components {
       /** Edges */
       edges: number[];
     };
+    /** HoldoutSplit */
+    HoldoutSplit: {
+      /**
+       * @description discriminator enum property added by openapi-typescript
+       * @enum {string}
+       */
+      kind: "holdout";
+      /**
+       * Train Share
+       * @description Share of the periods used to choose the settings; the rest tests them.
+       * @default 0.7
+       */
+      train_share?: number;
+    };
     /**
      * IbConventions
      * @description What the IB (and a TI-84 or Casio GDC) reports.
@@ -4979,6 +5088,24 @@ export interface components {
         [key: string]: unknown;
       };
     };
+    /** MaCrossoverGrid */
+    MaCrossoverGrid: {
+      /**
+       * Fast
+       * @description Fast windows to try (2-999).
+       */
+      fast: number[];
+      /**
+       * @description discriminator enum property added by openapi-typescript
+       * @enum {string}
+       */
+      kind: "ma_crossover";
+      /**
+       * Slow
+       * @description Slow windows to try (3-1000); only fast < slow pairs.
+       */
+      slow: number[];
+    };
     /** MaCrossoverSpec */
     MaCrossoverSpec: {
       /**
@@ -5277,6 +5404,24 @@ export interface components {
       /** Yed */
       yed: number | null;
     };
+    /** MeanReversionGrid */
+    MeanReversionGrid: {
+      /**
+       * Entry
+       * @description Entry levels to try (0.25-5).
+       */
+      entry: number[];
+      /**
+       * @description discriminator enum property added by openapi-typescript
+       * @enum {string}
+       */
+      kind: "mean_reversion";
+      /**
+       * Window
+       * @description z-score windows to try (5-1000).
+       */
+      window: number[];
+    };
     /** MeanReversionSpec */
     MeanReversionSpec: {
       /**
@@ -5419,6 +5564,19 @@ export interface components {
        * @description Semantic version of the model's equations and outputs.
        */
       version: string;
+    };
+    /** MomentumGrid */
+    MomentumGrid: {
+      /**
+       * @description discriminator enum property added by openapi-typescript
+       * @enum {string}
+       */
+      kind: "momentum";
+      /**
+       * Lookback
+       * @description Lookbacks to try (1-1000).
+       */
+      lookback: number[];
     };
     /** MomentumSpec */
     MomentumSpec: {
@@ -7982,6 +8140,8 @@ export interface components {
         | components["schemas"]["ForecastResponse"]
         | components["schemas"]["ForecastCoverageResponse"]
         | components["schemas"]["BacktestResponse"]
+        | components["schemas"]["WalkForwardResponse"]
+        | components["schemas"]["SharpeCoverageResponse"]
         | components["schemas"]["QuadraticDragResponse"]
         | components["schemas"]["QuadraticAngleSweepResponse"]
         | components["schemas"]["OscillatorResponse"]
@@ -9078,6 +9238,148 @@ export interface components {
        */
       type: "numeric" | "date" | "categorical";
     };
+    /** SharpeCoverageRequest */
+    SharpeCoverageRequest: {
+      /**
+       * Bootstrap
+       * @description Also run the stationary bootstrap row.
+       * @default false
+       */
+      bootstrap?: boolean;
+      /**
+       * Bootstrap Reps
+       * @default 200
+       */
+      bootstrap_reps?: number;
+      /**
+       * N
+       * @description Returns per series.
+       * @default 250
+       */
+      n?: number;
+      /**
+       * Replications
+       * @default 1000
+       */
+      replications?: number;
+      /**
+       * Save Experiment
+       * @default false
+       */
+      save_experiment?: boolean;
+      /**
+       * Scenario
+       * @description iid_normal; iid_t5 (Student-t, 5 df, scaled to SD 1); ar1 (phi 0.3, stationary start, SD 1).
+       * @default iid_normal
+       * @enum {string}
+       */
+      scenario?: "iid_normal" | "iid_t5" | "ar1";
+      /**
+       * Seed
+       * @default 12345
+       */
+      seed?: number;
+      /**
+       * Sharpe
+       * @description The true per-period Sharpe ratio (mean / SD).
+       * @default 0.1
+       */
+      sharpe?: number;
+    };
+    /** SharpeCoverageResponse */
+    SharpeCoverageResponse: {
+      /** Assumptions */
+      assumptions: components["schemas"]["Assumption"][];
+      /** Block */
+      block: number | null;
+      /** Bootstrap Reps */
+      bootstrap_reps: number | null;
+      /** Checks */
+      checks: components["schemas"]["ValidationCheck"][];
+      metadata: components["schemas"]["RunMetadata"];
+      /** Method Note */
+      method_note: string;
+      model: components["schemas"]["ModelInfo"];
+      /** N */
+      n: number;
+      /** Replications */
+      replications: number;
+      /** Rows */
+      rows: components["schemas"]["SharpeCoverageRow"][];
+      /**
+       * Scenario
+       * @enum {string}
+       */
+      scenario: "iid_normal" | "iid_t5" | "ar1";
+      /** Seed */
+      seed: number;
+      /** Sharpe */
+      sharpe: number;
+    };
+    /** SharpeCoverageRow */
+    SharpeCoverageRow: {
+      /** Band High */
+      band_high: number | null;
+      /**
+       * Band Low
+       * @description 99.9 % binomial range around 95 % (only where the limit is 95 %).
+       */
+      band_low: number | null;
+      /**
+       * Coverage
+       * @description Observed share of 95 % intervals containing the truth.
+       */
+      coverage: number;
+      /** Hits */
+      hits: number;
+      /**
+       * Label
+       * @enum {string}
+       */
+      label: "asymptotic" | "approximate";
+      /**
+       * Limit Is Nominal
+       * @description Whether the large-n coverage limit is 95 % in this scenario.
+       */
+      limit_is_nominal: boolean;
+      /** Limit Note */
+      limit_note: string;
+      /**
+       * Row
+       * @enum {string}
+       */
+      row: "lo" | "mertens" | "bootstrap";
+    };
+    /** SharpeUncertainty */
+    SharpeUncertainty: {
+      bootstrap: components["schemas"]["BootstrapIntervals"];
+      /**
+       * Kurtosis
+       * @description Raw (3 for a normal distribution).
+       */
+      kurtosis: number | null;
+      /** Lo Interval */
+      lo_interval: [number, number] | null;
+      /**
+       * Lo Se
+       * @description Lo (2002), annualised; asymptotic, i.i.d.
+       */
+      lo_se: number | null;
+      /** Mertens Interval */
+      mertens_interval: [number, number] | null;
+      /**
+       * Mertens Se
+       * @description Mertens (2002), annualised; asymptotic, i.i.d.
+       */
+      mertens_se: number | null;
+      /**
+       * Sharpe
+       * @description Out-of-sample Sharpe ratio, annualised.
+       */
+      sharpe: number | null;
+      /** Skew */
+      skew: number | null;
+    };
     /** ShmCurves */
     ShmCurves: {
       /**
@@ -9838,6 +10140,197 @@ export interface components {
       msg: string;
       /** Error Type */
       type: string;
+    };
+    /** WalkForwardRequest */
+    WalkForwardRequest: {
+      /**
+       * Block
+       * @description Mean block length b (at most a quarter of the out-of-sample periods); null = the smallest b with b³ at least the periods (a rule of thumb).
+       */
+      block?: number | null;
+      /**
+       * Bootstrap Reps
+       * @description Bootstrap replications B.
+       * @default 1000
+       */
+      bootstrap_reps?: number;
+      /**
+       * Column
+       * @description The price column (every value must be above 0).
+       */
+      column: string;
+      /**
+       * Cost Bps
+       * @default 10
+       */
+      cost_bps?: number;
+      /**
+       * Direction
+       * @default long_only
+       * @enum {string}
+       */
+      direction?: "long_only" | "long_short";
+      /** Grid */
+      grid:
+        | components["schemas"]["MaCrossoverGrid"]
+        | components["schemas"]["MomentumGrid"]
+        | components["schemas"]["MeanReversionGrid"];
+      options?: components["schemas"]["ParseOptions"];
+      /** Periods Per Year */
+      periods_per_year?: number | null;
+      recipe?: components["schemas"]["Recipe"];
+      /**
+       * Save Experiment
+       * @description Opt in to logging this run. Stored: hashes, options, column positions and the settings; never names or values.
+       * @default false
+       */
+      save_experiment?: boolean;
+      /**
+       * Seed
+       * @description Bootstrap seed.
+       * @default 12345
+       */
+      seed?: number;
+      /** Source */
+      source: components["schemas"]["UploadSource"] | components["schemas"]["SampleSource"];
+      /** Split */
+      split?: components["schemas"]["HoldoutSplit"] | components["schemas"]["WalkForwardSplit"];
+      /**
+       * Time Column
+       * @description A date column giving the time order; without it the file's order is used and periods_per_year must be given.
+       */
+      time_column?: string | null;
+    };
+    /** WalkForwardResolved */
+    WalkForwardResolved: {
+      /** Block */
+      block: number;
+      /**
+       * Block Source
+       * @enum {string}
+       */
+      block_source: "given" | "rule";
+      /** Configurations */
+      configurations: number;
+      /** @description The last close evaluated. */
+      end: components["schemas"]["SpanEnd"];
+      /** Folds */
+      folds: number;
+      /**
+       * N
+       * @description Prices in the series.
+       */
+      n: number;
+      /**
+       * Periods
+       * @description Out-of-sample periods evaluated.
+       */
+      periods: number;
+      /** Periods Per Year */
+      periods_per_year: number;
+      /**
+       * Periods Per Year Source
+       * @enum {string}
+       */
+      periods_per_year_source: "given" | "dates";
+      /**
+       * Span Start
+       * @description S: the first period every configuration can trade.
+       */
+      span_start: number;
+      /** @description The close where out-of-sample equity is 1. */
+      start: components["schemas"]["SpanEnd"];
+    };
+    /** WalkForwardResponse */
+    WalkForwardResponse: {
+      /** Assumptions */
+      assumptions: components["schemas"]["Assumption"][];
+      benchmark: components["schemas"]["BacktestMetrics"];
+      /** Checks */
+      checks: components["schemas"]["ValidationCheck"][];
+      column: components["schemas"]["SeriesColumn"];
+      /** Configurations */
+      configurations: (
+        | components["schemas"]["BuyAndHoldSpec"]
+        | components["schemas"]["MaCrossoverSpec"]
+        | components["schemas"]["MomentumSpec"]
+        | components["schemas"]["MeanReversionSpec"]
+      )[];
+      dataset: components["schemas"]["DatasetIdentity"];
+      /** Folds */
+      folds: components["schemas"]["FoldRow"][];
+      metadata: components["schemas"]["RunMetadata"];
+      /** Method Note */
+      method_note: string;
+      model: components["schemas"]["ModelInfo"];
+      /** N Rows */
+      n_rows: number;
+      /** Notes */
+      notes: string[];
+      options: components["schemas"]["ParseOptions"];
+      out_of_sample: components["schemas"]["BacktestMetrics"];
+      plot: components["schemas"]["BacktestPlot"];
+      /** Recipe Sha256 */
+      recipe_sha256: string;
+      /** Recipe Steps */
+      recipe_steps: number;
+      resolved: components["schemas"]["WalkForwardResolved"];
+      ruined: components["schemas"]["Ruin"] | null;
+      settings: components["schemas"]["WalkForwardSettings"];
+      time_column: components["schemas"]["SeriesColumn"] | null;
+      uncertainty: components["schemas"]["SharpeUncertainty"];
+    };
+    /**
+     * WalkForwardSettings
+     * @description The settings as sent (nulls stay null).
+     */
+    WalkForwardSettings: {
+      /** Block */
+      block: number | null;
+      /** Bootstrap Reps */
+      bootstrap_reps: number;
+      /** Cost Bps */
+      cost_bps: number;
+      /**
+       * Direction
+       * @enum {string}
+       */
+      direction: "long_only" | "long_short";
+      /** Grid */
+      grid:
+        | components["schemas"]["MaCrossoverGrid"]
+        | components["schemas"]["MomentumGrid"]
+        | components["schemas"]["MeanReversionGrid"];
+      /** Periods Per Year */
+      periods_per_year: number | null;
+      /** Seed */
+      seed: number;
+      /** Split */
+      split: components["schemas"]["HoldoutSplit"] | components["schemas"]["WalkForwardSplit"];
+    };
+    /** WalkForwardSplit */
+    WalkForwardSplit: {
+      /**
+       * Anchored
+       * @description False: train on the last `train` periods (rolling). True: on everything since the start (the first window has `train` periods).
+       * @default false
+       */
+      anchored?: boolean;
+      /**
+       * @description discriminator enum property added by openapi-typescript
+       * @enum {string}
+       */
+      kind: "walk_forward";
+      /**
+       * Test
+       * @description Test window (periods).
+       */
+      test: number;
+      /**
+       * Train
+       * @description Train window (periods).
+       */
+      train: number;
     };
     /** XYSeries */
     XYSeries: {
@@ -11812,6 +12305,72 @@ export interface operations {
         };
         content: {
           "application/json": components["schemas"]["BacktestResponse"];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  backtest_walk_forward_api_v1_quant_backtest_walk_forward_post: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["WalkForwardRequest"];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["WalkForwardResponse"];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  backtest_walk_forward_coverage_api_v1_quant_backtest_walk_forward_coverage_post: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["SharpeCoverageRequest"];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["SharpeCoverageResponse"];
         };
       };
       /** @description Validation Error */

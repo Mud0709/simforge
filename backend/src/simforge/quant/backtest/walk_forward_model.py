@@ -61,9 +61,9 @@ CHECKED_FOLDS = 3  # selection_no_future reruns (first, middle, last fold)
 # signals: n x sum over distinct windows of (window + 1) x (1 + checked folds);
 SIGNAL_LIMIT = 300_300_000  # 6.1's limit (its worst case: 1.5 s)
 # selection: configurations x (n + sum of train lengths) values;
-SELECTION_LIMIT = 600_000_000
+SELECTION_LIMIT = 200_000_000
 # bootstrap: replications x out-of-sample periods values.
-BOOTSTRAP_LIMIT = 50_000_000
+BOOTSTRAP_LIMIT = 10_000_000
 
 MODEL_INFO = ModelInfo(
     id="quant.backtest.walk_forward",
@@ -105,8 +105,8 @@ ASSUMPTIONS: list[Assumption] = [
 METHOD_NOTE = (
     "Every configuration's positions are computed once on the whole series by the causal 6.1 "
     "engine (window statistics shared between configurations); each fold ranks them on its "
-    "train periods only. Per run, reversing every price after a fold's train end must leave "
-    "that fold's choice and in-sample Sharpe ratios exactly unchanged. The bootstrap draws "
+    "train periods only. Per run, cutting the series at a fold's train end must leave that "
+    "fold's choice and in-sample Sharpe ratios exactly unchanged. The bootstrap draws "
     "block starts, then new-block flags, from one seeded PCG64 stream."
 )
 
@@ -240,15 +240,14 @@ def _checks(
     return [
         ValidationCheck(
             id="selection_no_future",
-            label="Reversing the prices after a train window changes nothing chosen in it",
+            label="Removing every price after a train window changes nothing chosen in it",
             value=0.0 if clean else 1.0,
             threshold=0.0,
             passed=clean,
             kind="exact_identity",
-            note=f"Checked at fold(s) {', '.join(str(i + 1) for i in which)}: every price "
-            "from the train end onwards reversed in order, the grid recomputed, that fold's "
-            "choice and in-sample Sharpe ratios compared exactly. A leak through an order-free "
-            "statistic of the later prices alone would not show here.",
+            note=f"Checked at fold(s) {', '.join(str(i + 1) for i in which)}: the series cut "
+            "at the train end, every setting's signals recomputed, that fold's choice and "
+            "in-sample Sharpe ratios compared exactly.",
         ),
         ValidationCheck(
             id="oos_positions_match",

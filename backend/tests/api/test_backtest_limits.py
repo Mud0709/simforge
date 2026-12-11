@@ -45,3 +45,57 @@ def test_worst_request_time(client: TestClient) -> None:
     assert out["resolved"]["n"] == n
     assert all(c["passed"] for c in out["checks"])
     assert elapsed < WORST_SECONDS, elapsed
+
+
+WF_URL = "/api/v1/quant/backtest/walk-forward"
+
+
+def _upload(n: int) -> str:
+    rng = np.random.default_rng(6)
+    prices = 100.0 * np.exp(np.cumsum(rng.normal(0.0, 0.01, size=n)))
+    return base64.b64encode(("v\n" + "".join(f"{p:.6f}\n" for p in prices)).encode()).decode()
+
+
+# Each case sits near one of the three work limits of quant.backtest.walk_forward (plan D10):
+# 400 MA settings with anchored folds (ranking), 400 mean-reversion settings with 20 windows
+# (signals), 100 rolling folds; each with the bootstrap at its limit (200 x about 50,000).
+WF_CASES = {
+    "ranking": (
+        {"kind": "ma_crossover", "fast": list(range(2, 22)), "slow": list(range(22, 42))},
+        {"kind": "walk_forward", "train": 1200, "test": 3100, "anchored": True},
+    ),
+    "signals": (
+        {
+            "kind": "mean_reversion",
+            "window": list(range(50, 70)),
+            "entry": [0.25 + 0.25 * i for i in range(20)],
+        },
+        {"kind": "walk_forward", "train": 2000, "test": 1000, "anchored": False},
+    ),
+    "folds": (
+        {"kind": "ma_crossover", "fast": list(range(2, 22)), "slow": list(range(22, 42))},
+        {"kind": "walk_forward", "train": 4000, "test": 460, "anchored": False},
+    ),
+}
+
+
+@pytest.mark.no_cover
+@pytest.mark.parametrize("case", list(WF_CASES))
+def test_worst_walk_forward_request_time(client: TestClient, case: str) -> None:
+    grid, split = WF_CASES[case]
+    body = {
+        "source": {"kind": "upload", "content_base64": _upload(MAX_DATA_ROWS)},
+        "column": "v",
+        "grid": grid,
+        "split": split,
+        "direction": "long_short",
+        "periods_per_year": 252,
+        "bootstrap_reps": 200,
+    }
+    start = time.perf_counter()
+    r = client.post(WF_URL, json=body)
+    elapsed = time.perf_counter() - start
+    print(f"\nworst walk-forward request ({case}): {elapsed:.2f} s")
+    assert r.status_code == 200, r.text
+    assert all(c["passed"] is not False for c in r.json()["checks"])
+    assert elapsed < WORST_SECONDS, elapsed

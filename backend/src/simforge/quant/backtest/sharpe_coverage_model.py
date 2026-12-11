@@ -22,7 +22,7 @@ MODEL_INFO = ModelInfo(
 
 # Timed on the cloud CPU (SCIENTIFIC_VALIDATION): about 0.35 s per 10^7 values without the
 # bootstrap, about 2 s per 5 x 10^7 resampled values with it.
-WORK_LIMIT = 20_000_000  # replications x n
+WORK_LIMIT = 20_000_000  # replications x n (unreachable within the schema's 5,000 x 2,000)
 BOOTSTRAP_LIMIT = 50_000_000  # replications x bootstrap replications x n
 
 ASSUMPTIONS: list[Assumption] = [

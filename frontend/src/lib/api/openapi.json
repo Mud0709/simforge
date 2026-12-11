@@ -1465,6 +1465,100 @@
         "title": "BodyOut",
         "type": "object"
       },
+      "BootstrapIntervals": {
+        "additionalProperties": false,
+        "properties": {
+          "block": {
+            "title": "Block",
+            "type": "integer"
+          },
+          "constant": {
+            "description": "Resamples left out: returns constant to rounding.",
+            "title": "Constant",
+            "type": "integer"
+          },
+          "max_drawdown": {
+            "anyOf": [
+              {
+                "maxItems": 2,
+                "minItems": 2,
+                "prefixItems": [
+                  {
+                    "type": "number"
+                  },
+                  {
+                    "type": "number"
+                  }
+                ],
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Illustrative only: no coverage evidence.",
+            "title": "Max Drawdown"
+          },
+          "mean_return": {
+            "anyOf": [
+              {
+                "maxItems": 2,
+                "minItems": 2,
+                "prefixItems": [
+                  {
+                    "type": "number"
+                  },
+                  {
+                    "type": "number"
+                  }
+                ],
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Mean period return times periods per year; approximate.",
+            "title": "Mean Return"
+          },
+          "reps": {
+            "title": "Reps",
+            "type": "integer"
+          },
+          "sharpe": {
+            "anyOf": [
+              {
+                "maxItems": 2,
+                "minItems": 2,
+                "prefixItems": [
+                  {
+                    "type": "number"
+                  },
+                  {
+                    "type": "number"
+                  }
+                ],
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Annualised; approximate.",
+            "title": "Sharpe"
+          }
+        },
+        "required": [
+          "reps",
+          "block",
+          "constant",
+          "sharpe",
+          "mean_return",
+          "max_drawdown"
+        ],
+        "title": "BootstrapIntervals",
+        "type": "object"
+      },
       "BuyAndHoldSpec": {
         "additionalProperties": false,
         "properties": {
@@ -4836,6 +4930,74 @@
         "title": "FitRule",
         "type": "object"
       },
+      "FoldRow": {
+        "additionalProperties": false,
+        "properties": {
+          "chosen": {
+            "description": "Index into `configurations`.",
+            "title": "Chosen",
+            "type": "integer"
+          },
+          "index": {
+            "title": "Index",
+            "type": "integer"
+          },
+          "test_end": {
+            "title": "Test End",
+            "type": "integer"
+          },
+          "test_sharpe": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The joined path over this test window, annualised (out-of-sample).",
+            "title": "Test Sharpe"
+          },
+          "test_start": {
+            "title": "Test Start",
+            "type": "integer"
+          },
+          "train_end": {
+            "description": "One past the last train period.",
+            "title": "Train End",
+            "type": "integer"
+          },
+          "train_sharpe": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Chosen configuration, train periods, annualised (in-sample).",
+            "title": "Train Sharpe"
+          },
+          "train_start": {
+            "description": "First train period (series position).",
+            "title": "Train Start",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "index",
+          "train_start",
+          "train_end",
+          "test_start",
+          "test_end",
+          "chosen",
+          "train_sharpe",
+          "test_sharpe"
+        ],
+        "title": "FoldRow",
+        "type": "object"
+      },
       "ForcePulse": {
         "additionalProperties": false,
         "properties": {
@@ -6829,6 +6991,29 @@
         "title": "HistogramBins",
         "type": "object"
       },
+      "HoldoutSplit": {
+        "additionalProperties": false,
+        "properties": {
+          "kind": {
+            "const": "holdout",
+            "title": "Kind",
+            "type": "string"
+          },
+          "train_share": {
+            "default": 0.7,
+            "description": "Share of the periods used to choose the settings; the rest tests them.",
+            "maximum": 0.9,
+            "minimum": 0.5,
+            "title": "Train Share",
+            "type": "number"
+          }
+        },
+        "required": [
+          "kind"
+        ],
+        "title": "HoldoutSplit",
+        "type": "object"
+      },
       "IbConventions": {
         "additionalProperties": false,
         "description": "What the IB (and a TI-84 or Casio GDC) reports.",
@@ -8318,6 +8503,43 @@
         "title": "LoggedRun",
         "type": "object"
       },
+      "MaCrossoverGrid": {
+        "additionalProperties": false,
+        "properties": {
+          "fast": {
+            "description": "Fast windows to try (2-999).",
+            "items": {
+              "type": "integer"
+            },
+            "maxItems": 20,
+            "minItems": 1,
+            "title": "Fast",
+            "type": "array"
+          },
+          "kind": {
+            "const": "ma_crossover",
+            "title": "Kind",
+            "type": "string"
+          },
+          "slow": {
+            "description": "Slow windows to try (3-1000); only fast < slow pairs.",
+            "items": {
+              "type": "integer"
+            },
+            "maxItems": 20,
+            "minItems": 1,
+            "title": "Slow",
+            "type": "array"
+          }
+        },
+        "required": [
+          "kind",
+          "fast",
+          "slow"
+        ],
+        "title": "MaCrossoverGrid",
+        "type": "object"
+      },
       "MaCrossoverSpec": {
         "additionalProperties": false,
         "properties": {
@@ -8918,6 +9140,43 @@
         "title": "MarketSummary",
         "type": "object"
       },
+      "MeanReversionGrid": {
+        "additionalProperties": false,
+        "properties": {
+          "entry": {
+            "description": "Entry levels to try (0.25-5).",
+            "items": {
+              "type": "number"
+            },
+            "maxItems": 20,
+            "minItems": 1,
+            "title": "Entry",
+            "type": "array"
+          },
+          "kind": {
+            "const": "mean_reversion",
+            "title": "Kind",
+            "type": "string"
+          },
+          "window": {
+            "description": "z-score windows to try (5-1000).",
+            "items": {
+              "type": "integer"
+            },
+            "maxItems": 20,
+            "minItems": 1,
+            "title": "Window",
+            "type": "array"
+          }
+        },
+        "required": [
+          "kind",
+          "window",
+          "entry"
+        ],
+        "title": "MeanReversionGrid",
+        "type": "object"
+      },
       "MeanReversionSpec": {
         "additionalProperties": false,
         "properties": {
@@ -9334,6 +9593,32 @@
           "description"
         ],
         "title": "ModelInfo",
+        "type": "object"
+      },
+      "MomentumGrid": {
+        "additionalProperties": false,
+        "properties": {
+          "kind": {
+            "const": "momentum",
+            "title": "Kind",
+            "type": "string"
+          },
+          "lookback": {
+            "description": "Lookbacks to try (1-1000).",
+            "items": {
+              "type": "integer"
+            },
+            "maxItems": 20,
+            "minItems": 1,
+            "title": "Lookback",
+            "type": "array"
+          }
+        },
+        "required": [
+          "kind",
+          "lookback"
+        ],
+        "title": "MomentumGrid",
         "type": "object"
       },
       "MomentumSpec": {
@@ -14725,6 +15010,12 @@
                 "$ref": "#/components/schemas/BacktestResponse"
               },
               {
+                "$ref": "#/components/schemas/WalkForwardResponse"
+              },
+              {
+                "$ref": "#/components/schemas/SharpeCoverageResponse"
+              },
+              {
                 "$ref": "#/components/schemas/QuadraticDragResponse"
               },
               {
@@ -17289,6 +17580,368 @@
         "title": "SetType",
         "type": "object"
       },
+      "SharpeCoverageRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "bootstrap": {
+            "default": false,
+            "description": "Also run the stationary bootstrap row.",
+            "title": "Bootstrap",
+            "type": "boolean"
+          },
+          "bootstrap_reps": {
+            "default": 200,
+            "maximum": 1000.0,
+            "minimum": 100.0,
+            "title": "Bootstrap Reps",
+            "type": "integer"
+          },
+          "n": {
+            "default": 250,
+            "description": "Returns per series.",
+            "maximum": 2000.0,
+            "minimum": 50.0,
+            "title": "N",
+            "type": "integer"
+          },
+          "replications": {
+            "default": 1000,
+            "maximum": 5000.0,
+            "minimum": 100.0,
+            "title": "Replications",
+            "type": "integer"
+          },
+          "save_experiment": {
+            "default": false,
+            "title": "Save Experiment",
+            "type": "boolean"
+          },
+          "scenario": {
+            "default": "iid_normal",
+            "description": "iid_normal; iid_t5 (Student-t, 5 df, scaled to SD 1); ar1 (phi 0.3, stationary start, SD 1).",
+            "enum": [
+              "iid_normal",
+              "iid_t5",
+              "ar1"
+            ],
+            "title": "Scenario",
+            "type": "string"
+          },
+          "seed": {
+            "default": 12345,
+            "maximum": 9007199254740991.0,
+            "minimum": 0.0,
+            "title": "Seed",
+            "type": "integer"
+          },
+          "sharpe": {
+            "default": 0.1,
+            "description": "The true per-period Sharpe ratio (mean / SD).",
+            "maximum": 0.5,
+            "minimum": -0.2,
+            "title": "Sharpe",
+            "type": "number"
+          }
+        },
+        "title": "SharpeCoverageRequest",
+        "type": "object"
+      },
+      "SharpeCoverageResponse": {
+        "additionalProperties": false,
+        "properties": {
+          "assumptions": {
+            "items": {
+              "$ref": "#/components/schemas/Assumption"
+            },
+            "title": "Assumptions",
+            "type": "array"
+          },
+          "block": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Block"
+          },
+          "bootstrap_reps": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Bootstrap Reps"
+          },
+          "checks": {
+            "items": {
+              "$ref": "#/components/schemas/ValidationCheck"
+            },
+            "title": "Checks",
+            "type": "array"
+          },
+          "metadata": {
+            "$ref": "#/components/schemas/RunMetadata"
+          },
+          "method_note": {
+            "title": "Method Note",
+            "type": "string"
+          },
+          "model": {
+            "$ref": "#/components/schemas/ModelInfo"
+          },
+          "n": {
+            "title": "N",
+            "type": "integer"
+          },
+          "replications": {
+            "title": "Replications",
+            "type": "integer"
+          },
+          "rows": {
+            "items": {
+              "$ref": "#/components/schemas/SharpeCoverageRow"
+            },
+            "title": "Rows",
+            "type": "array"
+          },
+          "scenario": {
+            "enum": [
+              "iid_normal",
+              "iid_t5",
+              "ar1"
+            ],
+            "title": "Scenario",
+            "type": "string"
+          },
+          "seed": {
+            "title": "Seed",
+            "type": "integer"
+          },
+          "sharpe": {
+            "title": "Sharpe",
+            "type": "number"
+          }
+        },
+        "required": [
+          "model",
+          "scenario",
+          "sharpe",
+          "n",
+          "replications",
+          "bootstrap_reps",
+          "block",
+          "seed",
+          "rows",
+          "assumptions",
+          "checks",
+          "method_note",
+          "metadata"
+        ],
+        "title": "SharpeCoverageResponse",
+        "type": "object"
+      },
+      "SharpeCoverageRow": {
+        "additionalProperties": false,
+        "properties": {
+          "band_high": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Band High"
+          },
+          "band_low": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "99.9 % binomial range around 95 % (only where the limit is 95 %).",
+            "title": "Band Low"
+          },
+          "coverage": {
+            "description": "Observed share of 95 % intervals containing the truth.",
+            "title": "Coverage",
+            "type": "number"
+          },
+          "hits": {
+            "title": "Hits",
+            "type": "integer"
+          },
+          "label": {
+            "enum": [
+              "asymptotic",
+              "approximate"
+            ],
+            "title": "Label",
+            "type": "string"
+          },
+          "limit_is_nominal": {
+            "description": "Whether the large-n coverage limit is 95 % in this scenario.",
+            "title": "Limit Is Nominal",
+            "type": "boolean"
+          },
+          "limit_note": {
+            "title": "Limit Note",
+            "type": "string"
+          },
+          "row": {
+            "enum": [
+              "lo",
+              "mertens",
+              "bootstrap"
+            ],
+            "title": "Row",
+            "type": "string"
+          }
+        },
+        "required": [
+          "row",
+          "hits",
+          "coverage",
+          "limit_is_nominal",
+          "limit_note",
+          "label",
+          "band_low",
+          "band_high"
+        ],
+        "title": "SharpeCoverageRow",
+        "type": "object"
+      },
+      "SharpeUncertainty": {
+        "additionalProperties": false,
+        "properties": {
+          "bootstrap": {
+            "$ref": "#/components/schemas/BootstrapIntervals"
+          },
+          "kurtosis": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Raw (3 for a normal distribution).",
+            "title": "Kurtosis"
+          },
+          "lo_interval": {
+            "anyOf": [
+              {
+                "maxItems": 2,
+                "minItems": 2,
+                "prefixItems": [
+                  {
+                    "type": "number"
+                  },
+                  {
+                    "type": "number"
+                  }
+                ],
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Lo Interval"
+          },
+          "lo_se": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Lo (2002), annualised; asymptotic, i.i.d.",
+            "title": "Lo Se"
+          },
+          "mertens_interval": {
+            "anyOf": [
+              {
+                "maxItems": 2,
+                "minItems": 2,
+                "prefixItems": [
+                  {
+                    "type": "number"
+                  },
+                  {
+                    "type": "number"
+                  }
+                ],
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Mertens Interval"
+          },
+          "mertens_se": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Mertens (2002), annualised; asymptotic, i.i.d.",
+            "title": "Mertens Se"
+          },
+          "sharpe": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Out-of-sample Sharpe ratio, annualised.",
+            "title": "Sharpe"
+          },
+          "skew": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Skew"
+          }
+        },
+        "required": [
+          "sharpe",
+          "skew",
+          "kurtosis",
+          "lo_se",
+          "lo_interval",
+          "mertens_se",
+          "mertens_interval",
+          "bootstrap"
+        ],
+        "title": "SharpeUncertainty",
+        "type": "object"
+      },
       "ShmCurves": {
         "additionalProperties": false,
         "properties": {
@@ -18947,6 +19600,537 @@
           "type"
         ],
         "title": "ValidationError",
+        "type": "object"
+      },
+      "WalkForwardRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "block": {
+            "anyOf": [
+              {
+                "maximum": 12500.0,
+                "minimum": 1.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Mean block length b (at most a quarter of the out-of-sample periods); null = the smallest b with b\u00b3 at least the periods (a rule of thumb).",
+            "title": "Block"
+          },
+          "bootstrap_reps": {
+            "default": 1000,
+            "description": "Bootstrap replications B.",
+            "maximum": 5000.0,
+            "minimum": 200.0,
+            "title": "Bootstrap Reps",
+            "type": "integer"
+          },
+          "column": {
+            "description": "The price column (every value must be above 0).",
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Column",
+            "type": "string"
+          },
+          "cost_bps": {
+            "default": 10.0,
+            "maximum": 500.0,
+            "minimum": 0.0,
+            "title": "Cost Bps",
+            "type": "number"
+          },
+          "direction": {
+            "default": "long_only",
+            "enum": [
+              "long_only",
+              "long_short"
+            ],
+            "title": "Direction",
+            "type": "string"
+          },
+          "grid": {
+            "discriminator": {
+              "mapping": {
+                "ma_crossover": "#/components/schemas/MaCrossoverGrid",
+                "mean_reversion": "#/components/schemas/MeanReversionGrid",
+                "momentum": "#/components/schemas/MomentumGrid"
+              },
+              "propertyName": "kind"
+            },
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/MaCrossoverGrid"
+              },
+              {
+                "$ref": "#/components/schemas/MomentumGrid"
+              },
+              {
+                "$ref": "#/components/schemas/MeanReversionGrid"
+              }
+            ],
+            "title": "Grid"
+          },
+          "options": {
+            "$ref": "#/components/schemas/ParseOptions"
+          },
+          "periods_per_year": {
+            "anyOf": [
+              {
+                "maximum": 100000.0,
+                "minimum": 1.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Periods Per Year"
+          },
+          "recipe": {
+            "$ref": "#/components/schemas/Recipe"
+          },
+          "save_experiment": {
+            "default": false,
+            "description": "Opt in to logging this run. Stored: hashes, options, column positions and the settings; never names or values.",
+            "title": "Save Experiment",
+            "type": "boolean"
+          },
+          "seed": {
+            "default": 12345,
+            "description": "Bootstrap seed.",
+            "maximum": 9007199254740991.0,
+            "minimum": 0.0,
+            "title": "Seed",
+            "type": "integer"
+          },
+          "source": {
+            "discriminator": {
+              "mapping": {
+                "sample": "#/components/schemas/SampleSource",
+                "upload": "#/components/schemas/UploadSource"
+              },
+              "propertyName": "kind"
+            },
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/UploadSource"
+              },
+              {
+                "$ref": "#/components/schemas/SampleSource"
+              }
+            ],
+            "title": "Source"
+          },
+          "split": {
+            "discriminator": {
+              "mapping": {
+                "holdout": "#/components/schemas/HoldoutSplit",
+                "walk_forward": "#/components/schemas/WalkForwardSplit"
+              },
+              "propertyName": "kind"
+            },
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/HoldoutSplit"
+              },
+              {
+                "$ref": "#/components/schemas/WalkForwardSplit"
+              }
+            ],
+            "title": "Split"
+          },
+          "time_column": {
+            "anyOf": [
+              {
+                "maxLength": 200,
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "A date column giving the time order; without it the file's order is used and periods_per_year must be given.",
+            "title": "Time Column"
+          }
+        },
+        "required": [
+          "source",
+          "column",
+          "grid"
+        ],
+        "title": "WalkForwardRequest",
+        "type": "object"
+      },
+      "WalkForwardResolved": {
+        "additionalProperties": false,
+        "properties": {
+          "block": {
+            "title": "Block",
+            "type": "integer"
+          },
+          "block_source": {
+            "enum": [
+              "given",
+              "rule"
+            ],
+            "title": "Block Source",
+            "type": "string"
+          },
+          "configurations": {
+            "title": "Configurations",
+            "type": "integer"
+          },
+          "end": {
+            "$ref": "#/components/schemas/SpanEnd",
+            "description": "The last close evaluated."
+          },
+          "folds": {
+            "title": "Folds",
+            "type": "integer"
+          },
+          "n": {
+            "description": "Prices in the series.",
+            "title": "N",
+            "type": "integer"
+          },
+          "periods": {
+            "description": "Out-of-sample periods evaluated.",
+            "title": "Periods",
+            "type": "integer"
+          },
+          "periods_per_year": {
+            "title": "Periods Per Year",
+            "type": "integer"
+          },
+          "periods_per_year_source": {
+            "enum": [
+              "given",
+              "dates"
+            ],
+            "title": "Periods Per Year Source",
+            "type": "string"
+          },
+          "span_start": {
+            "description": "S: the first period every configuration can trade.",
+            "title": "Span Start",
+            "type": "integer"
+          },
+          "start": {
+            "$ref": "#/components/schemas/SpanEnd",
+            "description": "The close where out-of-sample equity is 1."
+          }
+        },
+        "required": [
+          "n",
+          "configurations",
+          "span_start",
+          "folds",
+          "periods",
+          "periods_per_year",
+          "periods_per_year_source",
+          "block",
+          "block_source",
+          "start",
+          "end"
+        ],
+        "title": "WalkForwardResolved",
+        "type": "object"
+      },
+      "WalkForwardResponse": {
+        "additionalProperties": false,
+        "properties": {
+          "assumptions": {
+            "items": {
+              "$ref": "#/components/schemas/Assumption"
+            },
+            "title": "Assumptions",
+            "type": "array"
+          },
+          "benchmark": {
+            "$ref": "#/components/schemas/BacktestMetrics"
+          },
+          "checks": {
+            "items": {
+              "$ref": "#/components/schemas/ValidationCheck"
+            },
+            "title": "Checks",
+            "type": "array"
+          },
+          "column": {
+            "$ref": "#/components/schemas/SeriesColumn"
+          },
+          "configurations": {
+            "items": {
+              "discriminator": {
+                "mapping": {
+                  "buy_and_hold": "#/components/schemas/BuyAndHoldSpec",
+                  "ma_crossover": "#/components/schemas/MaCrossoverSpec",
+                  "mean_reversion": "#/components/schemas/MeanReversionSpec",
+                  "momentum": "#/components/schemas/MomentumSpec"
+                },
+                "propertyName": "kind"
+              },
+              "oneOf": [
+                {
+                  "$ref": "#/components/schemas/BuyAndHoldSpec"
+                },
+                {
+                  "$ref": "#/components/schemas/MaCrossoverSpec"
+                },
+                {
+                  "$ref": "#/components/schemas/MomentumSpec"
+                },
+                {
+                  "$ref": "#/components/schemas/MeanReversionSpec"
+                }
+              ]
+            },
+            "title": "Configurations",
+            "type": "array"
+          },
+          "dataset": {
+            "$ref": "#/components/schemas/DatasetIdentity"
+          },
+          "folds": {
+            "items": {
+              "$ref": "#/components/schemas/FoldRow"
+            },
+            "title": "Folds",
+            "type": "array"
+          },
+          "metadata": {
+            "$ref": "#/components/schemas/RunMetadata"
+          },
+          "method_note": {
+            "title": "Method Note",
+            "type": "string"
+          },
+          "model": {
+            "$ref": "#/components/schemas/ModelInfo"
+          },
+          "n_rows": {
+            "title": "N Rows",
+            "type": "integer"
+          },
+          "notes": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Notes",
+            "type": "array"
+          },
+          "options": {
+            "$ref": "#/components/schemas/ParseOptions"
+          },
+          "out_of_sample": {
+            "$ref": "#/components/schemas/BacktestMetrics"
+          },
+          "plot": {
+            "$ref": "#/components/schemas/BacktestPlot"
+          },
+          "recipe_sha256": {
+            "title": "Recipe Sha256",
+            "type": "string"
+          },
+          "recipe_steps": {
+            "title": "Recipe Steps",
+            "type": "integer"
+          },
+          "resolved": {
+            "$ref": "#/components/schemas/WalkForwardResolved"
+          },
+          "ruined": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Ruin"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "settings": {
+            "$ref": "#/components/schemas/WalkForwardSettings"
+          },
+          "time_column": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/SeriesColumn"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "uncertainty": {
+            "$ref": "#/components/schemas/SharpeUncertainty"
+          }
+        },
+        "required": [
+          "model",
+          "dataset",
+          "options",
+          "recipe_sha256",
+          "recipe_steps",
+          "n_rows",
+          "column",
+          "time_column",
+          "settings",
+          "resolved",
+          "configurations",
+          "folds",
+          "out_of_sample",
+          "benchmark",
+          "uncertainty",
+          "ruined",
+          "plot",
+          "notes",
+          "assumptions",
+          "checks",
+          "method_note",
+          "metadata"
+        ],
+        "title": "WalkForwardResponse",
+        "type": "object"
+      },
+      "WalkForwardSettings": {
+        "additionalProperties": false,
+        "description": "The settings as sent (nulls stay null).",
+        "properties": {
+          "block": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Block"
+          },
+          "bootstrap_reps": {
+            "title": "Bootstrap Reps",
+            "type": "integer"
+          },
+          "cost_bps": {
+            "title": "Cost Bps",
+            "type": "number"
+          },
+          "direction": {
+            "enum": [
+              "long_only",
+              "long_short"
+            ],
+            "title": "Direction",
+            "type": "string"
+          },
+          "grid": {
+            "discriminator": {
+              "mapping": {
+                "ma_crossover": "#/components/schemas/MaCrossoverGrid",
+                "mean_reversion": "#/components/schemas/MeanReversionGrid",
+                "momentum": "#/components/schemas/MomentumGrid"
+              },
+              "propertyName": "kind"
+            },
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/MaCrossoverGrid"
+              },
+              {
+                "$ref": "#/components/schemas/MomentumGrid"
+              },
+              {
+                "$ref": "#/components/schemas/MeanReversionGrid"
+              }
+            ],
+            "title": "Grid"
+          },
+          "periods_per_year": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Periods Per Year"
+          },
+          "seed": {
+            "title": "Seed",
+            "type": "integer"
+          },
+          "split": {
+            "discriminator": {
+              "mapping": {
+                "holdout": "#/components/schemas/HoldoutSplit",
+                "walk_forward": "#/components/schemas/WalkForwardSplit"
+              },
+              "propertyName": "kind"
+            },
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/HoldoutSplit"
+              },
+              {
+                "$ref": "#/components/schemas/WalkForwardSplit"
+              }
+            ],
+            "title": "Split"
+          }
+        },
+        "required": [
+          "grid",
+          "split",
+          "direction",
+          "cost_bps",
+          "periods_per_year",
+          "bootstrap_reps",
+          "block",
+          "seed"
+        ],
+        "title": "WalkForwardSettings",
+        "type": "object"
+      },
+      "WalkForwardSplit": {
+        "additionalProperties": false,
+        "properties": {
+          "anchored": {
+            "default": false,
+            "description": "False: train on the last `train` periods (rolling). True: on everything since the start (the first window has `train` periods).",
+            "title": "Anchored",
+            "type": "boolean"
+          },
+          "kind": {
+            "const": "walk_forward",
+            "title": "Kind",
+            "type": "string"
+          },
+          "test": {
+            "description": "Test window (periods).",
+            "maximum": 50000.0,
+            "minimum": 20.0,
+            "title": "Test",
+            "type": "integer"
+          },
+          "train": {
+            "description": "Train window (periods).",
+            "maximum": 50000.0,
+            "minimum": 20.0,
+            "title": "Train",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "kind",
+          "train",
+          "test"
+        ],
+        "title": "WalkForwardSplit",
         "type": "object"
       },
       "XYSeries": {
@@ -21555,6 +22739,88 @@
           }
         },
         "summary": "Backtest Run",
+        "tags": [
+          "quant"
+        ]
+      }
+    },
+    "/api/v1/quant/backtest/walk-forward": {
+      "post": {
+        "operationId": "backtest_walk_forward_api_v1_quant_backtest_walk_forward_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/WalkForwardRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WalkForwardResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Backtest Walk Forward",
+        "tags": [
+          "quant"
+        ]
+      }
+    },
+    "/api/v1/quant/backtest/walk-forward/coverage": {
+      "post": {
+        "operationId": "backtest_walk_forward_coverage_api_v1_quant_backtest_walk_forward_coverage_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SharpeCoverageRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SharpeCoverageResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Backtest Walk Forward Coverage",
         "tags": [
           "quant"
         ]

@@ -189,16 +189,14 @@ def selection_no_future(
     which: Sequence[int],
     base: Selection,
 ) -> bool:
-    """Reverse every price from each checked fold's train end onwards and redo that fold's
-    selection: the choice and the train Sharpe column must equal ``base`` (exact).
-
-    Limit: a reversal keeps every order-free statistic of the later prices (their maximum, their
-    mean), so a leak through such a statistic alone would pass. The one whole-series statistic
-    the engine uses, the power-of-two scale, is exact and cannot change a comparison."""
+    """Recompute each checked fold's selection on the prices up to its train end only (every
+    later price removed): the choice and the train Sharpe column must equal ``base`` (exact).
+    Removing the later prices catches any use of them, including an order-free statistic such
+    as their maximum. The engine scales by a power of two (exact), so a different scale on the
+    shorter series changes no comparison."""
     for i in which:
-        p = np.array(prices, dtype=np.float64)
         t = folds[i].train_end
-        p[t:] = p[t:][::-1].copy()
+        p = np.array(prices[:t], dtype=np.float64)
         got = select(p, positions_grid(p, configs, direction), cost, [folds[i]], start)
         if got.chosen[0] != base.chosen[i]:
             return False

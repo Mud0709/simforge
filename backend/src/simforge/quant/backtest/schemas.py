@@ -288,6 +288,7 @@ class WalkForwardSplit(StrictModel):
     test: int = Field(ge=20, le=50_000, strict=True, description="Test window (periods).")
     anchored: bool = Field(
         default=False,
+        strict=True,
         description="False: train on the last `train` periods (rolling). True: on everything "
         "since the start (the first window has `train` periods).",
     )
