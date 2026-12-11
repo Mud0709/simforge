@@ -36,7 +36,14 @@ def upload(data: bytes, **extra: Any) -> dict[str, Any]:
 def test_samples_are_listed(client: TestClient) -> None:
     r = client.get("/api/v1/quant/datasets/samples")
     assert r.status_code == 200
-    assert [s["id"] for s in r.json()] == ["lab_measurements", "messy_survey", "unequal_spread"]
+    assert [s["id"] for s in r.json()] == [
+        "lab_measurements",
+        "messy_survey",
+        "unequal_spread",
+        "random_walk_prices",
+        "ar1_series",
+        "monthly_season",
+    ]
 
 
 def test_upload_profile(client: TestClient) -> None:
