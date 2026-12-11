@@ -38,7 +38,9 @@ phase; nothing here changes Track A.
    fixture where delay and no delay give different equity pins this (truncation invariance holds
    either way, so it cannot). Cash earns 0 and shorting is free apart from trading costs: stated
    assumptions, not facts about markets.
-   (c) **Costs are charged on turnover.** Net return R_t = w_{t-1} r_t − c |w_{t-1} − w_{t-2}|,
+   (c) **Costs are charged on turnover, from equity, when the trade happens** (6.1 plan D3
+   refines this paragraph: 1 + R_t = (1 − c|w_{t-1} − w_{t-2}|)(1 + w_{t-1} r_t), so the
+   break-even cost below becomes mean(g)/mean(τ(1 + g))). First sketch: R_t = w_{t-1} r_t − c |w_{t-1} − w_{t-2}|,
    with c a proportional cost per unit traded (commission plus half the bid-ask spread, in basis
    points), charged in the period after the trade (a stated convention). Per period, gross minus
    net equals c|Δw| up to a rounding bound of about ε·max(|r_t|, c|Δw|) (a bookkeeping check;
