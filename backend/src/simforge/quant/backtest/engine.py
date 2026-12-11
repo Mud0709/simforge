@@ -55,6 +55,7 @@ Strategy = BuyAndHold | MaCrossover | Momentum | MeanReversion
 SignalFn = Callable[[FloatArray], SignalArray]
 CHUNK = 4096  # windows per block: bounds the (block x window) temporaries (plan review: memory)
 MAX_COST = 0.05  # 500 bps, the model's cost range
+BreakEvenStatus = Literal["value", "no_trades", "loses_before_costs", "above_range", "ruined"]
 
 
 def first_signal(strategy: Strategy) -> int:
@@ -204,7 +205,7 @@ class Metrics:
     hit_rate: float | None  # None without exposure
     trades: int
     break_even: float | None  # c* as a fraction; None unless status is "value"
-    break_even_status: Literal["value", "no_trades", "loses_before_costs", "above_range"]
+    break_even_status: BreakEvenStatus
 
 
 def max_drawdown(equity: FloatArray) -> float:
@@ -213,9 +214,6 @@ def max_drawdown(equity: FloatArray) -> float:
     with np.errstate(divide="ignore", invalid="ignore"):
         dd = np.where(peak > 0.0, 1.0 - equity / peak, 0.0)
     return float(np.max(dd))
-
-
-BreakEvenStatus = Literal["value", "no_trades", "loses_before_costs", "above_range"]
 
 
 def break_even(gross: FloatArray, turnover: FloatArray) -> tuple[float | None, BreakEvenStatus]:
@@ -251,7 +249,10 @@ def metrics(bt: Backtest, periods_per_year: float) -> Metrics:
     sd = float(np.std(r, ddof=1)) if m > 1 else 0.0
     held = bt.positions[bt.start - 1 : bt.start - 1 + m]
     exposed = held != 0
-    value, status = break_even(bt.gross, bt.turnover)
+    # A ruined run has no break-even cost: the ruin period's factor is not (1 - c tau)(1 + g).
+    value, status = (
+        (None, "ruined") if bt.ruined_at is not None else break_even(bt.gross, bt.turnover)
+    )
     return Metrics(
         periods=m,
         total_return=end - 1.0,

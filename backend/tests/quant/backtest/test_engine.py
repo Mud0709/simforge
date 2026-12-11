@@ -372,7 +372,7 @@ def exact_cstar(prices: FloatArray, w: Sequence[int], start: int) -> Fraction:
 
 
 def test_break_even_floats() -> None:
-    # At q = 1 and c = float(c*), |mean(R)| <= 4 m EPS mean|R| (plan, "Review changes").
+    # At q = 1 and c = float(c*), |mean(R)| <= 4 EPS max(1 + |g|) (plan, "Review changes").
     cases: list[tuple[FloatArray, Strategy, Direction]] = [
         (arr(BE100_P), Momentum(lookback=1), "long_only"),
     ]
@@ -684,5 +684,7 @@ def test_ruin_hand_example(jump: float, label: str) -> None:
     out = metrics(bt, 1.0)
     assert out.max_drawdown == 1.0
     assert out.total_return == -1.0
+    assert out.break_even is None  # review 2026-12-11: no break-even for a ruined run
+    assert out.break_even_status == "ruined"
     # Long-only cannot ruin (prices > 0).
     assert run(p, Momentum(lookback=1), "long_only", c).ruined_at is None
