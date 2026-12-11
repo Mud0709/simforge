@@ -1,6 +1,6 @@
 # Roadmap 6.3-6.4 plan: overfitting dashboard and the deflated Sharpe ratio
 
-Status: **plan, under review** (2026-12-11). Phase plan: `docs/plans/ROADMAP_6_PHASE_PLAN.md`
+Status: **plan, reviewed** (2026-12-11; 3 reviewers; must-fix applied in "Review changes" below, which supersedes the text above where they differ). Phase plan: `docs/plans/ROADMAP_6_PHASE_PLAN.md`
 (1f, B1-B7); the 6.1 and 6.2 plans and their review and build changes apply (engine, index
 conventions, `is_constant` rule, `WindowCache`, `select`, limits). One plan for both steps
 because 6.4 lives in 6.3's model and response (phase plan B6) and they ship as one PR. Risky
@@ -144,4 +144,79 @@ entries, architecture, README, roadmap (6.3 ✅, 6.4 ✅), briefs 6.3 and 6.4. *
 ## Forks for the author (recommended option taken)
 1. Heatmaps on a holdout split only (one value per setting); walk-forward stays in 6.2.
 2. Permutation null (exact under exchangeability) rather than a block-bootstrap null.
-3. DSR's E[max] by exact quadrature, with the paper's approximation shown beside it.
+3. DSR's E[max] by numerical quadrature, with the paper's approximation shown beside it.
+4. Reference 8 corrects the phase plan's 6.4 acceptance ("false-positive rate about α"): that
+   claim is false for N > 1, so the test uses the exact rate instead; the phase plan row is amended.
+
+## Review changes (2026-12-11, supersede the text above where they differ)
+- **Indices (D2, D5).** With 6.2's `Fold`: the prefix is `prices[:fold.train_end]`; its returns
+  g₁..g_{train_end−1}; each replication draws `permutation(train_end − 1)`; P*₀ = prices[0]; the
+  test periods start at `fold.test_start` (= `train_end`). The observed S is computed on the same
+  rebuild P₀∏(1 + g) in the original order, so S and every S* come from one code path. A rebuilt
+  price that is not finite raises the existing `overflow_error` (422). Each replication uses a
+  fresh `WindowCache`. The model-level null takes the full series and the fold, so the per-run
+  check `null_in_sample_only` (first min(B, 10) replications on the series cut at `train_end`)
+  can fail.
+- **Null values in the response.** Strict schemas refuse −∞: the null values hold the finite
+  replications only, and a count `null_undefined` holds the all-None ones (counted as below S).
+  "p exact on replay" is kept (same machine code path); a value within rounding of S is noted as
+  the one way another machine could differ.
+- **Wording.** A rejection means "the search exploits the order of the returns" (trends, mean
+  reversion, or volatility clustering), not "timing skill" or profitability. PSR and DSR: "how
+  confidently the measured Sharpe clears the benchmark SR* (or SR₀), asymptotic, i.i.d.
+  returns; 0.95 is the usual bar; not a p-value and not the probability of profit". The page
+  says why the permutation p (reruns the whole search, so it accounts for correlated settings)
+  and DSR (deflates by an independent-trials expectation, so it is conservative) can disagree.
+- **Labels and units.** E[max_N Z] is **numerical** (quadrature, error below 1e-10), never
+  "exact"; the expected best Sharpe on noise is an **asymptotic guide** (null of true Sharpe 0;
+  costs make a useless setting's true Sharpe negative, another reason it is an upper guide). The
+  heatmaps, the expected best and SR₀ are shown annualised (× √q, q stated); PSR/DSR are computed
+  per period. In-sample Sharpe uses 6.2's train convention (no entry cost), out-of-sample the
+  joined-path convention (flat at `test_start − 2`, pays entry); the page says so. √(2 ln N) only
+  in the guide; the card shows the quadrature and the paper's approximation (None at N = 1,
+  where Φ⁻¹(0) = −∞; SR₀ = 0 is special-cased at N = 1).
+- **N and V.** N counts every setting in the grid; V (ddof 1) uses only defined Sharpes, since an
+  undefined Sharpe has no value to vary. `dsr` takes V as an argument. If every Sharpe is None:
+  ρ, p, PSR and DSR are None (tested), although `select` still names setting 0.
+- **Moments.** Biased sample moments (as `uncertainty.moments`), which make γ₄ ≥ 1 + γ₃².
+- **Warnings are errors in pytest.** Spearman: rank with `scipy.stats.rankdata`, Pearson of the
+  ranks by hand, None when either rank column is constant (tested). `quad` over [−12, 12] with its
+  error estimate checked below 1e-10.
+- **Reference 2** allowance justified: the Sharpe estimate's SD exceeds 1/√n by about 1/n
+  relative ((n − 1)/(n − 3) variance factor); 3/n is three times that (measured bias 0.7 % at
+  n = 250 against 1.2 %).
+- **Reference 4** uses the exact binomial quantile `binom.ppf(0.999, 400, 0.05)/400`; plus a case
+  with tied settings.
+- **Reference 5 is a regression guard, not a reference.** Moved off the reference list; the
+  validation table labels the detection rate **observed**. The independent power claim is
+  replaced by a floor from a separate plain-numpy simulation of the same AR(1) and lookback
+  rule, written in the test (not the model code).
+- **Reference 6 ("DSR published example")** pins the paper's conventions: q = 250, √(n − 1), the
+  paper's E[max] approximation, kurtosis 10 (not excess), V per period = V_annual/q: 0.9004
+  (0.900397). The test also shows q = 252 gives 0.8997, so conventions are told apart.
+- **Reference 8** with the **known** V = 1/n: N = 10 matches 1 − Φ(E[max] + z)^N within its
+  two-sided 99.9 % binomial band; N = 1 gives 5 % within the band widened by 0.5 % (as ref. 7).
+  With V estimated from the trials the rate is far lower (reviewer's simulation 0.00035 at
+  N = 10): reported as observed, one-sided (≤ α). The phase plan's 6.4 row is amended.
+- **Cost (D9), measured.** The search costs about 46 µs per setting per replication at short n
+  (call overhead), so the null is charged B × (T·Σ(w + 1) + settings·(T + c₀)) × (1 + 10/B) with
+  c₀ timed (about 10,000); ranking is charged settings × 2n. Limits are timed so the worst
+  accepted request, all limits together, stays under 4 s; default B = 200 (range 100-2,000) if
+  a 2,500-price, 400-setting request does not fit at 500. A worst case with a short series,
+  400 settings and B = 2,000 is timed.
+- **Page.** A settings table under the heatmaps (setting, in- and out-of-sample Sharpe, both
+  ranks; feeds `tables.ts`); symmetric colour limits ±max|value| over both maps, centre 0, RdBu;
+  "invalid pair" (fast ≥ slow) and "undefined Sharpe" cells told apart in hover text and with a
+  "—" mark; the best cell marked by a symbol, not colour alone. Momentum: in- and out-of-sample
+  Sharpe as two lines against the lookback instead of a one-row heatmap. An in- vs
+  out-of-sample scatter (one dot per setting) shows the rank correlation.
+- **Summary keys (D10)** each with exactly one fnmatch rule: `settings`, `best*`, `null_reps`,
+  `seed`, `train_share` exact; Sharpe values, `rank_correlation`, `psr`, `dsr` within 1e-9 (None
+  compares by equality); `p_value` exact.
+- **Acceptance cwd.** Backend commands run in `backend/` (`uv run pytest …`, golden pin by
+  `PYTHONPATH=. uv run python /tmp/pin_bt.py quant.backtest.overfit` before `git diff
+  tests/api/golden_runs.json`); `make api-types` from the repository root.
+- **Part 18 order.** An experiment first (N coin-toss "strategies"), reading the heatmaps and
+  decay, shuffling as a null, E[max] and its √(2 ln N) growth, PSR and DSR, then "what this
+  cannot tell you" (one series is one draw, effective N, exchangeability); checkpoints and
+  exercises; about 250 lines.
