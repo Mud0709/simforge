@@ -490,6 +490,27 @@ CASES: list[tuple[str, str, dict[str, Any], bytes | None]] = [
         },
         None,
     ),
+    (
+        "quant.backtest.walk_forward",
+        "/api/v1/quant/backtest/walk-forward",
+        {
+            "source": {"kind": "sample", "sample_id": "momentum_prices"},
+            "column": "price",
+            "time_column": "date",
+            "grid": {"kind": "momentum", "lookback": [5, 20, 60]},
+            "split": {"kind": "walk_forward", "train": 250, "test": 125},
+            "direction": "long_short",
+            "cost_bps": 5.0,
+            "bootstrap_reps": 200,
+        },
+        None,
+    ),
+    (
+        "quant.backtest.walk_forward.coverage",
+        "/api/v1/quant/backtest/walk-forward/coverage",
+        {"scenario": "ar1", "n": 100, "replications": 200, "bootstrap": True},
+        None,
+    ),
 ]
 
 

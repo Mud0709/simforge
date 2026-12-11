@@ -155,6 +155,7 @@ class WalkForwardResult:
     oos: Backtest
     benchmark: Backtest
     fold_oos_sharpe: list[float | None]
+    grid: GridArray  # every configuration's positions (for the per-run checks)
 
 
 def run(
@@ -175,7 +176,7 @@ def run(
     for f in folds:
         a, b = f.test_start - oos.start, f.test_end - oos.start
         per_fold.append(sharpe_or_none(oos.net[a:b]) if b <= len(oos.net) else None)
-    return WalkForwardResult(folds, sel, w, oos, bench, per_fold)
+    return WalkForwardResult(folds, sel, w, oos, bench, per_fold, grid)
 
 
 def selection_no_future(

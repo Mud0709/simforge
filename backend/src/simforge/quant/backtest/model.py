@@ -10,6 +10,7 @@ from __future__ import annotations
 import math
 import time
 from dataclasses import dataclass
+from typing import Literal
 
 import numpy as np
 import numpy.typing as npt
@@ -29,6 +30,7 @@ from simforge.quant.backtest.schemas import (
     Ruin,
     SpanEnd,
     StrategySpec,
+    WalkForwardRequest,
 )
 from simforge.quant.data.clean import show
 from simforge.quant.data.explore import every_kth
@@ -37,12 +39,13 @@ from simforge.quant.data.recipe import recipe_sha256
 from simforge.quant.data.table import load_table
 from simforge.quant.profiling.parsing import DatasetError
 from simforge.quant.profiling.schemas import DatasetIdentity, ParseOptions
-from simforge.quant.series.load import load_series
+from simforge.quant.series.load import Series, load_series
 from simforge.quant.series.numerics import EPS
 from simforge.quant.series.schemas import SeriesColumn
 
 FloatArray = npt.NDArray[np.float64]
 IntArray = npt.NDArray[np.int64]
+PpySource = Literal["given", "dates"]
 PLOT_CAP = 2000
 MIN_PERIODS = 30
 CUTS = 5  # truncation cut points per run (plan D8)
@@ -282,21 +285,58 @@ def _end(t: int, rows: IntArray, dates: IntArray | None) -> SpanEnd:
     )
 
 
-def run(request: BacktestRequest) -> BacktestComputation:
-    start = time.perf_counter()
+@dataclass(frozen=True, slots=True)
+class LoadedPrices:
+    identity: DatasetIdentity
+    n_rows: int
+    series: Series
+    prices: FloatArray
+
+
+def load_prices(
+    request: BacktestRequest | WalkForwardRequest,
+) -> LoadedPrices:
+    """5.5's loader (gaps refused), then every price must be above 0."""
     identity, table = load_table(request.source, request.options, request.recipe)
     if not table.rows:
         raise DatasetError("The cleaned table has no rows: the recipe removed them all.")
     series = load_series(table, request.column, request.time_column)
     prices = series.values
-    name = show(request.column)
     bad = np.flatnonzero(~(prices > 0.0))
     if len(bad):
         raise DatasetError(
-            f"A backtest needs prices above 0, but {len(bad)} value(s) of {name!r} are 0 or "
-            f"below (first: data row {int(series.source_rows[bad[0]])}). Returns are not prices: "
-            "use a price or index level column."
+            f"A backtest needs prices above 0, but {len(bad)} value(s) of "
+            f"{show(request.column)!r} are 0 or below (first: data row "
+            f"{int(series.source_rows[bad[0]])}). Returns are not prices: use a price or index "
+            "level column."
         )
+    return LoadedPrices(identity, len(table.rows), series, prices)
+
+
+def periods_per_year(given: int | None, dates: IntArray | None) -> tuple[int, PpySource]:
+    if given is not None:
+        return given, "given"
+    if dates is not None:
+        return suggest_periods_per_year(dates), "dates"
+    raise DatasetError(
+        "Without a date column the number of periods per year cannot be suggested: give "
+        "periods_per_year (252 for trading days, 52 for weeks, 12 for months)."
+    )
+
+
+def overflow_error(name: str) -> DatasetError:
+    return DatasetError(
+        f"The prices of {name!r} move by factors too large to represent: a ratio of "
+        "consecutive prices or the compounded equity overflows (beyond about 1e308). "
+        "Rescale the column or check it for errors."
+    )
+
+
+def run(request: BacktestRequest) -> BacktestComputation:
+    start = time.perf_counter()
+    loaded = load_prices(request)
+    identity, series, prices = loaded.identity, loaded.series, loaded.prices
+    name = show(request.column)
     strategy = to_engine(request.strategy)
     f = eng.first_signal(strategy)
     n = len(prices)
@@ -307,15 +347,7 @@ def run(request: BacktestRequest) -> BacktestComputation:
             f"position {f}, then one period of delay): at least {MIN_PERIODS} are needed. Use a "
             "longer series or shorter windows."
         )
-    if request.periods_per_year is not None:
-        q, source = request.periods_per_year, "given"
-    elif series.dates is not None:
-        q, source = suggest_periods_per_year(series.dates), "dates"
-    else:
-        raise DatasetError(
-            "Without a date column the number of periods per year cannot be suggested: give "
-            "periods_per_year (252 for trading days, 52 for weeks, 12 for months)."
-        )
+    q, source = periods_per_year(request.periods_per_year, series.dates)
     try:
         WorkBudget(WORK_LIMIT).charge(n * (largest_window(request.strategy) + 1) * (1 + CUTS))
     except WorkBudgetExceededError as err:  # unreachable within the schema and data limits
@@ -328,11 +360,7 @@ def run(request: BacktestRequest) -> BacktestComputation:
     bt = eng.run(prices, strategy, request.direction, cost)
     bench = eng.benchmark(prices, f, cost)
     if not (np.all(np.isfinite(bt.equity)) and np.all(np.isfinite(bench.equity))):
-        raise DatasetError(
-            f"The prices of {name!r} move by factors too large to represent: a ratio of "
-            "consecutive prices or the compounded equity overflows (beyond about 1e308). "
-            "Rescale the column or check it for errors."
-        )
+        raise overflow_error(name)
     notes: list[str] = []
     ruined: Ruin | None = None
     if bt.ruined_at is not None:
@@ -370,7 +398,7 @@ def run(request: BacktestRequest) -> BacktestComputation:
         options=request.options,
         recipe_sha256=recipe_sha256(request.recipe),
         recipe_steps=len(request.recipe.steps),
-        n_rows=len(table.rows),
+        n_rows=loaded.n_rows,
         column=SeriesColumn(index=series.position, name=request.column),
         time_column=None
         if series.time_position is None or request.time_column is None

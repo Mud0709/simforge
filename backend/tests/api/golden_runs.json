@@ -1916,7 +1916,7 @@
   },
   "model_id": "quant.backtest.run",
   "model_version": "1.0.0",
-  "output_digest": "31f9465b8a1c90e61a6edd8fb8f52050c6ff6fb430d7904eb309323681b581e4",
+  "output_digest": "fbca33f5c86b36773a3681d5a498dda8a848725107a1eb63b1fce0c4db516d15",
   "summary": {
    "benchmark_total_return": -0.015605572430543946,
    "break_even_status": "value",
@@ -1932,6 +1932,115 @@
    "strategy": "mean_reversion",
    "total_return": 0.23048202760226744,
    "trades": 203
+  }
+ },
+ {
+  "environment": {
+   "cpu": "Intel(R) Xeon(R) Processor @ 2.10GHz",
+   "numpy_version": "2.5.4",
+   "platform": "linux-x86_64",
+   "scipy_version": "1.18.1"
+  },
+  "inputs": {
+   "block": null,
+   "bootstrap_reps": 200,
+   "column": 1,
+   "cost_bps": 5.0,
+   "dataset": {
+    "byte_size": 19276,
+    "sha256": "b4564b8177893663f89ddbd1f0feef3a2c13422a1c1b530166d700d7be58f51d"
+   },
+   "direction": "long_short",
+   "grid": {
+    "kind": "momentum",
+    "lookback": [
+     5,
+     20,
+     60
+    ]
+   },
+   "options": {
+    "column_types": [],
+    "delimiter": "comma",
+    "missing_markers": [
+     "N/A",
+     "NA",
+     "NaN",
+     "None",
+     "null"
+    ]
+   },
+   "periods_per_year": null,
+   "recipe": {
+    "sha256": "4430e7786edc0f8419f02e909c15422ebf572287a58132d8f6f33250ce053121",
+    "steps": 0
+   },
+   "seed": 12345,
+   "split": {
+    "anchored": false,
+    "kind": "walk_forward",
+    "test": 125,
+    "train": 250
+   },
+   "time_column": 0
+  },
+  "model_id": "quant.backtest.walk_forward",
+  "model_version": "1.0.0",
+  "output_digest": "4cf7f170a0900278918e414963ae5e3f061134a64a204fc6c3ff6826b92b831c",
+  "summary": {
+   "benchmark_total_return": 0.7744902721559834,
+   "block": 9,
+   "bootstrap_sharpe_high": 4.3530556360320904,
+   "bootstrap_sharpe_low": 0.811962388195031,
+   "chosen": [
+    2,
+    1,
+    0,
+    0,
+    2,
+    2
+   ],
+   "configurations": 3,
+   "direction": "long_short",
+   "folds": 6,
+   "lo_se": 0.6093066947682493,
+   "periods": 688,
+   "periods_per_year": 252,
+   "rows": 1000,
+   "ruined": false,
+   "rule": "momentum",
+   "sample_id": "momentum_prices",
+   "sharpe": 2.6165618750998423,
+   "source": "sample",
+   "split": "walk_forward",
+   "total_return": 2.1440716696041218,
+   "trades": 43
+  }
+ },
+ {
+  "environment": {
+   "cpu": "Intel(R) Xeon(R) Processor @ 2.10GHz",
+   "numpy_version": "2.5.4",
+   "platform": "linux-x86_64",
+   "scipy_version": "1.18.1"
+  },
+  "inputs": {
+   "bootstrap": true,
+   "bootstrap_reps": 200,
+   "n": 100,
+   "replications": 200,
+   "scenario": "ar1",
+   "seed": 12345,
+   "sharpe": 0.1
+  },
+  "model_id": "quant.backtest.walk_forward.coverage",
+  "model_version": "1.0.0",
+  "output_digest": "3437cbf1035a08cb74d2042dd29f2fa4786649771c0fc5de3b5bb36aaba7df11",
+  "summary": {
+   "bootstrap_hits": 177,
+   "lo_hits": 168,
+   "mertens_hits": 168,
+   "replications": 200
   }
  }
 ]

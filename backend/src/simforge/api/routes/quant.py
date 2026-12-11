@@ -9,7 +9,16 @@ from simforge.api.dependencies import Repository
 from simforge.api.runs import ModelEntry, Tolerance, execute
 from simforge.core.schemas import RunMetadata
 from simforge.quant.backtest import model as backtesting
-from simforge.quant.backtest.schemas import BacktestRequest, BacktestResponse
+from simforge.quant.backtest import sharpe_coverage_model as sharpe_covering
+from simforge.quant.backtest import walk_forward_model as walking
+from simforge.quant.backtest.schemas import (
+    BacktestRequest,
+    BacktestResponse,
+    SharpeCoverageRequest,
+    SharpeCoverageResponse,
+    WalkForwardRequest,
+    WalkForwardResponse,
+)
 from simforge.quant.data import explore_model as exploring
 from simforge.quant.data import model as cleaning
 from simforge.quant.data.recipe import RECIPE_SUPPLIED
@@ -1117,3 +1126,218 @@ BACKTEST_RUN = ModelEntry(
 @router.post("/backtest/run")
 async def backtest_run(request: BacktestRequest, repo: Repository) -> BacktestResponse:
     return await execute(BACKTEST_RUN, request, repo, save=request.save_experiment)
+
+
+def _walk_forward_inputs(
+    _: WalkForwardRequest, result: walking.WalkForwardComputation
+) -> dict[str, Any]:
+    # As 6.1: columns as positions, the settings as sent (nulls stay null for replay).
+    return {
+        "dataset": {"sha256": result.dataset.sha256, "byte_size": result.dataset.byte_size},
+        "options": result.options.model_dump(mode="json"),
+        "recipe": {"sha256": result.recipe_sha256, "steps": result.recipe_steps},
+        "column": result.column.index,
+        "time_column": None if result.time_column is None else result.time_column.index,
+        **result.settings.model_dump(mode="json"),
+    }
+
+
+def _walk_forward_summary(result: walking.WalkForwardComputation) -> dict[str, Any]:
+    o, b, u = result.out_of_sample, result.benchmark, result.uncertainty
+    boot = u.bootstrap.sharpe
+    return {
+        "source": result.dataset.source,
+        "sample_id": result.dataset.sample_id,
+        "rows": result.n_rows,
+        "rule": result.settings.grid.kind,
+        "split": result.settings.split.kind,
+        "direction": result.settings.direction,
+        "configurations": result.resolved.configurations,
+        "folds": result.resolved.folds,
+        "chosen": [f.chosen for f in result.folds],
+        "periods": result.resolved.periods,
+        "periods_per_year": result.resolved.periods_per_year,
+        "block": result.resolved.block,
+        "trades": o.trades,
+        "total_return": o.total_return,
+        "sharpe": o.sharpe,
+        "benchmark_total_return": b.total_return,
+        "lo_se": u.lo_se,
+        "bootstrap_sharpe_low": None if boot is None else boot[0],
+        "bootstrap_sharpe_high": None if boot is None else boot[1],
+        "ruined": result.ruined is not None,
+    }
+
+
+def _walk_forward_response(
+    request: WalkForwardRequest, result: walking.WalkForwardComputation, metadata: RunMetadata
+) -> WalkForwardResponse:
+    return WalkForwardResponse(
+        model=walking.MODEL_INFO,
+        dataset=result.dataset,
+        options=result.options,
+        recipe_sha256=result.recipe_sha256,
+        recipe_steps=result.recipe_steps,
+        n_rows=result.n_rows,
+        column=result.column,
+        time_column=result.time_column,
+        settings=result.settings,
+        resolved=result.resolved,
+        configurations=result.configurations,
+        folds=result.folds,
+        out_of_sample=result.out_of_sample,
+        benchmark=result.benchmark,
+        uncertainty=result.uncertainty,
+        ruined=result.ruined,
+        plot=result.plot,
+        notes=result.notes,
+        assumptions=walking.ASSUMPTIONS,
+        checks=result.checks,
+        method_note=walking.METHOD_NOTE,
+        metadata=metadata,
+    )
+
+
+def _walk_forward_rebuild(inputs: dict[str, Any], dataset: bytes | None) -> WalkForwardRequest:
+    """As 6.1: the file and recipe as for a cleaning run, then positions to names."""
+    clean = _clean_rebuild(inputs, dataset)
+    _, table = load_table(clean.source, clean.options, clean.recipe)
+    header = table.header
+    column: int = inputs["column"]
+    time_position: int | None = inputs["time_column"]
+    extra = [] if time_position is None else [time_position]
+    if any(not 0 <= i < len(header) for i in [column, *extra]):
+        raise LookupError("the stored column positions do not fit the cleaned table")
+    keys = ("grid", "split", "direction", "cost_bps", "periods_per_year", "bootstrap_reps")
+    return WalkForwardRequest.model_validate(
+        {
+            "source": clean.source.model_dump(mode="json"),
+            "options": inputs["options"],
+            "recipe": clean.recipe.model_dump(mode="json"),
+            "column": header[column],
+            "time_column": None if time_position is None else header[time_position],
+            **{k: inputs[k] for k in keys},
+            "block": inputs["block"],
+            "seed": inputs["seed"],
+            "save_experiment": False,
+        }
+    )
+
+
+def _walk_forward_tolerances(_: dict[str, Any], __: dict[str, Any]) -> dict[str, Tolerance]:
+    exact = Tolerance.exact(
+        "A count, a label, a flag or a chosen setting: a different value is a different run."
+    )
+    close = Tolerance(
+        relative=1e-9,
+        absolute=1e-12,
+        reason="Engineering tolerance, not a proved bound, as 6.1: chains of rounded "
+        "operations over at most 50,000 periods (about 1e-11 accumulated); the bootstrap "
+        "draws are the same for the same seed and NumPy, so its interval ends differ only by "
+        "such rounding. Choices and counts must match exactly.",
+    )
+    counts = (
+        "source",
+        "sample_id",
+        "rows",
+        "rule",
+        "split",
+        "direction",
+        "configurations",
+        "folds",
+        "chosen*",  # the list and each of its entries (one per fold)
+        "periods",
+        "periods_per_year",
+        "block",
+        "trades",
+        "ruined",
+    )
+    metrics = (
+        "total_return",
+        "sharpe",
+        "benchmark_total_return",
+        "lo_se",
+        "bootstrap_sharpe_low",
+        "bootstrap_sharpe_high",
+    )
+    return {**dict.fromkeys(counts, exact), **dict.fromkeys(metrics, close)}
+
+
+BACKTEST_WALK_FORWARD = ModelEntry(
+    info=walking.MODEL_INFO,
+    request_type=WalkForwardRequest,
+    compute=walking.run,
+    inputs=_walk_forward_inputs,
+    summary=_walk_forward_summary,
+    respond=_walk_forward_response,
+    elapsed_ms=lambda r: r.elapsed_ms,
+    rebuild=_walk_forward_rebuild,
+    tolerances=_walk_forward_tolerances,
+    replay_needs_file=lambda inputs: (
+        profiling.sample_with_hash(inputs["dataset"]["sha256"]) is None
+    ),
+    replay_needs_recipe=lambda inputs: inputs["recipe"]["steps"] != 0,
+    headline=lambda s: (
+        f"{s['rule'].replace('_', ' ')}: {s['configurations']} settings, "
+        f"{s['split'].replace('_', ' ')} with {s['folds']} fold(s), "
+        f"{s['periods']} out-of-sample periods" + (", ruined" if s["ruined"] else "")
+    ),
+)
+
+
+@router.post("/backtest/walk-forward")
+async def backtest_walk_forward(
+    request: WalkForwardRequest, repo: Repository
+) -> WalkForwardResponse:
+    return await execute(BACKTEST_WALK_FORWARD, request, repo, save=request.save_experiment)
+
+
+def _sharpe_coverage_response(
+    request: SharpeCoverageRequest,
+    result: sharpe_covering.SharpeCoverageComputation,
+    metadata: RunMetadata,
+) -> SharpeCoverageResponse:
+    return SharpeCoverageResponse(
+        model=sharpe_covering.MODEL_INFO,
+        scenario=request.scenario,
+        sharpe=request.sharpe,
+        n=request.n,
+        replications=request.replications,
+        bootstrap_reps=request.bootstrap_reps if request.bootstrap else None,
+        block=result.block,
+        seed=request.seed,
+        rows=result.rows,
+        assumptions=sharpe_covering.ASSUMPTIONS,
+        checks=result.checks,
+        method_note=sharpe_covering.METHOD_NOTE,
+        metadata=metadata,
+    )
+
+
+BACKTEST_SHARPE_COVERAGE = ModelEntry(
+    info=sharpe_covering.MODEL_INFO,
+    request_type=SharpeCoverageRequest,
+    compute=sharpe_covering.run,
+    inputs=lambda request, _: request.model_dump(mode="json", exclude={"save_experiment"}),
+    summary=lambda result: {
+        **{f"{r.row}_hits": r.hits for r in result.rows},
+        "replications": result.request.replications,
+    },
+    respond=_sharpe_coverage_response,
+    elapsed_ms=lambda r: r.elapsed_ms,
+    rebuild=lambda inputs, dataset: SharpeCoverageRequest.model_validate(
+        {**inputs, "save_experiment": False}
+    ),
+    # Seeded counts: the same seed gives the same draws, so any change is a real change.
+    tolerances=lambda inputs, summary: {
+        "*": Tolerance.exact("Seeded counts: exact for the same NumPy generator.")
+    },
+    headline=lambda s: f"{s['replications']} simulated series per interval",
+)
+
+
+@router.post("/backtest/walk-forward/coverage")
+async def backtest_walk_forward_coverage(
+    request: SharpeCoverageRequest, repo: Repository
+) -> SharpeCoverageResponse:
+    return await execute(BACKTEST_SHARPE_COVERAGE, request, repo, save=request.save_experiment)
