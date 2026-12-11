@@ -207,10 +207,9 @@ def test_shape_resolved_span_and_checks(
     assert set(by_id) == {
         "selection_in_sample_only",
         "null_in_sample_only",
-        "best_is_heatmap_max",
         "null_seeded",
     }
-    for key in ("selection_in_sample_only", "null_in_sample_only", "best_is_heatmap_max"):
+    for key in ("selection_in_sample_only", "null_in_sample_only"):
         assert by_id[key]["passed"] is True
         assert by_id[key]["kind"] == "exact_identity"
     assert by_id["null_seeded"]["passed"] is None
@@ -762,20 +761,21 @@ def test_shuffle_work_limit_is_stated_for_a_large_grid_at_the_largest_b(
     assert len(expected_configs(grid)) == 400
     body = upload(random_walk(300), grid, null_reps=2000)
     text = refused(client, body)
-    assert "limit of 400,000,000" in text
+    assert "limit of 3,000,000,000" in text
     assert "shuffled reruns" in text
 
 
-def test_shuffle_work_limit_also_refuses_the_largest_grid_at_the_smallest_b(
+def test_shuffle_work_limit_refuses_the_largest_grid_at_the_default_b(
     client: TestClient,
 ) -> None:
-    # 110 runs x 400 settings x (4 T + 10,000) is over 400 million even for a short series.
+    # 210 shuffles x 400 settings x (35 T + 50,000), T = 228, is about 5.1e9 units alone,
+    # over 3,000,000,000 (at B = 100 the same grid fits: test_backtest_limits times it).
     grid = {
         "kind": "mean_reversion",
         "window": list(range(5, 25)),
         "entry": [0.25 + 0.25 * i for i in range(20)],
     }
-    refused(client, upload(random_walk(300), grid, null_reps=100))
+    refused(client, upload(random_walk(300), grid, null_reps=200))
 
 
 def test_a_medium_grid_with_many_shuffles_is_accepted(client: TestClient) -> None:
@@ -880,3 +880,41 @@ def test_every_summary_key_has_exactly_one_tolerance_rule(client: TestClient) ->
 def test_an_unsaved_run_leaves_the_log_empty(client: TestClient) -> None:
     ok(client, sample(MOMENTUM))
     assert client.get(LOG).json() == []
+
+
+def test_out_of_sample_sharpe_matches_a_plain_numpy_backtest(client: TestClient) -> None:
+    """Independent reference for the out-of-sample column (plan 6.3 D2, review): momentum
+    long/short by hand. s_t = sign(P_t - P_{t-L}) for t >= L, w_t = s_{t-1}; for one setting
+    alone the position before the first test period, w[test_start - 2], is 0 (it starts flat
+    and pays to enter); R_t = (1 - c |w_{t-1} - w_{t-2}|)(1 + w_{t-1} g_t) - 1 for
+    t = test_start..n-1. Tolerance 1e-9 relative: the same few rounded operations per period
+    in another order (sums of at most a few hundred terms, about 1e-13)."""
+    prices = np.array(random_walk(400, seed=11), dtype=np.float64)
+    lookbacks = [3, 10, 25]
+    cost = 25.0 / 1e4
+    out = ok(
+        client,
+        upload(
+            prices.tolist(),
+            {"kind": "momentum", "lookback": lookbacks},
+            direction="long_short",
+            cost_bps=25.0,
+        ),
+    )
+    ts = out["resolved"]["train_end"]
+    q = out["resolved"]["periods_per_year"]
+    n = len(prices)
+    for row, lb in zip(out["rows"], lookbacks, strict=True):
+        s = np.zeros(n)
+        s[lb:] = np.sign(prices[lb:] - prices[:-lb])
+        w = np.zeros(n)
+        w[1:] = s[:-1]
+        w[: ts - 1] = 0.0  # flat through test_start - 2
+        r = []
+        for t in range(ts, n):
+            g = prices[t] / prices[t - 1] - 1.0
+            tau = abs(w[t - 1] - w[t - 2])
+            r.append((1.0 - cost * tau) * (1.0 + w[t - 1] * g) - 1.0)
+        arr = np.array(r)
+        expected = arr.mean() / arr.std(ddof=1) * math.sqrt(q)
+        assert row["out_of_sample_sharpe"] == pytest.approx(expected, rel=1e-9)

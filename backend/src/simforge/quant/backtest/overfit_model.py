@@ -55,13 +55,28 @@ from simforge.quant.profiling.schemas import DatasetIdentity, ParseOptions
 from simforge.quant.series.schemas import SeriesColumn
 
 CHECKED_SHUFFLES = 10  # null_in_sample_only reruns this many shuffles on the cut series
-# The null reruns the search B (+ checked) times on the in-sample prices: per shuffle,
-# T x sum(distinct window + 1) for the window statistics and settings x (4 T + SETTING_OVERHEAD)
-# for each setting's signals, returns and Sharpe ratio (timed on the cloud CPU: about 60-90 us
-# per setting at T = 300-700, 1 ms at T = 20,000, so 4 T plus a fixed 10,000; at most about
-SETTING_OVERHEAD = 10_000
-# 9 ns per unit). The worst accepted requests are timed in test_backtest_limits.py.
-NULL_LIMIT = 400_000_000
+# The null reruns the search B (+ checked) times on the in-sample prices (T of them). Cost per
+# shuffle, in units of about a nanosecond on the cloud CPU (fitted 2026-12-11 from timed runs):
+# each distinct window w costs T x (WINDOW_WEIGHT x (w + 1) + WINDOW_FIXED) for its window
+# statistics (mean reversion needs a mean, an SD and a max per window, with a large fixed part
+# per period; MA crossover a mean, plus a max for the slow window; momentum none), and each
+# setting SETTING_PER_PERIOD x T + SETTING_OVERHEAD for its signals, returns and Sharpe ratio.
+# The limit is set from timed worst cases (test_backtest_limits.py) so that an accepted request
+# stays under 4 s.
+WINDOW_WEIGHT = {"ma_crossover": 2, "momentum": 0, "mean_reversion": 5}
+WINDOW_FIXED = {"ma_crossover": 20, "momentum": 0, "mean_reversion": 110}
+SETTING_PER_PERIOD = 35
+SETTING_OVERHEAD = 50_000
+NULL_LIMIT = 3_000_000_000
+
+
+def null_units(kind: str, settings: int, train_end: int, windows: list[int], shuffles: int) -> int:
+    per_period = sum(WINDOW_WEIGHT[kind] * (w + 1) + WINDOW_FIXED[kind] for w in windows)
+    per_shuffle = train_end * per_period + settings * (
+        SETTING_PER_PERIOD * train_end + SETTING_OVERHEAD
+    )
+    return shuffles * per_shuffle
+
 
 MODEL_INFO = ModelInfo(
     id="quant.backtest.overfit",
@@ -80,8 +95,9 @@ ASSUMPTIONS: list[Assumption] = [
     ),
     Assumption(
         id="conventions",
-        statement="In-sample Sharpe ratios are 6.2's train scores (every setting already in "
-        "the market, no entry cost); out-of-sample ones start flat and pay to enter, as if "
+        statement="In-sample Sharpe ratios are 6.2's train scores over the common span (a "
+        "setting with the longest window enters in its first period and pays for it; the "
+        "others are already positioned); out-of-sample ones start flat and pay to enter, as if "
         "that setting had been chosen. Ties for the best go to the first in the grid's order.",
     ),
     Assumption(
@@ -193,7 +209,9 @@ def run(request: OverfitRequest) -> OverfitComputation:
     shuffles = request.null_reps + min(request.null_reps, CHECKED_SHUFFLES)
     _charge(
         NULL_LIMIT,
-        shuffles * (t_end * window_work + len(configs) * (4 * t_end + SETTING_OVERHEAD)),
+        null_units(
+            request.grid.kind, len(configs), t_end, distinct_windows(request.grid), shuffles
+        ),
         "the shuffled reruns of the search",
         "lower the shuffles, use fewer settings or a shorter series",
     )
@@ -263,7 +281,7 @@ def run(request: OverfitRequest) -> OverfitComputation:
         p_value=None if all_undefined else null.p_value,
     )
     deflated = _deflated(prices, grid[best], start, t_end, cost, ins, q, all_undefined)
-    checks = _checks(prices, configs, request, cost, start, fold, sel, null, ins, best)
+    checks = _checks(prices, configs, request, cost, start, fold, sel, null)
     notes = _notes(request, trials, best_row, rho, null_out, deflated, noise, q)
     return OverfitComputation(
         dataset=loaded.identity,
@@ -367,8 +385,6 @@ def _checks(
     fold: wf.Fold,
     sel: wf.Selection,
     null: of.NullResult,
-    ins: eng.FloatArray,
-    best: int,
 ) -> list[ValidationCheck]:
     clean = wf.selection_no_future(
         prices, configs, request.direction, cost, [fold], start, [0], sel
@@ -385,8 +401,6 @@ def _checks(
     same_null = again.observed == null.observed and np.array_equal(
         again.trace, null.trace[:k], equal_nan=True
     )
-    defined = ins[~np.isnan(ins)]
-    top = bool(len(defined) == 0 or ins[best] == float(defined.max()))
     return [
         ValidationCheck(
             id="selection_in_sample_only",
@@ -406,16 +420,9 @@ def _checks(
             passed=same_null,
             kind="exact_identity",
             note=f"The observed value and the first {k} shuffles rerun on the series cut at "
-            "the train end with the same seed, compared exactly.",
-        ),
-        ValidationCheck(
-            id="best_is_heatmap_max",
-            label="The best setting holds the largest in-sample Sharpe ratio",
-            value=0.0 if top else 1.0,
-            threshold=0.0,
-            passed=top,
-            kind="exact_identity",
-            note="Compared exactly with the largest defined value in the table.",
+            "the train end with the same seed, compared exactly. The shuffles see only the "
+            "in-sample prices by construction (the null cuts the series first); this guards "
+            "that cut.",
         ),
         ValidationCheck(
             id="null_seeded",

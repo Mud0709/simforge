@@ -1441,8 +1441,9 @@ def _overfit_rebuild(inputs: dict[str, Any], dataset: bytes | None) -> OverfitRe
 def _overfit_tolerances(_: dict[str, Any], __: dict[str, Any]) -> dict[str, Tolerance]:
     exact = Tolerance.exact(
         "A count, a label, a setting, a rank or a seeded shuffle count: a different value is a "
-        "different run (a shuffle's best within rounding of the observed value is the one way "
-        "another machine could differ)."
+        "different run. Near-ties are the one way another machine could differ: two settings' "
+        "Sharpe ratios within rounding (the best and the ranks), or a shuffle's best within "
+        "rounding of the observed value (the count and p)."
     )
     close = Tolerance(
         relative=1e-9,

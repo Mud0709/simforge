@@ -224,3 +224,11 @@ entries, architecture, README, roadmap (6.3 ✅, 6.4 ✅), briefs 6.3 and 6.4. *
   slow 20, 60) and a 200-series tied-settings case, not 3 × 3: the 3 × 3 version took 32 s in
   CI terms; the size claim does not depend on the grid. `spearman` and `psr` refuse non-finite
   inputs; V = 0 gives SR₀ = 0 (identical trials are one trial).
+- **Build changes, slice 2 (2026-12-11, after its review).** The null's cost is charged per
+  rule type, fitted from timed runs (units of about 1 ns): each distinct window costs
+  T × (weight × (w + 1) + fixed) with weight/fixed 2/20 (MA crossover), 0/0 (momentum: no window
+  statistics), 5/110 (mean reversion); each setting 35 T + 50,000; limit 3,000,000,000 × (B +
+  10 checked shuffles). Five worst cases, one per cost shape, run in 1.7-3.0 s. A 400-setting
+  grid fits only with B = 100 on a short series (stated on the page). Ranking is not charged
+  (at most 40M values). `best_is_heatmap_max` is dropped (it repeated `select`'s own argmax).
+  The out-of-sample column has an independent plain-NumPy reference.

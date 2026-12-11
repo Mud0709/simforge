@@ -103,42 +103,54 @@ def test_worst_walk_forward_request_time(client: TestClient, case: str) -> None:
 
 OF_URL = "/api/v1/quant/backtest/overfit"
 
-# Each case sits near the null limit of quant.backtest.overfit (plan 6.3 D9 and "Review
-# changes"), where the shuffled reruns dominate: many settings on a short series (the fixed
-# cost per setting), a long series with a few momentum settings (per-period cost), and a
-# mid-length series with a 10 x 10 mean-reversion grid. Work units (the model's formula, limit
-# 400,000,000) are in the comments.
-OF_CASES = {
-    # 280 MA settings, T = 365: 110 x (365 x 61 + 280 x 11,460) = about 356M units.
+# Each case sits just under the null limit of quant.backtest.overfit (3,000,000,000 units, plan
+# 6.3 D9 and "Review changes"), one per cost shape: 400 MA settings on a short series (the fixed
+# cost per setting), 20 mean-reversion windows with one entry each (the fixed cost per window),
+# a 10 x 10 mean-reversion grid, long MA windows, and 20 momentum settings on the longest
+# series. Units from the model's formula, B = 100 (+ 10 checked shuffles), in the comments.
+OF_CASES: dict[str, tuple[int, dict[str, object], float]] = {
+    # T = 228: 2.61e9
     "settings": (
-        500,
-        {"kind": "ma_crossover", "fast": list(range(2, 16)), "slow": list(range(30, 50))},
+        300,
+        {"kind": "ma_crossover", "fast": list(range(2, 22)), "slow": list(range(22, 42))},
+        0.7,
     ),
-    # 8 settings, T = 35,003: about 332M units.
-    "long": (
-        50_000,
-        {"kind": "momentum", "lookback": list(range(2, 10))},
+    # T = 5,762: 2.93e9
+    "windows": (
+        6_400,
+        {"kind": "mean_reversion", "window": list(range(5, 25)), "entry": [1.0]},
+        0.9,
     ),
-    # 100 settings, T = 3,515: about 375M units.
-    "mid": (
-        5_000,
+    # T = 3,655: 2.97e9
+    "grid": (
+        5_200,
         {
             "kind": "mean_reversion",
             "window": list(range(5, 55, 5)),
             "entry": [0.25 + 0.25 * i for i in range(10)],
         },
+        0.7,
     ),
+    # T = 3,730: 3.0e9 at n = 5,000; 4,900 gives about 2.96e9
+    "long_windows": (
+        4_900,
+        {"kind": "ma_crossover", "fast": [2, 5, 10, 20], "slow": [200, 400, 600, 800, 1000]},
+        0.7,
+    ),
+    # T = 35,006: 2.81e9
+    "long_series": (50_000, {"kind": "momentum", "lookback": list(range(2, 22))}, 0.7),
 }
 
 
 @pytest.mark.no_cover
 @pytest.mark.parametrize("case", list(OF_CASES))
 def test_worst_overfit_request_time(client: TestClient, case: str) -> None:
-    n, grid = OF_CASES[case]
+    n, grid, share = OF_CASES[case]
     body = {
         "source": {"kind": "upload", "content_base64": _upload(n)},
         "column": "v",
         "grid": grid,
+        "train_share": share,
         "direction": "long_short",
         "periods_per_year": 252,
         "null_reps": 100,

@@ -2045,7 +2045,7 @@
  },
  {
   "environment": {
-   "cpu": "Intel(R) Xeon(R) Processor @ 2.10GHz",
+   "cpu": "Intel(R) Xeon(R) Processor @ 2.30GHz",
    "numpy_version": "2.5.4",
    "platform": "linux-x86_64",
    "scipy_version": "1.18.1"
@@ -2089,7 +2089,7 @@
   },
   "model_id": "quant.backtest.overfit",
   "model_version": "1.0.0",
-  "output_digest": "3b32b424be97e8ae69370073091b12abc3b1c145d1c5cd4eb0836b56894ca8ff",
+  "output_digest": "64b0f2c15ebbcecca880e403b24719c8dc3b32d022546b4f467d9be888f187e5",
   "summary": {
    "best": 1,
    "best_out_of_sample_rank": 2,
