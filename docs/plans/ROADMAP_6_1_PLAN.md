@@ -134,7 +134,7 @@ scripts/doc_index.py --check`; full check in GitHub CI.
   m ≥ 1, so the hand examples run.
 - **Break-even reference** uses a second hand series with mean(g) > 0 (P = 10, 11, 12, 13, 12,
   13, 14, 15, momentum L = 1, long_only): c* by hand in fractions, mean(R) = 0 exactly at c*.
-  In floats, at q = 1: |mean(R)| ≤ 4m·ε·mean|R| (the Sharpe at c* is not tested against a fixed
+  In floats, at q = 1: |mean(R)| ≤ 4ε·max(1 + |g|) (each R_t = (1 + R_t) − 1 cancels, so its error is relative to 1, not to |R_t|; a first bound of 4m·ε·mean|R| failed at 6.7e-17 against 5.7e-18) (the Sharpe at c* is not tested against a fixed
   1e-12: √q and 1/sd amplify rounding, measured up to 1.9e-11). c* above 500 bps (the model's
   cost range) is shown as "above 500 bps", not as a number.
 - **Drawdown** uses a running maximum that starts at E = 1 before the first span period, so the
