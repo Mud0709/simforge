@@ -1,4 +1,4 @@
-Last updated: 2026-12-11, Phase 5 steps 5.5-5.6 built and reviewed in a project thread; PR open (Phase 5 complete once merged)
+Last updated: 2026-12-11, Phase 6 steps 6.1-6.2 built and reviewed in a project thread; PR open (first of two Phase 6 PRs)
 Working branch: autopilot/working
 <!-- Overwrite after each meaningful task (skill simforge-status). Keep these headings: the
 start hook prints "Next action" and "Open decisions"; the fresh-session autopilot reads
@@ -9,50 +9,48 @@ other branch is warned by the start brief and shown this file from origin/<worki
 # SimForge handoff
 
 ## Next action
-**Review and merge the three Phase 5 PRs in order:** data (`feature/phase5-data`), statistics
-(`feature/phase5-statistics`, contains the data commits), time series (`feature/phase5-time-series`:
-5.5 analysis and 5.6 forecasting; contains both). After each merge, main is merged into the next
-one. GitHub CI is the full check (decision 2026-12-10). Phase 6 (backtesting) needs your go.
+**Merge the Phase 5 PRs in order (data, statistics, time series), then the Phase 6 PR A**
+(`feature/phase6-backtesting`: phase plan, 6.1 engine, 6.2 out-of-sample validation; it contains
+the Phase 5 time-series commits). After each merge, main is merged into the next PR. GitHub CI is
+the full check (decision 2026-12-10). Then 6.3 (overfitting dashboard) and 6.4 (deflated Sharpe
+ratio) are built as PR B.
 Known red: none. The Next.js security notice still stops the first `next build` (a retry passes).
 
 ## Open decisions
-- **Phase 5 decisions taken (2026-12-10, recommended options):** pandas and statsmodels as
-  dependencies; statsmodels is a runtime dependency from 5.5 (ADF, KPSS, STL only); correlation,
-  OLS, the forecasting baselines and the AR are own code, tested against NIST or statsmodels.
-- **5.3-5.4 (recommended options):** as listed in the statistics PR (pairwise rows, exact
-  Spearman p up to 9 rows, HC3 beside classical, QR with refinement, Durbin-Watson as a statistic).
-- **5.5 (recommended options):** gaps, undated rows and repeated dates refused, never bridged;
-  ADF and KPSS only from 50 values with one deterministic setting for both; STL period up to
-  1,000; library versions in the response and summary, not in the run environment.
-- **5.6 (recommended options, 2026-12-11):** AR(p) by SimForge's own least squares (statsmodels
-  only in tests), AIC on a common sample; intervals with z, labelled approximate (Student-t
-  would be exact for the baselines); rolling origin up to 200 origins; MASE against naive
-  (seasonal naive with a period); worse-than-benchmark by MASE; log forecasts shown as medians;
-  work limit 150,000,000 units (worst measured request 2.3-2.8 s).
+- **Phase 6 shape (decided 2026-12-11):** two PRs (A = plan + 6.1 + 6.2, B = 6.3 + 6.4); the
+  deflated Sharpe ratio is included as 6.4.
+- **6.1 (recommended options):** a fixed strategy menu (no user code), one asset, a signal at
+  close t traded at close t + 1, proportional costs from equity, buy-and-hold beside every run.
+- **6.2 (recommended options):** selection by in-sample Sharpe ratio only; block length by the
+  n^{1/3} rule (not Politis-White); drawdown interval illustrative with no coverage row; the leak
+  check cuts the series at three train ends; limits re-timed (ranking 200,000,000, bootstrap
+  B × m 10,000,000); worst accepted request 2.9-3.2 s.
 - **Disc jams:** the resting-contact rule (plan PR #46) is still unbuilt; build only on your go.
-- **Learning log:** earlier entries are `DRAFT`, awaiting you; Phase 5 entries come after merge.
-- **Older notes:** a NumPy upgrade changes the Monte Carlo draws (re-pin its golden run); a
-  stored summary holding `Infinity`, or a non-object `inputs`, gives a 500 in the shared replay
-  layer; Taylor/Okun defaults "not verified"; `flatten` has no recursion cap; the Next.js upgrade
-  and the ruleset without required checks are unchanged.
+- **Learning log:** earlier entries are `DRAFT`, awaiting you; Phase 5-6 entries come after merge.
+- **Older notes:** a NumPy upgrade changes seeded draws (re-pin those golden runs); a stored
+  summary holding `Infinity`, or a non-object `inputs`, gives a 500 in the shared replay layer;
+  Taylor/Okun defaults "not verified"; `flatten` has no recursion cap; the Next.js upgrade and the
+  ruleset without required checks are unchanged.
 - **Cloud Playwright:** link `/opt/pw-browsers/chromium_headless_shell-1243` as `...-1194`
   before end-to-end tests.
 
-## Last task: Phase 5 time-series PR (project thread, 2026-12-11)
-- **Committed and pushed on `feature/phase5-time-series`, PR open, not merged:** plans 5.5 and
-  5.6; 5.5 (`quant.series.analyse`, `/quant/series`, three seeded samples); 5.6
-  (`quant.series.forecast`, `quant.series.forecast.coverage`, `/quant/forecast`); guide Parts
-  14-15, validation sections, briefs 5.5 and 5.6; ROADMAP Phase 5 ✅.
-- **Reviews:** 5.5 and 5.6 plans (3 each); 5.5 slices and whole step; 5.6 slices 1-2 (numerics),
-  slice 3 (inputs: overflow in the AR recursion, ψ-weights and MASE fixed), whole step (page
-  state, tests, docs wording).
-- **Checks run locally:** series tests (175), API subset (412), ruff, mypy, Vitest 1,034,
-  Playwright on the Quant and stored-fields specs. The full suite runs in CI.
+## Last task: Phase 6 PR A (project thread, 2026-12-11)
+- **Committed and pushed on `feature/phase6-backtesting`, PR open, not merged:** the phase plan
+  and plans 6.1, 6.2 (each reviewed by three reviewers); 6.1 `quant.backtest.run` and the page
+  `/quant/backtest`; 6.2 `quant.backtest.walk_forward` and `quant.backtest.walk_forward.coverage`
+  with two sections on the same page; guide Parts 16-17, validation sections, briefs 6.1 and 6.2;
+  ROADMAP 6.1 ✅, 6.2 ✅, 6.3 🔜.
+- **Reviews:** 6.1 and 6.2 slices (statistics, look-ahead and indices, inputs and limits) and
+  whole steps; every must-fix applied (e.g. a ruined out-of-sample path now answers without
+  intervals; Lo's coverage limit on fat tails depends on the true Sharpe ratio).
+- **Checks run locally:** backtest and API tests (462), golden/replay/registry (265), ruff, mypy,
+  Vitest (page and library tests), Playwright on the backtest and stored-fields specs. The full
+  suite runs in CI.
 
 ## Learning handoff
-- **What it is:** reading a series in time order, then forecasting it and scoring the forecasts
-  on data the model never saw.
-- **Key concept:** a forecast is only worth something against a baseline; rolling-origin
-  evaluation refits at each past point with only earlier data.
-- **Trade-off:** z intervals are simple but slightly too narrow with an estimated σ; the
-  coverage simulation measures by how much.
+- **What it is:** replaying a trading rule in time order, then choosing its settings on past
+  data only and grading them on the data after.
+- **Key concept:** a Sharpe ratio is an estimate with a standard error; the best of many
+  settings looks better in-sample than it is.
+- **Trade-off:** asymptotic intervals are quick but assume independent returns; the block
+  bootstrap keeps short-range dependence and is only approximate.
