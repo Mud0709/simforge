@@ -12,6 +12,7 @@ dependencies = [
     "numpy>=2.0",
     "scipy>=1.13",
     "pandas>=3.1.2",
+    "statsmodels>=0.15.0",
 ]
 
 [dependency-groups]
@@ -65,3 +66,8 @@ strict = true
 mypy_path = "src"
 packages = ["simforge"]
 plugins = ["pydantic.mypy"]
+
+[[tool.mypy.overrides]]
+# statsmodels ships no type information; its results are checked by the series tests.
+module = ["statsmodels.*"]
+ignore_missing_imports = true

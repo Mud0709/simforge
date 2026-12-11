@@ -1595,5 +1595,452 @@
    "source": "sample",
    "time_rows_left_out": 0
   }
+ },
+ {
+  "environment": {
+   "cpu": "Intel(R) Xeon(R) Processor @ 2.30GHz",
+   "numpy_version": "2.5.4",
+   "platform": "linux-x86_64",
+   "scipy_version": "1.18.1"
+  },
+  "inputs": {
+   "columns": [
+    4,
+    3,
+    0
+   ],
+   "confidence": 0.9,
+   "dataset": {
+    "byte_size": 382,
+    "sha256": "78f4873f95afad908a219eb3e5ad133111b1b3f5c449a987033b09a6b21acd84"
+   },
+   "options": {
+    "column_types": [],
+    "delimiter": "comma",
+    "missing_markers": [
+     "N/A",
+     "NA",
+     "NaN",
+     "None",
+     "null"
+    ]
+   },
+   "recipe": {
+    "sha256": "16298fbec3ca2a0faaad4960fe2b67c7fc27cfc6e8702b9dae3d7b5333b86266",
+    "steps": 1
+   }
+  },
+  "model_id": "quant.stats.correlation",
+  "model_version": "1.0.0",
+  "output_digest": "f11a00e7ea7da734116725715f2b10526f160457add4e368249c289717619316",
+  "summary": {
+   "clipped": 0,
+   "columns": 3,
+   "pairs": 3,
+   "pairs_with_pearson": 3,
+   "rows": 12,
+   "sample_id": "lab_measurements",
+   "source": "sample"
+  }
+ },
+ {
+  "environment": {
+   "cpu": "Intel(R) Xeon(R) Processor @ 2.30GHz",
+   "numpy_version": "2.5.4",
+   "platform": "linux-x86_64",
+   "scipy_version": "1.18.1"
+  },
+  "inputs": {
+   "confidence": 0.95,
+   "n": 15,
+   "replications": 400,
+   "rho": 0.6,
+   "scenario": "normal",
+   "seed": 77
+  },
+  "model_id": "quant.stats.correlation.coverage",
+  "model_version": "1.0.0",
+  "output_digest": "976eff61e87c643f252fa17b694f0068852bb381cc97fd6e7e4cbc59ac564be7",
+  "summary": {
+   "pearson_hits": 378,
+   "replications": 400,
+   "spearman_hits": 387
+  }
+ },
+ {
+  "environment": {
+   "cpu": "Intel(R) Xeon(R) Processor @ 2.10GHz",
+   "numpy_version": "2.5.4",
+   "platform": "linux-x86_64",
+   "scipy_version": "1.18.1"
+  },
+  "inputs": {
+   "confidence": 0.95,
+   "dataset": {
+    "byte_size": 382,
+    "sha256": "78f4873f95afad908a219eb3e5ad133111b1b3f5c449a987033b09a6b21acd84"
+   },
+   "intercept": true,
+   "options": {
+    "column_types": [],
+    "delimiter": "comma",
+    "missing_markers": [
+     "N/A",
+     "NA",
+     "NaN",
+     "None",
+     "null"
+    ]
+   },
+   "predictors": [
+    3
+   ],
+   "recipe": {
+    "sha256": "fb1550bc1ded647e016aa3b83772e26fff3d10827f5e688a27914e9e099fac50",
+    "steps": 1
+   },
+   "response": 4,
+   "robust": [
+    "HC1",
+    "HC3"
+   ],
+   "time_column": 1
+  },
+  "model_id": "quant.stats.ols",
+  "model_version": "1.0.0",
+  "output_digest": "b8fcdba490a0d1ee4e5466c665f90f9caa5de562beb5263620d492f35e10160e",
+  "summary": {
+   "coefficients": 2,
+   "perfect": false,
+   "rows": 12,
+   "rows_used": 12,
+   "sample_id": "lab_measurements",
+   "source": "sample"
+  }
+ },
+ {
+  "environment": {
+   "cpu": "Intel(R) Xeon(R) Processor @ 2.10GHz",
+   "numpy_version": "2.5.4",
+   "platform": "linux-x86_64",
+   "scipy_version": "1.18.1"
+  },
+  "inputs": {
+   "confidence": 0.95,
+   "n": 12,
+   "replications": 300,
+   "scenario": "unequal",
+   "seed": 77
+  },
+  "model_id": "quant.stats.ols.coverage",
+  "model_version": "1.0.0",
+  "output_digest": "f9e21d8ef7d37fd61e7ec912a52a2f197766990cebb4c82b4e4e0861aebabda6",
+  "summary": {
+   "classical_hits": 203,
+   "hc3_hits": 272,
+   "replications": 300
+  }
+ },
+ {
+  "environment": {
+   "cpu": "Intel(R) Xeon(R) Processor @ 2.10GHz",
+   "numpy_version": "2.5.4",
+   "platform": "linux-x86_64",
+   "scipy_version": "1.18.1"
+  },
+  "inputs": {
+   "annualise": null,
+   "column": 1,
+   "dataset": {
+    "byte_size": 2748,
+    "sha256": "c8d621f5f73d5f0245ea4cc79bd2551e639cf611a590bea08e5c6089ba009f5f"
+   },
+   "deterministic": "ct",
+   "lags": null,
+   "options": {
+    "column_types": [],
+    "delimiter": "comma",
+    "missing_markers": [
+     "N/A",
+     "NA",
+     "NaN",
+     "None",
+     "null"
+    ]
+   },
+   "period": 12,
+   "recipe": {
+    "sha256": "4430e7786edc0f8419f02e909c15422ebf572287a58132d8f6f33250ce053121",
+    "steps": 0
+   },
+   "stl_robust": false,
+   "time_column": 0,
+   "transform": "log",
+   "window": null
+  },
+  "model_id": "quant.series.analyse",
+  "model_version": "1.0.0",
+  "output_digest": "decb2e9b7bb05a4d4d11232b0e62c22460fa769d00d7c21555088021a0d8fb58",
+  "summary": {
+   "adf_ran": true,
+   "kpss_ran": true,
+   "lags": 21,
+   "ljung_box_h": 24,
+   "n": 144,
+   "rows": 144,
+   "sample_id": "monthly_season",
+   "source": "sample",
+   "statsmodels_version": "0.15.0",
+   "stl_ran": true
+  }
+ },
+ {
+  "environment": {
+   "cpu": "Intel(R) Xeon(R) Processor @ 2.30GHz",
+   "numpy_version": "2.5.4",
+   "platform": "linux-x86_64",
+   "scipy_version": "1.18.1"
+  },
+  "inputs": {
+   "ar_order": null,
+   "column": 1,
+   "dataset": {
+    "byte_size": 2748,
+    "sha256": "c8d621f5f73d5f0245ea4cc79bd2551e639cf611a590bea08e5c6089ba009f5f"
+   },
+   "horizon": 12,
+   "initial": null,
+   "log": true,
+   "methods": null,
+   "options": {
+    "column_types": [],
+    "delimiter": "comma",
+    "missing_markers": [
+     "N/A",
+     "NA",
+     "NaN",
+     "None",
+     "null"
+    ]
+   },
+   "origins": 10,
+   "period": 12,
+   "recipe": {
+    "sha256": "4430e7786edc0f8419f02e909c15422ebf572287a58132d8f6f33250ce053121",
+    "steps": 0
+   },
+   "time_column": 0
+  },
+  "model_id": "quant.series.forecast",
+  "model_version": "1.0.0",
+  "output_digest": "9d00098d1cc56d7a560c8bb9f5fa4b9e6e2c376ce1065ecbc8cefc2422202243",
+  "summary": {
+   "ar_order": 12,
+   "horizon": 12,
+   "initial": 72,
+   "methods": [
+    "mean",
+    "naive",
+    "seasonal_naive",
+    "drift",
+    "ar"
+   ],
+   "origins_used": 10,
+   "rows": 144,
+   "sample_id": "monthly_season",
+   "source": "sample",
+   "t": 144
+  }
+ },
+ {
+  "environment": {
+   "cpu": "Intel(R) Xeon(R) Processor @ 2.30GHz",
+   "numpy_version": "2.5.4",
+   "platform": "linux-x86_64",
+   "scipy_version": "1.18.1"
+  },
+  "inputs": {
+   "horizon": 3,
+   "level": 0.95,
+   "n": 40,
+   "replications": 300,
+   "scenario": "ar1",
+   "seed": 21
+  },
+  "model_id": "quant.series.forecast.coverage",
+  "model_version": "1.0.0",
+  "output_digest": "4c8f1aa54e3f1c4507fae409af453c67ccced62f423afc55d59e14d31c52058e",
+  "summary": {
+   "ar1_fitted_hits": 285,
+   "ar1_known_parameters_hits": 290,
+   "replications": 300
+  }
+ },
+ {
+  "environment": {
+   "cpu": "Intel(R) Xeon(R) Processor @ 2.10GHz",
+   "numpy_version": "2.5.4",
+   "platform": "linux-x86_64",
+   "scipy_version": "1.18.1"
+  },
+  "inputs": {
+   "column": 1,
+   "cost_bps": 5.0,
+   "dataset": {
+    "byte_size": 19430,
+    "sha256": "ecf9f44afbe766fbfc3d19a8123ac6d17f2ac32efab1d6b5f0e5118d8ab97574"
+   },
+   "direction": "long_short",
+   "options": {
+    "column_types": [],
+    "delimiter": "comma",
+    "missing_markers": [
+     "N/A",
+     "NA",
+     "NaN",
+     "None",
+     "null"
+    ]
+   },
+   "periods_per_year": null,
+   "recipe": {
+    "sha256": "4430e7786edc0f8419f02e909c15422ebf572287a58132d8f6f33250ce053121",
+    "steps": 0
+   },
+   "strategy": {
+    "entry": 1.5,
+    "kind": "mean_reversion",
+    "window": 20
+   },
+   "time_column": 0
+  },
+  "model_id": "quant.backtest.run",
+  "model_version": "1.0.0",
+  "output_digest": "fbca33f5c86b36773a3681d5a498dda8a848725107a1eb63b1fce0c4db516d15",
+  "summary": {
+   "benchmark_total_return": -0.015605572430543946,
+   "break_even_status": "value",
+   "direction": "long_short",
+   "max_drawdown": 0.14350928163980115,
+   "periods": 979,
+   "periods_per_year": 252,
+   "rows": 1000,
+   "ruined": false,
+   "sample_id": "mean_reverting_prices",
+   "sharpe": 0.6703260541518613,
+   "source": "sample",
+   "strategy": "mean_reversion",
+   "total_return": 0.23048202760226744,
+   "trades": 203
+  }
+ },
+ {
+  "environment": {
+   "cpu": "Intel(R) Xeon(R) Processor @ 2.10GHz",
+   "numpy_version": "2.5.4",
+   "platform": "linux-x86_64",
+   "scipy_version": "1.18.1"
+  },
+  "inputs": {
+   "block": null,
+   "bootstrap_reps": 200,
+   "column": 1,
+   "cost_bps": 5.0,
+   "dataset": {
+    "byte_size": 19276,
+    "sha256": "b4564b8177893663f89ddbd1f0feef3a2c13422a1c1b530166d700d7be58f51d"
+   },
+   "direction": "long_short",
+   "grid": {
+    "kind": "momentum",
+    "lookback": [
+     5,
+     20,
+     60
+    ]
+   },
+   "options": {
+    "column_types": [],
+    "delimiter": "comma",
+    "missing_markers": [
+     "N/A",
+     "NA",
+     "NaN",
+     "None",
+     "null"
+    ]
+   },
+   "periods_per_year": null,
+   "recipe": {
+    "sha256": "4430e7786edc0f8419f02e909c15422ebf572287a58132d8f6f33250ce053121",
+    "steps": 0
+   },
+   "seed": 12345,
+   "split": {
+    "anchored": false,
+    "kind": "walk_forward",
+    "test": 125,
+    "train": 250
+   },
+   "time_column": 0
+  },
+  "model_id": "quant.backtest.walk_forward",
+  "model_version": "1.0.0",
+  "output_digest": "f93250fc3fbf4b60d850f30b4e0060919d5f1b7d609cf8465f5ea45f4161ae74",
+  "summary": {
+   "benchmark_total_return": 0.7744902721559834,
+   "block": 9,
+   "bootstrap_sharpe_high": 4.3530556360320904,
+   "bootstrap_sharpe_low": 0.811962388195031,
+   "chosen": [
+    2,
+    1,
+    0,
+    0,
+    2,
+    2
+   ],
+   "configurations": 3,
+   "direction": "long_short",
+   "folds": 6,
+   "lo_se": 0.6093066947682493,
+   "periods": 688,
+   "periods_per_year": 252,
+   "rows": 1000,
+   "ruined": false,
+   "rule": "momentum",
+   "sample_id": "momentum_prices",
+   "sharpe": 2.6165618750998423,
+   "source": "sample",
+   "split": "walk_forward",
+   "total_return": 2.1440716696041218,
+   "trades": 43
+  }
+ },
+ {
+  "environment": {
+   "cpu": "Intel(R) Xeon(R) Processor @ 2.10GHz",
+   "numpy_version": "2.5.4",
+   "platform": "linux-x86_64",
+   "scipy_version": "1.18.1"
+  },
+  "inputs": {
+   "bootstrap": true,
+   "bootstrap_reps": 200,
+   "n": 100,
+   "replications": 200,
+   "scenario": "ar1",
+   "seed": 12345,
+   "sharpe": 0.1
+  },
+  "model_id": "quant.backtest.walk_forward.coverage",
+  "model_version": "1.0.0",
+  "output_digest": "289b21315b4259360685c869017b51622dc907cb8fbf69f65a315c4dd8314845",
+  "summary": {
+   "bootstrap_hits": 177,
+   "lo_hits": 168,
+   "mertens_hits": 168,
+   "replications": 200
+  }
  }
 ]

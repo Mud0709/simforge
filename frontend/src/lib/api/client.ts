@@ -168,6 +168,26 @@ export type CleanRequest = Schemas["CleanRequest"];
 export type CleanResponse = Schemas["CleanResponse"];
 export type ExploreRequest = Schemas["ExploreRequest"];
 export type ExploreResponse = Schemas["ExploreResponse"];
+export type CorrelationRequest = Schemas["CorrelationRequest"];
+export type CorrelationResponse = Schemas["CorrelationResponse"];
+export type CoverageRequest = Schemas["CoverageRequest"];
+export type CoverageResponse = Schemas["CoverageResponse"];
+export type OlsRequest = Schemas["OlsRequest"];
+export type OlsResponse = Schemas["OlsResponse"];
+export type OlsCoverageRequest = Schemas["OlsCoverageRequest"];
+export type OlsCoverageResponse = Schemas["OlsCoverageResponse"];
+export type SeriesRequest = Schemas["SeriesRequest"];
+export type SeriesResponse = Schemas["SeriesResponse"];
+export type ForecastRequest = Schemas["ForecastRequest"];
+export type ForecastResponse = Schemas["ForecastResponse"];
+export type ForecastCoverageRequest = Schemas["ForecastCoverageRequest"];
+export type ForecastCoverageResponse = Schemas["ForecastCoverageResponse"];
+export type BacktestRequest = Schemas["BacktestRequest"];
+export type BacktestResponse = Schemas["BacktestResponse"];
+export type WalkForwardRequest = Schemas["WalkForwardRequest"];
+export type WalkForwardResponse = Schemas["WalkForwardResponse"];
+export type SharpeCoverageRequest = Schemas["SharpeCoverageRequest"];
+export type SharpeCoverageResponse = Schemas["SharpeCoverageResponse"];
 export type Recipe = Schemas["Recipe"];
 export type RecipeStep = NonNullable<Recipe["steps"]>[number];
 export type RecipeOp = RecipeStep["op"];
@@ -462,6 +482,67 @@ export function cleanDataset(body: CleanRequest): Promise<CleanResponse> {
 /** Roadmap 5.2: summaries, lag-1 autocorrelation, scatter subset and time plots. */
 export function exploreDataset(body: ExploreRequest): Promise<ExploreResponse> {
   return request("/quant/data/explore", { method: "POST", body: JSON.stringify(body) });
+}
+
+/** Roadmap 5.3: Pearson and Spearman matrices with intervals and p-values. */
+export function correlateDataset(body: CorrelationRequest): Promise<CorrelationResponse> {
+  return request("/quant/stats/correlation", { method: "POST", body: JSON.stringify(body) });
+}
+
+/** Roadmap 5.3: how often the correlation intervals contain a known true value. */
+export function runCorrelationCoverage(body: CoverageRequest): Promise<CoverageResponse> {
+  return request("/quant/stats/correlation/coverage", {
+    method: "POST",
+    body: JSON.stringify(body),
+  });
+}
+
+/** Roadmap 5.4: least squares with classical and robust errors and residual diagnostics. */
+export function fitOls(body: OlsRequest): Promise<OlsResponse> {
+  return request("/quant/stats/ols", { method: "POST", body: JSON.stringify(body) });
+}
+
+/** Roadmap 5.5: one column in time order: transform, rolling SD, ACF, PACF, tests, STL. */
+export function analyseSeries(body: SeriesRequest): Promise<SeriesResponse> {
+  return request("/quant/series/analyse", { method: "POST", body: JSON.stringify(body) });
+}
+
+/** Roadmap 5.6: forecasts from four baselines and an AR(p), scored by rolling origin. */
+export function forecastSeries(body: ForecastRequest): Promise<ForecastResponse> {
+  return request("/quant/series/forecast", { method: "POST", body: JSON.stringify(body) });
+}
+
+/** Roadmap 6.1: one strategy on one price series, beside buy-and-hold. */
+export function runBacktest(body: BacktestRequest): Promise<BacktestResponse> {
+  return request("/quant/backtest/run", { method: "POST", body: JSON.stringify(body) });
+}
+
+/** Roadmap 6.2: settings chosen in-sample, judged out-of-sample, with Sharpe intervals. */
+export function runWalkForward(body: WalkForwardRequest): Promise<WalkForwardResponse> {
+  return request("/quant/backtest/walk-forward", { method: "POST", body: JSON.stringify(body) });
+}
+
+/** Roadmap 6.2: how often Sharpe-ratio intervals contain the true Sharpe ratio. */
+export function runSharpeCoverage(body: SharpeCoverageRequest): Promise<SharpeCoverageResponse> {
+  return request("/quant/backtest/walk-forward/coverage", {
+    method: "POST",
+    body: JSON.stringify(body),
+  });
+}
+
+/** Roadmap 5.6: how often forecast intervals catch the simulated future. */
+export function runForecastCoverage(
+  body: ForecastCoverageRequest,
+): Promise<ForecastCoverageResponse> {
+  return request("/quant/series/forecast/coverage", {
+    method: "POST",
+    body: JSON.stringify(body),
+  });
+}
+
+/** Roadmap 5.4: how often the slope intervals contain the true slope. */
+export function runOlsCoverage(body: OlsCoverageRequest): Promise<OlsCoverageResponse> {
+  return request("/quant/stats/ols/coverage", { method: "POST", body: JSON.stringify(body) });
 }
 
 /** One saved run. */

@@ -1102,6 +1102,57 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  "/api/v1/quant/backtest/run": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** Backtest Run */
+    post: operations["backtest_run_api_v1_quant_backtest_run_post"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/quant/backtest/walk-forward": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** Backtest Walk Forward */
+    post: operations["backtest_walk_forward_api_v1_quant_backtest_walk_forward_post"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/quant/backtest/walk-forward/coverage": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** Backtest Walk Forward Coverage */
+    post: operations["backtest_walk_forward_coverage_api_v1_quant_backtest_walk_forward_coverage_post"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   "/api/v1/quant/data/clean": {
     parameters: {
       query?: never;
@@ -1164,6 +1215,125 @@ export interface paths {
     get: operations["list_samples_api_v1_quant_datasets_samples_get"];
     put?: never;
     post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/quant/series/analyse": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** Series Analyse */
+    post: operations["series_analyse_api_v1_quant_series_analyse_post"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/quant/series/forecast": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** Series Forecast */
+    post: operations["series_forecast_api_v1_quant_series_forecast_post"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/quant/series/forecast/coverage": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** Series Forecast Coverage */
+    post: operations["series_forecast_coverage_api_v1_quant_series_forecast_coverage_post"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/quant/stats/correlation": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** Correlation */
+    post: operations["correlation_api_v1_quant_stats_correlation_post"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/quant/stats/correlation/coverage": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** Correlation Coverage */
+    post: operations["correlation_coverage_api_v1_quant_stats_correlation_coverage_post"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/quant/stats/ols": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** Ols */
+    post: operations["ols_api_v1_quant_stats_ols_post"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/quant/stats/ols/coverage": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** Ols Coverage */
+    post: operations["ols_coverage_api_v1_quant_stats_ols_coverage_post"];
     delete?: never;
     options?: never;
     head?: never;
@@ -1305,6 +1475,39 @@ export interface components {
        */
       long_run_price_change: number;
     };
+    /** AdfOut */
+    AdfOut: {
+      /** Critical */
+      critical: {
+        [key: string]: number;
+      };
+      /**
+       * Label
+       * @default asymptotic
+       * @constant
+       */
+      label?: "asymptotic";
+      /** Lags */
+      lags: number | null;
+      /** Maxlag */
+      maxlag: number;
+      /** Note */
+      note: string | null;
+      /**
+       * P Above
+       * @description Set (0.99) when the approximation gives exactly 1 (a statistic above its table); p_value is then null.
+       */
+      p_above?: number | null;
+      /**
+       * P Below
+       * @description Set (0.001) when the statistic is beyond MacKinnon's table and its approximation gives exactly 0; p_value is then null.
+       */
+      p_below?: number | null;
+      /** P Value */
+      p_value: number | null;
+      /** Statistic */
+      statistic: number | null;
+    };
     /** AnalyticalResult */
     AnalyticalResult: {
       /**
@@ -1404,6 +1607,54 @@ export interface components {
        */
       vacuum_best_range: number;
     };
+    /** ArCoefficient */
+    ArCoefficient: {
+      /** Estimate */
+      estimate: number | null;
+      /**
+       * Name
+       * @description intercept, or lag k.
+       */
+      name: string;
+      /**
+       * Se
+       * @description Classical SE: conditional, asymptotic.
+       */
+      se: number | null;
+    };
+    /** ArDetails */
+    ArDetails: {
+      /**
+       * Aics
+       * @description AIC for orders 1..P on a common sample (None: not scored); None if given.
+       */
+      aics: (number | null)[] | null;
+      /**
+       * Chosen By
+       * @enum {string}
+       */
+      chosen_by: "aic" | "given";
+      /** Coefficients */
+      coefficients: components["schemas"]["ArCoefficient"][];
+      /** Largest Root */
+      largest_root: number | null;
+      /** Ljung Box Df */
+      ljung_box_df: number | null;
+      /** Ljung Box H */
+      ljung_box_h: number;
+      /** Ljung Box P */
+      ljung_box_p: number | null;
+      /** Ljung Box Statistic */
+      ljung_box_statistic: number | null;
+      /** N Eff */
+      n_eff: number;
+      /** Order */
+      order: number;
+      /** Sigma */
+      sigma: number | null;
+      /** Stationary */
+      stationary: boolean;
+    };
     /**
      * Assumption
      * @description A modelling assumption, stated so a reader can judge when the model stops applying.
@@ -1413,6 +1664,267 @@ export interface components {
       id: string;
       /** Statement */
       statement: string;
+    };
+    /** Autocorrelation */
+    Autocorrelation: {
+      /**
+       * Acf
+       * @description r_1..r_K.
+       */
+      acf: number[];
+      /**
+       * Bands Label
+       * @description The bands are approximate; the ACF and PACF themselves are computed to rounding.
+       * @default approximate
+       * @constant
+       */
+      bands_label?: "approximate";
+      /** Bartlett Band */
+      bartlett_band: number[];
+      /**
+       * Pacf
+       * @description phi_11..phi_KK (None if undefined).
+       */
+      pacf: (number | null)[];
+      /** White Noise Band */
+      white_noise_band: number;
+    };
+    /** BacktestMetrics */
+    BacktestMetrics: {
+      /**
+       * Annual Return
+       * @description Geometric; None if it overflows.
+       */
+      annual_return: number | null;
+      /**
+       * Break Even Bps
+       * @description The cost at which the mean net return is exactly 0 (and so the Sharpe).
+       */
+      break_even_bps: number | null;
+      /**
+       * Break Even Status
+       * @enum {string}
+       */
+      break_even_status: "value" | "no_trades" | "loses_before_costs" | "above_range" | "ruined";
+      /**
+       * Exposure
+       * @description Share of periods with a position.
+       */
+      exposure: number;
+      /**
+       * Hit Rate
+       * @description Share of held periods with a positive return.
+       */
+      hit_rate: number | null;
+      /**
+       * Label
+       * @description One path, no interval: uncertainty comes in roadmap 6.2.
+       * @default point_estimate
+       * @constant
+       */
+      label?: "point_estimate";
+      /**
+       * Max Drawdown
+       * @description Largest fall from a running peak, as a fraction.
+       */
+      max_drawdown: number;
+      /** Periods */
+      periods: number;
+      /**
+       * Sharpe
+       * @description mean / SD times sqrt(q), risk-free rate 0; None when every return is equal.
+       */
+      sharpe: number | null;
+      /** Total Return */
+      total_return: number;
+      /**
+       * Trades
+       * @description Closes where the position changed.
+       */
+      trades: number;
+      /**
+       * Turnover
+       * @description Units traded per year.
+       */
+      turnover: number;
+      /**
+       * Volatility
+       * @description SD of period returns (n - 1) times sqrt(q).
+       */
+      volatility: number;
+    };
+    /**
+     * BacktestPlot
+     * @description Every k-th close of the evaluated span (5.2's rule, at most ``cap``), plus every close
+     *     where the position changes while the total stays within the cap.
+     */
+    BacktestPlot: {
+      /**
+       * Benchmark
+       * @description Buy-and-hold equity over the same span.
+       */
+      benchmark: number[];
+      /** Cap */
+      cap: number;
+      /** Dates */
+      dates: string[] | null;
+      /**
+       * Drawdown
+       * @description Strategy drawdown at each shown close.
+       */
+      drawdown: number[];
+      /**
+       * Equity
+       * @description Strategy equity (1 at the start; 0 after ruin).
+       */
+      equity: number[];
+      /** K */
+      k: number;
+      /**
+       * Position
+       * @description Position held after the trade at that close.
+       */
+      position: number[];
+      /**
+       * Positions
+       * @description Series positions (period f + 1 is the start).
+       */
+      positions: number[];
+      /** Price */
+      price: number[];
+      /** Source Rows */
+      source_rows: number[];
+      /**
+       * Thinned
+       * @description True when the position changes were too many to add within the cap.
+       */
+      thinned: boolean;
+    };
+    /** BacktestRequest */
+    BacktestRequest: {
+      /**
+       * Column
+       * @description The price column (every value must be above 0).
+       */
+      column: string;
+      /**
+       * Cost Bps
+       * @description Cost per unit traded, in basis points of equity (commission plus half the bid-ask spread). A switch from long to short trades 2 units.
+       * @default 10
+       */
+      cost_bps?: number;
+      /**
+       * Direction
+       * @description long_only turns a short signal into no position; buy-and-hold ignores it.
+       * @default long_only
+       * @enum {string}
+       */
+      direction?: "long_only" | "long_short";
+      options?: components["schemas"]["ParseOptions"];
+      /**
+       * Periods Per Year
+       * @description For annualising; null = suggested from the median date spacing.
+       */
+      periods_per_year?: number | null;
+      recipe?: components["schemas"]["Recipe"];
+      /**
+       * Save Experiment
+       * @description Opt in to logging this run. Stored: hashes, options, column positions and the settings; never names or values.
+       * @default false
+       */
+      save_experiment?: boolean;
+      /** Source */
+      source: components["schemas"]["UploadSource"] | components["schemas"]["SampleSource"];
+      /** Strategy */
+      strategy:
+        | components["schemas"]["BuyAndHoldSpec"]
+        | components["schemas"]["MaCrossoverSpec"]
+        | components["schemas"]["MomentumSpec"]
+        | components["schemas"]["MeanReversionSpec"];
+      /**
+       * Time Column
+       * @description A date column giving the time order; without it the file's order is used and periods_per_year must be given.
+       */
+      time_column?: string | null;
+    };
+    /** BacktestResolved */
+    BacktestResolved: {
+      /** @description The last close evaluated. */
+      end: components["schemas"]["SpanEnd"];
+      /**
+       * First Signal
+       * @description f: the first position where the signal is defined.
+       */
+      first_signal: number;
+      /**
+       * N
+       * @description Prices in the series.
+       */
+      n: number;
+      /**
+       * Periods
+       * @description m = n - f - 2: periods evaluated.
+       */
+      periods: number;
+      /** Periods Per Year */
+      periods_per_year: number;
+      /**
+       * Periods Per Year Source
+       * @enum {string}
+       */
+      periods_per_year_source: "given" | "dates";
+      /** @description The close where equity is 1 (period f + 1). */
+      start: components["schemas"]["SpanEnd"];
+    };
+    /** BacktestResponse */
+    BacktestResponse: {
+      /** Assumptions */
+      assumptions: components["schemas"]["Assumption"][];
+      benchmark: components["schemas"]["BacktestMetrics"];
+      /** Checks */
+      checks: components["schemas"]["ValidationCheck"][];
+      column: components["schemas"]["SeriesColumn"];
+      dataset: components["schemas"]["DatasetIdentity"];
+      metadata: components["schemas"]["RunMetadata"];
+      /** Method Note */
+      method_note: string;
+      model: components["schemas"]["ModelInfo"];
+      /** N Rows */
+      n_rows: number;
+      /** Notes */
+      notes: string[];
+      options: components["schemas"]["ParseOptions"];
+      plot: components["schemas"]["BacktestPlot"];
+      /** Recipe Sha256 */
+      recipe_sha256: string;
+      /** Recipe Steps */
+      recipe_steps: number;
+      resolved: components["schemas"]["BacktestResolved"];
+      ruined: components["schemas"]["Ruin"] | null;
+      settings: components["schemas"]["BacktestSettings"];
+      strategy: components["schemas"]["BacktestMetrics"];
+      time_column: components["schemas"]["SeriesColumn"] | null;
+    };
+    /**
+     * BacktestSettings
+     * @description The settings as sent (nulls stay null).
+     */
+    BacktestSettings: {
+      /** Cost Bps */
+      cost_bps: number;
+      /**
+       * Direction
+       * @enum {string}
+       */
+      direction: "long_only" | "long_short";
+      /** Periods Per Year */
+      periods_per_year: number | null;
+      /** Strategy */
+      strategy:
+        | components["schemas"]["BuyAndHoldSpec"]
+        | components["schemas"]["MaCrossoverSpec"]
+        | components["schemas"]["MomentumSpec"]
+        | components["schemas"]["MeanReversionSpec"];
     };
     /** Block */
     Block: {
@@ -1470,6 +1982,41 @@ export interface components {
        * @description Velocity after [x, y], in m/s.
        */
       v: number[];
+    };
+    /** BootstrapIntervals */
+    BootstrapIntervals: {
+      /** Block */
+      block: number;
+      /**
+       * Constant
+       * @description Resamples left out: returns constant to rounding.
+       */
+      constant: number;
+      /**
+       * Max Drawdown
+       * @description Illustrative only: no coverage evidence.
+       */
+      max_drawdown: [number, number] | null;
+      /**
+       * Mean Return
+       * @description Mean period return times periods per year (simple, not compounded); approximate.
+       */
+      mean_return: [number, number] | null;
+      /** Reps */
+      reps: number;
+      /**
+       * Sharpe
+       * @description Annualised; approximate.
+       */
+      sharpe: [number, number] | null;
+    };
+    /** BuyAndHoldSpec */
+    BuyAndHoldSpec: {
+      /**
+       * @description discriminator enum property added by openapi-typescript
+       * @enum {string}
+       */
+      kind: "buy_and_hold";
     };
     /** CategoricalSummary */
     CategoricalSummary: {
@@ -1784,6 +2331,196 @@ export interface components {
        */
       rho: number;
     };
+    /** CookRow */
+    CookRow: {
+      /** Distance */
+      distance: number;
+      /** Leverage */
+      leverage: number;
+      /**
+       * Row
+       * @description Row number in the source file.
+       */
+      row: number;
+    };
+    /** CorrelationColumn */
+    CorrelationColumn: {
+      /**
+       * Index
+       * @description Position in the cleaned table (0-based).
+       */
+      index: number;
+      /** Name */
+      name: string;
+      /** Valid Count */
+      valid_count: number;
+    };
+    /** CorrelationRequest */
+    CorrelationRequest: {
+      /**
+       * Columns
+       * @description 2-8 numeric columns of the cleaned table; empty = the first 8 numeric.
+       */
+      columns?: string[];
+      /**
+       * Confidence
+       * @description Confidence level of the intervals: 0.9, 0.95 or 0.99.
+       * @default 0.95
+       * @enum {number}
+       */
+      confidence?: 0.9 | 0.95 | 0.99;
+      options?: components["schemas"]["ParseOptions"];
+      recipe?: components["schemas"]["Recipe"];
+      /**
+       * Save Experiment
+       * @description Opt in to logging this run. Stored as for exploration: hashes, options, column positions and the confidence; never names or rows.
+       * @default false
+       */
+      save_experiment?: boolean;
+      /** Source */
+      source: components["schemas"]["UploadSource"] | components["schemas"]["SampleSource"];
+    };
+    /** CorrelationResponse */
+    CorrelationResponse: {
+      /** Assumptions */
+      assumptions: components["schemas"]["Assumption"][];
+      /** Checks */
+      checks: components["schemas"]["ValidationCheck"][];
+      /** Columns */
+      columns: components["schemas"]["CorrelationColumn"][];
+      /** Confidence */
+      confidence: number;
+      dataset: components["schemas"]["DatasetIdentity"];
+      /** Many Tests Note */
+      many_tests_note: string;
+      metadata: components["schemas"]["RunMetadata"];
+      /** Method Note */
+      method_note: string;
+      model: components["schemas"]["ModelInfo"];
+      /** N Rows */
+      n_rows: number;
+      options: components["schemas"]["ParseOptions"];
+      /** Pairs */
+      pairs: components["schemas"]["PairResult"][];
+      /** Recipe Sha256 */
+      recipe_sha256: string;
+      /** Recipe Steps */
+      recipe_steps: number;
+    };
+    /** CoverageCount */
+    CoverageCount: {
+      /**
+       * Coverage
+       * @description hits / replications.
+       */
+      coverage: number;
+      /** Hits */
+      hits: number;
+      /**
+       * Mean Estimate
+       * @description Mean of the simulated coefficients.
+       */
+      mean_estimate: number;
+      /** Nominal Band High */
+      nominal_band_high: number;
+      /**
+       * Nominal Band Low
+       * @description Central 99.9 % range of hits / replications for a method whose coverage is exactly the nominal level.
+       */
+      nominal_band_low: number;
+      /** Sd Estimate */
+      sd_estimate: number;
+      /**
+       * Target
+       * @description The true value the interval should contain.
+       */
+      target: number;
+    };
+    /** CoverageRequest */
+    CoverageRequest: {
+      /**
+       * Confidence
+       * @description Confidence level of the intervals: 0.9, 0.95 or 0.99.
+       * @default 0.95
+       * @enum {number}
+       */
+      confidence?: 0.9 | 0.95 | 0.99;
+      /**
+       * N
+       * @description Pairs per sample.
+       * @default 20
+       */
+      n?: number;
+      /**
+       * Replications
+       * @description Simulated samples.
+       * @default 5000
+       */
+      replications?: number;
+      /**
+       * Rho
+       * @description True correlation rho of the simulated pairs, |rho| ≤ 0.99.
+       * @default 0.5
+       */
+      rho?: number;
+      /**
+       * Save Experiment
+       * @default false
+       */
+      save_experiment?: boolean;
+      /**
+       * Scenario
+       * @description normal: bivariate normal (the labels' assumption holds); t3: bivariate t with 3 degrees of freedom (heavy tails, the assumption broken on purpose).
+       * @default normal
+       * @enum {string}
+       */
+      scenario?: "normal" | "t3";
+      /**
+       * Seed
+       * @description Seed of PCG64(SeedSequence(seed)); the same seed gives the same samples.
+       * @default 12345
+       */
+      seed?: number;
+    };
+    /** CoverageResponse */
+    CoverageResponse: {
+      /** Assumptions */
+      assumptions: components["schemas"]["Assumption"][];
+      /** Checks */
+      checks: components["schemas"]["ValidationCheck"][];
+      /** Confidence */
+      confidence: number;
+      /**
+       * Exact Pearson Coverage
+       * @description The Fisher interval's exact coverage under bivariate normality (numerical integration of Hotelling's density); None under t3.
+       */
+      exact_pearson_coverage: number | null;
+      metadata: components["schemas"]["RunMetadata"];
+      /** Method Note */
+      method_note: string;
+      model: components["schemas"]["ModelInfo"];
+      /** N */
+      n: number;
+      pearson: components["schemas"]["CoverageCount"];
+      /**
+       * Perfect Spearman
+       * @description Samples with |r_s| = 1: their interval misses.
+       */
+      perfect_spearman: number;
+      /** Replications */
+      replications: number;
+      /** Rho */
+      rho: number;
+      /**
+       * Scenario
+       * @enum {string}
+       */
+      scenario: "normal" | "t3";
+      /** Seed */
+      seed: number;
+      /** @description None under t3 (no closed-form target). */
+      spearman: components["schemas"]["CoverageCount"] | null;
+    };
     /** DatasetIdentity */
     DatasetIdentity: {
       /** Byte Size */
@@ -1791,7 +2528,18 @@ export interface components {
       /** Had Bom */
       had_bom: boolean;
       /** Sample Id */
-      sample_id: ("lab_measurements" | "messy_survey") | null;
+      sample_id:
+        | (
+            | "lab_measurements"
+            | "messy_survey"
+            | "unequal_spread"
+            | "random_walk_prices"
+            | "ar1_series"
+            | "monthly_season"
+            | "momentum_prices"
+            | "mean_reverting_prices"
+          )
+        | null;
       /**
        * Sha256
        * @description SHA-256 of the exact bytes: an identity, not a quality check.
@@ -1964,6 +2712,32 @@ export interface components {
        * @description The data set as sent, in its original order.
        */
       values: number[];
+    };
+    /** DiagnosticTest */
+    DiagnosticTest: {
+      /** Df */
+      df: number;
+      /**
+       * Id
+       * @enum {string}
+       */
+      id: "breusch_pagan" | "jarque_bera";
+      /**
+       * Label
+       * @default asymptotic
+       * @constant
+       */
+      label?: "asymptotic";
+      /** Name */
+      name: string;
+      /** Note */
+      note: string | null;
+      /** P Below */
+      p_below?: number | null;
+      /** P Value */
+      p_value: number | null;
+      /** Statistic */
+      statistic: number | null;
     };
     /** Disc */
     Disc: {
@@ -2247,6 +3021,17 @@ export interface components {
       /** Groups */
       groups: number;
     };
+    /** DurbinWatson */
+    DurbinWatson: {
+      /**
+       * Rows Left Out
+       * @description Complete rows without a valid date.
+       */
+      rows_left_out: number;
+      /** Statistic */
+      statistic: number | null;
+      time_column: components["schemas"]["OlsColumn"];
+    };
     /**
      * EnergyEnvelopeSeries
      * @description Min and max of (E_n - E_0)/E_0 in at most 200 contiguous bins of nodes.
@@ -2318,6 +3103,46 @@ export interface components {
        * @description |numerical - analytical| / |analytical|; null when the reference is 0.
        */
       relative: number | null;
+    };
+    /** Estimate */
+    Estimate: {
+      /**
+       * Clipped
+       * @description Rounding took |value| past 1 by at most 4ε; set to ±1.
+       */
+      clipped: boolean;
+      /** Interval High */
+      interval_high: number | null;
+      /**
+       * Interval Label
+       * @default approximate
+       * @constant
+       */
+      interval_label?: "approximate";
+      /**
+       * Interval Low
+       * @description None with fewer than 4 rows.
+       */
+      interval_low: number | null;
+      /** Notes */
+      notes: string[];
+      /** P Below */
+      p_below?: number | null;
+      /**
+       * P Label
+       * @enum {string}
+       */
+      p_label: "exact_if_bivariate_normal" | "exact_permutation" | "approximate";
+      /**
+       * P Value
+       * @description Two-sided, for 'no correlation'. None at |value| = 1 or when below 1e-300 (then `p_below` is 1e-300).
+       */
+      p_value: number | null;
+      /**
+       * Value
+       * @description None with fewer than 3 rows or a constant column.
+       */
+      value: number | null;
     };
     /** EventRow */
     EventRow: {
@@ -2733,6 +3558,40 @@ export interface components {
       /** Roundoff Safety Factor */
       roundoff_safety_factor: number;
     };
+    /** FoldRow */
+    FoldRow: {
+      /**
+       * Chosen
+       * @description Index into `configurations`.
+       */
+      chosen: number;
+      /** Index */
+      index: number;
+      /** Test End */
+      test_end: number;
+      /**
+       * Test Sharpe
+       * @description The joined path over this test window, annualised (out-of-sample).
+       */
+      test_sharpe: number | null;
+      /** Test Start */
+      test_start: number;
+      /**
+       * Train End
+       * @description One past the last train period.
+       */
+      train_end: number;
+      /**
+       * Train Sharpe
+       * @description Chosen configuration, train periods, annualised (in-sample).
+       */
+      train_sharpe: number | null;
+      /**
+       * Train Start
+       * @description First train period (series position).
+       */
+      train_start: number;
+    };
     /** ForcePulse */
     ForcePulse: {
       /**
@@ -2755,6 +3614,284 @@ export interface components {
        * @description Times from first contact, in s.
        */
       t: number[];
+    };
+    /** ForecastCoverageRequest */
+    ForecastCoverageRequest: {
+      /**
+       * Horizon
+       * @description Steps ahead.
+       * @default 1
+       */
+      horizon?: number;
+      /**
+       * Level
+       * @description Interval level: 0.8 or 0.95.
+       * @default 0.95
+       * @enum {number}
+       */
+      level?: 0.8 | 0.95;
+      /**
+       * N
+       * @description History length.
+       * @default 30
+       */
+      n?: number;
+      /**
+       * Replications
+       * @description Simulated series.
+       * @default 5000
+       */
+      replications?: number;
+      /**
+       * Save Experiment
+       * @default false
+       */
+      save_experiment?: boolean;
+      /**
+       * Scenario
+       * @description random_walk (y_t = y_{t-1} + e_t) or ar1 (phi 0.7, 100 burn-in values); e ~ N(0, 1).
+       * @default random_walk
+       * @enum {string}
+       */
+      scenario?: "random_walk" | "ar1";
+      /**
+       * Seed
+       * @description Seed of PCG64(seed).
+       * @default 12345
+       */
+      seed?: number;
+    };
+    /** ForecastCoverageResponse */
+    ForecastCoverageResponse: {
+      /** Assumptions */
+      assumptions: components["schemas"]["Assumption"][];
+      /** Checks */
+      checks: components["schemas"]["ValidationCheck"][];
+      /** Horizon */
+      horizon: number;
+      /** Level */
+      level: number;
+      metadata: components["schemas"]["RunMetadata"];
+      /** Method Note */
+      method_note: string;
+      model: components["schemas"]["ModelInfo"];
+      /** N */
+      n: number;
+      /** Replications */
+      replications: number;
+      /** Rows */
+      rows: components["schemas"]["ForecastCoverageRow"][];
+      /**
+       * Scenario
+       * @enum {string}
+       */
+      scenario: "random_walk" | "ar1";
+      /** Seed */
+      seed: number;
+    };
+    /** ForecastCoverageRow */
+    ForecastCoverageRow: {
+      /** Band High */
+      band_high: number | null;
+      /**
+       * Band Low
+       * @description 99.9 % binomial range around ``exact``.
+       */
+      band_low: number | null;
+      /** Coverage */
+      coverage: number;
+      /**
+       * Exact
+       * @description The exact coverage, or None where only observed.
+       */
+      exact: number | null;
+      /** Hits */
+      hits: number;
+      /**
+       * Label
+       * @enum {string}
+       */
+      label: "exact" | "observed";
+      /**
+       * Row
+       * @enum {string}
+       */
+      row: "naive_known_sigma" | "naive" | "drift" | "ar1_known_parameters" | "ar1_fitted";
+    };
+    /** ForecastEvaluation */
+    ForecastEvaluation: {
+      /**
+       * Benchmark
+       * @enum {string}
+       */
+      benchmark: "naive" | "seasonal_naive";
+      /** Initial */
+      initial: number;
+      /**
+       * Origins
+       * @description Training lengths t at each origin.
+       */
+      origins: number[];
+      /** Scores */
+      scores: components["schemas"]["MethodScore"][];
+    };
+    /**
+     * ForecastPlot
+     * @description Every k-th value of the series (5.2's rule, at most ``cap``) plus the last 2h always.
+     */
+    ForecastPlot: {
+      /** Cap */
+      cap: number;
+      /** Dates */
+      dates: string[] | null;
+      /** K */
+      k: number;
+      /** Positions */
+      positions: number[];
+      /** Source Rows */
+      source_rows: number[];
+      /** Values */
+      values: number[];
+    };
+    /** ForecastRequest */
+    ForecastRequest: {
+      /**
+       * Ar Order
+       * @description AR order p; null = chosen by AIC from 1..min(12, floor(T/10)).
+       */
+      ar_order?: number | null;
+      /**
+       * Column
+       * @description The numeric column forecast.
+       */
+      column: string;
+      /**
+       * Horizon
+       * @description Steps ahead; null = min(10, ceil(T/2) - 1). Must be below T/2.
+       */
+      horizon?: number | null;
+      /**
+       * Initial
+       * @description Values in the first training window; null = max(ceil(T/2), m + 1, 3P + 3).
+       */
+      initial?: number | null;
+      /**
+       * Log
+       * @description Forecast ln y and map back with exp (every value must be > 0); the point forecast is then the median.
+       * @default false
+       */
+      log?: boolean;
+      /**
+       * Methods
+       * @description Any of mean, naive, seasonal_naive (needs a period), drift, ar; no repeats. null = every method that applies.
+       */
+      methods?: ("mean" | "naive" | "seasonal_naive" | "drift" | "ar")[] | null;
+      options?: components["schemas"]["ParseOptions"];
+      /**
+       * Origins
+       * @description Rolling-origin evaluation: the number of forecast origins (0 = none).
+       * @default 20
+       */
+      origins?: number;
+      /**
+       * Period
+       * @description Seasonal period (seasonal naive and the MASE scale); at most T/2.
+       */
+      period?: number | null;
+      recipe?: components["schemas"]["Recipe"];
+      /**
+       * Save Experiment
+       * @description Opt in to logging this run. Stored: hashes, options, column positions and the settings; never names or values.
+       * @default false
+       */
+      save_experiment?: boolean;
+      /** Source */
+      source: components["schemas"]["UploadSource"] | components["schemas"]["SampleSource"];
+      /**
+       * Time Column
+       * @description A date column giving the time order; without it the file's order is used.
+       */
+      time_column?: string | null;
+    };
+    /**
+     * ForecastResolved
+     * @description The settings as used.
+     */
+    ForecastResolved: {
+      /**
+       * Benchmark
+       * @enum {string}
+       */
+      benchmark: "naive" | "seasonal_naive";
+      /** Horizon */
+      horizon: number;
+      /**
+       * Initial
+       * @description None without an evaluation.
+       */
+      initial: number | null;
+      /** Methods */
+      methods: ("mean" | "naive" | "seasonal_naive" | "drift" | "ar")[];
+      /**
+       * Origins Used
+       * @description Distinct origins (repeats removed); 0 = none.
+       */
+      origins_used: number;
+      /**
+       * T
+       * @description Values in the series (T).
+       */
+      t: number;
+    };
+    /** ForecastResponse */
+    ForecastResponse: {
+      ar: components["schemas"]["ArDetails"] | null;
+      /** Assumptions */
+      assumptions: components["schemas"]["Assumption"][];
+      /** Checks */
+      checks: components["schemas"]["ValidationCheck"][];
+      column: components["schemas"]["SeriesColumn"];
+      dataset: components["schemas"]["DatasetIdentity"];
+      evaluation: components["schemas"]["ForecastEvaluation"] | null;
+      /** Forecasts */
+      forecasts: components["schemas"]["MethodForecast"][];
+      metadata: components["schemas"]["RunMetadata"];
+      /** Method Note */
+      method_note: string;
+      model: components["schemas"]["ModelInfo"];
+      /** N Rows */
+      n_rows: number;
+      /** Notes */
+      notes: string[];
+      options: components["schemas"]["ParseOptions"];
+      plot: components["schemas"]["ForecastPlot"];
+      /** Recipe Sha256 */
+      recipe_sha256: string;
+      /** Recipe Steps */
+      recipe_steps: number;
+      resolved: components["schemas"]["ForecastResolved"];
+      settings: components["schemas"]["ForecastSettings"];
+      time_column: components["schemas"]["SeriesColumn"] | null;
+    };
+    /**
+     * ForecastSettings
+     * @description The settings as sent (nulls stay null).
+     */
+    ForecastSettings: {
+      /** Ar Order */
+      ar_order: number | null;
+      /** Horizon */
+      horizon: number | null;
+      /** Initial */
+      initial: number | null;
+      /** Log */
+      log: boolean;
+      /** Methods */
+      methods: ("mean" | "naive" | "seasonal_naive" | "drift" | "ar")[] | null;
+      /** Origins */
+      origins: number;
+      /** Period */
+      period: number | null;
     };
     /** ForwardFill */
     ForwardFill: {
@@ -3230,6 +4367,20 @@ export interface components {
       /** Edges */
       edges: number[];
     };
+    /** HoldoutSplit */
+    HoldoutSplit: {
+      /**
+       * @description discriminator enum property added by openapi-typescript
+       * @enum {string}
+       */
+      kind: "holdout";
+      /**
+       * Train Share
+       * @description Share of the periods used to choose the settings; the rest tests them.
+       * @default 0.7
+       */
+      train_share?: number;
+    };
     /**
      * IbConventions
      * @description What the IB (and a TI-84 or Casio GDC) reports.
@@ -3625,6 +4776,18 @@ export interface components {
        */
       variance: number;
     };
+    /** Interval */
+    Interval: {
+      /** Level */
+      level: number;
+      /**
+       * Lower
+       * @description None where exp or a sum overflowed.
+       */
+      lower: (number | null)[];
+      /** Upper */
+      upper: (number | null)[];
+    };
     /**
      * KindCounts
      * @description How the non-missing cells were classified, before any override.
@@ -3642,6 +4805,35 @@ export interface components {
       number: number;
       /** Text */
       text: number;
+    };
+    /**
+     * KpssOut
+     * @description p is interpolated in KPSS's table of asymptotic critical values (0.01 to 0.10).
+     */
+    KpssOut: {
+      /** Bandwidth */
+      bandwidth: number | null;
+      /** Critical */
+      critical: {
+        [key: string]: number;
+      };
+      /**
+       * Label
+       * @default asymptotic
+       * @constant
+       */
+      label?: "asymptotic";
+      /** Note */
+      note: string | null;
+      /**
+       * P Bound
+       * @description below: p < 0.01; above: p > 0.10 (outside KPSS's table).
+       */
+      p_bound: ("below" | "above") | null;
+      /** P Value */
+      p_value: number | null;
+      /** Statistic */
+      statistic: number | null;
     };
     /**
      * LineMotion
@@ -3796,6 +4988,25 @@ export interface components {
       /** Wall Restitution */
       wall_restitution: number;
     };
+    /** LjungBox */
+    LjungBox: {
+      /** Df */
+      df: number;
+      /** H */
+      h: number;
+      /**
+       * Label
+       * @default asymptotic
+       * @constant
+       */
+      label?: "asymptotic";
+      /** P Below */
+      p_below?: number | null;
+      /** P Value */
+      p_value: number | null;
+      /** Statistic */
+      statistic: number;
+    };
     /**
      * LoggedRun
      * @description A stored run as the log shows it: the record plus its lab and a one-line headline.
@@ -3876,6 +5087,42 @@ export interface components {
       summary: {
         [key: string]: unknown;
       };
+    };
+    /** MaCrossoverGrid */
+    MaCrossoverGrid: {
+      /**
+       * Fast
+       * @description Fast windows to try (2-999).
+       */
+      fast: number[];
+      /**
+       * @description discriminator enum property added by openapi-typescript
+       * @enum {string}
+       */
+      kind: "ma_crossover";
+      /**
+       * Slow
+       * @description Slow windows to try (3-1000); only fast < slow pairs.
+       */
+      slow: number[];
+    };
+    /** MaCrossoverSpec */
+    MaCrossoverSpec: {
+      /**
+       * Fast
+       * @description Fast window (values).
+       */
+      fast: number;
+      /**
+       * @description discriminator enum property added by openapi-typescript
+       * @enum {string}
+       */
+      kind: "ma_crossover";
+      /**
+       * Slow
+       * @description Slow window, above fast.
+       */
+      slow: number;
     };
     /**
      * MarketDiagram
@@ -4157,6 +5404,103 @@ export interface components {
       /** Yed */
       yed: number | null;
     };
+    /** MeanReversionGrid */
+    MeanReversionGrid: {
+      /**
+       * Entry
+       * @description Entry levels to try (0.25-5).
+       */
+      entry: number[];
+      /**
+       * @description discriminator enum property added by openapi-typescript
+       * @enum {string}
+       */
+      kind: "mean_reversion";
+      /**
+       * Window
+       * @description z-score windows to try (5-1000).
+       */
+      window: number[];
+    };
+    /** MeanReversionSpec */
+    MeanReversionSpec: {
+      /**
+       * Entry
+       * @description Enter when |z| reaches this.
+       */
+      entry: number;
+      /**
+       * @description discriminator enum property added by openapi-typescript
+       * @enum {string}
+       */
+      kind: "mean_reversion";
+      /**
+       * Window
+       * @description z-score window (values).
+       */
+      window: number;
+    };
+    /** MethodForecast */
+    MethodForecast: {
+      /**
+       * Intervals
+       * @description 80 % and 95 %.
+       */
+      intervals: components["schemas"]["Interval"][];
+      /**
+       * Label
+       * @default approximate
+       * @constant
+       */
+      label?: "approximate";
+      /**
+       * Method
+       * @enum {string}
+       */
+      method: "mean" | "naive" | "seasonal_naive" | "drift" | "ar";
+      /**
+       * Point
+       * @description Steps 1..h; the median on the original scale with log.
+       */
+      point: (number | null)[];
+      /**
+       * Point Label
+       * @enum {string}
+       */
+      point_label: "mean" | "median";
+      /**
+       * Sigma
+       * @description One-step sigma_hat, on the log scale with log; None if it overflowed.
+       */
+      sigma: number | null;
+    };
+    /** MethodScore */
+    MethodScore: {
+      /** Failed */
+      failed: number;
+      /** Forecasts */
+      forecasts: number;
+      /** Mae */
+      mae: number | null;
+      /** Mase */
+      mase: number | null;
+      /** Mase Dropped */
+      mase_dropped: number;
+      /**
+       * Method
+       * @enum {string}
+       */
+      method: "mean" | "naive" | "seasonal_naive" | "drift" | "ar";
+      /** Rmse */
+      rmse: number | null;
+      /** Step Mae */
+      step_mae: (number | null)[];
+      /**
+       * Worse Than Benchmark
+       * @description MASE above the benchmark's on the same origins; None if either MASE is missing or either method failed at any origin.
+       */
+      worse_than_benchmark: boolean | null;
+    };
     /** MethodStudyResult */
     MethodStudyResult: {
       /**
@@ -4220,6 +5564,32 @@ export interface components {
        * @description Semantic version of the model's equations and outputs.
        */
       version: string;
+    };
+    /** MomentumGrid */
+    MomentumGrid: {
+      /**
+       * @description discriminator enum property added by openapi-typescript
+       * @enum {string}
+       */
+      kind: "momentum";
+      /**
+       * Lookback
+       * @description Lookbacks to try (1-1000).
+       */
+      lookback: number[];
+    };
+    /** MomentumSpec */
+    MomentumSpec: {
+      /**
+       * @description discriminator enum property added by openapi-typescript
+       * @enum {string}
+       */
+      kind: "momentum";
+      /**
+       * Lookback
+       * @description Compare today's price with L periods ago.
+       */
+      lookback: number;
     };
     /** MonteCarloRequest */
     MonteCarloRequest: {
@@ -4714,6 +6084,302 @@ export interface components {
       range: number;
       /** Rtol */
       rtol: number;
+    };
+    /** OlsCoefficient */
+    OlsCoefficient: {
+      /**
+       * Estimate
+       * @description None only if unscaling overflowed.
+       */
+      estimate: number | null;
+      /** Interval High */
+      interval_high: number | null;
+      /** Interval Low */
+      interval_low: number | null;
+      /**
+       * Label
+       * @default exact_if_classical_assumptions
+       * @constant
+       */
+      label?: "exact_if_classical_assumptions";
+      /**
+       * Name
+       * @description The predictor's name, or '(intercept)'.
+       */
+      name: string;
+      /** P Below */
+      p_below?: number | null;
+      /**
+       * P Value
+       * @description Two-sided, for 'coefficient = 0'.
+       */
+      p_value: number | null;
+      /** Robust */
+      robust: components["schemas"]["RobustEstimate"][];
+      /** Se */
+      se: number | null;
+      /**
+       * T
+       * @description None at a perfect fit.
+       */
+      t: number | null;
+    };
+    /** OlsColumn */
+    OlsColumn: {
+      /**
+       * Index
+       * @description Position in the cleaned table (0-based).
+       */
+      index: number;
+      /** Name */
+      name: string;
+    };
+    /** OlsCoverageCount */
+    OlsCoverageCount: {
+      /** Coverage */
+      coverage: number;
+      /** Hits */
+      hits: number;
+      /**
+       * Method
+       * @enum {string}
+       */
+      method: "classical" | "HC0" | "HC1" | "HC2" | "HC3";
+    };
+    /** OlsCoverageRequest */
+    OlsCoverageRequest: {
+      /**
+       * Confidence
+       * @description Confidence level of the intervals: 0.9, 0.95 or 0.99.
+       * @default 0.95
+       * @enum {number}
+       */
+      confidence?: 0.9 | 0.95 | 0.99;
+      /**
+       * N
+       * @description Rows per sample.
+       * @default 30
+       */
+      n?: number;
+      /**
+       * Replications
+       * @description Simulated samples.
+       * @default 5000
+       */
+      replications?: number;
+      /**
+       * Save Experiment
+       * @default false
+       */
+      save_experiment?: boolean;
+      /**
+       * Scenario
+       * @description equal: errors N(0, 1), the classical interval is exact; unequal: errors N(0, x²), the spread grows with x (the equal-variance assumption broken on purpose).
+       * @default unequal
+       * @enum {string}
+       */
+      scenario?: "equal" | "unequal";
+      /**
+       * Seed
+       * @description Seed of PCG64(SeedSequence(seed)); it also draws the design.
+       * @default 12345
+       */
+      seed?: number;
+    };
+    /** OlsCoverageResponse */
+    OlsCoverageResponse: {
+      /** Assumptions */
+      assumptions: components["schemas"]["Assumption"][];
+      /** Checks */
+      checks: components["schemas"]["ValidationCheck"][];
+      /** Confidence */
+      confidence: number;
+      /** Counts */
+      counts: components["schemas"]["OlsCoverageCount"][];
+      /**
+       * Max Leverage
+       * @description The drawn design's largest leverage.
+       */
+      max_leverage: number;
+      metadata: components["schemas"]["RunMetadata"];
+      /** Method Note */
+      method_note: string;
+      model: components["schemas"]["ModelInfo"];
+      /** N */
+      n: number;
+      /** Nominal Band High */
+      nominal_band_high: number;
+      /**
+       * Nominal Band Low
+       * @description 99.9 % binomial range of a perfect method.
+       */
+      nominal_band_low: number;
+      /** Replications */
+      replications: number;
+      /**
+       * Scenario
+       * @enum {string}
+       */
+      scenario: "equal" | "unequal";
+      /** Seed */
+      seed: number;
+      /** Slope Mean */
+      slope_mean: number;
+      /** Slope Sd */
+      slope_sd: number;
+      /** True Slope */
+      true_slope: number;
+      /** X Max */
+      x_max: number;
+      /** X Min */
+      x_min: number;
+    };
+    /** OlsFitSummary */
+    OlsFitSummary: {
+      /** Adj R2 */
+      adj_r2: number | null;
+      /** Constant Predictor */
+      constant_predictor: boolean;
+      /** Df */
+      df: number;
+      /**
+       * F
+       * @description Only with an intercept and at least one predictor.
+       */
+      f: number | null;
+      /** F Df1 */
+      f_df1: number | null;
+      /** F Df2 */
+      f_df2: number | null;
+      /** F P */
+      f_p: number | null;
+      /** F P Below */
+      f_p_below?: number | null;
+      /**
+       * Kappa
+       * @description Condition number of the column-scaled design.
+       */
+      kappa: number;
+      /** Leverage Ones */
+      leverage_ones: number;
+      /** N Dropped */
+      n_dropped: number;
+      /**
+       * N Used
+       * @description Complete rows (response and every predictor valid).
+       */
+      n_used: number;
+      /**
+       * P
+       * @description Coefficients, the intercept included.
+       */
+      p: number;
+      /** Perfect */
+      perfect: boolean;
+      /** R2 */
+      r2: number | null;
+      /**
+       * R2 Kind
+       * @enum {string}
+       */
+      r2_kind: "centred" | "uncentred";
+      /**
+       * S
+       * @description Residual standard deviation, √(RSS/(n - p)).
+       */
+      s: number | null;
+    };
+    /** OlsRequest */
+    OlsRequest: {
+      /**
+       * Confidence
+       * @description Confidence level of the intervals: 0.9, 0.95 or 0.99.
+       * @default 0.95
+       * @enum {number}
+       */
+      confidence?: 0.9 | 0.95 | 0.99;
+      /**
+       * Intercept
+       * @description Fit a constant term.
+       * @default true
+       */
+      intercept?: boolean;
+      options?: components["schemas"]["ParseOptions"];
+      /**
+       * Predictors
+       * @description 1-10 distinct numeric columns (the x's), not the response.
+       */
+      predictors: string[];
+      recipe?: components["schemas"]["Recipe"];
+      /**
+       * Response
+       * @description The numeric column to explain (y).
+       */
+      response: string;
+      /**
+       * Robust
+       * @description Heteroscedasticity-consistent standard errors to show beside the classical ones (distinct; stored in HC0-HC3 order; empty = classical only).
+       */
+      robust?: ("HC0" | "HC1" | "HC2" | "HC3")[];
+      /**
+       * Save Experiment
+       * @description Opt in to logging this run. Stored: hashes, options, column positions, the intercept, level and HC choice; never names or rows.
+       * @default false
+       */
+      save_experiment?: boolean;
+      /** Source */
+      source: components["schemas"]["UploadSource"] | components["schemas"]["SampleSource"];
+      /**
+       * Time Column
+       * @description A date column putting the rows in time order, for Durbin-Watson only.
+       */
+      time_column?: string | null;
+    };
+    /** OlsResponse */
+    OlsResponse: {
+      /** Assumptions */
+      assumptions: components["schemas"]["Assumption"][];
+      /** Checks */
+      checks: components["schemas"]["ValidationCheck"][];
+      /** Coefficients */
+      coefficients: components["schemas"]["OlsCoefficient"][];
+      /** Confidence */
+      confidence: number;
+      /** Cooks */
+      cooks: components["schemas"]["CookRow"][];
+      dataset: components["schemas"]["DatasetIdentity"];
+      durbin_watson: components["schemas"]["DurbinWatson"] | null;
+      fit: components["schemas"]["OlsFitSummary"];
+      /**
+       * High Leverage
+       * @description Rows with leverage above 2p/n (a rule of thumb).
+       */
+      high_leverage: number;
+      /** Intercept */
+      intercept: boolean;
+      metadata: components["schemas"]["RunMetadata"];
+      /** Method Note */
+      method_note: string;
+      model: components["schemas"]["ModelInfo"];
+      /** N Rows */
+      n_rows: number;
+      /** Notes */
+      notes: string[];
+      options: components["schemas"]["ParseOptions"];
+      /** Predictors */
+      predictors: components["schemas"]["OlsColumn"][];
+      qq: components["schemas"]["QQPlot"] | null;
+      /** Recipe Sha256 */
+      recipe_sha256: string;
+      /** Recipe Steps */
+      recipe_steps: number;
+      /** @description None at a perfect fit. */
+      residual_plot: components["schemas"]["ResidualPlot"] | null;
+      response: components["schemas"]["OlsColumn"];
+      /** Robust */
+      robust: ("HC0" | "HC1" | "HC2" | "HC3")[];
+      /** Tests */
+      tests: components["schemas"]["DiagnosticTest"][];
     };
     /** OrbitCurves */
     OrbitCurves: {
@@ -5663,6 +7329,23 @@ export interface components {
        */
       complete: number;
     };
+    /** PairResult */
+    PairResult: {
+      /**
+       * A
+       * @description Position in `columns`.
+       */
+      a: number;
+      /** B */
+      b: number;
+      /**
+       * N
+       * @description Rows where both values are valid (pairwise complete).
+       */
+      n: number;
+      pearson: components["schemas"]["Estimate"];
+      spearman: components["schemas"]["Estimate"];
+    };
     /** ParseOptions */
     ParseOptions: {
       /**
@@ -6039,6 +7722,18 @@ export interface components {
       y_analytical: number[];
       /** Y Numerical */
       y_numerical: number[];
+    };
+    /** QQPlot */
+    QQPlot: {
+      /**
+       * Left Out
+       * @description Rows with leverage 1 (no standardised residual).
+       */
+      left_out: number;
+      /** Standardised */
+      standardised: number[];
+      /** Theoretical */
+      theoretical: number[];
     };
     /**
      * QuadraticAngleSweepRequest
@@ -6437,6 +8132,16 @@ export interface components {
         | components["schemas"]["ProfileResponse"]
         | components["schemas"]["CleanResponse"]
         | components["schemas"]["ExploreResponse"]
+        | components["schemas"]["CorrelationResponse"]
+        | components["schemas"]["CoverageResponse"]
+        | components["schemas"]["OlsResponse"]
+        | components["schemas"]["OlsCoverageResponse"]
+        | components["schemas"]["SeriesResponse"]
+        | components["schemas"]["ForecastResponse"]
+        | components["schemas"]["ForecastCoverageResponse"]
+        | components["schemas"]["BacktestResponse"]
+        | components["schemas"]["WalkForwardResponse"]
+        | components["schemas"]["SharpeCoverageResponse"]
         | components["schemas"]["QuadraticDragResponse"]
         | components["schemas"]["QuadraticAngleSweepResponse"]
         | components["schemas"]["OscillatorResponse"]
@@ -6534,6 +8239,26 @@ export interface components {
        * @enum {string}
        */
       verdict: "identical" | "within_tolerance" | "differs";
+    };
+    /** ResidualPlot */
+    ResidualPlot: {
+      /** Cap */
+      cap: number;
+      /** Fitted */
+      fitted: number[];
+      /** K */
+      k: number;
+      /** Residuals */
+      residuals: number[];
+      /** Source Rows */
+      source_rows: number[];
+      /**
+       * X
+       * @description The single predictor's values, else None.
+       */
+      x: number[] | null;
+      /** Y */
+      y: number[];
     };
     /**
      * ResonanceSweepParameters
@@ -6700,6 +8425,44 @@ export interface components {
         [key: string]: string;
       };
     };
+    /** RobustEstimate */
+    RobustEstimate: {
+      /** Interval High */
+      interval_high: number | null;
+      /** Interval Low */
+      interval_low: number | null;
+      /**
+       * Label
+       * @default asymptotic
+       * @constant
+       */
+      label?: "asymptotic";
+      /** P Below */
+      p_below?: number | null;
+      /** P Value */
+      p_value: number | null;
+      /**
+       * Se
+       * @description None for HC2 and HC3 when a row has leverage 1.
+       */
+      se: number | null;
+      /** T */
+      t: number | null;
+      /**
+       * Type
+       * @enum {string}
+       */
+      type: "HC0" | "HC1" | "HC2" | "HC3";
+    };
+    /** Ruin */
+    Ruin: {
+      /** Date */
+      date: string | null;
+      /** Period */
+      period: number;
+      /** Source Row */
+      source_row: number;
+    };
     /**
      * RunExport
      * @description A stored run as a versioned, downloadable JSON file (roadmap 1.6, decision D5). The
@@ -6796,7 +8559,15 @@ export interface components {
        * Id
        * @enum {string}
        */
-      id: "lab_measurements" | "messy_survey";
+      id:
+        | "lab_measurements"
+        | "messy_survey"
+        | "unequal_spread"
+        | "random_walk_prices"
+        | "ar1_series"
+        | "monthly_season"
+        | "momentum_prices"
+        | "mean_reverting_prices";
       /** Title */
       title: string;
     };
@@ -6811,7 +8582,15 @@ export interface components {
        * Sample Id
        * @enum {string}
        */
-      sample_id: "lab_measurements" | "messy_survey";
+      sample_id:
+        | "lab_measurements"
+        | "messy_survey"
+        | "unequal_spread"
+        | "random_walk_prices"
+        | "ar1_series"
+        | "monthly_season"
+        | "momentum_prices"
+        | "mean_reverting_prices";
     };
     /** Samples */
     Samples: {
@@ -7209,6 +8988,16 @@ export interface components {
       /** Sd */
       sd: number[];
     };
+    /** SeriesColumn */
+    SeriesColumn: {
+      /**
+       * Index
+       * @description Position in the cleaned table.
+       */
+      index: number;
+      /** Name */
+      name: string;
+    };
     /** SeriesMetrics */
     SeriesMetrics: {
       /**
@@ -7239,6 +9028,201 @@ export interface components {
        */
       steady_state: number;
     };
+    /**
+     * SeriesPlot
+     * @description Every k-th point of the analysed series (5.2's rule, at most ``cap``), shared by all
+     *     plotted lines; ``positions`` index the analysed series (after the transform), ``source_rows``
+     *     are the file's data rows of the same time points. A difference or return starts at the
+     *     second time point, so the first level is not plotted.
+     */
+    SeriesPlot: {
+      /** Cap */
+      cap: number;
+      /** Dates */
+      dates: string[] | null;
+      /** K */
+      k: number;
+      /** Positions */
+      positions: number[];
+      /** Remainder */
+      remainder: number[] | null;
+      /**
+       * Rolling Sd
+       * @description None for the first w - 1 positions.
+       */
+      rolling_sd: (number | null)[];
+      /** Seasonal */
+      seasonal: number[] | null;
+      /** Source Rows */
+      source_rows: number[];
+      /**
+       * Transformed
+       * @description None when the transform is none.
+       */
+      transformed: number[] | null;
+      /** Trend */
+      trend: number[] | null;
+      /**
+       * Values
+       * @description The column's value at each plotted time point.
+       */
+      values: number[];
+    };
+    /** SeriesRequest */
+    SeriesRequest: {
+      /**
+       * Annualise
+       * @description Periods per year for annualising the rolling SD of returns (multiplied by √a); only with a return transform.
+       */
+      annualise?: (4 | 12 | 52 | 252) | null;
+      /**
+       * Column
+       * @description The numeric column read as a series.
+       */
+      column: string;
+      /**
+       * Deterministic
+       * @description ADF and KPSS both with a constant (c) or a constant and a trend (ct).
+       * @default c
+       * @enum {string}
+       */
+      deterministic?: "c" | "ct";
+      /**
+       * Lags
+       * @description ACF and PACF lags; null = min(floor(10 log10 n), floor(n/2) - 1).
+       */
+      lags?: number | null;
+      options?: components["schemas"]["ParseOptions"];
+      /**
+       * Period
+       * @description Seasonal period for STL (e.g. 12 for monthly data with a yearly cycle); null = no decomposition.
+       */
+      period?: number | null;
+      recipe?: components["schemas"]["Recipe"];
+      /**
+       * Save Experiment
+       * @description Opt in to logging this run. Stored: hashes, options, column positions and the settings; never names or values.
+       * @default false
+       */
+      save_experiment?: boolean;
+      /** Source */
+      source: components["schemas"]["UploadSource"] | components["schemas"]["SampleSource"];
+      /**
+       * Stl Robust
+       * @description STL with robust (outlier) weights.
+       * @default false
+       */
+      stl_robust?: boolean;
+      /**
+       * Time Column
+       * @description A date column giving the time order; without it the file's order is used.
+       */
+      time_column?: string | null;
+      /**
+       * Transform
+       * @description none, log, difference, simple_return ((x_t - x_{t-1})/x_{t-1}) or log_return (ln(x_t/x_{t-1})); log and returns need every value > 0.
+       * @default none
+       * @enum {string}
+       */
+      transform?: "none" | "log" | "difference" | "simple_return" | "log_return";
+      /**
+       * Window
+       * @description Rolling-SD window (trailing); null = min(20, n).
+       */
+      window?: number | null;
+    };
+    /** SeriesResponse */
+    SeriesResponse: {
+      /** Assumptions */
+      assumptions: components["schemas"]["Assumption"][];
+      autocorrelation: components["schemas"]["Autocorrelation"];
+      /** Checks */
+      checks: components["schemas"]["ValidationCheck"][];
+      column: components["schemas"]["SeriesColumn"];
+      dataset: components["schemas"]["DatasetIdentity"];
+      /** Decomposed */
+      decomposed: boolean;
+      ljung_box: components["schemas"]["LjungBox"];
+      metadata: components["schemas"]["RunMetadata"];
+      /** Method Note */
+      method_note: string;
+      model: components["schemas"]["ModelInfo"];
+      /** N Rows */
+      n_rows: number;
+      /** Notes */
+      notes: string[];
+      options: components["schemas"]["ParseOptions"];
+      /** Pandas Version */
+      pandas_version: string;
+      plot: components["schemas"]["SeriesPlot"];
+      /** Recipe Sha256 */
+      recipe_sha256: string;
+      /** Recipe Steps */
+      recipe_steps: number;
+      settings: components["schemas"]["SeriesSettings"];
+      stationarity: components["schemas"]["Stationarity"];
+      /** Statsmodels Version */
+      statsmodels_version: string;
+      summary: components["schemas"]["SeriesSummary"];
+      time_column: components["schemas"]["SeriesColumn"] | null;
+      /**
+       * Transform
+       * @enum {string}
+       */
+      transform: "none" | "log" | "difference" | "simple_return" | "log_return";
+    };
+    /**
+     * SeriesSettings
+     * @description The settings as sent (nulls stay null): what a saved run stores beside the columns.
+     */
+    SeriesSettings: {
+      /** Annualise */
+      annualise: (4 | 12 | 52 | 252) | null;
+      /**
+       * Deterministic
+       * @enum {string}
+       */
+      deterministic: "c" | "ct";
+      /** Lags */
+      lags: number | null;
+      /** Period */
+      period: number | null;
+      /** Stl Robust */
+      stl_robust: boolean;
+      /** Window */
+      window: number | null;
+    };
+    /** SeriesSummary */
+    SeriesSummary: {
+      /** Annualise */
+      annualise: number | null;
+      /** Lags */
+      lags: number;
+      /** Low Pass Window */
+      low_pass_window: number | null;
+      /** Mean */
+      mean: number;
+      /**
+       * N
+       * @description Values analysed (after the transform).
+       */
+      n: number;
+      /**
+       * N Levels
+       * @description Values of the column in the series.
+       */
+      n_levels: number;
+      /** Period */
+      period: number | null;
+      /** Sd */
+      sd: number;
+      /** Stl Robust */
+      stl_robust: boolean;
+      /** Trend Window */
+      trend_window: number | null;
+      /** Window */
+      window: number;
+    };
     /** SetType */
     SetType: {
       /** Column */
@@ -7253,6 +9237,163 @@ export interface components {
        * @enum {string}
        */
       type: "numeric" | "date" | "categorical";
+    };
+    /** SharpeCoverageRequest */
+    SharpeCoverageRequest: {
+      /**
+       * Bootstrap
+       * @description Also run the stationary bootstrap row.
+       * @default false
+       */
+      bootstrap?: boolean;
+      /**
+       * Bootstrap Reps
+       * @default 200
+       */
+      bootstrap_reps?: number;
+      /**
+       * N
+       * @description Returns per series.
+       * @default 250
+       */
+      n?: number;
+      /**
+       * Replications
+       * @default 1000
+       */
+      replications?: number;
+      /**
+       * Save Experiment
+       * @default false
+       */
+      save_experiment?: boolean;
+      /**
+       * Scenario
+       * @description iid_normal; iid_t5 (Student-t, 5 df, scaled to SD 1); ar1 (phi 0.3, stationary start, SD 1).
+       * @default iid_normal
+       * @enum {string}
+       */
+      scenario?: "iid_normal" | "iid_t5" | "ar1";
+      /**
+       * Seed
+       * @default 12345
+       */
+      seed?: number;
+      /**
+       * Sharpe
+       * @description The true per-period Sharpe ratio (mean / SD).
+       * @default 0.1
+       */
+      sharpe?: number;
+    };
+    /** SharpeCoverageResponse */
+    SharpeCoverageResponse: {
+      /** Assumptions */
+      assumptions: components["schemas"]["Assumption"][];
+      /** Block */
+      block: number | null;
+      /** Bootstrap */
+      bootstrap: boolean;
+      /**
+       * Bootstrap Reps
+       * @description As sent (used only when bootstrap is true).
+       */
+      bootstrap_reps: number;
+      /** Checks */
+      checks: components["schemas"]["ValidationCheck"][];
+      metadata: components["schemas"]["RunMetadata"];
+      /** Method Note */
+      method_note: string;
+      model: components["schemas"]["ModelInfo"];
+      /** N */
+      n: number;
+      /** Replications */
+      replications: number;
+      /** Rows */
+      rows: components["schemas"]["SharpeCoverageRow"][];
+      /**
+       * Scenario
+       * @enum {string}
+       */
+      scenario: "iid_normal" | "iid_t5" | "ar1";
+      /** Seed */
+      seed: number;
+      /** Sharpe */
+      sharpe: number;
+    };
+    /** SharpeCoverageRow */
+    SharpeCoverageRow: {
+      /** Band High */
+      band_high: number | null;
+      /**
+       * Band Low
+       * @description 99.9 % binomial range around 95 % (only where the limit is 95 %).
+       */
+      band_low: number | null;
+      /**
+       * Coverage
+       * @description Observed share of 95 % intervals containing the truth.
+       */
+      coverage: number;
+      /** Hits */
+      hits: number;
+      /**
+       * Label
+       * @enum {string}
+       */
+      label: "asymptotic" | "approximate";
+      /**
+       * Limit
+       * @description The large-n coverage by the delta method, where derived (null: bootstrap).
+       */
+      limit: number | null;
+      /**
+       * Limit Is Nominal
+       * @description Whether the large-n coverage limit is 95 % in this scenario.
+       */
+      limit_is_nominal: boolean;
+      /** Limit Note */
+      limit_note: string;
+      /**
+       * Row
+       * @enum {string}
+       */
+      row: "lo" | "mertens" | "bootstrap";
+    };
+    /** SharpeUncertainty */
+    SharpeUncertainty: {
+      bootstrap: components["schemas"]["BootstrapIntervals"];
+      /**
+       * Kurtosis
+       * @description Raw (3 for a normal distribution).
+       */
+      kurtosis: number | null;
+      /** Lo Interval */
+      lo_interval: [number, number] | null;
+      /**
+       * Lo Se
+       * @description Lo (2002), annualised; asymptotic, i.i.d.
+       */
+      lo_se: number | null;
+      /**
+       * Mean Return
+       * @description Mean period return times periods per year (simple, not compounded).
+       */
+      mean_return: number | null;
+      /** Mertens Interval */
+      mertens_interval: [number, number] | null;
+      /**
+       * Mertens Se
+       * @description Mertens (2002), annualised; asymptotic, i.i.d.
+       */
+      mertens_se: number | null;
+      /**
+       * Sharpe
+       * @description Out-of-sample Sharpe ratio, annualised.
+       */
+      sharpe: number | null;
+      /** Skew */
+      skew: number | null;
     };
     /** ShmCurves */
     ShmCurves: {
@@ -7523,6 +9664,18 @@ export interface components {
        */
       op: "sort";
     };
+    /** SpanEnd */
+    SpanEnd: {
+      /** Date */
+      date: string | null;
+      /**
+       * Period
+       * @description Position in the series (0 = the first price).
+       */
+      period: number;
+      /** Source Row */
+      source_row: number;
+    };
     /** SpeciesOut */
     SpeciesOut: {
       /** Count */
@@ -7602,6 +9755,25 @@ export interface components {
        * @default 0.1
        */
       x0?: number;
+    };
+    /** Stationarity */
+    Stationarity: {
+      adf: components["schemas"]["AdfOut"] | null;
+      /**
+       * Deterministic
+       * @enum {string}
+       */
+      deterministic: "c" | "ct";
+      kpss: components["schemas"]["KpssOut"] | null;
+      /** Note */
+      note: string | null;
+      /** Reading */
+      reading: ("stationary" | "unit_root" | "conflicting" | "inconclusive") | null;
+      /**
+       * Run
+       * @description False below 50 values (the tests are badly sized there).
+       */
+      run: boolean;
     };
     /** SteadyState */
     SteadyState: {
@@ -7983,6 +10155,197 @@ export interface components {
       msg: string;
       /** Error Type */
       type: string;
+    };
+    /** WalkForwardRequest */
+    WalkForwardRequest: {
+      /**
+       * Block
+       * @description Mean block length b (at most a quarter of the out-of-sample periods); null = the smallest b with b³ at least the periods (a rule of thumb).
+       */
+      block?: number | null;
+      /**
+       * Bootstrap Reps
+       * @description Bootstrap replications B.
+       * @default 1000
+       */
+      bootstrap_reps?: number;
+      /**
+       * Column
+       * @description The price column (every value must be above 0).
+       */
+      column: string;
+      /**
+       * Cost Bps
+       * @default 10
+       */
+      cost_bps?: number;
+      /**
+       * Direction
+       * @default long_only
+       * @enum {string}
+       */
+      direction?: "long_only" | "long_short";
+      /** Grid */
+      grid:
+        | components["schemas"]["MaCrossoverGrid"]
+        | components["schemas"]["MomentumGrid"]
+        | components["schemas"]["MeanReversionGrid"];
+      options?: components["schemas"]["ParseOptions"];
+      /** Periods Per Year */
+      periods_per_year?: number | null;
+      recipe?: components["schemas"]["Recipe"];
+      /**
+       * Save Experiment
+       * @description Opt in to logging this run. Stored: hashes, options, column positions and the settings; never names or values.
+       * @default false
+       */
+      save_experiment?: boolean;
+      /**
+       * Seed
+       * @description Bootstrap seed.
+       * @default 12345
+       */
+      seed?: number;
+      /** Source */
+      source: components["schemas"]["UploadSource"] | components["schemas"]["SampleSource"];
+      /** Split */
+      split?: components["schemas"]["HoldoutSplit"] | components["schemas"]["WalkForwardSplit"];
+      /**
+       * Time Column
+       * @description A date column giving the time order; without it the file's order is used and periods_per_year must be given.
+       */
+      time_column?: string | null;
+    };
+    /** WalkForwardResolved */
+    WalkForwardResolved: {
+      /** Block */
+      block: number;
+      /**
+       * Block Source
+       * @enum {string}
+       */
+      block_source: "given" | "rule";
+      /** Configurations */
+      configurations: number;
+      /** @description The last close evaluated. */
+      end: components["schemas"]["SpanEnd"];
+      /** Folds */
+      folds: number;
+      /**
+       * N
+       * @description Prices in the series.
+       */
+      n: number;
+      /**
+       * Periods
+       * @description Out-of-sample periods evaluated.
+       */
+      periods: number;
+      /** Periods Per Year */
+      periods_per_year: number;
+      /**
+       * Periods Per Year Source
+       * @enum {string}
+       */
+      periods_per_year_source: "given" | "dates";
+      /**
+       * Span Start
+       * @description S: the first period every configuration can trade.
+       */
+      span_start: number;
+      /** @description The close where out-of-sample equity is 1. */
+      start: components["schemas"]["SpanEnd"];
+    };
+    /** WalkForwardResponse */
+    WalkForwardResponse: {
+      /** Assumptions */
+      assumptions: components["schemas"]["Assumption"][];
+      benchmark: components["schemas"]["BacktestMetrics"];
+      /** Checks */
+      checks: components["schemas"]["ValidationCheck"][];
+      column: components["schemas"]["SeriesColumn"];
+      /** Configurations */
+      configurations: (
+        | components["schemas"]["BuyAndHoldSpec"]
+        | components["schemas"]["MaCrossoverSpec"]
+        | components["schemas"]["MomentumSpec"]
+        | components["schemas"]["MeanReversionSpec"]
+      )[];
+      dataset: components["schemas"]["DatasetIdentity"];
+      /** Folds */
+      folds: components["schemas"]["FoldRow"][];
+      metadata: components["schemas"]["RunMetadata"];
+      /** Method Note */
+      method_note: string;
+      model: components["schemas"]["ModelInfo"];
+      /** N Rows */
+      n_rows: number;
+      /** Notes */
+      notes: string[];
+      options: components["schemas"]["ParseOptions"];
+      out_of_sample: components["schemas"]["BacktestMetrics"];
+      plot: components["schemas"]["BacktestPlot"];
+      /** Recipe Sha256 */
+      recipe_sha256: string;
+      /** Recipe Steps */
+      recipe_steps: number;
+      resolved: components["schemas"]["WalkForwardResolved"];
+      ruined: components["schemas"]["Ruin"] | null;
+      settings: components["schemas"]["WalkForwardSettings"];
+      time_column: components["schemas"]["SeriesColumn"] | null;
+      uncertainty: components["schemas"]["SharpeUncertainty"];
+    };
+    /**
+     * WalkForwardSettings
+     * @description The settings as sent (nulls stay null).
+     */
+    WalkForwardSettings: {
+      /** Block */
+      block: number | null;
+      /** Bootstrap Reps */
+      bootstrap_reps: number;
+      /** Cost Bps */
+      cost_bps: number;
+      /**
+       * Direction
+       * @enum {string}
+       */
+      direction: "long_only" | "long_short";
+      /** Grid */
+      grid:
+        | components["schemas"]["MaCrossoverGrid"]
+        | components["schemas"]["MomentumGrid"]
+        | components["schemas"]["MeanReversionGrid"];
+      /** Periods Per Year */
+      periods_per_year: number | null;
+      /** Seed */
+      seed: number;
+      /** Split */
+      split: components["schemas"]["HoldoutSplit"] | components["schemas"]["WalkForwardSplit"];
+    };
+    /** WalkForwardSplit */
+    WalkForwardSplit: {
+      /**
+       * Anchored
+       * @description False: train on the last `train` periods (rolling). True: on everything since the start (the first window has `train` periods).
+       * @default false
+       */
+      anchored?: boolean;
+      /**
+       * @description discriminator enum property added by openapi-typescript
+       * @enum {string}
+       */
+      kind: "walk_forward";
+      /**
+       * Test
+       * @description Test window (periods).
+       */
+      test: number;
+      /**
+       * Train
+       * @description Train window (periods).
+       */
+      train: number;
     };
     /** XYSeries */
     XYSeries: {
@@ -9937,6 +12300,105 @@ export interface operations {
       };
     };
   };
+  backtest_run_api_v1_quant_backtest_run_post: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["BacktestRequest"];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["BacktestResponse"];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  backtest_walk_forward_api_v1_quant_backtest_walk_forward_post: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["WalkForwardRequest"];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["WalkForwardResponse"];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  backtest_walk_forward_coverage_api_v1_quant_backtest_walk_forward_coverage_post: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["SharpeCoverageRequest"];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["SharpeCoverageResponse"];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
   clean_dataset_api_v1_quant_data_clean_post: {
     parameters: {
       query?: never;
@@ -10052,6 +12514,237 @@ export interface operations {
         };
         content: {
           "application/json": components["schemas"]["SampleInfo"][];
+        };
+      };
+    };
+  };
+  series_analyse_api_v1_quant_series_analyse_post: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["SeriesRequest"];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["SeriesResponse"];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  series_forecast_api_v1_quant_series_forecast_post: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["ForecastRequest"];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ForecastResponse"];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  series_forecast_coverage_api_v1_quant_series_forecast_coverage_post: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["ForecastCoverageRequest"];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ForecastCoverageResponse"];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  correlation_api_v1_quant_stats_correlation_post: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["CorrelationRequest"];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["CorrelationResponse"];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  correlation_coverage_api_v1_quant_stats_correlation_coverage_post: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["CoverageRequest"];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["CoverageResponse"];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  ols_api_v1_quant_stats_ols_post: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["OlsRequest"];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["OlsResponse"];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  ols_coverage_api_v1_quant_stats_ols_coverage_post: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["OlsCoverageRequest"];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["OlsCoverageResponse"];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
         };
       };
     };

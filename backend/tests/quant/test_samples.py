@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import math
 
+import numpy as np
 import pytest
 
 from simforge.quant.profiling import model
@@ -147,3 +148,89 @@ def test_messy_survey_with_overrides_and_namibia_kept() -> None:
     assert rating.numeric is not None
     assert rating.numeric.mean == pytest.approx(31 / 9, rel=1e-15)
     assert {c.id: c.value for c in p.checks}["invalid_values"] == 3.0
+
+
+def test_unequal_spread_matches_its_generator() -> None:
+    # The committed file is exactly what the seeded script writes (plan ROADMAP_5_4_PLAN.md,
+    # slice 2), and it profiles as 200 rows of two numeric columns with nothing missing.
+    import importlib.util
+    from pathlib import Path
+
+    script = Path(__file__).parents[3] / "scripts" / "make_unequal_spread.py"
+    spec = importlib.util.spec_from_file_location("make_unequal_spread", script)
+    assert spec is not None
+    assert spec.loader is not None
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    sample = Path(model.__file__).parent / "samples" / "unequal_spread.csv"
+    assert sample.read_text() == module.make()
+    p = profile("unequal_spread")
+    assert (len(p.table.rows), len(p.table.header), p.missing_cells) == (200, 2, 0)
+    assert [c.type for c in p.columns] == ["numeric", "numeric"]
+
+
+def test_series_samples_match_their_generator() -> None:
+    # The committed files are exactly what the seeded script writes (plan ROADMAP_5_5_PLAN.md,
+    # D6); each profiles as a date column and a numeric column with nothing missing.
+    import importlib.util
+    from pathlib import Path
+
+    script = Path(__file__).parents[3] / "scripts" / "make_series_samples.py"
+    spec = importlib.util.spec_from_file_location("make_series_samples", script)
+    assert spec is not None
+    assert spec.loader is not None
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    folder = Path(model.__file__).parent / "samples"
+    made = module.make()
+    for sample, rows in (
+        ("random_walk_prices", 500),
+        ("ar1_series", 300),
+        ("monthly_season", 144),
+        ("momentum_prices", 1000),
+        ("mean_reverting_prices", 1000),
+    ):
+        assert (folder / f"{sample}.csv").read_text() == made[f"{sample}.csv"]
+        p = profile(sample)
+        assert (len(p.table.rows), len(p.table.header), p.missing_cells) == (rows, 2, 0)
+        assert [c.type for c in p.columns] == ["date", "numeric"]
+    # The first price is the stated start, 100.
+    assert made["random_walk_prices.csv"].splitlines()[1] == "2024-01-01,100.0000"
+
+
+def _sample_prices(name: str) -> tuple[list[str], np.ndarray]:
+    from pathlib import Path
+
+    lines = (Path(model.__file__).parent / "samples" / f"{name}.csv").read_text().splitlines()[1:]
+    dates = [line.split(",")[0] for line in lines]
+    return dates, np.array([float(line.split(",")[1]) for line in lines])
+
+
+def test_backtest_samples_planted_edges() -> None:
+    """Roadmap 6.1 samples: business days, and the planted edges visible within their sampling
+    error. For an AR(1) with coefficient phi, the least-squares estimate from n values has
+    standard error about sqrt((1 - phi^2)/n) (Box and Jenkins); 4 standard errors keep the
+    false-alarm rate below 1e-4 for this one fixed draw (the files are fixed, so it either
+    passes or the generator changed)."""
+    from datetime import date
+
+    for name in ("momentum_prices", "mean_reverting_prices"):
+        dates, p = _sample_prices(name)
+        assert len(p) == 1000
+        assert all(date.fromisoformat(d).weekday() < 5 for d in dates)
+        assert np.all(p > 0)
+    # Momentum: log returns = a hidden AR(1) trend (0.98, SD 0.003) + noise (SD 0.01), so the
+    # lag-k autocorrelation is 0.98^k x 9e-6/(9e-6 + 1e-4) and r_1 + ... + r_20 is about 1.34
+    # in theory. Without an edge (white noise) that sum has SD about sqrt(20/n) = 0.14, so a
+    # sum above 4 of those SDs shows the trend is there (false alarm below 1e-4). Its spread for
+    # this process is wide (SD about 0.5 in a 2,000-draw simulation, plan review), so the upper
+    # side is only checked loosely, at theory + 4 x 0.5.
+    _, p = _sample_prices("momentum_prices")
+    u = np.diff(np.log(p))
+    d = u - u.mean()
+    s20 = sum(float(np.dot(d[k:], d[:-k]) / np.dot(d, d)) for k in range(1, 21))
+    assert 4 * math.sqrt(20 / len(u)) < s20 < 1.34 + 4 * 0.5
+    _, p = _sample_prices("mean_reverting_prices")
+    x = np.log(p) - math.log(100.0)
+    phi = float(np.dot(x[1:], x[:-1]) / np.dot(x[:-1], x[:-1]))  # no intercept: mean 0 known
+    assert abs(phi - 0.97) <= 4 * math.sqrt((1 - 0.97**2) / (len(x) - 1))

@@ -34,6 +34,16 @@ const PAGES: Record<string, string> = {
   "quant.dataset_profile": "/quant/datasets",
   "quant.data.clean": "/quant/datasets",
   "quant.data.explore": "/quant/explore",
+  "quant.stats.correlation": "/quant/correlation",
+  "quant.stats.correlation.coverage": "/quant/correlation",
+  "quant.stats.ols": "/quant/regression",
+  "quant.stats.ols.coverage": "/quant/regression",
+  "quant.series.analyse": "/quant/series",
+  "quant.series.forecast": "/quant/forecast",
+  "quant.series.forecast.coverage": "/quant/forecast",
+  "quant.backtest.run": "/quant/backtest",
+  "quant.backtest.walk_forward": "/quant/backtest",
+  "quant.backtest.walk_forward.coverage": "/quant/backtest",
   "quant.foundations.descriptive": "/foundations/quant/descriptive",
 };
 

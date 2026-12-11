@@ -21,6 +21,16 @@ import type {
   OscillatorResponse,
   CleanResponse,
   ExploreResponse,
+  CorrelationResponse,
+  CoverageResponse,
+  OlsCoverageResponse,
+  OlsResponse,
+  SeriesResponse,
+  ForecastResponse,
+  ForecastCoverageResponse,
+  BacktestResponse,
+  SharpeCoverageResponse,
+  WalkForwardResponse,
   ProfileResponse,
   ProjectileResponse,
   QuadraticAngleSweepResponse,
@@ -63,6 +73,16 @@ export interface ResponseOf {
   "quant.dataset_profile": ProfileResponse;
   "quant.data.clean": CleanResponse;
   "quant.data.explore": ExploreResponse;
+  "quant.stats.correlation": CorrelationResponse;
+  "quant.stats.correlation.coverage": CoverageResponse;
+  "quant.stats.ols": OlsResponse;
+  "quant.stats.ols.coverage": OlsCoverageResponse;
+  "quant.series.analyse": SeriesResponse;
+  "quant.series.forecast": ForecastResponse;
+  "quant.series.forecast.coverage": ForecastCoverageResponse;
+  "quant.backtest.run": BacktestResponse;
+  "quant.backtest.walk_forward": WalkForwardResponse;
+  "quant.backtest.walk_forward.coverage": SharpeCoverageResponse;
   "quant.foundations.descriptive": DescriptiveResponse;
 }
 

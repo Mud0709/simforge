@@ -1,4 +1,4 @@
-Last updated: 2026-12-10, Phase 5 steps 5.1-5.2 built and reviewed in a project thread; PR open
+Last updated: 2026-12-11, Phase 6 steps 6.1-6.2 built and reviewed in a project thread; PR open (first of two Phase 6 PRs)
 Working branch: autopilot/working
 <!-- Overwrite after each meaningful task (skill simforge-status). Keep these headings: the
 start hook prints "Next action" and "Open decisions"; the fresh-session autopilot reads
@@ -9,46 +9,48 @@ other branch is warned by the start brief and shown this file from origin/<worki
 # SimForge handoff
 
 ## Next action
-**Review and merge the Phase 5 data PR** (`feature/phase5-data`: the Phase 5 plan, 5.1 cleaning
-recipes, 5.2 exploration). GitHub CI is the full check for it (decision 2026-12-10: local full
-runs are too slow in the cloud). Then 5.3-5.4 (statistics) and 5.5-5.6 (time series) follow as
-one PR each; a small gas follow-up PR carries the 4.5 leftovers.
+**Merge the Phase 5 PRs in order (data, statistics, time series), then the Phase 6 PR A**
+(`feature/phase6-backtesting`: phase plan, 6.1 engine, 6.2 out-of-sample validation; it contains
+the Phase 5 time-series commits). After each merge, main is merged into the next PR. GitHub CI is
+the full check (decision 2026-12-10). Then 6.3 (overfitting dashboard) and 6.4 (deflated Sharpe
+ratio) are built as PR B.
 Known red: none. The Next.js security notice still stops the first `next build` (a retry passes).
 
 ## Open decisions
-- **Phase 5 decisions taken (2026-12-10, recommended options):** pandas (5.1) and statsmodels
-  (5.5-5.6 only, for ADF, KPSS, STL and ARIMA) as dependencies; correlation and OLS in own code,
-  tested against NIST StRD. 5.2: every k-th complete row drawn (no random sample); gap = interval
-  > 1.5 × the median (heuristic); saved runs store column positions, never names.
-- **4.5 leftovers (decided 2026-12-10):** G5 sample spacing scaled by (m₁ + m₂)²/(4m₁m₂) for
-  mixtures and the plan wording fixed, in a small follow-up PR; the 11 s timing item is closed
-  (the work limit from PR #56 caps requests at the costliest preset).
-- **Disc jams:** the resting-contact rule (plan PR #46) is still unbuilt; build only on the
-  author's go (stored 4.2 runs could no longer be rerun).
-- **Learning log:** entries 3.3-3.7, 4.1, 4.3, 4.5, the bug-hunt fixes and the IB Foundations
-  entry are `DRAFT`, awaiting you.
-- **Older notes:** a NumPy upgrade changes the Monte Carlo draws (re-pin its golden run); several
-  golden runs match only within tolerance on this cloud CPU; a stored summary holding `Infinity`,
-  or a non-object `inputs`, gives a 500 in the shared replay layer; Taylor/Okun defaults "not
-  verified"; `flatten` has no recursion cap; the Next.js upgrade and the ruleset without required
-  checks are unchanged. Gas work limit is 12,900,000 (the costliest preset).
-- **Cloud Playwright:** the installed browser is build 1243, Playwright asks for 1194; a session
-  links `/opt/pw-browsers/chromium_headless_shell-1243` as `...-1194` before end-to-end tests.
+- **Phase 6 shape (decided 2026-12-11):** two PRs (A = plan + 6.1 + 6.2, B = 6.3 + 6.4); the
+  deflated Sharpe ratio is included as 6.4.
+- **6.1 (recommended options):** a fixed strategy menu (no user code), one asset, a signal at
+  close t traded at close t + 1, proportional costs from equity, buy-and-hold beside every run.
+- **6.2 (recommended options):** selection by in-sample Sharpe ratio only; block length by the
+  n^{1/3} rule (not Politis-White); drawdown interval illustrative with no coverage row; the leak
+  check cuts the series at three train ends; limits re-timed (ranking 200,000,000, bootstrap
+  B × m 10,000,000); worst accepted request 2.9-3.2 s.
+- **Disc jams:** the resting-contact rule (plan PR #46) is still unbuilt; build only on your go.
+- **Learning log:** earlier entries are `DRAFT`, awaiting you; Phase 5-6 entries come after merge.
+- **Older notes:** a NumPy upgrade changes seeded draws (re-pin those golden runs); a stored
+  summary holding `Infinity`, or a non-object `inputs`, gives a 500 in the shared replay layer;
+  Taylor/Okun defaults "not verified"; `flatten` has no recursion cap; the Next.js upgrade and the
+  ruleset without required checks are unchanged.
+- **Cloud Playwright:** link `/opt/pw-browsers/chromium_headless_shell-1243` as `...-1194`
+  before end-to-end tests.
 
-## Last task: Phase 5 data PR (project thread, 2026-12-10)
-- **Committed and pushed on `feature/phase5-data`, PR open, not merged:** plans (Phase 5, 5.1,
-  5.2), 5.1 (`quant.data.clean`, Clean section of `/quant/datasets`), 5.2 (`quant.data.explore`,
-  `/quant/explore`), docs, learning-log drafts for 4.5 and the bug-hunt fixes.
-- **Reviews:** plans (3 + 1 + 2 reviewers), 5.1 security and whole step, 5.2 whole step. Fixed:
-  zero-row tables, a 9999-12-31 bound, fill on the sorted date column, subnormal values in r₁,
-  an empty cleaned table, replay and recompute tests now supply the recipe.
-- **Checks run locally:** focused backend tests (quant, api without gas: 2,955 passed before the
-  last fixes; explore files after), ruff, mypy, Vitest (1,009), Playwright on the Quant specs
-  (43). The full suite runs in GitHub CI.
+## Last task: Phase 6 PR A (project thread, 2026-12-11)
+- **Committed and pushed on `feature/phase6-backtesting`, PR open, not merged:** the phase plan
+  and plans 6.1, 6.2 (each reviewed by three reviewers); 6.1 `quant.backtest.run` and the page
+  `/quant/backtest`; 6.2 `quant.backtest.walk_forward` and `quant.backtest.walk_forward.coverage`
+  with two sections on the same page; guide Parts 16-17, validation sections, briefs 6.1 and 6.2;
+  ROADMAP 6.1 ✅, 6.2 ✅, 6.3 🔜.
+- **Reviews:** 6.1 and 6.2 slices (statistics, look-ahead and indices, inputs and limits) and
+  whole steps; every must-fix applied (e.g. a ruined out-of-sample path now answers without
+  intervals; Lo's coverage limit on fat tails depends on the true Sharpe ratio).
+- **Checks run locally:** backtest and API tests (462), golden/replay/registry (265), ruff, mypy,
+  Vitest (page and library tests), Playwright on the backtest and stored-fields specs. The full
+  suite runs in CI.
 
 ## Learning handoff
-- **What it is:** a replayable cleaning recipe, then a first look at the data: scatter matrix,
-  time plots with gaps, lag-1 autocorrelation.
-- **Key concept:** r₁ depends on row order (shuffle the rows: same mean, different r₁); the
-  accuracy a test can demand is set by the inputs (NIST NumAcc4).
-- **Trade-off:** charts draw a stated subset so responses stay bounded; statistics use all rows.
+- **What it is:** replaying a trading rule in time order, then choosing its settings on past
+  data only and grading them on the data after.
+- **Key concept:** a Sharpe ratio is an estimate with a standard error; the best of many
+  settings looks better in-sample than it is.
+- **Trade-off:** asymptotic intervals are quick but assume independent returns; the block
+  bootstrap keeps short-range dependence and is only approximate.

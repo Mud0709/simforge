@@ -263,6 +263,106 @@
         "title": "AdAsSummary",
         "type": "object"
       },
+      "AdfOut": {
+        "additionalProperties": false,
+        "properties": {
+          "critical": {
+            "additionalProperties": {
+              "type": "number"
+            },
+            "title": "Critical",
+            "type": "object"
+          },
+          "label": {
+            "const": "asymptotic",
+            "default": "asymptotic",
+            "title": "Label",
+            "type": "string"
+          },
+          "lags": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Lags"
+          },
+          "maxlag": {
+            "title": "Maxlag",
+            "type": "integer"
+          },
+          "note": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Note"
+          },
+          "p_above": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Set (0.99) when the approximation gives exactly 1 (a statistic above its table); p_value is then null.",
+            "title": "P Above"
+          },
+          "p_below": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Set (0.001) when the statistic is beyond MacKinnon's table and its approximation gives exactly 0; p_value is then null.",
+            "title": "P Below"
+          },
+          "p_value": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "P Value"
+          },
+          "statistic": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Statistic"
+          }
+        },
+        "required": [
+          "statistic",
+          "p_value",
+          "lags",
+          "maxlag",
+          "critical",
+          "note"
+        ],
+        "title": "AdfOut",
+        "type": "object"
+      },
       "AnalyticalResult": {
         "additionalProperties": false,
         "properties": {
@@ -440,6 +540,175 @@
         "title": "AngleSweepResponse",
         "type": "object"
       },
+      "ArCoefficient": {
+        "additionalProperties": false,
+        "properties": {
+          "estimate": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Estimate"
+          },
+          "name": {
+            "description": "intercept, or lag k.",
+            "title": "Name",
+            "type": "string"
+          },
+          "se": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Classical SE: conditional, asymptotic.",
+            "title": "Se"
+          }
+        },
+        "required": [
+          "name",
+          "estimate",
+          "se"
+        ],
+        "title": "ArCoefficient",
+        "type": "object"
+      },
+      "ArDetails": {
+        "additionalProperties": false,
+        "properties": {
+          "aics": {
+            "anyOf": [
+              {
+                "items": {
+                  "anyOf": [
+                    {
+                      "type": "number"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "AIC for orders 1..P on a common sample (None: not scored); None if given.",
+            "title": "Aics"
+          },
+          "chosen_by": {
+            "enum": [
+              "aic",
+              "given"
+            ],
+            "title": "Chosen By",
+            "type": "string"
+          },
+          "coefficients": {
+            "items": {
+              "$ref": "#/components/schemas/ArCoefficient"
+            },
+            "title": "Coefficients",
+            "type": "array"
+          },
+          "largest_root": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Largest Root"
+          },
+          "ljung_box_df": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ljung Box Df"
+          },
+          "ljung_box_h": {
+            "title": "Ljung Box H",
+            "type": "integer"
+          },
+          "ljung_box_p": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ljung Box P"
+          },
+          "ljung_box_statistic": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ljung Box Statistic"
+          },
+          "n_eff": {
+            "title": "N Eff",
+            "type": "integer"
+          },
+          "order": {
+            "title": "Order",
+            "type": "integer"
+          },
+          "sigma": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Sigma"
+          },
+          "stationary": {
+            "title": "Stationary",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "order",
+          "chosen_by",
+          "aics",
+          "n_eff",
+          "coefficients",
+          "sigma",
+          "largest_root",
+          "stationary",
+          "ljung_box_h",
+          "ljung_box_df",
+          "ljung_box_statistic",
+          "ljung_box_p"
+        ],
+        "title": "ArDetails",
+        "type": "object"
+      },
       "Assumption": {
         "additionalProperties": false,
         "description": "A modelling assumption, stated so a reader can judge when the model stops applying.",
@@ -458,6 +727,632 @@
           "statement"
         ],
         "title": "Assumption",
+        "type": "object"
+      },
+      "Autocorrelation": {
+        "additionalProperties": false,
+        "properties": {
+          "acf": {
+            "description": "r_1..r_K.",
+            "items": {
+              "type": "number"
+            },
+            "title": "Acf",
+            "type": "array"
+          },
+          "bands_label": {
+            "const": "approximate",
+            "default": "approximate",
+            "description": "The bands are approximate; the ACF and PACF themselves are computed to rounding.",
+            "title": "Bands Label",
+            "type": "string"
+          },
+          "bartlett_band": {
+            "items": {
+              "type": "number"
+            },
+            "title": "Bartlett Band",
+            "type": "array"
+          },
+          "pacf": {
+            "description": "phi_11..phi_KK (None if undefined).",
+            "items": {
+              "anyOf": [
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "title": "Pacf",
+            "type": "array"
+          },
+          "white_noise_band": {
+            "title": "White Noise Band",
+            "type": "number"
+          }
+        },
+        "required": [
+          "acf",
+          "pacf",
+          "white_noise_band",
+          "bartlett_band"
+        ],
+        "title": "Autocorrelation",
+        "type": "object"
+      },
+      "BacktestMetrics": {
+        "additionalProperties": false,
+        "properties": {
+          "annual_return": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Geometric; None if it overflows.",
+            "title": "Annual Return"
+          },
+          "break_even_bps": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The cost at which the mean net return is exactly 0 (and so the Sharpe).",
+            "title": "Break Even Bps"
+          },
+          "break_even_status": {
+            "enum": [
+              "value",
+              "no_trades",
+              "loses_before_costs",
+              "above_range",
+              "ruined"
+            ],
+            "title": "Break Even Status",
+            "type": "string"
+          },
+          "exposure": {
+            "description": "Share of periods with a position.",
+            "title": "Exposure",
+            "type": "number"
+          },
+          "hit_rate": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Share of held periods with a positive return.",
+            "title": "Hit Rate"
+          },
+          "label": {
+            "const": "point_estimate",
+            "default": "point_estimate",
+            "description": "One path, no interval: uncertainty comes in roadmap 6.2.",
+            "title": "Label",
+            "type": "string"
+          },
+          "max_drawdown": {
+            "description": "Largest fall from a running peak, as a fraction.",
+            "title": "Max Drawdown",
+            "type": "number"
+          },
+          "periods": {
+            "title": "Periods",
+            "type": "integer"
+          },
+          "sharpe": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "mean / SD times sqrt(q), risk-free rate 0; None when every return is equal.",
+            "title": "Sharpe"
+          },
+          "total_return": {
+            "title": "Total Return",
+            "type": "number"
+          },
+          "trades": {
+            "description": "Closes where the position changed.",
+            "title": "Trades",
+            "type": "integer"
+          },
+          "turnover": {
+            "description": "Units traded per year.",
+            "title": "Turnover",
+            "type": "number"
+          },
+          "volatility": {
+            "description": "SD of period returns (n - 1) times sqrt(q).",
+            "title": "Volatility",
+            "type": "number"
+          }
+        },
+        "required": [
+          "periods",
+          "total_return",
+          "annual_return",
+          "volatility",
+          "sharpe",
+          "max_drawdown",
+          "turnover",
+          "exposure",
+          "hit_rate",
+          "trades",
+          "break_even_bps",
+          "break_even_status"
+        ],
+        "title": "BacktestMetrics",
+        "type": "object"
+      },
+      "BacktestPlot": {
+        "additionalProperties": false,
+        "description": "Every k-th close of the evaluated span (5.2's rule, at most ``cap``), plus every close\nwhere the position changes while the total stays within the cap.",
+        "properties": {
+          "benchmark": {
+            "description": "Buy-and-hold equity over the same span.",
+            "items": {
+              "type": "number"
+            },
+            "title": "Benchmark",
+            "type": "array"
+          },
+          "cap": {
+            "title": "Cap",
+            "type": "integer"
+          },
+          "dates": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Dates"
+          },
+          "drawdown": {
+            "description": "Strategy drawdown at each shown close.",
+            "items": {
+              "type": "number"
+            },
+            "title": "Drawdown",
+            "type": "array"
+          },
+          "equity": {
+            "description": "Strategy equity (1 at the start; 0 after ruin).",
+            "items": {
+              "type": "number"
+            },
+            "title": "Equity",
+            "type": "array"
+          },
+          "k": {
+            "title": "K",
+            "type": "integer"
+          },
+          "position": {
+            "description": "Position held after the trade at that close.",
+            "items": {
+              "type": "integer"
+            },
+            "title": "Position",
+            "type": "array"
+          },
+          "positions": {
+            "description": "Series positions (period f + 1 is the start).",
+            "items": {
+              "type": "integer"
+            },
+            "title": "Positions",
+            "type": "array"
+          },
+          "price": {
+            "items": {
+              "type": "number"
+            },
+            "title": "Price",
+            "type": "array"
+          },
+          "source_rows": {
+            "items": {
+              "type": "integer"
+            },
+            "title": "Source Rows",
+            "type": "array"
+          },
+          "thinned": {
+            "description": "True when the position changes were too many to add within the cap.",
+            "title": "Thinned",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "k",
+          "cap",
+          "thinned",
+          "positions",
+          "source_rows",
+          "dates",
+          "price",
+          "equity",
+          "benchmark",
+          "drawdown",
+          "position"
+        ],
+        "title": "BacktestPlot",
+        "type": "object"
+      },
+      "BacktestRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "column": {
+            "description": "The price column (every value must be above 0).",
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Column",
+            "type": "string"
+          },
+          "cost_bps": {
+            "default": 10.0,
+            "description": "Cost per unit traded, in basis points of equity (commission plus half the bid-ask spread). A switch from long to short trades 2 units.",
+            "maximum": 500.0,
+            "minimum": 0.0,
+            "title": "Cost Bps",
+            "type": "number"
+          },
+          "direction": {
+            "default": "long_only",
+            "description": "long_only turns a short signal into no position; buy-and-hold ignores it.",
+            "enum": [
+              "long_only",
+              "long_short"
+            ],
+            "title": "Direction",
+            "type": "string"
+          },
+          "options": {
+            "$ref": "#/components/schemas/ParseOptions"
+          },
+          "periods_per_year": {
+            "anyOf": [
+              {
+                "maximum": 100000.0,
+                "minimum": 1.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "For annualising; null = suggested from the median date spacing.",
+            "title": "Periods Per Year"
+          },
+          "recipe": {
+            "$ref": "#/components/schemas/Recipe"
+          },
+          "save_experiment": {
+            "default": false,
+            "description": "Opt in to logging this run. Stored: hashes, options, column positions and the settings; never names or values.",
+            "title": "Save Experiment",
+            "type": "boolean"
+          },
+          "source": {
+            "discriminator": {
+              "mapping": {
+                "sample": "#/components/schemas/SampleSource",
+                "upload": "#/components/schemas/UploadSource"
+              },
+              "propertyName": "kind"
+            },
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/UploadSource"
+              },
+              {
+                "$ref": "#/components/schemas/SampleSource"
+              }
+            ],
+            "title": "Source"
+          },
+          "strategy": {
+            "discriminator": {
+              "mapping": {
+                "buy_and_hold": "#/components/schemas/BuyAndHoldSpec",
+                "ma_crossover": "#/components/schemas/MaCrossoverSpec",
+                "mean_reversion": "#/components/schemas/MeanReversionSpec",
+                "momentum": "#/components/schemas/MomentumSpec"
+              },
+              "propertyName": "kind"
+            },
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/BuyAndHoldSpec"
+              },
+              {
+                "$ref": "#/components/schemas/MaCrossoverSpec"
+              },
+              {
+                "$ref": "#/components/schemas/MomentumSpec"
+              },
+              {
+                "$ref": "#/components/schemas/MeanReversionSpec"
+              }
+            ],
+            "title": "Strategy"
+          },
+          "time_column": {
+            "anyOf": [
+              {
+                "maxLength": 200,
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "A date column giving the time order; without it the file's order is used and periods_per_year must be given.",
+            "title": "Time Column"
+          }
+        },
+        "required": [
+          "source",
+          "column",
+          "strategy"
+        ],
+        "title": "BacktestRequest",
+        "type": "object"
+      },
+      "BacktestResolved": {
+        "additionalProperties": false,
+        "properties": {
+          "end": {
+            "$ref": "#/components/schemas/SpanEnd",
+            "description": "The last close evaluated."
+          },
+          "first_signal": {
+            "description": "f: the first position where the signal is defined.",
+            "title": "First Signal",
+            "type": "integer"
+          },
+          "n": {
+            "description": "Prices in the series.",
+            "title": "N",
+            "type": "integer"
+          },
+          "periods": {
+            "description": "m = n - f - 2: periods evaluated.",
+            "title": "Periods",
+            "type": "integer"
+          },
+          "periods_per_year": {
+            "title": "Periods Per Year",
+            "type": "integer"
+          },
+          "periods_per_year_source": {
+            "enum": [
+              "given",
+              "dates"
+            ],
+            "title": "Periods Per Year Source",
+            "type": "string"
+          },
+          "start": {
+            "$ref": "#/components/schemas/SpanEnd",
+            "description": "The close where equity is 1 (period f + 1)."
+          }
+        },
+        "required": [
+          "n",
+          "first_signal",
+          "periods",
+          "periods_per_year",
+          "periods_per_year_source",
+          "start",
+          "end"
+        ],
+        "title": "BacktestResolved",
+        "type": "object"
+      },
+      "BacktestResponse": {
+        "additionalProperties": false,
+        "properties": {
+          "assumptions": {
+            "items": {
+              "$ref": "#/components/schemas/Assumption"
+            },
+            "title": "Assumptions",
+            "type": "array"
+          },
+          "benchmark": {
+            "$ref": "#/components/schemas/BacktestMetrics"
+          },
+          "checks": {
+            "items": {
+              "$ref": "#/components/schemas/ValidationCheck"
+            },
+            "title": "Checks",
+            "type": "array"
+          },
+          "column": {
+            "$ref": "#/components/schemas/SeriesColumn"
+          },
+          "dataset": {
+            "$ref": "#/components/schemas/DatasetIdentity"
+          },
+          "metadata": {
+            "$ref": "#/components/schemas/RunMetadata"
+          },
+          "method_note": {
+            "title": "Method Note",
+            "type": "string"
+          },
+          "model": {
+            "$ref": "#/components/schemas/ModelInfo"
+          },
+          "n_rows": {
+            "title": "N Rows",
+            "type": "integer"
+          },
+          "notes": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Notes",
+            "type": "array"
+          },
+          "options": {
+            "$ref": "#/components/schemas/ParseOptions"
+          },
+          "plot": {
+            "$ref": "#/components/schemas/BacktestPlot"
+          },
+          "recipe_sha256": {
+            "title": "Recipe Sha256",
+            "type": "string"
+          },
+          "recipe_steps": {
+            "title": "Recipe Steps",
+            "type": "integer"
+          },
+          "resolved": {
+            "$ref": "#/components/schemas/BacktestResolved"
+          },
+          "ruined": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Ruin"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "settings": {
+            "$ref": "#/components/schemas/BacktestSettings"
+          },
+          "strategy": {
+            "$ref": "#/components/schemas/BacktestMetrics"
+          },
+          "time_column": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/SeriesColumn"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "model",
+          "dataset",
+          "options",
+          "recipe_sha256",
+          "recipe_steps",
+          "n_rows",
+          "column",
+          "time_column",
+          "settings",
+          "resolved",
+          "strategy",
+          "benchmark",
+          "ruined",
+          "plot",
+          "notes",
+          "assumptions",
+          "checks",
+          "method_note",
+          "metadata"
+        ],
+        "title": "BacktestResponse",
+        "type": "object"
+      },
+      "BacktestSettings": {
+        "additionalProperties": false,
+        "description": "The settings as sent (nulls stay null).",
+        "properties": {
+          "cost_bps": {
+            "title": "Cost Bps",
+            "type": "number"
+          },
+          "direction": {
+            "enum": [
+              "long_only",
+              "long_short"
+            ],
+            "title": "Direction",
+            "type": "string"
+          },
+          "periods_per_year": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Periods Per Year"
+          },
+          "strategy": {
+            "discriminator": {
+              "mapping": {
+                "buy_and_hold": "#/components/schemas/BuyAndHoldSpec",
+                "ma_crossover": "#/components/schemas/MaCrossoverSpec",
+                "mean_reversion": "#/components/schemas/MeanReversionSpec",
+                "momentum": "#/components/schemas/MomentumSpec"
+              },
+              "propertyName": "kind"
+            },
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/BuyAndHoldSpec"
+              },
+              {
+                "$ref": "#/components/schemas/MaCrossoverSpec"
+              },
+              {
+                "$ref": "#/components/schemas/MomentumSpec"
+              },
+              {
+                "$ref": "#/components/schemas/MeanReversionSpec"
+              }
+            ],
+            "title": "Strategy"
+          }
+        },
+        "required": [
+          "strategy",
+          "direction",
+          "cost_bps",
+          "periods_per_year"
+        ],
+        "title": "BacktestSettings",
         "type": "object"
       },
       "Block": {
@@ -568,6 +1463,115 @@
           "impulse"
         ],
         "title": "BodyOut",
+        "type": "object"
+      },
+      "BootstrapIntervals": {
+        "additionalProperties": false,
+        "properties": {
+          "block": {
+            "title": "Block",
+            "type": "integer"
+          },
+          "constant": {
+            "description": "Resamples left out: returns constant to rounding.",
+            "title": "Constant",
+            "type": "integer"
+          },
+          "max_drawdown": {
+            "anyOf": [
+              {
+                "maxItems": 2,
+                "minItems": 2,
+                "prefixItems": [
+                  {
+                    "type": "number"
+                  },
+                  {
+                    "type": "number"
+                  }
+                ],
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Illustrative only: no coverage evidence.",
+            "title": "Max Drawdown"
+          },
+          "mean_return": {
+            "anyOf": [
+              {
+                "maxItems": 2,
+                "minItems": 2,
+                "prefixItems": [
+                  {
+                    "type": "number"
+                  },
+                  {
+                    "type": "number"
+                  }
+                ],
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Mean period return times periods per year (simple, not compounded); approximate.",
+            "title": "Mean Return"
+          },
+          "reps": {
+            "title": "Reps",
+            "type": "integer"
+          },
+          "sharpe": {
+            "anyOf": [
+              {
+                "maxItems": 2,
+                "minItems": 2,
+                "prefixItems": [
+                  {
+                    "type": "number"
+                  },
+                  {
+                    "type": "number"
+                  }
+                ],
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Annualised; approximate.",
+            "title": "Sharpe"
+          }
+        },
+        "required": [
+          "reps",
+          "block",
+          "constant",
+          "sharpe",
+          "mean_return",
+          "max_drawdown"
+        ],
+        "title": "BootstrapIntervals",
+        "type": "object"
+      },
+      "BuyAndHoldSpec": {
+        "additionalProperties": false,
+        "properties": {
+          "kind": {
+            "const": "buy_and_hold",
+            "title": "Kind",
+            "type": "string"
+          }
+        },
+        "required": [
+          "kind"
+        ],
+        "title": "BuyAndHoldSpec",
         "type": "object"
       },
       "CategoricalSummary": {
@@ -1193,6 +2197,425 @@
         "title": "Convergence",
         "type": "object"
       },
+      "CookRow": {
+        "additionalProperties": false,
+        "properties": {
+          "distance": {
+            "title": "Distance",
+            "type": "number"
+          },
+          "leverage": {
+            "title": "Leverage",
+            "type": "number"
+          },
+          "row": {
+            "description": "Row number in the source file.",
+            "title": "Row",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "row",
+          "distance",
+          "leverage"
+        ],
+        "title": "CookRow",
+        "type": "object"
+      },
+      "CorrelationColumn": {
+        "additionalProperties": false,
+        "properties": {
+          "index": {
+            "description": "Position in the cleaned table (0-based).",
+            "title": "Index",
+            "type": "integer"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "valid_count": {
+            "title": "Valid Count",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "index",
+          "name",
+          "valid_count"
+        ],
+        "title": "CorrelationColumn",
+        "type": "object"
+      },
+      "CorrelationRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "columns": {
+            "description": "2-8 numeric columns of the cleaned table; empty = the first 8 numeric.",
+            "items": {
+              "maxLength": 200,
+              "minLength": 1,
+              "type": "string"
+            },
+            "maxItems": 8,
+            "title": "Columns",
+            "type": "array"
+          },
+          "confidence": {
+            "default": 0.95,
+            "description": "Confidence level of the intervals: 0.9, 0.95 or 0.99.",
+            "enum": [
+              0.9,
+              0.95,
+              0.99
+            ],
+            "title": "Confidence",
+            "type": "number"
+          },
+          "options": {
+            "$ref": "#/components/schemas/ParseOptions"
+          },
+          "recipe": {
+            "$ref": "#/components/schemas/Recipe"
+          },
+          "save_experiment": {
+            "default": false,
+            "description": "Opt in to logging this run. Stored as for exploration: hashes, options, column positions and the confidence; never names or rows.",
+            "title": "Save Experiment",
+            "type": "boolean"
+          },
+          "source": {
+            "discriminator": {
+              "mapping": {
+                "sample": "#/components/schemas/SampleSource",
+                "upload": "#/components/schemas/UploadSource"
+              },
+              "propertyName": "kind"
+            },
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/UploadSource"
+              },
+              {
+                "$ref": "#/components/schemas/SampleSource"
+              }
+            ],
+            "title": "Source"
+          }
+        },
+        "required": [
+          "source"
+        ],
+        "title": "CorrelationRequest",
+        "type": "object"
+      },
+      "CorrelationResponse": {
+        "additionalProperties": false,
+        "properties": {
+          "assumptions": {
+            "items": {
+              "$ref": "#/components/schemas/Assumption"
+            },
+            "title": "Assumptions",
+            "type": "array"
+          },
+          "checks": {
+            "items": {
+              "$ref": "#/components/schemas/ValidationCheck"
+            },
+            "title": "Checks",
+            "type": "array"
+          },
+          "columns": {
+            "items": {
+              "$ref": "#/components/schemas/CorrelationColumn"
+            },
+            "title": "Columns",
+            "type": "array"
+          },
+          "confidence": {
+            "title": "Confidence",
+            "type": "number"
+          },
+          "dataset": {
+            "$ref": "#/components/schemas/DatasetIdentity"
+          },
+          "many_tests_note": {
+            "title": "Many Tests Note",
+            "type": "string"
+          },
+          "metadata": {
+            "$ref": "#/components/schemas/RunMetadata"
+          },
+          "method_note": {
+            "title": "Method Note",
+            "type": "string"
+          },
+          "model": {
+            "$ref": "#/components/schemas/ModelInfo"
+          },
+          "n_rows": {
+            "title": "N Rows",
+            "type": "integer"
+          },
+          "options": {
+            "$ref": "#/components/schemas/ParseOptions"
+          },
+          "pairs": {
+            "items": {
+              "$ref": "#/components/schemas/PairResult"
+            },
+            "title": "Pairs",
+            "type": "array"
+          },
+          "recipe_sha256": {
+            "title": "Recipe Sha256",
+            "type": "string"
+          },
+          "recipe_steps": {
+            "title": "Recipe Steps",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "model",
+          "dataset",
+          "options",
+          "recipe_sha256",
+          "recipe_steps",
+          "n_rows",
+          "confidence",
+          "columns",
+          "pairs",
+          "many_tests_note",
+          "assumptions",
+          "checks",
+          "method_note",
+          "metadata"
+        ],
+        "title": "CorrelationResponse",
+        "type": "object"
+      },
+      "CoverageCount": {
+        "additionalProperties": false,
+        "properties": {
+          "coverage": {
+            "description": "hits / replications.",
+            "title": "Coverage",
+            "type": "number"
+          },
+          "hits": {
+            "title": "Hits",
+            "type": "integer"
+          },
+          "mean_estimate": {
+            "description": "Mean of the simulated coefficients.",
+            "title": "Mean Estimate",
+            "type": "number"
+          },
+          "nominal_band_high": {
+            "title": "Nominal Band High",
+            "type": "number"
+          },
+          "nominal_band_low": {
+            "description": "Central 99.9 % range of hits / replications for a method whose coverage is exactly the nominal level.",
+            "title": "Nominal Band Low",
+            "type": "number"
+          },
+          "sd_estimate": {
+            "title": "Sd Estimate",
+            "type": "number"
+          },
+          "target": {
+            "description": "The true value the interval should contain.",
+            "title": "Target",
+            "type": "number"
+          }
+        },
+        "required": [
+          "target",
+          "hits",
+          "coverage",
+          "nominal_band_low",
+          "nominal_band_high",
+          "mean_estimate",
+          "sd_estimate"
+        ],
+        "title": "CoverageCount",
+        "type": "object"
+      },
+      "CoverageRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "confidence": {
+            "default": 0.95,
+            "description": "Confidence level of the intervals: 0.9, 0.95 or 0.99.",
+            "enum": [
+              0.9,
+              0.95,
+              0.99
+            ],
+            "title": "Confidence",
+            "type": "number"
+          },
+          "n": {
+            "default": 20,
+            "description": "Pairs per sample.",
+            "maximum": 1000.0,
+            "minimum": 4.0,
+            "title": "N",
+            "type": "integer"
+          },
+          "replications": {
+            "default": 5000,
+            "description": "Simulated samples.",
+            "maximum": 20000.0,
+            "minimum": 100.0,
+            "title": "Replications",
+            "type": "integer"
+          },
+          "rho": {
+            "default": 0.5,
+            "description": "True correlation rho of the simulated pairs, |rho| \u2264 0.99.",
+            "maximum": 0.99,
+            "minimum": -0.99,
+            "title": "Rho",
+            "type": "number"
+          },
+          "save_experiment": {
+            "default": false,
+            "title": "Save Experiment",
+            "type": "boolean"
+          },
+          "scenario": {
+            "default": "normal",
+            "description": "normal: bivariate normal (the labels' assumption holds); t3: bivariate t with 3 degrees of freedom (heavy tails, the assumption broken on purpose).",
+            "enum": [
+              "normal",
+              "t3"
+            ],
+            "title": "Scenario",
+            "type": "string"
+          },
+          "seed": {
+            "default": 12345,
+            "description": "Seed of PCG64(SeedSequence(seed)); the same seed gives the same samples.",
+            "maximum": 9007199254740991.0,
+            "minimum": 0.0,
+            "title": "Seed",
+            "type": "integer"
+          }
+        },
+        "title": "CoverageRequest",
+        "type": "object"
+      },
+      "CoverageResponse": {
+        "additionalProperties": false,
+        "properties": {
+          "assumptions": {
+            "items": {
+              "$ref": "#/components/schemas/Assumption"
+            },
+            "title": "Assumptions",
+            "type": "array"
+          },
+          "checks": {
+            "items": {
+              "$ref": "#/components/schemas/ValidationCheck"
+            },
+            "title": "Checks",
+            "type": "array"
+          },
+          "confidence": {
+            "title": "Confidence",
+            "type": "number"
+          },
+          "exact_pearson_coverage": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The Fisher interval's exact coverage under bivariate normality (numerical integration of Hotelling's density); None under t3.",
+            "title": "Exact Pearson Coverage"
+          },
+          "metadata": {
+            "$ref": "#/components/schemas/RunMetadata"
+          },
+          "method_note": {
+            "title": "Method Note",
+            "type": "string"
+          },
+          "model": {
+            "$ref": "#/components/schemas/ModelInfo"
+          },
+          "n": {
+            "title": "N",
+            "type": "integer"
+          },
+          "pearson": {
+            "$ref": "#/components/schemas/CoverageCount"
+          },
+          "perfect_spearman": {
+            "description": "Samples with |r_s| = 1: their interval misses.",
+            "title": "Perfect Spearman",
+            "type": "integer"
+          },
+          "replications": {
+            "title": "Replications",
+            "type": "integer"
+          },
+          "rho": {
+            "title": "Rho",
+            "type": "number"
+          },
+          "scenario": {
+            "enum": [
+              "normal",
+              "t3"
+            ],
+            "title": "Scenario",
+            "type": "string"
+          },
+          "seed": {
+            "title": "Seed",
+            "type": "integer"
+          },
+          "spearman": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/CoverageCount"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "None under t3 (no closed-form target)."
+          }
+        },
+        "required": [
+          "model",
+          "rho",
+          "n",
+          "replications",
+          "confidence",
+          "scenario",
+          "seed",
+          "pearson",
+          "exact_pearson_coverage",
+          "spearman",
+          "perfect_spearman",
+          "assumptions",
+          "checks",
+          "method_note",
+          "metadata"
+        ],
+        "title": "CoverageResponse",
+        "type": "object"
+      },
       "DatasetIdentity": {
         "additionalProperties": false,
         "properties": {
@@ -1209,7 +2632,13 @@
               {
                 "enum": [
                   "lab_measurements",
-                  "messy_survey"
+                  "messy_survey",
+                  "unequal_spread",
+                  "random_walk_prices",
+                  "ar1_series",
+                  "monthly_season",
+                  "momentum_prices",
+                  "mean_reverting_prices"
                 ],
                 "type": "string"
               },
@@ -1558,6 +2987,87 @@
           "metadata"
         ],
         "title": "DescriptiveResponse",
+        "type": "object"
+      },
+      "DiagnosticTest": {
+        "additionalProperties": false,
+        "properties": {
+          "df": {
+            "title": "Df",
+            "type": "integer"
+          },
+          "id": {
+            "enum": [
+              "breusch_pagan",
+              "jarque_bera"
+            ],
+            "title": "Id",
+            "type": "string"
+          },
+          "label": {
+            "const": "asymptotic",
+            "default": "asymptotic",
+            "title": "Label",
+            "type": "string"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "note": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Note"
+          },
+          "p_below": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "P Below"
+          },
+          "p_value": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "P Value"
+          },
+          "statistic": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Statistic"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "statistic",
+          "df",
+          "p_value",
+          "note"
+        ],
+        "title": "DiagnosticTest",
         "type": "object"
       },
       "Disc": {
@@ -2158,6 +3668,37 @@
         "title": "DuplicateSummary",
         "type": "object"
       },
+      "DurbinWatson": {
+        "additionalProperties": false,
+        "properties": {
+          "rows_left_out": {
+            "description": "Complete rows without a valid date.",
+            "title": "Rows Left Out",
+            "type": "integer"
+          },
+          "statistic": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Statistic"
+          },
+          "time_column": {
+            "$ref": "#/components/schemas/OlsColumn"
+          }
+        },
+        "required": [
+          "statistic",
+          "time_column",
+          "rows_left_out"
+        ],
+        "title": "DurbinWatson",
+        "type": "object"
+      },
       "EnergyEnvelopeSeries": {
         "additionalProperties": false,
         "description": "Min and max of (E_n - E_0)/E_0 in at most 200 contiguous bins of nodes.",
@@ -2334,6 +3875,107 @@
           "relative"
         ],
         "title": "ErrorMetric",
+        "type": "object"
+      },
+      "Estimate": {
+        "additionalProperties": false,
+        "properties": {
+          "clipped": {
+            "description": "Rounding took |value| past 1 by at most 4\u03b5; set to \u00b11.",
+            "title": "Clipped",
+            "type": "boolean"
+          },
+          "interval_high": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Interval High"
+          },
+          "interval_label": {
+            "const": "approximate",
+            "default": "approximate",
+            "title": "Interval Label",
+            "type": "string"
+          },
+          "interval_low": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "None with fewer than 4 rows.",
+            "title": "Interval Low"
+          },
+          "notes": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Notes",
+            "type": "array"
+          },
+          "p_below": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "P Below"
+          },
+          "p_label": {
+            "enum": [
+              "exact_if_bivariate_normal",
+              "exact_permutation",
+              "approximate"
+            ],
+            "title": "P Label",
+            "type": "string"
+          },
+          "p_value": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Two-sided, for 'no correlation'. None at |value| = 1 or when below 1e-300 (then `p_below` is 1e-300).",
+            "title": "P Value"
+          },
+          "value": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "None with fewer than 3 rows or a constant column.",
+            "title": "Value"
+          }
+        },
+        "required": [
+          "value",
+          "interval_low",
+          "interval_high",
+          "p_value",
+          "p_label",
+          "clipped",
+          "notes"
+        ],
+        "title": "Estimate",
         "type": "object"
       },
       "EventRow": {
@@ -3288,6 +4930,74 @@
         "title": "FitRule",
         "type": "object"
       },
+      "FoldRow": {
+        "additionalProperties": false,
+        "properties": {
+          "chosen": {
+            "description": "Index into `configurations`.",
+            "title": "Chosen",
+            "type": "integer"
+          },
+          "index": {
+            "title": "Index",
+            "type": "integer"
+          },
+          "test_end": {
+            "title": "Test End",
+            "type": "integer"
+          },
+          "test_sharpe": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The joined path over this test window, annualised (out-of-sample).",
+            "title": "Test Sharpe"
+          },
+          "test_start": {
+            "title": "Test Start",
+            "type": "integer"
+          },
+          "train_end": {
+            "description": "One past the last train period.",
+            "title": "Train End",
+            "type": "integer"
+          },
+          "train_sharpe": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Chosen configuration, train periods, annualised (in-sample).",
+            "title": "Train Sharpe"
+          },
+          "train_start": {
+            "description": "First train period (series position).",
+            "title": "Train Start",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "index",
+          "train_start",
+          "train_end",
+          "test_start",
+          "test_end",
+          "chosen",
+          "train_sharpe",
+          "test_sharpe"
+        ],
+        "title": "FoldRow",
+        "type": "object"
+      },
       "ForcePulse": {
         "additionalProperties": false,
         "properties": {
@@ -3325,6 +5035,763 @@
           "peak_force"
         ],
         "title": "ForcePulse",
+        "type": "object"
+      },
+      "ForecastCoverageRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "horizon": {
+            "default": 1,
+            "description": "Steps ahead.",
+            "maximum": 20.0,
+            "minimum": 1.0,
+            "title": "Horizon",
+            "type": "integer"
+          },
+          "level": {
+            "default": 0.95,
+            "description": "Interval level: 0.8 or 0.95.",
+            "enum": [
+              0.8,
+              0.95
+            ],
+            "title": "Level",
+            "type": "number"
+          },
+          "n": {
+            "default": 30,
+            "description": "History length.",
+            "maximum": 1000.0,
+            "minimum": 20.0,
+            "title": "N",
+            "type": "integer"
+          },
+          "replications": {
+            "default": 5000,
+            "description": "Simulated series.",
+            "maximum": 20000.0,
+            "minimum": 100.0,
+            "title": "Replications",
+            "type": "integer"
+          },
+          "save_experiment": {
+            "default": false,
+            "title": "Save Experiment",
+            "type": "boolean"
+          },
+          "scenario": {
+            "default": "random_walk",
+            "description": "random_walk (y_t = y_{t-1} + e_t) or ar1 (phi 0.7, 100 burn-in values); e ~ N(0, 1).",
+            "enum": [
+              "random_walk",
+              "ar1"
+            ],
+            "title": "Scenario",
+            "type": "string"
+          },
+          "seed": {
+            "default": 12345,
+            "description": "Seed of PCG64(seed).",
+            "maximum": 9007199254740991.0,
+            "minimum": 0.0,
+            "title": "Seed",
+            "type": "integer"
+          }
+        },
+        "title": "ForecastCoverageRequest",
+        "type": "object"
+      },
+      "ForecastCoverageResponse": {
+        "additionalProperties": false,
+        "properties": {
+          "assumptions": {
+            "items": {
+              "$ref": "#/components/schemas/Assumption"
+            },
+            "title": "Assumptions",
+            "type": "array"
+          },
+          "checks": {
+            "items": {
+              "$ref": "#/components/schemas/ValidationCheck"
+            },
+            "title": "Checks",
+            "type": "array"
+          },
+          "horizon": {
+            "title": "Horizon",
+            "type": "integer"
+          },
+          "level": {
+            "title": "Level",
+            "type": "number"
+          },
+          "metadata": {
+            "$ref": "#/components/schemas/RunMetadata"
+          },
+          "method_note": {
+            "title": "Method Note",
+            "type": "string"
+          },
+          "model": {
+            "$ref": "#/components/schemas/ModelInfo"
+          },
+          "n": {
+            "title": "N",
+            "type": "integer"
+          },
+          "replications": {
+            "title": "Replications",
+            "type": "integer"
+          },
+          "rows": {
+            "items": {
+              "$ref": "#/components/schemas/ForecastCoverageRow"
+            },
+            "title": "Rows",
+            "type": "array"
+          },
+          "scenario": {
+            "enum": [
+              "random_walk",
+              "ar1"
+            ],
+            "title": "Scenario",
+            "type": "string"
+          },
+          "seed": {
+            "title": "Seed",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "model",
+          "scenario",
+          "n",
+          "horizon",
+          "replications",
+          "level",
+          "seed",
+          "rows",
+          "assumptions",
+          "checks",
+          "method_note",
+          "metadata"
+        ],
+        "title": "ForecastCoverageResponse",
+        "type": "object"
+      },
+      "ForecastCoverageRow": {
+        "additionalProperties": false,
+        "properties": {
+          "band_high": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Band High"
+          },
+          "band_low": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "99.9 % binomial range around ``exact``.",
+            "title": "Band Low"
+          },
+          "coverage": {
+            "title": "Coverage",
+            "type": "number"
+          },
+          "exact": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The exact coverage, or None where only observed.",
+            "title": "Exact"
+          },
+          "hits": {
+            "title": "Hits",
+            "type": "integer"
+          },
+          "label": {
+            "enum": [
+              "exact",
+              "observed"
+            ],
+            "title": "Label",
+            "type": "string"
+          },
+          "row": {
+            "enum": [
+              "naive_known_sigma",
+              "naive",
+              "drift",
+              "ar1_known_parameters",
+              "ar1_fitted"
+            ],
+            "title": "Row",
+            "type": "string"
+          }
+        },
+        "required": [
+          "row",
+          "hits",
+          "coverage",
+          "exact",
+          "band_low",
+          "band_high",
+          "label"
+        ],
+        "title": "ForecastCoverageRow",
+        "type": "object"
+      },
+      "ForecastEvaluation": {
+        "additionalProperties": false,
+        "properties": {
+          "benchmark": {
+            "enum": [
+              "naive",
+              "seasonal_naive"
+            ],
+            "title": "Benchmark",
+            "type": "string"
+          },
+          "initial": {
+            "title": "Initial",
+            "type": "integer"
+          },
+          "origins": {
+            "description": "Training lengths t at each origin.",
+            "items": {
+              "type": "integer"
+            },
+            "title": "Origins",
+            "type": "array"
+          },
+          "scores": {
+            "items": {
+              "$ref": "#/components/schemas/MethodScore"
+            },
+            "title": "Scores",
+            "type": "array"
+          }
+        },
+        "required": [
+          "origins",
+          "initial",
+          "scores",
+          "benchmark"
+        ],
+        "title": "ForecastEvaluation",
+        "type": "object"
+      },
+      "ForecastPlot": {
+        "additionalProperties": false,
+        "description": "Every k-th value of the series (5.2's rule, at most ``cap``) plus the last 2h always.",
+        "properties": {
+          "cap": {
+            "title": "Cap",
+            "type": "integer"
+          },
+          "dates": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Dates"
+          },
+          "k": {
+            "title": "K",
+            "type": "integer"
+          },
+          "positions": {
+            "items": {
+              "type": "integer"
+            },
+            "title": "Positions",
+            "type": "array"
+          },
+          "source_rows": {
+            "items": {
+              "type": "integer"
+            },
+            "title": "Source Rows",
+            "type": "array"
+          },
+          "values": {
+            "items": {
+              "type": "number"
+            },
+            "title": "Values",
+            "type": "array"
+          }
+        },
+        "required": [
+          "k",
+          "cap",
+          "positions",
+          "source_rows",
+          "dates",
+          "values"
+        ],
+        "title": "ForecastPlot",
+        "type": "object"
+      },
+      "ForecastRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "ar_order": {
+            "anyOf": [
+              {
+                "maximum": 24.0,
+                "minimum": 1.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "AR order p; null = chosen by AIC from 1..min(12, floor(T/10)).",
+            "title": "Ar Order"
+          },
+          "column": {
+            "description": "The numeric column forecast.",
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Column",
+            "type": "string"
+          },
+          "horizon": {
+            "anyOf": [
+              {
+                "maximum": 100.0,
+                "minimum": 1.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Steps ahead; null = min(10, ceil(T/2) - 1). Must be below T/2.",
+            "title": "Horizon"
+          },
+          "initial": {
+            "anyOf": [
+              {
+                "maximum": 50000.0,
+                "minimum": 10.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Values in the first training window; null = max(ceil(T/2), m + 1, 3P + 3).",
+            "title": "Initial"
+          },
+          "log": {
+            "default": false,
+            "description": "Forecast ln y and map back with exp (every value must be > 0); the point forecast is then the median.",
+            "title": "Log",
+            "type": "boolean"
+          },
+          "methods": {
+            "anyOf": [
+              {
+                "items": {
+                  "enum": [
+                    "mean",
+                    "naive",
+                    "seasonal_naive",
+                    "drift",
+                    "ar"
+                  ],
+                  "type": "string"
+                },
+                "maxItems": 5,
+                "minItems": 1,
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Any of mean, naive, seasonal_naive (needs a period), drift, ar; no repeats. null = every method that applies.",
+            "title": "Methods"
+          },
+          "options": {
+            "$ref": "#/components/schemas/ParseOptions"
+          },
+          "origins": {
+            "default": 20,
+            "description": "Rolling-origin evaluation: the number of forecast origins (0 = none).",
+            "maximum": 200.0,
+            "minimum": 0.0,
+            "title": "Origins",
+            "type": "integer"
+          },
+          "period": {
+            "anyOf": [
+              {
+                "maximum": 1000.0,
+                "minimum": 2.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Seasonal period (seasonal naive and the MASE scale); at most T/2.",
+            "title": "Period"
+          },
+          "recipe": {
+            "$ref": "#/components/schemas/Recipe"
+          },
+          "save_experiment": {
+            "default": false,
+            "description": "Opt in to logging this run. Stored: hashes, options, column positions and the settings; never names or values.",
+            "title": "Save Experiment",
+            "type": "boolean"
+          },
+          "source": {
+            "discriminator": {
+              "mapping": {
+                "sample": "#/components/schemas/SampleSource",
+                "upload": "#/components/schemas/UploadSource"
+              },
+              "propertyName": "kind"
+            },
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/UploadSource"
+              },
+              {
+                "$ref": "#/components/schemas/SampleSource"
+              }
+            ],
+            "title": "Source"
+          },
+          "time_column": {
+            "anyOf": [
+              {
+                "maxLength": 200,
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "A date column giving the time order; without it the file's order is used.",
+            "title": "Time Column"
+          }
+        },
+        "required": [
+          "source",
+          "column"
+        ],
+        "title": "ForecastRequest",
+        "type": "object"
+      },
+      "ForecastResolved": {
+        "additionalProperties": false,
+        "description": "The settings as used.",
+        "properties": {
+          "benchmark": {
+            "enum": [
+              "naive",
+              "seasonal_naive"
+            ],
+            "title": "Benchmark",
+            "type": "string"
+          },
+          "horizon": {
+            "title": "Horizon",
+            "type": "integer"
+          },
+          "initial": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "None without an evaluation.",
+            "title": "Initial"
+          },
+          "methods": {
+            "items": {
+              "enum": [
+                "mean",
+                "naive",
+                "seasonal_naive",
+                "drift",
+                "ar"
+              ],
+              "type": "string"
+            },
+            "title": "Methods",
+            "type": "array"
+          },
+          "origins_used": {
+            "description": "Distinct origins (repeats removed); 0 = none.",
+            "title": "Origins Used",
+            "type": "integer"
+          },
+          "t": {
+            "description": "Values in the series (T).",
+            "title": "T",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "t",
+          "horizon",
+          "methods",
+          "initial",
+          "origins_used",
+          "benchmark"
+        ],
+        "title": "ForecastResolved",
+        "type": "object"
+      },
+      "ForecastResponse": {
+        "additionalProperties": false,
+        "properties": {
+          "ar": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ArDetails"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "assumptions": {
+            "items": {
+              "$ref": "#/components/schemas/Assumption"
+            },
+            "title": "Assumptions",
+            "type": "array"
+          },
+          "checks": {
+            "items": {
+              "$ref": "#/components/schemas/ValidationCheck"
+            },
+            "title": "Checks",
+            "type": "array"
+          },
+          "column": {
+            "$ref": "#/components/schemas/SeriesColumn"
+          },
+          "dataset": {
+            "$ref": "#/components/schemas/DatasetIdentity"
+          },
+          "evaluation": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ForecastEvaluation"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "forecasts": {
+            "items": {
+              "$ref": "#/components/schemas/MethodForecast"
+            },
+            "title": "Forecasts",
+            "type": "array"
+          },
+          "metadata": {
+            "$ref": "#/components/schemas/RunMetadata"
+          },
+          "method_note": {
+            "title": "Method Note",
+            "type": "string"
+          },
+          "model": {
+            "$ref": "#/components/schemas/ModelInfo"
+          },
+          "n_rows": {
+            "title": "N Rows",
+            "type": "integer"
+          },
+          "notes": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Notes",
+            "type": "array"
+          },
+          "options": {
+            "$ref": "#/components/schemas/ParseOptions"
+          },
+          "plot": {
+            "$ref": "#/components/schemas/ForecastPlot"
+          },
+          "recipe_sha256": {
+            "title": "Recipe Sha256",
+            "type": "string"
+          },
+          "recipe_steps": {
+            "title": "Recipe Steps",
+            "type": "integer"
+          },
+          "resolved": {
+            "$ref": "#/components/schemas/ForecastResolved"
+          },
+          "settings": {
+            "$ref": "#/components/schemas/ForecastSettings"
+          },
+          "time_column": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/SeriesColumn"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "model",
+          "dataset",
+          "options",
+          "recipe_sha256",
+          "recipe_steps",
+          "n_rows",
+          "column",
+          "time_column",
+          "settings",
+          "resolved",
+          "plot",
+          "forecasts",
+          "ar",
+          "evaluation",
+          "notes",
+          "assumptions",
+          "checks",
+          "method_note",
+          "metadata"
+        ],
+        "title": "ForecastResponse",
+        "type": "object"
+      },
+      "ForecastSettings": {
+        "additionalProperties": false,
+        "description": "The settings as sent (nulls stay null).",
+        "properties": {
+          "ar_order": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ar Order"
+          },
+          "horizon": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Horizon"
+          },
+          "initial": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Initial"
+          },
+          "log": {
+            "title": "Log",
+            "type": "boolean"
+          },
+          "methods": {
+            "anyOf": [
+              {
+                "items": {
+                  "enum": [
+                    "mean",
+                    "naive",
+                    "seasonal_naive",
+                    "drift",
+                    "ar"
+                  ],
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Methods"
+          },
+          "origins": {
+            "title": "Origins",
+            "type": "integer"
+          },
+          "period": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Period"
+          }
+        },
+        "required": [
+          "log",
+          "horizon",
+          "period",
+          "methods",
+          "ar_order",
+          "origins",
+          "initial"
+        ],
+        "title": "ForecastSettings",
         "type": "object"
       },
       "ForwardFill": {
@@ -4524,6 +6991,29 @@
         "title": "HistogramBins",
         "type": "object"
       },
+      "HoldoutSplit": {
+        "additionalProperties": false,
+        "properties": {
+          "kind": {
+            "const": "holdout",
+            "title": "Kind",
+            "type": "string"
+          },
+          "train_share": {
+            "default": 0.7,
+            "description": "Share of the periods used to choose the settings; the rest tests them.",
+            "maximum": 0.9,
+            "minimum": 0.5,
+            "title": "Train Share",
+            "type": "number"
+          }
+        },
+        "required": [
+          "kind"
+        ],
+        "title": "HoldoutSplit",
+        "type": "object"
+      },
       "IbConventions": {
         "additionalProperties": false,
         "description": "What the IB (and a TI-84 or Casio GDC) reports.",
@@ -5325,6 +7815,51 @@
         "title": "InterpolatedConventions",
         "type": "object"
       },
+      "Interval": {
+        "additionalProperties": false,
+        "properties": {
+          "level": {
+            "title": "Level",
+            "type": "number"
+          },
+          "lower": {
+            "description": "None where exp or a sum overflowed.",
+            "items": {
+              "anyOf": [
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "title": "Lower",
+            "type": "array"
+          },
+          "upper": {
+            "items": {
+              "anyOf": [
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "title": "Upper",
+            "type": "array"
+          }
+        },
+        "required": [
+          "level",
+          "lower",
+          "upper"
+        ],
+        "title": "Interval",
+        "type": "object"
+      },
       "KindCounts": {
         "additionalProperties": false,
         "description": "How the non-missing cells were classified, before any override.",
@@ -5363,6 +7898,95 @@
           "text"
         ],
         "title": "KindCounts",
+        "type": "object"
+      },
+      "KpssOut": {
+        "additionalProperties": false,
+        "description": "p is interpolated in KPSS's table of asymptotic critical values (0.01 to 0.10).",
+        "properties": {
+          "bandwidth": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Bandwidth"
+          },
+          "critical": {
+            "additionalProperties": {
+              "type": "number"
+            },
+            "title": "Critical",
+            "type": "object"
+          },
+          "label": {
+            "const": "asymptotic",
+            "default": "asymptotic",
+            "title": "Label",
+            "type": "string"
+          },
+          "note": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Note"
+          },
+          "p_bound": {
+            "anyOf": [
+              {
+                "enum": [
+                  "below",
+                  "above"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "below: p < 0.01; above: p > 0.10 (outside KPSS's table).",
+            "title": "P Bound"
+          },
+          "p_value": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "P Value"
+          },
+          "statistic": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Statistic"
+          }
+        },
+        "required": [
+          "statistic",
+          "p_value",
+          "p_bound",
+          "bandwidth",
+          "critical",
+          "note"
+        ],
+        "title": "KpssOut",
         "type": "object"
       },
       "LineMotion": {
@@ -5691,6 +8315,59 @@
         "title": "LineResponse",
         "type": "object"
       },
+      "LjungBox": {
+        "additionalProperties": false,
+        "properties": {
+          "df": {
+            "title": "Df",
+            "type": "integer"
+          },
+          "h": {
+            "title": "H",
+            "type": "integer"
+          },
+          "label": {
+            "const": "asymptotic",
+            "default": "asymptotic",
+            "title": "Label",
+            "type": "string"
+          },
+          "p_below": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "P Below"
+          },
+          "p_value": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "P Value"
+          },
+          "statistic": {
+            "title": "Statistic",
+            "type": "number"
+          }
+        },
+        "required": [
+          "h",
+          "statistic",
+          "df",
+          "p_value"
+        ],
+        "title": "LjungBox",
+        "type": "object"
+      },
       "LoggedRun": {
         "additionalProperties": false,
         "description": "A stored run as the log shows it: the record plus its lab and a one-line headline.",
@@ -5824,6 +8501,74 @@
           "replay_needs_file"
         ],
         "title": "LoggedRun",
+        "type": "object"
+      },
+      "MaCrossoverGrid": {
+        "additionalProperties": false,
+        "properties": {
+          "fast": {
+            "description": "Fast windows to try (2-999).",
+            "items": {
+              "type": "integer"
+            },
+            "maxItems": 20,
+            "minItems": 1,
+            "title": "Fast",
+            "type": "array"
+          },
+          "kind": {
+            "const": "ma_crossover",
+            "title": "Kind",
+            "type": "string"
+          },
+          "slow": {
+            "description": "Slow windows to try (3-1000); only fast < slow pairs.",
+            "items": {
+              "type": "integer"
+            },
+            "maxItems": 20,
+            "minItems": 1,
+            "title": "Slow",
+            "type": "array"
+          }
+        },
+        "required": [
+          "kind",
+          "fast",
+          "slow"
+        ],
+        "title": "MaCrossoverGrid",
+        "type": "object"
+      },
+      "MaCrossoverSpec": {
+        "additionalProperties": false,
+        "properties": {
+          "fast": {
+            "description": "Fast window (values).",
+            "maximum": 999.0,
+            "minimum": 2.0,
+            "title": "Fast",
+            "type": "integer"
+          },
+          "kind": {
+            "const": "ma_crossover",
+            "title": "Kind",
+            "type": "string"
+          },
+          "slow": {
+            "description": "Slow window, above fast.",
+            "maximum": 1000.0,
+            "minimum": 3.0,
+            "title": "Slow",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "kind",
+          "fast",
+          "slow"
+        ],
+        "title": "MaCrossoverSpec",
         "type": "object"
       },
       "MarketDiagram": {
@@ -6395,6 +9140,248 @@
         "title": "MarketSummary",
         "type": "object"
       },
+      "MeanReversionGrid": {
+        "additionalProperties": false,
+        "properties": {
+          "entry": {
+            "description": "Entry levels to try (0.25-5).",
+            "items": {
+              "type": "number"
+            },
+            "maxItems": 20,
+            "minItems": 1,
+            "title": "Entry",
+            "type": "array"
+          },
+          "kind": {
+            "const": "mean_reversion",
+            "title": "Kind",
+            "type": "string"
+          },
+          "window": {
+            "description": "z-score windows to try (5-1000).",
+            "items": {
+              "type": "integer"
+            },
+            "maxItems": 20,
+            "minItems": 1,
+            "title": "Window",
+            "type": "array"
+          }
+        },
+        "required": [
+          "kind",
+          "window",
+          "entry"
+        ],
+        "title": "MeanReversionGrid",
+        "type": "object"
+      },
+      "MeanReversionSpec": {
+        "additionalProperties": false,
+        "properties": {
+          "entry": {
+            "description": "Enter when |z| reaches this.",
+            "maximum": 5.0,
+            "minimum": 0.25,
+            "title": "Entry",
+            "type": "number"
+          },
+          "kind": {
+            "const": "mean_reversion",
+            "title": "Kind",
+            "type": "string"
+          },
+          "window": {
+            "description": "z-score window (values).",
+            "maximum": 1000.0,
+            "minimum": 5.0,
+            "title": "Window",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "kind",
+          "window",
+          "entry"
+        ],
+        "title": "MeanReversionSpec",
+        "type": "object"
+      },
+      "MethodForecast": {
+        "additionalProperties": false,
+        "properties": {
+          "intervals": {
+            "description": "80 % and 95 %.",
+            "items": {
+              "$ref": "#/components/schemas/Interval"
+            },
+            "title": "Intervals",
+            "type": "array"
+          },
+          "label": {
+            "const": "approximate",
+            "default": "approximate",
+            "title": "Label",
+            "type": "string"
+          },
+          "method": {
+            "enum": [
+              "mean",
+              "naive",
+              "seasonal_naive",
+              "drift",
+              "ar"
+            ],
+            "title": "Method",
+            "type": "string"
+          },
+          "point": {
+            "description": "Steps 1..h; the median on the original scale with log.",
+            "items": {
+              "anyOf": [
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "title": "Point",
+            "type": "array"
+          },
+          "point_label": {
+            "enum": [
+              "mean",
+              "median"
+            ],
+            "title": "Point Label",
+            "type": "string"
+          },
+          "sigma": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "One-step sigma_hat, on the log scale with log; None if it overflowed.",
+            "title": "Sigma"
+          }
+        },
+        "required": [
+          "method",
+          "point",
+          "point_label",
+          "intervals",
+          "sigma"
+        ],
+        "title": "MethodForecast",
+        "type": "object"
+      },
+      "MethodScore": {
+        "additionalProperties": false,
+        "properties": {
+          "failed": {
+            "title": "Failed",
+            "type": "integer"
+          },
+          "forecasts": {
+            "title": "Forecasts",
+            "type": "integer"
+          },
+          "mae": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Mae"
+          },
+          "mase": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Mase"
+          },
+          "mase_dropped": {
+            "title": "Mase Dropped",
+            "type": "integer"
+          },
+          "method": {
+            "enum": [
+              "mean",
+              "naive",
+              "seasonal_naive",
+              "drift",
+              "ar"
+            ],
+            "title": "Method",
+            "type": "string"
+          },
+          "rmse": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Rmse"
+          },
+          "step_mae": {
+            "items": {
+              "anyOf": [
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "title": "Step Mae",
+            "type": "array"
+          },
+          "worse_than_benchmark": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "MASE above the benchmark's on the same origins; None if either MASE is missing or either method failed at any origin.",
+            "title": "Worse Than Benchmark"
+          }
+        },
+        "required": [
+          "method",
+          "mae",
+          "rmse",
+          "mase",
+          "step_mae",
+          "forecasts",
+          "failed",
+          "mase_dropped",
+          "worse_than_benchmark"
+        ],
+        "title": "MethodScore",
+        "type": "object"
+      },
       "MethodStudyResult": {
         "additionalProperties": false,
         "properties": {
@@ -6606,6 +9593,55 @@
           "description"
         ],
         "title": "ModelInfo",
+        "type": "object"
+      },
+      "MomentumGrid": {
+        "additionalProperties": false,
+        "properties": {
+          "kind": {
+            "const": "momentum",
+            "title": "Kind",
+            "type": "string"
+          },
+          "lookback": {
+            "description": "Lookbacks to try (1-1000).",
+            "items": {
+              "type": "integer"
+            },
+            "maxItems": 20,
+            "minItems": 1,
+            "title": "Lookback",
+            "type": "array"
+          }
+        },
+        "required": [
+          "kind",
+          "lookback"
+        ],
+        "title": "MomentumGrid",
+        "type": "object"
+      },
+      "MomentumSpec": {
+        "additionalProperties": false,
+        "properties": {
+          "kind": {
+            "const": "momentum",
+            "title": "Kind",
+            "type": "string"
+          },
+          "lookback": {
+            "description": "Compare today's price with L periods ago.",
+            "maximum": 1000.0,
+            "minimum": 1.0,
+            "title": "Lookback",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "kind",
+          "lookback"
+        ],
+        "title": "MomentumSpec",
         "type": "object"
       },
       "MonteCarloRequest": {
@@ -7632,6 +10668,784 @@
           "n_rhs_evaluations"
         ],
         "title": "NumericalResult",
+        "type": "object"
+      },
+      "OlsCoefficient": {
+        "additionalProperties": false,
+        "properties": {
+          "estimate": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "None only if unscaling overflowed.",
+            "title": "Estimate"
+          },
+          "interval_high": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Interval High"
+          },
+          "interval_low": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Interval Low"
+          },
+          "label": {
+            "const": "exact_if_classical_assumptions",
+            "default": "exact_if_classical_assumptions",
+            "title": "Label",
+            "type": "string"
+          },
+          "name": {
+            "description": "The predictor's name, or '(intercept)'.",
+            "title": "Name",
+            "type": "string"
+          },
+          "p_below": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "P Below"
+          },
+          "p_value": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Two-sided, for 'coefficient = 0'.",
+            "title": "P Value"
+          },
+          "robust": {
+            "items": {
+              "$ref": "#/components/schemas/RobustEstimate"
+            },
+            "title": "Robust",
+            "type": "array"
+          },
+          "se": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Se"
+          },
+          "t": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "None at a perfect fit.",
+            "title": "T"
+          }
+        },
+        "required": [
+          "name",
+          "estimate",
+          "se",
+          "t",
+          "p_value",
+          "interval_low",
+          "interval_high",
+          "robust"
+        ],
+        "title": "OlsCoefficient",
+        "type": "object"
+      },
+      "OlsColumn": {
+        "additionalProperties": false,
+        "properties": {
+          "index": {
+            "description": "Position in the cleaned table (0-based).",
+            "title": "Index",
+            "type": "integer"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          }
+        },
+        "required": [
+          "index",
+          "name"
+        ],
+        "title": "OlsColumn",
+        "type": "object"
+      },
+      "OlsCoverageCount": {
+        "additionalProperties": false,
+        "properties": {
+          "coverage": {
+            "title": "Coverage",
+            "type": "number"
+          },
+          "hits": {
+            "title": "Hits",
+            "type": "integer"
+          },
+          "method": {
+            "enum": [
+              "classical",
+              "HC0",
+              "HC1",
+              "HC2",
+              "HC3"
+            ],
+            "title": "Method",
+            "type": "string"
+          }
+        },
+        "required": [
+          "method",
+          "hits",
+          "coverage"
+        ],
+        "title": "OlsCoverageCount",
+        "type": "object"
+      },
+      "OlsCoverageRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "confidence": {
+            "default": 0.95,
+            "description": "Confidence level of the intervals: 0.9, 0.95 or 0.99.",
+            "enum": [
+              0.9,
+              0.95,
+              0.99
+            ],
+            "title": "Confidence",
+            "type": "number"
+          },
+          "n": {
+            "default": 30,
+            "description": "Rows per sample.",
+            "maximum": 1000.0,
+            "minimum": 6.0,
+            "title": "N",
+            "type": "integer"
+          },
+          "replications": {
+            "default": 5000,
+            "description": "Simulated samples.",
+            "maximum": 20000.0,
+            "minimum": 100.0,
+            "title": "Replications",
+            "type": "integer"
+          },
+          "save_experiment": {
+            "default": false,
+            "title": "Save Experiment",
+            "type": "boolean"
+          },
+          "scenario": {
+            "default": "unequal",
+            "description": "equal: errors N(0, 1), the classical interval is exact; unequal: errors N(0, x\u00b2), the spread grows with x (the equal-variance assumption broken on purpose).",
+            "enum": [
+              "equal",
+              "unequal"
+            ],
+            "title": "Scenario",
+            "type": "string"
+          },
+          "seed": {
+            "default": 12345,
+            "description": "Seed of PCG64(SeedSequence(seed)); it also draws the design.",
+            "maximum": 9007199254740991.0,
+            "minimum": 0.0,
+            "title": "Seed",
+            "type": "integer"
+          }
+        },
+        "title": "OlsCoverageRequest",
+        "type": "object"
+      },
+      "OlsCoverageResponse": {
+        "additionalProperties": false,
+        "properties": {
+          "assumptions": {
+            "items": {
+              "$ref": "#/components/schemas/Assumption"
+            },
+            "title": "Assumptions",
+            "type": "array"
+          },
+          "checks": {
+            "items": {
+              "$ref": "#/components/schemas/ValidationCheck"
+            },
+            "title": "Checks",
+            "type": "array"
+          },
+          "confidence": {
+            "title": "Confidence",
+            "type": "number"
+          },
+          "counts": {
+            "items": {
+              "$ref": "#/components/schemas/OlsCoverageCount"
+            },
+            "title": "Counts",
+            "type": "array"
+          },
+          "max_leverage": {
+            "description": "The drawn design's largest leverage.",
+            "title": "Max Leverage",
+            "type": "number"
+          },
+          "metadata": {
+            "$ref": "#/components/schemas/RunMetadata"
+          },
+          "method_note": {
+            "title": "Method Note",
+            "type": "string"
+          },
+          "model": {
+            "$ref": "#/components/schemas/ModelInfo"
+          },
+          "n": {
+            "title": "N",
+            "type": "integer"
+          },
+          "nominal_band_high": {
+            "title": "Nominal Band High",
+            "type": "number"
+          },
+          "nominal_band_low": {
+            "description": "99.9 % binomial range of a perfect method.",
+            "title": "Nominal Band Low",
+            "type": "number"
+          },
+          "replications": {
+            "title": "Replications",
+            "type": "integer"
+          },
+          "scenario": {
+            "enum": [
+              "equal",
+              "unequal"
+            ],
+            "title": "Scenario",
+            "type": "string"
+          },
+          "seed": {
+            "title": "Seed",
+            "type": "integer"
+          },
+          "slope_mean": {
+            "title": "Slope Mean",
+            "type": "number"
+          },
+          "slope_sd": {
+            "title": "Slope Sd",
+            "type": "number"
+          },
+          "true_slope": {
+            "title": "True Slope",
+            "type": "number"
+          },
+          "x_max": {
+            "title": "X Max",
+            "type": "number"
+          },
+          "x_min": {
+            "title": "X Min",
+            "type": "number"
+          }
+        },
+        "required": [
+          "model",
+          "n",
+          "replications",
+          "confidence",
+          "scenario",
+          "seed",
+          "true_slope",
+          "counts",
+          "nominal_band_low",
+          "nominal_band_high",
+          "max_leverage",
+          "x_min",
+          "x_max",
+          "slope_mean",
+          "slope_sd",
+          "assumptions",
+          "checks",
+          "method_note",
+          "metadata"
+        ],
+        "title": "OlsCoverageResponse",
+        "type": "object"
+      },
+      "OlsFitSummary": {
+        "additionalProperties": false,
+        "properties": {
+          "adj_r2": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Adj R2"
+          },
+          "constant_predictor": {
+            "title": "Constant Predictor",
+            "type": "boolean"
+          },
+          "df": {
+            "title": "Df",
+            "type": "integer"
+          },
+          "f": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Only with an intercept and at least one predictor.",
+            "title": "F"
+          },
+          "f_df1": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "F Df1"
+          },
+          "f_df2": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "F Df2"
+          },
+          "f_p": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "F P"
+          },
+          "f_p_below": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "F P Below"
+          },
+          "kappa": {
+            "description": "Condition number of the column-scaled design.",
+            "title": "Kappa",
+            "type": "number"
+          },
+          "leverage_ones": {
+            "title": "Leverage Ones",
+            "type": "integer"
+          },
+          "n_dropped": {
+            "title": "N Dropped",
+            "type": "integer"
+          },
+          "n_used": {
+            "description": "Complete rows (response and every predictor valid).",
+            "title": "N Used",
+            "type": "integer"
+          },
+          "p": {
+            "description": "Coefficients, the intercept included.",
+            "title": "P",
+            "type": "integer"
+          },
+          "perfect": {
+            "title": "Perfect",
+            "type": "boolean"
+          },
+          "r2": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "R2"
+          },
+          "r2_kind": {
+            "enum": [
+              "centred",
+              "uncentred"
+            ],
+            "title": "R2 Kind",
+            "type": "string"
+          },
+          "s": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Residual standard deviation, \u221a(RSS/(n - p)).",
+            "title": "S"
+          }
+        },
+        "required": [
+          "n_used",
+          "n_dropped",
+          "p",
+          "df",
+          "r2",
+          "r2_kind",
+          "adj_r2",
+          "f",
+          "f_df1",
+          "f_df2",
+          "f_p",
+          "s",
+          "kappa",
+          "perfect",
+          "leverage_ones",
+          "constant_predictor"
+        ],
+        "title": "OlsFitSummary",
+        "type": "object"
+      },
+      "OlsRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "confidence": {
+            "default": 0.95,
+            "description": "Confidence level of the intervals: 0.9, 0.95 or 0.99.",
+            "enum": [
+              0.9,
+              0.95,
+              0.99
+            ],
+            "title": "Confidence",
+            "type": "number"
+          },
+          "intercept": {
+            "default": true,
+            "description": "Fit a constant term.",
+            "title": "Intercept",
+            "type": "boolean"
+          },
+          "options": {
+            "$ref": "#/components/schemas/ParseOptions"
+          },
+          "predictors": {
+            "description": "1-10 distinct numeric columns (the x's), not the response.",
+            "items": {
+              "maxLength": 200,
+              "minLength": 1,
+              "type": "string"
+            },
+            "maxItems": 10,
+            "minItems": 1,
+            "title": "Predictors",
+            "type": "array"
+          },
+          "recipe": {
+            "$ref": "#/components/schemas/Recipe"
+          },
+          "response": {
+            "description": "The numeric column to explain (y).",
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Response",
+            "type": "string"
+          },
+          "robust": {
+            "description": "Heteroscedasticity-consistent standard errors to show beside the classical ones (distinct; stored in HC0-HC3 order; empty = classical only).",
+            "items": {
+              "enum": [
+                "HC0",
+                "HC1",
+                "HC2",
+                "HC3"
+              ],
+              "type": "string"
+            },
+            "maxItems": 4,
+            "title": "Robust",
+            "type": "array"
+          },
+          "save_experiment": {
+            "default": false,
+            "description": "Opt in to logging this run. Stored: hashes, options, column positions, the intercept, level and HC choice; never names or rows.",
+            "title": "Save Experiment",
+            "type": "boolean"
+          },
+          "source": {
+            "discriminator": {
+              "mapping": {
+                "sample": "#/components/schemas/SampleSource",
+                "upload": "#/components/schemas/UploadSource"
+              },
+              "propertyName": "kind"
+            },
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/UploadSource"
+              },
+              {
+                "$ref": "#/components/schemas/SampleSource"
+              }
+            ],
+            "title": "Source"
+          },
+          "time_column": {
+            "anyOf": [
+              {
+                "maxLength": 200,
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "A date column putting the rows in time order, for Durbin-Watson only.",
+            "title": "Time Column"
+          }
+        },
+        "required": [
+          "source",
+          "response",
+          "predictors"
+        ],
+        "title": "OlsRequest",
+        "type": "object"
+      },
+      "OlsResponse": {
+        "additionalProperties": false,
+        "properties": {
+          "assumptions": {
+            "items": {
+              "$ref": "#/components/schemas/Assumption"
+            },
+            "title": "Assumptions",
+            "type": "array"
+          },
+          "checks": {
+            "items": {
+              "$ref": "#/components/schemas/ValidationCheck"
+            },
+            "title": "Checks",
+            "type": "array"
+          },
+          "coefficients": {
+            "items": {
+              "$ref": "#/components/schemas/OlsCoefficient"
+            },
+            "title": "Coefficients",
+            "type": "array"
+          },
+          "confidence": {
+            "title": "Confidence",
+            "type": "number"
+          },
+          "cooks": {
+            "items": {
+              "$ref": "#/components/schemas/CookRow"
+            },
+            "title": "Cooks",
+            "type": "array"
+          },
+          "dataset": {
+            "$ref": "#/components/schemas/DatasetIdentity"
+          },
+          "durbin_watson": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/DurbinWatson"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "fit": {
+            "$ref": "#/components/schemas/OlsFitSummary"
+          },
+          "high_leverage": {
+            "description": "Rows with leverage above 2p/n (a rule of thumb).",
+            "title": "High Leverage",
+            "type": "integer"
+          },
+          "intercept": {
+            "title": "Intercept",
+            "type": "boolean"
+          },
+          "metadata": {
+            "$ref": "#/components/schemas/RunMetadata"
+          },
+          "method_note": {
+            "title": "Method Note",
+            "type": "string"
+          },
+          "model": {
+            "$ref": "#/components/schemas/ModelInfo"
+          },
+          "n_rows": {
+            "title": "N Rows",
+            "type": "integer"
+          },
+          "notes": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Notes",
+            "type": "array"
+          },
+          "options": {
+            "$ref": "#/components/schemas/ParseOptions"
+          },
+          "predictors": {
+            "items": {
+              "$ref": "#/components/schemas/OlsColumn"
+            },
+            "title": "Predictors",
+            "type": "array"
+          },
+          "qq": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/QQPlot"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "recipe_sha256": {
+            "title": "Recipe Sha256",
+            "type": "string"
+          },
+          "recipe_steps": {
+            "title": "Recipe Steps",
+            "type": "integer"
+          },
+          "residual_plot": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ResidualPlot"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "None at a perfect fit."
+          },
+          "response": {
+            "$ref": "#/components/schemas/OlsColumn"
+          },
+          "robust": {
+            "items": {
+              "enum": [
+                "HC0",
+                "HC1",
+                "HC2",
+                "HC3"
+              ],
+              "type": "string"
+            },
+            "title": "Robust",
+            "type": "array"
+          },
+          "tests": {
+            "items": {
+              "$ref": "#/components/schemas/DiagnosticTest"
+            },
+            "title": "Tests",
+            "type": "array"
+          }
+        },
+        "required": [
+          "model",
+          "dataset",
+          "options",
+          "recipe_sha256",
+          "recipe_steps",
+          "n_rows",
+          "response",
+          "predictors",
+          "intercept",
+          "confidence",
+          "robust",
+          "coefficients",
+          "fit",
+          "residual_plot",
+          "qq",
+          "cooks",
+          "high_leverage",
+          "tests",
+          "durbin_watson",
+          "notes",
+          "assumptions",
+          "checks",
+          "method_note",
+          "metadata"
+        ],
+        "title": "OlsResponse",
         "type": "object"
       },
       "OrbitCurves": {
@@ -9471,6 +13285,40 @@
         "title": "PairCount",
         "type": "object"
       },
+      "PairResult": {
+        "additionalProperties": false,
+        "properties": {
+          "a": {
+            "description": "Position in `columns`.",
+            "title": "A",
+            "type": "integer"
+          },
+          "b": {
+            "title": "B",
+            "type": "integer"
+          },
+          "n": {
+            "description": "Rows where both values are valid (pairwise complete).",
+            "title": "N",
+            "type": "integer"
+          },
+          "pearson": {
+            "$ref": "#/components/schemas/Estimate"
+          },
+          "spearman": {
+            "$ref": "#/components/schemas/Estimate"
+          }
+        },
+        "required": [
+          "a",
+          "b",
+          "n",
+          "pearson",
+          "spearman"
+        ],
+        "title": "PairResult",
+        "type": "object"
+      },
       "ParseOptions": {
         "additionalProperties": false,
         "properties": {
@@ -10266,6 +14114,37 @@
           "drag_work"
         ],
         "title": "ProjectileSeries",
+        "type": "object"
+      },
+      "QQPlot": {
+        "additionalProperties": false,
+        "properties": {
+          "left_out": {
+            "description": "Rows with leverage 1 (no standardised residual).",
+            "title": "Left Out",
+            "type": "integer"
+          },
+          "standardised": {
+            "items": {
+              "type": "number"
+            },
+            "title": "Standardised",
+            "type": "array"
+          },
+          "theoretical": {
+            "items": {
+              "type": "number"
+            },
+            "title": "Theoretical",
+            "type": "array"
+          }
+        },
+        "required": [
+          "theoretical",
+          "standardised",
+          "left_out"
+        ],
+        "title": "QQPlot",
         "type": "object"
       },
       "QuadraticAngleSweepRequest": {
@@ -11107,6 +14986,36 @@
                 "$ref": "#/components/schemas/ExploreResponse"
               },
               {
+                "$ref": "#/components/schemas/CorrelationResponse"
+              },
+              {
+                "$ref": "#/components/schemas/CoverageResponse"
+              },
+              {
+                "$ref": "#/components/schemas/OlsResponse"
+              },
+              {
+                "$ref": "#/components/schemas/OlsCoverageResponse"
+              },
+              {
+                "$ref": "#/components/schemas/SeriesResponse"
+              },
+              {
+                "$ref": "#/components/schemas/ForecastResponse"
+              },
+              {
+                "$ref": "#/components/schemas/ForecastCoverageResponse"
+              },
+              {
+                "$ref": "#/components/schemas/BacktestResponse"
+              },
+              {
+                "$ref": "#/components/schemas/WalkForwardResponse"
+              },
+              {
+                "$ref": "#/components/schemas/SharpeCoverageResponse"
+              },
+              {
                 "$ref": "#/components/schemas/QuadraticDragResponse"
               },
               {
@@ -11380,6 +15289,73 @@
           "metadata"
         ],
         "title": "ReplayResponse",
+        "type": "object"
+      },
+      "ResidualPlot": {
+        "additionalProperties": false,
+        "properties": {
+          "cap": {
+            "title": "Cap",
+            "type": "integer"
+          },
+          "fitted": {
+            "items": {
+              "type": "number"
+            },
+            "title": "Fitted",
+            "type": "array"
+          },
+          "k": {
+            "title": "K",
+            "type": "integer"
+          },
+          "residuals": {
+            "items": {
+              "type": "number"
+            },
+            "title": "Residuals",
+            "type": "array"
+          },
+          "source_rows": {
+            "items": {
+              "type": "integer"
+            },
+            "title": "Source Rows",
+            "type": "array"
+          },
+          "x": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "number"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The single predictor's values, else None.",
+            "title": "X"
+          },
+          "y": {
+            "items": {
+              "type": "number"
+            },
+            "title": "Y",
+            "type": "array"
+          }
+        },
+        "required": [
+          "k",
+          "cap",
+          "source_rows",
+          "fitted",
+          "residuals",
+          "x",
+          "y"
+        ],
+        "title": "ResidualPlot",
         "type": "object"
       },
       "ResonanceSweepParameters": {
@@ -11678,6 +15654,135 @@
         "title": "ResonanceSweepResponse",
         "type": "object"
       },
+      "RobustEstimate": {
+        "additionalProperties": false,
+        "properties": {
+          "interval_high": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Interval High"
+          },
+          "interval_low": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Interval Low"
+          },
+          "label": {
+            "const": "asymptotic",
+            "default": "asymptotic",
+            "title": "Label",
+            "type": "string"
+          },
+          "p_below": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "P Below"
+          },
+          "p_value": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "P Value"
+          },
+          "se": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "None for HC2 and HC3 when a row has leverage 1.",
+            "title": "Se"
+          },
+          "t": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "T"
+          },
+          "type": {
+            "enum": [
+              "HC0",
+              "HC1",
+              "HC2",
+              "HC3"
+            ],
+            "title": "Type",
+            "type": "string"
+          }
+        },
+        "required": [
+          "type",
+          "se",
+          "t",
+          "p_value",
+          "interval_low",
+          "interval_high"
+        ],
+        "title": "RobustEstimate",
+        "type": "object"
+      },
+      "Ruin": {
+        "additionalProperties": false,
+        "properties": {
+          "date": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Date"
+          },
+          "period": {
+            "title": "Period",
+            "type": "integer"
+          },
+          "source_row": {
+            "title": "Source Row",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "period",
+          "source_row",
+          "date"
+        ],
+        "title": "Ruin",
+        "type": "object"
+      },
       "RunExport": {
         "additionalProperties": false,
         "description": "A stored run as a versioned, downloadable JSON file (roadmap 1.6, decision D5). The\nversion lets a future import or report check what it reads. No series: the log stores\ninputs, not curves (ARCHITECTURE decision 5).",
@@ -11836,7 +15941,13 @@
           "id": {
             "enum": [
               "lab_measurements",
-              "messy_survey"
+              "messy_survey",
+              "unequal_spread",
+              "random_walk_prices",
+              "ar1_series",
+              "monthly_season",
+              "momentum_prices",
+              "mean_reverting_prices"
             ],
             "title": "Id",
             "type": "string"
@@ -11865,7 +15976,13 @@
           "sample_id": {
             "enum": [
               "lab_measurements",
-              "messy_survey"
+              "messy_survey",
+              "unequal_spread",
+              "random_walk_prices",
+              "ar1_series",
+              "monthly_season",
+              "momentum_prices",
+              "mean_reverting_prices"
             ],
             "title": "Sample Id",
             "type": "string"
@@ -12758,6 +16875,26 @@
         "title": "SeriesBands",
         "type": "object"
       },
+      "SeriesColumn": {
+        "additionalProperties": false,
+        "properties": {
+          "index": {
+            "description": "Position in the cleaned table.",
+            "title": "Index",
+            "type": "integer"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          }
+        },
+        "required": [
+          "index",
+          "name"
+        ],
+        "title": "SeriesColumn",
+        "type": "object"
+      },
       "SeriesMetrics": {
         "additionalProperties": false,
         "properties": {
@@ -12816,6 +16953,601 @@
         "title": "SeriesMetrics",
         "type": "object"
       },
+      "SeriesPlot": {
+        "additionalProperties": false,
+        "description": "Every k-th point of the analysed series (5.2's rule, at most ``cap``), shared by all\nplotted lines; ``positions`` index the analysed series (after the transform), ``source_rows``\nare the file's data rows of the same time points. A difference or return starts at the\nsecond time point, so the first level is not plotted.",
+        "properties": {
+          "cap": {
+            "title": "Cap",
+            "type": "integer"
+          },
+          "dates": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Dates"
+          },
+          "k": {
+            "title": "K",
+            "type": "integer"
+          },
+          "positions": {
+            "items": {
+              "type": "integer"
+            },
+            "title": "Positions",
+            "type": "array"
+          },
+          "remainder": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "number"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Remainder"
+          },
+          "rolling_sd": {
+            "description": "None for the first w - 1 positions.",
+            "items": {
+              "anyOf": [
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "title": "Rolling Sd",
+            "type": "array"
+          },
+          "seasonal": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "number"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Seasonal"
+          },
+          "source_rows": {
+            "items": {
+              "type": "integer"
+            },
+            "title": "Source Rows",
+            "type": "array"
+          },
+          "transformed": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "number"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "None when the transform is none.",
+            "title": "Transformed"
+          },
+          "trend": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "number"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Trend"
+          },
+          "values": {
+            "description": "The column's value at each plotted time point.",
+            "items": {
+              "type": "number"
+            },
+            "title": "Values",
+            "type": "array"
+          }
+        },
+        "required": [
+          "k",
+          "cap",
+          "positions",
+          "source_rows",
+          "dates",
+          "values",
+          "transformed",
+          "rolling_sd",
+          "trend",
+          "seasonal",
+          "remainder"
+        ],
+        "title": "SeriesPlot",
+        "type": "object"
+      },
+      "SeriesRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "annualise": {
+            "anyOf": [
+              {
+                "enum": [
+                  4,
+                  12,
+                  52,
+                  252
+                ],
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Periods per year for annualising the rolling SD of returns (multiplied by \u221aa); only with a return transform.",
+            "title": "Annualise"
+          },
+          "column": {
+            "description": "The numeric column read as a series.",
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Column",
+            "type": "string"
+          },
+          "deterministic": {
+            "default": "c",
+            "description": "ADF and KPSS both with a constant (c) or a constant and a trend (ct).",
+            "enum": [
+              "c",
+              "ct"
+            ],
+            "title": "Deterministic",
+            "type": "string"
+          },
+          "lags": {
+            "anyOf": [
+              {
+                "maximum": 200.0,
+                "minimum": 1.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "ACF and PACF lags; null = min(floor(10 log10 n), floor(n/2) - 1).",
+            "title": "Lags"
+          },
+          "options": {
+            "$ref": "#/components/schemas/ParseOptions"
+          },
+          "period": {
+            "anyOf": [
+              {
+                "maximum": 1000.0,
+                "minimum": 2.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Seasonal period for STL (e.g. 12 for monthly data with a yearly cycle); null = no decomposition.",
+            "title": "Period"
+          },
+          "recipe": {
+            "$ref": "#/components/schemas/Recipe"
+          },
+          "save_experiment": {
+            "default": false,
+            "description": "Opt in to logging this run. Stored: hashes, options, column positions and the settings; never names or values.",
+            "title": "Save Experiment",
+            "type": "boolean"
+          },
+          "source": {
+            "discriminator": {
+              "mapping": {
+                "sample": "#/components/schemas/SampleSource",
+                "upload": "#/components/schemas/UploadSource"
+              },
+              "propertyName": "kind"
+            },
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/UploadSource"
+              },
+              {
+                "$ref": "#/components/schemas/SampleSource"
+              }
+            ],
+            "title": "Source"
+          },
+          "stl_robust": {
+            "default": false,
+            "description": "STL with robust (outlier) weights.",
+            "title": "Stl Robust",
+            "type": "boolean"
+          },
+          "time_column": {
+            "anyOf": [
+              {
+                "maxLength": 200,
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "A date column giving the time order; without it the file's order is used.",
+            "title": "Time Column"
+          },
+          "transform": {
+            "default": "none",
+            "description": "none, log, difference, simple_return ((x_t - x_{t-1})/x_{t-1}) or log_return (ln(x_t/x_{t-1})); log and returns need every value > 0.",
+            "enum": [
+              "none",
+              "log",
+              "difference",
+              "simple_return",
+              "log_return"
+            ],
+            "title": "Transform",
+            "type": "string"
+          },
+          "window": {
+            "anyOf": [
+              {
+                "maximum": 1000.0,
+                "minimum": 2.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Rolling-SD window (trailing); null = min(20, n).",
+            "title": "Window"
+          }
+        },
+        "required": [
+          "source",
+          "column"
+        ],
+        "title": "SeriesRequest",
+        "type": "object"
+      },
+      "SeriesResponse": {
+        "additionalProperties": false,
+        "properties": {
+          "assumptions": {
+            "items": {
+              "$ref": "#/components/schemas/Assumption"
+            },
+            "title": "Assumptions",
+            "type": "array"
+          },
+          "autocorrelation": {
+            "$ref": "#/components/schemas/Autocorrelation"
+          },
+          "checks": {
+            "items": {
+              "$ref": "#/components/schemas/ValidationCheck"
+            },
+            "title": "Checks",
+            "type": "array"
+          },
+          "column": {
+            "$ref": "#/components/schemas/SeriesColumn"
+          },
+          "dataset": {
+            "$ref": "#/components/schemas/DatasetIdentity"
+          },
+          "decomposed": {
+            "title": "Decomposed",
+            "type": "boolean"
+          },
+          "ljung_box": {
+            "$ref": "#/components/schemas/LjungBox"
+          },
+          "metadata": {
+            "$ref": "#/components/schemas/RunMetadata"
+          },
+          "method_note": {
+            "title": "Method Note",
+            "type": "string"
+          },
+          "model": {
+            "$ref": "#/components/schemas/ModelInfo"
+          },
+          "n_rows": {
+            "title": "N Rows",
+            "type": "integer"
+          },
+          "notes": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Notes",
+            "type": "array"
+          },
+          "options": {
+            "$ref": "#/components/schemas/ParseOptions"
+          },
+          "pandas_version": {
+            "title": "Pandas Version",
+            "type": "string"
+          },
+          "plot": {
+            "$ref": "#/components/schemas/SeriesPlot"
+          },
+          "recipe_sha256": {
+            "title": "Recipe Sha256",
+            "type": "string"
+          },
+          "recipe_steps": {
+            "title": "Recipe Steps",
+            "type": "integer"
+          },
+          "settings": {
+            "$ref": "#/components/schemas/SeriesSettings"
+          },
+          "stationarity": {
+            "$ref": "#/components/schemas/Stationarity"
+          },
+          "statsmodels_version": {
+            "title": "Statsmodels Version",
+            "type": "string"
+          },
+          "summary": {
+            "$ref": "#/components/schemas/SeriesSummary"
+          },
+          "time_column": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/SeriesColumn"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "transform": {
+            "enum": [
+              "none",
+              "log",
+              "difference",
+              "simple_return",
+              "log_return"
+            ],
+            "title": "Transform",
+            "type": "string"
+          }
+        },
+        "required": [
+          "model",
+          "dataset",
+          "options",
+          "recipe_sha256",
+          "recipe_steps",
+          "n_rows",
+          "column",
+          "time_column",
+          "transform",
+          "settings",
+          "summary",
+          "plot",
+          "autocorrelation",
+          "ljung_box",
+          "stationarity",
+          "decomposed",
+          "statsmodels_version",
+          "pandas_version",
+          "notes",
+          "assumptions",
+          "checks",
+          "method_note",
+          "metadata"
+        ],
+        "title": "SeriesResponse",
+        "type": "object"
+      },
+      "SeriesSettings": {
+        "additionalProperties": false,
+        "description": "The settings as sent (nulls stay null): what a saved run stores beside the columns.",
+        "properties": {
+          "annualise": {
+            "anyOf": [
+              {
+                "enum": [
+                  4,
+                  12,
+                  52,
+                  252
+                ],
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Annualise"
+          },
+          "deterministic": {
+            "enum": [
+              "c",
+              "ct"
+            ],
+            "title": "Deterministic",
+            "type": "string"
+          },
+          "lags": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Lags"
+          },
+          "period": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Period"
+          },
+          "stl_robust": {
+            "title": "Stl Robust",
+            "type": "boolean"
+          },
+          "window": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Window"
+          }
+        },
+        "required": [
+          "window",
+          "annualise",
+          "lags",
+          "period",
+          "stl_robust",
+          "deterministic"
+        ],
+        "title": "SeriesSettings",
+        "type": "object"
+      },
+      "SeriesSummary": {
+        "additionalProperties": false,
+        "properties": {
+          "annualise": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Annualise"
+          },
+          "lags": {
+            "title": "Lags",
+            "type": "integer"
+          },
+          "low_pass_window": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Low Pass Window"
+          },
+          "mean": {
+            "title": "Mean",
+            "type": "number"
+          },
+          "n": {
+            "description": "Values analysed (after the transform).",
+            "title": "N",
+            "type": "integer"
+          },
+          "n_levels": {
+            "description": "Values of the column in the series.",
+            "title": "N Levels",
+            "type": "integer"
+          },
+          "period": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Period"
+          },
+          "sd": {
+            "title": "Sd",
+            "type": "number"
+          },
+          "stl_robust": {
+            "title": "Stl Robust",
+            "type": "boolean"
+          },
+          "trend_window": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Trend Window"
+          },
+          "window": {
+            "title": "Window",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "n_levels",
+          "n",
+          "mean",
+          "sd",
+          "window",
+          "annualise",
+          "lags",
+          "period",
+          "stl_robust",
+          "trend_window",
+          "low_pass_window"
+        ],
+        "title": "SeriesSummary",
+        "type": "object"
+      },
       "SetType": {
         "additionalProperties": false,
         "properties": {
@@ -12846,6 +17578,393 @@
           "type"
         ],
         "title": "SetType",
+        "type": "object"
+      },
+      "SharpeCoverageRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "bootstrap": {
+            "default": false,
+            "description": "Also run the stationary bootstrap row.",
+            "title": "Bootstrap",
+            "type": "boolean"
+          },
+          "bootstrap_reps": {
+            "default": 200,
+            "maximum": 1000.0,
+            "minimum": 100.0,
+            "title": "Bootstrap Reps",
+            "type": "integer"
+          },
+          "n": {
+            "default": 250,
+            "description": "Returns per series.",
+            "maximum": 2000.0,
+            "minimum": 50.0,
+            "title": "N",
+            "type": "integer"
+          },
+          "replications": {
+            "default": 1000,
+            "maximum": 5000.0,
+            "minimum": 100.0,
+            "title": "Replications",
+            "type": "integer"
+          },
+          "save_experiment": {
+            "default": false,
+            "title": "Save Experiment",
+            "type": "boolean"
+          },
+          "scenario": {
+            "default": "iid_normal",
+            "description": "iid_normal; iid_t5 (Student-t, 5 df, scaled to SD 1); ar1 (phi 0.3, stationary start, SD 1).",
+            "enum": [
+              "iid_normal",
+              "iid_t5",
+              "ar1"
+            ],
+            "title": "Scenario",
+            "type": "string"
+          },
+          "seed": {
+            "default": 12345,
+            "maximum": 9007199254740991.0,
+            "minimum": 0.0,
+            "title": "Seed",
+            "type": "integer"
+          },
+          "sharpe": {
+            "default": 0.1,
+            "description": "The true per-period Sharpe ratio (mean / SD).",
+            "maximum": 0.5,
+            "minimum": -0.2,
+            "title": "Sharpe",
+            "type": "number"
+          }
+        },
+        "title": "SharpeCoverageRequest",
+        "type": "object"
+      },
+      "SharpeCoverageResponse": {
+        "additionalProperties": false,
+        "properties": {
+          "assumptions": {
+            "items": {
+              "$ref": "#/components/schemas/Assumption"
+            },
+            "title": "Assumptions",
+            "type": "array"
+          },
+          "block": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Block"
+          },
+          "bootstrap": {
+            "title": "Bootstrap",
+            "type": "boolean"
+          },
+          "bootstrap_reps": {
+            "description": "As sent (used only when bootstrap is true).",
+            "title": "Bootstrap Reps",
+            "type": "integer"
+          },
+          "checks": {
+            "items": {
+              "$ref": "#/components/schemas/ValidationCheck"
+            },
+            "title": "Checks",
+            "type": "array"
+          },
+          "metadata": {
+            "$ref": "#/components/schemas/RunMetadata"
+          },
+          "method_note": {
+            "title": "Method Note",
+            "type": "string"
+          },
+          "model": {
+            "$ref": "#/components/schemas/ModelInfo"
+          },
+          "n": {
+            "title": "N",
+            "type": "integer"
+          },
+          "replications": {
+            "title": "Replications",
+            "type": "integer"
+          },
+          "rows": {
+            "items": {
+              "$ref": "#/components/schemas/SharpeCoverageRow"
+            },
+            "title": "Rows",
+            "type": "array"
+          },
+          "scenario": {
+            "enum": [
+              "iid_normal",
+              "iid_t5",
+              "ar1"
+            ],
+            "title": "Scenario",
+            "type": "string"
+          },
+          "seed": {
+            "title": "Seed",
+            "type": "integer"
+          },
+          "sharpe": {
+            "title": "Sharpe",
+            "type": "number"
+          }
+        },
+        "required": [
+          "model",
+          "scenario",
+          "sharpe",
+          "n",
+          "replications",
+          "bootstrap",
+          "bootstrap_reps",
+          "block",
+          "seed",
+          "rows",
+          "assumptions",
+          "checks",
+          "method_note",
+          "metadata"
+        ],
+        "title": "SharpeCoverageResponse",
+        "type": "object"
+      },
+      "SharpeCoverageRow": {
+        "additionalProperties": false,
+        "properties": {
+          "band_high": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Band High"
+          },
+          "band_low": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "99.9 % binomial range around 95 % (only where the limit is 95 %).",
+            "title": "Band Low"
+          },
+          "coverage": {
+            "description": "Observed share of 95 % intervals containing the truth.",
+            "title": "Coverage",
+            "type": "number"
+          },
+          "hits": {
+            "title": "Hits",
+            "type": "integer"
+          },
+          "label": {
+            "enum": [
+              "asymptotic",
+              "approximate"
+            ],
+            "title": "Label",
+            "type": "string"
+          },
+          "limit": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The large-n coverage by the delta method, where derived (null: bootstrap).",
+            "title": "Limit"
+          },
+          "limit_is_nominal": {
+            "description": "Whether the large-n coverage limit is 95 % in this scenario.",
+            "title": "Limit Is Nominal",
+            "type": "boolean"
+          },
+          "limit_note": {
+            "title": "Limit Note",
+            "type": "string"
+          },
+          "row": {
+            "enum": [
+              "lo",
+              "mertens",
+              "bootstrap"
+            ],
+            "title": "Row",
+            "type": "string"
+          }
+        },
+        "required": [
+          "row",
+          "hits",
+          "coverage",
+          "limit_is_nominal",
+          "limit",
+          "limit_note",
+          "label",
+          "band_low",
+          "band_high"
+        ],
+        "title": "SharpeCoverageRow",
+        "type": "object"
+      },
+      "SharpeUncertainty": {
+        "additionalProperties": false,
+        "properties": {
+          "bootstrap": {
+            "$ref": "#/components/schemas/BootstrapIntervals"
+          },
+          "kurtosis": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Raw (3 for a normal distribution).",
+            "title": "Kurtosis"
+          },
+          "lo_interval": {
+            "anyOf": [
+              {
+                "maxItems": 2,
+                "minItems": 2,
+                "prefixItems": [
+                  {
+                    "type": "number"
+                  },
+                  {
+                    "type": "number"
+                  }
+                ],
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Lo Interval"
+          },
+          "lo_se": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Lo (2002), annualised; asymptotic, i.i.d.",
+            "title": "Lo Se"
+          },
+          "mean_return": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Mean period return times periods per year (simple, not compounded).",
+            "title": "Mean Return"
+          },
+          "mertens_interval": {
+            "anyOf": [
+              {
+                "maxItems": 2,
+                "minItems": 2,
+                "prefixItems": [
+                  {
+                    "type": "number"
+                  },
+                  {
+                    "type": "number"
+                  }
+                ],
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Mertens Interval"
+          },
+          "mertens_se": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Mertens (2002), annualised; asymptotic, i.i.d.",
+            "title": "Mertens Se"
+          },
+          "sharpe": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Out-of-sample Sharpe ratio, annualised.",
+            "title": "Sharpe"
+          },
+          "skew": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Skew"
+          }
+        },
+        "required": [
+          "sharpe",
+          "mean_return",
+          "skew",
+          "kurtosis",
+          "lo_se",
+          "lo_interval",
+          "mertens_se",
+          "mertens_interval",
+          "bootstrap"
+        ],
+        "title": "SharpeUncertainty",
         "type": "object"
       },
       "ShmCurves": {
@@ -13360,6 +18479,38 @@
         "title": "Sort",
         "type": "object"
       },
+      "SpanEnd": {
+        "additionalProperties": false,
+        "properties": {
+          "date": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Date"
+          },
+          "period": {
+            "description": "Position in the series (0 = the first price).",
+            "title": "Period",
+            "type": "integer"
+          },
+          "source_row": {
+            "title": "Source Row",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "period",
+          "source_row",
+          "date"
+        ],
+        "title": "SpanEnd",
+        "type": "object"
+      },
       "SpeciesOut": {
         "additionalProperties": false,
         "properties": {
@@ -13511,6 +18662,82 @@
           }
         },
         "title": "SpringSHM",
+        "type": "object"
+      },
+      "Stationarity": {
+        "additionalProperties": false,
+        "properties": {
+          "adf": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/AdfOut"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "deterministic": {
+            "enum": [
+              "c",
+              "ct"
+            ],
+            "title": "Deterministic",
+            "type": "string"
+          },
+          "kpss": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/KpssOut"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "note": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Note"
+          },
+          "reading": {
+            "anyOf": [
+              {
+                "enum": [
+                  "stationary",
+                  "unit_root",
+                  "conflicting",
+                  "inconclusive"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reading"
+          },
+          "run": {
+            "description": "False below 50 values (the tests are badly sized there).",
+            "title": "Run",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "deterministic",
+          "run",
+          "adf",
+          "kpss",
+          "reading",
+          "note"
+        ],
+        "title": "Stationarity",
         "type": "object"
       },
       "SteadyState": {
@@ -14398,6 +19625,537 @@
           "type"
         ],
         "title": "ValidationError",
+        "type": "object"
+      },
+      "WalkForwardRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "block": {
+            "anyOf": [
+              {
+                "maximum": 12500.0,
+                "minimum": 1.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Mean block length b (at most a quarter of the out-of-sample periods); null = the smallest b with b\u00b3 at least the periods (a rule of thumb).",
+            "title": "Block"
+          },
+          "bootstrap_reps": {
+            "default": 1000,
+            "description": "Bootstrap replications B.",
+            "maximum": 5000.0,
+            "minimum": 200.0,
+            "title": "Bootstrap Reps",
+            "type": "integer"
+          },
+          "column": {
+            "description": "The price column (every value must be above 0).",
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Column",
+            "type": "string"
+          },
+          "cost_bps": {
+            "default": 10.0,
+            "maximum": 500.0,
+            "minimum": 0.0,
+            "title": "Cost Bps",
+            "type": "number"
+          },
+          "direction": {
+            "default": "long_only",
+            "enum": [
+              "long_only",
+              "long_short"
+            ],
+            "title": "Direction",
+            "type": "string"
+          },
+          "grid": {
+            "discriminator": {
+              "mapping": {
+                "ma_crossover": "#/components/schemas/MaCrossoverGrid",
+                "mean_reversion": "#/components/schemas/MeanReversionGrid",
+                "momentum": "#/components/schemas/MomentumGrid"
+              },
+              "propertyName": "kind"
+            },
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/MaCrossoverGrid"
+              },
+              {
+                "$ref": "#/components/schemas/MomentumGrid"
+              },
+              {
+                "$ref": "#/components/schemas/MeanReversionGrid"
+              }
+            ],
+            "title": "Grid"
+          },
+          "options": {
+            "$ref": "#/components/schemas/ParseOptions"
+          },
+          "periods_per_year": {
+            "anyOf": [
+              {
+                "maximum": 100000.0,
+                "minimum": 1.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Periods Per Year"
+          },
+          "recipe": {
+            "$ref": "#/components/schemas/Recipe"
+          },
+          "save_experiment": {
+            "default": false,
+            "description": "Opt in to logging this run. Stored: hashes, options, column positions and the settings; never names or values.",
+            "title": "Save Experiment",
+            "type": "boolean"
+          },
+          "seed": {
+            "default": 12345,
+            "description": "Bootstrap seed.",
+            "maximum": 9007199254740991.0,
+            "minimum": 0.0,
+            "title": "Seed",
+            "type": "integer"
+          },
+          "source": {
+            "discriminator": {
+              "mapping": {
+                "sample": "#/components/schemas/SampleSource",
+                "upload": "#/components/schemas/UploadSource"
+              },
+              "propertyName": "kind"
+            },
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/UploadSource"
+              },
+              {
+                "$ref": "#/components/schemas/SampleSource"
+              }
+            ],
+            "title": "Source"
+          },
+          "split": {
+            "discriminator": {
+              "mapping": {
+                "holdout": "#/components/schemas/HoldoutSplit",
+                "walk_forward": "#/components/schemas/WalkForwardSplit"
+              },
+              "propertyName": "kind"
+            },
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/HoldoutSplit"
+              },
+              {
+                "$ref": "#/components/schemas/WalkForwardSplit"
+              }
+            ],
+            "title": "Split"
+          },
+          "time_column": {
+            "anyOf": [
+              {
+                "maxLength": 200,
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "A date column giving the time order; without it the file's order is used and periods_per_year must be given.",
+            "title": "Time Column"
+          }
+        },
+        "required": [
+          "source",
+          "column",
+          "grid"
+        ],
+        "title": "WalkForwardRequest",
+        "type": "object"
+      },
+      "WalkForwardResolved": {
+        "additionalProperties": false,
+        "properties": {
+          "block": {
+            "title": "Block",
+            "type": "integer"
+          },
+          "block_source": {
+            "enum": [
+              "given",
+              "rule"
+            ],
+            "title": "Block Source",
+            "type": "string"
+          },
+          "configurations": {
+            "title": "Configurations",
+            "type": "integer"
+          },
+          "end": {
+            "$ref": "#/components/schemas/SpanEnd",
+            "description": "The last close evaluated."
+          },
+          "folds": {
+            "title": "Folds",
+            "type": "integer"
+          },
+          "n": {
+            "description": "Prices in the series.",
+            "title": "N",
+            "type": "integer"
+          },
+          "periods": {
+            "description": "Out-of-sample periods evaluated.",
+            "title": "Periods",
+            "type": "integer"
+          },
+          "periods_per_year": {
+            "title": "Periods Per Year",
+            "type": "integer"
+          },
+          "periods_per_year_source": {
+            "enum": [
+              "given",
+              "dates"
+            ],
+            "title": "Periods Per Year Source",
+            "type": "string"
+          },
+          "span_start": {
+            "description": "S: the first period every configuration can trade.",
+            "title": "Span Start",
+            "type": "integer"
+          },
+          "start": {
+            "$ref": "#/components/schemas/SpanEnd",
+            "description": "The close where out-of-sample equity is 1."
+          }
+        },
+        "required": [
+          "n",
+          "configurations",
+          "span_start",
+          "folds",
+          "periods",
+          "periods_per_year",
+          "periods_per_year_source",
+          "block",
+          "block_source",
+          "start",
+          "end"
+        ],
+        "title": "WalkForwardResolved",
+        "type": "object"
+      },
+      "WalkForwardResponse": {
+        "additionalProperties": false,
+        "properties": {
+          "assumptions": {
+            "items": {
+              "$ref": "#/components/schemas/Assumption"
+            },
+            "title": "Assumptions",
+            "type": "array"
+          },
+          "benchmark": {
+            "$ref": "#/components/schemas/BacktestMetrics"
+          },
+          "checks": {
+            "items": {
+              "$ref": "#/components/schemas/ValidationCheck"
+            },
+            "title": "Checks",
+            "type": "array"
+          },
+          "column": {
+            "$ref": "#/components/schemas/SeriesColumn"
+          },
+          "configurations": {
+            "items": {
+              "discriminator": {
+                "mapping": {
+                  "buy_and_hold": "#/components/schemas/BuyAndHoldSpec",
+                  "ma_crossover": "#/components/schemas/MaCrossoverSpec",
+                  "mean_reversion": "#/components/schemas/MeanReversionSpec",
+                  "momentum": "#/components/schemas/MomentumSpec"
+                },
+                "propertyName": "kind"
+              },
+              "oneOf": [
+                {
+                  "$ref": "#/components/schemas/BuyAndHoldSpec"
+                },
+                {
+                  "$ref": "#/components/schemas/MaCrossoverSpec"
+                },
+                {
+                  "$ref": "#/components/schemas/MomentumSpec"
+                },
+                {
+                  "$ref": "#/components/schemas/MeanReversionSpec"
+                }
+              ]
+            },
+            "title": "Configurations",
+            "type": "array"
+          },
+          "dataset": {
+            "$ref": "#/components/schemas/DatasetIdentity"
+          },
+          "folds": {
+            "items": {
+              "$ref": "#/components/schemas/FoldRow"
+            },
+            "title": "Folds",
+            "type": "array"
+          },
+          "metadata": {
+            "$ref": "#/components/schemas/RunMetadata"
+          },
+          "method_note": {
+            "title": "Method Note",
+            "type": "string"
+          },
+          "model": {
+            "$ref": "#/components/schemas/ModelInfo"
+          },
+          "n_rows": {
+            "title": "N Rows",
+            "type": "integer"
+          },
+          "notes": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Notes",
+            "type": "array"
+          },
+          "options": {
+            "$ref": "#/components/schemas/ParseOptions"
+          },
+          "out_of_sample": {
+            "$ref": "#/components/schemas/BacktestMetrics"
+          },
+          "plot": {
+            "$ref": "#/components/schemas/BacktestPlot"
+          },
+          "recipe_sha256": {
+            "title": "Recipe Sha256",
+            "type": "string"
+          },
+          "recipe_steps": {
+            "title": "Recipe Steps",
+            "type": "integer"
+          },
+          "resolved": {
+            "$ref": "#/components/schemas/WalkForwardResolved"
+          },
+          "ruined": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Ruin"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "settings": {
+            "$ref": "#/components/schemas/WalkForwardSettings"
+          },
+          "time_column": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/SeriesColumn"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "uncertainty": {
+            "$ref": "#/components/schemas/SharpeUncertainty"
+          }
+        },
+        "required": [
+          "model",
+          "dataset",
+          "options",
+          "recipe_sha256",
+          "recipe_steps",
+          "n_rows",
+          "column",
+          "time_column",
+          "settings",
+          "resolved",
+          "configurations",
+          "folds",
+          "out_of_sample",
+          "benchmark",
+          "uncertainty",
+          "ruined",
+          "plot",
+          "notes",
+          "assumptions",
+          "checks",
+          "method_note",
+          "metadata"
+        ],
+        "title": "WalkForwardResponse",
+        "type": "object"
+      },
+      "WalkForwardSettings": {
+        "additionalProperties": false,
+        "description": "The settings as sent (nulls stay null).",
+        "properties": {
+          "block": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Block"
+          },
+          "bootstrap_reps": {
+            "title": "Bootstrap Reps",
+            "type": "integer"
+          },
+          "cost_bps": {
+            "title": "Cost Bps",
+            "type": "number"
+          },
+          "direction": {
+            "enum": [
+              "long_only",
+              "long_short"
+            ],
+            "title": "Direction",
+            "type": "string"
+          },
+          "grid": {
+            "discriminator": {
+              "mapping": {
+                "ma_crossover": "#/components/schemas/MaCrossoverGrid",
+                "mean_reversion": "#/components/schemas/MeanReversionGrid",
+                "momentum": "#/components/schemas/MomentumGrid"
+              },
+              "propertyName": "kind"
+            },
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/MaCrossoverGrid"
+              },
+              {
+                "$ref": "#/components/schemas/MomentumGrid"
+              },
+              {
+                "$ref": "#/components/schemas/MeanReversionGrid"
+              }
+            ],
+            "title": "Grid"
+          },
+          "periods_per_year": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Periods Per Year"
+          },
+          "seed": {
+            "title": "Seed",
+            "type": "integer"
+          },
+          "split": {
+            "discriminator": {
+              "mapping": {
+                "holdout": "#/components/schemas/HoldoutSplit",
+                "walk_forward": "#/components/schemas/WalkForwardSplit"
+              },
+              "propertyName": "kind"
+            },
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/HoldoutSplit"
+              },
+              {
+                "$ref": "#/components/schemas/WalkForwardSplit"
+              }
+            ],
+            "title": "Split"
+          }
+        },
+        "required": [
+          "grid",
+          "split",
+          "direction",
+          "cost_bps",
+          "periods_per_year",
+          "bootstrap_reps",
+          "block",
+          "seed"
+        ],
+        "title": "WalkForwardSettings",
+        "type": "object"
+      },
+      "WalkForwardSplit": {
+        "additionalProperties": false,
+        "properties": {
+          "anchored": {
+            "default": false,
+            "description": "False: train on the last `train` periods (rolling). True: on everything since the start (the first window has `train` periods).",
+            "title": "Anchored",
+            "type": "boolean"
+          },
+          "kind": {
+            "const": "walk_forward",
+            "title": "Kind",
+            "type": "string"
+          },
+          "test": {
+            "description": "Test window (periods).",
+            "maximum": 50000.0,
+            "minimum": 20.0,
+            "title": "Test",
+            "type": "integer"
+          },
+          "train": {
+            "description": "Train window (periods).",
+            "maximum": 50000.0,
+            "minimum": 20.0,
+            "title": "Train",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "kind",
+          "train",
+          "test"
+        ],
+        "title": "WalkForwardSplit",
         "type": "object"
       },
       "XYSeries": {
@@ -16970,6 +22728,129 @@
         ]
       }
     },
+    "/api/v1/quant/backtest/run": {
+      "post": {
+        "operationId": "backtest_run_api_v1_quant_backtest_run_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/BacktestRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BacktestResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Backtest Run",
+        "tags": [
+          "quant"
+        ]
+      }
+    },
+    "/api/v1/quant/backtest/walk-forward": {
+      "post": {
+        "operationId": "backtest_walk_forward_api_v1_quant_backtest_walk_forward_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/WalkForwardRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WalkForwardResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Backtest Walk Forward",
+        "tags": [
+          "quant"
+        ]
+      }
+    },
+    "/api/v1/quant/backtest/walk-forward/coverage": {
+      "post": {
+        "operationId": "backtest_walk_forward_coverage_api_v1_quant_backtest_walk_forward_coverage_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SharpeCoverageRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SharpeCoverageResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Backtest Walk Forward Coverage",
+        "tags": [
+          "quant"
+        ]
+      }
+    },
     "/api/v1/quant/data/clean": {
       "post": {
         "operationId": "clean_dataset_api_v1_quant_data_clean_post",
@@ -17113,6 +22994,293 @@
           }
         },
         "summary": "List Samples",
+        "tags": [
+          "quant"
+        ]
+      }
+    },
+    "/api/v1/quant/series/analyse": {
+      "post": {
+        "operationId": "series_analyse_api_v1_quant_series_analyse_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SeriesRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SeriesResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Series Analyse",
+        "tags": [
+          "quant"
+        ]
+      }
+    },
+    "/api/v1/quant/series/forecast": {
+      "post": {
+        "operationId": "series_forecast_api_v1_quant_series_forecast_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ForecastRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ForecastResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Series Forecast",
+        "tags": [
+          "quant"
+        ]
+      }
+    },
+    "/api/v1/quant/series/forecast/coverage": {
+      "post": {
+        "operationId": "series_forecast_coverage_api_v1_quant_series_forecast_coverage_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ForecastCoverageRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ForecastCoverageResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Series Forecast Coverage",
+        "tags": [
+          "quant"
+        ]
+      }
+    },
+    "/api/v1/quant/stats/correlation": {
+      "post": {
+        "operationId": "correlation_api_v1_quant_stats_correlation_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CorrelationRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CorrelationResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Correlation",
+        "tags": [
+          "quant"
+        ]
+      }
+    },
+    "/api/v1/quant/stats/correlation/coverage": {
+      "post": {
+        "operationId": "correlation_coverage_api_v1_quant_stats_correlation_coverage_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CoverageRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CoverageResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Correlation Coverage",
+        "tags": [
+          "quant"
+        ]
+      }
+    },
+    "/api/v1/quant/stats/ols": {
+      "post": {
+        "operationId": "ols_api_v1_quant_stats_ols_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/OlsRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OlsResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Ols",
+        "tags": [
+          "quant"
+        ]
+      }
+    },
+    "/api/v1/quant/stats/ols/coverage": {
+      "post": {
+        "operationId": "ols_coverage_api_v1_quant_stats_ols_coverage_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/OlsCoverageRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OlsCoverageResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Ols Coverage",
         "tags": [
           "quant"
         ]

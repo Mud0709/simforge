@@ -26,6 +26,31 @@ export default function DatasetProfilePage() {
           Explore the cleaned table: scatter matrix, time plots and gaps
         </Link>
       </p>
+      <p className="next-step">
+        <Link href="/quant/correlation" data-testid="to-correlation">
+          Measure correlations, with p-values and confidence intervals
+        </Link>
+      </p>
+      <p className="next-step">
+        <Link href="/quant/regression" data-testid="to-regression">
+          Fit a regression, with diagnostics and robust standard errors
+        </Link>
+      </p>
+      <p className="next-step">
+        <Link href="/quant/series" data-testid="to-series">
+          Analyse a time series: returns, autocorrelation, stationarity tests and seasons
+        </Link>
+      </p>
+      <p className="next-step">
+        <Link href="/quant/forecast" data-testid="to-forecast">
+          Forecast a series against simple baselines, and score the forecasts honestly
+        </Link>
+      </p>
+      <p className="next-step">
+        <Link href="/quant/backtest" data-testid="to-backtest">
+          Backtest a trading rule on a price series, with costs and no look-ahead
+        </Link>
+      </p>
     </>
   );
 }

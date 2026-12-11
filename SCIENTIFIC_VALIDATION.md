@@ -3616,6 +3616,496 @@ doubles (about 23 characters each in JSON) returned 2.92 MB in 0.60 s. Observed,
 guarantee for other machines; the response is bounded by the caps (5,000 scatter and 10,000
 time points per column, 100 gaps), not by the file size.
 
+## `quant.stats.correlation` v1.0.0: correlation with p-values and intervals (roadmap 5.3)
+
+### What it computes, and what it does not
+For 2-8 numeric columns of the 5.1 cleaned table (empty = the first 8 numeric), every pair
+a < b: Pearson's r and Spearman's r_s over the pair's complete rows (pairwise deletion, n per
+pair), a two-sided p-value for "no correlation" and an interval at 90, 95 or 99 %. It does not
+correct for many tests (the number of pairs and the expected false positives are stated), does
+not check normality or independence, and says nothing about causation.
+| Quantity | Definition | Label |
+|---|---|---|
+| r | Sxy / (√Sxx · √Syy); per pair, inputs scaled by a power of two, centred twice (corrected two-pass), sums by `math.fsum`; any \|r\| within 4ε of 1 (either side) is reported as ±1 and counted as clipped, so a perfect line that rounds 1 ulp short gets the perfect-fit rules; an excess over 4ε is also set to ±1 and fails a check | Computed |
+| r_s | r of average ranks (`scipy.stats.rankdata`) | Computed |
+| p (Pearson) | t = r√((n − 2)/((1 − r)(1 + r))) on n − 2 df, two-sided | Exact if the pair is bivariate normal (not checked) |
+| p (Spearman) | n ≤ 9 without ties: share of the n! orderings with \|r_s\| at least the observed (cached Σd² distribution); otherwise the t formula | Exact (permutation) / approximate |
+| Interval | tanh(atanh r ± z·√(v/(n − 3))), v = 1 (Fisher) for r, v = 1 + r_s²/2 (Bonett and Wright, 2000) for r_s | Approximate |
+| Edge cases | n < 3: no p; n < 4: no interval; \|r\| = 1: interval [r, r], no p; a constant pair: r null; p below 1e-300 shown as a bound (`p_below`) | Stated rules |
+
+### What is tested (`backend/tests/quant/stats/test_correlation.py`, `tests/api/test_quant_correlation_api.py`)
+| Check | Kind |
+|---|---|
+| NIST StRD Norris (a straight-line fit with an intercept, so r² = R² exactly): r² against the certified R² by LRE ≥ min(13, C − 0.5), and 1 − r² against 1 − R² by LRE ≥ min(9, C₁ − 1), C and C₁ the LREs of exact `Fraction` arithmetic on the same doubles; r² against that exact computation to 13 digits for Norris and Pontius | Independent reference |
+| Offset data near 10⁷ apart by 0.1 to 13 digits against exact arithmetic; subnormal and near-overflow inputs keep r exactly | Independent reference |
+| Perfect lines → ±1, including a line whose rounded y values give r one rounding short of 1 (reported as 1, clipped, no t p-value); the rounding check fails at 5ε and passes at 4ε; y = x² on x = −2..2 → 0 exactly; a constant column → null; r(ax + b, cy + d) = sign(ac)·r; r_s unchanged under y → eʸ | Hand-derived, identity |
+| Average ranks and r_s with ties by hand; all-tied → null | Hand-derived |
+| Spearman's exact p against an independent `itertools` enumeration (n = 5, all 120 orderings); the t approximation within 0.03 of the exact null at n = 7 (largest gap 0.0273) | Independent enumeration |
+| Pearson's p against the exact null density of r, (1 − r²)^((n−4)/2)/B(½, (n−2)/2), integrated numerically (n = 4, 10), and against the closed-form t CDF for 2 df | Independent reference |
+| Fisher interval at r = 0.5, n = 28: [0.156028, 0.735818] | Hand-derived |
+| A five-row file through the API, every number by hand (r = 0.9, r_s = 0.8, n = 4, the Fisher bounds) | Hand-derived |
+| 422 for 1 or 9 columns, a repeated, unknown or non-numeric column, confidence 0.9500001 | Contract |
+| A saved run's database row holds no column name; replay and recompute with the file and recipe are identical | Data handling, determinism |
+
+Measured (2026-12-10): Norris r² LRE 15.1 against the certified value (ceiling 15.5) and 15.3
+against exact arithmetic; 1 − r² LRE 9.9 (ceiling 10.4: R² = 0.99999 hides digits in 1 − R²).
+
+### Per-run checks
+`coefficients_within_rounding`: no |r| or |r_s| beyond 1 + 4ε before clipping (clip count shown);
+`intervals_contain_estimates`: every interval contains its estimate and lies in [−1, 1]. Exact
+identities, with the 4ε allowance justified by the four roundings in Sxy/(√Sxx·√Syy).
+
+### Measured cost (2026-12-10, cloud CPU)
+The worst request (50,000 rows, 8 columns, 28 pairs) took 1.62 s (plan limit 2 s). Observed,
+not a guarantee for other machines.
+
+## `quant.stats.correlation.coverage` v1.0.0: interval coverage by simulation (roadmap 5.3)
+
+### What it computes, and what it does not
+Seeded (PCG64) simulation: `replications` samples of n pairs with true correlation ρ, either
+bivariate normal or bivariate t with 3 df (one shared χ²₃ draw per observation); for each sample
+the 5.3 intervals; the share that contain the target. Targets: ρ for Pearson,
+(6/π) asin(ρ/2) for Spearman under normality (no closed form under t₃, so Spearman is not
+counted there). Draws are made in chunks of at most 10⁶ values; work is capped at 20,000,000
+units (`WorkBudget`). Two yardsticks: the **exact coverage** of Fisher's interval for normal
+data, by integrating Hotelling's (1953) density of r in log space (`gammaln`, `hyp2f1`); and the
+**99.9 % band** of a binomial count for a method with exactly that coverage (`binom.ppf` at
+0.0005 and 0.9995). Samples with r_s = ±1 have a one-point interval and count as misses (shown).
+
+### What is tested (`backend/tests/quant/stats/test_coverage.py`, `tests/api/test_quant_correlation_api.py`)
+| Check | Kind |
+|---|---|
+| Hotelling's density integrates to 1 (to 1e-9; n = 4, 10, 50, 300; ρ = 0, 0.5, 0.9, −0.7); at ρ = 0 it equals the closed form r² ~ Beta(½, (n − 2)/2); its mean matches a 200,000-draw simulation at (n, ρ) = (4, 0.5), (10, 0.9), (50, −0.5) | Independent reference |
+| Exact coverage at ρ = 0 equals the Beta CDF of r² at tanh²(z/√(n − 3)) (n = 4, 10, 50; 90, 95, 99 %), to 1e-9 | Independent reference (closed form) |
+| Exact 95 % coverage at n = 10: 0.94892, 0.94961, 0.95146 at ρ = 0, 0.5, 0.9 (computed at planning time by a script outside the repository; the ρ = 0 value is confirmed by the Beta law above); finite at large n | Planning-time values |
+| The binomial band by hand | Hand-derived |
+| Simulated Pearson coverage (normal, 20,000 replications, fixed seeds) inside the 99.9 % band of the exact coverage | Statistical (seeded) |
+| Spearman's sample mean against Moran's (1948) E[r_s] = 6/(π(n + 1))·[asin ρ + (n − 2) asin(ρ/2)] at n = 50, within 4 standard errors | Statistical (seeded) |
+| Under t₃ the shared-χ² construction keeps the correlation ρ: the mean r of 200 samples of n = 1,000 within 4 s.e. of ρ (the plan's single 10⁶-draw check was replaced by this) | Statistical (seeded) |
+| The same seed gives the same answer; 422s for \|ρ\| > 0.99, non-finite ρ, n < 4 or > 1,000, replications or seed out of range, a non-integer n, an unknown scenario; a coverage run replays without any file | Contract, determinism |
+
+Observed (2026-12-10, labelled, not derived): under t₃ the Pearson coverage falls as n grows
+(0.510 at n = 1,000 with ρ = 0.5, seed 12345 and 20,000 replications: 10,202 hits, 95 % nominal), because heavy tails inflate the spread of r while the
+interval narrows.
+
+### Per-run checks
+`counts_bounded`: hits ≤ replications (exact). `pearson_matches_exact` (normal data only): the
+Pearson count inside the 99.9 % band of the exact coverage. A statistical test, informational
+(`passed` is null): by design it misses about 1 run in 1,000 when everything is right.
+
+### Measured cost (2026-12-10, cloud CPU)
+The worst request (n = 1,000, 20,000 replications) took 4.41 s with normal data and 1.44 s
+under t₃ (no Spearman), peak memory about 194 MB. Observed, not a guarantee for other machines.
+
+## `quant.stats.ols` v1.0.0: linear regression with classical and robust errors (roadmap 5.4)
+
+### What it computes, and what it does not
+Least squares of one numeric response on 1-10 numeric predictors of the 5.1 cleaned table, with
+an intercept unless switched off, over the rows complete in all of them (listwise; the number
+left out is shown). Per coefficient: estimate, classical SE, t, two-sided p and interval at 90,
+95 or 99 %, and the chosen HC SEs (default HC3) with their t, p and interval. Fit: n used, df,
+R² (centred, or uncentred without an intercept, labelled), adjusted R², F with its p, s, the
+condition number κ of the column-scaled design. Diagnostics: residuals against fitted values and
+a normal Q-Q plot (every k-th row by fitted value when n > 5,000, the last row always kept),
+the 10 largest Cook's distances with their file rows, the count of leverages above 2p/n,
+Breusch-Pagan, Jarque-Bera, and Durbin-Watson when a date column is named. It does not check
+linearity, independence or normality itself, does not correct for many tests, and says nothing
+about causation or about x values outside the data.
+
+| Quantity | Definition | Label |
+|---|---|---|
+| β̂ | Each column of X and y scaled by an exact power of two; pivoted Householder QR (`scipy.linalg.qr`, LAPACK `dgeqp3`); one refinement step on an exactly computed residual (Dekker two-product with Veltkamp splitting, `math.fsum` per row) | Computed |
+| Rank | A pivoted \|R_kk\| ≤ max(n, p)·ε·\|R_11\| refuses the request (422) naming the predictor; a constant predictor with an intercept has its own message | Stated rule |
+| Classical SE, t, p, interval | s² = RSS/(n − p), diag of (XᵀX)⁻¹ = row sums of squares of M = R⁻¹Qᵀ; Student's t on n − p df | Exact if the classical assumptions hold (not checked) |
+| HC0-HC3 | diag of M·diag(ω)·Mᵀ with ω = e², e²/(1 − h), e²/(1 − h)²; HC1 = HC0·√(n/(n − p)); t on n − p df | Asymptotic |
+| Leverage h | row sums of squares of Q; h ≥ 1 − 10⁻⁸ counts as 1, and HC2/HC3 are then null (noted) | Computed |
+| R² | 1 − RSS/TSS with an intercept (TSS centred twice, `fsum`); 1 − RSS/Σy² without (uncentred, labelled) | Computed |
+| Perfect fit | RSS ≤ (8ε)²·Σy² (uncentred): RSS set to 0; t, p, F, BP, JB null with a note ("exact to rounding"); SEs 0. Decimal inputs on an exact line measured at most 2.2·ε²·Σy² (3,000 random lines, n up to 20,000); a test shows 45 ulps of scatter around 1e8 is reported as data | Stated rule, measured margin |
+| Constant response | TSS ≤ (8ε)²·Σy²: R² and adjusted R² null | Stated rule |
+| Cook's distance, standardised residuals | rᵢ = eᵢ/(s√(1 − hᵢ)); Dᵢ = rᵢ² hᵢ/(p(1 − hᵢ)) | Computed |
+| Breusch-Pagan | Koenker (1981): n·R² of e² on the same predictors with an intercept, χ² on p − 1 df; null without an intercept, at a perfect fit, or when e² has no spread | Asymptotic |
+| Jarque-Bera | n/6·(S² + (K − 3)²/4) from biased moments centred on the residual mean, χ² on 2 df; null when m₂ ≤ (8ε)²·mean(e²) | Asymptotic |
+| Durbin-Watson | Σ(eₜ − eₜ₋₁)²/Σeₜ² in stable date order; rows without a valid date left out (counted); no p-value | Computed |
+| Q-Q positions | Blom: Φ⁻¹((i − 3/8)/(m + 1/4)); rows with leverage 1 left out (counted) | Computed |
+
+### What is tested (`backend/tests/quant/stats/test_ols.py`, `test_ols_diagnostics.py`, `test_ols_model.py`, `tests/api/test_quant_ols_api.py`)
+| Check | Kind |
+|---|---|
+| All 11 NIST StRD linear regression files (Norris, Pontius, NoInt1-2, Filip, Longley, Wampler1-5): coefficients, SEs, s and R² against the certified values by LRE; floors set at planning time from measurement (measured − 1.0, capped by C − 0.5; the 1.0 allows for CPU-dependent LAPACK code paths, which moved Wampler3-5 by 0.6 between machines), a **regression guard**, labelled so | Independent reference |
+| The same files against exact least squares in `Fraction` arithmetic on the same doubles (the solver's own error, separated from the input's) | Independent reference |
+| The normal equations hold at the solution on every NIST file: max \|Xⱼᵀe\|/(‖Xⱼ‖‖y‖) ≤ 10·ε·κ | Identity |
+| x = 1..5, y = 2, 4, 5, 4, 5 by hand: slope 0.6, intercept 2.2, R² 0.6, s, SE(slope), HC0 and HC1 SE(slope); HC2 and HC3 with the same design's hand leverages; t p-value and interval by hand | Hand-derived |
+| HC0-HC3 SEs and p, classical SE, F and its p, R², adjusted R², Breusch-Pagan, Jarque-Bera, Durbin-Watson, Cook's distance and standardised residuals against `statsmodels` 0.15 (development-only dependency) | Independent implementation |
+| Cook's distance equal to refitting with each row left out | Independent method |
+| Edge cases: exact line (perfect, nulls, no errors); constant response; no intercept (uncentred, no F, constant predictor noted); leverage 1 (HC2/HC3 null only); 1 degree of freedom; inputs near 10³⁰⁰ and 10⁻³⁰⁰; rank refusals naming the predictor | Hand-derived, stated rules |
+| Durbin-Watson by hand; Blom positions and the plot subset (count and last row) by hand | Hand-derived |
+| Listwise rows and the date order through the model; Wampler1 as a perfect fit with nulls | Hand-derived |
+| 422s: unknown, repeated or non-numeric column, the response among the predictors, 11 predictors, a repeated HC type, too few rows, a non-date date column, confidence 0.9500001 | Contract |
+| A saved run's database row holds column positions, never names; replay and recompute with the file and recipe are identical | Data handling, determinism |
+
+Measured (2026-12-10), coefficient and SE LRE against the certified values:
+
+| File | κ (scaled X) | Coefficients | SEs | Exact least squares (C) |
+|---|---|---|---|---|
+| Norris | 2.8 | 14.1 | 13.9 | 14.1 |
+| Pontius | 18 | 13.5 | 13.8 | 13.5 |
+| NoInt1 | 1 | 14.7 | 15.2 | 14.7 |
+| NoInt2 | 1 | 15.3 | 14.8 | 15.4 |
+| Filip | 5.2e9 | 7.4 | 7.9 | 7.6 |
+| Longley | 4.3e4 | 11.2 | 12.6 | 14.6 |
+| Wampler1-2 | 2.2e3 | exact fit (s = 0) | | 16.0 / 13.2 |
+| Wampler3 | 2.2e3 | 11.2 | | 16.0 |
+| Wampler4 | 2.2e3 | 9.2 | | 16.0 |
+| Wampler5 | 2.2e3 | 7.2 | | 16.0 |
+
+Wampler3-5 have large residuals by design; a least-squares solution's sensitivity grows with κ²
+times the residual size, so those digits are lost by the problem, not the method. Filip's
+inputs, read as doubles, allow only 7.6 digits, and the code reaches 7.4 (7.8 against the exact
+solution on the same doubles). Planning-time measurements of QR alone and of QR with refinement
+are in `docs/plans/ROADMAP_5_4_PLAN.md`.
+
+### Per-run checks
+`normal_equations`: max |Xⱼᵀe|/(‖Xⱼ‖‖y‖) divided by ε·κ, at most 10 (numerical diagnostic,
+normalised by ‖y‖ because ‖e‖ can be 0). `leverages_consistent`: leverages in [0, 1] and their
+sum within 10⁻⁸ (relative) of p, an identity in real arithmetic.
+
+### Measured cost (2026-12-10, cloud CPU)
+The worst request (50,000 rows, 10 predictors, every HC type) took 1.54 s (plan limit 2 s).
+Observed, not a guarantee for other machines.
+
+## `quant.stats.ols.coverage` v1.0.0: coverage of regression intervals by simulation (roadmap 5.4)
+
+### What it computes, and what it does not
+Seeded (PCG64) simulation: one design of n values x drawn log-normal(0, 0.5) and sorted, then
+`replications` samples of y = 1 + 2x + σ(x)·z with z standard normal and σ = 1 ("equal") or
+σ = x ("unequal"). For each sample, the slope's classical and HC0-HC3 intervals, and whether each
+contains 2. Shown: the hits and coverage per method, the 99.9 % binomial band for a method with
+exactly the nominal coverage (as in 5.3), the design's range and largest leverage, and the
+slopes' mean and SD. Draws in chunks of at most 10⁶ values; work capped at 20,000,000 units
+(`WorkBudget`). One drawn design per seed: other seeds give other designs and counts.
+
+### What is tested (`backend/tests/quant/stats/test_ols_coverage.py`, `tests/api/test_quant_ols_api.py`)
+| Check | Kind |
+|---|---|
+| Every method's hits recounted with `statsmodels` on the same draws (n = 12, 300 samples, both scenarios) | Independent implementation |
+| Equal spread: the classical coverage inside the 99.9 % band at n = 6, 30, 300 (20,000 samples, fixed seeds) | Statistical (seeded) |
+| Unequal spread at n = 30: the classical coverage below the band | Observed (seeded) |
+| HC0 ≤ HC1 and HC0 ≤ HC2 ≤ HC3 hits on 6 seeds | Proved (each weight is at least the one before), tested |
+| Same seed, same answer; 422s for n outside 6-1,000, a non-integer n, replications or seed out of range, an unknown scenario; replay without a file | Contract, determinism |
+
+Observed (2026-12-10, seed 12345, 20,000 samples, 95 %, unequal): classical 0.704 and HC3 0.896
+at n = 30; classical 0.731 and HC3 0.940 at n = 300. With seed 1 at n = 1,000: classical 0.595,
+HC3 0.943.
+
+### Per-run checks
+`counts_bounded`: hits ≤ replications (exact). `nested_counts`: HC0 ≤ HC1, HC0 ≤ HC2 ≤ HC3
+(exact, by the weights). `classical_matches_nominal` (equal spread only): the classical count
+inside the 99.9 % band; informational (`passed` null), since it misses about 1 run in 1,000 by
+design.
+
+### Measured cost (2026-12-10, cloud CPU)
+The worst request (n = 1,000, 20,000 samples) took 0.74 s (equal) and 0.71 s (unequal), peak
+memory about 143 MB. Observed, not a guarantee for other machines.
+
+## `quant.series.analyse` v1.0.0: time-series analysis (roadmap 5.5)
+
+### What it computes, and what it does not
+One numeric column of the 5.1 cleaned table in date order (stable sort on a date column) or in
+the file's order. A missing value, a row without a valid date or a repeated date is refused
+(422 with the count and the first data row); a gap is never bridged, and uneven spacing between
+dates is not detected (stated). Then one transform, and on the transformed series (n ≥ 20) the
+rolling SD, ACF, PACF, Ljung-Box, ADF and KPSS (n ≥ 50) and, with a period, STL. Plots show every
+k-th value (cap 5,000); every statistic uses all of them. It does not choose a period, a model or
+a transform for you, and it does not forecast (roadmap 5.6).
+
+| Quantity | Definition | Label |
+|---|---|---|
+| Transforms | log; xₜ − xₜ₋₁; (xₜ − xₜ₋₁)/xₜ₋₁; log1p of that ratio. log and returns need every x > 0; a non-finite result is a 422 | Computed |
+| Constant series | SD (corrected two-pass, power-of-two scaled) ≤ 8ε × the rounding inherited from the levels: max\|x\| (none, difference), max\|x\|/min\|xₜ₋₁\| (returns), max(1, max\|ln x\|) (log). A 422 | Stated rule |
+| Rolling SD | Trailing window w (default min(20, n)), divisor w − 1, each window centred on its own mean in two passes; null for the first w − 1; annualised × √a (a ∈ {4, 12, 52, 252}, returns only) | Computed; annualising a stated convention |
+| ACF | rₖ = Σ(xₜ − x̄)(xₜ₊ₖ − x̄)/Σ(xₜ − x̄)², the biased form; BLAS dots on scaled, centred values. K = min(⌊10 log₁₀ n⌋, ⌊n/2⌋ − 1) unless chosen (≤ 200) | Computed |
+| Bands | ±1.96/√n (white noise); Bartlett 1.96·√((1 + 2Σ_{j<k} rⱼ²)/n) | Approximate |
+| PACF | Durbin-Levinson on r; stops (null) where the denominator is ≤ 0 | Computed |
+| Ljung-Box | Q = n(n + 2)Σ_{k≤h} rₖ²/(n − k), χ² on h df; h = 10, or 2m with period m, capped at ⌊n/5⌋ and 200 | Asymptotic |
+| ADF | statsmodels `adfuller`, AIC lag search up to min(⌈12(n/100)^¼⌉, 24, ⌊n/2⌋ − 1 − n_trend); MacKinnon p-value, shown as "< 0.001" or "> 0.99" where the approximation returns exactly 0 or 1 (a statistic beyond its table) | Asymptotic |
+| KPSS | statsmodels `kpss`, automatic bandwidth; p interpolated in the 0.01-0.10 table, outside it a bound | Asymptotic |
+| Joint reading | At 5 % from the two p-values (or KPSS's bound): stationary, unit root, conflicting, inconclusive | Stated rule |
+| STL | statsmodels `STL`, additive, seasonal window 7, statsmodels' trend and low-pass windows, smoothers evaluated every ⌈window/10⌉ points; period 2 to min(1,000, ⌊n/2⌋) | Computed |
+
+The series is multiplied by an exact power of two before the ACF, rolling SD, ADF, KPSS and STL
+(every one is scale-free); the STL parts and the rolling SD are multiplied back. statsmodels'
+warnings are recorded under a lock: an interpolation warning is expected, a singular-matrix
+warning makes the test "not available" (noted), any other warning is raised again. statsmodels'
+and pandas' versions are in the response; statsmodels' is in a saved run's summary.
+
+### What is tested (`backend/tests/quant/series/`, `tests/api/test_quant_series_api.py`)
+| Check | Kind |
+|---|---|
+| r₁ of the 9 NIST StRD univariate files against the certified values (LRE ≥ min(13, the exact value's own LRE − 0.5)) and against exact fractions (LRE ≥ 12.5); within 10⁻¹² of 5.2's r₁ | Independent reference |
+| x = 1, 3, 2, 5, 4, 6 by hand in fractions: r₁ = 0.1, r₂ = 12/35, φ₂₂, Q and its χ²(2) p | Hand-derived |
+| ACF, PACF (`ldb`) and Ljung-Box against statsmodels (abs 10⁻¹² on r and φ; rel 10⁻⁹ on Q and p), also with an offset of 10³ | Independent implementation |
+| AR(1), φ = 0.7, n = 20,000: r₁..r₁₀ within 4 asymptotic SEs of φᵏ; φₖₖ (k ≥ 2) within 4/√n of 0 | Statistical (seeded) |
+| Returns of size 10⁻⁶ against exact fractions (simple: ≤ ε relative) and 60-digit logarithms (log: ≤ 4ε) | Independent reference |
+| Rolling SD against `statistics.stdev` per window (rel 10⁻¹³) with offsets 0, 10⁶, 10¹²; extremes near 10³⁰⁰ | Independent reference |
+| Constant to rounding: an exact line's differences and a geometric series' returns refused; log returns of size 10⁻⁶ and a 2⁻⁴⁰ wobble around 1 are not | Stated rule |
+| ADF's statistic at lag 0 equals the slope's t in 5.4's OLS of Δxₜ on xₜ₋₁ (with `c` and `ct`) | Independent method |
+| Size (n = 200, 2,000 replications): ADF at lag 0 on random walks, KPSS (`c` on white noise, `ct` on a trend plus noise), Ljung-Box on white noise inside the binomial 99.9 % band around 5 % (3.45-6.65 %) | Statistical (seeded) |
+| Power (n = 2,000, 200 replications): ADF ≥ 95 % and KPSS ≤ 12 % on an AR(1) with φ = 0.5; the reverse on a random walk | Statistical (seeded) |
+| KPSS bounds outside its table; the four joint-reading cells; a line, an exponential and values near 10¹⁶⁰, 10⁻¹⁶⁰ and subnormal never crash ("not available" with a note where statsmodels cannot run); n = 50-53 both settings | Stated rules |
+| Scaling: the same answers for a series times 10¹⁶⁰, 10⁻¹⁶⁰ and 5·10⁻³²⁰ (rel 10⁻⁴: subnormal inputs keep fewer digits) | Invariant |
+| STL: a line plus a centred 12-month season recovered within 10⁻¹¹; the parts add up | Independent reference |
+| Through the model: date order, the transform's alignment (first time point dropped), defaults, every D1 422 including overflow of the rolling SD and the STL parts, an empty cleaned table; ADF through the model against a direct statsmodels call | Hand-derived, contract |
+| A saved run holds column positions and the settings as sent, never names or values; replay with the file and recipe, and of a sample, identical | Data handling, determinism |
+
+Measured (2026-12-10, seeds as in the tests):
+
+| Test | Setting | Rejects at 5 % |
+|---|---|---|
+| ADF, lag 0 fixed | random walk, n = 200 | 5.25 % |
+| KPSS `c` | white noise, n = 200 | 4.7 % |
+| KPSS `ct` | trend plus white noise, n = 200 | 4.6 % |
+| Ljung-Box, h = 10 | white noise, n = 200 | 6.0 % |
+| ADF with AIC lags (the page's ADF) | random walk, n = 50 / 100 / 200, `c` | 8.3 % / 6.6 % / 6.5 % |
+| ADF with AIC lags | random walk, n = 50 / 100 / 200, `ct` | 13.2 % / 6.4 % / 4.8 % |
+| ADF / KPSS | AR(1) φ = 0.5, n = 2,000 | 100 % / 5.5 % |
+| ADF / KPSS | random walk, n = 2,000 | 4 % / 97 % |
+
+At n = 20 the AIC-selected ADF rejected 23.9 % and at n = 30 11.9 % (`c`, measured at plan
+review, `docs/plans/ROADMAP_5_5_PLAN.md`). The AIC rows are observed (1,000 replications), not tested; they are why the tests need 50
+values and why a note gives the size from 50 to 99.
+
+### Per-run checks
+`acf_bounded`: max |rₖ| ≤ 1 + 4ε (Cauchy-Schwarz). `pacf_bounded`: max defined |φₖₖ| ≤ 1 + 4ε.
+`rolling_sd_matches`: the last window recomputed with `math.fsum` in two passes, relative
+difference ≤ 10⁻¹². `stl_adds_up` (with a period): max |T + S + R − x|/max |x| ≤ 64ε, on the
+scaled values. All numerical diagnostics.
+
+### Measured cost (2026-12-10, cloud CPU)
+The worst request (50,000 values, period 1,000 with robust STL, window 1,000, 200 lags, `ct`)
+took 3.0 s (STL 1.8 s, ADF 0.7 s; plan target 4 s). Observed, not a guarantee for other machines.
+
+## `quant.series.forecast` v1.0.0: forecasting against baselines (roadmap 5.6)
+
+### What it computes, and what it does not
+One column of the 5.1 cleaned table, read by 5.5's loader (date order; gaps refused, never
+bridged), optionally on the log scale, forecast h steps ahead by up to five methods, each with
+80 % and 95 % intervals; then a rolling-origin evaluation that refits every method at up to 200
+past origins and scores it against the naive (or seasonal naive) benchmark. It does not choose a
+period or a transform, it fits no ARIMA, ETS or GARCH, and a good score is evidence about this
+series and period only. No statsmodels at run time: every method is SimForge's own code.
+
+| Quantity | Definition | Label |
+|---|---|---|
+| Mean | ŷ = ȳ; σ̂² = Σ(y − ȳ)²/(T − 1); SD of the error σ̂√(1 + 1/T) | Approximate (exact with σ known for i.i.d. normal data) |
+| Naive | ŷ = y_T; σ̂² = Σ(yₜ − yₜ₋₁)²/(T − 1); SD σ̂√h | Approximate (exact with σ known for a random walk) |
+| Seasonal naive | ŷ_{T+j} = y_{T+j−m(k+1)}, k = ⌊(j − 1)/m⌋; σ̂² over the T − m seasonal changes; SD σ̂√(k + 1) | Approximate |
+| Drift | ŷ = y_T + j(y_T − y₁)/(T − 1); σ̂² = Σ(dₜ − d̄)²/(T − 2) over the increments; SD σ̂√(j(1 + j/(T − 1))) (FPP3 prints T; T − 1 is the exact variance) | Approximate (variance exact for a random walk with drift) |
+| AR(p) | Conditional least squares on rows p+1..T by one unpivoted QR of [1, lags, y]; σ̂² = RSS/(n_eff − p − 1); RSS ≤ (8ε)²Σy² is an exact fit (σ̂ = 0); points by recursion; SD σ̂√(Σ_{j<h} ψⱼ²) (plug-in) | Approximate (estimates taken as known) |
+| AR order | AIC = n ln(RSS/n) + 2(k + 1) for k = 1..min(12, ⌊T/10⌋), every order on the same rows from one QR; rank-deficient orders skipped; ties to the smaller order | Stated rule |
+| AR SEs | 5.4's classical SEs of the same regression | Conditional, asymptotic |
+| AR roots | `numpy.roots`; largest \|root\| ≥ 1 − 10⁻⁸ is "not stationary" (a note: intervals grow without bound) | Stated rule |
+| Ljung-Box on AR residuals | 5.5's Q with h = 10 (or 2m), capped at ⌊n_eff/5⌋; χ² on h − p df, null if ≤ 0 or σ̂ = 0 | Asymptotic |
+| Intervals | point ± z·SD, z = 1.2816 (80 %), 1.9600 (95 %) | Approximate (Student-t would be exact for the baselines with σ̂) |
+| Log | every method on ln y; exp of the point (the median of y) and of both ends | Exact mapping of the interval; the point is a median |
+| Rolling origin | origins tᵢ = T₀ + ⌊i(T − h − T₀)/(K − 1)⌋, repeats removed; each fit sees y[:t] only | Stated rule |
+| MAE, RMSE | over every origin and step, on the original scale | Observed |
+| MASE | mean of \|error\|/Q_t, Q_t = the in-sample one-step MAE of naive (seasonal naive with a period) on that training window (Hyndman and Koehler 2006); a window with Q_t ≤ 8ε × its rounding floor is left out (counted) | Observed |
+| Worse than benchmark | MASE above the benchmark's, on the same origins; null if either failed anywhere | Observed |
+
+Defaults: horizon min(10, ⌈T/2⌉ − 1); initial window max(⌈T/2⌉, m + 1, 3P₀ + 3). Refused (422)
+before any fit: fewer than 20 values, a constant series, log with a value ≤ 0, seasonal naive
+without a period, period > ⌊T/2⌋, horizon ≥ T/2, a given AR order with T − p ≤ 2(p + 1) or
+collinear lags, an initial window below max(10, m + 1, 3p + 3) or with initial + h > T, and work
+above the limit. Every method works on the series scaled by an exact power of two; a value that
+overflows (an explosive AR, exp of a huge log) is null with a note, never inf.
+
+### Coverage simulation: `quant.series.forecast.coverage` v1.0.0
+Seeded (PCG64). Random walk (σ = 1, y₁ = e₁) or AR(1) (φ = 0.7, c = 0, σ = 1, 100 burn-in);
+n 20-1,000, h 1-20, replications 100-20,000, level 0.8 or 0.95; work replications × (n + h + 100)
+≤ 20,000,000. Each row counts how often y_{n+h} lands inside the interval.
+
+| Row | Coverage | Label |
+|---|---|---|
+| Naive, true σ (random walk) | the nominal level | Exact |
+| Naive, σ̂ (random walk) | 2F_{t,n−1}(z) − 1: (y_{n+h} − y_n)/(σ̂√h) is Student-t on n − 1 df | Exact |
+| Drift, σ̂ (random walk, true drift 0) | 2F_{t,n−2}(z) − 1 | Exact |
+| AR(1), true parameters | the nominal level | Exact |
+| AR(1), fitted plug-in | none derived | Observed |
+
+Measured (2026-12-11, 20,000 replications, seed 101 (the tests use other seeds), 95 % level, in
+%, cut to two decimals; exact value after the slash):
+
+| n, h | naive true σ | naive σ̂ | drift σ̂ | AR(1) true | AR(1) fitted |
+|---|---|---|---|---|---|
+| 20, 1 | 95.14 / 95.00 | 93.82 / 93.52 | 93.56 / 93.43 | 94.86 / 95.00 | 91.39 (observed) |
+| 30, 1 | 94.94 / 95.00 | 93.99 / 94.03 | 93.70 / 94.00 | 94.87 / 95.00 | 92.93 (observed) |
+| 30, 5 | 95.00 / 95.00 | 93.77 / 94.03 | 94.11 / 94.00 | 94.90 / 95.00 | 88.92 (observed) |
+| 300, 5 | 95.25 / 95.00 | 95.08 / 94.91 | 94.98 / 94.91 | 94.88 / 95.00 | 94.25 (observed) |
+
+The fitted AR(1) interval under-covers most with a short history and a long horizon: it treats
+φ̂ as known, and an error in φ̂ grows with h.
+
+### What is tested (`backend/tests/quant/series/test_forecast*.py`, `test_evaluate.py`, `tests/api/test_quant_forecast_api.py`)
+| Check | Kind |
+|---|---|
+| y = 3, 5, 4, 6, 8, m = 2: every baseline's points, σ̂ and SDs in fractions (rel 10⁻¹⁵), seasonal naive beyond two seasons | Hand-derived |
+| Drift variance h(1 + h/(T − 1)) by simulation at T = 6 (200,000 replications, 4 SEs) | Statistical (seeded) |
+| AR coefficients, forecasts and SEs against statsmodels `AutoReg` (rel 10⁻¹⁰, SEs rescaled by √(n_eff/(n_eff − p − 1))); orders against `ar_select_order` on three seeded series | Independent implementation |
+| AR(1): ψ-sum equals σ²(1 − φ²ʰ)/(1 − φ²); ψ-weights equal the impulse response of the recursion | Closed form |
+| Ljung-Box on AR residuals against `acorr_ljungbox(model_df=p)` (statistic rel 10⁻⁸, p rel 10⁻⁷) | Independent implementation |
+| Origins by hand (7 cases); MASE on y = 1, 3, 2, 4, 3, 5, 4, 6, 5, 7, 6, 8 with three origins = (5/8 + 7/11 + 9/14)/3 | Hand-derived |
+| No look-ahead: changing every value from an origin on leaves every forecast made there unchanged, for all five methods, with and without log, AR given and by AIC | Invariant |
+| Coverage: true-σ and true-parameter rows inside the 99.9 % binomial band around the nominal level; naive and drift inside the band around their exact values (n = 30, 300; 20,000 replications); the vectorised simulation formulas equal the model's methods (rel 10⁻¹²) | Statistical (seeded), cross-check |
+| A straight line (an exact AR(1) fit: σ̂ = 0, width-0 intervals, unit-root note), a flat training window (MASE left out), values near 10³⁰⁰ and 10⁻³⁰⁰ (scale invariance, rel 10⁻⁹), an explosive AR at 10³⁰⁶, a MASE too large to represent, n = 20 | Stated rules |
+| Every 422 above; schema bounds; a saved run holds positions and settings as sent, never names or values; replay identical for an upload and the three samples | Contract, data handling |
+
+### Per-run checks
+`intervals_nested` (80 % inside 95 %, exact identity), `variance_monotone` (naive, drift and AR
+SDs never fall with h, exact identity), `ar_psi_matches` (ψ against the impulse response, relative
+≤ 10⁻¹², floor 10⁻³⁰⁰; steps where both overflow are skipped), `evaluation_no_future` (each
+origin's training length equals the origin, exact identity).
+
+### Measured cost (2026-12-11, cloud CPU)
+Work units Σ n_eff·(columns + 4) over every fit, charged before running from T and the settings
+only; limit 150,000,000. About 14-18 ns per unit at T = 50,000. The costliest accepted requests
+(50,000 values: 200 origins with AR(1); 70 origins with AIC; AR(24), log, h = 100, period 1,000,
+80 origins) took 2.3-2.8 s (target 4 s). Observed, not a guarantee for other machines.
+
+## `quant.backtest.run` v1.0.0: the backtest engine (roadmap 6.1)
+
+### What it computes, and what it does not
+One price column of the 5.1 cleaned table, read by 5.5's loader (date order; gaps refused, never
+bridged; every price > 0), one rule from a fixed menu, and buy-and-hold over the same span. It
+fits nothing and chooses no parameter: the rule's settings are given. It models no market
+impact, borrowing fee, cash interest or financing; the risk-free rate is 0. Every metric is a
+point estimate from one path (intervals: `quant.backtest.walk_forward`, 6.2).
+
+| Quantity | Definition | Label |
+|---|---|---|
+| Signals | buy-and-hold +1; MA crossover sign(MA_fast − MA_slow) with a tie band 4·slow·ε·max(P in the slow window); momentum sign(Pₜ − Pₜ₋L) by exact comparison; mean reversion −1 if z ≥ k, +1 if z ≤ −k, z over the window ending at t (SD with n − 1; SD ≤ 8ε·max gives 0); long only maps −1 to 0 | Stated rules |
+| Window statistics | each window reduced on its own (blocks of 4,096), on P × 2^k (exact rescaling) | Bit-exact under truncation (tested) |
+| Positions | w₀ = 0, wₜ = sₜ₋₁: decided at close t, traded at close t + 1 | Stated rule |
+| Span | t = f + 2 .. n − 1, m = n − f − 2 ≥ 30 periods; E = 1 at the close of f + 1 | Stated rule |
+| Equity | 1 + Rₜ = (1 − c·τₜ)(1 + gₜ), gₜ = wₜ₋₁(Pₜ/Pₜ₋₁ − 1), τₜ = \|wₜ₋₁ − wₜ₋₂\|; a long factor is the ratio itself | Exact up to rounding |
+| Benchmark | buy-and-hold from the close of f + 1: (1 − c)P_{n−1}/P_{f+1} | Closed form |
+| Metrics | total E − 1; annual E^{q/m} − 1; volatility SD(R)·√q; Sharpe mean/SD·√q (null if the returns are constant to rounding, SD ≤ 8ε·max\|R\|); drawdown max(1 − E/running peak) from E = 1; turnover Στ·q/m; exposure; hit rate | Point estimates; √q assumes uncorrelated returns (Lo 2002) |
+| Break-even cost | c* = Σg/Στ(1 + g), so mean(R) = 0 exactly at c*; statuses no trades, loses before costs, above 500 bps, ruined | Exact identity |
+| Periods per year | given, or from the median date gap: 0.5-1.5 days gives 252 if ≥ 95 % weekdays else 365; otherwise round(365.25/median days) | Stated rule (heuristic) |
+| Ruin | 1 + gₜ ≤ 0 (a short through a doubling): equity 0 from t, metrics stop at t | Stated rule |
+
+Refused (422): a price ≤ 0 (count and first row), fewer than 30 evaluable periods, no periods per
+year without a date column, fast ≥ slow, any bound of the schema (fast 2-999 below slow 3-1,000, lookback 1-1,000, mean-reversion window 5-1,000, k 0.25-5,
+costs 0-500 bps, strict numbers), and prices whose ratios or compounded equity overflow.
+
+### What is tested (`backend/tests/quant/backtest/test_engine.py`, `tests/api/test_quant_backtest_api.py`, `tests/api/test_backtest_limits.py`, `tests/quant/test_samples.py`)
+| Check | Kind |
+|---|---|
+| P = 10, 11, 12, 11, 10, 11, 12, momentum L = 1, long and short, c = 1 %: positions, τ, gross, net and equity 1323/2000 in fractions; trading at the close seen gives 64827/68750 instead | Hand-derived |
+| P = 100 … 105 (8 prices), momentum L = 1, long only: c* = 10661/1649545 in fractions, mean(R) = 0 exactly at c*; in floats \|mean(R)\| ≤ 4ε·max(1 + \|g\|) | Hand-derived, rounding bound |
+| Benchmark against (1 − c)P_end/P_start within γ(4m + 3) (3 seeds × 4 values of f × 3 costs) | Closed form |
+| Truncation: for every t, signals on P[:t + 1] equal the full run's prefix, bit-exact, on 3 random series and the price samples, every rule and direction; a centred moving average fails | Invariant (with a power check) |
+| Constant prices (123.456, 0.1, 1/3, 1.7 × 10³⁰⁸): at most one trade; series scaled by 2⁶⁶⁴ and 2⁻⁵⁶⁵: identical signals and returns | Invariant |
+| Drawdown against the O(m²) definition (exact); momentum on 1/P is the negation (where 1/P keeps the order); q = 1 equals per period, Sharpe × √q | Brute force, invariants |
+| Ruin: a short through an exact doubling ends at the right period with equity 0; long only never ruins | Hand-derived |
+| Every 422 above; periods per year 252, 365, 52, 12 and 8,766 (hourly); a saved run holds positions and settings as sent, never names or values; replay identical; per-run checks pass for 3 samples × 4 rules × 2 directions | Contract, data handling |
+| Samples: business days; the momentum sample's r₁ + … + r₂₀ above 4 × √(20/n) (noise would not reach it); the mean-reverting log price's AR coefficient 0.97 within 4 standard errors | Fixed files |
+
+### Per-run checks
+`no_look_ahead` (5 cuts spread over the span, bit-exact, exact identity), `cost_identity`
+(1 + R = (1 − cτ)(1 + g) per period within 4ε(1 + |g|): a consistency check of the bookkeeping,
+not independent evidence), `benchmark_closed_form` (relative error ≤ γ(4m + 3)).
+
+### Measured cost (2026-12-11, cloud CPU)
+Work units n × (largest window + 1) × 6, limit 300,300,000 = the largest request the schema and
+data limits allow (50,000 prices, window 1,000), so the limit documents the worst case rather
+than refusing. That request (mean reversion, long and short) took 1.5 s including the upload
+(target 4 s); window statistics in blocks keep memory near 32 MB instead of 373 MB. Observed,
+not a guarantee for other machines.
+
+## `quant.backtest.walk_forward` v1.0.0: out-of-sample validation and Sharpe intervals (roadmap 6.2)
+
+### What it computes, and what it does not
+One rule from 6.1's menu (not buy-and-hold), a grid of its settings (1-20 values per parameter,
+sorted and de-duplicated; MA crossover keeps fast < slow pairs; at most 400 settings), and a
+split. Each fold ranks every setting by its in-sample Sharpe ratio on the train periods only and
+uses the winner on the test periods after them; the test windows join into one out-of-sample
+path beside buy-and-hold over the same periods. Plan: `docs/plans/ROADMAP_6_2_PLAN.md`.
+
+| Quantity | Definition | Label |
+|---|---|---|
+| Common span | S = max first signal + 2 over the grid, the same for every setting | Stated rule |
+| Holdout | train the first ⌊ρM⌋ periods (ρ 0.5-0.9), test the rest; both ≥ 20 | Stated rule |
+| Walk-forward | test windows of L_test stepping by L_test (the last cut at the end), train the last L_train periods (rolling) or all since S (anchored); windows ≥ 20; ≤ 100 folds | Stated rule |
+| Selection | per-period mean/SD of net returns (not cut at an earlier ruin) over the train periods; undefined if constant to rounding or a ruin inside; best wins, ties to the first in lexicographic grid order; all undefined → the first | Stated rule |
+| Joined path | w[t − 1] = the winner's w[t − 1] for every test period t; flat before; evaluated by 6.1's engine from f = T₁ − 2, so it starts flat and pays to enter, and a switch at a boundary is a trade | Exact (engine's arithmetic) |
+| Lo SE | √((1 + SR²/2)/m) per period, × √q | Asymptotic, i.i.d. returns |
+| Mertens SE | √((1 + SR²/2 − γ₃SR + (γ₄ − 3)SR²/4)/m), population skew and raw kurtosis, × √q | Asymptotic, i.i.d. returns |
+| Intervals | SR ± 1.959964·SE | Asymptotic |
+| Stationary bootstrap | block starts uniform, a new block with probability 1/b at each position (b = 1: i.i.d.), wrap-round; b = smallest integer with b³ ≥ m, capped at m/4; B 200-5,000; one seeded PCG64 stream (starts, then flags, in chunks of 10⁶ values); percentile 2.5 %/97.5 % (linear); resamples constant to rounding left out, no interval above 1 % | Approximate (Sharpe, mean × q); drawdown illustrative, no coverage evidence |
+| Ruin of the joined path | metrics stop there; no SE or interval | Stated rule |
+
+Refused (422): every schema bound (strict integers and numbers, list lengths), a split that
+leaves fewer than 20 train or test periods or more than 100 folds, a block above m/4, the 6.1
+data refusals, and the three work limits below.
+
+### What is tested (`tests/quant/backtest/test_uncertainty.py`, `test_walk_forward.py`, `tests/api/test_quant_backtest_wf_api.py`, `tests/api/test_backtest_limits.py`)
+| Check | Kind |
+|---|---|
+| Lo's SE against the exact SD of the Sharpe estimate under i.i.d. normal returns, from the noncentral t (√n·SR̂ ~ t′ₙ₋₁(√n·SR₀), scipy), relative 3/n at n = 50, 250, 1,000, SR₀ = 0, 0.1; the closed form √((n − 1)/((n − 3)n)) at SR₀ = 0 | Independent reference |
+| Mertens' SE equals Lo's at γ₃ = 0, γ₄ = 3 (4 ulps); against 100,000-series Monte Carlos at n = 500, SR₀ = 0.5, for Laplace (γ₄ = 6) and standardised χ²(5) (γ₃ = √1.6) returns within 4/√(2R) + 3/n, where Lo's SE is outside that band | Monte Carlo, with a power check |
+| Bootstrap indices: b = 1 equals the uniform draws exactly; chi-square on index counts (α = 0.001); completed block lengths average b within 4 SE; wrap-round; seed reproduces; chunked equals one draw | Invariants of the code path |
+| Folds by hand (holdout, rolling, anchored, cut last window, every refusal); selection on a hand grid with a known winner, ties, all undefined; joined positions and boundary costs in fractions | Hand-derived |
+| No future: cutting at a train end leaves the choice and the train Sharpe column identical; independently, random factors on later prices; a peeking grid is caught | Invariant (with a power check) |
+| One walk-forward fold with the holdout's train length equals the holdout (positions and metrics) | Invariant |
+| API: every 422 above, stored inputs hold positions and settings only, replay identical, ruined paths answer 200 without intervals | Contract, data handling |
+
+### Per-run checks
+`selection_no_future` (the series cut at the train end of the first, middle and last fold, every
+setting recomputed, that fold's choice and in-sample Sharpe ratios compared exactly),
+`oos_positions_match` (each test window holds the winner's positions exactly: checks the joining,
+not the choice), `bootstrap_seeded` (informational).
+
+### Measured cost (2026-12-11, cloud CPU)
+Three limits, each charged before any work: signals n × Σ over distinct windows (w + 1) × 4 ≤
+300,300,000; ranking settings × (n + Σ train lengths) ≤ 200,000,000 (the leak check's reruns,
+at most 3 × settings × n more, are not charged but are inside the timed cases); bootstrap B × m ≤
+10,000,000. The worst accepted requests (50,000 prices, 400 settings: anchored folds near the
+ranking limit; 20 mean-reversion windows near the signal limit; 100 rolling folds; B = 200)
+took 2.9-3.2 s with the upload (target 4 s). Observed, not a guarantee for other machines.
+
+### Observed, not derived
+On *Prices with momentum*, lookbacks 1, 5, 10, 20, 40, rolling 250/125, long and short, 5 bps:
+an out-of-sample Sharpe ratio of about 2.4 against 1.2 for buy-and-hold; one fold scored 4.7
+in-sample and −1.8 out-of-sample.
+
+## `quant.backtest.walk_forward.coverage` v1.0.0: coverage of Sharpe-ratio intervals (roadmap 6.2)
+
+Simulates series of n returns with SD 1 and mean SR₀ (so the true per-period Sharpe ratio is
+SR₀) and counts how often each 95 % interval contains SR₀. Scenarios: i.i.d. normal; i.i.d.
+Student-t, 5 df, scaled to SD 1 (kurtosis 9); AR(1) with φ = 0.3 started from its stationary
+distribution (by a linear filter). SR₀ −0.2 to 0.5, n 50-2,000, 100-5,000 series, bootstrap
+optional (100-1,000 resamples, b = ⌈n^{1/3}⌉ capped at n/4, each series from its own seed drawn
+after all the returns; returns scaled to SD 0.001 so all are above −1, which leaves the Sharpe
+ratio unchanged). Limits: series × n ≤ 2 × 10⁷ (not reachable within the schema), series × B ×
+n ≤ 5 × 10⁷.
+
+| Row | Large-n limit | Label |
+|---|---|---|
+| Lo | 95 % for i.i.d. normal; t₅: 2Φ(1.96√((1 + SR₀²/2)/(1 + 2SR₀²))) − 1, 95 % only at SR₀ = 0 (94.8 % at 0.1); AR(1): 2Φ(1.96√((1 + SR₀²/2)/v)) − 1 with v = (1 + φ)/(1 − φ) + SR₀²(1 + φ²)/(2(1 − φ²)), 85.0 % at SR₀ = 0 | Asymptotic (delta method) |
+| Mertens | 95 % for any i.i.d. returns with a finite fourth moment (t₅: reached slowly); AR(1): as Lo (normal returns) | Asymptotic (delta method) |
+| Bootstrap | about 95 % only as b grows with n | Approximate |
+
+Measured coverage is labelled observed; the 99.9 % binomial band around 95 % is shown only where
+95 % is the limit, as an informational check. **Tested:** Lo's coverage at n = 2,000, 5,000
+normal series, SR₀ = 0 and 0.2 (fixed seed), inside the 99.9 % binomial band of 95 % widened by
+0.5 % for the finite-n gap (also Mertens); AR(1) Lo coverage near 85 % (± 4 %); the AR(1)
+recursion against a loop on the same draws; moments against scipy; Lo and Mertens hit counts
+against a brute-force loop. **Observed** (seed 1, n = 250, 1,000 series, SR₀ = 0.1): normal Lo
+94.5 %, Mertens 94.5 %, bootstrap 92.5 %; AR(1) Lo 83.8 %, Mertens 83.9 %, bootstrap 90.9 %.
+**Finding:** on t₅ returns, Mertens' SE converges slowly (Monte Carlo SD / SE 0.964 at n = 500,
+0.985 at 2,000, 1.003 at 8,000; the 8th moment is infinite), so the unit tests use Laplace and
+χ²(5) returns instead.
+
 ## `quant.foundations.descriptive` v1.0.0: describing data the IB way (IB Foundations Q1)
 
 Track A module (Maths AA 4.2-4.3, conventions from secondary sources, see

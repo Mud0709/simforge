@@ -1,0 +1,702 @@
+"use client";
+
+import type { Data } from "plotly.js";
+import Link from "next/link";
+import { useMemo, useRef, useState } from "react";
+
+import {
+  ApiError,
+  type ForecastCoverageResponse,
+  type ForecastResponse,
+  forecastSeries,
+  runForecastCoverage,
+} from "@/lib/api/client";
+import { formatSig } from "@/lib/format";
+import { requestSource, useQuantData } from "@/lib/quant/dataset";
+import { AssumptionsList } from "./AssumptionsList";
+import { ChecksTable } from "./ChecksTable";
+import { CsvDownloads } from "./CsvDownloads";
+import { PlotlyChart } from "./PlotlyChart";
+import { parseBounded } from "./SeriesLab";
+
+type Method = ForecastResponse["resolved"]["methods"][number];
+type Scenario = ForecastCoverageResponse["scenario"];
+
+const METHODS: [Method, string][] = [
+  ["mean", "mean (the average of the past)"],
+  ["naive", "naive (the last value)"],
+  ["seasonal_naive", "seasonal naive (the value one season ago; needs a period)"],
+  ["drift", "drift (the line from the first value to the last)"],
+  ["ar", "AR(p) (a regression on the last p values)"],
+];
+const NAMES: Record<Method, string> = {
+  mean: "mean",
+  naive: "naive",
+  seasonal_naive: "seasonal naive",
+  drift: "drift",
+  ar: "AR",
+};
+const ROWS: Record<string, string> = {
+  naive_known_sigma: "naive, true σ",
+  naive: "naive, estimated σ",
+  drift: "drift, estimated σ",
+  ar1_known_parameters: "AR(1), true parameters",
+  ar1_fitted: "AR(1), fitted (plug-in)",
+};
+
+const num = (x: number | null | undefined) => (x === null || x === undefined ? "—" : formatSig(x));
+const percent = (x: number) => `${(x * 100).toFixed(1)}%`;
+const integer = (x: number) => x.toLocaleString("en-GB");
+
+function message(err: unknown): string {
+  return err instanceof ApiError ? err.message : "Could not reach the server. Try again.";
+}
+
+function ForecastChart({ result, banded }: { result: ForecastResponse; banded: Method | null }) {
+  const h = result.resolved.horizon;
+  const data = useMemo<Data[]>(() => {
+    const future = Array.from({ length: h }, (_, j) => result.resolved.t + j);
+    const lines: Data[] = [];
+    const f = result.forecasts.find((x) => x.method === banded);
+    if (f) {
+      for (const iv of [...f.intervals].sort((a, b) => b.level - a.level)) {
+        const pct = Math.round(iv.level * 100);
+        lines.push({
+          type: "scatter",
+          mode: "lines",
+          name: `${NAMES[f.method]} ${pct}% interval`,
+          x: [...future, ...[...future].reverse()],
+          y: [...iv.upper, ...[...iv.lower].reverse()],
+          fill: "toself",
+          fillcolor: pct === 95 ? "rgba(37, 99, 235, 0.12)" : "rgba(37, 99, 235, 0.25)",
+          line: { width: 0 },
+          hoverinfo: "skip",
+        } as Data);
+      }
+    }
+    lines.push({
+      type: "scatter",
+      mode: "lines",
+      name: result.column.name,
+      x: result.plot.positions,
+      y: result.plot.values,
+      line: { color: "#111827" },
+    } as Data);
+    for (const m of result.forecasts) {
+      lines.push({
+        type: "scatter",
+        mode: "lines",
+        name: `${NAMES[m.method]} (${m.point_label})`,
+        x: future,
+        y: m.point,
+      } as Data);
+    }
+    return lines;
+  }, [result, banded, h]);
+  return (
+    <PlotlyChart
+      title={`${result.column.name} and ${h}-step forecasts`}
+      data={data}
+      layout={{
+        xaxis: { title: { text: "position in the series (forecasts after the last value)" } },
+        yaxis: { title: { text: result.column.name } },
+      }}
+      height={360}
+    />
+  );
+}
+
+function StepChart({ result }: { result: ForecastResponse }) {
+  const ev = result.evaluation;
+  if (!ev) return null;
+  const steps = Array.from({ length: result.resolved.horizon }, (_, j) => j + 1);
+  return (
+    <PlotlyChart
+      title="Error against steps ahead (MAE at each step, over the origins)"
+      data={ev.scores.map(
+        (s) =>
+          ({
+            type: "scatter",
+            mode: "lines+markers",
+            name: NAMES[s.method],
+            x: steps,
+            y: s.step_mae,
+          }) as Data,
+      )}
+      layout={{
+        xaxis: { title: { text: "steps ahead" }, dtick: 1 },
+        yaxis: { title: { text: "mean absolute error" }, rangemode: "tozero" },
+      }}
+      height={300}
+    />
+  );
+}
+
+function Accuracy({ result }: { result: ForecastResponse }) {
+  const ev = result.evaluation;
+  if (!ev) {
+    return (
+      <p className="note" data-testid="forecast-no-evaluation">
+        No evaluation (origins set to 0).
+      </p>
+    );
+  }
+  const bench = NAMES[ev.benchmark];
+  return (
+    <section aria-labelledby="forecast-accuracy-heading" data-testid="forecast-accuracy">
+      <h3 id="forecast-accuracy-heading">Accuracy by rolling origin</h3>
+      <p>
+        {ev.origins.length} origins, from {ev.origins[0]} values of training to{" "}
+        {ev.origins[ev.origins.length - 1]}. At each one every method is refitted on the values up
+        to it only and forecasts the next {result.resolved.horizon}. MASE divides each error by the
+        in-sample {bench} error of that training window: below 1 beats it on average.
+      </p>
+      <table className="data-table">
+        <caption>Observed on this series and period, not a general ranking of methods.</caption>
+        <thead>
+          <tr>
+            <th scope="col">Method</th>
+            <th scope="col">MAE</th>
+            <th scope="col">RMSE</th>
+            <th scope="col">MASE</th>
+            <th scope="col">Against {bench}</th>
+          </tr>
+        </thead>
+        <tbody>
+          {ev.scores.map((s) => (
+            <tr key={s.method}>
+              <th scope="row">{NAMES[s.method]}</th>
+              <td>{num(s.mae)}</td>
+              <td>{num(s.rmse)}</td>
+              <td>{num(s.mase)}</td>
+              <td>
+                {s.method === ev.benchmark
+                  ? "the benchmark"
+                  : s.worse_than_benchmark === null
+                    ? "not comparable"
+                    : s.worse_than_benchmark
+                      ? `worse than ${bench}`
+                      : `no worse than ${bench}`}
+                {s.failed > 0 ? ` (${s.failed} origin(s) failed)` : ""}
+              </td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+      <StepChart result={result} />
+    </section>
+  );
+}
+
+function ArSection({ result }: { result: ForecastResponse }) {
+  const ar = result.ar;
+  if (!ar) return null;
+  return (
+    <section aria-labelledby="forecast-ar-heading" data-testid="forecast-ar">
+      <h3 id="forecast-ar-heading">The AR({ar.order}) model</h3>
+      <p>
+        Order {ar.order}, {ar.chosen_by === "aic" ? "chosen by AIC" : "as given"}; fitted on{" "}
+        {integer(ar.n_eff)} rows (the first {ar.order} values only start the lags). One-step σ̂ ={" "}
+        {num(ar.sigma)}. Largest root {num(ar.largest_root)}:{" "}
+        {ar.stationary ? "stationary" : "not stationary (the intervals grow without bound)"}.
+      </p>
+      <table className="data-table">
+        <caption>
+          Standard errors: conditional on the first p values, valid for large samples.
+        </caption>
+        <thead>
+          <tr>
+            <th scope="col">Term</th>
+            <th scope="col">Estimate</th>
+            <th scope="col">SE</th>
+          </tr>
+        </thead>
+        <tbody>
+          {ar.coefficients.map((c) => (
+            <tr key={c.name}>
+              <th scope="row">{c.name}</th>
+              <td>{num(c.estimate)}</td>
+              <td>{num(c.se)}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+      <p data-testid="forecast-ljung-box">
+        Ljung-Box on the residuals, {ar.ljung_box_h} lags
+        {ar.ljung_box_df !== null ? `, ${ar.ljung_box_df} degrees of freedom` : ""}:{" "}
+        {ar.ljung_box_p === null
+          ? "not computed (see the notes)."
+          : `Q = ${num(ar.ljung_box_statistic)}, p = ${num(ar.ljung_box_p)} (asymptotic). A small p says the residuals still remember their past.`}
+      </p>
+    </section>
+  );
+}
+
+function ForecastTable({ result }: { result: ForecastResponse }) {
+  const steps = Array.from({ length: result.resolved.horizon }, (_, j) => j + 1);
+  return (
+    <table className="data-table" data-testid="forecast-table">
+      <caption>
+        Point forecasts ({result.settings.log ? "medians, from the log scale" : "means"}); the
+        intervals are in the chart and the CSV.
+      </caption>
+      <thead>
+        <tr>
+          <th scope="col">Steps ahead</th>
+          {result.forecasts.map((f) => (
+            <th scope="col" key={f.method}>
+              {NAMES[f.method]}
+            </th>
+          ))}
+        </tr>
+      </thead>
+      <tbody>
+        {steps.map((j) => (
+          <tr key={j}>
+            <th scope="row">{j}</th>
+            {result.forecasts.map((f) => (
+              <td key={f.method}>{num(f.point[j - 1])}</td>
+            ))}
+          </tr>
+        ))}
+      </tbody>
+    </table>
+  );
+}
+
+function ForecastSection() {
+  const { dataset, recipe } = useQuantData();
+  const [column, setColumn] = useState("");
+  const [timeColumn, setTimeColumn] = useState("");
+  const [log, setLog] = useState(false);
+  const [horizonText, setHorizonText] = useState("");
+  const [periodText, setPeriodText] = useState("");
+  const [chosen, setChosen] = useState<Method[]>([]);
+  const [orderText, setOrderText] = useState("");
+  const [originsText, setOriginsText] = useState("20");
+  const [initialText, setInitialText] = useState("");
+  const [save, setSave] = useState(false);
+  const [banded, setBanded] = useState<Method | null>(null);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const [result, setResult] = useState<ForecastResponse | null>(null);
+  const [resultKey, setResultKey] = useState<string | null>(null);
+  const latest = useRef(0);
+
+  const horizon = parseBounded(horizonText, 1, 100);
+  const period = parseBounded(periodText, 2, 1000);
+  const order = parseBounded(orderText, 1, 24);
+  const origins = parseBounded(originsText, 0, 200);
+  const initial = parseBounded(initialText, 10, 50000);
+  const hasPeriod = period !== null && period !== "bad";
+  const methods = chosen.length === 0 ? null : chosen;
+  const key = JSON.stringify([
+    dataset?.label,
+    dataset?.options,
+    recipe,
+    column.trim(),
+    timeColumn.trim(),
+    log,
+    horizon,
+    period,
+    methods,
+    order,
+    origins,
+    initial,
+  ]);
+  const stale = result !== null && resultKey !== key;
+  const problem =
+    column.trim() === ""
+      ? "Name the column to forecast."
+      : horizon === "bad"
+        ? "The horizon is a whole number from 1 to 100 (or empty for the default)."
+        : period === "bad"
+          ? "The period is a whole number from 2 to 1,000 (or empty for none)."
+          : order === "bad"
+            ? "The AR order is a whole number from 1 to 24 (or empty for AIC)."
+            : origins === "bad" || origins === null
+              ? "Origins is a whole number from 0 to 200."
+              : initial === "bad"
+                ? "The initial window is a whole number of at least 10 (or empty)."
+                : chosen.includes("seasonal_naive") && !hasPeriod
+                  ? "Seasonal naive needs a period."
+                  : null;
+
+  function toggle(m: Method, on: boolean) {
+    setChosen((c) =>
+      on
+        ? METHODS.map(([x]) => x).filter((x) => x === m || c.includes(x))
+        : c.filter((x) => x !== m),
+    );
+  }
+
+  async function run() {
+    if (
+      !dataset ||
+      problem ||
+      horizon === "bad" ||
+      period === "bad" ||
+      order === "bad" ||
+      origins === "bad" ||
+      origins === null ||
+      initial === "bad"
+    )
+      return;
+    const id = ++latest.current;
+    const requestKey = key;
+    setBusy(true);
+    setError(null);
+    try {
+      const out = await forecastSeries({
+        source: await requestSource(dataset),
+        options: dataset.options,
+        recipe: { steps: recipe },
+        column: column.trim(),
+        time_column: timeColumn.trim() === "" ? null : timeColumn.trim(),
+        log,
+        horizon,
+        period,
+        methods,
+        ar_order: order,
+        origins,
+        initial,
+        save_experiment: save,
+      });
+      if (id !== latest.current) return;
+      setResult(out);
+      setResultKey(requestKey);
+      const methodsOut = out.forecasts.map((f) => f.method);
+      setBanded((b) =>
+        b !== null && methodsOut.includes(b)
+          ? b
+          : ((methodsOut.includes("ar") ? "ar" : methodsOut[0]) ?? null),
+      );
+    } catch (err) {
+      if (id === latest.current) setError(message(err));
+    } finally {
+      if (id === latest.current) setBusy(false);
+    }
+  }
+
+  if (!dataset) {
+    return (
+      <p className="note" data-testid="forecast-needs-profile">
+        Choose a file or a sample on the <Link href="/quant/datasets">dataset page</Link> first (the{" "}
+        <em>Random-walk prices</em>, <em>AR(1) series</em> and <em>Monthly series with a season</em>{" "}
+        samples suit this page); its cleaning recipe is applied here too.
+      </p>
+    );
+  }
+  return (
+    <>
+      <p>
+        Forecasting <strong data-testid="forecast-dataset">{dataset.label}</strong>
+        {recipe.length > 0 ? `, cleaned by a recipe of ${recipe.length} step(s)` : ""}.{" "}
+        <Link href="/quant/datasets">Change the file or the recipe</Link>.
+      </p>
+      <label>
+        Column (numeric)
+        <input value={column} onChange={(e) => setColumn(e.target.value)} />
+      </label>
+      <label>
+        Date column (optional: without it the file&apos;s row order is the time order)
+        <input value={timeColumn} onChange={(e) => setTimeColumn(e.target.value)} />
+      </label>
+      <label className="checkbox">
+        <input type="checkbox" checked={log} onChange={(e) => setLog(e.target.checked)} />
+        Forecast the log (every value above 0; the point becomes the median)
+      </label>
+      <label>
+        Horizon, steps ahead (empty = 10, or less for a short series)
+        <input
+          value={horizonText}
+          onChange={(e) => setHorizonText(e.target.value)}
+          inputMode="numeric"
+        />
+      </label>
+      <label>
+        Seasonal period (empty = none; 12 for monthly data with a yearly cycle)
+        <input
+          value={periodText}
+          onChange={(e) => setPeriodText(e.target.value)}
+          inputMode="numeric"
+        />
+      </label>
+      <fieldset>
+        <legend>Methods (none ticked = every method that applies)</legend>
+        {METHODS.map(([m, label]) => (
+          <label className="checkbox" key={m}>
+            <input
+              type="checkbox"
+              checked={chosen.includes(m)}
+              disabled={m === "seasonal_naive" && !hasPeriod && !chosen.includes(m)}
+              onChange={(e) => toggle(m, e.target.checked)}
+            />
+            {label}
+          </label>
+        ))}
+      </fieldset>
+      <label>
+        AR order p (empty = chosen by AIC, up to 12)
+        <input
+          value={orderText}
+          onChange={(e) => setOrderText(e.target.value)}
+          inputMode="numeric"
+        />
+      </label>
+      <label>
+        Evaluation origins (0 to 200; 0 = no evaluation)
+        <input
+          value={originsText}
+          onChange={(e) => setOriginsText(e.target.value)}
+          inputMode="numeric"
+        />
+      </label>
+      <label>
+        First training window, values (empty = about half the series)
+        <input
+          value={initialText}
+          onChange={(e) => setInitialText(e.target.value)}
+          inputMode="numeric"
+        />
+      </label>
+      <label className="checkbox">
+        <input type="checkbox" checked={save} onChange={(e) => setSave(e.target.checked)} />
+        Save to the experiment log (hashes, column positions and the settings; never names or rows)
+      </label>
+      {problem && column !== "" && (
+        <p className="api-error" role="alert">
+          {problem}
+        </p>
+      )}
+      <button type="button" onClick={() => void run()} disabled={busy || problem !== null}>
+        {busy ? "Forecasting…" : "Forecast"}
+      </button>
+      {error && (
+        <p className="api-error" role="alert">
+          {error}
+        </p>
+      )}
+      {result && (
+        <div className={stale ? "stale" : undefined} data-testid="forecast-result">
+          {stale && (
+            <p className="note" role="status">
+              The choices, the recipe or the dataset have changed since this forecast: forecast
+              again.
+            </p>
+          )}
+          <dl className="fit-summary" data-testid="forecast-summary">
+            <dt>Values</dt>
+            <dd>{integer(result.resolved.t)}</dd>
+            <dt>Horizon</dt>
+            <dd>{result.resolved.horizon} steps ahead</dd>
+            <dt>Benchmark</dt>
+            <dd>{NAMES[result.resolved.benchmark]}</dd>
+          </dl>
+          <label>
+            Show the intervals of
+            <select
+              value={banded ?? ""}
+              onChange={(e) => setBanded(e.target.value === "" ? null : (e.target.value as Method))}
+            >
+              <option value="">no method</option>
+              {result.forecasts.map((f) => (
+                <option key={f.method} value={f.method}>
+                  {NAMES[f.method]}
+                </option>
+              ))}
+            </select>
+          </label>
+          <ForecastChart result={result} banded={banded} />
+          {banded !== null && (
+            <p className="note">
+              Shaded: the 80% (darker) and 95% intervals of the chosen method, approximate (normal
+              quantiles with an estimated σ). Each is right only if that method&apos;s own model of
+              the series is right.
+            </p>
+          )}
+          {result.plot.k > 1 && (
+            <p className="note">
+              The history shows every {result.plot.k}th value plus the last{" "}
+              {2 * result.resolved.horizon}; every statistic uses all of them.
+            </p>
+          )}
+          <ForecastTable result={result} />
+          {result.notes.length > 0 && (
+            <ul data-testid="forecast-notes">
+              {result.notes.map((n) => (
+                <li key={n}>{n}</li>
+              ))}
+            </ul>
+          )}
+          <Accuracy result={result} />
+          <ArSection result={result} />
+          <CsvDownloads response={result} />
+          <h3>Assumptions</h3>
+          <AssumptionsList assumptions={result.assumptions} />
+          <h3>Checks</h3>
+          <ChecksTable checks={result.checks} format={num} />
+          <p className="note">{result.method_note}</p>
+        </div>
+      )}
+    </>
+  );
+}
+
+function CoverageSection() {
+  const [scenario, setScenario] = useState<Scenario>("random_walk");
+  const [n, setN] = useState("30");
+  const [horizon, setHorizon] = useState("1");
+  const [reps, setReps] = useState("5000");
+  const [level, setLevel] = useState<0.8 | 0.95>(0.95);
+  const [seed, setSeed] = useState("12345");
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const [result, setResult] = useState<ForecastCoverageResponse | null>(null);
+  const [resultKey, setResultKey] = useState<string | null>(null);
+  const key = JSON.stringify([scenario, n, horizon, reps, level, seed]);
+  const stale = result !== null && resultKey !== key;
+  const latest = useRef(0);
+
+  async function run() {
+    const id = ++latest.current;
+    const requestKey = key;
+    setBusy(true);
+    setError(null);
+    try {
+      const out = await runForecastCoverage({
+        scenario,
+        n: Number(n),
+        horizon: Number(horizon),
+        replications: Number(reps),
+        level,
+        seed: Number(seed),
+        save_experiment: false,
+      });
+      if (id !== latest.current) return;
+      setResult(out);
+      setResultKey(requestKey);
+    } catch (err) {
+      if (id === latest.current) setError(message(err));
+    } finally {
+      if (id === latest.current) setBusy(false);
+    }
+  }
+
+  return (
+    <>
+      <p>
+        Coverage is the share of simulated futures that landed inside the interval: out of N
+        simulated series, how many times the value h steps ahead fell inside it. The target is 80%
+        or 95%.
+      </p>
+      <div className="field-row">
+        <label>
+          Series to simulate
+          <select value={scenario} onChange={(e) => setScenario(e.target.value as Scenario)}>
+            <option value="random_walk">Random walk (naive and drift intervals)</option>
+            <option value="ar1">AR(1), φ = 0.7 (true and fitted AR intervals)</option>
+          </select>
+        </label>
+        <label>
+          History length n (20 to 1,000)
+          <input type="number" value={n} onChange={(e) => setN(e.target.value)} />
+        </label>
+        <label>
+          Steps ahead (1 to 20)
+          <input type="number" value={horizon} onChange={(e) => setHorizon(e.target.value)} />
+        </label>
+        <label>
+          Simulated series (100 to 20,000)
+          <input type="number" value={reps} onChange={(e) => setReps(e.target.value)} />
+        </label>
+        <label>
+          Interval level
+          <select value={level} onChange={(e) => setLevel(Number(e.target.value) as 0.8 | 0.95)}>
+            <option value={0.8}>80%</option>
+            <option value={0.95}>95%</option>
+          </select>
+        </label>
+        <label>
+          Seed
+          <input type="number" value={seed} onChange={(e) => setSeed(e.target.value)} />
+        </label>
+      </div>
+      <button type="button" onClick={() => void run()} disabled={busy}>
+        {busy ? "Simulating…" : "Run coverage simulation"}
+      </button>
+      {error && (
+        <p className="api-error" role="alert">
+          {error}
+        </p>
+      )}
+      {result && (
+        <div className={stale ? "stale" : undefined} data-testid="forecast-coverage-result">
+          {stale && (
+            <p className="note" role="status">
+              The settings have changed since this simulation: run it again.
+            </p>
+          )}
+          <table className="data-table" data-testid="forecast-coverage-table">
+            <thead>
+              <tr>
+                <th scope="col">Interval</th>
+                <th scope="col">Caught the future value</th>
+                <th scope="col">Coverage</th>
+                <th scope="col">Exact coverage</th>
+                <th scope="col">99.9% band</th>
+              </tr>
+            </thead>
+            <tbody>
+              {result.rows.map((r) => (
+                <tr key={r.row}>
+                  <th scope="row">{ROWS[r.row] ?? r.row}</th>
+                  <td>
+                    {integer(r.hits)} of {integer(result.replications)}
+                  </td>
+                  <td>{percent(r.coverage)}</td>
+                  <td>{r.exact === null ? "observed only" : percent(r.exact)}</td>
+                  <td>
+                    {r.band_low === null || r.band_high === null
+                      ? "—"
+                      : `${percent(r.band_low)} to ${percent(r.band_high)}`}
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+          <p className="note">
+            With the true σ or the true parameters an interval is exact. With σ estimated, a z
+            interval is a little too narrow; for naive and drift on a random walk the shortfall is
+            known exactly (Student-t). The fitted AR(1) treats its estimates as known, so its
+            coverage is only observed.
+          </p>
+          <h3>Checks</h3>
+          <ChecksTable checks={result.checks} format={num} />
+          <AssumptionsList assumptions={result.assumptions} />
+        </div>
+      )}
+    </>
+  );
+}
+
+/** Roadmap 5.6: forecasts against simple baselines, scored honestly, with intervals checked. */
+export function ForecastLab() {
+  return (
+    <>
+      <section aria-labelledby="forecast-heading">
+        <h2 id="forecast-heading">Forecast a series</h2>
+        <ForecastSection />
+      </section>
+      <section aria-labelledby="forecast-coverage-heading">
+        <h2 id="forecast-coverage-heading">Do the intervals keep their promise?</h2>
+        <CoverageSection />
+      </section>
+      <p className="next-step">
+        <Link href="/quant/backtest" data-testid="forecast-to-backtest">
+          Turn a view about the next move into a trading rule, and backtest it
+        </Link>
+      </p>
+    </>
+  );
+}
