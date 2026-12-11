@@ -193,6 +193,21 @@ def _overrides(options: ParseOptions, n_columns: int) -> dict[int, ColumnType]:
     return out
 
 
+def numeric_summary(s: st.NumericStats) -> NumericSummary:
+    """The API form of 1.3's numeric statistics (shared with the 5.2 exploration)."""
+    return NumericSummary(
+        count=s.count,
+        mean=s.mean,
+        std=s.std,
+        min=s.min,
+        q1=s.q1,
+        median=s.median,
+        q3=s.q3,
+        max=s.max,
+        histogram=HistogramBins(edges=s.bin_edges, counts=s.bin_counts),
+    )
+
+
 def _profile_column(
     index: int, name: str, cells: list[str], markers: frozenset[str], override: ColumnType | None
 ) -> ColumnProfile:
@@ -206,17 +221,7 @@ def _profile_column(
     if valid and typing.type == "numeric":
         s = st.numeric_stats([float(v) for v in valid])
         notes.extend(s.notes)
-        numeric = NumericSummary(
-            count=s.count,
-            mean=s.mean,
-            std=s.std,
-            min=s.min,
-            q1=s.q1,
-            median=s.median,
-            q3=s.q3,
-            max=s.max,
-            histogram=HistogramBins(edges=s.bin_edges, counts=s.bin_counts),
-        )
+        numeric = numeric_summary(s)
     elif valid and typing.type == "date":
         pairs = [(v, parse_date(v)) for v in valid]
         d = st.date_stats([(v, p) for v, p in pairs if p is not None])
@@ -247,8 +252,9 @@ def _profile_column(
         missing_count=typing.missing,
         invalid_count=typing.invalid,
         valid_count=len(valid),
-        missing_percent=100.0 * typing.missing / n,
-        invalid_percent=100.0 * typing.invalid / n,
+        # A cleaned table may keep no rows (5.1); a parsed file always has at least one.
+        missing_percent=100.0 * typing.missing / n if n else 0.0,
+        invalid_percent=100.0 * typing.invalid / n if n else 0.0,
         missing_markers_found=dict(sorted(found.items())),
         kind_counts=KindCounts(
             number=k[Kind.NUMBER],
@@ -364,20 +370,19 @@ def _checks(
     ]
 
 
-def run(request: ProfileRequest) -> ProfileComputation:
-    start = time.perf_counter()
-    source = request.source
-    if isinstance(source, UploadSource):
-        data = decode_upload(source)
-    else:
-        data = sample_bytes(source.sample_id)
-    sha256 = hashlib.sha256(data).hexdigest()
-    # The identity is the bytes: an upload identical to a bundled sample *is* that sample, so
-    # it is reported (and replayed) as the sample, whichever way it arrived.
-    sample_id = sample_with_hash(sha256)
-    options = request.options
-    table = parse_csv(data, options.delimiter)
-    overrides = _overrides(options, len(table.header))
+@dataclass(frozen=True, slots=True)
+class TableDescription:
+    columns: list[ColumnProfile]
+    duplicates: DuplicateSummary
+    preview: Preview
+    missing_cells: int
+    checks: list[ValidationCheck]
+
+
+def describe_table(
+    table: ParsedTable, options: ParseOptions, overrides: dict[int, ColumnType]
+) -> TableDescription:
+    """The profile of a text table: shared by this model and the 5.1 cleaned table."""
     markers = frozenset(options.missing_markers)
 
     columns = [
@@ -413,6 +418,35 @@ def run(request: ProfileRequest) -> ProfileComputation:
         truncated += sum(1 for _, cut in shown if cut)
         preview_rows.append([text for text, _ in shown])
 
+    return TableDescription(
+        columns=columns,
+        duplicates=duplicates,
+        preview=Preview(
+            columns=[_display(h)[0] for h in table.header],
+            rows=preview_rows,
+            truncated_cells=truncated,
+        ),
+        missing_cells=sum(c.missing_count for c in columns),
+        checks=_checks(len(table.rows), columns, duplicates),
+    )
+
+
+def run(request: ProfileRequest) -> ProfileComputation:
+    start = time.perf_counter()
+    source = request.source
+    if isinstance(source, UploadSource):
+        data = decode_upload(source)
+    else:
+        data = sample_bytes(source.sample_id)
+    sha256 = hashlib.sha256(data).hexdigest()
+    # The identity is the bytes: an upload identical to a bundled sample *is* that sample, so
+    # it is reported (and replayed) as the sample, whichever way it arrived.
+    sample_id = sample_with_hash(sha256)
+    options = request.options
+    table = parse_csv(data, options.delimiter)
+    overrides = _overrides(options, len(table.header))
+    described = describe_table(table, options, overrides)
+
     return ProfileComputation(
         dataset=DatasetIdentity(
             source="sample" if sample_id else "upload",
@@ -423,14 +457,10 @@ def run(request: ProfileRequest) -> ProfileComputation:
         ),
         options=options,
         table=table,
-        columns=columns,
-        duplicates=duplicates,
-        preview=Preview(
-            columns=[_display(h)[0] for h in table.header],
-            rows=preview_rows,
-            truncated_cells=truncated,
-        ),
-        missing_cells=sum(c.missing_count for c in columns),
-        checks=_checks(len(table.rows), columns, duplicates),
+        columns=described.columns,
+        duplicates=described.duplicates,
+        preview=described.preview,
+        missing_cells=described.missing_cells,
+        checks=described.checks,
         elapsed_ms=(time.perf_counter() - start) * 1e3,
     )

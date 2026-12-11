@@ -165,8 +165,8 @@ export function QuantSummary({ result }: Props) {
         <div>
           <dt>Missing cells</dt>
           <dd data-testid="profile-missing">
-            {integer(result.missing_cells)} of {integer(cells)} (
-            {percent((100 * result.missing_cells) / cells)})
+            {integer(result.missing_cells)} of {integer(cells)}
+            {cells > 0 && ` (${percent((100 * result.missing_cells) / cells)})`}
           </dd>
         </div>
         <div>

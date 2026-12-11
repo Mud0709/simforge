@@ -246,6 +246,21 @@ typed) and a few counts.
 
 ![Dataset profile workspace: missing values, a histogram, column types and accounting checks](docs/images/quant-lab.png)
 
+**Cleaning recipes** (roadmap 5.1, the Clean section of `/quant/datasets`). Build an ordered
+list of named steps (drop duplicates, drop or fill missing values, carry the last value forward
+after a date sort, keep rows in a range or by category, rename, retype, sort) and apply it to
+the original file. A log shows the rows before and after and the cells changed by every step,
+followed by the cleaned table's profile and exact accounting checks. The file is never edited
+and the recipe is never stored: a saved run keeps only its SHA-256, and a replay asks for the
+recipe again (copy it as JSON from the editor).
+
+**Exploration** (roadmap 5.2, `/quant/explore`). Pick up to 8 numeric columns of the cleaned
+table and an optional date column: a scatter matrix, a time plot per column with gaps shaded
+(intervals over 1.5 × the median, a heuristic), and per column the profile's statistics plus
+the lag-1 autocorrelation, computed in time order when a date column is chosen. Charts draw
+every k-th complete row (stated on the page); statistics use every row. Checked against NIST
+StRD certified values.
+
 **IB Foundations: describing data the IB way** (`/foundations/quant/descriptive`, Track A,
 Maths AA 4.2-4.3). Type a data set and get the mean, median, mode, quartiles, σ, the 1.5 × IQR
 outliers and a box plot, with the IB conventions (medians of halves, σ dividing by n) beside

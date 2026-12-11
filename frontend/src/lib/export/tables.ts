@@ -17,6 +17,8 @@ import type {
   Nk3Response,
   OscillatorIntegratorResponse,
   OscillatorResponse,
+  CleanResponse,
+  ExploreResponse,
   ProfileResponse,
   ProjectileResponse,
   QuadraticAngleSweepResponse,
@@ -962,7 +964,7 @@ export function marketTables(r: MarketResponse): Table[] {
 }
 
 /** Per-column statistics only. Never the file's rows: no preview, examples or top values. */
-export function profileTables(r: ProfileResponse): Table[] {
+export function profileTables(r: Pick<ProfileResponse, "columns">): Table[] {
   const cs = r.columns;
   const c = (name: string, pick: (x: (typeof cs)[number]) => Cell): Column => ({
     name,
@@ -1002,6 +1004,67 @@ export function profileTables(r: ProfileResponse): Table[] {
       ],
     },
   ];
+}
+
+/** Roadmap 5.1: what every recipe step did, then the cleaned table's column statistics. */
+export function cleanTables(r: CleanResponse): Table[] {
+  const log = r.recipe_log;
+  return [
+    {
+      name: "recipe_log",
+      label: "recipe log",
+      columns: [
+        { name: "step", values: log.map((s) => s.step) },
+        { name: "op", values: log.map((s) => s.op) },
+        { name: "rows_before", values: log.map((s) => s.rows_before) },
+        { name: "rows_after", values: log.map((s) => s.rows_after) },
+        { name: "cells_changed", values: log.map((s) => s.cells_changed) },
+        { name: "note", values: log.map((s) => s.note) },
+      ],
+    },
+    ...profileTables(r),
+  ];
+}
+
+/** Roadmap 5.2: per-column statistics, the shown scatter rows and the time-plot gaps. */
+export function exploreTables(r: ExploreResponse): Table[] {
+  const cols = r.columns;
+  const tables: Table[] = [
+    {
+      name: "columns",
+      label: "column statistics",
+      columns: [
+        { name: "column", values: cols.map((c) => c.name) },
+        { name: "count", values: cols.map((c) => c.summary?.count ?? 0) },
+        { name: "mean", values: cols.map((c) => c.summary?.mean ?? null) },
+        { name: "std", values: cols.map((c) => c.summary?.std ?? null) },
+        { name: "lag1_autocorrelation", values: cols.map((c) => c.lag1) },
+        { name: "lag1_pairs", values: cols.map((c) => c.lag1_pairs) },
+        { name: "lag1_order", values: cols.map((c) => c.lag1_order) },
+      ],
+    },
+    {
+      name: "scatter_rows",
+      label: `shown scatter rows (every k-th complete row, k = ${r.scatter.k})`,
+      columns: [
+        { name: "source_row", values: r.scatter.source_rows },
+        ...cols.map((c, i) => ({ name: c.name, values: r.scatter.values[i] ?? [] })),
+      ],
+    },
+  ];
+  if (r.time) {
+    const gaps = r.time.gaps;
+    tables.push({
+      name: "time_gaps",
+      label: "time gaps",
+      columns: [
+        { name: "start", values: gaps.map((g) => g.start) },
+        { name: "end", values: gaps.map((g) => g.end) },
+        { name: "days", values: gaps.map((g) => g.days) },
+      ],
+    });
+  }
+  return tables;
 }
 
 /** IB Foundations Q1: the data (as sent and sorted) and every statistic under both conventions. */
@@ -1070,6 +1133,8 @@ export type ExportableResponse =
   | MonteCarloResponse
   | SensitivityResponse
   | ProfileResponse
+  | CleanResponse
+  | ExploreResponse
   | DescriptiveResponse;
 
 /** The CSV tables for any model's response, chosen by its model id ([] if unknown). */
@@ -1129,6 +1194,10 @@ export function exportTables(response: ExportableResponse): Table[] {
       return marketTables(response as MarketResponse);
     case "quant.dataset_profile":
       return profileTables(response as ProfileResponse);
+    case "quant.data.clean":
+      return cleanTables(response as CleanResponse);
+    case "quant.data.explore":
+      return exploreTables(response as ExploreResponse);
     case "quant.foundations.descriptive":
       return descriptiveTables(response as DescriptiveResponse);
     default:

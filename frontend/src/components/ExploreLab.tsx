@@ -1,0 +1,345 @@
+"use client";
+
+import type { Data, Layout, Shape } from "plotly.js";
+import Link from "next/link";
+import { useMemo, useRef, useState } from "react";
+
+import { ApiError, type ExploreResponse, exploreDataset } from "@/lib/api/client";
+import { formatSig } from "@/lib/format";
+import { requestSource, useQuantData } from "@/lib/quant/dataset";
+import { AssumptionsList } from "./AssumptionsList";
+import { ChecksTable } from "./ChecksTable";
+import { CsvDownloads } from "./CsvDownloads";
+import { PlotlyChart } from "./PlotlyChart";
+
+const MAX_COLUMNS = 8;
+const POINTS = "#2563eb";
+const GAP = "rgba(234, 88, 12, 0.18)";
+const num = (x: number | null | undefined) => (x === null || x === undefined ? "—" : formatSig(x));
+const integer = (x: number) => x.toLocaleString("en-GB");
+
+/** Splits a comma- or newline-separated list of column names, dropping blanks. */
+export function parseNames(text: string): string[] {
+  return text
+    .split(/[\n,]/)
+    .map((s) => s.trim())
+    .filter((s) => s.length > 0);
+}
+
+function ScatterMatrix({ result }: { result: ExploreResponse }) {
+  const { data, layout } = useMemo(() => {
+    const dims = result.columns.map((c, i) => ({
+      label: c.name,
+      values: result.scatter.values[i] ?? [],
+    }));
+    const trace = {
+      type: "splom",
+      dimensions: dims,
+      showupperhalf: false,
+      diagonal: { visible: false },
+      marker: { size: 3, color: POINTS, opacity: 0.5 },
+      text: result.scatter.source_rows.map((r) => `row ${r}`),
+    } as unknown as Data;
+    return {
+      data: [trace],
+      layout: { showlegend: false, dragmode: "select" } as Partial<Layout>,
+    };
+  }, [result]);
+  const size = Math.max(320, 140 * result.columns.length);
+  return (
+    <PlotlyChart
+      title={`Scatter matrix of ${result.columns.map((c) => c.name).join(", ")}`}
+      data={data}
+      layout={layout}
+      height={size}
+    />
+  );
+}
+
+function TimeChart({ result, i }: { result: ExploreResponse; i: number }) {
+  const time = result.time!;
+  const column = result.columns[i]!;
+  const { data, layout } = useMemo(() => {
+    const shapes: Partial<Shape>[] = time.gaps.map((g) => ({
+      type: "rect",
+      xref: "x",
+      yref: "paper",
+      x0: g.start,
+      x1: g.end,
+      y0: 0,
+      y1: 1,
+      fillcolor: GAP,
+      line: { width: 0 },
+    }));
+    return {
+      data: [
+        {
+          type: time.times.length > 2000 ? "scattergl" : "scatter",
+          mode: "lines+markers",
+          x: time.times,
+          y: time.values[i] ?? [],
+          connectgaps: false,
+          marker: { size: 3, color: POINTS },
+          line: { width: 1, color: POINTS },
+          name: column.name,
+        } as Data,
+      ],
+      layout: {
+        xaxis: { title: { text: time.column }, type: "date" },
+        yaxis: { title: { text: column.name } },
+        showlegend: false,
+        shapes,
+      } as Partial<Layout>,
+    };
+  }, [time, column, i]);
+  return (
+    <PlotlyChart
+      title={`${column.name} against ${time.column}`}
+      data={data}
+      layout={layout}
+      height={260}
+    />
+  );
+}
+
+function Results({ result }: { result: ExploreResponse }) {
+  const order = result.time ? `time order (by ${result.time.column})` : "the table's row order";
+  return (
+    <>
+      <h3>Columns</h3>
+      <table className="data-table" data-testid="explore-columns">
+        <thead>
+          <tr>
+            <th scope="col">Column</th>
+            <th scope="col">Valid values</th>
+            <th scope="col">Mean</th>
+            <th scope="col">Standard deviation</th>
+            <th scope="col">Min</th>
+            <th scope="col">Max</th>
+            <th scope="col">Lag-1 autocorrelation</th>
+            <th scope="col">Pairs used</th>
+          </tr>
+        </thead>
+        <tbody>
+          {result.columns.map((c) => (
+            <tr key={c.index}>
+              <th scope="row">{c.name}</th>
+              <td>{integer(c.summary?.count ?? 0)}</td>
+              <td>{num(c.summary?.mean)}</td>
+              <td>{num(c.summary?.std)}</td>
+              <td>{num(c.summary?.min)}</td>
+              <td>{num(c.summary?.max)}</td>
+              <td>{num(c.lag1)}</td>
+              <td>{integer(c.lag1_pairs)}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+      <p className="note" data-testid="lag1-order">
+        The lag-1 autocorrelation r₁ measures how much each value resembles the next one, in {order}
+        . Near +1: neighbours move together (a trend or slow drift); near 0: no relation to the
+        previous row; negative: values tend to flip. It depends on the order of the rows, so it
+        means little for a table whose order is arbitrary.
+      </p>
+
+      <h3>Scatter matrix</h3>
+      <p className="note" data-testid="scatter-subset">
+        {result.scatter.k === 1
+          ? `All ${integer(result.scatter.n_complete)} complete rows are drawn`
+          : `Every k-th complete row is drawn, k = ${result.scatter.k} (${integer(
+              result.scatter.source_rows.length,
+            )} of ${integer(result.scatter.n_complete)})`}
+        ; a row is complete when every chosen column holds a valid number. Statistics use every row.
+      </p>
+      {result.columns.length >= 2 ? (
+        <ScatterMatrix result={result} />
+      ) : (
+        <p className="note">Choose two or more columns for a scatter matrix.</p>
+      )}
+      {result.scatter.pair_counts.length > 0 && (
+        <details>
+          <summary>Rows holding both values, per pair of columns</summary>
+          <ul>
+            {result.scatter.pair_counts.map((p) => (
+              <li key={`${p.a}-${p.b}`}>
+                {result.columns[p.a]?.name} and {result.columns[p.b]?.name}: {integer(p.complete)}
+              </li>
+            ))}
+          </ul>
+        </details>
+      )}
+
+      {result.time && (
+        <>
+          <h3>Time plots</h3>
+          <p className="note" data-testid="time-summary">
+            {integer(result.time.rows_left_out)} rows without a valid date are left out.{" "}
+            {result.time.median_interval_days === null
+              ? "Fewer than two distinct timestamps: no interval and no gaps."
+              : `Median interval ${num(result.time.median_interval_days)} days; ${integer(
+                  result.time.gaps_total,
+                )} gaps (intervals over 1.5 × the median, shaded; a heuristic).`}{" "}
+            {result.time.repeated > 0 &&
+              `${integer(result.time.repeated)} repeated timestamps are kept, not merged.`}
+            {result.time.k > 1 && ` Every k-th dated row is drawn, k = ${result.time.k}.`}
+          </p>
+          {result.columns.map((c, i) => (
+            <TimeChart key={c.index} result={result} i={i} />
+          ))}
+          {result.time.gaps.length > 0 && (
+            <details>
+              <summary>
+                Gaps (showing {result.time.gaps.length} of {result.time.gaps_total})
+              </summary>
+              <ul data-testid="gap-list">
+                {result.time.gaps.map((g) => (
+                  <li key={g.start}>
+                    {g.start} to {g.end}: {num(g.days)} days
+                  </li>
+                ))}
+              </ul>
+            </details>
+          )}
+        </>
+      )}
+
+      <CsvDownloads response={result} />
+      <h3>Assumptions</h3>
+      <AssumptionsList assumptions={result.assumptions} />
+      <h3>Checks</h3>
+      <ChecksTable checks={result.checks} format={integer} />
+      <p className="note">{result.method_note}</p>
+    </>
+  );
+}
+
+/**
+ * Roadmap 5.2: explore the cleaned table chosen on the dataset page: summaries, the lag-1
+ * autocorrelation, a scatter matrix and time plots with gaps. The file stays in memory.
+ */
+export function ExploreLab() {
+  const { dataset, recipe } = useQuantData();
+  const [columnsText, setColumnsText] = useState("");
+  const [timeColumn, setTimeColumn] = useState("");
+  const [save, setSave] = useState(false);
+  const [status, setStatus] = useState<"idle" | "running">("idle");
+  const [error, setError] = useState<string | null>(null);
+  const [result, setResult] = useState<ExploreResponse | null>(null);
+  const [resultKey, setResultKey] = useState<string | null>(null);
+  const latest = useRef(0);
+
+  const names = parseNames(columnsText);
+  const key = JSON.stringify([dataset?.label, dataset?.options, recipe, names, timeColumn]);
+  const stale = result !== null && resultKey !== key;
+  const tooMany = names.length > MAX_COLUMNS;
+
+  async function explore() {
+    if (!dataset || tooMany) return;
+    const id = ++latest.current;
+    const requestKey = key;
+    setStatus("running");
+    setError(null);
+    try {
+      const response = await exploreDataset({
+        source: await requestSource(dataset),
+        options: dataset.options,
+        recipe: { steps: recipe },
+        columns: names,
+        time_column: timeColumn.trim() === "" ? null : timeColumn.trim(),
+        save_experiment: save,
+      });
+      if (id !== latest.current) return;
+      setResult(response);
+      setResultKey(requestKey);
+    } catch (err) {
+      if (id !== latest.current) return;
+      setError(
+        err instanceof ApiError
+          ? err.message
+          : "Could not read the file or reach the server. Profile it again.",
+      );
+    } finally {
+      if (id === latest.current) setStatus("idle");
+    }
+  }
+
+  return (
+    <section aria-labelledby="explore-heading">
+      <h2 id="explore-heading">Explore</h2>
+      {!dataset ? (
+        <p className="note" data-testid="explore-needs-profile">
+          Choose a file or a sample on the <Link href="/quant/datasets">dataset page</Link> first;
+          its cleaning recipe is applied here too.
+        </p>
+      ) : (
+        <>
+          <p>
+            Exploring <strong data-testid="explore-dataset">{dataset.label}</strong>
+            {recipe.length > 0
+              ? `, cleaned by a recipe of ${recipe.length} step${recipe.length === 1 ? "" : "s"}`
+              : ", as profiled (no cleaning steps)"}
+            . <Link href="/quant/datasets">Change the file or the recipe</Link>.
+          </p>
+          <label>
+            Numeric columns (up to {MAX_COLUMNS}, one per line or comma-separated; empty = the first{" "}
+            {MAX_COLUMNS} numeric columns)
+            <textarea
+              value={columnsText}
+              onChange={(e) => setColumnsText(e.target.value)}
+              rows={3}
+            />
+          </label>
+          {dataset.columns.length > 0 && (
+            <p className="note">Columns in the file: {dataset.columns.join(", ")}</p>
+          )}
+          {tooMany && (
+            <p className="api-error" role="alert">
+              At most {MAX_COLUMNS} columns: remove {names.length - MAX_COLUMNS}.
+            </p>
+          )}
+          <label>
+            Date column for time plots (optional)
+            <input
+              type="text"
+              value={timeColumn}
+              onChange={(e) => setTimeColumn(e.target.value)}
+              list="explore-column-names"
+            />
+          </label>
+          <datalist id="explore-column-names">
+            {dataset.columns.map((c) => (
+              <option key={c} value={c} />
+            ))}
+          </datalist>
+          <label className="checkbox">
+            <input type="checkbox" checked={save} onChange={(e) => setSave(e.target.checked)} />
+            Save to the experiment log (the file&apos;s and the recipe&apos;s SHA-256 and the
+            columns&apos; positions, never names or rows)
+          </label>
+          <button
+            type="button"
+            onClick={() => void explore()}
+            disabled={status === "running" || tooMany}
+          >
+            {status === "running" ? "Exploring…" : "Explore"}
+          </button>
+        </>
+      )}
+      {error && (
+        <p className="api-error" role="alert">
+          {error}
+        </p>
+      )}
+      {result && (
+        <div className={stale ? "stale" : undefined} data-testid="explore-result">
+          {stale && (
+            <p className="note" role="status">
+              The choices, the recipe or the dataset have changed since this result: explore again.
+            </p>
+          )}
+          <Results result={result} />
+        </div>
+      )}
+    </section>
+  );
+}

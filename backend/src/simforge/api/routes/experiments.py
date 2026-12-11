@@ -27,6 +27,10 @@ class LoggedRun(ExperimentRecord):
     replay_needs_file: bool = Field(
         description="True if replaying needs the user to supply a file again (an upload)."
     )
+    replay_needs_recipe: bool = Field(
+        default=False,
+        description="True if replaying needs the user to supply a cleaning recipe again.",
+    )
 
 
 def _headline(record: ExperimentRecord) -> str:
@@ -47,12 +51,21 @@ def _needs_file(record: ExperimentRecord) -> bool:
         return False
 
 
+def _needs_recipe(record: ExperimentRecord) -> bool:
+    entry = get_entry(record.model_id)
+    try:
+        return entry is not None and entry.replay_needs_recipe(record.inputs)
+    except (KeyError, TypeError):  # an older inputs shape
+        return False
+
+
 def _logged(record: ExperimentRecord) -> LoggedRun:
     return LoggedRun(
         **record.model_dump(),
         lab=record.model_id.split(".", 1)[0],
         headline=_headline(record),
         replay_needs_file=_needs_file(record),
+        replay_needs_recipe=_needs_recipe(record),
     )
 
 

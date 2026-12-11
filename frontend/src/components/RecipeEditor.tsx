@@ -1,0 +1,373 @@
+"use client";
+
+import { useId, useState } from "react";
+
+import type { ColumnType, RecipeOp, RecipeStep } from "@/lib/api/client";
+
+type FieldKind = "column" | "columns" | "text" | "optional" | "type" | "bool";
+type FieldSpec = { key: string; label: string; kind: FieldKind };
+type OpSpec = { op: RecipeOp; label: string; help: string; fields: FieldSpec[] };
+
+/** The 5.1 operations, their fields and a one-line explanation each (plan D1). */
+export const OPS: OpSpec[] = [
+  {
+    op: "select_columns",
+    label: "Keep columns",
+    help: "Keeps only these columns, in this order.",
+    fields: [{ key: "columns", label: "Columns (one per line)", kind: "columns" }],
+  },
+  {
+    op: "drop_columns",
+    label: "Drop columns",
+    help: "Removes these columns.",
+    fields: [{ key: "columns", label: "Columns (one per line)", kind: "columns" }],
+  },
+  {
+    op: "rename_column",
+    label: "Rename a column",
+    help: "Changes the header only; later steps use the new name.",
+    fields: [
+      { key: "column", label: "Column", kind: "column" },
+      { key: "to", label: "New name", kind: "text" },
+    ],
+  },
+  {
+    op: "set_type",
+    label: "Set a column's type",
+    help: "Values that do not fit become invalid; nothing is converted.",
+    fields: [
+      { key: "column", label: "Column", kind: "column" },
+      { key: "type", label: "Type", kind: "type" },
+    ],
+  },
+  {
+    op: "drop_missing",
+    label: "Drop rows with missing values",
+    help: "Drops rows missing (or invalid) in any listed column; none listed means every column.",
+    fields: [
+      { key: "columns", label: "Columns (one per line; empty = all)", kind: "columns" },
+      { key: "include_invalid", label: "Also drop invalid values", kind: "bool" },
+    ],
+  },
+  {
+    op: "fill_missing",
+    label: "Fill missing values with a constant",
+    help: "A filled value is not a measurement: it changes counts, the mean and every spread.",
+    fields: [
+      { key: "column", label: "Column", kind: "column" },
+      { key: "value", label: "Value", kind: "text" },
+    ],
+  },
+  {
+    op: "forward_fill",
+    label: "Carry the last value forward",
+    help: "Only straight after an ascending sort by a date column: adds zero changes to a series.",
+    fields: [{ key: "column", label: "Column", kind: "column" }],
+  },
+  {
+    op: "filter_range",
+    label: "Keep rows in a range",
+    help: "Inclusive; a date without a time covers the whole day. Missing values are dropped.",
+    fields: [
+      { key: "column", label: "Column", kind: "column" },
+      { key: "min", label: "Minimum (optional)", kind: "optional" },
+      { key: "max", label: "Maximum (optional)", kind: "optional" },
+    ],
+  },
+  {
+    op: "filter_categories",
+    label: "Keep or drop categories",
+    help: "Exact text after trimming spaces.",
+    fields: [
+      { key: "column", label: "Column", kind: "column" },
+      { key: "values", label: "Values (one per line)", kind: "columns" },
+      { key: "keep", label: "Keep these (untick to drop them)", kind: "bool" },
+    ],
+  },
+  {
+    op: "drop_duplicates",
+    label: "Drop duplicate rows",
+    help: "Rows identical, character for character, to an earlier row; the first is kept.",
+    fields: [],
+  },
+  {
+    op: "sort",
+    label: "Sort rows",
+    help: "Stable; missing and invalid values go last.",
+    fields: [
+      { key: "column", label: "Column", kind: "column" },
+      { key: "descending", label: "Descending", kind: "bool" },
+    ],
+  },
+];
+
+const SPEC = Object.fromEntries(OPS.map((o) => [o.op, o])) as Record<RecipeOp, OpSpec>;
+const TYPES: ColumnType[] = ["numeric", "date", "categorical"];
+
+/** A new step with every field at its default. */
+export function newStep(op: RecipeOp): RecipeStep {
+  const step: Record<string, unknown> = { op };
+  for (const f of SPEC[op].fields) {
+    if (f.kind === "columns") step[f.key] = [];
+    else if (f.kind === "bool") step[f.key] = f.key !== "descending";
+    else if (f.kind === "type") step[f.key] = "numeric";
+    else if (f.kind === "optional") step[f.key] = null;
+    else step[f.key] = "";
+  }
+  return step as RecipeStep;
+}
+
+/** Reads a pasted recipe: `{"steps": [...]}` or a bare list. The server validates it fully. */
+export function parseRecipeJson(text: string): RecipeStep[] {
+  const parsed: unknown = JSON.parse(text);
+  const steps = Array.isArray(parsed) ? parsed : (parsed as { steps?: unknown } | null)?.steps;
+  if (!Array.isArray(steps)) throw new Error('Expected {"steps": [...]}.');
+  for (const s of steps) {
+    const op = (s as { op?: unknown } | null)?.op;
+    if (typeof op !== "string" || !(op in SPEC)) {
+      throw new Error(`Unknown step ${JSON.stringify(op)}.`);
+    }
+  }
+  return steps as RecipeStep[];
+}
+
+const splitLines = (text: string) =>
+  text
+    .split("\n")
+    .map((x) => x.trim())
+    .filter((x) => x !== "");
+
+/** One name or value per line. Keeps the typed text (blank lines included) while editing. */
+function ListField(props: {
+  label: string;
+  ariaLabel: string;
+  value: string[];
+  onChange: (list: string[]) => void;
+}) {
+  const [text, setText] = useState(props.value.join("\n"));
+  // A change from outside (a pasted recipe, a moved step) replaces the draft.
+  if (JSON.stringify(splitLines(text)) !== JSON.stringify(props.value)) {
+    setText(props.value.join("\n"));
+  }
+  return (
+    <label className="field">
+      <span>{props.label}</span>
+      <textarea
+        rows={3}
+        value={text}
+        onChange={(e) => {
+          setText(e.target.value);
+          props.onChange(splitLines(e.target.value));
+        }}
+        aria-label={props.ariaLabel}
+      />
+    </label>
+  );
+}
+
+type Props = {
+  steps: RecipeStep[];
+  onChange: (steps: RecipeStep[]) => void;
+  /** Column names of the profiled file, offered as suggestions. */
+  columns: string[];
+};
+
+export function RecipeEditor({ steps, onChange, columns }: Props) {
+  const listId = useId();
+  const [adding, setAdding] = useState<RecipeOp>("drop_duplicates");
+  const [json, setJson] = useState<string | null>(null);
+  const [jsonError, setJsonError] = useState<string | null>(null);
+
+  function update(i: number, key: string, value: unknown) {
+    onChange(steps.map((s, j) => (j === i ? ({ ...s, [key]: value } as RecipeStep) : s)));
+  }
+  function move(i: number, by: -1 | 1) {
+    const next = [...steps];
+    const [moved] = next.splice(i, 1);
+    if (moved) next.splice(i + by, 0, moved);
+    onChange(next);
+  }
+
+  return (
+    <div className="recipe-editor">
+      <datalist id={listId}>
+        {columns.map((c) => (
+          <option key={c} value={c} />
+        ))}
+      </datalist>
+      {steps.length === 0 ? (
+        <p className="note">No steps yet: the cleaned table is the file as profiled.</p>
+      ) : (
+        <ol className="recipe-steps">
+          {steps.map((step, i) => {
+            const spec = SPEC[step.op];
+            const values = step as unknown as Record<string, unknown>;
+            return (
+              <li key={i} aria-label={`Step ${i + 1}: ${spec.label}`}>
+                <div className="recipe-step-head">
+                  <strong>
+                    {i + 1}. {spec.label}
+                  </strong>
+                  <span className="recipe-step-actions">
+                    <button
+                      type="button"
+                      className="secondary"
+                      onClick={() => move(i, -1)}
+                      disabled={i === 0}
+                      aria-label={`Move step ${i + 1} up`}
+                    >
+                      ↑
+                    </button>
+                    <button
+                      type="button"
+                      className="secondary"
+                      onClick={() => move(i, 1)}
+                      disabled={i === steps.length - 1}
+                      aria-label={`Move step ${i + 1} down`}
+                    >
+                      ↓
+                    </button>
+                    <button
+                      type="button"
+                      className="secondary"
+                      onClick={() => onChange(steps.filter((_, j) => j !== i))}
+                      aria-label={`Remove step ${i + 1}`}
+                    >
+                      Remove
+                    </button>
+                  </span>
+                </div>
+                <p className="hint">{spec.help}</p>
+                {spec.fields.map((f) => {
+                  const label = `${f.label} (step ${i + 1})`;
+                  const v = values[f.key];
+                  if (f.kind === "bool") {
+                    return (
+                      <label key={f.key} className="checkbox">
+                        <input
+                          type="checkbox"
+                          checked={Boolean(v)}
+                          onChange={(e) => update(i, f.key, e.target.checked)}
+                          aria-label={label}
+                        />
+                        {f.label}
+                      </label>
+                    );
+                  }
+                  if (f.kind === "type") {
+                    return (
+                      <label key={f.key} className="field">
+                        <span>{f.label}</span>
+                        <select
+                          value={String(v)}
+                          onChange={(e) => update(i, f.key, e.target.value)}
+                          aria-label={label}
+                        >
+                          {TYPES.map((t) => (
+                            <option key={t} value={t}>
+                              {t}
+                            </option>
+                          ))}
+                        </select>
+                      </label>
+                    );
+                  }
+                  if (f.kind === "columns") {
+                    return (
+                      <ListField
+                        key={f.key}
+                        label={f.label}
+                        ariaLabel={label}
+                        value={(v as string[] | undefined) ?? []}
+                        onChange={(list) => update(i, f.key, list)}
+                      />
+                    );
+                  }
+                  return (
+                    <label key={f.key} className="field">
+                      <span>{f.label}</span>
+                      <input
+                        type="text"
+                        value={(v as string | null) ?? ""}
+                        list={f.kind === "column" ? listId : undefined}
+                        onChange={(e) =>
+                          update(
+                            i,
+                            f.key,
+                            f.kind === "optional" && e.target.value.trim() === ""
+                              ? null
+                              : e.target.value,
+                          )
+                        }
+                        aria-label={label}
+                      />
+                    </label>
+                  );
+                })}
+              </li>
+            );
+          })}
+        </ol>
+      )}
+      <div className="recipe-add">
+        <label className="field">
+          <span>New step</span>
+          <select
+            value={adding}
+            onChange={(e) => setAdding(e.target.value as RecipeOp)}
+            aria-label="New step"
+          >
+            {OPS.map((o) => (
+              <option key={o.op} value={o.op}>
+                {o.label}
+              </option>
+            ))}
+          </select>
+        </label>
+        <button
+          type="button"
+          className="secondary"
+          onClick={() => onChange([...steps, newStep(adding)])}
+          disabled={steps.length >= 30}
+        >
+          Add step
+        </button>
+      </div>
+      <details
+        onToggle={(e) => {
+          if ((e.target as HTMLDetailsElement).open) {
+            setJson(JSON.stringify({ steps }, null, 1));
+            setJsonError(null);
+          }
+        }}
+      >
+        <summary>Recipe as JSON (copy it, or paste one to load)</summary>
+        <textarea
+          rows={8}
+          value={json ?? ""}
+          onChange={(e) => setJson(e.target.value)}
+          aria-label="Recipe JSON"
+        />
+        <button
+          type="button"
+          className="secondary"
+          onClick={() => {
+            try {
+              onChange(parseRecipeJson(json ?? ""));
+              setJsonError(null);
+            } catch (err) {
+              setJsonError(err instanceof Error ? err.message : "Not valid JSON.");
+            }
+          }}
+        >
+          Load JSON
+        </button>
+        {jsonError && (
+          <p className="api-error" role="alert">
+            {jsonError}
+          </p>
+        )}
+      </details>
+    </div>
+  );
+}

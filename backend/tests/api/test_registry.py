@@ -14,6 +14,7 @@ from fastapi.testclient import TestClient
 
 from simforge.api.registry import ENTRIES, get_entry
 from simforge.core.reproducibility import input_hash
+from simforge.quant.data.recipe import RECIPE_SUPPLIED
 
 UPLOAD = b"a,b,d\n1,x,2024-01-02\n2.5,y,\n,x,2024-03-01\n"
 
@@ -380,6 +381,33 @@ CASES: list[tuple[str, str, dict[str, Any], bytes | None]] = [
         },
         None,
     ),
+    (
+        "quant.data.clean",
+        "/api/v1/quant/data/clean",
+        {
+            "source": {"kind": "sample", "sample_id": "messy_survey"},
+            "recipe": {
+                "steps": [
+                    {"op": "drop_duplicates"},
+                    {"op": "set_type", "column": "respondent_id", "type": "numeric"},
+                    {"op": "drop_missing", "columns": ["age"]},
+                    {"op": "sort", "column": "age", "descending": True},
+                ]
+            },
+        },
+        None,
+    ),
+    (
+        "quant.data.explore",
+        "/api/v1/quant/data/explore",
+        {
+            "source": {"kind": "sample", "sample_id": "lab_measurements"},
+            "recipe": {"steps": [{"op": "sort", "column": "period_s"}]},
+            "columns": ["period_s", "length_cm"],
+            "time_column": "date",
+        },
+        None,
+    ),
 ]
 
 
@@ -399,7 +427,10 @@ def test_stored_inputs_rebuild_the_same_computation(
 
     entry = get_entry(model_id)
     assert entry is not None
-    request = entry.rebuild(record["inputs"], dataset)
+    inputs = record["inputs"]
+    if "recipe" in body:  # recipes are not stored (5.1 plan D6): a replay supplies them again
+        inputs = {**inputs, RECIPE_SUPPLIED: body["recipe"]}
+    request = entry.rebuild(inputs, dataset)
     assert request.save_experiment is False  # a rebuild never writes to the log by itself
     result = entry.compute(request)
     assert entry.inputs(request, result) == record["inputs"]

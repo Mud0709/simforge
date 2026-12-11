@@ -1,0 +1,184 @@
+import { render, screen } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
+import { useEffect } from "react";
+import { vi } from "vitest";
+
+import type { ExploreResponse } from "@/lib/api/client";
+import { type ChosenDataset, QuantDataProvider, useQuantData } from "@/lib/quant/dataset";
+import { ExploreLab, parseNames } from "./ExploreLab";
+
+vi.mock("./PlotlyChart", () => ({
+  PlotlyChart: ({ title }: { title: string }) => <div role="img" aria-label={title} />,
+}));
+
+const DATASET: ChosenDataset = {
+  label: "series.csv",
+  source: { kind: "sample", sample_id: "lab_measurements" },
+  options: { delimiter: "comma", missing_markers: ["NA"], column_types: [] },
+  columns: ["zz_day", "alpha_col", "beta_col"],
+};
+
+function Chosen() {
+  const { setDataset } = useQuantData();
+  useEffect(() => setDataset(DATASET), [setDataset]);
+  return null;
+}
+
+const summary = (mean: number) => ({
+  count: 4,
+  mean,
+  std: 1,
+  min: 1,
+  q1: 1,
+  median: 2,
+  q3: 3,
+  max: 4,
+  histogram: { edges: [1, 4], counts: [4] },
+});
+
+/** The hand-checked case of the backend's API test, in time order (values by hand). */
+const RESULT: ExploreResponse = {
+  model: { id: "quant.data.explore", version: "1.0.0", name: "Exploration", description: "" },
+  dataset: {
+    source: "sample",
+    sample_id: "lab_measurements",
+    sha256: "ab",
+    byte_size: 1,
+    had_bom: false,
+  },
+  options: DATASET.options,
+  recipe_sha256: "cd".repeat(32),
+  recipe_steps: 0,
+  n_rows: 5,
+  columns: [
+    {
+      index: 1,
+      name: "alpha_col",
+      summary: summary(3),
+      lag1: 0.25,
+      lag1_pairs: 3,
+      lag1_order: "time",
+    },
+    {
+      index: 2,
+      name: "beta_col",
+      summary: summary(32.5),
+      lag1: 2 / 21,
+      lag1_pairs: 1,
+      lag1_order: "time",
+    },
+  ],
+  scatter: {
+    n_complete: 4,
+    k: 1,
+    cap: 5000,
+    source_rows: [1, 2, 4, 5],
+    values: [
+      [3, 1, 5, 4],
+      [30, 10, 50, 40],
+    ],
+    pair_counts: [{ a: 0, b: 1, complete: 4 }],
+  },
+  time: {
+    column: "zz_day",
+    index: 0,
+    rows_left_out: 1,
+    k: 1,
+    cap: 10000,
+    times: [
+      "2024-01-01T00:00:00",
+      "2024-01-02T00:00:00",
+      "2024-01-03T00:00:00",
+      "2024-01-10T00:00:00",
+    ],
+    values: [
+      [1, 2, 3, 4],
+      [10, null, 30, 40],
+    ],
+    repeated: 0,
+    median_interval_days: 1,
+    gaps: [{ start: "2024-01-03T00:00:00", end: "2024-01-10T00:00:00", days: 7 }],
+    gaps_total: 1,
+  },
+  assumptions: [],
+  checks: [],
+  method_note: "",
+  metadata: {} as ExploreResponse["metadata"],
+};
+
+afterEach(() => vi.unstubAllGlobals());
+
+describe("parseNames", () => {
+  it("splits on commas and new lines and drops blanks", () => {
+    expect(parseNames(" a, b\n\nc ,")).toEqual(["a", "b", "c"]);
+  });
+});
+
+describe("ExploreLab", () => {
+  it("asks for a dataset first", () => {
+    render(
+      <QuantDataProvider>
+        <ExploreLab />
+      </QuantDataProvider>,
+    );
+    expect(screen.getByTestId("explore-needs-profile")).toBeInTheDocument();
+  });
+
+  it("sends the choices and shows the statistics, the subset rule and the gaps", async () => {
+    const user = userEvent.setup();
+    const fetchMock = vi.fn(
+      async () =>
+        new Response(JSON.stringify(RESULT), {
+          status: 200,
+          headers: { "Content-Type": "application/json" },
+        }),
+    );
+    vi.stubGlobal("fetch", fetchMock);
+    render(
+      <QuantDataProvider>
+        <Chosen />
+        <ExploreLab />
+      </QuantDataProvider>,
+    );
+    expect(await screen.findByTestId("explore-dataset")).toHaveTextContent("series.csv");
+    await user.type(screen.getByLabelText(/^Numeric columns/), "alpha_col, beta_col");
+    await user.type(screen.getByLabelText(/^Date column/), "zz_day");
+    await user.click(screen.getByRole("button", { name: "Explore" }));
+
+    const [url, init] = fetchMock.mock.calls[0] as unknown as [string, RequestInit];
+    expect(url).toMatch(/\/quant\/data\/explore$/);
+    expect(JSON.parse(String(init.body))).toEqual({
+      source: { kind: "sample", sample_id: "lab_measurements" },
+      options: DATASET.options,
+      recipe: { steps: [] },
+      columns: ["alpha_col", "beta_col"],
+      time_column: "zz_day",
+      save_experiment: false,
+    });
+    expect(await screen.findByTestId("explore-columns")).toHaveTextContent("0.25");
+    expect(screen.getByTestId("lag1-order")).toHaveTextContent("time order (by zz_day)");
+    expect(screen.getByTestId("scatter-subset")).toHaveTextContent("All 4 complete rows");
+    expect(screen.getByTestId("time-summary")).toHaveTextContent("1 gaps");
+    expect(screen.getByTestId("gap-list")).toHaveTextContent(
+      "2024-01-03T00:00:00 to 2024-01-10T00:00:00: 7 days",
+    );
+    expect(screen.getAllByRole("img")).toHaveLength(3);
+
+    await user.type(screen.getByLabelText(/^Date column/), "x");
+    expect(screen.getByRole("status")).toHaveTextContent("explore again");
+  });
+
+  it("refuses more than 8 columns before sending", async () => {
+    const user = userEvent.setup();
+    render(
+      <QuantDataProvider>
+        <Chosen />
+        <ExploreLab />
+      </QuantDataProvider>,
+    );
+    await screen.findByTestId("explore-dataset");
+    await user.type(screen.getByLabelText(/^Numeric columns/), "a,b,c,d,e,f,g,h,i");
+    expect(screen.getByRole("alert")).toHaveTextContent("remove 1");
+    expect(screen.getByRole("button", { name: "Explore" })).toBeDisabled();
+  });
+});

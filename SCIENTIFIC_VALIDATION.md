@@ -3506,6 +3506,107 @@ through the API in-process, with a response of about 9 KB. The end-to-end test u
 - Multi-user isolation is not claimed: there is no authentication, and the experiment log
   (when used) is visible to everyone on the deployment. The server stores no dataset.
 
+## `quant.data.clean` v1.0.0: cleaning recipes (roadmap 5.1)
+
+### What it computes, and what it does not
+Applies an ordered recipe of named steps (keep, drop or rename columns; set a type; drop or
+fill missing values; carry the last value forward; keep rows in a range or by category; drop
+duplicates; sort) to the 1.3 text table of the original file, logs rows before and after and
+cells changed for every step, and profiles the cleaned table with `quant.dataset_profile`'s own
+description (`describe_table`). **Every count is exact.** Nothing is estimated: the statistics
+of the cleaned table are those of 1.3, with the same labels. Cells keep their exact text; what
+a cell is follows 1.3's rules, never pandas' type guessing (pandas holds `object` columns of
+Python `str`, asserted after every step).
+
+### Definitions that matter for later steps
+| Rule | Definition |
+|---|---|
+| Fill | Missing cells (not invalid ones) get the value, which must be valid for the column's type |
+| Forward fill | Only while an ascending sort by a date column is in force; rows without a valid date are never filled; carried values add zero changes (lower volatility, higher autocorrelation) |
+| Range | Inclusive; numbers as doubles; dates as whole microseconds from 1.3's parser; a date-only maximum covers that whole day (9999-12-31 included); bounds must be 1.3 dates (time zones refused) |
+| Sort | Stable in both directions; missing and invalid last, in their previous order |
+| Types | Set by `set_type` (or 1.3 overrides) or re-inferred on the remaining rows, with the change logged |
+
+### What is tested (`backend/tests/quant/data/`, `tests/api/test_quant_clean_api.py`)
+| Check | Kind |
+|---|---|
+| Every operation on a hand-built table of 3-8 rows, the expected table written out by hand, plus a refusal per operation (unknown column, wrong-type fill, forward fill without a date sort, min > max, a time-zone bound) | Hand-derived |
+| The cleaned profile equals `quant.dataset_profile` on the hand-cleaned CSV bytes (with `set_type` passed as overrides); an empty recipe gives the profile exactly | Independent path (1.3 parser) |
+| Ties keep order ascending and descending; `2024-01-01` and `2024-01-01T00:00` tie; a date-only maximum keeps 15:00 that day; the last calendar day | Hand-derived |
+| Every cell is a `str` after every step; unfilled markers keep their text | Invariant |
+| Replay gives an identical output digest; dropping duplicates or missing rows twice changes nothing | Determinism only |
+| 422 naming the step for a missing column, an unknown op, a non-finite bound, 31 steps; a recipe over 32 KiB is a 422 naming the limit, and a 2 MiB file with a maximal escaped recipe is never a 413 | Contract |
+| A saved run's database row holds the recipe's SHA-256 and length and no column name or value; replay needs the recipe, refuses a different one (SHA-256) and is identical with the same one | Data handling |
+| A recipe that keeps no rows is profiled (0 %), not a 500 (review fix, 2026-12-10) | Edge case |
+
+### Per-run checks
+Rows in minus each step's drops equals rows out; no duplicate left when duplicates were
+dropped and later steps only filter, sort, rename or retype; nothing missing where
+`drop_missing` dropped it and later steps only filter or sort; then 1.3's checks on the
+cleaned table. All exact identities.
+
+### Measured cost (2026-12-10, cloud CPU)
+The worst accepted requests (a 2 MiB file of 49,000 × 20 or 10,000 × 100 cells with 30 sorts,
+fills and filters) took 1.2-1.9 s: each distinct cell text is classified once and kinds are
+permuted with the rows. The file limit bounds the work, so no separate work budget is charged.
+Observed, not a guarantee for other machines.
+
+## `quant.data.explore` v1.0.0: exploration (roadmap 5.2)
+
+### What it computes, and what it does not
+For up to 8 numeric columns of the 5.1 cleaned table: 1.3's numeric summary (the same code),
+the lag-1 autocorrelation r₁ = Σ(xₜ − m)(xₜ₊₁ − m) / Σ(xₜ − m)² (NIST StRD's definition, the
+biased estimator), a scatter-matrix subset and, with a date column, time plots with gaps. It
+estimates nothing and tests nothing. Conventions, all stated on the page:
+| Rule | Definition |
+|---|---|
+| Order for r₁ | Time order (stable sort by the date column; rows without a valid date left out, so r₁'s mean can differ from the summary's) when a date column is chosen, else table order |
+| Missing values in r₁ | Numerator: adjacent pairs where both are valid; denominator: all valid values; null with < 3 valid values, no pair, or zero variance |
+| Centring | m from 1.3's `numeric_stats`, then corrected by the mean of the deviations (corrected two-pass); sums by `math.fsum`; inputs scaled by a power of two against overflow |
+| Drawn subset | n complete rows (every chosen column valid): every k-th, k = ⌈n / 5,000⌉ (time plots: all dated rows, 10,000); no random draw; statistics use every row |
+| Gap | An interval > 1.5 × the median interval between consecutive distinct timestamps (a heuristic); repeated timestamps counted; at most 100 listed |
+
+### What is tested (`backend/tests/quant/data/test_explore.py`, `tests/api/test_quant_explore_api.py`)
+| Check | Kind |
+|---|---|
+| NIST StRD univariate (PiDigits, Lottery, Lew, Mavro, Michelso, NumAcc1-4), certified values read from the files: for mean, s and r₁ the code's LRE ≥ min(13, C − 0.5), C the LRE of exact `Fraction` arithmetic on the same doubles (the ceiling set by reading decimals as doubles); and ≥ 13 digits against that exact computation | Independent reference |
+| r₁ of 1, 2, 3, 4 = 0.25 and of 1, −1, 1, −1 = −0.75; with a missing value; null cases; a permutation keeps m and s and changes r₁ (1, 3, 2, 4 → −0.35); time order with a tie and a missing date | Hand-derived |
+| The subset at 5,001 and 5,000 complete rows with incomplete rows interleaved, and at 10,002 rows through the model | Hand-derived |
+| Gaps on a daily series with a missing week; capped list with the full count (149); one timestamp gives no gap | Hand-derived |
+| A five-row file through the API, every number by hand (both orders, the gap, the left-out row) | Hand-derived |
+| 422 for a non-numeric column, a non-date time column, a repeated column, 9 columns, an unknown name, a table with no numeric column | Contract |
+| A saved run's database row holds no column name; replay with the file and recipe is identical; a sample replays without anything | Data handling, determinism |
+
+Measured LRE (code / exact on the same doubles), 2026-12-10:
+| File | n | mean | s | r₁ |
+|---|---|---|---|---|
+| PiDigits | 5,000 | 16.0 / 16.0 | 15.2 / 15.2 | 14.9 / 15.3 |
+| Lottery | 218 | 15.2 / 15.2 | 15.9 / 15.5 | 15.0 / 15.0 |
+| Lew | 200 | 16.0 / 16.0 | 15.4 / 15.4 | 14.8 / 14.8 |
+| Mavro | 50 | 16.0 / 16.0 | 13.1 / 13.1 | 13.9 / 13.9 |
+| Michelso | 100 | 16.0 / 16.0 | 13.8 / 13.8 | 13.4 / 13.4 |
+| NumAcc1 | 3 | 16.0 / 16.0 | 16.0 / 16.0 | 16.0 / 16.0 |
+| NumAcc2 | 1,001 | 16.0 / 16.0 | 15.7 / 15.7 | 16.0 / 16.0 |
+| NumAcc3 | 1,001 | 16.0 / 16.0 | 9.5 / 9.5 | 12.2 / 12.2 |
+| NumAcc4 | 1,001 | 16.0 / 16.0 | 8.3 / 8.3 | 11.0 / 11.0 |
+
+NumAcc3-4's s and r₁ are limited by the input, not the method: their decimals (values near 1e6
+and 1e7 apart by 0.1) are not exact doubles, and exact arithmetic on those doubles reaches the
+same LRE. Without the corrected centring r₁ on NumAcc4 agreed with the exact value to only 11
+digits (found while building; fixed, not loosened).
+
+### Per-run checks
+The drawn rows equal the every-k-th rule (exact); each pair's complete count ≤ either column's
+valid count; with a date column, dated rows + left-out rows = rows. All exact identities.
+
+### Measured cost (2026-12-10, cloud CPU)
+A 2 MiB file of 27,292 rows × 8 numeric columns and a date column took 0.97 s and returned
+1.09 MB (time plots thinned to every 3rd row). The largest response found is just under the
+10,000-row time-plot cap, where every row is drawn: 10,000 rows × 8 columns of full-precision
+doubles (about 23 characters each in JSON) returned 2.92 MB in 0.60 s. Observed, not a
+guarantee for other machines; the response is bounded by the caps (5,000 scatter and 10,000
+time points per column, 100 gaps), not by the file size.
+
 ## `quant.foundations.descriptive` v1.0.0: describing data the IB way (IB Foundations Q1)
 
 Track A module (Maths AA 4.2-4.3, conventions from secondary sources, see

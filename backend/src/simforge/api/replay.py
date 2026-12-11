@@ -21,13 +21,19 @@ from simforge.api.runs import Tolerance, execute_run
 from simforge.core.reproducibility import environment_info
 from simforge.core.schemas import ModelInfo, RunMetadata, StrictModel
 from simforge.persistence.experiments import ExperimentRecord, ExperimentRepository
+from simforge.quant.data.recipe import Recipe
 
 Verdict = Literal["identical", "within_tolerance", "differs"]
 
 
 class ReplayRequest(StrictModel):
     dataset: DatasetSupply | None = Field(
-        default=None, description="Only for a dataset profile of an uploaded file."
+        default=None, description="Only for a dataset run of an uploaded file."
+    )
+    recipe: Recipe | None = Field(
+        default=None,
+        description="Only for a cleaning run whose recipe had steps: the same recipe, checked "
+        "against the stored SHA-256 (recipes are not stored).",
     )
     save_experiment: bool = Field(
         default=False,
@@ -179,7 +185,7 @@ def environment_differences(
 async def replay_run(
     record: ExperimentRecord, body: ReplayRequest, repo: ExperimentRepository
 ) -> ReplayResponse:
-    entry, request = prepare_rerun(record, body.dataset)
+    entry, request = prepare_rerun(record, body.dataset, body.recipe)
 
     outcome = await execute_run(
         entry,

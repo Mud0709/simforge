@@ -37,6 +37,7 @@ in Part 8, without solutions on purpose: send me your working and I'll give feed
 - [Part 7 — What was reused, and what was not](#part-7--what-was-reused-and-what-was-not)
 - [Part 8 — Exercises](#part-8--exercises)
 - [Part 9 — IB Foundations Q1: describing data the IB way](#part-9--ib-foundations-q1-describing-data-the-ib-way)
+- [Part 10 — Cleaning recipes (roadmap 5.1)](#part-10--cleaning-recipes-roadmap-51)
 - [Changelog](#changelog)
 
 ---
@@ -458,12 +459,19 @@ MAX_BASE64_CHARS = 4 * ((MAX_FILE_BYTES + 2) // 3)
 ```
 
 2 MiB = 2,097,152 bytes → 699,051 groups of 3 (rounding up) → 2,796,204 characters. The
-whole request may be at most that plus 64 KiB for the JSON and options:
+whole request may be at most that plus 64 KiB for the JSON and options, plus room for a
+cleaning recipe (roadmap 5.1, Part 10: 32 KiB, allowed six times over because a client may
+escape every character as `\uXXXX`):
 
-<!-- src: backend/src/simforge/quant/profiling/limits.py:26-27 -->
+<!-- src: backend/src/simforge/quant/profiling/limits.py:26-32 -->
 ```python
 _OPTIONS_MARGIN_BYTES = 64 * 1024
-MAX_REQUEST_BYTES = MAX_BASE64_CHARS + _OPTIONS_MARGIN_BYTES
+# A cleaning recipe (roadmap 5.1) is at most 32 KiB as canonical UTF-8 JSON; a client may
+# escape every character as \uXXXX (6 bytes for up to 3 UTF-8 bytes, 6 for 1 ASCII byte), so
+# its room in the body is 6 times that. A recipe over 32 KiB is refused by the schema with a
+# 422 that names the limit, never by the body limit with a bare 413.
+_RECIPE_MARGIN_BYTES = 6 * 32 * 1024
+MAX_REQUEST_BYTES = MAX_BASE64_CHARS + _OPTIONS_MARGIN_BYTES + _RECIPE_MARGIN_BYTES
 ```
 
 A subtle point: 2,097,152 is not a multiple of 3, so a string of 2,796,204 characters can
@@ -511,7 +519,7 @@ It does **not** show the data are accurate. A file of invented numbers hashes pe
 A profile depends on more than the file: the delimiter, the markers and the overrides change
 the result. So the run's identity (`input_hash`) covers all of them:
 
-<!-- src: backend/src/simforge/api/routes/quant.py:21-27 -->
+<!-- src: backend/src/simforge/api/routes/quant.py:31-37 -->
 ```python
 def _profile_inputs(_: ProfileRequest, result: profiling.ProfileComputation) -> dict[str, Any]:
     # Identity of the computation: the file's bytes (by hash and size) and every option.
@@ -545,7 +553,7 @@ The page applies the same idea so that changed settings can never pass as fresh 
 remembers the exact settings each result was computed with, and shows a "settings have
 changed" notice the moment they differ:
 
-<!-- src: frontend/src/components/QuantLab.tsx:41-52 -->
+<!-- src: frontend/src/components/QuantLab.tsx:42-53 -->
 ```tsx
 function settingsKey(
   source: string,
@@ -746,7 +754,177 @@ number is the exact answer rounded once; σ is the square root of the rounded σ
 5. Give a data set where a value is an outlier by the IB rule but would not be one with the
    interpolated quartiles.
 
+## Part 10 — Cleaning recipes (roadmap 5.1)
+
+### 10.1 Why a recipe, not an edit
+Real files need cleaning: a duplicated row, a missing age, a column you do not need. The
+tempting way is to open the file and fix it. The trouble is that nobody, including you next
+month, can then tell what was changed, or check that a result came from the data rather than
+from the fixing. So SimForge never edits the file. A **recipe** is an ordered list of small,
+named steps ("drop duplicate rows", "drop rows where age is missing", "sort by age"). Every
+time you press Apply, the recipe runs again on the **original bytes**, and the page shows a
+log: rows before and after each step, and how many cells it changed.
+
+This is the same idea as a lab method: the raw readings stay in your notebook, and the method
+says exactly what you did to them. Professionals call it a reproducible pipeline.
+
+**Checkpoint 10.1.** Why is "rows before, rows after" for every step more useful than just
+the final row count? (Think about which step you would blame if the final count looked wrong.)
+
+### 10.2 The eleven steps
+Keep columns, drop columns, rename, set a type, drop rows with missing values, fill missing
+values with a constant, carry the last value forward, keep rows in a range, keep or drop
+categories, drop duplicate rows, and sort. Three rules hold for all of them:
+- **Cells keep their exact text.** `1.50` stays `1.50`; what a cell *is* (missing, a number, a
+  date) follows Part 3's rules. A type that you did not set is worked out again from the rows
+  that remain, so dropping the text rows of a mixed column can make it numeric, and the log
+  says so.
+- **Columns are named as they are at that step**, after any earlier renames. A recipe that
+  names a column the file does not have is refused with the step number: never guessed.
+- **Ranges are inclusive**, and a date without a time means the whole day, so "up to
+  2024-01-31" keeps 31 January at 15:00.
+
+### 10.3 Filling is not measuring
+Filling a missing value invents a number. Filling with a constant (say 0) changes the count,
+the mean and every spread computed later. **Mean filling** looks harmless but is worse in a
+hidden way: every filled value sits exactly on the mean, so the spread shrinks, and every
+standard error computed later (Phase 5's correlations and regressions) comes out too small:
+the analysis looks more certain than the data allow. That is why SimForge does not offer it
+(decision recorded in the 5.1 plan).
+
+**Carrying the last value forward** is common for time series (yesterday's price stands until
+a new one arrives), but it only makes sense in time order. So it is allowed only straight after
+an ascending sort by a date column, rows without a valid date are never filled, and the log
+warns that carried values add *zero changes*: measured volatility goes down and
+autocorrelation goes up (Part 5's statistics will see a calmer series than the real one).
+
+**Checkpoint 10.3.** A column of five daily temperatures, 10, ?, ?, 16, 14, is forward-filled.
+Write the filled column, then say whether its standard deviation went up or down compared with
+the three real readings.
+
+### 10.4 Sorting fairly
+Sorting is **stable**: rows with equal values keep their order, in both directions, and
+missing or invalid values always go last. Stability matters because "sort by date, then by
+city" should not shuffle rows randomly between runs; the same recipe must give the same table
+every time (the replay checks this by comparing a fingerprint of the whole answer).
+
+### 10.5 Privacy: a recipe is part of the data
+A recipe names columns and can hold values from the file (a fill value, a category). So the
+experiment log stores only the recipe's **SHA-256** and its number of steps, exactly as it
+stores only the file's hash. To replay a saved cleaning run you paste the same recipe; it is
+checked against the stored hash before it is used. Copy the recipe as JSON from the editor to
+keep it.
+
+### 10.6 How we know it works
+| Claim | How it was checked | Label |
+|---|---|---|
+| Each step does what its definition says | 127 tests on hand-built tables of 3-8 rows, each expected table written out by hand | Tested |
+| A cleaned table is profiled exactly as Part 2-5 describe | the cleaned profile equals the 1.3 profile of the hand-cleaned file's bytes | Tested |
+| Rows are accounted for | per run: rows in minus each step's drops = rows out (exact) | Checked per run |
+| The same recipe gives the same answer | replay gives an identical output digest | Tested (determinism only) |
+| The recipe is never stored | a test reads the database row after a save | Tested |
+
+**Checkpoint 10.6.** The determinism test passes. Does that prove the recipe engine is
+*correct*? What else is needed, and where in the table above is it?
+
+### Exercises (no solutions)
+1. With the messy survey sample, build a recipe that drops duplicates and then rows with a
+   missing age. Predict the row count after each step from the CSV before pressing Apply.
+2. Add "keep categories: UK" on `country`. Why does `" UK "` (with spaces) survive, given
+   that duplicates treat `" UK"` and `"UK"` as different?
+3. Put "drop duplicates" last instead of first. Can the row count differ? Explain with an
+   example of two rows.
+
+## Part 11 — Exploring the cleaned table (roadmap 5.2)
+
+### 11.1 Look before you model
+Before fitting a line or a forecast, look at the data. Two pictures do most of the work. A
+**scatter matrix** is a grid of scatter plots, one for every pair of chosen columns, so you
+can see at a glance which columns move together, which form clusters and which have odd
+points. A **time plot** draws each column against a date column, so you can see trends,
+jumps and holes in the record. The page `/quant/explore` draws both for the cleaned table
+from Part 10 (the same file and recipe, kept in the browser's memory).
+
+### 11.2 Drawing a subset, honestly
+A file of 50,000 rows would draw 50,000 points in every panel: the browser stalls and the
+response grows to megabytes. So the charts draw a **stated subset**: with n complete rows
+(rows where every chosen column holds a valid number), k = ⌈n / 5,000⌉ and every k-th
+complete row is drawn, starting with the first. There is no random draw, so the same table
+always gives the same picture, and the page says "every k-th complete row". Every count and
+statistic still uses **all** rows. Time plots draw every k-th row with a valid date (up to
+10,000 points), missing values left as breaks in the line, with k = ⌈n / 10,000⌉ for n dated rows.
+
+**Checkpoint 11.2.** A table has 12,001 complete rows. What is k, and how many points does
+each scatter panel draw?
+
+### 11.3 Lag-1 autocorrelation: does each value resemble the next?
+For a series x₁, x₂, …, xₙ with mean m,
+
+r₁ = Σ (xₜ − m)(xₜ₊₁ − m) / Σ (xₜ − m)²
+
+The top multiplies each value's distance from the mean by the next value's. If neighbours
+sit on the same side of the mean (a slow drift or a trend), the products are mostly positive
+and r₁ is near +1. If they flip sides (up, down, up), r₁ is negative. With no relation, r₁ is
+near 0. A small example: 1, 2, 3, 4 has m = 2.5, distances −1.5, −0.5, 0.5, 1.5, products
+0.75 − 0.25 + 0.75 = 1.25 and squares adding to 5, so r₁ = 0.25. This is NIST's definition
+(the usual one in time-series books); it divides by the whole sum of squares, so even a
+perfect straight line gives less than 1 for a short series.
+
+Two things follow:
+- **r₁ depends on the order of the rows.** Shuffle the rows and the mean and standard
+  deviation stay the same, but r₁ changes (1, 3, 2, 4 gives −0.35). So SimForge computes it in
+  time order when a date column is chosen (rows without a valid date left out, ties kept in
+  table order) and otherwise in the table's order, and the page says which. For a table whose
+  order means nothing, r₁ means nothing either.
+- **A missing value breaks the chain.** Only pairs of neighbours that are both valid enter the
+  top; every valid value enters the bottom. The page shows how many pairs were used.
+
+**Checkpoint 11.3.** Part 10 warned that forward fill "adds zero changes". Using the formula,
+explain why filling a few gaps by carrying the last value forward pushes r₁ up.
+
+### 11.4 Gaps in time
+A **gap** is an interval longer than 1.5 × the median interval between consecutive distinct
+timestamps. The median, not the mean, so that one long hole does not hide itself by stretching
+the yardstick. It is a heuristic, labelled so: daily prices skip weekends, so every weekend
+shows as a gap, which is exactly what you need to know before Phase 5's time-series steps treat
+the data as evenly spaced. Repeated timestamps are counted, never merged. Gaps are shaded on
+the time plots and at most 100 are listed, with the total.
+
+### 11.5 Why "centring" needs care
+NIST's NumAcc4 file holds values like 10000000.2, 10000000.1, 10000000.3: the information
+sits in the ninth digit. Subtract a mean that is off by one rounding step and the error is a
+visible share of each tiny distance. So the code centres twice: subtract the mean, then
+subtract the mean of what is left (it should be zero; any remainder is the first mean's
+rounding error). Sums are added with correct rounding (`math.fsum`). With that, r₁ matches
+exact fraction arithmetic on the same numbers to 13+ digits.
+
+### 11.6 How we know it works
+| Claim | How it was checked | Label |
+|---|---|---|
+| Mean, s and r₁ are accurate | NIST StRD's certified values for 9 files (PiDigits, Lottery, Lew, Mavro, Michelso, NumAcc1-4): at most half a digit lost beyond what reading the decimals as doubles allows, and 13+ digits against exact fractions on the same doubles | Tested (independent reference) |
+| r₁ follows the stated conventions | hand-worked series: 1, 2, 3, 4 → 0.25; 1, −1, 1, −1 → −0.75; a missing value; time order with a tie and a missing date | Tested (by hand) |
+| The subset rule | 5,001 complete rows → k = 2; 5,000 → k = 1; incomplete rows interleaved | Tested (by hand) and checked per run |
+| Gaps | a daily series with one missing week; one timestamp → no gap | Tested (by hand) |
+| Saved runs hold no column names | a test reads the database row after a save | Tested |
+
+**Checkpoint 11.6.** NumAcc4's standard deviation is correct to only about 8 digits, yet the
+test passes. Why is that not a weakness of the code? (Hint: 11.5 and "reading the decimals as
+doubles".)
+
+### Exercises (no solutions)
+1. Explore the lab measurements sample with `date` as the time column. Predict, before
+   pressing Explore, whether r₁ of `length_cm` will be positive. Then sort by `period_s` in
+   the recipe (with no time column) and explain why r₁ changes.
+2. Make a CSV of 10 daily dates with two days missing. Predict the median interval, the number
+   of gaps and their lengths.
+3. Why does the scatter matrix draw only complete rows, while each column's statistics use
+   every valid value? Give an example where the two differ.
+
 ## Changelog
+- **2026-12-10 (roadmap 5.2):** Part 11 added: scatter matrices and time plots, the stated
+  subset rule, lag-1 autocorrelation and row order, gaps, and careful centring (NIST NumAcc4).
+- **2026-12-10 (roadmap 5.1):** Part 10 added: cleaning recipes, why filling is not measuring,
+  forward fill and order, stable sorting, and why a recipe is stored only as a hash.
 - **2026-12-05 (IB Foundations Q1):** Part 9 added: describing data with the IB's quartiles
   and σ beside the interpolated ones, outliers and box plots, y = a x + b, exact decimal
   arithmetic.
