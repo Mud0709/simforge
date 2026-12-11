@@ -166,6 +166,14 @@ confidence-interval coverage simulations), time series and forecasting against b
 ## Phase 6: Quant Research Lab, backtesting and overfitting 🔜
 Walk-forward engine with a no-look-ahead guarantee test, costs, out-of-sample validation,
 overfitting dashboard.
+(phase plan: `docs/plans/ROADMAP_6_PHASE_PLAN.md`)
+
+| Step | Outcome | Status |
+|---|---|---|
+| 6.1 | **Backtest engine**: a fixed strategy menu on one price series, a one-bar execution delay, proportional costs, equity and drawdown, point metrics, break-even cost, a bit-exact truncation (no-look-ahead) test; `quant.backtest.run`, `/quant/backtest` | 🔜 |
+| 6.2 | **Out-of-sample validation**: holdout and walk-forward parameter choice, Sharpe intervals (asymptotic and stationary bootstrap) with a coverage simulation; `quant.backtest.walk_forward` | ⏳ |
+| 6.3 | **Overfitting dashboard**: in- and out-of-sample heatmaps, configurations tried, degradation, a permutation null of the best Sharpe; `quant.backtest.overfit`, `/quant/overfitting` | ⏳ |
+| 6.4 | **Deflated Sharpe ratio** (extension, if chosen) | ⏳ |
 
 ## Phase 7: Integration and visual polish ⏳
 Design system, named studies, report export, Docker deployment, accessibility audit.
