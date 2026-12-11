@@ -1,4 +1,4 @@
-Last updated: 2026-12-10, Phase 5 steps 5.3-5.4 built and reviewed in a project thread; PR open
+Last updated: 2026-12-11, Phase 5 steps 5.5-5.6 built and reviewed in a project thread; PR open (Phase 5 complete once merged)
 Working branch: autopilot/working
 <!-- Overwrite after each meaningful task (skill simforge-status). Keep these headings: the
 start hook prints "Next action" and "Open decisions"; the fresh-session autopilot reads
@@ -9,31 +9,28 @@ other branch is warned by the start brief and shown this file from origin/<worki
 # SimForge handoff
 
 ## Next action
-**Review and merge the Phase 5 data PR, then the statistics PR** (`feature/phase5-statistics`:
-5.3 correlation, 5.4 regression; it contains the data PR's commits, so main is merged into it
-after the data PR merges). GitHub CI is the full check (decision 2026-12-10). Then 5.5-5.6
-(time series) follow as one PR.
+**Review and merge the three Phase 5 PRs in order:** data (`feature/phase5-data`), statistics
+(`feature/phase5-statistics`, contains the data commits), time series (`feature/phase5-time-series`:
+5.5 analysis and 5.6 forecasting; contains both). After each merge, main is merged into the next
+one. GitHub CI is the full check (decision 2026-12-10). Phase 6 (backtesting) needs your go.
 Known red: none. The Next.js security notice still stops the first `next build` (a retry passes).
 
 ## Open decisions
 - **Phase 5 decisions taken (2026-12-10, recommended options):** pandas and statsmodels as
-  dependencies; statsmodels entered with 5.4 as a **development dependency only** (tests use it
-  as an independent implementation; the app does not import it); 5.5-5.6 make it a runtime
-  dependency for ADF, KPSS, STL and ARIMA. Correlation and OLS are own code, tested against NIST.
-- **5.3 (recommended options):** pairwise rows with n per pair; exact Spearman p up to 9 rows;
-  Fisher and Bonett-Wright intervals labelled approximate; no many-tests correction (stated);
-  coverage as a separate seeded model with Hotelling's exact coverage beside it.
-- **5.4 (recommended options):** HC3 beside classical, HC0-HC2 on request; QR with one
-  refinement step on an exact residual; Filip fitted with κ and a note, not refused;
-  Durbin-Watson as a statistic only, with a date column; coverage as a separate seeded model;
-  diagnostics folded under a disclosure. Rounding rules (perfect fit, constant response, JB) use
-  (8ε)²·Σy², with a measured margin.
-- **4.5 leftovers:** in the gas follow-up PR (G5 spacing for mixtures, plan wording); the 11 s
-  timing item is closed.
-- **Disc jams:** the resting-contact rule (plan PR #46) is still unbuilt; build only on the
-  author's go.
-- **Learning log:** entries 3.3-3.7, 4.1, 4.3, 4.5, the bug-hunt fixes and the IB Foundations
-  entry are `DRAFT`, awaiting you.
+  dependencies; statsmodels is a runtime dependency from 5.5 (ADF, KPSS, STL only); correlation,
+  OLS, the forecasting baselines and the AR are own code, tested against NIST or statsmodels.
+- **5.3-5.4 (recommended options):** as listed in the statistics PR (pairwise rows, exact
+  Spearman p up to 9 rows, HC3 beside classical, QR with refinement, Durbin-Watson as a statistic).
+- **5.5 (recommended options):** gaps, undated rows and repeated dates refused, never bridged;
+  ADF and KPSS only from 50 values with one deterministic setting for both; STL period up to
+  1,000; library versions in the response and summary, not in the run environment.
+- **5.6 (recommended options, 2026-12-11):** AR(p) by SimForge's own least squares (statsmodels
+  only in tests), AIC on a common sample; intervals with z, labelled approximate (Student-t
+  would be exact for the baselines); rolling origin up to 200 origins; MASE against naive
+  (seasonal naive with a period); worse-than-benchmark by MASE; log forecasts shown as medians;
+  work limit 150,000,000 units (worst measured request 2.3-2.8 s).
+- **Disc jams:** the resting-contact rule (plan PR #46) is still unbuilt; build only on your go.
+- **Learning log:** earlier entries are `DRAFT`, awaiting you; Phase 5 entries come after merge.
 - **Older notes:** a NumPy upgrade changes the Monte Carlo draws (re-pin its golden run); a
   stored summary holding `Infinity`, or a non-object `inputs`, gives a 500 in the shared replay
   layer; Taylor/Okun defaults "not verified"; `flatten` has no recursion cap; the Next.js upgrade
@@ -41,21 +38,21 @@ Known red: none. The Next.js security notice still stops the first `next build` 
 - **Cloud Playwright:** link `/opt/pw-browsers/chromium_headless_shell-1243` as `...-1194`
   before end-to-end tests.
 
-## Last task: Phase 5 statistics PR (project thread, 2026-12-10)
-- **Committed and pushed on `feature/phase5-statistics`, PR open, not merged:** plans 5.3 and
-  5.4; 5.3 (`quant.stats.correlation`, `.coverage`, `/quant/correlation`); 5.4
-  (`quant.stats.ols`, `quant.stats.ols.coverage`, `/quant/regression`, sample "Line with unequal
-  spread"); guide Parts 12-13, validation sections, briefs 5.3 and 5.4.
-- **Reviews:** 5.3 plan (3) and whole step; 5.4 plan (3) and whole step. 5.4 fixes: a constant
-  predictor named even when pivoting leaves the intercept last, rounding rules tightened from
-  (nε)² to (8ε)², Durbin-Watson wording and rows left out, accuracy claims in the docs.
-- **Checks run locally:** OLS and correlation tests, golden/registry/replay subset (754 passed),
-  ruff, mypy, Vitest (1,021 + 1), Playwright on the Quant specs. The full suite runs in CI.
+## Last task: Phase 5 time-series PR (project thread, 2026-12-11)
+- **Committed and pushed on `feature/phase5-time-series`, PR open, not merged:** plans 5.5 and
+  5.6; 5.5 (`quant.series.analyse`, `/quant/series`, three seeded samples); 5.6
+  (`quant.series.forecast`, `quant.series.forecast.coverage`, `/quant/forecast`); guide Parts
+  14-15, validation sections, briefs 5.5 and 5.6; ROADMAP Phase 5 ✅.
+- **Reviews:** 5.5 and 5.6 plans (3 each); 5.5 slices and whole step; 5.6 slices 1-2 (numerics),
+  slice 3 (inputs: overflow in the AR recursion, ψ-weights and MASE fixed), whole step (page
+  state, tests, docs wording).
+- **Checks run locally:** series tests (175), API subset (412), ruff, mypy, Vitest 1,034,
+  Playwright on the Quant and stored-fields specs. The full suite runs in CI.
 
 ## Learning handoff
-- **What it is:** correlation and regression with honest uncertainty, and simulations that test
-  what "95 %" means.
-- **Key concept:** the classical standard error assumes equal error spread; when it fails, more
-  data does not help, robust (HC) errors do.
-- **Trade-off:** QR with refinement costs a little time but keeps the digits the normal
-  equations would lose (κ instead of κ²).
+- **What it is:** reading a series in time order, then forecasting it and scoring the forecasts
+  on data the model never saw.
+- **Key concept:** a forecast is only worth something against a baseline; rolling-origin
+  evaluation refits at each past point with only earlier data.
+- **Trade-off:** z intervals are simple but slightly too narrow with an estimated σ; the
+  coverage simulation measures by how much.
