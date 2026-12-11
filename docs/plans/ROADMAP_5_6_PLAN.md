@@ -38,7 +38,7 @@ steps (steps are counted, not dated), bootstrapped intervals, automatic period d
   seasonal naive Σ(yₜ − yₜ₋ₘ)²/(T − m); drift Σ(dₜ − d̄)²/(T − 2) over the increments dₜ.
   With σ̂ the intervals are **approximate** (normal quantiles with an estimated σ; Student-t
   would be exact for the mean method only): labelled so on every row. Exact coverage is tested
-  with known σ (simulation, D6).
+  with known σ (simulation, D5).
 - **AR(p).** yₜ = c + φ₁yₜ₋₁ + … + φₚyₜ₋ₚ + eₜ, fitted by conditional least squares with 5.4's
   `fit` (QR, never XᵀX) on rows p+1..T. **Order:** given (1-24), or by AIC over 1..P with
   P = min(12, ⌊T/10⌋), all orders fitted on the **same** rows (P+1..T) so the AICs compare, AIC
@@ -46,14 +46,15 @@ steps (steps are counted, not dated), bootstrapped intervals, automatic period d
   (statsmodels' `ar_select_order` convention). Forecasts by recursion; the h-step variance by
   the ψ-weights, σ̂²Σ_{j<h}ψⱼ², ψ₀ = 1, ψⱼ = Σ_{i≤min(j,p)} φᵢψⱼ₋ᵢ, with σ̂² = s² from the fit
   (RSS/(n_eff − p − 1)). **Plug-in**: it ignores the uncertainty in φ̂ and ĉ, so intervals are
-  approximate and too narrow in short series (shown by D6). If the fitted polynomial has a root
+  approximate and too narrow in short series (shown by D5). If the fitted polynomial has a root
   on or inside the unit circle (largest |root of z^p − φ₁z^{p−1} − … − φₚ| ≥ 1 − 1e-8,
   `numpy.roots`), a note says the fit is not stationary and the intervals grow without bound;
   forecasts are still shown. For known φ and σ, AR(1)'s variance σ²(1 − φ²ʰ)/(1 − φ²) is exact
   (the test reference).
 - **Log scale.** With `log: true` every method works on ln y (all y > 0, else 422); point
-  forecasts and interval ends are mapped back by exp. Interval ends stay exact quantiles (exp is
-  increasing); the point forecast becomes the **median**, not the mean, on the original scale:
+  forecasts and interval ends are mapped back by exp. The mapped interval keeps the log-scale
+  interval's coverage (exp is increasing), so it is as approximate as that one; the point
+  forecast becomes the **median**, not the mean, on the original scale:
   labelled. Accuracy is always measured on the original scale.
 - **Rolling-origin evaluation** (FPP3 §5.10, "time series cross-validation"). Origins
   t₁ < … < t_K with K = `origins` (default 20, 1-200), evenly spaced from T₀ = ⌈T/2⌉ (or
@@ -63,10 +64,14 @@ steps (steps are counted, not dated), bootstrapped intervals, automatic period d
   steps, and per-step MAE (j = 1..h, for the chart); **MASE** = mean of |e| / Q_t, Q_t = the
   in-sample one-step MAE of the naive method (or seasonal naive when m is given) on y₁..y_t
   (Hyndman and Koehler 2006). A method whose MASE exceeds the naive (or seasonal naive) one gets
-  "worse than naive" on the table. With Q_t = 0 (a flat training window) MASE is null with a note.
+  "worse than naive" on the table. The benchmark (naive, or seasonal naive when a period is
+  given) is always evaluated, even when it is not selected for display; with a period the flag
+  reads "worse than seasonal naive". With Q_t = 0 (a flat training window) MASE is null with a note.
 - **No look-ahead.** Each origin's fit receives `y[:t]` (a copy), never the whole array. Test:
   replace every value after the origin by 10⁶ × noise; the forecasts and intervals at that origin
-  are bitwise identical (the guarantee Phase 6 builds on).
+  are bitwise identical (the guarantee Phase 6 builds on), including the automatically chosen
+  AR order and the work charged. The slicing happens in one place, `evaluate.py`, so the
+  guarantee has a single site to test.
 - **Cost.** The AR fit dominates: one QR of an n_eff × (p + 1) design. Work units = Σ over the
   fits of n_eff·(p + 1)²; the request is charged with `WorkBudget` before running (3.6 rule),
   limit set at build so the worst request takes under 4 s (measured, as 5.5). Without an AR
@@ -78,13 +83,14 @@ steps (steps are counted, not dated), bootstrapped intervals, automatic period d
 ## Decisions
 - **D1. Model** `quant.series.forecast` v1.0.0, `POST /api/v1/quant/series/forecast`. Request:
   source, options, recipe, `column`, optional `time_column`, `log` (default false), `horizon`
-  (1-100, default 10), `period` (null or 2-1,000; seasonal naive only with it), `methods`
+  (1-100; null = min(10, ⌈T/2⌉ − 1), the resolved value in the response), `period` (null or 2-1,000; seasonal naive only with it), `methods`
   (subset of mean, naive, seasonal_naive, drift, ar; default all that apply; at least one; no
   repeats), `ar_order` (null = AIC, else 1-24), `origins` (0-200, default 20; 0 = no
   evaluation), `initial` (null = ⌈T/2⌉, else ≥ 10), `save_experiment`. 422s: everything 5.5's
   loader refuses; log with a value ≤ 0; fewer than 20 values; a constant series (5.5's rule);
   seasonal_naive without a period; period > ⌊T/2⌋; ar_order with n_eff ≤ 2(p + 1); horizon ≥
-  T/2; an evaluation with initial + horizon > T, or initial < max(10, m + 1, 2(p_max + 1));
+  T/2; an evaluation with initial + horizon > T, or initial < max(10, m + 1, 2(p_max + 1)),
+  where p_max is the given order, or P computed at T = initial;
   the work budget. Bounds use T after the log.
 - **D2. Response:** T, the settings as sent and as resolved; per method: the h point forecasts
   and the 80 % and 95 % interval ends, σ̂, the label (`approximate`; the point labelled
@@ -100,13 +106,15 @@ steps (steps are counted, not dated), bootstrapped intervals, automatic period d
   use statsmodels' `AutoReg`, `ar_select_order` and `acorr_ljungbox` as an independent
   implementation.
 - **D4. Per-run checks:** `intervals_nested` (80 % inside 95 % for every method and step;
-  exact); `ar_psi_matches` (the ψ-weight variance at h = 1 equals σ̂²; exact identity);
+  exact); `ar_psi_matches` (the ψ-weight variance at h = 1 equals σ̂²; an identity checked to
+  rounding, rel 1e-12);
   `evaluation_no_future` (every origin's training length equals its origin; exact);
   `variance_monotone` (half-widths non-decreasing in h for naive, drift and AR; exact).
 - **D5. Coverage simulation** `quant.series.forecast.coverage` v1.0.0, `POST
   /api/v1/quant/series/forecast/coverage`: scenario `random_walk` (σ = 1) or `ar1` (φ = 0.7,
   c = 0, σ = 1, burn-in 100), n (20-1,000), horizon (1-20), replications (100-20,000), level
-  (0.8, 0.95), seed. For each replication, simulate n + h values; count whether y_{n+h} lies in
+  (0.8, 0.95), seed. The page says what coverage means in one sentence: out of N simulated
+  futures, the share that landed inside the interval; the target is 80 % or 95 %. For each replication, simulate n + h values; count whether y_{n+h} lies in
   each interval: random walk: naive with **known σ (exact)**, naive with σ̂, drift with σ̂; AR(1):
   the **known-parameter** interval (exact), the fitted AR(1) plug-in interval. Shown: hits,
   coverage, the 99.9 % binomial band (5.3's rule). Work budget replications × (n + h) ≤
@@ -115,8 +123,10 @@ steps (steps are counted, not dated), bootstrapped intervals, automatic period d
   parameters are in their descriptions).
 - **D7. Page `/quant/forecast`:** the shared dataset-and-recipe panel, column, date column, log,
   horizon, period, methods, AR order, evaluation (origins, initial); a chart of the history and
-  each method's forecast with its 95 % band (80 % on hover), a table of forecasts, the
-  accuracy table (MAE, RMSE, MASE; "worse than naive" as text), the AR details, and the coverage
+  each method's point forecasts as lines, with the 80 % and 95 % bands of one chosen method at
+  a time (the level written in the legend); a table of forecasts; a per-step MAE chart (error
+  against steps ahead); the accuracy table (MAE, RMSE, MASE; "worse than naive" as text),
+  captioned "observed on this series and period, not a general ranking"; the AR details, and the coverage
   simulation section. Links from `/quant/series`.
 - **D8. Stored data** (as 5.5): hashes, options, column positions, settings as sent. Summary:
   T, horizon, methods, origins used, the AR order chosen; exact tolerances. Never names or
@@ -143,11 +153,12 @@ steps (steps are counted, not dated), bootstrapped intervals, automatic period d
 ### Slice 1: forecasting core (risky: scientific core)
 `forecast.py`: baselines, σ̂, intervals, log mapping, AR fit and order selection, recursion,
 ψ-weights, root check, accuracy measures. **Acceptance:** `uv run pytest
-tests/quant/series/test_forecast.py -q`. Yes/no: hand example in fractions? AutoReg agreement?
+tests/quant/series/test_forecast.py -q`; `uv run ruff check --no-cache`; `uv run mypy`. Yes/no: hand example in fractions? AutoReg agreement?
 exact AR(1) variance? drift with T − 1 stated?
 ### Slice 2: rolling origin and coverage (risky: statistics, cost)
 `evaluate.py`, `forecast_coverage.py`. **Acceptance:** `uv run pytest
-tests/quant/series/test_evaluate.py tests/quant/series/test_forecast_coverage.py -q`. Yes/no:
+tests/quant/series/test_evaluate.py tests/quant/series/test_forecast_coverage.py -q`; `uv run
+ruff check --no-cache`; `uv run mypy`. Yes/no:
 no-look-ahead test? MASE by hand? known-σ coverage in band? work charged before running?
 ### Slice 3: models, schemas, API, registry, golden runs (risky: inputs, stored data)
 D1, D2, D4, D5, D8. **Acceptance:** `uv run pytest tests/api/test_quant_forecast_api.py
@@ -159,11 +170,19 @@ identical? worst request under 4 s, measured?
 cases, export tables, compare fields, links. **Acceptance:** `npx vitest run`, `npm run -s
 typecheck`, `npx eslint src e2e`, `npx prettier --check src e2e`, Playwright
 `e2e/quant-forecast.spec.ts e2e/stored-fields.spec.ts`. Yes/no: "worse than naive" as text? bands
-labelled? coverage section works without a dataset?
+labelled? coverage section works without a dataset? the median label shown when log is on?
 ### Slice 5: docs (routine)
 Guide Part 15, `SCIENTIFIC_VALIDATION.md` (both models, the coverage table), `ARCHITECTURE.md`,
 `ROADMAP.md` (5.6 ✅, Phase 5 done), `README.md`, brief 5.6. **Acceptance:**
 `python3 scripts/check_excerpts.py`, `python3 scripts/doc_index.py`; full check in GitHub CI.
+Part 15 in this order: (i) the four baselines as the simplest honest guesses; (ii) why
+intervals widen (errors add up: σ√h for a random walk, levelling off for a stationary AR);
+(iii) training versus test data, and why scoring on data the model saw flatters it; (iv) MASE
+below 1 means better than naive on average; (v) the median and the mean after exp; (vi)
+plug-in intervals are too narrow, shown by the coverage section. Yes/no: Part 15 opens with
+intuition? the hand example y = 3, 5, 4, 6, 8 worked in fractions? checkpoints and exercises,
+about 250 lines? the coverage table in `SCIENTIFIC_VALIDATION.md` labelled exact, approximate
+and observed? Contents list updated?
 
 ## Forks for the author (recommended option taken)
 1. Fitted model: (a) **AR(p) by SimForge's own least squares**, statsmodels as the test
