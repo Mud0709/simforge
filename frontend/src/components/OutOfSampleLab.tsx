@@ -805,40 +805,42 @@ function SharpeCoverageSection() {
               The settings have changed since this simulation: run it again.
             </p>
           )}
-          <table data-testid="sharpe-coverage-table">
-            <caption>Observed coverage of 95% intervals for the Sharpe ratio</caption>
-            <thead>
-              <tr>
-                <th scope="col">Interval</th>
-                <th scope="col">Contained the truth</th>
-                <th scope="col">Coverage (observed)</th>
-                <th scope="col">Large-n limit</th>
-                <th scope="col">Limit, where derived</th>
-                <th scope="col">99.9% band around 95%</th>
-              </tr>
-            </thead>
-            <tbody>
-              {result.rows.map((r) => (
-                <tr key={r.row}>
-                  <th scope="row">
-                    {ROW_NAMES[r.row] ?? r.row} ({r.label})
-                  </th>
-                  <td>
-                    {r.hits.toLocaleString("en-GB")} of{" "}
-                    {result.replications.toLocaleString("en-GB")}
-                  </td>
-                  <td>{pct(r.coverage)}</td>
-                  <td>{r.limit_note}</td>
-                  <td>{r.limit === null || r.limit === undefined ? "—" : pct(r.limit)}</td>
-                  <td>
-                    {r.band_low === null || r.band_high === null
-                      ? "— (95% is not the limit here)"
-                      : `${pct(r.band_low)} to ${pct(r.band_high)}`}
-                  </td>
+          <div className="table-scroll">
+            <table data-testid="sharpe-coverage-table">
+              <caption>Observed coverage of 95% intervals for the Sharpe ratio</caption>
+              <thead>
+                <tr>
+                  <th scope="col">Interval</th>
+                  <th scope="col">Contained the truth</th>
+                  <th scope="col">Coverage (observed)</th>
+                  <th scope="col">Large-n limit</th>
+                  <th scope="col">Limit, where derived</th>
+                  <th scope="col">99.9% band around 95%</th>
                 </tr>
-              ))}
-            </tbody>
-          </table>
+              </thead>
+              <tbody>
+                {result.rows.map((r) => (
+                  <tr key={r.row}>
+                    <th scope="row">
+                      {ROW_NAMES[r.row] ?? r.row} ({r.label})
+                    </th>
+                    <td>
+                      {r.hits.toLocaleString("en-GB")} of{" "}
+                      {result.replications.toLocaleString("en-GB")}
+                    </td>
+                    <td>{pct(r.coverage)}</td>
+                    <td>{r.limit_note}</td>
+                    <td>{r.limit === null || r.limit === undefined ? "—" : pct(r.limit)}</td>
+                    <td>
+                      {r.band_low === null || r.band_high === null
+                        ? "— (95% is not the limit here)"
+                        : `${pct(r.band_low)} to ${pct(r.band_high)}`}
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
           <p className="note">
             No row has an exact coverage for a finite n: the band shows where 95% would land by
             chance, and only the large-n limit is derived. A miss at small n is expected, not an

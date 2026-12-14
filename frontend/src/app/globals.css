@@ -227,6 +227,40 @@ legend {
   border-color: var(--danger);
 }
 
+/* A row of inline labelled fields (simulation panels on the Quant pages): each label sits
+   above its input, like `.field`, and the fields wrap into columns. */
+.field-row {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: 12px 16px;
+  align-items: end;
+  margin-bottom: 12px;
+}
+
+.field-row > label:not(.checkbox) {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: 0.875rem;
+}
+
+.field-row > label > input:not([type="checkbox"]),
+.field-row > label > select {
+  width: 100%;
+  font: inherit;
+  font-family: var(--mono);
+  padding: 8px 10px;
+  border-radius: 6px;
+  border: 1px solid var(--border);
+  background: var(--bg);
+  color: var(--fg);
+}
+
+.field-row > .checkbox {
+  margin-bottom: 0;
+  align-self: center;
+}
+
 .field-error,
 .api-error {
   color: var(--danger);
@@ -250,8 +284,27 @@ legend {
   color: var(--muted);
 }
 
+/* On a phone, a table wider than the screen scrolls sideways on its own instead of widening
+   the whole page (most tables are not wrapped in .table-scroll). */
+@media (max-width: 640px) {
+  /* A select sizes itself to its longest option; keep it inside the screen. */
+  main select {
+    max-width: 100%;
+  }
+
+  main table {
+    display: block;
+    max-width: 100%;
+    overflow-x: auto;
+    position: relative;
+  }
+}
+
 .table-scroll {
   overflow-x: auto;
+  /* Positioned, so screen-reader-only text inside a wide table stays inside the scroll box
+     instead of widening the whole page on a phone. */
+  position: relative;
 }
 
 table {

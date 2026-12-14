@@ -1,6 +1,7 @@
 "use client";
 
 import type { Data, Layout } from "plotly.js";
+import Link from "next/link";
 import { useMemo, useRef, useState } from "react";
 
 import { ApiError, type OverfitRequest, type OverfitResponse, runOverfit } from "@/lib/api/client";
@@ -695,7 +696,9 @@ export function OverfitLab() {
       </p>
       {!dataset ? (
         <p className="note" data-testid="overfit-needs-profile">
-          Choose a file or a sample on the dataset page first.
+          Choose a file or a sample on the <Link href="/quant/datasets">dataset page</Link> first
+          (the <em>Prices with momentum</em>, <em>Mean-reverting prices</em> and{" "}
+          <em>Random-walk prices</em> samples suit this page).
         </p>
       ) : (
         <>
