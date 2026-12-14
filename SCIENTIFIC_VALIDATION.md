@@ -3427,6 +3427,82 @@ Straight lines only; one good, comparative statics, no adjustment path; surplus 
 equal weights; with c > 0 the first c units are treated as costless to supply; the off-equilibrium
 quantity traded is the short side.
 
+## `economy.foundations.intervention` v1.0.0: taxes, subsidies and price controls (IB Foundations, Track A A3)
+
+Schemas, refusals: `backend/src/simforge/foundations/economy/intervention/schemas.py`;
+computation and per-run checks: `model.py` (on the A1 core `foundations/economy/market/core.py`,
+unchanged); replay tolerances: `api/routes/foundations_economy.py`. Plan:
+`docs/plans/TRACK_A_A3_PLAN.md`. Tests: `backend/tests/foundations/economy/test_intervention_model.py`
+and `test_intervention_checks_can_fail.py`, `backend/tests/api/test_foundations_intervention_api.py`,
+and the intervention cases of `test_registry.py`, `test_replay.py` and `test_golden_digests.py`.
+**Proved** = a derivation in the plan, **tested** = code against exact rationals or an independent
+method, **observed** = one machine's run.
+
+### Model
+A1's straight lines `Qd = a − bP`, `Qs = c + dP` and one intervention: a specific tax or subsidy
+per unit (levied on sellers or buyers), a maximum price, or a minimum price at which the
+government buys the surplus (the bought units give no value). Ceilings ration efficiently: the
+units go to the buyers who value them most, so the loss shown is the smallest a ceiling can cause.
+Welfare is CS + PS + the government balance, with equal weights. These are **model
+identities**: they show the code follows the model, not that real markets or governments behave
+this way (`docs/IB_FOUNDATIONS.md`, "Model identities").
+
+### Proved (plan, "Proofs the tests rely on")
+- Tax t: `Pc = P* + td/(b + d)`, `Pp = Pc − t`, `Qt = Q* − tbd/(b + d)`, whichever side is
+  taxed; `DWL = t(Q* − Qt)/2 = t²bd/(2(b + d))`. Subsidy s: the same with the signs reversed,
+  `DWL = s(Qs − Q*)/2`.
+- Incidence: the consumers' share `(Pc − P*)/t = d/(b + d) = PES/(PES + |PED|)` with point
+  elasticities at the free equilibrium (an identity of straight lines).
+- Ceiling: traded `Qs = c + dPmax`, `DWL = (Q* − Qs)(D⁻¹(Qs) − Pmax)/2`. Floor: the loss is the
+  surplus lost on units no longer consumed plus the cost of units produced and not consumed.
+- Every DWL also equals value minus cost, `[V(Q*) − V(Qc)] − [C(Q*) − C(Qp)]`, with
+  `V(q) = (aq − q²/2)/b` and `C(q)` the area under supply (kinked at q = c when c > 0).
+
+### Tested
+- **Hand-worked table** (plan; defaults P* 8, Q* 600, W* 5400): tax 3 gives Pc 10, Pp 7, Q 500,
+  CS 2500, PS 1250, revenue 1500, DWL 150; subsidy 3 gives 6, 9, 700, 4900, 2450, spending 2100,
+  DWL 150; ceiling 6 gives 400 traded, shortage 300, CS 4000, PS 800, DWL 600; floor 10 gives
+  Qd 500, Qs 800, purchase 3000, CS 2500, PS 3200, DWL 2700 = 150 + 2550. Consumers bear 2/3.
+- **Exact rationals** (300 random markets per kind): the tests' own closed forms in
+  `fractions.Fraction`, built on value minus cost rather than the code's price-axis areas;
+  every float within 64u of its price, quantity or money scale (absolute scales, because P* and
+  the DWL are differences that can cancel; u = 2⁻⁵³). Levying on the other side agrees within
+  128u (100 random markets per kind).
+- **Independent method**: SciPy `quad` on the tests' own inverse curves (split at the kink)
+  gives every DWL within 1e-12 relative plus 64u of W*.
+- **Limits and edges**: a tiny tax approaches the free market; a control at a representable P*,
+  on the wrong side of P*, or within a few ulps of an unrepresentable P* (1000/3) does not bind;
+  the domain edges (sellers just above where supply starts, also with c > 0; buyers' price just
+  above 0; a floor with Qd below, at and above c) run and match the closed forms; inputs at the
+  schema maxima run.
+- **Refusals** (422 with what to change): a tax that leaves sellers at or below where supply
+  starts, a subsidy that takes the buyers' price to 0, a ceiling at or below where supply starts,
+  a floor at or above the choke price, an amount below 1e-6·P*, amounts above 1e6, non-finite
+  numbers and A1's market refusals.
+- **Each check can fail**: a corrupted DWL, levy-side outcome, share or traded quantity makes
+  C1-C4 fail (`test_intervention_checks_can_fail.py`; written by the builder, not the
+  independent test writer). It found that C4 reported an infinite value when the traded
+  quantity was not the short side, which the check schema refused; fixed 2026-12-14.
+
+### Per-run checks
+C1 DWL two ways (accounting against value minus cost, and against `t(Q* − Qt)/2` for a tax or
+subsidy), bound `64u × price scale × quantity scale`, informational when the loss is within that
+bound of 0; C2 (tax, subsidy) the other side, solved separately, gives the same Pc, Pp and Q,
+bound `32u(price scale + quantity scale/(b + d))`; C3 (tax, subsidy) the consumers' share equals
+`d/(b + d)`, bound `32u × price scale/amount + 4u`, informational when that bound reaches 0.25;
+C4 (controls) `Qd − Qs = (b + d)(P* − P)` and the traded quantity is the short side, bound
+`32u × quantity scale`, informational when the control does not bind. Bounds are engineering
+rounding bounds (first-order, with a safety factor), not proofs.
+
+### Replay tolerances
+Exact (plan D8): only + − × ÷, min and max on Python floats in a fixed order, as A1.
+
+### Known limitations
+Specific taxes only (no ad valorem); a floor always has its surplus bought (no unsold surplus or
+minimum-wage unemployment); no parallel markets or non-price rationing under a ceiling; no
+administration, storage or enforcement costs; one good, comparative statics; surplus as welfare
+with equal weights; with c > 0 the first c units are treated as costless, as in A1.
+
 ## `quant.dataset_profile` v1.0.0: CSV import and descriptive profile
 
 ### What it computes, and what it does not

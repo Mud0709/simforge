@@ -234,6 +234,13 @@ the shortage or surplus, and measure consumer and producer surplus, PED (the IB 
 reverse and the midpoint form), total revenue, YED and PES. Every number is a closed form; the
 equations are a modelling choice, labelled as such.
 
+**IB Foundations: taxes, subsidies and price controls** (`/foundations/economy/intervention`,
+`POST /api/v1/foundations/economy/intervention/simulate`; Track A, IB Economics 2.7). On the same
+straight-line market: a specific tax or subsidy (levied on buyers or sellers, with the same
+result), a maximum price or a minimum price with the government buying the surplus. Shows the
+prices buyers pay and sellers keep, quantities, consumer and producer surplus, government
+revenue or spending, the deadweight loss and who bears a tax, all as closed forms.
+
 **Dataset profile** (`/quant/datasets`, the first Quant Research Lab feature). Upload a CSV
 file (UTF-8, at most 2 MiB and 50,000 rows) or use a bundled synthetic sample, and see what
 is actually in it: row and column counts, inferred column types (with the reason for each,

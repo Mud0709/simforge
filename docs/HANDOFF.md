@@ -1,4 +1,4 @@
-Last updated: 2026-12-11, Phase 6 steps 6.3-6.4 built and reviewed in a project thread; PR B open (Phase 6 complete once merged)
+Last updated: 2026-12-14, Track A step A3 (taxes, subsidies and price controls) built in a project thread; draft PR open
 Working branch: autopilot/working
 <!-- Overwrite after each meaningful task (skill simforge-status). Keep these headings: the
 start hook prints "Next action" and "Open decisions"; the fresh-session autopilot reads
@@ -9,46 +9,43 @@ other branch is warned by the start brief and shown this file from origin/<worki
 # SimForge handoff
 
 ## Next action
-**Review and merge Phase 6 PR B** (`feature/phase6-overfitting`: 6.3 overfitting dashboard and
-6.4 deflated Sharpe ratio). With it Phase 6 is complete; Phase 7 (integration and polish) needs
-your go. GitHub CI is the full check (decision 2026-12-10).
-Known red: none. The Next.js security notice still stops the first `next build` (a retry passes).
+**Choose the Phase 7 rollout** (design system and IB-student page layout), then review the two
+open draft PRs: the student-walkthrough bug fixes (`fix/student-walkthrough-bugs`) and A3
+(`feature/ib-e3-government-intervention`). GitHub CI is the full check (decision 2026-12-10).
+Known red: none. The Next.js security notice still stops the first `next dev`/`next build`
+(a retry passes).
 
 ## Open decisions
-- **6.3-6.4 (recommended options, 2026-12-11):** heatmaps on a holdout split only; a permutation
-  (shuffle) null rather than a block bootstrap; DSR's E[max of N] by quadrature with the paper's
-  approximation shown beside it; the phase plan's DSR acceptance ("false alarms about α") was
-  wrong for N > 1 and was corrected to the exact rate 1 − Φ(E[max] + z)^N.
-- **Null cost:** charged per rule type from timed runs (limit 3,000,000,000 units; worst
-  accepted request 3.0 s). A 400-setting grid fits only at 100 shuffles on a short series; the
-  page says so. Speeding up the search (vectorising across settings) is a possible Phase 7 item.
+- **Phase 7 rollout:** recommended B (tokens and a shared page skeleton, then an IB page on the
+  A1 market, then IB views on Track B pages); A IB-first, C a separate IB shell, or wait.
+- **A3 scope (recommended options, 2026-12-14):** specific taxes only (ad valorem later); a floor
+  always has its surplus bought by the government; ceilings ration efficiently; a before/after
+  table instead of the catalogue's bar chart until the Phase 7 design is chosen.
 - **Disc jams:** the resting-contact rule (plan PR #46) is still unbuilt; build only on your go.
-- **Learning log:** entries for Phase 5 and 6.1-6.2 added as `DRAFT`; earlier ones still await
-  you.
+- **Learning log:** a 6.3-6.4 `DRAFT` is still owed; earlier drafts await you.
 - **Older notes:** a NumPy upgrade changes seeded draws (re-pin those golden runs); a stored
   summary holding `Infinity`, or a non-object `inputs`, gives a 500 in the shared replay layer;
   Taylor/Okun defaults "not verified"; `flatten` has no recursion cap; the Next.js upgrade and the
   ruleset without required checks are unchanged.
-- **Cloud Playwright:** link `/opt/pw-browsers/chromium_headless_shell-1243` as `...-1194`
-  before end-to-end tests.
+- **Cloud Playwright:** use baseURL `http://localhost:3000` (127.0.0.1 pages do not hydrate in
+  dev) and the `chromium_headless_shell-1243` executable.
 
-## Last task: Phase 6 PR B (project thread, 2026-12-11)
-- **Merged earlier today:** PRs #60-#64 (Phase 5 and 6.1-6.2), #61 (gas spacing). A CI-only
-  failure (OLS NIST floors on one runner's LAPACK) was fixed before the merge.
-- **Committed and pushed on `feature/phase6-overfitting`, PR open, not merged:** plan 6.3-6.4
-  (three reviewers); `quant/backtest/overfit.py` and `overfit_model.py`
-  (`quant.backtest.overfit`, `POST /api/v1/quant/backtest/overfit`); the page
-  `/quant/overfitting`; guide Part 18; validation section; briefs 6.3 and 6.4; ROADMAP Phase 6 ✅.
-- **Reviews:** slice reviews (statistics; model, inputs and limits) and a whole-step review;
-  every must-fix applied (mean-reversion cost was underestimated; documented figures now match
-  the page defaults).
-- **Checks run locally:** overfit statistics (38) and API tests (128), golden/replay/registry,
-  timed limits, ruff, mypy, Vitest (1053), tsc, prettier, eslint, Playwright on the overfitting
-  and stored-fields specs. The full suite runs in CI.
+## Last task: A3 (project thread, 2026-12-14)
+- **Committed and pushed on `feature/ib-e3-government-intervention`, draft PR open, not
+  merged:** plan `docs/plans/TRACK_A_A3_PLAN.md` (three reviewers); model
+  `economy.foundations.intervention` (`POST /api/v1/foundations/economy/intervention/simulate`);
+  page `/foundations/economy/intervention` with the shaded diagram, a free-market vs policy
+  table, incidence and a one-sentence reading; guide Part 19; validation section; brief A3;
+  ROADMAP A3 ✅; IB_FOUNDATIONS E3 status.
+- **Found while building:** check C4 returned an infinite value when it should fail (the schema
+  refuses it); fixed, and each check now has a test showing it can fail.
+- **Checks run locally:** foundations economy, intervention API, golden and replay (268); ruff,
+  mypy; Vitest (new files, 12); tsc, prettier, eslint; Playwright foundations-intervention (5),
+  stored-fields and foundations-market. The full suite runs in CI.
 
 ## Learning handoff
-- **What it is:** trying many settings and seeing how much of the best one's score is luck.
-- **Key concept:** the expected best of N useless tries grows with N; a shuffle null reruns the
-  whole search, so it accounts for every try.
-- **Trade-off:** DSR is one quick number but assumes independent tries (conservative); the
-  shuffle test is exact for independent returns but slower and tests order, not profit.
+- **What it is:** a tax or a price control on a straight-line market, with every area exact.
+- **Key concept:** incidence depends on elasticities, not on who the law makes pay; the loss
+  grows with the square of the tax.
+- **Trade-off:** straight lines make every number exact and checkable, but real curves bend and
+  real controls have enforcement costs and black markets that the model leaves out.
