@@ -490,6 +490,57 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  "/api/v1/foundations/physics/decay/info": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Foundations Decay Info */
+    get: operations["foundations_decay_info_api_v1_foundations_physics_decay_info_get"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/foundations/physics/decay/presets": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Foundations Decay Presets */
+    get: operations["foundations_decay_presets_api_v1_foundations_physics_decay_presets_get"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/foundations/physics/decay/simulate": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** Simulate Foundations Decay */
+    post: operations["simulate_foundations_decay_api_v1_foundations_physics_decay_simulate_post"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   "/api/v1/foundations/physics/gravity/info": {
     parameters: {
       query?: never;
@@ -2616,6 +2667,154 @@ export interface components {
       /** Unique */
       unique: number;
     };
+    /**
+     * DecayCurves
+     * @description At most 201 display points (plan D9); checks and estimates use the full grid.
+     */
+    DecayCurves: {
+      /**
+       * Activity Expected
+       * @description Its expectation, N₀·2^(−t_k/T½)·(1 − p)/Δt, per time unit.
+       */
+      activity_expected: number[];
+      /**
+       * Activity First Run
+       * @description Mean activity over a step for run 1: decays in the step ÷ Δt.
+       */
+      activity_first_run: number[];
+      /**
+       * Activity T
+       * @description Mid-step times of the display activity points.
+       */
+      activity_t: number[];
+      /**
+       * Band High
+       * @description 97.5 % quantile, pointwise.
+       */
+      band_high: number[];
+      /**
+       * Band Low
+       * @description 2.5 % quantile of Binomial(N₀, 2^(−t/T½)): pointwise, one time at a time.
+       */
+      band_low: number[];
+      /**
+       * Expected
+       * @description N₀·2^(−t/T½), the expected number left.
+       */
+      expected: number[];
+      /**
+       * Mean
+       * @description Mean of N over all R runs.
+       */
+      mean: number[];
+      /**
+       * Runs
+       * @description N(t) of the first min(R, 20) runs.
+       */
+      runs: number[][];
+      /**
+       * T
+       * @description Display times, in time units.
+       */
+      t: number[];
+    };
+    /**
+     * DecayInputs
+     * @description The run's inputs (echoed in the response; the request adds save_experiment).
+     */
+    DecayInputs: {
+      /**
+       * Half Life
+       * @description Half-life T½, in time units (the example unit is seconds).
+       * @default 10
+       */
+      half_life?: number;
+      /**
+       * Half Lives
+       * @description H: how many half-lives to run for.
+       * @default 6
+       */
+      half_lives?: number;
+      /**
+       * N0
+       * @description N₀: nuclei at t = 0.
+       * @default 1000
+       */
+      n0?: number;
+      /**
+       * Runs
+       * @description R: independent runs (samples).
+       * @default 20
+       */
+      runs?: number;
+      /**
+       * Seed
+       * @description Seed of SeedSequence(seed).spawn(R), one PCG64 stream per run; the same seed gives the same runs, and run 1 does not change with R.
+       * @default 12345
+       */
+      seed?: number;
+      /**
+       * Steps Per Half Life
+       * @description s: time steps per half-life (Δt = T½/s). It changes how finely the curve is drawn and how activity is averaged, not the law of N at a grid time.
+       * @default 10
+       */
+      steps_per_half_life?: number;
+    };
+    /** DecayOut */
+    DecayOut: {
+      /**
+       * Decay Constant
+       * @description λ = ln 2/T½, per time unit (AHL).
+       */
+      decay_constant: number;
+      /**
+       * Dt
+       * @description Δt = T½/s, in time units.
+       */
+      dt: number;
+      /** Estimates */
+      estimates: components["schemas"]["HalfLifeEstimate"][];
+      /**
+       * Expected At Half Life
+       * @description N₀/2.
+       */
+      expected_at_half_life: number;
+      /**
+       * Expected Final
+       * @description N₀·2^(−H).
+       */
+      expected_final: number;
+      /**
+       * First Run Final
+       * @description Run 1's N at the end.
+       */
+      first_run_final: number;
+      /**
+       * Mean At Half Life
+       * @description Mean of N at t = T½ over the R runs.
+       */
+      mean_at_half_life: number;
+      /**
+       * Mean Final
+       * @description Mean of N at the end over the R runs.
+       */
+      mean_final: number;
+      /**
+       * Runs Drawn
+       * @description min(R, 20).
+       */
+      runs_drawn: number;
+      /**
+       * Step Activity Factor
+       * @description (1 − p)/(λΔt): the step-mean activity over λN at the start of the step.
+       */
+      step_activity_factor: number;
+      /**
+       * Survival Per Step
+       * @description p = 2^(−1/s), the chance to survive a step.
+       */
+      survival_per_step: number;
+    };
     /** DeflatedSharpe */
     DeflatedSharpe: {
       /**
@@ -4085,6 +4284,69 @@ export interface components {
         [key: string]: string;
       };
     };
+    /** FoundationsDecayRequest */
+    FoundationsDecayRequest: {
+      /**
+       * Half Life
+       * @description Half-life T½, in time units (the example unit is seconds).
+       * @default 10
+       */
+      half_life?: number;
+      /**
+       * Half Lives
+       * @description H: how many half-lives to run for.
+       * @default 6
+       */
+      half_lives?: number;
+      /**
+       * N0
+       * @description N₀: nuclei at t = 0.
+       * @default 1000
+       */
+      n0?: number;
+      /**
+       * Runs
+       * @description R: independent runs (samples).
+       * @default 20
+       */
+      runs?: number;
+      /**
+       * Save Experiment
+       * @default true
+       */
+      save_experiment?: boolean;
+      /**
+       * Seed
+       * @description Seed of SeedSequence(seed).spawn(R), one PCG64 stream per run; the same seed gives the same runs, and run 1 does not change with R.
+       * @default 12345
+       */
+      seed?: number;
+      /**
+       * Steps Per Half Life
+       * @description s: time steps per half-life (Δt = T½/s). It changes how finely the curve is drawn and how activity is averaged, not the law of N at a grid time.
+       * @default 10
+       */
+      steps_per_half_life?: number;
+    };
+    /** FoundationsDecayResponse */
+    FoundationsDecayResponse: {
+      /** Assumptions */
+      assumptions: components["schemas"]["Assumption"][];
+      /** Checks */
+      checks: components["schemas"]["ValidationCheck"][];
+      curves: components["schemas"]["DecayCurves"];
+      decay: components["schemas"]["DecayOut"];
+      metadata: components["schemas"]["RunMetadata"];
+      model: components["schemas"]["ModelInfo"];
+      /** Notes */
+      notes: string[];
+      /** @description The inputs, echoed. */
+      parameters: components["schemas"]["DecayInputs"];
+      /** Units */
+      units: {
+        [key: string]: string;
+      };
+    };
     /** FoundationsGravityRequest */
     FoundationsGravityRequest: {
       /**
@@ -4452,6 +4714,24 @@ export interface components {
     HTTPValidationError: {
       /** Detail */
       detail?: components["schemas"]["ValidationError"][];
+    };
+    /** HalfLifeEstimate */
+    HalfLifeEstimate: {
+      /**
+       * Method
+       * @description first_run, mean or log_fit.
+       */
+      method: string;
+      /**
+       * Note
+       * @description How it is obtained, its error sources, or why it is null.
+       */
+      note: string;
+      /**
+       * Value
+       * @description The estimated half-life, in time units.
+       */
+      value: number | null;
     };
     /** Health */
     Health: {
@@ -8483,7 +8763,8 @@ export interface components {
         | components["schemas"]["FoundationsGravityResponse"]
         | components["schemas"]["FoundationsShmResponse"]
         | components["schemas"]["FoundationsKinematicsResponse"]
-        | components["schemas"]["GasResponse"];
+        | components["schemas"]["GasResponse"]
+        | components["schemas"]["FoundationsDecayResponse"];
     };
     /**
      * ReferenceLine
@@ -11674,6 +11955,81 @@ export interface operations {
         };
         content: {
           "application/json": components["schemas"]["FoundationsCollisionsResponse"];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  foundations_decay_info_api_v1_foundations_physics_decay_info_get: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ModelInfo"];
+        };
+      };
+    };
+  };
+  foundations_decay_presets_api_v1_foundations_physics_decay_presets_get: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": {
+            [key: string]: unknown;
+          }[];
+        };
+      };
+    };
+  };
+  simulate_foundations_decay_api_v1_foundations_physics_decay_simulate_post: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["FoundationsDecayRequest"];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["FoundationsDecayResponse"];
         };
       };
       /** @description Validation Error */

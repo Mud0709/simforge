@@ -142,6 +142,13 @@ export interface FoundationsShmPreset {
   note: string;
   request: Partial<FoundationsShmRequest>;
 }
+export type FoundationsDecayRequest = Schemas["FoundationsDecayRequest"];
+export type FoundationsDecayResponse = Schemas["FoundationsDecayResponse"];
+export interface FoundationsDecayPreset {
+  id: string;
+  note: string;
+  request: Partial<FoundationsDecayRequest>;
+}
 export type FoundationsKinematicsRequest = Schemas["FoundationsKinematicsRequest"];
 export type FoundationsKinematicsResponse = Schemas["FoundationsKinematicsResponse"];
 export type FoundationsKinematicsSetup = NonNullable<FoundationsKinematicsRequest["setup"]>;
@@ -454,6 +461,19 @@ export function simulateFoundationsShm(
 
 export function listFoundationsShmPresets(): Promise<FoundationsShmPreset[]> {
   return request("/foundations/physics/shm/presets");
+}
+
+export function simulateFoundationsDecay(
+  body: FoundationsDecayRequest,
+): Promise<FoundationsDecayResponse> {
+  return request("/foundations/physics/decay/simulate", {
+    method: "POST",
+    body: JSON.stringify(body),
+  });
+}
+
+export function listFoundationsDecayPresets(): Promise<FoundationsDecayPreset[]> {
+  return request("/foundations/physics/decay/presets");
 }
 
 export function simulateFoundationsKinematics(

@@ -37,6 +37,14 @@ const MODULES = [
       "A mass on a spring or a pendulum: x, v and a against time, a = −ω²x, the period, the " +
       "energy trade, and the pendulum's small-angle period beside its exact one.",
   },
+  {
+    name: "Radioactive decay as a random process",
+    syllabus: "E.3 (SL; decay constant and N = N₀e^(−λt) AHL)",
+    href: "/foundations/physics/decay",
+    description:
+      "Many random runs of the same sample beside the expected exponential: half-life read off " +
+      "noisy graphs, the spread from run to run, and the activity of one run.",
+  },
 ] as const;
 
 export default function FoundationsPhysicsPage() {

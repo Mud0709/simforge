@@ -652,6 +652,13 @@ const CASES: [string, string, Record<string, unknown>][] = [
     },
   ],
   [
+    // IB Foundations P10: values no other test uses; the estimates can be null, which must
+    // match too.
+    "physics.foundations.decay (few nuclei, coarse steps)",
+    "/foundations/physics/decay/simulate",
+    { n0: 37, half_life: 2.9, half_lives: 4, steps_per_half_life: 3, runs: 11, seed: 917 },
+  ],
+  [
     // IB Foundations P9: a Mars-like circular orbit no preset uses (summary: speed, period,
     // energies, escape speed and the 4.3 engine's eccentricity and period).
     "physics.foundations.gravity (a circular orbit round a Mars-like planet)",

@@ -2792,6 +2792,233 @@
         "title": "DateSummary",
         "type": "object"
       },
+      "DecayCurves": {
+        "additionalProperties": false,
+        "description": "At most 201 display points (plan D9); checks and estimates use the full grid.",
+        "properties": {
+          "activity_expected": {
+            "description": "Its expectation, N\u2080\u00b72^(\u2212t_k/T\u00bd)\u00b7(1 \u2212 p)/\u0394t, per time unit.",
+            "items": {
+              "type": "number"
+            },
+            "title": "Activity Expected",
+            "type": "array"
+          },
+          "activity_first_run": {
+            "description": "Mean activity over a step for run 1: decays in the step \u00f7 \u0394t.",
+            "items": {
+              "type": "number"
+            },
+            "title": "Activity First Run",
+            "type": "array"
+          },
+          "activity_t": {
+            "description": "Mid-step times of the display activity points.",
+            "items": {
+              "type": "number"
+            },
+            "title": "Activity T",
+            "type": "array"
+          },
+          "band_high": {
+            "description": "97.5 % quantile, pointwise.",
+            "items": {
+              "type": "number"
+            },
+            "title": "Band High",
+            "type": "array"
+          },
+          "band_low": {
+            "description": "2.5 % quantile of Binomial(N\u2080, 2^(\u2212t/T\u00bd)): pointwise, one time at a time.",
+            "items": {
+              "type": "number"
+            },
+            "title": "Band Low",
+            "type": "array"
+          },
+          "expected": {
+            "description": "N\u2080\u00b72^(\u2212t/T\u00bd), the expected number left.",
+            "items": {
+              "type": "number"
+            },
+            "title": "Expected",
+            "type": "array"
+          },
+          "mean": {
+            "description": "Mean of N over all R runs.",
+            "items": {
+              "type": "number"
+            },
+            "title": "Mean",
+            "type": "array"
+          },
+          "runs": {
+            "description": "N(t) of the first min(R, 20) runs.",
+            "items": {
+              "items": {
+                "type": "integer"
+              },
+              "type": "array"
+            },
+            "title": "Runs",
+            "type": "array"
+          },
+          "t": {
+            "description": "Display times, in time units.",
+            "items": {
+              "type": "number"
+            },
+            "title": "T",
+            "type": "array"
+          }
+        },
+        "required": [
+          "t",
+          "expected",
+          "band_low",
+          "band_high",
+          "mean",
+          "runs",
+          "activity_t",
+          "activity_first_run",
+          "activity_expected"
+        ],
+        "title": "DecayCurves",
+        "type": "object"
+      },
+      "DecayInputs": {
+        "additionalProperties": false,
+        "description": "The run's inputs (echoed in the response; the request adds save_experiment).",
+        "properties": {
+          "half_life": {
+            "default": 10.0,
+            "description": "Half-life T\u00bd, in time units (the example unit is seconds).",
+            "maximum": 1000000000000.0,
+            "minimum": 1e-06,
+            "title": "Half Life",
+            "type": "number"
+          },
+          "half_lives": {
+            "default": 6,
+            "description": "H: how many half-lives to run for.",
+            "maximum": 20.0,
+            "minimum": 1.0,
+            "title": "Half Lives",
+            "type": "integer"
+          },
+          "n0": {
+            "default": 1000,
+            "description": "N\u2080: nuclei at t = 0.",
+            "maximum": 1000000.0,
+            "minimum": 1.0,
+            "title": "N0",
+            "type": "integer"
+          },
+          "runs": {
+            "default": 20,
+            "description": "R: independent runs (samples).",
+            "maximum": 200.0,
+            "minimum": 1.0,
+            "title": "Runs",
+            "type": "integer"
+          },
+          "seed": {
+            "default": 12345,
+            "description": "Seed of SeedSequence(seed).spawn(R), one PCG64 stream per run; the same seed gives the same runs, and run 1 does not change with R.",
+            "maximum": 9007199254740991.0,
+            "minimum": 0.0,
+            "title": "Seed",
+            "type": "integer"
+          },
+          "steps_per_half_life": {
+            "default": 10,
+            "description": "s: time steps per half-life (\u0394t = T\u00bd/s). It changes how finely the curve is drawn and how activity is averaged, not the law of N at a grid time.",
+            "maximum": 200.0,
+            "minimum": 1.0,
+            "title": "Steps Per Half Life",
+            "type": "integer"
+          }
+        },
+        "title": "DecayInputs",
+        "type": "object"
+      },
+      "DecayOut": {
+        "additionalProperties": false,
+        "properties": {
+          "decay_constant": {
+            "description": "\u03bb = ln 2/T\u00bd, per time unit (AHL).",
+            "title": "Decay Constant",
+            "type": "number"
+          },
+          "dt": {
+            "description": "\u0394t = T\u00bd/s, in time units.",
+            "title": "Dt",
+            "type": "number"
+          },
+          "estimates": {
+            "items": {
+              "$ref": "#/components/schemas/HalfLifeEstimate"
+            },
+            "title": "Estimates",
+            "type": "array"
+          },
+          "expected_at_half_life": {
+            "description": "N\u2080/2.",
+            "title": "Expected At Half Life",
+            "type": "number"
+          },
+          "expected_final": {
+            "description": "N\u2080\u00b72^(\u2212H).",
+            "title": "Expected Final",
+            "type": "number"
+          },
+          "first_run_final": {
+            "description": "Run 1's N at the end.",
+            "title": "First Run Final",
+            "type": "integer"
+          },
+          "mean_at_half_life": {
+            "description": "Mean of N at t = T\u00bd over the R runs.",
+            "title": "Mean At Half Life",
+            "type": "number"
+          },
+          "mean_final": {
+            "description": "Mean of N at the end over the R runs.",
+            "title": "Mean Final",
+            "type": "number"
+          },
+          "runs_drawn": {
+            "description": "min(R, 20).",
+            "title": "Runs Drawn",
+            "type": "integer"
+          },
+          "step_activity_factor": {
+            "description": "(1 \u2212 p)/(\u03bb\u0394t): the step-mean activity over \u03bbN at the start of the step.",
+            "title": "Step Activity Factor",
+            "type": "number"
+          },
+          "survival_per_step": {
+            "description": "p = 2^(\u22121/s), the chance to survive a step.",
+            "title": "Survival Per Step",
+            "type": "number"
+          }
+        },
+        "required": [
+          "decay_constant",
+          "dt",
+          "survival_per_step",
+          "step_activity_factor",
+          "expected_at_half_life",
+          "mean_at_half_life",
+          "expected_final",
+          "mean_final",
+          "first_run_final",
+          "runs_drawn",
+          "estimates"
+        ],
+        "title": "DecayOut",
+        "type": "object"
+      },
       "DeflatedSharpe": {
         "additionalProperties": false,
         "properties": {
@@ -6249,6 +6476,128 @@
         "title": "FoundationsCollisionsResponse",
         "type": "object"
       },
+      "FoundationsDecayRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "half_life": {
+            "default": 10.0,
+            "description": "Half-life T\u00bd, in time units (the example unit is seconds).",
+            "maximum": 1000000000000.0,
+            "minimum": 1e-06,
+            "title": "Half Life",
+            "type": "number"
+          },
+          "half_lives": {
+            "default": 6,
+            "description": "H: how many half-lives to run for.",
+            "maximum": 20.0,
+            "minimum": 1.0,
+            "title": "Half Lives",
+            "type": "integer"
+          },
+          "n0": {
+            "default": 1000,
+            "description": "N\u2080: nuclei at t = 0.",
+            "maximum": 1000000.0,
+            "minimum": 1.0,
+            "title": "N0",
+            "type": "integer"
+          },
+          "runs": {
+            "default": 20,
+            "description": "R: independent runs (samples).",
+            "maximum": 200.0,
+            "minimum": 1.0,
+            "title": "Runs",
+            "type": "integer"
+          },
+          "save_experiment": {
+            "default": true,
+            "title": "Save Experiment",
+            "type": "boolean"
+          },
+          "seed": {
+            "default": 12345,
+            "description": "Seed of SeedSequence(seed).spawn(R), one PCG64 stream per run; the same seed gives the same runs, and run 1 does not change with R.",
+            "maximum": 9007199254740991.0,
+            "minimum": 0.0,
+            "title": "Seed",
+            "type": "integer"
+          },
+          "steps_per_half_life": {
+            "default": 10,
+            "description": "s: time steps per half-life (\u0394t = T\u00bd/s). It changes how finely the curve is drawn and how activity is averaged, not the law of N at a grid time.",
+            "maximum": 200.0,
+            "minimum": 1.0,
+            "title": "Steps Per Half Life",
+            "type": "integer"
+          }
+        },
+        "title": "FoundationsDecayRequest",
+        "type": "object"
+      },
+      "FoundationsDecayResponse": {
+        "additionalProperties": false,
+        "properties": {
+          "assumptions": {
+            "items": {
+              "$ref": "#/components/schemas/Assumption"
+            },
+            "title": "Assumptions",
+            "type": "array"
+          },
+          "checks": {
+            "items": {
+              "$ref": "#/components/schemas/ValidationCheck"
+            },
+            "title": "Checks",
+            "type": "array"
+          },
+          "curves": {
+            "$ref": "#/components/schemas/DecayCurves"
+          },
+          "decay": {
+            "$ref": "#/components/schemas/DecayOut"
+          },
+          "metadata": {
+            "$ref": "#/components/schemas/RunMetadata"
+          },
+          "model": {
+            "$ref": "#/components/schemas/ModelInfo"
+          },
+          "notes": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Notes",
+            "type": "array"
+          },
+          "parameters": {
+            "$ref": "#/components/schemas/DecayInputs",
+            "description": "The inputs, echoed."
+          },
+          "units": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "title": "Units",
+            "type": "object"
+          }
+        },
+        "required": [
+          "model",
+          "parameters",
+          "units",
+          "assumptions",
+          "decay",
+          "curves",
+          "checks",
+          "notes",
+          "metadata"
+        ],
+        "title": "FoundationsDecayResponse",
+        "type": "object"
+      },
       "FoundationsGravityRequest": {
         "additionalProperties": false,
         "properties": {
@@ -7179,6 +7528,40 @@
           }
         },
         "title": "HTTPValidationError",
+        "type": "object"
+      },
+      "HalfLifeEstimate": {
+        "additionalProperties": false,
+        "properties": {
+          "method": {
+            "description": "first_run, mean or log_fit.",
+            "title": "Method",
+            "type": "string"
+          },
+          "note": {
+            "description": "How it is obtained, its error sources, or why it is null.",
+            "title": "Note",
+            "type": "string"
+          },
+          "value": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The estimated half-life, in time units.",
+            "title": "Value"
+          }
+        },
+        "required": [
+          "method",
+          "value",
+          "note"
+        ],
+        "title": "HalfLifeEstimate",
         "type": "object"
       },
       "Health": {
@@ -15862,6 +16245,9 @@
               },
               {
                 "$ref": "#/components/schemas/GasResponse"
+              },
+              {
+                "$ref": "#/components/schemas/FoundationsDecayResponse"
               }
             ],
             "title": "Response"
@@ -22432,6 +22818,94 @@
           }
         },
         "summary": "Simulate Foundations Collisions",
+        "tags": [
+          "foundations"
+        ]
+      }
+    },
+    "/api/v1/foundations/physics/decay/info": {
+      "get": {
+        "operationId": "foundations_decay_info_api_v1_foundations_physics_decay_info_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ModelInfo"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Foundations Decay Info",
+        "tags": [
+          "foundations"
+        ]
+      }
+    },
+    "/api/v1/foundations/physics/decay/presets": {
+      "get": {
+        "operationId": "foundations_decay_presets_api_v1_foundations_physics_decay_presets_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "additionalProperties": true,
+                    "type": "object"
+                  },
+                  "title": "Response Foundations Decay Presets Api V1 Foundations Physics Decay Presets Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Foundations Decay Presets",
+        "tags": [
+          "foundations"
+        ]
+      }
+    },
+    "/api/v1/foundations/physics/decay/simulate": {
+      "post": {
+        "operationId": "simulate_foundations_decay_api_v1_foundations_physics_decay_simulate_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/FoundationsDecayRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FoundationsDecayResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Simulate Foundations Decay",
         "tags": [
           "foundations"
         ]
