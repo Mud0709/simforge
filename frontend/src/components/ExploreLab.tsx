@@ -137,34 +137,36 @@ function Results({ result }: { result: ExploreResponse }) {
   return (
     <>
       <h3>Columns</h3>
-      <table className="data-table" data-testid="explore-columns">
-        <thead>
-          <tr>
-            <th scope="col">Column</th>
-            <th scope="col">Valid values</th>
-            <th scope="col">Mean</th>
-            <th scope="col">Standard deviation</th>
-            <th scope="col">Min</th>
-            <th scope="col">Max</th>
-            <th scope="col">Lag-1 autocorrelation</th>
-            <th scope="col">Pairs used</th>
-          </tr>
-        </thead>
-        <tbody>
-          {result.columns.map((c) => (
-            <tr key={c.index}>
-              <th scope="row">{c.name}</th>
-              <td>{integer(c.summary?.count ?? 0)}</td>
-              <td>{num(c.summary?.mean)}</td>
-              <td>{num(c.summary?.std)}</td>
-              <td>{num(c.summary?.min)}</td>
-              <td>{num(c.summary?.max)}</td>
-              <td>{num(c.lag1)}</td>
-              <td>{integer(c.lag1_pairs)}</td>
+      <div className="table-scroll">
+        <table className="data-table" data-testid="explore-columns">
+          <thead>
+            <tr>
+              <th scope="col">Column</th>
+              <th scope="col">Valid values</th>
+              <th scope="col">Mean</th>
+              <th scope="col">Standard deviation</th>
+              <th scope="col">Min</th>
+              <th scope="col">Max</th>
+              <th scope="col">Lag-1 autocorrelation</th>
+              <th scope="col">Pairs used</th>
             </tr>
-          ))}
-        </tbody>
-      </table>
+          </thead>
+          <tbody>
+            {result.columns.map((c) => (
+              <tr key={c.index}>
+                <th scope="row">{c.name}</th>
+                <td>{integer(c.summary?.count ?? 0)}</td>
+                <td>{num(c.summary?.mean)}</td>
+                <td>{num(c.summary?.std)}</td>
+                <td>{num(c.summary?.min)}</td>
+                <td>{num(c.summary?.max)}</td>
+                <td>{num(c.lag1)}</td>
+                <td>{integer(c.lag1_pairs)}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
       <p className="note" data-testid="lag1-order">
         The lag-1 autocorrelation r₁ measures how much each value resembles the next one, in {order}
         . Near +1: neighbours move together (a trend or slow drift); near 0: no relation to the

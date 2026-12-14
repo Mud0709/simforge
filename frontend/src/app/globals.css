@@ -305,19 +305,11 @@ legend {
   color: var(--muted);
 }
 
-/* On a phone, a table wider than the screen scrolls sideways on its own instead of widening
-   the whole page (most tables are not wrapped in .table-scroll). */
+/* On a phone a select sizes itself to its longest option; keep it inside the screen. Wide
+   tables sit in .table-scroll, which scrolls sideways on its own. */
 @media (max-width: 640px) {
-  /* A select sizes itself to its longest option; keep it inside the screen. */
   main select {
     max-width: 100%;
-  }
-
-  main table {
-    display: block;
-    max-width: 100%;
-    overflow-x: auto;
-    position: relative;
   }
 }
 

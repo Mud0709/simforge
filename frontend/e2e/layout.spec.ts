@@ -15,6 +15,8 @@ test("the first Tab reaches a skip link that moves focus past the navigation", a
 test.describe("on a phone", () => {
   test.use({ viewport: devices["iPhone 13"].viewport, isMobile: true, hasTouch: true });
 
+  // The backtest page has no dataset here, so it checks the page before a run (its coverage
+  // simulation, which needs none, is run); the market page is checked with its results.
   for (const path of ["/foundations/economy/market", "/quant/backtest", "/experiments"]) {
     test(`${path} does not scroll sideways after a run`, async ({ page }) => {
       await page.goto(path);

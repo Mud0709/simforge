@@ -106,39 +106,41 @@ const interval = (x: [number, number] | null | undefined) =>
 
 function FoldsTable({ result }: { result: WalkForwardResponse }) {
   return (
-    <table data-testid="oos-folds">
-      <caption>
-        Each fold chooses on its train periods and is judged on the test periods after them. The
-        in-sample Sharpe ratio is the winner&apos;s own score, so it flatters; the out-of-sample one
-        is the honest grade.
-      </caption>
-      <thead>
-        <tr>
-          <th scope="col">Fold</th>
-          <th scope="col">Train periods</th>
-          <th scope="col">Test periods</th>
-          <th scope="col">Chosen setting</th>
-          <th scope="col">Sharpe, in-sample</th>
-          <th scope="col">Sharpe, out-of-sample</th>
-        </tr>
-      </thead>
-      <tbody>
-        {result.folds.map((f) => (
-          <tr key={f.index}>
-            <th scope="row">{f.index + 1}</th>
-            <td>
-              {f.train_start} to {f.train_end - 1}
-            </td>
-            <td>
-              {f.test_start} to {f.test_end - 1}
-            </td>
-            <td>{settingLabel(result.configurations[f.chosen])}</td>
-            <td>{num(f.train_sharpe)}</td>
-            <td>{num(f.test_sharpe)}</td>
+    <div className="table-scroll">
+      <table data-testid="oos-folds">
+        <caption>
+          Each fold chooses on its train periods and is judged on the test periods after them. The
+          in-sample Sharpe ratio is the winner&apos;s own score, so it flatters; the out-of-sample
+          one is the honest grade.
+        </caption>
+        <thead>
+          <tr>
+            <th scope="col">Fold</th>
+            <th scope="col">Train periods</th>
+            <th scope="col">Test periods</th>
+            <th scope="col">Chosen setting</th>
+            <th scope="col">Sharpe, in-sample</th>
+            <th scope="col">Sharpe, out-of-sample</th>
           </tr>
-        ))}
-      </tbody>
-    </table>
+        </thead>
+        <tbody>
+          {result.folds.map((f) => (
+            <tr key={f.index}>
+              <th scope="row">{f.index + 1}</th>
+              <td>
+                {f.train_start} to {f.train_end - 1}
+              </td>
+              <td>
+                {f.test_start} to {f.test_end - 1}
+              </td>
+              <td>{settingLabel(result.configurations[f.chosen])}</td>
+              <td>{num(f.train_sharpe)}</td>
+              <td>{num(f.test_sharpe)}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
   );
 }
 
@@ -153,28 +155,30 @@ function OosMetrics({ result }: { result: WalkForwardResponse }) {
     ["Break-even cost", breakEven],
   ];
   return (
-    <table data-testid="oos-metrics">
-      <caption>
-        Over the {result.resolved.periods.toLocaleString("en-GB")} out-of-sample periods only,{" "}
-        {result.resolved.periods_per_year} a year.
-      </caption>
-      <thead>
-        <tr>
-          <th scope="col">Metric</th>
-          <th scope="col">Out-of-sample path</th>
-          <th scope="col">Buy and hold</th>
-        </tr>
-      </thead>
-      <tbody>
-        {rows.map(([label, f]) => (
-          <tr key={label}>
-            <th scope="row">{label}</th>
-            <td>{f(result.out_of_sample)}</td>
-            <td>{f(result.benchmark)}</td>
+    <div className="table-scroll">
+      <table data-testid="oos-metrics">
+        <caption>
+          Over the {result.resolved.periods.toLocaleString("en-GB")} out-of-sample periods only,{" "}
+          {result.resolved.periods_per_year} a year.
+        </caption>
+        <thead>
+          <tr>
+            <th scope="col">Metric</th>
+            <th scope="col">Out-of-sample path</th>
+            <th scope="col">Buy and hold</th>
           </tr>
-        ))}
-      </tbody>
-    </table>
+        </thead>
+        <tbody>
+          {rows.map(([label, f]) => (
+            <tr key={label}>
+              <th scope="row">{label}</th>
+              <td>{f(result.out_of_sample)}</td>
+              <td>{f(result.benchmark)}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
   );
 }
 
@@ -182,61 +186,65 @@ function Intervals({ result }: { result: WalkForwardResponse }) {
   const u = result.uncertainty;
   const b = u.bootstrap;
   return (
-    <table data-testid="oos-intervals">
-      <caption>
-        How sure is the out-of-sample Sharpe ratio ({num(u.sharpe)})? 95% intervals, each with how
-        it was obtained.
-      </caption>
-      <thead>
-        <tr>
-          <th scope="col">Method</th>
-          <th scope="col">Standard error</th>
-          <th scope="col">95% interval</th>
-          <th scope="col">Kind</th>
-        </tr>
-      </thead>
-      <tbody>
-        <tr>
-          <th scope="row">Lo (2002)</th>
-          <td>{num(u.lo_se)}</td>
-          <td>{interval(u.lo_interval)}</td>
-          <td>asymptotic; assumes independent, normal-like returns</td>
-        </tr>
-        <tr>
-          <th scope="row">Mertens (2002)</th>
-          <td>{num(u.mertens_se)}</td>
-          <td>{interval(u.mertens_interval)}</td>
-          <td>
-            asymptotic; allows skew ({num(u.skew)}) and fat tails (kurtosis {num(u.kurtosis)}),
-            still assumes independence
-          </td>
-        </tr>
-        <tr>
-          <th scope="row">Stationary bootstrap, Sharpe</th>
-          <td>—</td>
-          <td>{interval(b.sharpe)}</td>
-          <td>
-            approximate; {b.reps.toLocaleString("en-GB")} resamples in blocks of about {b.block}{" "}
-            periods, so short-range dependence is kept
-          </td>
-        </tr>
-        <tr>
-          <th scope="row">
-            Stationary bootstrap, mean period return × {result.resolved.periods_per_year} (simple,
-            not compounded: {pct(u.mean_return)})
-          </th>
-          <td>—</td>
-          <td>{b.mean_return ? `${pct(b.mean_return[0])} to ${pct(b.mean_return[1])}` : "—"}</td>
-          <td>approximate</td>
-        </tr>
-        <tr>
-          <th scope="row">Stationary bootstrap, largest drawdown</th>
-          <td>—</td>
-          <td>{b.max_drawdown ? `${pct(b.max_drawdown[0])} to ${pct(b.max_drawdown[1])}` : "—"}</td>
-          <td>illustrative only: no coverage evidence for a drawdown interval</td>
-        </tr>
-      </tbody>
-    </table>
+    <div className="table-scroll">
+      <table data-testid="oos-intervals">
+        <caption>
+          How sure is the out-of-sample Sharpe ratio ({num(u.sharpe)})? 95% intervals, each with how
+          it was obtained.
+        </caption>
+        <thead>
+          <tr>
+            <th scope="col">Method</th>
+            <th scope="col">Standard error</th>
+            <th scope="col">95% interval</th>
+            <th scope="col">Kind</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <th scope="row">Lo (2002)</th>
+            <td>{num(u.lo_se)}</td>
+            <td>{interval(u.lo_interval)}</td>
+            <td>asymptotic; assumes independent, normal-like returns</td>
+          </tr>
+          <tr>
+            <th scope="row">Mertens (2002)</th>
+            <td>{num(u.mertens_se)}</td>
+            <td>{interval(u.mertens_interval)}</td>
+            <td>
+              asymptotic; allows skew ({num(u.skew)}) and fat tails (kurtosis {num(u.kurtosis)}),
+              still assumes independence
+            </td>
+          </tr>
+          <tr>
+            <th scope="row">Stationary bootstrap, Sharpe</th>
+            <td>—</td>
+            <td>{interval(b.sharpe)}</td>
+            <td>
+              approximate; {b.reps.toLocaleString("en-GB")} resamples in blocks of about {b.block}{" "}
+              periods, so short-range dependence is kept
+            </td>
+          </tr>
+          <tr>
+            <th scope="row">
+              Stationary bootstrap, mean period return × {result.resolved.periods_per_year} (simple,
+              not compounded: {pct(u.mean_return)})
+            </th>
+            <td>—</td>
+            <td>{b.mean_return ? `${pct(b.mean_return[0])} to ${pct(b.mean_return[1])}` : "—"}</td>
+            <td>approximate</td>
+          </tr>
+          <tr>
+            <th scope="row">Stationary bootstrap, largest drawdown</th>
+            <td>—</td>
+            <td>
+              {b.max_drawdown ? `${pct(b.max_drawdown[0])} to ${pct(b.max_drawdown[1])}` : "—"}
+            </td>
+            <td>illustrative only: no coverage evidence for a drawdown interval</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
   );
 }
 
