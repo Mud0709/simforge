@@ -159,8 +159,8 @@ export function InterventionLab() {
           "spending and the deadweight loss, before and after, and who bears a tax.",
         assumptions: "The model's assumptions are listed with every run.",
         validation:
-          "Each run checks that welfare adds up, that the government's budget matches the " +
-          "quantity, and that the shares of a tax add to one.",
+          "Each run checks the deadweight loss two ways, that taxing the other side gives the " +
+          "same outcome, that buyers' share of a tax is d/(b + d), and the shortage or surplus.",
       }}
     />
   );

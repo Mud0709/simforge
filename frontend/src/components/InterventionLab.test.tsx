@@ -161,7 +161,7 @@ describe("InterventionLab", () => {
     expect(results.getByTestId("after-deadweight_loss")).toHaveTextContent("150");
     expect(results.getByTestId("binding")).toHaveTextContent("binds");
     expect(screen.getByTestId("intervention-sentence")).toHaveTextContent(
-      "Buyers pay $2 per unit and sellers lose $1, so buyers bear about 67% of the tax. " +
+      "Buyers pay $2 more per unit and sellers keep $1 less, so buyers bear about 67% of the tax. " +
         "Quantity falls from 600 to 500 units, and $150 of welfare is lost.",
     );
   });

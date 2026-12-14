@@ -371,7 +371,7 @@ is in `CLAUDE.md`).
   - 4479-4512: The comparison: differences, not verdicts
   - 4513-4522: Limitations
 
-## `docs/ECONOMY_LEARNING_GUIDE.md` (2226 lines)
+## `docs/ECONOMY_LEARNING_GUIDE.md` (2227 lines)
 - 17-56: How to use this guide
   - 19-25: Difficulty labels
   - 26-33: Two passes
@@ -517,14 +517,14 @@ is in `CLAUDE.md`).
   - 2099-2105: 18.6 YED and PES **[IB Econ 2.5-2.6]**
   - 2106-2114: 18.7 How we know the numbers are right
   - 2115-2123: 18.8 Exercises (no solutions)
-- 2124-2200: Part 19 — IB Foundations: taxes, subsidies and price controls
+- 2124-2201: Part 19 — IB Foundations: taxes, subsidies and price controls
   - 2131-2150: 19.1 A tax drives a wedge **[IB Econ 2.7]**
   - 2151-2157: 19.2 Who really pays: incidence **[IB Econ 2.7, HL]**
-  - 2158-2168: 19.3 Welfare: who gains, who loses, what disappears **[IB Econ 2.7, HL]**
-  - 2169-2180: 19.4 Maximum and minimum prices **[IB Econ 2.7]**
-  - 2181-2188: 19.5 How we know the numbers are right
-  - 2189-2200: 19.6 Exercises (no solutions)
-- 2201-2226: Appendix — Symbol table
+  - 2158-2169: 19.3 Welfare: who gains, who loses, what disappears **[IB Econ 2.7, HL]**
+  - 2170-2181: 19.4 Maximum and minimum prices **[IB Econ 2.7]**
+  - 2182-2189: 19.5 How we know the numbers are right
+  - 2190-2201: 19.6 Exercises (no solutions)
+- 2202-2227: Appendix — Symbol table
 
 ## `docs/FOUNDATIONS_CODING_GUIDE.md` (892 lines)
 - 14-72: Chapter 0: How to use this guide

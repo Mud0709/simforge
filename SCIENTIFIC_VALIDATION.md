@@ -3486,7 +3486,7 @@ this way (`docs/IB_FOUNDATIONS.md`, "Model identities").
 
 ### Per-run checks
 C1 DWL two ways (accounting against value minus cost, and against `t(Q* − Qt)/2` for a tax or
-subsidy), bound `64u × price scale × quantity scale`, informational when the loss is within that
+subsidy), bound `64u × price scale × quantity scale`, informational when both forms are within that
 bound of 0; C2 (tax, subsidy) the other side, solved separately, gives the same Pc, Pp and Q,
 bound `32u(price scale + quantity scale/(b + d))`; C3 (tax, subsidy) the consumers' share equals
 `d/(b + d)`, bound `32u × price scale/amount + 4u`, informational when that bound reaches 0.25;

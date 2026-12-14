@@ -55,13 +55,14 @@ export function interventionSentence(r: InterventionResponse): string {
     );
   }
   if ((kind === "tax" || kind === "subsidy") && inc) {
-    const buyers = Math.round(inc.consumer_share * 100);
-    const verb = kind === "tax" ? "pay" : "save";
+    // Shown as a whole percentage, kept inside 1-99% because the share is strictly between.
+    const buyers = Math.min(99, Math.max(1, Math.round(inc.consumer_share * 100)));
+    const tax = kind === "tax";
     return (
-      `Buyers ${verb} ${money(a.consumer_price - b.consumer_price)} per unit and sellers ` +
-      `${kind === "tax" ? "lose" : "gain"} ${money(a.producer_price - b.producer_price)}, so ` +
-      `buyers ${kind === "tax" ? "bear" : "receive"} about ${buyers}% of the ${kind}. ` +
-      `Quantity ${kind === "tax" ? "falls" : "rises"} from ${formatSig(b.quantity_traded)} to ` +
+      `Buyers pay ${money(a.consumer_price - b.consumer_price)} ${tax ? "more" : "less"} per ` +
+      `unit and sellers keep ${money(a.producer_price - b.producer_price)} ` +
+      `${tax ? "less" : "more"}, so buyers ${tax ? "bear" : "receive"} about ${buyers}% of the ` +
+      `${kind}. Quantity ${tax ? "falls" : "rises"} from ${formatSig(b.quantity_traded)} to ` +
       `${formatSig(a.quantity_traded)} units, and ${money(a.deadweight_loss)} of welfare is lost.`
     );
   }
@@ -245,7 +246,12 @@ export function InterventionSummary({ result }: Props) {
               <tr key={k}>
                 <th scope="row">{label}</th>
                 <td>{formatSig(b[k] as number)}</td>
-                <td data-testid={`after-${k}`}>{formatSig(a[k] as number)}</td>
+                <td data-testid={`after-${k}`}>
+                  {formatSig(a[k] as number)}
+                  {k === "deadweight_loss" &&
+                    a.deadweight_loss < 0 &&
+                    " (below 0 only through rounding)"}
+                </td>
               </tr>
             ))}
           </tbody>

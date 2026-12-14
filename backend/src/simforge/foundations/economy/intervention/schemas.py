@@ -219,7 +219,8 @@ class FloorLoss(StrictModel):
     """The two parts of a binding floor's deadweight loss."""
 
     lost_consumption: float = Field(
-        description="Surplus lost on the units consumers no longer buy (a triangle)."
+        description="Surplus lost on the units consumers no longer buy (the area between "
+        "demand and supply from Qd to Q*)."
     )
     wasted_production: float = Field(
         description="The cost of producing the units the government buys, which nobody consumes."

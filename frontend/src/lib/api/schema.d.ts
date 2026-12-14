@@ -3701,7 +3701,7 @@ export interface components {
     FloorLoss: {
       /**
        * Lost Consumption
-       * @description Surplus lost on the units consumers no longer buy (a triangle).
+       * @description Surplus lost on the units consumers no longer buy (the area between demand and supply from Qd to Q*).
        */
       lost_consumption: number;
       /**

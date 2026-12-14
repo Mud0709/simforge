@@ -414,7 +414,9 @@ def _loss_check(
         "quantity scale (u = 2⁻⁵³): each money term is a few correctly rounded products of "
         "terms of those sizes."
     )
-    if abs(value_cost) <= bound:
+    # Compared unless both forms are within rounding of 0, so a wrong accounting beside a
+    # tiny true loss still fails.
+    if max(abs(value_cost), abs(accounting)) <= bound:
         return ValidationCheck(
             id="deadweight_loss_two_ways",
             label=label,

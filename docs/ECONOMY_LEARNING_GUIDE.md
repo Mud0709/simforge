@@ -2161,7 +2161,8 @@ nobody. With the tax of 3: CS falls 3600 → 2500, PS 1800 → 1250, the governm
 3 × 500 = 1500, and the total falls from 5400 to 5250. The missing 150 is the **deadweight
 loss**: the 100 units no longer traded were worth more to buyers than they cost to make. It is
 the triangle ½ × t × (Q* − Qt), and because Q* − Qt itself grows with t, the loss grows with
-**t squared**: doubling a tax roughly quadruples its loss.
+**t squared**: doubling a tax exactly quadruples its loss
+(for straight lines, while the tax stays in the page's allowed range).
 
 A subsidy is the mirror image: more is traded than buyers value at its cost
 (overallocation), and the spending exceeds the gains to consumers and producers by the loss.
@@ -2174,8 +2175,8 @@ go to the buyers who value them most; any other rationing (queues, luck) loses m
 
 A **minimum price** above P* creates a surplus. At a floor of 10, sellers offer 800, buyers want
 500, and in this model the government buys the 300 left over for 3000. The loss has two parts:
-the surplus lost on the 100 units buyers no longer consume, and the cost of making 200 units
-nobody consumes. A control on the "wrong" side (a ceiling above P*) does not bind and changes
+the surplus lost on the 100 units buyers no longer consume (150), and the cost of making the 300
+units the government buys, which nobody consumes (2550): 150 + 2550 = 2700. A control on the "wrong" side (a ceiling above P*) does not bind and changes
 nothing; the page says so.
 
 ### 19.5 How we know the numbers are right

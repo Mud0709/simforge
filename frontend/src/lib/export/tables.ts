@@ -994,7 +994,7 @@ export function interventionTables(r: InterventionResponse): Table[] {
       name: "before_after",
       label: "free market and with the policy (exact closed forms)",
       columns: [
-        { name: "quantity", values: rows },
+        { name: "variable", values: rows },
         { name: "free_market", values: rows.map((k) => r.before[k]) },
         { name: "with_policy", values: rows.map((k) => r.after[k]) },
       ],
