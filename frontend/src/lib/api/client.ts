@@ -126,6 +126,8 @@ export interface FoundationsCollisionsPreset {
 }
 export type MarketRequest = Schemas["MarketRequest"];
 export type MarketResponse = Schemas["MarketResponse"];
+export type InterventionRequest = Schemas["InterventionRequest"];
+export type InterventionResponse = Schemas["InterventionResponse"];
 export type FoundationsGravityRequest = Schemas["FoundationsGravityRequest"];
 export type FoundationsGravityResponse = Schemas["FoundationsGravityResponse"];
 export type FoundationsGravitySetup = NonNullable<FoundationsGravityRequest["setup"]>;
@@ -425,6 +427,13 @@ export function listFoundationsCollisionsPresets(): Promise<FoundationsCollision
 
 export function simulateMarket(body: MarketRequest): Promise<MarketResponse> {
   return request("/foundations/economy/market/simulate", {
+    method: "POST",
+    body: JSON.stringify(body),
+  });
+}
+
+export function simulateIntervention(body: InterventionRequest): Promise<InterventionResponse> {
+  return request("/foundations/economy/intervention/simulate", {
     method: "POST",
     body: JSON.stringify(body),
   });
