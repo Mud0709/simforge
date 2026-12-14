@@ -2380,7 +2380,8 @@ detector, daughters or chains).
   Binomial(N₀, 2^(−t/T½)) (SciPy `binom.ppf`), so at least 95 % of runs lie inside **at each time
   separately**.
 - **Estimates from the random data:** run 1's first crossing of N₀/2, linearly interpolated (the
-  SL graph method; resolution Δt; a noisy run tends to cross early); the same on the mean of runs;
+  SL graph method; resolution Δt; random error of either sign, and joining grid points with straight
+  lines on a curving graph tends to read it a little late, most with few steps per half-life); the same on the mean of runs;
   and (AHL) weighted least squares of ln(mean N) on t at the times where R·N₀·q ≥ 100 (fixed by the
   inputs), weights R·N₀·q. Each is labelled an estimate with its error sources.
 - **Display:** at most 201 display times and the first 20 runs; checks and estimates use the full
@@ -2416,7 +2417,8 @@ detector, daughters or chains).
 1 − 10⁻⁶ interval of Binomial(R·N₀, q); informational when that interval is the whole range;
 the end check is omitted when H = 1); `spread_at_half_life` (statistical, approximate:
 Σ(Nᵢ − N₀/2)²/(N₀/4) against the χ²_R quantiles at 5e-7 and 1 − 5e-7, run when R ≥ 10 and
-N₀/4 ≥ 10, a heuristic; the exact lower tail reaches about 8e-7 at that edge). A correct model
+N₀/4 ≥ 10, a heuristic; near that edge the exact lower tail reaches about 8e-7, at R = 10,
+N₀ = 41). A correct model
 fails some statistical check in at most about 3 runs in a million.
 
 ### Replay tolerances

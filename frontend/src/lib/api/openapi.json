@@ -7534,7 +7534,11 @@
         "additionalProperties": false,
         "properties": {
           "method": {
-            "description": "first_run, mean or log_fit.",
+            "enum": [
+              "first_run",
+              "mean",
+              "log_fit"
+            ],
             "title": "Method",
             "type": "string"
           },

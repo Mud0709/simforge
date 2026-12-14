@@ -8,7 +8,7 @@ The bounds are chosen limits, not physics (plan D1, docs/plans/TRACK_A_P10_PLAN.
 
 from __future__ import annotations
 
-from typing import Any
+from typing import Any, Literal
 
 from pydantic import Field, model_validator
 
@@ -84,7 +84,7 @@ PRESET_NOTES: dict[str, str] = {
 
 
 class HalfLifeEstimate(StrictModel):
-    method: str = Field(description="first_run, mean or log_fit.")
+    method: Literal["first_run", "mean", "log_fit"]
     value: float | None = Field(description="The estimated half-life, in time units.")
     note: str = Field(description="How it is obtained, its error sources, or why it is null.")
 

@@ -4719,9 +4719,9 @@ export interface components {
     HalfLifeEstimate: {
       /**
        * Method
-       * @description first_run, mean or log_fit.
+       * @enum {string}
        */
-      method: string;
+      method: "first_run" | "mean" | "log_fit";
       /**
        * Note
        * @description How it is obtained, its error sources, or why it is null.

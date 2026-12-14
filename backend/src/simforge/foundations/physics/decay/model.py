@@ -126,9 +126,9 @@ def spread_check(counts_at_half_life: np.ndarray, n0: int) -> ValidationCheck:
         kind="statistical_test",
         note=f"Statistical check (normal approximation): Σ(Nᵢ − N₀/2)²/(N₀/4) = {stat:.6g} "
         f"against the χ²_{r} quantiles [{lo:.6g}, {hi:.6g}] (known mean: R degrees of freedom). "
-        "False-alarm rate about 10⁻⁶ (at the edge R = 10, N₀ = 40, the exact lower tail is "
-        "about 8 × 10⁻⁷). Too alike fails as well as too spread out. The value is how far the "
-        "statistic lies outside the interval (0 inside).",
+        "False-alarm rate about 10⁻⁶ (near the edge the exact lower tail reaches about "
+        "8 × 10⁻⁷, at R = 10, N₀ = 41). Too alike fails as well as too spread out. The value "
+        "is how far the statistic lies outside the interval (0 inside).",
     )
 
 
@@ -203,7 +203,9 @@ def run(inputs: DecayInputs) -> DecayComputation:
             "method": "first_run",
             "value": est_first,
             "note": "Read off run 1's graph: the first time N ≤ N₀/2, interpolated between grid "
-            "points (SL method; resolution Δt; a noisy run tends to cross a little early)."
+            "points (SL method; resolution Δt). Random error of either sign; joining grid "
+            "points with straight lines on a curving graph tends to read it a little late, "
+            "most with few steps per half-life."
             if est_first is not None
             else "Run 1 never fell to N₀/2 in this time (possible by chance with few nuclei).",
         },
@@ -221,10 +223,14 @@ def run(inputs: DecayInputs) -> DecayComputation:
             "note": "AHL: the gradient of ln N against t is −λ, so T½ = ln 2/λ. Weighted least "
             "squares on ln(mean N) at the times where at least 100 nuclei are expected in total "
             "(chosen from the inputs, not the data); taking the log of a random count biases it "
-            "by at most about 0.5 % in ln N."
+            "by at most about 0.005 in ln N (about 0.5 % in N)."
             if est_fit is not None
-            else "Too few times with at least 100 nuclei expected in total (use more nuclei or "
-            "runs) for a straight-line fit of ln N.",
+            else (
+                "Too few grid times for a straight-line fit of ln N (use more half-lives or steps)."
+                if n_steps < 2
+                else "Too few times with at least 100 nuclei expected in total (use more nuclei "
+                "or runs) for a straight-line fit of ln N."
+            ),
         },
     ]
 

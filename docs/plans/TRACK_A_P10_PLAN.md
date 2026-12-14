@@ -51,7 +51,8 @@ the app and in `IB_FOUNDATIONS.md`, so E.3 is not claimed complete), binding ene
   with that factor, not drawn as a second series.
 - **D5. Half-life estimates**, each labelled an estimate with its error sources: (a) the first
   run: the first grid time with N ≤ N0/2, linearly interpolated with the time before (the SL
-  graph method; resolution Δt; a noisy run tends to cross early); null with a reason if the run
+  graph method; resolution Δt; joining grid points with straight lines tends to read it a
+  little late); null with a reason if the run
   never falls to N0/2; (b) the same on the mean of all runs (less noise, plus the small error of
   interpolating an exponential linearly); (c) HL: weighted least squares of ln(mean N) against t
   over the grid times fixed by the inputs (not the data) where the **expected** total R·N0·q_k
@@ -74,7 +75,7 @@ the app and in `IB_FOUNDATIONS.md`, so E.3 is not claimed complete), binding ene
   when that interval is the whole range [0, R·N0]. S3 (statistical, approximate) the spread
   across runs at one half-life, `Σ(N_i − N0/2)²/(N0/4)` against the χ²_R quantiles at 5e-7 and
   1 − 5e-7, run when R ≥ 10 and N0/4 ≥ 10 (a heuristic for the normal approximation; the exact
-  tail reaches about 8e-7 at that edge), else informational. Joint false-alarm rate of a correct
+  tail reaches about 8e-7 near that edge, at N₀ = 41), else informational. Joint false-alarm rate of a correct
   model at most about 3×10⁻⁶.
 - **D9. Display:** at most 201 display points: the grid indices `round(linspace(0, H·s, m))`
   with m = min(H·s, 200) + 1 (always including t = 0 and the end). Checks, estimates and the

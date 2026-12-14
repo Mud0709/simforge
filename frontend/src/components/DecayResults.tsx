@@ -43,6 +43,15 @@ export function decaySentence(r: FoundationsDecayResponse): string {
   );
 }
 
+/** The expected curve on a dense grid, so it is drawn as the exponential even with coarse steps. */
+function expectedCurve(r: FoundationsDecayResponse): { x: number[]; y: number[] } {
+  const n0 = r.parameters.n0 ?? 0;
+  const th = r.parameters.half_life ?? 1;
+  const end = r.curves.t[r.curves.t.length - 1] ?? 0;
+  const x = Array.from({ length: 201 }, (_, i) => (end * i) / 200);
+  return { x, y: x.map((t) => n0 * 2 ** (-t / th)) };
+}
+
 function DecayChartsView({ result }: Props) {
   const c = result.curves;
   const counts = useMemo<Data[]>(
@@ -64,11 +73,10 @@ function DecayChartsView({ result }: Props) {
         legendgroup: "runs",
         showlegend: i === 0,
         mode: "lines",
-        line: { color: RUN, width: 1, shape: "hv" },
+        line: { color: RUN, width: 1 },
       })),
       {
-        x: c.t,
-        y: c.expected,
+        ...expectedCurve(result),
         name: "Expected N₀·2^(−t/T½)",
         mode: "lines",
         line: { color: EXPECTED, width: 3 },
@@ -81,7 +89,7 @@ function DecayChartsView({ result }: Props) {
         line: { color: MEAN, width: 2, dash: "dash" },
       },
     ],
-    [c],
+    [c, result],
   );
   const activity = useMemo<Data[]>(
     () => [
@@ -210,9 +218,9 @@ export function DecayValidation({ result }: Props) {
     <>
       <ChecksTable checks={result.checks} />
       <p className="note">
-        The statistical checks can fail by chance about once in a million runs even when the code is
-        right; the bookkeeping check cannot. None of them shows that real nuclei behave this way:
-        that is the model&apos;s assumption.
+        The statistical checks can fail by chance, together about three times in a million runs,
+        even when the code is right; the bookkeeping check cannot. None of them shows that real
+        nuclei behave this way: that is the model&apos;s assumption.
       </p>
     </>
   );
