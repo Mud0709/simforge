@@ -2060,7 +2060,7 @@ what's allowed.
 
 ### [2] Sending it: `frontend/src/lib/api/client.ts:87-117`
 
-<!-- src: frontend/src/lib/api/client.ts:231-246 -->
+<!-- src: frontend/src/lib/api/client.ts:238-253 -->
 ```ts
 async function request<T>(path: string, init?: RequestInit): Promise<T> {
   let res: Response;
@@ -3080,7 +3080,7 @@ That is exactly what `POST /experiments/{id}/outputs` does. The log never stored
 (ARCHITECTURE decision 5: a projectile run has thousands of numbers, its inputs a dozen), so
 the curves of a stored run exist only after computing it again:
 
-<!-- src: backend/src/simforge/api/outputs.py:199-211 -->
+<!-- src: backend/src/simforge/api/outputs.py:202-214 -->
 ```python
 async def recompute_outputs(
     record: ExperimentRecord, body: RecomputeRequest, repo: ExperimentRepository
@@ -3218,7 +3218,7 @@ For each summary value, with reference value `a` and new value `b`, the table sh
 - the **change** `b − a`, in the value's own units;
 - the **relative change** `(b − a) / |a|`, as a percentage.
 
-<!-- src: frontend/src/lib/reference/compare.ts:1001-1019 -->
+<!-- src: frontend/src/lib/reference/compare.ts:1020-1038 -->
 ```ts
 export function summaryDiff(reference: ModelResponse, current: ModelResponse): SummaryRow[] {
   const [a, b] = [summaryFields(reference), summaryFields(current)];
@@ -6819,6 +6819,93 @@ path is no longer symmetric. The guide asks only for this qualitative picture.
 - **EF4.5** Predict, then test: which angle gives the longest range from a 20 m cliff, 45° or
   less? Why?
 - **EF4.6** Describe, without numbers, how air resistance changes a projectile's path.
+
+## Part F5 — IB Foundations: radioactive decay as a random process
+
+*IB Physics E.3 (SL: random decay, half-life read from graphs; AHL: decay constant λ,
+N = N₀e^(−λt), A = λN, T½ = ln 2/λ). The page is `/foundations/physics/decay`, in the separate IB
+Foundations area. The plan is `docs/plans/TRACK_A_P10_PLAN.md`; the evidence is in
+`SCIENTIFIC_VALIDATION.md`.*
+
+### F5.1 Each nucleus is a coin **[IB core]**
+
+Intuition first. A nucleus has no memory and no clock: in any short time it has the same chance to
+decay, however long it has already waited. Nobody can say which nucleus goes next, only how likely
+it is. So the simulation flips a weighted coin for every surviving nucleus in every step of Δt:
+with s steps per half-life, each survives a step with probability p = 2^(−1/s), and after s steps
+the chance of surviving is exactly ½. That is what a half-life means.
+
+Counting the survivors of many coin flips is a binomial draw, so the code draws the number left
+directly, one step at a time, with its own random stream for each run:
+
+<!-- src: backend/src/simforge/foundations/physics/decay/core.py:34-40 -->
+```python
+    for r, child in enumerate(np.random.SeedSequence(seed).spawn(runs)):
+        rng = np.random.Generator(np.random.PCG64(child))
+        n = n0
+        row = out[r]
+        for k in range(n_steps):
+            n = int(rng.binomial(n, p)) if n > 0 else 0
+            row[k + 1] = n
+```
+
+**Checkpoint:** why does the chance of surviving two half-lives come out as ¼, whatever s is?
+
+### F5.2 Random runs, one smooth curve **[IB core]**
+
+Run the defaults (1000 nuclei, 20 runs). Each grey run is a little ragged, yet they crowd around the
+blue curve N₀·2^(−t/T½). With "few nuclei" (50) the runs wander far from it; with "many nuclei"
+(100,000) each run is almost the curve. The **relative** spread is √((1 − q)/(N₀q)) for the
+fraction q still expected: large samples look smooth, and every sample looks noisy once only a few
+nuclei are left.
+
+The shaded band holds at least 95 % of runs **at each time separately**. A whole run often leaves
+it somewhere, because it gets many chances to.
+
+A useful fact the tests rely on: stepping does not add error. Surviving one step then another is the
+same as surviving both, so the number left at any grid time has exactly the same chances as for
+real, continuously decaying nuclei. The step size only changes how finely the curve is drawn
+(compare the "one step per half-life" preset).
+
+### F5.3 Reading the half-life off a noisy graph **[IB core, AHL]**
+
+The table reads the half-life three ways. The SL way finds when run 1 first falls to N₀/2. One run
+is noisy, so this is only an estimate, usually close but rarely exact. Averaging all the runs first
+is steadier. The AHL way plots ln N against t: N = N₀e^(−λt) becomes the straight line
+ln N = ln N₀ − λt, so the gradient is −λ and T½ = ln 2/λ. The page fits that line only where at
+least 100 nuclei are expected in total, because the log of a tiny random count is unreliable.
+By hand you would also average several halvings (N₀ → N₀/2 → N₀/4 …); the page uses only the
+first one.
+
+### F5.4 Activity **[AHL]**
+
+Activity is decays per unit time. A counter would record a count rate, which is smaller (it
+misses some decays and adds background), so the page never calls this a count rate. The page
+counts the decays in each step and divides by Δt: the **mean activity over the step**. For large
+s this approaches A = λN; with one step per half-life it is only 0.72 of λN at the start of the
+step, because N falls during the step.
+
+### F5.5 How we know the numbers are right
+
+The tests compare the runs with the exact binomial law, computed in whole-number arithmetic, over
+hundreds of fixed seeds, and check the half-life fit against a bound worked out from the same law.
+Each run also checks itself: the decays add up (bookkeeping), the total left over all runs lies in
+its exact range at one half-life and at the end, and the spread between runs matches the binomial
+variance. Those last three are **statistical tests**: a correct program fails one about once in a
+million runs, and the page labels them so. None of this shows that real nuclei obey the model;
+that is its assumption.
+
+### F5.6 Exercises (no solutions)
+
+1. **Predict**, then check: with 50 nuclei and 20 runs, roughly how far from 25 do most runs land
+   after one half-life? Use the binomial standard deviation.
+2. **Explain** why the half-life read off a single run differs from the input, and why it differs
+   less with 100,000 nuclei.
+3. **Determine** λ from the gradient of ln N against t using the page's CSV export, and compare it
+   with ln 2/T½.
+4. **Explain** why the activity of one run looks noisier at late times than at early ones, though
+   it is smaller.
+5. **Discuss** what this model cannot show about radioactive decay, and what experiment would.
 
 ## Appendix — Symbol table
 

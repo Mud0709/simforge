@@ -60,14 +60,14 @@ is in `CLAUDE.md`).
 - 1114-1129: Adding a new model (the intended pattern)
 - 1130-1133: Deliberately not included (yet)
 
-## `README.md` (405 lines)
-- 16-348: What works today
-- 349-368: Quick start (macOS or Linux)
-- 369-384: Checks
-- 385-397: Project layout
-- 398-405: Engineering standards
+## `README.md` (411 lines)
+- 16-354: What works today
+- 355-374: Quick start (macOS or Linux)
+- 375-390: Checks
+- 391-403: Project layout
+- 404-411: Engineering standards
 
-## `ROADMAP.md` (218 lines)
+## `ROADMAP.md` (219 lines)
 - 25-75: Capability map: what each lab will eventually contain
   - 30-41: Physics Lab
   - 42-52: Economy Lab
@@ -81,9 +81,9 @@ is in `CLAUDE.md`).
 - 152-165: Phase 5: Quant Research Lab, data, statistics and forecasting ✅
 - 166-177: Phase 6: Quant Research Lab, backtesting and overfitting ✅
 - 178-183: Phase 7: Integration and visual polish ⏳
-- 184-218: Track A: IB Foundations (ADDITIVE) ⏳
+- 184-219: Track A: IB Foundations (ADDITIVE) ⏳
 
-## `SCIENTIFIC_VALIDATION.md` (4446 lines)
+## `SCIENTIFIC_VALIDATION.md` (4521 lines)
 - 6-29: Principles
 - 30-198: `physics.projectile` v1.1.0: projectile motion with linear drag
   - 35-46: Model
@@ -196,173 +196,181 @@ is in `CLAUDE.md`).
   - 2301-2323: What it computes, and how each number is obtained
   - 2324-2352: Proved, tested, observed
   - 2353-2360: Limitations
-- 2361-2497: `economy.solow` v1.0.0: Solow growth model in discrete time
-  - 2367-2388: Model
-  - 2389-2424: Mathematical guarantees (proved; the tests check the implementation obeys them)
-  - 2425-2432: Numerical-analysis issue handled: cancellation in λ
-  - 2433-2454: Empirical evidence (held on the grid; not theorems)
-  - 2455-2470: What is tested
-  - 2471-2480: Per-run checks shown in the app
-  - 2481-2485: Observed (2026-10-15, default inputs)
-  - 2486-2497: Limitations
-- 2498-2627: `economy.multiplier` v1.0.0: Keynesian dynamic multiplier (expenditure lag)
-  - 2511-2522: Model
-  - 2523-2541: Mathematical guarantees (proved on paper; the tests check the implementation obeys them)
-  - 2542-2546: Numerical-analysis issue handled
-  - 2547-2569: What is tested
-  - 2570-2584: Per-run checks shown in the app
-  - 2585-2596: Replay tolerances (`_multiplier_tolerances`)
-  - 2597-2608: Observed (2026-11-28, one machine)
-  - 2609-2627: Limitations
-- 2628-2799: `economy.ad_as` v1.0.0: AD-AS, short and long run (naive price expectations)
-  - 2643-2661: Model
-  - 2662-2676: Assumptions (modelling choices, labelled so on the page; **not proved, not tested as true**)
-  - 2677-2700: Mathematical guarantees (proved on paper; the tests check the implementation obeys them)
-  - 2701-2706: Numerical-analysis issue handled
-  - 2707-2732: What is tested
-  - 2733-2750: Per-run checks shown in the app
-  - 2751-2763: Replay tolerances (`_ad_as_tolerances`)
-  - 2764-2777: Observed (2026-11-28, one machine)
-  - 2778-2799: Limitations
-- 2800-2994: `economy.nk3` v1.0.0: backward-looking three-equation New Keynesian model with Okun's law
-  - 2815-2839: Model
-  - 2840-2863: Assumptions (modelling choices, labelled so on the page; **not proved, not tested as true**)
-  - 2864-2888: Mathematical guarantees (proved on paper; the tests check the implementation obeys them)
-  - 2889-2897: Numerical-analysis issues handled
-  - 2898-2925: What is tested
-  - 2926-2943: Per-run checks shown in the app
-  - 2944-2961: Replay tolerances (`_nk3_tolerances`)
-  - 2962-2972: Observed (2026-11-29, one machine)
-  - 2973-2994: Limitations
-- 2995-3100: `economy.nk3.impulse_responses` v1.0.0: shock library and impulse responses of the NK model
-  - 3003-3018: Model
-  - 3019-3025: Assumptions (modelling choices; **not proved, not tested as true**)
-  - 3026-3039: Mathematical guarantees (proved on paper; the tests check the implementation obeys them)
-  - 3040-3050: Numerical-analysis issues handled
-  - 3051-3072: What is tested
-  - 3073-3075: Per-run checks shown in the app
-  - 3076-3081: Replay tolerances (`_irf_tolerances`)
-  - 3082-3089: Observed (2026-11-29, one machine, defaults `a = 1`, `κ = 0.5`, `φ_π = φ_x = 0.5`, `β = 2`, H = 40)
-  - 3090-3100: Limitations
-- 3101-3184: `economy.nk3.schools` v1.0.0: schools of thought as assumption sets of the NK model
-  - 3109-3117: Model
-  - 3118-3126: Assumptions (modelling choices; **not proved, not tested as true**)
-  - 3127-3140: Mathematical guarantees (proved on paper; the tests check the implementation obeys them)
-  - 3141-3146: Numerical-analysis issues handled
-  - 3147-3162: What is tested
-  - 3163-3165: Per-run checks shown in the app
-  - 3166-3169: Replay tolerances (`_schools_tolerances`)
-  - 3170-3176: Observed (2026-12-02, one machine, H = 40)
-  - 3177-3184: Limitations
-- 3185-3279: `economy.nk3.monte_carlo` v1.0.0: random shocks with recorded seeds and fan charts
-  - 3192-3209: Model
-  - 3210-3213: Assumptions (modelling choices; **not proved, not tested as true**)
-  - 3214-3222: Mathematical guarantees (proved on paper; the tests check the implementation obeys them)
-  - 3223-3231: Numerical-analysis issues handled
-  - 3232-3249: What is tested
-  - 3250-3256: Per-run checks shown in the app
-  - 3257-3264: Replay tolerances (`_mc_tolerances`)
-  - 3265-3271: Observed (2026-12-02, one machine, defaults: one demand shock ρ = 0.8, σ = 1, H = 40, N = 2000, seed 12345)
-  - 3272-3279: Limitations
-- 3280-3368: `economy.nk3.sensitivity` v1.0.0: one-at-a-time tornado and one-parameter sweeps
-  - 3287-3299: Model
-  - 3300-3304: Assumptions (modelling choices; **not proved, not tested as true**)
-  - 3305-3318: Mathematical guarantees (proved in the plan; the tests check the implementation obeys them)
-  - 3319-3329: Numerical-analysis issues handled
-  - 3330-3342: What is tested
-  - 3343-3350: Per-run checks shown in the app
-  - 3351-3356: Replay tolerances (`_sens_tolerances`)
-  - 3357-3362: Observed (2026-12-02, one machine, defaults: half-life, demand one-off, δ = 0.1, κ over [0.01, 5], 41 points)
-  - 3363-3368: Limitations
-- 3369-3429: `economy.foundations.market` v1.0.0: market equilibrium and elasticity (IB Foundations, Track A A1)
-  - 3379-3383: Model
-  - 3384-3391: Proved (plan, "Proofs the tests rely on")
-  - 3392-3414: Tested
-  - 3415-3420: Per-run checks
-  - 3421-3424: Replay tolerances
-  - 3425-3429: Known limitations
-- 3430-3517: `quant.dataset_profile` v1.0.0: CSV import and descriptive profile
-  - 3432-3438: What it computes, and what it does not
-  - 3439-3454: Definitions
-  - 3455-3471: Numerical-analysis issues handled
-  - 3472-3487: What is tested (`backend/tests/quant/`, `tests/api/test_quant_api.py`; 226 tests)
-  - 3488-3494: Per-run checks shown in the app
-  - 3495-3499: Observed (2026-10-16; Python 3.12.3, NumPy 2.5.4)
-  - 3500-3517: Limitations
-- 3518-3562: `quant.data.clean` v1.0.0: cleaning recipes (roadmap 5.1)
-  - 3520-3529: What it computes, and what it does not
-  - 3530-3538: Definitions that matter for later steps
-  - 3539-3550: What is tested (`backend/tests/quant/data/`, `tests/api/test_quant_clean_api.py`)
-  - 3551-3556: Per-run checks
-  - 3557-3562: Measured cost (2026-12-10, cloud CPU)
-- 3563-3618: `quant.data.explore` v1.0.0: exploration (roadmap 5.2)
-  - 3565-3577: What it computes, and what it does not
-  - 3578-3606: What is tested (`backend/tests/quant/data/test_explore.py`, `tests/api/test_quant_explore_api.py`)
-  - 3607-3610: Per-run checks
-  - 3611-3618: Measured cost (2026-12-10, cloud CPU)
-- 3619-3661: `quant.stats.correlation` v1.0.0: correlation with p-values and intervals (roadmap 5.3)
-  - 3621-3635: What it computes, and what it does not
-  - 3636-3652: What is tested (`backend/tests/quant/stats/test_correlation.py`, `tests/api/test_quant_correlation_api.py`)
-  - 3653-3657: Per-run checks
-  - 3658-3661: Measured cost (2026-12-10, cloud CPU)
-- 3662-3699: `quant.stats.correlation.coverage` v1.0.0: interval coverage by simulation (roadmap 5.3)
-  - 3664-3674: What it computes, and what it does not
-  - 3675-3690: What is tested (`backend/tests/quant/stats/test_coverage.py`, `tests/api/test_quant_correlation_api.py`)
-  - 3691-3695: Per-run checks
-  - 3696-3699: Measured cost (2026-12-10, cloud CPU)
-- 3700-3775: `quant.stats.ols` v1.0.0: linear regression with classical and robust errors (roadmap 5.4)
-  - 3702-3730: What it computes, and what it does not
-  - 3731-3766: What is tested (`backend/tests/quant/stats/test_ols.py`, `test_ols_diagnostics.py`, `test_ols_model.py`, `tests/api/test_quant_ols_api.py`)
-  - 3767-3771: Per-run checks
-  - 3772-3775: Measured cost (2026-12-10, cloud CPU)
-- 3776-3809: `quant.stats.ols.coverage` v1.0.0: coverage of regression intervals by simulation (roadmap 5.4)
-  - 3778-3786: What it computes, and what it does not
-  - 3787-3799: What is tested (`backend/tests/quant/stats/test_ols_coverage.py`, `tests/api/test_quant_ols_api.py`)
-  - 3800-3805: Per-run checks
-  - 3806-3809: Measured cost (2026-12-10, cloud CPU)
-- 3810-3886: `quant.series.analyse` v1.0.0: time-series analysis (roadmap 5.5)
-  - 3812-3840: What it computes, and what it does not
-  - 3841-3876: What is tested (`backend/tests/quant/series/`, `tests/api/test_quant_series_api.py`)
-  - 3877-3882: Per-run checks
-  - 3883-3886: Measured cost (2026-12-10, cloud CPU)
-- 3887-3973: `quant.series.forecast` v1.0.0: forecasting against baselines (roadmap 5.6)
-  - 3889-3921: What it computes, and what it does not
-  - 3922-3947: Coverage simulation: `quant.series.forecast.coverage` v1.0.0
-  - 3948-3961: What is tested (`backend/tests/quant/series/test_forecast*.py`, `test_evaluate.py`, `tests/api/test_quant_forecast_api.py`)
-  - 3962-3967: Per-run checks
-  - 3968-3973: Measured cost (2026-12-11, cloud CPU)
-- 3974-4024: `quant.backtest.run` v1.0.0: the backtest engine (roadmap 6.1)
-  - 3976-3999: What it computes, and what it does not
-  - 4000-4012: What is tested (`backend/tests/quant/backtest/test_engine.py`, `tests/api/test_quant_backtest_api.py`, `tests/api/test_backtest_limits.py`, `tests/quant/test_samples.py`)
-  - 4013-4017: Per-run checks
-  - 4018-4024: Measured cost (2026-12-11, cloud CPU)
-- 4025-4080: `quant.backtest.walk_forward` v1.0.0: out-of-sample validation and Sharpe intervals (roadmap 6.2)
-  - 4027-4050: What it computes, and what it does not
-  - 4051-4061: What is tested (`tests/quant/backtest/test_uncertainty.py`, `test_walk_forward.py`, `tests/api/test_quant_backtest_wf_api.py`, `tests/api/test_backtest_limits.py`)
-  - 4062-4067: Per-run checks
-  - 4068-4075: Measured cost (2026-12-11, cloud CPU)
-  - 4076-4080: Observed, not derived
-- 4081-4108: `quant.backtest.walk_forward.coverage` v1.0.0: coverage of Sharpe-ratio intervals (roadmap 6.2)
-- 4109-4168: `quant.backtest.overfit` v1.0.0: overfitting dashboard and the deflated Sharpe ratio (roadmaps 6.3-6.4)
-  - 4111-4134: What it computes, and what it does not
-  - 4135-4148: What is tested (`tests/quant/backtest/test_overfit.py`, `tests/api/test_quant_backtest_overfit_api.py`, `tests/api/test_backtest_limits.py`)
-  - 4149-4154: Per-run checks
-  - 4155-4163: Measured cost (2026-12-11, cloud CPU)
-  - 4164-4168: Observed, not derived
-- 4169-4227: `quant.foundations.descriptive` v1.0.0: describing data the IB way (IB Foundations Q1)
-  - 4176-4197: What it computes, and how each number is obtained
-  - 4198-4219: Proved, tested
-  - 4220-4227: Limitations
-- 4228-4321: Reproducibility and replay (run record v2, roadmap 1.4)
-  - 4257-4301: Declared tolerances (used only when the digests are unavailable or differ)
-  - 4302-4313: Tests
-  - 4314-4321: Known limitations
-- 4322-4446: Comparison and export (roadmap 1.6)
-  - 4331-4365: Recomputed series: the digest says whether they are exact
-  - 4366-4394: CSV: what is written is the number that was computed
-  - 4395-4402: JSON export
-  - 4403-4436: The comparison: differences, not verdicts
-  - 4437-4446: Limitations
+- 2361-2435: `physics.foundations.decay` v1.0.0: IB Foundations P10, radioactive decay as a random process
+  - 2373-2388: What it computes, and how each number is obtained
+  - 2389-2395: Proved (plan, "Proofs the tests rely on")
+  - 2396-2412: Tested
+  - 2413-2421: Per-run checks
+  - 2422-2426: Replay tolerances
+  - 2427-2430: Observed (2026-12-14, cloud container, 4-core Xeon 2.1 GHz)
+  - 2431-2435: Known limitations
+- 2436-2572: `economy.solow` v1.0.0: Solow growth model in discrete time
+  - 2442-2463: Model
+  - 2464-2499: Mathematical guarantees (proved; the tests check the implementation obeys them)
+  - 2500-2507: Numerical-analysis issue handled: cancellation in λ
+  - 2508-2529: Empirical evidence (held on the grid; not theorems)
+  - 2530-2545: What is tested
+  - 2546-2555: Per-run checks shown in the app
+  - 2556-2560: Observed (2026-10-15, default inputs)
+  - 2561-2572: Limitations
+- 2573-2702: `economy.multiplier` v1.0.0: Keynesian dynamic multiplier (expenditure lag)
+  - 2586-2597: Model
+  - 2598-2616: Mathematical guarantees (proved on paper; the tests check the implementation obeys them)
+  - 2617-2621: Numerical-analysis issue handled
+  - 2622-2644: What is tested
+  - 2645-2659: Per-run checks shown in the app
+  - 2660-2671: Replay tolerances (`_multiplier_tolerances`)
+  - 2672-2683: Observed (2026-11-28, one machine)
+  - 2684-2702: Limitations
+- 2703-2874: `economy.ad_as` v1.0.0: AD-AS, short and long run (naive price expectations)
+  - 2718-2736: Model
+  - 2737-2751: Assumptions (modelling choices, labelled so on the page; **not proved, not tested as true**)
+  - 2752-2775: Mathematical guarantees (proved on paper; the tests check the implementation obeys them)
+  - 2776-2781: Numerical-analysis issue handled
+  - 2782-2807: What is tested
+  - 2808-2825: Per-run checks shown in the app
+  - 2826-2838: Replay tolerances (`_ad_as_tolerances`)
+  - 2839-2852: Observed (2026-11-28, one machine)
+  - 2853-2874: Limitations
+- 2875-3069: `economy.nk3` v1.0.0: backward-looking three-equation New Keynesian model with Okun's law
+  - 2890-2914: Model
+  - 2915-2938: Assumptions (modelling choices, labelled so on the page; **not proved, not tested as true**)
+  - 2939-2963: Mathematical guarantees (proved on paper; the tests check the implementation obeys them)
+  - 2964-2972: Numerical-analysis issues handled
+  - 2973-3000: What is tested
+  - 3001-3018: Per-run checks shown in the app
+  - 3019-3036: Replay tolerances (`_nk3_tolerances`)
+  - 3037-3047: Observed (2026-11-29, one machine)
+  - 3048-3069: Limitations
+- 3070-3175: `economy.nk3.impulse_responses` v1.0.0: shock library and impulse responses of the NK model
+  - 3078-3093: Model
+  - 3094-3100: Assumptions (modelling choices; **not proved, not tested as true**)
+  - 3101-3114: Mathematical guarantees (proved on paper; the tests check the implementation obeys them)
+  - 3115-3125: Numerical-analysis issues handled
+  - 3126-3147: What is tested
+  - 3148-3150: Per-run checks shown in the app
+  - 3151-3156: Replay tolerances (`_irf_tolerances`)
+  - 3157-3164: Observed (2026-11-29, one machine, defaults `a = 1`, `κ = 0.5`, `φ_π = φ_x = 0.5`, `β = 2`, H = 40)
+  - 3165-3175: Limitations
+- 3176-3259: `economy.nk3.schools` v1.0.0: schools of thought as assumption sets of the NK model
+  - 3184-3192: Model
+  - 3193-3201: Assumptions (modelling choices; **not proved, not tested as true**)
+  - 3202-3215: Mathematical guarantees (proved on paper; the tests check the implementation obeys them)
+  - 3216-3221: Numerical-analysis issues handled
+  - 3222-3237: What is tested
+  - 3238-3240: Per-run checks shown in the app
+  - 3241-3244: Replay tolerances (`_schools_tolerances`)
+  - 3245-3251: Observed (2026-12-02, one machine, H = 40)
+  - 3252-3259: Limitations
+- 3260-3354: `economy.nk3.monte_carlo` v1.0.0: random shocks with recorded seeds and fan charts
+  - 3267-3284: Model
+  - 3285-3288: Assumptions (modelling choices; **not proved, not tested as true**)
+  - 3289-3297: Mathematical guarantees (proved on paper; the tests check the implementation obeys them)
+  - 3298-3306: Numerical-analysis issues handled
+  - 3307-3324: What is tested
+  - 3325-3331: Per-run checks shown in the app
+  - 3332-3339: Replay tolerances (`_mc_tolerances`)
+  - 3340-3346: Observed (2026-12-02, one machine, defaults: one demand shock ρ = 0.8, σ = 1, H = 40, N = 2000, seed 12345)
+  - 3347-3354: Limitations
+- 3355-3443: `economy.nk3.sensitivity` v1.0.0: one-at-a-time tornado and one-parameter sweeps
+  - 3362-3374: Model
+  - 3375-3379: Assumptions (modelling choices; **not proved, not tested as true**)
+  - 3380-3393: Mathematical guarantees (proved in the plan; the tests check the implementation obeys them)
+  - 3394-3404: Numerical-analysis issues handled
+  - 3405-3417: What is tested
+  - 3418-3425: Per-run checks shown in the app
+  - 3426-3431: Replay tolerances (`_sens_tolerances`)
+  - 3432-3437: Observed (2026-12-02, one machine, defaults: half-life, demand one-off, δ = 0.1, κ over [0.01, 5], 41 points)
+  - 3438-3443: Limitations
+- 3444-3504: `economy.foundations.market` v1.0.0: market equilibrium and elasticity (IB Foundations, Track A A1)
+  - 3454-3458: Model
+  - 3459-3466: Proved (plan, "Proofs the tests rely on")
+  - 3467-3489: Tested
+  - 3490-3495: Per-run checks
+  - 3496-3499: Replay tolerances
+  - 3500-3504: Known limitations
+- 3505-3592: `quant.dataset_profile` v1.0.0: CSV import and descriptive profile
+  - 3507-3513: What it computes, and what it does not
+  - 3514-3529: Definitions
+  - 3530-3546: Numerical-analysis issues handled
+  - 3547-3562: What is tested (`backend/tests/quant/`, `tests/api/test_quant_api.py`; 226 tests)
+  - 3563-3569: Per-run checks shown in the app
+  - 3570-3574: Observed (2026-10-16; Python 3.12.3, NumPy 2.5.4)
+  - 3575-3592: Limitations
+- 3593-3637: `quant.data.clean` v1.0.0: cleaning recipes (roadmap 5.1)
+  - 3595-3604: What it computes, and what it does not
+  - 3605-3613: Definitions that matter for later steps
+  - 3614-3625: What is tested (`backend/tests/quant/data/`, `tests/api/test_quant_clean_api.py`)
+  - 3626-3631: Per-run checks
+  - 3632-3637: Measured cost (2026-12-10, cloud CPU)
+- 3638-3693: `quant.data.explore` v1.0.0: exploration (roadmap 5.2)
+  - 3640-3652: What it computes, and what it does not
+  - 3653-3681: What is tested (`backend/tests/quant/data/test_explore.py`, `tests/api/test_quant_explore_api.py`)
+  - 3682-3685: Per-run checks
+  - 3686-3693: Measured cost (2026-12-10, cloud CPU)
+- 3694-3736: `quant.stats.correlation` v1.0.0: correlation with p-values and intervals (roadmap 5.3)
+  - 3696-3710: What it computes, and what it does not
+  - 3711-3727: What is tested (`backend/tests/quant/stats/test_correlation.py`, `tests/api/test_quant_correlation_api.py`)
+  - 3728-3732: Per-run checks
+  - 3733-3736: Measured cost (2026-12-10, cloud CPU)
+- 3737-3774: `quant.stats.correlation.coverage` v1.0.0: interval coverage by simulation (roadmap 5.3)
+  - 3739-3749: What it computes, and what it does not
+  - 3750-3765: What is tested (`backend/tests/quant/stats/test_coverage.py`, `tests/api/test_quant_correlation_api.py`)
+  - 3766-3770: Per-run checks
+  - 3771-3774: Measured cost (2026-12-10, cloud CPU)
+- 3775-3850: `quant.stats.ols` v1.0.0: linear regression with classical and robust errors (roadmap 5.4)
+  - 3777-3805: What it computes, and what it does not
+  - 3806-3841: What is tested (`backend/tests/quant/stats/test_ols.py`, `test_ols_diagnostics.py`, `test_ols_model.py`, `tests/api/test_quant_ols_api.py`)
+  - 3842-3846: Per-run checks
+  - 3847-3850: Measured cost (2026-12-10, cloud CPU)
+- 3851-3884: `quant.stats.ols.coverage` v1.0.0: coverage of regression intervals by simulation (roadmap 5.4)
+  - 3853-3861: What it computes, and what it does not
+  - 3862-3874: What is tested (`backend/tests/quant/stats/test_ols_coverage.py`, `tests/api/test_quant_ols_api.py`)
+  - 3875-3880: Per-run checks
+  - 3881-3884: Measured cost (2026-12-10, cloud CPU)
+- 3885-3961: `quant.series.analyse` v1.0.0: time-series analysis (roadmap 5.5)
+  - 3887-3915: What it computes, and what it does not
+  - 3916-3951: What is tested (`backend/tests/quant/series/`, `tests/api/test_quant_series_api.py`)
+  - 3952-3957: Per-run checks
+  - 3958-3961: Measured cost (2026-12-10, cloud CPU)
+- 3962-4048: `quant.series.forecast` v1.0.0: forecasting against baselines (roadmap 5.6)
+  - 3964-3996: What it computes, and what it does not
+  - 3997-4022: Coverage simulation: `quant.series.forecast.coverage` v1.0.0
+  - 4023-4036: What is tested (`backend/tests/quant/series/test_forecast*.py`, `test_evaluate.py`, `tests/api/test_quant_forecast_api.py`)
+  - 4037-4042: Per-run checks
+  - 4043-4048: Measured cost (2026-12-11, cloud CPU)
+- 4049-4099: `quant.backtest.run` v1.0.0: the backtest engine (roadmap 6.1)
+  - 4051-4074: What it computes, and what it does not
+  - 4075-4087: What is tested (`backend/tests/quant/backtest/test_engine.py`, `tests/api/test_quant_backtest_api.py`, `tests/api/test_backtest_limits.py`, `tests/quant/test_samples.py`)
+  - 4088-4092: Per-run checks
+  - 4093-4099: Measured cost (2026-12-11, cloud CPU)
+- 4100-4155: `quant.backtest.walk_forward` v1.0.0: out-of-sample validation and Sharpe intervals (roadmap 6.2)
+  - 4102-4125: What it computes, and what it does not
+  - 4126-4136: What is tested (`tests/quant/backtest/test_uncertainty.py`, `test_walk_forward.py`, `tests/api/test_quant_backtest_wf_api.py`, `tests/api/test_backtest_limits.py`)
+  - 4137-4142: Per-run checks
+  - 4143-4150: Measured cost (2026-12-11, cloud CPU)
+  - 4151-4155: Observed, not derived
+- 4156-4183: `quant.backtest.walk_forward.coverage` v1.0.0: coverage of Sharpe-ratio intervals (roadmap 6.2)
+- 4184-4243: `quant.backtest.overfit` v1.0.0: overfitting dashboard and the deflated Sharpe ratio (roadmaps 6.3-6.4)
+  - 4186-4209: What it computes, and what it does not
+  - 4210-4223: What is tested (`tests/quant/backtest/test_overfit.py`, `tests/api/test_quant_backtest_overfit_api.py`, `tests/api/test_backtest_limits.py`)
+  - 4224-4229: Per-run checks
+  - 4230-4238: Measured cost (2026-12-11, cloud CPU)
+  - 4239-4243: Observed, not derived
+- 4244-4302: `quant.foundations.descriptive` v1.0.0: describing data the IB way (IB Foundations Q1)
+  - 4251-4272: What it computes, and how each number is obtained
+  - 4273-4294: Proved, tested
+  - 4295-4302: Limitations
+- 4303-4396: Reproducibility and replay (run record v2, roadmap 1.4)
+  - 4332-4376: Declared tolerances (used only when the digests are unavailable or differ)
+  - 4377-4388: Tests
+  - 4389-4396: Known limitations
+- 4397-4521: Comparison and export (roadmap 1.6)
+  - 4406-4440: Recomputed series: the digest says whether they are exact
+  - 4441-4469: CSV: what is written is the number that was computed
+  - 4470-4477: JSON export
+  - 4478-4511: The comparison: differences, not verdicts
+  - 4512-4521: Limitations
 
 ## `docs/ECONOMY_LEARNING_GUIDE.md` (2149 lines)
 - 17-56: How to use this guide
@@ -591,21 +599,21 @@ is in `CLAUDE.md`).
 - 876-884: Authorship ledger
 - 885-892: Review log
 
-## `docs/IB_FOUNDATIONS.md` (603 lines)
+## `docs/IB_FOUNDATIONS.md` (609 lines)
 - 11-18: Purpose
 - 19-34: Preservation rule (non-negotiable)
 - 35-70: Syllabus sources and their limits
 - 71-93: Model identities vs claims about the real world
-- 94-540: Catalogue
+- 94-546: Catalogue
   - 100-294: Economics
-  - 295-498: Physics
-  - 499-540: Quant (IB Mathematics: analysis and approaches)
-- 541-555: Prioritised shortlist
-- 556-573: How the two tracks coexist
-- 574-586: Product structure (proposed)
-- 587-603: Sources
+  - 295-503: Physics
+  - 504-546: Quant (IB Mathematics: analysis and approaches)
+- 547-561: Prioritised shortlist
+- 562-579: How the two tracks coexist
+- 580-592: Product structure (proposed)
+- 593-609: Sources
 
-## `docs/LEARNING_GUIDE.md` (7100 lines)
+## `docs/LEARNING_GUIDE.md` (7187 lines)
 - 30-145: How to use this guide
   - 32-41: Difficulty labels
   - 42-94: Suggested reading order
@@ -894,8 +902,15 @@ is in `CLAUDE.md`).
   - 6797-6802: F4.4 What air resistance changes **[Beyond IB; qualitative in the guide]**
   - 6803-6811: F4.5 How we know it is right
   - 6812-6822: Exercises (no solutions)
-- 6823-6903: Appendix — Symbol table
-- 6904-7100: Changes from the previous version of this guide
+- 6823-6909: Part F5 — IB Foundations: radioactive decay as a random process
+  - 6830-6853: F5.1 Each nucleus is a coin **[IB core]**
+  - 6854-6869: F5.2 Random runs, one smooth curve **[IB core]**
+  - 6870-6879: F5.3 Reading the half-life off a noisy graph **[IB core, AHL]**
+  - 6880-6887: F5.4 Activity **[AHL]**
+  - 6888-6897: F5.5 How we know the numbers are right
+  - 6898-6909: F5.6 Exercises (no solutions)
+- 6910-6990: Appendix — Symbol table
+- 6991-7187: Changes from the previous version of this guide
 
 ## `docs/LEARNING_LOG.md` (500 lines)
 - 17-31: Roadmap 6.1-6.2: an honest backtester and out-of-sample validation (DRAFT, awaiting the author)

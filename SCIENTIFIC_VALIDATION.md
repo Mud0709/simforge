@@ -2358,6 +2358,81 @@ identities** for constant acceleration, not claims about real motion (`IB_FOUNDA
   resistance qualitatively) were checked on 2026-12-05 against the author's copy of the Physics
   guide (first assessment 2025).
 
+## `physics.foundations.decay` v1.0.0: IB Foundations P10, radioactive decay as a random process
+
+N₀ identical nuclei, each decaying at random with half-life T½ (IB Physics E.3), stepped in
+Δt = T½/s for H half-lives, R seeded runs; `POST /api/v1/foundations/physics/decay/simulate`,
+page `/foundations/physics/decay`. Code: `backend/src/simforge/foundations/physics/decay/
+{core,schemas,model}.py`, route `api/routes/foundations_physics.py`; plan
+`docs/plans/TRACK_A_P10_PLAN.md`. Tests: `backend/tests/foundations/physics/test_decay_model.py`
+and `backend/tests/api/test_foundations_decay_api.py` (an independent test writer), and the decay
+cases of `test_registry.py`, `test_replay.py` and `test_golden_digests.py`. These are **model
+identities** for independent, memoryless nuclei, not claims about real samples (no background,
+detector, daughters or chains).
+
+### What it computes, and how each number is obtained
+- **Random runs:** each nucleus survives a step with probability p = 2^(−1/s), so
+  N_{k+1} ~ Binomial(N_k, p), drawn with NumPy's binomial sampler from one PCG64 stream per run
+  (`SeedSequence(seed).spawn(R)`, so run 1 does not depend on R).
+- **Formulas:** λ = ln 2/T½, the expected curve N₀·2^(−t/T½), the expected step activity
+  N₀·q_k(1 − p)/Δt and its ratio to λN at the start of the step, (1 − p)/(λΔt) (0.966 at s = 10,
+  0.72 at s = 1). The band is the exact pointwise 2.5 % and 97.5 % quantiles of
+  Binomial(N₀, 2^(−t/T½)) (SciPy `binom.ppf`), so at least 95 % of runs lie inside **at each time
+  separately**.
+- **Estimates from the random data:** run 1's first crossing of N₀/2, linearly interpolated (the
+  SL graph method; resolution Δt; a noisy run tends to cross early); the same on the mean of runs;
+  and (AHL) weighted least squares of ln(mean N) on t at the times where R·N₀·q ≥ 100 (fixed by the
+  inputs), weights R·N₀·q. Each is labelled an estimate with its error sources.
+- **Display:** at most 201 display times and the first 20 runs; checks and estimates use the full
+  grid.
+
+### Proved (plan, "Proofs the tests rely on")
+- **Thinning:** a binomial thinned by an independent binomial is binomial, so
+  N(t_k) ~ Binomial(N₀, 2^(−k/s)) **exactly**: the step size causes no error at grid times, and the
+  joint law at grid times is that of continuous exponential lifetimes.
+- Mean N₀q, variance N₀q(1 − q) (largest, N₀/4, at one half-life; the relative spread keeps
+  growing as N falls); totals of independent runs are Binomial(R·N₀, q).
+
+### Tested
+- **Exact laws:** N at a grid time over 400 fixed seeds against the exact Binomial law (integer
+  arithmetic, not the code) by a chi-square goodness of fit at p = 10⁻⁶, for s = 1, 10, 50 and at
+  two half-lives with s = 3; a single nucleus survives one half-life in a count inside the exact
+  Binomial(400, ½) interval; totals over 200 runs at each whole half-life inside the exact
+  intervals at 10⁻⁶/6 each (Bonferroni over 6 times).
+- **Band:** equal to the exact quantiles (CDF(lo − 1) < 0.025 ≤ CDF(lo), and at the top) for
+  several N₀ and q, in exact arithmetic.
+- **Fit:** on N₀ = 10⁶, H = 6, λ̂ within 6 standard errors from the delta method with the full
+  covariance of the cumulative path; an exact exponential returns its half-life within 1e-11; the
+  weights checked against an exact `Fraction` solution.
+- **Edges and refusals:** N₀ = 1, R = 1, H = 1, T½ at 10⁻⁶ and 10¹² (finite activities), exactly
+  100,000 draws accepted, over the limit refused with what to change; non-finite, subnormal,
+  booleans and floats where integers are expected refused; each check fails on a corrupted input.
+- **Streams and replay:** the same seed reproduces every run; run 1 unchanged when R changes; the
+  rows match an independent construction of the spawned streams.
+
+### Per-run checks
+`decays_add_up` (exact identity; bookkeeping, true by construction); `survivors_at_half_life` and
+`survivors_at_end` (statistical tests: the total over all runs inside the exact central
+1 − 10⁻⁶ interval of Binomial(R·N₀, q); informational when that interval is the whole range;
+the end check is omitted when H = 1); `spread_at_half_life` (statistical, approximate:
+Σ(Nᵢ − N₀/2)²/(N₀/4) against the χ²_R quantiles at 5e-7 and 1 − 5e-7, run when R ≥ 10 and
+N₀/4 ≥ 10, a heuristic; the exact lower tail reaches about 8e-7 at that edge). A correct model
+fails some statistical check in at most about 3 runs in a million.
+
+### Replay tolerances
+Counts exact; floats (λ, means, estimates) 1e-12 relative for libm's log and exp. NumPy does not
+promise the same binomial stream across versions or platforms, so another NumPy may need the
+golden run re-pinned (as the other seeded models).
+
+### Observed (2026-12-14, cloud container, 4-core Xeon 2.1 GHz)
+The default request computes in about 3 ms; the costliest accepted (10⁶ nuclei, 25 runs × 20
+half-lives × 200 steps) in about 0.1 s.
+
+### Known limitations
+Independent nuclei with one constant decay probability; no background count, detector efficiency
+or count rate, no daughters or decay chains; activity is the mean over a step, not λN at an
+instant; the half-life estimates use only the first halving.
+
 ## `economy.solow` v1.0.0: Solow growth model in discrete time
 
 Engine: `backend/src/simforge/economy/solow/simulation.py` (pure). Orchestration and per-run
