@@ -522,15 +522,16 @@ def _excess_check(
     qs = core.quantity_supplied(c, d, p)
     direct = qd - qs
     identity = (b + d) * (p0 - p)  # Qd − Qs = (a − c) − (b + d)P = (b + d)(P* − P)
-    diff = abs(direct - identity)
-    short_side = min(qd, qs) == after.quantity_traded
+    # The larger of the two discrepancies: the identity, and the traded quantity against the
+    # short side (a finite value, so a failing run still reports how far off it is).
+    diff = max(abs(direct - identity), abs(after.quantity_traded - min(qd, qs)))
     bound = 32 * U * sq
     return ValidationCheck(
         id="shortage_or_surplus",
         label=label,
-        value=diff if short_side else float("inf"),
+        value=diff,
         threshold=bound,
-        passed=short_side and diff <= bound,
+        passed=diff <= bound,
         kind="exact_identity",
         note="Qd − Qs at the controlled price against the identity (b + d)(P* − P), and the "
         "quantity traded is the short side. The threshold is an "
