@@ -10,8 +10,9 @@ export default function AdAsPage() {
       <header className="paper-header">
         <h1>AD-AS model</h1>
         <p className="pg-lead">
-          Aggregate demand slopes down, and short-run aggregate supply slopes up. Hit the economy
-          with a shock and watch output and prices move away from potential, then drift back.
+          Pick a shock and watch the economy leave its starting point, where output is at potential.
+          Output always returns to potential. Prices end up higher after a lasting demand or money
+          shock, and back where they started after a one-off cost shock.
         </p>
       </header>
       <AdAsLab />

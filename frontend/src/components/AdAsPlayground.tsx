@@ -13,9 +13,9 @@ const PERIODS = 20;
 const SECONDS_PER_PERIOD = 1;
 
 const KINDS: [ShockKind, string][] = [
-  ["demand", "Demand rises"],
-  ["money", "Money supply rises"],
-  ["cost", "Costs jump (one-off)"],
+  ["demand", "Demand rises (permanent)"],
+  ["money", "Money supply rises (permanent)"],
+  ["cost", "Costs jump (one period only)"],
 ];
 
 const SETS: { name: string; text: string; v: Vals }[] = [
@@ -26,7 +26,7 @@ const SETS: { name: string; text: string; v: Vals }[] = [
   },
   {
     name: "Central bank loosens",
-    text: "More money. In the long run only prices rise.",
+    text: "More money. Output cannot stay above potential, so in the long run only prices rise (money neutrality).",
     v: { ...DEFAULTS, kind: "money" },
   },
   {
@@ -44,6 +44,8 @@ const SETS: { name: string; text: string; v: Vals }[] = [
 const CREAM = "#f4ecd8";
 const OCHRE = "#d9a649";
 const BLUE = "#7ba7c2";
+const GREEN = "#9cc27a";
+const RED = "#d9776a";
 const SANS = "Helvetica Neue, Helvetica, Arial, sans-serif";
 
 /**
@@ -110,11 +112,12 @@ export function AdAsPlayground() {
         ext = Math.max(ext, Math.abs(q.x), Math.abs(q.p), Math.abs(q.d), Math.abs(q.m));
       const R = ext * 1.5;
       const pad = 36;
-      const side = Math.min(A.w - 2 * pad, A.h - 2 * pad);
+      const sideX = A.w - 2 * pad;
+      const sideY = A.h - 2 * pad;
       const cx = A.w / 2;
       const cy = A.h / 2;
-      const X = (x: number) => cx + (x / R) * (side / 2);
-      const Y = (y: number) => cy - (y / R) * (side / 2);
+      const X = (x: number) => cx + (x / R) * (sideX / 2);
+      const Y = (y: number) => cy - (y / R) * (sideY / 2);
       sx.strokeStyle = "rgba(244,236,216,.55)";
       sx.lineWidth = 1;
       sx.beginPath();
@@ -123,8 +126,8 @@ export function AdAsPlayground() {
       sx.stroke();
       sx.fillStyle = "rgba(244,236,216,.8)";
       sx.font = `12px ${SANS}`;
-      sx.fillText("output (% from potential)", X(-R) + 4, Y(0) + 18);
-      sx.fillText("price level (% change)", X(0) + 8, Y(R) + 4);
+      sx.fillText("output gap (% of potential)", X(R) - 160, Y(0) + 18);
+      sx.fillText("price level (% change from start)", X(0) - 200, Y(R) + 4);
       // LRAS
       sx.strokeStyle = CREAM;
       sx.lineWidth = 2.5;
@@ -157,15 +160,15 @@ export function AdAsPlayground() {
         sx.setLineDash([]);
       };
       // baseline curves (faint), then this period's
-      line((x) => -x / p.eta, "rgba(123,167,194,.35)", 1.5, [4, 5]);
-      line((x) => p.kappa * x, "rgba(217,166,73,.35)", 1.5, [4, 5]);
+      line((x) => -x / p.eta, "rgba(123,167,194,.6)", 1.5, [4, 5]);
+      line((x) => p.kappa * x, "rgba(217,166,73,.6)", 1.5, [4, 5]);
       const ad = (x: number) => cur.m + (cur.d - x) / p.eta;
       const sras = (x: number) => prev.p + p.kappa * x + cur.s;
       line(ad, BLUE, 3, []);
       line(sras, OCHRE, 3, []);
       sx.font = `600 13px ${SANS}`;
       sx.fillStyle = BLUE;
-      sx.fillText("AD", X(-R * 0.92), Y(ad(-R * 0.92)) - 8);
+      sx.fillText("AD", X(-R * 0.5), Y(ad(-R * 0.5)) - 8);
       sx.fillStyle = OCHRE;
       sx.fillText("SRAS", X(R * 0.78), Y(sras(R * 0.78)) - 8);
       sx.fillStyle = CREAM;
@@ -176,7 +179,7 @@ export function AdAsPlayground() {
       sx.fillText(`period ${t}`, 14, 22);
       sx.fillStyle = "rgba(244,236,216,.6)";
       sx.font = `12px ${SANS}`;
-      sx.fillText("dashed: before the shock", 14, 40);
+      sx.fillText("dashed: AD and SRAS before the shock", 14, 40);
       // the paths over time
       const B = fit(pcv);
       px.setTransform(B.dpr, 0, 0, B.dpr, 0, 0);
@@ -197,11 +200,11 @@ export function AdAsPlayground() {
       px.fillStyle = "rgba(244,236,216,.8)";
       px.font = `12px ${SANS}`;
       for (const k of [0, 5, 10, 15, 20]) px.fillText(String(k), QX(k) - 4, B.h - 8);
-      px.fillText("period", B.w - 60, B.h - 8);
+      px.fillText("period", B.w - 110, B.h - 8);
       px.fillText("0", qL - 14, QY(0) + 4);
       for (const [key, color, label] of [
-        ["x", OCHRE, "output"],
-        ["p", BLUE, "prices"],
+        ["x", GREEN, "output gap"],
+        ["p", RED, "price level"],
       ] as const) {
         px.strokeStyle = color;
         px.lineWidth = 2.5;
@@ -253,8 +256,8 @@ export function AdAsPlayground() {
   const longP = v.kind === "demand" ? v.size / v.eta : v.kind === "money" ? v.size : 0;
   const what =
     v.kind === "cost"
-      ? `A cost shock of ${formatSig(v.size, 3)}% pushes SRAS up once. Output first falls ${formatSig(Math.abs(first.x), 3)}% and prices rise ${formatSig(first.p, 3)}%. With output below potential, prices ease back and everything returns to where it began.`
-      : `At first output moves ${formatSig(first.x, 3)}% from potential and prices ${formatSig(first.p, 3)}%. Higher prices then push SRAS up and cut demand, until output is back at potential and prices have risen ${formatSig(longP, 3)}% for good.`;
+      ? `A one-off cost shock of ${formatSig(v.size, 3)}% moves SRAS once. In period 1 output is ${formatSig(Math.abs(first.x), 3)}% ${first.x < 0 ? "below" : "above"} potential and prices are ${formatSig(Math.abs(first.p), 3)}% ${first.p < 0 ? "lower" : "higher"}. With output below potential, prices ease back and, if AD does not change, everything returns to where it began.`
+      : `In period 1, output is ${formatSig(Math.abs(first.x), 3)}% ${first.x < 0 ? "below" : "above"} potential and prices are ${formatSig(Math.abs(first.p), 3)}% ${first.p < 0 ? "lower" : "higher"}. Rising prices cut quantity demanded along AD, and firms and workers build the higher prices into their costs, so SRAS shifts up each period, until output is back at potential and prices are ${formatSig(Math.abs(longP), 3)}% ${longP < 0 ? "lower" : "higher"} for good.`;
   return (
     <section className="pg" aria-label="Interactive AD-AS diagram" data-testid="playground">
       <div className="presets" role="radiogroup" aria-label="What hits the economy">
@@ -283,7 +286,7 @@ export function AdAsPlayground() {
           <b>{what}</b>{" "}
           {v.kind === "cost"
             ? ""
-            : `The gap halves about every ${formatSig(halfLife(e), 2)} periods.`}
+            : `The output gap halves about every ${formatSig(halfLife(e), 2)} periods.`}
         </span>
         <span className="pg-sp" />
         <button type="button" className="pg-primary" onClick={() => (sim.current.now = 0)}>
@@ -304,10 +307,11 @@ export function AdAsPlayground() {
         </button>
       </div>
       <p className="pg-note">
-        Short-run aggregate supply (SRAS) starts from last period&apos;s prices, so a jump in prices
-        is only partly passed on at first. In the long run, firms and workers have caught up and
-        output returns to its potential level, shown by the vertical long-run aggregate supply
-        (LRAS) line. All changes are percentages from the starting position.
+        Each period, short-run aggregate supply (SRAS) starts from last period&apos;s price level
+        and slopes up. Only once prices and wages have adjusted does output return to potential, on
+        the vertical long-run aggregate supply (LRAS) line. Money and policy stay fixed after the
+        shock. Output is the output gap: % above or below potential. Prices are the % change from
+        the start.
       </p>
 
       <h3>Output and prices over time</h3>
@@ -340,27 +344,27 @@ export function AdAsPlayground() {
           -5,
           5,
           0.5,
-          "A negative number reverses the shock.",
+          "Negative means a fall in demand, money or costs.",
         )}
         {knob(
           "eta",
           "m",
-          "Steepness of AD",
+          "How strongly demand reacts to prices (η)",
           "",
           0.3,
           3,
           0.1,
-          "The slope of AD: a higher number means the same price rise cuts demand more.",
+          "A higher η makes the AD curve flatter: the same price rise cuts the quantity demanded by more.",
         )}
         {knob(
           "kappa",
           "b",
-          "Steepness of SRAS",
+          "How strongly prices react to output (κ)",
           "",
           0.1,
           2,
           0.05,
-          "The slope of SRAS: a higher number means prices respond more to extra output.",
+          "κ is the slope of SRAS: a higher κ means extra output pushes prices up more.",
         )}
       </div>
 
@@ -374,8 +378,8 @@ export function AdAsPlayground() {
       </p>
       <p className="pg-try">
         Try this. Choose &ldquo;Money supply rises&rdquo; and compare the long-run price change with
-        the size of the shock. Then choose &ldquo;Demand rises&rdquo;, and check whether prices end
-        up higher by the shock divided by the AD slope setting.
+        the size of the shock. Then choose &ldquo;Demand rises&rdquo;, and check that prices end up
+        higher by the shock divided by η.
       </p>
     </section>
   );
