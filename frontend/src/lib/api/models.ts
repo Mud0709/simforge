@@ -9,6 +9,7 @@ import type {
   DiscsResponse,
   FoundationsCollisionsResponse,
   GasResponse,
+  InequalityResponse,
   FoundationsGravityResponse,
   FoundationsShmResponse,
   FoundationsDecayResponse,
@@ -76,6 +77,7 @@ export interface ResponseOf {
   "economy.nk3.monte_carlo": MonteCarloResponse;
   "economy.nk3.sensitivity": SensitivityResponse;
   "economy.foundations.market": MarketResponse;
+  "economy.foundations.inequality": InequalityResponse;
   "economy.foundations.intervention": InterventionResponse;
   "quant.dataset_profile": ProfileResponse;
   "quant.data.clean": CleanResponse;

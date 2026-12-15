@@ -18,7 +18,7 @@ from simforge.api.routes.economy import (
     SENSITIVITY,
     SOLOW,
 )
-from simforge.api.routes.foundations_economy import INTERVENTION, MARKET
+from simforge.api.routes.foundations_economy import INEQUALITY, INTERVENTION, MARKET
 from simforge.api.routes.foundations_physics import COLLISIONS as FOUNDATIONS_COLLISIONS
 from simforge.api.routes.foundations_physics import DECAY as FOUNDATIONS_DECAY
 from simforge.api.routes.foundations_physics import GRAPHING as FOUNDATIONS_GRAPHING
@@ -105,6 +105,7 @@ ENTRIES: tuple[ModelEntry[Any, Any, Any], ...] = (
     FOUNDATIONS_DECAY,
     FOUNDATIONS_UNCERTAINTY,
     FOUNDATIONS_GRAPHING,
+    INEQUALITY,
     INTERVENTION,
 )
 

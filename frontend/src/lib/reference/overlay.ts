@@ -223,6 +223,8 @@ export function referenceSeries(r: ModelResponse): ChartSeries {
   // the shifts as the baseline, and a reference run's curves would add a third pair of lines.
   // The same for the IB intervention lab (A3): its diagram already shows the free market beside
   // the policy, and every number is compared with a reference run in the table.
+  // No overlay for the IB inequality lab (Track A, E8): its chart already draws the Lorenz curve
+  // before and after the policy, and the Gini values are compared in the table.
   // No overlay for the two-body orbits (4.3): the run is itself the exact solution of the
   // model (Kepler's equation solved at each sample), so there is nothing to compare it with.
   // No overlay for the IB Foundations collisions (Track A2): each run is one exact collision,

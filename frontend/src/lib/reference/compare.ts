@@ -163,6 +163,11 @@ export function inputFields(r: ModelResponse): Fields {
     // save_experiment, which the response echoes as `parameters`.
     return flatten({ ...r.parameters });
   }
+  if (isModelResponse(r, "economy.foundations.inequality")) {
+    // As inputs= in backend/.../routes/foundations_economy.py (INEQUALITY): the request
+    // without save_experiment, echoed as `parameters` (the shares as given, unsorted).
+    return flatten({ ...r.parameters });
+  }
   if (isModelResponse(r, "economy.foundations.intervention")) {
     // As inputs= in backend/.../routes/foundations_economy.py (INTERVENTION): the request
     // without save_experiment; the policy flattens to intervention.kind, intervention.per_unit...
@@ -687,6 +692,10 @@ export function summaryFields(r: ModelResponse): Fields {
   }
   if (isModelResponse(r, "economy.foundations.market")) {
     // As summary= in backend/.../routes/foundations_economy.py: the twelve fields, as stored.
+    return flatten({ ...r.summary });
+  }
+  if (isModelResponse(r, "economy.foundations.inequality")) {
+    // As summary= in backend/.../routes/foundations_economy.py (INEQUALITY), as stored.
     return flatten({ ...r.summary });
   }
   if (isModelResponse(r, "physics.orbits.integrators")) {

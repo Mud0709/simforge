@@ -2217,6 +2217,40 @@
  },
  {
   "environment": {
+   "cpu": "Intel(R) Xeon(R) Processor @ 2.30GHz",
+   "numpy_version": "2.5.4",
+   "platform": "linux-x86_64",
+   "scipy_version": "1.18.1"
+  },
+  "inputs": {
+   "income_shares": [
+    31.5,
+    0.0,
+    7.25,
+    18.0,
+    12.75,
+    3.5
+   ],
+   "tax_rate": 0.35,
+   "transfer_share": 0.6
+  },
+  "model_id": "economy.foundations.inequality",
+  "model_version": "1.0.0",
+  "output_digest": "8af2e0c2cb2fc7d8b5a98c8310c57556469bfadeab47f78fe63a1288f2dab74e",
+  "summary": {
+   "bottom_net_rate": null,
+   "bottom_share_before": 0.0,
+   "gini_after": 0.35633694382499737,
+   "gini_before": 0.47146118721461183,
+   "gini_change": -0.11512424338961447,
+   "n_groups": 6,
+   "tax_revenue": 25.549999999999997,
+   "top_share_before": 0.4315068493150685,
+   "transfer_per_group": 2.5549999999999997
+  }
+ },
+ {
+  "environment": {
    "cpu": "Intel(R) Xeon(R) Processor @ 2.10GHz",
    "numpy_version": "2.5.4",
    "platform": "linux-x86_64",

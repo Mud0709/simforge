@@ -1091,6 +1091,8 @@ registry, the experiment log, replay and the 1.6 wiring.
 | GET | `/api/v1/foundations/physics/gravity/info`, `.../presets` | IB Foundations P9: model metadata and presets |
 | POST | `/api/v1/foundations/physics/gravity/simulate` | IB Foundations P9: a circular orbit (g, v, T, Kepler's third law; HL potential, energies, escape speed; the 4.3 engine run) or the field and potential on the line between two bodies, with per-run checks |
 | GET | `/api/v1/foundations/physics/shm/info`, `.../presets` | IB Foundations P5: model metadata and presets |
+| GET | `/api/v1/foundations/economy/inequality/info`, `.../presets` | IB Foundations E8: model metadata and presets |
+| POST | `/api/v1/foundations/economy/inequality/simulate` | IB Foundations E8: Lorenz curve and grouped Gini before and after a proportional tax with an equal lump-sum transfer, per-group average, net and marginal rates, and per-run checks |
 | POST | `/api/v1/foundations/physics/shm/simulate` | IB Foundations P5: SHM of a spring or a small-angle pendulum over two periods (x, v, a, energies), the 2.3 engine's x, the pendulum's exact period, and per-run checks |
 | GET | `/api/v1/foundations/physics/uncertainty/info`, `.../presets` | IB Foundations P11: model metadata and presets |
 | POST | `/api/v1/foundations/physics/uncertainty/simulate` | IB Foundations P11: two measurements combined by +, −, ×, ÷ or a power: the IB rule, the true worst case, the quadrature spread, a seeded sample and per-run checks |

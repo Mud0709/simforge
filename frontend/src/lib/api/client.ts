@@ -126,6 +126,13 @@ export interface FoundationsCollisionsPreset {
 }
 export type MarketRequest = Schemas["MarketRequest"];
 export type MarketResponse = Schemas["MarketResponse"];
+export type InequalityRequest = Schemas["InequalityRequest"];
+export type InequalityResponse = Schemas["InequalityResponse"];
+export interface InequalityPreset {
+  id: string;
+  note: string;
+  request: Partial<InequalityRequest>;
+}
 export type InterventionRequest = Schemas["InterventionRequest"];
 export type InterventionResponse = Schemas["InterventionResponse"];
 export type FoundationsGravityRequest = Schemas["FoundationsGravityRequest"];
@@ -453,11 +460,22 @@ export function simulateMarket(body: MarketRequest): Promise<MarketResponse> {
   });
 }
 
+export function simulateInequality(body: InequalityRequest): Promise<InequalityResponse> {
+  return request("/foundations/economy/inequality/simulate", {
+    method: "POST",
+    body: JSON.stringify(body),
+  });
+}
+
 export function simulateIntervention(body: InterventionRequest): Promise<InterventionResponse> {
   return request("/foundations/economy/intervention/simulate", {
     method: "POST",
     body: JSON.stringify(body),
   });
+}
+
+export function listInequalityPresets(): Promise<InequalityPreset[]> {
+  return request("/foundations/economy/inequality/presets");
 }
 
 export function simulateFoundationsGravity(

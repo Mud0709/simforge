@@ -1,0 +1,60 @@
+import type { InequalityRequest } from "@/lib/api/client";
+import { DECIMAL, type NumericFieldSpec, spec } from "@/lib/fields";
+
+/** The inequality lab's numeric fields (Track A, E8). */
+export const INEQUALITY_FIELDS = [
+  spec("InequalityRequest", "tax_rate", "Tax rate t", "fraction of income, 0 to 0.95"),
+  spec("InequalityRequest", "transfer_share", "Share of revenue returned s", "fraction, 0 to 1"),
+] as const satisfies readonly NumericFieldSpec[];
+
+export const DEFAULT_SHARES = "6, 11, 16, 22, 45";
+export const MIN_GROUPS = 2;
+export const MAX_GROUPS = 20;
+
+/** Reads "6, 11, 16" (commas, spaces, semicolons or new lines) into numbers, or an error. */
+export function parseShares(text: string): { values: number[]; error: string | null } {
+  const parts = text
+    .split(/[\s,;]+/)
+    .map((p) => p.trim())
+    .filter((p) => p !== "");
+  if (parts.length < MIN_GROUPS || parts.length > MAX_GROUPS) {
+    return {
+      values: [],
+      error: `Enter between ${MIN_GROUPS} and ${MAX_GROUPS} group incomes (you entered ${parts.length}).`,
+    };
+  }
+  const values: number[] = [];
+  for (const [i, p] of parts.entries()) {
+    const v = Number(p);
+    if (!DECIMAL.test(p) || !Number.isFinite(v)) {
+      return { values: [], error: `Group ${i + 1}: "${p}" is not a number.` };
+    }
+    if (v < 0) return { values: [], error: `Group ${i + 1}: an income cannot be negative.` };
+    values.push(v);
+  }
+  if (values.every((v) => v === 0)) {
+    return { values: [], error: "At least one group needs a positive income." };
+  }
+  return { values, error: null };
+}
+
+/** The form's text values (the contract's defaults if absent). */
+export function toInequalityFormValues(r: Partial<InequalityRequest>): Record<string, string> {
+  const values: Record<string, string> = {
+    income_shares: r.income_shares ? r.income_shares.join(", ") : DEFAULT_SHARES,
+  };
+  for (const f of INEQUALITY_FIELDS) {
+    const v = (r as Record<string, unknown>)[f.name];
+    values[f.name] = String(typeof v === "number" ? v : f.default);
+  }
+  return values;
+}
+
+/** The request from the form's text values (the server checks the rest). */
+export function toInequalityRequest(values: Record<string, string>): InequalityRequest {
+  return {
+    income_shares: parseShares(values.income_shares ?? "").values,
+    tax_rate: Number(values.tax_rate),
+    transfer_share: Number(values.transfer_share),
+  } as InequalityRequest;
+}

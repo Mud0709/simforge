@@ -25,7 +25,7 @@ from simforge.api.routes.economy import (
     SENSITIVITY,
     SOLOW,
 )
-from simforge.api.routes.foundations_economy import INTERVENTION, MARKET
+from simforge.api.routes.foundations_economy import INEQUALITY, INTERVENTION, MARKET
 from simforge.api.routes.foundations_physics import COLLISIONS as FOUNDATIONS_COLLISIONS
 from simforge.api.routes.foundations_physics import DECAY as FOUNDATIONS_DECAY
 from simforge.api.routes.foundations_physics import GRAPHING as FOUNDATIONS_GRAPHING
@@ -75,6 +75,7 @@ from simforge.economy.nk3_mc.schemas import MonteCarloResponse
 from simforge.economy.nk3_schools.schemas import SchoolsResponse
 from simforge.economy.nk3_sens.schemas import SensitivityResponse
 from simforge.economy.solow.schemas import SolowResponse
+from simforge.foundations.economy.inequality.schemas import InequalityResponse
 from simforge.foundations.economy.intervention.schemas import InterventionResponse
 from simforge.foundations.economy.market.schemas import MarketResponse
 from simforge.foundations.physics.collisions.schemas import FoundationsCollisionsResponse
@@ -177,6 +178,7 @@ ModelResponse = Annotated[
     | Annotated[FoundationsDecayResponse, Tag(FOUNDATIONS_DECAY.info.id)]
     | Annotated[FoundationsUncertaintyResponse, Tag(FOUNDATIONS_UNCERTAINTY.info.id)]
     | Annotated[FoundationsGraphingResponse, Tag(FOUNDATIONS_GRAPHING.info.id)]
+    | Annotated[InequalityResponse, Tag(INEQUALITY.info.id)]
     | Annotated[InterventionResponse, Tag(INTERVENTION.info.id)],
     Discriminator(_model_id),
 ]

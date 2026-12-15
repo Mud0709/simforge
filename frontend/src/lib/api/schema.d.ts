@@ -405,6 +405,57 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  "/api/v1/foundations/economy/inequality/info": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Inequality Info */
+    get: operations["inequality_info_api_v1_foundations_economy_inequality_info_get"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/foundations/economy/inequality/presets": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Inequality Presets */
+    get: operations["inequality_presets_api_v1_foundations_economy_inequality_presets_get"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/foundations/economy/inequality/simulate": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** Simulate Inequality */
+    post: operations["simulate_inequality_api_v1_foundations_economy_inequality_simulate_post"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   "/api/v1/foundations/economy/intervention/info": {
     parameters: {
       query?: never;
@@ -5027,6 +5078,53 @@ export interface components {
       n_points: number;
     };
     /**
+     * GroupRow
+     * @description One group, in ascending order of income.
+     */
+    GroupRow: {
+      /**
+       * Average Tax Rate
+       * @description Tax paid ÷ income = t for every group (proportional); null when income is 0.
+       */
+      average_tax_rate: number | null;
+      /**
+       * Income After
+       * @description Disposable income (1 − t)y + T.
+       */
+      income_after: number;
+      /** Income Before */
+      income_before: number;
+      /**
+       * Marginal Tax Rate
+       * @description t: the tax on one more unit of income.
+       */
+      marginal_tax_rate: number;
+      /**
+       * Net Rate
+       * @description (Tax paid − transfer received) ÷ pre-tax income; null when income is 0.
+       */
+      net_rate: number | null;
+      /**
+       * Rank
+       * @description 1 = the poorest group.
+       */
+      rank: number;
+      /**
+       * Share After
+       * @description Fraction of total income after taxes and transfers.
+       */
+      share_after: number;
+      /**
+       * Share Before
+       * @description Fraction of total income before taxes and transfers.
+       */
+      share_before: number;
+      /** Tax Paid */
+      tax_paid: number;
+      /** Transfer Received */
+      transfer_received: number;
+    };
+    /**
      * GrowthFit
      * @description Observed (fitted), not proved: least squares of log₁₀ of each orbit's largest |error| on
      *     log₁₀ k over the orbits k ≥ 1 where it is finite and non-zero (plan D6, fitted on the largest
@@ -5345,6 +5443,148 @@ export interface components {
        * @description %dQd / %dY from Y (the IB formula).
        */
       yed: number;
+    };
+    /**
+     * InequalityInputs
+     * @description Every input that determines the numbers (what is stored and replayed).
+     */
+    InequalityInputs: {
+      /**
+       * Income Shares
+       * @description The income of each equal-sized group (quintiles: 5 groups), poorest first, as percentages or any other scale. Sorted into ascending order if not.
+       */
+      income_shares?: number[];
+      /**
+       * Tax Rate
+       * @description t: the flat (proportional) income tax rate, paid by every group.
+       * @default 0.2
+       */
+      tax_rate?: number;
+      /**
+       * Transfer Share
+       * @description s: the fraction of the tax revenue returned as an equal lump-sum transfer to every group (the rest is spent outside the model).
+       * @default 1
+       */
+      transfer_share?: number;
+    };
+    /** InequalityRequest */
+    InequalityRequest: {
+      /**
+       * Income Shares
+       * @description The income of each equal-sized group (quintiles: 5 groups), poorest first, as percentages or any other scale. Sorted into ascending order if not.
+       */
+      income_shares?: number[];
+      /**
+       * Save Experiment
+       * @default true
+       */
+      save_experiment?: boolean;
+      /**
+       * Tax Rate
+       * @description t: the flat (proportional) income tax rate, paid by every group.
+       * @default 0.2
+       */
+      tax_rate?: number;
+      /**
+       * Transfer Share
+       * @description s: the fraction of the tax revenue returned as an equal lump-sum transfer to every group (the rest is spent outside the model).
+       * @default 1
+       */
+      transfer_share?: number;
+    };
+    /** InequalityResponse */
+    InequalityResponse: {
+      /**
+       * Area A Before
+       * @description Area between the line of perfect equality and the Lorenz curve, before (G/2).
+       */
+      area_a_before: number;
+      /**
+       * Area B Before
+       * @description Area under the Lorenz curve, before.
+       */
+      area_b_before: number;
+      /** Assumptions */
+      assumptions: components["schemas"]["Assumption"][];
+      /** Checks */
+      checks: components["schemas"]["ValidationCheck"][];
+      /** Equations */
+      equations: components["schemas"]["Equation"][];
+      /** Gini After */
+      gini_after: number;
+      /**
+       * Gini After Closed Form
+       * @description G(1 − t)/(1 − t + s t), check C2.
+       */
+      gini_after_closed_form: number;
+      /** Gini Before */
+      gini_before: number;
+      /** Groups */
+      groups: components["schemas"]["GroupRow"][];
+      /** Illustrative Note */
+      illustrative_note: string;
+      lorenz: components["schemas"]["LorenzCurve"];
+      /**
+       * Max Gini
+       * @description 1 − 1/n: the largest Gini n equal groups can show.
+       */
+      max_gini: number;
+      metadata: components["schemas"]["RunMetadata"];
+      /** Method Note */
+      method_note: string;
+      model: components["schemas"]["ModelInfo"];
+      /** @description The inputs, echoed (unsorted as given). */
+      parameters: components["schemas"]["InequalityInputs"];
+      /** Policy Note */
+      policy_note: string;
+      /**
+       * Rate Note
+       * @description Set when a rate is undefined (a zero income).
+       */
+      rate_note: string | null;
+      /**
+       * Shares Change
+       * @description True when the policy changes the income shares: t > 0, s > 0 and the incomes are not all equal. Otherwise the Lorenz curve is the same after.
+       */
+      shares_change: boolean;
+      /**
+       * Sorted Note
+       * @description Set when the groups were reordered.
+       */
+      sorted_note: string | null;
+      summary: components["schemas"]["InequalitySummary"];
+      /** Tax Revenue */
+      tax_revenue: number;
+      /** Transfer Per Group */
+      transfer_per_group: number;
+      /** Units */
+      units: {
+        [key: string]: string;
+      };
+    };
+    /** InequalitySummary */
+    InequalitySummary: {
+      /**
+       * Bottom Net Rate
+       * @description Null when the poorest group has no income.
+       */
+      bottom_net_rate: number | null;
+      /** Bottom Share Before */
+      bottom_share_before: number;
+      /** Gini After */
+      gini_after: number;
+      /** Gini Before */
+      gini_before: number;
+      /** Gini Change */
+      gini_change: number;
+      /** N Groups */
+      n_groups: number;
+      /** Tax Revenue */
+      tax_revenue: number;
+      /** Top Share Before */
+      top_share_before: number;
+      /** Transfer Per Group */
+      transfer_per_group: number;
     };
     /** IntegratorOrbitOut */
     IntegratorOrbitOut: {
@@ -6026,6 +6266,27 @@ export interface components {
       summary: {
         [key: string]: unknown;
       };
+    };
+    /**
+     * LorenzCurve
+     * @description Cumulative points, starting at (0, 0) and ending at (1, 1).
+     */
+    LorenzCurve: {
+      /**
+       * Income After
+       * @description Y'_k, cumulative fraction of income, after.
+       */
+      income_after: number[];
+      /**
+       * Income Before
+       * @description Y_k, cumulative fraction of income, before.
+       */
+      income_before: number[];
+      /**
+       * Population
+       * @description X_k = k/n, cumulative fraction of households.
+       */
+      population: number[];
     };
     /** MaCrossoverGrid */
     MaCrossoverGrid: {
@@ -9417,6 +9678,7 @@ export interface components {
         | components["schemas"]["FoundationsDecayResponse"]
         | components["schemas"]["FoundationsUncertaintyResponse"]
         | components["schemas"]["FoundationsGraphingResponse"]
+        | components["schemas"]["InequalityResponse"]
         | components["schemas"]["InterventionResponse"];
     };
     /**
@@ -12681,6 +12943,81 @@ export interface operations {
         };
         content: {
           "application/json": components["schemas"]["ReplayResponse"];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  inequality_info_api_v1_foundations_economy_inequality_info_get: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ModelInfo"];
+        };
+      };
+    };
+  };
+  inequality_presets_api_v1_foundations_economy_inequality_presets_get: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": {
+            [key: string]: unknown;
+          }[];
+        };
+      };
+    };
+  };
+  simulate_inequality_api_v1_foundations_economy_inequality_simulate_post: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["InequalityRequest"];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["InequalityResponse"];
         };
       };
       /** @description Validation Error */

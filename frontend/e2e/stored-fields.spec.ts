@@ -659,6 +659,14 @@ const CASES: [string, string, Record<string, unknown>][] = [
     { n0: 37, half_life: 2.9, half_lives: 4, steps_per_half_life: 3, runs: 11, seed: 917 },
   ],
   [
+    // Track A, E8: the inequality lab. Unsorted shares with a zero group and a partial transfer,
+    // values no other test uses; the stored inputs keep the order sent (sorting happens inside
+    // the model), the stored summary is the nine summary fields.
+    "economy.foundations.inequality (unsorted, a zero group, a partial transfer)",
+    "/foundations/economy/inequality/simulate",
+    { income_shares: [14.5, 0, 41, 8.25, 22], tax_rate: 0.45, transfer_share: 0.35 },
+  ],
+  [
     // Track A, A3: a subsidy paid to buyers on a market no other test uses:
     // Qd = 812 - 31.5P, Qs = -44 + 57.25P, so P* = 856/88.75 > 0. The stored inputs nest the
     // policy (intervention.kind, intervention.per_unit, intervention.levied_on).

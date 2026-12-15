@@ -1,4 +1,4 @@
-Last updated: 2026-12-15, Track A P11 (uncertainties and graphing) built in a project thread; draft PR open
+Last updated: 2026-12-15, IB Foundations E8 (Lorenz curve and Gini coefficient) built and reviewed in a project thread; draft PR open
 Working branch: autopilot/working
 <!-- Overwrite after each meaningful task (skill simforge-status). Keep these headings: the
 start hook prints "Next action" and "Open decisions"; the fresh-session autopilot reads
@@ -9,49 +9,43 @@ other branch is warned by the start brief and shown this file from origin/<worki
 # SimForge handoff
 
 ## Next action
-P10 radioactive decay, A3 (taxes, subsidies and price controls) and the student-walkthrough bug
-fixes are merged, and `main` is merged into this branch. Review P11 uncertainties and graphing
-(`feature/ib-p11-uncertainty`), then E8 inequality. Each rewrites this file: whichever merges
-later gets main merged in. GitHub CI is the full check (decision 2026-12-10). Known red: none.
-The Next.js security notice still stops the first `next dev`/`next build` (a retry passes).
+P10 radioactive decay, P11 uncertainties and graphing, A3 government intervention and the
+student-walkthrough bug fixes are merged, and `main` is merged into this branch. Review E8
+inequality (`feature/ib-e8-inequality`). GitHub CI is the full check (decision 2026-12-10).
+Known red: none. The Next.js security notice still stops the first `next dev`/`next build`
+(a retry passes).
 
 ## Open decisions
-- **Phase 7 rollout:** recommended B (tokens and a shared page skeleton, then an IB page on the
-  A1 market, then IB views on Track B pages); A IB-first, C a separate IB shell, or wait.
-- **P11 scope (recommended options, 2026-12-15):** two models on two pages; y error bars only;
-  the max/min gradient lines found exactly, with a labelled by-eye fallback when no line fits;
-  both Δm conventions shown; the random sample needs an error shape (uniform or normal), which
-  the IB does not specify, so it is labelled beyond the syllabus; rounding to 1-2 s.f. labelled
-  a common convention. Later options: x error bars, linearising transforms.
-- **P10 scope (merged):** activity as the mean over a step; a pointwise band; three half-life estimates.
-- **A3 scope (merged):** specific taxes only; a floor's surplus always bought; efficient rationing.
-- **Disc jams:** the resting-contact rule (plan PR #46) is still unbuilt; build only on your go.
-- **Learning log:** a 6.3-6.4 `DRAFT` is still owed; earlier drafts await you.
-- **Older notes:** a NumPy upgrade changes seeded draws (re-pin those golden runs, now including
-  P10 and P11); a stored summary holding `Infinity`, or a non-object `inputs`, gives a 500 in the
-  shared replay layer; Taylor/Okun defaults "not verified"; `flatten` has no recursion cap; the
-  Next.js upgrade and the ruleset without required checks are unchanged.
-- **Cloud Playwright:** baseURL `http://localhost:3000` (127.0.0.1 pages do not hydrate in dev)
+- **E8 (recommended options, 2026-12-15):** one proportional tax with part or all of the revenue
+  returned as an equal lump-sum transfer (no tax bands); each nonzero group income must be at
+  least 1e-9 of the total so the net rate stays finite; the per-group table shows the average
+  rate (= t), the net rate after the transfer and the marginal rate, with the wording
+  "proportional tax, progressive in net terms"; guide Part 20 (Part 19 is used by A3).
+- **Phase 7 UI direction:** still open; E8's page uses the existing minimal lab layout.
+- **Older notes:** the older Foundations models still accept `true` as 1.0 (E8, P11 are
+  strict); a NumPy upgrade changes seeded draws (re-pin those golden runs); a stored summary
+  holding `Infinity`, or a non-object `inputs`, gives a 500 in the shared replay layer;
+  `flatten` has no recursion cap; the Next.js upgrade and the ruleset without required checks
+  are unchanged.
+- **Cloud Playwright:** use `http://localhost:3000` as the base URL (127.0.0.1 never hydrates)
   and the `chromium_headless_shell-1243` executable.
 
-## Last task: P11 (project thread, 2026-12-15)
-- **Committed and pushed on `feature/ib-p11-uncertainty`, draft PR open, not merged:** plan
-  `docs/plans/TRACK_A_P11_PLAN.md` (three reviewers); models `physics.foundations.uncertainty`
-  and `physics.foundations.graphing` (`POST /api/v1/foundations/physics/{uncertainty,graphing}/
-  simulate`, presets); pages `/foundations/physics/uncertainty` and `/graphing`; guide Part F6;
-  validation section; brief A-P11; ROADMAP A5 ✅; IB_FOUNDATIONS P11 status.
-- **Found while building:** float inputs accepted `true` as 1.0 (now strict in P11's schemas;
-  the older Foundations models still accept it); raw-moment formulas cancel badly, so the exact
-  moments use centred Gauss quadrature.
-- **Checks run locally:** P11 model and API tests (independent writers, 270), registry, golden,
-  replay, subnormals (454 in all); ruff, mypy; Vitest (P11 fields, 10); tsc, prettier, eslint;
-  Playwright foundations-uncertainty (6) and the stored-fields Foundations cases. The full suite
-  runs in CI.
+## Last task: IB Foundations E8 (project thread, 2026-12-15)
+- **Committed and pushed on `feature/ib-e8-inequality`, draft PR open, not merged:** plan
+  `docs/plans/TRACK_A_E8_PLAN.md` (three reviewers: maths, IB Economics, wiring; every must-fix
+  applied); `foundations/economy/inequality/` (`economy.foundations.inequality` v1.0.0,
+  `/api/v1/foundations/economy/inequality/{info,presets,simulate}`); the page
+  `/foundations/economy/inequality` and its card; guide Part 20; validation section; brief
+  `docs/briefs/A-E8.md`; ROADMAP E8 ✅; IB_FOUNDATIONS status.
+- **Checks run locally:** E8 model (253) and API (12) tests from an independent writer,
+  registry/golden/replay (153), ruff, mypy; Vitest (the lab and the export, reference and runs
+  libraries), tsc, eslint, prettier; Playwright on the E8, market and stored-fields specs; doc
+  index and excerpts. The full suite runs in CI.
 
 ## Learning handoff
-- **What it is:** the IB uncertainty rules beside the exact worst case and a random sample; and
-  the steepest and shallowest lines through every error bar.
-- **Key concept:** the IB rule answers "how far could it be off?" to first order; a random
-  sample answers "how far is it off typically?", which is smaller.
-- **Trade-off:** finding the max/min lines exactly is reproducible, but a student's by-eye lines
-  can differ a little; the page says so rather than pretending one is the IB answer.
+- **What it is:** a picture (the Lorenz curve) and a number (the Gini) for how unequally income
+  is shared, and what a tax with a transfer does to both.
+- **Key concept:** a proportional tax alone changes no shares; the equal transfer is what makes
+  the policy progressive in net terms, so G′ = G(1 − t)/(1 − t + s·t).
+- **Trade-off:** grouped data is easy to read but hides inequality inside each group, so the
+  grouped Gini is only a lower bound.

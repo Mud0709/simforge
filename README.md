@@ -246,6 +246,12 @@ the shortage or surplus, and measure consumer and producer surplus, PED (the IB 
 reverse and the midpoint form), total revenue, YED and PES. Every number is a closed form; the
 equations are a modelling choice, labelled as such.
 
+**IB Foundations: Lorenz curve and Gini coefficient** (`/foundations/economy/inequality`, `POST
+/api/v1/foundations/economy/inequality/simulate`; Track A, IB Economics 3.4). Enter the income of
+each quintile or decile and see the Lorenz curve and the grouped Gini (a stated lower bound),
+then add a proportional tax with an equal lump-sum transfer: each group's average, net and
+marginal rates, and the Gini after. Presets are made-up and say so.
+
 **IB Foundations: taxes, subsidies and price controls** (`/foundations/economy/intervention`,
 `POST /api/v1/foundations/economy/intervention/simulate`; Track A, IB Economics 2.7). On the same
 straight-line market: a specific tax or subsidy (levied on buyers or sellers, with the same
