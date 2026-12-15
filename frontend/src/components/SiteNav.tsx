@@ -9,7 +9,7 @@ import { EXPERIMENTS, MENUS, currentMenu } from "@/lib/nav/menus";
 /**
  * The main navigation: four menus (native <details>, so they open with Enter or Space and work
  * without JavaScript) and one link. A menu closes when a page is chosen, when another menu
- * opens, on Escape (focus returns to its button) and on a click outside.
+ * opens, on Escape (focus returns to its button), on a click outside and when focus leaves it.
  */
 export function SiteNav() {
   const pathname = usePathname() ?? "/";
@@ -46,6 +46,10 @@ export function SiteNav() {
           className="nav-menu"
           onToggle={(e) => e.currentTarget.open && closeAll(e.currentTarget)}
           onKeyDown={onKeyDown}
+          onBlur={(e) => {
+            const next = e.relatedTarget as Node | null;
+            if (next && !e.currentTarget.contains(next)) e.currentTarget.removeAttribute("open");
+          }}
         >
           <summary aria-current={active === m.label ? "true" : undefined}>{m.label}</summary>
           <div className="nav-panel">

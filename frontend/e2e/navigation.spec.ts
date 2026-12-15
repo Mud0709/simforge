@@ -77,3 +77,30 @@ test("every page is reachable by links from the home page", async ({ page }) => 
   }
   expect([...seen].sort()).toEqual(all);
 });
+
+test("tabbing out of an open menu closes it", async ({ page }) => {
+  await page.goto("/");
+  const nav = page.getByRole("navigation", { name: "Main" });
+  const ib = nav.locator("summary", { hasText: "IB Foundations" });
+  await ib.click();
+  const last = nav.getByRole("link", { name: "IB Maths: data", exact: true });
+  await last.focus();
+  await page.keyboard.press("Tab"); // leaves the menu for the Experiments link
+  await expect(nav.locator("details[open]")).toHaveCount(0);
+});
+
+for (const width of [375, 900]) {
+  test(`every menu fits on a ${width}px screen`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 800 });
+    await page.goto("/");
+    const nav = page.getByRole("navigation", { name: "Main" });
+    for (const label of ["Physics", "Economics", "Quant", "IB Foundations"]) {
+      await nav.locator("summary", { hasText: label }).click();
+      const box = await nav.locator("details[open] .nav-panel").boundingBox();
+      expect(box, label).not.toBeNull();
+      expect(box!.x, `${label} left edge`).toBeGreaterThanOrEqual(0);
+      expect(box!.x + box!.width, `${label} right edge`).toBeLessThanOrEqual(width);
+      await page.keyboard.press("Escape");
+    }
+  });
+}

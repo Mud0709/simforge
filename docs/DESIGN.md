@@ -8,8 +8,8 @@ calm ink on near-white paper, colour kept for meaning. Plan:
 - **Colours, radii and type stacks:** `frontend/src/app/tokens.css`, the only file with colour
   literals (light values in `:root`, dark values under `prefers-color-scheme: dark`).
 - **CSS and SVG** use `var(--token)` directly.
-- **Plotly** cannot read CSS variables. Charts pass token strings (`SERIES.s1` is
-  `"var(--series-1)"`, `alpha(SERIES.s1, 0.15)` for a band), and `PlotlyChart` resolves them at
+- **Plotly** cannot read CSS variables. Charts pass token strings (`"var(--series-1)"`, or
+  `"var(--series-1)/0.15"` for a band; `alpha()` builds the second form), and `PlotlyChart` resolves them at
   draw time with `resolveTokens` (`frontend/src/lib/theme/tokens.ts`). It redraws when the colour
   scheme changes.
 
@@ -26,7 +26,8 @@ calm ink on near-white paper, colour kept for meaning. Plan:
 | `--on-series` | text drawn on a coloured series (labels on discs and blocks) |
 
 Checked by `frontend/src/lib/theme/tokens.test.ts` in both schemes (WCAG 2.2 AA): text tokens
-≥ 4.5:1, series ≥ 3:1 against both backgrounds, `--on-series` ≥ 3:1 on every series colour.
+≥ 4.5:1, every series token (faded included) ≥ 3:1 against both backgrounds, and `--on-series`
+≥ 4.5:1 on every series colour (labels are 14px text, so discs carrying them are drawn opaque).
 Meaning never rests on colour alone: label curves in the legend or directly, and use dashes for
 "before" and "reference".
 
@@ -47,7 +48,8 @@ Meaning never rests on colour alone: label curves in the legend or directly, and
 Five top-level items: **Physics, Economics, Quant, IB Foundations** (native `<details>` menus
 grouped by topic) and **Experiments** (a link). Defined once in `frontend/src/lib/nav/menus.ts`.
 A menu opens with Enter or Space, closes on Escape (focus returns to its button), on a click
-outside, when another opens and when a page is chosen. The menu holding the current page is
+outside, when focus tabs out of it, when another opens and when a page is chosen. Panels are
+right-aligned to the nav and never wider than the screen (checked at 375px and 900px). The menu holding the current page is
 underlined in the accent. Checked by `frontend/e2e/navigation.spec.ts`, including that every
 page in `src/app` is reachable by links from the home page.
 
@@ -64,7 +66,7 @@ page in `src/app` is reachable by links from the home page.
 
 ## 8. Charts
 - Plot areas stay plain (transparent on the page background); grid lines use `--grid`.
-- Series colours come from `SERIES` / `PALETTE`; the same colour means the same thing across a
+- Series colours are written as `"var(--series-n)"` strings; the same colour means the same thing across a
   page (for example `--series-2` for "numerical" beside `--series-1` for "exact").
 - Every chart has an accessible name (`role="img"` with its title); text summaries come in 7.3.
 

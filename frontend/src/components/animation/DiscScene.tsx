@@ -34,7 +34,7 @@ const COLOURS = [
   "var(--series-2)",
   "var(--series-1)",
   "var(--series-3)",
-  "var(--series-5)",
+  "var(--series-4)",
   "var(--series-5)",
   "var(--series-7)",
   "var(--series-6)",
@@ -101,7 +101,6 @@ function DiscSceneView({
                   cy={toY(cy)}
                   r={Math.max(r * scale, 1)}
                   fill={COLOURS[j % COLOURS.length]}
-                  fillOpacity={0.85}
                 />
                 <text
                   x={toX(cx)}

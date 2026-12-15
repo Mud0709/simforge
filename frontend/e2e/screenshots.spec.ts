@@ -31,5 +31,14 @@ for (const scheme of ["light", "dark"] as const) {
         .click();
       await page.screenshot({ path: `screenshots/${scheme}/menu-physics.png` });
     });
+    test("the open Physics menu on a phone", async ({ page }) => {
+      await page.setViewportSize({ width: 375, height: 800 });
+      await page.goto("/");
+      await page
+        .getByRole("navigation", { name: "Main" })
+        .locator("summary", { hasText: "Physics" })
+        .click();
+      await page.screenshot({ path: `screenshots/${scheme}/menu-physics-375.png` });
+    });
   });
 }

@@ -27,7 +27,7 @@ const METHOD_LABELS: Record<Method, string> = {
 };
 const METHODS = Object.keys(METHOD_LABELS) as Method[];
 const COLORS: Record<Method, string> = {
-  euler: "var(--series-4)",
+  euler: "var(--series-5)",
   rk4: "var(--series-1)",
   symplectic_euler: "var(--series-2)",
   velocity_verlet: "var(--series-3)",

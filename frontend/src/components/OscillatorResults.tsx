@@ -108,7 +108,7 @@ function OscillatorChartsView({
         y: [ss.amplitude],
         name: "This run",
         mode: "markers",
-        marker: { color: "var(--series-4)", size: 10 },
+        marker: { color: "var(--series-5)", size: 10 },
       });
     }
     return traces;

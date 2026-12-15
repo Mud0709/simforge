@@ -43,9 +43,12 @@ describe.each([
   it.each(series)("%s stands out from the plot (≥ 3:1)", (k) => {
     for (const bg of backgrounds) expect(contrast(t[k]!, t[bg]!)).toBeGreaterThanOrEqual(3);
   });
-  it("labels on a coloured series are readable (≥ 3:1 on every series colour)", () => {
-    for (const k of series.slice(0, 7))
-      expect(contrast(t["--on-series"]!, t[k]!)).toBeGreaterThanOrEqual(3);
+  it("--series-faded (a pinned reference or 'before' line) is still visible (≥ 3:1)", () => {
+    for (const bg of backgrounds)
+      expect(contrast(t["--series-faded"]!, t[bg]!)).toBeGreaterThanOrEqual(3);
+  });
+  it("labels on a coloured disc are readable text (≥ 4.5:1 on every series colour)", () => {
+    for (const k of series) expect(contrast(t["--on-series"]!, t[k]!)).toBeGreaterThanOrEqual(4.5);
   });
 });
 
@@ -61,6 +64,19 @@ describe("resolveTokens", () => {
     expect(resolveColor("var(--series-1)")).toBe("#1f5fbf");
     expect(resolveColor(alpha("var(--series-1)", 0.25))).toBe("rgba(31, 95, 191, 0.25)");
     expect(resolveColor("dash")).toBe("dash");
+  });
+
+  it("resolves colours inside a colorscale (arrays that mix numbers and strings)", () => {
+    const out = resolveTokens({
+      colorscale: [
+        [0, "var(--series-1)"],
+        [1, "var(--series-1)/0.5"],
+      ],
+    });
+    expect(out.colorscale).toEqual([
+      [0, "#1f5fbf"],
+      [1, "rgba(31, 95, 191, 0.5)"],
+    ]);
   });
 
   it("walks nested data but leaves number arrays and other strings alone", () => {

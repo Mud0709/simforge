@@ -116,7 +116,6 @@ function CollisionSceneView({
                   width={Math.max(toX(left + w) - toX(left), 1)}
                   height={40}
                   fill={COLOURS[j % COLOURS.length]}
-                  fillOpacity={0.85}
                 />
                 <text
                   x={toX(left + w / 2)}
