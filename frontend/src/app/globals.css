@@ -848,42 +848,93 @@ button.secondary[aria-pressed="true"] {
   }
 }
 
-/* Oscillator playground: a calm paper page, the block and its trace on a dark green stage. */
-.pg {
-  --paper: #f2ede3;
-  --card: #faf7f0;
-  --pline: #d8cfbc;
-  --pink: #26231e;
-  --pmute: #6b655a;
-  --pk: #a8691d;
-  --pm: #35637f;
-  --pb: #a2443a;
-  max-width: 62rem;
-  margin: 0 auto 3.5rem;
-  padding: 1.5rem 1.25rem 2rem;
-  background: var(--paper);
-  color: var(--pink);
-  border-radius: 6px;
+/* Paper pages (the redesigned labs): a warm paper page, dark ink, a slate-blue accent. Everything
+   on the page, the header and the older lab below included, reads these tokens. */
+html:has(.paper-theme) {
+  --bg: #f2ede3;
+  --surface: #faf7f0;
+  --fg: #26231e;
+  --muted: #6b655a;
+  --border: #d8cfbc;
+  --grid: #e4dccb;
+  --accent: #35637f;
+  --accent-fg: #ffffff;
+  --accent-bg: #e3eaee;
+  --danger: #a2443a;
+  --danger-bg: #f6e6e2;
+  --ok: #3f6b3a;
+  --warn-bg: #f7ecd6;
+  --warn-edge: #a8691d;
+  --series-1: #35637f;
+  --series-2: #a8691d;
+  --series-3: #3f6b3a;
+  --series-4: #a2443a;
+  --series-5: #7a4a73;
+  --series-6: #8a6d1d;
+  --series-7: #2f6f6f;
+  --series-muted: #6b655a;
+  --series-faded: #8c8472;
+  --on-series: #ffffff;
+  color-scheme: light;
 }
-.pg h2 {
-  font-size: clamp(2.4rem, 5.5vw, 4rem);
+.paper-theme {
+  max-width: 1040px;
+  margin: 0 auto;
+  font-size: 18px;
+  line-height: 1.6;
+}
+.paper-header {
+  margin: 0.5rem 0 0.25rem;
+}
+.paper-header h1 {
+  font-size: clamp(2.6rem, 6vw, 4.4rem);
   line-height: 1.05;
   letter-spacing: -0.02em;
   font-weight: 600;
-  margin: 0.25rem 0 0.4rem;
+  margin: 0.4rem 0 0.4rem;
+}
+.paper-theme .textbook {
+  max-width: 1040px;
+}
+.paper-theme .pg-labhead {
+  max-width: none;
+  padding: 0;
+  margin: 4rem 0 1rem;
+  font-size: 1.5rem;
+  font-weight: 600;
+  border-top: 1px solid var(--border);
+  padding-top: 2rem;
+}
+
+/* Oscillator playground: the block and its trace on a dark green stage, on the paper page. */
+.pg {
+  --pink: var(--fg);
+  --pmute: var(--muted);
+  --pline: var(--border);
+  --pk: #a8691d;
+  --pm: #35637f;
+  --pb: #a2443a;
+  --paper: var(--bg);
+  --card: var(--surface);
+  margin: 0 0 1rem;
+  padding: 0;
+  background: transparent;
+  color: var(--fg);
 }
 .pg h3 {
-  font-size: 1.45rem;
+  font-size: 1.5rem;
   font-weight: 600;
+  line-height: 1.2;
   margin: 2.75rem 0 0.5rem;
 }
 .pg p {
-  color: var(--pink);
+  color: var(--fg);
 }
 .pg-lead {
   font-size: 1.2rem;
-  color: var(--pmute) !important;
+  color: var(--muted) !important;
   margin: 0 0 1.25rem;
+  max-width: 46ch;
 }
 .pg-stage {
   background: #26332f;
@@ -1070,4 +1121,35 @@ button.secondary[aria-pressed="true"] {
 .animation-controls,
 .tb-lede button + button {
   gap: 0.5rem;
+}
+
+/* Paper pages: the same sans labels as the design (headings and prose stay serif). */
+.pg {
+  --sans: "Helvetica Neue", Helvetica, Arial, sans-serif;
+}
+.pg-knob label,
+.pg-sets b,
+.pg button,
+.pg-key,
+.pg-note,
+.pg-leg,
+.pg-check dt,
+.pg-check dd,
+.pg-knob p,
+.pg-sets span {
+  font-family: var(--sans);
+}
+.pg-sets button {
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-start;
+}
+.paper-theme {
+  padding: 0 24px;
+}
+.pg-knob p {
+  font-size: 0.92rem;
+}
+.pg-sets span {
+  font-size: 0.88rem;
 }

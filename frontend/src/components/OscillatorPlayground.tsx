@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 
 import { formatExp, formatSig } from "@/lib/format";
-import { energyShares, halvingTime, rates, regime, stateAt } from "@/lib/oscillator/freeMotion";
+import { energyShares, halvingTime, rates, stateAt } from "@/lib/oscillator/freeMotion";
 import { Tex } from "./Tex";
 
 export type KnobName = "mass" | "spring_constant" | "damping_coefficient";
@@ -382,8 +382,7 @@ export function OscillatorPlayground({
 
   if (!valid) return null;
   return (
-    <section className="pg" aria-labelledby="pg-title" data-testid="playground">
-      <h2 id="pg-title">A mass on a spring</h2>
+    <section className="pg" aria-label="Interactive spring" data-testid="playground">
       <p className="pg-lead">
         Pull the block down and let go. The line shows where it is as time passes.
       </p>

@@ -47,7 +47,7 @@ test("the page is reached from the nav link and from the home-page card", async 
   await page.goto("/");
   await (await navLink(page, "Physics", "Oscillators")).click();
   await expect(page).toHaveURL(/\/physics\/oscillator$/);
-  await expect(page.getByRole("heading", { level: 1, name: /Harmonic oscillator/ })).toBeVisible();
+  await expect(page.getByRole("heading", { level: 1, name: /A mass on a spring/ })).toBeVisible();
 
   await page.goto("/");
   await page.getByRole("link", { name: "Open Oscillators" }).click();

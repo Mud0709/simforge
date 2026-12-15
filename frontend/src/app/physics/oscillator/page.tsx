@@ -6,11 +6,11 @@ export const metadata: Metadata = { title: "Harmonic oscillator" };
 
 export default function OscillatorPage() {
   return (
-    <>
-      <header className="page-header">
-        <h1>Harmonic oscillator</h1>
+    <div className="paper-theme">
+      <header className="paper-header">
+        <h1>A mass on a spring</h1>
       </header>
       <OscillatorLab />
-    </>
+    </div>
   );
 }
