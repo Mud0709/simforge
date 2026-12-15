@@ -328,12 +328,35 @@ export function OscillatorLab() {
         mass={Number(values.mass)}
         stiffness={Number(values.spring_constant)}
         damping={Number(values.damping_coefficient)}
+        check={
+          result && !stale
+            ? {
+                displacement: result.diagnostics.max_displacement_error,
+                energy: result.diagnostics.max_energy_balance_residual,
+              }
+            : null
+        }
         onKnob={(name, v) => {
           const next = { ...valuesRef.current, [name]: String(v) };
           setValues(next);
           void run(next, method);
         }}
+        onSet={(set) => {
+          const next = {
+            ...valuesRef.current,
+            ...PHYSICAL_DEFAULTS,
+            drive_amplitude: "0",
+            initial_displacement: "0.1",
+            initial_velocity: "0",
+            mass: String(set.mass),
+            spring_constant: String(set.spring_constant),
+            damping_coefficient: String(set.damping_coefficient),
+          };
+          setValues(next);
+          void run(next, method);
+        }}
       />
+      <h2 className="pg-labhead">The full lab</h2>
       <TextbookPage
         lede={lede}
         margin={result && !stale && <OscillatorWorking result={result} />}

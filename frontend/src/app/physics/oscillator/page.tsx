@@ -8,7 +8,7 @@ export default function OscillatorPage() {
   return (
     <>
       <header className="page-header">
-        <h1>Harmonic oscillator: a mass on a spring</h1>
+        <h1>Harmonic oscillator</h1>
       </header>
       <OscillatorLab />
     </>

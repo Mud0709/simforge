@@ -1254,7 +1254,7 @@ This is the **driver**. It doesn't know any numerical method itself; you pass on
 | 77 | Row 0 is the initial state. | |
 | 80 | `np.errstate(...)` temporarily silences NumPy's overflow warnings, inside the `with` block only. | An unstable run *will* overflow. Line 83 handles that explicitly, rather than emitting warnings (which this project's test settings turn into failures). |
 | 81-82 | The loop. Each pass computes the next state from the current row. Note `t0 + n * h`. | **Why not `t += h`?** Adding `0.1` ten times in float64 gives `0.9999999999999999`, while `10 * 0.1` gives exactly `1.0`. Multiplying avoids accumulating rounding error in the clock. |
-| 83-85 | If any value is `inf`/`NaN` or bigger than `10¹⁰⁰`, mark the run as diverged and **stop**. | Unstable methods grow geometrically. Stopping early keeps every stored number finite, which the API needs because JSON can't represent `inf`. |
+| 254-257 | If any value is `inf`/`NaN` or bigger than `10¹⁰⁰`, mark the run as diverged and **stop**. | Unstable methods grow geometrically. Stopping early keeps every stored number finite, which the API needs because JSON can't represent `inf`. |
 | 86-87 | Store the new row and count it. | `n_done` records how far we got, even if we stopped early. |
 | 88 | Builds the node times `t0, t0+h, t0+2h, …` in one go. | Same multiply-don't-add reason. |
 | 89 | Returns only the rows actually computed (`y[: n_done + 1]` means "rows 0 to n_done"). | A diverged run returns a shorter table. |
@@ -2060,7 +2060,7 @@ what's allowed.
 
 ### [2] Sending it: `frontend/src/lib/api/client.ts:87-117`
 
-<!-- src: frontend/src/lib/api/client.ts:233-248 -->
+<!-- src: frontend/src/lib/api/client.ts:241-258 -->
 ```ts
 async function request<T>(path: string, init?: RequestInit): Promise<T> {
   let res: Response;
@@ -2069,7 +2069,10 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
       ...init,
       headers: { "Content-Type": "application/json", ...init?.headers },
     });
-  } catch {
+  } catch (err) {
+    if (init?.signal?.aborted || (err instanceof Error && err.name === "AbortError")) {
+      throw new AbortedError();
+    }
     throw new ApiError(0, "Could not reach the SimForge API. Is the backend running on :8000?");
   }
   if (!res.ok) {
@@ -2077,17 +2080,16 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
     throw new ApiError(res.status, describeError(body.detail, res.status));
   }
   return (await res.json()) as T;
-}
 ```
 
 | Line | Meaning |
 |---|---|
-| 73 | A generic helper. `<T>` is a *type parameter*: "whatever type the caller expects back". |
-| 76 | `fetch` sends an HTTP request to `/api/v1` + `path`. |
-| 78 | Tells the server the body is JSON. |
-| 80-81 | If the network itself fails (server not running), throw a friendly error. |
-| 83-85 | HTTP status ≥ 400 means the server refused. Read its JSON `detail` and turn it into a readable message (`describeError`, lines 58-71). |
-| 87 | Success: parse the response JSON. |
+| 241 | A generic helper. `<T>` is a *type parameter*: "whatever type the caller expects back". |
+| 244 | `fetch` sends an HTTP request to `/api/v1` + `path`. |
+| 246 | Tells the server the body is JSON. |
+| 248-253 | If the network itself fails (server not running), throw a friendly error; if the caller cancelled the request, throw `AbortedError` instead. |
+| 254-257 | HTTP status ≥ 400 means the server refused. Read its JSON `detail` and turn it into a readable message (`describeError`, lines 58-71). |
+| 258 | Success: parse the response JSON. |
 
 `runIntegratorStudy` (lines 105-110) calls this with `method: "POST"` and
 `body: JSON.stringify(body)`, which turns the request object into JSON text. The request
@@ -7098,3 +7100,22 @@ pass" (quadratic drag v1.0.1) and 18.15 a ninth checkpoint question.
   figures (3.7). The test comment at `test_projectile_integrators.py:207` claimed
   `3.0 / 0.1 = 30.000000000000004`, but Python gives exactly `30.0`. It now says so, and a
   new case, `steps_for(0.27, 0.03) == 9`, genuinely exercises the rounding tolerance (5.7).
+
+
+## Part: the oscillator playground (drag the block)
+
+The top of the oscillator page plays the **exact** solution of m x'' + b x' + k x = 0 while you
+drag and release a block (`frontend/src/lib/oscillator/freeMotion.ts`,
+`frontend/src/components/OscillatorPlayground.tsx`). Three ideas to hold on to:
+
+1. **Natural frequency** w0 = sqrt(k/m): a stiffer spring or a lighter block wobbles faster.
+2. **Fade rate** gamma = b/2m: every swing shrinks by the same fraction per second; the swing
+   height halves every ln 2 / gamma seconds.
+3. **Three regimes**: zeta = gamma / w0 below 1 swings and fades, near 1 stops fastest without
+   overshoot, above 1 creeps back. The page's coloured words ("swings, then fades") are zeta in
+   plain language.
+
+Checkpoints: (a) predict what doubling the mass does to the period before you try it; (b) why
+can the energy bar for "lost as heat" only grow? Exercise (no solution given): find the
+friction value where the verdict flips from "swings" to "too much friction", and check it
+against zeta = 1, i.e. b = 2 sqrt(k m).
