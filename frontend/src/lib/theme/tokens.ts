@@ -5,34 +5,7 @@
  * at draw time (and again when the colour scheme changes).
  */
 
-/** The chart colours, as CSS variable references (resolved at draw time). */
-export const SERIES = {
-  s1: "var(--series-1)",
-  s2: "var(--series-2)",
-  s3: "var(--series-3)",
-  s4: "var(--series-4)",
-  s5: "var(--series-5)",
-  s6: "var(--series-6)",
-  s7: "var(--series-7)",
-  muted: "var(--series-muted)",
-  faded: "var(--series-faded)",
-  ink: "var(--fg)",
-  onSeries: "var(--on-series)",
-} as const;
-
-/** The ordered categorical palette, for charts that colour items by index. */
-export const PALETTE = [
-  SERIES.s1,
-  SERIES.s2,
-  SERIES.s3,
-  SERIES.s4,
-  SERIES.s5,
-  SERIES.s6,
-  SERIES.s7,
-  SERIES.muted,
-] as const;
-
-/** A token at a given opacity, e.g. `alpha(SERIES.s1, 0.15)` for a band fill. */
+/** A token at a given opacity, e.g. `alpha("var(--series-1)", 0.15)` for a band fill. */
 export function alpha(token: string, a: number): string {
   return `${token}/${a}`;
 }
@@ -45,7 +18,10 @@ export function readToken(name: string): string {
   return getComputedStyle(document.documentElement).getPropertyValue(name).trim();
 }
 
+/** Tokens are 6-digit hex (tokens.css, checked by tokens.test.ts); anything else is passed
+ * through unchanged rather than guessed at. */
 function hexToRgba(hex: string, a: number): string {
+  if (!/^#([0-9a-fA-F]{3}|[0-9a-fA-F]{6})$/.test(hex)) return hex;
   const h = hex.replace("#", "");
   const full = h.length === 3 ? [...h].map((c) => c + c).join("") : h.slice(0, 6);
   const n = Number.parseInt(full, 16);
@@ -72,8 +48,9 @@ export function resolveTokens<T>(value: T): T {
   const walk = (v: unknown): unknown => {
     if (typeof v === "string") return resolveColor(v, read);
     if (Array.isArray(v)) {
-      // Data arrays (thousands of numbers) hold no tokens: skip them whole.
-      return v.length > 0 && typeof v[0] === "number" ? v : v.map(walk);
+      // Data arrays (thousands of numbers) hold no tokens: skip them whole. A colorscale such as
+      // [[0, "var(--series-1)"], …] mixes numbers and strings, so it is walked.
+      return v.every((x) => typeof x === "number") ? v : v.map(walk);
     }
     if (v && typeof v === "object" && Object.getPrototypeOf(v) === Object.prototype) {
       return Object.fromEntries(Object.entries(v).map(([k, x]) => [k, walk(x)]));

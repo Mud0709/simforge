@@ -42,6 +42,7 @@ main {
 }
 
 .site-nav {
+  position: relative;
   display: flex;
   flex-wrap: wrap;
   justify-content: flex-end;
@@ -49,8 +50,10 @@ main {
   gap: 4px 8px;
 }
 
+/* Panels are placed against the whole nav (not their own button), right-aligned and never wider
+   than the screen, so a long menu such as Physics cannot run off the left edge. */
 .nav-menu {
-  position: relative;
+  position: static;
 }
 
 .nav-menu > summary,
@@ -101,6 +104,13 @@ main {
   background: var(--surface);
   border: 1px solid var(--border);
   border-radius: var(--radius);
+  flex-wrap: wrap;
+  max-width: calc(100vw - 32px);
+  max-height: calc(100vh - 96px);
+  overflow-y: auto;
+}
+
+.nav-group a {
   white-space: nowrap;
 }
 
