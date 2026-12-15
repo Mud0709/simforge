@@ -13,6 +13,9 @@ export default function RootLayout({ children }: { children: ReactNode }) {
   return (
     <html lang="en">
       <body>
+        <a className="skip-link" href="#main">
+          Skip to content
+        </a>
         <header className="site-header">
           <Link href="/" className="brand">
             SimForge
@@ -34,7 +37,9 @@ export default function RootLayout({ children }: { children: ReactNode }) {
             <Link href="/experiments">Experiments</Link>
           </nav>
         </header>
-        <main>{children}</main>
+        <main id="main" tabIndex={-1}>
+          {children}
+        </main>
       </body>
     </html>
   );

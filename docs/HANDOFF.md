@@ -9,7 +9,8 @@ other branch is warned by the start brief and shown this file from origin/<worki
 # SimForge handoff
 
 ## Next action
-**Review the open IB Foundations PRs in order** (student-walkthrough fixes, A3 government
+The student-walkthrough bug fixes are merged and `main` is merged into this branch.
+**Review the open IB Foundations PRs in order** (A3 government
 intervention, P10 radioactive decay, P11 uncertainties and graphing, then E8 inequality). Each
 touches the same shared files, so after each merge `main` is merged into the next one before it
 is called ready. GitHub CI is the full check (decision 2026-12-10).
