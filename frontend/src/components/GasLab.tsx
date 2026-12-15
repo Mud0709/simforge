@@ -27,6 +27,7 @@ import { GasAssumptions, GasCharts, GasSummary, GasValidation } from "./GasResul
 import { NumberField } from "./NumberField";
 import { ReferenceRunPanel } from "./ReferenceRunPanel";
 import { STALE_INPUTS_NOTE, Workspace, runStatus } from "./Workspace";
+import { GasPlayground } from "./GasPlayground";
 import { GasScene } from "./animation/GasScene";
 import { useReferenceRun } from "./useReferenceRun";
 import { useReopenedRun } from "./useReopenedRun";
@@ -211,50 +212,54 @@ export function GasLab() {
   );
 
   return (
-    <Workspace
-      parameters={formView}
-      status={runStatus(status, result)}
-      staleNote={result && resultKey !== currentKey ? STALE_INPUTS_NOTE : null}
-      reference={
-        (result || referenceRun.reference) && (
-          <ReferenceRunPanel run={referenceRun} current={result} modelIds={MODELS} />
-        )
-      }
-      visualisation={
-        result && (
-          <>
-            <GasCharts result={result} />
-            <h3>Animation</h3>
-            <GasScene
-              key={result.metadata.run_id}
-              t={result.frames.t}
-              x={result.frames.x}
-              y={result.frames.y}
-              species={result.frames.species}
-              radius={result.radius}
-              boxWidth={result.box_width}
-              boxHeight={result.box_height}
-              events={result.events}
-            />
-          </>
-        )
-      }
-      results={result && <GasSummary result={result} />}
-      assumptions={result && <GasAssumptions result={result} />}
-      validation={result && <GasValidation result={result} />}
-      placeholders={{
-        visualisation:
-          "Pick a preset or set the gas, then run. Each species' speed histogram against the " +
-          "exact law for N discs and the Maxwell-Boltzmann law, the pressure and temperature per " +
-          "time block, and an animation of the discs appear here.",
-        results:
-          "The compressibility factor Z with its two approximate references, each species' " +
-          "temperature and the speed test, each labelled by how it was obtained.",
-        assumptions: "The model's assumptions are listed with every run.",
-        validation:
-          "Each run checks energy, overlaps and each collision's momentum, then tests the speeds " +
-          "against the exact law and, for two species, compares their temperatures.",
-      }}
-    />
+    <>
+      <GasPlayground />
+      <h2 className="pg-labhead">The full lab</h2>
+      <Workspace
+        parameters={formView}
+        status={runStatus(status, result)}
+        staleNote={result && resultKey !== currentKey ? STALE_INPUTS_NOTE : null}
+        reference={
+          (result || referenceRun.reference) && (
+            <ReferenceRunPanel run={referenceRun} current={result} modelIds={MODELS} />
+          )
+        }
+        visualisation={
+          result && (
+            <>
+              <GasCharts result={result} />
+              <h3>Animation</h3>
+              <GasScene
+                key={result.metadata.run_id}
+                t={result.frames.t}
+                x={result.frames.x}
+                y={result.frames.y}
+                species={result.frames.species}
+                radius={result.radius}
+                boxWidth={result.box_width}
+                boxHeight={result.box_height}
+                events={result.events}
+              />
+            </>
+          )
+        }
+        results={result && <GasSummary result={result} />}
+        assumptions={result && <GasAssumptions result={result} />}
+        validation={result && <GasValidation result={result} />}
+        placeholders={{
+          visualisation:
+            "Pick a preset or set the gas, then run. Each species' speed histogram against the " +
+            "exact law for N discs and the Maxwell-Boltzmann law, the pressure and temperature per " +
+            "time block, and an animation of the discs appear here.",
+          results:
+            "The compressibility factor Z with its two approximate references, each species' " +
+            "temperature and the speed test, each labelled by how it was obtained.",
+          assumptions: "The model's assumptions are listed with every run.",
+          validation:
+            "Each run checks energy, overlaps and each collision's momentum, then tests the speeds " +
+            "against the exact law and, for two species, compares their temperatures.",
+        }}
+      />
+    </>
   );
 }

@@ -6,18 +6,16 @@ export const metadata: Metadata = { title: "Kinetic gas" };
 
 export default function GasPage() {
   return (
-    <>
-      <header className="page-header">
-        <h1>A gas of hard discs: pressure, temperature and speeds</h1>
-        <p>
-          Up to 200 smooth, perfectly elastic discs move in a box. Each collision is found exactly
-          from the discs&apos; straight-line motion, so there is no time step. Pressure comes from
-          the impulses the discs give the walls, and temperature from their mean kinetic energy.
-          Whatever speeds the discs start with, collisions spread them into the equilibrium law,
-          which every run tests. Units are SI: masses in kg, lengths in m.
+    <div className="paper-theme">
+      <header className="paper-header">
+        <h1>A gas of hard discs</h1>
+        <p className="pg-lead">
+          Sixty hard discs bounce around a box. Their bounces on the walls make the pressure, and
+          their average kinetic energy is the temperature. Hard means they never overlap or squash,
+          and smooth means they have no spin or friction when they collide.
         </p>
       </header>
       <GasLab />
-    </>
+    </div>
   );
 }
