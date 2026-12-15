@@ -42,6 +42,13 @@ const PHYSICAL_DEFAULTS = Object.fromEntries(
   OSCILLATOR_PARAMETER_FIELDS.map((f) => [f.name, String(f.default)]),
 );
 const PAGE_MODELS = ["physics.oscillator"] as const;
+// Slider ranges for exploring (typed values may go beyond them, within the model's limits).
+// Damping up to 20 kg/s passes critical damping (b = 2√(km) = 10 kg/s at m = 1 kg, k = 25 N/m).
+const SLIDERS: Record<string, { min: number; max: number; step: number }> = {
+  mass: { min: 0.1, max: 10, step: 0.1 },
+  spring_constant: { min: 1, max: 100, step: 1 },
+  damping_coefficient: { min: 0, max: 20, step: 0.1 },
+};
 // A saved sweep reopens into its own panel, not into the simulation form.
 const SWEEP_MODEL = "physics.oscillator.resonance_sweep";
 
@@ -119,6 +126,7 @@ export function OscillatorLab() {
       field={f}
       value={values[f.name] ?? ""}
       error={touched ? (errors[f.name] ?? null) : null}
+      range={SLIDERS[f.name]}
       onChange={(v) => setValues((prev) => ({ ...prev, [f.name]: v }))}
     />
   );

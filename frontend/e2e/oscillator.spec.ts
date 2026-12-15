@@ -201,3 +201,16 @@ test("pin a reference run and see its curve on the displacement and energy chart
   await expect(inputsTable.locator("tbody tr th")).toHaveText("parameters.damping_coefficient");
   await expect(inputsTable.locator("tbody tr td")).toHaveText(["0.33", "0.66"]);
 });
+
+test("a slider sets the damping by keyboard, and the text box follows", async ({ page }) => {
+  await page.goto("/physics/oscillator");
+  await page.getByRole("button", { name: "Damped" }).click();
+  const box = page.getByLabel(/^Damping coefficient/);
+  await expect(box).toHaveValue("0.5");
+  const slider = page.getByRole("slider", { name: "Slider for damping coefficient" });
+  await slider.focus();
+  await page.keyboard.press("ArrowRight"); // one step of 0.1 kg/s
+  await expect(box).toHaveValue("0.6");
+  await page.keyboard.press("End");
+  await expect(box).toHaveValue("20");
+});
