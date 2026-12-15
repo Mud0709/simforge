@@ -430,7 +430,7 @@ describe("OscillatorLab: running on its own", () => {
     const status = screen.getAllByRole("status")[0]!;
     expect(status).toBe(statusLine());
     expect(status).toHaveAttribute("aria-live", "polite");
-    expect(status).toHaveTextContent(`Showing run ${id}.`);
+    expect(status).toHaveTextContent(`Showing run ${id}`);
     expect(status).toHaveTextContent("Not saved yet.");
   });
 

@@ -6,9 +6,7 @@ import { logRow, shownRunId } from "./helpers";
 test("run a projectile simulation and find it in the experiment log", async ({ page }) => {
   await page.goto("/");
   await page.getByRole("link", { name: "Open Physics Lab" }).click();
-  await expect(
-    page.getByRole("heading", { name: "Projectile motion with linear drag" }),
-  ).toBeVisible();
+  await expect(page.getByRole("heading", { level: 1, name: "Projectile motion" })).toBeVisible();
 
   // Vacuum case so the result can be checked against R = v^2 sin(2θ) / g.
   await page.getByLabel(/^Initial speed/).fill("10");
@@ -50,8 +48,11 @@ test("the run button stays reachable on a short window after a run", async ({ pa
   await expect(page.getByTestId("max-position-error")).toBeVisible();
   // Scroll part-way down, where the panel is stuck to the top (near the very bottom of the
   // page it scrolls away with its container, and would look fine either way).
-  await page.evaluate(() => window.scrollTo(0, 400));
   const panel = page.getByRole("region", { name: "Parameters" });
+  // The lab now sits below the playground, so scroll 400 px past the top of the lab.
+  const labTop = await panel.evaluate((el) => el.getBoundingClientRect().top + window.scrollY);
+  const target = labTop + 400;
+  await page.evaluate((y) => window.scrollTo(0, y), target);
   await expect.poll(async () => (await panel.boundingBox())!.y).toBeCloseTo(16, 0);
 
   // The stuck panel fits inside the window, so nothing in it is cut off below the screen...
@@ -61,7 +62,7 @@ test("the run button stays reachable on a short window after a run", async ({ pa
   const button = page.getByRole("button", { name: "Run simulation" });
   await button.scrollIntoViewIfNeeded();
   await expect(button).toBeInViewport();
-  expect(await page.evaluate(() => window.scrollY)).toBe(400);
+  expect(await page.evaluate(() => window.scrollY)).toBe(target);
 });
 
 test("invalid input is rejected without calling the API", async ({ page }) => {

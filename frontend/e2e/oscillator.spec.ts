@@ -224,7 +224,7 @@ test("keyboard only: step a live number with the arrows, type an exact one with 
 }) => {
   await page.goto("/physics/oscillator");
   await shownRunId(page);
-  const mass = page.getByRole("slider", { name: "Mass" });
+  const mass = page.getByRole("slider", { name: "Mass", exact: true });
   await mass.focus();
   // Log scale, 20 steps a decade: 1 kg → 10^(1/20) = 1.122 → 10^(2/20) = 1.259, kept to 2 s.f.
   const isRun = (mass_: number) => (r: import("@playwright/test").Request) =>

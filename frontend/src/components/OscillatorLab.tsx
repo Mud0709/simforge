@@ -287,7 +287,10 @@ export function OscillatorLab() {
       "Saving…"
     ) : result ? (
       <>
-        <span className="sr-only">Showing run {result.metadata.run_id}.</span>
+        <span className="sr-only">
+          Showing run {result.metadata.run_id}
+          {saved ? ", saved." : ", not saved yet."}
+        </span>
         <span aria-hidden="true">{saved ? "Saved to your experiment log." : "Not saved yet."}</span>
       </>
     ) : (
