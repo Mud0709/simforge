@@ -11,9 +11,8 @@ export default function CollisionsPage() {
       <header className="paper-header">
         <h1>Collisions</h1>
         <p className="pg-lead">
-          Blocks that bounce, stick or crash into each other. The rules are conservation of
-          momentum, and the coefficient of restitution <i>e</i>, which sets how much kinetic energy
-          survives.
+          Two blocks collide on a line. Momentum is conserved every time; what happens to the
+          kinetic energy depends on the coefficient of restitution <i>e</i>.
         </p>
         <p>
           For many discs at once, with pressure, temperature and the spread of speeds, see the{" "}

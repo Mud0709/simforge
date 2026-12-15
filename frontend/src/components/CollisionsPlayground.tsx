@@ -13,7 +13,7 @@ const DEFAULTS: Vals = { m1: 2, v1: 3, m2: 1, v2: 0, e: 1 };
 const SETS: { name: string; text: string; v: Vals }[] = [
   {
     name: "Equal masses, bouncy",
-    text: "The moving block stops dead and the other one takes all its speed.",
+    text: "The moving block stops and the other leaves with its velocity.",
     v: { m1: 1, v1: 3, m2: 1, v2: 0, e: 1 },
   },
   {
@@ -27,8 +27,8 @@ const SETS: { name: string; text: string; v: Vals }[] = [
     v: { m1: 1, v1: 3, m2: 1, v2: 0, e: 0 },
   },
   {
-    name: "Head-on",
-    text: "Two blocks coming towards each other, only partly bouncy.",
+    name: "Approaching, partly inelastic",
+    text: "Two blocks moving towards each other. Some kinetic energy is lost.",
     v: { m1: 1.5, v1: 2, m2: 1, v2: -2, e: 0.6 },
   },
 ];
@@ -140,7 +140,11 @@ export function CollisionsPlayground() {
           ctx.fill();
         }
         ctx.font = `12px ${SANS}`;
-        ctx.fillText(`${label} ${formatSig(vel, 3)} m/s`, cx - 40, ay - 12);
+        ctx.fillText(
+          Math.abs(vel) < 1e-9 ? "at rest" : `${label} ${formatSig(vel, 3)} m/s`,
+          cx - 40,
+          ay - 12,
+        );
       };
       draw(pos.x1, p.m1, OCHRE, hit ? after.v1 : p.v1, "v =");
       draw(pos.x2, p.m2, BLUE, hit ? after.v2 : p.v2, "v =");
@@ -202,11 +206,11 @@ export function CollisionsPlayground() {
           <b>
             {closing
               ? `Afterwards: left block ${formatSig(after.v1, 3)} m/s, right block ${formatSig(after.v2, 3)} m/s.`
-              : "The left block is not catching up, so they never collide."}
+              : "The left block is not closing in on the right one, so they never collide."}
           </b>{" "}
           {closing
             ? `Momentum stays ${formatSig(p0, 3)} kg m/s. The blocks keep ${formatSig(kept, 3)}% of their kinetic energy.`
-            : "Make the left block faster than the right one."}
+            : "Give the left block a larger velocity than the right block."}
         </span>
         <span className="pg-sp" />
         <button
@@ -231,8 +235,9 @@ export function CollisionsPlayground() {
         </button>
       </div>
       <p className="pg-note">
-        Arrows show each block&apos;s velocity (positive means to the right). Block width grows with
-        mass.
+        Arrows show each block&apos;s velocity (positive means to the right). The blocks are
+        idealised: no friction, a collision that takes no time, and motion in one dimension. Block
+        size is only a drawing aid.
       </p>
 
       <h3>Try these settings</h3>
@@ -245,7 +250,7 @@ export function CollisionsPlayground() {
         ))}
       </div>
 
-      <h3>What changes the collision</h3>
+      <h3>Masses, velocities and e</h3>
       <div className="pg-knobs pg-knobs-4">
         {knob(
           "m1",
@@ -255,44 +260,63 @@ export function CollisionsPlayground() {
           0.5,
           5,
           0.1,
-          "A heavier block is harder to turn around.",
+          "More mass means more inertia, so its velocity changes less.",
         )}
-        {knob("v1", "k", "Left block's speed", "m/s", -4, 6, 0.1, "Positive is to the right.")}
-        {knob("m2", "m", "Right block's mass", "kg", 0.5, 5, 0.1, "The same, for the other block.")}
         {knob(
-          "v2",
-          "m",
-          "Right block's speed",
+          "v1",
+          "k",
+          "Left block's velocity",
           "m/s",
           -4,
           6,
           0.1,
-          "Try a negative speed to make them meet head-on.",
+          "Positive is to the right, negative to the left.",
+        )}
+        {knob(
+          "m2",
+          "m",
+          "Right block's mass",
+          "kg",
+          0.5,
+          5,
+          0.1,
+          "The same, for the other block. A heavier block changes its velocity less.",
+        )}
+        {knob(
+          "v2",
+          "m",
+          "Right block's velocity",
+          "m/s",
+          -4,
+          6,
+          0.1,
+          "Give it a negative velocity to make the blocks approach each other.",
         )}
       </div>
       <div className="pg-knobs">
         {knob(
           "e",
           "b",
-          "Bounciness, e",
+          "Coefficient of restitution, e",
           "",
           0,
           1,
           0.05,
-          "The coefficient of restitution. 1 is a perfect bounce, 0 means the blocks stick together.",
+          "e = speed of separation ÷ speed of approach. 1 is elastic (no kinetic energy lost), 0 is perfectly inelastic (the blocks stick).",
         )}
       </div>
 
       <h3>What is conserved</h3>
       <p>
-        In any collision with no outside push, the total momentum before and after is the same. The
-        total kinetic energy is only the same when e = 1. Otherwise some of it becomes heat and
-        sound, and the faster the blocks come together, the more is lost.
+        Momentum is conserved in any collision if no external resultant force acts on the two
+        blocks. Kinetic energy is conserved only if the collision is elastic (e = 1). Otherwise some
+        of it is transferred to thermal energy, sound and deformation of the blocks. (Elastic and
+        inelastic are the IB words; e is an extra tool that measures how inelastic.)
       </p>
       <table className="pg-table">
         <thead>
           <tr>
-            <th scope="col"> </th>
+            <th scope="col">Quantity</th>
             <th scope="col">Before</th>
             <th scope="col">After</th>
           </tr>
@@ -311,8 +335,8 @@ export function CollisionsPlayground() {
         </tbody>
       </table>
       <p className="pg-try">
-        Try this. Keep e = 1 and make the right block much heavier than the left one. Predict which
-        way the left block moves afterwards, then check.
+        Try this. Keep e = 1 and make the right block much heavier than the left one. Predict the
+        sign of the left block's final velocity, then check. Which conservation law explains it?
       </p>
     </section>
   );
