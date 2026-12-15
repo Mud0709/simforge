@@ -1,4 +1,4 @@
-Last updated: 2026-12-15, Phase 7 step 7.1 (design tokens, chart colours, five-menu navigation) built in a project thread; draft PR open
+Last updated: 2026-12-15, IB Foundations E8 (Lorenz curve and Gini coefficient) built and reviewed in a project thread; draft PR open
 Working branch: autopilot/working
 <!-- Overwrite after each meaningful task (skill simforge-status). Keep these headings: the
 start hook prints "Next action" and "Open decisions"; the fresh-session autopilot reads
@@ -9,42 +9,43 @@ other branch is warned by the start brief and shown this file from origin/<worki
 # SimForge handoff
 
 ## Next action
-**Look at the 7.1 screenshots** (CI artifact `screenshots`, light and dark) and review the draft
-PR for step 7.1. A second design research round and a rework of the visual direction and the
-app's wording follow, so 7.1's values (colours, font) are expected to change; the structure
-(one token file, chart resolver, menus) is what this step delivers.
-Known red: none. The Next.js security notice still stops the first `next build` (a retry passes).
+P10 radioactive decay, P11 uncertainties and graphing, A3 government intervention and the
+student-walkthrough bug fixes are merged, and `main` is merged into this branch. Review E8
+inequality (`feature/ib-e8-inequality`). GitHub CI is the full check (decision 2026-12-10).
+Known red: none. The Next.js security notice still stops the first `next dev`/`next build`
+(a retry passes).
 
 ## Open decisions
-- **Phase 7 (2026-12-15):** rollout B (design system first, then pages); navigation "five menus
-  by lab"; direction D9 (reactive textbook for labs: Source Serif 4, white, one blue for inputs;
-  lab notebook for IB pages), which replaced direction A. Recommended and taken: plain CSS tokens, no
-  headless UI library, `next/font/local` with the OFL font committed, KaTeX deferred to A-UI.1.
-- **Next:** re-plan 7.2 (textbook lab page on the oscillator) and A-UI.1 (notebook IB page)
-  around D9; screenshots before any rollout.
-- **Open IB PRs:** 66-70 (bug fixes, A3, P10, P11, E8) touch shared files; merge one at a time,
-  `main` merged into the rest after each.
-- **Older notes:** Foundations models before P11 accept `true` as 1.0; a NumPy upgrade changes
-  seeded draws; a stored summary holding `Infinity` gives a 500 in replay; `flatten` has no
-  recursion cap; the Next.js upgrade and the ruleset without required checks are unchanged.
-- **Cloud Playwright:** base URL `http://localhost:3000` and the `chromium_headless_shell-1243`
-  executable; the dev server is too slow for some specs (hydration races), so run e2e against
-  `npm run build && npm run start`, as CI does.
+- **E8 (recommended options, 2026-12-15):** one proportional tax with part or all of the revenue
+  returned as an equal lump-sum transfer (no tax bands); each nonzero group income must be at
+  least 1e-9 of the total so the net rate stays finite; the per-group table shows the average
+  rate (= t), the net rate after the transfer and the marginal rate, with the wording
+  "proportional tax, progressive in net terms"; guide Part 20 (Part 19 is used by A3).
+- **Phase 7 UI direction:** still open; E8's page uses the existing minimal lab layout.
+- **Older notes:** the older Foundations models still accept `true` as 1.0 (E8, P11 are
+  strict); a NumPy upgrade changes seeded draws (re-pin those golden runs); a stored summary
+  holding `Infinity`, or a non-object `inputs`, gives a 500 in the shared replay layer;
+  `flatten` has no recursion cap; the Next.js upgrade and the ruleset without required checks
+  are unchanged.
+- **Cloud Playwright:** use `http://localhost:3000` as the base URL (127.0.0.1 never hydrates)
+  and the `chromium_headless_shell-1243` executable.
 
-## Last task: Phase 7.1 (project thread, 2026-12-15)
-- **Committed and pushed on `feature/phase7-design-system`, draft PR open, not merged:** phase
-  plan (1 review) and ROADMAP step table; `src/app/tokens.css` and the Source Serif 4 font (D9 restyle: serif type, no all-caps labels or
-  lab eyebrows, 2px corners, no monospace for data); 119 hex and
-  6 rgba literals in 34 components replaced by tokens; `src/lib/theme/tokens.ts` and the
-  `PlotlyChart` resolver with scheme redraw; `SiteNav` and `src/lib/nav/menus.ts`; six e2e specs
-  open the menu through `navLink`; `docs/DESIGN.md`; ARCHITECTURE decision 37; screenshot spec
-  and CI artifact upload.
-- **Checks run locally:** Vitest (all, plus contrast, resolver and redraw tests), tsc, eslint,
-  prettier; Playwright full suite against a production build: 211 passed.
+## Last task: IB Foundations E8 (project thread, 2026-12-15)
+- **Committed and pushed on `feature/ib-e8-inequality`, draft PR open, not merged:** plan
+  `docs/plans/TRACK_A_E8_PLAN.md` (three reviewers: maths, IB Economics, wiring; every must-fix
+  applied); `foundations/economy/inequality/` (`economy.foundations.inequality` v1.0.0,
+  `/api/v1/foundations/economy/inequality/{info,presets,simulate}`); the page
+  `/foundations/economy/inequality` and its card; guide Part 20; validation section; brief
+  `docs/briefs/A-E8.md`; ROADMAP E8 ✅; IB_FOUNDATIONS status.
+- **Checks run locally:** E8 model (253) and API (12) tests from an independent writer,
+  registry/golden/replay (153), ruff, mypy; Vitest (the lab and the export, reference and runs
+  libraries), tsc, eslint, prettier; Playwright on the E8, market and stored-fields specs; doc
+  index and excerpts. The full suite runs in CI.
 
 ## Learning handoff
-- **What it is:** one place for every colour and font, read by pages, drawings and charts.
-- **Key concept:** CSS variables reach CSS and SVG directly; Plotly needs real colour values, so
-  token names are swapped for values just before drawing.
-- **Trade-off:** native `<details>` menus need no library and work without JavaScript, but
-  closing on outside clicks and Escape needs a little code.
+- **What it is:** a picture (the Lorenz curve) and a number (the Gini) for how unequally income
+  is shared, and what a tax with a transfer does to both.
+- **Key concept:** a proportional tax alone changes no shares; the equal transfer is what makes
+  the policy progressive in net terms, so G′ = G(1 − t)/(1 − t + s·t).
+- **Trade-off:** grouped data is easy to read but hides inequality inside each group, so the
+  grouped Gini is only a lower bound.

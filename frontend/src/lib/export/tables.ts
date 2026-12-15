@@ -44,8 +44,12 @@ import type {
   FoundationsCollisionsResponse,
   InterventionResponse,
   MarketResponse,
+  InequalityResponse,
   FoundationsGravityResponse,
   FoundationsShmResponse,
+  FoundationsDecayResponse,
+  FoundationsUncertaintyResponse,
+  FoundationsGraphingResponse,
   FoundationsKinematicsResponse,
 } from "@/lib/api/client";
 import type { Cell, Column, Table } from "./csv";
@@ -691,6 +695,126 @@ export function foundationsKinematicsTables(r: FoundationsKinematicsResponse): T
   return tables;
 }
 
+/** IB Foundations P11 (propagation): the results as one row each, and the sample histogram. */
+export function foundationsUncertaintyTables(r: FoundationsUncertaintyResponse): Table[] {
+  const u = r.result;
+  const rows: [string, number | null][] = [
+    ["value", u.value],
+    ["fractional_a", u.fractional_a ?? null],
+    ["fractional_b", u.fractional_b ?? null],
+    ["ib_absolute", u.ib_absolute],
+    ["ib_fractional", u.ib_fractional ?? null],
+    ["exact_min", u.exact_min],
+    ["exact_max", u.exact_max],
+    ["exact_deviation", u.exact_deviation],
+    ["ib_gap", u.ib_gap],
+    ["sigma_a", u.sigma_a],
+    ["sigma_b", u.sigma_b],
+    ["quadrature_sd", u.quadrature_sd],
+    ["exact_mean", u.exact_mean],
+    ["exact_sd", u.exact_sd],
+    ["mc_mean", u.mc_mean],
+    ["mc_sd", u.mc_sd],
+    ["mc_min", u.mc_min],
+    ["mc_max", u.mc_max],
+  ];
+  const none: Units = {};
+  return [
+    {
+      name: "results",
+      label: "IB rule and exact worst case (formulas); quadrature and exact moments; sample",
+      columns: [
+        col(
+          "quantity",
+          rows.map(([k]) => k),
+          none,
+          "",
+        ),
+        col(
+          "value",
+          rows.map(([, v]) => v),
+          none,
+          "",
+        ),
+      ],
+    },
+    {
+      name: "histogram",
+      label: "Monte Carlo sample histogram (random, seeded)",
+      columns: [
+        col("bin_low", u.histogram.edges.slice(0, -1), none, ""),
+        col("bin_high", u.histogram.edges.slice(1), none, ""),
+        col("count", u.histogram.counts, none, ""),
+      ],
+    },
+  ];
+}
+
+/** IB Foundations P11 (graphing): the points and the lines. */
+export function foundationsGraphingTables(r: FoundationsGraphingResponse): Table[] {
+  const g = r.result;
+  const p = r.parameters.points ?? [];
+  const none: Units = {};
+  const lines: [string, { gradient: number; intercept: number } | null | undefined][] = [
+    ["least_squares", g.least_squares],
+    ["max_gradient", g.max_line],
+    ["min_gradient", g.min_line],
+    ["fallback_max", g.fallback_max],
+    ["fallback_min", g.fallback_min],
+  ];
+  const shown = lines.filter(([, l]) => l != null);
+  return [
+    {
+      name: "points",
+      label: "data points with y uncertainty",
+      columns: [
+        col(
+          "x",
+          p.map((q) => q.x),
+          none,
+          "",
+        ),
+        col(
+          "y",
+          p.map((q) => q.y),
+          none,
+          "",
+        ),
+        col(
+          "delta_y",
+          p.map((q) => q.delta_y),
+          none,
+          "",
+        ),
+      ],
+    },
+    {
+      name: "lines",
+      label: "straight lines y = mx + c (max/min exact through every bar, or the by-eye fallback)",
+      columns: [
+        col(
+          "line",
+          shown.map(([k]) => k),
+          none,
+          "",
+        ),
+        col(
+          "gradient",
+          shown.map(([, l]) => l!.gradient),
+          none,
+          "",
+        ),
+        col(
+          "intercept",
+          shown.map(([, l]) => l!.intercept),
+          none,
+          "",
+        ),
+      ],
+    },
+  ];
+}
+
 /** IB Foundations P5: x, v, a and the energies over two periods, and the engine's x. */
 export function foundationsShmTables(r: FoundationsShmResponse): Table[] {
   const u = r.units;
@@ -707,6 +831,35 @@ export function foundationsShmTables(r: FoundationsShmResponse): Table[] {
         col("kinetic_energy", c.ek, u, "energy"),
         col("potential_energy", c.ep, u, "energy"),
         col("x_engine", c.x_engine, u, "displacement"),
+      ],
+    },
+  ];
+}
+
+/** IB Foundations P10: the counts (display grid), the runs drawn, and the step activity. */
+export function foundationsDecayTables(r: FoundationsDecayResponse): Table[] {
+  const u = r.units;
+  const c = r.curves;
+  return [
+    {
+      name: "counts",
+      label: "expected N (formula), pointwise 95 % band (exact binomial), mean and runs (random)",
+      columns: [
+        col("t", c.t, u, "time"),
+        col("expected", c.expected, u, "count"),
+        col("band_low", c.band_low, u, "count"),
+        col("band_high", c.band_high, u, "count"),
+        col("mean", c.mean, u, "count"),
+        ...c.runs.map((run, i) => col(`run_${i + 1}`, run, u, "count")),
+      ],
+    },
+    {
+      name: "activity",
+      label: "mean activity over each step: run 1 (random) and its expectation (formula)",
+      columns: [
+        col("t_mid_step", c.activity_t, u, "time"),
+        col("activity_run_1", c.activity_first_run, u, "activity"),
+        col("activity_expected", c.activity_expected, u, "activity"),
       ],
     },
   ];
@@ -970,6 +1123,83 @@ export function marketTables(r: MarketResponse): Table[] {
         col("demand_after", g.demand_after, u, "quantity"),
         col("supply_after", g.supply_after, u, "quantity"),
         col("revenue_after", g.revenue_after, u, "revenue"),
+      ],
+    },
+  ];
+}
+
+/** Track A, E8: each group before and after the policy, and the Lorenz points (closed forms). */
+export function inequalityTables(r: InequalityResponse): Table[] {
+  const { groups: g, lorenz: l, units: u } = r;
+  return [
+    {
+      name: "groups",
+      label: "groups, poorest first (a rate with no income is left empty: undefined)",
+      columns: [
+        { name: "rank", values: g.map((x) => x.rank) },
+        col(
+          "income_before",
+          g.map((x) => x.income_before),
+          u,
+          "income",
+        ),
+        col(
+          "income_after",
+          g.map((x) => x.income_after),
+          u,
+          "income",
+        ),
+        col(
+          "share_before",
+          g.map((x) => x.share_before),
+          u,
+          "share",
+        ),
+        col(
+          "share_after",
+          g.map((x) => x.share_after),
+          u,
+          "share",
+        ),
+        col(
+          "tax_paid",
+          g.map((x) => x.tax_paid),
+          u,
+          "income",
+        ),
+        col(
+          "transfer_received",
+          g.map((x) => x.transfer_received),
+          u,
+          "income",
+        ),
+        col(
+          "average_tax_rate",
+          g.map((x) => x.average_tax_rate ?? null),
+          u,
+          "rate",
+        ),
+        col(
+          "net_rate",
+          g.map((x) => x.net_rate ?? null),
+          u,
+          "rate",
+        ),
+        col(
+          "marginal_tax_rate",
+          g.map((x) => x.marginal_tax_rate),
+          u,
+          "rate",
+        ),
+      ],
+    },
+    {
+      name: "lorenz",
+      label: "Lorenz curve points before and after taxes and transfers",
+      columns: [
+        col("population", l.population, u, "population"),
+        col("income_before", l.income_before, u, "share"),
+        col("income_after", l.income_after, u, "share"),
       ],
     },
   ];
@@ -1649,9 +1879,13 @@ export type ExportableResponse =
   | OrbitIntegratorResponse
   | FoundationsCollisionsResponse
   | MarketResponse
+  | InequalityResponse
   | InterventionResponse
   | FoundationsGravityResponse
   | FoundationsShmResponse
+  | FoundationsDecayResponse
+  | FoundationsUncertaintyResponse
+  | FoundationsGraphingResponse
   | FoundationsKinematicsResponse
   | SolowResponse
   | MultiplierResponse
@@ -1709,6 +1943,12 @@ export function exportTables(response: ExportableResponse): Table[] {
       return foundationsGravityTables(response as FoundationsGravityResponse);
     case "physics.foundations.shm":
       return foundationsShmTables(response as FoundationsShmResponse);
+    case "physics.foundations.decay":
+      return foundationsDecayTables(response as FoundationsDecayResponse);
+    case "physics.foundations.uncertainty":
+      return foundationsUncertaintyTables(response as FoundationsUncertaintyResponse);
+    case "physics.foundations.graphing":
+      return foundationsGraphingTables(response as FoundationsGraphingResponse);
     case "physics.foundations.kinematics":
       return foundationsKinematicsTables(response as FoundationsKinematicsResponse);
     case "economy.solow":
@@ -1729,6 +1969,8 @@ export function exportTables(response: ExportableResponse): Table[] {
       return sensitivityTables(response as SensitivityResponse);
     case "economy.foundations.market":
       return marketTables(response as MarketResponse);
+    case "economy.foundations.inequality":
+      return inequalityTables(response as InequalityResponse);
     case "economy.foundations.intervention":
       return interventionTables(response as InterventionResponse);
     case "quant.dataset_profile":

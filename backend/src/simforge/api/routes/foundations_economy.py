@@ -1,5 +1,6 @@
-"""IB Foundations (Track A) Economics modules over HTTP: A1, the market lab (E1 + E2), and A3,
-taxes, subsidies and price controls (E3)."""
+"""IB Foundations (Track A) Economics modules over HTTP: A1, the market lab (E1 + E2), A3,
+taxes, subsidies and price controls (E3), and E8, the inequality lab (Lorenz curve and Gini
+coefficient)."""
 
 from __future__ import annotations
 
@@ -12,6 +13,18 @@ from simforge.api.runs import ModelEntry, Tolerance, execute
 from simforge.core import formatting as fmt
 from simforge.core.schemas import ModelInfo, RunMetadata
 from simforge.economy.equations import ILLUSTRATIVE_NOTE
+from simforge.foundations.economy.inequality import model as inequality
+from simforge.foundations.economy.inequality.schemas import (
+    PRESET_NOTES as INEQUALITY_NOTES,
+)
+from simforge.foundations.economy.inequality.schemas import (
+    PRESETS as INEQUALITY_PRESETS,
+)
+from simforge.foundations.economy.inequality.schemas import (
+    InequalityInputs,
+    InequalityRequest,
+    InequalityResponse,
+)
 from simforge.foundations.economy.intervention import model as intervention
 from simforge.foundations.economy.intervention.schemas import (
     InterventionInputs,
@@ -186,3 +199,87 @@ async def simulate_intervention(
     request: InterventionRequest, repo: Repository
 ) -> InterventionResponse:
     return await execute(INTERVENTION, request, repo, save=request.save_experiment)
+
+
+_INEQUALITY_FIELDS = set(InequalityInputs.model_fields)
+
+
+def _inequality_response(
+    request: InequalityRequest, r: inequality.InequalityComputation, metadata: RunMetadata
+) -> InequalityResponse:
+    return InequalityResponse(
+        model=inequality.MODEL_INFO,
+        parameters=InequalityInputs.model_validate(request.model_dump(include=_INEQUALITY_FIELDS)),
+        units=inequality.UNITS,
+        assumptions=inequality.ASSUMPTIONS,
+        equations=inequality.EQUATIONS,
+        groups=r.groups,
+        lorenz=r.lorenz,
+        gini_before=r.gini_before,
+        gini_after=r.gini_after,
+        gini_after_closed_form=r.gini_after_closed_form,
+        area_a_before=r.area_a_before,
+        area_b_before=r.area_b_before,
+        max_gini=r.max_gini,
+        tax_revenue=r.tax_revenue,
+        transfer_per_group=r.transfer_per_group,
+        sorted_note=r.sorted_note,
+        rate_note=r.rate_note,
+        shares_change=r.shares_change,
+        policy_note=r.policy_note,
+        summary=r.summary,
+        checks=r.checks,
+        method_note=inequality.METHOD_NOTE,
+        illustrative_note=ILLUSTRATIVE_NOTE,
+        metadata=metadata,
+    )
+
+
+def _inequality_tolerances(inputs: dict[str, Any], summary: dict[str, Any]) -> dict[str, Tolerance]:
+    # Plan D6: only + - * /, abs and sorting on floats in a fixed order, each correctly rounded
+    # by IEEE 754, so every CPU gives the same bits; a null is compared exactly.
+    exact = Tolerance.exact(
+        "Closed forms of + - * / and abs on floats in a fixed order, after sorting: IEEE 754 "
+        "rounds each operation correctly, so a replay on any CPU gives the same bits (plan D6)."
+    )
+    return {"*": exact}
+
+
+def _inequality_headline(s: dict[str, Any]) -> str:
+    return (
+        f"{s['n_groups']} groups, Gini {fmt.sig(s['gini_before'], 3)} → "
+        f"{fmt.sig(s['gini_after'], 3)}"
+    )
+
+
+INEQUALITY = ModelEntry(
+    info=inequality.MODEL_INFO,
+    request_type=InequalityRequest,
+    compute=inequality.run,
+    inputs=lambda req, _: req.model_dump(exclude={"save_experiment"}),
+    summary=lambda r: r.summary.model_dump(),
+    respond=_inequality_response,
+    elapsed_ms=lambda r: r.elapsed_ms,
+    rebuild=lambda inputs, _: InequalityRequest.model_validate(
+        {**inputs, "save_experiment": False}
+    ),
+    tolerances=_inequality_tolerances,
+    headline=_inequality_headline,
+)
+
+
+@router.get("/inequality/info")
+def inequality_info() -> ModelInfo:
+    return inequality.MODEL_INFO
+
+
+@router.get("/inequality/presets")
+def inequality_presets() -> list[dict[str, Any]]:
+    return [
+        {"id": k, "note": INEQUALITY_NOTES[k], "request": v} for k, v in INEQUALITY_PRESETS.items()
+    ]
+
+
+@router.post("/inequality/simulate")
+async def simulate_inequality(request: InequalityRequest, repo: Repository) -> InequalityResponse:
+    return await execute(INEQUALITY, request, repo, save=request.save_experiment)

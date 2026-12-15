@@ -405,6 +405,57 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  "/api/v1/foundations/economy/inequality/info": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Inequality Info */
+    get: operations["inequality_info_api_v1_foundations_economy_inequality_info_get"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/foundations/economy/inequality/presets": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Inequality Presets */
+    get: operations["inequality_presets_api_v1_foundations_economy_inequality_presets_get"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/foundations/economy/inequality/simulate": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** Simulate Inequality */
+    post: operations["simulate_inequality_api_v1_foundations_economy_inequality_simulate_post"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   "/api/v1/foundations/economy/intervention/info": {
     parameters: {
       query?: never;
@@ -518,6 +569,108 @@ export interface paths {
     put?: never;
     /** Simulate Foundations Collisions */
     post: operations["simulate_foundations_collisions_api_v1_foundations_physics_collisions_simulate_post"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/foundations/physics/decay/info": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Foundations Decay Info */
+    get: operations["foundations_decay_info_api_v1_foundations_physics_decay_info_get"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/foundations/physics/decay/presets": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Foundations Decay Presets */
+    get: operations["foundations_decay_presets_api_v1_foundations_physics_decay_presets_get"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/foundations/physics/decay/simulate": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** Simulate Foundations Decay */
+    post: operations["simulate_foundations_decay_api_v1_foundations_physics_decay_simulate_post"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/foundations/physics/graphing/info": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Foundations Graphing Info */
+    get: operations["foundations_graphing_info_api_v1_foundations_physics_graphing_info_get"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/foundations/physics/graphing/presets": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Foundations Graphing Presets */
+    get: operations["foundations_graphing_presets_api_v1_foundations_physics_graphing_presets_get"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/foundations/physics/graphing/simulate": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** Simulate Foundations Graphing */
+    post: operations["simulate_foundations_graphing_api_v1_foundations_physics_graphing_simulate_post"];
     delete?: never;
     options?: never;
     head?: never;
@@ -671,6 +824,57 @@ export interface paths {
     put?: never;
     /** Simulate Foundations Shm */
     post: operations["simulate_foundations_shm_api_v1_foundations_physics_shm_simulate_post"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/foundations/physics/uncertainty/info": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Foundations Uncertainty Info */
+    get: operations["foundations_uncertainty_info_api_v1_foundations_physics_uncertainty_info_get"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/foundations/physics/uncertainty/presets": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Foundations Uncertainty Presets */
+    get: operations["foundations_uncertainty_presets_api_v1_foundations_physics_uncertainty_presets_get"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/foundations/physics/uncertainty/simulate": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** Simulate Foundations Uncertainty */
+    post: operations["simulate_foundations_uncertainty_api_v1_foundations_physics_uncertainty_simulate_post"];
     delete?: never;
     options?: never;
     head?: never;
@@ -2650,6 +2854,154 @@ export interface components {
       /** Unique */
       unique: number;
     };
+    /**
+     * DecayCurves
+     * @description At most 201 display points (plan D9); checks and estimates use the full grid.
+     */
+    DecayCurves: {
+      /**
+       * Activity Expected
+       * @description Its expectation, N₀·2^(−t_k/T½)·(1 − p)/Δt, per time unit.
+       */
+      activity_expected: number[];
+      /**
+       * Activity First Run
+       * @description Mean activity over a step for run 1: decays in the step ÷ Δt.
+       */
+      activity_first_run: number[];
+      /**
+       * Activity T
+       * @description Mid-step times of the display activity points.
+       */
+      activity_t: number[];
+      /**
+       * Band High
+       * @description 97.5 % quantile, pointwise.
+       */
+      band_high: number[];
+      /**
+       * Band Low
+       * @description 2.5 % quantile of Binomial(N₀, 2^(−t/T½)): pointwise, one time at a time.
+       */
+      band_low: number[];
+      /**
+       * Expected
+       * @description N₀·2^(−t/T½), the expected number left.
+       */
+      expected: number[];
+      /**
+       * Mean
+       * @description Mean of N over all R runs.
+       */
+      mean: number[];
+      /**
+       * Runs
+       * @description N(t) of the first min(R, 20) runs.
+       */
+      runs: number[][];
+      /**
+       * T
+       * @description Display times, in time units.
+       */
+      t: number[];
+    };
+    /**
+     * DecayInputs
+     * @description The run's inputs (echoed in the response; the request adds save_experiment).
+     */
+    DecayInputs: {
+      /**
+       * Half Life
+       * @description Half-life T½, in time units (the example unit is seconds).
+       * @default 10
+       */
+      half_life?: number;
+      /**
+       * Half Lives
+       * @description H: how many half-lives to run for.
+       * @default 6
+       */
+      half_lives?: number;
+      /**
+       * N0
+       * @description N₀: nuclei at t = 0.
+       * @default 1000
+       */
+      n0?: number;
+      /**
+       * Runs
+       * @description R: independent runs (samples).
+       * @default 20
+       */
+      runs?: number;
+      /**
+       * Seed
+       * @description Seed of SeedSequence(seed).spawn(R), one PCG64 stream per run; the same seed gives the same runs, and run 1 does not change with R.
+       * @default 12345
+       */
+      seed?: number;
+      /**
+       * Steps Per Half Life
+       * @description s: time steps per half-life (Δt = T½/s). It changes how finely the curve is drawn and how activity is averaged, not the law of N at a grid time.
+       * @default 10
+       */
+      steps_per_half_life?: number;
+    };
+    /** DecayOut */
+    DecayOut: {
+      /**
+       * Decay Constant
+       * @description λ = ln 2/T½, per time unit (AHL).
+       */
+      decay_constant: number;
+      /**
+       * Dt
+       * @description Δt = T½/s, in time units.
+       */
+      dt: number;
+      /** Estimates */
+      estimates: components["schemas"]["HalfLifeEstimate"][];
+      /**
+       * Expected At Half Life
+       * @description N₀/2.
+       */
+      expected_at_half_life: number;
+      /**
+       * Expected Final
+       * @description N₀·2^(−H).
+       */
+      expected_final: number;
+      /**
+       * First Run Final
+       * @description Run 1's N at the end.
+       */
+      first_run_final: number;
+      /**
+       * Mean At Half Life
+       * @description Mean of N at t = T½ over the R runs.
+       */
+      mean_at_half_life: number;
+      /**
+       * Mean Final
+       * @description Mean of N at the end over the R runs.
+       */
+      mean_final: number;
+      /**
+       * Runs Drawn
+       * @description min(R, 20).
+       */
+      runs_drawn: number;
+      /**
+       * Step Activity Factor
+       * @description (1 − p)/(λΔt): the step-mean activity over λN at the start of the step.
+       */
+      step_activity_factor: number;
+      /**
+       * Survival Per Step
+       * @description p = 2^(−1/s), the chance to survive a step.
+       */
+      survival_per_step: number;
+    };
     /** DeflatedSharpe */
     DeflatedSharpe: {
       /**
@@ -4135,6 +4487,100 @@ export interface components {
         [key: string]: string;
       };
     };
+    /** FoundationsDecayRequest */
+    FoundationsDecayRequest: {
+      /**
+       * Half Life
+       * @description Half-life T½, in time units (the example unit is seconds).
+       * @default 10
+       */
+      half_life?: number;
+      /**
+       * Half Lives
+       * @description H: how many half-lives to run for.
+       * @default 6
+       */
+      half_lives?: number;
+      /**
+       * N0
+       * @description N₀: nuclei at t = 0.
+       * @default 1000
+       */
+      n0?: number;
+      /**
+       * Runs
+       * @description R: independent runs (samples).
+       * @default 20
+       */
+      runs?: number;
+      /**
+       * Save Experiment
+       * @default true
+       */
+      save_experiment?: boolean;
+      /**
+       * Seed
+       * @description Seed of SeedSequence(seed).spawn(R), one PCG64 stream per run; the same seed gives the same runs, and run 1 does not change with R.
+       * @default 12345
+       */
+      seed?: number;
+      /**
+       * Steps Per Half Life
+       * @description s: time steps per half-life (Δt = T½/s). It changes how finely the curve is drawn and how activity is averaged, not the law of N at a grid time.
+       * @default 10
+       */
+      steps_per_half_life?: number;
+    };
+    /** FoundationsDecayResponse */
+    FoundationsDecayResponse: {
+      /** Assumptions */
+      assumptions: components["schemas"]["Assumption"][];
+      /** Checks */
+      checks: components["schemas"]["ValidationCheck"][];
+      curves: components["schemas"]["DecayCurves"];
+      decay: components["schemas"]["DecayOut"];
+      metadata: components["schemas"]["RunMetadata"];
+      model: components["schemas"]["ModelInfo"];
+      /** Notes */
+      notes: string[];
+      /** @description The inputs, echoed. */
+      parameters: components["schemas"]["DecayInputs"];
+      /** Units */
+      units: {
+        [key: string]: string;
+      };
+    };
+    /** FoundationsGraphingRequest */
+    FoundationsGraphingRequest: {
+      /**
+       * Points
+       * @description The data points, in any order.
+       */
+      points?: components["schemas"]["GraphPoint"][];
+      /**
+       * Save Experiment
+       * @default true
+       */
+      save_experiment?: boolean;
+    };
+    /** FoundationsGraphingResponse */
+    FoundationsGraphingResponse: {
+      /** Assumptions */
+      assumptions: components["schemas"]["Assumption"][];
+      /** Checks */
+      checks: components["schemas"]["ValidationCheck"][];
+      metadata: components["schemas"]["RunMetadata"];
+      model: components["schemas"]["ModelInfo"];
+      /** Notes */
+      notes: string[];
+      /** @description The inputs, echoed. */
+      parameters: components["schemas"]["GraphingInputs"];
+      result: components["schemas"]["GraphingOut"];
+      /** Units */
+      units: {
+        [key: string]: string;
+      };
+    };
     /** FoundationsGravityRequest */
     FoundationsGravityRequest: {
       /**
@@ -4231,6 +4677,88 @@ export interface components {
       /** Setup */
       setup: components["schemas"]["SpringSHM"] | components["schemas"]["PendulumSHM"];
       shm: components["schemas"]["ShmOut"];
+      /** Units */
+      units: {
+        [key: string]: string;
+      };
+    };
+    /** FoundationsUncertaintyRequest */
+    FoundationsUncertaintyRequest: {
+      /**
+       * A
+       * @description Measured value a.
+       * @default 10
+       */
+      a?: number;
+      /**
+       * B
+       * @description Measured value b (not used by power, still checked).
+       * @default 5
+       */
+      b?: number;
+      /**
+       * Delta A
+       * @description Absolute uncertainty Δa (the half-width of the range a ± Δa).
+       * @default 0.1
+       */
+      delta_a?: number;
+      /**
+       * Delta B
+       * @description Absolute uncertainty Δb.
+       * @default 0.2
+       */
+      delta_b?: number;
+      /**
+       * Error Shape
+       * @description uniform: every value in a ± Δa equally likely; normal: Δa is one standard deviation. Used only by the Monte Carlo sample (beyond the IB syllabus).
+       * @default uniform
+       * @enum {string}
+       */
+      error_shape?: "uniform" | "normal";
+      /**
+       * Exponent
+       * @description n for power (aⁿ); not 0. Ignored otherwise.
+       * @default 2
+       */
+      exponent?: number;
+      /**
+       * Operation
+       * @description What to do with a and b.
+       * @default multiply
+       * @enum {string}
+       */
+      operation?: "add" | "subtract" | "multiply" | "divide" | "power";
+      /**
+       * Samples
+       * @description Monte Carlo sample size M (10⁶ is about 16 MB of arrays, on purpose).
+       * @default 100000
+       */
+      samples?: number;
+      /**
+       * Save Experiment
+       * @default true
+       */
+      save_experiment?: boolean;
+      /**
+       * Seed
+       * @description Seed of one PCG64 stream: the same seed gives the same sample.
+       * @default 12345
+       */
+      seed?: number;
+    };
+    /** FoundationsUncertaintyResponse */
+    FoundationsUncertaintyResponse: {
+      /** Assumptions */
+      assumptions: components["schemas"]["Assumption"][];
+      /** Checks */
+      checks: components["schemas"]["ValidationCheck"][];
+      metadata: components["schemas"]["RunMetadata"];
+      model: components["schemas"]["ModelInfo"];
+      /** Notes */
+      notes: string[];
+      /** @description The inputs, echoed. */
+      parameters: components["schemas"]["UncertaintyInputs"];
+      result: components["schemas"]["UncertaintyOut"];
       /** Units */
       units: {
         [key: string]: string;
@@ -4470,6 +4998,132 @@ export interface components {
        */
       mass: number;
     };
+    /** GraphPoint */
+    GraphPoint: {
+      /**
+       * Delta Y
+       * @description Absolute uncertainty Δy: the bar runs y ± Δy.
+       */
+      delta_y: number;
+      /**
+       * X
+       * @description x value.
+       */
+      x: number;
+      /**
+       * Y
+       * @description y value.
+       */
+      y: number;
+    };
+    /**
+     * GraphingInputs
+     * @description The run's inputs (echoed in the response; the request adds save_experiment).
+     */
+    GraphingInputs: {
+      /**
+       * Points
+       * @description The data points, in any order.
+       */
+      points?: components["schemas"]["GraphPoint"][];
+    };
+    /** GraphingOut */
+    GraphingOut: {
+      /** @description When no line fits: the line from the bottom of the first bar to the top of the last (by x), the usual by-eye construction; None otherwise. */
+      fallback_max: components["schemas"]["Line"] | null;
+      /** @description From the top of the first bar to the bottom of the last. */
+      fallback_min: components["schemas"]["Line"] | null;
+      /**
+       * Gradient Se
+       * @description Standard error of the least-squares gradient from the residuals, √(Σr²/((n − 2)·Sxx)) (extension).
+       */
+      gradient_se: number;
+      /**
+       * Gradient Uncertainty
+       * @description (m_max − m_min)/2, from the exact lines or the fallback.
+       */
+      gradient_uncertainty: number;
+      /**
+       * Gradient Uncertainty Largest Gap
+       * @description max(|m_max − m_LS|, |m_LS − m_min|): the other convention students meet.
+       */
+      gradient_uncertainty_largest_gap: number;
+      /**
+       * Intercept Se
+       * @description √(Σr²/(n − 2)·(1/n + x̄²/Sxx)) (extension).
+       */
+      intercept_se: number;
+      /**
+       * Intercept Uncertainty
+       * @description |c(max line) − c(min line)|/2: the IB convention.
+       */
+      intercept_uncertainty: number;
+      /** @description Ordinary least squares (extension: not in the IB guide). */
+      least_squares: components["schemas"]["Line"];
+      /**
+       * Line Fits All
+       * @description Whether any straight line passes through every error bar.
+       */
+      line_fits_all: boolean;
+      /**
+       * Ls Fits All
+       * @description Whether the least-squares line passes through every bar.
+       */
+      ls_fits_all: boolean;
+      /** @description The line through every bar with the largest gradient (None when none fits). */
+      max_line: components["schemas"]["Line"] | null;
+      /** @description The line through every bar with the smallest gradient. */
+      min_line: components["schemas"]["Line"] | null;
+      /** N Points */
+      n_points: number;
+    };
+    /**
+     * GroupRow
+     * @description One group, in ascending order of income.
+     */
+    GroupRow: {
+      /**
+       * Average Tax Rate
+       * @description Tax paid ÷ income = t for every group (proportional); null when income is 0.
+       */
+      average_tax_rate: number | null;
+      /**
+       * Income After
+       * @description Disposable income (1 − t)y + T.
+       */
+      income_after: number;
+      /** Income Before */
+      income_before: number;
+      /**
+       * Marginal Tax Rate
+       * @description t: the tax on one more unit of income.
+       */
+      marginal_tax_rate: number;
+      /**
+       * Net Rate
+       * @description (Tax paid − transfer received) ÷ pre-tax income; null when income is 0.
+       */
+      net_rate: number | null;
+      /**
+       * Rank
+       * @description 1 = the poorest group.
+       */
+      rank: number;
+      /**
+       * Share After
+       * @description Fraction of total income after taxes and transfers.
+       */
+      share_after: number;
+      /**
+       * Share Before
+       * @description Fraction of total income before taxes and transfers.
+       */
+      share_before: number;
+      /** Tax Paid */
+      tax_paid: number;
+      /** Transfer Received */
+      transfer_received: number;
+    };
     /**
      * GrowthFit
      * @description Observed (fitted), not proved: least squares of log₁₀ of each orbit's largest |error| on
@@ -4503,6 +5157,24 @@ export interface components {
       /** Detail */
       detail?: components["schemas"]["ValidationError"][];
     };
+    /** HalfLifeEstimate */
+    HalfLifeEstimate: {
+      /**
+       * Method
+       * @enum {string}
+       */
+      method: "first_run" | "mean" | "log_fit";
+      /**
+       * Note
+       * @description How it is obtained, its error sources, or why it is null.
+       */
+      note: string;
+      /**
+       * Value
+       * @description The estimated half-life, in time units.
+       */
+      value: number | null;
+    };
     /** Health */
     Health: {
       /** Environment */
@@ -4511,6 +5183,19 @@ export interface components {
       };
       /** Status */
       status: string;
+    };
+    /** Histogram */
+    Histogram: {
+      /**
+       * Counts
+       * @description 40 bin counts.
+       */
+      counts: number[];
+      /**
+       * Edges
+       * @description 41 bin edges over the sample's range.
+       */
+      edges: number[];
     };
     /** HistogramBins */
     HistogramBins: {
@@ -4758,6 +5443,148 @@ export interface components {
        * @description %dQd / %dY from Y (the IB formula).
        */
       yed: number;
+    };
+    /**
+     * InequalityInputs
+     * @description Every input that determines the numbers (what is stored and replayed).
+     */
+    InequalityInputs: {
+      /**
+       * Income Shares
+       * @description The income of each equal-sized group (quintiles: 5 groups), poorest first, as percentages or any other scale. Sorted into ascending order if not.
+       */
+      income_shares?: number[];
+      /**
+       * Tax Rate
+       * @description t: the flat (proportional) income tax rate, paid by every group.
+       * @default 0.2
+       */
+      tax_rate?: number;
+      /**
+       * Transfer Share
+       * @description s: the fraction of the tax revenue returned as an equal lump-sum transfer to every group (the rest is spent outside the model).
+       * @default 1
+       */
+      transfer_share?: number;
+    };
+    /** InequalityRequest */
+    InequalityRequest: {
+      /**
+       * Income Shares
+       * @description The income of each equal-sized group (quintiles: 5 groups), poorest first, as percentages or any other scale. Sorted into ascending order if not.
+       */
+      income_shares?: number[];
+      /**
+       * Save Experiment
+       * @default true
+       */
+      save_experiment?: boolean;
+      /**
+       * Tax Rate
+       * @description t: the flat (proportional) income tax rate, paid by every group.
+       * @default 0.2
+       */
+      tax_rate?: number;
+      /**
+       * Transfer Share
+       * @description s: the fraction of the tax revenue returned as an equal lump-sum transfer to every group (the rest is spent outside the model).
+       * @default 1
+       */
+      transfer_share?: number;
+    };
+    /** InequalityResponse */
+    InequalityResponse: {
+      /**
+       * Area A Before
+       * @description Area between the line of perfect equality and the Lorenz curve, before (G/2).
+       */
+      area_a_before: number;
+      /**
+       * Area B Before
+       * @description Area under the Lorenz curve, before.
+       */
+      area_b_before: number;
+      /** Assumptions */
+      assumptions: components["schemas"]["Assumption"][];
+      /** Checks */
+      checks: components["schemas"]["ValidationCheck"][];
+      /** Equations */
+      equations: components["schemas"]["Equation"][];
+      /** Gini After */
+      gini_after: number;
+      /**
+       * Gini After Closed Form
+       * @description G(1 − t)/(1 − t + s t), check C2.
+       */
+      gini_after_closed_form: number;
+      /** Gini Before */
+      gini_before: number;
+      /** Groups */
+      groups: components["schemas"]["GroupRow"][];
+      /** Illustrative Note */
+      illustrative_note: string;
+      lorenz: components["schemas"]["LorenzCurve"];
+      /**
+       * Max Gini
+       * @description 1 − 1/n: the largest Gini n equal groups can show.
+       */
+      max_gini: number;
+      metadata: components["schemas"]["RunMetadata"];
+      /** Method Note */
+      method_note: string;
+      model: components["schemas"]["ModelInfo"];
+      /** @description The inputs, echoed (unsorted as given). */
+      parameters: components["schemas"]["InequalityInputs"];
+      /** Policy Note */
+      policy_note: string;
+      /**
+       * Rate Note
+       * @description Set when a rate is undefined (a zero income).
+       */
+      rate_note: string | null;
+      /**
+       * Shares Change
+       * @description True when the policy changes the income shares: t > 0, s > 0 and the incomes are not all equal. Otherwise the Lorenz curve is the same after.
+       */
+      shares_change: boolean;
+      /**
+       * Sorted Note
+       * @description Set when the groups were reordered.
+       */
+      sorted_note: string | null;
+      summary: components["schemas"]["InequalitySummary"];
+      /** Tax Revenue */
+      tax_revenue: number;
+      /** Transfer Per Group */
+      transfer_per_group: number;
+      /** Units */
+      units: {
+        [key: string]: string;
+      };
+    };
+    /** InequalitySummary */
+    InequalitySummary: {
+      /**
+       * Bottom Net Rate
+       * @description Null when the poorest group has no income.
+       */
+      bottom_net_rate: number | null;
+      /** Bottom Share Before */
+      bottom_share_before: number;
+      /** Gini After */
+      gini_after: number;
+      /** Gini Before */
+      gini_before: number;
+      /** Gini Change */
+      gini_change: number;
+      /** N Groups */
+      n_groups: number;
+      /** Tax Revenue */
+      tax_revenue: number;
+      /** Top Share Before */
+      top_share_before: number;
+      /** Transfer Per Group */
+      transfer_per_group: number;
     };
     /** IntegratorOrbitOut */
     IntegratorOrbitOut: {
@@ -5180,6 +6007,13 @@ export interface components {
       /** Statistic */
       statistic: number | null;
     };
+    /** Line */
+    Line: {
+      /** Gradient */
+      gradient: number;
+      /** Intercept */
+      intercept: number;
+    };
     /**
      * LineMotion
      * @description Motion on a line with constant acceleration: the s-t, v-t and a-t graphs.
@@ -5432,6 +6266,27 @@ export interface components {
       summary: {
         [key: string]: unknown;
       };
+    };
+    /**
+     * LorenzCurve
+     * @description Cumulative points, starting at (0, 0) and ending at (1, 1).
+     */
+    LorenzCurve: {
+      /**
+       * Income After
+       * @description Y'_k, cumulative fraction of income, after.
+       */
+      income_after: number[];
+      /**
+       * Income Before
+       * @description Y_k, cumulative fraction of income, before.
+       */
+      income_before: number[];
+      /**
+       * Population
+       * @description X_k = k/n, cumulative fraction of households.
+       */
+      population: number[];
     };
     /** MaCrossoverGrid */
     MaCrossoverGrid: {
@@ -8820,6 +9675,10 @@ export interface components {
         | components["schemas"]["FoundationsShmResponse"]
         | components["schemas"]["FoundationsKinematicsResponse"]
         | components["schemas"]["GasResponse"]
+        | components["schemas"]["FoundationsDecayResponse"]
+        | components["schemas"]["FoundationsUncertaintyResponse"]
+        | components["schemas"]["FoundationsGraphingResponse"]
+        | components["schemas"]["InequalityResponse"]
         | components["schemas"]["InterventionResponse"];
     };
     /**
@@ -10831,6 +11690,161 @@ export interface components {
       /** Y0 */
       y0: number;
     };
+    /**
+     * UncertaintyInputs
+     * @description The run's inputs (echoed in the response; the request adds save_experiment).
+     */
+    UncertaintyInputs: {
+      /**
+       * A
+       * @description Measured value a.
+       * @default 10
+       */
+      a?: number;
+      /**
+       * B
+       * @description Measured value b (not used by power, still checked).
+       * @default 5
+       */
+      b?: number;
+      /**
+       * Delta A
+       * @description Absolute uncertainty Δa (the half-width of the range a ± Δa).
+       * @default 0.1
+       */
+      delta_a?: number;
+      /**
+       * Delta B
+       * @description Absolute uncertainty Δb.
+       * @default 0.2
+       */
+      delta_b?: number;
+      /**
+       * Error Shape
+       * @description uniform: every value in a ± Δa equally likely; normal: Δa is one standard deviation. Used only by the Monte Carlo sample (beyond the IB syllabus).
+       * @default uniform
+       * @enum {string}
+       */
+      error_shape?: "uniform" | "normal";
+      /**
+       * Exponent
+       * @description n for power (aⁿ); not 0. Ignored otherwise.
+       * @default 2
+       */
+      exponent?: number;
+      /**
+       * Operation
+       * @description What to do with a and b.
+       * @default multiply
+       * @enum {string}
+       */
+      operation?: "add" | "subtract" | "multiply" | "divide" | "power";
+      /**
+       * Samples
+       * @description Monte Carlo sample size M (10⁶ is about 16 MB of arrays, on purpose).
+       * @default 100000
+       */
+      samples?: number;
+      /**
+       * Seed
+       * @description Seed of one PCG64 stream: the same seed gives the same sample.
+       * @default 12345
+       */
+      seed?: number;
+    };
+    /** UncertaintyOut */
+    UncertaintyOut: {
+      /**
+       * Exact Deviation
+       * @description max(f_max − f, f − f_min): the true worst case about the central value.
+       */
+      exact_deviation: number;
+      /**
+       * Exact Max
+       * @description Largest f over the box (a corner).
+       */
+      exact_max: number;
+      /**
+       * Exact Mean
+       * @description Mean of f by Gauss quadrature.
+       */
+      exact_mean: number;
+      /**
+       * Exact Min
+       * @description Smallest f over the box a ± Δa, b ± Δb (a corner).
+       */
+      exact_min: number;
+      /**
+       * Exact Sd
+       * @description Standard deviation of f by Gauss quadrature.
+       */
+      exact_sd: number;
+      /**
+       * Fractional A
+       * @description Δa/|a| (None when a = 0).
+       */
+      fractional_a: number | null;
+      /**
+       * Fractional B
+       * @description Δb/|b| (None for power or when b = 0).
+       */
+      fractional_b: number | null;
+      histogram: components["schemas"]["Histogram"];
+      /**
+       * Ib Absolute
+       * @description Δf by the IB rule.
+       */
+      ib_absolute: number;
+      /**
+       * Ib Fractional
+       * @description Δf/|f| by the IB rule (None when f = 0).
+       */
+      ib_fractional: number | null;
+      /**
+       * Ib Gap
+       * @description exact_deviation − ib_absolute: 0 for sums; the neglected second-order term for products, quotients and powers.
+       */
+      ib_gap: number;
+      /** Mc Max */
+      mc_max: number;
+      /**
+       * Mc Max Deviation
+       * @description The sample's largest distance from the central value f.
+       */
+      mc_max_deviation: number;
+      /**
+       * Mc Mean
+       * @description Mean of the Monte Carlo sample.
+       */
+      mc_mean: number;
+      /** Mc Min */
+      mc_min: number;
+      /**
+       * Mc Sd
+       * @description Standard deviation of the sample (ddof 1).
+       */
+      mc_sd: number;
+      /**
+       * Quadrature Sd
+       * @description First-order spread √((∂f/∂a·σa)² + (∂f/∂b·σb)²): an approximation.
+       */
+      quadrature_sd: number;
+      /**
+       * Sigma A
+       * @description Standard deviation of a: Δa/√3 (uniform) or Δa (normal).
+       */
+      sigma_a: number;
+      /**
+       * Sigma B
+       * @description Standard deviation of b, the same way.
+       */
+      sigma_b: number;
+      /**
+       * Value
+       * @description f at the measured values: the central result.
+       */
+      value: number;
+    };
     /** UploadSource */
     UploadSource: {
       /**
@@ -11942,6 +12956,81 @@ export interface operations {
       };
     };
   };
+  inequality_info_api_v1_foundations_economy_inequality_info_get: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ModelInfo"];
+        };
+      };
+    };
+  };
+  inequality_presets_api_v1_foundations_economy_inequality_presets_get: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": {
+            [key: string]: unknown;
+          }[];
+        };
+      };
+    };
+  };
+  simulate_inequality_api_v1_foundations_economy_inequality_simulate_post: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["InequalityRequest"];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["InequalityResponse"];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
   intervention_info_api_v1_foundations_economy_intervention_info_get: {
     parameters: {
       query?: never;
@@ -12110,6 +13199,156 @@ export interface operations {
         };
         content: {
           "application/json": components["schemas"]["FoundationsCollisionsResponse"];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  foundations_decay_info_api_v1_foundations_physics_decay_info_get: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ModelInfo"];
+        };
+      };
+    };
+  };
+  foundations_decay_presets_api_v1_foundations_physics_decay_presets_get: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": {
+            [key: string]: unknown;
+          }[];
+        };
+      };
+    };
+  };
+  simulate_foundations_decay_api_v1_foundations_physics_decay_simulate_post: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["FoundationsDecayRequest"];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["FoundationsDecayResponse"];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  foundations_graphing_info_api_v1_foundations_physics_graphing_info_get: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ModelInfo"];
+        };
+      };
+    };
+  };
+  foundations_graphing_presets_api_v1_foundations_physics_graphing_presets_get: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": {
+            [key: string]: unknown;
+          }[];
+        };
+      };
+    };
+  };
+  simulate_foundations_graphing_api_v1_foundations_physics_graphing_simulate_post: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["FoundationsGraphingRequest"];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["FoundationsGraphingResponse"];
         };
       };
       /** @description Validation Error */
@@ -12335,6 +13574,81 @@ export interface operations {
         };
         content: {
           "application/json": components["schemas"]["FoundationsShmResponse"];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  foundations_uncertainty_info_api_v1_foundations_physics_uncertainty_info_get: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ModelInfo"];
+        };
+      };
+    };
+  };
+  foundations_uncertainty_presets_api_v1_foundations_physics_uncertainty_presets_get: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": {
+            [key: string]: unknown;
+          }[];
+        };
+      };
+    };
+  };
+  simulate_foundations_uncertainty_api_v1_foundations_physics_uncertainty_simulate_post: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["FoundationsUncertaintyRequest"];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["FoundationsUncertaintyResponse"];
         };
       };
       /** @description Validation Error */

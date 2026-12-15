@@ -2792,6 +2792,233 @@
         "title": "DateSummary",
         "type": "object"
       },
+      "DecayCurves": {
+        "additionalProperties": false,
+        "description": "At most 201 display points (plan D9); checks and estimates use the full grid.",
+        "properties": {
+          "activity_expected": {
+            "description": "Its expectation, N\u2080\u00b72^(\u2212t_k/T\u00bd)\u00b7(1 \u2212 p)/\u0394t, per time unit.",
+            "items": {
+              "type": "number"
+            },
+            "title": "Activity Expected",
+            "type": "array"
+          },
+          "activity_first_run": {
+            "description": "Mean activity over a step for run 1: decays in the step \u00f7 \u0394t.",
+            "items": {
+              "type": "number"
+            },
+            "title": "Activity First Run",
+            "type": "array"
+          },
+          "activity_t": {
+            "description": "Mid-step times of the display activity points.",
+            "items": {
+              "type": "number"
+            },
+            "title": "Activity T",
+            "type": "array"
+          },
+          "band_high": {
+            "description": "97.5 % quantile, pointwise.",
+            "items": {
+              "type": "number"
+            },
+            "title": "Band High",
+            "type": "array"
+          },
+          "band_low": {
+            "description": "2.5 % quantile of Binomial(N\u2080, 2^(\u2212t/T\u00bd)): pointwise, one time at a time.",
+            "items": {
+              "type": "number"
+            },
+            "title": "Band Low",
+            "type": "array"
+          },
+          "expected": {
+            "description": "N\u2080\u00b72^(\u2212t/T\u00bd), the expected number left.",
+            "items": {
+              "type": "number"
+            },
+            "title": "Expected",
+            "type": "array"
+          },
+          "mean": {
+            "description": "Mean of N over all R runs.",
+            "items": {
+              "type": "number"
+            },
+            "title": "Mean",
+            "type": "array"
+          },
+          "runs": {
+            "description": "N(t) of the first min(R, 20) runs.",
+            "items": {
+              "items": {
+                "type": "integer"
+              },
+              "type": "array"
+            },
+            "title": "Runs",
+            "type": "array"
+          },
+          "t": {
+            "description": "Display times, in time units.",
+            "items": {
+              "type": "number"
+            },
+            "title": "T",
+            "type": "array"
+          }
+        },
+        "required": [
+          "t",
+          "expected",
+          "band_low",
+          "band_high",
+          "mean",
+          "runs",
+          "activity_t",
+          "activity_first_run",
+          "activity_expected"
+        ],
+        "title": "DecayCurves",
+        "type": "object"
+      },
+      "DecayInputs": {
+        "additionalProperties": false,
+        "description": "The run's inputs (echoed in the response; the request adds save_experiment).",
+        "properties": {
+          "half_life": {
+            "default": 10.0,
+            "description": "Half-life T\u00bd, in time units (the example unit is seconds).",
+            "maximum": 1000000000000.0,
+            "minimum": 1e-06,
+            "title": "Half Life",
+            "type": "number"
+          },
+          "half_lives": {
+            "default": 6,
+            "description": "H: how many half-lives to run for.",
+            "maximum": 20.0,
+            "minimum": 1.0,
+            "title": "Half Lives",
+            "type": "integer"
+          },
+          "n0": {
+            "default": 1000,
+            "description": "N\u2080: nuclei at t = 0.",
+            "maximum": 1000000.0,
+            "minimum": 1.0,
+            "title": "N0",
+            "type": "integer"
+          },
+          "runs": {
+            "default": 20,
+            "description": "R: independent runs (samples).",
+            "maximum": 200.0,
+            "minimum": 1.0,
+            "title": "Runs",
+            "type": "integer"
+          },
+          "seed": {
+            "default": 12345,
+            "description": "Seed of SeedSequence(seed).spawn(R), one PCG64 stream per run; the same seed gives the same runs, and run 1 does not change with R.",
+            "maximum": 9007199254740991.0,
+            "minimum": 0.0,
+            "title": "Seed",
+            "type": "integer"
+          },
+          "steps_per_half_life": {
+            "default": 10,
+            "description": "s: time steps per half-life (\u0394t = T\u00bd/s). It changes how finely the curve is drawn and how activity is averaged, not the law of N at a grid time.",
+            "maximum": 200.0,
+            "minimum": 1.0,
+            "title": "Steps Per Half Life",
+            "type": "integer"
+          }
+        },
+        "title": "DecayInputs",
+        "type": "object"
+      },
+      "DecayOut": {
+        "additionalProperties": false,
+        "properties": {
+          "decay_constant": {
+            "description": "\u03bb = ln 2/T\u00bd, per time unit (AHL).",
+            "title": "Decay Constant",
+            "type": "number"
+          },
+          "dt": {
+            "description": "\u0394t = T\u00bd/s, in time units.",
+            "title": "Dt",
+            "type": "number"
+          },
+          "estimates": {
+            "items": {
+              "$ref": "#/components/schemas/HalfLifeEstimate"
+            },
+            "title": "Estimates",
+            "type": "array"
+          },
+          "expected_at_half_life": {
+            "description": "N\u2080/2.",
+            "title": "Expected At Half Life",
+            "type": "number"
+          },
+          "expected_final": {
+            "description": "N\u2080\u00b72^(\u2212H).",
+            "title": "Expected Final",
+            "type": "number"
+          },
+          "first_run_final": {
+            "description": "Run 1's N at the end.",
+            "title": "First Run Final",
+            "type": "integer"
+          },
+          "mean_at_half_life": {
+            "description": "Mean of N at t = T\u00bd over the R runs.",
+            "title": "Mean At Half Life",
+            "type": "number"
+          },
+          "mean_final": {
+            "description": "Mean of N at the end over the R runs.",
+            "title": "Mean Final",
+            "type": "number"
+          },
+          "runs_drawn": {
+            "description": "min(R, 20).",
+            "title": "Runs Drawn",
+            "type": "integer"
+          },
+          "step_activity_factor": {
+            "description": "(1 \u2212 p)/(\u03bb\u0394t): the step-mean activity over \u03bbN at the start of the step.",
+            "title": "Step Activity Factor",
+            "type": "number"
+          },
+          "survival_per_step": {
+            "description": "p = 2^(\u22121/s), the chance to survive a step.",
+            "title": "Survival Per Step",
+            "type": "number"
+          }
+        },
+        "required": [
+          "decay_constant",
+          "dt",
+          "survival_per_step",
+          "step_activity_factor",
+          "expected_at_half_life",
+          "mean_at_half_life",
+          "expected_final",
+          "mean_final",
+          "first_run_final",
+          "runs_drawn",
+          "estimates"
+        ],
+        "title": "DecayOut",
+        "type": "object"
+      },
       "DeflatedSharpe": {
         "additionalProperties": false,
         "properties": {
@@ -6271,6 +6498,208 @@
         "title": "FoundationsCollisionsResponse",
         "type": "object"
       },
+      "FoundationsDecayRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "half_life": {
+            "default": 10.0,
+            "description": "Half-life T\u00bd, in time units (the example unit is seconds).",
+            "maximum": 1000000000000.0,
+            "minimum": 1e-06,
+            "title": "Half Life",
+            "type": "number"
+          },
+          "half_lives": {
+            "default": 6,
+            "description": "H: how many half-lives to run for.",
+            "maximum": 20.0,
+            "minimum": 1.0,
+            "title": "Half Lives",
+            "type": "integer"
+          },
+          "n0": {
+            "default": 1000,
+            "description": "N\u2080: nuclei at t = 0.",
+            "maximum": 1000000.0,
+            "minimum": 1.0,
+            "title": "N0",
+            "type": "integer"
+          },
+          "runs": {
+            "default": 20,
+            "description": "R: independent runs (samples).",
+            "maximum": 200.0,
+            "minimum": 1.0,
+            "title": "Runs",
+            "type": "integer"
+          },
+          "save_experiment": {
+            "default": true,
+            "title": "Save Experiment",
+            "type": "boolean"
+          },
+          "seed": {
+            "default": 12345,
+            "description": "Seed of SeedSequence(seed).spawn(R), one PCG64 stream per run; the same seed gives the same runs, and run 1 does not change with R.",
+            "maximum": 9007199254740991.0,
+            "minimum": 0.0,
+            "title": "Seed",
+            "type": "integer"
+          },
+          "steps_per_half_life": {
+            "default": 10,
+            "description": "s: time steps per half-life (\u0394t = T\u00bd/s). It changes how finely the curve is drawn and how activity is averaged, not the law of N at a grid time.",
+            "maximum": 200.0,
+            "minimum": 1.0,
+            "title": "Steps Per Half Life",
+            "type": "integer"
+          }
+        },
+        "title": "FoundationsDecayRequest",
+        "type": "object"
+      },
+      "FoundationsDecayResponse": {
+        "additionalProperties": false,
+        "properties": {
+          "assumptions": {
+            "items": {
+              "$ref": "#/components/schemas/Assumption"
+            },
+            "title": "Assumptions",
+            "type": "array"
+          },
+          "checks": {
+            "items": {
+              "$ref": "#/components/schemas/ValidationCheck"
+            },
+            "title": "Checks",
+            "type": "array"
+          },
+          "curves": {
+            "$ref": "#/components/schemas/DecayCurves"
+          },
+          "decay": {
+            "$ref": "#/components/schemas/DecayOut"
+          },
+          "metadata": {
+            "$ref": "#/components/schemas/RunMetadata"
+          },
+          "model": {
+            "$ref": "#/components/schemas/ModelInfo"
+          },
+          "notes": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Notes",
+            "type": "array"
+          },
+          "parameters": {
+            "$ref": "#/components/schemas/DecayInputs",
+            "description": "The inputs, echoed."
+          },
+          "units": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "title": "Units",
+            "type": "object"
+          }
+        },
+        "required": [
+          "model",
+          "parameters",
+          "units",
+          "assumptions",
+          "decay",
+          "curves",
+          "checks",
+          "notes",
+          "metadata"
+        ],
+        "title": "FoundationsDecayResponse",
+        "type": "object"
+      },
+      "FoundationsGraphingRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "points": {
+            "description": "The data points, in any order.",
+            "items": {
+              "$ref": "#/components/schemas/GraphPoint"
+            },
+            "maxItems": 50,
+            "minItems": 3,
+            "title": "Points",
+            "type": "array"
+          },
+          "save_experiment": {
+            "default": true,
+            "title": "Save Experiment",
+            "type": "boolean"
+          }
+        },
+        "title": "FoundationsGraphingRequest",
+        "type": "object"
+      },
+      "FoundationsGraphingResponse": {
+        "additionalProperties": false,
+        "properties": {
+          "assumptions": {
+            "items": {
+              "$ref": "#/components/schemas/Assumption"
+            },
+            "title": "Assumptions",
+            "type": "array"
+          },
+          "checks": {
+            "items": {
+              "$ref": "#/components/schemas/ValidationCheck"
+            },
+            "title": "Checks",
+            "type": "array"
+          },
+          "metadata": {
+            "$ref": "#/components/schemas/RunMetadata"
+          },
+          "model": {
+            "$ref": "#/components/schemas/ModelInfo"
+          },
+          "notes": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Notes",
+            "type": "array"
+          },
+          "parameters": {
+            "$ref": "#/components/schemas/GraphingInputs",
+            "description": "The inputs, echoed."
+          },
+          "result": {
+            "$ref": "#/components/schemas/GraphingOut"
+          },
+          "units": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "title": "Units",
+            "type": "object"
+          }
+        },
+        "required": [
+          "model",
+          "parameters",
+          "units",
+          "assumptions",
+          "result",
+          "checks",
+          "notes",
+          "metadata"
+        ],
+        "title": "FoundationsGraphingResponse",
+        "type": "object"
+      },
       "FoundationsGravityRequest": {
         "additionalProperties": false,
         "properties": {
@@ -6649,6 +7078,155 @@
           "metadata"
         ],
         "title": "FoundationsShmResponse",
+        "type": "object"
+      },
+      "FoundationsUncertaintyRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "a": {
+            "default": 10.0,
+            "description": "Measured value a.",
+            "maximum": 1000000000000.0,
+            "minimum": -1000000000000.0,
+            "title": "A",
+            "type": "number"
+          },
+          "b": {
+            "default": 5.0,
+            "description": "Measured value b (not used by power, still checked).",
+            "maximum": 1000000000000.0,
+            "minimum": -1000000000000.0,
+            "title": "B",
+            "type": "number"
+          },
+          "delta_a": {
+            "default": 0.1,
+            "description": "Absolute uncertainty \u0394a (the half-width of the range a \u00b1 \u0394a).",
+            "maximum": 1000000000000.0,
+            "minimum": 1e-30,
+            "title": "Delta A",
+            "type": "number"
+          },
+          "delta_b": {
+            "default": 0.2,
+            "description": "Absolute uncertainty \u0394b.",
+            "maximum": 1000000000000.0,
+            "minimum": 1e-30,
+            "title": "Delta B",
+            "type": "number"
+          },
+          "error_shape": {
+            "default": "uniform",
+            "description": "uniform: every value in a \u00b1 \u0394a equally likely; normal: \u0394a is one standard deviation. Used only by the Monte Carlo sample (beyond the IB syllabus).",
+            "enum": [
+              "uniform",
+              "normal"
+            ],
+            "title": "Error Shape",
+            "type": "string"
+          },
+          "exponent": {
+            "default": 2.0,
+            "description": "n for power (a\u207f); not 0. Ignored otherwise.",
+            "maximum": 4.0,
+            "minimum": -4.0,
+            "title": "Exponent",
+            "type": "number"
+          },
+          "operation": {
+            "default": "multiply",
+            "description": "What to do with a and b.",
+            "enum": [
+              "add",
+              "subtract",
+              "multiply",
+              "divide",
+              "power"
+            ],
+            "title": "Operation",
+            "type": "string"
+          },
+          "samples": {
+            "default": 100000,
+            "description": "Monte Carlo sample size M (10\u2076 is about 16 MB of arrays, on purpose).",
+            "maximum": 1000000.0,
+            "minimum": 10000.0,
+            "title": "Samples",
+            "type": "integer"
+          },
+          "save_experiment": {
+            "default": true,
+            "title": "Save Experiment",
+            "type": "boolean"
+          },
+          "seed": {
+            "default": 12345,
+            "description": "Seed of one PCG64 stream: the same seed gives the same sample.",
+            "maximum": 9007199254740991.0,
+            "minimum": 0.0,
+            "title": "Seed",
+            "type": "integer"
+          }
+        },
+        "title": "FoundationsUncertaintyRequest",
+        "type": "object"
+      },
+      "FoundationsUncertaintyResponse": {
+        "additionalProperties": false,
+        "properties": {
+          "assumptions": {
+            "items": {
+              "$ref": "#/components/schemas/Assumption"
+            },
+            "title": "Assumptions",
+            "type": "array"
+          },
+          "checks": {
+            "items": {
+              "$ref": "#/components/schemas/ValidationCheck"
+            },
+            "title": "Checks",
+            "type": "array"
+          },
+          "metadata": {
+            "$ref": "#/components/schemas/RunMetadata"
+          },
+          "model": {
+            "$ref": "#/components/schemas/ModelInfo"
+          },
+          "notes": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Notes",
+            "type": "array"
+          },
+          "parameters": {
+            "$ref": "#/components/schemas/UncertaintyInputs",
+            "description": "The inputs, echoed."
+          },
+          "result": {
+            "$ref": "#/components/schemas/UncertaintyOut"
+          },
+          "units": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "title": "Units",
+            "type": "object"
+          }
+        },
+        "required": [
+          "model",
+          "parameters",
+          "units",
+          "assumptions",
+          "result",
+          "checks",
+          "notes",
+          "metadata"
+        ],
+        "title": "FoundationsUncertaintyResponse",
         "type": "object"
       },
       "Frames": {
@@ -7133,6 +7711,247 @@
         "title": "GasSpecies",
         "type": "object"
       },
+      "GraphPoint": {
+        "additionalProperties": false,
+        "properties": {
+          "delta_y": {
+            "description": "Absolute uncertainty \u0394y: the bar runs y \u00b1 \u0394y.",
+            "exclusiveMinimum": 0.0,
+            "maximum": 1000000000000.0,
+            "title": "Delta Y",
+            "type": "number"
+          },
+          "x": {
+            "description": "x value.",
+            "maximum": 1000000000000.0,
+            "minimum": -1000000000000.0,
+            "title": "X",
+            "type": "number"
+          },
+          "y": {
+            "description": "y value.",
+            "maximum": 1000000000000.0,
+            "minimum": -1000000000000.0,
+            "title": "Y",
+            "type": "number"
+          }
+        },
+        "required": [
+          "x",
+          "y",
+          "delta_y"
+        ],
+        "title": "GraphPoint",
+        "type": "object"
+      },
+      "GraphingInputs": {
+        "additionalProperties": false,
+        "description": "The run's inputs (echoed in the response; the request adds save_experiment).",
+        "properties": {
+          "points": {
+            "description": "The data points, in any order.",
+            "items": {
+              "$ref": "#/components/schemas/GraphPoint"
+            },
+            "maxItems": 50,
+            "minItems": 3,
+            "title": "Points",
+            "type": "array"
+          }
+        },
+        "title": "GraphingInputs",
+        "type": "object"
+      },
+      "GraphingOut": {
+        "additionalProperties": false,
+        "properties": {
+          "fallback_max": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Line"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "When no line fits: the line from the bottom of the first bar to the top of the last (by x), the usual by-eye construction; None otherwise."
+          },
+          "fallback_min": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Line"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "From the top of the first bar to the bottom of the last."
+          },
+          "gradient_se": {
+            "description": "Standard error of the least-squares gradient from the residuals, \u221a(\u03a3r\u00b2/((n \u2212 2)\u00b7Sxx)) (extension).",
+            "title": "Gradient Se",
+            "type": "number"
+          },
+          "gradient_uncertainty": {
+            "description": "(m_max \u2212 m_min)/2, from the exact lines or the fallback.",
+            "title": "Gradient Uncertainty",
+            "type": "number"
+          },
+          "gradient_uncertainty_largest_gap": {
+            "description": "max(|m_max \u2212 m_LS|, |m_LS \u2212 m_min|): the other convention students meet.",
+            "title": "Gradient Uncertainty Largest Gap",
+            "type": "number"
+          },
+          "intercept_se": {
+            "description": "\u221a(\u03a3r\u00b2/(n \u2212 2)\u00b7(1/n + x\u0304\u00b2/Sxx)) (extension).",
+            "title": "Intercept Se",
+            "type": "number"
+          },
+          "intercept_uncertainty": {
+            "description": "|c(max line) \u2212 c(min line)|/2: the IB convention.",
+            "title": "Intercept Uncertainty",
+            "type": "number"
+          },
+          "least_squares": {
+            "$ref": "#/components/schemas/Line",
+            "description": "Ordinary least squares (extension: not in the IB guide)."
+          },
+          "line_fits_all": {
+            "description": "Whether any straight line passes through every error bar.",
+            "title": "Line Fits All",
+            "type": "boolean"
+          },
+          "ls_fits_all": {
+            "description": "Whether the least-squares line passes through every bar.",
+            "title": "Ls Fits All",
+            "type": "boolean"
+          },
+          "max_line": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Line"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The line through every bar with the largest gradient (None when none fits)."
+          },
+          "min_line": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Line"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The line through every bar with the smallest gradient."
+          },
+          "n_points": {
+            "title": "N Points",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "n_points",
+          "least_squares",
+          "gradient_se",
+          "intercept_se",
+          "line_fits_all",
+          "max_line",
+          "min_line",
+          "fallback_max",
+          "fallback_min",
+          "gradient_uncertainty",
+          "gradient_uncertainty_largest_gap",
+          "intercept_uncertainty",
+          "ls_fits_all"
+        ],
+        "title": "GraphingOut",
+        "type": "object"
+      },
+      "GroupRow": {
+        "additionalProperties": false,
+        "description": "One group, in ascending order of income.",
+        "properties": {
+          "average_tax_rate": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Tax paid \u00f7 income = t for every group (proportional); null when income is 0.",
+            "title": "Average Tax Rate"
+          },
+          "income_after": {
+            "description": "Disposable income (1 \u2212 t)y + T.",
+            "title": "Income After",
+            "type": "number"
+          },
+          "income_before": {
+            "title": "Income Before",
+            "type": "number"
+          },
+          "marginal_tax_rate": {
+            "description": "t: the tax on one more unit of income.",
+            "title": "Marginal Tax Rate",
+            "type": "number"
+          },
+          "net_rate": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "(Tax paid \u2212 transfer received) \u00f7 pre-tax income; null when income is 0.",
+            "title": "Net Rate"
+          },
+          "rank": {
+            "description": "1 = the poorest group.",
+            "title": "Rank",
+            "type": "integer"
+          },
+          "share_after": {
+            "description": "Fraction of total income after taxes and transfers.",
+            "title": "Share After",
+            "type": "number"
+          },
+          "share_before": {
+            "description": "Fraction of total income before taxes and transfers.",
+            "title": "Share Before",
+            "type": "number"
+          },
+          "tax_paid": {
+            "title": "Tax Paid",
+            "type": "number"
+          },
+          "transfer_received": {
+            "title": "Transfer Received",
+            "type": "number"
+          }
+        },
+        "required": [
+          "rank",
+          "income_before",
+          "income_after",
+          "share_before",
+          "share_after",
+          "tax_paid",
+          "transfer_received",
+          "average_tax_rate",
+          "net_rate",
+          "marginal_tax_rate"
+        ],
+        "title": "GroupRow",
+        "type": "object"
+      },
       "GrowthFit": {
         "additionalProperties": false,
         "description": "Observed (fitted), not proved: least squares of log\u2081\u2080 of each orbit's largest |error| on\nlog\u2081\u2080 k over the orbits k \u2265 1 where it is finite and non-zero (plan D6, fitted on the largest\nerror in each orbit since the 4.4 review). Null slope: fewer than 3 points.",
@@ -7203,6 +8022,44 @@
         "title": "HTTPValidationError",
         "type": "object"
       },
+      "HalfLifeEstimate": {
+        "additionalProperties": false,
+        "properties": {
+          "method": {
+            "enum": [
+              "first_run",
+              "mean",
+              "log_fit"
+            ],
+            "title": "Method",
+            "type": "string"
+          },
+          "note": {
+            "description": "How it is obtained, its error sources, or why it is null.",
+            "title": "Note",
+            "type": "string"
+          },
+          "value": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The estimated half-life, in time units.",
+            "title": "Value"
+          }
+        },
+        "required": [
+          "method",
+          "value",
+          "note"
+        ],
+        "title": "HalfLifeEstimate",
+        "type": "object"
+      },
       "Health": {
         "additionalProperties": false,
         "properties": {
@@ -7223,6 +8080,33 @@
           "environment"
         ],
         "title": "Health",
+        "type": "object"
+      },
+      "Histogram": {
+        "additionalProperties": false,
+        "properties": {
+          "counts": {
+            "description": "40 bin counts.",
+            "items": {
+              "type": "integer"
+            },
+            "title": "Counts",
+            "type": "array"
+          },
+          "edges": {
+            "description": "41 bin edges over the sample's range.",
+            "items": {
+              "type": "number"
+            },
+            "title": "Edges",
+            "type": "array"
+          }
+        },
+        "required": [
+          "edges",
+          "counts"
+        ],
+        "title": "Histogram",
         "type": "object"
       },
       "HistogramBins": {
@@ -7724,6 +8608,301 @@
           "band"
         ],
         "title": "IncomeElasticity",
+        "type": "object"
+      },
+      "InequalityInputs": {
+        "additionalProperties": false,
+        "description": "Every input that determines the numbers (what is stored and replayed).",
+        "properties": {
+          "income_shares": {
+            "description": "The income of each equal-sized group (quintiles: 5 groups), poorest first, as percentages or any other scale. Sorted into ascending order if not.",
+            "items": {
+              "type": "number"
+            },
+            "maxItems": 20,
+            "minItems": 2,
+            "title": "Income Shares",
+            "type": "array"
+          },
+          "tax_rate": {
+            "default": 0.2,
+            "description": "t: the flat (proportional) income tax rate, paid by every group.",
+            "maximum": 0.95,
+            "minimum": 0.0,
+            "title": "Tax Rate",
+            "type": "number"
+          },
+          "transfer_share": {
+            "default": 1.0,
+            "description": "s: the fraction of the tax revenue returned as an equal lump-sum transfer to every group (the rest is spent outside the model).",
+            "maximum": 1.0,
+            "minimum": 0.0,
+            "title": "Transfer Share",
+            "type": "number"
+          }
+        },
+        "title": "InequalityInputs",
+        "type": "object"
+      },
+      "InequalityRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "income_shares": {
+            "description": "The income of each equal-sized group (quintiles: 5 groups), poorest first, as percentages or any other scale. Sorted into ascending order if not.",
+            "items": {
+              "type": "number"
+            },
+            "maxItems": 20,
+            "minItems": 2,
+            "title": "Income Shares",
+            "type": "array"
+          },
+          "save_experiment": {
+            "default": true,
+            "title": "Save Experiment",
+            "type": "boolean"
+          },
+          "tax_rate": {
+            "default": 0.2,
+            "description": "t: the flat (proportional) income tax rate, paid by every group.",
+            "maximum": 0.95,
+            "minimum": 0.0,
+            "title": "Tax Rate",
+            "type": "number"
+          },
+          "transfer_share": {
+            "default": 1.0,
+            "description": "s: the fraction of the tax revenue returned as an equal lump-sum transfer to every group (the rest is spent outside the model).",
+            "maximum": 1.0,
+            "minimum": 0.0,
+            "title": "Transfer Share",
+            "type": "number"
+          }
+        },
+        "title": "InequalityRequest",
+        "type": "object"
+      },
+      "InequalityResponse": {
+        "additionalProperties": false,
+        "properties": {
+          "area_a_before": {
+            "description": "Area between the line of perfect equality and the Lorenz curve, before (G/2).",
+            "title": "Area A Before",
+            "type": "number"
+          },
+          "area_b_before": {
+            "description": "Area under the Lorenz curve, before.",
+            "title": "Area B Before",
+            "type": "number"
+          },
+          "assumptions": {
+            "items": {
+              "$ref": "#/components/schemas/Assumption"
+            },
+            "title": "Assumptions",
+            "type": "array"
+          },
+          "checks": {
+            "items": {
+              "$ref": "#/components/schemas/ValidationCheck"
+            },
+            "title": "Checks",
+            "type": "array"
+          },
+          "equations": {
+            "items": {
+              "$ref": "#/components/schemas/Equation"
+            },
+            "title": "Equations",
+            "type": "array"
+          },
+          "gini_after": {
+            "title": "Gini After",
+            "type": "number"
+          },
+          "gini_after_closed_form": {
+            "description": "G(1 \u2212 t)/(1 \u2212 t + s t), check C2.",
+            "title": "Gini After Closed Form",
+            "type": "number"
+          },
+          "gini_before": {
+            "title": "Gini Before",
+            "type": "number"
+          },
+          "groups": {
+            "items": {
+              "$ref": "#/components/schemas/GroupRow"
+            },
+            "title": "Groups",
+            "type": "array"
+          },
+          "illustrative_note": {
+            "title": "Illustrative Note",
+            "type": "string"
+          },
+          "lorenz": {
+            "$ref": "#/components/schemas/LorenzCurve"
+          },
+          "max_gini": {
+            "description": "1 \u2212 1/n: the largest Gini n equal groups can show.",
+            "title": "Max Gini",
+            "type": "number"
+          },
+          "metadata": {
+            "$ref": "#/components/schemas/RunMetadata"
+          },
+          "method_note": {
+            "title": "Method Note",
+            "type": "string"
+          },
+          "model": {
+            "$ref": "#/components/schemas/ModelInfo"
+          },
+          "parameters": {
+            "$ref": "#/components/schemas/InequalityInputs",
+            "description": "The inputs, echoed (unsorted as given)."
+          },
+          "policy_note": {
+            "title": "Policy Note",
+            "type": "string"
+          },
+          "rate_note": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Set when a rate is undefined (a zero income).",
+            "title": "Rate Note"
+          },
+          "shares_change": {
+            "description": "True when the policy changes the income shares: t > 0, s > 0 and the incomes are not all equal. Otherwise the Lorenz curve is the same after.",
+            "title": "Shares Change",
+            "type": "boolean"
+          },
+          "sorted_note": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Set when the groups were reordered.",
+            "title": "Sorted Note"
+          },
+          "summary": {
+            "$ref": "#/components/schemas/InequalitySummary"
+          },
+          "tax_revenue": {
+            "title": "Tax Revenue",
+            "type": "number"
+          },
+          "transfer_per_group": {
+            "title": "Transfer Per Group",
+            "type": "number"
+          },
+          "units": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "title": "Units",
+            "type": "object"
+          }
+        },
+        "required": [
+          "model",
+          "parameters",
+          "units",
+          "assumptions",
+          "equations",
+          "groups",
+          "lorenz",
+          "gini_before",
+          "gini_after",
+          "gini_after_closed_form",
+          "area_a_before",
+          "area_b_before",
+          "max_gini",
+          "tax_revenue",
+          "transfer_per_group",
+          "sorted_note",
+          "rate_note",
+          "shares_change",
+          "policy_note",
+          "summary",
+          "checks",
+          "method_note",
+          "illustrative_note",
+          "metadata"
+        ],
+        "title": "InequalityResponse",
+        "type": "object"
+      },
+      "InequalitySummary": {
+        "additionalProperties": false,
+        "properties": {
+          "bottom_net_rate": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Null when the poorest group has no income.",
+            "title": "Bottom Net Rate"
+          },
+          "bottom_share_before": {
+            "title": "Bottom Share Before",
+            "type": "number"
+          },
+          "gini_after": {
+            "title": "Gini After",
+            "type": "number"
+          },
+          "gini_before": {
+            "title": "Gini Before",
+            "type": "number"
+          },
+          "gini_change": {
+            "title": "Gini Change",
+            "type": "number"
+          },
+          "n_groups": {
+            "title": "N Groups",
+            "type": "integer"
+          },
+          "tax_revenue": {
+            "title": "Tax Revenue",
+            "type": "number"
+          },
+          "top_share_before": {
+            "title": "Top Share Before",
+            "type": "number"
+          },
+          "transfer_per_group": {
+            "title": "Transfer Per Group",
+            "type": "number"
+          }
+        },
+        "required": [
+          "n_groups",
+          "gini_before",
+          "gini_after",
+          "gini_change",
+          "bottom_share_before",
+          "top_share_before",
+          "bottom_net_rate",
+          "transfer_per_group",
+          "tax_revenue"
+        ],
+        "title": "InequalitySummary",
         "type": "object"
       },
       "IntegratorOrbitOut": {
@@ -8666,6 +9845,25 @@
         "title": "KpssOut",
         "type": "object"
       },
+      "Line": {
+        "additionalProperties": false,
+        "properties": {
+          "gradient": {
+            "title": "Gradient",
+            "type": "number"
+          },
+          "intercept": {
+            "title": "Intercept",
+            "type": "number"
+          }
+        },
+        "required": [
+          "gradient",
+          "intercept"
+        ],
+        "title": "Line",
+        "type": "object"
+      },
       "LineMotion": {
         "additionalProperties": false,
         "description": "Motion on a line with constant acceleration: the s-t, v-t and a-t graphs.",
@@ -9178,6 +10376,43 @@
           "replay_needs_file"
         ],
         "title": "LoggedRun",
+        "type": "object"
+      },
+      "LorenzCurve": {
+        "additionalProperties": false,
+        "description": "Cumulative points, starting at (0, 0) and ending at (1, 1).",
+        "properties": {
+          "income_after": {
+            "description": "Y'_k, cumulative fraction of income, after.",
+            "items": {
+              "type": "number"
+            },
+            "title": "Income After",
+            "type": "array"
+          },
+          "income_before": {
+            "description": "Y_k, cumulative fraction of income, before.",
+            "items": {
+              "type": "number"
+            },
+            "title": "Income Before",
+            "type": "array"
+          },
+          "population": {
+            "description": "X_k = k/n, cumulative fraction of households.",
+            "items": {
+              "type": "number"
+            },
+            "title": "Population",
+            "type": "array"
+          }
+        },
+        "required": [
+          "population",
+          "income_before",
+          "income_after"
+        ],
+        "title": "LorenzCurve",
         "type": "object"
       },
       "MaCrossoverGrid": {
@@ -16432,6 +17667,18 @@
                 "$ref": "#/components/schemas/GasResponse"
               },
               {
+                "$ref": "#/components/schemas/FoundationsDecayResponse"
+              },
+              {
+                "$ref": "#/components/schemas/FoundationsUncertaintyResponse"
+              },
+              {
+                "$ref": "#/components/schemas/FoundationsGraphingResponse"
+              },
+              {
+                "$ref": "#/components/schemas/InequalityResponse"
+              },
+              {
                 "$ref": "#/components/schemas/InterventionResponse"
               }
             ],
@@ -20982,6 +22229,239 @@
         "title": "TwoBodyResponse",
         "type": "object"
       },
+      "UncertaintyInputs": {
+        "additionalProperties": false,
+        "description": "The run's inputs (echoed in the response; the request adds save_experiment).",
+        "properties": {
+          "a": {
+            "default": 10.0,
+            "description": "Measured value a.",
+            "maximum": 1000000000000.0,
+            "minimum": -1000000000000.0,
+            "title": "A",
+            "type": "number"
+          },
+          "b": {
+            "default": 5.0,
+            "description": "Measured value b (not used by power, still checked).",
+            "maximum": 1000000000000.0,
+            "minimum": -1000000000000.0,
+            "title": "B",
+            "type": "number"
+          },
+          "delta_a": {
+            "default": 0.1,
+            "description": "Absolute uncertainty \u0394a (the half-width of the range a \u00b1 \u0394a).",
+            "maximum": 1000000000000.0,
+            "minimum": 1e-30,
+            "title": "Delta A",
+            "type": "number"
+          },
+          "delta_b": {
+            "default": 0.2,
+            "description": "Absolute uncertainty \u0394b.",
+            "maximum": 1000000000000.0,
+            "minimum": 1e-30,
+            "title": "Delta B",
+            "type": "number"
+          },
+          "error_shape": {
+            "default": "uniform",
+            "description": "uniform: every value in a \u00b1 \u0394a equally likely; normal: \u0394a is one standard deviation. Used only by the Monte Carlo sample (beyond the IB syllabus).",
+            "enum": [
+              "uniform",
+              "normal"
+            ],
+            "title": "Error Shape",
+            "type": "string"
+          },
+          "exponent": {
+            "default": 2.0,
+            "description": "n for power (a\u207f); not 0. Ignored otherwise.",
+            "maximum": 4.0,
+            "minimum": -4.0,
+            "title": "Exponent",
+            "type": "number"
+          },
+          "operation": {
+            "default": "multiply",
+            "description": "What to do with a and b.",
+            "enum": [
+              "add",
+              "subtract",
+              "multiply",
+              "divide",
+              "power"
+            ],
+            "title": "Operation",
+            "type": "string"
+          },
+          "samples": {
+            "default": 100000,
+            "description": "Monte Carlo sample size M (10\u2076 is about 16 MB of arrays, on purpose).",
+            "maximum": 1000000.0,
+            "minimum": 10000.0,
+            "title": "Samples",
+            "type": "integer"
+          },
+          "seed": {
+            "default": 12345,
+            "description": "Seed of one PCG64 stream: the same seed gives the same sample.",
+            "maximum": 9007199254740991.0,
+            "minimum": 0.0,
+            "title": "Seed",
+            "type": "integer"
+          }
+        },
+        "title": "UncertaintyInputs",
+        "type": "object"
+      },
+      "UncertaintyOut": {
+        "additionalProperties": false,
+        "properties": {
+          "exact_deviation": {
+            "description": "max(f_max \u2212 f, f \u2212 f_min): the true worst case about the central value.",
+            "title": "Exact Deviation",
+            "type": "number"
+          },
+          "exact_max": {
+            "description": "Largest f over the box (a corner).",
+            "title": "Exact Max",
+            "type": "number"
+          },
+          "exact_mean": {
+            "description": "Mean of f by Gauss quadrature.",
+            "title": "Exact Mean",
+            "type": "number"
+          },
+          "exact_min": {
+            "description": "Smallest f over the box a \u00b1 \u0394a, b \u00b1 \u0394b (a corner).",
+            "title": "Exact Min",
+            "type": "number"
+          },
+          "exact_sd": {
+            "description": "Standard deviation of f by Gauss quadrature.",
+            "title": "Exact Sd",
+            "type": "number"
+          },
+          "fractional_a": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "\u0394a/|a| (None when a = 0).",
+            "title": "Fractional A"
+          },
+          "fractional_b": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "\u0394b/|b| (None for power or when b = 0).",
+            "title": "Fractional B"
+          },
+          "histogram": {
+            "$ref": "#/components/schemas/Histogram"
+          },
+          "ib_absolute": {
+            "description": "\u0394f by the IB rule.",
+            "title": "Ib Absolute",
+            "type": "number"
+          },
+          "ib_fractional": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "\u0394f/|f| by the IB rule (None when f = 0).",
+            "title": "Ib Fractional"
+          },
+          "ib_gap": {
+            "description": "exact_deviation \u2212 ib_absolute: 0 for sums; the neglected second-order term for products, quotients and powers.",
+            "title": "Ib Gap",
+            "type": "number"
+          },
+          "mc_max": {
+            "title": "Mc Max",
+            "type": "number"
+          },
+          "mc_max_deviation": {
+            "description": "The sample's largest distance from the central value f.",
+            "title": "Mc Max Deviation",
+            "type": "number"
+          },
+          "mc_mean": {
+            "description": "Mean of the Monte Carlo sample.",
+            "title": "Mc Mean",
+            "type": "number"
+          },
+          "mc_min": {
+            "title": "Mc Min",
+            "type": "number"
+          },
+          "mc_sd": {
+            "description": "Standard deviation of the sample (ddof 1).",
+            "title": "Mc Sd",
+            "type": "number"
+          },
+          "quadrature_sd": {
+            "description": "First-order spread \u221a((\u2202f/\u2202a\u00b7\u03c3a)\u00b2 + (\u2202f/\u2202b\u00b7\u03c3b)\u00b2): an approximation.",
+            "title": "Quadrature Sd",
+            "type": "number"
+          },
+          "sigma_a": {
+            "description": "Standard deviation of a: \u0394a/\u221a3 (uniform) or \u0394a (normal).",
+            "title": "Sigma A",
+            "type": "number"
+          },
+          "sigma_b": {
+            "description": "Standard deviation of b, the same way.",
+            "title": "Sigma B",
+            "type": "number"
+          },
+          "value": {
+            "description": "f at the measured values: the central result.",
+            "title": "Value",
+            "type": "number"
+          }
+        },
+        "required": [
+          "value",
+          "fractional_a",
+          "fractional_b",
+          "ib_absolute",
+          "ib_fractional",
+          "exact_min",
+          "exact_max",
+          "exact_deviation",
+          "ib_gap",
+          "sigma_a",
+          "sigma_b",
+          "quadrature_sd",
+          "exact_mean",
+          "exact_sd",
+          "mc_mean",
+          "mc_sd",
+          "mc_min",
+          "mc_max",
+          "mc_max_deviation",
+          "histogram"
+        ],
+        "title": "UncertaintyOut",
+        "type": "object"
+      },
       "UploadSource": {
         "additionalProperties": false,
         "properties": {
@@ -22926,6 +24406,94 @@
         ]
       }
     },
+    "/api/v1/foundations/economy/inequality/info": {
+      "get": {
+        "operationId": "inequality_info_api_v1_foundations_economy_inequality_info_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ModelInfo"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Inequality Info",
+        "tags": [
+          "foundations"
+        ]
+      }
+    },
+    "/api/v1/foundations/economy/inequality/presets": {
+      "get": {
+        "operationId": "inequality_presets_api_v1_foundations_economy_inequality_presets_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "additionalProperties": true,
+                    "type": "object"
+                  },
+                  "title": "Response Inequality Presets Api V1 Foundations Economy Inequality Presets Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Inequality Presets",
+        "tags": [
+          "foundations"
+        ]
+      }
+    },
+    "/api/v1/foundations/economy/inequality/simulate": {
+      "post": {
+        "operationId": "simulate_inequality_api_v1_foundations_economy_inequality_simulate_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/InequalityRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InequalityResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Simulate Inequality",
+        "tags": [
+          "foundations"
+        ]
+      }
+    },
     "/api/v1/foundations/economy/intervention/info": {
       "get": {
         "operationId": "intervention_info_api_v1_foundations_economy_intervention_info_get",
@@ -23133,6 +24701,182 @@
           }
         },
         "summary": "Simulate Foundations Collisions",
+        "tags": [
+          "foundations"
+        ]
+      }
+    },
+    "/api/v1/foundations/physics/decay/info": {
+      "get": {
+        "operationId": "foundations_decay_info_api_v1_foundations_physics_decay_info_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ModelInfo"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Foundations Decay Info",
+        "tags": [
+          "foundations"
+        ]
+      }
+    },
+    "/api/v1/foundations/physics/decay/presets": {
+      "get": {
+        "operationId": "foundations_decay_presets_api_v1_foundations_physics_decay_presets_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "additionalProperties": true,
+                    "type": "object"
+                  },
+                  "title": "Response Foundations Decay Presets Api V1 Foundations Physics Decay Presets Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Foundations Decay Presets",
+        "tags": [
+          "foundations"
+        ]
+      }
+    },
+    "/api/v1/foundations/physics/decay/simulate": {
+      "post": {
+        "operationId": "simulate_foundations_decay_api_v1_foundations_physics_decay_simulate_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/FoundationsDecayRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FoundationsDecayResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Simulate Foundations Decay",
+        "tags": [
+          "foundations"
+        ]
+      }
+    },
+    "/api/v1/foundations/physics/graphing/info": {
+      "get": {
+        "operationId": "foundations_graphing_info_api_v1_foundations_physics_graphing_info_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ModelInfo"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Foundations Graphing Info",
+        "tags": [
+          "foundations"
+        ]
+      }
+    },
+    "/api/v1/foundations/physics/graphing/presets": {
+      "get": {
+        "operationId": "foundations_graphing_presets_api_v1_foundations_physics_graphing_presets_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "additionalProperties": true,
+                    "type": "object"
+                  },
+                  "title": "Response Foundations Graphing Presets Api V1 Foundations Physics Graphing Presets Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Foundations Graphing Presets",
+        "tags": [
+          "foundations"
+        ]
+      }
+    },
+    "/api/v1/foundations/physics/graphing/simulate": {
+      "post": {
+        "operationId": "simulate_foundations_graphing_api_v1_foundations_physics_graphing_simulate_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/FoundationsGraphingRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FoundationsGraphingResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Simulate Foundations Graphing",
         "tags": [
           "foundations"
         ]
@@ -23397,6 +25141,94 @@
           }
         },
         "summary": "Simulate Foundations Shm",
+        "tags": [
+          "foundations"
+        ]
+      }
+    },
+    "/api/v1/foundations/physics/uncertainty/info": {
+      "get": {
+        "operationId": "foundations_uncertainty_info_api_v1_foundations_physics_uncertainty_info_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ModelInfo"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Foundations Uncertainty Info",
+        "tags": [
+          "foundations"
+        ]
+      }
+    },
+    "/api/v1/foundations/physics/uncertainty/presets": {
+      "get": {
+        "operationId": "foundations_uncertainty_presets_api_v1_foundations_physics_uncertainty_presets_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "additionalProperties": true,
+                    "type": "object"
+                  },
+                  "title": "Response Foundations Uncertainty Presets Api V1 Foundations Physics Uncertainty Presets Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Foundations Uncertainty Presets",
+        "tags": [
+          "foundations"
+        ]
+      }
+    },
+    "/api/v1/foundations/physics/uncertainty/simulate": {
+      "post": {
+        "operationId": "simulate_foundations_uncertainty_api_v1_foundations_physics_uncertainty_simulate_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/FoundationsUncertaintyRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FoundationsUncertaintyResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Simulate Foundations Uncertainty",
         "tags": [
           "foundations"
         ]

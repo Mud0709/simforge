@@ -1032,6 +1032,11 @@ registry, the experiment log, replay and the 1.6 wiring.
 - **P1 kinematics and motion graphs:** one model, `setup` told apart by `kind` (`line`,
   `projectile`); suvat closed forms in a pure core, the projectile cross-checked against the main
   lab's exact solution at b = 0, which with b > 0 also draws the optional drag path.
+- **P11 uncertainties and graphing** (2026-12-15): two models on two pages, because their inputs
+  share nothing (two measurements and an operation; a list of up to 50 points). No main-lab
+  engine fits, so the checks use independent identities (corners of the box, quadrature
+  moments, the feasible-line polygon). The propagation model is seeded (one PCG64 stream);
+  the graph points derive from `FoundationsInput` too, so the subnormal rule covers them.
 - **No subnormal inputs** (2026-12-10): every Foundations physics request model derives from
   `foundations/physics/inputs.py::FoundationsInput`, which refuses a float with
   0 < |x| < 2.2e-308 (422 naming the field; 0 stays valid). The checks' relative scales
@@ -1099,7 +1104,13 @@ registry, the experiment log, replay and the 1.6 wiring.
 | GET | `/api/v1/foundations/physics/gravity/info`, `.../presets` | IB Foundations P9: model metadata and presets |
 | POST | `/api/v1/foundations/physics/gravity/simulate` | IB Foundations P9: a circular orbit (g, v, T, Kepler's third law; HL potential, energies, escape speed; the 4.3 engine run) or the field and potential on the line between two bodies, with per-run checks |
 | GET | `/api/v1/foundations/physics/shm/info`, `.../presets` | IB Foundations P5: model metadata and presets |
+| GET | `/api/v1/foundations/economy/inequality/info`, `.../presets` | IB Foundations E8: model metadata and presets |
+| POST | `/api/v1/foundations/economy/inequality/simulate` | IB Foundations E8: Lorenz curve and grouped Gini before and after a proportional tax with an equal lump-sum transfer, per-group average, net and marginal rates, and per-run checks |
 | POST | `/api/v1/foundations/physics/shm/simulate` | IB Foundations P5: SHM of a spring or a small-angle pendulum over two periods (x, v, a, energies), the 2.3 engine's x, the pendulum's exact period, and per-run checks |
+| GET | `/api/v1/foundations/physics/uncertainty/info`, `.../presets` | IB Foundations P11: model metadata and presets |
+| POST | `/api/v1/foundations/physics/uncertainty/simulate` | IB Foundations P11: two measurements combined by +, −, ×, ÷ or a power: the IB rule, the true worst case, the quadrature spread, a seeded sample and per-run checks |
+| GET | `/api/v1/foundations/physics/graphing/info`, `.../presets` | IB Foundations P11: model metadata and presets |
+| POST | `/api/v1/foundations/physics/graphing/simulate` | IB Foundations P11: points with y error bars: least squares, the exact max/min gradient lines (or a by-eye fallback), Δm, Δc and per-run checks |
 | GET | `/api/v1/foundations/physics/kinematics/info`, `.../presets` | IB Foundations P1: model metadata and presets |
 | POST | `/api/v1/foundations/physics/kinematics/simulate` | IB Foundations P1: motion on a line (s-t, v-t, a-t, area and gradient read-outs) or a projectile without fluid resistance (with an optional linear-drag path), and per-run checks |
 | GET | `/api/v1/quant/datasets/samples` | Bundled synthetic datasets |

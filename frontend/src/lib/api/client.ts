@@ -126,6 +126,13 @@ export interface FoundationsCollisionsPreset {
 }
 export type MarketRequest = Schemas["MarketRequest"];
 export type MarketResponse = Schemas["MarketResponse"];
+export type InequalityRequest = Schemas["InequalityRequest"];
+export type InequalityResponse = Schemas["InequalityResponse"];
+export interface InequalityPreset {
+  id: string;
+  note: string;
+  request: Partial<InequalityRequest>;
+}
 export type InterventionRequest = Schemas["InterventionRequest"];
 export type InterventionResponse = Schemas["InterventionResponse"];
 export type FoundationsGravityRequest = Schemas["FoundationsGravityRequest"];
@@ -143,6 +150,27 @@ export interface FoundationsShmPreset {
   id: string;
   note: string;
   request: Partial<FoundationsShmRequest>;
+}
+export type FoundationsDecayRequest = Schemas["FoundationsDecayRequest"];
+export type FoundationsDecayResponse = Schemas["FoundationsDecayResponse"];
+export interface FoundationsDecayPreset {
+  id: string;
+  note: string;
+  request: Partial<FoundationsDecayRequest>;
+}
+export type FoundationsUncertaintyRequest = Schemas["FoundationsUncertaintyRequest"];
+export type FoundationsUncertaintyResponse = Schemas["FoundationsUncertaintyResponse"];
+export interface FoundationsUncertaintyPreset {
+  id: string;
+  note: string;
+  request: Partial<FoundationsUncertaintyRequest>;
+}
+export type FoundationsGraphingRequest = Schemas["FoundationsGraphingRequest"];
+export type FoundationsGraphingResponse = Schemas["FoundationsGraphingResponse"];
+export interface FoundationsGraphingPreset {
+  id: string;
+  note: string;
+  request: Partial<FoundationsGraphingRequest>;
 }
 export type FoundationsKinematicsRequest = Schemas["FoundationsKinematicsRequest"];
 export type FoundationsKinematicsResponse = Schemas["FoundationsKinematicsResponse"];
@@ -450,11 +478,22 @@ export function simulateMarket(body: MarketRequest): Promise<MarketResponse> {
   });
 }
 
+export function simulateInequality(body: InequalityRequest): Promise<InequalityResponse> {
+  return request("/foundations/economy/inequality/simulate", {
+    method: "POST",
+    body: JSON.stringify(body),
+  });
+}
+
 export function simulateIntervention(body: InterventionRequest): Promise<InterventionResponse> {
   return request("/foundations/economy/intervention/simulate", {
     method: "POST",
     body: JSON.stringify(body),
   });
+}
+
+export function listInequalityPresets(): Promise<InequalityPreset[]> {
+  return request("/foundations/economy/inequality/presets");
 }
 
 export function simulateFoundationsGravity(
@@ -481,6 +520,45 @@ export function simulateFoundationsShm(
 
 export function listFoundationsShmPresets(): Promise<FoundationsShmPreset[]> {
   return request("/foundations/physics/shm/presets");
+}
+
+export function simulateFoundationsDecay(
+  body: FoundationsDecayRequest,
+): Promise<FoundationsDecayResponse> {
+  return request("/foundations/physics/decay/simulate", {
+    method: "POST",
+    body: JSON.stringify(body),
+  });
+}
+
+export function listFoundationsDecayPresets(): Promise<FoundationsDecayPreset[]> {
+  return request("/foundations/physics/decay/presets");
+}
+
+export function simulateFoundationsUncertainty(
+  body: FoundationsUncertaintyRequest,
+): Promise<FoundationsUncertaintyResponse> {
+  return request("/foundations/physics/uncertainty/simulate", {
+    method: "POST",
+    body: JSON.stringify(body),
+  });
+}
+
+export function listFoundationsUncertaintyPresets(): Promise<FoundationsUncertaintyPreset[]> {
+  return request("/foundations/physics/uncertainty/presets");
+}
+
+export function simulateFoundationsGraphing(
+  body: FoundationsGraphingRequest,
+): Promise<FoundationsGraphingResponse> {
+  return request("/foundations/physics/graphing/simulate", {
+    method: "POST",
+    body: JSON.stringify(body),
+  });
+}
+
+export function listFoundationsGraphingPresets(): Promise<FoundationsGraphingPreset[]> {
+  return request("/foundations/physics/graphing/presets");
 }
 
 export function simulateFoundationsKinematics(

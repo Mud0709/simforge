@@ -22,6 +22,22 @@ from simforge.foundations.physics.collisions.schemas import (
     FoundationsCollisionsResponse,
     Frames,
 )
+from simforge.foundations.physics.decay import model as decay
+from simforge.foundations.physics.decay.schemas import PRESET_NOTES as DECAY_NOTES
+from simforge.foundations.physics.decay.schemas import PRESETS as DECAY_PRESETS
+from simforge.foundations.physics.decay.schemas import (
+    DecayInputs,
+    FoundationsDecayRequest,
+    FoundationsDecayResponse,
+)
+from simforge.foundations.physics.graphing import model as graphing
+from simforge.foundations.physics.graphing.schemas import PRESET_NOTES as GRAPHING_NOTES
+from simforge.foundations.physics.graphing.schemas import PRESETS as GRAPHING_PRESETS
+from simforge.foundations.physics.graphing.schemas import (
+    FoundationsGraphingRequest,
+    FoundationsGraphingResponse,
+    GraphingInputs,
+)
 from simforge.foundations.physics.gravity import model as gravity
 from simforge.foundations.physics.gravity.schemas import PRESET_NOTES as GRAVITY_NOTES
 from simforge.foundations.physics.gravity.schemas import PRESETS as GRAVITY_PRESETS
@@ -53,6 +69,14 @@ from simforge.foundations.physics.shm.schemas import (
     FoundationsShmResponse,
     ShmCurves,
     ShmOut,
+)
+from simforge.foundations.physics.uncertainty import model as uncertainty
+from simforge.foundations.physics.uncertainty.schemas import PRESET_NOTES as UNCERTAINTY_NOTES
+from simforge.foundations.physics.uncertainty.schemas import PRESETS as UNCERTAINTY_PRESETS
+from simforge.foundations.physics.uncertainty.schemas import (
+    FoundationsUncertaintyRequest,
+    FoundationsUncertaintyResponse,
+    UncertaintyInputs,
 )
 
 router = APIRouter(prefix="/foundations/physics", tags=["foundations"])
@@ -376,3 +400,220 @@ async def simulate_foundations_kinematics(
     request: FoundationsKinematicsRequest, repo: Repository
 ) -> FoundationsKinematicsResponse:
     return await execute(KINEMATICS, request, repo, save=request.save_experiment)
+
+
+def _decay_response(
+    request: FoundationsDecayRequest, r: decay.DecayComputation, metadata: RunMetadata
+) -> FoundationsDecayResponse:
+    return FoundationsDecayResponse(
+        model=decay.MODEL_INFO,
+        parameters=DecayInputs.model_validate(request.model_dump(exclude={"save_experiment"})),
+        units=decay.UNITS,
+        assumptions=decay.ASSUMPTIONS,
+        decay=r.decay,
+        curves=r.curves,
+        checks=r.checks,
+        notes=r.notes,
+        metadata=metadata,
+    )
+
+
+_DECAY_COUNTS = ("first_run_final",)
+
+
+def _decay_tolerances(inputs: dict[str, Any], summary: dict[str, Any]) -> dict[str, Tolerance]:
+    # The counts are integers from seeded streams: exact on the same NumPy and platform (plan
+    # D7). λ uses log, the means and the fit sums and logs of those integers, which libm may
+    # round differently in the last bit between machines (as decision 33): 1e-12 relative.
+    reason = "Rounding only; libm's log and exp can differ in the last bit."
+    rules = dict.fromkeys(
+        [k for k in summary if k not in _DECAY_COUNTS],
+        Tolerance(relative=1e-12, absolute=0.0, reason=reason),
+    )
+    for k in _DECAY_COUNTS:
+        rules[k] = Tolerance(
+            relative=0.0, absolute=0.0, reason="An integer count from a seeded stream."
+        )
+    return rules
+
+
+def _decay_headline(s: dict[str, Any]) -> str:
+    head = f"λ {fmt.sig(s['decay_constant'])}, mean N at T½ {fmt.sig(s['mean_at_half_life'])}"
+    if s.get("half_life_fit") is not None:
+        head += f", fitted T½ {fmt.sig(s['half_life_fit'])}"
+    return head
+
+
+DECAY = ModelEntry(
+    info=decay.MODEL_INFO,
+    request_type=FoundationsDecayRequest,
+    compute=decay.run,
+    inputs=lambda req, _: req.model_dump(exclude={"save_experiment"}),
+    summary=lambda r: r.summary,
+    respond=_decay_response,
+    elapsed_ms=lambda r: r.elapsed_ms,
+    rebuild=lambda inputs, _: FoundationsDecayRequest.model_validate(
+        {**inputs, "save_experiment": False}
+    ),
+    tolerances=_decay_tolerances,
+    headline=_decay_headline,
+)
+
+
+@router.get("/decay/info")
+def foundations_decay_info() -> ModelInfo:
+    return decay.MODEL_INFO
+
+
+@router.get("/decay/presets")
+def foundations_decay_presets() -> list[dict[str, Any]]:
+    return [{"id": k, "note": DECAY_NOTES[k], "request": v} for k, v in DECAY_PRESETS.items()]
+
+
+@router.post("/decay/simulate")
+async def simulate_foundations_decay(
+    request: FoundationsDecayRequest, repo: Repository
+) -> FoundationsDecayResponse:
+    return await execute(DECAY, request, repo, save=request.save_experiment)
+
+
+def _uncertainty_response(
+    request: FoundationsUncertaintyRequest,
+    r: uncertainty.UncertaintyComputation,
+    metadata: RunMetadata,
+) -> FoundationsUncertaintyResponse:
+    return FoundationsUncertaintyResponse(
+        model=uncertainty.MODEL_INFO,
+        parameters=UncertaintyInputs.model_validate(
+            request.model_dump(exclude={"save_experiment"})
+        ),
+        units=uncertainty.UNITS,
+        assumptions=uncertainty.ASSUMPTIONS,
+        result=r.result,
+        checks=r.checks,
+        notes=r.notes,
+        metadata=metadata,
+    )
+
+
+def _uncertainty_tolerances(
+    inputs: dict[str, Any], summary: dict[str, Any]
+) -> dict[str, Tolerance]:
+    # Plain float arithmetic and a seeded PCG64 sample: identical on the same NumPy and
+    # platform. NumPy's normal sampler and power use libm, which may round differently in the
+    # last bit between machines (as decision 33), and sums of 10⁶ such values carry it.
+    # The absolute term covers a mean near 0 (a ≈ b subtracted): 1e-12 of the run's own scale.
+    reason = "Rounding only; libm and summation order can differ in the last bits."
+    scale = max(abs(summary["value"]), summary["ib_absolute"], summary["mc_sd"])
+    return dict.fromkeys(summary, Tolerance(relative=1e-12, absolute=1e-12 * scale, reason=reason))
+
+
+def _uncertainty_headline(s: dict[str, Any]) -> str:
+    return (
+        f"f {fmt.sig(s['value'])} ± {fmt.sig(s['ib_absolute'])} (IB), "
+        f"sample sd {fmt.sig(s['mc_sd'])}"
+    )
+
+
+UNCERTAINTY = ModelEntry(
+    info=uncertainty.MODEL_INFO,
+    request_type=FoundationsUncertaintyRequest,
+    compute=uncertainty.run,
+    inputs=lambda req, _: req.model_dump(exclude={"save_experiment"}),
+    summary=lambda r: r.summary,
+    respond=_uncertainty_response,
+    elapsed_ms=lambda r: r.elapsed_ms,
+    rebuild=lambda inputs, _: FoundationsUncertaintyRequest.model_validate(
+        {**inputs, "save_experiment": False}
+    ),
+    tolerances=_uncertainty_tolerances,
+    headline=_uncertainty_headline,
+)
+
+
+@router.get("/uncertainty/info")
+def foundations_uncertainty_info() -> ModelInfo:
+    return uncertainty.MODEL_INFO
+
+
+@router.get("/uncertainty/presets")
+def foundations_uncertainty_presets() -> list[dict[str, Any]]:
+    return [
+        {"id": k, "note": UNCERTAINTY_NOTES[k], "request": v}
+        for k, v in UNCERTAINTY_PRESETS.items()
+    ]
+
+
+@router.post("/uncertainty/simulate")
+async def simulate_foundations_uncertainty(
+    request: FoundationsUncertaintyRequest, repo: Repository
+) -> FoundationsUncertaintyResponse:
+    return await execute(UNCERTAINTY, request, repo, save=request.save_experiment)
+
+
+def _graphing_response(
+    request: FoundationsGraphingRequest,
+    r: graphing.GraphingComputation,
+    metadata: RunMetadata,
+) -> FoundationsGraphingResponse:
+    return FoundationsGraphingResponse(
+        model=graphing.MODEL_INFO,
+        parameters=GraphingInputs.model_validate(request.model_dump(exclude={"save_experiment"})),
+        units=graphing.UNITS,
+        assumptions=graphing.ASSUMPTIONS,
+        result=r.result,
+        checks=r.checks,
+        notes=r.notes,
+        metadata=metadata,
+    )
+
+
+def _graphing_tolerances(inputs: dict[str, Any], summary: dict[str, Any]) -> dict[str, Tolerance]:
+    # Deterministic float arithmetic (sums, products, one square root): identical on the same
+    # platform; BLAS dot products may sum in another order elsewhere. The count and the fit
+    # flag are exact.
+    reason = "Rounding only; summation order can differ in the last bits."
+    rules = dict.fromkeys(summary, Tolerance(relative=1e-12, absolute=1e-12, reason=reason))
+    for k in ("n_points", "line_fits_all"):
+        rules[k] = Tolerance(relative=0.0, absolute=0.0, reason="A count or a yes/no.")
+    return rules
+
+
+def _graphing_headline(s: dict[str, Any]) -> str:
+    head = f"gradient {fmt.sig(s['gradient'])} ± {fmt.sig(s['gradient_uncertainty'])}"
+    if not s["line_fits_all"]:
+        head += " (no line fits every bar)"
+    return head
+
+
+GRAPHING = ModelEntry(
+    info=graphing.MODEL_INFO,
+    request_type=FoundationsGraphingRequest,
+    compute=graphing.run,
+    inputs=lambda req, _: req.model_dump(exclude={"save_experiment"}),
+    summary=lambda r: r.summary,
+    respond=_graphing_response,
+    elapsed_ms=lambda r: r.elapsed_ms,
+    rebuild=lambda inputs, _: FoundationsGraphingRequest.model_validate(
+        {**inputs, "save_experiment": False}
+    ),
+    tolerances=_graphing_tolerances,
+    headline=_graphing_headline,
+)
+
+
+@router.get("/graphing/info")
+def foundations_graphing_info() -> ModelInfo:
+    return graphing.MODEL_INFO
+
+
+@router.get("/graphing/presets")
+def foundations_graphing_presets() -> list[dict[str, Any]]:
+    return [{"id": k, "note": GRAPHING_NOTES[k], "request": v} for k, v in GRAPHING_PRESETS.items()]
+
+
+@router.post("/graphing/simulate")
+async def simulate_foundations_graphing(
+    request: FoundationsGraphingRequest, repo: Repository
+) -> FoundationsGraphingResponse:
+    return await execute(GRAPHING, request, repo, save=request.save_experiment)

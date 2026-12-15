@@ -29,11 +29,11 @@ export default function FoundationsPage() {
   return (
     <>
       <header className="page-header">
-        <h1>IB Foundations</h1>
+        <p className="eyebrow">IB Foundations</p>
+        <h1>Simulations for the IB syllabus</h1>
         <p>
-          Short simulations matched to the IB Diploma syllabus, held to the same standards as the
-          main labs: stated assumptions and units, checked inputs, and every result labelled by how
-          it was obtained. Each module marks what the IB guide requires and what goes beyond it.
+          Short simulations for IB Physics, Economics and Maths. Each module marks which parts are
+          in the IB guide and which go further, and labels every number by how it was worked out.
         </p>
       </header>
       <ul className="modules">

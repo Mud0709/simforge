@@ -223,13 +223,19 @@ export function referenceSeries(r: ModelResponse): ChartSeries {
   // the shifts as the baseline, and a reference run's curves would add a third pair of lines.
   // The same for the IB intervention lab (A3): its diagram already shows the free market beside
   // the policy, and every number is compared with a reference run in the table.
+  // No overlay for the IB inequality lab (Track A, E8): its chart already draws the Lorenz curve
+  // before and after the policy, and the Gini values are compared in the table.
   // No overlay for the two-body orbits (4.3): the run is itself the exact solution of the
   // model (Kepler's equation solved at each sample), so there is nothing to compare it with.
   // No overlay for the IB Foundations collisions (Track A2): each run is one exact collision,
   // compared with a reference run in the table, not as curves. The same for IB Foundations
   // gravity (P9) and SHM (P5): the curves are closed forms of the inputs (SHM's engine x is
   // already drawn beside its closed form in the animation). The same for kinematics (P1): the
-  // graphs are the suvat formulas of the inputs.
+  // graphs are the suvat formulas of the inputs. None for radioactive decay (P10) either: its
+  // chart already draws the expected curve, the band and several runs, and another run's random
+  // curves would add noise, not a comparison (the table compares the numbers). None for
+  // uncertainties and graphing (P11): each run is a calculation on the inputs, compared with a
+  // reference run in the table.
   // No overlay for the impulse responses, the schools, the Monte Carlo or the sensitivity study (3.4-3.7: panels beside the
   // Workspace, which has no reference run), the dataset profile (compared in a table) or the resonance sweep (plan D13,
   // decision 17: its panel sits beside the Workspace, which has no reference run).

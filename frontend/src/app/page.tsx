@@ -6,10 +6,10 @@ const MODULES: readonly LabCard[] = [
   {
     name: "Physics Lab",
     href: "/physics/projectile",
-    status: "Projectile models (linear and quadratic drag) and integrator study available",
+    status: "Projectiles with linear or quadratic drag, and an integrator comparison",
     description:
-      "Simulate motion, collisions, energy transfer and orbital mechanics. Adjust parameters, " +
-      "compare numerical results with theoretical predictions, and graph the outcomes.",
+      "Launch a projectile with air resistance and see how far it goes. With linear drag the " +
+      "path has an exact formula, and the simulation is compared with it.",
   },
   {
     name: "Oscillators",
@@ -54,26 +54,26 @@ const MODULES: readonly LabCard[] = [
   {
     name: "IB Foundations",
     href: "/foundations",
-    status: "IB Physics momentum and collisions available",
+    status: "IB Physics, Economics and Maths (statistics) modules",
     description:
-      "Simpler simulations matched to the IB Diploma syllabus, kept apart from the main labs, " +
-      "each marking what the guide requires and what goes beyond it.",
+      "Shorter simulations for IB Physics, Economics and Maths. Each one marks which parts are " +
+      "in the IB guide and which go further.",
   },
   {
     name: "Economy Lab",
     href: "/economy/solow",
-    status: "Solow growth model available",
+    status: "Solow growth, the multiplier, AD-AS and a New Keynesian model",
     description:
-      "Experiment with interest rates, taxes, government spending and supply shocks. Observe " +
-      "their effects on inflation, output and unemployment over time.",
+      "Change saving, government spending, taxes or the central bank's interest-rate rule, and " +
+      "watch output, inflation and unemployment respond over time.",
   },
   {
     name: "Quant Research Lab",
     href: "/quant/datasets",
-    status: "CSV import and dataset profile available",
+    status: "Datasets, regression, correlation, time series, forecasting and backtesting",
     description:
-      "Import datasets, fit statistical models, test hypotheses, examine uncertainty and run " +
-      "reproducible experiments on historical data.",
+      "Load a CSV and explore it, fit a regression, forecast a series, or backtest a simple " +
+      "trading rule and see how easily a lucky rule fools you.",
   },
 ];
 
@@ -81,10 +81,10 @@ export default function Home() {
   return (
     <>
       <section className="hero">
-        <h1>Simulation you can check.</h1>
+        <h1>Physics, economics and data models you can take apart</h1>
         <p>
-          Every SimForge model states its assumptions and units, validates its inputs, and is tested
-          against analytical results wherever they exist.
+          Change an input and run the model. Each page lists its assumptions and units, and where an
+          exact answer exists the result is compared with it.
         </p>
       </section>
       <ul className="modules">

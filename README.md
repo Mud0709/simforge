@@ -134,6 +134,18 @@ and a against time, a = −ω²x as a straight line, v against x and the energy 
 phase angle; each result marked SL, HL or beyond IB. The pendulum shows its small-angle period
 beside the exact one. The main lab's oscillator engine animates the motion and checks it.
 
+**IB Foundations: radioactive decay as a random process** (`/foundations/physics/decay`,
+`POST /api/v1/foundations/physics/decay/simulate`; IB Physics E.3). Many seeded random runs of
+the same sample beside the expected curve N₀·2^(−t/T½) and the exact binomial band, the mean
+activity over each step, and the half-life estimated from the random data three ways (reading
+the graph, the mean of runs, the AHL ln N gradient), with statistical checks labelled as such.
+
+**IB Foundations: uncertainties and graphs with error bars** (`/foundations/physics/uncertainty`
+and `/foundations/physics/graphing`; IB Physics Tool 3). The IB propagation rule step by step
+beside the true worst case and a seeded random sample of the typical spread; and data with error
+bars, with the exact maximum- and minimum-gradient lines through every bar, Δm and Δc, and a labelled
+by-eye fallback when no straight line fits.
+
 **IB Foundations: kinematics and motion graphs** (`/foundations/physics/kinematics`,
 `POST /api/v1/foundations/physics/kinematics/simulate`). Constant acceleration on a line, with the
 s-t, v-t and a-t graphs and read-outs of the area under v-t and the gradient of s-t; or a
@@ -233,6 +245,12 @@ demand and supply: shift either curve, read the equilibrium before and after, se
 the shortage or surplus, and measure consumer and producer surplus, PED (the IB formula, its
 reverse and the midpoint form), total revenue, YED and PES. Every number is a closed form; the
 equations are a modelling choice, labelled as such.
+
+**IB Foundations: Lorenz curve and Gini coefficient** (`/foundations/economy/inequality`, `POST
+/api/v1/foundations/economy/inequality/simulate`; Track A, IB Economics 3.4). Enter the income of
+each quintile or decile and see the Lorenz curve and the grouped Gini (a stated lower bound),
+then add a proportional tax with an equal lump-sum transfer: each group's average, net and
+marginal rates, and the Gini after. Presets are made-up and say so.
 
 **IB Foundations: taxes, subsidies and price controls** (`/foundations/economy/intervention`,
 `POST /api/v1/foundations/economy/intervention/simulate`; Track A, IB Economics 2.7). On the same

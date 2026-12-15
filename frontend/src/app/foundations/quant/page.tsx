@@ -10,8 +10,8 @@ export default function FoundationsQuantPage() {
       <header className="page-header">
         <h1>Quant: statistics for IB Maths</h1>
         <p>
-          Short, IB-aligned modules that use the Quant Research Lab&apos;s standards: every number
-          says how it was obtained, and every run is checked and recorded.
+          Short statistics modules for IB Maths. Each number on the page says how it was worked out,
+          and you can save a run and open it again later.
         </p>
       </header>
       <ul>

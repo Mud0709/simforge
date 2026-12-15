@@ -42,7 +42,7 @@ export default function DatasetProfilePage() {
       </p>
       <p className="next-step">
         <Link href="/quant/forecast" data-testid="to-forecast">
-          Forecast a series against simple baselines, and score the forecasts honestly
+          Forecast a series and compare it with simple baselines
         </Link>
       </p>
       <p className="next-step">

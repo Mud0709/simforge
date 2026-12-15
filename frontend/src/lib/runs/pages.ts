@@ -21,6 +21,7 @@ const PAGES: Record<string, string> = {
   "physics.foundations.collisions": "/foundations/physics/collisions",
   "physics.foundations.gravity": "/foundations/physics/gravity",
   "physics.foundations.shm": "/foundations/physics/shm",
+  "physics.foundations.decay": "/foundations/physics/decay",
   "physics.foundations.kinematics": "/foundations/physics/kinematics",
   "economy.solow": "/economy/solow",
   "economy.multiplier": "/economy/multiplier",
@@ -31,6 +32,7 @@ const PAGES: Record<string, string> = {
   "economy.nk3.monte_carlo": "/economy/nk3",
   "economy.nk3.sensitivity": "/economy/nk3",
   "economy.foundations.market": "/foundations/economy/market",
+  "economy.foundations.inequality": "/foundations/economy/inequality",
   "economy.foundations.intervention": "/foundations/economy/intervention",
   "quant.dataset_profile": "/quant/datasets",
   "quant.data.clean": "/quant/datasets",
@@ -47,6 +49,8 @@ const PAGES: Record<string, string> = {
   "quant.backtest.walk_forward.coverage": "/quant/backtest",
   "quant.backtest.overfit": "/quant/overfitting",
   "quant.foundations.descriptive": "/foundations/quant/descriptive",
+  "physics.foundations.uncertainty": "/foundations/physics/uncertainty",
+  "physics.foundations.graphing": "/foundations/physics/graphing",
 };
 
 /** Link that reopens a run on its page, or null for a model SimForge no longer has. */
