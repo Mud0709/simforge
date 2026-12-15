@@ -26,25 +26,55 @@ export function parseNames(text: string): string[] {
     .filter((s) => s.length > 0);
 }
 
-function ScatterMatrix({ result }: { result: ExploreResponse }) {
-  const { data, layout } = useMemo(() => {
-    const dims = result.columns.map((c, i) => ({
+/**
+ * The scatter matrix as a Plotly figure. With exactly two columns the lower half is a single
+ * panel, and Plotly's splom fails to draw it when the upper half and diagonal are hidden, so
+ * two columns are drawn as one ordinary scatter plot (the same panel, with named axes).
+ */
+export function scatterMatrixFigure(result: ExploreResponse): {
+  data: Data[];
+  layout: Partial<Layout>;
+} {
+  const text = result.scatter.source_rows.map((r) => `row ${r}`);
+  const marker = { size: 3, color: POINTS, opacity: 0.5 };
+  if (result.columns.length === 2) {
+    const [x, y] = result.columns;
+    return {
+      data: [
+        {
+          type: "scatter",
+          mode: "markers",
+          x: result.scatter.values[0] ?? [],
+          y: result.scatter.values[1] ?? [],
+          marker,
+          text,
+          name: `${y!.name} against ${x!.name}`,
+        } as Data,
+      ],
+      layout: {
+        showlegend: false,
+        dragmode: "select",
+        xaxis: { title: { text: x!.name } },
+        yaxis: { title: { text: y!.name } },
+      },
+    };
+  }
+  const trace = {
+    type: "splom",
+    dimensions: result.columns.map((c, i) => ({
       label: c.name,
       values: result.scatter.values[i] ?? [],
-    }));
-    const trace = {
-      type: "splom",
-      dimensions: dims,
-      showupperhalf: false,
-      diagonal: { visible: false },
-      marker: { size: 3, color: POINTS, opacity: 0.5 },
-      text: result.scatter.source_rows.map((r) => `row ${r}`),
-    } as unknown as Data;
-    return {
-      data: [trace],
-      layout: { showlegend: false, dragmode: "select" } as Partial<Layout>,
-    };
-  }, [result]);
+    })),
+    showupperhalf: false,
+    diagonal: { visible: false },
+    marker,
+    text,
+  } as unknown as Data;
+  return { data: [trace], layout: { showlegend: false, dragmode: "select" } };
+}
+
+function ScatterMatrix({ result }: { result: ExploreResponse }) {
+  const { data, layout } = useMemo(() => scatterMatrixFigure(result), [result]);
   const size = Math.max(320, 140 * result.columns.length);
   return (
     <PlotlyChart
@@ -107,34 +137,36 @@ function Results({ result }: { result: ExploreResponse }) {
   return (
     <>
       <h3>Columns</h3>
-      <table className="data-table" data-testid="explore-columns">
-        <thead>
-          <tr>
-            <th scope="col">Column</th>
-            <th scope="col">Valid values</th>
-            <th scope="col">Mean</th>
-            <th scope="col">Standard deviation</th>
-            <th scope="col">Min</th>
-            <th scope="col">Max</th>
-            <th scope="col">Lag-1 autocorrelation</th>
-            <th scope="col">Pairs used</th>
-          </tr>
-        </thead>
-        <tbody>
-          {result.columns.map((c) => (
-            <tr key={c.index}>
-              <th scope="row">{c.name}</th>
-              <td>{integer(c.summary?.count ?? 0)}</td>
-              <td>{num(c.summary?.mean)}</td>
-              <td>{num(c.summary?.std)}</td>
-              <td>{num(c.summary?.min)}</td>
-              <td>{num(c.summary?.max)}</td>
-              <td>{num(c.lag1)}</td>
-              <td>{integer(c.lag1_pairs)}</td>
+      <div className="table-scroll">
+        <table className="data-table" data-testid="explore-columns">
+          <thead>
+            <tr>
+              <th scope="col">Column</th>
+              <th scope="col">Valid values</th>
+              <th scope="col">Mean</th>
+              <th scope="col">Standard deviation</th>
+              <th scope="col">Min</th>
+              <th scope="col">Max</th>
+              <th scope="col">Lag-1 autocorrelation</th>
+              <th scope="col">Pairs used</th>
             </tr>
-          ))}
-        </tbody>
-      </table>
+          </thead>
+          <tbody>
+            {result.columns.map((c) => (
+              <tr key={c.index}>
+                <th scope="row">{c.name}</th>
+                <td>{integer(c.summary?.count ?? 0)}</td>
+                <td>{num(c.summary?.mean)}</td>
+                <td>{num(c.summary?.std)}</td>
+                <td>{num(c.summary?.min)}</td>
+                <td>{num(c.summary?.max)}</td>
+                <td>{num(c.lag1)}</td>
+                <td>{integer(c.lag1_pairs)}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
       <p className="note" data-testid="lag1-order">
         The lag-1 autocorrelation r₁ measures how much each value resembles the next one, in {order}
         . Near +1: neighbours move together (a trend or slow drift); near 0: no relation to the
