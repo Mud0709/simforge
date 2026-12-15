@@ -12,6 +12,7 @@ import {
 import { type NumericFieldSpec, validateField } from "@/lib/fields";
 import { ORBITS_FIELDS, toOrbitsFormValues, toOrbitsRequest } from "@/lib/orbits/fields";
 import { NumberField } from "./NumberField";
+import { OrbitsPlayground } from "./OrbitsPlayground";
 import { OrbitsAssumptions, OrbitsCharts, OrbitsSummary, OrbitsValidation } from "./OrbitsResults";
 import { ReferenceRunPanel } from "./ReferenceRunPanel";
 import { STALE_INPUTS_NOTE, Workspace, runStatus } from "./Workspace";
@@ -125,47 +126,51 @@ export function OrbitsLab() {
   );
 
   return (
-    <Workspace
-      parameters={form}
-      status={runStatus(status, result)}
-      staleNote={result && resultKey !== currentKey ? STALE_INPUTS_NOTE : null}
-      reference={
-        (result || referenceRun.reference) && (
-          <ReferenceRunPanel run={referenceRun} current={result} modelIds={MODELS} />
-        )
-      }
-      visualisation={
-        result && (
-          <>
-            <OrbitsCharts result={result} />
-            <h3>Animation</h3>
-            <OrbitScene
-              key={result.metadata.run_id}
-              t={result.samples.t}
-              x1={result.samples.x1}
-              y1={result.samples.y1}
-              x2={result.samples.x2}
-              y2={result.samples.y2}
-              fewSamples={result.few_samples_per_period}
-            />
-          </>
-        )
-      }
-      results={result && <OrbitsSummary result={result} />}
-      assumptions={result && <OrbitsAssumptions result={result} />}
-      validation={result && <OrbitsValidation result={result} />}
-      placeholders={{
-        visualisation:
-          "Pick a preset or set the masses and the starting state, then run. The paths of both " +
-          "bodies, the separation, the energies, the areal velocity and an animation appear here.",
-        results:
-          "The semi-major axis, eccentricity, period, periapsis and apoapsis, the escape speed " +
-          "and Kepler's third law, each labelled by how it was obtained.",
-        assumptions: "The model's assumptions are listed with every run.",
-        validation:
-          "Each run checks that the energy, the angular momentum and the eccentricity vector " +
-          "stay constant and that Kepler's equation is solved at every sample.",
-      }}
-    />
+    <>
+      <OrbitsPlayground />
+      <h2 className="pg-labhead">The full lab</h2>
+      <Workspace
+        parameters={form}
+        status={runStatus(status, result)}
+        staleNote={result && resultKey !== currentKey ? STALE_INPUTS_NOTE : null}
+        reference={
+          (result || referenceRun.reference) && (
+            <ReferenceRunPanel run={referenceRun} current={result} modelIds={MODELS} />
+          )
+        }
+        visualisation={
+          result && (
+            <>
+              <OrbitsCharts result={result} />
+              <h3>Animation</h3>
+              <OrbitScene
+                key={result.metadata.run_id}
+                t={result.samples.t}
+                x1={result.samples.x1}
+                y1={result.samples.y1}
+                x2={result.samples.x2}
+                y2={result.samples.y2}
+                fewSamples={result.few_samples_per_period}
+              />
+            </>
+          )
+        }
+        results={result && <OrbitsSummary result={result} />}
+        assumptions={result && <OrbitsAssumptions result={result} />}
+        validation={result && <OrbitsValidation result={result} />}
+        placeholders={{
+          visualisation:
+            "Pick a preset or set the masses and the starting state, then run. The paths of both " +
+            "bodies, the separation, the energies, the areal velocity and an animation appear here.",
+          results:
+            "The semi-major axis, eccentricity, period, periapsis and apoapsis, the escape speed " +
+            "and Kepler's third law, each labelled by how it was obtained.",
+          assumptions: "The model's assumptions are listed with every run.",
+          validation:
+            "Each run checks that the energy, the angular momentum and the eccentricity vector " +
+            "stay constant and that Kepler's equation is solved at every sample.",
+        }}
+      />
+    </>
   );
 }

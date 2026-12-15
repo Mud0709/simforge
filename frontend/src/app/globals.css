@@ -1207,3 +1207,7 @@ html:has(.paper-theme) {
   color: var(--bg);
   border-color: var(--fg);
 }
+.pg-knobs-2 {
+  grid-template-columns: repeat(2, 1fr);
+  gap: 1.6rem;
+}
