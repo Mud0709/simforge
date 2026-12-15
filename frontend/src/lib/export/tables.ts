@@ -42,6 +42,7 @@ import type {
   OrbitIntegratorResponse,
   TwoBodyResponse,
   FoundationsCollisionsResponse,
+  InterventionResponse,
   MarketResponse,
   FoundationsGravityResponse,
   FoundationsShmResponse,
@@ -1096,6 +1097,33 @@ export function marketTables(r: MarketResponse): Table[] {
   ];
 }
 
+/** Track A, A3: the curves on the quantity grid, and the before and after states. */
+export function interventionTables(r: InterventionResponse): Table[] {
+  const { diagram: g, units: u } = r;
+  const rows = Object.keys(r.before) as (keyof InterventionResponse["before"])[];
+  return [
+    {
+      name: "curves",
+      label: "demand, supply and shifted supply as prices (exact: straight lines on a grid)",
+      columns: [
+        col("quantity", g.quantity, u, "quantity"),
+        col("demand_price", g.demand_price, u, "price"),
+        col("supply_price", g.supply_price, u, "price"),
+        ...(g.shifted_price ? [col("shifted_price", g.shifted_price, u, "price")] : []),
+      ],
+    },
+    {
+      name: "before_after",
+      label: "free market and with the policy (exact closed forms)",
+      columns: [
+        { name: "variable", values: rows },
+        { name: "free_market", values: rows.map((k) => r.before[k]) },
+        { name: "with_policy", values: rows.map((k) => r.after[k]) },
+      ],
+    },
+  ];
+}
+
 /** Per-column statistics only. Never the file's rows: no preview, examples or top values. */
 export function profileTables(r: Pick<ProfileResponse, "columns">): Table[] {
   const cs = r.columns;
@@ -1743,6 +1771,7 @@ export type ExportableResponse =
   | OrbitIntegratorResponse
   | FoundationsCollisionsResponse
   | MarketResponse
+  | InterventionResponse
   | FoundationsGravityResponse
   | FoundationsShmResponse
   | FoundationsUncertaintyResponse
@@ -1828,6 +1857,8 @@ export function exportTables(response: ExportableResponse): Table[] {
       return sensitivityTables(response as SensitivityResponse);
     case "economy.foundations.market":
       return marketTables(response as MarketResponse);
+    case "economy.foundations.intervention":
+      return interventionTables(response as InterventionResponse);
     case "quant.dataset_profile":
       return profileTables(response as ProfileResponse);
     case "quant.data.clean":

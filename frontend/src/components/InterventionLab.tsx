@@ -1,0 +1,167 @@
+"use client";
+
+import { type FormEvent, useState } from "react";
+
+import { ApiError, type InterventionResponse, simulateIntervention } from "@/lib/api/client";
+import { type NumericFieldSpec, validateField } from "@/lib/fields";
+import {
+  INTERVENTION_AMOUNT_FIELDS,
+  INTERVENTION_CURVE_FIELDS,
+  INTERVENTION_KINDS,
+  type InterventionForm,
+  type InterventionKind,
+  type Side,
+  interventionFields,
+  toInterventionForm,
+  toInterventionRequest,
+} from "@/lib/foundations/interventionFields";
+import {
+  InterventionAssumptions,
+  InterventionCharts,
+  InterventionSummary,
+  InterventionValidation,
+} from "./InterventionResults";
+import { NumberField } from "./NumberField";
+import { ReferenceRunPanel } from "./ReferenceRunPanel";
+import { STALE_INPUTS_NOTE, Workspace, runStatus } from "./Workspace";
+import { useReferenceRun } from "./useReferenceRun";
+import { useReopenedRun } from "./useReopenedRun";
+
+const MODELS = ["economy.foundations.intervention"] as const;
+
+/** IB Foundations A3: taxes, subsidies and price controls (Econ 2.7). */
+export function InterventionLab() {
+  const [form, setForm] = useState<InterventionForm>(() => toInterventionForm({}));
+  const [touched, setTouched] = useState(false);
+  const [status, setStatus] = useState<"idle" | "running">("idle");
+  const [apiError, setApiError] = useState<string | null>(null);
+  const [result, setResult] = useState<InterventionResponse | null>(null);
+  const [resultKey, setResultKey] = useState<string | null>(null);
+  const request = toInterventionRequest(form);
+  const currentKey = JSON.stringify(request);
+  const referenceRun = useReferenceRun();
+
+  const reopened = useReopenedRun(MODELS, (run) => {
+    setForm(toInterventionForm(run.inputs as Parameters<typeof toInterventionForm>[0]));
+  });
+
+  const fields = interventionFields(form.kind);
+  const errors = Object.fromEntries(
+    fields.map((f) => [f.name, validateField(f, form.values[f.name] ?? "")]),
+  );
+  const hasErrors = Object.values(errors).some((e) => e !== null);
+
+  async function onSubmit(e: FormEvent) {
+    e.preventDefault();
+    setTouched(true);
+    if (hasErrors) return;
+    const key = currentKey;
+    setStatus("running");
+    setApiError(null);
+    try {
+      setResult(await simulateIntervention(request));
+      setResultKey(key);
+    } catch (err) {
+      // The server refuses a policy outside its domain (such as a tax that ends trade) and
+      // says what to change.
+      setApiError(err instanceof ApiError ? err.message : "Unexpected error");
+    } finally {
+      setStatus("idle");
+    }
+  }
+
+  const field = (f: NumericFieldSpec) => (
+    <NumberField
+      key={f.name}
+      field={f}
+      value={form.values[f.name] ?? ""}
+      error={touched ? (errors[f.name] ?? null) : null}
+      onChange={(v) => setForm((p) => ({ ...p, values: { ...p.values, [f.name]: v } }))}
+    />
+  );
+
+  const perUnit = form.kind === "tax" || form.kind === "subsidy";
+
+  const formEl = (
+    <form onSubmit={onSubmit} noValidate aria-label="Simulation inputs">
+      {reopened.note && <p className="note">{reopened.note}</p>}
+      {reopened.error && (
+        <p className="api-error" role="alert">
+          {reopened.error}
+        </p>
+      )}
+      <fieldset>
+        <legend>The market: Qd = a − bP and Qs = c + dP</legend>
+        {INTERVENTION_CURVE_FIELDS.map(field)}
+      </fieldset>
+      <fieldset>
+        <legend>The policy</legend>
+        <div className="field">
+          <label htmlFor="intervention-kind">Policy</label>
+          <select
+            id="intervention-kind"
+            value={form.kind}
+            onChange={(e) => setForm((p) => ({ ...p, kind: e.target.value as InterventionKind }))}
+          >
+            {INTERVENTION_KINDS.map((k) => (
+              <option key={k.kind} value={k.kind}>
+                {k.label}
+              </option>
+            ))}
+          </select>
+        </div>
+        {field(INTERVENTION_AMOUNT_FIELDS[form.kind])}
+        {perUnit && (
+          <div className="field">
+            <label htmlFor="intervention-side">Paid to or by</label>
+            <select
+              id="intervention-side"
+              value={form.side}
+              onChange={(e) => setForm((p) => ({ ...p, side: e.target.value as Side }))}
+            >
+              <option value="sellers">Sellers</option>
+              <option value="buyers">Buyers</option>
+            </select>
+          </div>
+        )}
+      </fieldset>
+      <button type="submit" disabled={status === "running"}>
+        {status === "running" ? "Running…" : "Run"}
+      </button>
+      {apiError && (
+        <p className="api-error" role="alert">
+          {apiError}
+        </p>
+      )}
+    </form>
+  );
+
+  return (
+    <Workspace
+      parameters={formEl}
+      status={runStatus(status, result)}
+      staleNote={result && resultKey !== currentKey ? STALE_INPUTS_NOTE : null}
+      reference={
+        (result || referenceRun.reference) && (
+          <ReferenceRunPanel run={referenceRun} current={result} modelIds={MODELS} />
+        )
+      }
+      visualisation={result && <InterventionCharts result={result} />}
+      results={result && <InterventionSummary result={result} />}
+      assumptions={result && <InterventionAssumptions result={result} />}
+      validation={result && <InterventionValidation result={result} />}
+      placeholders={{
+        visualisation:
+          "Choose a policy and run. The demand and supply diagram with the policy, and one " +
+          "sentence on what it did, appear here.",
+        results:
+          "Prices, quantities, consumer and producer surplus, the government's revenue or " +
+          "spending and the deadweight loss, before and after, and who bears a tax.",
+        assumptions: "The model's assumptions are listed with every run.",
+        validation:
+          "Each run checks the deadweight loss two ways, that taxing the other side gives the " +
+          "same outcome, that buyers' share of a tax is d/(b + d), and the shortage or surplus.",
+      }}
+    />
+  );
+}

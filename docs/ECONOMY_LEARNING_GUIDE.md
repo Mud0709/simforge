@@ -2121,6 +2121,84 @@ markets have straight-line curves (`docs/IB_FOUNDATIONS.md`, "Model identities")
 5. Set `h` so that the good is a luxury at the default price. What happens to YED if you raise
    the examined price, and why?
 
+## Part 19 — IB Foundations: taxes, subsidies and price controls
+
+Page `/foundations/economy/intervention`, model `economy.foundations.intervention` (Track A, A3).
+It reuses Part 18's straight-line market and adds one government policy. Every number is a closed
+form; the plan is `docs/plans/TRACK_A_A3_PLAN.md` and the evidence is in
+`SCIENTIFIC_VALIDATION.md`.
+
+### 19.1 A tax drives a wedge **[IB Econ 2.7]**
+A specific tax of t per unit means the price buyers pay (Pc) and the price sellers keep (Pp)
+differ by exactly t. In the diagram the supply curve moves up by t (sellers need t more to offer
+the same quantity). The market settles where the new curve meets demand: that sets Pc, and
+Pp = Pc − t. On the defaults (Qd = 1000 − 50P, Qs = −200 + 100P, P* = 8, Q* = 600) a tax of 3
+gives Pc = 10, Pp = 7 and Q = 500.
+
+The code solves exactly that: move one curve by t and find where the lines cross (Part 18.1).
+
+<!-- src: backend/src/simforge/foundations/economy/intervention/model.py:238-242 -->
+```python
+    if side == "sellers":
+        pc, q = core.equilibrium(a, b, c - d * t, d)
+        return pc, pc - t, q
+    pp, q = core.equilibrium(a - b * t, b, c, d)
+    return pp + t, pp, q
+```
+
+**Checkpoint.** Levy the same tax on buyers instead. Before running it, predict Pc, Pp and Q.
+
+### 19.2 Who really pays: incidence **[IB Econ 2.7, HL]**
+The law says who hands the money over; the market decides who bears it. Buyers' share is
+(Pc − P*)/t, here (10 − 8)/3 = 2/3. For straight lines it is d/(b + d), which equals
+PES/(PES + |PED|) at the free equilibrium: **the more inelastic side bears more**. This is why
+taxing goods with inelastic demand (cigarettes, fuel) raises revenue without cutting sales much,
+and why most of that tax lands on buyers.
+
+### 19.3 Welfare: who gains, who loses, what disappears **[IB Econ 2.7, HL]**
+Count four groups: consumers (CS), producers (PS), the government (revenue +, spending −) and
+nobody. With the tax of 3: CS falls 3600 → 2500, PS 1800 → 1250, the government gains
+3 × 500 = 1500, and the total falls from 5400 to 5250. The missing 150 is the **deadweight
+loss**: the 100 units no longer traded were worth more to buyers than they cost to make. It is
+the triangle ½ × t × (Q* − Qt), and because Q* − Qt itself grows with t, the loss grows with
+**t squared**: doubling a tax exactly quadruples its loss
+(for straight lines, while the tax stays in the page's allowed range).
+
+A subsidy is the mirror image: more is traded than buyers value at its cost
+(overallocation), and the spending exceeds the gains to consumers and producers by the loss.
+
+### 19.4 Maximum and minimum prices **[IB Econ 2.7]**
+A **maximum price** below P* only matters if it binds. At a ceiling of 6, buyers want 700 but
+sellers offer 400: a shortage of 300, and only 400 are traded (the short side, Part 18.2). The
+loss is the triangle between demand and supply from 400 to 600. SimForge assumes the scarce units
+go to the buyers who value them most; any other rationing (queues, luck) loses more.
+
+A **minimum price** above P* creates a surplus. At a floor of 10, sellers offer 800, buyers want
+500, and in this model the government buys the 300 left over for 3000. The loss has two parts:
+the surplus lost on the 100 units buyers no longer consume (150), and the cost of making the 300
+units the government buys, which nobody consumes (2550): 150 + 2550 = 2700. A control on the "wrong" side (a ceiling above P*) does not bind and changes
+nothing; the page says so.
+
+### 19.5 How we know the numbers are right
+The tests rebuild every case from first principles in exact fractions, using a different route
+to welfare (value of what is consumed minus the cost of what is produced) from the code's areas
+of triangles. SciPy integrates the curves as a third route. Each run also checks itself: the loss
+two ways (C1), the same outcome whichever side is taxed (C2), the share d/(b + d) (C3) and the
+shortage or surplus (C4). These are model identities: they show the code follows the model, not
+that real governments get these results (no admin costs, no black markets).
+
+### 19.6 Exercises (no solutions)
+1. **Calculate** the deadweight loss of a tax of 6 on the defaults, then explain why it is four
+   times the loss of a tax of 3. Check on the page.
+2. **Explain** why, on the defaults, consumers bear two thirds of any tax. Change one slope so
+   producers bear most of it.
+3. A government wants £1000 of revenue with the smallest loss. **Compare** taxing a good with
+   steep demand and one with flat demand, using the page.
+4. **Evaluate** a maximum price of 6 from the point of view of a consumer who still gets the good
+   and one who does not.
+5. **Discuss** why the floor's loss is larger than the tax's loss on the same market, though
+   both raise the price buyers pay to 10.
+
 ## Appendix — Symbol table
 
 | Symbol | Meaning | Units | Code name |

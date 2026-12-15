@@ -9,14 +9,12 @@ other branch is warned by the start brief and shown this file from origin/<worki
 # SimForge handoff
 
 ## Next action
-The student-walkthrough bug fixes are merged and `main` is merged into this branch.
-Review the open
-PRs one at a time: A3 taxes,
-subsidies and price controls (`feature/ib-e3-government-intervention`), P10 radioactive decay
-(`feature/ib-p10-radioactive-decay`) and P11 uncertainties and graphing
-(`feature/ib-p11-uncertainty`, draft). Each rewrites this file: whichever merges later gets main
-merged in. GitHub CI is the full check (decision 2026-12-10). Known red: none. The Next.js
-security notice still stops the first `next dev`/`next build` (a retry passes).
+A3 (taxes, subsidies and price controls) and the student-walkthrough bug fixes are merged, and
+`main` is merged into this branch. Review the open PRs one at a time, in order: P10 radioactive
+decay (`feature/ib-p10-radioactive-decay`), then P11 uncertainties and graphing
+(`feature/ib-p11-uncertainty`). Each rewrites this file: whichever merges later gets main merged
+in. GitHub CI is the full check (decision 2026-12-10). Known red: none. The Next.js security
+notice still stops the first `next dev`/`next build` (a retry passes).
 
 ## Open decisions
 - **Phase 7 rollout:** recommended B (tokens and a shared page skeleton, then an IB page on the
@@ -27,7 +25,7 @@ security notice still stops the first `next dev`/`next build` (a retry passes).
   the IB does not specify, so it is labelled beyond the syllabus; rounding to 1-2 s.f. labelled
   a common convention. Later options: x error bars, linearising transforms.
 - **P10 scope:** activity as the mean over a step; a pointwise band; three half-life estimates.
-- **A3 scope:** specific taxes only; a floor's surplus always bought; efficient rationing.
+- **A3 scope (merged):** specific taxes only; a floor's surplus always bought; efficient rationing.
 - **Disc jams:** the resting-contact rule (plan PR #46) is still unbuilt; build only on your go.
 - **Learning log:** a 6.3-6.4 `DRAFT` is still owed; earlier drafts await you.
 - **Older notes:** a NumPy upgrade changes seeded draws (re-pin those golden runs, now including
