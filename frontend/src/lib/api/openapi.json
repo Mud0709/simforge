@@ -5167,6 +5167,28 @@
         "title": "FitRule",
         "type": "object"
       },
+      "FloorLoss": {
+        "additionalProperties": false,
+        "description": "The two parts of a binding floor's deadweight loss.",
+        "properties": {
+          "lost_consumption": {
+            "description": "Surplus lost on the units consumers no longer buy (the area between demand and supply from Qd to Q*).",
+            "title": "Lost Consumption",
+            "type": "number"
+          },
+          "wasted_production": {
+            "description": "The cost of producing the units the government buys, which nobody consumes.",
+            "title": "Wasted Production",
+            "type": "number"
+          }
+        },
+        "required": [
+          "lost_consumption",
+          "wasted_production"
+        ],
+        "title": "FloorLoss",
+        "type": "object"
+      },
       "FoldRow": {
         "additionalProperties": false,
         "properties": {
@@ -7698,6 +7720,46 @@
         "title": "ImpulseSummary",
         "type": "object"
       },
+      "Incidence": {
+        "additionalProperties": false,
+        "description": "Who bears a tax (or gains from a subsidy), per unit.",
+        "properties": {
+          "consumer_share": {
+            "description": "(Pc - P*)/t for a tax, (P* - Pc)/s for a subsidy.",
+            "title": "Consumer Share",
+            "type": "number"
+          },
+          "elasticity_form": {
+            "description": "PES/(PES + |PED|): the consumers' share in elasticity form (an identity of straight lines).",
+            "title": "Elasticity Form",
+            "type": "number"
+          },
+          "ped_point": {
+            "description": "-bP*/Q*: point PED at the free equilibrium.",
+            "title": "Ped Point",
+            "type": "number"
+          },
+          "pes_point": {
+            "description": "dP*/Q*: point PES at the free equilibrium.",
+            "title": "Pes Point",
+            "type": "number"
+          },
+          "producer_share": {
+            "description": "1 minus the consumers' share.",
+            "title": "Producer Share",
+            "type": "number"
+          }
+        },
+        "required": [
+          "consumer_share",
+          "producer_share",
+          "ped_point",
+          "pes_point",
+          "elasticity_form"
+        ],
+        "title": "Incidence",
+        "type": "object"
+      },
       "IncomeElasticity": {
         "additionalProperties": false,
         "description": "YED at the examined price for an income change from Y to Y (1 + s).",
@@ -8471,6 +8533,384 @@
           "upper"
         ],
         "title": "Interval",
+        "type": "object"
+      },
+      "InterventionDiagram": {
+        "additionalProperties": false,
+        "description": "Demand, supply and the shifted curve on one quantity grid, for drawing.",
+        "properties": {
+          "demand_price": {
+            "description": "(a - q)/b: the demand curve as a price.",
+            "items": {
+              "type": "number"
+            },
+            "title": "Demand Price",
+            "type": "array"
+          },
+          "quantity": {
+            "items": {
+              "type": "number"
+            },
+            "title": "Quantity",
+            "type": "array"
+          },
+          "shifted_price": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "number"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Supply plus the tax, or minus the subsidy (the sellers' view); null for a price control.",
+            "title": "Shifted Price"
+          },
+          "supply_price": {
+            "description": "max(0, (q - c)/d): the supply curve as a price (0 for the first c units when c > 0).",
+            "items": {
+              "type": "number"
+            },
+            "title": "Supply Price",
+            "type": "array"
+          }
+        },
+        "required": [
+          "quantity",
+          "demand_price",
+          "supply_price",
+          "shifted_price"
+        ],
+        "title": "InterventionDiagram",
+        "type": "object"
+      },
+      "InterventionInputs": {
+        "additionalProperties": false,
+        "description": "Every input that determines the numbers (what is stored and replayed).",
+        "properties": {
+          "demand_intercept": {
+            "default": 1000.0,
+            "description": "a in Qd = a - bP: the quantity demanded at a price of 0.",
+            "maximum": 1000000.0,
+            "minimum": 0.001,
+            "title": "Demand Intercept",
+            "type": "number"
+          },
+          "demand_slope": {
+            "default": 50.0,
+            "description": "b in Qd = a - bP: how many fewer units are demanded per unit rise in price.",
+            "maximum": 1000.0,
+            "minimum": 0.001,
+            "title": "Demand Slope",
+            "type": "number"
+          },
+          "intervention": {
+            "description": "The government's intervention: a tax, a subsidy, a maximum or a minimum price.",
+            "discriminator": {
+              "mapping": {
+                "price_ceiling": "#/components/schemas/PriceCeiling",
+                "price_floor": "#/components/schemas/PriceFloor",
+                "subsidy": "#/components/schemas/Subsidy",
+                "tax": "#/components/schemas/Tax"
+              },
+              "propertyName": "kind"
+            },
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/Tax"
+              },
+              {
+                "$ref": "#/components/schemas/Subsidy"
+              },
+              {
+                "$ref": "#/components/schemas/PriceCeiling"
+              },
+              {
+                "$ref": "#/components/schemas/PriceFloor"
+              }
+            ],
+            "title": "Intervention"
+          },
+          "supply_intercept": {
+            "default": -200.0,
+            "description": "c in Qs = c + dP: negative means nothing is supplied until the price reaches -c/d.",
+            "maximum": 1000000.0,
+            "minimum": -1000000.0,
+            "title": "Supply Intercept",
+            "type": "number"
+          },
+          "supply_slope": {
+            "default": 100.0,
+            "description": "d in Qs = c + dP: how many more units are supplied per unit rise in price.",
+            "maximum": 1000.0,
+            "minimum": 0.001,
+            "title": "Supply Slope",
+            "type": "number"
+          }
+        },
+        "title": "InterventionInputs",
+        "type": "object"
+      },
+      "InterventionRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "demand_intercept": {
+            "default": 1000.0,
+            "description": "a in Qd = a - bP: the quantity demanded at a price of 0.",
+            "maximum": 1000000.0,
+            "minimum": 0.001,
+            "title": "Demand Intercept",
+            "type": "number"
+          },
+          "demand_slope": {
+            "default": 50.0,
+            "description": "b in Qd = a - bP: how many fewer units are demanded per unit rise in price.",
+            "maximum": 1000.0,
+            "minimum": 0.001,
+            "title": "Demand Slope",
+            "type": "number"
+          },
+          "intervention": {
+            "description": "The government's intervention: a tax, a subsidy, a maximum or a minimum price.",
+            "discriminator": {
+              "mapping": {
+                "price_ceiling": "#/components/schemas/PriceCeiling",
+                "price_floor": "#/components/schemas/PriceFloor",
+                "subsidy": "#/components/schemas/Subsidy",
+                "tax": "#/components/schemas/Tax"
+              },
+              "propertyName": "kind"
+            },
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/Tax"
+              },
+              {
+                "$ref": "#/components/schemas/Subsidy"
+              },
+              {
+                "$ref": "#/components/schemas/PriceCeiling"
+              },
+              {
+                "$ref": "#/components/schemas/PriceFloor"
+              }
+            ],
+            "title": "Intervention"
+          },
+          "save_experiment": {
+            "default": true,
+            "title": "Save Experiment",
+            "type": "boolean"
+          },
+          "supply_intercept": {
+            "default": -200.0,
+            "description": "c in Qs = c + dP: negative means nothing is supplied until the price reaches -c/d.",
+            "maximum": 1000000.0,
+            "minimum": -1000000.0,
+            "title": "Supply Intercept",
+            "type": "number"
+          },
+          "supply_slope": {
+            "default": 100.0,
+            "description": "d in Qs = c + dP: how many more units are supplied per unit rise in price.",
+            "maximum": 1000.0,
+            "minimum": 0.001,
+            "title": "Supply Slope",
+            "type": "number"
+          }
+        },
+        "title": "InterventionRequest",
+        "type": "object"
+      },
+      "InterventionResponse": {
+        "additionalProperties": false,
+        "properties": {
+          "after": {
+            "$ref": "#/components/schemas/OutcomeState"
+          },
+          "allocation": {
+            "enum": [
+              "under",
+              "over",
+              "none"
+            ],
+            "title": "Allocation",
+            "type": "string"
+          },
+          "assumptions": {
+            "items": {
+              "$ref": "#/components/schemas/Assumption"
+            },
+            "title": "Assumptions",
+            "type": "array"
+          },
+          "before": {
+            "$ref": "#/components/schemas/OutcomeState"
+          },
+          "binding": {
+            "title": "Binding",
+            "type": "boolean"
+          },
+          "checks": {
+            "items": {
+              "$ref": "#/components/schemas/ValidationCheck"
+            },
+            "title": "Checks",
+            "type": "array"
+          },
+          "diagram": {
+            "$ref": "#/components/schemas/InterventionDiagram"
+          },
+          "equations": {
+            "items": {
+              "$ref": "#/components/schemas/Equation"
+            },
+            "title": "Equations",
+            "type": "array"
+          },
+          "floor_loss": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/FloorLoss"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "illustrative_note": {
+            "title": "Illustrative Note",
+            "type": "string"
+          },
+          "incidence": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Incidence"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "metadata": {
+            "$ref": "#/components/schemas/RunMetadata"
+          },
+          "method_note": {
+            "title": "Method Note",
+            "type": "string"
+          },
+          "model": {
+            "$ref": "#/components/schemas/ModelInfo"
+          },
+          "parameters": {
+            "$ref": "#/components/schemas/InterventionInputs",
+            "description": "The inputs, echoed."
+          },
+          "summary": {
+            "$ref": "#/components/schemas/InterventionSummary"
+          },
+          "units": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "title": "Units",
+            "type": "object"
+          }
+        },
+        "required": [
+          "model",
+          "parameters",
+          "units",
+          "assumptions",
+          "equations",
+          "before",
+          "after",
+          "binding",
+          "allocation",
+          "incidence",
+          "floor_loss",
+          "diagram",
+          "summary",
+          "checks",
+          "method_note",
+          "illustrative_note",
+          "metadata"
+        ],
+        "title": "InterventionResponse",
+        "type": "object"
+      },
+      "InterventionSummary": {
+        "additionalProperties": false,
+        "properties": {
+          "binding": {
+            "title": "Binding",
+            "type": "boolean"
+          },
+          "consumer_price": {
+            "title": "Consumer Price",
+            "type": "number"
+          },
+          "consumer_share": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Consumer Share"
+          },
+          "consumer_surplus": {
+            "title": "Consumer Surplus",
+            "type": "number"
+          },
+          "deadweight_loss": {
+            "title": "Deadweight Loss",
+            "type": "number"
+          },
+          "excess_demand": {
+            "title": "Excess Demand",
+            "type": "number"
+          },
+          "government_balance": {
+            "title": "Government Balance",
+            "type": "number"
+          },
+          "kind": {
+            "title": "Kind",
+            "type": "string"
+          },
+          "producer_price": {
+            "title": "Producer Price",
+            "type": "number"
+          },
+          "producer_surplus": {
+            "title": "Producer Surplus",
+            "type": "number"
+          },
+          "quantity_traded": {
+            "title": "Quantity Traded",
+            "type": "number"
+          }
+        },
+        "required": [
+          "kind",
+          "binding",
+          "consumer_price",
+          "producer_price",
+          "quantity_traded",
+          "excess_demand",
+          "consumer_surplus",
+          "producer_surplus",
+          "government_balance",
+          "deadweight_loss",
+          "consumer_share"
+        ],
+        "title": "InterventionSummary",
         "type": "object"
       },
       "KindCounts": {
@@ -13948,6 +14388,90 @@
         "title": "OscillatorSteadyState",
         "type": "object"
       },
+      "OutcomeState": {
+        "additionalProperties": false,
+        "description": "The market without (before) or with (after) the intervention.",
+        "properties": {
+          "consumer_expenditure": {
+            "description": "Pc x quantity bought by consumers.",
+            "title": "Consumer Expenditure",
+            "type": "number"
+          },
+          "consumer_price": {
+            "description": "Pc: what buyers pay per unit.",
+            "title": "Consumer Price",
+            "type": "number"
+          },
+          "consumer_surplus": {
+            "title": "Consumer Surplus",
+            "type": "number"
+          },
+          "deadweight_loss": {
+            "description": "Free-market welfare minus this welfare.",
+            "title": "Deadweight Loss",
+            "type": "number"
+          },
+          "excess_demand": {
+            "description": "Qd - Qs: positive is a shortage, negative a surplus.",
+            "title": "Excess Demand",
+            "type": "number"
+          },
+          "government_balance": {
+            "description": "Tax revenue (positive), or subsidy spending or the cost of buying a floor's surplus (negative).",
+            "title": "Government Balance",
+            "type": "number"
+          },
+          "producer_price": {
+            "description": "Pp: what sellers keep per unit.",
+            "title": "Producer Price",
+            "type": "number"
+          },
+          "producer_revenue": {
+            "description": "Pp x quantity sold (under a floor, part of it is paid by the government).",
+            "title": "Producer Revenue",
+            "type": "number"
+          },
+          "producer_surplus": {
+            "title": "Producer Surplus",
+            "type": "number"
+          },
+          "quantity_demanded": {
+            "title": "Quantity Demanded",
+            "type": "number"
+          },
+          "quantity_supplied": {
+            "title": "Quantity Supplied",
+            "type": "number"
+          },
+          "quantity_traded": {
+            "description": "Bought by consumers: the short side.",
+            "title": "Quantity Traded",
+            "type": "number"
+          },
+          "total_welfare": {
+            "description": "CS + PS + government balance.",
+            "title": "Total Welfare",
+            "type": "number"
+          }
+        },
+        "required": [
+          "consumer_price",
+          "producer_price",
+          "quantity_demanded",
+          "quantity_supplied",
+          "quantity_traded",
+          "excess_demand",
+          "consumer_expenditure",
+          "producer_revenue",
+          "government_balance",
+          "consumer_surplus",
+          "producer_surplus",
+          "total_welfare",
+          "deadweight_loss"
+        ],
+        "title": "OutcomeState",
+        "type": "object"
+      },
       "OverfitRequest": {
         "additionalProperties": false,
         "properties": {
@@ -14658,6 +15182,50 @@
           "truncated_cells"
         ],
         "title": "Preview",
+        "type": "object"
+      },
+      "PriceCeiling": {
+        "additionalProperties": false,
+        "description": "A maximum price.",
+        "properties": {
+          "kind": {
+            "const": "price_ceiling",
+            "default": "price_ceiling",
+            "title": "Kind",
+            "type": "string"
+          },
+          "price": {
+            "default": 6.0,
+            "description": "The highest legal price. It binds only below the equilibrium price.",
+            "exclusiveMinimum": 0.0,
+            "maximum": 1000000.0,
+            "title": "Price",
+            "type": "number"
+          }
+        },
+        "title": "PriceCeiling",
+        "type": "object"
+      },
+      "PriceFloor": {
+        "additionalProperties": false,
+        "description": "A minimum price, with the government buying the surplus.",
+        "properties": {
+          "kind": {
+            "const": "price_floor",
+            "default": "price_floor",
+            "title": "Kind",
+            "type": "string"
+          },
+          "price": {
+            "default": 10.0,
+            "description": "The lowest legal price. It binds only above the equilibrium price.",
+            "exclusiveMinimum": 0.0,
+            "maximum": 1000000.0,
+            "title": "Price",
+            "type": "number"
+          }
+        },
+        "title": "PriceFloor",
         "type": "object"
       },
       "PriceState": {
@@ -16278,6 +16846,9 @@
               },
               {
                 "$ref": "#/components/schemas/InequalityResponse"
+              },
+              {
+                "$ref": "#/components/schemas/InterventionResponse"
               }
             ],
             "title": "Response"
@@ -20036,6 +20607,40 @@
         "title": "SteadyState",
         "type": "object"
       },
+      "Subsidy": {
+        "additionalProperties": false,
+        "description": "A specific (per-unit) subsidy.",
+        "properties": {
+          "kind": {
+            "const": "subsidy",
+            "default": "subsidy",
+            "title": "Kind",
+            "type": "string"
+          },
+          "levied_on": {
+            "description": "Who receives the subsidy from the government. The outcome is the same either way.",
+            "enum": [
+              "sellers",
+              "buyers"
+            ],
+            "title": "Levied On",
+            "type": "string"
+          },
+          "per_unit": {
+            "default": 3.0,
+            "description": "s: the subsidy paid on each unit, in currency units per unit.",
+            "exclusiveMinimum": 0.0,
+            "maximum": 1000000.0,
+            "title": "Per Unit",
+            "type": "number"
+          }
+        },
+        "required": [
+          "levied_on"
+        ],
+        "title": "Subsidy",
+        "type": "object"
+      },
       "SupplyElasticity": {
         "additionalProperties": false,
         "description": "PES for a price change from P0 to P1 = P0 (1 + r), on new supply.",
@@ -20154,6 +20759,40 @@
           "exact"
         ],
         "title": "Sweep",
+        "type": "object"
+      },
+      "Tax": {
+        "additionalProperties": false,
+        "description": "A specific (per-unit) indirect tax.",
+        "properties": {
+          "kind": {
+            "const": "tax",
+            "default": "tax",
+            "title": "Kind",
+            "type": "string"
+          },
+          "levied_on": {
+            "description": "Who hands the tax to the government. The outcome is the same either way.",
+            "enum": [
+              "sellers",
+              "buyers"
+            ],
+            "title": "Levied On",
+            "type": "string"
+          },
+          "per_unit": {
+            "default": 3.0,
+            "description": "t: the tax on each unit sold, in currency units per unit.",
+            "exclusiveMinimum": 0.0,
+            "maximum": 1000000.0,
+            "title": "Per Unit",
+            "type": "number"
+          }
+        },
+        "required": [
+          "levied_on"
+        ],
+        "title": "Tax",
         "type": "object"
       },
       "TimeGap": {
@@ -22786,6 +23425,68 @@
           }
         },
         "summary": "Simulate Inequality",
+        "tags": [
+          "foundations"
+        ]
+      }
+    },
+    "/api/v1/foundations/economy/intervention/info": {
+      "get": {
+        "operationId": "intervention_info_api_v1_foundations_economy_intervention_info_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ModelInfo"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Intervention Info",
+        "tags": [
+          "foundations"
+        ]
+      }
+    },
+    "/api/v1/foundations/economy/intervention/simulate": {
+      "post": {
+        "operationId": "simulate_intervention_api_v1_foundations_economy_intervention_simulate_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/InterventionRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InterventionResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Simulate Intervention",
         "tags": [
           "foundations"
         ]

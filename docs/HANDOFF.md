@@ -9,13 +9,13 @@ other branch is warned by the start brief and shown this file from origin/<worki
 # SimForge handoff
 
 ## Next action
-The student-walkthrough bug fixes are merged and `main` is merged into this branch.
-**Review the open IB Foundations PRs in order** (A3 government
-intervention, P10 radioactive decay, P11 uncertainties and graphing, then E8 inequality). Each
+A3 government intervention and the student-walkthrough bug fixes are merged, and `main` is merged
+into this branch. **Review the open IB Foundations PRs in order** (P10 radioactive decay, P11
+uncertainties and graphing, then E8 inequality). Each
 touches the same shared files, so after each merge `main` is merged into the next one before it
 is called ready. GitHub CI is the full check (decision 2026-12-10).
 Known red: none. The Next.js security notice still stops the first `next dev`/`next build`
-start (a retry passes).
+(a retry passes).
 
 ## Open decisions
 - **E8 (recommended options, 2026-12-15):** one proportional tax with part or all of the revenue

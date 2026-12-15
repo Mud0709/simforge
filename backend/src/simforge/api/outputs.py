@@ -25,7 +25,7 @@ from simforge.api.routes.economy import (
     SENSITIVITY,
     SOLOW,
 )
-from simforge.api.routes.foundations_economy import INEQUALITY, MARKET
+from simforge.api.routes.foundations_economy import INEQUALITY, INTERVENTION, MARKET
 from simforge.api.routes.foundations_physics import COLLISIONS as FOUNDATIONS_COLLISIONS
 from simforge.api.routes.foundations_physics import GRAVITY as FOUNDATIONS_GRAVITY
 from simforge.api.routes.foundations_physics import KINEMATICS as FOUNDATIONS_KINEMATICS
@@ -73,6 +73,7 @@ from simforge.economy.nk3_schools.schemas import SchoolsResponse
 from simforge.economy.nk3_sens.schemas import SensitivityResponse
 from simforge.economy.solow.schemas import SolowResponse
 from simforge.foundations.economy.inequality.schemas import InequalityResponse
+from simforge.foundations.economy.intervention.schemas import InterventionResponse
 from simforge.foundations.economy.market.schemas import MarketResponse
 from simforge.foundations.physics.collisions.schemas import FoundationsCollisionsResponse
 from simforge.foundations.physics.gravity.schemas import FoundationsGravityResponse
@@ -168,7 +169,8 @@ ModelResponse = Annotated[
     | Annotated[FoundationsShmResponse, Tag(FOUNDATIONS_SHM.info.id)]
     | Annotated[FoundationsKinematicsResponse, Tag(FOUNDATIONS_KINEMATICS.info.id)]
     | Annotated[GasResponse, Tag(GAS.info.id)]
-    | Annotated[InequalityResponse, Tag(INEQUALITY.info.id)],
+    | Annotated[InequalityResponse, Tag(INEQUALITY.info.id)]
+    | Annotated[InterventionResponse, Tag(INTERVENTION.info.id)],
     Discriminator(_model_id),
 ]
 

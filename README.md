@@ -240,6 +240,13 @@ each quintile or decile and see the Lorenz curve and the grouped Gini (a stated 
 then add a proportional tax with an equal lump-sum transfer: each group's average, net and
 marginal rates, and the Gini after. Presets are made-up and say so.
 
+**IB Foundations: taxes, subsidies and price controls** (`/foundations/economy/intervention`,
+`POST /api/v1/foundations/economy/intervention/simulate`; Track A, IB Economics 2.7). On the same
+straight-line market: a specific tax or subsidy (levied on buyers or sellers, with the same
+result), a maximum price or a minimum price with the government buying the surplus. Shows the
+prices buyers pay and sellers keep, quantities, consumer and producer surplus, government
+revenue or spending, the deadweight loss and who bears a tax, all as closed forms.
+
 **Dataset profile** (`/quant/datasets`, the first Quant Research Lab feature). Upload a CSV
 file (UTF-8, at most 2 MiB and 50,000 rows) or use a bundled synthetic sample, and see what
 is actually in it: row and column counts, inferred column types (with the reason for each,
