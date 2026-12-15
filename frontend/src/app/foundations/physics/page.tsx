@@ -37,6 +37,22 @@ const MODULES = [
       "A mass on a spring or a pendulum: x, v and a against time, a = −ω²x, the period, the " +
       "energy trade, and the pendulum's small-angle period beside its exact one.",
   },
+  {
+    name: "Propagating uncertainties",
+    syllabus: "Tool 3: processing uncertainties (SL and HL)",
+    href: "/foundations/physics/uncertainty",
+    description:
+      "Combine two measurements by +, −, ×, ÷ or a power: the IB rule step by step, the true " +
+      "worst case, and a random sample that shows the typical spread.",
+  },
+  {
+    name: "Graphs with error bars",
+    syllabus: "Tool 3: graphing, max and min gradient lines (SL and HL)",
+    href: "/foundations/physics/graphing",
+    description:
+      "Plot data with error bars: the steepest and shallowest lines through every bar give the " +
+      "gradient's uncertainty, and the page says when no straight line fits.",
+  },
 ] as const;
 
 export default function FoundationsPhysicsPage() {

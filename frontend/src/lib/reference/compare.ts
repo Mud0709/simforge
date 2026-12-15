@@ -132,6 +132,14 @@ export function inputFields(r: ModelResponse): Fields {
     // As inputs= in backend/.../routes/foundations_physics.py (KINEMATICS).
     return flatten({ setup: { ...r.setup } });
   }
+  if (
+    isModelResponse(r, "physics.foundations.uncertainty") ||
+    isModelResponse(r, "physics.foundations.graphing")
+  ) {
+    // As inputs= in backend/.../routes/foundations_physics.py (UNCERTAINTY, GRAPHING): the
+    // request without save_experiment, echoed as `parameters` (graph points stay one cell).
+    return flatten({ ...r.parameters });
+  }
   if (isModelResponse(r, "physics.foundations.shm")) {
     // As inputs= in backend/.../routes/foundations_physics.py (SHM).
     return flatten({ setup: { ...r.setup } });
@@ -565,6 +573,34 @@ export function summaryFields(r: ModelResponse): Fields {
       max_height: p.max_height,
       impact_speed: p.impact_speed,
       ...(p.drag_range == null ? {} : { drag_range: p.drag_range }),
+    });
+  }
+  if (isModelResponse(r, "physics.foundations.uncertainty")) {
+    // As summary in backend/.../foundations/physics/uncertainty/model.py, from the response.
+    const u = r.result;
+    return flatten({
+      value: u.value,
+      ib_absolute: u.ib_absolute,
+      exact_deviation: u.exact_deviation,
+      quadrature_sd: u.quadrature_sd,
+      mc_mean: u.mc_mean,
+      mc_sd: u.mc_sd,
+    });
+  }
+  if (isModelResponse(r, "physics.foundations.graphing")) {
+    // As summary in backend/.../foundations/physics/graphing/model.py, from the response.
+    const g = r.result;
+    const hi = g.max_line ?? g.fallback_max;
+    const lo = g.min_line ?? g.fallback_min;
+    return flatten({
+      n_points: g.n_points,
+      gradient: g.least_squares.gradient,
+      intercept: g.least_squares.intercept,
+      max_gradient: hi?.gradient ?? null,
+      min_gradient: lo?.gradient ?? null,
+      gradient_uncertainty: g.gradient_uncertainty,
+      intercept_uncertainty: g.intercept_uncertainty,
+      line_fits_all: g.line_fits_all,
     });
   }
   if (isModelResponse(r, "physics.foundations.shm")) {
