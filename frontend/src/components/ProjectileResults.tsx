@@ -14,8 +14,8 @@ import { PlotlyChart } from "./PlotlyChart";
 import { Reproducibility } from "./Reproducibility";
 import type { ReferenceRun } from "./useReferenceRun";
 
-const ANALYTICAL = "#2563eb";
-const NUMERICAL = "#ea580c";
+const ANALYTICAL = "var(--series-1)";
+const NUMERICAL = "var(--series-2)";
 
 type MetricKey = "flight_time" | "range" | "max_height" | "impact_speed";
 const METRICS: { key: MetricKey; label: string; unit: string }[] = [
@@ -75,7 +75,7 @@ function ProjectileChartsView({
         y: total,
         name: "KE + PE + W (conserved)",
         mode: "lines",
-        line: { dash: "dash", color: "#64748b" },
+        line: { dash: "dash", color: "var(--series-muted)" },
       },
     ];
   }, [series, overlay]);

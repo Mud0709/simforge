@@ -12,8 +12,8 @@ import { CsvDownloads } from "./CsvDownloads";
 import { PlotlyChart } from "./PlotlyChart";
 import { Reproducibility } from "./Reproducibility";
 
-const NUMERICAL = "#ea580c";
-const EXACT = "#2563eb";
+const NUMERICAL = "var(--series-2)";
+const EXACT = "var(--series-1)";
 const MODEL_ID = "physics.oscillator";
 
 type Props = { result: OscillatorResponse };
@@ -51,7 +51,7 @@ function OscillatorChartsView({
     ];
     if (series.envelope) {
       const envelope = series.envelope;
-      const style = { color: "#64748b", width: 1, dash: "dot" } as const;
+      const style = { color: "var(--series-muted)", width: 1, dash: "dot" } as const;
       traces.push(
         {
           x: series.t,
@@ -108,7 +108,7 @@ function OscillatorChartsView({
         y: [ss.amplitude],
         name: "This run",
         mode: "markers",
-        marker: { color: "#dc2626", size: 10 },
+        marker: { color: "var(--series-4)", size: 10 },
       });
     }
     return traces;

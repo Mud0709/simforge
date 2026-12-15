@@ -81,11 +81,11 @@ const SERIES = [
   ["unemployment_gap", "Unemployment gap ũ", "ũ (percentage points)"],
 ] as const;
 
-const BAND = "rgba(37, 99, 235, 0.15)";
-const BAND_INNER = "rgba(37, 99, 235, 0.30)";
-const MEDIAN = "#1d4ed8";
-const EXACT = "#b45309";
-const SAMPLE = "rgba(100, 116, 139, 0.6)";
+const BAND = "var(--series-1)/0.15";
+const BAND_INNER = "var(--series-1)/0.3";
+const MEDIAN = "var(--series-1)";
+const EXACT = "var(--series-6)";
+const SAMPLE = "var(--series-muted)/0.6";
 
 const isWhole = (s: string) => /^\d+$/.test(s.trim());
 

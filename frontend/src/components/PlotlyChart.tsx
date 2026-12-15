@@ -3,6 +3,8 @@
 import type { Config, Data, Layout } from "plotly.js";
 import { useEffect, useMemo, useRef, useState } from "react";
 
+import { resolveTokens } from "@/lib/theme/tokens";
+
 interface Props {
   data: Data[];
   layout: Partial<Layout>;
@@ -39,6 +41,20 @@ export function hiddenOnLogAxes(data: Data[], layout: Partial<Layout>): number {
   return hidden;
 }
 
+/** "dark" or "light", following prefers-color-scheme, so charts redraw when the scheme changes. */
+function useColourScheme(): "dark" | "light" {
+  const [scheme, setScheme] = useState<"dark" | "light">("light");
+  useEffect(() => {
+    if (typeof window.matchMedia !== "function") return;
+    const mq = window.matchMedia("(prefers-color-scheme: dark)");
+    const update = () => setScheme(mq.matches ? "dark" : "light");
+    update();
+    mq.addEventListener?.("change", update);
+    return () => mq.removeEventListener?.("change", update);
+  }, []);
+  return scheme;
+}
+
 /**
  * Thin wrapper around Plotly. Plotly touches `window`, so it is imported lazily on the
  * client inside an effect; `Plotly.react` diffs against the previous figure for cheap updates.
@@ -46,6 +62,7 @@ export function hiddenOnLogAxes(data: Data[], layout: Partial<Layout>): number {
 export function PlotlyChart({ data, layout, title, height }: Props) {
   const ref = useRef<HTMLDivElement>(null);
   const [failed, setFailed] = useState(false);
+  const scheme = useColourScheme();
   const hidden = useMemo(() => hiddenOnLogAxes(data, layout), [data, layout]);
 
   useEffect(() => {
@@ -54,22 +71,21 @@ export function PlotlyChart({ data, layout, title, height }: Props) {
     loadPlotly()
       .then(({ default: Plotly }) => {
         if (cancelled || !el) return;
-        const styles = getComputedStyle(document.documentElement);
-        const fg = styles.getPropertyValue("--fg").trim() || "#1a1d24";
-        const grid = styles.getPropertyValue("--grid").trim() || "#e3e6ec";
+        // Colours are design tokens (src/app/tokens.css), resolved at draw time, so the chart
+        // follows the page's light or dark scheme.
         void Plotly.react(
           el,
-          data,
-          {
+          resolveTokens(data),
+          resolveTokens({
             margin: { l: 64, r: 16, t: 16, b: 52 },
             paper_bgcolor: "transparent",
             plot_bgcolor: "transparent",
-            font: { family: "inherit", color: fg, size: 12 },
+            font: { family: "inherit", color: "var(--fg)", size: 12 },
             legend: { orientation: "h", y: -0.22 },
             ...layout,
-            xaxis: { gridcolor: grid, zerolinecolor: grid, ...layout.xaxis },
-            yaxis: { gridcolor: grid, zerolinecolor: grid, ...layout.yaxis },
-          },
+            xaxis: { gridcolor: "var(--grid)", zerolinecolor: "var(--grid)", ...layout.xaxis },
+            yaxis: { gridcolor: "var(--grid)", zerolinecolor: "var(--grid)", ...layout.yaxis },
+          }),
           CONFIG,
         );
         setFailed(false);
@@ -82,7 +98,7 @@ export function PlotlyChart({ data, layout, title, height }: Props) {
     return () => {
       cancelled = true;
     };
-  }, [data, layout]);
+  }, [data, layout, scheme]);
 
   useEffect(() => {
     const el = ref.current;

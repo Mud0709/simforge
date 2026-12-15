@@ -1,0 +1,75 @@
+# SimForge design system
+
+Phase 7.1 (2026-12-15). Direction A, "lab notebook", chosen from three screenshot directions:
+calm ink on near-white paper, colour kept for meaning. Plan:
+`docs/plans/ROADMAP_7_PHASE_PLAN.md`. Every rule here is checked by a test where it can be.
+
+## 1. Where the values live
+- **Colours, radii and type stacks:** `frontend/src/app/tokens.css`, the only file with colour
+  literals (light values in `:root`, dark values under `prefers-color-scheme: dark`).
+- **CSS and SVG** use `var(--token)` directly.
+- **Plotly** cannot read CSS variables. Charts pass token strings (`SERIES.s1` is
+  `"var(--series-1)"`, `alpha(SERIES.s1, 0.15)` for a band), and `PlotlyChart` resolves them at
+  draw time with `resolveTokens` (`frontend/src/lib/theme/tokens.ts`). It redraws when the colour
+  scheme changes.
+
+## 2. Colour
+| Token | Use |
+|---|---|
+| `--bg`, `--surface` | page and panels: off-white paper and white (dark: two near-blacks) |
+| `--fg`, `--muted` | ink and secondary text; both at least 4.5:1 on both backgrounds |
+| `--border`, `--grid` | rules and chart grid lines |
+| `--accent`, `--accent-fg` | **one accent per view**: actions and the current selection only (teal) |
+| `--accent-physics`, `--accent-economy`, `--accent-quant` | each lab's accent; applied per page by the 7.2 skeleton |
+| `--danger`, `--ok`, `--warn-bg`, `--warn-edge` | status, never decoration |
+| `--series-1` … `--series-7`, `--series-muted`, `--series-faded` | chart series, separate from the accent; muted = a baseline or "before", faded = a pinned reference run |
+| `--on-series` | text drawn on a coloured series (labels on discs and blocks) |
+
+Checked by `frontend/src/lib/theme/tokens.test.ts` in both schemes (WCAG 2.2 AA): text tokens
+≥ 4.5:1, series ≥ 3:1 against both backgrounds, `--on-series` ≥ 3:1 on every series colour.
+Meaning never rests on colour alone: label curves in the legend or directly, and use dashes for
+"before" and "reference".
+
+## 3. Type
+- **IBM Plex Sans** (SIL Open Font License, `frontend/src/app/fonts/`), loaded by
+  `next/font/local` from the app's own origin: no build or page contacts a font service. Its
+  digits are tabular by design, and the body sets `font-variant-numeric: tabular-nums`, so
+  numbers in tables line up.
+- Monospace (`--mono`) only for code and identifiers, not for data.
+- Hierarchy by size and weight. No all-caps eyebrows on new pages (existing ones go in 7.2).
+
+## 4. Space and shape
+- Corners: `--radius` 4px for panels, `--radius-control` 4px for buttons and inputs.
+- Few cards: separate sections with space and rules; no cards inside cards; no soft shadows.
+- Touch targets at least 44 × 44 px (the navigation items are 44 px tall).
+
+## 5. Navigation
+Five top-level items: **Physics, Economics, Quant, IB Foundations** (native `<details>` menus
+grouped by topic) and **Experiments** (a link). Defined once in `frontend/src/lib/nav/menus.ts`.
+A menu opens with Enter or Space, closes on Escape (focus returns to its button), on a click
+outside, when another opens and when a page is chosen. The menu holding the current page is
+underlined in the accent. Checked by `frontend/e2e/navigation.spec.ts`, including that every
+page in `src/app` is reachable by links from the home page.
+
+## 6. Focus and motion
+- Every interactive element shows a 2px accent `:focus-visible` outline.
+- Movement only in response to the user (a run, a slider, the animation controls); no
+  fade-in sections.
+
+## 7. Copy
+- Sentence case. Buttons say what they do ("Run simulation", "Pin as reference run").
+- Errors say what to change and do not apologise.
+- Numbers on IB views (A-UI steps): about 2-3 significant figures, the unit in words, a
+  comparison, and one sentence of meaning.
+
+## 8. Charts
+- Plot areas stay plain (transparent on the page background); grid lines use `--grid`.
+- Series colours come from `SERIES` / `PALETTE`; the same colour means the same thing across a
+  page (for example `--series-2` for "numerical" beside `--series-1` for "exact").
+- Every chart has an accessible name (`role="img"` with its title); text summaries come in 7.3.
+
+## 9. Screenshot checklist
+`frontend/e2e/screenshots.spec.ts` captures a fixed list of pages in light and dark for review
+(not a pixel-diff gate). CI uploads them as the `screenshots` artifact on every run. Look for:
+one accent per view, readable charts in dark mode, no colour-only meaning, nothing clipped in the
+navigation menus.

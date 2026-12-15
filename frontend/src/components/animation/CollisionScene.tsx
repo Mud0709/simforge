@@ -28,7 +28,7 @@ const W = 600;
 const H = 110;
 const MID = 60;
 const MARGIN = 20;
-const COLOURS = ["#ea580c", "#2563eb", "#16a34a", "#9333ea"];
+const COLOURS = ["var(--series-2)", "var(--series-1)", "var(--series-3)", "var(--series-5)"];
 
 /** How many of the sorted times are at or before `tau`. */
 export function countUpTo(times: readonly number[], tau: number): number {
@@ -82,7 +82,7 @@ function CollisionSceneView({
           style={{ width: "100%", maxWidth: W }}
         >
           <title>Blocks on a line, positions to scale; grey bars are walls</title>
-          <line x1={0} x2={W} y1={MID + 20} y2={MID + 20} stroke="#9ca3af" />
+          <line x1={0} x2={W} y1={MID + 20} y2={MID + 20} stroke="var(--series-muted)" />
           {leftWall !== null && (
             <rect
               data-testid="left-wall"
@@ -90,7 +90,7 @@ function CollisionSceneView({
               y={MID - 40}
               width={6}
               height={60}
-              fill="#6b7280"
+              fill="var(--series-muted)"
             />
           )}
           {rightWall !== null && (
@@ -100,7 +100,7 @@ function CollisionSceneView({
               y={MID - 40}
               width={6}
               height={60}
-              fill="#6b7280"
+              fill="var(--series-muted)"
             />
           )}
           {x.map((xs, j) => {
@@ -122,7 +122,7 @@ function CollisionSceneView({
                   x={toX(left + w / 2)}
                   y={MID + 5}
                   textAnchor="middle"
-                  fill="#fff"
+                  fill="var(--on-series)"
                   fontSize={14}
                 >
                   {j + 1}

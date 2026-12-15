@@ -1,34 +1,4 @@
-:root {
-  --bg: #f6f7f9;
-  --surface: #ffffff;
-  --fg: #1a1d24;
-  --muted: #5b6372;
-  --border: #e1e4ea;
-  --grid: #e3e6ec;
-  --accent: #2563eb;
-  --accent-fg: #ffffff;
-  --danger: #b42318;
-  --danger-bg: #fef3f2;
-  --radius: 10px;
-  --mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
-  color-scheme: light;
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --bg: #0f1115;
-    --surface: #171a21;
-    --fg: #e6e8ec;
-    --muted: #9aa3b2;
-    --border: #2a2f3a;
-    --grid: #2a2f3a;
-    --accent: #6b9cff;
-    --accent-fg: #0f1115;
-    --danger: #ff8a80;
-    --danger-bg: #2a1614;
-    color-scheme: dark;
-  }
-}
+@import "./tokens.css";
 
 *,
 *::before,
@@ -40,12 +10,8 @@ body {
   margin: 0;
   background: var(--bg);
   color: var(--fg);
-  font-family:
-    system-ui,
-    -apple-system,
-    "Segoe UI",
-    Roboto,
-    sans-serif;
+  font-family: var(--font-sans);
+  font-variant-numeric: tabular-nums;
   line-height: 1.5;
   -webkit-font-smoothing: antialiased;
 }
@@ -75,11 +41,95 @@ main {
   background: var(--surface);
 }
 
-.site-header nav {
+.site-nav {
   display: flex;
   flex-wrap: wrap;
   justify-content: flex-end;
-  gap: 4px 20px;
+  align-items: center;
+  gap: 4px 8px;
+}
+
+.nav-menu {
+  position: relative;
+}
+
+.nav-menu > summary,
+.nav-link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 10px;
+  border-radius: var(--radius-control);
+  cursor: pointer;
+  list-style: none;
+}
+
+.nav-menu > summary::-webkit-details-marker {
+  display: none;
+}
+
+.nav-menu > summary::after {
+  content: "";
+  margin-left: 6px;
+  border: 4px solid transparent;
+  border-top-color: currentColor;
+  transform: translateY(2px);
+}
+
+.nav-menu[open] > summary::after {
+  transform: translateY(-2px) rotate(180deg);
+}
+
+.nav-menu > summary[aria-current],
+.nav-link[aria-current] {
+  box-shadow: inset 0 -2px 0 var(--accent);
+}
+
+.nav-menu > summary:hover,
+.nav-link:hover {
+  color: var(--accent);
+}
+
+.nav-panel {
+  position: absolute;
+  right: 0;
+  top: calc(100% + 4px);
+  z-index: 20;
+  display: flex;
+  gap: 24px;
+  padding: 16px 20px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  white-space: nowrap;
+}
+
+.nav-heading {
+  margin: 0 0 6px;
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--muted);
+}
+
+.nav-group ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.nav-group a {
+  display: block;
+  padding: 4px 0;
+}
+
+.nav-group a[aria-current="page"] {
+  color: var(--accent);
+  font-weight: 600;
+}
+
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
 }
 
 .site-header a {
@@ -451,17 +501,11 @@ td.num {
 }
 
 .check-status.pass {
-  color: #15803d;
+  color: var(--ok);
 }
 
 .check-status.fail {
   color: var(--danger);
-}
-
-@media (prefers-color-scheme: dark) {
-  .check-status.pass {
-    color: #4ade80;
-  }
 }
 
 .check-label {
@@ -491,8 +535,8 @@ td.num {
 /* Quant Lab */
 .api-error.stale {
   color: inherit;
-  background: rgba(234, 88, 12, 0.12);
-  border-left: 3px solid #ea580c;
+  background: var(--warn-bg);
+  border-left: 3px solid var(--warn-edge);
 }
 
 td.reason {

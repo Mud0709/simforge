@@ -12,9 +12,9 @@ import { CsvDownloads } from "./CsvDownloads";
 import { PlotlyChart } from "./PlotlyChart";
 
 const COLORS: Record<MethodStudyResult["method"], string> = {
-  euler: "#dc2626",
-  rk4: "#2563eb",
-  verlet: "#16a34a",
+  euler: "var(--series-4)",
+  rk4: "var(--series-1)",
+  verlet: "var(--series-3)",
 };
 
 type Quantity = "position" | "velocity";
@@ -116,7 +116,7 @@ function IntegratorChartsView({
         y: result.exact_trajectory.y,
         name: "Exact",
         mode: "lines",
-        line: { color: "#64748b", width: 3 },
+        line: { color: "var(--series-muted)", width: 3 },
       },
       ...result.results
         .filter((m) => m.trajectory)

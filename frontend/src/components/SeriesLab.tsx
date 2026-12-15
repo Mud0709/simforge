@@ -127,14 +127,14 @@ function BarsChart({
 }) {
   const lags = values.map((_, i) => i + 1);
   const data: Data[] = [
-    { type: "bar", name: title, x: lags, y: values, marker: { color: "#2563eb" } } as Data,
+    { type: "bar", name: title, x: lags, y: values, marker: { color: "var(--series-1)" } } as Data,
     {
       type: "scatter",
       mode: "lines",
       name: "±1.96/√n (white noise)",
       x: [0.5, lags.length + 0.5, null, 0.5, lags.length + 0.5],
       y: [band, band, null, -band, -band],
-      line: { color: "#dc2626", dash: "dash" },
+      line: { color: "var(--series-4)", dash: "dash" },
     } as Data,
   ];
   if (bartlett) {
@@ -144,7 +144,7 @@ function BarsChart({
       name: "Bartlett band",
       x: [...lags, null, ...lags],
       y: [...bartlett, null, ...bartlett.map((b) => -b)],
-      line: { color: "#9333ea", dash: "dot", shape: "hvh" },
+      line: { color: "var(--series-5)", dash: "dot", shape: "hvh" },
     } as Data);
   }
   return (

@@ -27,7 +27,7 @@ interface Props {
 const W = 500;
 const H = 500;
 const MARGIN = 10;
-export const SPECIES_COLOURS = ["#2563eb", "#ea580c"];
+export const SPECIES_COLOURS = ["var(--series-1)", "var(--series-2)"];
 
 function GasSceneView({ t, x, y, species, radius, boxWidth, boxHeight, events }: Props) {
   const tracks = useMemo(() => [{ t }], [t]);
@@ -70,7 +70,7 @@ function GasSceneView({ t, x, y, species, radius, boxWidth, boxHeight, events }:
             width={toX(boxWidth) - toX(0)}
             height={toY(0) - toY(boxHeight)}
             fill="none"
-            stroke="#6b7280"
+            stroke="var(--series-muted)"
             strokeWidth={3}
           />
           {xs.map((cx, j) => {
