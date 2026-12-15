@@ -43,6 +43,7 @@ import type {
   TwoBodyResponse,
   FoundationsCollisionsResponse,
   MarketResponse,
+  InequalityResponse,
   FoundationsGravityResponse,
   FoundationsShmResponse,
   FoundationsKinematicsResponse,
@@ -974,6 +975,83 @@ export function marketTables(r: MarketResponse): Table[] {
   ];
 }
 
+/** Track A, E8: each group before and after the policy, and the Lorenz points (closed forms). */
+export function inequalityTables(r: InequalityResponse): Table[] {
+  const { groups: g, lorenz: l, units: u } = r;
+  return [
+    {
+      name: "groups",
+      label: "groups, poorest first (a rate with no income is left empty: undefined)",
+      columns: [
+        { name: "rank", values: g.map((x) => x.rank) },
+        col(
+          "income_before",
+          g.map((x) => x.income_before),
+          u,
+          "income",
+        ),
+        col(
+          "income_after",
+          g.map((x) => x.income_after),
+          u,
+          "income",
+        ),
+        col(
+          "share_before",
+          g.map((x) => x.share_before),
+          u,
+          "share",
+        ),
+        col(
+          "share_after",
+          g.map((x) => x.share_after),
+          u,
+          "share",
+        ),
+        col(
+          "tax_paid",
+          g.map((x) => x.tax_paid),
+          u,
+          "income",
+        ),
+        col(
+          "transfer_received",
+          g.map((x) => x.transfer_received),
+          u,
+          "income",
+        ),
+        col(
+          "average_tax_rate",
+          g.map((x) => x.average_tax_rate ?? null),
+          u,
+          "rate",
+        ),
+        col(
+          "net_rate",
+          g.map((x) => x.net_rate ?? null),
+          u,
+          "rate",
+        ),
+        col(
+          "marginal_tax_rate",
+          g.map((x) => x.marginal_tax_rate),
+          u,
+          "rate",
+        ),
+      ],
+    },
+    {
+      name: "lorenz",
+      label: "Lorenz curve points before and after taxes and transfers",
+      columns: [
+        col("population", l.population, u, "population"),
+        col("income_before", l.income_before, u, "share"),
+        col("income_after", l.income_after, u, "share"),
+      ],
+    },
+  ];
+}
+
 /** Per-column statistics only. Never the file's rows: no preview, examples or top values. */
 export function profileTables(r: Pick<ProfileResponse, "columns">): Table[] {
   const cs = r.columns;
@@ -1621,6 +1699,7 @@ export type ExportableResponse =
   | OrbitIntegratorResponse
   | FoundationsCollisionsResponse
   | MarketResponse
+  | InequalityResponse
   | FoundationsGravityResponse
   | FoundationsShmResponse
   | FoundationsKinematicsResponse
@@ -1700,6 +1779,8 @@ export function exportTables(response: ExportableResponse): Table[] {
       return sensitivityTables(response as SensitivityResponse);
     case "economy.foundations.market":
       return marketTables(response as MarketResponse);
+    case "economy.foundations.inequality":
+      return inequalityTables(response as InequalityResponse);
     case "quant.dataset_profile":
       return profileTables(response as ProfileResponse);
     case "quant.data.clean":

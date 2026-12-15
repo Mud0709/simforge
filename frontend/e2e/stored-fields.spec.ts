@@ -652,6 +652,14 @@ const CASES: [string, string, Record<string, unknown>][] = [
     },
   ],
   [
+    // Track A, E8: the inequality lab. Unsorted shares with a zero group and a partial transfer,
+    // values no other test uses; the stored inputs keep the order sent (sorting happens inside
+    // the model), the stored summary is the nine summary fields.
+    "economy.foundations.inequality (unsorted, a zero group, a partial transfer)",
+    "/foundations/economy/inequality/simulate",
+    { income_shares: [14.5, 0, 41, 8.25, 22], tax_rate: 0.45, transfer_share: 0.35 },
+  ],
+  [
     // IB Foundations P9: a Mars-like circular orbit no preset uses (summary: speed, period,
     // energies, escape speed and the 4.3 engine's eccentricity and period).
     "physics.foundations.gravity (a circular orbit round a Mars-like planet)",
