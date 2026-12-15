@@ -63,6 +63,15 @@ Track A: 7.3 starts when 7.2 is merged, whether or not A-UI.1 or A-UI.2 is done.
 - **D7b. Colour in canvas scenes.** Ten canvas `*Scene` components cannot use `var(--x)`; a small
   `readToken(name)` helper reads the computed custom property at draw time (and on a
   colour-scheme change), so they share the same tokens.
+- **D8. Page layouts (decided 2026-12-15).** Track B lab pages use the *instrument* layout:
+  a narrow control rail on the left (presets, the few inputs that matter, the run button;
+  solver settings folded away), the chart as the dominant element, a one-sentence result in
+  plain words with numbers and units directly under the chart, then a compact readout list
+  labelled by how each value was obtained. Track A pages use the *worksheet* layout: numbered
+  Predict, Run, Explain and Push-it steps beside the chart, the student's prediction drawn on
+  the chart, and an explain question with an IB command term. Both share the 7.1 tokens.
+  Sketches: `/mnt/project-files/simforge/phase7/layouts/` (not committed). 7.2 builds the
+  instrument skeleton (plan: `ROADMAP_7_2_PLAN.md`); A-UI.1 builds the worksheet on E1.
 - **D7. Nothing changes a model.** No backend change in 7.1-7.3 except where a fix needs one
   (then it is its own commit with its own tests).
 
