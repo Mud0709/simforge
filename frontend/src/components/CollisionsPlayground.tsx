@@ -336,7 +336,7 @@ export function CollisionsPlayground() {
       </table>
       <p className="pg-try">
         Try this. Keep e = 1 and make the right block much heavier than the left one. Predict the
-        sign of the left block's final velocity, then check. Which conservation law explains it?
+        sign of the left block&apos;s final velocity, then check. Which conservation law explains it?
       </p>
     </section>
   );
