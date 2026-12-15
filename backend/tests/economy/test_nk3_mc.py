@@ -731,3 +731,10 @@ def test_unstable_parameters_are_refused_with_the_nk3_message() -> None:
         model.run(MonteCarloRequest(parameters=Nk3Parameters(phi_pi=2.0)))
     assert str(info.value).startswith("unstable"), str(info.value)
     assert "Lower φ_π or φ_x" in str(info.value)
+
+
+def test_equation_ids_are_unique() -> None:
+    # The page lists equations by id (and React keys them by id): a repeated id made the
+    # Monte Carlo panel render E1-E3 twice under the same key. Ids must be unique.
+    ids = [e.id for e in model.EQUATIONS]
+    assert len(ids) == len(set(ids)), ids

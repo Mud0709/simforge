@@ -45,40 +45,47 @@ export function hiddenOnLogAxes(data: Data[], layout: Partial<Layout>): number {
  */
 export function PlotlyChart({ data, layout, title, height }: Props) {
   const ref = useRef<HTMLDivElement>(null);
-  const [failed, setFailed] = useState(false);
+  // "load": the chart library could not be fetched; "draw": it loaded but rejected the figure.
+  const [failed, setFailed] = useState<"load" | "draw" | null>(null);
   const hidden = useMemo(() => hiddenOnLogAxes(data, layout), [data, layout]);
 
   useEffect(() => {
     let cancelled = false;
     const el = ref.current;
-    loadPlotly()
-      .then(({ default: Plotly }) => {
+    loadPlotly().then(
+      async ({ default: Plotly }) => {
         if (cancelled || !el) return;
         const styles = getComputedStyle(document.documentElement);
         const fg = styles.getPropertyValue("--fg").trim() || "#1a1d24";
         const grid = styles.getPropertyValue("--grid").trim() || "#e3e6ec";
-        void Plotly.react(
-          el,
-          data,
-          {
-            margin: { l: 64, r: 16, t: 16, b: 52 },
-            paper_bgcolor: "transparent",
-            plot_bgcolor: "transparent",
-            font: { family: "inherit", color: fg, size: 12 },
-            legend: { orientation: "h", y: -0.22 },
-            ...layout,
-            xaxis: { gridcolor: grid, zerolinecolor: grid, ...layout.xaxis },
-            yaxis: { gridcolor: grid, zerolinecolor: grid, ...layout.yaxis },
-          },
-          CONFIG,
-        );
-        setFailed(false);
-      })
-      .catch(() => {
+        try {
+          await Plotly.react(
+            el,
+            data,
+            {
+              margin: { l: 64, r: 16, t: 16, b: 52 },
+              paper_bgcolor: "transparent",
+              plot_bgcolor: "transparent",
+              font: { family: "inherit", color: fg, size: 12 },
+              legend: { orientation: "h", y: -0.22 },
+              ...layout,
+              xaxis: { gridcolor: grid, zerolinecolor: grid, ...layout.xaxis },
+              yaxis: { gridcolor: grid, zerolinecolor: grid, ...layout.yaxis },
+            },
+            CONFIG,
+          );
+          if (!cancelled) setFailed(null);
+        } catch {
+          // Plotly loaded but could not draw this figure: a fault in the page, not the network.
+          if (!cancelled) setFailed("draw");
+        }
+      },
+      () => {
         // The chart library could not be fetched (offline, or a new deployment): say so
         // instead of leaving an empty box.
-        if (!cancelled) setFailed(true);
-      });
+        if (!cancelled) setFailed("load");
+      },
+    );
     return () => {
       cancelled = true;
     };
@@ -109,9 +116,15 @@ export function PlotlyChart({ data, layout, title, height }: Props) {
           chart&apos;s log scale and {hidden === 1 ? "is" : "are"} left out.
         </p>
       )}
-      {failed && (
+      {failed === "load" && (
         <p className="api-error" role="alert">
           The chart “{title}” could not be loaded. Check the connection and reload the page.
+        </p>
+      )}
+      {failed === "draw" && (
+        <p className="api-error" role="alert">
+          The chart “{title}” could not be drawn. The numbers on this page are unaffected; please
+          report this chart.
         </p>
       )}
     </>
