@@ -7111,6 +7111,87 @@
         "title": "GasSpecies",
         "type": "object"
       },
+      "GroupRow": {
+        "additionalProperties": false,
+        "description": "One group, in ascending order of income.",
+        "properties": {
+          "average_tax_rate": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Tax paid \u00f7 income = t for every group (proportional); null when income is 0.",
+            "title": "Average Tax Rate"
+          },
+          "income_after": {
+            "description": "Disposable income (1 \u2212 t)y + T.",
+            "title": "Income After",
+            "type": "number"
+          },
+          "income_before": {
+            "title": "Income Before",
+            "type": "number"
+          },
+          "marginal_tax_rate": {
+            "description": "t: the tax on one more unit of income.",
+            "title": "Marginal Tax Rate",
+            "type": "number"
+          },
+          "net_rate": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "(Tax paid \u2212 transfer received) \u00f7 pre-tax income; null when income is 0.",
+            "title": "Net Rate"
+          },
+          "rank": {
+            "description": "1 = the poorest group.",
+            "title": "Rank",
+            "type": "integer"
+          },
+          "share_after": {
+            "description": "Fraction of total income after taxes and transfers.",
+            "title": "Share After",
+            "type": "number"
+          },
+          "share_before": {
+            "description": "Fraction of total income before taxes and transfers.",
+            "title": "Share Before",
+            "type": "number"
+          },
+          "tax_paid": {
+            "title": "Tax Paid",
+            "type": "number"
+          },
+          "transfer_received": {
+            "title": "Transfer Received",
+            "type": "number"
+          }
+        },
+        "required": [
+          "rank",
+          "income_before",
+          "income_after",
+          "share_before",
+          "share_after",
+          "tax_paid",
+          "transfer_received",
+          "average_tax_rate",
+          "net_rate",
+          "marginal_tax_rate"
+        ],
+        "title": "GroupRow",
+        "type": "object"
+      },
       "GrowthFit": {
         "additionalProperties": false,
         "description": "Observed (fitted), not proved: least squares of log\u2081\u2080 of each orbit's largest |error| on\nlog\u2081\u2080 k over the orbits k \u2265 1 where it is finite and non-zero (plan D6, fitted on the largest\nerror in each orbit since the 4.4 review). Null slope: fewer than 3 points.",
@@ -7662,6 +7743,295 @@
           "band"
         ],
         "title": "IncomeElasticity",
+        "type": "object"
+      },
+      "InequalityInputs": {
+        "additionalProperties": false,
+        "description": "Every input that determines the numbers (what is stored and replayed).",
+        "properties": {
+          "income_shares": {
+            "description": "The income of each equal-sized group (quintiles: 5 groups), poorest first, as percentages or any other scale. Sorted into ascending order if not.",
+            "items": {
+              "type": "number"
+            },
+            "maxItems": 20,
+            "minItems": 2,
+            "title": "Income Shares",
+            "type": "array"
+          },
+          "tax_rate": {
+            "default": 0.2,
+            "description": "t: the flat (proportional) income tax rate, paid by every group.",
+            "maximum": 0.95,
+            "minimum": 0.0,
+            "title": "Tax Rate",
+            "type": "number"
+          },
+          "transfer_share": {
+            "default": 1.0,
+            "description": "s: the fraction of the tax revenue returned as an equal lump-sum transfer to every group (the rest is spent outside the model).",
+            "maximum": 1.0,
+            "minimum": 0.0,
+            "title": "Transfer Share",
+            "type": "number"
+          }
+        },
+        "title": "InequalityInputs",
+        "type": "object"
+      },
+      "InequalityRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "income_shares": {
+            "description": "The income of each equal-sized group (quintiles: 5 groups), poorest first, as percentages or any other scale. Sorted into ascending order if not.",
+            "items": {
+              "type": "number"
+            },
+            "maxItems": 20,
+            "minItems": 2,
+            "title": "Income Shares",
+            "type": "array"
+          },
+          "save_experiment": {
+            "default": true,
+            "title": "Save Experiment",
+            "type": "boolean"
+          },
+          "tax_rate": {
+            "default": 0.2,
+            "description": "t: the flat (proportional) income tax rate, paid by every group.",
+            "maximum": 0.95,
+            "minimum": 0.0,
+            "title": "Tax Rate",
+            "type": "number"
+          },
+          "transfer_share": {
+            "default": 1.0,
+            "description": "s: the fraction of the tax revenue returned as an equal lump-sum transfer to every group (the rest is spent outside the model).",
+            "maximum": 1.0,
+            "minimum": 0.0,
+            "title": "Transfer Share",
+            "type": "number"
+          }
+        },
+        "title": "InequalityRequest",
+        "type": "object"
+      },
+      "InequalityResponse": {
+        "additionalProperties": false,
+        "properties": {
+          "area_a_before": {
+            "description": "Area between the line of perfect equality and the Lorenz curve, before (G/2).",
+            "title": "Area A Before",
+            "type": "number"
+          },
+          "area_b_before": {
+            "description": "Area under the Lorenz curve, before.",
+            "title": "Area B Before",
+            "type": "number"
+          },
+          "assumptions": {
+            "items": {
+              "$ref": "#/components/schemas/Assumption"
+            },
+            "title": "Assumptions",
+            "type": "array"
+          },
+          "checks": {
+            "items": {
+              "$ref": "#/components/schemas/ValidationCheck"
+            },
+            "title": "Checks",
+            "type": "array"
+          },
+          "equations": {
+            "items": {
+              "$ref": "#/components/schemas/Equation"
+            },
+            "title": "Equations",
+            "type": "array"
+          },
+          "gini_after": {
+            "title": "Gini After",
+            "type": "number"
+          },
+          "gini_after_closed_form": {
+            "description": "G(1 \u2212 t)/(1 \u2212 t + s t), check C2.",
+            "title": "Gini After Closed Form",
+            "type": "number"
+          },
+          "gini_before": {
+            "title": "Gini Before",
+            "type": "number"
+          },
+          "groups": {
+            "items": {
+              "$ref": "#/components/schemas/GroupRow"
+            },
+            "title": "Groups",
+            "type": "array"
+          },
+          "illustrative_note": {
+            "title": "Illustrative Note",
+            "type": "string"
+          },
+          "lorenz": {
+            "$ref": "#/components/schemas/LorenzCurve"
+          },
+          "max_gini": {
+            "description": "1 \u2212 1/n: the largest Gini n equal groups can show.",
+            "title": "Max Gini",
+            "type": "number"
+          },
+          "metadata": {
+            "$ref": "#/components/schemas/RunMetadata"
+          },
+          "method_note": {
+            "title": "Method Note",
+            "type": "string"
+          },
+          "model": {
+            "$ref": "#/components/schemas/ModelInfo"
+          },
+          "parameters": {
+            "$ref": "#/components/schemas/InequalityInputs",
+            "description": "The inputs, echoed (unsorted as given)."
+          },
+          "policy_note": {
+            "title": "Policy Note",
+            "type": "string"
+          },
+          "rate_note": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Set when a rate is undefined (a zero income).",
+            "title": "Rate Note"
+          },
+          "sorted_note": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Set when the groups were reordered.",
+            "title": "Sorted Note"
+          },
+          "summary": {
+            "$ref": "#/components/schemas/InequalitySummary"
+          },
+          "tax_revenue": {
+            "title": "Tax Revenue",
+            "type": "number"
+          },
+          "transfer_per_group": {
+            "title": "Transfer Per Group",
+            "type": "number"
+          },
+          "units": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "title": "Units",
+            "type": "object"
+          }
+        },
+        "required": [
+          "model",
+          "parameters",
+          "units",
+          "assumptions",
+          "equations",
+          "groups",
+          "lorenz",
+          "gini_before",
+          "gini_after",
+          "gini_after_closed_form",
+          "area_a_before",
+          "area_b_before",
+          "max_gini",
+          "tax_revenue",
+          "transfer_per_group",
+          "sorted_note",
+          "rate_note",
+          "policy_note",
+          "summary",
+          "checks",
+          "method_note",
+          "illustrative_note",
+          "metadata"
+        ],
+        "title": "InequalityResponse",
+        "type": "object"
+      },
+      "InequalitySummary": {
+        "additionalProperties": false,
+        "properties": {
+          "bottom_net_rate": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Null when the poorest group has no income.",
+            "title": "Bottom Net Rate"
+          },
+          "bottom_share_before": {
+            "title": "Bottom Share Before",
+            "type": "number"
+          },
+          "gini_after": {
+            "title": "Gini After",
+            "type": "number"
+          },
+          "gini_before": {
+            "title": "Gini Before",
+            "type": "number"
+          },
+          "gini_change": {
+            "title": "Gini Change",
+            "type": "number"
+          },
+          "n_groups": {
+            "title": "N Groups",
+            "type": "integer"
+          },
+          "tax_revenue": {
+            "title": "Tax Revenue",
+            "type": "number"
+          },
+          "top_share_before": {
+            "title": "Top Share Before",
+            "type": "number"
+          },
+          "transfer_per_group": {
+            "title": "Transfer Per Group",
+            "type": "number"
+          }
+        },
+        "required": [
+          "n_groups",
+          "gini_before",
+          "gini_after",
+          "gini_change",
+          "bottom_share_before",
+          "top_share_before",
+          "bottom_net_rate",
+          "transfer_per_group",
+          "tax_revenue"
+        ],
+        "title": "InequalitySummary",
         "type": "object"
       },
       "IntegratorOrbitOut": {
@@ -8738,6 +9108,43 @@
           "replay_needs_file"
         ],
         "title": "LoggedRun",
+        "type": "object"
+      },
+      "LorenzCurve": {
+        "additionalProperties": false,
+        "description": "Cumulative points, starting at (0, 0) and ending at (1, 1).",
+        "properties": {
+          "income_after": {
+            "description": "Y'_k, cumulative fraction of income, after.",
+            "items": {
+              "type": "number"
+            },
+            "title": "Income After",
+            "type": "array"
+          },
+          "income_before": {
+            "description": "Y_k, cumulative fraction of income, before.",
+            "items": {
+              "type": "number"
+            },
+            "title": "Income Before",
+            "type": "array"
+          },
+          "population": {
+            "description": "X_k = k/n, cumulative fraction of households.",
+            "items": {
+              "type": "number"
+            },
+            "title": "Population",
+            "type": "array"
+          }
+        },
+        "required": [
+          "population",
+          "income_before",
+          "income_after"
+        ],
+        "title": "LorenzCurve",
         "type": "object"
       },
       "MaCrossoverGrid": {
@@ -15862,6 +16269,9 @@
               },
               {
                 "$ref": "#/components/schemas/GasResponse"
+              },
+              {
+                "$ref": "#/components/schemas/InequalityResponse"
               }
             ],
             "title": "Response"
@@ -22284,6 +22694,94 @@
         "summary": "Replay Experiment",
         "tags": [
           "experiments"
+        ]
+      }
+    },
+    "/api/v1/foundations/economy/inequality/info": {
+      "get": {
+        "operationId": "inequality_info_api_v1_foundations_economy_inequality_info_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ModelInfo"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Inequality Info",
+        "tags": [
+          "foundations"
+        ]
+      }
+    },
+    "/api/v1/foundations/economy/inequality/presets": {
+      "get": {
+        "operationId": "inequality_presets_api_v1_foundations_economy_inequality_presets_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "additionalProperties": true,
+                    "type": "object"
+                  },
+                  "title": "Response Inequality Presets Api V1 Foundations Economy Inequality Presets Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Inequality Presets",
+        "tags": [
+          "foundations"
+        ]
+      }
+    },
+    "/api/v1/foundations/economy/inequality/simulate": {
+      "post": {
+        "operationId": "simulate_inequality_api_v1_foundations_economy_inequality_simulate_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/InequalityRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InequalityResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Simulate Inequality",
+        "tags": [
+          "foundations"
         ]
       }
     },

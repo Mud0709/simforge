@@ -525,6 +525,17 @@ CASES: list[tuple[str, str, dict[str, Any], bytes | None]] = [
         },
         None,
     ),
+    (  # Track A, E8: unsorted made-up shares with a zero group, a partial transfer;
+        # values used by no other test
+        "economy.foundations.inequality",
+        "/api/v1/foundations/economy/inequality/simulate",
+        {
+            "income_shares": [31.5, 0.0, 7.25, 18.0, 12.75, 3.5],
+            "tax_rate": 0.35,
+            "transfer_share": 0.6,
+        },
+        None,
+    ),
 ]
 
 
