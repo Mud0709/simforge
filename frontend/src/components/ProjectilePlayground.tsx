@@ -45,11 +45,11 @@ const SETS: { name: string; text: string; v: ProjectileValues }[] = [
   },
   {
     name: "Badminton shuttle",
-    text: "Light, so friction takes most of its speed. It falls steeply.",
+    text: "Light, so air resistance takes most of its speed. It falls steeply.",
     v: { speed: 40, angle: 40, drag: 0.35, mass: 0.005 },
   },
   {
-    name: "No friction",
+    name: "No air resistance",
     text: "The textbook parabola, as in a vacuum.",
     v: { speed: 20, angle: 45, drag: 0, mass: 1 },
   },
@@ -68,7 +68,7 @@ function niceStep(span: number): number {
 
 /**
  * The top of the projectile page: drag the launch arrow to set speed and angle, watch the ball fly
- * with friction and (dotted) without it, and see where the energy goes. It draws the exact
+ * with air resistance and (dotted) without it, and see where the energy goes. It draws the exact
  * closed-form motion for linear drag (`flight.ts`); the numerical run below is compared with it.
  */
 export function ProjectilePlayground({
@@ -196,7 +196,7 @@ export function ProjectilePlayground({
         ctx.lineTo(X(d), GY + 5);
         ctx.stroke();
       }
-      // dotted path without friction, solid path with friction up to the ball
+      // dotted path without air resistance, solid path with air resistance up to the ball
       const draw = (pp: Launch, tEnd: number, dash: number[], col: string, w: number) => {
         ctx.setLineDash(dash);
         ctx.strokeStyle = col;
@@ -216,12 +216,13 @@ export function ProjectilePlayground({
       // landing marks and labels
       ctx.fillStyle = CREAM;
       ctx.font = `600 13px ${SANS}`;
-      if (sv.range > 0 && p.drag > 0) ctx.fillText("no friction", X(sv.range) - 34, Y(0) - 10);
+      if (sv.range > 0 && p.drag > 0)
+        ctx.fillText("no air resistance", X(sv.range) - 34, Y(0) - 10);
       if (t >= T) {
         ctx.beginPath();
         ctx.arc(X(sm.range), GY, 5, 0, 7);
         ctx.fill();
-        ctx.fillText(`${formatSig(sm.range, 3)} m`, X(sm.range) - 22, GY - 12);
+        ctx.fillText(`${formatSig(sm.range, 3)} m`, X(sm.range) - 22, GY - 30);
       }
       // launcher arrow (the handle you drag)
       const a = (p.angleDeg * Math.PI) / 180;
@@ -343,17 +344,17 @@ export function ProjectilePlayground({
   const cut = sumVac.range > 0 ? 1 - sum.range / sumVac.range : 0;
   return (
     <section className="pg" aria-labelledby="pp-title" data-testid="playground">
-      <h2 id="pp-title">Throwing something</h2>
+      <h2 id="pp-title">Launch a ball</h2>
       <p className="pg-lead">
         Drag the end of the gold arrow to choose how hard and how steeply to throw. The ball follows
-        the path the physics gives.
+        the path worked out from Newton's second law.
       </p>
       <div className="pg-stage">
         <canvas
           ref={stage}
           style={{ height: 380, cursor: "crosshair" }}
           role="img"
-          aria-label="A launcher on the left. Drag to aim: the arrow sets the launch speed and angle. The ball's path is drawn with friction and, dotted, without."
+          aria-label="A launcher on the left. Drag to aim: the arrow sets the launch speed and angle. The ball's path is drawn with air resistance and, dotted, without."
           tabIndex={0}
           onPointerDown={(e) => {
             e.currentTarget.setPointerCapture(e.pointerId);
@@ -378,12 +379,12 @@ export function ProjectilePlayground({
       <div className="pg-bar">
         <span>
           <b>
-            Flight time {formatSig(sum.time, 3)} s, range {formatSig(sum.range, 3)} m, highest point{" "}
-            {formatSig(sum.apex, 3)} m.
+            Flight time {formatSig(sum.time, 3)} s, range {formatSig(sum.range, 3)} m, maximum
+            height {formatSig(sum.apex, 3)} m.
           </b>{" "}
           {draft.drag > 0
-            ? `With no friction the range would be ${formatSig(sumVac.range, 3)} m, so friction takes off ${formatSig(cut * 100, 2)}%.`
-            : "With no friction the path is a parabola."}
+            ? `With no air resistance the range would be ${formatSig(sumVac.range, 3)} m, so air resistance takes off ${formatSig(cut * 100, 2)}%.`
+            : "With no air resistance the path is a parabola."}
         </span>
         <span className="pg-sp" />
         <button
@@ -408,8 +409,8 @@ export function ProjectilePlayground({
         </button>
       </div>
       <p className="pg-note">
-        The dotted path is the same throw with no friction. Distances are measured along the ground
-        from the launcher.
+        The dotted path is the same throw with no air resistance. Distances are measured along the
+        ground from the launcher.
       </p>
 
       <h3>Try these settings</h3>
@@ -444,18 +445,18 @@ export function ProjectilePlayground({
           0,
           90,
           1,
-          "Measured above the horizontal. Without friction, 45° from the ground goes farthest.",
+          "Measured above the horizontal. Without air resistance, 45° from the ground goes farthest.",
         )}
         {knob(
           "drag",
           "drag_coefficient",
           "b",
-          "Friction",
+          "Air resistance",
           "kg/s",
           0,
           3,
           0.05,
-          "Air or water pushing back, in proportion to the speed. The faster the ball moves, the harder it pushes.",
+          "The push of the air or water against the ball is F = bv: double the speed and the push doubles.",
         )}
         {knob(
           "mass",
@@ -466,15 +467,15 @@ export function ProjectilePlayground({
           0.005,
           10,
           0.005,
-          "A heavier ball is slowed less by the same friction.",
+          "A heavier ball is slowed less by the same air resistance.",
         )}
       </div>
 
-      <h3>Where the energy is</h3>
+      <h3>Where the energy goes</h3>
       <p>
         At launch all of the energy is kinetic. On the way up it turns into gravitational potential
-        energy, and on the way down it turns back. Friction does work against the motion, so some of
-        the energy is lost as heat, and the ball lands with less than it started with.
+        energy, and on the way down it turns back. Air resistance does work against the motion, so
+        some of the energy is lost as heat, and the ball lands with less than it started with.
       </p>
       <div className="pg-stage">
         <canvas
@@ -490,12 +491,12 @@ export function ProjectilePlayground({
         <span className="pg-move">kinetic energy</span>
       </p>
 
-      <h3>Why friction shortens the throw</h3>
+      <h3>Why air resistance shortens the throw</h3>
       <div className="pg-two">
         <div>
           <p>
-            With no friction, launched from the ground, the range depends only on the speed, the
-            angle and gravity.
+            With no air resistance, launched from the ground, the range depends only on the speed,
+            the angle and gravity.
           </p>
           <Tex
             tex={`R=\\dfrac{\\textcolor{#a8691d}{v}^2\\sin 2\\textcolor{#35637f}{\\theta}}{g}=${formatSig(sumVac.range, 3)}\\text{ m}`}
@@ -504,36 +505,42 @@ export function ProjectilePlayground({
           <p className="pg-leg">
             <b className="pg-k">v</b> is the launch speed, <b className="pg-m">θ</b> the launch
             angle and g = {formatSig(gravity, 4)} m/s² the gravitational field strength. This holds
-            when the launch height is zero; yours is {formatSig(height, 3)} m, so the number above
-            uses the full equations.
+            for a launch from ground level
+            {height > 0
+              ? `; yours is ${formatSig(height, 3)} m, so the number above uses the full equations`
+              : ""}
+            .
           </p>
         </div>
         <div>
           <p>
-            With friction proportional to speed, a falling ball stops speeding up when friction
-            balances its weight. That is the terminal speed.
+            With air resistance proportional to speed, a falling ball stops speeding up when air
+            resistance balances its weight. That is the terminal speed. If it is far above the
+            launch speed, the ball never gets near it in this throw. (Real air resistance at ball
+            speeds grows faster than this; this page uses the simpler linear version, and the next
+            page does the squared one.)
           </p>
           <Tex
             tex={`v_\\text{t}=\\dfrac{\\textcolor{#35637f}{m}\\,g}{\\textcolor{#a2443a}{b}}=${Number.isFinite(vt) ? formatSig(vt, 3) + "\\text{ m/s}" : "\\infty"}`}
             block
           />
           <p className="pg-leg">
-            <b className="pg-m">m</b> is the mass and <b className="pg-b">b</b> the friction
-            coefficient. With no friction there is no limit.
+            <b className="pg-m">m</b> is the mass and <b className="pg-b">b</b> the drag coefficient
+            (air resistance is F = bv). With no air resistance there is no limit.
           </p>
         </div>
       </div>
       <p className="pg-try">
-        Try this. Set friction to 0 and note the range at 45°. Then turn friction on. Is the longest
-        throw still at 45°? Move the angle slider to find out, and decide beforehand whether you
-        expect it to move up or down.
+        Try this. Set air resistance to 0 and note the range at 45°. Then turn air resistance on. Is
+        the longest throw still at 45°? Write down whether you expect it to move up or down, then
+        move the launch angle knob to find out.
       </p>
 
       <h3>Checking the answer a second way</h3>
       <p>
-        The path above comes from the exact solution for friction proportional to speed. The
-        numerical run below solves the same motion in small steps and compares the two. If they
-        agree, we can trust the path.
+        The path above comes from the exact solution for air resistance proportional to speed. The
+        numerical run below solves the same motion in small steps and compares the two. If the two
+        agree to within a tiny error, the path is unlikely to hide a calculation mistake.
       </p>
       {check ? (
         <dl className="pg-check">
