@@ -10,8 +10,9 @@ export default function MultiplierPage() {
       <header className="paper-header">
         <h1>Multiplier model</h1>
         <p className="pg-lead">
-          When the government spends one more unit, it becomes someone&apos;s income, and they spend
-          part of it. Add up the rounds and output rises by more than the first unit.
+          Extra government spending becomes income for someone, who spends part of it, and that
+          becomes income for someone else. Adding every round gives a rise in real GDP larger than
+          the original spending: the multiplier effect.
         </p>
       </header>
       <MultiplierLab />

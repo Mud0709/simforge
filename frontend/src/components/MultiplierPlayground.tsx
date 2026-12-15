@@ -16,7 +16,7 @@ const SECONDS_PER_ROUND = 0.55;
 const SETS: { name: string; text: string; v: Vals }[] = [
   {
     name: "Textbook",
-    text: "People spend 80% of extra income, and there are no taxes or imports.",
+    text: "People spend 80% of extra income, and there are no taxes or imports (a closed economy with no tax).",
     v: { mpc: 0.8, tax: 0, imports: 0 },
   },
   {
@@ -31,7 +31,7 @@ const SETS: { name: string; text: string; v: Vals }[] = [
   },
   {
     name: "Big spenders, low tax",
-    text: "Almost everything is re-spent, so the effect is large and slow.",
+    text: "Almost everything is re-spent, so the multiplier is large and the total takes many rounds to build.",
     v: { mpc: 0.95, tax: 0.05, imports: 0.02 },
   },
 ];
@@ -102,11 +102,12 @@ export function MultiplierPlayground() {
       ctx.stroke();
       ctx.fillStyle = "rgba(244,236,216,.8)";
       ctx.font = `12px ${SANS}`;
-      ctx.fillText("round of spending", w - padR - 110, h - 2);
+      ctx.fillText("round of spending (0 is the first)", w - padR - 190, h - 2);
       for (let k = 0; k < ROUNDS; k += 2) ctx.fillText(String(k), X(k) - 4, h - padB + 16);
-      ctx.fillText("output", 6, padT - 8);
+      ctx.fillText("change in real GDP", 6, padT - 8);
       ctx.fillText("0", padL - 14, h - padB + 4);
       ctx.fillText(formatSig(total, 3), 6, Y(total) + 4);
+      ctx.fillText("10", padL - 20, Y(G) + 4);
       // where it ends up
       ctx.setLineDash([4, 5]);
       ctx.strokeStyle = "rgba(244,236,216,.6)";
@@ -118,7 +119,7 @@ export function MultiplierPlayground() {
       ctx.fillStyle = CREAM;
       ctx.font = `600 13px ${SANS}`;
       ctx.fillText(
-        `where it ends up: ${G} × ${formatSig(multiplier(p), 3)} = ${formatSig(total, 3)}`,
+        `total change in output: ${G} × ${formatSig(multiplier(p), 3)} = ${formatSig(total, 3)}`,
         padL + 12,
         Y(total) - 8,
       );
@@ -195,9 +196,11 @@ export function MultiplierPlayground() {
           <b>
             {valid
               ? `Multiplier ${formatSig(multiplier(v), 3)}: spending 10 more every period raises output by ${formatSig(G * multiplier(v), 3)} in the end.`
-              : "Pick numbers where less than all of each extra unit is re-spent."}
+              : "With these settings all of each extra unit is re-spent, so there is no limit. Lower the propensity to consume, or raise tax or imports."}
           </b>{" "}
-          {valid ? `Each round passes on ${pct(b)} of the one before it.` : ""}
+          {valid
+            ? `Each round of spending is ${pct(b)} of the round before (the share spent on domestic output).`
+            : ""}
         </span>
         <span className="pg-sp" />
         <button type="button" className="pg-primary" onClick={() => (sim.current.now = 0)}>
@@ -218,10 +221,11 @@ export function MultiplierPlayground() {
         </button>
       </div>
       <p className="pg-note">
-        The government spends 10 more every period, for good. That spending is someone&apos;s
-        income. They spend part of it, which is the next person&apos;s income, and so on. Each
-        round&apos;s new spending is a fixed fraction of the last, so the rounds add up to a finite
-        total.
+        The government spends 10 more every period. In the first period that 10 is income for
+        someone, who spends part of it, which is income for someone else, and so on. The bars show
+        how much each round adds, and the line shows output so far. Because every round is a fixed
+        share of the last, the rounds add up to a finite total, and output settles higher by that
+        amount.
       </p>
 
       <h3>Where an extra unit of income goes</h3>
@@ -230,14 +234,18 @@ export function MultiplierPlayground() {
         role="img"
         aria-label={`Of each extra unit of income, ${pct(b)} is re-spent at home, ${pct(l.saved)} is saved, ${pct(l.taxed)} is taxed and ${pct(l.imported)} is spent on imports.`}
       >
-        <span style={{ flex: Math.max(b, 0), background: BLUE }}>re-spent {pct(b)}</span>
-        <span style={{ flex: l.saved, background: OCHRE }}>saved {pct(l.saved)}</span>
+        <span style={{ flex: Math.max(b, 0), background: BLUE }}>
+          spent on domestic output {pct(b)}
+        </span>
+        <span style={{ flex: l.saved, background: OCHRE }}>saved (MPS) {pct(l.saved)}</span>
         <span style={{ flex: l.taxed, background: "#c9604f" }}>taxed {pct(l.taxed)}</span>
         <span style={{ flex: l.imported, background: "#b8b2a4" }}>imports {pct(l.imported)}</span>
       </div>
       <p className="pg-note">
-        Saving, tax and imports are the three leaks. They add up to {formatSig(withdrawal(v), 3)},
-        so the multiplier is 1 ÷ {formatSig(withdrawal(v), 3)}.
+        Saving, tax and imports are the three leakages (withdrawals). Leakage = MPS × (1 − tax rate)
+        + tax rate + MPM = {pct(l.saved)} + {pct(l.taxed)} + {pct(l.imported)} ={" "}
+        {pct(withdrawal(v))}. The multiplier is 1 ÷ {formatSig(withdrawal(v), 3)} ={" "}
+        {formatSig(multiplier(v), 3)}.
       </p>
 
       <h3>Try these settings</h3>
@@ -255,15 +263,15 @@ export function MultiplierPlayground() {
         {knob(
           "mpc",
           "k",
-          "Marginal propensity to consume",
+          "Marginal propensity to consume (MPC)",
           0.2,
           0.98,
-          "The share of extra income that households spend.",
+          "The share of extra disposable income (after tax) that households spend.",
         )}
         {knob(
           "tax",
           "m",
-          "Share of income taxed",
+          "Marginal rate of tax",
           0,
           0.5,
           "The share of extra income taken as tax.",
@@ -271,7 +279,7 @@ export function MultiplierPlayground() {
         {knob(
           "imports",
           "b",
-          "Marginal propensity to import",
+          "Marginal propensity to import (MPM)",
           0,
           0.5,
           "The share of extra income spent on goods made abroad.",
@@ -285,8 +293,8 @@ export function MultiplierPlayground() {
         leakage and the multiplier doubles.
       </p>
       <p className="pg-try">
-        Try this. On the Textbook setting the multiplier is 5. Add a 20% tax. Before you look,
-        predict whether the multiplier falls a little or a lot, then check.
+        Try this. On the Textbook setting the multiplier is 5. Add a 20% tax, so leakage becomes (1
+        − 0.8) × 0.8 + 0.2. Work out the new multiplier by hand, then check.
       </p>
     </section>
   );
