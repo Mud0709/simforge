@@ -165,3 +165,48 @@ describe("LiveNumber", () => {
     expect(screen.getByRole("textbox", { name: "Mass (kg), exact value" })).toHaveValue("1.0");
   });
 });
+
+describe("LiveNumber: leaving the box", () => {
+  it("leaves focus where the reader tabbed, accepting a valid draft", () => {
+    const onCommit = vi.fn();
+    render(
+      <>
+        <Harness range={LINEAR} start="1.0" onCommit={onCommit} />
+        <button type="button">next</button>
+      </>,
+    );
+    fireEvent.keyDown(screen.getByRole("slider", { name: "Mass" }), { key: "Enter" });
+    const box = screen.getByRole("textbox", { name: "Mass (kg), exact value" });
+    fireEvent.change(box, { target: { value: "2.5" } });
+    const next = screen.getByRole("button", { name: "next" });
+    next.focus();
+    fireEvent.blur(box);
+    expect(onCommit).toHaveBeenCalledWith("2.5");
+    expect(screen.getByRole("slider", { name: "Mass" })).not.toHaveFocus();
+  });
+
+  it("Escape discards the draft even if a blur follows", () => {
+    const onCommit = vi.fn();
+    render(<Harness range={LINEAR} start="1.0" onCommit={onCommit} />);
+    fireEvent.keyDown(screen.getByRole("slider", { name: "Mass" }), { key: "Enter" });
+    const box = screen.getByRole("textbox", { name: "Mass (kg), exact value" });
+    fireEvent.change(box, { target: { value: "7" } });
+    fireEvent.keyDown(box, { key: "Escape" });
+    fireEvent.blur(box);
+    expect(onCommit).not.toHaveBeenCalled();
+    expect(screen.getByRole("slider", { name: "Mass" })).toHaveAttribute("aria-valuenow", "1");
+  });
+});
+
+describe("stepValue: a range through zero, and a value that is not a number", () => {
+  const SYM: LiveRange = { scale: "linear", min: -0.5, max: 0.5, step: 0.01 };
+  it("steps across zero without float noise", () => {
+    // -0.01 + 0.01 = 0 and 0 + 0.01 = 0.01 exactly, after rounding to the step's 2 decimals.
+    expect(stepValue(SYM, -0.01, 1)).toBe(0);
+    expect(stepValue(SYM, 0, 1)).toBe(0.01);
+    expect(stepValue(SYM, -0.49, -5)).toBe(-0.5);
+  });
+  it("starts from the minimum when the current text is not a number", () => {
+    expect(stepValue(SYM, Number.NaN, 1)).toBe(-0.49);
+  });
+});

@@ -782,7 +782,7 @@ button.secondary[aria-pressed="true"] {
 }
 
 /* A number in a sentence that the reader can change: blue, dotted underline, dragged sideways.
-   The padding widens the touch target to about 44px without changing the line height. */
+   A tap opens a box for an exact value, so small touch targets never trap a reader. */
 .live {
   color: var(--accent);
   text-decoration: underline dotted 1.5px;
@@ -790,8 +790,7 @@ button.secondary[aria-pressed="true"] {
   cursor: ew-resize;
   white-space: nowrap;
   font-variant-numeric: lining-nums tabular-nums;
-  padding: 0.6em 2px;
-  margin: -0.6em 0;
+  padding: 0.1em 2px;
   border-radius: var(--radius-control);
   user-select: none;
   touch-action: pan-y;

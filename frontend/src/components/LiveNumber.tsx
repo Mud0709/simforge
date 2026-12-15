@@ -26,7 +26,8 @@ function decimals(x: number): number {
 /** The value `k` steps from `v`, snapped to the scale's grid and clamped to the page range. */
 export function stepValue(range: LiveRange, v: number, k: number): number {
   if (range.scale === "linear") {
-    const snapped = Math.round(v / range.step) + k;
+    const start = Number.isFinite(v) ? v : range.min;
+    const snapped = Math.round(start / range.step) + k;
     const next = Number((snapped * range.step).toFixed(decimals(range.step)));
     return Math.min(range.max, Math.max(range.min, next));
   }
@@ -70,14 +71,19 @@ export function LiveNumber({
   // The last value the keys produced, committed when they stop.
   const keyed = useRef(value);
   const spanRef = useRef<HTMLSpanElement>(null);
-  const wasEditing = useRef(false);
+  const cancelled = useRef(false);
+  // Focus returns to the number only when the box was closed with Enter or Escape; tabbing or
+  // clicking away leaves focus where the reader put it.
+  const refocus = useRef(false);
   const errorId = useId();
   const inputId = `live-${idPrefix}${field.name}`;
 
   // Focus goes back to the number when its box closes, so keyboard users keep their place.
   useEffect(() => {
-    if (wasEditing.current && !editing) spanRef.current?.focus();
-    wasEditing.current = editing;
+    if (!editing && refocus.current) {
+      refocus.current = false;
+      spanRef.current?.focus();
+    }
   }, [editing]);
 
   useEffect(
@@ -91,6 +97,7 @@ export function LiveNumber({
   const shown = value.trim() === "" ? "?" : value;
 
   function openEditor() {
+    cancelled.current = false;
     setDraft(value);
     setDraftError(null);
     setEditing(true);
@@ -193,13 +200,20 @@ export function LiveNumber({
           onKeyDown={(e) => {
             if (e.key === "Enter") {
               e.preventDefault();
+              refocus.current = true;
               finishEdit(true);
+              if (validateField(field, draft) !== null) refocus.current = false;
             } else if (e.key === "Escape") {
               e.preventDefault();
+              refocus.current = true;
+              cancelled.current = true;
               finishEdit(false);
             }
           }}
-          onBlur={() => finishEdit(validateField(field, draft) === null)}
+          onBlur={() => {
+            if (cancelled.current) return;
+            finishEdit(validateField(field, draft) === null);
+          }}
         />
         {field.unit && <>&nbsp;{field.unit}</>}
         {draftError && (
