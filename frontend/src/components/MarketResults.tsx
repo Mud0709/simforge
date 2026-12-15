@@ -170,37 +170,39 @@ export function MarketSummary({ result }: Props) {
     <>
       <IllustrativeNote note={result.illustrative_note} />
       <h3>Equilibrium</h3>
-      <table className="data-table">
-        <thead>
-          <tr>
-            <th scope="col"></th>
-            <th scope="col">Before</th>
-            <th scope="col">After the shifts</th>
-          </tr>
-        </thead>
-        <tbody>
-          <tr>
-            <th scope="row">Price P* (exact formula)</th>
-            <td data-testid="p-star-before">{formatSig(b.equilibrium_price)}</td>
-            <td data-testid="p-star-after">{formatSig(a.equilibrium_price)}</td>
-          </tr>
-          <tr>
-            <th scope="row">Quantity Q* (exact formula)</th>
-            <td>{formatSig(b.equilibrium_quantity)}</td>
-            <td data-testid="q-star-after">{formatSig(a.equilibrium_quantity)}</td>
-          </tr>
-          <tr>
-            <th scope="row">Consumer surplus (HL, exact area)</th>
-            <td>{formatSig(b.consumer_surplus)}</td>
-            <td>{formatSig(a.consumer_surplus)}</td>
-          </tr>
-          <tr>
-            <th scope="row">Producer surplus (HL, exact area)</th>
-            <td>{formatSig(b.producer_surplus)}</td>
-            <td>{formatSig(a.producer_surplus)}</td>
-          </tr>
-        </tbody>
-      </table>
+      <div className="table-scroll">
+        <table className="data-table">
+          <thead>
+            <tr>
+              <th scope="col"></th>
+              <th scope="col">Before</th>
+              <th scope="col">After the shifts</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <th scope="row">Price P* (exact formula)</th>
+              <td data-testid="p-star-before">{formatSig(b.equilibrium_price)}</td>
+              <td data-testid="p-star-after">{formatSig(a.equilibrium_price)}</td>
+            </tr>
+            <tr>
+              <th scope="row">Quantity Q* (exact formula)</th>
+              <td>{formatSig(b.equilibrium_quantity)}</td>
+              <td data-testid="q-star-after">{formatSig(a.equilibrium_quantity)}</td>
+            </tr>
+            <tr>
+              <th scope="row">Consumer surplus (HL, exact area)</th>
+              <td>{formatSig(b.consumer_surplus)}</td>
+              <td>{formatSig(a.consumer_surplus)}</td>
+            </tr>
+            <tr>
+              <th scope="row">Producer surplus (HL, exact area)</th>
+              <td>{formatSig(b.producer_surplus)}</td>
+              <td>{formatSig(a.producer_surplus)}</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
 
       <h3>At the examined price</h3>
       <p data-testid="situation">
@@ -212,59 +214,61 @@ export function MarketSummary({ result }: Props) {
       </p>
 
       <h3>Elasticities</h3>
-      <table className="data-table">
-        <thead>
-          <tr>
-            <th scope="col">Measure</th>
-            <th scope="col">Value</th>
-            <th scope="col">How it is obtained</th>
-          </tr>
-        </thead>
-        <tbody>
-          {ped && (
-            <>
-              <Row
-                label={`PED, P ${formatSig(ped.price_before)} → ${formatSig(ped.price_after)}`}
-                value={ped.ped_ib}
-                how="IB formula %ΔQd/%ΔP"
-              />
-              <Row
-                label="PED, the same change in reverse"
-                value={ped.ped_ib_reverse}
-                how="IB formula"
-              />
-              <Row label="PED, midpoint" value={ped.ped_midpoint} how="extension (not IB)" />
-              <Row label="PED band" value={ped.band} how="from |PED| at P₀" />
-              <Row
-                label="Total revenue change"
-                value={ped.revenue_change}
-                how={`exact: ${formatSig(ped.revenue_before)} → ${formatSig(ped.revenue_after)}`}
-              />
-              <Row
-                label="Unit-elastic price a/(2b)"
-                value={ped.unit_elastic_price}
-                how="formula; revenue is largest here"
-              />
-            </>
-          )}
-          {yed && (
-            <>
-              <Row
-                label={`YED, Y ${formatSig(yed.income_before)} → ${formatSig(yed.income_after)}`}
-                value={yed.yed}
-                how="IB formula %ΔQd/%ΔY"
-              />
-              <Row label="Type of good" value={yed.band} how="from the sign and size of YED" />
-            </>
-          )}
-          {pes && (
-            <>
-              <Row label="PES" value={pes.pes_ib} how="IB formula %ΔQs/%ΔP" />
-              <Row label="PES band" value={pes.band} how="from PES at P₀" />
-            </>
-          )}
-        </tbody>
-      </table>
+      <div className="table-scroll">
+        <table className="data-table">
+          <thead>
+            <tr>
+              <th scope="col">Measure</th>
+              <th scope="col">Value</th>
+              <th scope="col">How it is obtained</th>
+            </tr>
+          </thead>
+          <tbody>
+            {ped && (
+              <>
+                <Row
+                  label={`PED, P ${formatSig(ped.price_before)} → ${formatSig(ped.price_after)}`}
+                  value={ped.ped_ib}
+                  how="IB formula %ΔQd/%ΔP"
+                />
+                <Row
+                  label="PED, the same change in reverse"
+                  value={ped.ped_ib_reverse}
+                  how="IB formula"
+                />
+                <Row label="PED, midpoint" value={ped.ped_midpoint} how="extension (not IB)" />
+                <Row label="PED band" value={ped.band} how="from |PED| at P₀" />
+                <Row
+                  label="Total revenue change"
+                  value={ped.revenue_change}
+                  how={`exact: ${formatSig(ped.revenue_before)} → ${formatSig(ped.revenue_after)}`}
+                />
+                <Row
+                  label="Unit-elastic price a/(2b)"
+                  value={ped.unit_elastic_price}
+                  how="formula; revenue is largest here"
+                />
+              </>
+            )}
+            {yed && (
+              <>
+                <Row
+                  label={`YED, Y ${formatSig(yed.income_before)} → ${formatSig(yed.income_after)}`}
+                  value={yed.yed}
+                  how="IB formula %ΔQd/%ΔY"
+                />
+                <Row label="Type of good" value={yed.band} how="from the sign and size of YED" />
+              </>
+            )}
+            {pes && (
+              <>
+                <Row label="PES" value={pes.pes_ib} how="IB formula %ΔQs/%ΔP" />
+                <Row label="PES band" value={pes.band} how="from PES at P₀" />
+              </>
+            )}
+          </tbody>
+        </table>
+      </div>
       {[result.demand_elasticity_note, result.income_elasticity_note, result.supply_elasticity_note]
         .filter((n): n is string => !!n)
         .map((n) => (

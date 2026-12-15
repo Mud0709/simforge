@@ -61,40 +61,47 @@ function useColourScheme(): "dark" | "light" {
  */
 export function PlotlyChart({ data, layout, title, height }: Props) {
   const ref = useRef<HTMLDivElement>(null);
-  const [failed, setFailed] = useState(false);
+  // "load": the chart library could not be fetched; "draw": it loaded but rejected the figure.
+  const [failed, setFailed] = useState<"load" | "draw" | null>(null);
   const scheme = useColourScheme();
   const hidden = useMemo(() => hiddenOnLogAxes(data, layout), [data, layout]);
 
   useEffect(() => {
     let cancelled = false;
     const el = ref.current;
-    loadPlotly()
-      .then(({ default: Plotly }) => {
+    loadPlotly().then(
+      async ({ default: Plotly }) => {
         if (cancelled || !el) return;
-        // Colours are design tokens (src/app/tokens.css), resolved at draw time, so the chart
-        // follows the page's light or dark scheme.
-        void Plotly.react(
-          el,
-          resolveTokens(data),
-          resolveTokens({
-            margin: { l: 64, r: 16, t: 16, b: 52 },
-            paper_bgcolor: "transparent",
-            plot_bgcolor: "transparent",
-            font: { family: "inherit", color: "var(--fg)", size: 12 },
-            legend: { orientation: "h", y: -0.22 },
-            ...layout,
-            xaxis: { gridcolor: "var(--grid)", zerolinecolor: "var(--grid)", ...layout.xaxis },
-            yaxis: { gridcolor: "var(--grid)", zerolinecolor: "var(--grid)", ...layout.yaxis },
-          }),
-          CONFIG,
-        );
-        setFailed(false);
-      })
-      .catch(() => {
+        try {
+          // Colours are design tokens (src/app/tokens.css), resolved at draw time, so the chart
+          // follows the page's light or dark scheme.
+          await Plotly.react(
+            el,
+            resolveTokens(data),
+            resolveTokens({
+              margin: { l: 64, r: 16, t: 16, b: 52 },
+              paper_bgcolor: "transparent",
+              plot_bgcolor: "transparent",
+              font: { family: "inherit", color: "var(--fg)", size: 12 },
+              legend: { orientation: "h", y: -0.22 },
+              ...layout,
+              xaxis: { gridcolor: "var(--grid)", zerolinecolor: "var(--grid)", ...layout.xaxis },
+              yaxis: { gridcolor: "var(--grid)", zerolinecolor: "var(--grid)", ...layout.yaxis },
+            }),
+            CONFIG,
+          );
+          if (!cancelled) setFailed(null);
+        } catch {
+          // Plotly loaded but could not draw this figure: a fault in the page, not the network.
+          if (!cancelled) setFailed("draw");
+        }
+      },
+      () => {
         // The chart library could not be fetched (offline, or a new deployment): say so
         // instead of leaving an empty box.
-        if (!cancelled) setFailed(true);
-      });
+        if (!cancelled) setFailed("load");
+      },
+    );
     return () => {
       cancelled = true;
     };
@@ -125,9 +132,15 @@ export function PlotlyChart({ data, layout, title, height }: Props) {
           chart&apos;s log scale and {hidden === 1 ? "is" : "are"} left out.
         </p>
       )}
-      {failed && (
+      {failed === "load" && (
         <p className="api-error" role="alert">
           The chart “{title}” could not be loaded. Check the connection and reload the page.
+        </p>
+      )}
+      {failed === "draw" && (
+        <p className="api-error" role="alert">
+          The chart “{title}” could not be drawn. The numbers on this page are unaffected; please
+          report this chart.
         </p>
       )}
     </>

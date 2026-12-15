@@ -164,65 +164,69 @@ function Diagnostics({ result }: { result: OlsResponse }) {
         row(s) have leverage above 2p/n (unusual x values).
       </p>
       {result.cooks.length > 0 && (
-        <table className="data-table" data-testid="cooks-table">
+        <div className="table-scroll">
+          <table className="data-table" data-testid="cooks-table">
+            <thead>
+              <tr>
+                <th scope="col">Row in the file</th>
+                <th scope="col">Cook&apos;s distance</th>
+                <th scope="col">Leverage</th>
+              </tr>
+            </thead>
+            <tbody>
+              {result.cooks.map((c) => (
+                <tr key={c.row}>
+                  <td>{c.row}</td>
+                  <td>{num(c.distance)}</td>
+                  <td>{num(c.leverage)}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      )}
+      <h4>Tests (asymptotic: trustworthy for large n)</h4>
+      <div className="table-scroll">
+        <table className="data-table" data-testid="tests-table">
           <thead>
             <tr>
-              <th scope="col">Row in the file</th>
-              <th scope="col">Cook&apos;s distance</th>
-              <th scope="col">Leverage</th>
+              <th scope="col">Test</th>
+              <th scope="col">Asks</th>
+              <th scope="col">Statistic</th>
+              <th scope="col">p</th>
             </tr>
           </thead>
           <tbody>
-            {result.cooks.map((c) => (
-              <tr key={c.row}>
-                <td>{c.row}</td>
-                <td>{num(c.distance)}</td>
-                <td>{num(c.leverage)}</td>
+            {result.tests.map((t) => (
+              <tr key={t.id}>
+                <th scope="row">{t.name}</th>
+                <td>
+                  {t.id === "breusch_pagan"
+                    ? "Does the spread of the residuals change with the predictors?"
+                    : "Are the residuals normal (skewness and kurtosis)?"}
+                </td>
+                <td>{t.note ?? num(t.statistic)}</td>
+                <td>{pText(t.p_value, t.p_below)}</td>
               </tr>
             ))}
+            {result.durbin_watson && (
+              <tr>
+                <th scope="row">Durbin-Watson</th>
+                <td>
+                  In date order ({result.durbin_watson.time_column.name}), do neighbouring residuals
+                  resemble each other? About 2 means no; near 0, yes; near 4, they alternate (a
+                  reading that assumes an intercept). Rows left out are bridged
+                  {result.durbin_watson.rows_left_out > 0 &&
+                    `; ${integer(result.durbin_watson.rows_left_out)} row(s) without a valid date are left out`}
+                  .
+                </td>
+                <td data-testid="durbin-watson">{num(result.durbin_watson.statistic)}</td>
+                <td>no p-value</td>
+              </tr>
+            )}
           </tbody>
         </table>
-      )}
-      <h4>Tests (asymptotic: trustworthy for large n)</h4>
-      <table className="data-table" data-testid="tests-table">
-        <thead>
-          <tr>
-            <th scope="col">Test</th>
-            <th scope="col">Asks</th>
-            <th scope="col">Statistic</th>
-            <th scope="col">p</th>
-          </tr>
-        </thead>
-        <tbody>
-          {result.tests.map((t) => (
-            <tr key={t.id}>
-              <th scope="row">{t.name}</th>
-              <td>
-                {t.id === "breusch_pagan"
-                  ? "Does the spread of the residuals change with the predictors?"
-                  : "Are the residuals normal (skewness and kurtosis)?"}
-              </td>
-              <td>{t.note ?? num(t.statistic)}</td>
-              <td>{pText(t.p_value, t.p_below)}</td>
-            </tr>
-          ))}
-          {result.durbin_watson && (
-            <tr>
-              <th scope="row">Durbin-Watson</th>
-              <td>
-                In date order ({result.durbin_watson.time_column.name}), do neighbouring residuals
-                resemble each other? About 2 means no; near 0, yes; near 4, they alternate (a
-                reading that assumes an intercept). Rows left out are bridged
-                {result.durbin_watson.rows_left_out > 0 &&
-                  `; ${integer(result.durbin_watson.rows_left_out)} row(s) without a valid date are left out`}
-                .
-              </td>
-              <td data-testid="durbin-watson">{num(result.durbin_watson.statistic)}</td>
-              <td>no p-value</td>
-            </tr>
-          )}
-        </tbody>
-      </table>
+      </div>
       <p className="note">
         A small p says the data would be surprising if the assumption held. A large p is not proof
         that it holds, only a lack of evidence against it.
@@ -399,44 +403,46 @@ function FitSection() {
             </p>
           )}
           <FitChart result={result} />
-          <table className="data-table" data-testid="coefficients">
-            <caption>
-              {percent(result.confidence)} intervals and two-sided p-values for &quot;this
-              coefficient is 0&quot;. Classical: exact if the line is the right shape and the errors
-              are independent, normal and equally spread. Robust: asymptotic, no equal-spread
-              assumption.
-            </caption>
-            <thead>
-              <tr>
-                <th scope="col">Term</th>
-                <th scope="col">Estimate</th>
-                <th scope="col">Standard error</th>
-                <th scope="col">Interval</th>
-                <th scope="col">p</th>
-                {result.robust.map((hc) => (
-                  <th key={hc} scope="col">
-                    {hc} SE and interval
-                  </th>
-                ))}
-              </tr>
-            </thead>
-            <tbody>
-              {result.coefficients.map((c) => (
-                <tr key={c.name}>
-                  <th scope="row">{c.name}</th>
-                  <td>{num(c.estimate)}</td>
-                  <td>{num(c.se)}</td>
-                  <td>{interval(c.interval_low, c.interval_high)}</td>
-                  <td>{pText(c.p_value, c.p_below)}</td>
-                  {c.robust.map((h) => (
-                    <td key={h.type}>
-                      {num(h.se)} {interval(h.interval_low, h.interval_high)}
-                    </td>
+          <div className="table-scroll">
+            <table className="data-table" data-testid="coefficients">
+              <caption>
+                {percent(result.confidence)} intervals and two-sided p-values for &quot;this
+                coefficient is 0&quot;. Classical: exact if the line is the right shape and the
+                errors are independent, normal and equally spread. Robust: asymptotic, no
+                equal-spread assumption.
+              </caption>
+              <thead>
+                <tr>
+                  <th scope="col">Term</th>
+                  <th scope="col">Estimate</th>
+                  <th scope="col">Standard error</th>
+                  <th scope="col">Interval</th>
+                  <th scope="col">p</th>
+                  {result.robust.map((hc) => (
+                    <th key={hc} scope="col">
+                      {hc} SE and interval
+                    </th>
                   ))}
                 </tr>
-              ))}
-            </tbody>
-          </table>
+              </thead>
+              <tbody>
+                {result.coefficients.map((c) => (
+                  <tr key={c.name}>
+                    <th scope="row">{c.name}</th>
+                    <td>{num(c.estimate)}</td>
+                    <td>{num(c.se)}</td>
+                    <td>{interval(c.interval_low, c.interval_high)}</td>
+                    <td>{pText(c.p_value, c.p_below)}</td>
+                    {c.robust.map((h) => (
+                      <td key={h.type}>
+                        {num(h.se)} {interval(h.interval_low, h.interval_high)}
+                      </td>
+                    ))}
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
           <dl className="fit-summary" data-testid="fit-summary">
             <dt>Rows used</dt>
             <dd>
@@ -591,26 +597,28 @@ function CoverageSection() {
               The settings have changed since this simulation: run it again.
             </p>
           )}
-          <table className="data-table" data-testid="ols-coverage-table">
-            <thead>
-              <tr>
-                <th scope="col">Interval</th>
-                <th scope="col">Contained the true slope</th>
-                <th scope="col">Coverage</th>
-              </tr>
-            </thead>
-            <tbody>
-              {result.counts.map((c) => (
-                <tr key={c.method}>
-                  <th scope="row">{c.method}</th>
-                  <td>
-                    {integer(c.hits)} of {integer(result.replications)}
-                  </td>
-                  <td>{percent(c.coverage)}</td>
+          <div className="table-scroll">
+            <table className="data-table" data-testid="ols-coverage-table">
+              <thead>
+                <tr>
+                  <th scope="col">Interval</th>
+                  <th scope="col">Contained the true slope</th>
+                  <th scope="col">Coverage</th>
                 </tr>
-              ))}
-            </tbody>
-          </table>
+              </thead>
+              <tbody>
+                {result.counts.map((c) => (
+                  <tr key={c.method}>
+                    <th scope="row">{c.method}</th>
+                    <td>
+                      {integer(c.hits)} of {integer(result.replications)}
+                    </td>
+                    <td>{percent(c.coverage)}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
           <p data-testid="ols-band">
             A perfect {percent(result.confidence)} method lands between{" "}
             {percent(result.nominal_band_low)} and {percent(result.nominal_band_high)} in at least

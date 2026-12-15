@@ -1,6 +1,7 @@
 "use client";
 
 import type { Data, Layout } from "plotly.js";
+import Link from "next/link";
 import { useMemo, useRef, useState } from "react";
 
 import { ApiError, type OverfitRequest, type OverfitResponse, runOverfit } from "@/lib/api/client";
@@ -291,36 +292,38 @@ function ScatterChart({ result }: { result: OverfitResponse }) {
 
 function SettingsTable({ result }: { result: OverfitResponse }) {
   return (
-    <table data-testid="overfit-settings">
-      <caption>
-        Every setting tried (annualised Sharpe ratios, net of costs). In-sample uses the first part
-        of the series; out-of-sample runs that setting alone over the rest, from flat, paying to
-        enter. Rank 1 is the best among defined values. The accessible version of the maps.
-      </caption>
-      <thead>
-        <tr>
-          <th scope="col">Setting</th>
-          <th scope="col">Sharpe, in-sample</th>
-          <th scope="col">Sharpe, out-of-sample</th>
-          <th scope="col">Rank, in-sample</th>
-          <th scope="col">Rank, out-of-sample</th>
-        </tr>
-      </thead>
-      <tbody>
-        {result.rows.map((r) => (
-          <tr key={r.index}>
-            <th scope="row">
-              {settingLabel(result.configurations[r.index])}
-              {r.index === result.best.index ? " ★ best in-sample" : ""}
-            </th>
-            <td>{num(r.in_sample_sharpe)}</td>
-            <td>{num(r.out_of_sample_sharpe)}</td>
-            <td>{r.in_sample_rank ?? "—"}</td>
-            <td>{r.out_of_sample_rank ?? "—"}</td>
+    <div className="table-scroll">
+      <table data-testid="overfit-settings">
+        <caption>
+          Every setting tried (annualised Sharpe ratios, net of costs). In-sample uses the first
+          part of the series; out-of-sample runs that setting alone over the rest, from flat, paying
+          to enter. Rank 1 is the best among defined values. The accessible version of the maps.
+        </caption>
+        <thead>
+          <tr>
+            <th scope="col">Setting</th>
+            <th scope="col">Sharpe, in-sample</th>
+            <th scope="col">Sharpe, out-of-sample</th>
+            <th scope="col">Rank, in-sample</th>
+            <th scope="col">Rank, out-of-sample</th>
           </tr>
-        ))}
-      </tbody>
-    </table>
+        </thead>
+        <tbody>
+          {result.rows.map((r) => (
+            <tr key={r.index}>
+              <th scope="row">
+                {settingLabel(result.configurations[r.index])}
+                {r.index === result.best.index ? " ★ best in-sample" : ""}
+              </th>
+              <td>{num(r.in_sample_sharpe)}</td>
+              <td>{num(r.out_of_sample_sharpe)}</td>
+              <td>{r.in_sample_rank ?? "—"}</td>
+              <td>{r.out_of_sample_rank ?? "—"}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
   );
 }
 
@@ -363,29 +366,31 @@ function Degradation({ result }: { result: OverfitResponse }) {
     ],
   ];
   return (
-    <table data-testid="overfit-degradation">
-      <caption>
-        How the best in-sample setting fared on the periods it never saw, and what pure noise would
-        give. A negative rank correlation is the classic sign of overfitting, but one series is one
-        draw.
-      </caption>
-      <thead>
-        <tr>
-          <th scope="col">Quantity</th>
-          <th scope="col">Value</th>
-          <th scope="col">How obtained</th>
-        </tr>
-      </thead>
-      <tbody>
-        {rows.map(([name, value, how]) => (
-          <tr key={name}>
-            <th scope="row">{name}</th>
-            <td>{value}</td>
-            <td>{how}</td>
+    <div className="table-scroll">
+      <table data-testid="overfit-degradation">
+        <caption>
+          How the best in-sample setting fared on the periods it never saw, and what pure noise
+          would give. A negative rank correlation is the classic sign of overfitting, but one series
+          is one draw.
+        </caption>
+        <thead>
+          <tr>
+            <th scope="col">Quantity</th>
+            <th scope="col">Value</th>
+            <th scope="col">How obtained</th>
           </tr>
-        ))}
-      </tbody>
-    </table>
+        </thead>
+        <tbody>
+          {rows.map(([name, value, how]) => (
+            <tr key={name}>
+              <th scope="row">{name}</th>
+              <td>{value}</td>
+              <td>{how}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
   );
 }
 
@@ -446,35 +451,37 @@ function NullSection({ result }: { result: OverfitResponse }) {
         layout={layout}
         height={320}
       />
-      <table data-testid="overfit-null">
-        <caption>
-          Each shuffle puts the in-sample returns in a random order and reruns the whole search.
-        </caption>
-        <tbody>
-          <tr>
-            <th scope="row">Observed best in-sample Sharpe, per year</th>
-            <td>{num(n.observed)}</td>
-            <td>observed</td>
-          </tr>
-          <tr>
-            <th scope="row">Monte Carlo permutation p-value</th>
-            <td>{n.p_value === null ? "—" : fixed(n.p_value, 4)}</td>
-            <td>(1 + exceed) / (B + 1), valid when the returns are exchangeable</td>
-          </tr>
-          <tr>
-            <th scope="row">Shuffles at or above the observed value</th>
-            <td>
-              {n.exceed} of {n.reps}
-            </td>
-            <td>observed (Monte Carlo)</td>
-          </tr>
-          <tr>
-            <th scope="row">Shuffles with every Sharpe undefined</th>
-            <td>{n.undefined}</td>
-            <td>counted as below the observed value</td>
-          </tr>
-        </tbody>
-      </table>
+      <div className="table-scroll">
+        <table data-testid="overfit-null">
+          <caption>
+            Each shuffle puts the in-sample returns in a random order and reruns the whole search.
+          </caption>
+          <tbody>
+            <tr>
+              <th scope="row">Observed best in-sample Sharpe, per year</th>
+              <td>{num(n.observed)}</td>
+              <td>observed</td>
+            </tr>
+            <tr>
+              <th scope="row">Monte Carlo permutation p-value</th>
+              <td>{n.p_value === null ? "—" : fixed(n.p_value, 4)}</td>
+              <td>(1 + exceed) / (B + 1), valid when the returns are exchangeable</td>
+            </tr>
+            <tr>
+              <th scope="row">Shuffles at or above the observed value</th>
+              <td>
+                {n.exceed} of {n.reps}
+              </td>
+              <td>observed (Monte Carlo)</td>
+            </tr>
+            <tr>
+              <th scope="row">Shuffles with every Sharpe undefined</th>
+              <td>{n.undefined}</td>
+              <td>counted as below the observed value</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
       <p className="note">
         A small p means the search exploits the <em>order</em> of the returns (trends, mean
         reversion or volatility clustering), which shuffling destroys. It does not mean the rule is
@@ -507,28 +514,30 @@ function DeflatedCard({ result }: { result: OverfitResponse }) {
   ];
   return (
     <>
-      <table data-testid="overfit-deflated">
-        <caption>
-          Probabilistic and deflated Sharpe ratio of the best in-sample setting (Bailey and López de
-          Prado), computed per period.
-        </caption>
-        <thead>
-          <tr>
-            <th scope="col">Quantity</th>
-            <th scope="col">Value</th>
-            <th scope="col">How obtained</th>
-          </tr>
-        </thead>
-        <tbody>
-          {rows.map(([name, value, how]) => (
-            <tr key={name}>
-              <th scope="row">{name}</th>
-              <td>{value}</td>
-              <td>{how}</td>
+      <div className="table-scroll">
+        <table data-testid="overfit-deflated">
+          <caption>
+            Probabilistic and deflated Sharpe ratio of the best in-sample setting (Bailey and López
+            de Prado), computed per period.
+          </caption>
+          <thead>
+            <tr>
+              <th scope="col">Quantity</th>
+              <th scope="col">Value</th>
+              <th scope="col">How obtained</th>
             </tr>
-          ))}
-        </tbody>
-      </table>
+          </thead>
+          <tbody>
+            {rows.map(([name, value, how]) => (
+              <tr key={name}>
+                <th scope="row">{name}</th>
+                <td>{value}</td>
+                <td>{how}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
       <p className="note">
         These show how confidently the best&apos;s Sharpe ratio clears the benchmark (asymptotic,
         i.i.d. returns); 0.95 is the usual bar. They are not a p-value and not the probability of
@@ -695,7 +704,9 @@ export function OverfitLab() {
       </p>
       {!dataset ? (
         <p className="note" data-testid="overfit-needs-profile">
-          Choose a file or a sample on the dataset page first.
+          Choose a file or a sample on the <Link href="/quant/datasets">dataset page</Link> first
+          (the <em>Prices with momentum</em>, <em>Mean-reverting prices</em> and{" "}
+          <em>Random-walk prices</em> samples suit this page).
         </p>
       ) : (
         <>

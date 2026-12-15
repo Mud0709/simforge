@@ -203,45 +203,47 @@ function Stationarity({ result }: { result: SeriesResponse }) {
   return (
     <section aria-labelledby="series-tests-heading" data-testid="series-tests">
       <h3 id="series-tests-heading">Stationarity tests</h3>
-      <table className="data-table">
-        <caption>
-          Both tests with {st.deterministic === "c" ? "a constant" : "a constant and a trend"}.
-          Their nulls are opposite, so they are read together. p-values are asymptotic.
-        </caption>
-        <thead>
-          <tr>
-            <th scope="col">Test</th>
-            <th scope="col">Null hypothesis</th>
-            <th scope="col">Statistic</th>
-            <th scope="col">p</th>
-            <th scope="col">Detail</th>
-          </tr>
-        </thead>
-        <tbody>
-          <tr>
-            <th scope="row">ADF</th>
-            <td>has a unit root</td>
-            <td>{num(adf?.statistic)}</td>
-            <td>
-              {adf?.p_below
-                ? `< ${adf.p_below}`
-                : adf?.p_above
-                  ? `> ${adf.p_above}`
-                  : num(adf?.p_value)}
-            </td>
-            <td>
-              {adf?.note ?? `${adf?.lags ?? "—"} lags chosen by AIC (at most ${adf?.maxlag})`}
-            </td>
-          </tr>
-          <tr>
-            <th scope="row">KPSS</th>
-            <td>is stationary</td>
-            <td>{num(kpss?.statistic)}</td>
-            <td>{kpssP}</td>
-            <td>{kpss?.note ?? `bandwidth ${kpss?.bandwidth ?? "—"}`}</td>
-          </tr>
-        </tbody>
-      </table>
+      <div className="table-scroll">
+        <table className="data-table">
+          <caption>
+            Both tests with {st.deterministic === "c" ? "a constant" : "a constant and a trend"}.
+            Their nulls are opposite, so they are read together. p-values are asymptotic.
+          </caption>
+          <thead>
+            <tr>
+              <th scope="col">Test</th>
+              <th scope="col">Null hypothesis</th>
+              <th scope="col">Statistic</th>
+              <th scope="col">p</th>
+              <th scope="col">Detail</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <th scope="row">ADF</th>
+              <td>has a unit root</td>
+              <td>{num(adf?.statistic)}</td>
+              <td>
+                {adf?.p_below
+                  ? `< ${adf.p_below}`
+                  : adf?.p_above
+                    ? `> ${adf.p_above}`
+                    : num(adf?.p_value)}
+              </td>
+              <td>
+                {adf?.note ?? `${adf?.lags ?? "—"} lags chosen by AIC (at most ${adf?.maxlag})`}
+              </td>
+            </tr>
+            <tr>
+              <th scope="row">KPSS</th>
+              <td>is stationary</td>
+              <td>{num(kpss?.statistic)}</td>
+              <td>{kpssP}</td>
+              <td>{kpss?.note ?? `bandwidth ${kpss?.bandwidth ?? "—"}`}</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
       <p data-testid="series-reading">
         <strong>Joint reading at 5%:</strong>{" "}
         {st.reading ? READING[st.reading] : "not available (a test could not be computed)."}

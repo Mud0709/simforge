@@ -62,6 +62,11 @@ export function ResonanceSweepPanel({ reopened }: { reopened?: StoredSweepInputs
   const [running, setRunning] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [sweep, setSweep] = useState<ResonanceSweepResponse | null>(null);
+  // The inputs the shown sweep was computed from: a shown result can outlive its inputs, so
+  // say so rather than let it pass for the current settings.
+  const [sweptKey, setSweptKey] = useState<string | null>(null);
+  const inputsKey = JSON.stringify({ values, method });
+  const stale = sweep !== null && sweptKey !== inputsKey;
 
   const errors = Object.fromEntries(
     RESONANCE_SWEEP_FIELDS.map((f) => [f.name, validateField(f, values[f.name] ?? "")]),
@@ -75,6 +80,7 @@ export function ResonanceSweepPanel({ reopened }: { reopened?: StoredSweepInputs
     setRunning(true);
     setError(null);
     try {
+      const key = inputsKey;
       setSweep(
         await runResonanceSweep({
           parameters: {
@@ -90,6 +96,7 @@ export function ResonanceSweepPanel({ reopened }: { reopened?: StoredSweepInputs
           n_frequencies: num("n_frequencies"),
         }),
       );
+      setSweptKey(key);
     } catch (err) {
       // The server checks the combined rules (range, damping, budget) and says why it refused.
       setError(err instanceof ApiError ? err.message : "Unexpected error");
@@ -227,8 +234,13 @@ export function ResonanceSweepPanel({ reopened }: { reopened?: StoredSweepInputs
           </p>
         )}
       </form>
+      {stale && (
+        <p className="note" role="status" data-testid="sweep-stale">
+          This sweep is for earlier inputs. Sweep again to update it.
+        </p>
+      )}
       {sweep && rows && (
-        <>
+        <div className={stale ? "stale" : undefined}>
           <dl className="stats">
             {rows.map(([label, id, text]) => (
               <div key={id}>
@@ -250,7 +262,7 @@ export function ResonanceSweepPanel({ reopened }: { reopened?: StoredSweepInputs
           <AssumptionsList assumptions={sweep.assumptions} />
           <CsvDownloads response={sweep} />
           <Reproducibility metadata={sweep.metadata} />
-        </>
+        </div>
       )}
     </section>
   );

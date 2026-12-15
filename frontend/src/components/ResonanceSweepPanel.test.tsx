@@ -422,3 +422,20 @@ describe("ResonanceSweepPanel: checks, record and download", () => {
     expect(buttons[0]).toHaveAccessibleName(/resonance/i);
   });
 });
+
+describe("ResonanceSweepPanel: a result older than its inputs", () => {
+  it("says so after an input or the solver changes, and not before", async () => {
+    await sweep();
+    expect(screen.queryByTestId("sweep-stale")).not.toBeInTheDocument();
+    const mass = panel().getByLabelText(/^Sweep mass/);
+    const original = (mass as HTMLInputElement).value;
+    await userEvent.clear(mass);
+    await userEvent.type(mass, "2");
+    expect(screen.getByTestId("sweep-stale")).toHaveTextContent(/earlier inputs/);
+    await userEvent.clear(mass);
+    await userEvent.type(mass, original);
+    expect(screen.queryByTestId("sweep-stale")).not.toBeInTheDocument();
+    await userEvent.selectOptions(panel().getByLabelText("Sweep solver method"), "RK45");
+    expect(screen.getByTestId("sweep-stale")).toBeInTheDocument();
+  });
+});
