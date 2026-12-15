@@ -146,9 +146,9 @@ export function MultiplierPlayground() {
       }
       ctx.font = `12px ${SANS}`;
       ctx.fillStyle = OCHRE;
-      ctx.fillText("new spending in each round", X(5), Y(r[5]!) - 16);
+      ctx.fillText("a one-off 10 alone: its effect fades", X(5), Y(r[5]!) - 16);
       ctx.fillStyle = CREAM;
-      ctx.fillText("running total", X(3), Y(total * 0.5) - 20);
+      ctx.fillText("10 spent every period: output settles higher", X(2.4), Y(total * 0.5) - 20);
       raf = requestAnimationFrame(frame);
     }
     raf = requestAnimationFrame(frame);
@@ -221,11 +221,11 @@ export function MultiplierPlayground() {
         </button>
       </div>
       <p className="pg-note">
-        The government spends 10 more every period. In the first period that 10 is income for
-        someone, who spends part of it, which is income for someone else, and so on. The bars show
-        how much each round adds, and the line shows output so far. Because every round is a fixed
-        share of the last, the rounds add up to a finite total, and output settles higher by that
-        amount.
+        Two cases share one picture. Bars: the government spends an extra 10 once. That 10 is income
+        for someone, who spends part of it, which is income for someone else, so the effect on
+        output in each later period is a fixed share of the one before and fades to zero. Line: the
+        government spends an extra 10 every period. Each period's 10 adds its own fading bar, so
+        output is the running total of the bars, and it settles higher by 10 × the multiplier.
       </p>
 
       <h3>Where an extra unit of income goes</h3>
