@@ -9,9 +9,9 @@ other branch is warned by the start brief and shown this file from origin/<worki
 # SimForge handoff
 
 ## Next action
-**Choose the Phase 7 rollout** (design system and IB-student page layout), then review the two
-open draft PRs: the student-walkthrough bug fixes (`fix/student-walkthrough-bugs`) and A3
-(`feature/ib-e3-government-intervention`). GitHub CI is the full check (decision 2026-12-10).
+Review A3 (`feature/ib-e3-government-intervention`); the student-walkthrough bug fixes are
+merged and `main` is merged into this branch. The Phase 7 rollout is chosen (design system
+first; plan in `docs/plans/ROADMAP_7_PHASE_PLAN.md` on its own branch). GitHub CI is the full check (decision 2026-12-10).
 Known red: none. The Next.js security notice still stops the first `next dev`/`next build`
 (a retry passes).
 
