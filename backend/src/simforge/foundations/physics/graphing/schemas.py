@@ -20,10 +20,13 @@ MIN_SPREAD = 1e-9  # x spread at least 1e-9·max|x|: vertices are ill-conditione
 
 
 class GraphPoint(FoundationsInput):
-    x: float = Field(ge=-MAX_VALUE, le=MAX_VALUE, description="x value.")
-    y: float = Field(ge=-MAX_VALUE, le=MAX_VALUE, description="y value.")
+    x: float = Field(strict=True, ge=-MAX_VALUE, le=MAX_VALUE, description="x value.")
+    y: float = Field(strict=True, ge=-MAX_VALUE, le=MAX_VALUE, description="y value.")
     delta_y: float = Field(
-        gt=0.0, le=MAX_VALUE, description="Absolute uncertainty Δy: the bar runs y ± Δy."
+        strict=True,
+        gt=0.0,
+        le=MAX_VALUE,
+        description="Absolute uncertainty Δy: the bar runs y ± Δy.",
     )
 
 

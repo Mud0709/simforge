@@ -40,24 +40,32 @@ class UncertaintyInputs(FoundationsInput):
     """The run's inputs (echoed in the response; the request adds save_experiment)."""
 
     operation: Operation = Field(default="multiply", description="What to do with a and b.")
-    a: float = Field(default=10.0, ge=-MAX_VALUE, le=MAX_VALUE, description="Measured value a.")
+    a: float = Field(
+        strict=True, default=10.0, ge=-MAX_VALUE, le=MAX_VALUE, description="Measured value a."
+    )
     delta_a: float = Field(
+        strict=True,
         default=0.1,
         ge=MIN_DELTA,
         le=MAX_VALUE,
         description="Absolute uncertainty Δa (the half-width of the range a ± Δa).",
     )
     b: float = Field(
+        strict=True,
         default=5.0,
         ge=-MAX_VALUE,
         le=MAX_VALUE,
         description="Measured value b (not used by power, still checked).",
     )
     delta_b: float = Field(
-        default=0.2, ge=MIN_DELTA, le=MAX_VALUE, description="Absolute uncertainty Δb."
+        strict=True, default=0.2, ge=MIN_DELTA, le=MAX_VALUE, description="Absolute uncertainty Δb."
     )
     exponent: float = Field(
-        default=2.0, ge=-4.0, le=4.0, description="n for power (aⁿ); not 0. Ignored otherwise."
+        strict=True,
+        default=2.0,
+        ge=-4.0,
+        le=4.0,
+        description="n for power (aⁿ); not 0. Ignored otherwise.",
     )
     error_shape: ErrorShape = Field(
         default="uniform",
