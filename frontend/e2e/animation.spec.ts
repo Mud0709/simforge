@@ -1,5 +1,7 @@
 import { expect, test, type Page, type Response } from "@playwright/test";
 
+import { fillExact } from "./helpers";
+
 // Full stack for the animation (roadmap 2.6): browser -> Next.js -> FastAPI -> SciPy. The
 // expected numbers are the API's own series, read from the response the page received (the
 // series are what the animation may show; no science is computed here), compared exactly with
@@ -19,9 +21,14 @@ const last = (a: number[]) => a[a.length - 1]!;
 /** Press Run and return the series of the simulate response the page receives. */
 async function runAndSeries(page: Page, endsWith: string): Promise<Series> {
   const isRun = (r: Response) => r.request().method() === "POST" && r.url().endsWith(endsWith);
+  // The oscillator is a textbook page (Phase 7.2): its run button sits in the exact-numbers box.
+  const textbook = endsWith === "/physics/oscillator/simulate";
+  if (textbook) await fillExact(page, {});
   const [response] = await Promise.all([
     page.waitForResponse(isRun),
-    page.getByRole("button", { name: "Run simulation" }).click(),
+    page
+      .getByRole("button", { name: textbook ? "Run with these numbers" : "Run simulation" })
+      .click(),
   ]);
   const body = (await response.json()) as { series: Series };
   await expect(slider(page)).toBeVisible();
@@ -116,10 +123,8 @@ test("oscillator page: End shows t = the typed duration; the D9 warning appears 
   page,
 }) => {
   await page.goto("/physics/oscillator");
-  await page.getByRole("button", { name: "Simple" }).click();
-  await page.getByLabel(/^Mass/).fill("1");
-  await page.getByLabel(/^Spring constant/).fill(K_2PI);
-  await page.getByLabel(/^Duration/).fill("20");
+  await page.getByRole("button", { name: "with no drag" }).click();
+  await fillExact(page, { Mass: "1", "Spring constant": K_2PI, Duration: "20" });
   const s = await runAndSeries(page, "/physics/oscillator/simulate");
 
   await slider(page).focus();

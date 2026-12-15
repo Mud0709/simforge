@@ -11,7 +11,7 @@ const region = (page: Page, name: string) => page.getByRole("region", { name });
 
 test("the page is reached from the oscillator page and runs its default", async ({ page }) => {
   await page.goto("/physics/oscillator");
-  await page.getByRole("link", { name: /Compare integrators on the oscillator/ }).click();
+  await page.getByRole("link", { name: /compare integrators on the oscillator/i }).click();
   await expect(page).toHaveURL(/\/physics\/oscillator\/integrators$/);
 
   await page.getByRole("button", { name: "Run study" }).click();

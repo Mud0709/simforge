@@ -23,6 +23,19 @@ for (const scheme of ["light", "dark"] as const) {
         await page.screenshot({ path: `screenshots/${scheme}/${name}.png`, fullPage: true });
       });
     }
+    // Phase 7.2: the textbook oscillator page, after its first (unsaved) run is back.
+    for (const [name, width] of [
+      ["oscillator", 1280],
+      ["oscillator-375", 375],
+    ] as const) {
+      test(name, async ({ page }) => {
+        await page.setViewportSize({ width, height: 900 });
+        await page.goto("/physics/oscillator");
+        await expect(page.getByTestId("result-sentence")).toBeVisible();
+        await expect(page.locator(".chart .main-svg").first()).toBeVisible();
+        await page.screenshot({ path: `screenshots/${scheme}/${name}.png`, fullPage: true });
+      });
+    }
     test("the open Physics menu", async ({ page }) => {
       await page.goto("/");
       await page

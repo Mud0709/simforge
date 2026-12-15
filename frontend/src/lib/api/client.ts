@@ -211,6 +211,14 @@ export class ApiError extends Error {
   }
 }
 
+/** A request the page cancelled itself (a newer one replaced it); never shown as an error. */
+export class AbortedError extends Error {
+  constructor() {
+    super("Request cancelled");
+    this.name = "AbortedError";
+  }
+}
+
 type FastApiDetail = string | { loc?: (string | number)[]; msg?: string }[];
 
 export function describeError(detail: FastApiDetail | undefined, status: number): string {
@@ -235,7 +243,10 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
       ...init,
       headers: { "Content-Type": "application/json", ...init?.headers },
     });
-  } catch {
+  } catch (err) {
+    if (init?.signal?.aborted || (err instanceof Error && err.name === "AbortError")) {
+      throw new AbortedError();
+    }
     throw new ApiError(0, "Could not reach the SimForge API. Is the backend running on :8000?");
   }
   if (!res.ok) {
@@ -256,8 +267,15 @@ export function simulateQuadraticDrag(body: QuadraticDragRequest): Promise<Quadr
   });
 }
 
-export function simulateOscillator(body: OscillatorRequest): Promise<OscillatorResponse> {
-  return request("/physics/oscillator/simulate", { method: "POST", body: JSON.stringify(body) });
+export function simulateOscillator(
+  body: OscillatorRequest,
+  signal?: AbortSignal,
+): Promise<OscillatorResponse> {
+  return request("/physics/oscillator/simulate", {
+    method: "POST",
+    body: JSON.stringify(body),
+    signal,
+  });
 }
 
 export function runAngleSweep(body: AngleSweepRequest): Promise<AngleSweepResponse> {
