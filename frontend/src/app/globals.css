@@ -1211,3 +1211,23 @@ html:has(.paper-theme) {
   grid-template-columns: repeat(2, 1fr);
   gap: 1.6rem;
 }
+
+.mp-split {
+  display: flex;
+  height: 3rem;
+  border-radius: 6px;
+  overflow: hidden;
+  margin: 0.5rem 0;
+  font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: #26231e;
+}
+.mp-split span {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+}

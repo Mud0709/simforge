@@ -1,0 +1,293 @@
+"use client";
+
+import { useEffect, useRef, useState } from "react";
+
+import { leaks, multiplier, respent, rounds, withdrawal } from "@/lib/economy/multiplierModel";
+import { formatSig } from "@/lib/format";
+import { PgKnob } from "./PgKnob";
+
+type Vals = { mpc: number; tax: number; imports: number };
+
+const DEFAULTS: Vals = { mpc: 0.8, tax: 0.2, imports: 0.1 };
+const G = 10;
+const ROUNDS = 14;
+const SECONDS_PER_ROUND = 0.55;
+
+const SETS: { name: string; text: string; v: Vals }[] = [
+  {
+    name: "Textbook",
+    text: "People spend 80% of extra income, and there are no taxes or imports.",
+    v: { mpc: 0.8, tax: 0, imports: 0 },
+  },
+  {
+    name: "Small open economy",
+    text: "Much of each extra unit is spent on imports, so it leaks abroad.",
+    v: { mpc: 0.8, tax: 0.2, imports: 0.3 },
+  },
+  {
+    name: "Thrifty households",
+    text: "People save most of their extra income. The effect fades fast.",
+    v: { mpc: 0.4, tax: 0.2, imports: 0.1 },
+  },
+  {
+    name: "Big spenders, low tax",
+    text: "Almost everything is re-spent, so the effect is large and slow.",
+    v: { mpc: 0.95, tax: 0.05, imports: 0.02 },
+  },
+];
+
+const CREAM = "#f4ecd8";
+const OCHRE = "#d9a649";
+const BLUE = "#7ba7c2";
+const SANS = "Helvetica Neue, Helvetica, Arial, sans-serif";
+
+/**
+ * The top of the multiplier page: the government spends 10 more every period. That becomes
+ * income, part is re-spent, and so on round by round. Bars are each round's new spending, the
+ * line is the running total, and the dashed line is where it ends up (`multiplierModel.ts`).
+ */
+export function MultiplierPlayground() {
+  const [v, setV] = useState<Vals>(DEFAULTS);
+  const vRef = useRef(v);
+  const stage = useRef<HTMLCanvasElement>(null);
+  const sim = useRef({ now: 0, paused: false, round: 0 });
+  const [paused, setPaused] = useState(false);
+  useEffect(() => {
+    vRef.current = v;
+  }, [v]);
+
+  useEffect(() => {
+    const c = stage.current;
+    if (!c) return;
+    const c0 = c.getContext("2d");
+    if (!c0) return;
+    const cv: HTMLCanvasElement = c;
+    const ctx: CanvasRenderingContext2D = c0;
+    let raf = 0;
+    let last = performance.now();
+    function frame(nowMs: number) {
+      const s = sim.current;
+      if (!s.paused) {
+        s.now += Math.min(0.05, (nowMs - last) / 1000);
+        s.round = Math.floor(s.now / SECONDS_PER_ROUND);
+        if (s.round > ROUNDS + 5) s.now = 0;
+      }
+      last = nowMs;
+      const p = vRef.current;
+      const dpr = window.devicePixelRatio || 1;
+      const w = cv.clientWidth;
+      const h = cv.clientHeight;
+      if (cv.width !== Math.round(w * dpr) || cv.height !== Math.round(h * dpr)) {
+        cv.width = Math.round(w * dpr);
+        cv.height = Math.round(h * dpr);
+      }
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      ctx.fillStyle = "#26332f";
+      ctx.fillRect(0, 0, w, h);
+      const padL = 60;
+      const padR = 24;
+      const padT = 24;
+      const padB = 36;
+      const total = G * multiplier(p);
+      const ymax = Math.max(total, G) * 1.12;
+      const X = (k: number) => padL + ((w - padL - padR) * (k + 0.5)) / ROUNDS;
+      const Y = (y: number) => h - padB - ((h - padT - padB) * y) / ymax;
+      const bw = ((w - padL - padR) / ROUNDS) * 0.6;
+      ctx.strokeStyle = "rgba(244,236,216,.55)";
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.moveTo(padL, padT);
+      ctx.lineTo(padL, h - padB);
+      ctx.lineTo(w - padR, h - padB);
+      ctx.stroke();
+      ctx.fillStyle = "rgba(244,236,216,.8)";
+      ctx.font = `12px ${SANS}`;
+      ctx.fillText("round of spending", w - padR - 110, h - 2);
+      for (let k = 0; k < ROUNDS; k += 2) ctx.fillText(String(k), X(k) - 4, h - padB + 16);
+      ctx.fillText("output", 6, padT - 8);
+      ctx.fillText("0", padL - 14, h - padB + 4);
+      ctx.fillText(formatSig(total, 3), 6, Y(total) + 4);
+      // where it ends up
+      ctx.setLineDash([4, 5]);
+      ctx.strokeStyle = "rgba(244,236,216,.6)";
+      ctx.beginPath();
+      ctx.moveTo(padL, Y(total));
+      ctx.lineTo(w - padR, Y(total));
+      ctx.stroke();
+      ctx.setLineDash([]);
+      ctx.fillStyle = CREAM;
+      ctx.font = `600 13px ${SANS}`;
+      ctx.fillText(
+        `where it ends up: ${G} × ${formatSig(multiplier(p), 3)} = ${formatSig(total, 3)}`,
+        padL + 12,
+        Y(total) - 8,
+      );
+      const r = rounds(p, G, ROUNDS);
+      const shown = Math.min(ROUNDS, sim.current.round + 1);
+      let cum = 0;
+      const pts: [number, number][] = [];
+      for (let k = 0; k < shown; k++) {
+        cum += r[k]!;
+        pts.push([X(k), Y(cum)]);
+        ctx.fillStyle = OCHRE;
+        ctx.fillRect(X(k) - bw / 2, Y(r[k]!), bw, h - padB - Y(r[k]!));
+      }
+      ctx.strokeStyle = CREAM;
+      ctx.lineWidth = 2.5;
+      ctx.beginPath();
+      pts.forEach(([x, y], i) => (i === 0 ? ctx.moveTo(x, y) : ctx.lineTo(x, y)));
+      ctx.stroke();
+      ctx.fillStyle = CREAM;
+      for (const [x, y] of pts) {
+        ctx.beginPath();
+        ctx.arc(x, y, 3.5, 0, 7);
+        ctx.fill();
+      }
+      ctx.font = `12px ${SANS}`;
+      ctx.fillStyle = OCHRE;
+      ctx.fillText("new spending in each round", X(5), Y(r[5]!) - 16);
+      ctx.fillStyle = CREAM;
+      ctx.fillText("running total", X(3), Y(total * 0.5) - 20);
+      raf = requestAnimationFrame(frame);
+    }
+    raf = requestAnimationFrame(frame);
+    return () => cancelAnimationFrame(raf);
+  }, []);
+
+  const knob = (
+    key: keyof Vals,
+    tone: "k" | "m" | "b",
+    label: string,
+    min: number,
+    max: number,
+    help: string,
+  ) => (
+    <PgKnob
+      id={`mp-${key}`}
+      label={label}
+      unit=""
+      value={v[key]}
+      min={min}
+      max={max}
+      step={0.01}
+      help={help}
+      tone={tone}
+      onChange={(x) => setV((d) => ({ ...d, [key]: x }))}
+      onCommit={(x) => setV((d) => ({ ...d, [key]: x }))}
+    />
+  );
+  const b = respent(v);
+  const l = leaks(v);
+  const valid = b >= 0 && b < 1;
+  const pct = (x: number) => `${formatSig(x * 100, 3)}%`;
+  return (
+    <section className="pg" aria-label="Interactive multiplier" data-testid="playground">
+      <div className="pg-stage">
+        <canvas
+          ref={stage}
+          style={{ height: 340 }}
+          role="img"
+          aria-label="Bars show the extra spending in each round, shrinking round by round. A line shows the running total rising towards a dashed line, the long-run change in output."
+        />
+      </div>
+      <div className="pg-bar">
+        <span>
+          <b>
+            {valid
+              ? `Multiplier ${formatSig(multiplier(v), 3)}: spending 10 more every period raises output by ${formatSig(G * multiplier(v), 3)} in the end.`
+              : "Pick numbers where less than all of each extra unit is re-spent."}
+          </b>{" "}
+          {valid ? `Each round passes on ${pct(b)} of the one before it.` : ""}
+        </span>
+        <span className="pg-sp" />
+        <button type="button" className="pg-primary" onClick={() => (sim.current.now = 0)}>
+          Play again
+        </button>
+        <button
+          type="button"
+          aria-pressed={paused}
+          onClick={() => {
+            sim.current.paused = !paused;
+            setPaused(!paused);
+          }}
+        >
+          {paused ? "Resume" : "Pause"}
+        </button>
+        <button type="button" onClick={() => setV(DEFAULTS)}>
+          Reset settings
+        </button>
+      </div>
+      <p className="pg-note">
+        The government spends 10 more every period, for good. That spending is someone&apos;s
+        income. They spend part of it, which is the next person&apos;s income, and so on. Each
+        round&apos;s new spending is a fixed fraction of the last, so the rounds add up to a finite
+        total.
+      </p>
+
+      <h3>Where an extra unit of income goes</h3>
+      <div
+        className="mp-split"
+        role="img"
+        aria-label={`Of each extra unit of income, ${pct(b)} is re-spent at home, ${pct(l.saved)} is saved, ${pct(l.taxed)} is taxed and ${pct(l.imported)} is spent on imports.`}
+      >
+        <span style={{ flex: Math.max(b, 0), background: BLUE }}>re-spent {pct(b)}</span>
+        <span style={{ flex: l.saved, background: OCHRE }}>saved {pct(l.saved)}</span>
+        <span style={{ flex: l.taxed, background: "#c9604f" }}>taxed {pct(l.taxed)}</span>
+        <span style={{ flex: l.imported, background: "#b8b2a4" }}>imports {pct(l.imported)}</span>
+      </div>
+      <p className="pg-note">
+        Saving, tax and imports are the three leaks. They add up to {formatSig(withdrawal(v), 3)},
+        so the multiplier is 1 ÷ {formatSig(withdrawal(v), 3)}.
+      </p>
+
+      <h3>Try these settings</h3>
+      <div className="pg-sets">
+        {SETS.map((s) => (
+          <button key={s.name} type="button" onClick={() => setV(s.v)}>
+            <b>{s.name}</b>
+            <span>{s.text}</span>
+          </button>
+        ))}
+      </div>
+
+      <h3>What changes the multiplier</h3>
+      <div className="pg-knobs">
+        {knob(
+          "mpc",
+          "k",
+          "Marginal propensity to consume",
+          0.2,
+          0.98,
+          "The share of extra income that households spend.",
+        )}
+        {knob(
+          "tax",
+          "m",
+          "Share of income taxed",
+          0,
+          0.5,
+          "The share of extra income taken as tax.",
+        )}
+        {knob(
+          "imports",
+          "b",
+          "Marginal propensity to import",
+          0,
+          0.5,
+          "The share of extra income spent on goods made abroad.",
+        )}
+      </div>
+
+      <h3>Why a small leak matters</h3>
+      <p>
+        A leak does not just remove its share once. It removes that share in every round, so the
+        later rounds shrink faster. The multiplier is 1 divided by the total leakage: halve the
+        leakage and the multiplier doubles.
+      </p>
+      <p className="pg-try">
+        Try this. On the Textbook setting the multiplier is 5. Add a 20% tax. Before you look,
+        predict whether the multiplier falls a little or a lot, then check.
+      </p>
+    </section>
+  );
+}

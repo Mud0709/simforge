@@ -25,6 +25,7 @@ import {
   MultiplierSummary,
   MultiplierValidation,
 } from "./MultiplierResults";
+import { MultiplierPlayground } from "./MultiplierPlayground";
 import { NumberField } from "./NumberField";
 import { ReferenceRunPanel } from "./ReferenceRunPanel";
 import { ShockListEditor, type ShockValues } from "./ShockListEditor";
@@ -176,29 +177,34 @@ export function MultiplierLab() {
   );
 
   return (
-    <Workspace
-      parameters={form}
-      status={runStatus(status, result)}
-      staleNote={result && resultKey !== currentKey ? STALE_INPUTS_NOTE : null}
-      reference={
-        (result || referenceRun.reference) && (
-          <ReferenceRunPanel run={referenceRun} current={result} modelIds={PAGE_MODELS} />
-        )
-      }
-      visualisation={
-        result && <MultiplierCharts result={result} reference={referenceRun.response} />
-      }
-      results={result && <MultiplierSummary result={result} />}
-      assumptions={result && <MultiplierAssumptions result={result} />}
-      validation={result && <MultiplierValidation result={result} />}
-      placeholders={{
-        visualisation:
-          "Run the model to see output, the deviation from baseline, the rounds of spending " +
-          "and the budget balance.",
-        results: "The multiplier and the response to your shocks appear here.",
-        assumptions: "The equations and assumptions are listed with every run.",
-        validation: "Each run reports its own numerical checks here.",
-      }}
-    />
+    <>
+      <MultiplierPlayground />
+      <h2 className="pg-labhead">The full lab</h2>
+      <p>The same model, with exact controls and up to four shocks.</p>
+      <Workspace
+        parameters={form}
+        status={runStatus(status, result)}
+        staleNote={result && resultKey !== currentKey ? STALE_INPUTS_NOTE : null}
+        reference={
+          (result || referenceRun.reference) && (
+            <ReferenceRunPanel run={referenceRun} current={result} modelIds={PAGE_MODELS} />
+          )
+        }
+        visualisation={
+          result && <MultiplierCharts result={result} reference={referenceRun.response} />
+        }
+        results={result && <MultiplierSummary result={result} />}
+        assumptions={result && <MultiplierAssumptions result={result} />}
+        validation={result && <MultiplierValidation result={result} />}
+        placeholders={{
+          visualisation:
+            "Run the model to see output, the deviation from baseline, the rounds of spending " +
+            "and the budget balance.",
+          results: "The multiplier and the response to your shocks appear here.",
+          assumptions: "The equations and assumptions are listed with every run.",
+          validation: "Each run reports its own numerical checks here.",
+        }}
+      />
+    </>
   );
 }
