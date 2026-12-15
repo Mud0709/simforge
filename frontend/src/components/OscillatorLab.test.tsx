@@ -431,7 +431,7 @@ describe("OscillatorLab: running on its own", () => {
     expect(status).toBe(statusLine());
     expect(status).toHaveAttribute("aria-live", "polite");
     expect(status).toHaveTextContent(`Showing run ${id}.`);
-    expect(status).toHaveTextContent("Run a1b2c3d4, not saved yet.");
+    expect(status).toHaveTextContent("Not saved yet.");
   });
 
   it("explains the empty figures before the first run is back, with no player yet", () => {
@@ -584,7 +584,7 @@ describe("OscillatorLab: keeping a run", () => {
     await waitFor(() =>
       expect(screen.queryByRole("button", { name: "Keep this run" })).not.toBeInTheDocument(),
     );
-    expect(statusLine()).toHaveTextContent(", saved.");
+    expect(statusLine()).toHaveTextContent("Saved to your experiment log.");
     expect(screen.getByRole("link", { name: "See it in the experiment log" })).toHaveAttribute(
       "href",
       "/experiments",
@@ -756,13 +756,13 @@ describe("OscillatorLab: the charts and the animation", () => {
       expect(vis.getByRole("img", { name })).toBeInTheDocument();
     }
     const disp = charts.get(DISPLACEMENT)!;
-    expect(disp[0]!.name).toBe("Displacement (numerical, DOP853)");
+    expect(disp[0]!.name).toBe("Where the block is (computer)");
     expect(disp[0]!.x).toEqual([0, 10, 20]);
     expect(disp[0]!.y).toEqual([0.1, -0.05, 0.02]);
-    expect(disp[1]!.name).toBe("Exact (formula)");
+    expect(disp[1]!.name).toBe("Where the block is (exact formula)");
     expect(disp[1]!.line?.dash).toBe("dash");
     // The envelope +-R e^(-gamma t), dotted, only when underdamped: +e and -e.
-    const env = disp.filter((t) => t.name?.startsWith("Envelope"));
+    const env = disp.filter((t) => t.name?.startsWith("Fade-out limit"));
     expect(env).toHaveLength(2);
     expect(env.map((t) => t.line?.dash)).toEqual(["dot", "dot"]);
     expect(env[0]!.y).toEqual([0.1, 0.0082, 0.00067]);
@@ -779,14 +779,14 @@ describe("OscillatorLab: the charts and the animation", () => {
   it("draws no envelope when undamped or overdamped (the backend sends null)", async () => {
     await renderLab({ simulate: () => SIMPLE });
     expect(charts.get(DISPLACEMENT)!.map((t) => t.name)).toEqual([
-      "Displacement (numerical, DOP853)",
-      "Exact (formula)",
+      "Where the block is (computer)",
+      "Where the block is (exact formula)",
     ]);
     document.body.innerHTML = "";
     await renderLab({ simulate: () => OVERDAMPED });
     expect(charts.get(DISPLACEMENT)!.map((t) => t.name)).toEqual([
-      "Displacement (numerical, Radau)",
-      "Exact (formula)",
+      "Where the block is (computer)",
+      "Where the block is (exact formula)",
     ]);
   });
 

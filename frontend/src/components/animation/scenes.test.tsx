@@ -151,9 +151,7 @@ describe("OscillatorScene", () => {
     expect(screen.getByTestId("readout")).toHaveTextContent("t = 20 s, sample 3 of 3");
     expect(num(marker("numerical"), "data-x")).toBe(x[2]);
     expect(num(marker("reference"), "data-x")).toBe(xe[2]);
-    expect(screen.getByTestId("scene-caption")).toHaveTextContent(
-      "spring drawn schematically; position to scale",
-    );
+    expect(screen.getByTestId("scene-caption")).toHaveTextContent("positions are to scale");
   });
 
   it("draws the equilibrium mark at x = 0 on a scale set by the larger |x| of both tracks", () => {

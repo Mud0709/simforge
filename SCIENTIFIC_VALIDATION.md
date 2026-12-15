@@ -4520,3 +4520,9 @@ or "within tolerance". Two reasons:
   lost on reload, because the server never stores the file.
 - Assumed, not tested: Plotly's built-in PNG download is enough for chart images, and large
   responses pass the frontend proxy.
+
+## `physics.oscillator` playground (frontend only): free damped motion in closed form
+The drag-and-release figure at the top of the oscillator page plays the **exact closed-form solution** of m x'' + b x' + k x = 0 (`frontend/src/lib/oscillator/freeMotion.ts`). It is **not** the numerical run below it, and the page says so.
+- **Proved (algebra):** the three regimes (zeta < 1, = 1, > 1) are the standard solutions; energy shares are 1/2 m v^2, 1/2 k x^2 and the remainder, so they sum to 1 by construction.
+- **Tested against independent references (Vitest):** undamped x = x0 cos(w0 t); critical case (1 + t) e^-t for m=1, k=1, b=2; overdamped 2e^-t - e^-2t for m=1, k=2, b=3 (tolerance 1e-12, double precision); the ODE residual by central difference (< 1e-3, finite-difference error scale h^2 * |x''''|); velocity against the derivative of position.
+- **Not claimed:** the 1% band around zeta = 1 that is labelled "critical" is a display choice for a slider, not a physical boundary. The drag drops the block at rest (v0 = 0). The playground ignores the drive; the driven oscillator is validated in the sections above.

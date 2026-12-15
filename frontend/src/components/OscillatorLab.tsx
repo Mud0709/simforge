@@ -32,6 +32,7 @@ import {
 } from "./OscillatorResults";
 import { ReferenceRunPanel } from "./ReferenceRunPanel";
 import { ResonanceSweepPanel, type StoredSweepInputs } from "./ResonanceSweepPanel";
+import { OscillatorPlayground } from "./OscillatorPlayground";
 import { TextbookPage } from "./TextbookPage";
 import { STALE_INPUTS_NOTE } from "./Workspace";
 import { useReferenceRun } from "./useReferenceRun";
@@ -287,10 +288,7 @@ export function OscillatorLab() {
     ) : result ? (
       <>
         <span className="sr-only">Showing run {result.metadata.run_id}.</span>
-        <span aria-hidden="true">
-          Run {result.metadata.run_id.slice(0, 8)}
-          {saved ? ", saved." : ", not saved yet."}
-        </span>
+        <span aria-hidden="true">{saved ? "Saved to your experiment log." : "Not saved yet."}</span>
       </>
     ) : (
       ""
@@ -326,6 +324,16 @@ export function OscillatorLab() {
 
   return (
     <>
+      <OscillatorPlayground
+        mass={Number(values.mass)}
+        stiffness={Number(values.spring_constant)}
+        damping={Number(values.damping_coefficient)}
+        onKnob={(name, v) => {
+          const next = { ...valuesRef.current, [name]: String(v) };
+          setValues(next);
+          void run(next, method);
+        }}
+      />
       <TextbookPage
         lede={lede}
         margin={result && !stale && <OscillatorWorking result={result} />}

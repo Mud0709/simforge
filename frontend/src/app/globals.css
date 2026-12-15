@@ -847,3 +847,149 @@ button.secondary[aria-pressed="true"] {
     border-left: 2px solid var(--border);
   }
 }
+
+/* Oscillator playground (Phase 7 redesign): one big word, few words, the block to drag. */
+.pg {
+  max-width: 60rem;
+  margin: 0 auto 3rem;
+  padding: 0 1rem;
+}
+.pg-title {
+  font-size: clamp(4.5rem, 16vw, 11rem);
+  font-weight: 800;
+  line-height: 0.85;
+  letter-spacing: -0.04em;
+  margin: 1rem 0 0.5rem;
+}
+.pg-tag {
+  font-size: 1.4rem;
+  margin: 0 0 1.25rem;
+  color: var(--muted);
+}
+.pg-stage {
+  width: 100%;
+  height: auto;
+  display: block;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  touch-action: none;
+  cursor: grab;
+}
+.pg-svg-note {
+  font-size: 11px;
+  fill: var(--muted);
+}
+.pg-hint {
+  color: var(--muted);
+  font-size: 0.9rem;
+  margin: 0.5rem 0;
+}
+.pg-verdict {
+  margin: 0.75rem 0 1.5rem;
+}
+.pg-badge {
+  display: inline-block;
+  padding: 0.1rem 0.7rem;
+  border-radius: 999px;
+  background: var(--accent-bg);
+  color: var(--accent-fg);
+  font-weight: 600;
+  margin-right: 0.5rem;
+}
+.pg-knobs {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 1.25rem;
+  margin-bottom: 2rem;
+}
+.pg-knob {
+  border-top: 3px solid var(--c);
+  padding-top: 0.5rem;
+}
+.pg-knob label {
+  display: flex;
+  justify-content: space-between;
+  font-weight: 600;
+}
+.pg-knob input {
+  width: 100%;
+  accent-color: var(--c);
+}
+.pg-knob p {
+  margin: 0.25rem 0 0;
+  color: var(--muted);
+  font-size: 0.9rem;
+}
+.pg .k,
+.pg-knob.k {
+  --c: var(--series-1);
+  color: var(--series-1);
+}
+.pg .m,
+.pg-knob.m {
+  --c: var(--series-2);
+  color: var(--series-2);
+}
+.pg .b,
+.pg-knob.b {
+  --c: var(--series-4);
+  color: var(--series-4);
+}
+.pg-knob p {
+  color: var(--muted);
+}
+.pg-two {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 2rem;
+}
+.pg-bar {
+  display: grid;
+  grid-template-columns: 9rem 1fr;
+  gap: 0.75rem;
+  align-items: center;
+  margin: 0.4rem 0;
+}
+.pg-track {
+  background: var(--grid);
+  border-radius: 999px;
+  height: 0.9rem;
+  overflow: hidden;
+}
+.pg-track i {
+  display: block;
+  height: 100%;
+  border-radius: 999px;
+  background: var(--series-1);
+}
+.pg-track i.m {
+  background: var(--series-2);
+}
+.pg-track i.b {
+  background: var(--series-4);
+}
+.pg-formula {
+  margin: 0.5rem 0;
+}
+.pg-legend {
+  color: var(--muted);
+  font-size: 0.95rem;
+}
+.pg-check {
+  margin-top: 1.5rem;
+  padding: 0.75rem 1rem;
+  border-left: 3px solid var(--accent);
+  background: var(--surface);
+}
+@media (max-width: 760px) {
+  .pg-knobs,
+  .pg-two {
+    grid-template-columns: 1fr;
+  }
+}
+/* Buttons that sit together get a gap instead of touching. */
+.animation-controls,
+.tb-lede button + button {
+  gap: 0.5rem;
+}

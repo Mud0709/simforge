@@ -93,14 +93,14 @@ function OscillatorChartsView({
       {
         x: series.t,
         y: series.x,
-        name: `Displacement (numerical, ${solver.method})`,
+        name: "Where the block is (computer)",
         mode: "lines",
         line: { color: NUMERICAL, width: 2 },
       },
       {
         x: series.t,
         y: series.x_exact,
-        name: "Exact (formula)",
+        name: "Where the block is (exact formula)",
         mode: "lines",
         line: { color: EXACT, width: 2, dash: "dash" },
       },
@@ -112,21 +112,21 @@ function OscillatorChartsView({
         {
           x: series.t,
           y: envelope,
-          name: "Envelope +R e^(−γt) (formula)",
+          name: "Fade-out limit",
           mode: "lines",
           line: style,
         },
         {
           x: series.t,
           y: envelope.map((e) => -e),
-          name: "Envelope −R e^(−γt) (formula)",
+          name: "Fade-out limit (below)",
           mode: "lines",
           line: style,
         },
       );
     }
     return traces;
-  }, [series, solver.method, overlay]);
+  }, [series, overlay]);
 
   const energy = useMemo<Data[]>(
     () => [

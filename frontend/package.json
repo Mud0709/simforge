@@ -20,6 +20,7 @@
     "gen:api": "openapi-typescript src/lib/api/openapi.json --default-non-nullable false -o src/lib/api/schema.d.ts && prettier --write src/lib/api/schema.d.ts"
   },
   "dependencies": {
+    "katex": "^0.16.47",
     "next": "16.4.1",
     "plotly.js-dist-min": "4.1.2",
     "react": "19.3.1",

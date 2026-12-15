@@ -6,6 +6,7 @@
  */
 import { memo, useMemo } from "react";
 
+import { formatSig } from "@/lib/format";
 import { fitTransform } from "@/lib/animation/timeline";
 import { AnimationPlayer, type Frame } from "./AnimationPlayer";
 
@@ -106,8 +107,8 @@ function OscillatorSceneView({ t, x, xExact, cycles }: Props) {
           />
         </svg>
         <p className="note" data-testid="scene-caption">
-          Solid marker, numerical x = {xn} m (sample {num.sample + 1} of {t.length}); hollow marker,
-          exact x = {xe} m; spring drawn schematically; position to scale.
+          Filled dot: the computer&apos;s answer, x = {formatSig(xn, 3)} m. Ring: the exact formula,
+          x = {formatSig(xe, 3)} m. Spring coils are only a drawing; positions are to scale.
           {num.ended ? " Ended." : ""}
         </p>
       </div>
