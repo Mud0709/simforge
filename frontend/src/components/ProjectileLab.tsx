@@ -24,6 +24,7 @@ import {
   ProjectileSummary,
   ProjectileValidation,
 } from "./ProjectileResults";
+import { ProjectilePlayground } from "./ProjectilePlayground";
 import { STALE_INPUTS_NOTE, Workspace, runStatus } from "./Workspace";
 import { useReferenceRun } from "./useReferenceRun";
 import { useReopenedRun } from "./useReopenedRun";
@@ -86,14 +87,21 @@ export function ProjectileLab() {
     e.preventDefault();
     setTouched(true);
     if (hasErrors) return;
-    const num = (name: string) => Number(values[name]);
-    const key = currentKey;
+    await runWith(values);
+  }
+
+  /** Run the simulation for these values (the playground's settings run it as they change). */
+  async function runWith(vals: FormValues) {
+    const bad = ALL_FIELDS.some((f) => validateField(f, vals[f.name] ?? "") !== null);
+    if (bad) return;
+    const num = (name: string) => Number(vals[name]);
+    const key = JSON.stringify([vals, method]);
     setStatus("running");
     setApiError(null);
     try {
       setResult(
         await simulateProjectile({
-          parameters: toProjectileParameters(values),
+          parameters: toProjectileParameters(vals),
           solver: { method, rtol: num("rtol"), atol: num("atol") },
         }),
       );
@@ -156,48 +164,88 @@ export function ProjectileLab() {
     </form>
   );
 
-  return (
-    <Workspace
-      parameters={form}
-      status={runStatus(status, result)}
-      staleNote={result && resultKey !== currentKey ? STALE_INPUTS_NOTE : null}
-      reference={
-        (result || referenceRun.reference) && (
-          <ReferenceRunPanel run={referenceRun} current={result} modelIds={PAGE_MODELS} />
-        )
+  const stale = result !== null && resultKey !== currentKey;
+  const playground = (
+    <ProjectilePlayground
+      speed={Number(values.initial_speed)}
+      angle={Number(values.launch_angle_deg)}
+      drag={Number(values.drag_coefficient)}
+      mass={Number(values.mass)}
+      height={Number(values.launch_height)}
+      gravity={Number(values.gravity)}
+      check={
+        result && !stale
+          ? {
+              position: result.comparison.max_position_error,
+              energy: result.comparison.max_energy_balance_residual,
+            }
+          : null
       }
-      visualisation={
-        result && (
-          <>
-            <ProjectileCharts result={result} reference={referenceRun.response} />
-            <h3>Animation</h3>
-            <ProjectileScene
-              key={result.metadata.run_id}
-              t={result.series.t}
-              x={result.series.x_numerical}
-              y={result.series.y_numerical}
-              refT={result.series.t}
-              refX={result.series.x_analytical}
-              refY={result.series.y_analytical}
-              referenceLabel="Exact position at the numerical grid's times"
-            />
-          </>
-        )
-      }
-      results={result && <ProjectileSummary result={result} referenceRun={referenceRun} />}
-      assumptions={result && <ProjectileAssumptions result={result} />}
-      validation={result && <ProjectileValidation result={result} />}
-      placeholders={{
-        visualisation:
-          "Set the parameters and run the simulation. The trajectory and energy budget appear " +
-          "here.",
-        results:
-          "Flight time, range, maximum height and impact speed from the analytical solution.",
-        assumptions: "The model's assumptions are listed with every run.",
-        validation:
-          "SimForge solves the motion twice, analytically and with an adaptive Runge–Kutta " +
-          "solver, and reports here how far apart the two are.",
+      onCommit={(name, v) => {
+        const next = { ...values, [name]: String(v) };
+        setValues(next);
+        void runWith(next);
+      }}
+      onSet={(v) => {
+        const next = {
+          ...values,
+          initial_speed: String(v.speed),
+          launch_angle_deg: String(v.angle),
+          drag_coefficient: String(v.drag),
+          mass: String(v.mass),
+        };
+        setValues(next);
+        void runWith(next);
       }}
     />
+  );
+
+  return (
+    <>
+      {playground}
+      <h2 className="pg-labhead">The full lab</h2>
+      <Workspace
+        parameters={form}
+        status={runStatus(status, result)}
+        staleNote={result && resultKey !== currentKey ? STALE_INPUTS_NOTE : null}
+        reference={
+          (result || referenceRun.reference) && (
+            <ReferenceRunPanel run={referenceRun} current={result} modelIds={PAGE_MODELS} />
+          )
+        }
+        visualisation={
+          result && (
+            <>
+              <ProjectileCharts result={result} reference={referenceRun.response} />
+              <h3>Animation</h3>
+              <ProjectileScene
+                key={result.metadata.run_id}
+                t={result.series.t}
+                x={result.series.x_numerical}
+                y={result.series.y_numerical}
+                refT={result.series.t}
+                refX={result.series.x_analytical}
+                refY={result.series.y_analytical}
+                referenceLabel="Exact position at the numerical grid's times"
+              />
+            </>
+          )
+        }
+        results={result && <ProjectileSummary result={result} referenceRun={referenceRun} />}
+        assumptions={result && <ProjectileAssumptions result={result} />}
+        validation={result && <ProjectileValidation result={result} />}
+        placeholders={{
+          visualisation:
+            "Set the parameters and run the simulation. The trajectory and energy budget appear " +
+            "here.",
+          results:
+            "Flight time, range, maximum height and impact speed from the analytical solution.",
+          assumptions: "The model's assumptions are listed with every run.",
+          validation:
+            "SimForge solves the motion twice, analytically and with an adaptive Runge–Kutta " +
+            "solver, and reports here how far apart the two are.",
+        }}
+      />
+    </>
   );
 }

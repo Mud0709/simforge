@@ -7,17 +7,16 @@ export const metadata: Metadata = { title: "Projectile motion" };
 
 export default function ProjectilePage() {
   return (
-    <>
-      <header className="page-header">
-        <h1>Projectile motion with linear drag</h1>
-        <p>
-          A point mass under uniform gravity with drag force <i>F</i> = −<i>b</i>
-          <b>v</b>. This case has an exact solution, so the numerical solver can be checked against
-          it. Set <i>b</i> = 0 for motion in a vacuum.
+    <div className="paper-theme">
+      <header className="paper-header">
+        <h1>Projectile motion</h1>
+        <p className="pg-lead">
+          Launch a ball and watch where it lands. Friction from the air or water slows it. Set the
+          friction to 0 for motion in a vacuum.
         </p>
         <p>
           <Link href="/physics/projectile/quadratic-drag">
-            Projectile motion with quadratic drag (no exact solution) →
+            Friction that grows with the square of the speed (no exact solution) →
           </Link>
         </p>
         <p>
@@ -27,6 +26,6 @@ export default function ProjectilePage() {
         </p>
       </header>
       <ProjectileLab />
-    </>
+    </div>
   );
 }
