@@ -1,4 +1,5 @@
-"""IB Foundations (Track A) Economics modules over HTTP: A1, the market lab (E1 + E2)."""
+"""IB Foundations (Track A) Economics modules over HTTP: A1, the market lab (E1 + E2), and A3,
+taxes, subsidies and price controls (E3)."""
 
 from __future__ import annotations
 
@@ -11,6 +12,12 @@ from simforge.api.runs import ModelEntry, Tolerance, execute
 from simforge.core import formatting as fmt
 from simforge.core.schemas import ModelInfo, RunMetadata
 from simforge.economy.equations import ILLUSTRATIVE_NOTE
+from simforge.foundations.economy.intervention import model as intervention
+from simforge.foundations.economy.intervention.schemas import (
+    InterventionInputs,
+    InterventionRequest,
+    InterventionResponse,
+)
 from simforge.foundations.economy.market import model as market
 from simforge.foundations.economy.market.schemas import (
     MarketInputs,
@@ -92,3 +99,90 @@ def market_info() -> ModelInfo:
 @router.post("/market/simulate")
 async def simulate_market(request: MarketRequest, repo: Repository) -> MarketResponse:
     return await execute(MARKET, request, repo, save=request.save_experiment)
+
+
+_INTERVENTION_FIELDS = set(InterventionInputs.model_fields)
+
+
+def _intervention_response(
+    request: InterventionRequest, r: intervention.InterventionComputation, metadata: RunMetadata
+) -> InterventionResponse:
+    return InterventionResponse(
+        model=intervention.MODEL_INFO,
+        parameters=InterventionInputs.model_validate(
+            request.model_dump(include=_INTERVENTION_FIELDS)
+        ),
+        units=intervention.UNITS,
+        assumptions=intervention.ASSUMPTIONS,
+        equations=intervention.EQUATIONS,
+        before=r.before,
+        after=r.after,
+        binding=r.binding,
+        allocation=r.allocation,
+        incidence=r.incidence,
+        floor_loss=r.floor_loss,
+        diagram=r.diagram,
+        summary=r.summary,
+        checks=r.checks,
+        method_note=intervention.METHOD_NOTE,
+        illustrative_note=ILLUSTRATIVE_NOTE,
+        metadata=metadata,
+    )
+
+
+def _intervention_tolerances(
+    inputs: dict[str, Any], summary: dict[str, Any]
+) -> dict[str, Tolerance]:
+    # Plan D8: + - * /, min and max on Python floats in a fixed order, so every CPU gives the
+    # same bits; a null is compared exactly.
+    exact = Tolerance.exact(
+        "Closed forms of + - * /, min and max on floats in a fixed order: IEEE 754 rounds each "
+        "operation correctly, so a replay on any CPU gives the same bits (plan D8)."
+    )
+    return {"*": exact}
+
+
+_KIND_WORDS = {
+    "tax": "tax",
+    "subsidy": "subsidy",
+    "price_ceiling": "ceiling",
+    "price_floor": "floor",
+}
+
+
+def _intervention_headline(s: dict[str, Any]) -> str:
+    word = _KIND_WORDS.get(s["kind"], s["kind"])
+    if not s["binding"]:
+        return f"{word} not binding: P* {fmt.sig(s['consumer_price'], 4)}"
+    return (
+        f"{word}: Pc {fmt.sig(s['consumer_price'], 4)}, Pp {fmt.sig(s['producer_price'], 4)}, "
+        f"Q {fmt.sig(s['quantity_traded'], 4)}, DWL {fmt.sig(s['deadweight_loss'], 3)}"
+    )
+
+
+INTERVENTION = ModelEntry(
+    info=intervention.MODEL_INFO,
+    request_type=InterventionRequest,
+    compute=intervention.run,
+    inputs=lambda req, _: req.model_dump(exclude={"save_experiment"}),
+    summary=lambda r: r.summary.model_dump(),
+    respond=_intervention_response,
+    elapsed_ms=lambda r: r.elapsed_ms,
+    rebuild=lambda inputs, _: InterventionRequest.model_validate(
+        {**inputs, "save_experiment": False}
+    ),
+    tolerances=_intervention_tolerances,
+    headline=_intervention_headline,
+)
+
+
+@router.get("/intervention/info")
+def intervention_info() -> ModelInfo:
+    return intervention.MODEL_INFO
+
+
+@router.post("/intervention/simulate")
+async def simulate_intervention(
+    request: InterventionRequest, repo: Repository
+) -> InterventionResponse:
+    return await execute(INTERVENTION, request, repo, save=request.save_experiment)
