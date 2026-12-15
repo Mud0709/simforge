@@ -31,7 +31,7 @@ export function decaySentence(r: FoundationsDecayResponse): string {
   const first = d.estimates.find((e) => e.method === "first_run")?.value;
   const mean =
     runs === 1
-      ? `After one half-life the run has ${formatSig(d.mean_at_half_life)} nuclei left`
+      ? `After one half-life the run has ${formatSig(d.mean_at_half_life)} ${d.mean_at_half_life === 1 ? "nucleus" : "nuclei"} left`
       : `After one half-life the ${runs} runs have ${formatSig(d.mean_at_half_life)} nuclei left on average`;
   return (
     `${mean}; exactly half, ${formatSig(d.expected_at_half_life)}, is expected, and no ` +
