@@ -55,7 +55,17 @@ export function visibleFields(op: Operation): UncertaintyFieldName[] {
 
 /** The request from the form (the server checks the operation's own limits and says why). */
 export function toUncertaintyRequest(form: UncertaintyForm): FoundationsUncertaintyRequest {
-  const numbers = Object.fromEntries(Object.entries(form.values).map(([k, v]) => [k, Number(v)]));
+  // Only the fields the operation shows are read from the form; a hidden field (b for a power)
+  // sends the contract's default, so a stale entry there cannot cause a refusal you cannot see.
+  const shown = new Set(visibleFields(form.operation));
+  const numbers = Object.fromEntries(
+    Object.entries(UNCERTAINTY_FIELDS).map(([k, f]) => [
+      k,
+      shown.has(k as UncertaintyFieldName)
+        ? Number(form.values[k as UncertaintyFieldName])
+        : f.default,
+    ]),
+  );
   return {
     ...numbers,
     operation: form.operation,
@@ -76,7 +86,8 @@ export function roundResult(value: number, uncertainty: number): [string, string
   if (place < -20 || place > 20) return null;
   const step = 10 ** place;
   const u = Math.round(uncertainty / step) * step;
-  const v = Math.round(value / step) * step;
+  const v = Math.sign(value) * Math.round(Math.abs(value) / step) * step; // halves away from 0
+  if (Math.abs(v) >= 1e21 || u >= 1e21) return null; // toFixed would switch to e-notation
   const decimals = Math.max(0, -place);
   return [v.toFixed(decimals), u.toFixed(decimals)];
 }

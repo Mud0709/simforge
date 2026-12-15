@@ -17,6 +17,7 @@ from simforge.foundations.physics.inputs import FoundationsInput
 
 MAX_VALUE = 1e12  # largest |x|, |y| and Δy (plan D9)
 MIN_SPREAD = 1e-9  # x spread at least 1e-9·max|x|: vertices are ill-conditioned below that
+MIN_ABS_SPREAD = 1e-100  # and at least 1e-100: Sxx underflows to 0 below about 1e-160
 
 
 class GraphPoint(FoundationsInput):
@@ -48,7 +49,7 @@ class GraphingInputs(FoundationsInput):
         xs = [p.x for p in self.points]
         spread = max(xs) - min(xs)
         size = max(abs(x) for x in xs)
-        if spread == 0 or spread < MIN_SPREAD * size:
+        if spread < MIN_ABS_SPREAD or spread < MIN_SPREAD * size:
             raise ValueError(
                 "the x values must not all be the same (or nearly so): a gradient needs at "
                 "least two clearly different x values"

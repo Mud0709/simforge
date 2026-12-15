@@ -19,7 +19,7 @@ const MIN = "#ea580c";
 type Props = { result: FoundationsGraphingResponse };
 type LineT = { gradient: number; intercept: number };
 
-/** The steepest and shallowest lines shown: exact when a line fits, else the fallback. */
+/** The maximum- and minimum-gradient lines shown: exact when a line fits, else the fallback. */
 export function extremes(r: FoundationsGraphingResponse): { hi: LineT; lo: LineT; exact: boolean } {
   const g = r.result;
   if (g.max_line && g.min_line) return { hi: g.max_line, lo: g.min_line, exact: true };
@@ -32,10 +32,11 @@ export function graphingSentence(r: FoundationsGraphingResponse): string {
   const { hi, lo, exact } = extremes(r);
   const m = g.least_squares.gradient;
   const rounded = roundResult(m, g.gradient_uncertainty);
-  const pct = m !== 0 ? ` (${formatSig((100 * g.gradient_uncertainty) / Math.abs(m), 2)} %)` : "";
+  const pct = m !== 0 ? ` (${formatSig((100 * g.gradient_uncertainty) / Math.abs(m), 3)} %)` : "";
   const head = exact
-    ? `The steepest line through every bar has gradient ${formatSig(hi.gradient, 4)} and the ` +
-      `shallowest ${formatSig(lo.gradient, 4)}, so the gradient is ` +
+    ? `The maximum-gradient line through every bar has gradient ${formatSig(hi.gradient, 4)} and the ` +
+      `minimum-gradient line ${formatSig(lo.gradient, 4)}, so with the best-fit (least-squares) ` +
+      `gradient the result is ` +
       `${rounded ? `${rounded[0]} ± ${rounded[1]}` : `${formatSig(m)} ± ${formatSig(g.gradient_uncertainty)}`}` +
       `${pct}.`
     : `No straight line passes through every error bar, so either a point is wrong, the ` +
@@ -79,13 +80,13 @@ function GraphingChartView({ result }: Props) {
       },
       line(
         hi,
-        exact ? "Steepest line through every bar" : "Fallback: steep",
+        exact ? "Maximum-gradient line through every bar" : "Fallback: maximum gradient",
         MAX,
         exact ? "solid" : "dot",
       ),
       line(
         lo,
-        exact ? "Shallowest line through every bar" : "Fallback: shallow",
+        exact ? "Minimum-gradient line through every bar" : "Fallback: minimum gradient",
         MIN,
         exact ? "solid" : "dot",
       ),
@@ -119,7 +120,7 @@ export function GraphingSummary({ result }: Props) {
           <tbody>
             <tr>
               <th scope="row">
-                {exact ? "Steepest line through every bar" : "Fallback: steep line"}
+                {exact ? "Maximum-gradient line through every bar" : "Fallback: maximum gradient"}
               </th>
               <td data-testid="max-gradient">
                 gradient {formatSig(hi.gradient)}, intercept {formatSig(hi.intercept)}
@@ -127,7 +128,7 @@ export function GraphingSummary({ result }: Props) {
             </tr>
             <tr>
               <th scope="row">
-                {exact ? "Shallowest line through every bar" : "Fallback: shallow line"}
+                {exact ? "Minimum-gradient line through every bar" : "Fallback: minimum gradient"}
               </th>
               <td data-testid="min-gradient">
                 gradient {formatSig(lo.gradient)}, intercept {formatSig(lo.intercept)}

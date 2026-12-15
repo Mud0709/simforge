@@ -92,6 +92,12 @@ class UncertaintyInputs(FoundationsInput):
         op = self.operation
         if op == "power" and self.exponent == 0:
             raise ValueError("exponent n = 0 gives a⁰ = 1 with no uncertainty: choose n ≠ 0")
+        if op == "power" and abs(self.exponent) * self.delta_a < MIN_FRACTIONAL * abs(self.a):
+            raise ValueError(
+                f"|n|·Δa/a = {abs(self.exponent) * self.delta_a / abs(self.a):.3g} is below one "
+                "part per million: aⁿ barely changes, and its spread rounds away; use a larger "
+                "|n| or Δa"
+            )
         for name, value, delta in (("a", self.a, self.delta_a), ("b", self.b, self.delta_b)):
             if delta < MIN_FRACTIONAL * abs(value):
                 raise ValueError(

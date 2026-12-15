@@ -50,7 +50,7 @@ const MODULES = [
     syllabus: "Tool 3: graphing, max and min gradient lines (SL and HL)",
     href: "/foundations/physics/graphing",
     description:
-      "Plot data with error bars: the steepest and shallowest lines through every bar give the " +
+      "Plot data with error bars: the maximum- and minimum-gradient lines through every bar give the " +
       "gradient's uncertainty, and the page says when no straight line fits.",
   },
 ] as const;

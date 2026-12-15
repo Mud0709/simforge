@@ -692,22 +692,28 @@ export function foundationsKinematicsTables(r: FoundationsKinematicsResponse): T
   return tables;
 }
 
-/** IB Foundations P5: x, v, a and the energies over two periods, and the engine's x. */
 /** IB Foundations P11 (propagation): the results as one row each, and the sample histogram. */
 export function foundationsUncertaintyTables(r: FoundationsUncertaintyResponse): Table[] {
   const u = r.result;
   const rows: [string, number | null][] = [
     ["value", u.value],
+    ["fractional_a", u.fractional_a ?? null],
+    ["fractional_b", u.fractional_b ?? null],
     ["ib_absolute", u.ib_absolute],
     ["ib_fractional", u.ib_fractional ?? null],
     ["exact_min", u.exact_min],
     ["exact_max", u.exact_max],
     ["exact_deviation", u.exact_deviation],
+    ["ib_gap", u.ib_gap],
+    ["sigma_a", u.sigma_a],
+    ["sigma_b", u.sigma_b],
     ["quadrature_sd", u.quadrature_sd],
     ["exact_mean", u.exact_mean],
     ["exact_sd", u.exact_sd],
     ["mc_mean", u.mc_mean],
     ["mc_sd", u.mc_sd],
+    ["mc_min", u.mc_min],
+    ["mc_max", u.mc_max],
   ];
   const none: Units = {};
   return [
@@ -806,6 +812,7 @@ export function foundationsGraphingTables(r: FoundationsGraphingResponse): Table
   ];
 }
 
+/** IB Foundations P5: x, v, a and the energies over two periods, and the engine's x. */
 export function foundationsShmTables(r: FoundationsShmResponse): Table[] {
   const u = r.units;
   const c = r.curves;

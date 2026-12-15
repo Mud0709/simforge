@@ -22,67 +22,72 @@ ALLOWANCE = 1e-9  # pass-through allowance, relative to the size of the numbers 
 @dataclass(frozen=True)
 class LeastSquares:
     gradient: float
-    intercept: float
+    intercept: float  # at x = 0
+    centred_intercept: float  # at x = x̄
     gradient_se: float
     intercept_se: float
     residuals: np.ndarray
 
 
 def least_squares(x: np.ndarray, y: np.ndarray) -> LeastSquares:
-    """m = Sxy/Sxx, c = ȳ − m·x̄, with standard errors from the residuals (n ≥ 3)."""
+    """m = Sxy/Sxx, c = ȳ − m·x̄, with standard errors from the residuals (n ≥ 3). Worked in
+    centred x, so the residuals do not carry the rounding of m·x̄ when x is far from 0."""
     n = x.size
     x_bar, y_bar = float(x.mean()), float(y.mean())
     dx = x - x_bar
     sxx = float(np.dot(dx, dx))
     m = float(np.dot(dx, y - y_bar)) / sxx
-    c = y_bar - m * x_bar
-    r = y - (m * x + c)
+    r = (y - y_bar) - m * dx
     s2 = float(np.dot(r, r)) / (n - 2)
     return LeastSquares(
         gradient=m,
-        intercept=c,
+        intercept=y_bar - m * x_bar,
+        centred_intercept=y_bar,
         gradient_se=math.sqrt(s2 / sxx),
         intercept_se=math.sqrt(s2 * (1.0 / n + x_bar * x_bar / sxx)),
         residuals=r,
     )
 
 
-def tolerances(x: np.ndarray, y: np.ndarray, dy: np.ndarray, m: float, c: float) -> np.ndarray:
-    """Per-point rounding allowance: 1e-9 of the size of the numbers compared (plan D11)."""
-    return np.asarray(ALLOWANCE * np.maximum(np.abs(y) + dy, np.abs(m * x) + abs(c)), dtype=float)
+def tolerances(xc: np.ndarray, y: np.ndarray, dy: np.ndarray, m: float, cc: float) -> np.ndarray:
+    """Per-point rounding allowance: 1e-9 of the size of the numbers compared (plan D11). x is
+    centred (xc = x − x̄) and cc is the line's height at x̄, so a large x̄ adds no false slack."""
+    return np.asarray(ALLOWANCE * np.maximum(np.abs(y) + dy, np.abs(m * xc) + abs(cc)), dtype=float)
 
 
-def excess(x: np.ndarray, y: np.ndarray, dy: np.ndarray, m: float, c: float) -> np.ndarray:
-    """How far the line passes outside each bar (0 inside)."""
-    return np.asarray(np.maximum(np.abs(m * x + c - y) - dy, 0.0), dtype=float)
+def excess(xc: np.ndarray, y: np.ndarray, dy: np.ndarray, m: float, cc: float) -> np.ndarray:
+    """How far the line passes outside each bar (0 inside); centred x as in :func:`tolerances`."""
+    return np.asarray(np.maximum(np.abs(m * xc + cc - y) - dy, 0.0), dtype=float)
 
 
-def passes_all(x: np.ndarray, y: np.ndarray, dy: np.ndarray, m: float, c: float) -> bool:
-    return bool(np.all(excess(x, y, dy, m, c) <= tolerances(x, y, dy, m, c)))
+def passes_all(xc: np.ndarray, y: np.ndarray, dy: np.ndarray, m: float, cc: float) -> bool:
+    return bool(np.all(excess(xc, y, dy, m, cc) <= tolerances(xc, y, dy, m, cc)))
 
 
 def extreme_lines(
-    x: np.ndarray, y: np.ndarray, dy: np.ndarray
+    xc: np.ndarray, y: np.ndarray, dy: np.ndarray
 ) -> tuple[tuple[float, float], tuple[float, float]] | None:
-    """(m, c) of the steepest and the shallowest lines through every bar, or None if none."""
-    i, j = np.triu_indices(x.size, k=1)
-    keep = x[i] != x[j]
+    """(m, cc) of the steepest and the shallowest lines through every bar, or None if none.
+    x is centred and cc is each line's height at x̄ (the caller shifts it back to x = 0)."""
+    i, j = np.triu_indices(xc.size, k=1)
+    keep = xc[i] != xc[j]
     i, j = i[keep], j[keep]
     ends = np.array([-1.0, 1.0])
     si, sj = np.meshgrid(ends, ends, indexing="ij")
     si, sj = si.ravel(), sj.ravel()
     yi = (y[i][:, None] + si[None, :] * dy[i][:, None]).ravel()
     yj = (y[j][:, None] + sj[None, :] * dy[j][:, None]).ravel()
-    xi = np.repeat(x[i], 4)
-    xj = np.repeat(x[j], 4)
-    m = (yj - yi) / (xj - xi)
-    c = yi - m * xi
-    fitted = m[:, None] * x[None, :] + c[:, None]
-    out = np.maximum(np.abs(fitted - y[None, :]) - dy[None, :], 0.0)
-    tol = ALLOWANCE * np.maximum(
-        (np.abs(y) + dy)[None, :], np.abs(m[:, None] * x[None, :]) + np.abs(c)[:, None]
-    )
-    ok = np.all(out <= tol, axis=1)
+    xi = np.repeat(xc[i], 4)
+    xj = np.repeat(xc[j], 4)
+    with np.errstate(over="ignore", invalid="ignore"):
+        m = (yj - yi) / (xj - xi)
+        c = yi - m * xi
+        fitted = m[:, None] * xc[None, :] + c[:, None]
+        out = np.maximum(np.abs(fitted - y[None, :]) - dy[None, :], 0.0)
+        tol = ALLOWANCE * np.maximum(
+            (np.abs(y) + dy)[None, :], np.abs(m[:, None] * xc[None, :]) + np.abs(c)[:, None]
+        )
+        ok = np.isfinite(m) & np.isfinite(c) & np.all(out <= tol, axis=1)
     if not ok.any():
         return None
     m_ok, c_ok = m[ok], c[ok]
@@ -92,15 +97,15 @@ def extreme_lines(
 
 
 def fallback_lines(
-    x: np.ndarray, y: np.ndarray, dy: np.ndarray
+    xc: np.ndarray, y: np.ndarray, dy: np.ndarray
 ) -> tuple[tuple[float, float], tuple[float, float]]:
     """The by-eye construction when no line fits: through opposite ends of the first and last
-    bars by x (the first and last in a stable sort)."""
-    order = np.argsort(x, kind="stable")
+    bars by x (the first and last in a stable sort). Centred x; returns (m, cc)."""
+    order = np.argsort(xc, kind="stable")
     f, last = order[0], order[-1]
-    run = float(x[last] - x[f])
+    run = float(xc[last] - xc[f])
     m_hi = float((y[last] + dy[last]) - (y[f] - dy[f])) / run
     m_lo = float((y[last] - dy[last]) - (y[f] + dy[f])) / run
-    c_hi = float(y[f] - dy[f]) - m_hi * float(x[f])
-    c_lo = float(y[f] + dy[f]) - m_lo * float(x[f])
+    c_hi = float(y[f] - dy[f]) - m_hi * float(xc[f])
+    c_lo = float(y[f] + dy[f]) - m_lo * float(xc[f])
     return (m_hi, c_hi), (m_lo, c_lo)

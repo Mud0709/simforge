@@ -419,8 +419,10 @@ def _uncertainty_tolerances(
     # Plain float arithmetic and a seeded PCG64 sample: identical on the same NumPy and
     # platform. NumPy's normal sampler and power use libm, which may round differently in the
     # last bit between machines (as decision 33), and sums of 10⁶ such values carry it.
+    # The absolute term covers a mean near 0 (a ≈ b subtracted): 1e-12 of the run's own scale.
     reason = "Rounding only; libm and summation order can differ in the last bits."
-    return dict.fromkeys(summary, Tolerance(relative=1e-12, absolute=0.0, reason=reason))
+    scale = max(abs(summary["value"]), summary["ib_absolute"], summary["mc_sd"])
+    return dict.fromkeys(summary, Tolerance(relative=1e-12, absolute=1e-12 * scale, reason=reason))
 
 
 def _uncertainty_headline(s: dict[str, Any]) -> str:

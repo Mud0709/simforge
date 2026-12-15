@@ -111,7 +111,11 @@ export function GraphingLab() {
             value={text}
             spellCheck={false}
             aria-invalid={touched && parsed.errors.length > 0}
-            aria-describedby="graphing-points-help"
+            aria-describedby={
+              touched && parsed.errors.length > 0
+                ? "graphing-points-help graphing-points-errors"
+                : "graphing-points-help"
+            }
             onChange={(e) => {
               setPresetNote(null);
               setText(e.target.value);
@@ -119,14 +123,17 @@ export function GraphingLab() {
           />
           <p id="graphing-points-help" className="note">
             3 to 50 points, in any order; commas, spaces or tabs between the numbers (you can paste
-            two or three columns from a spreadsheet).
+            three columns, x, y and Δy, from a spreadsheet).
           </p>
-          {touched &&
-            parsed.errors.map((m) => (
-              <p key={m} className="field-error" role="alert">
-                {m}
-              </p>
-            ))}
+          {touched && parsed.errors.length > 0 && (
+            <div id="graphing-points-errors" role="alert">
+              {parsed.errors.map((m) => (
+                <p key={m} className="field-error">
+                  {m}
+                </p>
+              ))}
+            </div>
+          )}
         </div>
       </fieldset>
       <button type="submit" disabled={status === "running"}>
@@ -156,7 +163,7 @@ export function GraphingLab() {
       validation={result && <GraphingValidation result={result} />}
       placeholders={{
         visualisation:
-          "Run to see the points with their error bars, the steepest and shallowest lines " +
+          "Run to see the points with their error bars, the maximum- and minimum-gradient lines " +
           "through every bar, and the best-fit line.",
         results: "The gradient and intercept with their uncertainties, two ways.",
         assumptions: "The model's assumptions are listed with every run.",

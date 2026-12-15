@@ -35,7 +35,9 @@ export function ibSteps(r: FoundationsUncertaintyResponse): string[] {
     return [
       `Absolute uncertainties add, for a difference too: Δf = Δa + Δb = ${formatSig(da)} + ` +
         `${formatSig(db)} = ${formatSig(u.ib_absolute)}.`,
-      `As a percentage of f = ${formatSig(u.value)}: ${pct(u.ib_fractional)}.`,
+      u.ib_fractional == null
+        ? "As a percentage it is undefined, because f = 0."
+        : `As a percentage of f = ${formatSig(u.value)}: ${pct(u.ib_fractional)}.`,
     ];
   }
   if (op === "power") {
@@ -67,8 +69,10 @@ export function uncertaintySentence(r: FoundationsUncertaintyResponse): string {
   const rounded = roundResult(u.value, u.ib_absolute);
   const ib = `By the IB rule, ${symbol(r)} = ${formatSig(u.value)} ± ${formatSig(u.ib_absolute)}`;
   const shown = rounded ? ` (written ${rounded[0]} ± ${rounded[1]})` : "";
+  const op = r.parameters.operation ?? "multiply";
+  // For + and − the rule is exact (proved); rounding in ib_gap must not say otherwise.
   const gap =
-    Math.abs(u.ib_gap) <= 1e-12 * Math.max(Math.abs(u.value), u.ib_absolute)
+    op === "add" || op === "subtract"
       ? "exactly the true worst case"
       : `the true worst case is ${formatSig(u.exact_deviation, 4)}, ` +
         `${formatSig((100 * u.ib_gap) / u.ib_absolute, 2)} % more, because the rule drops small ` +

@@ -223,3 +223,13 @@ Slice 2 (graphing): the same for graphing, then the page and docs. The whole ste
   reason on the page; the default graph draws the bars, the least-squares line and the max/min
   lines with Δm; the "no line fits" preset says so; runs reopen from the experiment log,
   compare and export CSV.
+
+## Changes during the build (2026-12-15)
+- **Two pages, not one:** `/foundations/physics/uncertainty` and `/foundations/physics/graphing`,
+  each with its own Workspace, so reopening a run needs no cross-model `elsewhere` handling.
+- **Booleans refused** in every float input (`strict=True`): pydantic otherwise reads `true` as 1.
+- **Whole-step review fixes:** graphing works in centred x (x − x̄), so data far from x = 0 gets
+  no false slack or rounding; x spread at least 1e-100 (Sxx underflow); a power needs
+  |n|·Δa/a ≥ 1e-6; the replay tolerance has an absolute term scaled to the run; the page says
+  "maximum/minimum gradient" (correct for negative gradients) and sends only the fields the
+  operation shows.

@@ -6888,15 +6888,16 @@ the range, or normal with σ = Δ). That is why they are labelled beyond the syl
 ### F6.5 Error bars and the maximum and minimum gradient lines **[IB core]**
 
 On a graph each point gets a bar y ± Δy. A straight line "fits" when it passes through every bar.
-Many lines do; the **steepest** and the **shallowest** set the range of gradients, and the IB
-convention takes half the difference: Δm = (m_max − m_min)/2. Each intercept is read off the same
-two lines. With the default data (x = 1 to 5, Δy = 0.3) the steepest line joins the bottom of the
-first bar and the top of the fourth (m = 2.1), the shallowest the top of the second and the
-bottom of the fifth (m = 1.867), so m = 1.99 ± 0.12.
+Many lines do; the **maximum-gradient** and **minimum-gradient** lines set the range, and a
+common convention takes half the difference: Δm = (m_max − m_min)/2. Each intercept is read off
+the same two lines. With the default data (x = 1 to 5, Δy = 0.3) the maximum-gradient line joins
+the bottom of the first bar and the top of the fourth (m = 2.1), the minimum-gradient line the top
+of the second and the bottom of the fifth (m = 1.867), so Δm = 0.12; with the best-fit
+(least-squares) gradient the page writes m = 1.99 ± 0.12.
 
 By eye you slide a ruler until it just touches the bars. The page finds those lines exactly: the
 extreme lines always pass through the end of one bar and the end of another, so it tries every
-such pair and keeps the steepest and shallowest that pass through all the bars. A drawn line can
+such pair and keeps the largest and smallest gradients that pass through all the bars. A drawn line can
 give a somewhat different range, and the guide does not fix one method: some teachers use the
 largest gap from the best-fit gradient instead, which the page also shows.
 

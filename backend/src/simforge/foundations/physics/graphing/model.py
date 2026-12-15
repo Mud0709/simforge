@@ -144,31 +144,26 @@ def run(inputs: GraphingInputs) -> GraphingComputation:
     y = np.array([p.y for p in inputs.points])
     dy = np.array([p.delta_y for p in inputs.points])
 
+    x_bar = float(x.mean())
+    xc = x - x_bar  # centred: no false slack or rounding from a large x̄ (review 2026-12-15)
+
     ls = core.least_squares(x, y)
-    ls_fits = core.passes_all(x, y, dy, ls.gradient, ls.intercept)
-    extremes = core.extreme_lines(x, y, dy)
-    max_line: Line | None
-    min_line: Line | None
-    fb_max: Line | None
-    fb_min: Line | None
-    if extremes is not None:
-        (m_hi, c_hi), (m_lo, c_lo) = extremes
-        max_line, min_line = (
-            Line(gradient=m_hi, intercept=c_hi),
-            Line(gradient=m_lo, intercept=c_lo),
-        )
-        fb_max = fb_min = None
-    else:
-        (m_hi, c_hi), (m_lo, c_lo) = core.fallback_lines(x, y, dy)
-        max_line = min_line = None
-        fb_max, fb_min = Line(gradient=m_hi, intercept=c_hi), Line(gradient=m_lo, intercept=c_lo)
+    ls_fits = core.passes_all(xc, y, dy, ls.gradient, ls.centred_intercept)
+    extremes = core.extreme_lines(xc, y, dy)
+    (m_hi, cc_hi), (m_lo, cc_lo) = (
+        extremes if extremes is not None else core.fallback_lines(xc, y, dy)
+    )
+    c_hi, c_lo = cc_hi - m_hi * x_bar, cc_lo - m_lo * x_bar
+    hi, lo = Line(gradient=m_hi, intercept=c_hi), Line(gradient=m_lo, intercept=c_lo)
+    max_line, min_line = (hi, lo) if extremes is not None else (None, None)
+    fb_max, fb_min = (None, None) if extremes is not None else (hi, lo)
     dm = (m_hi - m_lo) / 2.0
     dm_gap = max(abs(m_hi - ls.gradient), abs(ls.gradient - m_lo))
     dc = abs(c_hi - c_lo) / 2.0
 
     checks = [
-        residual_check(x, y, ls.residuals),
-        lines_check(x, y, dy, [(m_hi, c_hi), (m_lo, c_lo)] if extremes is not None else []),
+        residual_check(xc, y, ls.residuals),
+        lines_check(xc, y, dy, [(m_hi, cc_hi), (m_lo, cc_lo)] if extremes is not None else []),
         order_check(
             m_lo if extremes is not None else None,
             ls.gradient,

@@ -606,3 +606,14 @@ def test_the_z_check_has_a_limit_of_five() -> None:
     assert model.z_check("sample_mean", "m", 5.01, "mean").passed is False
     assert model.z_check("sample_variance", "v", -6.0, "variance").passed is False
     assert model.z_check("sample_variance", "v", -6.0, "variance").kind == "statistical_test"
+
+
+# --- Regression from the whole-step review (2026-12-15) ------------------------------------
+
+
+@pytest.mark.parametrize("n", [1e-14, 1e-300])
+def test_a_vanishing_power_is_refused(n: float) -> None:
+    # 10^n with |n|·Δa/a below 1e-6 barely changes: every sample rounds to one value, the
+    # variance is 0 and the z-tests divided by it (a 500 before this limit).
+    with pytest.raises(ValidationError, match="part per million"):
+        UncertaintyInputs(operation="power", a=10.0, delta_a=1.0, exponent=n)

@@ -17,7 +17,7 @@ from pydantic import ValidationError
 from scipy.optimize import linprog
 
 from simforge.foundations.physics.graphing import model
-from simforge.foundations.physics.graphing.schemas import PRESETS, GraphingInputs
+from simforge.foundations.physics.graphing.schemas import PRESETS, GraphingInputs, GraphPoint
 from tests.approx import rel_approx
 
 HAND = [(1.0, 2.1), (2.0, 3.9), (3.0, 6.2), (4.0, 7.8), (5.0, 10.1)]
@@ -406,3 +406,38 @@ def test_pendulum_preset_gives_a_sensible_g() -> None:
     g = 4 * math.pi**2 / res.least_squares.gradient
     assert 9.4 < g < 10.3, g
     assert res.line_fits_all is True
+
+
+# --- Regressions from the whole-step review (2026-12-15) -----------------------------------
+
+
+def test_far_from_origin_infeasible_data_is_not_reported_as_fitting() -> None:
+    # The three points rise by exactly 1000 per 1e3 in x except the last, which is 0.5 high:
+    # any line through bars 1 and 2 (±0.01) reaches 2000 ± 0.03 at x₃, so it misses bar 3
+    # (2000.5 ± 0.01) by at least 0.46. A slack of 1e-9·|m·x| (about 900 at x = 9e11) once
+    # hid that.
+    pts = [
+        GraphPoint(x=9e11, y=0.0, delta_y=0.01),
+        GraphPoint(x=9e11 + 1e3, y=1000.0, delta_y=0.01),
+        GraphPoint(x=9e11 + 2e3, y=2000.5, delta_y=0.01),
+    ]
+    assert model.run(GraphingInputs(points=pts)).result.line_fits_all is False
+
+
+def test_years_as_x_do_not_fail_the_residual_check() -> None:
+    # x = 2000..2010 with a gentle noisy trend: the least-squares identities hold, so every
+    # check that can fail passes (a false failure in 86 of 200 sets before x was centred).
+    rng = np.random.default_rng(20261215)
+    for _ in range(50):
+        pts = [
+            GraphPoint(x=float(x), y=float(0.3 * (x - 2000) + 1 + rng.normal(0, 0.1)), delta_y=0.2)
+            for x in range(2000, 2011)
+        ]
+        checks = model.run(GraphingInputs(points=pts)).checks
+        assert all(c.passed is not False for c in checks)
+
+
+def test_a_vanishing_x_spread_is_refused() -> None:
+    # Sxx underflows to 0 for an x spread near 1e-160; spreads below 1e-100 are refused.
+    with pytest.raises(ValidationError):
+        GraphingInputs(points=[GraphPoint(x=k * 1e-160, y=float(k), delta_y=0.1) for k in range(3)])
