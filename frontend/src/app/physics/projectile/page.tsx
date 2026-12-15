@@ -11,12 +11,13 @@ export default function ProjectilePage() {
       <header className="paper-header">
         <h1>Projectile motion</h1>
         <p className="pg-lead">
-          Launch a ball and watch where it lands. Friction from the air or water slows it. Set the
-          friction to 0 for motion in a vacuum.
+          Launch a ball and watch where it lands. Air resistance slows it down. Set it to 0 for
+          motion in a vacuum.
         </p>
         <p>
           <Link href="/physics/projectile/quadratic-drag">
-            Quadratic drag: friction that grows with the square of the speed (no exact solution) →
+            Quadratic drag: air resistance that grows with the square of the speed (no exact
+            solution) →
           </Link>
         </p>
         <p>
