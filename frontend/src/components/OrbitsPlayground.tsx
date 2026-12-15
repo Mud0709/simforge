@@ -24,12 +24,12 @@ const SETS: { name: string; text: string; v: Vals }[] = [
   },
   {
     name: "Faster than a circle",
-    text: "The same start as Earth but 30% faster. The orbit stretches outwards.",
+    text: "30% faster than Earth. It climbs out to about 5.4 AU, then falls back.",
     v: { r0: 1, v0: 38.7 },
   },
   {
     name: "Comet",
-    text: "Starts close to the star at high speed: a long, thin ellipse.",
+    text: "Starts close to the star at high speed and swings out to about 2.9 AU.",
     v: { r0: 0.59, v0: 50 },
   },
 ];
@@ -104,7 +104,11 @@ export function OrbitsPlayground() {
       if (!o.bound) {
         ctx.fillStyle = CREAM;
         ctx.font = `600 15px ${SANS}`;
-        ctx.fillText("This speed is enough to escape. The planet never comes back.", 30, 36);
+        ctx.fillText(
+          "This speed is enough to escape. In this two-body model the planet never comes back.",
+          30,
+          36,
+        );
         ctx.font = `13px ${SANS}`;
         ctx.fillText("Lower the speed to get a closed orbit.", 30, 58);
         raf = requestAnimationFrame(frame);
@@ -173,14 +177,10 @@ export function OrbitsPlayground() {
   const shape = !orbit.bound
     ? "Too fast: the planet escapes."
     : orbit.e < 0.005
-      ? "A circle."
-      : `An ellipse, eccentricity ${formatSig(orbit.e, 2)}.`;
+      ? `A circle, about ${formatSig(v.r0, 3)} AU from the star.`
+      : `An ellipse with eccentricity ${formatSig(orbit.e, 2)} (0 is a circle, close to 1 is long and thin).`;
   return (
     <section className="pg" aria-label="Interactive orbit" data-testid="playground">
-      <p className="pg-lead">
-        A planet goes round a star as heavy as the Sun. You choose how far from the star it starts
-        and how fast it is going sideways. Gravity does the rest.
-      </p>
       <div className="pg-stage">
         <canvas
           ref={stage}
@@ -193,7 +193,9 @@ export function OrbitsPlayground() {
         <span>
           <b>{shape}</b>{" "}
           {orbit.bound
-            ? `One orbit takes ${formatSig(orbit.period, 3)} years. The planet gets as close as ${formatSig(orbit.rp, 3)} AU and as far as ${formatSig(orbit.ra, 3)} AU.`
+            ? orbit.e < 0.005
+              ? `One orbit takes ${formatSig(orbit.period, 3)} years.`
+              : `One orbit takes ${formatSig(orbit.period, 3)} years. The closest point is ${formatSig(orbit.rp, 3)} AU and the farthest is ${formatSig(orbit.ra, 3)} AU.`
             : `The escape speed from ${formatSig(v.r0, 3)} AU is ${formatSig(orbit.vEscape * KMS_PER_AU_YR, 3)} km/s.`}
         </span>
         <span className="pg-sp" />
@@ -219,9 +221,10 @@ export function OrbitsPlayground() {
         </button>
       </div>
       <p className="pg-note">
-        Seen from above the orbit, with the planet moving anticlockwise. The faint dots are equal
-        amounts of time apart. The star is one solar mass; 1 AU is the Earth&apos;s distance from
-        the Sun, about 150 million km.
+        Seen from above, with the planet always moving anticlockwise. The planet starts moving at
+        right angles to the line to the star, so the start is its closest or farthest point. The
+        faint dots are equal amounts of time apart. The star is one solar mass; 1 AU is the
+        Earth&apos;s distance from the Sun, about 150 million km.
       </p>
 
       <h3>Try these settings</h3>
@@ -260,10 +263,13 @@ export function OrbitsPlayground() {
 
       <h3>Why the dots bunch up</h3>
       <p>
-        The planet speeds up as it falls towards the star and slows as it climbs away, so it covers
-        more ground per second when it is close. That is Kepler&apos;s second law: the line from the
-        star to the planet sweeps out equal areas in equal times. It follows from the fact that the
-        pull points at the star, so the planet&apos;s angular momentum cannot change.
+        Gravitational potential energy turns into kinetic energy as the planet falls towards the
+        star, so it speeds up, and the reverse happens as it climbs away. It covers more ground per
+        second when it is close. That is Kepler&apos;s second law: the line from the star to the
+        planet sweeps out equal areas in equal times. It follows from the fact that gravity pulls
+        straight towards the star and never sideways, so the planet&apos;s angular momentum stays
+        constant (an extension topic beyond the IB core). Kepler&apos;s first law is the shape: a
+        bound orbit is an ellipse with the star at one focus, not at the centre.
       </p>
 
       <h3>How the period depends on the size</h3>
@@ -272,19 +278,20 @@ export function OrbitsPlayground() {
           <p>
             Kepler&apos;s third law links the time for one orbit to the size of the ellipse. With
             the period T in years and the semi-major axis a in astronomical units (half the longest
-            width of the ellipse), it takes this simple form.
+            width of the ellipse; for a circle, just the radius), it takes this simple form.
           </p>
         </div>
         <div>
           {orbit.bound ? (
             <>
               <Tex
-                tex={`T^2=a^3\\quad\\Rightarrow\\quad (${formatSig(orbit.period, 3)})^2\\approx(${formatSig(orbit.a, 3)})^3`}
+                tex={`T^2=a^3\\quad\\text{here}\\quad T^2=${formatSig(orbit.period ** 2, 3)},\; a^3=${formatSig(orbit.a ** 3, 3)}`}
                 block
               />
               <p className="pg-leg">
-                Check it on the Earth setting (T = 1 year, a = 1 AU), then on Mars. This form works
-                for a star of one solar mass, in these units.
+                The two agree to the rounding of the speed. Check it on Earth (T = 1 year, a = 1 AU)
+                and on Mars (a = 1.52 AU gives T of about 1.87 years). This form works for a star of
+                one solar mass, in these units.
               </p>
             </>
           ) : (
@@ -294,7 +301,8 @@ export function OrbitsPlayground() {
       </div>
       <p className="pg-try">
         Try this. Start with the Earth setting and raise the speed a little. Does the planet end up
-        farther from the star or closer? Predict it, then check, and see what happens to the period.
+        farther from the star or closer? Does the farthest distance go up or down? Does the period?
+        Use T² = a³ to predict both before you look.
       </p>
     </section>
   );

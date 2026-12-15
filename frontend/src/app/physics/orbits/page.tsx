@@ -11,11 +11,14 @@ export default function OrbitsPage() {
       <header className="paper-header">
         <h1>Two-body orbits</h1>
         <p className="pg-lead">
-          Two masses pulling on each other with Newton&apos;s law of gravitation. The shape of the
-          orbit is fixed by how far apart they start and how fast they move sideways.
+          A planet goes round a star as heavy as the Sun. The only force is the star&apos;s gravity,
+          F = GMm/r². You choose how far from the star the planet starts and how fast it moves
+          sideways. The planet&apos;s mass is tiny next to the star&apos;s, so the star barely
+          moves.
         </p>
         <p>
-          To see how step-by-step solvers drift from the exact orbit, open the{" "}
+          Numerical methods that approximate the orbit in small time steps slowly drift away from
+          the exact path. See the{" "}
           <Link href="/physics/orbits/integrators">long-run integrator comparison</Link>.
         </p>
       </header>
