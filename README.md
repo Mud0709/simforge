@@ -134,6 +134,12 @@ and a against time, a = −ω²x as a straight line, v against x and the energy 
 phase angle; each result marked SL, HL or beyond IB. The pendulum shows its small-angle period
 beside the exact one. The main lab's oscillator engine animates the motion and checks it.
 
+**IB Foundations: radioactive decay as a random process** (`/foundations/physics/decay`,
+`POST /api/v1/foundations/physics/decay/simulate`; IB Physics E.3). Many seeded random runs of
+the same sample beside the expected curve N₀·2^(−t/T½) and the exact binomial band, the mean
+activity over each step, and the half-life estimated from the random data three ways (reading
+the graph, the mean of runs, the AHL ln N gradient), with statistical checks labelled as such.
+
 **IB Foundations: kinematics and motion graphs** (`/foundations/physics/kinematics`,
 `POST /api/v1/foundations/physics/kinematics/simulate`). Constant acceleration on a line, with the
 s-t, v-t and a-t graphs and read-outs of the area under v-t and the gradient of s-t; or a

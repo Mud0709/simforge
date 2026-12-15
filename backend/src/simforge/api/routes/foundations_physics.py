@@ -22,6 +22,14 @@ from simforge.foundations.physics.collisions.schemas import (
     FoundationsCollisionsResponse,
     Frames,
 )
+from simforge.foundations.physics.decay import model as decay
+from simforge.foundations.physics.decay.schemas import PRESET_NOTES as DECAY_NOTES
+from simforge.foundations.physics.decay.schemas import PRESETS as DECAY_PRESETS
+from simforge.foundations.physics.decay.schemas import (
+    DecayInputs,
+    FoundationsDecayRequest,
+    FoundationsDecayResponse,
+)
 from simforge.foundations.physics.gravity import model as gravity
 from simforge.foundations.physics.gravity.schemas import PRESET_NOTES as GRAVITY_NOTES
 from simforge.foundations.physics.gravity.schemas import PRESETS as GRAVITY_PRESETS
@@ -376,3 +384,78 @@ async def simulate_foundations_kinematics(
     request: FoundationsKinematicsRequest, repo: Repository
 ) -> FoundationsKinematicsResponse:
     return await execute(KINEMATICS, request, repo, save=request.save_experiment)
+
+
+def _decay_response(
+    request: FoundationsDecayRequest, r: decay.DecayComputation, metadata: RunMetadata
+) -> FoundationsDecayResponse:
+    return FoundationsDecayResponse(
+        model=decay.MODEL_INFO,
+        parameters=DecayInputs.model_validate(request.model_dump(exclude={"save_experiment"})),
+        units=decay.UNITS,
+        assumptions=decay.ASSUMPTIONS,
+        decay=r.decay,
+        curves=r.curves,
+        checks=r.checks,
+        notes=r.notes,
+        metadata=metadata,
+    )
+
+
+_DECAY_COUNTS = ("first_run_final",)
+
+
+def _decay_tolerances(inputs: dict[str, Any], summary: dict[str, Any]) -> dict[str, Tolerance]:
+    # The counts are integers from seeded streams: exact on the same NumPy and platform (plan
+    # D7). λ uses log, the means and the fit sums and logs of those integers, which libm may
+    # round differently in the last bit between machines (as decision 33): 1e-12 relative.
+    reason = "Rounding only; libm's log and exp can differ in the last bit."
+    rules = dict.fromkeys(
+        [k for k in summary if k not in _DECAY_COUNTS],
+        Tolerance(relative=1e-12, absolute=0.0, reason=reason),
+    )
+    for k in _DECAY_COUNTS:
+        rules[k] = Tolerance(
+            relative=0.0, absolute=0.0, reason="An integer count from a seeded stream."
+        )
+    return rules
+
+
+def _decay_headline(s: dict[str, Any]) -> str:
+    head = f"λ {fmt.sig(s['decay_constant'])}, mean N at T½ {fmt.sig(s['mean_at_half_life'])}"
+    if s.get("half_life_fit") is not None:
+        head += f", fitted T½ {fmt.sig(s['half_life_fit'])}"
+    return head
+
+
+DECAY = ModelEntry(
+    info=decay.MODEL_INFO,
+    request_type=FoundationsDecayRequest,
+    compute=decay.run,
+    inputs=lambda req, _: req.model_dump(exclude={"save_experiment"}),
+    summary=lambda r: r.summary,
+    respond=_decay_response,
+    elapsed_ms=lambda r: r.elapsed_ms,
+    rebuild=lambda inputs, _: FoundationsDecayRequest.model_validate(
+        {**inputs, "save_experiment": False}
+    ),
+    tolerances=_decay_tolerances,
+    headline=_decay_headline,
+)
+
+
+@router.get("/decay/info")
+def foundations_decay_info() -> ModelInfo:
+    return decay.MODEL_INFO
+
+
+@router.get("/decay/presets")
+def foundations_decay_presets() -> list[dict[str, Any]]:
+    return [{"id": k, "note": DECAY_NOTES[k], "request": v} for k, v in DECAY_PRESETS.items()]
+
+
+@router.post("/decay/simulate")
+async def simulate_foundations_decay(
+    request: FoundationsDecayRequest, repo: Repository
+) -> FoundationsDecayResponse:
+    return await execute(DECAY, request, repo, save=request.save_experiment)

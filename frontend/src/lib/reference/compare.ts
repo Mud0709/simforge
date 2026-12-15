@@ -132,6 +132,11 @@ export function inputFields(r: ModelResponse): Fields {
     // As inputs= in backend/.../routes/foundations_physics.py (KINEMATICS).
     return flatten({ setup: { ...r.setup } });
   }
+  if (isModelResponse(r, "physics.foundations.decay")) {
+    // As inputs= in backend/.../routes/foundations_physics.py (DECAY): the request without
+    // save_experiment, which the response echoes as `parameters`.
+    return flatten({ ...r.parameters });
+  }
   if (isModelResponse(r, "physics.foundations.shm")) {
     // As inputs= in backend/.../routes/foundations_physics.py (SHM).
     return flatten({ setup: { ...r.setup } });
@@ -574,6 +579,20 @@ export function summaryFields(r: ModelResponse): Fields {
       max_height: p.max_height,
       impact_speed: p.impact_speed,
       ...(p.drag_range == null ? {} : { drag_range: p.drag_range }),
+    });
+  }
+  if (isModelResponse(r, "physics.foundations.decay")) {
+    // As summary in backend/.../foundations/physics/decay/model.py, rebuilt from the response.
+    const d = r.decay;
+    const est = (m: string) => d.estimates.find((e) => e.method === m)?.value ?? null;
+    return flatten({
+      decay_constant: d.decay_constant,
+      mean_at_half_life: d.mean_at_half_life,
+      mean_final: d.mean_final,
+      first_run_final: d.first_run_final,
+      half_life_first_run: est("first_run"),
+      half_life_mean: est("mean"),
+      half_life_fit: est("log_fit"),
     });
   }
   if (isModelResponse(r, "physics.foundations.shm")) {

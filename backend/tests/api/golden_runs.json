@@ -2120,6 +2120,34 @@
    "scipy_version": "1.18.1"
   },
   "inputs": {
+   "half_life": 4.7,
+   "half_lives": 5,
+   "n0": 73,
+   "runs": 12,
+   "seed": 20261214,
+   "steps_per_half_life": 3
+  },
+  "model_id": "physics.foundations.decay",
+  "model_version": "1.0.0",
+  "output_digest": "ba3de6aa9e535534a8c1ad8c44c9fd98876b06382575f65095d0763da23b9899",
+  "summary": {
+   "decay_constant": 0.1474781235233926,
+   "first_run_final": 2,
+   "half_life_first_run": 5.056060606060607,
+   "half_life_fit": 4.5010248329292635,
+   "half_life_mean": 4.557575757575758,
+   "mean_at_half_life": 35.5,
+   "mean_final": 2.1666666666666665
+  }
+ },
+ {
+  "environment": {
+   "cpu": "Intel(R) Xeon(R) Processor @ 2.10GHz",
+   "numpy_version": "2.5.4",
+   "platform": "linux-x86_64",
+   "scipy_version": "1.18.1"
+  },
+  "inputs": {
    "demand_intercept": 742.5,
    "demand_slope": 23.75,
    "intervention": {
