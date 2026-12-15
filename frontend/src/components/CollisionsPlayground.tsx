@@ -251,7 +251,7 @@ export function CollisionsPlayground() {
       </div>
 
       <h3>Masses, velocities and e</h3>
-      <div className="pg-knobs pg-knobs-4">
+      <div className="pg-knobs pg-knobs-5">
         {knob(
           "m1",
           "k",
@@ -292,8 +292,7 @@ export function CollisionsPlayground() {
           0.1,
           "Give it a negative velocity to make the blocks approach each other.",
         )}
-      </div>
-      <div className="pg-knobs">
+
         {knob(
           "e",
           "b",
@@ -336,7 +335,8 @@ export function CollisionsPlayground() {
       </table>
       <p className="pg-try">
         Try this. Keep e = 1 and make the right block much heavier than the left one. Predict the
-        sign of the left block&apos;s final velocity, then check. Which conservation law explains it?
+        sign of the left block&apos;s final velocity, then check. Which conservation law explains
+        it?
       </p>
     </section>
   );

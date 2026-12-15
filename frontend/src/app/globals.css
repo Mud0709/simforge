@@ -1071,6 +1071,10 @@ html:has(.paper-theme) {
 .pg-knobs-4 {
   grid-template-columns: repeat(4, 1fr);
 }
+.pg-knobs-5 {
+  grid-template-columns: repeat(5, 1fr);
+  gap: 1.2rem;
+}
 .pg-two {
   display: grid;
   grid-template-columns: 1fr 1fr;
