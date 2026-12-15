@@ -11,6 +11,7 @@ import type {
   GasResponse,
   FoundationsGravityResponse,
   FoundationsShmResponse,
+  FoundationsDecayResponse,
   FoundationsKinematicsResponse,
   LineResponse,
   InterventionResponse,
@@ -64,6 +65,7 @@ export interface ResponseOf {
   "physics.foundations.collisions": FoundationsCollisionsResponse;
   "physics.foundations.gravity": FoundationsGravityResponse;
   "physics.foundations.shm": FoundationsShmResponse;
+  "physics.foundations.decay": FoundationsDecayResponse;
   "physics.foundations.kinematics": FoundationsKinematicsResponse;
   "economy.solow": SolowResponse;
   "economy.multiplier": MultiplierResponse;

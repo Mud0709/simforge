@@ -46,6 +46,7 @@ import type {
   MarketResponse,
   FoundationsGravityResponse,
   FoundationsShmResponse,
+  FoundationsDecayResponse,
   FoundationsUncertaintyResponse,
   FoundationsGraphingResponse,
   FoundationsKinematicsResponse,
@@ -829,6 +830,35 @@ export function foundationsShmTables(r: FoundationsShmResponse): Table[] {
         col("kinetic_energy", c.ek, u, "energy"),
         col("potential_energy", c.ep, u, "energy"),
         col("x_engine", c.x_engine, u, "displacement"),
+      ],
+    },
+  ];
+}
+
+/** IB Foundations P10: the counts (display grid), the runs drawn, and the step activity. */
+export function foundationsDecayTables(r: FoundationsDecayResponse): Table[] {
+  const u = r.units;
+  const c = r.curves;
+  return [
+    {
+      name: "counts",
+      label: "expected N (formula), pointwise 95 % band (exact binomial), mean and runs (random)",
+      columns: [
+        col("t", c.t, u, "time"),
+        col("expected", c.expected, u, "count"),
+        col("band_low", c.band_low, u, "count"),
+        col("band_high", c.band_high, u, "count"),
+        col("mean", c.mean, u, "count"),
+        ...c.runs.map((run, i) => col(`run_${i + 1}`, run, u, "count")),
+      ],
+    },
+    {
+      name: "activity",
+      label: "mean activity over each step: run 1 (random) and its expectation (formula)",
+      columns: [
+        col("t_mid_step", c.activity_t, u, "time"),
+        col("activity_run_1", c.activity_first_run, u, "activity"),
+        col("activity_expected", c.activity_expected, u, "activity"),
       ],
     },
   ];
@@ -1774,6 +1804,7 @@ export type ExportableResponse =
   | InterventionResponse
   | FoundationsGravityResponse
   | FoundationsShmResponse
+  | FoundationsDecayResponse
   | FoundationsUncertaintyResponse
   | FoundationsGraphingResponse
   | FoundationsKinematicsResponse
@@ -1833,6 +1864,8 @@ export function exportTables(response: ExportableResponse): Table[] {
       return foundationsGravityTables(response as FoundationsGravityResponse);
     case "physics.foundations.shm":
       return foundationsShmTables(response as FoundationsShmResponse);
+    case "physics.foundations.decay":
+      return foundationsDecayTables(response as FoundationsDecayResponse);
     case "physics.foundations.uncertainty":
       return foundationsUncertaintyTables(response as FoundationsUncertaintyResponse);
     case "physics.foundations.graphing":

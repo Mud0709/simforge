@@ -526,6 +526,20 @@ CASES: list[tuple[str, str, dict[str, Any], bytes | None]] = [
         None,
     ),
     (
+        # IB Foundations P10: values no other test uses (few nuclei, coarse steps, 12 runs).
+        "physics.foundations.decay",
+        "/api/v1/foundations/physics/decay/simulate",
+        {
+            "n0": 73,
+            "half_life": 4.7,
+            "half_lives": 5,
+            "steps_per_half_life": 3,
+            "runs": 12,
+            "seed": 20261214,
+        },
+        None,
+    ),
+    (
         # IB Foundations P11 propagation: values no other test uses (divide, uniform, 20k).
         "physics.foundations.uncertainty",
         "/api/v1/foundations/physics/uncertainty/simulate",

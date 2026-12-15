@@ -1,0 +1,151 @@
+"use client";
+
+import { type FormEvent, useEffect, useState } from "react";
+
+import {
+  ApiError,
+  type FoundationsDecayPreset,
+  type FoundationsDecayResponse,
+  listFoundationsDecayPresets,
+  simulateFoundationsDecay,
+} from "@/lib/api/client";
+import { validateField } from "@/lib/fields";
+import { DECAY_FIELDS, toDecayRequest, toDecayValues } from "@/lib/foundations/decay/fields";
+import { DecayAssumptions, DecayCharts, DecaySummary, DecayValidation } from "./DecayResults";
+import { NumberField } from "./NumberField";
+import { ReferenceRunPanel } from "./ReferenceRunPanel";
+import { STALE_INPUTS_NOTE, Workspace, runStatus } from "./Workspace";
+import { useReferenceRun } from "./useReferenceRun";
+import { useReopenedRun } from "./useReopenedRun";
+
+const MODELS = ["physics.foundations.decay"] as const;
+type Stored = Parameters<typeof toDecayValues>[0];
+
+/** IB Foundations P10: radioactive decay as a random process (Physics E.3). */
+export function DecayLab() {
+  const [values, setValues] = useState<Record<string, string>>(() => toDecayValues({}));
+  const [touched, setTouched] = useState(false);
+  const [status, setStatus] = useState<"idle" | "running">("idle");
+  const [apiError, setApiError] = useState<string | null>(null);
+  const [result, setResult] = useState<FoundationsDecayResponse | null>(null);
+  const [resultKey, setResultKey] = useState<string | null>(null);
+  const [presets, setPresets] = useState<FoundationsDecayPreset[]>([]);
+  const [presetNote, setPresetNote] = useState<string | null>(null);
+  const currentKey = JSON.stringify(values);
+  const referenceRun = useReferenceRun();
+
+  const reopened = useReopenedRun(MODELS, (run) => setValues(toDecayValues(run.inputs as Stored)));
+
+  useEffect(() => {
+    let current = true;
+    listFoundationsDecayPresets()
+      .then((p) => current && setPresets(p))
+      .catch(() => current && setPresets([]));
+    return () => {
+      current = false;
+    };
+  }, []);
+
+  const errors = Object.fromEntries(
+    DECAY_FIELDS.map((f) => [f.name, validateField(f, values[f.name] ?? "")]),
+  );
+  const hasErrors = Object.values(errors).some((e) => e !== null);
+
+  async function onSubmit(e: FormEvent) {
+    e.preventDefault();
+    setTouched(true);
+    if (hasErrors) return;
+    const key = currentKey;
+    setStatus("running");
+    setApiError(null);
+    try {
+      setResult(await simulateFoundationsDecay(toDecayRequest(values)));
+      setResultKey(key);
+    } catch (err) {
+      // The server refuses inputs outside the contract (such as the work limit) and says why.
+      setApiError(err instanceof ApiError ? err.message : "Unexpected error");
+    } finally {
+      setStatus("idle");
+    }
+  }
+
+  const form = (
+    <form onSubmit={onSubmit} noValidate aria-label="Simulation inputs">
+      {reopened.note && <p className="note">{reopened.note}</p>}
+      {reopened.error && (
+        <p className="api-error" role="alert">
+          {reopened.error}
+        </p>
+      )}
+      {presets.length > 0 && (
+        <div className="presets" role="group" aria-label="Presets">
+          {presets.map((p) => (
+            <button
+              key={p.id}
+              type="button"
+              onClick={() => {
+                setValues(toDecayValues(p.request as Stored));
+                setPresetNote(p.note);
+              }}
+            >
+              {p.id.replaceAll("_", " ")}
+            </button>
+          ))}
+        </div>
+      )}
+      {presetNote && <p className="note">{presetNote}</p>}
+      <fieldset>
+        <legend>The sample and the runs</legend>
+        {DECAY_FIELDS.map((f) => (
+          <NumberField
+            key={f.name}
+            field={f}
+            value={values[f.name] ?? ""}
+            error={touched ? (errors[f.name] ?? null) : null}
+            onChange={(v) => {
+              setPresetNote(null);
+              setValues((prev) => ({ ...prev, [f.name]: v }));
+            }}
+          />
+        ))}
+      </fieldset>
+      <button type="submit" disabled={status === "running"}>
+        {status === "running" ? "Running…" : "Run"}
+      </button>
+      {apiError && (
+        <p className="api-error" role="alert">
+          {apiError}
+        </p>
+      )}
+    </form>
+  );
+
+  return (
+    <Workspace
+      parameters={form}
+      status={runStatus(status, result)}
+      staleNote={result && resultKey !== currentKey ? STALE_INPUTS_NOTE : null}
+      reference={
+        (result || referenceRun.reference) && (
+          <ReferenceRunPanel run={referenceRun} current={result} modelIds={MODELS} />
+        )
+      }
+      visualisation={result && <DecayCharts result={result} />}
+      results={result && <DecaySummary result={result} />}
+      assumptions={result && <DecayAssumptions result={result} />}
+      validation={result && <DecayValidation result={result} />}
+      placeholders={{
+        visualisation:
+          "Run to see several random runs beside the expected exponential and the band most " +
+          "runs stay inside, and the activity of one run.",
+        results:
+          "The half-life read from the random data three ways, beside the true value, and the " +
+          "decay constant.",
+        assumptions: "The model's assumptions are listed with every run.",
+        validation:
+          "Each run checks that the decays add up, and tests the totals and the spread against " +
+          "the exact binomial laws.",
+      }}
+    />
+  );
+}

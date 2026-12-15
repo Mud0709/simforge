@@ -461,6 +461,11 @@ x = x₀ sin(ωt + φ) rather than the cosine form below.
   integrator studies). Phase 4 remains unchanged.
 
 #### P10. Radioactive decay as a random process (cost S-M)
+**Status: built (2026-12-14)** as `physics.foundations.decay`, page `/foundations/physics/decay`
+(plan `docs/plans/TRACK_A_P10_PLAN.md`; validation in `SCIENTIFIC_VALIDATION.md`; brief
+`docs/briefs/A-P10.md`). **Not covered, so E.3 is not claimed complete:** background count,
+detectors and count rate, decay chains, α/β/γ properties and nuclear stability; the model
+shows that decay is random but cannot show that it is spontaneous.
 - **Syllabus:** Physics E.3 Radioactive decay (all students plus additional HL content;
   detailed lines: verify).
 - **Objective:** see a smooth exponential emerge from random individual decays, and the
@@ -547,8 +552,9 @@ are marked "verify" until checked against the author's copy of the guide. Module
 - **Objective:** watch sampled frequencies converge to the binomial probabilities and the
   normal curve, with statistical tests labelled as such.
 - **Why later:** needs a seeded Monte Carlo engine with statistical checks, which Physics
-  **P10** (radioactive decay as a random process) also needs; build one after P10 and reuse
-  its engine.
+  **P10** (radioactive decay as a random process) also needs. P10 (built 2026-12-14) keeps
+  its seeded binomial stepping inside its own module: a shared engine is extracted only when
+  Q3 becomes the second model that needs it (the shared-abstraction rule).
 
 ---
 
@@ -565,7 +571,7 @@ and reuse of existing code.
 | 4 | **P1 + P2** Kinematics graphs and slope forces | A.1-A.2; P1 reuses the projectile engine | S-M | projectile engine |
 | 5 | **P11** Uncertainty and graphing | Useful across the whole course and the IA; precursor to Quant | M | none yet |
 
-Next wave: E4, P4, P5, P10, E5, P6 (P11 built 2026-12-15). Later: E6, E7, E8, P7, P8, P9, E9.
+Next wave: E4, P4, E5, P6 (P5, P10 and P11 built). Later: E6, E7, E8, P7, P8, P9, E9.
 
 ## How the two tracks coexist
 - **Track B is the primary sequence.** It proceeds in its own order (the remaining steps of

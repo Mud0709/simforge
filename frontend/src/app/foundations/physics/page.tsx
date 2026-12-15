@@ -38,6 +38,14 @@ const MODULES = [
       "energy trade, and the pendulum's small-angle period beside its exact one.",
   },
   {
+    name: "Radioactive decay as a random process",
+    syllabus: "E.3 (SL; decay constant and N = N₀e^(−λt) AHL)",
+    href: "/foundations/physics/decay",
+    description:
+      "Many random runs of the same sample beside the expected exponential: half-life read off " +
+      "noisy graphs, the spread from run to run, and the activity of one run.",
+  },
+  {
     name: "Propagating uncertainties",
     syllabus: "Tool 3: processing uncertainties (SL and HL)",
     href: "/foundations/physics/uncertainty",

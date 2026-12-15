@@ -652,6 +652,13 @@ const CASES: [string, string, Record<string, unknown>][] = [
     },
   ],
   [
+    // IB Foundations P10: values no other test uses; the estimates can be null, which must
+    // match too.
+    "physics.foundations.decay (few nuclei, coarse steps)",
+    "/foundations/physics/decay/simulate",
+    { n0: 37, half_life: 2.9, half_lives: 4, steps_per_half_life: 3, runs: 11, seed: 917 },
+  ],
+  [
     // Track A, A3: a subsidy paid to buyers on a market no other test uses:
     // Qd = 812 - 31.5P, Qs = -44 + 57.25P, so P* = 856/88.75 > 0. The stored inputs nest the
     // policy (intervention.kind, intervention.per_unit, intervention.levied_on).

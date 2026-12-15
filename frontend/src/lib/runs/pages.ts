@@ -21,6 +21,7 @@ const PAGES: Record<string, string> = {
   "physics.foundations.collisions": "/foundations/physics/collisions",
   "physics.foundations.gravity": "/foundations/physics/gravity",
   "physics.foundations.shm": "/foundations/physics/shm",
+  "physics.foundations.decay": "/foundations/physics/decay",
   "physics.foundations.kinematics": "/foundations/physics/kinematics",
   "economy.solow": "/economy/solow",
   "economy.multiplier": "/economy/multiplier",

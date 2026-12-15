@@ -27,6 +27,7 @@ from simforge.api.routes.economy import (
 )
 from simforge.api.routes.foundations_economy import INTERVENTION, MARKET
 from simforge.api.routes.foundations_physics import COLLISIONS as FOUNDATIONS_COLLISIONS
+from simforge.api.routes.foundations_physics import DECAY as FOUNDATIONS_DECAY
 from simforge.api.routes.foundations_physics import GRAPHING as FOUNDATIONS_GRAPHING
 from simforge.api.routes.foundations_physics import GRAVITY as FOUNDATIONS_GRAVITY
 from simforge.api.routes.foundations_physics import KINEMATICS as FOUNDATIONS_KINEMATICS
@@ -77,6 +78,7 @@ from simforge.economy.solow.schemas import SolowResponse
 from simforge.foundations.economy.intervention.schemas import InterventionResponse
 from simforge.foundations.economy.market.schemas import MarketResponse
 from simforge.foundations.physics.collisions.schemas import FoundationsCollisionsResponse
+from simforge.foundations.physics.decay.schemas import FoundationsDecayResponse
 from simforge.foundations.physics.graphing.schemas import FoundationsGraphingResponse
 from simforge.foundations.physics.gravity.schemas import FoundationsGravityResponse
 from simforge.foundations.physics.kinematics.schemas import FoundationsKinematicsResponse
@@ -172,6 +174,7 @@ ModelResponse = Annotated[
     | Annotated[FoundationsShmResponse, Tag(FOUNDATIONS_SHM.info.id)]
     | Annotated[FoundationsKinematicsResponse, Tag(FOUNDATIONS_KINEMATICS.info.id)]
     | Annotated[GasResponse, Tag(GAS.info.id)]
+    | Annotated[FoundationsDecayResponse, Tag(FOUNDATIONS_DECAY.info.id)]
     | Annotated[FoundationsUncertaintyResponse, Tag(FOUNDATIONS_UNCERTAINTY.info.id)]
     | Annotated[FoundationsGraphingResponse, Tag(FOUNDATIONS_GRAPHING.info.id)]
     | Annotated[InterventionResponse, Tag(INTERVENTION.info.id)],
