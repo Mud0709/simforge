@@ -6,7 +6,7 @@ import type { ReactNode } from "react";
 import { SiteNav } from "@/components/SiteNav";
 import "./globals.css";
 
-// Source Serif 4 by Adobe (SIL Open Font License, ./fonts/SourceSerif4-OFL.md), served from this
+// Source Serif 4 by Adobe (SIL Open Font License, ./fonts/SourceSerif4-OFL.txt), served from this
 // app's own origin: neither the build nor the page contacts a font service. Variable weight and
 // optical size; subset to Latin, Greek, combining marks, punctuation, arrows and maths operators.
 const serif = localFont({
