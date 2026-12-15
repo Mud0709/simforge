@@ -6,7 +6,8 @@ import "./globals.css";
 
 export const metadata: Metadata = {
   title: { default: "SimForge", template: "%s · SimForge" },
-  description: "Interactive simulations and quantitative research with explicit assumptions.",
+  description:
+    "Physics, economics and data models you can change and run, with their assumptions and units shown.",
 };
 
 export default function RootLayout({ children }: { children: ReactNode }) {
