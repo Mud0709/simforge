@@ -162,6 +162,13 @@ question, a deeper extension, and links to Track B. Cost is a rough size (S, M o
   has no elasticity content).
 
 #### E3. Taxes, subsidies and price controls (cost M, built on E1)
+- **Status:** built 2026-12-14 as `economy.foundations.intervention`, page
+  `/foundations/economy/intervention` (plan `docs/plans/TRACK_A_A3_PLAN.md`): specific tax or
+  subsidy (levied on either side), maximum price and minimum price with the government buying
+  the surplus, on the E1 core. **Deferred, so 2.7 is not claimed complete:** ad valorem taxes,
+  a floor with unsold surplus (such as a minimum wage), parallel markets and non-price rationing
+  under a ceiling, and the catalogue's before-and-after bar chart (a table instead, until the
+  Phase 7 design is chosen).
 - **Syllabus:** Econ 2.7 Role of government in microeconomics (indirect taxes, subsidies,
   price ceilings and floors; HL: calculating their effects on markets and stakeholders).
 - **Objective:** see who really pays a tax, and why interventions create welfare losses.
