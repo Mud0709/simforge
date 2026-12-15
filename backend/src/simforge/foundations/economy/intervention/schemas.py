@@ -142,9 +142,9 @@ class InterventionInputs(StrictModel):
             pp = core.equilibrium(a, b, c - d * iv.per_unit, d)[0] - iv.per_unit
             if not (iv.per_unit < limit and pp > start):
                 raise ValueError(
-                    f"a tax of {iv.per_unit:.6g} per unit leaves producers {pp:.6g}, at or below "
-                    f"the price {start:.6g} where supply starts, so nothing would be sold: use a "
-                    f"tax below {limit:.6g}"
+                    f"a tax of {iv.per_unit:.6g} per unit would leave sellers a price of "
+                    f"{pp:.4g}, at or below the price {start:.6g} where supply starts, so nothing "
+                    f"would be sold: use a tax below {limit:.4g}"
                 )
         elif isinstance(iv, Subsidy):
             # Consumers pay Pc = P* - sd/(b + d); it must stay above 0.

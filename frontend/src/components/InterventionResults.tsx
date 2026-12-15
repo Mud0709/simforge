@@ -195,8 +195,10 @@ function InterventionChartsView({ result }: Props) {
         }}
       />
       <p className="note">
-        Green shading is the government&apos;s revenue, spending or purchase; red is the deadweight
-        loss (for a floor, the table splits it into its two parts).
+        {result.summary.kind === "price_floor"
+          ? "Green shading is what the government pays for the surplus. The floor's deadweight " +
+            "loss is not shaded: the table below splits it into its two parts."
+          : "Green shading is the government's revenue or spending; red is the deadweight loss."}
       </p>
       <p className="note" data-testid="intervention-sentence">
         {interventionSentence(result)}
