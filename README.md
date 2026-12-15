@@ -134,6 +134,12 @@ and a against time, a = −ω²x as a straight line, v against x and the energy 
 phase angle; each result marked SL, HL or beyond IB. The pendulum shows its small-angle period
 beside the exact one. The main lab's oscillator engine animates the motion and checks it.
 
+**IB Foundations: uncertainties and graphs with error bars** (`/foundations/physics/uncertainty`
+and `/foundations/physics/graphing`; IB Physics Tool 3). The IB propagation rule step by step
+beside the true worst case and a seeded random sample of the typical spread; and data with error
+bars, with the exact steepest and shallowest lines through every bar, Δm and Δc, and a labelled
+by-eye fallback when no straight line fits.
+
 **IB Foundations: kinematics and motion graphs** (`/foundations/physics/kinematics`,
 `POST /api/v1/foundations/physics/kinematics/simulate`). Constant acceleration on a line, with the
 s-t, v-t and a-t graphs and read-outs of the area under v-t and the gradient of s-t; or a

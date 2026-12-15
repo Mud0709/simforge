@@ -1,4 +1,4 @@
-Last updated: 2026-12-11, Phase 6 steps 6.3-6.4 built and reviewed in a project thread; PR B open (Phase 6 complete once merged)
+Last updated: 2026-12-15, Track A P11 (uncertainties and graphing) built in a project thread; draft PR open
 Working branch: autopilot/working
 <!-- Overwrite after each meaningful task (skill simforge-status). Keep these headings: the
 start hook prints "Next action" and "Open decisions"; the fresh-session autopilot reads
@@ -9,46 +9,51 @@ other branch is warned by the start brief and shown this file from origin/<worki
 # SimForge handoff
 
 ## Next action
-**Review and merge Phase 6 PR B** (`feature/phase6-overfitting`: 6.3 overfitting dashboard and
-6.4 deflated Sharpe ratio). With it Phase 6 is complete; Phase 7 (integration and polish) needs
-your go. GitHub CI is the full check (decision 2026-12-10).
-Known red: none. The Next.js security notice still stops the first `next build` (a retry passes).
+**Choose the Phase 7 rollout** (design system and IB-student page layout), then review the open
+PRs one at a time: student-walkthrough bug fixes (`fix/student-walkthrough-bugs`), A3 taxes,
+subsidies and price controls (`feature/ib-e3-government-intervention`), P10 radioactive decay
+(`feature/ib-p10-radioactive-decay`) and P11 uncertainties and graphing
+(`feature/ib-p11-uncertainty`, draft). Each rewrites this file: whichever merges later gets main
+merged in. GitHub CI is the full check (decision 2026-12-10). Known red: none. The Next.js
+security notice still stops the first `next dev`/`next build` (a retry passes).
 
 ## Open decisions
-- **6.3-6.4 (recommended options, 2026-12-11):** heatmaps on a holdout split only; a permutation
-  (shuffle) null rather than a block bootstrap; DSR's E[max of N] by quadrature with the paper's
-  approximation shown beside it; the phase plan's DSR acceptance ("false alarms about α") was
-  wrong for N > 1 and was corrected to the exact rate 1 − Φ(E[max] + z)^N.
-- **Null cost:** charged per rule type from timed runs (limit 3,000,000,000 units; worst
-  accepted request 3.0 s). A 400-setting grid fits only at 100 shuffles on a short series; the
-  page says so. Speeding up the search (vectorising across settings) is a possible Phase 7 item.
+- **Phase 7 rollout:** recommended B (tokens and a shared page skeleton, then an IB page on the
+  A1 market, then IB views on Track B pages); A IB-first, C a separate IB shell, or wait.
+- **P11 scope (recommended options, 2026-12-15):** two models on two pages; y error bars only;
+  the max/min gradient lines found exactly, with a labelled by-eye fallback when no line fits;
+  both Δm conventions shown; the random sample needs an error shape (uniform or normal), which
+  the IB does not specify, so it is labelled beyond the syllabus; rounding to 1-2 s.f. labelled
+  a common convention. Later options: x error bars, linearising transforms.
+- **P10 scope:** activity as the mean over a step; a pointwise band; three half-life estimates.
+- **A3 scope:** specific taxes only; a floor's surplus always bought; efficient rationing.
 - **Disc jams:** the resting-contact rule (plan PR #46) is still unbuilt; build only on your go.
-- **Learning log:** entries for Phase 5 and 6.1-6.2 added as `DRAFT`; earlier ones still await
-  you.
-- **Older notes:** a NumPy upgrade changes seeded draws (re-pin those golden runs); a stored
-  summary holding `Infinity`, or a non-object `inputs`, gives a 500 in the shared replay layer;
-  Taylor/Okun defaults "not verified"; `flatten` has no recursion cap; the Next.js upgrade and the
-  ruleset without required checks are unchanged.
-- **Cloud Playwright:** link `/opt/pw-browsers/chromium_headless_shell-1243` as `...-1194`
-  before end-to-end tests.
+- **Learning log:** a 6.3-6.4 `DRAFT` is still owed; earlier drafts await you.
+- **Older notes:** a NumPy upgrade changes seeded draws (re-pin those golden runs, now including
+  P10 and P11); a stored summary holding `Infinity`, or a non-object `inputs`, gives a 500 in the
+  shared replay layer; Taylor/Okun defaults "not verified"; `flatten` has no recursion cap; the
+  Next.js upgrade and the ruleset without required checks are unchanged.
+- **Cloud Playwright:** baseURL `http://localhost:3000` (127.0.0.1 pages do not hydrate in dev)
+  and the `chromium_headless_shell-1243` executable.
 
-## Last task: Phase 6 PR B (project thread, 2026-12-11)
-- **Merged earlier today:** PRs #60-#64 (Phase 5 and 6.1-6.2), #61 (gas spacing). A CI-only
-  failure (OLS NIST floors on one runner's LAPACK) was fixed before the merge.
-- **Committed and pushed on `feature/phase6-overfitting`, PR open, not merged:** plan 6.3-6.4
-  (three reviewers); `quant/backtest/overfit.py` and `overfit_model.py`
-  (`quant.backtest.overfit`, `POST /api/v1/quant/backtest/overfit`); the page
-  `/quant/overfitting`; guide Part 18; validation section; briefs 6.3 and 6.4; ROADMAP Phase 6 ✅.
-- **Reviews:** slice reviews (statistics; model, inputs and limits) and a whole-step review;
-  every must-fix applied (mean-reversion cost was underestimated; documented figures now match
-  the page defaults).
-- **Checks run locally:** overfit statistics (38) and API tests (128), golden/replay/registry,
-  timed limits, ruff, mypy, Vitest (1053), tsc, prettier, eslint, Playwright on the overfitting
-  and stored-fields specs. The full suite runs in CI.
+## Last task: P11 (project thread, 2026-12-15)
+- **Committed and pushed on `feature/ib-p11-uncertainty`, draft PR open, not merged:** plan
+  `docs/plans/TRACK_A_P11_PLAN.md` (three reviewers); models `physics.foundations.uncertainty`
+  and `physics.foundations.graphing` (`POST /api/v1/foundations/physics/{uncertainty,graphing}/
+  simulate`, presets); pages `/foundations/physics/uncertainty` and `/graphing`; guide Part F6;
+  validation section; brief A-P11; ROADMAP A5 ✅; IB_FOUNDATIONS P11 status.
+- **Found while building:** float inputs accepted `true` as 1.0 (now strict in P11's schemas;
+  the older Foundations models still accept it); raw-moment formulas cancel badly, so the exact
+  moments use centred Gauss quadrature.
+- **Checks run locally:** P11 model and API tests (independent writers, 270), registry, golden,
+  replay, subnormals (454 in all); ruff, mypy; Vitest (P11 fields, 10); tsc, prettier, eslint;
+  Playwright foundations-uncertainty (6) and the stored-fields Foundations cases. The full suite
+  runs in CI.
 
 ## Learning handoff
-- **What it is:** trying many settings and seeing how much of the best one's score is luck.
-- **Key concept:** the expected best of N useless tries grows with N; a shuffle null reruns the
-  whole search, so it accounts for every try.
-- **Trade-off:** DSR is one quick number but assumes independent tries (conservative); the
-  shuffle test is exact for independent returns but slower and tests order, not profit.
+- **What it is:** the IB uncertainty rules beside the exact worst case and a random sample; and
+  the steepest and shallowest lines through every error bar.
+- **Key concept:** the IB rule answers "how far could it be off?" to first order; a random
+  sample answers "how far is it off typically?", which is smaller.
+- **Trade-off:** finding the max/min lines exactly is reproducible, but a student's by-eye lines
+  can differ a little; the page says so rather than pretending one is the IB answer.

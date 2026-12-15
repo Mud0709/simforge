@@ -206,7 +206,7 @@ recorded plan; built modules are marked ✅ below).
 | P9 ✅ | Gravitational fields and circular orbits (Physics D.1; SL and HL) | built after A2 (2026-12-05), in `/foundations/physics`, on the 4.3 two-body engine; Track B order unchanged |
 | A3 | Taxes, subsidies and price controls (Econ 2.7) | after 1.4, if practical |
 | A4 | Kinematics graphs and forces on a slope (Physics A.1-A.2) | kinematics graphs (P1) built 2026-12-05 in `/foundations/physics`; forces on a slope (P2) still planned, if practical |
-| A5 | Measurement uncertainty and graphing (Physics Tool 3) | after 1.6, if practical |
+| A5 ✅ | Measurement uncertainty and graphing (Physics Tool 3; P11) | built after Phase 6 (2026-12-15), in `/foundations/physics` as two pages; x error bars and linearising transforms not yet covered; Track B order unchanged |
 | Q1 | Describing data the IB way (Maths AA 4.2-4.3): IB quartiles and σ beside the interpolated ones, outliers, box plots, y = a x + b ✅ | built after 4.3, alongside Track B |
 | Q2-Q3 | Correlation and regression (after P11 or at Phase 5); binomial and normal distributions by simulation (after P10) | between later Track B steps, if practical |
 | Later | Externalities, energy, SHM, radioactive decay, AD-AS explorer, waves, then the rest of the catalogue | between later Track B steps, if practical |
