@@ -111,6 +111,15 @@ export function OscillatorLab() {
   const referenceRun = useReferenceRun();
   const [reopenedSweep, setReopenedSweep] = useState<LoggedRun | null>(null);
   const inFlight = useRef<AbortController | null>(null);
+  // The request behind the result on screen, and whether a save is in flight, for code that
+  // finishes after newer state (a save must not land on a newer run's result).
+  const shownRef = useRef<OscillatorRequest | null>(null);
+  const saving = useRef(false);
+  // The latest inputs, for a live number's commit that fires after another number changed.
+  const valuesRef = useRef(values);
+  useEffect(() => {
+    valuesRef.current = values;
+  }, [values]);
 
   const errors = Object.fromEntries(
     ALL_FIELDS.map((f) => [f.name, validateField(f, values[f.name] ?? "")]),
@@ -138,6 +147,7 @@ export function OscillatorLab() {
       if (controller.signal.aborted) return;
       setResult(response);
       setShownRequest(body);
+      shownRef.current = body;
       setResultKey(JSON.stringify([vals, meth]));
     } catch (err) {
       if (err instanceof AbortedError || controller.signal.aborted) return;
@@ -147,7 +157,7 @@ export function OscillatorLab() {
     } finally {
       if (inFlight.current === controller) {
         inFlight.current = null;
-        setStatus("idle");
+        setStatus(saving.current ? "saving" : "idle");
       }
     }
   }
@@ -156,7 +166,9 @@ export function OscillatorLab() {
     [...PAGE_MODELS, SWEEP_MODEL],
     (run_) => {
       if (run_.model_id === SWEEP_MODEL) {
+        // The sweep opens in its own panel; the simulation above shows the default set-up.
         setReopenedSweep(run_);
+        void run(INITIAL_VALUES, DEFAULT_METHOD);
         return;
       }
       const inputs = run_.inputs as {
@@ -187,8 +199,17 @@ export function OscillatorLab() {
     },
     [],
     true,
-    true,
+    PAGE_MODELS,
   );
+
+  // A ?run= link that fails (missing, or another model's run) still shows the default set-up.
+  const reopenFailed = reopened.error !== null;
+  useEffect(() => {
+    if (!reopenFailed) return;
+    const start = setTimeout(() => void run(INITIAL_VALUES, DEFAULT_METHOD), 0);
+    return () => clearTimeout(start);
+    // Once, when the reopen fails.
+  }, [reopenFailed]);
 
   // On load, show the default set-up straight away, unless a saved run is being reopened (then
   // the reopened run's own inputs are run once they arrive, and the defaults never are).
@@ -207,21 +228,27 @@ export function OscillatorLab() {
   }, []);
 
   async function keep() {
-    if (!shownRequest) return;
+    const body = shownRequest;
+    if (!body || saving.current) return;
+    saving.current = true;
     setStatus("saving");
     setApiError(null);
     try {
-      const saved = await simulateOscillator({ ...shownRequest, save_experiment: true });
-      setResult(saved);
+      const saved = await simulateOscillator({ ...body, save_experiment: true });
+      // A newer run may have replaced the result meanwhile; the saved one is then not shown
+      // (it is in the experiment log all the same).
+      if (shownRef.current === body) setResult(saved);
     } catch (err) {
       setApiError(err instanceof ApiError ? err.message : "Unexpected error");
     } finally {
-      setStatus("idle");
+      saving.current = false;
+      setStatus(inFlight.current ? "running" : "idle");
     }
   }
 
   const set = (name: string, v: string) => setValues((prev) => ({ ...prev, [name]: v }));
-  const commit = (name: string) => (v: string) => void run({ ...values, [name]: v }, method);
+  const commit = (name: string) => (v: string) =>
+    void run({ ...valuesRef.current, [name]: v }, method);
 
   const live = (name: string) => (
     <LiveNumber

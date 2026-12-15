@@ -887,7 +887,7 @@ describe("OscillatorLab: the resonance sweep panel", () => {
     expect(region("Validation").queryByText("osc-sweep-1")).toBeNull();
   });
 
-  it("reopens a saved sweep: fills the panel from the stored inputs, runs nothing, leaves the simulation form", async () => {
+  it("reopens a saved sweep: fills the panel from the stored inputs, does not sweep, and shows the default simulation unsaved", async () => {
     window.history.pushState({}, "", "/physics/oscillator?run=0123456789abcdef");
     const { calls } = stubApi({
       stored: stored(SWEEP_ID, {
@@ -917,13 +917,14 @@ describe("OscillatorLab: the resonance sweep panel", () => {
     expect(p.getByLabelText(/^Number of frequencies/)).toHaveValue("33");
     expect(p.getByLabelText("Sweep solver method")).toHaveValue("RK45");
     expect(p.getByLabelText(/^Sweep relative tolerance/)).toHaveValue("1e-9");
-    // The simulation form keeps its defaults, there is no error, and nothing was computed
-    // (neither the sweep nor the page's default run).
+    // The simulation keeps its defaults and runs them once, unsaved, so the page is not empty;
+    // the sweep itself is not computed, and there is no error.
     await act(() => new Promise((r) => setTimeout(r, 20)));
     expect(box(/^Mass/)).toHaveValue("1");
     expect(box(/^Damping coefficient/)).toHaveValue("0.5");
     expect(screen.queryByRole("alert")).toBeNull();
-    expect(calls.filter((c) => c.call.startsWith("POST"))).toEqual([]);
+    const posts = calls.filter((c) => c.call.startsWith("POST"));
+    expect(posts.map((c) => c.call)).toEqual(["POST /api/v1/physics/oscillator/simulate"]);
   });
 
   it("refuses a run of another model as before (no sweep panel change)", async () => {

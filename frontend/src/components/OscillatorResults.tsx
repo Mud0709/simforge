@@ -33,8 +33,13 @@ const sec = (x: number) => `${s3(x)}\u00a0s`;
  */
 export function oscillatorSentence(result: OscillatorResponse): string {
   const { derived: d, steady_state: ss } = result;
+  // A drive at 0 rad/s is a constant force: it shifts where the mass rests instead of
+  // swinging it, and the steady-state "amplitude" is that shift.
+  const staticPush = result.parameters.drive_angular_frequency === 0;
   const steady = ss
-    ? `leaving a steady swing of amplitude ${s3(ss.amplitude)}\u00a0m at the drive's frequency.`
+    ? staticPush
+      ? `leaving it at rest ${s3(ss.amplitude)}\u00a0m from its old rest position (a drive at 0\u00a0rad/s is a constant push).`
+      : `leaving a steady swing of amplitude ${s3(ss.amplitude)}\u00a0m at the drive's frequency.`
     : "";
   switch (d.regime) {
     case "undamped": {

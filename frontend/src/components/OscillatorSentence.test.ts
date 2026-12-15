@@ -123,4 +123,17 @@ describe("oscillatorSentence", () => {
       expect(s).not.toMatch(/settles back|equilibrium/);
     },
   );
+
+  it("a drive at 0 rad/s is a constant push: a shifted rest position, not a swing", () => {
+    // F0 = 1 N, k = 25 N/m, ω = 0: the steady state is the static shift F0/k = 0.04 m.
+    const r = response(
+      { regime: "underdamped", damping_rate: 0.25, damped_period: 1.2582 },
+      steady(0.04),
+      1,
+    );
+    (r.parameters as { drive_angular_frequency?: number }).drive_angular_frequency = 0;
+    const s = oscillatorSentence(r);
+    expect(s).toMatch(/at rest 0\.04 m from its old rest position/);
+    expect(s).not.toMatch(/swing of amplitude/);
+  });
 });
