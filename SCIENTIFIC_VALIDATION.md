@@ -2358,6 +2358,149 @@ identities** for constant acceleration, not claims about real motion (`IB_FOUNDA
   resistance qualitatively) were checked on 2026-12-05 against the author's copy of the Physics
   guide (first assessment 2025).
 
+## `physics.foundations.decay` v1.0.0: IB Foundations P10, radioactive decay as a random process
+
+N₀ identical nuclei, each decaying at random with half-life T½ (IB Physics E.3), stepped in
+Δt = T½/s for H half-lives, R seeded runs; `POST /api/v1/foundations/physics/decay/simulate`,
+page `/foundations/physics/decay`. Code: `backend/src/simforge/foundations/physics/decay/
+{core,schemas,model}.py`, route `api/routes/foundations_physics.py`; plan
+`docs/plans/TRACK_A_P10_PLAN.md`. Tests: `backend/tests/foundations/physics/test_decay_model.py`
+and `backend/tests/api/test_foundations_decay_api.py` (an independent test writer), and the decay
+cases of `test_registry.py`, `test_replay.py` and `test_golden_digests.py`. These are **model
+identities** for independent, memoryless nuclei, not claims about real samples (no background,
+detector, daughters or chains).
+
+### What it computes, and how each number is obtained
+- **Random runs:** each nucleus survives a step with probability p = 2^(−1/s), so
+  N_{k+1} ~ Binomial(N_k, p), drawn with NumPy's binomial sampler from one PCG64 stream per run
+  (`SeedSequence(seed).spawn(R)`, so run 1 does not depend on R).
+- **Formulas:** λ = ln 2/T½, the expected curve N₀·2^(−t/T½), the expected step activity
+  N₀·q_k(1 − p)/Δt and its ratio to λN at the start of the step, (1 − p)/(λΔt) (0.966 at s = 10,
+  0.72 at s = 1). The band is the exact pointwise 2.5 % and 97.5 % quantiles of
+  Binomial(N₀, 2^(−t/T½)) (SciPy `binom.ppf`), so at least 95 % of runs lie inside **at each time
+  separately**.
+- **Estimates from the random data:** run 1's first crossing of N₀/2, linearly interpolated (the
+  SL graph method; resolution Δt; random error of either sign, and joining grid points with straight
+  lines on a curving graph tends to read it a little late, most with few steps per half-life); the same on the mean of runs;
+  and (AHL) weighted least squares of ln(mean N) on t at the times where R·N₀·q ≥ 100 (fixed by the
+  inputs), weights R·N₀·q. Each is labelled an estimate with its error sources.
+- **Display:** at most 201 display times and the first 20 runs; checks and estimates use the full
+  grid.
+
+### Proved (plan, "Proofs the tests rely on")
+- **Thinning:** a binomial thinned by an independent binomial is binomial, so
+  N(t_k) ~ Binomial(N₀, 2^(−k/s)) **exactly**: the step size causes no error at grid times, and the
+  joint law at grid times is that of continuous exponential lifetimes.
+- Mean N₀q, variance N₀q(1 − q) (largest, N₀/4, at one half-life; the relative spread keeps
+  growing as N falls); totals of independent runs are Binomial(R·N₀, q).
+
+### Tested
+- **Exact laws:** N at a grid time over 400 fixed seeds against the exact Binomial law (integer
+  arithmetic, not the code) by a chi-square goodness of fit at p = 10⁻⁶, for s = 1, 10, 50 and at
+  two half-lives with s = 3; a single nucleus survives one half-life in a count inside the exact
+  Binomial(400, ½) interval; totals over 200 runs at each whole half-life inside the exact
+  intervals at 10⁻⁶/6 each (Bonferroni over 6 times).
+- **Band:** equal to the exact quantiles (CDF(lo − 1) < 0.025 ≤ CDF(lo), and at the top) for
+  several N₀ and q, in exact arithmetic.
+- **Fit:** on N₀ = 10⁶, H = 6, λ̂ within 6 standard errors from the delta method with the full
+  covariance of the cumulative path; an exact exponential returns its half-life within 1e-11; the
+  weights checked against an exact `Fraction` solution.
+- **Edges and refusals:** N₀ = 1, R = 1, H = 1, T½ at 10⁻⁶ and 10¹² (finite activities), exactly
+  100,000 draws accepted, over the limit refused with what to change; non-finite, subnormal,
+  booleans and floats where integers are expected refused; each check fails on a corrupted input.
+- **Streams and replay:** the same seed reproduces every run; run 1 unchanged when R changes; the
+  rows match an independent construction of the spawned streams.
+
+### Per-run checks
+`decays_add_up` (exact identity; bookkeeping, true by construction); `survivors_at_half_life` and
+`survivors_at_end` (statistical tests: the total over all runs inside the exact central
+1 − 10⁻⁶ interval of Binomial(R·N₀, q); informational when that interval is the whole range;
+the end check is omitted when H = 1); `spread_at_half_life` (statistical, approximate:
+Σ(Nᵢ − N₀/2)²/(N₀/4) against the χ²_R quantiles at 5e-7 and 1 − 5e-7, run when R ≥ 10 and
+N₀/4 ≥ 10, a heuristic; near that edge the exact lower tail reaches about 8e-7, at R = 10,
+N₀ = 41). A correct model
+fails some statistical check in at most about 3 runs in a million.
+
+### Replay tolerances
+Counts exact; floats (λ, means, estimates) 1e-12 relative for libm's log and exp. NumPy does not
+promise the same binomial stream across versions or platforms, so another NumPy may need the
+golden run re-pinned (as the other seeded models).
+
+### Observed (2026-12-14, cloud container, 4-core Xeon 2.1 GHz)
+The default request computes in about 3 ms; the costliest accepted (10⁶ nuclei, 25 runs × 20
+half-lives × 200 steps) in about 0.1 s.
+
+### Known limitations
+Independent nuclei with one constant decay probability; no background count, detector efficiency
+or count rate, no daughters or decay chains; activity is the mean over a step, not λN at an
+instant; the half-life estimates use only the first halving.
+
+## `physics.foundations.uncertainty` v1.0.0 and `physics.foundations.graphing` v1.0.0: IB Foundations P11, uncertainties and graphing
+
+Propagating the uncertainties of two measurements, and graphs with error bars (IB Physics Tool
+3), `POST /api/v1/foundations/physics/uncertainty/simulate` and `.../graphing/simulate`, pages
+`/foundations/physics/uncertainty` and `/foundations/physics/graphing`. Code:
+`backend/src/simforge/foundations/physics/{uncertainty,graphing}/{core,schemas,model}.py`, routes
+`api/routes/foundations_physics.py`; plan `docs/plans/TRACK_A_P11_PLAN.md`. These are **model
+identities** for idealised measurements, not claims about any real experiment.
+
+### What it computes, and how each number is obtained
+- **IB rule** (formula, plan D4): absolute uncertainties add for a sum or difference, fractional
+  ones for a product or quotient, |n| times the fractional one for a power. A first-order
+  estimate of the worst case.
+- **True worst case** (exact, D5): f at the corners of the box a ± Δa, b ± Δb. Exact because on
+  the allowed inputs (a, b > 0 and fractional uncertainty ≤ 0.5 for ×, ÷ and powers) f is
+  monotonic in each variable.
+- **Quadrature spread** (first-order approximation, D6) with σ = Δ/√3 (uniform) or Δ (normal),
+  labelled beyond the syllabus.
+- **Mean, variance and fourth central moment of f** (Gauss quadrature of the centred integrand,
+  64 × 64 Legendre nodes for uniform errors, 40 × 40 Hermite nodes for normal). Raw-moment
+  formulas were rejected in review: they cancel catastrophically ((1000 ± 0.001) + (1000 ±
+  0.001) gave a variance of 1e-4 instead of 6.7e-7).
+- **Monte Carlo sample** (random, seeded: one PCG64 stream, all a-draws then all b-draws): mean,
+  standard deviation, extremes and a 40-bin histogram.
+- **Graphing** (D10-D11): ordinary least squares with standard errors (an extension); the exact
+  maximum- and minimum-gradient lines through every bar, by enumerating the lines through one end of
+  bar i and one end of bar j (every vertex of the feasible polygon in the (m, c) plane is such a
+  line); Δm = (m_max − m_min)/2, the largest-gap convention, Δc = |c_max − c_min|/2; when no line
+  fits, a labelled by-eye fallback through opposite ends of the first and last bars.
+- **Per-run checks:** inside_worst_case (exact identity, uniform errors only: every sample lies
+  in the corner range, allowance 8 ulp of the larger of |a| + |b| + Δa + Δb and the corner values); ib_rule_exact_for_sums (numerical
+  diagnostic for + and −, informational gap otherwise); sample_mean and sample_variance
+  (statistical tests, |z| ≤ 5 against the quadrature moments; normal approximation, nominal
+  rate about 6e-7 each, higher for skewed results at small M: approximate);
+  least_squares_residuals (Σr = 0 and Σ(x − x̄)r = 0 to 64n ulp); extreme_lines_fit (exact
+  identity, allowance 1e-9 of the size of the numbers compared); least_squares_between
+  (numerical diagnostic when the least-squares line fits every bar).
+
+### Proved, tested, observed
+- **Proved:** the rule is exact for sums; for a product the worst case is the rule plus ΔaΔb; for
+  a quotient the rule × b/(b − Δb); the extreme gradients of the feasible polygon are at vertices
+  of the form above, and with two distinct x values the polygon is bounded.
+- **Tested** (`tests/foundations/physics/test_uncertainty_model.py`, 156 tests;
+  `test_graphing_model.py`, 82; API `tests/api/test_foundations_uncertainty_api.py`, 22, and
+  `test_foundations_graphing_api.py`, 10; written apart from the build): the rule by hand for
+  every operation and preset; the worst case against a 201 × 201 grid and the closed forms; the
+  quadrature moments against closed forms and SciPy `quad`/`dblquad`; the catalogue example
+  ((x ± 1) + (y ± 1): σ ≈ 1.41 normal, 0.82 uniform); the 10⁶-sample worst case for
+  (10 ± 0.1)(5 ± 0.2) lies in (2.48, 2.52]; least squares against `numpy.polyfit`; the extreme
+  lines against SciPy `linprog` on 20 random feasible data sets; infeasible sets and the
+  fallback; refusals (booleans, subnormals inside graph points, limits); extreme allowed corners
+  pass every check; checks fail on corrupted inputs. Regressions from the whole-step review:
+  data far from x = 0 (years; x near 9e11) no longer gives false check results (x is centred),
+  and a vanishing x spread or power is refused instead of a 500.
+- **Observed** (2026-12-15, this cloud CPU): 10⁶ samples take about 0.03 s; 50 points about
+  0.01 s. The default page gives IB 2.5, worst case 2.52 and sample sd 1.19018 (exact 1.19026).
+
+### Limitations
+- y error bars only; two quantities and one operation; no linearising transforms in the app;
+  rounding to 1-2 significant figures is a labelled common convention, not an IB rule.
+- The error shape needed for the sample is an assumption the IB does not make; normal errors are
+  refused for ÷, negative or fractional powers (no mean exists) and above 20 % for × and powers
+  (the variance test is unreliable there: P(z > 5) ≈ 1e-3 simulated for x⁴ at σ = 0.5a, M = 1000,
+  in the plan review; at the minimum M = 10⁴ and the 20 % cap the whole-step review saw |z| at
+  most 4.2 over 3,000 seeds).
+
 ## `economy.solow` v1.0.0: Solow growth model in discrete time
 
 Engine: `backend/src/simforge/economy/solow/simulation.py` (pure). Orchestration and per-run
@@ -3426,6 +3569,153 @@ rounded by IEEE 754, so a replay on any CPU gives the same bits.
 Straight lines only; one good, comparative statics, no adjustment path; surplus as welfare with
 equal weights; with c > 0 the first c units are treated as costless to supply; the off-equilibrium
 quantity traded is the short side.
+
+## `economy.foundations.intervention` v1.0.0: taxes, subsidies and price controls (IB Foundations, Track A A3)
+
+Schemas, refusals: `backend/src/simforge/foundations/economy/intervention/schemas.py`;
+computation and per-run checks: `model.py` (on the A1 core `foundations/economy/market/core.py`,
+unchanged); replay tolerances: `api/routes/foundations_economy.py`. Plan:
+`docs/plans/TRACK_A_A3_PLAN.md`. Tests: `backend/tests/foundations/economy/test_intervention_model.py`
+and `test_intervention_checks_can_fail.py`, `backend/tests/api/test_foundations_intervention_api.py`,
+and the intervention cases of `test_registry.py`, `test_replay.py` and `test_golden_digests.py`.
+**Proved** = a derivation in the plan, **tested** = code against exact rationals or an independent
+method, **observed** = one machine's run.
+
+### Model
+A1's straight lines `Qd = a − bP`, `Qs = c + dP` and one intervention: a specific tax or subsidy
+per unit (levied on sellers or buyers), a maximum price, or a minimum price at which the
+government buys the surplus (the bought units give no value). Ceilings ration efficiently: the
+units go to the buyers who value them most, so the loss shown is the smallest a ceiling can cause.
+Welfare is CS + PS + the government balance, with equal weights. These are **model
+identities**: they show the code follows the model, not that real markets or governments behave
+this way (`docs/IB_FOUNDATIONS.md`, "Model identities").
+
+### Proved (plan, "Proofs the tests rely on")
+- Tax t: `Pc = P* + td/(b + d)`, `Pp = Pc − t`, `Qt = Q* − tbd/(b + d)`, whichever side is
+  taxed; `DWL = t(Q* − Qt)/2 = t²bd/(2(b + d))`. Subsidy s: the same with the signs reversed,
+  `DWL = s(Qs − Q*)/2`.
+- Incidence: the consumers' share `(Pc − P*)/t = d/(b + d) = PES/(PES + |PED|)` with point
+  elasticities at the free equilibrium (an identity of straight lines).
+- Ceiling: traded `Qs = c + dPmax`, `DWL = (Q* − Qs)(D⁻¹(Qs) − Pmax)/2`. Floor: the loss is the
+  surplus lost on units no longer consumed plus the cost of units produced and not consumed.
+- Every DWL also equals value minus cost, `[V(Q*) − V(Qc)] − [C(Q*) − C(Qp)]`, with
+  `V(q) = (aq − q²/2)/b` and `C(q)` the area under supply (kinked at q = c when c > 0).
+
+### Tested
+- **Hand-worked table** (plan; defaults P* 8, Q* 600, W* 5400): tax 3 gives Pc 10, Pp 7, Q 500,
+  CS 2500, PS 1250, revenue 1500, DWL 150; subsidy 3 gives 6, 9, 700, 4900, 2450, spending 2100,
+  DWL 150; ceiling 6 gives 400 traded, shortage 300, CS 4000, PS 800, DWL 600; floor 10 gives
+  Qd 500, Qs 800, purchase 3000, CS 2500, PS 3200, DWL 2700 = 150 + 2550. Consumers bear 2/3.
+- **Exact rationals** (300 random markets per kind): the tests' own closed forms in
+  `fractions.Fraction`, built on value minus cost rather than the code's price-axis areas;
+  every float within 64u of its price, quantity or money scale (absolute scales, because P* and
+  the DWL are differences that can cancel; u = 2⁻⁵³). Levying on the other side agrees within
+  128u (100 random markets per kind).
+- **Independent method**: SciPy `quad` on the tests' own inverse curves (split at the kink)
+  gives every DWL within 1e-12 relative plus 64u of W*.
+- **Limits and edges**: a tiny tax approaches the free market; a control at a representable P*,
+  on the wrong side of P*, or within a few ulps of an unrepresentable P* (1000/3) does not bind;
+  the domain edges (sellers just above where supply starts, also with c > 0; buyers' price just
+  above 0; a floor with Qd below, at and above c) run and match the closed forms; inputs at the
+  schema maxima run.
+- **Refusals** (422 with what to change): a tax that leaves sellers at or below where supply
+  starts, a subsidy that takes the buyers' price to 0, a ceiling at or below where supply starts,
+  a floor at or above the choke price, an amount below 1e-6·P*, amounts above 1e6, non-finite
+  numbers and A1's market refusals.
+- **Each check can fail**: a corrupted DWL, levy-side outcome, share or traded quantity makes
+  C1-C4 fail (`test_intervention_checks_can_fail.py`; written by the builder, not the
+  independent test writer). It found that C4 reported an infinite value when the traded
+  quantity was not the short side, which the check schema refused; fixed 2026-12-14.
+
+### Per-run checks
+C1 DWL two ways (accounting against value minus cost, and against `t(Q* − Qt)/2` for a tax or
+subsidy), bound `64u × price scale × quantity scale`, informational when both forms are within that
+bound of 0; C2 (tax, subsidy) the other side, solved separately, gives the same Pc, Pp and Q,
+bound `32u(price scale + quantity scale/(b + d))`; C3 (tax, subsidy) the consumers' share equals
+`d/(b + d)`, bound `32u × price scale/amount + 4u`, informational when that bound reaches 0.25;
+C4 (controls) `Qd − Qs = (b + d)(P* − P)` and the traded quantity is the short side, bound
+`32u × quantity scale`, informational when the control does not bind. Bounds are engineering
+rounding bounds (first-order, with a safety factor), not proofs.
+
+### Replay tolerances
+Exact (plan D8): only + − × ÷, min and max on Python floats in a fixed order, as A1.
+
+### Known limitations
+Specific taxes only (no ad valorem); a floor always has its surplus bought (no unsold surplus or
+minimum-wage unemployment); no parallel markets or non-price rationing under a ceiling; no
+administration, storage or enforcement costs; one good, comparative statics; surplus as welfare
+with equal weights; with c > 0 the first c units are treated as costless, as in A1.
+
+## `economy.foundations.inequality` v1.0.0: Lorenz curve and Gini coefficient (IB Foundations E8)
+
+Core: `backend/src/simforge/foundations/economy/inequality/core.py` (pure, stdlib, + − × ÷ and
+abs only, after sorting). Schemas, refusals: `schemas.py`; orchestration, per-run checks:
+`model.py`; replay tolerances: `api/routes/foundations_economy.py` (INEQUALITY). Plan:
+`docs/plans/TRACK_A_E8_PLAN.md`. Tests: `backend/tests/foundations/economy/test_inequality_model.py`
+(253), `backend/tests/api/test_foundations_inequality_api.py` (12), the E8 case of
+`test_registry.py`, `test_replay.py` and `test_golden_digests.py`. **Proved** = a derivation in
+the plan, **tested** = code against exact rationals or an independent form, **observed** = one
+machine's run.
+
+### Model
+n equal-sized groups with incomes y₁ ≤ … ≤ yₙ (sorted if given otherwise). Lorenz points
+`X_k = k/n`, `Y_k = (y₁ + … + y_k)/Σy`; grouped Gini by the trapezium rule
+`G = 1 − Σ (X_k − X_{k−1})(Y_k + Y_{k−1})`. Policy: a proportional tax t and an equal lump-sum
+transfer `T = s·t·Σy/n`, so `y′ = (1 − t)y + T`. Pre-tax incomes do not respond to the policy.
+These are **model identities**: they show the code follows the model, not how real economies
+behave (`docs/IB_FOUNDATIONS.md`, "Model identities").
+
+### Proved (plan, "Proofs the tests rely on")
+- With equal widths 1/n the trapezium Gini equals the mean-absolute-difference form
+  `Σᵢ Σⱼ |yᵢ − yⱼ| / (2n²ȳ)`; `G = A/(A + B) = 2A`.
+- G is scale-invariant, and adding c to every income gives `G·μ/(μ + c)`, so
+  `G′ = G(1 − t)/(1 − t + s·t)`; s = 0 gives `G′ = G` (a proportional tax alone does not
+  redistribute). The denominator is at least 0.05 on the allowed inputs.
+- All income in the top group gives `G = 1 − 1/n`, the largest grouped value.
+- The grouped G is exact for the piecewise-linear curve through the points and a **lower bound**
+  on the population Gini (the true Lorenz curve is convex, so the chords lie on or above it).
+
+### Tested
+- **Hand-worked example**: shares 6, 11, 16, 22, 45 give G = 0.356; t = 0.2, s = 1 gives
+  G′ = 0.2848 and a bottom-group net rate of −46.7 %.
+- **Exact rationals**: on 200 seeded random integer share lists (n = 2..20) both the trapezium
+  and the mean-difference Gini, computed with `fractions.Fraction`, are equal to each other and
+  match the model within 64 ulp of 1 (absolute; G ≤ 1); the closed form for G′ likewise on
+  random t and s.
+- **Limits and invariants**: equal shares G = 0; all-in-top `1 − 1/n` for n = 2..20; s = 0 and
+  t = 0 leave G unchanged; scaling all incomes by 1e6 leaves G unchanged; income conservation
+  `Σy′ = Σy(1 − t + s·t)`; Lorenz points run from (0, 0) to (1, 1) and never fall.
+- **Lower bound on nested groupings**: 100 synthetic people grouped into 5, 10 and 20 equal
+  groups give G₅ ≤ G₁₀ ≤ G₂₀ ≤ G₁₀₀. (For groupings that do not nest, such as 3 against 5, no
+  order is guaranteed, so none is tested.)
+- **Refusals**: fewer than 2 or more than 20 groups, a negative income, all zero, an income above
+  1e12, a nonzero income below 1e-100 or below 1e-9 of the total (which would make the net rate
+  overflow: `[5e-324, 1e12, …]` gave −inf in the plan review), t outside [0, 0.95], s outside
+  [0, 1], booleans anywhere (strict floats, list items included), non-finite numbers. A group
+  with zero income gets null average and net rates with a note, never NaN or inf.
+- **Rounding at G = 0** (whole-step review): equal incomes not exact in binary, such as ten
+  groups of 0.1, gave G = −2.2e-16. Equal incomes now give exactly 0 by definition, and G is
+  never below 0; whether the policy changes the shares (and so whether a second curve is drawn)
+  is decided from the inputs (t > 0, s > 0, unequal incomes), not by comparing two rounded Ginis.
+
+### Per-run checks
+| Id | What | Threshold |
+|---|---|---|
+| `gini_mean_difference` | C1: trapezium G = mean-difference G | 64 ulp of 1 (≈ 1.4e-14), absolute |
+| `gini_after_closed_form` | C2: G′ = G(1 − t)/(1 − t + s·t) | 64 ulp of 1, absolute |
+| `income_conserved` | C3: Σy′ = Σy(1 − t + s·t) | 64 ulp, relative |
+
+Observed (plan review, one machine): over 20,000 random cases the worst C1 gap was 1.0 ulp and
+the worst C2 gap 1.75 ulp, so the threshold has a margin of over 30.
+
+### Replay
+Exact (`Tolerance.exact`): only + − × ÷, abs and sorting in a fixed order, each correctly
+rounded by IEEE 754, so a replay on any CPU gives the same bits.
+
+### Known limitations
+Equal-sized groups only; one proportional tax and one equal cash transfer (no tax bands,
+indirect taxes or in-kind benefits); no behavioural response; presets are made-up, not any
+country's data.
 
 ## `quant.dataset_profile` v1.0.0: CSV import and descriptive profile
 

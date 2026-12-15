@@ -264,43 +264,45 @@ function MatrixSection() {
           <p className="note" data-testid="many-tests">
             {result.many_tests_note}
           </p>
-          <table className="data-table" data-testid="correlation-pairs">
-            <caption>
-              {percent(result.confidence)} intervals (approximate) and two-sided p-values for
-              &quot;no correlation&quot;; each pair uses the rows where both values are valid.
-            </caption>
-            <thead>
-              <tr>
-                <th scope="col">Pair</th>
-                <th scope="col">n</th>
-                <th scope="col">Pearson r</th>
-                <th scope="col">Interval</th>
-                <th scope="col">p</th>
-                <th scope="col">Spearman r_s</th>
-                <th scope="col">Interval</th>
-                <th scope="col">p</th>
-              </tr>
-            </thead>
-            <tbody>
-              {result.pairs.map((p) => (
-                <tr key={`${p.a}-${p.b}`}>
-                  <th scope="row">
-                    {name(p.a)} and {name(p.b)}
-                  </th>
-                  <td>{integer(p.n)}</td>
-                  <td>{num(p.pearson.value)}</td>
-                  <td>{intervalText(p.pearson)}</td>
-                  <td title={P_LABEL[p.pearson.p_label]}>{pText(p.pearson)}</td>
-                  <td>{num(p.spearman.value)}</td>
-                  <td>{intervalText(p.spearman)}</td>
-                  <td title={P_LABEL[p.spearman.p_label]}>
-                    {pText(p.spearman)}
-                    {p.spearman.p_label === "exact_permutation" ? " (exact)" : ""}
-                  </td>
+          <div className="table-scroll">
+            <table className="data-table" data-testid="correlation-pairs">
+              <caption>
+                {percent(result.confidence)} intervals (approximate) and two-sided p-values for
+                &quot;no correlation&quot;; each pair uses the rows where both values are valid.
+              </caption>
+              <thead>
+                <tr>
+                  <th scope="col">Pair</th>
+                  <th scope="col">n</th>
+                  <th scope="col">Pearson r</th>
+                  <th scope="col">Interval</th>
+                  <th scope="col">p</th>
+                  <th scope="col">Spearman r_s</th>
+                  <th scope="col">Interval</th>
+                  <th scope="col">p</th>
                 </tr>
-              ))}
-            </tbody>
-          </table>
+              </thead>
+              <tbody>
+                {result.pairs.map((p) => (
+                  <tr key={`${p.a}-${p.b}`}>
+                    <th scope="row">
+                      {name(p.a)} and {name(p.b)}
+                    </th>
+                    <td>{integer(p.n)}</td>
+                    <td>{num(p.pearson.value)}</td>
+                    <td>{intervalText(p.pearson)}</td>
+                    <td title={P_LABEL[p.pearson.p_label]}>{pText(p.pearson)}</td>
+                    <td>{num(p.spearman.value)}</td>
+                    <td>{intervalText(p.spearman)}</td>
+                    <td title={P_LABEL[p.spearman.p_label]}>
+                      {pText(p.spearman)}
+                      {p.spearman.p_label === "exact_permutation" ? " (exact)" : ""}
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
           {result.pairs.some((p) => p.pearson.notes.length + p.spearman.notes.length > 0) && (
             <ul data-testid="pair-notes">
               {result.pairs.flatMap((p) =>
@@ -461,32 +463,34 @@ function CoverageSection() {
               The settings have changed since this simulation: run it again.
             </p>
           )}
-          <table className="data-table" data-testid="coverage-table">
-            <thead>
-              <tr>
-                <th scope="col">Interval</th>
-                <th scope="col">True value</th>
-                <th scope="col">Contained it</th>
-                <th scope="col">Coverage</th>
-                <th scope="col">A perfect method lands in</th>
-              </tr>
-            </thead>
-            <tbody>
-              {rows.map(({ label, c }) => (
-                <tr key={label}>
-                  <th scope="row">{label}</th>
-                  <td>{num(c.target)}</td>
-                  <td>
-                    {integer(c.hits)} of {integer(result.replications)}
-                  </td>
-                  <td>{percent(c.coverage)}</td>
-                  <td>
-                    {percent(c.nominal_band_low)} to {percent(c.nominal_band_high)}
-                  </td>
+          <div className="table-scroll">
+            <table className="data-table" data-testid="coverage-table">
+              <thead>
+                <tr>
+                  <th scope="col">Interval</th>
+                  <th scope="col">True value</th>
+                  <th scope="col">Contained it</th>
+                  <th scope="col">Coverage</th>
+                  <th scope="col">A perfect method lands in</th>
                 </tr>
-              ))}
-            </tbody>
-          </table>
+              </thead>
+              <tbody>
+                {rows.map(({ label, c }) => (
+                  <tr key={label}>
+                    <th scope="row">{label}</th>
+                    <td>{num(c.target)}</td>
+                    <td>
+                      {integer(c.hits)} of {integer(result.replications)}
+                    </td>
+                    <td>{percent(c.coverage)}</td>
+                    <td>
+                      {percent(c.nominal_band_low)} to {percent(c.nominal_band_high)}
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
           {result.exact_pearson_coverage !== null && (
             <p data-testid="exact-coverage">
               Exact coverage of the Pearson interval for bivariate normal data at this ρ and n:{" "}

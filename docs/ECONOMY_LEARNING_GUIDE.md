@@ -50,6 +50,7 @@ give feedback.
 - [Part 15 — Schools of thought: what follows if you assume this](#part-15--schools-of-thought-what-follows-if-you-assume-this)
 - [Part 16 — Monte Carlo: many random futures, one honest band](#part-16--monte-carlo-many-random-futures-one-honest-band)
 - [Part 17 — Sensitivity: which assumption matters most?](#part-17--sensitivity-which-assumption-matters-most)
+- [Part 20 — IB Foundations: the Lorenz curve and the Gini coefficient](#part-20--ib-foundations-the-lorenz-curve-and-the-gini-coefficient)
 - [Appendix — Symbol table](#appendix--symbol-table)
 
 ---
@@ -2120,6 +2121,167 @@ markets have straight-line curves (`docs/IB_FOUNDATIONS.md`, "Model identities")
 4. **[HL]** Show that consumer surplus is `Q*²/(2b)`, and check it with the lab's numbers.
 5. Set `h` so that the good is a luxury at the default price. What happens to YED if you raise
    the examined price, and why?
+
+## Part 19 — IB Foundations: taxes, subsidies and price controls
+
+Page `/foundations/economy/intervention`, model `economy.foundations.intervention` (Track A, A3).
+It reuses Part 18's straight-line market and adds one government policy. Every number is a closed
+form; the plan is `docs/plans/TRACK_A_A3_PLAN.md` and the evidence is in
+`SCIENTIFIC_VALIDATION.md`.
+
+### 19.1 A tax drives a wedge **[IB Econ 2.7]**
+A specific tax of t per unit means the price buyers pay (Pc) and the price sellers keep (Pp)
+differ by exactly t. In the diagram the supply curve moves up by t (sellers need t more to offer
+the same quantity). The market settles where the new curve meets demand: that sets Pc, and
+Pp = Pc − t. On the defaults (Qd = 1000 − 50P, Qs = −200 + 100P, P* = 8, Q* = 600) a tax of 3
+gives Pc = 10, Pp = 7 and Q = 500.
+
+The code solves exactly that: move one curve by t and find where the lines cross (Part 18.1).
+
+<!-- src: backend/src/simforge/foundations/economy/intervention/model.py:238-242 -->
+```python
+    if side == "sellers":
+        pc, q = core.equilibrium(a, b, c - d * t, d)
+        return pc, pc - t, q
+    pp, q = core.equilibrium(a - b * t, b, c, d)
+    return pp + t, pp, q
+```
+
+**Checkpoint.** Levy the same tax on buyers instead. Before running it, predict Pc, Pp and Q.
+
+### 19.2 Who really pays: incidence **[IB Econ 2.7, HL]**
+The law says who hands the money over; the market decides who bears it. Buyers' share is
+(Pc − P*)/t, here (10 − 8)/3 = 2/3. For straight lines it is d/(b + d), which equals
+PES/(PES + |PED|) at the free equilibrium: **the more inelastic side bears more**. This is why
+taxing goods with inelastic demand (cigarettes, fuel) raises revenue without cutting sales much,
+and why most of that tax lands on buyers.
+
+### 19.3 Welfare: who gains, who loses, what disappears **[IB Econ 2.7, HL]**
+Count four groups: consumers (CS), producers (PS), the government (revenue +, spending −) and
+nobody. With the tax of 3: CS falls 3600 → 2500, PS 1800 → 1250, the government gains
+3 × 500 = 1500, and the total falls from 5400 to 5250. The missing 150 is the **deadweight
+loss**: the 100 units no longer traded were worth more to buyers than they cost to make. It is
+the triangle ½ × t × (Q* − Qt), and because Q* − Qt itself grows with t, the loss grows with
+**t squared**: doubling a tax exactly quadruples its loss
+(for straight lines, while the tax stays in the page's allowed range).
+
+A subsidy is the mirror image: more is traded than buyers value at its cost
+(overallocation), and the spending exceeds the gains to consumers and producers by the loss.
+
+### 19.4 Maximum and minimum prices **[IB Econ 2.7]**
+A **maximum price** below P* only matters if it binds. At a ceiling of 6, buyers want 700 but
+sellers offer 400: a shortage of 300, and only 400 are traded (the short side, Part 18.2). The
+loss is the triangle between demand and supply from 400 to 600. SimForge assumes the scarce units
+go to the buyers who value them most; any other rationing (queues, luck) loses more.
+
+A **minimum price** above P* creates a surplus. At a floor of 10, sellers offer 800, buyers want
+500, and in this model the government buys the 300 left over for 3000. The loss has two parts:
+the surplus lost on the 100 units buyers no longer consume (150), and the cost of making the 300
+units the government buys, which nobody consumes (2550): 150 + 2550 = 2700. A control on the "wrong" side (a ceiling above P*) does not bind and changes
+nothing; the page says so.
+
+### 19.5 How we know the numbers are right
+The tests rebuild every case from first principles in exact fractions, using a different route
+to welfare (value of what is consumed minus the cost of what is produced) from the code's areas
+of triangles. SciPy integrates the curves as a third route. Each run also checks itself: the loss
+two ways (C1), the same outcome whichever side is taxed (C2), the share d/(b + d) (C3) and the
+shortage or surplus (C4). These are model identities: they show the code follows the model, not
+that real governments get these results (no admin costs, no black markets).
+
+### 19.6 Exercises (no solutions)
+1. **Calculate** the deadweight loss of a tax of 6 on the defaults, then explain why it is four
+   times the loss of a tax of 3. Check on the page.
+2. **Explain** why, on the defaults, consumers bear two thirds of any tax. Change one slope so
+   producers bear most of it.
+3. A government wants £1000 of revenue with the smallest loss. **Compare** taxing a good with
+   steep demand and one with flat demand, using the page.
+4. **Evaluate** a maximum price of 6 from the point of view of a consumer who still gets the good
+   and one who does not.
+5. **Discuss** why the floor's loss is larger than the tax's loss on the same market, though
+   both raise the price buyers pay to 10.
+
+## Part 20 — IB Foundations: the Lorenz curve and the Gini coefficient
+
+Open `/foundations/economy/inequality` and press Run with the defaults. Five equal groups of
+households (quintiles) receive 6, 11, 16, 22 and 45 % of income (made-up shares). The Gini
+coefficient is 0.356 before taxes and transfers and 0.285 after a 20 % flat tax whose revenue is
+handed back in equal amounts. This Part follows IB Economics 3.4 (economics of inequality and
+poverty). Model: `economy.foundations.inequality` v1.0.0. Calculating the Gini is an
+**extension**: the IB guide asks you to draw and interpret it, not to compute it.
+
+### 20.1 The Lorenz curve **[IB Econ 3.4]**
+Line the households up from poorest to richest. Walk along the line and keep two running totals:
+the share of households passed (X) and the share of all income they hold (Y). Plot Y against X
+and you have the **Lorenz curve**. If everyone earned the same, the poorest 20 % would hold 20 %
+of income, the poorest 40 % would hold 40 %, and so on: the **line of perfect equality**. With
+the defaults the poorest 20 % hold 6 %, the poorest 40 % hold 17 %, then 33 %, 55 % and 100 %.
+The further the curve bows below the line of perfect equality, the more unequal the incomes.
+
+### 20.2 The Gini coefficient as two areas **[IB Econ 3.4; calculating it is an extension]**
+Call the area between the line of perfect equality and the curve A, and the area under the curve
+B. The **Gini coefficient** is `G = A/(A + B)`. The whole triangle under the line has area ½, so
+`G = 2A`: 0 means perfect equality, and values near 1 mean one group holds almost everything.
+Published data often uses the **Gini index**, G × 100. With straight lines between the group
+points, B is a sum of trapeziums of width 1/n, and the code does exactly that:
+
+<!-- src: backend/src/simforge/foundations/economy/inequality/core.py:31-37 -->
+```python
+def gini_trapezium(cumulative: list[float]) -> float:
+    """G = 1 − Σ (X_k − X_{k−1})(Y_k + Y_{k−1}) with X_k = k/n (equal widths 1/n)."""
+    n = len(cumulative) - 1
+    s = 0.0
+    for k in range(1, n + 1):
+        s += cumulative[k] + cumulative[k - 1]
+    return 1.0 - s / n
+```
+
+By hand for the defaults: `Σ(Y_k + Y_{k−1}) = 0.06 + 0.23 + 0.50 + 0.88 + 1.55 = 3.22`, so
+`G = 1 − 3.22/5 = 0.356`.
+
+Two honest limits. First, with five groups the Gini can never exceed `1 − 1/5 = 0.8` (all
+income in the top group): the cap comes from grouping the data, not from the economy. Second,
+the method assumes everyone inside a group earns the same, so it misses inequality inside each
+group: the grouped Gini is a **lower bound** on the Gini of the whole population. Ten groups
+(deciles) show more of it than five.
+
+### 20.3 A proportional tax alone changes nothing **[IB Econ 3.4, HL tax rates]**
+Set "Share of revenue returned" to 0. A 20 % tax takes the same fraction of every income, so
+every group's *share* is unchanged and the Gini stays at 0.356. The **average tax rate** (tax ÷
+income) is 20 % for everyone and equals the **marginal** rate: that is what makes the tax
+**proportional**.
+
+### 20.4 The transfer does the redistributing **[IB Econ 3.4]**
+Now hand the revenue back as an equal cash **transfer payment**. Each group pays `t·y` and
+receives the same `T`. For the poorest group: it pays 1.2, receives 4, so its **net rate**,
+`(tax paid − transfer received) ÷ pre-tax income`, is `(1.2 − 4)/6 = −46.7 %`: it gains. The
+richest group pays 9 and receives 4: a net rate of +11.1 %. Because T is the same for everyone,
+the net rate rises with income, so **the tax and the transfer together are progressive in net
+terms**, though the tax on its own is proportional. The Gini falls by the factor
+`(1 − t)/(1 − t + s·t)`: here `0.8/1.0`, so `0.356 × 0.8 = 0.2848`.
+
+What the lab does *not* show: pre-tax incomes do not respond to the tax, so the equity versus
+efficiency trade-off, incentives to work and the cost to government are outside the model, as
+are regressive (often indirect) taxes and in-kind provision of merit goods. Those belong in your
+evaluation.
+
+### 20.5 How we know the numbers are right
+Each run checks three **model identities**: the trapezium Gini equals the mean-absolute-
+difference form `Σᵢ Σⱼ |yᵢ − yⱼ| / (2n²ȳ)` (a different calculation that must agree for equal
+groups); the after-policy Gini equals the closed form above; and income adds up,
+`Σy′ = Σy(1 − t + s·t)`. The tests (`backend/tests/foundations/economy/test_inequality_model.py`)
+recompute the Gini with exact fractions on 200 random sets of shares and check the lower-bound
+property by grouping 100 made-up people into 5, 10 and 20 groups.
+
+### 20.6 Exercises (no solutions)
+1. Make up quintile shares with a Gini near 0.25 and another near 0.6. Sketch both Lorenz curves
+   before you run them.
+2. Keep t = 0.2 and lower s from 1 to 0 in steps. Describe what happens to the Gini, and explain
+   why s = 0 changes nothing.
+3. Enter the deciles preset, then merge pairs of deciles into quintiles by hand and run that. Why
+   is the quintile Gini smaller (or, at most, equal)?
+4. **[HL]** For the defaults, find the income at which the net rate is exactly 0.
+5. Evaluate: "A higher tax rate with full transfers always makes a country better off." Use the
+   lab for the equity side and your own reasoning for the efficiency side.
 
 ## Appendix — Symbol table
 

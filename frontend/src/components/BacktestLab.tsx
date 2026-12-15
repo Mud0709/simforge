@@ -107,32 +107,34 @@ function MetricsTable({ result }: { result: BacktestResponse }) {
     ["Break-even cost", breakEven],
   ];
   return (
-    <table data-testid="backtest-metrics">
-      <caption>
-        Over {result.resolved.periods.toLocaleString("en-GB")} periods,{" "}
-        {result.resolved.periods_per_year} a year (
-        {result.resolved.periods_per_year_source === "given"
-          ? "as given"
-          : "suggested from the dates"}
-        ). Point estimates from one path; intervals come with the out-of-sample test below.
-      </caption>
-      <thead>
-        <tr>
-          <th scope="col">Metric</th>
-          <th scope="col">Strategy</th>
-          <th scope="col">Buy and hold</th>
-        </tr>
-      </thead>
-      <tbody>
-        {rows.map(([label, f]) => (
-          <tr key={label}>
-            <th scope="row">{label}</th>
-            <td>{f(result.strategy)}</td>
-            <td>{f(result.benchmark)}</td>
+    <div className="table-scroll">
+      <table data-testid="backtest-metrics">
+        <caption>
+          Over {result.resolved.periods.toLocaleString("en-GB")} periods,{" "}
+          {result.resolved.periods_per_year} a year (
+          {result.resolved.periods_per_year_source === "given"
+            ? "as given"
+            : "suggested from the dates"}
+          ). Point estimates from one path; intervals come with the out-of-sample test below.
+        </caption>
+        <thead>
+          <tr>
+            <th scope="col">Metric</th>
+            <th scope="col">Strategy</th>
+            <th scope="col">Buy and hold</th>
           </tr>
-        ))}
-      </tbody>
-    </table>
+        </thead>
+        <tbody>
+          {rows.map(([label, f]) => (
+            <tr key={label}>
+              <th scope="row">{label}</th>
+              <td>{f(result.strategy)}</td>
+              <td>{f(result.benchmark)}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
   );
 }
 

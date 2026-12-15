@@ -19,10 +19,18 @@ export default function FoundationsEconomyPage() {
           <Link href="/foundations/economy/market">Market equilibrium and elasticity</Link> (2.1
           demand, 2.2 supply, 2.3 equilibrium and surplus, 2.5 PED and YED, 2.6 PES)
         </li>
+        <li>
+          <Link href="/foundations/economy/intervention">Taxes, subsidies and price controls</Link>{" "}
+          (2.7 role of government: indirect taxes, subsidies, maximum and minimum prices)
+        </li>
+        <li>
+          <Link href="/foundations/economy/inequality">Lorenz curve and Gini coefficient</Link> (3.4
+          inequality, with a tax and transfer)
+        </li>
       </ul>
       <p className="note">
-        Further modules (taxes and subsidies, externalities, the AD-AS diagram and more) are listed
-        in the roadmap&apos;s Track A.
+        Further modules (externalities, the AD-AS diagram and more) are listed in the roadmap&apos;s
+        Track A.
       </p>
     </>
   );

@@ -525,6 +525,73 @@ CASES: list[tuple[str, str, dict[str, Any], bytes | None]] = [
         },
         None,
     ),
+    (
+        # IB Foundations P10: values no other test uses (few nuclei, coarse steps, 12 runs).
+        "physics.foundations.decay",
+        "/api/v1/foundations/physics/decay/simulate",
+        {
+            "n0": 73,
+            "half_life": 4.7,
+            "half_lives": 5,
+            "steps_per_half_life": 3,
+            "runs": 12,
+            "seed": 20261214,
+        },
+        None,
+    ),
+    (
+        # IB Foundations P11 propagation: values no other test uses (divide, uniform, 20k).
+        "physics.foundations.uncertainty",
+        "/api/v1/foundations/physics/uncertainty/simulate",
+        {
+            "operation": "divide",
+            "a": 7.3,
+            "delta_a": 0.4,
+            "b": 2.9,
+            "delta_b": 0.35,
+            "samples": 20000,
+            "seed": 20261215,
+        },
+        None,
+    ),
+    (
+        # IB Foundations P11 graphing: values no other test uses (4 unsorted points).
+        "physics.foundations.graphing",
+        "/api/v1/foundations/physics/graphing/simulate",
+        {
+            "points": [
+                {"x": 3.5, "y": 11.2, "delta_y": 0.6},
+                {"x": 0.5, "y": 1.9, "delta_y": 0.4},
+                {"x": 2.0, "y": 6.8, "delta_y": 0.5},
+                {"x": 5.0, "y": 15.1, "delta_y": 0.7},
+            ]
+        },
+        None,
+    ),
+    (  # Track A, E8: unsorted made-up shares with a zero group, a partial transfer;
+        # values used by no other test
+        "economy.foundations.inequality",
+        "/api/v1/foundations/economy/inequality/simulate",
+        {
+            "income_shares": [31.5, 0.0, 7.25, 18.0, 12.75, 3.5],
+            "tax_rate": 0.35,
+            "transfer_share": 0.6,
+        },
+        None,
+    ),
+    (  # Track A, A3: a binding price floor on a supply line that starts above 0 (c > 0), with
+        # Qd below c (the cost kink); values used by no other test
+        "economy.foundations.intervention",
+        "/api/v1/foundations/economy/intervention/simulate",
+        {
+            "demand_intercept": 742.5,
+            "demand_slope": 23.75,
+            "supply_intercept": 61.25,
+            "supply_slope": 18.5,
+            "intervention": {"kind": "price_floor", "price": 29.5},
+        },
+        None,
+    ),
 ]
 
 

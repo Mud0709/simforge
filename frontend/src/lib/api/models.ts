@@ -1,4 +1,6 @@
 import type {
+  FoundationsGraphingResponse,
+  FoundationsUncertaintyResponse,
   AdAsResponse,
   DescriptiveResponse,
   AngleSweepResponse,
@@ -7,10 +9,13 @@ import type {
   DiscsResponse,
   FoundationsCollisionsResponse,
   GasResponse,
+  InequalityResponse,
   FoundationsGravityResponse,
   FoundationsShmResponse,
+  FoundationsDecayResponse,
   FoundationsKinematicsResponse,
   LineResponse,
+  InterventionResponse,
   MarketResponse,
   ModelResponse,
   MonteCarloResponse,
@@ -61,6 +66,7 @@ export interface ResponseOf {
   "physics.foundations.collisions": FoundationsCollisionsResponse;
   "physics.foundations.gravity": FoundationsGravityResponse;
   "physics.foundations.shm": FoundationsShmResponse;
+  "physics.foundations.decay": FoundationsDecayResponse;
   "physics.foundations.kinematics": FoundationsKinematicsResponse;
   "economy.solow": SolowResponse;
   "economy.multiplier": MultiplierResponse;
@@ -71,6 +77,8 @@ export interface ResponseOf {
   "economy.nk3.monte_carlo": MonteCarloResponse;
   "economy.nk3.sensitivity": SensitivityResponse;
   "economy.foundations.market": MarketResponse;
+  "economy.foundations.inequality": InequalityResponse;
+  "economy.foundations.intervention": InterventionResponse;
   "quant.dataset_profile": ProfileResponse;
   "quant.data.clean": CleanResponse;
   "quant.data.explore": ExploreResponse;
@@ -86,6 +94,8 @@ export interface ResponseOf {
   "quant.backtest.walk_forward.coverage": SharpeCoverageResponse;
   "quant.backtest.overfit": OverfitResponse;
   "quant.foundations.descriptive": DescriptiveResponse;
+  "physics.foundations.uncertainty": FoundationsUncertaintyResponse;
+  "physics.foundations.graphing": FoundationsGraphingResponse;
 }
 
 export type ModelId = keyof ResponseOf;

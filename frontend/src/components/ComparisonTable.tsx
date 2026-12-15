@@ -63,52 +63,56 @@ export function ComparisonTable({
       {inputs.length === 0 ? (
         <p className="note">No input differs from the reference run.</p>
       ) : (
-        <table aria-label="Inputs that differ from the reference run">
+        <div className="table-scroll">
+          <table aria-label="Inputs that differ from the reference run">
+            <thead>
+              <tr>
+                <th scope="col">Input</th>
+                <th scope="col">Reference run</th>
+                <th scope="col">This run</th>
+              </tr>
+            </thead>
+            <tbody>
+              {inputs.map((c) => (
+                <tr key={c.field}>
+                  <th scope="row">
+                    <code>{c.field}</code>
+                  </th>
+                  <td>{shown(c.reference)}</td>
+                  <td>{shown(c.current)}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      )}
+      <div className="table-scroll">
+        <table aria-label="Summary: reference run and this run">
           <thead>
             <tr>
-              <th scope="col">Input</th>
+              <th scope="col">Summary value</th>
               <th scope="col">Reference run</th>
               <th scope="col">This run</th>
+              <th scope="col">Change (this − reference)</th>
+              <th scope="col">Relative change</th>
             </tr>
           </thead>
           <tbody>
-            {inputs.map((c) => (
-              <tr key={c.field}>
+            {summary.map((row) => (
+              <tr key={row.field}>
                 <th scope="row">
-                  <code>{c.field}</code>
+                  <code>{row.field}</code>
                 </th>
-                <td>{shown(c.reference)}</td>
-                <td>{shown(c.current)}</td>
+                <td>{shown(row.reference)}</td>
+                <td>{shown(row.current)}</td>
+                {changeCells(row).map((text, i) => (
+                  <td key={i}>{text}</td>
+                ))}
               </tr>
             ))}
           </tbody>
         </table>
-      )}
-      <table aria-label="Summary: reference run and this run">
-        <thead>
-          <tr>
-            <th scope="col">Summary value</th>
-            <th scope="col">Reference run</th>
-            <th scope="col">This run</th>
-            <th scope="col">Change (this − reference)</th>
-            <th scope="col">Relative change</th>
-          </tr>
-        </thead>
-        <tbody>
-          {summary.map((row) => (
-            <tr key={row.field}>
-              <th scope="row">
-                <code>{row.field}</code>
-              </th>
-              <td>{shown(row.reference)}</td>
-              <td>{shown(row.current)}</td>
-              {changeCells(row).map((text, i) => (
-                <td key={i}>{text}</td>
-              ))}
-            </tr>
-          ))}
-        </tbody>
-      </table>
+      </div>
       <p className="note">
         Relative change = (this − reference) / |reference|. Values are rounded to 6 significant
         figures for display; the changes are worked out from the full values.

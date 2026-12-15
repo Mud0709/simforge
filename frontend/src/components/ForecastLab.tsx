@@ -151,38 +151,40 @@ function Accuracy({ result }: { result: ForecastResponse }) {
         to it only and forecasts the next {result.resolved.horizon}. MASE divides each error by the
         in-sample {bench} error of that training window: below 1 beats it on average.
       </p>
-      <table className="data-table">
-        <caption>Observed on this series and period, not a general ranking of methods.</caption>
-        <thead>
-          <tr>
-            <th scope="col">Method</th>
-            <th scope="col">MAE</th>
-            <th scope="col">RMSE</th>
-            <th scope="col">MASE</th>
-            <th scope="col">Against {bench}</th>
-          </tr>
-        </thead>
-        <tbody>
-          {ev.scores.map((s) => (
-            <tr key={s.method}>
-              <th scope="row">{NAMES[s.method]}</th>
-              <td>{num(s.mae)}</td>
-              <td>{num(s.rmse)}</td>
-              <td>{num(s.mase)}</td>
-              <td>
-                {s.method === ev.benchmark
-                  ? "the benchmark"
-                  : s.worse_than_benchmark === null
-                    ? "not comparable"
-                    : s.worse_than_benchmark
-                      ? `worse than ${bench}`
-                      : `no worse than ${bench}`}
-                {s.failed > 0 ? ` (${s.failed} origin(s) failed)` : ""}
-              </td>
+      <div className="table-scroll">
+        <table className="data-table">
+          <caption>Observed on this series and period, not a general ranking of methods.</caption>
+          <thead>
+            <tr>
+              <th scope="col">Method</th>
+              <th scope="col">MAE</th>
+              <th scope="col">RMSE</th>
+              <th scope="col">MASE</th>
+              <th scope="col">Against {bench}</th>
             </tr>
-          ))}
-        </tbody>
-      </table>
+          </thead>
+          <tbody>
+            {ev.scores.map((s) => (
+              <tr key={s.method}>
+                <th scope="row">{NAMES[s.method]}</th>
+                <td>{num(s.mae)}</td>
+                <td>{num(s.rmse)}</td>
+                <td>{num(s.mase)}</td>
+                <td>
+                  {s.method === ev.benchmark
+                    ? "the benchmark"
+                    : s.worse_than_benchmark === null
+                      ? "not comparable"
+                      : s.worse_than_benchmark
+                        ? `worse than ${bench}`
+                        : `no worse than ${bench}`}
+                  {s.failed > 0 ? ` (${s.failed} origin(s) failed)` : ""}
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
       <StepChart result={result} />
     </section>
   );
@@ -200,27 +202,29 @@ function ArSection({ result }: { result: ForecastResponse }) {
         {num(ar.sigma)}. Largest root {num(ar.largest_root)}:{" "}
         {ar.stationary ? "stationary" : "not stationary (the intervals grow without bound)"}.
       </p>
-      <table className="data-table">
-        <caption>
-          Standard errors: conditional on the first p values, valid for large samples.
-        </caption>
-        <thead>
-          <tr>
-            <th scope="col">Term</th>
-            <th scope="col">Estimate</th>
-            <th scope="col">SE</th>
-          </tr>
-        </thead>
-        <tbody>
-          {ar.coefficients.map((c) => (
-            <tr key={c.name}>
-              <th scope="row">{c.name}</th>
-              <td>{num(c.estimate)}</td>
-              <td>{num(c.se)}</td>
+      <div className="table-scroll">
+        <table className="data-table">
+          <caption>
+            Standard errors: conditional on the first p values, valid for large samples.
+          </caption>
+          <thead>
+            <tr>
+              <th scope="col">Term</th>
+              <th scope="col">Estimate</th>
+              <th scope="col">SE</th>
             </tr>
-          ))}
-        </tbody>
-      </table>
+          </thead>
+          <tbody>
+            {ar.coefficients.map((c) => (
+              <tr key={c.name}>
+                <th scope="row">{c.name}</th>
+                <td>{num(c.estimate)}</td>
+                <td>{num(c.se)}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
       <p data-testid="forecast-ljung-box">
         Ljung-Box on the residuals, {ar.ljung_box_h} lags
         {ar.ljung_box_df !== null ? `, ${ar.ljung_box_df} degrees of freedom` : ""}:{" "}
@@ -235,32 +239,34 @@ function ArSection({ result }: { result: ForecastResponse }) {
 function ForecastTable({ result }: { result: ForecastResponse }) {
   const steps = Array.from({ length: result.resolved.horizon }, (_, j) => j + 1);
   return (
-    <table className="data-table" data-testid="forecast-table">
-      <caption>
-        Point forecasts ({result.settings.log ? "medians, from the log scale" : "means"}); the
-        intervals are in the chart and the CSV.
-      </caption>
-      <thead>
-        <tr>
-          <th scope="col">Steps ahead</th>
-          {result.forecasts.map((f) => (
-            <th scope="col" key={f.method}>
-              {NAMES[f.method]}
-            </th>
-          ))}
-        </tr>
-      </thead>
-      <tbody>
-        {steps.map((j) => (
-          <tr key={j}>
-            <th scope="row">{j}</th>
+    <div className="table-scroll">
+      <table className="data-table" data-testid="forecast-table">
+        <caption>
+          Point forecasts ({result.settings.log ? "medians, from the log scale" : "means"}); the
+          intervals are in the chart and the CSV.
+        </caption>
+        <thead>
+          <tr>
+            <th scope="col">Steps ahead</th>
             {result.forecasts.map((f) => (
-              <td key={f.method}>{num(f.point[j - 1])}</td>
+              <th scope="col" key={f.method}>
+                {NAMES[f.method]}
+              </th>
             ))}
           </tr>
-        ))}
-      </tbody>
-    </table>
+        </thead>
+        <tbody>
+          {steps.map((j) => (
+            <tr key={j}>
+              <th scope="row">{j}</th>
+              {result.forecasts.map((f) => (
+                <td key={f.method}>{num(f.point[j - 1])}</td>
+              ))}
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
   );
 }
 
@@ -637,34 +643,36 @@ function CoverageSection() {
               The settings have changed since this simulation: run it again.
             </p>
           )}
-          <table className="data-table" data-testid="forecast-coverage-table">
-            <thead>
-              <tr>
-                <th scope="col">Interval</th>
-                <th scope="col">Caught the future value</th>
-                <th scope="col">Coverage</th>
-                <th scope="col">Exact coverage</th>
-                <th scope="col">99.9% band</th>
-              </tr>
-            </thead>
-            <tbody>
-              {result.rows.map((r) => (
-                <tr key={r.row}>
-                  <th scope="row">{ROWS[r.row] ?? r.row}</th>
-                  <td>
-                    {integer(r.hits)} of {integer(result.replications)}
-                  </td>
-                  <td>{percent(r.coverage)}</td>
-                  <td>{r.exact === null ? "observed only" : percent(r.exact)}</td>
-                  <td>
-                    {r.band_low === null || r.band_high === null
-                      ? "—"
-                      : `${percent(r.band_low)} to ${percent(r.band_high)}`}
-                  </td>
+          <div className="table-scroll">
+            <table className="data-table" data-testid="forecast-coverage-table">
+              <thead>
+                <tr>
+                  <th scope="col">Interval</th>
+                  <th scope="col">Caught the future value</th>
+                  <th scope="col">Coverage</th>
+                  <th scope="col">Exact coverage</th>
+                  <th scope="col">99.9% band</th>
                 </tr>
-              ))}
-            </tbody>
-          </table>
+              </thead>
+              <tbody>
+                {result.rows.map((r) => (
+                  <tr key={r.row}>
+                    <th scope="row">{ROWS[r.row] ?? r.row}</th>
+                    <td>
+                      {integer(r.hits)} of {integer(result.replications)}
+                    </td>
+                    <td>{percent(r.coverage)}</td>
+                    <td>{r.exact === null ? "observed only" : percent(r.exact)}</td>
+                    <td>
+                      {r.band_low === null || r.band_high === null
+                        ? "—"
+                        : `${percent(r.band_low)} to ${percent(r.band_high)}`}
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
           <p className="note">
             With the true σ or the true parameters an interval is exact. With σ estimated, a z
             interval is a little too narrow; for naive and drift on a random walk the shortfall is

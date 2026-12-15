@@ -652,6 +652,35 @@ const CASES: [string, string, Record<string, unknown>][] = [
     },
   ],
   [
+    // IB Foundations P10: values no other test uses; the estimates can be null, which must
+    // match too.
+    "physics.foundations.decay (few nuclei, coarse steps)",
+    "/foundations/physics/decay/simulate",
+    { n0: 37, half_life: 2.9, half_lives: 4, steps_per_half_life: 3, runs: 11, seed: 917 },
+  ],
+  [
+    // Track A, E8: the inequality lab. Unsorted shares with a zero group and a partial transfer,
+    // values no other test uses; the stored inputs keep the order sent (sorting happens inside
+    // the model), the stored summary is the nine summary fields.
+    "economy.foundations.inequality (unsorted, a zero group, a partial transfer)",
+    "/foundations/economy/inequality/simulate",
+    { income_shares: [14.5, 0, 41, 8.25, 22], tax_rate: 0.45, transfer_share: 0.35 },
+  ],
+  [
+    // Track A, A3: a subsidy paid to buyers on a market no other test uses:
+    // Qd = 812 - 31.5P, Qs = -44 + 57.25P, so P* = 856/88.75 > 0. The stored inputs nest the
+    // policy (intervention.kind, intervention.per_unit, intervention.levied_on).
+    "economy.foundations.intervention (a subsidy paid to buyers)",
+    "/foundations/economy/intervention/simulate",
+    {
+      demand_intercept: 812,
+      demand_slope: 31.5,
+      supply_intercept: -44,
+      supply_slope: 57.25,
+      intervention: { kind: "subsidy", per_unit: 2.35, levied_on: "buyers" },
+    },
+  ],
+  [
     // IB Foundations P9: a Mars-like circular orbit no preset uses (summary: speed, period,
     // energies, escape speed and the 4.3 engine's eccentricity and period).
     "physics.foundations.gravity (a circular orbit round a Mars-like planet)",
@@ -707,6 +736,33 @@ const CASES: [string, string, Record<string, unknown>][] = [
         mass: 0.6,
         drag_coefficient: 0.08,
       },
+    },
+  ],
+  [
+    // IB Foundations P11 propagation: a power no preset uses (uniform, 12,000 draws).
+    "physics.foundations.uncertainty (a fractional power)",
+    "/foundations/physics/uncertainty/simulate",
+    {
+      operation: "power",
+      a: 3.7,
+      delta_a: 0.6,
+      exponent: -1.5,
+      error_shape: "uniform",
+      samples: 12000,
+      seed: 4242,
+    },
+  ],
+  [
+    // IB Foundations P11 graphing: no line fits, so the summary's gradients are the fallback.
+    "physics.foundations.graphing (no line fits)",
+    "/foundations/physics/graphing/simulate",
+    {
+      points: [
+        { x: 2, y: 3, delta_y: 0.05 },
+        { x: 4, y: 7.9, delta_y: 0.05 },
+        { x: 1, y: 1.2, delta_y: 0.05 },
+        { x: 3, y: 4.0, delta_y: 0.05 },
+      ],
     },
   ],
 ];
