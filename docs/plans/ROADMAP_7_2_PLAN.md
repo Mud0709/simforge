@@ -42,7 +42,7 @@ Each slice is one commit series on `feature/phase7-page-skeleton`; slices 1-2 go
 as screenshots before 3-5 are built. PR when the step is done (or earlier if the author asks).
 
 ## Acceptance (slice 1)
-- `npx vitest run src/components/Workspace.test.tsx src/components/OscillatorResults.test.tsx`
+- `npx vitest run src/components/Workspace.test.tsx src/components/OscillatorSentence.test.ts`
   passes, including sentence cases for each regime and a driven run.
 - `CI= npx playwright test e2e/oscillator.spec.ts e2e/screenshots.spec.ts` passes unchanged
   (apart from new screenshots) against a production build.
@@ -52,6 +52,10 @@ as screenshots before 3-5 are built. PR when the step is done (or earlier if the
 ## Risks
 - A result sentence that disagrees with the readouts: it is built from the same response
   fields, and tests compare it with hand-computed values.
-- Folding solver settings hides fields some e2e tests fill: the reopen test checks values
-  inside a closed `<details>`; Playwright's `toHaveValue` works on hidden inputs, `fill` does
-  not, so any spec that fills a solver field opens the disclosure first.
+- Folding solver settings hides fields: no oscillator e2e test fills them today; any spec that
+  does must open the disclosure first. A solver-field error opens the disclosure by itself.
+  Open item: a reopened run with non-default solver settings keeps them folded (they are
+  still applied); show a note or open the disclosure in slice 2.
+- Sentence wording must hold for every allowed input: critically damped and overdamped runs
+  can cross equilibrium once, and driven runs never settle at it, so the sentences avoid both
+  claims (tests cover each regime with and without a drive).

@@ -85,6 +85,8 @@ export function OscillatorLab() {
     ALL_FIELDS.map((f) => [f.name, validateField(f, values[f.name] ?? "")]),
   );
   const hasErrors = Object.values(errors).some((e) => e !== null);
+  // The folded solver settings open by themselves when one of them is what blocks the run.
+  const solverError = touched && SOLVER_FIELDS.some((f) => errors[f.name] !== null);
 
   async function onSubmit(e: FormEvent) {
     e.preventDefault();
@@ -146,7 +148,7 @@ export function OscillatorLab() {
         <legend>Physical parameters</legend>
         {OSCILLATOR_PARAMETER_FIELDS.map(field)}
       </fieldset>
-      <details className="rail-details">
+      <details className="rail-details" open={solverError || undefined}>
         <summary>Solver settings</summary>
         <fieldset>
           <legend>Numerical solver</legend>

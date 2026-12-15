@@ -612,7 +612,7 @@ button.secondary[aria-pressed="true"] {
 }
 
 /* Instrument layout (Phase 7.2, plan D8): a narrow control rail; the chart is the main element;
-   a plain-words result sentence under it; sections are separated by rules, not cards. */
+   a plain-words result sentence as its headline; sections are separated by rules, not cards. */
 .workspace.instrument {
   grid-template-columns: minmax(240px, 280px) minmax(0, 1fr);
   gap: 0;
@@ -658,8 +658,12 @@ button.secondary[aria-pressed="true"] {
   position: absolute;
   width: 1px;
   height: 1px;
+  padding: 0;
+  margin: -1px;
   overflow: hidden;
   clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
 }
 
 .result-sentence {

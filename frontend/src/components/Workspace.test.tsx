@@ -77,7 +77,7 @@ describe("Workspace", () => {
     expect(live[0]).toHaveTextContent(/^Run complete\.$/);
   });
 
-  it("shows the result sentence under the charts only once there is a result", () => {
+  it("shows the result sentence with the charts only once there is a result", () => {
     const { rerender } = render(
       <Workspace
         layout="instrument"

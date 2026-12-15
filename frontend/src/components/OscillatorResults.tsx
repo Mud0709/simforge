@@ -18,42 +18,57 @@ const MODEL_ID = "physics.oscillator";
 
 type Props = { result: OscillatorResponse };
 
-/** A number with its unit, or "none" and the reason it does not exist (null is never 0). */
 // Numbers and their units are joined by a no-break space so a unit never starts a line.
 const s3 = (x: number) => formatSig(x, 3);
+const sec = (x: number) => `${s3(x)}\u00a0s`;
 
 /**
  * The result in one or two plain sentences, from the response's exact formulas only (Phase 7.2
- * result sentence). Half-life of the swing: the free motion's size falls as e^(−γt), so it
- * halves every ln 2 / γ. Overdamped: the slow part falls as e^(−(γ−β)t), a factor e every
- * 1 / (γ − β).
+ * result sentence). Underdamped: the free motion's size falls as e^(−γt), so it halves every
+ * ln 2 / γ. Overdamped: the slower mode falls as e^(−(γ−β)t), a factor e every
+ * 1/(γ − β) = (γ + β)/ω₀² (the second form avoids cancellation when γ ≫ ω₀). A critically
+ * damped or overdamped run can cross equilibrium once, and a driven run never settles at it,
+ * so neither claim is made.
  */
 export function oscillatorSentence(result: OscillatorResponse): string {
   const { derived: d, steady_state: ss } = result;
-  let first: string;
-  if (d.regime === "undamped") {
-    const T = s3(d.damped_period ?? NaN);
-    first =
-      (result.parameters.drive_amplitude ?? 0) > 0
-        ? `No damping: on its own one swing would take ${T}\u00a0s, but nothing removes the energy ` +
-          "the drive adds, so the swing never settles to a steady size."
-        : `No damping: one swing takes ${T}\u00a0s, and its size never changes.`;
-  } else if (d.regime === "underdamped") {
-    first =
-      `Underdamped: one swing takes ${s3(d.damped_period ?? NaN)}\u00a0s, and the ` +
-      `${ss ? "starting swing" : "swing"} halves in size every ${s3(Math.LN2 / d.damping_rate)}\u00a0s.`;
-  } else if (d.regime === "critically_damped") {
-    first = "Critically damped: it returns to equilibrium without swinging past it.";
-  } else {
-    const slow = d.damping_rate - (d.overdamped_rate ?? NaN);
-    first =
-      "Overdamped: it creeps back to equilibrium without swinging past it, " +
-      `shrinking by a factor of e (to about 37%) every ${s3(1 / slow)}\u00a0s once the fast part has gone.`;
+  const steady = ss
+    ? `leaving a steady swing of amplitude ${s3(ss.amplitude)}\u00a0m at the drive's frequency.`
+    : "";
+  switch (d.regime) {
+    case "undamped": {
+      const T = sec(d.damped_period ?? NaN);
+      return (result.parameters.drive_amplitude ?? 0) > 0
+        ? `No damping: the natural swing (one every ${T}) never dies away, so it adds to the ` +
+            "swing the drive forces. The two can beat, and the motion grows without limit only " +
+            "when the drive matches the natural frequency."
+        : `No damping: one swing takes ${T}, and its size never changes.`;
+    }
+    case "underdamped": {
+      const T = sec(d.damped_period ?? NaN);
+      const half = sec(Math.LN2 / d.damping_rate);
+      return ss
+        ? `Underdamped and driven: its natural swing (one every ${T}) halves in size every ` +
+            `${half} and dies away, ${steady}`
+        : `Underdamped: one swing takes ${T}, and the swing halves in size every ${half}.`;
+    }
+    case "critically_damped":
+      return ss
+        ? `Critically damped and driven: the start-up motion dies away without oscillating, ${steady}`
+        : "Critically damped: it settles back without oscillating (it can pass equilibrium at " +
+            "most once).";
+    default: {
+      const w0 = d.natural_angular_frequency;
+      const tau = (d.damping_rate + (d.overdamped_rate ?? NaN)) / (w0 * w0);
+      return ss
+        ? `Overdamped and driven: the start-up motion dies away without oscillating, ${steady}`
+        : "Overdamped: it settles back without oscillating (it can pass equilibrium at most " +
+            `once). Its slower decay mode shrinks by a factor of e every ${sec(tau)}.`;
+    }
   }
-  if (!ss) return first;
-  return `${first} The drive then holds it in a steady swing of amplitude ${s3(ss.amplitude)}\u00a0m.`;
 }
 
+/** A number with its unit, or "none" and the reason it does not exist (null is never 0). */
 function value(x: number | null, unit: string, why: string): string {
   return x === null ? `none: ${why}` : `${formatSig(x, 8)} ${unit}`.trim();
 }
