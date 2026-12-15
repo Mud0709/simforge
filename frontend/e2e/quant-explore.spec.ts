@@ -38,6 +38,10 @@ test("explore an uploaded file in time order and find its gap", async ({ page })
   await expect(table.getByRole("row").nth(1)).toContainText("0.25");
   await expect(page.getByTestId("lag1-order")).toContainText("time order (by zz_day)");
   await expect(page.getByTestId("scatter-subset")).toContainText("All 4 complete rows");
+  // Two columns are drawn as one scatter plot: Plotly's splom cannot draw that single panel.
+  const scatter = page.getByRole("img", { name: "Scatter matrix of alpha_col, beta_col" });
+  await expect(scatter.locator(".main-svg").first()).toBeVisible();
+  await expect(page.getByText(/could not be (drawn|loaded)/)).toHaveCount(0);
   await expect(page.getByTestId("time-summary")).toContainText("1 rows without a valid date");
   await expect(page.getByTestId("time-summary")).toContainText("1 gaps");
   await expect(page.locator(".js-plotly-plot")).toHaveCount(3); // scatter matrix + 2 time plots

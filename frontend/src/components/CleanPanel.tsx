@@ -100,30 +100,32 @@ export function CleanPanel() {
           {result.recipe_log.length === 0 ? (
             <p className="note">No steps: this is the file as profiled.</p>
           ) : (
-            <table className="data-table" data-testid="recipe-log">
-              <thead>
-                <tr>
-                  <th scope="col">Step</th>
-                  <th scope="col">Operation</th>
-                  <th scope="col">Rows before</th>
-                  <th scope="col">Rows after</th>
-                  <th scope="col">Cells changed</th>
-                  <th scope="col">What it did</th>
-                </tr>
-              </thead>
-              <tbody>
-                {result.recipe_log.map((s) => (
-                  <tr key={s.step}>
-                    <td>{s.step}</td>
-                    <td>{s.op}</td>
-                    <td>{s.rows_before}</td>
-                    <td>{s.rows_after}</td>
-                    <td>{s.cells_changed}</td>
-                    <td>{s.note}</td>
+            <div className="table-scroll">
+              <table className="data-table" data-testid="recipe-log">
+                <thead>
+                  <tr>
+                    <th scope="col">Step</th>
+                    <th scope="col">Operation</th>
+                    <th scope="col">Rows before</th>
+                    <th scope="col">Rows after</th>
+                    <th scope="col">Cells changed</th>
+                    <th scope="col">What it did</th>
                   </tr>
-                ))}
-              </tbody>
-            </table>
+                </thead>
+                <tbody>
+                  {result.recipe_log.map((s) => (
+                    <tr key={s.step}>
+                      <td>{s.step}</td>
+                      <td>{s.op}</td>
+                      <td>{s.rows_before}</td>
+                      <td>{s.rows_after}</td>
+                      <td>{s.cells_changed}</td>
+                      <td>{s.note}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
           )}
           <p data-testid="clean-rows">
             {result.n_rows_in} rows read, {result.n_rows} kept.

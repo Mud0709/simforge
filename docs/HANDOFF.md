@@ -9,8 +9,9 @@ other branch is warned by the start brief and shown this file from origin/<worki
 # SimForge handoff
 
 ## Next action
-**Choose the Phase 7 rollout** (design system and IB-student page layout), then review the open
-PRs: student-walkthrough bug fixes (`fix/student-walkthrough-bugs`, ready), A3 taxes, subsidies
+The student-walkthrough bug fixes are merged and `main` is merged into this branch.
+Review the open
+PRs: A3 taxes, subsidies
 and price controls (`feature/ib-e3-government-intervention`) and P10 radioactive decay
 (`feature/ib-p10-radioactive-decay`). Each rewrites this file: whichever merges later gets main
 merged in. GitHub CI is the full check (decision 2026-12-10). Known red: none. The Next.js

@@ -69,13 +69,13 @@ ASSUMPTIONS: list[Assumption] = [
 
 EQUATIONS: list[Equation] = [
     *nk3.EQUATIONS,
-    Equation(id="E1", text="e_t = ρ e_{t-1} + σ η_t, η_t ~ N(0, 1), e_0 = 0",
+    Equation(id="MC1", text="e_t = ρ e_{t-1} + σ η_t, η_t ~ N(0, 1), e_0 = 0",
              meaning="An AR(1) random shock; Var e_t = σ²(1 − ρ^{2t})/(1 − ρ²), not yet "
              "its long-run value."),
-    Equation(id="E2", text="Σ_t = M Σ_{t-1} Mᵀ + B Bᵀ, Σ_0 = 0",
+    Equation(id="MC2", text="Σ_t = M Σ_{t-1} Mᵀ + B Bᵀ, Σ_0 = 0",
              meaning="Exact covariance of (π̃, r̃, shocks); Var x_t = c Σ_{t-1} cᵀ + |b|² "
              "because the IS curve uses last period's rate."),
-    Equation(id="E3", text="exact 90 % band: 0 ± 1.6449 · sd_t",
+    Equation(id="MC3", text="exact 90 % band: 0 ± 1.6449 · sd_t",
              meaning="The Gaussian band each period (pointwise), compared with the Monte Carlo "
              "5 % and 95 % quantiles."),
 ]  # fmt: skip

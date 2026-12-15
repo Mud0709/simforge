@@ -864,7 +864,7 @@
   },
   "model_id": "economy.nk3.monte_carlo",
   "model_version": "1.0.0",
-  "output_digest": "afaa01b8a98e773b3cefdc4c4b5a7950b2e884d97f68de5b9276ce5a120e1fb2",
+  "output_digest": "081abf98a60d2581642761af6b538a247f78309c930b6d4b9431261a1d016388",
   "summary": {
    "inflation_gap": {
     "coverage_90_count": 454,

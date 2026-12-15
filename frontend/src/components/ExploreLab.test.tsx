@@ -5,7 +5,7 @@ import { vi } from "vitest";
 
 import type { ExploreResponse } from "@/lib/api/client";
 import { type ChosenDataset, QuantDataProvider, useQuantData } from "@/lib/quant/dataset";
-import { ExploreLab, parseNames } from "./ExploreLab";
+import { ExploreLab, parseNames, scatterMatrixFigure } from "./ExploreLab";
 
 vi.mock("./PlotlyChart", () => ({
   PlotlyChart: ({ title }: { title: string }) => <div role="img" aria-label={title} />,
@@ -111,6 +111,29 @@ afterEach(() => vi.unstubAllGlobals());
 describe("parseNames", () => {
   it("splits on commas and new lines and drops blanks", () => {
     expect(parseNames(" a, b\n\nc ,")).toEqual(["a", "b", "c"]);
+  });
+});
+
+describe("scatterMatrixFigure", () => {
+  it("draws two columns as one scatter plot, since Plotly's splom cannot draw that panel alone", () => {
+    const { data, layout } = scatterMatrixFigure(RESULT);
+    const trace = data[0] as { type: string; x: number[]; y: number[] };
+    expect(trace.type).toBe("scatter");
+    expect(trace.x).toEqual([3, 1, 5, 4]);
+    expect(trace.y).toEqual([30, 10, 50, 40]);
+    expect(layout.xaxis?.title).toEqual({ text: "alpha_col" });
+    expect(layout.yaxis?.title).toEqual({ text: "beta_col" });
+  });
+
+  it("keeps the scatter matrix for three or more columns", () => {
+    const three: ExploreResponse = {
+      ...RESULT,
+      columns: [...RESULT.columns, { ...RESULT.columns[1]!, index: 3, name: "gamma_col" }],
+      scatter: { ...RESULT.scatter, values: [...RESULT.scatter.values, [1, 2, 3, 4]] },
+    };
+    const trace = scatterMatrixFigure(three).data[0] as { type: string; dimensions: unknown[] };
+    expect(trace.type).toBe("splom");
+    expect(trace.dimensions).toHaveLength(3);
   });
 });
 
