@@ -405,6 +405,40 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  "/api/v1/foundations/economy/intervention/info": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Intervention Info */
+    get: operations["intervention_info_api_v1_foundations_economy_intervention_info_get"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/foundations/economy/intervention/simulate": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** Simulate Intervention */
+    post: operations["simulate_intervention_api_v1_foundations_economy_intervention_simulate_post"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   "/api/v1/foundations/economy/market/info": {
     parameters: {
       query?: never;
@@ -3660,6 +3694,22 @@ export interface components {
       /** Roundoff Safety Factor */
       roundoff_safety_factor: number;
     };
+    /**
+     * FloorLoss
+     * @description The two parts of a binding floor's deadweight loss.
+     */
+    FloorLoss: {
+      /**
+       * Lost Consumption
+       * @description Surplus lost on the units consumers no longer buy (the area between demand and supply from Qd to Q*).
+       */
+      lost_consumption: number;
+      /**
+       * Wasted Production
+       * @description The cost of producing the units the government buys, which nobody consumes.
+       */
+      wasted_production: number;
+    };
     /** FoldRow */
     FoldRow: {
       /**
@@ -4655,6 +4705,37 @@ export interface components {
       unemployment_gap: components["schemas"]["SeriesMetrics"];
     };
     /**
+     * Incidence
+     * @description Who bears a tax (or gains from a subsidy), per unit.
+     */
+    Incidence: {
+      /**
+       * Consumer Share
+       * @description (Pc - P*)/t for a tax, (P* - Pc)/s for a subsidy.
+       */
+      consumer_share: number;
+      /**
+       * Elasticity Form
+       * @description PES/(PES + |PED|): the consumers' share in elasticity form (an identity of straight lines).
+       */
+      elasticity_form: number;
+      /**
+       * Ped Point
+       * @description -bP*\/Q*: point PED at the free equilibrium.
+       */
+      ped_point: number;
+      /**
+       * Pes Point
+       * @description dP*\/Q*: point PES at the free equilibrium.
+       */
+      pes_point: number;
+      /**
+       * Producer Share
+       * @description 1 minus the consumers' share.
+       */
+      producer_share: number;
+    };
+    /**
      * IncomeElasticity
      * @description YED at the examined price for an income change from Y to Y (1 + s).
      */
@@ -4889,6 +4970,168 @@ export interface components {
       lower: (number | null)[];
       /** Upper */
       upper: (number | null)[];
+    };
+    /**
+     * InterventionDiagram
+     * @description Demand, supply and the shifted curve on one quantity grid, for drawing.
+     */
+    InterventionDiagram: {
+      /**
+       * Demand Price
+       * @description (a - q)/b: the demand curve as a price.
+       */
+      demand_price: number[];
+      /** Quantity */
+      quantity: number[];
+      /**
+       * Shifted Price
+       * @description Supply plus the tax, or minus the subsidy (the sellers' view); null for a price control.
+       */
+      shifted_price: number[] | null;
+      /**
+       * Supply Price
+       * @description max(0, (q - c)/d): the supply curve as a price (0 for the first c units when c > 0).
+       */
+      supply_price: number[];
+    };
+    /**
+     * InterventionInputs
+     * @description Every input that determines the numbers (what is stored and replayed).
+     */
+    InterventionInputs: {
+      /**
+       * Demand Intercept
+       * @description a in Qd = a - bP: the quantity demanded at a price of 0.
+       * @default 1000
+       */
+      demand_intercept?: number;
+      /**
+       * Demand Slope
+       * @description b in Qd = a - bP: how many fewer units are demanded per unit rise in price.
+       * @default 50
+       */
+      demand_slope?: number;
+      /**
+       * Intervention
+       * @description The government's intervention: a tax, a subsidy, a maximum or a minimum price.
+       */
+      intervention?:
+        | components["schemas"]["Tax"]
+        | components["schemas"]["Subsidy"]
+        | components["schemas"]["PriceCeiling"]
+        | components["schemas"]["PriceFloor"];
+      /**
+       * Supply Intercept
+       * @description c in Qs = c + dP: negative means nothing is supplied until the price reaches -c/d.
+       * @default -200
+       */
+      supply_intercept?: number;
+      /**
+       * Supply Slope
+       * @description d in Qs = c + dP: how many more units are supplied per unit rise in price.
+       * @default 100
+       */
+      supply_slope?: number;
+    };
+    /** InterventionRequest */
+    InterventionRequest: {
+      /**
+       * Demand Intercept
+       * @description a in Qd = a - bP: the quantity demanded at a price of 0.
+       * @default 1000
+       */
+      demand_intercept?: number;
+      /**
+       * Demand Slope
+       * @description b in Qd = a - bP: how many fewer units are demanded per unit rise in price.
+       * @default 50
+       */
+      demand_slope?: number;
+      /**
+       * Intervention
+       * @description The government's intervention: a tax, a subsidy, a maximum or a minimum price.
+       */
+      intervention?:
+        | components["schemas"]["Tax"]
+        | components["schemas"]["Subsidy"]
+        | components["schemas"]["PriceCeiling"]
+        | components["schemas"]["PriceFloor"];
+      /**
+       * Save Experiment
+       * @default true
+       */
+      save_experiment?: boolean;
+      /**
+       * Supply Intercept
+       * @description c in Qs = c + dP: negative means nothing is supplied until the price reaches -c/d.
+       * @default -200
+       */
+      supply_intercept?: number;
+      /**
+       * Supply Slope
+       * @description d in Qs = c + dP: how many more units are supplied per unit rise in price.
+       * @default 100
+       */
+      supply_slope?: number;
+    };
+    /** InterventionResponse */
+    InterventionResponse: {
+      after: components["schemas"]["OutcomeState"];
+      /**
+       * Allocation
+       * @enum {string}
+       */
+      allocation: "under" | "over" | "none";
+      /** Assumptions */
+      assumptions: components["schemas"]["Assumption"][];
+      before: components["schemas"]["OutcomeState"];
+      /** Binding */
+      binding: boolean;
+      /** Checks */
+      checks: components["schemas"]["ValidationCheck"][];
+      diagram: components["schemas"]["InterventionDiagram"];
+      /** Equations */
+      equations: components["schemas"]["Equation"][];
+      floor_loss: components["schemas"]["FloorLoss"] | null;
+      /** Illustrative Note */
+      illustrative_note: string;
+      incidence: components["schemas"]["Incidence"] | null;
+      metadata: components["schemas"]["RunMetadata"];
+      /** Method Note */
+      method_note: string;
+      model: components["schemas"]["ModelInfo"];
+      /** @description The inputs, echoed. */
+      parameters: components["schemas"]["InterventionInputs"];
+      summary: components["schemas"]["InterventionSummary"];
+      /** Units */
+      units: {
+        [key: string]: string;
+      };
+    };
+    /** InterventionSummary */
+    InterventionSummary: {
+      /** Binding */
+      binding: boolean;
+      /** Consumer Price */
+      consumer_price: number;
+      /** Consumer Share */
+      consumer_share: number | null;
+      /** Consumer Surplus */
+      consumer_surplus: number;
+      /** Deadweight Loss */
+      deadweight_loss: number;
+      /** Excess Demand */
+      excess_demand: number;
+      /** Government Balance */
+      government_balance: number;
+      /** Kind */
+      kind: string;
+      /** Producer Price */
+      producer_price: number;
+      /** Producer Surplus */
+      producer_surplus: number;
+      /** Quantity Traded */
+      quantity_traded: number;
     };
     /**
      * KindCounts
@@ -7436,6 +7679,65 @@ export interface components {
        */
       phase_lag: number;
     };
+    /**
+     * OutcomeState
+     * @description The market without (before) or with (after) the intervention.
+     */
+    OutcomeState: {
+      /**
+       * Consumer Expenditure
+       * @description Pc x quantity bought by consumers.
+       */
+      consumer_expenditure: number;
+      /**
+       * Consumer Price
+       * @description Pc: what buyers pay per unit.
+       */
+      consumer_price: number;
+      /** Consumer Surplus */
+      consumer_surplus: number;
+      /**
+       * Deadweight Loss
+       * @description Free-market welfare minus this welfare.
+       */
+      deadweight_loss: number;
+      /**
+       * Excess Demand
+       * @description Qd - Qs: positive is a shortage, negative a surplus.
+       */
+      excess_demand: number;
+      /**
+       * Government Balance
+       * @description Tax revenue (positive), or subsidy spending or the cost of buying a floor's surplus (negative).
+       */
+      government_balance: number;
+      /**
+       * Producer Price
+       * @description Pp: what sellers keep per unit.
+       */
+      producer_price: number;
+      /**
+       * Producer Revenue
+       * @description Pp x quantity sold (under a floor, part of it is paid by the government).
+       */
+      producer_revenue: number;
+      /** Producer Surplus */
+      producer_surplus: number;
+      /** Quantity Demanded */
+      quantity_demanded: number;
+      /** Quantity Supplied */
+      quantity_supplied: number;
+      /**
+       * Quantity Traded
+       * @description Bought by consumers: the short side.
+       */
+      quantity_traded: number;
+      /**
+       * Total Welfare
+       * @description CS + PS + government balance.
+       */
+      total_welfare: number;
+    };
     /** OverfitRequest */
     OverfitRequest: {
       /**
@@ -7751,6 +8053,40 @@ export interface components {
        * @description Cells shortened for display.
        */
       truncated_cells: number;
+    };
+    /**
+     * PriceCeiling
+     * @description A maximum price.
+     */
+    PriceCeiling: {
+      /**
+       * @description discriminator enum property added by openapi-typescript
+       * @enum {string}
+       */
+      kind: "price_ceiling";
+      /**
+       * Price
+       * @description The highest legal price. It binds only below the equilibrium price.
+       * @default 6
+       */
+      price?: number;
+    };
+    /**
+     * PriceFloor
+     * @description A minimum price, with the government buying the surplus.
+     */
+    PriceFloor: {
+      /**
+       * @description discriminator enum property added by openapi-typescript
+       * @enum {string}
+       */
+      kind: "price_floor";
+      /**
+       * Price
+       * @description The lowest legal price. It binds only above the equilibrium price.
+       * @default 10
+       */
+      price?: number;
     };
     /**
      * PriceState
@@ -8483,7 +8819,8 @@ export interface components {
         | components["schemas"]["FoundationsGravityResponse"]
         | components["schemas"]["FoundationsShmResponse"]
         | components["schemas"]["FoundationsKinematicsResponse"]
-        | components["schemas"]["GasResponse"];
+        | components["schemas"]["GasResponse"]
+        | components["schemas"]["InterventionResponse"];
     };
     /**
      * ReferenceLine
@@ -10136,6 +10473,29 @@ export interface components {
       savings_rate: number;
     };
     /**
+     * Subsidy
+     * @description A specific (per-unit) subsidy.
+     */
+    Subsidy: {
+      /**
+       * @description discriminator enum property added by openapi-typescript
+       * @enum {string}
+       */
+      kind: "subsidy";
+      /**
+       * Levied On
+       * @description Who receives the subsidy from the government. The outcome is the same either way.
+       * @enum {string}
+       */
+      levied_on: "sellers" | "buyers";
+      /**
+       * Per Unit
+       * @description s: the subsidy paid on each unit, in currency units per unit.
+       * @default 3
+       */
+      per_unit?: number;
+    };
+    /**
      * SupplyElasticity
      * @description PES for a price change from P0 to P1 = P0 (1 + r), on new supply.
      */
@@ -10184,6 +10544,29 @@ export interface components {
        * @description The swept parameter's grid.
        */
       values: number[];
+    };
+    /**
+     * Tax
+     * @description A specific (per-unit) indirect tax.
+     */
+    Tax: {
+      /**
+       * @description discriminator enum property added by openapi-typescript
+       * @enum {string}
+       */
+      kind: "tax";
+      /**
+       * Levied On
+       * @description Who hands the tax to the government. The outcome is the same either way.
+       * @enum {string}
+       */
+      levied_on: "sellers" | "buyers";
+      /**
+       * Per Unit
+       * @description t: the tax on each unit sold, in currency units per unit.
+       * @default 3
+       */
+      per_unit?: number;
     };
     /** TimeGap */
     TimeGap: {
@@ -11546,6 +11929,59 @@ export interface operations {
         };
         content: {
           "application/json": components["schemas"]["ReplayResponse"];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  intervention_info_api_v1_foundations_economy_intervention_info_get: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ModelInfo"];
+        };
+      };
+    };
+  };
+  simulate_intervention_api_v1_foundations_economy_intervention_simulate_post: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["InterventionRequest"];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["InterventionResponse"];
         };
       };
       /** @description Validation Error */
