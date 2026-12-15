@@ -27,9 +27,11 @@ from simforge.api.routes.economy import (
 )
 from simforge.api.routes.foundations_economy import MARKET
 from simforge.api.routes.foundations_physics import COLLISIONS as FOUNDATIONS_COLLISIONS
+from simforge.api.routes.foundations_physics import GRAPHING as FOUNDATIONS_GRAPHING
 from simforge.api.routes.foundations_physics import GRAVITY as FOUNDATIONS_GRAVITY
 from simforge.api.routes.foundations_physics import KINEMATICS as FOUNDATIONS_KINEMATICS
 from simforge.api.routes.foundations_physics import SHM as FOUNDATIONS_SHM
+from simforge.api.routes.foundations_physics import UNCERTAINTY as FOUNDATIONS_UNCERTAINTY
 from simforge.api.routes.foundations_quant import DESCRIPTIVE
 from simforge.api.routes.kinetic import GAS
 from simforge.api.routes.orbit_integrators import ORBIT_INTEGRATORS
@@ -74,9 +76,11 @@ from simforge.economy.nk3_sens.schemas import SensitivityResponse
 from simforge.economy.solow.schemas import SolowResponse
 from simforge.foundations.economy.market.schemas import MarketResponse
 from simforge.foundations.physics.collisions.schemas import FoundationsCollisionsResponse
+from simforge.foundations.physics.graphing.schemas import FoundationsGraphingResponse
 from simforge.foundations.physics.gravity.schemas import FoundationsGravityResponse
 from simforge.foundations.physics.kinematics.schemas import FoundationsKinematicsResponse
 from simforge.foundations.physics.shm.schemas import FoundationsShmResponse
+from simforge.foundations.physics.uncertainty.schemas import FoundationsUncertaintyResponse
 from simforge.foundations.quant.descriptive.schemas import DescriptiveResponse
 from simforge.persistence.experiments import ExperimentRecord, ExperimentRepository
 from simforge.physics.collisions.discs_schemas import DiscsResponse
@@ -166,7 +170,9 @@ ModelResponse = Annotated[
     | Annotated[FoundationsGravityResponse, Tag(FOUNDATIONS_GRAVITY.info.id)]
     | Annotated[FoundationsShmResponse, Tag(FOUNDATIONS_SHM.info.id)]
     | Annotated[FoundationsKinematicsResponse, Tag(FOUNDATIONS_KINEMATICS.info.id)]
-    | Annotated[GasResponse, Tag(GAS.info.id)],
+    | Annotated[GasResponse, Tag(GAS.info.id)]
+    | Annotated[FoundationsUncertaintyResponse, Tag(FOUNDATIONS_UNCERTAINTY.info.id)]
+    | Annotated[FoundationsGraphingResponse, Tag(FOUNDATIONS_GRAPHING.info.id)],
     Discriminator(_model_id),
 ]
 
