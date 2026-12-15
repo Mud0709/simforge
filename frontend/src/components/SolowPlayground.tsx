@@ -17,7 +17,7 @@ import { PgKnob } from "./PgKnob";
 type Vals = { s: number; delta: number; n: number; alpha: number };
 
 const G = 0.02; // technology growth, fixed on this page
-const DEFAULTS: Vals = { s: 0.25, delta: 0.05, n: 0.01, alpha: 0.33 };
+const DEFAULTS: Vals = { s: 0.25, delta: 0.05, n: 0.01, alpha: 0.3 };
 const YEARS = 100;
 const SECONDS_PER_YEAR = 0.1;
 
