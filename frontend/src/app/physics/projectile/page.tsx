@@ -16,7 +16,7 @@ export default function ProjectilePage() {
         </p>
         <p>
           <Link href="/physics/projectile/quadratic-drag">
-            Friction that grows with the square of the speed (no exact solution) →
+            Quadratic drag: friction that grows with the square of the speed (no exact solution) →
           </Link>
         </p>
         <p>
