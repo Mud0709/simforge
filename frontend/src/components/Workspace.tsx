@@ -35,6 +35,8 @@ export function Workspace({
   status = "",
   staleNote = null,
   reference = null,
+  layout = "cards",
+  sentence = null,
   ...regions
 }: {
   parameters: ReactNode;
@@ -51,6 +53,13 @@ export function Workspace({
   staleNote?: string | null;
   /** The reference run (pinned or loading), shown above the charts; omitted when absent. */
   reference?: ReactNode;
+  /**
+   * "instrument" (Phase 7.2, DESIGN.md): a narrow control rail and the chart as the main
+   * element, with sections drawn as plain rules instead of cards. "cards" is the older layout.
+   */
+  layout?: "cards" | "instrument";
+  /** One or two plain sentences with the key numbers, shown directly under the charts. */
+  sentence?: ReactNode;
 }) {
   const region = (id: OutputRegion, title: string) => {
     const content = regions[id];
@@ -61,11 +70,16 @@ export function Workspace({
           <p className="api-error stale">{staleNote}</p>
         )}
         {hasContent ? content : <p className="empty">{placeholders[id]}</p>}
+        {id === "visualisation" && hasContent && sentence ? (
+          <p className="result-sentence" data-testid="result-sentence">
+            {sentence}
+          </p>
+        ) : null}
       </Section>
     );
   };
   return (
-    <div className="workspace">
+    <div className={layout === "instrument" ? "workspace instrument" : "workspace"}>
       <Section id="parameters" title="Parameters" className="ws-parameters">
         {parameters}
       </Section>

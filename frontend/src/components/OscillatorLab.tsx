@@ -23,6 +23,7 @@ import {
   OscillatorCharts,
   OscillatorSummary,
   OscillatorValidation,
+  oscillatorSentence,
 } from "./OscillatorResults";
 import { ReferenceRunPanel } from "./ReferenceRunPanel";
 import { ResonanceSweepPanel, type StoredSweepInputs } from "./ResonanceSweepPanel";
@@ -145,24 +146,27 @@ export function OscillatorLab() {
         <legend>Physical parameters</legend>
         {OSCILLATOR_PARAMETER_FIELDS.map(field)}
       </fieldset>
-      <fieldset>
-        <legend>Numerical solver</legend>
-        <div className="field">
-          <label htmlFor="field-method">Method</label>
-          <select
-            id="field-method"
-            value={method}
-            onChange={(e) => setMethod(e.target.value as SolverSettings["method"])}
-          >
-            {SOLVER_METHODS.map((m) => (
-              <option key={m} value={m}>
-                {m}
-              </option>
-            ))}
-          </select>
-        </div>
-        {SOLVER_FIELDS.map(field)}
-      </fieldset>
+      <details className="rail-details">
+        <summary>Solver settings</summary>
+        <fieldset>
+          <legend>Numerical solver</legend>
+          <div className="field">
+            <label htmlFor="field-method">Method</label>
+            <select
+              id="field-method"
+              value={method}
+              onChange={(e) => setMethod(e.target.value as SolverSettings["method"])}
+            >
+              {SOLVER_METHODS.map((m) => (
+                <option key={m} value={m}>
+                  {m}
+                </option>
+              ))}
+            </select>
+          </div>
+          {SOLVER_FIELDS.map(field)}
+        </fieldset>
+      </details>
       <button type="submit" disabled={status === "running"}>
         {status === "running" ? "Running…" : "Run simulation"}
       </button>
@@ -177,6 +181,8 @@ export function OscillatorLab() {
   return (
     <>
       <Workspace
+        layout="instrument"
+        sentence={result && oscillatorSentence(result)}
         parameters={form}
         status={runStatus(status, result)}
         staleNote={result && resultKey !== currentKey ? STALE_INPUTS_NOTE : null}

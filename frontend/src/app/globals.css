@@ -610,3 +610,110 @@ button.secondary[aria-pressed="true"] {
 .run-note {
   white-space: pre-wrap;
 }
+
+/* Instrument layout (Phase 7.2, plan D8): a narrow control rail; the chart is the main element;
+   a plain-words result sentence under it; sections are separated by rules, not cards. */
+.workspace.instrument {
+  grid-template-columns: minmax(240px, 280px) minmax(0, 1fr);
+  gap: 0;
+  border-top: 1px solid var(--border);
+}
+
+.workspace.instrument .ws-section {
+  background: transparent;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+  padding: 16px 0 20px;
+}
+
+.workspace.instrument .ws-parameters {
+  padding: 16px 20px 20px 0;
+  border-right: 1px solid var(--border);
+  top: 0;
+  max-height: 100vh;
+}
+
+.workspace.instrument .ws-main {
+  gap: 0;
+  padding-left: 24px;
+}
+
+.workspace.instrument .ws-main > .ws-section + .ws-section {
+  border-top: 1px solid var(--border);
+}
+
+.workspace.instrument .ws-section > h2 {
+  font-size: 1.05rem;
+  font-weight: 600;
+  text-transform: none;
+  letter-spacing: 0;
+  color: var(--fg);
+  margin: 0 0 8px;
+}
+
+/* The chart region names itself through its charts' titles; its heading stays for screen
+   readers and the region's accessible name. */
+.workspace.instrument #ws-visualisation-heading {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+}
+
+.result-sentence {
+  font-size: 1.125rem;
+  line-height: 1.5;
+  max-width: 60ch;
+  margin: 12px 0 0;
+}
+
+.workspace.instrument .stats {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 340px), 1fr));
+  column-gap: 32px;
+  row-gap: 0;
+}
+
+.workspace.instrument .stats > div {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 6px 0;
+  border: 0;
+  border-bottom: 1px solid var(--grid);
+  border-radius: 0;
+}
+
+.workspace.instrument .stats dt {
+  font-size: 0.95rem;
+  color: var(--muted);
+}
+
+.workspace.instrument .stats dd {
+  margin: 0;
+  text-align: right;
+  font-family: inherit;
+  font-weight: 500;
+}
+
+.rail-details > summary {
+  cursor: pointer;
+  color: var(--muted);
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+}
+
+@media (max-width: 860px) {
+  .workspace.instrument .ws-parameters {
+    border-right: 0;
+    border-bottom: 1px solid var(--border);
+    padding-right: 0;
+  }
+
+  .workspace.instrument .ws-main {
+    padding-left: 0;
+  }
+}

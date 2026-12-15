@@ -76,4 +76,33 @@ describe("Workspace", () => {
     expect(live).toHaveLength(1);
     expect(live[0]).toHaveTextContent(/^Run complete\.$/);
   });
+
+  it("shows the result sentence under the charts only once there is a result", () => {
+    const { rerender } = render(
+      <Workspace
+        layout="instrument"
+        parameters={<p>form</p>}
+        visualisation={null}
+        results={null}
+        assumptions={null}
+        validation={null}
+        placeholders={PLACEHOLDERS}
+        sentence="It swings."
+      />,
+    );
+    expect(screen.queryByTestId("result-sentence")).not.toBeInTheDocument();
+    rerender(
+      <Workspace
+        layout="instrument"
+        parameters={<p>form</p>}
+        visualisation={<p>chart</p>}
+        results={null}
+        assumptions={null}
+        validation={null}
+        placeholders={PLACEHOLDERS}
+        sentence="It swings."
+      />,
+    );
+    expect(region("Visualisation").getByTestId("result-sentence")).toHaveTextContent("It swings.");
+  });
 });
