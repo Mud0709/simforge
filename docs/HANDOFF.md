@@ -9,8 +9,9 @@ other branch is warned by the start brief and shown this file from origin/<worki
 # SimForge handoff
 
 ## Next action
-**Choose the Phase 7 rollout** (design system and IB-student page layout), then review the open
-PRs one at a time: student-walkthrough bug fixes (`fix/student-walkthrough-bugs`), A3 taxes,
+The student-walkthrough bug fixes are merged and `main` is merged into this branch.
+Review the open
+PRs one at a time: A3 taxes,
 subsidies and price controls (`feature/ib-e3-government-intervention`), P10 radioactive decay
 (`feature/ib-p10-radioactive-decay`) and P11 uncertainties and graphing
 (`feature/ib-p11-uncertainty`, draft). Each rewrites this file: whichever merges later gets main
