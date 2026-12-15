@@ -16,6 +16,8 @@ export function useReopenedRun(
   apply: (run: LoggedRun) => string | void,
   elsewhere: readonly string[] = [],
   reportFailures = true,
+  /** The page computes a reopened run by itself (textbook pages), so no "Press Run". */
+  rerunsItself = false,
 ): { note: string | null; error: string | null } {
   const [note, setNote] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -37,8 +39,11 @@ export function useReopenedRun(
         const extra = apply(run);
         setNote(
           `Loaded the inputs of run ${runId.slice(0, 8)} (saved ` +
-            `${run.created_at.slice(0, 16).replace("T", " ")} UTC). Press Run to compute it ` +
-            `again.${extra ? ` ${extra}` : ""}`,
+            `${run.created_at.slice(0, 16).replace("T", " ")} UTC). ` +
+            (rerunsItself
+              ? "It is computed again below and not saved a second time."
+              : "Press Run to compute it again.") +
+            (extra ? ` ${extra}` : ""),
         );
       })
       .catch((err: unknown) => {

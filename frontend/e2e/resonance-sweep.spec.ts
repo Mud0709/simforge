@@ -98,7 +98,7 @@ test("sweep the drive frequency, compare with the formulas, find the run in the 
   await expect(reopened.getByLabel(/^Highest drive frequency/)).toHaveValue("7");
   await expect(reopened.getByLabel(/^Number of frequencies/)).toHaveValue("15");
   // The simulation form beside it is untouched.
-  await expect(page.getByLabel(/^Mass/)).toHaveValue("1");
+  await expect(page.getByRole("textbox", { name: /^Mass/, includeHidden: true })).toHaveValue("1");
 });
 
 test("zeta above 1/sqrt 2 has no exact peak: w_r and A_max are absent and the best point is the lowest frequency", async ({
