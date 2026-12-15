@@ -67,7 +67,7 @@ is in `CLAUDE.md`).
 - 385-397: Project layout
 - 398-405: Engineering standards
 
-## `ROADMAP.md` (218 lines)
+## `ROADMAP.md` (232 lines)
 - 25-75: Capability map: what each lab will eventually contain
   - 30-41: Physics Lab
   - 42-52: Economy Lab
@@ -80,8 +80,8 @@ is in `CLAUDE.md`).
 - 138-151: Phase 4: Physics Lab, collisions and orbits ✅
 - 152-165: Phase 5: Quant Research Lab, data, statistics and forecasting ✅
 - 166-177: Phase 6: Quant Research Lab, backtesting and overfitting ✅
-- 178-183: Phase 7: Integration and visual polish ⏳
-- 184-218: Track A: IB Foundations (ADDITIVE) ⏳
+- 178-197: Phase 7: Integration and visual polish ⏳
+- 198-232: Track A: IB Foundations (ADDITIVE) ⏳
 
 ## `SCIENTIFIC_VALIDATION.md` (4446 lines)
 - 6-29: Principles
