@@ -537,7 +537,7 @@ function CoverageSection() {
         Samples are drawn from the line y = 1 + 2x + error, so the true slope is known (2). Each
         method builds its {percent(confidence)} interval for the slope; we count how often it
         contains 2. With equal spread the classical interval is exact; with spread growing with x,
-        see which interval keeps its promise.
+        see which interval still contains 2 as often as it should.
       </p>
       <div className="field-row">
         <label>
@@ -640,7 +640,7 @@ export function RegressionLab() {
         <FitSection />
       </section>
       <section aria-labelledby="ols-coverage-heading">
-        <h2 id="ols-coverage-heading">Which interval keeps its promise?</h2>
+        <h2 id="ols-coverage-heading">How often does each interval contain the true slope?</h2>
         <CoverageSection />
       </section>
     </>

@@ -680,7 +680,7 @@ function CoverageSection() {
   );
 }
 
-/** Roadmap 5.6: forecasts against simple baselines, scored honestly, with intervals checked. */
+/** Roadmap 5.6: forecasts against simple baselines, scored fairly, with intervals checked. */
 export function ForecastLab() {
   return (
     <>
@@ -689,7 +689,9 @@ export function ForecastLab() {
         <ForecastSection />
       </section>
       <section aria-labelledby="forecast-coverage-heading">
-        <h2 id="forecast-coverage-heading">Do the intervals keep their promise?</h2>
+        <h2 id="forecast-coverage-heading">
+          Do the intervals contain the future as often as stated?
+        </h2>
         <CoverageSection />
       </section>
       <p className="next-step">

@@ -526,7 +526,7 @@ export function CorrelationLab() {
         <MatrixSection />
       </section>
       <section aria-labelledby="coverage-heading">
-        <h2 id="coverage-heading">How trustworthy is the interval?</h2>
+        <h2 id="coverage-heading">How often does the interval contain the true correlation?</h2>
         <CoverageSection />
       </section>
     </>
