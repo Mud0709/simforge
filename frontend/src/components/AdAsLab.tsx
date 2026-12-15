@@ -18,6 +18,7 @@ import {
 } from "@/lib/economy/adAsFields";
 import { type NumericFieldSpec, validateField } from "@/lib/fields";
 import { AdAsAssumptions, AdAsCharts, AdAsSummary, AdAsValidation } from "./AdAsResults";
+import { AdAsPlayground } from "./AdAsPlayground";
 import { NumberField } from "./NumberField";
 import { ReferenceRunPanel } from "./ReferenceRunPanel";
 import { ShockListEditor, type ShockValues } from "./ShockListEditor";
@@ -164,26 +165,31 @@ export function AdAsLab() {
   );
 
   return (
-    <Workspace
-      parameters={form}
-      status={runStatus(status, result)}
-      staleNote={result && resultKey !== currentKey ? STALE_INPUTS_NOTE : null}
-      reference={
-        (result || referenceRun.reference) && (
-          <ReferenceRunPanel run={referenceRun} current={result} modelIds={PAGE_MODELS} />
-        )
-      }
-      visualisation={result && <AdAsCharts result={result} reference={referenceRun.response} />}
-      results={result && <AdAsSummary result={result} />}
-      assumptions={result && <AdAsAssumptions result={result} />}
-      validation={result && <AdAsValidation result={result} />}
-      placeholders={{
-        visualisation:
-          "Run the model to see the output gap, the price level, inflation and the AD-AS plane.",
-        results: "The adjustment speed and the response to your shocks appear here.",
-        assumptions: "The equations and assumptions are listed with every run.",
-        validation: "Each run reports its own numerical checks here.",
-      }}
-    />
+    <>
+      <AdAsPlayground />
+      <h2 className="pg-labhead">The full lab</h2>
+      <p>The same model, with exact controls and up to four shocks.</p>
+      <Workspace
+        parameters={form}
+        status={runStatus(status, result)}
+        staleNote={result && resultKey !== currentKey ? STALE_INPUTS_NOTE : null}
+        reference={
+          (result || referenceRun.reference) && (
+            <ReferenceRunPanel run={referenceRun} current={result} modelIds={PAGE_MODELS} />
+          )
+        }
+        visualisation={result && <AdAsCharts result={result} reference={referenceRun.response} />}
+        results={result && <AdAsSummary result={result} />}
+        assumptions={result && <AdAsAssumptions result={result} />}
+        validation={result && <AdAsValidation result={result} />}
+        placeholders={{
+          visualisation:
+            "Run the model to see the output gap, the price level, inflation and the AD-AS plane.",
+          results: "The adjustment speed and the response to your shocks appear here.",
+          assumptions: "The equations and assumptions are listed with every run.",
+          validation: "Each run reports its own numerical checks here.",
+        }}
+      />
+    </>
   );
 }
