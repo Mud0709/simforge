@@ -12,6 +12,7 @@ import {
 } from "@/lib/economy/solowFields";
 import { type NumericFieldSpec, validateField } from "@/lib/fields";
 import { NumberField } from "./NumberField";
+import { SolowPlayground } from "./SolowPlayground";
 import { ReferenceRunPanel } from "./ReferenceRunPanel";
 import { SolowAssumptions, SolowCharts, SolowSummary, SolowValidation } from "./SolowResults";
 import { STALE_INPUTS_NOTE, Workspace, runStatus } from "./Workspace";
@@ -150,27 +151,35 @@ export function SolowLab() {
   );
 
   return (
-    <Workspace
-      parameters={form}
-      status={runStatus(status, result)}
-      staleNote={result && resultKey !== currentKey ? STALE_INPUTS_NOTE : null}
-      reference={
-        (result || referenceRun.reference) && (
-          <ReferenceRunPanel run={referenceRun} current={result} modelIds={PAGE_MODELS} />
-        )
-      }
-      visualisation={result && <SolowCharts result={result} reference={referenceRun.response} />}
-      results={result && <SolowSummary result={result} />}
-      assumptions={result && <SolowAssumptions result={result} />}
-      validation={result && <SolowValidation result={result} />}
-      placeholders={{
-        visualisation:
-          "Run the model to see capital, consumption and output per worker over time, for " +
-          "the baseline and for the savings-policy scenario.",
-        results: "Steady states and convergence appear here.",
-        assumptions: "The model's assumptions are listed with every run.",
-        validation: "Each run reports its own numerical checks here.",
-      }}
-    />
+    <>
+      <SolowPlayground />
+      <h2 className="pg-labhead">The full lab</h2>
+      <p>
+        The same model, with exact controls, technology growth you can change, and a savings-policy
+        experiment.
+      </p>
+      <Workspace
+        parameters={form}
+        status={runStatus(status, result)}
+        staleNote={result && resultKey !== currentKey ? STALE_INPUTS_NOTE : null}
+        reference={
+          (result || referenceRun.reference) && (
+            <ReferenceRunPanel run={referenceRun} current={result} modelIds={PAGE_MODELS} />
+          )
+        }
+        visualisation={result && <SolowCharts result={result} reference={referenceRun.response} />}
+        results={result && <SolowSummary result={result} />}
+        assumptions={result && <SolowAssumptions result={result} />}
+        validation={result && <SolowValidation result={result} />}
+        placeholders={{
+          visualisation:
+            "Run the model to see capital, consumption and output per worker over time, for " +
+            "the baseline and for the savings-policy scenario.",
+          results: "Steady states and convergence appear here.",
+          assumptions: "The model's assumptions are listed with every run.",
+          validation: "Each run reports its own numerical checks here.",
+        }}
+      />
+    </>
   );
 }
