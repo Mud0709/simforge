@@ -284,6 +284,11 @@ question, a deeper extension, and links to Track B. Cost is a rough size (S, M o
   largest value five equal groups can show; a hand-worked textbook example; equal lump-sum
   transfers lower the grouped G. A test also checks the lower-bound property: splitting a
   synthetic population into finer groups never lowers G.
+- **Status:** built 2026-12-15 as `economy.foundations.inequality`, page
+  `/foundations/economy/inequality` (plan `docs/plans/TRACK_A_E8_PLAN.md`). Policy: a
+  proportional income tax with part or all of the revenue returned as an equal lump-sum
+  transfer; per-group average (= t), net and marginal rates. The lower-bound test uses nested
+  groupings only (5, 10, 20 groups of 100 people), since non-nested groupings have no order.
 
 #### E9. Measuring economic activity (cost S, lower priority)
 - **Syllabus:** Econ 3.1 (calculations of nominal GDP, GNI, real GDP and GNI using a price

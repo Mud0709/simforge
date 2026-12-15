@@ -1086,6 +1086,8 @@ registry, the experiment log, replay and the 1.6 wiring.
 | GET | `/api/v1/foundations/physics/gravity/info`, `.../presets` | IB Foundations P9: model metadata and presets |
 | POST | `/api/v1/foundations/physics/gravity/simulate` | IB Foundations P9: a circular orbit (g, v, T, Kepler's third law; HL potential, energies, escape speed; the 4.3 engine run) or the field and potential on the line between two bodies, with per-run checks |
 | GET | `/api/v1/foundations/physics/shm/info`, `.../presets` | IB Foundations P5: model metadata and presets |
+| GET | `/api/v1/foundations/economy/inequality/info`, `.../presets` | IB Foundations E8: model metadata and presets |
+| POST | `/api/v1/foundations/economy/inequality/simulate` | IB Foundations E8: Lorenz curve and grouped Gini before and after a proportional tax with an equal lump-sum transfer, per-group average, net and marginal rates, and per-run checks |
 | POST | `/api/v1/foundations/physics/shm/simulate` | IB Foundations P5: SHM of a spring or a small-angle pendulum over two periods (x, v, a, energies), the 2.3 engine's x, the pendulum's exact period, and per-run checks |
 | GET | `/api/v1/foundations/physics/kinematics/info`, `.../presets` | IB Foundations P1: model metadata and presets |
 | POST | `/api/v1/foundations/physics/kinematics/simulate` | IB Foundations P1: motion on a line (s-t, v-t, a-t, area and gradient read-outs) or a projectile without fluid resistance (with an optional linear-drag path), and per-run checks |

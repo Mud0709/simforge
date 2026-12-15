@@ -3427,6 +3427,73 @@ Straight lines only; one good, comparative statics, no adjustment path; surplus 
 equal weights; with c > 0 the first c units are treated as costless to supply; the off-equilibrium
 quantity traded is the short side.
 
+## `economy.foundations.inequality` v1.0.0: Lorenz curve and Gini coefficient (IB Foundations E8)
+
+Core: `backend/src/simforge/foundations/economy/inequality/core.py` (pure, stdlib, + − × ÷ and
+abs only, after sorting). Schemas, refusals: `schemas.py`; orchestration, per-run checks:
+`model.py`; replay tolerances: `api/routes/foundations_economy.py` (INEQUALITY). Plan:
+`docs/plans/TRACK_A_E8_PLAN.md`. Tests: `backend/tests/foundations/economy/test_inequality_model.py`
+(253), `backend/tests/api/test_foundations_inequality_api.py` (12), the E8 case of
+`test_registry.py`, `test_replay.py` and `test_golden_digests.py`. **Proved** = a derivation in
+the plan, **tested** = code against exact rationals or an independent form, **observed** = one
+machine's run.
+
+### Model
+n equal-sized groups with incomes y₁ ≤ … ≤ yₙ (sorted if given otherwise). Lorenz points
+`X_k = k/n`, `Y_k = (y₁ + … + y_k)/Σy`; grouped Gini by the trapezium rule
+`G = 1 − Σ (X_k − X_{k−1})(Y_k + Y_{k−1})`. Policy: a proportional tax t and an equal lump-sum
+transfer `T = s·t·Σy/n`, so `y′ = (1 − t)y + T`. Pre-tax incomes do not respond to the policy.
+These are **model identities**: they show the code follows the model, not how real economies
+behave (`docs/IB_FOUNDATIONS.md`, "Model identities").
+
+### Proved (plan, "Proofs the tests rely on")
+- With equal widths 1/n the trapezium Gini equals the mean-absolute-difference form
+  `Σᵢ Σⱼ |yᵢ − yⱼ| / (2n²ȳ)`; `G = A/(A + B) = 2A`.
+- G is scale-invariant, and adding c to every income gives `G·μ/(μ + c)`, so
+  `G′ = G(1 − t)/(1 − t + s·t)`; s = 0 gives `G′ = G` (a proportional tax alone does not
+  redistribute). The denominator is at least 0.05 on the allowed inputs.
+- All income in the top group gives `G = 1 − 1/n`, the largest grouped value.
+- The grouped G is exact for the piecewise-linear curve through the points and a **lower bound**
+  on the population Gini (the true Lorenz curve is convex, so the chords lie on or above it).
+
+### Tested
+- **Hand-worked example**: shares 6, 11, 16, 22, 45 give G = 0.356; t = 0.2, s = 1 gives
+  G′ = 0.2848 and a bottom-group net rate of −46.7 %.
+- **Exact rationals**: on 200 seeded random integer share lists (n = 2..20) both the trapezium
+  and the mean-difference Gini, computed with `fractions.Fraction`, are equal to each other and
+  match the model within 64 ulp of 1 (absolute; G ≤ 1); the closed form for G′ likewise on
+  random t and s.
+- **Limits and invariants**: equal shares G = 0; all-in-top `1 − 1/n` for n = 2..20; s = 0 and
+  t = 0 leave G unchanged; scaling all incomes by 1e6 leaves G unchanged; income conservation
+  `Σy′ = Σy(1 − t + s·t)`; Lorenz points run from (0, 0) to (1, 1) and never fall.
+- **Lower bound on nested groupings**: 100 synthetic people grouped into 5, 10 and 20 equal
+  groups give G₅ ≤ G₁₀ ≤ G₂₀ ≤ G₁₀₀. (For groupings that do not nest, such as 3 against 5, no
+  order is guaranteed, so none is tested.)
+- **Refusals**: fewer than 2 or more than 20 groups, a negative income, all zero, an income above
+  1e12, a nonzero income below 1e-100 or below 1e-9 of the total (which would make the net rate
+  overflow: `[5e-324, 1e12, …]` gave −inf in the plan review), t outside [0, 0.95], s outside
+  [0, 1], booleans anywhere (strict floats, list items included), non-finite numbers. A group
+  with zero income gets null average and net rates with a note, never NaN or inf.
+
+### Per-run checks
+| Id | What | Threshold |
+|---|---|---|
+| `gini_mean_difference` | C1: trapezium G = mean-difference G | 64 ulp of 1 (≈ 1.4e-14), absolute |
+| `gini_after_closed_form` | C2: G′ = G(1 − t)/(1 − t + s·t) | 64 ulp of 1, absolute |
+| `income_conserved` | C3: Σy′ = Σy(1 − t + s·t) | 64 ulp, relative |
+
+Observed (plan review, one machine): over 20,000 random cases the worst C1 gap was 1.0 ulp and
+the worst C2 gap 1.75 ulp, so the threshold has a margin of over 30.
+
+### Replay
+Exact (`Tolerance.exact`): only + − × ÷, abs and sorting in a fixed order, each correctly
+rounded by IEEE 754, so a replay on any CPU gives the same bits.
+
+### Known limitations
+Equal-sized groups only; one proportional tax and one equal cash transfer (no tax bands,
+indirect taxes or in-kind benefits); no behavioural response; presets are made-up, not any
+country's data.
+
 ## `quant.dataset_profile` v1.0.0: CSV import and descriptive profile
 
 ### What it computes, and what it does not

@@ -209,6 +209,7 @@ recorded plan; built modules are marked ✅ below).
 | A5 | Measurement uncertainty and graphing (Physics Tool 3) | after 1.6, if practical |
 | Q1 | Describing data the IB way (Maths AA 4.2-4.3): IB quartiles and σ beside the interpolated ones, outliers, box plots, y = a x + b ✅ | built after 4.3, alongside Track B |
 | Q2-Q3 | Correlation and regression (after P11 or at Phase 5); binomial and normal distributions by simulation (after P10) | between later Track B steps, if practical |
+| E8 ✅ | Inequality: the Lorenz curve and the Gini coefficient (Econ 3.4), with a proportional tax and an equal transfer | built 2026-12-15 (`economy.foundations.inequality`, `/foundations/economy/inequality`), on its own branch; Track B order unchanged |
 | Later | Externalities, energy, SHM, radioactive decay, AD-AS explorer, waves, then the rest of the catalogue | between later Track B steps, if practical |
 
 **Track B is the primary sequence and progresses independently.** The interleaving points are

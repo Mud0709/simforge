@@ -16,7 +16,7 @@ is in `CLAUDE.md`).
 - 323-333: 6. Pausing and resuming
 - 334-343: 7. Reply at the end of a tick
 
-## `ARCHITECTURE.md` (1133 lines)
+## `ARCHITECTURE.md` (1135 lines)
 - 7-19: System overview
 - 20-149: Repository layout
 - 150-1039: Key decisions
@@ -56,18 +56,18 @@ is in `CLAUDE.md`).
   - 960-977: 35. Long-run integrator comparison: a relative-motion study on the 2.4 driver, errors against the 4.3 exact orbit (roadmap 4.4)
   - 978-1007: 36. A kinetic-theory gas: an event-queue engine beside 4.2's, statistics with stated error rates (roadmap 4.5)
   - 1008-1039: 34. IB Foundations live in their own area, on the same studio core (Track A)
-- 1040-1113: API endpoints
-- 1114-1129: Adding a new model (the intended pattern)
-- 1130-1133: Deliberately not included (yet)
+- 1040-1115: API endpoints
+- 1116-1131: Adding a new model (the intended pattern)
+- 1132-1135: Deliberately not included (yet)
 
-## `README.md` (405 lines)
-- 16-348: What works today
-- 349-368: Quick start (macOS or Linux)
-- 369-384: Checks
-- 385-397: Project layout
-- 398-405: Engineering standards
+## `README.md` (411 lines)
+- 16-354: What works today
+- 355-374: Quick start (macOS or Linux)
+- 375-390: Checks
+- 391-403: Project layout
+- 404-411: Engineering standards
 
-## `ROADMAP.md` (218 lines)
+## `ROADMAP.md` (219 lines)
 - 25-75: Capability map: what each lab will eventually contain
   - 30-41: Physics Lab
   - 42-52: Economy Lab
@@ -81,9 +81,9 @@ is in `CLAUDE.md`).
 - 152-165: Phase 5: Quant Research Lab, data, statistics and forecasting ✅
 - 166-177: Phase 6: Quant Research Lab, backtesting and overfitting ✅
 - 178-183: Phase 7: Integration and visual polish ⏳
-- 184-218: Track A: IB Foundations (ADDITIVE) ⏳
+- 184-219: Track A: IB Foundations (ADDITIVE) ⏳
 
-## `SCIENTIFIC_VALIDATION.md` (4446 lines)
+## `SCIENTIFIC_VALIDATION.md` (4513 lines)
 - 6-29: Principles
 - 30-198: `physics.projectile` v1.1.0: projectile motion with linear drag
   - 35-46: Model
@@ -281,236 +281,250 @@ is in `CLAUDE.md`).
   - 3415-3420: Per-run checks
   - 3421-3424: Replay tolerances
   - 3425-3429: Known limitations
-- 3430-3517: `quant.dataset_profile` v1.0.0: CSV import and descriptive profile
-  - 3432-3438: What it computes, and what it does not
-  - 3439-3454: Definitions
-  - 3455-3471: Numerical-analysis issues handled
-  - 3472-3487: What is tested (`backend/tests/quant/`, `tests/api/test_quant_api.py`; 226 tests)
-  - 3488-3494: Per-run checks shown in the app
-  - 3495-3499: Observed (2026-10-16; Python 3.12.3, NumPy 2.5.4)
-  - 3500-3517: Limitations
-- 3518-3562: `quant.data.clean` v1.0.0: cleaning recipes (roadmap 5.1)
-  - 3520-3529: What it computes, and what it does not
-  - 3530-3538: Definitions that matter for later steps
-  - 3539-3550: What is tested (`backend/tests/quant/data/`, `tests/api/test_quant_clean_api.py`)
-  - 3551-3556: Per-run checks
-  - 3557-3562: Measured cost (2026-12-10, cloud CPU)
-- 3563-3618: `quant.data.explore` v1.0.0: exploration (roadmap 5.2)
-  - 3565-3577: What it computes, and what it does not
-  - 3578-3606: What is tested (`backend/tests/quant/data/test_explore.py`, `tests/api/test_quant_explore_api.py`)
-  - 3607-3610: Per-run checks
-  - 3611-3618: Measured cost (2026-12-10, cloud CPU)
-- 3619-3661: `quant.stats.correlation` v1.0.0: correlation with p-values and intervals (roadmap 5.3)
-  - 3621-3635: What it computes, and what it does not
-  - 3636-3652: What is tested (`backend/tests/quant/stats/test_correlation.py`, `tests/api/test_quant_correlation_api.py`)
-  - 3653-3657: Per-run checks
-  - 3658-3661: Measured cost (2026-12-10, cloud CPU)
-- 3662-3699: `quant.stats.correlation.coverage` v1.0.0: interval coverage by simulation (roadmap 5.3)
-  - 3664-3674: What it computes, and what it does not
-  - 3675-3690: What is tested (`backend/tests/quant/stats/test_coverage.py`, `tests/api/test_quant_correlation_api.py`)
-  - 3691-3695: Per-run checks
-  - 3696-3699: Measured cost (2026-12-10, cloud CPU)
-- 3700-3775: `quant.stats.ols` v1.0.0: linear regression with classical and robust errors (roadmap 5.4)
-  - 3702-3730: What it computes, and what it does not
-  - 3731-3766: What is tested (`backend/tests/quant/stats/test_ols.py`, `test_ols_diagnostics.py`, `test_ols_model.py`, `tests/api/test_quant_ols_api.py`)
-  - 3767-3771: Per-run checks
-  - 3772-3775: Measured cost (2026-12-10, cloud CPU)
-- 3776-3809: `quant.stats.ols.coverage` v1.0.0: coverage of regression intervals by simulation (roadmap 5.4)
-  - 3778-3786: What it computes, and what it does not
-  - 3787-3799: What is tested (`backend/tests/quant/stats/test_ols_coverage.py`, `tests/api/test_quant_ols_api.py`)
-  - 3800-3805: Per-run checks
-  - 3806-3809: Measured cost (2026-12-10, cloud CPU)
-- 3810-3886: `quant.series.analyse` v1.0.0: time-series analysis (roadmap 5.5)
-  - 3812-3840: What it computes, and what it does not
-  - 3841-3876: What is tested (`backend/tests/quant/series/`, `tests/api/test_quant_series_api.py`)
-  - 3877-3882: Per-run checks
-  - 3883-3886: Measured cost (2026-12-10, cloud CPU)
-- 3887-3973: `quant.series.forecast` v1.0.0: forecasting against baselines (roadmap 5.6)
-  - 3889-3921: What it computes, and what it does not
-  - 3922-3947: Coverage simulation: `quant.series.forecast.coverage` v1.0.0
-  - 3948-3961: What is tested (`backend/tests/quant/series/test_forecast*.py`, `test_evaluate.py`, `tests/api/test_quant_forecast_api.py`)
-  - 3962-3967: Per-run checks
-  - 3968-3973: Measured cost (2026-12-11, cloud CPU)
-- 3974-4024: `quant.backtest.run` v1.0.0: the backtest engine (roadmap 6.1)
-  - 3976-3999: What it computes, and what it does not
-  - 4000-4012: What is tested (`backend/tests/quant/backtest/test_engine.py`, `tests/api/test_quant_backtest_api.py`, `tests/api/test_backtest_limits.py`, `tests/quant/test_samples.py`)
-  - 4013-4017: Per-run checks
-  - 4018-4024: Measured cost (2026-12-11, cloud CPU)
-- 4025-4080: `quant.backtest.walk_forward` v1.0.0: out-of-sample validation and Sharpe intervals (roadmap 6.2)
-  - 4027-4050: What it computes, and what it does not
-  - 4051-4061: What is tested (`tests/quant/backtest/test_uncertainty.py`, `test_walk_forward.py`, `tests/api/test_quant_backtest_wf_api.py`, `tests/api/test_backtest_limits.py`)
-  - 4062-4067: Per-run checks
-  - 4068-4075: Measured cost (2026-12-11, cloud CPU)
-  - 4076-4080: Observed, not derived
-- 4081-4108: `quant.backtest.walk_forward.coverage` v1.0.0: coverage of Sharpe-ratio intervals (roadmap 6.2)
-- 4109-4168: `quant.backtest.overfit` v1.0.0: overfitting dashboard and the deflated Sharpe ratio (roadmaps 6.3-6.4)
-  - 4111-4134: What it computes, and what it does not
-  - 4135-4148: What is tested (`tests/quant/backtest/test_overfit.py`, `tests/api/test_quant_backtest_overfit_api.py`, `tests/api/test_backtest_limits.py`)
-  - 4149-4154: Per-run checks
-  - 4155-4163: Measured cost (2026-12-11, cloud CPU)
-  - 4164-4168: Observed, not derived
-- 4169-4227: `quant.foundations.descriptive` v1.0.0: describing data the IB way (IB Foundations Q1)
-  - 4176-4197: What it computes, and how each number is obtained
-  - 4198-4219: Proved, tested
-  - 4220-4227: Limitations
-- 4228-4321: Reproducibility and replay (run record v2, roadmap 1.4)
-  - 4257-4301: Declared tolerances (used only when the digests are unavailable or differ)
-  - 4302-4313: Tests
-  - 4314-4321: Known limitations
-- 4322-4446: Comparison and export (roadmap 1.6)
-  - 4331-4365: Recomputed series: the digest says whether they are exact
-  - 4366-4394: CSV: what is written is the number that was computed
-  - 4395-4402: JSON export
-  - 4403-4436: The comparison: differences, not verdicts
-  - 4437-4446: Limitations
+- 3430-3496: `economy.foundations.inequality` v1.0.0: Lorenz curve and Gini coefficient (IB Foundations E8)
+  - 3441-3448: Model
+  - 3449-3458: Proved (plan, "Proofs the tests rely on")
+  - 3459-3477: Tested
+  - 3478-3487: Per-run checks
+  - 3488-3491: Replay
+  - 3492-3496: Known limitations
+- 3497-3584: `quant.dataset_profile` v1.0.0: CSV import and descriptive profile
+  - 3499-3505: What it computes, and what it does not
+  - 3506-3521: Definitions
+  - 3522-3538: Numerical-analysis issues handled
+  - 3539-3554: What is tested (`backend/tests/quant/`, `tests/api/test_quant_api.py`; 226 tests)
+  - 3555-3561: Per-run checks shown in the app
+  - 3562-3566: Observed (2026-10-16; Python 3.12.3, NumPy 2.5.4)
+  - 3567-3584: Limitations
+- 3585-3629: `quant.data.clean` v1.0.0: cleaning recipes (roadmap 5.1)
+  - 3587-3596: What it computes, and what it does not
+  - 3597-3605: Definitions that matter for later steps
+  - 3606-3617: What is tested (`backend/tests/quant/data/`, `tests/api/test_quant_clean_api.py`)
+  - 3618-3623: Per-run checks
+  - 3624-3629: Measured cost (2026-12-10, cloud CPU)
+- 3630-3685: `quant.data.explore` v1.0.0: exploration (roadmap 5.2)
+  - 3632-3644: What it computes, and what it does not
+  - 3645-3673: What is tested (`backend/tests/quant/data/test_explore.py`, `tests/api/test_quant_explore_api.py`)
+  - 3674-3677: Per-run checks
+  - 3678-3685: Measured cost (2026-12-10, cloud CPU)
+- 3686-3728: `quant.stats.correlation` v1.0.0: correlation with p-values and intervals (roadmap 5.3)
+  - 3688-3702: What it computes, and what it does not
+  - 3703-3719: What is tested (`backend/tests/quant/stats/test_correlation.py`, `tests/api/test_quant_correlation_api.py`)
+  - 3720-3724: Per-run checks
+  - 3725-3728: Measured cost (2026-12-10, cloud CPU)
+- 3729-3766: `quant.stats.correlation.coverage` v1.0.0: interval coverage by simulation (roadmap 5.3)
+  - 3731-3741: What it computes, and what it does not
+  - 3742-3757: What is tested (`backend/tests/quant/stats/test_coverage.py`, `tests/api/test_quant_correlation_api.py`)
+  - 3758-3762: Per-run checks
+  - 3763-3766: Measured cost (2026-12-10, cloud CPU)
+- 3767-3842: `quant.stats.ols` v1.0.0: linear regression with classical and robust errors (roadmap 5.4)
+  - 3769-3797: What it computes, and what it does not
+  - 3798-3833: What is tested (`backend/tests/quant/stats/test_ols.py`, `test_ols_diagnostics.py`, `test_ols_model.py`, `tests/api/test_quant_ols_api.py`)
+  - 3834-3838: Per-run checks
+  - 3839-3842: Measured cost (2026-12-10, cloud CPU)
+- 3843-3876: `quant.stats.ols.coverage` v1.0.0: coverage of regression intervals by simulation (roadmap 5.4)
+  - 3845-3853: What it computes, and what it does not
+  - 3854-3866: What is tested (`backend/tests/quant/stats/test_ols_coverage.py`, `tests/api/test_quant_ols_api.py`)
+  - 3867-3872: Per-run checks
+  - 3873-3876: Measured cost (2026-12-10, cloud CPU)
+- 3877-3953: `quant.series.analyse` v1.0.0: time-series analysis (roadmap 5.5)
+  - 3879-3907: What it computes, and what it does not
+  - 3908-3943: What is tested (`backend/tests/quant/series/`, `tests/api/test_quant_series_api.py`)
+  - 3944-3949: Per-run checks
+  - 3950-3953: Measured cost (2026-12-10, cloud CPU)
+- 3954-4040: `quant.series.forecast` v1.0.0: forecasting against baselines (roadmap 5.6)
+  - 3956-3988: What it computes, and what it does not
+  - 3989-4014: Coverage simulation: `quant.series.forecast.coverage` v1.0.0
+  - 4015-4028: What is tested (`backend/tests/quant/series/test_forecast*.py`, `test_evaluate.py`, `tests/api/test_quant_forecast_api.py`)
+  - 4029-4034: Per-run checks
+  - 4035-4040: Measured cost (2026-12-11, cloud CPU)
+- 4041-4091: `quant.backtest.run` v1.0.0: the backtest engine (roadmap 6.1)
+  - 4043-4066: What it computes, and what it does not
+  - 4067-4079: What is tested (`backend/tests/quant/backtest/test_engine.py`, `tests/api/test_quant_backtest_api.py`, `tests/api/test_backtest_limits.py`, `tests/quant/test_samples.py`)
+  - 4080-4084: Per-run checks
+  - 4085-4091: Measured cost (2026-12-11, cloud CPU)
+- 4092-4147: `quant.backtest.walk_forward` v1.0.0: out-of-sample validation and Sharpe intervals (roadmap 6.2)
+  - 4094-4117: What it computes, and what it does not
+  - 4118-4128: What is tested (`tests/quant/backtest/test_uncertainty.py`, `test_walk_forward.py`, `tests/api/test_quant_backtest_wf_api.py`, `tests/api/test_backtest_limits.py`)
+  - 4129-4134: Per-run checks
+  - 4135-4142: Measured cost (2026-12-11, cloud CPU)
+  - 4143-4147: Observed, not derived
+- 4148-4175: `quant.backtest.walk_forward.coverage` v1.0.0: coverage of Sharpe-ratio intervals (roadmap 6.2)
+- 4176-4235: `quant.backtest.overfit` v1.0.0: overfitting dashboard and the deflated Sharpe ratio (roadmaps 6.3-6.4)
+  - 4178-4201: What it computes, and what it does not
+  - 4202-4215: What is tested (`tests/quant/backtest/test_overfit.py`, `tests/api/test_quant_backtest_overfit_api.py`, `tests/api/test_backtest_limits.py`)
+  - 4216-4221: Per-run checks
+  - 4222-4230: Measured cost (2026-12-11, cloud CPU)
+  - 4231-4235: Observed, not derived
+- 4236-4294: `quant.foundations.descriptive` v1.0.0: describing data the IB way (IB Foundations Q1)
+  - 4243-4264: What it computes, and how each number is obtained
+  - 4265-4286: Proved, tested
+  - 4287-4294: Limitations
+- 4295-4388: Reproducibility and replay (run record v2, roadmap 1.4)
+  - 4324-4368: Declared tolerances (used only when the digests are unavailable or differ)
+  - 4369-4380: Tests
+  - 4381-4388: Known limitations
+- 4389-4513: Comparison and export (roadmap 1.6)
+  - 4398-4432: Recomputed series: the digest says whether they are exact
+  - 4433-4461: CSV: what is written is the number that was computed
+  - 4462-4469: JSON export
+  - 4470-4503: The comparison: differences, not verdicts
+  - 4504-4513: Limitations
 
-## `docs/ECONOMY_LEARNING_GUIDE.md` (2149 lines)
-- 17-56: How to use this guide
+## `docs/ECONOMY_LEARNING_GUIDE.md` (2233 lines)
+- 17-57: How to use this guide
   - 19-25: Difficulty labels
   - 26-33: Two passes
-  - 34-56: Contents
-- 57-79: Part 0 — What the Economy Lab does now, and where it is going
-- 80-132: Part 1 — Prerequisite ideas
-  - 82-94: 1.1 Growth rates and compounding **[IB Maths]**
-  - 95-105: 1.2 Per-person quantities **[IB Econ]**
-  - 106-121: 1.3 Production functions and diminishing returns **[IB Econ → IB Maths]**
-  - 122-132: 1.4 Recurrences: one step at a time **[IB Maths]**
-- 133-181: Part 2 — Building the Solow model
-  - 135-140: 2.1 The story in words **[IB Econ]**
-  - 141-148: 2.2 The equations, with timing **[IB Maths]**
-  - 149-181: 2.3 Dividing by effective labour: a full derivation **[IB Maths]**
-- 182-232: Part 3 — The steady state
-  - 184-204: 3.1 Deriving k* **[IB Maths]**
-  - 205-211: 3.2 Discrete and continuous time give different answers **[IB Maths]**
-  - 212-221: 3.3 Why there is exactly one steady state **[IB Maths → Beyond IB]**
-  - 222-232: 3.4 A number with a meaning: the capital-output ratio **[IB Econ]**
-- 233-292: Part 4 — How the economy gets there
-  - 235-247: 4.1 The path is monotone, and never overshoots **[Beyond IB, built on IB Maths]**
-  - 248-262: 4.2 How fast: the convergence factor ρ **[IB Maths: derivatives]**
-  - 263-274: 4.3 Per effective worker vs per actual worker **[IB Econ]**
-  - 275-292: 4.4 The growth rate of output per worker **[Beyond IB]**
-- 293-331: Part 5 — The savings-policy experiment
-  - 295-313: 5.1 Exact timing **[IB Maths]**
-  - 314-321: 5.2 Which side of the new steady state? **[IB Maths]**
-  - 322-331: 5.3 "Identical before the change", bit for bit **[Beyond IB]**
-- 332-372: Part 6 — The golden rule
-  - 334-348: 6.1 Deriving s = α **[IB Maths: optimisation]**
-  - 349-354: 6.2 Saving too much **[IB Econ]**
-  - 355-359: 6.3 What the golden rule is not
-  - 360-372: 6.4 How the tests check it independently
-- 373-435: Part 7 — Numerical methods: what can go wrong with exact formulas
-  - 375-379: 7.1 Exact model, inexact arithmetic **[Beyond IB]**
-  - 380-393: 7.2 Catastrophic cancellation in λ **[Beyond IB]**
-  - 394-404: 7.3 Why rounding errors scale with 1/(1−ρ) **[Beyond IB]**
-  - 405-413: 7.4 When a correct test fails for a numerical reason **[Beyond IB]**
-  - 414-435: 7.5 The continuous-time limit **[Beyond IB]**
-- 436-618: Part 8 — The code, piece by piece
-  - 441-450: 8.1 λ, written to avoid cancellation
-  - 451-461: 8.2 One year of the model
-  - 462-477: 8.3 The steady state
-  - 478-502: 8.4 Speed of convergence
-  - 503-539: 8.5 The policy schedule and the path
-  - 540-573: 8.6 Validation at the boundary
-  - 574-603: 8.7 The workspace and the per-run checks
-  - 604-618: 8.8 A reference run is not the baseline (roadmap 1.6)
-- 619-638: Part 9 — Proofs, tests and evidence
-- 639-682: Part 10 — Exercises and learning plan
-  - 643-646: Exercise E1: one step by hand **[IB Maths]**
-  - 647-650: Exercise E2: the ng term **[IB Maths]**
-  - 651-654: Exercise E3: the half-life by hand **[IB Maths: logs]**
-  - 655-658: Exercise E4: when does the sacrifice pay off? **[IB Econ]**
-  - 659-663: Exercise E5: dynamic inefficiency **[IB Econ + IB Maths]**
-  - 664-667: Exercise E6 (stretch): prove the growth result **[Beyond IB]**
-  - 668-672: Exercise E7 (coding): break it on purpose
-  - 673-682: A suggested learning plan
-- 683-932: Part 11 — The Keynesian multiplier
-  - 693-705: 11.1 The story: money going round **[IB Econ]**
-  - 706-732: 11.2 The model, with its timing **[IB Maths]**
-  - 733-765: 11.3 Round by round, with the default numbers **[IB Maths]**
-  - 766-798: 11.4 Leakages and the IB formula **[IB Econ]**
-  - 799-816: 11.5 Tax changes and the balanced budget **[IB Econ → IB Maths]**
-  - 817-832: 11.6 What does the spending cost? **[IB Econ]**
-  - 833-869: 11.7 Deviations versus differences of levels **[Beyond IB]**
-  - 870-888: 11.8 What is proved, tested and observed **[Beyond IB]**
-  - 889-899: 11.9 Checkpoints (answers to yourself first)
-  - 900-932: 11.10 Exercises (no solutions printed: send me your working)
-- 933-1183: Part 12 — AD-AS: short run, long run and expectations
-  - 945-958: 12.1 The diagram you know **[IB Econ]**
-  - 959-980: 12.2 The model in four lines **[IB Maths]**
-  - 981-1013: 12.3 Solving the two equations together **[IB Maths]**
-  - 1014-1028: 12.4 The impact split: how much is output, how much is price **[IB Econ]**
-  - 1029-1055: 12.5 The long run: self-correction and money neutrality **[IB Econ]**
-  - 1056-1081: 12.6 The four shifts, and stagflation **[IB Econ + IB Maths]**
-  - 1082-1092: 12.7 Why expectations matter **[IB Econ]**
-  - 1093-1119: 12.8 One recurrence for each variable **[Beyond IB]**
-  - 1120-1140: 12.9 What is proved, tested and observed **[Beyond IB]**
-  - 1141-1150: 12.10 Checkpoints (answers to yourself first)
-  - 1151-1183: 12.11 Exercises (no solutions printed: send me your working)
-- 1184-1423: Part 13 — The three-equation New Keynesian model: the central bank steers
-  - 1198-1226: 13.1 The central bank as a thermostat **[IB Econ]**
-  - 1227-1245: 13.2 A worked example **[IB Maths]**
-  - 1246-1266: 13.3 Why `φ_π > 0` is the Taylor principle here **[IB Econ]**
-  - 1267-1297: 13.4 Overshooting and the stability triangle **[IB Maths]**
-  - 1298-1315: 13.5 The steady-state inflation gap from a fixed `r*` **[IB Econ]**
-  - 1316-1332: 13.6 Okun's law and the other shocks **[IB Econ]**
-  - 1333-1362: 13.7 Two recurrences, and what the eigenvalues say **[Beyond IB]**
-  - 1363-1380: 13.8 What is proved, tested and observed **[Beyond IB]**
-  - 1381-1391: 13.9 Checkpoints (answers to yourself first)
-  - 1392-1423: 13.10 Exercises (no solutions printed: send me your working)
-- 1424-1613: Part 14 — Shock library and impulse responses: one push, traced to the end
-  - 1434-1451: 14.1 What an impulse response is **[IB Econ]**
-  - 1452-1465: 14.2 Unit shocks and linearity **[IB Maths]**
-  - 1466-1479: 14.3 A worked example by hand **[IB Maths]**
-  - 1480-1500: 14.4 Peak, half-life and cumulative response **[IB Econ + IB Maths]**
-  - 1501-1517: 14.5 The sacrifice ratio **[IB Econ]**
-  - 1518-1543: 14.6 Why SR = 1/κ: a telescoping sum **[IB Maths]**
-  - 1544-1558: 14.7 How the code is organised **[Beyond IB]**
-  - 1559-1573: 14.8 What is proved, tested and observed **[Beyond IB]**
-  - 1574-1583: 14.9 Checkpoints (answers to yourself first)
-  - 1584-1613: 14.10 Exercises (no solutions printed: send me your working)
-- 1614-1768: Part 15 — Schools of thought: what follows if you assume this
-  - 1625-1635: 15.1 Why compare schools at all **[IB Econ]**
-  - 1636-1656: 15.2 The three sets **[IB Econ]**
-  - 1657-1667: 15.3 What all three share, and the honest label on New Classical **[IB Econ]**
-  - 1668-1684: 15.4 A worked example by hand **[IB Maths]**
-  - 1685-1699: 15.5 What is proved about the differences **[IB Maths]**
-  - 1700-1711: 15.6 Reading the comparison fairly **[IB Econ]**
-  - 1712-1723: 15.7 How the code is organised **[Beyond IB]**
-  - 1724-1734: 15.8 What is proved, tested and observed **[Beyond IB]**
-  - 1735-1742: 15.9 Checkpoints (answers to yourself first)
-  - 1743-1768: 15.10 Exercises (no solutions printed: send me your working)
-- 1769-1893: Part 16 — Monte Carlo: many random futures, one honest band
-  - 1780-1787: 16.1 Why simulate randomness at all **[IB Econ]**
-  - 1788-1800: 16.2 The random shock: AR(1) **[IB Maths]**
-  - 1801-1808: 16.3 Seeds: randomness you can repeat **[Beyond IB]**
-  - 1809-1824: 16.4 Exact against estimate **[IB Maths]**
-  - 1825-1832: 16.5 Pointwise bands and whole paths **[IB Econ + IB Maths]**
-  - 1833-1842: 16.6 Statistical checks and false alarms **[Beyond IB]**
-  - 1843-1851: 16.7 How the code is organised **[Beyond IB]**
-  - 1852-1860: 16.8 What is proved, tested and observed **[Beyond IB]**
-  - 1861-1867: 16.9 Checkpoints (answers to yourself first)
-  - 1868-1893: 16.10 Exercises (no solutions printed: send me your working)
-- 1894-2026: Part 17 — Sensitivity: which assumption matters most?
-  - 1905-1912: 17.1 Why sensitivity analysis **[IB Econ]**
-  - 1913-1932: 17.2 The tornado chart **[IB Econ]**
-  - 1933-1944: 17.3 Why κ and φ_π tie: the blind spot of one-at-a-time **[IB Maths]**
-  - 1945-1960: 17.4 The sweep and its corner **[IB Maths]**
-  - 1961-1968: 17.5 Gaps: where the model stops making sense **[IB Econ]**
-  - 1969-1979: 17.6 A surprise: what cumulative output measures **[IB Maths]**
-  - 1980-1989: 17.7 What is proved, tested and observed
-  - 1990-1995: 17.8 Limits
-  - 1996-2002: 17.9 Checkpoints (answer them yourself first)
-  - 2003-2026: 17.10 Exercises (no solutions printed: send me your working)
-- 2027-2123: Part 18 — IB Foundations: market equilibrium and elasticity
-  - 2037-2059: 18.1 Where the curves cross **[IB Econ 2.3]**
-  - 2060-2067: 18.2 Shortage and surplus **[IB Econ 2.3]**
-  - 2068-2075: 18.3 Consumer and producer surplus **[IB Econ 2.3, HL]**
-  - 2076-2089: 18.4 PED and why the IB formula has a direction **[IB Econ 2.5]**
-  - 2090-2098: 18.5 PED and total revenue **[IB Econ 2.5]**
-  - 2099-2105: 18.6 YED and PES **[IB Econ 2.5-2.6]**
-  - 2106-2114: 18.7 How we know the numbers are right
-  - 2115-2123: 18.8 Exercises (no solutions)
-- 2124-2149: Appendix — Symbol table
+  - 34-57: Contents
+- 58-80: Part 0 — What the Economy Lab does now, and where it is going
+- 81-133: Part 1 — Prerequisite ideas
+  - 83-95: 1.1 Growth rates and compounding **[IB Maths]**
+  - 96-106: 1.2 Per-person quantities **[IB Econ]**
+  - 107-122: 1.3 Production functions and diminishing returns **[IB Econ → IB Maths]**
+  - 123-133: 1.4 Recurrences: one step at a time **[IB Maths]**
+- 134-182: Part 2 — Building the Solow model
+  - 136-141: 2.1 The story in words **[IB Econ]**
+  - 142-149: 2.2 The equations, with timing **[IB Maths]**
+  - 150-182: 2.3 Dividing by effective labour: a full derivation **[IB Maths]**
+- 183-233: Part 3 — The steady state
+  - 185-205: 3.1 Deriving k* **[IB Maths]**
+  - 206-212: 3.2 Discrete and continuous time give different answers **[IB Maths]**
+  - 213-222: 3.3 Why there is exactly one steady state **[IB Maths → Beyond IB]**
+  - 223-233: 3.4 A number with a meaning: the capital-output ratio **[IB Econ]**
+- 234-293: Part 4 — How the economy gets there
+  - 236-248: 4.1 The path is monotone, and never overshoots **[Beyond IB, built on IB Maths]**
+  - 249-263: 4.2 How fast: the convergence factor ρ **[IB Maths: derivatives]**
+  - 264-275: 4.3 Per effective worker vs per actual worker **[IB Econ]**
+  - 276-293: 4.4 The growth rate of output per worker **[Beyond IB]**
+- 294-332: Part 5 — The savings-policy experiment
+  - 296-314: 5.1 Exact timing **[IB Maths]**
+  - 315-322: 5.2 Which side of the new steady state? **[IB Maths]**
+  - 323-332: 5.3 "Identical before the change", bit for bit **[Beyond IB]**
+- 333-373: Part 6 — The golden rule
+  - 335-349: 6.1 Deriving s = α **[IB Maths: optimisation]**
+  - 350-355: 6.2 Saving too much **[IB Econ]**
+  - 356-360: 6.3 What the golden rule is not
+  - 361-373: 6.4 How the tests check it independently
+- 374-436: Part 7 — Numerical methods: what can go wrong with exact formulas
+  - 376-380: 7.1 Exact model, inexact arithmetic **[Beyond IB]**
+  - 381-394: 7.2 Catastrophic cancellation in λ **[Beyond IB]**
+  - 395-405: 7.3 Why rounding errors scale with 1/(1−ρ) **[Beyond IB]**
+  - 406-414: 7.4 When a correct test fails for a numerical reason **[Beyond IB]**
+  - 415-436: 7.5 The continuous-time limit **[Beyond IB]**
+- 437-619: Part 8 — The code, piece by piece
+  - 442-451: 8.1 λ, written to avoid cancellation
+  - 452-462: 8.2 One year of the model
+  - 463-478: 8.3 The steady state
+  - 479-503: 8.4 Speed of convergence
+  - 504-540: 8.5 The policy schedule and the path
+  - 541-574: 8.6 Validation at the boundary
+  - 575-604: 8.7 The workspace and the per-run checks
+  - 605-619: 8.8 A reference run is not the baseline (roadmap 1.6)
+- 620-639: Part 9 — Proofs, tests and evidence
+- 640-683: Part 10 — Exercises and learning plan
+  - 644-647: Exercise E1: one step by hand **[IB Maths]**
+  - 648-651: Exercise E2: the ng term **[IB Maths]**
+  - 652-655: Exercise E3: the half-life by hand **[IB Maths: logs]**
+  - 656-659: Exercise E4: when does the sacrifice pay off? **[IB Econ]**
+  - 660-664: Exercise E5: dynamic inefficiency **[IB Econ + IB Maths]**
+  - 665-668: Exercise E6 (stretch): prove the growth result **[Beyond IB]**
+  - 669-673: Exercise E7 (coding): break it on purpose
+  - 674-683: A suggested learning plan
+- 684-933: Part 11 — The Keynesian multiplier
+  - 694-706: 11.1 The story: money going round **[IB Econ]**
+  - 707-733: 11.2 The model, with its timing **[IB Maths]**
+  - 734-766: 11.3 Round by round, with the default numbers **[IB Maths]**
+  - 767-799: 11.4 Leakages and the IB formula **[IB Econ]**
+  - 800-817: 11.5 Tax changes and the balanced budget **[IB Econ → IB Maths]**
+  - 818-833: 11.6 What does the spending cost? **[IB Econ]**
+  - 834-870: 11.7 Deviations versus differences of levels **[Beyond IB]**
+  - 871-889: 11.8 What is proved, tested and observed **[Beyond IB]**
+  - 890-900: 11.9 Checkpoints (answers to yourself first)
+  - 901-933: 11.10 Exercises (no solutions printed: send me your working)
+- 934-1184: Part 12 — AD-AS: short run, long run and expectations
+  - 946-959: 12.1 The diagram you know **[IB Econ]**
+  - 960-981: 12.2 The model in four lines **[IB Maths]**
+  - 982-1014: 12.3 Solving the two equations together **[IB Maths]**
+  - 1015-1029: 12.4 The impact split: how much is output, how much is price **[IB Econ]**
+  - 1030-1056: 12.5 The long run: self-correction and money neutrality **[IB Econ]**
+  - 1057-1082: 12.6 The four shifts, and stagflation **[IB Econ + IB Maths]**
+  - 1083-1093: 12.7 Why expectations matter **[IB Econ]**
+  - 1094-1120: 12.8 One recurrence for each variable **[Beyond IB]**
+  - 1121-1141: 12.9 What is proved, tested and observed **[Beyond IB]**
+  - 1142-1151: 12.10 Checkpoints (answers to yourself first)
+  - 1152-1184: 12.11 Exercises (no solutions printed: send me your working)
+- 1185-1424: Part 13 — The three-equation New Keynesian model: the central bank steers
+  - 1199-1227: 13.1 The central bank as a thermostat **[IB Econ]**
+  - 1228-1246: 13.2 A worked example **[IB Maths]**
+  - 1247-1267: 13.3 Why `φ_π > 0` is the Taylor principle here **[IB Econ]**
+  - 1268-1298: 13.4 Overshooting and the stability triangle **[IB Maths]**
+  - 1299-1316: 13.5 The steady-state inflation gap from a fixed `r*` **[IB Econ]**
+  - 1317-1333: 13.6 Okun's law and the other shocks **[IB Econ]**
+  - 1334-1363: 13.7 Two recurrences, and what the eigenvalues say **[Beyond IB]**
+  - 1364-1381: 13.8 What is proved, tested and observed **[Beyond IB]**
+  - 1382-1392: 13.9 Checkpoints (answers to yourself first)
+  - 1393-1424: 13.10 Exercises (no solutions printed: send me your working)
+- 1425-1614: Part 14 — Shock library and impulse responses: one push, traced to the end
+  - 1435-1452: 14.1 What an impulse response is **[IB Econ]**
+  - 1453-1466: 14.2 Unit shocks and linearity **[IB Maths]**
+  - 1467-1480: 14.3 A worked example by hand **[IB Maths]**
+  - 1481-1501: 14.4 Peak, half-life and cumulative response **[IB Econ + IB Maths]**
+  - 1502-1518: 14.5 The sacrifice ratio **[IB Econ]**
+  - 1519-1544: 14.6 Why SR = 1/κ: a telescoping sum **[IB Maths]**
+  - 1545-1559: 14.7 How the code is organised **[Beyond IB]**
+  - 1560-1574: 14.8 What is proved, tested and observed **[Beyond IB]**
+  - 1575-1584: 14.9 Checkpoints (answers to yourself first)
+  - 1585-1614: 14.10 Exercises (no solutions printed: send me your working)
+- 1615-1769: Part 15 — Schools of thought: what follows if you assume this
+  - 1626-1636: 15.1 Why compare schools at all **[IB Econ]**
+  - 1637-1657: 15.2 The three sets **[IB Econ]**
+  - 1658-1668: 15.3 What all three share, and the honest label on New Classical **[IB Econ]**
+  - 1669-1685: 15.4 A worked example by hand **[IB Maths]**
+  - 1686-1700: 15.5 What is proved about the differences **[IB Maths]**
+  - 1701-1712: 15.6 Reading the comparison fairly **[IB Econ]**
+  - 1713-1724: 15.7 How the code is organised **[Beyond IB]**
+  - 1725-1735: 15.8 What is proved, tested and observed **[Beyond IB]**
+  - 1736-1743: 15.9 Checkpoints (answers to yourself first)
+  - 1744-1769: 15.10 Exercises (no solutions printed: send me your working)
+- 1770-1894: Part 16 — Monte Carlo: many random futures, one honest band
+  - 1781-1788: 16.1 Why simulate randomness at all **[IB Econ]**
+  - 1789-1801: 16.2 The random shock: AR(1) **[IB Maths]**
+  - 1802-1809: 16.3 Seeds: randomness you can repeat **[Beyond IB]**
+  - 1810-1825: 16.4 Exact against estimate **[IB Maths]**
+  - 1826-1833: 16.5 Pointwise bands and whole paths **[IB Econ + IB Maths]**
+  - 1834-1843: 16.6 Statistical checks and false alarms **[Beyond IB]**
+  - 1844-1852: 16.7 How the code is organised **[Beyond IB]**
+  - 1853-1861: 16.8 What is proved, tested and observed **[Beyond IB]**
+  - 1862-1868: 16.9 Checkpoints (answers to yourself first)
+  - 1869-1894: 16.10 Exercises (no solutions printed: send me your working)
+- 1895-2027: Part 17 — Sensitivity: which assumption matters most?
+  - 1906-1913: 17.1 Why sensitivity analysis **[IB Econ]**
+  - 1914-1933: 17.2 The tornado chart **[IB Econ]**
+  - 1934-1945: 17.3 Why κ and φ_π tie: the blind spot of one-at-a-time **[IB Maths]**
+  - 1946-1961: 17.4 The sweep and its corner **[IB Maths]**
+  - 1962-1969: 17.5 Gaps: where the model stops making sense **[IB Econ]**
+  - 1970-1980: 17.6 A surprise: what cumulative output measures **[IB Maths]**
+  - 1981-1990: 17.7 What is proved, tested and observed
+  - 1991-1996: 17.8 Limits
+  - 1997-2003: 17.9 Checkpoints (answer them yourself first)
+  - 2004-2027: 17.10 Exercises (no solutions printed: send me your working)
+- 2028-2124: Part 18 — IB Foundations: market equilibrium and elasticity
+  - 2038-2060: 18.1 Where the curves cross **[IB Econ 2.3]**
+  - 2061-2068: 18.2 Shortage and surplus **[IB Econ 2.3]**
+  - 2069-2076: 18.3 Consumer and producer surplus **[IB Econ 2.3, HL]**
+  - 2077-2090: 18.4 PED and why the IB formula has a direction **[IB Econ 2.5]**
+  - 2091-2099: 18.5 PED and total revenue **[IB Econ 2.5]**
+  - 2100-2106: 18.6 YED and PES **[IB Econ 2.5-2.6]**
+  - 2107-2115: 18.7 How we know the numbers are right
+  - 2116-2124: 18.8 Exercises (no solutions)
+- 2125-2207: Part 20 — IB Foundations: the Lorenz curve and the Gini coefficient
+  - 2134-2141: 20.1 The Lorenz curve **[IB Econ 3.4]**
+  - 2142-2168: 20.2 The Gini coefficient as two areas **[IB Econ 3.4; calculating it is an extension]**
+  - 2169-2174: 20.3 A proportional tax alone changes nothing **[IB Econ 3.4, HL tax rates]**
+  - 2175-2188: 20.4 The transfer does the redistributing **[IB Econ 3.4]**
+  - 2189-2196: 20.5 How we know the numbers are right
+  - 2197-2207: 20.6 Exercises (no solutions)
+- 2208-2233: Appendix — Symbol table
 
 ## `docs/FOUNDATIONS_CODING_GUIDE.md` (892 lines)
 - 14-72: Chapter 0: How to use this guide
@@ -591,19 +605,19 @@ is in `CLAUDE.md`).
 - 876-884: Authorship ledger
 - 885-892: Review log
 
-## `docs/IB_FOUNDATIONS.md` (603 lines)
+## `docs/IB_FOUNDATIONS.md` (608 lines)
 - 11-18: Purpose
 - 19-34: Preservation rule (non-negotiable)
 - 35-70: Syllabus sources and their limits
 - 71-93: Model identities vs claims about the real world
-- 94-540: Catalogue
-  - 100-294: Economics
-  - 295-498: Physics
-  - 499-540: Quant (IB Mathematics: analysis and approaches)
-- 541-555: Prioritised shortlist
-- 556-573: How the two tracks coexist
-- 574-586: Product structure (proposed)
-- 587-603: Sources
+- 94-545: Catalogue
+  - 100-299: Economics
+  - 300-503: Physics
+  - 504-545: Quant (IB Mathematics: analysis and approaches)
+- 546-560: Prioritised shortlist
+- 561-578: How the two tracks coexist
+- 579-591: Product structure (proposed)
+- 592-608: Sources
 
 ## `docs/LEARNING_GUIDE.md` (7100 lines)
 - 30-145: How to use this guide

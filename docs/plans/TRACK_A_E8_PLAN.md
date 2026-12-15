@@ -106,3 +106,10 @@ compare.ts, stored-fields, golden runs): merge main in after each merge (merge-c
 - Yes/no: defaults show G = 0.356 before and 0.2848 after; "all to the top group" shows 0.8;
   the bottom group's net average rate is −46.7 %; every check passes on every preset; a run
   reopens from the experiment log, compares and exports CSV.
+
+## Changes during the build
+- Presets: a fifth, "tax without transfer" (t = 0.3, s = 0), shows that a proportional tax alone
+  leaves the Gini unchanged. The default shares are also a preset, "made-up quintiles".
+- Response: `max_gini` (1 − 1/n), `policy_note` and `rate_note` are separate fields, and the
+  chart draws only one curve when the policy changes nothing.
+- Guide chapter: ECONOMY_LEARNING_GUIDE Part 20.
