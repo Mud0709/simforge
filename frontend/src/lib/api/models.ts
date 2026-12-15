@@ -1,4 +1,6 @@
 import type {
+  FoundationsGraphingResponse,
+  FoundationsUncertaintyResponse,
   AdAsResponse,
   DescriptiveResponse,
   AngleSweepResponse,
@@ -10,6 +12,7 @@ import type {
   InequalityResponse,
   FoundationsGravityResponse,
   FoundationsShmResponse,
+  FoundationsDecayResponse,
   FoundationsKinematicsResponse,
   LineResponse,
   InterventionResponse,
@@ -63,6 +66,7 @@ export interface ResponseOf {
   "physics.foundations.collisions": FoundationsCollisionsResponse;
   "physics.foundations.gravity": FoundationsGravityResponse;
   "physics.foundations.shm": FoundationsShmResponse;
+  "physics.foundations.decay": FoundationsDecayResponse;
   "physics.foundations.kinematics": FoundationsKinematicsResponse;
   "economy.solow": SolowResponse;
   "economy.multiplier": MultiplierResponse;
@@ -90,6 +94,8 @@ export interface ResponseOf {
   "quant.backtest.walk_forward.coverage": SharpeCoverageResponse;
   "quant.backtest.overfit": OverfitResponse;
   "quant.foundations.descriptive": DescriptiveResponse;
+  "physics.foundations.uncertainty": FoundationsUncertaintyResponse;
+  "physics.foundations.graphing": FoundationsGraphingResponse;
 }
 
 export type ModelId = keyof ResponseOf;

@@ -2358,6 +2358,149 @@ identities** for constant acceleration, not claims about real motion (`IB_FOUNDA
   resistance qualitatively) were checked on 2026-12-05 against the author's copy of the Physics
   guide (first assessment 2025).
 
+## `physics.foundations.decay` v1.0.0: IB Foundations P10, radioactive decay as a random process
+
+N₀ identical nuclei, each decaying at random with half-life T½ (IB Physics E.3), stepped in
+Δt = T½/s for H half-lives, R seeded runs; `POST /api/v1/foundations/physics/decay/simulate`,
+page `/foundations/physics/decay`. Code: `backend/src/simforge/foundations/physics/decay/
+{core,schemas,model}.py`, route `api/routes/foundations_physics.py`; plan
+`docs/plans/TRACK_A_P10_PLAN.md`. Tests: `backend/tests/foundations/physics/test_decay_model.py`
+and `backend/tests/api/test_foundations_decay_api.py` (an independent test writer), and the decay
+cases of `test_registry.py`, `test_replay.py` and `test_golden_digests.py`. These are **model
+identities** for independent, memoryless nuclei, not claims about real samples (no background,
+detector, daughters or chains).
+
+### What it computes, and how each number is obtained
+- **Random runs:** each nucleus survives a step with probability p = 2^(−1/s), so
+  N_{k+1} ~ Binomial(N_k, p), drawn with NumPy's binomial sampler from one PCG64 stream per run
+  (`SeedSequence(seed).spawn(R)`, so run 1 does not depend on R).
+- **Formulas:** λ = ln 2/T½, the expected curve N₀·2^(−t/T½), the expected step activity
+  N₀·q_k(1 − p)/Δt and its ratio to λN at the start of the step, (1 − p)/(λΔt) (0.966 at s = 10,
+  0.72 at s = 1). The band is the exact pointwise 2.5 % and 97.5 % quantiles of
+  Binomial(N₀, 2^(−t/T½)) (SciPy `binom.ppf`), so at least 95 % of runs lie inside **at each time
+  separately**.
+- **Estimates from the random data:** run 1's first crossing of N₀/2, linearly interpolated (the
+  SL graph method; resolution Δt; random error of either sign, and joining grid points with straight
+  lines on a curving graph tends to read it a little late, most with few steps per half-life); the same on the mean of runs;
+  and (AHL) weighted least squares of ln(mean N) on t at the times where R·N₀·q ≥ 100 (fixed by the
+  inputs), weights R·N₀·q. Each is labelled an estimate with its error sources.
+- **Display:** at most 201 display times and the first 20 runs; checks and estimates use the full
+  grid.
+
+### Proved (plan, "Proofs the tests rely on")
+- **Thinning:** a binomial thinned by an independent binomial is binomial, so
+  N(t_k) ~ Binomial(N₀, 2^(−k/s)) **exactly**: the step size causes no error at grid times, and the
+  joint law at grid times is that of continuous exponential lifetimes.
+- Mean N₀q, variance N₀q(1 − q) (largest, N₀/4, at one half-life; the relative spread keeps
+  growing as N falls); totals of independent runs are Binomial(R·N₀, q).
+
+### Tested
+- **Exact laws:** N at a grid time over 400 fixed seeds against the exact Binomial law (integer
+  arithmetic, not the code) by a chi-square goodness of fit at p = 10⁻⁶, for s = 1, 10, 50 and at
+  two half-lives with s = 3; a single nucleus survives one half-life in a count inside the exact
+  Binomial(400, ½) interval; totals over 200 runs at each whole half-life inside the exact
+  intervals at 10⁻⁶/6 each (Bonferroni over 6 times).
+- **Band:** equal to the exact quantiles (CDF(lo − 1) < 0.025 ≤ CDF(lo), and at the top) for
+  several N₀ and q, in exact arithmetic.
+- **Fit:** on N₀ = 10⁶, H = 6, λ̂ within 6 standard errors from the delta method with the full
+  covariance of the cumulative path; an exact exponential returns its half-life within 1e-11; the
+  weights checked against an exact `Fraction` solution.
+- **Edges and refusals:** N₀ = 1, R = 1, H = 1, T½ at 10⁻⁶ and 10¹² (finite activities), exactly
+  100,000 draws accepted, over the limit refused with what to change; non-finite, subnormal,
+  booleans and floats where integers are expected refused; each check fails on a corrupted input.
+- **Streams and replay:** the same seed reproduces every run; run 1 unchanged when R changes; the
+  rows match an independent construction of the spawned streams.
+
+### Per-run checks
+`decays_add_up` (exact identity; bookkeeping, true by construction); `survivors_at_half_life` and
+`survivors_at_end` (statistical tests: the total over all runs inside the exact central
+1 − 10⁻⁶ interval of Binomial(R·N₀, q); informational when that interval is the whole range;
+the end check is omitted when H = 1); `spread_at_half_life` (statistical, approximate:
+Σ(Nᵢ − N₀/2)²/(N₀/4) against the χ²_R quantiles at 5e-7 and 1 − 5e-7, run when R ≥ 10 and
+N₀/4 ≥ 10, a heuristic; near that edge the exact lower tail reaches about 8e-7, at R = 10,
+N₀ = 41). A correct model
+fails some statistical check in at most about 3 runs in a million.
+
+### Replay tolerances
+Counts exact; floats (λ, means, estimates) 1e-12 relative for libm's log and exp. NumPy does not
+promise the same binomial stream across versions or platforms, so another NumPy may need the
+golden run re-pinned (as the other seeded models).
+
+### Observed (2026-12-14, cloud container, 4-core Xeon 2.1 GHz)
+The default request computes in about 3 ms; the costliest accepted (10⁶ nuclei, 25 runs × 20
+half-lives × 200 steps) in about 0.1 s.
+
+### Known limitations
+Independent nuclei with one constant decay probability; no background count, detector efficiency
+or count rate, no daughters or decay chains; activity is the mean over a step, not λN at an
+instant; the half-life estimates use only the first halving.
+
+## `physics.foundations.uncertainty` v1.0.0 and `physics.foundations.graphing` v1.0.0: IB Foundations P11, uncertainties and graphing
+
+Propagating the uncertainties of two measurements, and graphs with error bars (IB Physics Tool
+3), `POST /api/v1/foundations/physics/uncertainty/simulate` and `.../graphing/simulate`, pages
+`/foundations/physics/uncertainty` and `/foundations/physics/graphing`. Code:
+`backend/src/simforge/foundations/physics/{uncertainty,graphing}/{core,schemas,model}.py`, routes
+`api/routes/foundations_physics.py`; plan `docs/plans/TRACK_A_P11_PLAN.md`. These are **model
+identities** for idealised measurements, not claims about any real experiment.
+
+### What it computes, and how each number is obtained
+- **IB rule** (formula, plan D4): absolute uncertainties add for a sum or difference, fractional
+  ones for a product or quotient, |n| times the fractional one for a power. A first-order
+  estimate of the worst case.
+- **True worst case** (exact, D5): f at the corners of the box a ± Δa, b ± Δb. Exact because on
+  the allowed inputs (a, b > 0 and fractional uncertainty ≤ 0.5 for ×, ÷ and powers) f is
+  monotonic in each variable.
+- **Quadrature spread** (first-order approximation, D6) with σ = Δ/√3 (uniform) or Δ (normal),
+  labelled beyond the syllabus.
+- **Mean, variance and fourth central moment of f** (Gauss quadrature of the centred integrand,
+  64 × 64 Legendre nodes for uniform errors, 40 × 40 Hermite nodes for normal). Raw-moment
+  formulas were rejected in review: they cancel catastrophically ((1000 ± 0.001) + (1000 ±
+  0.001) gave a variance of 1e-4 instead of 6.7e-7).
+- **Monte Carlo sample** (random, seeded: one PCG64 stream, all a-draws then all b-draws): mean,
+  standard deviation, extremes and a 40-bin histogram.
+- **Graphing** (D10-D11): ordinary least squares with standard errors (an extension); the exact
+  maximum- and minimum-gradient lines through every bar, by enumerating the lines through one end of
+  bar i and one end of bar j (every vertex of the feasible polygon in the (m, c) plane is such a
+  line); Δm = (m_max − m_min)/2, the largest-gap convention, Δc = |c_max − c_min|/2; when no line
+  fits, a labelled by-eye fallback through opposite ends of the first and last bars.
+- **Per-run checks:** inside_worst_case (exact identity, uniform errors only: every sample lies
+  in the corner range, allowance 8 ulp of the larger of |a| + |b| + Δa + Δb and the corner values); ib_rule_exact_for_sums (numerical
+  diagnostic for + and −, informational gap otherwise); sample_mean and sample_variance
+  (statistical tests, |z| ≤ 5 against the quadrature moments; normal approximation, nominal
+  rate about 6e-7 each, higher for skewed results at small M: approximate);
+  least_squares_residuals (Σr = 0 and Σ(x − x̄)r = 0 to 64n ulp); extreme_lines_fit (exact
+  identity, allowance 1e-9 of the size of the numbers compared); least_squares_between
+  (numerical diagnostic when the least-squares line fits every bar).
+
+### Proved, tested, observed
+- **Proved:** the rule is exact for sums; for a product the worst case is the rule plus ΔaΔb; for
+  a quotient the rule × b/(b − Δb); the extreme gradients of the feasible polygon are at vertices
+  of the form above, and with two distinct x values the polygon is bounded.
+- **Tested** (`tests/foundations/physics/test_uncertainty_model.py`, 156 tests;
+  `test_graphing_model.py`, 82; API `tests/api/test_foundations_uncertainty_api.py`, 22, and
+  `test_foundations_graphing_api.py`, 10; written apart from the build): the rule by hand for
+  every operation and preset; the worst case against a 201 × 201 grid and the closed forms; the
+  quadrature moments against closed forms and SciPy `quad`/`dblquad`; the catalogue example
+  ((x ± 1) + (y ± 1): σ ≈ 1.41 normal, 0.82 uniform); the 10⁶-sample worst case for
+  (10 ± 0.1)(5 ± 0.2) lies in (2.48, 2.52]; least squares against `numpy.polyfit`; the extreme
+  lines against SciPy `linprog` on 20 random feasible data sets; infeasible sets and the
+  fallback; refusals (booleans, subnormals inside graph points, limits); extreme allowed corners
+  pass every check; checks fail on corrupted inputs. Regressions from the whole-step review:
+  data far from x = 0 (years; x near 9e11) no longer gives false check results (x is centred),
+  and a vanishing x spread or power is refused instead of a 500.
+- **Observed** (2026-12-15, this cloud CPU): 10⁶ samples take about 0.03 s; 50 points about
+  0.01 s. The default page gives IB 2.5, worst case 2.52 and sample sd 1.19018 (exact 1.19026).
+
+### Limitations
+- y error bars only; two quantities and one operation; no linearising transforms in the app;
+  rounding to 1-2 significant figures is a labelled common convention, not an IB rule.
+- The error shape needed for the sample is an assumption the IB does not make; normal errors are
+  refused for ÷, negative or fractional powers (no mean exists) and above 20 % for × and powers
+  (the variance test is unreliable there: P(z > 5) ≈ 1e-3 simulated for x⁴ at σ = 0.5a, M = 1000,
+  in the plan review; at the minimum M = 10⁴ and the 20 % cap the whole-step review saw |z| at
+  most 4.2 over 3,000 seeds).
+
 ## `economy.solow` v1.0.0: Solow growth model in discrete time
 
 Engine: `backend/src/simforge/economy/solow/simulation.py` (pure). Orchestration and per-run

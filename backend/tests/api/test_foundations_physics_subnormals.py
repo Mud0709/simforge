@@ -77,3 +77,52 @@ def test_the_smallest_allowed_angle_runs_with_every_check_passing(
     r = _post(client, "kinematics", {"setup": setup})
     assert r.status_code == 200, r.text
     assert all(c["passed"] is not False for c in r.json()["checks"]), r.json()["checks"]
+
+
+# Graphing has no "setup": a subnormal inside one of the points must be refused naming the field.
+@pytest.mark.parametrize("field", ["x", "y", "delta_y"])
+@pytest.mark.parametrize("tiny", [TINY, -TINY, 1e-310])
+def test_a_subnormal_inside_a_graph_point_is_refused(
+    client: TestClient, field: str, tiny: float
+) -> None:
+    if field == "delta_y" and tiny < 0:
+        pytest.skip("a negative delta_y is refused for another reason")
+    points = [
+        {"x": 1.0, "y": 1.0, "delta_y": 0.1},
+        {"x": 2.0, "y": 2.0, "delta_y": 0.1},
+        {"x": 3.0, "y": 3.0, "delta_y": 0.1, field: tiny},
+    ]
+    r = _post(client, "graphing", {"points": points})
+    assert r.status_code == 422, r.text
+    assert f"{field} = " in r.text
+    assert "too close to 0" in r.text
+
+
+# P11 uncertainty: the request model is flat (no "setup"), so it has its own cases.
+@pytest.mark.parametrize(
+    ("body", "field"),
+    [
+        ({"operation": "add", "a": 1e-310}, "a"),
+        ({"operation": "add", "a": TINY}, "a"),
+        ({"operation": "add", "b": -1e-310}, "b"),
+        ({"operation": "add", "b": -TINY}, "b"),
+    ],
+)
+def test_a_subnormal_uncertainty_input_is_refused_naming_its_field(
+    client: TestClient, body: dict[str, Any], field: str
+) -> None:
+    r = client.post(
+        f"{ROOT}/uncertainty/simulate",
+        json={**body, "delta_a": 0.1, "delta_b": 0.1, "save_experiment": False},
+    )
+    assert r.status_code == 422, r.text
+    assert f"{field} = " in r.text
+    assert "too close to 0" in r.text
+
+
+def test_zero_and_small_normal_uncertainty_inputs_still_run(client: TestClient) -> None:
+    # 0 and a small normal value are allowed for a sum (delta_a = 1e-30 is the smallest Delta)
+    body = {"operation": "add", "a": 0.0, "delta_a": 1e-30, "b": 1e-300, "delta_b": 1e-30}
+    r = client.post(f"{ROOT}/uncertainty/simulate", json={**body, "save_experiment": False})
+    assert r.status_code == 200, r.text
+    assert all(c["passed"] is not False for c in r.json()["checks"]), r.json()["checks"]

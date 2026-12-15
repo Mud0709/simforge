@@ -652,6 +652,13 @@ const CASES: [string, string, Record<string, unknown>][] = [
     },
   ],
   [
+    // IB Foundations P10: values no other test uses; the estimates can be null, which must
+    // match too.
+    "physics.foundations.decay (few nuclei, coarse steps)",
+    "/foundations/physics/decay/simulate",
+    { n0: 37, half_life: 2.9, half_lives: 4, steps_per_half_life: 3, runs: 11, seed: 917 },
+  ],
+  [
     // Track A, E8: the inequality lab. Unsorted shares with a zero group and a partial transfer,
     // values no other test uses; the stored inputs keep the order sent (sorting happens inside
     // the model), the stored summary is the nine summary fields.
@@ -729,6 +736,33 @@ const CASES: [string, string, Record<string, unknown>][] = [
         mass: 0.6,
         drag_coefficient: 0.08,
       },
+    },
+  ],
+  [
+    // IB Foundations P11 propagation: a power no preset uses (uniform, 12,000 draws).
+    "physics.foundations.uncertainty (a fractional power)",
+    "/foundations/physics/uncertainty/simulate",
+    {
+      operation: "power",
+      a: 3.7,
+      delta_a: 0.6,
+      exponent: -1.5,
+      error_shape: "uniform",
+      samples: 12000,
+      seed: 4242,
+    },
+  ],
+  [
+    // IB Foundations P11 graphing: no line fits, so the summary's gradients are the fallback.
+    "physics.foundations.graphing (no line fits)",
+    "/foundations/physics/graphing/simulate",
+    {
+      points: [
+        { x: 2, y: 3, delta_y: 0.05 },
+        { x: 4, y: 7.9, delta_y: 0.05 },
+        { x: 1, y: 1.2, delta_y: 0.05 },
+        { x: 3, y: 4.0, delta_y: 0.05 },
+      ],
     },
   ],
 ];

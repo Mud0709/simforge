@@ -88,7 +88,8 @@ Don't read straight through in one sitting. Each stage depends on the one before
   gentler way into Parts 24 and 25. Part F2, gravitational fields and circular orbits, needs
   Part 1 and circular motion; it is a gentler way into Part 26. Part F3, simple harmonic
   motion, needs Part 1; it is a gentler way into the oscillator parts. Part F4, kinematics and
-  motion graphs, needs nothing; it is the gentlest start of all, before Part 1.
+  motion graphs, needs nothing; it is the gentlest start of all, before Part 1. Part F6,
+  uncertainties and graphs with error bars, needs nothing either, and serves every practical.
 
 If something feels hard, that's a signal to go back one stage, not to push forward.
 
@@ -125,6 +126,7 @@ If something feels hard, that's a signal to go back one stage, not to push forwa
 - [Part F2 — IB Foundations: gravitational fields and circular orbits](#part-f2--ib-foundations-gravitational-fields-and-circular-orbits)
 - [Part F3 — IB Foundations: simple harmonic motion](#part-f3--ib-foundations-simple-harmonic-motion)
 - [Part F4 — IB Foundations: kinematics and motion graphs](#part-f4--ib-foundations-kinematics-and-motion-graphs)
+- [Part F6 — IB Foundations: uncertainties and graphs with error bars](#part-f6--ib-foundations-uncertainties-and-graphs-with-error-bars)
 - [Appendix — Symbol table](#appendix--symbol-table)
 
 ### ⚠️ Four name clashes to know before reading code
@@ -2060,7 +2062,7 @@ what's allowed.
 
 ### [2] Sending it: `frontend/src/lib/api/client.ts:87-117`
 
-<!-- src: frontend/src/lib/api/client.ts:240-255 -->
+<!-- src: frontend/src/lib/api/client.ts:261-276 -->
 ```ts
 async function request<T>(path: string, init?: RequestInit): Promise<T> {
   let res: Response;
@@ -3080,7 +3082,7 @@ That is exactly what `POST /experiments/{id}/outputs` does. The log never stored
 (ARCHITECTURE decision 5: a projectile run has thousands of numbers, its inputs a dozen), so
 the curves of a stored run exist only after computing it again:
 
-<!-- src: backend/src/simforge/api/outputs.py:203-215 -->
+<!-- src: backend/src/simforge/api/outputs.py:212-224 -->
 ```python
 async def recompute_outputs(
     record: ExperimentRecord, body: RecomputeRequest, repo: ExperimentRepository
@@ -3218,7 +3220,7 @@ For each summary value, with reference value `a` and new value `b`, the table sh
 - the **change** `b − a`, in the value's own units;
 - the **relative change** `(b − a) / |a|`, as a percentage.
 
-<!-- src: frontend/src/lib/reference/compare.ts:1019-1037 -->
+<!-- src: frontend/src/lib/reference/compare.ts:1074-1092 -->
 ```ts
 export function summaryDiff(reference: ModelResponse, current: ModelResponse): SummaryRow[] {
   const [a, b] = [summaryFields(reference), summaryFields(current)];
@@ -6819,6 +6821,203 @@ path is no longer symmetric. The guide asks only for this qualitative picture.
 - **EF4.5** Predict, then test: which angle gives the longest range from a 20 m cliff, 45° or
   less? Why?
 - **EF4.6** Describe, without numbers, how air resistance changes a projectile's path.
+
+## Part F5 — IB Foundations: radioactive decay as a random process
+
+*IB Physics E.3 (SL: random decay, half-life read from graphs; AHL: decay constant λ,
+N = N₀e^(−λt), A = λN, T½ = ln 2/λ). The page is `/foundations/physics/decay`, in the separate IB
+Foundations area. The plan is `docs/plans/TRACK_A_P10_PLAN.md`; the evidence is in
+`SCIENTIFIC_VALIDATION.md`.*
+
+### F5.1 Each nucleus is a coin **[IB core]**
+
+Intuition first. A nucleus has no memory and no clock: in any short time it has the same chance to
+decay, however long it has already waited. Nobody can say which nucleus goes next, only how likely
+it is. So the simulation flips a weighted coin for every surviving nucleus in every step of Δt:
+with s steps per half-life, each survives a step with probability p = 2^(−1/s), and after s steps
+the chance of surviving is exactly ½. That is what a half-life means.
+
+Counting the survivors of many coin flips is a binomial draw, so the code draws the number left
+directly, one step at a time, with its own random stream for each run:
+
+<!-- src: backend/src/simforge/foundations/physics/decay/core.py:34-40 -->
+```python
+    for r, child in enumerate(np.random.SeedSequence(seed).spawn(runs)):
+        rng = np.random.Generator(np.random.PCG64(child))
+        n = n0
+        row = out[r]
+        for k in range(n_steps):
+            n = int(rng.binomial(n, p)) if n > 0 else 0
+            row[k + 1] = n
+```
+
+**Checkpoint:** why does the chance of surviving two half-lives come out as ¼, whatever s is?
+
+### F5.2 Random runs, one smooth curve **[IB core]**
+
+Run the defaults (1000 nuclei, 20 runs). Each grey run is a little ragged, yet they crowd around the
+blue curve N₀·2^(−t/T½). With "few nuclei" (50) the runs wander far from it; with "many nuclei"
+(100,000) each run is almost the curve. The **relative** spread is √((1 − q)/(N₀q)) for the
+fraction q still expected: large samples look smooth, and every sample looks noisy once only a few
+nuclei are left.
+
+The shaded band holds at least 95 % of runs **at each time separately**. A whole run often leaves
+it somewhere, because it gets many chances to.
+
+A useful fact the tests rely on: stepping does not add error. Surviving one step then another is the
+same as surviving both, so the number left at any grid time has exactly the same chances as for
+real, continuously decaying nuclei. The step size only changes how finely the curve is drawn
+(compare the "one step per half-life" preset).
+
+### F5.3 Reading the half-life off a noisy graph **[IB core, AHL]**
+
+The table reads the half-life three ways. The SL way finds when run 1 first falls to N₀/2. One run
+is noisy, so this is only an estimate, usually close but rarely exact. Averaging all the runs first
+is steadier. The AHL way plots ln N against t: N = N₀e^(−λt) becomes the straight line
+ln N = ln N₀ − λt, so the gradient is −λ and T½ = ln 2/λ. The page fits that line only where at
+least 100 nuclei are expected in total, because the log of a tiny random count is unreliable.
+By hand you would also average several halvings (N₀ → N₀/2 → N₀/4 …); the page uses only the
+first one.
+
+### F5.4 Activity **[AHL]**
+
+Activity is decays per unit time. A counter would record a count rate, which is smaller (it
+misses some decays and adds background), so the page never calls this a count rate. The page
+counts the decays in each step and divides by Δt: the **mean activity over the step**. For large
+s this approaches A = λN; with one step per half-life it is only 0.72 of λN at the start of the
+step, because N falls during the step.
+
+### F5.5 How we know the numbers are right
+
+The tests compare the runs with the exact binomial law, computed in whole-number arithmetic, over
+hundreds of fixed seeds, and check the half-life fit against a bound worked out from the same law.
+Each run also checks itself: the decays add up (bookkeeping), the total left over all runs lies in
+its exact range at one half-life and at the end, and the spread between runs matches the binomial
+variance. Those last three are **statistical tests**: a correct program fails one about once in a
+million runs, and the page labels them so. None of this shows that real nuclei obey the model;
+that is its assumption.
+
+### F5.6 Exercises (no solutions)
+
+1. **Predict**, then check: with 50 nuclei and 20 runs, roughly how far from 25 do most runs land
+   after one half-life? Use the binomial standard deviation.
+2. **Explain** why the half-life read off a single run differs from the input, and why it differs
+   less with 100,000 nuclei.
+3. **Determine** λ from the gradient of ln N against t using the page's CSV export, and compare it
+   with ln 2/T½.
+4. **Explain** why the activity of one run looks noisier at late times than at early ones, though
+   it is smaller.
+5. **Discuss** what this model cannot show about radioactive decay, and what experiment would.
+
+## Part F6 — IB Foundations: uncertainties and graphs with error bars
+
+*IB Physics Tool 3 (SL and HL alike: processing uncertainties; graphing with error bars,
+maximum and minimum gradient lines, the uncertainty of a gradient and an intercept). Two pages,
+`/foundations/physics/uncertainty` and `/foundations/physics/graphing`, in the separate IB
+Foundations area. A precursor to the Quant Lab's regression (Phase 5), which goes further.*
+
+### F6.1 A measurement is a range **[IB core]**
+
+Intuition first. Writing a length as (12.0 ± 0.1) cm says the true length is somewhere between
+11.9 and 12.1 cm. Δa = 0.1 cm is the **absolute** uncertainty; Δa/a = 0.0083 is the
+**fractional (relative)** uncertainty, 0.83 % as a percentage. Combine two measurements and the
+answer is a range too. The question is how wide.
+
+### F6.2 The IB rules **[IB core]**
+
+- **Adding or subtracting:** absolute uncertainties add. (10.5 ± 0.1) − (10.0 ± 0.1) = 0.5 ± 0.2.
+  The uncertainties still **add** when the values are subtracted: the "nearly equal difference"
+  preset turns two 1 % measurements into a 40 % result.
+- **Multiplying or dividing:** fractional uncertainties add. (10 ± 0.1) × (5 ± 0.2): 1 % + 4 % =
+  5 %, so 50 ± 2.5.
+- **A power:** multiply the fractional uncertainty by |n|. T = (1.52 ± 0.05) s has 3.3 %, so T²
+  has 6.6 %.
+
+The code is the rule, almost word for word:
+
+<!-- src: backend/src/simforge/foundations/physics/uncertainty/core.py:59-70 -->
+```python
+    if op in ("add", "subtract"):
+        absolute = da + db
+        fractional = absolute / abs(value) if value != 0 else None
+    elif op == "power":
+        assert fa is not None  # a > 0 (schema)
+        fractional = abs(n) * fa
+        absolute = fractional * abs(value)
+    else:
+        assert fa is not None  # a > 0 (schema)
+        assert fb is not None  # b > 0 (schema)
+        fractional = fa + fb
+        absolute = fractional * abs(value)
+```
+
+**Checkpoint:** why does a difference of two nearly equal numbers have a large percentage
+uncertainty, even when each measurement is precise?
+
+### F6.3 What the rule leaves out **[Beyond IB]**
+
+Try the corners of the ranges. The largest product is 10.1 × 5.2 = 52.52, which is 2.52 above 50,
+not 2.5. Multiply it out: (a + Δa)(b + Δb) = ab + aΔb + bΔa + ΔaΔb. The IB rule keeps the two
+middle terms and drops ΔaΔb, which is tiny when the uncertainties are small. So the rule is a
+**first-order estimate** of the worst case: exact for sums and differences, slightly under it for
+products, quotients and powers. The page shows the true worst case beside the rule and the gap.
+
+### F6.4 Worst case or typical? **[Beyond IB]**
+
+The IB range answers "how far could the result be off?". A different question is "how far is it
+off typically?". The page draws 100,000 random pairs (a, b) from the ranges and plots where the
+results land. For the product above the results pile up in the middle, and their standard
+deviation is about 1.19, under half the IB range of 2.5. Two independent errors rarely both sit at
+their worst. The "quadrature" formula σ_f ≈ √((∂f/∂a σ_a)² + (∂f/∂b σ_b)²) predicts that spread to
+first order. Both need an assumption the IB never makes: the **shape** of the errors (uniform in
+the range, or normal with σ = Δ). That is why they are labelled beyond the syllabus.
+
+### F6.5 Error bars and the maximum and minimum gradient lines **[IB core]**
+
+On a graph each point gets a bar y ± Δy. A straight line "fits" when it passes through every bar.
+Many lines do; the **maximum-gradient** and **minimum-gradient** lines set the range, and a
+common convention takes half the difference: Δm = (m_max − m_min)/2. Each intercept is read off
+the same two lines. With the default data (x = 1 to 5, Δy = 0.3) the maximum-gradient line joins
+the bottom of the first bar and the top of the fourth (m = 2.1), the minimum-gradient line the top
+of the second and the bottom of the fifth (m = 1.867), so Δm = 0.12; with the best-fit
+(least-squares) gradient the page writes m = 1.99 ± 0.12.
+
+By eye you slide a ruler until it just touches the bars. The page finds those lines exactly: the
+extreme lines always pass through the end of one bar and the end of another, so it tries every
+such pair and keeps the largest and smallest gradients that pass through all the bars. A drawn line can
+give a somewhat different range, and the guide does not fix one method: some teachers use the
+largest gap from the best-fit gradient instead, which the page also shows.
+
+If **no** line passes through every bar, the page says so: a point may be wrong, the
+uncertainties too small, or the relationship not a straight line. It then draws the usual by-eye
+fallback through opposite ends of the first and last bars, labelled as such.
+
+**Linearising.** IB graphs are often made straight first: T = 2π√(L/g) gives T² = (4π²/g)L, a
+line through the origin. The "pendulum, linearised" preset plots T² against L, with each bar
+Δ(T²) = 2(ΔT/T)·T² from the power rule in F6.2, so the two pages meet.
+
+### F6.6 How we know it is right
+
+- **Proofs:** the rule is exact for sums; for a product the worst case is the rule plus ΔaΔb;
+  for a quotient it is the rule × b/(b − Δb). The tests check these against a 201 × 201 grid of
+  the box.
+- **Independent references:** the extreme lines are checked against a linear-programming
+  solver (SciPy's `linprog`) on random data sets, and least squares against `numpy.polyfit`.
+- **Statistical tests:** the sample mean and variance are compared with the exact ones (computed
+  by quadrature); they can fail by chance about once in a million runs, labelled as such.
+
+### Exercises (no solutions)
+
+- **EF6.1** A cube has side (4.0 ± 0.1) cm. Find its volume with its absolute and percentage
+  uncertainty. Check with the page (which operation?).
+- **EF6.2** Explain why (10.5 ± 0.1) − (10.0 ± 0.1) has an uncertainty of 0.2, not 0.
+- **EF6.3** For (10 ± 0.1) × (5 ± 0.2), show that the true worst case is 2.52 and say which term
+  the IB rule drops.
+- **EF6.4** Predict, then test: does the typical spread grow or shrink compared with the IB range
+  when you combine more measurements? Why?
+- **EF6.5** Use the pendulum preset's gradient to find g with its uncertainty.
+- **EF6.6** Make up five points where no straight line fits. What does that tell you about the
+  experiment?
 
 ## Appendix — Symbol table
 

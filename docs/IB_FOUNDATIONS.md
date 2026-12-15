@@ -466,6 +466,11 @@ x = x₀ sin(ωt + φ) rather than the cosine form below.
   integrator studies). Phase 4 remains unchanged.
 
 #### P10. Radioactive decay as a random process (cost S-M)
+**Status: built (2026-12-14)** as `physics.foundations.decay`, page `/foundations/physics/decay`
+(plan `docs/plans/TRACK_A_P10_PLAN.md`; validation in `SCIENTIFIC_VALIDATION.md`; brief
+`docs/briefs/A-P10.md`). **Not covered, so E.3 is not claimed complete:** background count,
+detectors and count rate, decay chains, α/β/γ properties and nuclear stability; the model
+shows that decay is random but cannot show that it is spontaneous.
 - **Syllabus:** Physics E.3 Radioactive decay (all students plus additional HL content;
   detailed lines: verify).
 - **Objective:** see a smooth exponential emerge from random individual decays, and the
@@ -479,6 +484,13 @@ x = x₀ sin(ωt + φ) rather than the cosine form below.
   thinking.
 
 #### P11. Measurement uncertainty and graphing (cost M; high IA value)
+**Status: built (2026-12-15)** as `physics.foundations.uncertainty` and
+`physics.foundations.graphing`, pages `/foundations/physics/uncertainty` and
+`/foundations/physics/graphing` (plan `docs/plans/TRACK_A_P11_PLAN.md`; validation in
+`SCIENTIFIC_VALIDATION.md`; brief `docs/briefs/A-P11.md`). **Not covered, so Tool 3 is not
+claimed complete:** x uncertainty bars, linearising transforms in the app (a linearised preset
+shows the idea), chained operations of more than two quantities, and significant-figure rules
+beyond a labelled common convention.
 - **Syllabus:** "Skills in the study of physics" (guide pp. 27-32). Tool 3: Mathematics,
   "Processing uncertainties" (absolute, fractional and percentage uncertainties; propagation
   through addition, subtraction, multiplication, division and powers) and "Graphing"
@@ -488,9 +500,9 @@ x = x₀ sin(ωt + φ) rather than the cosine form below.
 - **Objective:** see how uncertainties propagate and how a best-fit line with maximum and
   minimum gradients works.
 - **Equations:** the IB rules (absolute uncertainties add for sums; fractional ones add for
-  products; powers multiply the fractional uncertainty). These rules give a **worst-case
-  bound**: exact for sums and differences, and correct to first order for products (the
-  neglected term is `Δx·Δy`). A Monte Carlo propagation answers a *different* question, the
+  products; powers multiply the fractional uncertainty). These rules give a **first-order
+  estimate of the worst case**: exact for sums and differences, slightly under it for products
+  and quotients (the neglected term is `Δx·Δy`), so not a bound there. A Monte Carlo propagation answers a *different* question, the
   typical spread, which for independent errors is close to the root-sum-square (quadrature),
   not the IB sum. Example: `x ± 1` plus `y ± 1` has IB bound ± 2, while the Monte Carlo
   standard deviation is about 1.41 for Gaussian errors and 0.82 for uniform ones. The app
@@ -504,9 +516,9 @@ x = x₀ sin(ωt + φ) rather than the cosine form below.
   done "by eye", while least squares is an extension.
 - **Track B link:** a **precursor** to Phase 5 regression and uncertainty in the Quant Lab.
   Phase 5 remains unchanged.
-- **Academic integrity:** this tool explains methods. Although the guide allows
-  investigations involving simulations and modelling, it must not process data for an assessed
-  internal assessment unless the teacher approves, and the IA remains the student's own work.
+- **Academic integrity:** this tool explains methods. If a student uses it for assessed work,
+  they check that their teacher allows it, cite it, and make sure they can explain every step
+  themselves; the IA remains the student's own work.
 
 ### Quant (IB Mathematics: analysis and approaches)
 The Quant Research Lab's Foundations modules follow IB Maths AA, statistics and probability
@@ -545,8 +557,9 @@ are marked "verify" until checked against the author's copy of the guide. Module
 - **Objective:** watch sampled frequencies converge to the binomial probabilities and the
   normal curve, with statistical tests labelled as such.
 - **Why later:** needs a seeded Monte Carlo engine with statistical checks, which Physics
-  **P10** (radioactive decay as a random process) also needs; build one after P10 and reuse
-  its engine.
+  **P10** (radioactive decay as a random process) also needs. P10 (built 2026-12-14) keeps
+  its seeded binomial stepping inside its own module: a shared engine is extracted only when
+  Q3 becomes the second model that needs it (the shared-abstraction rule).
 
 ---
 
@@ -563,7 +576,7 @@ and reuse of existing code.
 | 4 | **P1 + P2** Kinematics graphs and slope forces | A.1-A.2; P1 reuses the projectile engine | S-M | projectile engine |
 | 5 | **P11** Uncertainty and graphing | Useful across the whole course and the IA; precursor to Quant | M | none yet |
 
-Next wave: E4, P4, P5, P10, E5, P6. Later: E6, E7, E8, P7, P8, P9, E9.
+Next wave: E4, P4, E5, P6 (P5, P10 and P11 built). Later: E6, E7, E8, P7, P8, P9, E9.
 
 ## How the two tracks coexist
 - **Track B is the primary sequence.** It proceeds in its own order (the remaining steps of
