@@ -8,7 +8,6 @@ export default function CorrelationPage() {
   return (
     <>
       <header className="page-header">
-        <p className="eyebrow">Quant Research Lab</p>
         <h1>Correlation</h1>
         <p>
           Measure how strongly pairs of numeric columns move together, with p-values and confidence

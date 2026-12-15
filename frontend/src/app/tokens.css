@@ -1,23 +1,22 @@
 /*
- * SimForge design tokens (Phase 7.1, direction A: "lab notebook"). The only file with colour
+ * SimForge design tokens (Phase 7.1, "reactive textbook": white paper, black ink, one blue for
+ * anything the reader can change). The only file with colour
  * literals: every component reads these through var(--…) (CSS and SVG) or
  * resolveColor/resolveTokens in src/lib/theme/tokens.ts (Plotly). Rules: docs/DESIGN.md.
  * Contrast is checked by src/lib/theme/tokens.test.ts (WCAG AA: 4.5:1 text, 3:1 graphics).
  */
 :root {
   /* Surfaces and ink */
-  --bg: #fafaf8;
-  --surface: #ffffff;
-  --fg: #15171c;
-  --muted: #4b5262;
-  --border: #d9dce2;
-  --grid: #e6e8ec;
-  /* One accent per view: actions and the current selection only */
-  --accent: #0f766e;
+  --bg: #ffffff;
+  --surface: #f6f6f4;
+  --fg: #1d1d1b;
+  --muted: #5b5b57;
+  --border: #dcdcd6;
+  --grid: #e8e8e3;
+  /* The one accent: inputs, links, actions and the current selection; nothing decorative */
+  --accent: #0b57b0;
   --accent-fg: #ffffff;
-  --accent-physics: #1d4ed8;
-  --accent-economy: #0f766e;
-  --accent-quant: #7c3aed;
+  --accent-bg: #e9f1fb;
   /* Status */
   --danger: #b42318;
   --danger-bg: #fef3f2;
@@ -36,26 +35,24 @@
   --series-faded: #848c9a;
   --on-series: #ffffff;
   /* Shape and type */
-  --radius: 4px;
-  --radius-control: 4px;
-  --font-sans: var(--font-plex), system-ui, -apple-system, "Segoe UI", sans-serif;
+  --radius: 2px;
+  --radius-control: 2px;
+  --font-text: var(--font-serif), Georgia, "Times New Roman", serif;
   --mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
   color-scheme: light;
 }
 
 @media (prefers-color-scheme: dark) {
   :root {
-    --bg: #121417;
-    --surface: #181b20;
-    --fg: #e8eaee;
-    --muted: #a3abb8;
-    --border: #2c313a;
-    --grid: #2c313a;
-    --accent: #2dd4bf;
-    --accent-fg: #0b1214;
-    --accent-physics: #7aa7ff;
-    --accent-economy: #2dd4bf;
-    --accent-quant: #c4a5ff;
+    --bg: #161615;
+    --surface: #1e1e1c;
+    --fg: #e7e6e1;
+    --muted: #a9a8a1;
+    --border: #3a3a36;
+    --grid: #2c2c29;
+    --accent: #8ab4f8;
+    --accent-fg: #10151d;
+    --accent-bg: #1b2a40;
     --danger: #ff8a80;
     --danger-bg: #2a1614;
     --ok: #4ade80;

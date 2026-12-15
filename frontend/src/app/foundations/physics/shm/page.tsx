@@ -9,8 +9,8 @@ export default function FoundationsShmPage() {
   return (
     <>
       <header className="page-header">
-        <p className="eyebrow">
-          <Link href="/foundations/physics">IB Foundations · Physics</Link>
+        <p className="crumb">
+          <Link href="/foundations/physics">IB Foundations physics</Link>
         </p>
         <h1>Simple harmonic motion</h1>
         <p>

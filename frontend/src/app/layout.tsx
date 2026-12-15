@@ -6,13 +6,16 @@ import type { ReactNode } from "react";
 import { SiteNav } from "@/components/SiteNav";
 import "./globals.css";
 
-// IBM Plex Sans (SIL Open Font License, ./fonts/IBMPlexSans-OFL.txt), served from this app's own
-// origin: neither the build nor the page contacts a font service. Its digits are tabular.
-const plex = localFont({
-  src: "./fonts/IBMPlexSans-Variable.woff2",
-  weight: "100 700",
+// Source Serif 4 by Adobe (SIL Open Font License, ./fonts/SourceSerif4-OFL.md), served from this
+// app's own origin: neither the build nor the page contacts a font service. Variable weight and
+// optical size; subset to Latin, Greek, combining marks, punctuation, arrows and maths operators.
+const serif = localFont({
+  src: [
+    { path: "./fonts/SourceSerif4-Roman.woff2", weight: "200 900", style: "normal" },
+    { path: "./fonts/SourceSerif4-Italic.woff2", weight: "200 900", style: "italic" },
+  ],
   display: "swap",
-  variable: "--font-plex",
+  variable: "--font-serif",
 });
 
 export const metadata: Metadata = {
@@ -22,7 +25,7 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
-    <html lang="en" className={plex.variable}>
+    <html lang="en" className={serif.variable}>
       <body>
         <a className="skip-link" href="#main">
           Skip to content

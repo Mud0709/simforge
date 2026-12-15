@@ -9,7 +9,6 @@ export default function OscillatorIntegratorsPage() {
   return (
     <>
       <header className="page-header">
-        <p className="eyebrow">Physics Lab · Numerical methods</p>
         <h1>Do symplectic integrators keep the energy?</h1>
         <p>
           Forward Euler, RK4, symplectic Euler and velocity Verlet, written from scratch, integrate

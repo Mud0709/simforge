@@ -8,7 +8,6 @@ export default function ForecastPage() {
   return (
     <>
       <header className="page-header">
-        <p className="eyebrow">Quant Research Lab</p>
         <h1>Forecasting</h1>
         <p>
           Forecast one column a few steps ahead with four simple baselines (the mean, the last

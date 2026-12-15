@@ -17,9 +17,11 @@ Known red: none. The Next.js security notice still stops the first `next build` 
 
 ## Open decisions
 - **Phase 7 (2026-12-15):** rollout B (design system first, then pages); navigation "five menus
-  by lab"; direction A (IBM Plex Sans, teal accent). Recommended and taken: plain CSS tokens, no
+  by lab"; direction D9 (reactive textbook for labs: Source Serif 4, white, one blue for inputs;
+  lab notebook for IB pages), which replaced direction A. Recommended and taken: plain CSS tokens, no
   headless UI library, `next/font/local` with the OFL font committed, KaTeX deferred to A-UI.1.
-- **Visual direction rework:** asked for after 7.1; research first, then new directions.
+- **Next:** re-plan 7.2 (textbook lab page on the oscillator) and A-UI.1 (notebook IB page)
+  around D9; screenshots before any rollout.
 - **Open IB PRs:** 66-70 (bug fixes, A3, P10, P11, E8) touch shared files; merge one at a time,
   `main` merged into the rest after each.
 - **Older notes:** Foundations models before P11 accept `true` as 1.0; a NumPy upgrade changes
@@ -31,7 +33,8 @@ Known red: none. The Next.js security notice still stops the first `next build` 
 
 ## Last task: Phase 7.1 (project thread, 2026-12-15)
 - **Committed and pushed on `feature/phase7-design-system`, draft PR open, not merged:** phase
-  plan (1 review) and ROADMAP step table; `src/app/tokens.css` and the Plex font; 119 hex and
+  plan (1 review) and ROADMAP step table; `src/app/tokens.css` and the Source Serif 4 font (D9 restyle: serif type, no all-caps labels or
+  lab eyebrows, 2px corners, no monospace for data); 119 hex and
   6 rgba literals in 34 components replaced by tokens; `src/lib/theme/tokens.ts` and the
   `PlotlyChart` resolver with scheme redraw; `SiteNav` and `src/lib/nav/menus.ts`; six e2e specs
   open the menu through `navLink`; `docs/DESIGN.md`; ARCHITECTURE decision 37; screenshot spec

@@ -8,7 +8,6 @@ export default function SeriesPage() {
   return (
     <>
       <header className="page-header">
-        <p className="eyebrow">Quant Research Lab</p>
         <h1>Time series</h1>
         <p>
           Read one column in time order. Transform it (log, differences or returns), watch its

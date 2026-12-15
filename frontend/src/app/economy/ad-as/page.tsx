@@ -8,7 +8,6 @@ export default function AdAsPage() {
   return (
     <>
       <header className="page-header">
-        <p className="eyebrow">Economy Lab</p>
         <h1>AD-AS model</h1>
         <p>
           Aggregate demand slopes down; short-run aggregate supply slopes up and shifts as firms

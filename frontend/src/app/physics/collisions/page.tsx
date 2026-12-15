@@ -9,7 +9,6 @@ export default function CollisionsPage() {
   return (
     <>
       <header className="page-header">
-        <p className="eyebrow">Physics Lab</p>
         <h1>Collisions on a line and discs in a box</h1>
         <p>
           Up to four blocks slide on a frictionless line, with optional walls. Between collisions

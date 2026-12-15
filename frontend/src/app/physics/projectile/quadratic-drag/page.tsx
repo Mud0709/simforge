@@ -9,7 +9,6 @@ export default function QuadraticDragPage() {
   return (
     <>
       <header className="page-header">
-        <p className="eyebrow">Physics Lab</p>
         <h1>Projectile motion with quadratic drag</h1>
         <p>
           A point mass under uniform gravity with drag force <i>F</i> = −<i>c</i>|<b>v</b>|<b>v</b>,

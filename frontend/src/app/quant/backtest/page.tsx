@@ -10,7 +10,6 @@ export default function BacktestPage() {
   return (
     <>
       <header className="page-header">
-        <p className="eyebrow">Quant Research Lab</p>
         <h1>Backtesting</h1>
         <p>
           Replay a simple trading rule on a price series, one day at a time, using only the prices

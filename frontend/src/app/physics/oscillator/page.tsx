@@ -9,7 +9,6 @@ export default function OscillatorPage() {
   return (
     <>
       <header className="page-header">
-        <p className="eyebrow">Physics Lab</p>
         <h1>Harmonic oscillator: simple, damped and driven</h1>
         <p>
           A mass on a spring, <i>m</i>x″ + <i>b</i>x′ + <i>k</i>x = <i>F</i>₀ cos(<i>ωt</i>). Choose
