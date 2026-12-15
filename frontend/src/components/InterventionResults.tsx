@@ -11,13 +11,14 @@ import { CsvDownloads } from "./CsvDownloads";
 import { EquationsList } from "./EquationsList";
 import { IllustrativeNote } from "./IllustrativeNote";
 import { PlotlyChart } from "./PlotlyChart";
+import { alpha } from "@/lib/theme/tokens";
 
-const DEMAND = "#2563eb";
-const SUPPLY = "#ea580c";
-const SHIFTED = "#9a3412";
-const POLICY = "#16a34a";
-const GOV = "rgba(22, 163, 74, 0.18)";
-const DWL = "rgba(220, 38, 38, 0.35)";
+const DEMAND = "var(--series-1)";
+const SUPPLY = "var(--series-2)";
+const SHIFTED = "var(--series-6)";
+const POLICY = "var(--series-3)";
+const GOV = alpha("var(--series-3)", 0.18);
+const DWL = alpha("var(--series-4)", 0.35);
 
 /** A closed, shaded polygon (no hover: the table gives the values). */
 function area(name: string, x: number[], y: number[], color: string): Data {
@@ -149,7 +150,7 @@ function InterventionChartsView({ result }: Props) {
       y: [b.consumer_price],
       name: "Free market",
       mode: "markers",
-      marker: { color: "#111827", size: 9 },
+      marker: { color: "var(--fg)", size: 9 },
     });
     if (control) {
       // The control's own price, which differs from Pc when the control does not bind.

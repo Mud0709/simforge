@@ -31,14 +31,14 @@ const W = 600;
 const H = 400;
 const MARGIN = 10;
 const COLOURS = [
-  "#ea580c",
-  "#2563eb",
-  "#16a34a",
-  "#9333ea",
-  "#db2777",
-  "#0891b2",
-  "#ca8a04",
-  "#4b5563",
+  "var(--series-2)",
+  "var(--series-1)",
+  "var(--series-3)",
+  "var(--series-4)",
+  "var(--series-5)",
+  "var(--series-7)",
+  "var(--series-6)",
+  "var(--series-muted)",
 ];
 
 function DiscSceneView({
@@ -84,7 +84,7 @@ function DiscSceneView({
             width={toX(boxWidth) - toX(0)}
             height={toY(0) - toY(boxHeight)}
             fill="none"
-            stroke="#6b7280"
+            stroke="var(--series-muted)"
             strokeWidth={3}
           />
           {x.map((xs, j) => {
@@ -101,9 +101,14 @@ function DiscSceneView({
                   cy={toY(cy)}
                   r={Math.max(r * scale, 1)}
                   fill={COLOURS[j % COLOURS.length]}
-                  fillOpacity={0.85}
                 />
-                <text x={toX(cx)} y={toY(cy) + 5} textAnchor="middle" fill="#fff" fontSize={14}>
+                <text
+                  x={toX(cx)}
+                  y={toY(cy) + 5}
+                  textAnchor="middle"
+                  fill="var(--on-series)"
+                  fontSize={14}
+                >
                   {j + 1}
                 </text>
               </g>

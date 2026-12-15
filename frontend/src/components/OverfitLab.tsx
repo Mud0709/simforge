@@ -161,8 +161,8 @@ function Heat({
           y: c.y,
           text: marks.join(" "),
           showarrow: false,
-          font: { size: 16, color: "#111111" },
-          bgcolor: "rgba(255,255,255,0.75)",
+          font: { size: 16, color: "var(--fg)" },
+          bgcolor: "var(--surface)/0.75",
         },
       ];
     });
@@ -267,7 +267,7 @@ function ScatterChart({ result }: { result: OverfitResponse }) {
         marker: {
           size: pts.map((r) => (r.index === result.best.index ? 13 : 7)),
           symbol: pts.map((r) => (r.index === result.best.index ? "star" : "circle")),
-          color: "#2563eb",
+          color: "var(--series-1)",
           opacity: 0.75,
         },
         hovertemplate: "%{text}<br>in-sample %{x:.3f}, out-of-sample %{y:.3f}<extra></extra>",
@@ -402,7 +402,7 @@ function NullSection({ result }: { result: OverfitResponse }) {
         type: "histogram",
         x: n.values,
         name: "best Sharpe after shuffling",
-        marker: { color: "#94a3b8" },
+        marker: { color: "var(--series-faded)" },
         hovertemplate: "best in-sample Sharpe %{x}: %{y} shuffles<extra></extra>",
       } as Data,
     ],
@@ -423,7 +423,7 @@ function NullSection({ result }: { result: OverfitResponse }) {
                 y0: 0,
                 y1: 1,
                 yref: "paper",
-                line: { color: "#dc2626", width: 2, dash: "dash" },
+                line: { color: "var(--series-4)", width: 2, dash: "dash" },
               },
             ],
       annotations:
@@ -437,7 +437,7 @@ function NullSection({ result }: { result: OverfitResponse }) {
                 text: "observed",
                 showarrow: false,
                 xanchor: "left",
-                font: { color: "#dc2626" },
+                font: { color: "var(--series-4)" },
               },
             ],
     }),

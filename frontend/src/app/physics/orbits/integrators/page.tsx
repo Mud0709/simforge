@@ -9,7 +9,6 @@ export default function OrbitIntegratorsPage() {
   return (
     <>
       <header className="page-header">
-        <p className="eyebrow">Physics Lab</p>
         <h1>Long-run integrator comparison</h1>
         <p>
           The same orbit is stepped many times with four methods and fixed steps per orbit, and

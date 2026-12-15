@@ -2,7 +2,7 @@ import { readFile } from "node:fs/promises";
 
 import { type Page, expect, test } from "@playwright/test";
 
-import { shownRunId } from "./helpers";
+import { shownRunId, navLink } from "./helpers";
 
 // Roadmap 3.1, slice 4, end to end: browser -> Next.js -> FastAPI -> NumPy -> SQLite. The
 // expected numbers are closed forms written here from the plan's D1 (Y_t = A + bY_{t-1},
@@ -38,10 +38,7 @@ test("the multiplier page: default run, both Y paths, dY and dY*, rounds, budget
   page,
 }) => {
   await page.goto("/");
-  await page
-    .getByRole("navigation", { name: "Main" })
-    .getByRole("link", { name: "Multiplier", exact: true })
-    .click();
+  await (await navLink(page, "Economics", "Multiplier")).click();
   await expect(page).toHaveURL(/\/economy\/multiplier$/);
   await expect(page.getByRole("heading", { name: "Multiplier model" })).toBeVisible();
   await page.getByRole("button", { name: "Run model" }).click();

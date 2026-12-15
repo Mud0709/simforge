@@ -90,10 +90,10 @@ const rangeField = (name: "lower" | "upper", p: Param): NumericFieldSpec => ({
 });
 
 // Low and high differ by colour and by label (never colour alone).
-const LOW = "#2563eb";
-const HIGH = "#c2410c";
-const LINE = "#1f2937";
-const EXACT = "#6b7280";
+const LOW = "var(--series-1)";
+const HIGH = "var(--series-2)";
+const LINE = "var(--fg)";
+const EXACT = "var(--series-muted)";
 
 const show = (v: number | null | undefined) => (v == null ? "—" : formatSig(v, 6));
 

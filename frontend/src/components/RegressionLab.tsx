@@ -59,7 +59,7 @@ function FitChart({ result }: { result: OlsResponse }) {
       name: "data",
       x: xs,
       y: plot.y,
-      marker: { size: 5, color: "#2563eb", opacity: 0.6 },
+      marker: { size: 5, color: "var(--series-1)", opacity: 0.6 },
     } as Data;
     // An estimate that overflowed is null: draw the data without a wrong line.
     if (b0 === null || b1 === null) return [points];
@@ -71,7 +71,7 @@ function FitChart({ result }: { result: OlsResponse }) {
         name: "fitted line",
         x: [lo, hi],
         y: [b0 + b1 * lo, b0 + b1 * hi],
-        line: { color: "#dc2626", width: 2 },
+        line: { color: "var(--series-4)", width: 2 },
       } as Data,
     ];
   }, [plot, result]);
@@ -112,7 +112,7 @@ function Diagnostics({ result }: { result: OlsResponse }) {
                 mode: "markers",
                 x: plot.fitted,
                 y: plot.residuals,
-                marker: { size: 4, color: "#2563eb", opacity: 0.6 },
+                marker: { size: 4, color: "var(--series-1)", opacity: 0.6 },
               } as Data,
             ]}
             layout={{
@@ -138,14 +138,14 @@ function Diagnostics({ result }: { result: OlsResponse }) {
                 mode: "markers",
                 x: qq.theoretical,
                 y: qq.standardised,
-                marker: { size: 4, color: "#2563eb" },
+                marker: { size: 4, color: "var(--series-1)" },
               } as Data,
               {
                 type: "scatter",
                 mode: "lines",
                 x: [qq.theoretical[0] ?? -3, qq.theoretical[qq.theoretical.length - 1] ?? 3],
                 y: [qq.theoretical[0] ?? -3, qq.theoretical[qq.theoretical.length - 1] ?? 3],
-                line: { color: "#9ca3af", dash: "dash" },
+                line: { color: "var(--series-muted)", dash: "dash" },
               } as Data,
             ]}
             layout={{

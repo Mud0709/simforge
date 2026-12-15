@@ -50,9 +50,9 @@ export interface SweepAdapter<R extends SweepResponse> {
   angles?: NumericFieldSpec;
 }
 
-const RANGE = "#2563eb";
-const BEST = "#ea580c";
-const EXACT = "#64748b";
+const RANGE = "var(--series-1)";
+const BEST = "var(--series-2)";
+const EXACT = "var(--series-muted)";
 
 /**
  * Range against launch angle for the current settings, and the angle that maximises it.

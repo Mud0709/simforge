@@ -43,7 +43,7 @@ export default function FoundationsPhysicsPage() {
   return (
     <>
       <header className="page-header">
-        <p className="eyebrow">
+        <p className="crumb">
           <Link href="/foundations">IB Foundations</Link>
         </p>
         <h1>Physics</h1>

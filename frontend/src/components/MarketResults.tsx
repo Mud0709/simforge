@@ -14,10 +14,10 @@ import { PlotlyChart } from "./PlotlyChart";
 
 type MarketState = MarketResponse["before"];
 
-const DEMAND = "#2563eb";
-const SUPPLY = "#ea580c";
-const BEFORE = "#94a3b8";
-const PRICE = "#16a34a";
+const DEMAND = "var(--series-1)";
+const SUPPLY = "var(--series-2)";
+const BEFORE = "var(--series-faded)";
+const PRICE = "var(--series-3)";
 
 type Props = { result: MarketResponse };
 
@@ -74,7 +74,7 @@ function MarketChartsView({ result }: Props) {
           : [after.equilibrium_price],
         name: "Equilibrium",
         mode: "markers",
-        marker: { color: "#111827", size: 9 },
+        marker: { color: "var(--fg)", size: 9 },
       },
     );
     if (at.situation !== "equilibrium") {
@@ -112,7 +112,7 @@ function MarketChartsView({ result }: Props) {
               y: [ped.max_revenue],
               name: "|PED| = 1",
               mode: "markers" as const,
-              marker: { color: "#111827", size: 9, symbol: "diamond" as const },
+              marker: { color: "var(--fg)", size: 9, symbol: "diamond" as const },
             },
           ]
         : []),

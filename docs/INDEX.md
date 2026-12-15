@@ -16,10 +16,10 @@ is in `CLAUDE.md`).
 - 323-333: 6. Pausing and resuming
 - 334-343: 7. Reply at the end of a tick
 
-## `ARCHITECTURE.md` (1133 lines)
+## `ARCHITECTURE.md` (1146 lines)
 - 7-19: System overview
 - 20-149: Repository layout
-- 150-1039: Key decisions
+- 150-1052: Key decisions
   - 152-157: 1. Modular monolith, not microservices
   - 158-167: 2. The scientific core is pure and framework-free
   - 168-187: 3. Validation at the boundary, with stated units
@@ -56,18 +56,19 @@ is in `CLAUDE.md`).
   - 960-977: 35. Long-run integrator comparison: a relative-motion study on the 2.4 driver, errors against the 4.3 exact orbit (roadmap 4.4)
   - 978-1007: 36. A kinetic-theory gas: an event-queue engine beside 4.2's, statistics with stated error rates (roadmap 4.5)
   - 1008-1039: 34. IB Foundations live in their own area, on the same studio core (Track A)
-- 1040-1113: API endpoints
-- 1114-1129: Adding a new model (the intended pattern)
-- 1130-1133: Deliberately not included (yet)
+  - 1040-1052: 37. One design system: tokens in one file, resolved for charts, five menus (roadmap 7.1)
+- 1053-1126: API endpoints
+- 1127-1142: Adding a new model (the intended pattern)
+- 1143-1146: Deliberately not included (yet)
 
-## `README.md` (412 lines)
-- 16-355: What works today
-- 356-375: Quick start (macOS or Linux)
-- 376-391: Checks
-- 392-404: Project layout
-- 405-412: Engineering standards
+## `README.md` (415 lines)
+- 16-358: What works today
+- 359-378: Quick start (macOS or Linux)
+- 379-394: Checks
+- 395-407: Project layout
+- 408-415: Engineering standards
 
-## `ROADMAP.md` (218 lines)
+## `ROADMAP.md` (232 lines)
 - 25-75: Capability map: what each lab will eventually contain
   - 30-41: Physics Lab
   - 42-52: Economy Lab
@@ -80,8 +81,8 @@ is in `CLAUDE.md`).
 - 138-151: Phase 4: Physics Lab, collisions and orbits ✅
 - 152-165: Phase 5: Quant Research Lab, data, statistics and forecasting ✅
 - 166-177: Phase 6: Quant Research Lab, backtesting and overfitting ✅
-- 178-183: Phase 7: Integration and visual polish ⏳
-- 184-218: Track A: IB Foundations (ADDITIVE) ⏳
+- 178-197: Phase 7: Integration and visual polish ⏳
+- 198-232: Track A: IB Foundations (ADDITIVE) ⏳
 
 ## `SCIENTIFIC_VALIDATION.md` (4522 lines)
 - 6-29: Principles

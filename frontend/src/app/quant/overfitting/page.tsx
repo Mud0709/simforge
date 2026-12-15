@@ -8,7 +8,6 @@ export default function OverfittingPage() {
   return (
     <>
       <header className="page-header">
-        <p className="eyebrow">Quant Research Lab</p>
         <h1>Overfitting</h1>
         <p>
           Try enough trading-rule settings on one price series and one of them will look brilliant,

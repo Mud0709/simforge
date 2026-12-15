@@ -78,8 +78,8 @@ const SERIES = [
 ] as const;
 type SeriesKey = (typeof SERIES)[number][0];
 
-const BASELINE = "#64748b";
-const RESPONSE = "#2563eb";
+const BASELINE = "var(--series-muted)";
+const RESPONSE = "var(--series-1)";
 
 const dash = (v: number | null | undefined) => (v == null ? "—" : formatSig(v, 6));
 

@@ -9,7 +9,6 @@ export default function IntegratorsPage() {
   return (
     <>
       <header className="page-header">
-        <p className="eyebrow">Physics Lab · Numerical methods</p>
         <h1>How fast do integrators converge?</h1>
         <p>
           Forward Euler, classical RK4 and velocity Verlet, written from scratch, solve the{" "}

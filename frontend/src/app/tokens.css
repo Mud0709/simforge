@@ -1,0 +1,73 @@
+/*
+ * SimForge design tokens (Phase 7.1, "reactive textbook": white paper, black ink, one blue for
+ * anything the reader can change). The only file with colour
+ * literals: every component reads these through var(--…) (CSS and SVG) or
+ * resolveColor/resolveTokens in src/lib/theme/tokens.ts (Plotly). Rules: docs/DESIGN.md.
+ * Contrast is checked by src/lib/theme/tokens.test.ts (WCAG AA: 4.5:1 text, 3:1 graphics).
+ */
+:root {
+  /* Surfaces and ink */
+  --bg: #ffffff;
+  --surface: #f6f6f4;
+  --fg: #1d1d1b;
+  --muted: #5b5b57;
+  --border: #dcdcd6;
+  --grid: #e8e8e3;
+  /* The one accent: inputs, links, actions and the current selection; nothing decorative */
+  --accent: #0b57b0;
+  --accent-fg: #ffffff;
+  --accent-bg: #e9f1fb;
+  /* Status */
+  --danger: #b42318;
+  --danger-bg: #fef3f2;
+  --ok: #15803d;
+  --warn-bg: #fff4e5;
+  --warn-edge: #c2410c;
+  /* Chart series: a categorical palette separate from the accent (light) */
+  --series-1: #1f5fbf;
+  --series-2: #c2410c;
+  --series-3: #0f7a55;
+  --series-4: #b91c1c;
+  --series-5: #a23b85;
+  --series-6: #a16207;
+  --series-7: #0e7490;
+  --series-muted: #6b7280;
+  --series-faded: #848c9a;
+  --on-series: #ffffff;
+  /* Shape and type */
+  --radius: 2px;
+  --radius-control: 2px;
+  --font-text: var(--font-serif), Georgia, "Times New Roman", serif;
+  --mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  color-scheme: light;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #161615;
+    --surface: #1e1e1c;
+    --fg: #e7e6e1;
+    --muted: #a9a8a1;
+    --border: #3a3a36;
+    --grid: #2c2c29;
+    --accent: #8ab4f8;
+    --accent-fg: #10151d;
+    --accent-bg: #1b2a40;
+    --danger: #ff8a80;
+    --danger-bg: #2a1614;
+    --ok: #4ade80;
+    --warn-bg: #2a1d10;
+    --warn-edge: #fb923c;
+    --series-1: #6ea8fe;
+    --series-2: #fb923c;
+    --series-3: #34d399;
+    --series-4: #f87171;
+    --series-5: #e879f9;
+    --series-6: #facc15;
+    --series-7: #22d3ee;
+    --series-muted: #9ca3af;
+    --series-faded: #64748b;
+    --on-series: #0b0d10;
+    color-scheme: dark;
+  }
+}

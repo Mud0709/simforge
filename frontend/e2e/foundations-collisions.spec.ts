@@ -1,6 +1,6 @@
 import { expect, test, type Page } from "@playwright/test";
 
-import { shownRunId } from "./helpers";
+import { shownRunId, navLink } from "./helpers";
 
 // Full stack for IB Foundations P3 (Track A2): /foundations -> the Physics page -> the module,
 // then browser -> Next.js -> FastAPI -> the core formulas -> SQLite. Expected values are worked
@@ -17,10 +17,7 @@ async function rowText(page: Page, label: RegExp): Promise<string> {
 
 test("the Foundations index leads to the momentum module", async ({ page }) => {
   await page.goto("/");
-  await page
-    .getByRole("navigation", { name: "Main" })
-    .getByRole("link", { name: "IB Foundations" })
-    .click();
+  await (await navLink(page, "IB Foundations", "All IB modules")).click();
   await expect(page.getByRole("heading", { level: 1, name: "IB Foundations" })).toBeVisible();
   await page.getByRole("link", { name: "Open Physics" }).click();
   await expect(page.getByText("IB A.2 (1-D SL, 2-D HL), energy from A.3")).toBeVisible();

@@ -11,9 +11,9 @@ import { ChecksTable } from "./ChecksTable";
 import { CsvDownloads } from "./CsvDownloads";
 import { PlotlyChart } from "./PlotlyChart";
 
-const MISSING = "#64748b";
-const INVALID = "#ea580c";
-const BARS = "#2563eb";
+const MISSING = "var(--series-muted)";
+const INVALID = "var(--series-2)";
+const BARS = "var(--series-1)";
 
 type Props = { result: ProfileResponse };
 

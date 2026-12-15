@@ -8,7 +8,6 @@ export default function FoundationsQuantPage() {
   return (
     <>
       <header className="page-header">
-        <p className="eyebrow">IB Foundations</p>
         <h1>Quant: statistics for IB Maths</h1>
         <p>
           Short, IB-aligned modules that use the Quant Research Lab&apos;s standards: every number

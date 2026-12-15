@@ -2,7 +2,7 @@ import { readFile } from "node:fs/promises";
 
 import { type Page, expect, test } from "@playwright/test";
 
-import { shownRunId } from "./helpers";
+import { shownRunId, navLink } from "./helpers";
 
 // Roadmap 3.3, slice 4, end to end: browser -> Next.js -> FastAPI -> NumPy -> SQLite
 // (docs/plans/ROADMAP_3_3_PLAN.md, D1-D11). The page is /economy/nk3, reached from the nav link
@@ -50,10 +50,7 @@ test("the NK page: default run, four gaps against the zero line, triangle, summa
   page,
 }) => {
   await page.goto("/");
-  await page
-    .getByRole("navigation", { name: "Main" })
-    .getByRole("link", { name: "NK model", exact: true })
-    .click();
+  await (await navLink(page, "Economics", "NK model")).click();
   await expect(page).toHaveURL(/\/economy\/nk3$/);
   await expect(page.getByRole("heading", { name: "New Keynesian model" })).toBeVisible();
   await run(page);

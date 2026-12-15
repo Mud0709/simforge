@@ -8,7 +8,6 @@ export default function Nk3Page() {
   return (
     <>
       <header className="page-header">
-        <p className="eyebrow">Economy Lab</p>
         <h1>New Keynesian model</h1>
         <p>
           Demand responds to last period&apos;s real interest rate, inflation follows expected

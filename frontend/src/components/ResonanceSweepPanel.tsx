@@ -27,8 +27,8 @@ export interface StoredSweepInputs {
   n_frequencies: number;
 }
 
-const NUMERICAL = "#ea580c";
-const EXACT = "#2563eb";
+const NUMERICAL = "var(--series-2)";
+const EXACT = "var(--series-1)";
 const ID_PREFIX = "sweep-";
 
 /** A number with its unit, or "none" and the reason it does not exist (null is never 0). */
@@ -139,7 +139,7 @@ export function ResonanceSweepPanel({ reopened }: { reopened?: StoredSweepInputs
         y: [p.amplitude],
         name: "Refined peak (numerical)",
         mode: "markers",
-        marker: { color: "#dc2626", size: 11 },
+        marker: { color: "var(--series-4)", size: 11 },
       },
       ...(p.exact_angular_frequency !== null && p.exact_amplitude !== null
         ? [

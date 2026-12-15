@@ -244,7 +244,7 @@ export function overlayFor(
   return reference && isModelResponse(reference, modelId) ? referenceSeries(reference) : {};
 }
 
-const FADED = "#94a3b8";
+const FADED = "var(--series-faded)";
 
 /**
  * Plotly traces for a chart's reference curves: faded, dashed, one shared legend entry.

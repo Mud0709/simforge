@@ -10,7 +10,6 @@ export default function DatasetProfilePage() {
   return (
     <>
       <header className="page-header">
-        <p className="eyebrow">Quant Research Lab</p>
         <h1>Dataset profile</h1>
         <p>
           Before analysing data, find out what is actually in it. Import a CSV file (or use a

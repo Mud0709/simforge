@@ -9,7 +9,6 @@ export default function OrbitsPage() {
   return (
     <>
       <header className="page-header">
-        <p className="eyebrow">Physics Lab</p>
         <h1>Two-body orbits</h1>
         <p>
           Two point masses pull on each other with Newton&apos;s law of gravitation. Give the

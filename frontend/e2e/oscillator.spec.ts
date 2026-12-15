@@ -1,6 +1,6 @@
 import { expect, test, type Page } from "@playwright/test";
 
-import { logRow, shownRunId } from "./helpers";
+import { logRow, shownRunId, navLink } from "./helpers";
 
 // Full stack for the harmonic oscillator (roadmap 2.3): browser -> Next.js -> FastAPI ->
 // SciPy -> SQLite. Every run uses inputs no other test uses and is found in the log by its
@@ -45,10 +45,7 @@ async function logAndReopen(page: Page, runId: string, inputs: Record<string, st
 
 test("the page is reached from the nav link and from the home-page card", async ({ page }) => {
   await page.goto("/");
-  await page
-    .getByRole("navigation", { name: "Main" })
-    .getByRole("link", { name: "Oscillators" })
-    .click();
+  await (await navLink(page, "Physics", "Oscillators")).click();
   await expect(page).toHaveURL(/\/physics\/oscillator$/);
   await expect(page.getByRole("heading", { level: 1, name: /Harmonic oscillator/ })).toBeVisible();
 

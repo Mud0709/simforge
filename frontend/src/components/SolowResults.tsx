@@ -11,9 +11,9 @@ import { ChecksTable } from "./ChecksTable";
 import { CsvDownloads } from "./CsvDownloads";
 import { PlotlyChart } from "./PlotlyChart";
 
-const BASELINE = "#64748b";
-const SCENARIO = "#ea580c";
-const REFERENCE = "#2563eb";
+const BASELINE = "var(--series-muted)";
+const SCENARIO = "var(--series-2)";
+const REFERENCE = "var(--series-1)";
 
 type Props = { result: SolowResponse };
 

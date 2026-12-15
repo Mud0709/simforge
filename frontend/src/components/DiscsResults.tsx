@@ -57,7 +57,7 @@ function DiscsChartsView({ result }: Props) {
         y: [0, 0, ly, ly, 0],
         name: "Box",
         mode: "lines",
-        line: { width: 1, color: "#6b7280" },
+        line: { width: 1, color: "var(--series-muted)" },
         showlegend: false,
       } as Data,
       ...discs.map(

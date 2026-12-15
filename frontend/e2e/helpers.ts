@@ -12,3 +12,13 @@ export async function shownRunId(page: Page): Promise<string> {
 export function logRow(page: Page, runId: string): Locator {
   return page.getByRole("row").filter({ has: page.locator(`code[title="${runId}"]`) });
 }
+
+/**
+ * A link in the main navigation (Phase 7.1): opens its menu first, as a person would. `menu` is
+ * the menu's button ("Physics", "Economics", "Quant", "IB Foundations").
+ */
+export async function navLink(page: Page, menu: string, name: string): Promise<Locator> {
+  const nav = page.getByRole("navigation", { name: "Main" });
+  await nav.locator("summary", { hasText: menu }).click();
+  return nav.getByRole("link", { name, exact: true });
+}

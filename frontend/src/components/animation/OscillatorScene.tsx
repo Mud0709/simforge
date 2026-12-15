@@ -22,8 +22,8 @@ const H = 120;
 const MID = H / 2;
 const WALL = 20;
 const MARGIN = 50;
-const NUMERICAL = "#ea580c";
-const EXACT = "#2563eb";
+const NUMERICAL = "var(--series-2)";
+const EXACT = "var(--series-1)";
 
 /** A zig-zag from x0 to x1 on the track's line: schematic, not to scale in its coils. */
 function springPath(x0: number, x1: number): string {
@@ -48,13 +48,13 @@ function OscillatorSceneView({ t, x, xExact, cycles }: Props) {
     );
     const frame = (
       <>
-        <rect x={0} y={MID - 30} width={WALL} height={60} fill="#6b7280" />
+        <rect x={0} y={MID - 30} width={WALL} height={60} fill="var(--series-muted)" />
         <line
           x1={toX(0)}
           x2={toX(0)}
           y1={MID - 28}
           y2={MID + 28}
-          stroke="#6b7280"
+          stroke="var(--series-muted)"
           strokeDasharray="4"
           data-testid="equilibrium"
         />
@@ -79,7 +79,11 @@ function OscillatorSceneView({ t, x, xExact, cycles }: Props) {
             Mass on a spring; solid marker numerical, hollow marker exact; dashed line is x = 0
           </title>
           {scene.frame}
-          <polyline points={springPath(WALL, scene.toX(xn))} fill="none" stroke="#6b7280" />
+          <polyline
+            points={springPath(WALL, scene.toX(xn))}
+            fill="none"
+            stroke="var(--series-muted)"
+          />
           <circle
             data-testid="marker-reference"
             data-x={String(xe)}

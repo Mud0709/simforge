@@ -9,8 +9,8 @@ export default function FoundationsGravityPage() {
   return (
     <>
       <header className="page-header">
-        <p className="eyebrow">
-          <Link href="/foundations/physics">IB Foundations · Physics</Link>
+        <p className="crumb">
+          <Link href="/foundations/physics">IB Foundations physics</Link>
         </p>
         <h1>Gravitational fields and circular orbits</h1>
         <p>

@@ -1,8 +1,22 @@
 import type { Metadata } from "next";
+import localFont from "next/font/local";
 import Link from "next/link";
 import type { ReactNode } from "react";
 
+import { SiteNav } from "@/components/SiteNav";
 import "./globals.css";
+
+// Source Serif 4 by Adobe (SIL Open Font License, ./fonts/SourceSerif4-OFL.txt), served from this
+// app's own origin: neither the build nor the page contacts a font service. Variable weight and
+// optical size; subset to Latin, Greek, combining marks, punctuation, arrows and maths operators.
+const serif = localFont({
+  src: [
+    { path: "./fonts/SourceSerif4-Roman.woff2", weight: "200 900", style: "normal" },
+    { path: "./fonts/SourceSerif4-Italic.woff2", weight: "200 900", style: "italic" },
+  ],
+  display: "swap",
+  variable: "--font-serif",
+});
 
 export const metadata: Metadata = {
   title: { default: "SimForge", template: "%s · SimForge" },
@@ -11,7 +25,7 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
-    <html lang="en">
+    <html lang="en" className={serif.variable}>
       <body>
         <a className="skip-link" href="#main">
           Skip to content
@@ -20,22 +34,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
           <Link href="/" className="brand">
             SimForge
           </Link>
-          <nav aria-label="Main">
-            <Link href="/physics/projectile">Physics Lab</Link>
-            <Link href="/physics/projectile/quadratic-drag">Quadratic drag</Link>
-            <Link href="/physics/projectile/integrators">Integrators</Link>
-            <Link href="/physics/oscillator">Oscillators</Link>
-            <Link href="/physics/collisions">Collisions</Link>
-            <Link href="/physics/orbits">Orbits</Link>
-            <Link href="/physics/gas">Gas</Link>
-            <Link href="/economy/solow">Economy Lab</Link>
-            <Link href="/economy/multiplier">Multiplier</Link>
-            <Link href="/economy/ad-as">AD-AS</Link>
-            <Link href="/economy/nk3">NK model</Link>
-            <Link href="/quant/datasets">Quant Lab</Link>
-            <Link href="/foundations">IB Foundations</Link>
-            <Link href="/experiments">Experiments</Link>
-          </nav>
+          <SiteNav />
         </header>
         <main id="main" tabIndex={-1}>
           {children}

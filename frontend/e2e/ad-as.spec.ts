@@ -2,7 +2,7 @@ import { readFile } from "node:fs/promises";
 
 import { type Page, expect, test } from "@playwright/test";
 
-import { shownRunId } from "./helpers";
+import { shownRunId, navLink } from "./helpers";
 
 // Roadmap 3.2, slice 4, end to end: browser -> Next.js -> FastAPI -> NumPy -> SQLite
 // (docs/plans/ROADMAP_3_2_PLAN.md, D1-D11). The page is /economy/ad-as, reached from the nav
@@ -30,19 +30,22 @@ const text = (page: Page, testId: string) => page.getByTestId(testId).innerText(
 
 type Trace = { name?: string; x?: number[]; y?: number[]; line?: { dash?: string } };
 /** The traces handed to a Plotly chart, read from its graph div (as e2e/reference.spec.ts). */
-const traces = (page: Page, title: string) =>
-  page
-    .getByRole("img", { name: title })
-    .evaluate((el) => (el as unknown as { data: Trace[] }).data.map((t) => ({ ...t })));
+const traces = async (page: Page, title: string) => {
+  const chart = page.getByRole("img", { name: title });
+  // Plotly draws after the result renders: wait until it has attached its traces.
+  await expect
+    .poll(() => chart.evaluate((el) => Array.isArray((el as unknown as { data?: Trace[] }).data)), {
+      message: `${title}: Plotly has attached its traces`,
+    })
+    .toBe(true);
+  return chart.evaluate((el) => (el as unknown as { data: Trace[] }).data.map((t) => ({ ...t })));
+};
 
 test("the AD-AS page: default run, x and p against the zero baseline, pi, the plane, summary, equations, checks", async ({
   page,
 }) => {
   await page.goto("/");
-  await page
-    .getByRole("navigation", { name: "Main" })
-    .getByRole("link", { name: "AD-AS", exact: true })
-    .click();
+  await (await navLink(page, "Economics", "AD-AS")).click();
   await expect(page).toHaveURL(/\/economy\/ad-as$/);
   await expect(page.getByRole("heading", { name: "AD-AS model" })).toBeVisible();
   await page.getByRole("button", { name: "Run model" }).click();

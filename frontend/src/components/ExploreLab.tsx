@@ -13,8 +13,8 @@ import { CsvDownloads } from "./CsvDownloads";
 import { PlotlyChart } from "./PlotlyChart";
 
 const MAX_COLUMNS = 8;
-const POINTS = "#2563eb";
-const GAP = "rgba(234, 88, 12, 0.18)";
+const POINTS = "var(--series-1)";
+const GAP = "var(--series-2)/0.18";
 const num = (x: number | null | undefined) => (x === null || x === undefined ? "—" : formatSig(x));
 const integer = (x: number) => x.toLocaleString("en-GB");
 

@@ -27,10 +27,10 @@ const METHOD_LABELS: Record<Method, string> = {
 };
 const METHODS = Object.keys(METHOD_LABELS) as Method[];
 const COLORS: Record<Method, string> = {
-  euler: "#dc2626",
-  rk4: "#2563eb",
-  symplectic_euler: "#ea580c",
-  velocity_verlet: "#16a34a",
+  euler: "var(--series-5)",
+  rk4: "var(--series-1)",
+  symplectic_euler: "var(--series-2)",
+  velocity_verlet: "var(--series-3)",
 };
 const PAGE_MODELS = ["physics.oscillator.integrators"] as const;
 

@@ -1037,6 +1037,19 @@ registry, the experiment log, replay and the 1.6 wiring.
   0 < |x| < 2.2e-308 (422 naming the field; 0 stays valid). The checks' relative scales
   underflowed to 0 on such inputs and gave false Fails or a 500.
 
+### 37. One design system: tokens in one file, resolved for charts, five menus (roadmap 7.1)
+- **Decision (2026-12-15):** colours, radii and type stacks live only in
+  `frontend/src/app/tokens.css` (light and dark). CSS and SVG read `var(--token)`; Plotly cannot,
+  so charts pass token strings and `PlotlyChart` resolves them at draw time
+  (`src/lib/theme/tokens.ts`), redrawing when the colour scheme changes. One self-hosted typeface
+  (Source Serif 4 via `next/font/local`, OFL; decision D9 of the Phase 7 plan), no CSS framework and no headless UI library. The
+  main navigation is five items (four native `<details>` menus and Experiments), defined once in
+  `src/lib/nav/menus.ts`.
+- **Why:** 119 colour literals in 34 components had drifted (dark mode showed light-mode chart
+  colours); one source makes a later restyle a one-file change. Rules: `docs/DESIGN.md`.
+- **Checked by:** a WCAG contrast test over every token in both schemes, a resolver and redraw
+  test, and `e2e/navigation.spec.ts` (keyboard use, every page reachable from the home page).
+
 ## API endpoints
 
 | Method | Path | Purpose |

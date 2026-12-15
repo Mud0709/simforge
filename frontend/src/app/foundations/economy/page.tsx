@@ -7,7 +7,6 @@ export default function FoundationsEconomyPage() {
   return (
     <>
       <header className="page-header">
-        <p className="eyebrow">IB Foundations</p>
         <h1>Economics</h1>
         <p>
           Simpler simulations that follow the IB Economics course. Each one states which parts are
