@@ -38,6 +38,8 @@ test("a tax with nothing returned leaves the Gini unchanged", async ({ page }) =
   await shownRunId(page);
   await expect(page.getByTestId("gini-after")).toHaveText("0.356");
   await expect(page.getByTestId("policy-note")).toContainText("unchanged");
+  // One curve, though the two rounded Ginis can differ in the last bit (decided from the inputs).
+  await expect(page.getByText(/only one curve is drawn/)).toBeVisible();
 });
 
 // Save -> reopen from ?run= -> CSV headers. Shares no other test uses (unsorted on purpose).

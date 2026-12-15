@@ -25,7 +25,9 @@ function pct(v: number | null | undefined): string {
 
 function InequalityChartsView({ result }: Props) {
   const l = result.lorenz;
-  const changed = result.gini_after !== result.gini_before;
+  // Decided by the server from the inputs (t > 0, s > 0, unequal incomes), not by comparing
+  // two rounded Ginis, which can differ in the last bit when nothing has changed.
+  const changed = result.shares_change;
   const data = useMemo<Data[]>(
     () => [
       {
@@ -159,7 +161,7 @@ export function InequalitySummary({ result }: Props) {
         Every group pays the same average rate, {pct(t)}, so the tax is proportional. The net rate
         is tax paid minus transfer received, as a share of pre-tax income: negative means the group
         receives more than it pays.
-        {r.transfer_per_group > 0 &&
+        {r.shares_change &&
           " Because the transfer is the same amount for everyone, the net rate rises with " +
             "income, so tax and transfer together are progressive in net terms."}
       </p>

@@ -235,3 +235,38 @@ def test_boundary_values_accepted() -> None:
     InequalityRequest.model_validate({"income_shares": [1.0] * 20, "transfer_share": 0.0})
     InequalityRequest.model_validate({"income_shares": [1e12, 1e12]})
     InequalityRequest.model_validate({"income_shares": [2e-9, 1.0]})
+
+
+# Regressions from the whole-step review (2026-12-15). Exact values: equal incomes have G = 0 by
+# definition, and a policy with s = 0 or t = 0 changes no shares.
+@pytest.mark.parametrize(
+    "body",
+    [
+        {"income_shares": [0.1] * 10},
+        {"income_shares": [1e12] * 20, "tax_rate": 0.95, "transfer_share": 0.0},
+        {"income_shares": [1 / 3] * 7, "tax_rate": 0.4, "transfer_share": 0.5},
+    ],
+)
+def test_equal_incomes_give_exactly_zero_and_say_so(body: dict[str, object]) -> None:
+    r = run(InequalityRequest.model_validate(body))
+    assert r.gini_before == 0.0
+    assert r.gini_after == 0.0
+    assert r.shares_change is False
+    assert "same income" in r.policy_note
+
+
+@pytest.mark.parametrize(("t", "s"), [(0.3, 0.0), (0.0, 1.0), (0.0, 0.0)])
+def test_no_tax_or_no_transfer_changes_no_shares(t: float, s: float) -> None:
+    r = run(InequalityRequest(tax_rate=t, transfer_share=s))
+    assert r.shares_change is False
+
+
+def test_tax_with_transfer_changes_shares() -> None:
+    assert run(InequalityRequest()).shares_change is True
+
+
+def test_gini_is_never_negative_on_near_equal_incomes() -> None:
+    for k in range(2, 21):
+        r = run(InequalityRequest(income_shares=[0.1] * (k - 1) + [0.1 + 1e-15]))
+        assert r.gini_before >= 0.0
+        assert r.gini_after >= 0.0

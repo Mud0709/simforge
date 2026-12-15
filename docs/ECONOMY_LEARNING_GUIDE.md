@@ -2200,7 +2200,7 @@ property by grouping 100 made-up people into 5, 10 and 20 groups.
 2. Keep t = 0.2 and lower s from 1 to 0 in steps. Describe what happens to the Gini, and explain
    why s = 0 changes nothing.
 3. Enter the deciles preset, then merge pairs of deciles into quintiles by hand and run that. Why
-   is the quintile Gini smaller?
+   is the quintile Gini smaller (or, at most, equal)?
 4. **[HL]** For the defaults, find the income at which the net rate is exactly 0.
 5. Evaluate: "A higher tax rate with full transfers always makes a country better off." Use the
    lab for the equity side and your own reasoning for the efficiency side.

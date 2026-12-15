@@ -131,6 +131,7 @@ def _inequality_response(
         transfer_per_group=r.transfer_per_group,
         sorted_note=r.sorted_note,
         rate_note=r.rate_note,
+        shares_change=r.shares_change,
         policy_note=r.policy_note,
         summary=r.summary,
         checks=r.checks,

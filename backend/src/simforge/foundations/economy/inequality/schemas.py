@@ -162,6 +162,10 @@ class InequalityResponse(StrictModel):
     transfer_per_group: float
     sorted_note: str | None = Field(description="Set when the groups were reordered.")
     rate_note: str | None = Field(description="Set when a rate is undefined (a zero income).")
+    shares_change: bool = Field(
+        description="True when the policy changes the income shares: t > 0, s > 0 and the "
+        "incomes are not all equal. Otherwise the Lorenz curve is the same after."
+    )
     policy_note: str
     summary: InequalitySummary
     checks: list[ValidationCheck]

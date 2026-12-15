@@ -4875,6 +4875,11 @@ export interface components {
        */
       rate_note: string | null;
       /**
+       * Shares Change
+       * @description True when the policy changes the income shares: t > 0, s > 0 and the incomes are not all equal. Otherwise the Lorenz curve is the same after.
+       */
+      shares_change: boolean;
+      /**
        * Sorted Note
        * @description Set when the groups were reordered.
        */

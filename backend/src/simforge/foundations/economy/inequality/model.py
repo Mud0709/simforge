@@ -114,15 +114,30 @@ class InequalityComputation:
     transfer_per_group: float
     sorted_note: str | None
     rate_note: str | None
+    shares_change: bool
     policy_note: str
     summary: InequalitySummary
     checks: list[ValidationCheck]
     elapsed_ms: float
 
 
-def _policy_note(t: float, s: float, g: float, g2: float) -> str:
+def _gini(cumulative: list[float], equal: bool) -> float:
+    """The trapezium Gini, exactly 0 for equal incomes and never below 0.
+
+    Rounding can leave the sum a few ulp from its exact value, so equal incomes that are not
+    exact in binary (such as 0.1) gave -2.2e-16; the exact value is 0, and G ≥ 0 always.
+    """
+    return 0.0 if equal else max(0.0, core.gini_trapezium(cumulative))
+
+
+def _policy_note(t: float, s: float, g: float, g2: float, equal: bool) -> str:
     if t == 0:
         return "No tax: nothing changes."
+    if equal:
+        return (
+            "Every group has the same income, so the Gini is 0 before and after: everyone pays "
+            "the same tax and receives the same transfer, so the policy changes no shares."
+        )
     if s == 0:
         return (
             "A proportional tax alone takes the same fraction of every income, so every share "
@@ -150,11 +165,12 @@ def run(request: InequalityInputs) -> InequalityComputation:
 
     total_before = core.total(y)
     cum_before = core.lorenz(y)
-    g = core.gini_trapezium(cum_before)
+    equal = y[0] == y[-1]  # sorted: every group has the same income
+    g = _gini(cum_before, equal)
     y_after, revenue, transfer = core.after_policy(y, t, s)
     total_after = core.total(y_after)
     cum_after = core.lorenz(y_after)
-    g2 = core.gini_trapezium(cum_after)
+    g2 = _gini(cum_after, y_after[0] == y_after[-1])
     g2_closed = core.gini_after_closed_form(g, t, s)
 
     groups = []
@@ -219,7 +235,8 @@ def run(request: InequalityInputs) -> InequalityComputation:
         transfer_per_group=transfer,
         sorted_note=sorted_note,
         rate_note=rate_note,
-        policy_note=_policy_note(t, s, g, g2),
+        shares_change=t > 0 and s > 0 and not equal,
+        policy_note=_policy_note(t, s, g, g2, equal),
         summary=summary,
         checks=checks,
         elapsed_ms=(time.perf_counter() - start) * 1000.0,

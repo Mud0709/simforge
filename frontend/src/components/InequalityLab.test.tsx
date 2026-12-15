@@ -67,6 +67,7 @@ const SAMPLE = {
   transfer_per_group: T,
   sorted_note: "The groups were sorted from poorest to richest.",
   rate_note: "A group with no income has no average or net tax rate.",
+  shares_change: true,
   policy_note: "The tax is proportional; together they are progressive in net terms.",
   summary: {
     n_groups: 3,
@@ -172,6 +173,21 @@ describe("InequalityLab", () => {
     expect(results.getByText(/sorted from poorest to richest/)).toBeInTheDocument();
     expect(results.getByText(/the net rate rises with income/)).toBeInTheDocument();
     expect(screen.getByRole("img", { name: "Lorenz curve" })).toBeInTheDocument();
+  });
+
+  it("draws one curve and makes no progressivity claim when the shares do not change", async () => {
+    mockApi({
+      ...SAMPLE,
+      gini_after: 0.5000000000000001,
+      shares_change: false,
+      transfer_per_group: 0,
+    });
+    render(<InequalityLab />);
+    await run();
+    const vis = within(screen.getByRole("region", { name: "Visualisation" }));
+    expect(vis.getByText(/only one curve is drawn/)).toBeInTheDocument();
+    const results = within(screen.getByRole("region", { name: "Results" }));
+    expect(results.queryByText(/the net rate rises with income/)).toBeNull();
   });
 
   it("loads a preset and shows its note", async () => {

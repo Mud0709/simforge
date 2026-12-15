@@ -3474,6 +3474,10 @@ behave (`docs/IB_FOUNDATIONS.md`, "Model identities").
   overflow: `[5e-324, 1e12, …]` gave −inf in the plan review), t outside [0, 0.95], s outside
   [0, 1], booleans anywhere (strict floats, list items included), non-finite numbers. A group
   with zero income gets null average and net rates with a note, never NaN or inf.
+- **Rounding at G = 0** (whole-step review): equal incomes not exact in binary, such as ten
+  groups of 0.1, gave G = −2.2e-16. Equal incomes now give exactly 0 by definition, and G is
+  never below 0; whether the policy changes the shares (and so whether a second curve is drawn)
+  is decided from the inputs (t > 0, s > 0, unequal incomes), not by comparing two rounded Ginis.
 
 ### Per-run checks
 | Id | What | Threshold |

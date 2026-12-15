@@ -7913,6 +7913,11 @@
             "description": "Set when a rate is undefined (a zero income).",
             "title": "Rate Note"
           },
+          "shares_change": {
+            "description": "True when the policy changes the income shares: t > 0, s > 0 and the incomes are not all equal. Otherwise the Lorenz curve is the same after.",
+            "title": "Shares Change",
+            "type": "boolean"
+          },
           "sorted_note": {
             "anyOf": [
               {
@@ -7962,6 +7967,7 @@
           "transfer_per_group",
           "sorted_note",
           "rate_note",
+          "shares_change",
           "policy_note",
           "summary",
           "checks",
