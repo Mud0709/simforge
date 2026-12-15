@@ -539,6 +539,19 @@ CASES: list[tuple[str, str, dict[str, Any], bytes | None]] = [
         },
         None,
     ),
+    (  # Track A, A3: a binding price floor on a supply line that starts above 0 (c > 0), with
+        # Qd below c (the cost kink); values used by no other test
+        "economy.foundations.intervention",
+        "/api/v1/foundations/economy/intervention/simulate",
+        {
+            "demand_intercept": 742.5,
+            "demand_slope": 23.75,
+            "supply_intercept": 61.25,
+            "supply_slope": 18.5,
+            "intervention": {"kind": "price_floor", "price": 29.5},
+        },
+        None,
+    ),
 ]
 
 

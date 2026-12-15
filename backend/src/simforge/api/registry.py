@@ -18,7 +18,7 @@ from simforge.api.routes.economy import (
     SENSITIVITY,
     SOLOW,
 )
-from simforge.api.routes.foundations_economy import MARKET
+from simforge.api.routes.foundations_economy import INTERVENTION, MARKET
 from simforge.api.routes.foundations_physics import COLLISIONS as FOUNDATIONS_COLLISIONS
 from simforge.api.routes.foundations_physics import DECAY as FOUNDATIONS_DECAY
 from simforge.api.routes.foundations_physics import GRAVITY as FOUNDATIONS_GRAVITY
@@ -101,6 +101,7 @@ ENTRIES: tuple[ModelEntry[Any, Any, Any], ...] = (
     FOUNDATIONS_KINEMATICS,
     GAS,
     FOUNDATIONS_DECAY,
+    INTERVENTION,
 )
 
 _BY_ID = {entry.info.id: entry for entry in ENTRIES}

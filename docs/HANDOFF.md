@@ -1,4 +1,4 @@
-Last updated: 2026-12-14, IB Foundations P10 (radioactive decay) built in a project thread; draft PR open
+Last updated: 2026-12-15, IB Foundations P10 (radioactive decay) with main merged in (A3 merged); PR open
 Working branch: autopilot/working
 <!-- Overwrite after each meaningful task (skill simforge-status). Keep these headings: the
 start hook prints "Next action" and "Open decisions"; the fresh-session autopilot reads
@@ -9,13 +9,12 @@ other branch is warned by the start brief and shown this file from origin/<worki
 # SimForge handoff
 
 ## Next action
-The student-walkthrough bug fixes are merged and `main` is merged into this branch.
-Review the open
-PRs: A3 taxes, subsidies
-and price controls (`feature/ib-e3-government-intervention`) and P10 radioactive decay
-(`feature/ib-p10-radioactive-decay`). Each rewrites this file: whichever merges later gets main
-merged in. GitHub CI is the full check (decision 2026-12-10). Known red: none. The Next.js
-security notice still stops the first `next dev`/`next build` (a retry passes).
+A3 (taxes, subsidies and price controls) and the student-walkthrough bug fixes are merged, and
+`main` is merged into this branch. Review P10 radioactive decay
+(`feature/ib-p10-radioactive-decay`). The Phase 7 rollout is chosen (design system first; plan in
+`docs/plans/ROADMAP_7_PHASE_PLAN.md` on its own branch). GitHub CI is the full check (decision
+2026-12-10). Known red: none. The Next.js security notice still stops the first
+`next dev`/`next build` (a retry passes).
 
 ## Open decisions
 - **Phase 7 rollout:** recommended B (tokens and a shared page skeleton, then an IB page on the
@@ -23,7 +22,8 @@ security notice still stops the first `next dev`/`next build` (a retry passes).
 - **P10 scope (recommended options, 2026-12-14):** activity shown as the mean over a step (not a
   count rate; detectors and background out); a pointwise band; three half-life estimates; no
   shared random engine until Q3 needs one.
-- **A3 scope:** specific taxes only; a floor's surplus always bought; efficient rationing.
+- **A3 scope (merged):** specific taxes only (ad valorem later); a floor's surplus always bought;
+  efficient rationing; a before/after table until the Phase 7 design is chosen.
 - **Disc jams:** the resting-contact rule (plan PR #46) is still unbuilt; build only on your go.
 - **Learning log:** a 6.3-6.4 `DRAFT` is still owed; earlier drafts await you.
 - **Older notes:** a NumPy upgrade changes seeded draws (re-pin those golden runs, now including

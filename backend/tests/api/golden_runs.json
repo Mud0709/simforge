@@ -2139,5 +2139,39 @@
    "mean_at_half_life": 35.5,
    "mean_final": 2.1666666666666665
   }
+ },
+ {
+  "environment": {
+   "cpu": "Intel(R) Xeon(R) Processor @ 2.10GHz",
+   "numpy_version": "2.5.4",
+   "platform": "linux-x86_64",
+   "scipy_version": "1.18.1"
+  },
+  "inputs": {
+   "demand_intercept": 742.5,
+   "demand_slope": 23.75,
+   "intervention": {
+    "kind": "price_floor",
+    "price": 29.5
+   },
+   "supply_intercept": 61.25,
+   "supply_slope": 18.5
+  },
+  "model_id": "economy.foundations.intervention",
+  "model_version": "1.0.0",
+  "output_digest": "8de759020fe37ba9e5ee774da17837f077fe93900629733567072ce77183f07a",
+  "summary": {
+   "binding": true,
+   "consumer_price": 29.5,
+   "consumer_share": null,
+   "consumer_surplus": 36.91611842105264,
+   "deadweight_loss": 12891.705066568047,
+   "excess_demand": -565.125,
+   "government_balance": -16671.1875,
+   "kind": "price_floor",
+   "producer_price": 29.5,
+   "producer_surplus": 9856.6875,
+   "quantity_traded": 41.875
+  }
  }
 ]

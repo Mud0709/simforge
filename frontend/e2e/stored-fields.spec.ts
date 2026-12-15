@@ -659,6 +659,20 @@ const CASES: [string, string, Record<string, unknown>][] = [
     { n0: 37, half_life: 2.9, half_lives: 4, steps_per_half_life: 3, runs: 11, seed: 917 },
   ],
   [
+    // Track A, A3: a subsidy paid to buyers on a market no other test uses:
+    // Qd = 812 - 31.5P, Qs = -44 + 57.25P, so P* = 856/88.75 > 0. The stored inputs nest the
+    // policy (intervention.kind, intervention.per_unit, intervention.levied_on).
+    "economy.foundations.intervention (a subsidy paid to buyers)",
+    "/foundations/economy/intervention/simulate",
+    {
+      demand_intercept: 812,
+      demand_slope: 31.5,
+      supply_intercept: -44,
+      supply_slope: 57.25,
+      intervention: { kind: "subsidy", per_unit: 2.35, levied_on: "buyers" },
+    },
+  ],
+  [
     // IB Foundations P9: a Mars-like circular orbit no preset uses (summary: speed, period,
     // energies, escape speed and the 4.3 engine's eccentricity and period).
     "physics.foundations.gravity (a circular orbit round a Mars-like planet)",
