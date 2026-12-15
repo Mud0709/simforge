@@ -663,10 +663,10 @@ button.secondary[aria-pressed="true"] {
 }
 
 .result-sentence {
-  font-size: 1.125rem;
-  line-height: 1.5;
-  max-width: 60ch;
-  margin: 12px 0 0;
+  font-size: 1.25rem;
+  line-height: 1.45;
+  max-width: 52ch;
+  margin: 0 0 12px;
 }
 
 .workspace.instrument .stats {
@@ -707,7 +707,14 @@ button.secondary[aria-pressed="true"] {
 }
 
 @media (max-width: 860px) {
+  .workspace.instrument {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
   .workspace.instrument .ws-parameters {
+    position: static;
+    max-height: none;
+    overflow-y: visible;
     border-right: 0;
     border-bottom: 1px solid var(--border);
     padding-right: 0;
@@ -716,4 +723,24 @@ button.secondary[aria-pressed="true"] {
   .workspace.instrument .ws-main {
     padding-left: 0;
   }
+}
+
+/* Presets in the rail are choices, not the main action: quiet buttons, one row. */
+.workspace.instrument .presets {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 12px;
+}
+
+.workspace.instrument .presets button {
+  background: transparent;
+  color: var(--fg);
+  border: 1px solid var(--border);
+  font-weight: 500;
+}
+
+.workspace.instrument .presets button:hover {
+  border-color: var(--accent);
+  color: var(--accent);
 }

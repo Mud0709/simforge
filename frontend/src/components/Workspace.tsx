@@ -58,7 +58,7 @@ export function Workspace({
    * element, with sections drawn as plain rules instead of cards. "cards" is the older layout.
    */
   layout?: "cards" | "instrument";
-  /** One or two plain sentences with the key numbers, shown directly under the charts. */
+  /** One or two plain sentences with the key numbers, shown at the top of the charts. */
   sentence?: ReactNode;
 }) {
   const region = (id: OutputRegion, title: string) => {
@@ -69,15 +69,20 @@ export function Workspace({
         {hasContent && staleNote && INPUT_DEPENDENT.has(id) && (
           <p className="api-error stale">{staleNote}</p>
         )}
-        {hasContent ? content : <p className="empty">{placeholders[id]}</p>}
         {id === "visualisation" && hasContent && sentence ? (
           <p className="result-sentence" data-testid="result-sentence">
             {sentence}
           </p>
         ) : null}
+        {hasContent ? content : <p className="empty">{placeholders[id]}</p>}
       </Section>
     );
   };
+  const referenceSection = reference !== null && reference !== undefined && reference !== false && (
+    <Section id="reference" title="Reference run">
+      {reference}
+    </Section>
+  );
   return (
     <div className={layout === "instrument" ? "workspace instrument" : "workspace"}>
       <Section id="parameters" title="Parameters" className="ws-parameters">
@@ -87,12 +92,10 @@ export function Workspace({
         <p className="sr-only" role="status" aria-live="polite">
           {status}
         </p>
-        {reference !== null && reference !== undefined && reference !== false && (
-          <Section id="reference" title="Reference run">
-            {reference}
-          </Section>
-        )}
+        {/* Instrument layout: the chart comes first, the reference-run controls after it. */}
+        {layout !== "instrument" && referenceSection}
         {region("visualisation", "Visualisation")}
+        {layout === "instrument" && referenceSection}
         {region("results", "Results")}
         {/* Full width: validation tables (exact vs numerical, per-run checks) need the room. */}
         {region("assumptions", "Assumptions")}

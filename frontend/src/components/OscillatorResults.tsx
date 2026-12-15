@@ -19,6 +19,7 @@ const MODEL_ID = "physics.oscillator";
 type Props = { result: OscillatorResponse };
 
 /** A number with its unit, or "none" and the reason it does not exist (null is never 0). */
+// Numbers and their units are joined by a no-break space so a unit never starts a line.
 const s3 = (x: number) => formatSig(x, 3);
 
 /**
@@ -34,23 +35,23 @@ export function oscillatorSentence(result: OscillatorResponse): string {
     const T = s3(d.damped_period ?? NaN);
     first =
       (result.parameters.drive_amplitude ?? 0) > 0
-        ? `No damping: on its own one swing would take ${T} s, but nothing removes the energy ` +
+        ? `No damping: on its own one swing would take ${T}\u00a0s, but nothing removes the energy ` +
           "the drive adds, so the swing never settles to a steady size."
-        : `No damping: one swing takes ${T} s, and its size never changes.`;
+        : `No damping: one swing takes ${T}\u00a0s, and its size never changes.`;
   } else if (d.regime === "underdamped") {
     first =
-      `Underdamped: one swing takes ${s3(d.damped_period ?? NaN)} s, and the ` +
-      `${ss ? "starting swing" : "swing"} halves in size every ${s3(Math.LN2 / d.damping_rate)} s.`;
+      `Underdamped: one swing takes ${s3(d.damped_period ?? NaN)}\u00a0s, and the ` +
+      `${ss ? "starting swing" : "swing"} halves in size every ${s3(Math.LN2 / d.damping_rate)}\u00a0s.`;
   } else if (d.regime === "critically_damped") {
     first = "Critically damped: it returns to equilibrium without swinging past it.";
   } else {
     const slow = d.damping_rate - (d.overdamped_rate ?? NaN);
     first =
       "Overdamped: it creeps back to equilibrium without swinging past it, " +
-      `shrinking by a factor of e (to about 37%) every ${s3(1 / slow)} s once the fast part has gone.`;
+      `shrinking by a factor of e (to about 37%) every ${s3(1 / slow)}\u00a0s once the fast part has gone.`;
   }
   if (!ss) return first;
-  return `${first} The drive then holds it in a steady swing of amplitude ${s3(ss.amplitude)} m.`;
+  return `${first} The drive then holds it in a steady swing of amplitude ${s3(ss.amplitude)}\u00a0m.`;
 }
 
 function value(x: number | null, unit: string, why: string): string {

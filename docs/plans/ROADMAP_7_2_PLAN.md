@@ -9,11 +9,12 @@ then moves the other labs over in batches. No model, API or stored-data change.
   Solver or method settings sit in a closed `<details>` ("Solver settings") unless the page is
   about the solver (integrator pages keep them open).
 - **Stage** (right): the charts first and largest; no card border around them.
-- **Result sentence** directly under the chart: one or two sentences in plain words with the
+- **Result sentence** at the top of the chart area, as its headline: one or two sentences in plain words with the
   key numbers and units, generated from the response (never from the client's own maths).
   Example: "Underdamped: one swing takes 1.29 s, and the swing halves every 1.73 s."
 - **Readout list**: the existing results `<dl>` restyled as a compact two-column list (label,
   value with unit), keeping the "(formula)", "(numerical)", "(exact)" labels.
+- **Reference run** controls move below the charts (the chart comes first).
 - **Assumptions and Validation** follow as plain sections (top rule, no card), unchanged in
   content. Section headings lose the uppercase letter-spaced eyebrow style.
 - Region names (`Visualisation`, `Results`, `Assumptions`, `Validation`, `Parameters`) and
@@ -21,7 +22,7 @@ then moves the other labs over in batches. No model, API or stored-data change.
 
 ## Slices
 1. **Skeleton + oscillator.** `Workspace` gains `layout?: "cards" | "instrument"` (default
-   `"cards"`, so no other page changes) and a `sentence` slot rendered under the
+   `"cards"`, so no other page changes) and a `sentence` slot rendered at the top of the
    visualisation. CSS for `.workspace.instrument`. Oscillator page: shorter intro, solver
    settings folded, result sentence from `OscillatorResponse` (regime, damped period,
    half-life ln 2 / γ, steady-state amplitude when driven). Unit tests for the sentence

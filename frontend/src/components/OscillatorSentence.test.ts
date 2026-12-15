@@ -1,6 +1,13 @@
 import type { OscillatorResponse } from "@/lib/api/client";
 
-import { oscillatorSentence } from "./OscillatorResults";
+import { oscillatorSentence as raw } from "./OscillatorResults";
+
+// A number and its unit are joined by a no-break space; compare with ordinary spaces.
+const oscillatorSentence = (r: OscillatorResponse) => {
+  const s = raw(r);
+  expect(s).not.toMatch(/\d (s|m)\b/);
+  return s.replaceAll("\u00a0", " ");
+};
 
 // Hand-computed cases (m = 1 kg throughout). The sentence must use the response's formulas:
 // half-life of the free swing ln 2 / γ, and for an overdamped run 1 / (γ − β).
