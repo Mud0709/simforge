@@ -6620,6 +6620,86 @@
         "title": "FoundationsDecayResponse",
         "type": "object"
       },
+      "FoundationsGraphingRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "points": {
+            "description": "The data points, in any order.",
+            "items": {
+              "$ref": "#/components/schemas/GraphPoint"
+            },
+            "maxItems": 50,
+            "minItems": 3,
+            "title": "Points",
+            "type": "array"
+          },
+          "save_experiment": {
+            "default": true,
+            "title": "Save Experiment",
+            "type": "boolean"
+          }
+        },
+        "title": "FoundationsGraphingRequest",
+        "type": "object"
+      },
+      "FoundationsGraphingResponse": {
+        "additionalProperties": false,
+        "properties": {
+          "assumptions": {
+            "items": {
+              "$ref": "#/components/schemas/Assumption"
+            },
+            "title": "Assumptions",
+            "type": "array"
+          },
+          "checks": {
+            "items": {
+              "$ref": "#/components/schemas/ValidationCheck"
+            },
+            "title": "Checks",
+            "type": "array"
+          },
+          "metadata": {
+            "$ref": "#/components/schemas/RunMetadata"
+          },
+          "model": {
+            "$ref": "#/components/schemas/ModelInfo"
+          },
+          "notes": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Notes",
+            "type": "array"
+          },
+          "parameters": {
+            "$ref": "#/components/schemas/GraphingInputs",
+            "description": "The inputs, echoed."
+          },
+          "result": {
+            "$ref": "#/components/schemas/GraphingOut"
+          },
+          "units": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "title": "Units",
+            "type": "object"
+          }
+        },
+        "required": [
+          "model",
+          "parameters",
+          "units",
+          "assumptions",
+          "result",
+          "checks",
+          "notes",
+          "metadata"
+        ],
+        "title": "FoundationsGraphingResponse",
+        "type": "object"
+      },
       "FoundationsGravityRequest": {
         "additionalProperties": false,
         "properties": {
@@ -6998,6 +7078,155 @@
           "metadata"
         ],
         "title": "FoundationsShmResponse",
+        "type": "object"
+      },
+      "FoundationsUncertaintyRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "a": {
+            "default": 10.0,
+            "description": "Measured value a.",
+            "maximum": 1000000000000.0,
+            "minimum": -1000000000000.0,
+            "title": "A",
+            "type": "number"
+          },
+          "b": {
+            "default": 5.0,
+            "description": "Measured value b (not used by power, still checked).",
+            "maximum": 1000000000000.0,
+            "minimum": -1000000000000.0,
+            "title": "B",
+            "type": "number"
+          },
+          "delta_a": {
+            "default": 0.1,
+            "description": "Absolute uncertainty \u0394a (the half-width of the range a \u00b1 \u0394a).",
+            "maximum": 1000000000000.0,
+            "minimum": 1e-30,
+            "title": "Delta A",
+            "type": "number"
+          },
+          "delta_b": {
+            "default": 0.2,
+            "description": "Absolute uncertainty \u0394b.",
+            "maximum": 1000000000000.0,
+            "minimum": 1e-30,
+            "title": "Delta B",
+            "type": "number"
+          },
+          "error_shape": {
+            "default": "uniform",
+            "description": "uniform: every value in a \u00b1 \u0394a equally likely; normal: \u0394a is one standard deviation. Used only by the Monte Carlo sample (beyond the IB syllabus).",
+            "enum": [
+              "uniform",
+              "normal"
+            ],
+            "title": "Error Shape",
+            "type": "string"
+          },
+          "exponent": {
+            "default": 2.0,
+            "description": "n for power (a\u207f); not 0. Ignored otherwise.",
+            "maximum": 4.0,
+            "minimum": -4.0,
+            "title": "Exponent",
+            "type": "number"
+          },
+          "operation": {
+            "default": "multiply",
+            "description": "What to do with a and b.",
+            "enum": [
+              "add",
+              "subtract",
+              "multiply",
+              "divide",
+              "power"
+            ],
+            "title": "Operation",
+            "type": "string"
+          },
+          "samples": {
+            "default": 100000,
+            "description": "Monte Carlo sample size M (10\u2076 is about 16 MB of arrays, on purpose).",
+            "maximum": 1000000.0,
+            "minimum": 10000.0,
+            "title": "Samples",
+            "type": "integer"
+          },
+          "save_experiment": {
+            "default": true,
+            "title": "Save Experiment",
+            "type": "boolean"
+          },
+          "seed": {
+            "default": 12345,
+            "description": "Seed of one PCG64 stream: the same seed gives the same sample.",
+            "maximum": 9007199254740991.0,
+            "minimum": 0.0,
+            "title": "Seed",
+            "type": "integer"
+          }
+        },
+        "title": "FoundationsUncertaintyRequest",
+        "type": "object"
+      },
+      "FoundationsUncertaintyResponse": {
+        "additionalProperties": false,
+        "properties": {
+          "assumptions": {
+            "items": {
+              "$ref": "#/components/schemas/Assumption"
+            },
+            "title": "Assumptions",
+            "type": "array"
+          },
+          "checks": {
+            "items": {
+              "$ref": "#/components/schemas/ValidationCheck"
+            },
+            "title": "Checks",
+            "type": "array"
+          },
+          "metadata": {
+            "$ref": "#/components/schemas/RunMetadata"
+          },
+          "model": {
+            "$ref": "#/components/schemas/ModelInfo"
+          },
+          "notes": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Notes",
+            "type": "array"
+          },
+          "parameters": {
+            "$ref": "#/components/schemas/UncertaintyInputs",
+            "description": "The inputs, echoed."
+          },
+          "result": {
+            "$ref": "#/components/schemas/UncertaintyOut"
+          },
+          "units": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "title": "Units",
+            "type": "object"
+          }
+        },
+        "required": [
+          "model",
+          "parameters",
+          "units",
+          "assumptions",
+          "result",
+          "checks",
+          "notes",
+          "metadata"
+        ],
+        "title": "FoundationsUncertaintyResponse",
         "type": "object"
       },
       "Frames": {
@@ -7482,6 +7711,166 @@
         "title": "GasSpecies",
         "type": "object"
       },
+      "GraphPoint": {
+        "additionalProperties": false,
+        "properties": {
+          "delta_y": {
+            "description": "Absolute uncertainty \u0394y: the bar runs y \u00b1 \u0394y.",
+            "exclusiveMinimum": 0.0,
+            "maximum": 1000000000000.0,
+            "title": "Delta Y",
+            "type": "number"
+          },
+          "x": {
+            "description": "x value.",
+            "maximum": 1000000000000.0,
+            "minimum": -1000000000000.0,
+            "title": "X",
+            "type": "number"
+          },
+          "y": {
+            "description": "y value.",
+            "maximum": 1000000000000.0,
+            "minimum": -1000000000000.0,
+            "title": "Y",
+            "type": "number"
+          }
+        },
+        "required": [
+          "x",
+          "y",
+          "delta_y"
+        ],
+        "title": "GraphPoint",
+        "type": "object"
+      },
+      "GraphingInputs": {
+        "additionalProperties": false,
+        "description": "The run's inputs (echoed in the response; the request adds save_experiment).",
+        "properties": {
+          "points": {
+            "description": "The data points, in any order.",
+            "items": {
+              "$ref": "#/components/schemas/GraphPoint"
+            },
+            "maxItems": 50,
+            "minItems": 3,
+            "title": "Points",
+            "type": "array"
+          }
+        },
+        "title": "GraphingInputs",
+        "type": "object"
+      },
+      "GraphingOut": {
+        "additionalProperties": false,
+        "properties": {
+          "fallback_max": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Line"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "When no line fits: the line from the bottom of the first bar to the top of the last (by x), the usual by-eye construction; None otherwise."
+          },
+          "fallback_min": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Line"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "From the top of the first bar to the bottom of the last."
+          },
+          "gradient_se": {
+            "description": "Standard error of the least-squares gradient from the residuals, \u221a(\u03a3r\u00b2/((n \u2212 2)\u00b7Sxx)) (extension).",
+            "title": "Gradient Se",
+            "type": "number"
+          },
+          "gradient_uncertainty": {
+            "description": "(m_max \u2212 m_min)/2, from the exact lines or the fallback.",
+            "title": "Gradient Uncertainty",
+            "type": "number"
+          },
+          "gradient_uncertainty_largest_gap": {
+            "description": "max(|m_max \u2212 m_LS|, |m_LS \u2212 m_min|): the other convention students meet.",
+            "title": "Gradient Uncertainty Largest Gap",
+            "type": "number"
+          },
+          "intercept_se": {
+            "description": "\u221a(\u03a3r\u00b2/(n \u2212 2)\u00b7(1/n + x\u0304\u00b2/Sxx)) (extension).",
+            "title": "Intercept Se",
+            "type": "number"
+          },
+          "intercept_uncertainty": {
+            "description": "|c(max line) \u2212 c(min line)|/2: the IB convention.",
+            "title": "Intercept Uncertainty",
+            "type": "number"
+          },
+          "least_squares": {
+            "$ref": "#/components/schemas/Line",
+            "description": "Ordinary least squares (extension: not in the IB guide)."
+          },
+          "line_fits_all": {
+            "description": "Whether any straight line passes through every error bar.",
+            "title": "Line Fits All",
+            "type": "boolean"
+          },
+          "ls_fits_all": {
+            "description": "Whether the least-squares line passes through every bar.",
+            "title": "Ls Fits All",
+            "type": "boolean"
+          },
+          "max_line": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Line"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The line through every bar with the largest gradient (None when none fits)."
+          },
+          "min_line": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Line"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The line through every bar with the smallest gradient."
+          },
+          "n_points": {
+            "title": "N Points",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "n_points",
+          "least_squares",
+          "gradient_se",
+          "intercept_se",
+          "line_fits_all",
+          "max_line",
+          "min_line",
+          "fallback_max",
+          "fallback_min",
+          "gradient_uncertainty",
+          "gradient_uncertainty_largest_gap",
+          "intercept_uncertainty",
+          "ls_fits_all"
+        ],
+        "title": "GraphingOut",
+        "type": "object"
+      },
       "GrowthFit": {
         "additionalProperties": false,
         "description": "Observed (fitted), not proved: least squares of log\u2081\u2080 of each orbit's largest |error| on\nlog\u2081\u2080 k over the orbits k \u2265 1 where it is finite and non-zero (plan D6, fitted on the largest\nerror in each orbit since the 4.4 review). Null slope: fewer than 3 points.",
@@ -7610,6 +7999,33 @@
           "environment"
         ],
         "title": "Health",
+        "type": "object"
+      },
+      "Histogram": {
+        "additionalProperties": false,
+        "properties": {
+          "counts": {
+            "description": "40 bin counts.",
+            "items": {
+              "type": "integer"
+            },
+            "title": "Counts",
+            "type": "array"
+          },
+          "edges": {
+            "description": "41 bin edges over the sample's range.",
+            "items": {
+              "type": "number"
+            },
+            "title": "Edges",
+            "type": "array"
+          }
+        },
+        "required": [
+          "edges",
+          "counts"
+        ],
+        "title": "Histogram",
         "type": "object"
       },
       "HistogramBins": {
@@ -9051,6 +9467,25 @@
           "note"
         ],
         "title": "KpssOut",
+        "type": "object"
+      },
+      "Line": {
+        "additionalProperties": false,
+        "properties": {
+          "gradient": {
+            "title": "Gradient",
+            "type": "number"
+          },
+          "intercept": {
+            "title": "Intercept",
+            "type": "number"
+          }
+        },
+        "required": [
+          "gradient",
+          "intercept"
+        ],
+        "title": "Line",
         "type": "object"
       },
       "LineMotion": {
@@ -16822,6 +17257,12 @@
                 "$ref": "#/components/schemas/FoundationsDecayResponse"
               },
               {
+                "$ref": "#/components/schemas/FoundationsUncertaintyResponse"
+              },
+              {
+                "$ref": "#/components/schemas/FoundationsGraphingResponse"
+              },
+              {
                 "$ref": "#/components/schemas/InterventionResponse"
               }
             ],
@@ -21372,6 +21813,239 @@
         "title": "TwoBodyResponse",
         "type": "object"
       },
+      "UncertaintyInputs": {
+        "additionalProperties": false,
+        "description": "The run's inputs (echoed in the response; the request adds save_experiment).",
+        "properties": {
+          "a": {
+            "default": 10.0,
+            "description": "Measured value a.",
+            "maximum": 1000000000000.0,
+            "minimum": -1000000000000.0,
+            "title": "A",
+            "type": "number"
+          },
+          "b": {
+            "default": 5.0,
+            "description": "Measured value b (not used by power, still checked).",
+            "maximum": 1000000000000.0,
+            "minimum": -1000000000000.0,
+            "title": "B",
+            "type": "number"
+          },
+          "delta_a": {
+            "default": 0.1,
+            "description": "Absolute uncertainty \u0394a (the half-width of the range a \u00b1 \u0394a).",
+            "maximum": 1000000000000.0,
+            "minimum": 1e-30,
+            "title": "Delta A",
+            "type": "number"
+          },
+          "delta_b": {
+            "default": 0.2,
+            "description": "Absolute uncertainty \u0394b.",
+            "maximum": 1000000000000.0,
+            "minimum": 1e-30,
+            "title": "Delta B",
+            "type": "number"
+          },
+          "error_shape": {
+            "default": "uniform",
+            "description": "uniform: every value in a \u00b1 \u0394a equally likely; normal: \u0394a is one standard deviation. Used only by the Monte Carlo sample (beyond the IB syllabus).",
+            "enum": [
+              "uniform",
+              "normal"
+            ],
+            "title": "Error Shape",
+            "type": "string"
+          },
+          "exponent": {
+            "default": 2.0,
+            "description": "n for power (a\u207f); not 0. Ignored otherwise.",
+            "maximum": 4.0,
+            "minimum": -4.0,
+            "title": "Exponent",
+            "type": "number"
+          },
+          "operation": {
+            "default": "multiply",
+            "description": "What to do with a and b.",
+            "enum": [
+              "add",
+              "subtract",
+              "multiply",
+              "divide",
+              "power"
+            ],
+            "title": "Operation",
+            "type": "string"
+          },
+          "samples": {
+            "default": 100000,
+            "description": "Monte Carlo sample size M (10\u2076 is about 16 MB of arrays, on purpose).",
+            "maximum": 1000000.0,
+            "minimum": 10000.0,
+            "title": "Samples",
+            "type": "integer"
+          },
+          "seed": {
+            "default": 12345,
+            "description": "Seed of one PCG64 stream: the same seed gives the same sample.",
+            "maximum": 9007199254740991.0,
+            "minimum": 0.0,
+            "title": "Seed",
+            "type": "integer"
+          }
+        },
+        "title": "UncertaintyInputs",
+        "type": "object"
+      },
+      "UncertaintyOut": {
+        "additionalProperties": false,
+        "properties": {
+          "exact_deviation": {
+            "description": "max(f_max \u2212 f, f \u2212 f_min): the true worst case about the central value.",
+            "title": "Exact Deviation",
+            "type": "number"
+          },
+          "exact_max": {
+            "description": "Largest f over the box (a corner).",
+            "title": "Exact Max",
+            "type": "number"
+          },
+          "exact_mean": {
+            "description": "Mean of f by Gauss quadrature.",
+            "title": "Exact Mean",
+            "type": "number"
+          },
+          "exact_min": {
+            "description": "Smallest f over the box a \u00b1 \u0394a, b \u00b1 \u0394b (a corner).",
+            "title": "Exact Min",
+            "type": "number"
+          },
+          "exact_sd": {
+            "description": "Standard deviation of f by Gauss quadrature.",
+            "title": "Exact Sd",
+            "type": "number"
+          },
+          "fractional_a": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "\u0394a/|a| (None when a = 0).",
+            "title": "Fractional A"
+          },
+          "fractional_b": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "\u0394b/|b| (None for power or when b = 0).",
+            "title": "Fractional B"
+          },
+          "histogram": {
+            "$ref": "#/components/schemas/Histogram"
+          },
+          "ib_absolute": {
+            "description": "\u0394f by the IB rule.",
+            "title": "Ib Absolute",
+            "type": "number"
+          },
+          "ib_fractional": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "\u0394f/|f| by the IB rule (None when f = 0).",
+            "title": "Ib Fractional"
+          },
+          "ib_gap": {
+            "description": "exact_deviation \u2212 ib_absolute: 0 for sums; the neglected second-order term for products, quotients and powers.",
+            "title": "Ib Gap",
+            "type": "number"
+          },
+          "mc_max": {
+            "title": "Mc Max",
+            "type": "number"
+          },
+          "mc_max_deviation": {
+            "description": "The sample's largest distance from the central value f.",
+            "title": "Mc Max Deviation",
+            "type": "number"
+          },
+          "mc_mean": {
+            "description": "Mean of the Monte Carlo sample.",
+            "title": "Mc Mean",
+            "type": "number"
+          },
+          "mc_min": {
+            "title": "Mc Min",
+            "type": "number"
+          },
+          "mc_sd": {
+            "description": "Standard deviation of the sample (ddof 1).",
+            "title": "Mc Sd",
+            "type": "number"
+          },
+          "quadrature_sd": {
+            "description": "First-order spread \u221a((\u2202f/\u2202a\u00b7\u03c3a)\u00b2 + (\u2202f/\u2202b\u00b7\u03c3b)\u00b2): an approximation.",
+            "title": "Quadrature Sd",
+            "type": "number"
+          },
+          "sigma_a": {
+            "description": "Standard deviation of a: \u0394a/\u221a3 (uniform) or \u0394a (normal).",
+            "title": "Sigma A",
+            "type": "number"
+          },
+          "sigma_b": {
+            "description": "Standard deviation of b, the same way.",
+            "title": "Sigma B",
+            "type": "number"
+          },
+          "value": {
+            "description": "f at the measured values: the central result.",
+            "title": "Value",
+            "type": "number"
+          }
+        },
+        "required": [
+          "value",
+          "fractional_a",
+          "fractional_b",
+          "ib_absolute",
+          "ib_fractional",
+          "exact_min",
+          "exact_max",
+          "exact_deviation",
+          "ib_gap",
+          "sigma_a",
+          "sigma_b",
+          "quadrature_sd",
+          "exact_mean",
+          "exact_sd",
+          "mc_mean",
+          "mc_sd",
+          "mc_min",
+          "mc_max",
+          "mc_max_deviation",
+          "histogram"
+        ],
+        "title": "UncertaintyOut",
+        "type": "object"
+      },
       "UploadSource": {
         "additionalProperties": false,
         "properties": {
@@ -23616,6 +24290,94 @@
         ]
       }
     },
+    "/api/v1/foundations/physics/graphing/info": {
+      "get": {
+        "operationId": "foundations_graphing_info_api_v1_foundations_physics_graphing_info_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ModelInfo"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Foundations Graphing Info",
+        "tags": [
+          "foundations"
+        ]
+      }
+    },
+    "/api/v1/foundations/physics/graphing/presets": {
+      "get": {
+        "operationId": "foundations_graphing_presets_api_v1_foundations_physics_graphing_presets_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "additionalProperties": true,
+                    "type": "object"
+                  },
+                  "title": "Response Foundations Graphing Presets Api V1 Foundations Physics Graphing Presets Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Foundations Graphing Presets",
+        "tags": [
+          "foundations"
+        ]
+      }
+    },
+    "/api/v1/foundations/physics/graphing/simulate": {
+      "post": {
+        "operationId": "simulate_foundations_graphing_api_v1_foundations_physics_graphing_simulate_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/FoundationsGraphingRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FoundationsGraphingResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Simulate Foundations Graphing",
+        "tags": [
+          "foundations"
+        ]
+      }
+    },
     "/api/v1/foundations/physics/gravity/info": {
       "get": {
         "operationId": "foundations_gravity_info_api_v1_foundations_physics_gravity_info_get",
@@ -23875,6 +24637,94 @@
           }
         },
         "summary": "Simulate Foundations Shm",
+        "tags": [
+          "foundations"
+        ]
+      }
+    },
+    "/api/v1/foundations/physics/uncertainty/info": {
+      "get": {
+        "operationId": "foundations_uncertainty_info_api_v1_foundations_physics_uncertainty_info_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ModelInfo"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Foundations Uncertainty Info",
+        "tags": [
+          "foundations"
+        ]
+      }
+    },
+    "/api/v1/foundations/physics/uncertainty/presets": {
+      "get": {
+        "operationId": "foundations_uncertainty_presets_api_v1_foundations_physics_uncertainty_presets_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "additionalProperties": true,
+                    "type": "object"
+                  },
+                  "title": "Response Foundations Uncertainty Presets Api V1 Foundations Physics Uncertainty Presets Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Foundations Uncertainty Presets",
+        "tags": [
+          "foundations"
+        ]
+      }
+    },
+    "/api/v1/foundations/physics/uncertainty/simulate": {
+      "post": {
+        "operationId": "simulate_foundations_uncertainty_api_v1_foundations_physics_uncertainty_simulate_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/FoundationsUncertaintyRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FoundationsUncertaintyResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Simulate Foundations Uncertainty",
         "tags": [
           "foundations"
         ]

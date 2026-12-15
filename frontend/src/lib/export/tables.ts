@@ -47,6 +47,8 @@ import type {
   FoundationsGravityResponse,
   FoundationsShmResponse,
   FoundationsDecayResponse,
+  FoundationsUncertaintyResponse,
+  FoundationsGraphingResponse,
   FoundationsKinematicsResponse,
 } from "@/lib/api/client";
 import type { Cell, Column, Table } from "./csv";
@@ -690,6 +692,126 @@ export function foundationsKinematicsTables(r: FoundationsKinematicsResponse): T
     }
   }
   return tables;
+}
+
+/** IB Foundations P11 (propagation): the results as one row each, and the sample histogram. */
+export function foundationsUncertaintyTables(r: FoundationsUncertaintyResponse): Table[] {
+  const u = r.result;
+  const rows: [string, number | null][] = [
+    ["value", u.value],
+    ["fractional_a", u.fractional_a ?? null],
+    ["fractional_b", u.fractional_b ?? null],
+    ["ib_absolute", u.ib_absolute],
+    ["ib_fractional", u.ib_fractional ?? null],
+    ["exact_min", u.exact_min],
+    ["exact_max", u.exact_max],
+    ["exact_deviation", u.exact_deviation],
+    ["ib_gap", u.ib_gap],
+    ["sigma_a", u.sigma_a],
+    ["sigma_b", u.sigma_b],
+    ["quadrature_sd", u.quadrature_sd],
+    ["exact_mean", u.exact_mean],
+    ["exact_sd", u.exact_sd],
+    ["mc_mean", u.mc_mean],
+    ["mc_sd", u.mc_sd],
+    ["mc_min", u.mc_min],
+    ["mc_max", u.mc_max],
+  ];
+  const none: Units = {};
+  return [
+    {
+      name: "results",
+      label: "IB rule and exact worst case (formulas); quadrature and exact moments; sample",
+      columns: [
+        col(
+          "quantity",
+          rows.map(([k]) => k),
+          none,
+          "",
+        ),
+        col(
+          "value",
+          rows.map(([, v]) => v),
+          none,
+          "",
+        ),
+      ],
+    },
+    {
+      name: "histogram",
+      label: "Monte Carlo sample histogram (random, seeded)",
+      columns: [
+        col("bin_low", u.histogram.edges.slice(0, -1), none, ""),
+        col("bin_high", u.histogram.edges.slice(1), none, ""),
+        col("count", u.histogram.counts, none, ""),
+      ],
+    },
+  ];
+}
+
+/** IB Foundations P11 (graphing): the points and the lines. */
+export function foundationsGraphingTables(r: FoundationsGraphingResponse): Table[] {
+  const g = r.result;
+  const p = r.parameters.points ?? [];
+  const none: Units = {};
+  const lines: [string, { gradient: number; intercept: number } | null | undefined][] = [
+    ["least_squares", g.least_squares],
+    ["max_gradient", g.max_line],
+    ["min_gradient", g.min_line],
+    ["fallback_max", g.fallback_max],
+    ["fallback_min", g.fallback_min],
+  ];
+  const shown = lines.filter(([, l]) => l != null);
+  return [
+    {
+      name: "points",
+      label: "data points with y uncertainty",
+      columns: [
+        col(
+          "x",
+          p.map((q) => q.x),
+          none,
+          "",
+        ),
+        col(
+          "y",
+          p.map((q) => q.y),
+          none,
+          "",
+        ),
+        col(
+          "delta_y",
+          p.map((q) => q.delta_y),
+          none,
+          "",
+        ),
+      ],
+    },
+    {
+      name: "lines",
+      label: "straight lines y = mx + c (max/min exact through every bar, or the by-eye fallback)",
+      columns: [
+        col(
+          "line",
+          shown.map(([k]) => k),
+          none,
+          "",
+        ),
+        col(
+          "gradient",
+          shown.map(([, l]) => l!.gradient),
+          none,
+          "",
+        ),
+        col(
+          "intercept",
+          shown.map(([, l]) => l!.intercept),
+          none,
+          "",
+        ),
+      ],
+    },
+  ];
 }
 
 /** IB Foundations P5: x, v, a and the energies over two periods, and the engine's x. */
@@ -1683,6 +1805,8 @@ export type ExportableResponse =
   | FoundationsGravityResponse
   | FoundationsShmResponse
   | FoundationsDecayResponse
+  | FoundationsUncertaintyResponse
+  | FoundationsGraphingResponse
   | FoundationsKinematicsResponse
   | SolowResponse
   | MultiplierResponse
@@ -1742,6 +1866,10 @@ export function exportTables(response: ExportableResponse): Table[] {
       return foundationsShmTables(response as FoundationsShmResponse);
     case "physics.foundations.decay":
       return foundationsDecayTables(response as FoundationsDecayResponse);
+    case "physics.foundations.uncertainty":
+      return foundationsUncertaintyTables(response as FoundationsUncertaintyResponse);
+    case "physics.foundations.graphing":
+      return foundationsGraphingTables(response as FoundationsGraphingResponse);
     case "physics.foundations.kinematics":
       return foundationsKinematicsTables(response as FoundationsKinematicsResponse);
     case "economy.solow":

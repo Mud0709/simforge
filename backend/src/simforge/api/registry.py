@@ -21,9 +21,11 @@ from simforge.api.routes.economy import (
 from simforge.api.routes.foundations_economy import INTERVENTION, MARKET
 from simforge.api.routes.foundations_physics import COLLISIONS as FOUNDATIONS_COLLISIONS
 from simforge.api.routes.foundations_physics import DECAY as FOUNDATIONS_DECAY
+from simforge.api.routes.foundations_physics import GRAPHING as FOUNDATIONS_GRAPHING
 from simforge.api.routes.foundations_physics import GRAVITY as FOUNDATIONS_GRAVITY
 from simforge.api.routes.foundations_physics import KINEMATICS as FOUNDATIONS_KINEMATICS
 from simforge.api.routes.foundations_physics import SHM as FOUNDATIONS_SHM
+from simforge.api.routes.foundations_physics import UNCERTAINTY as FOUNDATIONS_UNCERTAINTY
 from simforge.api.routes.foundations_quant import DESCRIPTIVE
 from simforge.api.routes.kinetic import GAS
 from simforge.api.routes.orbit_integrators import ORBIT_INTEGRATORS
@@ -101,6 +103,8 @@ ENTRIES: tuple[ModelEntry[Any, Any, Any], ...] = (
     FOUNDATIONS_KINEMATICS,
     GAS,
     FOUNDATIONS_DECAY,
+    FOUNDATIONS_UNCERTAINTY,
+    FOUNDATIONS_GRAPHING,
     INTERVENTION,
 )
 

@@ -575,6 +575,57 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  "/api/v1/foundations/physics/graphing/info": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Foundations Graphing Info */
+    get: operations["foundations_graphing_info_api_v1_foundations_physics_graphing_info_get"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/foundations/physics/graphing/presets": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Foundations Graphing Presets */
+    get: operations["foundations_graphing_presets_api_v1_foundations_physics_graphing_presets_get"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/foundations/physics/graphing/simulate": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** Simulate Foundations Graphing */
+    post: operations["simulate_foundations_graphing_api_v1_foundations_physics_graphing_simulate_post"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   "/api/v1/foundations/physics/gravity/info": {
     parameters: {
       query?: never;
@@ -722,6 +773,57 @@ export interface paths {
     put?: never;
     /** Simulate Foundations Shm */
     post: operations["simulate_foundations_shm_api_v1_foundations_physics_shm_simulate_post"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/foundations/physics/uncertainty/info": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Foundations Uncertainty Info */
+    get: operations["foundations_uncertainty_info_api_v1_foundations_physics_uncertainty_info_get"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/foundations/physics/uncertainty/presets": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Foundations Uncertainty Presets */
+    get: operations["foundations_uncertainty_presets_api_v1_foundations_physics_uncertainty_presets_get"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/foundations/physics/uncertainty/simulate": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** Simulate Foundations Uncertainty */
+    post: operations["simulate_foundations_uncertainty_api_v1_foundations_physics_uncertainty_simulate_post"];
     delete?: never;
     options?: never;
     head?: never;
@@ -4397,6 +4499,37 @@ export interface components {
         [key: string]: string;
       };
     };
+    /** FoundationsGraphingRequest */
+    FoundationsGraphingRequest: {
+      /**
+       * Points
+       * @description The data points, in any order.
+       */
+      points?: components["schemas"]["GraphPoint"][];
+      /**
+       * Save Experiment
+       * @default true
+       */
+      save_experiment?: boolean;
+    };
+    /** FoundationsGraphingResponse */
+    FoundationsGraphingResponse: {
+      /** Assumptions */
+      assumptions: components["schemas"]["Assumption"][];
+      /** Checks */
+      checks: components["schemas"]["ValidationCheck"][];
+      metadata: components["schemas"]["RunMetadata"];
+      model: components["schemas"]["ModelInfo"];
+      /** Notes */
+      notes: string[];
+      /** @description The inputs, echoed. */
+      parameters: components["schemas"]["GraphingInputs"];
+      result: components["schemas"]["GraphingOut"];
+      /** Units */
+      units: {
+        [key: string]: string;
+      };
+    };
     /** FoundationsGravityRequest */
     FoundationsGravityRequest: {
       /**
@@ -4493,6 +4626,88 @@ export interface components {
       /** Setup */
       setup: components["schemas"]["SpringSHM"] | components["schemas"]["PendulumSHM"];
       shm: components["schemas"]["ShmOut"];
+      /** Units */
+      units: {
+        [key: string]: string;
+      };
+    };
+    /** FoundationsUncertaintyRequest */
+    FoundationsUncertaintyRequest: {
+      /**
+       * A
+       * @description Measured value a.
+       * @default 10
+       */
+      a?: number;
+      /**
+       * B
+       * @description Measured value b (not used by power, still checked).
+       * @default 5
+       */
+      b?: number;
+      /**
+       * Delta A
+       * @description Absolute uncertainty Δa (the half-width of the range a ± Δa).
+       * @default 0.1
+       */
+      delta_a?: number;
+      /**
+       * Delta B
+       * @description Absolute uncertainty Δb.
+       * @default 0.2
+       */
+      delta_b?: number;
+      /**
+       * Error Shape
+       * @description uniform: every value in a ± Δa equally likely; normal: Δa is one standard deviation. Used only by the Monte Carlo sample (beyond the IB syllabus).
+       * @default uniform
+       * @enum {string}
+       */
+      error_shape?: "uniform" | "normal";
+      /**
+       * Exponent
+       * @description n for power (aⁿ); not 0. Ignored otherwise.
+       * @default 2
+       */
+      exponent?: number;
+      /**
+       * Operation
+       * @description What to do with a and b.
+       * @default multiply
+       * @enum {string}
+       */
+      operation?: "add" | "subtract" | "multiply" | "divide" | "power";
+      /**
+       * Samples
+       * @description Monte Carlo sample size M (10⁶ is about 16 MB of arrays, on purpose).
+       * @default 100000
+       */
+      samples?: number;
+      /**
+       * Save Experiment
+       * @default true
+       */
+      save_experiment?: boolean;
+      /**
+       * Seed
+       * @description Seed of one PCG64 stream: the same seed gives the same sample.
+       * @default 12345
+       */
+      seed?: number;
+    };
+    /** FoundationsUncertaintyResponse */
+    FoundationsUncertaintyResponse: {
+      /** Assumptions */
+      assumptions: components["schemas"]["Assumption"][];
+      /** Checks */
+      checks: components["schemas"]["ValidationCheck"][];
+      metadata: components["schemas"]["RunMetadata"];
+      model: components["schemas"]["ModelInfo"];
+      /** Notes */
+      notes: string[];
+      /** @description The inputs, echoed. */
+      parameters: components["schemas"]["UncertaintyInputs"];
+      result: components["schemas"]["UncertaintyOut"];
       /** Units */
       units: {
         [key: string]: string;
@@ -4732,6 +4947,85 @@ export interface components {
        */
       mass: number;
     };
+    /** GraphPoint */
+    GraphPoint: {
+      /**
+       * Delta Y
+       * @description Absolute uncertainty Δy: the bar runs y ± Δy.
+       */
+      delta_y: number;
+      /**
+       * X
+       * @description x value.
+       */
+      x: number;
+      /**
+       * Y
+       * @description y value.
+       */
+      y: number;
+    };
+    /**
+     * GraphingInputs
+     * @description The run's inputs (echoed in the response; the request adds save_experiment).
+     */
+    GraphingInputs: {
+      /**
+       * Points
+       * @description The data points, in any order.
+       */
+      points?: components["schemas"]["GraphPoint"][];
+    };
+    /** GraphingOut */
+    GraphingOut: {
+      /** @description When no line fits: the line from the bottom of the first bar to the top of the last (by x), the usual by-eye construction; None otherwise. */
+      fallback_max: components["schemas"]["Line"] | null;
+      /** @description From the top of the first bar to the bottom of the last. */
+      fallback_min: components["schemas"]["Line"] | null;
+      /**
+       * Gradient Se
+       * @description Standard error of the least-squares gradient from the residuals, √(Σr²/((n − 2)·Sxx)) (extension).
+       */
+      gradient_se: number;
+      /**
+       * Gradient Uncertainty
+       * @description (m_max − m_min)/2, from the exact lines or the fallback.
+       */
+      gradient_uncertainty: number;
+      /**
+       * Gradient Uncertainty Largest Gap
+       * @description max(|m_max − m_LS|, |m_LS − m_min|): the other convention students meet.
+       */
+      gradient_uncertainty_largest_gap: number;
+      /**
+       * Intercept Se
+       * @description √(Σr²/(n − 2)·(1/n + x̄²/Sxx)) (extension).
+       */
+      intercept_se: number;
+      /**
+       * Intercept Uncertainty
+       * @description |c(max line) − c(min line)|/2: the IB convention.
+       */
+      intercept_uncertainty: number;
+      /** @description Ordinary least squares (extension: not in the IB guide). */
+      least_squares: components["schemas"]["Line"];
+      /**
+       * Line Fits All
+       * @description Whether any straight line passes through every error bar.
+       */
+      line_fits_all: boolean;
+      /**
+       * Ls Fits All
+       * @description Whether the least-squares line passes through every bar.
+       */
+      ls_fits_all: boolean;
+      /** @description The line through every bar with the largest gradient (None when none fits). */
+      max_line: components["schemas"]["Line"] | null;
+      /** @description The line through every bar with the smallest gradient. */
+      min_line: components["schemas"]["Line"] | null;
+      /** N Points */
+      n_points: number;
+    };
     /**
      * GrowthFit
      * @description Observed (fitted), not proved: least squares of log₁₀ of each orbit's largest |error| on
@@ -4791,6 +5085,19 @@ export interface components {
       };
       /** Status */
       status: string;
+    };
+    /** Histogram */
+    Histogram: {
+      /**
+       * Counts
+       * @description 40 bin counts.
+       */
+      counts: number[];
+      /**
+       * Edges
+       * @description 41 bin edges over the sample's range.
+       */
+      edges: number[];
     };
     /** HistogramBins */
     HistogramBins: {
@@ -5459,6 +5766,13 @@ export interface components {
       p_value: number | null;
       /** Statistic */
       statistic: number | null;
+    };
+    /** Line */
+    Line: {
+      /** Gradient */
+      gradient: number;
+      /** Intercept */
+      intercept: number;
     };
     /**
      * LineMotion
@@ -9101,6 +9415,8 @@ export interface components {
         | components["schemas"]["FoundationsKinematicsResponse"]
         | components["schemas"]["GasResponse"]
         | components["schemas"]["FoundationsDecayResponse"]
+        | components["schemas"]["FoundationsUncertaintyResponse"]
+        | components["schemas"]["FoundationsGraphingResponse"]
         | components["schemas"]["InterventionResponse"];
     };
     /**
@@ -11112,6 +11428,161 @@ export interface components {
       /** Y0 */
       y0: number;
     };
+    /**
+     * UncertaintyInputs
+     * @description The run's inputs (echoed in the response; the request adds save_experiment).
+     */
+    UncertaintyInputs: {
+      /**
+       * A
+       * @description Measured value a.
+       * @default 10
+       */
+      a?: number;
+      /**
+       * B
+       * @description Measured value b (not used by power, still checked).
+       * @default 5
+       */
+      b?: number;
+      /**
+       * Delta A
+       * @description Absolute uncertainty Δa (the half-width of the range a ± Δa).
+       * @default 0.1
+       */
+      delta_a?: number;
+      /**
+       * Delta B
+       * @description Absolute uncertainty Δb.
+       * @default 0.2
+       */
+      delta_b?: number;
+      /**
+       * Error Shape
+       * @description uniform: every value in a ± Δa equally likely; normal: Δa is one standard deviation. Used only by the Monte Carlo sample (beyond the IB syllabus).
+       * @default uniform
+       * @enum {string}
+       */
+      error_shape?: "uniform" | "normal";
+      /**
+       * Exponent
+       * @description n for power (aⁿ); not 0. Ignored otherwise.
+       * @default 2
+       */
+      exponent?: number;
+      /**
+       * Operation
+       * @description What to do with a and b.
+       * @default multiply
+       * @enum {string}
+       */
+      operation?: "add" | "subtract" | "multiply" | "divide" | "power";
+      /**
+       * Samples
+       * @description Monte Carlo sample size M (10⁶ is about 16 MB of arrays, on purpose).
+       * @default 100000
+       */
+      samples?: number;
+      /**
+       * Seed
+       * @description Seed of one PCG64 stream: the same seed gives the same sample.
+       * @default 12345
+       */
+      seed?: number;
+    };
+    /** UncertaintyOut */
+    UncertaintyOut: {
+      /**
+       * Exact Deviation
+       * @description max(f_max − f, f − f_min): the true worst case about the central value.
+       */
+      exact_deviation: number;
+      /**
+       * Exact Max
+       * @description Largest f over the box (a corner).
+       */
+      exact_max: number;
+      /**
+       * Exact Mean
+       * @description Mean of f by Gauss quadrature.
+       */
+      exact_mean: number;
+      /**
+       * Exact Min
+       * @description Smallest f over the box a ± Δa, b ± Δb (a corner).
+       */
+      exact_min: number;
+      /**
+       * Exact Sd
+       * @description Standard deviation of f by Gauss quadrature.
+       */
+      exact_sd: number;
+      /**
+       * Fractional A
+       * @description Δa/|a| (None when a = 0).
+       */
+      fractional_a: number | null;
+      /**
+       * Fractional B
+       * @description Δb/|b| (None for power or when b = 0).
+       */
+      fractional_b: number | null;
+      histogram: components["schemas"]["Histogram"];
+      /**
+       * Ib Absolute
+       * @description Δf by the IB rule.
+       */
+      ib_absolute: number;
+      /**
+       * Ib Fractional
+       * @description Δf/|f| by the IB rule (None when f = 0).
+       */
+      ib_fractional: number | null;
+      /**
+       * Ib Gap
+       * @description exact_deviation − ib_absolute: 0 for sums; the neglected second-order term for products, quotients and powers.
+       */
+      ib_gap: number;
+      /** Mc Max */
+      mc_max: number;
+      /**
+       * Mc Max Deviation
+       * @description The sample's largest distance from the central value f.
+       */
+      mc_max_deviation: number;
+      /**
+       * Mc Mean
+       * @description Mean of the Monte Carlo sample.
+       */
+      mc_mean: number;
+      /** Mc Min */
+      mc_min: number;
+      /**
+       * Mc Sd
+       * @description Standard deviation of the sample (ddof 1).
+       */
+      mc_sd: number;
+      /**
+       * Quadrature Sd
+       * @description First-order spread √((∂f/∂a·σa)² + (∂f/∂b·σb)²): an approximation.
+       */
+      quadrature_sd: number;
+      /**
+       * Sigma A
+       * @description Standard deviation of a: Δa/√3 (uniform) or Δa (normal).
+       */
+      sigma_a: number;
+      /**
+       * Sigma B
+       * @description Standard deviation of b, the same way.
+       */
+      sigma_b: number;
+      /**
+       * Value
+       * @description f at the measured values: the central result.
+       */
+      value: number;
+    };
     /** UploadSource */
     UploadSource: {
       /**
@@ -12479,6 +12950,81 @@ export interface operations {
       };
     };
   };
+  foundations_graphing_info_api_v1_foundations_physics_graphing_info_get: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ModelInfo"];
+        };
+      };
+    };
+  };
+  foundations_graphing_presets_api_v1_foundations_physics_graphing_presets_get: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": {
+            [key: string]: unknown;
+          }[];
+        };
+      };
+    };
+  };
+  simulate_foundations_graphing_api_v1_foundations_physics_graphing_simulate_post: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["FoundationsGraphingRequest"];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["FoundationsGraphingResponse"];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
   foundations_gravity_info_api_v1_foundations_physics_gravity_info_get: {
     parameters: {
       query?: never;
@@ -12691,6 +13237,81 @@ export interface operations {
         };
         content: {
           "application/json": components["schemas"]["FoundationsShmResponse"];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  foundations_uncertainty_info_api_v1_foundations_physics_uncertainty_info_get: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ModelInfo"];
+        };
+      };
+    };
+  };
+  foundations_uncertainty_presets_api_v1_foundations_physics_uncertainty_presets_get: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": {
+            [key: string]: unknown;
+          }[];
+        };
+      };
+    };
+  };
+  simulate_foundations_uncertainty_api_v1_foundations_physics_uncertainty_simulate_post: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["FoundationsUncertaintyRequest"];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["FoundationsUncertaintyResponse"];
         };
       };
       /** @description Validation Error */

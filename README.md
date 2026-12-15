@@ -140,6 +140,12 @@ the same sample beside the expected curve N₀·2^(−t/T½) and the exact binom
 activity over each step, and the half-life estimated from the random data three ways (reading
 the graph, the mean of runs, the AHL ln N gradient), with statistical checks labelled as such.
 
+**IB Foundations: uncertainties and graphs with error bars** (`/foundations/physics/uncertainty`
+and `/foundations/physics/graphing`; IB Physics Tool 3). The IB propagation rule step by step
+beside the true worst case and a seeded random sample of the typical spread; and data with error
+bars, with the exact maximum- and minimum-gradient lines through every bar, Δm and Δc, and a labelled
+by-eye fallback when no straight line fits.
+
 **IB Foundations: kinematics and motion graphs** (`/foundations/physics/kinematics`,
 `POST /api/v1/foundations/physics/kinematics/simulate`). Constant acceleration on a line, with the
 s-t, v-t and a-t graphs and read-outs of the area under v-t and the gradient of s-t; or a

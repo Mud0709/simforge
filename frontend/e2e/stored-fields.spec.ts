@@ -730,6 +730,33 @@ const CASES: [string, string, Record<string, unknown>][] = [
       },
     },
   ],
+  [
+    // IB Foundations P11 propagation: a power no preset uses (uniform, 12,000 draws).
+    "physics.foundations.uncertainty (a fractional power)",
+    "/foundations/physics/uncertainty/simulate",
+    {
+      operation: "power",
+      a: 3.7,
+      delta_a: 0.6,
+      exponent: -1.5,
+      error_shape: "uniform",
+      samples: 12000,
+      seed: 4242,
+    },
+  ],
+  [
+    // IB Foundations P11 graphing: no line fits, so the summary's gradients are the fallback.
+    "physics.foundations.graphing (no line fits)",
+    "/foundations/physics/graphing/simulate",
+    {
+      points: [
+        { x: 2, y: 3, delta_y: 0.05 },
+        { x: 4, y: 7.9, delta_y: 0.05 },
+        { x: 1, y: 1.2, delta_y: 0.05 },
+        { x: 3, y: 4.0, delta_y: 0.05 },
+      ],
+    },
+  ],
 ];
 
 for (const [name, path, body] of CASES) {

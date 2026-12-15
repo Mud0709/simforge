@@ -1,4 +1,6 @@
 import type {
+  FoundationsGraphingResponse,
+  FoundationsUncertaintyResponse,
   AdAsResponse,
   DescriptiveResponse,
   AngleSweepResponse,
@@ -90,6 +92,8 @@ export interface ResponseOf {
   "quant.backtest.walk_forward.coverage": SharpeCoverageResponse;
   "quant.backtest.overfit": OverfitResponse;
   "quant.foundations.descriptive": DescriptiveResponse;
+  "physics.foundations.uncertainty": FoundationsUncertaintyResponse;
+  "physics.foundations.graphing": FoundationsGraphingResponse;
 }
 
 export type ModelId = keyof ResponseOf;

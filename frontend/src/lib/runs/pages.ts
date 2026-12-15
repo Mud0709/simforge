@@ -48,6 +48,8 @@ const PAGES: Record<string, string> = {
   "quant.backtest.walk_forward.coverage": "/quant/backtest",
   "quant.backtest.overfit": "/quant/overfitting",
   "quant.foundations.descriptive": "/foundations/quant/descriptive",
+  "physics.foundations.uncertainty": "/foundations/physics/uncertainty",
+  "physics.foundations.graphing": "/foundations/physics/graphing",
 };
 
 /** Link that reopens a run on its page, or null for a model SimForge no longer has. */

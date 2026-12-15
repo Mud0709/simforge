@@ -151,6 +151,20 @@ export interface FoundationsDecayPreset {
   note: string;
   request: Partial<FoundationsDecayRequest>;
 }
+export type FoundationsUncertaintyRequest = Schemas["FoundationsUncertaintyRequest"];
+export type FoundationsUncertaintyResponse = Schemas["FoundationsUncertaintyResponse"];
+export interface FoundationsUncertaintyPreset {
+  id: string;
+  note: string;
+  request: Partial<FoundationsUncertaintyRequest>;
+}
+export type FoundationsGraphingRequest = Schemas["FoundationsGraphingRequest"];
+export type FoundationsGraphingResponse = Schemas["FoundationsGraphingResponse"];
+export interface FoundationsGraphingPreset {
+  id: string;
+  note: string;
+  request: Partial<FoundationsGraphingRequest>;
+}
 export type FoundationsKinematicsRequest = Schemas["FoundationsKinematicsRequest"];
 export type FoundationsKinematicsResponse = Schemas["FoundationsKinematicsResponse"];
 export type FoundationsKinematicsSetup = NonNullable<FoundationsKinematicsRequest["setup"]>;
@@ -483,6 +497,32 @@ export function simulateFoundationsDecay(
 
 export function listFoundationsDecayPresets(): Promise<FoundationsDecayPreset[]> {
   return request("/foundations/physics/decay/presets");
+}
+
+export function simulateFoundationsUncertainty(
+  body: FoundationsUncertaintyRequest,
+): Promise<FoundationsUncertaintyResponse> {
+  return request("/foundations/physics/uncertainty/simulate", {
+    method: "POST",
+    body: JSON.stringify(body),
+  });
+}
+
+export function listFoundationsUncertaintyPresets(): Promise<FoundationsUncertaintyPreset[]> {
+  return request("/foundations/physics/uncertainty/presets");
+}
+
+export function simulateFoundationsGraphing(
+  body: FoundationsGraphingRequest,
+): Promise<FoundationsGraphingResponse> {
+  return request("/foundations/physics/graphing/simulate", {
+    method: "POST",
+    body: JSON.stringify(body),
+  });
+}
+
+export function listFoundationsGraphingPresets(): Promise<FoundationsGraphingPreset[]> {
+  return request("/foundations/physics/graphing/presets");
 }
 
 export function simulateFoundationsKinematics(
