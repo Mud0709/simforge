@@ -1042,7 +1042,7 @@ registry, the experiment log, replay and the 1.6 wiring.
   `frontend/src/app/tokens.css` (light and dark). CSS and SVG read `var(--token)`; Plotly cannot,
   so charts pass token strings and `PlotlyChart` resolves them at draw time
   (`src/lib/theme/tokens.ts`), redrawing when the colour scheme changes. One self-hosted typeface
-  (IBM Plex Sans via `next/font/local`, OFL), no CSS framework and no headless UI library. The
+  (Source Serif 4 via `next/font/local`, OFL; decision D9 of the Phase 7 plan), no CSS framework and no headless UI library. The
   main navigation is five items (four native `<details>` menus and Experiments), defined once in
   `src/lib/nav/menus.ts`.
 - **Why:** 119 colour literals in 34 components had drifted (dark mode showed light-mode chart

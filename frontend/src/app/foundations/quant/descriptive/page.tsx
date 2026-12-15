@@ -8,7 +8,6 @@ export default function DescriptivePage() {
   return (
     <>
       <header className="page-header">
-        <p className="eyebrow">IB Foundations · Quant · Maths AA 4.2-4.3</p>
         <h1>Describing data the IB way</h1>
         <p>
           Type or paste a data set to get its mean, median, mode, quartiles, standard deviation and

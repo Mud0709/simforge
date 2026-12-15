@@ -8,7 +8,6 @@ export default function ExplorePage() {
   return (
     <>
       <header className="page-header">
-        <p className="eyebrow">Quant Research Lab</p>
         <h1>Explore a dataset</h1>
         <p>
           Look at the cleaned table before modelling it: how numeric columns move together, how they

@@ -29,7 +29,6 @@ export default function FoundationsPage() {
   return (
     <>
       <header className="page-header">
-        <p className="eyebrow">IB Foundations</p>
         <h1>IB Foundations</h1>
         <p>
           Short simulations matched to the IB Diploma syllabus, held to the same standards as the

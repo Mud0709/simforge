@@ -8,7 +8,6 @@ export default function MarketPage() {
   return (
     <>
       <header className="page-header">
-        <p className="eyebrow">IB Foundations · Economics 2.1-2.3, 2.5-2.6</p>
         <h1>Market equilibrium and elasticity</h1>
         <p>
           Shift demand or supply and watch the equilibrium move. Set the price above or below

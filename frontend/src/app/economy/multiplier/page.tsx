@@ -8,7 +8,6 @@ export default function MultiplierPage() {
   return (
     <>
       <header className="page-header">
-        <p className="eyebrow">Economy Lab</p>
         <h1>Multiplier model</h1>
         <p>
           When the government spends one more unit, firms pay it out as incomes, households spend

@@ -63,6 +63,13 @@ Track A: 7.3 starts when 7.2 is merged, whether or not A-UI.1 or A-UI.2 is done.
 - **D7b. Colour in canvas scenes.** Ten canvas `*Scene` components cannot use `var(--x)`; a small
   `readToken(name)` helper reads the computed custom property at draw time (and on a
   colour-scheme change), so they share the same tokens.
+- **D9. Direction: reactive textbook for labs, lab notebook for IB pages** (decided
+  2026-12-15 from three working mockups, superseding direction A of D2 and the per-lab accents
+  of D4). Labs read like a well-set textbook: Source Serif 4 on white, black ink, one blue for
+  anything the reader can change, inputs that can sit inside the sentence that explains them,
+  a numbered figure with a caption, working in the margin. IB Foundations pages use graph paper,
+  a pointer-drawn prediction and red-pen marks (Alegreya Sans and Kalam, added with A-UI.1).
+  7.1 carries the textbook tokens and type; 7.2 and A-UI.1 are re-planned around D9.
 - **D7. Nothing changes a model.** No backend change in 7.1-7.3 except where a fix needs one
   (then it is its own commit with its own tests).
 

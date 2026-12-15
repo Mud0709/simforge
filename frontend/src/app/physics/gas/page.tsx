@@ -8,7 +8,6 @@ export default function GasPage() {
   return (
     <>
       <header className="page-header">
-        <p className="eyebrow">Physics Lab</p>
         <h1>A gas of hard discs: pressure, temperature and speeds</h1>
         <p>
           Up to 200 smooth, perfectly elastic discs move in a box. Each collision is found exactly

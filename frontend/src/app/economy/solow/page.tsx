@@ -8,7 +8,6 @@ export default function SolowPage() {
   return (
     <>
       <header className="page-header">
-        <p className="eyebrow">Economy Lab</p>
         <h1>Solow growth model</h1>
         <p>
           How much a country saves determines how much capital it builds up, and so how much it can

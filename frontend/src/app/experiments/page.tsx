@@ -8,7 +8,6 @@ export default function ExperimentsPage() {
   return (
     <>
       <header className="page-header">
-        <p className="eyebrow">Reproducibility</p>
         <h1>Experiment log</h1>
         <p>
           Every saved run from all three labs, with the inputs, software versions and a fingerprint

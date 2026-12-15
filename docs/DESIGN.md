@@ -1,7 +1,8 @@
 # SimForge design system
 
-Phase 7.1 (2026-12-15). Direction A, "lab notebook", chosen from three screenshot directions:
-calm ink on near-white paper, colour kept for meaning. Plan:
+Phase 7.1 (2026-12-15). Direction "reactive textbook" (decision D9): black ink in a serif on
+white paper, like a well-set physics textbook, with one blue reserved for anything the reader can
+change. IB Foundations pages later add a graph-paper "lab notebook" look on top (A-UI steps). Plan:
 `docs/plans/ROADMAP_7_PHASE_PLAN.md`. Every rule here is checked by a test where it can be.
 
 ## 1. Where the values live
@@ -16,11 +17,10 @@ calm ink on near-white paper, colour kept for meaning. Plan:
 ## 2. Colour
 | Token | Use |
 |---|---|
-| `--bg`, `--surface` | page and panels: off-white paper and white (dark: two near-blacks) |
+| `--bg`, `--surface` | page (white) and the few panels that need a ground (a neutral light grey; dark: two near-blacks) |
 | `--fg`, `--muted` | ink and secondary text; both at least 4.5:1 on both backgrounds |
 | `--border`, `--grid` | rules and chart grid lines |
-| `--accent`, `--accent-fg` | **one accent per view**: actions and the current selection only (teal) |
-| `--accent-physics`, `--accent-economy`, `--accent-quant` | each lab's accent; applied per page by the 7.2 skeleton |
+| `--accent`, `--accent-fg`, `--accent-bg` | **the one accent** (blue): inputs, links, actions and the current selection; `--accent-bg` is the highlight behind a number being changed. Never decoration |
 | `--danger`, `--ok`, `--warn-bg`, `--warn-edge` | status, never decoration |
 | `--series-1` … `--series-7`, `--series-muted`, `--series-faded` | chart series, separate from the accent; muted = a baseline or "before", faded = a pinned reference run |
 | `--on-series` | text drawn on a coloured series (labels on discs and blocks) |
@@ -32,15 +32,19 @@ Meaning never rests on colour alone: label curves in the legend or directly, and
 "before" and "reference".
 
 ## 3. Type
-- **IBM Plex Sans** (SIL Open Font License, `frontend/src/app/fonts/`), loaded by
-  `next/font/local` from the app's own origin: no build or page contacts a font service. Its
-  digits are tabular by design, and the body sets `font-variant-numeric: tabular-nums`, so
-  numbers in tables line up.
-- Monospace (`--mono`) only for code and identifiers, not for data.
-- Hierarchy by size and weight. No all-caps eyebrows on new pages (existing ones go in 7.2).
+- **Source Serif 4** by Adobe (SIL Open Font License, `frontend/src/app/fonts/`, roman and
+  italic, variable weight and optical size), loaded by `next/font/local` from the app's own
+  origin: no build or page contacts a font service. Subset with fontTools to Latin, Latin
+  Extended-A, Greek, combining marks, punctuation, super/subscripts, arrows and maths operators
+  (γ, ω, ≈, ≤, − all included). Body 17px, line height 1.55, `lining-nums tabular-nums` so
+  numbers in tables line up; italic for variables and figure captions.
+- Monospace (`--mono`) only for code, identifiers and pasted CSV text; numbers in inputs, tables and readouts use the serif's tabular lining figures.
+- Hierarchy by size and weight (headings 600). No all-caps labels anywhere: the "Physics Lab"
+  eyebrows above page titles were removed (the menu already says where you are); IB pages keep
+  a small italic back-link (`.crumb`).
 
 ## 4. Space and shape
-- Corners: `--radius` 4px for panels, `--radius-control` 4px for buttons and inputs.
+- Corners: `--radius` and `--radius-control` 2px: square like print, but not knife-edged.
 - Few cards: separate sections with space and rules; no cards inside cards; no soft shadows.
 - Touch targets at least 44 × 44 px (the navigation items are 44 px tall).
 
@@ -73,5 +77,5 @@ page in `src/app` is reachable by links from the home page.
 ## 9. Screenshot checklist
 `frontend/e2e/screenshots.spec.ts` captures a fixed list of pages in light and dark for review
 (not a pixel-diff gate). CI uploads them as the `screenshots` artifact on every run. Look for:
-one accent per view, readable charts in dark mode, no colour-only meaning, nothing clipped in the
+blue only on things you can change, readable charts in dark mode, no colour-only meaning, nothing clipped in the
 navigation menus.

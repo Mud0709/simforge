@@ -8,7 +8,6 @@ export default function RegressionPage() {
   return (
     <>
       <header className="page-header">
-        <p className="eyebrow">Quant Research Lab</p>
         <h1>Regression</h1>
         <p>
           Fit a straight-line model (ordinary least squares) of one column on up to ten others, with
