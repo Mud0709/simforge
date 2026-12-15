@@ -27,8 +27,8 @@ interface Props {
 const W = 600;
 const H = 300;
 const MARGIN = 24;
-const NUMERICAL = "#ea580c";
-const EXACT = "#2563eb";
+const NUMERICAL = "var(--series-2)";
+const EXACT = "var(--series-1)";
 
 /** [lo, hi] of values and 0 (the ground and the launch point); a zero extent is widened. */
 function bounds(values: readonly number[], otherSpan: number): [number, number] {
@@ -57,7 +57,7 @@ function ProjectileSceneView({ t, x, y, refT, refX, refY, referenceLabel, bodyLa
       px.map((v, i) => `${toX(v).toFixed(2)},${toY(py[i] as number).toFixed(2)}`).join(" ");
     const faint = (
       <>
-        <line x1={MARGIN} x2={W - MARGIN} y1={toY(0)} y2={toY(0)} stroke="#6b7280" />
+        <line x1={MARGIN} x2={W - MARGIN} y1={toY(0)} y2={toY(0)} stroke="var(--series-muted)" />
         <polyline points={path(refX, refY)} fill="none" stroke={EXACT} opacity={0.3} />
         <polyline points={path(x, y)} fill="none" stroke={NUMERICAL} opacity={0.3} />
       </>

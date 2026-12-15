@@ -52,9 +52,9 @@ const SERIES = [
 // Plan D5: equal-weight colours (similar lightness, no "best" highlight) and a dash per set,
 // so the sets stay apart without colour.
 const STYLE: Record<string, { color: string; dash: "solid" | "dash" | "dot" }> = {
-  keynesian: { color: "#2563eb", dash: "solid" },
-  monetarist: { color: "#c2410c", dash: "dash" },
-  new_classical: { color: "#047857", dash: "dot" },
+  keynesian: { color: "var(--series-1)", dash: "solid" },
+  monetarist: { color: "var(--series-2)", dash: "dash" },
+  new_classical: { color: "var(--series-3)", dash: "dot" },
 };
 
 const dash = (v: number | null | undefined) => (v == null ? "—" : formatSig(v, 6));

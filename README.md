@@ -341,6 +341,9 @@ from the experiment log. The API routes are `POST /api/v1/experiments/{run_id}/o
 
 Details, measured results and caveats are in [SCIENTIFIC_VALIDATION.md](SCIENTIFIC_VALIDATION.md).
 
+**Design.** [docs/DESIGN.md](docs/DESIGN.md) holds the design system: tokens, type, navigation,
+copy and the screenshot checklist.
+
 **Learning guides.** [docs/LEARNING_GUIDE.md](docs/LEARNING_GUIDE.md) covers the Physics Lab
 and the shared engineering; [docs/ECONOMY_LEARNING_GUIDE.md](docs/ECONOMY_LEARNING_GUIDE.md)
 covers the Economy Lab; [docs/QUANT_LEARNING_GUIDE.md](docs/QUANT_LEARNING_GUIDE.md) covers

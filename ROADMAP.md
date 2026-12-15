@@ -184,7 +184,7 @@ marked A are Track A (additive): they use the Phase 7 skeleton but never gate a 
 
 | Step | Track | Contents |
 |---|---|---|
-| 7.1 🔜 | B | Design spec and tokens: DESIGN.md, CSS tokens (light and dark), one self-hosted typeface, a shared Plotly template, grouped navigation, a screenshot checklist |
+| 7.1 ✅ built (PR open) | B | Design spec and tokens: DESIGN.md, CSS tokens (light and dark), one self-hosted typeface, a shared Plotly template, grouped navigation, a screenshot checklist |
 | 7.2 | B | Shared lab skeleton with a Research/IB view switch, breadcrumbs, "Show the model", result sentence, accessible sliders |
 | A-UI.1 | A | E1 market in the IB page anatomy (predict-run-explain, check-yourself questions) |
 | A-UI.2 | A | `/foundations` as a syllabus map; built modules adopt the anatomy |

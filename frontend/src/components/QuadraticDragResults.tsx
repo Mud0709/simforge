@@ -12,8 +12,8 @@ import { CsvDownloads } from "./CsvDownloads";
 import { PlotlyChart } from "./PlotlyChart";
 import { Reproducibility } from "./Reproducibility";
 
-const NUMERICAL = "#ea580c";
-const EXACT = "#2563eb";
+const NUMERICAL = "var(--series-2)";
+const EXACT = "var(--series-1)";
 const MODEL_ID = "physics.projectile.quadratic_drag";
 
 type MetricKey = "flight_time" | "range" | "max_height" | "apex_time" | "impact_speed";
@@ -91,7 +91,7 @@ function QuadraticDragChartsView({
         y: [vT, vT],
         name: "Terminal speed v_t (exact)",
         mode: "lines",
-        line: { color: "#64748b", dash: "dot" },
+        line: { color: "var(--series-muted)", dash: "dot" },
       });
     }
     return traces;
@@ -111,7 +111,7 @@ function QuadraticDragChartsView({
         y: total,
         name: "KE + PE + W (constant for the true motion)",
         mode: "lines",
-        line: { dash: "dash", color: "#64748b" },
+        line: { dash: "dash", color: "var(--series-muted)" },
       },
     ];
   }, [series, overlay]);

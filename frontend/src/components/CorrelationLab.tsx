@@ -104,7 +104,7 @@ function PairScatter({ explore }: { explore: ExploreResponse }) {
           mode: "markers",
           x: explore.scatter.values[0] ?? [],
           y: explore.scatter.values[1] ?? [],
-          marker: { size: 4, color: "#2563eb", opacity: 0.6 },
+          marker: { size: 4, color: "var(--series-1)", opacity: 0.6 },
         } as Data,
       ]}
       layout={{ xaxis: { title: { text: a.name } }, yaxis: { title: { text: b.name } } }}

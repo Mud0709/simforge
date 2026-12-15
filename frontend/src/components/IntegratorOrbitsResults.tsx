@@ -24,10 +24,10 @@ export const METHOD_LABELS: Record<OrbitIntegratorMethod, string> = {
   velocity_verlet: "Velocity Verlet (order 2)",
 };
 const COLORS: Record<OrbitIntegratorMethod, string> = {
-  euler: "#d55e00",
-  rk4: "#0072b2",
-  symplectic_euler: "#cc79a7",
-  velocity_verlet: "#009e73",
+  euler: "var(--series-2)",
+  rk4: "var(--series-1)",
+  symplectic_euler: "var(--series-5)",
+  velocity_verlet: "var(--series-3)",
 };
 const DASHES = ["solid", "dash", "dot", "dashdot"] as const;
 const AU = 1.495978707e11; // m, only to scale the path chart's axes
@@ -107,7 +107,7 @@ export function IntegratorOrbitsCharts({ result }: Props) {
         y: result.exact_path.y.map((v) => v / AU),
         name: "exact ellipse",
         mode: "lines",
-        line: { color: "#000000", width: 2 },
+        line: { color: "var(--fg)", width: 2 },
       },
       ...result.runs
         .filter((r) => r.last_orbit_path.x.length > 0)

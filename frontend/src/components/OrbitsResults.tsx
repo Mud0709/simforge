@@ -51,7 +51,7 @@ function OrbitsChartsView({ result }: Props) {
         y: [0],
         name: "Barycentre",
         mode: "markers",
-        marker: { symbol: "x", size: 10, color: "#111827" },
+        marker: { symbol: "x", size: 10, color: "var(--fg)" },
       } as Data,
       // Body 2 at periapsis and apoapsis: r = a(1 ∓ e) along the eccentricity vector, scaled by
       // m₁/M about the barycentre. A circular orbit has no periapsis (e is rounding noise).

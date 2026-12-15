@@ -23,7 +23,7 @@ interface Props {
 const W = 600;
 const H = 400;
 const MARGIN = 20;
-const COLOURS = ["#ea580c", "#2563eb"];
+const COLOURS = ["var(--series-2)", "var(--series-1)"];
 const DAY = 86400;
 
 function OrbitSceneView({ t, x1, y1, x2, y2, fewSamples }: Props) {
@@ -60,7 +60,7 @@ function OrbitSceneView({ t, x1, y1, x2, y2, fewSamples }: Props) {
           <path
             data-testid="barycentre"
             d={`M ${cx - 6} ${cy} H ${cx + 6} M ${cx} ${cy - 6} V ${cy + 6}`}
-            stroke="#111827"
+            stroke="var(--fg)"
             strokeWidth={2}
           />
           {bodies.map((b, j) => (

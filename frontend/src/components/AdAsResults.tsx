@@ -13,10 +13,10 @@ import { EquationsList } from "./EquationsList";
 import { IllustrativeNote } from "./IllustrativeNote";
 import { PlotlyChart } from "./PlotlyChart";
 
-const BASELINE = "#64748b";
-const SCENARIO = "#ea580c";
-const AD = "#2563eb";
-const SRAS = "#16a34a";
+const BASELINE = "var(--series-muted)";
+const SCENARIO = "var(--series-2)";
+const AD = "var(--series-1)";
+const SRAS = "var(--series-3)";
 
 type Props = { result: AdAsResponse };
 

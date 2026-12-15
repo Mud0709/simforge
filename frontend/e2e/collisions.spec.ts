@@ -2,7 +2,7 @@ import { readFile } from "node:fs/promises";
 
 import { expect, test, type Page } from "@playwright/test";
 
-import { logRow, shownRunId } from "./helpers";
+import { logRow, shownRunId, navLink } from "./helpers";
 
 // Full stack for collisions on a line (roadmap 4.1): browser -> Next.js -> FastAPI -> the
 // event-driven engine -> SQLite. Expected values are closed forms worked here by hand, never read
@@ -45,10 +45,7 @@ async function runPreset(page: Page, name: string) {
 
 test("the page is reached from the nav link", async ({ page }) => {
   await page.goto("/");
-  await page
-    .getByRole("navigation", { name: "Main" })
-    .getByRole("link", { name: "Collisions" })
-    .click();
+  await (await navLink(page, "Physics", "Collisions")).click();
   await expect(page).toHaveURL(/\/physics\/collisions$/);
   await expect(page.getByRole("heading", { level: 1, name: /Collisions on a line/ })).toBeVisible();
   // One button per server preset (the ids of PRESETS, underscores as spaces).

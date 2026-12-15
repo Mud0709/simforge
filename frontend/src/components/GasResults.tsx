@@ -48,21 +48,21 @@ function GasChartsView({ result: r }: Props) {
             width: centres.map(() => width),
             type: "bar",
             name: "Measured speeds (count per bin)",
-            marker: { color: "#9ca3af" },
+            marker: { color: "var(--series-muted)" },
           } as Data,
           {
             x: centres,
             y: h.finite_n,
             name: "Exact law for N discs (expected count)",
             mode: "lines",
-            line: { width: 2, color: "#111827" },
+            line: { width: 2, color: "var(--fg)" },
           } as Data,
           {
             x: centres,
             y: h.maxwell_boltzmann,
             name: "2-D Maxwell-Boltzmann (expected count)",
             mode: "lines",
-            line: { width: 2, dash: "dash", color: "#dc2626" },
+            line: { width: 2, dash: "dash", color: "var(--series-4)" },
           } as Data,
         ];
       }),
@@ -93,7 +93,7 @@ function GasChartsView({ result: r }: Props) {
         y: [1, 1],
         name: "Ideal gas (Z = 1)",
         mode: "lines",
-        line: { color: "#9ca3af", width: 1 },
+        line: { color: "var(--series-muted)", width: 1 },
       } as Data,
     ];
   }, [b, mid, r.z_virial, r.z_henderson]);

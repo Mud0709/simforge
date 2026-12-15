@@ -68,7 +68,7 @@ function ForecastChart({ result, banded }: { result: ForecastResponse; banded: M
           x: [...future, ...[...future].reverse()],
           y: [...iv.upper, ...[...iv.lower].reverse()],
           fill: "toself",
-          fillcolor: pct === 95 ? "rgba(37, 99, 235, 0.12)" : "rgba(37, 99, 235, 0.25)",
+          fillcolor: pct === 95 ? "var(--series-1)/0.12" : "var(--series-1)/0.25",
           line: { width: 0 },
           hoverinfo: "skip",
         } as Data);
@@ -80,7 +80,7 @@ function ForecastChart({ result, banded }: { result: ForecastResponse; banded: M
       name: result.column.name,
       x: result.plot.positions,
       y: result.plot.values,
-      line: { color: "#111827" },
+      line: { color: "var(--fg)" },
     } as Data);
     for (const m of result.forecasts) {
       lines.push({

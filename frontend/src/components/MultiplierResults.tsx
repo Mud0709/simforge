@@ -13,9 +13,9 @@ import { EquationsList } from "./EquationsList";
 import { IllustrativeNote } from "./IllustrativeNote";
 import { PlotlyChart } from "./PlotlyChart";
 
-const BASELINE = "#64748b";
-const SCENARIO = "#ea580c";
-const DEVIATION = "#2563eb";
+const BASELINE = "var(--series-muted)";
+const SCENARIO = "var(--series-2)";
+const DEVIATION = "var(--series-1)";
 
 type Props = { result: MultiplierResponse };
 
