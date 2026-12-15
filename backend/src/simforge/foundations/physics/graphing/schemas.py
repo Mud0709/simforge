@@ -120,9 +120,11 @@ class GraphingOut(StrictModel):
         description="Whether any straight line passes through every error bar."
     )
     max_line: Line | None = Field(
-        description="The steepest line through every bar (None when none fits)."
+        description="The line through every bar with the largest gradient (None when none fits)."
     )
-    min_line: Line | None = Field(description="The shallowest line through every bar.")
+    min_line: Line | None = Field(
+        description="The line through every bar with the smallest gradient."
+    )
     fallback_max: Line | None = Field(
         description="When no line fits: the line from the bottom of the first bar to the top of "
         "the last (by x), the usual by-eye construction; None otherwise."

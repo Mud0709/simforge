@@ -1,7 +1,7 @@
 """One run of IB module P11, part 2: a graph with error bars (IB Physics Tool 3, graphing).
 
 Pure computation: no HTTP, no database. The least-squares line (an extension), the exact
-steepest and shallowest lines through every error bar (the IB maximum and minimum gradient
+largest- and smallest-gradient lines through every error bar (the IB maximum and minimum gradient
 lines), the gradient and intercept uncertainties, a labelled by-eye fallback when no straight
 line fits, and the per-run checks (plan D10-D12, docs/plans/TRACK_A_P11_PLAN.md).
 """
@@ -24,8 +24,8 @@ MODEL_INFO = ModelInfo(
     id="physics.foundations.graphing",
     version="1.0.0",
     name="IB Foundations: graphs with error bars",
-    description="Data points with error bars: the steepest and shallowest straight lines "
-    "through every bar (the maximum and minimum gradient lines), the gradient and intercept "
+    description="Data points with error bars: the maximum- and minimum-gradient straight lines "
+    "through every bar, the gradient and intercept "
     "with their uncertainties, and the least-squares line for comparison.",
 )
 
@@ -134,7 +134,7 @@ def order_check(
         passed=value <= allowance,
         kind="numerical_diagnostic",
         note="A line through every bar is one of the feasible lines, so its gradient is between "
-        "the steepest and the shallowest. The value is how far outside it lies.",
+        "the maximum and the minimum. The value is how far outside it lies.",
     )
 
 
@@ -187,8 +187,9 @@ def run(inputs: GraphingInputs) -> GraphingComputation:
         ls_fits_all=ls_fits,
     )
     notes = [
-        "The maximum and minimum gradient lines are found exactly (the steepest and shallowest "
-        "lines through every bar); drawing them by eye can give a somewhat different range.",
+        "The maximum and minimum gradient lines are found exactly (the largest and smallest "
+        "gradients of any line through every bar); drawing them by eye can give a somewhat "
+        "different range.",
         "Δm = (m_max − m_min)/2 and the largest-gap rule max(|m_max − m|, |m − m_min|) are both "
         "conventions; the IB guide does not fix one.",
         "The intercept uncertainty grows the further x = 0 is from the data, and means "

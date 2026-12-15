@@ -4707,9 +4707,9 @@ export interface components {
        * @description Whether the least-squares line passes through every bar.
        */
       ls_fits_all: boolean;
-      /** @description The steepest line through every bar (None when none fits). */
+      /** @description The line through every bar with the largest gradient (None when none fits). */
       max_line: components["schemas"]["Line"] | null;
-      /** @description The shallowest line through every bar. */
+      /** @description The line through every bar with the smallest gradient. */
       min_line: components["schemas"]["Line"] | null;
       /** N Points */
       n_points: number;

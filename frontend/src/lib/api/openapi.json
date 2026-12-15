@@ -7464,7 +7464,7 @@
                 "type": "null"
               }
             ],
-            "description": "The steepest line through every bar (None when none fits)."
+            "description": "The line through every bar with the largest gradient (None when none fits)."
           },
           "min_line": {
             "anyOf": [
@@ -7475,7 +7475,7 @@
                 "type": "null"
               }
             ],
-            "description": "The shallowest line through every bar."
+            "description": "The line through every bar with the smallest gradient."
           },
           "n_points": {
             "title": "N Points",
