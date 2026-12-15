@@ -1156,3 +1156,50 @@ html:has(.paper-theme) {
 .pg-sets span {
   font-size: 0.88rem;
 }
+
+.pg-table {
+  border-collapse: collapse;
+  margin: 0.5rem 0 1.5rem;
+  font-family: var(--sans, "Helvetica Neue", Helvetica, Arial, sans-serif);
+  font-size: 0.95rem;
+}
+.pg-table th,
+.pg-table td {
+  border-bottom: 1px solid var(--border);
+  padding: 0.45rem 1.4rem 0.45rem 0;
+  text-align: left;
+  font-weight: 500;
+}
+.pg-table thead th {
+  color: var(--muted);
+  font-weight: 600;
+}
+
+/* Paper pages: preset and view switches as quiet outlined chips. */
+.paper-theme .presets {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin: 0 0 1rem;
+}
+.paper-theme .presets button {
+  background: var(--surface);
+  color: var(--fg);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 0.4rem 0.8rem;
+  font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
+  font-size: 0.9rem;
+  font-weight: 500;
+}
+.paper-theme .presets button::first-letter {
+  text-transform: uppercase;
+}
+.paper-theme .presets button:hover {
+  border-color: var(--fg);
+}
+.paper-theme .presets button[aria-checked="true"] {
+  background: var(--fg);
+  color: var(--bg);
+  border-color: var(--fg);
+}

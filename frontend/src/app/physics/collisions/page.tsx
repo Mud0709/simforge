@@ -7,21 +7,20 @@ export const metadata: Metadata = { title: "Collisions" };
 
 export default function CollisionsPage() {
   return (
-    <>
-      <header className="page-header">
-        <h1>Collisions on a line and discs in a box</h1>
+    <div className="paper-theme">
+      <header className="paper-header">
+        <h1>Collisions</h1>
+        <p className="pg-lead">
+          Blocks that bounce, stick or crash into each other. The rules are conservation of
+          momentum, and the coefficient of restitution <i>e</i>, which sets how much kinetic energy
+          survives.
+        </p>
         <p>
-          Up to four blocks slide on a frictionless line, with optional walls. Between collisions
-          each block moves at a constant velocity, so the motion is exact; each collision time is
-          found from the gap and the closing speed, with no time step. The coefficient of
-          restitution <i>e</i> sets how much kinetic energy a collision keeps, and every run checks
-          that momentum and energy balance. The second view puts up to eight smooth discs in a box:
-          a collision pushes only along the line joining the centres, and each collision time is the
-          root of a quadratic. For many discs at once, with pressure, temperature and the spread of
-          speeds, see the <Link href="/physics/gas">kinetic gas</Link>.
+          For many discs at once, with pressure, temperature and the spread of speeds, see the{" "}
+          <Link href="/physics/gas">kinetic gas</Link>.
         </p>
       </header>
       <CollisionsLab />
-    </>
+    </div>
   );
 }

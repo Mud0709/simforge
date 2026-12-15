@@ -47,7 +47,7 @@ test("the page is reached from the nav link", async ({ page }) => {
   await page.goto("/");
   await (await navLink(page, "Physics", "Collisions")).click();
   await expect(page).toHaveURL(/\/physics\/collisions$/);
-  await expect(page.getByRole("heading", { level: 1, name: /Collisions on a line/ })).toBeVisible();
+  await expect(page.getByRole("heading", { level: 1, name: /^Collisions$/ })).toBeVisible();
   // One button per server preset (the ids of PRESETS, underscores as spaces).
   for (const name of [
     "equal masses",

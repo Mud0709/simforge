@@ -30,6 +30,7 @@ import {
 import { NumberField } from "./NumberField";
 import { ReferenceRunPanel } from "./ReferenceRunPanel";
 import { STALE_INPUTS_NOTE, Workspace, runStatus } from "./Workspace";
+import { CollisionsPlayground } from "./CollisionsPlayground";
 import { DiscsLab } from "./DiscsLab";
 import { CollisionScene } from "./animation/CollisionScene";
 import { setRefParam, useReferenceRun } from "./useReferenceRun";
@@ -78,6 +79,8 @@ export function CollisionsLab() {
   };
   return (
     <>
+      <CollisionsPlayground />
+      <h2 className="pg-labhead">The full lab</h2>
       <div className="presets" role="radiogroup" aria-label="View" onKeyDown={onKeyDown}>
         {VIEWS.map(([v, label]) => (
           <button

@@ -347,7 +347,7 @@ export function ProjectilePlayground({
       <h2 id="pp-title">Launch a ball</h2>
       <p className="pg-lead">
         Drag the end of the gold arrow to choose how hard and how steeply to throw. The ball follows
-        the path worked out from Newton's second law.
+        the path worked out from Newton&apos;s second law.
       </p>
       <div className="pg-stage">
         <canvas
