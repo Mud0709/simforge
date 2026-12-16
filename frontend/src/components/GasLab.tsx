@@ -1,6 +1,6 @@
 "use client";
 
-import { type FormEvent, useEffect, useState } from "react";
+import { type FormEvent, type ReactNode, useEffect, useState } from "react";
 
 import {
   ApiError,
@@ -37,7 +37,7 @@ const MODELS = ["physics.kinetic.gas"] as const;
 type SpeciesRow = Record<SpeciesKey, string>;
 
 /** A kinetic-theory gas of hard discs (roadmap 4.5). */
-export function GasLab() {
+export function GasLab({ intro }: { intro?: ReactNode } = {}) {
   const [form, setForm] = useState<GasFormValues>(() => toGasFormValues({}));
   const [presets, setPresets] = useState<GasPreset[]>([]);
   const [presetNote, setPresetNote] = useState<string | null>(null);
@@ -213,7 +213,7 @@ export function GasLab() {
 
   return (
     <>
-      <GasPlayground />
+      <GasPlayground intro={intro} />
       <h2 className="pg-labhead">The full lab</h2>
       <Workspace
         parameters={formView}

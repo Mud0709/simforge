@@ -79,3 +79,24 @@ page in `src/app` is reachable by links from the home page.
 (not a pixel-diff gate). CI uploads them as the `screenshots` artifact on every run. Look for:
 blue only on things you can change, readable charts in dark mode, no colour-only meaning, nothing clipped in the
 navigation menus.
+
+## 10. One look per page
+The redesigned lab pages no longer share one template. Each page's top half (the playground) has
+its own look, drawn from a different kind of site, so the pages stop feeling like copies of the
+oscillator. The content, the physics terms, the formulas, the Reset control and the full lab
+below are unchanged.
+- **Where:** one stylesheet per look in `frontend/src/app/looks/`, every rule scoped to its
+  `.look-…` class (or `html:has(.look-…)` for the page tokens and the site bar), imported only by
+  its page. Typefaces are in `frontend/src/app/fonts/looks.ts` (OFL files beside them); a page
+  sets its face's variable with `fontVar` and only that page downloads it.
+- **Canvas text** reads the page's typeface from `getComputedStyle(canvas).fontFamily`, because a
+  canvas cannot read CSS variables.
+- **Phones:** under 760px the site bar sits above the picture and the picture's text stacks over
+  and under the canvas, never on it.
+
+| Page | Look | After | Type |
+|---|---|---|---|
+| Projectile | Open sky: the title enormous over a full-screen sky, the throw crossing it, dark pill actions | aviation sites | Inter Tight |
+| Orbits | Night crossing: the orbit hung in a dusk sky over open country, round gold controls, the playground stays at night | travel sites | Jost |
+| Collisions | The workshop: wooden blocks on a bench lit from a high window, small-capital title, the idea as a large italic line | furniture makers | Cormorant Garamond |
+| Gas | The listings: the box as the wide picture, a white search bar holding the settings, presets as listing cards with the pressure as the price | property sites | Figtree |

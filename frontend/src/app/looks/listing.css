@@ -1,0 +1,358 @@
+/*
+ * "The listings": the gas page's own look (docs/DESIGN.md, "One look per page").
+ * After a property site: a plain white bar, then one wide picture (here the box of discs) with a
+ * bold serif headline and a white search bar across it, which holds the three settings. The
+ * presets are a row of listing cards, each with a still picture of its gas, its pressure set
+ * large like a price, and its numbers on one line. Scoped to .look-listing.
+ */
+html:has(.look-listing) {
+  --bg: #ffffff;
+  --surface: #f4f5f7;
+  --fg: #2a2a33;
+  --muted: #5f6270;
+  --border: #dfe1e6;
+  --grid: #eceef2;
+  --accent: #1c5fd1;
+  --accent-bg: #e8f0fd;
+  --series-1: #1c5fd1;
+  --series-2: #d4572e;
+  --series-3: #1f8a5b;
+  --series-4: #c22f45;
+  --series-5: #7a4bc4;
+}
+html:has(.look-listing) body {
+  overflow-x: clip;
+}
+html:has(.look-listing) .site-header {
+  background: #ffffff;
+  font-family: var(--font-figtree), sans-serif;
+}
+html:has(.look-listing) .brand {
+  color: var(--accent);
+  font-weight: 800;
+  font-size: 1.35rem;
+  letter-spacing: -0.02em;
+}
+
+.look-listing,
+.look-listing .pg {
+  --pk: #1c5fd1;
+  --pm: #d4572e;
+  --pb: #1f8a5b;
+  --sans: var(--font-figtree), "Helvetica Neue", Arial, sans-serif;
+}
+.look-listing {
+  font-family: var(--sans);
+  font-size: 17px;
+  max-width: 1120px;
+}
+.look-listing .pg-labhead {
+  font-family: var(--font-text);
+  font-weight: 700;
+  border-top: 0;
+}
+
+.lst-hero {
+  position: relative;
+  width: 100vw;
+  margin: -24px 0 0 calc(50% - 50vw);
+  height: clamp(600px, 80vh, 740px);
+  background: #22405e;
+}
+.lst-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+.lst-over {
+  position: absolute;
+  top: 40px;
+  left: 0;
+  right: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1.4rem;
+  pointer-events: none;
+}
+.lst-intro {
+  text-align: center;
+  color: #ffffff;
+  pointer-events: none;
+}
+.lst-intro h1 {
+  margin: 0;
+  font-family: var(--font-text);
+  font-weight: 700;
+  font-size: clamp(2.2rem, 4.4vw, 3.4rem);
+  letter-spacing: -0.015em;
+  text-shadow: 0 2px 18px rgba(0, 0, 0, 0.35);
+}
+.look-listing .pg .lst-intro p {
+  max-width: 72ch;
+  margin: 0.6rem auto 0;
+  padding: 0 1rem;
+  font-size: 1rem;
+  line-height: 1.5;
+  color: rgba(255, 255, 255, 0.85);
+}
+/* The search bar: one white strip with the three settings in it. */
+.lst-search {
+  pointer-events: auto;
+  width: min(760px, 92vw);
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  background: #ffffff;
+  border-radius: 8px;
+  box-shadow: 0 10px 30px rgba(10, 25, 45, 0.35);
+}
+.lst-field {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: baseline;
+  padding: 0.7rem 1.1rem 0.6rem;
+  border-left: 1px solid var(--border);
+  cursor: pointer;
+}
+.lst-field:first-child {
+  border-left: 0;
+}
+.lst-field span {
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: var(--muted);
+}
+.lst-field b {
+  font-size: 1.1rem;
+  font-weight: 800;
+  color: var(--fg);
+}
+.lst-field input {
+  grid-column: 1 / -1;
+  width: 100%;
+  margin: 0.35rem 0 0;
+  accent-color: var(--accent);
+}
+
+/* The reading: the pressure set large, like a price. */
+.lst-reading {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  gap: 2.5rem;
+  align-items: center;
+  padding: 2.2rem 0 0.5rem;
+}
+.lst-price span {
+  display: block;
+  font-size: 0.95rem;
+  color: var(--muted);
+}
+.lst-price b {
+  display: block;
+  font-size: 3.2rem;
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  line-height: 1.05;
+}
+.lst-price strong {
+  color: var(--fg);
+}
+.look-listing .pg .lst-reading > p {
+  margin: 0;
+  max-width: 52ch;
+  color: var(--muted);
+  font-size: 0.98rem;
+}
+.lst-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+}
+.look-listing .pg .lst-actions button {
+  border-radius: 8px;
+  border: 1px solid var(--accent);
+  color: var(--accent);
+  background: #ffffff;
+  font-weight: 700;
+  padding: 0.6rem 1.1rem;
+}
+.look-listing .pg .lst-actions button.pg-primary {
+  background: var(--accent);
+  color: #ffffff;
+}
+.look-listing .pg .pg-note {
+  font-size: 0.9rem;
+  max-width: 80ch;
+}
+
+.look-listing .pg h3 {
+  font-family: var(--sans);
+  font-weight: 800;
+  font-size: 1.45rem;
+  letter-spacing: -0.01em;
+  margin: 3rem 0 0.2rem;
+}
+.lst-row-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  margin-bottom: 1rem;
+}
+.lst-row-head p {
+  margin: 0;
+  color: var(--muted) !important;
+  font-size: 0.95rem;
+}
+.lst-arrows {
+  display: flex;
+  gap: 0.5rem;
+}
+.look-listing .pg .lst-arrows button {
+  width: 38px;
+  height: 38px;
+  padding: 0;
+  border-radius: 50%;
+  border: 1px solid var(--fg);
+  background: #ffffff;
+  display: grid;
+  place-items: center;
+}
+.lst-arrows svg {
+  width: 18px;
+  height: 18px;
+  fill: none;
+  stroke: var(--fg);
+  stroke-width: 2;
+}
+
+/* Listing cards: picture, price, one line of numbers, a sentence. */
+.lst-cards {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(250px, calc((100% - 3rem) / 4));
+  gap: 1rem;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  padding: 4px 4px 14px;
+  margin: 0 -4px;
+}
+.look-listing .pg .lst-cards button {
+  all: unset;
+  cursor: pointer;
+  scroll-snap-align: start;
+  display: flex;
+  flex-direction: column;
+  background: #ffffff;
+  border-radius: 8px;
+  overflow: hidden;
+  box-shadow:
+    0 1px 2px rgba(20, 30, 50, 0.12),
+    0 2px 10px rgba(20, 30, 50, 0.08);
+  padding-bottom: 0.9rem;
+}
+.look-listing .pg .lst-cards button[aria-pressed="true"] {
+  box-shadow: 0 0 0 2px var(--accent);
+}
+.look-listing .pg .lst-cards button:focus-visible,
+.look-listing .pg .lst-arrows button:focus-visible,
+.look-listing .pg .lst-actions button:focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 2px;
+}
+.lst-photo {
+  position: relative;
+  display: block;
+  aspect-ratio: 16 / 9;
+}
+.lst-photo canvas {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+.lst-photo i {
+  position: absolute;
+  top: 8px;
+  left: 8px;
+  font-style: normal;
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: #ffffff;
+  background: rgba(20, 22, 30, 0.72);
+  padding: 0.15rem 0.5rem;
+  border-radius: 4px;
+}
+.lst-cards b {
+  font-size: 1.4rem;
+  font-weight: 800;
+  padding: 0.7rem 0.9rem 0;
+}
+.lst-specs {
+  font-size: 0.9rem;
+  font-weight: 600;
+  padding: 0.1rem 0.9rem 0;
+}
+.lst-text {
+  font-size: 0.85rem;
+  color: var(--muted);
+  padding: 0.25rem 0.9rem 0;
+}
+
+.lst-facts {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 2rem;
+  margin: 1rem 0 0;
+}
+.lst-facts div {
+  border-top: 1px solid var(--border);
+  padding-top: 0.6rem;
+}
+.lst-facts dt {
+  font-weight: 800;
+}
+.lst-facts dd {
+  margin: 0.2rem 0 0;
+  color: var(--muted);
+}
+.lst-hist {
+  background: var(--surface);
+  border-radius: 8px;
+  padding: 0.75rem;
+}
+.lst-hist canvas {
+  display: block;
+  width: 100%;
+}
+.look-listing .pg-try {
+  border-left: 4px solid var(--accent);
+  background: var(--accent-bg);
+  padding: 1rem 1.25rem;
+  border-radius: 0 8px 8px 0;
+  font-weight: 600;
+}
+
+@media (max-width: 760px) {
+  html:has(.look-listing) .site-header {
+    padding: 12px 16px;
+  }
+  .lst-hero {
+    height: 780px;
+  }
+  .lst-search {
+    grid-template-columns: 1fr;
+  }
+  .lst-field {
+    border-left: 0;
+    border-top: 1px solid var(--border);
+  }
+  .lst-field:first-child {
+    border-top: 0;
+  }
+  .lst-reading,
+  .lst-facts {
+    grid-template-columns: 1fr;
+    gap: 1rem;
+  }
+}

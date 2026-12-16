@@ -1,6 +1,6 @@
 "use client";
 
-import { type FormEvent, useEffect, useState } from "react";
+import { type FormEvent, type ReactNode, useEffect, useState } from "react";
 
 import {
   ApiError,
@@ -23,7 +23,7 @@ import { useReopenedRun } from "./useReopenedRun";
 const MODELS = ["physics.orbits.two_body"] as const;
 
 /** Two-body orbits (roadmap 4.3). */
-export function OrbitsLab() {
+export function OrbitsLab({ intro }: { intro?: ReactNode } = {}) {
   const [values, setValues] = useState<Record<string, string>>(() => toOrbitsFormValues({}));
   const [presets, setPresets] = useState<TwoBodyPreset[]>([]);
   const [presetNote, setPresetNote] = useState<string | null>(null);
@@ -127,7 +127,7 @@ export function OrbitsLab() {
 
   return (
     <>
-      <OrbitsPlayground />
+      <OrbitsPlayground intro={intro} />
       <h2 className="pg-labhead">The full lab</h2>
       <Workspace
         parameters={form}

@@ -1,6 +1,6 @@
 "use client";
 
-import { type FormEvent, useState } from "react";
+import { type FormEvent, type ReactNode, useState } from "react";
 
 import {
   ApiError,
@@ -38,7 +38,7 @@ const INITIAL_VALUES: FormValues = Object.fromEntries(
 // The page shows the simulation and, under its results, the launch-angle sweep.
 const PAGE_MODELS = ["physics.projectile", "physics.projectile.angle_sweep"] as const;
 
-export function ProjectileLab() {
+export function ProjectileLab({ intro }: { intro?: ReactNode } = {}) {
   const [values, setValues] = useState<FormValues>(INITIAL_VALUES);
   const [method, setMethod] = useState<SolverSettings["method"]>("DOP853");
   const [touched, setTouched] = useState(false);
@@ -173,6 +173,7 @@ export function ProjectileLab() {
       mass={Number(values.mass)}
       height={Number(values.launch_height)}
       gravity={Number(values.gravity)}
+      intro={intro}
       check={
         result && !stale
           ? {

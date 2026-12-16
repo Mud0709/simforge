@@ -1,0 +1,313 @@
+/*
+ * "Night crossing": the orbits page's own look (docs/DESIGN.md, "One look per page").
+ * After a travel site that opens on one full-screen landscape: the first screen is a dusk sky
+ * over open country with the orbit hung in it, the title is a quiet caption in the corner, and
+ * the controls are small round gold buttons. The playground stays in the night; the full lab
+ * below returns to a light page so its tables and charts read plainly. Scoped to .look-night.
+ */
+html:has(.look-night) {
+  --bg: #f5f4f7;
+  --surface: #ffffff;
+  --fg: #1b1a2e;
+  --muted: #5d5b70;
+  --border: #d9d7e2;
+  --grid: #e9e8ef;
+  --accent: #6b4a8a;
+  --accent-bg: #efe9f5;
+  --series-1: #3d4f8f;
+  --series-2: #b3742a;
+  --series-3: #3f7259;
+  --series-4: #a63e48;
+  --series-5: #6b4a8a;
+}
+html:has(.look-night) body {
+  overflow-x: clip;
+}
+html:has(.look-night) .site-header {
+  position: absolute;
+  inset: 0 0 auto 0;
+  z-index: 5;
+  background: linear-gradient(rgba(11, 15, 34, 0.55), rgba(11, 15, 34, 0));
+  border-bottom: 0;
+  padding: 16px 4vw 28px;
+}
+html:has(.look-night) .site-header .brand,
+html:has(.look-night) .nav-menu > summary,
+html:has(.look-night) .nav-link {
+  color: #f3e9d8;
+}
+html:has(.look-night) .site-header,
+html:has(.look-night) .site-nav {
+  font-family: var(--font-geo), sans-serif;
+  letter-spacing: 0.02em;
+}
+
+.look-night,
+.look-night .pg {
+  --gold: #e3b55f;
+  --pale: #f3e9d8;
+  --dim: rgba(243, 233, 216, 0.72);
+  --pk: #e3b55f;
+  --pm: #e59a83;
+  --pb: #a6b5e8;
+  --sans: var(--font-geo), "Futura", "Helvetica Neue", Arial, sans-serif;
+  font-family: var(--sans);
+  max-width: 1120px;
+}
+.look-night .pg-labhead {
+  font-weight: 400;
+  font-size: 2.4rem;
+  letter-spacing: 0.01em;
+  border-top: 0;
+}
+
+.night-hero {
+  position: relative;
+  width: 100vw;
+  margin: -24px 0 0 calc(50% - 50vw);
+  height: clamp(640px, 100vh, 980px);
+  color: var(--pale);
+  background: #0b0f22;
+}
+.night-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+.night-intro {
+  position: absolute;
+  left: 4vw;
+  bottom: 44px;
+  max-width: 34rem;
+}
+.night-intro h1 {
+  margin: 0 0 0.6rem;
+  font-weight: 300;
+  font-size: clamp(2.6rem, 5vw, 4.2rem);
+  letter-spacing: 0.01em;
+  line-height: 1;
+  color: var(--pale);
+}
+.look-night .pg .night-intro p {
+  margin: 0 0 0.6rem;
+  font-size: 1rem;
+  line-height: 1.55;
+  color: var(--dim);
+}
+.night-intro .night-link {
+  font-size: 0.9rem;
+}
+.night-intro a,
+.night-body a {
+  color: var(--gold);
+}
+.look-night .pg .night-caption {
+  position: absolute;
+  top: 92px;
+  right: 4vw;
+  max-width: 30ch;
+  margin: 0;
+  text-align: right;
+  font-size: 0.95rem;
+  line-height: 1.5;
+  color: var(--dim);
+}
+.night-caption b {
+  display: block;
+  font-weight: 500;
+  font-size: 1.15rem;
+  color: var(--pale);
+  margin-bottom: 0.2rem;
+}
+
+/* Round gold buttons with a small word under each. */
+.night-actions {
+  position: absolute;
+  right: 4vw;
+  bottom: 44px;
+  display: flex;
+  gap: 1.25rem;
+}
+.look-night .pg .night-actions button {
+  all: unset;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.45rem;
+  font-size: 0.78rem;
+  letter-spacing: 0.04em;
+  color: var(--dim);
+}
+.night-actions svg {
+  width: 48px;
+  height: 48px;
+  padding: 13px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, #f6d48b, #c9874c 70%, #a8603c);
+  fill: none;
+  stroke: #2a1a14;
+  stroke-width: 2.2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.35);
+}
+.night-actions button[aria-pressed="true"] svg path {
+  fill: #2a1a14;
+}
+.look-night .pg .night-actions button:hover {
+  color: var(--pale);
+}
+.look-night .pg .night-actions button:focus-visible svg,
+.look-night .pg .night-sets button:focus-visible {
+  outline: 2px solid var(--pale);
+  outline-offset: 4px;
+}
+
+/* The rest of the playground stays in the night, edge to edge. */
+.night-body {
+  width: 100vw;
+  margin-left: calc(50% - 50vw);
+  padding: 3rem max(4vw, calc(50vw - 560px)) 5rem;
+  background: linear-gradient(#0b0f22, #15132a 40%, #1c1a33);
+  color: var(--pale);
+}
+.look-night .night-body p,
+.look-night .night-body .pg-leg {
+  color: var(--dim) !important;
+}
+.night-note {
+  max-width: 62ch;
+  font-size: 0.95rem;
+}
+.night-body h3 {
+  font-weight: 400;
+  font-size: clamp(1.8rem, 3vw, 2.4rem);
+  letter-spacing: 0.01em;
+  margin: 4rem 0 1.4rem;
+  color: var(--pale);
+}
+
+.night-sets {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 2rem;
+}
+.look-night .pg .night-sets button {
+  all: unset;
+  cursor: pointer;
+  display: block;
+  align-self: start;
+}
+.night-sets svg {
+  display: block;
+  width: 100%;
+  max-width: 150px;
+  aspect-ratio: 1;
+  margin-bottom: 0.9rem;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(243, 233, 216, 0.06), rgba(243, 233, 216, 0) 70%);
+}
+.night-sets svg path {
+  fill: none;
+  stroke: rgba(227, 181, 95, 0.55);
+  stroke-width: 1.4;
+}
+.night-sets svg circle {
+  fill: #ffe3a8;
+}
+.night-sets button:hover svg path,
+.night-sets button[aria-pressed="true"] svg path {
+  stroke: var(--gold);
+  stroke-width: 2;
+}
+.night-sets b {
+  display: block;
+  font-weight: 500;
+  font-size: 1.25rem;
+  letter-spacing: 0.01em;
+  color: var(--pale);
+}
+.night-sets button[aria-pressed="true"] b {
+  color: var(--gold);
+}
+.night-sets span {
+  display: block;
+  margin-top: 0.35rem;
+  font-size: 0.92rem;
+  line-height: 1.5;
+  color: var(--dim);
+}
+
+.night-knobs .pg-knob {
+  border-top: 1px solid rgba(243, 233, 216, 0.25);
+}
+.night-knobs .pg-knob label {
+  color: var(--pale);
+  font-weight: 500;
+}
+.night-knobs .pg-knob label span {
+  font-size: 1.6rem;
+  font-weight: 400;
+}
+
+.night-essay {
+  max-width: 40rem;
+  margin: 0 auto;
+  text-align: left;
+}
+.night-essay p {
+  font-size: 1.15rem;
+  line-height: 1.7;
+}
+.look-night .pg-try.night-try {
+  border-left-color: var(--gold);
+  color: var(--pale) !important;
+  font-size: 1.1rem;
+  max-width: 62ch;
+}
+
+@media (max-width: 760px) {
+  /* On a phone the site bar wraps onto several lines, so it sits above the picture instead of
+     over it, and the picture's text stacks under and over the canvas instead of on it. */
+  html:has(.look-night) .site-header {
+    position: static;
+    background: #0b0f22;
+    padding: 12px 16px;
+  }
+  .night-hero {
+    height: auto;
+    display: flex;
+    flex-direction: column;
+  }
+  .night-canvas {
+    position: relative;
+    height: 480px;
+    order: 2;
+  }
+  .night-intro {
+    order: 1;
+  }
+  .night-intro {
+    position: static;
+    max-width: none;
+    padding: 1.25rem 16px 0;
+  }
+  .look-night .pg .night-caption {
+    position: static;
+    order: 3;
+    text-align: left;
+    max-width: none;
+    padding: 0 16px;
+  }
+  .night-actions {
+    position: static;
+    order: 4;
+    padding: 1rem 16px 1.5rem;
+  }
+  .night-sets {
+    grid-template-columns: 1fr 1fr;
+  }
+}

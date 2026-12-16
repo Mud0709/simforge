@@ -1,6 +1,6 @@
 "use client";
 
-import { type FormEvent, type KeyboardEvent, useEffect, useState } from "react";
+import { type FormEvent, type KeyboardEvent, type ReactNode, useEffect, useState } from "react";
 
 import {
   ApiError,
@@ -53,7 +53,7 @@ const VIEWS = [
 type Reopened = { note: string | null; error: string | null };
 
 /** The collisions page: a switch between blocks on a line (4.1) and discs in a box (4.2). */
-export function CollisionsLab() {
+export function CollisionsLab({ intro }: { intro?: ReactNode } = {}) {
   const [view, setView] = useState<View>("line");
   const [run, setRun] = useState<LoggedRun | null>(null);
   const reopened = useReopenedRun(PAGE_MODELS, (r) => {
@@ -79,7 +79,7 @@ export function CollisionsLab() {
   };
   return (
     <>
-      <CollisionsPlayground />
+      <CollisionsPlayground intro={intro} />
       <h2 className="pg-labhead">The full lab</h2>
       <div className="presets" role="radiogroup" aria-label="View" onKeyDown={onKeyDown}>
         {VIEWS.map(([v, label]) => (

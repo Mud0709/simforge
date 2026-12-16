@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { type ReactNode, useEffect, useRef, useState } from "react";
 
 import {
   type Gas,
@@ -15,7 +15,6 @@ import {
   temperature,
 } from "@/lib/gas/discs";
 import { formatSig } from "@/lib/format";
-import { PgKnob } from "./PgKnob";
 import { Tex } from "./Tex";
 
 type Vals = { n: number; T: number; lx: number };
@@ -49,24 +48,65 @@ const SETS: { name: string; text: string; v: Vals }[] = [
   },
 ];
 
-const CREAM = "#f4ecd8";
-const SANS = "Helvetica Neue, Helvetica, Arial, sans-serif";
+const INK = "#2a2a33";
+const BLUE_UI = "#1c5fd1";
 const BINS = 28;
 
 function mix(a: number[], b: number[], t: number): string {
   const c = a.map((x, i) => Math.round(x + (b[i]! - x) * t));
   return `rgb(${c[0]},${c[1]},${c[2]})`;
 }
-const BLUE = [123, 167, 194];
-const OCHRE = [217, 166, 73];
-const RED = [201, 96, 79];
+const BLUE = [126, 178, 255];
+const OCHRE = [255, 210, 122];
+const RED = [255, 107, 90];
+
+function discColour(sp: number): string {
+  return sp < 1 ? mix(BLUE, OCHRE, Math.max(0, sp)) : mix(OCHRE, RED, Math.min(1, sp - 1));
+}
+
+/** A still picture of a preset's gas, like a listing photo: the discs after they have mixed. */
+function GasThumb({ v, seed }: { v: Vals; seed: number }) {
+  const ref = useRef<HTMLCanvasElement>(null);
+  useEffect(() => {
+    const c = ref.current;
+    const ctx = c?.getContext("2d");
+    if (!c || !ctx) return;
+    const g = makeGas(v.n, v.lx, LY, R, v.T, mulberry32(seed));
+    for (let i = 0; i < 160; i++) step(g, 0.02);
+    const dpr = window.devicePixelRatio || 1;
+    const w = c.clientWidth;
+    const h = c.clientHeight;
+    c.width = w * dpr;
+    c.height = h * dpr;
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    const bg = ctx.createLinearGradient(0, 0, 0, h);
+    bg.addColorStop(0, "#22405e");
+    bg.addColorStop(1, "#16293d");
+    ctx.fillStyle = bg;
+    ctx.fillRect(0, 0, w, h);
+    const k = Math.min((w - 24) / 40, (h - 24) / LY);
+    const ox = (w - v.lx * k) / 2;
+    const oy = (h - LY * k) / 2;
+    ctx.strokeStyle = "rgba(255,255,255,.8)";
+    ctx.lineWidth = 1.5;
+    ctx.strokeRect(ox, oy, v.lx * k, LY * k);
+    const mean = Math.sqrt(2 * temperature(g));
+    for (let i = 0; i < g.n; i++) {
+      ctx.fillStyle = discColour(Math.hypot(g.vx[i]!, g.vy[i]!) / mean);
+      ctx.beginPath();
+      ctx.arc(ox + g.x[i]! * k, oy + g.y[i]! * k, Math.max(1.6, R * k), 0, 7);
+      ctx.fill();
+    }
+  }, [v, seed]);
+  return <canvas ref={ref} aria-hidden="true" />;
+}
 
 /**
  * The top of the gas page: discs in a box. The animation is a small time-stepped simulation
  * (`discs.ts`); it shows the pressure the discs make on the walls and the spread of their speeds.
  * The exact, event-driven version is the lab below.
  */
-export function GasPlayground() {
+export function GasPlayground({ intro }: { intro?: ReactNode } = {}) {
   const [v, setV] = useState<Vals>(DEFAULTS);
   const sim = useRef<{
     g: Gas;
@@ -86,6 +126,7 @@ export function GasPlayground() {
     n: DEFAULTS.n,
   });
   const box = useRef<HTMLCanvasElement>(null);
+  const over = useRef<HTMLDivElement>(null);
   const histC = useRef<HTMLCanvasElement>(null);
   const [paused, setPaused] = useState(false);
   const [read, setRead] = useState<{ p: number | null; T: number }>({ p: null, T: DEFAULTS.T });
@@ -115,6 +156,7 @@ export function GasPlayground() {
     const hcv: HTMLCanvasElement = hc;
     const bx: CanvasRenderingContext2D = b0;
     const hx: CanvasRenderingContext2D = h0;
+    const SANS = getComputedStyle(hcv).fontFamily;
     let raf = 0;
     let last = performance.now();
     let lastRead = 0;
@@ -142,22 +184,28 @@ export function GasPlayground() {
         }
       }
       const g = s.g;
-      // the box
+      // the box, as the wide picture at the top of the page
       const A = fit(bcv);
       bx.setTransform(A.dpr, 0, 0, A.dpr, 0, 0);
-      bx.fillStyle = "#26332f";
+      const bg = bx.createLinearGradient(0, 0, 0, A.h);
+      bg.addColorStop(0, "#2a4a6b");
+      bg.addColorStop(1, "#162a3e");
+      bx.fillStyle = bg;
       bx.fillRect(0, 0, A.w, A.h);
-      const scale = (A.w - 40) / 40;
+      // the box sits under the headline and the settings bar
+      const o = over.current;
+      const top = o ? o.offsetTop + o.offsetHeight + 28 : A.h * 0.5;
+      const scale = Math.min((A.w - (A.w < 760 ? 32 : 80)) / 40, (A.h - top - 28) / LY);
       const ox = (A.w - g.lx * scale) / 2;
-      const oy = (A.h - LY * scale) / 2;
-      bx.strokeStyle = "rgba(244,236,216,.75)";
+      const oy = top + (A.h - top - 28 - LY * scale) / 2;
+      bx.fillStyle = "rgba(255,255,255,0.04)";
+      bx.fillRect(ox, oy, g.lx * scale, LY * scale);
+      bx.strokeStyle = "rgba(255,255,255,.85)";
       bx.lineWidth = 2;
       bx.strokeRect(ox, oy, g.lx * scale, LY * scale);
       const mean = Math.sqrt(2 * temperature(g));
       for (let i = 0; i < g.n; i++) {
-        const sp = Math.hypot(g.vx[i]!, g.vy[i]!) / mean;
-        bx.fillStyle =
-          sp < 1 ? mix(BLUE, OCHRE, Math.max(0, sp)) : mix(OCHRE, RED, Math.min(1, (sp - 1) / 1));
+        bx.fillStyle = discColour(Math.hypot(g.vx[i]!, g.vy[i]!) / mean);
         bx.beginPath();
         bx.arc(ox + g.x[i]! * scale, oy + g.y[i]! * scale, R * scale, 0, 7);
         bx.fill();
@@ -165,8 +213,7 @@ export function GasPlayground() {
       // the speed histogram
       const H = fit(hcv);
       hx.setTransform(H.dpr, 0, 0, H.dpr, 0, 0);
-      hx.fillStyle = "#26332f";
-      hx.fillRect(0, 0, H.w, H.h);
+      hx.clearRect(0, 0, H.w, H.h);
       const T = temperature(g);
       const vmax = 4.5 * Math.sqrt(T);
       const counts = new Float64Array(BINS);
@@ -181,13 +228,13 @@ export function GasPlayground() {
       const ph = H.h - padB - 14;
       const bw = vmax / BINS;
       const ymax = Math.max(...Array.from(s.hist), speedDensity(Math.sqrt(T), T) * bw) * 1.15;
-      hx.fillStyle = "rgba(123,167,194,.85)";
+      hx.fillStyle = "rgba(28,95,209,.25)";
       for (let k = 0; k < BINS; k++) {
         const hh = (s.hist[k]! / ymax) * ph;
         hx.fillRect(padL + (k * pw) / BINS + 1, 14 + ph - hh, pw / BINS - 2, hh);
       }
-      hx.strokeStyle = CREAM;
-      hx.lineWidth = 2;
+      hx.strokeStyle = BLUE_UI;
+      hx.lineWidth = 2.5;
       hx.beginPath();
       for (let i = 0; i <= 120; i++) {
         const vv = (i / 120) * vmax;
@@ -196,14 +243,14 @@ export function GasPlayground() {
         else hx.lineTo(padL + (i / 120) * pw, yy);
       }
       hx.stroke();
-      hx.fillStyle = "rgba(244,236,216,.8)";
-      hx.font = `12px ${SANS}`;
+      hx.fillStyle = INK;
+      hx.font = `500 13px ${SANS}`;
       for (let i = 0; i <= 4; i += 2) {
         const vv = (vmax * i) / 4;
         hx.fillText(formatSig(vv, 2), padL + (i / 4) * pw - 6, H.h - 8);
       }
       hx.fillText("speed", padL + pw / 2 - 40, H.h - 8);
-      hx.fillText("bars: share of discs now   curve: the prediction", 4, 12);
+      hx.fillText("bars: share of discs now   line: the prediction", 4, 12);
       if (nowMs - lastRead > 300) {
         lastRead = nowMs;
         let imp = 0;
@@ -220,121 +267,146 @@ export function GasPlayground() {
     return () => cancelAnimationFrame(raf);
   }, []);
 
-  const knob = (
-    key: keyof Vals,
-    tone: "k" | "m" | "b",
-    label: string,
-    unit: string,
-    min: number,
-    max: number,
-    step_: number,
-    help: string,
-  ) => (
-    <PgKnob
-      id={`gp-${key}`}
-      label={label}
-      unit={unit}
-      value={v[key]}
-      min={min}
-      max={max}
-      step={step_}
-      help={help}
-      tone={tone}
-      onChange={(x) => setV((d) => ({ ...d, [key]: x }))}
-      onCommit={(x) => setV((d) => ({ ...d, [key]: x }))}
-    />
-  );
   const ideal = idealPressure(v.n, read.T, v.lx, LY);
+  const slider = (key: keyof Vals, label: string, min: number, max: number, step_: number) => (
+    <label className="lst-field" htmlFor={`gp-${key}`}>
+      <span>{label}</span>
+      <b>{formatSig(v[key], 3)}</b>
+      <input
+        id={`gp-${key}`}
+        type="range"
+        min={min}
+        max={max}
+        step={step_}
+        value={v[key]}
+        onChange={(e) => setV((d) => ({ ...d, [key]: Number(e.target.value) }))}
+      />
+    </label>
+  );
+  const restart = () => {
+    const s = sim.current;
+    s.g = makeGas(v.n, v.lx, LY, R, v.T, s.rand);
+    s.samples = [];
+    s.win = { imp: 0, t0: 0 };
+    s.hist = new Float64Array(BINS);
+  };
+  const scroller = useRef<HTMLDivElement>(null);
+  const scrollBy = (d: number) => scroller.current?.scrollBy({ left: d * 320, behavior: "smooth" });
   return (
-    <section className="pg" aria-label="Interactive gas" data-testid="playground">
-      <div className="pg-stage">
+    <section className="pg lst" aria-label="Interactive gas" data-testid="playground">
+      <div className="lst-hero">
         <canvas
           ref={box}
-          style={{ height: 380 }}
+          className="lst-canvas"
           role="img"
           aria-label="Discs moving in a box and bouncing off each other and the walls. Fast discs are red, slow ones blue."
         />
+        <div className="lst-over" ref={over}>
+          {intro && <div className="lst-intro">{intro}</div>}
+          <div className="lst-search" role="group" aria-label="What changes the gas">
+            {slider("n", "Number of discs", 5, 120, 1)}
+            {slider("T", "Temperature", 0.2, 4, 0.05)}
+            {slider("lx", "Width of the box", 10, 40, 1)}
+          </div>
+        </div>
       </div>
-      <div className="pg-bar">
-        <span>
-          <b>
+
+      <div className="lst-reading">
+        <div className="lst-price" aria-live="polite">
+          <span>Measured pressure</span>
+          <b>{read.p === null ? "…" : formatSig(read.p, 3)}</b>
+          <span>
+            Ideal-gas law <strong>{formatSig(ideal, 3)}</strong> (force per length of wall)
+          </span>
+        </div>
+        <p>
+          <span className="sr-only">
             {read.p === null
               ? "Measuring the pressure…"
-              : `Measured pressure ${formatSig(read.p, 3)}, ideal-gas law ${formatSig(ideal, 3)} (force per length of wall).`}
-          </b>{" "}
+              : `Measured pressure ${formatSig(read.p, 3)}, ideal-gas law ${formatSig(ideal, 3)} (force per length of wall).`}{" "}
+          </span>
           {read.p === null
-            ? ""
+            ? "Measuring the pressure…"
             : `The two are ${formatSig(Math.abs(read.p / ideal - 1) * 100, 2)}% apart. The law treats discs as points, but real discs take up room, so the measured pressure is a bit higher. The measured value is an average over the last 12 time units.`}
-        </span>
-        <span className="pg-sp" />
-        <button
-          type="button"
-          className="pg-primary"
-          onClick={() => {
-            const s = sim.current;
-            s.g = makeGas(v.n, v.lx, LY, R, v.T, s.rand);
-            s.samples = [];
-            s.win = { imp: 0, t0: 0 };
-            s.hist = new Float64Array(BINS);
-          }}
-        >
-          Restart with equal speeds
-        </button>
-        <button
-          type="button"
-          aria-pressed={paused}
-          onClick={() => {
-            sim.current.paused = !paused;
-            setPaused(!paused);
-          }}
-        >
-          {paused ? "Resume" : "Pause"}
-        </button>
-        <button type="button" onClick={() => setV(DEFAULTS)}>
-          Reset settings
-        </button>
+        </p>
+        <div className="lst-actions">
+          <button type="button" className="pg-primary" onClick={restart}>
+            Restart with equal speeds
+          </button>
+          <button
+            type="button"
+            aria-pressed={paused}
+            onClick={() => {
+              sim.current.paused = !paused;
+              setPaused(!paused);
+            }}
+          >
+            {paused ? "Resume" : "Pause"}
+          </button>
+          <button type="button" onClick={() => setV(DEFAULTS)}>
+            Reset settings
+          </button>
+        </div>
       </div>
       <p className="pg-note">
         Blue discs are slow and red ones are fast. The box is flat, so pressure is the force per
         length of wall. Units are simple, not SI: every disc has mass 1, k = 1, and temperature is
         measured as the mean kinetic energy of a disc. The box is 14 tall, and its width is set
-        below. The animation takes small steps in time; the exact version is in the lab below.
+        above. The animation takes small steps in time; the exact version is in the lab below.
       </p>
 
-      <h3>Try these settings</h3>
-      <div className="pg-sets">
-        {SETS.map((s) => (
-          <button key={s.name} type="button" onClick={() => setV(s.v)}>
-            <b>{s.name}</b>
-            <span>{s.text}</span>
+      <div className="lst-row-head">
+        <div>
+          <h3>Try these settings</h3>
+          <p>Four boxes of gas, with the pressure the ideal-gas law gives for each.</p>
+        </div>
+        <div className="lst-arrows">
+          <button type="button" aria-label="Scroll the settings left" onClick={() => scrollBy(-1)}>
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M15 5l-7 7 7 7" />
+            </svg>
           </button>
-        ))}
+          <button type="button" aria-label="Scroll the settings right" onClick={() => scrollBy(1)}>
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M9 5l7 7-7 7" />
+            </svg>
+          </button>
+        </div>
+      </div>
+      <div className="lst-cards" ref={scroller}>
+        {SETS.map((s, i) => {
+          const on = s.v.n === v.n && s.v.T === v.T && s.v.lx === v.lx;
+          return (
+            <button key={s.name} type="button" aria-pressed={on} onClick={() => setV(s.v)}>
+              <span className="lst-photo">
+                <GasThumb v={s.v} seed={100 + i} />
+                <i>{s.name}</i>
+              </span>
+              <b>P = {formatSig(idealPressure(s.v.n, s.v.T, s.v.lx, LY), 3)}</b>
+              <span className="lst-specs">
+                {s.v.n} discs | T = {s.v.T} | width {s.v.lx}
+              </span>
+              <span className="lst-text">{s.text}</span>
+            </button>
+          );
+        })}
       </div>
 
       <h3>What changes the gas</h3>
-      <div className="pg-knobs">
-        {knob("n", "k", "Number of discs", "", 5, 120, 1, "More discs hit the walls more often.")}
-        {knob(
-          "T",
-          "m",
-          "Temperature",
-          "",
-          0.2,
-          4,
-          0.05,
-          "The mean kinetic energy of a disc. Hotter discs move faster.",
-        )}
-        {knob(
-          "lx",
-          "b",
-          "Width of the box",
-          "",
-          10,
-          40,
-          1,
-          "A wider box gives the discs more room.",
-        )}
-      </div>
+      <dl className="lst-facts">
+        <div>
+          <dt>Number of discs</dt>
+          <dd>More discs hit the walls more often.</dd>
+        </div>
+        <div>
+          <dt>Temperature</dt>
+          <dd>The mean kinetic energy of a disc. Hotter discs move faster.</dd>
+        </div>
+        <div>
+          <dt>Width of the box</dt>
+          <dd>A wider box gives the discs more room.</dd>
+        </div>
+      </dl>
 
       <h3>Where the pressure comes from</h3>
       <div className="pg-two">
@@ -364,12 +436,12 @@ export function GasPlayground() {
       <p>
         Press &ldquo;Restart with equal speeds&rdquo; and watch the bars. At the start every disc
         moves at the same speed. Collisions pass energy between discs, so some speed up and some
-        slow down, and the bars settle onto the cream curve. That curve is the Maxwell-Boltzmann
-        speed distribution for a gas in two dimensions (the 3D version you may know has a different
-        shape, because there is more room for fast speeds). Once the bars match the curve the gas is
-        in equilibrium: single discs keep changing speed, but the shape stays put.
+        slow down, and the bars settle onto the blue line. That line is the Maxwell-Boltzmann speed
+        distribution for a gas in two dimensions (the 3D version you may know has a different shape,
+        because there is more room for fast speeds). Once the bars match the curve the gas is in
+        equilibrium: single discs keep changing speed, but the shape stays put.
       </p>
-      <div className="pg-stage">
+      <div className="lst-hist">
         <canvas
           ref={histC}
           style={{ height: 190 }}

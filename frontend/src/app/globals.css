@@ -1231,3 +1231,9 @@ html:has(.paper-theme) {
   overflow: hidden;
   white-space: nowrap;
 }
+
+/* Pages with their own look (src/app/looks/): the lab's chips use the page's typeface. */
+[class*="look-"] .presets button,
+[class*="look-"] .pg button {
+  font-family: inherit;
+}

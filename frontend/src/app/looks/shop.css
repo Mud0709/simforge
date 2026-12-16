@@ -1,0 +1,301 @@
+/*
+ * "The workshop": the collisions page's own look (docs/DESIGN.md, "One look per page").
+ * After a furniture maker's site: the first screen is a timber workshop lit from a high window,
+ * with the two blocks made of real-looking wood on a long bench, the title in small capitals and
+ * the idea of the page set as a large italic line. Below it the page is near-white with a light
+ * old-style serif and quiet text controls. Scoped to .look-shop.
+ */
+html:has(.look-shop) {
+  --bg: #fbfaf7;
+  --surface: #f4f0e9;
+  --fg: #2b1d12;
+  --muted: #6e5d4d;
+  --border: #e2d9cc;
+  --grid: #eee7dc;
+  --accent: #8a5a2b;
+  --accent-bg: #f3e9dc;
+  --series-1: #8a5a2b;
+  --series-2: #3f5f73;
+  --series-3: #5d6b3a;
+  --series-4: #9b3d2e;
+  --series-5: #6b4a6e;
+  --font-text: var(--font-garamond), Georgia, serif;
+}
+html:has(.look-shop) body {
+  overflow-x: clip;
+  font-size: 19px;
+}
+html:has(.look-shop) .site-header {
+  position: absolute;
+  inset: 0 0 auto 0;
+  z-index: 5;
+  background: transparent;
+  border-bottom: 0;
+  padding: 18px 4vw;
+}
+html:has(.look-shop) .site-header .brand,
+html:has(.look-shop) .nav-menu > summary,
+html:has(.look-shop) .nav-link {
+  color: #f4e6cf;
+  font-variant: small-caps;
+  letter-spacing: 0.12em;
+  font-size: 1.05rem;
+}
+
+.look-shop,
+.look-shop .pg {
+  --pk: #a0672c;
+  --pm: #5b3a22;
+  --pb: #3f5f73;
+  --sans: var(--font-garamond), Georgia, serif;
+}
+.look-shop {
+  font-family: var(--font-garamond), Georgia, serif;
+  max-width: 1080px;
+}
+.look-shop .pg-labhead {
+  font-weight: 400;
+  font-size: 2.4rem;
+  text-align: center;
+  border-top: 0;
+}
+
+.shop-hero {
+  position: relative;
+  width: 100vw;
+  margin: -24px 0 0 calc(50% - 50vw);
+  height: clamp(620px, 94vh, 920px);
+  color: #f4e6cf;
+  background: #24170f;
+}
+.shop-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+.shop-intro {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.shop-intro h1 {
+  position: absolute;
+  top: 74px;
+  left: 0;
+  right: 0;
+  text-align: center;
+  margin: 0;
+  font-weight: 500;
+  font-variant: small-caps;
+  letter-spacing: 0.32em;
+  font-size: clamp(1.6rem, 2.6vw, 2.2rem);
+  color: #f4e6cf;
+}
+.look-shop .pg .shop-quote {
+  position: absolute;
+  right: 5vw;
+  bottom: 40px;
+  width: min(36rem, 46vw);
+  margin: 0;
+  font-style: italic;
+  font-weight: 400;
+  font-size: clamp(1.5rem, 2.3vw, 2.1rem);
+  line-height: 1.22;
+  color: #fbf1df;
+}
+.look-shop .pg .shop-link {
+  position: absolute;
+  right: 5vw;
+  top: 128px;
+  width: min(22rem, 40vw);
+  text-align: right;
+  margin: 0;
+  font-size: 1rem;
+  color: rgba(244, 230, 207, 0.75);
+  pointer-events: auto;
+}
+.shop-link a {
+  color: #f4e6cf;
+}
+.shop-foot {
+  position: absolute;
+  left: 5vw;
+  bottom: 40px;
+  width: min(30rem, 40vw);
+}
+.look-shop .pg .shop-result {
+  margin: 0 0 1rem;
+  font-size: 1.05rem;
+  line-height: 1.45;
+  color: rgba(244, 230, 207, 0.85);
+}
+.shop-result b {
+  font-weight: 600;
+  color: #fbf1df;
+}
+.shop-actions {
+  display: flex;
+  gap: 1.6rem;
+}
+.look-shop .pg .shop-actions button {
+  all: unset;
+  cursor: pointer;
+  font-variant: small-caps;
+  letter-spacing: 0.14em;
+  font-size: 1.1rem;
+  color: #f4e6cf;
+  border-bottom: 1px solid rgba(244, 230, 207, 0.5);
+  padding-bottom: 2px;
+}
+.look-shop .pg .shop-actions button:hover,
+.look-shop .pg .shop-actions button[aria-pressed="true"] {
+  border-bottom-color: #f4e6cf;
+}
+.look-shop .pg .shop-actions button:focus-visible,
+.look-shop .pg .shop-sets button:focus-visible {
+  outline: 2px solid var(--pk);
+  outline-offset: 4px;
+}
+
+/* Below the workshop: a centred, bookish page. */
+.shop-body {
+  max-width: 54rem;
+  margin: 0 auto;
+  padding-top: 3.5rem;
+}
+.look-shop .pg .shop-lead {
+  font-size: 1.6rem;
+  line-height: 1.35;
+  text-align: center;
+  margin: 0 auto 0.75rem;
+  max-width: 34ch;
+}
+.look-shop .pg .pg-note {
+  text-align: center;
+  max-width: 56ch;
+  margin: 0 auto;
+  font-size: 1rem;
+}
+.shop-body h3 {
+  text-align: center;
+  font-weight: 400;
+  font-variant: small-caps;
+  letter-spacing: 0.2em;
+  font-size: 1.45rem;
+  margin: 4.5rem 0 1.75rem;
+}
+.shop-sets {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  column-gap: 3rem;
+}
+.look-shop .pg .shop-sets button {
+  all: unset;
+  cursor: pointer;
+  display: block;
+  padding: 1rem 0;
+  border-top: 1px solid var(--border);
+}
+.shop-sets b {
+  display: block;
+  font-style: italic;
+  font-weight: 400;
+  font-size: 1.6rem;
+  line-height: 1.15;
+}
+.shop-sets span {
+  display: block;
+  margin-top: 0.3rem;
+  color: var(--muted);
+  font-size: 1.05rem;
+}
+.look-shop .pg .shop-sets button:hover b,
+.look-shop .pg .shop-sets button[aria-pressed="true"] b {
+  color: var(--accent);
+}
+.look-shop .pg .shop-sets button[aria-pressed="true"] {
+  border-top-color: var(--accent);
+}
+.shop-knobs .pg-knob {
+  border-top-width: 1px;
+}
+.shop-knobs .pg-knob label {
+  font-weight: 500;
+  font-size: 1.05rem;
+  flex-direction: column;
+}
+.shop-knobs .pg-knob label span {
+  font-size: 1.5rem;
+  font-style: italic;
+}
+.shop-body > p,
+.shop-body .pg-try {
+  font-size: 1.15rem;
+  line-height: 1.6;
+}
+.look-shop .pg-table {
+  margin: 1.5rem auto;
+  font-size: 1.15rem;
+  min-width: 70%;
+}
+.look-shop .pg-table td {
+  font-size: 1.4rem;
+}
+.look-shop .pg-try {
+  border-left: 0;
+  padding: 0;
+  text-align: center;
+  font-style: italic;
+  font-size: 1.3rem !important;
+  max-width: 48ch;
+  margin: 2.5rem auto 0;
+}
+
+@media (max-width: 760px) {
+  /* On a phone the site bar wraps onto several lines, so it sits above the picture instead of
+     over it, and the picture's text stacks under and over the canvas instead of on it. */
+  html:has(.look-shop) .site-header {
+    position: static;
+    background: #24170f;
+    padding: 12px 16px;
+  }
+  .shop-hero {
+    height: auto;
+    display: flex;
+    flex-direction: column;
+  }
+  .shop-canvas {
+    position: relative;
+    height: 420px;
+    order: 2;
+  }
+  .shop-intro {
+    order: 1;
+  }
+  .shop-intro {
+    position: static;
+    padding: 1.25rem 16px 0;
+  }
+  .shop-intro h1,
+  .look-shop .pg .shop-quote,
+  .look-shop .pg .shop-link {
+    position: static;
+    width: auto;
+    text-align: left;
+    margin-bottom: 0.75rem;
+  }
+  .look-shop .pg .shop-quote {
+    font-size: 1.45rem;
+  }
+  .shop-foot {
+    position: static;
+    order: 3;
+    width: auto;
+    padding: 0 16px 1.5rem;
+  }
+  .shop-sets {
+    grid-template-columns: 1fr;
+  }
+}
