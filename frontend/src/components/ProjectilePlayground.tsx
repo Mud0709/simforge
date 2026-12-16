@@ -3,7 +3,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 
 import { formatExp, formatSig } from "@/lib/format";
-import { type Launch, at, energyShares, summary, terminalSpeed } from "@/lib/projectile/flight";
+import { type Launch, at, summary, terminalSpeed } from "@/lib/projectile/flight";
 import { PgKnob } from "./PgKnob";
 import { Tex } from "./Tex";
 
@@ -66,9 +66,138 @@ function niceStep(span: number): number {
   return (f < 1.5 ? 1 : f < 3.5 ? 2 : f < 7.5 ? 5 : 10) * pow;
 }
 
+/** Range at each whole-degree angle, with the page's air resistance and without any. */
+function rangeCurve(l: Launch) {
+  return Array.from({ length: 91 }, (_, a) => ({
+    a,
+    air: summary({ ...l, angleDeg: a }).range,
+    vac: summary({ ...l, angleDeg: a, drag: 0 }).range,
+  }));
+}
+
+const FAN = [15, 30, 45, 60, 75];
+
+/**
+ * Five paths at one speed, drawn to the same scale, so the reader sees that complementary angles
+ * land close together (exactly together with no air resistance) and that air resistance favours
+ * the lower ones.
+ */
+function AngleFan({ launch, onPick }: { launch: Launch; onPick: (a: number) => void }) {
+  const W = 640;
+  const H = 230;
+  const runs = FAN.map((a) => {
+    const l = { ...launch, angleDeg: a };
+    return { a, l, s: summary(l) };
+  });
+  const k = Math.min(
+    (W - 70) / Math.max(...runs.map((r) => r.s.range), 1),
+    (H - 50) / Math.max(...runs.map((r) => r.s.apex), launch.height, 1),
+  );
+  const X = (x: number) => 30 + x * k;
+  const Y = (y: number) => H - 26 - y * k;
+  const best = runs.reduce((m, r) => (r.s.range > m.s.range ? r : m));
+  return (
+    <div className="pg-fan">
+      <svg
+        viewBox={`0 0 ${W} ${H}`}
+        role="img"
+        aria-label="Five paths launched at 15, 30, 45, 60 and 75 degrees at the same speed."
+      >
+        <path d={`M0 ${H - 25.5}H${W}`} stroke="#f4ecd8" strokeOpacity={0.4} />
+        {runs.map((r) => {
+          const d = Array.from({ length: 49 }, (_, i) => {
+            const q = at(r.l, (r.s.time * i) / 48);
+            return `${i ? "L" : "M"}${X(q.x).toFixed(1)} ${Y(Math.max(0, q.y)).toFixed(1)}`;
+          }).join("");
+          const on = Math.round(launch.angleDeg) === r.a;
+          return (
+            <g key={r.a}>
+              <path
+                d={d}
+                fill="none"
+                stroke={on ? "#d9a649" : r === best ? "#f4ecd8" : "#7fa6bd"}
+                strokeWidth={on || r === best ? 2.2 : 1.4}
+              />
+              <text x={X(r.s.range)} y={H - 8} fill="#f4ecd8" fontSize={12} textAnchor="middle">
+                {r.a}°
+              </text>
+            </g>
+          );
+        })}
+      </svg>
+      <div className="pg-fan-keys">
+        {runs.map((r) => (
+          <button
+            key={r.a}
+            type="button"
+            aria-pressed={Math.round(launch.angleDeg) === r.a}
+            onClick={() => onPick(r.a)}
+          >
+            <b>{r.a}°</b> lands at {formatSig(r.s.range, 3)} m
+          </button>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+/** Range against launch angle, with air resistance and (dashed) without, the best angle marked. */
+function RangeByAngle({ launch }: { launch: Launch }) {
+  const W = 640;
+  const H = 240;
+  const pts = rangeCurve(launch);
+  const top = Math.max(...pts.map((p) => p.vac), 1);
+  const X = (a: number) => 48 + (a / 90) * (W - 70);
+  const Y = (r: number) => H - 34 - (r / top) * (H - 60);
+  const line = (f: (p: (typeof pts)[number]) => number) =>
+    pts.map((p, i) => `${i ? "L" : "M"}${X(p.a).toFixed(1)} ${Y(f(p)).toFixed(1)}`).join("");
+  const best = pts.reduce((m, p) => (p.air > m.air ? p : m));
+  const now = summary(launch).range;
+  return (
+    <div className="pg-stage">
+      <svg
+        viewBox={`0 0 ${W} ${H}`}
+        role="img"
+        aria-label={`Range against launch angle. With this air resistance the longest throw is at about ${best.a} degrees.`}
+      >
+        <path d={`M48 ${H - 33.5}H${W - 22}`} stroke="#f4ecd8" strokeOpacity={0.4} />
+        {[0, 15, 30, 45, 60, 75, 90].map((a) => (
+          <text
+            key={a}
+            x={X(a)}
+            y={H - 14}
+            fill="#f4ecd8"
+            fillOpacity={0.75}
+            fontSize={12}
+            textAnchor="middle"
+          >
+            {a}°
+          </text>
+        ))}
+        <path
+          d={line((p) => p.vac)}
+          fill="none"
+          stroke="#f4ecd8"
+          strokeOpacity={0.55}
+          strokeDasharray="3 5"
+        />
+        <path d={line((p) => p.air)} fill="none" stroke="#7fa6bd" strokeWidth={2} />
+        <path d={`M${X(best.a)} ${Y(best.air)}V${H - 34}`} stroke="#7fa6bd" strokeDasharray="2 4" />
+        <text x={X(best.a)} y={Y(best.air) - 10} fill="#7fa6bd" fontSize={13} textAnchor="middle">
+          longest at {best.a}°
+        </text>
+        <circle cx={X(launch.angleDeg)} cy={Y(now)} r={5} fill="#d9a649" />
+        <text x={X(launch.angleDeg) + 9} y={Y(now) + 18} fill="#d9a649" fontSize={12}>
+          yours
+        </text>
+      </svg>
+    </div>
+  );
+}
+
 /**
  * The top of the projectile page: drag the launch arrow to set speed and angle, watch the ball fly
- * with air resistance and (dotted) without it, and see where the energy goes. It draws the exact
+ * with air resistance and (dotted) without it, and compare launch angles. It draws the exact
  * closed-form motion for linear drag (`flight.ts`); the numerical run below is compared with it.
  */
 export function ProjectilePlayground({
@@ -119,7 +248,6 @@ export function ProjectilePlayground({
 
   const lRef = useRef(launch);
   const stage = useRef<HTMLCanvasElement>(null);
-  const energy = useRef<HTMLCanvasElement>(null);
   const sim = useRef({ now: 0, t0: 0, dragging: false, paused: false, view: 1, hold: 0 });
   const [paused, setPaused] = useState(false);
   useEffect(() => {
@@ -129,23 +257,17 @@ export function ProjectilePlayground({
 
   useEffect(() => {
     const sc = stage.current;
-    const ec = energy.current;
-    if (!sc || !ec) return;
+    if (!sc) return;
     const c0 = sc.getContext("2d");
-    const e0 = ec.getContext("2d");
-    if (!c0 || !e0) return;
+    if (!c0) return;
     const ctx: CanvasRenderingContext2D = c0;
-    const ex: CanvasRenderingContext2D = e0;
     const dpr = window.devicePixelRatio || 1;
     const H = 380;
-    const EH = 150;
     let W = 0;
     const fit = () => {
       W = sc.clientWidth;
       sc.width = W * dpr;
       sc.height = H * dpr;
-      ec.width = W * dpr;
-      ec.height = EH * dpr;
     };
     fit();
     window.addEventListener("resize", fit);
@@ -256,38 +378,6 @@ export function ProjectilePlayground({
         ctx.fill();
       }
 
-      // energy over the flight
-      ex.setTransform(dpr, 0, 0, dpr, 0, 0);
-      ex.clearRect(0, 0, W, EH);
-      const pad = EH - 22;
-      const ox = LX;
-      const span = W - LX - 30;
-      const n = 160;
-      const pts: number[][] = [];
-      for (let i = 0; i <= n; i++) {
-        const sh = energyShares(p, (T * i) / n);
-        pts.push([i / n, sh.heat, sh.potential, sh.kinetic]);
-      }
-      const layer = (top: (r: number[]) => number, col: string) => {
-        ex.fillStyle = col;
-        ex.beginPath();
-        ex.moveTo(ox, pad);
-        pts.forEach((r) => ex.lineTo(ox + r[0]! * span, pad - Math.min(1, top(r)) * pad * 0.92));
-        ex.lineTo(ox + span, pad);
-        ex.closePath();
-        ex.fill();
-      };
-      layer((r) => r[1]! + r[2]! + r[3]!, "#7fa6bd");
-      layer((r) => r[1]! + r[2]!, "#d9a649");
-      layer((r) => r[1]!, "#c4574a");
-      ex.fillStyle = CREAM;
-      ex.fillRect(ox + Math.min(1, T > 0 ? t / T : 0) * span - 1, 0, 2, pad);
-      ex.font = `600 12px ${SANS}`;
-      ex.fillStyle = CREAM + "cc";
-      for (let i = 0; i <= 4; i++)
-        ex.fillText(`${formatSig((T * i) / 4, 2)} s`, ox + (span * i) / 4 - 8, EH - 6);
-      ex.fillText("100%", ox - 44, 14);
-      ex.fillText("0%", ox - 30, pad);
       raf = requestAnimationFrame(frame);
     }
     let last = performance.now();
@@ -413,15 +503,23 @@ export function ProjectilePlayground({
         ground from the launcher.
       </p>
 
-      <h3>Try these settings</h3>
-      <div className="pg-sets">
-        {SETS.map((s) => (
-          <button key={s.name} type="button" onClick={() => onSet(s.v)}>
-            <b>{s.name}</b>
-            <span>{s.text}</span>
-          </button>
+      <h3>One speed, five angles</h3>
+      <p>
+        The same throw at five launch angles, with the air resistance and mass set below. Pick one
+        to launch it.
+      </p>
+      <AngleFan launch={launch} onPick={(a) => onCommit("launch_angle_deg", a)} />
+      <p className="pg-starts">
+        Or start from a real throw:{" "}
+        {SETS.map((s, i) => (
+          <span key={s.name}>
+            <button type="button" title={s.text} onClick={() => onSet(s.v)}>
+              {s.name.toLowerCase()}
+            </button>
+            {i < SETS.length - 2 ? ", " : i === SETS.length - 2 ? " or " : "."}
+          </span>
         ))}
-      </div>
+      </p>
 
       <h3>What changes the throw</h3>
       <div className="pg-knobs pg-knobs-4">
@@ -471,26 +569,6 @@ export function ProjectilePlayground({
         )}
       </div>
 
-      <h3>Where the energy goes</h3>
-      <p>
-        At launch all of the energy is kinetic. On the way up it turns into gravitational potential
-        energy, and on the way down it turns back. Air resistance does work against the motion, so
-        some of the energy is lost as heat, and the ball lands with less than it started with.
-      </p>
-      <div className="pg-stage">
-        <canvas
-          ref={energy}
-          style={{ height: 150 }}
-          role="img"
-          aria-label="Chart of how the energy is shared between movement, height and heat during the flight"
-        />
-      </div>
-      <p className="pg-key">
-        <span className="pg-heat">lost as heat</span>
-        <span className="pg-spring">gravitational potential energy</span>
-        <span className="pg-move">kinetic energy</span>
-      </p>
-
       <h3>Why air resistance shortens the throw</h3>
       <div className="pg-two">
         <div>
@@ -535,6 +613,10 @@ export function ProjectilePlayground({
         the longest throw still at 45°? Write down whether you expect it to move up or down, then
         move the launch angle knob to find out.
       </p>
+      <details className="pg-reveal">
+        <summary>Show the range at every angle</summary>
+        <RangeByAngle launch={launch} />
+      </details>
 
       <h3>Checking the answer a second way</h3>
       <p>

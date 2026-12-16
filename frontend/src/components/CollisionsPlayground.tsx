@@ -42,6 +42,75 @@ const X1 = 2;
 const X2 = 7;
 const SPAN = 5; // seconds per run
 
+/** Position against time for both block centres over one run, with the collision marked. */
+function PositionTime({ v }: { v: Vals }) {
+  const W = 640;
+  const H = 220;
+  const n = 100;
+  const pts = Array.from({ length: n + 1 }, (_, i) => {
+    const t = (SPAN * i) / n;
+    return { t, ...positionsAt(v.m1, v.v1, X1, v.m2, v.v2, X2, v.e, t) };
+  });
+  const xs = pts.flatMap((p) => [p.x1, p.x2]);
+  const lo = Math.min(0, ...xs);
+  const hi = Math.max(TRACK, ...xs);
+  const T = (t: number) => 46 + (t / SPAN) * (W - 66);
+  const P = (x: number) => H - 30 - ((x - lo) / (hi - lo)) * (H - 50);
+  const line = (k: "x1" | "x2") =>
+    pts.map((p, i) => `${i ? "L" : "M"}${T(p.t).toFixed(1)} ${P(p[k]).toFixed(1)}`).join("");
+  const tc = pts[0]!.tc;
+  return (
+    <div className="pg-stage">
+      <svg
+        viewBox={`0 0 ${W} ${H}`}
+        role="img"
+        aria-label="Position against time for the two blocks. Each line is straight, and both bend at the same instant, the collision."
+      >
+        <path
+          d={`M46 ${H - 29.5}H${W - 20}M46.5 20V${H - 30}`}
+          stroke={CREAM}
+          strokeOpacity={0.4}
+        />
+        {[0, 1, 2, 3, 4, 5].map((t) => (
+          <text
+            key={t}
+            x={T(t)}
+            y={H - 12}
+            fill={CREAM}
+            fillOpacity={0.75}
+            fontSize={12}
+            textAnchor="middle"
+          >
+            {t} s
+          </text>
+        ))}
+        <text x={40} y={P(hi) + 4} fill={CREAM} fillOpacity={0.75} fontSize={12} textAnchor="end">
+          {formatSig(hi, 2)} m
+        </text>
+        <text x={40} y={P(lo) + 4} fill={CREAM} fillOpacity={0.75} fontSize={12} textAnchor="end">
+          {formatSig(lo, 2)} m
+        </text>
+        {tc !== null && tc <= SPAN && (
+          <path
+            d={`M${T(tc)} 20V${H - 30}`}
+            stroke={CREAM}
+            strokeOpacity={0.5}
+            strokeDasharray="2 4"
+          />
+        )}
+        <path d={line("x1")} fill="none" stroke={OCHRE} strokeWidth={2} />
+        <path d={line("x2")} fill="none" stroke={BLUE} strokeWidth={2} />
+        <text x={W - 24} y={P(pts[n]!.x1) - 8} fill={OCHRE} fontSize={12} textAnchor="end">
+          left block
+        </text>
+        <text x={W - 24} y={P(pts[n]!.x2) + 16} fill={BLUE} fontSize={12} textAnchor="end">
+          right block
+        </text>
+      </svg>
+    </div>
+  );
+}
+
 /**
  * The top of the collisions page: two blocks on a frictionless line. Set the masses, the speeds
  * and the coefficient of restitution e, then watch the collision and see what momentum and
@@ -240,15 +309,52 @@ export function CollisionsPlayground() {
         size is only a drawing aid.
       </p>
 
-      <h3>Try these settings</h3>
-      <div className="pg-sets">
-        {SETS.map((s) => (
-          <button key={s.name} type="button" onClick={() => setV(s.v)}>
-            <b>{s.name}</b>
-            <span>{s.text}</span>
-          </button>
-        ))}
-      </div>
+      <h3>Four collisions, before and after</h3>
+      <table className="pg-table pg-ledger">
+        <thead>
+          <tr>
+            <th scope="col">Collision</th>
+            <th scope="col">Before (m/s)</th>
+            <th scope="col">After (m/s)</th>
+            <th scope="col">Kinetic energy kept</th>
+          </tr>
+        </thead>
+        <tbody>
+          {SETS.map((s) => {
+            const a = collide(s.v.m1, s.v.v1, s.v.m2, s.v.v2, s.v.e);
+            const k0s = kinetic(s.v.m1, s.v.v1, s.v.m2, s.v.v2);
+            const on =
+              s.v.m1 === v.m1 &&
+              s.v.v1 === v.v1 &&
+              s.v.m2 === v.m2 &&
+              s.v.v2 === v.v2 &&
+              s.v.e === v.e;
+            return (
+              <tr key={s.name} className={on ? "on" : undefined}>
+                <th scope="row">
+                  <button type="button" aria-pressed={on} onClick={() => setV(s.v)} title={s.text}>
+                    {s.name}
+                  </button>
+                  <small>
+                    {s.v.m1} kg and {s.v.m2} kg, e = {s.v.e}
+                  </small>
+                </th>
+                <td>
+                  {formatSig(s.v.v1, 3)} and {formatSig(s.v.v2, 3)}
+                </td>
+                <td>
+                  {formatSig(a.v1, 3)} and {formatSig(a.v2, 3)}
+                </td>
+                <td>{formatSig((kinetic(s.v.m1, a.v1, s.v.m2, a.v2) / k0s) * 100, 3)}%</td>
+              </tr>
+            );
+          })}
+        </tbody>
+      </table>
+      <p className="pg-leg">
+        Velocities are the left block&apos;s, then the right block&apos;s. Pick a collision to run
+        it above.
+      </p>
 
       <h3>Masses, velocities and e</h3>
       <div className="pg-knobs pg-knobs-5">
@@ -304,6 +410,14 @@ export function CollisionsPlayground() {
           "e = speed of separation ÷ speed of approach. 1 is elastic (no kinetic energy lost), 0 is perfectly inelastic (the blocks stick).",
         )}
       </div>
+
+      <h3>The same collision as a graph</h3>
+      <p>
+        Position against time for both blocks&apos; centres. The slope of each line is the
+        block&apos;s velocity, so the bend where the lines meet is the collision: each slope changes
+        at that instant, and nowhere else.
+      </p>
+      <PositionTime v={v} />
 
       <h3>What is conserved</h3>
       <p>

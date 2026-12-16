@@ -53,6 +53,86 @@ const CREAM = "#f4ecd8";
 const SANS = "Helvetica Neue, Helvetica, Arial, sans-serif";
 const BINS = 28;
 
+type Reading = { n: number; T: number; lx: number; p: number };
+
+/**
+ * The reader's recorded readings as pressure against the box's area, with the ideal-gas curve
+ * P = NkT / A for the current discs and temperature. Readings taken at other settings are drawn
+ * hollow, since the curve does not apply to them.
+ */
+function Readings({ log, n, T }: { log: Reading[]; n: number; T: number }) {
+  const W = 640;
+  const H = 230;
+  const A0 = 10 * LY;
+  const A1 = 40 * LY;
+  const pMax = Math.max(idealPressure(n, T, 10, LY), ...log.map((r) => r.p), 0.1) * 1.1;
+  const X = (a: number) => 54 + ((a - A0) / (A1 - A0)) * (W - 74);
+  const Y = (p: number) => H - 32 - (p / pMax) * (H - 52);
+  const curve = Array.from({ length: 61 }, (_, i) => {
+    const a = A0 + ((A1 - A0) * i) / 60;
+    return `${i ? "L" : "M"}${X(a).toFixed(1)} ${Y(idealPressure(n, T, a / LY, LY)).toFixed(1)}`;
+  }).join("");
+  const same = (r: Reading) => r.n === n && Math.abs(r.T / T - 1) < 0.08;
+  return (
+    <div className="pg-stage">
+      <svg
+        viewBox={`0 0 ${W} ${H}`}
+        role="img"
+        aria-label={`Pressure against the box's area: ${log.length} recorded readings and the ideal-gas curve for ${n} discs at temperature ${formatSig(T, 2)}.`}
+      >
+        <path
+          d={`M54 ${H - 31.5}H${W - 20}M54.5 16V${H - 32}`}
+          stroke={CREAM}
+          strokeOpacity={0.4}
+        />
+        {[150, 250, 350, 450, 550].map((a) => (
+          <text
+            key={a}
+            x={X(a)}
+            y={H - 14}
+            fill={CREAM}
+            fillOpacity={0.75}
+            fontSize={12}
+            textAnchor="middle"
+          >
+            {a}
+          </text>
+        ))}
+        <text x={W - 20} y={H - 38} fill={CREAM} fillOpacity={0.75} fontSize={12} textAnchor="end">
+          area of the box
+        </text>
+        <text x={60} y={22} fill={CREAM} fillOpacity={0.75} fontSize={12}>
+          pressure (up to {formatSig(pMax, 2)})
+        </text>
+        <path d={curve} fill="none" stroke="#7ba7c2" strokeWidth={2} />
+        {log.map((r, i) => (
+          <circle
+            key={i}
+            cx={X(r.lx * LY)}
+            cy={Y(r.p)}
+            r={5}
+            fill={same(r) ? "#d9a649" : "none"}
+            stroke="#d9a649"
+            strokeWidth={1.5}
+          />
+        ))}
+        {log.length === 0 && (
+          <text
+            x={W / 2}
+            y={H / 2}
+            fill={CREAM}
+            fillOpacity={0.7}
+            fontSize={14}
+            textAnchor="middle"
+          >
+            No readings yet. Record one above.
+          </text>
+        )}
+      </svg>
+    </div>
+  );
+}
+
 function mix(a: number[], b: number[], t: number): string {
   const c = a.map((x, i) => Math.round(x + (b[i]! - x) * t));
   return `rgb(${c[0]},${c[1]},${c[2]})`;
@@ -89,6 +169,7 @@ export function GasPlayground() {
   const histC = useRef<HTMLCanvasElement>(null);
   const [paused, setPaused] = useState(false);
   const [read, setRead] = useState<{ p: number | null; T: number }>({ p: null, T: DEFAULTS.T });
+  const [log, setLog] = useState<Reading[]>([]);
 
   useEffect(() => {
     const s = sim.current;
@@ -301,15 +382,44 @@ export function GasPlayground() {
         below. The animation takes small steps in time; the exact version is in the lab below.
       </p>
 
-      <h3>Try these settings</h3>
-      <div className="pg-sets">
-        {SETS.map((s) => (
-          <button key={s.name} type="button" onClick={() => setV(s.v)}>
-            <b>{s.name}</b>
-            <span>{s.text}</span>
-          </button>
-        ))}
+      <h3>Your readings</h3>
+      <p>
+        Record the measured pressure, change one setting, let the reading settle and record again.
+        Keep the discs and the temperature fixed and change only the width: the points should fall
+        on the curve, because pressure times area stays the same (Boyle&apos;s law).
+      </p>
+      <div className="pg-bar">
+        <button
+          type="button"
+          className="pg-primary"
+          disabled={read.p === null}
+          onClick={() =>
+            read.p !== null &&
+            setLog((l) => [...l.slice(-11), { n: v.n, T: read.T, lx: v.lx, p: read.p! }])
+          }
+        >
+          Record this reading
+        </button>
+        <button type="button" disabled={log.length === 0} onClick={() => setLog([])}>
+          Clear readings
+        </button>
       </div>
+      <Readings log={log} n={v.n} T={read.T} />
+      <p className="pg-leg">
+        The blue curve is the ideal-gas law for the discs and temperature now. Filled dots were
+        recorded at these settings; hollow ones at others, so the curve does not apply to them.
+      </p>
+      <p className="pg-starts">
+        Or start from a different gas:{" "}
+        {SETS.map((s, i) => (
+          <span key={s.name}>
+            <button type="button" title={s.text} onClick={() => setV(s.v)}>
+              {s.name.toLowerCase()}
+            </button>
+            {i < SETS.length - 2 ? ", " : i === SETS.length - 2 ? " or " : "."}
+          </span>
+        ))}
+      </p>
 
       <h3>What changes the gas</h3>
       <div className="pg-knobs">

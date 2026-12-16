@@ -1231,3 +1231,238 @@ html:has(.paper-theme) {
   overflow: hidden;
   white-space: nowrap;
 }
+
+/* ---- Pieces that give each paper page its own way of showing its simulator (DESIGN.md 10) ---- */
+.pg-fan {
+  background: #26332f;
+  border-radius: 6px;
+  padding: 0.75rem 0.75rem 0;
+}
+.pg-fan svg,
+.pg-stage svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.pg-fan-keys {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 1.25rem;
+  padding: 0.5rem 0.25rem 0.75rem;
+}
+.pg .pg-fan-keys button {
+  background: none;
+  border: 0;
+  padding: 0.2rem 0;
+  color: #f4ecd8;
+  opacity: 0.8;
+  font: inherit;
+  font-size: 0.9rem;
+  cursor: pointer;
+  border-bottom: 1px solid transparent;
+}
+.pg .pg-fan-keys button[aria-pressed="true"],
+.pg .pg-fan-keys button:hover {
+  opacity: 1;
+  color: #d9a649;
+  border-bottom-color: currentColor;
+}
+.pg-starts button {
+  background: none;
+  border: 0;
+  padding: 0;
+  font: inherit;
+  color: var(--pk);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+.pg-reveal {
+  margin-top: 1rem;
+}
+.pg-reveal > summary {
+  cursor: pointer;
+  font-weight: 600;
+  margin-bottom: 0.75rem;
+}
+.pg-row4 {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 0.5rem;
+  background: #26332f;
+  border-radius: 6px;
+  padding: 0.5rem;
+}
+.pg .pg-row4 > button {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  text-align: left;
+  background: none;
+  border: 1px solid transparent;
+  border-radius: 4px;
+  padding: 0.5rem;
+  color: #f4ecd8;
+  font: inherit;
+  cursor: pointer;
+}
+.pg .pg-row4 > button[aria-pressed="true"],
+.pg .pg-row4 > button:hover {
+  border-color: rgba(217, 166, 73, 0.7);
+}
+.pg-row4 svg {
+  width: 100%;
+  height: auto;
+}
+.pg-row4 b {
+  font-size: 0.95rem;
+}
+.pg-row4 span {
+  font-size: 0.82rem;
+  opacity: 0.8;
+  line-height: 1.35;
+}
+@media (max-width: 760px) {
+  .pg-row4 {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+.pg-ledger {
+  width: 100%;
+}
+.pg .pg-ledger th button {
+  display: block;
+  background: none;
+  border: 0;
+  padding: 0;
+  font: inherit;
+  font-weight: 600;
+  color: var(--pk);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+  text-align: left;
+}
+.pg-ledger th small {
+  display: block;
+  color: var(--muted, #6b6457);
+  font-size: 0.82rem;
+}
+.pg-ledger tr.on th button {
+  color: inherit;
+  text-decoration: none;
+}
+.pg-ledger tr.on {
+  background: rgba(217, 166, 73, 0.12);
+}
+.pg-stage svg text,
+.pg-fan svg text {
+  font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
+}
+.pg-bars {
+  display: grid;
+  grid-template-columns: repeat(18, 1fr);
+  align-items: end;
+  gap: 4px;
+  background: #26332f;
+  border-radius: 6px;
+  padding: 1.25rem 1rem 0.5rem;
+}
+.pg .pg-bars > button {
+  height: 180px;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  align-items: stretch;
+  background: none;
+  border: 0;
+  padding: 0;
+  cursor: pointer;
+  position: relative;
+}
+.pg-bars > button > span {
+  display: block;
+  background: #7ba7c2;
+  border-radius: 2px 2px 0 0;
+  opacity: 0.75;
+}
+.pg-bars > button.best > span {
+  background: #f4ecd8;
+  opacity: 0.9;
+}
+.pg-bars > button[aria-pressed="true"] > span,
+.pg-bars > button:hover > span {
+  background: #d9a649;
+  opacity: 1;
+}
+.pg-bars > button > small {
+  position: absolute;
+  bottom: -1.3rem;
+  left: 50%;
+  transform: translateX(-50%);
+  color: #f4ecd8;
+  opacity: 0.75;
+  font-size: 0.75rem;
+}
+.pg .pg-bars > p {
+  grid-column: 1 / -1;
+  margin: 1.6rem 0 0;
+  color: #f4ecd8;
+  font-size: 0.9rem;
+}
+.pg-ladders {
+  display: grid;
+  gap: 0.35rem;
+  background: #26332f;
+  border-radius: 6px;
+  padding: 0.75rem;
+}
+.pg .pg-ladders > button {
+  display: grid;
+  grid-template-columns: 15rem 1fr 4rem;
+  align-items: center;
+  gap: 0.75rem;
+  background: none;
+  border: 1px solid transparent;
+  border-radius: 4px;
+  padding: 0.45rem 0.5rem;
+  color: #f4ecd8;
+  font: inherit;
+  font-size: 0.85rem;
+  text-align: left;
+  cursor: pointer;
+}
+.pg .pg-ladders > button[aria-pressed="true"],
+.pg .pg-ladders > button:hover {
+  border-color: rgba(217, 166, 73, 0.7);
+}
+.pg-ladder-name b {
+  display: block;
+  font-size: 0.95rem;
+}
+.pg-ladder {
+  display: flex;
+  height: 18px;
+  gap: 1px;
+}
+.pg-ladder i {
+  display: block;
+  min-width: 0;
+  background: #7ba7c2;
+}
+.pg-ladder i:first-child {
+  background: #d9a649;
+}
+.pg-ladder-total {
+  font-weight: 600;
+  text-align: right;
+}
+@media (max-width: 760px) {
+  .pg .pg-ladders > button {
+    grid-template-columns: 1fr auto;
+  }
+  .pg-ladder {
+    grid-column: 1 / -1;
+    grid-row: 2;
+  }
+}

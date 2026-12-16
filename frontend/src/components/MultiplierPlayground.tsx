@@ -224,8 +224,8 @@ export function MultiplierPlayground() {
         Two cases share one picture. Bars: the government spends an extra 10 once. That 10 is income
         for someone, who spends part of it, which is income for someone else, so the effect on
         output in each later period is a fixed share of the one before and fades to zero. Line: the
-        government spends an extra 10 every period. Each period&apos;s 10 adds its own fading bar, so
-        output is the running total of the bars, and it settles higher by 10 × the multiplier.
+        government spends an extra 10 every period. Each period&apos;s 10 adds its own fading bar,
+        so output is the running total of the bars, and it settles higher by 10 × the multiplier.
       </p>
 
       <h3>Where an extra unit of income goes</h3>
@@ -248,14 +248,44 @@ export function MultiplierPlayground() {
         {formatSig(multiplier(v), 3)}.
       </p>
 
-      <h3>Try these settings</h3>
-      <div className="pg-sets">
-        {SETS.map((s) => (
-          <button key={s.name} type="button" onClick={() => setV(s.v)}>
-            <b>{s.name}</b>
-            <span>{s.text}</span>
-          </button>
-        ))}
+      <h3>Four economies, the same 10 of new spending</h3>
+      <p>
+        Each strip is one economy. Its pieces are the rounds of re-spending, from the first 10 on
+        the left to ever smaller rounds on the right, and the strip&apos;s full length is the total
+        rise in output. Pick one to run it.
+      </p>
+      <div className="pg-ladders">
+        {SETS.map((s) => {
+          // enough rounds that what is left over is under 0.5% of the total
+          const b = respent(s.v);
+          const r = rounds(
+            s.v,
+            G,
+            b > 0 ? Math.min(200, Math.ceil(Math.log(0.005) / Math.log(b))) : 1,
+          );
+          const total = G * multiplier(s.v);
+          const most = Math.max(...SETS.map((x) => G * multiplier(x.v)));
+          const on = s.v.mpc === v.mpc && s.v.tax === v.tax && s.v.imports === v.imports;
+          return (
+            <button
+              key={s.name}
+              type="button"
+              aria-pressed={on}
+              title={s.text}
+              onClick={() => setV(s.v)}
+            >
+              <span className="pg-ladder-name">
+                <b>{s.name}</b> multiplier {formatSig(multiplier(s.v), 3)}
+              </span>
+              <span className="pg-ladder" style={{ width: `${(total / most) * 100}%` }}>
+                {r.map((x, i) => (
+                  <i key={i} style={{ flex: x }} />
+                ))}
+              </span>
+              <span className="pg-ladder-total">+{formatSig(total, 3)}</span>
+            </button>
+          );
+        })}
       </div>
 
       <h3>What changes the multiplier</h3>

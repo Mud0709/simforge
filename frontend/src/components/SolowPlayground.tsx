@@ -51,6 +51,43 @@ const SANS = "Helvetica Neue, Helvetica, Arial, sans-serif";
 
 const econ = (v: Vals): Economy => ({ alpha: v.alpha, delta: v.delta, n: v.n, g: G });
 
+const RATES = Array.from({ length: 18 }, (_, i) => Math.round((i + 1) * 5) / 100); // 0.05 to 0.9
+
+/**
+ * Steady-state consumption per effective worker at each saving rate, as a row of bars. The
+ * tallest is the golden rule, at a saving rate equal to capital's share of income.
+ */
+function SavingBars({ v, onPick }: { v: Vals; onPick: (s: number) => void }) {
+  const e = econ(v);
+  const cs = RATES.map((r) => steadyConsumption(e, r));
+  const top = Math.max(...cs);
+  const best = RATES[cs.indexOf(top)]!;
+  return (
+    <div className="pg-bars" role="group" aria-label="Long-run consumption at each saving rate">
+      {RATES.map((r, i) => {
+        const on = Math.abs(v.s - r) < 1e-9;
+        return (
+          <button
+            key={r}
+            type="button"
+            aria-pressed={on}
+            aria-label={`Saving rate ${r}: consumption ${formatSig(cs[i]!, 3)}`}
+            className={r === best ? "best" : undefined}
+            onClick={() => onPick(r)}
+          >
+            <span style={{ height: `${(cs[i]! / top) * 100}%` }} />
+            <small>{i % 3 === 2 ? r : ""}</small>
+          </button>
+        );
+      })}
+      <p>
+        Tallest at a saving rate of {best}, with consumption {formatSig(top, 3)}. Capital&apos;s
+        share of income is {v.alpha}.
+      </p>
+    </div>
+  );
+}
+
 /**
  * The top of the Solow page: the classic diagram. Saving builds capital (ochre curve); growth
  * and wear-out use capital up (blue line). Where they cross is the steady state, and the dot
@@ -313,15 +350,24 @@ export function SolowPlayground() {
         />
       </div>
 
-      <h3>Try these settings</h3>
-      <div className="pg-sets">
-        {SETS.map((s) => (
-          <button key={s.name} type="button" onClick={() => setV(s.v)}>
-            <b>{s.name}</b>
-            <span>{s.text}</span>
-          </button>
+      <h3>Saving rate against long-run consumption</h3>
+      <p>
+        Each bar is a country with these settings and a different saving rate, and its height is
+        what each effective worker consumes once capital has settled. Pick a bar to run that
+        country.
+      </p>
+      <SavingBars v={v} onPick={(sr) => setV((d) => ({ ...d, s: sr }))} />
+      <p className="pg-starts">
+        Or start from{" "}
+        {SETS.map((s, i) => (
+          <span key={s.name}>
+            <button type="button" title={s.text} onClick={() => setV(s.v)}>
+              {s.name.toLowerCase()}
+            </button>
+            {i < SETS.length - 2 ? ", " : i === SETS.length - 2 ? " or " : "."}
+          </span>
         ))}
-      </div>
+      </p>
 
       <h3>What changes the steady state</h3>
       <div className="pg-knobs pg-knobs-4">
@@ -374,12 +420,13 @@ export function SolowPlayground() {
         break-even grows in a straight line. The two meet at the steady state, and above that point
         capital would fall. A higher saving rate lifts the steady state but not the long-run growth
         rate: output per person keeps rising only at the rate technology improves (here 2% a year).
-        Consumption is highest at the golden rule, where the saving rate equals capital&apos;s share of
-        income; saving more than that leaves less to consume.
+        Consumption is highest at the golden rule, where the saving rate equals capital&apos;s share
+        of income; saving more than that leaves less to consume.
       </p>
       <p className="pg-try">
-        Try this. Set the saving rate to 0.6. Does steady-state consumption go up or down? Predict
-        it, then compare with the Golden rule setting.
+        Try this. Raise the growth of the workforce to 0.045. Before you look at the bars, predict
+        whether the tallest bar moves to a different saving rate. Then check, and explain why using
+        capital&apos;s share of national income.
       </p>
     </section>
   );

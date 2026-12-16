@@ -3,7 +3,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 
 import { formatSig } from "@/lib/format";
-import { KMS_PER_AU_YR, orbitFrom, positionAt, visViva } from "@/lib/orbits/kepler";
+import { GM, KMS_PER_AU_YR, orbitFrom, positionAt, visViva } from "@/lib/orbits/kepler";
 import { PgKnob } from "./PgKnob";
 import { Tex } from "./Tex";
 
@@ -39,6 +39,52 @@ const OCHRE = "#d9a649";
 const SANS = "Helvetica Neue, Helvetica, Arial, sans-serif";
 const YEARS_PER_SECOND = 1 / 6; // Earth takes six seconds to go round
 
+const SPEEDS = [0.8, 1, 1.15, 1.3]; // multiples of the circular speed at the start
+
+/**
+ * Small multiples: the orbit from the same starting distance at four speeds, each drawn to its own
+ * scale with the star at the same place, labelled with its period and farthest distance.
+ */
+function SpeedRow({ r0, v0, onPick }: { r0: number; v0: number; onPick: (v0: number) => void }) {
+  const vc = Math.sqrt(GM / r0) * KMS_PER_AU_YR;
+  return (
+    <div className="pg-row4">
+      {SPEEDS.map((f) => {
+        const kms = Math.round(vc * f * 10) / 10;
+        const o = orbitFrom(r0, kms / KMS_PER_AU_YR);
+        const far = Math.max(o.ra, r0);
+        const k = 66 / far;
+        // the long axis runs left-right; the star sits at the focus
+        const d = Array.from({ length: 73 }, (_, i) => {
+          const p = positionAt(o, (o.period * i) / 72);
+          return `${i ? "L" : "M"}${(80 + p.x * k).toFixed(1)} ${(48 - p.y * k).toFixed(1)}`;
+        }).join("");
+        const on = Math.abs(v0 - kms) < 0.05;
+        return (
+          <button key={f} type="button" aria-pressed={on} onClick={() => onPick(kms)}>
+            <svg viewBox="0 0 160 96" aria-hidden="true">
+              <path
+                d={d}
+                fill="none"
+                stroke={on ? OCHRE : CREAM}
+                strokeOpacity={on ? 1 : 0.7}
+                strokeWidth={1.5}
+              />
+              <circle cx={80} cy={48} r={3.5} fill={OCHRE} />
+              <circle cx={Math.round(80 + r0 * k)} cy={48} r={2.5} fill={CREAM} />
+            </svg>
+            <b>{f === 1 ? "Circular speed" : `${f}× circular`}</b>
+            <span>
+              {formatSig(kms, 3)} km/s. One orbit takes {formatSig(o.period, 3)} yr and reaches{" "}
+              {formatSig(far, 3)} AU.
+            </span>
+          </button>
+        );
+      })}
+    </div>
+  );
+}
+
 /**
  * The top of the orbits page: a planet around a star the mass of the Sun. Choose the starting
  * distance and speed and watch the exact orbit (`kepler.ts`). The faint dots are equal time
@@ -49,8 +95,9 @@ export function OrbitsPlayground() {
   const orbit = useMemo(() => orbitFrom(v.r0, v.v0 / KMS_PER_AU_YR), [v]);
   const oRef = useRef(orbit);
   const stage = useRef<HTMLCanvasElement>(null);
-  const sim = useRef({ now: 0, t0: 0, paused: false });
+  const sim = useRef({ now: 0, t0: 0, paused: false, areas: false });
   const [paused, setPaused] = useState(false);
+  const [areas, setAreas] = useState(false);
   useEffect(() => {
     oRef.current = orbit;
     sim.current.t0 = sim.current.now;
@@ -125,6 +172,21 @@ export function OrbitsPlayground() {
         else ctx.lineTo(X(p.x), Y(p.y));
       }
       ctx.stroke();
+      // Kepler's second law: every other twelfth of the period, shaded from the star. Each wedge
+      // takes the same time, so each has the same area.
+      if (s.areas) {
+        for (let i = 0; i < 12; i += 2) {
+          ctx.fillStyle = i % 4 === 0 ? "rgba(217,166,73,.35)" : "rgba(127,166,189,.35)";
+          ctx.beginPath();
+          ctx.moveTo(cx, cy);
+          for (let j = 0; j <= 20; j++) {
+            const p = positionAt(o, (o.period * (i + j / 20)) / 12);
+            ctx.lineTo(X(p.x), Y(p.y));
+          }
+          ctx.closePath();
+          ctx.fill();
+        }
+      }
       ctx.fillStyle = "rgba(244,236,216,.75)";
       for (let i = 0; i < 12; i++) {
         const p = positionAt(o, (o.period * i) / 12);
@@ -216,6 +278,16 @@ export function OrbitsPlayground() {
         >
           {paused ? "Resume" : "Pause"}
         </button>
+        <button
+          type="button"
+          aria-pressed={areas}
+          onClick={() => {
+            sim.current.areas = !areas;
+            setAreas(!areas);
+          }}
+        >
+          {areas ? "Hide the equal areas" : "Show the equal areas"}
+        </button>
         <button type="button" onClick={() => setV(DEFAULTS)}>
           Reset settings
         </button>
@@ -227,15 +299,23 @@ export function OrbitsPlayground() {
         Earth&apos;s distance from the Sun, about 150 million km.
       </p>
 
-      <h3>Try these settings</h3>
-      <div className="pg-sets">
-        {SETS.map((s) => (
-          <button key={s.name} type="button" onClick={() => setV(s.v)}>
-            <b>{s.name}</b>
-            <span>{s.text}</span>
-          </button>
+      <h3>Same start, four speeds</h3>
+      <p>
+        From {formatSig(v.r0, 3)} AU, the speed alone decides the shape. Below the circular speed
+        the planet falls inwards; above it, the planet climbs out. Pick one to run it.
+      </p>
+      <SpeedRow r0={v.r0} v0={v.v0} onPick={(v0) => setV((d) => ({ ...d, v0 }))} />
+      <p className="pg-starts">
+        Or start from a real orbit:{" "}
+        {SETS.map((s, i) => (
+          <span key={s.name}>
+            <button type="button" title={s.text} onClick={() => setV(s.v)}>
+              {i === 0 || i === 1 ? s.name : s.name.toLowerCase()}
+            </button>
+            {i < SETS.length - 2 ? ", " : i === SETS.length - 2 ? " or " : "."}
+          </span>
         ))}
-      </div>
+      </p>
 
       <h3>Where it starts</h3>
       <div className="pg-knobs pg-knobs-2">
@@ -285,7 +365,7 @@ export function OrbitsPlayground() {
           {orbit.bound ? (
             <>
               <Tex
-                tex={`T^2=a^3\\quad\\text{here}\\quad T^2=${formatSig(orbit.period ** 2, 3)},\; a^3=${formatSig(orbit.a ** 3, 3)}`}
+                tex={`T^2=a^3\\quad\\text{here}\\quad T^2=${formatSig(orbit.period ** 2, 3)},\\; a^3=${formatSig(orbit.a ** 3, 3)}`}
                 block
               />
               <p className="pg-leg">

@@ -79,3 +79,23 @@ page in `src/app` is reachable by links from the home page.
 (not a pixel-diff gate). CI uploads them as the `screenshots` artifact on every run. Look for:
 blue only on things you can change, readable charts in dark mode, no colour-only meaning, nothing clipped in the
 navigation menus.
+
+## 10. One theme, a different demonstration per page
+The paper theme of the oscillator page is the shared base for every lab page with a playground
+(D10, 2026-12-16). The pages keep the same type, colours, dark simulation panel, sentence and
+buttons, but no longer repeat one template below the panel: each shows its simulator through a
+view that suits its own idea, and the four real-world starting points become one line of links.
+
+| Page | Its own demonstration |
+|---|---|
+| Oscillator | real-world presets and the energy share over time (the reference page) |
+| Projectile | one speed at five angles drawn together; range against angle, behind a reveal after the prediction |
+| Orbits | equal-area wedges on the orbit (Kepler's second law); the same start at four speeds as small multiples |
+| Collisions | four collisions as a before-and-after table; position against time for the current run |
+| Gas | the reader records readings onto pressure against area, with the ideal-gas curve (Boyle's law) |
+| Solow | long-run consumption at each saving rate as bars, the golden rule the tallest |
+| Multiplier | four economies as strips of re-spending rounds, each strip as long as its total |
+| AD-AS | the four shocks side by side as output and price paths |
+
+Shared styles are at the end of `frontend/src/app/globals.css`; each view is a small component
+inside its playground file, drawn as SVG from the same closed forms the page animates.

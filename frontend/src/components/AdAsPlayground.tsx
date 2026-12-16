@@ -46,6 +46,9 @@ const OCHRE = "#d9a649";
 const BLUE = "#7ba7c2";
 const GREEN = "#9cc27a";
 const RED = "#d9776a";
+/** A gap after the shock, in words: tiny gaps (under 0.05%) read as back where they started. */
+const gap = (z: number, pron = "it") =>
+  Math.abs(z) < 0.05 ? `back where ${pron} started` : `${z > 0 ? "+" : ""}${formatSig(z, 2)}%`;
 const SANS = "Helvetica Neue, Helvetica, Arial, sans-serif";
 
 /**
@@ -324,14 +327,47 @@ export function AdAsPlayground() {
         />
       </div>
 
-      <h3>Try these settings</h3>
-      <div className="pg-sets">
-        {SETS.map((s) => (
-          <button key={s.name} type="button" onClick={() => setV(s.v)}>
-            <b>{s.name}</b>
-            <span>{s.text}</span>
-          </button>
-        ))}
+      <h3>Four shocks, side by side</h3>
+      <p>
+        The output gap (green) and the price level (red) over {PERIODS} periods after each shock, as
+        gaps from where they started. The faint line is zero. Pick one to run it above.
+      </p>
+      <div className="pg-row4">
+        {SETS.map((s) => {
+          const run = simulate({ eta: s.v.eta, kappa: s.v.kappa }, s.v.kind, s.v.size, PERIODS);
+          const lim = Math.max(...run.flatMap((q) => [Math.abs(q.x), Math.abs(q.p)]), 0.1);
+          const Y = (z: number) => 48 - (z / lim) * 38;
+          const X = (t: number) => 8 + (t / PERIODS) * 144;
+          const line = (k: "x" | "p") =>
+            run
+              .map((q, i) => `${i ? "L" : "M"}${X(q.t).toFixed(1)} ${Y(q[k]).toFixed(1)}`)
+              .join("");
+          const end = run[run.length - 1]!;
+          const on =
+            s.v.kind === v.kind &&
+            s.v.size === v.size &&
+            s.v.eta === v.eta &&
+            s.v.kappa === v.kappa;
+          return (
+            <button
+              key={s.name}
+              type="button"
+              aria-pressed={on}
+              title={s.text}
+              onClick={() => setV(s.v)}
+            >
+              <svg viewBox="0 0 160 96" aria-hidden="true">
+                <path d="M8 48.5H152" stroke={CREAM} strokeOpacity={0.3} />
+                <path d={line("x")} fill="none" stroke={GREEN} strokeWidth={1.6} />
+                <path d={line("p")} fill="none" stroke={RED} strokeWidth={1.6} />
+              </svg>
+              <b>{s.name}</b>
+              <span>
+                After {PERIODS} periods: output {gap(end.x)}, prices {gap(end.p, "they")}.
+              </span>
+            </button>
+          );
+        })}
       </div>
 
       <h3>What changes the adjustment</h3>
