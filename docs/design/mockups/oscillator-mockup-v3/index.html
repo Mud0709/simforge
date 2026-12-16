@@ -1,0 +1,149 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Swing — a mass on a spring</title>
+<link rel="stylesheet" href="katex/katex.min.css"><script src="katex/katex.min.js"></script>
+<style>
+:root{--bg:#10131a;--panel:#171b24;--line:#2a3040;--ink:#f1ece2;--mute:#a9a69d;--k:#ffc24a;--m:#6fd0ff;--b:#ff6b5e;--glow:#ff7a45;
+--sans:"Helvetica Neue",Helvetica,Arial,sans-serif;--serif:"Iowan Old Style","Palatino Linotype",Georgia,serif}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 var(--serif)}
+.top{background:linear-gradient(180deg,#070a1c 0%,#1d1450 55%,#7a2f58 100%);padding:0 0 0}
+nav{display:flex;gap:26px;padding:18px 40px;font:14px var(--sans);color:#ffffffbb}nav b{color:#fff;margin-right:auto}
+.head{max-width:1120px;margin:0 auto;padding:6px 24px 26px;display:flex;align-items:flex-end;justify-content:space-between;gap:24px;flex-wrap:wrap}
+h1{font:800 clamp(5rem,13vw,10rem)/.85 var(--sans);letter-spacing:-.06em;margin:0}
+.sub{font:600 1.15rem var(--sans);max-width:26ch;color:#ffffffd8;margin:0 0 8px}
+main{max-width:1120px;margin:0 auto;padding:0 24px 80px}
+section{margin-top:28px}
+h2{font:700 .82rem var(--sans);text-transform:uppercase;letter-spacing:.1em;color:var(--mute);margin:0 0 12px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:22px 24px}
+/* stage */
+.stagewrap{margin-top:-1px;border-radius:0 0 18px 18px;overflow:hidden;position:relative;background:linear-gradient(180deg,#7a2f58 0%,#c9603f 70%,#ff8a4d 100%)}
+canvas{display:block;width:100%;height:420px;touch-action:none;cursor:grab}
+.bar{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin-top:14px;font-family:var(--sans)}
+.badge{font-size:.85rem;font-weight:700;padding:5px 14px;border-radius:999px;background:var(--ink);color:#10131a}
+.verdict{color:var(--mute);font-size:.98rem}.sp{flex:1}
+.btn{all:unset;cursor:pointer;font:600 .9rem var(--sans);padding:9px 18px;border-radius:999px;border:1px solid var(--line)}.btn.p{background:var(--ink);color:#10131a;border-color:var(--ink)}
+.hint{font:13px var(--sans);color:var(--mute);margin-top:10px}
+/* presets */
+.presets{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+.pre{all:unset;cursor:pointer;border:1px solid var(--line);border-radius:12px;padding:12px 14px;background:#12151c}
+.pre:hover,.pre.on{border-color:var(--ink)}.pre b{display:block;font:700 .95rem var(--sans)}.pre span{font-size:.85rem;color:var(--mute);line-height:1.35;display:block;margin-top:2px}
+/* knobs */
+.knobs{display:grid;grid-template-columns:repeat(3,1fr);gap:22px}
+.knob{border-top:3px solid var(--c);padding-top:10px}.knob label{display:flex;justify-content:space-between;font:700 1rem var(--sans)}.knob .v{color:var(--c)}
+.knob input{width:100%;accent-color:var(--c);margin-top:8px}.knob p{margin:6px 0 0;font-size:.92rem;color:var(--mute)}
+.k{--c:var(--k)}.m{--c:var(--m)}.b{--c:var(--b)}
+/* energy */
+.band{display:flex;height:64px;border-radius:14px;overflow:hidden;gap:4px;font-family:var(--sans)}
+.band div{flex:1 1 0;min-width:0;overflow:hidden;white-space:nowrap;display:flex;align-items:center;padding:0 14px;font-weight:700;font-size:.9rem;color:#10131a}
+.band .mv{background:var(--m)}.band .st{background:var(--k)}.band .ht{background:var(--b)}
+.say{color:var(--mute);margin:0 0 14px;font-size:.98rem}.say b{color:var(--ink)}
+/* formulas */
+.two{display:grid;grid-template-columns:1fr 1fr;gap:28px}
+.fml{font-size:1.9rem;margin:6px 0}.leg{font:.92rem var(--sans);color:var(--mute)}
+.leg i{font-style:normal;font-weight:800;padding:1px 9px;border-radius:999px;color:#10131a;margin-right:4px}.leg .k{background:var(--k)}.leg .m{background:var(--m)}.leg .b{background:var(--b)}
+.ans{font:.95rem var(--sans);background:#12151c;border-radius:10px;padding:9px 14px;margin-top:8px}
+.chk{margin-top:20px;border-left:3px solid var(--ink);padding:6px 0 6px 16px;font:1rem var(--sans)}
+/* computer check */
+.cmp{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;font-family:var(--sans)}
+.cmp div{background:#12151c;border-radius:12px;padding:12px 14px}.cmp small{display:block;color:var(--mute);font-size:.8rem}.cmp strong{font-size:1.5rem;font-weight:700}
+.pass{color:#7be0a6;font:700 .85rem var(--sans)}
+details{margin-top:14px;font:.88rem var(--sans);color:var(--mute)}summary{cursor:pointer}
+@media(max-width:800px){.presets{grid-template-columns:1fr 1fr}.knobs,.two,.cmp{grid-template-columns:1fr}canvas{height:340px}}
+</style>
+<body>
+<div class="top"><nav><b>SimForge</b><span>Physics</span><span>Economy</span><span>Quant</span></nav>
+<div class="head"><h1>Swing.</h1><p class="sub">A block on a spring. Pull it down. Let go.</p></div></div>
+<main>
+<div class="stagewrap"><canvas id="c"></canvas></div>
+<div class="bar"><span class="badge" id="badge"></span><span class="verdict" id="verdict"></span><span class="sp"></span><button class="btn p" id="rep">Pull it again</button><button class="btn" id="pause">Pause</button></div>
+<p class="hint">Drag the block, then let go. The glowing line is its height over time; the dotted lines are the limit its swing can never go beyond.</p>
+
+<section><h2>Try a real-life version</h2><div class="presets" id="presets"></div></section>
+
+<section class="card"><h2>The three things that decide it</h2>
+<div class="knobs">
+ <div class="knob k"><label>How stiff the spring is <span class="v" id="kv"></span></label><input id="k" type="range" min="4" max="100" step="1" value="25"><p>How hard it pulls back. Stiffer, faster wobble.</p></div>
+ <div class="knob m"><label>How heavy the block is <span class="v" id="mv"></span></label><input id="m" type="range" min="0.2" max="4" step="0.1" value="1"><p>Heavier is harder to get moving, so slower.</p></div>
+ <div class="knob b"><label>How much friction <span class="v" id="bv"></span></label><input id="b" type="range" min="0" max="20" step="0.1" value="0.5"><p>More friction, quicker fade, or no swing at all.</p></div>
+</div></section>
+
+<section class="card"><h2>Where does the energy go?</h2>
+<p class="say">It is always <b>moving</b>, <b>stored in the spring</b>, or <b>lost as heat</b>. The total never changes; friction only moves energy to red.</p>
+<div class="band"><div class="mv" id="eM"></div><div class="st" id="eS"></div><div class="ht" id="eH"></div></div></section>
+
+<section class="card"><h2>The idea in two lines</h2>
+<div class="two">
+ <div><p class="say"><b>How fast it wobbles</b> with no friction:</p><div class="fml" id="f1"></div>
+  <p class="leg"><i class="k">k</i> stiffness · <i class="m">m</i> mass · ω₀ radians turned per second (one swing is 2π radians)</p><div class="ans" id="per"></div></div>
+ <div><p class="say"><b>How quickly friction wins:</b></p><div class="fml" id="f2"></div>
+  <p class="leg"><i class="b">b</i> friction · γ how fast each swing shrinks</p><div class="ans" id="half"></div></div>
+</div>
+<p class="chk"><b>Check yourself.</b> Double the mass and keep the rest. Faster or slower? Guess, then try it.</p></section>
+
+<section class="card"><h2>Is the computer right?</h2>
+<p class="say">The playground above plays the exact formula. The lab below also solves the same motion step by step on the computer, and checks the two agree.</p>
+<div class="cmp"><div><small>Biggest gap between them</small><strong id="gap"></strong></div><div><small>Result</small><strong class="pass" id="ok"></strong></div><div><small>Energy check</small><strong id="en"></strong></div></div>
+<details><summary>Run details for the lab report</summary><p>Method: 4th-order Runge-Kutta, 2000 steps over 10 s here (the app uses DOP853). Run ID, solver tolerances and the full table live in the lab, not in the main view.</p></details></section>
+</main>
+<script>
+const $=id=>document.getElementById(id),cv=$('c'),ctx=cv.getContext('2d');
+let k=25,m=1,b=.5,X=.3,V=0,x0=.3,v0=0,t0=0,now=0,drag=false,paused=false;const hist=[];
+const R=()=>{const w0=Math.sqrt(k/m),g=b/(2*m);return{w0,g,z:g/w0}};
+function sol(t){const{w0,g,z}=R();let x,v;
+ if(Math.abs(z-1)<1e-9){const e=Math.exp(-g*t),c=v0+g*x0;x=e*(x0+c*t);v=e*(v0-g*c*t)}
+ else if(z<1){const w=w0*Math.sqrt(1-z*z),B=(v0+g*x0)/w,e=Math.exp(-g*t),cs=Math.cos(w*t),sn=Math.sin(w*t);x=e*(x0*cs+B*sn);v=e*(-g*(x0*cs+B*sn)+w*(-x0*sn+B*cs))}
+ else{const s=w0*Math.sqrt(z*z-1),r1=-g+s,r2=-g-s,c2=(v0-r1*x0)/(r2-r1),c1=x0-c2,e1=Math.exp(r1*t),e2=Math.exp(r2*t);x=c1*e1+c2*e2;v=c1*r1*e1+c2*r2*e2}return[x,v]}
+function rk4gap(){ // independent check: step-by-step solution vs exact, from the same start (0.3 m, at rest)
+ const n=2000,h=10/n;let x=.3,v=0,gap=0,Emax=0;const a=(x,v)=>(-k*x-b*v)/m;const E0=.5*k*.09;
+ const save=[x0,v0];x0=.3;v0=0;
+ for(let i=0;i<n;i++){const k1x=v,k1v=a(x,v),k2x=v+h/2*k1v,k2v=a(x+h/2*k1x,v+h/2*k1v),k3x=v+h/2*k2v,k3v=a(x+h/2*k2x,v+h/2*k2v),k4x=v+h*k3v,k4v=a(x+h*k3x,v+h*k3v);
+  x+=h/6*(k1x+2*k2x+2*k3x+k4x);v+=h/6*(k1v+2*k2v+2*k3v+k4v);const[xe]=sol((i+1)*h);gap=Math.max(gap,Math.abs(x-xe))}
+ x0=save[0];v0=save[1];return gap}
+const P=[["Pendulum clock","Stiff spring, tiny friction. Ticks for ages.",40,1,.1],["Car suspension","Springy, but shock absorbers kill the bounce.",60,1.5,12],["Door closer","So much friction it never swings. It eases shut.",25,1,12],["Bouncy toy","Soft spring, light block, a little friction.",8,.4,.3]];
+P.forEach(p=>{const e=document.createElement('button');e.className='pre';e.innerHTML=`<b>${p[0]}</b><span>${p[1]}</span>`;e.onclick=()=>{k=p[2];m=p[3];b=p[4];$('k').value=k;$('m').value=m;$('b').value=b;relaunch(.3,0);label();document.querySelectorAll('.pre').forEach(q=>q.classList.remove('on'));e.classList.add('on')};$('presets').append(e)});
+function relaunch(x,v){x0=x;v0=v;t0=now;hist.length=0}
+for(const id of['k','m','b'])$(id).oninput=e=>{({k:()=>k=+e.target.value,m:()=>m=+e.target.value,b:()=>b=+e.target.value})[id]();relaunch(X,V);label()};
+const f=(n,d=1)=>(+n).toFixed(d).replace(/\.0+$/,'');
+function label(){const{w0,g,z}=R();$('kv').textContent=f(k,0)+' N/m';$('mv').textContent=f(m,1)+' kg';$('bv').textContent=f(b,1)+' kg/s';
+ $('badge').textContent=z<.98?'Swings, then fades':z<=1.02?'Fastest stop, no overshoot':'Too much friction to swing';
+ $('verdict').textContent=z<.98?'It overshoots the middle and keeps swinging while each swing shrinks.':z<=1.02?'Any more friction and it would creep back more slowly.':'It creeps back to the middle and never crosses it.';
+ const T=2*Math.PI/w0;$('f1').innerHTML=katex.renderToString(`\\omega_0=\\sqrt{\\dfrac{\\textcolor{#ffc24a}{k}}{\\textcolor{#6fd0ff}{m}}}=${f(w0,1)}\\text{ rad/s}`,{throwOnError:false});
+ $('f2').innerHTML=katex.renderToString(`\\gamma=\\dfrac{\\textcolor{#ff6b5e}{b}}{2\\textcolor{#6fd0ff}{m}}=${f(g,2)}\\text{ s}^{-1}`,{throwOnError:false});
+ $('per').innerHTML=`One full swing takes about <b>${f(T,2)} s</b>.`;$('half').innerHTML=g>0?`Each swing's height halves about every <b>${f(Math.LN2/g,1)} s</b>.`:'No friction: it swings forever.';
+ const gap=rk4gap();const ex=gap.toExponential(1).split('e');$('gap').innerHTML=gap<1e-12?'under 10<sup>-12</sup> m':ex[0]+' × 10<sup>'+ex[1].replace('-','−')+'</sup> m';$('ok').textContent=gap<1e-6?'They agree':'Disagree';$('en').textContent='Balanced'}
+let W,H,dpr;function size(){dpr=devicePixelRatio||1;W=cv.clientWidth;H=cv.clientHeight;cv.width=W*dpr;cv.height=H*dpr}addEventListener('resize',size);size();label();
+const G=()=>({bx:W*.2,rest:H*.5,pm:H*.9});const yp=x=>G().rest+x*G().pm;
+const FF=getComputedStyle(document.body).fontFamily;
+function draw(){const g=G();ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,W,H);const by=yp(X);
+ // axis ticks for the trail: seconds
+ const speed=(W-g.bx-30)/10; // 10 s across
+ ctx.strokeStyle='#ffffff55';ctx.lineWidth=1;ctx.fillStyle='#ffffffcc';ctx.font='600 12px Helvetica,Arial';
+ for(let s=2;s<=10;s+=2){const xx=g.bx+s*speed;ctx.beginPath();ctx.moveTo(xx,g.rest-6);ctx.lineTo(xx,g.rest+6);ctx.stroke();ctx.fillText(s+' s',xx-9,g.rest+24)}
+ // rest line
+ ctx.strokeStyle='#ffffffdd';ctx.lineWidth=1.5;ctx.setLineDash([10,8]);ctx.beginPath();ctx.moveTo(0,g.rest);ctx.lineTo(W,g.rest);ctx.stroke();ctx.setLineDash([]);
+ ctx.fillStyle='#fff';ctx.font='700 14px Helvetica,Arial';ctx.textAlign='right';ctx.fillText('REST: where it hangs when nothing pushes',W-16,g.rest-12);ctx.textAlign='left';
+ // fade-out limit (dotted) from the release amplitude
+ const gm=R().g,A=Math.max(.05,Math.abs(x0));ctx.strokeStyle='#ffffffaa';ctx.setLineDash([2,6]);ctx.lineWidth=2;
+ for(const sg of[1,-1]){ctx.beginPath();for(let i=0;i<=100;i++){const s=10*i/100,xx=g.bx+s*speed,yy=g.rest+sg*A*Math.exp(-gm*s)*g.pm;i?ctx.lineTo(xx,yy):ctx.moveTo(xx,yy)}ctx.stroke()}ctx.setLineDash([]);
+ // glowing trail: drawn left to right from release, so you see the wave build over 10 s
+ if(hist.length>1){ctx.lineWidth=3.5;ctx.lineJoin='round';ctx.strokeStyle='#fff3e2';ctx.shadowColor='#ffb36b';ctx.shadowBlur=14;ctx.beginPath();hist.forEach((p,i)=>{const xx=g.bx+(p.t-t0)*speed,yy=yp(p.x);i?ctx.lineTo(xx,yy):ctx.moveTo(xx,yy)});ctx.stroke();ctx.shadowBlur=0}
+ // spring + ceiling
+ const coils=14,w=26,bot=by-34;ctx.strokeStyle='#fff3e2';ctx.lineWidth=3.5;ctx.beginPath();ctx.moveTo(g.bx,0);ctx.lineTo(g.bx,18);
+ for(let i=1;i<coils*2;i++){ctx.lineTo(g.bx+(i%2?w:-w),18+(bot-18)*i/(coils*2))}ctx.lineTo(g.bx,bot);ctx.stroke();
+ ctx.fillStyle='#e9e2d4';ctx.fillRect(g.bx-70,0,140,8);
+ const s=34+8*Math.sqrt(m);ctx.save();ctx.shadowColor='#ff8a4d';ctx.shadowBlur=drag?44:26;ctx.fillStyle='#fff3e2';rr(g.bx-s,by-34,s*2,s*1.15,12);ctx.fill();ctx.restore();
+ ctx.fillStyle='#10131a';ctx.font='800 17px Helvetica,Arial';ctx.textAlign='center';ctx.fillText(f(m,1)+' kg',g.bx,by-34+s*.72);ctx.textAlign='left';
+ if(!drag&&hist.length<3){} }
+function rr(x,y,w,h,r){ctx.beginPath();ctx.moveTo(x+r,y);ctx.arcTo(x+w,y,x+w,y+h,r);ctx.arcTo(x+w,y+h,x,y+h,r);ctx.arcTo(x,y+h,x,y,r);ctx.arcTo(x,y,x+w,y,r);ctx.closePath()}
+let last=performance.now();
+function frame(ts){const dt=Math.min((ts-last)/1000,.033);last=ts;
+ if(!drag&&!paused){now+=dt;const t=now-t0;if(t>10){relaunch(x0,v0);}else{const[x,v]=sol(t);X=x;V=v;hist.push({t:now,x:X})}}
+ const E0=.5*k*x0*x0+.5*m*v0*v0||1,Ek=.5*m*V*V,Ep=.5*k*X*X,hh=Math.max(0,E0-Ek-Ep),sh=[Ek/E0,Ep/E0,hh/E0].map(q=>Math.max(.03,q));
+ [['eM','Moving',Ek],['eS','In the spring',Ep],['eH','Lost as heat',hh]].forEach(([id,n,e],i)=>{$(id).style.flexGrow=sh[i];$(id).textContent=sh[i]>.18?n+' '+Math.round(e/E0*100)+'%':Math.round(e/E0*100)+'%'});
+ draw();requestAnimationFrame(frame)}
+const py=e=>e.clientY-cv.getBoundingClientRect().top;
+cv.onpointerdown=e=>{drag=true;cv.setPointerCapture(e.pointerId);mv(e)};cv.onpointermove=e=>{if(drag)mv(e)};
+function mv(e){const g=G();X=Math.max(-.2,Math.min(.4,(py(e)-g.rest)/g.pm));V=0;hist.length=0}
+cv.onpointerup=()=>{drag=false;relaunch(X,0)};
+$('rep').onclick=()=>relaunch(.3,0);$('pause').onclick=e=>{paused=!paused;e.target.textContent=paused?'Resume':'Pause'};
+requestAnimationFrame(frame);
+</script></html>

@@ -1,0 +1,139 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Swing — a mass on a spring</title>
+<link rel="stylesheet" href="katex/katex.min.css"><script src="katex/katex.min.js"></script>
+<style>
+:root{--ink:#070a14;--sky1:#0a1030;--sky2:#2b1b4a;--glow:#ff7a45;--cream:#fff3e2;--move:#6fd0ff;--store:#ffc24a;--heat:#ff5a4e;
+--sans:"Helvetica Neue","Neue Haas Grotesk Display Pro",Helvetica,Arial,sans-serif}
+*{box-sizing:border-box}html{background:var(--ink);scroll-snap-type:y proximity}
+body{margin:0;color:#fff;font-family:var(--sans);-webkit-font-smoothing:antialiased}
+.screen{min-height:100vh;position:relative;scroll-snap-align:start;overflow:hidden}
+/* HERO */
+#hero{background:linear-gradient(180deg,#070a1c 0%,#1a1346 38%,#7a2f58 62%,#ff7a45 100%)}
+#hero::after{content:"";position:absolute;inset:0;background:radial-gradient(60% 40% at 38% 70%,#ffb36b55,transparent 70%);pointer-events:none}
+nav{position:absolute;z-index:5;top:0;left:0;right:0;display:flex;gap:28px;padding:22px 40px;font-size:15px;color:#ffffffcc}
+nav b{color:#fff;margin-right:auto;letter-spacing:.02em}nav span{opacity:.85}
+h1{position:absolute;z-index:1;left:40px;bottom:130px;margin:0;font-weight:800;font-size:clamp(7rem,24vw,24rem);line-height:.78;letter-spacing:-.065em;color:#fff}
+canvas#c{position:absolute;inset:0;width:100%;height:100%;z-index:2;touch-action:none;cursor:grab}
+.tag{position:absolute;z-index:4;left:44px;bottom:44px;font-weight:600;font-size:1.15rem;max-width:60ch}
+.pills{position:absolute;z-index:4;right:40px;bottom:36px;display:flex;gap:10px}
+.pill{background:#060913;border-radius:999px;padding:11px 20px 12px;min-width:180px}
+.pill label{display:flex;justify-content:space-between;font-size:13px;font-weight:600;letter-spacing:.01em}
+.pill label span:last-child{color:var(--c)}
+.pill input{width:100%;margin:6px 0 0;accent-color:var(--c);height:14px}
+.pill.k{--c:var(--store)}.pill.m{--c:var(--move)}.pill.b{--c:var(--heat)}
+.hint{position:absolute;z-index:4;right:40px;top:90px;font-size:14px;background:#060913;border-radius:999px;padding:9px 16px;font-weight:600}
+/* SECTIONS */
+.sec{padding:12vh 40px;display:flex;flex-direction:column;justify-content:center}
+.sec h2{font-size:clamp(3rem,9vw,9rem);line-height:.88;letter-spacing:-.05em;font-weight:800;margin:0 0 5vh;max-width:14ch}
+#energy{background:#0b0f1a}
+.band{display:flex;height:34vh;border-radius:28px;overflow:hidden;gap:6px}
+.band div{overflow:hidden;white-space:nowrap;display:flex;align-items:flex-end;padding:18px 24px;font-weight:800;font-size:clamp(1.4rem,3.4vw,3.2rem);letter-spacing:-.03em;color:#07101c;min-width:0;transition:flex-grow .05s linear;flex:1 1 0}
+.band .mv{background:var(--move)}.band .st{background:var(--store)}.band .ht{background:var(--heat)}
+.band small{display:block;font-weight:600;font-size:.9rem;letter-spacing:0;margin-top:4px}
+.cap{margin:22px 0 0;font-size:1.25rem;font-weight:600;max-width:38ch;color:#ffffffd9}
+#idea{background:var(--cream);color:#0b0f1a}
+.big{font-size:clamp(2.6rem,7vw,7rem);display:flex;align-items:center;gap:.4em;flex-wrap:wrap;margin:0 0 4vh}
+.big .katex{font-size:1em}.big .ans{font-weight:800;letter-spacing:-.04em;font-size:.9em}
+.leg{display:flex;gap:28px;flex-wrap:wrap;font-size:1.35rem;font-weight:600;margin:0 0 7vh}
+.leg i{font-style:normal;display:inline-block;padding:2px 12px;border-radius:999px;color:#07101c;margin-right:8px;font-weight:800}
+.leg .k{background:var(--store)}.leg .m{background:var(--move)}.leg .b{background:var(--heat)}
+#try{background:linear-gradient(180deg,#0b0f1a,#1a1346);align-items:flex-start}
+#try h2{max-width:16ch}.btn{margin-top:4vh;background:#fff;color:#07101c;border-radius:999px;padding:16px 30px;font-weight:700;font-size:1.1rem;display:inline-block}
+.small{font-size:13px;color:#ffffff90;margin-top:6vh}
+@media(max-width:800px){.pills{flex-direction:column;right:16px;left:16px;bottom:96px}.pill{min-width:0}h1{bottom:300px;font-size:30vw}.tag{bottom:20px}.hint{display:none}nav{padding:16px 20px}}
+</style>
+<body>
+<section class="screen" id="hero">
+ <nav><b>SimForge</b><span>Physics</span><span>Economy</span><span>Quant</span></nav>
+ <h1>Swing.</h1>
+ <canvas id="c"></canvas>
+ <div class="hint" id="hint">Pull the block down. Let go.</div>
+ <p class="tag" id="tag"></p>
+ <div class="pills">
+  <div class="pill k"><label><span>Stiff spring</span><span id="kv"></span></label><input id="k" type="range" min="4" max="100" step="1" value="25"></div>
+  <div class="pill m"><label><span>Heavy block</span><span id="mv"></span></label><input id="m" type="range" min="0.2" max="4" step="0.1" value="1"></div>
+  <div class="pill b"><label><span>Friction</span><span id="bv"></span></label><input id="b" type="range" min="0" max="20" step="0.1" value="0.5"></div>
+ </div>
+</section>
+<section class="screen sec" id="energy">
+ <h2>Energy changes shape. It never vanishes.</h2>
+ <div class="band"><div class="mv" id="eM">Moving<small id="eMp"></small></div><div class="st" id="eS">In the spring<small id="eSp"></small></div><div class="ht" id="eH">Lost as heat<small id="eHp"></small></div></div>
+ <p class="cap">Pull the block and watch the colours trade. Friction only ever moves energy to red.</p>
+</section>
+<section class="screen sec" id="idea">
+ <h2>Why this speed?</h2>
+ <div class="big" id="f1"></div>
+ <div class="leg"><span><i class="k">k</i>how stiff</span><span><i class="m">m</i>how heavy</span><span>ω₀ turns per second<br>(2π = one swing)</span></div>
+ <div class="big" id="f2"></div>
+ <div class="leg"><span><i class="b">b</i>friction</span><span>γ how fast swings shrink</span></div>
+</section>
+<section class="screen sec" id="try">
+ <h2>Double the mass. Faster or slower?</h2>
+ <p class="cap">Guess first. Then drag the Heavy block pill and see.</p>
+ <span class="btn">Open the full lab ↓</span>
+ <p class="small">Exact formula, played live. The lab below checks it against a numerical solver.</p>
+</section>
+<script>
+const $=id=>document.getElementById(id),cv=$('c'),ctx=cv.getContext('2d');
+let k=25,m=1,b=.5;
+let X=.3,V=0;           // position (metres, down +) and velocity of the block
+let t0=0,x0=.3,v0=0,now=0,drag=false;
+const hist=[];          // trail of {t,x}
+function rates(){const w0=Math.sqrt(k/m),g=b/(2*m);return{w0,g,z:g/w0}}
+function sol(t){const{w0,g,z}=rates();let x,v;
+ if(Math.abs(z-1)<1e-9){const e=Math.exp(-g*t),c=v0+g*x0;x=e*(x0+c*t);v=e*(v0-g*c*t)}
+ else if(z<1){const w=w0*Math.sqrt(1-z*z),A=x0,B=(v0+g*x0)/w,e=Math.exp(-g*t),cs=Math.cos(w*t),sn=Math.sin(w*t);x=e*(A*cs+B*sn);v=e*(-g*(A*cs+B*sn)+w*(-A*sn+B*cs))}
+ else{const s=w0*Math.sqrt(z*z-1),r1=-g+s,r2=-g-s,c2=(v0-r1*x0)/(r2-r1),c1=x0-c2,e1=Math.exp(r1*t),e2=Math.exp(r2*t);x=c1*e1+c2*e2;v=c1*r1*e1+c2*r2*e2}
+ return[x,v]}
+function relaunch(){x0=X;v0=V;t0=now}
+for(const id of['k','m','b'])$(id).oninput=e=>{({k:()=>k=+e.target.value,m:()=>m=+e.target.value,b:()=>b=+e.target.value})[id]();relaunch();label()};
+function f(n,d=1){return(+n).toFixed(d).replace(/\.0+$/,'')}
+function label(){$('kv').textContent=f(k,0);$('mv').textContent=f(m,1)+' kg';$('bv').textContent=f(b,1);
+ const{w0,g,z}=rates();$('tag').textContent=z<.98?'It overshoots, keeps swinging, and slowly fades.':z<=1.02?'The fastest stop that never overshoots.':'Too much friction: it just creeps back.';
+ $('f1').innerHTML=katex.renderToString(`\\omega_0=\\sqrt{\\dfrac{\\textcolor{#e6a21f}{k}}{\\textcolor{#1d9bd6}{m}}}=${f(w0,1)}`,{throwOnError:false})+'<span class="ans" style="font-size:.35em;opacity:.6">per second</span>';
+ $('f2').innerHTML=katex.renderToString(`\\gamma=\\dfrac{\\textcolor{#e0453a}{b}}{2\\textcolor{#1d9bd6}{m}}=${f(g,2)}`,{throwOnError:false})+'<span class="ans" style="font-size:.35em;opacity:.6">per second</span>'}
+let W=0,H=0,dpr=1;
+function size(){dpr=devicePixelRatio||1;W=cv.clientWidth;H=cv.clientHeight;cv.width=W*dpr;cv.height=H*dpr}
+addEventListener('resize',size);size();label();
+const SC=()=>H*.55; // pixels per metre (0.3 m ≈ 16% of height... scaled below)
+function geom(){return{bx:W*.34,rest:H*.46,pm:H*.9,top:-10}}
+function yPix(x){const g=geom();return g.rest+x*g.pm}
+function draw(){
+ const g=geom();ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,W,H);
+ const by=yPix(X);
+ // rest line: bright, full width, with label
+ ctx.strokeStyle='#ffffffcc';ctx.lineWidth=1.5;ctx.setLineDash([10,9]);ctx.beginPath();ctx.moveTo(0,g.rest);ctx.lineTo(W,g.rest);ctx.stroke();ctx.setLineDash([]);
+ ctx.fillStyle='#fff';ctx.font='700 15px '+getComputedStyle(document.body).fontFamily;ctx.textAlign='right';
+ ctx.fillText('REST POSITION: where it hangs when nothing pushes',W-40,g.rest-12);ctx.textAlign='left';
+ // trail: seismograph to the right, fades with age
+ const speed=W*.075;ctx.lineWidth=3;ctx.lineJoin='round';
+ for(let i=1;i<hist.length;i++){const a=hist[i-1],c=hist[i];const age=now-c.t;if(age>9)continue;
+  ctx.strokeStyle=`rgba(255,236,200,${Math.max(0,1-age/9)})`;ctx.beginPath();
+  ctx.moveTo(g.bx+(now-a.t)*speed,yPix(a.x));ctx.lineTo(g.bx+age*speed,yPix(c.x));ctx.stroke()}
+ // spring (vertical, hangs from the top)
+ const coils=16,w=34,top=0,bot=by-40;ctx.strokeStyle='#fff3e2';ctx.lineWidth=4;ctx.lineJoin='round';ctx.beginPath();ctx.moveTo(g.bx,top);
+ for(let i=0;i<=coils*2;i++){const yy=top+30+(bot-top-30)*i/(coils*2);const xx=g.bx+(i%2?w:-w)*(i===0||i===coils*2?0:1);ctx.lineTo(xx,yy)}
+ ctx.lineTo(g.bx,bot);ctx.stroke();
+ ctx.fillStyle='#8b93ab';ctx.fillRect(g.bx-90,0,180,10);
+ // block
+ const s=44+10*Math.sqrt(m);ctx.save();ctx.shadowColor='#ff8a4d';ctx.shadowBlur=drag?60:34;ctx.fillStyle='#fff3e2';
+ roundRect(g.bx-s,by-40,s*2,s*1.3,14);ctx.fill();ctx.restore();
+ ctx.fillStyle='#0b0f1a';ctx.font='800 20px '+getComputedStyle(document.body).fontFamily;ctx.textAlign='center';ctx.fillText(f(m,1)+' kg',g.bx,by-40+s*.8);ctx.textAlign='left'}
+function roundRect(x,y,w,h,r){ctx.beginPath();ctx.moveTo(x+r,y);ctx.arcTo(x+w,y,x+w,y+h,r);ctx.arcTo(x+w,y+h,x,y+h,r);ctx.arcTo(x,y+h,x,y,r);ctx.arcTo(x,y,x+w,y,r);ctx.closePath()}
+let last=performance.now(),idle=0;
+function frame(ts){const dt=Math.min((ts-last)/1000,.033);last=ts;
+ if(!drag){now+=dt;const[x,v]=sol(now-t0);X=x;V=v;hist.push({t:now,x:X});if(hist.length>900)hist.shift();
+  if(Math.abs(X)<.003&&Math.abs(V)<.01)idle+=dt;else idle=0;
+  if(idle>2.5){x0=.28;v0=0;t0=now;idle=0}} // soft re-invite when it has settled
+ else{hist.length=0}
+ const{w0}=rates(),E0=.5*k*x0*x0+.5*m*v0*v0||1,Ek=.5*m*V*V,Ep=.5*k*X*X,hh=Math.max(0,E0-Ek-Ep);
+ const sh=[Ek/E0,Ep/E0,hh/E0].map(q=>Math.max(.02,q));$('eM').style.flexGrow=sh[0];$('eS').style.flexGrow=sh[1];$('eH').style.flexGrow=sh[2];
+ $('eMp').textContent=Math.round(Ek/E0*100)+'%';$('eSp').textContent=Math.round(Ep/E0*100)+'%';$('eHp').textContent=Math.round(hh/E0*100)+'%';
+ draw();requestAnimationFrame(frame)}
+function py(e){const r=cv.getBoundingClientRect();return e.clientY-r.top}
+cv.onpointerdown=e=>{drag=true;cv.setPointerCapture(e.pointerId);cv.style.cursor='grabbing';$('hint').style.opacity=0;mv(e)};
+cv.onpointermove=e=>{if(drag)mv(e)};
+function mv(e){const g=geom();X=Math.max(-.2,Math.min(.4,(py(e)-g.rest)/g.pm));V=0}
+cv.onpointerup=()=>{drag=false;cv.style.cursor='grab';x0=X;v0=0;t0=now};
+requestAnimationFrame(frame);
+</script></html>
