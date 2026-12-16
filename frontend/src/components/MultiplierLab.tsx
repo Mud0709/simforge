@@ -1,6 +1,6 @@
 "use client";
 
-import { type FormEvent, useState } from "react";
+import { type FormEvent, type ReactNode, useState } from "react";
 
 import {
   ApiError,
@@ -43,7 +43,7 @@ const PAGE_MODELS = ["economy.multiplier"] as const;
 const shockErrors = (s: ShockValues) =>
   SHOCK_FIELDS.map((f) => validateField(f, s[f.name as keyof ShockValues]));
 
-export function MultiplierLab() {
+export function MultiplierLab({ intro }: { intro?: ReactNode } = {}) {
   const [values, setValues] = useState<FormValues>(INITIAL_VALUES);
   const [shocks, setShocks] = useState<ShockValues[]>([DEFAULT_SHOCK]);
   const [touched, setTouched] = useState(false);
@@ -178,7 +178,7 @@ export function MultiplierLab() {
 
   return (
     <>
-      <MultiplierPlayground />
+      <MultiplierPlayground intro={intro} />
       <h2 className="pg-labhead">The full lab</h2>
       <p>The same model, with exact controls and up to four shocks.</p>
       <Workspace

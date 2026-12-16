@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { type ReactNode, useEffect, useMemo, useRef, useState } from "react";
 
 import {
   type Economy,
@@ -44,19 +44,59 @@ const SETS: { name: string; text: string; v: Vals }[] = [
   },
 ];
 
-const CREAM = "#f4ecd8";
-const OCHRE = "#d9a649";
-const BLUE = "#7ba7c2";
-const SANS = "Helvetica Neue, Helvetica, Arial, sans-serif";
+const INK = "#18203a";
+const GOLD = "#d99a2b"; // saving (investment)
+const TEAL = "#2f7f86"; // break-even
+const WINDOW = "#ffd58a";
 
 const econ = (v: Vals): Economy => ({ alpha: v.alpha, delta: v.delta, n: v.n, g: G });
 
+/** Capital per effective worker over the 100 years, from the same start as the animation. */
+function pathOf(v: Vals): number[] {
+  const e = econ(v);
+  let k = 0.15 * steadyK(e, v.s);
+  const out = [k];
+  for (let t = 0; t < YEARS; t++) {
+    k = stepK(e, v.s, k);
+    out.push(k);
+  }
+  return out;
+}
+
+/** A small fixed-seed random generator, so the lit windows are the same on every visit. */
+function seeded(seed: number) {
+  let x = seed;
+  return () => {
+    x = (x * 16807) % 2147483647;
+    return (x - 1) / 2147483646;
+  };
+}
+
+/** A preset's century as a tiny skyline: one bar per year, all presets on one height scale. */
+function MiniSkyline({ path, top }: { path: number[]; top: number }) {
+  const w = 120;
+  const h = 44;
+  const bw = w / path.length;
+  return (
+    <svg viewBox={`0 0 ${w} ${h}`} preserveAspectRatio="none" aria-hidden="true">
+      {path.map((k, t) => {
+        // rounded: server and browser maths can differ in the last digit (hydration)
+        const bh = Math.round((k / top) * h * 100) / 100;
+        const x = Math.round(t * bw * 100) / 100;
+        return <rect key={t} x={x} y={h - bh} width={1.4} height={bh} />;
+      })}
+    </svg>
+  );
+}
+
 /**
- * The top of the Solow page: the classic diagram. Saving builds capital (ochre curve); growth
- * and wear-out use capital up (blue line). Where they cross is the steady state, and the dot
- * walks there year by year (`solowModel.ts`, the same recurrence as the exact lab below).
+ * The top of the Solow page, set as a city at dawn: every year adds one building, as tall as the
+ * capital per effective worker that year, so the skyline is the capital path and its level top is
+ * the steady state. Below it, the classic Solow diagram: saving (gold curve) against break-even
+ * (teal line), with the dot walking to the crossing. Both use `solowModel.ts`, the same
+ * recurrence as the exact lab below.
  */
-export function SolowPlayground() {
+export function SolowPlayground({ intro }: { intro?: ReactNode } = {}) {
   const [v, setV] = useState<Vals>(DEFAULTS);
   const vRef = useRef(v);
   const stage = useRef<HTMLCanvasElement>(null);
@@ -78,6 +118,9 @@ export function SolowPlayground() {
     const pcv: HTMLCanvasElement = pc;
     const sx: CanvasRenderingContext2D = s0;
     const px: CanvasRenderingContext2D = p0;
+    const SANS = getComputedStyle(pcv).fontFamily;
+    const rnd = seeded(5);
+    const lit = Array.from({ length: (YEARS + 1) * 40 }, () => rnd() < 0.32);
     let raf = 0;
     let last = performance.now();
     function fit(c: HTMLCanvasElement) {
@@ -118,34 +161,101 @@ export function SolowPlayground() {
         }
       }
       last = nowMs;
-      // the Solow diagram
+
+      // the city at dawn: one building per year, its height the capital that year
+      const B = fit(pcv);
+      px.setTransform(B.dpr, 0, 0, B.dpr, 0, 0);
+      const sky = px.createLinearGradient(0, 0, 0, B.h);
+      sky.addColorStop(0, "#1f2d4d");
+      sky.addColorStop(0.45, "#55597a");
+      sky.addColorStop(0.72, "#c98b7a");
+      sky.addColorStop(0.9, "#efc39a");
+      sky.addColorStop(1, "#f6dcc0");
+      px.fillStyle = sky;
+      px.fillRect(0, 0, B.w, B.h);
+      const ground = B.h - 34;
+      const left = Math.max(24, B.w * 0.04);
+      const right = B.w - left;
+      const top = B.h * (B.w < 760 ? 0.2 : 0.56);
+      const qy = Math.max(kStar, ...s.hist) * 1.08;
+      const QY = (kk: number) => ground - ((ground - top) * kk) / qy;
+      const bw = (right - left) / (YEARS + 1);
+      s.hist.forEach((kk, t) => {
+        const x = left + t * bw;
+        const y = QY(kk);
+        px.fillStyle = t === s.hist.length - 1 ? "#2a3866" : INK;
+        px.fillRect(x + 0.5, y, Math.max(1, bw - 1), ground - y);
+        // lit windows, two columns where the building is wide enough
+        if (bw >= 5) {
+          px.fillStyle = WINDOW;
+          const rows = Math.floor((ground - y - 6) / 7);
+          for (let r = 0; r < rows && r < 40; r++) {
+            if (!lit[t * 40 + r]) continue;
+            px.fillRect(x + bw * 0.25, y + 5 + r * 7, Math.max(1, bw * 0.18), 3);
+            if (lit[(t * 40 + r + 7) % lit.length])
+              px.fillRect(x + bw * 0.58, y + 5 + r * 7, Math.max(1, bw * 0.18), 3);
+          }
+        }
+      });
+      px.fillStyle = INK;
+      px.fillRect(0, ground, B.w, B.h - ground);
+      // the steady state: a fine line the roofs rise towards
+      px.setLineDash([3, 6]);
+      px.strokeStyle = "rgba(255,240,220,.85)";
+      px.lineWidth = 1;
+      px.beginPath();
+      px.moveTo(left, QY(kStar));
+      px.lineTo(right, QY(kStar));
+      px.stroke();
+      px.setLineDash([]);
+      px.fillStyle = "rgba(255,240,220,.95)";
+      px.font = `500 13px ${SANS}`;
+      px.textAlign = "right";
+      px.fillText("steady state", right, QY(kStar) - 8);
+      px.textAlign = "left";
+      px.fillStyle = "rgba(255,240,220,.8)";
+      for (const t of [0, 25, 50, 75, 100]) {
+        px.textAlign = t === 100 ? "right" : "left";
+        px.fillText(
+          t === 0 || t === 100 ? `year ${t}` : String(t),
+          t === 100 ? right : left + t * bw,
+          ground + 22,
+        );
+      }
+      px.textAlign = "left";
+
+      // the Solow diagram, on the white page under the city
       const A = fit(scv);
       sx.setTransform(A.dpr, 0, 0, A.dpr, 0, 0);
-      sx.fillStyle = "#26332f";
-      sx.fillRect(0, 0, A.w, A.h);
-      const padL = 56;
-      const padR = 24;
-      const padT = 20;
+      sx.clearRect(0, 0, A.w, A.h);
+      const padL = 44;
+      const padR = 16;
+      const padT = 28;
       const padB = 40;
       const xmax = kStar * 1.6;
       const lam = lambda(e);
       const ymax = Math.max(p.s * Math.pow(xmax, p.alpha), lam * xmax * 0.55) * 1.1;
       const X = (k: number) => padL + ((A.w - padL - padR) * k) / xmax;
       const Y = (y: number) => A.h - padB - ((A.h - padT - padB) * y) / ymax;
-      sx.strokeStyle = "rgba(244,236,216,.55)";
+      sx.strokeStyle = INK;
       sx.lineWidth = 1;
       sx.beginPath();
       sx.moveTo(padL, padT);
       sx.lineTo(padL, A.h - padB);
       sx.lineTo(A.w - padR, A.h - padB);
       sx.stroke();
-      sx.fillStyle = "rgba(244,236,216,.8)";
-      sx.font = `12px ${SANS}`;
-      sx.fillText("capital per worker, k", A.w - padR - 130, A.h - padB + 30);
-      sx.fillText("per effective worker, per year", 6, padT - 4);
-      // gap between investment and break-even, at the current k
+      sx.fillStyle = INK;
+      sx.font = `500 12px ${SANS}`;
+      sx.textAlign = "right";
+      sx.fillText("capital per worker, k", A.w - padR, A.h - padB + 30);
+      sx.textAlign = "left";
+      sx.fillText("per effective worker, per year", padL - 40, padT - 12);
       const inv = (k: number) => p.s * Math.pow(k, p.alpha);
-      sx.strokeStyle = OCHRE;
+      sx.save();
+      sx.beginPath();
+      sx.rect(padL, padT - 4, A.w - padL - padR, A.h - padT - padB + 4);
+      sx.clip();
+      sx.strokeStyle = GOLD;
       sx.lineWidth = 3;
       sx.beginPath();
       for (let i = 0; i <= 160; i++) {
@@ -154,76 +264,46 @@ export function SolowPlayground() {
         else sx.lineTo(X(k), Y(inv(k)));
       }
       sx.stroke();
-      sx.strokeStyle = BLUE;
+      sx.strokeStyle = TEAL;
       sx.beginPath();
       sx.moveTo(X(0), Y(0));
       sx.lineTo(X(xmax), Y(lam * xmax));
       sx.stroke();
-      // the steady state
-      sx.setLineDash([4, 5]);
-      sx.strokeStyle = "rgba(244,236,216,.6)";
+      sx.restore();
+      sx.setLineDash([3, 5]);
+      sx.strokeStyle = INK;
       sx.lineWidth = 1;
       sx.beginPath();
       sx.moveTo(X(kStar), Y(lam * kStar));
       sx.lineTo(X(kStar), A.h - padB);
       sx.stroke();
       sx.setLineDash([]);
-      sx.fillStyle = CREAM;
-      sx.fillText("steady state", X(kStar) - 30, A.h - padB + 16);
-      sx.fillStyle = OCHRE;
-      sx.font = `600 13px ${SANS}`;
-      sx.fillText("saving (investment)", X(xmax * 0.14), Y(inv(xmax * 0.14)) - 14);
-      sx.fillStyle = BLUE;
+      sx.fillStyle = INK;
+      sx.fillText("steady state", X(kStar) - 34, A.h - padB + 16);
+      sx.font = `700 13px ${SANS}`;
+      sx.fillStyle = GOLD;
+      sx.fillText("saving (investment)", X(xmax * 0.12), Y(inv(xmax * 0.12)) - 14);
+      sx.fillStyle = TEAL;
+      const brk = "break-even: depreciation plus dilution from population and technology growth";
+      const bwid = sx.measureText(brk).width;
       sx.fillText(
-        "break-even: depreciation plus dilution from population and technology growth",
-        X(xmax * 0.55),
-        Y(lam * xmax * 0.55) + 22,
+        A.w < 700 ? "break-even" : brk,
+        Math.min(X(xmax * 0.5), A.w - padR - (A.w < 700 ? 80 : bwid)),
+        Y(lam * xmax * 0.5) + 24,
       );
-      // the walking dot
       const k = s.k;
-      sx.strokeStyle = CREAM;
+      sx.strokeStyle = INK;
       sx.lineWidth = 4;
       sx.beginPath();
       sx.moveTo(X(k), Y(inv(k)));
       sx.lineTo(X(k), Y(lam * k));
       sx.stroke();
-      sx.fillStyle = CREAM;
+      sx.fillStyle = INK;
       sx.beginPath();
       sx.arc(X(k), Y(inv(k)), 6, 0, 7);
       sx.fill();
-      sx.font = `13px ${SANS}`;
-      sx.font = `600 14px ${SANS}`;
-      sx.fillText(`year ${s.year}`, padL + 10, padT + 18);
-      // the time path
-      const B = fit(pcv);
-      px.setTransform(B.dpr, 0, 0, B.dpr, 0, 0);
-      px.fillStyle = "#26332f";
-      px.fillRect(0, 0, B.w, B.h);
-      const qL = 56;
-      const qB = 26;
-      const qT = 14;
-      const qy = Math.max(kStar, ...s.hist) * 1.15;
-      const QX = (t: number) => qL + ((B.w - qL - 24) * t) / YEARS;
-      const QY = (kk: number) => B.h - qB - ((B.h - qT - qB) * kk) / qy;
-      px.setLineDash([4, 5]);
-      px.strokeStyle = "rgba(244,236,216,.6)";
-      px.lineWidth = 1;
-      px.beginPath();
-      px.moveTo(qL, QY(kStar));
-      px.lineTo(B.w - 24, QY(kStar));
-      px.stroke();
-      px.setLineDash([]);
-      px.fillStyle = "rgba(244,236,216,.8)";
-      px.font = `12px ${SANS}`;
-      px.fillText("steady state", B.w - 110, QY(kStar) - 6);
-      px.fillText("years", QX(50) + 18, B.h - 6);
-      for (const t of [0, 25, 50, 75, 100]) px.fillText(String(t), QX(t) - 6, B.h - 6);
-      px.fillText("k", 20, qT + 8);
-      px.strokeStyle = CREAM;
-      px.lineWidth = 2.5;
-      px.beginPath();
-      s.hist.forEach((kk, t) => (t === 0 ? px.moveTo(QX(t), QY(kk)) : px.lineTo(QX(t), QY(kk))));
-      px.stroke();
+      sx.font = `700 14px ${SANS}`;
+      sx.fillText(`year ${s.year}`, padL + 10, padT + 12);
       raf = requestAnimationFrame(frame);
     }
     raf = requestAnimationFrame(frame);
@@ -258,73 +338,104 @@ export function SolowPlayground() {
   const kStar = steadyK(e, v.s);
   const yStar = outputOf(e, kStar);
   const cStar = steadyConsumption(e, v.s);
+  const presetPaths = useMemo(() => SETS.map((s) => pathOf(s.v)), []);
+  const presetTop = Math.max(...presetPaths.flat());
   return (
-    <section className="pg" aria-label="Interactive growth model" data-testid="playground">
-      <div className="pg-stage">
+    <section className="pg city" aria-label="Interactive growth model" data-testid="playground">
+      <div className="city-hero">
         <canvas
-          ref={stage}
-          style={{ height: 360 }}
+          ref={path}
+          className="city-canvas"
           role="img"
-          aria-label="The Solow diagram. A curve for saving and a straight line for break-even investment cross at the steady state. A dot walks along the curve towards the crossing, year by year."
+          aria-label="Capital per worker over 100 years, drawn as a skyline: one building per year, rising fast at first and then levelling off at the steady state."
         />
+        {intro && <div className="city-intro">{intro}</div>}
+        <div className="city-actions">
+          <button type="button" className="pg-primary" onClick={() => (sim.current.restart = true)}>
+            Start again
+          </button>
+          <button
+            type="button"
+            aria-pressed={paused}
+            onClick={() => {
+              sim.current.paused = !paused;
+              setPaused(!paused);
+            }}
+          >
+            {paused ? "Resume" : "Pause"}
+          </button>
+          <button type="button" onClick={() => setV(DEFAULTS)}>
+            Reset settings
+          </button>
+        </div>
       </div>
-      <div className="pg-bar">
-        <span>
-          <b>
-            Where it settles: capital {formatSig(kStar, 3)}, output {formatSig(yStar, 3)},
-            consumption {formatSig(cStar, 3)} each per effective worker.
-          </b>{" "}
-          Convergence is slow: the economy closes half of its remaining distance to the steady state
-          about every {formatSig(halfLife(e), 2)} years.
-        </span>
-        <span className="pg-sp" />
-        <button type="button" className="pg-primary" onClick={() => (sim.current.restart = true)}>
-          Start again
-        </button>
-        <button
-          type="button"
-          aria-pressed={paused}
-          onClick={() => {
-            sim.current.paused = !paused;
-            setPaused(!paused);
-          }}
-        >
-          {paused ? "Resume" : "Pause"}
-        </button>
-        <button type="button" onClick={() => setV(DEFAULTS)}>
-          Reset settings
-        </button>
+
+      <h3 className="city-h">Capital over the years</h3>
+      <p className="city-caption">
+        Each building is one year, as tall as the capital per effective worker that year. The city
+        grows fast while capital is scarce, then its roofline levels off at the steady state.
+      </p>
+
+      <div className="city-split">
+        <div className="city-diagram">
+          <canvas
+            ref={stage}
+            style={{ height: 380, width: "100%", display: "block" }}
+            role="img"
+            aria-label="The Solow diagram. A curve for saving and a straight line for break-even investment cross at the steady state. A dot walks along the curve towards the crossing, year by year."
+          />
+        </div>
+        <div className="city-settle" aria-live="polite">
+          <p className="city-settle-head">Where it settles, each per effective worker</p>
+          <dl>
+            <div>
+              <dt>capital</dt>
+              <dd>{formatSig(kStar, 3)}</dd>
+            </div>
+            <div>
+              <dt>output</dt>
+              <dd>{formatSig(yStar, 3)}</dd>
+            </div>
+            <div>
+              <dt>consumption</dt>
+              <dd>{formatSig(cStar, 3)}</dd>
+            </div>
+          </dl>
+          <p>
+            <span className="sr-only">
+              Where it settles: capital {formatSig(kStar, 3)}, output {formatSig(yStar, 3)},
+              consumption {formatSig(cStar, 3)} each per effective worker.{" "}
+            </span>
+            Convergence is slow: the economy closes half of its remaining distance to the steady
+            state about every {formatSig(halfLife(e), 2)} years.
+          </p>
+        </div>
       </div>
       <p className="pg-note">
-        The economy starts with little capital. Watch the dot: while the ochre curve is above the
-        blue line, capital is growing, by roughly the length of the cream bar each year. The steady
+        The economy starts with little capital. Watch the dot: while the gold curve is above the
+        teal line, capital is growing, by roughly the length of the dark bar each year. The steady
         state is the level where the two lines meet and capital stops changing. An effective worker
         is one worker multiplied by the technology level; technology grows 2% a year here, so all
         values are per effective worker. Time moves in annual steps.
       </p>
 
-      <h3>Capital over the years</h3>
-      <div className="pg-stage">
-        <canvas
-          ref={path}
-          style={{ height: 170 }}
-          role="img"
-          aria-label="Capital per worker over 100 years, rising fast at first and then levelling off at the steady state."
-        />
+      <h3 className="city-h">Try these settings</h3>
+      <div className="city-sets">
+        {SETS.map((s, i) => {
+          const on =
+            s.v.s === v.s && s.v.delta === v.delta && s.v.n === v.n && s.v.alpha === v.alpha;
+          return (
+            <button key={s.name} type="button" aria-pressed={on} onClick={() => setV(s.v)}>
+              <MiniSkyline path={presetPaths[i]!} top={presetTop} />
+              <b>{s.name}</b>
+              <span>{s.text}</span>
+            </button>
+          );
+        })}
       </div>
 
-      <h3>Try these settings</h3>
-      <div className="pg-sets">
-        {SETS.map((s) => (
-          <button key={s.name} type="button" onClick={() => setV(s.v)}>
-            <b>{s.name}</b>
-            <span>{s.text}</span>
-          </button>
-        ))}
-      </div>
-
-      <h3>What changes the steady state</h3>
-      <div className="pg-knobs pg-knobs-4">
+      <h3 className="city-h">What changes the steady state</h3>
+      <div className="pg-knobs pg-knobs-4 city-knobs">
         {knob(
           "s",
           "k",
@@ -367,20 +478,22 @@ export function SolowPlayground() {
         )}
       </div>
 
-      <h3>Why capital per worker levels off</h3>
-      <p>
-        When capital is low, an extra machine adds a lot of output, so saving outruns break-even and
-        capital rises. As capital piles up, each extra unit adds less (diminishing returns), while
-        break-even grows in a straight line. The two meet at the steady state, and above that point
-        capital would fall. A higher saving rate lifts the steady state but not the long-run growth
-        rate: output per person keeps rising only at the rate technology improves (here 2% a year).
-        Consumption is highest at the golden rule, where the saving rate equals capital&apos;s share of
-        income; saving more than that leaves less to consume.
-      </p>
-      <p className="pg-try">
-        Try this. Set the saving rate to 0.6. Does steady-state consumption go up or down? Predict
-        it, then compare with the Golden rule setting.
-      </p>
+      <div className="city-essay">
+        <h3 className="city-h">Why capital per worker levels off</h3>
+        <p>
+          When capital is low, an extra machine adds a lot of output, so saving outruns break-even
+          and capital rises. As capital piles up, each extra unit adds less (diminishing returns),
+          while break-even grows in a straight line. The two meet at the steady state, and above
+          that point capital would fall. A higher saving rate lifts the steady state but not the
+          long-run growth rate: output per person keeps rising only at the rate technology improves
+          (here 2% a year). Consumption is highest at the golden rule, where the saving rate equals
+          capital&apos;s share of income; saving more than that leaves less to consume.
+        </p>
+        <p className="pg-try">
+          Try this. Set the saving rate to 0.6. Does steady-state consumption go up or down? Predict
+          it, then compare with the Golden rule setting.
+        </p>
+      </div>
     </section>
   );
 }

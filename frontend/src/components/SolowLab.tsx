@@ -1,6 +1,6 @@
 "use client";
 
-import { type FormEvent, useState } from "react";
+import { type FormEvent, type ReactNode, useState } from "react";
 
 import { ApiError, type SolowRequest, type SolowResponse, simulateSolow } from "@/lib/api/client";
 import {
@@ -46,7 +46,7 @@ function fieldErrors(values: FormValues): Record<string, string | null> {
   return errors;
 }
 
-export function SolowLab() {
+export function SolowLab({ intro }: { intro?: ReactNode } = {}) {
   const [values, setValues] = useState<FormValues>(INITIAL_VALUES);
   const [touched, setTouched] = useState(false);
   const [status, setStatus] = useState<"idle" | "running">("idle");
@@ -152,7 +152,7 @@ export function SolowLab() {
 
   return (
     <>
-      <SolowPlayground />
+      <SolowPlayground intro={intro} />
       <h2 className="pg-labhead">The full lab</h2>
       <p>
         The same model, with exact controls, technology growth you can change, and a savings-policy

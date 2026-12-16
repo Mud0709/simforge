@@ -1,0 +1,306 @@
+/*
+ * "The skyline": the Solow page's own look (docs/DESIGN.md, "One look per page").
+ * The first screen is a city at dawn in which every building is one year of the model, as tall
+ * as that year's capital per effective worker, so the skyline is the capital path and its level
+ * roofline is the steady state. The title is set very wide across the dawn sky. Below, a white
+ * page in the same wide grotesk, with the Solow diagram beside the three steady-state numbers.
+ * Scoped to .look-city.
+ */
+html:has(.look-city) {
+  --bg: #ffffff;
+  --surface: #f3f4f7;
+  --fg: #18203a;
+  --muted: #5a6078;
+  --border: #dadde6;
+  --grid: #eceef3;
+  --accent: #2f7f86;
+  --accent-bg: #e4f1f2;
+  --series-1: #2f7f86;
+  --series-2: #d99a2b;
+  --series-3: #18203a;
+  --series-4: #b4443a;
+  --series-5: #6b5aa6;
+}
+html:has(.look-city) body {
+  overflow-x: clip;
+}
+html:has(.look-city) .site-header {
+  position: absolute;
+  inset: 0 0 auto 0;
+  z-index: 5;
+  background: transparent;
+  border-bottom: 0;
+  padding: 18px 4vw;
+  font-family: var(--font-archivo), sans-serif;
+}
+html:has(.look-city) .site-header .brand,
+html:has(.look-city) .nav-menu > summary,
+html:has(.look-city) .nav-link {
+  color: #f4ead8;
+}
+html:has(.look-city) .brand {
+  font-stretch: 125%;
+  font-weight: 800;
+}
+
+.look-city,
+.look-city .pg {
+  --pk: #b7801d;
+  --pm: #2f7f86;
+  --pb: #6b5aa6;
+  --sans: var(--font-archivo), "Helvetica Neue", Arial, sans-serif;
+}
+.look-city {
+  font-family: var(--sans);
+  font-size: 17px;
+  max-width: 1160px;
+}
+.look-city .pg-labhead {
+  font-stretch: 125%;
+  font-weight: 800;
+  font-size: 2.2rem;
+  border-top: 0;
+}
+
+.city-hero {
+  position: relative;
+  width: 100vw;
+  margin: -24px 0 0 calc(50% - 50vw);
+  height: clamp(640px, 96vh, 940px);
+  background: #1f2d4d;
+}
+.city-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+.city-intro {
+  position: absolute;
+  top: 96px;
+  left: 4vw;
+  right: 4vw;
+  color: #f4ead8;
+  pointer-events: none;
+}
+.city-intro h1 {
+  margin: 0;
+  font-stretch: 125%;
+  font-weight: 800;
+  font-size: clamp(2.8rem, 7.4vw, 7.2rem);
+  letter-spacing: -0.035em;
+  line-height: 0.92;
+  max-width: 11ch;
+}
+.look-city .pg .city-intro p {
+  margin: 1.4rem 0 0;
+  max-width: 46ch;
+  font-size: 1.05rem;
+  line-height: 1.55;
+  color: rgba(244, 234, 216, 0.86);
+}
+.city-actions {
+  position: absolute;
+  right: 4vw;
+  top: 104px;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  align-items: stretch;
+}
+.look-city .pg .city-actions button {
+  border-radius: 0;
+  border: 1.5px solid #f4ead8;
+  background: transparent;
+  color: #f4ead8;
+  padding: 0.65rem 1.3rem;
+  font-weight: 700;
+  font-stretch: 112%;
+}
+.look-city .pg .city-actions button.pg-primary {
+  background: #f4ead8;
+  color: #18203a;
+}
+.look-city .pg button:focus-visible {
+  outline: 3px solid #d99a2b;
+  outline-offset: 3px;
+}
+
+.look-city .pg h3.city-h {
+  font-stretch: 125%;
+  font-weight: 800;
+  font-size: clamp(1.7rem, 3vw, 2.4rem);
+  letter-spacing: -0.025em;
+  line-height: 1.05;
+  margin: 4rem 0 1rem;
+}
+.look-city .pg .city-caption {
+  margin: 0;
+  max-width: 62ch;
+  color: var(--muted) !important;
+}
+
+.city-split {
+  display: grid;
+  grid-template-columns: 1.6fr 1fr;
+  gap: 3rem;
+  align-items: center;
+  margin-top: 2.5rem;
+}
+.look-city .pg .city-settle-head {
+  margin: 0 0 0.5rem;
+  font-weight: 600;
+  color: var(--muted) !important;
+}
+.city-settle dl {
+  margin: 0 0 1rem;
+}
+.city-settle dl div {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  border-top: 1px solid var(--border);
+  padding: 0.4rem 0;
+}
+.city-settle dt {
+  font-weight: 600;
+}
+.city-settle dd {
+  margin: 0;
+  font-stretch: 125%;
+  font-weight: 800;
+  font-size: 2.6rem;
+  letter-spacing: -0.03em;
+  line-height: 1.05;
+}
+.look-city .pg .city-settle > p {
+  margin: 0;
+  color: var(--muted) !important;
+  font-size: 0.98rem;
+}
+
+.city-sets {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 1.5rem;
+}
+.look-city .pg .city-sets button {
+  all: unset;
+  cursor: pointer;
+  display: block;
+  align-self: start;
+}
+.city-sets svg {
+  display: block;
+  width: 100%;
+  height: 56px;
+  margin-bottom: 0.7rem;
+  border-bottom: 2px solid var(--fg);
+}
+.city-sets svg rect {
+  fill: #b9bfd0;
+}
+.city-sets button:hover svg rect,
+.city-sets button[aria-pressed="true"] svg rect {
+  fill: var(--fg);
+}
+.city-sets b {
+  display: block;
+  font-stretch: 112%;
+  font-weight: 800;
+  font-size: 1.2rem;
+  line-height: 1.15;
+}
+.city-sets span {
+  display: block;
+  margin-top: 0.35rem;
+  color: var(--muted);
+  font-size: 0.92rem;
+  line-height: 1.45;
+}
+.look-city .pg .city-sets button:focus-visible {
+  outline: 3px solid #d99a2b;
+  outline-offset: 4px;
+}
+
+.city-knobs .pg-knob {
+  border-top: 0;
+}
+.city-knobs .pg-knob label {
+  flex-direction: column-reverse;
+  color: var(--fg);
+}
+.city-knobs .pg-knob label span {
+  font-stretch: 125%;
+  font-weight: 800;
+  font-size: 2rem;
+  letter-spacing: -0.03em;
+}
+.city-knobs .pg-knob input[type="range"] {
+  appearance: none;
+  height: 6px;
+  background: var(--border);
+}
+.city-knobs .pg-knob input[type="range"]::-webkit-slider-thumb {
+  appearance: none;
+  width: 14px;
+  height: 26px;
+  background: var(--c);
+}
+.city-knobs .pg-knob input[type="range"]::-moz-range-thumb {
+  width: 14px;
+  height: 26px;
+  border: 0;
+  border-radius: 0;
+  background: var(--c);
+}
+
+.city-essay {
+  max-width: 44rem;
+}
+.city-essay p {
+  font-size: 1.05rem;
+  line-height: 1.7;
+}
+.look-city .pg-try {
+  border-left: 6px solid #d99a2b;
+  font-weight: 600;
+}
+
+@media (max-width: 760px) {
+  html:has(.look-city) .site-header {
+    position: static;
+    background: #1f2d4d;
+    padding: 12px 16px;
+  }
+  .city-hero {
+    height: auto;
+    display: flex;
+    flex-direction: column;
+  }
+  .city-canvas {
+    position: relative;
+    order: 2;
+    height: 420px;
+  }
+  .city-intro {
+    position: static;
+    order: 1;
+    padding: 1.25rem 16px 0;
+  }
+  .city-actions {
+    position: static;
+    order: 3;
+    flex-direction: row;
+    flex-wrap: wrap;
+    padding: 1rem 16px 1.25rem;
+  }
+  .city-split,
+  .city-sets {
+    grid-template-columns: 1fr;
+  }
+  .city-sets {
+    grid-template-columns: 1fr 1fr;
+  }
+}

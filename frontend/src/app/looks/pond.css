@@ -1,0 +1,298 @@
+/*
+ * "Ripples": the multiplier page's own look (docs/DESIGN.md, "One look per page").
+ * The first screen is still, dark water seen from above. The 10 drops in and every round of
+ * re-spending is one more ring, weaker than the last. The multiplier is set enormous in a
+ * high-contrast Didone, like a fashion cover. Below, a pale page in the same face, with the
+ * presets led by their own multipliers. Scoped to .look-pond.
+ */
+html:has(.look-pond) {
+  --bg: #fbfcfb;
+  --surface: #eef3f1;
+  --fg: #0f2f33;
+  --muted: #4f6668;
+  --border: #d3dfdc;
+  --grid: #e6eeec;
+  --accent: #2c6d6b;
+  --accent-bg: #e1eeec;
+  --series-1: #2c6d6b;
+  --series-2: #b08a3e;
+  --series-3: #0f2f33;
+  --series-4: #a3485a;
+  --series-5: #5b6fa3;
+}
+html:has(.look-pond) body {
+  overflow-x: clip;
+}
+html:has(.look-pond) .site-header {
+  position: absolute;
+  inset: 0 0 auto 0;
+  z-index: 5;
+  background: transparent;
+  border-bottom: 0;
+  padding: 18px 4vw;
+  font-family: var(--font-bodoni), serif;
+}
+html:has(.look-pond) .site-header .brand,
+html:has(.look-pond) .nav-menu > summary,
+html:has(.look-pond) .nav-link {
+  color: #e8f6f0;
+}
+html:has(.look-pond) .brand {
+  font-style: italic;
+}
+
+.look-pond,
+.look-pond .pg {
+  --pk: #2c6d6b;
+  --pm: #b08a3e;
+  --pb: #a3485a;
+  --sans: var(--font-serif), Georgia, serif;
+}
+/* Didone only where it is large; running text stays in the site's book serif. */
+.look-pond {
+  font-family: var(--font-serif), Georgia, serif;
+  max-width: 1080px;
+}
+.pond-intro h1,
+.look-pond .pg h3,
+.look-pond .pg-labhead,
+.look-pond .pg .pond-big,
+.pond-k,
+.pond-sets b,
+.look-pond .pg .pond-actions button,
+.pond-knobs .pg-knob label span,
+html:has(.look-pond) .site-header {
+  font-family: var(--font-bodoni), "Didot", Georgia, serif;
+}
+.look-pond .pg-labhead {
+  font-weight: 500;
+  font-style: italic;
+  font-size: 2.4rem;
+  border-top: 0;
+}
+
+.pond-hero {
+  position: relative;
+  width: 100vw;
+  margin: -24px 0 0 calc(50% - 50vw);
+  height: clamp(620px, 94vh, 920px);
+  background: #0b2629;
+  color: #e8f6f0;
+}
+.pond-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+.pond-intro {
+  position: absolute;
+  top: 100px;
+  left: 4vw;
+  max-width: 30rem;
+  pointer-events: none;
+}
+.pond-intro h1 {
+  margin: 0;
+  font-style: italic;
+  font-weight: 500;
+  font-size: clamp(2.2rem, 3.6vw, 3.2rem);
+  line-height: 1;
+  color: #e8f6f0;
+}
+.look-pond .pg .pond-intro p {
+  margin: 1rem 0 0;
+  font-size: 1.08rem;
+  line-height: 1.55;
+  color: rgba(232, 246, 240, 0.82);
+}
+.look-pond .pg .pond-big {
+  position: absolute;
+  left: 3.4vw;
+  bottom: 10px;
+  margin: 0;
+  font-weight: 500;
+  font-size: clamp(6rem, 21vw, 21rem);
+  line-height: 0.95;
+  letter-spacing: -0.04em;
+  color: #e8f6f0;
+  pointer-events: none;
+  font-variant-numeric: lining-nums proportional-nums;
+}
+.pond-big span {
+  font-style: italic;
+  font-weight: 400;
+  font-size: 0.55em;
+  margin-right: 0.04em;
+  vertical-align: 0.35em;
+}
+.pond-actions {
+  position: absolute;
+  right: 4vw;
+  bottom: 48px;
+  display: flex;
+  gap: 0.6rem;
+}
+.look-pond .pg .pond-actions button {
+  border-radius: 0;
+  border: 1px solid rgba(232, 246, 240, 0.7);
+  background: transparent;
+  color: #e8f6f0;
+  font-style: italic;
+  font-weight: 500;
+  font-size: 1.05rem;
+  padding: 0.55rem 1.2rem;
+}
+.look-pond .pg .pond-actions button.pg-primary {
+  background: #e8f6f0;
+  color: #0f2f33;
+}
+.look-pond .pg button:focus-visible {
+  outline: 2px solid #b08a3e;
+  outline-offset: 3px;
+}
+
+.look-pond .pg .pond-result {
+  margin: 3rem auto 1.5rem;
+  max-width: 46ch;
+  text-align: center;
+  font-size: 1.35rem;
+  line-height: 1.45;
+}
+.pond-result b {
+  font-weight: 600;
+}
+.pond-chart {
+  border-top: 1px solid var(--fg);
+  border-bottom: 1px solid var(--fg);
+  padding: 1.25rem 0 0.5rem;
+}
+.look-pond .pg h3 {
+  font-style: italic;
+  font-weight: 500;
+  font-size: clamp(1.8rem, 3vw, 2.5rem);
+  margin: 4rem 0 1.25rem;
+}
+.look-pond .pg .pg-note {
+  font-size: 0.98rem;
+}
+.look-pond .pond-split {
+  font-family: var(--sans);
+  font-size: 0.95rem;
+  font-style: italic;
+  height: 3.4rem;
+  border-radius: 0;
+  color: #0f2f33;
+}
+
+.pond-sets {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 2rem;
+}
+.look-pond .pg .pond-sets button {
+  all: unset;
+  cursor: pointer;
+  display: block;
+  align-self: start;
+  border-top: 1px solid var(--border);
+  padding-top: 0.6rem;
+}
+.look-pond .pg .pond-sets button[aria-pressed="true"],
+.look-pond .pg .pond-sets button:hover {
+  border-top-color: var(--fg);
+}
+.pond-k {
+  display: block;
+  font-size: 3.4rem;
+  font-weight: 500;
+  line-height: 1;
+  letter-spacing: -0.03em;
+  margin-bottom: 0.5rem;
+}
+.pond-sets b {
+  display: block;
+  font-style: italic;
+  font-weight: 500;
+  font-size: 1.25rem;
+}
+.pond-sets span:last-child {
+  display: block;
+  margin-top: 0.3rem;
+  font-size: 0.98rem;
+  color: var(--muted);
+}
+.look-pond .pg .pond-sets button:focus-visible {
+  outline: 2px solid #b08a3e;
+  outline-offset: 4px;
+}
+.pond-knobs .pg-knob {
+  border-top-width: 1px;
+}
+.pond-knobs .pg-knob label {
+  font-weight: 500;
+  flex-direction: column;
+  color: var(--fg);
+}
+.pond-knobs .pg-knob input[type="range"] {
+  accent-color: var(--c);
+}
+.pond-knobs .pg-knob label span {
+  font-size: 2.4rem;
+  font-weight: 500;
+  color: var(--c);
+}
+.pond-essay {
+  max-width: 40rem;
+  margin: 0 auto;
+}
+.pond-essay p {
+  font-size: 1.15rem;
+}
+.look-pond .pg-try {
+  border-left: 0;
+  padding: 0;
+  font-style: italic;
+  font-size: 1.25rem;
+}
+
+@media (max-width: 760px) {
+  html:has(.look-pond) .site-header {
+    position: static;
+    background: #0b2629;
+    padding: 12px 16px;
+  }
+  .pond-hero {
+    height: auto;
+    display: flex;
+    flex-direction: column;
+  }
+  .pond-canvas {
+    position: relative;
+    order: 2;
+    height: 360px;
+  }
+  .pond-intro {
+    position: static;
+    order: 1;
+    padding: 1.25rem 16px 0;
+  }
+  .look-pond .pg .pond-big {
+    left: 16px;
+    bottom: auto;
+    top: auto;
+    position: absolute;
+    font-size: 6rem;
+    margin-top: -2rem;
+  }
+  .pond-actions {
+    position: static;
+    order: 3;
+    flex-wrap: wrap;
+    padding: 1rem 16px 1.25rem;
+  }
+  .pond-sets {
+    grid-template-columns: 1fr 1fr;
+  }
+}

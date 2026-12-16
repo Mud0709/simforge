@@ -1,6 +1,6 @@
 "use client";
 
-import { type FormEvent, useState } from "react";
+import { type FormEvent, type ReactNode, useState } from "react";
 
 import {
   type AdAsRequest,
@@ -33,7 +33,7 @@ const INITIAL_VALUES: FormValues = Object.fromEntries(
 );
 const PAGE_MODELS = ["economy.ad_as"] as const;
 
-export function AdAsLab() {
+export function AdAsLab({ intro }: { intro?: ReactNode } = {}) {
   const [values, setValues] = useState<FormValues>(INITIAL_VALUES);
   const [shocks, setShocks] = useState<ShockValues[]>([AD_AS_DEFAULT_SHOCK]);
   const [touched, setTouched] = useState(false);
@@ -166,7 +166,7 @@ export function AdAsLab() {
 
   return (
     <>
-      <AdAsPlayground />
+      <AdAsPlayground intro={intro} />
       <h2 className="pg-labhead">The full lab</h2>
       <p>The same model, with exact controls and up to four shocks.</p>
       <Workspace

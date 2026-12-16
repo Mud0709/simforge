@@ -2,7 +2,7 @@ import localFont from "next/font/local";
 
 /*
  * Typefaces for the pages that have their own look (docs/DESIGN.md, "One look per page"). All
- * four are SIL Open Font License (the *-OFL.txt files beside them), Latin subset, served from this
+ * of them are SIL Open Font License (the *-OFL.txt files beside them), Latin subset, served from this
  * app's own origin. A page imports only the face it uses, so other pages never download it.
  * Greek letters and maths symbols fall back to Source Serif 4 (layout.tsx).
  */
@@ -36,6 +36,34 @@ export const figtree = localFont({
   src: [{ path: "./Figtree.woff2", weight: "400 800", style: "normal" }],
   display: "swap",
   variable: "--font-figtree",
+});
+
+/** Solow, "the skyline": a grotesk with a width axis, set wide for the title and numbers. */
+export const archivo = localFont({
+  src: [{ path: "./Archivo.woff2", weight: "100 900", style: "normal" }],
+  display: "swap",
+  declarations: [{ prop: "font-stretch", value: "62% 125%" }],
+  variable: "--font-archivo",
+});
+
+/** Multiplier, "ripples": a high-contrast Didone for the one large number and the headings. */
+export const bodoni = localFont({
+  src: [
+    { path: "./BodoniModa-Roman.woff2", weight: "400 900", style: "normal" },
+    { path: "./BodoniModa-Italic.woff2", weight: "400 900", style: "italic" },
+  ],
+  display: "swap",
+  variable: "--font-bodoni",
+});
+
+/** AD-AS, "the departure board": a condensed sans like the lettering on a station board. */
+export const barlowCondensed = localFont({
+  src: [
+    { path: "./BarlowCondensed-500.woff2", weight: "500", style: "normal" },
+    { path: "./BarlowCondensed-700.woff2", weight: "700", style: "normal" },
+  ],
+  display: "swap",
+  variable: "--font-condensed",
 });
 
 /**

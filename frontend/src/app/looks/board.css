@@ -1,0 +1,316 @@
+/*
+ * "The departure board": the AD-AS page's own look (docs/DESIGN.md, "One look per page").
+ * The first screen is a station board at night: split-flap rows read out the period, the output
+ * gap and the price level as the shock plays out, beside the AD-AS diagram drawn in the board's
+ * amber and white on a dot grid. The time paths run along the bottom like the next departures.
+ * Below, a white page with condensed headings. Scoped to .look-board.
+ */
+html:has(.look-board) {
+  --bg: #ffffff;
+  --surface: #f2f4f6;
+  --fg: #141b24;
+  --muted: #56606c;
+  --border: #d8dde3;
+  --grid: #e9ecf0;
+  --accent: #1d5fa8;
+  --accent-bg: #e6eef8;
+  --series-1: #1d5fa8;
+  --series-2: #c98a00;
+  --series-3: #1f8a5b;
+  --series-4: #c4402f;
+  --series-5: #6b4fa0;
+}
+html:has(.look-board) body {
+  overflow-x: clip;
+}
+html:has(.look-board) .site-header {
+  background: #141b24;
+  border-bottom: 1px solid #263140;
+  font-family: var(--font-condensed), sans-serif;
+  font-size: 1.1rem;
+  letter-spacing: 0.02em;
+}
+html:has(.look-board) .site-header .brand,
+html:has(.look-board) .nav-menu > summary,
+html:has(.look-board) .nav-link {
+  color: #eef1f4;
+}
+html:has(.look-board) .brand {
+  color: #ffc23d;
+  font-weight: 700;
+}
+
+.look-board,
+.look-board .pg {
+  --pk: #c98a00;
+  --pm: #1d5fa8;
+  --pb: #c4402f;
+}
+.look-board {
+  max-width: 1160px;
+}
+.look-board .pg-labhead,
+.look-board .pg h3,
+.board-intro h1,
+.board-rows dt,
+.board-sets b,
+.board-knobs .pg-knob label,
+.look-board .pg button {
+  font-family: var(--font-condensed), "Arial Narrow", sans-serif;
+}
+.look-board .pg-labhead {
+  font-weight: 700;
+  font-size: 2.4rem;
+  border-top: 0;
+}
+
+.board-hero {
+  width: 100vw;
+  margin: -24px 0 0 calc(50% - 50vw);
+  background: #141b24;
+  color: #eef1f4;
+  display: grid;
+  grid-template-columns: minmax(340px, 0.9fr) 1.3fr;
+  padding: 2.2rem max(3vw, calc(50vw - 640px)) 1.5rem;
+  column-gap: 3rem;
+}
+.board-intro h1 {
+  margin: 0 0 0.6rem;
+  font-weight: 700;
+  font-size: clamp(3rem, 6vw, 5.6rem);
+  line-height: 0.95;
+  letter-spacing: 0.005em;
+  color: #ffc23d;
+}
+.look-board .pg .board-intro p {
+  margin: 0 0 1.4rem;
+  font-size: 1rem;
+  line-height: 1.55;
+  color: rgba(238, 241, 244, 0.75);
+  max-width: 42ch;
+}
+.look-board .board-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+  margin: 0 0 1.4rem;
+}
+.look-board .pg .board-tabs button {
+  background: #1e2733;
+  color: rgba(238, 241, 244, 0.75);
+  border: 1px solid #2c3746;
+  border-radius: 3px;
+  font-size: 1rem;
+  font-weight: 500;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  padding: 0.35rem 0.7rem;
+}
+.look-board .pg .board-tabs button::first-letter {
+  text-transform: uppercase;
+}
+.look-board .pg .board-tabs button[aria-checked="true"] {
+  background: #ffc23d;
+  color: #141b24;
+  border-color: #ffc23d;
+}
+
+/* Split-flap rows: each character on its own dark tile with a hinge line across the middle. */
+.board-rows {
+  margin: 0 0 1.6rem;
+}
+.board-rows div {
+  display: grid;
+  grid-template-columns: 7.5rem 1fr;
+  align-items: center;
+  padding: 0.45rem 0;
+  border-top: 1px solid #263140;
+}
+.board-rows dt {
+  font-size: 1.05rem;
+  font-weight: 500;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: rgba(238, 241, 244, 0.6);
+}
+.board-rows dd {
+  margin: 0;
+}
+.flap {
+  display: inline-flex;
+  gap: 3px;
+}
+.flap-c {
+  position: relative;
+  display: inline-grid;
+  place-items: center;
+  width: 1.3rem;
+  height: 2rem;
+  background: linear-gradient(#232c38 50%, #1b232d 50%);
+  border-radius: 3px;
+  font-family: var(--font-condensed), "Arial Narrow", sans-serif;
+  font-weight: 700;
+  font-size: 1.5rem;
+  color: #ffc23d;
+  animation: flap-in 0.28s ease-out;
+}
+.flap-c::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 50%;
+  height: 1px;
+  background: rgba(0, 0, 0, 0.55);
+}
+@keyframes flap-in {
+  from {
+    transform: rotateX(80deg);
+    opacity: 0.4;
+  }
+  to {
+    transform: rotateX(0);
+    opacity: 1;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .flap-c {
+    animation: none;
+  }
+}
+
+.board-actions {
+  display: flex;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+}
+.look-board .pg .board-actions button {
+  border-radius: 3px;
+  border: 1px solid rgba(238, 241, 244, 0.5);
+  background: transparent;
+  color: #eef1f4;
+  font-size: 1.1rem;
+  font-weight: 600;
+  letter-spacing: 0.03em;
+  padding: 0.45rem 1.1rem;
+}
+.look-board .pg .board-actions button.pg-primary {
+  background: #ffc23d;
+  border-color: #ffc23d;
+  color: #141b24;
+}
+.look-board .pg button:focus-visible {
+  outline: 3px solid #7fd1ff;
+  outline-offset: 2px;
+}
+.board-right {
+  min-height: 520px;
+}
+.board-canvas,
+.board-strip canvas {
+  font-family: var(--font-condensed), "Arial Narrow", sans-serif;
+}
+.board-canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  min-height: 520px;
+}
+.board-strip {
+  grid-column: 1 / -1;
+  border-top: 1px solid #263140;
+  margin-top: 1.25rem;
+  padding-top: 0.5rem;
+}
+.look-board .pg .board-strip h3 {
+  margin: 0.4rem 0 0.2rem;
+  font-size: 1.05rem;
+  font-weight: 500;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: rgba(238, 241, 244, 0.6);
+}
+
+.look-board .pg .board-what {
+  margin: 2.5rem 0 0.75rem;
+  font-size: 1.15rem;
+  line-height: 1.55;
+  max-width: 72ch;
+}
+.look-board .pg h3 {
+  font-weight: 700;
+  font-size: clamp(1.8rem, 3vw, 2.4rem);
+  margin: 3.5rem 0 1rem;
+}
+.board-sets {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 0;
+  border-top: 2px solid var(--fg);
+}
+.look-board .pg .board-sets button {
+  all: unset;
+  cursor: pointer;
+  display: block;
+  padding: 0.9rem 1rem 1rem;
+  border-right: 1px solid var(--border);
+}
+.look-board .pg .board-sets button:last-child {
+  border-right: 0;
+}
+.look-board .pg .board-sets button[aria-pressed="true"] {
+  background: #141b24;
+  color: #eef1f4;
+}
+.look-board .pg .board-sets button[aria-pressed="true"] b {
+  color: #ffc23d;
+}
+.look-board .pg .board-sets button[aria-pressed="true"] span {
+  color: rgba(238, 241, 244, 0.75);
+}
+.look-board .pg .board-sets button:hover {
+  background: var(--surface);
+}
+.look-board .pg .board-sets button[aria-pressed="true"]:hover {
+  background: #1e2733;
+}
+.board-sets b {
+  display: block;
+  font-weight: 700;
+  font-size: 1.45rem;
+  line-height: 1.1;
+}
+.board-sets span {
+  display: block;
+  margin-top: 0.35rem;
+  font-size: 0.95rem;
+  color: var(--muted);
+}
+.board-knobs .pg-knob label {
+  font-weight: 600;
+  font-size: 1.15rem;
+}
+.board-knobs .pg-knob label span {
+  font-weight: 700;
+  font-size: 1.5rem;
+}
+.look-board .pg-try {
+  border-left: 6px solid #ffc23d;
+}
+
+@media (max-width: 900px) {
+  .board-hero {
+    grid-template-columns: 1fr;
+    padding: 1.25rem 16px;
+  }
+  .board-right,
+  .board-canvas {
+    min-height: 380px;
+  }
+  .board-sets {
+    grid-template-columns: 1fr 1fr;
+  }
+  .look-board .pg .board-sets button {
+    border-bottom: 1px solid var(--border);
+  }
+}
