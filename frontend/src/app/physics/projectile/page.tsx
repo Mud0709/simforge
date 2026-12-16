@@ -7,22 +7,17 @@ export const metadata: Metadata = { title: "Projectile motion" };
 
 export default function ProjectilePage() {
   return (
-    <div className="paper-theme">
-      <header className="paper-header">
+    <div className="paper-theme paper-wide">
+      <header className="strobe-titlebar">
         <h1>Projectile motion</h1>
-        <p className="pg-lead">
-          Launch a ball and watch where it lands. Air resistance slows it down. Set it to 0 for
-          motion in a vacuum.
+        <p className="strobe-model">
+          A ball thrown through air that pushes back in proportion to its speed, <var>F</var> = −
+          <var>bv</var>. Set <var>b</var> to 0 for a vacuum.
         </p>
-        <p>
-          <Link href="/physics/projectile/quadratic-drag">
-            Quadratic drag: air resistance that grows with the square of the speed (no exact
-            solution) →
-          </Link>
-        </p>
-        <p>
+        <p className="strobe-related">
+          Next: <Link href="/physics/projectile/quadratic-drag">quadratic drag</Link>, or{" "}
           <Link href="/physics/projectile/integrators">
-            Compare fixed-step integrators on this problem →
+            compare fixed-step integrators on this throw
           </Link>
         </p>
       </header>

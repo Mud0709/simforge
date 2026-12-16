@@ -1466,3 +1466,293 @@ html:has(.paper-theme) {
     grid-row: 2;
   }
 }
+
+/* Projectile page: the strobe photograph as the lab's main screen, a control rail beside it, then
+   the runs and the checks. Operate-style: standard controls, the photograph is the one signature. */
+.paper-theme.paper-wide {
+  max-width: 1240px;
+  font-size: 16px;
+  line-height: 1.5;
+}
+.strobe-titlebar {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 6px 18px;
+  margin: 0.5rem 0 1rem;
+}
+.strobe-titlebar h1 {
+  font-size: 1.9rem;
+  line-height: 1.1;
+  margin: 0;
+  font-weight: 700;
+}
+.strobe-model {
+  color: var(--muted);
+  margin: 0;
+}
+.strobe-related {
+  margin: 0 0 0 auto;
+  font: 0.85rem var(--sans, "Helvetica Neue", Helvetica, Arial, sans-serif);
+  color: var(--muted);
+}
+.strobe-related a {
+  color: inherit;
+}
+.strobe {
+  position: relative;
+  --sans: "Helvetica Neue", Helvetica, Arial, sans-serif;
+  --hand: "Bradley Hand", "Segoe Print", "Noteworthy", "Comic Neue", cursive;
+  --ochre: #a8691d;
+  --red: #b4432f;
+}
+.strobe-lab {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 320px;
+  gap: 20px;
+  align-items: start;
+}
+.strobe-photo {
+  margin: 0;
+  background: #101211;
+  border-radius: 4px;
+  overflow: hidden;
+  box-shadow:
+    0 1px 2px rgba(0, 0, 0, 0.18),
+    0 14px 30px -18px rgba(30, 20, 5, 0.5);
+}
+.strobe-photo canvas {
+  display: block;
+  width: 100%;
+  height: clamp(320px, 44vw, 560px);
+  touch-action: none;
+  cursor: crosshair;
+}
+.strobe-photo canvas:focus-visible {
+  outline: 3px solid #d9a649;
+  outline-offset: -3px;
+}
+.strobe-caption {
+  display: flex;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 4px 16px;
+  font: 1.02rem/1.35 var(--hand);
+  color: #cfc6b0;
+  padding: 8px 14px 10px;
+  border-top: 1px solid #262826;
+}
+.strobe-caption b {
+  font-weight: 400;
+  color: #e0715a;
+}
+.strobe-rail {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  padding: 14px 16px 16px;
+  font: 14px/1.45 var(--sans);
+}
+.strobe-rail h3 {
+  font: 600 13.5px var(--sans);
+  margin: 0 0 10px;
+}
+.strobe-rail h3:not(:first-child) {
+  margin-top: 18px;
+  padding-top: 14px;
+  border-top: 1px solid var(--border);
+}
+.strobe-field {
+  margin: 0 0 12px;
+}
+.strobe-field label {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 8px;
+  font-weight: 400;
+}
+.strobe-field output {
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+}
+.strobe-field input[type="range"] {
+  width: 100%;
+  margin: 6px 0 0;
+  accent-color: var(--fg);
+}
+.strobe-field.ochre input[type="range"] {
+  accent-color: var(--ochre);
+}
+.strobe-field.ochre label span {
+  color: var(--ochre);
+}
+.strobe-field.red input[type="range"] {
+  accent-color: var(--red);
+}
+.strobe-field.red label span {
+  color: var(--red);
+}
+.strobe-note {
+  color: var(--muted);
+  font-size: 12.5px;
+  margin: 2px 0 0;
+}
+.strobe-buttons {
+  display: flex;
+  gap: 8px;
+  margin: 14px 0 10px;
+}
+.strobe button {
+  font: 500 14px var(--sans);
+  padding: 6px 12px;
+  border-radius: 4px;
+  border: 1px solid var(--fg);
+  background: var(--surface);
+  color: var(--fg);
+  cursor: pointer;
+}
+.strobe button.primary {
+  background: var(--fg);
+  color: var(--surface);
+}
+.strobe-check {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  font-weight: 400;
+}
+.strobe-read {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 3px 12px;
+  margin: 8px 0 12px;
+}
+.strobe-read dt {
+  color: var(--muted);
+}
+.strobe-read dd {
+  margin: 0;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+}
+.strobe-read dd small {
+  display: block;
+  font-weight: 400;
+  color: var(--muted);
+  font-size: 11.5px;
+}
+.strobe button.strobe-open {
+  width: 100%;
+}
+.strobe-h {
+  font-size: 1.25rem;
+  margin: 28px 0 4px;
+}
+.strobe-sub {
+  color: var(--muted);
+  margin: 0 0 10px;
+}
+.strobe-table {
+  position: relative;
+  overflow-x: auto;
+  max-width: 100%;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 4px;
+}
+.strobe-table table {
+  border-collapse: collapse;
+  width: 100%;
+  font: 14px/1.4 var(--sans);
+}
+.strobe-table th,
+.strobe-table td {
+  padding: 7px 12px;
+  text-align: right;
+  border-bottom: 1px solid var(--border);
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+.strobe-table th:first-child,
+.strobe-table td:first-child {
+  text-align: left;
+}
+.strobe-table thead th {
+  font-weight: 600;
+  color: var(--muted);
+  font-size: 12.5px;
+  background: var(--bg);
+}
+.strobe-table tbody tr:last-child td {
+  border-bottom: 0;
+}
+.strobe-table tr.current {
+  background: #f3e8d2;
+}
+.strobe-table .tag {
+  color: var(--muted);
+  font-size: 12px;
+}
+.strobe-table td button {
+  padding: 2px 8px;
+  font-size: 12.5px;
+}
+.strobe-two {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 28px;
+}
+.strobe-two h4 {
+  font-size: 1.05rem;
+  margin: 18px 0 4px;
+}
+.strobe-two p,
+.strobe-two li {
+  margin: 0 0 4px;
+}
+.strobe-prose {
+  border-collapse: collapse;
+  width: 100%;
+  font-size: 0.95rem;
+}
+.strobe-prose th,
+.strobe-prose td {
+  text-align: left;
+  vertical-align: top;
+  white-space: normal;
+  padding: 6px 10px 6px 0;
+  border-bottom: 1px solid var(--border);
+}
+.strobe-prose thead th {
+  font: 600 12.5px var(--sans);
+  color: var(--muted);
+}
+.strobe-prose tbody th {
+  font-weight: 600;
+  white-space: nowrap;
+}
+.strobe .pencil {
+  font-family: var(--hand);
+  color: var(--red);
+  font-size: 1.06em;
+}
+@media (max-width: 960px) {
+  .strobe-lab,
+  .strobe-two {
+    grid-template-columns: 1fr;
+  }
+}
+@media (max-width: 640px) {
+  .strobe-photo {
+    margin: 0 -12px;
+    border-radius: 0;
+  }
+  .strobe-photo canvas {
+    height: 340px;
+  }
+  .strobe-related {
+    margin-left: 0;
+  }
+}

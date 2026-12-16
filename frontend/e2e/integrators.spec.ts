@@ -5,7 +5,7 @@ import { logRow, shownRunId } from "./helpers";
 // Full stack: browser -> Next.js -> FastAPI -> from-scratch integrators -> SQLite.
 test("integrator study shows fitted orders near theory and log-log plots", async ({ page }) => {
   await page.goto("/physics/projectile");
-  await page.getByRole("link", { name: /Compare fixed-step integrators/ }).click();
+  await page.getByRole("link", { name: /fixed-step integrators/i }).click();
   await expect(
     page.getByRole("heading", { name: "How fast do integrators converge?" }),
   ).toBeVisible();

@@ -66,11 +66,14 @@ test("the run button stays reachable on a short window after a run", async ({ pa
 });
 
 test("invalid input is rejected without calling the API", async ({ page }) => {
+  await page.goto("/physics/projectile");
+  // The strobe photograph checks its first throw on the server when the page loads; count only
+  // the calls made after that check has come back.
+  await expect(page.getByText(/^Positions agree within/)).toBeVisible();
   let apiCalls = 0;
   page.on("request", (r) => {
     if (r.url().includes("/api/v1/physics")) apiCalls++;
   });
-  await page.goto("/physics/projectile");
   await page.getByLabel(/^Mass/).fill("NaN");
   await page.getByRole("button", { name: "Run simulation" }).click();
   await expect(page.getByText("Must be a finite number")).toBeVisible();

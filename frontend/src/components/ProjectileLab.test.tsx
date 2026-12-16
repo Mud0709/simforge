@@ -15,6 +15,10 @@ vi.mock("./PlotlyChart", () => ({
   },
 }));
 
+// The strobe photograph above the lab has its own tests (StrobeLab.test.tsx) and runs its own
+// unsaved check on load; these tests are about the full lab's form and workspace.
+vi.mock("./StrobeLab", () => ({ StrobeLab: () => null }));
+
 const CHECKS = [
   {
     id: "energy_balance",

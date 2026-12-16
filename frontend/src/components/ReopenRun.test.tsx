@@ -13,6 +13,8 @@ import { QuadraticDragLab } from "./QuadraticDragLab";
 import { QuantLab } from "./QuantLab";
 import { SolowLab } from "./SolowLab";
 
+// The projectile page's strobe photograph fetches its own check on load; not under test here.
+vi.mock("./StrobeLab", () => ({ StrobeLab: () => null }));
 vi.mock("./PlotlyChart", () => ({
   PlotlyChart: ({ title }: { title: string }) => <div role="img" aria-label={title} />,
 }));

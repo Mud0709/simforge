@@ -24,7 +24,7 @@ import {
   ProjectileSummary,
   ProjectileValidation,
 } from "./ProjectileResults";
-import { ProjectilePlayground } from "./ProjectilePlayground";
+import { StrobeLab } from "./StrobeLab";
 import { STALE_INPUTS_NOTE, Workspace, runStatus } from "./Workspace";
 import { useReferenceRun } from "./useReferenceRun";
 import { useReopenedRun } from "./useReopenedRun";
@@ -164,38 +164,21 @@ export function ProjectileLab() {
     </form>
   );
 
-  const stale = result !== null && resultKey !== currentKey;
   const playground = (
-    <ProjectilePlayground
-      speed={Number(values.initial_speed)}
-      angle={Number(values.launch_angle_deg)}
-      drag={Number(values.drag_coefficient)}
-      mass={Number(values.mass)}
-      height={Number(values.launch_height)}
-      gravity={Number(values.gravity)}
-      check={
-        result && !stale
-          ? {
-              position: result.comparison.max_position_error,
-              energy: result.comparison.max_energy_balance_residual,
-            }
-          : null
-      }
-      onCommit={(name, v) => {
-        const next = { ...values, [name]: String(v) };
-        setValues(next);
-        void runWith(next);
-      }}
-      onSet={(v) => {
+    <StrobeLab
+      onOpenInLab={(t) => {
         const next = {
           ...values,
-          initial_speed: String(v.speed),
-          launch_angle_deg: String(v.angle),
-          drag_coefficient: String(v.drag),
-          mass: String(v.mass),
+          initial_speed: String(t.speed),
+          launch_angle_deg: String(t.angle),
+          launch_height: String(t.height),
+          mass: String(t.mass),
+          drag_coefficient: String(t.drag),
+          gravity: String(t.gravity),
         };
         setValues(next);
         void runWith(next);
+        document.getElementById("full-lab")?.scrollIntoView({ behavior: "smooth" });
       }}
     />
   );
@@ -203,7 +186,9 @@ export function ProjectileLab() {
   return (
     <>
       {playground}
-      <h2 className="pg-labhead">The full lab</h2>
+      <h2 className="pg-labhead" id="full-lab">
+        The full lab
+      </h2>
       <Workspace
         parameters={form}
         status={runStatus(status, result)}

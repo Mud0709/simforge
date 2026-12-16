@@ -89,7 +89,7 @@ view that suits its own idea, and the four real-world starting points become one
 | Page | Its own demonstration |
 |---|---|
 | Oscillator | real-world presets and the energy share over time (the reference page) |
-| Projectile | one speed at five angles drawn together; range against angle, behind a reveal after the prediction |
+| Projectile | a strobe photograph as the lab screen (see section 11) |
 | Orbits | equal-area wedges on the orbit (Kepler's second law); the same start at four speeds as small multiples |
 | Collisions | four collisions as a before-and-after table; position against time for the current run |
 | Gas | the reader records readings onto pressure against area, with the ideal-gas curve (Boyle's law) |
@@ -99,3 +99,23 @@ view that suits its own idea, and the four real-world starting points become one
 
 Shared styles are at the end of `frontend/src/app/globals.css`; each view is a small component
 inside its playground file, drawn as SVG from the same closed forms the page animates.
+
+## 11. Simulator pages are tools, not articles (projectile first)
+A lab page is a working instrument (D11, 2026-12-16): the visitor came to run something, so the
+page reads as a product of that kind before it shows any style. The layout is the instrument's
+own: the simulation as the main screen, a rail of standard controls beside it (native sliders,
+buttons, a checkbox), the readings for the current run with how each was obtained, a table of
+every run kept this visit, then how the numbers are found (exact solution, the server's
+independent check and how far apart they are) and the assumptions. Article furniture (bylines,
+contents lists, numbered sections, link lists) stays off lab pages.
+
+Each page spends its character in one place, its signature view. On the projectile page that is
+the strobe photograph: a dark plate with a metre grid, a thrower, one ball per flash, earlier
+throws left faint, and red-pencil notes for the first and last gap, the top and the landing. The
+photograph is drawn from the exact linear-drag solution; each throw is also solved on the server
+with DOP853 (unsaved) and the agreement is shown. "Open this throw in the full lab" copies the
+settings, including the release height, into the lab below and runs it there.
+
+Code: `frontend/src/components/StrobeLab.tsx` (rail, readings, runs, checks) and
+`frontend/src/components/strobe/plate.ts` (the photograph and its numbers); styles under
+"Projectile page" at the end of `globals.css`.

@@ -6,10 +6,7 @@ import { logRow, shownRunId } from "./helpers";
 // SQLite. Inputs no other test uses, and the run is found in the log by its own id.
 test("run quadratic drag, find the run in the experiment log and reopen it", async ({ page }) => {
   await page.goto("/physics/projectile");
-  await page
-    .locator("header.page-header")
-    .getByRole("link", { name: /quadratic drag/i })
-    .click();
+  await page.getByRole("link", { name: /^quadratic drag$/i }).click();
   await expect(
     page.getByRole("heading", { level: 1, name: "Projectile motion with quadratic drag" }),
   ).toBeVisible();
