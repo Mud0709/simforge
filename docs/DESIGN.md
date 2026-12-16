@@ -80,23 +80,29 @@ page in `src/app` is reachable by links from the home page.
 blue only on things you can change, readable charts in dark mode, no colour-only meaning, nothing clipped in the
 navigation menus.
 
-## 10. One look per page
-The redesigned lab pages no longer share one template. Each page's top half (the playground) has
-its own look, drawn from a different kind of site, so the pages stop feeling like copies of the
-oscillator. The content, the physics terms, the formulas, the Reset control and the full lab
-below are unchanged.
-- **Where:** one stylesheet per look in `frontend/src/app/looks/`, every rule scoped to its
-  `.look-…` class (or `html:has(.look-…)` for the page tokens and the site bar), imported only by
-  its page. Typefaces are in `frontend/src/app/fonts/looks.ts` (OFL files beside them); a page
-  sets its face's variable with `fontVar` and only that page downloads it.
+## 10. The base theme, one variation per page
+The redesigned lab pages share one theme, taken from property-listing sites (D10, 2026-12-16),
+and each page varies it through its layout, its picture and its accent, so the pages stop
+feeling like copies of the oscillator while staying one product. Each page is simulator first:
+the live simulation is the picture. The content, the physics terms, the formulas, the Reset
+control and the full lab below are unchanged.
+- **The theme:** white page, Figtree for text and numbers, the serif (Source Serif 4) for page
+  titles, one blue `#1c5fd1` for actions. The simulation fills a full-width picture; its main
+  settings sit in one white bar with a name, a value and a slider each; the result is the
+  "price" (one large number with a short line under it) beside the actions; presets are a row of
+  cards, each with a small picture, its result as the headline and its settings as the specs.
+- **Where:** `frontend/src/app/looks/listing.css` (scoped to `.look-listing`, imported only by
+  those pages) and the shared parts in `frontend/src/components/ListingParts.tsx`. The typeface
+  is in `frontend/src/app/fonts/looks.ts`; a page sets its variable with `fontVar`, so only that
+  page downloads it.
 - **Canvas text** reads the page's typeface from `getComputedStyle(canvas).fontFamily`, because a
   canvas cannot read CSS variables.
-- **Phones:** under 760px the site bar sits above the picture and the picture's text stacks over
-  and under the canvas, never on it.
+- **Phones:** under the variation's breakpoint the site bar sits above the picture, and the title,
+  the canvas and the settings stack in that order, never on top of each other.
 
-| Page | Look | After | Type |
+| Page | Variation | Picture | Accent in the picture |
 |---|---|---|---|
-| Projectile | Open sky: the title enormous over a full-screen sky, the throw crossing it, dark pill actions | aviation sites | Inter Tight |
-| Orbits | Night crossing: the orbit hung in a dusk sky over open country, round gold controls, the playground stays at night | travel sites | Jost |
-| Collisions | The workshop: wooden blocks on a bench lit from a high window, small-capital title, the idea as a large italic line | furniture makers | Cormorant Garamond |
-| Gas | The listings: the box as the wide picture, a white search bar holding the settings, presets as listing cards with the pressure as the price | property sites | Figtree |
+| Gas | Centred: title and settings bar over the top of the box | the box of discs, navy | red and blue speeds |
+| Orbits | Split: title and settings in a column on the left, the orbit on the right | night sky, navy | warm star, blue planet |
+| Collisions | Track: title at the top, the air track across the middle, all five settings in one long bar along the bottom | air track, navy | blue and yellow gliders |
+| Projectile | Daylight: title top left in ink, settings in a white panel top right, the throw across the lower sky | daylight sky | blue launch arrow |

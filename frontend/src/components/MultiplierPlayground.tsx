@@ -224,8 +224,8 @@ export function MultiplierPlayground() {
         Two cases share one picture. Bars: the government spends an extra 10 once. That 10 is income
         for someone, who spends part of it, which is income for someone else, so the effect on
         output in each later period is a fixed share of the one before and fades to zero. Line: the
-        government spends an extra 10 every period. Each period&apos;s 10 adds its own fading bar, so
-        output is the running total of the bars, and it settles higher by 10 × the multiplier.
+        government spends an extra 10 every period. Each period&apos;s 10 adds its own fading bar,
+        so output is the running total of the bars, and it settles higher by 10 × the multiplier.
       </p>
 
       <h3>Where an extra unit of income goes</h3>

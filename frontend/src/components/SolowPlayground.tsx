@@ -374,8 +374,8 @@ export function SolowPlayground() {
         break-even grows in a straight line. The two meet at the steady state, and above that point
         capital would fall. A higher saving rate lifts the steady state but not the long-run growth
         rate: output per person keeps rising only at the rate technology improves (here 2% a year).
-        Consumption is highest at the golden rule, where the saving rate equals capital&apos;s share of
-        income; saving more than that leaves less to consume.
+        Consumption is highest at the golden rule, where the saving rate equals capital&apos;s share
+        of income; saving more than that leaves less to consume.
       </p>
       <p className="pg-try">
         Try this. Set the saving rate to 0.6. Does steady-state consumption go up or down? Predict

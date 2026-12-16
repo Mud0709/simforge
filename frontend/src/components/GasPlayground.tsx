@@ -15,6 +15,7 @@ import {
   temperature,
 } from "@/lib/gas/discs";
 import { formatSig } from "@/lib/format";
+import { LstCard, LstCards, LstFacts, LstField, LstSearch } from "./ListingParts";
 import { Tex } from "./Tex";
 
 type Vals = { n: number; T: number; lx: number };
@@ -269,19 +270,15 @@ export function GasPlayground({ intro }: { intro?: ReactNode } = {}) {
 
   const ideal = idealPressure(v.n, read.T, v.lx, LY);
   const slider = (key: keyof Vals, label: string, min: number, max: number, step_: number) => (
-    <label className="lst-field" htmlFor={`gp-${key}`}>
-      <span>{label}</span>
-      <b>{formatSig(v[key], 3)}</b>
-      <input
-        id={`gp-${key}`}
-        type="range"
-        min={min}
-        max={max}
-        step={step_}
-        value={v[key]}
-        onChange={(e) => setV((d) => ({ ...d, [key]: Number(e.target.value) }))}
-      />
-    </label>
+    <LstField
+      id={`gp-${key}`}
+      label={label}
+      value={v[key]}
+      min={min}
+      max={max}
+      step={step_}
+      onChange={(x) => setV((d) => ({ ...d, [key]: x }))}
+    />
   );
   const restart = () => {
     const s = sim.current;
@@ -290,8 +287,6 @@ export function GasPlayground({ intro }: { intro?: ReactNode } = {}) {
     s.win = { imp: 0, t0: 0 };
     s.hist = new Float64Array(BINS);
   };
-  const scroller = useRef<HTMLDivElement>(null);
-  const scrollBy = (d: number) => scroller.current?.scrollBy({ left: d * 320, behavior: "smooth" });
   return (
     <section className="pg lst" aria-label="Interactive gas" data-testid="playground">
       <div className="lst-hero">
@@ -303,11 +298,11 @@ export function GasPlayground({ intro }: { intro?: ReactNode } = {}) {
         />
         <div className="lst-over" ref={over}>
           {intro && <div className="lst-intro">{intro}</div>}
-          <div className="lst-search" role="group" aria-label="What changes the gas">
+          <LstSearch label="What changes the gas">
             {slider("n", "Number of discs", 5, 120, 1)}
             {slider("T", "Temperature", 0.2, 4, 0.05)}
             {slider("lx", "Width of the box", 10, 40, 1)}
-          </div>
+          </LstSearch>
         </div>
       </div>
 
@@ -355,58 +350,36 @@ export function GasPlayground({ intro }: { intro?: ReactNode } = {}) {
         above. The animation takes small steps in time; the exact version is in the lab below.
       </p>
 
-      <div className="lst-row-head">
-        <div>
-          <h3>Try these settings</h3>
-          <p>Four boxes of gas, with the pressure the ideal-gas law gives for each.</p>
-        </div>
-        <div className="lst-arrows">
-          <button type="button" aria-label="Scroll the settings left" onClick={() => scrollBy(-1)}>
-            <svg viewBox="0 0 24 24" aria-hidden="true">
-              <path d="M15 5l-7 7 7 7" />
-            </svg>
-          </button>
-          <button type="button" aria-label="Scroll the settings right" onClick={() => scrollBy(1)}>
-            <svg viewBox="0 0 24 24" aria-hidden="true">
-              <path d="M9 5l7 7-7 7" />
-            </svg>
-          </button>
-        </div>
-      </div>
-      <div className="lst-cards" ref={scroller}>
-        {SETS.map((s, i) => {
-          const on = s.v.n === v.n && s.v.T === v.T && s.v.lx === v.lx;
-          return (
-            <button key={s.name} type="button" aria-pressed={on} onClick={() => setV(s.v)}>
-              <span className="lst-photo">
-                <GasThumb v={s.v} seed={100 + i} />
-                <i>{s.name}</i>
-              </span>
-              <b>P = {formatSig(idealPressure(s.v.n, s.v.T, s.v.lx, LY), 3)}</b>
-              <span className="lst-specs">
+      <LstCards
+        title="Try these settings"
+        lead="Four boxes of gas, with the pressure the ideal-gas law gives for each."
+      >
+        {SETS.map((s, i) => (
+          <LstCard
+            key={s.name}
+            name={s.name}
+            picture={<GasThumb v={s.v} seed={100 + i} />}
+            headline={<>P = {formatSig(idealPressure(s.v.n, s.v.T, s.v.lx, LY), 3)}</>}
+            specs={
+              <>
                 {s.v.n} discs | T = {s.v.T} | width {s.v.lx}
-              </span>
-              <span className="lst-text">{s.text}</span>
-            </button>
-          );
-        })}
-      </div>
+              </>
+            }
+            text={s.text}
+            on={s.v.n === v.n && s.v.T === v.T && s.v.lx === v.lx}
+            onClick={() => setV(s.v)}
+          />
+        ))}
+      </LstCards>
 
       <h3>What changes the gas</h3>
-      <dl className="lst-facts">
-        <div>
-          <dt>Number of discs</dt>
-          <dd>More discs hit the walls more often.</dd>
-        </div>
-        <div>
-          <dt>Temperature</dt>
-          <dd>The mean kinetic energy of a disc. Hotter discs move faster.</dd>
-        </div>
-        <div>
-          <dt>Width of the box</dt>
-          <dd>A wider box gives the discs more room.</dd>
-        </div>
-      </dl>
+      <LstFacts
+        items={[
+          ["Number of discs", "More discs hit the walls more often."],
+          ["Temperature", "The mean kinetic energy of a disc. Hotter discs move faster."],
+          ["Width of the box", "A wider box gives the discs more room."],
+        ]}
+      />
 
       <h3>Where the pressure comes from</h3>
       <div className="pg-two">

@@ -1,37 +1,11 @@
 import localFont from "next/font/local";
 
 /*
- * Typefaces for the pages that have their own look (docs/DESIGN.md, "One look per page"). All
- * four are SIL Open Font License (the *-OFL.txt files beside them), Latin subset, served from this
- * app's own origin. A page imports only the face it uses, so other pages never download it.
- * Greek letters and maths symbols fall back to Source Serif 4 (layout.tsx).
+ * The base theme's typeface (docs/DESIGN.md, section 10). SIL Open Font License (figtree-OFL.txt
+ * beside it), Latin subset, served from this app's own origin. Only pages in the base theme
+ * import it, so other pages never download it. Greek letters and maths symbols fall back to
+ * Source Serif 4 (layout.tsx), which also sets the page titles.
  */
-
-/** Projectile, "open sky": a tight grotesk set very large. */
-export const interTight = localFont({
-  src: [{ path: "./InterTight.woff2", weight: "300 800", style: "normal" }],
-  display: "swap",
-  variable: "--font-grotesk",
-});
-
-/** Orbits, "night crossing": a geometric sans with the feel of an old travel poster. */
-export const jost = localFont({
-  src: [{ path: "./Jost.woff2", weight: "300 700", style: "normal" }],
-  display: "swap",
-  variable: "--font-geo",
-});
-
-/** Collisions, "the workshop": a light, old-style serif for the quotation and the headings. */
-export const cormorant = localFont({
-  src: [
-    { path: "./CormorantGaramond-Roman.woff2", weight: "300 700", style: "normal" },
-    { path: "./CormorantGaramond-Italic.woff2", weight: "300 700", style: "italic" },
-  ],
-  display: "swap",
-  variable: "--font-garamond",
-});
-
-/** Gas, "the listings": a plain, friendly sans for cards and numbers. */
 export const figtree = localFont({
   src: [{ path: "./Figtree.woff2", weight: "400 800", style: "normal" }],
   display: "swap",

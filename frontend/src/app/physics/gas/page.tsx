@@ -6,7 +6,7 @@ import { GasLab } from "@/components/GasLab";
 
 export const metadata: Metadata = { title: "Kinetic gas" };
 
-/** The gas page's own look, "the listings" (docs/DESIGN.md, "One look per page"). */
+/** The gas page in the base theme (docs/DESIGN.md, section 10). */
 export default function GasPage() {
   return (
     <div className="paper-theme look-listing">

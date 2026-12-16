@@ -4,7 +4,7 @@ import { type ReactNode, useEffect, useMemo, useRef, useState } from "react";
 
 import { formatExp, formatSig } from "@/lib/format";
 import { type Launch, at, energyShares, summary, terminalSpeed } from "@/lib/projectile/flight";
-import { PgKnob } from "./PgKnob";
+import { LstCard, LstCards, LstFacts, LstField, LstSearch } from "./ListingParts";
 import { Tex } from "./Tex";
 
 export interface ProjectileValues {
@@ -28,7 +28,7 @@ export interface ProjectilePlaygroundProps {
   ) => void;
   onSet: (v: ProjectileValues) => void;
   check?: { position: number; energy: number } | null;
-  /** The page title and its links, set large over the sky. */
+  /** The page title and its links, set over the sky. */
   intro?: ReactNode;
 }
 
@@ -59,10 +59,10 @@ const SETS: { name: string; text: string; v: ProjectileValues }[] = [
 
 const PX_PER_MS = 3.4; // length of the launch arrow per m/s
 const INK = "#10213a"; // the deep navy of the page's type
-// Formula colours, the same as the knobs (see looks/sky.css)
-const C_V = "#b4532a";
-const C_THETA = "#2f5d8a";
-const C_B = "#7a3b6e";
+// Formula colours: the launch arrow's blue for v, the page's ink for the rest
+const C_V = "#1c5fd1";
+const C_THETA = "#10213a";
+const C_B = "#10213a";
 
 function niceStep(span: number): number {
   const raw = span / 6;
@@ -91,6 +91,36 @@ function cloud(ctx: CanvasRenderingContext2D, x: number, y: number, w: number, a
     ctx.arc(cx, cy, r * w, 0, 7);
     ctx.fill();
   }
+}
+
+/** The same launch as the lab uses, from a preset's four settings. */
+function toLaunch(v: ProjectileValues, height: number, gravity: number): Launch {
+  return { speed: v.speed, angleDeg: v.angle, height, mass: v.mass, drag: v.drag, gravity };
+}
+
+/** A small picture of a preset for its card: its path over the ground, to scale. */
+function ThrowThumb({
+  v,
+  height,
+  gravity,
+}: {
+  v: ProjectileValues;
+  height: number;
+  gravity: number;
+}) {
+  const l = toLaunch(v, height, gravity);
+  const sm = summary(l);
+  const k = Math.min(136 / Math.max(sm.range, 1), 60 / Math.max(sm.apex, l.height, 1));
+  const d = Array.from({ length: 41 }, (_, i) => {
+    const q = at(l, (sm.time * i) / 40);
+    return `${i ? "L" : "M"}${(12 + q.x * k).toFixed(1)} ${(76 - Math.max(0, q.y) * k).toFixed(1)}`;
+  }).join("");
+  return (
+    <svg className="lst-svg lst-svg-day" viewBox="0 0 160 90" aria-hidden="true">
+      <path d="M0 76.5H160" stroke="#10213a" strokeOpacity={0.5} />
+      <path d={d} stroke="#10213a" strokeWidth={1.6} fill="none" />
+    </svg>
+  );
 }
 
 /**
@@ -226,10 +256,9 @@ export function ProjectilePlayground({
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
       // the sky: cool blue at the top, a warm haze at the horizon
       const sky = ctx.createLinearGradient(0, 0, 0, H);
-      sky.addColorStop(0, "#8299b8");
-      sky.addColorStop(0.45, "#b4c2d6");
-      sky.addColorStop(0.8, "#e3e2e4");
-      sky.addColorStop(1, "#f1e9e3");
+      sky.addColorStop(0, "#6f9fd8");
+      sky.addColorStop(0.5, "#a9c8ea");
+      sky.addColorStop(1, "#eaf2fa");
       ctx.fillStyle = sky;
       ctx.fillRect(0, 0, W, H);
       const drift = still ? 0 : s.now * 6;
@@ -396,18 +425,16 @@ export function ProjectilePlayground({
     sim.current.t0 = sim.current.now;
   }
 
-  const knob = (
+  const field = (
     id: "speed" | "angle" | "drag" | "mass",
-    field: "initial_speed" | "launch_angle_deg" | "drag_coefficient" | "mass",
-    tone: "k" | "m" | "b",
+    name: "initial_speed" | "launch_angle_deg" | "drag_coefficient" | "mass",
     label: string,
     unit: string,
     min: number,
     max: number,
     step: number,
-    help: string,
   ) => (
-    <PgKnob
+    <LstField
       id={`pp-${id}`}
       label={label}
       unit={unit}
@@ -415,10 +442,8 @@ export function ProjectilePlayground({
       min={min}
       max={max}
       step={step}
-      help={help}
-      tone={tone}
       onChange={(v) => setDraft((d) => ({ ...d, [id]: v }))}
-      onCommit={(v) => onCommit(field, v)}
+      onCommit={(v) => onCommit(name, v)}
     />
   );
 
@@ -426,11 +451,11 @@ export function ProjectilePlayground({
   const vt = terminalSpeed(launch);
   const cut = sumVac.range > 0 ? 1 - sum.range / sumVac.range : 0;
   return (
-    <section className="pg sky" aria-labelledby="pp-title" data-testid="playground">
-      <div className="sky-hero">
+    <section className="pg lst" aria-labelledby="pp-title" data-testid="playground">
+      <div className="lst-hero lst-day">
         <canvas
           ref={stage}
-          className="sky-canvas"
+          className="lst-canvas"
           style={{ cursor: "crosshair" }}
           role="img"
           aria-label="A launcher on the left. Drag to aim: the arrow sets the launch speed and angle. The ball's path is drawn with air resistance and, dotted, without."
@@ -454,63 +479,31 @@ export function ProjectilePlayground({
             if (e.key === "ArrowLeft") onCommit("initial_speed", Math.max(1, draft.speed - d));
           }}
         />
-        {intro && <div className="sky-intro">{intro}</div>}
-        <div className="sky-foot">
-          <div className="sky-how">
+        <div className="lst-over">
+          {intro && <div className="lst-intro">{intro}</div>}
+          <div className="lst-panel">
             <h2 id="pp-title">Launch a ball</h2>
-            <p>
-              Drag the end of the arrow to choose how hard and how steeply to throw. The ball
-              follows the path worked out from Newton&apos;s second law.
-            </p>
-          </div>
-          <div className="sky-actions">
-            <button
-              type="button"
-              className="pg-primary"
-              onClick={() => (sim.current.t0 = sim.current.now)}
-            >
-              Throw again
-            </button>
-            <button
-              type="button"
-              aria-pressed={paused}
-              onClick={() => {
-                sim.current.paused = !paused;
-                setPaused(!paused);
-              }}
-            >
-              {paused ? "Resume" : "Pause"}
-            </button>
-            <button type="button" onClick={() => onSet(PROJECTILE_DEFAULTS)}>
-              Reset settings
-            </button>
+            <p>Drag the end of the arrow, or use the sliders. Each change reruns the lab below.</p>
+            <LstSearch label="What changes the throw">
+              {field("speed", "initial_speed", "Speed of the throw", "m/s", 1, 60, 0.5)}
+              {field("angle", "launch_angle_deg", "Angle of the throw", "°", 0, 90, 1)}
+              {field("drag", "drag_coefficient", "Air resistance", "kg/s", 0, 3, 0.05)}
+              {field("mass", "mass", "The ball's mass", "kg", 0.005, 10, 0.005)}
+            </LstSearch>
           </div>
         </div>
       </div>
 
-      <div className="sky-figures" aria-live="polite">
-        <div>
-          <span>Flight time</span>
-          <b>
-            {formatSig(sum.time, 3)}
-            <small> s</small>
-          </b>
-        </div>
-        <div>
+      <div className="lst-reading">
+        <div className="lst-price" aria-live="polite">
           <span>Range</span>
-          <b>
-            {formatSig(sum.range, 3)}
-            <small> m</small>
-          </b>
+          <b>{formatSig(sum.range, 3)} m</b>
+          <span>
+            in <strong>{formatSig(sum.time, 3)} s</strong>, up to{" "}
+            <strong>{formatSig(sum.apex, 3)} m</strong> high
+          </span>
         </div>
-        <div>
-          <span>Maximum height</span>
-          <b>
-            {formatSig(sum.apex, 3)}
-            <small> m</small>
-          </b>
-        </div>
-        <p className="sky-sentence">
+        <p>
           <span className="sr-only">
             Flight time {formatSig(sum.time, 3)} s, range {formatSig(sum.range, 3)} m, maximum
             height {formatSig(sum.apex, 3)} m.{" "}
@@ -521,161 +514,155 @@ export function ProjectilePlayground({
           The dotted path is the same throw with no air resistance. Distances are measured along the
           ground from the launcher.
         </p>
+        <div className="lst-actions">
+          <button
+            type="button"
+            className="pg-primary"
+            onClick={() => (sim.current.t0 = sim.current.now)}
+          >
+            Throw again
+          </button>
+          <button
+            type="button"
+            aria-pressed={paused}
+            onClick={() => {
+              sim.current.paused = !paused;
+              setPaused(!paused);
+            }}
+          >
+            {paused ? "Resume" : "Pause"}
+          </button>
+          <button type="button" onClick={() => onSet(PROJECTILE_DEFAULTS)}>
+            Reset settings
+          </button>
+        </div>
       </div>
 
-      <div className="sky-body">
-        <h3>Try these settings</h3>
-        <div className="sky-sets">
-          {SETS.map((s) => {
-            const on =
+      <LstCards title="Try these settings" lead="Four throws, with how far each one goes.">
+        {SETS.map((s) => (
+          <LstCard
+            key={s.name}
+            name={s.name}
+            picture={<ThrowThumb v={s.v} height={height} gravity={gravity} />}
+            headline={<>{formatSig(summary(toLaunch(s.v, height, gravity)).range, 3)} m</>}
+            specs={
+              <>
+                {s.v.speed} m/s | {s.v.angle}° | {s.v.mass} kg
+              </>
+            }
+            text={s.text}
+            on={
               draft.speed === s.v.speed &&
               draft.angle === s.v.angle &&
               draft.drag === s.v.drag &&
-              draft.mass === s.v.mass;
-            return (
-              <button key={s.name} type="button" aria-pressed={on} onClick={() => onSet(s.v)}>
-                <b>{s.name}</b>
-                <span>{s.text}</span>
-              </button>
-            );
-          })}
-        </div>
-
-        <h3>What changes the throw</h3>
-        <div className="pg-knobs pg-knobs-4 sky-knobs">
-          {knob(
-            "speed",
-            "initial_speed",
-            "k",
-            "Speed of the throw",
-            "m/s",
-            1,
-            60,
-            0.5,
-            "A faster throw goes higher and farther.",
-          )}
-          {knob(
-            "angle",
-            "launch_angle_deg",
-            "m",
-            "Angle of the throw",
-            "°",
-            0,
-            90,
-            1,
-            "Measured above the horizontal. Without air resistance, 45° from the ground goes farthest.",
-          )}
-          {knob(
-            "drag",
-            "drag_coefficient",
-            "b",
-            "Air resistance",
-            "kg/s",
-            0,
-            3,
-            0.05,
-            "The push of the air or water against the ball is F = bv: double the speed and the push doubles.",
-          )}
-          {knob(
-            "mass",
-            "mass",
-            "k",
-            "The ball's mass",
-            "kg",
-            0.005,
-            10,
-            0.005,
-            "A heavier ball is slowed less by the same air resistance.",
-          )}
-        </div>
-
-        <div className="sky-energy">
-          <div>
-            <h3>Where the energy goes</h3>
-            <p>
-              At launch all of the energy is kinetic. On the way up it turns into gravitational
-              potential energy, and on the way down it turns back. Air resistance does work against
-              the motion, so some of the energy is lost as heat, and the ball lands with less than
-              it started with.
-            </p>
-            <p className="pg-key">
-              <span className="pg-heat">lost as heat</span>
-              <span className="pg-spring">gravitational potential energy</span>
-              <span className="pg-move">kinetic energy</span>
-            </p>
-          </div>
-          <canvas
-            ref={energy}
-            style={{ height: 170, width: "100%", display: "block" }}
-            role="img"
-            aria-label="Chart of how the energy is shared between movement, height and heat during the flight"
+              draft.mass === s.v.mass
+            }
+            onClick={() => onSet(s.v)}
           />
-        </div>
+        ))}
+      </LstCards>
 
-        <h3>Why air resistance shortens the throw</h3>
-        <div className="pg-two">
-          <div>
-            <p>
-              With no air resistance, launched from the ground, the range depends only on the speed,
-              the angle and gravity.
-            </p>
-            <Tex
-              tex={`R=\\dfrac{\\textcolor{${C_V}}{v}^2\\sin 2\\textcolor{${C_THETA}}{\\theta}}{g}=${formatSig(sumVac.range, 3)}\\text{ m}`}
-              block
-            />
-            <p className="pg-leg">
-              <b className="pg-k">v</b> is the launch speed, <b className="pg-m">θ</b> the launch
-              angle and g = {formatSig(gravity, 4)} m/s² the gravitational field strength. This
-              holds for a launch from ground level
-              {height > 0
-                ? `; yours is ${formatSig(height, 3)} m, so the number above uses the full equations`
-                : ""}
-              .
-            </p>
-          </div>
-          <div>
-            <p>
-              With air resistance proportional to speed, a falling ball stops speeding up when air
-              resistance balances its weight. That is the terminal speed. If it is far above the
-              launch speed, the ball never gets near it in this throw. (Real air resistance at ball
-              speeds grows faster than this; this page uses the simpler linear version, and the next
-              page does the squared one.)
-            </p>
-            <Tex
-              tex={`v_\\text{t}=\\dfrac{\\textcolor{${C_THETA}}{m}\\,g}{\\textcolor{${C_B}}{b}}=${Number.isFinite(vt) ? formatSig(vt, 3) + "\\text{ m/s}" : "\\infty"}`}
-              block
-            />
-            <p className="pg-leg">
-              <b className="pg-m">m</b> is the mass and <b className="pg-b">b</b> the drag
-              coefficient (air resistance is F = bv). With no air resistance there is no limit.
-            </p>
-          </div>
-        </div>
-        <p className="pg-try sky-try">
-          Try this. Set air resistance to 0 and note the range at 45°. Then turn air resistance on.
-          Is the longest throw still at 45°? Write down whether you expect it to move up or down,
-          then move the launch angle knob to find out.
-        </p>
+      <h3>What changes the throw</h3>
+      <LstFacts
+        items={[
+          ["Speed of the throw", "A faster throw goes higher and farther."],
+          [
+            "Angle of the throw",
+            "Measured above the horizontal. Without air resistance, 45° from the ground goes farthest.",
+          ],
+          [
+            "Air resistance",
+            "The push of the air against the ball is F = bv: double the speed and the push doubles. A heavier ball is slowed less by the same push.",
+          ],
+        ]}
+      />
 
-        <h3>Checking the answer a second way</h3>
-        <p>
-          The path above comes from the exact solution for air resistance proportional to speed. The
-          numerical run below solves the same motion in small steps and compares the two. If the two
-          agree to within a tiny error, the path is unlikely to hide a calculation mistake.
-        </p>
-        {check ? (
-          <dl className="pg-check">
-            <div>
-              <dt>Largest distance between the two paths, in metres</dt>
-              <dd>{formatExp(check.position)}</dd>
-            </div>
-            <div>
-              <dt>Largest error in the energy balance, as a share of the starting energy</dt>
-              <dd>{formatExp(check.energy)}</dd>
-            </div>
-          </dl>
-        ) : null}
+      <div className="lst-energy">
+        <div>
+          <h3>Where the energy goes</h3>
+          <p>
+            At launch all of the energy is kinetic. On the way up it turns into gravitational
+            potential energy, and on the way down it turns back. Air resistance does work against
+            the motion, so some of the energy is lost as heat, and the ball lands with less than it
+            started with.
+          </p>
+          <p className="pg-key">
+            <span className="pg-heat">lost as heat</span>
+            <span className="pg-spring">gravitational potential energy</span>
+            <span className="pg-move">kinetic energy</span>
+          </p>
+        </div>
+        <canvas
+          ref={energy}
+          style={{ height: 170, width: "100%", display: "block" }}
+          role="img"
+          aria-label="Chart of how the energy is shared between movement, height and heat during the flight"
+        />
       </div>
+
+      <h3>Why air resistance shortens the throw</h3>
+      <div className="pg-two">
+        <div>
+          <p>
+            With no air resistance, launched from the ground, the range depends only on the speed,
+            the angle and gravity.
+          </p>
+          <Tex
+            tex={`R=\\dfrac{\\textcolor{${C_V}}{v}^2\\sin 2\\textcolor{${C_THETA}}{\\theta}}{g}=${formatSig(sumVac.range, 3)}\\text{ m}`}
+            block
+          />
+          <p className="pg-leg">
+            <b className="pg-k">v</b> is the launch speed, <b className="pg-m">θ</b> the launch
+            angle and g = {formatSig(gravity, 4)} m/s² the gravitational field strength. This holds
+            for a launch from ground level
+            {height > 0
+              ? `; yours is ${formatSig(height, 3)} m, so the number above uses the full equations`
+              : ""}
+            .
+          </p>
+        </div>
+        <div>
+          <p>
+            With air resistance proportional to speed, a falling ball stops speeding up when air
+            resistance balances its weight. That is the terminal speed. If it is far above the
+            launch speed, the ball never gets near it in this throw. (Real air resistance at ball
+            speeds grows faster than this; this page uses the simpler linear version, and the next
+            page does the squared one.)
+          </p>
+          <Tex
+            tex={`v_\\text{t}=\\dfrac{\\textcolor{${C_THETA}}{m}\\,g}{\\textcolor{${C_B}}{b}}=${Number.isFinite(vt) ? formatSig(vt, 3) + "\\text{ m/s}" : "\\infty"}`}
+            block
+          />
+          <p className="pg-leg">
+            <b className="pg-m">m</b> is the mass and <b className="pg-b">b</b> the drag coefficient
+            (air resistance is F = bv). With no air resistance there is no limit.
+          </p>
+        </div>
+      </div>
+      <p className="pg-try">
+        Try this. Set air resistance to 0 and note the range at 45°. Then turn air resistance on. Is
+        the longest throw still at 45°? Write down whether you expect it to move up or down, then
+        move the launch angle knob to find out.
+      </p>
+
+      <h3>Checking the answer a second way</h3>
+      <p>
+        The path above comes from the exact solution for air resistance proportional to speed. The
+        numerical run below solves the same motion in small steps and compares the two. If the two
+        agree to within a tiny error, the path is unlikely to hide a calculation mistake.
+      </p>
+      {check ? (
+        <dl className="pg-check">
+          <div>
+            <dt>Largest distance between the two paths, in metres</dt>
+            <dd>{formatExp(check.position)}</dd>
+          </div>
+          <div>
+            <dt>Largest error in the energy balance, as a share of the starting energy</dt>
+            <dd>{formatExp(check.energy)}</dd>
+          </div>
+        </dl>
+      ) : null}
     </section>
   );
 }

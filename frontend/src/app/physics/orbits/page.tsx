@@ -1,17 +1,17 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 
-import { fontVar, jost } from "@/app/fonts/looks";
-import "@/app/looks/night.css";
+import { figtree, fontVar } from "@/app/fonts/looks";
+import "@/app/looks/listing.css";
 import { OrbitsLab } from "@/components/OrbitsLab";
 
 export const metadata: Metadata = { title: "Two-body orbits" };
 
-/** The orbits page's own look, "night crossing" (docs/DESIGN.md, "One look per page"). */
+/** The orbits page, in the base theme with the picture split (docs/DESIGN.md). */
 export default function OrbitsPage() {
   return (
-    <div className="paper-theme look-night">
-      <style>{fontVar("--font-geo", jost)}</style>
+    <div className="paper-theme look-listing">
+      <style>{fontVar("--font-figtree", figtree)}</style>
       <OrbitsLab
         intro={
           <>
@@ -22,7 +22,7 @@ export default function OrbitsPage() {
               it moves sideways. The planet&apos;s mass is tiny next to the star&apos;s, so the star
               barely moves.
             </p>
-            <p className="night-link">
+            <p className="lst-link">
               Numerical methods that approximate the orbit in small time steps slowly drift away
               from the exact path. See the{" "}
               <Link href="/physics/orbits/integrators">long-run integrator comparison</Link>.

@@ -1,9 +1,9 @@
 /*
- * "The listings": the gas page's own look (docs/DESIGN.md, "One look per page").
- * After a property site: a plain white bar, then one wide picture (here the box of discs) with a
- * bold serif headline and a white search bar across it, which holds the three settings. The
- * presets are a row of listing cards, each with a still picture of its gas, its pressure set
- * large like a price, and its numbers on one line. Scoped to .look-listing.
+ * The base theme for the redesigned lab pages (docs/DESIGN.md, section 10), after property-listing
+ * sites: a plain white bar, then one wide picture (the live simulation) with a bold serif title
+ * and a white bar of settings across it. The result is set large like a price, and the presets are
+ * a row of listing cards. Each page picks a variation below (split, track, daylight). Scoped to
+ * .look-listing.
  */
 html:has(.look-listing) {
   --bg: #ffffff;
@@ -354,5 +354,252 @@ html:has(.look-listing) .brand {
   .lst-facts {
     grid-template-columns: 1fr;
     gap: 1rem;
+  }
+}
+
+/* ---- Shared by every page in the base theme (src/components/ListingParts.tsx) ---- */
+.lst-field b small {
+  font-size: 0.72em;
+  font-weight: 600;
+  color: var(--muted);
+}
+.lst-svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  background: linear-gradient(#22405e, #16293d);
+}
+.look-listing .pg .lst-link {
+  font-size: 0.92rem;
+  pointer-events: auto;
+}
+.lst-link a {
+  color: #a9cbff;
+}
+
+/* Variation: the picture split, settings and title on the left, the simulation on the right. */
+.lst-split {
+  height: clamp(600px, 84vh, 760px);
+}
+.lst-split .lst-over {
+  left: 4vw;
+  right: auto;
+  top: 56px;
+  width: min(430px, 38vw);
+  align-items: stretch;
+}
+.lst-split .lst-intro {
+  text-align: left;
+}
+.lst-split .lst-intro h1 {
+  font-size: clamp(2.2rem, 3.8vw, 3.2rem);
+}
+.look-listing .pg .lst-split .lst-intro p {
+  margin-left: 0;
+  padding: 0;
+}
+.lst-split .lst-search {
+  grid-template-columns: 1fr;
+  width: 100%;
+}
+.lst-split .lst-field {
+  border-left: 0;
+  border-top: 1px solid var(--border);
+}
+.lst-split .lst-field:first-child {
+  border-top: 0;
+}
+
+@media (max-width: 760px) {
+  .lst-split {
+    height: auto;
+    display: flex;
+    flex-direction: column;
+  }
+  .lst-split .lst-canvas {
+    position: relative;
+    order: 2;
+    height: 420px;
+  }
+  .lst-split .lst-over {
+    position: static;
+    order: 1;
+    width: auto;
+    padding: 1.25rem 16px;
+  }
+}
+
+/* Variation: the air track. Title at the top, the rail across the middle, and all five settings
+   in one long bar along the bottom of the picture, under the gliders they control. */
+.lst-track {
+  height: clamp(600px, 82vh, 740px);
+  background: linear-gradient(#2a4a6b, #162a3e);
+}
+.lst-bar {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 32px;
+  display: flex;
+  justify-content: center;
+}
+.lst-track .lst-search {
+  width: min(1180px, 94vw);
+  grid-template-columns: repeat(5, 1fr);
+}
+@media (max-width: 1000px) {
+  .lst-track {
+    height: auto;
+    display: flex;
+    flex-direction: column;
+  }
+  .lst-track .lst-over {
+    position: static;
+    order: 1;
+    padding: 1.5rem 16px 0.5rem;
+  }
+  .lst-track .lst-canvas {
+    position: relative;
+    order: 2;
+    height: 280px;
+  }
+  .lst-bar {
+    position: static;
+    order: 3;
+    padding: 0 16px 24px;
+  }
+  .lst-track .lst-search {
+    grid-template-columns: 1fr;
+  }
+  .lst-track .lst-field {
+    border-left: 0;
+    border-top: 1px solid var(--border);
+  }
+  .lst-track .lst-field:first-child {
+    border-top: 0;
+  }
+}
+
+/* Variation: daylight. The projectile page keeps its sky picture; the title sits top left in
+   the page's ink and the four settings sit in a white panel top right, leaving the lower
+   picture to the throw. */
+.lst-day {
+  background: #a9c8ea;
+}
+.lst-day .lst-over {
+  left: 4vw;
+  right: 4vw;
+  top: 44px;
+  flex-direction: row;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 2rem;
+}
+.lst-day .lst-intro {
+  text-align: left;
+  color: #10213a;
+  max-width: 520px;
+}
+.lst-day .lst-intro h1 {
+  text-shadow: none;
+}
+.look-listing .pg .lst-day .lst-intro p {
+  margin-left: 0;
+  padding: 0;
+  color: #10213a;
+}
+.lst-day .lst-link {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+}
+.lst-day .lst-link a {
+  color: #0d3f91;
+}
+.lst-panel {
+  pointer-events: auto;
+  width: min(440px, 40vw);
+  background: #ffffff;
+  border-radius: 8px;
+  box-shadow: 0 10px 30px rgba(10, 25, 45, 0.25);
+  padding: 1rem 0 0;
+}
+.lst-panel h2 {
+  margin: 0 1.1rem;
+  font-size: 1.15rem;
+  font-weight: 800;
+}
+.look-listing .pg .lst-panel p {
+  margin: 0.25rem 1.1rem 0.6rem;
+  font-size: 0.9rem;
+  color: var(--muted);
+}
+.lst-panel .lst-search {
+  width: 100%;
+  grid-template-columns: 1fr 1fr;
+  box-shadow: none;
+  border-top: 1px solid var(--border);
+  border-radius: 0 0 8px 8px;
+}
+.lst-panel .lst-field:nth-child(3) {
+  border-left: 0;
+}
+.lst-panel .lst-field:nth-child(n + 3) {
+  border-top: 1px solid var(--border);
+}
+.lst-svg-day {
+  background: linear-gradient(#8fb5e2, #eaf2fa);
+}
+.lst-energy {
+  display: grid;
+  grid-template-columns: 1fr 1.35fr;
+  gap: 3rem;
+  align-items: end;
+}
+.look-listing .pg-heat {
+  --d: #d9805a;
+}
+.look-listing .pg-spring {
+  --d: #a9bdd6;
+}
+.look-listing .pg-move {
+  --d: #2f5d8a;
+}
+@media (max-width: 900px) {
+  .lst-day {
+    height: auto;
+    background: #6f9fd8;
+    display: flex;
+    flex-direction: column;
+  }
+  .lst-day .lst-over {
+    position: static;
+    order: 1;
+    flex-direction: column;
+    align-items: stretch;
+    padding: 1.5rem 16px;
+  }
+  .lst-day .lst-canvas {
+    position: relative;
+    order: 2;
+    height: 340px;
+  }
+  .lst-panel {
+    width: auto;
+  }
+  .lst-energy {
+    grid-template-columns: 1fr;
+    gap: 1rem;
+  }
+}
+@media (max-width: 520px) {
+  .lst-panel .lst-search {
+    grid-template-columns: 1fr;
+  }
+  .lst-panel .lst-field {
+    border-left: 0;
+  }
+  .lst-panel .lst-field:nth-child(n + 2) {
+    border-top: 1px solid var(--border);
   }
 }
