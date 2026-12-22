@@ -32,6 +32,22 @@ describe("what is said beside the numbers", () => {
     expect(early).toContain("stopped early");
   });
 
+  it("says beside the chart what is odd about a data file, and counts what it leaves out", () => {
+    const column = (name: string, ...notes: string[]) => ({ name, notes });
+    const columns = [
+      column("a;b", "Is the delimiter really comma?"),
+      column("fine"),
+      column("c", "n1", "n2", "n3"),
+    ];
+    expect(runWarnings(run("quant.dataset_profile", { columns }))).toEqual([
+      "a;b: Is the delimiter really comma?",
+      "c: n1",
+      "c: n2",
+      '1 more under "Things to check" in the full results.',
+    ]);
+    expect(runWarnings(run("quant.dataset_profile", { columns: [column("fine")] }))).toEqual([]);
+  });
+
   it("gives the pendulum's notes, which say how far off the small-angle formula is", () => {
     const notes = ["The SHM period is 6.8% shorter."];
     expect(

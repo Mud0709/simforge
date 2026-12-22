@@ -602,7 +602,7 @@
                 "type": "null"
               }
             ],
-            "description": "AIC for orders 1..P on a common sample (None: not scored); None if given.",
+            "description": "AIC for orders 1..P on a common sample (None: not scored); None if given. Computed on the series divided by a power of two, so only the differences between orders mean anything, not the level.",
             "title": "Aics"
           },
           "chosen_by": {
@@ -22468,7 +22468,6 @@
           "content_base64": {
             "description": "The file's bytes, base64-encoded (2 MiB of file at most). The file name is not sent: the server does not need it.",
             "maxLength": 2796204,
-            "minLength": 1,
             "title": "Content Base64",
             "type": "string"
           },

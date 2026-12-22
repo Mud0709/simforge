@@ -15,6 +15,7 @@ import itertools
 import json
 import math
 import random
+import re
 from pathlib import Path
 from typing import Any
 
@@ -685,3 +686,31 @@ def test_ruined_out_of_sample_path_gives_no_intervals(client: TestClient, offset
 
 
 WF_URL_RUIN = "/api/v1/quant/backtest/walk-forward"
+
+
+@pytest.mark.parametrize("path", ["run", "walk-forward", "overfit"])
+@pytest.mark.parametrize("n", [1, 2])
+def test_a_dated_series_too_short_for_any_spacing_is_refused(
+    client: TestClient, path: str, n: int
+) -> None:
+    # One date has no spacing to suggest periods per year from: a refusal, not a crash.
+    rows = "".join(f"2024-01-0{i + 1},{100 + i}\n" for i in range(n))
+    source = {
+        "kind": "upload",
+        "content_base64": base64.b64encode(f"date,price\n{rows}".encode()).decode(),
+    }
+    body: dict[str, Any] = {
+        "source": source,
+        "column": "price",
+        "time_column": "date",
+        "save_experiment": False,
+    }
+    if path == "run":
+        body["strategy"] = {"kind": "momentum", "lookback": 5}
+    else:
+        body["grid"] = {"kind": "momentum", "lookback": [5, 10]}
+    r = client.post(f"/api/v1/quant/backtest/{path}", json=body)
+    assert r.status_code == 422, r.text
+    detail = r.json()["detail"]
+    assert isinstance(detail, str), detail  # the model's own words, not a schema error
+    assert re.search(r"-\d", detail) is None, detail  # no negative period counts

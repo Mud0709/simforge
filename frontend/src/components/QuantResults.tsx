@@ -77,7 +77,13 @@ function DistributionChart({ column }: { column: ColumnProfile }) {
       title={`Distribution of ${column.name}`}
       data={data}
       layout={{
-        xaxis: { title: { text: xTitle }, automargin: true },
+        // Plotly guesses the axis from the labels: "$1,100" would be placed as the number 1100 and
+        // the "(all other values)" bar dropped, so a text column says it is categories.
+        xaxis: {
+          title: { text: xTitle },
+          automargin: true,
+          ...(column.numeric ? {} : { type: "category" as const }),
+        },
         yaxis: { title: { text: "count" } },
         showlegend: false,
         bargap: column.numeric ? 0 : 0.2,
@@ -94,7 +100,6 @@ function QuantChartsView({ result }: Props) {
   return (
     <GraphTabs>
       <Graph name="Distribution">
-        {" "}
         <div className="field">
           <label htmlFor="plot-column">Column to plot</label>
           <select
@@ -112,7 +117,6 @@ function QuantChartsView({ result }: Props) {
         <DistributionChart column={column} />
       </Graph>
       <Graph name="Missing values">
-        {" "}
         <PlotlyChart
           title="Missing and invalid values by column, as a percentage of rows"
           data={[
@@ -134,7 +138,7 @@ function QuantChartsView({ result }: Props) {
           layout={{
             barmode: "stack",
             yaxis: { title: { text: "% of rows" }, rangemode: "tozero" },
-            xaxis: { automargin: true },
+            xaxis: { type: "category", automargin: true }, // names such as 2019 are not numbers
           }}
         />
       </Graph>

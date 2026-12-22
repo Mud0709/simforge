@@ -241,13 +241,24 @@ export class ApiError extends Error {
   }
 }
 
-type FastApiDetail = string | { loc?: (string | number)[]; msg?: string }[];
+type FastApiDetail = string | { loc?: (string | number)[]; msg?: string; type?: string }[];
+
+/** A cleaning step left blank arrives as recipe.steps.<i>.<operation>.<field>: say which step. */
+function blankRecipeField(d: { loc?: (string | number)[]; type?: string }): string | null {
+  if (d.type !== "string_too_short" && d.type !== "too_short") return null;
+  const loc = (d.loc ?? []).filter((p) => p !== "body");
+  const [recipe, steps, index, , field] = loc;
+  if (recipe !== "recipe" || steps !== "steps" || typeof index !== "number" || !field) return null;
+  return `Step ${index + 1}: fill in "${String(field).replace(/_/g, " ")}"`;
+}
 
 export function describeError(detail: FastApiDetail | undefined, status: number): string {
   if (typeof detail === "string") return detail;
   if (Array.isArray(detail) && detail.length > 0) {
     return detail
       .map((d) => {
+        const blank = blankRecipeField(d);
+        if (blank) return blank;
         // Drop the "body" prefix FastAPI adds; keep the field path the user recognises.
         const field = (d.loc ?? []).filter((p) => p !== "body").join(".");
         const msg = (d.msg ?? "invalid value").replace(/^Value error, /, "");

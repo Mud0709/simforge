@@ -24,6 +24,9 @@ export function checksWarning(checks: readonly ValidationCheck[] = []): string |
     : null;
 }
 
+/** A wide file can have a note per column; past this many, the page points to the full list. */
+const NOTES_SHOWN = 3;
+
 /** The warnings of one run, most important first. */
 export function runWarnings(r: ModelResponse): string[] {
   const out: string[] = [];
@@ -45,6 +48,12 @@ export function runWarnings(r: ModelResponse): string[] {
   if (isModelResponse(r, "physics.orbits.integrators")) {
     const stopped = r.runs.filter((x) => x.stop_reason !== null).length;
     if (stopped > 0) out.push(`${stopped} of the ${r.runs.length} runs stopped early.`);
+  }
+  if (isModelResponse(r, "quant.dataset_profile")) {
+    const notes = r.columns.flatMap((c) => c.notes.map((n) => `${c.name}: ${n}`));
+    out.push(...notes.slice(0, NOTES_SHOWN));
+    if (notes.length > NOTES_SHOWN)
+      out.push(`${notes.length - NOTES_SHOWN} more under "Things to check" in the full results.`);
   }
   const checks = "checks" in r ? checksWarning(r.checks as ValidationCheck[]) : null;
   if (checks) out.push(checks);
