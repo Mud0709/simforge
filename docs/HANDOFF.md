@@ -19,7 +19,7 @@ closed. GitHub CI is the full check (decision 2026-12-10). Known red: none.
   `frontend/src/app/about/page.tsx` (public).
 - **Next.js upgrade:** 16.4.1 has published moderate security advisories (`npm audit`); 16.5.3
   is the fixed version. Its notice also stops the first `next dev`/`next build` (a retry
-  passes). Recommended: upgrade in its own PR.
+  passes). Decided 2026-12-22: upgrade in its own PR, after PR #74 merges.
 - **Bug fixes (choices made, 2026-12-22):** a price that changes more than 1e12-fold in one
   period is refused by all three backtest endpoints; a drag rate above 0 but below 1e-200 1/s is
   refused with "use 0"; forward fill leaves gaps after an invalid cell missing; a robust error
