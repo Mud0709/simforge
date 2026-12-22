@@ -136,7 +136,7 @@ leaves"
 That is why we never split lines on commas ourselves: Python's `csv` module implements the
 rules. `strict=True` makes it refuse malformed quoting instead of guessing:
 
-<!-- src: backend/src/simforge/quant/profiling/parsing.py:136-142 -->
+<!-- src: backend/src/simforge/quant/profiling/parsing.py:146-152 -->
 ```python
     reader = csv.reader(
         io.StringIO(text, newline=""),
@@ -150,7 +150,7 @@ rules. `strict=True` makes it refuse malformed quoting instead of guessing:
 ### 2.3 Never repair silently
 The heart of the parser is a loop over records. Read it slowly:
 
-<!-- src: backend/src/simforge/quant/profiling/parsing.py:151-171 -->
+<!-- src: backend/src/simforge/quant/profiling/parsing.py:161-181 -->
 ```python
         for record in reader:
             start_line = previous_line + 1
@@ -1183,7 +1183,7 @@ and shows a dash when the computed one is no larger (after removing the extra er
 nearly related predictors add). Zero spread in a few rows is not proof of
 certainty; it means those rows cannot tell you their spread.
 
-<!-- src: backend/src/simforge/quant/stats/ols.py:186-190 -->
+<!-- src: backend/src/simforge/quant/stats/ols.py:187-191 -->
 ```python
     one_minus_h = 1.0 - leverage
     weights: dict[str, FloatArray | None] = {
@@ -1916,7 +1916,7 @@ best **in-sample** Sharpe ratio wins (ties go to the first in the grid). Then th
 are joined into one **out-of-sample path**. It starts flat and pays to enter, and when the
 chosen setting changes at a fold boundary, that change is a trade and pays its cost:
 
-<!-- src: backend/src/simforge/quant/backtest/walk_forward.py:141-147 -->
+<!-- src: backend/src/simforge/quant/backtest/walk_forward.py:147-153 -->
 ```python
 def joined_positions(grid: GridArray, chosen: list[int], folds: list[Fold]) -> SignalArray:
     """w[t-1] = the chosen configuration's w[t-1] for every test period t; 0 elsewhere, so the

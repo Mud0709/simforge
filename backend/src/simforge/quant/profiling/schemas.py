@@ -77,8 +77,7 @@ class ParseOptions(StrictModel):
 
 class UploadSource(StrictModel):
     kind: Literal["upload"]
-    content_base64: str = Field(
-        min_length=1,
+    content_base64: str = Field(  # empty is refused by the parser: "The file is empty"
         max_length=MAX_BASE64_CHARS,
         description="The file's bytes, base64-encoded (2 MiB of file at most). The file name "
         "is not sent: the server does not need it.",

@@ -1881,7 +1881,7 @@ export interface components {
     ArDetails: {
       /**
        * Aics
-       * @description AIC for orders 1..P on a common sample (None: not scored); None if given.
+       * @description AIC for orders 1..P on a common sample (None: not scored); None if given. Computed on the series divided by a power of two, so only the differences between orders mean anything, not the level.
        */
       aics: (number | null)[] | null;
       /**
