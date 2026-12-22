@@ -2766,8 +2766,8 @@ two results field by field. If you changed *two* settings, it says it cannot tel
 mattered. That is the control-variables rule from any IA: change one thing,
 or you cannot say what did it.
 
-**And why.** On the projectile page a second line gives the reason: "A steeper throw stays up longer
-but moves forward more slowly. Here the forward speed matters more." Every reason rests on one idea:
+**And why.** On the projectile page a second line gives the reason: "A steeper throw stays up longer,
+but covers less ground each second. The extra time doesn't make up for it." Every reason rests on one idea:
 range = (average forward speed) × (time in the air). A steeper throw wins on time and loses on
 speed, so which side wins has to be read from the two runs, not guessed. The danger is a
 sentence that sounds right and is false, so the test flies more than 30,000 pairs of throws with its own

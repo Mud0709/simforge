@@ -54,7 +54,7 @@ export function whyProjectile(was: Throw, now: Throw, changed: Setting): string 
           : null,
     mass: () =>
       now.drag === 0
-        ? "With no air, mass makes no difference. Gravity pulls harder on a heavier ball, but a heavier ball is also harder to get moving, and the two cancel."
+        ? "With no air, mass makes no difference. Gravity pulls harder on a heavier ball, but a heavier ball is also harder to get moving. The two cancel out, so both balls fly the same path."
         : now.mass > was.mass && further
           ? "At the same speed, the air pushes on both balls equally hard. The heavier one is harder to slow down, so it keeps more of its speed."
           : now.mass < was.mass && shorter
@@ -80,12 +80,12 @@ function speedReason(was: Throw, now: Throw, m: Moves): string | null {
     return `Both throws are in the air for the same time, because both fall from the same height with no push up or down. This one just covers ${m.further ? "more" : "less"} ground each second.`;
   const n = plain(now.speed / was.speed);
   const square = m.simple
-    ? ` With no air, that makes the range go with speed squared: ${n} times the speed, ${plain((now.speed / was.speed) ** 2)} times the range.`
+    ? ` With no air, ${n} times the speed gives ${plain((now.speed / was.speed) ** 2)} times the range.`
     : "";
   if (m.longer && m.further && up(v0, v1))
-    return `A faster ball stays up longer and covers more ground each second, so it gains twice over.${square}`;
+    return `A faster ball stays up longer and covers more ground each second. Both send it further.${square}`;
   if (m.sooner && m.shorter && down(v0, v1))
-    return `A slower ball comes down sooner and covers less ground each second, so it loses twice over.${square}`;
+    return `A slower ball comes down sooner and covers less ground each second. Both make it land shorter.${square}`;
   return null;
 }
 
@@ -101,15 +101,21 @@ function angleReason(was: Throw, now: Throw, m: Moves): string | null {
   if (steeper ? !(m.longer && down(v0, v1)) : !(m.sooner && up(v0, v1))) return null;
   const times = `${plain(was.time)} s before, ${plain(now.time)} s now`;
   const trade = steeper
-    ? `A steeper throw stays up longer (${times}) but moves forward more slowly.`
-    : `A flatter throw moves forward faster but comes down sooner (${times}).`;
+    ? `A steeper throw stays up longer (${times}), but covers less ground each second.`
+    : `A flatter throw covers more ground each second, but comes down sooner (${times}).`;
   const [low, high] = steeper ? [was.angle, now.angle] : [now.angle, was.angle];
   if (!m.further && !m.shorter)
-    return `${trade} Here the two cancel exactly. The best angle is somewhere between ${plain(low)}° and ${plain(high)}°.`;
-  const winner = steeper === m.further ? "the time" : "the forward speed";
+    return `${trade} Here the two even out, so both throws land in the same place. The best angle is between ${plain(low)}° and ${plain(high)}°.`;
+  const outcome = steeper
+    ? m.further
+      ? "The extra time more than makes up for it"
+      : "The extra time doesn't make up for it"
+    : m.further
+      ? "It still lands further away"
+      : "It lands before the extra speed can make up for that";
   // The range rises to one best angle and then falls, so one comparison says which side it is on.
   const best = steeper === m.further ? `more than ${plain(low)}°` : `less than ${plain(high)}°`;
-  return `${trade} Here ${winner} matters more. So the best angle is ${best}.`;
+  return `${trade} ${outcome}, so the best angle is ${best}.`;
 }
 
 function dragReason(was: Throw, now: Throw, m: Moves): string | null {
@@ -118,9 +124,9 @@ function dragReason(was: Throw, now: Throw, m: Moves): string | null {
   if (now.drag > was.drag && m.shorter)
     return (
       (was.drag === 0
-        ? "With no air, nothing slows the ball's forward speed. Now the air pushes back the whole way, so it keeps losing it."
+        ? "With no air, nothing slows the ball's forward speed. Now the air pushes back the whole way, so it slows down as it goes."
         : "The air pushes back harder the whole way, so the ball loses more of its forward speed.") +
-      (lower && m.sooner ? " It doesn't climb as high either, so it is down sooner." : "")
+      (lower && m.sooner ? " It doesn't climb as high either, so it lands sooner." : "")
     );
   if (now.drag < was.drag && m.further)
     return (

@@ -95,13 +95,13 @@ function solowStory(r: SolowResponse): string | null {
   const behind = gap.findIndex((g, t) => t > start && g < 0);
   if (last < 0 && behind > 0)
     return (
-      "People consume more at first, because less is being saved. But old machines are no longer " +
-      `all replaced, and from year ${year(behind)} they consume less than they would have.`
+      "People consume more at first, because less is being saved. But old machines wear out and not " +
+      `all of them get replaced, so from year ${year(behind)} they consume less than they would have.`
     );
   if (last > 0 && !betterInTheEnd)
     return (
       `So far people consume more, because less is being saved. It does not last: old machines ` +
-      "are no longer all replaced. Run it for more years to see consumption fall behind."
+      "wear out and not all of them get replaced. Run it for more years to see consumption fall behind."
     );
   if (last > 0)
     return (
@@ -169,8 +169,8 @@ function whyMonteCarlo(
   }
   if (field === "sigma" && !still && wider === to > from)
     return wider
-      ? `${size} Bigger shocks push the economy further from normal, so you can be less sure where it will be.`
-      : `${size} Smaller shocks leave the economy closer to normal, so you can be surer where it will be.`;
+      ? `${size} Bigger shocks push the economy further from normal, so it is harder to say where it will end up.`
+      : `${size} Smaller shocks leave the economy closer to normal, so it is easier to say where it will end up.`;
   if (field === "persistence" && !still && wider === to > from)
     return wider
       ? `${size} Each shock now takes longer to fade, so new ones pile up on top of old ones.`

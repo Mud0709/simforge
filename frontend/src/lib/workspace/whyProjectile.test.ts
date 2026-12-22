@@ -70,23 +70,21 @@ const why = (from: Partial<Inputs>, to: Partial<Inputs>) => {
 describe("why a throw changed", () => {
   it("angle: the reason depends on which side of the best angle you are", () => {
     expect(why({ angle: 20 }, { angle: 40 })).toMatch(
-      /stays up longer.*the time matters more.*more than 20°/,
+      /stays up longer.*more than makes up for it.*more than 20°/,
     );
     expect(why({ angle: 50 }, { angle: 70 })).toMatch(
-      /stays up longer.*forward speed matters more.*less than 70°/,
+      /stays up longer.*doesn't make up for it.*less than 70°/,
     );
     expect(why({ angle: 70 }, { angle: 50 })).toMatch(
-      /comes down sooner.*forward speed matters more.*less than 70°/,
+      /comes down sooner.*still lands further.*less than 70°/,
     );
     expect(why({ angle: 40 }, { angle: 20 })).toMatch(
-      /comes down sooner.*the time matters more.*more than 20°/,
+      /comes down sooner.*lands before.*more than 20°/,
     );
   });
 
   it("angle: 30° and 60° with no air land in the same place", () => {
-    expect(why({ angle: 30, drag: 0 }, { angle: 60 })).toMatch(
-      /cancel exactly.*between 30° and 60°/,
-    );
+    expect(why({ angle: 30, drag: 0 }, { angle: 60 })).toMatch(/even out.*between 30° and 60°/);
   });
 
   it("angle: straight up, and flat on the ground", () => {
@@ -102,7 +100,7 @@ describe("why a throw changed", () => {
   });
 
   it("air: added, removed, more and less", () => {
-    expect(why({ drag: 0 }, { drag: 0.1 })).toMatch(/keeps losing it.*down sooner/);
+    expect(why({ drag: 0 }, { drag: 0.1 })).toMatch(/slows down as it goes.*lands sooner/);
     expect(why({}, { drag: 0 })).toMatch(/keeps all of it.*stays up longer/);
     expect(why({}, { drag: 0.4 })).toContain("pushes back harder");
     expect(why({ drag: 0.4 }, { drag: 0.1 })).toContain("pushes back less");
@@ -110,10 +108,10 @@ describe("why a throw changed", () => {
 
   it("speed: twice over, squared with no air, and the same time for a flat throw", () => {
     expect(why({}, { speed: 30 })).toBe(
-      "A faster ball stays up longer and covers more ground each second, so it gains twice over.",
+      "A faster ball stays up longer and covers more ground each second. Both send it further.",
     );
-    expect(why({ drag: 0 }, { speed: 40 })).toContain("2 times the speed, 4 times the range");
-    expect(why({}, { speed: 10 })).toContain("loses twice over");
+    expect(why({ drag: 0 }, { speed: 40 })).toContain("2 times the speed gives 4 times the range");
+    expect(why({}, { speed: 10 })).toContain("Both make it land shorter");
     expect(why({ angle: 0, height: 10 }, { speed: 30 })).toMatch(/same time.*more ground/);
   });
 
@@ -174,18 +172,17 @@ describe("why a throw changed", () => {
           const claims: [RegExp, boolean][] = [
             [/stays? up longer|takes longer|more time/, b.time > a.time - tol],
             [
-              /comes down sooner|down sooner|reaches the ground sooner|less time/,
+              /comes down sooner|lands sooner|reaches the ground sooner|less time/,
               b.time < a.time + tol,
             ],
             [/same time/, Math.abs(b.time - a.time) < tol],
-            [
-              /covers more ground|moves forward faster|keeps (more|all) of/,
-              speed(b) > speed(a) - tol,
-            ],
-            [/less ground|forward more slowly|los(es|ing) (more|it)/, speed(b) < speed(a) + tol],
+            [/covers more ground|keeps (more|all) of/, speed(b) > speed(a) - tol],
+            [/less ground|slows down as it goes|loses more/, speed(b) < speed(a) + tol],
+            [/send it further|still lands further|more than makes up/, b.range > a.range],
+            [/land shorter|doesn't make up|lands before/, b.range < a.range],
             [/climbs higher/, b.peak > a.peak - tol],
             [/climb as high/, b.peak < a.peak + tol],
-            [/cancel|no difference/, Math.abs(b.range - a.range) < 1e-5],
+            [/cancel|even out|no difference/, Math.abs(b.range - a.range) < 1e-5],
           ];
           for (const [phrase, holds] of claims)
             if (phrase.test(text) && !holds)
@@ -209,7 +206,7 @@ describe("why a throw changed", () => {
             const text = whyProjectile(fly({ ...p, angle: a }), fly({ ...p, angle: b }), "angle");
             const more = /more than (\d+)°/.exec(text);
             const less = /less than (\d+)°/.exec(text);
-            expect(more || less || /cancel/.test(text)).toBeTruthy();
+            expect(more || less || /even out/.test(text)).toBeTruthy();
             // The scan finds the best whole degree, which is within 1° of the best angle.
             if (more) expect(best + 1).toBeGreaterThan(Number(more[1]));
             if (less) expect(best - 1).toBeLessThan(Number(less[1]));
