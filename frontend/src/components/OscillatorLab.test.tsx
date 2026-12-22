@@ -672,7 +672,7 @@ describe("ResonanceLab: the resonance sweep on its own page", () => {
     mockRoutes(stored("economy.solow", {}));
     window.history.pushState({}, "", "/physics/oscillator/resonance?run=0123456789abcdef");
     render(<ResonanceLab />);
-    expect(await screen.findByRole("alert")).toHaveTextContent(/economy\.solow run/);
+    expect(await screen.findByRole("alert")).toHaveTextContent(/the Solow growth page/);
     expect(sweepPanel().getByLabelText(/^Mass/)).toHaveValue("1");
   });
 });

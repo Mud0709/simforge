@@ -323,7 +323,7 @@ export function QuantLab() {
       )}
       <label className="checkbox">
         <input type="checkbox" checked={save} onChange={(e) => setSave(e.target.checked)} />
-        Save to the experiment log (the file&rsquo;s hash, size, settings and counts only)
+        Save this run to Experiments. Your file&apos;s rows and column names aren&apos;t kept.
       </label>
       {error && (
         <p className="api-error" role="alert">

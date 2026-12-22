@@ -24,6 +24,7 @@ import { Graph, GraphTabs } from "./GraphTabs";
 import { PlotlyChart } from "./PlotlyChart";
 import { ReopenedNote } from "./ReopenedNote";
 import { useReopenedRun } from "./useReopenedRun";
+import { NeedsData } from "./NeedsData";
 import { WhatHappened } from "./WhatHappened";
 
 type Confidence = 0.9 | 0.95 | 0.99;
@@ -350,11 +351,17 @@ function FitSection() {
     return (
       <>
         <ReopenedNote reopened={reopened} testId="regression-reopened" />
-        <p className="note" data-testid="regression-needs-profile">
-          Choose a file or a sample on the <Link href="/quant/datasets">dataset page</Link> first
-          (the <em>Line with unequal spread</em> sample is made for this page); its cleaning recipe
-          is applied here too.
-        </p>
+        <div className="card">
+          <NeedsData
+            testId="regression-needs-profile"
+            sample="unequal_spread"
+            title="Line with unequal spread"
+            onUse={() => {
+              setResponse("y");
+              setPredictorsText("x");
+            }}
+          />
+        </div>
       </>
     );
   }
@@ -378,7 +385,11 @@ function FitSection() {
             </p>
             <label>
               Response (the column to explain, y)
-              <input value={response} onChange={(e) => setResponse(e.target.value)} />
+              <input
+                list="dataset-columns"
+                value={response}
+                onChange={(e) => setResponse(e.target.value)}
+              />
             </label>
             <label>
               Predictors (1 to {MAX_PREDICTORS}, one per line or comma-separated; a name with a
@@ -437,12 +448,15 @@ function FitSection() {
             </fieldset>
             <label>
               Date column (optional: puts the rows in time order for Durbin-Watson)
-              <input value={timeColumn} onChange={(e) => setTimeColumn(e.target.value)} />
+              <input
+                list="dataset-columns"
+                value={timeColumn}
+                onChange={(e) => setTimeColumn(e.target.value)}
+              />
             </label>
             <label className="checkbox">
               <input type="checkbox" checked={save} onChange={(e) => setSave(e.target.checked)} />
-              Save to the experiment log (hashes, column positions and the settings; never names or
-              rows)
+              Save this run to Experiments. Your file&apos;s rows and column names aren&apos;t kept.
             </label>
             <button type="button" onClick={() => void run()} disabled={busy || problem !== null}>
               {busy ? "Fitting…" : "Fit"}
@@ -738,7 +752,9 @@ export function RegressionLab() {
   return (
     <>
       <section aria-labelledby="ols-heading">
-        <h2 id="ols-heading">Fit a line</h2>
+        <h2 id="ols-heading" className="sr-only">
+          Fit a line
+        </h2>
         <FitSection />
       </section>
     </>

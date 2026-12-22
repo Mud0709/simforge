@@ -404,9 +404,7 @@ describe("ResonanceSweepPanel: checks, record and download", () => {
   it("shows the run record: its id and whether it was saved", async () => {
     await sweep();
     expect(panel().getByText("res-run-1")).toBeInTheDocument();
-    expect(panel().getByText("Saved to experiment log").nextElementSibling).toHaveTextContent(
-      "Yes",
-    );
+    expect(panel().getByText("Saved to Experiments").nextElementSibling).toHaveTextContent("Yes");
   });
 
   it("lists the model's assumptions", async () => {

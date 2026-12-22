@@ -18,6 +18,7 @@ import { Graph, GraphTabs } from "./GraphTabs";
 import { PlotlyChart } from "./PlotlyChart";
 import { parseBounded } from "./SeriesLab";
 import { useReopenedRun } from "./useReopenedRun";
+import { NeedsData } from "./NeedsData";
 import { WhatHappened } from "./WhatHappened";
 
 type Grid = OverfitRequest["grid"];
@@ -695,7 +696,9 @@ export function OverfitLab() {
 
   return (
     <section aria-labelledby="overfit-heading">
-      <h2 id="overfit-heading">How good does the best of many settings look?</h2>
+      <h2 id="overfit-heading" className="sr-only">
+        How good does the best of many settings look?
+      </h2>
       {reopened.note && (
         <p className="note" role="status" data-testid="overfit-reopened">
           {reopened.note}
@@ -706,11 +709,6 @@ export function OverfitLab() {
           {reopened.error}
         </p>
       )}
-      <p>
-        Every setting of one rule is ranked on the first part of the series (in-sample), then
-        checked on the rest (out-of-sample). The more settings you try, the better the best one
-        looks by luck alone.
-      </p>
       <Bench
         tryThis={TRY_THIS.overfitting}
         answer={result && !stale && <WhatHappened current={result} />}
@@ -718,11 +716,15 @@ export function OverfitLab() {
         controls={
           <>
             {!dataset ? (
-              <p className="note" data-testid="overfit-needs-profile">
-                Choose a file or a sample on the <Link href="/quant/datasets">dataset page</Link>{" "}
-                first (the <em>Prices with momentum</em>, <em>Mean-reverting prices</em> and{" "}
-                <em>Random-walk prices</em> samples suit this page).
-              </p>
+              <NeedsData
+                testId="overfit-needs-profile"
+                sample="random_walk_prices"
+                title="Random-walk prices"
+                onUse={() => {
+                  setColumn("price");
+                  setTimeColumn("date");
+                }}
+              />
             ) : (
               <>
                 <p>
@@ -730,11 +732,19 @@ export function OverfitLab() {
                 </p>
                 <label>
                   Price column (every value above 0)
-                  <input value={column} onChange={(e) => setColumn(e.target.value)} />
+                  <input
+                    list="dataset-columns"
+                    value={column}
+                    onChange={(e) => setColumn(e.target.value)}
+                  />
                 </label>
                 <label>
                   Date column (optional)
-                  <input value={timeColumn} onChange={(e) => setTimeColumn(e.target.value)} />
+                  <input
+                    list="dataset-columns"
+                    value={timeColumn}
+                    onChange={(e) => setTimeColumn(e.target.value)}
+                  />
                 </label>
                 <label>
                   Rule
@@ -832,8 +842,8 @@ export function OverfitLab() {
                     checked={save}
                     onChange={(e) => setSave(e.target.checked)}
                   />
-                  Save to the experiment log (hashes, column positions and the settings; never names
-                  or rows)
+                  Save this run to Experiments. Your file&apos;s rows and column names aren&apos;t
+                  kept.
                 </label>
                 {problem && column !== "" && (
                   <p className="api-error" role="alert">

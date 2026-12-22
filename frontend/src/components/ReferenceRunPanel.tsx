@@ -14,7 +14,7 @@ export function provenanceLabel(p: Provenance): string {
         return "recomputed, not bit-identical (cause not checked; usually another CPU or library version)";
       return "recomputed; cannot be checked (older record without a digest)";
     case "session":
-      return "computed in this session; saved, so a reload recomputes it from the experiment log";
+      return "computed in this session; saved, so a reload recomputes it from Experiments";
     case "memory":
       return p.why === "upload"
         ? "a profile of an uploaded file, which is never stored: held in this tab, lost on reload"
@@ -58,7 +58,7 @@ export function ReferenceNotice({
   if (!ref) return null;
   const short = ref.runId.slice(0, 8);
   if (ref.status === "loading")
-    return <p className="note">Recomputing reference run {short} from the experiment log…</p>;
+    return <p className="note">Recomputing reference run {short} from Experiments…</p>;
   if (ref.status === "refused")
     return (
       <p className="api-error" role="alert">

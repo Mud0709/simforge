@@ -1,0 +1,119 @@
+import type { Metadata } from "next";
+import Link from "next/link";
+import type { ReactNode } from "react";
+
+export const metadata: Metadata = { title: "Questions" };
+
+const GROUPS: { heading: string; items: { q: string; a: ReactNode }[] }[] = [
+  {
+    heading: "Using it",
+    items: [
+      {
+        q: "Where do I start?",
+        a: (
+          <>
+            Open <Link href="/physics/projectile">Projectile</Link> and press Launch. The{" "}
+            <Link href="/guide#first-run">guide</Link> walks you through a first run.
+          </>
+        ),
+      },
+      {
+        q: "Why didn't the page tell me why the answer changed?",
+        a: "You probably changed two settings at once, so the page can't tell which one did it. Put one back and run again. A few settings, such as the solver's, don't get a reason either.",
+      },
+      {
+        q: "Why won't my run start?",
+        a: "One of the numbers is outside what the page can work out properly. The message under the box gives the range that works. Some runs are refused because they'd take too long, and that message says which number to lower.",
+      },
+      {
+        q: "Why is a Quant page asking for data?",
+        a: (
+          <>
+            Those pages work on a file. Press Use the sample to get going, or load your own CSV on
+            the <Link href="/quant/datasets">Datasets page</Link>.
+          </>
+        ),
+      },
+      {
+        q: "Does it work on a phone?",
+        a: "Yes. The settings, picture and graphs stack in one column. A laptop is easier for comparing runs.",
+      },
+      {
+        q: "It says it could not reach the SimForge API. What now?",
+        a: "The part that does the calculations isn't running. If you run SimForge on your own computer, start it with make dev, which starts both parts.",
+      },
+    ],
+  },
+  {
+    heading: "Trusting the numbers",
+    items: [
+      {
+        q: "Are the answers right?",
+        a: "They're right for the model, within the error the page shows. Where there's an exact formula, the page compares its answer with it. Where there isn't, it uses other tests, such as whether energy was kept. Open Full results, checks and assumptions to see them.",
+      },
+      {
+        q: "Why doesn't it match my experiment?",
+        a: "Real life has things the model leaves out, such as wind, spin or friction. The list of assumptions is the first place to look.",
+      },
+      {
+        q: "Are the economies real countries?",
+        a: "No. The numbers are chosen to show how each model behaves. They don't describe or predict a real country.",
+      },
+      {
+        q: "Can I use the backtests to trade?",
+        a: "No. They show how a rule would have done on past or made-up prices. The overfitting page shows how easily a rule looks good by luck.",
+      },
+      {
+        q: "Can I use a graph from here in my coursework?",
+        a: "Check with your teacher first. If you do, say it comes from a simulation, name the page, and give the settings and assumptions. It doesn't replace your own measurements.",
+      },
+    ],
+  },
+  {
+    heading: "Your data and saved runs",
+    items: [
+      {
+        q: "What happens to a file I upload?",
+        a: "The server reads it to do the calculation and doesn't keep it. If you choose to save the run, it keeps the settings, a few totals and a code that identifies the file. It doesn't keep the rows or the column names.",
+      },
+      {
+        q: "Who can see my saved runs?",
+        a: "Anyone using the same copy of SimForge. There are no accounts, so there's one shared list. If it runs on your own computer, that's just you.",
+      },
+      {
+        q: "Can I get the data out?",
+        a: "Yes. Open Full results, checks and assumptions for CSV files of the results. Experiments has a JSON file for every saved run.",
+      },
+      {
+        q: "Can I delete a saved run?",
+        a: "Not from the app yet.",
+      },
+    ],
+  },
+];
+
+export default function FaqPage() {
+  return (
+    <div className="site-page">
+      <header className="page-header">
+        <h1>Questions</h1>
+        <p>
+          If you&apos;re new here, the <Link href="/guide">guide</Link> is a better place to start.
+        </p>
+      </header>
+      {GROUPS.map((g) => (
+        <section key={g.heading}>
+          <h2>{g.heading}</h2>
+          <div className="faq">
+            {g.items.map((i) => (
+              <details key={i.q}>
+                <summary>{i.q}</summary>
+                <p>{i.a}</p>
+              </details>
+            ))}
+          </div>
+        </section>
+      ))}
+    </div>
+  );
+}

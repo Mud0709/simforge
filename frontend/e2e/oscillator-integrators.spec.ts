@@ -50,7 +50,7 @@ test("a run is saved, listed and reopened with its inputs", async ({ page }) => 
   await page.getByRole("link", { name: "Experiments" }).click();
   await page.getByRole("button", { name: "Physics" }).click();
   const row = logRow(page, runId);
-  await expect(row).toContainText("physics.oscillator.integrators");
+  await expect(row).toContainText("Oscillator integrators");
   await row.getByRole("link", { name: "Open" }).click();
   await expect(page).toHaveURL(new RegExp(`/physics/oscillator/integrators\\?run=${runId}`));
   await expect(page.getByText(/Loaded the inputs of run/)).toBeVisible();

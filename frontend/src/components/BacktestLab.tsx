@@ -17,6 +17,7 @@ import { Graph, GraphTabs } from "./GraphTabs";
 import { PlotlyChart } from "./PlotlyChart";
 import { parseBounded } from "./SeriesLab";
 import { useReopenedRun } from "./useReopenedRun";
+import { NeedsData } from "./NeedsData";
 import { WhatHappened } from "./WhatHappened";
 
 type Kind = BacktestRequest["strategy"]["kind"];
@@ -329,18 +330,25 @@ export function BacktestLab() {
     return (
       <>
         {reopenedNotes}
-        <p className="note" data-testid="backtest-needs-profile">
-          Choose a file or a sample on the <Link href="/quant/datasets">dataset page</Link> first
-          (the <em>Prices with momentum</em>, <em>Mean-reverting prices</em> and{" "}
-          <em>Random-walk prices</em> samples suit this page); its cleaning recipe is applied here
-          too.
-        </p>
+        <div className="card">
+          <NeedsData
+            testId="backtest-needs-profile"
+            sample="momentum_prices"
+            title="Prices with momentum"
+            onUse={() => {
+              setColumn("price");
+              setTimeColumn("date");
+            }}
+          />
+        </div>
       </>
     );
   }
   return (
     <section aria-labelledby="backtest-heading">
-      <h2 id="backtest-heading">Backtest a rule</h2>
+      <h2 id="backtest-heading" className="sr-only">
+        Backtest a rule
+      </h2>
       {reopenedNotes}
       <Bench
         tryThis={TRY_THIS.backtest}
@@ -355,11 +363,19 @@ export function BacktestLab() {
             </p>
             <label>
               Price column (every value above 0)
-              <input value={column} onChange={(e) => setColumn(e.target.value)} />
+              <input
+                list="dataset-columns"
+                value={column}
+                onChange={(e) => setColumn(e.target.value)}
+              />
             </label>
             <label>
               Date column (optional: without it the file&apos;s row order is the time order)
-              <input value={timeColumn} onChange={(e) => setTimeColumn(e.target.value)} />
+              <input
+                list="dataset-columns"
+                value={timeColumn}
+                onChange={(e) => setTimeColumn(e.target.value)}
+              />
             </label>
             <label>
               Rule

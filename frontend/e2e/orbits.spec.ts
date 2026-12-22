@@ -202,7 +202,7 @@ test("a saved run reopens from the experiment log with its inputs, and runs noth
   await page.getByRole("link", { name: "Experiments" }).click();
   await page.getByRole("button", { name: "Physics" }).click();
   const row = logRow(page, runId);
-  await expect(row).toContainText("physics.orbits.two_body");
+  await expect(row).toContainText("Orbits");
   await row.getByRole("link", { name: "Open" }).click();
   await expect(page).toHaveURL(new RegExp(`/physics/orbits\\?run=${runId}`));
   await expect(page.getByText(/Loaded the inputs of run/)).toBeVisible();

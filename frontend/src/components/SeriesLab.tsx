@@ -17,6 +17,7 @@ import { Graph, GraphTabs } from "./GraphTabs";
 import { PlotlyChart } from "./PlotlyChart";
 import { ReopenedNote } from "./ReopenedNote";
 import { useReopenedRun } from "./useReopenedRun";
+import { NeedsData } from "./NeedsData";
 import { WhatHappened } from "./WhatHappened";
 
 type Transform = SeriesResponse["transform"];
@@ -403,12 +404,17 @@ function AnalyseSection() {
     return (
       <>
         <ReopenedNote reopened={reopened} testId="series-reopened" />
-        <p className="note" data-testid="series-needs-profile">
-          Choose a file or a sample on the <Link href="/quant/datasets">dataset page</Link> first
-          (the <em>Random-walk prices</em>, <em>AR(1) series</em> and{" "}
-          <em>Monthly series with a season</em> samples are made for this page); its cleaning recipe
-          is applied here too.
-        </p>
+        <div className="card">
+          <NeedsData
+            testId="series-needs-profile"
+            sample="random_walk_prices"
+            title="Random-walk prices"
+            onUse={() => {
+              setColumn("price");
+              setTimeColumn("date");
+            }}
+          />
+        </div>
       </>
     );
   }
@@ -428,11 +434,19 @@ function AnalyseSection() {
             </p>
             <label>
               Column (numeric)
-              <input value={column} onChange={(e) => setColumn(e.target.value)} />
+              <input
+                list="dataset-columns"
+                value={column}
+                onChange={(e) => setColumn(e.target.value)}
+              />
             </label>
             <label>
               Date column (optional: without it the file&apos;s row order is the time order)
-              <input value={timeColumn} onChange={(e) => setTimeColumn(e.target.value)} />
+              <input
+                list="dataset-columns"
+                value={timeColumn}
+                onChange={(e) => setTimeColumn(e.target.value)}
+              />
             </label>
             <label>
               Transform
@@ -511,8 +525,7 @@ function AnalyseSection() {
             </label>
             <label className="checkbox">
               <input type="checkbox" checked={save} onChange={(e) => setSave(e.target.checked)} />
-              Save to the experiment log (hashes, column positions and the settings; never names or
-              rows)
+              Save this run to Experiments. Your file&apos;s rows and column names aren&apos;t kept.
             </label>
             {problem && column !== "" && (
               <p className="api-error" role="alert">
@@ -603,7 +616,9 @@ function AnalyseSection() {
 export function SeriesLab() {
   return (
     <section aria-labelledby="series-heading">
-      <h2 id="series-heading">Analyse a series</h2>
+      <h2 id="series-heading" className="sr-only">
+        Analyse a series
+      </h2>
       <AnalyseSection />
       <p className="next-step">
         <Link href="/quant/forecast" data-testid="series-to-forecast">

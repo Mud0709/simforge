@@ -19,7 +19,7 @@ async function rowText(page: Page, label: RegExp): Promise<string> {
 
 test("the Physics page leads to the orbits module", async ({ page }) => {
   await page.goto("/foundations/physics");
-  await page.getByRole("link", { name: "Open Gravitational fields and circular orbits" }).click();
+  await page.getByRole("link", { name: "Gravitational fields and circular orbits" }).click();
   await expect(
     page.getByRole("heading", { level: 1, name: "Gravitational fields and circular orbits" }),
   ).toBeVisible();

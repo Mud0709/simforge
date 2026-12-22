@@ -26,46 +26,52 @@ export default function DatasetProfilePage() {
       }
     >
       <QuantLab />
-      <p className="next-step">
-        <Link href="/quant/clean" data-testid="to-clean">
-          Clean this dataset and see what each step changes
-        </Link>
-      </p>
-      <p className="next-step">
-        <Link href="/quant/explore" data-testid="to-explore">
-          Plot the columns against each other and over time
-        </Link>
-      </p>
-      <p className="next-step">
-        <Link href="/quant/correlation" data-testid="to-correlation">
-          See which columns move together
-        </Link>
-      </p>
-      <p className="next-step">
-        <Link href="/quant/regression" data-testid="to-regression">
-          Fit a line through the data
-        </Link>
-      </p>
-      <p className="next-step">
-        <Link href="/quant/series" data-testid="to-series">
-          Study values in time order: returns, trends and seasons
-        </Link>
-      </p>
-      <p className="next-step">
-        <Link href="/quant/forecast" data-testid="to-forecast">
-          Forecast the next values and compare with simple guesses
-        </Link>
-      </p>
-      <p className="next-step">
-        <Link href="/quant/backtest" data-testid="to-backtest">
-          Test a trading rule on past prices, with costs
-        </Link>
-      </p>
-      <p className="next-step">
-        <Link href="/quant/overfitting" data-testid="to-overfitting">
-          See how much of a trading rule&apos;s success is luck
-        </Link>
-      </p>
+      <nav className="card next-steps" aria-labelledby="next-steps">
+        <h2 id="next-steps">What to do with this data</h2>
+        <ul>
+          {" "}
+          <li>
+            <Link href="/quant/clean" data-testid="to-clean">
+              Clean this dataset and see what each step changes
+            </Link>
+          </li>
+          <li>
+            <Link href="/quant/explore" data-testid="to-explore">
+              Plot the columns against each other and over time
+            </Link>
+          </li>
+          <li>
+            <Link href="/quant/correlation" data-testid="to-correlation">
+              See which columns move together
+            </Link>
+          </li>
+          <li>
+            <Link href="/quant/regression" data-testid="to-regression">
+              Fit a line through the data
+            </Link>
+          </li>
+          <li>
+            <Link href="/quant/series" data-testid="to-series">
+              Study values in time order: returns, trends and seasons
+            </Link>
+          </li>
+          <li>
+            <Link href="/quant/forecast" data-testid="to-forecast">
+              Forecast the next values and compare with simple guesses
+            </Link>
+          </li>
+          <li>
+            <Link href="/quant/backtest" data-testid="to-backtest">
+              Test a trading rule on past prices, with costs
+            </Link>
+          </li>
+          <li>
+            <Link href="/quant/overfitting" data-testid="to-overfitting">
+              See how much of a trading rule&apos;s success is luck
+            </Link>
+          </li>
+        </ul>
+      </nav>{" "}
     </ModelPage>
   );
 }

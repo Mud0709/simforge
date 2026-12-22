@@ -33,7 +33,7 @@ test("run quadratic drag, find the run in the experiment log and reopen it", asy
   await expect(validation.getByTestId("check-energy_balance")).toContainText("Pass");
   await expect(validation.getByTestId("check-hodograph_invariant")).toContainText("Pass");
   await expect(
-    validation.getByText("Saved to experiment log").locator("xpath=following-sibling::dd[1]"),
+    validation.getByText("Saved to Experiments").locator("xpath=following-sibling::dd[1]"),
   ).toHaveText("Yes");
   // Plotly drew the four charts, in Visualisation.
   const vis = region("Visualisation");
@@ -42,7 +42,7 @@ test("run quadratic drag, find the run in the experiment log and reopen it", asy
   await page.getByRole("link", { name: "Experiments" }).click();
   await page.getByRole("button", { name: "Physics" }).click();
   const row = logRow(page, runId);
-  await expect(row).toContainText("physics.projectile.quadratic_drag");
+  await expect(row).toContainText("Quadratic drag");
   await expect(row).toContainText(`v_t ${Number(vT.toPrecision(6))} m/s`);
   await row.getByRole("link", { name: "Open" }).click();
   await expect(page).toHaveURL(new RegExp(`/physics/projectile/quadratic-drag\\?run=${runId}`));
@@ -90,7 +90,7 @@ test("sweep the launch angle with quadratic drag, pin it, find it in the log and
   await expect(checks.getByTestId("check-energy_balance")).toContainText("Pass");
   await expect(checks.getByText(/largest value \/ threshold is at/).first()).toBeVisible();
   await expect(
-    checks.getByText("Saved to experiment log").locator("xpath=following-sibling::dd[1]"),
+    checks.getByText("Saved to Experiments").locator("xpath=following-sibling::dd[1]"),
   ).toHaveText("Yes");
   const sweepId = (await checks.locator("dl.meta code").first().textContent())!;
 
@@ -100,7 +100,7 @@ test("sweep the launch angle with quadratic drag, pin it, find it in the log and
   await page.getByRole("link", { name: "Experiments" }).click();
   await page.getByRole("button", { name: "Physics" }).click();
   const row = logRow(page, sweepId);
-  await expect(row).toContainText("physics.projectile.quadratic_angle_sweep");
+  await expect(row).toContainText("Best angle in real air");
   await expect(row).toContainText("best angle");
   await row.getByRole("link", { name: "Open" }).click();
   await expect(page).toHaveURL(

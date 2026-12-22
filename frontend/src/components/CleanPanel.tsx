@@ -9,6 +9,7 @@ import { TRY_THIS } from "@/lib/workspace/tryThis";
 import { Bench, BenchDetails } from "./Bench";
 import { QuantSummary, QuantValidation } from "./QuantResults";
 import { RecipeEditor } from "./RecipeEditor";
+import { NeedsData } from "./NeedsData";
 import { WhatHappened } from "./WhatHappened";
 
 /** The cleaned response in the shape the profile's summary view reads. */
@@ -65,10 +66,11 @@ export function CleanPanel() {
         controls={
           <>
             {!dataset ? (
-              <p className="note" data-testid="clean-needs-profile">
-                Choose a file or a sample on the <Link href="/quant/datasets">dataset page</Link>{" "}
-                first.
-              </p>
+              <NeedsData
+                testId="clean-needs-profile"
+                sample="messy_survey"
+                title="Survey (deliberately messy)"
+              />
             ) : (
               <>
                 <p>
@@ -81,8 +83,8 @@ export function CleanPanel() {
                     checked={save}
                     onChange={(e) => setSave(e.target.checked)}
                   />
-                  Save to the experiment log (only the file&apos;s and the recipe&apos;s SHA-256,
-                  never the recipe or any rows)
+                  Save this run to Experiments. Your file&apos;s rows and column names aren&apos;t
+                  kept.
                 </label>
                 <button type="button" onClick={() => void apply()} disabled={status === "running"}>
                   {status === "running" ? "Applying…" : "Apply recipe"}

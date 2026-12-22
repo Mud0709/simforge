@@ -18,6 +18,7 @@ import { Graph, GraphTabs } from "./GraphTabs";
 import { PlotlyChart } from "./PlotlyChart";
 import { ReopenedNote } from "./ReopenedNote";
 import { useReopenedRun } from "./useReopenedRun";
+import { NeedsData } from "./NeedsData";
 import { WhatHappened } from "./WhatHappened";
 
 const MAX_COLUMNS = 8;
@@ -315,7 +316,9 @@ export function ExploreLab() {
 
   return (
     <section aria-labelledby="explore-heading">
-      <h2 id="explore-heading">Explore</h2>
+      <h2 id="explore-heading" className="sr-only">
+        Explore
+      </h2>
       <ReopenedNote reopened={reopened} testId="explore-reopened" />
       <Bench
         answer={result && !stale && <WhatHappened current={result} />}
@@ -324,10 +327,12 @@ export function ExploreLab() {
         controls={
           <>
             {!dataset ? (
-              <p className="note" data-testid="explore-needs-profile">
-                Choose a file or a sample on the <Link href="/quant/datasets">dataset page</Link>{" "}
-                first; its cleaning recipe is applied here too.
-              </p>
+              <NeedsData
+                testId="explore-needs-profile"
+                sample="lab_measurements"
+                title="Lab measurements"
+                onUse={() => setTimeColumn("date")}
+              />
             ) : (
               <>
                 <p>
@@ -387,8 +392,8 @@ export function ExploreLab() {
                     checked={save}
                     onChange={(e) => setSave(e.target.checked)}
                   />
-                  Save to the experiment log (the file&apos;s and the recipe&apos;s SHA-256 and the
-                  columns&apos; positions, never names or rows)
+                  Save this run to Experiments. Your file&apos;s rows and column names aren&apos;t
+                  kept.
                 </label>
                 <button
                   type="button"

@@ -88,7 +88,7 @@ test("pin a reference run, compare a new run with it, and export both ways", asy
 
   // The saved run's record, as a versioned JSON export from the log.
   await page.goto("/experiments");
-  await page.getByRole("button", { name: "Economy" }).click();
+  await page.getByRole("button", { name: "Economics" }).click();
   const row = logRow(page, runId);
   const jsonDownload = page.waitForEvent("download");
   await row.getByRole("link", { name: "Export JSON" }).click();

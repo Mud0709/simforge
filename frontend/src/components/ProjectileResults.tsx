@@ -50,7 +50,7 @@ function ProjectileChartsView({
       {
         x: series.x_analytical,
         y: series.y_analytical,
-        name: "Analytical",
+        name: "Exact formula",
         mode: "lines",
         line: { color: ANALYTICAL, width: 2 },
       },
@@ -58,7 +58,7 @@ function ProjectileChartsView({
         // Show every ~20th sample as a marker so both curves stay visible where they overlap.
         x: series.x_numerical.filter((_, i) => i % 20 === 0),
         y: series.y_numerical.filter((_, i) => i % 20 === 0),
-        name: `Numerical (${numerical.method})`,
+        name: `Worked out in steps (${numerical.method})`,
         mode: "markers",
         marker: { color: NUMERICAL, size: 7, symbol: "circle-open", line: { width: 2 } },
       },

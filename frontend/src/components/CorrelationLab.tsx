@@ -25,6 +25,7 @@ import { CsvDownloads } from "./CsvDownloads";
 import { PlotlyChart } from "./PlotlyChart";
 import { ReopenedNote } from "./ReopenedNote";
 import { useReopenedRun } from "./useReopenedRun";
+import { NeedsData } from "./NeedsData";
 import { WhatHappened } from "./WhatHappened";
 
 type Confidence = 0.9 | 0.95 | 0.99;
@@ -207,10 +208,13 @@ function MatrixSection() {
     return (
       <>
         <ReopenedNote reopened={reopened} testId="correlation-reopened" />
-        <p className="note" data-testid="correlation-needs-profile">
-          Choose a file or a sample on the <Link href="/quant/datasets">dataset page</Link> first;
-          its cleaning recipe is applied here too.
-        </p>
+        <div className="card">
+          <NeedsData
+            testId="correlation-needs-profile"
+            sample="lab_measurements"
+            title="Lab measurements"
+          />
+        </div>
       </>
     );
   }
@@ -266,8 +270,7 @@ function MatrixSection() {
             </label>
             <label className="checkbox">
               <input type="checkbox" checked={save} onChange={(e) => setSave(e.target.checked)} />
-              Save to the experiment log (hashes, column positions and the level; never names or
-              rows)
+              Save this run to Experiments. Your file&apos;s rows and column names aren&apos;t kept.
             </label>
             <button type="button" onClick={() => void run()} disabled={busy || badCount}>
               {busy ? "Computing…" : "Compute correlations"}
@@ -614,7 +617,9 @@ export function CorrelationLab() {
   return (
     <>
       <section aria-labelledby="corr-heading">
-        <h2 id="corr-heading">Every pair of columns</h2>
+        <h2 id="corr-heading" className="sr-only">
+          Every pair of columns
+        </h2>
         <MatrixSection />
       </section>
     </>

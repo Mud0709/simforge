@@ -77,14 +77,14 @@ test("sweep the drive frequency, compare with the formulas, find the run in the 
   await expect(page.getByTestId("check-lock_in_amplitude")).toContainText("Pass");
   await expect(page.getByTestId("check-extraction_amplitude")).toContainText("Pass");
   await expect(
-    panel(page).getByText("Saved to experiment log").locator("xpath=following-sibling::dd[1]"),
+    panel(page).getByText("Saved to Experiments").locator("xpath=following-sibling::dd[1]"),
   ).toHaveText("Yes");
   const sweepId = (await panel(page).locator("dl.meta code").first().textContent())!;
 
   await page.getByRole("link", { name: "Experiments" }).click();
   await page.getByRole("button", { name: "Physics" }).click();
   const row = logRow(page, sweepId);
-  await expect(row).toContainText("physics.oscillator.resonance_sweep");
+  await expect(row).toContainText("Resonance curve");
   await expect(row).toContainText(/peak .+ rad\/s/);
   await row.getByRole("link", { name: "Open" }).click();
   await expect(page).toHaveURL(new RegExp(`/physics/oscillator/resonance\\?run=${sweepId}`));

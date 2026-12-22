@@ -55,7 +55,17 @@ export function QuantDataProvider({ children }: { children: ReactNode }) {
     () => ({ dataset, setDataset, recipe, setRecipe, reopened, setReopened }),
     [dataset, recipe, reopened],
   );
-  return <QuantDataContext.Provider value={value}>{children}</QuantDataContext.Provider>;
+  return (
+    <QuantDataContext.Provider value={value}>
+      {children}
+      {/* Suggested as you type in any box that takes a column's name. */}
+      <datalist id="dataset-columns">
+        {[...new Set(dataset?.columns)].map((c) => (
+          <option key={c} value={c} />
+        ))}
+      </datalist>
+    </QuantDataContext.Provider>
+  );
 }
 
 export function useQuantData(): QuantData {

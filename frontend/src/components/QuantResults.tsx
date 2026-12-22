@@ -455,7 +455,7 @@ export function QuantValidation({ result }: Props) {
         <dt>Run</dt>
         <dd>
           {m.created_at.slice(0, 19).replace("T", " ")} UTC, {formatSig(m.elapsed_ms, 3)} ms,
-          {m.experiment_saved ? " saved to the experiment log" : " not saved"}
+          {m.experiment_saved ? " saved to Experiments" : " not saved"}
         </dd>
       </dl>
       <p className="note">

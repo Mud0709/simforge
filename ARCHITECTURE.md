@@ -115,7 +115,7 @@ simforge/
 │   │                                persistence
 │   └── scripts/export_openapi.py    Writes the API contract for the frontend
 ├── frontend/                        Next.js 16 App Router, React 19, TypeScript (strict)
-│   ├── src/app/                     One folder per page (52 routes). The menu in lib/nav/menus.ts
+│   ├── src/app/                     One folder per page (55 routes). The menu in lib/nav/menus.ts
 │   │                                lists them; every study a model offers has its own route,
 │   │                                e.g. /physics/projectile/best-angle, /economy/nk3/monte-carlo
 │   ├── src/components/              Workspace (shared layout, used by every model page), Bench
@@ -288,13 +288,31 @@ per region (e.g. `ProjectileCharts`, `ProjectileValidation`, `IntegratorOrders`)
 
 **The page explains itself where the reader is looking**, with no separate instructions. The
 subtitle is the question the page answers, the graph's lines are named for what they stand for,
-one thing to try sits beside the settings, and the limits are a line in "About this model". Right
-under the run button, `WhatHappened` says what the last change did (`changeSentence`) and why
+one thing to try sits beside the settings, and the model's description and limits are in the fold, as
+"How the model works" (`ModelPage`). Right under the run button (at the top of the result on
+`Bench` pages), `WhatHappened` says what the last change did (`changeSentence`) and why
 (`lib/workspace/explain.ts`). A reason is given only when exactly one setting changed and the
 numbers of the two runs bear it out; otherwise the page gives none. `whyProjectile.ts` covers all
 six projectile settings; the Solow and Monte Carlo rules are in `explain.ts`. Their tests check every
 claim against separately computed runs over a grid of settings, and `e2e/explain.spec.ts` checks
-them against real ones. The other pages have the change sentence only, so far.
+them against real ones.
+
+**Every page answers its question.** `lib/workspace/answers/` has one function per model that
+reads the result and answers the page's question in the question's own words, never with a bare yes
+or no. It returns null when the numbers support none of its sentences. Thresholds in the wording are
+choices, stated in the code: "kept the energy" means within 20% of the start, and "kept in orbit"
+means within 5% of the exact path.
+
+**Pages about SimForge itself.** `/` (a small launcher computed in the browser from the exact no-air
+formula, then the questions), `/guide`, `/faq` and `/about` are static and linked from the footer
+(`SITE_LINKS`), so the menu bar holds simulators only. `lib/nav/menus.ts` and
+`lib/nav/foundations.ts` are the one list of pages and questions; the menus, home page, guide and
+experiment log read it, and `lib/nav/pages.test.ts` checks it against each page's source. The
+guide's picture (`public/guide/`) is a screenshot of the projectile page and has to be retaken when
+that page's layout changes.
+
+**A data page is never empty.** With no dataset chosen, a Quant page offers one suited sample
+(`NeedsData`): one unsaved profile request, then the column names are filled in.
 
 **Studies have their own pages.** Best angle, resonance, the four NK3 studies, cleaning,
 out-of-sample and the interval simulations used to sit below another model's page. Each now has

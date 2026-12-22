@@ -1,4 +1,6 @@
 import type { ModelId } from "@/lib/api/models";
+import { ECONOMICS, MATHS, PHYSICS } from "@/lib/nav/foundations";
+import { MENUS, pagesOf } from "@/lib/nav/menus";
 
 /** The page that shows each model, so a saved run can be reopened where it was made. */
 export const PAGES: Record<ModelId, string> = {
@@ -56,4 +58,16 @@ export const PAGES: Record<ModelId, string> = {
 export function reopenLink(modelId: string, runId: string): string | null {
   const page = (PAGES as Record<string, string>)[modelId];
   return page ? `${page}?run=${encodeURIComponent(runId)}` : null;
+}
+
+const NAMES = new Map([
+  ...MENUS.flatMap(pagesOf).map((l) => [l.href, l.label] as const),
+  ...[...PHYSICS, ...ECONOMICS, ...MATHS].map((m) => [m.href, m.name] as const),
+]);
+
+/** The name a run goes by in the log: its page's, or the model id when it has no page. */
+export function runName(modelId: string): string {
+  if (modelId === "quant.data.clean") return NAMES.get("/quant/clean")!; // reopens at the dataset
+  const page = (PAGES as Record<string, string>)[modelId];
+  return (page && NAMES.get(page)) ?? modelId;
 }

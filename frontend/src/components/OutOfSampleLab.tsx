@@ -20,6 +20,7 @@ import { CoverageChart } from "./CoverageChart";
 import { CsvDownloads } from "./CsvDownloads";
 import { parseBounded } from "./SeriesLab";
 import { useReopenedRun } from "./useReopenedRun";
+import { NeedsData } from "./NeedsData";
 import { WhatHappened } from "./WhatHappened";
 
 type Grid = WalkForwardRequest["grid"];
@@ -426,11 +427,6 @@ export function OutOfSampleLab() {
           {reopened.error}
         </p>
       )}
-      <p>
-        Several settings are tried on the <em>train</em> periods. The one with the best Sharpe ratio
-        is then judged on the <em>test</em> periods that follow, which played no part in the choice.
-        The test periods join into one out-of-sample path.
-      </p>
       <Bench
         tryThis={TRY_THIS.outOfSample}
         answer={result && !stale && <WhatHappened current={result} />}
@@ -438,9 +434,15 @@ export function OutOfSampleLab() {
         controls={
           <>
             {!dataset ? (
-              <p className="note" data-testid="oos-needs-profile">
-                Choose a file or a sample on the dataset page first.
-              </p>
+              <NeedsData
+                testId="oos-needs-profile"
+                sample="momentum_prices"
+                title="Prices with momentum"
+                onUse={() => {
+                  setColumn("price");
+                  setTimeColumn("date");
+                }}
+              />
             ) : (
               <>
                 <p>
@@ -448,11 +450,19 @@ export function OutOfSampleLab() {
                 </p>
                 <label>
                   Price column (every value above 0)
-                  <input value={column} onChange={(e) => setColumn(e.target.value)} />
+                  <input
+                    list="dataset-columns"
+                    value={column}
+                    onChange={(e) => setColumn(e.target.value)}
+                  />
                 </label>
                 <label>
                   Date column (optional)
-                  <input value={timeColumn} onChange={(e) => setTimeColumn(e.target.value)} />
+                  <input
+                    list="dataset-columns"
+                    value={timeColumn}
+                    onChange={(e) => setTimeColumn(e.target.value)}
+                  />
                 </label>
                 <label>
                   Rule
@@ -591,8 +601,8 @@ export function OutOfSampleLab() {
                     checked={save}
                     onChange={(e) => setSave(e.target.checked)}
                   />
-                  Save to the experiment log (hashes, column positions and the settings; never names
-                  or rows)
+                  Save this run to Experiments. Your file&apos;s rows and column names aren&apos;t
+                  kept.
                 </label>
                 {problem && column !== "" && (
                   <p className="api-error" role="alert">
@@ -763,11 +773,6 @@ export function SharpeCoverageLab() {
           {reopened.error}
         </p>
       )}
-      <p>
-        Many return series are simulated with a Sharpe ratio you choose, so the true value is known.
-        A 95% interval should contain it about 95 times in 100, if the returns behave the way the
-        method assumes.
-      </p>
       <Bench
         tryThis={TRY_THIS.sharpeCoverage}
         answer={result && !stale && <WhatHappened current={result} />}

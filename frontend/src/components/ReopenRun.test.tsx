@@ -143,7 +143,7 @@ describe("reopening a run", () => {
     mockApi(record("physics.projectile", { parameters: { drag_coefficient: 0.5 } }));
     openPage("/physics/projectile/quadratic-drag?run=0123456789abcdef");
     render(<QuadraticDragLab />);
-    expect(await screen.findByRole("alert")).toHaveTextContent(/physics\.projectile run/);
+    expect(await screen.findByRole("alert")).toHaveTextContent(/the Projectile page/);
     expect(screen.getByLabelText(/^Drag constant c/)).toHaveValue("0.01");
   });
 
@@ -177,17 +177,13 @@ describe("reopening a run", () => {
     mockApi(record("physics.projectile.angle_sweep", { parameters: {}, n_angles: 91 }));
     openPage("/physics/projectile/quadratic-drag?run=0123456789abcdef");
     const { unmount } = render(<QuadraticDragLab />);
-    expect(await screen.findByRole("alert")).toHaveTextContent(
-      /physics\.projectile\.angle_sweep run/,
-    );
+    expect(await screen.findByRole("alert")).toHaveTextContent(/the Best launch angle page/);
     unmount();
 
     mockApi(record("physics.projectile.quadratic_angle_sweep", { parameters: {}, n_angles: 91 }));
     openPage("/physics/projectile?run=0123456789abcdef");
     render(<ProjectileLab />);
-    expect(await screen.findByRole("alert")).toHaveTextContent(
-      /physics\.projectile\.quadratic_angle_sweep run/,
-    );
+    expect(await screen.findByRole("alert")).toHaveTextContent(/the Best angle in real air page/);
   });
 
   it("asks for the file again when the run profiled an upload", async () => {
@@ -213,7 +209,7 @@ describe("reopening a run", () => {
     mockApi(record("economy.solow", SOLOW_INPUTS));
     openPage("/physics/projectile?run=0123456789abcdef");
     render(<ProjectileLab />);
-    expect(await screen.findByRole("alert")).toHaveTextContent(/economy\.solow/);
+    expect(await screen.findByRole("alert")).toHaveTextContent(/Solow growth/);
     expect(screen.getByLabelText(/^Initial speed/)).toHaveValue("20");
   });
 
@@ -229,7 +225,7 @@ describe("reopening a run", () => {
       ),
     );
     render(<ExperimentLog />);
-    const row = await screen.findByRole("row", { name: /economy\.solow/ });
+    const row = await screen.findByRole("row", { name: /Solow growth/ });
     expect(within(row).getByRole("link", { name: "Open" })).toHaveAttribute(
       "href",
       "/economy/solow?run=0123456789abcdef",

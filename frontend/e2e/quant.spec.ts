@@ -17,7 +17,7 @@ const CSV = [
 
 test("upload a CSV, read its profile, override a type and find it in the log", async ({ page }) => {
   await page.goto("/");
-  await page.getByRole("link", { name: "Open Quant Research Lab" }).click();
+  await page.getByRole("link", { name: "What is really in this file?" }).click();
   await expect(page.getByRole("heading", { name: "Dataset profile" })).toBeVisible();
   for (const name of ["Parameters", "Visualisation", "Results", "Assumptions", "Validation"]) {
     await expect(page.getByRole("region", { name })).toBeVisible();
@@ -29,7 +29,7 @@ test("upload a CSV, read its profile, override a type and find it in the log", a
     mimeType: "text/csv",
     buffer: Buffer.from(CSV),
   });
-  await page.getByLabel(/Save to the experiment log/).check();
+  await page.getByLabel(/Save this run to Experiments/).check();
   await page.getByRole("button", { name: "Profile dataset" }).click();
 
   const results = page.getByRole("region", { name: "Results" });

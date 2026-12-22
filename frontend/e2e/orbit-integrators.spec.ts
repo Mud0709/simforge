@@ -54,8 +54,8 @@ const run = (body: Body, method: string, n: number): Run => {
   return r;
 };
 
-test("the integrators page is reached from the orbits page and the home page", async ({ page }) => {
-  await page.goto("/");
+test("the integrators page is reached from the orbits page and the guide", async ({ page }) => {
+  await page.goto("/guide");
   await expect(page.locator('main a[href="/physics/orbits/integrators"]').first()).toBeVisible();
 
   await page.goto("/physics/orbits");
@@ -242,7 +242,7 @@ test("a saved run reopens from the experiment log with its inputs, and runs noth
   await page.getByRole("link", { name: "Experiments" }).click();
   await page.getByRole("button", { name: "Physics" }).click();
   const row = logRow(page, runId);
-  await expect(row).toContainText("physics.orbits.integrators");
+  await expect(row).toContainText("Orbit integrators");
   await row.getByRole("link", { name: "Open" }).click();
   await expect(page).toHaveURL(new RegExp(`/physics/orbits/integrators\\?run=${runId}`));
   await expect(page.getByText(/Loaded the inputs of run/)).toBeVisible();

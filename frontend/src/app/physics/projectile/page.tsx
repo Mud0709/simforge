@@ -10,7 +10,7 @@ export default function ProjectilePage() {
   return (
     <ModelPage
       title="Projectile motion with linear drag"
-      lead="What makes a throw go further? Launch one, change one thing, and launch again."
+      lead="What makes a throw go further?"
       links={
         <>
           <Link href="/physics/projectile/best-angle">Find the best launch angle</Link>

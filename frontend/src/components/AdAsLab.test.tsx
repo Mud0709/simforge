@@ -635,7 +635,7 @@ describe("AdAsLab: save, reopen and reference run (slice check 4)", () => {
     mockApi(record("economy.multiplier", { parameters: {}, shocks: [], horizon: 40 }));
     window.history.pushState({}, "", "/economy/ad-as?run=0123456789abcdef");
     render(<AdAsLab />);
-    expect(await screen.findByRole("alert")).toHaveTextContent(/economy\.multiplier/);
+    expect(await screen.findByRole("alert")).toHaveTextContent(/the Multiplier page/);
     expect(screen.getByLabelText(/^AD slope/)).toHaveValue("1");
   });
 

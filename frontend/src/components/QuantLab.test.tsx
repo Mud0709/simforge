@@ -101,7 +101,7 @@ describe("QuantLab", () => {
     await userEvent.click(screen.getByLabelText("Upload a CSV file"));
     const file = new File(["a,b\n1,2\n"], "secret-names.csv", { type: "text/csv" });
     await userEvent.upload(screen.getByLabelText(/^CSV file/), file);
-    await userEvent.click(screen.getByLabelText(/Save to the experiment log/));
+    await userEvent.click(screen.getByLabelText(/Save this run to Experiments/));
     await userEvent.click(screen.getByRole("button", { name: "Profile dataset" }));
     await screen.findByTestId("profile-rows");
 

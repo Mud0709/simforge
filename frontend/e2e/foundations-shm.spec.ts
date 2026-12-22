@@ -17,7 +17,7 @@ async function rowText(page: Page, label: RegExp): Promise<string> {
 
 test("the Physics page leads to the SHM module", async ({ page }) => {
   await page.goto("/foundations/physics");
-  await page.getByRole("link", { name: "Open Simple harmonic motion" }).click();
+  await page.getByRole("link", { name: "Simple harmonic motion" }).click();
   await expect(
     page.getByRole("heading", { level: 1, name: "Simple harmonic motion" }),
   ).toBeVisible();

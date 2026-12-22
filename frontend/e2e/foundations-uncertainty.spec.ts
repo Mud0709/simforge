@@ -68,9 +68,9 @@ test("a bad line in the data is named before anything is sent", async ({ page })
 
 test("the Physics page links to both labs", async ({ page }) => {
   await page.goto("/foundations/physics");
-  await page.getByRole("link", { name: "Open Propagating uncertainties" }).click();
+  await page.getByRole("link", { name: "Propagating uncertainties" }).click();
   await expect(page).toHaveURL(/\/foundations\/physics\/uncertainty$/);
   await page.goto("/foundations/physics");
-  await page.getByRole("link", { name: "Open Graphs with error bars" }).click();
+  await page.getByRole("link", { name: "Graphs with error bars" }).click();
   await expect(page).toHaveURL(/\/foundations\/physics\/graphing$/);
 });

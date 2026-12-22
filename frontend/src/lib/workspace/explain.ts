@@ -18,6 +18,7 @@ import { physicsSystems } from "./answers/physicsSystems";
 import { quantData } from "./answers/quantData";
 import { quantMarkets } from "./answers/quantMarkets";
 import type { Answers } from "./answers/types";
+import { num } from "./answers/words";
 import { changedInputs } from "./readings";
 import { type Setting, type Throw, whyProjectile } from "./whyProjectile";
 
@@ -43,6 +44,7 @@ export function explain(previous: ModelResponse | null, current: ModelResponse):
       ? whyMonteCarlo(previous, current, only)
       : null;
   }
+  if (!previous && isModelResponse(current, "physics.projectile")) return firstThrow(current);
   if (!only || !previous) return null;
   if (
     isModelResponse(current, "physics.projectile") &&
@@ -62,6 +64,14 @@ const PROJECTILE: Record<string, Setting> = {
   "parameters.drag_coefficient": "drag",
   "parameters.gravity": "gravity",
 };
+
+/** A first throw has nothing to be compared with, so it gets its distance and what adds to it. */
+function firstThrow(r: ProjectileResponse): string | null {
+  const { range, drag } = asThrow(r);
+  if (!(range > 0.005)) return null; // straight up: nothing makes it go further but the angle
+  const help = drag > 0 ? "A faster launch, thinner air or weaker" : "A faster launch or weaker";
+  return `This throw went ${num(range)} m. ${help} gravity would make it go further.`;
+}
 
 const asThrow = ({ parameters: p, analytical: a }: ProjectileResponse): Throw => ({
   speed: p.initial_speed!,

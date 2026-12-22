@@ -34,7 +34,7 @@ async function logAndReopen(page: Page, runId: string, inputs: Record<string, st
   await page.getByRole("link", { name: "Experiments" }).click();
   await page.getByRole("button", { name: "Physics" }).click();
   const row = logRow(page, runId);
-  await expect(row).toContainText("physics.oscillator");
+  await expect(row).toContainText("Oscillators");
   await row.getByRole("link", { name: "Open" }).click();
   await expect(page).toHaveURL(new RegExp(`/physics/oscillator\\?run=${runId}`));
   await expect(page.getByText(/Loaded the inputs of run/)).toBeVisible();
@@ -50,7 +50,7 @@ test("the page is reached from the nav link and from the home-page card", async 
   await expect(page.getByRole("heading", { level: 1, name: /Harmonic oscillator/ })).toBeVisible();
 
   await page.goto("/");
-  await page.getByRole("link", { name: "Open Oscillators" }).click();
+  await page.getByRole("link", { name: "What makes a swing die out?" }).click();
   await expect(page).toHaveURL(/\/physics\/oscillator$/);
   for (const name of ["Simple", "Damped", "Driven"]) {
     await expect(page.getByRole("button", { name })).toBeVisible();
@@ -117,7 +117,7 @@ test("Damped preset: gamma, zeta, Q and the damped period from their formulas", 
   const validation = region(page, "Validation");
   await expect(validation.getByTestId("check-energy_balance")).toContainText("Pass");
   await expect(
-    validation.getByText("Saved to experiment log").locator("xpath=following-sibling::dd[1]"),
+    validation.getByText("Saved to Experiments").locator("xpath=following-sibling::dd[1]"),
   ).toHaveText("Yes");
   await showGraph(region(page, "Visualisation"), "Displacement against time");
   await showGraph(region(page, "Visualisation"), "Energy against time");

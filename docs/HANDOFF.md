@@ -1,4 +1,4 @@
-Last updated: 2026-12-22, new page layout built on `feature/simple-simulator-layout`
+Last updated: 2026-12-22, new page layout and site pages built on `feature/simple-simulator-layout`
 Working branch: autopilot/working
 <!-- Overwrite after each meaningful task (skill simforge-status). Keep these headings: the
 start hook prints "Next action" and "Open decisions"; the fresh-session autopilot reads
@@ -9,14 +9,14 @@ other branch is warned by the start brief and shown this file from origin/<worki
 # SimForge handoff
 
 ## Next action
-PR #73 (16 bug fixes) is merged; PR #74 (`fix/untidy-data-files`) is next. The page layout
-(`feature/simple-simulator-layout`, PR #75) stays a draft until all its UI work is done:
-projectile, Solow and Monte Carlo now explain what changed and why under the run button (this
-replaced the "How to use this" section); the other pages follow once those three are approved.
-PR #71 (an earlier design) is closed. GitHub CI is
-the full check (decision 2026-12-10). Known red: none.
+PR #74 (`fix/untidy-data-files`) is next. The new interface (`feature/simple-simulator-layout`,
+PR #75) is built on every page and stays a draft until the author commits to it. After PR #74
+merges: merge `main` into it, rerun the checks, then mark it ready. PR #71 (an earlier design) is
+closed. GitHub CI is the full check (decision 2026-12-10). Known red: none.
 
 ## Open decisions
+- **About page:** the "Who made it" part is empty. The author's words go in `AUTHOR` in
+  `frontend/src/app/about/page.tsx` (public).
 - **Next.js upgrade:** 16.4.1 has published moderate security advisories (`npm audit`); 16.5.3
   is the fixed version. Its notice also stops the first `next dev`/`next build` (a retry
   passes). Recommended: upgrade in its own PR.
@@ -32,16 +32,14 @@ the full check (decision 2026-12-10). Known red: none.
   `flatten` has no recursion cap; the ruleset without required checks is unchanged.
 - **Cloud Playwright:** use `http://localhost:3000` as the base URL (127.0.0.1 never hydrates).
 
-## Last task: one simulator layout on every page (2026-12-22)
-- **Layout:** settings left; moving scene, one graph at a time and key numbers right; full
-  results, checks and assumptions folded below (ARCHITECTURE decision 11).
-- **14 new pages** for studies that sat below another page: both best angles, resonance, discs in a box, the four
-  NK3 studies, cleaning, out-of-sample, and the correlation, regression, forecast and Sharpe
-  interval simulations. No model, equation or API change.
-- **What changed and why:** a reason for each projectile setting, the Solow story and the Monte
-  Carlo band, tested against separately computed runs (Vitest 1,167 and Playwright 229 passed).
-- **Scene and graphs:** the cannon keeps its angle, height and range labels; graphs mark start,
-  highest point and finish with solid dots.
+## Last task: the new interface on every page (2026-12-22)
+- **Layout:** settings left; moving scene, one graph at a time and key numbers right; the rest folded
+  below (ARCHITECTURE decision 11). 14 new pages for studies that sat below another page.
+- **Question and answer:** every page asks one question and answers it after a run; the projectile
+  also gives a reason for each setting. Tested against separately computed runs.
+- **Site pages:** home (small launcher and the questions), Experiments, guide, FAQ, About, footer.
+- **Quant pages** with no data offer a suited sample. No model, equation or API change.
+- **Checks:** Vitest 1,365 and Playwright 235 passed; types, lint, format and build clean.
 - **Warnings stay visible:** a failed check, an early stop or a note about an untidy file is said
   beside the key numbers.
 - **Not done, noted:** Halley's path has visible corners near the Sun (samples are equally spaced

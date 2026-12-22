@@ -11,8 +11,8 @@ export default function ErrorPage({ retry }: { error: Error; retry: () => void }
     <div className="card" role="alert">
       <h2>Something went wrong on this page</h2>
       <p className="note">
-        SimForge could not show this page. Try again, or go back and change the inputs. A run saved
-        to the experiment log before the error stays there.
+        SimForge couldn&apos;t show this page. Try again, or go back and change the inputs. Runs you
+        already saved are still in Experiments.
       </p>
       <button type="button" onClick={retry}>
         Try again

@@ -5,6 +5,8 @@ export interface ModuleCard {
   /** The part of the IB guide it follows. */
   syllabus: string;
   href: string;
+  /** The question the page asks under its title. */
+  question: string;
   description: string;
 }
 
@@ -14,12 +16,12 @@ export function ModuleCards({ modules }: { modules: readonly ModuleCard[] }) {
     <ul className="modules">
       {modules.map((m) => (
         <li key={m.name} className="card module">
-          <h2>{m.name}</h2>
-          <span className="badge">IB {m.syllabus}</span>
+          <h2>
+            <Link href={m.href}>{m.name}</Link>
+          </h2>
+          <p className="module-question">{m.question}</p>
           <p>{m.description}</p>
-          <Link className="button" href={m.href}>
-            Open {m.name}
-          </Link>
+          <span className="badge">IB {m.syllabus}</span>
         </li>
       ))}
     </ul>

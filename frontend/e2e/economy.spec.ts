@@ -5,7 +5,7 @@ import { drawsGraphs, logRow, shownRunId } from "./helpers";
 // Full stack for the Economy Lab: browser -> Next.js -> FastAPI -> NumPy -> SQLite.
 test("run the Solow model and find it in the experiment log", async ({ page }) => {
   await page.goto("/");
-  await page.getByRole("link", { name: "Open Economy Lab" }).click();
+  await page.getByRole("link", { name: "Can a country get rich just by saving more?" }).click();
   await expect(page.getByRole("heading", { name: "Solow growth model" })).toBeVisible();
   // Defaults: alpha = 0.3, s0 = 0.2, delta = 0.05, n = 0.01, g = 0.02. Move to s1 = alpha.
   await page.getByLabel(/^New savings rate/).fill("0.3");

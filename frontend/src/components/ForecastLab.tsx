@@ -24,6 +24,7 @@ import { Graph, GraphTabs } from "./GraphTabs";
 import { PlotlyChart } from "./PlotlyChart";
 import { ReopenedNote } from "./ReopenedNote";
 import { useReopenedRun } from "./useReopenedRun";
+import { NeedsData } from "./NeedsData";
 import { WhatHappened } from "./WhatHappened";
 import { parseBounded } from "./SeriesLab";
 
@@ -429,12 +430,18 @@ function ForecastSection() {
     return (
       <>
         <ReopenedNote reopened={reopened} testId="forecast-reopened" />
-        <p className="note" data-testid="forecast-needs-profile">
-          Choose a file or a sample on the <Link href="/quant/datasets">dataset page</Link> first
-          (the <em>Random-walk prices</em>, <em>AR(1) series</em> and{" "}
-          <em>Monthly series with a season</em> samples suit this page); its cleaning recipe is
-          applied here too.
-        </p>
+        <div className="card">
+          <NeedsData
+            testId="forecast-needs-profile"
+            sample="monthly_season"
+            title="Monthly series with a season"
+            onUse={() => {
+              setColumn("value");
+              setTimeColumn("month");
+              setPeriodText("12");
+            }}
+          />
+        </div>
       </>
     );
   }
@@ -454,11 +461,19 @@ function ForecastSection() {
             </p>
             <label>
               Column (numeric)
-              <input value={column} onChange={(e) => setColumn(e.target.value)} />
+              <input
+                list="dataset-columns"
+                value={column}
+                onChange={(e) => setColumn(e.target.value)}
+              />
             </label>
             <label>
               Date column (optional: without it the file&apos;s row order is the time order)
-              <input value={timeColumn} onChange={(e) => setTimeColumn(e.target.value)} />
+              <input
+                list="dataset-columns"
+                value={timeColumn}
+                onChange={(e) => setTimeColumn(e.target.value)}
+              />
             </label>
             <label className="checkbox">
               <input type="checkbox" checked={log} onChange={(e) => setLog(e.target.checked)} />
@@ -520,8 +535,7 @@ function ForecastSection() {
             </label>
             <label className="checkbox">
               <input type="checkbox" checked={save} onChange={(e) => setSave(e.target.checked)} />
-              Save to the experiment log (hashes, column positions and the settings; never names or
-              rows)
+              Save this run to Experiments. Your file&apos;s rows and column names aren&apos;t kept.
             </label>
             {problem && column !== "" && (
               <p className="api-error" role="alert">
@@ -681,10 +695,6 @@ export function ForecastCoverageLab() {
   return (
     <>
       <ReopenedNote reopened={reopened} testId="forecast-coverage-reopened" />
-      <p>
-        Each simulated series is forecast from its past, then checked against what came next.
-        Coverage is the share of series where the future value landed inside the interval.
-      </p>
       <Bench
         tryThis={TRY_THIS.forecastCoverage}
         answer={result && !stale && <WhatHappened current={result} />}
@@ -806,7 +816,9 @@ export function ForecastLab() {
   return (
     <>
       <section aria-labelledby="forecast-heading">
-        <h2 id="forecast-heading">Forecast a series</h2>
+        <h2 id="forecast-heading" className="sr-only">
+          Forecast a series
+        </h2>
         <ForecastSection />
       </section>
       <p className="next-step">

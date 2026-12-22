@@ -2766,6 +2766,12 @@ two results field by field. If you changed *two* settings, it says it cannot tel
 mattered. That is the control-variables rule from any IA: change one thing,
 or you cannot say what did it.
 
+**The question and its answer.** Under each page's name is the one question it can answer, such as
+"Which angle throws furthest?". After a run the page answers it in the question's own words: "About
+42.5° throws furthest here, reaching 34.2 m." Each answer is a small function that reads the
+result and picks a sentence (`lib/workspace/answers/`). If the numbers don't support any of its
+sentences, it returns nothing. A page that says nothing is better than one that is wrong.
+
 **And why.** On the projectile page a second line gives the reason: "A steeper throw stays up longer,
 but covers less ground each second. The extra time doesn't make up for it." Every reason rests on one idea:
 range = (average forward speed) × (time in the air). A steeper throw wins on time and loses on
@@ -2786,6 +2792,14 @@ state in the page, every frame would redraw the whole page, sixty times a second
 **Why the layout changed.** Before 2026-12-22 the five sections were stacked down the page, with
 all charts open. Nothing was wrong with the numbers, but you had to scroll past seven charts to
 see what one slider did. No backend file, equation or number changed.
+
+**The pages around the simulators.** The home page lists questions, because someone new knows
+what they want to find out before they know what a "Solow model" is. Its small cannon has no air, so
+the browser can use the exact range v² sin 2θ / g without asking the server
+(`lib/home/launch.ts`). The guide (`/guide`) lists every page with its question. The menus, the
+home page, the guide and the experiment log all read one list (`lib/nav/menus.ts` and
+`lib/nav/foundations.ts`), and a test opens each page's file to check that the question listed is
+the one the page asks.
 
 ### 12.4 Checkpoint
 The physics integrators had a *discretisation* error that shrank with the step size. Why does
@@ -3026,7 +3040,7 @@ Clicking "Physics" and then quickly "Economy" sends two requests. If the Physics
 second, it must not overwrite the Economy list. Each request remembers whether it is still
 wanted:
 
-<!-- src: frontend/src/components/ExperimentLog.tsx:138-150 -->
+<!-- src: frontend/src/components/ExperimentLog.tsx:148-160 -->
 ```tsx
   useEffect(() => {
     let current = true;

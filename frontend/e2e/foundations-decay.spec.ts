@@ -37,6 +37,6 @@ test("a run over the work limit shows the server's reason", async ({ page }) => 
 
 test("the Physics page links to the decay lab", async ({ page }) => {
   await page.goto("/foundations/physics");
-  await page.getByRole("link", { name: "Open Radioactive decay as a random process" }).click();
+  await page.getByRole("link", { name: "Radioactive decay as a random process" }).click();
   await expect(page).toHaveURL(/\/foundations\/physics\/decay$/);
 });

@@ -5,7 +5,7 @@ import { drawsGraphs, logRow, shownRunId } from "./helpers";
 // Full stack: browser -> Next.js -> FastAPI -> SciPy -> SQLite, and back.
 test("run a projectile simulation and find it in the experiment log", async ({ page }) => {
   await page.goto("/");
-  await page.getByRole("link", { name: "Open Physics Lab" }).click();
+  await page.getByRole("link", { name: "What makes a throw go further?" }).click();
   await expect(
     page.getByRole("heading", { name: "Projectile motion with linear drag" }),
   ).toBeVisible();

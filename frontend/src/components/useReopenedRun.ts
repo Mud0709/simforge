@@ -1,5 +1,6 @@
 "use client";
 
+import { runName } from "@/lib/runs/pages";
 import { useEffect, useState } from "react";
 
 import { ApiError, type LoggedRun, getExperiment } from "@/lib/api/client";
@@ -32,8 +33,8 @@ export function useReopenedRun(
         const shortId = run.run_id.slice(0, 8);
         if (!modelIds.includes(run.model_id)) {
           setError(
-            `Run ${shortId} is a ${run.model_id} run, which this page does not show. ` +
-              "Open it from the experiment log.",
+            `Run ${shortId} comes from the ${runName(run.model_id)} page, so it can't open here. ` +
+              "Open it from Experiments.",
           );
           return;
         }

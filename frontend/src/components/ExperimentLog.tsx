@@ -16,7 +16,7 @@ import {
 } from "@/lib/api/client";
 import openapi from "@/lib/api/openapi.json";
 import { fileToBase64 } from "@/lib/quant/upload";
-import { reopenLink } from "@/lib/runs/pages";
+import { reopenLink, runName } from "@/lib/runs/pages";
 import { parseRecipeJson } from "./RecipeEditor";
 
 /** Runs fetched at a time. A shorter page means there are no more. */
@@ -76,10 +76,20 @@ function ReplayOutcome({ state }: { state: ReplayState }) {
   );
 }
 
+/** When a run was made, in the reader's own time zone: "22 Dec 2026, 21:11". */
+const when = (iso: string) =>
+  new Date(iso).toLocaleString("en-GB", {
+    day: "numeric",
+    month: "short",
+    year: "numeric",
+    hour: "2-digit",
+    minute: "2-digit",
+  });
+
 const LABS: { id: Lab | null; label: string }[] = [
   { id: null, label: "All" },
   { id: "physics", label: "Physics" },
-  { id: "economy", label: "Economy" },
+  { id: "economy", label: "Economics" },
   { id: "quant", label: "Quant" },
 ];
 
@@ -109,7 +119,7 @@ export function ExperimentLog() {
     } catch (err) {
       setEditing({
         ...edit,
-        error: err instanceof ApiError ? err.message : "Could not save the labels.",
+        error: err instanceof ApiError ? err.message : "Could not save the name.",
       });
     }
   }
@@ -184,27 +194,28 @@ export function ExperimentLog() {
 
   return (
     <div className="card">
-      <div className="lab-filter" role="group" aria-label="Show runs from">
-        {LABS.map((l) => (
-          <button
-            key={l.label}
-            type="button"
-            className="secondary"
-            aria-pressed={lab === l.id}
-            onClick={() => chooseLab(l.id)}
-          >
-            {l.label}
-          </button>
-        ))}
+      <div className="log-bar">
+        <div className="lab-filter choices" role="group" aria-label="Show runs from">
+          {LABS.map((l) => (
+            <button
+              key={l.label}
+              type="button"
+              aria-pressed={lab === l.id}
+              onClick={() => chooseLab(l.id)}
+            >
+              {l.label}
+            </button>
+          ))}
+        </div>
+        <label className="checkbox">
+          <input
+            type="checkbox"
+            checked={saveReplays}
+            onChange={(e) => setSaveReplays(e.target.checked)}
+          />
+          Save each replay as a new run
+        </label>
       </div>
-      <label className="checkbox">
-        <input
-          type="checkbox"
-          checked={saveReplays}
-          onChange={(e) => setSaveReplays(e.target.checked)}
-        />
-        Save replays to the log (each as a new run linked to the original)
-      </label>
       {error && (
         <p className="api-error" role="alert">
           {error}
@@ -215,16 +226,17 @@ export function ExperimentLog() {
           <p className="note">Loading…</p>
         )
       ) : runs.length === 0 ? (
-        <p className="empty">No saved runs here yet. Run a model with saving switched on.</p>
+        <p className="empty">
+          No saved runs here yet. Run any physics or economics page and it will show up.
+        </p>
       ) : (
         <div className="table-scroll">
           <table className="experiment-log">
             <thead>
               <tr>
-                <th scope="col">Created (UTC)</th>
-                <th scope="col">Model</th>
+                <th scope="col">Page</th>
                 <th scope="col">Result</th>
-                <th scope="col">Run</th>
+                <th scope="col">When</th>
                 <th scope="col">
                   <span className="sr-only">Actions</span>
                 </th>
@@ -234,9 +246,8 @@ export function ExperimentLog() {
               {runs.map((r) => (
                 <Fragment key={r.run_id}>
                   <tr>
-                    <td>{r.created_at.slice(0, 19).replace("T", " ")}</td>
                     <td>
-                      {r.model_id} <span className="unit">v{r.model_version}</span>
+                      <strong>{runName(r.model_id)}</strong>
                     </td>
                     <td>
                       {r.name && <strong className="run-name">{r.name}</strong>}
@@ -247,17 +258,21 @@ export function ExperimentLog() {
                       )}
                     </td>
                     <td>
-                      <code title={r.run_id}>{r.run_id.slice(0, 8)}</code>
+                      {when(r.created_at)}
+                      <span className="check-kind">
+                        run{" "}
+                        <code title={r.run_id} data-model={`${r.model_id} v${r.model_version}`}>
+                          {r.run_id.slice(0, 8)}
+                        </code>
+                      </span>
                     </td>
                     <td>
                       <div className="actions-inner">
                         {reopenLink(r.model_id, r.run_id) && (
-                          <a href={reopenLink(r.model_id, r.run_id)!}>Open</a>
+                          <a className="button secondary" href={reopenLink(r.model_id, r.run_id)!}>
+                            Open
+                          </a>
                         )}
-                        {/* The server names the file <model>_<run8>.json; labels never appear. */}
-                        <a href={exportUrl(r.run_id)} download>
-                          Export JSON
-                        </a>
                         <button
                           type="button"
                           className="secondary"
@@ -270,7 +285,7 @@ export function ExperimentLog() {
                             })
                           }
                         >
-                          Edit labels
+                          {r.name || r.note ? "Edit name" : "Add a name"}
                         </button>
                         {r.replay_needs_recipe ? (
                           <button
@@ -312,12 +327,16 @@ export function ExperimentLog() {
                             Replay
                           </button>
                         )}
+                        {/* The server names the file <model>_<run8>.json; labels never appear. */}
+                        <a href={exportUrl(r.run_id)} download>
+                          Export JSON
+                        </a>
                       </div>
                     </td>
                   </tr>
                   {recipeReplay?.runId === r.run_id && (
                     <tr className="replay-row">
-                      <td colSpan={5}>
+                      <td colSpan={4}>
                         <form
                           className="label-form"
                           aria-label={`Recipe replay for run ${r.run_id.slice(0, 8)}`}
@@ -342,9 +361,8 @@ export function ExperimentLog() {
                           }}
                         >
                           <p className="note">
-                            Recipes are not stored (they name columns and hold values from the
-                            file): paste the same recipe JSON. It is checked against the stored
-                            SHA-256 before it is used.
+                            Recipes aren&rsquo;t saved, because they can hold values from your file.
+                            Paste the same recipe here. It only runs if it matches the original.
                           </p>
                           <label className="field">
                             <span>Recipe JSON</span>
@@ -390,10 +408,10 @@ export function ExperimentLog() {
                   )}
                   {editing?.runId === r.run_id && (
                     <tr className="replay-row">
-                      <td colSpan={5}>
+                      <td colSpan={4}>
                         <form
                           className="label-form"
-                          aria-label={`Labels for run ${r.run_id.slice(0, 8)}`}
+                          aria-label={`Name and note for run ${r.run_id.slice(0, 8)}`}
                           onSubmit={(e) => {
                             e.preventDefault();
                             void saveLabels(editing);
@@ -420,10 +438,9 @@ export function ExperimentLog() {
                             />
                           </div>
                           <p className="note">
-                            Labels help you find runs; they never change a run&rsquo;s inputs or
-                            results.
+                            A name helps you find a run later. It doesn&rsquo;t change the results.
                           </p>
-                          <button type="submit">Save labels</button>{" "}
+                          <button type="submit">Save</button>{" "}
                           <button
                             type="button"
                             className="secondary"
@@ -442,7 +459,7 @@ export function ExperimentLog() {
                   )}
                   {replays[r.run_id] && (
                     <tr className="replay-row">
-                      <td colSpan={5}>
+                      <td colSpan={4}>
                         <ReplayOutcome state={replays[r.run_id]!} />
                       </td>
                     </tr>

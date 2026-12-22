@@ -606,7 +606,7 @@ describe("MultiplierLab: save, reopen and reference run (slice check 3)", () => 
     mockApi(record("economy.solow", { parameters: {}, policy: {}, horizon_years: 100 }));
     window.history.pushState({}, "", "/economy/multiplier?run=0123456789abcdef");
     render(<MultiplierLab />);
-    expect(await screen.findByRole("alert")).toHaveTextContent(/economy\.solow/);
+    expect(await screen.findByRole("alert")).toHaveTextContent(/the Solow growth page/);
     expect(screen.getByLabelText(/^MPC c/)).toHaveValue("0.8");
   });
 

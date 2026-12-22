@@ -663,7 +663,7 @@ describe("Nk3Lab: save, reopen and reference run (slice check 4)", () => {
     mockApi(record("economy.ad_as", { parameters: {}, shocks: [], horizon: 40 }));
     window.history.pushState({}, "", "/economy/nk3?run=0123456789abcdef");
     render(<Nk3Lab />);
-    expect(await screen.findByRole("alert")).toHaveTextContent(/economy\.ad_as/);
+    expect(await screen.findByRole("alert")).toHaveTextContent(/the AD-AS page/);
     expect(screen.getByLabelText(A)).toHaveValue("1");
   });
 

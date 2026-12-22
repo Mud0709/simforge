@@ -437,6 +437,6 @@ describe("OrbitsLab: reopening a saved run with ?run=", () => {
     mockApi({ experiment: record("physics.oscillator", {}) });
     open();
     render(<OrbitsLab />);
-    expect(await screen.findByRole("alert")).toHaveTextContent(/does not show/);
+    expect(await screen.findByRole("alert")).toHaveTextContent(/can't open here/);
   });
 });

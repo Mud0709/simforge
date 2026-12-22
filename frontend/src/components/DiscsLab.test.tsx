@@ -793,6 +793,6 @@ describe("reopening a saved run with ?run= on its own page", () => {
     mockApi({ experiment: record("physics.oscillator", {}) });
     open("collisions/discs");
     render(<DiscsLab />);
-    expect(await screen.findByRole("alert")).toHaveTextContent(/does not show/);
+    expect(await screen.findByRole("alert")).toHaveTextContent(/can't open here/);
   });
 });

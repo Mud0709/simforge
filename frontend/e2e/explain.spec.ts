@@ -20,7 +20,7 @@ test("projectile: every setting gets a reason, and two changes at once get none"
   await page.goto("/physics/projectile", { waitUntil: "networkidle" });
   const launch = () => run(page, "Launch", "/projectile/simulate");
   let last = await launch();
-  await expect(why(page)).toHaveCount(0);
+  await expect(why(page)).toHaveText(/^This throw went 34\.1 m/);
 
   const steps: [RegExp, string, 1 | -1, RegExp][] = [
     [/^Drag coefficient/, "0", 1, /keeps all of it until it lands/],

@@ -648,6 +648,6 @@ describe("IntegratorOrbitsLab: reopening a saved run with ?run= (acceptance 4)",
     mockApi({ experiment: record("physics.orbits.two_body", {}) });
     open();
     render(<IntegratorOrbitsLab />);
-    expect(await screen.findByRole("alert")).toHaveTextContent(/does not show/);
+    expect(await screen.findByRole("alert")).toHaveTextContent(/can't open here/);
   });
 });

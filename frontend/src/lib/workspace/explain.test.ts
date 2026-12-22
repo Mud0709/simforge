@@ -186,9 +186,25 @@ describe("the projectile reasons", () => {
     ).toContain("Thrown straight up");
   });
 
-  it("gives no reason for a first run, two changes or a solver setting", () => {
-    expect(explain(null, launch())).toBeNull();
+  it("gives no reason for two changes or a solver setting", () => {
     expect(explain(launch(), launch({ mass: 2, gravity: 5 }))).toBeNull();
     expect(explain(launch(), launch({}, 1e-6))).toBeNull();
+  });
+});
+
+describe("a first throw", () => {
+  const first = (range: number, drag: number, angle = 45) =>
+    explain(null, {
+      model: { id: "physics.projectile" },
+      parameters: { launch_angle_deg: angle, drag_coefficient: drag },
+      analytical: { range },
+    } as unknown as ModelResponse);
+
+  it("gives the distance and what would add to it", () => {
+    expect(first(34.08, 0.1)).toBe(
+      "This throw went 34.1 m. A faster launch, thinner air or weaker gravity would make it go further.",
+    );
+    expect(first(40.79, 0)).not.toContain("air");
+    expect(first(0, 0.1, 90)).toBeNull();
   });
 });
