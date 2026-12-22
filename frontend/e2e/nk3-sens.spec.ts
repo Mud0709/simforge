@@ -2,6 +2,8 @@ import { readFile } from "node:fs/promises";
 
 import { type Locator, type Page, expect, test } from "@playwright/test";
 
+import { showGraph, unfold } from "./helpers";
+
 // Roadmap 3.7, slice 3, end to end: browser -> Next.js -> FastAPI -> NumPy -> SQLite
 // (docs/plans/ROADMAP_3_7_PLAN.md, D2, D4, D5, R1, R2, R5; slice 3 acceptance). The "Sensitivity"
 // panel sits on /economy/nk3 (region "Sensitivity"); its labels, chart titles and test ids are
@@ -47,7 +49,7 @@ const zero = (shown: string) => expect(Math.abs(num(shown))).toBeLessThan(1e-9);
 
 const sens = (page: Page) => page.getByRole("region", { name: "Sensitivity", exact: true });
 const open = async (page: Page) => {
-  await page.goto("/economy/nk3");
+  await page.goto("/economy/nk3/sensitivity");
   await expect(sens(page).getByRole("button", { name: "Run sensitivity" })).toBeVisible();
   // The Shock select is filled from the library: wait for it.
   await expect(sens(page).getByLabel("Shock", { exact: true }).locator("option")).not.toHaveCount(
@@ -64,8 +66,8 @@ const norm = (s: string) => s.replace(/−/g, "-").replace(/\s+/g, " ").trim();
 
 type Trace = { name?: string; x?: (number | null)[]; y?: (number | null)[] };
 /** The traces handed to a Plotly chart, read from its graph div (as e2e/nk3-mc.spec.ts). */
-const traces = (scope: Locator, title: string) =>
-  scope.getByRole("img", { name: title }).evaluate((el) =>
+const traces = async (scope: Locator, title: string) =>
+  (await showGraph(scope, title)).evaluate((el) =>
     (el as unknown as { data: Trace[] }).data.map((t) => ({
       ...t,
       x: Array.from((t.x ?? []) as ArrayLike<number | null>),
@@ -412,6 +414,7 @@ test("a run reopens from ?run= with its inputs in the form and the panel, and ru
   await expect(field(/^Sweep from/)).toHaveValue("0.01");
   await expect(field(/^Sweep to/)).toHaveValue("5");
 
+  await unfold(page, "Economy and policy rule");
   await page.getByLabel(/^Rate sensitivity a/).fill("1.15");
   await page.getByLabel(/^Phillips slope κ/).fill("0.45");
   await page.getByLabel(/^Inflation response φ_π/).fill("0.65");
@@ -437,9 +440,8 @@ test("a run reopens from ?run= with its inputs in the form and the panel, and ru
   const firstBase = norm(await sens(page).getByTestId("sens-base").innerText());
 
   // Reopen: a fresh page, the stored inputs fill the NK form and the panel; no result yet.
-  await page.goto(`/economy/nk3?run=${runId}`);
+  await page.goto(`/economy/nk3/sensitivity?run=${runId}`);
   await expect(page.getByText(/Loaded the inputs of run/)).toBeVisible();
-  await expect(page.getByText(/sensitivity run/)).toBeVisible();
   await expect(page.getByLabel(/^Rate sensitivity a/)).toHaveValue("1.15");
   await expect(page.getByLabel(/^Phillips slope κ/)).toHaveValue("0.45");
   await expect(page.getByLabel(/^Inflation response φ_π/)).toHaveValue("0.65");

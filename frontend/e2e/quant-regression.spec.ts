@@ -1,5 +1,7 @@
 import { expect, test } from "@playwright/test";
 
+import { drawsGraphs } from "./helpers";
+
 // Hand-checked (as in backend/tests/quant/stats/test_ols.py): x = 1..5, y = 2, 4, 5, 4, 5 give
 // Sxx = 10 and Sxy = 6, so slope 0.6 and intercept 4 - 0.6*3 = 2.2; RSS = 2.4 and TSS = 6, so
 // R^2 = 0.6 and adjusted R^2 = 1 - 0.4*4/3 = 0.466667. The row with a missing y is left out.
@@ -39,12 +41,14 @@ test("fit a line to an uploaded file and see its coefficients and diagnostics", 
   await expect(page.getByTestId("tests-table")).toBeHidden();
   await page.getByText("Diagnostics: is the straight-line model reasonable?").click();
   await expect(page.getByTestId("tests-table")).toContainText("Breusch-Pagan");
-  await expect(page.locator(".js-plotly-plot")).toHaveCount(3);
+  await drawsGraphs(page, 3);
 });
 
 test("the coverage simulation compares classical and robust intervals", async ({ page }) => {
   await page.goto("/quant/regression");
   await expect(page.getByTestId("regression-needs-profile")).toBeVisible();
+  // The simulation makes its own data, so its page works with no dataset chosen.
+  await page.locator('header.page-header a[href="/quant/regression/coverage"]').click();
   await page.getByLabel(/^Samples/).fill("400");
   await page.getByRole("button", { name: "Run coverage simulation" }).click();
   const table = page.getByTestId("ols-coverage-table");

@@ -1,6 +1,6 @@
 import { expect, test } from "@playwright/test";
 
-import { logRow, shownRunId } from "./helpers";
+import { drawsGraphs, logRow, shownRunId } from "./helpers";
 
 // Full stack for the Economy Lab: browser -> Next.js -> FastAPI -> NumPy -> SQLite.
 test("run the Solow model and find it in the experiment log", async ({ page }) => {
@@ -32,8 +32,7 @@ test("run the Solow model and find it in the experiment log", async ({ page }) =
   await expect(region("Results").getByTestId("steady-state-baseline")).toBeVisible();
 
   const vis = region("Visualisation");
-  await expect(vis.locator(".chart .main-svg").first()).toBeVisible();
-  await expect(vis.locator(".chart")).toHaveCount(3);
+  await drawsGraphs(vis, 3);
 
   const runId = await shownRunId(page);
   await page.getByRole("link", { name: "Experiments" }).click();

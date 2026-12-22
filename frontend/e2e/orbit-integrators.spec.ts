@@ -2,7 +2,7 @@ import { readFile } from "node:fs/promises";
 
 import { expect, test, type Page, type Response } from "@playwright/test";
 
-import { logRow, shownRunId } from "./helpers";
+import { logRow, showGraph, shownRunId } from "./helpers";
 
 // Full stack for the long-run orbit integrator comparison (roadmap 4.4, slice 3): browser ->
 // Next.js -> FastAPI -> four integrators against the Kepler reference -> SQLite. The builder's
@@ -77,8 +77,7 @@ test("earth_sun: four energy-error curves on a log axis; Euler grows, Verlet sta
   expect(body.runs).toHaveLength(8);
 
   // The chart exists, is drawn, and its y axis is logarithmic (read from Plotly's own state).
-  const chart = region(page, "Visualisation").getByRole("img", { name: ENERGY });
-  await expect(chart.locator(".main-svg").first()).toBeVisible();
+  const chart = await showGraph(region(page, "Visualisation"), ENERGY);
   const state = await chart.evaluate((el) => {
     const gd = el as unknown as {
       data: { name?: string; y?: number[] }[];
@@ -115,13 +114,13 @@ test("earth_sun: four energy-error curves on a log axis; Euler grows, Verlet sta
       1000 * run(body, "velocity_verlet", n).max_abs_energy_error,
     );
   }
-  // The four other charts of the page are drawn too.
+  // The other charts of the page are drawn too.
   for (const name of [
     "Angular-momentum error against orbit",
     "Phase error against orbit",
     "Last orbit against the exact ellipse",
   ]) {
-    await expect(region(page, "Visualisation").getByRole("img", { name })).toBeVisible();
+    await showGraph(region(page, "Visualisation"), name);
   }
 });
 

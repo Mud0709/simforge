@@ -1,6 +1,6 @@
 import { expect, test, type Page } from "@playwright/test";
 
-import { shownRunId } from "./helpers";
+import { showGraph, shownRunId } from "./helpers";
 
 // Full stack for IB Foundations P9 (gravitational fields and circular orbits, IB D.1).
 // Expected values are worked by hand from the closed forms with G = 6.6743e-11 (CODATA 2018),
@@ -37,7 +37,7 @@ test("default orbit: g, speed, period and escape speed by hand; orbit animates",
   expect(await rowText(page, /^Field strength at the surface/)).toContain("9.81997 N/kg");
   expect(await rowText(page, /^Escape speed from the surface/)).toContain("11186 m/s");
   await expect(page.getByTestId("scene")).toBeVisible();
-  await expect(page.getByRole("img", { name: /^Kepler's third law: T² against r³/ })).toBeVisible();
+  await showGraph(page, /^Kepler's third law: T² against r³/);
 });
 
 test("field between Earth and Moon: the null point by hand", async ({ page }) => {

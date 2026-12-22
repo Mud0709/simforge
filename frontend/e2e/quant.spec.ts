@@ -2,7 +2,7 @@ import { createHash } from "node:crypto";
 
 import { expect, test } from "@playwright/test";
 
-import { logRow, shownRunId } from "./helpers";
+import { drawsGraphs, logRow, shownRunId } from "./helpers";
 
 // Full stack for the Quant Lab: browser -> Next.js -> FastAPI -> parser/profile -> SQLite.
 const CSV = [
@@ -48,8 +48,7 @@ test("upload a CSV, read its profile, override a type and find it in the log", a
   await expect(validation.getByTestId("dataset-sha256")).toHaveText(
     createHash("sha256").update(CSV).digest("hex"),
   );
-  await expect(page.locator(".chart .main-svg").first()).toBeVisible();
-  await expect(page.locator(".chart")).toHaveCount(2);
+  await drawsGraphs(page, 2);
 
   // Override temp_c to categorical: the stale notice appears until the profile is redone.
   await page.getByLabel("temp_c", { exact: true }).selectOption("categorical");

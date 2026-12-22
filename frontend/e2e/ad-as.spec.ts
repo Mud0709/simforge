@@ -2,7 +2,7 @@ import { readFile } from "node:fs/promises";
 
 import { type Page, expect, test } from "@playwright/test";
 
-import { shownRunId, navLink } from "./helpers";
+import { drawsGraphs, navLink, showGraph, shownRunId } from "./helpers";
 
 // Roadmap 3.2, slice 4, end to end: browser -> Next.js -> FastAPI -> NumPy -> SQLite
 // (docs/plans/ROADMAP_3_2_PLAN.md, D1-D11). The page is /economy/ad-as, reached from the nav
@@ -31,7 +31,7 @@ const text = (page: Page, testId: string) => page.getByTestId(testId).innerText(
 type Trace = { name?: string; x?: number[]; y?: number[]; line?: { dash?: string } };
 /** The traces handed to a Plotly chart, read from its graph div (as e2e/reference.spec.ts). */
 const traces = async (page: Page, title: string) => {
-  const chart = page.getByRole("img", { name: title });
+  const chart = await showGraph(page, title);
   // Plotly draws after the result renders: wait until it has attached its traces.
   await expect
     .poll(() => chart.evaluate((el) => Array.isArray((el as unknown as { data?: Trace[] }).data)), {
@@ -78,8 +78,7 @@ test("the AD-AS page: default run, x and p against the zero baseline, pi, the pl
 
   // Four charts, drawn by the real Plotly.
   const vis = region(page, "Visualisation");
-  await expect(vis.locator(".chart")).toHaveCount(4);
-  await expect(vis.locator(".chart .main-svg").first()).toBeVisible();
+  await drawsGraphs(vis, 4);
 
   // x_t: zero baseline; the scenario is 0 before period 5, then 5 phi^(n+1).
   const gap = await traces(page, "Output gap x: baseline and scenario");

@@ -2,7 +2,7 @@ import { readFile } from "node:fs/promises";
 
 import { expect, test } from "@playwright/test";
 
-import { logRow, shownRunId } from "./helpers";
+import { logRow, showGraph, shownRunId } from "./helpers";
 
 // Roadmap 1.6 end to end: run and save -> pin it as the reference run -> change one input and
 // run again -> faded overlay and comparison table -> CSV download -> reload recomputes the
@@ -30,7 +30,7 @@ test("pin a reference run, compare a new run with it, and export both ways", asy
   const runId = await shownRunId(page);
 
   // The reference's curves, faded and dashed, under the new run's on the capital chart.
-  const capital = page.getByRole("img", { name: "Capital per effective worker over time" });
+  const capital = await showGraph(page, "Capital per effective worker over time");
   await expect(capital.locator(".legendtext", { hasText: "reference run" })).toBeVisible();
   const faded = await capital.evaluate((el) =>
     (

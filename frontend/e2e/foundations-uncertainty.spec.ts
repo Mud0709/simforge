@@ -1,6 +1,6 @@
 import { expect, test } from "@playwright/test";
 
-import { shownRunId } from "./helpers";
+import { drawsGraphs, shownRunId } from "./helpers";
 
 // Full stack for the IB uncertainty and graphing labs (Track A, P11): browser -> Next.js ->
 // FastAPI -> SQLite. Expected values are worked here, never read back from the page.
@@ -20,9 +20,7 @@ test("propagation defaults: IB 2.5, worst case 2.52, sample sd near 1.19; checks
   await page.goto("/foundations/physics/uncertainty");
   await page.getByRole("button", { name: "Run", exact: true }).click();
   await shownRunId(page);
-  await expect(page.getByRole("region", { name: "Visualisation" }).locator(".chart")).toHaveCount(
-    1,
-  );
+  await drawsGraphs(page.getByRole("region", { name: "Visualisation" }), 1);
   await expect(page.getByTestId("ib-absolute")).toContainText("2.5 (5 %)");
   await expect(page.getByTestId("exact-deviation")).toContainText("2.52");
   const sd = Number((await page.getByTestId("mc-sd").textContent())!.trim());

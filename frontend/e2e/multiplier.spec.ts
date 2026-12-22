@@ -2,7 +2,7 @@ import { readFile } from "node:fs/promises";
 
 import { type Page, expect, test } from "@playwright/test";
 
-import { shownRunId, navLink } from "./helpers";
+import { drawsGraphs, navLink, showGraph, shownRunId } from "./helpers";
 
 // Roadmap 3.1, slice 4, end to end: browser -> Next.js -> FastAPI -> NumPy -> SQLite. The
 // expected numbers are closed forms written here from the plan's D1 (Y_t = A + bY_{t-1},
@@ -25,7 +25,7 @@ type Trace = { name?: string; type?: string; x?: number[]; y?: number[]; line?: 
  * After a rerun the chart is drawn again, and Plotly attaches `data` to the new div only once it
  * has plotted, so wait for it before reading. */
 const traces = async (page: Page, title: string) => {
-  const chart = page.getByRole("img", { name: title });
+  const chart = await showGraph(page, title);
   await expect
     .poll(() => chart.evaluate((el) => Array.isArray((el as unknown as { data?: Trace[] }).data)), {
       message: `${title}: Plotly has attached its traces`,
@@ -70,8 +70,7 @@ test("the multiplier page: default run, both Y paths, dY and dY*, rounds, budget
 
   // Four charts, drawn by the real Plotly.
   const vis = region(page, "Visualisation");
-  await expect(vis.locator(".chart")).toHaveCount(4);
-  await expect(vis.locator(".chart .main-svg").first()).toBeVisible();
+  await drawsGraphs(vis, 4);
 
   const y = await traces(page, "Output Y: baseline and scenario");
   const base = y.find((t) => t.name === "Baseline")!;

@@ -168,7 +168,9 @@ export function Workspace({
           {tryThis.length > 0 && <TryThis questions={tryThis} />}
         </Section>
         {filled(scene) ? (
-          <div className="card ws-view">{scene}</div>
+          <section className="card ws-view" aria-label="Animation">
+            {scene}
+          </section>
         ) : (
           <div className="card ws-view">
             {graphs}

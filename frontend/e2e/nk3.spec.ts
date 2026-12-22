@@ -2,7 +2,7 @@ import { readFile } from "node:fs/promises";
 
 import { type Page, expect, test } from "@playwright/test";
 
-import { shownRunId, navLink } from "./helpers";
+import { drawsGraphs, navLink, showGraph, shownRunId } from "./helpers";
 
 // Roadmap 3.3, slice 4, end to end: browser -> Next.js -> FastAPI -> NumPy -> SQLite
 // (docs/plans/ROADMAP_3_3_PLAN.md, D1-D11). The page is /economy/nk3, reached from the nav link
@@ -31,7 +31,7 @@ const text = (page: Page, testId: string) => page.getByTestId(testId).innerText(
 type Trace = { name?: string; x?: number[]; y?: number[]; line?: { dash?: string } };
 /** The traces handed to a Plotly chart, read from its graph div (as e2e/reference.spec.ts). */
 const traces = async (page: Page, title: string) => {
-  const chart = page.getByRole("img", { name: title });
+  const chart = await showGraph(page, title);
   // Plotly attaches `data` to the div once it has drawn; under load that can lag the render.
   await expect
     .poll(() => chart.evaluate((el) => Array.isArray((el as unknown as { data?: Trace[] }).data)))
@@ -83,7 +83,7 @@ test("the NK page: default run, four gaps against the zero line, triangle, summa
 
   // Five charts (four series and the triangle), drawn by the real Plotly.
   const vis = region(page, "Visualisation");
-  await expect(vis.locator(".chart")).toHaveCount(5);
+  await drawsGraphs(vis, 5);
 
   // Every series chart has the zero line "baseline (no shock)", 41 periods of exact zeros.
   const series: [string, string, [number, number][]][] = [

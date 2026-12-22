@@ -1,6 +1,6 @@
 import { expect, test, type Page } from "@playwright/test";
 
-import { shownRunId, navLink } from "./helpers";
+import { navLink, showGraph, shownRunId } from "./helpers";
 
 // Full stack for IB Foundations P3 (Track A2): /foundations -> the Physics page -> the module,
 // then browser -> Next.js -> FastAPI -> the core formulas -> SQLite. Expected values are worked
@@ -18,7 +18,9 @@ async function rowText(page: Page, label: RegExp): Promise<string> {
 test("the Foundations index leads to the momentum module", async ({ page }) => {
   await page.goto("/");
   await (await navLink(page, "IB Foundations", "All IB modules")).click();
-  await expect(page.getByRole("heading", { level: 1, name: "IB Foundations" })).toBeVisible();
+  await expect(
+    page.getByRole("heading", { level: 1, name: "Simulations for the IB syllabus" }),
+  ).toBeVisible();
   await page.getByRole("link", { name: "Open Physics" }).click();
   await expect(page.getByText("IB A.2 (1-D SL, 2-D HL), energy from A.3")).toBeVisible();
   await page.getByRole("link", { name: "Open Momentum, impulse and collisions" }).click();
@@ -38,7 +40,7 @@ test("default elastic collision: velocities by hand, energy kept, animation play
   expect(await rowText(page, /^Kinetic energy after/)).toContain("8 J");
   await expect(results(page).getByTestId("outcome")).toContainText("Elastic");
   await expect(page.getByTestId("scene")).toBeVisible();
-  await expect(page.getByRole("button", { name: /play/i }).first()).toBeVisible();
+  await expect(page.getByRole("button", { name: /^(Play|Pause)$/ }).first()).toBeVisible();
 });
 
 test("perfectly inelastic and explosion presets: energy lost and released", async ({ page }) => {
@@ -63,5 +65,5 @@ test("HL 2-D: the right-angle example is elastic and the vector diagram is drawn
   await shownRunId(page);
   expect(await rowText(page, /^Velocity v₂ after/)).toContain("(2, -2) m/s");
   await expect(results(page).getByTestId("outcome")).toContainText("Elastic");
-  await expect(page.getByRole("img", { name: /^Momentum vectors, tip to tail/ })).toBeVisible();
+  await showGraph(page, /^Momentum vectors, tip to tail/);
 });

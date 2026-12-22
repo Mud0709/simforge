@@ -2,6 +2,8 @@ import { readFile } from "node:fs/promises";
 
 import { type Locator, type Page, expect, test } from "@playwright/test";
 
+import { drawsGraphs, showGraph, unfold } from "./helpers";
+
 // Roadmap 3.4, slice 3, end to end: browser -> Next.js -> FastAPI -> NumPy
 // (docs/plans/ROADMAP_3_4_PLAN.md, D2-D5). The "Impulse responses" panel sits on /economy/nk3
 // (region "Impulse responses"); its labels, chart titles and test ids are those fixed in
@@ -26,10 +28,10 @@ const panel = (page: Page) => page.getByRole("region", { name: "Impulse response
 
 type Trace = { name?: string; x?: number[]; y?: number[] };
 /** The traces handed to a Plotly chart, read from its graph div (as e2e/nk3.spec.ts). */
-const traces = (scope: Locator, title: string) =>
-  scope
-    .getByRole("img", { name: title })
-    .evaluate((el) => (el as unknown as { data: Trace[] }).data.map((t) => ({ ...t })));
+const traces = async (scope: Locator, title: string) =>
+  (await showGraph(scope, title)).evaluate((el) =>
+    (el as unknown as { data: Trace[] }).data.map((t) => ({ ...t })),
+  );
 
 const preset = (page: Page, id: string) => panel(page).getByLabel("Shock preset").selectOption(id);
 
@@ -41,7 +43,7 @@ const runIrf = async (page: Page) => {
 };
 
 const open = async (page: Page) => {
-  await page.goto("/economy/nk3");
+  await page.goto("/economy/nk3/impulse-responses");
   // Library loaded from the API: the picker holds options.
   await expect(panel(page).getByLabel("Shock preset").locator("option").first()).toBeAttached();
 };
@@ -110,7 +112,7 @@ test("monetary.one_off at the defaults: SR = 1/kappa = 2, proved for this preset
     return !!(note.compareDocumentPosition(table) & Node.DOCUMENT_POSITION_FOLLOWING);
   });
   expect(noteFirst).toBe(true);
-  await expect(panel(page).locator(".chart")).toHaveCount(4);
+  await drawsGraphs(panel(page), 4);
   const titles: [string, string][] = [
     ["Output gap response x", "x"],
     ["Inflation gap response π̃", "π̃"],
@@ -170,6 +172,7 @@ test("demand.one_off: x at lag 0 is 1, at lag 1 is -a phi_pi kappa under phi_x =
 
   // phi_x = 0 (plan R3): x_1 = -a phi_pi kappa = -1 * 0.5 * 0.5 = -0.25 (stable: kappa a phi_pi
   // = 0.25 < 2). The panel reads the page's NK form, so change it there and run again.
+  await unfold(page, "Economy and policy rule");
   await page.getByLabel(/^Output response φ_x/).fill("0");
   await runIrf(page);
   // Poll: under load the chart can still hold the previous run's traces for a moment.

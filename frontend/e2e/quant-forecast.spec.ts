@@ -1,5 +1,7 @@
 import { expect, test } from "@playwright/test";
 
+import { drawsGraphs } from "./helpers";
+
 // Roadmap 5.6, full stack: the seasonal sample, forecast with every method, scored by rolling
 // origin against seasonal naive, then the coverage simulation.
 test("forecast a seasonal sample against the baselines", async ({ page }) => {
@@ -26,8 +28,9 @@ test("forecast a seasonal sample against the baselines", async ({ page }) => {
   await expect(page.getByTestId("forecast-ar")).toContainText("chosen by AIC");
   await expect(page.getByTestId("forecast-table").getByRole("row")).toHaveCount(13);
   // The forecast chart and the per-step MAE chart.
-  await expect(page.locator(".js-plotly-plot")).toHaveCount(2);
+  await drawsGraphs(page, 2);
 
+  await page.locator('header.page-header a[href="/quant/forecast/coverage"]').click();
   await page.getByLabel(/^History length/).fill("40");
   await page.getByLabel(/^Series to simulate/).selectOption("ar1");
   await page.getByRole("button", { name: "Run coverage simulation" }).click();

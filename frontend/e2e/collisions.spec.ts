@@ -2,7 +2,7 @@ import { readFile } from "node:fs/promises";
 
 import { expect, test, type Page } from "@playwright/test";
 
-import { logRow, shownRunId, navLink } from "./helpers";
+import { drawsGraphs, logRow, navLink, shownRunId } from "./helpers";
 
 // Full stack for collisions on a line (roadmap 4.1): browser -> Next.js -> FastAPI -> the
 // event-driven engine -> SQLite. Expected values are closed forms worked here by hand, never read
@@ -85,13 +85,13 @@ test("pi billiard at 1 : 100 makes 31 collisions (Galperin) and the momentum boo
   }
   // 31 collisions are all drawn frame by frame: no warning, and the scene counts to 31.
   const vis = region(page, "Visualisation");
-  await expect(vis.locator(".chart .main-svg").first()).toBeVisible();
-  await expect(vis.locator(".chart")).toHaveCount(2);
-  await vis.getByRole("slider", { name: "Time" }).press("End");
-  await expect(vis.getByTestId("scene-caption")).toContainText("Collisions so far: 31 of 31");
-  await expect(vis.getByTestId("scene-caption")).not.toContainText("may skip collisions");
-  await expect(vis.getByTestId("left-wall")).toBeVisible();
-  await expect(vis.getByTestId("right-wall")).toHaveCount(0);
+  await drawsGraphs(vis, 2);
+  const scene = region(page, "Animation");
+  await scene.getByRole("slider", { name: "Time" }).press("End");
+  await expect(scene.getByTestId("scene-caption")).toContainText("Collisions so far: 31 of 31");
+  await expect(scene.getByTestId("scene-caption")).not.toContainText("may skip collisions");
+  await expect(scene.getByTestId("left-wall")).toBeVisible();
+  await expect(scene.getByTestId("right-wall")).toHaveCount(0);
 });
 
 test("pi billiard at 1 : 10^6 makes 3141 collisions and warns the frames may skip some", async ({
@@ -104,9 +104,9 @@ test("pi billiard at 1 : 10^6 makes 3141 collisions and warns the frames may ski
   await expect(
     results(page).getByRole("table", { name: "Collisions" }).getByRole("row"),
   ).toHaveCount(51);
-  const vis = region(page, "Visualisation");
-  await vis.getByRole("slider", { name: "Time" }).press("End");
-  await expect(vis.getByTestId("scene-caption")).toContainText("may skip collisions");
+  const scene = region(page, "Animation");
+  await scene.getByRole("slider", { name: "Time" }).press("End");
+  await expect(scene.getByTestId("scene-caption")).toContainText("may skip collisions");
 });
 
 test("the inelastic pair shows the energy lost, -1/2 mu (1 - e^2) c^2 = -4 J, in the table", async ({
@@ -273,7 +273,7 @@ test("add and remove blocks: at most four rows, and a four-block run completes",
 });
 
 // ---------------------------------------------------------------------------------------------
-// Discs in a box (roadmap 4.2): the second view of the same page. Expected values are closed forms
+// Discs in a box (roadmap 4.2): their own page. Expected values are closed forms
 // worked here by hand (docs/plans/ROADMAP_4_2_PLAN.md R1, R2, R4), never read back from the page.
 //
 // NINETY (R2, preset ninety_degrees): m = 1, R = 0.5 (sigma = 1), e = 1, disc 1 at (1, 2.5) with
@@ -291,13 +291,12 @@ test("add and remove blocks: at most four rows, and a four-block run completes",
 const S3 = Math.sqrt(3);
 const T_NINETY = 1.5 - S3 / 4;
 
-const switchToDiscs = async (page: Page) => {
-  await page.goto("/physics/collisions");
-  await page.getByRole("radio", { name: "Discs in a box" }).click();
+const openDiscs = async (page: Page) => {
+  await page.goto("/physics/collisions/discs");
 };
 
 async function runDiscsPreset(page: Page, name: string) {
-  await switchToDiscs(page);
+  await openDiscs(page);
   await page.getByRole("button", { name, exact: true }).click();
   await page.getByRole("button", { name: "Run simulation" }).click();
   return shownRunId(page);
@@ -319,13 +318,10 @@ async function eventRows(page: Page): Promise<[string, number, string][]> {
   return out;
 }
 
-test("the switch shows the discs form and 'On a line' brings the blocks back", async ({ page }) => {
+test("the blocks page links to the discs page, which links back", async ({ page }) => {
   await page.goto("/physics/collisions");
-  await expect(page.getByRole("radio", { name: "On a line" })).toHaveAttribute(
-    "aria-checked",
-    "true",
-  );
-  await page.getByRole("radio", { name: "Discs in a box" }).click();
+  await expect(page.getByRole("group", { name: "Block 1" })).toBeVisible();
+  await page.locator('header.page-header a[href="/physics/collisions/discs"]').click();
   await expect(page.getByRole("group", { name: "Disc 1" })).toBeVisible();
   await expect(page.getByRole("group", { name: "Block 1" })).toHaveCount(0);
   // One button per server preset (the ids of PRESETS, underscores as spaces).
@@ -339,7 +335,7 @@ test("the switch shows the discs form and 'On a line' brings the blocks back", a
   ]) {
     await expect(page.getByRole("button", { name, exact: true })).toBeVisible();
   }
-  await page.getByRole("radio", { name: "On a line" }).click();
+  await page.locator('header.page-header a[href="/physics/collisions"]').click();
   await expect(page.getByRole("group", { name: "Block 1" })).toBeVisible();
   await expect(page.getByRole("group", { name: "Disc 1" })).toHaveCount(0);
 });
@@ -381,13 +377,13 @@ test("discs: the 90 degree preset leaves the two discs at a right angle (v1 . v2
   // The paths and the bookkeeping are drawn; the scene counts the one collision and has no
   // warning (1 collision is drawn frame by frame).
   const vis = region(page, "Visualisation");
-  await expect(vis.locator(".chart .main-svg").first()).toBeVisible();
-  await expect(vis.locator(".chart")).toHaveCount(2);
-  await vis.getByRole("slider", { name: "Time" }).press("End");
-  await expect(vis.getByTestId("scene-caption")).toContainText("Collisions so far: 1 of 1");
-  await expect(vis.getByTestId("scene-caption")).not.toContainText("may skip collisions");
-  await expect(vis.getByTestId("box")).toBeVisible();
-  await expect(vis.getByTestId("disc-2")).toBeVisible();
+  await drawsGraphs(vis, 2);
+  const scene = region(page, "Animation");
+  await scene.getByRole("slider", { name: "Time" }).press("End");
+  await expect(scene.getByTestId("scene-caption")).toContainText("Collisions so far: 1 of 1");
+  await expect(scene.getByTestId("scene-caption")).not.toContainText("may skip collisions");
+  await expect(scene.getByTestId("box")).toBeVisible();
+  await expect(scene.getByTestId("disc-2")).toBeVisible();
 });
 
 test("discs: the head-on preset's table matches the line view's for the mapped blocks (R4)", async ({
@@ -520,10 +516,10 @@ test("discs: the CSV downloads hold the events and the samples, made in the brow
   end.forEach((v, i) => expect(Math.abs(last[i]! - v), `column ${i}`).toBeLessThan(1e-9));
 });
 
-test("discs: a saved run reopens from the experiment log into the discs view with its inputs", async ({
+test("discs: a saved run reopens from the experiment log on the discs page with its inputs", async ({
   page,
 }) => {
-  await switchToDiscs(page);
+  await openDiscs(page);
   await page.getByRole("button", { name: "ninety degrees", exact: true }).click();
   // Values no other test uses: disc 1 (1.5, 2.1) r 0.6 and disc 2 (4.4, 2.5) r 0.5 are 2.93 m
   // apart (> 1.1), and inside the 9.1 x 6.3 box.
@@ -555,13 +551,8 @@ test("discs: a saved run reopens from the experiment log into the discs view wit
   const row = logRow(page, runId);
   await expect(row).toContainText("physics.collisions.discs");
   await row.getByRole("link", { name: "Open" }).click();
-  await expect(page).toHaveURL(new RegExp(`/physics/collisions\\?run=${runId}`));
+  await expect(page).toHaveURL(new RegExp(`/physics/collisions/discs\\?run=${runId}`));
   await expect(page.getByText(/Loaded the inputs of run/)).toBeVisible();
-  // The page opens on the discs view (the run's model), not the line view.
-  await expect(page.getByRole("radio", { name: "Discs in a box" })).toHaveAttribute(
-    "aria-checked",
-    "true",
-  );
   await expect(page.getByRole("group", { name: "Block 1" })).toHaveCount(0);
   for (const [sel, value] of Object.entries(inputs)) {
     await expect(page.locator(sel)).toHaveValue(value);
@@ -573,9 +564,7 @@ test("discs: a saved run reopens from the experiment log into the discs view wit
   await expect(results(page).getByText("Collisions (all kinds)")).toHaveCount(0);
 });
 
-test("a saved line run still reopens into the line view (the page picks the view by model)", async ({
-  page,
-}) => {
+test("a saved blocks run reopens on the blocks page", async ({ page }) => {
   await page.goto("/physics/collisions");
   await page.getByRole("button", { name: "equal masses", exact: true }).click();
   await page.locator("#field-b1-mass").fill("1.9");
@@ -583,16 +572,12 @@ test("a saved line run still reopens into the line view (the page picks the view
   const runId = await shownRunId(page);
   await page.goto(`/physics/collisions?run=${runId}`);
   await expect(page.getByText(/Loaded the inputs of run/)).toBeVisible();
-  await expect(page.getByRole("radio", { name: "On a line" })).toHaveAttribute(
-    "aria-checked",
-    "true",
-  );
   await expect(page.locator("#field-b1-mass")).toHaveValue("1.9");
   await expect(page.getByRole("group", { name: "Disc 1" })).toHaveCount(0);
 });
 
 test("discs: a refused request shows the server's reason (overlapping discs)", async ({ page }) => {
-  await switchToDiscs(page);
+  await openDiscs(page);
   // Disc 2 starts 0.5 m from disc 1's centre, inside the radii sum of 1 m: the validator refuses.
   await page.locator("#field-d2-x0").fill("1.5");
   await page.getByRole("button", { name: "Run simulation" }).click();

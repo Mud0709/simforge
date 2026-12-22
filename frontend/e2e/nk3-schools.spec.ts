@@ -2,6 +2,8 @@ import { readFile } from "node:fs/promises";
 
 import { type Locator, type Page, expect, test } from "@playwright/test";
 
+import { drawsGraphs, showGraph } from "./helpers";
+
 // Roadmap 3.5, slice 3, end to end: browser -> Next.js -> FastAPI -> NumPy
 // (docs/plans/ROADMAP_3_5_PLAN.md, D3, D5, D6; slice 3 acceptance). The "Schools of thought"
 // panel sits on /economy/nk3 (region "Schools of thought"); its labels and chart titles are those
@@ -37,10 +39,10 @@ const panel = (page: Page) => page.getByRole("region", { name: "Schools of thoug
 
 type Trace = { name?: string; x?: number[]; y?: number[] };
 /** The traces handed to a Plotly chart, read from its graph div (as e2e/nk3-irf.spec.ts). */
-const traces = (scope: Locator, title: string) =>
-  scope
-    .getByRole("img", { name: title })
-    .evaluate((el) => (el as unknown as { data: Trace[] }).data.map((t) => ({ ...t })));
+const traces = async (scope: Locator, title: string) =>
+  (await showGraph(scope, title)).evaluate((el) =>
+    (el as unknown as { data: Trace[] }).data.map((t) => ({ ...t })),
+  );
 
 const preset = (page: Page, id: string) =>
   panel(page).getByLabel("Shock for the three sets").selectOption(id);
@@ -53,7 +55,7 @@ const runSchools = async (page: Page) => {
 };
 
 const open = async (page: Page) => {
-  await page.goto("/economy/nk3");
+  await page.goto("/economy/nk3/schools");
   // Library loaded from the API: the picker holds options.
   await expect(
     panel(page).getByLabel("Shock for the three sets").locator("option").first(),
@@ -86,7 +88,7 @@ test("each chart has three lines, one per set, labelled by name; x_0 = 1 and x_1
   await preset(page, "demand.one_off");
   await runSchools(page);
 
-  await expect(panel(page).locator(".chart")).toHaveCount(4);
+  await drawsGraphs(panel(page), 4);
   const titles = ["Output gap x", "Inflation gap π̃", "Real-rate gap r̃", "Unemployment gap ũ"];
   for (const title of titles) {
     const t = await traces(panel(page), title);

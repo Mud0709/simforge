@@ -1,5 +1,7 @@
 import { expect, test } from "@playwright/test";
 
+import { drawsGraphs } from "./helpers";
+
 // Hand-checked (as in backend/tests/api/test_quant_explore_api.py): row 4 has no date; in time
 // order alpha_col is 1, 2, 3, 4 (r1 = 0.25) and the dates step 1, 1, 7 days (one gap).
 const CSV = [
@@ -42,9 +44,10 @@ test("explore an uploaded file in time order and find its gap", async ({ page })
   const scatter = page.getByRole("img", { name: "Scatter matrix of alpha_col, beta_col" });
   await expect(scatter.locator(".main-svg").first()).toBeVisible();
   await expect(page.getByText(/could not be (drawn|loaded)/)).toHaveCount(0);
+  await page.getByRole("tab", { name: "alpha_col over time" }).click();
   await expect(page.getByTestId("time-summary")).toContainText("1 rows without a valid date");
   await expect(page.getByTestId("time-summary")).toContainText("1 gaps");
-  await expect(page.locator(".js-plotly-plot")).toHaveCount(3); // scatter matrix + 2 time plots
+  await drawsGraphs(page, 3); // scatter matrix + 2 time plots
 });
 
 test("the explore page asks for a dataset first", async ({ page }) => {

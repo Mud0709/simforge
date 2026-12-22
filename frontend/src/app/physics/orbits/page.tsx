@@ -12,15 +12,16 @@ export default function OrbitsPage() {
       <PageHeader
         title="Two-body orbits"
         lead="Give two bodies a starting position and speed, and watch the orbit they settle into."
+        links={
+          <Link href="/physics/orbits/integrators">See how solvers drift from this orbit</Link>
+        }
       >
         <p>
           Two point masses pull on each other with Newton&apos;s law of gravitation. Give the
           relative position and velocity of body 2 seen from body 1: the model finds the shape of
           the orbit (semi-major axis, eccentricity, period) and solves Kepler&apos;s equation at
           each sample time, with no time step. Both bodies move on ellipses about the barycentre,
-          and every run checks that energy and angular momentum stay constant. To see how
-          step-by-step solvers drift from this exact orbit, open the{" "}
-          <Link href="/physics/orbits/integrators">long-run integrator comparison</Link>.
+          and every run checks that energy and angular momentum stay constant.
         </p>
       </PageHeader>
       <OrbitsLab />

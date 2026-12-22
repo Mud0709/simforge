@@ -33,7 +33,7 @@ function expectClose(actual: number, expected: number, rel = 1e-5) {
 test("sweep the drive frequency, compare with the formulas, find the run in the log and reopen it", async ({
   page,
 }) => {
-  await page.goto("/physics/oscillator");
+  await page.goto("/physics/oscillator/resonance");
   const m = 1.3;
   const k = 31.7;
   const b = 0.9;
@@ -87,7 +87,7 @@ test("sweep the drive frequency, compare with the formulas, find the run in the 
   await expect(row).toContainText("physics.oscillator.resonance_sweep");
   await expect(row).toContainText(/peak .+ rad\/s/);
   await row.getByRole("link", { name: "Open" }).click();
-  await expect(page).toHaveURL(new RegExp(`/physics/oscillator\\?run=${sweepId}`));
+  await expect(page).toHaveURL(new RegExp(`/physics/oscillator/resonance\\?run=${sweepId}`));
   await expect(page.getByText(/Loaded the inputs of run/)).toBeVisible();
   const reopened = panel(page);
   await expect(reopened.getByLabel(/^Mass/)).toHaveValue("1.3");
@@ -97,14 +97,12 @@ test("sweep the drive frequency, compare with the formulas, find the run in the 
   await expect(reopened.getByLabel(/^Lowest drive frequency/)).toHaveValue("3");
   await expect(reopened.getByLabel(/^Highest drive frequency/)).toHaveValue("7");
   await expect(reopened.getByLabel(/^Number of frequencies/)).toHaveValue("15");
-  // The simulation form beside it is untouched.
-  await expect(page.getByLabel(/^Mass/)).toHaveValue("1");
 });
 
 test("zeta above 1/sqrt 2 has no exact peak: w_r and A_max are absent and the best point is the lowest frequency", async ({
   page,
 }) => {
-  await page.goto("/physics/oscillator");
+  await page.goto("/physics/oscillator/resonance");
   // m = 1, k = 25.3, b = 7.7: zeta = b / (2 sqrt(mk)) = 7.7 / 10.06 = 0.765 > 0.7071, and
   // b < 2 sqrt(mk) = 10.06, so it is still underdamped (the server accepts it).
   await setInputs(page, {
@@ -137,7 +135,7 @@ test("zeta above 1/sqrt 2 has no exact peak: w_r and A_max are absent and the be
 test("the server's reason is shown when the range is empty, and no result appears", async ({
   page,
 }) => {
-  await page.goto("/physics/oscillator");
+  await page.goto("/physics/oscillator/resonance");
   // The combined rule omega_min < omega_max is checked by the server, not by the form.
   await setInputs(page, { "Lowest drive frequency": "9", "Highest drive frequency": "4" });
   await panel(page).getByRole("button", { name: "Sweep drive frequency" }).click();

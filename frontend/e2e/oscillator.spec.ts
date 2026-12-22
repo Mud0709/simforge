@@ -1,6 +1,6 @@
 import { expect, test, type Page } from "@playwright/test";
 
-import { logRow, shownRunId, navLink } from "./helpers";
+import { drawsGraphs, logRow, navLink, showGraph, shownRunId } from "./helpers";
 
 // Full stack for the harmonic oscillator (roadmap 2.3): browser -> Next.js -> FastAPI ->
 // SciPy -> SQLite. Every run uses inputs no other test uses and is found in the log by its
@@ -82,8 +82,11 @@ test("Simple preset: undamped SHM has w0 = sqrt(k/m), no Q, no steady state", as
     "Pass",
   );
   const vis = region(page, "Visualisation");
-  await expect(vis.locator(".chart .main-svg").first()).toBeVisible();
-  await expect(vis.locator(".chart")).toHaveCount(2); // no resonance curve without a drive
+  await showGraph(vis, "Displacement against time");
+  await showGraph(vis, "Energy against time");
+  // No resonance curve without a drive.
+  await vis.getByRole("tab", { name: "Resonance" }).click();
+  await expect(vis.locator(".chart")).toHaveCount(0);
 
   await logAndReopen(page, runId, inputs);
 });
@@ -116,7 +119,8 @@ test("Damped preset: gamma, zeta, Q and the damped period from their formulas", 
   await expect(
     validation.getByText("Saved to experiment log").locator("xpath=following-sibling::dd[1]"),
   ).toHaveText("Yes");
-  await expect(region(page, "Visualisation").locator(".chart")).toHaveCount(2);
+  await showGraph(region(page, "Visualisation"), "Displacement against time");
+  await showGraph(region(page, "Visualisation"), "Energy against time");
 
   await logAndReopen(page, runId, inputs);
 });
@@ -147,7 +151,7 @@ test("Driven preset at resonance: A = F0/(b w0), phase lag pi/2, and the resonan
     "Pass",
   );
   const vis = region(page, "Visualisation");
-  await expect(vis.locator(".chart")).toHaveCount(3); // displacement, energy, resonance
+  await drawsGraphs(vis, 3); // displacement, energy, resonance
   await expect(
     vis
       .getByRole("img", {
@@ -180,7 +184,7 @@ test("pin a reference run and see its curve on the displacement and energy chart
     .not.toBe(referenceId);
 
   for (const title of ["Displacement against time", "Energy against time"]) {
-    const chart = page.getByRole("img", { name: title });
+    const chart = await showGraph(page, title);
     await expect(chart.locator(".legendtext", { hasText: "reference run" }).first()).toBeVisible();
     const faded = await chart.evaluate((el) =>
       (

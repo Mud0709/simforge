@@ -1,5 +1,7 @@
 import { expect, test } from "@playwright/test";
 
+import { drawsGraphs, unfold } from "./helpers";
+
 // Roadmap 6.3 and 6.4, full stack: momentum lookbacks on the momentum sample, ranked in-sample
 // and graded out-of-sample, with the shuffle null and the deflated Sharpe ratio.
 test("see how the best of many settings fares out of sample", async ({ page }) => {
@@ -26,6 +28,7 @@ test("see how the best of many settings fares out of sample", async ({ page }) =
   await expect(lab.getByTestId("overfit-degradation")).toContainText("asymptotic guide");
   await expect(lab.getByTestId("overfit-split")).toContainText("252 a year");
   // Momentum: one line chart, the scatter and the null histogram.
-  await expect(lab.locator(".js-plotly-plot")).toHaveCount(3);
+  await drawsGraphs(lab, 3);
+  await unfold(lab, "Assumptions and checks");
   await expect(lab.getByRole("heading", { name: "Checks" })).toBeVisible();
 });
