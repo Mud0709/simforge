@@ -9,9 +9,9 @@ other branch is warned by the start brief and shown this file from origin/<worki
 # SimForge handoff
 
 ## Next action
-Merge in this order: the 16 bug fixes (`fix/bug-hunt-phases-0-6`, PR #73), then the second
-review's fixes (`fix/untidy-data-files`, PR #74), then the new page layout
-(`feature/simple-simulator-layout`, pushed, no PR yet), which already contains both. GitHub CI is
+PR #73 (16 bug fixes) is merged. Next: merge PR #74 (`fix/untidy-data-files`), then the PR for the
+new page layout (`feature/simple-simulator-layout`), which already contains #74. PR #71 is an
+earlier design of the same pages, superseded by this layout: do not merge it. GitHub CI is
 the full check (decision 2026-12-10). Known red: none.
 
 ## Open decisions
