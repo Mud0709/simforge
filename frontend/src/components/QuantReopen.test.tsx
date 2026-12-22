@@ -281,6 +281,7 @@ describe("reopening a saved run", () => {
       { ...DATASET, sha256: "9".repeat(64) },
     );
     expect(note).toHaveTextContent("only positions (column 2, column 3, date column 1)");
+    expect(note).toHaveTextContent("To repeat this run: choose the same file; name its columns.");
     expect(screen.getByLabelText(/Numeric columns/)).toHaveValue("");
     cleanup();
     note = await reopenThenChoose(
@@ -290,6 +291,31 @@ describe("reopening a saved run", () => {
     );
     expect(note).toHaveTextContent("the same 2-step cleaning recipe");
     expect(screen.getByLabelText(/Numeric columns/)).toHaveValue("");
+  });
+
+  it("does not fill columns when the file was read with other settings", async () => {
+    const run = record("quant.data.explore", { columns: [1], time_column: null });
+    run.inputs.options.missing_markers = ["-999"];
+    const note = await reopenThenChoose(ExploreLab, run, "explore-reopened");
+    // With NA instead of -999 as the marker, every -999 would count as data.
+    expect(note).toHaveTextContent(
+      "profile it with the saved settings (delimiter comma, missing-value markers -999)",
+    );
+    expect(note).not.toHaveTextContent("choose the same file");
+    expect(screen.getByLabelText(/Numeric columns/)).toHaveValue("");
+  });
+
+  it("says why when the chosen file can no longer be read", async () => {
+    const file = new File(["x"], "prices.csv");
+    file.arrayBuffer = () => Promise.reject(new DOMException("changed", "NotReadableError"));
+    await reopenThenChoose(
+      ExploreLab,
+      record("quant.data.explore", { columns: [1], time_column: null }),
+      "explore-reopened",
+      { ...DATASET, source: { kind: "upload", file } },
+    );
+    await userEvent.click(screen.getByRole("button", { name: /^Explore/ }));
+    expect(await screen.findByRole("alert")).toHaveTextContent(/moved or changed; choose it again/);
   });
 
   it("opens a cleaning run on the dataset page instead of refusing it", async () => {

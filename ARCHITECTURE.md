@@ -334,8 +334,13 @@ bytes equal a bundled sample is reported as that sample (`source: "sample"`, its
 whichever way it arrived, so it replays without the file and with an identical verdict
 (2026-12-10; before, the provenance label alone made such a replay "differs"). The model stays
 v1.0.0: no output changes for any other input, and a version bump would refuse every stored
-profile's replay (409). The one exception to "outputs change only with a version bump": such
-an upload saved before the change still replays "differs", on `source` and `sample_id` alone. Because there is no authentication, the
+profile's replay (409). An exception to "outputs change only with a version bump": such
+an upload saved before the change still replays "differs", on `source` and `sample_id` alone.
+Three bug fixes of 2026-12-22 are exceptions for the same reason (versions kept, so every other
+stored run still replays): an OLS run holding a robust error that was only rounding noise, and any
+run whose recipe forward-filled past an invalid cell, replay as "differs"; a backtest with a price
+move above 10¹²-fold, or a projectile with a drag rate between 0 and 1e-200 s⁻¹, is refused.
+Because there is no authentication, the
 experiment log is visible to anyone using the deployment; no stronger isolation is claimed.
 
 Parsing uses the standard `csv` module and statistics use NumPy. Pandas arrived in Phase 5

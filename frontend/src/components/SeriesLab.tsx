@@ -382,6 +382,7 @@ function AnalyseSection() {
       if (id !== latest.current) return;
       setResult(out);
       setResultKey(requestKey);
+      reopened.forget();
     } catch (err) {
       if (id === latest.current) setError(requestError(err));
     } finally {

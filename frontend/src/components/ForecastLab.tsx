@@ -405,6 +405,7 @@ function ForecastSection() {
       if (id !== latest.current) return;
       setResult(out);
       setResultKey(requestKey);
+      reopened.forget();
       const methodsOut = out.forecasts.map((f) => f.method);
       setBanded((b) =>
         b !== null && methodsOut.includes(b)
@@ -642,6 +643,7 @@ function CoverageSection() {
       if (id !== latest.current) return;
       setResult(out);
       setResultKey(requestKey);
+      reopened.forget();
     } catch (err) {
       if (id === latest.current) setError(requestError(err));
     } finally {

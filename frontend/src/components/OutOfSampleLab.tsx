@@ -407,6 +407,7 @@ function WalkForwardSection() {
       if (id !== latest.current) return;
       setResult(out);
       setResultKey(requestKey);
+      reopened.forget();
     } catch (err) {
       if (id === latest.current) setError(requestError(err));
     } finally {
@@ -725,6 +726,7 @@ function SharpeCoverageSection() {
       if (id !== latest.current) return;
       setResult(out);
       setResultKey(requestKey);
+      reopened.forget();
     } catch (err) {
       if (id === latest.current) setError(requestError(err));
     } finally {

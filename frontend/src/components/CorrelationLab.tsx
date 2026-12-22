@@ -168,6 +168,7 @@ function MatrixSection() {
       if (id !== latest.current) return;
       setResult(response);
       setResultKey(requestKey);
+      reopened.forget();
       setPair(0);
       setScatter(null);
     } catch (err) {
@@ -433,6 +434,7 @@ function CoverageSection() {
         }),
       );
       setResultKey(requestKey);
+      reopened.forget();
     } catch (err) {
       setError(requestError(err));
     } finally {

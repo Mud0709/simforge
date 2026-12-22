@@ -161,6 +161,7 @@ export function QuantLab() {
       if (id !== latestRequest.current) return; // a newer request has started
       setResult(response);
       setResultKey(key);
+      reopened.forget();
       setResultSource(requestSource);
       setDataset({
         label:

@@ -1179,10 +1179,11 @@ one predictor is 1 for group A and 0 otherwise, and all of group A's responses a
 residuals are all 0, so its robust variance is 0. On a computer the residuals come out near
 10⁻¹⁶ instead, and dividing by that noise once gave "p below 10⁻¹³⁰": rounding error dressed up
 as overwhelming evidence. SimForge now estimates how large an SE rounding alone could produce,
-and shows a dash when the computed one is no larger. Zero spread in a few rows is not proof of
+and shows a dash when the computed one is no larger (after removing the extra error that
+nearly related predictors add). Zero spread in a few rows is not proof of
 certainty; it means those rows cannot tell you their spread.
 
-<!-- src: backend/src/simforge/quant/stats/ols.py:173-177 -->
+<!-- src: backend/src/simforge/quant/stats/ols.py:186-190 -->
 ```python
     one_minus_h = 1.0 - leverage
     weights: dict[str, FloatArray | None] = {
@@ -1262,7 +1263,7 @@ nearly the predictors duplicate each other), so a problem with κ = 10⁵ loses 
    split into two parts whose sum is exact, Dekker's trick, and each row summed by
    `math.fsum`), solve for the correction, and add it.
 
-<!-- src: backend/src/simforge/quant/stats/ols.py:142-147 -->
+<!-- src: backend/src/simforge/quant/stats/ols.py:153-158 -->
 ```python
     b = solve(ys)
     resid = exact_residual(xs, ys, b)

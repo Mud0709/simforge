@@ -373,3 +373,26 @@ def test_a_small_but_real_robust_error_is_kept() -> None:
     # The residuals carry about 4e-16 of rounding against 5e-10: 1e-6 relative.
     assert f.hc_se["HC0"][0] == pytest.approx(delta / 2.0, rel=1e-5)
     assert not f.hc_rounding
+
+
+@pytest.mark.parametrize("powers", [(1,), (1, 2)])
+@pytest.mark.parametrize("seed", range(8))
+def test_exactly_fitted_group_beside_a_badly_scaled_trend(
+    powers: tuple[int, ...], seed: int
+) -> None:
+    # Group B follows a trend in the year (condition number about 4e2, and 2e5 with its square),
+    # which spreads rounding error into A's projection row; A's robust variance is still 0.
+    a = np.array([1.0] * 4 + [0.0] * 20)
+    year = np.concatenate([np.zeros(4), 2000.0 + np.arange(20)])
+    noise = np.random.default_rng(seed).normal(size=20)
+    y = np.concatenate([np.full(4, 4.0), 50.0 + 0.3 * np.arange(20) + noise])
+    x = np.column_stack([a, 1.0 - a, *[year**k for k in powers]])
+    f = fit(x, y, False)
+    for name in ("HC0", "HC1", "HC2", "HC3"):
+        assert f.hc_se[name][0] is None
+        assert all(v is not None for v in f.hc_se[name][1:])
+    # A real scatter of +-1e-9 in A is kept: HC0 variance 4d^2/16, so SE = d/2.
+    y[:4] += np.array([1e-9, -1e-9, 1e-9, -1e-9])
+    # The sum 4 + 1e-9 is rounded to 4e-16 (4e-7 of d); A's row keeps noise of about
+    # 1e-12 beside it, 1e-3 of the SE.
+    assert fit(x, y, False).hc_se["HC0"][0] == pytest.approx(5e-10, rel=1e-2)

@@ -544,3 +544,16 @@ def test_compounded_equity_outside_the_float_range_is_refused(
     r = client.post(URL, json=bare(prices, strategy={"kind": "buy_and_hold"}))
     assert r.status_code == 422, r.text
     assert "compounded equity leaves the range" in r.json()["detail"]
+
+
+def test_resampled_paths_that_overflow_still_have_a_drawdown(client: TestClient) -> None:
+    # 13 rises of 1e11: the path itself stays finite (1e143), but a bootstrap resample that draws
+    # 28 of them passes 1e308. Its drawdown is still between 0 and 1.
+    exponents = [-140.0 + 11 * min(13, max(0, (i - 167) // 3)) for i in range(300)]
+    values = [10.0**e * (1 + 1e-4 * i) for i, e in enumerate(exponents)]
+    body = bare(values)
+    del body["strategy"]
+    r = client.post(URL.replace("/run", "/walk-forward"), json={**body, **ROUTES["walk-forward"]})
+    assert r.status_code == 200, r.text
+    low, high = r.json()["uncertainty"]["bootstrap"]["max_drawdown"]
+    assert 0.0 <= low <= high <= 1.0

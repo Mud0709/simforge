@@ -20,7 +20,7 @@ export function useReopenedRun(
   apply: (run: LoggedRun) => string | void,
   elsewhere: readonly string[] = [],
   reportFailures = true,
-): { note: string | null; error: string | null } {
+): { note: string | null; error: string | null; forget: () => void } {
   const [note, setNote] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const { reopened, setReopened } = useQuantData();
@@ -60,5 +60,10 @@ export function useReopenedRun(
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  return { note, error };
+  /** Call once the run has been computed again: later visits to the page start fresh. */
+  function forget() {
+    if (reopened !== null && modelIds.includes(reopened.model_id)) setReopened(null);
+  }
+
+  return { note, error, forget };
 }

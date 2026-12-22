@@ -149,4 +149,4 @@ def test_exactly_fitted_group_is_undefined_not_a_500(client: TestClient) -> None
     for row in a["robust"]:
         for field in ("se", "t", "p_value", "p_below", "interval_low", "interval_high"):
             assert row[field] is None
-    assert any("fitted exactly (for example a group" in n for n in out["notes"])
+    assert any("told apart from rounding error" in n for n in out["notes"])

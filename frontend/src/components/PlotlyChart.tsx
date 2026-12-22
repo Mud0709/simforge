@@ -63,6 +63,15 @@ export function PlotlyChart({ data, layout, title, height }: Props) {
   const [failed, setFailed] = useState<"load" | "draw" | null>(null);
   const hidden = useMemo(() => hiddenOnLogAxes(data, layout), [data, layout]);
 
+  // The colours are read when the chart is drawn, so a theme change draws it again.
+  const [theme, setTheme] = useState(0);
+  useEffect(() => {
+    const dark = window.matchMedia?.("(prefers-color-scheme: dark)");
+    const redraw = () => setTheme((n) => n + 1);
+    dark?.addEventListener("change", redraw);
+    return () => dark?.removeEventListener("change", redraw);
+  }, []);
+
   useEffect(() => {
     let cancelled = false;
     const el = ref.current;
@@ -103,7 +112,7 @@ export function PlotlyChart({ data, layout, title, height }: Props) {
     return () => {
       cancelled = true;
     };
-  }, [data, layout]);
+  }, [data, layout, theme]);
 
   useEffect(() => {
     const el = ref.current;

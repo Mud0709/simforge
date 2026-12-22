@@ -290,6 +290,7 @@ export function ExploreLab() {
       if (id !== latest.current) return;
       setResult(response);
       setResultKey(requestKey);
+      reopened.forget();
     } catch (err) {
       if (id !== latest.current) return;
       setError(requestError(err));
