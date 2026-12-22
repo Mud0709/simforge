@@ -286,6 +286,12 @@ Each region is a labelled section, so tests and screen readers can find it. The 
 arranges content; each model supplies its own form, scene, charts and tables, split into one piece
 per region (e.g. `ProjectileCharts`, `ProjectileValidation`, `IntegratorOrders`).
 
+**"How to use this" is optional and closed by default.** A page can pass `PageHeader` a `guide`
+(`lib/workspace/guides.ts`): what it is for, what to try, how to read each mark on the graph, and
+where the model stops being realistic. A number quoted in a guide is what the page shows with its
+starting settings, and `e2e/guides.spec.ts` checks it against a real run. Solow and Monte Carlo
+have one so far.
+
 **Studies have their own pages.** Best angle, resonance, the four NK3 studies, cleaning,
 out-of-sample and the interval simulations used to sit below another model's page. Each now has
 a route and a menu entry. Those that are not a stored-run workspace use `Bench`: settings left,

@@ -291,6 +291,51 @@ main:focus {
   color: var(--muted);
 }
 
+.guide > summary {
+  color: var(--accent);
+}
+
+/* Four short columns, so the simulator stays on the screen below. */
+.guide-text {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(250px, 100%), 1fr));
+  gap: 16px 28px;
+  margin-top: 8px;
+  padding: 16px 20px;
+  font-size: 0.93rem;
+  line-height: 1.5;
+}
+
+.guide-text h2 {
+  margin: 0 0 4px;
+  font-size: 0.95rem;
+}
+
+.guide-text :is(p, li, dd) {
+  color: var(--fg);
+}
+
+.guide-text :is(ol, dl) {
+  margin: 0;
+}
+
+.guide-text ol {
+  padding-left: 1.2em;
+}
+
+.guide-text :is(li + li, dl > div + div) {
+  margin-top: 6px;
+}
+
+.guide-text :is(dt, dd) {
+  display: inline;
+  margin: 0;
+}
+
+.guide-text dt {
+  font-weight: 600;
+}
+
 .about-text {
   max-width: 75ch;
   padding: 6px 0 8px;

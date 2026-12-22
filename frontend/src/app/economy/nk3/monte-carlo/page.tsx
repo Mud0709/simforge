@@ -3,6 +3,7 @@ import Link from "next/link";
 
 import { PageHeader } from "@/components/PageHeader";
 import { Nk3MonteCarloLab } from "@/components/Nk3Studies";
+import { GUIDES } from "@/lib/workspace/guides";
 
 export const metadata: Metadata = { title: "Monte Carlo" };
 
@@ -12,6 +13,7 @@ export default function Nk3MonteCarloPage() {
       <PageHeader
         title="Monte Carlo"
         lead="Hit the economy with random shocks every period and see how widely its paths spread."
+        guide={GUIDES.nk3MonteCarlo}
         links={
           <>
             <Link href="/economy/nk3">Back to the New Keynesian model</Link>
