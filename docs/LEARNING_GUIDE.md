@@ -2062,7 +2062,7 @@ what's allowed.
 
 ### [2] Sending it: `frontend/src/lib/api/client.ts:87-117`
 
-<!-- src: frontend/src/lib/api/client.ts:261-276 -->
+<!-- src: frontend/src/lib/api/client.ts:272-287 -->
 ```ts
 async function request<T>(path: string, init?: RequestInit): Promise<T> {
   let res: Response;

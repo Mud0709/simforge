@@ -128,6 +128,16 @@ def _check_quotes(text: str, delimiter: str) -> None:
         i = text.find('"', i + 1)
 
 
+def _delimiter_hint(header: tuple[str, ...], used: Delimiter) -> str | None:
+    """Name the likely delimiter when the header was read as one column but holds another one."""
+    if len(header) != 1:
+        return None
+    for name, char in DELIMITER_CHARS.items():
+        if name != used and char in header[0]:
+            return f"the header contains a {name}, so try setting the delimiter to {name}."
+    return None
+
+
 def parse_csv(data: bytes, delimiter: Delimiter) -> ParsedTable:
     text, had_bom = _decode(data)
     _check_quotes(text, DELIMITER_CHARS[delimiter])
@@ -185,10 +195,12 @@ def parse_csv(data: bytes, delimiter: Delimiter) -> ParsedTable:
     if bad_total:
         details = "; ".join(f"row {r} (line {line}) has {n}" for r, line, n in bad)
         more = f", and {bad_total - len(bad)} more" if bad_total > len(bad) else ""
+        fields = "1 field" if len(header) == 1 else f"{len(header)} fields"
+        hint = _delimiter_hint(header, delimiter)
         raise DatasetError(
-            f"Every row must have {len(header)} fields, like the header. "
+            f"Every row must have {fields}, like the header. "
             f"{bad_total} row(s) do not: {details}{more}. Rows are never padded or dropped "
-            "automatically; check the delimiter setting, or fix these rows."
+            f"automatically; {hint or 'check the delimiter setting, or fix these rows.'}"
         )
     if not rows:
         raise DatasetError("The file has a header row but no data rows.")

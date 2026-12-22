@@ -4034,7 +4034,7 @@ about causation or about x values outside the data.
 | HC0-HC3 SEs and p, classical SE, F and its p, R², adjusted R², Breusch-Pagan, Jarque-Bera, Durbin-Watson, Cook's distance and standardised residuals against `statsmodels` 0.15 (development-only dependency) | Independent implementation |
 | Cook's distance equal to refitting with each row left out | Independent method |
 | A group of four equal responses beside one of six: the exact group's HC0-HC3 are null at scales 1, 0.1 and 10^±8, the other group's equal the fractions Σe²/36, ×10/8, ×6/5 and ×36/25; scatter of 2⁻³¹ in the exact group gives its true SE again; the same beside a year column and its square | Hand-derived |
-| Edge cases: exact line (perfect, nulls, no errors); constant response; no intercept (uncentred, no F, constant predictor noted); leverage 1 (HC2/HC3 null only); 1 degree of freedom; inputs near 10³⁰⁰ and 10⁻³⁰⁰; rank refusals naming the predictor | Hand-derived, stated rules |
+| Edge cases: exact line (perfect, nulls, no errors); constant response; no intercept (uncentred, no F, constant predictor noted); leverage 1 (HC2/HC3 null only); 1 degree of freedom; inputs near 10³⁰⁰ and 10⁻³⁰⁰; a slope beyond the range of a double (x of order 2⁻¹⁰⁷⁰) is null, with no overflow warning; rank refusals naming the predictor | Hand-derived, stated rules |
 | Durbin-Watson by hand; Blom positions and the plot subset (count and last row) by hand | Hand-derived |
 | Listwise rows and the date order through the model; Wampler1 as a perfect fit with nulls | Hand-derived |
 | 422s: unknown, repeated or non-numeric column, the response among the predictors, 11 predictors, a repeated HC type, too few rows, a non-date date column, confidence 0.9500001 | Contract |
@@ -4198,7 +4198,7 @@ series and period only. No statsmodels at run time: every method is SimForge's o
 | Seasonal naive | ŷ_{T+j} = y_{T+j−m(k+1)}, k = ⌊(j − 1)/m⌋; σ̂² over the T − m seasonal changes; SD σ̂√(k + 1) | Approximate |
 | Drift | ŷ = y_T + j(y_T − y₁)/(T − 1); σ̂² = Σ(dₜ − d̄)²/(T − 2) over the increments; SD σ̂√(j(1 + j/(T − 1))) (FPP3 prints T; T − 1 is the exact variance) | Approximate (variance exact for a random walk with drift) |
 | AR(p) | Conditional least squares on rows p+1..T by one unpivoted QR of [1, lags, y]; σ̂² = RSS/(n_eff − p − 1); RSS ≤ (8ε)²Σy² is an exact fit (σ̂ = 0); points by recursion; SD σ̂√(Σ_{j<h} ψⱼ²) (plug-in) | Approximate (estimates taken as known) |
-| AR order | AIC = n ln(RSS/n) + 2(k + 1) for k = 1..min(12, ⌊T/10⌋), every order on the same rows from one QR; rank-deficient orders skipped; ties to the smaller order | Stated rule |
+| AR order | AIC = n ln(RSS/n) + 2(k + 1) for k = 1..min(12, ⌊T/10⌋), every order on the same rows from one QR; rank-deficient orders skipped; ties to the smaller order. The reported AICs are of the series divided by a power of two: only differences between orders mean anything | Stated rule |
 | AR SEs | 5.4's classical SEs of the same regression | Conditional, asymptotic |
 | AR roots | `numpy.roots`; largest \|root\| ≥ 1 − 10⁻⁸ is "not stationary" (a note: intervals grow without bound) | Stated rule |
 | Ljung-Box on AR residuals | 5.5's Q with h = 10 (or 2m), capped at ⌊n_eff/5⌋; χ² on h − p df, null if ≤ 0 or σ̂ = 0 | Asymptotic |
