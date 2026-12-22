@@ -156,33 +156,37 @@ describe("which methods keep the energy right", () => {
     // θ = 0.25: bands 0.25/1.75 = 14% and 0.0625/3.9375 = 1.6%. RK4 loses
     // 1 − (1 − 3.391e-6 + 2.6e-8)^5027 = 1.7%.
     expect(run(0.25, 200, ALL)).toMatch(
-      /^Velocity Verlet and symplectic Euler kept the energy within 1\.6% and 14%.*all 200 swings.*RK4 lost 1\.7% and will keep.*Euler adds.*more than 1000 times/,
+      /^Velocity Verlet and symplectic Euler let the energy swing.*over 200 swings.*off by up to 1\.6% and up to 14%.*RK4 lost 1\.7% of its energy and will keep.*Euler adds.*more than 1000 times/,
     );
   });
   it("says when RK4 was closer, though it never gets the energy back", () => {
-    expect(run(0.05, 1, ALL)).toMatch(/the whole swing.*RK4 was closer still.*never gets it back/);
-    expect(run(0.1, 10, ["rk4"])).toMatch(/^RK4 kept the energy right to within 0\.01%/);
+    expect(run(0.05, 1, ALL)).toMatch(/over one swing.*RK4 ended closer.*never gets it back/);
+    expect(run(0.1, 10, ["rk4"])).toMatch(
+      /^RK4 lost less than 0\.01% of its energy over 10 swings/,
+    );
   });
   it("says nobody did when the steps are too long", () => {
     // 2π/2.5 = 2.5 steps per swing.
-    expect(run(2.5, 200, ALL)).toMatch(/didn't keep the energy right, with only about 2\.5 steps/);
+    expect(run(2.5, 200, ALL)).toMatch(
+      /^With only about 2\.5 steps.*couldn't keep the energy right/,
+    );
     expect(run(3, 200, ["rk4"])).toMatch(/RK4 ended with more than 1000 times/);
     expect(run(1, 1000, ["rk4"])).toContain("lost almost all");
   });
   it("describes Euler on its own", () => {
     // (1 + 0.01)^63 = 1.87.
-    expect(run(0.1, 1, ["euler"])).toMatch(/^Euler didn't.*It adds energy.*87% too much/);
+    expect(run(0.1, 1, ["euler"])).toMatch(/^Euler adds energy.*87% too much/);
     // (1 + 0.0225)^42 = 2.546.
     expect(run(0.15, 1, ["euler"])).toContain("2.5 times its starting energy");
   });
-  it("only says a method kept the energy when it stayed within a fifth", () => {
+  it("gives the measured error and never says a method kept the energy", () => {
     for (let theta = 0.02; theta < 3.2; theta += 0.07)
       for (const periods of [1, 10, 200]) {
         const text = run(theta, periods, ALL)!;
-        const verlet = theta < 2 && theta ** 2 / (4 - theta ** 2) <= 0.2;
-        const symplectic = theta < 2 && theta / (2 - theta) <= 0.2;
-        expect(/^Velocity Verlet( and symplectic Euler)? kept/.test(text), text).toBe(verlet);
-        expect(/^Velocity Verlet and symplectic Euler kept/.test(text), text).toBe(symplectic);
+        expect(text).not.toMatch(/\bkept\b/);
+        // The band is proved only while θ < 2.
+        expect(text.includes("without drifting away"), text).toBe(theta < 2);
+        expect(text.includes("blew up"), text).toBe(theta >= 2);
       }
   });
 });
@@ -217,14 +221,18 @@ describe("which method keeps the planet in its orbit", () => {
       { method: "rk4" },
       { method: "velocity_verlet", path: path(0.3, 1.02) },
     ]);
-    expect(text).toMatch(/^RK4 and velocity Verlet kept the planet.*both were within 2% of/);
-    expect(text).toContain("Euler let it drift outwards");
+    expect(text).toMatch(
+      /^RK4 came closest to keeping the planet.*less than 0\.01% off.*Velocity Verlet was up to 2% off\./,
+    );
+    expect(text).toMatch(/Euler was up to 50% off: .*drifts outwards/);
   });
   it("tells a turned ellipse from a lost one", () => {
     const turned = { method: "velocity_verlet", path: path(0.7, 1, 0.3), energy: 0.01 };
-    expect(orbit(0.7, [{ method: "rk4" }, turned])).toContain("kept its size but slowly turned");
+    expect(orbit(0.7, [{ method: "rk4" }, turned])).toContain(
+      "the whole orbit slowly turned round",
+    );
     expect(orbit(0.7, [{ method: "rk4" }, { ...turned, stop: "escape" }])).toContain(
-      "too long for velocity Verlet",
+      "Velocity Verlet lost it",
     );
   });
   it("says what a coarser step cost", () => {
@@ -232,15 +240,17 @@ describe("which method keeps the planet in its orbit", () => {
       { method: "rk4", steps: 1000 },
       { method: "rk4", steps: 10, stop: "escape" },
     ]);
-    expect(text).toMatch(/1,000 steps.*it was within 0\.01%.*With only 10 steps, RK4 lost it\.$/);
+    expect(text).toMatch(
+      /1,000 steps.*RK4 was less than 0\.01% off.*With only 10 steps, RK4 lost it\.$/,
+    );
   });
   it("handles runs where every method lost it, and two stars", () => {
     expect(orbit(0, [{ method: "euler", stop: "escape" }])).toMatch(
-      /^Euler didn't keep the planet.*It drifted outwards/,
+      /^Euler lost the planet before the end/,
     );
     expect(orbit(0, [{ method: "rk4", stop: "close_encounter" }])).toMatch(
-      /didn't.*Try more steps/,
+      /lost the planet.*Try more steps/,
     );
-    expect(orbit(0, [{ method: "rk4" }], 1)).toContain("the second body");
+    expect(orbit(0, [{ method: "rk4", stop: "escape" }], 1)).toContain("the second body");
   });
 });

@@ -20,8 +20,8 @@ export const physicsMotion: Answers = {
 const capital = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
 /** A small fraction as a percentage, without a string of zeros. */
 const small = (f: number) => (f < 1e-4 ? "less than 0.01%" : percent(f));
-/** The same after "within". */
-const within = (f: number) => (f < 1e-4 ? "0.01%" : percent(f));
+/** The furthest something was off: "up to 1.6%". */
+const upTo = (f: number) => (f < 1e-4 ? small(f) : `up to ${percent(f)}`);
 
 function airStory(r: ResponseOf["physics.projectile.quadratic_drag"]): string | null {
   const { launch_angle_deg: angle, launch_height: height, drag_constant: drag } = r.parameters;
@@ -137,13 +137,12 @@ function grown(ratio: number | null): string {
 }
 
 function energyStory(r: Swings): string | null {
-  const swings = count(r.periods, "swing");
+  const swings = r.periods === 1 ? "one swing" : count(r.periods, "swing");
   const steady = (m: string) => m === "symplectic_euler" || m === "velocity_verlet";
-  // Proved for these two while w h < 2: the energy error stays inside a fixed band.
+  // Proved for these two while w h < 2: the energy error stays inside a fixed band. The page's
+  // own check compares the run with that band, so no closeness limit is chosen here.
   const good = r.energy
-    .filter(
-      (e) => steady(e.method) && !e.diverged && e.theta < 2 && e.max_relative_energy_error <= 0.2,
-    )
+    .filter((e) => steady(e.method) && !e.diverged && e.theta < 2)
     .sort((a, b) => a.max_relative_energy_error - b.max_relative_energy_error);
   const rk4 = r.energy.find((e) => e.method === "rk4");
   const euler = r.energy.find((e) => e.method === "euler");
@@ -154,110 +153,114 @@ function energyStory(r: Swings): string | null {
   const out: string[] = [];
   if (good.length > 0) {
     out.push(
-      `${capital(names(good))} kept the energy within ` +
-        `${list([...new Set(good.map((e) => within(e.max_relative_energy_error)))])} of the right value for ${r.periods === 1 ? "the whole swing" : `all ${swings}`}, without drifting away.`,
+      `${capital(names(good))} ${good.length > 1 ? "let the energy swing" : "lets the energy swing"} around the right value: ` +
+        `over ${swings} it was off by ${list(good.map((e) => upTo(e.max_relative_energy_error)))}, without drifting away.`,
     );
-    if (rk4)
-      out.push(
-        lost !== null && Math.abs(lost) < good[0]!.max_relative_energy_error
-          ? "RK4 was closer still, but it loses a little energy every swing and never gets it back."
-          : rk4Alone(lost),
-      );
-  } else if (rk4 && lost !== null && Math.abs(lost) <= 0.05) {
+  } else if (bad.length > 0) {
+    const perSwing = (2 * Math.PI) / bad[0]!.theta;
     out.push(
-      `RK4 kept the energy right to within ${within(Math.abs(lost))} over ${swings}, but it loses a little every swing and never gets it back.`,
+      `With only about ${num(perSwing, 2)} ${num(perSwing, 2) === "1" ? "step" : "steps"} in each swing, ${names(bad)} couldn't keep the energy right and it blew up.`,
     );
-  } else {
-    const perSwing = (2 * Math.PI) / r.energy[0]!.theta;
-    out.push(
-      `${capital(names(r.energy))} didn't keep the energy right` +
-        (perSwing < 10 ? `, with only about ${num(perSwing, 2)} steps in each swing.` : "."),
-    );
-    if (rk4) out.push(rk4Alone(lost));
   }
+  if (rk4)
+    out.push(
+      good.length > 0 && lost !== null && Math.abs(lost) < good[0]!.max_relative_energy_error
+        ? `RK4 ended closer, ${small(Math.abs(lost))} off, but loses a little every swing and never gets it back.`
+        : rk4Alone(lost, good.length > 0 ? "" : ` over ${swings}`),
+    );
   if (euler)
     out.push(
-      `${r.energy.length === 1 ? "It" : "Euler"} adds energy at every step, and ended with ${grown(euler.diverged ? null : euler.final_energy_ratio)}.`,
+      `Euler adds energy at every step, and ended with ${grown(euler.diverged ? null : euler.final_energy_ratio)}.`,
     );
-  if (bad.length > 0 && good.length + (rk4 ? 1 : 0) + (euler ? 1 : 0) > 0 && out.length < 3)
-    out.push(`The steps were too long for ${names(bad)}.`);
   return out.join(" ");
 }
 
-function rk4Alone(lost: number | null): string {
+function rk4Alone(lost: number | null, over: string): string {
   if (lost === null || lost < 0) return `RK4 ended with ${grown(lost === null ? null : 1 - lost)}.`;
   return lost > 0.995
-    ? "RK4 lost almost all of its energy."
-    : `RK4 lost ${small(lost)} and will keep losing it.`;
+    ? `RK4 lost almost all of its energy${over}.`
+    : `RK4 lost ${small(lost)} of its energy${over} and will keep losing it.`;
 }
 
-/** The furthest a run's last orbit strays from the exact ellipse, as a share of the distance. */
-function stray(r: Orbits, path: { x: number[]; y: number[] }): number {
+/**
+ * The furthest a run's last orbit strays from the exact ellipse, as a share of the distance, and
+ * the same after turning the ellipse to where it fits best.
+ */
+function stray(r: Orbits, path: { x: number[]; y: number[] }): { off: number; turned: number } {
   const { mu, h } = r.orbit;
   const r0 = Math.hypot(r.x0, r.y0);
   // The eccentricity vector points at the closest approach.
   const ex = (r.vy0 * h) / mu - r.x0 / r0;
   const ey = (-r.vx0 * h) / mu - r.y0 / r0;
-  return Math.max(
-    ...path.x.map((x, i) => {
-      const d = Math.hypot(x, path.y[i]!);
-      const exact = (h * h) / mu / (1 + (ex * x + ey * path.y[i]!) / d);
-      return Math.abs(d / exact - 1);
-    }),
-  );
+  const worst = (turn: number) => {
+    const [c, s] = [Math.cos(turn), Math.sin(turn)];
+    const [ax, ay] = [ex * c - ey * s, ex * s + ey * c];
+    return Math.max(
+      ...path.x.map((x, i) => {
+        const y = path.y[i]!;
+        const d = Math.hypot(x, y);
+        return Math.abs((d * (1 + (ax * x + ay * y) / d) * mu) / (h * h) - 1);
+      }),
+    );
+  };
+  const turns = Array.from({ length: 360 }, (_, i) => worst((i * Math.PI) / 180));
+  return { off: turns[0]!, turned: Math.min(...turns) };
 }
 
 function orbitStory(r: Orbits): string | null {
-  const at = (steps: number) => {
-    const runs = r.runs
+  const at = (steps: number) =>
+    r.runs
       .filter((x) => x.steps_per_orbit === steps)
       .map((x) => ({
         ...x,
-        off: x.stop_reason || !x.last_orbit_path.x.length ? Infinity : stray(r, x.last_orbit_path),
+        ...(x.stop_reason || !x.last_orbit_path.x.length
+          ? { off: Infinity, turned: Infinity }
+          : stray(r, x.last_orbit_path)),
       }))
       .sort((a, b) => a.off - b.off);
-    return { kept: runs.filter((x) => x.off <= 0.05), lost: runs.filter((x) => !(x.off <= 0.05)) };
-  };
   const fine = Math.max(...r.steps_per_orbit);
   const coarse = Math.min(...r.steps_per_orbit);
-  const { kept, lost } = at(fine);
-  if (kept.length + lost.length === 0) return null;
+  const runs = at(fine);
+  if (runs.length === 0) return null;
   const planet = r.m2 < r.m1 / 100 ? "the planet" : "the second body";
   const names = (xs: { method: Orbits["methods"][number] }[]) =>
     list(xs.map((x) => METHODS[x.method]));
   const steps = `${fine.toLocaleString("en")} steps per orbit`;
-  const euler = lost.find((x) => x.method === "euler");
+  const euler = runs.find((x) => x.method === "euler");
   const outward =
-    euler && (euler.stop_reason === "escape" || (euler.energy_envelope.hi.at(-1) ?? 0) > 0.05)
-      ? `Euler let it drift outwards, because each step goes straight on while the real path bends.`
-      : "";
-  if (kept.length === 0)
+    euler && (euler.stop_reason === "escape" || (euler.energy_envelope.hi.at(-1) ?? 0) > 0.05);
+  const others = outward && runs.length > 1 ? runs.filter((x) => x !== euler) : runs;
+  const failed = others.filter((x) => x.off === Infinity);
+  const [best, ...rest] = others.filter((x) => x.off < Infinity);
+  if (!best)
     return (
-      `${capital(names(lost))} didn't keep ${planet} in its orbit with ${steps}. ` +
-      (lost.length === 1 && outward
-        ? outward.replace("Euler let it drift", "It drifted")
-        : "The steps were too long to follow the bend. Try more steps per orbit.")
+      `${capital(names(failed))} lost ${planet} before the end, even with ${steps}. ` +
+      "The steps were too long to follow the bend. Try more steps per orbit."
     );
-  const worst = kept.at(-1)!;
+  const drift = `each step goes straight on while the real path bends, so ${planet} drifts outwards`;
   const out = [
-    `${capital(names(kept))} kept ${planet} in its orbit with ${steps}: on the last orbit ` +
-      `${kept.length > 1 ? (kept.length === 2 ? "both were" : "all were") : "it was"} within ${within(worst.off)} of the true path.`,
+    runs.length > 1
+      ? `${capital(METHODS[best.method])} came closest to keeping ${planet} in its orbit: ` +
+        `with ${steps} it was ${upTo(best.off)} off the true path on the last orbit.`
+      : `With ${steps}, ${METHODS[best.method]} was ${upTo(best.off)} off the true path on the last orbit` +
+        `${outward ? `: ${drift}` : ""}.`,
   ];
-  const others = lost.filter((x) => x !== euler || !outward);
-  // These two keep the orbit's size but can turn its long axis round.
-  const turned = others.every(
-    (x) => /symplectic|verlet/.test(x.method) && !x.stop_reason && x.max_abs_energy_error < 0.1,
-  );
-  if (others.length > 0)
+  if (rest.length > 0) {
+    const turning = rest.every((x) => x.off > 0.01 && x.turned < x.off / 2);
     out.push(
-      turned
-        ? `${capital(names(others))} kept its size but slowly turned the whole orbit round.`
-        : `The steps were too long for ${names(others)}.`,
+      `${capital(list(rest.map((x) => `${METHODS[x.method]} was ${upTo(x.off)} off`)))}` +
+        `${turning ? ", mostly because the whole orbit slowly turned round" : ""}.`,
     );
-  if (outward) out.push(outward);
-  if (lost.length === 0 && coarse < fine) {
-    const worse = at(coarse).lost;
-    if (worse.length > 0) out.push(`With only ${coarse} steps, ${names(worse)} lost it.`);
   }
+  if (failed.length > 0)
+    out.push(`${capital(names(failed))} lost it, because the steps were too long.`);
+  if (outward && runs.length > 1 && out.length < 3)
+    out.push(`Euler ${euler.off < Infinity ? `was ${upTo(euler.off)} off` : "lost it"}: ${drift}.`);
+  // What longer steps cost the method that did best.
+  const rough = coarse < fine && at(coarse).find((x) => x.method === best.method);
+  if (rough && out.length < 3)
+    out.push(
+      `With only ${coarse.toLocaleString("en")} steps, ${METHODS[best.method]} ${rough.off < Infinity ? `was ${upTo(rough.off)} off` : "lost it"}.`,
+    );
   return out.join(" ");
 }

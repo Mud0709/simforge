@@ -299,9 +299,9 @@ them against real ones.
 
 **Every page answers its question.** `lib/workspace/answers/` has one function per model that
 reads the result and answers the page's question in the question's own words, never with a bare yes
-or no. It returns null when the numbers support none of its sentences. Thresholds in the wording are
-choices, stated in the code: "kept the energy" means within 20% of the start, and "kept in orbit"
-means within 5% of the exact path.
+or no. It returns null when the numbers support none of its sentences. The integrator studies always give
+the measured error and never call an energy or an orbit "kept": the claim that an energy error
+doesn't drift is made only where it is proved (symplectic methods with ωh < 2).
 
 **Pages about SimForge itself.** `/` (a small launcher computed in the browser from the exact no-air
 formula, then the questions), `/guide`, `/faq` and `/about` are static and linked from the footer
