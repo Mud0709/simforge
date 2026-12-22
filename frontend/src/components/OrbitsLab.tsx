@@ -163,11 +163,9 @@ export function OrbitsLab() {
       validation={result && <OrbitsValidation result={result} />}
       placeholders={{
         visualisation:
-          "Pick a preset or set the masses and the starting state, then run. The paths of both " +
-          "bodies, the separation, the energies, the areal velocity and an animation appear here.",
-        results:
-          "The semi-major axis, eccentricity, period, periapsis and apoapsis, the escape speed " +
-          "and Kepler's third law, each labelled by how it was obtained.",
+          "Pick a preset or set the masses and the start, then run. The bodies move here, with " +
+          "graphs of their distance, energy and paths.",
+        results: "Run it to see the size and shape of the orbit, its period and the escape speed.",
         assumptions: "The model's assumptions are listed with every run.",
         validation:
           "Each run checks that the energy, the angular momentum and the eccentricity vector " +

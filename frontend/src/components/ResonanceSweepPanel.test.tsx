@@ -315,8 +315,8 @@ describe("ResonanceSweepPanel: the chart", () => {
     expect(data.map((t) => t.name)).toEqual([
       "Exact amplitude (formula)",
       "Simulated amplitude (numerical, DOP853)",
-      "Refined peak (numerical)",
-      "Exact peak ω_r (formula)",
+      "Biggest swing found (numerical)",
+      "Biggest swing (exact formula)",
     ]);
     const [exact, simulated, refined, exactPeak] = data as [Trace, Trace, Trace, Trace];
     expect(exact.line?.dash).toBe("dash");
@@ -345,7 +345,7 @@ describe("ResonanceSweepPanel: the chart", () => {
     expect(charts.get(CHART)!.data.map((t) => t.name)).toEqual([
       "Exact amplitude (formula)",
       "Simulated amplitude (numerical, DOP853)",
-      "Refined peak (numerical)",
+      "Biggest swing found (numerical)",
     ]);
   });
 });

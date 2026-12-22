@@ -14,6 +14,7 @@ import {
 } from "@/lib/api/client";
 import { requestError, useQuantData } from "@/lib/quant/dataset";
 import { fileSizeProblem, fileToBase64, parseMarkers } from "@/lib/quant/upload";
+import { TRY_THIS } from "@/lib/workspace/tryThis";
 import { QuantAssumptions, QuantCharts, QuantSummary, QuantValidation } from "./QuantResults";
 import { ReferenceNotice, ReferenceRunPanel } from "./ReferenceRunPanel";
 import { Workspace, runStatus } from "./Workspace";
@@ -334,6 +335,7 @@ export function QuantLab() {
 
   return (
     <Workspace
+      tryThis={TRY_THIS.datasets}
       runButton={
         <button type="submit" form="lab-form" disabled={status === "running"}>
           {status === "running" ? "Profiling…" : result ? "Profile again" : "Profile dataset"}
@@ -359,13 +361,11 @@ export function QuantLab() {
       assumptions={result && <QuantAssumptions result={result} />}
       validation={result && <QuantValidation result={result} />}
       placeholders={{
-        visualisation:
-          "Profile a dataset to see where values are missing and how each column is spread.",
+        visualisation: "Press Profile dataset to see each column and where values are missing.",
         results:
           "Row and column counts, types, missing values, duplicates and summaries appear here.",
-        assumptions: "How each cell is interpreted is listed with every profile.",
-        validation:
-          "Each profile reports its own accounting checks and the dataset's identity here.",
+        assumptions: "The rules for reading each cell appear here.",
+        validation: "Checks that every cell was counted once appear here.",
       }}
     />
   );

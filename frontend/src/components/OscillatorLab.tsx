@@ -213,15 +213,11 @@ export function OscillatorLab() {
       validation={result && <OscillatorValidation result={result} />}
       placeholders={{
         visualisation:
-          "Set the parameters (or pick a preset) and run the simulation. The displacement, the " +
-          "energy budget and, for a driven run, the resonance curve appear here.",
-        results:
-          "The natural frequency, damping and regime (formulas), the steady state of a driven " +
-          "run, and the final state from the numerical solution.",
+          "Pick a preset or set your own spring, then run it. The graphs of position and energy " +
+          "appear here.",
+        results: "Run it to see the natural frequency, the damping and where the mass ends up.",
         assumptions: "The model's assumptions are listed with every run.",
-        validation:
-          "Each run is checked against the exact solution and the energy balance, and the " +
-          "numerical cost is reported.",
+        validation: "Each run is checked against the exact solution and against its energy budget.",
       }}
     />
   );

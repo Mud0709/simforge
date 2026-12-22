@@ -64,13 +64,13 @@ function ChartsView({ result: r }: Props) {
     const nul: Data = {
       x: [o.null_point],
       y: [0],
-      name: "Null point",
+      name: "Where the pulls cancel (null point)",
       mode: "markers",
       marker: { symbol: "x", size: 12 },
     } as Data;
     return {
-      g: [{ x: l.x, y: l.g, name: "Resultant g", mode: "lines" } as Data, nul],
-      v: [{ x: l.x, y: l.potential, name: "V", mode: "lines" } as Data],
+      g: [{ x: l.x, y: l.g, name: "Combined field g", mode: "lines" } as Data, nul],
+      v: [{ x: l.x, y: l.potential, name: "Potential V", mode: "lines" } as Data],
     };
   }, [r]);
 

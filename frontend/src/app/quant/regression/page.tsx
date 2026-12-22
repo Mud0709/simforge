@@ -10,16 +10,22 @@ export default function RegressionPage() {
   return (
     <ModelPage
       title="Regression"
-      lead="Fit a straight-line model, then check whether its error bars can be trusted."
-      links={<Link href="/quant/regression/coverage">Can you trust the interval? Test it</Link>}
+      lead="How much of the result does the line explain?"
+      links={<Link href="/quant/regression/coverage">Test how often the error bars are right</Link>}
       about={
         <>
           <p>
-            Fit a straight-line model (ordinary least squares) of one column on up to ten others,
-            with standard errors that say which assumptions they need. Check the fit with residual
-            plots and diagnostic tests, then test the standard errors by simulation: when the spread
-            of the errors changes, how often does a 95% interval really contain the true slope? A
-            regression coefficient measures association in this data, not cause and effect.
+            The page finds the line with the smallest total of squared vertical distances to the
+            points (ordinary least squares). It can use up to ten columns at once to explain one. R²
+            is the share of the ups and downs in that column that the line accounts for.
+          </p>
+          <p>
+            The usual error bars assume the points scatter evenly around the line. The robust ones
+            don&apos;t, but they need plenty of rows.
+          </p>
+          <p>
+            Limits: a good fit doesn&apos;t show that one column causes the other. The line says
+            nothing about values outside the range of your data.
           </p>
         </>
       }

@@ -114,14 +114,14 @@ test("monetary.one_off at the defaults: SR = 1/kappa = 2, proved for this preset
   expect(noteFirst).toBe(true);
   await drawsGraphs(panel(page), 4);
   const titles: [string, string][] = [
-    ["Output gap response x", "x"],
-    ["Inflation gap response π̃", "π̃"],
-    ["Real-rate gap response r̃", "r̃"],
-    ["Unemployment gap response ũ", "ũ"],
+    ["Output gap response x", "With the shock"],
+    ["Inflation gap response π̃", "With the shock"],
+    ["Real-rate gap response r̃", "With the shock"],
+    ["Unemployment gap response ũ", "With the shock"],
   ];
   for (const [title, name] of titles) {
     const t = await traces(panel(page), title);
-    const base = t.find((s) => s.name === "baseline (no shock)")!;
+    const base = t.find((s) => s.name === "Without the shock")!;
     expect(base.y!.length).toBe(40); // lags 0..39
     expect(base.y!.every((v) => v === 0)).toBe(true);
     expect(base.x).toEqual(Array.from({ length: 40 }, (_, j) => j));
@@ -129,7 +129,9 @@ test("monetary.one_off at the defaults: SR = 1/kappa = 2, proved for this preset
   }
 
   // A monetary shock acts through the rule first: x_0 = 0 (the IS curve looks one period back).
-  const x = (await traces(panel(page), "Output gap response x")).find((s) => s.name === "x")!;
+  const x = (await traces(panel(page), "Output gap response x")).find(
+    (s) => s.name === "With the shock",
+  )!;
   expect(Math.abs(x.y![0]!)).toBeLessThan(1e-12);
 });
 
@@ -155,15 +157,23 @@ test("demand.one_off: x at lag 0 is 1, at lag 1 is -a phi_pi kappa under phi_x =
 
   // Defaults (phi_x = 0.5): x_0 = 1, pi_0 = kappa = 0.5, r_0 = 0.75, u_0 = -1/2, x_1 = -0.75.
   // 1e-9 is far above the rounding of a handful of operations on numbers of size 1.
-  let x = (await traces(panel(page), "Output gap response x")).find((s) => s.name === "x")!;
+  let x = (await traces(panel(page), "Output gap response x")).find(
+    (s) => s.name === "With the shock",
+  )!;
   expect(x.x!.slice(0, 3)).toEqual([0, 1, 2]);
   expect(Math.abs(x.y![0]! - 1)).toBeLessThan(1e-9);
   expect(Math.abs(x.y![1]! - -0.75)).toBeLessThan(1e-9);
-  const pi = (await traces(panel(page), "Inflation gap response π̃")).find((s) => s.name === "π̃")!;
+  const pi = (await traces(panel(page), "Inflation gap response π̃")).find(
+    (s) => s.name === "With the shock",
+  )!;
   expect(Math.abs(pi.y![0]! - 0.5)).toBeLessThan(1e-9);
-  const r = (await traces(panel(page), "Real-rate gap response r̃")).find((s) => s.name === "r̃")!;
+  const r = (await traces(panel(page), "Real-rate gap response r̃")).find(
+    (s) => s.name === "With the shock",
+  )!;
   expect(Math.abs(r.y![0]! - 0.75)).toBeLessThan(1e-9);
-  const u = (await traces(panel(page), "Unemployment gap response ũ")).find((s) => s.name === "ũ")!;
+  const u = (await traces(panel(page), "Unemployment gap response ũ")).find(
+    (s) => s.name === "With the shock",
+  )!;
   expect(Math.abs(u.y![0]! - -0.5)).toBeLessThan(1e-9);
   // A one-off shock is temporary: the long-run value of x is 0 and the peak is at lag 0.
   await expect(panel(page).getByTestId("metric-output_gap-steady_state")).toHaveText("0");
@@ -177,7 +187,9 @@ test("demand.one_off: x at lag 0 is 1, at lag 1 is -a phi_pi kappa under phi_x =
   await runIrf(page);
   // Poll: under load the chart can still hold the previous run's traces for a moment.
   const lagOne = async () => {
-    x = (await traces(panel(page), "Output gap response x")).find((s) => s.name === "x")!;
+    x = (await traces(panel(page), "Output gap response x")).find(
+      (s) => s.name === "With the shock",
+    )!;
     return Math.abs(x.y![1]! - -0.25);
   };
   await expect.poll(lagOne, { message: "x at lag 1 after the rerun" }).toBeLessThan(1e-9);

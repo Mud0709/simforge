@@ -106,9 +106,7 @@ describe("readings and the sentence about the last change", () => {
     expect(changeSentence(run(45, 34), run(46, 34), FIELDS)).toContain(
       "The throw went just as far: 34 m",
     );
-    expect(changeSentence(run(45, 34), run(46, 34 + 1e-9), FIELDS)).toContain(
-      "just as far: 34 m",
-    );
+    expect(changeSentence(run(45, 34), run(46, 34 + 1e-9), FIELDS)).toContain("just as far: 34 m");
   });
 
   it("counts two edits inside one list, and a new seed, as changes of their own", () => {

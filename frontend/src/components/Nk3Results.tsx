@@ -56,21 +56,21 @@ function Nk3ChartsView({
           periods,
           periods.map(() => 0),
         ),
-        name: "baseline (no shock)",
+        name: "Without the shock",
         line: { color: BASELINE },
       },
       { ...lines(periods, y), name, line: { color: SCENARIO } },
       ...extra,
     ];
     return {
-      output_gap: chart("output_gap", "x", result.output_gap),
-      inflation_gap: chart("inflation_gap", "π̃", result.inflation_gap, [
-        flat(summary.steady_state_inflation_gap, "π̃* (long run)"),
+      output_gap: chart("output_gap", "With the shock", result.output_gap),
+      inflation_gap: chart("inflation_gap", "With the shock", result.inflation_gap, [
+        flat(summary.steady_state_inflation_gap, "Where it settles (π̃*)"),
       ]),
-      rate_gap: chart("rate_gap", "r̃", result.rate_gap, [
-        flat(summary.steady_state_rate_gap, "r̃* (long run)"),
+      rate_gap: chart("rate_gap", "With the shock", result.rate_gap, [
+        flat(summary.steady_state_rate_gap, "Where it settles (r̃*)"),
       ]),
-      unemployment_gap: chart("unemployment_gap", "ũ", result.unemployment_gap),
+      unemployment_gap: chart("unemployment_gap", "With the shock", result.unemployment_gap),
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [result, overlay]);
@@ -90,7 +90,7 @@ function Nk3ChartsView({
         x: [a * phi_x],
         y: [kappa * a * phi_pi],
         mode: "markers",
-        name: "Current point",
+        name: "Your settings",
         marker: { color: SCENARIO, size: 10 },
       },
     ],
@@ -127,8 +127,8 @@ function Nk3ChartsView({
         </Graph>
       </GraphTabs>
       <p className="note">
-        Every gap starts at 0 (the baseline: no shock). The dashed lines are the long-run gaps π̃*
-        and r̃*, 0 when every shock is temporary. The model is stable when the current point lies
+        Every gap starts at 0, its value without the shock. The dashed lines are the long-run gaps
+        π̃* and r̃*, 0 when every shock is temporary. The economy is stable when your settings lie
         inside the triangle.
       </p>
     </>

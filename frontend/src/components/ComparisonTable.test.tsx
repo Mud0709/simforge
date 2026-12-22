@@ -220,7 +220,7 @@ it("the dataset profile is compared by its summary: same file twice, every count
 it("an angle sweep is compared with a reference sweep beside the sweep itself", async () => {
   const sweep = (runId: string, best: number) => ({
     model: { id: "physics.projectile.angle_sweep", version: "1.0.0", name: "Sweep" },
-    parameters: { initial_speed: 20, launch_angle_deg: 45, mass: 1 },
+    parameters: { initial_speed: 20, launch_angle_deg: 45, mass: 1, launch_height: 0 },
     units: { angle: "deg", range: "m" },
     angles_deg: [0, 45, 90],
     ranges: [0, best, 0],
@@ -230,6 +230,7 @@ it("an angle sweep is compared with a reference sweep beside the sweep itself", 
     best_range: best,
     vacuum_best_angle_deg: 45,
     vacuum_best_range: 40.79,
+    checks: [],
     method_note: "Exact.",
     metadata: { run_id: runId, experiment_saved: true },
   });

@@ -327,8 +327,8 @@ describe("QuadraticDragLab", () => {
 
     const trajectory = charts.get("Trajectory: height against horizontal distance")!;
     expect(trajectory.map((t) => t.name)).toEqual([
-      "Quadratic drag (numerical, DOP853)",
-      "No drag (exact)",
+      "With air (numerical, DOP853)",
+      "With no air (exact)",
       "Start, highest point and landing",
     ]);
     expect(trajectory[0]!.x).toEqual([0, 15, 30.5]);
@@ -347,7 +347,7 @@ describe("QuadraticDragLab", () => {
       "Kinetic",
       "Potential",
       "Work against drag",
-      "KE + PE + W (constant for the true motion)",
+      "Total, KE + PE + W (should stay level)",
     ]);
     // 200 + 0 + 0, 72 + 78.5 + 49.5, 142.8 + 0 + 57.2: all 200 J.
     expect(energy[3]!.y).toEqual([200, 200, 200]);
@@ -488,10 +488,10 @@ describe("QuadraticAngleSweepLab: the launch-angle sweep on its own page", () =>
     await screen.findByTestId("best-angle");
     const traces = charts.get("Range against launch angle")!;
     expect(traces.map((t) => t.name)).toEqual([
-      "Range (numerical, DOP853)",
-      "No drag (exact)",
+      "With air (numerical, DOP853)",
+      "With no air (exact)",
       "Best angle (numerical)",
-      "Best angle, no drag (exact)",
+      "Best angle, no air (exact)",
     ]);
     expect(traces[0]!.y).toEqual([0, 31.3, 0]);
     expect(traces[1]!.y).toEqual([0, 40.7886, 0]);
@@ -575,6 +575,6 @@ describe("QuadraticDragLab: the animation (roadmap 2.6)", () => {
     await run();
     expect(screen.getByRole("button", { name: "Pause" })).toBeEnabled();
     expect(screen.getByTestId("marker-numerical")).toBeInTheDocument();
-    expect(screen.getByTestId("label-reference")).toHaveTextContent("Vacuum, exact");
+    expect(screen.getByTestId("label-reference")).toHaveTextContent("No air, exact");
   });
 });

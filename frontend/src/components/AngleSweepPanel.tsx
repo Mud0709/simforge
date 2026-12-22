@@ -14,6 +14,7 @@ import { type NumericFieldSpec, validateField } from "@/lib/fields";
 import { formatSig } from "@/lib/format";
 import { PARAMETER_FIELDS, toProjectileParameters } from "@/lib/projectile/fields";
 import { overlayFor, referenceTraces } from "@/lib/reference/overlay";
+import { TRY_THIS } from "@/lib/workspace/tryThis";
 import { Bench, BenchDetails } from "./Bench";
 import { ChecksTable } from "./ChecksTable";
 import { CsvDownloads } from "./CsvDownloads";
@@ -23,6 +24,7 @@ import { NumberField } from "./NumberField";
 import { ReferenceNotice, ReferenceRunPanel, versionWarning } from "./ReferenceRunPanel";
 import { ReopenedNote } from "./ReopenedNote";
 import { useFields } from "./useFields";
+import { WhatHappened } from "./WhatHappened";
 import { type ReferenceRun, useReferenceRun } from "./useReferenceRun";
 import { useReopenedRun } from "./useReopenedRun";
 
@@ -38,6 +40,7 @@ export type SweepResponse = ResponseOf[SweepModelId];
  */
 export interface SweepAdapter<R extends SweepResponse> {
   modelId: SweepModelId;
+  tryThis: "bestAngle" | "bestAngleAir";
   /** Runs the sweep; `nAngles` is set only when the adapter has an `angles` field. */
   run: (nAngles?: number) => Promise<R>;
   /** The computed range curve's legend entry, saying how it was obtained. */
@@ -132,7 +135,7 @@ export function SweepPanel<R extends SweepResponse>({
             {
               x: sweep.angles_deg,
               y: vacuum,
-              name: "No drag (exact)",
+              name: "With no air (exact)",
               mode: "lines",
               line: { color: EXACT, width: 2, dash: "dash" },
             } satisfies Data,
@@ -150,7 +153,7 @@ export function SweepPanel<R extends SweepResponse>({
             {
               x: [sweep.vacuum_best_angle_deg],
               y: [sweep.vacuum_best_range],
-              name: "Best angle, no drag (exact)",
+              name: "Best angle, no air (exact)",
               mode: "markers",
               marker: { color: EXACT, size: 9, symbol: "diamond" },
             } satisfies Data,
@@ -162,7 +165,9 @@ export function SweepPanel<R extends SweepResponse>({
   return (
     <section aria-label="Range against launch angle">
       <Bench
-        empty="Which angle throws furthest? Sweep it from 0° to 90° and the curve appears here."
+        tryThis={TRY_THIS[adapter.tryThis]}
+        answer={sweep && !stale && <WhatHappened current={sweep} />}
+        empty="Press Sweep launch angle to throw at every angle from 0° to 90°. The curve appears here."
         controls={
           <>
             {settings}
@@ -281,8 +286,10 @@ export function AngleSweepPanel({
   const adapter = useMemo<SweepAdapter<AngleSweepResponse>>(
     () => ({
       modelId: "physics.projectile.angle_sweep",
+      tryThis: "bestAngle",
       run: () => runAngleSweep({ parameters: JSON.parse(inputsKey) as ProjectileParameters }),
-      curveName: () => "Range (analytical)",
+      curveName: (s) =>
+        (s.parameters.drag_coefficient ?? 0) > 0 ? "With air (exact)" : "With no air (exact)",
       bestAngleLabel: (s) =>
         `Best angle${(s.parameters.drag_coefficient ?? 0) > 0 ? " (with drag)" : ""}`,
       bestAngleText: (s) => `${s.best_angle_deg.toFixed(2)}°`,

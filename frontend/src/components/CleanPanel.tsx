@@ -5,9 +5,11 @@ import { useRef, useState } from "react";
 
 import { type CleanResponse, type ProfileResponse, cleanDataset } from "@/lib/api/client";
 import { requestError, requestSource, useQuantData } from "@/lib/quant/dataset";
+import { TRY_THIS } from "@/lib/workspace/tryThis";
 import { Bench, BenchDetails } from "./Bench";
 import { QuantSummary, QuantValidation } from "./QuantResults";
 import { RecipeEditor } from "./RecipeEditor";
+import { WhatHappened } from "./WhatHappened";
 
 /** The cleaned response in the shape the profile's summary view reads. */
 function asProfile(r: CleanResponse): ProfileResponse {
@@ -57,7 +59,9 @@ export function CleanPanel() {
   return (
     <section aria-label="Clean">
       <Bench
-        empty="Build a recipe and apply it. What each step did, and the cleaned table, appear here."
+        answer={result && !stale && <WhatHappened current={result} />}
+        tryThis={TRY_THIS.clean}
+        empty="Add a step and press Apply recipe. What each step did appears here."
         controls={
           <>
             {!dataset ? (

@@ -13,6 +13,7 @@ import {
 } from "@/lib/api/client";
 import { type NumericFieldSpec, validateField } from "@/lib/fields";
 import { formatSig } from "@/lib/format";
+import { TRY_THIS } from "@/lib/workspace/tryThis";
 import { RESONANCE_SWEEP_FIELDS, RESONANCE_SWEEP_METHODS } from "@/lib/oscillator/fields";
 import { AssumptionsList } from "./AssumptionsList";
 import { Bench, BenchDetails } from "./Bench";
@@ -23,6 +24,7 @@ import { PlotlyChart } from "./PlotlyChart";
 import { ReopenedNote } from "./ReopenedNote";
 import { Reproducibility } from "./Reproducibility";
 import { useReopenedRun } from "./useReopenedRun";
+import { WhatHappened } from "./WhatHappened";
 import { MoreSettings } from "./Workspace";
 
 /** The inputs a saved sweep stores (`inputs=` in backend/.../routes/oscillator.py). */
@@ -158,7 +160,7 @@ export function ResonanceSweepPanel({ reopened }: { reopened?: StoredSweepInputs
       {
         x: [p.angular_frequency],
         y: [p.amplitude],
-        name: "Refined peak (numerical)",
+        name: "Biggest swing found (numerical)",
         mode: "markers",
         marker: { color: "#dc2626", size: 11 },
       },
@@ -167,7 +169,7 @@ export function ResonanceSweepPanel({ reopened }: { reopened?: StoredSweepInputs
             {
               x: [p.exact_angular_frequency],
               y: [p.exact_amplitude],
-              name: "Exact peak ω_r (formula)",
+              name: "Biggest swing (exact formula)",
               mode: "markers",
               marker: { color: EXACT, size: 10, symbol: "diamond-open" },
             } satisfies Data,
@@ -214,7 +216,9 @@ export function ResonanceSweepPanel({ reopened }: { reopened?: StoredSweepInputs
   return (
     <section aria-label="Simulated resonance curve">
       <Bench
-        empty="Set the oscillator and sweep. Its steady amplitude at each drive frequency appears here."
+        tryThis={TRY_THIS.resonance}
+        answer={sweep && !stale && <WhatHappened current={sweep} />}
+        empty="Run the sweep. The size of the swings at each push rate appears here."
         controls={
           <form onSubmit={onSubmit} noValidate aria-label="Resonance sweep inputs">
             <fieldset>

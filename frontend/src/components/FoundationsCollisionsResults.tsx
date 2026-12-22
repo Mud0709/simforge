@@ -83,11 +83,11 @@ function ChartsView({ result: r }: Props) {
     const { t, force, average_force: avg } = r.pulse;
     const dt = t[t.length - 1] ?? 0;
     return [
-      { x: t, y: force, name: "Force on body 2 (half-sine)", mode: "lines" } as Data,
+      { x: t, y: force, name: "Force on body 2 (assumed shape)", mode: "lines" } as Data,
       {
         x: [0, 0, dt, dt],
         y: [0, avg, avg, 0],
-        name: "Average force J/Δt",
+        name: "Average force",
         mode: "lines",
         line: { dash: "dash" },
       } as Data,
@@ -104,8 +104,8 @@ function ChartsView({ result: r }: Props) {
         line: { dash },
       }) as Data;
     return [
-      chain("p_before", "p₁ then p₂, before", "solid"),
-      chain("p_after", "p₁ then p₂, after", "dot"),
+      chain("p_before", "Before: p₁ then p₂", "solid"),
+      chain("p_after", "After: p₁ then p₂", "dot"),
       {
         x: [0, r.p_before[0]],
         y: [0, r.p_before[1]],
@@ -120,14 +120,14 @@ function ChartsView({ result: r }: Props) {
     <GraphTabs>
       <Graph name="Momentum">
         <PlotlyChart
-          title="Momentum before and after: the total is the same (every collision and explosion)"
+          title="Momentum before and after"
           data={momentum.data}
           layout={momentum.layout}
         />
       </Graph>
       <Graph name="Kinetic energy">
         <PlotlyChart
-          title="Kinetic energy before and after: the total is kept only if elastic"
+          title="Kinetic energy before and after"
           data={energy.data}
           layout={energy.layout}
         />

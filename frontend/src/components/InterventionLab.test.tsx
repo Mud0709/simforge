@@ -5,7 +5,6 @@ import { vi } from "vitest";
 import type { InterventionResponse } from "@/lib/api/client";
 import { interventionTables } from "@/lib/export/tables";
 import { InterventionLab } from "./InterventionLab";
-import { interventionSentence } from "./InterventionResults";
 import { STALE_INPUTS_NOTE } from "./Workspace";
 
 // Plotly needs a real browser; the E2E test draws the chart.
@@ -160,9 +159,8 @@ describe("InterventionLab", () => {
     expect(results.getByTestId("after-consumer_price")).toHaveTextContent("10");
     expect(results.getByTestId("after-deadweight_loss")).toHaveTextContent("150");
     expect(results.getByTestId("binding")).toHaveTextContent("binds");
-    expect(screen.getByTestId("intervention-sentence")).toHaveTextContent(
-      "Buyers pay $2 more per unit and sellers keep $1 less, so buyers bear about 67% of the tax. " +
-        "Quantity falls from 600 to 500 units, and $150 of welfare is lost.",
+    expect(screen.getByTestId("why")).toHaveTextContent(
+      "Buyers pay $2 more per unit and sellers keep $1 less.",
     );
   });
 
@@ -202,19 +200,7 @@ describe("InterventionLab", () => {
   });
 });
 
-describe("interventionSentence and CSV tables", () => {
-  it("says a control that does not bind changes nothing", () => {
-    const r = {
-      ...SAMPLE,
-      binding: false,
-      summary: { ...SAMPLE.summary, kind: "price_ceiling" },
-    } as InterventionResponse;
-    expect(interventionSentence(r)).toBe(
-      "This maximum price does not bind: the free-market price $8 already satisfies it, so " +
-        "nothing changes.",
-    );
-  });
-
+describe("intervention CSV tables", () => {
   it("exports the curves and the before-after table", () => {
     const [curves, states] = interventionTables(SAMPLE);
     expect(curves!.columns.map((c) => c.name)).toEqual([

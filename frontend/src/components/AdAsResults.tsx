@@ -47,7 +47,7 @@ function AdAsChartsView({
   const zeros = useMemo(() => periods.map(() => 0), [periods]);
   const baseline: Data = {
     ...lines(periods, zeros),
-    name: "Baseline",
+    name: "Without the shock",
     line: { color: BASELINE },
   };
   const scenario = (y: number[], name: string): Data => ({
@@ -57,7 +57,11 @@ function AdAsChartsView({
   });
 
   const gapTraces = useMemo<Data[]>(
-    () => [...referenceTraces(overlay.output_gap), baseline, scenario(output_gap, "Scenario")],
+    () => [
+      ...referenceTraces(overlay.output_gap),
+      baseline,
+      scenario(output_gap, "With the shock"),
+    ],
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [result, overlay],
   );
@@ -65,10 +69,10 @@ function AdAsChartsView({
     () => [
       ...referenceTraces(overlay.price),
       baseline,
-      scenario(price, "Scenario"),
+      scenario(price, "With the shock"),
       {
         ...lines([periods[0] ?? 0, periods[periods.length - 1] ?? 0], [star, star]),
-        name: "Δp* (long run)",
+        name: "Where prices settle (Δp*)",
         line: { color: SCENARIO, dash: "dash", width: 1.5 },
       },
     ],
@@ -76,7 +80,7 @@ function AdAsChartsView({
     [result, overlay],
   );
   const inflationTraces = useMemo<Data[]>(
-    () => [...referenceTraces(overlay.inflation), baseline, scenario(inflation, "π")],
+    () => [...referenceTraces(overlay.inflation), baseline, scenario(inflation, "With the shock")],
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [result, overlay],
   );
@@ -114,7 +118,7 @@ function AdAsChartsView({
       {
         ...lines(output_gap, price),
         mode: "lines+markers",
-        name: "Path (x, p)",
+        name: "Where the economy went",
         line: { color: SCENARIO },
         marker: { size: 4 },
       },
@@ -129,14 +133,14 @@ function AdAsChartsView({
       <GraphTabs>
         <Graph name="Output gap">
           <PlotlyChart
-            title="Output gap x: baseline and scenario"
+            title="Output gap x"
             data={gapTraces}
             layout={{ xaxis, yaxis: { title: { text: `x (${log})` } } }}
           />
         </Graph>
         <Graph name="Price level">
           <PlotlyChart
-            title="Price level p: baseline and scenario"
+            title="Price level p"
             data={priceTraces}
             layout={{ xaxis, yaxis: { title: { text: `p (${log})` } } }}
           />
@@ -153,7 +157,7 @@ function AdAsChartsView({
         </Graph>
         <Graph name="AD-AS diagram">
           <PlotlyChart
-            title="AD-AS plane"
+            title="AD-AS diagram"
             data={plane}
             layout={{
               xaxis: { title: { text: "Output gap x (log points)" } },
@@ -163,10 +167,10 @@ function AdAsChartsView({
         </Graph>
       </GraphTabs>
       <p className="note">
-        Both paths start at 0 (the baseline: output at potential, prices unchanged). The dashed line
-        is the long-run price change Δp*, 0 when every shock is temporary. In the plane, AD slopes
-        down and SRAS up; they are drawn the period before the first shock, at it and at the
-        horizon, and the line joining the points is the path of (x, p).
+        Both lines start at 0: output at its normal level (potential), prices unchanged. The dashed
+        line is the long-run price change Δp*, 0 when every shock is temporary. In the AD-AS diagram
+        the curves are drawn for the period before the first shock, the period it hits and the last
+        period.
       </p>
     </>
   );

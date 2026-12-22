@@ -32,8 +32,20 @@ function MultiplierChartsView({
     [reference, previous],
   );
   const both = (key: "output" | "budget_balance"): Data[] => [
-    { x: periods, y: baseline[key], name: "Baseline", mode: "lines", line: { color: BASELINE } },
-    { x: periods, y: scenario[key], name: "Scenario", mode: "lines", line: { color: SCENARIO } },
+    {
+      x: periods,
+      y: baseline[key],
+      name: "Without the change",
+      mode: "lines",
+      line: { color: BASELINE },
+    },
+    {
+      x: periods,
+      y: scenario[key],
+      name: "With the change",
+      mode: "lines",
+      line: { color: SCENARIO },
+    },
   ];
 
   const output = useMemo<Data[]>(
@@ -44,14 +56,20 @@ function MultiplierChartsView({
   const deviationTraces = useMemo<Data[]>(
     () => [
       ...referenceTraces(overlay.deviation),
-      { x: periods, y: deviation, name: "ΔY", mode: "lines", line: { color: DEVIATION } },
+      {
+        x: periods,
+        y: deviation,
+        name: "Change in output",
+        mode: "lines",
+        line: { color: DEVIATION },
+      },
       ...(longRun === null
         ? []
         : [
             {
               x: [periods[0] ?? 0, periods[periods.length - 1] ?? 0],
               y: [longRun, longRun],
-              name: "ΔY* (long run)",
+              name: "Where it settles (ΔY*)",
               mode: "lines" as const,
               line: { color: DEVIATION, dash: "dash" as const, width: 1.5 },
             },
@@ -83,14 +101,14 @@ function MultiplierChartsView({
       <GraphTabs>
         <Graph name="Output">
           <PlotlyChart
-            title="Output Y: baseline and scenario"
+            title="Output Y: with and without the change"
             data={output}
             layout={{ xaxis, yaxis: { title: { text: "Y (model units per period)" } } }}
           />
         </Graph>
         <Graph name="Change in output">
           <PlotlyChart
-            title="Deviation ΔY from baseline"
+            title="Change in output ΔY"
             data={deviationTraces}
             layout={{ xaxis, yaxis: { title: { text: "ΔY (model units per period)" } } }}
           />
@@ -119,9 +137,9 @@ function MultiplierChartsView({
         </Graph>
       </GraphTabs>
       <p className="note">
-        Y is output (= income) per period. ΔY is the scenario minus the baseline; the dashed line is
-        its long-run value ΔY*, shown when a shock is permanent. The bars are the first shock&apos;s
-        rounds of spending, each the previous one times b.
+        Y is output (= income) per period. ΔY is output with the change minus output without it. The
+        dashed line is its long-run value ΔY*, shown when a shock is permanent. The bars are the
+        first shock&apos;s rounds of spending, each the previous one times b.
       </p>
     </>
   );
@@ -163,9 +181,9 @@ export function MultiplierSummary({ result }: Props) {
         <Stat label="Final ΔY at the horizon, numerical" id="final" value={s.final_deviation} />
       </dl>
       <p className="note">
-        Baseline output Y* = {formatSig(result.steady_state_output)} model units per period. The
-        multiplier and ΔY* are closed forms of the inputs; the rest come from the period-by-period
-        recurrence.
+        Output without the change: Y* = {formatSig(result.steady_state_output)} model units per
+        period. The multiplier and ΔY* are closed forms of the inputs; the rest come from the
+        period-by-period recurrence.
       </p>
       <CsvDownloads response={result} />
     </>

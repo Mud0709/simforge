@@ -144,17 +144,17 @@ export function AdAsLab() {
         showErrors={touched}
       />
       <p className="note">
-        Illustrative model units, not a real economy. A shock is present from its start period; its
+        These are model units, not a real economy. A shock is present from its start period; its
         persistence ρ is the share still present next period (1 = permanent, 0 = one-off). Sizes are
         log points (about percent for small changes; 100 log points is about +172%).
       </p>
       <p className="note">
-        Note that demand and fiscal shifts enter identically here (both move d_t); the label records
-        the cause.
+        Demand and fiscal shifts enter identically here (both move d_t). The label records the
+        cause.
       </p>
       <p className="note">
-        Note that cost-push is an inflation shock: s_t adds to this period&apos;s inflation, so
-        prices rise while output falls. It must fade (persistence at most 0.9).
+        Cost-push is an inflation shock: s_t adds to this period&apos;s inflation, so prices rise
+        while output falls. It must fade (persistence at most 0.9).
       </p>
       {apiError && (
         <p className="api-error" role="alert">
@@ -194,8 +194,8 @@ export function AdAsLab() {
       validation={result && <AdAsValidation result={result} />}
       placeholders={{
         visualisation:
-          "Run the model to see the output gap, the price level, inflation and the AD-AS plane.",
-        results: "The adjustment speed and the response to your shocks appear here.",
+          "Run the model to see the output gap, the price level, inflation and the AD-AS diagram.",
+        results: "How fast the economy adjusts and what your shocks did appear here.",
         assumptions: "The equations and assumptions are listed with every run.",
         validation: "Each run reports its own numerical checks here.",
       }}

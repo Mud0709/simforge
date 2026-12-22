@@ -10,14 +10,17 @@ export default function DatasetProfilePage() {
   return (
     <ModelPage
       title="Dataset profile"
-      lead="Load a CSV file, or a sample, and see what is really in it."
+      lead="What is really in this file?"
       about={
         <>
           <p>
-            Before analysing data, find out what is actually in it. Import a CSV file (or use a
-            bundled sample) to see its column types, missing values, duplicate rows and descriptive
-            statistics, with every interpretation rule stated. This describes the file; it does not
-            test or predict anything.
+            Load a CSV file, or a sample, to see what type each column is, which values are missing,
+            which rows are repeated, and the average and spread of each column of numbers. The rules
+            for reading each cell are listed with the result.
+          </p>
+          <p>
+            Limits: this only describes the rows in the file. It can&apos;t tell you whether the
+            values are right, or what other data would look like.
           </p>
         </>
       }
@@ -25,42 +28,42 @@ export default function DatasetProfilePage() {
       <QuantLab />
       <p className="next-step">
         <Link href="/quant/clean" data-testid="to-clean">
-          Clean this dataset, step by step, and see what each step changed
+          Clean this dataset and see what each step changes
         </Link>
       </p>
       <p className="next-step">
         <Link href="/quant/explore" data-testid="to-explore">
-          Explore the cleaned table: scatter matrix, time plots and gaps
+          Plot the columns against each other and over time
         </Link>
       </p>
       <p className="next-step">
         <Link href="/quant/correlation" data-testid="to-correlation">
-          Measure correlations, with p-values and confidence intervals
+          See which columns move together
         </Link>
       </p>
       <p className="next-step">
         <Link href="/quant/regression" data-testid="to-regression">
-          Fit a regression, with diagnostics and robust standard errors
+          Fit a line through the data
         </Link>
       </p>
       <p className="next-step">
         <Link href="/quant/series" data-testid="to-series">
-          Analyse a time series: returns, autocorrelation, stationarity tests and seasons
+          Study values in time order: returns, trends and seasons
         </Link>
       </p>
       <p className="next-step">
         <Link href="/quant/forecast" data-testid="to-forecast">
-          Forecast a series and compare it with simple baselines
+          Forecast the next values and compare with simple guesses
         </Link>
       </p>
       <p className="next-step">
         <Link href="/quant/backtest" data-testid="to-backtest">
-          Backtest a trading rule on a price series, with costs and no look-ahead
+          Test a trading rule on past prices, with costs
         </Link>
       </p>
       <p className="next-step">
         <Link href="/quant/overfitting" data-testid="to-overfitting">
-          See how much of the best of many trading-rule settings is luck
+          See how much of a trading rule&apos;s success is luck
         </Link>
       </p>
     </ModelPage>

@@ -9,15 +9,19 @@ export default function InterventionPage() {
   return (
     <ModelPage
       title="Taxes, subsidies and price controls"
-      lead="Add a tax, a subsidy or a price limit and see who gains and who loses."
+      lead="Who gains and who loses?"
       tag={<>IB Foundations · Economics 2.7</>}
       about={
         <>
           <p>
-            Put a tax or subsidy on a market, or fix a maximum or minimum price, and see who pays,
-            who gains, what the government spends or collects, and how much welfare is lost. The
-            straight-line curves are a SimForge modelling choice that makes every number exact; IB
-            answers usually use diagrams.
+            Put an indirect tax or a subsidy on a market, or set a maximum or minimum price. Gains
+            and losses are measured by consumer surplus, producer surplus and what the government
+            collects or spends. Welfare lost is the fall in the total of the three.
+          </p>
+          <p>
+            Limits: the curves are straight lines, and there are no black markets or running costs.
+            With a maximum price the goods go to the buyers who value them most; with a minimum
+            price the government buys whatever is left over.
           </p>
         </>
       }

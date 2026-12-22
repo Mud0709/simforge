@@ -39,11 +39,11 @@ function ChartsView({ result: r }: Props) {
       ax: [{ x: c.x, y: c.a, name: "a against x", mode: "lines" } as Data],
       vx: [{ x: c.x, y: c.v, name: "v against x", mode: "lines" } as Data],
       energy: [
-        line(c.ek, "Kinetic ½mv²"),
-        line(c.ep, "Potential ½mω²x²"),
+        line(c.ek, "Kinetic energy"),
+        line(c.ep, "Potential energy"),
         line(
           c.t.map(() => r.shm.total_energy),
-          "Total ½mω²x₀²",
+          "Total energy",
         ),
       ],
     };
@@ -86,7 +86,7 @@ function ChartsView({ result: r }: Props) {
       </Graph>
       <Graph name="Energy">
         <PlotlyChart
-          title="Energy against time (HL): kinetic and potential trade, the total stays constant"
+          title="Energy against time (HL)"
           data={charts.energy}
           layout={{
             xaxis: { title: { text: "t (s)" } },
@@ -114,8 +114,8 @@ export function shmScene(r: FoundationsShmResponse) {
       />
       {r.setup.kind === "pendulum" && (
         <p className="note">
-          For the pendulum, x is the distance along the arc, and the spring only stands in for the
-          swing.
+          The picture shows a spring, but the motion is the pendulum&apos;s: x is the distance along
+          its arc.
         </p>
       )}
     </>

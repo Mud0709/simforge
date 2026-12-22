@@ -16,6 +16,7 @@ import {
 import { type NumericFieldSpec, spec, validateField } from "@/lib/fields";
 import { NK3_TABS } from "@/lib/economy/nk3Fields";
 import { formatSig } from "@/lib/format";
+import { TRY_THIS } from "@/lib/workspace/tryThis";
 import { Bench, BenchDetails } from "./Bench";
 import { ChecksTable } from "./ChecksTable";
 import { CsvDownloads } from "./CsvDownloads";
@@ -24,6 +25,7 @@ import { Graph, GraphTabs } from "./GraphTabs";
 import { IllustrativeNote } from "./IllustrativeNote";
 import { NumberField } from "./NumberField";
 import { PlotlyChart } from "./PlotlyChart";
+import { WhatHappened } from "./WhatHappened";
 
 /** Inputs a reopened run brings back to the panel (all as typed text, except the preset). */
 export interface ImpulseInputs {
@@ -56,25 +58,17 @@ const persistenceField = (kind: string): NumericFieldSpec => ({
 });
 
 const SERIES = [
-  ["output_gap", "Output gap x", "x", "Output gap response x", "x (log points from potential)"],
+  ["output_gap", "Output gap x", "Output gap response x", "x (log points from potential)"],
   [
     "inflation_gap",
     "Inflation gap π̃",
-    "π̃",
     "Inflation gap response π̃",
     "π̃ (percentage points per period)",
   ],
-  [
-    "rate_gap",
-    "Real-rate gap r̃",
-    "r̃",
-    "Real-rate gap response r̃",
-    "r̃ (percentage points per period)",
-  ],
+  ["rate_gap", "Real-rate gap r̃", "Real-rate gap response r̃", "r̃ (percentage points per period)"],
   [
     "unemployment_gap",
     "Unemployment gap ũ",
-    "ũ",
     "Unemployment gap response ũ",
     "ũ (percentage points)",
   ],
@@ -178,7 +172,9 @@ export function Nk3ImpulsePanel({
   return (
     <section aria-label="Impulse responses">
       <Bench
-        empty="Pick a shock and run it. How each gap moves, period by period, appears here."
+        tryThis={TRY_THIS.impulse}
+        answer={result && !stale && <WhatHappened current={result} />}
+        empty="Pick a shock and run it. The gaps appear here, period by period."
         controls={
           <>
             <div className="field">
@@ -253,19 +249,19 @@ export function Nk3ImpulsePanel({
 function ImpulseResults({ result }: { result: ImpulseResponse }) {
   const charts = useMemo(
     () =>
-      SERIES.map(([key, , trace, title, unit]) => {
+      SERIES.map(([key, , title, unit]) => {
         const data: Data[] = [
           {
             x: result.lags,
             y: result.lags.map(() => 0),
-            name: "baseline (no shock)",
+            name: "Without the shock",
             mode: "lines",
             line: { color: BASELINE, width: 1, dash: "dot" },
           },
           {
             x: result.lags,
             y: result[key],
-            name: trace,
+            name: "With the shock",
             mode: "lines+markers",
             line: { color: RESPONSE, width: 2 },
           },

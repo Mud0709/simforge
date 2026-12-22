@@ -33,18 +33,18 @@
  *   lhs < rhs, else "outside the stable region" (a hint only: the server decides; nothing is
  *   shown while an input does not parse).
  * - Charts (`PlotlyChart` with these exact titles, in the Visualisation region). Every series
- *   chart draws the zero baseline as a trace named exactly "baseline (no shock)" (y = 0 at every
+ *   chart draws the zero baseline as a trace named exactly "Without the shock" (y = 0 at every
  *   period; the API does not send it; never "Baseline"):
- *     "Output gap x"         traces "baseline (no shock)" and "x" (y = output_gap);
- *     "Inflation gap π̃"     traces "baseline (no shock)", "π̃" (y = inflation_gap) and, ALWAYS
+ *     "Output gap x"         traces "Without the shock" and "With the shock" (y = output_gap);
+ *     "Inflation gap π̃"     traces "Without the shock", "With the shock" (y = inflation_gap) and, ALWAYS
  *        (0 when every shock is temporary), a trace whose name contains "π̃*" with line.dash
  *        "dash" and y constant at steady_state_inflation_gap;
- *     "Real-rate gap r̃"     traces "baseline (no shock)", "r̃" (y = rate_gap) and, ALWAYS, a
+ *     "Real-rate gap r̃"     traces "Without the shock", "With the shock" (y = rate_gap) and, ALWAYS, a
  *        trace whose name contains "r̃*", dashed, y constant at steady_state_rate_gap;
- *     "Unemployment gap ũ"  traces "baseline (no shock)" and "ũ" (y = unemployment_gap);
+ *     "Unemployment gap ũ"  traces "Without the shock" and "With the shock" (y = unemployment_gap);
  *     "Stability triangle" in the (a·φ_x, κ·a·φ_π) plane, read from the RESPONSE's parameters:
  *        a trace "Stable region" whose distinct points are exactly (0,0), (1,0), (0,2) (the
- *        triangle 0 < κaφ_π < 2(1 - aφ_x), a·φ_x >= 0) and a trace "Current point" with
+ *        triangle 0 < κaφ_π < 2(1 - aφ_x), a·φ_x >= 0) and a trace "Your settings" with
  *        x = [a·φ_x], y = [κ·a·φ_π].
  * - Results: `IllustrativeNote` BEFORE the summary in document order. Summary values by
  *   data-testid, via `formatSig` (6 significant figures): summary-eigenvalue-1 (λ₁),
@@ -336,14 +336,14 @@ describe("Nk3Lab: the default run shows every element (slice check 1)", () => {
   }
 
   it.each([
-    ["Output gap x", "x", GAP],
-    ["Inflation gap π̃", "π̃", INFL],
-    ["Real-rate gap r̃", "r̃", RATE],
-    ["Unemployment gap ũ", "ũ", UNEMP],
-  ])("draws %s against the zero line labelled 'baseline (no shock)'", async (title, name, y) => {
+    ["Output gap x", "With the shock", GAP],
+    ["Inflation gap π̃", "With the shock", INFL],
+    ["Real-rate gap r̃", "With the shock", RATE],
+    ["Unemployment gap ũ", "With the shock", UNEMP],
+  ])("draws %s against the zero line labelled 'Without the shock'", async (title, name, y) => {
     await runDefault();
     expect(region("Visualisation")).toContainElement(screen.getByRole("img", { name: title }));
-    expect(byName(title, "baseline (no shock)")).toMatchObject({ x: PERIODS, y: ZEROS });
+    expect(byName(title, "Without the shock")).toMatchObject({ x: PERIODS, y: ZEROS });
     expect(byName(title, "Baseline")).toBeUndefined();
     expect(byName(title, name)).toMatchObject({ x: PERIODS, y });
   });
@@ -382,7 +382,7 @@ describe("Nk3Lab: the default run shows every element (slice check 1)", () => {
     const region_ = byName(title, "Stable region")!;
     const points = new Set(region_.x!.map((x, i) => `${x},${region_.y![i]}`));
     expect([...points].sort()).toEqual(["0,0", "0,2", "1,0"]);
-    const now = byName(title, "Current point")!;
+    const now = byName(title, "Your settings")!;
     expect(now.x).toHaveLength(1);
     expect(now.x![0]).toBeCloseTo(0.2, 12);
     expect(now.y![0]).toBeCloseTo(0.24, 12);

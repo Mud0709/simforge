@@ -253,12 +253,10 @@ export function GasLab() {
       validation={result && <GasValidation result={result} />}
       placeholders={{
         visualisation:
-          "Pick a preset or set the gas, then run. Each species' speed histogram against the " +
-          "exact law for N discs and the Maxwell-Boltzmann law, the pressure and temperature per " +
-          "time block, and an animation of the discs appear here.",
+          "Pick a preset or set the gas, then run. The discs move here, with graphs of their " +
+          "speeds, the pressure and the temperature.",
         results:
-          "The compressibility factor Z with its two approximate references, each species' " +
-          "temperature and the speed test, each labelled by how it was obtained.",
+          "Run it to see how the pressure compares with an ideal gas (Z), and the temperature.",
         assumptions: "The model's assumptions are listed with every run.",
         validation:
           "Each run checks energy, overlaps and each collision's momentum, then tests the speeds " +

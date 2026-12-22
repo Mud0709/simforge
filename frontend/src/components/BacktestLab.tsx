@@ -8,6 +8,7 @@ import { type BacktestRequest, type BacktestResponse, runBacktest } from "@/lib/
 import { formatSig } from "@/lib/format";
 import { requestError, requestSource, useQuantData } from "@/lib/quant/dataset";
 import { reopenedColumns } from "@/lib/quant/reopen";
+import { TRY_THIS } from "@/lib/workspace/tryThis";
 import { AssumptionsList } from "./AssumptionsList";
 import { Bench, BenchDetails } from "./Bench";
 import { ChecksTable } from "./ChecksTable";
@@ -16,6 +17,7 @@ import { Graph, GraphTabs } from "./GraphTabs";
 import { PlotlyChart } from "./PlotlyChart";
 import { parseBounded } from "./SeriesLab";
 import { useReopenedRun } from "./useReopenedRun";
+import { WhatHappened } from "./WhatHappened";
 
 type Kind = BacktestRequest["strategy"]["kind"];
 type Direction = NonNullable<BacktestRequest["direction"]>;
@@ -104,7 +106,7 @@ function MetricsTable({ result }: { result: BacktestResponse }) {
           {result.resolved.periods_per_year_source === "given"
             ? "as given"
             : "suggested from the dates"}
-          ). Point estimates from one path; intervals come with the out-of-sample test below.
+          ). Point estimates from one path; the out-of-sample page adds intervals.
         </caption>
         <thead>
           <tr>
@@ -132,11 +134,11 @@ export function Charts({ result }: { result: Pick<BacktestResponse, "plot"> }) {
   const x = p.dates ?? p.positions;
   const equity = useMemo<Data[]>(
     () => [
-      { type: "scatter", mode: "lines", name: "strategy", x, y: p.equity } as Data,
+      { type: "scatter", mode: "lines", name: "The rule", x, y: p.equity } as Data,
       {
         type: "scatter",
         mode: "lines",
-        name: "buy and hold",
+        name: "Simply holding",
         x,
         y: p.benchmark,
         line: { dash: "dot" },
@@ -149,7 +151,7 @@ export function Charts({ result }: { result: Pick<BacktestResponse, "plot"> }) {
       {
         type: "scatter",
         mode: "lines",
-        name: "drawdown",
+        name: "Fall from the peak",
         x,
         y: p.drawdown.map((d) => -d),
         fill: "tozeroy",
@@ -157,7 +159,7 @@ export function Charts({ result }: { result: Pick<BacktestResponse, "plot"> }) {
       {
         type: "scatter",
         mode: "lines",
-        name: "position",
+        name: "Position held (right axis)",
         x,
         y: p.position,
         yaxis: "y2",
@@ -341,6 +343,8 @@ export function BacktestLab() {
       <h2 id="backtest-heading">Backtest a rule</h2>
       {reopenedNotes}
       <Bench
+        tryThis={TRY_THIS.backtest}
+        answer={result && !stale && <WhatHappened current={result} />}
         empty="Name the price column, then run the rule. Its path beside buying and holding appears here."
         controls={
           <>

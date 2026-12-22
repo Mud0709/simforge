@@ -26,21 +26,21 @@
  *   "demand and fiscal shifts enter identically" (both move d_t; the label records the cause)
  *   and one containing "cost-push is an inflation shock" (s_t adds to this period's inflation).
  * - Charts (`PlotlyChart` with these exact titles, in the Visualisation region; "zero baseline"
- *   means a trace named "Baseline" with y = 0 at every period, drawn by the page because the API
+ *   means a trace named "Without the shock" with y = 0 at every period, drawn by the page because the API
  *   does not send the baseline):
- *     "Output gap x: baseline and scenario"  traces "Baseline" (zeros) and "Scenario"
+ *     "Output gap x"  traces "Without the shock" (zeros) and "With the shock"
  *        (x = periods, y = output_gap);
- *     "Price level p: baseline and scenario" traces "Baseline" (zeros), "Scenario" (y = price)
+ *     "Price level p" traces "Without the shock" (zeros), "With the shock" (y = price)
  *        and, ALWAYS (the summary value is a number, 0 when every shock is temporary), a trace
  *        whose name contains "Δp*" with line.dash "dash" and y constant at long_run_price_change;
- *     "Inflation π" traces "Baseline" (zeros) and "π" (y = inflation);
- *     "AD-AS plane" in the (x, p) plane, x = output gap on the horizontal axis: a trace named
+ *     "Inflation π" traces "Without the shock" (zeros) and "With the shock" (y = inflation);
+ *     "AD-AS diagram" in the (x, p) plane, x = output gap on the horizontal axis: a trace named
  *        "LRAS" (every x = 0, at least two points); for each of the periods s_min - 1, s_min and
  *        H (s_min = the smallest start_period among the shocks; the three are distinct and
  *        sorted, a shock-free run uses H only): a trace "AD (period t)" whose points all satisfy
  *        p = ad_position[t] - x/η and a trace "SRAS (period t)" whose points all satisfy
  *        p = sras_position[t] + κ·x (η, κ read from the RESPONSE's parameters), each with at least
- *        two points; and a trace "Path (x, p)" with x = output_gap and y = price.
+ *        two points; and a trace "Where the economy went" with x = output_gap and y = price.
  * - Results: `IllustrativeNote` BEFORE the summary in document order. Summary values by
  *   data-testid, via `formatSig` (6 significant figures, null as "—"): summary-convergence (φ),
  *   summary-half-life, summary-long-run (Δp*), summary-impact-gap, summary-impact-price,
@@ -293,17 +293,17 @@ describe("AdAsLab: the default run shows every element (slice check 1)", () => {
 
   it("draws x_t against the zero baseline", async () => {
     await runDefault();
-    const title = "Output gap x: baseline and scenario";
+    const title = "Output gap x";
     expect(region("Visualisation")).toContainElement(screen.getByRole("img", { name: title }));
-    expect(byName(title, "Baseline")).toMatchObject({ x: PERIODS, y: ZEROS });
-    expect(byName(title, "Scenario")).toMatchObject({ x: PERIODS, y: GAP });
+    expect(byName(title, "Without the shock")).toMatchObject({ x: PERIODS, y: ZEROS });
+    expect(byName(title, "With the shock")).toMatchObject({ x: PERIODS, y: GAP });
   });
 
   it("draws p_t against the zero baseline, with the long-run price change dashed", async () => {
     await runDefault();
-    const title = "Price level p: baseline and scenario";
-    expect(byName(title, "Baseline")).toMatchObject({ x: PERIODS, y: ZEROS });
-    expect(byName(title, "Scenario")).toMatchObject({ x: PERIODS, y: PRICE });
+    const title = "Price level p";
+    expect(byName(title, "Without the shock")).toMatchObject({ x: PERIODS, y: ZEROS });
+    expect(byName(title, "With the shock")).toMatchObject({ x: PERIODS, y: PRICE });
     const star = byName(title, /Δp\*/);
     expect(star).toBeDefined();
     expect(star!.line?.dash).toBe("dash");
@@ -316,7 +316,7 @@ describe("AdAsLab: the default run shows every element (slice check 1)", () => {
       shocks: [{ kind: "demand", profile: { size: 5, start_period: 2, persistence: 0.5 } }],
       summary: { ...response().summary, long_run_price_change: 0 },
     });
-    const star = byName("Price level p: baseline and scenario", /Δp\*/);
+    const star = byName("Price level p", /Δp\*/);
     expect(star!.line?.dash).toBe("dash");
     expect(star!.y!.every((v) => v === 0)).toBe(true);
     expect(screen.getByTestId("summary-long-run")).toHaveTextContent("0");
@@ -331,23 +331,23 @@ describe("AdAsLab: the default run shows every element (slice check 1)", () => {
   it("draws inflation π_t against the zero baseline", async () => {
     await runDefault();
     const title = "Inflation π";
-    expect(byName(title, "π")).toMatchObject({ x: PERIODS, y: INFLATION });
-    expect(byName(title, "Baseline")).toMatchObject({ y: ZEROS });
+    expect(byName(title, "With the shock")).toMatchObject({ x: PERIODS, y: INFLATION });
+    expect(byName(title, "Without the shock")).toMatchObject({ y: ZEROS });
   });
 
   it("draws the AD-AS plane: LRAS at x = 0 and the path of (x_t, p_t)", async () => {
     await runDefault();
-    const title = "AD-AS plane";
+    const title = "AD-AS diagram";
     const lras = byName(title, /^LRAS/)!;
     expect(lras.x!.length).toBeGreaterThanOrEqual(2);
     expect(lras.x!.every((v) => v === 0)).toBe(true);
     expect(new Set(lras.y).size).toBeGreaterThanOrEqual(2); // a vertical line, not a point
-    expect(byName(title, "Path (x, p)")).toMatchObject({ x: GAP, y: PRICE });
+    expect(byName(title, "Where the economy went")).toMatchObject({ x: GAP, y: PRICE });
   });
 
   it("draws AD and SRAS at the period before the first shock, at the first shock and at the horizon", async () => {
     await runDefault(); // s_min = 2, H = 4: periods 1, 2, 4
-    const title = "AD-AS plane";
+    const title = "AD-AS diagram";
     const names = traces(title)
       .map((t) => t.name ?? "")
       .filter((n) => /^(AD|SRAS) \(period/.test(n))
@@ -374,7 +374,7 @@ describe("AdAsLab: the default run shows every element (slice check 1)", () => {
 
   it("takes the slopes from the response's η and κ", async () => {
     await runDefault({ parameters: { eta: 2, kappa: 0.25 } });
-    const title = "AD-AS plane";
+    const title = "AD-AS diagram";
     const ad = byName(title, "AD (period 4)")!;
     const sras = byName(title, "SRAS (period 4)")!;
     ad.x!.forEach((x, i) => expect(ad.y![i]!).toBeCloseTo(AD_POS[4]! - x / 2, 9));
@@ -388,7 +388,7 @@ describe("AdAsLab: the default run shows every element (slice check 1)", () => {
         { kind: "demand", profile: { size: 2, start_period: 3, persistence: 0.5 } },
       ],
     });
-    const names = traces("AD-AS plane")
+    const names = traces("AD-AS diagram")
       .map((t) => t.name ?? "")
       .filter((n) => /^AD \(period/.test(n))
       .sort();
@@ -458,7 +458,7 @@ describe("AdAsLab: the default run shows every element (slice check 1)", () => {
 
   it("draws the plane with H alone when there is no shock", async () => {
     await runDefault({ shocks: [] });
-    const names = traces("AD-AS plane")
+    const names = traces("AD-AS diagram")
       .map((t) => t.name ?? "")
       .filter((n) => /^AD \(period/.test(n));
     expect(names).toEqual(["AD (period 4)"]);

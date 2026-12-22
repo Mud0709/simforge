@@ -10,7 +10,7 @@ export default function Nk3SensitivityPage() {
   return (
     <ModelPage
       title="Sensitivity"
-      lead="Nudge each parameter in turn and see which one the outcome depends on most."
+      lead="Which setting matters most?"
       links={
         <>
           <Link href="/economy/nk3">Back to the New Keynesian model</Link>
@@ -19,9 +19,13 @@ export default function Nk3SensitivityPage() {
       about={
         <>
           <p>
-            The tornado moves each parameter by ±δ with the others held at their values, and ranks
-            them by how much the outcome changes. The sweep moves one parameter across a range. This
-            is one at a time: effects that need two parameters to move together stay hidden.
+            The tornado graph moves each setting up and down by the same percentage, with the others
+            left alone, and ranks them by how much the result changes. The sweep moves one setting
+            across a whole range.
+          </p>
+          <p>
+            Limits: the ranking holds near the settings you start from and can change elsewhere.
+            Moving one setting at a time also misses effects that need two to move together.
           </p>
         </>
       }

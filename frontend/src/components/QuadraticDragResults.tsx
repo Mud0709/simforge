@@ -61,14 +61,14 @@ function QuadraticDragChartsView({
       {
         x: series.x,
         y: series.y,
-        name: `Quadratic drag (numerical, ${numerical.method})`,
+        name: `With air (numerical, ${numerical.method})`,
         mode: "lines",
         line: { color: NUMERICAL, width: 2 },
       },
       {
         x: series.vacuum_x,
         y: series.vacuum_y,
-        name: "No drag (exact)",
+        name: "With no air (exact)",
         mode: "lines",
         line: { color: EXACT, width: 2, dash: "dash" },
       },
@@ -133,7 +133,7 @@ function QuadraticDragChartsView({
       {
         x: series.t,
         y: total,
-        name: "KE + PE + W (constant for the true motion)",
+        name: "Total, KE + PE + W (should stay level)",
         mode: "lines",
         line: { dash: "dash", color: "#64748b" },
       },
@@ -153,8 +153,8 @@ function QuadraticDragChartsView({
           follow={followPath(series.t, series.x, series.y)}
         />
         <p className="note">
-          The dashed curve is the same launch with no drag, from the exact textbook formulas. With
-          quadratic drag no exact 2-D solution exists, so the solid curve is numerical.
+          The dashed curve is the same launch with no air, from the exact textbook formulas. With
+          air there is no exact formula for the path, so the solid curve is numerical.
         </p>
       </Graph>
 

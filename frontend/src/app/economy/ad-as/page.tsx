@@ -9,14 +9,19 @@ export default function AdAsPage() {
   return (
     <ModelPage
       title="AD-AS model"
-      lead="Hit an economy with a shock and watch output and prices move, then settle."
+      lead="Does a shock change output for good?"
       about={
         <>
           <p>
-            Aggregate demand slopes down; short-run aggregate supply slopes up and shifts as firms
-            expect this period&apos;s prices to repeat last period&apos;s. Hit the economy with
-            demand, fiscal, monetary or cost-push shocks and watch output and prices move away from
-            potential and then drift back, period by period, with the AD-AS diagram showing why.
+            Aggregate demand (AD) slopes down. Short-run aggregate supply (SRAS) slopes up, and it
+            shifts because firms expect prices to stay where they were last period. A shock moves
+            output and prices away from normal, and prices then adjust until output is back at
+            potential. You can use demand, fiscal, monetary or cost-push shocks.
+          </p>
+          <p>
+            Limits: potential output never changes, so nothing here can make the country richer or
+            poorer for good. Firms only look at last period&apos;s prices, and if they looked ahead,
+            prices would adjust faster.
           </p>
         </>
       }

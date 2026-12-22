@@ -15,6 +15,7 @@ import {
 import { INK } from "@/lib/charts/ink";
 import { type NumericFieldSpec, spec, validateField } from "@/lib/fields";
 import { formatSig } from "@/lib/format";
+import { TRY_THIS } from "@/lib/workspace/tryThis";
 import { Bench, BenchDetails } from "./Bench";
 import { ChecksTable } from "./ChecksTable";
 import { CsvDownloads } from "./CsvDownloads";
@@ -22,6 +23,7 @@ import { Graph, GraphTabs } from "./GraphTabs";
 import { IllustrativeNote } from "./IllustrativeNote";
 import { NumberField } from "./NumberField";
 import { PlotlyChart } from "./PlotlyChart";
+import { WhatHappened } from "./WhatHappened";
 
 /** A reopened run's inputs, as typed text (except the choices). */
 export interface SensitivityInputs {
@@ -212,7 +214,9 @@ export function Nk3SensitivityPanel({
   return (
     <section aria-label="Sensitivity">
       <Bench
-        empty="Choose an outcome and run. The tornado ranks the parameters by how much they matter."
+        tryThis={TRY_THIS.sensitivity}
+        answer={result && !stale && <WhatHappened current={result} />}
+        empty="Choose an outcome and run. The settings are ranked by how much each one changes it."
         controls={
           <>
             <div className="field">
@@ -373,8 +377,8 @@ function SensitivityResults({ result }: { result: SensitivityResponse }) {
         base: base,
         name:
           which === "low"
-            ? `low: parameter × (1 − ${result.delta})`
-            : `high: parameter × (1 + ${result.delta})`,
+            ? `Setting lowered (× ${formatSig(1 - result.delta)})`
+            : `Setting raised (× ${formatSig(1 + result.delta)})`,
         marker: { color: which === "low" ? LOW : HIGH },
         text: rows.map((r) => (r[which] == null ? "" : which === "low" ? "low" : "high")),
         textposition: "inside",
@@ -399,7 +403,7 @@ function SensitivityResults({ result }: { result: SensitivityResponse }) {
       {
         x: s.values,
         y: s.outcome.map((v) => (v == null ? null : v)),
-        name: "computed",
+        name: "Computed",
         mode: "lines+markers",
         connectgaps: false,
         line: { color: LINE },
@@ -410,15 +414,15 @@ function SensitivityResults({ result }: { result: SensitivityResponse }) {
       data.push({
         x: s.values,
         y: s.exact.map((v, i) => (s.outcome[i] == null || v == null ? null : v)),
-        name: "exact (closed form)",
+        name: "Exact formula",
         mode: "lines",
         connectgaps: false,
         line: { color: EXACT, dash: "dash" },
       });
     }
     for (const [ex, name, color] of [
-      [result.minimum, "lowest", LOW],
-      [result.maximum, "highest", HIGH],
+      [result.minimum, "Lowest", LOW],
+      [result.maximum, "Highest", HIGH],
     ] as const) {
       if (ex.at != null && ex.value != null) {
         data.push({
@@ -426,7 +430,7 @@ function SensitivityResults({ result }: { result: SensitivityResponse }) {
           y: [ex.value],
           name: `${name}${ex.refined ? " (refined)" : ""}`,
           mode: "markers",
-          marker: { color, size: 10, symbol: name === "lowest" ? "triangle-down" : "triangle-up" },
+          marker: { color, size: 10, symbol: name === "Lowest" ? "triangle-down" : "triangle-up" },
         });
       }
     }

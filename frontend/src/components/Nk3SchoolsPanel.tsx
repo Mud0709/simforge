@@ -15,6 +15,7 @@ import {
 import { type NumericFieldSpec, spec, validateField } from "@/lib/fields";
 import { NK3_TABS } from "@/lib/economy/nk3Fields";
 import { formatSig } from "@/lib/format";
+import { TRY_THIS } from "@/lib/workspace/tryThis";
 import { Bench, BenchDetails } from "./Bench";
 import { ChecksTable } from "./ChecksTable";
 import { CsvDownloads } from "./CsvDownloads";
@@ -22,6 +23,7 @@ import { Graph, GraphTabs } from "./GraphTabs";
 import { IllustrativeNote } from "./IllustrativeNote";
 import { NumberField } from "./NumberField";
 import { PlotlyChart } from "./PlotlyChart";
+import { WhatHappened } from "./WhatHappened";
 
 /** Inputs a reopened run brings back to the panel (as typed text, except the preset). */
 export interface SchoolsInputs {
@@ -136,6 +138,8 @@ export function Nk3SchoolsPanel({ initial }: { initial?: SchoolsInputs }) {
         nothing about which school is right.
       </p>
       <Bench
+        tryThis={TRY_THIS.schools}
+        answer={result && !stale && <WhatHappened current={result} />}
         empty="Pick a shock and compare. The three sets are drawn together, one graph per gap."
         controls={
           <>

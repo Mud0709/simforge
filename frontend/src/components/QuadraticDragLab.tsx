@@ -208,7 +208,7 @@ export function QuadraticDragLab() {
             refT={result.series.vacuum_t}
             refX={result.series.vacuum_x}
             refY={result.series.vacuum_y}
-            referenceLabel="Vacuum, exact"
+            referenceLabel="No air, exact"
             ghostLabel="no air"
             speed={result.series.speed}
             launch={launchOf(result.parameters)}
@@ -232,11 +232,10 @@ export function QuadraticDragLab() {
       validation={result && <QuadraticDragValidation result={result} />}
       placeholders={{
         visualisation:
-          "Set the parameters and run the simulation. The trajectory (with the drag-free one), " +
-          "the speed and the energy budget appear here.",
+          "Press Launch. The path with and without air, the speed and the energy appear here.",
         results:
           "Flight time, range, maximum height and impact speed from the numerical solution, " +
-          "the exact terminal speed, and the same launch with no drag.",
+          "the exact terminal speed, and the same launch with no air.",
         assumptions: "The model's assumptions are listed with every run.",
         validation:
           "Quadratic drag has no exact 2-D solution, so each run is checked against what must " +

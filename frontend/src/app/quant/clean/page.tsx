@@ -10,21 +10,25 @@ export default function CleanPage() {
   return (
     <ModelPage
       title="Clean a dataset"
-      lead="Build a list of cleaning steps and see exactly what each one changed."
+      lead="What does cleaning change in your data?"
       links={
         <>
           <Link href="/quant/datasets">Choose a dataset</Link>
           <Link href="/quant/explore" data-testid="clean-to-explore">
-            Explore the cleaned table
+            Plot the cleaned table
           </Link>
         </>
       }
       about={
         <>
           <p>
-            A recipe is an ordered list of named steps applied to the original file every time, so
-            the cleaned table can always be rebuilt and each change checked. The file itself is
-            never edited. Every other Quant page uses the recipe you build here.
+            A recipe is a list of cleaning steps, run in order on the original file. The file itself
+            is never edited, so you can change a step and start again from the same data. The other
+            pages that use your dataset run this recipe first.
+          </p>
+          <p>
+            Limits: the page does what your steps say and can&apos;t tell whether they are a good
+            idea. Dropping rows or filling cells can shift every average you work out later.
           </p>
         </>
       }

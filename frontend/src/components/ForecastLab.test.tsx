@@ -253,11 +253,11 @@ describe("ForecastLab", () => {
     expect(screen.getByLabelText(/^Show the intervals of/)).toHaveValue("ar");
     const chart = traces.filter((t) => t.title === "price and 2-step forecasts").at(-1)!;
     expect(chart.names).toEqual([
-      "AR 95% interval",
-      "AR 80% interval",
+      "From recent values (AR), 95% interval",
+      "From recent values (AR), 80% interval",
       "price",
-      "naive (mean)",
-      "AR (mean)",
+      "Last value repeated (naive)",
+      "From recent values (AR)",
     ]);
     const table = within(screen.getByTestId("forecast-table"));
     const step1 = within(table.getByRole("row", { name: /^1/ })).getAllByRole("cell");
@@ -315,7 +315,7 @@ describe("ForecastLab", () => {
     await user.click(screen.getByRole("button", { name: "Forecast" }));
     expect(await screen.findByTestId("forecast-table")).toHaveTextContent("medians, from the log");
     const chart = traces.filter((t) => t.title === "price and 2-step forecasts").at(-1)!;
-    expect(chart.names).toContain("naive (median)");
+    expect(chart.names).toContain("Last value repeated (naive), median");
   });
 
   it("keeps a ticked seasonal naive untickable after the period is cleared", async () => {

@@ -152,7 +152,7 @@ export function MultiplierLab() {
         {ECONOMY_FIELDS.map(field)}
       </fieldset>
       <fieldset>
-        <legend>Baseline spending, tax and horizon</legend>
+        <legend>Starting spending, tax and horizon</legend>
         {SPENDING_FIELDS.map(field)}
       </fieldset>
       <ShockListEditor
@@ -165,7 +165,7 @@ export function MultiplierLab() {
         showErrors={touched}
       />
       <p className="note">
-        Illustrative model units, not a real economy. A shock is present from its start period; its
+        These are model units, not a real economy. A shock is present from its start period; its
         persistence ρ is the share still present next period (1 = permanent, 0 = one-off).
       </p>
       {apiError && (
@@ -206,9 +206,8 @@ export function MultiplierLab() {
       validation={result && <MultiplierValidation result={result} />}
       placeholders={{
         visualisation:
-          "Run the model to see output, the deviation from baseline, the rounds of spending " +
-          "and the budget balance.",
-        results: "The multiplier and the response to your shocks appear here.",
+          "Run the model to see output, the rounds of spending and the budget balance.",
+        results: "The multiplier and what your shocks did to output appear here.",
         assumptions: "The equations and assumptions are listed with every run.",
         validation: "Each run reports its own numerical checks here.",
       }}

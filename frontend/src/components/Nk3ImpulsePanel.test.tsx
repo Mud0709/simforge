@@ -40,7 +40,7 @@
  *       order; text containing "a shock of size A gives A times these responses" (any case).
  *     Four `PlotlyChart`s titled exactly "Output gap response x", "Inflation gap response π̃",
  *       "Real-rate gap response r̃", "Unemployment gap response ũ"; each has the traces
- *       "baseline (no shock)" (y = 0 at every lag; never sent by the API) and a series trace named
+ *       "Without the shock" (y = 0 at every lag; never sent by the API) and a series trace named
  *       "x", "π̃", "r̃", "ũ" respectively; x = `lags` for both.
  *     `<table aria-label="Impulse response metrics">`; for series S in output_gap, inflation_gap,
  *       rate_gap, unemployment_gap the cells data-testid `metric-S-peak_lag`, `metric-S-peak_value`,
@@ -351,17 +351,17 @@ describe("Nk3ImpulsePanel: results", () => {
     await screen.findByTestId("sacrifice-ratio");
   }
 
-  it("draws four charts, each with the zero line 'baseline (no shock)' and the series against the lags", async () => {
+  it("draws four charts, each with the zero line 'Without the shock' and the series against the lags", async () => {
     await ran();
     const charts: [string, string, number[]][] = [
-      ["Output gap response x", "x", GAP_X],
-      ["Inflation gap response π̃", "π̃", GAP_PI],
-      ["Real-rate gap response r̃", "r̃", GAP_R],
-      ["Unemployment gap response ũ", "ũ", GAP_U],
+      ["Output gap response x", "With the shock", GAP_X],
+      ["Inflation gap response π̃", "With the shock", GAP_PI],
+      ["Real-rate gap response r̃", "With the shock", GAP_R],
+      ["Unemployment gap response ũ", "With the shock", GAP_U],
     ];
     for (const [title, name, y] of charts) {
       const t = traces(title);
-      const base = t.find((s) => s.name === "baseline (no shock)")!;
+      const base = t.find((s) => s.name === "Without the shock")!;
       expect(base.x).toEqual(LAGS);
       expect(base.y).toEqual([0, 0, 0]);
       const s = t.find((tr) => tr.name === name)!;

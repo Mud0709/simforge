@@ -52,21 +52,21 @@ function MarketChartsView({ result }: Props) {
       traces.push(
         {
           ...demandLine(before),
-          name: "D₁ (before)",
+          name: "Demand before",
           mode: "lines",
           line: { color: BEFORE, dash: "dash" },
         },
         {
           ...supplyLine(before, d, top),
-          name: "S₁ (before)",
+          name: "Supply before",
           mode: "lines",
           line: { color: BEFORE, dash: "dot" },
         },
       );
     }
     traces.push(
-      { ...demandLine(after), name: "D", mode: "lines", line: { color: DEMAND } },
-      { ...supplyLine(after, d, top), name: "S", mode: "lines", line: { color: SUPPLY } },
+      { ...demandLine(after), name: "Demand", mode: "lines", line: { color: DEMAND } },
+      { ...supplyLine(after, d, top), name: "Supply", mode: "lines", line: { color: SUPPLY } },
       {
         x: shifted
           ? [before.equilibrium_quantity, after.equilibrium_quantity]
@@ -96,7 +96,7 @@ function MarketChartsView({ result }: Props) {
       {
         x: g.price,
         y: g.revenue_after,
-        name: "TR = P × Qd",
+        name: "Total revenue",
         mode: "lines",
         line: { color: DEMAND },
       },
@@ -105,14 +105,14 @@ function MarketChartsView({ result }: Props) {
             {
               x: [ped.price_before, ped.price_after],
               y: [ped.revenue_before, ped.revenue_after],
-              name: "P₀ → P₁",
+              name: "Your price change",
               mode: "lines+markers" as const,
               line: { color: PRICE, width: 3 },
             },
             {
               x: [ped.unit_elastic_price],
               y: [ped.max_revenue],
-              name: "|PED| = 1",
+              name: "Largest revenue (|PED| = 1)",
               mode: "markers" as const,
               marker: { color: INK, size: 9, symbol: "diamond" as const },
             },
@@ -147,9 +147,8 @@ function MarketChartsView({ result }: Props) {
         </Graph>
       </GraphTabs>
       <p className="note">
-        Dashed and dotted grey lines are the curves before the shifts; the dots mark each
-        equilibrium. A green bar shows the shortage or surplus at the examined price. Revenue is
-        largest at the diamond, where |PED| = 1.
+        Grey lines are the curves before the shift, and dots mark each equilibrium. If you examine
+        another price, a green bar shows the shortage or surplus there.
       </p>
     </>
   );

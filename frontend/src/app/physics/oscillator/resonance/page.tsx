@@ -10,7 +10,7 @@ export default function ResonancePage() {
   return (
     <ModelPage
       title="Resonance curve"
-      lead="Push a mass on a spring at many frequencies and find the one it answers to most."
+      lead="How fast should you push to make it swing most?"
       links={
         <>
           <Link href="/physics/oscillator">Back to the oscillator</Link>
@@ -19,10 +19,13 @@ export default function ResonancePage() {
       about={
         <>
           <p>
-            A damped oscillator is driven at each frequency in a range until the start-up motion has
-            died away, and its steady amplitude is measured. The dashed curve is the exact formula
-            and the points are the solver&apos;s, so you can see how closely they agree. With heavy
-            damping there is no peak at all.
+            A mass on a spring is pushed back and forth at one frequency until the swings settle,
+            and their size is measured. This is repeated for every frequency in the range. The
+            points come from the solver and the dashed curve is the exact formula.
+          </p>
+          <p>
+            Limits: the spring stays perfectly springy however far it stretches, and the damping
+            force grows in step with speed. A real spring stops behaving this way in a big swing.
           </p>
         </>
       }

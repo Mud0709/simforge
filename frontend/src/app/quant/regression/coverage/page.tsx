@@ -8,8 +8,9 @@ export const metadata: Metadata = { title: "Testing regression intervals" };
 
 export default function RegressionCoveragePage() {
   return (
-    <ModelPage  title="Can you trust a regression interval?" lead="Draw many samples with a known slope and count how often each interval contains it." links={<><Link href="/quant/regression">Back to regression</Link></>}
-      about={<>        <p>The usual standard errors assume the scatter around the line is the same everywhere. Here you can break that assumption on purpose and see which kinds of standard error still keep their 95% promise. It needs no dataset.</p></>}
+    <ModelPage  title="Testing regression intervals" lead="Can you trust the error bars?" links={<><Link href="/quant/regression">Back to regression</Link></>}
+      about={<>        <p>The page draws thousands of samples from the line y = 1 + 2x plus random error, works out error bars from each one and counts how many contain the true slope, 2. The usual error bars assume the scatter around the line is the same everywhere, and here you can break that on purpose. You don&apos;t need a dataset.</p>
+<p>Limits: every sample in a run uses the same x values, and the scatter is always normal. Other data can give other counts.</p></>}
       foldAbout
     >
       <RegressionCoverageLab />

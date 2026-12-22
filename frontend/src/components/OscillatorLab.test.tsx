@@ -466,7 +466,7 @@ describe("OscillatorLab: the charts", () => {
     expect(disp[1]!.name).toBe("Exact (formula)");
     expect(disp[1]!.line?.dash).toBe("dash");
     // The envelope +-R e^(-gamma t), dotted, only when underdamped: +e and -e.
-    const env = disp.filter((t) => t.name?.startsWith("Envelope"));
+    const env = disp.filter((t) => t.name?.startsWith("Size of the swings"));
     expect(env).toHaveLength(2);
     expect(env.map((t) => t.line?.dash)).toEqual(["dot", "dot"]);
     expect(env[0]!.y).toEqual([0.1, 0.0082, 0.00067]);

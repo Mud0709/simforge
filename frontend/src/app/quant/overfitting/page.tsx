@@ -9,17 +9,22 @@ export default function OverfittingPage() {
   return (
     <ModelPage
       title="Overfitting"
-      lead="Try many trading rules on one series and see how good luck alone can look."
+      lead="Is the best rule good, or just lucky?"
       about={
         <>
           <p>
-            Try enough trading-rule settings on one price series and one of them will look
-            brilliant, even if every setting is useless: the best of many coin-tossers always looks
-            skilled. Here a whole grid of settings is ranked on the first part of the series, then
-            every setting is graded on the part it never saw. Shuffling the in-sample returns shows
-            how good the best setting looks when there is nothing in the order of the prices to
-            find, and the deflated Sharpe ratio asks how confident we can be once the number of
-            tries is counted.
+            Try enough settings of a trading rule on one price series and one of them will look good
+            even if they are all useless. Here every setting is ranked on the first part of the
+            series, then checked on the part it never saw.
+          </p>
+          <p>
+            Shuffling the price moves shows how good the best setting looks when their order holds
+            no pattern. The deflated Sharpe ratio is another check that allows for the number of
+            settings tried.
+          </p>
+          <p>
+            Limits: shuffling is a fair comparison only if the moves could have come in any order,
+            and real prices have calm and wild spells. Only one series and one split are tested.
           </p>
         </>
       }

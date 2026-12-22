@@ -126,7 +126,7 @@ describe("AngleSweepPanel", () => {
     await screen.findByTestId("best-angle");
     const { data, layout } = charts.get("Range against launch angle")!;
     // No vacuum curve for the linear-drag sweep: only the curve and the best-angle marker.
-    expect(data.map((t) => t.name)).toEqual(["Range (analytical)", "Best angle"]);
+    expect(data.map((t) => t.name)).toEqual(["With air (exact)", "Best angle"]);
     expect(data[0]!.x).toEqual([0, 45, 90]);
     expect(data[0]!.y).toEqual([0, 12.5, 0]);
     expect(data[1]!.x).toEqual([30.0774]);

@@ -9,13 +9,16 @@ export default function ExplorePage() {
   return (
     <ModelPage
       title="Explore a dataset"
-      lead="Look at the columns together and over time before you model them."
+      lead="What should you know before you model this data?"
       about={
         <>
           <p>
-            Look at the cleaned table before modelling it: how numeric columns move together, how
-            they change over time, where the time axis has gaps, and how much each value resembles
-            the next. This describes the data; it does not test or predict anything.
+            This page plots the columns against each other and over time. It also finds gaps in the
+            dates and measures how much each value resembles the next one.
+          </p>
+          <p>
+            Limits: it describes this data and tests nothing. The link between rows is measured one
+            row apart and along a straight line, so slower patterns such as seasons can be missed.
           </p>
         </>
       }

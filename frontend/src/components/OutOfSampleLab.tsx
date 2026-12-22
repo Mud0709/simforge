@@ -11,6 +11,7 @@ import {
 } from "@/lib/api/client";
 import { requestError, requestSource, useQuantData } from "@/lib/quant/dataset";
 import { reopenedColumns } from "@/lib/quant/reopen";
+import { TRY_THIS } from "@/lib/workspace/tryThis";
 import { AssumptionsList } from "./AssumptionsList";
 import { Bench, BenchDetails } from "./Bench";
 import { breakEven, Charts, num, pct } from "./BacktestLab";
@@ -19,6 +20,7 @@ import { CoverageChart } from "./CoverageChart";
 import { CsvDownloads } from "./CsvDownloads";
 import { parseBounded } from "./SeriesLab";
 import { useReopenedRun } from "./useReopenedRun";
+import { WhatHappened } from "./WhatHappened";
 
 type Grid = WalkForwardRequest["grid"];
 type GridKind = Grid["kind"];
@@ -107,8 +109,8 @@ function FoldsTable({ result }: { result: WalkForwardResponse }) {
       <table data-testid="oos-folds">
         <caption>
           Each fold chooses on its train periods and is judged on the test periods after them. The
-          in-sample Sharpe ratio is the winner&apos;s own score, so it flatters; the out-of-sample
-          one is the honest grade.
+          in-sample Sharpe ratio is usually too high, because it is the score that won. The
+          out-of-sample one played no part in the choice.
         </caption>
         <thead>
           <tr>
@@ -425,12 +427,13 @@ export function OutOfSampleLab() {
         </p>
       )}
       <p>
-        A backtest that picked its settings on the same prices it reports has graded its own exam.
-        Here a grid of settings is tried on <em>train</em> periods only, the best in-sample Sharpe
-        ratio wins, and the winner is judged on the <em>test</em> periods that follow. The test
-        windows join into one out-of-sample path.
+        Several settings are tried on the <em>train</em> periods. The one with the best Sharpe ratio
+        is then judged on the <em>test</em> periods that follow, which played no part in the choice.
+        The test periods join into one out-of-sample path.
       </p>
       <Bench
+        tryThis={TRY_THIS.outOfSample}
+        answer={result && !stale && <WhatHappened current={result} />}
         empty="Choose a dataset, set the grid and run it. The out-of-sample path appears here."
         controls={
           <>
@@ -654,9 +657,9 @@ export function OutOfSampleLab() {
 }
 
 const ROW_NAMES: Record<string, string> = {
-  lo: "Lo (2002)",
-  mertens: "Mertens (2002)",
-  bootstrap: "Stationary bootstrap",
+  lo: "Lo (2002), standard formula",
+  mertens: "Mertens (2002), allows extreme returns",
+  bootstrap: "Stationary bootstrap, resampled blocks",
 };
 
 /** Roadmap 6.2: how often each interval contains a known Sharpe ratio, by simulation. */
@@ -761,12 +764,13 @@ export function SharpeCoverageLab() {
         </p>
       )}
       <p>
-        An interval is only as good as how often it contains the truth. Here the true Sharpe ratio
-        is known: many return series are simulated with it, and each interval is counted as a hit
-        when it contains it. A 95% interval should hit about 95 times in 100, but only in the
-        conditions its method assumes.
+        Many return series are simulated with a Sharpe ratio you choose, so the true value is known.
+        A 95% interval should contain it about 95 times in 100, if the returns behave the way the
+        method assumes.
       </p>
       <Bench
+        tryThis={TRY_THIS.sharpeCoverage}
+        answer={result && !stale && <WhatHappened current={result} />}
         empty="Press Run coverage simulation. The share of intervals that caught the true Sharpe ratio appears here."
         controls={
           <>

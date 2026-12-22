@@ -1,4 +1,6 @@
-import type { ReactNode } from "react";
+"use client";
+
+import { isValidElement, useEffect, useRef, type ReactNode } from "react";
 
 import type { ValidationCheck } from "@/lib/api/client";
 import { checksWarning } from "@/lib/workspace/warnings";
@@ -25,6 +27,15 @@ export function Bench({
   /** The result, or null before the first run. */
   children: ReactNode;
 }) {
+  // Long forms put the run button far below the answer: bring a new answer into view.
+  const shown = useRef<HTMLDivElement>(null);
+  const run = isValidElement<{ current?: unknown }>(answer) ? answer.props.current : null;
+  useEffect(() => {
+    const box = run ? shown.current?.getBoundingClientRect() : null;
+    if (!box || (box.top >= 0 && box.bottom <= window.innerHeight)) return;
+    const still = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
+    shown.current?.scrollIntoView?.({ block: "start", behavior: still ? "auto" : "smooth" });
+  }, [run]);
   return (
     <div className="bench">
       <div className="card bench-controls">
@@ -32,7 +43,11 @@ export function Bench({
         {controls}
       </div>
       <div className="card bench-result">
-        {answer}
+        {answer && (
+          <div ref={shown} className="bench-answer">
+            {answer}
+          </div>
+        )}
         {children ? children : <p className="bench-empty">{empty}</p>}
       </div>
     </div>

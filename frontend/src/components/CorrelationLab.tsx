@@ -16,6 +16,7 @@ import { formatSig } from "@/lib/format";
 import { requestError, requestSource, useQuantData } from "@/lib/quant/dataset";
 import { reopenedColumns } from "@/lib/quant/reopen";
 import { parseNames } from "@/lib/quant/names";
+import { TRY_THIS } from "@/lib/workspace/tryThis";
 import { AssumptionsList } from "./AssumptionsList";
 import { Bench, BenchDetails } from "./Bench";
 import { ChecksTable } from "./ChecksTable";
@@ -24,6 +25,7 @@ import { CsvDownloads } from "./CsvDownloads";
 import { PlotlyChart } from "./PlotlyChart";
 import { ReopenedNote } from "./ReopenedNote";
 import { useReopenedRun } from "./useReopenedRun";
+import { WhatHappened } from "./WhatHappened";
 
 type Confidence = 0.9 | 0.95 | 0.99;
 
@@ -217,7 +219,9 @@ function MatrixSection() {
     <>
       <ReopenedNote reopened={reopened} testId="correlation-reopened" />
       <Bench
-        empty="Set the columns, then press the button. The matrix and its intervals appear here."
+        answer={result && !stale && <WhatHappened current={result} />}
+        tryThis={TRY_THIS.correlation}
+        empty="Press Compute correlations. Every pair of columns appears here."
         controls={
           <>
             <p>
@@ -353,16 +357,15 @@ function MatrixSection() {
               </ul>
             )}
             <p className="note">
-              Pearson&apos;s p-value is {P_LABEL.exact_if_bivariate_normal}; Spearman&apos;s is
-              exact for at most 9 rows without ties, otherwise approximate. Every p-value and
-              interval assumes the rows are independent: rows in time order usually are not, which
-              makes p-values too small (step 5.5 handles time series). A correlation never says
-              which variable causes the other.
+              Pearson&apos;s p-value is {P_LABEL.exact_if_bivariate_normal}. Spearman&apos;s is
+              exact for up to 9 rows without ties, and approximate for more. All of them assume the
+              rows are independent. Rows in time order usually aren&apos;t, which makes p-values too
+              small, so use the time series page for those.
             </p>
             <h3>Look at a pair</h3>
             <p className="note">
-              r measures straight-line association only: always look at the scatter before trusting
-              a number.
+              Pearson&apos;s r only measures a straight line, so check the scatter for a curve or a
+              far-off point.
             </p>
             <label>
               Pair
@@ -464,14 +467,10 @@ export function CorrelationCoverageLab() {
   return (
     <>
       <ReopenedNote reopened={reopened} testId="correlation-coverage-reopened" />
-      <p>
-        A {percent(confidence)} interval is a claim about a <em>method</em>: over many samples,
-        about {percent(confidence)} of its intervals contain the true value. It is not the chance
-        that one particular interval contains it. Here the true correlation is known, so we can
-        count.
-      </p>
       <Bench
-        empty="Press Run coverage simulation. The count of intervals that caught the true value appears here."
+        answer={result && !stale && <WhatHappened current={result} />}
+        tryThis={TRY_THIS.correlationCoverage}
+        empty="Press Run coverage simulation to count how many intervals contain the true value."
         controls={
           <>
             <div className="field-row">
@@ -581,15 +580,15 @@ export function CorrelationCoverageLab() {
               <p data-testid="exact-coverage">
                 Exact coverage of the Pearson interval for bivariate normal data at this ρ and n:{" "}
                 <strong>{percent(result.exact_pearson_coverage)}</strong> (from the exact
-                distribution of r, not simulated). The method is approximate, so this is close to,
-                not exactly, {percent(result.confidence)}.
+                distribution of r, not simulated). The method is approximate, so a small gap from{" "}
+                {percent(result.confidence)} is normal.
               </p>
             )}
             {result.scenario === "t3" && (
               <p className="note" data-testid="heavy-tails">
-                With heavy tails the intervals&apos; assumption is broken; a coverage well below{" "}
-                {percent(result.confidence)} is the lesson, observed rather than derived.
-                Spearman&apos;s true value has no closed form here, so it is not counted.
+                Heavy tails break the interval&apos;s assumption, and no formula gives the exact
+                coverage here, so this count is only what was observed. Spearman&apos;s true value
+                has no formula here either, so it isn&apos;t counted.
               </p>
             )}
             {result.perfect_spearman > 0 && (

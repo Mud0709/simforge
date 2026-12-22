@@ -133,7 +133,7 @@ export function IntegratorOrbitsCharts({ result }: Props) {
       {
         x: result.exact_path.x.map((v) => v / AU),
         y: result.exact_path.y.map((v) => v / AU),
-        name: "exact ellipse",
+        name: "True orbit (exact)",
         mode: "lines",
         line: { color: INK, width: 2 },
       },

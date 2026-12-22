@@ -7,17 +7,18 @@ const SUBJECTS = [
   {
     name: "Physics",
     href: "/foundations/physics",
-    description: "IB Physics (SL and HL): simple simulations of the syllabus topics.",
+    description:
+      "Motion, collisions, gravity, oscillations, radioactive decay and uncertainties (SL and HL).",
   },
   {
     name: "Economics",
     href: "/foundations/economy",
-    description: "IB Economics: diagrams you can move, from markets to macroeconomics.",
+    description: "Supply and demand, taxes and price controls, and inequality.",
   },
   {
     name: "Quant",
     href: "/foundations/quant",
-    description: "IB Mathematics: statistics and data, step by step.",
+    description: "Statistics for IB Maths: averages, spread and outliers.",
   },
 ] as const;
 
@@ -32,8 +33,8 @@ export default function FoundationsPage() {
         <p className="eyebrow">IB Foundations</p>
         <h1>Simulations for the IB syllabus</h1>
         <p>
-          Short simulations for IB Physics, Economics and Maths. Each module marks which parts are
-          in the IB guide and which go further, and labels every number by how it was worked out.
+          Short simulations for IB Physics, Economics and Maths. Each one says which parts are in
+          the IB guide and which go beyond it, and how every number was worked out.
         </p>
       </header>
       <ul className="modules">

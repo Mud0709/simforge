@@ -129,6 +129,7 @@ export function QuadraticAngleSweepPanel({
   const adapter = useMemo<SweepAdapter<QuadraticAngleSweepResponse>>(
     () => ({
       modelId: "physics.projectile.quadratic_angle_sweep",
+      tryThis: "bestAngleAir",
       run: (nAngles) =>
         runQuadraticAngleSweep({
           ...(JSON.parse(inputsKey) as {
@@ -137,7 +138,8 @@ export function QuadraticAngleSweepPanel({
           }),
           n_angles: nAngles,
         }),
-      curveName: (s) => `Range (numerical, ${s.solver.method})`,
+      curveName: (s) =>
+        `${s.parameters.drag_constant ? "With air" : "Range"} (numerical, ${s.solver.method})`,
       bestAngleLabel: () => "Best angle (numerical)",
       bestAngleText,
       bestMarkerName: "Best angle (numerical)",
@@ -155,7 +157,7 @@ export function QuadraticAngleSweepPanel({
       },
       notes: (s) => (
         <p className="note">
-          {s.best_angle_note} The dashed curve is the same launch with no drag, from the exact
+          {s.best_angle_note} The dashed curve is the same launch with no air, from the exact
           formula.
         </p>
       ),

@@ -52,8 +52,8 @@ test("the no-line-fits preset says so and shows the fallback", async ({ page }) 
   await page.goto("/foundations/physics/graphing");
   await page.getByRole("button", { name: "no line fits" }).click();
   await page.getByRole("button", { name: "Run", exact: true }).click();
-  await expect(page.getByTestId("graphing-sentence")).toContainText(
-    "No straight line passes through every error bar",
+  await expect(page.getByTestId("why")).toContainText(
+    "no straight line passes through every error bar",
   );
   // Fallback: (1, 1.9) to (5, 10.0) gives 8.1/4 = 2.025.
   await expect(page.getByTestId("max-gradient")).toContainText("gradient 2.025");

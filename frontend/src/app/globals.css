@@ -1051,6 +1051,10 @@ td.num {
   width: auto;
 }
 
+.bench-answer {
+  scroll-margin-top: 72px;
+}
+
 /* On these pages the answer opens the result card, right beside the question's settings. */
 .bench-result .what-happened {
   min-height: 0;

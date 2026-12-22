@@ -10,7 +10,7 @@ export default function FoundationsShmPage() {
   return (
     <ModelPage
       title="Simple harmonic motion"
-      lead="Set a spring or a pendulum swinging and see what fixes its period."
+      lead="What sets the period?"
       tag={
         <>
           <Link href="/foundations/physics">IB Foundations · Physics</Link>
@@ -19,10 +19,15 @@ export default function FoundationsShmPage() {
       about={
         <>
           <p>
-            A mass on a spring or a pendulum: the acceleration always points back to the middle and
-            grows with the distance, a = −ω²x. That fixes the period, whatever the amplitude. For
-            HL, the phase angle and the steady trade between kinetic and potential energy. The
-            pendulum also shows how good the small-angle approximation is.
+            In simple harmonic motion the acceleration always points back to the middle and grows
+            with the distance from it: a = −ω²x. The period is the time for one full oscillation.
+            For HL, you can also set the phase angle and see kinetic energy turn into potential
+            energy and back.
+          </p>
+          <p>
+            Limits: there is no friction or air resistance, so the motion never dies down. The
+            pendulum&apos;s graphs use the small-angle approximation, and its exact period is listed
+            so you can see how far out that is.
           </p>
         </>
       }

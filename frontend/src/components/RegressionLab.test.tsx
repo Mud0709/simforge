@@ -233,7 +233,7 @@ describe("RegressionLab", () => {
     expect(screen.getByTestId("fit-summary")).toHaveTextContent("F = 4.5, p = 0.124");
     expect(screen.getByTestId("regression-notes")).toHaveTextContent("Only 5 rows");
     expect(screen.getByTestId("meaning")).toHaveTextContent("not causation");
-    expect(screen.getByRole("img", { name: "y against x, with the fitted line" })).toBeVisible();
+    expect(screen.getByRole("img", { name: "y against x, with the best fit line" })).toBeVisible();
     expect(within(screen.getByTestId("cooks-table")).getByText("4")).toBeInTheDocument();
     expect(screen.getByTestId("tests-table")).toHaveTextContent("Breusch-Pagan (Koenker)");
     expect(screen.queryByTestId("durbin-watson")).not.toBeInTheDocument();

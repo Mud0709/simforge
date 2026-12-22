@@ -271,11 +271,10 @@ function LineLab({
       validation={result && <CollisionsValidation result={result} />}
       placeholders={{
         visualisation:
-          "Pick a preset or set the blocks, then run. The position-time diagram, momentum and " +
-          "energy, and an animation of the blocks appear here.",
+          "Pick a preset or set the blocks, then run. The blocks move here, with graphs of their " +
+          "position, momentum and energy.",
         results:
-          "The number of collisions, why the run stopped, the momentum and energy bookkeeping " +
-          "and the table of collisions.",
+          "Run it to see the momentum and energy before and after, and a table of every collision.",
         assumptions: "The model's assumptions are listed with every run.",
         validation:
           "Each run checks that momentum and energy balance, that no blocks overlap, and that " +

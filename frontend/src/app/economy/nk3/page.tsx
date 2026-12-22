@@ -10,7 +10,7 @@ export default function Nk3Page() {
   return (
     <ModelPage
       title="New Keynesian model"
-      lead="Hit the economy with a shock and see whether the central bank steadies it."
+      lead="Can the central bank bring the economy back to normal?"
       links={
         <>
           <Link href="/economy/nk3/impulse-responses">Impulse responses</Link>
@@ -22,10 +22,15 @@ export default function Nk3Page() {
       about={
         <>
           <p>
-            Demand responds to last period&apos;s real interest rate, inflation follows expected
-            inflation plus the output gap, and a central bank sets the rate by a Taylor rule. Hit
-            the economy with demand, fiscal, monetary or cost-push shocks and see whether the policy
-            rule steadies it or makes it overshoot, with the stability triangle showing why.
+            Spending depends on last period&apos;s real interest rate. Inflation follows last
+            period&apos;s inflation plus the output gap. The central bank sets the rate with a
+            Taylor rule: it goes up when inflation is above target or output is above normal. The
+            stability triangle shows which settings let the economy settle.
+          </p>
+          <p>
+            Limits: people expect last period&apos;s inflation to repeat, and the interest rate can
+            fall as far as the rule asks, with no floor at zero. The settings are illustrative, not
+            measured from a real economy.
           </p>
         </>
       }

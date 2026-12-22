@@ -10,7 +10,7 @@ export default function Nk3ImpulsePage() {
   return (
     <ModelPage
       title="Impulse responses"
-      lead="Give the economy one shock and follow each gap as it fades."
+      lead="How long does a shock last?"
       links={
         <>
           <Link href="/economy/nk3">Back to the New Keynesian model</Link>
@@ -19,10 +19,14 @@ export default function Nk3ImpulsePage() {
       about={
         <>
           <p>
-            One shock from the library, of size 1, starts at period 1 with every other shock
-            switched off. The graphs show how far output, inflation, the real rate and unemployment
-            move at each lag after it. The model is linear, so a shock of size A gives A times these
-            responses. The table measures the peak, the half-life and the sacrifice ratio.
+            One shock of size 1 starts at period 1, with nothing else going on. The graphs show how
+            far output, inflation, the real rate and unemployment move after it. The model is
+            linear, so a shock of size A gives A times these responses. The half-life is the number
+            of periods from the peak until no more than half of it is left.
+          </p>
+          <p>
+            Limits: the half-life is measured inside the periods you run, so a short run can miss
+            it. It belongs to this model and these settings, not to a real economy.
           </p>
         </>
       }

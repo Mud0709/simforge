@@ -12,24 +12,24 @@ const MODULES = [
     syllabus: "2.1 to 2.3, 2.5 (PED, YED) and 2.6 (PES)",
     href: "/foundations/economy/market",
     description:
-      "Shift demand or supply and watch the price and quantity move, with consumer and producer " +
-      "surplus, shortages, and how strongly buyers and sellers respond.",
+      "Shift demand or supply and see what happens to the price and quantity. Also covers " +
+      "consumer and producer surplus, shortages and elasticities.",
   },
   {
     name: "Taxes, subsidies and price controls",
     syllabus: "2.7 role of government",
     href: "/foundations/economy/intervention",
     description:
-      "Add an indirect tax, a subsidy, a maximum or a minimum price, and see who pays, who " +
-      "gains, what the government collects or spends, and the welfare lost.",
+      "Add an indirect tax, a subsidy or a price limit and see who gains, who loses and how " +
+      "much welfare is lost.",
   },
   {
     name: "Lorenz curve and Gini coefficient",
     syllabus: "3.4 inequality",
     href: "/foundations/economy/inequality",
     description:
-      "Set each group's income, draw the Lorenz curve, read the Gini coefficient, then add a " +
-      "tax and a transfer and see how far they move it.",
+      "Set each group's income to get the Lorenz curve and the Gini coefficient. Then add a tax " +
+      "and a transfer and see how much they change.",
   },
 ] as const;
 
@@ -42,15 +42,12 @@ export default function FoundationsEconomyPage() {
         </p>
         <h1>Economics</h1>
         <p>
-          Simpler simulations that follow the IB Economics course. Each one states which parts are
-          in the syllabus and which are SimForge extensions.
+          Short simulations that follow the IB Economics course. Each one says which parts are in
+          the syllabus and which go beyond it.
         </p>
       </header>
       <ModuleCards modules={MODULES} />
-      <p className="note">
-        Further modules (externalities, the AD-AS diagram and more) are listed in the roadmap&apos;s
-        Track A.
-      </p>
+      <p className="note">Externalities, the AD-AS diagram and other topics are planned.</p>
     </>
   );
 }

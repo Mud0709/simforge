@@ -16,15 +16,19 @@ export default function CollisionsPage() {
           <Link href="/physics/gas">Kinetic gas</Link>
         </>
       }
-      lead="Set blocks moving and see what each collision keeps and what it loses."
+      lead="What does a collision keep, and what does it lose?"
       about={
         <>
           <p>
-            Up to four blocks slide on a frictionless line, with optional walls. Between collisions
-            each block moves at a constant velocity, so the motion is exact; each collision time is
-            found from the gap and the closing speed, with no time step. The coefficient of
-            restitution <i>e</i> sets how much kinetic energy a collision keeps, and every run
-            checks that momentum and energy balance.
+            Up to four blocks slide on a line without friction, with walls if you want them. Each
+            block keeps a constant velocity until it hits something, and the time of each hit is
+            worked out exactly from the gap and the closing speed. The coefficient of restitution{" "}
+            <i>e</i> is how bouncy the hits are: at 1 no kinetic energy is lost, and at 0 the blocks
+            stick together.
+          </p>
+          <p>
+            Limits: the blocks are perfectly stiff and each hit takes no time at all. When several
+            hits happen at the same instant they are worked out one pair at a time.
           </p>
         </>
       }

@@ -166,8 +166,7 @@ export function InterventionLab() {
       validation={result && <InterventionValidation result={result} />}
       placeholders={{
         visualisation:
-          "Choose a policy and run. The demand and supply diagram with the policy, and one " +
-          "sentence on what it did, appear here.",
+          "Choose a policy and run. The demand and supply diagram with the policy appears here.",
         results:
           "Prices, quantities, consumer and producer surplus, the government's revenue or " +
           "spending and the deadweight loss, before and after, and who bears a tax.",

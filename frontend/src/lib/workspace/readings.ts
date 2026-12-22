@@ -442,6 +442,8 @@ const inputs = (r: ModelResponse) => {
 /** "went up from 34.1 m to 35.2 m", with more digits when three do not show the difference. */
 function movement(before: Reading, now: Reading): string {
   const units = before.unit === now.unit;
+  if (units && typeof now.value === "string" && before.value === now.value)
+    return `is the same as before: ${now.value}`;
   if (units && before.value === now.value) return `stayed at ${readingText(now)}`;
   if (!units || typeof before.value !== "number" || typeof now.value !== "number")
     return `went from ${readingText(before)} to ${readingText(now)}`;

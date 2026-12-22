@@ -81,9 +81,9 @@ test("the AD-AS page: default run, x and p against the zero baseline, pi, the pl
   await drawsGraphs(vis, 4);
 
   // x_t: zero baseline; the scenario is 0 before period 5, then 5 phi^(n+1).
-  const gap = await traces(page, "Output gap x: baseline and scenario");
-  const gapBase = gap.find((t) => t.name === "Baseline")!;
-  const gapScen = gap.find((t) => t.name === "Scenario")!;
+  const gap = await traces(page, "Output gap x");
+  const gapBase = gap.find((t) => t.name === "Without the shock")!;
+  const gapScen = gap.find((t) => t.name === "With the shock")!;
   expect(gapBase.y!.length).toBe(41);
   expect(gapBase.y!.every((v) => v === 0)).toBe(true);
   expect(gapScen.y!.slice(0, 5).every((v) => v === 0)).toBe(true);
@@ -91,9 +91,9 @@ test("the AD-AS page: default run, x and p against the zero baseline, pi, the pl
   expect(Math.abs(gapScen.y![6]! - 5 * phi ** 2)).toBeLessThan(1e-9);
 
   // p_t with the dashed dp* = 5.
-  const price = await traces(page, "Price level p: baseline and scenario");
-  const priceScen = price.find((t) => t.name === "Scenario")!;
-  expect(price.find((t) => t.name === "Baseline")!.y!.every((v) => v === 0)).toBe(true);
+  const price = await traces(page, "Price level p");
+  const priceScen = price.find((t) => t.name === "With the shock")!;
+  expect(price.find((t) => t.name === "Without the shock")!.y!.every((v) => v === 0)).toBe(true);
   expect(priceScen.y!.slice(0, 5).every((v) => v === 0)).toBe(true);
   expect(Math.abs(priceScen.y![5]! - 5 * (1 - phi))).toBeLessThan(1e-9);
   expect(Math.abs(priceScen.y![40]! - 5 * (1 - phi ** 36))).toBeLessThan(1e-9);
@@ -102,13 +102,13 @@ test("the AD-AS page: default run, x and p against the zero baseline, pi, the pl
   for (const v of star.y!) expect(Math.abs(v - 5)).toBeLessThan(1e-9);
 
   // pi_t = p_t - p_{t-1}: 0 before 5, then 5(1 - phi) at 5 and 5 phi (1 - phi) at 6.
-  const infl = (await traces(page, "Inflation π")).find((t) => t.name === "π")!;
+  const infl = (await traces(page, "Inflation π")).find((t) => t.name === "With the shock")!;
   expect(infl.y![4]).toBe(0);
   expect(Math.abs(infl.y![5]! - 5 * (1 - phi))).toBeLessThan(1e-9);
   expect(Math.abs(infl.y![6]! - 5 * phi * (1 - phi))).toBeLessThan(1e-9);
 
   // The AD-AS plane: LRAS at x = 0, AD and SRAS at periods 4, 5 and 40 (s_min - 1, s_min, H).
-  const plane = await traces(page, "AD-AS plane");
+  const plane = await traces(page, "AD-AS diagram");
   const lras = plane.find((t) => /^LRAS/.test(t.name ?? ""))!;
   expect(lras.x!.every((v) => v === 0)).toBe(true);
   const names = plane.map((t) => t.name ?? "");
@@ -142,7 +142,7 @@ test("the AD-AS page: default run, x and p against the zero baseline, pi, the pl
       ),
     ),
   ).toBeLessThan(1e-9);
-  const path = plane.find((t) => t.name === "Path (x, p)")!;
+  const path = plane.find((t) => t.name === "Where the economy went")!;
   expect(Math.abs(path.x![5]! - 5 * phi)).toBeLessThan(1e-9);
   expect(Math.abs(path.y![5]! - 5 * (1 - phi))).toBeLessThan(1e-9);
 
@@ -187,7 +187,7 @@ test("a temporary cost-push shock: prices up, output down, prices return (stagfl
   await expect(region(page, "Results")).toContainText(/all shocks temporary/i);
   // Wait for Plotly's first draw before reading trace data (as the first test does).
   await expect(region(page, "Visualisation").locator(".chart .main-svg").first()).toBeVisible();
-  const price = await traces(page, "Price level p: baseline and scenario");
+  const price = await traces(page, "Price level p");
   const star = price.find((t) => /Δp\*/.test(t.name ?? ""))!;
   expect(star.y!.every((v) => v === 0)).toBe(true);
 });
@@ -273,7 +273,7 @@ test("save, reopen from ?run=, pin as the reference run, and export CSV", async 
   const runId = await shownRunId(page);
 
   // The reference is drawn faded and dashed on the output-gap chart, and one input differs.
-  const faded = (await traces(page, "Output gap x: baseline and scenario"))
+  const faded = (await traces(page, "Output gap x"))
     .map((t) => t as Trace & { opacity?: number })
     .filter((t) => t.name === "reference run");
   expect(faded.length).toBeGreaterThanOrEqual(1);

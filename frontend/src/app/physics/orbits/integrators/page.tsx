@@ -10,15 +10,19 @@ export default function OrbitIntegratorsPage() {
   return (
     <ModelPage
       title="Long-run integrator comparison"
-      lead="Follow one orbit many times with four methods and see how far each one drifts."
+      lead="Which method keeps the planet in its orbit?"
       about={
         <>
           <p>
             The same orbit is stepped many times with four methods and fixed steps per orbit, and
             every step is compared with the exact orbit of the{" "}
-            <Link href="/physics/orbits">two-body page</Link>. Watch Euler&apos;s energy drift grow
-            while the symplectic methods stay close; the fitted slopes describe what these runs did
-            and are not theorems. Runs that leave the orbit are stopped and say why.
+            <Link href="/physics/orbits">two-body page</Link>. A method can stay on the right path
+            and still run early or late: the phase error graph shows that. Runs that leave the orbit
+            are stopped and say why.
+          </p>
+          <p>
+            Limits: only two bodies, treated as points, and orbits up to eccentricity 0.9. The
+            fitted slopes describe these runs; they are not proved.
           </p>
         </>
       }

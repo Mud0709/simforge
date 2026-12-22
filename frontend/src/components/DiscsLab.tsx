@@ -264,11 +264,10 @@ function DiscsForm({ reopenedRun, reopened }: Props) {
       validation={result && <DiscsValidation result={result} />}
       placeholders={{
         visualisation:
-          "Pick a preset or set the discs, then run. The paths of the centres, momentum and " +
-          "energy, and an animation of the discs appear here.",
+          "Pick a preset or set the discs, then run. The discs move here, with graphs of their " +
+          "paths, momentum and energy.",
         results:
-          "The number of collisions, why the run stopped, the momentum and energy bookkeeping " +
-          "and the table of collisions.",
+          "Run it to see the momentum and energy before and after, and a table of the collisions.",
         assumptions: "The model's assumptions are listed with every run.",
         validation:
           "Each run checks that momentum and energy balance, that no discs overlap, and that " +

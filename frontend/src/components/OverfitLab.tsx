@@ -7,6 +7,7 @@ import { useMemo, useRef, useState } from "react";
 import { type OverfitRequest, type OverfitResponse, runOverfit } from "@/lib/api/client";
 import { requestError, requestSource, useQuantData } from "@/lib/quant/dataset";
 import { reopenedColumns } from "@/lib/quant/reopen";
+import { TRY_THIS } from "@/lib/workspace/tryThis";
 import { AssumptionsList } from "./AssumptionsList";
 import { Bench, BenchDetails } from "./Bench";
 import { num } from "./BacktestLab";
@@ -17,6 +18,7 @@ import { Graph, GraphTabs } from "./GraphTabs";
 import { PlotlyChart } from "./PlotlyChart";
 import { parseBounded } from "./SeriesLab";
 import { useReopenedRun } from "./useReopenedRun";
+import { WhatHappened } from "./WhatHappened";
 
 type Grid = OverfitRequest["grid"];
 type GridKind = Grid["kind"];
@@ -198,7 +200,10 @@ function Heatmaps({ result }: { result: OverfitResponse }) {
         },
         hovertemplate: "lookback %{x}: Sharpe %{y:.3f}<extra>" + name + "</extra>",
       }) as Data;
-    return [line("in-sample", "in_sample_sharpe"), line("out-of-sample", "out_of_sample_sharpe")];
+    return [
+      line("Prices used to pick it (in-sample)", "in_sample_sharpe"),
+      line("Later prices (out-of-sample)", "out_of_sample_sharpe"),
+    ];
   }, [grid, result]);
   if (grid === null) {
     return (
@@ -294,7 +299,7 @@ function SettingsTable({ result }: { result: OverfitResponse }) {
         <caption>
           Every setting tried (annualised Sharpe ratios, net of costs). In-sample uses the first
           part of the series; out-of-sample runs that setting alone over the rest, from flat, paying
-          to enter. Rank 1 is the best among defined values. The accessible version of the maps.
+          to enter. Rank 1 is the best among defined values. The maps show the same numbers.
         </caption>
         <thead>
           <tr>
@@ -367,8 +372,8 @@ function Degradation({ result }: { result: OverfitResponse }) {
       <table data-testid="overfit-degradation">
         <caption>
           How the best in-sample setting fared on the periods it never saw, and what pure noise
-          would give. A negative rank correlation is the classic sign of overfitting, but one series
-          is one draw.
+          would give. A negative rank correlation is a common sign of overfitting, but this is only
+          one series.
         </caption>
         <thead>
           <tr>
@@ -398,7 +403,7 @@ function NullChart({ result }: { result: OverfitResponse }) {
       {
         type: "histogram",
         x: n.values,
-        name: "best Sharpe after shuffling",
+        name: "Best result with shuffled prices",
         marker: { color: "#94a3b8" },
         hovertemplate: "best in-sample Sharpe %{x}: %{y} shuffles<extra></extra>",
       } as Data,
@@ -431,7 +436,7 @@ function NullChart({ result }: { result: OverfitResponse }) {
                 x: n.observed,
                 y: 1,
                 yref: "paper",
-                text: "observed",
+                text: "the real prices",
                 showarrow: false,
                 xanchor: "left",
                 font: { color: "#dc2626" },
@@ -702,11 +707,13 @@ export function OverfitLab() {
         </p>
       )}
       <p>
-        Rank every setting of one rule on the first part of the series (in-sample), then grade each
-        on the rest (out-of-sample). The more settings you try, the better the best one looks
-        in-sample by luck alone, and the less that tells you about the future.
+        Every setting of one rule is ranked on the first part of the series (in-sample), then
+        checked on the rest (out-of-sample). The more settings you try, the better the best one
+        looks by luck alone.
       </p>
       <Bench
+        tryThis={TRY_THIS.overfitting}
+        answer={result && !stale && <WhatHappened current={result} />}
         empty="Choose a dataset, set the grid and run it. Every setting appears here, in and out of sample."
         controls={
           <>

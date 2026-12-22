@@ -10,7 +10,7 @@ export default function BacktestPage() {
   return (
     <ModelPage
       title="Backtesting"
-      lead="Replay a trading rule one day at a time and compare it with simply holding."
+      lead="Does the rule beat simply holding?"
       links={
         <>
           <Link href="/quant/backtest/out-of-sample">Test the rule out of sample</Link>
@@ -20,10 +20,14 @@ export default function BacktestPage() {
       about={
         <>
           <p>
-            Replay a simple trading rule on a price series, one day at a time, using only the prices
-            it could have seen. Each decision is traded at the next close and pays a cost. The
-            result sits beside simply buying and holding over the same days, because a rule is only
-            interesting if it beats doing nothing clever.
+            A simple trading rule is replayed on a price series, one step at a time, using only the
+            prices it could have seen. Each decision is traded at the next close and pays a cost.
+            The result sits beside buying at the start and holding over the same time.
+          </p>
+          <p>
+            Limits: this is one stretch of past prices, so it can&apos;t show what the rule will do
+            next. Trades don&apos;t move the price, short positions pay no borrowing fee and cash
+            earns no interest.
           </p>
         </>
       }
@@ -32,7 +36,7 @@ export default function BacktestPage() {
       <BacktestLab />
       <p className="next-step">
         <Link href="/quant/overfitting" data-testid="backtest-to-overfitting">
-          Try a whole grid of settings and see how much of the best one is luck
+          Try many settings at once and see how much of the best one is luck
         </Link>
       </p>
     </ModelPage>

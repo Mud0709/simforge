@@ -10,14 +10,19 @@ export default function CorrelationPage() {
   return (
     <ModelPage
       title="Correlation"
-      lead="Measure how strongly columns move together, and how sure you can be about it."
-      links={<Link href="/quant/correlation/coverage">Can you trust the interval? Test it</Link>}
+      lead="Which columns move together?"
+      links={<Link href="/quant/correlation/coverage">Test how often the interval is right</Link>}
       about={
         <>
           <p>
-            Measure how strongly pairs of numeric columns move together, with p-values and
-            confidence intervals that state their assumptions. Correlation is not causation, and a
-            straight-line measure can miss a curved relationship.
+            Pearson&apos;s r says how closely two columns follow a straight line, from −1 to 1.
+            Spearman&apos;s r_s does the same with the order of the values, so it also picks up a
+            curve that only rises or only falls. The interval shows how far r could be from its true
+            value.
+          </p>
+          <p>
+            Limits: a correlation never shows that one column causes the other. The intervals assume
+            the rows don&apos;t affect each other, which is often false for data in time order.
           </p>
         </>
       }

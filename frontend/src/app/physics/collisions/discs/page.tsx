@@ -10,7 +10,7 @@ export default function DiscsPage() {
   return (
     <ModelPage
       title="Discs in a box"
-      lead="Set discs moving in a box and watch each collision share out momentum and energy."
+      lead="What does a collision keep, and what does it lose?"
       links={
         <>
           <Link href="/physics/collisions">Collisions on a line</Link>
@@ -20,11 +20,14 @@ export default function DiscsPage() {
       about={
         <>
           <p>
-            Up to eight smooth discs move at constant velocity between collisions, so the motion is
-            exact. A collision pushes only along the line joining the centres, and each collision
-            time is the root of a quadratic, with no time step. The coefficient of restitution sets
-            how much kinetic energy a collision keeps, and every run checks that momentum and energy
-            balance.
+            Up to eight smooth discs move in straight lines until they hit each other or a wall. A
+            hit pushes only along the line joining the centres. The coefficient of restitution is
+            how bouncy the hits are: at 1 no kinetic energy is lost. The time of each hit comes from
+            solving a quadratic equation, so there is no time step.
+          </p>
+          <p>
+            Limits: the discs never spin and nothing slows them down between hits. In a long run a
+            tiny change at the start can change everything that follows.
           </p>
         </>
       }

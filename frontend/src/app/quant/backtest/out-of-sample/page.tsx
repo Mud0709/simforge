@@ -10,7 +10,7 @@ export default function OutOfSamplePage() {
   return (
     <ModelPage
       title="Out-of-sample test"
-      lead="Choose a rule's settings on past prices, then judge them on prices they never saw."
+      lead="Does the rule still work on prices it never saw?"
       links={
         <>
           <Link href="/quant/backtest">Back to backtesting</Link>
@@ -20,9 +20,14 @@ export default function OutOfSamplePage() {
       about={
         <>
           <p>
-            A holdout chooses once, on the first part of the prices, and tests on the rest. A
-            walk-forward test chooses again before every test window. Either way the winner is
-            judged only on later prices, and the result comes with intervals for its Sharpe ratio.
+            A holdout picks the settings once, on the first part of the prices, and tests them on
+            the rest. A walk-forward test picks again before every test window. Either way the
+            winner is judged only on later prices, and its Sharpe ratio comes with intervals.
+          </p>
+          <p>
+            Limits: every result comes from one price series, and the intervals are approximate. If
+            you keep changing the settings after seeing the answer, the later prices stop being a
+            fair test.
           </p>
         </>
       }

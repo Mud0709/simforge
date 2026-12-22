@@ -8,8 +8,9 @@ export const metadata: Metadata = { title: "Testing correlation intervals" };
 
 export default function CorrelationCoveragePage() {
   return (
-    <ModelPage  title="Can you trust a correlation interval?" lead="Draw many samples where the true correlation is known and count how often the interval contains it." links={<><Link href="/quant/correlation">Back to correlation</Link></>}
-      about={<>        <p>A 95% interval is a promise about a method: over many samples, about 95% of its intervals should contain the true value. Here the truth is chosen by you, so the promise can be checked. It needs no dataset.</p></>}
+    <ModelPage  title="Testing correlation intervals" lead="How often does a 95% interval contain the truth?" links={<><Link href="/quant/correlation">Back to correlation</Link></>}
+      about={<>        <p>You choose the true correlation. The page draws thousands of samples, works out an interval from each one and counts how many contain the true value. For a 95% interval, about 95% of them should. You don&apos;t need a dataset.</p>
+<p>Limits: the samples come from two made-up kinds of data, so real data can do better or worse. A new seed gives slightly different counts.</p></>}
       foldAbout
     >
       <CorrelationCoverageLab />

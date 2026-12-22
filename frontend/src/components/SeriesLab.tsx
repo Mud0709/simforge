@@ -8,6 +8,7 @@ import { type SeriesResponse, analyseSeries } from "@/lib/api/client";
 import { formatSig } from "@/lib/format";
 import { requestError, requestSource, useQuantData } from "@/lib/quant/dataset";
 import { reopenedColumns } from "@/lib/quant/reopen";
+import { TRY_THIS } from "@/lib/workspace/tryThis";
 import { AssumptionsList } from "./AssumptionsList";
 import { Bench, BenchDetails } from "./Bench";
 import { ChecksTable } from "./ChecksTable";
@@ -16,6 +17,7 @@ import { Graph, GraphTabs } from "./GraphTabs";
 import { PlotlyChart } from "./PlotlyChart";
 import { ReopenedNote } from "./ReopenedNote";
 import { useReopenedRun } from "./useReopenedRun";
+import { WhatHappened } from "./WhatHappened";
 
 type Transform = SeriesResponse["transform"];
 type Annualise = 4 | 12 | 52 | 252;
@@ -42,6 +44,15 @@ const READING: Record<string, string> = {
   inconclusive: "Inconclusive: neither rejects. The series may be too short to tell.",
 };
 
+/** What each transformed line shows, in words. */
+const SHOWN: Record<Transform, string> = {
+  none: "Values",
+  log: "Natural log",
+  difference: "Change from the value before",
+  simple_return: "Return since the value before",
+  log_return: "Log return since the value before",
+};
+
 const num = (x: number | null | undefined) => (x === null || x === undefined ? "—" : formatSig(x));
 const isReturn = (t: Transform) => t === "simple_return" || t === "log_return";
 
@@ -65,7 +76,7 @@ function SeriesChart({ result }: { result: SeriesResponse }) {
       lines.push({
         type: "scatter",
         mode: "lines",
-        name: `${result.transform} (right axis)`,
+        name: `${SHOWN[result.transform]} (right axis)`,
         x,
         y: p.transformed,
         yaxis: "y2",
@@ -75,13 +86,13 @@ function SeriesChart({ result }: { result: SeriesResponse }) {
   }, [p, x, result.column.name, result.transform]);
   return (
     <PlotlyChart
-      title={`${result.column.name} in time order${p.transformed ? `, and its ${result.transform}` : ""}`}
+      title={`${result.column.name} in time order${p.transformed ? `, and its ${SHOWN[result.transform].toLowerCase()}` : ""}`}
       data={data}
       layout={{
         xaxis: { title: { text: p.dates ? "date" : "position" } },
         yaxis: { title: { text: result.column.name } },
         ...(p.transformed
-          ? { yaxis2: { title: { text: result.transform }, overlaying: "y", side: "right" } }
+          ? { yaxis2: { title: { text: SHOWN[result.transform] }, overlaying: "y", side: "right" } }
           : {}),
       }}
     />
@@ -99,7 +110,7 @@ function RollingChart({ result }: { result: SeriesResponse }) {
         {
           type: "scatter",
           mode: "lines",
-          name: "rolling SD",
+          name: `Spread of the last ${result.summary.window} values`,
           x,
           y: p.rolling_sd,
           connectgaps: false,
@@ -130,7 +141,7 @@ function BarsChart({
     {
       type: "scatter",
       mode: "lines",
-      name: "±1.96/√n (white noise)",
+      name: "Range for pure noise (approximate)",
       x: [0.5, lags.length + 0.5, null, 0.5, lags.length + 0.5],
       y: [band, band, null, -band, -band],
       line: { color: "#dc2626", dash: "dash" },
@@ -140,7 +151,7 @@ function BarsChart({
     data.push({
       type: "scatter",
       mode: "lines",
-      name: "Bartlett band",
+      name: "Range if the memory stops there (approximate)",
       x: [...lags, null, ...lags],
       y: [...bartlett, null, ...bartlett.map((b) => -b)],
       line: { color: "#9333ea", dash: "dot", shape: "hvh" },
@@ -263,9 +274,9 @@ function Decomposition({ result }: { result: SeriesResponse }) {
       <PlotlyChart
         title={`Trend, seasonal and remainder, period ${result.summary.period}`}
         data={[
-          part("trend", p.trend),
-          part("seasonal", p.seasonal),
-          part("remainder", p.remainder),
+          part("Trend", p.trend),
+          part("Season", p.seasonal),
+          part("What is left", p.remainder),
         ]}
         layout={{ xaxis: { title: { text: p.dates ? "date" : "position" } } }}
       />
@@ -405,6 +416,8 @@ function AnalyseSection() {
     <>
       <ReopenedNote reopened={reopened} testId="series-reopened" />
       <Bench
+        tryThis={TRY_THIS.series}
+        answer={result && !stale && <WhatHappened current={result} />}
         empty="Name a column, then press Analyse. The series and its graphs appear here."
         controls={
           <>

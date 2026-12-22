@@ -67,9 +67,9 @@ test("the default preset: the speed histogram with both laws, Z with its two ref
   const z = await traces(page, /^Compressibility factor Z/);
   expect(z.map((t) => t.name)).toEqual(
     expect.arrayContaining([
-      "Z in each time block",
-      "Virial series (approximate)",
-      "Henderson (approximate)",
+      "Measured Z, one point per time slot",
+      "Virial series, a formula (approximate)",
+      "Henderson's formula (approximate)",
     ]),
   );
   // At eta' = 0.01 both references are close to the ideal gas value and above it (the discs'

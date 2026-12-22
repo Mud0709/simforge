@@ -9,15 +9,18 @@ export default function SeriesPage() {
   return (
     <ModelPage
       title="Time series"
-      lead="Read one column in time order: its trend, its seasons and how much it remembers."
+      lead="Does this series wander off, or come back?"
       about={
         <>
           <p>
-            Read one column in time order. Transform it (log, differences or returns), watch its
-            spread move with a rolling standard deviation, see how much each value remembers the
-            ones before it (autocorrelation), test whether it wanders without settling (ADF and KPSS
-            side by side) and split it into trend, season and remainder (STL). Every band and
-            p-value says what it assumes.
+            One column is read in time order. You can transform it (log, differences or returns),
+            watch how its spread changes over time, and see how much each value depends on the ones
+            before it (autocorrelation). Two tests, ADF and KPSS, check whether it settles around a
+            level, and STL splits it into a trend, a season and what is left.
+          </p>
+          <p>
+            Limits: the tests need at least 50 values, and they give evidence, never proof. The page
+            assumes the rows are equally spaced in time and doesn&apos;t check it.
           </p>
         </>
       }

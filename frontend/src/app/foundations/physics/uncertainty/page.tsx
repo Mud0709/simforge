@@ -10,7 +10,7 @@ export default function UncertaintyPage() {
   return (
     <ModelPage
       title="Propagating uncertainties"
-      lead="Combine two measurements and see how far off the answer could be."
+      lead="How far off could the answer be?"
       tag={
         <>
           <Link href="/foundations/physics">IB Foundations · Physics</Link> · Tool 3
@@ -19,10 +19,15 @@ export default function UncertaintyPage() {
       about={
         <>
           <p>
-            A measurement a ± Δa means the true value lies somewhere in a range. Combine two of them
-            and the result has a range too. The IB rule estimates it in a few lines; here it sits
-            beside the true worst case and a random sample, so you can see what the rule gets right
-            and what it leaves out. Try predicting the IB answer before you run.
+            A measurement a ± Δa means the true value is somewhere in that range. Combine two
+            measurements and the answer has a range too. This page works out the IB rule step by
+            step, then compares it with the true worst case and with a random sample. Try working
+            out the IB answer yourself before you run it.
+          </p>
+          <p>
+            Limits: the errors in a and b are taken to be independent of each other. The random
+            sample also needs a shape for the errors, which the IB doesn&apos;t give, so you choose
+            it.
           </p>
           <p className="note">
             If you use this for assessed work, check that your teacher allows it, cite it, and make

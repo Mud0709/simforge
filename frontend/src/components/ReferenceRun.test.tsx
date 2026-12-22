@@ -466,6 +466,7 @@ function sweep(runId: string, angles: number[], ranges: number[]) {
     best_range: 9,
     vacuum_best_angle_deg: 45,
     vacuum_best_range: 40.79,
+    checks: [],
     method_note: "Exact.",
     metadata: metadata(runId, true),
   };

@@ -33,8 +33,8 @@ function apsides(result: TwoBodyResponse): Data[] {
     {
       x: [peri * c, apo * c],
       y: [peri * sn, apo * sn],
-      text: ["Periapsis", "Apoapsis"],
-      name: "Body 2 at periapsis and apoapsis",
+      text: ["Closest", "Farthest"],
+      name: "Body 2, closest and farthest",
       mode: "markers+text",
       textposition: "top center",
       marker: { symbol: "circle-open", size: 9 },
@@ -52,7 +52,7 @@ function OrbitsChartsView({ result }: Props) {
       {
         x: [0],
         y: [0],
-        name: "Barycentre",
+        name: "Centre of mass",
         mode: "markers",
         marker: { symbol: "x", size: 10, color: INK },
       } as Data,
@@ -63,7 +63,7 @@ function OrbitsChartsView({ result }: Props) {
     [s, result],
   );
   const radius = useMemo<Data[]>(
-    () => [{ x: s.t, y: s.r, name: "Separation r", mode: "lines" }],
+    () => [{ x: s.t, y: s.r, name: "Distance apart", mode: "lines" }],
     [s],
   );
   const energies = useMemo<Data[]>(
@@ -75,7 +75,7 @@ function OrbitsChartsView({ result }: Props) {
     [s],
   );
   const areal = useMemo<Data[]>(
-    () => [{ x: s.t, y: s.areal_velocity, name: "Areal velocity", mode: "lines" }],
+    () => [{ x: s.t, y: s.areal_velocity, name: "Area swept each second", mode: "lines" }],
     [s],
   );
   return (

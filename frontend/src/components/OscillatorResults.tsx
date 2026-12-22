@@ -34,6 +34,8 @@ function OscillatorChartsView({
   const { series, solver, resonance, steady_state: ss, parameters } = result;
   const overlay = useMemo(() => overlayFor(reference, MODEL_ID, previous), [reference, previous]);
 
+  const driven = (parameters.drive_amplitude ?? 0) > 0;
+
   const displacement = useMemo<Data[]>(() => {
     const traces: Data[] = [
       ...referenceTraces(overlay.displacement),
@@ -55,33 +57,36 @@ function OscillatorChartsView({
     if (series.envelope) {
       const envelope = series.envelope;
       const style = { color: "#64748b", width: 1, dash: "dot" } as const;
+      // With a push, the envelope is what is left of the start, not the size of the swings.
+      const name = driven ? "What is left of the start (formula)" : "Size of the swings (formula)";
       traces.push(
         {
           x: series.t,
           y: envelope,
-          name: "Envelope +R e^(−γt) (formula)",
+          name,
           mode: "lines",
           line: style,
         },
         {
           x: series.t,
           y: envelope.map((e) => -e),
-          name: "Envelope −R e^(−γt) (formula)",
+          name: `${name}, other side`,
+          showlegend: false,
           mode: "lines",
           line: style,
         },
       );
     }
     return traces;
-  }, [series, solver.method, overlay]);
+  }, [series, solver.method, overlay, driven]);
 
   const energy = useMemo<Data[]>(
     () => [
       ...referenceTraces(overlay.energy),
       { x: series.t, y: series.kinetic_energy, name: "Kinetic", mode: "lines" },
       { x: series.t, y: series.potential_energy, name: "Potential", mode: "lines" },
-      { x: series.t, y: series.damping_work, name: "Work done against damping", mode: "lines" },
-      { x: series.t, y: series.drive_work, name: "Work done by the drive", mode: "lines" },
+      { x: series.t, y: series.damping_work, name: "Taken out by damping", mode: "lines" },
+      { x: series.t, y: series.drive_work, name: "Put in by the drive", mode: "lines" },
     ],
     [series, overlay],
   );
@@ -132,8 +137,10 @@ function OscillatorChartsView({
         <p className="note">
           The solid curve is numerical; the dashed curve is the exact solution from its formula.
           {series.envelope
-            ? " The dotted curves are the envelope ±R e^(−γt) the underdamped oscillation fits inside."
-            : " There is no envelope: it exists only for an underdamped oscillator."}
+            ? driven
+              ? " The dotted curves, ±R e^(−γt), show how fast the effect of the start dies away."
+              : " The swings fit inside the dotted curves, ±R e^(−γt)."
+            : ""}
         </p>
       </Graph>
 

@@ -14,6 +14,7 @@ import { formatSig } from "@/lib/format";
 import { requestError, requestSource, useQuantData } from "@/lib/quant/dataset";
 import { reopenedColumns } from "@/lib/quant/reopen";
 import { parseNames } from "@/lib/quant/names";
+import { TRY_THIS } from "@/lib/workspace/tryThis";
 import { AssumptionsList } from "./AssumptionsList";
 import { Bench, BenchDetails } from "./Bench";
 import { ChecksTable } from "./ChecksTable";
@@ -23,6 +24,7 @@ import { Graph, GraphTabs } from "./GraphTabs";
 import { PlotlyChart } from "./PlotlyChart";
 import { ReopenedNote } from "./ReopenedNote";
 import { useReopenedRun } from "./useReopenedRun";
+import { WhatHappened } from "./WhatHappened";
 
 type Confidence = 0.9 | 0.95 | 0.99;
 type Hc = "HC0" | "HC1" | "HC2" | "HC3";
@@ -57,7 +59,7 @@ function FitChart({ result }: { result: OlsResponse }) {
     const points = {
       type: xs.length > 2000 ? "scattergl" : "scatter",
       mode: "markers",
-      name: "data",
+      name: "Data",
       x: xs,
       y: plot.y,
       marker: { size: 5, color: "#2563eb", opacity: 0.6 },
@@ -69,7 +71,7 @@ function FitChart({ result }: { result: OlsResponse }) {
       {
         type: "scatter",
         mode: "lines",
-        name: "fitted line",
+        name: "Best fit line",
         x: [lo, hi],
         y: [b0 + b1 * lo, b0 + b1 * hi],
         line: { color: "#dc2626", width: 2 },
@@ -80,7 +82,7 @@ function FitChart({ result }: { result: OlsResponse }) {
   const predictor = result.predictors[0]?.name ?? "x";
   return (
     <PlotlyChart
-      title={`${result.response.name} against ${predictor}, with the fitted line`}
+      title={`${result.response.name} against ${predictor}, with the best fit line`}
       data={data}
       layout={{
         xaxis: { title: { text: predictor } },
@@ -237,14 +239,21 @@ function Diagnostics({ result }: { result: OlsResponse }) {
         </table>
       </div>
       <p className="note">
-        A small p says the data would be surprising if the assumption held. A large p is not proof
-        that it holds, only a lack of evidence against it.
+        A small p means data like this would be surprising if the assumption were true. A large p
+        doesn&apos;t prove that it is true.
       </p>
     </details>
   );
 }
 
 const FIT_MODELS = ["quant.stats.ols"] as const;
+const METHOD_NAME = {
+  classical: "Usual (classical)",
+  HC0: "Robust HC0",
+  HC1: "Robust HC1",
+  HC2: "Robust HC2",
+  HC3: "Robust HC3",
+} as const;
 const COVERAGE_MODELS = ["quant.stats.ols.coverage"] as const;
 
 function FitSection() {
@@ -353,7 +362,9 @@ function FitSection() {
     <>
       <ReopenedNote reopened={reopened} testId="regression-reopened" />
       <Bench
-        empty="Name the columns, then fit. The fitted line appears here."
+        answer={result && !stale && <WhatHappened current={result} />}
+        tryThis={TRY_THIS.regression}
+        empty="Name the columns, then press Fit. The line appears here."
         controls={
           <>
             <p>
@@ -527,13 +538,12 @@ function FitSection() {
               </ul>
             )}
             <p className="note" data-testid="meaning">
-              How to read this: a coefficient is the change in the fitted {result.response.name} per
-              unit of its predictor <em>with the other predictors held fixed</em>. Its standard
-              error is how much it would vary from sample to sample. p is the chance of a t at least
-              this large <em>if the coefficient were 0</em>, not the chance that it is 0; a large p
-              is not evidence of no effect. R² is the share of the variation fitted, not a verdict
-              on the model (it never falls when a predictor is added). Regression is not causation,
-              and the line is trusted only inside the range of the data.
+              A coefficient is how much the fitted {result.response.name} changes when its predictor
+              goes up by 1 <em>and the other predictors stay the same</em>. The standard error is
+              roughly how much it would vary from sample to sample. p is the chance of a t at least
+              this far from 0 <em>if the coefficient were really 0</em>. A large p doesn&apos;t
+              prove there is no effect. R² never falls when you add a predictor, so a higher one
+              doesn&apos;t always mean a better model. Regression is not causation.
             </p>
             <Diagnostics result={result} />
             <CsvDownloads response={result} />
@@ -608,14 +618,10 @@ export function RegressionCoverageLab() {
   return (
     <>
       <ReopenedNote reopened={reopened} testId="regression-coverage-reopened" />
-      <p>
-        Samples are drawn from the line y = 1 + 2x + error, so the true slope is known (2). Each
-        method builds its {percent(confidence)} interval for the slope; we count how often it
-        contains 2. With equal spread the classical interval is exact; with spread growing with x,
-        see which interval still contains 2 as often as it should.
-      </p>
       <Bench
-        empty="Press Run coverage simulation. The share of intervals that caught the true slope appears here."
+        answer={result && !stale && <WhatHappened current={result} />}
+        tryThis={TRY_THIS.regressionCoverage}
+        empty="Press Run coverage simulation to count how many intervals contain the true slope."
         controls={
           <>
             <div className="field-row">
@@ -675,7 +681,7 @@ export function RegressionCoverageLab() {
             )}
             <CoverageChart
               rows={result.counts.map((c) => ({
-                name: c.method,
+                name: METHOD_NAME[c.method],
                 coverage: c.coverage,
                 low: result.nominal_band_low,
                 high: result.nominal_band_high,
@@ -694,7 +700,7 @@ export function RegressionCoverageLab() {
                 <tbody>
                   {result.counts.map((c) => (
                     <tr key={c.method}>
-                      <th scope="row">{c.method}</th>
+                      <th scope="row">{METHOD_NAME[c.method]}</th>
                       <td>
                         {integer(c.hits)} of {integer(result.replications)}
                       </td>

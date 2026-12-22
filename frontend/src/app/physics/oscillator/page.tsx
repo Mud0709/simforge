@@ -10,7 +10,7 @@ export default function OscillatorPage() {
   return (
     <ModelPage
       title="Harmonic oscillator: simple, damped and driven"
-      lead="Pull a mass on a spring, let go, then add friction or a push."
+      lead="What makes a swing die out?"
       links={
         <>
           <Link href="/physics/oscillator/resonance">Measure the resonance curve</Link>
@@ -21,9 +21,12 @@ export default function OscillatorPage() {
         <>
           <p>
             A mass on a spring, <i>m</i>x″ + <i>b</i>x′ + <i>k</i>x = <i>F</i>₀ cos(<i>ωt</i>).
-            Choose a preset or set the mass, spring, damping and drive yourself. The solver&apos;s
-            answer is compared with the exact solution, the energy balance is checked, and a driven
-            run shows its resonance curve.
+            Damping always pushes against the motion, and the drive is a push that goes back and
+            forth. The solver&apos;s answer is compared with the exact solution on every run.
+          </p>
+          <p>
+            Limits: the damping force here grows in step with speed, like something moving slowly
+            through oil. Dry rubbing and fast motion through air slow things down differently.
           </p>
         </>
       }

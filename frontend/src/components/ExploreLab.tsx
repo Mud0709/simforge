@@ -9,6 +9,7 @@ import { formatSig } from "@/lib/format";
 import { requestError, requestSource, useQuantData } from "@/lib/quant/dataset";
 import { reopenedColumns } from "@/lib/quant/reopen";
 import { listNames, parseNames } from "@/lib/quant/names";
+import { TRY_THIS } from "@/lib/workspace/tryThis";
 import { AssumptionsList } from "./AssumptionsList";
 import { Bench, BenchDetails } from "./Bench";
 import { ChecksTable } from "./ChecksTable";
@@ -17,6 +18,7 @@ import { Graph, GraphTabs } from "./GraphTabs";
 import { PlotlyChart } from "./PlotlyChart";
 import { ReopenedNote } from "./ReopenedNote";
 import { useReopenedRun } from "./useReopenedRun";
+import { WhatHappened } from "./WhatHappened";
 
 const MAX_COLUMNS = 8;
 const POINTS = "#2563eb";
@@ -235,9 +237,9 @@ function Results({ result }: { result: ExploreResponse }) {
       </div>
       <p className="note" data-testid="lag1-order">
         The lag-1 autocorrelation r₁ measures how much each value resembles the next one, in {order}
-        . Near +1: neighbours move together (a trend or slow drift); near 0: no relation to the
-        previous row; negative: values tend to flip. It depends on the order of the rows, so it
-        means little for a table whose order is arbitrary.
+        . Near +1, neighbouring values are alike. Near 0, there is no straight-line link to the row
+        before. Below 0, high and low values tend to take turns. It means little if the rows are in
+        no special order.
       </p>
 
       <CsvDownloads response={result} />
@@ -316,7 +318,9 @@ export function ExploreLab() {
       <h2 id="explore-heading">Explore</h2>
       <ReopenedNote reopened={reopened} testId="explore-reopened" />
       <Bench
-        empty="Press Explore. The scatter plots and the summary of each column appear here."
+        answer={result && !stale && <WhatHappened current={result} />}
+        tryThis={TRY_THIS.explore}
+        empty="Press Explore to plot the columns and summarise each one."
         controls={
           <>
             {!dataset ? (

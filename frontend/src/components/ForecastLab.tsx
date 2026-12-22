@@ -14,6 +14,7 @@ import { INK } from "@/lib/charts/ink";
 import { formatSig } from "@/lib/format";
 import { requestError, requestSource, useQuantData } from "@/lib/quant/dataset";
 import { reopenedColumns } from "@/lib/quant/reopen";
+import { TRY_THIS } from "@/lib/workspace/tryThis";
 import { AssumptionsList } from "./AssumptionsList";
 import { Bench, BenchDetails } from "./Bench";
 import { ChecksTable } from "./ChecksTable";
@@ -23,6 +24,7 @@ import { Graph, GraphTabs } from "./GraphTabs";
 import { PlotlyChart } from "./PlotlyChart";
 import { ReopenedNote } from "./ReopenedNote";
 import { useReopenedRun } from "./useReopenedRun";
+import { WhatHappened } from "./WhatHappened";
 import { parseBounded } from "./SeriesLab";
 
 type Method = ForecastResponse["resolved"]["methods"][number];
@@ -42,10 +44,18 @@ const NAMES: Record<Method, string> = {
   drift: "drift",
   ar: "AR",
 };
+/** The graphs' line names: what each method does, then its name in the tables. */
+const LINES: Record<Method, string> = {
+  mean: "Average so far (mean)",
+  naive: "Last value repeated (naive)",
+  seasonal_naive: "Last season repeated (seasonal naive)",
+  drift: "Straight line, first to last (drift)",
+  ar: "From recent values (AR)",
+};
 const ROWS: Record<string, string> = {
-  naive_known_sigma: "naive, true σ",
-  naive: "naive, estimated σ",
-  drift: "drift, estimated σ",
+  naive_known_sigma: "Last value repeated (naive), true σ",
+  naive: "Last value repeated (naive), estimated σ",
+  drift: "Straight line (drift), estimated σ",
   ar1_known_parameters: "AR(1), true parameters",
   ar1_fitted: "AR(1), fitted (plug-in)",
 };
@@ -66,7 +76,7 @@ function ForecastChart({ result, banded }: { result: ForecastResponse; banded: M
         lines.push({
           type: "scatter",
           mode: "lines",
-          name: `${NAMES[f.method]} ${pct}% interval`,
+          name: `${LINES[f.method]}, ${pct}% interval`,
           x: [...future, ...[...future].reverse()],
           y: [...iv.upper, ...[...iv.lower].reverse()],
           fill: "toself",
@@ -88,7 +98,7 @@ function ForecastChart({ result, banded }: { result: ForecastResponse; banded: M
       lines.push({
         type: "scatter",
         mode: "lines",
-        name: `${NAMES[m.method]} (${m.point_label})`,
+        name: m.point_label === "median" ? `${LINES[m.method]}, median` : LINES[m.method],
         x: future,
         y: m.point,
       } as Data);
@@ -119,7 +129,7 @@ function StepChart({ result }: { result: ForecastResponse }) {
           ({
             type: "scatter",
             mode: "lines+markers",
-            name: NAMES[s.method],
+            name: LINES[s.method],
             x: steps,
             y: s.step_mae,
           }) as Data,
@@ -432,6 +442,8 @@ function ForecastSection() {
     <>
       <ReopenedNote reopened={reopened} testId="forecast-reopened" />
       <Bench
+        tryThis={TRY_THIS.forecast}
+        answer={result && !stale && <WhatHappened current={result} />}
         empty="Name a column, then press Forecast. The forecast and its intervals appear here."
         controls={
           <>
@@ -670,11 +682,12 @@ export function ForecastCoverageLab() {
     <>
       <ReopenedNote reopened={reopened} testId="forecast-coverage-reopened" />
       <p>
-        Coverage is the share of simulated futures that landed inside the interval: out of N
-        simulated series, how many times the value h steps ahead fell inside it. The target is 80%
-        or 95%.
+        Each simulated series is forecast from its past, then checked against what came next.
+        Coverage is the share of series where the future value landed inside the interval.
       </p>
       <Bench
+        tryThis={TRY_THIS.forecastCoverage}
+        answer={result && !stale && <WhatHappened current={result} />}
         empty="Press Run coverage simulation. The share of futures caught by the intervals appears here."
         controls={
           <>

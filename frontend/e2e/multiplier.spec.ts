@@ -72,17 +72,17 @@ test("the multiplier page: default run, both Y paths, dY and dY*, rounds, budget
   const vis = region(page, "Visualisation");
   await drawsGraphs(vis, 4);
 
-  const y = await traces(page, "Output Y: baseline and scenario");
-  const base = y.find((t) => t.name === "Baseline")!;
-  const scen = y.find((t) => t.name === "Scenario")!;
+  const y = await traces(page, "Output Y: with and without the change");
+  const base = y.find((t) => t.name === "Without the change")!;
+  const scen = y.find((t) => t.name === "With the change")!;
   expect(base.y!.length).toBe(41);
   // Baseline is the steady state Y* = A/w at every period; before the shock both paths agree.
   for (const v of base.y!) expect(Math.abs(v - 400 / w) / (400 / w)).toBeLessThan(1e-9);
   expect(scen.y!.slice(0, 5)).toEqual(base.y!.slice(0, 5));
   expect(scen.y![40]! - base.y![40]!).toBeGreaterThan(0);
 
-  const d = await traces(page, "Deviation ΔY from baseline");
-  const dy = d.find((t) => t.name === "ΔY")!;
+  const d = await traces(page, "Change in output ΔY");
+  const dy = d.find((t) => t.name === "Change in output")!;
   const star = d.find((t) => /ΔY\*/.test(t.name ?? ""))!;
   expect(star.line?.dash).toBe("dash");
   for (const v of star.y!) expect(Math.abs(v - 10 / w) / (10 / w)).toBeLessThan(1e-9);
@@ -100,7 +100,7 @@ test("the multiplier page: default run, both Y paths, dY and dY*, rounds, budget
   }
 
   // Budget balance, baseline: tau Y* + T - G = 0.2 x 400/w - 200.
-  const bb = (await traces(page, "Budget balance")).find((t) => t.name === "Baseline")!;
+  const bb = (await traces(page, "Budget balance")).find((t) => t.name === "Without the change")!;
   expect(Math.abs(bb.y![0]! - (0.2 * (400 / w) - 200))).toBeLessThan(1e-9 * 400);
 
   // E1-E6 under Assumptions; the five checks under Validation, none failing.
@@ -191,7 +191,7 @@ test("save, reopen from ?run=, pin as the reference run, and export CSV", async 
   const runId = await shownRunId(page);
 
   // The reference is drawn faded and dashed on the Y chart, and one input differs.
-  const faded = (await traces(page, "Output Y: baseline and scenario"))
+  const faded = (await traces(page, "Output Y: with and without the change"))
     .map((t) => t as Trace & { opacity?: number })
     .filter((t) => t.name === "reference run");
   expect(faded.length).toBeGreaterThanOrEqual(1);

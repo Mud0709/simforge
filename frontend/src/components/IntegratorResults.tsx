@@ -35,7 +35,7 @@ function convergenceTraces(results: MethodStudyResult[], q: Quantity): Data[] {
     traces.push({
       x: inFit.map((r) => r.h),
       y: inFit.map((r) => r[`max_${q}_error`] as number),
-      name: `${m.name}: in fit`,
+      name: `${m.name}, used for the slope`,
       legendgroup: m.method,
       mode: "lines+markers",
       line: { color, width: 1.5 },
@@ -47,7 +47,7 @@ function convergenceTraces(results: MethodStudyResult[], q: Quantity): Data[] {
         y: excluded.map((r) => r[`max_${q}_error`] as number),
         text: excluded.map((r) => r.exclusion_reason ?? ""),
         hovertemplate: "h = %{x:.3e} s<br>error = %{y:.3e}<br>excluded: %{text}<extra></extra>",
-        name: `${m.name}: excluded`,
+        name: `${m.name}, left out`,
         legendgroup: m.method,
         showlegend: false,
         mode: "markers",
@@ -59,7 +59,7 @@ function convergenceTraces(results: MethodStudyResult[], q: Quantity): Data[] {
       traces.push({
         x: ref.h,
         y: ref.error.map((e) => e * REFERENCE_OFFSET),
-        name: `slope ${ref.order} (theory, shifted ×${REFERENCE_OFFSET})`,
+        name: `Slope ${ref.order} from theory (moved down ×${REFERENCE_OFFSET})`,
         legendgroup: m.method,
         mode: "lines",
         line: { color, dash: "dot", width: 2 },
@@ -142,10 +142,10 @@ function IntegratorChartsView({
           layout={{ ...logAxes("Max position error over grid nodes (m)") }}
         />
         <p className="note">
-          Filled markers are in the fit; open markers are excluded (hover for the reason). Dotted
-          lines have the theoretical slope: they start at the finest fitted point and are shifted
-          down ×{REFERENCE_OFFSET} so they don&apos;t hide the data. They are guides, not fits. On
-          log-log axes, error ∝ hᵖ appears as a straight line of slope p.
+          Filled markers set the measured slope; open markers are left out (hover for the reason).
+          Dotted lines have the theoretical slope: they start at the finest fitted point and are
+          shifted down ×{REFERENCE_OFFSET} so they don&apos;t hide the data. They are guides, not
+          fits. On log-log axes, error ∝ hᵖ appears as a straight line of slope p.
         </p>
       </Graph>
 

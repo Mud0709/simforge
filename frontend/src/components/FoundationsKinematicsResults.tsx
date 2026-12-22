@@ -40,19 +40,19 @@ function ChartsView({ result: r }: Props) {
   const path = useMemo(() => {
     const c = r.projectile_curves;
     if (!c) return null;
-    const out: Data[] = [{ x: c.x, y: c.y, name: "No air resistance", mode: "lines" } as Data];
+    const out: Data[] = [{ x: c.x, y: c.y, name: "With no air", mode: "lines" } as Data];
     if (c.drag_x && c.drag_y) {
       out.push({
         x: c.drag_x,
         y: c.drag_y,
-        name: "With drag (beyond IB)",
+        name: "With air resistance (beyond IB)",
         mode: "lines",
         line: { dash: "dash" },
       } as Data);
     }
     const vel: Data[] = [
-      { x: c.t, y: c.vx, name: "vₓ (constant)", mode: "lines" } as Data,
-      { x: c.t, y: c.vy, name: "v_y (falls by g each second)", mode: "lines" } as Data,
+      { x: c.t, y: c.vx, name: "Horizontal velocity", mode: "lines" } as Data,
+      { x: c.t, y: c.vy, name: "Vertical velocity", mode: "lines" } as Data,
     ];
     const p = r.projectile;
     if (!p) return null;
@@ -78,8 +78,8 @@ function ChartsView({ result: r }: Props) {
             }}
           />
           <p className="note">
-            The gradient of each graph is the one below it; the area under each graph is the change
-            in the one above it.
+            The gradient of each graph gives the graph below it. The area under each graph gives the
+            change in the graph above it.
           </p>
         </Graph>
       </GraphTabs>
@@ -113,7 +113,7 @@ function ChartsView({ result: r }: Props) {
         </Graph>
         <Graph name="Velocity">
           <PlotlyChart
-            title="Velocity components against time: independent motions"
+            title="Horizontal and vertical velocity against time (no air)"
             data={path.vel}
             layout={{
               xaxis: { title: { text: "t (s)" } },

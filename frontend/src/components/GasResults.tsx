@@ -76,18 +76,23 @@ function GasChartsView({ result: r }: Props) {
   const zData = useMemo<Data[]>(() => {
     const span = [b.t_start[0] ?? 0, b.t_end[b.t_end.length - 1] ?? 0];
     return [
-      { x: mid, y: b.z, name: "Z in each time block", mode: "lines+markers" } as Data,
+      {
+        x: mid,
+        y: b.z,
+        name: "Measured Z, one point per time slot",
+        mode: "lines+markers",
+      } as Data,
       {
         x: span,
         y: [r.z_virial, r.z_virial],
-        name: "Virial series (approximate)",
+        name: "Virial series, a formula (approximate)",
         mode: "lines",
         line: { dash: "dot" },
       } as Data,
       {
         x: span,
         y: [r.z_henderson, r.z_henderson],
-        name: "Henderson (approximate)",
+        name: "Henderson's formula (approximate)",
         mode: "lines",
         line: { dash: "dash" },
       } as Data,
