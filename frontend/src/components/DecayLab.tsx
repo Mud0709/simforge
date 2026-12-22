@@ -9,6 +9,7 @@ import {
   listFoundationsDecayPresets,
   simulateFoundationsDecay,
 } from "@/lib/api/client";
+import { presetName } from "@/lib/presetName";
 import { validateField } from "@/lib/fields";
 import { DECAY_FIELDS, toDecayRequest, toDecayValues } from "@/lib/foundations/decay/fields";
 import { TRY_THIS } from "@/lib/workspace/tryThis";
@@ -90,7 +91,7 @@ export function DecayLab() {
                 setPresetNote(p.note);
               }}
             >
-              {p.id.replaceAll("_", " ")}
+              {presetName(p.id)}
             </button>
           ))}
         </div>

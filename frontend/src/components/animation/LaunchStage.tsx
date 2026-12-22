@@ -108,8 +108,12 @@ export function LaunchStage({ launch, flight, ghost, before, onAim, label, title
   const left = small ? 40 : 60;
 
   // The frame: everything drawn fits, with a little room to spare.
-  const usable = [launch.speed, launch.angle, launch.height, launch.gravity].every(Number.isFinite);
-  const guess = usable && launch.gravity > 0 ? vacuumReach(launch) : { x: 10, y: 5 };
+  // Nothing is drawn for a setting the form would refuse.
+  const usable =
+    [launch.speed, launch.angle, launch.height, launch.gravity].every(Number.isFinite) &&
+    launch.speed > 0 && launch.gravity > 0 && launch.height >= 0 &&
+    launch.angle >= 0 && launch.angle <= 90; // prettier-ignore
+  const guess = usable ? vacuumReach(launch) : { x: 10, y: 5 };
   const reachX = Math.max(
     ...(flight ? [maxOf(flight.x)] : [guess.x]),
     ghost ? maxOf(ghost.x) : 0,
@@ -552,7 +556,12 @@ function FlightLayer({
               })}
             </>
           ) : (
-            text(rangeText, bx + 14, by - 14, { bold: true, size: 15, halo: w.sky })
+            // Clear of the angle mark when the ball lands beside the cannon.
+            text(rangeText, Math.max(bx + 14, x0 + 74), by - 14, {
+              bold: true,
+              size: 15,
+              halo: w.sky,
+            })
           )}
         </g>
       )}

@@ -9,6 +9,7 @@ import {
   listFoundationsShmPresets,
   simulateFoundationsShm,
 } from "@/lib/api/client";
+import { presetName } from "@/lib/presetName";
 import { type NumericFieldSpec, validateField } from "@/lib/fields";
 import {
   SHM_FIELDS,
@@ -140,7 +141,7 @@ export function FoundationsShmLab() {
                 setPresetNote(p.note);
               }}
             >
-              {p.id.replaceAll("_", " ")}
+              {presetName(p.id)}
             </button>
           ))}
         </div>

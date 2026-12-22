@@ -42,7 +42,7 @@ test("default orbit: g, speed, period and escape speed by hand; orbit animates",
 
 test("field between Earth and Moon: the null point by hand", async ({ page }) => {
   await page.goto("/foundations/physics/gravity");
-  await page.getByRole("button", { name: "earth moon line", exact: true }).click();
+  await page.getByRole("button", { name: "Earth to Moon line", exact: true }).click();
   await page.getByRole("button", { name: "Run", exact: true }).click();
   await shownRunId(page);
   expect(await rowText(page, /^Null point/)).toContain("3.46023e8 m");

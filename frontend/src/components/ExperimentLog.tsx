@@ -218,7 +218,7 @@ export function ExperimentLog() {
         <p className="empty">No saved runs here yet. Run a model with saving switched on.</p>
       ) : (
         <div className="table-scroll">
-          <table>
+          <table className="experiment-log">
             <thead>
               <tr>
                 <th scope="col">Created (UTC)</th>

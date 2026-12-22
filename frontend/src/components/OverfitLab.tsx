@@ -718,6 +718,9 @@ export function OverfitLab() {
               </p>
             ) : (
               <>
+                <p>
+                  Testing on <strong data-testid="overfit-dataset">{dataset.label}</strong>
+                </p>
                 <label>
                   Price column (every value above 0)
                   <input value={column} onChange={(e) => setColumn(e.target.value)} />

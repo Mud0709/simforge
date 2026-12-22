@@ -19,6 +19,7 @@ import {
   toDiscsFormValues,
   toDiscsRequest,
 } from "@/lib/collisions/discs_fields";
+import { presetName } from "@/lib/presetName";
 import { type NumericFieldSpec, validateField } from "@/lib/fields";
 import { TRY_THIS } from "@/lib/workspace/tryThis";
 import { DiscsAssumptions, DiscsCharts, DiscsSummary, DiscsValidation } from "./DiscsResults";
@@ -170,7 +171,7 @@ function DiscsForm({ reopenedRun, reopened }: Props) {
                 setPresetNote(p.note);
               }}
             >
-              {p.id.replaceAll("_", " ")}
+              {presetName(p.id)}
             </button>
           ))}
         </div>

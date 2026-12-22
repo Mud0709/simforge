@@ -611,7 +611,7 @@ export function CorrelationLab() {
   return (
     <>
       <section aria-labelledby="corr-heading">
-        <h2 id="corr-heading">Correlation</h2>
+        <h2 id="corr-heading">Every pair of columns</h2>
         <MatrixSection />
       </section>
     </>

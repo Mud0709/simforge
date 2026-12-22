@@ -106,6 +106,7 @@ function DiscsChartsView({ result }: Props) {
           layout={{
             xaxis: { title: { text: "t (s)" } },
             yaxis: { title: { text: "p (kg m/s)" } },
+            margin: { l: 64, r: 64, t: 28, b: 44 },
             yaxis2: { title: { text: "KE (J)" }, overlaying: "y", side: "right" },
           }}
           follow={followTime}

@@ -10,6 +10,7 @@ import {
   listOrbitIntegratorPresets,
   simulateOrbitIntegrators,
 } from "@/lib/api/client";
+import { presetName } from "@/lib/presetName";
 import { type NumericFieldSpec, validateField } from "@/lib/fields";
 import {
   DEFAULT_STEPS_TEXT,
@@ -126,7 +127,7 @@ export function IntegratorOrbitsLab() {
                 setPresetNote(p.note);
               }}
             >
-              {p.id.replaceAll("_", " ")}
+              {presetName(p.id)}
             </button>
           ))}
         </div>

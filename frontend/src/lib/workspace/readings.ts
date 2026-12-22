@@ -70,7 +70,9 @@ export function readings(r: ModelResponse): Readings | null {
     const e = r.elements;
     return {
       items: [
-        { label: "Period", value: e.period / 86400, unit: "days" },
+        e.period < 2 * 86400
+          ? { label: "Period", value: e.period / 3600, unit: "hours" }
+          : { label: "Period", value: e.period / 86400, unit: "days" },
         { label: "Eccentricity", value: e.e },
         { label: "Closest distance", value: e.periapsis, unit: "m" },
         { label: "Farthest distance", value: e.apoapsis, unit: "m" },
@@ -318,11 +320,35 @@ const scientific = (v: number, sig: number) => {
 };
 
 const show = (v: number, sig = 3) => {
-  if (v !== 0 && (Math.abs(v) >= 1e6 || Math.abs(v) < 1e-4)) return scientific(v, sig);
+  if (v !== 0 && (Math.abs(v) >= 1e6 || Math.abs(v) < 1e-3)) return scientific(v, sig);
   // At least the whole-number digits: 246.9 reads "247", 12345 never reads "12300".
   const digits = Math.max(sig, Math.floor(Math.log10(Math.max(Math.abs(v), 1))) + 1);
   return formatSig(v, Math.min(digits, 6)).replace("-", "−");
 };
+
+/** An input as typed: every digit up to six, with no padding zeros. */
+const typed = (v: number) => {
+  const plain = formatSig(v).replace("-", "−");
+  return plain.includes("e")
+    ? plain.replace(
+        /e(−|-)?(\d+)/,
+        (_, minus: string | undefined, d: string) =>
+          ` × 10${minus ? "⁻" : ""}${[...d].map((x) => RAISED[Number(x)]).join("")}`,
+      )
+    : plain;
+};
+
+/** Units worth repeating after each number: symbols, not descriptions such as "of income". */
+const symbol = (unit: string) => {
+  if (unit === "°" || unit === "%") return unit;
+  return /^(units|periods|years|[A-Za-z]{1,3}([/²³].*)?)$/.test(unit) ? ` ${unit}` : "";
+};
+
+/** A label inside a sentence: "launch angle", but "MPC c" and "Phillips slope κ" keep theirs. */
+const inSentence = (label: string) =>
+  /^([A-Z]{2}|[A-Z]\S*\d|Phillips|Okun)/.test(label) || !/^[A-Z][a-z]/.test(label)
+    ? label
+    : label.charAt(0).toLowerCase() + label.slice(1);
 
 /** A reading rounded for display, with its unit. */
 export function readingText({ value, unit }: Reading, sig = 3): string {
@@ -348,8 +374,9 @@ const inputs = (r: ModelResponse) => {
 
 /** "went up from 34.1 m to 35.2 m", with more digits when three do not show the difference. */
 function movement(before: Reading, now: Reading): string {
-  if (before.value === now.value) return `stayed at ${readingText(now)}`;
-  if (typeof before.value !== "number" || typeof now.value !== "number")
+  const units = before.unit === now.unit;
+  if (units && before.value === now.value) return `stayed at ${readingText(now)}`;
+  if (!units || typeof before.value !== "number" || typeof now.value !== "number")
     return `went from ${readingText(before)} to ${readingText(now)}`;
   const way = now.value > before.value ? "up" : "down";
   for (let sig = 3; sig <= 6; sig++) {
@@ -393,7 +420,7 @@ export function changeSentence(
   const [a, b] = [was[key], is[key]];
   if (!field || typeof a !== "number" || typeof b !== "number")
     return `You changed one setting. ${effect}`.trim();
-  const unit = field.unit === "" ? "" : field.unit === "°" ? "°" : ` ${field.unit}`;
-  const name = field.label.charAt(0).toLowerCase() + field.label.slice(1);
-  return `You changed ${name} from ${formatSig(a)}${unit} to ${formatSig(b)}${unit}. ${effect}`.trim();
+  const unit = symbol(field.unit);
+  const change = `from ${typed(a)}${unit} to ${typed(b)}${unit}`;
+  return `You changed ${inSentence(field.label)} ${change}. ${effect}`.trim();
 }

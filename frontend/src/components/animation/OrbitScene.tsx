@@ -31,6 +31,9 @@ const STARS = Array.from({ length: 90 }, (_, i) => [
   i % 9 === 0 ? 1.4 : 0.8,
 ]);
 const DAY = 86400;
+/** A time in the unit people would use for it. */
+const people = (s: number) =>
+  s < 2 * DAY ? `${formatSig(s / 3600, 4)} hours` : `${formatSig(s / DAY, 6)} days`;
 
 function OrbitSceneView({ t, x1, y1, x2, y2, fewSamples }: Props) {
   const tracks = useMemo(() => [{ t }], [t]);
@@ -75,6 +78,9 @@ function OrbitSceneView({ t, x1, y1, x2, y2, fewSamples }: Props) {
     const now = t[k] as number;
     const cx = toX(0);
     const cy = toY(0);
+    const [p1, p2] = bodies.map((b) => [toX(b.x[k] as number), toY(b.y[k] as number)] as const);
+    // Close together, the second name goes under its body, so both can be read.
+    const close = Math.abs(p1![0] - p2![0]) < 64 && Math.abs(p1![1] - p2![1]) < 34;
     return (
       <div data-testid="scene">
         <svg
@@ -128,8 +134,8 @@ function OrbitSceneView({ t, x1, y1, x2, y2, fewSamples }: Props) {
                 fill={COLOURS[j]}
               />
               <text
-                x={px(toX(b.x[k] as number)) + b.r + 6}
-                y={px(toY(b.y[k] as number)) - b.r - 2}
+                x={Math.min(px(toX(b.x[k] as number)) + b.r + 6, W - 46)}
+                y={px(toY(b.y[k] as number)) + (close && j === 1 ? b.r + 24 : -b.r - 2)}
                 fontSize={12}
                 fill="#dfe7ff"
               >
@@ -139,8 +145,8 @@ function OrbitSceneView({ t, x1, y1, x2, y2, fewSamples }: Props) {
           ))}
         </svg>
         <p className="stage-note" data-testid="scene-caption">
-          t = {formatSig(now, 6)} s = {formatSig(now / DAY, 6)} days (sample {k + 1} of {t.length}).
-          Positions to scale, from the exact solution; the bodies&apos; sizes are not.
+          t = {formatSig(now, 6)} s = {people(now)} (sample {k + 1} of {t.length}). Positions to
+          scale, from the exact solution; the bodies&apos; sizes are not.
           {fewSamples ? " Few samples per period: the frames skip through the orbit." : ""}
           {place.ended ? " Ended." : ""}
         </p>

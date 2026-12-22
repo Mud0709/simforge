@@ -88,6 +88,17 @@ describe("readings and the sentence about the last change", () => {
     expect(changeSentence(run(45, 34), run(30, 60, 30), FIELDS)).toContain("2 things at once");
   });
 
+  it("keeps symbols such as MPC and proper names, and leaves unit descriptions out", () => {
+    const at = (c: number) =>
+      ({ ...run(45, 34), parameters: { mpc: c } }) as unknown as ProjectileResponse;
+    const mpc = field({ name: "mpc", label: "MPC c", unit: "of disposable income" });
+    expect(changeSentence(at(0.8), at(0.0005), [mpc])).toContain(
+      "You changed MPC c from 0.8 to 5 × 10⁻⁴.",
+    );
+    const slope = field({ name: "mpc", label: "Phillips slope κ", unit: "dimensionless" });
+    expect(changeSentence(at(1), at(2), [slope])).toContain("Phillips slope κ from 1 to 2.");
+  });
+
   it("shows more digits when three hide the change, and says 'stayed' only for equal values", () => {
     expect(changeSentence(run(45, 34.0834), run(46, 34.0934), FIELDS)).toContain(
       "went up from 34.08 m to 34.09 m",

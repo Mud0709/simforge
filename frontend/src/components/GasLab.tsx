@@ -9,6 +9,7 @@ import {
   listGasPresets,
   simulateKineticGas,
 } from "@/lib/api/client";
+import { presetName } from "@/lib/presetName";
 import { type NumericFieldSpec, validateField } from "@/lib/fields";
 import {
   GAS_FIELDS,
@@ -142,7 +143,7 @@ export function GasLab() {
                 setPresetNote(p.note);
               }}
             >
-              {p.id.replaceAll("_", " ")}
+              {presetName(p.id)}
             </button>
           ))}
         </div>

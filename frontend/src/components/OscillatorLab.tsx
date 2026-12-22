@@ -196,6 +196,10 @@ export function OscillatorLab() {
             x={result.series.x}
             xExact={result.series.x_exact}
             cycles={result.diagnostics.cycles}
+            repeats={
+              (result.parameters.drive_amplitude ?? 0) > 0 ||
+              !["overdamped", "critically_damped"].includes(result.derived.regime)
+            }
           />
         )
       }

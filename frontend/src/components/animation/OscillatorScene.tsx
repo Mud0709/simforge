@@ -18,6 +18,8 @@ interface Props {
   xExact: readonly number[];
   /** The response's `cycles`: turns on the D9 under-resolved-motion warning. */
   cycles: number;
+  /** False when the block only settles: with no period there is nothing to under-resolve. */
+  repeats?: boolean;
   /** What the ring shows, in words. */
   reference?: string;
 }
@@ -38,7 +40,14 @@ function springPath(x0: number, x1: number, y: number): string {
   return pts.join(" ");
 }
 
-function OscillatorSceneView({ t, x, xExact, cycles, reference = "the exact solution" }: Props) {
+function OscillatorSceneView({
+  t,
+  x,
+  xExact,
+  cycles,
+  repeats = true,
+  reference = "the exact solution",
+}: Props) {
   const tracks = useMemo(() => [{ t }, { t }], [t]);
   const [ref, { width: W, height: H }] = useSize<SVGSVGElement>({ width: 900, height: 340 });
   const amp = useMemo(
@@ -168,7 +177,7 @@ function OscillatorSceneView({ t, x, xExact, cycles, reference = "the exact solu
   };
 
   return (
-    <AnimationPlayer tracks={tracks} cycles={cycles}>
+    <AnimationPlayer tracks={tracks} cycles={repeats ? cycles : undefined}>
       {draw}
     </AnimationPlayer>
   );

@@ -38,7 +38,7 @@ export function NumberField({
         autoComplete="off"
         value={value}
         // Wide enough for the number in it, such as a planet's mass.
-        style={{ width: `calc(${Math.min(18, Math.max(6, value.length + 1))}ch + 14px)` }}
+        style={{ width: `calc(${Math.min(24, Math.max(6, value.length + 1))}ch + 14px)` }}
         aria-invalid={error !== null}
         aria-describedby={error ? `${id}-error` : undefined}
         title={field.description}

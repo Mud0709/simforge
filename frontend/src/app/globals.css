@@ -1227,6 +1227,12 @@ button.secondary[aria-pressed="true"] {
   margin-top: 16px;
 }
 
+/* The result is the one long cell: it wraps, so the actions stay on screen. */
+.experiment-log td:nth-child(3) {
+  min-width: 14em;
+  white-space: normal;
+}
+
 /* A flex box inside the cell: a flex <td> stops being a table cell and breaks row lines. */
 .actions-inner {
   display: flex;
@@ -1328,6 +1334,17 @@ button.secondary[aria-pressed="true"] {
 .bench-result .chart + *,
 .bench-result .note + .table-scroll {
   margin-top: 14px;
+}
+
+/* Words wrap, so a wide table fits beside its settings instead of being cut off. */
+.bench-result :is(th, td) {
+  min-width: 4.5em;
+  white-space: normal;
+}
+
+.bench-result td ul {
+  margin: 0;
+  padding-left: 18px;
 }
 
 .bench-result .fit-summary {

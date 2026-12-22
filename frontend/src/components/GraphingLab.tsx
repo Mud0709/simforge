@@ -15,6 +15,7 @@ import {
   formatPoints,
   parsePoints,
 } from "@/lib/foundations/uncertainty/fields";
+import { presetName } from "@/lib/presetName";
 import { TRY_THIS } from "@/lib/workspace/tryThis";
 import {
   GraphingAssumptions,
@@ -97,7 +98,7 @@ export function GraphingLab() {
                 setPresetNote(p.note);
               }}
             >
-              {p.id.replaceAll("_", " ")}
+              {presetName(p.id)}
             </button>
           ))}
         </div>

@@ -97,6 +97,9 @@ const energyRun = (method: string, residual: number | null) => ({
     hi: [1.01, 1.02],
   },
 });
+/** The curve of a method: its legend entry is the method's name in words. */
+const named = (t: { name?: string }, m: string) =>
+  (t.name ?? "").toLowerCase().startsWith(m.replace("_", " "));
 const METHODS = ["euler", "rk4", "symplectic_euler", "velocity_verlet"] as const;
 const RESPONSE = {
   model: { id: "physics.oscillator.integrators", version: "1.0.0", name: "Study", description: "" },
@@ -262,10 +265,10 @@ describe("OscillatorIntegratorLab", () => {
     const conv = charts.get(CONVERGENCE)!;
     const drift = charts.get(DRIFT)!;
     for (const m of METHODS) {
-      expect(conv.some((t) => t.name === m)).toBe(true);
-      expect(drift.some((t) => t.name === m)).toBe(true);
+      expect(conv.some((t) => named(t, m))).toBe(true);
+      expect(drift.some((t) => named(t, m))).toBe(true);
     }
-    const rk4 = conv.find((t) => t.name === "rk4")!;
+    const rk4 = conv.find((t) => named(t, "rk4"))!;
     expect(rk4.x).toEqual([0.04, 0.02, 0.01]);
     expect(rk4.y).toEqual([0.4, 0.2, 0.1]);
   });

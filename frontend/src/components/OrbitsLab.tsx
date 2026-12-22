@@ -9,6 +9,7 @@ import {
   listOrbitsPresets,
   simulateOrbitsTwoBody,
 } from "@/lib/api/client";
+import { presetName } from "@/lib/presetName";
 import { type NumericFieldSpec, validateField } from "@/lib/fields";
 import { ORBITS_FIELDS, toOrbitsFormValues, toOrbitsRequest } from "@/lib/orbits/fields";
 import { TRY_THIS } from "@/lib/workspace/tryThis";
@@ -105,7 +106,7 @@ export function OrbitsLab() {
                 setPresetNote(p.note);
               }}
             >
-              {p.id.replaceAll("_", " ")}
+              {presetName(p.id)}
             </button>
           ))}
         </div>

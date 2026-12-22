@@ -9,6 +9,7 @@ import {
   listFoundationsGravityPresets,
   simulateFoundationsGravity,
 } from "@/lib/api/client";
+import { presetName } from "@/lib/presetName";
 import { type NumericFieldSpec, validateField } from "@/lib/fields";
 import {
   GRAVITY_FIELDS,
@@ -142,7 +143,7 @@ export function FoundationsGravityLab() {
                 setPresetNote(p.note);
               }}
             >
-              {p.id.replaceAll("_", " ")}
+              {presetName(p.id)}
             </button>
           ))}
         </div>

@@ -233,7 +233,7 @@ function Charts({ result }: { result: OscillatorIntegratorResponse }) {
         return {
           x: runs.map((r) => r.h),
           y: runs.map((r) => r.max_scaled_error as number),
-          name: m.method,
+          name: METHOD_LABELS[m.method],
           mode: "lines+markers",
           line: { color: COLORS[m.method], width: 1.5 },
           marker: { color: COLORS[m.method], size: 7 },
@@ -249,7 +249,7 @@ function Charts({ result }: { result: OscillatorIntegratorResponse }) {
         return {
           x: [...mid, ...[...mid].reverse()],
           y: [...e.envelope.hi, ...[...e.envelope.lo].reverse()],
-          name: e.method,
+          name: METHOD_LABELS[e.method],
           mode: "lines",
           fill: "toself",
           line: { color: COLORS[e.method], width: 1 },

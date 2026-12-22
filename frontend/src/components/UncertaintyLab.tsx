@@ -9,6 +9,7 @@ import {
   listFoundationsUncertaintyPresets,
   simulateFoundationsUncertainty,
 } from "@/lib/api/client";
+import { presetName } from "@/lib/presetName";
 import { validateField } from "@/lib/fields";
 import {
   type ErrorShape,
@@ -123,7 +124,7 @@ export function UncertaintyLab() {
                 setPresetNote(p.note);
               }}
             >
-              {p.id.replaceAll("_", " ")}
+              {presetName(p.id)}
             </button>
           ))}
         </div>

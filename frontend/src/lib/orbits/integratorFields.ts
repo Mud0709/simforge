@@ -13,10 +13,10 @@ export const INTEGRATOR_FIELDS = [
     slider: { min: 2e10, max: 3e11, step: 1e9 },
   }),
   spec("OrbitIntegratorRequest", "y0", "Relative position y₀", "m"),
-  spec("OrbitIntegratorRequest", "vx0", "Relative velocity vₓ₀", "m/s", {
+  spec("OrbitIntegratorRequest", "vx0", "Relative velocity, x", "m/s", {
     slider: { min: -20000, max: 20000, step: 200 },
   }),
-  spec("OrbitIntegratorRequest", "vy0", "Relative velocity v_y0", "m/s", {
+  spec("OrbitIntegratorRequest", "vy0", "Relative velocity, y", "m/s", {
     slider: { min: 10000, max: 42000, step: 200 },
   }),
   spec("OrbitIntegratorRequest", "orbits", "Orbits", "periods"),

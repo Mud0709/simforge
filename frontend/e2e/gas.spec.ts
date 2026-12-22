@@ -95,7 +95,7 @@ test("every statistical result carries its label", async ({ page }) => {
 });
 
 test("a two-species run tests each species at alpha = 0.0005", async ({ page }) => {
-  await runPreset(page, "he ar mixture");
+  await runPreset(page, "helium and argon");
   for (const k of [1, 2]) {
     await expect(
       results(page).getByRole("row", { name: new RegExp(`^Speed test, Species ${k}`) }),
@@ -157,7 +157,7 @@ test("the animation plays 200 discs and its caption says the frames skip collisi
 
 test("a saved run reopens from the experiment log with its inputs", async ({ page }) => {
   await page.goto("/physics/gas");
-  await page.getByRole("button", { name: "he ar mixture", exact: true }).click();
+  await page.getByRole("button", { name: "helium and argon", exact: true }).click();
   // Values no other test uses. Valid: N = 14 + 6 = 20; R = 1.93e-10, a 4.2e-9 m square box
   // (>= 20 R = 3.86e-9); reachable side 4.2e-9 - 3.86e-10 = 3.814e-9, so
   // eta' = 20 pi (1.93e-10)^2 / (3.814e-9)^2 = 0.161 (inside [0.001, 0.4]); mass ratio

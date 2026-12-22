@@ -44,7 +44,7 @@ const allNumbers = (text: string): number[] =>
 test("earth_sun: a, e and a period of 365.25 days (0.1 %), an almost circular orbit", async ({
   page,
 }) => {
-  await runPreset(page, "earth sun");
+  await runPreset(page, "Earth and Sun");
 
   const a = allNumbers((await rowText(page, /^Semi-major axis/)).replace("Semi-major axis a", ""));
   expect(Math.abs(a[0]! / (1.000001 * AU) - 1)).toBeLessThan(1e-6);
@@ -62,7 +62,7 @@ test("earth_sun: a, e and a period of 365.25 days (0.1 %), an almost circular or
 test("the third-law row shows both periods with the 'exact by construction' label", async ({
   page,
 }) => {
-  await runPreset(page, "earth sun");
+  await runPreset(page, "Earth and Sun");
   const row = results(page).getByRole("row", { name: /^Kepler's third law/ });
   await expect(row).toContainText("exact by construction; the independent check is in the tests");
   const [t, law] = allNumbers((await row.locator("td").first().textContent())!);
@@ -72,7 +72,7 @@ test("the third-law row shows both periods with the 'exact by construction' labe
 test("halley: a long ellipse, T = a^1.5 years and apoapsis / periapsis = (1 + e) / (1 - e)", async ({
   page,
 }) => {
-  await runPreset(page, "halley");
+  await runPreset(page, "Halley's comet");
 
   const days = Number((await rowText(page, /^Period T/)).match(/= ([\d.e-]+) days/)![1]);
   // 27 499 days (the page's masses include the comet's, a 1e-9 effect): 0.5 % covers au rounding.
@@ -128,7 +128,7 @@ test("few samples per period: the page says so and the animation says it skips",
   page,
 }) => {
   await page.goto("/physics/orbits");
-  await page.getByRole("button", { name: "earth sun", exact: true }).click();
+  await page.getByRole("button", { name: "Earth and Sun", exact: true }).click();
   await page.locator("#field-n_samples").fill("20"); // 19 intervals in one period: below 50
   await page.getByRole("button", { name: "Run simulation" }).click();
   await shownRunId(page);
@@ -145,7 +145,7 @@ test("few samples per period: the page says so and the animation says it skips",
 test("the CSV holds the samples: energy adds up and the areal velocity is flat", async ({
   page,
 }) => {
-  await runPreset(page, "earth sun");
+  await runPreset(page, "Earth and Sun");
   const download = page.waitForEvent("download");
   await results(page)
     .getByRole("button", { name: /^Download orbit samples/ })

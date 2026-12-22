@@ -9,6 +9,7 @@ import {
   listInequalityPresets,
   simulateInequality,
 } from "@/lib/api/client";
+import { presetName } from "@/lib/presetName";
 import { type NumericFieldSpec, validateField } from "@/lib/fields";
 import {
   INEQUALITY_FIELDS,
@@ -121,7 +122,7 @@ export function InequalityLab() {
                 setPresetNote(p.note);
               }}
             >
-              {p.id.replaceAll("_", " ")}
+              {presetName(p.id)}
             </button>
           ))}
         </div>

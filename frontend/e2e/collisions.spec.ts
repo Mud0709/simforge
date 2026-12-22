@@ -51,8 +51,8 @@ test("the page is reached from the nav link", async ({ page }) => {
   // One button per server preset (the ids of PRESETS, underscores as spaces).
   for (const name of [
     "equal masses",
-    "newtons cradle",
-    "pi billiard 100",
+    "Newton's cradle",
+    "pi billiard, 1 : 100",
     "inelastic pair",
     "three body collapse",
   ]) {
@@ -63,7 +63,7 @@ test("the page is reached from the nav link", async ({ page }) => {
 test("pi billiard at 1 : 100 makes 31 collisions (Galperin) and the momentum bookkeeping balances", async ({
   page,
 }) => {
-  await runPreset(page, "pi billiard 100");
+  await runPreset(page, "pi billiard, 1 : 100");
 
   expect(Number(await valueText(page, "Collisions (all kinds)"))).toBe(31);
 
@@ -97,7 +97,7 @@ test("pi billiard at 1 : 100 makes 31 collisions (Galperin) and the momentum boo
 test("pi billiard at 1 : 10^6 makes 3141 collisions and warns the frames may skip some", async ({
   page,
 }) => {
-  await runPreset(page, "pi billiard 1000000");
+  await runPreset(page, "pi billiard, 1 : 1,000,000");
   expect(Number(await valueText(page, "Collisions (all kinds)"))).toBe(3141);
   // Only the first rows are drawn in the table, and the page says so.
   await expect(results(page).getByText(/The first 50 of 3141/)).toBeVisible();

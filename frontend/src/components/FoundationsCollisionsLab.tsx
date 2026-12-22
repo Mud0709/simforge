@@ -9,6 +9,7 @@ import {
   listFoundationsCollisionsPresets,
   simulateFoundationsCollisions,
 } from "@/lib/api/client";
+import { presetName } from "@/lib/presetName";
 import { type NumericFieldSpec, validateField } from "@/lib/fields";
 import {
   CONTACT_FIELD,
@@ -146,7 +147,7 @@ export function FoundationsCollisionsLab() {
                 setPresetNote(p.note);
               }}
             >
-              {p.id.replaceAll("_", " ")}
+              {presetName(p.id)}
             </button>
           ))}
         </div>

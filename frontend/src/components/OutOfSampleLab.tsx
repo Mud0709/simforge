@@ -440,6 +440,9 @@ export function OutOfSampleLab() {
               </p>
             ) : (
               <>
+                <p>
+                  Testing on <strong data-testid="oos-dataset">{dataset.label}</strong>
+                </p>
                 <label>
                   Price column (every value above 0)
                   <input value={column} onChange={(e) => setColumn(e.target.value)} />

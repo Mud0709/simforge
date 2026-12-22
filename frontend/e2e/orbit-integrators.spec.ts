@@ -70,7 +70,7 @@ test("earth_sun: four energy-error curves on a log axis; Euler grows, Verlet sta
   page,
 }) => {
   await page.goto("/physics/orbits/integrators");
-  await page.getByRole("button", { name: "earth sun", exact: true }).click();
+  await page.getByRole("button", { name: "Earth and Sun", exact: true }).click();
   await page.getByLabel(/^Steps per orbit/).fill("100, 1000");
   const body = await runStudy(page);
   expect(body.orbits).toBe(20);
@@ -91,7 +91,9 @@ test("earth_sun: four energy-error curves on a log axis; Euler grows, Verlet sta
   expect(state.axis).toBe("log");
   // Each of the four methods has a curve; every plotted value is positive (log axis).
   for (const m of ["euler", "rk4", "symplectic_euler", "velocity_verlet"]) {
-    const mine = state.traces.filter((t) => new RegExp(`^${m}(\\W|$)`).test(t.name));
+    const mine = state.traces.filter((t) =>
+      new RegExp(`^${m.replace("_", " ")}(\\W|$)`, "i").test(t.name),
+    );
     expect(mine.length, `curves of ${m}`).toBeGreaterThan(0);
     expect(mine.every((t) => t.y.length > 0)).toBe(true);
   }
@@ -150,7 +152,7 @@ test("a run that stops early shows its reason and the orbit reached", async ({ p
   // finishing orbit 1 and RK4 after 4 orbits; the rest of the 20 orbits is not run. (No real
   // request was found that stops by "close_encounter"; the page writes any reason the same way.)
   await page.goto("/physics/orbits/integrators");
-  await page.getByRole("button", { name: "eccentric 0 7", exact: true }).click();
+  await page.getByRole("button", { name: "eccentric (e = 0.7)", exact: true }).click();
   await page.getByLabel(/^Steps per orbit/).fill("40");
   const body = await runStudy(page);
   expect(body.runs).toHaveLength(4);

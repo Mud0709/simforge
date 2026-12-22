@@ -20,6 +20,7 @@ import {
   toFormValues,
   toLineRequest,
 } from "@/lib/collisions/fields";
+import { presetName } from "@/lib/presetName";
 import { type NumericFieldSpec, validateField } from "@/lib/fields";
 import { TRY_THIS } from "@/lib/workspace/tryThis";
 import {
@@ -175,7 +176,7 @@ function LineLab({
                 setPresetNote(p.note);
               }}
             >
-              {p.id.replaceAll("_", " ")}
+              {presetName(p.id)}
             </button>
           ))}
         </div>

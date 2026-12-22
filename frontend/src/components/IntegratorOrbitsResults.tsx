@@ -40,7 +40,8 @@ const QUANTITIES = [
   ["lrl", "Eccentricity vector"],
 ] as const;
 
-const runName = (r: OrbitIntegratorRun) => `${r.method}, ${r.steps_per_orbit} steps/orbit`;
+const runName = (r: OrbitIntegratorRun) =>
+  `${METHOD_LABELS[r.method].replace(/ \(.*/, "")}, ${r.steps_per_orbit} steps/orbit`;
 
 /** One trace per run: the error at the orbit ends k >= 1 (k = 0 is exactly zero). */
 function errorTraces(
