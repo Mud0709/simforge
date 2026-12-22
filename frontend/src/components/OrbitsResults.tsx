@@ -4,6 +4,7 @@ import type { Data } from "plotly.js";
 import { memo, useMemo } from "react";
 
 import type { TwoBodyResponse } from "@/lib/api/client";
+import { INK } from "@/lib/charts/ink";
 import { formatSig } from "@/lib/format";
 import { followTime } from "@/lib/workspace/follow";
 import { AssumptionsList } from "./AssumptionsList";
@@ -53,7 +54,7 @@ function OrbitsChartsView({ result }: Props) {
         y: [0],
         name: "Barycentre",
         mode: "markers",
-        marker: { symbol: "x", size: 10, color: "#111827" },
+        marker: { symbol: "x", size: 10, color: INK },
       } as Data,
       // Body 2 at periapsis and apoapsis: r = a(1 ∓ e) along the eccentricity vector, scaled by
       // m₁/M about the barycentre. A circular orbit has no periapsis (e is rounding noise).

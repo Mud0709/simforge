@@ -261,7 +261,10 @@ class OlsColumn(StrictModel):
 
 class RobustEstimate(StrictModel):
     type: HcType
-    se: float | None = Field(description="None for HC2 and HC3 when a row has leverage 1.")
+    se: float | None = Field(
+        description="None for HC2 and HC3 when a row has leverage 1, and for a coefficient whose "
+        "robust variance is 0 to rounding (every row that decides it is fitted exactly)."
+    )
     t: float | None
     p_value: float | None
     p_below: float | None = None

@@ -101,17 +101,24 @@ function QuadraticDragChartsView({
     return traces;
   }, [series, vT, overlay]);
 
-  const flight = {
-    t: series.t,
-    x: series.x,
-    y: series.y,
-    maxHeight: result.numerical.max_height,
-    range: result.numerical.range,
-    flightTime: result.numerical.flight_time,
-  };
+  const flight = useMemo(
+    () => ({
+      t: series.t,
+      x: series.x,
+      y: series.y,
+      maxHeight: result.numerical.max_height,
+      range: result.numerical.range,
+      flightTime: result.numerical.flight_time,
+    }),
+    [series, result],
+  );
+  const path = useMemo(() => [...trajectory, pathMarks(flight)], [trajectory, flight]);
   const height = useMemo<Data[]>(
-    () => [{ x: series.t, y: series.y, name: "Height (numerical)", mode: "lines" }],
-    [series],
+    () => [
+      { x: series.t, y: series.y, name: "Height (numerical)", mode: "lines" },
+      heightMarks(flight),
+    ],
+    [series, flight],
   );
 
   const energy = useMemo<Data[]>(() => {
@@ -138,11 +145,10 @@ function QuadraticDragChartsView({
       <Graph name="Path">
         <PlotlyChart
           title="Trajectory: height against horizontal distance"
-          data={trajectory}
+          data={path}
           layout={{
             xaxis: { title: { text: "x (m)" } },
             yaxis: { title: { text: "y (m)" }, rangemode: "tozero" },
-            ...pathMarks(flight),
           }}
           follow={followPath(series.t, series.x, series.y)}
         />
@@ -159,7 +165,6 @@ function QuadraticDragChartsView({
           layout={{
             xaxis: { title: { text: "t (s)" } },
             yaxis: { title: { text: "y (m)" }, rangemode: "tozero" },
-            ...heightMarks(flight),
           }}
           follow={followTime}
         />

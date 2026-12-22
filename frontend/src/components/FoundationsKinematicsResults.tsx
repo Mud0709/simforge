@@ -54,8 +54,13 @@ function ChartsView({ result: r }: Props) {
       { x: c.t, y: c.vx, name: "vₓ (constant)", mode: "lines" } as Data,
       { x: c.t, y: c.vy, name: "v_y (falls by g each second)", mode: "lines" } as Data,
     ];
-    return { out, vel };
-  }, [r.projectile_curves]);
+    const p = r.projectile;
+    if (!p) return null;
+    const flight = { ...c, maxHeight: p.max_height, range: p.range, flightTime: p.time_of_flight };
+    out.push(pathMarks(flight));
+    const height = [{ x: c.t, y: c.y, name: "Height", mode: "lines" } as Data, heightMarks(flight)];
+    return { out, vel, height };
+  }, [r.projectile_curves, r.projectile]);
 
   if (line) {
     return (
@@ -80,14 +85,8 @@ function ChartsView({ result: r }: Props) {
       </GraphTabs>
     );
   }
-  if (path && r.projectile_curves && r.projectile) {
+  if (path && r.projectile_curves) {
     const c = r.projectile_curves;
-    const flight = {
-      ...c,
-      maxHeight: r.projectile.max_height,
-      range: r.projectile.range,
-      flightTime: r.projectile.time_of_flight,
-    };
     return (
       <GraphTabs>
         <Graph name="Path">
@@ -97,7 +96,6 @@ function ChartsView({ result: r }: Props) {
             layout={{
               xaxis: { title: { text: "x (m)" } },
               yaxis: { title: { text: "y (m)" }, rangemode: "tozero" },
-              ...pathMarks(flight),
             }}
             follow={followPath(c.t, c.x, c.y)}
           />
@@ -105,11 +103,10 @@ function ChartsView({ result: r }: Props) {
         <Graph name="Height">
           <PlotlyChart
             title="Height against time"
-            data={[{ x: c.t, y: c.y, name: "Height", mode: "lines" }]}
+            data={path.height}
             layout={{
               xaxis: { title: { text: "t (s)" } },
               yaxis: { title: { text: "y (m)" }, rangemode: "tozero" },
-              ...heightMarks(flight),
             }}
             follow={followTime}
           />

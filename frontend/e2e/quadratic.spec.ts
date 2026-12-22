@@ -17,7 +17,7 @@ test("run quadratic drag, find the run in the experiment log and reopen it", asy
   await page.getByLabel(/^Initial speed/).fill("17.5");
   await page.getByLabel(/^Launch angle/).fill("38");
   await page.getByLabel(/^Drag constant c/).fill("0.0137");
-  await page.getByRole("button", { name: "Run simulation" }).click();
+  await page.getByRole("button", { name: "Launch" }).click();
   const runId = await shownRunId(page);
 
   const region = (name: string) => page.getByRole("region", { name });
@@ -58,7 +58,7 @@ test("a vertical launch is checked against the exact vertical flight", async ({ 
   await page.getByLabel(/^Initial speed/).fill("13.5");
   await page.getByLabel(/^Launch angle/).fill("90");
   await page.getByLabel(/^Drag constant c/).fill("0.0211");
-  await page.getByRole("button", { name: "Run simulation" }).click();
+  await page.getByRole("button", { name: "Launch" }).click();
   const validation = page.getByRole("region", { name: "Validation" });
   await expect(validation.getByText("Exact vertical flight vs numerical")).toBeVisible();
   await expect(validation.getByTestId("check-vertical_flight_time")).toContainText("Pass");
@@ -72,7 +72,7 @@ test("sweep the launch angle with quadratic drag, pin it, find it in the log and
   await page.goto("/physics/projectile/quadratic-drag");
   await page.getByLabel(/^Initial speed/).fill("16.3");
   await page.getByLabel(/^Drag constant c/).fill("0.0123");
-  await page.getByRole("button", { name: "Run simulation" }).click();
+  await page.getByRole("button", { name: "Launch" }).click();
   await shownRunId(page);
 
   const results = page.getByRole("region", { name: "Results" });
@@ -114,7 +114,7 @@ test("sweep the launch angle with quadratic drag, pin it, find it in the log and
   await expect(page.getByLabel(/^Initial speed/)).toHaveValue("16.3");
   await expect(page.getByLabel(/^Drag constant c/)).toHaveValue("0.0123");
   // The sweep's own setting comes back too, under the next simulation's results.
-  await page.getByRole("button", { name: "Run simulation" }).click();
+  await page.getByRole("button", { name: "Launch" }).click();
   await expect(
     page.getByRole("region", { name: "Results" }).getByLabel(/^Number of angles/),
   ).toHaveValue("11");

@@ -5,7 +5,6 @@ import Link from "next/link";
 import { useMemo, useRef, useState } from "react";
 
 import {
-  ApiError,
   type CorrelationResponse,
   type CoverageResponse,
   type ExploreResponse,
@@ -14,13 +13,16 @@ import {
   runCorrelationCoverage,
 } from "@/lib/api/client";
 import { formatSig } from "@/lib/format";
-import { requestSource, useQuantData } from "@/lib/quant/dataset";
+import { requestError, requestSource, useQuantData } from "@/lib/quant/dataset";
+import { reopenedColumns } from "@/lib/quant/reopen";
+import { parseNames } from "@/lib/quant/names";
 import { AssumptionsList } from "./AssumptionsList";
 import { Bench, BenchDetails } from "./Bench";
 import { ChecksTable } from "./ChecksTable";
 import { CsvDownloads } from "./CsvDownloads";
-import { parseNames } from "./ExploreLab";
 import { PlotlyChart } from "./PlotlyChart";
+import { ReopenedNote } from "./ReopenedNote";
+import { useReopenedRun } from "./useReopenedRun";
 
 type Confidence = 0.9 | 0.95 | 0.99;
 
@@ -45,10 +47,6 @@ function pText(e: Estimate): string {
 function intervalText(e: Estimate): string {
   if (e.interval_low === null || e.interval_high === null) return "—";
   return `[${num(e.interval_low)}, ${num(e.interval_high)}]`;
-}
-
-function message(err: unknown): string {
-  return err instanceof ApiError ? err.message : "Could not reach the server. Try again.";
 }
 
 function Heatmap({
@@ -112,6 +110,9 @@ function PairScatter({ explore }: { explore: ExploreResponse }) {
   );
 }
 
+const MATRIX_MODELS = ["quant.stats.correlation"] as const;
+const COVERAGE_MODELS = ["quant.stats.correlation.coverage"] as const;
+
 function MatrixSection() {
   const { dataset, recipe } = useQuantData();
   const [columnsText, setColumnsText] = useState("");
@@ -126,8 +127,25 @@ function MatrixSection() {
   const [scatter, setScatter] = useState<ExploreResponse | null>(null);
   const latest = useRef(0);
 
-  const names = parseNames(columnsText);
-  const key = JSON.stringify([dataset?.label, dataset?.options, recipe, names, confidence]);
+  const reopened = useReopenedRun(
+    MATRIX_MODELS,
+    (run) => {
+      const inputs = run.inputs as { columns: number[]; confidence: Confidence };
+      const cols = reopenedColumns(
+        run,
+        dataset,
+        recipe,
+        inputs.columns.map((c) => ["column", c]),
+      );
+      setColumnsText(inputs.columns.map(cols.name).filter(Boolean).join("\n"));
+      setConfidence(inputs.confidence);
+      return cols.note;
+    },
+    COVERAGE_MODELS,
+  );
+
+  const names = parseNames(columnsText, dataset?.columns);
+  const key = JSON.stringify([dataset?.sha256, dataset?.options, recipe, names, confidence]);
   const stale = result !== null && resultKey !== key;
   const badCount = names.length === 1 || names.length > 8;
 
@@ -149,10 +167,11 @@ function MatrixSection() {
       if (id !== latest.current) return;
       setResult(response);
       setResultKey(requestKey);
+      reopened.forget();
       setPair(0);
       setScatter(null);
     } catch (err) {
-      if (id === latest.current) setError(message(err));
+      if (id === latest.current) setError(requestError(err));
     } finally {
       if (id === latest.current) setBusy(false);
     }
@@ -176,21 +195,25 @@ function MatrixSection() {
       });
       if (id === latest.current) setScatter(explored);
     } catch (err) {
-      if (id === latest.current) setError(message(err));
+      if (id === latest.current) setError(requestError(err));
     }
   }
 
   if (!dataset) {
     return (
-      <p className="note" data-testid="correlation-needs-profile">
-        Choose a file or a sample on the <Link href="/quant/datasets">dataset page</Link> first; its
-        cleaning recipe is applied here too.
-      </p>
+      <>
+        <ReopenedNote reopened={reopened} testId="correlation-reopened" />
+        <p className="note" data-testid="correlation-needs-profile">
+          Choose a file or a sample on the <Link href="/quant/datasets">dataset page</Link> first;
+          its cleaning recipe is applied here too.
+        </p>
+      </>
     );
   }
   const name = (i: number) => result?.columns[i]?.name ?? "";
   return (
     <>
+      <ReopenedNote reopened={reopened} testId="correlation-reopened" />
       <Bench
         empty="Set the columns, then press the button. The matrix and its intervals appear here."
         controls={
@@ -209,7 +232,8 @@ function MatrixSection() {
               .
             </p>
             <label>
-              Numeric columns (2 to 8, one per line or comma-separated; empty = the first 8 numeric)
+              Numeric columns (2 to 8, one per line or comma-separated; a name with a comma on its
+              own line or in double quotes; empty = the first 8 numeric)
               <textarea
                 value={columnsText}
                 onChange={(e) => setColumnsText(e.target.value)}
@@ -384,6 +408,27 @@ function CoverageSection() {
   const [error, setError] = useState<string | null>(null);
   const [result, setResult] = useState<CoverageResponse | null>(null);
   const [resultKey, setResultKey] = useState<string | null>(null);
+  const reopened = useReopenedRun(
+    COVERAGE_MODELS,
+    (run) => {
+      const i = run.inputs as {
+        rho: number;
+        n: number;
+        replications: number;
+        confidence: Confidence;
+        scenario: "normal" | "t3";
+        seed: number;
+      };
+      setRho(String(i.rho));
+      setN(String(i.n));
+      setReps(String(i.replications));
+      setConfidence(i.confidence);
+      setScenario(i.scenario);
+      setSeed(String(i.seed));
+    },
+    MATRIX_MODELS,
+    false,
+  );
   const key = JSON.stringify([rho, n, reps, confidence, scenario, seed]);
   const stale = result !== null && resultKey !== key;
 
@@ -404,8 +449,9 @@ function CoverageSection() {
         }),
       );
       setResultKey(requestKey);
+      reopened.forget();
     } catch (err) {
-      setError(message(err));
+      setError(requestError(err));
     } finally {
       setBusy(false);
     }
@@ -419,6 +465,7 @@ function CoverageSection() {
     : [];
   return (
     <>
+      <ReopenedNote reopened={reopened} testId="correlation-coverage-reopened" />
       <p>
         A {percent(confidence)} interval is a claim about a <em>method</em>: over many samples,
         about {percent(confidence)} of its intervals contain the true value. It is not the chance

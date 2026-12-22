@@ -342,6 +342,17 @@ def _downsample(n: int, max_points: int) -> FloatArray:
     return np.unique(np.linspace(0, n - 1, min(n, max_points)).round().astype(int))
 
 
+def decay_mismatch(factor: float, kh: float, n: int) -> float:
+    """|R^N e^(kNh) - 1|, through logarithms: e^(kNh) alone overflows once kNh passes 709."""
+    if factor == 0.0:
+        return 1.0
+    exponent = n * (math.log(abs(factor)) + kh)
+    if exponent > 700.0:  # e^700 = 1e304: far outside any fit
+        return math.inf
+    sign = -1.0 if factor < 0.0 and n % 2 else 1.0
+    return abs(sign * math.exp(exponent) - 1.0)
+
+
 def _event_run(setup: ProjectileSetup, method: MethodName, n: int, horizon: float) -> EventRun:
     """Integrate with h = T/(N + 1/2) until the first downward crossing of y = 0 (at most
     2N + 2 steps) and locate it with both interpolants of y (slopes vy)."""
@@ -387,7 +398,7 @@ def _event_run(setup: ProjectileSetup, method: MethodName, n: int, horizon: floa
     base = _exclusion_reason(stability, diverged, kh, h / horizon)
     if base is None:
         # The discrete decay R^N against the exact e^{-kNh} over the same span (N h = T - h/2).
-        mismatch = abs(amplification_factor(method, kh) ** n * math.exp(kh * n) - 1.0)
+        mismatch = decay_mismatch(amplification_factor(method, kh), kh, n)
         if mismatch > MAX_DECAY_MISMATCH_FOR_EVENT_FIT:
             base = f"pre-asymptotic: |R(-kh)^N e^(kNh) - 1| = {mismatch:.3g} > 0.1"
     t_hat: dict[EventKind, float] = {}

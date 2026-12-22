@@ -328,6 +328,7 @@ describe("QuadraticDragLab", () => {
     expect(trajectory.map((t) => t.name)).toEqual([
       "Quadratic drag (numerical, DOP853)",
       "No drag (exact)",
+      "Start, highest point and landing",
     ]);
     expect(trajectory[0]!.x).toEqual([0, 15, 30.5]);
     expect(trajectory[1]!.x).toEqual([0, 20.4, 40.79]);

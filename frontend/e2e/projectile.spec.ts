@@ -14,7 +14,7 @@ test("run a projectile simulation and find it in the experiment log", async ({ p
   await page.getByLabel(/^Initial speed/).fill("10");
   await page.getByLabel(/^Launch angle/).fill("30");
   await page.getByLabel(/^Drag coefficient/).fill("0");
-  await page.getByRole("button", { name: "Run simulation" }).click();
+  await page.getByRole("button", { name: "Launch" }).click();
 
   // The shared workspace: each part of the result is checked inside its own region, after
   // the run (the regions exist, with placeholders, before it).
@@ -46,7 +46,7 @@ test("the run button stays reachable on a short window after a run", async ({ pa
   // A 768 px-high laptop window: the form is taller than the screen, and the panel is sticky.
   await page.setViewportSize({ width: 1280, height: 768 });
   await page.goto("/physics/projectile");
-  await page.getByRole("button", { name: "Run simulation" }).click();
+  await page.getByRole("button", { name: "Launch" }).click();
   await expect(page.getByTestId("max-position-error")).toBeVisible();
   // Scroll part-way down, where the panel is stuck to the top (near the very bottom of the
   // page it scrolls away with its container, and would look fine either way).
@@ -58,7 +58,7 @@ test("the run button stays reachable on a short window after a run", async ({ pa
   const box = (await panel.boundingBox())!;
   expect(box.y + box.height).toBeLessThanOrEqual(768);
   // ...and the button is reached by scrolling inside the panel, not by moving the page.
-  const button = page.getByRole("button", { name: "Run simulation" });
+  const button = page.getByRole("button", { name: "Launch" });
   await button.scrollIntoViewIfNeeded();
   await expect(button).toBeInViewport();
   expect(await page.evaluate(() => window.scrollY)).toBe(400);
@@ -71,7 +71,7 @@ test("invalid input is rejected without calling the API", async ({ page }) => {
   });
   await page.goto("/physics/projectile");
   await page.getByLabel(/^Mass/).fill("NaN");
-  await page.getByRole("button", { name: "Run simulation" }).click();
+  await page.getByRole("button", { name: "Launch" }).click();
   await expect(page.getByText("Must be a finite number")).toBeVisible();
   expect(apiCalls).toBe(0);
 });
@@ -80,7 +80,7 @@ test("angle sweep finds 45 degrees in a vacuum from the ground", async ({ page }
   await page.goto("/physics/projectile");
   await page.getByLabel(/^Initial speed/).fill("10");
   await page.getByLabel(/^Drag coefficient/).fill("0");
-  await page.getByRole("button", { name: "Run simulation" }).click();
+  await page.getByRole("button", { name: "Launch" }).click();
 
   await page.getByRole("button", { name: "Sweep launch angle" }).click();
   await expect(page.getByTestId("best-angle")).toHaveText("45.00°");

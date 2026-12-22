@@ -25,7 +25,6 @@ from simforge.quant.backtest import walk_forward as wf
 from simforge.quant.backtest.model import (
     _end,
     load_prices,
-    overflow_error,
     periods_per_year,
     to_engine,
 )
@@ -270,7 +269,11 @@ def run(request: OverfitRequest) -> OverfitComputation:
     try:
         null = of.permutation_null(prices, t_end, search, request.null_reps, request.seed)
     except of.RebuildOverflowError as err:
-        raise overflow_error(show(request.column)) from err
+        raise DatasetError(
+            f"The prices of {show(request.column)!r} move by factors too large to represent: "
+            "rebuilding the prices from shuffled returns leaves the range of a double (about "
+            "1e-308 to 1e308). Check the column for errors."
+        ) from err
     null_out = PermutationNull(
         reps=request.null_reps,
         seed=request.seed,

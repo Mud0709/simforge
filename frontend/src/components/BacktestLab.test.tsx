@@ -18,6 +18,7 @@ vi.mock("./PlotlyChart", () => ({
 
 const DATASET: ChosenDataset = {
   label: "prices.csv",
+  sha256: "f".repeat(64),
   source: { kind: "sample", sample_id: "momentum_prices" },
   options: { delimiter: "comma", missing_markers: ["NA"], column_types: [] },
   columns: ["date", "price"],
@@ -254,7 +255,11 @@ describe("BacktestLab", () => {
       run_id: "abcdef123456",
       model_id: "quant.backtest.run",
       created_at: "2026-12-11T08:00:00Z",
+      summary: { source: "upload", sample_id: null },
       inputs: {
+        dataset: { sha256: "0".repeat(64), byte_size: 1 },
+        options: DATASET.options,
+        recipe: { sha256: "0".repeat(64), steps: 0 },
         column: 1,
         time_column: 0,
         strategy: { kind: "mean_reversion", window: 15, entry: 1.25 },

@@ -2,8 +2,8 @@
 
 import { useRef, useState } from "react";
 
-import { ApiError, type CleanResponse, type ProfileResponse, cleanDataset } from "@/lib/api/client";
-import { requestSource, useQuantData } from "@/lib/quant/dataset";
+import { type CleanResponse, type ProfileResponse, cleanDataset } from "@/lib/api/client";
+import { requestError, requestSource, useQuantData } from "@/lib/quant/dataset";
 import { QuantSummary, QuantValidation } from "./QuantResults";
 import { RecipeEditor } from "./RecipeEditor";
 
@@ -25,7 +25,7 @@ export function CleanPanel() {
   const [resultKey, setResultKey] = useState<string | null>(null);
   const latest = useRef(0);
 
-  const key = JSON.stringify([dataset?.label, dataset?.options, recipe]);
+  const key = JSON.stringify([dataset?.sha256, dataset?.options, recipe]);
   const stale = result !== null && resultKey !== key;
 
   async function apply() {
@@ -46,11 +46,7 @@ export function CleanPanel() {
       setResultKey(requestKey);
     } catch (err) {
       if (id !== latest.current) return;
-      setError(
-        err instanceof ApiError
-          ? err.message
-          : "Could not read the file or reach the server. Profile it again.",
-      );
+      setError(requestError(err));
     } finally {
       if (id === latest.current) setStatus("idle");
     }

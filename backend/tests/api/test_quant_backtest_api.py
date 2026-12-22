@@ -497,3 +497,63 @@ def test_a_thinned_plot_is_stated(client: TestClient) -> None:
     b = r.json()
     assert b["plot"]["thinned"] is True
     assert any("every k-th close (k = 3)" in n for n in b["notes"])
+
+
+GRID = {"kind": "momentum", "lookback": [1, 2]}
+ROUTES: dict[str, dict[str, Any]] = {
+    "run": {"strategy": {"kind": "buy_and_hold"}},
+    "walk-forward": {"grid": GRID, "split": {"kind": "holdout", "train_share": 0.5}},
+    "overfit": {"grid": GRID, "train_share": 0.6, "null_reps": 100},
+}
+
+
+def jump_body(route: str, spike: float) -> dict[str, Any]:
+    values = [100.0 + math.sin(i) for i in range(200)]
+    values[150] = spike
+    body = bare(values)
+    del body["strategy"]
+    return {**body, **ROUTES[route]}
+
+
+@pytest.mark.parametrize("route", list(ROUTES))
+# From 1e156 the square of the spike's return overflows, from 1e79 its fourth power (kurtosis);
+# the last two make the price fall as far instead.
+@pytest.mark.parametrize("spike", [1e15, 1e79, 1e120, 1e160, 1e300, 1e-11, 1e-300])
+def test_a_price_jump_too_large_for_the_statistics_is_refused(
+    client: TestClient, route: str, spike: float
+) -> None:
+    r = client.post(URL.replace("/run", f"/{route}"), json=jump_body(route, spike))
+    assert r.status_code == 422, r.text
+    assert "between data rows 150 and 151" in r.json()["detail"]
+
+
+@pytest.mark.parametrize("route", list(ROUTES))
+def test_the_largest_allowed_price_jump_runs(client: TestClient, route: str) -> None:
+    # 9e13 is about 9e11 times its neighbours.
+    r = client.post(URL.replace("/run", f"/{route}"), json=jump_body(route, 9e13))
+    assert r.status_code == 200, r.text
+
+
+@pytest.mark.parametrize("sign", [1, -1])
+def test_compounded_equity_outside_the_float_range_is_refused(
+    client: TestClient, sign: int
+) -> None:
+    # 35 moves of 1e10 up (or down) compound to 1e350 (1e-350): the equity of a holding would
+    # overflow, or round to 0 and read as a total loss.
+    prices = [float(f"1e{sign * (10 * min(i, 35) - 175)}") for i in range(60)]
+    r = client.post(URL, json=bare(prices, strategy={"kind": "buy_and_hold"}))
+    assert r.status_code == 422, r.text
+    assert "compounded equity leaves the range" in r.json()["detail"]
+
+
+def test_resampled_paths_that_overflow_still_have_a_drawdown(client: TestClient) -> None:
+    # 13 rises of 1e11: the path itself stays finite (1e143), but a bootstrap resample that draws
+    # 28 of them passes 1e308. Its drawdown is still between 0 and 1.
+    exponents = [-140.0 + 11 * min(13, max(0, (i - 167) // 3)) for i in range(300)]
+    values = [10.0**e * (1 + 1e-4 * i) for i, e in enumerate(exponents)]
+    body = bare(values)
+    del body["strategy"]
+    r = client.post(URL.replace("/run", "/walk-forward"), json={**body, **ROUTES["walk-forward"]})
+    assert r.status_code == 200, r.text
+    low, high = r.json()["uncertainty"]["bootstrap"]["max_drawdown"]
+    assert 0.0 <= low <= high <= 1.0

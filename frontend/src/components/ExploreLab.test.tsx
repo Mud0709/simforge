@@ -5,7 +5,7 @@ import { vi } from "vitest";
 
 import type { ExploreResponse } from "@/lib/api/client";
 import { type ChosenDataset, QuantDataProvider, useQuantData } from "@/lib/quant/dataset";
-import { ExploreLab, parseNames, scatterMatrixFigure } from "./ExploreLab";
+import { ExploreLab, scatterMatrixFigure } from "./ExploreLab";
 
 vi.mock("./GraphTabs", async () => await import("./GraphTabs.all"));
 vi.mock("./PlotlyChart", () => ({
@@ -14,6 +14,7 @@ vi.mock("./PlotlyChart", () => ({
 
 const DATASET: ChosenDataset = {
   label: "series.csv",
+  sha256: "f".repeat(64),
   source: { kind: "sample", sample_id: "lab_measurements" },
   options: { delimiter: "comma", missing_markers: ["NA"], column_types: [] },
   columns: ["zz_day", "alpha_col", "beta_col"],
@@ -108,12 +109,6 @@ const RESULT: ExploreResponse = {
 };
 
 afterEach(() => vi.unstubAllGlobals());
-
-describe("parseNames", () => {
-  it("splits on commas and new lines and drops blanks", () => {
-    expect(parseNames(" a, b\n\nc ,")).toEqual(["a", "b", "c"]);
-  });
-});
 
 describe("scatterMatrixFigure", () => {
   it("draws two columns as one scatter plot, since Plotly's splom cannot draw that panel alone", () => {

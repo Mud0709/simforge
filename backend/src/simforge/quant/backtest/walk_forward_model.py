@@ -24,8 +24,8 @@ from simforge.quant.backtest.model import (
     _end,
     _metrics,
     _plot,
+    check_equity,
     load_prices,
-    overflow_error,
     periods_per_year,
     to_engine,
 )
@@ -333,8 +333,8 @@ def run(request: WalkForwardRequest) -> WalkForwardComputation:
 
     cost = request.cost_bps / 1e4
     res = wf.run(prices, configs, request.direction, cost, folds, start)
-    if not (np.all(np.isfinite(res.oos.equity)) and np.all(np.isfinite(res.benchmark.equity))):
-        raise overflow_error(show(request.column))
+    check_equity(res.oos, show(request.column))
+    check_equity(res.benchmark, show(request.column))
     om, bm = eng.metrics(res.oos, q), eng.metrics(res.benchmark, q)
     rows = [
         FoldRow(

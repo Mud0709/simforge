@@ -1,12 +1,11 @@
 /**
- * The labels on a flight's graphs: the highest point and where it lands, with their values. The
- * values are the ones the response reports; the place along the curve is the nearest sample.
+ * The bold dots on a flight's graphs: where it starts, its highest point and where it lands.
+ * They carry no text (the picture above names them); hovering one says what it is. Heights and
+ * distances are the ones the response reports, not read off the curve.
  */
-import type { Annotations, Layout, Shape } from "plotly.js";
+import type { Data } from "plotly.js";
 
-import { readingText } from "./readings";
-
-const INK = "#64748b";
+import { INK } from "@/lib/charts/ink";
 
 interface Flight {
   t: readonly number[];
@@ -17,63 +16,30 @@ interface Flight {
   flightTime: number;
 }
 
-/** A dot at (x, y) with its name and value beside it. */
-function mark(
-  x: number,
-  y: number,
-  text: string,
-  at: { ax: number; ay: number },
-): Partial<Annotations> {
-  // Arrowhead 6 is Plotly's round end: the dot sits exactly on the point.
-  return { x, y, text: `<b>${text}</b>`, ...at, arrowhead: 6, arrowcolor: INK, arrowwidth: 1.2 };
+function dots(along: readonly number[], end: number, f: Flight): Data {
+  const top = f.y.reduce((best, v, i) => (v > (f.y[best] as number) ? i : best), 0);
+  const points = [
+    { x: along[0] as number, y: f.y[0] as number, name: "Start" },
+    // A flight that only falls is highest where it starts: that dot is already there.
+    ...(top > 0 ? [{ x: along[top] as number, y: f.maxHeight, name: "Highest point" }] : []),
+    { x: end, y: 0, name: "Landing" },
+  ];
+  return {
+    x: points.map((p) => p.x),
+    y: points.map((p) => p.y),
+    text: points.map((p) => p.name),
+    name: "Start, highest point and landing",
+    type: "scatter",
+    mode: "markers",
+    marker: { color: INK, size: 13 },
+    hovertemplate: "%{text}: (%{x:.4g}, %{y:.4g})<extra></extra>",
+    showlegend: false,
+    cliponaxis: false,
+  };
 }
 
-const line = (x0: number, y0: number, x1: number, y1: number): Partial<Shape> => ({
-  type: "line",
-  x0,
-  y0,
-  x1,
-  y1,
-  line: { color: INK, width: 1, dash: "dot" },
-});
+/** For height against distance. */
+export const pathMarks = (f: Flight): Data => dots(f.x, f.range, f);
 
-function marks(
-  along: readonly number[],
-  y: readonly number[],
-  end: number,
-  [topText, endText]: [string, string],
-  maxHeight: number,
-): Pick<Layout, "annotations" | "shapes"> {
-  const top = y.reduce((best, v, i) => (v > (y[best] as number) ? i : best), 0);
-  const annotations = [mark(end, 0, endText, { ax: -86, ay: -15 })];
-  const shapes: Partial<Shape>[] = [];
-  // A flight that only falls is highest where it starts: there is no peak to mark.
-  if (top > 0) {
-    annotations.unshift(mark(along[top] as number, maxHeight, topText, { ax: 88, ay: 20 }));
-    shapes.push(line(along[top] as number, 0, along[top] as number, maxHeight));
-  }
-  return { annotations: annotations as Annotations[], shapes: shapes as Shape[] };
-}
-
-const say = (label: string, value: number, unit: string) =>
-  `${label} ${readingText({ label: "", value, unit })}`;
-
-/** Height against distance: the highest point and the range. */
-export const pathMarks = (f: Flight) =>
-  marks(
-    f.x,
-    f.y,
-    f.range,
-    [say("Maximum height", f.maxHeight, "m"), say("Range", f.range, "m")],
-    f.maxHeight,
-  );
-
-/** Height against time: the highest point and the time of flight. */
-export const heightMarks = (f: Flight) =>
-  marks(
-    f.t,
-    f.y,
-    f.flightTime,
-    [say("Maximum height", f.maxHeight, "m"), say("Lands at", f.flightTime, "s")],
-    f.maxHeight,
-  );
+/** For height against time. */
+export const heightMarks = (f: Flight): Data => dots(f.t, f.flightTime, f);

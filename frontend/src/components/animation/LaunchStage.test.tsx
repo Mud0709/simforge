@@ -4,7 +4,7 @@ import { LaunchStage } from "./LaunchStage";
 
 const LAUNCH = { speed: 10, angle: 53, height: 0, gravity: 9.8 };
 // Rises to 3.2 m at x = 5 m, lands at x = 10 m.
-const FLIGHT = { t: [0, 0.8, 1.6], x: [0, 5, 10], y: [0, 3.2, 0], maxHeight: 3.2 };
+const FLIGHT = { t: [0, 0.8, 1.6], x: [0, 5, 10], y: [0, 3.2, 0], maxHeight: 3.2, range: 10 };
 const at = (sample: number, launch = LAUNCH) =>
   render(
     <LaunchStage
@@ -23,13 +23,18 @@ describe("LaunchStage", () => {
     expect(screen.getByTestId("angle-label")).toHaveTextContent("53°");
   });
 
-  it("marks the highest point once the ball has reached it; its value is on the graph", () => {
+  it("marks the highest point with its value once the ball has reached it", () => {
     const { unmount } = at(0);
     expect(screen.queryByTestId("max-height")).not.toBeInTheDocument();
     unmount();
     at(1);
-    expect(screen.getByTestId("max-height")).toBeInTheDocument();
-    expect(screen.queryByText(/Maximum height/)).not.toBeInTheDocument();
+    expect(screen.getByTestId("max-height")).toHaveTextContent("Maximum height 3.2 m");
+    expect(screen.queryByTestId("range-mark")).not.toBeInTheDocument();
+  });
+
+  it("states the range once the ball has landed", () => {
+    at(2);
+    expect(screen.getByTestId("range-mark")).toHaveTextContent("Range 10 m");
   });
 
   it("draws x and y at one scale", () => {

@@ -68,14 +68,18 @@ function ProjectileChartsView({
     [series, numerical.method, overlay],
   );
 
-  const flight = {
-    t: series.t,
-    x: series.x_analytical,
-    y: series.y_analytical,
-    maxHeight: result.analytical.max_height,
-    range: result.analytical.range,
-    flightTime: result.analytical.flight_time,
-  };
+  const flight = useMemo(
+    () => ({
+      t: series.t,
+      x: series.x_analytical,
+      y: series.y_analytical,
+      maxHeight: result.analytical.max_height,
+      range: result.analytical.range,
+      flightTime: result.analytical.flight_time,
+    }),
+    [series, result],
+  );
+  const path = useMemo(() => [...trajectory, pathMarks(flight)], [trajectory, flight]);
   const height = useMemo<Data[]>(
     () => [
       {
@@ -85,8 +89,9 @@ function ProjectileChartsView({
         mode: "lines",
         line: { color: ANALYTICAL, width: 2 },
       },
+      heightMarks(flight),
     ],
-    [series],
+    [series, flight],
   );
 
   const energy = useMemo<Data[]>(() => {
@@ -113,11 +118,10 @@ function ProjectileChartsView({
       <Graph name="Path">
         <PlotlyChart
           title="Trajectory: height against horizontal distance"
-          data={trajectory}
+          data={path}
           layout={{
             xaxis: { title: { text: "x (m)" } },
             yaxis: { title: { text: "y (m)" }, rangemode: "tozero" },
-            ...pathMarks(flight),
           }}
           follow={followPath(series.t, series.x_numerical, series.y_numerical)}
         />
@@ -129,7 +133,6 @@ function ProjectileChartsView({
           layout={{
             xaxis: { title: { text: "t (s)" } },
             yaxis: { title: { text: "y (m)" }, rangemode: "tozero" },
-            ...heightMarks(flight),
           }}
           follow={followTime}
         />

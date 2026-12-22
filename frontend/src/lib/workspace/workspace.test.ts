@@ -103,27 +103,28 @@ const FLIGHT = {
   range: 21,
   flightTime: 2.1,
 };
-const texts = (m: ReturnType<typeof pathMarks>) => m.annotations.map((a) => a.text);
+type Dots = { x: number[]; y: number[]; text: string[]; showlegend: boolean };
 
-describe("the labels on a flight's graphs", () => {
-  it("marks the highest point and the range on the path, with the reported values", () => {
-    const m = pathMarks(FLIGHT);
-    expect(texts(m)).toEqual(["<b>Maximum height 5.02 m</b>", "<b>Range 21 m</b>"]);
-    expect(m.annotations[0]).toMatchObject({ x: 10, y: 5.02 });
-    expect(m.annotations[1]).toMatchObject({ x: 21, y: 0 });
+describe("the dots on a flight's graphs", () => {
+  it("marks start, highest point and landing on the path, with the reported values", () => {
+    const m = pathMarks(FLIGHT) as unknown as Dots;
+    expect(m.text).toEqual(["Start", "Highest point", "Landing"]);
+    expect(m.x).toEqual([0, 10, 21]);
+    expect(m.y).toEqual([0, 5.02, 0]);
+    // Dots only: nothing is written on the graph.
+    expect(m).toMatchObject({ mode: "markers", showlegend: false });
   });
 
-  it("marks the time of flight, not the range, on height against time", () => {
-    const m = heightMarks(FLIGHT);
-    expect(texts(m)).toEqual(["<b>Maximum height 5.02 m</b>", "<b>Lands at 2.1 s</b>"]);
-    expect(m.annotations[0]).toMatchObject({ x: 1 });
-    expect(m.annotations[1]).toMatchObject({ x: 2.1, y: 0 });
+  it("marks the same moments on height against time", () => {
+    const m = heightMarks(FLIGHT) as unknown as Dots;
+    expect(m.x).toEqual([0, 1, 2.1]);
+    expect(m.y).toEqual([0, 5.02, 0]);
   });
 
-  it("marks no peak on a flight that only falls", () => {
-    const m = pathMarks({ ...FLIGHT, y: [5, 3, 0], maxHeight: 5 });
-    expect(texts(m)).toEqual(["<b>Range 21 m</b>"]);
-    expect(m.shapes).toHaveLength(0);
+  it("does not mark the start twice on a flight that only falls", () => {
+    const m = pathMarks({ ...FLIGHT, y: [5, 3, 0], maxHeight: 5 }) as unknown as Dots;
+    expect(m.text).toEqual(["Start", "Landing"]);
+    expect(m.y).toEqual([5, 0]);
   });
 });
 

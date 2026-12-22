@@ -4,15 +4,18 @@ import type { Data } from "plotly.js";
 import Link from "next/link";
 import { useMemo, useRef, useState } from "react";
 
-import { ApiError, type SeriesResponse, analyseSeries } from "@/lib/api/client";
+import { type SeriesResponse, analyseSeries } from "@/lib/api/client";
 import { formatSig } from "@/lib/format";
-import { requestSource, useQuantData } from "@/lib/quant/dataset";
+import { requestError, requestSource, useQuantData } from "@/lib/quant/dataset";
+import { reopenedColumns } from "@/lib/quant/reopen";
 import { AssumptionsList } from "./AssumptionsList";
 import { Bench, BenchDetails } from "./Bench";
 import { ChecksTable } from "./ChecksTable";
 import { CsvDownloads } from "./CsvDownloads";
 import { Graph, GraphTabs } from "./GraphTabs";
 import { PlotlyChart } from "./PlotlyChart";
+import { ReopenedNote } from "./ReopenedNote";
+import { useReopenedRun } from "./useReopenedRun";
 
 type Transform = SeriesResponse["transform"];
 type Annualise = 4 | 12 | 52 | 252;
@@ -41,10 +44,6 @@ const READING: Record<string, string> = {
 
 const num = (x: number | null | undefined) => (x === null || x === undefined ? "—" : formatSig(x));
 const isReturn = (t: Transform) => t === "simple_return" || t === "log_return";
-
-function message(err: unknown): string {
-  return err instanceof ApiError ? err.message : "Could not reach the server. Try again.";
-}
 
 /** A whole number in [lo, hi] from a text box; "" is null (the server's default). */
 export function parseBounded(text: string, lo: number, hi: number): number | null | "bad" {
@@ -297,13 +296,41 @@ function AnalyseSection() {
   const [resultKey, setResultKey] = useState<string | null>(null);
   const latest = useRef(0);
 
+  const reopened = useReopenedRun(["quant.series.analyse"], (run) => {
+    const inputs = run.inputs as {
+      column: number;
+      time_column: number | null;
+      transform: Transform;
+      window: number | null;
+      annualise: Annualise | null;
+      lags: number | null;
+      period: number | null;
+      stl_robust: boolean;
+      deterministic: Deterministic;
+    };
+    const cols = reopenedColumns(run, dataset, recipe, [
+      ["column", inputs.column],
+      ["date column", inputs.time_column],
+    ]);
+    setColumn(cols.name(inputs.column));
+    setTimeColumn(cols.name(inputs.time_column));
+    setTransform(inputs.transform);
+    setWindowText(String(inputs.window ?? ""));
+    setAnnualise(inputs.annualise);
+    setLagsText(String(inputs.lags ?? ""));
+    setPeriodText(String(inputs.period ?? ""));
+    setRobust(inputs.stl_robust);
+    setDeterministic(inputs.deterministic);
+    return cols.note;
+  });
+
   const windowSize = parseBounded(windowText, 2, 1000);
   const lags = parseBounded(lagsText, 1, 200);
   const period = parseBounded(periodText, 2, 1000);
   const sentAnnualise = isReturn(transform) ? annualise : null;
   const sentRobust = period !== null && period !== "bad" ? robust : false;
   const key = JSON.stringify([
-    dataset?.label,
+    dataset?.sha256,
     dataset?.options,
     recipe,
     column.trim(),
@@ -353,8 +380,9 @@ function AnalyseSection() {
       if (id !== latest.current) return;
       setResult(out);
       setResultKey(requestKey);
+      reopened.forget();
     } catch (err) {
-      if (id === latest.current) setError(message(err));
+      if (id === latest.current) setError(requestError(err));
     } finally {
       if (id === latest.current) setBusy(false);
     }
@@ -362,15 +390,20 @@ function AnalyseSection() {
 
   if (!dataset) {
     return (
-      <p className="note" data-testid="series-needs-profile">
-        Choose a file or a sample on the <Link href="/quant/datasets">dataset page</Link> first (the{" "}
-        <em>Random-walk prices</em>, <em>AR(1) series</em> and <em>Monthly series with a season</em>{" "}
-        samples are made for this page); its cleaning recipe is applied here too.
-      </p>
+      <>
+        <ReopenedNote reopened={reopened} testId="series-reopened" />
+        <p className="note" data-testid="series-needs-profile">
+          Choose a file or a sample on the <Link href="/quant/datasets">dataset page</Link> first
+          (the <em>Random-walk prices</em>, <em>AR(1) series</em> and{" "}
+          <em>Monthly series with a season</em> samples are made for this page); its cleaning recipe
+          is applied here too.
+        </p>
+      </>
     );
   }
   return (
     <>
+      <ReopenedNote reopened={reopened} testId="series-reopened" />
       <Bench
         empty="Name a column, then press Analyse. The series and its graphs appear here."
         controls={

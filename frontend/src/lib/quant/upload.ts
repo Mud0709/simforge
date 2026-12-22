@@ -12,9 +12,22 @@ export function base64Length(bytes: number): number {
   return 4 * Math.ceil(bytes / 3);
 }
 
+/** The chosen file could not be read (moved, deleted or changed since it was chosen). */
+export class FileReadError extends Error {
+  constructor() {
+    super("Could not read the file. It may have been moved or changed; choose it again.");
+  }
+}
+
 /** Base64 of a file's exact bytes. No decoding as text happens here: the server checks UTF-8. */
 export async function fileToBase64(file: Blob): Promise<string> {
-  const bytes = new Uint8Array(await file.arrayBuffer());
+  let buffer: ArrayBuffer;
+  try {
+    buffer = await file.arrayBuffer();
+  } catch {
+    throw new FileReadError();
+  }
+  const bytes = new Uint8Array(buffer);
   let binary = "";
   const chunk = 0x8000; // String.fromCharCode takes its arguments on the stack
   for (let i = 0; i < bytes.length; i += chunk) {

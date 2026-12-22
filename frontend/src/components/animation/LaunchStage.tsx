@@ -2,7 +2,7 @@
 
 /**
  * The launcher's picture: a cannon on the ground (or on a tower), the flight so far, the launch
- * angle and the highest point; the values are on the graphs below. One scale serves both axes,
+ * angle, the highest point and the range measured along the ground. One scale serves both axes,
  * so the angle on screen is the real one. The ground, sky and horizon are scenery, not data.
  */
 import { type PointerEvent, type ReactNode, useId, useRef } from "react";
@@ -245,7 +245,7 @@ export function LaunchStage({ launch, flight, ghost, before, onAim, label, title
   } else {
     front = (
       <FlightLayer
-        {...{ flight, launch, X, Y, base, W, points, text, w, cannon, small }}
+        {...{ flight, launch, X, Y, base, W, points, text, w, cannon, small, x0 }}
         angleMark={
           Math.abs(angle) > 4 && (
             <>
@@ -372,6 +372,7 @@ function FlightLayer({
   w,
   cannon,
   small,
+  x0,
   angleMark,
 }: {
   flight: Flight;
@@ -386,6 +387,7 @@ function FlightLayer({
   w: (typeof WORLDS)[keyof typeof WORLDS];
   cannon: ReactNode;
   small: boolean;
+  x0: number;
   angleMark: ReactNode;
 }) {
   const k = f.sample;
@@ -419,6 +421,11 @@ function FlightLayer({
   const fastest = f.speed ? maxOf(f.speed) : 0;
   const scale = f.speed && fastest > 0 ? ((f.speed[k] as number) / fastest) * 62 : 0;
 
+  const ground = base + 14;
+  const range =
+    f.range === undefined ? null : readingText({ label: "", value: f.range, unit: "m" });
+  const rangeText = `Range ${range}`;
+  const measured = rangeText.length * 8;
   const different = ghost !== null && ghost.label !== "";
 
   return (
@@ -464,6 +471,12 @@ function FlightLayer({
             strokeDasharray="4 4"
           />
           <circle cx={topX} cy={topY} r={5} fill={w.ink} />
+          {text(
+            `Maximum height ${readingText({ label: "", value: f.maxHeight, unit: "m" })}`,
+            Math.min(Math.max(topX, 92), W - 92),
+            Math.max(16, topY - 13),
+            { anchor: "middle", bold: true, halo: w.sky },
+          )}
         </g>
       )}
       {scale > 0 && !done && (
@@ -504,6 +517,35 @@ function FlightLayer({
           Y(ghost.y[ghost.sample] as number) - 12,
           { fill: w.soft, size: 12, halo: w.sky },
         )}
+      {done && range && (
+        <g data-testid="range-mark">
+          {bx - x0 > 30 && (
+            <>
+              <Arrow from={[(x0 + bx) / 2, ground]} to={[bx, ground]} colour={w.tick} width={2} />
+              <Arrow from={[(x0 + bx) / 2, ground]} to={[x0, ground]} colour={w.tick} width={2} />
+            </>
+          )}
+          {bx - x0 > measured + 70 ? (
+            <>
+              <rect
+                x={(x0 + bx - measured) / 2 - 7}
+                y={ground - 11}
+                width={measured + 14}
+                height={21}
+                fill={w.ground}
+              />
+              {text(rangeText, (x0 + bx) / 2, ground + 5, {
+                anchor: "middle",
+                fill: w.tick,
+                bold: true,
+                size: 15,
+              })}
+            </>
+          ) : (
+            text(rangeText, bx + 14, by - 14, { bold: true, size: 15, halo: w.sky })
+          )}
+        </g>
+      )}
     </>
   );
 }

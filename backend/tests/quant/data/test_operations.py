@@ -565,3 +565,17 @@ def test_filling_the_sorted_date_column_breaks_the_forward_fill_guard() -> None:
         op="forward_fill",
         mention="sort",
     )
+
+
+def test_forward_fill_never_copies_an_invalid_cell() -> None:
+    ct = clean(
+        "d,v\n2024-01-01,5\n2024-01-02,oops\n2024-01-03,NA\n2024-01-04,\n2024-01-05,7\n"
+        "2024-01-06,NA\n",
+        {"op": "set_type", "column": "v", "type": "numeric"},
+        {"op": "sort", "column": "d"},
+        {"op": "forward_fill", "column": "v"},
+    )
+    # The value on 01-02 is unknown, so nothing before it is repeated past it either.
+    assert [r[1] for r in ct.rows] == ["5", "oops", "NA", "", "7", "7"]
+    assert ct.log[2].cells_changed == 1
+    assert "2 missing cell(s) after an invalid cell stay missing" in ct.log[2].note

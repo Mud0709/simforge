@@ -5,21 +5,23 @@ import Link from "next/link";
 import { useMemo, useRef, useState } from "react";
 
 import {
-  ApiError,
   type OlsCoverageResponse,
   type OlsResponse,
   fitOls,
   runOlsCoverage,
 } from "@/lib/api/client";
 import { formatSig } from "@/lib/format";
-import { requestSource, useQuantData } from "@/lib/quant/dataset";
+import { requestError, requestSource, useQuantData } from "@/lib/quant/dataset";
+import { reopenedColumns } from "@/lib/quant/reopen";
+import { parseNames } from "@/lib/quant/names";
 import { AssumptionsList } from "./AssumptionsList";
 import { Bench, BenchDetails } from "./Bench";
 import { ChecksTable } from "./ChecksTable";
 import { CsvDownloads } from "./CsvDownloads";
-import { parseNames } from "./ExploreLab";
 import { Graph, GraphTabs } from "./GraphTabs";
 import { PlotlyChart } from "./PlotlyChart";
+import { ReopenedNote } from "./ReopenedNote";
+import { useReopenedRun } from "./useReopenedRun";
 
 type Confidence = 0.9 | 0.95 | 0.99;
 type Hc = "HC0" | "HC1" | "HC2" | "HC3";
@@ -39,10 +41,6 @@ function pText(p: number | null | undefined, below: number | null | undefined): 
 function interval(low: number | null | undefined, high: number | null | undefined): string {
   if (low === null || low === undefined || high === null || high === undefined) return "—";
   return `[${num(low)}, ${num(high)}]`;
-}
-
-function message(err: unknown): string {
-  return err instanceof ApiError ? err.message : "Could not reach the server. Try again.";
 }
 
 /** One predictor: the data and the fitted line across the range of x. */
@@ -245,6 +243,9 @@ function Diagnostics({ result }: { result: OlsResponse }) {
   );
 }
 
+const FIT_MODELS = ["quant.stats.ols"] as const;
+const COVERAGE_MODELS = ["quant.stats.ols.coverage"] as const;
+
 function FitSection() {
   const { dataset, recipe } = useQuantData();
   const [response, setResponse] = useState("");
@@ -260,9 +261,36 @@ function FitSection() {
   const [resultKey, setResultKey] = useState<string | null>(null);
   const latest = useRef(0);
 
-  const predictors = parseNames(predictorsText);
+  const reopened = useReopenedRun(
+    FIT_MODELS,
+    (run) => {
+      const inputs = run.inputs as {
+        response: number;
+        predictors: number[];
+        intercept: boolean;
+        confidence: Confidence;
+        robust: Hc[];
+        time_column: number | null;
+      };
+      const cols = reopenedColumns(run, dataset, recipe, [
+        ["response column", inputs.response],
+        ...inputs.predictors.map((c): [string, number] => ["predictor column", c]),
+        ["date column", inputs.time_column],
+      ]);
+      setResponse(cols.name(inputs.response));
+      setPredictorsText(inputs.predictors.map(cols.name).filter(Boolean).join("\n"));
+      setTimeColumn(cols.name(inputs.time_column));
+      setIntercept(inputs.intercept);
+      setConfidence(inputs.confidence);
+      setRobust(inputs.robust);
+      return cols.note;
+    },
+    COVERAGE_MODELS,
+  );
+
+  const predictors = parseNames(predictorsText, dataset?.columns);
   const key = JSON.stringify([
-    dataset?.label,
+    dataset?.sha256,
     dataset?.options,
     recipe,
     response.trim(),
@@ -304,8 +332,9 @@ function FitSection() {
       if (id !== latest.current) return;
       setResult(out);
       setResultKey(requestKey);
+      reopened.forget();
     } catch (err) {
-      if (id === latest.current) setError(message(err));
+      if (id === latest.current) setError(requestError(err));
     } finally {
       if (id === latest.current) setBusy(false);
     }
@@ -313,15 +342,19 @@ function FitSection() {
 
   if (!dataset) {
     return (
-      <p className="note" data-testid="regression-needs-profile">
-        Choose a file or a sample on the <Link href="/quant/datasets">dataset page</Link> first (the{" "}
-        <em>Line with unequal spread</em> sample is made for this page); its cleaning recipe is
-        applied here too.
-      </p>
+      <>
+        <ReopenedNote reopened={reopened} testId="regression-reopened" />
+        <p className="note" data-testid="regression-needs-profile">
+          Choose a file or a sample on the <Link href="/quant/datasets">dataset page</Link> first
+          (the <em>Line with unequal spread</em> sample is made for this page); its cleaning recipe
+          is applied here too.
+        </p>
+      </>
     );
   }
   return (
     <>
+      <ReopenedNote reopened={reopened} testId="regression-reopened" />
       <Bench
         empty="Name the columns, then fit. The fitted line appears here."
         controls={
@@ -340,7 +373,8 @@ function FitSection() {
               <input value={response} onChange={(e) => setResponse(e.target.value)} />
             </label>
             <label>
-              Predictors (1 to {MAX_PREDICTORS}, one per line or comma-separated)
+              Predictors (1 to {MAX_PREDICTORS}, one per line or comma-separated; a name with a
+              comma on its own line or in double quotes)
               <textarea
                 value={predictorsText}
                 onChange={(e) => setPredictorsText(e.target.value)}
@@ -530,6 +564,25 @@ function CoverageSection() {
   const [error, setError] = useState<string | null>(null);
   const [result, setResult] = useState<OlsCoverageResponse | null>(null);
   const [resultKey, setResultKey] = useState<string | null>(null);
+  const reopened = useReopenedRun(
+    COVERAGE_MODELS,
+    (run) => {
+      const i = run.inputs as {
+        n: number;
+        replications: number;
+        confidence: Confidence;
+        scenario: "equal" | "unequal";
+        seed: number;
+      };
+      setN(String(i.n));
+      setReps(String(i.replications));
+      setConfidence(i.confidence);
+      setScenario(i.scenario);
+      setSeed(String(i.seed));
+    },
+    FIT_MODELS,
+    false,
+  );
   const key = JSON.stringify([n, reps, confidence, scenario, seed]);
   const stale = result !== null && resultKey !== key;
   const latest = useRef(0);
@@ -551,8 +604,9 @@ function CoverageSection() {
       if (id !== latest.current) return;
       setResult(out);
       setResultKey(requestKey);
+      reopened.forget();
     } catch (err) {
-      if (id === latest.current) setError(message(err));
+      if (id === latest.current) setError(requestError(err));
     } finally {
       if (id === latest.current) setBusy(false);
     }
@@ -560,6 +614,7 @@ function CoverageSection() {
 
   return (
     <>
+      <ReopenedNote reopened={reopened} testId="regression-coverage-reopened" />
       <p>
         Samples are drawn from the line y = 1 + 2x + error, so the true slope is known (2). Each
         method builds its {percent(confidence)} interval for the slope; we count how often it
