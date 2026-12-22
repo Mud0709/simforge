@@ -2010,9 +2010,9 @@ differ from what's committed, so the two sides can't silently drift apart. (Run
 `frontend/src/**/*.test.ts(x)` (UI logic, with the network faked), and `frontend/e2e/`
 (the whole stack in a real browser).
 
-### [1] The form submit handler: `frontend/src/components/IntegratorLab.tsx:79-102`
+### [1] The form submit handler: `frontend/src/components/IntegratorLab.tsx:85-108`
 
-<!-- src: frontend/src/components/IntegratorLab.tsx:83-106 -->
+<!-- src: frontend/src/components/IntegratorLab.tsx:85-108 -->
 ```tsx
   async function onSubmit(e: FormEvent) {
     e.preventDefault();
@@ -2042,17 +2042,17 @@ differ from what's committed, so the two sides can't silently drift apart. (Run
 
 | Line | Meaning |
 |---|---|
-| 79 | `async` means the function can `await` a slow operation (the network) without freezing the page. |
-| 80 | Stops the browser's default form behaviour, which would reload the page. |
-| 81 | Marks the form as "touched", so validation messages appear. |
-| 82 | **Client-side validation gate.** `hasErrors` (lines 68-77) checks every field, including *drag must be > 0 for this study*. `steps` is the parsed time-step list. If anything is invalid, stop *without* contacting the server. |
-| 83 | Remembers exactly which inputs this run is for (`currentKey`, all the form's values as one string). While the form still matches it, the results are current; once you edit anything, every input-dependent section says the results are out of date. |
-| 84-85 | Shows "Running…" and clears any old error message. `setX(...)` functions update React *state*, which makes the page re-render. |
-| 88 | Keeps the methods in a fixed order (Euler, RK4, Verlet), whatever order you ticked them in. Identical choices then produce identical requests, and identical input hashes ([8]). |
-| 89-95 | Sends the request (step [2]) and stores the response in state, which makes the results appear. `toProjectileParameters` turns the text boxes (strings) into numbers, field by field, so TypeScript checks every name against the API contract. |
-| 96 | Only after a successful reply: the shown results now belong to the remembered inputs. |
-| 97-98 | If the server refused the request, show its explanation (the old results stay, marked out of date if the inputs changed). |
-| 99-101 | `finally` runs whether it succeeded or failed: turn off "Running…". |
+| 85 | `async` means the function can `await` a slow operation (the network) without freezing the page. |
+| 86 | Stops the browser's default form behaviour, which would reload the page. |
+| 87 | Marks the form as "touched", so validation messages appear. |
+| 88 | **Client-side validation gate.** `hasErrors` (lines 74-83) checks every field, including *drag must be > 0 for this study*. `steps` is the parsed time-step list. If anything is invalid, stop *without* contacting the server. |
+| 89 | Remembers exactly which inputs this run is for (`currentKey`, all the form's values as one string). While the form still matches it, the results are current; once you edit anything, every input-dependent section says the results are out of date. |
+| 90-91 | Shows "Running…" and clears any old error message. `setX(...)` functions update React *state*, which makes the page re-render. |
+| 94 | Keeps the methods in a fixed order (Euler, RK4, Verlet), whatever order you ticked them in. Identical choices then produce identical requests, and identical input hashes ([8]). |
+| 95-101 | Sends the request (step [2]) and stores the response in state, which makes the results appear. `toProjectileParameters` turns the text boxes (strings) into numbers, field by field, so TypeScript checks every name against the API contract. |
+| 102 | Only after a successful reply: the shown results now belong to the remembered inputs. |
+| 103-104 | If the server refused the request, show its explanation (the old results stay, marked out of date if the inputs changed). |
+| 105-107 | `finally` runs whether it succeeded or failed: turn off "Running…". |
 
 The time-step text is parsed by `parseSteps` (`frontend/src/lib/integrators/steps.ts:20-38`).
 It splits on commas and spaces, then rejects non-numbers, non-positive values, values over
@@ -2742,46 +2742,50 @@ Exercises E1-E7. This part only maps the connections, so you can see the studio 
 | The request path (Part 8) | Identical: form → `client.ts` → proxy → FastAPI route → pure engine → `record_run` → response |
 
 ### 12.2 What is new, and shared by every lab from now on
-- **The workspace** (`components/Workspace.tsx`): every model page is laid out as
-  Parameters, Visualisation, Results, Assumptions and Validation. Since roadmap step 1.2 the
-  physics pages use it too (12.3).
+- **The workspace** (`components/Workspace.tsx`): every model page is laid out the same way
+  (12.3).
 - **Schema-driven fields for every lab** (`lib/fields.ts`): bounds, defaults and whether a
   field must be a whole number come from the backend's API description.
 - **Per-run checks**: a model can report checks of each run, labelled as an exact identity, a
   numerical diagnostic or information.
 
-### 12.3 The physics pages in the workspace (roadmap step 1.2)
-Step 1.2 changed **where results appear**, not **what is computed**. No backend file, API field,
-equation or number changed; the same requests go to the same endpoints. It is a UI refactor.
+### 12.3 One layout for every page
+Think of a bench in a physics lab. The knobs are on one side, the thing that moves is in front of
+you, and the notebook with every measurement is in the drawer. A SimForge page copies that:
 
-| Section | Projectile page | Integrator page |
-|---|---|---|
-| Parameters | the same form | the same form |
-| Visualisation | trajectory, energy budget | position and velocity convergence plots, trajectories |
-| Results | exact flight time, range, height and impact speed; the angle sweep | fitted convergence orders |
-| Assumptions | model name, version and assumptions | the study's assumptions |
-| Validation | **analytical vs numerical** comparison, error statistics, run record | the **pre-declared fit rule**, every run with its inclusion or exclusion reason, run record |
+| Where | What is there | Projectile page | Integrator page |
+|---|---|---|---|
+| Left | the settings and the run button | speed, angle, height, mass, drag | the same, plus step sizes and methods |
+| Right, top | the thing itself, moving | the cannon | (no scene: the graph is on top) |
+| Right, below | one graph at a time, then the key numbers | path, height, energy | error against step size, trajectories |
+| Folded | full results, checks, assumptions | comparison with the exact solution | the fit rule, every run with its reason |
 
-**Why the split is useful.** "Validation" now always answers one question: *how do we know these
-numbers are right?* On the projectile page that is the comparison with the exact solution; on
-the integrator page it is the rule deciding which runs may be fitted, and the evidence for each
-run. Putting it in the same place on every page makes the evidence easy to find, without
-pretending the pages are alike: each page still supplies its own physics-specific content.
+**What the last change did.** After two runs the page writes one sentence, such as "You
+changed launch angle from 45° to 60°. Range went down from 34.1 m to 28.5 m." The code compares the
+two results field by field. If you changed *two* settings, it says it cannot tell which one
+mattered. That is the control-variables rule from any IA: change one thing,
+or you cannot say what did it.
 
-**How it is built.** `Workspace.tsx` only arranges five labelled regions. Each page's results
-component is split into one piece per region (for example `ProjectileCharts`,
-`ProjectileSummary`, `ProjectileValidation`, `ProjectileAssumptions`), the same pattern as
-`SolowResults.tsx`. One shared change was needed: Assumptions and Validation now sit one above
-the other at full width, because the exact-vs-numerical table did not fit at half width. That
-is the "change it when a real second example needs it" rule in action.
+**Folded is not hidden.** The first version of this layout folded the checks away and stopped
+there. A run whose check had *failed* then looked exactly like a good one until you opened the
+drawer. So `lib/workspace/warnings.ts` lists anything that limits the numbers (a failed check, a
+run that stopped early) beside them. The rule: you may fold evidence away, never a warning.
+
+**The scene and the graph share one clock.** The scene owns the time. It writes the current moment
+into a tiny store (`playback.tsx`), and the graph's dot reads it. If the time were ordinary React
+state in the page, every frame would redraw the whole page, sixty times a second.
+
+**Why the layout changed.** Before 2026-12-22 the five sections were stacked down the page, with
+all charts open. Nothing was wrong with the numbers, but you had to scroll past seven charts to
+see what one slider did. No backend file, equation or number changed.
 
 ### 12.4 Checkpoint
 The physics integrators had a *discretisation* error that shrank with the step size. Why does
 the Solow model have none, even though it is also computed one step at a time? (Hint:
 Economy guide 1.4.)
 
-And for step 1.2: on the integrator page, why does the fit rule belong under *Validation*
-rather than *Results*? What would a reader lose if it were hidden among the results?
+And for the layout: a run's energy check fails. Where on the page must that be said, and why is
+"it is in the checks table" not good enough?
 
 ---
 
@@ -2858,7 +2862,7 @@ corrections of the same kind: the best angle is known to about 10⁻⁶°, not 1
 **5. Old results must say they are old.** Run with `b = 0.1`, change `b` to 5, and the page
 used to keep showing the `b = 0.1` trajectory and errors as if they belonged to the form.
 Now each page remembers the inputs of the run it shows; as soon as the form differs, the
-Visualisation, Results and Validation sections say the results are out of date. Change the
+key numbers, Visualisation, Results and Validation sections say the results are out of date. Change the
 value back and the note disappears, because the results are current again. The shared
 `Workspace` does the marking, so every lab behaves the same (ARCHITECTURE decision 11).
 
@@ -5026,8 +5030,7 @@ fit recovers `p` within 1e-4.
 ## Part 22 — Measuring a resonance curve: lock-in, settle time, power balance and the sweep driver
 
 **Code:** `backend/src/simforge/physics/oscillator/resonance_sweep.py` (roadmap 2.5) on the 2.3
-oscillator; the model-free driver `numerics/sweep.py`; the panel "Simulated resonance curve" on
-`/physics/oscillator`. **Read after:** Part 20 (resonance, `A(ω)`, `δ`, Q) and Part 19 (grids, Brent,
+oscillator; the model-free driver `numerics/sweep.py`; the page `/physics/oscillator/resonance`. **Read after:** Part 20 (resonance, `A(ω)`, `δ`, Q) and Part 19 (grids, Brent,
 the accuracy estimate `u`). Plan and formulas R1-R5: `docs/plans/ROADMAP_2_5_PLAN.md`.
 
 Part 20 gave the resonance curve as a **formula**. This part asks: *can the simulator reproduce it
@@ -5263,7 +5266,7 @@ repository's standards says: extract a shared abstraction only when real models 
 labs need it. Here all three users (the two angle sweeps and the resonance sweep) are Physics
 models, and `numerics/` sits outside `core/` (ARCHITECTURE decision 19), so the "two labs" rule is
 treated as not applying; this is an open decision, and the author is asked to confirm it
-(`docs/HANDOFF.md`). On the page the resonance sweep has its own panel: the angle sweeps'
+(`docs/HANDOFF.md`). The resonance sweep has its own page: the angle sweeps'
 `SweepPanel` was not generalised (a deviation from plan D13).
 
 ### 22.10 Checkpoint **[answer in your own words]**
@@ -5445,7 +5448,7 @@ How the page decides to warn (D9). The number of samples **displayed per period*
 
 `S = min( (N − 1)/cycles , f_frame · T / r )`  with `T = duration / cycles`.
 
-<!-- src: frontend/src/lib/animation/timeline.ts:119-123 -->
+<!-- src: frontend/src/lib/animation/timeline.ts:126-130 -->
 ```ts
   const series = (n - 1) / cycles;
   const frame = (fFrame * period) / rate;
@@ -5496,7 +5499,7 @@ looks like a high, steep throw. The path would be a **lie about the geometry**. 
 x-y scene with **one scale on both axes** (the smaller of the two box-to-model ratios), and centres
 the bounds in the box:
 
-<!-- src: frontend/src/lib/animation/timeline.ts:155-159 -->
+<!-- src: frontend/src/lib/animation/timeline.ts:162-166 -->
 ```ts
   let sx = box.width / dx;
   let sy = box.height / dy;
@@ -5522,7 +5525,8 @@ Some people are made ill by moving screens, and operating systems let them say s
 (`prefers-reduced-motion: reduce`). SimForge reads that setting and its changes. With it on, **Play
 is disabled** with a visible note, but the slider and step buttons still reach **every sample** and
 the full path is drawn: the content stays, only the automatic motion goes. If the setting turns on
-mid-playback, playback stops. Nobody ever gets autoplay.
+mid-playback, playback stops. Otherwise a run plays once when you press Run; nothing moves when a
+page merely opens.
 
 Re-drawing is kept cheap on purpose: React keeps only the sample **index** as state, so a frame that
 lands on the same sample draws nothing. The clock and the anchor live outside React's state. The
@@ -5535,7 +5539,7 @@ picture is SVG, so each position is an attribute a test can read and a screen re
 | Every drawn position is a sample of its own track; no frame is interpolated | **proved** (by construction), **tested** (exact `data-x`/`data-y`) |
 | `sampleIndexAt`, the anchored clock, the master timeline, the transform, the default rate | **tested** (hand-built grids, invariants, an independent scan) |
 | End shows the longest track's last time and markers on the last samples, on all three pages | **tested** (Vitest and Playwright, expected values from the response) |
-| Play is off under reduced motion; nothing autoplays | **tested** |
+| Play is off under reduced motion; nothing moves before you press Run | **tested** |
 | "Real time", 60 Hz, 8 samples per period | **observed / assumed** (display choices, labelled on screen) |
 | The warning catches every aliased run | **not claimed**: it is a threshold on a formula, and the data are unchanged |
 
@@ -7104,7 +7108,13 @@ line through the origin. The "pendulum, linearised" preset plots T² against L, 
 
 ## Changes from the previous version of this guide
 
-**This version (IB Foundations P1, kinematics and motion graphs):**
+**This version (one simulator layout on every page):**
+- **Rewrote 12.3** (the layout, the change sentence, warnings beside the numbers, one clock) and
+  the layout question in 12.4.
+- **Updated** 22 and 23 (the resonance page; a run plays when you press Run) and the line numbers
+  for `IntegratorLab.tsx` and `timeline.ts`.
+
+**Earlier (IB Foundations P1, kinematics and motion graphs):**
 - **Added Part F4:** three graphs linked by gradient and area; the suvat equations; displacement
   against distance; a projectile as two motions; what air resistance changes (qualitative);
   exercises EF4.1-EF4.6.

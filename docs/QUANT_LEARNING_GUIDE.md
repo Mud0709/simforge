@@ -262,7 +262,7 @@ of the statistics. They are not converted and not deleted. For every column, exa
 
 > missing + invalid + valid = rows
 
-which is the first per-run check on the Validation panel.
+which is the first per-run check in the Validation section (unfold "Full results, checks and assumptions").
 
 **Checkpoint 3:** a column holds `5`, `07`, `12`. What type is inferred, and why? If you
 override it to numeric, what are the valid values?
@@ -616,7 +616,7 @@ server never keeps (6.4); it is lost on reload, and the page says so.
 
 | Reused as is | Why it fits |
 |---|---|
-| `Workspace` (five regions) | A profile has inputs, charts, results, assumptions and checks, just like a model |
+| `Workspace` (the shared layout) | A profile has inputs, charts, results, assumptions and checks, just like a model |
 | `record_run` and the experiment log | A profile is a deterministic computation from inputs (bytes + options) |
 | `StrictModel`, the OpenAPI contract, the 422 error path | Uploads are just another validated request |
 | `PlotlyChart` | Bar charts for missingness and distributions |

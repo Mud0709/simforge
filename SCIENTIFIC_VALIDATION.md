@@ -1460,7 +1460,7 @@ docstring), on `model.run_with_solution` (the 2.3 run, returning its solve; the
 `physics.oscillator` golden digest unchanged) and the 2.5 driver `numerics/sweep.py`.
 Decisions D6-D10 and formulas R1-R5: `docs/plans/ROADMAP_2_5_PLAN.md`. Learning guide: Part 22.
 Endpoint `POST /api/v1/physics/oscillator/resonance-sweep`; page: the "Simulated resonance
-curve" panel on `/physics/oscillator` (`ResonanceSweepPanel.tsx`, slice 5).
+curve" page `/physics/oscillator/resonance` (`ResonanceSweepPanel.tsx`, slice 5).
 
 **Label key for this section.** *Proved*: derived on paper (R1-R5 and the bounds C1-C4 given
 the measured e_x), with the tests checking that the code obeys the derivation. *Tested*: a test
@@ -1652,7 +1652,7 @@ misstates a position.
 | The master track is the longest (tie: first); a shorter track holds its last sample and is flagged landed/ended | tracks t = [0, 1, 2] and [0, 0.5, …, 3] at τ = 3; each track placed by its own grid | Tested |
 | The x-y scene uses one scale on both axes | `fitTransform` maps corners to corners within 1e-12 relative; with `equal` both scales are the smaller; the scene test compares metres per drawn pixel on both axes (1e-9 relative) | Tested |
 | At End the readout equals the last time of the longest track and the markers are on the last samples | Vitest on the scenes and Playwright on the three pages, expected numbers read from the response and the Results table, never from the player | Tested |
-| Under `prefers-reduced-motion: reduce` Play is disabled; slider and step buttons still reach every sample; nothing plays before Play | component tests with an injected `matchMedia`; Playwright with `reducedMotion: "reduce"` on all three pages | Tested |
+| Under `prefers-reduced-motion: reduce` Play is disabled; slider and step buttons still reach every sample and the finished run is shown; otherwise a run plays once after Run | component tests with an injected `matchMedia`; Playwright with `reducedMotion: "reduce"` on all three pages | Tested |
 | The under-resolved-motion warning: S = min((N − 1)/cycles, f_frame·T/r) < 8 | 19.95 at r = 1 and 0.6 at r = 100 (N = 400, 20 cycles, T = 1 s, f = 60 Hz); 3.99 for 100 cycles, T = 0.2 s; exactly 8 does not warn. The arithmetic is tested | Tested (arithmetic) |
 | 8 samples per period is enough to read the motion; 60 Hz is the screen's frame rate | **display assumptions**, not facts: above 2 per period avoids aliasing in principle, 8 is a readability choice; 60 Hz is a nominal rate, and the label says "an assumed nominal frame rate" | Observed (assumed) |
 | "Real time" playback is real time | the label reads "real time (approximate)"; browser frame timing is not measured here and a hidden tab jumps forward on return (true model time) | Observed (not measured) |
@@ -1665,9 +1665,9 @@ check and its result is not recorded here.
 **Not covered / limits.**
 - Browser frame timing, real-time accuracy and the Play test's timing are not measured; the
   Playwright checks use End, Home and step buttons, never "wait n ms and expect a position".
-- The warning's threshold (8) and frame rate (60 Hz) are display choices (above). For an
-  overdamped run T is the 2π/ω₀ time scale, so the warning is conservative there. The projectile
-  has no period, so no warning is shown for it.
+- The warning's threshold (8) and frame rate (60 Hz) are display choices (above). An
+  overdamped or critically damped run does not repeat, and the projectile has no period, so no
+  warning is shown for them.
 - A strobing (aliased) oscillator run is **warned, not fixed**: `n_samples` is 400 by default and
   the forms cannot change it (plan D2c, an open note for the author); the static chart has the
   same limit.

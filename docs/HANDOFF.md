@@ -1,4 +1,4 @@
-Last updated: 2026-12-22, second review's fixes built on `fix/untidy-data-files`
+Last updated: 2026-12-22, new page layout built on `feature/simple-simulator-layout`
 Working branch: autopilot/working
 <!-- Overwrite after each meaningful task (skill simforge-status). Keep these headings: the
 start hook prints "Next action" and "Open decisions"; the fresh-session autopilot reads
@@ -10,8 +10,8 @@ other branch is warned by the start brief and shown this file from origin/<worki
 
 ## Next action
 Merge in this order: the 16 bug fixes (`fix/bug-hunt-phases-0-6`, PR #73), then the second
-review's fixes (`fix/untidy-data-files`, which contains #73), then the new page layout
-(`feature/simple-simulator-layout`), which merges `main` and resolves the overlap. GitHub CI is
+review's fixes (`fix/untidy-data-files`, PR #74), then the new page layout
+(`feature/simple-simulator-layout`, pushed, no PR yet), which already contains both. GitHub CI is
 the full check (decision 2026-12-10). Known red: none.
 
 ## Open decisions
@@ -30,22 +30,21 @@ the full check (decision 2026-12-10). Known red: none.
   `flatten` has no recursion cap; the ruleset without required checks is unchanged.
 - **Cloud Playwright:** use `http://localhost:3000` as the base URL (127.0.0.1 never hydrates).
 
-## Last task: second review, independent of the first (2026-12-22)
-- **Charts that misled:** a text column such as "$1,100.13" was drawn on a number line and lost
-  its "(all other values)" bar; the correlation matrix drew columns named 2019, 2020, 2030 with
-  false sizes. Both axes are now categories.
-- **Crash:** out-of-sample and overfitting answered 500 on a file with one dated row.
-- **Clearer refusals:** an empty file; a wrong delimiter (names the likely one); a cleaning step
-  left blank (names the step and box); a series shorter than the longest window (no negative
-  period counts).
-- **Small:** no overflow warning for an unrepresentable OLS slope; the AIC level is documented
-  as relative.
-- **Not done, noted:** display findings on the new layout go to that branch; a run cannot be
-  cancelled; the discs view has no error when a reopened run is missing; late refusal in the
-  resonance sweep; the gas default takes about 13 s; choosing the same file twice does nothing.
+## Last task: one simulator layout on every page (2026-12-22)
+- **Layout:** settings left; moving scene, one graph at a time and key numbers right; full
+  results, checks and assumptions folded below (ARCHITECTURE decision 11)..
+- **14 new pages** for studies that sat below another page: both best angles, resonance, discs in a box, the four
+  NK3 studies, cleaning, out-of-sample, and the correlation, regression, forecast and Sharpe
+  interval simulations. No model, equation or API change.
+- **Scene and graphs:** the cannon keeps its angle, height and range labels; graphs mark start,
+  highest point and finish with solid dots.
+- **Warnings stay visible:** a failed check, an early stop or a note about an untidy file is said
+  beside the key numbers.
+- **Not done, noted:** Halley's path has visible corners near the Sun (samples are equally spaced
+  in time, so they are sparse where the comet is fastest).
 
 ## Learning handoff
-- **What it is:** fixes for charts and messages that were wrong for ordinary, untidy files.
-- **Key concept:** "2019" can be a number or a name. A chart library guesses which; the program
-  knows, so it must say.
-- **Trade-off:** a guess is convenient until it is wrong silently; stating the type costs one line.
+- **What it is:** a page that answers "what did my change do?" before it shows every number.
+- **Key concept:** change one setting at a time. The page names a cause only when one input moved.
+- **Trade-off:** folding results away makes a page calm but can hide a failed check, so warnings
+  are lifted out of the fold.

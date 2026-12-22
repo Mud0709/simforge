@@ -5,7 +5,7 @@
 Every SimForge model states its assumptions and units, validates its inputs, records how
 each run was produced, and is tested against analytical results wherever they exist.
 
-![Projectile lab: exact and numerical trajectories, error table and energy budget](docs/images/projectile-lab.png)
+![Projectile page: settings, the cannon with its angle, height and range, the path and the key numbers](docs/images/projectile-lab.png)
 
 | Module | Status | Scope |
 |---|---|---|
@@ -26,12 +26,13 @@ integrator (SciPy `solve_ivp`). It then reports how far apart the two are:
 
 With default settings the two agree to about 1e-11 m.
 
-Like every model page, the projectile and integrator pages use the shared workspace:
-Parameters, Visualisation, Results, Assumptions and **Validation**, where the comparison with
-the exact solution (or, for the integrator study, the pre-declared fit rule and every run's
-inclusion decision) is shown.
+Every model page has the same layout: settings on the left; on the right the moving picture, one
+graph at a time behind tabs, and the key numbers with a sentence about what your last change did.
+"Full results, checks and assumptions" unfolds the rest, including **Validation**: the comparison
+with the exact solution (or, for the integrator study, the pre-declared fit rule and every run's
+inclusion decision). A failed check or an early stop is always said beside the key numbers.
 
-**Range against launch angle.** After a simulation, sweep the launch angle from 0° to 90° and
+**Best launch angle** (`/physics/projectile/best-angle`). Sweep the launch angle from 0° to 90° and
 find the angle that throws furthest. Without drag, from ground level, that's 45°. Drag pulls it
 lower: about 30° for the default `b = 1 kg/s`. The result is compared with the closed-form
 vacuum optimum.
@@ -46,8 +47,7 @@ bounds. The page shows the trajectory beside the drag-free one, speed against ti
 terminal speed, and the energy budget. It is a separate model from the linear one, so every
 run saved before it replays exactly as before.
 
-**Angle sweep with quadratic drag.** The quadratic-drag page has its own "Range against launch
-angle" panel. There is no formula for any range, so every point of the curve is a full
+**Best angle with quadratic drag** (`/physics/projectile/quadratic-drag/best-angle`). There is no formula for any range, so every point of the curve is a full
 quadratic-drag simulation (about 100 per sweep), and the best angle is found by refining the
 best grid point with a Brent search. It is reported with an accuracy *estimate* (for example
 "42.98° ± 0.002° (estimate)" at the defaults), beside the exact drag-free curve and optimum,
@@ -152,18 +152,18 @@ s-t, v-t and a-t graphs and read-outs of the area under v-t and the gradient of 
 projectile without air resistance, its velocity components and an animation, with an optional
 drag path (beyond IB) from the main lab's projectile solution.
 
-**Simulated resonance curve** (the "Simulated resonance curve" panel on `/physics/oscillator`,
+**Simulated resonance curve** (`/physics/oscillator/resonance`,
 `POST /api/v1/physics/oscillator/resonance-sweep`). Drive a damped spring at each frequency in a
 range, wait out the transient, and read the steady amplitude and phase lag with a lock-in; the
 points sit over the exact formula, the peak is refined and reported with an accuracy *estimate*
 beside the exact resonance frequency, and the checks (proved bounds given the measured error,
-an observed peak check) are listed in a checks table inside the sweep panel itself
-(`ResonanceSweepPanel.tsx`), not in the Workspace Validation section. A work budget and a cycle limit refuse
+an observed peak check) are listed in a checks
+table under the result. A work budget and a cycle limit refuse
 sweeps that would run too long, naming what to change.
 
-**Animation** (the three projectile and oscillator pages, below the charts after a run). Play,
-pause, step and scrub through the run: a marker moves along the flight or the spring, beside a
-hollow marker for the exact (or drag-free) reference. Each frame shows one *computed* sample, held
+**Animation** (every page whose model moves). A run plays once when you press Run; play, pause,
+step and scrub through it: a marker moves along the flight or the spring, and a dot follows on the
+graph, beside a hollow marker for the exact (or drag-free) reference. Each frame shows one *computed* sample, held
 until the next one (no frame between samples is invented). The playback rate is shown, "real time"
 is labelled approximate, an under-resolved spring run is warned about, and Play is switched off
 when the device asks for reduced motion (the slider and step buttons still work).
@@ -187,11 +187,10 @@ per-run checks.
 accumulation in discrete annual time with Cobb-Douglas production and growing labour and
 technology. Change the savings rate in a chosen year and compare the scenario with the
 baseline: capital and consumption per effective worker, output per actual worker, steady
-states, the golden-rule savings rate (α) and the speed of convergence. The page uses the shared
-workspace layout (Parameters, Visualisation, Results, Assumptions, Validation), and each run
-reports its own numerical checks.
+states, the golden-rule savings rate (α) and the speed of convergence. Each run reports
+its own numerical checks.
 
-![Solow workspace: parameters, capital and consumption paths, steady states and per-run checks](docs/images/solow-lab.png)
+![Solow page: settings, capital and consumption paths, and the key numbers](docs/images/solow-lab.png)
 
 **Keynesian multiplier** (`/economy/multiplier`, `POST /api/v1/economy/multiplier/simulate`). A
 dynamic multiplier in discrete time: households spend out of last period's income, with a
@@ -219,21 +218,21 @@ permanent demand shift. A parameter set whose policy rule would make the oscilla
 refused, with both sides of the stability condition. The page shows its equations and
 assumptions, the stability triangle, and labels every number as illustrative model output; each
 run reports its own checks.
-The **Impulse responses** panel on the same page picks one shock from a library of 11 (demand,
+**Impulse responses** (`/economy/nk3/impulse-responses`) picks one shock from a library of 11 (demand,
 fiscal, monetary and cost-push; one-off, persistent or permanent) and traces the response to a
 unit shock (`POST /api/v1/economy/nk3/impulse-responses/simulate`): its peak, half-life (measured
 and asymptotic), cumulative response, and the sacrifice ratio, which equals `1/κ` wherever the
 Phillips curve's telescoping argument applies.
-The **Schools of thought** panel runs one library shock under three fixed, stylised parameter
+**Schools of thought** (`/economy/nk3/schools`) runs one library shock under three fixed, stylised parameter
 sets labelled Keynesian, Monetarist and New Classical (`POST /api/v1/economy/nk3/schools/simulate`),
 side by side. The sets share one policy rule and differ only in `a` and `κ`; each states what it
 assumes, and the page frames them as "what follows if you assume this", never as a verdict.
-The **Monte Carlo** panel drives the same model with 1-4 random AR(1) shocks over up to 20,000
+**Monte Carlo** (`/economy/nk3/monte-carlo`) drives the same model with 1-4 random AR(1) shocks over up to 20,000
 paths (`POST /api/v1/economy/nk3/monte-carlo/simulate`). The seed is an input, so a run can be
 repeated exactly. Fan charts show the sample median with 50 % and 90 % bands, next to the exact
 90 % band from the model's variance. Three statistical checks test the final period against the
 exact mean, variance and coverage.
-The **Sensitivity** panel asks which parameter an outcome leans on
+**Sensitivity** (`/economy/nk3/sensitivity`) asks which parameter an outcome leans on
 (`POST /api/v1/economy/nk3/sensitivity/simulate`). A tornado chart moves each parameter by ±δ
 with the others fixed, and a sweep moves one parameter across a range, showing unstable or
 undefined points as gaps. Closed forms (for example the spectral radius and its best κ) sit beside
@@ -269,9 +268,9 @@ is used for that one request and not stored; saving a run to the experiment log 
 keeps only the file's SHA-256, its size, the settings (including any missing-value markers you
 typed) and a few counts.
 
-![Dataset profile workspace: missing values, a histogram, column types and accounting checks](docs/images/quant-lab.png)
+![Dataset profile page: file settings, a histogram of one column and the key numbers](docs/images/quant-lab.png)
 
-**Cleaning recipes** (roadmap 5.1, the Clean section of `/quant/datasets`). Build an ordered
+**Cleaning recipes** (roadmap 5.1, `/quant/clean`). Build an ordered
 list of named steps (drop duplicates, drop or fill missing values, carry the last value forward
 after a date sort, keep rows in a range or by category, rename, retype, sort) and apply it to
 the original file. A log shows the rows before and after and the cells changed by every step,
@@ -290,10 +289,10 @@ StRD certified values.
 pair of 2-8 numeric columns, each pair over its own complete rows, with a two-sided p-value
 (exact under bivariate normality for r; exact by enumeration for r_s up to 9 rows) and an
 approximate 90, 95 or 99 % interval (Fisher's z). The page warns about many tests, dependence
-in time-ordered rows and causation, and draws the scatter of any pair. A seeded simulation shows
-what "95 %" means: how often the interval contains a known true correlation, beside the exact
-coverage for normal data and with heavy-tailed data that breaks the assumption. Checked against
-NIST StRD Norris and exact arithmetic.
+in time-ordered rows and causation, and draws the scatter of any pair. A seeded simulation
+(`/quant/correlation/coverage`) shows what "95 %" means: how often the interval contains
+a known true correlation, beside the exact coverage for normal data and with heavy-tailed data
+that breaks the assumption. Checked against NIST StRD Norris and exact arithmetic.
 
 **Regression** (roadmap 5.4, `/quant/regression`). Least squares of one numeric column on 1-10
 others, with classical standard errors (exact under the textbook assumptions) beside robust
@@ -327,10 +326,10 @@ The metrics (return, volatility, Sharpe ratio, drawdown, turnover, the break-eve
 buy-and-hold over the same days and are labelled point estimates. A test cuts the series after
 every day and demands identical signals, and a deliberately leaky rule must fail it. Two new
 samples carry a planted momentum edge (trends lasting weeks) and a planted mean-reversion edge.
-On the same page (roadmap 6.2), *Out of sample* tries a grid of settings, chooses on train periods
+**Out of sample** (`/quant/backtest/out-of-sample`, roadmap 6.2) tries a grid of settings, chooses on train periods
 only (holdout or walk-forward) and judges the winners on the periods after, with in- and
 out-of-sample Sharpe ratios side by side and labelled intervals (Lo, Mertens, stationary
-bootstrap); *How sure is a Sharpe ratio?* simulates how often each interval keeps its promise.
+bootstrap); `/quant/backtest/sharpe-coverage` simulates how often each interval keeps its promise.
 **Overfitting** (`/quant/overfitting`, roadmaps 6.3-6.4) runs every setting of a rule on in- and
 out-of-sample periods and draws both as heatmaps on one scale: how far the in-sample best decays,
 whether the in-sample ranking survives, the best Sharpe ratio the same number of useless settings
