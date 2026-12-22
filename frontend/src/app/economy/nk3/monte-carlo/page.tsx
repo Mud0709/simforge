@@ -3,7 +3,6 @@ import Link from "next/link";
 
 import { PageHeader } from "@/components/PageHeader";
 import { Nk3MonteCarloLab } from "@/components/Nk3Studies";
-import { GUIDES } from "@/lib/workspace/guides";
 
 export const metadata: Metadata = { title: "Monte Carlo" };
 
@@ -12,8 +11,7 @@ export default function Nk3MonteCarloPage() {
     <>
       <PageHeader
         title="Monte Carlo"
-        lead="Hit the economy with random shocks every period and see how widely its paths spread."
-        guide={GUIDES.nk3MonteCarlo}
+        lead="How wrong could a forecast be?"
         links={
           <>
             <Link href="/economy/nk3">Back to the New Keynesian model</Link>
@@ -25,6 +23,10 @@ export default function Nk3MonteCarloPage() {
           normal draw η_t. Many paths start from the steady state. The fan shows where the paths
           spread (Monte Carlo estimates, which change with the seed), and the dashed lines show the
           exact 90% band the model implies.
+        </p>
+        <p>
+          Limits: you choose the size of the shocks, it is not measured from data. Real crises are
+          bigger and come in clusters, so a real forecast needs a wider band than this.
         </p>
       </PageHeader>
       <Nk3MonteCarloLab />

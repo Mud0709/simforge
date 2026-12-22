@@ -55,9 +55,9 @@ export const TRY_THIS = {
     "Halve the step. By what factor does each method's error fall?",
   ],
   solow: [
-    "Raise the new saving rate. Does it make growth faster forever, or only for a while?",
-    "What happens to consumption in the first years after people start saving more?",
-    "Is there a saving rate so high that people end up consuming less in the long run?",
+    "Set the new savings rate to 0.5 and run again. Do people end up better off?",
+    "Now lower it to 0.1. What do people gain first, and what do they lose later?",
+    "Look at Output per worker. Does saving more make growth faster forever, or only for a while?",
   ],
   multiplier: [
     "Raise the MPC from 0.8 to 0.9. How much bigger does the multiplier get?",
@@ -73,6 +73,11 @@ export const TRY_THIS = {
     "Make the central bank react more strongly to inflation. What happens to the output gap?",
     "Try a cost-push shock. Can the bank fix inflation and output at the same time?",
     "Make the response to inflation very strong. At what point does the page refuse, and why?",
+  ],
+  monteCarlo: [
+    "Double the standard deviation. What happens to the band?",
+    "Press New seed and run again. What changes, and what stays the same?",
+    "Raise the persistence, so each shock lasts longer. Is the future easier or harder to predict?",
   ],
   kinematics: [
     "Launch at 30° and at 60°. Which goes further, and which stays up longer?",

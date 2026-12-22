@@ -11,7 +11,7 @@ export default function ProjectilePage() {
     <>
       <PageHeader
         title="Projectile motion with linear drag"
-        lead="Set up a throw, launch it, then change one thing and launch again."
+        lead="What makes a throw go further? Launch one, change one thing, and launch again."
         links={
           <>
             <Link href="/physics/projectile/best-angle">Find the best launch angle</Link>
@@ -28,6 +28,10 @@ export default function ProjectilePage() {
           A point mass under uniform gravity with drag force <i>F</i> = −<i>b</i>
           <b>v</b>. This case has an exact solution, so the numerical solver can be checked against
           it. Set <i>b</i> = 0 for motion in a vacuum.
+        </p>
+        <p>
+          Limits: this kind of drag suits small, slow objects. For a real ball the drag grows with
+          the square of its speed, which is the quadratic drag page.
         </p>
       </PageHeader>
       <ProjectileLab />

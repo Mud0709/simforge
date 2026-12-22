@@ -172,15 +172,23 @@ export function readings(r: ModelResponse): Readings | null {
   if (isModelResponse(r, "economy.solow")) {
     return {
       items: [
-        { label: "Long-run capital, new saving rate", value: r.scenario_steady_state.capital },
-        { label: "Long-run capital, old saving rate", value: r.baseline_steady_state.capital },
+        { label: "Long-run consumption", value: r.scenario_steady_state.consumption },
         {
-          label: "Long-run consumption, new saving rate",
-          value: r.scenario_steady_state.consumption,
+          label: "Long-run consumption with the old rate",
+          value: r.baseline_steady_state.consumption,
         },
+        { label: "Long-run capital", value: r.scenario_steady_state.capital },
         { label: "Half-life of the gap", value: r.convergence.half_life_years, unit: "years" },
       ],
       how: "From formulas (the half-life is an approximation near the steady state)",
+    };
+  }
+  if (isModelResponse(r, "economy.nk3.monte_carlo")) {
+    const b = r.series.output_gap;
+    const width = b && b.exact_upper_90.at(-1)! - b.exact_lower_90.at(-1)!;
+    return {
+      items: [{ label: "Width of the 9-in-10 band for output", value: width }],
+      how: "From the exact formula for the band",
     };
   }
   if (isModelResponse(r, "economy.multiplier")) {
@@ -445,6 +453,18 @@ function movement(before: Reading, now: Reading): string {
   return `is still ${readingText(now, 6)} to 6 figures`;
 }
 
+/** The inputs that differ between two runs of one model, or null when there is nothing to compare. */
+export function changedInputs(
+  previous: ModelResponse | null,
+  current: ModelResponse,
+): { key: string; from: unknown; to: unknown }[] | null {
+  if (!previous || previous.model.id !== current.model.id) return null;
+  const [was, is] = [inputs(previous), inputs(current)];
+  return [...new Set([...Object.keys(was), ...Object.keys(is)])]
+    .filter((k) => !same(was[k], is[k]))
+    .map((key) => ({ key, from: was[key], to: is[key] }));
+}
+
 /**
  * What changed since the last run and what it did to the headline number, for example "You
  * changed the launch angle from 45° to 60°. Range went down from 34.1 m to 28.5 m." Plain
@@ -458,12 +478,8 @@ export function changeSentence(
   const now = readings(current)?.items[0];
   // Another file is not a changed setting, so a profile has nothing to say about cause.
   if (!now || current.model.id === "quant.dataset_profile") return null;
-  if (!previous || previous.model.id !== current.model.id)
-    return "Now change one setting and run it again to see what it does.";
-  const [was, is] = [inputs(previous), inputs(current)];
-  const changed = [...new Set([...Object.keys(was), ...Object.keys(is)])].filter(
-    (k) => !same(was[k], is[k]),
-  );
+  const changed = changedInputs(previous, current);
+  if (!previous || !changed) return "Now change one setting and run it again to see what it does.";
   if (changed.length === 0) return "Same settings as last time, so the same result.";
 
   const before = readings(previous)?.items[0];
@@ -475,9 +491,8 @@ export function changeSentence(
       `You changed ${changed.length} things at once, so it is hard to say which one mattered. ` +
       effect
     ).trim();
-  const key = changed[0] as string;
+  const { key, from: a, to: b } = changed[0]!;
   const field = fields.find((f) => f.name === key.split(".").at(-1));
-  const [a, b] = [was[key], is[key]];
   if (!field || typeof a !== "number" || typeof b !== "number")
     return `You changed one setting. ${effect}`.trim();
   const unit = symbol(field.unit);

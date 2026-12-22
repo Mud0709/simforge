@@ -12,8 +12,9 @@ import {
   runMonteCarlo,
 } from "@/lib/api/client";
 import { type NumericFieldSpec, spec, validateField } from "@/lib/fields";
-import { NK3_TABS } from "@/lib/economy/nk3Fields";
+import { NK3_FIELDS, NK3_TABS } from "@/lib/economy/nk3Fields";
 import { formatSig } from "@/lib/format";
+import { TRY_THIS } from "@/lib/workspace/tryThis";
 import { Bench, BenchDetails } from "./Bench";
 import { ChecksTable } from "./ChecksTable";
 import { CsvDownloads } from "./CsvDownloads";
@@ -22,6 +23,8 @@ import { Graph, GraphTabs } from "./GraphTabs";
 import { IllustrativeNote } from "./IllustrativeNote";
 import { NumberField } from "./NumberField";
 import { PlotlyChart } from "./PlotlyChart";
+import { WhatHappened } from "./WhatHappened";
+import { TryThis, usePreviousRun } from "./Workspace";
 
 /** One random shock as typed (text), and a reopened run's inputs. */
 export interface RandomShockValues {
@@ -114,6 +117,7 @@ export function Nk3MonteCarloPanel({
   const [running, setRunning] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [result, setResult] = useState<MonteCarloResponse | null>(null);
+  const previous = usePreviousRun(result);
 
   const shockErrors = shocks.map((s, i) => ({
     persistence: validateField(rhoField(s.kind, i), s.persistence),
@@ -190,6 +194,7 @@ export function Nk3MonteCarloPanel({
         empty="Set the random shocks and run. The spread of paths appears here as a fan."
         controls={
           <>
+            <TryThis questions={TRY_THIS.monteCarlo} />
             {shocks.map((s, i) => (
               <fieldset key={i} className="shock-row">
                 <legend>Random shock {i + 1}</legend>
@@ -306,7 +311,7 @@ export function Nk3MonteCarloPanel({
                 These results are for earlier inputs. Run again to update them.
               </p>
             )}
-            <MonteCarloResults result={result} />
+            <MonteCarloResults result={result} previous={previous} />
           </div>
         )}
       </Bench>
@@ -328,7 +333,23 @@ const inputsOf = (r: MonteCarloResponse) => ({
   seed: r.seed,
 });
 
-function MonteCarloResults({ result }: { result: MonteCarloResponse }) {
+/** Names for the change sentence. */
+const CHANGE_FIELDS = [
+  ...NK3_FIELDS.filter((f) => f.name !== "horizon"),
+  { name: "sigma", label: "Standard deviation σ", unit: "" },
+  { name: "persistence", label: "Persistence ρ", unit: "" },
+  N_PATHS,
+  HORIZON,
+  SEED,
+];
+
+function MonteCarloResults({
+  result,
+  previous,
+}: {
+  result: MonteCarloResponse;
+  previous: MonteCarloResponse | null;
+}) {
   const tag = `Monte Carlo estimate (N ${result.n_paths}, seed ${result.seed})`;
   const charts = useMemo(
     () =>
@@ -339,7 +360,7 @@ function MonteCarloResults({ result }: { result: MonteCarloResponse }) {
         const samples: Data[] = (result.sample_paths[key] ?? []).map((y, i) => ({
           x,
           y,
-          name: i === 0 ? "five sample paths" : `sample path ${i + 1}`,
+          name: i === 0 ? "Five possible futures" : `Possible future ${i + 1}`,
           showlegend: i === 0,
           legendgroup: "samples",
           mode: "lines",
@@ -350,7 +371,7 @@ function MonteCarloResults({ result }: { result: MonteCarloResponse }) {
           {
             x,
             y: b.q95,
-            name: "90 % band (5-95 %, estimate)",
+            name: "9 in 10 futures (estimate)",
             mode: "lines",
             fill: "tonexty",
             fillcolor: BAND,
@@ -360,18 +381,18 @@ function MonteCarloResults({ result }: { result: MonteCarloResponse }) {
           {
             x,
             y: b.q75,
-            name: "50 % band (25-75 %, estimate)",
+            name: "Half of all futures (estimate)",
             mode: "lines",
             fill: "tonexty",
             fillcolor: BAND_INNER,
             line: { width: 0 },
           },
-          { x, y: b.q50, name: "median (estimate)", mode: "lines", line: { color: MEDIAN } },
+          { x, y: b.q50, name: "Middle future (estimate)", mode: "lines", line: { color: MEDIAN } },
           ...samples,
           {
             x,
             y: b.exact_upper_90,
-            name: "exact 90 % band",
+            name: "9 in 10 futures (exact)",
             mode: "lines",
             legendgroup: "exact",
             line: { color: EXACT, dash: "dash" },
@@ -379,7 +400,7 @@ function MonteCarloResults({ result }: { result: MonteCarloResponse }) {
           {
             x,
             y: b.exact_lower_90,
-            name: "exact 90 % band (lower)",
+            name: "9 in 10 futures (exact, lower)",
             showlegend: false,
             legendgroup: "exact",
             mode: "lines",
@@ -407,6 +428,7 @@ function MonteCarloResults({ result }: { result: MonteCarloResponse }) {
   return (
     <>
       <GraphTabs>{charts}</GraphTabs>
+      <WhatHappened previous={previous} current={result} fields={CHANGE_FIELDS} />
       <IllustrativeNote note={result.illustrative_note} />
       <p className="note" data-testid="mc-tag">
         Shaded bands and the median are a {tag}. Dashed lines are exact (the model&apos;s Gaussian

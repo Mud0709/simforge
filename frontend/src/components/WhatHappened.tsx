@@ -1,0 +1,39 @@
+import { useMemo } from "react";
+
+import type { ModelResponse } from "@/lib/api/client";
+import type { NumericFieldSpec } from "@/lib/fields";
+import { explain } from "@/lib/workspace/explain";
+import { changeSentence } from "@/lib/workspace/readings";
+
+/** After a run, right under it: what the last change did and, where the numbers show it, why. */
+export function WhatHappened({
+  previous,
+  current,
+  fields,
+}: {
+  previous: ModelResponse | null;
+  current: ModelResponse;
+  /** The form's fields, so a change can be named in words. */
+  fields: readonly Pick<NumericFieldSpec, "name" | "label" | "unit">[];
+}) {
+  const change = useMemo(
+    () => changeSentence(previous, current, fields),
+    [previous, current, fields],
+  );
+  const why = useMemo(() => explain(previous, current), [previous, current]);
+  if (!change && !why) return null;
+  const first = previous === null;
+  const result = change && (
+    <p data-testid="change-sentence" className={why && !first ? "what-changed" : undefined}>
+      {change}
+    </p>
+  );
+  return (
+    <div className="what-happened">
+      {/* On a first run the story comes first, then what to do next. */}
+      {!first && result}
+      {why && <p data-testid="why">{why}</p>}
+      {first && result}
+    </div>
+  );
+}

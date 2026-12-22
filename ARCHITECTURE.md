@@ -286,11 +286,15 @@ Each region is a labelled section, so tests and screen readers can find it. The 
 arranges content; each model supplies its own form, scene, charts and tables, split into one piece
 per region (e.g. `ProjectileCharts`, `ProjectileValidation`, `IntegratorOrders`).
 
-**"How to use this" is optional and closed by default.** A page can pass `PageHeader` a `guide`
-(`lib/workspace/guides.ts`): what it is for, what to try, how to read each mark on the graph, and
-where the model stops being realistic. A number quoted in a guide is what the page shows with its
-starting settings, and `e2e/guides.spec.ts` checks it against a real run. Solow and Monte Carlo
-have one so far.
+**The page explains itself where the reader is looking**, with no separate instructions. The
+subtitle is the question the page answers, the graph's lines are named for what they stand for,
+one thing to try sits beside the settings, and the limits are a line in "About this model". Right
+under the run button, `WhatHappened` says what the last change did (`changeSentence`) and why
+(`lib/workspace/explain.ts`). A reason is given only when exactly one setting changed and the
+numbers of the two runs bear it out; otherwise the page gives none. `whyProjectile.ts` covers all
+six projectile settings; the Solow and Monte Carlo rules are in `explain.ts`. Their tests check every
+claim against separately computed runs over a grid of settings, and `e2e/explain.spec.ts` checks
+them against real ones. The other pages have the change sentence only, so far.
 
 **Studies have their own pages.** Best angle, resonance, the four NK3 studies, cleaning,
 out-of-sample and the interval simulations used to sit below another model's page. Each now has

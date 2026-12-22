@@ -2766,6 +2766,14 @@ two results field by field. If you changed *two* settings, it says it cannot tel
 mattered. That is the control-variables rule from any IA: change one thing,
 or you cannot say what did it.
 
+**And why.** On the projectile page a second line gives the reason: "A steeper throw stays up longer
+but moves forward more slowly. Here the forward speed matters more." Every reason rests on one idea:
+range = (average forward speed) × (time in the air). A steeper throw wins on time and loses on
+speed, so which side wins has to be read from the two runs, not guessed. The danger is a
+sentence that sounds right and is false, so the test flies more than 30,000 pairs of throws with its own
+step-by-step calculation and checks each phrase ("stays up longer") against them. If no simple
+reason fits, the page says only what happened (`lib/workspace/whyProjectile.ts`).
+
 **Folded is not hidden.** The first version of this layout folded the checks away and stopped
 there. A run whose check had *failed* then looked exactly like a good one until you opened the
 drawer. So `lib/workspace/warnings.ts` lists anything that limits the numbers (a failed check, a

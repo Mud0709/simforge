@@ -291,51 +291,6 @@ main:focus {
   color: var(--muted);
 }
 
-.guide > summary {
-  color: var(--accent);
-}
-
-/* Four short columns, so the simulator stays on the screen below. */
-.guide-text {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(250px, 100%), 1fr));
-  gap: 16px 28px;
-  margin-top: 8px;
-  padding: 16px 20px;
-  font-size: 0.93rem;
-  line-height: 1.5;
-}
-
-.guide-text h2 {
-  margin: 0 0 4px;
-  font-size: 0.95rem;
-}
-
-.guide-text :is(p, li, dd) {
-  color: var(--fg);
-}
-
-.guide-text :is(ol, dl) {
-  margin: 0;
-}
-
-.guide-text ol {
-  padding-left: 1.2em;
-}
-
-.guide-text :is(li + li, dl > div + div) {
-  margin-top: 6px;
-}
-
-.guide-text :is(dt, dd) {
-  display: inline;
-  margin: 0;
-}
-
-.guide-text dt {
-  font-weight: 600;
-}
-
 .about-text {
   max-width: 75ch;
   padding: 6px 0 8px;
@@ -839,6 +794,28 @@ td.num {
   min-width: 0;
 }
 
+/* Under the run button, so the answer is on the first screen. Two lines are kept free for it. */
+.what-happened {
+  min-height: 5.4em;
+  padding: 10px 16px 12px;
+  border-top: 1px solid var(--border);
+  font-size: 0.95rem;
+  line-height: 1.45;
+}
+
+.what-happened p {
+  max-width: 105ch;
+  margin: 0;
+}
+
+.what-happened p + p {
+  margin-top: 3px;
+}
+
+.what-changed {
+  font-weight: 600;
+}
+
 .ws-readings {
   flex: 0 1 310px;
 }
@@ -1072,6 +1049,24 @@ td.num {
 .try-this p {
   min-height: 4.4em;
   margin: 2px 0 4px;
+}
+
+/* Above the settings the rule goes underneath. */
+.no-scene .try-this,
+.bench-controls .try-this {
+  margin: 0 0 14px;
+  padding: 0 0 8px;
+  border-top: 0;
+  border-bottom: 1px solid var(--border);
+}
+
+.bench-controls .try-this .link {
+  width: auto;
+}
+
+/* The result card already has its own side padding. */
+.bench-result .what-happened {
+  padding-inline: 0;
 }
 
 button.link {

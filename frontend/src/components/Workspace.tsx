@@ -4,9 +4,10 @@ import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 
 import type { ModelResponse } from "@/lib/api/client";
 import type { NumericFieldSpec } from "@/lib/fields";
-import { changeSentence, readingText, readings } from "@/lib/workspace/readings";
+import { readingText, readings } from "@/lib/workspace/readings";
 import { runWarnings } from "@/lib/workspace/warnings";
 import { LabProvider, RunBar } from "./playback";
+import { WhatHappened } from "./WhatHappened";
 
 type OutputRegion = "visualisation" | "results" | "assumptions" | "validation";
 
@@ -119,10 +120,6 @@ export function Workspace({
 }) {
   const [detailsOpen, setDetailsOpen] = useDetailsOpen();
   const numbers = useMemo(() => (result ? readings(result) : null), [result]);
-  const sentence = useMemo(
-    () => (result ? changeSentence(previous, result, fields) : null),
-    [previous, result, fields],
-  );
   const filled = (c: ReactNode) => c !== null && c !== undefined && c !== false;
 
   const body = (id: OutputRegion) => {
@@ -158,10 +155,14 @@ export function Workspace({
           </div>
         ))}
       </dl>
-      {sentence && <p data-testid="change-sentence">{sentence}</p>}
       <p className="note">{numbers.how}. Rounded here; full precision is below.</p>
     </section>
   );
+  // While the settings no longer match the run, the sentences would describe something else.
+  const happened = result && !staleNote && (
+    <WhatHappened previous={previous} current={result} fields={fields} />
+  );
+  const question = tryThis.length > 0 && <TryThis questions={tryThis} />;
   const caution = warnings.length > 0 && (
     <ul className="card ws-warnings" aria-label="Before you use these numbers">
       {warnings.map((w) => (
@@ -177,17 +178,21 @@ export function Workspace({
       </p>
       <div className={filled(scene) ? "workspace" : "workspace no-scene"}>
         <Section id="parameters" title="Parameters" className="ws-parameters">
+          {/* Beside a scene the settings are few; a longer form would push the question out of sight. */}
+          {!filled(scene) && question}
           {parameters}
-          {tryThis.length > 0 && <TryThis questions={tryThis} />}
+          {filled(scene) && question}
         </Section>
         {filled(scene) ? (
           <section className="card ws-view" aria-label="Animation">
             {scene}
+            {happened}
           </section>
         ) : (
           <div className="card ws-view">
             {graphs}
             <RunBar />
+            {happened}
           </div>
         )}
         {(filled(scene) || summary || caution || filled(notice)) && (
@@ -228,7 +233,8 @@ export function Workspace({
   );
 }
 
-function TryThis({ questions }: { questions: readonly string[] }) {
+/** One question at a time, beside the settings that answer it. */
+export function TryThis({ questions }: { questions: readonly string[] }) {
   const [at, setAt] = useState(0);
   return (
     <aside className="try-this" aria-label="Try this">

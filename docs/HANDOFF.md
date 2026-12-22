@@ -10,9 +10,10 @@ other branch is warned by the start brief and shown this file from origin/<worki
 
 ## Next action
 PR #73 (16 bug fixes) is merged; PR #74 (`fix/untidy-data-files`) is next. The page layout
-(`feature/simple-simulator-layout`, PR #75) stays a draft until all its UI work is done: "How to
-use this" guides exist for Solow and Monte Carlo, and the other pages follow once those two are
-approved. PR #71 (an earlier design) is closed. GitHub CI is
+(`feature/simple-simulator-layout`, PR #75) stays a draft until all its UI work is done:
+projectile, Solow and Monte Carlo now explain what changed and why under the run button (this
+replaced the "How to use this" section); the other pages follow once those three are approved.
+PR #71 (an earlier design) is closed. GitHub CI is
 the full check (decision 2026-12-10). Known red: none.
 
 ## Open decisions
@@ -33,10 +34,12 @@ the full check (decision 2026-12-10). Known red: none.
 
 ## Last task: one simulator layout on every page (2026-12-22)
 - **Layout:** settings left; moving scene, one graph at a time and key numbers right; full
-  results, checks and assumptions folded below (ARCHITECTURE decision 11)..
+  results, checks and assumptions folded below (ARCHITECTURE decision 11).
 - **14 new pages** for studies that sat below another page: both best angles, resonance, discs in a box, the four
   NK3 studies, cleaning, out-of-sample, and the correlation, regression, forecast and Sharpe
   interval simulations. No model, equation or API change.
+- **What changed and why:** a reason for each projectile setting, the Solow story and the Monte
+  Carlo band, tested against separately computed runs (Vitest 1,167 and Playwright 229 passed).
 - **Scene and graphs:** the cannon keeps its angle, height and range labels; graphs mark start,
   highest point and finish with solid dots.
 - **Warnings stay visible:** a failed check, an early stop or a note about an untidy file is said
