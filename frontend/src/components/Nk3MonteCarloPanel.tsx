@@ -24,7 +24,7 @@ import { IllustrativeNote } from "./IllustrativeNote";
 import { NumberField } from "./NumberField";
 import { PlotlyChart } from "./PlotlyChart";
 import { WhatHappened } from "./WhatHappened";
-import { TryThis, usePreviousRun } from "./Workspace";
+import { usePreviousRun } from "./Workspace";
 
 /** One random shock as typed (text), and a reopened run's inputs. */
 export interface RandomShockValues {
@@ -191,10 +191,14 @@ export function Nk3MonteCarloPanel({
   return (
     <section aria-label="Monte Carlo">
       <Bench
+        tryThis={TRY_THIS.monteCarlo}
+        answer={
+          result &&
+          !stale && <WhatHappened previous={previous} current={result} fields={CHANGE_FIELDS} />
+        }
         empty="Set the random shocks and run. The spread of paths appears here as a fan."
         controls={
           <>
-            <TryThis questions={TRY_THIS.monteCarlo} />
             {shocks.map((s, i) => (
               <fieldset key={i} className="shock-row">
                 <legend>Random shock {i + 1}</legend>
@@ -311,7 +315,7 @@ export function Nk3MonteCarloPanel({
                 These results are for earlier inputs. Run again to update them.
               </p>
             )}
-            <MonteCarloResults result={result} previous={previous} />
+            <MonteCarloResults result={result} />
           </div>
         )}
       </Bench>
@@ -343,13 +347,7 @@ const CHANGE_FIELDS = [
   SEED,
 ];
 
-function MonteCarloResults({
-  result,
-  previous,
-}: {
-  result: MonteCarloResponse;
-  previous: MonteCarloResponse | null;
-}) {
+function MonteCarloResults({ result }: { result: MonteCarloResponse }) {
   const tag = `Monte Carlo estimate (N ${result.n_paths}, seed ${result.seed})`;
   const charts = useMemo(
     () =>
@@ -428,7 +426,6 @@ function MonteCarloResults({
   return (
     <>
       <GraphTabs>{charts}</GraphTabs>
-      <WhatHappened previous={previous} current={result} fields={CHANGE_FIELDS} />
       <IllustrativeNote note={result.illustrative_note} />
       <p className="note" data-testid="mc-tag">
         Shaded bands and the median are a {tag}. Dashed lines are exact (the model&apos;s Gaussian

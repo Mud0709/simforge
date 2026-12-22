@@ -465,6 +465,21 @@ export function changedInputs(
     .map((key) => ({ key, from: was[key], to: is[key] }));
 }
 
+/** The headline's change; a throw's is said in the words of its page's question. */
+function effectOf(r: ModelResponse, before: Reading, now: Reading): string {
+  const [a, b] = [before.value, now.value];
+  if (!isModelResponse(r, "physics.projectile") || typeof a !== "number" || typeof b !== "number")
+    return `${now.label} ${movement(before, now)}.`;
+  // Under a micrometre is the rounding of the calculation, not a longer throw.
+  if (Math.abs(b - a) < 1e-6) return `The throw went just as far: ${readingText(now)}.`;
+  let sig = 3;
+  while (sig < 6 && readingText(before, sig) === readingText(now, sig)) sig++;
+  if (readingText(before, sig) === readingText(now, sig))
+    return `The throw went just as far, to 6 figures: ${readingText(now, sig)}.`;
+  const range = `${readingText(now, sig)} instead of ${readingText(before, sig)}`;
+  return `The throw ${b > a ? "went further" : "didn't go as far"}: ${range}.`;
+}
+
 /**
  * What changed since the last run and what it did to the headline number, for example "You
  * changed the launch angle from 45° to 60°. Range went down from 34.1 m to 28.5 m." Plain
@@ -483,8 +498,7 @@ export function changeSentence(
   if (changed.length === 0) return "Same settings as last time, so the same result.";
 
   const before = readings(previous)?.items[0];
-  const effect =
-    before && before.label === now.label ? `${now.label} ${movement(before, now)}.` : "";
+  const effect = !before || before.label !== now.label ? "" : effectOf(current, before, now);
 
   if (changed.length > 1)
     return (

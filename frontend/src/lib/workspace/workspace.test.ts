@@ -80,7 +80,7 @@ describe("readings and the sentence about the last change", () => {
 
   it("names the one setting that changed and what it did", () => {
     expect(changeSentence(run(45, 34.0834), run(30, 30.2), FIELDS)).toBe(
-      "You changed launch angle from 45° to 30°. Range went down from 34.1 m to 30.2 m.",
+      "You changed launch angle from 45° to 30°. The throw didn't go as far: 30.2 m instead of 34.1 m.",
     );
   });
 
@@ -101,11 +101,13 @@ describe("readings and the sentence about the last change", () => {
 
   it("shows more digits when three hide the change, and says 'stayed' only for equal values", () => {
     expect(changeSentence(run(45, 34.0834), run(46, 34.0934), FIELDS)).toContain(
-      "went up from 34.08 m to 34.09 m",
+      "went further: 34.09 m instead of 34.08 m",
     );
-    expect(changeSentence(run(45, 34), run(46, 34), FIELDS)).toContain("Range stayed at 34 m");
+    expect(changeSentence(run(45, 34), run(46, 34), FIELDS)).toContain(
+      "The throw went just as far: 34 m",
+    );
     expect(changeSentence(run(45, 34), run(46, 34 + 1e-9), FIELDS)).toContain(
-      "is still 34 m to 6 figures",
+      "just as far: 34 m",
     );
   });
 

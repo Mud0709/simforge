@@ -10,12 +10,31 @@ import type {
   ProjectileResponse,
   SolowResponse,
 } from "@/lib/api/client";
-import { isModelResponse } from "@/lib/api/models";
+import { isModelResponse, type ModelId } from "@/lib/api/models";
+import { economy } from "./answers/economy";
+import { foundations } from "./answers/foundations";
+import { physicsMotion } from "./answers/physicsMotion";
+import { physicsSystems } from "./answers/physicsSystems";
+import { quantData } from "./answers/quantData";
+import { quantMarkets } from "./answers/quantMarkets";
+import type { Answers } from "./answers/types";
 import { changedInputs } from "./readings";
 import { type Setting, type Throw, whyProjectile } from "./whyProjectile";
 
+const ANSWERS: Answers = {
+  "economy.solow": solowStory,
+  ...physicsMotion,
+  ...physicsSystems,
+  ...foundations,
+  ...economy,
+  ...quantData,
+  ...quantMarkets,
+};
+
 export function explain(previous: ModelResponse | null, current: ModelResponse): string | null {
-  if (isModelResponse(current, "economy.solow")) return solowStory(current);
+  const answer = ANSWERS[current.model.id as ModelId] as
+    ((r: ModelResponse) => string | null) | undefined;
+  if (answer) return answer(current);
   const changed = changedInputs(previous, current);
   const only = changed?.length === 1 ? changed[0]! : null;
   if (isModelResponse(current, "economy.nk3.monte_carlo")) {
@@ -65,48 +84,49 @@ function solowStory(r: SolowResponse): string | null {
   const last = gap.at(-1);
   if (s0 === undefined || s1 === undefined || last === undefined || !Number.isFinite(last))
     return null;
-  if (s0 === s1) return "Both lines save the same share, so they are the same line.";
+  if (s0 === s1) return "Saving didn't change in this run, so both lines are the same.";
   const year = (t: number) => r.years[t] ?? t;
   const end = year(gap.length - 1);
-  const percent = `${Number((Math.abs(last) * 100).toPrecision(2))}%`;
+  const less = `${Number((Math.abs(last) * 100).toPrecision(2))}% less`;
   const betterInTheEnd = r.scenario_steady_state.consumption > r.baseline_steady_state.consumption;
 
   if (s1 > s0) {
     const ahead = gap.findIndex((g, t) => t > start && g > 0);
     if (last > 0 && ahead > 0)
       return (
-        "People end up better off, but not at first. Saving more means consuming less straight " +
-        `away, and they only pull ahead in year ${year(ahead)}. Then the gain levels off, because ` +
+        "Saving more does make this country richer, but only up to a point. People consume less " +
+        `straight away, pull ahead in year ${year(ahead)}, and then the gain levels off, because ` +
         "each extra machine adds less than the one before."
       );
     if (last < 0 && betterInTheEnd)
       return (
-        `Not yet. In year ${end} people still consume ${percent} less than they would have. The ` +
-        "extra machines do pay off later, so run it for more years to see when."
+        `Saving more hasn't made this country richer yet. In year ${end} people still consume ` +
+        `${less} than they would have. The extra machines pay off later, so run it for more years.`
       );
     if (last < 0)
       return (
-        `No. In year ${end} people consume ${percent} less than they would have, and they never ` +
-        "catch up. The country now has so many machines that keeping them all running takes " +
-        "more than the extra ones add."
+        `Saving more didn't make this country richer. In year ${end} people consume ${less} than ` +
+        "they would have, and they never catch up. There are now so many machines that keeping " +
+        "them all running takes more than the extra ones add."
       );
     return null;
   }
   const behind = gap.findIndex((g, t) => t > start && g < 0);
   if (last < 0 && behind > 0)
     return (
-      "People consume more at first, because less is being saved. But old machines wear out and not " +
-      `all of them get replaced, so from year ${year(behind)} they consume less than they would have.`
+      "Saving less made this country richer only for a while. People consume more at first. But " +
+      `old machines wear out and not all of them get replaced, so from year ${year(behind)} they ` +
+      "consume less than they would have."
     );
   if (last > 0 && !betterInTheEnd)
     return (
-      `So far people consume more, because less is being saved. It does not last: old machines ` +
-      "wear out and not all of them get replaced. Run it for more years to see consumption fall behind."
+      "Saving less has made this country richer so far, but it won't last. Old machines wear out " +
+      "and not all of them get replaced. Run it for more years to see consumption fall behind."
     );
   if (last > 0)
     return (
-      "People are better off, now and later. The country was saving too much: keeping all its " +
-      "machines running took more than the last ones added."
+      "Saving less made this country richer, now and later. It was saving too much: keeping all " +
+      "its machines running took more than the last ones added."
     );
   return null;
 }
@@ -121,8 +141,8 @@ function monteCarloStory(r: MonteCarloResponse): string | null {
   // A gap is in log points, which read as percent only while they are small.
   if (!(x > 0) || x > 10) return null;
   return (
-    `By period ${r.horizon}, 9 in 10 futures have output within about ${two(x)}% of normal. ` +
-    "The other 1 in 10 end up further away. You can't tell in advance which grey line you'll get."
+    `A forecast for period ${r.horizon} could easily be wrong by ${two(x)}% either way. 9 in 10 ` +
+    "futures end up inside that range, and the other 1 in 10 land further out."
   );
 }
 
@@ -137,10 +157,14 @@ function whyMonteCarlo(
   const still = Math.abs(ratio - 1) < 0.005;
   const wider = ratio > 1;
   const size = still
-    ? "The band for output did not move."
-    : ratio >= 1.95
-      ? `The band is ${two(ratio) === "2" ? "twice" : `${two(ratio)} times`} as wide.`
-      : `The band is ${two(Math.abs(ratio - 1) * 100)}% ${wider ? "wider" : "narrower"}.`;
+    ? "A forecast could be wrong by just as much as before."
+    : `A forecast could now be wrong by ${
+        two(ratio) === "2"
+          ? "twice as much"
+          : ratio >= 1.95
+            ? `${two(ratio)} times as much`
+            : `${two(Math.abs(ratio - 1) * 100)}% ${wider ? "more" : "less"}`
+      }.`;
   const field = key.split(".").at(-1);
 
   if (field === "seed") {
@@ -149,14 +173,14 @@ function whyMonteCarlo(
       return s.q95.at(-1)! - s.q05.at(-1)!;
     };
     return Math.abs(width(now) / width(was) - 1) < 0.08
-      ? "The grey lines are all new, but the band hardly moved. Over " +
+      ? "A new seed doesn't make the forecast any better or worse. The grey lines are all new, but the band hardly moved: over " +
           `${now.n_paths.toLocaleString("en")} futures, good and bad luck mostly even out.`
       : `The grey lines are all new, and the shaded band moved too: ${now.n_paths.toLocaleString("en")} ` +
           "futures are too few to average out the luck. The dashed lines stayed where they were.";
   }
   if (field === "n_paths")
     return (
-      "The dashed lines did not move: the future is just as uncertain as before. " +
+      "A forecast could be wrong by just as much as before, so the dashed lines didn't move. " +
       (to > from
         ? "With more futures, the shaded band depends less on luck."
         : "With fewer futures, the shaded band depends more on luck.")
@@ -164,8 +188,8 @@ function whyMonteCarlo(
   if (field === "horizon") {
     const early = was.horizon < now.horizon ? ratio : 1 / ratio;
     return early < 1.02
-      ? "Looking further ahead makes the band no wider here. Old shocks fade as fast as new ones arrive, so the uncertainty levels off."
-      : "The further ahead you look, the wider the band, because more shocks have had time to hit.";
+      ? "Forecasting further ahead is no more likely to be wrong here. Old shocks fade as fast as new ones arrive, so the band stops growing."
+      : "The further ahead you forecast, the more wrong you could be, because more shocks have had time to hit.";
   }
   if (field === "sigma" && !still && wider === to > from)
     return wider

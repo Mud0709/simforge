@@ -278,19 +278,6 @@ main:focus {
   font-size: 0.87rem;
 }
 
-.about {
-  font-size: 0.87rem;
-}
-
-.about[open] {
-  flex-basis: 100%;
-}
-
-.about > summary {
-  cursor: pointer;
-  color: var(--muted);
-}
-
 .about-text {
   max-width: 75ch;
   padding: 6px 0 8px;
@@ -1064,9 +1051,13 @@ td.num {
   width: auto;
 }
 
-/* The result card already has its own side padding. */
+/* On these pages the answer opens the result card, right beside the question's settings. */
 .bench-result .what-happened {
-  padding-inline: 0;
+  min-height: 0;
+  margin-bottom: 14px;
+  padding: 0 0 12px;
+  border-top: 0;
+  border-bottom: 1px solid var(--border);
 }
 
 button.link {

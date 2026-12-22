@@ -1,25 +1,27 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 
-import { PageHeader } from "@/components/PageHeader";
+import { ModelPage } from "@/components/ModelPage";
 import { QuantLab } from "@/components/QuantLab";
 
 export const metadata: Metadata = { title: "Dataset profile" };
 
 export default function DatasetProfilePage() {
   return (
-    <>
-      <PageHeader
-        title="Dataset profile"
-        lead="Load a CSV file, or a sample, and see what is really in it."
-      >
-        <p>
-          Before analysing data, find out what is actually in it. Import a CSV file (or use a
-          bundled sample) to see its column types, missing values, duplicate rows and descriptive
-          statistics, with every interpretation rule stated. This describes the file; it does not
-          test or predict anything.
-        </p>
-      </PageHeader>
+    <ModelPage
+      title="Dataset profile"
+      lead="Load a CSV file, or a sample, and see what is really in it."
+      about={
+        <>
+          <p>
+            Before analysing data, find out what is actually in it. Import a CSV file (or use a
+            bundled sample) to see its column types, missing values, duplicate rows and descriptive
+            statistics, with every interpretation rule stated. This describes the file; it does not
+            test or predict anything.
+          </p>
+        </>
+      }
+    >
       <QuantLab />
       <p className="next-step">
         <Link href="/quant/clean" data-testid="to-clean">
@@ -61,6 +63,6 @@ export default function DatasetProfilePage() {
           See how much of the best of many trading-rule settings is luck
         </Link>
       </p>
-    </>
+    </ModelPage>
   );
 }

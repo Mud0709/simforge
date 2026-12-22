@@ -62,7 +62,7 @@ test("Solow: the answer is what the two consumption paths do", async ({ page }) 
   const first = await gap();
   const ahead = first.findIndex((g, t) => t > 20 && g > 0);
   expect(first[20]).toBeLessThan(0);
-  await expect(why(page)).toContainText(`only pull ahead in year ${ahead}`);
+  await expect(why(page)).toContainText(`pull ahead in year ${ahead}`);
 
   await page
     .getByLabel(/^New savings rate/)
@@ -85,7 +85,7 @@ test("Monte Carlo: the band's width and its cause match the runs", async ({ page
     };
   };
   const first = await go();
-  await expect(why(page)).toContainText(`within about ${first.exact.toPrecision(2)}% of normal`);
+  await expect(why(page)).toContainText(`wrong by ${first.exact.toPrecision(2)}% either way`);
 
   await page
     .getByLabel(/^Standard deviation/)
@@ -94,7 +94,7 @@ test("Monte Carlo: the band's width and its cause match the runs", async ({ page
   const doubled = await go();
   // The model is linear in the shocks, so the width doubles exactly, up to rounding.
   expect(doubled.exact / first.exact).toBeCloseTo(2, 9);
-  await expect(why(page)).toContainText("twice as wide");
+  await expect(why(page)).toContainText("twice as much");
 
   await page.getByLabel(/^Seed/).fill("7");
   const reseeded = await go();

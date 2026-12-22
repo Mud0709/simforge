@@ -35,13 +35,17 @@ function solow(s0: number, s1: number, o: { alpha?: number; start?: number; year
 describe("the Solow story", () => {
   it("answers the page's question for each kind of change", () => {
     const say = (...a: Parameters<typeof solow>) => explain(null, solow(...a));
-    expect(say(0.2, 0.3)).toMatch(/better off, but not at first.*pull ahead in year 42/);
-    expect(say(0.2, 0.5)).toMatch(/^No\. In year 100 people consume 7\.7% less.*never catch up/);
-    expect(say(0.2, 0.3, { years: 30 })).toMatch(/^Not yet\. In year 30/);
-    expect(say(0.2, 0.1)).toMatch(/consume more at first.*from year \d+ they consume less/);
-    expect(say(0.2, 0.1, { years: 22 })).toMatch(/^So far/);
-    expect(say(0.6, 0.4)).toMatch(/better off, now and later/);
-    expect(say(0.2, 0.2)).toContain("the same line");
+    expect(say(0.2, 0.3)).toMatch(
+      /^Saving more does make this country richer.*pull ahead in year 42/,
+    );
+    expect(say(0.2, 0.5)).toMatch(
+      /^Saving more didn't make.*In year 100 people consume 7\.7% less.*never catch up/,
+    );
+    expect(say(0.2, 0.3, { years: 30 })).toMatch(/^Saving more hasn't.*yet\. In year 30/);
+    expect(say(0.2, 0.1)).toMatch(/only for a while.*from year \d+ they consume less/);
+    expect(say(0.2, 0.1, { years: 22 })).toMatch(/so far/);
+    expect(say(0.6, 0.4)).toMatch(/^Saving less made.*now and later/);
+    expect(say(0.2, 0.2)).toContain("both lines are the same");
   });
 
   it("is true of the paths, across savings rates, capital shares and starting points", () => {
@@ -68,8 +72,8 @@ describe("the Solow story", () => {
               expect(Math.min(...g.slice(Number(ahead[1]))), at).toBeGreaterThan(0);
             }
             if (/never/.test(text)) expect(Math.max(...later.slice(0, 400)), at).toBeLessThan(0);
-            if (/^Not yet/.test(text)) expect(Math.max(...later), at).toBeGreaterThan(0);
-            if (/^So far/.test(text)) expect(Math.min(...later), at).toBeLessThan(0);
+            if (/hasn't made/.test(text)) expect(Math.max(...later), at).toBeGreaterThan(0);
+            if (/so far/.test(text)) expect(Math.min(...later), at).toBeLessThan(0);
             if (/now and later/.test(text))
               expect(Math.min(...later.slice(0, 400)), at).toBeGreaterThan(0);
             if (behind) {
@@ -118,7 +122,7 @@ describe("the Monte Carlo story", () => {
   it("says how far 9 in 10 futures reach, only while the gap reads as a percentage", () => {
     // 1.645 / sqrt(1 − 0.64) = 2.742, to two figures.
     expect(explain(null, futures())).toMatch(
-      /^By period 40, 9 in 10 futures.*about 2\.7% of normal/,
+      /^A forecast for period 40 .*wrong by 2\.7% either way/,
     );
     expect(explain(null, futures({ sigma: 10 }))).toBeNull();
   });
@@ -126,16 +130,16 @@ describe("the Monte Carlo story", () => {
   it("names the cause when one setting changed", () => {
     const why = (from: Parameters<typeof futures>[0], to: typeof from) =>
       explain(futures(from), futures({ ...from, ...to }));
-    expect(why({}, { sigma: 2 })).toMatch(/twice as wide.*Bigger shocks/);
-    expect(why({ sigma: 2 }, { sigma: 1 })).toMatch(/50% narrower.*Smaller shocks/);
-    expect(why({}, { rho: 0.9 })).toMatch(/wider.*longer to fade/);
-    expect(why({}, { rho: 0.5 })).toMatch(/narrower.*fades sooner/);
+    expect(why({}, { sigma: 2 })).toMatch(/twice as much.*Bigger shocks/);
+    expect(why({ sigma: 2 }, { sigma: 1 })).toMatch(/50% less.*Smaller shocks/);
+    expect(why({}, { rho: 0.9 })).toMatch(/more.*longer to fade/);
+    expect(why({}, { rho: 0.5 })).toMatch(/less.*fades sooner/);
     expect(why({}, { seed: 2 })).toMatch(/hardly moved.*2,000/);
     expect(why({ n: 20 }, { seed: 2 })).toMatch(/moved too: 20 futures are too few/);
-    expect(why({}, { n: 5000 })).toMatch(/did not move.*depends less on luck/);
-    expect(why({}, { horizon: 60 })).toContain("levels off");
-    expect(why({ horizon: 2 }, { horizon: 4 })).toContain("the wider the band");
-    expect(why({}, { a: 0.5 })).toMatch(/50% narrower.*how weakly/);
+    expect(why({}, { n: 5000 })).toMatch(/didn't move.*depends less on luck/);
+    expect(why({}, { horizon: 60 })).toContain("the band stops growing");
+    expect(why({ horizon: 2 }, { horizon: 4 })).toContain("the more wrong you could be");
+    expect(why({}, { a: 0.5 })).toMatch(/50% less.*how weakly/);
     expect(why({}, { sigma: 2, seed: 2 })).toBeNull();
     expect(why({}, {})).toBeNull();
   });

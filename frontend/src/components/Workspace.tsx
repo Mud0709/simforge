@@ -6,6 +6,7 @@ import type { ModelResponse } from "@/lib/api/client";
 import type { NumericFieldSpec } from "@/lib/fields";
 import { readingText, readings } from "@/lib/workspace/readings";
 import { runWarnings } from "@/lib/workspace/warnings";
+import { useAbout } from "./AboutModel";
 import { LabProvider, RunBar } from "./playback";
 import { WhatHappened } from "./WhatHappened";
 
@@ -118,6 +119,7 @@ export function Workspace({
   /** What a reader must know about the reference run without opening the details. */
   notice?: ReactNode;
 }) {
+  const about = useAbout();
   const [detailsOpen, setDetailsOpen] = useDetailsOpen();
   const numbers = useMemo(() => (result ? readings(result) : null), [result]);
   const filled = (c: ReactNode) => c !== null && c !== undefined && c !== false;
@@ -227,6 +229,11 @@ export function Workspace({
           <Section id="assumptions" title="Assumptions">
             {body("assumptions")}
           </Section>
+          {filled(about) && (
+            <Section id="about" title="How the model works">
+              {about}
+            </Section>
+          )}
         </div>
       </details>
     </LabProvider>

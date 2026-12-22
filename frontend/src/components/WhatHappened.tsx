@@ -6,15 +6,17 @@ import { explain } from "@/lib/workspace/explain";
 import { changeSentence } from "@/lib/workspace/readings";
 
 /** After a run, right under it: what the last change did and, where the numbers show it, why. */
+const NONE: readonly NumericFieldSpec[] = [];
+
 export function WhatHappened({
-  previous,
+  previous = null,
   current,
-  fields,
+  fields = NONE,
 }: {
-  previous: ModelResponse | null;
+  previous?: ModelResponse | null;
   current: ModelResponse;
   /** The form's fields, so a change can be named in words. */
-  fields: readonly Pick<NumericFieldSpec, "name" | "label" | "unit">[];
+  fields?: readonly Pick<NumericFieldSpec, "name" | "label" | "unit">[];
 }) {
   const change = useMemo(
     () => changeSentence(previous, current, fields),
