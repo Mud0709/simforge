@@ -103,17 +103,19 @@ export function DescriptiveLab() {
           Data (2 to 1000 values, separated by commas, spaces or new lines; use a point for
           decimals)
         </legend>
-        <label htmlFor="descriptive-values">Values</label>
-        <textarea
-          id="descriptive-values"
-          rows={4}
-          value={text}
-          aria-invalid={touched && parsed.error !== null}
-          onChange={(e) => {
-            setPresetNote(null);
-            setText(e.target.value);
-          }}
-        />
+        <div className="field">
+          <label htmlFor="descriptive-values">Values</label>
+          <textarea
+            id="descriptive-values"
+            rows={4}
+            value={text}
+            aria-invalid={touched && parsed.error !== null}
+            onChange={(e) => {
+              setPresetNote(null);
+              setText(e.target.value);
+            }}
+          />
+        </div>
         <p className="note">{parsed.values.length} values read.</p>
         {decimalCommaWarning(text) && (
           <p className="note" role="status" data-testid="decimal-comma">

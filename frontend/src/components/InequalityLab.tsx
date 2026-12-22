@@ -130,15 +130,17 @@ export function InequalityLab() {
       {presetNote && <p className="note">{presetNote}</p>}
       <fieldset>
         <legend>Income of each equal-sized group</legend>
-        <label htmlFor="inequality-shares">Group incomes, poorest first</label>
-        <textarea
-          id="inequality-shares"
-          rows={2}
-          value={values.income_shares ?? ""}
-          aria-invalid={sharesError ? true : undefined}
-          aria-describedby="inequality-shares-help"
-          onChange={(e) => edit("income_shares", e.target.value)}
-        />
+        <div className="field">
+          <label htmlFor="inequality-shares">Group incomes, poorest first</label>
+          <textarea
+            id="inequality-shares"
+            rows={2}
+            value={values.income_shares ?? ""}
+            aria-invalid={sharesError ? true : undefined}
+            aria-describedby="inequality-shares-help"
+            onChange={(e) => edit("income_shares", e.target.value)}
+          />
+        </div>
         <p id="inequality-shares-help" className="note">
           2 to {MAX_GROUPS} numbers separated by commas or spaces (use a point for decimals): 5 for
           quintiles, 10 for deciles. Percentages or any other scale; only each group&apos;s share of

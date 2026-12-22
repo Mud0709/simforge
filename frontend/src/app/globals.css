@@ -327,6 +327,10 @@ main:focus {
   align-items: flex-start;
 }
 
+.module .badge {
+  margin-top: 8px;
+}
+
 .module p {
   color: var(--muted);
   flex: 1;

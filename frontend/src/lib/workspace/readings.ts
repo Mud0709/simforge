@@ -26,6 +26,26 @@ export interface Readings {
 
 const FORMULA = "From exact formulas";
 
+const METHOD: Record<string, string> = {
+  euler: "Euler",
+  rk4: "RK4",
+  verlet: "Verlet",
+  symplectic_euler: "symplectic Euler",
+  velocity_verlet: "Verlet",
+};
+
+/** An observed order of accuracy per method, with the one theory gives. */
+const orders = (
+  results: readonly { method: string; theoretical_order: number }[],
+  fit: (i: number) => { order: number } | null,
+): Readings => ({
+  items: results.map((m, i) => ({
+    label: `Order of ${METHOD[m.method] ?? m.method} (theory ${m.theoretical_order})`,
+    value: fit(i)?.order ?? "no fit",
+  })),
+  how: "Measured: the slope of error against step size on the log graph",
+});
+
 export function readings(r: ModelResponse): Readings | null {
   if (isModelResponse(r, "physics.projectile")) {
     const a = r.analytical;
@@ -113,6 +133,42 @@ export function readings(r: ModelResponse): Readings | null {
       how: "Measured in the simulation (Z is a time average)",
     };
   }
+  if (isModelResponse(r, "physics.projectile.integrators"))
+    return orders(r.results, (i) => r.results[i]?.position_fit ?? null);
+  if (isModelResponse(r, "physics.oscillator.integrators"))
+    return orders(r.results, (i) => r.results[i]?.fit ?? null);
+  if (isModelResponse(r, "physics.orbits.integrators")) {
+    const steps = Math.max(...r.runs.map((x) => x.steps_per_orbit));
+    return {
+      items: r.runs
+        .filter((x) => x.steps_per_orbit === steps)
+        .map((x) => ({
+          label: `Energy error, ${METHOD[x.method] ?? x.method}`,
+          value: x.max_abs_energy_error,
+        })),
+      how: `Measured: the largest fraction the energy was wrong by, at ${steps} steps per orbit`,
+    };
+  }
+  if (isModelResponse(r, "quant.dataset_profile"))
+    return {
+      items: [
+        { label: "Rows", value: String(r.n_rows) },
+        { label: "Columns", value: String(r.n_columns) },
+        { label: "Missing cells", value: String(r.missing_cells) },
+        { label: "Repeated rows", value: String(r.duplicates.duplicate_rows) },
+      ],
+      how: "Counted from the file",
+    };
+  if (isModelResponse(r, "quant.foundations.descriptive"))
+    return {
+      items: [
+        { label: "Mean", value: r.mean },
+        { label: "Median", value: r.median },
+        { label: "Standard deviation σ", value: r.ib.standard_deviation },
+        { label: "Interquartile range", value: r.ib.iqr },
+      ],
+      how: "Calculated from your values, with the IB rules for quartiles and σ",
+    };
   if (isModelResponse(r, "economy.solow")) {
     return {
       items: [
@@ -368,7 +424,10 @@ function leaves(value: unknown, path: string, out: Record<string, unknown>) {
 
 const inputs = (r: ModelResponse) => {
   const out: Record<string, unknown> = {};
-  for (const [k, v] of Object.entries(inputFields(r))) leaves(v, k, out);
+  for (const [k, v] of Object.entries(inputFields(r)))
+    // A typed data set is one input: adding a value in the middle moves all the later ones.
+    if (k === "values") out[k] = JSON.stringify(v);
+    else leaves(v, k, out);
   return out;
 };
 
@@ -397,7 +456,8 @@ export function changeSentence(
   fields: readonly Pick<NumericFieldSpec, "name" | "label" | "unit">[],
 ): string | null {
   const now = readings(current)?.items[0];
-  if (!now) return null;
+  // Another file is not a changed setting, so a profile has nothing to say about cause.
+  if (!now || current.model.id === "quant.dataset_profile") return null;
   if (!previous || previous.model.id !== current.model.id)
     return "Now change one setting and run it again to see what it does.";
   const [was, is] = [inputs(previous), inputs(current)];

@@ -118,6 +118,36 @@ describe("readings and the sentence about the last change", () => {
     expect(changeSentence(seeded(45, 1), seeded(30, 2), FIELDS)).toContain("2 things at once");
   });
 
+  it("counts a typed data set as one input, wherever a value was added", () => {
+    const data = (values: number[], mean: number) =>
+      ({
+        model: { id: "quant.foundations.descriptive" },
+        values,
+        scale: 1,
+        shift: 0,
+        mean,
+        median: 2,
+        ib: { standard_deviation: 1, iqr: 1 },
+      }) as unknown as ProjectileResponse;
+    expect(changeSentence(data([1, 2, 3], 2), data([9, 1, 2, 3], 3.75), [])).toBe(
+      "You changed one setting. Mean went up from 2 to 3.75.",
+    );
+  });
+
+  it("gives each method the order it reached, and says when none was fitted", () => {
+    const study = {
+      model: { id: "physics.oscillator.integrators" },
+      results: [
+        { method: "euler", theoretical_order: 1, fit: { order: 1.013 } },
+        { method: "rk4", theoretical_order: 4, fit: null },
+      ],
+    } as unknown as ProjectileResponse;
+    expect(readings(study)!.items.map((i) => [i.label, readingText(i)])).toEqual([
+      ["Order of Euler (theory 1)", "1.01"],
+      ["Order of RK4 (theory 4)", "no fit"],
+    ]);
+  });
+
   it("says so when nothing changed, and when there is nothing to compare with", () => {
     expect(changeSentence(run(45, 34), run(45, 34), FIELDS)).toContain("Same settings");
     expect(changeSentence(null, run(45, 34), FIELDS)).toContain("Now change one setting");

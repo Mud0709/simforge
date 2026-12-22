@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 
+import { ModuleCards } from "@/components/ModuleCards";
+
 export const metadata: Metadata = { title: "IB Foundations: Physics" };
 
 /** The IB Physics modules built so far, by syllabus topic (docs/IB_FOUNDATIONS.md). */
@@ -76,20 +78,7 @@ export default function FoundationsPhysicsPage() {
           the catalogue is planned in the roadmap.
         </p>
       </header>
-      <ul className="modules">
-        {MODULES.map((m) => (
-          <li key={m.name} className="card module">
-            <h2>{m.name}</h2>
-            <p>
-              <span className="badge">IB {m.syllabus}</span>
-            </p>
-            <p>{m.description}</p>
-            <Link className="button" href={m.href}>
-              Open {m.name}
-            </Link>
-          </li>
-        ))}
-      </ul>
+      <ModuleCards modules={MODULES} />
     </>
   );
 }

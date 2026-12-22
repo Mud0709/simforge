@@ -537,10 +537,10 @@ function ForecastSection() {
             )}
             <GraphTabs>
               <Graph name="Forecast">
-                {" "}
-                <label>
-                  Show the intervals of
+                <div className="field">
+                  <label htmlFor="forecast-band">Show the intervals of</label>
                   <select
+                    id="forecast-band"
                     value={banded ?? ""}
                     onChange={(e) =>
                       setBanded(e.target.value === "" ? null : (e.target.value as Method))
@@ -553,7 +553,7 @@ function ForecastSection() {
                       </option>
                     ))}
                   </select>
-                </label>
+                </div>
                 <ForecastChart result={result} banded={banded} />
                 {banded !== null && (
                   <p className="note">
