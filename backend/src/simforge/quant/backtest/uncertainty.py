@@ -111,9 +111,19 @@ def _row_stats(x: FloatArray) -> tuple[FloatArray, FloatArray, FloatArray, BoolA
     mean = x.mean(axis=1)
     sd = x.std(axis=1, ddof=1)
     constant = sd <= 8.0 * EPS * np.max(np.abs(x), axis=1)
-    equity = np.cumprod(1.0 + x, axis=1)
-    peak = np.maximum(np.maximum.accumulate(equity, axis=1), 1.0)  # E_0 = 1 starts the max
-    dd = np.max(1.0 - equity / peak, axis=1)
+    with np.errstate(over="ignore", invalid="ignore"):
+        equity = np.cumprod(1.0 + x, axis=1)
+        peak = np.maximum(np.maximum.accumulate(equity, axis=1), 1.0)  # E_0 = 1 starts the max
+        dd = np.max(1.0 - equity / peak, axis=1)
+    # A resample can draw huge moves more often than the series has them, so its equity can
+    # overflow although the series' own did not. Those rows are compounded as logarithms.
+    big = ~np.all(np.isfinite(equity), axis=1)
+    if np.any(big):
+        with np.errstate(divide="ignore"):  # a return of -1: log 0 = -inf, a drawdown of 1
+            logs = np.cumsum(np.log1p(x[big]), axis=1)
+        dd[big] = np.max(
+            1.0 - np.exp(logs - np.maximum(np.maximum.accumulate(logs, axis=1), 0.0)), axis=1
+        )
     dd = np.maximum(dd, 0.0)
     with np.errstate(divide="ignore", invalid="ignore"):
         sharpe: FloatArray = np.where(constant, 0.0, mean / sd)

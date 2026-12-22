@@ -13,6 +13,7 @@ vi.mock("./PlotlyChart", () => ({
 
 const DATASET: ChosenDataset = {
   label: "pairs.csv",
+  sha256: "f".repeat(64),
   source: { kind: "sample", sample_id: "lab_measurements" },
   options: { delimiter: "comma", missing_markers: ["NA"], column_types: [] },
   columns: ["x_col", "y_col"],

@@ -4,6 +4,7 @@ import type { Data } from "plotly.js";
 import { memo, useMemo } from "react";
 
 import type { MarketResponse } from "@/lib/api/client";
+import { INK } from "@/lib/charts/ink";
 import { formatSig } from "@/lib/format";
 import { AssumptionsList } from "./AssumptionsList";
 import { ChecksTable } from "./ChecksTable";
@@ -74,7 +75,7 @@ function MarketChartsView({ result }: Props) {
           : [after.equilibrium_price],
         name: "Equilibrium",
         mode: "markers",
-        marker: { color: "#111827", size: 9 },
+        marker: { color: INK, size: 9 },
       },
     );
     if (at.situation !== "equilibrium") {
@@ -112,7 +113,7 @@ function MarketChartsView({ result }: Props) {
               y: [ped.max_revenue],
               name: "|PED| = 1",
               mode: "markers" as const,
-              marker: { color: "#111827", size: 9, symbol: "diamond" as const },
+              marker: { color: INK, size: 9, symbol: "diamond" as const },
             },
           ]
         : []),

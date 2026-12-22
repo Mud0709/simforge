@@ -49,6 +49,9 @@ IntArray = npt.NDArray[np.int64]
 PpySource = Literal["given", "dates"]
 PLOT_CAP = 2000
 MIN_PERIODS = 30
+# No real price moves a trillion-fold in one period. Beyond it the variance, kurtosis and compounded
+# equity of the returns overflow one after another, so the prices are refused as they are read.
+MAX_PRICE_RATIO = 1e12
 CUTS = 5  # truncation cut points per run (plan D8)
 MICROS_PER_DAY = 86_400_000_000
 # Work units: n x (largest window + 1) x (1 + CUTS) (plan D9). Every accepted request fits: the
@@ -311,6 +314,16 @@ def load_prices(
             f"{int(series.source_rows[bad[0]])}). Returns are not prices: use a price or index "
             "level column."
         )
+    with np.errstate(over="ignore", under="ignore"):
+        ratio = prices[1:] / prices[:-1]
+    wild = np.flatnonzero(~((ratio >= 1.0 / MAX_PRICE_RATIO) & (ratio <= MAX_PRICE_RATIO)))
+    if len(wild):
+        raise DatasetError(
+            f"The prices of {show(request.column)!r} move by factors too large to represent in "
+            f"the statistics: between data rows {int(series.source_rows[wild[0]])} and "
+            f"{int(series.source_rows[wild[0] + 1])} the price changes more than "
+            f"{MAX_PRICE_RATIO:g}-fold in one period. Check the column for errors."
+        )
     return LoadedPrices(identity, len(table.rows), series, prices)
 
 
@@ -327,10 +340,18 @@ def periods_per_year(given: int | None, dates: IntArray | None) -> tuple[int, Pp
 
 def overflow_error(name: str) -> DatasetError:
     return DatasetError(
-        f"The prices of {name!r} move by factors too large to represent: a ratio of "
-        "consecutive prices or the compounded equity overflows (beyond about 1e308). "
-        "Rescale the column or check it for errors."
+        f"The prices of {name!r} move by factors too large to represent: the compounded equity "
+        "leaves the range of a double (about 1e-308 to 1e308). Check the column for errors."
     )
+
+
+def check_equity(bt: eng.Backtest, name: str) -> None:
+    """Refuse a path whose equity overflows, or underflows: without a ruin every factor is above
+    0, so equity below the normal range is a rounding artefact, not a total loss."""
+    if not np.all(np.isfinite(bt.equity)) or (
+        bt.ruined_at is None and float(np.min(bt.equity)) < np.finfo(np.float64).tiny
+    ):
+        raise overflow_error(name)
 
 
 def run(request: BacktestRequest) -> BacktestComputation:
@@ -360,8 +381,8 @@ def run(request: BacktestRequest) -> BacktestComputation:
     cost = request.cost_bps / 1e4
     bt = eng.run(prices, strategy, request.direction, cost)
     bench = eng.benchmark(prices, f, cost)
-    if not (np.all(np.isfinite(bt.equity)) and np.all(np.isfinite(bench.equity))):
-        raise overflow_error(name)
+    check_equity(bt, name)
+    check_equity(bench, name)
     notes: list[str] = []
     ruined: Ruin | None = None
     if bt.ruined_at is not None:

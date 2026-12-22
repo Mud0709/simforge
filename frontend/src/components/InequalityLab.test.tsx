@@ -212,4 +212,13 @@ describe("InequalityLab", () => {
     await userEvent.type(screen.getByLabelText(/^Tax rate t/), "5");
     expect(screen.getAllByText(STALE_INPUTS_NOTE).length).toBeGreaterThan(0);
   });
+
+  it("keeps its wide tables inside a box that scrolls sideways on a phone", async () => {
+    mockApi();
+    const { container } = render(<InequalityLab />);
+    await run();
+    const tables = [...container.querySelectorAll("table.data-table")];
+    expect(tables.length).toBeGreaterThanOrEqual(2);
+    for (const table of tables) expect(table.closest(".table-scroll")).not.toBeNull();
+  });
 });

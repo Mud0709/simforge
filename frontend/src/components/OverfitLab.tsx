@@ -4,8 +4,9 @@ import type { Data, Layout } from "plotly.js";
 import Link from "next/link";
 import { useMemo, useRef, useState } from "react";
 
-import { ApiError, type OverfitRequest, type OverfitResponse, runOverfit } from "@/lib/api/client";
-import { requestSource, useQuantData } from "@/lib/quant/dataset";
+import { type OverfitRequest, type OverfitResponse, runOverfit } from "@/lib/api/client";
+import { requestError, requestSource, useQuantData } from "@/lib/quant/dataset";
+import { reopenedColumns } from "@/lib/quant/reopen";
 import { AssumptionsList } from "./AssumptionsList";
 import { num } from "./BacktestLab";
 import { ChecksTable } from "./ChecksTable";
@@ -20,10 +21,6 @@ type GridKind = Grid["kind"];
 type Direction = NonNullable<OverfitRequest["direction"]>;
 
 const MODELS = ["quant.backtest.overfit"] as const;
-
-function message(err: unknown): string {
-  return err instanceof ApiError ? err.message : "Could not reach the server. Try again.";
-}
 
 const fixed = (x: number | null | undefined, digits = 3) =>
   x === null || x === undefined ? "—" : x.toFixed(digits);
@@ -599,12 +596,13 @@ export function OverfitLab() {
     setQText(inputs.periods_per_year === null ? "" : String(inputs.periods_per_year));
     setRepsText(String(inputs.null_reps));
     setSeedText(String(inputs.seed));
-    return (
-      "The file and column names are not stored, only positions (price column " +
-      `${inputs.column + 1}` +
-      (inputs.time_column === null ? "" : `, date column ${inputs.time_column + 1}`) +
-      "): choose the same file and type its columns."
-    );
+    const cols = reopenedColumns(run, dataset, recipe, [
+      ["price column", inputs.column],
+      ["date column", inputs.time_column],
+    ]);
+    setColumn(cols.name(inputs.column));
+    setTimeColumn(cols.name(inputs.time_column));
+    return cols.note;
   });
 
   const grid = gridFrom(kind, a, b, entry);
@@ -614,7 +612,7 @@ export function OverfitLab() {
   const seed = parseBounded(seedText, 0, Number.MAX_SAFE_INTEGER);
   const shareValue = Number(share);
   const key = JSON.stringify([
-    dataset?.label,
+    dataset?.sha256,
     dataset?.options,
     recipe,
     column.trim(),
@@ -677,8 +675,9 @@ export function OverfitLab() {
       if (id !== latest.current) return;
       setResult(out);
       setResultKey(requestKey);
+      reopened.forget();
     } catch (err) {
-      if (id === latest.current) setError(message(err));
+      if (id === latest.current) setError(requestError(err));
     } finally {
       if (id === latest.current) setBusy(false);
     }

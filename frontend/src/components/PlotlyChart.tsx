@@ -3,6 +3,8 @@
 import type { Config, Data, Layout } from "plotly.js";
 import { useEffect, useMemo, useRef, useState } from "react";
 
+import { INK } from "@/lib/charts/ink";
+
 interface Props {
   data: Data[];
   layout: Partial<Layout>;
@@ -39,6 +41,18 @@ export function hiddenOnLogAxes(data: Data[], layout: Partial<Layout>): number {
   return hidden;
 }
 
+/** Traces with INK replaced by the theme's own colour, in lines, markers and error bars. */
+export function inkTraces(data: Data[], colour: string): Data[] {
+  return data.map((trace) => {
+    const out = { ...trace } as Record<string, unknown>;
+    for (const key of ["line", "marker", "error_x", "error_y"]) {
+      const part = out[key] as { color?: unknown } | undefined;
+      if (part?.color === INK) out[key] = { ...part, color: colour };
+    }
+    return out as Data;
+  });
+}
+
 /**
  * Thin wrapper around Plotly. Plotly touches `window`, so it is imported lazily on the
  * client inside an effect; `Plotly.react` diffs against the previous figure for cheap updates.
@@ -48,6 +62,15 @@ export function PlotlyChart({ data, layout, title, height }: Props) {
   // "load": the chart library could not be fetched; "draw": it loaded but rejected the figure.
   const [failed, setFailed] = useState<"load" | "draw" | null>(null);
   const hidden = useMemo(() => hiddenOnLogAxes(data, layout), [data, layout]);
+
+  // The colours are read when the chart is drawn, so a theme change draws it again.
+  const [theme, setTheme] = useState(0);
+  useEffect(() => {
+    const dark = window.matchMedia?.("(prefers-color-scheme: dark)");
+    const redraw = () => setTheme((n) => n + 1);
+    dark?.addEventListener("change", redraw);
+    return () => dark?.removeEventListener("change", redraw);
+  }, []);
 
   useEffect(() => {
     let cancelled = false;
@@ -61,7 +84,7 @@ export function PlotlyChart({ data, layout, title, height }: Props) {
         try {
           await Plotly.react(
             el,
-            data,
+            inkTraces(data, fg),
             {
               margin: { l: 64, r: 16, t: 16, b: 52 },
               paper_bgcolor: "transparent",
@@ -89,7 +112,7 @@ export function PlotlyChart({ data, layout, title, height }: Props) {
     return () => {
       cancelled = true;
     };
-  }, [data, layout]);
+  }, [data, layout, theme]);
 
   useEffect(() => {
     const el = ref.current;

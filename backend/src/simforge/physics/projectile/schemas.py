@@ -20,6 +20,9 @@ from simforge.core.schemas import Assumption, ModelInfo, RunMetadata, StrictMode
 MIN_MASS = 1e-6  # kg
 MIN_SPEED = 1e-3  # m/s
 MAX_DRAG_RATE = 1e4  # k = b/m in s^-1: drag acts over at least 0.1 ms
+# Below this, k t is under 1e-190 for any flight, so drag changes no digit of the result, while
+# g/k and vy0 k/g overflow or underflow and the flight time came out as 0.
+MIN_DRAG_RATE = 1e-200  # s^-1, for a drag coefficient above 0
 # A flight must last at least this long without drag (shared with quadratic drag): SciPy
 # locates the landing only to about 1e-15 s, and a launch at a vanishing angle from the
 # ground otherwise crashed the run. With k <= 1e4 s^-1, drag changes so short a flight by
@@ -58,6 +61,12 @@ class ProjectileParameters(StrictModel):
             raise ValueError(
                 f"the drag rate k = b/m = {k:.3g} s^-1 is above the {MAX_DRAG_RATE:g} s^-1 limit "
                 "(drag would act in under 0.1 ms); lower drag_coefficient or raise mass"
+            )
+        if self.drag_coefficient > 0 and k < MIN_DRAG_RATE:
+            raise ValueError(
+                f"the drag rate k = b/m = {k:.3g} s^-1 is above 0 but below {MIN_DRAG_RATE:g} "
+                "s^-1: too weak to change any digit of the result and too small to compute "
+                "with; use drag_coefficient = 0 (vacuum)"
             )
         return self
 

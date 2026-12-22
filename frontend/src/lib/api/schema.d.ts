@@ -9958,7 +9958,7 @@ export interface components {
       p_value: number | null;
       /**
        * Se
-       * @description None for HC2 and HC3 when a row has leverage 1.
+       * @description None for HC2 and HC3 when a row has leverage 1, and for a coefficient whose robust variance is 0 to rounding (every row that decides it is fitted exactly).
        */
       se: number | null;
       /** T */

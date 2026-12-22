@@ -2,13 +2,21 @@
 
 import { type ReactNode, createContext, useContext, useMemo, useState } from "react";
 
-import type { ParseOptions, RecipeStep, SampleId } from "@/lib/api/client";
-import { fileToBase64 } from "./upload";
+import {
+  ApiError,
+  type LoggedRun,
+  type ParseOptions,
+  type RecipeStep,
+  type SampleId,
+} from "@/lib/api/client";
+import { FileReadError, fileToBase64 } from "./upload";
 
 /** The dataset last profiled on /quant/datasets, kept in browser memory only (decision 13). */
 export type ChosenDataset = {
   /** What the page shows, e.g. "sample: messy_survey" or the file's name. */
   label: string;
+  /** SHA-256 of the file's bytes: tells two files of the same name apart. */
+  sha256: string;
   source: { kind: "sample"; sample_id: SampleId } | { kind: "upload"; file: File };
   options: ParseOptions;
   /** Column names of the profiled file, offered as suggestions in the recipe editor. */
@@ -20,9 +28,19 @@ type QuantData = {
   setDataset: (d: ChosenDataset | null) => void;
   recipe: RecipeStep[];
   setRecipe: (r: RecipeStep[]) => void;
+  /** The saved run last reopened, so its settings survive a visit to the dataset page. */
+  reopened: LoggedRun | null;
+  setReopened: (r: LoggedRun | null) => void;
 };
 
-const NOOP: QuantData = { dataset: null, setDataset: () => {}, recipe: [], setRecipe: () => {} };
+const NOOP: QuantData = {
+  dataset: null,
+  setDataset: () => {},
+  recipe: [],
+  setRecipe: () => {},
+  reopened: null,
+  setReopened: () => {},
+};
 const QuantDataContext = createContext<QuantData>(NOOP);
 
 /**
@@ -32,7 +50,11 @@ const QuantDataContext = createContext<QuantData>(NOOP);
 export function QuantDataProvider({ children }: { children: ReactNode }) {
   const [dataset, setDataset] = useState<ChosenDataset | null>(null);
   const [recipe, setRecipe] = useState<RecipeStep[]>([]);
-  const value = useMemo(() => ({ dataset, setDataset, recipe, setRecipe }), [dataset, recipe]);
+  const [reopened, setReopened] = useState<LoggedRun | null>(null);
+  const value = useMemo(
+    () => ({ dataset, setDataset, recipe, setRecipe, reopened, setReopened }),
+    [dataset, recipe, reopened],
+  );
   return <QuantDataContext.Provider value={value}>{children}</QuantDataContext.Provider>;
 }
 
@@ -46,4 +68,9 @@ export async function requestSource(
 ): Promise<{ kind: "sample"; sample_id: SampleId } | { kind: "upload"; content_base64: string }> {
   if (d.source.kind === "sample") return d.source;
   return { kind: "upload", content_base64: await fileToBase64(d.source.file) };
+}
+
+/** What to tell the user when a Quant request fails. */
+export function requestError(err: unknown): string {
+  return err instanceof ApiError || err instanceof FileReadError ? err.message : "Unexpected error";
 }

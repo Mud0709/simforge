@@ -1,4 +1,8 @@
+import { readFileSync, readdirSync } from "node:fs";
+import path from "node:path";
+
 import { render, screen } from "@testing-library/react";
+import type { Data } from "plotly.js";
 import { vi } from "vitest";
 
 // The chart library fails to load (offline, or a chunk from an older deployment).
@@ -6,7 +10,8 @@ vi.mock("plotly.js-dist-min", () => {
   throw new Error("chunk load failed");
 });
 
-import { hiddenOnLogAxes, PlotlyChart } from "./PlotlyChart";
+import { INK } from "@/lib/charts/ink";
+import { hiddenOnLogAxes, inkTraces, PlotlyChart } from "./PlotlyChart";
 
 describe("PlotlyChart", () => {
   it("says so when the chart library cannot be loaded, instead of an empty box", async () => {
@@ -39,5 +44,55 @@ describe("hiddenOnLogAxes", () => {
     );
     expect(screen.getByTestId("log-hidden")).toHaveTextContent("1 value of 0 or below");
     await screen.findByRole("alert"); // the mocked library still fails to load
+  });
+});
+
+describe("inkTraces", () => {
+  it("draws ink in the theme's text colour and leaves every other colour", () => {
+    const data = [
+      { x: [1], y: [1], line: { color: INK, width: 2 } },
+      { x: [1], y: [1], marker: { color: INK }, error_y: { type: "data", array: [1], color: INK } },
+      { x: [1], y: [1], line: { color: "#2563eb" } },
+    ] as Data[];
+    expect(inkTraces(data, "#e6e8ec")).toEqual([
+      { x: [1], y: [1], line: { color: "#e6e8ec", width: 2 } },
+      {
+        x: [1],
+        y: [1],
+        marker: { color: "#e6e8ec" },
+        error_y: { type: "data", array: [1], color: "#e6e8ec" },
+      },
+      { x: [1], y: [1], line: { color: "#2563eb" } },
+    ]);
+  });
+});
+
+/** WCAG relative luminance of "#rrggbb". */
+function luminance(hex: string): number {
+  const [r = 0, g = 0, b = 0] = [1, 3, 5].map((i) => {
+    const c = parseInt(hex.slice(i, i + 2), 16) / 255;
+    return c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
+  });
+  return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+}
+
+describe("colours written in the components", () => {
+  it("stay visible on the dark theme's panel (black data uses INK)", () => {
+    const panel = luminance("#171a21"); // --surface in the dark theme (globals.css)
+    // The overfitting heat map writes its best-setting star on a white box of its own.
+    const allowed = new Set(["OverfitLab.tsx #111111", "PlotlyChart.tsx #1a1d24"]);
+    const dir = path.resolve(__dirname);
+    const faint = (readdirSync(dir, { recursive: true }) as string[])
+      .filter((f) => f.endsWith(".tsx") && !f.endsWith(".test.tsx"))
+      .flatMap((f) =>
+        [...readFileSync(path.join(dir, f), "utf8").matchAll(/"(#[0-9a-f]{6})"/gi)]
+          .map((m) => m[1] as string)
+          // Contrast (L1 + 0.05)/(L2 + 0.05). 2 separates near-black (about 1) from the palette's
+          // darkest blue (2.6); it is a guard against invisible data, not WCAG's 3:1 for graphics.
+          .filter((c) => (luminance(c) + 0.05) / (panel + 0.05) < 2)
+          .map((c) => `${f} ${c}`),
+      )
+      .filter((x) => !allowed.has(x));
+    expect(faint).toEqual([]);
   });
 });

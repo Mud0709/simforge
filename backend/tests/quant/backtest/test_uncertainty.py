@@ -21,6 +21,7 @@ from simforge.quant.backtest.uncertainty import (
     Z95,
     BootstrapResult,
     Moments,
+    _row_stats,
     bootstrap,
     bootstrap_indices,
     default_block,
@@ -403,3 +404,12 @@ def test_percentile_interval_by_hand() -> None:
     from simforge.quant.backtest.uncertainty import _interval
 
     assert _interval(np.arange(41.0)) == (1.0, 39.0)
+
+
+def test_drawdown_of_a_path_that_overflows_is_exact() -> None:
+    # Up 1e11 forty times (1e440, beyond a double), then a fall by half, then a total loss.
+    rise = [1e11 - 1.0] * 40
+    x = np.array([[*rise, -0.5, 0.1], [*rise, -0.5, -1.0], [0.0] * 40 + [-0.5, 0.1]])
+    _, _, drawdown, _ = _row_stats(x)
+    # The logarithms reach about 1013, so the sum of 42 terms is good to about 42 x 1013 eps.
+    assert drawdown == pytest.approx([0.5, 1.0, 0.5], rel=1e-11)

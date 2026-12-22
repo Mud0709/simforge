@@ -88,37 +88,39 @@ export function InequalitySummary({ result }: Props) {
     <>
       <IllustrativeNote note={r.illustrative_note} />
       <h3>Gini coefficient</h3>
-      <table className="data-table">
-        <thead>
-          <tr>
-            <th scope="col"></th>
-            <th scope="col">Before taxes and transfers</th>
-            <th scope="col">After</th>
-          </tr>
-        </thead>
-        <tbody>
-          <tr>
-            <th scope="row">Gini coefficient G (grouped, exact formula)</th>
-            <td data-testid="gini-before">{formatSig(r.gini_before, 3)}</td>
-            <td data-testid="gini-after">{formatSig(r.gini_after, 3)}</td>
-          </tr>
-          <tr>
-            <th scope="row">Gini index (G × 100)</th>
-            <td>{formatSig(r.gini_before * 100, 3)}</td>
-            <td>{formatSig(r.gini_after * 100, 3)}</td>
-          </tr>
-          <tr>
-            <th scope="row">Poorest group&apos;s share of income</th>
-            <td>{pct(r.groups[0]?.share_before)}</td>
-            <td>{pct(r.groups[0]?.share_after)}</td>
-          </tr>
-          <tr>
-            <th scope="row">Richest group&apos;s share of income</th>
-            <td>{pct(r.groups.at(-1)?.share_before)}</td>
-            <td>{pct(r.groups.at(-1)?.share_after)}</td>
-          </tr>
-        </tbody>
-      </table>
+      <div className="table-scroll">
+        <table className="data-table">
+          <thead>
+            <tr>
+              <th scope="col"></th>
+              <th scope="col">Before taxes and transfers</th>
+              <th scope="col">After</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <th scope="row">Gini coefficient G (grouped, exact formula)</th>
+              <td data-testid="gini-before">{formatSig(r.gini_before, 3)}</td>
+              <td data-testid="gini-after">{formatSig(r.gini_after, 3)}</td>
+            </tr>
+            <tr>
+              <th scope="row">Gini index (G × 100)</th>
+              <td>{formatSig(r.gini_before * 100, 3)}</td>
+              <td>{formatSig(r.gini_after * 100, 3)}</td>
+            </tr>
+            <tr>
+              <th scope="row">Poorest group&apos;s share of income</th>
+              <td>{pct(r.groups[0]?.share_before)}</td>
+              <td>{pct(r.groups[0]?.share_after)}</td>
+            </tr>
+            <tr>
+              <th scope="row">Richest group&apos;s share of income</th>
+              <td>{pct(r.groups.at(-1)?.share_before)}</td>
+              <td>{pct(r.groups.at(-1)?.share_after)}</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
       <p data-testid="policy-note">{r.policy_note}</p>
       <p className="note">
         With {r.groups.length} equal groups the Gini can be at most {formatSig(r.max_gini, 3)} (all
@@ -132,30 +134,32 @@ export function InequalitySummary({ result }: Props) {
         Tax revenue {formatSig(r.tax_revenue, 4)}; each group receives a transfer of{" "}
         {formatSig(r.transfer_per_group, 4)}.
       </p>
-      <table className="data-table">
-        <thead>
-          <tr>
-            <th scope="col">Group</th>
-            <th scope="col">Share before</th>
-            <th scope="col">Share after</th>
-            <th scope="col">Average tax rate (HL)</th>
-            <th scope="col">Net rate after the transfer</th>
-            <th scope="col">Marginal tax rate (HL)</th>
-          </tr>
-        </thead>
-        <tbody>
-          {r.groups.map((g) => (
-            <tr key={g.rank}>
-              <th scope="row">{g.rank}</th>
-              <td>{pct(g.share_before)}</td>
-              <td>{pct(g.share_after)}</td>
-              <td>{pct(g.average_tax_rate)}</td>
-              <td data-testid={`net-rate-${g.rank}`}>{pct(g.net_rate)}</td>
-              <td>{pct(g.marginal_tax_rate)}</td>
+      <div className="table-scroll">
+        <table className="data-table">
+          <thead>
+            <tr>
+              <th scope="col">Group</th>
+              <th scope="col">Share before</th>
+              <th scope="col">Share after</th>
+              <th scope="col">Average tax rate (HL)</th>
+              <th scope="col">Net rate after the transfer</th>
+              <th scope="col">Marginal tax rate (HL)</th>
             </tr>
-          ))}
-        </tbody>
-      </table>
+          </thead>
+          <tbody>
+            {r.groups.map((g) => (
+              <tr key={g.rank}>
+                <th scope="row">{g.rank}</th>
+                <td>{pct(g.share_before)}</td>
+                <td>{pct(g.share_after)}</td>
+                <td>{pct(g.average_tax_rate)}</td>
+                <td data-testid={`net-rate-${g.rank}`}>{pct(g.net_rate)}</td>
+                <td>{pct(g.marginal_tax_rate)}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
       {r.rate_note && <p className="note">{r.rate_note}</p>}
       <p className="note">
         Every group pays the same average rate, {pct(t)}, so the tax is proportional. The net rate

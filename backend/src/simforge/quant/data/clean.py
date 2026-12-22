@@ -344,9 +344,12 @@ def _apply(t: _Table, step: int, op: Operation) -> tuple[int, str]:
             )
         key_ok = t.valid(t.date_order)
         missing = t.missing(op.column)
+        valid = t.valid(op.column)
         cells = t.cells(op.column)
         changed: list[int] = []
         last: str | None = None
+        after_invalid = False
+        left = 0  # gaps straight after an invalid cell: there is no usable value to repeat
         for i in range(t.n):
             if not key_ok[i]:
                 continue
@@ -354,8 +357,11 @@ def _apply(t: _Table, step: int, op: Operation) -> tuple[int, str]:
                 if last is not None:
                     cells[i] = last
                     changed.append(i)
+                elif after_invalid:
+                    left += 1
             else:
-                last = cells[i]
+                after_invalid = not valid[i]
+                last = None if after_invalid else cells[i]
         if changed:
             t.set_cells(op.column, cells)
         return len(changed), (
@@ -363,6 +369,12 @@ def _apply(t: _Table, step: int, op: Operation) -> tuple[int, str]:
             f"{show(t.date_order)!r} order. This assumes one ordered series (rows from several "
             "series would be filled across each other), and carried values add zero changes: "
             "they lower measured volatility and raise autocorrelation."
+            + (
+                f" {left} missing cell(s) after an invalid cell stay missing: an invalid cell "
+                "is never copied."
+                if left
+                else ""
+            )
         )
     if isinstance(op, FilterRange):
         return _filter_range(t, step, op)

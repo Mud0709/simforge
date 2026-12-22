@@ -13,6 +13,7 @@ vi.mock("./PlotlyChart", () => ({
 
 const DATASET: ChosenDataset = {
   label: "sample: messy survey",
+  sha256: "f".repeat(64),
   source: { kind: "sample", sample_id: "messy_survey" },
   options: { delimiter: "comma", missing_markers: ["NA"], column_types: [] },
   columns: ["respondent_id", "age"],
@@ -90,5 +91,30 @@ describe("CleanPanel", () => {
     // Changing the recipe marks the result as out of date.
     await user.click(screen.getByRole("button", { name: "Remove step 1" }));
     expect(screen.getByRole("status")).toHaveTextContent("apply it again");
+  });
+
+  it("marks the result stale when another file of the same name is chosen", async () => {
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async () => new Response(JSON.stringify(CLEANED), { status: 200 })),
+    );
+    function Other() {
+      const { setDataset } = useQuantData();
+      return (
+        <button onClick={() => setDataset({ ...DATASET, sha256: "0".repeat(64) })}>other</button>
+      );
+    }
+    const user = userEvent.setup();
+    render(
+      <QuantDataProvider>
+        <Chosen />
+        <Other />
+        <CleanPanel />
+      </QuantDataProvider>,
+    );
+    await user.click(await screen.findByRole("button", { name: "Apply recipe" }));
+    expect(await screen.findByTestId("clean-result")).not.toHaveClass("stale");
+    await user.click(screen.getByRole("button", { name: "other" }));
+    expect(screen.getByTestId("clean-result")).toHaveClass("stale");
   });
 });

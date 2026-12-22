@@ -55,6 +55,7 @@ class OlsFit:
     hc_t: dict[str, list[float | None]]
     s: float | None  # residual standard deviation, unscaled
     perfect: bool
+    hc_rounding: frozenset[str]  # HC types with a coefficient whose variance is only rounding
     r2: float | None
     r2_kind: str  # "centred" or "uncentred"
     adj_r2: float | None
@@ -96,6 +97,17 @@ def exact_residual(x: FloatArray, y: FloatArray, b: FloatArray) -> FloatArray:
     err = ((ah * bh - prod) + ah * bl + al * bh) + al * bl
     terms = np.column_stack([y, prod, err])
     return np.array([math.fsum(row) for row in terms.tolist()], dtype=np.float64)
+
+
+def _refined_rows(x: FloatArray, m: FloatArray) -> FloatArray:
+    """The rows of M = (XᵀX)⁻¹Xᵀ, refined: M X = I holds for the true M, so M + (I - M X) M
+    removes the error that grows with the condition number (I - M X computed exactly)."""
+    for _ in range(2):
+        gap = np.array(
+            [exact_residual(x.T, e, row) for e, row in zip(np.eye(len(m)), m, strict=True)]
+        )
+        m = m + gap @ m
+    return m
 
 
 def _unscale(value: float, factor: float) -> float | None:
@@ -153,6 +165,8 @@ def fit(predictors: FloatArray, y: FloatArray, intercept: bool) -> OlsFit:
         rss = 0.0
     s2 = rss / df
 
+    sv = linalg.svdvals(r)
+    kappa = float(sv[0] / sv[-1])
     rinv = linalg.solve_triangular(r, np.eye(p))
     m = np.empty((p, n))
     m[perm] = rinv @ q.T  # rows: (XᵀX)⁻¹Xᵀ in the original column order
@@ -175,9 +189,19 @@ def fit(predictors: FloatArray, y: FloatArray, intercept: bool) -> OlsFit:
         "HC2": None if ones.any() else e2 / one_minus_h,
         "HC3": None if ones.any() else e2 / (one_minus_h * one_minus_h),
     }
+    known: list[bool] = []
     hc_se: dict[str, list[float | None]] = {}
     hc_t: dict[str, list[float | None]] = {}
     hc0_scaled: FloatArray | None = None
+    # A coefficient whose rows are all fitted exactly (a group with equal y values) has a robust
+    # variance of 0, but its residuals come out as rounding noise. noise_j is the SE that rounding
+    # alone can produce: residuals wrong by u_i = 8 eps (|y_i| + |x_i|.|b|), and entries of the
+    # projection row m_j wrong by 8 eps ||m_j||. At or below it the SE says nothing: None.
+    # The computed m_j is worse than that by up to the condition number, so an SE inside the
+    # wider band is judged again with rows refined to 8 eps ||m_j|| (``_refined_rows``).
+    u2 = (ROUNDING * (np.abs(ys) + np.abs(xs) @ np.abs(b))) ** 2
+    refined: FloatArray | None = None
+    hc_rounding: set[str] = set()
     for name in HC_TYPES:
         if name == "HC1":
             assert hc0_scaled is not None
@@ -191,8 +215,29 @@ def fit(predictors: FloatArray, y: FloatArray, intercept: bool) -> OlsFit:
             hc_se[name] = [None] * p
             hc_t[name] = [None] * p
             continue
-        hc_se[name] = [_unscale(float(se_hc[j]), float(factor[j])) for j in range(p)]
-        hc_t[name] = [None] * p if perfect else [float(b[j] / se_hc[j]) for j in range(p)]
+        if perfect:
+            hc_se[name] = [0.0] * p
+            hc_t[name] = [None] * p
+            continue
+        if name != "HC1":  # HC1 is a multiple of HC0
+            w = weights[name]
+            assert w is not None
+            slack = u2 / one_minus_h ** {"HC0": 0, "HC2": 1, "HC3": 2}[name]
+            spread = ROUNDING**2 * var_unit * math.fsum(w.tolist())
+            wide = np.sqrt((m * m) @ slack + kappa**2 * spread)
+            known = [bool(v) for v in se_hc > wide]
+            if not all(known):
+                if refined is None:
+                    refined = _refined_rows(xs, m)
+                sharp = np.sqrt((refined * refined) @ w)
+                floor = np.sqrt((refined * refined) @ slack + spread)
+                known = [k or bool(sharp[j] > floor[j]) for j, k in enumerate(known)]
+        if not all(known):
+            hc_rounding.add(name)
+        hc_se[name] = [
+            _unscale(float(se_hc[j]), float(factor[j])) if known[j] else None for j in range(p)
+        ]
+        hc_t[name] = [float(b[j] / se_hc[j]) if known[j] else None for j in range(p)]
 
     constant_predictor = not intercept and any(bool(np.all(x[:, j] == x[0, j])) for j in range(p))
     if intercept:
@@ -215,8 +260,6 @@ def fit(predictors: FloatArray, y: FloatArray, intercept: bool) -> OlsFit:
         f = ((tss - rss) / (p - 1)) / s2
         f_p = float(stats.f.sf(f, p - 1, df))
 
-    sv = linalg.svdvals(r)
-    kappa = float(sv[0] / sv[-1])
     ynorm = float(linalg.norm(ys))
     normal_eq = 0.0
     if ynorm > 0.0:
@@ -238,6 +281,7 @@ def fit(predictors: FloatArray, y: FloatArray, intercept: bool) -> OlsFit:
         hc_t=hc_t,
         s=_unscale(s_scaled, 1.0 / cy),
         perfect=perfect,
+        hc_rounding=frozenset(hc_rounding),
         r2=r2,
         r2_kind=kind,
         adj_r2=adj,

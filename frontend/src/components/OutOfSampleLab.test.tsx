@@ -13,6 +13,7 @@ vi.mock("./PlotlyChart", () => ({
 
 const DATASET: ChosenDataset = {
   label: "prices.csv",
+  sha256: "f".repeat(64),
   source: { kind: "sample", sample_id: "momentum_prices" },
   options: { delimiter: "comma", missing_markers: ["NA"], column_types: [] },
   columns: ["date", "price"],
