@@ -9,9 +9,10 @@ other branch is warned by the start brief and shown this file from origin/<worki
 # SimForge handoff
 
 ## Next action
-PR #73 (16 bug fixes) is merged. Next: merge PR #74 (`fix/untidy-data-files`), then the PR for the
-new page layout (`feature/simple-simulator-layout`), which already contains #74. PR #71 is an
-earlier design of the same pages, superseded by this layout: do not merge it. GitHub CI is
+PR #73 (16 bug fixes) is merged; PR #74 (`fix/untidy-data-files`) is next. The page layout
+(`feature/simple-simulator-layout`, PR #75) stays a draft until all its UI work is done: "How to
+use this" guides exist for Solow and Monte Carlo, and the other pages follow once those two are
+approved. PR #71 (an earlier design) is closed. GitHub CI is
 the full check (decision 2026-12-10). Known red: none.
 
 ## Open decisions
