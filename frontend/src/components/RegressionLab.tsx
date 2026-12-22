@@ -17,6 +17,7 @@ import { parseNames } from "@/lib/quant/names";
 import { AssumptionsList } from "./AssumptionsList";
 import { Bench, BenchDetails } from "./Bench";
 import { ChecksTable } from "./ChecksTable";
+import { CoverageChart } from "./CoverageChart";
 import { CsvDownloads } from "./CsvDownloads";
 import { Graph, GraphTabs } from "./GraphTabs";
 import { PlotlyChart } from "./PlotlyChart";
@@ -672,6 +673,15 @@ export function RegressionCoverageLab() {
                 The settings have changed since this simulation: run it again.
               </p>
             )}
+            <CoverageChart
+              rows={result.counts.map((c) => ({
+                name: c.method,
+                coverage: c.coverage,
+                low: result.nominal_band_low,
+                high: result.nominal_band_high,
+              }))}
+              promised={result.confidence}
+            />
             <div className="table-scroll">
               <table className="data-table" data-testid="ols-coverage-table">
                 <thead>

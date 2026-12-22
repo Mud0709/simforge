@@ -224,6 +224,7 @@ export function Nk3MonteCarloPanel({
                 {shocks.length > 1 && (
                   <button
                     type="button"
+                    className="secondary"
                     onClick={() => setShocks((prev) => prev.filter((_, j) => j !== i))}
                   >
                     Remove shock {i + 1}
@@ -234,6 +235,7 @@ export function Nk3MonteCarloPanel({
             {shocks.length < MAX_SHOCKS && (
               <button
                 type="button"
+                className="secondary"
                 onClick={() =>
                   setShocks((prev) => [
                     ...prev,
@@ -275,6 +277,7 @@ export function Nk3MonteCarloPanel({
             />
             <button
               type="button"
+              className="secondary"
               onClick={() => setSeed(String(Math.floor(Math.random() * (MAX_SEED + 1))))}
             >
               New seed

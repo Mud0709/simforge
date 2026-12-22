@@ -4,6 +4,7 @@ import type { ReactNode } from "react";
 
 import type { Nk3Parameters } from "@/lib/api/client";
 import { NK3_FIELDS } from "@/lib/economy/nk3Fields";
+import { MoreSettings } from "./Workspace";
 import { useFields } from "./useFields";
 
 const FIELDS = NK3_FIELDS.filter((f) => f.name !== "horizon");
@@ -30,10 +31,9 @@ export function useNk3Parameters(): {
       beta: num("beta"),
     },
     settings: (
-      <fieldset>
-        <legend>Economy and policy rule</legend>
+      <MoreSettings title="Economy and policy rule" invalid={!valid}>
         {inputs}
-      </fieldset>
+      </MoreSettings>
     ),
     load,
   };

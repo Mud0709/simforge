@@ -19,6 +19,7 @@ import { parseNames } from "@/lib/quant/names";
 import { AssumptionsList } from "./AssumptionsList";
 import { Bench, BenchDetails } from "./Bench";
 import { ChecksTable } from "./ChecksTable";
+import { CoverageChart } from "./CoverageChart";
 import { CsvDownloads } from "./CsvDownloads";
 import { PlotlyChart } from "./PlotlyChart";
 import { ReopenedNote } from "./ReopenedNote";
@@ -534,6 +535,15 @@ export function CorrelationCoverageLab() {
                 The settings have changed since this simulation: run it again.
               </p>
             )}
+            <CoverageChart
+              rows={rows.map(({ label, c }) => ({
+                name: label,
+                coverage: c.coverage,
+                low: c.nominal_band_low,
+                high: c.nominal_band_high,
+              }))}
+              promised={result.confidence}
+            />
             <div className="table-scroll">
               <table className="data-table" data-testid="coverage-table">
                 <thead>

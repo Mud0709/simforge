@@ -15,6 +15,7 @@ import { AssumptionsList } from "./AssumptionsList";
 import { Bench, BenchDetails } from "./Bench";
 import { breakEven, Charts, num, pct } from "./BacktestLab";
 import { ChecksTable } from "./ChecksTable";
+import { CoverageChart } from "./CoverageChart";
 import { CsvDownloads } from "./CsvDownloads";
 import { parseBounded } from "./SeriesLab";
 import { useReopenedRun } from "./useReopenedRun";
@@ -833,6 +834,15 @@ export function SharpeCoverageLab() {
                 The settings have changed since this simulation: run it again.
               </p>
             )}
+            <CoverageChart
+              rows={result.rows.map((r) => ({
+                name: ROW_NAMES[r.row] ?? r.row,
+                coverage: r.coverage,
+                low: r.band_low,
+                high: r.band_high,
+              }))}
+              promised={0.95}
+            />
             <div className="table-scroll">
               <table data-testid="sharpe-coverage-table">
                 <caption>Observed coverage of 95% intervals for the Sharpe ratio</caption>

@@ -226,14 +226,14 @@ function SchoolsResults({ result }: { result: SchoolsResponse }) {
   return (
     <>
       <GraphTabs>{charts}</GraphTabs>
-      <p className="note" data-testid="schools-framing-result">
-        {result.framing_note}
-      </p>
       <IllustrativeNote note={result.illustrative_note} />
       <SetsTable schools={result.schools} />
       <MetricsTable result={result} />
       <CsvDownloads response={result} />
       <BenchDetails>
+        <p className="note" data-testid="schools-framing-result">
+          {result.framing_note}
+        </p>
         <h3>Shared assumptions</h3>
         <ul>
           {result.assumptions

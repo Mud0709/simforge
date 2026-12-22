@@ -1283,6 +1283,28 @@ button.secondary[aria-pressed="true"] {
   margin-top: 4px;
 }
 
+.bench-controls .field > label,
+.bench-controls .field-row label {
+  display: block;
+  margin-bottom: 0;
+}
+
+.bench-controls label :is(input, select, textarea),
+.bench-controls .field input,
+.bench-result .stats dd {
+  font-family: inherit;
+}
+
+.bench-controls :is(.note, button) + :is(.field, fieldset, label, details, .more-settings) {
+  margin-top: 14px;
+}
+
+.bench-result .graph + *,
+.bench-result .chart + *,
+.bench-result .note + .table-scroll {
+  margin-top: 14px;
+}
+
 .bench-result .fit-summary {
   display: grid;
   grid-template-columns: max-content minmax(0, 1fr);

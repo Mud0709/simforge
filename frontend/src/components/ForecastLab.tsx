@@ -17,6 +17,7 @@ import { reopenedColumns } from "@/lib/quant/reopen";
 import { AssumptionsList } from "./AssumptionsList";
 import { Bench, BenchDetails } from "./Bench";
 import { ChecksTable } from "./ChecksTable";
+import { CoverageChart } from "./CoverageChart";
 import { CsvDownloads } from "./CsvDownloads";
 import { Graph, GraphTabs } from "./GraphTabs";
 import { PlotlyChart } from "./PlotlyChart";
@@ -730,6 +731,15 @@ export function ForecastCoverageLab() {
                 The settings have changed since this simulation: run it again.
               </p>
             )}
+            <CoverageChart
+              rows={result.rows.map((r) => ({
+                name: ROWS[r.row] ?? r.row,
+                coverage: r.coverage,
+                low: r.band_low,
+                high: r.band_high,
+              }))}
+              promised={result.level}
+            />
             <div className="table-scroll">
               <table className="data-table" data-testid="forecast-coverage-table">
                 <thead>
