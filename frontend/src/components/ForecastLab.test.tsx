@@ -5,7 +5,7 @@ import { vi } from "vitest";
 
 import type { ForecastCoverageResponse, ForecastResponse } from "@/lib/api/client";
 import { type ChosenDataset, QuantDataProvider, useQuantData } from "@/lib/quant/dataset";
-import { ForecastLab } from "./ForecastLab";
+import { ForecastCoverageLab, ForecastLab } from "./ForecastLab";
 
 const traces: { title: string; names: string[] }[] = [];
 vi.mock("./PlotlyChart", () => ({
@@ -340,7 +340,7 @@ describe("ForecastLab", () => {
     vi.stubGlobal("fetch", fetchMock);
     render(
       <QuantDataProvider>
-        <ForecastLab />
+        <ForecastCoverageLab />
       </QuantDataProvider>,
     );
     await user.click(screen.getByRole("button", { name: "Run coverage simulation" }));

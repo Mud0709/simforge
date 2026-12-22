@@ -37,8 +37,7 @@ const ALL_FIELDS: readonly NumericFieldSpec[] = [...PARAMETER_FIELDS, ...SOLVER_
 const INITIAL_VALUES: FormValues = Object.fromEntries(
   ALL_FIELDS.map((f) => [f.name, String(f.default)]),
 );
-// The page shows the simulation and, under its results, the launch-angle sweep.
-const PAGE_MODELS = ["physics.projectile", "physics.projectile.angle_sweep"] as const;
+const PAGE_MODELS = ["physics.projectile"] as const;
 
 /** A finished run as the dotted path the next launch is compared with. */
 const flightOf = (r: ProjectileResponse) => ({
@@ -61,32 +60,23 @@ export function ProjectileLab() {
   const currentKey = JSON.stringify([values, method]);
   const referenceRun = useReferenceRun();
 
-  // A sweep's stored parameters have no launch angle (it does not use one): keep the current.
-  const reopened = useReopenedRun(
-    ["physics.projectile", "physics.projectile.angle_sweep"],
-    (run) => {
-      const inputs = run.inputs as {
-        parameters: Record<string, number>;
-        solver?: { method: SolverSettings["method"]; rtol: number; atol: number };
-      };
-      const stored: Record<string, number | undefined> = {
-        ...inputs.parameters,
-        rtol: inputs.solver?.rtol,
-        atol: inputs.solver?.atol,
-      };
-      setValues((prev) =>
-        Object.fromEntries(
-          Object.entries(prev).map(([k, v]) => [
-            k,
-            stored[k] === undefined ? v : String(stored[k]),
-          ]),
-        ),
-      );
-      if (inputs.solver) setMethod(inputs.solver.method);
-      if (run.model_id === "physics.projectile.angle_sweep")
-        return "Run the simulation, then sweep the launch angle.";
-    },
-  );
+  const reopened = useReopenedRun(PAGE_MODELS, (run) => {
+    const inputs = run.inputs as {
+      parameters: Record<string, number>;
+      solver: { method: SolverSettings["method"]; rtol: number; atol: number };
+    };
+    const stored: Record<string, number | undefined> = {
+      ...inputs.parameters,
+      rtol: inputs.solver.rtol,
+      atol: inputs.solver.atol,
+    };
+    setValues((prev) =>
+      Object.fromEntries(
+        Object.entries(prev).map(([k, v]) => [k, stored[k] === undefined ? v : String(stored[k])]),
+      ),
+    );
+    setMethod(inputs.solver.method);
+  });
 
   const errors = Object.fromEntries(
     ALL_FIELDS.map((f) => [f.name, validateField(f, values[f.name] ?? "")]),
@@ -233,7 +223,7 @@ export function ProjectileLab() {
           <ProjectileCharts result={result} reference={referenceRun.response} previous={previous} />
         )
       }
-      results={result && <ProjectileSummary result={result} referenceRun={referenceRun} />}
+      results={result && <ProjectileSummary result={result} />}
       assumptions={result && <ProjectileAssumptions result={result} />}
       validation={result && <ProjectileValidation result={result} />}
       placeholders={{

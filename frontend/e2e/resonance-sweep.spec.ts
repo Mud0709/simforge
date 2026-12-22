@@ -39,10 +39,10 @@ test("sweep the drive frequency, compare with the formulas, find the run in the 
   const b = 0.9;
   const f0 = 1.7;
   await setInputs(page, {
-    "Sweep mass": String(m),
-    "Sweep spring constant": String(k),
-    "Sweep damping coefficient": String(b),
-    "Sweep drive amplitude": String(f0),
+    Mass: String(m),
+    "Spring constant": String(k),
+    "Damping coefficient": String(b),
+    "Drive amplitude": String(f0),
     "Lowest drive frequency": "3",
     "Highest drive frequency": "7",
     "Number of frequencies": "15",
@@ -90,10 +90,10 @@ test("sweep the drive frequency, compare with the formulas, find the run in the 
   await expect(page).toHaveURL(new RegExp(`/physics/oscillator\\?run=${sweepId}`));
   await expect(page.getByText(/Loaded the inputs of run/)).toBeVisible();
   const reopened = panel(page);
-  await expect(reopened.getByLabel(/^Sweep mass/)).toHaveValue("1.3");
-  await expect(reopened.getByLabel(/^Sweep spring constant/)).toHaveValue("31.7");
-  await expect(reopened.getByLabel(/^Sweep damping coefficient/)).toHaveValue("0.9");
-  await expect(reopened.getByLabel(/^Sweep drive amplitude/)).toHaveValue("1.7");
+  await expect(reopened.getByLabel(/^Mass/)).toHaveValue("1.3");
+  await expect(reopened.getByLabel(/^Spring constant/)).toHaveValue("31.7");
+  await expect(reopened.getByLabel(/^Damping coefficient/)).toHaveValue("0.9");
+  await expect(reopened.getByLabel(/^Drive amplitude/)).toHaveValue("1.7");
   await expect(reopened.getByLabel(/^Lowest drive frequency/)).toHaveValue("3");
   await expect(reopened.getByLabel(/^Highest drive frequency/)).toHaveValue("7");
   await expect(reopened.getByLabel(/^Number of frequencies/)).toHaveValue("15");
@@ -108,8 +108,8 @@ test("zeta above 1/sqrt 2 has no exact peak: w_r and A_max are absent and the be
   // m = 1, k = 25.3, b = 7.7: zeta = b / (2 sqrt(mk)) = 7.7 / 10.06 = 0.765 > 0.7071, and
   // b < 2 sqrt(mk) = 10.06, so it is still underdamped (the server accepts it).
   await setInputs(page, {
-    "Sweep spring constant": "25.3",
-    "Sweep damping coefficient": "7.7",
+    "Spring constant": "25.3",
+    "Damping coefficient": "7.7",
     "Lowest drive frequency": "1",
     "Highest drive frequency": "12",
     "Number of frequencies": "9",

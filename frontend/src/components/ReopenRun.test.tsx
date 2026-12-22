@@ -9,6 +9,7 @@ import { reopenLink } from "@/lib/runs/pages";
 
 import { ExperimentLog } from "./ExperimentLog";
 import { ProjectileLab } from "./ProjectileLab";
+import { QuadraticAngleSweepLab } from "./QuadraticAngleSweepPanel";
 import { QuadraticDragLab } from "./QuadraticDragLab";
 import { QuantLab } from "./QuantLab";
 import { SolowLab } from "./SolowLab";
@@ -146,7 +147,7 @@ describe("reopening a run", () => {
     expect(screen.getByLabelText(/^Drag constant c/)).toHaveValue("0.01");
   });
 
-  it("fills the quadratic-drag form from a quadratic sweep, keeping the launch angle", async () => {
+  it("fills the best-angle page from a quadratic sweep, number of angles included", async () => {
     const calls = mockApi(
       record("physics.projectile.quadratic_angle_sweep", {
         // As stored by the backend: no launch angle (a sweep varies it).
@@ -161,13 +162,13 @@ describe("reopening a run", () => {
         n_angles: 11,
       }),
     );
-    openPage("/physics/projectile/quadratic-drag?run=0123456789abcdef");
-    render(<QuadraticDragLab />);
-    await screen.findByText(/Run the simulation, then sweep the launch angle/);
+    openPage("/physics/projectile/quadratic-drag/best-angle?run=0123456789abcdef");
+    render(<QuadraticAngleSweepLab />);
+    await screen.findByText(/Loaded the inputs of run 01234567/);
     expect(screen.getByLabelText(/^Initial speed/)).toHaveValue("16.3");
     expect(screen.getByLabelText(/^Drag constant c/)).toHaveValue("0.0123");
-    // The schema's default launch angle, 45°, stays: the sweep has none to restore.
-    expect(screen.getByLabelText(/^Launch angle/)).toHaveValue("45");
+    expect(screen.queryByLabelText(/^Launch angle/)).not.toBeInTheDocument();
+    expect(screen.getByLabelText(/^Number of angles/)).toHaveValue("11");
     expect(screen.getByLabelText("Method")).toHaveValue("Radau");
     expect(calls.filter((c) => c.startsWith("POST"))).toEqual([]);
   });

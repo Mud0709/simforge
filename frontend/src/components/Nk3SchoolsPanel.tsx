@@ -13,9 +13,12 @@ import {
   type SchoolsResponse,
 } from "@/lib/api/client";
 import { type NumericFieldSpec, spec, validateField } from "@/lib/fields";
+import { NK3_TABS } from "@/lib/economy/nk3Fields";
 import { formatSig } from "@/lib/format";
+import { Bench, BenchDetails } from "./Bench";
 import { ChecksTable } from "./ChecksTable";
 import { CsvDownloads } from "./CsvDownloads";
+import { Graph, GraphTabs } from "./GraphTabs";
 import { IllustrativeNote } from "./IllustrativeNote";
 import { NumberField } from "./NumberField";
 import { PlotlyChart } from "./PlotlyChart";
@@ -31,7 +34,7 @@ const DEFAULT_PRESET = "demand.one_off";
 const COST_PUSH_PERSISTENCE_CAP = 0.9; // 3.3 D3, mirrored from the server
 const PERSISTENCE_CAP = 0.95; // 3.4 D2, mirrored from the server
 
-const HORIZON = spec("SchoolsRequest", "horizon", "Schools horizon", "periods");
+const HORIZON = spec("SchoolsRequest", "horizon", "Horizon", "periods");
 const persistenceField = (kind: string): NumericFieldSpec => ({
   name: "persistence",
   label: "Persistence ρ",
@@ -126,64 +129,69 @@ export function Nk3SchoolsPanel({ initial }: { initial?: SchoolsInputs }) {
   }
 
   return (
-    <section className="card" aria-labelledby="schools-heading">
-      <h2 id="schools-heading">Schools of thought</h2>
+    <section aria-label="Schools of thought">
       <p className="note" data-testid="schools-framing">
         Schools of thought here are assumption sets: what follows if you assume this. Each is one
         stylised parameter set inside a New Keynesian model, with the same policy rule; they say
         nothing about which school is right.
       </p>
-      <p className="note">
-        The same unit shock runs under three fixed sets. They differ only in a (how strongly
-        spending reacts to the real rate) and κ (how fast prices react to the output gap). The
-        parameters of the form above are not used here; type a set&apos;s values into that form to
-        explore around it.
-      </p>
-      <div className="field">
-        <label htmlFor="schools-preset">Shock for the three sets</label>
-        <select
-          id="schools-preset"
-          value={preset}
-          title={entry?.description}
-          onChange={(e) => setPreset(e.target.value)}
-        >
-          {library.map((e) => (
-            <option key={e.id} value={e.id}>
-              {e.name}
-            </option>
-          ))}
-        </select>
-      </div>
-      {persistent && (
-        <NumberField
-          field={pField}
-          value={persistence}
-          error={touched ? pError : null}
-          onChange={setPersistence}
-          idPrefix="schools-"
-        />
-      )}
-      <NumberField
-        field={HORIZON}
-        value={horizon}
-        error={touched ? hError : null}
-        onChange={setHorizon}
-        idPrefix="schools-"
-      />
-      <button type="button" onClick={run} disabled={running || !entry}>
-        {running ? "Running…" : "Compare the three sets"}
-      </button>
-      {error && (
-        <p className="api-error" role="alert">
-          {error}
-        </p>
-      )}
-      {stale && (
-        <p className="note" role="status" data-testid="schools-stale">
-          These results are for earlier inputs. Run again to update them.
-        </p>
-      )}
-      {result && <SchoolsResults result={result} />}
+      <Bench
+        empty="Pick a shock and compare. The three sets are drawn together, one graph per gap."
+        controls={
+          <>
+            <div className="field">
+              <label htmlFor="schools-preset">Shock for the three sets</label>
+              <select
+                id="schools-preset"
+                value={preset}
+                title={entry?.description}
+                onChange={(e) => setPreset(e.target.value)}
+              >
+                {library.map((e) => (
+                  <option key={e.id} value={e.id}>
+                    {e.name}
+                  </option>
+                ))}
+              </select>
+            </div>
+            {persistent && (
+              <NumberField
+                field={pField}
+                value={persistence}
+                error={touched ? pError : null}
+                onChange={setPersistence}
+                idPrefix="schools-"
+              />
+            )}
+            <NumberField
+              field={HORIZON}
+              value={horizon}
+              error={touched ? hError : null}
+              onChange={setHorizon}
+              idPrefix="schools-"
+            />
+            <button type="button" onClick={run} disabled={running || !entry}>
+              {running ? "Running…" : "Compare the three sets"}
+            </button>
+            {error && (
+              <p className="api-error" role="alert">
+                {error}
+              </p>
+            )}
+          </>
+        }
+      >
+        {result && (
+          <div className={stale ? "stale" : undefined}>
+            {stale && (
+              <p className="note" role="status" data-testid="schools-stale">
+                These results are for earlier inputs. Run again to update them.
+              </p>
+            )}
+            <SchoolsResults result={result} />
+          </div>
+        )}
+      </Bench>
     </section>
   );
 }
@@ -200,16 +208,16 @@ function SchoolsResults({ result }: { result: SchoolsResponse }) {
           line: { color: STYLE[s.id]?.color, dash: STYLE[s.id]?.dash, width: 2 },
         }));
         return (
-          <PlotlyChart
-            key={key}
-            title={title}
-            data={data}
-            height={300}
-            layout={{
-              xaxis: { title: { text: "Lag (periods after the shock starts)" } },
-              yaxis: { title: { text: unit } },
-            }}
-          />
+          <Graph key={key} name={NK3_TABS[key]}>
+            <PlotlyChart
+              title={title}
+              data={data}
+              layout={{
+                xaxis: { title: { text: "Lag (periods after the shock starts)" } },
+                yaxis: { title: { text: unit } },
+              }}
+            />
+          </Graph>
         );
       }),
     [result],
@@ -217,29 +225,31 @@ function SchoolsResults({ result }: { result: SchoolsResponse }) {
 
   return (
     <>
+      <GraphTabs>{charts}</GraphTabs>
       <p className="note" data-testid="schools-framing-result">
         {result.framing_note}
       </p>
       <IllustrativeNote note={result.illustrative_note} />
-      <div className="chart-grid">{charts}</div>
       <SetsTable schools={result.schools} />
       <MetricsTable result={result} />
-      <h3>Shared assumptions</h3>
-      <ul>
-        {result.assumptions
-          .filter((a) => ["common_rule", "shared_phillips_curve", "stylised_sets"].includes(a.id))
-          .map((a) => (
-            <li key={a.id}>{a.statement}</li>
-          ))}
-      </ul>
-      <p className="note">{result.method_note}</p>
-      {result.schools.map((s) => (
-        <details key={s.id}>
-          <summary>Checks for the {s.name} set</summary>
-          <ChecksTable checks={s.checks} />
-        </details>
-      ))}
       <CsvDownloads response={result} />
+      <BenchDetails>
+        <h3>Shared assumptions</h3>
+        <ul>
+          {result.assumptions
+            .filter((a) => ["common_rule", "shared_phillips_curve", "stylised_sets"].includes(a.id))
+            .map((a) => (
+              <li key={a.id}>{a.statement}</li>
+            ))}
+        </ul>
+        <p className="note">{result.method_note}</p>
+        {result.schools.map((s) => (
+          <details key={s.id}>
+            <summary>Checks for the {s.name} set</summary>
+            <ChecksTable checks={s.checks} />
+          </details>
+        ))}
+      </BenchDetails>
     </>
   );
 }

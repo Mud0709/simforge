@@ -19,10 +19,6 @@ import {
 import { type NumericFieldSpec, validateField } from "@/lib/fields";
 import { formatSig } from "@/lib/format";
 import { TRY_THIS } from "@/lib/workspace/tryThis";
-import { type ImpulseInputs, Nk3ImpulsePanel } from "./Nk3ImpulsePanel";
-import { type MonteCarloInputs, Nk3MonteCarloPanel } from "./Nk3MonteCarloPanel";
-import { Nk3SensitivityPanel, type SensitivityInputs } from "./Nk3SensitivityPanel";
-import { Nk3SchoolsPanel, type SchoolsInputs } from "./Nk3SchoolsPanel";
 import { NumberField } from "./NumberField";
 import { Nk3Assumptions, Nk3Charts, Nk3Summary, Nk3Validation } from "./Nk3Results";
 import { ReferenceRunPanel } from "./ReferenceRunPanel";
@@ -37,10 +33,6 @@ const INITIAL_VALUES: FormValues = Object.fromEntries(
   NK3_FIELDS.map((f) => [f.name, String(f.default)]),
 );
 const PAGE_MODELS = ["economy.nk3"] as const;
-const IRF_MODEL = "economy.nk3.impulse_responses";
-const SCHOOLS_MODEL = "economy.nk3.schools";
-const MC_MODEL = "economy.nk3.monte_carlo";
-const SENS_MODEL = "economy.nk3.sensitivity";
 
 /** A form value as a number, or null while it is empty or not a number (nothing is shown then). */
 const parsed = (raw: string | undefined) => (raw?.trim() ? Number(raw) : Number.NaN);
@@ -66,11 +58,7 @@ function StabilityHint({ values }: { values: FormValues }) {
 
 const SENTENCE_FIELDS = [...NK3_FIELDS, ...NK3_SHOCK_FIELDS];
 
-/**
- * `withImpulses` adds the impulse-response panel (roadmap 3.4) under the workspace; the page
- * turns it on, and it is off by default so tests of the simulation alone see only its requests.
- */
-export function Nk3Lab({ withImpulses = false }: { withImpulses?: boolean } = {}) {
+export function Nk3Lab() {
   const [values, setValues] = useState<FormValues>(INITIAL_VALUES);
   const [shocks, setShocks] = useState<ShockValues[]>([NK3_DEFAULT_SHOCK]);
   const [touched, setTouched] = useState(false);
@@ -81,151 +69,31 @@ export function Nk3Lab({ withImpulses = false }: { withImpulses?: boolean } = {}
   const [resultKey, setResultKey] = useState<string | null>(null);
   const currentKey = JSON.stringify({ values, shocks });
   const referenceRun = useReferenceRun();
-  // A reopened impulse-response run's inputs; the key remounts the panel with them.
-  const [impulse, setImpulse] = useState<{ key: number; inputs?: ImpulseInputs }>({ key: 0 });
-  const [schools, setSchools] = useState<{ key: number; inputs?: SchoolsInputs }>({ key: 0 });
-  const [monteCarlo, setMonteCarlo] = useState<{ key: number; inputs?: MonteCarloInputs }>({
-    key: 0,
-  });
-  const [sensitivity, setSensitivity] = useState<{ key: number; inputs?: SensitivityInputs }>({
-    key: 0,
-  });
 
-  const reopened = useReopenedRun(
-    withImpulses ? [...PAGE_MODELS, IRF_MODEL, SCHOOLS_MODEL, MC_MODEL, SENS_MODEL] : PAGE_MODELS,
-    (run) => {
-      if (run.model_id === SENS_MODEL) {
-        const sn = run.inputs as {
-          parameters: Record<string, number>;
-          outcome: string;
-          preset: string;
-          persistence: number | null;
-          horizon: number;
-          delta: number;
-          sweep_parameter: string;
-          lower: number;
-          upper: number;
-          n_points: number;
-        };
-        setValues((prev) =>
-          Object.fromEntries(
-            Object.entries(prev).map(([k, v]) => [
-              k,
-              sn.parameters[k] === undefined ? v : String(sn.parameters[k]),
-            ]),
-          ),
-        );
-        setSensitivity((prev) => ({
-          key: prev.key + 1,
-          inputs: {
-            outcome: sn.outcome,
-            preset: sn.preset,
-            persistence: sn.persistence == null ? "" : String(sn.persistence),
-            horizon: String(sn.horizon),
-            delta: String(sn.delta),
-            sweep_parameter: sn.sweep_parameter,
-            lower: String(sn.lower),
-            upper: String(sn.upper),
-            n_points: String(sn.n_points),
-          },
-        }));
-        return "It is a sensitivity run: its parameters are in the form, and its outcome, shock, tornado and sweep settings are in the Sensitivity panel.";
-      }
-      if (run.model_id === MC_MODEL) {
-        const mc = run.inputs as {
-          parameters: Record<string, number>;
-          shocks: { kind: string; persistence: number; sigma: number }[];
-          horizon: number;
-          n_paths: number;
-          seed: number;
-        };
-        setValues((prev) =>
-          Object.fromEntries(
-            Object.entries(prev).map(([k, v]) => [
-              k,
-              mc.parameters[k] === undefined ? v : String(mc.parameters[k]),
-            ]),
-          ),
-        );
-        setMonteCarlo((prev) => ({
-          key: prev.key + 1,
-          inputs: {
-            shocks: mc.shocks.map((s) => ({
-              kind: s.kind,
-              persistence: String(s.persistence),
-              sigma: String(s.sigma),
-            })),
-            horizon: String(mc.horizon),
-            n_paths: String(mc.n_paths),
-            seed: String(mc.seed),
-          },
-        }));
-        return "It is a Monte Carlo run: its parameters are in the form, and its shocks, paths, horizon and seed are in the Monte Carlo panel.";
-      }
-      if (run.model_id === SCHOOLS_MODEL) {
-        const sc = run.inputs as { preset: string; persistence: number | null; horizon: number };
-        setSchools((prev) => ({
-          key: prev.key + 1,
-          inputs: {
-            preset: sc.preset,
-            persistence: sc.persistence == null ? "" : String(sc.persistence),
-            horizon: String(sc.horizon),
-          },
-        }));
-        return "It is a schools-of-thought run: its preset, persistence and horizon are in the Schools of thought panel.";
-      }
-      if (run.model_id === IRF_MODEL) {
-        const irf = run.inputs as {
-          parameters: Record<string, number>;
-          preset: string;
-          persistence: number | null;
-          horizon: number;
-        };
-        setValues((prev) =>
-          Object.fromEntries(
-            Object.entries(prev).map(([k, v]) => [
-              k,
-              irf.parameters[k] === undefined ? v : String(irf.parameters[k]),
-            ]),
-          ),
-        );
-        setImpulse((prev) => ({
-          key: prev.key + 1,
-          inputs: {
-            preset: irf.preset,
-            persistence: irf.persistence == null ? "" : String(irf.persistence),
-            horizon: String(irf.horizon),
-          },
-        }));
-        return "It is an impulse-response run: its preset and horizon are in the Impulse responses panel.";
-      }
-      const inputs = run.inputs as {
-        parameters: Record<string, number>;
-        shocks: { kind: string; profile: Record<string, number> }[];
-        horizon: number;
-      };
-      const stored: Record<string, number | undefined> = {
-        ...inputs.parameters,
-        horizon: inputs.horizon,
-      };
-      setValues((prev) =>
-        Object.fromEntries(
-          Object.entries(prev).map(([k, v]) => [
-            k,
-            stored[k] === undefined ? v : String(stored[k]),
-          ]),
-        ),
-      );
-      setShocks(
-        inputs.shocks.map((s) => ({
-          kind: s.kind,
-          size: String(s.profile.size),
-          start_period: String(s.profile.start_period),
-          persistence: String(s.profile.persistence),
-        })),
-      );
-    },
-  );
+  const reopened = useReopenedRun(PAGE_MODELS, (run) => {
+    const inputs = run.inputs as {
+      parameters: Record<string, number>;
+      shocks: { kind: string; profile: Record<string, number> }[];
+      horizon: number;
+    };
+    const stored: Record<string, number | undefined> = {
+      ...inputs.parameters,
+      horizon: inputs.horizon,
+    };
+    setValues((prev) =>
+      Object.fromEntries(
+        Object.entries(prev).map(([k, v]) => [k, stored[k] === undefined ? v : String(stored[k])]),
+      ),
+    );
+    setShocks(
+      inputs.shocks.map((s) => ({
+        kind: s.kind,
+        size: String(s.profile.size),
+        start_period: String(s.profile.start_period),
+        persistence: String(s.profile.persistence),
+      })),
+    );
+  });
 
   const errors = Object.fromEntries(
     NK3_FIELDS.map((f) => [f.name, validateField(f, values[f.name] ?? "")]),
@@ -326,8 +194,7 @@ export function Nk3Lab({ withImpulses = false }: { withImpulses?: boolean } = {}
     </form>
   );
 
-  const num = (name: string) => parsed(values[name]);
-  const workspace = (
+  return (
     <Workspace
       tryThis={TRY_THIS.nk3}
       fields={SENTENCE_FIELDS}
@@ -363,45 +230,5 @@ export function Nk3Lab({ withImpulses = false }: { withImpulses?: boolean } = {}
         validation: "Each run reports its own numerical checks here.",
       }}
     />
-  );
-  if (!withImpulses) return workspace;
-  return (
-    <>
-      {workspace}
-      <Nk3ImpulsePanel
-        key={impulse.key}
-        initial={impulse.inputs}
-        parameters={{
-          a: num("a"),
-          kappa: num("kappa"),
-          phi_pi: num("phi_pi"),
-          phi_x: num("phi_x"),
-          beta: num("beta"),
-        }}
-      />
-      <Nk3SchoolsPanel key={`schools-${schools.key}`} initial={schools.inputs} />
-      <Nk3MonteCarloPanel
-        key={`mc-${monteCarlo.key}`}
-        initial={monteCarlo.inputs}
-        parameters={{
-          a: num("a"),
-          kappa: num("kappa"),
-          phi_pi: num("phi_pi"),
-          phi_x: num("phi_x"),
-          beta: num("beta"),
-        }}
-      />
-      <Nk3SensitivityPanel
-        key={`sens-${sensitivity.key}`}
-        initial={sensitivity.inputs}
-        parameters={{
-          a: num("a"),
-          kappa: num("kappa"),
-          phi_pi: num("phi_pi"),
-          phi_x: num("phi_x"),
-          beta: num("beta"),
-        }}
-      />
-    </>
   );
 }

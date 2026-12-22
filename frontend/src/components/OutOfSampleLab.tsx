@@ -27,7 +27,6 @@ type Metrics = WalkForwardResponse["out_of_sample"];
 
 const WF_MODELS = ["quant.backtest.walk_forward"] as const;
 const COVERAGE_MODELS = ["quant.backtest.walk_forward.coverage"] as const;
-const OTHERS = ["quant.backtest.run"] as const;
 const MAX_VALUES = 20;
 
 /** A list such as "5, 10, 20": numbers in [lo, hi] (whole if `whole`), sorted, no repeats. */
@@ -245,7 +244,8 @@ function Intervals({ result }: { result: WalkForwardResponse }) {
   );
 }
 
-function WalkForwardSection() {
+/** Roadmap 6.2: choose settings on past prices, judge them on later ones. */
+export function OutOfSampleLab() {
   const { dataset, recipe } = useQuantData();
   const [column, setColumn] = useState("");
   const [timeColumn, setTimeColumn] = useState("");
@@ -271,59 +271,54 @@ function WalkForwardSection() {
   const [resultKey, setResultKey] = useState<string | null>(null);
   const latest = useRef(0);
 
-  const reopened = useReopenedRun(
-    WF_MODELS,
-    (run) => {
-      const inputs = run.inputs as {
-        grid: Grid;
-        split: WalkForwardRequest["split"];
-        direction: Direction;
-        cost_bps: number;
-        periods_per_year: number | null;
-        bootstrap_reps: number;
-        block: number | null;
-        seed: number;
-        column: number;
-        time_column: number | null;
-      };
-      const g = inputs.grid;
-      setKind(g.kind);
-      if (g.kind === "momentum") setA(g.lookback.join(", "));
-      if (g.kind === "ma_crossover") {
-        setA(g.fast.join(", "));
-        setB(g.slow.join(", "));
-      }
-      if (g.kind === "mean_reversion") {
-        setA(g.window.join(", "));
-        setEntry(g.entry.join(", "));
-      }
-      const s = inputs.split;
-      if (s && s.kind === "walk_forward") {
-        setSplitKind("walk_forward");
-        setTrain(String(s.train));
-        setTest(String(s.test));
-        setAnchored(Boolean(s.anchored));
-      } else if (s) {
-        setSplitKind("holdout");
-        setShare(String(s.train_share ?? 0.7));
-      }
-      setDirection(inputs.direction);
-      setCostText(String(inputs.cost_bps));
-      setQText(inputs.periods_per_year === null ? "" : String(inputs.periods_per_year));
-      setRepsText(String(inputs.bootstrap_reps));
-      setBlockText(inputs.block === null ? "" : String(inputs.block));
-      setSeedText(String(inputs.seed));
-      const cols = reopenedColumns(run, dataset, recipe, [
-        ["price column", inputs.column],
-        ["date column", inputs.time_column],
-      ]);
-      setColumn(cols.name(inputs.column));
-      setTimeColumn(cols.name(inputs.time_column));
-      return cols.note;
-    },
-    [...OTHERS, ...COVERAGE_MODELS],
-    false,
-  );
+  const reopened = useReopenedRun(WF_MODELS, (run) => {
+    const inputs = run.inputs as {
+      grid: Grid;
+      split: WalkForwardRequest["split"];
+      direction: Direction;
+      cost_bps: number;
+      periods_per_year: number | null;
+      bootstrap_reps: number;
+      block: number | null;
+      seed: number;
+      column: number;
+      time_column: number | null;
+    };
+    const g = inputs.grid;
+    setKind(g.kind);
+    if (g.kind === "momentum") setA(g.lookback.join(", "));
+    if (g.kind === "ma_crossover") {
+      setA(g.fast.join(", "));
+      setB(g.slow.join(", "));
+    }
+    if (g.kind === "mean_reversion") {
+      setA(g.window.join(", "));
+      setEntry(g.entry.join(", "));
+    }
+    const s = inputs.split;
+    if (s && s.kind === "walk_forward") {
+      setSplitKind("walk_forward");
+      setTrain(String(s.train));
+      setTest(String(s.test));
+      setAnchored(Boolean(s.anchored));
+    } else if (s) {
+      setSplitKind("holdout");
+      setShare(String(s.train_share ?? 0.7));
+    }
+    setDirection(inputs.direction);
+    setCostText(String(inputs.cost_bps));
+    setQText(inputs.periods_per_year === null ? "" : String(inputs.periods_per_year));
+    setRepsText(String(inputs.bootstrap_reps));
+    setBlockText(inputs.block === null ? "" : String(inputs.block));
+    setSeedText(String(inputs.seed));
+    const cols = reopenedColumns(run, dataset, recipe, [
+      ["price column", inputs.column],
+      ["date column", inputs.time_column],
+    ]);
+    setColumn(cols.name(inputs.column));
+    setTimeColumn(cols.name(inputs.time_column));
+    return cols.note;
+  });
 
   const grid = gridFrom(kind, a, b, entry);
   const cost = Number(costText);
@@ -660,7 +655,8 @@ const ROW_NAMES: Record<string, string> = {
   bootstrap: "Stationary bootstrap",
 };
 
-function SharpeCoverageSection() {
+/** Roadmap 6.2: how often each interval contains a known Sharpe ratio, by simulation. */
+export function SharpeCoverageLab() {
   const [scenario, setScenario] = useState<Scenario>("iid_normal");
   const [sharpe, setSharpe] = useState("0.1");
   const [n, setN] = useState("250");
@@ -676,29 +672,24 @@ function SharpeCoverageSection() {
   const stale = result !== null && resultKey !== key;
   const latest = useRef(0);
 
-  const reopened = useReopenedRun(
-    COVERAGE_MODELS,
-    (run) => {
-      const i = run.inputs as {
-        scenario: Scenario;
-        sharpe: number;
-        n: number;
-        replications: number;
-        bootstrap: boolean;
-        bootstrap_reps: number;
-        seed: number;
-      };
-      setScenario(i.scenario);
-      setSharpe(String(i.sharpe));
-      setN(String(i.n));
-      setReps(String(i.replications));
-      setWithBootstrap(i.bootstrap);
-      setBootReps(String(i.bootstrap_reps));
-      setSeed(String(i.seed));
-    },
-    [...OTHERS, ...WF_MODELS],
-    false,
-  );
+  const reopened = useReopenedRun(COVERAGE_MODELS, (run) => {
+    const i = run.inputs as {
+      scenario: Scenario;
+      sharpe: number;
+      n: number;
+      replications: number;
+      bootstrap: boolean;
+      bootstrap_reps: number;
+      seed: number;
+    };
+    setScenario(i.scenario);
+    setSharpe(String(i.sharpe));
+    setN(String(i.n));
+    setReps(String(i.replications));
+    setWithBootstrap(i.bootstrap);
+    setBootReps(String(i.bootstrap_reps));
+    setSeed(String(i.seed));
+  });
 
   const srValue = Number(sharpe);
   const nValue = parseBounded(n, 50, 2000);
@@ -892,22 +883,6 @@ function SharpeCoverageSection() {
           </div>
         )}
       </Bench>
-    </>
-  );
-}
-
-/** Roadmap 6.2: out-of-sample validation and how sure a Sharpe ratio is. */
-export function OutOfSampleLab() {
-  return (
-    <>
-      <section aria-labelledby="oos-heading">
-        <h2 id="oos-heading">Out of sample</h2>
-        <WalkForwardSection />
-      </section>
-      <section aria-labelledby="sharpe-coverage-heading">
-        <h2 id="sharpe-coverage-heading">How sure is a Sharpe ratio?</h2>
-        <SharpeCoverageSection />
-      </section>
     </>
   );
 }

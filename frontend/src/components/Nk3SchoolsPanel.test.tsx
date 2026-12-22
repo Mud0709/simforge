@@ -198,7 +198,6 @@ describe("Nk3SchoolsPanel: the framing note (plan D5)", () => {
     mockApi(response());
     render(<Nk3SchoolsPanel />);
     expect(screen.getByRole("region", { name: "Schools of thought" })).toBeInTheDocument();
-    expect(screen.getByRole("heading", { name: "Schools of thought" })).toBeInTheDocument();
     expect(screen.getByTestId("schools-framing")).toHaveTextContent(FRAMING);
     expect(screen.queryAllByRole("img")).toHaveLength(0);
     expect(screen.queryByRole("table")).toBeNull();
@@ -216,11 +215,9 @@ describe("Nk3SchoolsPanel: the framing note (plan D5)", () => {
       !!(a.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_FOLLOWING);
     expect(before(note, firstChart)).toBe(true);
     expect(before(note, firstTable)).toBe(true);
-    // The response repeats the note, also before the charts, and the illustrative note too.
-    const again = screen.getByTestId("schools-framing-result");
-    expect(again).toHaveTextContent(FRAMING);
-    expect(before(again, firstChart)).toBe(true);
-    expect(before(screen.getByTestId("illustrative-note"), firstChart)).toBe(true);
+    // The response repeats the note with its result, and says the model is illustrative.
+    expect(screen.getByTestId("schools-framing-result")).toHaveTextContent(FRAMING);
+    expect(screen.getByTestId("illustrative-note")).toBeInTheDocument();
   });
 });
 

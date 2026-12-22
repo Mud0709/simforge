@@ -172,7 +172,7 @@ test("the same seed gives the same final-period numbers twice; another seed chan
     await set(page, /^Persistence/, "0.5");
     await set(page, /^Standard deviation/, "2");
     await set(page, /^Number of paths/, "300");
-    await set(page, /^Monte Carlo horizon/, "12");
+    await set(page, /^Horizon/, "12");
   };
   await setup();
   await set(page, /^Seed/, "31415");
@@ -213,7 +213,7 @@ test("the tag shows N and the seed, also for New seed and for the largest seed",
 }) => {
   await open(page);
   await set(page, /^Number of paths/, "250");
-  await set(page, /^Monte Carlo horizon/, "8");
+  await set(page, /^Horizon/, "8");
   await set(page, /^Seed/, "424242");
   await runMc(page, "424242");
   const tag = (await mc(page).getByTestId("mc-tag").innerText()).replace(/\s+/g, " ");
@@ -244,7 +244,7 @@ test("the CSV holds the period, the estimates, the exact sd and the exact band, 
   await set(page, /^Persistence/, "0.5");
   await set(page, /^Standard deviation/, "2");
   await set(page, /^Number of paths/, "200");
-  await set(page, /^Monte Carlo horizon/, "6");
+  await set(page, /^Horizon/, "6");
   await set(page, /^Seed/, "99");
   await runMc(page, "99");
   const download = page.waitForEvent("download");

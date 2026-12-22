@@ -290,37 +290,33 @@ function ForecastSection() {
   const [resultKey, setResultKey] = useState<string | null>(null);
   const latest = useRef(0);
 
-  const reopened = useReopenedRun(
-    FORECAST_MODELS,
-    (run) => {
-      const inputs = run.inputs as {
-        column: number;
-        time_column: number | null;
-        log: boolean;
-        horizon: number | null;
-        period: number | null;
-        methods: Method[] | null;
-        ar_order: number | null;
-        origins: number;
-        initial: number | null;
-      };
-      const cols = reopenedColumns(run, dataset, recipe, [
-        ["column", inputs.column],
-        ["date column", inputs.time_column],
-      ]);
-      setColumn(cols.name(inputs.column));
-      setTimeColumn(cols.name(inputs.time_column));
-      setLog(inputs.log);
-      setHorizonText(String(inputs.horizon ?? ""));
-      setPeriodText(String(inputs.period ?? ""));
-      setChosen(inputs.methods ?? []);
-      setOrderText(String(inputs.ar_order ?? ""));
-      setOriginsText(String(inputs.origins));
-      setInitialText(String(inputs.initial ?? ""));
-      return cols.note;
-    },
-    COVERAGE_MODELS,
-  );
+  const reopened = useReopenedRun(FORECAST_MODELS, (run) => {
+    const inputs = run.inputs as {
+      column: number;
+      time_column: number | null;
+      log: boolean;
+      horizon: number | null;
+      period: number | null;
+      methods: Method[] | null;
+      ar_order: number | null;
+      origins: number;
+      initial: number | null;
+    };
+    const cols = reopenedColumns(run, dataset, recipe, [
+      ["column", inputs.column],
+      ["date column", inputs.time_column],
+    ]);
+    setColumn(cols.name(inputs.column));
+    setTimeColumn(cols.name(inputs.time_column));
+    setLog(inputs.log);
+    setHorizonText(String(inputs.horizon ?? ""));
+    setPeriodText(String(inputs.period ?? ""));
+    setChosen(inputs.methods ?? []);
+    setOrderText(String(inputs.ar_order ?? ""));
+    setOriginsText(String(inputs.origins));
+    setInitialText(String(inputs.initial ?? ""));
+    return cols.note;
+  });
 
   const horizon = parseBounded(horizonText, 1, 100);
   const period = parseBounded(periodText, 2, 1000);
@@ -611,7 +607,8 @@ function ForecastSection() {
   );
 }
 
-function CoverageSection() {
+/** How often the intervals of ForecastLab contain the truth, by simulation. */
+export function ForecastCoverageLab() {
   const [scenario, setScenario] = useState<Scenario>("random_walk");
   const [n, setN] = useState("30");
   const [horizon, setHorizon] = useState("1");
@@ -622,27 +619,22 @@ function CoverageSection() {
   const [error, setError] = useState<string | null>(null);
   const [result, setResult] = useState<ForecastCoverageResponse | null>(null);
   const [resultKey, setResultKey] = useState<string | null>(null);
-  const reopened = useReopenedRun(
-    COVERAGE_MODELS,
-    (run) => {
-      const i = run.inputs as {
-        scenario: Scenario;
-        n: number;
-        horizon: number;
-        replications: number;
-        level: 0.8 | 0.95;
-        seed: number;
-      };
-      setScenario(i.scenario);
-      setN(String(i.n));
-      setHorizon(String(i.horizon));
-      setReps(String(i.replications));
-      setLevel(i.level);
-      setSeed(String(i.seed));
-    },
-    FORECAST_MODELS,
-    false,
-  );
+  const reopened = useReopenedRun(COVERAGE_MODELS, (run) => {
+    const i = run.inputs as {
+      scenario: Scenario;
+      n: number;
+      horizon: number;
+      replications: number;
+      level: 0.8 | 0.95;
+      seed: number;
+    };
+    setScenario(i.scenario);
+    setN(String(i.n));
+    setHorizon(String(i.horizon));
+    setReps(String(i.replications));
+    setLevel(i.level);
+    setSeed(String(i.seed));
+  });
   const key = JSON.stringify([scenario, n, horizon, reps, level, seed]);
   const stale = result !== null && resultKey !== key;
   const latest = useRef(0);
@@ -793,12 +785,6 @@ export function ForecastLab() {
       <section aria-labelledby="forecast-heading">
         <h2 id="forecast-heading">Forecast a series</h2>
         <ForecastSection />
-      </section>
-      <section aria-labelledby="forecast-coverage-heading">
-        <h2 id="forecast-coverage-heading">
-          Do the intervals contain the future as often as stated?
-        </h2>
-        <CoverageSection />
       </section>
       <p className="next-step">
         <Link href="/quant/backtest" data-testid="forecast-to-backtest">

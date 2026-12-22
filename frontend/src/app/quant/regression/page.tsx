@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 
 import { PageHeader } from "@/components/PageHeader";
 import { RegressionLab } from "@/components/RegressionLab";
@@ -11,6 +12,7 @@ export default function RegressionPage() {
       <PageHeader
         title="Regression"
         lead="Fit a straight-line model, then check whether its error bars can be trusted."
+        links={<Link href="/quant/regression/coverage">Can you trust the interval? Test it</Link>}
       >
         <p>
           Fit a straight-line model (ordinary least squares) of one column on up to ten others, with

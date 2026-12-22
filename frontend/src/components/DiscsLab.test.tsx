@@ -226,7 +226,6 @@ const field = (label: RegExp) => screen.getByLabelText(label);
 const bodyOf = (call: unknown[]) => ((call[1] ?? {}) as RequestInit).body as string;
 const posts = (fetchMock: ReturnType<typeof mockApi>) =>
   fetchMock.mock.calls.filter((c) => String(c[0]).endsWith("/simulate"));
-const radio = (name: string) => screen.getByRole("radio", { name });
 
 async function run() {
   await userEvent.click(screen.getByRole("button", { name: "Run simulation" }));
@@ -700,94 +699,7 @@ describe("finalAngle (the page's check of the 90 degree rule)", () => {
   });
 });
 
-describe("CollisionsLab: the switch between the two views", () => {
-  it("opens on the line view, with the switch showing it", () => {
-    mockApi();
-    render(<CollisionsLab />);
-    expect(screen.getByRole("radiogroup", { name: "View" })).toBeInTheDocument();
-    expect(radio("On a line")).toHaveAttribute("aria-checked", "true");
-    expect(radio("Discs in a box")).toHaveAttribute("aria-checked", "false");
-    expect(screen.getByRole("group", { name: "Block 1" })).toBeInTheDocument();
-    expect(screen.queryByRole("group", { name: "Disc 1" })).not.toBeInTheDocument();
-  });
-
-  it("clicking 'Discs in a box' shows the discs form and 'On a line' goes back", async () => {
-    mockApi();
-    render(<CollisionsLab />);
-    await userEvent.click(radio("Discs in a box"));
-    expect(radio("Discs in a box")).toHaveAttribute("aria-checked", "true");
-    expect(radio("On a line")).toHaveAttribute("aria-checked", "false");
-    expect(screen.getByRole("group", { name: "Disc 1" })).toBeInTheDocument();
-    expect(screen.getByRole("group", { name: "Disc 2" })).toBeInTheDocument();
-    expect(screen.queryByRole("group", { name: "Block 1" })).not.toBeInTheDocument();
-    expect(field(/^Box width/)).toBeInTheDocument();
-    expect(screen.queryByLabelText(/^Left wall/)).not.toBeInTheDocument();
-
-    await userEvent.click(radio("On a line"));
-    expect(radio("On a line")).toHaveAttribute("aria-checked", "true");
-    expect(block(1).getByLabelText(/^Width/)).toHaveValue("1");
-    expect(screen.queryByRole("group", { name: "Disc 1" })).not.toBeInTheDocument();
-    expect(screen.queryByLabelText(/^Box width/)).not.toBeInTheDocument();
-    expect(field(/^Left wall/)).toHaveValue("");
-  });
-
-  it("is one tab stop, and the arrow keys move between the views (ARIA radio group)", async () => {
-    mockApi();
-    render(<CollisionsLab />);
-    expect(radio("On a line")).toHaveAttribute("tabindex", "0");
-    expect(radio("Discs in a box")).toHaveAttribute("tabindex", "-1");
-    radio("On a line").focus();
-    await userEvent.keyboard("{ArrowRight}");
-    expect(radio("Discs in a box")).toHaveAttribute("aria-checked", "true");
-    expect(radio("Discs in a box")).toHaveFocus();
-    expect(screen.getByRole("group", { name: "Disc 1" })).toBeInTheDocument();
-    await userEvent.keyboard("{ArrowRight}"); // wraps round
-    expect(radio("On a line")).toHaveAttribute("aria-checked", "true");
-    expect(radio("On a line")).toHaveFocus();
-  });
-
-  it("switching views drops a pinned reference of the other view's model from the address", async () => {
-    mockApi();
-    window.history.replaceState(null, "", "/physics/collisions?ref=line-run&x=1");
-    render(<CollisionsLab />);
-    await userEvent.click(radio("Discs in a box"));
-    expect(window.location.search).toBe("?x=1");
-    window.history.replaceState(null, "", "/");
-  });
-
-  it("the discs view runs from the page: the request goes to the discs endpoint", async () => {
-    const fetchMock = mockApi();
-    render(<CollisionsLab />);
-    await userEvent.click(radio("Discs in a box"));
-    await run();
-    expect(posts(fetchMock)).toHaveLength(1);
-    expect(String(posts(fetchMock)[0]![0])).toBe("/api/v1/physics/collisions/discs/simulate");
-    expect(screen.getByTestId("disc-1")).toBeInTheDocument();
-    expect(screen.queryByTestId("block-1")).not.toBeInTheDocument();
-  });
-
-  it("each view lists its own presets", async () => {
-    mockApi({ presets: PRESETS });
-    render(<CollisionsLab />);
-    // The line view's presets are [] in this mock, so no discs preset shows there.
-    expect(screen.queryByRole("button", { name: "ninety degrees" })).not.toBeInTheDocument();
-    await userEvent.click(radio("Discs in a box"));
-    expect(await screen.findByRole("button", { name: "ninety degrees" })).toBeInTheDocument();
-  });
-
-  it("switching away from a view and back starts it afresh (the edit is gone)", async () => {
-    mockApi();
-    render(<CollisionsLab />);
-    await userEvent.click(radio("Discs in a box"));
-    await setText(field(/^Duration/), "9");
-    expect(field(/^Duration/)).toHaveValue("9");
-    await userEvent.click(radio("On a line"));
-    await userEvent.click(radio("Discs in a box"));
-    expect(field(/^Duration/)).toHaveValue("4");
-  });
-});
-
-describe("CollisionsLab: reopening a saved run with ?run= picks the view from its model id", () => {
+describe("reopening a saved run with ?run= on its own page", () => {
   const record = (model_id: string, inputs: unknown) => ({
     run_id: "0123456789abcdef",
     model_id,
@@ -803,9 +715,10 @@ describe("CollisionsLab: reopening a saved run with ?run= picks the view from it
     lab: "physics",
     headline: "h",
   });
-  const open = () => window.history.pushState({}, "", "/physics/collisions?run=0123456789abcdef");
+  const open = (page: string) =>
+    window.history.pushState({}, "", `/physics/${page}?run=0123456789abcdef`);
 
-  it("a discs run opens the discs view with its inputs, and runs nothing", async () => {
+  it("a discs run fills the discs page with its inputs, and runs nothing", async () => {
     // Values no preset uses; three discs, so the form must grow to fit them.
     const inputs = {
       discs: [
@@ -822,11 +735,9 @@ describe("CollisionsLab: reopening a saved run with ?run= picks the view from it
       n_samples: 47,
     };
     const fetchMock = mockApi({ experiment: record("physics.collisions.discs", inputs) });
-    open();
-    render(<CollisionsLab />);
+    open("collisions/discs");
+    render(<DiscsLab />);
     expect(await screen.findByText(/Loaded the inputs of run 01234567/)).toBeInTheDocument();
-    expect(radio("Discs in a box")).toHaveAttribute("aria-checked", "true");
-    expect(radio("On a line")).toHaveAttribute("aria-checked", "false");
     expect(screen.queryByRole("group", { name: "Block 1" })).not.toBeInTheDocument();
     inputs.discs.forEach((d, j) => {
       expect(disc(j + 1).getByLabelText(/^Mass/)).toHaveValue(String(d.mass));
@@ -850,7 +761,7 @@ describe("CollisionsLab: reopening a saved run with ?run= picks the view from it
     expect(JSON.parse(bodyOf(posts(fetchMock)[0]!))).toEqual(inputs);
   });
 
-  it("a line run opens the line view with its inputs", async () => {
+  it("a line run fills the collisions page with its inputs", async () => {
     const inputs = {
       blocks: [
         { mass: 2.3, width: 1, x0: 0, v0: 3.7 },
@@ -865,10 +776,9 @@ describe("CollisionsLab: reopening a saved run with ?run= picks the view from it
       n_samples: 53,
     };
     mockApi({ experiment: record("physics.collisions.line", inputs) });
-    open();
+    open("collisions");
     render(<CollisionsLab />);
     expect(await screen.findByText(/Loaded the inputs of run 01234567/)).toBeInTheDocument();
-    expect(radio("On a line")).toHaveAttribute("aria-checked", "true");
     expect(screen.queryByRole("group", { name: "Disc 1" })).not.toBeInTheDocument();
     expect(block(1).getByLabelText(/^Mass/)).toHaveValue("2.3");
     expect(block(1).getByLabelText(/^Velocity/)).toHaveValue("3.7");
@@ -879,28 +789,10 @@ describe("CollisionsLab: reopening a saved run with ?run= picks the view from it
     expect(field(/^Samples/)).toHaveValue("53");
   });
 
-  it("after a discs run is reopened, 'On a line' shows the line view with its defaults, not the discs' inputs", async () => {
-    mockApi({
-      experiment: record("physics.collisions.discs", {
-        discs: [{ mass: 3, radius: 0.5, x0: 2, y0: 2, vx0: 1, vy0: 0 }],
-        duration: 7,
-      }),
-    });
-    open();
-    render(<CollisionsLab />);
-    await screen.findByText(/Loaded the inputs of run 01234567/);
-    expect(field(/^Duration/)).toHaveValue("7");
-    await userEvent.click(radio("On a line"));
-    expect(block(1).getByLabelText(/^Mass/)).toHaveValue("1");
-    expect(field(/^Duration/)).toHaveValue("10");
-    expect(screen.queryByRole("group", { name: "Disc 1" })).not.toBeInTheDocument();
-  });
-
-  it("a run of another model is refused with a message, and the line view stays", async () => {
+  it("a run of another model is refused with a message", async () => {
     mockApi({ experiment: record("physics.oscillator", {}) });
-    open();
-    render(<CollisionsLab />);
+    open("collisions/discs");
+    render(<DiscsLab />);
     expect(await screen.findByRole("alert")).toHaveTextContent(/does not show/);
-    expect(radio("On a line")).toHaveAttribute("aria-checked", "true");
   });
 });

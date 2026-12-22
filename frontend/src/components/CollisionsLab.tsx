@@ -1,6 +1,6 @@
 "use client";
 
-import { type FormEvent, type KeyboardEvent, useEffect, useState } from "react";
+import { type FormEvent, useEffect, useState } from "react";
 
 import {
   ApiError,
@@ -31,87 +31,24 @@ import {
 import { NumberField } from "./NumberField";
 import { ReferenceRunPanel } from "./ReferenceRunPanel";
 import { STALE_INPUTS_NOTE, Workspace, runStatus, usePreviousRun } from "./Workspace";
-import { DiscsLab } from "./DiscsLab";
 import { CollisionScene } from "./animation/CollisionScene";
-import { setRefParam, useReferenceRun } from "./useReferenceRun";
+import { useReferenceRun } from "./useReferenceRun";
 import { useReopenedRun } from "./useReopenedRun";
 
-const LINE_MODEL = "physics.collisions.line";
-const DISCS_MODEL = "physics.collisions.discs";
-/** The page shows both views; a reopened run picks the view from its model id (plan D11). */
-const PAGE_MODELS = [LINE_MODEL, DISCS_MODEL] as const;
-const LINE_MODELS = [LINE_MODEL] as const;
+const LINE_MODELS = ["physics.collisions.line"] as const;
 const WALLS = [WALL_FIELD("left_wall", "Left wall"), WALL_FIELD("right_wall", "Right wall")];
 const INITIAL = toFormValues({});
 
 type BlockRow = Record<BlockKey, string>;
-type View = "line" | "discs";
-const VIEWS = [
-  ["line", "On a line"],
-  ["discs", "Discs in a box"],
-] as const satisfies readonly (readonly [View, string])[];
 type Reopened = { note: string | null; error: string | null };
 
 const SENTENCE_FIELDS = [...LINE_FIELDS, ...Object.values(BLOCK_FIELDS)];
 
-/** The collisions page: a switch between blocks on a line (4.1) and discs in a box (4.2). */
+/** Blocks on a line (roadmap 4.1). A reopened run remounts the form with its inputs. */
 export function CollisionsLab() {
-  const [view, setView] = useState<View>("line");
   const [run, setRun] = useState<LoggedRun | null>(null);
-  const reopened = useReopenedRun(PAGE_MODELS, (r) => {
-    setView(r.model_id === DISCS_MODEL ? "discs" : "line");
-    setRun(r);
-  });
-  const isLine = !run || run.model_id === LINE_MODEL;
-  const choose = (next: View) => {
-    if (next === view) return;
-    // A pinned reference belongs to the other view's model: drop it rather than recompute it
-    // there as an "other model" run.
-    setRefParam(null);
-    setView(next);
-  };
-  // ARIA radio group: one tab stop (the checked radio); arrow keys move and select.
-  const onKeyDown = (e: KeyboardEvent<HTMLDivElement>) => {
-    const step = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 }[e.key];
-    if (step === undefined) return;
-    e.preventDefault();
-    const i = (VIEWS.findIndex(([v]) => v === view) + step + VIEWS.length) % VIEWS.length;
-    choose(VIEWS[i]![0]);
-    e.currentTarget.querySelectorAll<HTMLButtonElement>('[role="radio"]')[i]?.focus();
-  };
-  return (
-    <>
-      <div className="presets" role="radiogroup" aria-label="View" onKeyDown={onKeyDown}>
-        {VIEWS.map(([v, label]) => (
-          <button
-            key={v}
-            type="button"
-            role="radio"
-            aria-checked={view === v}
-            tabIndex={view === v ? 0 : -1}
-            onClick={() => choose(v)}
-          >
-            {label}
-          </button>
-        ))}
-      </div>
-      {/* Only the view shown is mounted (the two forms share field labels), so switching
-          starts that view afresh (or from the reopened run, for that run's own view). */}
-      {view === "line" ? (
-        <LineLab
-          key={isLine ? run?.run_id : undefined}
-          reopenedRun={isLine ? run : null}
-          reopened={isLine ? reopened : null}
-        />
-      ) : (
-        <DiscsLab
-          key={isLine ? undefined : run?.run_id}
-          reopenedRun={isLine ? null : run}
-          reopened={isLine ? undefined : reopened}
-        />
-      )}
-    </>
-  );
+  const reopened = useReopenedRun(LINE_MODELS, (r) => setRun(r));
+  return <LineLab key={run?.run_id} reopenedRun={run} reopened={reopened} />;
 }
 
 function LineLab({

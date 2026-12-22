@@ -5,7 +5,7 @@ import { vi } from "vitest";
 
 import type { CorrelationResponse, CoverageResponse } from "@/lib/api/client";
 import { type ChosenDataset, QuantDataProvider, useQuantData } from "@/lib/quant/dataset";
-import { CorrelationLab } from "./CorrelationLab";
+import { CorrelationCoverageLab, CorrelationLab } from "./CorrelationLab";
 
 vi.mock("./PlotlyChart", () => ({
   PlotlyChart: ({ title }: { title: string }) => <div role="img" aria-label={title} />,
@@ -126,14 +126,13 @@ function respond(body: unknown) {
 afterEach(() => vi.unstubAllGlobals());
 
 describe("CorrelationLab", () => {
-  it("asks for a dataset first but still offers the coverage simulation", () => {
+  it("asks for a dataset first", () => {
     render(
       <QuantDataProvider>
         <CorrelationLab />
       </QuantDataProvider>,
     );
     expect(screen.getByTestId("correlation-needs-profile")).toBeInTheDocument();
-    expect(screen.getByRole("button", { name: "Run coverage simulation" })).toBeEnabled();
   });
 
   it("sends the choices and shows coefficients, p-values, intervals and notes", async () => {
@@ -223,7 +222,7 @@ describe("CorrelationLab", () => {
     vi.stubGlobal("fetch", fetchMock);
     render(
       <QuantDataProvider>
-        <CorrelationLab />
+        <CorrelationCoverageLab />
       </QuantDataProvider>,
     );
     await user.clear(screen.getByLabelText(/^Samples/));

@@ -9,13 +9,11 @@ import { overlayFor, referenceTraces } from "@/lib/reference/overlay";
 import { heightMarks, pathMarks } from "@/lib/workspace/flightMarks";
 import { followPath, followTime } from "@/lib/workspace/follow";
 import { AssumptionsList } from "./AssumptionsList";
-import { AngleSweepPanel } from "./AngleSweepPanel";
 import { ChecksTable } from "./ChecksTable";
 import { CsvDownloads } from "./CsvDownloads";
 import { Graph, GraphTabs } from "./GraphTabs";
 import { PlotlyChart } from "./PlotlyChart";
 import { Reproducibility } from "./Reproducibility";
-import type { ReferenceRun } from "./useReferenceRun";
 
 const ANALYTICAL = "#2563eb";
 const NUMERICAL = "#ea580c";
@@ -156,12 +154,9 @@ function ProjectileChartsView({
   );
 }
 
-/** Results: the exact flight quantities, and the launch-angle sweep built on them. */
-export function ProjectileSummary({
-  result,
-  referenceRun,
-}: Props & { referenceRun?: ReferenceRun }) {
-  const { analytical, metadata } = result;
+/** Results: the exact flight quantities. */
+export function ProjectileSummary({ result }: Props) {
+  const { analytical } = result;
   return (
     <>
       <dl className="stats">
@@ -176,12 +171,6 @@ export function ProjectileSummary({
       </dl>
       <p className="note">{analytical.method_note}</p>
       <CsvDownloads response={result} />
-      {/* Keyed by run, so a new simulation clears any earlier sweep. */}
-      <AngleSweepPanel
-        key={metadata.run_id}
-        parameters={result.parameters}
-        referenceRun={referenceRun}
-      />
     </>
   );
 }

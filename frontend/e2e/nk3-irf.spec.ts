@@ -9,7 +9,7 @@ import { type Locator, type Page, expect, test } from "@playwright/test";
 // from the model, never read from the app:
 //   IS  x_t = -a r_{t-1} + d_t,  PC  pi_t = pi_{t-1} + kappa x_t + s_t,
 //   rule  r_t = phi_pi pi_t + phi_x x_t + m_t,  Okun  u_t = -x_t / beta   (all deviations).
-// Defaults: a = 1, kappa = 0.5, phi_pi = 0.5, phi_x = 0.5, beta = 2, IRF horizon 40. A unit
+// Defaults: a = 1, kappa = 0.5, phi_pi = 0.5, phi_x = 0.5, beta = 2, Horizon 40. A unit
 // shock starts at lag 0 (plan D3), so before it every gap is 0.
 //
 // Demand one-off (d_0 = 1, nothing after), by hand from the equations:

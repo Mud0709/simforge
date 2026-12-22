@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 
 import { PageHeader } from "@/components/PageHeader";
 import { ForecastLab } from "@/components/ForecastLab";
@@ -11,6 +12,7 @@ export default function ForecastPage() {
       <PageHeader
         title="Forecasting"
         lead="Forecast a column a few steps ahead, then test every method on data it has not seen."
+        links={<Link href="/quant/forecast/coverage">Can you trust the interval? Test it</Link>}
       >
         <p>
           Forecast one column a few steps ahead with four simple baselines (the mean, the last

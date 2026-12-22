@@ -77,7 +77,7 @@ export function QuantLab() {
     const recipeNote =
       steps > 0
         ? `Its ${steps}-step cleaning recipe is not stored either (it can hold values from the ` +
-          "file): build it again below."
+          "file): build it again on the Clean page."
         : undefined;
     const summary = run.summary as { source?: string; sample_id?: SampleId | null };
     setDelimiter(inputs.options.delimiter);

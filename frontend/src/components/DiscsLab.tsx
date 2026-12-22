@@ -27,6 +27,7 @@ import { ReferenceRunPanel } from "./ReferenceRunPanel";
 import { STALE_INPUTS_NOTE, Workspace, runStatus, usePreviousRun } from "./Workspace";
 import { DiscScene } from "./animation/DiscScene";
 import { useReferenceRun } from "./useReferenceRun";
+import { useReopenedRun } from "./useReopenedRun";
 
 const MODELS = ["physics.collisions.discs"] as const;
 const INITIAL = toDiscsFormValues({});
@@ -35,14 +36,20 @@ type DiscRow = Record<DiscKey, string>;
 
 interface Props {
   /** A saved discs run to load (reopened by the page), and the page's note or error about it. */
-  reopenedRun?: LoggedRun | null;
-  reopened?: { note: string | null; error: string | null };
+  reopenedRun: LoggedRun | null;
+  reopened: { note: string | null; error: string | null };
 }
 
 const SENTENCE_FIELDS = [...DISCS_FIELDS, ...Object.values(DISC_FIELDS)];
 
-/** Discs in a box (roadmap 4.2): the second view of the collisions page. */
-export function DiscsLab({ reopenedRun = null, reopened }: Props) {
+/** Discs in a box (roadmap 4.2). A reopened run remounts the form with its inputs. */
+export function DiscsLab() {
+  const [run, setRun] = useState<LoggedRun | null>(null);
+  const reopened = useReopenedRun(MODELS, (r) => setRun(r));
+  return <DiscsForm key={run?.run_id} reopenedRun={run} reopened={reopened} />;
+}
+
+function DiscsForm({ reopenedRun, reopened }: Props) {
   // A reopened run's inputs fill the form; the page remounts this view for each run.
   const [init] = useState(() =>
     reopenedRun
@@ -146,8 +153,8 @@ export function DiscsLab({ reopenedRun = null, reopened }: Props) {
 
   const form = (
     <form id="lab-form" onSubmit={onSubmit} noValidate aria-label="Simulation inputs">
-      {reopened?.note && <p className="note">{reopened.note}</p>}
-      {reopened?.error && (
+      {reopened.note && <p className="note">{reopened.note}</p>}
+      {reopened.error && (
         <p className="api-error" role="alert">
           {reopened.error}
         </p>

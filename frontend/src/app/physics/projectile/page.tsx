@@ -14,11 +14,12 @@ export default function ProjectilePage() {
         lead="Set up a throw, launch it, then change one thing and launch again."
         links={
           <>
+            <Link href="/physics/projectile/best-angle">Find the best launch angle</Link>
             <Link href="/physics/projectile/quadratic-drag">
-              Projectile motion with quadratic drag (no exact solution) →
+              Projectile motion with quadratic drag (no exact solution)
             </Link>
             <Link href="/physics/projectile/integrators">
-              Compare fixed-step integrators on this problem →
+              Compare fixed-step integrators on this problem
             </Link>
           </>
         }

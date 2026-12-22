@@ -5,7 +5,14 @@ import { vi } from "vitest";
 
 import type { SharpeCoverageResponse, WalkForwardResponse } from "@/lib/api/client";
 import { type ChosenDataset, QuantDataProvider, useQuantData } from "@/lib/quant/dataset";
-import { OutOfSampleLab, gridFrom, gridSize, parseList, settingLabel } from "./OutOfSampleLab";
+import {
+  OutOfSampleLab,
+  SharpeCoverageLab,
+  gridFrom,
+  gridSize,
+  parseList,
+  settingLabel,
+} from "./OutOfSampleLab";
 
 vi.mock("./PlotlyChart", () => ({
   PlotlyChart: ({ title }: { title: string }) => <div role="img" aria-label={title} />,
@@ -320,7 +327,7 @@ describe("OutOfSampleLab", () => {
     );
     render(
       <QuantDataProvider>
-        <OutOfSampleLab />
+        <SharpeCoverageLab />
       </QuantDataProvider>,
     );
     await user.click(screen.getByRole("button", { name: "Run coverage simulation" }));

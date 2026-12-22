@@ -2,7 +2,6 @@ import type { Metadata } from "next";
 import Link from "next/link";
 
 import { PageHeader } from "@/components/PageHeader";
-import { CleanPanel } from "@/components/CleanPanel";
 import { QuantLab } from "@/components/QuantLab";
 
 export const metadata: Metadata = { title: "Dataset profile" };
@@ -22,7 +21,11 @@ export default function DatasetProfilePage() {
         </p>
       </PageHeader>
       <QuantLab />
-      <CleanPanel />
+      <p className="next-step">
+        <Link href="/quant/clean" data-testid="to-clean">
+          Clean this dataset, step by step, and see what each step changed
+        </Link>
+      </p>
       <p className="next-step">
         <Link href="/quant/explore" data-testid="to-explore">
           Explore the cleaned table: scatter matrix, time plots and gaps

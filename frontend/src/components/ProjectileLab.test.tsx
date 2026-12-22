@@ -133,10 +133,9 @@ describe("ProjectileLab", () => {
     expect(vis.queryByText("Range (analytical)")).not.toBeInTheDocument();
     expect(vis.queryByTestId("max-position-error")).not.toBeInTheDocument();
     expect(vis.queryByText("Analytical vs numerical")).not.toBeInTheDocument();
-    // Results: the exact quantities and the angle sweep.
+    // Results: the exact quantities.
     const results = within(region("Results"));
     expect(results.getByText("Range (analytical)")).toBeInTheDocument();
-    expect(results.getByRole("button", { name: "Sweep launch angle" })).toBeInTheDocument();
     expect(results.getByRole("button", { name: "Download trajectory (CSV)" })).toBeInTheDocument();
     expect(
       results.getByRole("button", { name: "Download energy budget (CSV)" }),

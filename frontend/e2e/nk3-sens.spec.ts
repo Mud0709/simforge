@@ -420,7 +420,7 @@ test("a run reopens from ?run= with its inputs in the form and the panel, and ru
   await sens(page).getByLabel("Outcome", { exact: true }).selectOption("cumulative_output");
   await sens(page).getByLabel("Shock", { exact: true }).selectOption("monetary.persistent");
   await field(/^Shock persistence/).fill("0.35");
-  await field(/^Sensitivity horizon/).fill("33");
+  await field(/^Horizon/).fill("33");
   await field(/^Tornado change/).fill("0.2");
   await sens(page).getByLabel("Parameter to sweep").selectOption("phi_pi");
   await field(/^Sweep from/).fill("0.1");
@@ -448,7 +448,7 @@ test("a run reopens from ?run= with its inputs in the form and the panel, and ru
   await expect(sens(page).getByLabel("Outcome", { exact: true })).toHaveValue("cumulative_output");
   await expect(sens(page).getByLabel("Shock", { exact: true })).toHaveValue("monetary.persistent");
   await expect(field(/^Shock persistence/)).toHaveValue("0.35");
-  await expect(field(/^Sensitivity horizon/)).toHaveValue("33");
+  await expect(field(/^Horizon/)).toHaveValue("33");
   await expect(field(/^Tornado change/)).toHaveValue("0.2");
   await expect(sens(page).getByLabel("Parameter to sweep")).toHaveValue("phi_pi");
   await expect(field(/^Sweep from/)).toHaveValue("0.1");

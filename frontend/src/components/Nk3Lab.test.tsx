@@ -67,6 +67,7 @@ import { vi } from "vitest";
 import type { Nk3Response } from "@/lib/api/client";
 import { reopenLink } from "@/lib/runs/pages";
 import { Nk3Lab } from "./Nk3Lab";
+import { Nk3ImpulseLab, Nk3MonteCarloLab, Nk3SchoolsLab, Nk3SensitivityLab } from "./Nk3Studies";
 
 // Plotly needs a real browser; charts are covered by the E2E test. The mock keeps the traces
 // it was handed (as JSON in an attribute) so a test can read exactly what is drawn.
@@ -666,7 +667,7 @@ describe("Nk3Lab: save, reopen and reference run (slice check 4)", () => {
     expect(screen.getByLabelText(A)).toHaveValue("1");
   });
 
-  it("with the impulse panel, reopens an impulse-response run: parameters in the form, preset, persistence and horizon in the panel", async () => {
+  it("reopens an impulse-response run: parameters in the form, preset, persistence and horizon in the panel", async () => {
     const library = [
       {
         id: "demand.one_off",
@@ -702,9 +703,9 @@ describe("Nk3Lab: save, reopen and reference run (slice check 4)", () => {
       );
     });
     vi.stubGlobal("fetch", fn);
-    window.history.pushState({}, "", "/economy/nk3?run=0123456789abcdef");
-    render(<Nk3Lab withImpulses />);
-    expect(await screen.findByText(/impulse-response run/)).toBeInTheDocument();
+    window.history.pushState({}, "", "/economy/nk3/impulse-responses?run=0123456789abcdef");
+    render(<Nk3ImpulseLab />);
+    expect(await screen.findByText(/Loaded the inputs of run 01234567/)).toBeInTheDocument();
     expect(screen.getByLabelText(A)).toHaveValue("1.2");
     expect(screen.getByLabelText(BETA)).toHaveValue("2.5");
     // Scoped to the impulse panel: the schools panel (3.5) lists the same presets.
@@ -712,13 +713,13 @@ describe("Nk3Lab: save, reopen and reference run (slice check 4)", () => {
     await within(panel).findByRole("option", { name: "Cost-push persistent" });
     expect(screen.getByLabelText("Shock preset")).toHaveValue("cost_push.persistent");
     expect(within(panel).getByLabelText(/^Persistence ρ/)).toHaveValue("0.35");
-    expect(screen.getByLabelText(/^IRF horizon/)).toHaveValue("27");
+    expect(screen.getByLabelText(/^Horizon/)).toHaveValue("27");
     expect(methods.filter((m) => m === "POST")).toEqual([]);
   });
 
-  it("with the panels, reopens a schools run: preset, persistence and horizon in the Schools panel, the NK form untouched", async () => {
+  it("reopens a schools run: preset, persistence and horizon in the Schools panel", async () => {
     // Roadmap 3.5 (plan D6, slice 3): a schools run stores only {preset, persistence, horizon};
-    // the three sets supply the parameters, so the form on the page keeps its own values.
+    // the three sets supply the parameters.
     // monetary.persistent, 0.45 and 23 are values no other test here uses.
     const library = [
       {
@@ -754,9 +755,9 @@ describe("Nk3Lab: save, reopen and reference run (slice check 4)", () => {
       );
     });
     vi.stubGlobal("fetch", fn);
-    window.history.pushState({}, "", "/economy/nk3?run=0123456789abcdef");
-    render(<Nk3Lab withImpulses />);
-    expect(await screen.findByText(/schools-of-thought run/)).toBeInTheDocument();
+    window.history.pushState({}, "", "/economy/nk3/schools?run=0123456789abcdef");
+    render(<Nk3SchoolsLab />);
+    expect(await screen.findByText(/Loaded the inputs of run 01234567/)).toBeInTheDocument();
     const panel = screen.getByRole("region", { name: "Schools of thought" });
     await within(panel).findByRole("option", { name: "Monetary persistent" });
     expect(within(panel).getByLabelText("Shock for the three sets")).toHaveValue(
@@ -764,13 +765,12 @@ describe("Nk3Lab: save, reopen and reference run (slice check 4)", () => {
     );
     expect(within(panel).getByLabelText(/^Persistence/)).toHaveValue("0.45");
     expect(within(panel).getByLabelText(/^(?!Slider).*horizon/i)).toHaveValue("23");
-    // The NK form is not the run's: it keeps its defaults (a = 1, beta = 2).
-    expect(screen.getByLabelText(A)).toHaveValue("1");
-    expect(screen.getByLabelText(BETA)).toHaveValue("2");
+    // The three sets supply the parameters, so the page has no form for them.
+    expect(screen.queryByLabelText(A)).not.toBeInTheDocument();
     expect(methods.filter((m) => m === "POST")).toEqual([]);
   });
 
-  it("with the panels, reopens a Monte Carlo run: parameters in the NK form, shocks, paths, horizon and seed in the Monte Carlo panel, nothing sent", async () => {
+  it("reopens a Monte Carlo run: parameters in the NK form, shocks, paths, horizon and seed in the Monte Carlo panel, nothing sent", async () => {
     // Roadmap 3.6 (plan D1, slice 3): a Monte Carlo run stores the NK parameters, the random
     // shocks, the horizon, N and the seed. The values below are used by no other test here
     // (kappa a phi_pi = 0.2616 < 2 (1 - a phi_x) = 1.425, so they are stable).
@@ -785,9 +785,9 @@ describe("Nk3Lab: save, reopen and reference run (slice check 4)", () => {
       seed: 271828,
     });
     const calls = mockApi(mc);
-    window.history.pushState({}, "", "/economy/nk3?run=0123456789abcdef");
-    render(<Nk3Lab withImpulses />);
-    expect(await screen.findByText(/Monte Carlo run/)).toBeInTheDocument();
+    window.history.pushState({}, "", "/economy/nk3/monte-carlo?run=0123456789abcdef");
+    render(<Nk3MonteCarloLab />);
+    expect(await screen.findByText(/Loaded the inputs of run 01234567/)).toBeInTheDocument();
     // The NK form holds the stored parameters.
     expect(screen.getByLabelText(A)).toHaveValue("1.15");
     expect(screen.getByLabelText(KAPPA)).toHaveValue("0.35");
@@ -805,12 +805,12 @@ describe("Nk3Lab: save, reopen and reference run (slice check 4)", () => {
     expect(within(g2).getByLabelText(/^Persistence/)).toHaveValue("0.35");
     expect(within(g2).getByLabelText(/^Standard deviation/)).toHaveValue("0.45");
     expect(within(panel).getByLabelText(/^Number of paths/)).toHaveValue("350");
-    expect(within(panel).getByLabelText(/^Monte Carlo horizon/)).toHaveValue("21");
+    expect(within(panel).getByLabelText(/^Horizon/)).toHaveValue("21");
     expect(within(panel).getByLabelText(/^Seed/)).toHaveValue("271828");
     expect(calls.filter((c) => c.startsWith("POST"))).toEqual([]);
   });
 
-  it("with the panels, reopens a sensitivity run: parameters in the NK form, outcome, shock, horizon, delta and sweep in the Sensitivity panel, nothing sent", async () => {
+  it("reopens a sensitivity run: parameters in the NK form, outcome, shock, horizon, delta and sweep in the Sensitivity panel, nothing sent", async () => {
     // Roadmap 3.7 (plan D7, slice 3): a sensitivity run stores the NK parameters, the outcome, the
     // preset, persistence, horizon, delta and the sweep (parameter, range, points). The values
     // below are used by no other test here (kappa a phi_pi = 0.2616 < 2 (1 - a phi_x) = 1.425, so
@@ -858,9 +858,9 @@ describe("Nk3Lab: save, reopen and reference run (slice check 4)", () => {
         );
       }),
     );
-    window.history.pushState({}, "", "/economy/nk3?run=0123456789abcdef");
-    render(<Nk3Lab withImpulses />);
-    expect(await screen.findByText(/sensitivity run/)).toBeInTheDocument();
+    window.history.pushState({}, "", "/economy/nk3/sensitivity?run=0123456789abcdef");
+    render(<Nk3SensitivityLab />);
+    expect(await screen.findByText(/Loaded the inputs of run 01234567/)).toBeInTheDocument();
     // The NK form holds the stored parameters.
     expect(screen.getByLabelText(A)).toHaveValue("1.15");
     expect(screen.getByLabelText(KAPPA)).toHaveValue("0.35");
@@ -873,7 +873,7 @@ describe("Nk3Lab: save, reopen and reference run (slice check 4)", () => {
     expect(within(panel).getByLabelText("Outcome")).toHaveValue("cumulative_output");
     expect(within(panel).getByLabelText("Shock")).toHaveValue("monetary.persistent");
     expect(within(panel).getByLabelText(/^Shock persistence/)).toHaveValue("0.35");
-    expect(within(panel).getByLabelText(/^Sensitivity horizon/)).toHaveValue("27");
+    expect(within(panel).getByLabelText(/^Horizon/)).toHaveValue("27");
     expect(within(panel).getByLabelText(/^Tornado change/)).toHaveValue("0.15");
     expect(within(panel).getByLabelText("Parameter to sweep")).toHaveValue("phi_pi");
     expect(within(panel).getByLabelText(/^Sweep from/)).toHaveValue("0.2");

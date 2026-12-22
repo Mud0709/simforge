@@ -34,6 +34,7 @@ import type { Nk3Parameters, SensitivityResponse } from "@/lib/api/client";
 import { Nk3SensitivityPanel } from "./Nk3SensitivityPanel";
 
 // Plotly needs a real browser; the mock keeps the traces it was handed (as JSON in an attribute).
+vi.mock("./GraphTabs", async () => await import("./GraphTabs.all"));
 vi.mock("./PlotlyChart", () => ({
   PlotlyChart: ({ title, data }: { title: string; data: unknown }) => (
     <div role="img" aria-label={title} data-traces={JSON.stringify(data)} />
@@ -268,7 +269,7 @@ const OUTCOME = () => screen.getByLabelText("Outcome") as HTMLSelectElement;
 const SHOCK = () => screen.getByLabelText("Shock") as HTMLSelectElement;
 const PARAM = () => screen.getByLabelText("Parameter to sweep") as HTMLSelectElement;
 const RHO = () => screen.getByLabelText(/^Shock persistence/);
-const H = () => screen.getByLabelText(/^Sensitivity horizon/);
+const H = () => screen.getByLabelText(/^Horizon/);
 const DELTA = () => screen.getByLabelText(/^Tornado change/);
 const LO = () => screen.getByLabelText(/^Sweep from/);
 const HI = () => screen.getByLabelText(/^Sweep to/);
@@ -431,11 +432,11 @@ describe("Nk3SensitivityPanel: the form and the request", () => {
     expect(screen.queryByRole("table")).toBeNull();
   });
 
-  it("refuses a non-finite parameter of the form above without sending anything", async () => {
+  it("refuses a non-finite model parameter without sending anything", async () => {
     const fn = mockApi();
     await panel({ parameters: { ...PARAMS, kappa: Number.NaN } });
     await run();
-    expect(screen.getByRole("alert")).toHaveTextContent(/parameters/i);
+    expect(screen.getByRole("alert")).toHaveTextContent(/economy and policy rule/i);
     expect(posts(fn)).toHaveLength(0);
   });
 });

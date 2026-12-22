@@ -14,8 +14,11 @@ export default function QuadraticDragPage() {
         lead="Throw a ball through real air and compare it with the same throw in a vacuum."
         links={
           <>
+            <Link href="/physics/projectile/quadratic-drag/best-angle">
+              Find the best launch angle in real air
+            </Link>
             <Link href="/physics/projectile">
-              ← Projectile motion with linear drag (exact solution)
+              Projectile motion with linear drag (exact solution)
             </Link>
           </>
         }

@@ -11,7 +11,12 @@ export const MENUS: NavMenu[] = [
         heading: "Motion",
         links: [
           { href: "/physics/projectile", label: "Projectile" },
+          { href: "/physics/projectile/best-angle", label: "Best launch angle" },
           { href: "/physics/projectile/quadratic-drag", label: "Quadratic drag" },
+          {
+            href: "/physics/projectile/quadratic-drag/best-angle",
+            label: "Best angle in real air",
+          },
           { href: "/physics/projectile/integrators", label: "Integrators" },
         ],
       },
@@ -19,6 +24,7 @@ export const MENUS: NavMenu[] = [
         heading: "Oscillations",
         links: [
           { href: "/physics/oscillator", label: "Oscillators" },
+          { href: "/physics/oscillator/resonance", label: "Resonance curve" },
           { href: "/physics/oscillator/integrators", label: "Oscillator integrators" },
         ],
       },
@@ -26,6 +32,7 @@ export const MENUS: NavMenu[] = [
         heading: "Collisions and gases",
         links: [
           { href: "/physics/collisions", label: "Collisions" },
+          { href: "/physics/collisions/discs", label: "Discs in a box" },
           { href: "/physics/gas", label: "Gas" },
         ],
       },
@@ -47,7 +54,16 @@ export const MENUS: NavMenu[] = [
           { href: "/economy/solow", label: "Solow growth" },
           { href: "/economy/multiplier", label: "Multiplier" },
           { href: "/economy/ad-as", label: "AD-AS" },
+        ],
+      },
+      {
+        heading: "New Keynesian model",
+        links: [
           { href: "/economy/nk3", label: "NK model" },
+          { href: "/economy/nk3/impulse-responses", label: "Impulse responses" },
+          { href: "/economy/nk3/schools", label: "Schools of thought" },
+          { href: "/economy/nk3/monte-carlo", label: "Monte Carlo" },
+          { href: "/economy/nk3/sensitivity", label: "Sensitivity" },
         ],
       },
     ],
@@ -59,6 +75,7 @@ export const MENUS: NavMenu[] = [
         heading: "Data",
         links: [
           { href: "/quant/datasets", label: "Datasets" },
+          { href: "/quant/clean", label: "Clean" },
           { href: "/quant/explore", label: "Explore" },
         ],
       },
@@ -66,7 +83,9 @@ export const MENUS: NavMenu[] = [
         heading: "Statistics",
         links: [
           { href: "/quant/correlation", label: "Correlation" },
+          { href: "/quant/correlation/coverage", label: "Correlation intervals" },
           { href: "/quant/regression", label: "Regression" },
+          { href: "/quant/regression/coverage", label: "Regression intervals" },
         ],
       },
       {
@@ -74,12 +93,15 @@ export const MENUS: NavMenu[] = [
         links: [
           { href: "/quant/series", label: "Series" },
           { href: "/quant/forecast", label: "Forecast" },
+          { href: "/quant/forecast/coverage", label: "Forecast intervals" },
         ],
       },
       {
         heading: "Backtesting",
         links: [
           { href: "/quant/backtest", label: "Backtest" },
+          { href: "/quant/backtest/out-of-sample", label: "Out of sample" },
+          { href: "/quant/backtest/sharpe-coverage", label: "Sharpe ratio intervals" },
           { href: "/quant/overfitting", label: "Overfitting" },
         ],
       },

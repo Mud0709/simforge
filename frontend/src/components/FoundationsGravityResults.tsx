@@ -75,7 +75,6 @@ function ChartsView({ result: r }: Props) {
   }, [r]);
 
   if (orbit && r.samples) {
-    const s = r.samples;
     return (
       <GraphTabs>
         <Graph name="Field strength">

@@ -14,6 +14,7 @@ export default function OscillatorPage() {
         lead="Pull a mass on a spring, let go, then add friction or a push."
         links={
           <>
+            <Link href="/physics/oscillator/resonance">Measure the resonance curve</Link>
             <Link href="/physics/oscillator/integrators">
               Compare integrators on the oscillator
             </Link>

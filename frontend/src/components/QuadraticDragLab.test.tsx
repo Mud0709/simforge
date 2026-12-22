@@ -3,6 +3,7 @@ import userEvent from "@testing-library/user-event";
 import { vi } from "vitest";
 
 import type { QuadraticAngleSweepResponse, QuadraticDragResponse } from "@/lib/api/client";
+import { QuadraticAngleSweepLab } from "./QuadraticAngleSweepPanel";
 import { QuadraticDragLab } from "./QuadraticDragLab";
 
 // Plotly needs a real browser; the E2E test draws the charts. Here each chart's traces are
@@ -444,20 +445,18 @@ describe("QuadraticDragLab", () => {
   });
 });
 
-describe("QuadraticDragLab: the launch-angle sweep", () => {
+describe("QuadraticAngleSweepLab: the launch-angle sweep on its own page", () => {
   async function sweep(body: unknown = SWEEP, angles = "13", status = 200) {
-    render(<QuadraticDragLab />);
-    await run();
-    const results = region("Results");
-    const n = results.getByLabelText(/^Number of angles/);
+    render(<QuadraticAngleSweepLab />);
+    const n = screen.getByLabelText(/^Number of angles/);
     await userEvent.clear(n);
     await userEvent.type(n, angles);
     const fetchMock = mockFetch(status, body);
-    await userEvent.click(results.getByRole("button", { name: "Sweep launch angle" }));
+    await userEvent.click(screen.getByRole("button", { name: "Sweep launch angle" }));
     return fetchMock;
   }
 
-  it("sweeps with the run's parameters and solver and the chosen number of angles", async () => {
+  it("sweeps with its settings and the chosen number of angles", async () => {
     const fetchMock = await sweep();
     expect(await screen.findByTestId("best-angle")).toBeInTheDocument();
     const [url, init] = fetchMock.mock.calls[0]!;
@@ -503,12 +502,10 @@ describe("QuadraticDragLab: the launch-angle sweep", () => {
     expect(traces[3]!.y).toEqual([40.788649]);
   });
 
-  it("puts the sweep's aggregated checks under Validation, naming the worst angle", async () => {
+  it("puts the sweep's aggregated checks under it, naming the worst angle", async () => {
     await sweep();
     await screen.findByTestId("best-angle");
-    const checks = within(
-      region("Validation").getByRole("region", { name: "Angle sweep: checks over every run" }),
-    );
+    const checks = region("Angle sweep: checks over every run");
     expect(checks.getByTestId("check-energy_balance")).toHaveTextContent("Pass");
     expect(checks.getByTestId("check-interior_peaks")).toHaveTextContent("Pass");
     expect(checks.getByText(/largest value \/ threshold is at 60°/)).toBeInTheDocument();
@@ -519,24 +516,13 @@ describe("QuadraticDragLab: the launch-angle sweep", () => {
     const [energy, peaks, cost] = SWEEP_BASE.checks;
     await sweep({ ...SWEEP_BASE, checks: [cost, peaks, energy] });
     await screen.findByTestId("best-angle");
-    const checks = within(
-      region("Validation").getByRole("region", { name: "Angle sweep: checks over every run" }),
-    );
+    const checks = region("Angle sweep: checks over every run");
     expect(
       checks.getByText(
         /The sweep's own checks are Interior peaks on the grid and Runs and solver evaluations\./,
       ),
     ).toBeInTheDocument();
     expect(checks.queryByText(/last two rows/)).not.toBeInTheDocument();
-  });
-
-  it("keeps the chosen number of angles for the next simulation's sweep", async () => {
-    await sweep();
-    await screen.findByTestId("best-angle");
-    mockFetch(200, { ...BASE, metadata: { ...BASE.metadata, run_id: "q-run-2" } });
-    await userEvent.click(screen.getByRole("button", { name: "Launch" }));
-    await screen.findByText(/Showing run q-run-2/);
-    expect(region("Results").getByLabelText(/^Number of angles/)).toHaveValue("13");
   });
 
   it("says when the best angle has no estimate (an edge), without a ± value", async () => {
@@ -562,33 +548,23 @@ describe("QuadraticDragLab: the launch-angle sweep", () => {
   });
 
   it("checks the number of angles before calling the API", async () => {
-    render(<QuadraticDragLab />);
-    await run();
-    const results = region("Results");
-    const n = results.getByLabelText(/^Number of angles/);
+    render(<QuadraticAngleSweepLab />);
+    const n = screen.getByLabelText(/^Number of angles/);
     // The contract's default, 91 (1-degree steps).
     expect(n).toHaveValue("91");
     await userEvent.clear(n);
     await userEvent.type(n, "9");
     const fetchMock = mockFetch(200, SWEEP);
-    await userEvent.click(results.getByRole("button", { name: "Sweep launch angle" }));
-    expect(results.getByText("Must be ≥ 10")).toBeInTheDocument();
+    await userEvent.click(screen.getByRole("button", { name: "Sweep launch angle" }));
+    expect(screen.getByText("Must be ≥ 10")).toBeInTheDocument();
     expect(fetchMock).not.toHaveBeenCalled();
   });
 
-  it("can pin the sweep as the reference run, and a new simulation clears it", async () => {
+  it("can pin the sweep as the reference run", async () => {
     await sweep();
     await screen.findByTestId("best-angle");
     await userEvent.click(screen.getByRole("button", { name: "Pin sweep as reference run" }));
     expect(screen.getByText("This sweep is the reference run.")).toBeInTheDocument();
-
-    mockFetch(200, { ...BASE, metadata: { ...BASE.metadata, run_id: "q-run-2" } });
-    await userEvent.click(screen.getByRole("button", { name: "Launch" }));
-    await screen.findByText(/Showing run q-run-2/);
-    expect(screen.queryByTestId("best-angle")).not.toBeInTheDocument();
-    expect(
-      screen.queryByRole("region", { name: "Angle sweep: checks over every run" }),
-    ).not.toBeInTheDocument();
   });
 });
 

@@ -1,17 +1,42 @@
-import { reopenLink } from "./pages";
+import { existsSync } from "node:fs";
+import { join } from "node:path";
+
+import { MENUS } from "../nav/menus";
+import { PAGES, reopenLink } from "./pages";
+
+/** Every page a link can lead to must exist, or the link is a 404. */
+const pageExists = (href: string) =>
+  existsSync(join(process.cwd(), "src/app", href.split("?")[0]!, "page.tsx"));
+
+describe("the pages behind the links", () => {
+  it("every menu link has a page", () => {
+    const hrefs = MENUS.flatMap((m) => m.groups.flatMap((g) => g.links.map((l) => l.href)));
+    expect(hrefs.filter((h) => !pageExists(h))).toEqual([]);
+  });
+
+  it("every model has a page", () => {
+    expect(Object.entries(PAGES).filter(([, page]) => !pageExists(page))).toEqual([]);
+  });
+});
 
 describe("reopenLink", () => {
-  it("reopens each sweep on its own drag law's page", () => {
-    expect(reopenLink("physics.projectile.angle_sweep", "r1")).toBe("/physics/projectile?run=r1");
+  it("reopens each sweep on its own drag law's best-angle page", () => {
+    expect(reopenLink("physics.projectile.angle_sweep", "r1")).toBe(
+      "/physics/projectile/best-angle?run=r1",
+    );
     expect(reopenLink("physics.projectile.quadratic_angle_sweep", "r2")).toBe(
-      "/physics/projectile/quadratic-drag?run=r2",
+      "/physics/projectile/quadratic-drag/best-angle?run=r2",
     );
   });
 
-  it("reopens a backtest on the backtest page", () => {
+  it("reopens each backtesting run on its own page", () => {
     expect(reopenLink("quant.backtest.run", "r4")).toBe("/quant/backtest?run=r4");
-    expect(reopenLink("quant.backtest.walk_forward", "r5")).toBe("/quant/backtest?run=r5");
-    expect(reopenLink("quant.backtest.walk_forward.coverage", "r6")).toBe("/quant/backtest?run=r6");
+    expect(reopenLink("quant.backtest.walk_forward", "r5")).toBe(
+      "/quant/backtest/out-of-sample?run=r5",
+    );
+    expect(reopenLink("quant.backtest.walk_forward.coverage", "r6")).toBe(
+      "/quant/backtest/sharpe-coverage?run=r6",
+    );
     expect(reopenLink("quant.backtest.overfit", "r7")).toBe("/quant/overfitting?run=r7");
   });
 
@@ -27,9 +52,9 @@ describe("reopenLink: the oscillator (roadmap 2.3, D15)", () => {
 });
 
 describe("reopenLink: collisions (roadmap 4.2, D11)", () => {
-  it("reopens a line run and a discs run on the one collisions page", () => {
+  it("reopens a line run and a discs run each on its own page", () => {
     expect(reopenLink("physics.collisions.line", "r5")).toBe("/physics/collisions?run=r5");
-    expect(reopenLink("physics.collisions.discs", "r6")).toBe("/physics/collisions?run=r6");
+    expect(reopenLink("physics.collisions.discs", "r6")).toBe("/physics/collisions/discs?run=r6");
   });
 });
 

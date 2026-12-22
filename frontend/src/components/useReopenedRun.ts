@@ -8,9 +8,7 @@ import { useQuantData } from "@/lib/quant/dataset";
 /**
  * If the page was opened with `?run=<id>`, fetch that run and hand it to `apply` (which fills
  * the form). Nothing is run: the user presses Run. Returns a note to show, or an error if the
- * run is missing or belongs to another model. Runs of `elsewhere` (models another section of
- * the same page reopens) are left to that section, silently; such a section passes
- * `reportFailures: false` so a missing run is reported once, by the page's first section.
+ * run is missing or belongs to another model.
  *
  * The Quant pages send the user to the dataset page to choose the file again, and coming back
  * has no `?run`. So the reopened run is kept beside the dataset (in memory) and applied again.
@@ -18,8 +16,6 @@ import { useQuantData } from "@/lib/quant/dataset";
 export function useReopenedRun(
   modelIds: readonly string[],
   apply: (run: LoggedRun) => string | void,
-  elsewhere: readonly string[] = [],
-  reportFailures = true,
 ): { note: string | null; error: string | null; forget: () => void } {
   const [note, setNote] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -32,7 +28,7 @@ export function useReopenedRun(
     let current = true;
     (runId ? getExperiment(runId) : Promise.resolve(kept as LoggedRun))
       .then((run) => {
-        if (!current || elsewhere.includes(run.model_id)) return;
+        if (!current) return;
         const shortId = run.run_id.slice(0, 8);
         if (!modelIds.includes(run.model_id)) {
           setError(
@@ -50,8 +46,7 @@ export function useReopenedRun(
         );
       })
       .catch((err: unknown) => {
-        if (current && reportFailures)
-          setError(err instanceof ApiError ? err.message : "Unexpected error");
+        if (current) setError(err instanceof ApiError ? err.message : "Unexpected error");
       });
     return () => {
       current = false;

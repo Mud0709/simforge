@@ -4,6 +4,7 @@ import { vi } from "vitest";
 
 import type { OscillatorResponse } from "@/lib/api/client";
 import { OscillatorLab } from "./OscillatorLab";
+import { ResonanceLab } from "./ResonanceSweepPanel";
 
 // Plotly needs a real browser; the E2E test draws the charts. Here each chart's traces are
 // recorded by title, so a test can read what would be drawn.
@@ -615,64 +616,10 @@ const stored = (model_id: string, inputs: unknown) => ({
   headline: "h",
 });
 
-describe("OscillatorLab: the resonance sweep panel", () => {
+describe("ResonanceLab: the resonance sweep on its own page", () => {
   afterEach(() => window.history.pushState({}, "", "/"));
 
-  it("shows the panel before any simulation, and leaves the simulation form's labels unique", () => {
-    render(<OscillatorLab />);
-    expect(sweepPanel().getByRole("button", { name: "Sweep drive frequency" })).toBeEnabled();
-    // Both forms are on one page: the simulation's own labels must still find one field each.
-    for (const label of [
-      /^Mass/,
-      /^Spring constant/,
-      /^Damping coefficient/,
-      /^Drive amplitude/,
-      /^Duration/,
-      /^Relative tolerance/,
-      /^Absolute tolerance/,
-    ]) {
-      expect(field(label)).toBeInTheDocument();
-    }
-    expect(screen.getByLabelText("Method")).toHaveValue("DOP853");
-    // The panel is not part of the simulation's Workspace regions.
-    expect(
-      region("Parameters").queryByRole("button", { name: "Sweep drive frequency" }),
-    ).toBeNull();
-    expect(region("Results").queryByRole("button", { name: "Sweep drive frequency" })).toBeNull();
-  });
-
-  it("sweeps with its own inputs, not the simulation form's, and leaves the simulation alone", async () => {
-    const calls = mockRoutes();
-    render(<OscillatorLab />);
-    await userEvent.clear(field(/^Damping coefficient/));
-    await userEvent.type(field(/^Damping coefficient/), "5");
-    await userEvent.click(sweepPanel().getByRole("button", { name: "Sweep drive frequency" }));
-    expect(await screen.findByTestId("peak-frequency")).toHaveTextContent("4.9497");
-    expect(calls.map((c) => c.call)).toEqual(["POST /api/v1/physics/oscillator/resonance-sweep"]);
-    const sent = calls[0]!.body as { parameters: Record<string, number> };
-    expect(sent.parameters.damping_coefficient).toBe(1); // the panel's default, not 5
-    expect(Object.keys(sent.parameters)).not.toContain("drive_angular_frequency");
-    // The simulation shows nothing new and is not marked out of date by a sweep.
-    expect(region("Results").queryByText("Final displacement (numerical)")).toBeNull();
-    expect(screen.queryByText(/inputs have changed/)).not.toBeInTheDocument();
-  });
-
-  it("keeps the sweep on screen when a simulation runs, and the simulation when a sweep runs", async () => {
-    mockRoutes();
-    render(<OscillatorLab />);
-    await userEvent.click(sweepPanel().getByRole("button", { name: "Sweep drive frequency" }));
-    await screen.findByTestId("peak-frequency");
-    await userEvent.click(screen.getByRole("button", { name: "Run simulation" }));
-    await screen.findByText(/Run complete/);
-    expect(screen.getByTestId("peak-frequency")).toBeInTheDocument();
-    expect(valueOf("Final displacement (numerical)")).toHaveTextContent("0.02 m");
-    // Both runs have their own record; the simulation's checks are not the sweep's.
-    expect(region("Validation").getByText("osc-run-2")).toBeInTheDocument();
-    expect(sweepPanel().getByText("osc-sweep-1")).toBeInTheDocument();
-    expect(region("Validation").queryByText("osc-sweep-1")).toBeNull();
-  });
-
-  it("reopens a saved sweep: fills the panel from the stored inputs, runs nothing, leaves the simulation form", async () => {
+  it("reopens a saved sweep: fills the settings from the stored inputs and runs nothing", async () => {
     const calls = mockRoutes(
       stored(SWEEP_ID, {
         parameters: {
@@ -688,28 +635,25 @@ describe("OscillatorLab: the resonance sweep panel", () => {
         n_frequencies: 33,
       }),
     );
-    window.history.pushState({}, "", "/physics/oscillator?run=0123456789abcdef");
-    render(<OscillatorLab />);
+    window.history.pushState({}, "", "/physics/oscillator/resonance?run=0123456789abcdef");
+    render(<ResonanceLab />);
     expect(await screen.findByText(/Loaded the inputs of run 01234567/)).toBeInTheDocument();
     const p = sweepPanel();
-    expect(p.getByLabelText(/^Sweep mass/)).toHaveValue("2.2");
-    expect(p.getByLabelText(/^Sweep spring constant/)).toHaveValue("41");
-    expect(p.getByLabelText(/^Sweep damping coefficient/)).toHaveValue("1.7");
-    expect(p.getByLabelText(/^Sweep drive amplitude/)).toHaveValue("0.6");
+    expect(p.getByLabelText(/^Mass/)).toHaveValue("2.2");
+    expect(p.getByLabelText(/^Spring constant/)).toHaveValue("41");
+    expect(p.getByLabelText(/^Damping coefficient/)).toHaveValue("1.7");
+    expect(p.getByLabelText(/^Drive amplitude/)).toHaveValue("0.6");
     expect(p.getByLabelText(/^Lowest drive frequency/)).toHaveValue("2");
     expect(p.getByLabelText(/^Highest drive frequency/)).toHaveValue("9");
     expect(p.getByLabelText(/^Settle tolerance/)).toHaveValue("0.00001");
     expect(p.getByLabelText(/^Number of frequencies/)).toHaveValue("33");
-    expect(p.getByLabelText("Sweep solver method")).toHaveValue("RK45");
-    expect(p.getByLabelText(/^Sweep relative tolerance/)).toHaveValue("1e-9");
-    // The simulation form keeps its defaults, there is no error, and nothing was computed.
-    expect(field(/^Mass/)).toHaveValue("1");
-    expect(field(/^Damping coefficient/)).toHaveValue("0.5");
+    expect(p.getByLabelText("Method")).toHaveValue("RK45");
+    expect(p.getByLabelText(/^Relative tolerance/)).toHaveValue("1e-9");
     expect(screen.queryByRole("alert")).toBeNull();
     expect(calls.filter((c) => c.call.startsWith("POST"))).toEqual([]);
   });
 
-  it("still reopens a plain oscillator run into the simulation form, leaving the sweep panel alone", async () => {
+  it("still reopens a plain oscillator run into the simulation form", async () => {
     mockRoutes(
       stored("physics.oscillator", {
         parameters: { ...PARAMS, mass: 2.5, spring_constant: 40 },
@@ -722,16 +666,14 @@ describe("OscillatorLab: the resonance sweep panel", () => {
     expect(await screen.findByText(/Loaded the inputs of run 01234567/)).toBeInTheDocument();
     expect(field(/^Mass/)).toHaveValue("2.5");
     expect(field(/^Spring constant/)).toHaveValue("40");
-    expect(sweepPanel().getByLabelText(/^Sweep mass/)).toHaveValue("1");
-    expect(sweepPanel().getByLabelText(/^Sweep spring constant/)).toHaveValue("25");
   });
 
-  it("refuses a run of another model as before (no sweep panel change)", async () => {
+  it("refuses a run of another model and keeps the defaults", async () => {
     mockRoutes(stored("economy.solow", {}));
-    window.history.pushState({}, "", "/physics/oscillator?run=0123456789abcdef");
-    render(<OscillatorLab />);
+    window.history.pushState({}, "", "/physics/oscillator/resonance?run=0123456789abcdef");
+    render(<ResonanceLab />);
     expect(await screen.findByRole("alert")).toHaveTextContent(/economy\.solow run/);
-    expect(sweepPanel().getByLabelText(/^Sweep mass/)).toHaveValue("1");
+    expect(sweepPanel().getByLabelText(/^Mass/)).toHaveValue("1");
   });
 });
 

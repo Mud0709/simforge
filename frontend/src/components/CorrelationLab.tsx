@@ -127,22 +127,18 @@ function MatrixSection() {
   const [scatter, setScatter] = useState<ExploreResponse | null>(null);
   const latest = useRef(0);
 
-  const reopened = useReopenedRun(
-    MATRIX_MODELS,
-    (run) => {
-      const inputs = run.inputs as { columns: number[]; confidence: Confidence };
-      const cols = reopenedColumns(
-        run,
-        dataset,
-        recipe,
-        inputs.columns.map((c) => ["column", c]),
-      );
-      setColumnsText(inputs.columns.map(cols.name).filter(Boolean).join("\n"));
-      setConfidence(inputs.confidence);
-      return cols.note;
-    },
-    COVERAGE_MODELS,
-  );
+  const reopened = useReopenedRun(MATRIX_MODELS, (run) => {
+    const inputs = run.inputs as { columns: number[]; confidence: Confidence };
+    const cols = reopenedColumns(
+      run,
+      dataset,
+      recipe,
+      inputs.columns.map((c) => ["column", c]),
+    );
+    setColumnsText(inputs.columns.map(cols.name).filter(Boolean).join("\n"));
+    setConfidence(inputs.confidence);
+    return cols.note;
+  });
 
   const names = parseNames(columnsText, dataset?.columns);
   const key = JSON.stringify([dataset?.sha256, dataset?.options, recipe, names, confidence]);
@@ -397,7 +393,8 @@ function MatrixSection() {
   );
 }
 
-function CoverageSection() {
+/** How often the intervals of CorrelationLab contain the truth, by simulation. */
+export function CorrelationCoverageLab() {
   const [rho, setRho] = useState("0.5");
   const [n, setN] = useState("20");
   const [reps, setReps] = useState("5000");
@@ -408,27 +405,22 @@ function CoverageSection() {
   const [error, setError] = useState<string | null>(null);
   const [result, setResult] = useState<CoverageResponse | null>(null);
   const [resultKey, setResultKey] = useState<string | null>(null);
-  const reopened = useReopenedRun(
-    COVERAGE_MODELS,
-    (run) => {
-      const i = run.inputs as {
-        rho: number;
-        n: number;
-        replications: number;
-        confidence: Confidence;
-        scenario: "normal" | "t3";
-        seed: number;
-      };
-      setRho(String(i.rho));
-      setN(String(i.n));
-      setReps(String(i.replications));
-      setConfidence(i.confidence);
-      setScenario(i.scenario);
-      setSeed(String(i.seed));
-    },
-    MATRIX_MODELS,
-    false,
-  );
+  const reopened = useReopenedRun(COVERAGE_MODELS, (run) => {
+    const i = run.inputs as {
+      rho: number;
+      n: number;
+      replications: number;
+      confidence: Confidence;
+      scenario: "normal" | "t3";
+      seed: number;
+    };
+    setRho(String(i.rho));
+    setN(String(i.n));
+    setReps(String(i.replications));
+    setConfidence(i.confidence);
+    setScenario(i.scenario);
+    setSeed(String(i.seed));
+  });
   const key = JSON.stringify([rho, n, reps, confidence, scenario, seed]);
   const stale = result !== null && resultKey !== key;
 
@@ -610,10 +602,6 @@ export function CorrelationLab() {
       <section aria-labelledby="corr-heading">
         <h2 id="corr-heading">Correlation</h2>
         <MatrixSection />
-      </section>
-      <section aria-labelledby="coverage-heading">
-        <h2 id="coverage-heading">How often does the interval contain the true correlation?</h2>
-        <CoverageSection />
       </section>
     </>
   );

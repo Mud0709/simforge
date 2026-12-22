@@ -3,7 +3,7 @@ import userEvent from "@testing-library/user-event";
 import { vi } from "vitest";
 
 import type { AngleSweepResponse, ProjectileParameters } from "@/lib/api/client";
-import { AngleSweepPanel } from "./AngleSweepPanel";
+import { AngleSweepLab, AngleSweepPanel } from "./AngleSweepPanel";
 
 // Each chart's traces and layout are recorded by title, so a test can read what would be drawn.
 type Trace = { name?: string; x?: number[]; y?: number[]; mode?: string };
@@ -47,6 +47,7 @@ const CHECKS = [
 ];
 
 const RESPONSE = {
+  parameters: PARAMS,
   checks: CHECKS,
   angles_deg: [0, 45, 90],
   ranges: [0, 12.5, 0],
@@ -143,8 +144,9 @@ describe("AngleSweepPanel", () => {
     expect(await screen.findByText("Best angle (with drag)")).toBeInTheDocument();
     withDrag.unmount();
 
-    mockFetch(200, RESPONSE);
-    render(<AngleSweepPanel parameters={{ ...PARAMS, drag_coefficient: 0 }} />);
+    const vacuum = { ...PARAMS, drag_coefficient: 0 };
+    mockFetch(200, { ...RESPONSE, parameters: vacuum });
+    render(<AngleSweepPanel parameters={vacuum} />);
     await userEvent.click(screen.getByRole("button", { name: "Sweep launch angle" }));
     expect(await screen.findByText("Best angle")).toBeInTheDocument();
     expect(screen.queryByText("Best angle (with drag)")).not.toBeInTheDocument();
@@ -166,5 +168,33 @@ describe("AngleSweepPanel", () => {
       }),
     );
     expect(await screen.findByTestId("best-angle")).toBeInTheDocument();
+  });
+});
+
+describe("AngleSweepLab: the page", () => {
+  afterEach(() => window.history.pushState({}, "", "/"));
+
+  it("sends its own settings, and marks the sweep out of date when one changes", async () => {
+    const fetchMock = mockFetch(200, RESPONSE);
+    render(<AngleSweepLab />);
+    expect(screen.queryByLabelText(/^Launch angle/)).not.toBeInTheDocument();
+    const speed = screen.getByLabelText(/^Initial speed/);
+    await userEvent.clear(speed);
+    await userEvent.type(speed, "31");
+    await userEvent.click(screen.getByRole("button", { name: "Sweep launch angle" }));
+    await screen.findByTestId("best-angle");
+    expect(JSON.parse(fetchMock.mock.calls[0]![1].body).parameters.initial_speed).toBe(31);
+    expect(screen.queryByTestId("sweep-stale")).not.toBeInTheDocument();
+    await userEvent.type(speed, "2");
+    expect(screen.getByTestId("sweep-stale")).toBeInTheDocument();
+  });
+
+  it("sends nothing while a setting is out of range", async () => {
+    const fetchMock = mockFetch(200, RESPONSE);
+    render(<AngleSweepLab />);
+    await userEvent.clear(screen.getByLabelText(/^Mass/));
+    await userEvent.click(screen.getByRole("button", { name: "Sweep launch angle" }));
+    expect(screen.getByText(/A setting is out of range/)).toBeInTheDocument();
+    expect(fetchMock).not.toHaveBeenCalled();
   });
 });

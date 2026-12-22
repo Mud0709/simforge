@@ -5,7 +5,7 @@ import { vi } from "vitest";
 
 import type { OlsCoverageResponse, OlsResponse } from "@/lib/api/client";
 import { type ChosenDataset, QuantDataProvider, useQuantData } from "@/lib/quant/dataset";
-import { RegressionLab } from "./RegressionLab";
+import { RegressionCoverageLab, RegressionLab } from "./RegressionLab";
 
 vi.mock("./PlotlyChart", () => ({
   PlotlyChart: ({ title }: { title: string }) => <div role="img" aria-label={title} />,
@@ -185,14 +185,13 @@ function renderWithData() {
 }
 
 describe("RegressionLab", () => {
-  it("asks for a dataset first but still offers the coverage simulation", () => {
+  it("asks for a dataset first", () => {
     render(
       <QuantDataProvider>
         <RegressionLab />
       </QuantDataProvider>,
     );
     expect(screen.getByTestId("regression-needs-profile")).toBeInTheDocument();
-    expect(screen.getByRole("button", { name: "Run coverage simulation" })).toBeEnabled();
   });
 
   it("sends the choices and shows the coefficients, the fit and the diagnostics", async () => {
@@ -306,7 +305,7 @@ describe("RegressionLab", () => {
     vi.stubGlobal("fetch", fetchMock);
     render(
       <QuantDataProvider>
-        <RegressionLab />
+        <RegressionCoverageLab />
       </QuantDataProvider>,
     );
     await user.clear(screen.getByLabelText(/^Samples/));

@@ -29,7 +29,7 @@
  *       Selected at first: "demand.one_off" if the library has it, else the first entry.
  *     text input "Persistence ρ": rendered ONLY while the selected entry has profile "persistent";
  *       default "0.5"; client bounds [0, 0.95], and [0, 0.9] when kind is "cost_push".
- *     text input "IRF horizon": default "40", whole number in [2, 400].
+ *     text input "Horizon": default "40", whole number in [2, 400].
  *     button "Run impulse responses".
  *   An invalid field is `aria-invalid="true"` after Run is pressed and nothing is sent.
  *   Request body: `{parameters, preset, persistence, horizon}`; `persistence` is the typed number
@@ -72,6 +72,7 @@ import { Nk3ImpulsePanel } from "./Nk3ImpulsePanel";
 
 // Plotly needs a real browser; charts are covered by the E2E test. The mock keeps the traces it
 // was handed (as JSON in an attribute) so a test can read exactly what is drawn.
+vi.mock("./GraphTabs", async () => await import("./GraphTabs.all"));
 vi.mock("./PlotlyChart", () => ({
   PlotlyChart: ({ title, data }: { title: string; data: unknown }) => (
     <div role="img" aria-label={title} data-traces={JSON.stringify(data)} />
@@ -201,7 +202,6 @@ describe("Nk3ImpulsePanel: the preset picker", () => {
     const fn = mockApi(response());
     await open();
     expect(screen.getByRole("region", { name: "Impulse responses" })).toBeInTheDocument();
-    expect(screen.getByRole("heading", { name: "Impulse responses" })).toBeInTheDocument();
     const [url, init] = fn.mock.calls[0]!;
     expect(url).toBe("/api/v1/economy/nk3/impulse-responses/library");
     expect(init?.method ?? "GET").toBe("GET");
@@ -274,8 +274,8 @@ describe("Nk3ImpulsePanel: persistence and the request", () => {
     await pick("demand.persistent");
     await userEvent.clear(screen.getByLabelText(/^Persistence/));
     await userEvent.type(screen.getByLabelText(/^Persistence/), "0.7");
-    await userEvent.clear(screen.getByLabelText(/^IRF horizon/));
-    await userEvent.type(screen.getByLabelText(/^IRF horizon/), "25");
+    await userEvent.clear(screen.getByLabelText(/^Horizon/));
+    await userEvent.type(screen.getByLabelText(/^Horizon/), "25");
     await run();
     await screen.findByTestId("sacrifice-ratio");
     const body = JSON.parse((posts(fn)[0]![1] as RequestInit).body as string);
@@ -288,9 +288,9 @@ describe("Nk3ImpulsePanel: persistence and the request", () => {
     ["demand.persistent", "0.96", /^Persistence/], // above the 0.95 cap (plan D2)
     ["cost_push.persistent", "0.95", /^Persistence/], // above the 0.9 cost-push cap (3.3 D3)
     ["demand.persistent", "-0.1", /^Persistence/],
-    ["demand.one_off", "1", /^IRF horizon/], // below 2
-    ["demand.one_off", "401", /^IRF horizon/], // above 400
-    ["demand.one_off", "10.5", /^IRF horizon/], // not whole
+    ["demand.one_off", "1", /^Horizon/], // below 2
+    ["demand.one_off", "401", /^Horizon/], // above 400
+    ["demand.one_off", "10.5", /^Horizon/], // not whole
   ])("%s with %s is refused client-side and nothing is sent", async (preset, typed, label) => {
     const fn = mockApi(response());
     await open();
@@ -308,16 +308,16 @@ describe("Nk3ImpulsePanel: persistence and the request", () => {
     await pick("demand.persistent");
     await userEvent.clear(screen.getByLabelText(/^Persistence/));
     await userEvent.type(screen.getByLabelText(/^Persistence/), "0.95");
-    await userEvent.clear(screen.getByLabelText(/^IRF horizon/));
-    await userEvent.type(screen.getByLabelText(/^IRF horizon/), "400");
+    await userEvent.clear(screen.getByLabelText(/^Horizon/));
+    await userEvent.type(screen.getByLabelText(/^Horizon/), "400");
     await run();
     await screen.findByTestId("sacrifice-ratio");
     expect(posts(fn)).toHaveLength(1);
     await pick("cost_push.persistent");
     await userEvent.clear(screen.getByLabelText(/^Persistence/));
     await userEvent.type(screen.getByLabelText(/^Persistence/), "0.9");
-    await userEvent.clear(screen.getByLabelText(/^IRF horizon/));
-    await userEvent.type(screen.getByLabelText(/^IRF horizon/), "2");
+    await userEvent.clear(screen.getByLabelText(/^Horizon/));
+    await userEvent.type(screen.getByLabelText(/^Horizon/), "2");
     await run();
     expect(posts(fn)).toHaveLength(2);
   });
@@ -512,11 +512,11 @@ describe("Nk3ImpulsePanel: results for earlier inputs are marked, never hidden",
     await pick("monetary.one_off");
     expect(screen.queryByTestId("irf-stale")).toBeNull();
 
-    await userEvent.clear(screen.getByLabelText(/^IRF horizon/));
-    await userEvent.type(screen.getByLabelText(/^IRF horizon/), "41");
+    await userEvent.clear(screen.getByLabelText(/^Horizon/));
+    await userEvent.type(screen.getByLabelText(/^Horizon/), "41");
     expect(screen.getByTestId("irf-stale")).toBeTruthy();
-    await userEvent.clear(screen.getByLabelText(/^IRF horizon/));
-    await userEvent.type(screen.getByLabelText(/^IRF horizon/), "40");
+    await userEvent.clear(screen.getByLabelText(/^Horizon/));
+    await userEvent.type(screen.getByLabelText(/^Horizon/), "40");
     expect(screen.queryByTestId("irf-stale")).toBeNull();
 
     rerender(<Nk3ImpulsePanel parameters={{ ...PARAMS, kappa: 0.25 }} />);

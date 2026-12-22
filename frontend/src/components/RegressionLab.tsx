@@ -261,32 +261,28 @@ function FitSection() {
   const [resultKey, setResultKey] = useState<string | null>(null);
   const latest = useRef(0);
 
-  const reopened = useReopenedRun(
-    FIT_MODELS,
-    (run) => {
-      const inputs = run.inputs as {
-        response: number;
-        predictors: number[];
-        intercept: boolean;
-        confidence: Confidence;
-        robust: Hc[];
-        time_column: number | null;
-      };
-      const cols = reopenedColumns(run, dataset, recipe, [
-        ["response column", inputs.response],
-        ...inputs.predictors.map((c): [string, number] => ["predictor column", c]),
-        ["date column", inputs.time_column],
-      ]);
-      setResponse(cols.name(inputs.response));
-      setPredictorsText(inputs.predictors.map(cols.name).filter(Boolean).join("\n"));
-      setTimeColumn(cols.name(inputs.time_column));
-      setIntercept(inputs.intercept);
-      setConfidence(inputs.confidence);
-      setRobust(inputs.robust);
-      return cols.note;
-    },
-    COVERAGE_MODELS,
-  );
+  const reopened = useReopenedRun(FIT_MODELS, (run) => {
+    const inputs = run.inputs as {
+      response: number;
+      predictors: number[];
+      intercept: boolean;
+      confidence: Confidence;
+      robust: Hc[];
+      time_column: number | null;
+    };
+    const cols = reopenedColumns(run, dataset, recipe, [
+      ["response column", inputs.response],
+      ...inputs.predictors.map((c): [string, number] => ["predictor column", c]),
+      ["date column", inputs.time_column],
+    ]);
+    setResponse(cols.name(inputs.response));
+    setPredictorsText(inputs.predictors.map(cols.name).filter(Boolean).join("\n"));
+    setTimeColumn(cols.name(inputs.time_column));
+    setIntercept(inputs.intercept);
+    setConfidence(inputs.confidence);
+    setRobust(inputs.robust);
+    return cols.note;
+  });
 
   const predictors = parseNames(predictorsText, dataset?.columns);
   const key = JSON.stringify([
@@ -554,7 +550,8 @@ function FitSection() {
   );
 }
 
-function CoverageSection() {
+/** How often the intervals of RegressionLab contain the truth, by simulation. */
+export function RegressionCoverageLab() {
   const [n, setN] = useState("30");
   const [reps, setReps] = useState("5000");
   const [confidence, setConfidence] = useState<Confidence>(0.95);
@@ -564,25 +561,20 @@ function CoverageSection() {
   const [error, setError] = useState<string | null>(null);
   const [result, setResult] = useState<OlsCoverageResponse | null>(null);
   const [resultKey, setResultKey] = useState<string | null>(null);
-  const reopened = useReopenedRun(
-    COVERAGE_MODELS,
-    (run) => {
-      const i = run.inputs as {
-        n: number;
-        replications: number;
-        confidence: Confidence;
-        scenario: "equal" | "unequal";
-        seed: number;
-      };
-      setN(String(i.n));
-      setReps(String(i.replications));
-      setConfidence(i.confidence);
-      setScenario(i.scenario);
-      setSeed(String(i.seed));
-    },
-    FIT_MODELS,
-    false,
-  );
+  const reopened = useReopenedRun(COVERAGE_MODELS, (run) => {
+    const i = run.inputs as {
+      n: number;
+      replications: number;
+      confidence: Confidence;
+      scenario: "equal" | "unequal";
+      seed: number;
+    };
+    setN(String(i.n));
+    setReps(String(i.replications));
+    setConfidence(i.confidence);
+    setScenario(i.scenario);
+    setSeed(String(i.seed));
+  });
   const key = JSON.stringify([n, reps, confidence, scenario, seed]);
   const stale = result !== null && resultKey !== key;
   const latest = useRef(0);
@@ -732,10 +724,6 @@ export function RegressionLab() {
       <section aria-labelledby="ols-heading">
         <h2 id="ols-heading">Fit a line</h2>
         <FitSection />
-      </section>
-      <section aria-labelledby="ols-coverage-heading">
-        <h2 id="ols-coverage-heading">How often does each interval contain the true slope?</h2>
-        <CoverageSection />
       </section>
     </>
   );
