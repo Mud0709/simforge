@@ -156,11 +156,13 @@ describe("which methods keep the energy right", () => {
     // θ = 0.25: bands 0.25/1.75 = 14% and 0.0625/3.9375 = 1.6%. RK4 loses
     // 1 − (1 − 3.391e-6 + 2.6e-8)^5027 = 1.7%.
     expect(run(0.25, 200, ALL)).toMatch(
-      /^Velocity Verlet and symplectic Euler let the energy swing.*over 200 swings.*off by up to 1\.6% and up to 14%.*RK4 lost 1\.7% of its energy and will keep.*Euler adds.*more than 1000 times/,
+      /^Velocity Verlet and symplectic Euler let the energy swing.*off by up to 1\.6% and up to 14% over 200 swings.*RK4 lost 1\.7% of its energy and will keep.*Euler adds.*more than 1000 times/,
     );
   });
   it("says when RK4 was closer, though it never gets the energy back", () => {
-    expect(run(0.05, 1, ALL)).toMatch(/over one swing.*RK4 ended closer.*never gets it back/);
+    expect(run(0.05, 1, ALL)).toMatch(
+      /over one swing.*RK4 ended closer.*loses a little every swing/,
+    );
     expect(run(0.1, 10, ["rk4"])).toMatch(
       /^RK4 lost less than 0\.01% of its energy over 10 swings/,
     );
@@ -168,7 +170,7 @@ describe("which methods keep the energy right", () => {
   it("says nobody did when the steps are too long", () => {
     // 2π/2.5 = 2.5 steps per swing.
     expect(run(2.5, 200, ALL)).toMatch(
-      /^With only about 2\.5 steps.*couldn't keep the energy right/,
+      /^With only about 2\.5 steps per swing, the energy blew up for/,
     );
     expect(run(3, 200, ["rk4"])).toMatch(/RK4 ended with more than 1000 times/);
     expect(run(1, 1000, ["rk4"])).toContain("lost almost all");

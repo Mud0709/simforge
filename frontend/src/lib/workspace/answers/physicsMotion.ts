@@ -153,19 +153,19 @@ function energyStory(r: Swings): string | null {
   const out: string[] = [];
   if (good.length > 0) {
     out.push(
-      `${capital(names(good))} ${good.length > 1 ? "let the energy swing" : "lets the energy swing"} around the right value: ` +
-        `over ${swings} it was off by ${list(good.map((e) => upTo(e.max_relative_energy_error)))}, without drifting away.`,
+      `${capital(names(good))} ${good.length > 1 ? "let the energy swing" : "lets the energy swing"} around the right value, ` +
+        `off by ${list(good.map((e) => upTo(e.max_relative_energy_error)))} over ${swings}, without drifting away.`,
     );
   } else if (bad.length > 0) {
     const perSwing = (2 * Math.PI) / bad[0]!.theta;
     out.push(
-      `With only about ${num(perSwing, 2)} ${num(perSwing, 2) === "1" ? "step" : "steps"} in each swing, ${names(bad)} couldn't keep the energy right and it blew up.`,
+      `With only about ${num(perSwing, 2)} ${num(perSwing, 2) === "1" ? "step" : "steps"} per swing, the energy blew up for ${names(bad)}.`,
     );
   }
   if (rk4)
     out.push(
       good.length > 0 && lost !== null && Math.abs(lost) < good[0]!.max_relative_energy_error
-        ? `RK4 ended closer, ${small(Math.abs(lost))} off, but loses a little every swing and never gets it back.`
+        ? `RK4 ended closer, ${small(Math.abs(lost))} off, but it loses a little every swing.`
         : rk4Alone(lost, good.length > 0 ? "" : ` over ${swings}`),
     );
   if (euler)
