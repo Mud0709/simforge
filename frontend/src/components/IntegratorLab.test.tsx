@@ -5,6 +5,7 @@ import { vi } from "vitest";
 import type { IntegratorStudyResponse } from "@/lib/api/client";
 import { IntegratorLab } from "./IntegratorLab";
 
+vi.mock("./GraphTabs", async () => await import("./GraphTabs.all"));
 vi.mock("./PlotlyChart", () => ({
   PlotlyChart: ({ title }: { title: string }) => <div role="img" aria-label={title} />,
 }));

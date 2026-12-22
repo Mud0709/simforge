@@ -17,11 +17,12 @@ import {
   AD_AS_SHOCK_KINDS,
 } from "@/lib/economy/adAsFields";
 import { type NumericFieldSpec, validateField } from "@/lib/fields";
+import { TRY_THIS } from "@/lib/workspace/tryThis";
 import { AdAsAssumptions, AdAsCharts, AdAsSummary, AdAsValidation } from "./AdAsResults";
 import { NumberField } from "./NumberField";
 import { ReferenceRunPanel } from "./ReferenceRunPanel";
 import { ShockListEditor, type ShockValues } from "./ShockListEditor";
-import { STALE_INPUTS_NOTE, Workspace, runStatus } from "./Workspace";
+import { STALE_INPUTS_NOTE, Workspace, runStatus, usePreviousRun } from "./Workspace";
 import { useReferenceRun } from "./useReferenceRun";
 import { useReopenedRun } from "./useReopenedRun";
 
@@ -32,6 +33,8 @@ const INITIAL_VALUES: FormValues = Object.fromEntries(
 );
 const PAGE_MODELS = ["economy.ad_as"] as const;
 
+const SENTENCE_FIELDS = [...AD_AS_FIELDS, ...AD_AS_SHOCK_FIELDS];
+
 export function AdAsLab() {
   const [values, setValues] = useState<FormValues>(INITIAL_VALUES);
   const [shocks, setShocks] = useState<ShockValues[]>([AD_AS_DEFAULT_SHOCK]);
@@ -39,6 +42,7 @@ export function AdAsLab() {
   const [status, setStatus] = useState<"idle" | "running">("idle");
   const [apiError, setApiError] = useState<string | null>(null);
   const [result, setResult] = useState<AdAsResponse | null>(null);
+  const previous = usePreviousRun(result);
   const [resultKey, setResultKey] = useState<string | null>(null);
   const currentKey = JSON.stringify({ values, shocks });
   const referenceRun = useReferenceRun();
@@ -119,7 +123,7 @@ export function AdAsLab() {
   );
 
   const form = (
-    <form onSubmit={onSubmit} noValidate aria-label="AD-AS model inputs">
+    <form id="lab-form" onSubmit={onSubmit} noValidate aria-label="AD-AS model inputs">
       {reopened.note && <p className="note">{reopened.note}</p>}
       {reopened.error && (
         <p className="api-error" role="alert">
@@ -152,9 +156,6 @@ export function AdAsLab() {
         Note that cost-push is an inflation shock: s_t adds to this period&apos;s inflation, so
         prices rise while output falls. It must fade (persistence at most 0.9).
       </p>
-      <button type="submit" disabled={status === "running"}>
-        {status === "running" ? "Running…" : "Run model"}
-      </button>
       {apiError && (
         <p className="api-error" role="alert">
           {apiError}
@@ -165,7 +166,16 @@ export function AdAsLab() {
 
   return (
     <Workspace
+      tryThis={TRY_THIS.adAs}
+      fields={SENTENCE_FIELDS}
+      runButton={
+        <button type="submit" form="lab-form" disabled={status === "running"}>
+          {status === "running" ? "Running…" : "Run model"}
+        </button>
+      }
       parameters={form}
+      result={result}
+      previous={previous}
       status={runStatus(status, result)}
       staleNote={result && resultKey !== currentKey ? STALE_INPUTS_NOTE : null}
       reference={
@@ -173,7 +183,11 @@ export function AdAsLab() {
           <ReferenceRunPanel run={referenceRun} current={result} modelIds={PAGE_MODELS} />
         )
       }
-      visualisation={result && <AdAsCharts result={result} reference={referenceRun.response} />}
+      visualisation={
+        result && (
+          <AdAsCharts result={result} reference={referenceRun.response} previous={previous} />
+        )
+      }
       results={result && <AdAsSummary result={result} />}
       assumptions={result && <AdAsAssumptions result={result} />}
       validation={result && <AdAsValidation result={result} />}

@@ -194,7 +194,7 @@ describe("FoundationsKinematicsLab", () => {
     const f = mockApi();
     render(<FoundationsKinematicsLab />);
     await userEvent.click(screen.getByRole("button", { name: "Projectile" }));
-    const th = screen.getByLabelText(/Launch angle/);
+    const th = screen.getByLabelText(/^Launch angle/);
     await userEvent.clear(th);
     await userEvent.type(th, "95");
     await userEvent.click(screen.getByRole("button", { name: "Run" }));

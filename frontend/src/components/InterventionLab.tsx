@@ -15,6 +15,7 @@ import {
   toInterventionForm,
   toInterventionRequest,
 } from "@/lib/foundations/interventionFields";
+import { TRY_THIS } from "@/lib/workspace/tryThis";
 import {
   InterventionAssumptions,
   InterventionCharts,
@@ -23,11 +24,16 @@ import {
 } from "./InterventionResults";
 import { NumberField } from "./NumberField";
 import { ReferenceRunPanel } from "./ReferenceRunPanel";
-import { STALE_INPUTS_NOTE, Workspace, runStatus } from "./Workspace";
+import { STALE_INPUTS_NOTE, Workspace, runStatus, usePreviousRun } from "./Workspace";
 import { useReferenceRun } from "./useReferenceRun";
 import { useReopenedRun } from "./useReopenedRun";
 
 const MODELS = ["economy.foundations.intervention"] as const;
+
+const SENTENCE_FIELDS = [
+  ...INTERVENTION_CURVE_FIELDS,
+  ...Object.values(INTERVENTION_AMOUNT_FIELDS),
+];
 
 /** IB Foundations A3: taxes, subsidies and price controls (Econ 2.7). */
 export function InterventionLab() {
@@ -36,6 +42,7 @@ export function InterventionLab() {
   const [status, setStatus] = useState<"idle" | "running">("idle");
   const [apiError, setApiError] = useState<string | null>(null);
   const [result, setResult] = useState<InterventionResponse | null>(null);
+  const previous = usePreviousRun(result);
   const [resultKey, setResultKey] = useState<string | null>(null);
   const request = toInterventionRequest(form);
   const currentKey = JSON.stringify(request);
@@ -83,7 +90,7 @@ export function InterventionLab() {
   const perUnit = form.kind === "tax" || form.kind === "subsidy";
 
   const formEl = (
-    <form onSubmit={onSubmit} noValidate aria-label="Simulation inputs">
+    <form id="lab-form" onSubmit={onSubmit} noValidate aria-label="Simulation inputs">
       {reopened.note && <p className="note">{reopened.note}</p>}
       {reopened.error && (
         <p className="api-error" role="alert">
@@ -125,9 +132,6 @@ export function InterventionLab() {
           </div>
         )}
       </fieldset>
-      <button type="submit" disabled={status === "running"}>
-        {status === "running" ? "Running…" : "Run"}
-      </button>
       {apiError && (
         <p className="api-error" role="alert">
           {apiError}
@@ -138,7 +142,16 @@ export function InterventionLab() {
 
   return (
     <Workspace
+      tryThis={TRY_THIS.intervention}
+      fields={SENTENCE_FIELDS}
+      runButton={
+        <button type="submit" form="lab-form" disabled={status === "running"}>
+          {status === "running" ? "Running…" : "Run"}
+        </button>
+      }
       parameters={formEl}
+      result={result}
+      previous={previous}
       status={runStatus(status, result)}
       staleNote={result && resultKey !== currentKey ? STALE_INPUTS_NOTE : null}
       reference={

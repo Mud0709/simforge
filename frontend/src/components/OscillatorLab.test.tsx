@@ -15,6 +15,7 @@ type Trace = {
   line?: { dash?: string };
 };
 const charts = new Map<string, Trace[]>();
+vi.mock("./GraphTabs", async () => await import("./GraphTabs.all"));
 vi.mock("./PlotlyChart", () => ({
   PlotlyChart: ({ title, data }: { title: string; data: Trace[] }) => {
     charts.set(title, data);
@@ -735,12 +736,12 @@ describe("OscillatorLab: the resonance sweep panel", () => {
 });
 
 describe("OscillatorLab: the animation (roadmap 2.6)", () => {
-  it("shows the player and the scene in Visualisation after a run", async () => {
+  it("shows the player and the scene after a run", async () => {
     render(<OscillatorLab />);
-    expect(region("Visualisation").queryByRole("button", { name: "Play" })).not.toBeInTheDocument();
+    expect(screen.queryByRole("slider", { name: "Time" })).not.toBeInTheDocument();
     await run();
-    expect(region("Visualisation").getByRole("button", { name: "Play" })).toBeEnabled();
-    expect(region("Visualisation").getByTestId("marker-numerical")).toBeInTheDocument();
-    expect(region("Visualisation").getByTestId("marker-reference")).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Pause" })).toBeEnabled();
+    expect(screen.getByTestId("marker-numerical")).toBeInTheDocument();
+    expect(screen.getByTestId("marker-reference")).toBeInTheDocument();
   });
 });

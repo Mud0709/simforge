@@ -7,6 +7,7 @@ import { GasLab } from "./GasLab";
 
 // Plotly needs a real browser; the E2E test draws the charts. The stand-in keeps each chart's
 // title, so a test can say which charts are on the page.
+vi.mock("./GraphTabs", async () => await import("./GraphTabs.all"));
 vi.mock("./PlotlyChart", () => ({
   PlotlyChart: ({ title }: { title: string }) => <div role="img" aria-label={title} />,
 }));

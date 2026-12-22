@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 
+import { PageHeader } from "@/components/PageHeader";
 import { RegressionLab } from "@/components/RegressionLab";
 
 export const metadata: Metadata = { title: "Regression" };
@@ -7,9 +8,10 @@ export const metadata: Metadata = { title: "Regression" };
 export default function RegressionPage() {
   return (
     <>
-      <header className="page-header">
-        <p className="eyebrow">Quant Research Lab</p>
-        <h1>Regression</h1>
+      <PageHeader
+        title="Regression"
+        lead="Fit a straight-line model, then check whether its error bars can be trusted."
+      >
         <p>
           Fit a straight-line model (ordinary least squares) of one column on up to ten others, with
           standard errors that say which assumptions they need. Check the fit with residual plots
@@ -17,7 +19,7 @@ export default function RegressionPage() {
           errors changes, how often does a 95% interval really contain the true slope? A regression
           coefficient measures association in this data, not cause and effect.
         </p>
-      </header>
+      </PageHeader>
       <RegressionLab />
     </>
   );

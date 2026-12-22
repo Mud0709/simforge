@@ -15,6 +15,7 @@ type Trace = {
   line?: { dash?: string };
 };
 const charts = new Map<string, Trace[]>();
+vi.mock("./GraphTabs", async () => await import("./GraphTabs.all"));
 vi.mock("./PlotlyChart", () => ({
   PlotlyChart: ({ title, data }: { title: string; data: Trace[] }) => {
     charts.set(title, data);
@@ -222,7 +223,7 @@ const region = (name: string) => within(screen.getByRole("region", { name }));
 
 async function run(body: unknown = RESPONSE) {
   const fetchMock = mockFetch(200, body);
-  await userEvent.click(screen.getByRole("button", { name: "Run simulation" }));
+  await userEvent.click(screen.getByRole("button", { name: "Launch" }));
   await screen.findByText(/Run complete/);
   return fetchMock;
 }
@@ -414,7 +415,7 @@ describe("QuadraticDragLab", () => {
     const c = screen.getByLabelText(/^Drag constant c/);
     await userEvent.clear(c);
     await userEvent.type(c, "-1");
-    await userEvent.click(screen.getByRole("button", { name: "Run simulation" }));
+    await userEvent.click(screen.getByRole("button", { name: "Launch" }));
     expect(screen.getByText("Must be ≥ 0")).toBeInTheDocument();
     expect(fetchMock).not.toHaveBeenCalled();
   });
@@ -433,7 +434,7 @@ describe("QuadraticDragLab", () => {
       ],
     });
     render(<QuadraticDragLab />);
-    await userEvent.click(screen.getByRole("button", { name: "Run simulation" }));
+    await userEvent.click(screen.getByRole("button", { name: "Launch" }));
     const alert = await screen.findByRole("alert");
     expect(alert).toHaveTextContent(/^atol = 0\.5 is above 0\.01 x min\(v0, v_t\)/);
     expect(alert).toHaveTextContent("use atol <= 0.2");
@@ -532,7 +533,7 @@ describe("QuadraticDragLab: the launch-angle sweep", () => {
     await sweep();
     await screen.findByTestId("best-angle");
     mockFetch(200, { ...BASE, metadata: { ...BASE.metadata, run_id: "q-run-2" } });
-    await userEvent.click(screen.getByRole("button", { name: "Run simulation" }));
+    await userEvent.click(screen.getByRole("button", { name: "Launch" }));
     await screen.findByText(/Showing run q-run-2/);
     expect(region("Results").getByLabelText(/^Number of angles/)).toHaveValue("13");
   });
@@ -581,7 +582,7 @@ describe("QuadraticDragLab: the launch-angle sweep", () => {
     expect(screen.getByText("This sweep is the reference run.")).toBeInTheDocument();
 
     mockFetch(200, { ...BASE, metadata: { ...BASE.metadata, run_id: "q-run-2" } });
-    await userEvent.click(screen.getByRole("button", { name: "Run simulation" }));
+    await userEvent.click(screen.getByRole("button", { name: "Launch" }));
     await screen.findByText(/Showing run q-run-2/);
     expect(screen.queryByTestId("best-angle")).not.toBeInTheDocument();
     expect(
@@ -591,14 +592,12 @@ describe("QuadraticDragLab: the launch-angle sweep", () => {
 });
 
 describe("QuadraticDragLab: the animation (roadmap 2.6)", () => {
-  it("shows the player and the scene in Visualisation after a run, with the vacuum ghost", async () => {
+  it("shows the player and the scene after a run, with the vacuum ghost", async () => {
     render(<QuadraticDragLab />);
-    expect(region("Visualisation").queryByRole("button", { name: "Play" })).not.toBeInTheDocument();
+    expect(screen.queryByRole("slider", { name: "Time" })).not.toBeInTheDocument();
     await run();
-    expect(region("Visualisation").getByRole("button", { name: "Play" })).toBeEnabled();
-    expect(region("Visualisation").getByTestId("marker-numerical")).toBeInTheDocument();
-    expect(region("Visualisation").getByTestId("label-reference")).toHaveTextContent(
-      "Vacuum, exact",
-    );
+    expect(screen.getByRole("button", { name: "Pause" })).toBeEnabled();
+    expect(screen.getByTestId("marker-numerical")).toBeInTheDocument();
+    expect(screen.getByTestId("label-reference")).toHaveTextContent("Vacuum, exact");
   });
 });

@@ -5,9 +5,11 @@ import { memo, useMemo } from "react";
 
 import type { DiscsResponse } from "@/lib/api/client";
 import { formatSig } from "@/lib/format";
+import { followTime } from "@/lib/workspace/follow";
 import { AssumptionsList } from "./AssumptionsList";
 import { ChecksTable } from "./ChecksTable";
 import { CsvDownloads } from "./CsvDownloads";
+import { Graph, GraphTabs } from "./GraphTabs";
 import { PlotlyChart } from "./PlotlyChart";
 import { Reproducibility } from "./Reproducibility";
 
@@ -96,25 +98,30 @@ function DiscsChartsView({ result }: Props) {
     ];
   }, [s, discs]);
   return (
-    <>
-      <PlotlyChart
-        title="Paths of the centres (exact samples, to scale)"
-        data={paths}
-        layout={{
-          xaxis: { title: { text: "x (m)" } },
-          yaxis: { title: { text: "y (m)" }, scaleanchor: "x", scaleratio: 1 },
-        }}
-      />
-      <PlotlyChart
-        title="Momentum and kinetic energy (from the sampled velocities)"
-        data={bookkeeping}
-        layout={{
-          xaxis: { title: { text: "t (s)" } },
-          yaxis: { title: { text: "p (kg m/s)" } },
-          yaxis2: { title: { text: "KE (J)" }, overlaying: "y", side: "right" },
-        }}
-      />
-    </>
+    <GraphTabs>
+      <Graph name="Momentum and energy">
+        <PlotlyChart
+          title="Momentum and kinetic energy (from the sampled velocities)"
+          data={bookkeeping}
+          layout={{
+            xaxis: { title: { text: "t (s)" } },
+            yaxis: { title: { text: "p (kg m/s)" } },
+            yaxis2: { title: { text: "KE (J)" }, overlaying: "y", side: "right" },
+          }}
+          follow={followTime}
+        />
+      </Graph>
+      <Graph name="Paths">
+        <PlotlyChart
+          title="Paths of the centres (exact samples, to scale)"
+          data={paths}
+          layout={{
+            xaxis: { title: { text: "x (m)" } },
+            yaxis: { title: { text: "y (m)" }, scaleanchor: "x", scaleratio: 1 },
+          }}
+        />
+      </Graph>
+    </GraphTabs>
   );
 }
 

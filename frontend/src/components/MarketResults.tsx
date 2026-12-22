@@ -10,6 +10,7 @@ import { ChecksTable } from "./ChecksTable";
 import { CsvDownloads } from "./CsvDownloads";
 import { EquationsList } from "./EquationsList";
 import { IllustrativeNote } from "./IllustrativeNote";
+import { Graph, GraphTabs } from "./GraphTabs";
 import { PlotlyChart } from "./PlotlyChart";
 
 type MarketState = MarketResponse["before"];
@@ -122,26 +123,28 @@ function MarketChartsView({ result }: Props) {
 
   return (
     <>
-      <div className="chart-grid">
-        <PlotlyChart
-          title="Demand and supply"
-          data={diagram}
-          height={340}
-          layout={{
-            xaxis: { title: { text: "Quantity (units per period)" }, rangemode: "tozero" },
-            yaxis: { title: { text: "Price ($)" }, rangemode: "tozero" },
-          }}
-        />
-        <PlotlyChart
-          title="Total revenue along the new demand curve"
-          data={revenue}
-          height={340}
-          layout={{
-            xaxis: { title: { text: "Price ($)" }, rangemode: "tozero" },
-            yaxis: { title: { text: "Total revenue ($ per period)" }, rangemode: "tozero" },
-          }}
-        />
-      </div>
+      <GraphTabs>
+        <Graph name="Demand and supply">
+          <PlotlyChart
+            title="Demand and supply"
+            data={diagram}
+            layout={{
+              xaxis: { title: { text: "Quantity (units per period)" }, rangemode: "tozero" },
+              yaxis: { title: { text: "Price ($)" }, rangemode: "tozero" },
+            }}
+          />
+        </Graph>
+        <Graph name="Total revenue">
+          <PlotlyChart
+            title="Total revenue along the new demand curve"
+            data={revenue}
+            layout={{
+              xaxis: { title: { text: "Price ($)" }, rangemode: "tozero" },
+              yaxis: { title: { text: "Total revenue ($ per period)" }, rangemode: "tozero" },
+            }}
+          />
+        </Graph>
+      </GraphTabs>
       <p className="note">
         Dashed and dotted grey lines are the curves before the shifts; the dots mark each
         equilibrium. A green bar shows the shortage or surplus at the examined price. Revenue is

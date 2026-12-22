@@ -9,6 +9,7 @@ import { overlayFor, referenceTraces } from "@/lib/reference/overlay";
 import { AssumptionsList } from "./AssumptionsList";
 import { ChecksTable } from "./ChecksTable";
 import { CsvDownloads } from "./CsvDownloads";
+import { Graph, GraphTabs } from "./GraphTabs";
 import { PlotlyChart } from "./PlotlyChart";
 
 const COLORS: Record<MethodStudyResult["method"], string> = {
@@ -89,10 +90,11 @@ const logAxes = (yTitle: string) => ({
 function IntegratorChartsView({
   result,
   reference = null,
-}: Props & { reference?: ModelResponse | null }) {
+  previous = null,
+}: Props & { reference?: ModelResponse | null; previous?: ModelResponse | null }) {
   const overlay = useMemo(
-    () => overlayFor(reference, "physics.projectile.integrators"),
-    [reference],
+    () => overlayFor(reference, "physics.projectile.integrators", previous),
+    [reference, previous],
   );
   const position = useMemo(
     () => [
@@ -132,39 +134,39 @@ function IntegratorChartsView({
   );
 
   return (
-    <>
-      <h3>Position error against time step</h3>
-      <PlotlyChart
-        title="Log-log convergence plot of maximum position error against time step"
-        data={position}
-        height={520}
-        layout={{ ...logAxes("Max position error over grid nodes (m)") }}
-      />
-      <p className="note">
-        Filled markers are in the fit; open markers are excluded (hover for the reason). Dotted
-        lines have the theoretical slope: they start at the finest fitted point and are shifted down
-        ×{REFERENCE_OFFSET} so they don&apos;t hide the data. They are guides, not fits. On log-log
-        axes, error ∝ hᵖ appears as a straight line of slope p.
-      </p>
+    <GraphTabs>
+      <Graph name="Position error">
+        <PlotlyChart
+          title="Log-log convergence plot of maximum position error against time step"
+          data={position}
+          layout={{ ...logAxes("Max position error over grid nodes (m)") }}
+        />
+        <p className="note">
+          Filled markers are in the fit; open markers are excluded (hover for the reason). Dotted
+          lines have the theoretical slope: they start at the finest fitted point and are shifted
+          down ×{REFERENCE_OFFSET} so they don&apos;t hide the data. They are guides, not fits. On
+          log-log axes, error ∝ hᵖ appears as a straight line of slope p.
+        </p>
+      </Graph>
 
-      <h3>Velocity error against time step</h3>
-      <PlotlyChart
-        title="Log-log convergence plot of maximum velocity error against time step"
-        data={velocity}
-        height={520}
-        layout={{ ...logAxes("Max velocity error over grid nodes (m/s)") }}
-      />
-
-      <h3>Trajectories at the coarsest stable step</h3>
-      <PlotlyChart
-        title="Trajectories from each method compared with the exact solution"
-        data={trajectories}
-        layout={{
-          xaxis: { title: { text: "x (m)" } },
-          yaxis: { title: { text: "y (m)" } },
-        }}
-      />
-    </>
+      <Graph name="Velocity error">
+        <PlotlyChart
+          title="Log-log convergence plot of maximum velocity error against time step"
+          data={velocity}
+          layout={{ ...logAxes("Max velocity error over grid nodes (m/s)") }}
+        />
+      </Graph>
+      <Graph name="Paths">
+        <PlotlyChart
+          title="Trajectories from each method compared with the exact solution"
+          data={trajectories}
+          layout={{
+            xaxis: { title: { text: "x (m)" } },
+            yaxis: { title: { text: "y (m)" } },
+          }}
+        />
+      </Graph>
+    </GraphTabs>
   );
 }
 

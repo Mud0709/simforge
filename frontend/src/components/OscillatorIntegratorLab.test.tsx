@@ -40,6 +40,7 @@ import { OscillatorIntegratorLab } from "./OscillatorIntegratorLab";
 
 type Trace = { name?: string; x?: number[]; y?: number[] };
 const charts = new Map<string, Trace[]>();
+vi.mock("./GraphTabs", async () => await import("./GraphTabs.all"));
 vi.mock("./PlotlyChart", () => ({
   PlotlyChart: ({ title, data }: { title: string; data: Trace[] }) => {
     charts.set(title, data);

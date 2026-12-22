@@ -1,0 +1,385 @@
+/**
+ * The few numbers a page shows beside its graph, and the one sentence that says what the last
+ * change did. Values are read from the response as computed and rounded only for display; the
+ * full-precision table, with how each number was obtained, is one click below.
+ */
+
+import type { ModelResponse } from "@/lib/api/client";
+import { isModelResponse } from "@/lib/api/models";
+import type { NumericFieldSpec } from "@/lib/fields";
+import { formatSig } from "@/lib/format";
+import { inputFields } from "@/lib/reference/compare";
+
+export interface Reading {
+  label: string;
+  /** A number to round for display, or text shown as it is. */
+  value: number | string | null | undefined;
+  unit?: string;
+}
+
+/** The first reading is the headline: the one the change sentence talks about. */
+export interface Readings {
+  items: Reading[];
+  /** How these numbers were obtained, in a few words. */
+  how: string;
+}
+
+const FORMULA = "From exact formulas";
+
+export function readings(r: ModelResponse): Readings | null {
+  if (isModelResponse(r, "physics.projectile")) {
+    const a = r.analytical;
+    return {
+      items: [
+        { label: "Range", value: a.range, unit: "m" },
+        { label: "Time of flight", value: a.flight_time, unit: "s" },
+        { label: "Maximum height", value: a.max_height, unit: "m" },
+        { label: "Landing speed", value: a.impact_speed, unit: "m/s" },
+      ],
+      how: "From the exact solution",
+    };
+  }
+  if (isModelResponse(r, "physics.projectile.quadratic_drag")) {
+    const n = r.numerical;
+    return {
+      items: [
+        { label: "Range", value: n.range, unit: "m" },
+        { label: "Range with no air", value: r.vacuum.range, unit: "m" },
+        { label: "Time of flight", value: n.flight_time, unit: "s" },
+        { label: "Maximum height", value: n.max_height, unit: "m" },
+      ],
+      how: "From the numerical solver (no air: exact formula)",
+    };
+  }
+  if (isModelResponse(r, "physics.oscillator")) {
+    const d = r.derived;
+    const steady = r.steady_state?.amplitude;
+    return {
+      items: [
+        steady != null
+          ? { label: "Steady amplitude", value: steady, unit: "m" }
+          : { label: "Time for one swing", value: d.damped_period ?? "does not swing", unit: "s" },
+        { label: "Natural frequency ω₀", value: d.natural_angular_frequency, unit: "rad/s" },
+        { label: "Damping ratio ζ", value: d.damping_ratio },
+        { label: "Type of motion", value: d.regime.replaceAll("_", " ") },
+      ],
+      how: FORMULA,
+    };
+  }
+  if (isModelResponse(r, "physics.orbits.two_body")) {
+    const e = r.elements;
+    return {
+      items: [
+        { label: "Period", value: e.period / 86400, unit: "days" },
+        { label: "Eccentricity", value: e.e },
+        { label: "Closest distance", value: e.periapsis, unit: "m" },
+        { label: "Farthest distance", value: e.apoapsis, unit: "m" },
+      ],
+      how: FORMULA,
+    };
+  }
+  if (isModelResponse(r, "physics.collisions.line")) {
+    return {
+      items: [
+        { label: "Kinetic energy after", value: r.ke_end, unit: "J" },
+        { label: "Kinetic energy before", value: r.ke0, unit: "J" },
+        { label: "Momentum after", value: r.p_end, unit: "kg m/s" },
+        { label: "Collisions", value: r.events_total },
+      ],
+      how: "From exact straight-line motion between collisions",
+    };
+  }
+  if (isModelResponse(r, "physics.collisions.discs")) {
+    return {
+      items: [
+        { label: "Kinetic energy after", value: r.ke_end, unit: "J" },
+        { label: "Kinetic energy before", value: r.ke0, unit: "J" },
+        { label: "Collisions", value: r.events_total },
+        { label: "Of these, at the walls", value: r.wall_events },
+      ],
+      how: "From exact straight-line motion between collisions",
+    };
+  }
+  if (isModelResponse(r, "physics.kinetic.gas")) {
+    return {
+      items: [
+        { label: "Compressibility factor Z", value: r.z ?? "not settled yet" },
+        { label: "Temperature", value: r.temperature_measured, unit: "K" },
+        { label: "Discs", value: r.n },
+        { label: "Collisions between discs", value: r.pair_events },
+      ],
+      how: "Measured in the simulation (Z is a time average)",
+    };
+  }
+  if (isModelResponse(r, "economy.solow")) {
+    return {
+      items: [
+        { label: "Long-run capital, new saving rate", value: r.scenario_steady_state.capital },
+        { label: "Long-run capital, old saving rate", value: r.baseline_steady_state.capital },
+        {
+          label: "Long-run consumption, new saving rate",
+          value: r.scenario_steady_state.consumption,
+        },
+        { label: "Half-life of the gap", value: r.convergence.half_life_years, unit: "years" },
+      ],
+      how: "From formulas (the half-life is an approximation near the steady state)",
+    };
+  }
+  if (isModelResponse(r, "economy.multiplier")) {
+    const s = r.summary;
+    return {
+      items: [
+        { label: "Multiplier", value: s.multiplier },
+        { label: "Long-run change in output", value: s.long_run_deviation },
+        { label: "Change in output at the end", value: s.final_deviation },
+        { label: "Tax multiplier", value: s.tax_multiplier },
+      ],
+      how: "From formulas (the change at the end is step by step)",
+    };
+  }
+  if (isModelResponse(r, "economy.ad_as")) {
+    const s = r.summary;
+    return {
+      items: [
+        { label: "Long-run change in price level", value: s.long_run_price_change },
+        { label: "First-period output gap", value: s.impact_output_gap },
+        { label: "Output gap at the end", value: s.final_output_gap },
+        { label: "Adjustment half-life", value: s.adjustment_half_life, unit: "periods" },
+      ],
+      how: "From formulas, in log points (the gap at the end is step by step)",
+    };
+  }
+  if (isModelResponse(r, "economy.nk3")) {
+    const s = r.summary;
+    return {
+      items: [
+        { label: "Output gap at the end", value: s.final_output_gap },
+        { label: "Inflation gap at the end", value: s.final_inflation_gap },
+        { label: "Real-rate gap at the end", value: s.final_rate_gap },
+        { label: "Unemployment gap at the end", value: s.final_unemployment_gap },
+      ],
+      how: "Computed step by step",
+    };
+  }
+  if (isModelResponse(r, "physics.foundations.kinematics")) {
+    if (r.line) {
+      const l = r.line;
+      return {
+        items: [
+          { label: "Displacement", value: l.s_end, unit: "m" },
+          { label: "Final velocity", value: l.v_end, unit: "m/s" },
+          { label: "Distance travelled", value: l.distance, unit: "m" },
+          { label: "Average velocity", value: l.average_velocity, unit: "m/s" },
+        ],
+        how: FORMULA,
+      };
+    }
+    const p = r.projectile;
+    if (!p) return null;
+    return {
+      items: [
+        { label: "Range", value: p.range, unit: "m" },
+        { label: "Time of flight", value: p.time_of_flight, unit: "s" },
+        { label: "Maximum height", value: p.max_height, unit: "m" },
+        { label: "Landing speed", value: p.impact_speed, unit: "m/s" },
+      ],
+      how: `${FORMULA}, with no air resistance`,
+    };
+  }
+  if (isModelResponse(r, "physics.foundations.shm")) {
+    const s = r.shm;
+    return {
+      items: [
+        { label: "Period", value: s.period, unit: "s" },
+        { label: "Frequency", value: s.frequency, unit: "Hz" },
+        { label: "Largest speed", value: s.max_speed, unit: "m/s" },
+        { label: "Largest acceleration", value: s.max_acceleration, unit: "m/s²" },
+      ],
+      how: r.setup.kind === "pendulum" ? "From formulas (small-angle approximation)" : FORMULA,
+    };
+  }
+  if (isModelResponse(r, "physics.foundations.gravity")) {
+    if (r.orbit) {
+      const o = r.orbit;
+      return {
+        items: [
+          { label: "Period", value: o.period / 3600, unit: "hours" },
+          { label: "Orbital speed", value: o.speed, unit: "m/s" },
+          { label: "Field strength at the orbit", value: o.g_orbit, unit: "N/kg" },
+          { label: "Escape speed from here", value: o.escape_speed, unit: "m/s" },
+        ],
+        how: FORMULA,
+      };
+    }
+    const l = r.line;
+    if (!l) return null;
+    return {
+      items: [
+        { label: "Null point, from body 1", value: l.null_point, unit: "m" },
+        { label: "Field at body 1's surface", value: l.g_surface_1, unit: "N/kg" },
+        { label: "Field at body 2's surface", value: l.g_surface_2, unit: "N/kg" },
+        { label: "Potential at the null point", value: l.potential_at_null, unit: "J/kg" },
+      ],
+      how: FORMULA,
+    };
+  }
+  if (isModelResponse(r, "physics.foundations.collisions")) {
+    return {
+      items: [
+        { label: "Kinetic energy after", value: r.ke_after, unit: "J" },
+        { label: "Kinetic energy before", value: r.ke_before, unit: "J" },
+        { label: "Impulse", value: r.impulse_magnitude, unit: "N s" },
+        { label: "Average force", value: r.pulse.average_force, unit: "N" },
+      ],
+      how: FORMULA,
+    };
+  }
+  if (isModelResponse(r, "physics.foundations.decay")) {
+    const d = r.decay;
+    const est = (m: string) => d.estimates.find((e) => e.method === m)?.value;
+    return {
+      items: [
+        { label: "Half-life read from run 1", value: est("first_run") ?? "none" },
+        { label: "True half-life", value: r.parameters.half_life },
+        { label: "Left after one half-life", value: d.mean_at_half_life },
+        { label: "Expected then", value: d.expected_at_half_life },
+      ],
+      how: "Random sample (the expected number is a formula)",
+    };
+  }
+  if (isModelResponse(r, "physics.foundations.uncertainty")) {
+    const u = r.result;
+    return {
+      items: [
+        { label: "Result", value: u.value },
+        { label: "IB uncertainty ±", value: u.ib_absolute },
+        { label: "True worst case ±", value: u.exact_deviation },
+        { label: "Typical spread", value: u.mc_sd },
+      ],
+      how: "The IB rule is first order; the worst case is exact; the spread is a random sample",
+    };
+  }
+  if (isModelResponse(r, "physics.foundations.graphing")) {
+    const g = r.result;
+    return {
+      items: [
+        { label: "Best-fit gradient", value: g.least_squares.gradient },
+        { label: "Gradient uncertainty ±", value: g.gradient_uncertainty },
+        { label: "Best-fit intercept", value: g.least_squares.intercept },
+        { label: "Intercept uncertainty ±", value: g.intercept_uncertainty },
+      ],
+      how: "Least-squares line; the uncertainty is from the steepest and shallowest lines",
+    };
+  }
+  if (isModelResponse(r, "economy.foundations.market")) {
+    const { before: b, after: a } = r;
+    return {
+      items: [
+        { label: "New equilibrium price", value: a.equilibrium_price },
+        { label: "Old equilibrium price", value: b.equilibrium_price },
+        { label: "New quantity", value: a.equilibrium_quantity },
+        { label: "Old quantity", value: b.equilibrium_quantity },
+      ],
+      how: FORMULA,
+    };
+  }
+  if (isModelResponse(r, "economy.foundations.intervention")) {
+    const { before: b, after: a } = r;
+    return {
+      items: [
+        { label: "Price buyers pay", value: a.consumer_price },
+        { label: "Free-market price", value: b.consumer_price },
+        { label: "Quantity traded", value: a.quantity_traded },
+        { label: "Welfare lost", value: a.deadweight_loss },
+      ],
+      how: FORMULA,
+    };
+  }
+  if (isModelResponse(r, "economy.foundations.inequality")) {
+    return {
+      items: [
+        { label: "Gini after tax and transfer", value: r.gini_after },
+        { label: "Gini before", value: r.gini_before },
+        { label: "Tax revenue", value: r.tax_revenue },
+        { label: "Transfer to each group", value: r.transfer_per_group },
+      ],
+      how: "From exact formulas for grouped data",
+    };
+  }
+  return null;
+}
+
+const RAISED = "⁰¹²³⁴⁵⁶⁷⁸⁹";
+/** 1.47e11 as people write it: 1.47 × 10¹¹. */
+const scientific = (v: number, sig: number) => {
+  const [m, e] = v.toExponential(sig - 1).split("e") as [string, string];
+  const power = [...String(Math.abs(Number(e)))].map((d) => RAISED[Number(d)]).join("");
+  return `${m.replace("-", "−")} × 10${Number(e) < 0 ? "⁻" : ""}${power}`;
+};
+
+const show = (v: number, sig = 3) => {
+  if (v !== 0 && (Math.abs(v) >= 1e6 || Math.abs(v) < 1e-4)) return scientific(v, sig);
+  // At least the whole-number digits: 246.9 reads "247", 12345 never reads "12300".
+  const digits = Math.max(sig, Math.floor(Math.log10(Math.max(Math.abs(v), 1))) + 1);
+  return formatSig(v, Math.min(digits, 6)).replace("-", "−");
+};
+
+/** A reading rounded for display, with its unit. */
+export function readingText({ value, unit }: Reading, sig = 3): string {
+  if (value === null || value === undefined) return "none";
+  if (typeof value === "string") return value;
+  return unit ? `${show(value, sig)} ${unit}` : show(value, sig);
+}
+
+const same = (a: unknown, b: unknown) => JSON.stringify(a) === JSON.stringify(b);
+
+/** Inputs that say how to compute, not what to simulate: named only when nothing else moved. */
+const isSolverSetting = (key: string) => /^(solver\.|n_samples$|seed$|max_events$)/.test(key);
+
+/**
+ * What changed since the last run and what it did to the headline number, for example "You
+ * changed the launch angle from 45° to 60°. Range went down from 34.1 m to 28.5 m." Plain
+ * arithmetic on the two responses; it claims a cause only when exactly one input moved.
+ */
+export function changeSentence(
+  previous: ModelResponse | null,
+  current: ModelResponse,
+  fields: readonly Pick<NumericFieldSpec, "name" | "label" | "unit">[],
+): string | null {
+  const now = readings(current)?.items[0];
+  if (!now) return null;
+  if (!previous || previous.model.id !== current.model.id)
+    return "Now change one setting and run it again to see what it does.";
+  const [was, is] = [inputFields(previous), inputFields(current)];
+  const all = [...new Set([...Object.keys(was), ...Object.keys(is)])].filter(
+    (k) => !same(was[k], is[k]),
+  );
+  if (all.length === 0) return "Same settings as last time, so the same result.";
+  const physical = all.filter((k) => !isSolverSetting(k));
+  const changed = physical.length ? physical : all;
+
+  const before = readings(previous)?.items[0];
+  let effect = "";
+  if (before && before.label === now.label) {
+    const [a, b] = [readingText(before), readingText(now)];
+    if (a === b) effect = `${now.label} stayed at ${b}.`;
+    else if (typeof before.value === "number" && typeof now.value === "number") {
+      // Two different values can round to different text; close ones get more digits elsewhere.
+      effect = `${now.label} went ${now.value > before.value ? "up" : "down"} from ${a} to ${b}.`;
+    } else effect = `${now.label} went from ${a} to ${b}.`;
+  }
+
+  if (changed.length > 1)
+    return (
+      `You changed ${changed.length} things at once, so it is hard to say which one mattered. ` +
+      effect
+    ).trim();
+  const key = changed[0] as string;
+  const field = fields.find((f) => f.name === key.split(".").at(-1));
+  const [a, b] = [was[key], is[key]];
+  if (!field || typeof a !== "number" || typeof b !== "number")
+    return `You changed one setting. ${effect}`.trim();
+  const unit = field.unit === "" ? "" : field.unit === "°" ? "°" : ` ${field.unit}`;
+  const name = field.label.charAt(0).toLowerCase() + field.label.slice(1);
+  return `You changed ${name} from ${formatSig(a)}${unit} to ${formatSig(b)}${unit}. ${effect}`.trim();
+}

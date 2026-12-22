@@ -18,6 +18,7 @@ import {
 } from "@/lib/economy/nk3Fields";
 import { type NumericFieldSpec, validateField } from "@/lib/fields";
 import { formatSig } from "@/lib/format";
+import { TRY_THIS } from "@/lib/workspace/tryThis";
 import { type ImpulseInputs, Nk3ImpulsePanel } from "./Nk3ImpulsePanel";
 import { type MonteCarloInputs, Nk3MonteCarloPanel } from "./Nk3MonteCarloPanel";
 import { Nk3SensitivityPanel, type SensitivityInputs } from "./Nk3SensitivityPanel";
@@ -26,7 +27,7 @@ import { NumberField } from "./NumberField";
 import { Nk3Assumptions, Nk3Charts, Nk3Summary, Nk3Validation } from "./Nk3Results";
 import { ReferenceRunPanel } from "./ReferenceRunPanel";
 import { ShockListEditor, type ShockValues } from "./ShockListEditor";
-import { STALE_INPUTS_NOTE, Workspace, runStatus } from "./Workspace";
+import { STALE_INPUTS_NOTE, Workspace, runStatus, usePreviousRun } from "./Workspace";
 import { useReferenceRun } from "./useReferenceRun";
 import { useReopenedRun } from "./useReopenedRun";
 
@@ -63,6 +64,8 @@ function StabilityHint({ values }: { values: FormValues }) {
   );
 }
 
+const SENTENCE_FIELDS = [...NK3_FIELDS, ...NK3_SHOCK_FIELDS];
+
 /**
  * `withImpulses` adds the impulse-response panel (roadmap 3.4) under the workspace; the page
  * turns it on, and it is off by default so tests of the simulation alone see only its requests.
@@ -74,6 +77,7 @@ export function Nk3Lab({ withImpulses = false }: { withImpulses?: boolean } = {}
   const [status, setStatus] = useState<"idle" | "running">("idle");
   const [apiError, setApiError] = useState<string | null>(null);
   const [result, setResult] = useState<Nk3Response | null>(null);
+  const previous = usePreviousRun(result);
   const [resultKey, setResultKey] = useState<string | null>(null);
   const currentKey = JSON.stringify({ values, shocks });
   const referenceRun = useReferenceRun();
@@ -280,7 +284,7 @@ export function Nk3Lab({ withImpulses = false }: { withImpulses?: boolean } = {}
   );
 
   const form = (
-    <form onSubmit={onSubmit} noValidate aria-label="NK model inputs">
+    <form id="lab-form" onSubmit={onSubmit} noValidate aria-label="NK model inputs">
       {reopened.note && <p className="note">{reopened.note}</p>}
       {reopened.error && (
         <p className="api-error" role="alert">
@@ -314,9 +318,6 @@ export function Nk3Lab({ withImpulses = false }: { withImpulses?: boolean } = {}
         prices rise while output falls. It must fade (persistence at most 0.9).
       </p>
       <StabilityHint values={values} />
-      <button type="submit" disabled={status === "running"}>
-        {status === "running" ? "Running…" : "Run model"}
-      </button>
       {apiError && (
         <p className="api-error" role="alert">
           {apiError}
@@ -328,7 +329,16 @@ export function Nk3Lab({ withImpulses = false }: { withImpulses?: boolean } = {}
   const num = (name: string) => parsed(values[name]);
   const workspace = (
     <Workspace
+      tryThis={TRY_THIS.nk3}
+      fields={SENTENCE_FIELDS}
+      runButton={
+        <button type="submit" form="lab-form" disabled={status === "running"}>
+          {status === "running" ? "Running…" : "Run model"}
+        </button>
+      }
       parameters={form}
+      result={result}
+      previous={previous}
       status={runStatus(status, result)}
       staleNote={result && resultKey !== currentKey ? STALE_INPUTS_NOTE : null}
       reference={
@@ -336,7 +346,11 @@ export function Nk3Lab({ withImpulses = false }: { withImpulses?: boolean } = {}
           <ReferenceRunPanel run={referenceRun} current={result} modelIds={PAGE_MODELS} />
         )
       }
-      visualisation={result && <Nk3Charts result={result} reference={referenceRun.response} />}
+      visualisation={
+        result && (
+          <Nk3Charts result={result} reference={referenceRun.response} previous={previous} />
+        )
+      }
       results={result && <Nk3Summary result={result} />}
       assumptions={result && <Nk3Assumptions result={result} />}
       validation={result && <Nk3Validation result={result} />}

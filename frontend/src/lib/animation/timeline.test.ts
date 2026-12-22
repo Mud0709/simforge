@@ -182,7 +182,7 @@ describe("defaultRate (D5: 1-2-5 list, real time for 2-20 s runs)", () => {
     [100, 10],
     // 1e4 / 8 = 1250; gap to 1000 is 0.097, to 2000 is 0.204 -> 1000.
     [1e4, 1000],
-    // 1e6 / 8 = 125000 beyond the list; end 1e5 plays in 10 s, inside 4-16 s -> unlabelled.
+    // 1e6 / 8 = 125000; gap to 1e5 is 0.097, to 2e5 is 0.204 -> 1e5 (plays 10 s).
     [1e6, 1e5],
     // 1e-3 / 8 = 1.25e-4; gap to 1e-4 is 0.097, to 2e-4 is 0.204 -> 1e-4 (plays 10 s).
     [1e-3, 1e-4],
@@ -198,17 +198,17 @@ describe("defaultRate (D5: 1-2-5 list, real time for 2-20 s runs)", () => {
     expect(result.label).toBeNull();
   });
 
-  it("uses the fastest rate with a label when even 1e5x leaves playback past 16 s", () => {
-    // 1e9 s at 1e5x plays in 1e4 s, far outside 4-16 s.
-    const result = defaultRate(1e9);
-    expect(result.rate).toBe(1e5);
-    expect(result.label).toBe("fastest available rate: plays in 10000 s");
+  it("uses the fastest rate with a label when even 1e10x leaves playback past 16 s", () => {
+    // 1e15 s at 1e10x plays in 1e5 s, far outside 4-16 s.
+    const result = defaultRate(1e15);
+    expect(result.rate).toBe(1e10);
+    expect(result.label).toBe("fastest available rate: plays in 100000 s");
   });
 
-  it("uses the slowest rate with a label when even 1e-5x leaves playback under 4 s", () => {
-    // 1e-6 s at 1e-5x plays in 0.1 s, far below 4 s.
-    const result = defaultRate(1e-6);
-    expect(result.rate).toBe(1e-5);
+  it("uses the slowest rate with a label when even 1e-12x leaves playback under 4 s", () => {
+    // 1e-13 s at 1e-12x plays in 0.1 s, far below 4 s.
+    const result = defaultRate(1e-13);
+    expect(result.rate).toBe(1e-12);
     expect(result.label).toEqual(expect.stringContaining("slowest available rate"));
   });
 

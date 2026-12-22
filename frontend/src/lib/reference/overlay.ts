@@ -12,6 +12,8 @@ import { type ModelId, isModelResponse } from "@/lib/api/models";
 
 /** The legend entry every reference curve shares. */
 export const REFERENCE_TRACE_NAME = "reference run";
+/** The same, when the curves are those of the run made just before this one. */
+export const PREVIOUS_TRACE_NAME = "last run";
 
 /** One axis of a curve: what it is, its unit (when the model gives one), its values. */
 export interface Axis {
@@ -25,6 +27,8 @@ export interface NamedSeries {
   label: string;
   x: Axis;
   y: Axis;
+  /** Set when the curve is from the previous run, not from a pinned reference. */
+  previous?: true;
 }
 
 /** The reference's curves for each chart of its model, by chart id. */
@@ -242,12 +246,23 @@ export function referenceSeries(r: ModelResponse): ChartSeries {
   return {};
 }
 
-/** The reference's curves for a chart of `modelId`, or {} if it is from another model. */
+/**
+ * The curves to compare with on a chart of `modelId`: the pinned reference's, or with none
+ * pinned those of the run before this one, or {} if neither is from this model.
+ */
 export function overlayFor(
   reference: ModelResponse | null | undefined,
   modelId: ModelId,
+  previous?: ModelResponse | null,
 ): ChartSeries {
-  return reference && isModelResponse(reference, modelId) ? referenceSeries(reference) : {};
+  if (reference) return isModelResponse(reference, modelId) ? referenceSeries(reference) : {};
+  if (!previous || !isModelResponse(previous, modelId)) return {};
+  return Object.fromEntries(
+    Object.entries(referenceSeries(previous)).map(([chart, curves]) => [
+      chart,
+      curves?.map((c) => ({ ...c, previous: true as const })),
+    ]),
+  );
 }
 
 const FADED = "#94a3b8";
@@ -262,8 +277,8 @@ export function referenceTraces(series: readonly NamedSeries[] | undefined): Dat
     y: s.y.values,
     // The label goes through `text`, never into the template, so it is shown as plain text.
     text: s.x.values.map(() => s.label),
-    hovertemplate: `%{text}<br>(%{x}, %{y})<extra>${REFERENCE_TRACE_NAME}</extra>`,
-    name: REFERENCE_TRACE_NAME,
+    hovertemplate: `%{text}<br>(%{x}, %{y})<extra>${s.previous ? PREVIOUS_TRACE_NAME : REFERENCE_TRACE_NAME}</extra>`,
+    name: s.previous ? PREVIOUS_TRACE_NAME : REFERENCE_TRACE_NAME,
     legendgroup: "reference",
     showlegend: i === 0,
     mode: "lines",

@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 
+import { PageHeader } from "@/components/PageHeader";
 import { OrbitsLab } from "@/components/OrbitsLab";
 
 export const metadata: Metadata = { title: "Two-body orbits" };
@@ -8,9 +9,10 @@ export const metadata: Metadata = { title: "Two-body orbits" };
 export default function OrbitsPage() {
   return (
     <>
-      <header className="page-header">
-        <p className="eyebrow">Physics Lab</p>
-        <h1>Two-body orbits</h1>
+      <PageHeader
+        title="Two-body orbits"
+        lead="Give two bodies a starting position and speed, and watch the orbit they settle into."
+      >
         <p>
           Two point masses pull on each other with Newton&apos;s law of gravitation. Give the
           relative position and velocity of body 2 seen from body 1: the model finds the shape of
@@ -20,7 +22,7 @@ export default function OrbitsPage() {
           step-by-step solvers drift from this exact orbit, open the{" "}
           <Link href="/physics/orbits/integrators">long-run integrator comparison</Link>.
         </p>
-      </header>
+      </PageHeader>
       <OrbitsLab />
     </>
   );

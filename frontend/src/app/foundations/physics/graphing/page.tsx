@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 
+import { PageHeader } from "@/components/PageHeader";
 import { GraphingLab } from "@/components/GraphingLab";
 
 export const metadata: Metadata = { title: "Graphs with error bars" };
@@ -8,11 +9,15 @@ export const metadata: Metadata = { title: "Graphs with error bars" };
 export default function GraphingPage() {
   return (
     <>
-      <header className="page-header">
-        <p className="eyebrow">
-          <Link href="/foundations/physics">IB Foundations · Physics</Link> · Tool 3
-        </p>
-        <h1>Graphs with error bars</h1>
+      <PageHeader
+        title="Graphs with error bars"
+        lead="Add error bars to your data and find the steepest and shallowest lines that still fit."
+        tag={
+          <>
+            <Link href="/foundations/physics">IB Foundations · Physics</Link> · Tool 3
+          </>
+        }
+      >
         <p>
           Every point on an IB graph carries an error bar. The maximum- and minimum-gradient
           straight lines that still pass through every bar give the range of possible gradients, and
@@ -25,7 +30,7 @@ export default function GraphingPage() {
           <Link href="/foundations/physics/uncertainty">Propagating uncertainties</Link> is the
           other half of Tool 3.
         </p>
-      </header>
+      </PageHeader>
       <GraphingLab />
     </>
   );

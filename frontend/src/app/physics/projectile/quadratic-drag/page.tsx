@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 
+import { PageHeader } from "@/components/PageHeader";
 import { QuadraticDragLab } from "@/components/QuadraticDragLab";
 
 export const metadata: Metadata = { title: "Projectile motion with quadratic drag" };
@@ -8,9 +9,17 @@ export const metadata: Metadata = { title: "Projectile motion with quadratic dra
 export default function QuadraticDragPage() {
   return (
     <>
-      <header className="page-header">
-        <p className="eyebrow">Physics Lab</p>
-        <h1>Projectile motion with quadratic drag</h1>
+      <PageHeader
+        title="Projectile motion with quadratic drag"
+        lead="Throw a ball through real air and compare it with the same throw in a vacuum."
+        links={
+          <>
+            <Link href="/physics/projectile">
+              ← Projectile motion with linear drag (exact solution)
+            </Link>
+          </>
+        }
+      >
         <p>
           A point mass under uniform gravity with drag force <i>F</i> = −<i>c</i>|<b>v</b>|<b>v</b>,
           the drag a thrown ball really feels. Unlike linear drag, this case has no exact solution
@@ -18,12 +27,7 @@ export default function QuadraticDragPage() {
           drag-free limit, the terminal speed, the energy balance and a conserved quantity of the
           motion. Set <i>c</i> = 0 for motion in a vacuum.
         </p>
-        <p>
-          <Link href="/physics/projectile">
-            ← Projectile motion with linear drag (exact solution)
-          </Link>
-        </p>
-      </header>
+      </PageHeader>
       <QuadraticDragLab />
     </>
   );

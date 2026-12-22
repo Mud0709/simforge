@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 
+import { PageHeader } from "@/components/PageHeader";
 import { OverfitLab } from "@/components/OverfitLab";
 
 export const metadata: Metadata = { title: "Overfitting" };
@@ -7,9 +8,10 @@ export const metadata: Metadata = { title: "Overfitting" };
 export default function OverfittingPage() {
   return (
     <>
-      <header className="page-header">
-        <p className="eyebrow">Quant Research Lab</p>
-        <h1>Overfitting</h1>
+      <PageHeader
+        title="Overfitting"
+        lead="Try many trading rules on one series and see how good luck alone can look."
+      >
         <p>
           Try enough trading-rule settings on one price series and one of them will look brilliant,
           even if every setting is useless: the best of many coin-tossers always looks skilled. Here
@@ -18,7 +20,7 @@ export default function OverfittingPage() {
           setting looks when there is nothing in the order of the prices to find, and the deflated
           Sharpe ratio asks how confident we can be once the number of tries is counted.
         </p>
-      </header>
+      </PageHeader>
       <OverfitLab />
     </>
   );

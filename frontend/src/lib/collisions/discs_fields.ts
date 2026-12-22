@@ -1,3 +1,4 @@
+import type { SliderRange } from "@/lib/workspace/slider";
 import type { CollisionDisc, DiscsRequest } from "@/lib/api/client";
 import openapi from "@/lib/api/openapi.json";
 import { type NumericFieldSpec, spec } from "@/lib/fields";
@@ -34,6 +35,13 @@ const DISC_LABELS: Record<DiscKey, [string, string]> = {
   vy0: ["Velocity v_y", "m/s"],
 };
 
+/** The values worth sliding; the rest are typed. */
+const SLIDERS: Partial<Record<DiscKey, SliderRange>> = {
+  mass: { min: 0.1, max: 10, step: 0.1 },
+  vx0: { min: -10, max: 10, step: 0.1 },
+  vy0: { min: -10, max: 10, step: 0.1 },
+};
+
 export const DISC_FIELDS: Record<DiscKey, NumericFieldSpec> = Object.fromEntries(
   DISC_KEYS.map((k) => {
     const p = schemas.Disc?.properties[k] ?? {};
@@ -44,6 +52,7 @@ export const DISC_FIELDS: Record<DiscKey, NumericFieldSpec> = Object.fromEntries
         name: k,
         label,
         unit,
+        slider: SLIDERS[k] ?? null,
         description: p.description ?? "",
         default: 0,
         min: p.minimum,

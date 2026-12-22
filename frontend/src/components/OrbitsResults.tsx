@@ -5,9 +5,11 @@ import { memo, useMemo } from "react";
 
 import type { TwoBodyResponse } from "@/lib/api/client";
 import { formatSig } from "@/lib/format";
+import { followTime } from "@/lib/workspace/follow";
 import { AssumptionsList } from "./AssumptionsList";
 import { ChecksTable } from "./ChecksTable";
 import { CsvDownloads } from "./CsvDownloads";
+import { Graph, GraphTabs } from "./GraphTabs";
 import { PlotlyChart } from "./PlotlyChart";
 import { Reproducibility } from "./Reproducibility";
 
@@ -76,37 +78,48 @@ function OrbitsChartsView({ result }: Props) {
     [s],
   );
   return (
-    <>
-      <PlotlyChart
-        title="Paths of both bodies about the barycentre (samples of the exact solution, to scale)"
-        data={paths}
-        layout={{
-          xaxis: { title: { text: "x (m)" } },
-          yaxis: { title: { text: "y (m)" }, scaleanchor: "x", scaleratio: 1 },
-        }}
-      />
-      <PlotlyChart
-        title="Separation r against time (samples of the exact solution)"
-        data={radius}
-        layout={{
-          xaxis: { title: { text: "t (s)" } },
-          yaxis: { title: { text: "r (m)" }, rangemode: "tozero" },
-        }}
-      />
-      <PlotlyChart
-        title="Kinetic, potential and total energy (total is constant)"
-        data={energies}
-        layout={{ xaxis: { title: { text: "t (s)" } }, yaxis: { title: { text: "E (J)" } } }}
-      />
-      <PlotlyChart
-        title="Areal velocity against time (flat: Kepler's second law)"
-        data={areal}
-        layout={{
-          xaxis: { title: { text: "t (s)" } },
-          yaxis: { title: { text: "dA/dt (m²/s)" }, rangemode: "tozero" },
-        }}
-      />
-    </>
+    <GraphTabs>
+      <Graph name="Distance apart">
+        <PlotlyChart
+          title="Separation r against time (samples of the exact solution)"
+          data={radius}
+          layout={{
+            xaxis: { title: { text: "t (s)" } },
+            yaxis: { title: { text: "r (m)" }, rangemode: "tozero" },
+          }}
+          follow={followTime}
+        />
+      </Graph>
+      <Graph name="Energy">
+        <PlotlyChart
+          title="Kinetic, potential and total energy (total is constant)"
+          data={energies}
+          layout={{ xaxis: { title: { text: "t (s)" } }, yaxis: { title: { text: "E (J)" } } }}
+          follow={followTime}
+        />
+      </Graph>
+      <Graph name="Area swept">
+        <PlotlyChart
+          title="Areal velocity against time (flat: Kepler's second law)"
+          data={areal}
+          layout={{
+            xaxis: { title: { text: "t (s)" } },
+            yaxis: { title: { text: "dA/dt (m²/s)" }, rangemode: "tozero" },
+          }}
+          follow={followTime}
+        />
+      </Graph>
+      <Graph name="Paths">
+        <PlotlyChart
+          title="Paths of both bodies about the barycentre (samples of the exact solution, to scale)"
+          data={paths}
+          layout={{
+            xaxis: { title: { text: "x (m)" } },
+            yaxis: { title: { text: "y (m)" }, scaleanchor: "x", scaleratio: 1 },
+          }}
+        />
+      </Graph>
+    </GraphTabs>
   );
 }
 

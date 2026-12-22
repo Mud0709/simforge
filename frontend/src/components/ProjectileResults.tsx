@@ -6,10 +6,13 @@ import { memo, useMemo } from "react";
 import type { ErrorMetric, ModelResponse, ProjectileResponse } from "@/lib/api/client";
 import { formatExp, formatSig } from "@/lib/format";
 import { overlayFor, referenceTraces } from "@/lib/reference/overlay";
+import { heightMarks, pathMarks } from "@/lib/workspace/flightMarks";
+import { followPath, followTime } from "@/lib/workspace/follow";
 import { AssumptionsList } from "./AssumptionsList";
 import { AngleSweepPanel } from "./AngleSweepPanel";
 import { ChecksTable } from "./ChecksTable";
 import { CsvDownloads } from "./CsvDownloads";
+import { Graph, GraphTabs } from "./GraphTabs";
 import { PlotlyChart } from "./PlotlyChart";
 import { Reproducibility } from "./Reproducibility";
 import type { ReferenceRun } from "./useReferenceRun";
@@ -35,9 +38,13 @@ type Props = { result: ProjectileResponse };
 function ProjectileChartsView({
   result,
   reference = null,
-}: Props & { reference?: ModelResponse | null }) {
+  previous = null,
+}: Props & { reference?: ModelResponse | null; previous?: ModelResponse | null }) {
   const { numerical, series } = result;
-  const overlay = useMemo(() => overlayFor(reference, "physics.projectile"), [reference]);
+  const overlay = useMemo(
+    () => overlayFor(reference, "physics.projectile", previous),
+    [reference, previous],
+  );
 
   const trajectory = useMemo<Data[]>(
     () => [
@@ -61,6 +68,27 @@ function ProjectileChartsView({
     [series, numerical.method, overlay],
   );
 
+  const flight = {
+    t: series.t,
+    x: series.x_analytical,
+    y: series.y_analytical,
+    maxHeight: result.analytical.max_height,
+    range: result.analytical.range,
+    flightTime: result.analytical.flight_time,
+  };
+  const height = useMemo<Data[]>(
+    () => [
+      {
+        x: series.t,
+        y: series.y_analytical,
+        name: "Height (analytical)",
+        mode: "lines",
+        line: { color: ANALYTICAL, width: 2 },
+      },
+    ],
+    [series],
+  );
+
   const energy = useMemo<Data[]>(() => {
     const total = series.kinetic_energy.map(
       (ke, i) => ke + series.potential_energy[i]! + series.drag_work[i]!,
@@ -81,31 +109,47 @@ function ProjectileChartsView({
   }, [series, overlay]);
 
   return (
-    <>
-      <h3>Trajectory</h3>
-      <PlotlyChart
-        title="Trajectory: height against horizontal distance"
-        data={trajectory}
-        layout={{
-          xaxis: { title: { text: "x (m)" } },
-          yaxis: { title: { text: "y (m)" }, rangemode: "tozero" },
-        }}
-      />
-
-      <h3>Energy budget</h3>
-      <PlotlyChart
-        title="Energy against time"
-        data={energy}
-        layout={{
-          xaxis: { title: { text: "t (s)" } },
-          yaxis: { title: { text: "Energy (J)" } },
-        }}
-      />
-      <p className="note">
-        The dashed line should be flat: energy lost to drag is accounted for, so any drift is
-        numerical error (integration error, plus interpolation between solver steps).
-      </p>
-    </>
+    <GraphTabs>
+      <Graph name="Path">
+        <PlotlyChart
+          title="Trajectory: height against horizontal distance"
+          data={trajectory}
+          layout={{
+            xaxis: { title: { text: "x (m)" } },
+            yaxis: { title: { text: "y (m)" }, rangemode: "tozero" },
+            ...pathMarks(flight),
+          }}
+          follow={followPath(series.t, series.x_numerical, series.y_numerical)}
+        />
+      </Graph>
+      <Graph name="Height">
+        <PlotlyChart
+          title="Height against time"
+          data={height}
+          layout={{
+            xaxis: { title: { text: "t (s)" } },
+            yaxis: { title: { text: "y (m)" }, rangemode: "tozero" },
+            ...heightMarks(flight),
+          }}
+          follow={followTime}
+        />
+      </Graph>
+      <Graph name="Energy">
+        <PlotlyChart
+          title="Energy against time"
+          data={energy}
+          layout={{
+            xaxis: { title: { text: "t (s)" } },
+            yaxis: { title: { text: "Energy (J)" } },
+          }}
+          follow={followTime}
+        />
+        <p className="note">
+          The dashed line should be flat: energy lost to drag is accounted for, so any drift is
+          numerical error (integration error, plus interpolation between solver steps).
+        </p>
+      </Graph>
+    </GraphTabs>
   );
 }
 

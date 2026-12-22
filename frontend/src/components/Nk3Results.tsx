@@ -11,6 +11,7 @@ import { ChecksTable } from "./ChecksTable";
 import { CsvDownloads } from "./CsvDownloads";
 import { EquationsList } from "./EquationsList";
 import { IllustrativeNote } from "./IllustrativeNote";
+import { Graph, GraphTabs } from "./GraphTabs";
 import { PlotlyChart } from "./PlotlyChart";
 
 const BASELINE = "#64748b";
@@ -21,10 +22,17 @@ type Props = { result: Nk3Response };
 
 const lines = (x: number[], y: number[]) => ({ x, y, mode: "lines" as const });
 
-function Nk3ChartsView({ result, reference = null }: Props & { reference?: ModelResponse | null }) {
+function Nk3ChartsView({
+  result,
+  reference = null,
+  previous = null,
+}: Props & { reference?: ModelResponse | null; previous?: ModelResponse | null }) {
   const { periods, summary } = result;
   const { a = 1, kappa = 0.5, phi_pi = 0.5, phi_x = 0.5 } = result.parameters; // always present
-  const overlay = useMemo(() => overlayFor(reference, "economy.nk3"), [reference]);
+  const overlay = useMemo(
+    () => overlayFor(reference, "economy.nk3", previous),
+    [reference, previous],
+  );
 
   const series = useMemo(() => {
     const flat = (y: number, name: string): Data => ({
@@ -90,31 +98,34 @@ function Nk3ChartsView({ result, reference = null }: Props & { reference?: Model
   );
 
   const xaxis = { title: { text: "Period" } };
-  const gap = (title: string, unit: string, key: keyof typeof series) => (
-    <PlotlyChart
-      title={title}
-      data={series[key]}
-      height={300}
-      layout={{ xaxis, yaxis: { title: { text: unit } } }}
-    />
+  const gap = (name: string, title: string, unit: string, key: keyof typeof series) => (
+    <Graph name={name}>
+      <PlotlyChart
+        title={title}
+        data={series[key]}
+        layout={{ xaxis, yaxis: { title: { text: unit } } }}
+      />
+    </Graph>
   );
   return (
     <>
-      <div className="chart-grid">
-        {gap("Output gap x", "x (log points from potential)", "output_gap")}
-        {gap("Inflation gap π̃", "π̃ (percentage points per period)", "inflation_gap")}
-        {gap("Real-rate gap r̃", "r̃ (percentage points per period)", "rate_gap")}
-        {gap("Unemployment gap ũ", "ũ (percentage points)", "unemployment_gap")}
-        <PlotlyChart
-          title="Stability triangle"
-          data={triangle}
-          height={300}
-          layout={{
-            xaxis: { title: { text: "a·φ_x" } },
-            yaxis: { title: { text: "κ·a·φ_π" } },
-          }}
-        />
-      </div>
+      <GraphTabs>
+        {gap("Output gap", "Output gap x", "x (log points from potential)", "output_gap")}
+        {gap("Inflation", "Inflation gap π̃", "π̃ (percentage points per period)", "inflation_gap")}
+        {gap("Real rate", "Real-rate gap r̃", "r̃ (percentage points per period)", "rate_gap")}
+        {gap("Unemployment", "Unemployment gap ũ", "ũ (percentage points)", "unemployment_gap")}
+        <Graph name="Stability">
+          {" "}
+          <PlotlyChart
+            title="Stability triangle"
+            data={triangle}
+            layout={{
+              xaxis: { title: { text: "a·φ_x" } },
+              yaxis: { title: { text: "κ·a·φ_π" } },
+            }}
+          />
+        </Graph>
+      </GraphTabs>
       <p className="note">
         Every gap starts at 0 (the baseline: no shock). The dashed lines are the long-run gaps π̃*
         and r̃*, 0 when every shock is temporary. The model is stable when the current point lies

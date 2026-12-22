@@ -21,6 +21,7 @@ import {
   toLineRequest,
 } from "@/lib/collisions/fields";
 import { type NumericFieldSpec, validateField } from "@/lib/fields";
+import { TRY_THIS } from "@/lib/workspace/tryThis";
 import {
   CollisionsAssumptions,
   CollisionsCharts,
@@ -29,7 +30,7 @@ import {
 } from "./CollisionsResults";
 import { NumberField } from "./NumberField";
 import { ReferenceRunPanel } from "./ReferenceRunPanel";
-import { STALE_INPUTS_NOTE, Workspace, runStatus } from "./Workspace";
+import { STALE_INPUTS_NOTE, Workspace, runStatus, usePreviousRun } from "./Workspace";
 import { DiscsLab } from "./DiscsLab";
 import { CollisionScene } from "./animation/CollisionScene";
 import { setRefParam, useReferenceRun } from "./useReferenceRun";
@@ -50,6 +51,8 @@ const VIEWS = [
   ["discs", "Discs in a box"],
 ] as const satisfies readonly (readonly [View, string])[];
 type Reopened = { note: string | null; error: string | null };
+
+const SENTENCE_FIELDS = [...LINE_FIELDS, ...Object.values(BLOCK_FIELDS)];
 
 /** The collisions page: a switch between blocks on a line (4.1) and discs in a box (4.2). */
 export function CollisionsLab() {
@@ -130,6 +133,7 @@ function LineLab({
   const [status, setStatus] = useState<"idle" | "running">("idle");
   const [apiError, setApiError] = useState<string | null>(null);
   const [result, setResult] = useState<LineResponse | null>(null);
+  const previous = usePreviousRun(result);
   const [resultKey, setResultKey] = useState<string | null>(null);
   const currentKey = JSON.stringify([values, blocks]);
   const referenceRun = useReferenceRun();
@@ -216,7 +220,7 @@ function LineLab({
     });
 
   const form = (
-    <form onSubmit={onSubmit} noValidate aria-label="Simulation inputs">
+    <form id="lab-form" onSubmit={onSubmit} noValidate aria-label="Simulation inputs">
       {reopened?.note && <p className="note">{reopened.note}</p>}
       {reopened?.error && (
         <p className="api-error" role="alert">
@@ -279,9 +283,6 @@ function LineLab({
         <legend>Collisions and run</legend>
         {LINE_FIELDS.map(field)}
       </fieldset>
-      <button type="submit" disabled={status === "running"}>
-        {status === "running" ? "Running…" : "Run simulation"}
-      </button>
       {apiError && (
         <p className="api-error" role="alert">
           {apiError}
@@ -292,7 +293,16 @@ function LineLab({
 
   return (
     <Workspace
+      tryThis={TRY_THIS.collisions}
+      fields={SENTENCE_FIELDS}
+      runButton={
+        <button type="submit" form="lab-form" disabled={status === "running"}>
+          {status === "running" ? "Running…" : "Run simulation"}
+        </button>
+      }
       parameters={form}
+      result={result}
+      previous={previous}
       status={runStatus(status, result)}
       staleNote={result && resultKey !== currentKey ? STALE_INPUTS_NOTE : null}
       reference={
@@ -300,25 +310,23 @@ function LineLab({
           <ReferenceRunPanel run={referenceRun} current={result} modelIds={LINE_MODELS} />
         )
       }
-      visualisation={
+      scene={
         result && (
-          <>
-            <CollisionsCharts result={result} />
-            <h3>Animation</h3>
-            <CollisionScene
-              key={result.metadata.run_id}
-              t={result.samples.t}
-              x={result.samples.x}
-              widths={result.blocks.map((b) => b.width)}
-              leftWall={result.left_wall ?? null}
-              rightWall={result.right_wall ?? null}
-              eventTimes={result.events.map((e) => e.t)}
-              eventsTotal={result.events_total}
-              framesSkipCollisions={result.frames_skip_collisions}
-            />
-          </>
+          <CollisionScene
+            key={result.metadata.run_id}
+            t={result.samples.t}
+            x={result.samples.x}
+            v={result.samples.v}
+            widths={result.blocks.map((b) => b.width)}
+            leftWall={result.left_wall ?? null}
+            rightWall={result.right_wall ?? null}
+            eventTimes={result.events.map((e) => e.t)}
+            eventsTotal={result.events_total}
+            framesSkipCollisions={result.frames_skip_collisions}
+          />
         )
       }
+      visualisation={result && <CollisionsCharts result={result} />}
       results={result && <CollisionsSummary result={result} />}
       assumptions={result && <CollisionsAssumptions result={result} />}
       validation={result && <CollisionsValidation result={result} />}

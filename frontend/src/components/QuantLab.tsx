@@ -187,7 +187,7 @@ export function QuantLab() {
   }
 
   const form = (
-    <form onSubmit={onSubmit} noValidate aria-label="Dataset import settings">
+    <form id="lab-form" onSubmit={onSubmit} noValidate aria-label="Dataset import settings">
       {reopened.note && <p className="note">{reopened.note}</p>}
       {reopened.error && (
         <p className="api-error" role="alert">
@@ -328,9 +328,6 @@ export function QuantLab() {
         <input type="checkbox" checked={save} onChange={(e) => setSave(e.target.checked)} />
         Save to the experiment log (the file&rsquo;s hash, size, settings and counts only)
       </label>
-      <button type="submit" disabled={status === "running"}>
-        {status === "running" ? "Profiling…" : result ? "Profile again" : "Profile dataset"}
-      </button>
       {error && (
         <p className="api-error" role="alert">
           {error}
@@ -341,7 +338,13 @@ export function QuantLab() {
 
   return (
     <Workspace
+      runButton={
+        <button type="submit" form="lab-form" disabled={status === "running"}>
+          {status === "running" ? "Profiling…" : result ? "Profile again" : "Profile dataset"}
+        </button>
+      }
       parameters={form}
+      result={result}
       status={runStatus(status, result)}
       staleNote={
         stale

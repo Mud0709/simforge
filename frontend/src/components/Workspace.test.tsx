@@ -1,4 +1,7 @@
 import { render, screen, within } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
+
+import type { ReactNode } from "react";
 
 import { Workspace } from "./Workspace";
 
@@ -15,6 +18,7 @@ describe("Workspace", () => {
     render(
       <Workspace
         parameters={<p>form</p>}
+        runButton={<button>Run</button>}
         visualisation={null}
         results={<p>42</p>}
         assumptions={null}
@@ -31,6 +35,7 @@ describe("Workspace", () => {
     render(
       <Workspace
         parameters={<p>form</p>}
+        runButton={<button>Run</button>}
         visualisation={<p>chart</p>}
         results={<p>42</p>}
         assumptions={<p>assumed</p>}
@@ -49,6 +54,7 @@ describe("Workspace", () => {
     render(
       <Workspace
         parameters={<p>form</p>}
+        runButton={<button>Run</button>}
         visualisation={null}
         results={null}
         assumptions={null}
@@ -64,6 +70,7 @@ describe("Workspace", () => {
     const { container } = render(
       <Workspace
         parameters={<p>form</p>}
+        runButton={<button>Run</button>}
         visualisation={<p>chart</p>}
         results={<p>42</p>}
         assumptions={null}
@@ -75,5 +82,45 @@ describe("Workspace", () => {
     const live = container.querySelectorAll("[aria-live]");
     expect(live).toHaveLength(1);
     expect(live[0]).toHaveTextContent(/^Run complete\.$/);
+  });
+
+  const page = (scene?: ReactNode) => (
+    <Workspace
+      parameters={<form id="lab-form">form</form>}
+      runButton={<button form="lab-form">Launch</button>}
+      scene={scene}
+      tryThis={["First question?", "Second question?"]}
+      visualisation={<p>chart</p>}
+      results={<p>42</p>}
+      assumptions={null}
+      validation={null}
+      placeholders={PLACEHOLDERS}
+    />
+  );
+
+  it("puts the run button under the graph when the model has no picture", () => {
+    render(page());
+    expect(screen.getByRole("button", { name: "Launch" })).toBeInTheDocument();
+  });
+
+  it("keeps the full results one click away and remembers the choice", async () => {
+    localStorage.clear();
+    const { container, unmount } = render(page(<p>picture</p>));
+    const details = () => container.querySelector<HTMLDetailsElement>(".ws-details")!;
+    expect(details().open).toBe(false);
+    await userEvent.click(screen.getByText("Full results, checks and assumptions"));
+    expect(localStorage.getItem("simforge.workspace.details")).toBe("open");
+    unmount();
+    const again = render(page(<p>picture</p>));
+    expect(again.container.querySelector<HTMLDetailsElement>(".ws-details")!.open).toBe(true);
+    localStorage.clear();
+  });
+
+  it("asks one question at a time", async () => {
+    render(page());
+    expect(screen.getByText("First question?")).toBeInTheDocument();
+    await userEvent.click(screen.getByRole("button", { name: "Another question" }));
+    expect(screen.getByText("Second question?")).toBeInTheDocument();
+    expect(screen.queryByText("First question?")).not.toBeInTheDocument();
   });
 });

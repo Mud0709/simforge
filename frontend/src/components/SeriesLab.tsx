@@ -8,8 +8,10 @@ import { ApiError, type SeriesResponse, analyseSeries } from "@/lib/api/client";
 import { formatSig } from "@/lib/format";
 import { requestSource, useQuantData } from "@/lib/quant/dataset";
 import { AssumptionsList } from "./AssumptionsList";
+import { Bench, BenchDetails } from "./Bench";
 import { ChecksTable } from "./ChecksTable";
 import { CsvDownloads } from "./CsvDownloads";
+import { Graph, GraphTabs } from "./GraphTabs";
 import { PlotlyChart } from "./PlotlyChart";
 
 type Transform = SeriesResponse["transform"];
@@ -83,7 +85,6 @@ function SeriesChart({ result }: { result: SeriesResponse }) {
           ? { yaxis2: { title: { text: result.transform }, overlaying: "y", side: "right" } }
           : {}),
       }}
-      height={320}
     />
   );
 }
@@ -109,7 +110,6 @@ function RollingChart({ result }: { result: SeriesResponse }) {
         xaxis: { title: { text: p.dates ? "date" : "position" } },
         yaxis: { title: { text: "standard deviation" }, rangemode: "tozero" },
       }}
-      height={280}
     />
   );
 }
@@ -155,7 +155,6 @@ function BarsChart({
         xaxis: { title: { text: "lag" } },
         yaxis: { title: { text: title }, range: [-1, 1] },
       }}
-      height={280}
     />
   );
 }
@@ -270,7 +269,6 @@ function Decomposition({ result }: { result: SeriesResponse }) {
           part("remainder", p.remainder),
         ]}
         layout={{ xaxis: { title: { text: p.dates ? "date" : "position" } } }}
-        height={320}
       />
       <p className="note">
         Additive: series = trend + seasonal + remainder. Trend window {result.summary.trend_window},
@@ -373,150 +371,184 @@ function AnalyseSection() {
   }
   return (
     <>
-      <p>
-        Analysing <strong data-testid="series-dataset">{dataset.label}</strong>
-        {recipe.length > 0 ? `, cleaned by a recipe of ${recipe.length} step(s)` : ""}.{" "}
-        <Link href="/quant/datasets">Change the file or the recipe</Link>.
-      </p>
-      <label>
-        Column (numeric)
-        <input value={column} onChange={(e) => setColumn(e.target.value)} />
-      </label>
-      <label>
-        Date column (optional: without it the file&apos;s row order is the time order)
-        <input value={timeColumn} onChange={(e) => setTimeColumn(e.target.value)} />
-      </label>
-      <label>
-        Transform
-        <select value={transform} onChange={(e) => setTransform(e.target.value as Transform)}>
-          {TRANSFORMS.map(([t, label]) => (
-            <option key={t} value={t}>
-              {label}
-            </option>
-          ))}
-        </select>
-      </label>
-      <label>
-        Rolling window (values; empty = 20, or n if shorter)
-        <input
-          value={windowText}
-          onChange={(e) => setWindowText(e.target.value)}
-          inputMode="numeric"
-        />
-      </label>
-      {isReturn(transform) && (
-        <label>
-          Annualise the rolling SD (periods per year)
-          <select
-            value={annualise ?? ""}
-            onChange={(e) =>
-              setAnnualise(e.target.value === "" ? null : (Number(e.target.value) as Annualise))
-            }
-          >
-            <option value="">no</option>
-            {ANNUALISE.map(([a, label]) => (
-              <option key={a} value={a}>
-                {label}
-              </option>
-            ))}
-          </select>
-        </label>
-      )}
-      <label>
-        ACF and PACF lags (empty = the default, about 10 log₁₀ n)
-        <input value={lagsText} onChange={(e) => setLagsText(e.target.value)} inputMode="numeric" />
-      </label>
-      <label>
-        Seasonal period for STL (empty = no decomposition; 12 for monthly data with a yearly cycle)
-        <input
-          value={periodText}
-          onChange={(e) => setPeriodText(e.target.value)}
-          inputMode="numeric"
-        />
-      </label>
-      {period !== null && period !== "bad" && (
-        <label className="checkbox">
-          <input type="checkbox" checked={robust} onChange={(e) => setRobust(e.target.checked)} />
-          Robust STL (outliers move the trend and season less)
-        </label>
-      )}
-      <label>
-        Stationarity tests include
-        <select
-          value={deterministic}
-          onChange={(e) => setDeterministic(e.target.value as Deterministic)}
-        >
-          <option value="c">a constant (a level)</option>
-          <option value="ct">a constant and a trend</option>
-        </select>
-      </label>
-      <label className="checkbox">
-        <input type="checkbox" checked={save} onChange={(e) => setSave(e.target.checked)} />
-        Save to the experiment log (hashes, column positions and the settings; never names or rows)
-      </label>
-      {problem && column !== "" && (
-        <p className="api-error" role="alert">
-          {problem}
-        </p>
-      )}
-      <button type="button" onClick={() => void run()} disabled={busy || problem !== null}>
-        {busy ? "Analysing…" : "Analyse"}
-      </button>
-      {error && (
-        <p className="api-error" role="alert">
-          {error}
-        </p>
-      )}
-      {result && (
-        <div className={stale ? "stale" : undefined} data-testid="series-result">
-          {stale && (
-            <p className="note" role="status">
-              The choices, the recipe or the dataset have changed since this analysis: analyse
-              again.
+      <Bench
+        empty="Name a column, then press Analyse. The series and its graphs appear here."
+        controls={
+          <>
+            <p>
+              Analysing <strong data-testid="series-dataset">{dataset.label}</strong>
+              {recipe.length > 0 ? `, cleaned by a recipe of ${recipe.length} step(s)` : ""}.{" "}
+              <Link href="/quant/datasets">Change the file or the recipe</Link>.
             </p>
-          )}
-          <dl className="fit-summary" data-testid="series-summary">
-            <dt>Values analysed</dt>
-            <dd>
-              {result.summary.n.toLocaleString("en-GB")}
-              {result.summary.n !== result.summary.n_levels &&
-                ` (from ${result.summary.n_levels.toLocaleString("en-GB")} values of the column)`}
-            </dd>
-            <dt>Mean and standard deviation</dt>
-            <dd>
-              {num(result.summary.mean)} and {num(result.summary.sd)}
-            </dd>
-          </dl>
-          <SeriesChart result={result} />
-          <RollingChart result={result} />
-          {result.plot.k > 1 && (
-            <p className="note">
-              Charts show every {result.plot.k}th value (at most{" "}
-              {result.plot.cap.toLocaleString("en-GB")}
-              ); every statistic uses all of them.
-            </p>
-          )}
-          {result.notes.length > 0 && (
-            <ul data-testid="series-notes">
-              {result.notes.map((n) => (
-                <li key={n}>{n}</li>
-              ))}
-            </ul>
-          )}
-          <Autocorrelation result={result} />
-          <Stationarity result={result} />
-          <Decomposition result={result} />
-          <CsvDownloads response={result} />
-          <h3>Assumptions</h3>
-          <AssumptionsList assumptions={result.assumptions} />
-          <h3>Checks</h3>
-          <ChecksTable checks={result.checks} format={num} />
-          <p className="note">
-            {result.method_note} statsmodels {result.statsmodels_version}, pandas{" "}
-            {result.pandas_version}.
-          </p>
-        </div>
-      )}
+            <label>
+              Column (numeric)
+              <input value={column} onChange={(e) => setColumn(e.target.value)} />
+            </label>
+            <label>
+              Date column (optional: without it the file&apos;s row order is the time order)
+              <input value={timeColumn} onChange={(e) => setTimeColumn(e.target.value)} />
+            </label>
+            <label>
+              Transform
+              <select value={transform} onChange={(e) => setTransform(e.target.value as Transform)}>
+                {TRANSFORMS.map(([t, label]) => (
+                  <option key={t} value={t}>
+                    {label}
+                  </option>
+                ))}
+              </select>
+            </label>
+            <label>
+              Rolling window (values; empty = 20, or n if shorter)
+              <input
+                value={windowText}
+                onChange={(e) => setWindowText(e.target.value)}
+                inputMode="numeric"
+              />
+            </label>
+            {isReturn(transform) && (
+              <label>
+                Annualise the rolling SD (periods per year)
+                <select
+                  value={annualise ?? ""}
+                  onChange={(e) =>
+                    setAnnualise(
+                      e.target.value === "" ? null : (Number(e.target.value) as Annualise),
+                    )
+                  }
+                >
+                  <option value="">no</option>
+                  {ANNUALISE.map(([a, label]) => (
+                    <option key={a} value={a}>
+                      {label}
+                    </option>
+                  ))}
+                </select>
+              </label>
+            )}
+            <label>
+              ACF and PACF lags (empty = the default, about 10 log₁₀ n)
+              <input
+                value={lagsText}
+                onChange={(e) => setLagsText(e.target.value)}
+                inputMode="numeric"
+              />
+            </label>
+            <label>
+              Seasonal period for STL (empty = no decomposition; 12 for monthly data with a yearly
+              cycle)
+              <input
+                value={periodText}
+                onChange={(e) => setPeriodText(e.target.value)}
+                inputMode="numeric"
+              />
+            </label>
+            {period !== null && period !== "bad" && (
+              <label className="checkbox">
+                <input
+                  type="checkbox"
+                  checked={robust}
+                  onChange={(e) => setRobust(e.target.checked)}
+                />
+                Robust STL (outliers move the trend and season less)
+              </label>
+            )}
+            <label>
+              Stationarity tests include
+              <select
+                value={deterministic}
+                onChange={(e) => setDeterministic(e.target.value as Deterministic)}
+              >
+                <option value="c">a constant (a level)</option>
+                <option value="ct">a constant and a trend</option>
+              </select>
+            </label>
+            <label className="checkbox">
+              <input type="checkbox" checked={save} onChange={(e) => setSave(e.target.checked)} />
+              Save to the experiment log (hashes, column positions and the settings; never names or
+              rows)
+            </label>
+            {problem && column !== "" && (
+              <p className="api-error" role="alert">
+                {problem}
+              </p>
+            )}
+            <button type="button" onClick={() => void run()} disabled={busy || problem !== null}>
+              {busy ? "Analysing…" : "Analyse"}
+            </button>
+            {error && (
+              <p className="api-error" role="alert">
+                {error}
+              </p>
+            )}
+          </>
+        }
+      >
+        {result && (
+          <div className={stale ? "stale" : undefined} data-testid="series-result">
+            {stale && (
+              <p className="note" role="status">
+                The choices, the recipe or the dataset have changed since this analysis: analyse
+                again.
+              </p>
+            )}
+            <GraphTabs>
+              <Graph name="Series">
+                <SeriesChart result={result} />
+              </Graph>
+              <Graph name="Rolling spread">
+                <RollingChart result={result} />
+              </Graph>
+              <Graph name="Autocorrelation">
+                <Autocorrelation result={result} />
+              </Graph>
+              {result.decomposed && (
+                <Graph name="Trend and season">
+                  <Decomposition result={result} />
+                </Graph>
+              )}
+            </GraphTabs>
+            {result.plot.k > 1 && (
+              <p className="note">
+                Charts show every {result.plot.k}th value (at most{" "}
+                {result.plot.cap.toLocaleString("en-GB")}
+                ); every statistic uses all of them.
+              </p>
+            )}
+            <dl className="fit-summary" data-testid="series-summary">
+              <dt>Values analysed</dt>
+              <dd>
+                {result.summary.n.toLocaleString("en-GB")}
+                {result.summary.n !== result.summary.n_levels &&
+                  ` (from ${result.summary.n_levels.toLocaleString("en-GB")} values of the column)`}
+              </dd>
+              <dt>Mean and standard deviation</dt>
+              <dd>
+                {num(result.summary.mean)} and {num(result.summary.sd)}
+              </dd>
+            </dl>
+            {result.notes.length > 0 && (
+              <ul data-testid="series-notes">
+                {result.notes.map((n) => (
+                  <li key={n}>{n}</li>
+                ))}
+              </ul>
+            )}
+            <Stationarity result={result} />
+            <CsvDownloads response={result} />
+            <BenchDetails>
+              <h3>Assumptions</h3>
+              <AssumptionsList assumptions={result.assumptions} />
+              <h3>Checks</h3>
+              <ChecksTable checks={result.checks} format={num} />
+              <p className="note">
+                {result.method_note} statsmodels {result.statsmodels_version}, pandas{" "}
+                {result.pandas_version}.
+              </p>
+            </BenchDetails>
+          </div>
+        )}
+      </Bench>
     </>
   );
 }

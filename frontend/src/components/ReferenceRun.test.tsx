@@ -19,6 +19,7 @@ import { SolowLab } from "./SolowLab";
 import PROFILE from "./fixtures/messySurveyProfile.json";
 
 const plotly = vi.hoisted(() => ({ react: vi.fn(), purge: vi.fn() }));
+vi.mock("./GraphTabs", async () => await import("./GraphTabs.all"));
 vi.mock("plotly.js-dist-min", () => ({ default: plotly }));
 
 type Trace = {
@@ -201,7 +202,8 @@ const TRAJECTORY = "Trajectory: height against horizontal distance";
 const ENERGY = "Energy against time";
 
 const SIMULATE = "POST /api/v1/physics/projectile/simulate";
-const runSimulation = () => userEvent.click(screen.getByRole("button", { name: "Run simulation" }));
+const runSimulation = () =>
+  userEvent.click(screen.getByRole("button", { name: /^(Launch|Run simulation)$/ }));
 
 describe("pinning a run as the reference run", () => {
   it("puts a saved run's id in the URL as ?ref= and draws it under the run", async () => {

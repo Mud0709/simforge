@@ -9,6 +9,7 @@ import { overlayFor, referenceTraces } from "@/lib/reference/overlay";
 import { AssumptionsList } from "./AssumptionsList";
 import { ChecksTable } from "./ChecksTable";
 import { CsvDownloads } from "./CsvDownloads";
+import { Graph, GraphTabs } from "./GraphTabs";
 import { PlotlyChart } from "./PlotlyChart";
 
 const BASELINE = "#64748b";
@@ -55,9 +56,13 @@ function policyLine(year: number): Partial<Layout> {
 function SolowChartsView({
   result,
   reference = null,
-}: Props & { reference?: ModelResponse | null }) {
+  previous = null,
+}: Props & { reference?: ModelResponse | null; previous?: ModelResponse | null }) {
   const { years, baseline, scenario, policy } = result;
-  const overlay = useMemo(() => overlayFor(reference, "economy.solow"), [reference]);
+  const overlay = useMemo(
+    () => overlayFor(reference, "economy.solow", previous),
+    [reference, previous],
+  );
 
   const capital = useMemo<Data[]>(
     () => [
@@ -115,30 +120,33 @@ function SolowChartsView({
   const xaxis = { title: { text: "Year" } };
   return (
     <>
-      <div className="chart-grid">
-        <PlotlyChart
-          title="Capital per effective worker over time"
-          data={capital}
-          height={300}
-          layout={{ ...shared, xaxis, yaxis: { title: { text: "k (per effective worker)" } } }}
-        />
-        <PlotlyChart
-          title="Consumption per effective worker over time"
-          data={consumption}
-          height={300}
-          layout={{ ...shared, xaxis, yaxis: { title: { text: "c (per effective worker)" } } }}
-        />
-        <PlotlyChart
-          title="Output per actual worker, index"
-          data={perWorker}
-          height={300}
-          layout={{
-            ...shared,
-            xaxis,
-            yaxis: { title: { text: "Y/L (year 0 = 100, log scale)" }, type: "log" },
-          }}
-        />
-      </div>
+      <GraphTabs>
+        <Graph name="Capital">
+          <PlotlyChart
+            title="Capital per effective worker over time"
+            data={capital}
+            layout={{ ...shared, xaxis, yaxis: { title: { text: "k (per effective worker)" } } }}
+          />
+        </Graph>
+        <Graph name="Consumption">
+          <PlotlyChart
+            title="Consumption per effective worker over time"
+            data={consumption}
+            layout={{ ...shared, xaxis, yaxis: { title: { text: "c (per effective worker)" } } }}
+          />
+        </Graph>
+        <Graph name="Output per worker">
+          <PlotlyChart
+            title="Output per actual worker, index"
+            data={perWorker}
+            layout={{
+              ...shared,
+              xaxis,
+              yaxis: { title: { text: "Y/L (year 0 = 100, log scale)" }, type: "log" },
+            }}
+          />
+        </Graph>
+      </GraphTabs>
       <p className="note">
         Dotted vertical line: the policy year. Per effective worker, the economy settles at a steady
         state; per actual worker, output keeps growing at the technology growth rate g, so the index

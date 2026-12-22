@@ -1,6 +1,6 @@
 "use client";
 
-import { type FormEvent, useEffect, useState } from "react";
+import { type FormEvent, useEffect, useMemo, useState } from "react";
 
 import {
   ApiError,
@@ -17,15 +17,17 @@ import {
   toShmRequest,
   toShmValues,
 } from "@/lib/foundations/shm/fields";
+import { TRY_THIS } from "@/lib/workspace/tryThis";
 import {
   FoundationsShmAssumptions,
   FoundationsShmCharts,
   FoundationsShmSummary,
   FoundationsShmValidation,
+  shmScene,
 } from "./FoundationsShmResults";
 import { NumberField } from "./NumberField";
 import { ReferenceRunPanel } from "./ReferenceRunPanel";
-import { STALE_INPUTS_NOTE, Workspace, runStatus } from "./Workspace";
+import { STALE_INPUTS_NOTE, Workspace, runStatus, usePreviousRun } from "./Workspace";
 import { useReferenceRun } from "./useReferenceRun";
 import { useReopenedRun } from "./useReopenedRun";
 
@@ -43,6 +45,7 @@ export function FoundationsShmLab() {
   const [status, setStatus] = useState<"idle" | "running">("idle");
   const [apiError, setApiError] = useState<string | null>(null);
   const [result, setResult] = useState<FoundationsShmResponse | null>(null);
+  const previous = usePreviousRun(result);
   const [resultKey, setResultKey] = useState<string | null>(null);
   const currentKey = JSON.stringify([kind, values]);
   const referenceRun = useReferenceRun();
@@ -103,7 +106,7 @@ export function FoundationsShmLab() {
   );
 
   const form = (
-    <form onSubmit={onSubmit} noValidate aria-label="Simulation inputs">
+    <form id="lab-form" onSubmit={onSubmit} noValidate aria-label="Simulation inputs">
       {reopened.note && <p className="note">{reopened.note}</p>}
       {reopened.error && (
         <p className="api-error" role="alert">
@@ -147,9 +150,6 @@ export function FoundationsShmLab() {
         <legend>{SHM_KINDS.find((k) => k.kind === kind)?.label}</legend>
         {fields.map(field)}
       </fieldset>
-      <button type="submit" disabled={status === "running"}>
-        {status === "running" ? "Running…" : "Run"}
-      </button>
       {apiError && (
         <p className="api-error" role="alert">
           {apiError}
@@ -158,9 +158,21 @@ export function FoundationsShmLab() {
     </form>
   );
 
+  // Built once per run, so a form edit does not redraw it.
+  const scene = useMemo(() => result && shmScene(result), [result]);
+
   return (
     <Workspace
+      tryThis={TRY_THIS.shm}
+      fields={SHM_FIELDS[kind]}
+      runButton={
+        <button type="submit" form="lab-form" disabled={status === "running"}>
+          {status === "running" ? "Running…" : "Run"}
+        </button>
+      }
       parameters={form}
+      result={result}
+      previous={previous}
       status={runStatus(status, result)}
       staleNote={result && resultKey !== currentKey ? STALE_INPUTS_NOTE : null}
       reference={
@@ -168,6 +180,7 @@ export function FoundationsShmLab() {
           <ReferenceRunPanel run={referenceRun} current={result} modelIds={MODELS} />
         )
       }
+      scene={scene}
       visualisation={result && <FoundationsShmCharts result={result} />}
       results={result && <FoundationsShmSummary result={result} />}
       assumptions={result && <FoundationsShmAssumptions result={result} />}

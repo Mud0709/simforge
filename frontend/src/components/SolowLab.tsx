@@ -11,10 +11,11 @@ import {
   effectiveDepreciationProblem,
 } from "@/lib/economy/solowFields";
 import { type NumericFieldSpec, validateField } from "@/lib/fields";
+import { TRY_THIS } from "@/lib/workspace/tryThis";
 import { NumberField } from "./NumberField";
 import { ReferenceRunPanel } from "./ReferenceRunPanel";
 import { SolowAssumptions, SolowCharts, SolowSummary, SolowValidation } from "./SolowResults";
-import { STALE_INPUTS_NOTE, Workspace, runStatus } from "./Workspace";
+import { STALE_INPUTS_NOTE, Workspace, runStatus, usePreviousRun } from "./Workspace";
 import { useReferenceRun } from "./useReferenceRun";
 import { useReopenedRun } from "./useReopenedRun";
 
@@ -51,6 +52,7 @@ export function SolowLab() {
   const [status, setStatus] = useState<"idle" | "running">("idle");
   const [apiError, setApiError] = useState<string | null>(null);
   const [result, setResult] = useState<SolowResponse | null>(null);
+  const previous = usePreviousRun(result);
   const [resultKey, setResultKey] = useState<string | null>(null);
   const currentKey = JSON.stringify(values);
   const referenceRun = useReferenceRun();
@@ -118,7 +120,7 @@ export function SolowLab() {
   );
 
   const form = (
-    <form onSubmit={onSubmit} noValidate aria-label="Solow model inputs">
+    <form id="lab-form" onSubmit={onSubmit} noValidate aria-label="Solow model inputs">
       {reopened.note && <p className="note">{reopened.note}</p>}
       {reopened.error && (
         <p className="api-error" role="alert">
@@ -138,9 +140,6 @@ export function SolowLab() {
         {POLICY_FIELDS.map(field)}
       </fieldset>
       <p className="note">Rates are fractions per year: 0.02 means 2% per year.</p>
-      <button type="submit" disabled={status === "running"}>
-        {status === "running" ? "Running…" : "Run model"}
-      </button>
       {apiError && (
         <p className="api-error" role="alert">
           {apiError}
@@ -151,7 +150,16 @@ export function SolowLab() {
 
   return (
     <Workspace
+      tryThis={TRY_THIS.solow}
+      fields={ALL_SOLOW_FIELDS}
+      runButton={
+        <button type="submit" form="lab-form" disabled={status === "running"}>
+          {status === "running" ? "Running…" : "Run model"}
+        </button>
+      }
       parameters={form}
+      result={result}
+      previous={previous}
       status={runStatus(status, result)}
       staleNote={result && resultKey !== currentKey ? STALE_INPUTS_NOTE : null}
       reference={
@@ -159,7 +167,11 @@ export function SolowLab() {
           <ReferenceRunPanel run={referenceRun} current={result} modelIds={PAGE_MODELS} />
         )
       }
-      visualisation={result && <SolowCharts result={result} reference={referenceRun.response} />}
+      visualisation={
+        result && (
+          <SolowCharts result={result} reference={referenceRun.response} previous={previous} />
+        )
+      }
       results={result && <SolowSummary result={result} />}
       assumptions={result && <SolowAssumptions result={result} />}
       validation={result && <SolowValidation result={result} />}

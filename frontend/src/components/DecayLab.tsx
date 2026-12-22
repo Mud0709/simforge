@@ -11,10 +11,11 @@ import {
 } from "@/lib/api/client";
 import { validateField } from "@/lib/fields";
 import { DECAY_FIELDS, toDecayRequest, toDecayValues } from "@/lib/foundations/decay/fields";
+import { TRY_THIS } from "@/lib/workspace/tryThis";
 import { DecayAssumptions, DecayCharts, DecaySummary, DecayValidation } from "./DecayResults";
 import { NumberField } from "./NumberField";
 import { ReferenceRunPanel } from "./ReferenceRunPanel";
-import { STALE_INPUTS_NOTE, Workspace, runStatus } from "./Workspace";
+import { STALE_INPUTS_NOTE, Workspace, runStatus, usePreviousRun } from "./Workspace";
 import { useReferenceRun } from "./useReferenceRun";
 import { useReopenedRun } from "./useReopenedRun";
 
@@ -28,6 +29,7 @@ export function DecayLab() {
   const [status, setStatus] = useState<"idle" | "running">("idle");
   const [apiError, setApiError] = useState<string | null>(null);
   const [result, setResult] = useState<FoundationsDecayResponse | null>(null);
+  const previous = usePreviousRun(result);
   const [resultKey, setResultKey] = useState<string | null>(null);
   const [presets, setPresets] = useState<FoundationsDecayPreset[]>([]);
   const [presetNote, setPresetNote] = useState<string | null>(null);
@@ -70,7 +72,7 @@ export function DecayLab() {
   }
 
   const form = (
-    <form onSubmit={onSubmit} noValidate aria-label="Simulation inputs">
+    <form id="lab-form" onSubmit={onSubmit} noValidate aria-label="Simulation inputs">
       {reopened.note && <p className="note">{reopened.note}</p>}
       {reopened.error && (
         <p className="api-error" role="alert">
@@ -109,9 +111,6 @@ export function DecayLab() {
           />
         ))}
       </fieldset>
-      <button type="submit" disabled={status === "running"}>
-        {status === "running" ? "Running…" : "Run"}
-      </button>
       {apiError && (
         <p className="api-error" role="alert">
           {apiError}
@@ -122,7 +121,16 @@ export function DecayLab() {
 
   return (
     <Workspace
+      tryThis={TRY_THIS.decay}
+      fields={DECAY_FIELDS}
+      runButton={
+        <button type="submit" form="lab-form" disabled={status === "running"}>
+          {status === "running" ? "Running…" : "Run"}
+        </button>
+      }
       parameters={form}
+      result={result}
+      previous={previous}
       status={runStatus(status, result)}
       staleNote={result && resultKey !== currentKey ? STALE_INPUTS_NOTE : null}
       reference={

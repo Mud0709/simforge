@@ -11,6 +11,7 @@ import { ChecksTable } from "./ChecksTable";
 import { CsvDownloads } from "./CsvDownloads";
 import { EquationsList } from "./EquationsList";
 import { IllustrativeNote } from "./IllustrativeNote";
+import { Graph, GraphTabs } from "./GraphTabs";
 import { PlotlyChart } from "./PlotlyChart";
 
 const BASELINE = "#64748b";
@@ -22,10 +23,14 @@ type Props = { result: MultiplierResponse };
 function MultiplierChartsView({
   result,
   reference = null,
-}: Props & { reference?: ModelResponse | null }) {
+  previous = null,
+}: Props & { reference?: ModelResponse | null; previous?: ModelResponse | null }) {
   const { periods, baseline, scenario, deviation, rounds } = result;
   const longRun = result.summary.long_run_deviation;
-  const overlay = useMemo(() => overlayFor(reference, "economy.multiplier"), [reference]);
+  const overlay = useMemo(
+    () => overlayFor(reference, "economy.multiplier", previous),
+    [reference, previous],
+  );
   const both = (key: "output" | "budget_balance"): Data[] => [
     { x: periods, y: baseline[key], name: "Baseline", mode: "lines", line: { color: BASELINE } },
     { x: periods, y: scenario[key], name: "Scenario", mode: "lines", line: { color: SCENARIO } },
@@ -75,40 +80,44 @@ function MultiplierChartsView({
   const xaxis = { title: { text: "Period" } };
   return (
     <>
-      <div className="chart-grid">
-        <PlotlyChart
-          title="Output Y: baseline and scenario"
-          data={output}
-          height={300}
-          layout={{ xaxis, yaxis: { title: { text: "Y (model units per period)" } } }}
-        />
-        <PlotlyChart
-          title="Deviation ΔY from baseline"
-          data={deviationTraces}
-          height={300}
-          layout={{ xaxis, yaxis: { title: { text: "ΔY (model units per period)" } } }}
-        />
-        {rounds.length > 0 && (
+      <GraphTabs>
+        <Graph name="Output">
           <PlotlyChart
-            title="Rounds of spending"
-            data={bars}
-            height={300}
+            title="Output Y: baseline and scenario"
+            data={output}
+            layout={{ xaxis, yaxis: { title: { text: "Y (model units per period)" } } }}
+          />
+        </Graph>
+        <Graph name="Change in output">
+          <PlotlyChart
+            title="Deviation ΔY from baseline"
+            data={deviationTraces}
+            layout={{ xaxis, yaxis: { title: { text: "ΔY (model units per period)" } } }}
+          />
+        </Graph>
+        {rounds.length > 0 && (
+          <Graph name="Rounds of spending">
+            <PlotlyChart
+              title="Rounds of spending"
+              data={bars}
+              layout={{
+                xaxis: { title: { text: "Round j (0 = the first spending)" } },
+                yaxis: { title: { text: "Extra spending in round j (model units)" } },
+              }}
+            />
+          </Graph>
+        )}
+        <Graph name="Budget">
+          <PlotlyChart
+            title="Budget balance"
+            data={budget}
             layout={{
-              xaxis: { title: { text: "Round j (0 = the first spending)" } },
-              yaxis: { title: { text: "Extra spending in round j (model units)" } },
+              xaxis,
+              yaxis: { title: { text: "τY + T − G (positive = surplus)" } },
             }}
           />
-        )}
-        <PlotlyChart
-          title="Budget balance"
-          data={budget}
-          height={300}
-          layout={{
-            xaxis,
-            yaxis: { title: { text: "τY + T − G (positive = surplus)" } },
-          }}
-        />
-      </div>
+        </Graph>
+      </GraphTabs>
       <p className="note">
         Y is output (= income) per period. ΔY is the scenario minus the baseline; the dashed line is
         its long-run value ΔY*, shown when a shock is permanent. The bars are the first shock&apos;s

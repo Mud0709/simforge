@@ -70,6 +70,7 @@ import { Nk3Lab } from "./Nk3Lab";
 
 // Plotly needs a real browser; charts are covered by the E2E test. The mock keeps the traces
 // it was handed (as JSON in an attribute) so a test can read exactly what is drawn.
+vi.mock("./GraphTabs", async () => await import("./GraphTabs.all"));
 vi.mock("./PlotlyChart", () => ({
   PlotlyChart: ({ title, data }: { title: string; data: unknown }) => (
     <div role="img" aria-label={title} data-traces={JSON.stringify(data)} />
@@ -762,7 +763,7 @@ describe("Nk3Lab: save, reopen and reference run (slice check 4)", () => {
       "monetary.persistent",
     );
     expect(within(panel).getByLabelText(/^Persistence/)).toHaveValue("0.45");
-    expect(within(panel).getByLabelText(/horizon/i)).toHaveValue("23");
+    expect(within(panel).getByLabelText(/^(?!Slider).*horizon/i)).toHaveValue("23");
     // The NK form is not the run's: it keeps its defaults (a = 1, beta = 2).
     expect(screen.getByLabelText(A)).toHaveValue("1");
     expect(screen.getByLabelText(BETA)).toHaveValue("2");

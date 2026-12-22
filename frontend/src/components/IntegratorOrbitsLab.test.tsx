@@ -48,6 +48,7 @@ import { STALE_INPUTS_NOTE } from "./Workspace";
 type Trace = { name?: string; x?: number[]; y?: number[] };
 type Chart = { data: Trace[]; layout: { yaxis?: { type?: string } } };
 const charts = new Map<string, Chart>();
+vi.mock("./GraphTabs", async () => await import("./GraphTabs.all"));
 vi.mock("./PlotlyChart", () => ({
   PlotlyChart: ({
     title,
@@ -452,9 +453,7 @@ describe("IntegratorOrbitsLab: the charts (acceptance 1)", () => {
     mockApi();
     render(<IntegratorOrbitsLab />);
     await runStudy();
-    expect(
-      region("Visualisation").getByRole("heading", { name: /Animation: the exact orbit/ }),
-    ).toBeInTheDocument();
+    expect(screen.getByRole("img", { name: "Animated two-body orbit" })).toBeInTheDocument();
   });
 
   it("a stopped run's curve ends at the orbit it reached (rk4 at 40 steps: orbit 4)", async () => {

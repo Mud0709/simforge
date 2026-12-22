@@ -7,6 +7,7 @@ import type { SeriesResponse } from "@/lib/api/client";
 import { type ChosenDataset, QuantDataProvider, useQuantData } from "@/lib/quant/dataset";
 import { SeriesLab, parseBounded } from "./SeriesLab";
 
+vi.mock("./GraphTabs", async () => await import("./GraphTabs.all"));
 vi.mock("./PlotlyChart", () => ({
   PlotlyChart: ({ title }: { title: string }) => <div role="img" aria-label={title} />,
 }));

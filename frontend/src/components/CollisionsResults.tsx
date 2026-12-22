@@ -5,9 +5,11 @@ import { memo, useMemo } from "react";
 
 import type { LineResponse } from "@/lib/api/client";
 import { formatSig } from "@/lib/format";
+import { followTime } from "@/lib/workspace/follow";
 import { AssumptionsList } from "./AssumptionsList";
 import { ChecksTable } from "./ChecksTable";
 import { CsvDownloads } from "./CsvDownloads";
+import { Graph, GraphTabs } from "./GraphTabs";
 import { PlotlyChart } from "./PlotlyChart";
 import { Reproducibility } from "./Reproducibility";
 
@@ -72,22 +74,28 @@ function CollisionsChartsView({ result }: Props) {
     ];
   }, [s, blocks]);
   return (
-    <>
-      <PlotlyChart
-        title="Position against time (exact samples)"
-        data={positions}
-        layout={{ xaxis: { title: { text: "t (s)" } }, yaxis: { title: { text: "x (m)" } } }}
-      />
-      <PlotlyChart
-        title="Momentum and kinetic energy (from the sampled velocities)"
-        data={bookkeeping}
-        layout={{
-          xaxis: { title: { text: "t (s)" } },
-          yaxis: { title: { text: "p (kg m/s)" } },
-          yaxis2: { title: { text: "KE (J)" }, overlaying: "y", side: "right" },
-        }}
-      />
-    </>
+    <GraphTabs>
+      <Graph name="Position">
+        <PlotlyChart
+          title="Position against time (exact samples)"
+          data={positions}
+          layout={{ xaxis: { title: { text: "t (s)" } }, yaxis: { title: { text: "x (m)" } } }}
+          follow={followTime}
+        />
+      </Graph>
+      <Graph name="Momentum and energy">
+        <PlotlyChart
+          title="Momentum and kinetic energy (from the sampled velocities)"
+          data={bookkeeping}
+          layout={{
+            xaxis: { title: { text: "t (s)" } },
+            yaxis: { title: { text: "p (kg m/s)" } },
+            yaxis2: { title: { text: "KE (J)" }, overlaying: "y", side: "right" },
+          }}
+          follow={followTime}
+        />
+      </Graph>
+    </GraphTabs>
   );
 }
 

@@ -6,9 +6,12 @@ import { memo, useMemo } from "react";
 import type { ErrorMetric, ModelResponse, QuadraticDragResponse } from "@/lib/api/client";
 import { formatExp, formatSig } from "@/lib/format";
 import { overlayFor, referenceTraces } from "@/lib/reference/overlay";
+import { heightMarks, pathMarks } from "@/lib/workspace/flightMarks";
+import { followPath, followTime } from "@/lib/workspace/follow";
 import { AssumptionsList } from "./AssumptionsList";
 import { ChecksTable } from "./ChecksTable";
 import { CsvDownloads } from "./CsvDownloads";
+import { Graph, GraphTabs } from "./GraphTabs";
 import { PlotlyChart } from "./PlotlyChart";
 import { Reproducibility } from "./Reproducibility";
 
@@ -47,9 +50,10 @@ function numericalLabel({ numerical_note, numerical: n }: QuadraticDragResponse)
 function QuadraticDragChartsView({
   result,
   reference = null,
-}: Props & { reference?: ModelResponse | null }) {
+  previous = null,
+}: Props & { reference?: ModelResponse | null; previous?: ModelResponse | null }) {
   const { numerical, series, terminal_speed: vT } = result;
-  const overlay = useMemo(() => overlayFor(reference, MODEL_ID), [reference]);
+  const overlay = useMemo(() => overlayFor(reference, MODEL_ID, previous), [reference, previous]);
 
   const trajectory = useMemo<Data[]>(
     () => [
@@ -97,6 +101,19 @@ function QuadraticDragChartsView({
     return traces;
   }, [series, vT, overlay]);
 
+  const flight = {
+    t: series.t,
+    x: series.x,
+    y: series.y,
+    maxHeight: result.numerical.max_height,
+    range: result.numerical.range,
+    flightTime: result.numerical.flight_time,
+  };
+  const height = useMemo<Data[]>(
+    () => [{ x: series.t, y: series.y, name: "Height (numerical)", mode: "lines" }],
+    [series],
+  );
+
   const energy = useMemo<Data[]>(() => {
     const total = series.kinetic_energy.map(
       (ke, i) => ke + series.potential_energy[i]! + series.drag_work[i]!,
@@ -117,53 +134,73 @@ function QuadraticDragChartsView({
   }, [series, overlay]);
 
   return (
-    <>
-      <h3>Trajectory</h3>
-      <PlotlyChart
-        title="Trajectory: height against horizontal distance"
-        data={trajectory}
-        layout={{
-          xaxis: { title: { text: "x (m)" } },
-          yaxis: { title: { text: "y (m)" }, rangemode: "tozero" },
-        }}
-      />
-      <p className="note">
-        The dashed curve is the same launch with no drag, from the exact textbook formulas. With
-        quadratic drag no exact 2-D solution exists, so the solid curve is numerical.
-      </p>
+    <GraphTabs>
+      <Graph name="Path">
+        <PlotlyChart
+          title="Trajectory: height against horizontal distance"
+          data={trajectory}
+          layout={{
+            xaxis: { title: { text: "x (m)" } },
+            yaxis: { title: { text: "y (m)" }, rangemode: "tozero" },
+            ...pathMarks(flight),
+          }}
+          follow={followPath(series.t, series.x, series.y)}
+        />
+        <p className="note">
+          The dashed curve is the same launch with no drag, from the exact textbook formulas. With
+          quadratic drag no exact 2-D solution exists, so the solid curve is numerical.
+        </p>
+      </Graph>
 
-      <h3>Speed</h3>
-      <PlotlyChart
-        title="Speed against time"
-        data={speed}
-        layout={{
-          xaxis: { title: { text: "t (s)" } },
-          yaxis: { title: { text: "Speed (m/s)" }, rangemode: "tozero" },
-        }}
-      />
-      <p className="note">
-        {vT === null
-          ? "There is no terminal speed in a vacuum (c = 0): nothing balances the weight, so a " +
-            "falling body keeps speeding up."
-          : "The dotted line is the terminal speed v_t = √(mg/c), where drag balances the " +
-            "weight. A long fall levels off towards it; the speed never exceeds max(v₀, v_t)."}
-      </p>
+      <Graph name="Height">
+        <PlotlyChart
+          title="Height against time"
+          data={height}
+          layout={{
+            xaxis: { title: { text: "t (s)" } },
+            yaxis: { title: { text: "y (m)" }, rangemode: "tozero" },
+            ...heightMarks(flight),
+          }}
+          follow={followTime}
+        />
+      </Graph>
 
-      <h3>Energy budget</h3>
-      <PlotlyChart
-        title="Energy against time"
-        data={energy}
-        layout={{
-          xaxis: { title: { text: "t (s)" } },
-          yaxis: { title: { text: "Energy (J)" } },
-        }}
-      />
-      <p className="note">
-        The dashed line should be flat: the work against drag W is integrated separately from c|v|³,
-        so any drift is numerical error (integration error, plus interpolation between solver
-        steps).
-      </p>
-    </>
+      <Graph name="Speed">
+        <PlotlyChart
+          title="Speed against time"
+          data={speed}
+          layout={{
+            xaxis: { title: { text: "t (s)" } },
+            yaxis: { title: { text: "Speed (m/s)" }, rangemode: "tozero" },
+          }}
+          follow={followTime}
+        />
+        <p className="note">
+          {vT === null
+            ? "There is no terminal speed in a vacuum (c = 0): nothing balances the weight, so a " +
+              "falling body keeps speeding up."
+            : "The dotted line is the terminal speed v_t = √(mg/c), where drag balances the " +
+              "weight. A long fall levels off towards it; the speed never exceeds max(v₀, v_t)."}
+        </p>
+      </Graph>
+
+      <Graph name="Energy">
+        <PlotlyChart
+          title="Energy against time"
+          data={energy}
+          layout={{
+            xaxis: { title: { text: "t (s)" } },
+            yaxis: { title: { text: "Energy (J)" } },
+          }}
+          follow={followTime}
+        />
+        <p className="note">
+          The dashed line should be flat: the work against drag W is integrated separately from
+          c|v|³, so any drift is numerical error (integration error, plus interpolation between
+          solver steps).
+        </p>
+      </Graph>
+    </GraphTabs>
   );
 }
 

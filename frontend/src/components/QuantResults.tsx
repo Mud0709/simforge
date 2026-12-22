@@ -9,6 +9,7 @@ import { binGeometry } from "@/lib/quant/histogram";
 import { AssumptionsList } from "./AssumptionsList";
 import { ChecksTable } from "./ChecksTable";
 import { CsvDownloads } from "./CsvDownloads";
+import { Graph, GraphTabs } from "./GraphTabs";
 import { PlotlyChart } from "./PlotlyChart";
 
 const MISSING = "#64748b";
@@ -91,50 +92,53 @@ function QuantChartsView({ result }: Props) {
   const column = result.columns.find((c) => c.index === chosen) ?? result.columns[0]!;
   const names = result.columns.map((c) => c.name);
   return (
-    <>
-      <h3>Missing and invalid values by column</h3>
-      <PlotlyChart
-        title="Missing and invalid values by column, as a percentage of rows"
-        data={[
-          {
-            type: "bar",
-            name: "missing",
-            x: names,
-            y: result.columns.map((c) => c.missing_percent),
-            marker: { color: MISSING },
-          },
-          {
-            type: "bar",
-            name: "invalid for the chosen type",
-            x: names,
-            y: result.columns.map((c) => c.invalid_percent),
-            marker: { color: INVALID },
-          },
-        ]}
-        layout={{
-          barmode: "stack",
-          yaxis: { title: { text: "% of rows" }, rangemode: "tozero" },
-          xaxis: { automargin: true },
-        }}
-        height={300}
-      />
-      <h3>Distribution of one column</h3>
-      <div className="field">
-        <label htmlFor="plot-column">Column to plot</label>
-        <select
-          id="plot-column"
-          value={column.index}
-          onChange={(e) => setChosen(Number(e.target.value))}
-        >
-          {result.columns.map((c) => (
-            <option key={c.index} value={c.index}>
-              {c.name} ({c.type})
-            </option>
-          ))}
-        </select>
-      </div>
-      <DistributionChart column={column} />
-    </>
+    <GraphTabs>
+      <Graph name="Distribution">
+        {" "}
+        <div className="field">
+          <label htmlFor="plot-column">Column to plot</label>
+          <select
+            id="plot-column"
+            value={column.index}
+            onChange={(e) => setChosen(Number(e.target.value))}
+          >
+            {result.columns.map((c) => (
+              <option key={c.index} value={c.index}>
+                {c.name} ({c.type})
+              </option>
+            ))}
+          </select>
+        </div>
+        <DistributionChart column={column} />
+      </Graph>
+      <Graph name="Missing values">
+        {" "}
+        <PlotlyChart
+          title="Missing and invalid values by column, as a percentage of rows"
+          data={[
+            {
+              type: "bar",
+              name: "missing",
+              x: names,
+              y: result.columns.map((c) => c.missing_percent),
+              marker: { color: MISSING },
+            },
+            {
+              type: "bar",
+              name: "invalid for the chosen type",
+              x: names,
+              y: result.columns.map((c) => c.invalid_percent),
+              marker: { color: INVALID },
+            },
+          ]}
+          layout={{
+            barmode: "stack",
+            yaxis: { title: { text: "% of rows" }, rangemode: "tozero" },
+            xaxis: { automargin: true },
+          }}
+        />
+      </Graph>
+    </GraphTabs>
   );
 }
 

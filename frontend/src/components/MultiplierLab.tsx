@@ -19,6 +19,7 @@ import {
   SPENDING_FIELDS,
 } from "@/lib/economy/multiplierFields";
 import { type NumericFieldSpec, validateField } from "@/lib/fields";
+import { TRY_THIS } from "@/lib/workspace/tryThis";
 import {
   MultiplierAssumptions,
   MultiplierCharts,
@@ -28,7 +29,7 @@ import {
 import { NumberField } from "./NumberField";
 import { ReferenceRunPanel } from "./ReferenceRunPanel";
 import { ShockListEditor, type ShockValues } from "./ShockListEditor";
-import { STALE_INPUTS_NOTE, Workspace, runStatus } from "./Workspace";
+import { STALE_INPUTS_NOTE, Workspace, runStatus, usePreviousRun } from "./Workspace";
 import { useReferenceRun } from "./useReferenceRun";
 import { useReopenedRun } from "./useReopenedRun";
 
@@ -42,6 +43,8 @@ const PAGE_MODELS = ["economy.multiplier"] as const;
 const shockErrors = (s: ShockValues) =>
   SHOCK_FIELDS.map((f) => validateField(f, s[f.name as keyof ShockValues]));
 
+const SENTENCE_FIELDS = [...ALL_MULTIPLIER_FIELDS, ...SHOCK_FIELDS];
+
 export function MultiplierLab() {
   const [values, setValues] = useState<FormValues>(INITIAL_VALUES);
   const [shocks, setShocks] = useState<ShockValues[]>([DEFAULT_SHOCK]);
@@ -49,6 +52,7 @@ export function MultiplierLab() {
   const [status, setStatus] = useState<"idle" | "running">("idle");
   const [apiError, setApiError] = useState<string | null>(null);
   const [result, setResult] = useState<MultiplierResponse | null>(null);
+  const previous = usePreviousRun(result);
   const [resultKey, setResultKey] = useState<string | null>(null);
   const currentKey = JSON.stringify({ values, shocks });
   const referenceRun = useReferenceRun();
@@ -136,7 +140,7 @@ export function MultiplierLab() {
   );
 
   const form = (
-    <form onSubmit={onSubmit} noValidate aria-label="Multiplier model inputs">
+    <form id="lab-form" onSubmit={onSubmit} noValidate aria-label="Multiplier model inputs">
       {reopened.note && <p className="note">{reopened.note}</p>}
       {reopened.error && (
         <p className="api-error" role="alert">
@@ -164,9 +168,6 @@ export function MultiplierLab() {
         Illustrative model units, not a real economy. A shock is present from its start period; its
         persistence ρ is the share still present next period (1 = permanent, 0 = one-off).
       </p>
-      <button type="submit" disabled={status === "running"}>
-        {status === "running" ? "Running…" : "Run model"}
-      </button>
       {apiError && (
         <p className="api-error" role="alert">
           {apiError}
@@ -177,7 +178,16 @@ export function MultiplierLab() {
 
   return (
     <Workspace
+      tryThis={TRY_THIS.multiplier}
+      fields={SENTENCE_FIELDS}
+      runButton={
+        <button type="submit" form="lab-form" disabled={status === "running"}>
+          {status === "running" ? "Running…" : "Run model"}
+        </button>
+      }
       parameters={form}
+      result={result}
+      previous={previous}
       status={runStatus(status, result)}
       staleNote={result && resultKey !== currentKey ? STALE_INPUTS_NOTE : null}
       reference={
@@ -186,7 +196,9 @@ export function MultiplierLab() {
         )
       }
       visualisation={
-        result && <MultiplierCharts result={result} reference={referenceRun.response} />
+        result && (
+          <MultiplierCharts result={result} reference={referenceRun.response} previous={previous} />
+        )
       }
       results={result && <MultiplierSummary result={result} />}
       assumptions={result && <MultiplierAssumptions result={result} />}

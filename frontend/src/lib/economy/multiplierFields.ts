@@ -11,8 +11,12 @@ export const SPENDING_FIELDS = [
   spec("MultiplierParameters", "autonomous_consumption", "Autonomous consumption C̄", "per period"),
   spec("MultiplierParameters", "investment", "Investment Ī", "per period"),
   spec("MultiplierParameters", "government_spending", "Government spending Ḡ", "per period"),
-  spec("MultiplierParameters", "exports", "Exports X̄", "per period"),
-  spec("MultiplierParameters", "lump_sum_tax", "Lump-sum tax T̄", "per period"),
+  spec("MultiplierParameters", "exports", "Exports X̄", "per period", {
+    slider: { min: 0, max: 200, step: 5 },
+  }),
+  spec("MultiplierParameters", "lump_sum_tax", "Lump-sum tax T̄", "per period", {
+    slider: { min: -200, max: 200, step: 5 },
+  }),
   spec("MultiplierRequest", "horizon", "Horizon", "periods"),
 ] as const satisfies readonly NumericFieldSpec[];
 
@@ -32,7 +36,14 @@ export const SHOCK_KINDS = [
 // The API gives ShockProfile.size no bounds; the plan's D4 limit |size| <= 1e4 is checked here
 // and by the server's own validators. Start and persistence bounds mirror the schema.
 export const SHOCK_FIELDS = [
-  { name: "size", label: "Size", unit: "per period", min: -1e4, max: 1e4 },
+  {
+    name: "size",
+    label: "Size",
+    unit: "per period",
+    min: -1e4,
+    max: 1e4,
+    slider: { min: -200, max: 200, step: 5 },
+  },
   { name: "start_period", label: "Start period", unit: "period", min: 1, integer: true },
   {
     name: "persistence",

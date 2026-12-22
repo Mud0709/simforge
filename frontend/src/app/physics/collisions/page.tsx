@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 
+import { PageHeader } from "@/components/PageHeader";
 import { CollisionsLab } from "@/components/CollisionsLab";
 
 export const metadata: Metadata = { title: "Collisions" };
@@ -8,9 +9,10 @@ export const metadata: Metadata = { title: "Collisions" };
 export default function CollisionsPage() {
   return (
     <>
-      <header className="page-header">
-        <p className="eyebrow">Physics Lab</p>
-        <h1>Collisions on a line and discs in a box</h1>
+      <PageHeader
+        title="Collisions on a line and discs in a box"
+        lead="Set blocks or discs moving and see what each collision keeps and what it loses."
+      >
         <p>
           Up to four blocks slide on a frictionless line, with optional walls. Between collisions
           each block moves at a constant velocity, so the motion is exact; each collision time is
@@ -21,7 +23,7 @@ export default function CollisionsPage() {
           root of a quadratic. For many discs at once, with pressure, temperature and the spread of
           speeds, see the <Link href="/physics/gas">kinetic gas</Link>.
         </p>
-      </header>
+      </PageHeader>
       <CollisionsLab />
     </>
   );

@@ -6,10 +6,14 @@ export const OSCILLATOR_PARAMETER_FIELDS = [
   spec("OscillatorParameters", "mass", "Mass", "kg"),
   spec("OscillatorParameters", "spring_constant", "Spring constant", "N/m"),
   spec("OscillatorParameters", "damping_coefficient", "Damping coefficient", "kg/s"),
-  spec("OscillatorParameters", "drive_amplitude", "Drive amplitude", "N"),
+  spec("OscillatorParameters", "drive_amplitude", "Drive amplitude", "N", {
+    slider: { min: 0, max: 5, step: 0.1 },
+  }),
   spec("OscillatorParameters", "drive_angular_frequency", "Drive angular frequency", "rad/s"),
   spec("OscillatorParameters", "initial_displacement", "Initial displacement", "m"),
-  spec("OscillatorParameters", "initial_velocity", "Initial velocity", "m/s"),
+  spec("OscillatorParameters", "initial_velocity", "Initial velocity", "m/s", {
+    slider: { min: -5, max: 5, step: 0.1 },
+  }),
   spec("OscillatorParameters", "duration", "Duration", "s"),
 ] as const satisfies readonly NumericFieldSpec[];
 

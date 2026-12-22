@@ -480,7 +480,7 @@ describe("OrbitScene (roadmap 4.3: two bodies about the barycentre, equal aspect
     for (let k = 0; k < OT.length; k++) {
       for (const n of [1, 2]) {
         expect(num(body(n), "cx")).toBeGreaterThan(0);
-        expect(num(body(n), "cx")).toBeLessThan(600);
+        expect(num(body(n), "cx")).toBeLessThan(900);
         expect(num(body(n), "cy")).toBeGreaterThan(0);
         expect(num(body(n), "cy")).toBeLessThan(400);
       }

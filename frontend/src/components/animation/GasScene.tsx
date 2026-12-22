@@ -7,6 +7,7 @@
 import { memo, useMemo } from "react";
 
 import { fitTransform } from "@/lib/animation/timeline";
+import { useSize } from "@/lib/workspace/useSize";
 import { formatSig } from "@/lib/format";
 import { AnimationPlayer, type Frame } from "./AnimationPlayer";
 
@@ -24,13 +25,12 @@ interface Props {
   events: number;
 }
 
-const W = 500;
-const H = 500;
-const MARGIN = 10;
+const MARGIN = 12;
 export const SPECIES_COLOURS = ["#2563eb", "#ea580c"];
 
 function GasSceneView({ t, x, y, species, radius, boxWidth, boxHeight, events }: Props) {
   const tracks = useMemo(() => [{ t }], [t]);
+  const [ref, { width: W, height: H }] = useSize<SVGSVGElement>({ width: 900, height: 500 });
   const { toX, toY } = useMemo(
     () =>
       fitTransform(
@@ -38,7 +38,7 @@ function GasSceneView({ t, x, y, species, radius, boxWidth, boxHeight, events }:
         { x: MARGIN, y: MARGIN, width: W - 2 * MARGIN, height: H - 2 * MARGIN },
         true,
       ),
-    [boxWidth, boxHeight],
+    [boxWidth, boxHeight, W, H],
   );
   // Discs far smaller than the box would vanish, so they are drawn at least 1 px across; the
   // caption then says the sizes are not to scale (plan D8).
@@ -57,10 +57,11 @@ function GasSceneView({ t, x, y, species, radius, boxWidth, boxHeight, events }:
     return (
       <div data-testid="scene">
         <svg
+          ref={ref}
+          className="stage"
           viewBox={`0 0 ${W} ${H}`}
           role="img"
           aria-label="Animated gas of discs in a box"
-          style={{ width: "100%", maxWidth: W }}
         >
           <title>Gas of discs in a box</title>
           <rect
@@ -69,7 +70,7 @@ function GasSceneView({ t, x, y, species, radius, boxWidth, boxHeight, events }:
             y={toY(boxHeight)}
             width={toX(boxWidth) - toX(0)}
             height={toY(0) - toY(boxHeight)}
-            fill="none"
+            fill="var(--field)"
             stroke="#6b7280"
             strokeWidth={3}
           />
@@ -86,12 +87,11 @@ function GasSceneView({ t, x, y, species, radius, boxWidth, boxHeight, events }:
                 cy={toY(cy)}
                 r={r}
                 fill={SPECIES_COLOURS[(species[j] ?? 0) % SPECIES_COLOURS.length]}
-                fillOpacity={0.85}
               />
             );
           })}
         </svg>
-        <p className="note" data-testid="scene-caption">
+        <p className="stage-note" data-testid="scene-caption">
           t = {formatSig(t[k] as number, 4)} s (frame {k + 1} of {t.length}), {xs.length} discs,{" "}
           {events} events in the run. {sizes} The frames skip collisions: many happen between two
           frames and are not drawn.

@@ -12,6 +12,7 @@ import {
   parseValues,
   toDescriptiveRequest,
 } from "@/lib/foundations/quant/descriptive";
+import { TRY_THIS } from "@/lib/workspace/tryThis";
 import {
   DescriptiveAssumptions,
   DescriptiveCharts,
@@ -20,7 +21,7 @@ import {
 } from "./DescriptiveResults";
 import { NumberField } from "./NumberField";
 import { ReferenceRunPanel } from "./ReferenceRunPanel";
-import { STALE_INPUTS_NOTE, Workspace, runStatus } from "./Workspace";
+import { STALE_INPUTS_NOTE, Workspace, runStatus, usePreviousRun } from "./Workspace";
 import { useReferenceRun } from "./useReferenceRun";
 import { useReopenedRun } from "./useReopenedRun";
 
@@ -39,6 +40,7 @@ export function DescriptiveLab() {
   const [status, setStatus] = useState<"idle" | "running">("idle");
   const [apiError, setApiError] = useState<string | null>(null);
   const [result, setResult] = useState<DescriptiveResponse | null>(null);
+  const previous = usePreviousRun(result);
   const [resultKey, setResultKey] = useState<string | null>(null);
   const currentKey = JSON.stringify([text, fields]);
   const referenceRun = useReferenceRun();
@@ -74,7 +76,7 @@ export function DescriptiveLab() {
   }
 
   const form = (
-    <form onSubmit={onSubmit} noValidate aria-label="Data and transformation">
+    <form id="lab-form" onSubmit={onSubmit} noValidate aria-label="Data and transformation">
       {reopened.note && <p className="note">{reopened.note}</p>}
       {reopened.error && (
         <p className="api-error" role="alert">
@@ -136,9 +138,6 @@ export function DescriptiveLab() {
           />
         ))}
       </fieldset>
-      <button type="submit" disabled={status === "running"}>
-        {status === "running" ? "Calculating…" : "Describe the data"}
-      </button>
       {apiError && (
         <p className="api-error" role="alert">
           {apiError}
@@ -149,7 +148,16 @@ export function DescriptiveLab() {
 
   return (
     <Workspace
+      tryThis={TRY_THIS.descriptive}
+      fields={TRANSFORM_FIELDS}
+      runButton={
+        <button type="submit" form="lab-form" disabled={status === "running"}>
+          {status === "running" ? "Calculating…" : "Describe the data"}
+        </button>
+      }
       parameters={form}
+      result={result}
+      previous={previous}
       status={runStatus(status, result)}
       staleNote={result && resultKey !== currentKey ? STALE_INPUTS_NOTE : null}
       reference={

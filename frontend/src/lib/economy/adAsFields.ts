@@ -19,7 +19,14 @@ export const AD_AS_SHOCK_KINDS = [
 // The API gives ShockProfile.size no bounds; the plan's D3 limit |size| <= 100 log points is
 // checked here and by the server. Start and persistence bounds mirror the schema.
 export const AD_AS_SHOCK_FIELDS = [
-  { name: "size", label: "Size", unit: "log points", min: -100, max: 100 },
+  {
+    name: "size",
+    label: "Size",
+    unit: "log points",
+    min: -100,
+    max: 100,
+    slider: { min: -10, max: 10, step: 0.5 },
+  },
   { name: "start_period", label: "Start period", unit: "period", min: 1, integer: true },
   {
     name: "persistence",

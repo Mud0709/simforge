@@ -1,14 +1,19 @@
 import type { QuadraticDragParameters } from "@/lib/api/client";
-import { type NumericFieldSpec, spec } from "@/lib/fields";
+import { GRAVITIES, type NumericFieldSpec, spec } from "@/lib/fields";
 
 /** The quadratic-drag form's physical fields, with bounds and defaults from the contract. */
 export const QUADRATIC_PARAMETER_FIELDS = [
   spec("QuadraticDragParameters", "initial_speed", "Initial speed", "m/s"),
   spec("QuadraticDragParameters", "launch_angle_deg", "Launch angle", "°"),
-  spec("QuadraticDragParameters", "launch_height", "Launch height", "m"),
+  spec("QuadraticDragParameters", "launch_height", "Launch height", "m", {
+    slider: { min: 0, max: 50, step: 0.5 },
+  }),
   spec("QuadraticDragParameters", "mass", "Mass", "kg"),
   spec("QuadraticDragParameters", "drag_constant", "Drag constant c", "kg/m"),
-  spec("QuadraticDragParameters", "gravity", "Gravity g", "m/s²"),
+  spec("QuadraticDragParameters", "gravity", "Gravity g", "m/s²", {
+    slider: { min: 0.5, max: 25, step: 0.1 },
+    choices: GRAVITIES,
+  }),
 ] as const satisfies readonly NumericFieldSpec[];
 
 type ParameterName = keyof QuadraticDragParameters & string;

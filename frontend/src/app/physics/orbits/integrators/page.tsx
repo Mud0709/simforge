@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 
+import { PageHeader } from "@/components/PageHeader";
 import { IntegratorOrbitsLab } from "@/components/IntegratorOrbitsLab";
 
 export const metadata: Metadata = { title: "Long-run integrator comparison" };
@@ -8,9 +9,10 @@ export const metadata: Metadata = { title: "Long-run integrator comparison" };
 export default function OrbitIntegratorsPage() {
   return (
     <>
-      <header className="page-header">
-        <p className="eyebrow">Physics Lab</p>
-        <h1>Long-run integrator comparison</h1>
+      <PageHeader
+        title="Long-run integrator comparison"
+        lead="Follow one orbit many times with four methods and see how far each one drifts."
+      >
         <p>
           The same orbit is stepped many times with four methods and fixed steps per orbit, and
           every step is compared with the exact orbit of the{" "}
@@ -18,7 +20,7 @@ export default function OrbitIntegratorsPage() {
           while the symplectic methods stay close; the fitted slopes describe what these runs did
           and are not theorems. Runs that leave the orbit are stopped and say why.
         </p>
-      </header>
+      </PageHeader>
       <IntegratorOrbitsLab />
     </>
   );

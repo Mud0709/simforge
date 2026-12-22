@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 
+import { PageHeader } from "@/components/PageHeader";
 import { ForecastLab } from "@/components/ForecastLab";
 
 export const metadata: Metadata = { title: "Forecasting" };
@@ -7,9 +8,10 @@ export const metadata: Metadata = { title: "Forecasting" };
 export default function ForecastPage() {
   return (
     <>
-      <header className="page-header">
-        <p className="eyebrow">Quant Research Lab</p>
-        <h1>Forecasting</h1>
+      <PageHeader
+        title="Forecasting"
+        lead="Forecast a column a few steps ahead, then test every method on data it has not seen."
+      >
         <p>
           Forecast one column a few steps ahead with four simple baselines (the mean, the last
           value, the value one season ago and a straight-line drift) and an AR(p) model, each with
@@ -17,7 +19,7 @@ export default function ForecastPage() {
           only the data before each one, and compare its errors with the naive forecast. A
           simulation checks whether the intervals catch the future as often as they say they will.
         </p>
-      </header>
+      </PageHeader>
       <ForecastLab />
     </>
   );

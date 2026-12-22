@@ -16,6 +16,7 @@ import {
   toOscillatorParameters,
 } from "@/lib/oscillator/fields";
 import { SOLVER_FIELDS, SOLVER_METHODS } from "@/lib/projectile/fields";
+import { TRY_THIS } from "@/lib/workspace/tryThis";
 import { NumberField } from "./NumberField";
 import { OscillatorScene } from "./animation/OscillatorScene";
 import {
@@ -26,7 +27,7 @@ import {
 } from "./OscillatorResults";
 import { ReferenceRunPanel } from "./ReferenceRunPanel";
 import { ResonanceSweepPanel, type StoredSweepInputs } from "./ResonanceSweepPanel";
-import { STALE_INPUTS_NOTE, Workspace, runStatus } from "./Workspace";
+import { MoreSettings, STALE_INPUTS_NOTE, Workspace, runStatus, usePreviousRun } from "./Workspace";
 import { useReferenceRun } from "./useReferenceRun";
 import { useReopenedRun } from "./useReopenedRun";
 
@@ -51,6 +52,7 @@ export function OscillatorLab() {
   const [status, setStatus] = useState<"idle" | "running">("idle");
   const [apiError, setApiError] = useState<string | null>(null);
   const [result, setResult] = useState<OscillatorResponse | null>(null);
+  const previous = usePreviousRun(result);
   // The result is current only while the form still matches the inputs it came from.
   const [resultKey, setResultKey] = useState<string | null>(null);
   const currentKey = JSON.stringify([values, method]);
@@ -121,7 +123,7 @@ export function OscillatorLab() {
   );
 
   const form = (
-    <form onSubmit={onSubmit} noValidate aria-label="Simulation inputs">
+    <form id="lab-form" onSubmit={onSubmit} noValidate aria-label="Simulation inputs">
       {reopened.note && <p className="note">{reopened.note}</p>}
       {reopened.error && (
         <p className="api-error" role="alert">
@@ -145,27 +147,29 @@ export function OscillatorLab() {
         <legend>Physical parameters</legend>
         {OSCILLATOR_PARAMETER_FIELDS.map(field)}
       </fieldset>
-      <fieldset>
-        <legend>Numerical solver</legend>
-        <div className="field">
-          <label htmlFor="field-method">Method</label>
-          <select
-            id="field-method"
-            value={method}
-            onChange={(e) => setMethod(e.target.value as SolverSettings["method"])}
-          >
-            {SOLVER_METHODS.map((m) => (
-              <option key={m} value={m}>
-                {m}
-              </option>
-            ))}
-          </select>
-        </div>
-        {SOLVER_FIELDS.map(field)}
-      </fieldset>
-      <button type="submit" disabled={status === "running"}>
-        {status === "running" ? "Running…" : "Run simulation"}
-      </button>
+      <MoreSettings
+        title="Solver settings"
+        invalid={touched && SOLVER_FIELDS.some((f) => errors[f.name])}
+      >
+        <fieldset>
+          <legend>Numerical solver</legend>
+          <div className="field">
+            <label htmlFor="field-method">Method</label>
+            <select
+              id="field-method"
+              value={method}
+              onChange={(e) => setMethod(e.target.value as SolverSettings["method"])}
+            >
+              {SOLVER_METHODS.map((m) => (
+                <option key={m} value={m}>
+                  {m}
+                </option>
+              ))}
+            </select>
+          </div>
+          {SOLVER_FIELDS.map(field)}
+        </fieldset>
+      </MoreSettings>
       {apiError && (
         <p className="api-error" role="alert">
           {apiError}
@@ -177,7 +181,16 @@ export function OscillatorLab() {
   return (
     <>
       <Workspace
+        tryThis={TRY_THIS.oscillator}
+        fields={ALL_FIELDS}
+        runButton={
+          <button type="submit" form="lab-form" disabled={status === "running"}>
+            {status === "running" ? "Running…" : "Run simulation"}
+          </button>
+        }
         parameters={form}
+        result={result}
+        previous={previous}
         status={runStatus(status, result)}
         staleNote={result && resultKey !== currentKey ? STALE_INPUTS_NOTE : null}
         reference={
@@ -185,19 +198,24 @@ export function OscillatorLab() {
             <ReferenceRunPanel run={referenceRun} current={result} modelIds={PAGE_MODELS} />
           )
         }
+        scene={
+          result && (
+            <OscillatorScene
+              key={result.metadata.run_id}
+              t={result.series.t}
+              x={result.series.x}
+              xExact={result.series.x_exact}
+              cycles={result.diagnostics.cycles}
+            />
+          )
+        }
         visualisation={
           result && (
-            <>
-              <OscillatorCharts result={result} reference={referenceRun.response} />
-              <h3>Animation</h3>
-              <OscillatorScene
-                key={result.metadata.run_id}
-                t={result.series.t}
-                x={result.series.x}
-                xExact={result.series.x_exact}
-                cycles={result.diagnostics.cycles}
-              />
-            </>
+            <OscillatorCharts
+              result={result}
+              reference={referenceRun.response}
+              previous={previous}
+            />
           )
         }
         results={result && <OscillatorSummary result={result} />}

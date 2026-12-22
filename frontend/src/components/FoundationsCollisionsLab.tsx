@@ -1,6 +1,6 @@
 "use client";
 
-import { type FormEvent, useEffect, useState } from "react";
+import { type FormEvent, useEffect, useMemo, useState } from "react";
 
 import {
   ApiError,
@@ -18,15 +18,17 @@ import {
   toCollisionsRequest,
   toSetupValues,
 } from "@/lib/foundations/collisions/fields";
+import { TRY_THIS } from "@/lib/workspace/tryThis";
 import {
   FoundationsCollisionsAssumptions,
   FoundationsCollisionsCharts,
   FoundationsCollisionsSummary,
   FoundationsCollisionsValidation,
+  collisionScene,
 } from "./FoundationsCollisionsResults";
 import { NumberField } from "./NumberField";
 import { ReferenceRunPanel } from "./ReferenceRunPanel";
-import { STALE_INPUTS_NOTE, Workspace, runStatus } from "./Workspace";
+import { STALE_INPUTS_NOTE, Workspace, runStatus, usePreviousRun } from "./Workspace";
 import { useReferenceRun } from "./useReferenceRun";
 import { useReopenedRun } from "./useReopenedRun";
 
@@ -47,6 +49,7 @@ export function FoundationsCollisionsLab() {
   const [status, setStatus] = useState<"idle" | "running">("idle");
   const [apiError, setApiError] = useState<string | null>(null);
   const [result, setResult] = useState<FoundationsCollisionsResponse | null>(null);
+  const previous = usePreviousRun(result);
   const [resultKey, setResultKey] = useState<string | null>(null);
   const currentKey = JSON.stringify([kind, values, contact]);
   const referenceRun = useReferenceRun();
@@ -109,7 +112,7 @@ export function FoundationsCollisionsLab() {
   );
 
   const form = (
-    <form onSubmit={onSubmit} noValidate aria-label="Simulation inputs">
+    <form id="lab-form" onSubmit={onSubmit} noValidate aria-label="Simulation inputs">
       {reopened.note && <p className="note">{reopened.note}</p>}
       {reopened.error && (
         <p className="api-error" role="alert">
@@ -153,9 +156,6 @@ export function FoundationsCollisionsLab() {
         <legend>{KINDS.find((k) => k.kind === kind)?.label}</legend>
         {fields.map(field)}
       </fieldset>
-      <button type="submit" disabled={status === "running"}>
-        {status === "running" ? "Running…" : "Run"}
-      </button>
       {apiError && (
         <p className="api-error" role="alert">
           {apiError}
@@ -164,9 +164,21 @@ export function FoundationsCollisionsLab() {
     </form>
   );
 
+  // Built once per run, so a form edit does not redraw it.
+  const scene = useMemo(() => result && collisionScene(result), [result]);
+
   return (
     <Workspace
+      tryThis={TRY_THIS.foundationsCollisions}
+      fields={SETUP_FIELDS[kind]}
+      runButton={
+        <button type="submit" form="lab-form" disabled={status === "running"}>
+          {status === "running" ? "Running…" : "Run"}
+        </button>
+      }
       parameters={form}
+      result={result}
+      previous={previous}
       status={runStatus(status, result)}
       staleNote={result && resultKey !== currentKey ? STALE_INPUTS_NOTE : null}
       reference={
@@ -174,6 +186,7 @@ export function FoundationsCollisionsLab() {
           <ReferenceRunPanel run={referenceRun} current={result} modelIds={MODELS} />
         )
       }
+      scene={scene}
       visualisation={result && <FoundationsCollisionsCharts result={result} />}
       results={result && <FoundationsCollisionsSummary result={result} />}
       assumptions={result && <FoundationsCollisionsAssumptions result={result} />}

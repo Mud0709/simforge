@@ -11,6 +11,7 @@ import type {
 import { AssumptionsList } from "./AssumptionsList";
 import { ChecksTable } from "./ChecksTable";
 import { CsvDownloads } from "./CsvDownloads";
+import { Graph, GraphTabs } from "./GraphTabs";
 import { PlotlyChart } from "./PlotlyChart";
 import { OrbitScene } from "./animation/OrbitScene";
 import { Reproducibility } from "./Reproducibility";
@@ -93,6 +94,31 @@ function energyTraces(result: OrbitIntegratorResponse): Data[] {
   });
 }
 
+/** The exact Kepler orbit over one period, about the barycentre (plan D11); the methods are not
+ * animated. exact_path is the separation r = r2 − r1 at equal times over one period, so
+ * r1 = −m2 r/M and r2 = m1 r/M. */
+export function exactOrbitScene(result: Props["result"]) {
+  const { x, y } = result.exact_path;
+  const total = result.m1 + result.m2;
+  const [f1, f2] = [-result.m2 / total, result.m1 / total];
+  return (
+    <>
+      <OrbitScene
+        key={result.metadata.run_id}
+        t={x.map((_, i) => (result.orbit.period * i) / (x.length - 1))}
+        x1={x.map((v) => f1 * v)}
+        y1={y.map((v) => f1 * v)}
+        x2={x.map((v) => f2 * v)}
+        y2={y.map((v) => f2 * v)}
+        fewSamples={false}
+      />
+      <p className="note">
+        The exact orbit, for reference. The methods are compared in the graphs.
+      </p>
+    </>
+  );
+}
+
 export function IntegratorOrbitsCharts({ result }: Props) {
   const energy = useMemo(() => energyTraces(result), [result]);
   const lmom = useMemo(
@@ -128,61 +154,49 @@ export function IntegratorOrbitsCharts({ result }: Props) {
     ],
     [result],
   );
-  // The orbit gallery (plan D11): the exact orbit only, about the barycentre. exact_path is the
-  // separation r = r2 − r1 at equal times over one period, so r1 = −m2 r/M and r2 = m1 r/M.
-  const gallery = useMemo(() => {
-    const { x, y } = result.exact_path;
-    const total = result.m1 + result.m2;
-    const [f1, f2] = [-result.m2 / total, result.m1 / total];
-    return {
-      t: x.map((_, i) => (result.orbit.period * i) / (x.length - 1)),
-      x1: x.map((v) => f1 * v),
-      y1: y.map((v) => f1 * v),
-      x2: x.map((v) => f2 * v),
-      y2: y.map((v) => f2 * v),
-    };
-  }, [result]);
   const xaxis = { title: { text: "Orbit number" } };
   return (
-    <>
-      <PlotlyChart
-        title="Largest energy error against orbit"
-        data={energy}
-        layout={{
-          xaxis,
-          yaxis: { title: { text: "largest |E − E₀| / |E₀| in each stretch" }, type: "log" },
-        }}
-      />
-      <p className="note">
-        Each point is the largest energy error over a stretch of steps (at most 200 stretches per
-        run), so the swing inside every orbit is kept: the symplectic methods&apos; errors rise and
-        fall within each orbit and are often near their smallest at the orbit end.
-      </p>
-      <PlotlyChart
-        title="Angular-momentum error against orbit"
-        data={lmom}
-        layout={{ xaxis, yaxis: { title: { text: "(L − L₀) / |L₀|" } } }}
-      />
-      <PlotlyChart
-        title="Phase error against orbit"
-        data={phase}
-        layout={{ xaxis, yaxis: { title: { text: "Phase error (rad)" } } }}
-      />
-      <PlotlyChart
-        title="Last orbit against the exact ellipse"
-        data={paths}
-        layout={{
-          xaxis: { title: { text: "x (au)" } },
-          yaxis: { title: { text: "y (au)" }, scaleanchor: "x" },
-        }}
-      />
-      <h3>Animation: the exact orbit</h3>
-      <OrbitScene key={result.metadata.run_id} {...gallery} fewSamples={false} />
-      <p className="note">
-        One period of the exact Kepler orbit (roadmap 4.3), to scale; the integrators are not
-        animated.
-      </p>
-    </>
+    <GraphTabs>
+      <Graph name="Energy error">
+        <PlotlyChart
+          title="Largest energy error against orbit"
+          data={energy}
+          layout={{
+            xaxis,
+            yaxis: { title: { text: "largest |E − E₀| / |E₀| in each stretch" }, type: "log" },
+          }}
+        />
+        <p className="note">
+          Each point is the largest energy error over a stretch of steps (at most 200 stretches per
+          run), so the swing inside every orbit is kept: the symplectic methods&apos; errors rise
+          and fall within each orbit and are often near their smallest at the orbit end.
+        </p>
+      </Graph>
+      <Graph name="Angular momentum error">
+        <PlotlyChart
+          title="Angular-momentum error against orbit"
+          data={lmom}
+          layout={{ xaxis, yaxis: { title: { text: "(L − L₀) / |L₀|" } } }}
+        />
+      </Graph>
+      <Graph name="Phase error">
+        <PlotlyChart
+          title="Phase error against orbit"
+          data={phase}
+          layout={{ xaxis, yaxis: { title: { text: "Phase error (rad)" } } }}
+        />
+      </Graph>
+      <Graph name="Last orbit">
+        <PlotlyChart
+          title="Last orbit against the exact ellipse"
+          data={paths}
+          layout={{
+            xaxis: { title: { text: "x (au)" } },
+            yaxis: { title: { text: "y (au)" }, scaleanchor: "x" },
+          }}
+        />
+      </Graph>
+    </GraphTabs>
   );
 }
 

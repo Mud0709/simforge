@@ -8,6 +8,7 @@ import { formatSig } from "@/lib/format";
 import { AssumptionsList } from "./AssumptionsList";
 import { ChecksTable } from "./ChecksTable";
 import { CsvDownloads } from "./CsvDownloads";
+import { Graph, GraphTabs } from "./GraphTabs";
 import { PlotlyChart } from "./PlotlyChart";
 
 const RUN = "rgba(100, 116, 139, 0.35)";
@@ -112,26 +113,28 @@ function DecayChartsView({ result }: Props) {
   );
   return (
     <>
-      <div className="chart-grid">
-        <PlotlyChart
-          title="Nuclei left against time"
-          data={counts}
-          height={340}
-          layout={{
-            xaxis: { title: { text: "Time (time units)" }, rangemode: "tozero" },
-            yaxis: { title: { text: "Nuclei left N" }, rangemode: "tozero" },
-          }}
-        />
-        <PlotlyChart
-          title="Activity (mean over each step)"
-          data={activity}
-          height={340}
-          layout={{
-            xaxis: { title: { text: "Time (time units)" }, rangemode: "tozero" },
-            yaxis: { title: { text: "Decays per time unit" }, rangemode: "tozero" },
-          }}
-        />
-      </div>
+      <GraphTabs>
+        <Graph name="Nuclei left">
+          <PlotlyChart
+            title="Nuclei left against time"
+            data={counts}
+            layout={{
+              xaxis: { title: { text: "Time (time units)" }, rangemode: "tozero" },
+              yaxis: { title: { text: "Nuclei left N" }, rangemode: "tozero" },
+            }}
+          />
+        </Graph>
+        <Graph name="Activity">
+          <PlotlyChart
+            title="Activity (mean over each step)"
+            data={activity}
+            layout={{
+              xaxis: { title: { text: "Time (time units)" }, rangemode: "tozero" },
+              yaxis: { title: { text: "Decays per time unit" }, rangemode: "tozero" },
+            }}
+          />
+        </Graph>
+      </GraphTabs>
       <p className="note" data-testid="decay-sentence">
         {decaySentence(result)}
       </p>

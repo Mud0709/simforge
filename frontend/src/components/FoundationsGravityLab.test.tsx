@@ -5,6 +5,7 @@ import { afterEach, vi } from "vitest";
 import { FoundationsGravityLab } from "./FoundationsGravityLab";
 
 // Plotly needs a real browser; the E2E test draws the charts.
+vi.mock("./GraphTabs", async () => await import("./GraphTabs.all"));
 vi.mock("./PlotlyChart", () => ({
   PlotlyChart: ({ title }: { title: string }) => <div role="img" aria-label={title} />,
 }));
@@ -162,7 +163,7 @@ describe("FoundationsGravityLab", () => {
     expect(speed).toHaveTextContent("7661.18 m/s");
     expect(speed).toHaveTextContent("IB D.1 (HL)");
     expect(results.getByRole("row", { name: /^Period/ })).toHaveTextContent("5569.52 s");
-    expect(region("Visualisation").getByTestId("scene")).toBeInTheDocument();
+    expect(screen.getByTestId("scene")).toBeInTheDocument();
   });
 
   it("switches to the field between two bodies and sends its five inputs", async () => {

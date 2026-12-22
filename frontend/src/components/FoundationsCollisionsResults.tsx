@@ -8,6 +8,7 @@ import { formatSig } from "@/lib/format";
 import { AssumptionsList } from "./AssumptionsList";
 import { ChecksTable } from "./ChecksTable";
 import { CsvDownloads } from "./CsvDownloads";
+import { Graph, GraphTabs } from "./GraphTabs";
 import { PlotlyChart } from "./PlotlyChart";
 import { Reproducibility } from "./Reproducibility";
 import { CollisionScene } from "./animation/CollisionScene";
@@ -116,50 +117,56 @@ function ChartsView({ result: r }: Props) {
   }, [r, two, b1, b2]);
 
   return (
-    <>
-      <PlotlyChart
-        title="Momentum before and after: the total is the same (every collision and explosion)"
-        data={momentum.data}
-        layout={momentum.layout}
-      />
-      <PlotlyChart
-        title="Kinetic energy before and after: the total is kept only if elastic"
-        data={energy.data}
-        layout={energy.layout}
-      />
-      <PlotlyChart
-        title="Force-time graph: the area is the impulse J (pulse shape is a modelling choice)"
-        data={pulse}
-        layout={{
-          xaxis: { title: { text: "t (s)" } },
-          yaxis: { title: { text: "F (N)" }, rangemode: "tozero" },
-        }}
-      />
-      {two ? (
+    <GraphTabs>
+      <Graph name="Momentum">
         <PlotlyChart
-          title="Momentum vectors, tip to tail: p₁ + p₂ ends at the same point before and after"
-          data={vectors}
+          title="Momentum before and after: the total is the same (every collision and explosion)"
+          data={momentum.data}
+          layout={momentum.layout}
+        />
+      </Graph>
+      <Graph name="Kinetic energy">
+        <PlotlyChart
+          title="Kinetic energy before and after: the total is kept only if elastic"
+          data={energy.data}
+          layout={energy.layout}
+        />
+      </Graph>
+      <Graph name="Force and time">
+        <PlotlyChart
+          title="Force-time graph: the area is the impulse J (pulse shape is a modelling choice)"
+          data={pulse}
           layout={{
-            xaxis: { title: { text: "pₓ (kg m/s)" } },
-            yaxis: { title: { text: "p_y (kg m/s)" }, scaleanchor: "x", scaleratio: 1 },
+            xaxis: { title: { text: "t (s)" } },
+            yaxis: { title: { text: "F (N)" }, rangemode: "tozero" },
           }}
         />
-      ) : (
-        r.frames && <Animation result={r} />
+      </Graph>
+      {two && (
+        <Graph name="Momentum vectors">
+          <PlotlyChart
+            title="Momentum vectors, tip to tail: p₁ + p₂ ends at the same point before and after"
+            data={vectors}
+            layout={{
+              xaxis: { title: { text: "pₓ (kg m/s)" } },
+              yaxis: { title: { text: "p_y (kg m/s)" }, scaleanchor: "x", scaleratio: 1 },
+            }}
+          />
+        </Graph>
       )}
-    </>
+    </GraphTabs>
   );
 }
 
 /** The 1-D animation: the Phase 4 collision scene, drawn from the response's exact frames. */
-function Animation({ result: r }: Props) {
-  const fr = r.frames as NonNullable<FoundationsCollisionsResponse["frames"]>;
+export function collisionScene(r: FoundationsCollisionsResponse) {
+  const fr = r.frames;
+  if (!fr) return null;
   const span = Math.max(...fr.x1.map(Math.abs), ...fr.x2.map(Math.abs), 1);
   const w = 0.2 * span; // a drawing width, not a property of the bodies
   const explosion = r.setup.kind === "explosion_1d";
   return (
     <>
-      <h3>Animation</h3>
       <CollisionScene
         key={r.metadata.run_id}
         t={fr.t}

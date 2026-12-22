@@ -8,10 +8,16 @@ import { type NumericFieldSpec, spec } from "@/lib/fields";
 export const ORBITS_FIELDS = [
   spec("TwoBodyRequest", "m1", "Mass m₁", "kg"),
   spec("TwoBodyRequest", "m2", "Mass m₂", "kg"),
-  spec("TwoBodyRequest", "x0", "Relative position x₀", "m"),
+  spec("TwoBodyRequest", "x0", "Relative position x₀", "m", {
+    slider: { min: 2e10, max: 3e11, step: 1e9 },
+  }),
   spec("TwoBodyRequest", "y0", "Relative position y₀", "m"),
-  spec("TwoBodyRequest", "vx0", "Relative velocity vₓ₀", "m/s"),
-  spec("TwoBodyRequest", "vy0", "Relative velocity v_y0", "m/s"),
+  spec("TwoBodyRequest", "vx0", "Relative velocity vₓ₀", "m/s", {
+    slider: { min: -20000, max: 20000, step: 200 },
+  }),
+  spec("TwoBodyRequest", "vy0", "Relative velocity v_y0", "m/s", {
+    slider: { min: 10000, max: 42000, step: 200 },
+  }),
   spec("TwoBodyRequest", "duration", "Duration T", "s"),
   spec("TwoBodyRequest", "n_samples", "Samples", ""),
 ] as const satisfies readonly NumericFieldSpec[];

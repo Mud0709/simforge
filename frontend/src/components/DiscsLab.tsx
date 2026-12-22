@@ -20,10 +20,11 @@ import {
   toDiscsRequest,
 } from "@/lib/collisions/discs_fields";
 import { type NumericFieldSpec, validateField } from "@/lib/fields";
+import { TRY_THIS } from "@/lib/workspace/tryThis";
 import { DiscsAssumptions, DiscsCharts, DiscsSummary, DiscsValidation } from "./DiscsResults";
 import { NumberField } from "./NumberField";
 import { ReferenceRunPanel } from "./ReferenceRunPanel";
-import { STALE_INPUTS_NOTE, Workspace, runStatus } from "./Workspace";
+import { STALE_INPUTS_NOTE, Workspace, runStatus, usePreviousRun } from "./Workspace";
 import { DiscScene } from "./animation/DiscScene";
 import { useReferenceRun } from "./useReferenceRun";
 
@@ -37,6 +38,8 @@ interface Props {
   reopenedRun?: LoggedRun | null;
   reopened?: { note: string | null; error: string | null };
 }
+
+const SENTENCE_FIELDS = [...DISCS_FIELDS, ...Object.values(DISC_FIELDS)];
 
 /** Discs in a box (roadmap 4.2): the second view of the collisions page. */
 export function DiscsLab({ reopenedRun = null, reopened }: Props) {
@@ -54,6 +57,7 @@ export function DiscsLab({ reopenedRun = null, reopened }: Props) {
   const [status, setStatus] = useState<"idle" | "running">("idle");
   const [apiError, setApiError] = useState<string | null>(null);
   const [result, setResult] = useState<DiscsResponse | null>(null);
+  const previous = usePreviousRun(result);
   const [resultKey, setResultKey] = useState<string | null>(null);
   const currentKey = JSON.stringify([values, discs]);
   const referenceRun = useReferenceRun();
@@ -141,7 +145,7 @@ export function DiscsLab({ reopenedRun = null, reopened }: Props) {
     ]);
 
   const form = (
-    <form onSubmit={onSubmit} noValidate aria-label="Simulation inputs">
+    <form id="lab-form" onSubmit={onSubmit} noValidate aria-label="Simulation inputs">
       {reopened?.note && <p className="note">{reopened.note}</p>}
       {reopened?.error && (
         <p className="api-error" role="alert">
@@ -200,9 +204,6 @@ export function DiscsLab({ reopenedRun = null, reopened }: Props) {
         <legend>Box, collisions and run</legend>
         {DISCS_FIELDS.map(field)}
       </fieldset>
-      <button type="submit" disabled={status === "running"}>
-        {status === "running" ? "Running…" : "Run simulation"}
-      </button>
       {apiError && (
         <p className="api-error" role="alert">
           {apiError}
@@ -213,7 +214,16 @@ export function DiscsLab({ reopenedRun = null, reopened }: Props) {
 
   return (
     <Workspace
+      tryThis={TRY_THIS.discs}
+      fields={SENTENCE_FIELDS}
+      runButton={
+        <button type="submit" form="lab-form" disabled={status === "running"}>
+          {status === "running" ? "Running…" : "Run simulation"}
+        </button>
+      }
       parameters={form}
+      result={result}
+      previous={previous}
       status={runStatus(status, result)}
       staleNote={result && resultKey !== currentKey ? STALE_INPUTS_NOTE : null}
       reference={
@@ -221,26 +231,25 @@ export function DiscsLab({ reopenedRun = null, reopened }: Props) {
           <ReferenceRunPanel run={referenceRun} current={result} modelIds={MODELS} />
         )
       }
-      visualisation={
+      scene={
         result && (
-          <>
-            <DiscsCharts result={result} />
-            <h3>Animation</h3>
-            <DiscScene
-              key={result.metadata.run_id}
-              t={result.samples.t}
-              x={result.samples.x}
-              y={result.samples.y}
-              radii={result.discs.map((d) => d.radius)}
-              boxWidth={result.box_width}
-              boxHeight={result.box_height}
-              eventTimes={result.events.map((e) => e.t)}
-              eventsTotal={result.events_total}
-              framesSkipCollisions={result.frames_skip_collisions}
-            />
-          </>
+          <DiscScene
+            key={result.metadata.run_id}
+            t={result.samples.t}
+            x={result.samples.x}
+            y={result.samples.y}
+            vx={result.samples.vx}
+            vy={result.samples.vy}
+            radii={result.discs.map((d) => d.radius)}
+            boxWidth={result.box_width}
+            boxHeight={result.box_height}
+            eventTimes={result.events.map((e) => e.t)}
+            eventsTotal={result.events_total}
+            framesSkipCollisions={result.frames_skip_collisions}
+          />
         )
       }
+      visualisation={result && <DiscsCharts result={result} />}
       results={result && <DiscsSummary result={result} />}
       assumptions={result && <DiscsAssumptions result={result} />}
       validation={result && <DiscsValidation result={result} />}

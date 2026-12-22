@@ -5,9 +5,11 @@ import { memo, useMemo } from "react";
 
 import type { GasResponse } from "@/lib/api/client";
 import { formatSig } from "@/lib/format";
+import { followTime } from "@/lib/workspace/follow";
 import { AssumptionsList } from "./AssumptionsList";
 import { ChecksTable } from "./ChecksTable";
 import { CsvDownloads } from "./CsvDownloads";
+import { Graph, GraphTabs } from "./GraphTabs";
 import { PlotlyChart } from "./PlotlyChart";
 import { Reproducibility } from "./Reproducibility";
 import { SPECIES_COLOURS } from "./animation/GasScene";
@@ -122,40 +124,47 @@ function GasChartsView({ result: r }: Props) {
     );
   }
   return (
-    <>
+    <GraphTabs>
       {histograms.map((data, k) => (
-        <PlotlyChart
-          key={k}
-          title={`Speeds of ${speciesName(r, k)}: measured against both laws`}
-          data={data}
-          layout={{
-            xaxis: { title: { text: "speed v (m/s)" } },
-            yaxis: { title: { text: "count per bin" } },
-            bargap: 0,
-          }}
-        />
+        <Graph key={k} name={histograms.length > 1 ? `Speeds, species ${k + 1}` : "Speeds"}>
+          <PlotlyChart
+            title={`Speeds of ${speciesName(r, k)}: measured against both laws`}
+            data={data}
+            layout={{
+              xaxis: { title: { text: "speed v (m/s)" } },
+              yaxis: { title: { text: "count per bin" } },
+              bargap: 0,
+            }}
+          />
+        </Graph>
       ))}
       {b.z.length > 0 && (
-        <PlotlyChart
-          title="Compressibility factor Z = P A′/(N k_B T) per time block"
-          data={zData}
-          layout={{
-            xaxis: { title: { text: "t (s)" } },
-            yaxis: { title: { text: "Z" } },
-          }}
-        />
+        <Graph name="Pressure (Z)">
+          <PlotlyChart
+            title="Compressibility factor Z = P A′/(N k_B T) per time block"
+            data={zData}
+            layout={{
+              xaxis: { title: { text: "t (s)" } },
+              yaxis: { title: { text: "Z" } },
+            }}
+            follow={followTime}
+          />
+        </Graph>
       )}
       {b.z.length > 0 && (
-        <PlotlyChart
-          title="Temperature of each species per time block"
-          data={tData}
-          layout={{
-            xaxis: { title: { text: "t (s)" } },
-            yaxis: { title: { text: "T (K)" } },
-          }}
-        />
+        <Graph name="Temperature">
+          <PlotlyChart
+            title="Temperature of each species per time block"
+            data={tData}
+            layout={{
+              xaxis: { title: { text: "t (s)" } },
+              yaxis: { title: { text: "T (K)" } },
+            }}
+            follow={followTime}
+          />
+        </Graph>
       )}
-    </>
+    </GraphTabs>
   );
 }
 

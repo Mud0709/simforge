@@ -58,6 +58,7 @@ import { MultiplierLab } from "./MultiplierLab";
 
 // Plotly needs a real browser; charts are covered by the E2E test. The mock keeps the
 // traces it was handed (as JSON in an attribute) so a test can read exactly what is drawn.
+vi.mock("./GraphTabs", async () => await import("./GraphTabs.all"));
 vi.mock("./PlotlyChart", () => ({
   PlotlyChart: ({ title, data }: { title: string; data: unknown }) => (
     <div role="img" aria-label={title} data-traces={JSON.stringify(data)} />

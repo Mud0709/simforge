@@ -15,6 +15,7 @@ import {
   formatPoints,
   parsePoints,
 } from "@/lib/foundations/uncertainty/fields";
+import { TRY_THIS } from "@/lib/workspace/tryThis";
 import {
   GraphingAssumptions,
   GraphingChart,
@@ -22,7 +23,7 @@ import {
   GraphingValidation,
 } from "./GraphingResults";
 import { ReferenceRunPanel } from "./ReferenceRunPanel";
-import { STALE_INPUTS_NOTE, Workspace, runStatus } from "./Workspace";
+import { STALE_INPUTS_NOTE, Workspace, runStatus, usePreviousRun } from "./Workspace";
 import { useReferenceRun } from "./useReferenceRun";
 import { useReopenedRun } from "./useReopenedRun";
 
@@ -40,6 +41,7 @@ export function GraphingLab() {
   const [status, setStatus] = useState<"idle" | "running">("idle");
   const [apiError, setApiError] = useState<string | null>(null);
   const [result, setResult] = useState<FoundationsGraphingResponse | null>(null);
+  const previous = usePreviousRun(result);
   const [resultKey, setResultKey] = useState<string | null>(null);
   const [presets, setPresets] = useState<FoundationsGraphingPreset[]>([]);
   const [presetNote, setPresetNote] = useState<string | null>(null);
@@ -77,7 +79,7 @@ export function GraphingLab() {
   }
 
   const formView = (
-    <form onSubmit={onSubmit} noValidate aria-label="Simulation inputs">
+    <form id="lab-form" onSubmit={onSubmit} noValidate aria-label="Simulation inputs">
       {reopened.note && <p className="note">{reopened.note}</p>}
       {reopened.error && (
         <p className="api-error" role="alert">
@@ -136,9 +138,6 @@ export function GraphingLab() {
           )}
         </div>
       </fieldset>
-      <button type="submit" disabled={status === "running"}>
-        {status === "running" ? "Running…" : "Run"}
-      </button>
       {apiError && (
         <p className="api-error" role="alert">
           {apiError}
@@ -149,7 +148,15 @@ export function GraphingLab() {
 
   return (
     <Workspace
+      tryThis={TRY_THIS.graphing}
+      runButton={
+        <button type="submit" form="lab-form" disabled={status === "running"}>
+          {status === "running" ? "Running…" : "Run"}
+        </button>
+      }
       parameters={formView}
+      result={result}
+      previous={previous}
       status={runStatus(status, result)}
       staleNote={result && resultKey !== currentKey ? STALE_INPUTS_NOTE : null}
       reference={

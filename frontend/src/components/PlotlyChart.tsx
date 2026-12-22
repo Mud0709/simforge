@@ -3,12 +3,16 @@
 import type { Config, Data, Layout } from "plotly.js";
 import { useEffect, useMemo, useRef, useState } from "react";
 
+import { type Follow, Playhead } from "./Playhead";
+
 interface Props {
   data: Data[];
   layout: Partial<Layout>;
   title: string;
   /** Container height in px (default 380, from CSS). */
   height?: number;
+  /** Marks the moment the page's animation shows on this chart. */
+  follow?: Follow;
 }
 
 const CONFIG: Partial<Config> = { responsive: true, displaylogo: false };
@@ -43,10 +47,11 @@ export function hiddenOnLogAxes(data: Data[], layout: Partial<Layout>): number {
  * Thin wrapper around Plotly. Plotly touches `window`, so it is imported lazily on the
  * client inside an effect; `Plotly.react` diffs against the previous figure for cheap updates.
  */
-export function PlotlyChart({ data, layout, title, height }: Props) {
+export function PlotlyChart({ data, layout, title, height, follow }: Props) {
   const ref = useRef<HTMLDivElement>(null);
   // "load": the chart library could not be fetched; "draw": it loaded but rejected the figure.
   const [failed, setFailed] = useState<"load" | "draw" | null>(null);
+  const [drawn, setDrawn] = useState(0);
   const hidden = useMemo(() => hiddenOnLogAxes(data, layout), [data, layout]);
 
   useEffect(() => {
@@ -63,18 +68,23 @@ export function PlotlyChart({ data, layout, title, height }: Props) {
             el,
             data,
             {
-              margin: { l: 64, r: 16, t: 16, b: 52 },
+              margin: { l: 64, r: 16, t: 28, b: 44 },
               paper_bgcolor: "transparent",
               plot_bgcolor: "transparent",
               font: { family: "inherit", color: fg, size: 12 },
-              legend: { orientation: "h", y: -0.22 },
+              // Above the plot, where it cannot meet the axis title however short the chart is.
+              legend: { orientation: "h", y: 1.01, yanchor: "bottom", x: 0 },
+              modebar: { bgcolor: "transparent" },
               ...layout,
               xaxis: { gridcolor: grid, zerolinecolor: grid, ...layout.xaxis },
               yaxis: { gridcolor: grid, zerolinecolor: grid, ...layout.yaxis },
             },
             CONFIG,
           );
-          if (!cancelled) setFailed(null);
+          if (!cancelled) {
+            setFailed(null);
+            setDrawn((n) => n + 1);
+          }
         } catch {
           // Plotly loaded but could not draw this figure: a fault in the page, not the network.
           if (!cancelled) setFailed("draw");
@@ -103,13 +113,16 @@ export function PlotlyChart({ data, layout, title, height }: Props) {
 
   return (
     <>
-      <div
-        ref={ref}
-        className="chart"
-        role="img"
-        aria-label={title}
-        style={height ? { height } : undefined}
-      />
+      <div className="chart-box">
+        <div
+          ref={ref}
+          className="chart"
+          role="img"
+          aria-label={title}
+          style={height ? { height } : undefined}
+        />
+        {follow && <Playhead chart={ref} follow={follow} drawn={drawn} />}
+      </div>
       {hidden > 0 && (
         <p className="note" data-testid="log-hidden">
           {hidden === 1 ? "1 value" : `${hidden} values`} of 0 or below cannot be drawn on this

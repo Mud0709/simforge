@@ -7,6 +7,7 @@ import type { ExploreResponse } from "@/lib/api/client";
 import { type ChosenDataset, QuantDataProvider, useQuantData } from "@/lib/quant/dataset";
 import { ExploreLab, parseNames, scatterMatrixFigure } from "./ExploreLab";
 
+vi.mock("./GraphTabs", async () => await import("./GraphTabs.all"));
 vi.mock("./PlotlyChart", () => ({
   PlotlyChart: ({ title }: { title: string }) => <div role="img" aria-label={title} />,
 }));
@@ -181,8 +182,8 @@ describe("ExploreLab", () => {
     expect(await screen.findByTestId("explore-columns")).toHaveTextContent("0.25");
     expect(screen.getByTestId("lag1-order")).toHaveTextContent("time order (by zz_day)");
     expect(screen.getByTestId("scatter-subset")).toHaveTextContent("All 4 complete rows");
-    expect(screen.getByTestId("time-summary")).toHaveTextContent("1 gaps");
-    expect(screen.getByTestId("gap-list")).toHaveTextContent(
+    expect(screen.getAllByTestId("time-summary")[0]).toHaveTextContent("1 gaps");
+    expect(screen.getAllByTestId("gap-list")[0]!).toHaveTextContent(
       "2024-01-03T00:00:00 to 2024-01-10T00:00:00: 7 days",
     );
     expect(screen.getAllByRole("img")).toHaveLength(3);

@@ -6,9 +6,11 @@ import { memo, useMemo } from "react";
 import type { ModelResponse, OscillatorResponse } from "@/lib/api/client";
 import { formatExp, formatSig } from "@/lib/format";
 import { overlayFor, referenceTraces } from "@/lib/reference/overlay";
+import { followTime } from "@/lib/workspace/follow";
 import { AssumptionsList } from "./AssumptionsList";
 import { ChecksTable } from "./ChecksTable";
 import { CsvDownloads } from "./CsvDownloads";
+import { Graph, GraphTabs } from "./GraphTabs";
 import { PlotlyChart } from "./PlotlyChart";
 import { Reproducibility } from "./Reproducibility";
 
@@ -27,9 +29,10 @@ function value(x: number | null, unit: string, why: string): string {
 function OscillatorChartsView({
   result,
   reference = null,
-}: Props & { reference?: ModelResponse | null }) {
+  previous = null,
+}: Props & { reference?: ModelResponse | null; previous?: ModelResponse | null }) {
   const { series, solver, resonance, steady_state: ss, parameters } = result;
-  const overlay = useMemo(() => overlayFor(reference, MODEL_ID), [reference]);
+  const overlay = useMemo(() => overlayFor(reference, MODEL_ID, previous), [reference, previous]);
 
   const displacement = useMemo<Data[]>(() => {
     const traces: Data[] = [
@@ -115,66 +118,71 @@ function OscillatorChartsView({
   }, [resonance, ss, parameters.drive_angular_frequency]);
 
   return (
-    <>
-      <h3>Displacement</h3>
-      <PlotlyChart
-        title="Displacement against time"
-        data={displacement}
-        layout={{
-          xaxis: { title: { text: "t (s)" } },
-          yaxis: { title: { text: "x (m)" } },
-        }}
-      />
-      <p className="note">
-        The solid curve is numerical; the dashed curve is the exact solution from its formula.
-        {series.envelope
-          ? " The dotted curves are the envelope ±R e^(−γt) the underdamped oscillation fits inside."
-          : " There is no envelope: it exists only for an underdamped oscillator."}
-      </p>
-
-      <h3>Energy budget</h3>
-      <PlotlyChart
-        title="Energy against time"
-        data={energy}
-        layout={{
-          xaxis: { title: { text: "t (s)" } },
-          yaxis: { title: { text: "Energy (J)" } },
-        }}
-      />
-      <p className="note">
-        Kinetic + potential + work done against damping − work done by the drive stays equal to the
-        starting energy; any drift is numerical error.
-      </p>
-
-      <h3>Resonance</h3>
-      {resonance ? (
-        <>
-          <PlotlyChart
-            title="Resonance: steady-state amplitude and phase against drive frequency"
-            data={resonanceData}
-            layout={{
-              xaxis: { title: { text: "Drive angular frequency ω (rad/s)" } },
-              yaxis: { title: { text: "Amplitude A (m)" }, rangemode: "tozero" },
-              yaxis2: {
-                title: { text: "Phase lag δ (rad)" },
-                overlaying: "y",
-                side: "right",
-                range: [0, Math.PI],
-              },
-            }}
-          />
-          <p className="note">
-            Both curves are from the exact steady-state formulas. The marker is this run&apos;s
-            drive frequency and its steady-state amplitude.
-          </p>
-        </>
-      ) : (
+    <GraphTabs>
+      <Graph name="Displacement">
+        <PlotlyChart
+          title="Displacement against time"
+          data={displacement}
+          layout={{
+            xaxis: { title: { text: "t (s)" } },
+            yaxis: { title: { text: "x (m)" } },
+          }}
+          follow={followTime}
+        />
         <p className="note">
-          The resonance curve needs a drive and some damping: set a drive amplitude and a damping
-          coefficient above zero. Without damping the amplitude at resonance has no finite value.
+          The solid curve is numerical; the dashed curve is the exact solution from its formula.
+          {series.envelope
+            ? " The dotted curves are the envelope ±R e^(−γt) the underdamped oscillation fits inside."
+            : " There is no envelope: it exists only for an underdamped oscillator."}
         </p>
-      )}
-    </>
+      </Graph>
+
+      <Graph name="Energy">
+        <PlotlyChart
+          title="Energy against time"
+          data={energy}
+          layout={{
+            xaxis: { title: { text: "t (s)" } },
+            yaxis: { title: { text: "Energy (J)" } },
+          }}
+          follow={followTime}
+        />
+        <p className="note">
+          Kinetic + potential + work done against damping − work done by the drive stays equal to
+          the starting energy; any drift is numerical error.
+        </p>
+      </Graph>
+
+      <Graph name="Resonance">
+        {resonance ? (
+          <>
+            <PlotlyChart
+              title="Resonance: steady-state amplitude and phase against drive frequency"
+              data={resonanceData}
+              layout={{
+                xaxis: { title: { text: "Drive angular frequency ω (rad/s)" } },
+                yaxis: { title: { text: "Amplitude A (m)" }, rangemode: "tozero" },
+                yaxis2: {
+                  title: { text: "Phase lag δ (rad)" },
+                  overlaying: "y",
+                  side: "right",
+                  range: [0, Math.PI],
+                },
+              }}
+            />
+            <p className="note">
+              Both curves are from the exact steady-state formulas. The marker is this run&apos;s
+              drive frequency and its steady-state amplitude.
+            </p>
+          </>
+        ) : (
+          <p className="note">
+            The resonance curve needs a drive and some damping: set a drive amplitude and a damping
+            coefficient above zero. Without damping the amplitude at resonance has no finite value.
+          </p>
+        )}
+      </Graph>
+    </GraphTabs>
   );
 }
 

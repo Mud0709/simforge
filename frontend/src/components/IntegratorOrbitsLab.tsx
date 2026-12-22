@@ -1,6 +1,6 @@
 "use client";
 
-import { type FormEvent, useEffect, useState } from "react";
+import { type FormEvent, useEffect, useMemo, useState } from "react";
 
 import {
   ApiError,
@@ -19,16 +19,18 @@ import {
   toIntegratorFormValues,
   toIntegratorRequest,
 } from "@/lib/orbits/integratorFields";
+import { TRY_THIS } from "@/lib/workspace/tryThis";
 import {
   IntegratorOrbitsAssumptions,
   IntegratorOrbitsCharts,
   IntegratorOrbitsSummary,
   IntegratorOrbitsValidation,
   METHOD_LABELS,
+  exactOrbitScene,
 } from "./IntegratorOrbitsResults";
 import { NumberField } from "./NumberField";
 import { ReferenceRunPanel } from "./ReferenceRunPanel";
-import { STALE_INPUTS_NOTE, Workspace, runStatus } from "./Workspace";
+import { STALE_INPUTS_NOTE, Workspace, runStatus, usePreviousRun } from "./Workspace";
 import { useReferenceRun } from "./useReferenceRun";
 import { useReopenedRun } from "./useReopenedRun";
 
@@ -45,6 +47,7 @@ export function IntegratorOrbitsLab() {
   const [running, setRunning] = useState(false);
   const [apiError, setApiError] = useState<string | null>(null);
   const [result, setResult] = useState<OrbitIntegratorResponse | null>(null);
+  const previous = usePreviousRun(result);
   const [resultKey, setResultKey] = useState<string | null>(null);
   const currentKey = JSON.stringify([values, stepsText, [...methods].sort()]);
   const referenceRun = useReferenceRun();
@@ -105,7 +108,7 @@ export function IntegratorOrbitsLab() {
   );
 
   const form = (
-    <form onSubmit={onSubmit} noValidate aria-label="Study inputs">
+    <form id="lab-form" onSubmit={onSubmit} noValidate aria-label="Study inputs">
       {reopened.note && <p className="note">{reopened.note}</p>}
       {reopened.error && (
         <p className="api-error" role="alert">
@@ -170,9 +173,6 @@ export function IntegratorOrbitsLab() {
           )}
         </div>
       </fieldset>
-      <button type="submit" disabled={running}>
-        {running ? "Running…" : "Run study"}
-      </button>
       {apiError && (
         <p className="api-error" role="alert">
           {apiError}
@@ -181,9 +181,21 @@ export function IntegratorOrbitsLab() {
     </form>
   );
 
+  // Built once per run, so a form edit does not redraw it.
+  const scene = useMemo(() => result && exactOrbitScene(result), [result]);
+
   return (
     <Workspace
+      tryThis={TRY_THIS.orbitIntegrators}
+      fields={INTEGRATOR_FIELDS}
+      runButton={
+        <button type="submit" form="lab-form" disabled={running}>
+          {running ? "Running…" : "Run study"}
+        </button>
+      }
       parameters={form}
+      result={result}
+      previous={previous}
       status={runStatus(running ? "running" : "idle", result)}
       staleNote={result && resultKey !== currentKey ? STALE_INPUTS_NOTE : null}
       reference={
@@ -191,6 +203,7 @@ export function IntegratorOrbitsLab() {
           <ReferenceRunPanel run={referenceRun} current={result} modelIds={MODELS} />
         )
       }
+      scene={scene}
       visualisation={result && <IntegratorOrbitsCharts result={result} />}
       results={result && <IntegratorOrbitsSummary result={result} />}
       assumptions={result && <IntegratorOrbitsAssumptions result={result} />}

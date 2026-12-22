@@ -9,10 +9,16 @@ import { type NumericFieldSpec, spec } from "@/lib/fields";
 export const INTEGRATOR_FIELDS = [
   spec("OrbitIntegratorRequest", "m1", "Mass m₁", "kg"),
   spec("OrbitIntegratorRequest", "m2", "Mass m₂", "kg"),
-  spec("OrbitIntegratorRequest", "x0", "Relative position x₀", "m"),
+  spec("OrbitIntegratorRequest", "x0", "Relative position x₀", "m", {
+    slider: { min: 2e10, max: 3e11, step: 1e9 },
+  }),
   spec("OrbitIntegratorRequest", "y0", "Relative position y₀", "m"),
-  spec("OrbitIntegratorRequest", "vx0", "Relative velocity vₓ₀", "m/s"),
-  spec("OrbitIntegratorRequest", "vy0", "Relative velocity v_y0", "m/s"),
+  spec("OrbitIntegratorRequest", "vx0", "Relative velocity vₓ₀", "m/s", {
+    slider: { min: -20000, max: 20000, step: 200 },
+  }),
+  spec("OrbitIntegratorRequest", "vy0", "Relative velocity v_y0", "m/s", {
+    slider: { min: 10000, max: 42000, step: 200 },
+  }),
   spec("OrbitIntegratorRequest", "orbits", "Orbits", "periods"),
 ] as const satisfies readonly NumericFieldSpec[];
 

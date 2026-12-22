@@ -8,6 +8,7 @@ import PROFILE from "./fixtures/messySurveyProfile.json";
 import { QuantLab } from "./QuantLab";
 
 // Plotly needs a real browser; charts are covered by the E2E test.
+vi.mock("./GraphTabs", async () => await import("./GraphTabs.all"));
 vi.mock("./PlotlyChart", () => ({
   PlotlyChart: ({ title }: { title: string }) => <div role="img" aria-label={title} />,
 }));

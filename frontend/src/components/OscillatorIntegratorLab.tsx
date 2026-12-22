@@ -11,11 +11,13 @@ import {
 import { type NumericFieldSpec, spec, validateField } from "@/lib/fields";
 import { formatExp, formatSig } from "@/lib/format";
 import { parseSteps } from "@/lib/integrators/steps";
+import { TRY_THIS } from "@/lib/workspace/tryThis";
 import { AssumptionsList } from "./AssumptionsList";
 import { ChecksTable } from "./ChecksTable";
 import { NumberField } from "./NumberField";
+import { Graph, GraphTabs } from "./GraphTabs";
 import { PlotlyChart } from "./PlotlyChart";
-import { STALE_INPUTS_NOTE, Workspace, runStatus } from "./Workspace";
+import { STALE_INPUTS_NOTE, Workspace, runStatus, usePreviousRun } from "./Workspace";
 import { useReopenedRun } from "./useReopenedRun";
 
 type Method = OscillatorIntegratorResponse["methods"][number];
@@ -60,6 +62,7 @@ export function OscillatorIntegratorLab() {
   const [running, setRunning] = useState(false);
   const [apiError, setApiError] = useState<string | null>(null);
   const [result, setResult] = useState<OscillatorIntegratorResponse | null>(null);
+  const previous = usePreviousRun(result);
   const [resultKey, setResultKey] = useState<string | null>(null);
   const currentKey = JSON.stringify([values, stepsText, [...methods].sort()]);
 
@@ -120,7 +123,7 @@ export function OscillatorIntegratorLab() {
   }
 
   const form = (
-    <form onSubmit={onSubmit} noValidate aria-label="Study inputs">
+    <form id="lab-form" onSubmit={onSubmit} noValidate aria-label="Study inputs">
       {reopened.note && <p className="note">{reopened.note}</p>}
       {reopened.error && (
         <p className="api-error" role="alert">
@@ -184,9 +187,6 @@ export function OscillatorIntegratorLab() {
           />
         ))}
       </fieldset>
-      <button type="submit" disabled={running}>
-        {running ? "Running…" : "Run study"}
-      </button>
       {apiError && (
         <p className="api-error" role="alert">
           {apiError}
@@ -197,7 +197,16 @@ export function OscillatorIntegratorLab() {
 
   return (
     <Workspace
+      tryThis={TRY_THIS.oscillatorIntegrators}
+      fields={FIELDS}
+      runButton={
+        <button type="submit" form="lab-form" disabled={running}>
+          {running ? "Running…" : "Run study"}
+        </button>
+      }
       parameters={form}
+      result={result}
+      previous={previous}
       status={runStatus(running ? "running" : "idle", result)}
       staleNote={result && resultKey !== currentKey ? STALE_INPUTS_NOTE : null}
       visualisation={result && <Charts result={result} />}
@@ -249,24 +258,28 @@ function Charts({ result }: { result: OscillatorIntegratorResponse }) {
     [result],
   );
   return (
-    <>
-      <PlotlyChart
-        title="Convergence: maximum scaled error against time step"
-        data={convergence}
-        layout={{
-          xaxis: { title: { text: "Time step h (s)" }, type: "log" },
-          yaxis: { title: { text: "Max error / amplitude scale" }, type: "log" },
-        }}
-      />
-      <PlotlyChart
-        title="Energy drift: relative energy envelope against time"
-        data={drift}
-        layout={{
-          xaxis: { title: { text: "Time (s)" } },
-          yaxis: { title: { text: "Energy / initial energy" }, type: "log" },
-        }}
-      />
-    </>
+    <GraphTabs>
+      <Graph name="Error and step size">
+        <PlotlyChart
+          title="Convergence: maximum scaled error against time step"
+          data={convergence}
+          layout={{
+            xaxis: { title: { text: "Time step h (s)" }, type: "log" },
+            yaxis: { title: { text: "Max error / amplitude scale" }, type: "log" },
+          }}
+        />
+      </Graph>
+      <Graph name="Energy drift">
+        <PlotlyChart
+          title="Energy drift: relative energy envelope against time"
+          data={drift}
+          layout={{
+            xaxis: { title: { text: "Time (s)" } },
+            yaxis: { title: { text: "Energy / initial energy" }, type: "log" },
+          }}
+        />
+      </Graph>
+    </GraphTabs>
   );
 }
 

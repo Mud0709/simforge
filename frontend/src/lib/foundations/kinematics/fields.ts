@@ -1,5 +1,5 @@
 import type { FoundationsKinematicsRequest, FoundationsKinematicsSetup } from "@/lib/api/client";
-import { type NumericFieldSpec, spec } from "@/lib/fields";
+import { GRAVITIES, type NumericFieldSpec, spec } from "@/lib/fields";
 
 /** The two cases of IB module P1: motion on a line, or a projectile. */
 export type KinematicsKind = FoundationsKinematicsSetup["kind"];
@@ -19,10 +19,17 @@ export const KINEMATICS_FIELDS: Record<KinematicsKind, readonly NumericFieldSpec
   projectile: [
     spec("ProjectileMotion", "speed", "Launch speed u", "m/s"),
     spec("ProjectileMotion", "angle_deg", "Launch angle θ", "°"),
-    spec("ProjectileMotion", "height", "Launch height h", "m"),
-    spec("ProjectileMotion", "g", "g", "m/s²"),
+    spec("ProjectileMotion", "height", "Launch height h", "m", {
+      slider: { min: 0, max: 50, step: 0.5 },
+    }),
+    spec("ProjectileMotion", "g", "Gravity g", "m/s²", {
+      slider: { min: 1, max: 25, step: 0.1 },
+      choices: GRAVITIES,
+    }),
     spec("ProjectileMotion", "mass", "Mass m (drag path only)", "kg"),
-    spec("ProjectileMotion", "drag_coefficient", "Drag b, 0 = off (beyond IB)", "kg/s"),
+    spec("ProjectileMotion", "drag_coefficient", "Drag b, 0 = off (beyond IB)", "kg/s", {
+      slider: { min: 0, max: 0.5, step: 0.005 },
+    }),
   ],
 };
 

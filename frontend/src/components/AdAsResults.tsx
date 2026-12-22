@@ -11,6 +11,7 @@ import { ChecksTable } from "./ChecksTable";
 import { CsvDownloads } from "./CsvDownloads";
 import { EquationsList } from "./EquationsList";
 import { IllustrativeNote } from "./IllustrativeNote";
+import { Graph, GraphTabs } from "./GraphTabs";
 import { PlotlyChart } from "./PlotlyChart";
 
 const BASELINE = "#64748b";
@@ -34,11 +35,15 @@ function planePeriods(result: AdAsResponse): number[] {
 function AdAsChartsView({
   result,
   reference = null,
-}: Props & { reference?: ModelResponse | null }) {
+  previous = null,
+}: Props & { reference?: ModelResponse | null; previous?: ModelResponse | null }) {
   const { periods, output_gap, price, inflation, ad_position, sras_position } = result;
   const { eta = 1, kappa = 0.5 } = result.parameters; // always present in a response
   const star = result.summary.long_run_price_change;
-  const overlay = useMemo(() => overlayFor(reference, "economy.ad_as"), [reference]);
+  const overlay = useMemo(
+    () => overlayFor(reference, "economy.ad_as", previous),
+    [reference, previous],
+  );
   const zeros = useMemo(() => periods.map(() => 0), [periods]);
   const baseline: Data = {
     ...lines(periods, zeros),
@@ -121,38 +126,42 @@ function AdAsChartsView({
   const log = "log points from the starting steady state";
   return (
     <>
-      <div className="chart-grid">
-        <PlotlyChart
-          title="Output gap x: baseline and scenario"
-          data={gapTraces}
-          height={300}
-          layout={{ xaxis, yaxis: { title: { text: `x (${log})` } } }}
-        />
-        <PlotlyChart
-          title="Price level p: baseline and scenario"
-          data={priceTraces}
-          height={300}
-          layout={{ xaxis, yaxis: { title: { text: `p (${log})` } } }}
-        />
-        <PlotlyChart
-          title="Inflation π"
-          data={inflationTraces}
-          height={300}
-          layout={{
-            xaxis,
-            yaxis: { title: { text: "π = p_t − p_(t−1) (log points per period)" } },
-          }}
-        />
-        <PlotlyChart
-          title="AD-AS plane"
-          data={plane}
-          height={300}
-          layout={{
-            xaxis: { title: { text: "Output gap x (log points)" } },
-            yaxis: { title: { text: "Price level p (log points)" } },
-          }}
-        />
-      </div>
+      <GraphTabs>
+        <Graph name="Output gap">
+          <PlotlyChart
+            title="Output gap x: baseline and scenario"
+            data={gapTraces}
+            layout={{ xaxis, yaxis: { title: { text: `x (${log})` } } }}
+          />
+        </Graph>
+        <Graph name="Price level">
+          <PlotlyChart
+            title="Price level p: baseline and scenario"
+            data={priceTraces}
+            layout={{ xaxis, yaxis: { title: { text: `p (${log})` } } }}
+          />
+        </Graph>
+        <Graph name="Inflation">
+          <PlotlyChart
+            title="Inflation π"
+            data={inflationTraces}
+            layout={{
+              xaxis,
+              yaxis: { title: { text: "π = p_t − p_(t−1) (log points per period)" } },
+            }}
+          />
+        </Graph>
+        <Graph name="AD-AS diagram">
+          <PlotlyChart
+            title="AD-AS plane"
+            data={plane}
+            layout={{
+              xaxis: { title: { text: "Output gap x (log points)" } },
+              yaxis: { title: { text: "Price level p (log points)" } },
+            }}
+          />
+        </Graph>
+      </GraphTabs>
       <p className="note">
         Both paths start at 0 (the baseline: output at potential, prices unchanged). The dashed line
         is the long-run price change Δp*, 0 when every shock is temporary. In the plane, AD slopes

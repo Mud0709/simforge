@@ -8,6 +8,7 @@ import { ProjectileLab } from "./ProjectileLab";
 // Plotly needs a real browser (canvas, SVG layout); charts are covered by the E2E test.
 // Each chart's layout object is recorded so a test can check that typing does not redraw.
 const layouts = new Map<string, unknown[]>();
+vi.mock("./GraphTabs", async () => await import("./GraphTabs.all"));
 vi.mock("./PlotlyChart", () => ({
   PlotlyChart: ({ title, layout }: { title: string; layout: unknown }) => {
     layouts.set(title, [...(layouts.get(title) ?? []), layout]);
@@ -114,13 +115,14 @@ describe("ProjectileLab", () => {
     }
     const params = screen.getByRole("region", { name: "Parameters" });
     expect(within(params).getByLabelText(/^Mass/)).toBeInTheDocument();
-    expect(within(params).getByRole("button", { name: "Run simulation" })).toBeInTheDocument();
+    // The run button sits under the picture and submits the form in the panel.
+    expect(screen.getByRole("button", { name: "Launch" })).toBeInTheDocument();
   });
 
   it("puts each part of the result in its workspace section", async () => {
     mockFetch(200, RESPONSE);
     render(<ProjectileLab />);
-    await userEvent.click(screen.getByRole("button", { name: "Run simulation" }));
+    await userEvent.click(screen.getByRole("button", { name: "Launch" }));
 
     const region = (name: string) => screen.getByRole("region", { name });
     await screen.findByText("Analytical vs numerical");
@@ -153,7 +155,7 @@ describe("ProjectileLab", () => {
   it("shows the shared ChecksTable under Validation and keeps the exact-vs-numerical table", async () => {
     mockFetch(200, RESPONSE);
     render(<ProjectileLab />);
-    await userEvent.click(screen.getByRole("button", { name: "Run simulation" }));
+    await userEvent.click(screen.getByRole("button", { name: "Launch" }));
     await screen.findByText("Analytical vs numerical");
     const validation = within(screen.getByRole("region", { name: "Validation" }));
     expect(validation.getByTestId("check-energy_balance")).toHaveTextContent("Pass");
@@ -167,7 +169,7 @@ describe("ProjectileLab", () => {
   it("marks the results as out of date when an input changes, until the next run", async () => {
     mockFetch(200, RESPONSE);
     render(<ProjectileLab />);
-    await userEvent.click(screen.getByRole("button", { name: "Run simulation" }));
+    await userEvent.click(screen.getByRole("button", { name: "Launch" }));
     await screen.findByText("Analytical vs numerical");
     expect(screen.queryByText(/inputs have changed/)).not.toBeInTheDocument();
 
@@ -181,7 +183,7 @@ describe("ProjectileLab", () => {
     expect(screen.queryByText(/inputs have changed/)).not.toBeInTheDocument();
     await userEvent.type(drag, "5");
     mockFetch(200, RESPONSE); // a fresh response: a body can be read only once
-    await userEvent.click(screen.getByRole("button", { name: "Run simulation" }));
+    await userEvent.click(screen.getByRole("button", { name: "Launch" }));
     expect(await screen.findByRole("status")).toHaveTextContent(/Run complete/);
     expect(screen.queryByText(/inputs have changed/)).not.toBeInTheDocument();
   });
@@ -190,7 +192,7 @@ describe("ProjectileLab", () => {
     mockFetch(200, RESPONSE);
     layouts.clear();
     render(<ProjectileLab />);
-    await userEvent.click(screen.getByRole("button", { name: "Run simulation" }));
+    await userEvent.click(screen.getByRole("button", { name: "Launch" }));
     await screen.findByText("Analytical vs numerical");
     await userEvent.type(screen.getByLabelText(/^Mass/), "1");
     expect(layouts.size).toBeGreaterThan(0);
@@ -206,7 +208,7 @@ describe("ProjectileLab", () => {
     const mass = screen.getByLabelText(/^Mass/);
     await userEvent.clear(mass);
     await userEvent.type(mass, "2.5");
-    await userEvent.click(screen.getByRole("button", { name: "Run simulation" }));
+    await userEvent.click(screen.getByRole("button", { name: "Launch" }));
 
     expect(await screen.findByText("Analytical vs numerical")).toBeInTheDocument();
     expect(screen.getByTestId("max-position-error")).toHaveTextContent("2.2e-11 m");
@@ -227,7 +229,7 @@ describe("ProjectileLab", () => {
     const speed = screen.getByLabelText(/^Initial speed/);
     await userEvent.clear(speed);
     await userEvent.type(speed, "-5");
-    await userEvent.click(screen.getByRole("button", { name: "Run simulation" }));
+    await userEvent.click(screen.getByRole("button", { name: "Launch" }));
 
     expect(screen.getByText("Must be ≥ 0.001")).toBeInTheDocument();
     expect(speed).toHaveAttribute("aria-invalid", "true");
@@ -239,21 +241,20 @@ describe("ProjectileLab", () => {
       detail: [{ loc: ["body", "parameters"], msg: "Value error, zero flight time" }],
     });
     render(<ProjectileLab />);
-    await userEvent.click(screen.getByRole("button", { name: "Run simulation" }));
+    await userEvent.click(screen.getByRole("button", { name: "Launch" }));
     expect(await screen.findByRole("alert")).toHaveTextContent("parameters: zero flight time");
   });
 });
 
 describe("ProjectileLab: the animation (roadmap 2.6)", () => {
-  it("shows the player and the scene in Visualisation after a run, not before", async () => {
+  it("shows the player and the scene after a run, not before", async () => {
     mockFetch(200, RESPONSE);
     render(<ProjectileLab />);
-    const vis = () => within(screen.getByRole("region", { name: "Visualisation" }));
-    expect(vis().queryByRole("button", { name: "Play" })).not.toBeInTheDocument();
-    await userEvent.click(screen.getByRole("button", { name: "Run simulation" }));
+    expect(screen.queryByRole("slider", { name: "Time" })).not.toBeInTheDocument();
+    await userEvent.click(screen.getByRole("button", { name: "Launch" }));
     await screen.findByText("Analytical vs numerical");
-    expect(vis().getByRole("button", { name: "Play" })).toBeEnabled();
-    expect(vis().getByRole("slider", { name: "Time" })).toBeInTheDocument();
-    expect(vis().getByTestId("marker-numerical")).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Pause" })).toBeEnabled();
+    expect(screen.getByRole("slider", { name: "Time" })).toBeInTheDocument();
+    expect(screen.getByTestId("marker-numerical")).toBeInTheDocument();
   });
 });

@@ -5,9 +5,11 @@ import { memo, useMemo } from "react";
 
 import type { FoundationsShmResponse } from "@/lib/api/client";
 import { formatSig } from "@/lib/format";
+import { followTime } from "@/lib/workspace/follow";
 import { AssumptionsList } from "./AssumptionsList";
 import { ChecksTable } from "./ChecksTable";
 import { CsvDownloads } from "./CsvDownloads";
+import { Graph, GraphTabs } from "./GraphTabs";
 import { PlotlyChart } from "./PlotlyChart";
 import { Reproducibility } from "./Reproducibility";
 import { OscillatorScene } from "./animation/OscillatorScene";
@@ -47,50 +49,68 @@ function ChartsView({ result: r }: Props) {
     };
   }, [c, r.shm.total_energy]);
   return (
+    <GraphTabs>
+      <Graph name="Motion graphs">
+        <PlotlyChart
+          title="Displacement, velocity and acceleration against time"
+          data={charts.motion}
+          layout={{
+            grid: { rows: 3, columns: 1, pattern: "coupled" },
+            xaxis: { title: { text: "t (s)" } },
+            yaxis: { title: { text: "x (m)" } },
+            yaxis2: { title: { text: "v (m/s)" } },
+            yaxis3: { title: { text: "a (m/s²)" } },
+          }}
+          follow={followTime}
+        />
+      </Graph>
+      <Graph name="a against x">
+        <PlotlyChart
+          title="Acceleration against displacement: a = −ω²x, a straight line through the origin"
+          data={charts.ax}
+          layout={{
+            xaxis: { title: { text: "x (m)" } },
+            yaxis: { title: { text: "a (m/s²)" } },
+          }}
+        />
+      </Graph>
+      <Graph name="v against x">
+        <PlotlyChart
+          title="Velocity against displacement (HL): v = ±ω√(x₀² − x²)"
+          data={charts.vx}
+          layout={{
+            xaxis: { title: { text: "x (m)" } },
+            yaxis: { title: { text: "v (m/s)" } },
+          }}
+        />
+      </Graph>
+      <Graph name="Energy">
+        <PlotlyChart
+          title="Energy against time (HL): kinetic and potential trade, the total stays constant"
+          data={charts.energy}
+          layout={{
+            xaxis: { title: { text: "t (s)" } },
+            yaxis: { title: { text: "energy (J)" } },
+          }}
+          follow={followTime}
+        />
+      </Graph>
+    </GraphTabs>
+  );
+}
+
+/** Two periods of the motion: a mass on a spring, or the swing drawn along its arc. */
+export function shmScene(r: FoundationsShmResponse) {
+  const c = r.curves;
+  return (
     <>
-      <PlotlyChart
-        title="Displacement, velocity and acceleration against time"
-        data={charts.motion}
-        layout={{
-          grid: { rows: 3, columns: 1, pattern: "coupled" },
-          xaxis: { title: { text: "t (s)" } },
-          yaxis: { title: { text: "x (m)" } },
-          yaxis2: { title: { text: "v (m/s)" } },
-          yaxis3: { title: { text: "a (m/s²)" } },
-        }}
-      />
-      <PlotlyChart
-        title="Acceleration against displacement: a = −ω²x, a straight line through the origin"
-        data={charts.ax}
-        layout={{
-          xaxis: { title: { text: "x (m)" } },
-          yaxis: { title: { text: "a (m/s²)" } },
-        }}
-      />
-      <PlotlyChart
-        title="Velocity against displacement (HL): v = ±ω√(x₀² − x²)"
-        data={charts.vx}
-        layout={{
-          xaxis: { title: { text: "x (m)" } },
-          yaxis: { title: { text: "v (m/s)" } },
-        }}
-      />
-      <PlotlyChart
-        title="Energy against time (HL): kinetic and potential trade, the total stays constant"
-        data={charts.energy}
-        layout={{
-          xaxis: { title: { text: "t (s)" } },
-          yaxis: { title: { text: "energy (J)" } },
-        }}
-      />
-      <h3>Animation</h3>
       <OscillatorScene key={r.metadata.run_id} t={c.t} x={c.x_engine} xExact={c.x} cycles={2} />
-      <p className="note">
-        Two periods. Solid: the roadmap 2.3 oscillator engine (numerical); hollow: x₀ sin(ωt + φ).
-        {r.setup.kind === "pendulum"
-          ? " For the pendulum, x is the distance along the arc, and the spring only stands in for the swing."
-          : ""}
-      </p>
+      {r.setup.kind === "pendulum" && (
+        <p className="note">
+          For the pendulum, x is the distance along the arc, and the spring only stands in for the
+          swing.
+        </p>
+      )}
     </>
   );
 }

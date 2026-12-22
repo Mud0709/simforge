@@ -7,10 +7,12 @@ import { useMemo, useRef, useState } from "react";
 import { ApiError, type OverfitRequest, type OverfitResponse, runOverfit } from "@/lib/api/client";
 import { requestSource, useQuantData } from "@/lib/quant/dataset";
 import { AssumptionsList } from "./AssumptionsList";
+import { Bench, BenchDetails } from "./Bench";
 import { num } from "./BacktestLab";
 import { ChecksTable } from "./ChecksTable";
 import { CsvDownloads } from "./CsvDownloads";
 import { gridFrom, gridSize, settingLabel } from "./OutOfSampleLab";
+import { Graph, GraphTabs } from "./GraphTabs";
 import { PlotlyChart } from "./PlotlyChart";
 import { parseBounded } from "./SeriesLab";
 import { useReopenedRun } from "./useReopenedRun";
@@ -172,7 +174,7 @@ function Heat({
       annotations,
     };
   }, [grid, which]);
-  return <PlotlyChart title={title} data={data} layout={layout} height={360} />;
+  return <PlotlyChart title={title} data={data} layout={layout} />;
 }
 
 function Heatmaps({ result }: { result: OverfitResponse }) {
@@ -216,7 +218,6 @@ function Heatmaps({ result }: { result: OverfitResponse }) {
             xaxis: { title: { text: "lookback, periods" } },
             yaxis: { title: { text: "Sharpe, per year" }, zeroline: true },
           }}
-          height={360}
         />
       </>
     );
@@ -285,7 +286,6 @@ function ScatterChart({ result }: { result: OverfitResponse }) {
         xaxis: { title: { text: "in-sample Sharpe, per year" }, zeroline: true },
         yaxis: { title: { text: "out-of-sample Sharpe, per year" }, zeroline: true },
       }}
-      height={340}
     />
   );
 }
@@ -394,7 +394,7 @@ function Degradation({ result }: { result: OverfitResponse }) {
   );
 }
 
-function NullSection({ result }: { result: OverfitResponse }) {
+function NullChart({ result }: { result: OverfitResponse }) {
   const n = result.null;
   const data = useMemo<Data[]>(
     () => [
@@ -444,13 +444,18 @@ function NullSection({ result }: { result: OverfitResponse }) {
     [n.observed],
   );
   return (
+    <PlotlyChart
+      title={`Best in-sample Sharpe ratio after each of ${n.reps} shuffles, with the observed value`}
+      data={data}
+      layout={layout}
+    />
+  );
+}
+
+function NullSection({ result }: { result: OverfitResponse }) {
+  const n = result.null;
+  return (
     <>
-      <PlotlyChart
-        title={`Best in-sample Sharpe ratio after each of ${n.reps} shuffles, with the observed value`}
-        data={data}
-        layout={layout}
-        height={320}
-      />
       <div className="table-scroll">
         <table data-testid="overfit-null">
           <caption>
@@ -702,175 +707,202 @@ export function OverfitLab() {
         on the rest (out-of-sample). The more settings you try, the better the best one looks
         in-sample by luck alone, and the less that tells you about the future.
       </p>
-      {!dataset ? (
-        <p className="note" data-testid="overfit-needs-profile">
-          Choose a file or a sample on the <Link href="/quant/datasets">dataset page</Link> first
-          (the <em>Prices with momentum</em>, <em>Mean-reverting prices</em> and{" "}
-          <em>Random-walk prices</em> samples suit this page).
-        </p>
-      ) : (
-        <>
-          <label>
-            Price column (every value above 0)
-            <input value={column} onChange={(e) => setColumn(e.target.value)} />
-          </label>
-          <label>
-            Date column (optional)
-            <input value={timeColumn} onChange={(e) => setTimeColumn(e.target.value)} />
-          </label>
-          <label>
-            Rule
-            <select value={kind} onChange={(e) => setKind(e.target.value as GridKind)}>
-              <option value="momentum">momentum</option>
-              <option value="ma_crossover">moving-average crossover</option>
-              <option value="mean_reversion">mean reversion</option>
-            </select>
-          </label>
-          {kind === "momentum" && (
-            <label>
-              Lookbacks to try, periods (comma-separated)
-              <input value={a} onChange={(e) => setA(e.target.value)} />
-            </label>
-          )}
-          {kind === "ma_crossover" && (
-            <>
-              <label>
-                Fast windows to try (comma-separated)
-                <input value={a} onChange={(e) => setA(e.target.value)} />
-              </label>
-              <label>
-                Slow windows to try (only pairs with fast below slow are used)
-                <input value={b} onChange={(e) => setB(e.target.value)} />
-              </label>
-            </>
-          )}
-          {kind === "mean_reversion" && (
-            <>
-              <label>
-                Windows to try (comma-separated)
-                <input value={a} onChange={(e) => setA(e.target.value)} />
-              </label>
-              <label>
-                Entry thresholds to try, SDs (comma-separated)
-                <input value={entry} onChange={(e) => setEntry(e.target.value)} />
-              </label>
-            </>
-          )}
-          {typeof grid !== "string" && (
-            <p className="note" data-testid="overfit-grid-size">
-              {gridSize(grid)} setting(s) tried. More settings means more chances to look good
-              in-sample by luck.
+      <Bench
+        empty="Choose a dataset, set the grid and run it. Every setting appears here, in and out of sample."
+        controls={
+          <>
+            {!dataset ? (
+              <p className="note" data-testid="overfit-needs-profile">
+                Choose a file or a sample on the <Link href="/quant/datasets">dataset page</Link>{" "}
+                first (the <em>Prices with momentum</em>, <em>Mean-reverting prices</em> and{" "}
+                <em>Random-walk prices</em> samples suit this page).
+              </p>
+            ) : (
+              <>
+                <label>
+                  Price column (every value above 0)
+                  <input value={column} onChange={(e) => setColumn(e.target.value)} />
+                </label>
+                <label>
+                  Date column (optional)
+                  <input value={timeColumn} onChange={(e) => setTimeColumn(e.target.value)} />
+                </label>
+                <label>
+                  Rule
+                  <select value={kind} onChange={(e) => setKind(e.target.value as GridKind)}>
+                    <option value="momentum">momentum</option>
+                    <option value="ma_crossover">moving-average crossover</option>
+                    <option value="mean_reversion">mean reversion</option>
+                  </select>
+                </label>
+                {kind === "momentum" && (
+                  <label>
+                    Lookbacks to try, periods (comma-separated)
+                    <input value={a} onChange={(e) => setA(e.target.value)} />
+                  </label>
+                )}
+                {kind === "ma_crossover" && (
+                  <>
+                    <label>
+                      Fast windows to try (comma-separated)
+                      <input value={a} onChange={(e) => setA(e.target.value)} />
+                    </label>
+                    <label>
+                      Slow windows to try (only pairs with fast below slow are used)
+                      <input value={b} onChange={(e) => setB(e.target.value)} />
+                    </label>
+                  </>
+                )}
+                {kind === "mean_reversion" && (
+                  <>
+                    <label>
+                      Windows to try (comma-separated)
+                      <input value={a} onChange={(e) => setA(e.target.value)} />
+                    </label>
+                    <label>
+                      Entry thresholds to try, SDs (comma-separated)
+                      <input value={entry} onChange={(e) => setEntry(e.target.value)} />
+                    </label>
+                  </>
+                )}
+                {typeof grid !== "string" && (
+                  <p className="note" data-testid="overfit-grid-size">
+                    {gridSize(grid)} setting(s) tried. More settings means more chances to look good
+                    in-sample by luck.
+                  </p>
+                )}
+                <label>
+                  Train share (0.5 to 0.9): the first part ranks the settings, the rest judges them
+                  <input value={share} onChange={(e) => setShare(e.target.value)} />
+                </label>
+                <fieldset>
+                  <legend>Direction</legend>
+                  <label className="checkbox">
+                    <input
+                      type="radio"
+                      name="overfit-direction"
+                      checked={direction === "long_only"}
+                      onChange={() => setDirection("long_only")}
+                    />
+                    long only
+                  </label>
+                  <label className="checkbox">
+                    <input
+                      type="radio"
+                      name="overfit-direction"
+                      checked={direction === "long_short"}
+                      onChange={() => setDirection("long_short")}
+                    />
+                    long and short
+                  </label>
+                </fieldset>
+                <label>
+                  Cost per unit traded, basis points
+                  <input value={costText} onChange={(e) => setCostText(e.target.value)} />
+                </label>
+                <label>
+                  Periods per year (empty = suggested from the dates)
+                  <input value={qText} onChange={(e) => setQText(e.target.value)} />
+                </label>
+                <label>
+                  Shuffles B (100 to 2,000)
+                  <input value={repsText} onChange={(e) => setRepsText(e.target.value)} />
+                </label>
+                <p className="note">
+                  Each shuffle reruns the whole search, so large grids need fewer shuffles: about
+                  400 settings is only accepted at B = 100 on a short series, and the server refuses
+                  a request that would take too long.
+                </p>
+                <label>
+                  Seed
+                  <input value={seedText} onChange={(e) => setSeedText(e.target.value)} />
+                </label>
+                <label className="checkbox">
+                  <input
+                    type="checkbox"
+                    checked={save}
+                    onChange={(e) => setSave(e.target.checked)}
+                  />
+                  Save to the experiment log (hashes, column positions and the settings; never names
+                  or rows)
+                </label>
+                {problem && column !== "" && (
+                  <p className="api-error" role="alert">
+                    {problem}
+                  </p>
+                )}
+                <button
+                  type="button"
+                  onClick={() => void run()}
+                  disabled={busy || problem !== null}
+                >
+                  {busy ? "Running…" : "Run the overfitting test"}
+                </button>
+              </>
+            )}
+            {error && (
+              <p className="api-error" role="alert">
+                {error}
+              </p>
+            )}
+          </>
+        }
+      >
+        {result && (
+          <div className={stale ? "stale" : undefined} data-testid="overfit-result">
+            {stale && (
+              <p className="note" role="status">
+                The choices, the recipe or the dataset have changed since this run: run it again.
+              </p>
+            )}
+            <GraphTabs>
+              <Graph name="Every setting">
+                <Heatmaps result={result} />
+              </Graph>
+              <Graph name="In-sample against out-of-sample">
+                <ScatterChart result={result} />
+              </Graph>
+              <Graph name="Shuffled">
+                <NullChart result={result} />
+              </Graph>
+            </GraphTabs>
+            <p className="note" data-testid="overfit-split">
+              {result.resolved.train_periods.toLocaleString("en-GB")} in-sample and{" "}
+              {result.resolved.test_periods.toLocaleString("en-GB")} out-of-sample periods,{" "}
+              {result.resolved.periods_per_year} a year (
+              {result.resolved.periods_per_year_source === "given"
+                ? "given"
+                : "suggested from the dates"}
+              ). Sharpe ratios are annualised by √{result.resolved.periods_per_year}. In-sample
+              Sharpe ratios follow the train convention (no entry cost); out-of-sample ones start
+              flat and pay to enter.
             </p>
-          )}
-          <label>
-            Train share (0.5 to 0.9): the first part ranks the settings, the rest judges them
-            <input value={share} onChange={(e) => setShare(e.target.value)} />
-          </label>
-          <fieldset>
-            <legend>Direction</legend>
-            <label className="checkbox">
-              <input
-                type="radio"
-                name="overfit-direction"
-                checked={direction === "long_only"}
-                onChange={() => setDirection("long_only")}
-              />
-              long only
-            </label>
-            <label className="checkbox">
-              <input
-                type="radio"
-                name="overfit-direction"
-                checked={direction === "long_short"}
-                onChange={() => setDirection("long_short")}
-              />
-              long and short
-            </label>
-          </fieldset>
-          <label>
-            Cost per unit traded, basis points
-            <input value={costText} onChange={(e) => setCostText(e.target.value)} />
-          </label>
-          <label>
-            Periods per year (empty = suggested from the dates)
-            <input value={qText} onChange={(e) => setQText(e.target.value)} />
-          </label>
-          <label>
-            Shuffles B (100 to 2,000)
-            <input value={repsText} onChange={(e) => setRepsText(e.target.value)} />
-          </label>
-          <p className="note">
-            Each shuffle reruns the whole search, so large grids need fewer shuffles: about 400
-            settings is only accepted at B = 100 on a short series, and the server refuses a request
-            that would take too long.
-          </p>
-          <label>
-            Seed
-            <input value={seedText} onChange={(e) => setSeedText(e.target.value)} />
-          </label>
-          <label className="checkbox">
-            <input type="checkbox" checked={save} onChange={(e) => setSave(e.target.checked)} />
-            Save to the experiment log (hashes, column positions and the settings; never names or
-            rows)
-          </label>
-          {problem && column !== "" && (
-            <p className="api-error" role="alert">
-              {problem}
-            </p>
-          )}
-          <button type="button" onClick={() => void run()} disabled={busy || problem !== null}>
-            {busy ? "Running…" : "Run the overfitting test"}
-          </button>
-        </>
-      )}
-      {error && (
-        <p className="api-error" role="alert">
-          {error}
-        </p>
-      )}
-      {result && (
-        <div className={stale ? "stale" : undefined} data-testid="overfit-result">
-          {stale && (
-            <p className="note" role="status">
-              The choices, the recipe or the dataset have changed since this run: run it again.
-            </p>
-          )}
-          <p className="note" data-testid="overfit-split">
-            {result.resolved.train_periods.toLocaleString("en-GB")} in-sample and{" "}
-            {result.resolved.test_periods.toLocaleString("en-GB")} out-of-sample periods,{" "}
-            {result.resolved.periods_per_year} a year (
-            {result.resolved.periods_per_year_source === "given"
-              ? "given"
-              : "suggested from the dates"}
-            ). Sharpe ratios are annualised by √{result.resolved.periods_per_year}. In-sample Sharpe
-            ratios follow the train convention (no entry cost); out-of-sample ones start flat and
-            pay to enter.
-          </p>
-          <h3>In-sample against out-of-sample</h3>
-          <Heatmaps result={result} />
-          <ScatterChart result={result} />
-          <SettingsTable result={result} />
-          <h3>Degradation and the noise guide</h3>
-          <Degradation result={result} />
-          <h3>Shuffling as a null</h3>
-          <NullSection result={result} />
-          <h3>Probabilistic and deflated Sharpe ratio</h3>
-          <DeflatedCard result={result} />
-          {result.notes.length > 0 && (
-            <ul data-testid="overfit-notes">
-              {result.notes.map((n) => (
-                <li key={n}>{n}</li>
-              ))}
-            </ul>
-          )}
-          <CsvDownloads response={result} />
-          <h3>Assumptions</h3>
-          <AssumptionsList assumptions={result.assumptions} />
-          <h3>Checks</h3>
-          <ChecksTable checks={result.checks} format={num} />
-          <p className="note">{result.method_note}</p>
-        </div>
-      )}
+            <h3>Every setting</h3>
+            <SettingsTable result={result} />
+            <h3>Degradation and the noise guide</h3>
+            <Degradation result={result} />
+            <h3>Shuffling as a null</h3>
+            <NullSection result={result} />
+            <h3>Probabilistic and deflated Sharpe ratio</h3>
+            <DeflatedCard result={result} />
+            {result.notes.length > 0 && (
+              <ul data-testid="overfit-notes">
+                {result.notes.map((n) => (
+                  <li key={n}>{n}</li>
+                ))}
+              </ul>
+            )}
+            <CsvDownloads response={result} />
+            <BenchDetails>
+              <h3>Assumptions</h3>
+              <AssumptionsList assumptions={result.assumptions} />
+              <h3>Checks</h3>
+              <ChecksTable checks={result.checks} format={num} />
+              <p className="note">{result.method_note}</p>
+            </BenchDetails>
+          </div>
+        )}
+      </Bench>
     </section>
   );
 }

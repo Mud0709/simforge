@@ -8,6 +8,7 @@ import { type ChosenDataset, QuantDataProvider, useQuantData } from "@/lib/quant
 import { OverfitLab } from "./OverfitLab";
 
 const charts: { title: string; data: unknown[]; layout: Record<string, unknown> }[] = [];
+vi.mock("./GraphTabs", async () => await import("./GraphTabs.all"));
 vi.mock("./PlotlyChart", () => ({
   PlotlyChart: (p: { title: string; data: unknown[]; layout: Record<string, unknown> }) => {
     charts.push(p);

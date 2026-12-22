@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 
+import { PageHeader } from "@/components/PageHeader";
 import { OscillatorIntegratorLab } from "@/components/OscillatorIntegratorLab";
 
 export const metadata: Metadata = { title: "Oscillator integrators" };
@@ -8,9 +9,10 @@ export const metadata: Metadata = { title: "Oscillator integrators" };
 export default function OscillatorIntegratorsPage() {
   return (
     <>
-      <header className="page-header">
-        <p className="eyebrow">Physics Lab · Numerical methods</p>
-        <h1>Do symplectic integrators keep the energy?</h1>
+      <PageHeader
+        title="Do symplectic integrators keep the energy?"
+        lead="Run four step-by-step methods for many swings and see which ones keep the energy right."
+      >
         <p>
           Forward Euler, RK4, symplectic Euler and velocity Verlet, written from scratch, integrate
           the undamped <Link href="/physics/oscillator">oscillator</Link>. Over one period the error
@@ -18,7 +20,7 @@ export default function OscillatorIntegratorsPage() {
           <sup>p</sup>; over many periods the symplectic methods keep the energy within a bound
           while Euler gains and RK4 slowly loses it.
         </p>
-      </header>
+      </PageHeader>
       <OscillatorIntegratorLab />
     </>
   );
