@@ -284,7 +284,7 @@ export function ResonanceSweepPanel({ reopened }: { reopened?: StoredSweepInputs
             </dl>
             <p className="note">{sweep.peak.uncertainty_note}</p>
             <CsvDownloads response={sweep} />
-            <BenchDetails>
+            <BenchDetails checks={sweep.checks}>
               <ChecksTable checks={sweep.checks} />
               <AssumptionsList assumptions={sweep.assumptions} />
               <Reproducibility metadata={sweep.metadata} />

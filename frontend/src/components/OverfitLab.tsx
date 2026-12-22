@@ -892,7 +892,7 @@ export function OverfitLab() {
               </ul>
             )}
             <CsvDownloads response={result} />
-            <BenchDetails>
+            <BenchDetails checks={result.checks}>
               <h3>Assumptions</h3>
               <AssumptionsList assumptions={result.assumptions} />
               <h3>Checks</h3>

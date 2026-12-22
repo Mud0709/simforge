@@ -22,7 +22,7 @@ import {
 } from "@/lib/foundations/uncertainty/fields";
 import { TRY_THIS } from "@/lib/workspace/tryThis";
 import { NumberField } from "./NumberField";
-import { ReferenceRunPanel } from "./ReferenceRunPanel";
+import { ReferenceNotice, ReferenceRunPanel } from "./ReferenceRunPanel";
 import {
   UncertaintyAssumptions,
   UncertaintyChart,
@@ -188,9 +188,10 @@ export function UncertaintyLab() {
       previous={previous}
       status={runStatus(status, result)}
       staleNote={result && resultKey !== currentKey ? STALE_INPUTS_NOTE : null}
+      notice={<ReferenceNotice run={referenceRun} current={result} modelIds={MODELS} />}
       reference={
         (result || referenceRun.reference) && (
-          <ReferenceRunPanel run={referenceRun} current={result} modelIds={MODELS} />
+          <ReferenceRunPanel run={referenceRun} current={result} />
         )
       }
       visualisation={result && <UncertaintyChart result={result} />}

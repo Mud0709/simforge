@@ -453,7 +453,7 @@ function MonteCarloResults({ result }: { result: MonteCarloResponse }) {
         </table>
       </div>
       <CsvDownloads response={result} />
-      <BenchDetails>
+      <BenchDetails checks={result.checks}>
         <p className="note">
           Generator: {result.generator}; draws: {result.draw_order}; NumPy {result.numpy_version}.
           {" " + result.method_note}

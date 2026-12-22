@@ -20,7 +20,7 @@ import { LaunchStage, launchOf } from "./animation/LaunchStage";
 import { RunBar } from "./playback";
 import { NumberField } from "./NumberField";
 import { ProjectileScene } from "./animation/ProjectileScene";
-import { ReferenceRunPanel } from "./ReferenceRunPanel";
+import { ReferenceNotice, ReferenceRunPanel } from "./ReferenceRunPanel";
 import {
   ProjectileAssumptions,
   ProjectileCharts,
@@ -183,9 +183,10 @@ export function ProjectileLab() {
       previous={previous}
       status={runStatus(status, result)}
       staleNote={stale ? STALE_INPUTS_NOTE : null}
+      notice={<ReferenceNotice run={referenceRun} current={result} modelIds={PAGE_MODELS} />}
       reference={
         (result || referenceRun.reference) && (
-          <ReferenceRunPanel run={referenceRun} current={result} modelIds={PAGE_MODELS} />
+          <ReferenceRunPanel run={referenceRun} current={result} />
         )
       }
       scene={

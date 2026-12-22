@@ -18,6 +18,8 @@ interface Props {
   xExact: readonly number[];
   /** The response's `cycles`: turns on the D9 under-resolved-motion warning. */
   cycles: number;
+  /** What the ring shows, in words. */
+  reference?: string;
 }
 
 const BLOCK = 56;
@@ -36,7 +38,7 @@ function springPath(x0: number, x1: number, y: number): string {
   return pts.join(" ");
 }
 
-function OscillatorSceneView({ t, x, xExact, cycles }: Props) {
+function OscillatorSceneView({ t, x, xExact, cycles, reference = "the exact solution" }: Props) {
   const tracks = useMemo(() => [{ t }, { t }], [t]);
   const [ref, { width: W, height: H }] = useSize<SVGSVGElement>({ width: 900, height: 340 });
   const amp = useMemo(
@@ -158,7 +160,7 @@ function OscillatorSceneView({ t, x, xExact, cycles }: Props) {
           </text>
         </svg>
         <p className="stage-note" data-testid="scene-caption">
-          The block is the numerical solution and the ring on it the exact one; spring drawn
+          The block is the numerical solution and the ring on it {reference}; spring drawn
           schematically; position to scale.{num.ended ? " Ended." : ""}
         </p>
       </div>

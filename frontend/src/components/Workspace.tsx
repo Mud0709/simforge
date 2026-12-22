@@ -5,6 +5,7 @@ import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import type { ModelResponse } from "@/lib/api/client";
 import type { NumericFieldSpec } from "@/lib/fields";
 import { changeSentence, readingText, readings } from "@/lib/workspace/readings";
+import { runWarnings } from "@/lib/workspace/warnings";
 import { LabProvider, RunBar } from "./playback";
 
 type OutputRegion = "visualisation" | "results" | "assumptions" | "validation";
@@ -85,6 +86,7 @@ export function Workspace({
   status = "",
   staleNote = null,
   reference = null,
+  notice = null,
   ...regions
 }: {
   parameters: ReactNode;
@@ -112,6 +114,8 @@ export function Workspace({
   staleNote?: string | null;
   /** The reference run (pinned or loading); omitted when absent. */
   reference?: ReactNode;
+  /** What a reader must know about the reference run without opening the details. */
+  notice?: ReactNode;
 }) {
   const [detailsOpen, setDetailsOpen] = useDetailsOpen();
   const numbers = useMemo(() => (result ? readings(result) : null), [result]);
@@ -142,8 +146,10 @@ export function Workspace({
       {body("visualisation")}
     </Section>
   );
+  const warnings = useMemo(() => (result ? runWarnings(result) : []), [result]);
   const summary = numbers && (
     <section className="card ws-readings" aria-label="Key numbers">
+      {staleNote && <p className="stale">For the previous settings. Run again to update.</p>}
       <dl>
         {numbers.items.map((item) => (
           <div key={item.label}>
@@ -155,6 +161,13 @@ export function Workspace({
       {sentence && <p data-testid="change-sentence">{sentence}</p>}
       <p className="note">{numbers.how}. Rounded here; full precision is below.</p>
     </section>
+  );
+  const caution = warnings.length > 0 && (
+    <ul className="card ws-warnings" aria-label="Before you use these numbers">
+      {warnings.map((w) => (
+        <li key={w}>{w}</li>
+      ))}
+    </ul>
   );
 
   return (
@@ -177,9 +190,11 @@ export function Workspace({
             <RunBar />
           </div>
         )}
-        {(filled(scene) || summary) && (
+        {(filled(scene) || summary || caution || filled(notice)) && (
           <div className="ws-below">
-            {filled(scene) && <div className="card">{graphs}</div>}
+            {notice}
+            {caution}
+            {filled(scene) && <div className="card ws-graph-card">{graphs}</div>}
             {summary}
           </div>
         )}

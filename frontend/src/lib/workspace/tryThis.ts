@@ -72,7 +72,7 @@ export const TRY_THIS = {
   nk3: [
     "Make the central bank react more strongly to inflation. What happens to the output gap?",
     "Try a cost-push shock. Can the bank fix inflation and output at the same time?",
-    "Push the policy rule outside the stable region. What do the paths do?",
+    "Make the response to inflation very strong. At what point does the page refuse, and why?",
   ],
   kinematics: [
     "Launch at 30° and at 60°. Which goes further, and which stays up longer?",

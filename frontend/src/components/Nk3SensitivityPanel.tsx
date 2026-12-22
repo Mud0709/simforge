@@ -548,7 +548,7 @@ function SensitivityResults({ result }: { result: SensitivityResponse }) {
         </p>
       )}
       <CsvDownloads response={result} />
-      <BenchDetails>
+      <BenchDetails checks={result.checks}>
         <h3>Assumptions</h3>
         <ul>
           {result.assumptions

@@ -537,7 +537,7 @@ function FitSection() {
             </p>
             <Diagnostics result={result} />
             <CsvDownloads response={result} />
-            <BenchDetails>
+            <BenchDetails checks={result.checks}>
               <h3>Assumptions</h3>
               <AssumptionsList assumptions={result.assumptions} />
               <h3>Checks</h3>
@@ -715,7 +715,7 @@ export function RegressionCoverageLab() {
               On every sample HC0&apos;s interval sits inside HC1&apos;s and HC2&apos;s, and
               HC2&apos;s inside HC3&apos;s, so along those steps the count never falls.
             </p>
-            <BenchDetails>
+            <BenchDetails checks={result.checks}>
               <h3>Checks</h3>
               <ChecksTable checks={result.checks} format={num} />
               <AssumptionsList assumptions={result.assumptions} />

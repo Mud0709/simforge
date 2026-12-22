@@ -14,7 +14,7 @@ import { ORBITS_FIELDS, toOrbitsFormValues, toOrbitsRequest } from "@/lib/orbits
 import { TRY_THIS } from "@/lib/workspace/tryThis";
 import { NumberField } from "./NumberField";
 import { OrbitsAssumptions, OrbitsCharts, OrbitsSummary, OrbitsValidation } from "./OrbitsResults";
-import { ReferenceRunPanel } from "./ReferenceRunPanel";
+import { ReferenceNotice, ReferenceRunPanel } from "./ReferenceRunPanel";
 import { STALE_INPUTS_NOTE, Workspace, runStatus, usePreviousRun } from "./Workspace";
 import { OrbitScene } from "./animation/OrbitScene";
 import { useReferenceRun } from "./useReferenceRun";
@@ -137,9 +137,10 @@ export function OrbitsLab() {
       previous={previous}
       status={runStatus(status, result)}
       staleNote={result && resultKey !== currentKey ? STALE_INPUTS_NOTE : null}
+      notice={<ReferenceNotice run={referenceRun} current={result} modelIds={MODELS} />}
       reference={
         (result || referenceRun.reference) && (
-          <ReferenceRunPanel run={referenceRun} current={result} modelIds={MODELS} />
+          <ReferenceRunPanel run={referenceRun} current={result} />
         )
       }
       scene={

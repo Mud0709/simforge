@@ -485,7 +485,6 @@ input[type="radio"] {
 .field select {
   width: 100%;
   font: inherit;
-  font-family: var(--mono);
   padding: 8px 10px;
   border-radius: 6px;
   border: 1px solid var(--border);
@@ -518,7 +517,6 @@ input[type="radio"] {
 .field-row > label > select {
   width: 100%;
   font: inherit;
-  font-family: var(--mono);
   padding: 8px 10px;
   border-radius: 6px;
   border: 1px solid var(--border);
@@ -787,7 +785,7 @@ td.num {
   padding: 10px 16px;
 }
 
-.ws-below > .card:first-child {
+.ws-graph-card {
   flex: 1 1 420px;
   min-width: 0;
 }
@@ -837,6 +835,30 @@ td.num {
 
 .ws-readings p.note {
   font-size: 0.8rem;
+}
+
+/* What limits the numbers on screen: said beside them, never only inside the fold. */
+.ws-warnings {
+  flex: 1 1 100%;
+  margin: 0;
+  padding: 10px 16px;
+  border-left: 3px solid var(--danger);
+  list-style: none;
+  font-size: 0.92rem;
+}
+
+.ws-warnings li + li {
+  margin-top: 6px;
+}
+
+.bench-result .ws-warnings {
+  margin-top: 14px;
+}
+
+.ws-below > .note,
+.ws-below > .api-error {
+  flex: 1 1 100%;
+  margin: 0;
 }
 
 /* With no picture the numbers sit in one row under the main graph. */
@@ -1247,7 +1269,10 @@ button.secondary[aria-pressed="true"] {
 }
 
 .bench-controls .field-row {
-  display: block;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 10px;
+  margin-bottom: 12px;
 }
 
 .bench-controls > p:first-child {

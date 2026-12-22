@@ -20,7 +20,7 @@ import { CsvDownloads } from "./CsvDownloads";
 import { PlotlyChart } from "./PlotlyChart";
 import { ComparisonTable } from "./ComparisonTable";
 import { NumberField } from "./NumberField";
-import { ReferenceRunPanel, versionWarning } from "./ReferenceRunPanel";
+import { ReferenceNotice, ReferenceRunPanel, versionWarning } from "./ReferenceRunPanel";
 import { ReopenedNote } from "./ReopenedNote";
 import { useFields } from "./useFields";
 import { type ReferenceRun, useReferenceRun } from "./useReferenceRun";
@@ -227,7 +227,7 @@ export function SweepPanel<R extends SweepResponse>({
             <p className="note">{sweep.method_note}</p>
             {referenceRun && <SweepReference referenceRun={referenceRun} sweep={sweep} />}
             <CsvDownloads response={sweep} />
-            {details && <BenchDetails>{details(sweep)}</BenchDetails>}
+            {details && <BenchDetails checks={sweep.checks}>{details(sweep)}</BenchDetails>}
           </div>
         )}
       </Bench>
@@ -313,7 +313,8 @@ export function SweepReferenceCard({
   if (!run.reference) return null;
   return (
     <section className="card" aria-label="Reference run">
-      <ReferenceRunPanel run={run} current={null} modelIds={modelIds} />
+      <ReferenceNotice run={run} current={null} modelIds={modelIds} />
+      <ReferenceRunPanel run={run} current={null} />
     </section>
   );
 }

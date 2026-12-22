@@ -15,7 +15,7 @@ import {
 import { requestError, useQuantData } from "@/lib/quant/dataset";
 import { fileSizeProblem, fileToBase64, parseMarkers } from "@/lib/quant/upload";
 import { QuantAssumptions, QuantCharts, QuantSummary, QuantValidation } from "./QuantResults";
-import { ReferenceRunPanel } from "./ReferenceRunPanel";
+import { ReferenceNotice, ReferenceRunPanel } from "./ReferenceRunPanel";
 import { Workspace, runStatus } from "./Workspace";
 import { useReferenceRun } from "./useReferenceRun";
 import { useReopenedRun } from "./useReopenedRun";
@@ -348,9 +348,10 @@ export function QuantLab() {
             "\u201cProfile again\u201d to update it; the results below are for the previous settings."
           : null
       }
+      notice={<ReferenceNotice run={referenceRun} current={result} modelIds={PAGE_MODELS} />}
       reference={
         (result || referenceRun.reference) && (
-          <ReferenceRunPanel run={referenceRun} current={result} modelIds={PAGE_MODELS} />
+          <ReferenceRunPanel run={referenceRun} current={result} />
         )
       }
       visualisation={result && <QuantCharts key={result.metadata.run_id} result={result} />}

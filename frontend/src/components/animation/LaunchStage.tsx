@@ -5,7 +5,7 @@
  * angle, the highest point and the range measured along the ground. One scale serves both axes,
  * so the angle on screen is the real one. The ground, sky and horizon are scenery, not data.
  */
-import { type PointerEvent, type ReactNode, useId, useRef } from "react";
+import { type PointerEvent, type ReactNode, useEffect, useId, useRef } from "react";
 
 import { readingText } from "@/lib/workspace/readings";
 import { useSize } from "@/lib/workspace/useSize";
@@ -93,6 +93,16 @@ export function LaunchStage({ launch, flight, ghost, before, onAim, label, title
   const [ref, { width: W, height: H }] = useSize<SVGSVGElement>({ width: 900, height: 400 });
   const id = useId();
   const grabbed = useRef(false);
+  // A finger on the arrow aims; anywhere else on the picture it scrolls the page. Only a
+  // listener that is not passive can hold the page still, so React's own handlers will not do.
+  useEffect(() => {
+    const el = ref.current;
+    const hold = (e: TouchEvent) => {
+      if (grabbed.current) e.preventDefault();
+    };
+    el?.addEventListener("touchstart", hold, { passive: false });
+    return () => el?.removeEventListener("touchstart", hold);
+  }, [ref]);
   const w = worldFor(launch.gravity);
   const small = W < 600;
   const left = small ? 40 : 60;

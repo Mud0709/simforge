@@ -339,7 +339,7 @@ function ImpulseResults({ result }: { result: ImpulseResponse }) {
       <SacrificeRatio result={result} />
       <p className="note">{result.sacrifice_ratio_note}</p>
       <CsvDownloads response={result} />
-      <BenchDetails>
+      <BenchDetails checks={result.checks}>
         <h3>Equations</h3>
         <EquationsList equations={result.equations} />
         <h3>Checks for this run</h3>

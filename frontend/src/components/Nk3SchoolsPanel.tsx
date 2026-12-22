@@ -230,7 +230,7 @@ function SchoolsResults({ result }: { result: SchoolsResponse }) {
       <SetsTable schools={result.schools} />
       <MetricsTable result={result} />
       <CsvDownloads response={result} />
-      <BenchDetails>
+      <BenchDetails checks={result.schools.flatMap((x) => x.checks)}>
         <p className="note" data-testid="schools-framing-result">
           {result.framing_note}
         </p>

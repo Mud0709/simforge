@@ -88,6 +88,25 @@ describe("readings and the sentence about the last change", () => {
     expect(changeSentence(run(45, 34), run(30, 60, 30), FIELDS)).toContain("2 things at once");
   });
 
+  it("shows more digits when three hide the change, and says 'stayed' only for equal values", () => {
+    expect(changeSentence(run(45, 34.0834), run(46, 34.0934), FIELDS)).toContain(
+      "went up from 34.08 m to 34.09 m",
+    );
+    expect(changeSentence(run(45, 34), run(46, 34), FIELDS)).toContain("Range stayed at 34 m");
+    expect(changeSentence(run(45, 34), run(46, 34 + 1e-9), FIELDS)).toContain(
+      "is still 34 m to 6 figures",
+    );
+  });
+
+  it("counts two edits inside one list, and a new seed, as changes of their own", () => {
+    const decay = (n0: number, seed: number, half: number) =>
+      ({ ...run(45, half), parameters: { list: [{ a: n0, b: seed }] } }) as ProjectileResponse;
+    expect(changeSentence(decay(1, 1, 5), decay(2, 2, 6), FIELDS)).toContain("2 things at once");
+    const seeded = (angle: number, seed: number) =>
+      ({ ...run(angle, 34), parameters: { launch_angle_deg: angle, seed } }) as ProjectileResponse;
+    expect(changeSentence(seeded(45, 1), seeded(30, 2), FIELDS)).toContain("2 things at once");
+  });
+
   it("says so when nothing changed, and when there is nothing to compare with", () => {
     expect(changeSentence(run(45, 34), run(45, 34), FIELDS)).toContain("Same settings");
     expect(changeSentence(null, run(45, 34), FIELDS)).toContain("Now change one setting");

@@ -42,6 +42,7 @@ test("choose settings in-sample and judge them out of sample", async ({ page }) 
   await page.getByTestId("to-backtest").click();
   // In-app links keep the chosen dataset in memory.
   await page.locator('header.page-header a[href="/quant/backtest/out-of-sample"]').click();
+  await expect(page.getByRole("heading", { level: 1, name: "Out-of-sample test" })).toBeVisible();
 
   await page.getByLabel(/^Price column/).fill("price");
   await page.getByLabel(/^Date column/).fill("date");

@@ -29,7 +29,7 @@ import {
   CollisionsValidation,
 } from "./CollisionsResults";
 import { NumberField } from "./NumberField";
-import { ReferenceRunPanel } from "./ReferenceRunPanel";
+import { ReferenceNotice, ReferenceRunPanel } from "./ReferenceRunPanel";
 import { STALE_INPUTS_NOTE, Workspace, runStatus, usePreviousRun } from "./Workspace";
 import { CollisionScene } from "./animation/CollisionScene";
 import { useReferenceRun } from "./useReferenceRun";
@@ -242,9 +242,10 @@ function LineLab({
       previous={previous}
       status={runStatus(status, result)}
       staleNote={result && resultKey !== currentKey ? STALE_INPUTS_NOTE : null}
+      notice={<ReferenceNotice run={referenceRun} current={result} modelIds={LINE_MODELS} />}
       reference={
         (result || referenceRun.reference) && (
-          <ReferenceRunPanel run={referenceRun} current={result} modelIds={LINE_MODELS} />
+          <ReferenceRunPanel run={referenceRun} current={result} />
         )
       }
       scene={

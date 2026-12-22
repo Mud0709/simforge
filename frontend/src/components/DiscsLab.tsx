@@ -23,7 +23,7 @@ import { type NumericFieldSpec, validateField } from "@/lib/fields";
 import { TRY_THIS } from "@/lib/workspace/tryThis";
 import { DiscsAssumptions, DiscsCharts, DiscsSummary, DiscsValidation } from "./DiscsResults";
 import { NumberField } from "./NumberField";
-import { ReferenceRunPanel } from "./ReferenceRunPanel";
+import { ReferenceNotice, ReferenceRunPanel } from "./ReferenceRunPanel";
 import { STALE_INPUTS_NOTE, Workspace, runStatus, usePreviousRun } from "./Workspace";
 import { DiscScene } from "./animation/DiscScene";
 import { useReferenceRun } from "./useReferenceRun";
@@ -233,9 +233,10 @@ function DiscsForm({ reopenedRun, reopened }: Props) {
       previous={previous}
       status={runStatus(status, result)}
       staleNote={result && resultKey !== currentKey ? STALE_INPUTS_NOTE : null}
+      notice={<ReferenceNotice run={referenceRun} current={result} modelIds={MODELS} />}
       reference={
         (result || referenceRun.reference) && (
-          <ReferenceRunPanel run={referenceRun} current={result} modelIds={MODELS} />
+          <ReferenceRunPanel run={referenceRun} current={result} />
         )
       }
       scene={

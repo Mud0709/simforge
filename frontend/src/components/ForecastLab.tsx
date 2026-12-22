@@ -594,7 +594,7 @@ function ForecastSection() {
             <Accuracy result={result} />
             <ArSection result={result} />
             <CsvDownloads response={result} />
-            <BenchDetails>
+            <BenchDetails checks={result.checks}>
               <h3>Assumptions</h3>
               <AssumptionsList assumptions={result.assumptions} />
               <h3>Checks</h3>
@@ -776,7 +776,7 @@ export function ForecastCoverageLab() {
               known exactly (Student-t). The fitted AR(1) treats its estimates as known, so its
               coverage is only observed.
             </p>
-            <BenchDetails>
+            <BenchDetails checks={result.checks}>
               <h3>Checks</h3>
               <ChecksTable checks={result.checks} format={num} />
               <AssumptionsList assumptions={result.assumptions} />

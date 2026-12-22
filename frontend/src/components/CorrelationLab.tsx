@@ -86,6 +86,7 @@ function Heatmap({
     <PlotlyChart
       title={`${method === "pearson" ? "Pearson r" : "Spearman r_s"} for every pair of columns`}
       data={data}
+      height={result.columns.length > 5 ? 70 * result.columns.length : undefined}
       layout={{ yaxis: { autorange: "reversed", automargin: true }, xaxis: { automargin: true } }}
     />
   );
@@ -380,7 +381,7 @@ function MatrixSection() {
             </button>
             {scatter && <PairScatter explore={scatter} />}
             <CsvDownloads response={result} />
-            <BenchDetails>
+            <BenchDetails checks={result.checks}>
               <h3>Assumptions</h3>
               <AssumptionsList assumptions={result.assumptions} />
               <h3>Checks</h3>
@@ -593,7 +594,7 @@ export function CorrelationCoverageLab() {
                 point and counts as a miss.
               </p>
             )}
-            <BenchDetails>
+            <BenchDetails checks={result.checks}>
               <h3>Checks</h3>
               <ChecksTable checks={result.checks} format={num} />
               <AssumptionsList assumptions={result.assumptions} />

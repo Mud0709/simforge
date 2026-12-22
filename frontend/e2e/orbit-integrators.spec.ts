@@ -176,7 +176,7 @@ test("a run that stops early shows its reason and the orbit reached", async ({ p
 test("the CSV download holds one node-summary row per run, equal to the response", async ({
   page,
 }) => {
-  await page.goto("/physics/orbits/integrators");
+  await page.goto("/physics/orbits/integrators", { waitUntil: "networkidle" });
   await page.getByLabel(/^Steps per orbit/).fill("50, 200");
   await page.getByLabel(/^Orbits/).fill("5");
   const body = await runStudy(page);

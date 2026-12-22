@@ -40,12 +40,12 @@ export function versionWarning(
 const withArticle = (word: string) => `${/^[aeiou]/i.test(word) ? "an" : "a"} ${word}`;
 
 /**
- * The reference run of a lab page: what it is and where its curves came from, how the run on
- * screen differs from it (inputs and summary), and the controls to pin the run on screen or
- * unpin the reference. `modelIds` are the models this
- * page draws; a reference from any other model is kept but never overlaid.
+ * What a reader must know about the reference run without opening the details: that it is still
+ * loading, could not be loaded, is not drawn, or is not strictly comparable. Nothing otherwise.
+ * `modelIds` are the models this page draws; a reference from any other model is kept but never
+ * overlaid.
  */
-export function ReferenceRunPanel({
+export function ReferenceNotice({
   run,
   current,
   modelIds,
@@ -55,11 +55,51 @@ export function ReferenceRunPanel({
   modelIds: readonly ModelId[];
 }) {
   const ref = run.reference;
+  if (!ref) return null;
+  const short = ref.runId.slice(0, 8);
+  if (ref.status === "loading")
+    return <p className="note">Recomputing reference run {short} from the experiment log…</p>;
+  if (ref.status === "refused")
+    return (
+      <p className="api-error" role="alert">
+        {ref.message} The page works as usual, without a reference run.
+      </p>
+    );
+  const { response, provenance } = ref;
+  if (!modelIds.some((id) => id === response.model.id))
+    return (
+      <p className="api-error">
+        Reference run {short} is {withArticle(response.model.id)} run. A reference run is drawn only
+        over runs of the same model, so it is not overlaid here.
+      </p>
+    );
+  const warning = versionWarning(response, current);
+  return (
+    <>
+      {warning && <p className="api-error">{warning}</p>}
+      {provenance.kind === "recomputed" && provenance.digestMatch === false && (
+        <p className="note">Reference run {short} was recomputed and is not bit-identical.</p>
+      )}
+    </>
+  );
+}
+
+/**
+ * The reference run of a lab page: what it is and where its curves came from, how the run on
+ * screen differs from it (inputs and summary), and the controls to pin the run on screen or
+ * unpin the reference.
+ */
+export function ReferenceRunPanel({
+  run,
+  current,
+}: {
+  run: ReferenceRun;
+  current: ModelResponse | null;
+}) {
+  const ref = run.reference;
   const short = ref?.runId.slice(0, 8);
   const ready = ref?.status === "ready" ? ref : null;
   const pinnable = current !== null && ready?.runId !== current.metadata.run_id;
-  const otherModel = ready && !modelIds.some((id) => id === ready.response.model.id);
-  const warning = versionWarning(run.response, current);
 
   return (
     <>
@@ -67,14 +107,6 @@ export function ReferenceRunPanel({
         <p className="note">
           Pin this run as the reference run, then change the inputs and run again: the
           reference&rsquo;s curves are drawn faded under the new run&rsquo;s.
-        </p>
-      )}
-      {ref?.status === "loading" && (
-        <p className="note">Recomputing reference run {short} from the experiment log…</p>
-      )}
-      {ref?.status === "refused" && (
-        <p className="api-error" role="alert">
-          {ref.message} The page works as usual, without a reference run.
         </p>
       )}
       {ready && (
@@ -88,16 +120,9 @@ export function ReferenceRunPanel({
           <dd data-testid="reference-provenance">{provenanceLabel(ready.provenance)}</dd>
         </dl>
       )}
-      {otherModel && (
-        <p className="api-error">
-          Reference run {short} is {withArticle(ready.response.model.id)} run. A reference run is
-          drawn only over runs of the same model, so it is not overlaid here.
-        </p>
-      )}
-      {ready?.response.model.id === "quant.dataset_profile" && !otherModel && (
+      {ready?.response.model.id === "quant.dataset_profile" && (
         <p className="note">A dataset profile has no curves to overlay: the reference is kept.</p>
       )}
-      {warning && <p className="api-error">{warning}</p>}
       {ready && current && <ComparisonTable reference={ready.response} current={current} />}
       {(pinnable || ref) && (
         <div className="download-buttons" role="group" aria-label="Reference run">

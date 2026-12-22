@@ -333,8 +333,31 @@ export function readingText({ value, unit }: Reading, sig = 3): string {
 
 const same = (a: unknown, b: unknown) => JSON.stringify(a) === JSON.stringify(b);
 
-/** Inputs that say how to compute, not what to simulate: named only when nothing else moved. */
-const isSolverSetting = (key: string) => /^(solver\.|n_samples$|seed$|max_events$)/.test(key);
+/** Lists of blocks, shocks or points count item by item, so two edits never pass for one. */
+function leaves(value: unknown, path: string, out: Record<string, unknown>) {
+  if (value !== null && typeof value === "object")
+    for (const [k, v] of Object.entries(value)) leaves(v, `${path}.${k}`, out);
+  else out[path] = value;
+}
+
+const inputs = (r: ModelResponse) => {
+  const out: Record<string, unknown> = {};
+  for (const [k, v] of Object.entries(inputFields(r))) leaves(v, k, out);
+  return out;
+};
+
+/** "went up from 34.1 m to 35.2 m", with more digits when three do not show the difference. */
+function movement(before: Reading, now: Reading): string {
+  if (before.value === now.value) return `stayed at ${readingText(now)}`;
+  if (typeof before.value !== "number" || typeof now.value !== "number")
+    return `went from ${readingText(before)} to ${readingText(now)}`;
+  const way = now.value > before.value ? "up" : "down";
+  for (let sig = 3; sig <= 6; sig++) {
+    const [a, b] = [readingText(before, sig), readingText(now, sig)];
+    if (a !== b) return `went ${way} from ${a} to ${b}`;
+  }
+  return `is still ${readingText(now, 6)} to 6 figures`;
+}
 
 /**
  * What changed since the last run and what it did to the headline number, for example "You
@@ -350,24 +373,15 @@ export function changeSentence(
   if (!now) return null;
   if (!previous || previous.model.id !== current.model.id)
     return "Now change one setting and run it again to see what it does.";
-  const [was, is] = [inputFields(previous), inputFields(current)];
-  const all = [...new Set([...Object.keys(was), ...Object.keys(is)])].filter(
+  const [was, is] = [inputs(previous), inputs(current)];
+  const changed = [...new Set([...Object.keys(was), ...Object.keys(is)])].filter(
     (k) => !same(was[k], is[k]),
   );
-  if (all.length === 0) return "Same settings as last time, so the same result.";
-  const physical = all.filter((k) => !isSolverSetting(k));
-  const changed = physical.length ? physical : all;
+  if (changed.length === 0) return "Same settings as last time, so the same result.";
 
   const before = readings(previous)?.items[0];
-  let effect = "";
-  if (before && before.label === now.label) {
-    const [a, b] = [readingText(before), readingText(now)];
-    if (a === b) effect = `${now.label} stayed at ${b}.`;
-    else if (typeof before.value === "number" && typeof now.value === "number") {
-      // Two different values can round to different text; close ones get more digits elsewhere.
-      effect = `${now.label} went ${now.value > before.value ? "up" : "down"} from ${a} to ${b}.`;
-    } else effect = `${now.label} went from ${a} to ${b}.`;
-  }
+  const effect =
+    before && before.label === now.label ? `${now.label} ${movement(before, now)}.` : "";
 
   if (changed.length > 1)
     return (

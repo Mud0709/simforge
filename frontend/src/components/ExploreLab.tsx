@@ -78,6 +78,8 @@ function ScatterMatrix({ result }: { result: ExploreResponse }) {
       title={`Scatter matrix of ${result.columns.map((c) => c.name).join(", ")}`}
       data={data}
       layout={layout}
+      // More than three columns need more height than the page's usual chart.
+      height={result.columns.length > 3 ? 140 * result.columns.length : undefined}
     />
   );
 }
@@ -239,7 +241,7 @@ function Results({ result }: { result: ExploreResponse }) {
       </p>
 
       <CsvDownloads response={result} />
-      <BenchDetails>
+      <BenchDetails checks={result.checks}>
         {" "}
         <h3>Assumptions</h3>
         <AssumptionsList assumptions={result.assumptions} />

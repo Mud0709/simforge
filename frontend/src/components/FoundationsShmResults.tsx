@@ -104,7 +104,14 @@ export function shmScene(r: FoundationsShmResponse) {
   const c = r.curves;
   return (
     <>
-      <OscillatorScene key={r.metadata.run_id} t={c.t} x={c.x_engine} xExact={c.x} cycles={2} />
+      <OscillatorScene
+        key={r.metadata.run_id}
+        t={c.t}
+        x={c.x_engine}
+        xExact={c.x}
+        cycles={2}
+        reference={r.setup.kind === "pendulum" ? "the small-angle formula" : "the exact solution"}
+      />
       {r.setup.kind === "pendulum" && (
         <p className="note">
           For the pendulum, x is the distance along the arc, and the spring only stands in for the
