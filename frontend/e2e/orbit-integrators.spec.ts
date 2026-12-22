@@ -56,10 +56,10 @@ const run = (body: Body, method: string, n: number): Run => {
 
 test("the integrators page is reached from the orbits page and the home page", async ({ page }) => {
   await page.goto("/");
-  await expect(page.locator('a[href="/physics/orbits/integrators"]').first()).toBeVisible();
+  await expect(page.locator('main a[href="/physics/orbits/integrators"]').first()).toBeVisible();
 
   await page.goto("/physics/orbits");
-  await page.locator('a[href="/physics/orbits/integrators"]').first().click();
+  await page.locator('main a[href="/physics/orbits/integrators"]').first().click();
   await expect(page).toHaveURL(/\/physics\/orbits\/integrators$/);
   await expect(page.getByRole("heading", { level: 1 })).toHaveText(
     "Long-run integrator comparison",
