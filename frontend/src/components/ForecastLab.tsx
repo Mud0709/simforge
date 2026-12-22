@@ -5,18 +5,21 @@ import Link from "next/link";
 import { useMemo, useRef, useState } from "react";
 
 import {
-  ApiError,
   type ForecastCoverageResponse,
   type ForecastResponse,
   forecastSeries,
   runForecastCoverage,
 } from "@/lib/api/client";
+import { INK } from "@/lib/charts/ink";
 import { formatSig } from "@/lib/format";
-import { requestSource, useQuantData } from "@/lib/quant/dataset";
+import { requestError, requestSource, useQuantData } from "@/lib/quant/dataset";
+import { reopenedColumns } from "@/lib/quant/reopen";
 import { AssumptionsList } from "./AssumptionsList";
 import { ChecksTable } from "./ChecksTable";
 import { CsvDownloads } from "./CsvDownloads";
 import { PlotlyChart } from "./PlotlyChart";
+import { ReopenedNote } from "./ReopenedNote";
+import { useReopenedRun } from "./useReopenedRun";
 import { parseBounded } from "./SeriesLab";
 
 type Method = ForecastResponse["resolved"]["methods"][number];
@@ -48,10 +51,6 @@ const num = (x: number | null | undefined) => (x === null || x === undefined ? "
 const percent = (x: number) => `${(x * 100).toFixed(1)}%`;
 const integer = (x: number) => x.toLocaleString("en-GB");
 
-function message(err: unknown): string {
-  return err instanceof ApiError ? err.message : "Could not reach the server. Try again.";
-}
-
 function ForecastChart({ result, banded }: { result: ForecastResponse; banded: Method | null }) {
   const h = result.resolved.horizon;
   const data = useMemo<Data[]>(() => {
@@ -80,7 +79,7 @@ function ForecastChart({ result, banded }: { result: ForecastResponse; banded: M
       name: result.column.name,
       x: result.plot.positions,
       y: result.plot.values,
-      line: { color: "#111827" },
+      line: { color: INK },
     } as Data);
     for (const m of result.forecasts) {
       lines.push({
@@ -270,6 +269,9 @@ function ForecastTable({ result }: { result: ForecastResponse }) {
   );
 }
 
+const FORECAST_MODELS = ["quant.series.forecast"] as const;
+const COVERAGE_MODELS = ["quant.series.forecast.coverage"] as const;
+
 function ForecastSection() {
   const { dataset, recipe } = useQuantData();
   const [column, setColumn] = useState("");
@@ -289,6 +291,38 @@ function ForecastSection() {
   const [resultKey, setResultKey] = useState<string | null>(null);
   const latest = useRef(0);
 
+  const reopened = useReopenedRun(
+    FORECAST_MODELS,
+    (run) => {
+      const inputs = run.inputs as {
+        column: number;
+        time_column: number | null;
+        log: boolean;
+        horizon: number | null;
+        period: number | null;
+        methods: Method[] | null;
+        ar_order: number | null;
+        origins: number;
+        initial: number | null;
+      };
+      const cols = reopenedColumns(run, dataset, recipe, [
+        ["column", inputs.column],
+        ["date column", inputs.time_column],
+      ]);
+      setColumn(cols.name(inputs.column));
+      setTimeColumn(cols.name(inputs.time_column));
+      setLog(inputs.log);
+      setHorizonText(String(inputs.horizon ?? ""));
+      setPeriodText(String(inputs.period ?? ""));
+      setChosen(inputs.methods ?? []);
+      setOrderText(String(inputs.ar_order ?? ""));
+      setOriginsText(String(inputs.origins));
+      setInitialText(String(inputs.initial ?? ""));
+      return cols.note;
+    },
+    COVERAGE_MODELS,
+  );
+
   const horizon = parseBounded(horizonText, 1, 100);
   const period = parseBounded(periodText, 2, 1000);
   const order = parseBounded(orderText, 1, 24);
@@ -297,7 +331,7 @@ function ForecastSection() {
   const hasPeriod = period !== null && period !== "bad";
   const methods = chosen.length === 0 ? null : chosen;
   const key = JSON.stringify([
-    dataset?.label,
+    dataset?.sha256,
     dataset?.options,
     recipe,
     column.trim(),
@@ -378,7 +412,7 @@ function ForecastSection() {
           : ((methodsOut.includes("ar") ? "ar" : methodsOut[0]) ?? null),
       );
     } catch (err) {
-      if (id === latest.current) setError(message(err));
+      if (id === latest.current) setError(requestError(err));
     } finally {
       if (id === latest.current) setBusy(false);
     }
@@ -386,15 +420,20 @@ function ForecastSection() {
 
   if (!dataset) {
     return (
-      <p className="note" data-testid="forecast-needs-profile">
-        Choose a file or a sample on the <Link href="/quant/datasets">dataset page</Link> first (the{" "}
-        <em>Random-walk prices</em>, <em>AR(1) series</em> and <em>Monthly series with a season</em>{" "}
-        samples suit this page); its cleaning recipe is applied here too.
-      </p>
+      <>
+        <ReopenedNote reopened={reopened} testId="forecast-reopened" />
+        <p className="note" data-testid="forecast-needs-profile">
+          Choose a file or a sample on the <Link href="/quant/datasets">dataset page</Link> first
+          (the <em>Random-walk prices</em>, <em>AR(1) series</em> and{" "}
+          <em>Monthly series with a season</em> samples suit this page); its cleaning recipe is
+          applied here too.
+        </p>
+      </>
     );
   }
   return (
     <>
+      <ReopenedNote reopened={reopened} testId="forecast-reopened" />
       <p>
         Forecasting <strong data-testid="forecast-dataset">{dataset.label}</strong>
         {recipe.length > 0 ? `, cleaned by a recipe of ${recipe.length} step(s)` : ""}.{" "}
@@ -560,6 +599,27 @@ function CoverageSection() {
   const [error, setError] = useState<string | null>(null);
   const [result, setResult] = useState<ForecastCoverageResponse | null>(null);
   const [resultKey, setResultKey] = useState<string | null>(null);
+  const reopened = useReopenedRun(
+    COVERAGE_MODELS,
+    (run) => {
+      const i = run.inputs as {
+        scenario: Scenario;
+        n: number;
+        horizon: number;
+        replications: number;
+        level: 0.8 | 0.95;
+        seed: number;
+      };
+      setScenario(i.scenario);
+      setN(String(i.n));
+      setHorizon(String(i.horizon));
+      setReps(String(i.replications));
+      setLevel(i.level);
+      setSeed(String(i.seed));
+    },
+    FORECAST_MODELS,
+    false,
+  );
   const key = JSON.stringify([scenario, n, horizon, reps, level, seed]);
   const stale = result !== null && resultKey !== key;
   const latest = useRef(0);
@@ -583,7 +643,7 @@ function CoverageSection() {
       setResult(out);
       setResultKey(requestKey);
     } catch (err) {
-      if (id === latest.current) setError(message(err));
+      if (id === latest.current) setError(requestError(err));
     } finally {
       if (id === latest.current) setBusy(false);
     }
@@ -591,6 +651,7 @@ function CoverageSection() {
 
   return (
     <>
+      <ReopenedNote reopened={reopened} testId="forecast-coverage-reopened" />
       <p>
         Coverage is the share of simulated futures that landed inside the interval: out of N
         simulated series, how many times the value h steps ahead fell inside it. The target is 80%

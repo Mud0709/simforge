@@ -4,27 +4,23 @@ import type { Data, Layout, Shape } from "plotly.js";
 import Link from "next/link";
 import { useMemo, useRef, useState } from "react";
 
-import { ApiError, type ExploreResponse, exploreDataset } from "@/lib/api/client";
+import { type ExploreResponse, exploreDataset } from "@/lib/api/client";
 import { formatSig } from "@/lib/format";
-import { requestSource, useQuantData } from "@/lib/quant/dataset";
+import { requestError, requestSource, useQuantData } from "@/lib/quant/dataset";
+import { reopenedColumns } from "@/lib/quant/reopen";
+import { listNames, parseNames } from "@/lib/quant/names";
 import { AssumptionsList } from "./AssumptionsList";
 import { ChecksTable } from "./ChecksTable";
 import { CsvDownloads } from "./CsvDownloads";
 import { PlotlyChart } from "./PlotlyChart";
+import { ReopenedNote } from "./ReopenedNote";
+import { useReopenedRun } from "./useReopenedRun";
 
 const MAX_COLUMNS = 8;
 const POINTS = "#2563eb";
 const GAP = "rgba(234, 88, 12, 0.18)";
 const num = (x: number | null | undefined) => (x === null || x === undefined ? "—" : formatSig(x));
 const integer = (x: number) => x.toLocaleString("en-GB");
-
-/** Splits a comma- or newline-separated list of column names, dropping blanks. */
-export function parseNames(text: string): string[] {
-  return text
-    .split(/[\n,]/)
-    .map((s) => s.trim())
-    .filter((s) => s.length > 0);
-}
 
 /**
  * The scatter matrix as a Plotly figure. With exactly two columns the lower half is a single
@@ -260,8 +256,19 @@ export function ExploreLab() {
   const [resultKey, setResultKey] = useState<string | null>(null);
   const latest = useRef(0);
 
-  const names = parseNames(columnsText);
-  const key = JSON.stringify([dataset?.label, dataset?.options, recipe, names, timeColumn]);
+  const reopened = useReopenedRun(["quant.data.explore"], (run) => {
+    const inputs = run.inputs as { columns: number[]; time_column: number | null };
+    const cols = reopenedColumns(run, dataset, recipe, [
+      ...inputs.columns.map((c): [string, number] => ["column", c]),
+      ["date column", inputs.time_column],
+    ]);
+    setColumnsText(inputs.columns.map(cols.name).filter(Boolean).join("\n"));
+    setTimeColumn(cols.name(inputs.time_column));
+    return cols.note;
+  });
+
+  const names = parseNames(columnsText, dataset?.columns);
+  const key = JSON.stringify([dataset?.sha256, dataset?.options, recipe, names, timeColumn]);
   const stale = result !== null && resultKey !== key;
   const tooMany = names.length > MAX_COLUMNS;
 
@@ -285,11 +292,7 @@ export function ExploreLab() {
       setResultKey(requestKey);
     } catch (err) {
       if (id !== latest.current) return;
-      setError(
-        err instanceof ApiError
-          ? err.message
-          : "Could not read the file or reach the server. Profile it again.",
-      );
+      setError(requestError(err));
     } finally {
       if (id === latest.current) setStatus("idle");
     }
@@ -298,6 +301,7 @@ export function ExploreLab() {
   return (
     <section aria-labelledby="explore-heading">
       <h2 id="explore-heading">Explore</h2>
+      <ReopenedNote reopened={reopened} testId="explore-reopened" />
       {!dataset ? (
         <p className="note" data-testid="explore-needs-profile">
           Choose a file or a sample on the <Link href="/quant/datasets">dataset page</Link> first;
@@ -325,8 +329,9 @@ export function ExploreLab() {
             .
           </p>
           <label>
-            Numeric columns (up to {MAX_COLUMNS}, one per line or comma-separated; empty = the first{" "}
-            {MAX_COLUMNS} numeric columns)
+            Numeric columns (up to {MAX_COLUMNS}, one per line or comma-separated; a name with a
+            comma on its own line or in double quotes; empty = the first {MAX_COLUMNS} numeric
+            columns)
             <textarea
               value={columnsText}
               onChange={(e) => setColumnsText(e.target.value)}
@@ -334,7 +339,7 @@ export function ExploreLab() {
             />
           </label>
           {dataset.columns.length > 0 && (
-            <p className="note">Columns in the file: {dataset.columns.join(", ")}</p>
+            <p className="note">Columns in the file: {listNames(dataset.columns)}</p>
           )}
           {tooMany && (
             <p className="api-error" role="alert">

@@ -55,6 +55,7 @@ class OlsFit:
     hc_t: dict[str, list[float | None]]
     s: float | None  # residual standard deviation, unscaled
     perfect: bool
+    hc_rounding: frozenset[str]  # HC types with a coefficient whose variance is only rounding
     r2: float | None
     r2_kind: str  # "centred" or "uncentred"
     adj_r2: float | None
@@ -178,21 +179,44 @@ def fit(predictors: FloatArray, y: FloatArray, intercept: bool) -> OlsFit:
     hc_se: dict[str, list[float | None]] = {}
     hc_t: dict[str, list[float | None]] = {}
     hc0_scaled: FloatArray | None = None
+    # A coefficient whose rows are all fitted exactly (a group with equal y values) has a robust
+    # variance of 0, but its residuals come out as rounding noise. noise_j is the SE that rounding
+    # alone can produce: residuals wrong by u_i = 8 eps (|y_i| + |x_i|.|b|), and entries of the
+    # projection row m_j wrong by 8 eps ||m_j||. At or below it the SE says nothing: None.
+    u2 = (ROUNDING * (np.abs(ys) + np.abs(xs) @ np.abs(b))) ** 2
+    hc_rounding: set[str] = set()
+    noise = np.zeros(p)
     for name in HC_TYPES:
         if name == "HC1":
             assert hc0_scaled is not None
             se_hc: FloatArray | None = hc0_scaled * math.sqrt(n / df)
+            noise = noise * math.sqrt(n / df)
         else:
             w = weights[name]
             se_hc = None if w is None else np.sqrt((m * m) @ w)
+            if w is not None:
+                inflate = {"HC0": 0, "HC2": 1, "HC3": 2}[name]
+                noise = np.sqrt(
+                    (m * m) @ (u2 / one_minus_h**inflate)
+                    + ROUNDING**2 * var_unit * math.fsum(w.tolist())
+                )
         if name == "HC0":
             hc0_scaled = se_hc
         if se_hc is None:
             hc_se[name] = [None] * p
             hc_t[name] = [None] * p
             continue
-        hc_se[name] = [_unscale(float(se_hc[j]), float(factor[j])) for j in range(p)]
-        hc_t[name] = [None] * p if perfect else [float(b[j] / se_hc[j]) for j in range(p)]
+        if perfect:
+            hc_se[name] = [0.0] * p
+            hc_t[name] = [None] * p
+            continue
+        known = [bool(se_hc[j] > noise[j]) for j in range(p)]
+        if not all(known):
+            hc_rounding.add(name)
+        hc_se[name] = [
+            _unscale(float(se_hc[j]), float(factor[j])) if known[j] else None for j in range(p)
+        ]
+        hc_t[name] = [float(b[j] / se_hc[j]) if known[j] else None for j in range(p)]
 
     constant_predictor = not intercept and any(bool(np.all(x[:, j] == x[0, j])) for j in range(p))
     if intercept:
@@ -238,6 +262,7 @@ def fit(predictors: FloatArray, y: FloatArray, intercept: bool) -> OlsFit:
         hc_t=hc_t,
         s=_unscale(s_scaled, 1.0 / cy),
         perfect=perfect,
+        hc_rounding=frozenset(hc_rounding),
         r2=r2,
         r2_kind=kind,
         adj_r2=adj,

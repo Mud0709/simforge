@@ -3,14 +3,14 @@
 import { useRef, useState } from "react";
 
 import {
-  ApiError,
   type SharpeCoverageResponse,
   type WalkForwardRequest,
   type WalkForwardResponse,
   runSharpeCoverage,
   runWalkForward,
 } from "@/lib/api/client";
-import { requestSource, useQuantData } from "@/lib/quant/dataset";
+import { requestError, requestSource, useQuantData } from "@/lib/quant/dataset";
+import { reopenedColumns } from "@/lib/quant/reopen";
 import { AssumptionsList } from "./AssumptionsList";
 import { breakEven, Charts, num, pct } from "./BacktestLab";
 import { ChecksTable } from "./ChecksTable";
@@ -28,10 +28,6 @@ const WF_MODELS = ["quant.backtest.walk_forward"] as const;
 const COVERAGE_MODELS = ["quant.backtest.walk_forward.coverage"] as const;
 const OTHERS = ["quant.backtest.run"] as const;
 const MAX_VALUES = 20;
-
-function message(err: unknown): string {
-  return err instanceof ApiError ? err.message : "Could not reach the server. Try again.";
-}
 
 /** A list such as "5, 10, 20": numbers in [lo, hi] (whole if `whole`), sorted, no repeats. */
 export function parseList(
@@ -316,12 +312,13 @@ function WalkForwardSection() {
       setRepsText(String(inputs.bootstrap_reps));
       setBlockText(inputs.block === null ? "" : String(inputs.block));
       setSeedText(String(inputs.seed));
-      return (
-        "The file and column names are not stored, only positions (price column " +
-        `${inputs.column + 1}` +
-        (inputs.time_column === null ? "" : `, date column ${inputs.time_column + 1}`) +
-        "): choose the same file and type its columns."
-      );
+      const cols = reopenedColumns(run, dataset, recipe, [
+        ["price column", inputs.column],
+        ["date column", inputs.time_column],
+      ]);
+      setColumn(cols.name(inputs.column));
+      setTimeColumn(cols.name(inputs.time_column));
+      return cols.note;
     },
     [...OTHERS, ...COVERAGE_MODELS],
     false,
@@ -345,7 +342,7 @@ function WalkForwardSection() {
         ? { kind: "walk_forward", train: trainValue, test: testValue, anchored }
         : "Train and test windows are whole numbers of periods, at least 20.";
   const key = JSON.stringify([
-    dataset?.label,
+    dataset?.sha256,
     dataset?.options,
     recipe,
     column.trim(),
@@ -411,7 +408,7 @@ function WalkForwardSection() {
       setResult(out);
       setResultKey(requestKey);
     } catch (err) {
-      if (id === latest.current) setError(message(err));
+      if (id === latest.current) setError(requestError(err));
     } finally {
       if (id === latest.current) setBusy(false);
     }
@@ -729,7 +726,7 @@ function SharpeCoverageSection() {
       setResult(out);
       setResultKey(requestKey);
     } catch (err) {
-      if (id === latest.current) setError(message(err));
+      if (id === latest.current) setError(requestError(err));
     } finally {
       if (id === latest.current) setBusy(false);
     }

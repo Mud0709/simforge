@@ -104,6 +104,11 @@ much larger than the solver's 1e-10 m absolute tolerance) or is refused with a 4
 explains why. None returns a 500. Since 2026-12-10 the simulator and the integrator study also
 refuse a launch whose drag-free flight lasts under 1 µs, the quadratic-drag rule (a bug hunt
 found 1e-120° from the ground giving a 500; 1e-10° from the ground, 7e-11 s, is now refused too).
+Since 2026-12-22 a drag rate above 0 but below 1e-200 s⁻¹ is refused with "use 0": it changes no
+digit of a result, and `g/k` overflowed for the smallest ones, so the flight time came out as 0 s
+(a 500). At 1e-200 s⁻¹ the flight time equals the drag-free closed form to rel 1e-14 (tested).
+The landing fit's decay mismatch `|Rᴺe^{kNh} − 1|` is computed through logarithms, because
+`e^{kNh}` alone overflowed on long, heavily damped flights (10 km/s with k = 1 s⁻¹).
 
 API tests (`backend/tests/api/`) check input validation, including `NaN` and `±Infinity`,
 which Python's JSON parser accepts. They also check that errors are reported in valid JSON,
@@ -3821,7 +3826,7 @@ Python `str`, asserted after every step).
 | Rule | Definition |
 |---|---|
 | Fill | Missing cells (not invalid ones) get the value, which must be valid for the column's type |
-| Forward fill | Only while an ascending sort by a date column is in force; rows without a valid date are never filled; carried values add zero changes (lower volatility, higher autocorrelation) |
+| Forward fill | Only while an ascending sort by a date column is in force; rows without a valid date are never filled; an invalid cell is never copied, and the gaps straight after one stay missing (its true value is unknown); carried values add zero changes (lower volatility, higher autocorrelation) |
 | Range | Inclusive; numbers as doubles; dates as whole microseconds from 1.3's parser; a date-only maximum covers that whole day (9999-12-31 included); bounds must be 1.3 dates (time zones refused) |
 | Sort | Stable in both directions; missing and invalid last, in their previous order |
 | Types | Set by `set_type` (or 1.3 overrides) or re-inferred on the remaining rows, with the change logged |
@@ -4008,6 +4013,7 @@ about causation or about x values outside the data.
 | Rank | A pivoted \|R_kk\| ≤ max(n, p)·ε·\|R_11\| refuses the request (422) naming the predictor; a constant predictor with an intercept has its own message | Stated rule |
 | Classical SE, t, p, interval | s² = RSS/(n − p), diag of (XᵀX)⁻¹ = row sums of squares of M = R⁻¹Qᵀ; Student's t on n − p df | Exact if the classical assumptions hold (not checked) |
 | HC0-HC3 | diag of M·diag(ω)·Mᵀ with ω = e², e²/(1 − h), e²/(1 − h)²; HC1 = HC0·√(n/(n − p)); t on n − p df | Asymptotic |
+| Robust variance 0 to rounding | When every row that decides a coefficient is fitted exactly (a group of equal responses), its HC variance is 0 and only noise is left. SE, t, p and interval are null (noted) where SE_j ≤ √(Σᵢ m²ⱼᵢuᵢ²/(1 − hᵢ)^k + (8ε)²‖mⱼ‖²Σω), with uᵢ = 8ε(\|yᵢ\| + \|xᵢ\|·\|β̂\|) and k = 0, 1, 2 for HC0, HC2, HC3. Observed: 13,120 exact-zero cases in random group designs all caught, 0 of their other coefficients and 0 of 2,000 random designs (some near-collinear) flagged | Stated rule, measured margin |
 | Leverage h | row sums of squares of Q; h ≥ 1 − 10⁻⁸ counts as 1, and HC2/HC3 are then null (noted) | Computed |
 | R² | 1 − RSS/TSS with an intercept (TSS centred twice, `fsum`); 1 − RSS/Σy² without (uncentred, labelled) | Computed |
 | Perfect fit | RSS ≤ (8ε)²·Σy² (uncentred): RSS set to 0; t, p, F, BP, JB null with a note ("exact to rounding"); SEs 0. Decimal inputs on an exact line measured at most 2.2·ε²·Σy² (3,000 random lines, n up to 20,000); a test shows 45 ulps of scatter around 1e8 is reported as data | Stated rule, measured margin |
@@ -4027,6 +4033,7 @@ about causation or about x values outside the data.
 | x = 1..5, y = 2, 4, 5, 4, 5 by hand: slope 0.6, intercept 2.2, R² 0.6, s, SE(slope), HC0 and HC1 SE(slope); HC2 and HC3 with the same design's hand leverages; t p-value and interval by hand | Hand-derived |
 | HC0-HC3 SEs and p, classical SE, F and its p, R², adjusted R², Breusch-Pagan, Jarque-Bera, Durbin-Watson, Cook's distance and standardised residuals against `statsmodels` 0.15 (development-only dependency) | Independent implementation |
 | Cook's distance equal to refitting with each row left out | Independent method |
+| A group of four equal responses beside one of six: the exact group's HC0-HC3 are null at scales 1, 0.1 and 10^±8, the other group's equal the fractions Σe²/36, ×10/8, ×6/5 and ×36/25; scatter of 2⁻³¹ in the exact group gives its true SE again | Hand-derived |
 | Edge cases: exact line (perfect, nulls, no errors); constant response; no intercept (uncentred, no F, constant predictor noted); leverage 1 (HC2/HC3 null only); 1 degree of freedom; inputs near 10³⁰⁰ and 10⁻³⁰⁰; rank refusals naming the predictor | Hand-derived, stated rules |
 | Durbin-Watson by hand; Blom positions and the plot subset (count and last row) by hand | Hand-derived |
 | Listwise rows and the date order through the model; Wampler1 as a perfect fit with nulls | Hand-derived |
@@ -4285,7 +4292,11 @@ point estimate from one path (intervals: `quant.backtest.walk_forward`, 6.2).
 
 Refused (422): a price ≤ 0 (count and first row), fewer than 30 evaluable periods, no periods per
 year without a date column, fast ≥ slow, any bound of the schema (fast 2-999 below slow 3-1,000, lookback 1-1,000, mean-reversion window 5-1,000, k 0.25-5,
-costs 0-500 bps, strict numbers), and prices whose ratios or compounded equity overflow.
+costs 0-500 bps, strict numbers), a price that changes more than 10¹²-fold in one period (stated
+rule, for all three backtest endpoints: the variance, the kurtosis and the compounded returns
+overflow one after another beyond it), and a compounded equity outside the range of a double. A
+fuzz of about 9,000 series with spikes, drops, steps and wild prices gave no 500 and no failed
+check (observed, 2026-12-22).
 
 ### What is tested (`backend/tests/quant/backtest/test_engine.py`, `tests/api/test_quant_backtest_api.py`, `tests/api/test_backtest_limits.py`, `tests/quant/test_samples.py`)
 | Check | Kind |

@@ -126,3 +126,27 @@ def test_a_saved_run_stores_positions_not_names_and_replays(
     )
     assert replay.status_code == 200, replay.text
     assert replay.json()["verdict"] == "identical"
+
+
+def test_exactly_fitted_group_is_undefined_not_a_500(client: TestClient) -> None:
+    # Predictor a alone, no intercept: a's rows are fitted exactly (robust variance 0/0 once).
+    rows = ["y,a", *["4,1"] * 4, *[f"{v},0" for v in (1, 2, 4, 7, 3, 9)]]
+    body = {
+        "source": {
+            "kind": "upload",
+            "content_base64": base64.b64encode("\n".join(rows).encode()).decode(),
+        },
+        "response": "y",
+        "predictors": ["a"],
+        "intercept": False,
+        "robust": ["HC0", "HC1", "HC2", "HC3"],
+    }
+    r = client.post("/api/v1/quant/stats/ols", json=body)
+    assert r.status_code == 200, r.text
+    out = r.json()
+    (a,) = out["coefficients"]
+    assert a["estimate"] == pytest.approx(4.0, rel=1e-14)
+    for row in a["robust"]:
+        for field in ("se", "t", "p_value", "p_below", "interval_low", "interval_high"):
+            assert row[field] is None
+    assert any("fitted exactly (for example a group" in n for n in out["notes"])

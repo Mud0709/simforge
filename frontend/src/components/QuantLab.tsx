@@ -3,7 +3,6 @@
 import { type FormEvent, useEffect, useRef, useState } from "react";
 
 import {
-  ApiError,
   type ColumnType,
   type Delimiter,
   type ProfileRequest,
@@ -13,7 +12,7 @@ import {
   listSampleDatasets,
   profileDataset,
 } from "@/lib/api/client";
-import { useQuantData } from "@/lib/quant/dataset";
+import { requestError, useQuantData } from "@/lib/quant/dataset";
 import { fileSizeProblem, fileToBase64, parseMarkers } from "@/lib/quant/upload";
 import { QuantAssumptions, QuantCharts, QuantSummary, QuantValidation } from "./QuantResults";
 import { ReferenceRunPanel } from "./ReferenceRunPanel";
@@ -21,14 +20,9 @@ import { Workspace, runStatus } from "./Workspace";
 import { useReferenceRun } from "./useReferenceRun";
 import { useReopenedRun } from "./useReopenedRun";
 
-/** The chosen file could not be read (moved, deleted or changed since it was chosen). */
-class FileReadError extends Error {
-  constructor() {
-    super("Could not read the file. It may have been moved or changed; choose it again.");
-  }
-}
-
 const PAGE_MODELS = ["quant.dataset_profile"] as const;
+/** Cleaning runs are made on this page too, from the same import settings. */
+const REOPENED_MODELS = [...PAGE_MODELS, "quant.data.clean"] as const;
 
 /** Mirrors the server's default missing-value markers (which remain the authority). */
 const DEFAULT_MARKERS = "NA, N/A, NaN, None, null";
@@ -71,7 +65,7 @@ export function QuantLab() {
   const referenceRun = useReferenceRun();
   const { setDataset } = useQuantData();
 
-  const reopened = useReopenedRun(["quant.dataset_profile"], (run) => {
+  const reopened = useReopenedRun(REOPENED_MODELS, (run) => {
     const inputs = run.inputs as {
       options: {
         delimiter: Delimiter;
@@ -79,6 +73,12 @@ export function QuantLab() {
         column_types: { column: number; type: ColumnType }[];
       };
     };
+    const steps = (run.inputs as { recipe?: { steps: number } }).recipe?.steps ?? 0;
+    const recipeNote =
+      steps > 0
+        ? `Its ${steps}-step cleaning recipe is not stored either (it can hold values from the ` +
+          "file): build it again below."
+        : undefined;
     const summary = run.summary as { source?: string; sample_id?: SampleId | null };
     setDelimiter(inputs.options.delimiter);
     setMarkersText(inputs.options.missing_markers.join(", "));
@@ -86,12 +86,12 @@ export function QuantLab() {
     if (summary.source === "sample" && summary.sample_id) {
       setSourceKind("sample");
       setSampleId(summary.sample_id);
-      return;
+      return recipeNote;
     }
     setSourceKind("upload");
     return (
       "This run profiled an uploaded file, which SimForge never stores: choose the same file " +
-      "again."
+      `again.${recipeNote ? ` ${recipeNote}` : ""}`
     );
   });
 
@@ -140,11 +140,7 @@ export function QuantLab() {
     try {
       let content_base64 = "";
       if (sourceKind === "upload" && file) {
-        try {
-          content_base64 = await fileToBase64(file);
-        } catch {
-          throw new FileReadError();
-        }
+        content_base64 = await fileToBase64(file);
       }
       const body: ProfileRequest = {
         source:
@@ -168,7 +164,8 @@ export function QuantLab() {
       setResultSource(requestSource);
       setDataset({
         label:
-          sourceKind === "upload" && file ? file.name : `sample: ${sampleId.replace("_", " ")}`,
+          sourceKind === "upload" && file ? file.name : `sample: ${sampleId.replaceAll("_", " ")}`,
+        sha256: response.dataset.sha256,
         source:
           sourceKind === "upload" && file
             ? { kind: "upload", file }
@@ -178,9 +175,7 @@ export function QuantLab() {
       });
     } catch (err) {
       if (id !== latestRequest.current) return;
-      setError(
-        err instanceof ApiError || err instanceof FileReadError ? err.message : "Unexpected error",
-      );
+      setError(requestError(err));
     } finally {
       if (id === latestRequest.current) setStatus("idle");
     }

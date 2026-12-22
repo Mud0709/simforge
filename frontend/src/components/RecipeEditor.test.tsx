@@ -113,4 +113,31 @@ describe("RecipeEditor", () => {
     expect(parseRecipeJson('[{"op":"sort","column":"a"}]')).toEqual([{ op: "sort", column: "a" }]);
     expect(() => parseRecipeJson("{}")).toThrow();
   });
+
+  it("shows names with outer spaces or line breaks as pasted, without looping", async () => {
+    const user = userEvent.setup();
+    let latest: RecipeStep[] = [];
+    render(<Harness onSteps={(s) => (latest = s)} />);
+    await user.click(screen.getByText(/Recipe as JSON/));
+    const box = screen.getByLabelText("Recipe JSON");
+    await user.clear(box);
+    await user.click(box);
+    await user.paste('{"steps":[{"op":"drop_columns","columns":[" city ","","a\\nb"]}]}');
+    await user.click(screen.getByRole("button", { name: "Load JSON" }));
+    // Sent exactly as pasted: a trimmed name could be another column.
+    expect(latest).toEqual([{ op: "drop_columns", columns: [" city ", "", "a\nb"] }]);
+    const names = screen.getByLabelText(/^Columns/);
+    expect(names).toHaveValue(" city \n\na\nb");
+    // Editing it by hand goes back to one trimmed name per line.
+    await user.type(names, "2");
+    expect(latest).toEqual([{ op: "drop_columns", columns: ["city", "a", "b2"] }]);
+  });
+
+  it("refuses a field of the wrong type with the step's number", () => {
+    expect(() =>
+      parseRecipeJson('[{"op":"drop_duplicates"},{"op":"drop_columns","columns":"city"}]'),
+    ).toThrow('Step 2 (drop_columns): "columns" must be a list of texts.');
+    expect(() => parseRecipeJson('[{"op":"sort","column":3}]')).toThrow('"column" must be a text');
+    expect(() => parseRecipeJson('[{"op":"toString"}]')).toThrow("Unknown step");
+  });
 });

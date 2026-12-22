@@ -169,7 +169,11 @@ export function ExperimentLog() {
         offset: runs?.length ?? 0,
       });
       if (choice !== labChoice.current) return;
-      setRuns((prev) => [...(prev ?? []), ...page]);
+      // Runs saved since the first page push older ones down, so a page can repeat some.
+      setRuns((prev) => {
+        const listed = new Set((prev ?? []).map((r) => r.run_id));
+        return [...(prev ?? []), ...page.filter((r) => !listed.has(r.run_id))];
+      });
       setMore(page.length === PAGE_SIZE);
     } catch (err) {
       if (choice === labChoice.current) fail(err);

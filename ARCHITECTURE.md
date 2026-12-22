@@ -225,7 +225,8 @@ the backend address out of client bundles. CORS is still configurable for direct
 
 ### 7. Charts: Plotly, loaded lazily
 Plotly gives zoom, pan, hover and export for free, which suits exploratory science. It needs
-`window`, so `PlotlyChart` imports it inside an effect. The wrapper is about 50 lines
+`window`, so `PlotlyChart` imports it inside an effect. Data drawn in "black" uses `INK`
+(`lib/charts/ink.ts`), which the wrapper turns into the theme's text colour. The wrapper is about 50 lines
 instead of a dependency on `react-plotly.js`. It also says what a chart cannot show: a note
 under a log axis counts the values of 0 or below that are left out, and a failed load of the
 library is an alert, not an empty box (2026-12-10). An unexpected error while drawing a page
@@ -355,6 +356,11 @@ its SHA-256 before use and passes it to the model's rebuild under `recipe_suppli
 limit has room for a 32 KiB recipe escaped six-fold, so an oversized recipe is a 422 that
 names the limit, never a bare 413. The browser keeps the chosen file, options and recipe in a
 `QuantDataProvider` around every `/quant` page, in memory only.
+The provider also holds the saved run last reopened: a Quant page sends the user to the dataset
+page to choose the file again, and `useReopenedRun` applies the kept run when they come back. A
+run stores the file's SHA-256 and column positions, so `lib/quant/reopen.ts` fills in the column
+names only when the chosen file has that hash and no recipe was used. The hash, not the file's
+name, also decides whether a result on the page is stale.
 
 **Exploration (roadmap 5.2).** `quant.data.explore` loads the cleaned table with
 `load_table` and reuses 1.3's `numeric_stats` (through the shared `numeric_summary`) for every

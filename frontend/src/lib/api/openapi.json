@@ -18313,7 +18313,7 @@
                 "type": "null"
               }
             ],
-            "description": "None for HC2 and HC3 when a row has leverage 1.",
+            "description": "None for HC2 and HC3 when a row has leverage 1, and for a coefficient whose robust variance is 0 to rounding (every row that decides it is fitted exactly).",
             "title": "Se"
           },
           "t": {
@@ -24128,6 +24128,7 @@
             "required": false,
             "schema": {
               "default": 0,
+              "maximum": 1000000000,
               "minimum": 0,
               "title": "Offset",
               "type": "integer"

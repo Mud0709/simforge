@@ -4,6 +4,7 @@ import type { Data } from "plotly.js";
 import { memo, useMemo } from "react";
 
 import type { GasResponse } from "@/lib/api/client";
+import { INK } from "@/lib/charts/ink";
 import { formatSig } from "@/lib/format";
 import { AssumptionsList } from "./AssumptionsList";
 import { ChecksTable } from "./ChecksTable";
@@ -55,7 +56,7 @@ function GasChartsView({ result: r }: Props) {
             y: h.finite_n,
             name: "Exact law for N discs (expected count)",
             mode: "lines",
-            line: { width: 2, color: "#111827" },
+            line: { width: 2, color: INK },
           } as Data,
           {
             x: centres,

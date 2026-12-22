@@ -204,6 +204,13 @@ def _notes(f: OlsFit, robust: list[HcType]) -> list[str]:
             "their standardised residuals and Cook's distances are undefined"
             + (" and HC2 and HC3 are not shown." if {"HC2", "HC3"} & set(robust) else ".")
         )
+    if f.hc_rounding & set(robust):
+        notes.append(
+            "A robust standard error is shown as undefined where every row that decides the "
+            "coefficient is fitted exactly (for example a group whose response values are all "
+            "equal): its robust variance is 0 to rounding, so t, p and the interval would be "
+            "meaningless."
+        )
     if f.kappa * EPS > 1e-9 and {"HC2", "HC3"} & set(robust) and not f.leverage_ones:
         notes.append(
             "With this condition number, HC2 and HC3 are unreliable for rows with leverage "
