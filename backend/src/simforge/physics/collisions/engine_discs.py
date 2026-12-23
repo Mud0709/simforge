@@ -8,6 +8,10 @@ time from straight-line motion; unlike 4.1 a pair is **not** moved into contact 
 collision (plan D5): only an approaching pair can collide, and the overlap rounding leaves is
 measured.
 
+A disc squeezed against a wall by its neighbours would collide without end at one instant. With
+``jam_rule="resting_contact"`` the engine replaces the rest of such a cascade by one push on
+every touching contact (:mod:`resting_contact`), recorded as an event of kind ``"jam"``.
+
 Units: SI (kg, m, s). Pure: no I/O. Only +, −, ×, /, √ and ``math.fsum`` are used, all
 correctly rounded in IEEE 754, so a run is bitwise reproducible (plan D9).
 """
@@ -23,14 +27,26 @@ from dataclasses import dataclass, field
 from typing import Literal
 
 from simforge.core.cancellation import stop_if_cancelled
+from simforge.physics.collisions.resting_contact import Contact, bring_to_rest
 
 EPS = 2.0**-52
 COLLAPSE_SAME_INSTANT = 10  # as 4.1 (plan D7): consecutive events within τ of one instant
 COLLAPSE_SHRINKING = 10  # consecutive non-zero intervals and closing speeds each shrinking ...
 COLLAPSE_RATIO = 0.9  # ... by a factor below this
 
-Kind = Literal["pair", "left", "right", "bottom", "top"]
-Stop = Literal["duration", "event_cap", "no_more_events"]
+JAM_WINDOW = 5  # a cascade is dying out if its closing speeds halve from one five to the next
+JAM_CAP = 100  # jams per run; the next one stops it (jam plan J4b)
+JAM_FLOOR = 8.0  # engineering constant, as the check bounds' (jam plan J7)
+
+Kind = Literal["pair", "left", "right", "bottom", "top", "jam"]
+Stop = Literal["duration", "event_cap", "no_more_events", "jam_cap"]
+JamRule = Literal["none", "resting_contact"]
+WALLS: dict[Kind, tuple[float, float]] = {  # directions into each wall
+    "left": (-1.0, 0.0),
+    "right": (1.0, 0.0),
+    "bottom": (0.0, -1.0),
+    "top": (0.0, 1.0),
+}
 Vec = tuple[float, float]
 
 
@@ -48,6 +64,26 @@ class DiscEvent:
 
 
 @dataclass(frozen=True)
+class JamContact:
+    kind: Kind  # "pair" or the wall
+    i: int
+    j: int | None
+    normal: Vec  # from disc i to disc j, or into the wall
+    push: float  # λ ≥ 0, N s
+    separating: float  # speed at which the contact opens afterwards, m/s
+
+
+@dataclass(frozen=True)
+class Jam:
+    """One use of the resting-contact rule: the detail behind an event of kind "jam"."""
+
+    event: int  # its place in the event table
+    t: float
+    contacts: tuple[JamContact, ...]
+    floor: float  # an approach slower than this counts as none, m/s
+
+
+@dataclass(frozen=True)
 class _Snapshot:
     t: float
     r: tuple[Vec, ...]  # centres at time t
@@ -62,6 +98,7 @@ class DiscResult:
     simultaneous_events: int
     collapse_flag: bool
     max_overlap: float  # deepest pair or wall overlap after any event, measured (plan D5)
+    jams: list[Jam]
     _history: list[_Snapshot] = field(repr=False)
     _times: list[float] = field(repr=False)
 
@@ -130,6 +167,45 @@ def _p(m: Sequence[float], v: Sequence[Vec]) -> Vec:
     )
 
 
+def _touching(
+    r: Sequence[Vec], rad: Sequence[float], box: Vec, start: int, gap: float
+) -> list[tuple[Kind, Contact]]:
+    """Every contact of the group of touching discs that ``start`` belongs to, pairs first."""
+    n = len(r)
+    contacts: list[tuple[Kind, Contact]] = []
+    touching: dict[int, set[int]] = {k: set() for k in range(n)}
+    for i in range(n):
+        for j in range(i + 1, n):
+            dx, dy = r[j][0] - r[i][0], r[j][1] - r[i][1]
+            dist = math.sqrt(dx * dx + dy * dy)
+            if dist - (rad[i] + rad[j]) <= gap:
+                contacts.append(("pair", Contact(i, j, (dx / dist, dy / dist))))
+                touching[i].add(j)
+                touching[j].add(i)
+    group = {start}
+    todo = [start]
+    while todo:
+        new = touching[todo.pop()] - group
+        group |= new
+        todo += sorted(new)
+    for i in range(n):
+        for kind, space in (
+            ("left", r[i][0] - rad[i]),
+            ("right", box[0] - rad[i] - r[i][0]),
+            ("bottom", r[i][1] - rad[i]),
+            ("top", box[1] - rad[i] - r[i][1]),
+        ):
+            if space <= gap:
+                contacts.append((kind, Contact(i, None, WALLS[kind])))  # type: ignore[index, arg-type]
+    return [(kind, c) for kind, c in contacts if c.i in group]
+
+
+def _dying_out(closing: Sequence[float]) -> bool:
+    """The last five closing speeds are all below half the largest of the five before."""
+    last, before = closing[-JAM_WINDOW:], closing[-2 * JAM_WINDOW : -JAM_WINDOW]
+    return len(before) == JAM_WINDOW and max(last) < 0.5 * max(before)
+
+
 def simulate(
     masses: Sequence[float],
     radii: Sequence[float],
@@ -141,6 +217,7 @@ def simulate(
     e_wall: float,
     duration: float,
     max_events: int,
+    jam_rule: JamRule = "none",
 ) -> DiscResult:
     n = len(masses)
     m = list(masses)
@@ -164,6 +241,11 @@ def simulate(
     max_overlap = 0.0
     stop: Stop = "duration"
     pairs = [(i, j) for i in range(n) for j in range(i + 1, n)]
+    jams: list[Jam] = []
+    # Of the cascade at this instant: its closing speeds and the fastest disc when it began.
+    cascade: list[float] = []
+    fastest = 0.0
+    v_bound = math.sqrt(2.0 * _ke(m, history[0].v) / min(m))  # no speed can exceed it
 
     while True:
         stop_if_cancelled()
@@ -262,6 +344,10 @@ def simulate(
             dx, dy = x[b] - x[a], y[b] - y[a]
             max_overlap = max(max_overlap, rad[a] + rad[b] - math.sqrt(dx * dx + dy * dy))
 
+        if not is_simul:
+            cascade = []
+            fastest = v_max
+        cascade.append(closing)
         if is_simul:
             simultaneous += 1
             same_instant += 1
@@ -292,13 +378,52 @@ def simulate(
             stop = "event_cap"
             break
 
+        if jam_rule == "none" or same_instant < COLLAPSE_SAME_INSTANT or not _dying_out(cascade):
+            continue
+        gap = 8.0 * EPS * (scale + v_bound * t)  # what rounding can leave open (δ_g, plan D5)
+        r = history[-1].r
+        network = _touching(r, rad, box, i, gap)
+        if not any(c.j is None for _, c in network):
+            continue
+        if len(jams) == JAM_CAP:
+            stop = "jam_cap"
+            break
+        floor = JAM_FLOOR * EPS * len(network) * fastest
+        rest = bring_to_rest(m, v_after, [c for _, c in network], floor)
+        vx = [q[0] for q in rest.v]
+        vy = [q[1] for q in rest.v]
+        done = []
+        for (name, c), push in zip(network, rest.push, strict=True):
+            ox, oy = (0.0, 0.0) if c.j is None else rest.v[c.j]
+            opening = (ox - vx[c.i]) * c.normal[0] + (oy - vy[c.i]) * c.normal[1]
+            done.append(JamContact(name, c.i, c.j, c.normal, push, opening))
+        walls = [c for c in done if c.j is None]
+        push_in = (
+            -math.fsum(c.push * c.normal[0] for c in walls),
+            -math.fsum(c.push * c.normal[1] for c in walls),
+        )
+        jams.append(Jam(len(events), t, tuple(done), floor))
+        first_disc = min(c.i for c in done)
+        momentum = _p(m, rest.v)
+        events.append(
+            DiscEvent(t, "jam", first_disc, None, push_in, rest.dke, rest.v, momentum, True)
+        )
+        history.append(_Snapshot(t, r, rest.v))
+        simultaneous += 1
+        same_instant = 0
+        cascade = []
+        if len(events) >= max_events:
+            stop = "event_cap"
+            break
+
     return DiscResult(
         events=events,
         stopped_reason=stop,
-        t_end=t if stop == "event_cap" else duration,
+        t_end=t if stop in ("event_cap", "jam_cap") else duration,
         simultaneous_events=simultaneous,
         collapse_flag=collapse,
         max_overlap=max(max_overlap, 0.0),
+        jams=jams,
         _history=history,
         _times=[s.t for s in history],
     )

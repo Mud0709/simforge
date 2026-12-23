@@ -454,7 +454,7 @@ def test_ninety_degrees_preset_leaves_at_a_right_angle() -> None:
 @pytest.mark.parametrize("name", sorted(PRESETS))
 def test_model_checks_pass_on_every_preset(name: str) -> None:
     comp = discs_model.run(DiscsRequest(**PRESETS[name]))
-    assert sorted(c.id for c in comp.checks) == ["CD-C1", "CD-C2", "CD-C3", "CD-C4"]
+    assert sorted(c.id for c in comp.checks) == ["CD-C1", "CD-C2", "CD-C3", "CD-C4", "CD-C5"]
     assert all(c.passed for c in comp.checks), [(c.id, c.value) for c in comp.checks]
 
 
