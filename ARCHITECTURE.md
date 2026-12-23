@@ -1119,7 +1119,8 @@ export, so these are written once (2026-12-23):
   A module adds typed `parameters`, `result` and `summary`, and gives its graph as named `lines`.
   `api/routes/foundations_kit.py` builds the registry entry.
 - **Frontend** `lib/foundations/kit/`: one definition per module (fields, "Try this", key numbers,
-  the answer, letters, graphs, tables), drawn by `components/KitLab.tsx`. `ids.ts` is plain data, so
+  the answer, letters, graphs, tables), drawn by `components/KitLab.tsx`. `names.ts` writes each
+  curve's name (AD₁, MPC, Pw) on the curve itself, clear of the other names and points. `ids.ts` is plain data, so
   the comparison and the run links can import it without the definitions.
 - **Test data** `kit/fixtures.json` holds real responses, written by
   `backend/scripts/export_kit_fixtures.py`; expected numbers in the tests are worked by hand.
