@@ -80,11 +80,12 @@ describe("colours written in the components", () => {
   it("stay visible on the dark theme's panel (black data uses INK)", () => {
     const panel = luminance("#171a21"); // --surface in the dark theme (globals.css)
     // The overfitting heat map writes its best-setting star on a white box of its own.
-    // The orbit scene paints its own night sky.
+    // The orbit scenes paint their own night sky.
     const allowed = new Set([
       "OverfitLab.tsx #111111",
       "PlotlyChart.tsx #1a1d24",
       "animation/OrbitScene.tsx #0d1220",
+      "animation/OrbitRaceScene.tsx #0d1220",
     ]);
     const dir = path.resolve(__dirname);
     const faint = (readdirSync(dir, { recursive: true }) as string[])

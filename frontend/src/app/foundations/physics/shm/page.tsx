@@ -16,6 +16,7 @@ export default function FoundationsShmPage() {
           <Link href="/foundations/physics">IB Foundations · Physics</Link>
         </>
       }
+      links={<Link href="/physics/pendulum">Swing a pendulum as far as you like</Link>}
       about={
         <>
           <p>

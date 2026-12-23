@@ -188,6 +188,25 @@ export function inputFields(r: ModelResponse): Fields {
       methods: r.methods,
     });
   }
+  if (isModelResponse(r, "physics.pendulum")) {
+    // As _inputs in backend/.../routes/physics_more.py: the request without save_experiment.
+    return flatten({ theta0_deg: r.theta0_deg, length: r.length, g: r.g, mass: r.mass });
+  }
+  if (isModelResponse(r, "physics.charged_particle")) {
+    return flatten({ charge: r.charge, mass: r.mass, speed: r.speed, field: r.field });
+  }
+  if (isModelResponse(r, "physics.collisions.pi")) {
+    return flatten({ digits: r.digits, speed: r.speed });
+  }
+  if (isModelResponse(r, "physics.projectile.drag_comparison")) {
+    return flatten({
+      initial_speed: r.initial_speed,
+      launch_angle_deg: r.launch_angle_deg,
+      launch_height: r.launch_height,
+      drag_share: r.drag_share,
+      gravity: r.gravity,
+    });
+  }
   if (isModelResponse(r, "physics.orbits.two_body")) {
     // As inputs= in backend/.../routes/orbits.py: the request without save_experiment.
     return flatten({
@@ -718,6 +737,36 @@ export function summaryFields(r: ModelResponse): Fields {
         ]),
       ),
     });
+  }
+  if (isModelResponse(r, "physics.pendulum")) return flatten(r.pendulum);
+  if (isModelResponse(r, "physics.charged_particle")) return flatten(r.motion);
+  if (isModelResponse(r, "physics.collisions.pi")) {
+    // As summary= in backend/.../physics/collisions/pi_model.py (run).
+    return flatten({
+      collisions: r.collisions,
+      wall_collisions: r.wall_collisions,
+      formula: r.formula,
+      last_collision: r.last_collision,
+      v_small_end: r.v_small_end,
+      v_big_end: r.v_big_end,
+    });
+  }
+  if (isModelResponse(r, "physics.projectile.drag_comparison")) {
+    // As summary= in backend/.../physics/projectile/comparison.py (run): keyed by kind of air.
+    return flatten(
+      Object.fromEntries(
+        r.flights.map((f) => [
+          f.air,
+          {
+            range: f.range,
+            flight_time: f.flight_time,
+            max_height: f.max_height,
+            impact_speed: f.impact_speed,
+            best_angle_deg: f.best_angle_deg,
+          },
+        ]),
+      ),
+    );
   }
   if (isModelResponse(r, "physics.orbits.two_body")) {
     // As summary= in backend/.../physics/orbits/model.py (run), rebuilt from the response. The

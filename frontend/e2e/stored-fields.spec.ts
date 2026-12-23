@@ -72,6 +72,22 @@ const CASES: [string, string, Record<string, unknown>][] = [
     { parameters: { drag_constant: 0, initial_speed: 9.7 }, n_angles: 10 },
   ],
   [
+    "physics.pendulum",
+    "/physics/pendulum/simulate",
+    { theta0_deg: 133, length: 0.83, g: 9.79, mass: 0.31 },
+  ],
+  [
+    "physics.charged_particle",
+    "/physics/charged-particle/simulate",
+    { charge: -2, mass: 3.7, speed: 412000, field: 0.77 },
+  ],
+  ["physics.collisions.pi", "/physics/collisions/pi/simulate", { digits: 2, speed: 1.37 }],
+  [
+    "physics.projectile.drag_comparison",
+    "/physics/projectile/drag-comparison/simulate",
+    { initial_speed: 23.7, launch_angle_deg: 39, launch_height: 1.9, drag_share: 0.63 },
+  ],
+  [
     "economy.solow",
     "/economy/solow/simulate",
     { policy: { policy_year: 7, new_savings_rate: 0.27 }, horizon_years: 33 },

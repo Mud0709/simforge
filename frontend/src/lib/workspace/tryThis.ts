@@ -60,6 +60,28 @@ export const TRY_THIS = {
     "Set the orbits to 100. Which methods' energy errors stop growing?",
     "Use 1000 and 2000 steps per orbit. Which method improves the most?",
   ],
+  pendulum: [
+    "Release it from 10°, then from 20°. Does doubling a small swing change the time?",
+    "At what angle does one swing take twice as long as the small-swing formula says?",
+    "Make the bob ten times heavier. What changes, and what doesn't?",
+    "Release it from 179°. Where does the bob spend most of its time?",
+  ],
+  piCollisions: [
+    "Ask for one more digit. How many times heavier does the big block get?",
+    "Double the speed of the big block. Does the number of collisions change? Guess first.",
+    "Watch the count while the small block is squeezed against the wall. When is it fastest?",
+  ],
+  charged: [
+    "Double the speed. What happens to the circle, and to the time it takes?",
+    "Make the charge negative. What changes on the picture?",
+    "How could you make the circle half as big without touching the particle?",
+    "Does the magnetic force ever speed the particle up? Watch the length of the green arrow.",
+  ],
+  dragComparison: [
+    "Set the drag at launch to 0.05. Can you still tell the three balls apart?",
+    "Drop it slowly from high up: 5 m/s from 100 m. Which kind of drag stops it soonest now?",
+    "Which kind of drag needs the lower launch angle to go furthest?",
+  ],
   gas: [
     "Run the “Dense fluid” preset. How far is its pressure from an ideal gas?",
     "Double the temperature. What happens to the typical speed: does it double too?",

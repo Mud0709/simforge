@@ -1,5 +1,6 @@
 /** Ids whose words need more than spaces between them. */
 const SPECIAL: Record<string, string> = {
+  on_the_moon: "on the Moon",
   leo_satellite: "satellite in low orbit",
   he_ar_mixture: "helium and argon",
   eccentric_0_7: "eccentric (e = 0.7)",

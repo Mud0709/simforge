@@ -13,6 +13,7 @@ import { Graph, GraphTabs } from "./GraphTabs";
 import { PlotlyChart } from "./PlotlyChart";
 import { Reproducibility } from "./Reproducibility";
 import { OscillatorScene } from "./animation/OscillatorScene";
+import { PendulumScene } from "./animation/PendulumScene";
 
 type Props = { result: FoundationsShmResponse };
 
@@ -100,26 +101,31 @@ function ChartsView({ result: r }: Props) {
   );
 }
 
-/** Two periods of the motion: a mass on a spring, or the swing drawn along its arc. */
+/** Two periods of the motion, of a mass on a spring or of a pendulum. */
 export function shmScene(r: FoundationsShmResponse) {
   const c = r.curves;
-  return (
-    <>
-      <OscillatorScene
+  if (r.setup.kind === "pendulum") {
+    // x is the distance along the arc, so the angle is x ÷ l.
+    const { length } = r.setup;
+    return (
+      <PendulumScene
         key={r.metadata.run_id}
         t={c.t}
-        x={c.x_engine}
-        xExact={c.x}
-        cycles={2}
-        reference={r.setup.kind === "pendulum" ? "the small-angle formula" : "the exact solution"}
+        theta={c.x.map((x) => (x / length!) * (180 / Math.PI))}
+        speed={c.v}
+        caption="Drawn from the small-angle formula. The arrow is the bob's velocity."
       />
-      {r.setup.kind === "pendulum" && (
-        <p className="note">
-          The picture shows a spring, but the motion is the pendulum&apos;s: x is the distance along
-          its arc.
-        </p>
-      )}
-    </>
+    );
+  }
+  return (
+    <OscillatorScene
+      key={r.metadata.run_id}
+      t={c.t}
+      x={c.x_engine}
+      xExact={c.x}
+      cycles={2}
+      reference="the exact solution"
+    />
   );
 }
 

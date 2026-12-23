@@ -8,6 +8,7 @@ import type { ModelResponse } from "@/lib/api/client";
 import { isModelResponse } from "@/lib/api/models";
 import type { NumericFieldSpec } from "@/lib/fields";
 import { formatSig } from "@/lib/format";
+import { flight } from "@/lib/physics/air";
 import { inputFields } from "@/lib/reference/compare";
 
 export interface Reading {
@@ -105,6 +106,61 @@ export function readings(r: ModelResponse): Readings | null {
           },
         ],
       }),
+    };
+  }
+  if (isModelResponse(r, "physics.pendulum")) {
+    const p = r.pendulum;
+    return {
+      items: [
+        { label: "Time for one swing", value: p.period, unit: "s" },
+        { label: "By the small-swing formula", value: p.small_angle_period, unit: "s" },
+        { label: "Fastest speed", value: p.max_speed, unit: "m/s" },
+        { label: "Pull of the rod at the bottom", value: p.rod_force_bottom, unit: "N" },
+      ],
+      how: "From exact formulas, checked against a numerical solution",
+    };
+  }
+  if (isModelResponse(r, "physics.charged_particle")) {
+    const m = r.motion;
+    return {
+      items: [
+        { label: "Radius of the circle", value: m.radius * 1e3, unit: "mm" },
+        { label: "Time for one circle", value: m.period * 1e9, unit: "ns" },
+        { label: "Magnetic force", value: m.force, unit: "N" },
+        { label: "Way round", value: m.direction },
+      ],
+      how: "From exact formulas, checked against a numerical solution",
+    };
+  }
+  if (isModelResponse(r, "physics.collisions.pi")) {
+    return {
+      items: [
+        { label: "Number of collisions", value: r.collisions.toLocaleString("en") },
+        { label: "Big block is heavier by", value: `${r.mass_ratio.toLocaleString("en")} times` },
+        { label: "Last collision", value: r.last_collision, unit: "s" },
+        { label: "Smallest gap left for the small block", value: r.closest, unit: "m" },
+      ],
+      how: "Counted one by one, from exact motion between collisions",
+    };
+  }
+  if (isModelResponse(r, "physics.projectile.drag_comparison")) {
+    const [none, linear, quadratic] = [
+      flight(r, "none"),
+      flight(r, "linear"),
+      flight(r, "quadratic"),
+    ];
+    return {
+      items: [
+        {
+          label: "Gap between the two landing places",
+          value: Math.abs(quadratic.range - linear.range),
+          unit: "m",
+        },
+        { label: "Range, drag grows with speed", value: linear.range, unit: "m" },
+        { label: "Range, drag grows with speed squared", value: quadratic.range, unit: "m" },
+        { label: "Range with no air", value: none.range, unit: "m" },
+      ],
+      how: "Exact formula for no air and linear drag, numerical solver for squared drag",
     };
   }
   if (isModelResponse(r, "physics.orbits.two_body")) {

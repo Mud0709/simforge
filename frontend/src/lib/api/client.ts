@@ -100,6 +100,20 @@ export interface GasPreset {
 }
 export type DescriptiveRequest = Schemas["DescriptiveRequest"];
 export type DescriptiveResponse = Schemas["DescriptiveResponse"];
+export type PendulumRequest = Schemas["PendulumRequest"];
+export type PendulumResponse = Schemas["PendulumResponse"];
+export type ChargedRequest = Schemas["ChargedRequest"];
+export type ChargedResponse = Schemas["ChargedResponse"];
+export type PiRequest = Schemas["PiRequest"];
+export type PiResponse = Schemas["PiResponse"];
+export type DragComparisonRequest = Schemas["DragComparisonRequest"];
+export type DragComparisonResponse = Schemas["DragComparisonResponse"];
+/** A preset of a page whose settings are a plain list of numbers. */
+export interface SettingsPreset {
+  id: string;
+  note: string;
+  request: Record<string, unknown>;
+}
 export type TwoBodyRequest = Schemas["TwoBodyRequest"];
 export type TwoBodyResponse = Schemas["TwoBodyResponse"];
 export interface TwoBodyPreset {
@@ -717,4 +731,44 @@ export function listExperiments(
   });
   if (options.lab) query.set("lab", options.lab);
   return request(`/experiments?${query.toString()}`);
+}
+
+export function simulatePendulum(body: PendulumRequest): Promise<PendulumResponse> {
+  return request("/physics/pendulum/simulate", { method: "POST", body: JSON.stringify(body) });
+}
+
+export function listPendulumPresets(): Promise<SettingsPreset[]> {
+  return request("/physics/pendulum/presets");
+}
+
+export function simulateCharged(body: ChargedRequest): Promise<ChargedResponse> {
+  return request("/physics/charged-particle/simulate", {
+    method: "POST",
+    body: JSON.stringify(body),
+  });
+}
+
+export function listChargedPresets(): Promise<SettingsPreset[]> {
+  return request("/physics/charged-particle/presets");
+}
+
+export function simulatePi(body: PiRequest): Promise<PiResponse> {
+  return request("/physics/collisions/pi/simulate", { method: "POST", body: JSON.stringify(body) });
+}
+
+export function listPiPresets(): Promise<SettingsPreset[]> {
+  return request("/physics/collisions/pi/presets");
+}
+
+export function simulateDragComparison(
+  body: DragComparisonRequest,
+): Promise<DragComparisonResponse> {
+  return request("/physics/projectile/drag-comparison/simulate", {
+    method: "POST",
+    body: JSON.stringify(body),
+  });
+}
+
+export function listDragComparisonPresets(): Promise<SettingsPreset[]> {
+  return request("/physics/projectile/drag-comparison/presets");
 }

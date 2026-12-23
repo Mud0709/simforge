@@ -1,4 +1,6 @@
 import type { ResponseOf } from "@/lib/api/models";
+import { flight, metres } from "@/lib/physics/air";
+import { quantity } from "@/lib/physics/quantity";
 import type { Answers } from "./types";
 import { count, list, num, percent } from "./words";
 
@@ -15,6 +17,10 @@ export const physicsMotion: Answers = {
   "physics.projectile.integrators": stepStory,
   "physics.oscillator.integrators": energyStory,
   "physics.orbits.integrators": orbitStory,
+  "physics.pendulum": pendulumStory,
+  "physics.charged_particle": circleStory,
+  "physics.collisions.pi": piStory,
+  "physics.projectile.drag_comparison": kindsOfAir,
 };
 
 const capital = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
@@ -22,6 +28,61 @@ const capital = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
 const small = (f: number) => (f < 1e-4 ? "less than 0.01%" : percent(f));
 /** The furthest something was off: "up to 1.6%". */
 const upTo = (f: number) => (f < 1e-4 ? small(f) : `up to ${percent(f)}`);
+
+/** One swing against what the small-swing formula says. */
+function pendulumStory(r: ResponseOf["physics.pendulum"]): string {
+  const { period, small_angle_period: small, period_ratio: ratio } = r.pendulum;
+  const longer = percent(ratio - 1);
+  const swing =
+    `From ${num(r.theta0_deg)}° one swing takes ${num(period)} s, ${longer} longer than the ` +
+    `${num(small)} s of the small-swing formula.`;
+  if (ratio < 1.01)
+    return `A bigger swing takes longer, but at this size you would hardly notice. ${swing}`;
+  return (
+    `A bigger swing does take longer. ${swing} That formula assumes the pull back to the middle ` +
+    "grows in step with the angle, but far out it grows more slowly" +
+    (r.theta0_deg > 90 ? ", and above the pivot it gets weaker." : ".")
+  );
+}
+
+function circleStory(r: ResponseOf["physics.charged_particle"]): string {
+  const { radius, period } = r.motion;
+  return (
+    "Speed helps set the size of the circle but not the time, which depends only on the field, " +
+    `the charge and the mass. This particle goes round a circle of radius ${quantity(radius, "m")} ` +
+    `in ${quantity(period, "s")}. At twice the speed the circle is twice as big, so it takes just as long.`
+  );
+}
+
+function piStory(r: ResponseOf["physics.collisions.pi"]): string | null {
+  if (String(r.collisions) !== r.pi_digits) return null;
+  const n = r.collisions.toLocaleString("en");
+  return (
+    `These blocks collide ${n} times, and π starts ${num(Math.PI, Math.max(r.digits, 2))}` +
+    `. No energy is lost, so on a graph of the two speeds every collision ` +
+    `lands on the same circle and cuts off an equal piece of it. ${n} pieces fit before the small ` +
+    "block is too slow to catch the big one, and how many fit depends on π."
+  );
+}
+
+function kindsOfAir(r: ResponseOf["physics.projectile.drag_comparison"]): string {
+  const [linear, squared, none] = [flight(r, "linear"), flight(r, "quadratic"), flight(r, "none")];
+  const gap = squared.range / linear.range - 1;
+  const both =
+    `the ball lands ${metres(linear.range)} away if drag grows with speed and ` +
+    `${metres(squared.range)} away if it grows with speed squared`;
+  if (Math.abs(gap) < 0.02)
+    return (
+      `The kind of drag hardly matters here: ${both}. With no air it would land ` +
+      `${metres(none.range)} away.`
+    );
+  return (
+    `The kind of drag matters here: ${both}. Both start with the same drag at launch. ` +
+    (gap > 0
+      ? "As the ball slows down, the squared kind fades faster, so it takes less off the throw."
+      : "Falling faster than it was thrown, the ball meets more drag from the squared kind.")
+  );
+}
 
 function airStory(r: ResponseOf["physics.projectile.quadratic_drag"]): string | null {
   const { launch_angle_deg: angle, launch_height: height, drag_constant: drag } = r.parameters;

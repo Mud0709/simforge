@@ -357,6 +357,45 @@ const RULES: { [K in ModelId]?: readonly Rule[] } = {
     },
     { chart: "Where the results land", phrase: /either way/, trace: "Range from the IB", at: last },
   ],
+  "physics.pendulum": [
+    {
+      chart: "Time for one swing",
+      phrase: /one swing takes [\d.]+ s/,
+      trace: "This swing",
+      at: first,
+    },
+  ],
+  "physics.charged_particle": [
+    {
+      chart: "Radius against speed",
+      phrase: /radius [\d.]+ \S+/,
+      trace: "This particle",
+      at: first,
+    },
+    {
+      chart: "Time for one circle",
+      phrase: / in [\d.]+ \S*s\b/,
+      trace: "This particle",
+      at: first,
+    },
+  ],
+  "physics.collisions.pi": [
+    { chart: "Collisions so far", phrase: /collide [\d,]+ times/, trace: "Collisions", at: last },
+  ],
+  "physics.projectile.drag_comparison": [
+    {
+      chart: RANGE,
+      phrase: /[\d.]+ m away if drag grows with speed/,
+      trace: "This throw, drag grows with speed",
+      at: first,
+    },
+    {
+      chart: RANGE,
+      phrase: /[\d.]+ m away if it grows with speed squared/,
+      trace: "This throw, drag grows with speed squared",
+      at: first,
+    },
+  ],
   "physics.orbits.two_body": [
     { chart: "Separation r", phrase: /the farthest point/, trace: "Distance apart", at: highest },
     { chart: "Separation r", phrase: /than the closest/, trace: "Distance apart", at: lowest },

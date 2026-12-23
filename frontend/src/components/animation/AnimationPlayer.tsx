@@ -208,9 +208,11 @@ export function AnimationPlayer({
       : displayedSamplesPerPeriod(n, cycles, tEnd / cycles, rate, F_FRAME);
   const rateLabel = unit
     ? `${fmt(rate)} ${unit}${rate === 1 ? "" : "s"} per second`
-    : rate === 1
-      ? "real time (approximate)"
-      : `${String(rate)}× (model seconds per second)`;
+    : say
+      ? `${String(rate)}× playback (not real time)`
+      : rate === 1
+        ? "real time (approximate)"
+        : `${String(rate)}× (model seconds per second)`;
 
   return (
     <div className="player">
@@ -267,7 +269,9 @@ export function AnimationPlayer({
               {unit
                 ? `${fmt(r)} per second`
                 : r === 1
-                  ? "Real time"
+                  ? say
+                    ? "Normal speed"
+                    : "Real time"
                   : `${r >= 1e4 ? r.toLocaleString("en") : r < 1e-3 ? r.toExponential(0) : String(r)}×`}
             </option>
           ))}

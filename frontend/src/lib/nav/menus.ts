@@ -32,6 +32,11 @@ export const MENUS: NavMenu[] = [
             question: "Which angle throws furthest in real air?",
           },
           {
+            href: "/physics/projectile/drag-comparison",
+            label: "Two kinds of drag",
+            question: "Does it matter which kind of air drag you use?",
+          },
+          {
             href: "/physics/projectile/integrators",
             label: "Integrators",
             question: "How much does a smaller step help?",
@@ -45,6 +50,11 @@ export const MENUS: NavMenu[] = [
             href: "/physics/oscillator",
             label: "Oscillators",
             question: "What makes a swing die out?",
+          },
+          {
+            href: "/physics/pendulum",
+            label: "Pendulum",
+            question: "Does a bigger swing take longer?",
           },
           {
             href: "/physics/oscillator/resonance",
@@ -71,6 +81,11 @@ export const MENUS: NavMenu[] = [
             label: "Discs in a box",
             question: "What does a collision keep, and what does it lose?",
           },
+          {
+            href: "/physics/collisions/pi",
+            label: "Collisions that count π",
+            question: "How can collisions count the digits of π?",
+          },
           { href: "/physics/gas", label: "Gas", question: "Where does pressure come from?" },
         ],
       },
@@ -86,6 +101,11 @@ export const MENUS: NavMenu[] = [
             href: "/physics/orbits/integrators",
             label: "Orbit integrators",
             question: "Which method keeps the planet in its orbit?",
+          },
+          {
+            href: "/physics/charged-particle",
+            label: "Charge in a magnetic field",
+            question: "What sets the size and time of the circle?",
           },
         ],
       },

@@ -40,6 +40,10 @@ import type {
   SensitivityResponse,
   SolowResponse,
   OrbitIntegratorResponse,
+  PendulumResponse,
+  ChargedResponse,
+  PiResponse,
+  DragComparisonResponse,
   TwoBodyResponse,
   FoundationsCollisionsResponse,
   InterventionResponse,
@@ -949,6 +953,115 @@ export function foundationsCollisionsTables(r: FoundationsCollisionsResponse): T
     });
   }
   return tables;
+}
+
+/** The pendulum: the swing, and the exact period at every release angle. */
+export function pendulumTables(r: PendulumResponse): Table[] {
+  const { curves: c, period_curve: p, units: u } = r;
+  return [
+    {
+      name: "swing",
+      label: "swing (exact, integrated and small-angle)",
+      columns: [
+        col("t", c.t, u, "time"),
+        col("angle", c.theta, u, "angle"),
+        col("angle_integrated", c.theta_numerical, u, "angle"),
+        col("angle_small_swing_formula", c.theta_small, u, "angle"),
+        col("speed", c.speed, u, "speed"),
+        col("kinetic", c.kinetic, u, "energy"),
+        col("potential", c.potential, u, "energy"),
+      ],
+    },
+    {
+      name: "period",
+      label: "period against release angle",
+      columns: [col("release_angle", p.theta0_deg, u, "angle"), col("period", p.period, u, "time")],
+    },
+  ];
+}
+
+/** The charged particle: its path (integrated and exact), and the same at twice the speed. */
+export function chargedTables(r: ChargedResponse): Table[] {
+  const { curves: c, speed_curve: s, units: u } = r;
+  return [
+    {
+      name: "path",
+      label: "path (integrated and exact)",
+      columns: [
+        col("t", c.t, u, "time"),
+        col("x", c.x, u, "position"),
+        col("y", c.y, u, "position"),
+        col("vx", c.vx, u, "speed"),
+        col("vy", c.vy, u, "speed"),
+        col("x_exact", c.x_exact, u, "position"),
+        col("y_exact", c.y_exact, u, "position"),
+        col("x_twice_the_speed", c.x_fast, u, "position"),
+        col("y_twice_the_speed", c.y_fast, u, "position"),
+      ],
+    },
+    {
+      name: "speeds",
+      label: "radius and period against speed",
+      columns: [
+        col("speed", s.speed, u, "speed"),
+        col("radius", s.radius, u, "position"),
+        col("period", s.period, u, "time"),
+      ],
+    },
+  ];
+}
+
+/** The two blocks: the moments on screen, with the count so far. */
+export function piTables(r: PiResponse): Table[] {
+  const { frames: f, units: u } = r;
+  return [
+    {
+      name: "blocks",
+      label: "blocks (exact between collisions)",
+      columns: [
+        col("t", f.t, u, "time"),
+        col("x_small", f.x_small, u, "position"),
+        col("x_big", f.x_big, u, "position"),
+        col("v_small", f.v_small, u, "speed"),
+        col("v_big", f.v_big, u, "speed"),
+        col("collisions", f.count, u, ""),
+      ],
+    },
+  ];
+}
+
+/** One throw in three kinds of air: the paths, the range at every angle, and the drag itself. */
+export function dragComparisonTables(r: DragComparisonResponse): Table[] {
+  const { flights, angles, force_curve: f, units: u } = r;
+  return [
+    ...flights.map((p) => ({
+      name: `path_${p.air}`,
+      label: `path, ${p.air === "none" ? "no air" : `${p.air} drag`} (${p.method})`,
+      columns: [
+        col("t", p.t, u, "time"),
+        col("x", p.x, u, "distance"),
+        col("y", p.y, u, "distance"),
+        col("speed", p.speed, u, "speed"),
+      ],
+    })),
+    {
+      name: "range_by_angle",
+      label: "range against launch angle",
+      columns: [
+        col("launch_angle", angles, u, "angle"),
+        ...flights.map((p) => col(`range_${p.air}`, p.range_by_angle, u, "distance")),
+      ],
+    },
+    {
+      name: "drag",
+      label: "drag against speed",
+      columns: [
+        col("speed", f.speed, u, "speed"),
+        col("linear", f.linear, u, "drag"),
+        col("quadratic", f.quadratic, u, "drag"),
+      ],
+    },
+  ];
 }
 
 /** Roadmap 4.3: the exact samples of both bodies about the barycentre, and the energy split. */
@@ -1876,6 +1989,10 @@ export type ExportableResponse =
   | DiscsResponse
   | GasResponse
   | TwoBodyResponse
+  | PendulumResponse
+  | ChargedResponse
+  | PiResponse
+  | DragComparisonResponse
   | OrbitIntegratorResponse
   | FoundationsCollisionsResponse
   | MarketResponse
@@ -1933,6 +2050,14 @@ export function exportTables(response: ExportableResponse): Table[] {
       return collisionsDiscsTables(response as DiscsResponse);
     case "physics.kinetic.gas":
       return kineticGasTables(response as GasResponse);
+    case "physics.pendulum":
+      return pendulumTables(response as PendulumResponse);
+    case "physics.charged_particle":
+      return chargedTables(response as ChargedResponse);
+    case "physics.collisions.pi":
+      return piTables(response as PiResponse);
+    case "physics.projectile.drag_comparison":
+      return dragComparisonTables(response as DragComparisonResponse);
     case "physics.orbits.two_body":
       return orbitsTwoBodyTables(response as TwoBodyResponse);
     case "physics.orbits.integrators":

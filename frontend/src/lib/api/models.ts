@@ -45,6 +45,10 @@ import type {
   SchoolsResponse,
   SolowResponse,
   OrbitIntegratorResponse,
+  PendulumResponse,
+  ChargedResponse,
+  PiResponse,
+  DragComparisonResponse,
   TwoBodyResponse,
 } from "./client";
 
@@ -63,6 +67,10 @@ export interface ResponseOf {
   "physics.orbits.two_body": TwoBodyResponse;
   "physics.kinetic.gas": GasResponse;
   "physics.orbits.integrators": OrbitIntegratorResponse;
+  "physics.pendulum": PendulumResponse;
+  "physics.charged_particle": ChargedResponse;
+  "physics.collisions.pi": PiResponse;
+  "physics.projectile.drag_comparison": DragComparisonResponse;
   "physics.foundations.collisions": FoundationsCollisionsResponse;
   "physics.foundations.gravity": FoundationsGravityResponse;
   "physics.foundations.shm": FoundationsShmResponse;

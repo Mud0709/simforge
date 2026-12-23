@@ -17,6 +17,10 @@ export const PAGES: Record<ModelId, string> = {
   "physics.orbits.two_body": "/physics/orbits",
   "physics.kinetic.gas": "/physics/gas",
   "physics.orbits.integrators": "/physics/orbits/integrators",
+  "physics.pendulum": "/physics/pendulum",
+  "physics.charged_particle": "/physics/charged-particle",
+  "physics.collisions.pi": "/physics/collisions/pi",
+  "physics.projectile.drag_comparison": "/physics/projectile/drag-comparison",
   // IB Foundations (Track A) live in their own area, apart from the main labs.
   "physics.foundations.collisions": "/foundations/physics/collisions",
   "physics.foundations.gravity": "/foundations/physics/gravity",
