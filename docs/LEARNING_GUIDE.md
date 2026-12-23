@@ -2068,9 +2068,9 @@ It splits on commas and spaces, then rejects non-numbers, non-positive values, v
 (`steps.ts:7-13` reads `openapi.json`), so the frontend and backend can't disagree about
 what's allowed.
 
-### [2] Sending it: `frontend/src/lib/api/client.ts:87-117`
+### [2] Sending it: `frontend/src/lib/api/client.ts`
 
-<!-- src: frontend/src/lib/api/client.ts:287-302 -->
+<!-- src: frontend/src/lib/api/client.ts:297-317 -->
 ```ts
 async function request<T>(path: string, init?: RequestInit): Promise<T> {
   let res: Response;
@@ -2080,13 +2080,18 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
       headers: { "Content-Type": "application/json", ...init?.headers },
     });
   } catch {
-    throw new ApiError(0, "Could not reach the SimForge API. Is the backend running on :8000?");
+    throw new ApiError(
+      0,
+      RUNS_IN_BROWSER
+        ? "Could not reach SimForge. Check your connection and try again."
+        : "Could not reach the SimForge API. Is the backend running on :8000?",
+    );
   }
   if (!res.ok) {
     const body = (await res.json().catch(() => ({}))) as { detail?: FastApiDetail };
     throw new ApiError(res.status, describeError(body.detail, res.status));
   }
-  return (await res.json()) as T;
+  return keepSavedRun((await res.json()) as T);
 }
 ```
 
@@ -2104,14 +2109,17 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
 and response *types* come from `schema.d.ts`, which is **generated** from the backend's
 schemas. Change a backend field without regenerating it, and CI's `api-contract` job fails.
 
-### [3] The proxy: `frontend/next.config.ts:6-16`
+### [3] The proxy: `frontend/next.config.ts`
 
-<!-- src: frontend/next.config.ts:6-16 -->
+<!-- src: frontend/next.config.ts:6-19 -->
 ```ts
 const backendUrl = process.env.BACKEND_URL ?? "http://127.0.0.1:8000";
 
 const nextConfig: NextConfig = {
   reactStrictMode: true,
+  // On the public site the server stores no saved runs (backend/hosted.py), so each visitor's
+  // browser keeps its own. VERCEL is set by that host's build.
+  env: { NEXT_PUBLIC_RUN_STORAGE: process.env.VERCEL ? "browser" : "server" },
   // Next.js would otherwise add upgrade instructions for coding agents to AGENTS.md on every
   // `next dev`. Upgrades here are the author's decision; `npm audit` reports advisories.
   experimental: { agentUpgrade: false },
@@ -2147,7 +2155,7 @@ The endpoint's `execute` hands over to the shared path, `execute_run`
 (`backend/src/simforge/api/runs.py:111-146`). It is the same for all six models, and replay
 (roadmap 1.4, Part 15) uses it too:
 
-<!-- src: backend/src/simforge/api/runs.py:113-148 -->
+<!-- src: backend/src/simforge/api/runs.py:114-152 -->
 ```python
 async def execute_run[Req: StrictModel, Res: StrictModel, Result](
     entry: ModelEntry[Req, Res, Result],
@@ -2173,7 +2181,7 @@ async def execute_run[Req: StrictModel, Res: StrictModel, Result](
     draft = entry.respond(request, result, _DRAFT_METADATA)
     exclude: dict[str, Any] = {"metadata": True, **(entry.digest_exclude or {})}
     digest = output_digest(draft.model_dump(mode="json", exclude=exclude))
-    metadata = await run_in_threadpool(
+    metadata, record = await run_in_threadpool(
         record_run,
         repo,
         entry.info,
@@ -2184,6 +2192,9 @@ async def execute_run[Req: StrictModel, Res: StrictModel, Result](
         elapsed_ms=entry.elapsed_ms(result),
         replay_of=replay_of,
     )
+    if save and not repo.keeps_runs:
+        kept = canonical_json(logged_run(entry, record).model_dump(mode="json"))
+        metadata = metadata.model_copy(update={"saved_run": kept})
     return Outcome(draft.model_copy(update={"metadata": metadata}), inputs, summary)
 ```
 
@@ -2972,7 +2983,7 @@ On another machine or library version, floats can differ in the last bits, becau
 none), the stored summary is compared field by field, with a tolerance each model declares
 **in advance** and a reason:
 
-<!-- src: backend/src/simforge/api/replay.py:115-129 -->
+<!-- src: backend/src/simforge/api/replay.py:121-135 -->
 ```python
 def compare_field(field: str, a: Any, b: Any, tolerance: Tolerance) -> FieldComparison:
     if _is_number(a) and _is_number(b):
@@ -3139,7 +3150,7 @@ That is exactly what `POST /experiments/{id}/outputs` does. The log never stored
 (ARCHITECTURE decision 5: a projectile run has thousands of numbers, its inputs a dozen), so
 the curves of a stored run exist only after computing it again:
 
-<!-- src: backend/src/simforge/api/outputs.py:252-264 -->
+<!-- src: backend/src/simforge/api/outputs.py:257-269 -->
 ```python
 async def recompute_outputs(
     record: ExperimentRecord, body: RecomputeRequest, repo: ExperimentRepository
@@ -3362,6 +3373,35 @@ record, not the series: the series can always be recomputed (17.1).
   page shows and whether the rest of the page still works, then check.
 - **E17.5** (stretch) Suggest a case where a relative change based on `|a|` is misleading
   even though `a ≠ 0`. What would you show instead?
+
+### 17.10 A public site, and runs that stay in your own browser
+**Intuition first.** On your own computer, the experiment log is a notebook on your desk. Put
+SimForge on a public server and that same notebook lies on a library table: every stranger could
+read your runs and rename them. There are no accounts, so the server cannot tell visitors apart.
+The public site therefore stores nothing. It works out the answer, hands the saved run back, and
+the visitor's own browser keeps it (`lib/runs/browserRuns.ts`, in the browser's *local storage*).
+
+| | On your computer | On the public site |
+|---|---|---|
+| Setting `SIMFORGE_RUN_STORAGE` | `server` (default) | `browser` (set in `backend/hosted.py`) |
+| Who keeps a saved run | the SQLite file | the visitor's browser, the last 200 |
+| Replay | the server looks the run up | the browser sends the run with the request |
+
+**The trap.** A run carries the hash of its inputs (Part 15.1), and a hash changes if even one
+character of the text changes. Python writes the number one as `1.0`; JavaScript has only one kind
+of number, reads `1.0` and writes `1`. The value is the same but the text is not, so the first
+version refused every honest replay as "changed". The browser now keeps the server's text exactly
+as it arrived and never rewrites it.
+
+**What the server still checks.** Anything a browser sends could have been edited. The server
+checks the hash, then rebuilds the request through the same limits as any other run. An edited run
+can only mislead the person who edited it.
+
+**Trade-off:** privacy without accounts, in exchange for runs that do not follow you to another
+device and disappear if the browser's data is cleared.
+
+*Checkpoint:* a friend opens your link ending in `?ref=<run id>` on the public site and is told the
+run is not saved in their browser. Why can the server not help?
 
 ---
 

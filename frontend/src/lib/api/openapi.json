@@ -21030,6 +21030,18 @@
               }
             ],
             "description": "Only for a cleaning run whose recipe had steps: the same recipe, checked against the stored SHA-256 (recipes are not stored)."
+          },
+          "record": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The saved run itself, only for a server that stores no runs: the text of metadata.saved_run, unchanged. Its inputs are checked like any request's.",
+            "title": "Record"
           }
         },
         "title": "RecomputeRequest",
@@ -21327,6 +21339,18 @@
               }
             ],
             "description": "Only for a cleaning run whose recipe had steps: the same recipe, checked against the stored SHA-256 (recipes are not stored)."
+          },
+          "record": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The saved run itself, only for a server that stores no runs: the text of metadata.saved_run, unchanged. Its inputs are checked like any request's.",
+            "title": "Record"
           },
           "save_experiment": {
             "default": false,
@@ -22086,6 +22110,18 @@
             "description": "Unique identifier for this run (UUID4).",
             "title": "Run Id",
             "type": "string"
+          },
+          "saved_run": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Only from a server that stores no runs, for a saved run: the run as GET /experiments/{run_id} would show it, for the browser to keep. It is JSON text, to be kept and sent back unchanged: JavaScript would rewrite 1.0 as 1, and the inputs would no longer match their hash.",
+            "title": "Saved Run"
           },
           "scipy_version": {
             "title": "Scipy Version",

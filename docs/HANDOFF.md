@@ -13,6 +13,9 @@ PR #75 (`feature/simple-simulator-layout`, the new interface) holds the latest `
 #76 are merged) and is approved to merge once its CI is green. Then PR #77 (hosting setup).
 GitHub CI is the full check (decision 2026-12-10). Known red: none.
 
+Then PR for `feature/public-hosting` (built on #75): the Vercel setup, with saved runs kept in each
+visitor's browser. PR #76 (Next.js 16.5.3), which the host needs, is merged.
+
 ## Open decisions
 - **Bug fixes (choices made, 2026-12-22):** a price that changes more than 1e12-fold in one
   period is refused by all three backtest endpoints; a drag rate above 0 but below 1e-200 1/s is
