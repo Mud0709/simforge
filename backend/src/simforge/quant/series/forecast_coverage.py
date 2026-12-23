@@ -24,6 +24,7 @@ import numpy as np
 import numpy.typing as npt
 from scipy import stats
 
+from simforge.core.cancellation import stop_if_cancelled
 from simforge.quant.stats.first_intervals import SHOWN, FirstIntervals, first_intervals
 
 Scenario = Literal["random_walk", "ar1"]
@@ -147,6 +148,7 @@ def simulate(
     done = 0
     first: list[FirstIntervals] = []
     while done < replications:
+        stop_if_cancelled()
         rows = min(chunk, replications - done)
         out = (_random_walk if scenario == "random_walk" else _ar1)(rng, rows, n, h, z)
         for key, (inside, off, half) in out.items():

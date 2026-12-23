@@ -14,6 +14,7 @@ import {
 import { type NumericFieldSpec, spec, validateField } from "@/lib/fields";
 import { NK3_FIELDS, NK3_TABS } from "@/lib/economy/nk3Fields";
 import { formatSig } from "@/lib/format";
+import { removeRow } from "@/lib/workspace/keepFocus";
 import { TRY_THIS } from "@/lib/workspace/tryThis";
 import { Bench, BenchDetails } from "./Bench";
 import { ChecksTable } from "./ChecksTable";
@@ -234,7 +235,11 @@ export function Nk3MonteCarloPanel({
                   <button
                     type="button"
                     className="secondary"
-                    onClick={() => setShocks((prev) => prev.filter((_, j) => j !== i))}
+                    onClick={(e) =>
+                      removeRow(e.currentTarget, () =>
+                        setShocks((prev) => prev.filter((_, j) => j !== i)),
+                      )
+                    }
                   >
                     Remove shock {i + 1}
                   </button>

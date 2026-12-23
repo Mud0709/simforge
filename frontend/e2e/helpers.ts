@@ -41,7 +41,7 @@ export async function drawsGraphs(scope: Page | Locator, n: number) {
 
 /** The graph with this title, opening its tab if it is not the one on show. */
 export async function showGraph(scope: Page | Locator, title: string | RegExp): Promise<Locator> {
-  const graph = scope.getByRole("img", { name: title });
+  const graph = scope.getByRole("figure", { name: title });
   await expect(scope.locator(".chart .main-svg").first()).toBeVisible();
   const n = await graphTabs(scope).count();
   for (let i = 0; i < n && (await graph.count()) === 0; i++) await graphTabs(scope).nth(i).click();

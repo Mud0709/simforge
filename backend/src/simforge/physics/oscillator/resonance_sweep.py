@@ -102,6 +102,13 @@ ROUNDING_FACTOR = 16.0
 # refusal 12.3 s (RK45, rtol 6.9e-11, 1 298 192 evaluations, a constructed near-worst
 # overshoot, not the bound), slowest admitted 8.7 s (DOP853, Q = 250, 982 893).
 MAX_RESONANCE_SWEEP_RHS_EVALUATIONS = 1_000_000
+# A sweep far over the budget is refused as soon as that is plain, not after the budget is
+# spent. The rest of the grid is projected from its cycles (known before any solve) at the
+# fewest evaluations per cycle seen so far. The projection is rough: over 93 random sweeps
+# (2026-12-23; Q 0.6 to 250, both methods, rtol 1e-12 to 1e-6) it came out at most 1.9 times the
+# true total. So only a projection above 3 times the budget refuses; anything closer still runs
+# until the budget itself decides, and no sweep that fits is turned away.
+PROJECTION_MARGIN = 3
 # The largest grid (plan D6). Each run adds ~3 ms besides its evaluations (measured, same
 # record: 1001 points of the cheapest runs took 9.0 s), which the budget does not count; at 201
 # that is ~0.6 s, and the largest grid on a cheap sweep answered in 2.2-3.0 s.
@@ -449,8 +456,9 @@ def run(
     peak and the checks C1-C5 with 2.3's per-run checks aggregated over every run.
 
     Raises ModelDomainError before any solve for Radau, an input that is not underdamped, or
-    a grid point over 2.3's cycle limit; and once the sweep needs more than
-    ``max_rhs_evaluations`` right-hand-side evaluations (checked after each run)."""
+    a grid point over 2.3's cycle limit; once the sweep needs more than
+    ``max_rhs_evaluations`` right-hand-side evaluations (checked after each run); and earlier
+    than that when it is plain that it will (``PROJECTION_MARGIN``)."""
     start = time.perf_counter()
     if solver.method not in METHODS:
         raise ModelDomainError(
@@ -470,7 +478,23 @@ def run(
         )
     _refuse_over_cap(inputs, grid)
     budget = WorkBudget(max_rhs_evaluations)
-    points = [_point(inputs, w, solver, budget) for w in grid]
+    points: list[SweepPoint] = []
+    left = [
+        analytical.cycles(p, _duration(p, inputs.settle_tolerance)[1]) for p in map(inputs.at, grid)
+    ]
+    fewest = math.inf  # evaluations per cycle
+    for i, w in enumerate(grid):
+        before = budget.total
+        points.append(_point(inputs, w, solver, budget))
+        fewest = min(fewest, (budget.total - before) / left[i])
+        projected = budget.total + fewest * math.fsum(left[i + 1 :])
+        if projected > PROJECTION_MARGIN * budget.limit:
+            raise ModelDomainError(
+                f"The sweep would need about {projected:.2g} right-hand-side evaluations, far "
+                f"above the limit of {budget.limit:,} (estimated after {i + 1} of {len(grid)} "
+                "frequencies); use fewer frequencies, a looser tolerance or a larger "
+                "settle_tolerance."
+            )
     by_w = {pt.angular_frequency: pt for pt in points}
 
     def amplitude_at(w: float) -> float:

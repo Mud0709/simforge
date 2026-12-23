@@ -22,6 +22,7 @@ import numpy as np
 import numpy.typing as npt
 from scipy import integrate, special, stats
 
+from simforge.core.cancellation import stop_if_cancelled
 from simforge.quant.stats.first_intervals import SHOWN, FirstIntervals, first_intervals
 
 Scenario = Literal["normal", "t3"]
@@ -132,6 +133,7 @@ def simulate(
     done = 0
     first: list[FirstIntervals] = []
     while done < replications:
+        stop_if_cancelled()
         m = min(chunk, replications - done)
         z1 = rng.standard_normal((m, n))
         z2 = rng.standard_normal((m, n))

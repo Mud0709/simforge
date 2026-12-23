@@ -19,7 +19,7 @@ describe("PlotlyChart", () => {
     expect(await screen.findByRole("alert")).toHaveTextContent(
       "The chart “Range against angle” could not be loaded",
     );
-    expect(screen.getByRole("img", { name: "Range against angle" })).toBeInTheDocument();
+    expect(screen.getByRole("figure", { name: "Range against angle" })).toBeInTheDocument();
   });
 });
 

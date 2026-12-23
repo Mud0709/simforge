@@ -7,6 +7,7 @@ import { vi } from "vitest";
 
 import { reopenLink } from "@/lib/runs/pages";
 
+import { DiscsLab } from "./DiscsLab";
 import { ExperimentLog } from "./ExperimentLog";
 import { ProjectileLab } from "./ProjectileLab";
 import { QuadraticAngleSweepLab } from "./QuadraticAngleSweepPanel";
@@ -230,5 +231,13 @@ describe("reopening a run", () => {
       "href",
       "/economy/solow?run=0123456789abcdef",
     );
+  });
+
+  it("says so when a discs run cannot be opened, and keeps the page usable", async () => {
+    mockApi(record("physics.collisions.line", {}));
+    openPage("/physics/collisions/discs?run=0123456789abcdef");
+    render(<DiscsLab />);
+    expect(await screen.findByRole("alert")).toHaveTextContent("so it can't open here");
+    expect(screen.getByRole("button", { name: "Run simulation" })).toBeEnabled();
   });
 });

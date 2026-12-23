@@ -24,6 +24,7 @@ import {
   toGasFormValues,
   toGasRequest,
 } from "@/lib/kinetic/gas_fields";
+import { removeRow } from "@/lib/workspace/keepFocus";
 import { TRY_THIS } from "@/lib/workspace/tryThis";
 import { GasAssumptions, GasCharts, GasSummary, GasValidation } from "./GasResults";
 import { NumberField } from "./NumberField";
@@ -161,8 +162,13 @@ export function GasLab() {
             {form.species.length > 1 && (
               <button
                 type="button"
-                onClick={() =>
-                  edit((prev) => ({ ...prev, species: prev.species.filter((_, j) => j !== row) }))
+                onClick={(e) =>
+                  removeRow(e.currentTarget, () =>
+                    edit((prev) => ({
+                      ...prev,
+                      species: prev.species.filter((_, j) => j !== row),
+                    })),
+                  )
                 }
               >
                 Remove species {row + 1}

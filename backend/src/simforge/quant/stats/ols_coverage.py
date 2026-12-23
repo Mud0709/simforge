@@ -22,6 +22,7 @@ import numpy as np
 import numpy.typing as npt
 from scipy import linalg, stats
 
+from simforge.core.cancellation import stop_if_cancelled
 from simforge.quant.stats.first_intervals import FirstIntervals, first_intervals
 
 Scenario = Literal["equal", "unequal"]
@@ -74,6 +75,7 @@ def simulate(
     done = 0
     first: list[FirstIntervals] = []
     while done < replications:
+        stop_if_cancelled()
         m = min(chunk, replications - done)
         y = mean_y + rng.standard_normal((m, n)) * spread
         slope = y @ a

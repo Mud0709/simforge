@@ -33,7 +33,7 @@ test("default line motion: suvat, distance, area and gradient by hand", async ({
   expect(await rowText(page, /^Area under/)).toContain("-5 m");
   expect(await rowText(page, /^Gradient of the s-t/)).toContain("-1 m/s");
   await expect(
-    page.getByRole("img", { name: /^Displacement, velocity and acceleration/ }),
+    page.getByRole("figure", { name: /^Displacement, velocity and acceleration/ }),
   ).toBeVisible();
 });
 

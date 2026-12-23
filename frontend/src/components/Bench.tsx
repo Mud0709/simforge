@@ -3,8 +3,10 @@
 import { isValidElement, useEffect, useRef, type ReactNode } from "react";
 
 import type { ModelResponse, ValidationCheck } from "@/lib/api/client";
+import { useRunning } from "@/lib/api/running";
 import { checksWarning } from "@/lib/workspace/warnings";
 import { AnswerPoints } from "./AnswerPoints";
+import { CancelRun } from "./CancelRun";
 import { TryThis } from "./Workspace";
 
 /**
@@ -29,6 +31,7 @@ export function Bench({
   children: ReactNode;
 }) {
   // Long forms put the run button far below the answer: bring a new answer into view.
+  const running = useRunning();
   const shown = useRef<HTMLDivElement>(null);
   const { previous = null, current: run = null } = isValidElement<{
     previous?: ModelResponse | null;
@@ -44,10 +47,14 @@ export function Bench({
   }, [run]);
   return (
     <AnswerPoints previous={previous} current={run}>
+      <p className="sr-only" aria-live="polite">
+        {running ? "Running…" : children ? "The results are on this page." : ""}
+      </p>
       <div className="bench">
         <div className="card bench-controls">
-          {tryThis.length > 0 && <TryThis questions={tryThis} />}
+          {tryThis.length > 0 && <TryThis questions={tryThis} heading="h2" />}
           {controls}
+          <CancelRun />
         </div>
         <div className="card bench-result">
           {answer && (

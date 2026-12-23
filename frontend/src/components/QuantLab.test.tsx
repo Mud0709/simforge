@@ -1,4 +1,4 @@
-import { render, screen, within } from "@testing-library/react";
+import { fireEvent, render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { vi } from "vitest";
 
@@ -110,6 +110,20 @@ describe("QuantLab", () => {
     expect(sent.source).toEqual({ kind: "upload", content_base64: btoa("a,b\n1,2\n") });
     expect(sent.save_experiment).toBe(true);
     expect(String(init?.body)).not.toContain("secret-names");
+  });
+
+  it("notices the same file chosen again, as after editing it, and keeps it on a cancel", async () => {
+    mockApi(() => json(200, PROFILE));
+    render(<QuantLab />);
+    await userEvent.click(screen.getByLabelText("Upload a CSV file"));
+    const input = screen.getByLabelText<HTMLInputElement>(/^CSV file/);
+    await userEvent.upload(input, new File(["a\n1\n"], "prices.csv", { type: "text/csv" }));
+    expect(input).toHaveAccessibleDescription("Using prices.csv.");
+    // A browser only reports a change of the box's value, so opening the chooser empties it.
+    fireEvent.click(input);
+    expect(input.files).toHaveLength(0);
+    fireEvent.change(input); // closed without choosing
+    expect(input).toHaveAccessibleDescription("Using prices.csv.");
   });
 
   it("refuses a file over the limit without contacting the server", async () => {

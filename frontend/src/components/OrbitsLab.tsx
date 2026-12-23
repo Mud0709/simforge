@@ -1,6 +1,6 @@
 "use client";
 
-import { type FormEvent, useEffect, useState } from "react";
+import { type FormEvent, useEffect, useState, useMemo } from "react";
 
 import {
   ApiError,
@@ -18,6 +18,7 @@ import { OrbitsAssumptions, OrbitsCharts, OrbitsSummary, OrbitsValidation } from
 import { PresetButtons } from "./Presets";
 import { ReferenceNotice, ReferenceRunPanel } from "./ReferenceRunPanel";
 import { STALE_INPUTS_NOTE, Workspace, runStatus, usePreviousRun } from "./Workspace";
+import { orbitPath } from "@/lib/orbits/path";
 import { OrbitScene } from "./animation/OrbitScene";
 import { useReferenceRun } from "./useReferenceRun";
 import { useReopenedRun } from "./useReopenedRun";
@@ -34,6 +35,7 @@ export function OrbitsLab() {
   const [apiError, setApiError] = useState<string | null>(null);
   const [result, setResult] = useState<TwoBodyResponse | null>(null);
   const previous = usePreviousRun(result);
+  const path = useMemo(() => result && orbitPath(result), [result]);
   const [resultKey, setResultKey] = useState<string | null>(null);
   const currentKey = JSON.stringify(values);
   const referenceRun = useReferenceRun();
@@ -147,6 +149,7 @@ export function OrbitsLab() {
             y1={result.samples.y1}
             x2={result.samples.x2}
             y2={result.samples.y2}
+            path={path}
             fewSamples={result.few_samples_per_period}
           />
         )

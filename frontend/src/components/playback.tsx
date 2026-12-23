@@ -1,5 +1,6 @@
 "use client";
 
+import { CancelRun } from "./CancelRun";
 import { createContext, useContext, useState, useSyncExternalStore, type ReactNode } from "react";
 
 /** Where the animation is: the model time shown, and whether it has reached the end. */
@@ -74,6 +75,7 @@ export function RunBar({ children }: { children?: ReactNode }) {
   return (
     <div className="run-bar">
       {lab?.runButton}
+      {lab && <CancelRun />}
       {children}
     </div>
   );

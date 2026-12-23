@@ -76,6 +76,23 @@ function Pages({ Lab, dataset }: { Lab: ComponentType; dataset: ChosenDataset })
   );
 }
 
+/** The server: `run` is the saved run, `profile` what profiling a dataset answers. */
+function mockRun(run: object, profile: object = {}) {
+  const asked: { profile?: unknown } = {};
+  vi.stubGlobal(
+    "fetch",
+    vi.fn((url: string, init?: RequestInit) => {
+      const profiling = url.endsWith("/datasets/profile");
+      if (profiling) asked.profile = JSON.parse(String(init?.body));
+      const body = profiling ? profile : /\/experiments\/[^/?]+$/.test(url) ? run : [];
+      return Promise.resolve(
+        new Response(JSON.stringify(body), { headers: { "Content-Type": "application/json" } }),
+      );
+    }),
+  );
+  return asked;
+}
+
 async function reopenThenChoose(
   Lab: ComponentType,
   run: ReturnType<typeof record>,
@@ -239,6 +256,67 @@ describe("reopening a saved run", () => {
       expect(screen.getByLabelText(/[Cc]ost/)).toHaveValue("25");
       cleanup();
     }
+  });
+
+  it("keeps what the user changed since, on top of the run's own settings", async () => {
+    const run = record("quant.backtest.run", {
+      direction: "long_short",
+      cost_bps: 25,
+      periods_per_year: 252,
+      column: 1,
+      time_column: 0,
+      strategy: { kind: "momentum", lookback: 33 },
+    });
+    mockRun(run);
+    window.history.pushState({}, "", `/quant/lab?run=${run.run_id}`);
+    render(
+      <QuantDataProvider>
+        <Pages Lab={BacktestLab} dataset={DATASET} />
+      </QuantDataProvider>,
+    );
+    await screen.findByTestId("backtest-reopened");
+    const user = userEvent.setup();
+    await user.click(screen.getByRole("button", { name: "to the dataset page" }));
+    await user.click(screen.getByRole("button", { name: "choose and return" }));
+    await screen.findByTestId("backtest-reopened");
+    const cost = () => screen.getByLabelText(/[Cc]ost/);
+    await user.clear(cost());
+    await user.type(cost(), "40");
+    for (const visit of ["first", "second"]) {
+      await user.click(screen.getByRole("button", { name: "to the dataset page" }));
+      await user.click(screen.getByRole("button", { name: "choose and return" }));
+      await screen.findByTestId("backtest-reopened");
+      expect(cost(), visit).toHaveValue("40");
+      // Not changed by the user, so these still come from the run and the chosen file.
+      expect(screen.getByLabelText(/[Ll]ookback/), visit).toHaveValue("33");
+      expect(screen.getByLabelText(/Price column/), visit).toHaveValue("price");
+    }
+  });
+
+  it("loads the built-in sample a run used, so there is nothing to choose", async () => {
+    const run = record("quant.data.explore", { columns: [1, 2], time_column: 0 });
+    const onSample = { ...run, summary: { source: "sample", sample_id: "lab_measurements" } };
+    const asked = mockRun(onSample, {
+      dataset: { sha256: SHA },
+      columns: DATASET.columns.map((name) => ({ name })),
+    });
+    window.history.pushState({}, "", `/quant/lab?run=${run.run_id}`);
+    render(
+      <QuantDataProvider>
+        <ExploreLab />
+      </QuantDataProvider>,
+    );
+    expect(await screen.findByTestId("explore-reopened")).toHaveTextContent(
+      "The sample it used is loaded, and its columns are filled in.",
+    );
+    expect(screen.getByLabelText(/Numeric columns/)).toHaveValue("price\nGDP, US$");
+    expect(screen.queryByRole("button", { name: "Use the sample" })).not.toBeInTheDocument();
+    // Read with the run's own settings, and not saved as a run of its own.
+    expect(asked.profile).toMatchObject({
+      source: { kind: "sample", sample_id: "lab_measurements" },
+      options: run.inputs.options,
+      save_experiment: false,
+    });
   });
 
   it("fills the coverage simulations", async () => {

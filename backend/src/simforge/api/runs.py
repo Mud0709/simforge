@@ -17,6 +17,7 @@ from pydantic import Field
 
 from simforge.api.logged import logged_run
 from simforge.api.recording import record_run
+from simforge.core.cancellation import RunCancelledError, stop_if_cancelled
 from simforge.core.errors import ModelDomainError, SolverError
 from simforge.core.reproducibility import canonical_json, input_hash, output_digest
 from simforge.core.schemas import ModelInfo, RunMetadata, StrictModel
@@ -70,12 +71,20 @@ class ModelEntry[Req: StrictModel, Res: StrictModel, Result]:
     replay_needs_recipe: Callable[[dict[str, Any]], bool] = lambda inputs: False
 
 
+# Not a registered status: the one web servers log when the client left before the answer.
+CLIENT_CLOSED_REQUEST = 499
+
+
 def compute_or_explain[Req: StrictModel, Res: StrictModel, Result](
     entry: ModelEntry[Req, Res, Result], request: Req
 ) -> Result:
     """Run the model, turning its domain errors into HTTP errors with their explanation."""
     try:
-        return entry.compute(request)
+        result = entry.compute(request)
+        stop_if_cancelled()  # a model with no loop to stop still saves nothing
+        return result
+    except RunCancelledError as exc:
+        raise HTTPException(CLIENT_CLOSED_REQUEST, "The run was cancelled.") from exc
     except (ModelDomainError, DatasetError) as exc:
         # The message describes the problem; it never quotes an uploaded file.
         raise HTTPException(status.HTTP_422_UNPROCESSABLE_CONTENT, str(exc)) from exc

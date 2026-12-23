@@ -1,4 +1,4 @@
-Last updated: 2026-12-23, new page layout and site pages built on `feature/simple-simulator-layout`
+Last updated: 2026-12-23, accessibility and leftovers built on `feature/accessibility-and-leftovers`
 Working branch: autopilot/working
 <!-- Overwrite after each meaningful task (skill simforge-status). Keep these headings: the
 start hook prints "Next action" and "Open decisions"; the fresh-session autopilot reads
@@ -9,52 +9,45 @@ other branch is warned by the start brief and shown this file from origin/<worki
 # SimForge handoff
 
 ## Next action
-PR #75 (`feature/simple-simulator-layout`, the new interface) holds the latest `main` (PRs #74 and
-#76 are merged) and is approved to merge once its CI is green. Then PR #77 (hosting setup).
-GitHub CI is the full check (decision 2026-12-10). Known red: none.
+Merge in this order, each once its CI is green: PR #75 (`feature/simple-simulator-layout`, the new
+interface), PR #77 (hosting setup), then `feature/accessibility-and-leftovers` (this work, built on
+#75). After it: the resting-contact rule for jammed discs (`docs/plans/DISCS_RESTING_CONTACT_PLAN.md`,
+fork 1, version 1.1.0) in its own PR. GitHub CI is the full check (decision 2026-12-10).
 
 Then PR for `feature/public-hosting` (built on #75): the Vercel setup, with saved runs kept in each
 visitor's browser. PR #76 (Next.js 16.5.3), which the host needs, is merged.
 
 ## Open decisions
+- **Learning log:** four new `DRAFT` entries (PRs #65 to #76) wait for the author to read them.
+- **axe-core in CI:** the audit was run by hand; running it on every PR needs a new developer
+  dependency.
 - **Bug fixes (choices made, 2026-12-22):** a price that changes more than 1e12-fold in one
   period is refused by all three backtest endpoints; a drag rate above 0 but below 1e-200 1/s is
   refused with "use 0"; forward fill leaves gaps after an invalid cell missing; a robust error
   that is 0 to rounding is shown as undefined, not as p near 0.
-- **E8 (recommended options, 2026-12-15):** merged with the recommended options; see
-  `docs/plans/TRACK_A_E8_PLAN.md`.
-- **Older notes:** the older Foundations models still accept `true` as 1.0 (E8, P11 are
-  strict); a NumPy upgrade changes seeded draws (re-pin those golden runs); a stored summary
-  holding `Infinity`, or a non-object `inputs`, gives a 500 in the shared replay layer;
-  `flatten` has no recursion cap; the ruleset without required checks is unchanged.
-- **Cloud Playwright:** use `http://localhost:3000` as the base URL (127.0.0.1 never hydrates).
+- **Discs (decided 2026-12-23):** build the resting rule; stored disc runs stay view-only.
+- **Older notes:** a NumPy upgrade changes seeded draws (re-pin those golden runs); the ruleset
+  without required checks is unchanged; the gas page's default run takes 10 s or more on purpose.
+- **Cloud Playwright:** use `http://localhost:3000` as the base URL (127.0.0.1 never hydrates); a
+  production build (`next build`, `next start`) runs the suite far faster than `next dev`.
 
-## Last task: the new interface on every page (2026-12-23)
-- **Layout:** settings left; moving scene, one graph at a time and key numbers right; the rest folded
-  below (ARCHITECTURE decision 11). 14 new pages for studies that sat below another page.
-- **Question and answer:** every page asks one question and answers it after a run; the projectile
-  also gives a reason for each setting. Tested against separately computed runs.
-- **Site pages:** home (small launcher and the questions), Experiments, guide, FAQ, About, footer.
-- **Lettered points:** the places an answer mentions carry the same letter on the graph
-  (`lib/workspace/points.ts`), on every graph of the page that shows them, bars included. A
-  landing that rounding left just under the ground is drawn on it. Thicker lines, plain legends,
-  axes named in words that wrap to fit a phone.
-- **Runs:** named as they are saved; the log's one-line results are plain sentences
-  (`core/formatting.py`). Guide, questions and About fill the page width.
-- **Quant pages** with no data offer a suited sample. No model or equation change.
-- **First-visitor fixes:** presets and switched cases are named; the change sentence follows the
-  setting that changed; curve names sit on the AD-AS lines; multiplied data moves the shown mean;
-  "Try this" fits the chosen case; every overfitting rule starts runnable; refusals use plain names.
-- **Next in a follow-up:** errors shown below the screen, and reopened Quant runs asking for data.
-- **Checks:** Vitest 1,389 and Playwright 254 pass;
-  backend API, scripts and formatting tests pass; types, lint, format and build clean.
-- **Warnings stay visible:** a failed check, an early stop or a note about an untidy file is said
-  beside the key numbers.
-- **Not done, noted:** Halley's path has visible corners near the Sun (samples are equally spaced
-  in time, so they are sparse where the comet is fastest).
+## Last task: accessibility and leftovers (2026-12-23)
+- **Cancel:** a run stops on Cancel or on leaving the page, on the server too, and is not saved
+  (ARCHITECTURE decision 38).
+- **Accessibility:** graphs described in words, focus kept after a run or a deleted row, wide
+  tables scroll by keyboard, refused fields get the focus, off-screen errors come into view, headings
+  in order, every page fits 320 px. Checked by `e2e/accessibility.spec.ts` and an axe-core audit.
+- **Leftovers:** hopeless resonance sweeps refused early; a boolean is refused where a number is
+  expected, in every model; choosing the same file again works; edits after reopening a Quant run
+  are kept, and its built-in sample loads by itself; Halley's path is drawn smoothly.
+- **Slow connections:** a setting typed, or Run pressed, before the page's code arrived is no longer
+  lost (`lib/early.ts`).
+- **No model result changed:** versions and golden runs are untouched.
+- **Learning log:** drafts for PRs #65 to #76.
 
 ## Learning handoff
-- **What it is:** a page that answers "what did my change do?" before it shows every number.
-- **Key concept:** change one setting at a time. The page names a cause only when one input moved.
-- **Trade-off:** folding results away makes a page calm but can hide a failed check, so warnings
-  are lifted out of the fold.
+- **What it is:** a site you can use without a mouse, without seeing it, or on a small phone.
+- **Key concept:** a calculation can't be stopped from outside; it has to ask whether it is still
+  wanted.
+- **Trade-off:** the extra points on an orbit are for drawing only, so the table and the export show
+  fewer points than the picture.

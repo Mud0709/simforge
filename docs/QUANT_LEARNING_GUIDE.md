@@ -527,7 +527,7 @@ It does **not** show the data are accurate. A file of invented numbers hashes pe
 A profile depends on more than the file: the delimiter, the markers and the overrides change
 the result. So the run's identity (`input_hash`) covers all of them:
 
-<!-- src: backend/src/simforge/api/routes/quant.py:71-77 -->
+<!-- src: backend/src/simforge/api/routes/quant.py:73-79 -->
 ```python
 def _profile_inputs(_: ProfileRequest, result: profiling.ProfileComputation) -> dict[str, Any]:
     # Identity of the computation: the file's bytes (by hash and size) and every option.
@@ -2093,13 +2093,14 @@ downs, the same average, spread, skew and fat tails, but no order. Rebuild a pri
 rerun **the whole search** (every setting, choose the best) and record the best Sharpe ratio.
 Do this B times.
 
-<!-- src: backend/src/simforge/quant/backtest/overfit.py:194-206 -->
+<!-- src: backend/src/simforge/quant/backtest/overfit.py:195-208 -->
 ```python
     g = p[1:] / p[:-1] - 1.0
     observed = search(rebuild(float(p[0]), g))
     rng = np.random.Generator(np.random.PCG64(seed))
     trace = np.empty(reps, dtype=np.float64)
     for b in range(reps):
+        stop_if_cancelled()
         s = search(rebuild(float(p[0]), g[rng.permutation(len(g))]))
         trace[b] = math.nan if s is None else s
     arr = trace[~np.isnan(trace)]

@@ -1,10 +1,30 @@
 "use client";
 
 import { runName } from "@/lib/runs/pages";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import { flushSync } from "react-dom";
 
-import { ApiError, type LoggedRun, getExperiment } from "@/lib/api/client";
-import { useQuantData } from "@/lib/quant/dataset";
+import {
+  ApiError,
+  type LoggedRun,
+  type ParseOptions,
+  type SampleId,
+  getExperiment,
+} from "@/lib/api/client";
+import { loadSample, useQuantData } from "@/lib/quant/dataset";
+
+/** The built-in sample a Quant run used, when that is all it needs to be run again. */
+function sampleOf(run: LoggedRun): { id: SampleId; options: ParseOptions } | null {
+  const inputs = run.inputs as { options?: ParseOptions; recipe?: { steps: number } };
+  const summary = run.summary as { source?: string; sample_id?: SampleId | null };
+  if (summary.source !== "sample" || !summary.sample_id || inputs.recipe?.steps) return null;
+  return { id: summary.sample_id, options: inputs.options ?? {} };
+}
+
+/** A page's settings by name: each one's value and how to set it. */
+export type FormState = Record<string, readonly [unknown, (value: never) => void]>;
+const NO_FORM: FormState = {};
+const same = (a: unknown, b: unknown) => JSON.stringify(a) === JSON.stringify(b);
 
 /**
  * If the page was opened with `?run=<id>`, fetch that run and hand it to `apply` (which fills
@@ -12,15 +32,25 @@ import { useQuantData } from "@/lib/quant/dataset";
  * run is missing or belongs to another model.
  *
  * The Quant pages send the user to the dataset page to choose the file again, and coming back
- * has no `?run`. So the reopened run is kept beside the dataset (in memory) and applied again.
+ * has no `?run`. So the reopened run is kept beside the dataset (in memory) and applied again,
+ * and whatever the user has changed since (`form`) is put back on top of it.
  */
 export function useReopenedRun(
   modelIds: readonly string[],
   apply: (run: LoggedRun) => string | void,
+  form: FormState = NO_FORM,
 ): { note: string | null; error: string | null; forget: () => void } {
   const [note, setNote] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
-  const { reopened, setReopened } = useQuantData();
+  const { dataset, setDataset, reopened, setReopened, editsRef } = useQuantData();
+  // Loading a sample changes the dataset `apply` reads, so the newest one is called.
+  const latestApply = useRef(apply);
+  useEffect(() => {
+    latestApply.current = apply;
+  });
+  // The run just applied, then the settings it gave: what differs from them is the user's own.
+  const applied = useRef<string | null>(null);
+  const given = useRef<{ runId: string; values: Record<string, unknown> } | null>(null);
 
   useEffect(() => {
     const runId = new URLSearchParams(window.location.search).get("run");
@@ -28,7 +58,7 @@ export function useReopenedRun(
     if (!runId && !kept) return;
     let current = true;
     (runId ? getExperiment(runId) : Promise.resolve(kept as LoggedRun))
-      .then((run) => {
+      .then(async (run) => {
         if (!current) return;
         const shortId = run.run_id.slice(0, 8);
         if (!modelIds.includes(run.model_id)) {
@@ -38,7 +68,16 @@ export function useReopenedRun(
           );
           return;
         }
-        const extra = apply(run);
+        // A run on one of SimForge's own samples can fetch it; only a file must be chosen again.
+        // The dataset page picks its sample itself.
+        const sample = run.model_id === "quant.dataset_profile" ? null : sampleOf(run);
+        if (sample && dataset === null) {
+          const chosen = await loadSample(sample.id, sample.options).catch(() => null);
+          if (!current) return;
+          if (chosen) flushSync(() => setDataset(chosen));
+        }
+        const extra = latestApply.current(run);
+        applied.current = run.run_id;
         setReopened(run);
         setNote(
           `Loaded the inputs of run ${shortId} (saved ` +
@@ -56,8 +95,29 @@ export function useReopenedRun(
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
+  // After every render: right after a run is applied, note what it gave and put the user's
+  // changes back; from then on, keep whatever differs.
+  useEffect(() => {
+    const runId = applied.current;
+    const values = Object.fromEntries(Object.entries(form).map(([k, [v]]) => [k, v]));
+    if (runId !== null) {
+      applied.current = null;
+      given.current = { runId, values };
+      const kept = editsRef.current?.runId === runId ? editsRef.current.changed : {};
+      for (const [k, v] of Object.entries(kept)) form[k]?.[1](v as never);
+    } else if (given.current) {
+      const from = given.current;
+      const changed = Object.fromEntries(
+        Object.entries(values).filter(([k, v]) => !same(v, from.values[k])),
+      );
+      editsRef.current = { runId: from.runId, changed };
+    }
+  });
+
   /** Call once the run has been computed again: later visits to the page start fresh. */
   function forget() {
+    given.current = null;
+    editsRef.current = null;
     if (reopened !== null && modelIds.includes(reopened.model_id)) setReopened(null);
   }
 

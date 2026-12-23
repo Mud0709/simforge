@@ -31,7 +31,7 @@ test("odd n: IB and interpolated quartiles differ, and a < 0 swaps them", async 
   const centre = results(page).getByRole("table", { name: "Centre and range" });
   await expect(centre.getByRole("row", { name: /^Median/ })).toContainText("7");
   await expect(results(page).getByRole("row", { name: /^Q₁/ })).toContainText("-21");
-  await expect(page.getByRole("img", { name: /Box plot/ })).toBeVisible();
+  await expect(page.getByRole("figure", { name: /Box plot/ })).toBeVisible();
   await expect(page.getByRole("region", { name: "Validation" })).not.toContainText("Fail");
 });
 

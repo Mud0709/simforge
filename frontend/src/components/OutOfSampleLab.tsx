@@ -277,54 +277,76 @@ export function OutOfSampleLab() {
   const [resultKey, setResultKey] = useState<string | null>(null);
   const latest = useRef(0);
 
-  const reopened = useReopenedRun(WF_MODELS, (run) => {
-    const inputs = run.inputs as {
-      grid: Grid;
-      split: WalkForwardRequest["split"];
-      direction: Direction;
-      cost_bps: number;
-      periods_per_year: number | null;
-      bootstrap_reps: number;
-      block: number | null;
-      seed: number;
-      column: number;
-      time_column: number | null;
-    };
-    const g = inputs.grid;
-    setKind(g.kind);
-    if (g.kind === "momentum") setA(g.lookback.join(", "));
-    if (g.kind === "ma_crossover") {
-      setA(g.fast.join(", "));
-      setB(g.slow.join(", "));
-    }
-    if (g.kind === "mean_reversion") {
-      setA(g.window.join(", "));
-      setEntry(g.entry.join(", "));
-    }
-    const s = inputs.split;
-    if (s && s.kind === "walk_forward") {
-      setSplitKind("walk_forward");
-      setTrain(String(s.train));
-      setTest(String(s.test));
-      setAnchored(Boolean(s.anchored));
-    } else if (s) {
-      setSplitKind("holdout");
-      setShare(String(s.train_share ?? 0.7));
-    }
-    setDirection(inputs.direction);
-    setCostText(String(inputs.cost_bps));
-    setQText(inputs.periods_per_year === null ? "" : String(inputs.periods_per_year));
-    setRepsText(String(inputs.bootstrap_reps));
-    setBlockText(inputs.block === null ? "" : String(inputs.block));
-    setSeedText(String(inputs.seed));
-    const cols = reopenedColumns(run, dataset, recipe, [
-      ["price column", inputs.column],
-      ["date column", inputs.time_column],
-    ]);
-    setColumn(cols.name(inputs.column));
-    setTimeColumn(cols.name(inputs.time_column));
-    return cols.note;
-  });
+  const reopened = useReopenedRun(
+    WF_MODELS,
+    (run) => {
+      const inputs = run.inputs as {
+        grid: Grid;
+        split: WalkForwardRequest["split"];
+        direction: Direction;
+        cost_bps: number;
+        periods_per_year: number | null;
+        bootstrap_reps: number;
+        block: number | null;
+        seed: number;
+        column: number;
+        time_column: number | null;
+      };
+      const g = inputs.grid;
+      setKind(g.kind);
+      if (g.kind === "momentum") setA(g.lookback.join(", "));
+      if (g.kind === "ma_crossover") {
+        setA(g.fast.join(", "));
+        setB(g.slow.join(", "));
+      }
+      if (g.kind === "mean_reversion") {
+        setA(g.window.join(", "));
+        setEntry(g.entry.join(", "));
+      }
+      const s = inputs.split;
+      if (s && s.kind === "walk_forward") {
+        setSplitKind("walk_forward");
+        setTrain(String(s.train));
+        setTest(String(s.test));
+        setAnchored(Boolean(s.anchored));
+      } else if (s) {
+        setSplitKind("holdout");
+        setShare(String(s.train_share ?? 0.7));
+      }
+      setDirection(inputs.direction);
+      setCostText(String(inputs.cost_bps));
+      setQText(inputs.periods_per_year === null ? "" : String(inputs.periods_per_year));
+      setRepsText(String(inputs.bootstrap_reps));
+      setBlockText(inputs.block === null ? "" : String(inputs.block));
+      setSeedText(String(inputs.seed));
+      const cols = reopenedColumns(run, dataset, recipe, [
+        ["price column", inputs.column],
+        ["date column", inputs.time_column],
+      ]);
+      setColumn(cols.name(inputs.column));
+      setTimeColumn(cols.name(inputs.time_column));
+      return cols.note;
+    },
+    {
+      column: [column, setColumn],
+      timeColumn: [timeColumn, setTimeColumn],
+      kind: [kind, setKind],
+      a: [a, setA],
+      b: [b, setB],
+      entry: [entry, setEntry],
+      splitKind: [splitKind, setSplitKind],
+      share: [share, setShare],
+      train: [train, setTrain],
+      test: [test, setTest],
+      anchored: [anchored, setAnchored],
+      direction: [direction, setDirection],
+      costText: [costText, setCostText],
+      qText: [qText, setQText],
+      repsText: [repsText, setRepsText],
+      blockText: [blockText, setBlockText],
+      seedText: [seedText, setSeedText],
+    },
+  );
 
   const grid = gridFrom(kind, a, b, entry);
   const cost = Number(costText);

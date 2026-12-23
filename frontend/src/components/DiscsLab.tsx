@@ -21,6 +21,7 @@ import {
 } from "@/lib/collisions/discs_fields";
 import { presetName } from "@/lib/presetName";
 import { type NumericFieldSpec, validateField } from "@/lib/fields";
+import { removeRow } from "@/lib/workspace/keepFocus";
 import { TRY_THIS } from "@/lib/workspace/tryThis";
 import { DiscsAssumptions, DiscsCharts, DiscsSummary, DiscsValidation } from "./DiscsResults";
 import { NumberField } from "./NumberField";
@@ -189,7 +190,11 @@ function DiscsForm({ reopenedRun, reopened }: Props) {
             {discs.length > 1 && (
               <button
                 type="button"
-                onClick={() => editDiscs((prev) => prev.filter((_, j) => j !== row))}
+                onClick={(e) =>
+                  removeRow(e.currentTarget, () =>
+                    editDiscs((prev) => prev.filter((_, j) => j !== row)),
+                  )
+                }
               >
                 Remove disc {row + 1}
               </button>

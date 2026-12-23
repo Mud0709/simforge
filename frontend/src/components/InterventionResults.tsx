@@ -218,7 +218,9 @@ export function InterventionSummary({ result }: Props) {
         <table className="data-table">
           <thead>
             <tr>
-              <th scope="col"></th>
+              <th scope="col">
+                <span className="sr-only">Quantity</span>
+              </th>
               <th scope="col">Free market</th>
               <th scope="col">With the policy</th>
             </tr>

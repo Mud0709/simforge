@@ -141,18 +141,22 @@ function MatrixSection() {
   const [scatter, setScatter] = useState<ExploreResponse | null>(null);
   const latest = useRef(0);
 
-  const reopened = useReopenedRun(MATRIX_MODELS, (run) => {
-    const inputs = run.inputs as { columns: number[]; confidence: Confidence };
-    const cols = reopenedColumns(
-      run,
-      dataset,
-      recipe,
-      inputs.columns.map((c) => ["column", c]),
-    );
-    setColumnsText(inputs.columns.map(cols.name).filter(Boolean).join("\n"));
-    setConfidence(inputs.confidence);
-    return cols.note;
-  });
+  const reopened = useReopenedRun(
+    MATRIX_MODELS,
+    (run) => {
+      const inputs = run.inputs as { columns: number[]; confidence: Confidence };
+      const cols = reopenedColumns(
+        run,
+        dataset,
+        recipe,
+        inputs.columns.map((c) => ["column", c]),
+      );
+      setColumnsText(inputs.columns.map(cols.name).filter(Boolean).join("\n"));
+      setConfidence(inputs.confidence);
+      return cols.note;
+    },
+    { columnsText: [columnsText, setColumnsText], confidence: [confidence, setConfidence] },
+  );
 
   const names = parseNames(columnsText, dataset?.columns);
   const key = JSON.stringify([dataset?.sha256, dataset?.options, recipe, names, confidence]);

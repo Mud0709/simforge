@@ -274,16 +274,20 @@ export function ExploreLab() {
   const [resultKey, setResultKey] = useState<string | null>(null);
   const latest = useRef(0);
 
-  const reopened = useReopenedRun(["quant.data.explore"], (run) => {
-    const inputs = run.inputs as { columns: number[]; time_column: number | null };
-    const cols = reopenedColumns(run, dataset, recipe, [
-      ...inputs.columns.map((c): [string, number] => ["column", c]),
-      ["date column", inputs.time_column],
-    ]);
-    setColumnsText(inputs.columns.map(cols.name).filter(Boolean).join("\n"));
-    setTimeColumn(cols.name(inputs.time_column));
-    return cols.note;
-  });
+  const reopened = useReopenedRun(
+    ["quant.data.explore"],
+    (run) => {
+      const inputs = run.inputs as { columns: number[]; time_column: number | null };
+      const cols = reopenedColumns(run, dataset, recipe, [
+        ...inputs.columns.map((c): [string, number] => ["column", c]),
+        ["date column", inputs.time_column],
+      ]);
+      setColumnsText(inputs.columns.map(cols.name).filter(Boolean).join("\n"));
+      setTimeColumn(cols.name(inputs.time_column));
+      return cols.note;
+    },
+    { columnsText: [columnsText, setColumnsText], timeColumn: [timeColumn, setTimeColumn] },
+  );
 
   const names = parseNames(columnsText, dataset?.columns);
   const key = JSON.stringify([dataset?.sha256, dataset?.options, recipe, names, timeColumn]);

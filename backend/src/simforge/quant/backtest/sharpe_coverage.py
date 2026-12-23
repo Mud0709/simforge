@@ -17,6 +17,7 @@ import numpy as np
 import numpy.typing as npt
 from scipy import signal
 
+from simforge.core.cancellation import stop_if_cancelled
 from simforge.quant.backtest import uncertainty as unc
 from simforge.quant.stats.first_intervals import FirstIntervals, first_intervals
 
@@ -148,6 +149,7 @@ def simulate(
     done = 0
     first: list[FirstIntervals] = []
     while done < replications:
+        stop_if_cancelled()
         k = min(rows, replications - done)
         x = draw(scenario, sr0, k, n, rng)
         sr, skew, kurt = row_moments(x)
@@ -170,6 +172,7 @@ def simulate(
         all_x = np.concatenate(kept)
         count = 0
         for i in range(replications):
+            stop_if_cancelled()
             # Scaled to SD 0.001 so every value is a valid return (above -1; a t5 draw would
             # need to pass 1,290 SDs); the Sharpe ratio does not change with the scale.
             r = all_x[i] * RETURN_SD
