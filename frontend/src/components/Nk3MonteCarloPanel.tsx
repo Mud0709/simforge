@@ -369,7 +369,7 @@ function MonteCarloResults({ result }: { result: MonteCarloResponse }) {
           {
             x,
             y: b.q95,
-            name: "9 in 10 futures (estimate)",
+            name: "9 in 10 futures (from the runs)",
             mode: "lines",
             fill: "tonexty",
             fillcolor: BAND,
@@ -379,13 +379,19 @@ function MonteCarloResults({ result }: { result: MonteCarloResponse }) {
           {
             x,
             y: b.q75,
-            name: "Half of all futures (estimate)",
+            name: "Half of all futures (from the runs)",
             mode: "lines",
             fill: "tonexty",
             fillcolor: BAND_INNER,
             line: { width: 0 },
           },
-          { x, y: b.q50, name: "Middle future (estimate)", mode: "lines", line: { color: MEDIAN } },
+          {
+            x,
+            y: b.q50,
+            name: "Middle future (from the runs)",
+            mode: "lines",
+            line: { color: MEDIAN },
+          },
           ...samples,
           {
             x,

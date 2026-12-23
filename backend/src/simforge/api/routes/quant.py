@@ -7,6 +7,7 @@ from fastapi import APIRouter
 
 from simforge.api.dependencies import Repository
 from simforge.api.runs import ModelEntry, Tolerance, execute
+from simforge.core import formatting as fmt
 from simforge.core.schemas import RunMetadata
 from simforge.quant.backtest import model as backtesting
 from simforge.quant.backtest import overfit_model as overfitting
@@ -127,6 +128,18 @@ def _profile_rebuild(inputs: dict[str, Any], dataset: bytes | None) -> ProfileRe
     )
 
 
+_RULE_WORDS = {
+    "buy_and_hold": "Buy and hold",
+    "ma_crossover": "Moving averages",
+    "momentum": "Momentum",
+    "mean_reversion": "Mean reversion",
+}
+
+
+def _rule_words(rule: str) -> str:
+    return _RULE_WORDS.get(rule, rule.replace("_", " "))
+
+
 DATASET_PROFILE = ModelEntry(
     info=profiling.MODEL_INFO,
     request_type=ProfileRequest,
@@ -146,8 +159,8 @@ DATASET_PROFILE = ModelEntry(
         profiling.sample_with_hash(inputs["dataset"]["sha256"]) is None
     ),
     headline=lambda s: (
-        f"{s['rows']} rows \N{MULTIPLICATION SIGN} {s['columns']} columns, "
-        f"{s['missing_cells']} missing cells, {s['duplicate_rows']} duplicate rows"
+        f"{fmt.count(s['rows'], 'row')}, {fmt.count(s['columns'], 'column')}, "
+        + fmt.count(s["missing_cells"], "missing cell")
     ),
 )
 
@@ -253,8 +266,9 @@ DATA_CLEAN = ModelEntry(
     ),
     replay_needs_recipe=lambda inputs: inputs["recipe"]["steps"] != 0,
     headline=lambda s: (
-        f"{s['rows_in']} \N{RIGHTWARDS ARROW} {s['rows']} rows \N{MULTIPLICATION SIGN} "
-        f"{s['columns']} columns, {s['cells_changed']} cells filled"
+        f"{s['rows']:,} of {fmt.count(s['rows_in'], 'row')} left, "
+        + fmt.count(s["cells_changed"], "gap")
+        + " filled"
     ),
 )
 
@@ -354,8 +368,8 @@ DATA_EXPLORE = ModelEntry(
     ),
     replay_needs_recipe=lambda inputs: inputs["recipe"]["steps"] != 0,
     headline=lambda s: (
-        f"{s['columns']} columns, {s['complete_rows']} of {s['rows']} rows complete"
-        + ("" if s["gaps"] is None else f", {s['gaps']} time gaps")
+        f"{fmt.count(s['columns'], 'column')}, "
+        f"{s['complete_rows']:,} of {fmt.count(s['rows'], 'row')} complete"
     ),
 )
 
@@ -450,7 +464,9 @@ STATS_CORRELATION = ModelEntry(
         profiling.sample_with_hash(inputs["dataset"]["sha256"]) is None
     ),
     replay_needs_recipe=lambda inputs: inputs["recipe"]["steps"] != 0,
-    headline=lambda s: f"{s['columns']} columns, {s['pairs']} pairs, {s['rows']} rows",
+    headline=lambda s: (
+        f"{fmt.count(s['columns'], 'column')} compared over {fmt.count(s['rows'], 'row')}"
+    ),
 )
 
 
@@ -509,7 +525,7 @@ STATS_CORRELATION_COVERAGE = ModelEntry(
         "*": Tolerance.exact("Seeded counts: exact for the same NumPy generator.")
     },
     headline=lambda s: (
-        f"Pearson {s['pearson_hits']} of {s['replications']} intervals contained the true value"
+        f"{s['pearson_hits']:,} of {s['replications']:,} intervals caught the true value"
     ),
 )
 
@@ -623,10 +639,7 @@ STATS_OLS = ModelEntry(
         profiling.sample_with_hash(inputs["dataset"]["sha256"]) is None
     ),
     replay_needs_recipe=lambda inputs: inputs["recipe"]["steps"] != 0,
-    headline=lambda s: (
-        f"{s['coefficients']} coefficients from {s['rows_used']} of {s['rows']} rows"
-        + (" (exact fit)" if s["perfect"] else "")
-    ),
+    headline=lambda s: f"Line fitted to {s['rows_used']:,} of {fmt.count(s['rows'], 'row')}",
 )
 
 
@@ -694,8 +707,8 @@ STATS_OLS_COVERAGE = ModelEntry(
         "*": Tolerance.exact("Seeded counts: exact for the same NumPy generator.")
     },
     headline=lambda s: (
-        f"Classical {s['classical_hits']}, HC3 {s['hc3_hits']} of {s['replications']} slope "
-        "intervals contained the true value"
+        f"{s['classical_hits']:,} of {s['replications']:,} usual error bars caught the true "
+        f"slope, and {s['hc3_hits']:,} robust ones"
     ),
 )
 
@@ -817,11 +830,7 @@ SERIES_ANALYSE = ModelEntry(
         profiling.sample_with_hash(inputs["dataset"]["sha256"]) is None
     ),
     replay_needs_recipe=lambda inputs: inputs["recipe"]["steps"] != 0,
-    headline=lambda s: (
-        f"{s['n']} values, {s['lags']} lags"
-        + (", ADF and KPSS" if s["adf_ran"] or s["kpss_ran"] else "")
-        + (", STL" if s["stl_ran"] else "")
-    ),
+    headline=lambda s: f"{fmt.count(s['n'], 'value')} checked",
 )
 
 
@@ -933,9 +942,7 @@ SERIES_FORECAST = ModelEntry(
     ),
     replay_needs_recipe=lambda inputs: inputs["recipe"]["steps"] != 0,
     headline=lambda s: (
-        f"{len(s['methods'])} methods, {s['horizon']} steps ahead of {s['t']} values"
-        + (f", AR({s['ar_order']})" if s["ar_order"] is not None else "")
-        + (f", {s['origins_used']} origins" if s["origins_used"] else "")
+        f"{fmt.count(len(s['methods']), 'method')}, {fmt.count(s['horizon'], 'step')} ahead"
     ),
 )
 
@@ -984,7 +991,7 @@ SERIES_FORECAST_COVERAGE = ModelEntry(
     tolerances=lambda inputs, summary: {
         "*": Tolerance.exact("Seeded counts: exact for the same NumPy generator.")
     },
-    headline=lambda s: f"{s['replications']} simulated forecasts per interval",
+    headline=lambda s: f"{s['replications']:,} made-up forecasts checked",
 )
 
 
@@ -1120,8 +1127,8 @@ BACKTEST_RUN = ModelEntry(
     ),
     replay_needs_recipe=lambda inputs: inputs["recipe"]["steps"] != 0,
     headline=lambda s: (
-        f"{s['strategy'].replace('_', ' ')} ({s['direction'].replace('_', ' ')}), "
-        f"{s['periods']} periods, {s['trades']} trades" + (", ruined" if s["ruined"] else "")
+        f"{_rule_words(s['strategy'])}, {fmt.count(s['trades'], 'trade')}"
+        + (", lost everything" if s["ruined"] else "")
     ),
 )
 
@@ -1281,9 +1288,8 @@ BACKTEST_WALK_FORWARD = ModelEntry(
     ),
     replay_needs_recipe=lambda inputs: inputs["recipe"]["steps"] != 0,
     headline=lambda s: (
-        f"{s['rule'].replace('_', ' ')}: {s['configurations']} settings, "
-        f"{s['split'].replace('_', ' ')} with {s['folds']} fold(s), "
-        f"{s['periods']} out-of-sample periods" + (", ruined" if s["ruined"] else "")
+        f"{_rule_words(s['rule'])}, tested on {fmt.count(s['periods'], 'unseen period')}"
+        + (", lost everything" if s["ruined"] else "")
     ),
 )
 
@@ -1336,7 +1342,7 @@ BACKTEST_SHARPE_COVERAGE = ModelEntry(
     tolerances=lambda inputs, summary: {
         "*": Tolerance.exact("Seeded counts: exact for the same NumPy generator.")
     },
-    headline=lambda s: f"{s['replications']} simulated series per interval",
+    headline=lambda s: f"{s['replications']:,} made-up price series checked",
 )
 
 
@@ -1492,9 +1498,12 @@ BACKTEST_OVERFIT = ModelEntry(
     ),
     replay_needs_recipe=lambda inputs: inputs["recipe"]["steps"] != 0,
     headline=lambda s: (
-        f"{s['rule'].replace('_', ' ')}: {s['settings']} settings, best ranked "
-        f"{s['best_out_of_sample_rank'] if s['best_out_of_sample_rank'] is not None else '-'} "
-        "out of sample" + ("" if s["p_value"] is None else f", shuffle p = {s['p_value']:.3f}")
+        f"{_rule_words(s['rule'])}, best of {fmt.count(s['settings'], 'setting')}"
+        + (
+            ""
+            if s["best_out_of_sample_rank"] is None
+            else f", number {s['best_out_of_sample_rank']} on unseen data"
+        )
     ),
 )
 

@@ -269,15 +269,14 @@ def test_stored_inputs_that_no_longer_validate_are_422(client: TestClient) -> No
         assert r.status_code == 422, (path, r.text)
 
 
-def test_headline_names_phi_and_the_long_run_price_change(client: TestClient) -> None:
+def test_headline_names_the_long_run_price_change(client: TestClient) -> None:
     entry = get_entry(MODEL_ID)
     assert entry is not None
     run = client.post(URL, json={}).json()
     headline = entry.headline(run["summary"])
-    assert "φ 0.6667" in headline  # 1 / 1.5
-    assert "long-run Δp 5" in headline
+    assert headline == "Prices end 5 higher"
     temporary = client.post(URL, json={"shocks": [shock("demand", 5.0, 5, 0.5)]}).json()
-    assert "long-run Δp 0" in entry.headline(temporary["summary"])
+    assert entry.headline(temporary["summary"]) == "Prices end where they started"
 
 
 def test_info_endpoint(client: TestClient) -> None:

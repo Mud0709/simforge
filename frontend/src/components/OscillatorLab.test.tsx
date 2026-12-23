@@ -452,7 +452,7 @@ describe("OscillatorLab: running and the results", () => {
 });
 
 describe("OscillatorLab: the charts", () => {
-  it("draws displacement (numerical solid, exact dashed, envelope dotted) and the energy", async () => {
+  it("draws displacement (one line, envelope dotted) and the energy", async () => {
     render(<OscillatorLab />);
     await run(DAMPED);
     const vis = region("Visualisation");
@@ -460,11 +460,11 @@ describe("OscillatorLab: the charts", () => {
       expect(vis.getByRole("img", { name })).toBeInTheDocument();
     }
     const disp = charts.get(DISPLACEMENT)!;
-    expect(disp[0]!.name).toBe("Displacement (numerical, DOP853)");
+    expect(disp[0]!.name).toBe("Displacement");
     expect(disp[0]!.x).toEqual([0, 10, 20]);
     expect(disp[0]!.y).toEqual([0.1, -0.05, 0.02]);
-    expect(disp[1]!.name).toBe("Exact (formula)");
-    expect(disp[1]!.line?.dash).toBe("dash");
+    // How the line was made is said in the note beside it, not in the legend.
+    expect(vis.getByText(/worked out in small steps/)).toBeInTheDocument();
     // The envelope +-R e^(-gamma t), dotted, only when underdamped: +e and -e.
     const env = disp.filter((t) => t.name?.startsWith("Size of the swings"));
     expect(env).toHaveLength(2);
@@ -483,17 +483,11 @@ describe("OscillatorLab: the charts", () => {
   it("draws no envelope when undamped or overdamped (the backend sends null)", async () => {
     const first = render(<OscillatorLab />);
     await run(SIMPLE);
-    expect(charts.get(DISPLACEMENT)!.map((t) => t.name)).toEqual([
-      "Displacement (numerical, DOP853)",
-      "Exact (formula)",
-    ]);
+    expect(charts.get(DISPLACEMENT)!.map((t) => t.name)).toEqual(["Displacement"]);
     first.unmount();
     render(<OscillatorLab />);
     await run(OVERDAMPED);
-    expect(charts.get(DISPLACEMENT)!.map((t) => t.name)).toEqual([
-      "Displacement (numerical, Radau)",
-      "Exact (formula)",
-    ]);
+    expect(charts.get(DISPLACEMENT)!.map((t) => t.name)).toEqual(["Displacement"]);
   });
 
   it("draws the resonance curve only when F0 > 0, with this run marked", async () => {

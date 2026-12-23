@@ -146,35 +146,24 @@ export function ResonanceSweepPanel({ reopened }: { reopened?: StoredSweepInputs
       {
         x: curve.angular_frequency,
         y: curve.amplitude,
-        name: "Exact amplitude (formula)",
+        name: "From the formula",
         mode: "lines",
         line: { color: EXACT, width: 2, dash: "dash" },
       },
       {
         x: sweep.angular_frequencies,
         y: sweep.amplitudes,
-        name: `Simulated amplitude (numerical, ${sweep.solver.method})`,
+        name: "Simulated",
         mode: "markers",
         marker: { color: NUMERICAL, size: 7 },
       },
       {
         x: [p.angular_frequency],
         y: [p.amplitude],
-        name: "Biggest swing found (numerical)",
+        name: "Biggest swing",
         mode: "markers",
         marker: { color: "#dc2626", size: 11 },
       },
-      ...(p.exact_angular_frequency !== null && p.exact_amplitude !== null
-        ? [
-            {
-              x: [p.exact_angular_frequency],
-              y: [p.exact_amplitude],
-              name: "Biggest swing (exact formula)",
-              mode: "markers",
-              marker: { color: EXACT, size: 10, symbol: "diamond-open" },
-            } satisfies Data,
-          ]
-        : []),
     ];
   }, [sweep]);
 
@@ -286,7 +275,10 @@ export function ResonanceSweepPanel({ reopened }: { reopened?: StoredSweepInputs
                 </div>
               ))}
             </dl>
-            <p className="note">{sweep.peak.uncertainty_note}</p>
+            <p className="note">
+              The dots are simulated in small steps ({sweep.solver.method}). The dashed line is the
+              exact formula. {sweep.peak.uncertainty_note}
+            </p>
             <CsvDownloads response={sweep} />
             <BenchDetails checks={sweep.checks}>
               <ChecksTable checks={sweep.checks} />

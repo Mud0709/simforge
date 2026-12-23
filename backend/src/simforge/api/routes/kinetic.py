@@ -135,9 +135,9 @@ def _tolerances(inputs: dict[str, Any], _summary: dict[str, Any]) -> dict[str, T
 
 
 def _headline(s: dict[str, Any]) -> str:
-    z = s["z"]
-    shown = "not equilibrated" if z is None else f"Z {fmt.sig(z)}"
-    return f"{s['n']} discs, {shown}"
+    if s["z"] is None:
+        return f"{s['n']} discs, not settled yet"
+    return f"{s['n']} discs, {fmt.words(s['z'])} times the ideal gas pressure"
 
 
 GAS = ModelEntry(

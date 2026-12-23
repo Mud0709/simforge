@@ -85,7 +85,7 @@ test("sweep the drive frequency, compare with the formulas, find the run in the 
   await page.getByRole("button", { name: "Physics" }).click();
   const row = logRow(page, sweepId);
   await expect(row).toContainText("Resonance curve");
-  await expect(row).toContainText(/peak .+ rad\/s/);
+  await expect(row).toContainText(/Swings most at .+ rad\/s/);
   await row.getByRole("link", { name: "Open" }).click();
   await expect(page).toHaveURL(new RegExp(`/physics/oscillator/resonance\\?run=${sweepId}`));
   await expect(page.getByText(/Loaded the inputs of run/)).toBeVisible();

@@ -2,6 +2,8 @@ import type { Metadata } from "next";
 import Link from "next/link";
 
 import { QuestionList } from "@/components/QuestionList";
+import { LabPicture } from "@/components/LabPicture";
+import { ThemeImage } from "@/components/ThemeImage";
 import { ECONOMICS, MATHS, PHYSICS } from "@/lib/nav/foundations";
 import { MENUS } from "@/lib/nav/menus";
 
@@ -11,17 +13,17 @@ export const metadata: Metadata = { title: "How to use SimForge" };
 const PARTS = [
   {
     name: "The question",
-    at: [61, 7.9],
+    at: [57.5, 8.1],
     text: "What the page is about. The answer you get after a run comes back to it.",
   },
   {
     name: "The settings",
-    at: [2.2, 16.6],
+    at: [2.1, 13.4],
     text: "Type a number or move its slider. On the projectile page you can also drag the arrow.",
   },
   {
     name: "The run button",
-    at: [27.6, 66],
+    at: [28.1, 66.6],
     text: "Nothing changes until you press it. It says Launch here and Run on most other pages.",
   },
   {
@@ -31,12 +33,12 @@ const PARTS = [
   },
   {
     name: "What happened and why",
-    at: [97, 73.5],
+    at: [97.9, 71.6],
     text: "What your change did. You only get a reason if you changed one setting, because with two there's no telling which one did it.",
   },
   {
     name: "Graphs and numbers",
-    at: [71.6, 88],
+    at: [71.6, 89.8],
     text: "The tabs switch between graphs. The main numbers sit next to them.",
   },
   {
@@ -110,17 +112,13 @@ export default function GuidePage() {
         <h2 id="parts">What&apos;s on a page</h2>
         <div className="page-map">
           <figure>
-            <picture>
-              <source srcSet="/guide/projectile-dark.webp" media="(prefers-color-scheme: dark)" />
-              {/* A fixed local picture with a dark twin: next/image has no <picture> source. */}
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img
-                src="/guide/projectile.webp"
-                width={1200}
-                height={900}
-                alt="The projectile page after two launches: settings on the left, the cannon and the ball's path on the right, and the answer under them."
-              />
-            </picture>
+            <ThemeImage
+              name="projectile"
+              width={1200}
+              height={900}
+              eager
+              alt="The projectile page after two launches: settings on the left, the cannon and the ball's path on the right, and the answer under them."
+            />
             {PARTS.map((p, i) => (
               <span
                 key={p.name}
@@ -142,29 +140,59 @@ export default function GuidePage() {
           </ol>
         </div>
         <p>
-          Everything else is folded away at the bottom, under{" "}
-          <strong>Full results, checks and assumptions</strong>. Open it when you want the
-          equations, what the model leaves out, or a file of the data.
+          On many pages you&apos;ll see letters such as <span className="point-letter">A</span> in
+          the answer. The same letter marks that point on the graph. Everything else is folded away
+          at the bottom, under <strong>Full results, checks and assumptions</strong>: the equations,
+          what the model leaves out, and files of the data.
         </p>
       </section>
 
       <section aria-labelledby="first-run">
         <h2 id="first-run">Your first run</h2>
-        <ol className="steps">
+        <ol className="first-run">
           <li>
-            Open the <Link href="/physics/projectile">projectile page</Link> and press Launch. With
-            the settings it starts with, the ball lands about 34 m away.
+            <ThemeImage
+              name="step-launch"
+              width={852}
+              height={470}
+              alt="The ball lands 34 m away."
+            />
+            <h3>Launch the ball</h3>
+            <p>
+              Open the <Link href="/physics/projectile">projectile page</Link> and press Launch.
+              With the settings it starts with, the ball lands about 34 m away.
+            </p>
           </li>
           <li>
-            Set the drag coefficient to 0, which takes the air away. Before you launch, guess how
-            much further the ball will go.
+            <ThemeImage
+              name="step-drag"
+              width={284}
+              height={157}
+              alt="The settings, with the drag coefficient at 0."
+            />
+            <h3>Take the air away</h3>
+            <p>
+              Set the drag coefficient to 0. Before you launch, guess how much further the ball will
+              go.
+            </p>
           </li>
-          <li>Press Launch. It lands about 41 m away, and the page says why.</li>
           <li>
-            Put the drag back to 0.1 and change something else. If you change one setting at a time,
-            you always know what caused the difference.
+            <ThemeImage
+              name="step-again"
+              width={852}
+              height={470}
+              alt="The new path goes further than the dotted one from the run before."
+            />
+            <h3>Launch again</h3>
+            <p>
+              It lands about 41 m away, and the page says why. The dotted line is your first launch.
+            </p>
           </li>
         </ol>
+        <p>
+          Now put the drag back to 0.1 and change something else. If you change one setting at a
+          time, you always know what caused the difference.
+        </p>
       </section>
 
       <section aria-labelledby="where">
@@ -175,8 +203,11 @@ export default function GuidePage() {
         </p>
         {MENUS.filter((m) => m.label in LAB_NOTES).map((m) => (
           <section key={m.label} className="lab-map" aria-labelledby={m.label.toLowerCase()}>
-            <h3 id={m.label.toLowerCase()}>{m.label}</h3>
-            <p>{LAB_NOTES[m.label]}</p>
+            <div className="lab-intro">
+              <LabPicture lab={m.label} />
+              <h3 id={m.label.toLowerCase()}>{m.label}</h3>
+              <p>{LAB_NOTES[m.label]}</p>
+            </div>
             <div className="lab-groups">
               {m.groups.map((g) => (
                 <div key={g.heading}>
@@ -188,11 +219,14 @@ export default function GuidePage() {
           </section>
         ))}
         <section className="lab-map" aria-labelledby="ib">
-          <h3 id="ib">IB Foundations</h3>
-          <p>
-            Shorter simulations that follow the IB guide. Each one names its topic and marks the
-            parts that are HL or go past the syllabus.
-          </p>
+          <div className="lab-intro">
+            <LabPicture lab="IB" />
+            <h3 id="ib">IB Foundations</h3>
+            <p>
+              Shorter simulations that follow the IB guide. Each one names its topic and marks the
+              parts that are HL or go past the syllabus.
+            </p>
+          </div>
           <div className="lab-groups">
             {IB.map((s) => (
               <div key={s.name}>
@@ -214,15 +248,29 @@ export default function GuidePage() {
 
       <section aria-labelledby="keep">
         <h2 id="keep">Going back to a run</h2>
-        <p>
-          <Link href="/experiments">Experiments</Link> lists your saved runs. Physics and economics
-          runs save themselves. The Quant pages that read a file only save if you tick the box.
-        </p>
-        <p>
-          <strong>Open</strong> takes you back to the page with the same settings filled in.{" "}
-          <strong>Replay</strong> works the run out again and tells you if the answer is still the
-          same.
-        </p>
+        <div className="keep">
+          <div>
+            <p>
+              <Link href="/experiments">Experiments</Link> lists your saved runs. Physics and
+              economics runs save themselves. The Quant pages that read a file only save if you tick
+              the box.
+            </p>
+            <p>
+              Type a name under the answer, before or after you run, and the run is listed with that
+              name.
+            </p>
+          </div>
+          <dl>
+            <div>
+              <dt>Open</dt>
+              <dd>takes you back to the page with the same settings filled in.</dd>
+            </div>
+            <div>
+              <dt>Replay</dt>
+              <dd>works the run out again and tells you if the answer is still the same.</dd>
+            </div>
+          </dl>
+        </div>
       </section>
 
       <section aria-labelledby="words">

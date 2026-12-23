@@ -16,7 +16,6 @@ import { PlotlyChart } from "./PlotlyChart";
 import { Reproducibility } from "./Reproducibility";
 
 const ANALYTICAL = "#2563eb";
-const NUMERICAL = "#ea580c";
 
 type MetricKey = "flight_time" | "range" | "max_height" | "impact_speed";
 const METRICS: { key: MetricKey; label: string; unit: string }[] = [
@@ -38,7 +37,7 @@ function ProjectileChartsView({
   reference = null,
   previous = null,
 }: Props & { reference?: ModelResponse | null; previous?: ModelResponse | null }) {
-  const { numerical, series } = result;
+  const { series } = result;
   const overlay = useMemo(
     () => overlayFor(reference, "physics.projectile", previous),
     [reference, previous],
@@ -50,20 +49,12 @@ function ProjectileChartsView({
       {
         x: series.x_analytical,
         y: series.y_analytical,
-        name: "Exact formula",
+        name: "This throw",
         mode: "lines",
         line: { color: ANALYTICAL, width: 2 },
       },
-      {
-        // Show every ~20th sample as a marker so both curves stay visible where they overlap.
-        x: series.x_numerical.filter((_, i) => i % 20 === 0),
-        y: series.y_numerical.filter((_, i) => i % 20 === 0),
-        name: `Worked out in steps (${numerical.method})`,
-        mode: "markers",
-        marker: { color: NUMERICAL, size: 7, symbol: "circle-open", line: { width: 2 } },
-      },
     ],
-    [series, numerical.method, overlay],
+    [series, overlay],
   );
 
   const flight = useMemo(
@@ -83,7 +74,7 @@ function ProjectileChartsView({
       {
         x: series.t,
         y: series.y_analytical,
-        name: "Height (analytical)",
+        name: "Height",
         mode: "lines",
         line: { color: ANALYTICAL, width: 2 },
       },
@@ -123,6 +114,10 @@ function ProjectileChartsView({
           }}
           follow={followPath(series.t, series.x_numerical, series.y_numerical)}
         />
+        <p className="note">
+          The line comes from the exact formula. The same throw worked out in small steps is
+          compared with it under Full results, checks and assumptions.
+        </p>
       </Graph>
       <Graph name="Height">
         <PlotlyChart

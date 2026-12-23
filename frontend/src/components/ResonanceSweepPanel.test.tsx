@@ -307,18 +307,13 @@ describe("ResonanceSweepPanel: running the default", () => {
 });
 
 describe("ResonanceSweepPanel: the chart", () => {
-  it("draws simulated points over the dashed exact curve, then the two peaks", async () => {
+  it("draws simulated points over the dashed exact curve, then the peak", async () => {
     await sweep();
     expect(panel().getByRole("img", { name: CHART })).toBeInTheDocument();
     const { data, layout } = charts.get(CHART)!;
     // Drawn in this order, so the numerical points lie on top of the exact line.
-    expect(data.map((t) => t.name)).toEqual([
-      "Exact amplitude (formula)",
-      "Simulated amplitude (numerical, DOP853)",
-      "Biggest swing found (numerical)",
-      "Biggest swing (exact formula)",
-    ]);
-    const [exact, simulated, refined, exactPeak] = data as [Trace, Trace, Trace, Trace];
+    expect(data.map((t) => t.name)).toEqual(["From the formula", "Simulated", "Biggest swing"]);
+    const [exact, simulated, refined] = data as [Trace, Trace, Trace];
     expect(exact.line?.dash).toBe("dash");
     expect(exact.x).toEqual([0, 5, 15]);
     expect(exact.y).toEqual([0.04, 0.2, 0.004986]);
@@ -327,26 +322,13 @@ describe("ResonanceSweepPanel: the chart", () => {
     expect(simulated.y).toEqual([0.040396, 0.2, 0.004986]);
     expect(refined.x).toEqual([4.9497]);
     expect(refined.y).toEqual([0.201]);
-    expect(exactPeak.x).toEqual([4.949747]);
-    expect(exactPeak.y).toEqual([0.2010076]);
     expect(layout.xaxis?.title?.text).toMatch(/rad\/s/);
     expect(layout.yaxis?.title?.text).toMatch(/\(m\)/);
   });
 
   it("names the solver that made the points (RK45 when RK45 ran)", async () => {
     await sweep({ ...BASE, solver: { ...BASE.solver, method: "RK45" } });
-    expect(charts.get(CHART)!.data.map((t) => t.name)).toContain(
-      "Simulated amplitude (numerical, RK45)",
-    );
-  });
-
-  it("draws no exact-peak marker when there is no exact peak (zeta >= 1/sqrt 2)", async () => {
-    await sweep(NO_PEAK);
-    expect(charts.get(CHART)!.data.map((t) => t.name)).toEqual([
-      "Exact amplitude (formula)",
-      "Simulated amplitude (numerical, DOP853)",
-      "Biggest swing found (numerical)",
-    ]);
+    expect(panel().getByText(/simulated in small steps \(RK45\)/)).toBeInTheDocument();
   });
 });
 

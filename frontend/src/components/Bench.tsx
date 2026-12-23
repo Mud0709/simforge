@@ -2,8 +2,9 @@
 
 import { isValidElement, useEffect, useRef, type ReactNode } from "react";
 
-import type { ValidationCheck } from "@/lib/api/client";
+import type { ModelResponse, ValidationCheck } from "@/lib/api/client";
 import { checksWarning } from "@/lib/workspace/warnings";
+import { AnswerPoints } from "./AnswerPoints";
 import { TryThis } from "./Workspace";
 
 /**
@@ -29,7 +30,12 @@ export function Bench({
 }) {
   // Long forms put the run button far below the answer: bring a new answer into view.
   const shown = useRef<HTMLDivElement>(null);
-  const run = isValidElement<{ current?: unknown }>(answer) ? answer.props.current : null;
+  const { previous = null, current: run = null } = isValidElement<{
+    previous?: ModelResponse | null;
+    current?: ModelResponse;
+  }>(answer)
+    ? answer.props
+    : {};
   useEffect(() => {
     const box = run ? shown.current?.getBoundingClientRect() : null;
     if (!box || (box.top >= 0 && box.bottom <= window.innerHeight)) return;
@@ -37,20 +43,22 @@ export function Bench({
     shown.current?.scrollIntoView?.({ block: "start", behavior: still ? "auto" : "smooth" });
   }, [run]);
   return (
-    <div className="bench">
-      <div className="card bench-controls">
-        {tryThis.length > 0 && <TryThis questions={tryThis} />}
-        {controls}
+    <AnswerPoints previous={previous} current={run}>
+      <div className="bench">
+        <div className="card bench-controls">
+          {tryThis.length > 0 && <TryThis questions={tryThis} />}
+          {controls}
+        </div>
+        <div className="card bench-result">
+          {answer && (
+            <div ref={shown} className="bench-answer">
+              {answer}
+            </div>
+          )}
+          {children ? children : <p className="bench-empty">{empty}</p>}
+        </div>
       </div>
-      <div className="card bench-result">
-        {answer && (
-          <div ref={shown} className="bench-answer">
-            {answer}
-          </div>
-        )}
-        {children ? children : <p className="bench-empty">{empty}</p>}
-      </div>
-    </div>
+    </AnswerPoints>
   );
 }
 

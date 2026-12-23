@@ -23,6 +23,7 @@ import { CsvDownloads } from "./CsvDownloads";
 import { Graph, GraphTabs } from "./GraphTabs";
 import { PlotlyChart } from "./PlotlyChart";
 import { ReopenedNote } from "./ReopenedNote";
+import { SaveRun } from "./RunName";
 import { useReopenedRun } from "./useReopenedRun";
 import { NeedsData } from "./NeedsData";
 import { WhatHappened } from "./WhatHappened";
@@ -63,7 +64,7 @@ function FitChart({ result }: { result: OlsResponse }) {
       name: "Data",
       x: xs,
       y: plot.y,
-      marker: { size: 5, color: "#2563eb", opacity: 0.6 },
+      marker: { size: 7, color: "#2563eb", opacity: 0.6 },
     } as Data;
     // An estimate that overflowed is null: draw the data without a wrong line.
     if (b0 === null || b1 === null) return [points];
@@ -118,7 +119,7 @@ function Graphs({ result }: { result: OlsResponse }) {
                 mode: "markers",
                 x: plot.fitted,
                 y: plot.residuals,
-                marker: { size: 4, color: "#2563eb", opacity: 0.6 },
+                marker: { size: 6, color: "#2563eb", opacity: 0.6 },
               } as Data,
             ]}
             layout={{
@@ -143,7 +144,7 @@ function Graphs({ result }: { result: OlsResponse }) {
                 mode: "markers",
                 x: qq.theoretical,
                 y: qq.standardised,
-                marker: { size: 4, color: "#2563eb" },
+                marker: { size: 6, color: "#2563eb" },
               } as Data,
               {
                 type: "scatter",
@@ -454,10 +455,7 @@ function FitSection() {
                 onChange={(e) => setTimeColumn(e.target.value)}
               />
             </label>
-            <label className="checkbox">
-              <input type="checkbox" checked={save} onChange={(e) => setSave(e.target.checked)} />
-              Save this run to Experiments. Your file&apos;s rows and column names aren&apos;t kept.
-            </label>
+            <SaveRun save={save} onChange={setSave} run={stale ? null : result} />
             <button type="button" onClick={() => void run()} disabled={busy || problem !== null}>
               {busy ? "Fitting…" : "Fit"}
             </button>

@@ -17,6 +17,7 @@ import { CsvDownloads } from "./CsvDownloads";
 import { Graph, GraphTabs } from "./GraphTabs";
 import { PlotlyChart } from "./PlotlyChart";
 import { ReopenedNote } from "./ReopenedNote";
+import { SaveRun } from "./RunName";
 import { useReopenedRun } from "./useReopenedRun";
 import { NeedsData } from "./NeedsData";
 import { WhatHappened } from "./WhatHappened";
@@ -37,7 +38,9 @@ export function scatterMatrixFigure(result: ExploreResponse): {
   layout: Partial<Layout>;
 } {
   const text = result.scatter.source_rows.map((r) => `row ${r}`);
-  const marker = { size: 3, color: POINTS, opacity: 0.5 };
+  // A few rows get dots big enough to see; many rows get small ones that don't merge.
+  const few = result.scatter.source_rows.length <= 200;
+  const marker = { size: few ? 7 : 3, color: POINTS, opacity: few ? 0.75 : 0.5 };
   if (result.columns.length === 2) {
     const [x, y] = result.columns;
     return {
@@ -110,7 +113,7 @@ function TimeChart({ result, i }: { result: ExploreResponse; i: number }) {
           x: time.times,
           y: time.values[i] ?? [],
           connectgaps: false,
-          marker: { size: 3, color: POINTS },
+          marker: { size: 5, color: POINTS },
           line: { width: 1, color: POINTS },
           name: column.name,
         } as Data,
@@ -386,15 +389,7 @@ export function ExploreLab() {
                     <option key={c} value={c} />
                   ))}
                 </datalist>
-                <label className="checkbox">
-                  <input
-                    type="checkbox"
-                    checked={save}
-                    onChange={(e) => setSave(e.target.checked)}
-                  />
-                  Save this run to Experiments. Your file&apos;s rows and column names aren&apos;t
-                  kept.
-                </label>
+                <SaveRun save={save} onChange={setSave} run={stale ? null : result} />
                 <button
                   type="button"
                   onClick={() => void explore()}

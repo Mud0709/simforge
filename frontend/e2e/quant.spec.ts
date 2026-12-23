@@ -60,7 +60,7 @@ test("upload a CSV, read its profile, override a type and find it in the log", a
   const runId = await shownRunId(page);
   await page.getByRole("link", { name: "Experiments" }).click();
   const row = logRow(page, runId);
-  await expect(row).toContainText("5 rows × 3 columns, 2 missing cells, 1 duplicate rows");
+  await expect(row).toContainText("5 rows, 3 columns, 2 missing cells");
   await expect(page.getByText("Oslo")).toHaveCount(0); // no data in the log
 });
 

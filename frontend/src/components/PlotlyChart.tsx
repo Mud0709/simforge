@@ -4,6 +4,7 @@ import type { Config, Data, Layout } from "plotly.js";
 import { useEffect, useMemo, useRef, useState } from "react";
 
 import { INK } from "@/lib/charts/ink";
+import { useAnswerPoints } from "./AnswerPoints";
 import { type Follow, Playhead } from "./Playhead";
 
 interface Props {
@@ -57,15 +58,45 @@ export function inkTraces(data: Data[], colour: string): Data[] {
 }
 
 /**
+ * Lines thick enough to follow across the page: one that asks for no width, or for the usual 2,
+ * is drawn at 3, and a thinner one in proportion. The edges of a shaded band stay as they are.
+ */
+export function boldLines(data: Data[]): Data[] {
+  return data.map((trace) => {
+    const t = trace as { mode?: string; fill?: string; line?: { width?: number } };
+    if (!t.mode?.includes("lines")) return trace;
+    const width = t.line?.width ?? (t.fill && t.fill !== "none" ? 0 : 2);
+    if (width === 0 || width > 2.5) return trace;
+    return { ...trace, line: { ...t.line, width: width * 1.5 } } as Data;
+  });
+}
+
+/** Plotly's own drawing does not know CSS variables, so letters get the theme's colours here. */
+function inkLabels(layout: Partial<Layout>, fg: string, surface: string): Partial<Layout> {
+  if (!layout.annotations) return layout;
+  const swap = (c: unknown) => (c === INK ? fg : c === "var(--surface)" ? surface : c);
+  return {
+    ...layout,
+    annotations: layout.annotations.map((a) => ({
+      ...a,
+      ...(a.arrowcolor && { arrowcolor: swap(a.arrowcolor) as string }),
+      ...(a.bgcolor && { bgcolor: swap(a.bgcolor) as string }),
+      ...(a.font?.color && { font: { ...a.font, color: swap(a.font.color) as string } }),
+    })),
+  };
+}
+
+/**
  * Thin wrapper around Plotly. Plotly touches `window`, so it is imported lazily on the
  * client inside an effect; `Plotly.react` diffs against the previous figure for cheap updates.
  */
-export function PlotlyChart({ data, layout, title, height, follow }: Props) {
+export function PlotlyChart({ data: own, layout: ownLayout, title, height, follow }: Props) {
+  const { data, layout } = useAnswerPoints(title, own, ownLayout);
   const ref = useRef<HTMLDivElement>(null);
   // "load": the chart library could not be fetched; "draw": it loaded but rejected the figure.
   const [failed, setFailed] = useState<"load" | "draw" | null>(null);
   const [drawn, setDrawn] = useState(0);
-  const hidden = useMemo(() => hiddenOnLogAxes(data, layout), [data, layout]);
+  const hidden = useMemo(() => hiddenOnLogAxes(own, ownLayout), [own, ownLayout]);
 
   // The colours are read when the chart is drawn, so a theme change draws it again.
   const [theme, setTheme] = useState(0);
@@ -85,19 +116,32 @@ export function PlotlyChart({ data, layout, title, height, follow }: Props) {
         const styles = getComputedStyle(document.documentElement);
         const fg = styles.getPropertyValue("--fg").trim() || "#1a1d24";
         const grid = styles.getPropertyValue("--grid").trim() || "#e3e6ec";
+        const surface = styles.getPropertyValue("--surface").trim() || "#ffffff";
+        const drawing = inkLabels(layout, fg, surface);
         try {
           await Plotly.react(
             el,
-            inkTraces(data, fg),
+            inkTraces(boldLines(data), fg),
             {
               margin: { l: 64, r: 16, t: 28, b: 44 },
               paper_bgcolor: "transparent",
               plot_bgcolor: "transparent",
-              font: { family: "inherit", color: fg, size: 12 },
+              font: {
+                family: getComputedStyle(el).fontFamily || "sans-serif",
+                color: fg,
+                size: 14,
+              },
               // Above the plot, where it cannot meet the axis title however short the chart is.
               legend: { orientation: "h", y: 1.01, yanchor: "bottom", x: 0 },
               modebar: { bgcolor: "transparent" },
-              ...layout,
+              // Every axis, also the extra ones of stacked graphs and scatter matrices.
+              template: {
+                layout: {
+                  xaxis: { gridcolor: grid, zerolinecolor: grid },
+                  yaxis: { gridcolor: grid, zerolinecolor: grid },
+                },
+              },
+              ...drawing,
               xaxis: { gridcolor: grid, zerolinecolor: grid, ...layout.xaxis },
               yaxis: { gridcolor: grid, zerolinecolor: grid, ...layout.yaxis },
             },

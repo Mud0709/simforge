@@ -52,8 +52,8 @@ test("the default preset: the speed histogram with both laws, Z with its two ref
   await expect(vis.locator(".chart .main-svg").first()).toBeVisible();
   const hist = await traces(page, /^Speeds of Species 1/);
   const names = hist.map((t) => t.name);
-  expect(names).toContain("Exact law for N discs (expected count)");
-  expect(names).toContain("2-D Maxwell-Boltzmann (expected count)");
+  expect(names).toContain("Exact law for this many discs");
+  expect(names).toContain("Maxwell-Boltzmann law");
   // Both laws predict counts per bin and add up to the same number of samples, and the
   // measured histogram holds that many too, within a bin's rounding: compare the totals.
   const total = (n: string) => hist.find((t) => t.name?.startsWith(n))!.y!.reduce((a, b) => a + b);
@@ -62,7 +62,7 @@ test("the default preset: the speed histogram with both laws, Z with its two ref
   // Both laws are normalised to the same sample count; a bin range that stops short of the
   // tail loses a little probability, so 5 % is generous.
   expect(Math.abs(total("Exact law") / measured - 1)).toBeLessThan(0.05);
-  expect(Math.abs(total("2-D Maxwell-Boltzmann") / measured - 1)).toBeLessThan(0.05);
+  expect(Math.abs(total("Maxwell-Boltzmann") / measured - 1)).toBeLessThan(0.05);
 
   const z = await traces(page, /^Compressibility factor Z/);
   expect(z.map((t) => t.name)).toEqual(

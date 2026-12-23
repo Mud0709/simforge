@@ -13,7 +13,7 @@ test("a saved run replays identically and reopens with its inputs", async ({ pag
   await page.goto("/experiments");
   await page.getByRole("button", { name: "Economics" }).click();
   const row = logRow(page, runId);
-  await expect(row).toContainText("k* ");
+  await expect(row).toContainText("Long-run capital");
   await row.getByRole("button", { name: "Replay" }).click();
   await expect(page.getByText("Identical.")).toBeVisible();
   await expect(page.getByText(/bit-identical/)).toBeVisible();

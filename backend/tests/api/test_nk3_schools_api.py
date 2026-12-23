@@ -15,7 +15,7 @@ Interface (given by the caller; routes under ``/api/v1/economy/nk3/schools``):
 * ``GET .../info`` returns ``MODEL_INFO`` (``economy.nk3.schools`` 1.0.0); ``GET .../sets``
   returns a JSON array of ``{id, name, assumes, policy_views, parameters}``;
 * the stored summary is ``{set id: 3.4 summary}``; replay rules are 3.4's per set, prefixed
-  with the set id (D7); the headline names each set's output-gap peak (D8).
+  with the set id (D7); the headline names the set whose output moves most.
 
 The golden digests of ``economy.nk3`` and ``economy.nk3.impulse_responses`` (slice 2 check 3)
 are checked by ``tests/api/test_golden_digests.py``, not duplicated here.
@@ -413,16 +413,12 @@ def test_stored_inputs_that_no_longer_validate_are_422(
         assert all(w in r.text for w in words), (path, r.text)
 
 
-def test_headline_is_one_line_naming_every_set(client: TestClient) -> None:
-    # D8: each set's output-gap peak, e.g. "x peak K 1, M 1, NC 1" (an example: a set may be
-    # named by its id or by that abbreviation).
+def test_headline_is_one_line_naming_the_school_that_moves_most(client: TestClient) -> None:
     entry = get_entry(MODEL_ID)
     assert entry is not None
     headline = entry.headline(record_of(client, post(client, {}))["summary"])  # the stored dict
     assert isinstance(headline, str)
     assert headline.strip()
     assert "\n" not in headline
-    words = set(headline.replace(",", " ").replace(";", " ").split())
-    for sid, tag in zip(SET_IDS, ("K", "M", "NC"), strict=True):
-        assert sid in words or tag in words, (sid, headline)
-    assert "peak" in headline, headline
+    assert headline.startswith("3 schools compared")
+    assert any(sid.replace("_", " ") in headline.lower() for sid in SET_IDS), headline

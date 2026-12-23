@@ -409,17 +409,14 @@ def test_record_run_stores_the_d12_summary(client: TestClient, params: dict[str,
     assert set(record["inputs"]) == {"parameters", "solver", "n_samples"}
 
 
-def test_headline_names_x0_zeta_regime_and_q(client: TestClient) -> None:
+def test_headline_names_the_start_and_the_regime(client: TestClient) -> None:
     # Plan slice 3: "x0 0.1 m, zeta 0.05 (underdamped), Q 10" for the defaults.
     run = client.post(URL, json={}).json()
     record = client.get(f"/api/v1/experiments/{run['metadata']['run_id']}").json()
     entry = get_entry(MODEL_ID)
     assert entry is not None
     headline = entry.headline(record["summary"])
-    assert "0.1 m" in headline
-    assert "0.05" in headline
-    assert "underdamped" in headline
-    assert "Q 10" in headline
+    assert headline == "Started at 0.1 m, underdamped"
 
 
 @pytest.mark.parametrize(

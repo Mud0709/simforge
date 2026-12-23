@@ -1,6 +1,5 @@
 "use client";
 
-import Link from "next/link";
 import { useRef, useState } from "react";
 
 import { type CleanResponse, type ProfileResponse, cleanDataset } from "@/lib/api/client";
@@ -10,6 +9,7 @@ import { Bench, BenchDetails } from "./Bench";
 import { QuantSummary, QuantValidation } from "./QuantResults";
 import { RecipeEditor } from "./RecipeEditor";
 import { NeedsData } from "./NeedsData";
+import { SaveRun } from "./RunName";
 import { WhatHappened } from "./WhatHappened";
 
 /** The cleaned response in the shape the profile's summary view reads. */
@@ -77,15 +77,7 @@ export function CleanPanel() {
                   Cleaning <strong data-testid="clean-dataset">{dataset.label}</strong>.
                 </p>
                 <RecipeEditor steps={recipe} onChange={setRecipe} columns={dataset.columns} />
-                <label className="checkbox">
-                  <input
-                    type="checkbox"
-                    checked={save}
-                    onChange={(e) => setSave(e.target.checked)}
-                  />
-                  Save this run to Experiments. Your file&apos;s rows and column names aren&apos;t
-                  kept.
-                </label>
+                <SaveRun save={save} onChange={setSave} run={stale ? null : result} />
                 <button type="button" onClick={() => void apply()} disabled={status === "running"}>
                   {status === "running" ? "Applying…" : "Apply recipe"}
                 </button>

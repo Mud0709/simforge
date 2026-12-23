@@ -18,6 +18,7 @@ import { breakEven, Charts, num, pct } from "./BacktestLab";
 import { ChecksTable } from "./ChecksTable";
 import { CoverageChart } from "./CoverageChart";
 import { CsvDownloads } from "./CsvDownloads";
+import { SaveRun } from "./RunName";
 import { parseBounded } from "./SeriesLab";
 import { useReopenedRun } from "./useReopenedRun";
 import { NeedsData } from "./NeedsData";
@@ -595,15 +596,7 @@ export function OutOfSampleLab() {
                   Seed
                   <input value={seedText} onChange={(e) => setSeedText(e.target.value)} />
                 </label>
-                <label className="checkbox">
-                  <input
-                    type="checkbox"
-                    checked={save}
-                    onChange={(e) => setSave(e.target.checked)}
-                  />
-                  Save this run to Experiments. Your file&apos;s rows and column names aren&apos;t
-                  kept.
-                </label>
+                <SaveRun save={save} onChange={setSave} run={stale ? null : result} />
                 {problem && column !== "" && (
                   <p className="api-error" role="alert">
                     {problem}

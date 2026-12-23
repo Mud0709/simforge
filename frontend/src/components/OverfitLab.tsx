@@ -1,7 +1,6 @@
 "use client";
 
 import type { Data, Layout } from "plotly.js";
-import Link from "next/link";
 import { useMemo, useRef, useState } from "react";
 
 import { type OverfitRequest, type OverfitResponse, runOverfit } from "@/lib/api/client";
@@ -16,6 +15,7 @@ import { CsvDownloads } from "./CsvDownloads";
 import { gridFrom, gridSize, settingLabel } from "./OutOfSampleLab";
 import { Graph, GraphTabs } from "./GraphTabs";
 import { PlotlyChart } from "./PlotlyChart";
+import { SaveRun } from "./RunName";
 import { parseBounded } from "./SeriesLab";
 import { useReopenedRun } from "./useReopenedRun";
 import { NeedsData } from "./NeedsData";
@@ -836,15 +836,7 @@ export function OverfitLab() {
                   Seed
                   <input value={seedText} onChange={(e) => setSeedText(e.target.value)} />
                 </label>
-                <label className="checkbox">
-                  <input
-                    type="checkbox"
-                    checked={save}
-                    onChange={(e) => setSave(e.target.checked)}
-                  />
-                  Save this run to Experiments. Your file&apos;s rows and column names aren&apos;t
-                  kept.
-                </label>
+                <SaveRun save={save} onChange={setSave} run={stale ? null : result} />
                 {problem && column !== "" && (
                   <p className="api-error" role="alert">
                     {problem}

@@ -17,6 +17,7 @@ import { fileSizeProblem, fileToBase64, parseMarkers } from "@/lib/quant/upload"
 import { TRY_THIS } from "@/lib/workspace/tryThis";
 import { QuantAssumptions, QuantCharts, QuantSummary, QuantValidation } from "./QuantResults";
 import { ReferenceNotice, ReferenceRunPanel } from "./ReferenceRunPanel";
+import { SaveRun } from "./RunName";
 import { Workspace, runStatus } from "./Workspace";
 import { useReferenceRun } from "./useReferenceRun";
 import { useReopenedRun } from "./useReopenedRun";
@@ -321,10 +322,7 @@ export function QuantLab() {
           ))}
         </fieldset>
       )}
-      <label className="checkbox">
-        <input type="checkbox" checked={save} onChange={(e) => setSave(e.target.checked)} />
-        Save this run to Experiments. Your file&apos;s rows and column names aren&apos;t kept.
-      </label>
+      <SaveRun save={save} onChange={setSave} run={stale ? null : result} />
       {error && (
         <p className="api-error" role="alert">
           {error}

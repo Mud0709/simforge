@@ -52,7 +52,7 @@ function QuadraticDragChartsView({
   reference = null,
   previous = null,
 }: Props & { reference?: ModelResponse | null; previous?: ModelResponse | null }) {
-  const { numerical, series, terminal_speed: vT } = result;
+  const { series, terminal_speed: vT } = result;
   const overlay = useMemo(() => overlayFor(reference, MODEL_ID, previous), [reference, previous]);
 
   const trajectory = useMemo<Data[]>(
@@ -61,19 +61,19 @@ function QuadraticDragChartsView({
       {
         x: series.x,
         y: series.y,
-        name: `With air (numerical, ${numerical.method})`,
+        name: "With air",
         mode: "lines",
         line: { color: NUMERICAL, width: 2 },
       },
       {
         x: series.vacuum_x,
         y: series.vacuum_y,
-        name: "With no air (exact)",
+        name: "With no air",
         mode: "lines",
         line: { color: EXACT, width: 2, dash: "dash" },
       },
     ],
-    [series, numerical.method, overlay],
+    [series, overlay],
   );
 
   const speed = useMemo<Data[]>(() => {
@@ -82,7 +82,7 @@ function QuadraticDragChartsView({
       {
         x: series.t,
         y: series.speed,
-        name: "Speed (numerical)",
+        name: "Speed",
         mode: "lines",
         line: { color: NUMERICAL, width: 2 },
       },
@@ -93,7 +93,7 @@ function QuadraticDragChartsView({
       traces.push({
         x: [0, end],
         y: [vT, vT],
-        name: "Terminal speed v_t (exact)",
+        name: "Terminal speed",
         mode: "lines",
         line: { color: "#64748b", dash: "dot" },
       });
@@ -114,10 +114,7 @@ function QuadraticDragChartsView({
   );
   const path = useMemo(() => [...trajectory, pathMarks(flight)], [trajectory, flight]);
   const height = useMemo<Data[]>(
-    () => [
-      { x: series.t, y: series.y, name: "Height (numerical)", mode: "lines" },
-      heightMarks(flight),
-    ],
+    () => [{ x: series.t, y: series.y, name: "Height", mode: "lines" }, heightMarks(flight)],
     [series, flight],
   );
 

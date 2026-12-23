@@ -4,6 +4,7 @@ import type { ModelResponse } from "@/lib/api/client";
 import type { NumericFieldSpec } from "@/lib/fields";
 import { explain } from "@/lib/workspace/explain";
 import { changeSentence } from "@/lib/workspace/readings";
+import { MarkedAnswer } from "./AnswerPoints";
 
 /** After a run, right under it: what the last change did and, where the numbers show it, why. */
 const NONE: readonly NumericFieldSpec[] = [];
@@ -34,7 +35,11 @@ export function WhatHappened({
     <div className="what-happened">
       {/* On a first run the story comes first, then what to do next. */}
       {!first && result}
-      {why && <p data-testid="why">{why}</p>}
+      {why && (
+        <p data-testid="why">
+          <MarkedAnswer text={why} />
+        </p>
+      )}
       {first && result}
     </div>
   );

@@ -222,8 +222,8 @@ def test_headline_names_the_multiplier_and_the_long_run_response(client: TestCli
     assert entry is not None
     run = client.post(URL, json={}).json()
     headline = entry.headline(run["summary"])
-    assert "k 2.174" in headline  # 1 / 0.46
-    assert "21.74" in headline  # 10 / 0.46
+    assert "Multiplier 2.17," in headline  # 1 / 0.46
+    assert "21.7 higher" in headline  # 10 / 0.46
     transitory = client.post(
         URL,
         json={
@@ -235,7 +235,7 @@ def test_headline_names_the_multiplier_and_the_long_run_response(client: TestCli
             ]
         },
     ).json()
-    assert "k 2.174" in entry.headline(transitory["summary"])
+    assert entry.headline(transitory["summary"]) == "Multiplier 2.17"
 
 
 def test_info_endpoint(client: TestClient) -> None:

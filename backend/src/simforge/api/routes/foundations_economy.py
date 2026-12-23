@@ -81,13 +81,7 @@ def _market_tolerances(inputs: dict[str, Any], summary: dict[str, Any]) -> dict[
 
 
 def _market_headline(s: dict[str, Any]) -> str:
-    ped = "undefined" if s["ped_ib"] is None else fmt.sig(s["ped_ib"], 3)
-    return (
-        f"P* {fmt.sig(s['equilibrium_price_before'], 4)} → "
-        f"{fmt.sig(s['equilibrium_price_after'], 4)}, Q* "
-        f"{fmt.sig(s['equilibrium_quantity_before'], 4)} → "
-        f"{fmt.sig(s['equilibrium_quantity_after'], 4)}, PED {ped}"
-    )
+    return "Price " + fmt.moved(s["equilibrium_price_before"], s["equilibrium_price_after"])
 
 
 MARKET = ModelEntry(
@@ -156,21 +150,21 @@ def _intervention_tolerances(
 
 
 _KIND_WORDS = {
-    "tax": "tax",
-    "subsidy": "subsidy",
-    "price_ceiling": "ceiling",
-    "price_floor": "floor",
+    "tax": "Tax",
+    "subsidy": "Subsidy",
+    "price_ceiling": "Price ceiling",
+    "price_floor": "Price floor",
 }
 
 
 def _intervention_headline(s: dict[str, Any]) -> str:
     word = _KIND_WORDS.get(s["kind"], s["kind"])
+    buyers, sellers = fmt.words(s["consumer_price"]), fmt.words(s["producer_price"])
     if not s["binding"]:
-        return f"{word} not binding: P* {fmt.sig(s['consumer_price'], 4)}"
-    return (
-        f"{word}: Pc {fmt.sig(s['consumer_price'], 4)}, Pp {fmt.sig(s['producer_price'], 4)}, "
-        f"Q {fmt.sig(s['quantity_traded'], 4)}, DWL {fmt.sig(s['deadweight_loss'], 3)}"
-    )
+        return f"{word} has no effect: the price stays at {buyers}"
+    if buyers == sellers:
+        return f"{word}: {fmt.words(s['quantity_traded'])} sold at {buyers}"
+    return f"{word}: buyers pay {buyers}, sellers get {sellers}"
 
 
 INTERVENTION = ModelEntry(
@@ -246,10 +240,7 @@ def _inequality_tolerances(inputs: dict[str, Any], summary: dict[str, Any]) -> d
 
 
 def _inequality_headline(s: dict[str, Any]) -> str:
-    return (
-        f"{s['n_groups']} groups, Gini {fmt.sig(s['gini_before'], 3)} → "
-        f"{fmt.sig(s['gini_after'], 3)}"
-    )
+    return "Gini coefficient " + fmt.moved(s["gini_before"], s["gini_after"])
 
 
 INEQUALITY = ModelEntry(

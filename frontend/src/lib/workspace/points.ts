@@ -1,0 +1,386 @@
+/**
+ * The places on a graph that an answer talks about. Each entry ties a phrase of the answer to a
+ * point of a line already drawn, so the mark is always on the data and a number in the sentence
+ * ("in year 42") is the number that is marked. A phrase the answer doesn't use, or a line the
+ * graph doesn't have, gives no mark.
+ */
+import type { Data } from "plotly.js";
+
+import type { ModelId } from "@/lib/api/models";
+
+type Value = number | string;
+interface Line {
+  /** The number (or name) caught by the phrase's first group. */
+  said: number;
+  words: RegExpExecArray;
+  x: readonly Value[];
+  y: readonly Value[];
+  data: readonly Data[];
+}
+interface Rule {
+  /** How the graph's title starts. */
+  chart: string;
+  phrase: RegExp;
+  /** How the line's name starts; "$1" is the phrase's first group. */
+  trace: string;
+  /** Which point of the line, by index; a fraction lies between two samples. */
+  at: (line: Line) => number;
+}
+
+/** A place on a graph that the answer mentions. */
+export interface Mark {
+  /** Where the phrase ends in the answer: marks are lettered in reading order. */
+  after: number;
+  /** Tells apart two marks of one phrase. */
+  nth: number;
+  x: Value;
+  y: Value;
+  /** The line's own axis, on a graph that stacks several. */
+  yaxis: string;
+}
+
+const extreme = (y: readonly Value[], score: (v: number) => number) =>
+  y.reduce<number>((best, v, i) => (score(Number(v)) > score(Number(y[best])) ? i : best), 0);
+const nearest = (x: readonly Value[], to: number) => extreme(x, (v) => -Math.abs(v - to));
+/** The value at an index, or part of the way to the next one. */
+const read = (vs: readonly Value[], i: number): Value | undefined => {
+  const [a, b] = [vs[Math.floor(i)], vs[Math.ceil(i)]];
+  return typeof a === "number" && typeof b === "number" ? a + (b - a) * (i % 1) : a;
+};
+
+const first = () => 0;
+const last = ({ x }: Line) => x.length - 1;
+const highest = ({ y }: Line) => extreme(y, (v) => v);
+const lowest = ({ y }: Line) => extreme(y, (v) => -v);
+/** Furthest from zero, for a gap. */
+const furthest = ({ y }: Line) => extreme(y, Math.abs);
+/** Where the sentence says: "in year 42". */
+const said = ({ x, said: v }: Line) => nearest(x, v);
+/** The same, between two samples of a smooth line. */
+const between = ({ x, said: v }: Line) => {
+  const i = Math.max(
+    1,
+    x.map(Number).findIndex((at) => at >= v),
+  );
+  const [a, b] = [Number(x[i - 1]), Number(x[i])];
+  return i - 1 + (v - a) / (b - a);
+};
+/** The sentence's number of periods after the furthest point. */
+const saidAfterPeak = (l: Line) => nearest(l.x, Number(l.x[furthest(l)]) + l.said);
+/** The nth top of a wave. */
+const top =
+  (n: number) =>
+  ({ y }: Line) => {
+    const tops = y.flatMap((v, i) =>
+      (i === 0 || v > y[i - 1]!) && i < y.length - 1 && v >= y[i + 1]! ? [i] : [],
+    );
+    return tops[n] ?? -1;
+  };
+/** The highest point of another line, read at the same x. */
+const bestOf = (name: string) => (l: Line) => {
+  const other = l.data.find((t) => named(t).startsWith(name));
+  return other ? extreme(values(other).y, (v) => v) : -1;
+};
+
+const SHOCK = "With the shock";
+const GAP = "Output gap x";
+const TRUTH = "How often each interval contained the truth";
+const SEEN = "Observed in the simulation";
+const EQUITY = "Equity";
+const RANGE = "Range against launch angle";
+const PATH = "Trajectory";
+const equity: Rule[] = [
+  { chart: EQUITY, phrase: /it (?:made|lost) [\d.,]+%/, trace: "The rule", at: last },
+  {
+    chart: EQUITY,
+    phrase: /holding (?:made|lost) [\d.,]+%/,
+    trace: "Simply holding",
+    at: last,
+  },
+];
+const angles: Rule[] = [
+  { chart: RANGE, phrase: /^About [\d.]+°/, trace: "Best angle", at: first },
+  {
+    chart: RANGE,
+    phrase: /With no air [^.]*?be [\d.]+°/,
+    trace: "Best angle, no air",
+    at: first,
+  },
+];
+
+const RULES: { [K in ModelId]?: readonly Rule[] } = {
+  "economy.solow": [
+    // The first year in which the two lines differ.
+    {
+      chart: "Consumption per effective worker",
+      phrase: /straight away|consume more at first/,
+      trace: "Saves",
+      at: ({ y, data }) => {
+        const same = values(data.find((t) => named(t).startsWith("Saving stays"))!).y;
+        return y.findIndex((v, i) => Math.abs(Number(v) / Number(same[i]) - 1) > 1e-9);
+      },
+    },
+    {
+      chart: "Consumption per effective worker",
+      phrase: /(?:ahead in|from|In) year (\d+)/,
+      trace: "Saves",
+      at: said,
+    },
+    {
+      chart: "Consumption per effective worker",
+      phrase: /the gain levels off/,
+      trace: "Saves",
+      at: last,
+    },
+  ],
+  "economy.multiplier": [
+    { chart: "Output Y", phrase: /in period (\d+)/, trace: "With the change", at: said },
+    { chart: "Output Y", phrase: /[Bb]y period (\d+)/, trace: "With the change", at: said },
+    {
+      chart: "Output Y",
+      phrase: /adds up to about .*? a period/,
+      trace: "With the change",
+      at: last,
+    },
+  ],
+  "economy.ad_as": [
+    { chart: GAP, phrase: /in period (\d+)/, trace: SHOCK, at: said },
+    { chart: GAP, phrase: /by period (\d+)/, trace: SHOCK, at: said },
+  ],
+  "economy.nk3": [
+    { chart: GAP, phrase: /normal by period (\d+)/, trace: SHOCK, at: said },
+    { chart: GAP, phrase: /Output got to about .*? in period (\d+)/, trace: SHOCK, at: said },
+  ],
+  "economy.nk3.impulse_responses": [
+    {
+      chart: "Output gap response",
+      phrase: /Output gets to about .*? (?:above|below) normal/,
+      trace: SHOCK,
+      at: furthest,
+    },
+    {
+      chart: "Output gap response",
+      phrase: /Output gets to about .*? takes (\d+) periods?/,
+      trace: SHOCK,
+      at: saidAfterPeak,
+    },
+  ],
+  "economy.nk3.schools": [
+    {
+      chart: GAP,
+      phrase: /Output gets to about .*? with the (.+?) assumptions/,
+      trace: "$1",
+      at: furthest,
+    },
+    {
+      chart: GAP,
+      phrase: /Output gets to about .*? against about \S+ with the (.+?) ones/,
+      trace: "$1",
+      at: furthest,
+    },
+    {
+      chart: GAP,
+      phrase: /have output getting to about \S+ (?:above|below) normal/,
+      trace: "New Classical",
+      at: furthest,
+    },
+  ],
+  "economy.nk3.monte_carlo": [
+    { chart: GAP, phrase: /either way/, trace: "9 in 10 futures (exact)", at: last },
+    { chart: GAP, phrase: /either way/, trace: "9 in 10 futures (exact, lower)", at: last },
+  ],
+  "economy.foundations.inequality": [
+    {
+      chart: "Lorenz curve",
+      phrase: /share of income goes from [\d.]+%/,
+      trace: "Before",
+      at: () => 1,
+    },
+    {
+      chart: "Lorenz curve",
+      phrase: /share of income goes from [\d.]+% to [\d.]+%/,
+      trace: "After",
+      at: () => 1,
+    },
+  ],
+  "economy.foundations.intervention": [
+    {
+      chart: "Demand and supply",
+      phrase: /Buyers pay \$?[\d.,]+ (?:more|less)/,
+      trace: "Price buyers pay",
+      at: (l) => (/more/.test(l.words[0]) ? highest(l) : lowest(l)),
+    },
+    {
+      chart: "Demand and supply",
+      phrase: /sellers (?:keep|get) \$?[\d.,]+ (?:more|less)/,
+      trace: "Price buyers pay",
+      at: (l) => (/less/.test(l.words[0]) ? lowest(l) : highest(l)),
+    },
+  ],
+  "economy.foundations.market": [
+    { chart: "Demand and supply", phrase: /from \$?[\d.,]*\d/, trace: "Equilibrium", at: first },
+    {
+      chart: "Demand and supply",
+      phrase: /from \$?[\d.,]+ to \$?[\d.,]*\d/,
+      trace: "Equilibrium",
+      at: () => 1,
+    },
+  ],
+  "physics.foundations.decay": [
+    {
+      chart: "Nuclei left",
+      phrase: /true value is ([\d.]*\d)/,
+      trace: "Expected number",
+      at: between,
+    },
+  ],
+  "physics.foundations.graphing": [
+    { chart: "Data, error bars", phrase: /between [\d.]+/, trace: "Minimum-gradient", at: last },
+    {
+      chart: "Data, error bars",
+      phrase: /between [\d.]+ and [\d.]*\d/,
+      trace: "Maximum-gradient",
+      at: last,
+    },
+  ],
+  "physics.foundations.gravity": [
+    { chart: "Field strength", phrase: /At this orbit/, trace: "This orbit", at: first },
+  ],
+  "physics.foundations.kinematics": [
+    {
+      chart: "Displacement, velocity",
+      phrase: /for an instant at ([\d.]*\d) s/,
+      trace: "v (m/s)",
+      at: between,
+    },
+    {
+      chart: "Displacement, velocity",
+      phrase: /the displacement, [^ ]+ m/,
+      trace: "s (m)",
+      at: last,
+    },
+  ],
+  "physics.foundations.shm": [
+    {
+      chart: "Displacement, velocity",
+      phrase: /set the period, ([\d.]*\d) s/,
+      trace: "x (m)",
+      at: between,
+    },
+  ],
+  "physics.foundations.uncertainty": [
+    {
+      chart: "Where the results land",
+      phrase: /either way/,
+      trace: "Range from the IB",
+      at: first,
+    },
+    { chart: "Where the results land", phrase: /either way/, trace: "Range from the IB", at: last },
+  ],
+  "physics.orbits.two_body": [
+    { chart: "Separation r", phrase: /the farthest point/, trace: "Distance apart", at: highest },
+    { chart: "Separation r", phrase: /than the closest/, trace: "Distance apart", at: lowest },
+  ],
+  "physics.oscillator": [
+    {
+      chart: "Displacement against time",
+      phrase: /as big as the one before/,
+      trace: "Displacement",
+      at: top(0),
+    },
+    {
+      chart: "Displacement against time",
+      phrase: /as big as the one before/,
+      trace: "Displacement",
+      at: top(1),
+    },
+  ],
+  "physics.oscillator.resonance_sweep": [
+    {
+      chart: "Simulated resonance curve",
+      phrase: /swings most when you push .*?(?: each side)/,
+      trace: "Biggest swing",
+      at: first,
+    },
+    {
+      chart: "Simulated resonance curve",
+      phrase: /only move it [^ ]+ m/,
+      trace: "From the formula",
+      at: first,
+    },
+  ],
+  "physics.projectile.quadratic_drag": [
+    { chart: PATH, phrase: /it landed [\d.,]+ m away/, trace: "With air", at: last },
+    { chart: PATH, phrase: /instead of [\d.,]+ m/, trace: "With no air", at: last },
+  ],
+  "physics.projectile.angle_sweep": angles,
+  "physics.projectile.quadratic_angle_sweep": angles,
+  "quant.backtest.run": equity,
+  "quant.backtest.walk_forward": equity,
+  "quant.backtest.overfit": [
+    {
+      chart: "Sharpe ratio",
+      phrase: /^The best rule/,
+      trace: "Prices used to pick it",
+      at: highest,
+    },
+    {
+      chart: "Sharpe ratio",
+      phrase: /On the later prices it .*? on average/,
+      trace: "Later prices",
+      at: bestOf("Prices used to pick it"),
+    },
+  ],
+  "quant.backtest.walk_forward.coverage": [
+    { chart: TRUTH, phrase: /true value in ([\d.]*\d)%/, trace: SEEN, at: said },
+  ],
+  "quant.stats.correlation.coverage": [
+    { chart: TRUTH, phrase: /true correlation in ([\d.]*\d)%/, trace: SEEN, at: said },
+    { chart: TRUTH, phrase: /, with ([\d.]*\d)%/, trace: SEEN, at: said },
+  ],
+  "quant.series.forecast.coverage": [
+    { chart: TRUTH, phrase: /the future in ([\d.]*\d)%/, trace: SEEN, at: said },
+    { chart: TRUTH, phrase: /it caught ([\d.]*\d)%/, trace: SEEN, at: said },
+  ],
+  "quant.stats.ols.coverage": [
+    { chart: TRUTH, phrase: /true slope in ([\d.]*\d)%/, trace: SEEN, at: said },
+    { chart: TRUTH, phrase: /, with ([\d.]*\d)%/, trace: SEEN, at: said },
+  ],
+  "quant.foundations.descriptive": [
+    {
+      chart: "Box plot",
+      phrase: /([\d.−-]*\d) stands out/,
+      trace: "outliers",
+      at: said,
+    },
+  ],
+};
+
+const named = (t: Data) => (t as { name?: string }).name ?? "";
+const values = (t: Data) => t as unknown as { x: readonly Value[]; y: readonly Value[] };
+
+/** The marks for one graph: the answer's phrases that this graph can show. */
+export function marksFor(
+  model: string,
+  answer: string,
+  title: string,
+  data: readonly Data[],
+): Mark[] {
+  const marks: Mark[] = [];
+  for (const rule of RULES[model as ModelId] ?? []) {
+    if (!title.startsWith(rule.chart)) continue;
+    const words = rule.phrase.exec(answer);
+    if (!words) continue;
+    const name = rule.trace.replace("$1", words[1] ?? "");
+    const line = data.find((t) => named(t).startsWith(name));
+    const { x, y } = line ? values(line) : { x: undefined, y: undefined };
+    const { yaxis = "y" } = (line ?? {}) as { yaxis?: string };
+    if (!Array.isArray(x) || !Array.isArray(y) || x.length === 0) continue;
+    const i = rule.at({ said: Number(words[1]?.replace("−", "-")), words, x, y, data });
+    const [px, py] = [read(x, i), read(y, i)];
+    if (px === undefined || py === undefined || i < 0) continue;
+    const after = words.index + words[0].length;
+    marks.push({ after, nth: marks.filter((m) => m.after === after).length, x: px, y: py, yaxis });
+  }
+  return marks;
+}

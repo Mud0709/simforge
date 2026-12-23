@@ -1046,7 +1046,7 @@ def test_headline_is_a_non_empty_line_with_the_elements(client: TestClient) -> N
     assert isinstance(headline, str)
     assert headline.strip()
     assert "\n" not in headline
-    assert "period" in headline
+    assert "One orbit takes 365 days" in headline
     assert record["headline"] == headline
 
 

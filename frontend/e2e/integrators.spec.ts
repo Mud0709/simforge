@@ -36,7 +36,7 @@ test("integrator study shows fitted orders near theory and log-log plots", async
   const runId = await shownRunId(page);
   await page.getByRole("link", { name: "Experiments" }).click();
   const row = logRow(page, runId);
-  await expect(row).toContainText(/rk4 p≈(3\.9|4\.0|4\.1)/);
+  await expect(row).toContainText("RK4 gains most from smaller steps");
 });
 
 test("a server-side refusal is explained to the user", async ({ page }) => {

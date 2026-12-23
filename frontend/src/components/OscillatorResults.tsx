@@ -31,7 +31,7 @@ function OscillatorChartsView({
   reference = null,
   previous = null,
 }: Props & { reference?: ModelResponse | null; previous?: ModelResponse | null }) {
-  const { series, solver, resonance, steady_state: ss, parameters } = result;
+  const { series, resonance, steady_state: ss, parameters } = result;
   const overlay = useMemo(() => overlayFor(reference, MODEL_ID, previous), [reference, previous]);
 
   const driven = (parameters.drive_amplitude ?? 0) > 0;
@@ -42,23 +42,16 @@ function OscillatorChartsView({
       {
         x: series.t,
         y: series.x,
-        name: `Displacement (numerical, ${solver.method})`,
+        name: "Displacement",
         mode: "lines",
         line: { color: NUMERICAL, width: 2 },
-      },
-      {
-        x: series.t,
-        y: series.x_exact,
-        name: "Exact (formula)",
-        mode: "lines",
-        line: { color: EXACT, width: 2, dash: "dash" },
       },
     ];
     if (series.envelope) {
       const envelope = series.envelope;
       const style = { color: "#64748b", width: 1, dash: "dot" } as const;
       // With a push, the envelope is what is left of the start, not the size of the swings.
-      const name = driven ? "What is left of the start (formula)" : "Size of the swings (formula)";
+      const name = driven ? "What is left of the start" : "Size of the swings";
       traces.push(
         {
           x: series.t,
@@ -78,7 +71,7 @@ function OscillatorChartsView({
       );
     }
     return traces;
-  }, [series, solver.method, overlay, driven]);
+  }, [series, overlay, driven]);
 
   const energy = useMemo<Data[]>(
     () => [
@@ -135,7 +128,8 @@ function OscillatorChartsView({
           follow={followTime}
         />
         <p className="note">
-          The solid curve is numerical; the dashed curve is the exact solution from its formula.
+          The line is worked out in small steps. It is compared with the exact formula under Full
+          results, checks and assumptions.
           {series.envelope
             ? driven
               ? " The dotted curves, ±R e^(−γt), show how fast the effect of the start dies away."

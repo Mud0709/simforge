@@ -37,7 +37,7 @@ test("run a projectile simulation and find it in the experiment log", async ({ p
   const runId = await shownRunId(page);
   await page.getByRole("link", { name: "Experiments" }).click();
   const row = logRow(page, runId);
-  await expect(row).toContainText(`range ${Number(expectedRange.toPrecision(6))} m`);
+  await expect(row).toContainText(`Landed ${Number(expectedRange.toPrecision(3))} m away`);
 });
 
 test("the run button stays reachable on a short window after a run", async ({ page }) => {

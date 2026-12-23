@@ -41,7 +41,10 @@ type Trace = { name?: string; x?: number[]; y?: number[] };
 /** The traces handed to a Plotly chart, read from its graph div (as e2e/nk3-irf.spec.ts). */
 const traces = async (scope: Locator, title: string) =>
   (await showGraph(scope, title)).evaluate((el) =>
-    (el as unknown as { data: Trace[] }).data.map((t) => ({ ...t })),
+    (el as unknown as { data: Trace[] }).data
+      // The dots the answer's letters point at are not one of the sets.
+      .filter((t) => t.name !== "Points in the answer")
+      .map((t) => ({ ...t })),
   );
 
 const preset = (page: Page, id: string) =>

@@ -2,11 +2,20 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import type { ReactNode } from "react";
 
+import { LabPicture } from "@/components/LabPicture";
+
 export const metadata: Metadata = { title: "Questions" };
 
-const GROUPS: { heading: string; items: { q: string; a: ReactNode }[] }[] = [
+const GROUPS: {
+  heading: string;
+  about: string;
+  picture: string;
+  items: { q: string; a: ReactNode }[];
+}[] = [
   {
     heading: "Using it",
+    about: "Getting a run going, and what to do when one won't start.",
+    picture: "Projectile",
     items: [
       {
         q: "Where do I start?",
@@ -46,6 +55,8 @@ const GROUPS: { heading: string; items: { q: string; a: ReactNode }[] }[] = [
   },
   {
     heading: "Trusting the numbers",
+    about: "How far you can rely on an answer, and where it stops being useful.",
+    picture: "Economics",
     items: [
       {
         q: "Are the answers right?",
@@ -71,6 +82,8 @@ const GROUPS: { heading: string; items: { q: string; a: ReactNode }[] }[] = [
   },
   {
     heading: "Your data and saved runs",
+    about: "What's kept, who can see it and how to get it back out.",
+    picture: "Experiments",
     items: [
       {
         q: "What happens to a file I upload?",
@@ -79,6 +92,10 @@ const GROUPS: { heading: string; items: { q: string; a: ReactNode }[] }[] = [
       {
         q: "Who can see my saved runs?",
         a: "Anyone using the same copy of SimForge. There are no accounts, so there's one shared list. If it runs on your own computer, that's just you.",
+      },
+      {
+        q: "How do I find a run again?",
+        a: "Give it a name. There's a box for it under the answer on every page that saves runs, and Experiments lists the run under that name. You can also add or change a name there later.",
       },
       {
         q: "Can I get the data out?",
@@ -102,9 +119,13 @@ export default function FaqPage() {
         </p>
       </header>
       {GROUPS.map((g) => (
-        <section key={g.heading}>
-          <h2>{g.heading}</h2>
-          <div className="faq">
+        <section key={g.heading} className="faq-group">
+          <div className="lab-intro">
+            <LabPicture lab={g.picture} />
+            <h2>{g.heading}</h2>
+            <p>{g.about}</p>
+          </div>
+          <div className="faq card">
             {g.items.map((i) => (
               <details key={i.q}>
                 <summary>{i.q}</summary>

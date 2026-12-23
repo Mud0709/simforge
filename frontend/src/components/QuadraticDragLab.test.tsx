@@ -327,8 +327,8 @@ describe("QuadraticDragLab", () => {
 
     const trajectory = charts.get("Trajectory: height against horizontal distance")!;
     expect(trajectory.map((t) => t.name)).toEqual([
-      "With air (numerical, DOP853)",
-      "With no air (exact)",
+      "With air",
+      "With no air",
       "Start, highest point and landing",
     ]);
     expect(trajectory[0]!.x).toEqual([0, 15, 30.5]);
@@ -336,7 +336,7 @@ describe("QuadraticDragLab", () => {
     expect(trajectory[1]!.line?.dash).toBe("dash");
 
     const speed = charts.get("Speed against time")!;
-    expect(speed.map((t) => t.name)).toEqual(["Speed (numerical)", "Terminal speed v_t (exact)"]);
+    expect(speed.map((t) => t.name)).toEqual(["Speed", "Terminal speed"]);
     expect(speed[0]!.y).toEqual([20, 12, 16.9]);
     // A horizontal line at v_t across the flight.
     expect(speed[1]!.x).toEqual([0, 2.4]);
@@ -381,7 +381,7 @@ describe("QuadraticDragLab", () => {
       "none: no drag (c = 0)",
     );
     const speed = charts.get("Speed against time")!;
-    expect(speed.map((t) => t.name)).toEqual(["Speed (numerical)"]);
+    expect(speed.map((t) => t.name)).toEqual(["Speed"]);
     expect(region("Visualisation").getByText(/no terminal speed in a vacuum/i)).toBeInTheDocument();
 
     const validation = region("Validation");
@@ -488,10 +488,10 @@ describe("QuadraticAngleSweepLab: the launch-angle sweep on its own page", () =>
     await screen.findByTestId("best-angle");
     const traces = charts.get("Range against launch angle")!;
     expect(traces.map((t) => t.name)).toEqual([
-      "With air (numerical, DOP853)",
-      "With no air (exact)",
-      "Best angle (numerical)",
-      "Best angle, no air (exact)",
+      "With air",
+      "With no air",
+      "Best angle",
+      "Best angle, no air",
     ]);
     expect(traces[0]!.y).toEqual([0, 31.3, 0]);
     expect(traces[1]!.y).toEqual([0, 40.7886, 0]);

@@ -43,7 +43,7 @@ test("run quadratic drag, find the run in the experiment log and reopen it", asy
   await page.getByRole("button", { name: "Physics" }).click();
   const row = logRow(page, runId);
   await expect(row).toContainText("Quadratic drag");
-  await expect(row).toContainText(`v_t ${Number(vT.toPrecision(6))} m/s`);
+  await expect(row).toContainText(/Landed [\d.]+ m away/);
   await row.getByRole("link", { name: "Open" }).click();
   await expect(page).toHaveURL(new RegExp(`/physics/projectile/quadratic-drag\\?run=${runId}`));
   await expect(page.getByText(/Loaded the inputs of run/)).toBeVisible();
@@ -101,7 +101,7 @@ test("sweep the launch angle with quadratic drag, pin it, find it in the log and
   await page.getByRole("button", { name: "Physics" }).click();
   const row = logRow(page, sweepId);
   await expect(row).toContainText("Best angle in real air");
-  await expect(row).toContainText("best angle");
+  await expect(row).toContainText("landing");
   await row.getByRole("link", { name: "Open" }).click();
   await expect(page).toHaveURL(
     new RegExp(`/physics/projectile/quadratic-drag/best-angle\\?run=${sweepId}`),

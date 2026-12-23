@@ -2113,9 +2113,9 @@ The browser only ever talks to the Next.js server (port 3000). Any request start
 `/api/` is forwarded to FastAPI (port 8000). The browser therefore never needs the
 backend's address, and there are no cross-origin (CORS) problems.
 
-### [4] The endpoint: `backend/src/simforge/api/routes/physics.py:246-250`
+### [4] The endpoint: `backend/src/simforge/api/routes/physics.py:248-252`
 
-<!-- src: backend/src/simforge/api/routes/physics.py:250-254 -->
+<!-- src: backend/src/simforge/api/routes/physics.py:248-252 -->
 ```python
 @router.post("/projectile/integrators")
 async def integrator_study(
@@ -2659,7 +2659,7 @@ explain the physics.)
 `np.linspace(0.0, 90.0, n_angles)` and calls `sweep`. The request schema
 (`backend/src/simforge/physics/projectile/schemas.py:171-181`) allows `n_angles` from 10 to 361.
 
-<!-- src: backend/src/simforge/api/routes/physics.py:300-309 -->
+<!-- src: backend/src/simforge/api/routes/physics.py:298-307 -->
 ```python
 ANGLE_SWEEP = ModelEntry(
     info=projectile.ANGLE_SWEEP_INFO,
@@ -2771,6 +2771,12 @@ or you cannot say what did it.
 42.5° throws furthest here, reaching 34.2 m." Each answer is a small function that reads the
 result and picks a sentence (`lib/workspace/answers/`). If the numbers don't support any of its
 sentences, it returns nothing. A page that says nothing is better than one that is wrong.
+
+**The answer points at the graph.** A sentence such as "pull ahead in year 42" is only useful if you
+can find year 42 on the curve. So the answer carries small letters (A, B, C) and the graph has a dot
+with the same letter. `lib/workspace/points.ts` holds the rules: which phrase, which line, and which point of
+it (the highest, the last, or the one at the year in the sentence). The dot's position is read from
+the line on screen, so a dot can't sit somewhere the curve doesn't go.
 
 **And why.** On the projectile page a second line gives the reason: "A steeper throw stays up longer,
 but covers less ground each second. The extra time doesn't make up for it." Every reason rests on one idea:
@@ -3028,6 +3034,10 @@ model needs no change to the log page: the same idea as the registry itself (Par
 headline is computed when the log is read, so runs saved before this step get one too; an old
 summary shape gets "—" instead of an error.
 
+A headline is one plain sentence with the fewest digits that still say something: "Landed 34.1 m away"
+rather than a row of codes and long decimals. The small functions in `core/formatting.py` do the rounding, and the
+full numbers stay in the stored record and the JSON export.
+
 ### 16.2 Reopening a run
 `/economy/solow?run=<id>` asks the API for that run and fills the form with its stored inputs.
 It does **not** run it: you see what will be computed and press Run yourself. An uploaded
@@ -3040,7 +3050,7 @@ Clicking "Physics" and then quickly "Economy" sends two requests. If the Physics
 second, it must not overwrite the Economy list. Each request remembers whether it is still
 wanted:
 
-<!-- src: frontend/src/components/ExperimentLog.tsx:148-160 -->
+<!-- src: frontend/src/components/ExperimentLog.tsx:138-150 -->
 ```tsx
   useEffect(() => {
     let current = true;
@@ -3059,16 +3069,17 @@ wanted:
 
 | Line | Meaning |
 |---|---|
-| 127 | This request's own flag, created when the effect runs. |
-| 130 | When its reply arrives, it is used only if the flag is still `true`. |
-| 135-137 | React calls this cleanup when `lab` changes (or the page closes), so an outdated request's flag becomes `false` and its reply is dropped. |
-| 138 | The effect reruns whenever `lab` changes. |
+| 139 | This request's own flag, created when the effect runs. |
+| 142 | When its reply arrives, it is used only if the flag is still `true`. |
+| 147-149 | React calls this cleanup when `lab` changes (or the page closes), so an outdated request's flag becomes `false` and its reply is dropped. |
+| 150 | The effect reruns whenever `lab` changes. |
 
 This kind of bug is called a **race condition**: the result depends on which of two things
 finishes first.
 
 ### 16.4 Labels are not results
-A run can have a name and a note. They live in two new columns (schema v3, migrated with a
+A run can have a name and a note. You can name it as soon as it is saved, under the answer on its
+page, or later in the log. They live in two new columns (schema v3, migrated with a
 backup in one transaction, Part 15.3). The `PATCH` endpoint accepts only those two fields:
 sending `summary` or `model_version` is refused (422), because inputs, results and
 fingerprints are the scientific record. The page shows labels as plain text: a note
@@ -4436,7 +4447,7 @@ refuse every one of them. A quadratic sweep also needs inputs the linear one doe
 a new model, `physics.projectile.quadratic_angle_sweep` v1.0.0, with its own endpoint
 (`POST /api/v1/physics/projectile/quadratic-drag/angle-sweep`) and registry entry:
 
-<!-- src: backend/src/simforge/api/routes/physics.py:711-721 -->
+<!-- src: backend/src/simforge/api/routes/physics.py:705-715 -->
 ```python
 QUADRATIC_ANGLE_SWEEP = ModelEntry(
     info=qas.MODEL_INFO,
@@ -4453,12 +4464,12 @@ QUADRATIC_ANGLE_SWEEP = ModelEntry(
 
 | Line | Meaning |
 |---|---|
-| 709-711 | The model's identity, its request type and the function that computes it. |
-| 712-718 | The **hashed inputs**: the parameters without the launch angle (a sweep tries every angle, so the field is unused, as in 11.5), the solver settings, and the number of angles. Change any of these and it is a different question. |
+| 706-708 | The model's identity, its request type and the function that computes it. |
+| 709-715 | The **hashed inputs**: the parameters without the launch angle (a sweep tries every angle, so the field is unused, as in 11.5), the solver settings, and the number of angles. Change any of these and it is a different question. |
 
 On screen, both pages share one panel. `AngleSweepPanel.tsx` became a generic `SweepPanel`
-with a small **adapter** per model: how to run it, how to label the curve ("Range
-(analytical)" against "Range (numerical, DOP853)"), whether to draw the exact drag-free curve
+with a small **adapter** per model: how to run it, how the note under the graph says the curve
+was obtained (an exact formula, or step by step with DOP853), whether to draw the exact drag-free curve
 dashed beside it, and whether to show an angles field. The linear page behaves exactly as
 before. "Both drag laws" therefore means each law's sweep on its own page; drawing linear and
 quadratic results on one chart needs a rule for which `b` matches which `c`, which is a
@@ -7131,7 +7142,8 @@ line through the origin. The "pendulum, linearised" preset plots T² against L, 
 ## Changes from the previous version of this guide
 
 **This version (one simulator layout on every page):**
-- **Rewrote 12.3** (the layout, the change sentence, warnings beside the numbers, one clock) and
+- **Rewrote 12.3** (the layout, the change sentence, lettered points, warnings beside the numbers,
+  one clock), added plain headlines (16.1) and naming at save (16.4), and rewrote
   the layout question in 12.4.
 - **Updated** 22 and 23 (the resonance page; a run plays when you press Run) and the line numbers
   for `IntegratorLab.tsx` and `timeline.ts`.

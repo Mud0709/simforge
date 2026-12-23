@@ -303,13 +303,22 @@ or no. It returns null when the numbers support none of its sentences. The integ
 the measured error and never call an energy or an orbit "kept": the claim that an energy error
 doesn't drift is made only where it is proved (symplectic methods with ωh < 2).
 
+**The answer is lettered on the graph.** `lib/workspace/points.ts` ties a phrase of the answer
+("in year 42") to a point of a line already drawn, and `AnswerPoints` puts the same A, B, C on both.
+A mark is always read from the drawn data, never worked out separately; a phrase the answer doesn't
+use, or a line the graph doesn't have, gives no mark. Legends name what a line stands for; how it was
+computed is said in the note under the graph and in the fold.
+
+**A run is named where it is saved.** `RunName` sits under the answer on every page that saves runs
+(`SaveRun` on the Quant pages) and writes through the same `PATCH` as the experiment log.
+
 **Pages about SimForge itself.** `/` (a small launcher computed in the browser from the exact no-air
 formula, then the questions), `/guide`, `/faq` and `/about` are static and linked from the footer
 (`SITE_LINKS`), so the menu bar holds simulators only. `lib/nav/menus.ts` and
 `lib/nav/foundations.ts` are the one list of pages and questions; the menus, home page, guide and
 experiment log read it, and `lib/nav/pages.test.ts` checks it against each page's source. The
-guide's picture (`public/guide/`) is a screenshot of the projectile page and has to be retaken when
-that page's layout changes.
+pictures in `public/guide/` (light and dark) are screenshots of real pages and have to be retaken
+when those pages' layout changes.
 
 **A data page is never empty.** With no dataset chosen, a Quant page offers one suited sample
 (`NeedsData`): one unsaved profile request, then the column names are filled in.

@@ -14,23 +14,13 @@ import {
   replayExperiment,
   type Recipe,
 } from "@/lib/api/client";
-import openapi from "@/lib/api/openapi.json";
 import { fileToBase64 } from "@/lib/quant/upload";
+import { NAME_MAX, NOTE_MAX } from "@/lib/runs/labels";
 import { reopenLink, runName } from "@/lib/runs/pages";
 import { parseRecipeJson } from "./RecipeEditor";
 
 /** Runs fetched at a time. A shorter page means there are no more. */
 export const PAGE_SIZE = 50;
-
-// The server's limits, read from the API contract so the two cannot disagree.
-const LABEL_LIMITS = openapi.components.schemas.RunLabels.properties as {
-  name: { anyOf: { maxLength?: number }[] };
-  note: { anyOf: { maxLength?: number }[] };
-};
-const maxLength = (field: { anyOf: { maxLength?: number }[] }) =>
-  field.anyOf.find((t) => t.maxLength !== undefined)?.maxLength;
-const NAME_MAX = maxLength(LABEL_LIMITS.name);
-const NOTE_MAX = maxLength(LABEL_LIMITS.note);
 
 type Editing = { runId: string; name: string; note: string; error: string | null };
 
@@ -251,20 +241,16 @@ export function ExperimentLog() {
                     </td>
                     <td>
                       {r.name && <strong className="run-name">{r.name}</strong>}
-                      {r.headline}
+                      <span className="run-result">{r.headline}</span>
                       {r.note && <span className="check-kind run-note">{r.note}</span>}
                       {r.replay_of && (
                         <span className="check-kind">replay of {r.replay_of.slice(0, 8)}</span>
                       )}
                     </td>
                     <td>
-                      {when(r.created_at)}
-                      <span className="check-kind">
-                        run{" "}
-                        <code title={r.run_id} data-model={`${r.model_id} v${r.model_version}`}>
-                          {r.run_id.slice(0, 8)}
-                        </code>
-                      </span>
+                      <time dateTime={r.created_at} title={`Run ${r.run_id}`}>
+                        {when(r.created_at)}
+                      </time>
                     </td>
                     <td>
                       <div className="actions-inner">
@@ -275,7 +261,7 @@ export function ExperimentLog() {
                         )}
                         <button
                           type="button"
-                          className="secondary"
+                          className="link"
                           onClick={() =>
                             setEditing({
                               runId: r.run_id,
@@ -290,7 +276,7 @@ export function ExperimentLog() {
                         {r.replay_needs_recipe ? (
                           <button
                             type="button"
-                            className="secondary"
+                            className="link"
                             disabled={replays[r.run_id]?.status === "running"}
                             onClick={() =>
                               setRecipeReplay({
@@ -304,7 +290,7 @@ export function ExperimentLog() {
                             Replay with recipe…
                           </button>
                         ) : r.replay_needs_file ? (
-                          <label className="button secondary">
+                          <label className="link">
                             Replay with file
                             <input
                               type="file"
@@ -320,7 +306,7 @@ export function ExperimentLog() {
                         ) : (
                           <button
                             type="button"
-                            className="secondary"
+                            className="link"
                             disabled={replays[r.run_id]?.status === "running"}
                             onClick={() => void replay(r)}
                           >

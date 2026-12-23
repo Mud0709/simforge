@@ -43,7 +43,7 @@ export interface SweepAdapter<R extends SweepResponse> {
   tryThis: "bestAngle" | "bestAngleAir";
   /** Runs the sweep; `nAngles` is set only when the adapter has an `angles` field. */
   run: (nAngles?: number) => Promise<R>;
-  /** The computed range curve's legend entry, saying how it was obtained. */
+  /** The computed range curve's name in the legend. */
   curveName: (sweep: R) => string;
   bestAngleLabel: (sweep: R) => string;
   bestAngleText: (sweep: R) => string;
@@ -135,7 +135,7 @@ export function SweepPanel<R extends SweepResponse>({
             {
               x: sweep.angles_deg,
               y: vacuum,
-              name: "With no air (exact)",
+              name: "With no air",
               mode: "lines",
               line: { color: EXACT, width: 2, dash: "dash" },
             } satisfies Data,
@@ -153,7 +153,7 @@ export function SweepPanel<R extends SweepResponse>({
             {
               x: [sweep.vacuum_best_angle_deg],
               y: [sweep.vacuum_best_range],
-              name: "Best angle, no air (exact)",
+              name: "Best angle, no air",
               mode: "markers",
               marker: { color: EXACT, size: 9, symbol: "diamond" },
             } satisfies Data,
@@ -288,8 +288,7 @@ export function AngleSweepPanel({
       modelId: "physics.projectile.angle_sweep",
       tryThis: "bestAngle",
       run: () => runAngleSweep({ parameters: JSON.parse(inputsKey) as ProjectileParameters }),
-      curveName: (s) =>
-        (s.parameters.drag_coefficient ?? 0) > 0 ? "With air (exact)" : "With no air (exact)",
+      curveName: (s) => ((s.parameters.drag_coefficient ?? 0) > 0 ? "With air" : "With no air"),
       bestAngleLabel: (s) =>
         `Best angle${(s.parameters.drag_coefficient ?? 0) > 0 ? " (with drag)" : ""}`,
       bestAngleText: (s) => `${s.best_angle_deg.toFixed(2)}°`,

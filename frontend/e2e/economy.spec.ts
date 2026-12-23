@@ -38,6 +38,6 @@ test("run the Solow model and find it in the experiment log", async ({ page }) =
   await page.getByRole("link", { name: "Experiments" }).click();
   const row = logRow(page, runId);
   await expect(row).toContainText(
-    `k* ${Number(kStar(0.2).toPrecision(4))} → ${Number(kStar(0.3).toPrecision(4))}`,
+    `Long-run capital rose from ${Number(kStar(0.2).toPrecision(3))} to ${Number(kStar(0.3).toPrecision(3))}`,
   );
 });

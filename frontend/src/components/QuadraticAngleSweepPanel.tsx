@@ -138,11 +138,10 @@ export function QuadraticAngleSweepPanel({
           }),
           n_angles: nAngles,
         }),
-      curveName: (s) =>
-        `${s.parameters.drag_constant ? "With air" : "Range"} (numerical, ${s.solver.method})`,
+      curveName: (s) => (s.parameters.drag_constant ? "With air" : "Range"),
       bestAngleLabel: () => "Best angle (numerical)",
       bestAngleText,
-      bestMarkerName: "Best angle (numerical)",
+      bestMarkerName: "Best angle",
       vacuumCurve: (s) => s.vacuum_ranges,
       extraStats: (s) => {
         const peaks = s.checks.find((c) => c.id === "interior_peaks");
@@ -157,8 +156,8 @@ export function QuadraticAngleSweepPanel({
       },
       notes: (s) => (
         <p className="note">
-          {s.best_angle_note} The dashed curve is the same launch with no air, from the exact
-          formula.
+          {s.best_angle_note} The solid curve is worked out in small steps. The dashed one is the
+          same launch with no air, from the exact formula.
         </p>
       ),
       angles: N_ANGLES,

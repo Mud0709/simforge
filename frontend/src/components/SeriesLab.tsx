@@ -16,6 +16,7 @@ import { CsvDownloads } from "./CsvDownloads";
 import { Graph, GraphTabs } from "./GraphTabs";
 import { PlotlyChart } from "./PlotlyChart";
 import { ReopenedNote } from "./ReopenedNote";
+import { SaveRun } from "./RunName";
 import { useReopenedRun } from "./useReopenedRun";
 import { NeedsData } from "./NeedsData";
 import { WhatHappened } from "./WhatHappened";
@@ -523,10 +524,7 @@ function AnalyseSection() {
                 <option value="ct">a constant and a trend</option>
               </select>
             </label>
-            <label className="checkbox">
-              <input type="checkbox" checked={save} onChange={(e) => setSave(e.target.checked)} />
-              Save this run to Experiments. Your file&apos;s rows and column names aren&apos;t kept.
-            </label>
+            <SaveRun save={save} onChange={setSave} run={stale ? null : result} />
             {problem && column !== "" && (
               <p className="api-error" role="alert">
                 {problem}

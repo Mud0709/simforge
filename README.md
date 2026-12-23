@@ -348,8 +348,8 @@ the interpolated quartiles and s that spreadsheets use, and the effect of y = a 
 are read as the decimals typed and every statistic is exact before it is rounded once.
 
 **Experiment log and replay** (`/experiments`). Every saved run from all three labs, newest
-first and filterable by lab, each under its page's name with a one-line result written by its model. Open a run to
-load its inputs back into its page, give it a name and a note, or replay it.
+first and filterable by lab, each under its page's name with a one-line result written by its model. Name a
+run as you save it, or later here. Open one to load its inputs back into its page, add a note, or replay it.
 Saved runs record their inputs, versions, the git commit and a SHA-256 fingerprint of the
 outputs. `POST /api/v1/experiments/{run_id}/replay` reruns one and says whether the same
 answer came back: **identical** (bit for bit), **within tolerance** (each model declares how

@@ -15,6 +15,7 @@ import { ChecksTable } from "./ChecksTable";
 import { CsvDownloads } from "./CsvDownloads";
 import { Graph, GraphTabs } from "./GraphTabs";
 import { PlotlyChart } from "./PlotlyChart";
+import { SaveRun } from "./RunName";
 import { parseBounded } from "./SeriesLab";
 import { useReopenedRun } from "./useReopenedRun";
 import { NeedsData } from "./NeedsData";
@@ -456,11 +457,7 @@ export function BacktestLab() {
               Periods per year (empty = suggested from the dates: 252 for trading days)
               <input value={qText} onChange={(e) => setQText(e.target.value)} inputMode="numeric" />
             </label>
-            <label className="checkbox">
-              <input type="checkbox" checked={save} onChange={(e) => setSave(e.target.checked)} />
-              Save to the experiment log (hashes, column positions and the settings; never names or
-              rows)
-            </label>
+            <SaveRun save={save} onChange={setSave} run={stale ? null : result} />
             <p className="note">
               Timing: a rule decides at a close using prices up to that close, and trades at the
               next close. Costs are paid from equity when a trade happens.

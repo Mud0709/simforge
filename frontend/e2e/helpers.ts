@@ -10,7 +10,7 @@ export async function shownRunId(page: Page): Promise<string> {
 /** This run's row in the experiment log. E2E tests share one database and run in parallel,
  *  so a test must find its own run by id, never "the newest row". */
 export function logRow(page: Page, runId: string): Locator {
-  return page.getByRole("row").filter({ has: page.locator(`code[title="${runId}"]`) });
+  return page.getByRole("row").filter({ has: page.locator(`time[title="Run ${runId}"]`) });
 }
 
 /**

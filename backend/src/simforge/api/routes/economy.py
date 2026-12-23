@@ -118,9 +118,8 @@ SOLOW = ModelEntry(
     rebuild=lambda inputs, _: SolowRequest.model_validate({**inputs, "save_experiment": False}),
     tolerances=_solow_tolerances,
     headline=lambda s: (
-        f"k* {fmt.sig(s['baseline_steady_state_capital'], 4)} → "
-        f"{fmt.sig(s['scenario_steady_state_capital'], 4)}, "
-        f"half-life {fmt.sig(s['half_life_years'], 3)} y"
+        "Long-run capital "
+        + fmt.moved(s["baseline_steady_state_capital"], s["scenario_steady_state_capital"])
     ),
 )
 
@@ -251,9 +250,11 @@ def _multiplier_tolerances(inputs: dict[str, Any], summary: dict[str, Any]) -> d
 
 
 def _multiplier_headline(s: dict[str, Any]) -> str:
-    long_run = s["long_run_deviation"]
-    tail = "none (no permanent shock)" if long_run is None else fmt.sig(long_run, 4)
-    return f"k {fmt.sig(s['multiplier'], 4)}, long-run ΔY {tail}"
+    end = s["long_run_deviation"]
+    head = f"Multiplier {fmt.words(s['multiplier'])}"
+    if end is None:  # no permanent shock
+        return head
+    return f"{head}, output ends {fmt.ends(end, 'higher', 'lower', 'where it started')}"
 
 
 MULTIPLIER = ModelEntry(
@@ -368,8 +369,8 @@ AD_AS = ModelEntry(
     rebuild=lambda inputs, _: AdAsRequest.model_validate({**inputs, "save_experiment": False}),
     tolerances=_ad_as_tolerances,
     headline=lambda s: (
-        f"φ {fmt.sig(s['convergence_factor'], 4)}, "
-        f"long-run Δp {fmt.sig(s['long_run_price_change'], 4)}"
+        "Prices end "
+        + fmt.ends(s["long_run_price_change"], "higher", "lower", "where they started")
     ),
 )
 
@@ -500,11 +501,10 @@ def _nk3_tolerances(inputs: dict[str, Any], summary: dict[str, Any]) -> dict[str
 
 
 def _nk3_headline(s: dict[str, Any]) -> str:
-    big, small = s["eigenvalues"]
-    return (
-        f"λ {fmt.sig(big, 4)}, {fmt.sig(small, 4)}; "
-        f"π̃* {fmt.sig(s['steady_state_inflation_gap'], 4)}"
-    )
+    gap = s["steady_state_inflation_gap"]
+    if fmt.words(gap) == "0":
+        return "Inflation returns to its target"
+    return f"Inflation ends {fmt.ends(gap, 'points above target', 'points below target', '')}"
 
 
 NK3 = ModelEntry(
@@ -644,12 +644,7 @@ def _irf_tolerances(inputs: dict[str, Any], summary: dict[str, Any]) -> dict[str
 
 
 def _irf_headline(s: dict[str, Any]) -> str:
-    sr = s.get("sacrifice_ratio")
-    x = s["output_gap"]
-    return (
-        f"x peak {fmt.sig(x['peak_value'], 4)} at lag {x['peak_lag']}; "
-        f"SR {'—' if sr is None else fmt.sig(sr, 4)}"
-    )
+    return f"Output moves by about {fmt.words(s['output_gap']['peak_value'])}% at most"
 
 
 IRF = ModelEntry(
@@ -743,11 +738,10 @@ def _schools_tolerances(inputs: dict[str, Any], summary: dict[str, Any]) -> dict
 
 
 def _schools_headline(s: dict[str, Any]) -> str:
-    return "; ".join(
-        f"{k} x peak {fmt.sig(v['output_gap']['peak_value'], 4)}, SR "
-        f"{'—' if v.get('sacrifice_ratio') is None else fmt.sig(v['sacrifice_ratio'], 4)}"
-        for k, v in s.items()
-    )
+    # Inflation: the schools differ most in how fast prices react, and output can tie.
+    peaks = {k: abs(v["inflation_gap"]["peak_value"]) for k, v in s.items()}
+    most = max(peaks, key=lambda k: peaks[k]).replace("_", " ").title()
+    return f"{len(peaks)} schools compared; inflation moves most in the {most} one"
 
 
 SCHOOLS = ModelEntry(
@@ -845,11 +839,8 @@ def _mc_tolerances(inputs: dict[str, Any], summary: dict[str, Any]) -> dict[str,
 
 
 def _mc_headline(s: dict[str, Any]) -> str:
-    x = s["output_gap"]
-    return (
-        f"x sd {fmt.sig(x['mc_sd'], 4)} (exact {fmt.sig(x['exact_sd'], 4)}) at period H, "
-        f"N {s['n_paths']}"
-    )
+    spread = fmt.words(s["output_gap"]["mc_sd"])
+    return f"Output usually within {spread}% of normal, over {s['n_paths']:,} runs"
 
 
 MONTE_CARLO = ModelEntry(
@@ -955,15 +946,21 @@ def _sens_tolerances(inputs: dict[str, Any], summary: dict[str, Any]) -> dict[st
     return rules
 
 
+_SETTING_WORDS = {
+    "a": "How spending reacts to interest rates",
+    "kappa": "How prices react to output",
+    "phi_pi": "How the bank reacts to inflation",
+    "phi_x": "How the bank reacts to output",
+    "beta": "How unemployment reacts to output",
+}
+
+
 def _sens_headline(s: dict[str, Any]) -> str:
-    base = s["base_value"]
-    shown = "undefined" if base is None else fmt.sig(base, 4)
-    top = max(
-        ((k, v["swing"]) for k, v in s["tornado"].items() if v["swing"] is not None),
-        key=lambda kv: kv[1],
-        default=None,
-    )
-    return f"base {shown}" + ("" if top is None else f", largest swing {top[0]}")
+    swings = {k: v["swing"] for k, v in s["tornado"].items() if v["swing"] is not None}
+    if not swings:
+        return "No setting could be compared"
+    top = max(swings, key=lambda k: swings[k])
+    return f"{_SETTING_WORDS.get(top, top)} matters most"
 
 
 SENSITIVITY = ModelEntry(

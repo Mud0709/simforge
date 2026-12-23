@@ -7,7 +7,9 @@ import type { NumericFieldSpec } from "@/lib/fields";
 import { readingText, readings } from "@/lib/workspace/readings";
 import { runWarnings } from "@/lib/workspace/warnings";
 import { useAbout } from "./AboutModel";
+import { AnswerPoints } from "./AnswerPoints";
 import { LabProvider, RunBar } from "./playback";
+import { RunName } from "./RunName";
 import { WhatHappened } from "./WhatHappened";
 
 type OutputRegion = "visualisation" | "results" | "assumptions" | "validation";
@@ -164,6 +166,7 @@ export function Workspace({
   const happened = result && !staleNote && (
     <WhatHappened previous={previous} current={result} fields={fields} />
   );
+  const name = <RunName run={staleNote ? null : result} />;
   const question = tryThis.length > 0 && <TryThis questions={tryThis} />;
   const caution = warnings.length > 0 && (
     <ul className="card ws-warnings" aria-label="Before you use these numbers">
@@ -174,69 +177,73 @@ export function Workspace({
   );
 
   return (
-    <LabProvider runButton={runButton}>
-      <p className="sr-only" role="status" aria-live="polite">
-        {status}
-      </p>
-      <div className={filled(scene) ? "workspace" : "workspace no-scene"}>
-        <Section id="parameters" title="Parameters" className="ws-parameters">
-          {/* Beside a scene the settings are few; a longer form would push the question out of sight. */}
-          {!filled(scene) && question}
-          {parameters}
-          {filled(scene) && question}
-        </Section>
-        {filled(scene) ? (
-          <section className="card ws-view" aria-label="Animation">
-            {scene}
-            {happened}
-          </section>
-        ) : (
-          <div className="card ws-view">
-            {graphs}
-            <RunBar />
-            {happened}
-          </div>
-        )}
-        {(filled(scene) || summary || caution || filled(notice)) && (
-          <div className="ws-below">
-            {notice}
-            {caution}
-            {filled(scene) && <div className="card ws-graph-card">{graphs}</div>}
-            {summary}
-          </div>
-        )}
-      </div>
-      <details
-        className="card ws-details"
-        open={detailsOpen}
-        onToggle={(e) => {
-          if (e.currentTarget.open !== detailsOpen) setDetailsOpen(e.currentTarget.open);
-        }}
-      >
-        <summary>Full results, checks and assumptions</summary>
-        <div className="ws-main">
-          <Section id="results" title="Results">
-            {body("results")}
+    <AnswerPoints previous={previous} current={staleNote ? null : result}>
+      <LabProvider runButton={runButton}>
+        <p className="sr-only" role="status" aria-live="polite">
+          {status}
+        </p>
+        <div className={filled(scene) ? "workspace" : "workspace no-scene"}>
+          <Section id="parameters" title="Parameters" className="ws-parameters">
+            {/* Beside a scene the settings are few; a longer form would push the question out of sight. */}
+            {!filled(scene) && question}
+            {parameters}
+            {filled(scene) && question}
           </Section>
-          <Section id="validation" title="Validation">
-            {body("validation")}
-          </Section>
-          {filled(reference) && (
-            <Section id="reference" title="Reference run">
-              {reference}
-            </Section>
+          {filled(scene) ? (
+            <section className="card ws-view" aria-label="Animation">
+              {scene}
+              {happened}
+              {name}
+            </section>
+          ) : (
+            <div className="card ws-view">
+              {graphs}
+              <RunBar />
+              {happened}
+              {name}
+            </div>
           )}
-          <Section id="assumptions" title="Assumptions">
-            {body("assumptions")}
-          </Section>
-          {filled(about) && (
-            <Section id="about" title="How the model works">
-              {about}
-            </Section>
+          {(filled(scene) || summary || caution || filled(notice)) && (
+            <div className="ws-below">
+              {notice}
+              {caution}
+              {filled(scene) && <div className="card ws-graph-card">{graphs}</div>}
+              {summary}
+            </div>
           )}
         </div>
-      </details>
-    </LabProvider>
+        <details
+          className="card ws-details"
+          open={detailsOpen}
+          onToggle={(e) => {
+            if (e.currentTarget.open !== detailsOpen) setDetailsOpen(e.currentTarget.open);
+          }}
+        >
+          <summary>Full results, checks and assumptions</summary>
+          <div className="ws-main">
+            <Section id="results" title="Results">
+              {body("results")}
+            </Section>
+            <Section id="validation" title="Validation">
+              {body("validation")}
+            </Section>
+            {filled(reference) && (
+              <Section id="reference" title="Reference run">
+                {reference}
+              </Section>
+            )}
+            <Section id="assumptions" title="Assumptions">
+              {body("assumptions")}
+            </Section>
+            {filled(about) && (
+              <Section id="about" title="How the model works">
+                {about}
+              </Section>
+            )}
+          </div>
+        </details>
+      </LabProvider>
+    </AnswerPoints>
   );
 }
 

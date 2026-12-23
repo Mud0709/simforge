@@ -24,6 +24,7 @@ import { CoverageChart } from "./CoverageChart";
 import { CsvDownloads } from "./CsvDownloads";
 import { PlotlyChart } from "./PlotlyChart";
 import { ReopenedNote } from "./ReopenedNote";
+import { SaveRun } from "./RunName";
 import { useReopenedRun } from "./useReopenedRun";
 import { NeedsData } from "./NeedsData";
 import { WhatHappened } from "./WhatHappened";
@@ -81,6 +82,9 @@ function Heatmap({
         zmax: 1,
         colorscale: "RdBu",
         reversescale: true,
+        // The number in every square, so the colour isn't the only way to read it.
+        texttemplate: "%{z:.2f}",
+        textfont: { size: 15 },
         hovertemplate: "%{y} and %{x}: %{z:.3f}<extra></extra>",
       } as Data,
     ];
@@ -268,10 +272,7 @@ function MatrixSection() {
                 ))}
               </select>
             </label>
-            <label className="checkbox">
-              <input type="checkbox" checked={save} onChange={(e) => setSave(e.target.checked)} />
-              Save this run to Experiments. Your file&apos;s rows and column names aren&apos;t kept.
-            </label>
+            <SaveRun save={save} onChange={setSave} run={stale ? null : result} />
             <button type="button" onClick={() => void run()} disabled={busy || badCount}>
               {busy ? "Computing…" : "Compute correlations"}
             </button>

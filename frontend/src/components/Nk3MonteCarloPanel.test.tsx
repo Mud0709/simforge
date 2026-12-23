@@ -543,7 +543,7 @@ describe("Nk3MonteCarloPanel: results", () => {
         expect(hit, `${title}: ${key}`).toHaveLength(1);
         expect(hit[0]!.x).toEqual(PERIODS);
         // Estimates are named as such (the median, the 50 % and the 90 % band).
-        if (key !== "q05" && key !== "q25") expect(hit[0]!.name).toMatch(/estimate/i);
+        if (key !== "q05" && key !== "q25") expect(hit[0]!.name).toMatch(/from the runs/);
       }
       // Exactly two traces are exact, and they are the exact band, dashed.
       const exact = t.filter((s) => /exact/i.test(s.name ?? ""));

@@ -120,4 +120,4 @@ def test_the_largest_request_reaches_the_cap_with_the_grid_samples() -> None:
 def test_the_headline_survives_a_tampered_stopped_reason() -> None:
     # A stored summary is data: a non-string stop reason must not crash the experiment list.
     s = {"events_total": 1, "wall_events": 0, "stopped_reason": 5, "ke_end": 2.0}
-    assert "stopped by 5" in _headline(s)
+    assert _headline(s) == "1 collision"

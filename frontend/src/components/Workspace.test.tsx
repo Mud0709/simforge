@@ -80,8 +80,8 @@ describe("Workspace", () => {
       />,
     );
     const live = container.querySelectorAll("[aria-live]");
-    expect(live).toHaveLength(1);
-    expect(live[0]).toHaveTextContent(/^Run complete\.$/);
+    // The other one is the line that says a run's name was saved, empty until then.
+    expect([...live].map((e) => e.textContent)).toEqual(["Run complete.", ""]);
   });
 
   const page = (scene?: ReactNode) => (
