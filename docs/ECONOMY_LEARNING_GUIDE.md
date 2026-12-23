@@ -2270,7 +2270,20 @@ groups); the after-policy Gini equals the closed form above; and income adds up,
 recompute the Gini with exact fractions on 200 random sets of shares and check the lower-bound
 property by grouping 100 made-up people into 5, 10 and 20 groups.
 
-### 20.6 Exercises (no solutions)
+### 20.6 Four real countries
+The buttons **Norway**, **United Kingdom**, **Brazil** and **South Africa** load the real share of
+each fifth of the people (World Bank, 2021 to 2024). Load two in turn and the curve slides from one
+to the other. Three cautions, all useful in an evaluation:
+
+- The shares mostly come *after* taxes and benefits, so the page's 20 % tax is one more on top.
+- Some countries measure income and others measure spending. People save in good years and borrow in
+  bad ones, so spending is usually spread more evenly. Comparing the two kinds is not quite fair.
+- Five groups hide the gaps inside each fifth, so this Gini is a little below the published one:
+  0.495 against 0.541 for South Africa.
+
+### 20.7 Exercises (no solutions)
+0. Which of the four countries has the lowest Gini? What tax rate, paid back equally, would bring
+   South Africa's down to it? Predict with `(1 − t)/(1 − t + s·t)`, then check.
 1. Make up quintile shares with a Gini near 0.25 and another near 0.6. Sketch both Lorenz curves
    before you run them.
 2. Keep t = 0.2 and lower s from 1 to 0 in steps. Describe what happens to the Gini, and explain

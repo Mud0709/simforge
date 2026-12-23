@@ -1164,6 +1164,22 @@ registry, the experiment log, replay and the 1.6 wiring.
   0 < |x| < 2.2e-308 (422 naming the field; 0 stays valid). The checks' relative scales
   underflowed to 0 on such inputs and gave false Fails or a 500.
 
+### 39. Pictures move only through computed values; simple pages share one lab component
+Every moving picture reads the run's own arrays (`AnimationPlayer`), so the scene, the graphs and
+the table cannot disagree. A clock that is not real time says what it counts (`unit`, `say`).
+Economics models compare equilibria and calculate no path between them. There a line may slide from
+its old place to its new one (`slide` on `PlotlyChart`, `lib/charts/slide.ts`), the finished graph
+is drawn first, the note says the places between are not computed, and `prefers-reduced-motion`
+turns it off.
+
+Four pages have settings that are a plain list of numbers. They share `SettingsLab`: each gives its
+fields, scene, graphs and table, and nothing else. A page with cases, editors or files keeps its own
+lab. **Rejected:** moving the older labs onto it now, which would change tested pages for no gain.
+
+Real datasets are bundled files with a named source and a licence that allows it
+(`samples/README.md`), read like any other sample. **Rejected:** fetching them live, which needs the
+network, changes results from day to day and breaks replay.
+
 ## API endpoints
 
 | Method | Path | Purpose |
@@ -1237,6 +1253,10 @@ registry, the experiment log, replay and the 1.6 wiring.
 | POST | `/api/v1/quant/backtest/walk-forward` | A grid of one rule's settings chosen in-sample (holdout or walk-forward) and judged out-of-sample, with Lo, Mertens and stationary-bootstrap intervals for the Sharpe ratio (roadmap 6.2) |
 | POST | `/api/v1/quant/backtest/walk-forward/coverage` | Seeded simulation: how often each Sharpe-ratio interval contains the true value (roadmap 6.2) |
 | POST | `/api/v1/quant/backtest/overfit` | Every setting of one rule in- and out-of-sample, the best's decay, the best expected on noise, a shuffle null with its p-value, PSR and DSR (roadmaps 6.3-6.4) |
+| POST | `/api/v1/physics/pendulum/simulate` | A pendulum released from up to 179°: exact, numerical and small-angle motion |
+| POST | `/api/v1/physics/charged-particle/simulate` | A charged particle circling in a uniform magnetic field |
+| POST | `/api/v1/physics/collisions/pi/simulate` | Two blocks and a wall: collisions counted against the digits of π |
+| POST | `/api/v1/physics/projectile/drag-comparison/simulate` | One throw with no air, linear drag and quadratic drag |
 | GET | `/api/v1/experiments`, `/api/v1/experiments/{run_id}` | Experiment log |
 | GET | `/api/v1/experiments?lab=&limit=&offset=` | The log, newest first, with each model's one-line headline |
 | PATCH | `/api/v1/experiments/{run_id}` | Set a run's name and note (nothing else can change) |

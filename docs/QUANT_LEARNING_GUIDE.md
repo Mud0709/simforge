@@ -541,7 +541,7 @@ def _profile_inputs(_: ProfileRequest, result: profiling.ProfileComputation) -> 
 Settings that *mean* the same thing must give the same identity, so the options are made
 canonical first: markers trimmed, de-duplicated and sorted; overrides sorted by column.
 
-<!-- src: backend/src/simforge/quant/profiling/schemas.py:64-75 -->
+<!-- src: backend/src/simforge/quant/profiling/schemas.py:66-77 -->
 ```python
     @field_validator("missing_markers")
     @classmethod
@@ -1704,7 +1704,18 @@ help?
 | Coverage | True-σ, true-parameter and Student-t rows inside the 99.9 % binomial band | Tested (seeded) |
 | Huge, tiny and explosive data | Values near 10³⁰⁰ and 10⁻³⁰⁰ give the same answers scaled; overflow is null with a note | Tested |
 
+### Real data: CO₂ and oil
+The page's own sample is now a real one: carbon dioxide at Mauna Loa, every month from 1959 to 2025
+(NOAA). It has what the invented series were built to have, a trend and a yearly season, but nobody
+chose its rules. The AR model does best here because it can follow both at once. That is a result
+about these 804 months, not proof that AR models are best.
+
+**Brent oil price** (US EIA, monthly from 1988) is there for the backtest pages. It is one market
+with one history. If a rule beats holding on it, ask what Part 18 asks: how many rules were tried?
+
 ### Exercises (no solutions)
+0. Forecast the CO₂ series 24 months ahead. Which methods miss the yearly swing, which miss the
+   climb, and which miss both?
 1. Load **Monthly series with a season**, period 12. Which methods beat seasonal naive, by how
    much, and does the per-step MAE chart say the advantage holds at every horizon?
 2. Load **Random-walk prices** without log, choose naive's bands, and read its 95 % half-width at

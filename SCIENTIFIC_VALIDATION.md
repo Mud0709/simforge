@@ -1935,7 +1935,7 @@ Two point masses on a bound orbit (e ≤ 0.99) in a plane, `POST
   machines. ω is not stored (meaningless for a circular orbit).
 - The check allowances are engineering constants, not derived bounds.
 
-## `physics.orbits.integrators` v1.0.0: long-run integrator comparison (roadmap 4.4)
+## `physics.orbits.integrators` v1.1.0: long-run integrator comparison (roadmap 4.4)
 
 Euler, RK4, symplectic Euler and velocity Verlet on the relative Kepler problem over up to 200
 orbits at fixed steps per orbit, against the exact orbit of 4.3, `POST
@@ -2116,6 +2116,48 @@ box, `POST /api/v1/physics/kinetic/gas/simulate`, the page `/physics/gas`. Code:
   when the law holds, and a pass cannot tell the finite-N law from Maxwell-Boltzmann for N ≥ 50.
 - The animation shows 100 frames; the collisions between them are not drawn.
 - Z is measured at the walls of a small box; it is not the bulk equation of state.
+
+## Four pages with moving pictures: pendulum, charged particle, π collisions and two kinds of drag
+
+`physics.pendulum`, `physics.charged_particle`, `physics.collisions.pi` and
+`physics.projectile.drag_comparison`, all v1.0.0 (2026-12-23). The first two complete the roadmap's
+nonlinear pendulum and cyclotron-motion extensions; the last completes "drag-law comparison".
+
+### What is proved, tested or only observed
+
+| Claim | How it is known |
+|---|---|
+| **Pendulum:** T = 4K(sin²(θ₀/2))/ω₀, and θ(t) from Jacobi's elliptic functions | Proved (Landau and Lifshitz, *Mechanics*, §11). Tested against the lemniscate constant at 90° (1e-14), the small-swing series T/T₀ = 1 + θ₀²/16 + 11θ₀⁴/3072 + … and the motion's Fourier series, 1° to 179° |
+| T/T₀ depends on θ₀ alone, so not on l, g or m | Proved; tested across lengths and gravities |
+| The step-by-step solution agrees, keeps its energy and returns after three periods | Tested on every run. The allowances (1e-8 and 2e-10, times 1/cos(θ₀/2)) are engineering choices, about ten times the worst error measured over every half degree |
+| **Charged particle:** r = mv/(\|q\|B), T = 2πm/(\|q\|B), the speed never changes | Proved without relativity. Tested against published constants, the scaling laws, the right-hand rule and a separate numerical solution on every run |
+| Leaving out relativity costs γ − 1 of the mass, at most 0.5 % at the page's speed limit | Formula, shown with each run |
+| **π collisions:** the count is ⌈π/arctan√(m/M)⌉ − 1 | Proved for elastic blocks (G. Galperin, *Playing pool with π*, 2003). Tested by counting: exact fractions for 1 to 3 digits, and every mass offered |
+| The count spells the digits of π | Tested for the five masses offered. For every power of 100 it is believed, not proved, and the page says so |
+| **Drag comparison:** no air and linear drag are exact; squared drag is numerical | The flights reuse `physics.projectile` and its quadratic model, and both ranges are tested against a separate RK4 written in the test (2e-6) |
+| From the ground, the squared kind takes less off the throw | Observed on the tested cases. A slow throw from high up turns it round, and the page's answer follows the run |
+
+### What a picture may show
+Every moving picture is drawn from the run's own arrays, one stored sample per frame. The two that
+cannot play in real time say so ("Normal speed"): the charged particle's circle takes nanoseconds,
+and the π page gives half its frames to equal steps of time and half to equal numbers of collisions.
+The economics graphs that slide compare two equilibria: the start and end lines are computed, the
+places between are a drawing, and the graph's note says so.
+
+### Changed models
+`physics.orbits.integrators` v1.1.0 adds each run's planet at 48 moments per orbit (cubic Hermite
+between computed steps, using the method's own velocities) beside the exact one; its errors are
+computed as before. The four coverage simulations are v1.1.0: they also return their first
+intervals, so they can be shown landing one by one. Neither change moves an earlier number.
+
+### Real data
+Bundled in `backend/src/simforge/quant/profiling/samples/` (sources and licences in its README):
+monthly CO₂ at Mauna Loa (NOAA) and the monthly Brent oil price (US EIA). The Lorenz curve page can
+load four countries' income shares (World Bank, CC BY 4.0). They are examples, not evidence for a
+model. **Tested:** yearly means of both series against the yearly figures NOAA and the EIA publish,
+and each country's five-group Gini just below the World Bank's own, which uses every household.
+
+---
 
 ## `physics.foundations.collisions` v1.0.0: IB Foundations P3, momentum and collisions (Track A2)
 
@@ -3961,7 +4003,7 @@ identities, with the 4ε allowance justified by the four roundings in Sxy/(√Sx
 The worst request (50,000 rows, 8 columns, 28 pairs) took 1.62 s (plan limit 2 s). Observed,
 not a guarantee for other machines.
 
-## `quant.stats.correlation.coverage` v1.0.0: interval coverage by simulation (roadmap 5.3)
+## `quant.stats.correlation.coverage` v1.1.0: interval coverage by simulation (roadmap 5.3)
 
 ### What it computes, and what it does not
 Seeded (PCG64) simulation: `replications` samples of n pairs with true correlation ρ, either
@@ -4077,7 +4119,7 @@ sum within 10⁻⁸ (relative) of p, an identity in real arithmetic.
 The worst request (50,000 rows, 10 predictors, every HC type) took 1.54 s (plan limit 2 s).
 Observed, not a guarantee for other machines.
 
-## `quant.stats.ols.coverage` v1.0.0: coverage of regression intervals by simulation (roadmap 5.4)
+## `quant.stats.ols.coverage` v1.1.0: coverage of regression intervals by simulation (roadmap 5.4)
 
 ### What it computes, and what it does not
 Seeded (PCG64) simulation: one design of n values x drawn log-normal(0, 0.5) and sorted, then
@@ -4223,7 +4265,7 @@ collinear lags, an initial window below max(10, m + 1, 3p + 3) or with initial +
 above the limit. Every method works on the series scaled by an exact power of two; a value that
 overflows (an explosive AR, exp of a huge log) is null with a note, never inf.
 
-### Coverage simulation: `quant.series.forecast.coverage` v1.0.0
+### Coverage simulation: `quant.series.forecast.coverage` v1.1.0
 Seeded (PCG64). Random walk (σ = 1, y₁ = e₁) or AR(1) (φ = 0.7, c = 0, σ = 1, 100 burn-in);
 n 20-1,000, h 1-20, replications 100-20,000, level 0.8 or 0.95; work replications × (n + h + 100)
 ≤ 20,000,000. Each row counts how often y_{n+h} lands inside the interval.
@@ -4387,7 +4429,7 @@ On *Prices with momentum*, lookbacks 1, 5, 10, 20, 40, rolling 250/125, long and
 an out-of-sample Sharpe ratio of about 2.4 against 1.2 for buy-and-hold; one fold scored 4.7
 in-sample and −1.8 out-of-sample.
 
-## `quant.backtest.walk_forward.coverage` v1.0.0: coverage of Sharpe-ratio intervals (roadmap 6.2)
+## `quant.backtest.walk_forward.coverage` v1.1.0: coverage of Sharpe-ratio intervals (roadmap 6.2)
 
 Simulates series of n returns with SD 1 and mean SR₀ (so the true per-period Sharpe ratio is
 SR₀) and counts how often each 95 % interval contains SR₀. Scenarios: i.i.d. normal; i.i.d.

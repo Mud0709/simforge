@@ -105,6 +105,13 @@ errors against orbit number, the last orbit against the exact ellipse, fitted gr
 observed) and the reason a run stopped early (the orbit escaped). Presets: the Earth and the Sun, an
 equal-mass binary and a comet-like e = 0.7 orbit.
 
+**Four pages built round a moving picture.** *Pendulum* (`/physics/pendulum`): a real swing of up to
+179° beside the small-swing formula, and how the period grows with the angle. *Charge in a magnetic
+field* (`/physics/charged-particle`): the circle, the force that bends it, and the same particle at
+twice the speed. *Collisions that count π* (`/physics/collisions/pi`): 3, 31, 314, 3,141 and 31,415
+collisions, counted one by one. *Two kinds of drag* (`/physics/projectile/drag-comparison`): one
+throw with no air, drag that grows with speed and drag that grows with speed squared.
+
 **Kinetic-theory gas** (`/physics/gas`, `POST /api/v1/physics/kinetic/gas/simulate`). Up to 200
 smooth, perfectly elastic discs (one or two species, one radius) in a box, in SI units, run for
 many collisions by an event-driven engine. The page shows each species' speed histogram against the

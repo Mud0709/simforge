@@ -30,13 +30,13 @@ clear purpose).
 ### Physics Lab
 | Area | Contents |
 |---|---|
-| Projectile motion | ✅ linear drag (exact, adaptive and fixed-step solutions) · ✅ range against launch angle · ✅ quadratic drag (numerical, checked against the exact vertical flight, the c → 0 limit, terminal speed, the energy balance and a conserved quantity) · ✅ angle sweep for both drag laws (each law on its own page; quadratic: a grid of numerical runs with a refined best angle and an accuracy estimate) · Core: best angle against drag strength, drag-law comparison · Ext: wind |
-| Oscillators | Core ✅: simple, damped and driven harmonic oscillator, resonance curve · Ext: nonlinear pendulum (elliptic-integral period) |
+| Projectile motion | ✅ linear drag (exact, adaptive and fixed-step solutions) · ✅ range against launch angle · ✅ quadratic drag (numerical, checked against the exact vertical flight, the c → 0 limit, terminal speed, the energy balance and a conserved quantity) · ✅ angle sweep for both drag laws (each law on its own page; quadratic: a grid of numerical runs with a refined best angle and an accuracy estimate) · ✅ drag-law comparison, both kinds matched at launch · Core: best angle against drag strength · Ext: wind |
+| Oscillators | Core ✅: simple, damped and driven harmonic oscillator, resonance curve · ✅ nonlinear pendulum (elliptic-integral period) |
 | Numerical methods workbench | ✅ Euler, RK4, implicit-drag Verlet convergence study (projectile) · ✅ symplectic Euler and velocity Verlet, long-run energy drift and event-location error, on a generic driver used by two models (the oscillator and the projectile) · Core: other time-stepping models on the same driver (orbits, later) · Ext: Boris pusher |
 | Collisions | Core: 1-D elastic and inelastic (restitution), 2-D discs, momentum and energy bookkeeping, animation |
 | Kinetic theory | Ext (after collisions are validated): a gas built from the collision engine; pressure, temperature, Maxwell-Boltzmann distribution checked statistically |
 | Orbits | ✅ two-body orbits with Kepler's equation as the exact reference, conservation laws, Kepler's laws (4.3) · Core: long-run integrator comparison · Ext: Hohmann transfer, figure-eight three-body orbit |
-| Charged particles | Ext: cyclotron motion and E×B drift (exact solutions) |
+| Charged particles | ✅ cyclotron motion (exact solution) · Ext: E×B drift |
 | Not planned | CFD, relativity, quantum mechanics (hard to validate honestly at this stage) |
 
 ### Economy Lab
@@ -48,7 +48,7 @@ clear purpose).
 | Schools of thought | Core: the same shock under named assumption sets (Keynesian, Monetarist, New Classical), framed as "what follows if you assume this" |
 | Sensitivity and uncertainty | Core: parameter sweeps, tornado charts, random AR(1) shocks with recorded seeds, fan charts |
 | Interpretation | Core: equations shown in the UI, results labelled as illustrative model output |
-| Later | Rational-expectations models (need a dedicated solver); a micro supply-and-demand market; overlaying real data imported through the Quant Lab |
+| Later | Rational-expectations models (need a dedicated solver); a micro supply-and-demand market; overlaying real data imported through the Quant Lab (real income shares are already presets on the IB inequality page) |
 
 ### Quant Research Lab
 | Area | Contents |
@@ -187,6 +187,10 @@ Performance work and a job queue only if measurement shows a need.
 - **Accessibility audit** 🔜: every page was checked with axe-core (light and dark, 1280 and 320 px wide), by
   keyboard and on a phone-sized screen, and the findings fixed; runs can be cancelled (built
   2026-12-23 on `feature/accessibility-and-leftovers`; ARCHITECTURE decision 38).
+- **Moving pictures and real data** 🔜: a pendulum, a charged particle, two kinds of drag and the π
+  collisions on pages of their own; economics curves that slide between two results; intervals that
+  land one by one; CO₂ and oil prices bundled with their sources (built 2026-12-23 on
+  `feature/moving-pictures`; ARCHITECTURE decision 39).
 - The rest of the phase (named studies, report export, Docker) is not started.
 
 ---

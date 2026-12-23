@@ -6652,6 +6652,123 @@ though no energy is added or lost?
 
 ---
 
+## Part 29 — Four moving pictures: a pendulum, a circle, π, and two kinds of air
+
+These four pages have few settings and one clear question each. The physics is close to the IB
+course; what goes beyond it is marked **[beyond IB]**.
+
+### 29.1 Does a bigger swing take longer? (`/physics/pendulum`)
+**Intuition.** Pull a pendulum further and it has further to go, but it also gets pulled back harder
+and moves faster. For small swings the two cancel exactly, so the time stays the same. For big swings
+the pull stops keeping up, and the swing takes longer.
+
+**Why.** Gravity's pull along the arc is `mg sin θ`. The IB formula swaps `sin θ` for `θ`:
+
+| θ | θ in radians | sin θ | the swap is too big by |
+|---|---|---|---|
+| 10° | 0.1745 | 0.1736 | 0.5 % |
+| 60° | 1.047 | 0.866 | 21 % |
+| 120° | 2.094 | 0.866 | 142 % |
+
+With the swap you get simple harmonic motion and `T₀ = 2π√(l/g)`. Without it, Newton's second law is
+`θ″ = −(g/l) sin θ`, and the period is **[beyond IB]**
+
+`T = T₀ · (2/π) · K(sin²(θ₀/2))`,
+
+where `K` is the *complete elliptic integral*, a function you look up or compute, like a sine. What
+matters is what is missing from the bracket: no `l`, no `g`, no `m`. A 90° swing takes 1.18 times
+the small-swing time on Earth, on the Moon, for any rod.
+
+**How we know.** Three routes that share nothing give the same motion: the formula, a step-by-step
+solver that only knows `θ″ = −(g/l) sin θ`, and, in the tests, a sum of cosines from a 19th-century
+series. Near 180° the bob almost balances on top. There a tiny error grows, so the allowance for the
+check grows too, as `1/cos(θ₀/2)`.
+
+### 29.2 What sets the size and time of the circle? (`/physics/charged-particle`)
+The magnetic force `F = qvB` is always at right angles to the velocity. A force at right angles does
+no work, so the speed never changes; it only turns the particle. A force of constant size that is
+always sideways is what circular motion needs:
+
+`qvB = mv²/r`, so `r = mv/(qB)`.
+
+One circle is `2πr` long, so `T = 2πr/v = 2πm/(qB)`. **The speed has cancelled.** A particle twice as
+fast makes a circle twice as big in the same time. That is why the dashed particle on the page always
+comes round together with the solid one, and it is how a cyclotron can use one steady frequency.
+
+The page works in elementary charges and atomic mass units. It leaves out relativity, which would
+make the particle act heavier by `γ − 1`: 0.5 % at a tenth of the speed of light, the page's limit.
+
+### 29.3 How can collisions count the digits of π? (`/physics/collisions/pi`)
+A small block sits between a wall and a big block that slides in. Nothing loses energy. If the big
+one is 100 times heavier they collide 31 times; 10,000 times heavier, 314 times.
+
+**Where the circle comes from.** Kinetic energy stays the same: `½mv² + ½MV² = E`. Call
+`x = √M · V` and `y = √m · v`. Then `x² + y² = 2E`, a circle. Every state of the two blocks is a
+point on it, and every collision jumps to another point:
+
+- hitting the wall flips `v`, so the point jumps straight across the x-axis;
+- hitting each other keeps momentum, `mv + MV = √m·y + √M·x`, which is a straight line, so the point
+  jumps along a line that always has the same slope.
+
+Two fixed directions, back and forth, cut the circle into equal arcs of `2θ`, where
+`tan θ = √(m/M)` (the inscribed-angle theorem). The jumps stop when the big block is moving away
+faster than the small one can follow. So the count is the number of whole `θ`s that fit before `π`:
+
+`N = ⌈π/θ⌉ − 1`.
+
+With `M = 10,000m`, `θ = arctan(1/100) ≈ 0.01`, and `π/0.01 = 314.16`. That is the whole trick.
+
+**Proved and not proved.** The formula is proved. That it gives π's digits needs `arctan(0.01)` to
+be close enough to 0.01, which could only fail if π had a very long run of nines at just the wrong
+place. Nobody has found one, and nobody has proved there isn't one. So the page checks its five
+cases and says no more.
+
+**Watching it.** For five digits, nearly all 31,415 collisions happen in a moment. In real time you
+would see a blur. So half the frames are spread evenly over time and half evenly over the
+collisions, and the clock shows the true time of the frame you are on.
+
+### 29.4 Does it matter which kind of air drag you use? (`/physics/projectile/drag-comparison`)
+To compare two laws fairly you have to decide what "equal" means. Here both have the same drag at
+the launch speed `v₀`: `R` times the weight.
+
+- Grows with speed: `D = R·mg·(v/v₀)`
+- Grows with speed squared: `D = R·mg·(v/v₀)²`
+
+Below `v₀` the fraction `v/v₀` is under 1, and squaring makes it smaller. At half speed the first
+kind is at a half and the second at a quarter. A throw from the ground only slows down, so the
+squared kind takes less off it: 54 m against 45 m for the default throw. Throw slowly from high up
+and the ball falls faster than `v₀`. Now squaring makes the fraction bigger, and the answer can turn
+round. The page's sentence is written from the run, so it turns round too.
+
+**This is a choice, not a fact about air.** Match them at another speed and the paths move. For a
+real ball the squared kind is the one that fits.
+
+### 29.5 A picture is a claim
+Animation is persuasive, so it has rules here:
+
+1. Every position on screen comes from the run, not from the drawing code.
+2. When the clock is not real time, the page says so.
+3. When a model has no path, only a start and an end (a market before and after a tax), the lines may
+   slide so you can see which one moved, but the note says the places between are not calculated.
+
+The code: `frontend/src/components/animation/` has one small file per picture, and
+`frontend/src/components/SettingsLab.tsx` is the page all four share.
+
+### Checkpoint and exercises (no solutions)
+**Checkpoint.** On the charged-particle page, why does doubling the speed leave the time alone, while
+on the pendulum page a bigger swing takes longer?
+
+- **E29.1** Use the pendulum page to find the angle at which a swing takes twice the small-swing time.
+  How would the answer change on the Moon? Predict first.
+- **E29.2** A student times 10 swings from 20° and gets `g` from `T₀ = 2π√(l/g)`. By about how many
+  per cent is their `g` wrong because of the angle alone? Is it too big or too small?
+- **E29.3** A proton and an alpha particle have the same kinetic energy. Work out the ratio of their
+  radii, then check it by setting the speeds.
+- **E29.4** Draw the circle of 29.3 for equal masses. Mark all 4 points and check that 3 collisions
+  is right.
+- **E29.5** Find a throw for which both kinds of drag give the same range within 1 %. Is it one where
+  drag hardly matters, or one where the two effects cancel?
+
 ## Part F1 — IB Foundations: momentum, impulse and collisions
 
 *IB Physics A.2 (momentum, impulse, collisions and explosions: 1-D SL, 2-D HL) with energy from
@@ -7249,7 +7366,12 @@ line through the origin. The "pendulum, linearised" preset plots T² against L, 
 
 ## Changes from the previous version of this guide
 
-**This version (cancelling and accessibility):**
+**This version (moving pictures):**
+- **Added Part 29:** the pendulum at any swing, the circle of a charge in a magnetic field, the
+  collisions that count π, two kinds of drag, and rules for honest animation; exercises
+  E29.1-E29.5.
+
+**Earlier (cancelling and accessibility):**
 - **Added 12.4** (stopping a run, describing a graph in words, keeping the keyboard's place, smooth
   orbit paths) and a question in 12.5; **rewrote** the client and proxy steps in the request walk
   ([2] and [3]).
