@@ -592,6 +592,30 @@ CASES: list[tuple[str, str, dict[str, Any], bytes | None]] = [
         },
         None,
     ),
+    (  # a big swing, where the exact and small-angle motions part
+        "physics.pendulum",
+        "/api/v1/physics/pendulum/simulate",
+        {"theta0_deg": 137.5, "length": 1.35, "g": 9.79, "mass": 0.45},
+        None,
+    ),
+    (  # an ion in a reversed field
+        "physics.charged_particle",
+        "/api/v1/physics/charged-particle/simulate",
+        {"charge": -2.0, "mass": 31.98, "speed": 2.75e5, "field": -1.15},
+        None,
+    ),
+    (
+        "physics.collisions.pi",
+        "/api/v1/physics/collisions/pi/simulate",
+        {"digits": 4, "speed": 1.7},
+        None,
+    ),
+    (  # from a height, where the fall can pass the launch speed
+        "physics.projectile.drag_comparison",
+        "/api/v1/physics/projectile/drag-comparison/simulate",
+        {"initial_speed": 17.5, "launch_angle_deg": 33.0, "launch_height": 12.0, "drag_share": 0.8},
+        None,
+    ),
 ]
 
 

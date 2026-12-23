@@ -28,6 +28,7 @@ from simforge.api.routes import (
     orbits,
     oscillator,
     physics,
+    physics_more,
     quant,
 )
 from simforge.config import Settings
@@ -65,6 +66,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     for router in (
         health.router,
         physics.router,
+        physics_more.router,
         collisions.router,
         orbits.router,
         kinetic.router,

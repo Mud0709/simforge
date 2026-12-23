@@ -1696,6 +1696,275 @@
         "title": "CategoryCount",
         "type": "object"
       },
+      "ChargedCurves": {
+        "additionalProperties": false,
+        "description": "Two circles. The particle starts at the left edge of its circle's centre line, moving up.",
+        "properties": {
+          "t": {
+            "description": "s",
+            "items": {
+              "type": "number"
+            },
+            "title": "T",
+            "type": "array"
+          },
+          "vx": {
+            "description": "m/s",
+            "items": {
+              "type": "number"
+            },
+            "title": "Vx",
+            "type": "array"
+          },
+          "vy": {
+            "description": "m/s",
+            "items": {
+              "type": "number"
+            },
+            "title": "Vy",
+            "type": "array"
+          },
+          "x": {
+            "description": "Step-by-step solution, in m.",
+            "items": {
+              "type": "number"
+            },
+            "title": "X",
+            "type": "array"
+          },
+          "x_exact": {
+            "description": "The circle, in m.",
+            "items": {
+              "type": "number"
+            },
+            "title": "X Exact",
+            "type": "array"
+          },
+          "x_fast": {
+            "description": "The same particle at twice the speed, in m.",
+            "items": {
+              "type": "number"
+            },
+            "title": "X Fast",
+            "type": "array"
+          },
+          "y": {
+            "description": "Step-by-step solution, in m.",
+            "items": {
+              "type": "number"
+            },
+            "title": "Y",
+            "type": "array"
+          },
+          "y_exact": {
+            "description": "The circle, in m.",
+            "items": {
+              "type": "number"
+            },
+            "title": "Y Exact",
+            "type": "array"
+          },
+          "y_fast": {
+            "description": "The same particle at twice the speed, in m.",
+            "items": {
+              "type": "number"
+            },
+            "title": "Y Fast",
+            "type": "array"
+          }
+        },
+        "required": [
+          "t",
+          "x",
+          "y",
+          "vx",
+          "vy",
+          "x_exact",
+          "y_exact",
+          "x_fast",
+          "y_fast"
+        ],
+        "title": "ChargedCurves",
+        "type": "object"
+      },
+      "ChargedOut": {
+        "additionalProperties": false,
+        "properties": {
+          "acceleration": {
+            "description": "v\u00b2/r, in m/s\u00b2.",
+            "title": "Acceleration",
+            "type": "number"
+          },
+          "direction": {
+            "enum": [
+              "clockwise",
+              "anticlockwise"
+            ],
+            "title": "Direction",
+            "type": "string"
+          },
+          "force": {
+            "description": "F = |q|vB, in N.",
+            "title": "Force",
+            "type": "number"
+          },
+          "frequency": {
+            "description": "1/T, in Hz.",
+            "title": "Frequency",
+            "type": "number"
+          },
+          "kinetic_energy": {
+            "description": "\u00bdmv\u00b2, in J.",
+            "title": "Kinetic Energy",
+            "type": "number"
+          },
+          "mass_error": {
+            "description": "The share by which Newton's mass is too small at this speed, \u03b3 \u2212 1.",
+            "title": "Mass Error",
+            "type": "number"
+          },
+          "period": {
+            "description": "T = 2\u03c0m/(|q|B), in s.",
+            "title": "Period",
+            "type": "number"
+          },
+          "radius": {
+            "description": "r = mv/(|q|B), in m.",
+            "title": "Radius",
+            "type": "number"
+          }
+        },
+        "required": [
+          "radius",
+          "period",
+          "frequency",
+          "force",
+          "acceleration",
+          "kinetic_energy",
+          "direction",
+          "mass_error"
+        ],
+        "title": "ChargedOut",
+        "type": "object"
+      },
+      "ChargedRequest": {
+        "additionalProperties": false,
+        "description": "The speed stops at a tenth of the speed of light, where Newton's mass is 0.5% too small.",
+        "properties": {
+          "charge": {
+            "default": 1.0,
+            "description": "Charge q, in units of e; not 0.",
+            "maximum": 20.0,
+            "minimum": -20.0,
+            "title": "Charge",
+            "type": "number"
+          },
+          "field": {
+            "default": 0.5,
+            "description": "Magnetic field B, in T; positive points out of the screen, negative into it; not 0.",
+            "maximum": 20.0,
+            "minimum": -20.0,
+            "title": "Field",
+            "type": "number"
+          },
+          "mass": {
+            "default": 1.007276,
+            "description": "Mass m, in atomic mass units u.",
+            "maximum": 300.0,
+            "minimum": 0.0005,
+            "title": "Mass",
+            "type": "number"
+          },
+          "save_experiment": {
+            "default": true,
+            "title": "Save Experiment",
+            "type": "boolean"
+          },
+          "speed": {
+            "default": 1000000.0,
+            "description": "Speed v, in m/s.",
+            "maximum": 29979000.0,
+            "minimum": 1000.0,
+            "title": "Speed",
+            "type": "number"
+          }
+        },
+        "title": "ChargedRequest",
+        "type": "object"
+      },
+      "ChargedResponse": {
+        "additionalProperties": false,
+        "properties": {
+          "assumptions": {
+            "items": {
+              "$ref": "#/components/schemas/Assumption"
+            },
+            "title": "Assumptions",
+            "type": "array"
+          },
+          "charge": {
+            "title": "Charge",
+            "type": "number"
+          },
+          "checks": {
+            "items": {
+              "$ref": "#/components/schemas/ValidationCheck"
+            },
+            "title": "Checks",
+            "type": "array"
+          },
+          "curves": {
+            "$ref": "#/components/schemas/ChargedCurves"
+          },
+          "field": {
+            "title": "Field",
+            "type": "number"
+          },
+          "mass": {
+            "title": "Mass",
+            "type": "number"
+          },
+          "metadata": {
+            "$ref": "#/components/schemas/RunMetadata"
+          },
+          "model": {
+            "$ref": "#/components/schemas/ModelInfo"
+          },
+          "motion": {
+            "$ref": "#/components/schemas/ChargedOut"
+          },
+          "speed": {
+            "title": "Speed",
+            "type": "number"
+          },
+          "speed_curve": {
+            "$ref": "#/components/schemas/SpeedCurve"
+          },
+          "units": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "title": "Units",
+            "type": "object"
+          }
+        },
+        "required": [
+          "model",
+          "charge",
+          "mass",
+          "speed",
+          "field",
+          "units",
+          "assumptions",
+          "motion",
+          "curves",
+          "speed_curve",
+          "checks",
+          "metadata"
+        ],
+        "title": "ChargedResponse",
+        "type": "object"
+      },
       "CircularOrbit": {
         "additionalProperties": false,
         "description": "A small body on a circular orbit round a planet or star (SL and HL).",
@@ -4031,6 +4300,147 @@
         "title": "DiscsResponse",
         "type": "object"
       },
+      "DragComparisonRequest": {
+        "additionalProperties": false,
+        "description": "The two kinds of drag are matched at launch: there each is ``drag_share`` of the weight.\nThe bounds on speed and height also bound the work: below 5 m/s a fall of 100 m would pass\nthousands of drag lengths, and the page solves about 70 throws.",
+        "properties": {
+          "drag_share": {
+            "default": 1.0,
+            "description": "Air resistance at launch as a multiple of the weight, the same for both kinds of drag.",
+            "maximum": 5.0,
+            "minimum": 0.05,
+            "title": "Drag Share",
+            "type": "number"
+          },
+          "gravity": {
+            "default": 9.81,
+            "description": "g, in m/s\u00b2.",
+            "maximum": 30.0,
+            "minimum": 1.0,
+            "title": "Gravity",
+            "type": "number"
+          },
+          "initial_speed": {
+            "default": 30.0,
+            "description": "Launch speed v\u2080, in m/s.",
+            "maximum": 100.0,
+            "minimum": 5.0,
+            "title": "Initial Speed",
+            "type": "number"
+          },
+          "launch_angle_deg": {
+            "default": 45.0,
+            "description": "Launch angle above the ground, in \u00b0.",
+            "maximum": 85.0,
+            "minimum": 5.0,
+            "title": "Launch Angle Deg",
+            "type": "number"
+          },
+          "launch_height": {
+            "default": 0.0,
+            "description": "Height h, in m.",
+            "maximum": 100.0,
+            "minimum": 0.0,
+            "title": "Launch Height",
+            "type": "number"
+          },
+          "save_experiment": {
+            "default": true,
+            "title": "Save Experiment",
+            "type": "boolean"
+          }
+        },
+        "title": "DragComparisonRequest",
+        "type": "object"
+      },
+      "DragComparisonResponse": {
+        "additionalProperties": false,
+        "properties": {
+          "angles": {
+            "description": "\u00b0",
+            "items": {
+              "type": "number"
+            },
+            "title": "Angles",
+            "type": "array"
+          },
+          "assumptions": {
+            "items": {
+              "$ref": "#/components/schemas/Assumption"
+            },
+            "title": "Assumptions",
+            "type": "array"
+          },
+          "checks": {
+            "items": {
+              "$ref": "#/components/schemas/ValidationCheck"
+            },
+            "title": "Checks",
+            "type": "array"
+          },
+          "drag_share": {
+            "title": "Drag Share",
+            "type": "number"
+          },
+          "flights": {
+            "description": "No air, linear drag, quadratic drag.",
+            "items": {
+              "$ref": "#/components/schemas/Flight"
+            },
+            "title": "Flights",
+            "type": "array"
+          },
+          "force_curve": {
+            "$ref": "#/components/schemas/ForceCurve"
+          },
+          "gravity": {
+            "title": "Gravity",
+            "type": "number"
+          },
+          "initial_speed": {
+            "title": "Initial Speed",
+            "type": "number"
+          },
+          "launch_angle_deg": {
+            "title": "Launch Angle Deg",
+            "type": "number"
+          },
+          "launch_height": {
+            "title": "Launch Height",
+            "type": "number"
+          },
+          "metadata": {
+            "$ref": "#/components/schemas/RunMetadata"
+          },
+          "model": {
+            "$ref": "#/components/schemas/ModelInfo"
+          },
+          "units": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "title": "Units",
+            "type": "object"
+          }
+        },
+        "required": [
+          "model",
+          "initial_speed",
+          "launch_angle_deg",
+          "launch_height",
+          "drag_share",
+          "gravity",
+          "units",
+          "assumptions",
+          "flights",
+          "angles",
+          "force_curve",
+          "checks",
+          "metadata"
+        ],
+        "title": "DragComparisonResponse",
+        "type": "object"
+      },
       "DropColumns": {
         "additionalProperties": false,
         "properties": {
@@ -5403,6 +5813,118 @@
         "title": "FitRule",
         "type": "object"
       },
+      "Flight": {
+        "additionalProperties": false,
+        "properties": {
+          "air": {
+            "enum": [
+              "none",
+              "linear",
+              "quadratic"
+            ],
+            "title": "Air",
+            "type": "string"
+          },
+          "best_angle_deg": {
+            "description": "The angle that throws furthest, in \u00b0.",
+            "title": "Best Angle Deg",
+            "type": "number"
+          },
+          "best_range": {
+            "description": "m",
+            "title": "Best Range",
+            "type": "number"
+          },
+          "drag_rate": {
+            "description": "0; b/m in 1/s for linear; c/m in 1/m for quadratic.",
+            "title": "Drag Rate",
+            "type": "number"
+          },
+          "flight_time": {
+            "description": "s",
+            "title": "Flight Time",
+            "type": "number"
+          },
+          "impact_speed": {
+            "description": "m/s",
+            "title": "Impact Speed",
+            "type": "number"
+          },
+          "max_height": {
+            "description": "m",
+            "title": "Max Height",
+            "type": "number"
+          },
+          "method": {
+            "description": "Exact formula, or numerical (DOP853).",
+            "title": "Method",
+            "type": "string"
+          },
+          "range": {
+            "description": "m",
+            "title": "Range",
+            "type": "number"
+          },
+          "range_by_angle": {
+            "description": "m, at the response's `angles`",
+            "items": {
+              "type": "number"
+            },
+            "title": "Range By Angle",
+            "type": "array"
+          },
+          "speed": {
+            "description": "m/s",
+            "items": {
+              "type": "number"
+            },
+            "title": "Speed",
+            "type": "array"
+          },
+          "t": {
+            "description": "s, from launch to landing",
+            "items": {
+              "type": "number"
+            },
+            "title": "T",
+            "type": "array"
+          },
+          "x": {
+            "description": "m",
+            "items": {
+              "type": "number"
+            },
+            "title": "X",
+            "type": "array"
+          },
+          "y": {
+            "description": "m",
+            "items": {
+              "type": "number"
+            },
+            "title": "Y",
+            "type": "array"
+          }
+        },
+        "required": [
+          "air",
+          "method",
+          "drag_rate",
+          "range",
+          "flight_time",
+          "max_height",
+          "impact_speed",
+          "best_angle_deg",
+          "best_range",
+          "t",
+          "x",
+          "y",
+          "speed",
+          "range_by_angle"
+        ],
+        "title": "Flight",
+        "type": "object"
+      },
       "FloorLoss": {
         "additionalProperties": false,
         "description": "The two parts of a binding floor's deadweight loss.",
@@ -5491,6 +6013,41 @@
           "test_sharpe"
         ],
         "title": "FoldRow",
+        "type": "object"
+      },
+      "ForceCurve": {
+        "additionalProperties": false,
+        "description": "Drag as a multiple of the weight; the two meet at the launch speed.",
+        "properties": {
+          "linear": {
+            "items": {
+              "type": "number"
+            },
+            "title": "Linear",
+            "type": "array"
+          },
+          "quadratic": {
+            "items": {
+              "type": "number"
+            },
+            "title": "Quadratic",
+            "type": "array"
+          },
+          "speed": {
+            "description": "m/s",
+            "items": {
+              "type": "number"
+            },
+            "title": "Speed",
+            "type": "array"
+          }
+        },
+        "required": [
+          "speed",
+          "linear",
+          "quadratic"
+        ],
+        "title": "ForceCurve",
         "type": "object"
       },
       "ForcePulse": {
@@ -15943,6 +16500,259 @@
         "title": "PathSeries",
         "type": "object"
       },
+      "PendulumCurves": {
+        "additionalProperties": false,
+        "properties": {
+          "kinetic": {
+            "description": "\u00bdmv\u00b2, in J.",
+            "items": {
+              "type": "number"
+            },
+            "title": "Kinetic",
+            "type": "array"
+          },
+          "potential": {
+            "description": "mgl(1 \u2212 cos \u03b8), in J.",
+            "items": {
+              "type": "number"
+            },
+            "title": "Potential",
+            "type": "array"
+          },
+          "speed": {
+            "description": "Speed of the bob along the arc (signed), in m/s.",
+            "items": {
+              "type": "number"
+            },
+            "title": "Speed",
+            "type": "array"
+          },
+          "t": {
+            "description": "Three exact periods, in s.",
+            "items": {
+              "type": "number"
+            },
+            "title": "T",
+            "type": "array"
+          },
+          "theta": {
+            "description": "Exact angle, in \u00b0.",
+            "items": {
+              "type": "number"
+            },
+            "title": "Theta",
+            "type": "array"
+          },
+          "theta_numerical": {
+            "description": "Angle from DOP853, in \u00b0.",
+            "items": {
+              "type": "number"
+            },
+            "title": "Theta Numerical",
+            "type": "array"
+          },
+          "theta_small": {
+            "description": "Small-angle prediction \u03b8\u2080 cos \u03c9\u2080t, in \u00b0.",
+            "items": {
+              "type": "number"
+            },
+            "title": "Theta Small",
+            "type": "array"
+          }
+        },
+        "required": [
+          "t",
+          "theta",
+          "theta_numerical",
+          "theta_small",
+          "speed",
+          "kinetic",
+          "potential"
+        ],
+        "title": "PendulumCurves",
+        "type": "object"
+      },
+      "PendulumOut": {
+        "additionalProperties": false,
+        "properties": {
+          "energy": {
+            "description": "mgl(1 \u2212 cos \u03b8\u2080), in J, zero at the bottom.",
+            "title": "Energy",
+            "type": "number"
+          },
+          "max_height": {
+            "description": "Height of the release above the bottom, in m.",
+            "title": "Max Height",
+            "type": "number"
+          },
+          "max_speed": {
+            "description": "Speed at the bottom, \u221a(2gl(1 \u2212 cos \u03b8\u2080)), in m/s.",
+            "title": "Max Speed",
+            "type": "number"
+          },
+          "omega0": {
+            "description": "\u03c9\u2080 = \u221a(g/l), in rad/s.",
+            "title": "Omega0",
+            "type": "number"
+          },
+          "period": {
+            "description": "Exact period T, in s.",
+            "title": "Period",
+            "type": "number"
+          },
+          "period_ratio": {
+            "description": "T divided by the small-angle period.",
+            "title": "Period Ratio",
+            "type": "number"
+          },
+          "rod_force_bottom": {
+            "description": "Pull of the rod at the bottom, in N.",
+            "title": "Rod Force Bottom",
+            "type": "number"
+          },
+          "rod_force_release": {
+            "description": "Pull of the rod at release, mg cos \u03b8\u2080, in N; negative means it pushes.",
+            "title": "Rod Force Release",
+            "type": "number"
+          },
+          "small_angle_period": {
+            "description": "2\u03c0\u221a(l/g), in s.",
+            "title": "Small Angle Period",
+            "type": "number"
+          }
+        },
+        "required": [
+          "omega0",
+          "period",
+          "small_angle_period",
+          "period_ratio",
+          "max_speed",
+          "max_height",
+          "energy",
+          "rod_force_bottom",
+          "rod_force_release"
+        ],
+        "title": "PendulumOut",
+        "type": "object"
+      },
+      "PendulumRequest": {
+        "additionalProperties": false,
+        "description": "Bounds are chosen limits: past 179\u00b0 a tiny change in the start changes the period a lot.",
+        "properties": {
+          "g": {
+            "default": 9.81,
+            "description": "Gravitational field strength g, in N/kg.",
+            "maximum": 30.0,
+            "minimum": 1.0,
+            "title": "G",
+            "type": "number"
+          },
+          "length": {
+            "default": 1.0,
+            "description": "Rod length l, in m.",
+            "maximum": 50.0,
+            "minimum": 0.05,
+            "title": "Length",
+            "type": "number"
+          },
+          "mass": {
+            "default": 0.2,
+            "description": "Mass of the bob m, in kg.",
+            "maximum": 100.0,
+            "minimum": 0.01,
+            "title": "Mass",
+            "type": "number"
+          },
+          "save_experiment": {
+            "default": true,
+            "title": "Save Experiment",
+            "type": "boolean"
+          },
+          "theta0_deg": {
+            "default": 120.0,
+            "description": "Release angle \u03b8\u2080 from straight down, in \u00b0.",
+            "maximum": 179.0,
+            "minimum": 1.0,
+            "title": "Theta0 Deg",
+            "type": "number"
+          }
+        },
+        "title": "PendulumRequest",
+        "type": "object"
+      },
+      "PendulumResponse": {
+        "additionalProperties": false,
+        "properties": {
+          "assumptions": {
+            "items": {
+              "$ref": "#/components/schemas/Assumption"
+            },
+            "title": "Assumptions",
+            "type": "array"
+          },
+          "checks": {
+            "items": {
+              "$ref": "#/components/schemas/ValidationCheck"
+            },
+            "title": "Checks",
+            "type": "array"
+          },
+          "curves": {
+            "$ref": "#/components/schemas/PendulumCurves"
+          },
+          "g": {
+            "title": "G",
+            "type": "number"
+          },
+          "length": {
+            "title": "Length",
+            "type": "number"
+          },
+          "mass": {
+            "title": "Mass",
+            "type": "number"
+          },
+          "metadata": {
+            "$ref": "#/components/schemas/RunMetadata"
+          },
+          "model": {
+            "$ref": "#/components/schemas/ModelInfo"
+          },
+          "pendulum": {
+            "$ref": "#/components/schemas/PendulumOut"
+          },
+          "period_curve": {
+            "$ref": "#/components/schemas/PeriodCurve"
+          },
+          "theta0_deg": {
+            "title": "Theta0 Deg",
+            "type": "number"
+          },
+          "units": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "title": "Units",
+            "type": "object"
+          }
+        },
+        "required": [
+          "model",
+          "theta0_deg",
+          "length",
+          "g",
+          "mass",
+          "units",
+          "assumptions",
+          "pendulum",
+          "curves",
+          "period_curve",
+          "checks",
+          "metadata"
+        ],
+        "title": "PendulumResponse",
+        "type": "object"
+      },
       "PendulumSHM": {
         "additionalProperties": false,
         "description": "A simple pendulum at small angles: \u03c9 = \u221a(g/l) (SL); x is the arc length l\u03b8.",
@@ -15995,6 +16805,33 @@
           }
         },
         "title": "PendulumSHM",
+        "type": "object"
+      },
+      "PeriodCurve": {
+        "additionalProperties": false,
+        "properties": {
+          "period": {
+            "description": "Exact period for this rod and g, in s.",
+            "items": {
+              "type": "number"
+            },
+            "title": "Period",
+            "type": "array"
+          },
+          "theta0_deg": {
+            "description": "Release angle, in \u00b0.",
+            "items": {
+              "type": "number"
+            },
+            "title": "Theta0 Deg",
+            "type": "array"
+          }
+        },
+        "required": [
+          "theta0_deg",
+          "period"
+        ],
+        "title": "PeriodCurve",
         "type": "object"
       },
       "PermutationNull": {
@@ -16061,6 +16898,259 @@
           "p_value"
         ],
         "title": "PermutationNull",
+        "type": "object"
+      },
+      "PiCircle": {
+        "additionalProperties": false,
+        "description": "The two speeds after each collision, each times the square root of its block's mass and\ndivided by the start's, so that keeping the energy means staying on a circle of radius 1.",
+        "properties": {
+          "big": {
+            "items": {
+              "type": "number"
+            },
+            "title": "Big",
+            "type": "array"
+          },
+          "every": {
+            "description": "Every how many collisions a point is given.",
+            "title": "Every",
+            "type": "integer"
+          },
+          "small": {
+            "items": {
+              "type": "number"
+            },
+            "title": "Small",
+            "type": "array"
+          }
+        },
+        "required": [
+          "small",
+          "big",
+          "every"
+        ],
+        "title": "PiCircle",
+        "type": "object"
+      },
+      "PiFrames": {
+        "additionalProperties": false,
+        "description": "The picture's frames. Half are evenly spaced in time and half evenly spaced in collisions,\nso the squeeze, where most collisions happen in an instant, can be watched.",
+        "properties": {
+          "count": {
+            "description": "Collisions so far.",
+            "items": {
+              "type": "integer"
+            },
+            "title": "Count",
+            "type": "array"
+          },
+          "t": {
+            "description": "s",
+            "items": {
+              "type": "number"
+            },
+            "title": "T",
+            "type": "array"
+          },
+          "v_big": {
+            "description": "m/s, positive away from the wall",
+            "items": {
+              "type": "number"
+            },
+            "title": "V Big",
+            "type": "array"
+          },
+          "v_small": {
+            "description": "m/s, positive away from the wall",
+            "items": {
+              "type": "number"
+            },
+            "title": "V Small",
+            "type": "array"
+          },
+          "x_big": {
+            "description": "Left edge of the big block, in m from the wall.",
+            "items": {
+              "type": "number"
+            },
+            "title": "X Big",
+            "type": "array"
+          },
+          "x_small": {
+            "description": "Left edge of the small block, in m from the wall.",
+            "items": {
+              "type": "number"
+            },
+            "title": "X Small",
+            "type": "array"
+          }
+        },
+        "required": [
+          "t",
+          "x_small",
+          "x_big",
+          "v_small",
+          "v_big",
+          "count"
+        ],
+        "title": "PiFrames",
+        "type": "object"
+      },
+      "PiRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "digits": {
+            "default": 3,
+            "description": "Digits of \u03c0 to look for: the big block is 100^(digits \u2212 1) times as heavy.",
+            "maximum": 5.0,
+            "minimum": 1.0,
+            "title": "Digits",
+            "type": "integer"
+          },
+          "save_experiment": {
+            "default": true,
+            "title": "Save Experiment",
+            "type": "boolean"
+          },
+          "speed": {
+            "default": 1.0,
+            "description": "Speed of the big block at the start, in m/s.",
+            "maximum": 100.0,
+            "minimum": 0.1,
+            "title": "Speed",
+            "type": "number"
+          }
+        },
+        "title": "PiRequest",
+        "type": "object"
+      },
+      "PiResponse": {
+        "additionalProperties": false,
+        "properties": {
+          "assumptions": {
+            "items": {
+              "$ref": "#/components/schemas/Assumption"
+            },
+            "title": "Assumptions",
+            "type": "array"
+          },
+          "big_width": {
+            "description": "m",
+            "title": "Big Width",
+            "type": "number"
+          },
+          "block_collisions": {
+            "title": "Block Collisions",
+            "type": "integer"
+          },
+          "checks": {
+            "items": {
+              "$ref": "#/components/schemas/ValidationCheck"
+            },
+            "title": "Checks",
+            "type": "array"
+          },
+          "circle": {
+            "$ref": "#/components/schemas/PiCircle"
+          },
+          "closest": {
+            "description": "Smallest distance of the big block from the wall, less the small block's width, in m.",
+            "title": "Closest",
+            "type": "number"
+          },
+          "collisions": {
+            "description": "Collisions counted by the simulation.",
+            "title": "Collisions",
+            "type": "integer"
+          },
+          "digits": {
+            "title": "Digits",
+            "type": "integer"
+          },
+          "formula": {
+            "description": "\u2308\u03c0/arctan \u221a(m/M)\u2309 \u2212 1, the count the geometry predicts.",
+            "title": "Formula",
+            "type": "integer"
+          },
+          "frames": {
+            "$ref": "#/components/schemas/PiFrames"
+          },
+          "last_collision": {
+            "description": "Time of the last collision, in s.",
+            "title": "Last Collision",
+            "type": "number"
+          },
+          "mass_ratio": {
+            "description": "Big mass divided by small mass.",
+            "title": "Mass Ratio",
+            "type": "number"
+          },
+          "metadata": {
+            "$ref": "#/components/schemas/RunMetadata"
+          },
+          "model": {
+            "$ref": "#/components/schemas/ModelInfo"
+          },
+          "pi_digits": {
+            "description": "The first digits of \u03c0, without the point.",
+            "title": "Pi Digits",
+            "type": "string"
+          },
+          "small_width": {
+            "description": "m",
+            "title": "Small Width",
+            "type": "number"
+          },
+          "speed": {
+            "title": "Speed",
+            "type": "number"
+          },
+          "units": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "title": "Units",
+            "type": "object"
+          },
+          "v_big_end": {
+            "description": "m/s",
+            "title": "V Big End",
+            "type": "number"
+          },
+          "v_small_end": {
+            "description": "m/s",
+            "title": "V Small End",
+            "type": "number"
+          },
+          "wall_collisions": {
+            "title": "Wall Collisions",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "model",
+          "digits",
+          "speed",
+          "units",
+          "assumptions",
+          "mass_ratio",
+          "small_width",
+          "big_width",
+          "collisions",
+          "wall_collisions",
+          "block_collisions",
+          "formula",
+          "pi_digits",
+          "last_collision",
+          "closest",
+          "v_small_end",
+          "v_big_end",
+          "frames",
+          "circle",
+          "checks",
+          "metadata"
+        ],
+        "title": "PiResponse",
         "type": "object"
       },
       "PlanetTrack": {
@@ -17799,6 +18889,18 @@
               },
               {
                 "$ref": "#/components/schemas/InterventionResponse"
+              },
+              {
+                "$ref": "#/components/schemas/PendulumResponse"
+              },
+              {
+                "$ref": "#/components/schemas/ChargedResponse"
+              },
+              {
+                "$ref": "#/components/schemas/PiResponse"
+              },
+              {
+                "$ref": "#/components/schemas/DragComparisonResponse"
               }
             ],
             "title": "Response"
@@ -21364,6 +22466,42 @@
           "ks_pvalue"
         ],
         "title": "SpeciesOut",
+        "type": "object"
+      },
+      "SpeedCurve": {
+        "additionalProperties": false,
+        "properties": {
+          "period": {
+            "description": "s, the same at every speed",
+            "items": {
+              "type": "number"
+            },
+            "title": "Period",
+            "type": "array"
+          },
+          "radius": {
+            "description": "m",
+            "items": {
+              "type": "number"
+            },
+            "title": "Radius",
+            "type": "array"
+          },
+          "speed": {
+            "description": "m/s",
+            "items": {
+              "type": "number"
+            },
+            "title": "Speed",
+            "type": "array"
+          }
+        },
+        "required": [
+          "speed",
+          "radius",
+          "period"
+        ],
+        "title": "SpeedCurve",
         "type": "object"
       },
       "SpeedHistogram": {
@@ -25445,6 +26583,94 @@
         ]
       }
     },
+    "/api/v1/physics/charged-particle/info": {
+      "get": {
+        "operationId": "charged_info_api_v1_physics_charged_particle_info_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ModelInfo"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Charged Info",
+        "tags": [
+          "physics"
+        ]
+      }
+    },
+    "/api/v1/physics/charged-particle/presets": {
+      "get": {
+        "operationId": "charged_presets_api_v1_physics_charged_particle_presets_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "additionalProperties": true,
+                    "type": "object"
+                  },
+                  "title": "Response Charged Presets Api V1 Physics Charged Particle Presets Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Charged Presets",
+        "tags": [
+          "physics"
+        ]
+      }
+    },
+    "/api/v1/physics/charged-particle/simulate": {
+      "post": {
+        "operationId": "simulate_charged_api_v1_physics_charged_particle_simulate_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ChargedRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ChargedResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Simulate Charged",
+        "tags": [
+          "physics"
+        ]
+      }
+    },
     "/api/v1/physics/collisions/discs/info": {
       "get": {
         "operationId": "collisions_discs_info_api_v1_physics_collisions_discs_info_get",
@@ -25616,6 +26842,94 @@
           }
         },
         "summary": "Simulate Collisions Line",
+        "tags": [
+          "physics"
+        ]
+      }
+    },
+    "/api/v1/physics/collisions/pi/info": {
+      "get": {
+        "operationId": "pi_info_api_v1_physics_collisions_pi_info_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ModelInfo"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Pi Info",
+        "tags": [
+          "physics"
+        ]
+      }
+    },
+    "/api/v1/physics/collisions/pi/presets": {
+      "get": {
+        "operationId": "pi_presets_api_v1_physics_collisions_pi_presets_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "additionalProperties": true,
+                    "type": "object"
+                  },
+                  "title": "Response Pi Presets Api V1 Physics Collisions Pi Presets Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Pi Presets",
+        "tags": [
+          "physics"
+        ]
+      }
+    },
+    "/api/v1/physics/collisions/pi/simulate": {
+      "post": {
+        "operationId": "simulate_pi_api_v1_physics_collisions_pi_simulate_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PiRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PiResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Simulate Pi",
         "tags": [
           "physics"
         ]
@@ -26008,6 +27322,94 @@
         ]
       }
     },
+    "/api/v1/physics/pendulum/info": {
+      "get": {
+        "operationId": "pendulum_info_api_v1_physics_pendulum_info_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ModelInfo"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Pendulum Info",
+        "tags": [
+          "physics"
+        ]
+      }
+    },
+    "/api/v1/physics/pendulum/presets": {
+      "get": {
+        "operationId": "pendulum_presets_api_v1_physics_pendulum_presets_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "additionalProperties": true,
+                    "type": "object"
+                  },
+                  "title": "Response Pendulum Presets Api V1 Physics Pendulum Presets Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Pendulum Presets",
+        "tags": [
+          "physics"
+        ]
+      }
+    },
+    "/api/v1/physics/pendulum/simulate": {
+      "post": {
+        "operationId": "simulate_pendulum_api_v1_physics_pendulum_simulate_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PendulumRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PendulumResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Simulate Pendulum",
+        "tags": [
+          "physics"
+        ]
+      }
+    },
     "/api/v1/physics/projectile/angle-sweep": {
       "post": {
         "operationId": "projectile_angle_sweep_api_v1_physics_projectile_angle_sweep_post",
@@ -26044,6 +27446,94 @@
           }
         },
         "summary": "Projectile Angle Sweep",
+        "tags": [
+          "physics"
+        ]
+      }
+    },
+    "/api/v1/physics/projectile/drag-comparison/info": {
+      "get": {
+        "operationId": "comparison_info_api_v1_physics_projectile_drag_comparison_info_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ModelInfo"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Comparison Info",
+        "tags": [
+          "physics"
+        ]
+      }
+    },
+    "/api/v1/physics/projectile/drag-comparison/presets": {
+      "get": {
+        "operationId": "comparison_presets_api_v1_physics_projectile_drag_comparison_presets_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "additionalProperties": true,
+                    "type": "object"
+                  },
+                  "title": "Response Comparison Presets Api V1 Physics Projectile Drag Comparison Presets Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Comparison Presets",
+        "tags": [
+          "physics"
+        ]
+      }
+    },
+    "/api/v1/physics/projectile/drag-comparison/simulate": {
+      "post": {
+        "operationId": "simulate_comparison_api_v1_physics_projectile_drag_comparison_simulate_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DragComparisonRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DragComparisonResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Simulate Comparison",
         "tags": [
           "physics"
         ]

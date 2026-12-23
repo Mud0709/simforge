@@ -2282,5 +2282,124 @@
    "producer_surplus": 9856.6875,
    "quantity_traded": 41.875
   }
+ },
+ {
+  "environment": {
+   "cpu": "Intel(R) Xeon(R) Processor @ 2.10GHz",
+   "numpy_version": "2.5.4",
+   "platform": "linux-x86_64",
+   "scipy_version": "1.18.1"
+  },
+  "inputs": {
+   "g": 9.79,
+   "length": 1.35,
+   "mass": 0.45,
+   "theta0_deg": 137.5
+  },
+  "model_id": "physics.pendulum",
+  "model_version": "1.0.0",
+  "output_digest": "21c118508e4b08bf9569320d285aff2cf3b9ddad73a67bf6f561ce5725624e39",
+  "summary": {
+   "energy": 10.33232666487795,
+   "max_height": 2.345324404693667,
+   "max_speed": 6.776536862137031,
+   "omega0": 2.6929262618667913,
+   "period": 3.639898014312208,
+   "period_ratio": 1.5600330841838674,
+   "rod_force_bottom": 19.712650614634,
+   "rod_force_release": -3.2480753073170012,
+   "small_angle_period": 2.3332184754379255
+  }
+ },
+ {
+  "environment": {
+   "cpu": "Intel(R) Xeon(R) Processor @ 2.10GHz",
+   "numpy_version": "2.5.4",
+   "platform": "linux-x86_64",
+   "scipy_version": "1.18.1"
+  },
+  "inputs": {
+   "charge": -2.0,
+   "field": -1.15,
+   "mass": 31.98,
+   "speed": 275000.0
+  },
+  "model_id": "physics.charged_particle",
+  "model_version": "1.0.0",
+  "output_digest": "929fd0095087655819324f623a9f48e1a40153c0a5fdd91c99f9c48ee32f0cc0",
+  "summary": {
+   "acceleration": 1908285569225.1462,
+   "direction": "clockwise",
+   "force": 1.0133767210049999e-13,
+   "frequency": 1104411.2042658662,
+   "kinetic_energy": 2.0079964907223297e-15,
+   "mass_error": 4.2072106795445105e-07,
+   "period": 9.054598469640921e-07,
+   "radius": 0.039629812864280745
+  }
+ },
+ {
+  "environment": {
+   "cpu": "Intel(R) Xeon(R) Processor @ 2.10GHz",
+   "numpy_version": "2.5.4",
+   "platform": "linux-x86_64",
+   "scipy_version": "1.18.1"
+  },
+  "inputs": {
+   "digits": 4,
+   "speed": 1.7
+  },
+  "model_id": "physics.collisions.pi",
+  "model_version": "1.0.0",
+  "output_digest": "3ded5320d43c6eaa9e32c7899dcaa6ba086f777fd4744bf6ceba622f0e38f20c",
+  "summary": {
+   "collisions": 3141,
+   "formula": 3141,
+   "last_collision": 1.990794411197475,
+   "v_big_end": 1.699999859682767,
+   "v_small_end": 0.6907084127480543,
+   "wall_collisions": 1570
+  }
+ },
+ {
+  "environment": {
+   "cpu": "Intel(R) Xeon(R) Processor @ 2.10GHz",
+   "numpy_version": "2.5.4",
+   "platform": "linux-x86_64",
+   "scipy_version": "1.18.1"
+  },
+  "inputs": {
+   "drag_share": 0.8,
+   "gravity": 9.81,
+   "initial_speed": 17.5,
+   "launch_angle_deg": 33.0,
+   "launch_height": 12.0
+  },
+  "model_id": "physics.projectile.drag_comparison",
+  "model_version": "1.0.0",
+  "output_digest": "8553498afb8bc0d3408f2c13f24529e5ef6fe1ea5a456bbd07817dd9a9bea1b1",
+  "summary": {
+   "linear": {
+    "best_angle_deg": 22.452752190899968,
+    "flight_time": 2.863646802341356,
+    "impact_speed": 13.791901972312294,
+    "max_height": 15.612079454022963,
+    "range": 23.66614327574728
+   },
+   "none": {
+    "best_angle_deg": 36.939666913342975,
+    "flight_time": 2.812895102613919,
+    "impact_speed": 23.27423468129511,
+    "max_height": 16.630145337870445,
+    "range": 41.28411583240205
+   },
+   "quadratic": {
+    "best_angle_deg": 29.80557460088529,
+    "flight_time": 2.800616637096657,
+    "impact_speed": 15.296103963753719,
+    "max_height": 15.71451831812168,
+    "range": 26.970099550520136
+   }
+  }
  }
 ]

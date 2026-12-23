@@ -42,6 +42,7 @@ from simforge.api.routes.physics import (
     QUADRATIC_ANGLE_SWEEP,
     QUADRATIC_DRAG,
 )
+from simforge.api.routes.physics_more import CHARGED, COMPARISON, PENDULUM, PI
 from simforge.api.routes.quant import (
     BACKTEST_OVERFIT,
     BACKTEST_RUN,
@@ -107,6 +108,10 @@ ENTRIES: tuple[ModelEntry[Any, Any, Any], ...] = (
     FOUNDATIONS_GRAPHING,
     INEQUALITY,
     INTERVENTION,
+    PENDULUM,
+    CHARGED,
+    PI,
+    COMPARISON,
 )
 
 _BY_ID = {entry.info.id: entry for entry in ENTRIES}

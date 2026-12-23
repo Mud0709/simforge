@@ -49,6 +49,7 @@ from simforge.api.routes.physics import (
     QUADRATIC_ANGLE_SWEEP,
     QUADRATIC_DRAG,
 )
+from simforge.api.routes.physics_more import CHARGED, COMPARISON, PENDULUM, PI
 from simforge.api.routes.quant import (
     BACKTEST_OVERFIT,
     BACKTEST_RUN,
@@ -87,7 +88,9 @@ from simforge.foundations.physics.shm.schemas import FoundationsShmResponse
 from simforge.foundations.physics.uncertainty.schemas import FoundationsUncertaintyResponse
 from simforge.foundations.quant.descriptive.schemas import DescriptiveResponse
 from simforge.persistence.experiments import ExperimentRecord, ExperimentRepository
+from simforge.physics.charged.schemas import ChargedResponse
 from simforge.physics.collisions.discs_schemas import DiscsResponse
+from simforge.physics.collisions.pi_schemas import PiResponse
 from simforge.physics.collisions.schemas import LineResponse
 from simforge.physics.kinetic.gas_schemas import GasResponse
 from simforge.physics.orbits.integrator_schemas import OrbitIntegratorResponse
@@ -95,6 +98,8 @@ from simforge.physics.orbits.schemas import TwoBodyResponse
 from simforge.physics.oscillator.integrator_schemas import OscillatorIntegratorResponse
 from simforge.physics.oscillator.resonance_sweep_schemas import ResonanceSweepResponse
 from simforge.physics.oscillator.schemas import OscillatorResponse
+from simforge.physics.pendulum.schemas import PendulumResponse
+from simforge.physics.projectile.comparison_schemas import DragComparisonResponse
 from simforge.physics.projectile.integrator_schemas import IntegratorStudyResponse
 from simforge.physics.projectile.quadratic_schemas import (
     QuadraticAngleSweepResponse,
@@ -179,7 +184,11 @@ ModelResponse = Annotated[
     | Annotated[FoundationsUncertaintyResponse, Tag(FOUNDATIONS_UNCERTAINTY.info.id)]
     | Annotated[FoundationsGraphingResponse, Tag(FOUNDATIONS_GRAPHING.info.id)]
     | Annotated[InequalityResponse, Tag(INEQUALITY.info.id)]
-    | Annotated[InterventionResponse, Tag(INTERVENTION.info.id)],
+    | Annotated[InterventionResponse, Tag(INTERVENTION.info.id)]
+    | Annotated[PendulumResponse, Tag(PENDULUM.info.id)]
+    | Annotated[ChargedResponse, Tag(CHARGED.info.id)]
+    | Annotated[PiResponse, Tag(PI.info.id)]
+    | Annotated[DragComparisonResponse, Tag(COMPARISON.info.id)],
     Discriminator(_model_id),
 ]
 

@@ -932,6 +932,57 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  "/api/v1/physics/charged-particle/info": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Charged Info */
+    get: operations["charged_info_api_v1_physics_charged_particle_info_get"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/physics/charged-particle/presets": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Charged Presets */
+    get: operations["charged_presets_api_v1_physics_charged_particle_presets_get"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/physics/charged-particle/simulate": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** Simulate Charged */
+    post: operations["simulate_charged_api_v1_physics_charged_particle_simulate_post"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   "/api/v1/physics/collisions/discs/info": {
     parameters: {
       query?: never;
@@ -1028,6 +1079,57 @@ export interface paths {
     put?: never;
     /** Simulate Collisions Line */
     post: operations["simulate_collisions_line_api_v1_physics_collisions_line_simulate_post"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/physics/collisions/pi/info": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Pi Info */
+    get: operations["pi_info_api_v1_physics_collisions_pi_info_get"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/physics/collisions/pi/presets": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Pi Presets */
+    get: operations["pi_presets_api_v1_physics_collisions_pi_presets_get"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/physics/collisions/pi/simulate": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** Simulate Pi */
+    post: operations["simulate_pi_api_v1_physics_collisions_pi_simulate_post"];
     delete?: never;
     options?: never;
     head?: never;
@@ -1238,6 +1340,57 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  "/api/v1/physics/pendulum/info": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Pendulum Info */
+    get: operations["pendulum_info_api_v1_physics_pendulum_info_get"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/physics/pendulum/presets": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Pendulum Presets */
+    get: operations["pendulum_presets_api_v1_physics_pendulum_presets_get"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/physics/pendulum/simulate": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** Simulate Pendulum */
+    post: operations["simulate_pendulum_api_v1_physics_pendulum_simulate_post"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   "/api/v1/physics/projectile/angle-sweep": {
     parameters: {
       query?: never;
@@ -1249,6 +1402,57 @@ export interface paths {
     put?: never;
     /** Projectile Angle Sweep */
     post: operations["projectile_angle_sweep_api_v1_physics_projectile_angle_sweep_post"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/physics/projectile/drag-comparison/info": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Comparison Info */
+    get: operations["comparison_info_api_v1_physics_projectile_drag_comparison_info_get"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/physics/projectile/drag-comparison/presets": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Comparison Presets */
+    get: operations["comparison_presets_api_v1_physics_projectile_drag_comparison_presets_get"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/physics/projectile/drag-comparison/simulate": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** Simulate Comparison */
+    post: operations["simulate_comparison_api_v1_physics_projectile_drag_comparison_simulate_post"];
     delete?: never;
     options?: never;
     head?: never;
@@ -2317,6 +2521,159 @@ export interface components {
       count: number;
       /** Value */
       value: string;
+    };
+    /**
+     * ChargedCurves
+     * @description Two circles. The particle starts at the left edge of its circle's centre line, moving up.
+     */
+    ChargedCurves: {
+      /**
+       * T
+       * @description s
+       */
+      t: number[];
+      /**
+       * Vx
+       * @description m/s
+       */
+      vx: number[];
+      /**
+       * Vy
+       * @description m/s
+       */
+      vy: number[];
+      /**
+       * X
+       * @description Step-by-step solution, in m.
+       */
+      x: number[];
+      /**
+       * X Exact
+       * @description The circle, in m.
+       */
+      x_exact: number[];
+      /**
+       * X Fast
+       * @description The same particle at twice the speed, in m.
+       */
+      x_fast: number[];
+      /**
+       * Y
+       * @description Step-by-step solution, in m.
+       */
+      y: number[];
+      /**
+       * Y Exact
+       * @description The circle, in m.
+       */
+      y_exact: number[];
+      /**
+       * Y Fast
+       * @description The same particle at twice the speed, in m.
+       */
+      y_fast: number[];
+    };
+    /** ChargedOut */
+    ChargedOut: {
+      /**
+       * Acceleration
+       * @description v²/r, in m/s².
+       */
+      acceleration: number;
+      /**
+       * Direction
+       * @enum {string}
+       */
+      direction: "clockwise" | "anticlockwise";
+      /**
+       * Force
+       * @description F = |q|vB, in N.
+       */
+      force: number;
+      /**
+       * Frequency
+       * @description 1/T, in Hz.
+       */
+      frequency: number;
+      /**
+       * Kinetic Energy
+       * @description ½mv², in J.
+       */
+      kinetic_energy: number;
+      /**
+       * Mass Error
+       * @description The share by which Newton's mass is too small at this speed, γ − 1.
+       */
+      mass_error: number;
+      /**
+       * Period
+       * @description T = 2πm/(|q|B), in s.
+       */
+      period: number;
+      /**
+       * Radius
+       * @description r = mv/(|q|B), in m.
+       */
+      radius: number;
+    };
+    /**
+     * ChargedRequest
+     * @description The speed stops at a tenth of the speed of light, where Newton's mass is 0.5% too small.
+     */
+    ChargedRequest: {
+      /**
+       * Charge
+       * @description Charge q, in units of e; not 0.
+       * @default 1
+       */
+      charge?: number;
+      /**
+       * Field
+       * @description Magnetic field B, in T; positive points out of the screen, negative into it; not 0.
+       * @default 0.5
+       */
+      field?: number;
+      /**
+       * Mass
+       * @description Mass m, in atomic mass units u.
+       * @default 1.007276
+       */
+      mass?: number;
+      /**
+       * Save Experiment
+       * @default true
+       */
+      save_experiment?: boolean;
+      /**
+       * Speed
+       * @description Speed v, in m/s.
+       * @default 1000000
+       */
+      speed?: number;
+    };
+    /** ChargedResponse */
+    ChargedResponse: {
+      /** Assumptions */
+      assumptions: components["schemas"]["Assumption"][];
+      /** Charge */
+      charge: number;
+      /** Checks */
+      checks: components["schemas"]["ValidationCheck"][];
+      curves: components["schemas"]["ChargedCurves"];
+      /** Field */
+      field: number;
+      /** Mass */
+      mass: number;
+      metadata: components["schemas"]["RunMetadata"];
+      model: components["schemas"]["ModelInfo"];
+      motion: components["schemas"]["ChargedOut"];
+      /** Speed */
+      speed: number;
+      speed_curve: components["schemas"]["SpeedCurve"];
+      /** Units */
+      units: {
+        [key: string]: string;
+      };
     };
     /**
      * CircularOrbit
@@ -3463,6 +3820,83 @@ export interface components {
       /** Wall Restitution */
       wall_restitution: number;
     };
+    /**
+     * DragComparisonRequest
+     * @description The two kinds of drag are matched at launch: there each is ``drag_share`` of the weight.
+     *     The bounds on speed and height also bound the work: below 5 m/s a fall of 100 m would pass
+     *     thousands of drag lengths, and the page solves about 70 throws.
+     */
+    DragComparisonRequest: {
+      /**
+       * Drag Share
+       * @description Air resistance at launch as a multiple of the weight, the same for both kinds of drag.
+       * @default 1
+       */
+      drag_share?: number;
+      /**
+       * Gravity
+       * @description g, in m/s².
+       * @default 9.81
+       */
+      gravity?: number;
+      /**
+       * Initial Speed
+       * @description Launch speed v₀, in m/s.
+       * @default 30
+       */
+      initial_speed?: number;
+      /**
+       * Launch Angle Deg
+       * @description Launch angle above the ground, in °.
+       * @default 45
+       */
+      launch_angle_deg?: number;
+      /**
+       * Launch Height
+       * @description Height h, in m.
+       * @default 0
+       */
+      launch_height?: number;
+      /**
+       * Save Experiment
+       * @default true
+       */
+      save_experiment?: boolean;
+    };
+    /** DragComparisonResponse */
+    DragComparisonResponse: {
+      /**
+       * Angles
+       * @description °
+       */
+      angles: number[];
+      /** Assumptions */
+      assumptions: components["schemas"]["Assumption"][];
+      /** Checks */
+      checks: components["schemas"]["ValidationCheck"][];
+      /** Drag Share */
+      drag_share: number;
+      /**
+       * Flights
+       * @description No air, linear drag, quadratic drag.
+       */
+      flights: components["schemas"]["Flight"][];
+      force_curve: components["schemas"]["ForceCurve"];
+      /** Gravity */
+      gravity: number;
+      /** Initial Speed */
+      initial_speed: number;
+      /** Launch Angle Deg */
+      launch_angle_deg: number;
+      /** Launch Height */
+      launch_height: number;
+      metadata: components["schemas"]["RunMetadata"];
+      model: components["schemas"]["ModelInfo"];
+      /** Units */
+      units: {
+        [key: string]: string;
+      };
+    };
     /** DropColumns */
     DropColumns: {
       /** Columns */
@@ -4051,6 +4485,79 @@ export interface components {
       /** Roundoff Safety Factor */
       roundoff_safety_factor: number;
     };
+    /** Flight */
+    Flight: {
+      /**
+       * Air
+       * @enum {string}
+       */
+      air: "none" | "linear" | "quadratic";
+      /**
+       * Best Angle Deg
+       * @description The angle that throws furthest, in °.
+       */
+      best_angle_deg: number;
+      /**
+       * Best Range
+       * @description m
+       */
+      best_range: number;
+      /**
+       * Drag Rate
+       * @description 0; b/m in 1/s for linear; c/m in 1/m for quadratic.
+       */
+      drag_rate: number;
+      /**
+       * Flight Time
+       * @description s
+       */
+      flight_time: number;
+      /**
+       * Impact Speed
+       * @description m/s
+       */
+      impact_speed: number;
+      /**
+       * Max Height
+       * @description m
+       */
+      max_height: number;
+      /**
+       * Method
+       * @description Exact formula, or numerical (DOP853).
+       */
+      method: string;
+      /**
+       * Range
+       * @description m
+       */
+      range: number;
+      /**
+       * Range By Angle
+       * @description m, at the response's `angles`
+       */
+      range_by_angle: number[];
+      /**
+       * Speed
+       * @description m/s
+       */
+      speed: number[];
+      /**
+       * T
+       * @description s, from launch to landing
+       */
+      t: number[];
+      /**
+       * X
+       * @description m
+       */
+      x: number[];
+      /**
+       * Y
+       * @description m
+       */
+      y: number[];
+    };
     /**
      * FloorLoss
      * @description The two parts of a binding floor's deadweight loss.
@@ -4100,6 +4607,21 @@ export interface components {
        * @description First train period (series position).
        */
       train_start: number;
+    };
+    /**
+     * ForceCurve
+     * @description Drag as a multiple of the weight; the two meet at the launch speed.
+     */
+    ForceCurve: {
+      /** Linear */
+      linear: number[];
+      /** Quadratic */
+      quadratic: number[];
+      /**
+       * Speed
+       * @description m/s
+       */
+      speed: number[];
     };
     /** ForcePulse */
     ForcePulse: {
@@ -8869,6 +9391,151 @@ export interface components {
        */
       y: number[];
     };
+    /** PendulumCurves */
+    PendulumCurves: {
+      /**
+       * Kinetic
+       * @description ½mv², in J.
+       */
+      kinetic: number[];
+      /**
+       * Potential
+       * @description mgl(1 − cos θ), in J.
+       */
+      potential: number[];
+      /**
+       * Speed
+       * @description Speed of the bob along the arc (signed), in m/s.
+       */
+      speed: number[];
+      /**
+       * T
+       * @description Three exact periods, in s.
+       */
+      t: number[];
+      /**
+       * Theta
+       * @description Exact angle, in °.
+       */
+      theta: number[];
+      /**
+       * Theta Numerical
+       * @description Angle from DOP853, in °.
+       */
+      theta_numerical: number[];
+      /**
+       * Theta Small
+       * @description Small-angle prediction θ₀ cos ω₀t, in °.
+       */
+      theta_small: number[];
+    };
+    /** PendulumOut */
+    PendulumOut: {
+      /**
+       * Energy
+       * @description mgl(1 − cos θ₀), in J, zero at the bottom.
+       */
+      energy: number;
+      /**
+       * Max Height
+       * @description Height of the release above the bottom, in m.
+       */
+      max_height: number;
+      /**
+       * Max Speed
+       * @description Speed at the bottom, √(2gl(1 − cos θ₀)), in m/s.
+       */
+      max_speed: number;
+      /**
+       * Omega0
+       * @description ω₀ = √(g/l), in rad/s.
+       */
+      omega0: number;
+      /**
+       * Period
+       * @description Exact period T, in s.
+       */
+      period: number;
+      /**
+       * Period Ratio
+       * @description T divided by the small-angle period.
+       */
+      period_ratio: number;
+      /**
+       * Rod Force Bottom
+       * @description Pull of the rod at the bottom, in N.
+       */
+      rod_force_bottom: number;
+      /**
+       * Rod Force Release
+       * @description Pull of the rod at release, mg cos θ₀, in N; negative means it pushes.
+       */
+      rod_force_release: number;
+      /**
+       * Small Angle Period
+       * @description 2π√(l/g), in s.
+       */
+      small_angle_period: number;
+    };
+    /**
+     * PendulumRequest
+     * @description Bounds are chosen limits: past 179° a tiny change in the start changes the period a lot.
+     */
+    PendulumRequest: {
+      /**
+       * G
+       * @description Gravitational field strength g, in N/kg.
+       * @default 9.81
+       */
+      g?: number;
+      /**
+       * Length
+       * @description Rod length l, in m.
+       * @default 1
+       */
+      length?: number;
+      /**
+       * Mass
+       * @description Mass of the bob m, in kg.
+       * @default 0.2
+       */
+      mass?: number;
+      /**
+       * Save Experiment
+       * @default true
+       */
+      save_experiment?: boolean;
+      /**
+       * Theta0 Deg
+       * @description Release angle θ₀ from straight down, in °.
+       * @default 120
+       */
+      theta0_deg?: number;
+    };
+    /** PendulumResponse */
+    PendulumResponse: {
+      /** Assumptions */
+      assumptions: components["schemas"]["Assumption"][];
+      /** Checks */
+      checks: components["schemas"]["ValidationCheck"][];
+      curves: components["schemas"]["PendulumCurves"];
+      /** G */
+      g: number;
+      /** Length */
+      length: number;
+      /** Mass */
+      mass: number;
+      metadata: components["schemas"]["RunMetadata"];
+      model: components["schemas"]["ModelInfo"];
+      pendulum: components["schemas"]["PendulumOut"];
+      period_curve: components["schemas"]["PeriodCurve"];
+      /** Theta0 Deg */
+      theta0_deg: number;
+      /** Units */
+      units: {
+        [key: string]: string;
+      };
+    };
     /**
      * PendulumSHM
      * @description A simple pendulum at small angles: ω = √(g/l) (SL); x is the arc length lθ.
@@ -8910,6 +9577,19 @@ export interface components {
        */
       theta0_deg?: number;
     };
+    /** PeriodCurve */
+    PeriodCurve: {
+      /**
+       * Period
+       * @description Exact period for this rod and g, in s.
+       */
+      period: number[];
+      /**
+       * Theta0 Deg
+       * @description Release angle, in °.
+       */
+      theta0_deg: number[];
+    };
     /** PermutationNull */
     PermutationNull: {
       /**
@@ -8941,6 +9621,152 @@ export interface components {
        * @description Best in-sample Sharpe ratio of each shuffle.
        */
       values: number[];
+    };
+    /**
+     * PiCircle
+     * @description The two speeds after each collision, each times the square root of its block's mass and
+     *     divided by the start's, so that keeping the energy means staying on a circle of radius 1.
+     */
+    PiCircle: {
+      /** Big */
+      big: number[];
+      /**
+       * Every
+       * @description Every how many collisions a point is given.
+       */
+      every: number;
+      /** Small */
+      small: number[];
+    };
+    /**
+     * PiFrames
+     * @description The picture's frames. Half are evenly spaced in time and half evenly spaced in collisions,
+     *     so the squeeze, where most collisions happen in an instant, can be watched.
+     */
+    PiFrames: {
+      /**
+       * Count
+       * @description Collisions so far.
+       */
+      count: number[];
+      /**
+       * T
+       * @description s
+       */
+      t: number[];
+      /**
+       * V Big
+       * @description m/s, positive away from the wall
+       */
+      v_big: number[];
+      /**
+       * V Small
+       * @description m/s, positive away from the wall
+       */
+      v_small: number[];
+      /**
+       * X Big
+       * @description Left edge of the big block, in m from the wall.
+       */
+      x_big: number[];
+      /**
+       * X Small
+       * @description Left edge of the small block, in m from the wall.
+       */
+      x_small: number[];
+    };
+    /** PiRequest */
+    PiRequest: {
+      /**
+       * Digits
+       * @description Digits of π to look for: the big block is 100^(digits − 1) times as heavy.
+       * @default 3
+       */
+      digits?: number;
+      /**
+       * Save Experiment
+       * @default true
+       */
+      save_experiment?: boolean;
+      /**
+       * Speed
+       * @description Speed of the big block at the start, in m/s.
+       * @default 1
+       */
+      speed?: number;
+    };
+    /** PiResponse */
+    PiResponse: {
+      /** Assumptions */
+      assumptions: components["schemas"]["Assumption"][];
+      /**
+       * Big Width
+       * @description m
+       */
+      big_width: number;
+      /** Block Collisions */
+      block_collisions: number;
+      /** Checks */
+      checks: components["schemas"]["ValidationCheck"][];
+      circle: components["schemas"]["PiCircle"];
+      /**
+       * Closest
+       * @description Smallest distance of the big block from the wall, less the small block's width, in m.
+       */
+      closest: number;
+      /**
+       * Collisions
+       * @description Collisions counted by the simulation.
+       */
+      collisions: number;
+      /** Digits */
+      digits: number;
+      /**
+       * Formula
+       * @description ⌈π/arctan √(m/M)⌉ − 1, the count the geometry predicts.
+       */
+      formula: number;
+      frames: components["schemas"]["PiFrames"];
+      /**
+       * Last Collision
+       * @description Time of the last collision, in s.
+       */
+      last_collision: number;
+      /**
+       * Mass Ratio
+       * @description Big mass divided by small mass.
+       */
+      mass_ratio: number;
+      metadata: components["schemas"]["RunMetadata"];
+      model: components["schemas"]["ModelInfo"];
+      /**
+       * Pi Digits
+       * @description The first digits of π, without the point.
+       */
+      pi_digits: string;
+      /**
+       * Small Width
+       * @description m
+       */
+      small_width: number;
+      /** Speed */
+      speed: number;
+      /** Units */
+      units: {
+        [key: string]: string;
+      };
+      /**
+       * V Big End
+       * @description m/s
+       */
+      v_big_end: number;
+      /**
+       * V Small End
+       * @description m/s
+       */
+      v_small_end: number;
+      /** Wall Collisions */
+      wall_collisions: number;
     };
     /**
      * PlanetTrack
@@ -9742,7 +10568,11 @@ export interface components {
         | components["schemas"]["FoundationsUncertaintyResponse"]
         | components["schemas"]["FoundationsGraphingResponse"]
         | components["schemas"]["InequalityResponse"]
-        | components["schemas"]["InterventionResponse"];
+        | components["schemas"]["InterventionResponse"]
+        | components["schemas"]["PendulumResponse"]
+        | components["schemas"]["ChargedResponse"]
+        | components["schemas"]["PiResponse"]
+        | components["schemas"]["DragComparisonResponse"];
     };
     /**
      * ReferenceLine
@@ -11310,6 +12140,24 @@ export interface components {
        * @description K; time-averaged KE_s/(n_s k_B); null if not equilibrated
        */
       temperature: number | null;
+    };
+    /** SpeedCurve */
+    SpeedCurve: {
+      /**
+       * Period
+       * @description s, the same at every speed
+       */
+      period: number[];
+      /**
+       * Radius
+       * @description m
+       */
+      radius: number[];
+      /**
+       * Speed
+       * @description m/s
+       */
+      speed: number[];
     };
     /**
      * SpeedHistogram
@@ -13803,6 +14651,81 @@ export interface operations {
       };
     };
   };
+  charged_info_api_v1_physics_charged_particle_info_get: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ModelInfo"];
+        };
+      };
+    };
+  };
+  charged_presets_api_v1_physics_charged_particle_presets_get: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": {
+            [key: string]: unknown;
+          }[];
+        };
+      };
+    };
+  };
+  simulate_charged_api_v1_physics_charged_particle_simulate_post: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["ChargedRequest"];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ChargedResponse"];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
   collisions_discs_info_api_v1_physics_collisions_discs_info_get: {
     parameters: {
       query?: never;
@@ -13940,6 +14863,81 @@ export interface operations {
         };
         content: {
           "application/json": components["schemas"]["LineResponse"];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  pi_info_api_v1_physics_collisions_pi_info_get: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ModelInfo"];
+        };
+      };
+    };
+  };
+  pi_presets_api_v1_physics_collisions_pi_presets_get: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": {
+            [key: string]: unknown;
+          }[];
+        };
+      };
+    };
+  };
+  simulate_pi_api_v1_physics_collisions_pi_simulate_post: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["PiRequest"];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["PiResponse"];
         };
       };
       /** @description Validation Error */
@@ -14277,6 +15275,81 @@ export interface operations {
       };
     };
   };
+  pendulum_info_api_v1_physics_pendulum_info_get: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ModelInfo"];
+        };
+      };
+    };
+  };
+  pendulum_presets_api_v1_physics_pendulum_presets_get: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": {
+            [key: string]: unknown;
+          }[];
+        };
+      };
+    };
+  };
+  simulate_pendulum_api_v1_physics_pendulum_simulate_post: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["PendulumRequest"];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["PendulumResponse"];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
   projectile_angle_sweep_api_v1_physics_projectile_angle_sweep_post: {
     parameters: {
       query?: never;
@@ -14297,6 +15370,81 @@ export interface operations {
         };
         content: {
           "application/json": components["schemas"]["AngleSweepResponse"];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  comparison_info_api_v1_physics_projectile_drag_comparison_info_get: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ModelInfo"];
+        };
+      };
+    };
+  };
+  comparison_presets_api_v1_physics_projectile_drag_comparison_presets_get: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": {
+            [key: string]: unknown;
+          }[];
+        };
+      };
+    };
+  };
+  simulate_comparison_api_v1_physics_projectile_drag_comparison_simulate_post: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["DragComparisonRequest"];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["DragComparisonResponse"];
         };
       };
       /** @description Validation Error */
