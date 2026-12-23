@@ -2,7 +2,7 @@ import { readFile } from "node:fs/promises";
 
 import { type Locator, type Page, expect, test } from "@playwright/test";
 
-import { drawsGraphs, showGraph } from "./helpers";
+import { drawsGraphs, runAndWait, showGraph } from "./helpers";
 
 // Roadmap 3.5, slice 3, end to end: browser -> Next.js -> FastAPI -> NumPy
 // (docs/plans/ROADMAP_3_5_PLAN.md, D3, D5, D6; slice 3 acceptance). The "Schools of thought"
@@ -51,7 +51,7 @@ const preset = (page: Page, id: string) =>
   panel(page).getByLabel("Shock for the three sets").selectOption(id);
 
 const runSchools = async (page: Page) => {
-  await panel(page).getByRole("button", { name: "Compare the three sets" }).click();
+  await runAndWait(page, panel(page).getByRole("button", { name: "Compare the three sets" }));
   await expect(panel(page).getByRole("table", { name: "School sets" })).toBeVisible();
   // Wait for Plotly's first draw before reading trace data.
   await expect(panel(page).locator(".chart .main-svg").first()).toBeVisible();

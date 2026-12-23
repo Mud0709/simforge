@@ -2,7 +2,7 @@ import { readFile } from "node:fs/promises";
 
 import { type Locator, type Page, expect, test } from "@playwright/test";
 
-import { drawsGraphs, showGraph, unfold } from "./helpers";
+import { drawsGraphs, runAndWait, showGraph, unfold } from "./helpers";
 
 // Roadmap 3.4, slice 3, end to end: browser -> Next.js -> FastAPI -> NumPy
 // (docs/plans/ROADMAP_3_4_PLAN.md, D2-D5). The "Impulse responses" panel sits on /economy/nk3
@@ -36,7 +36,7 @@ const traces = async (scope: Locator, title: string) =>
 const preset = (page: Page, id: string) => panel(page).getByLabel("Shock preset").selectOption(id);
 
 const runIrf = async (page: Page) => {
-  await panel(page).getByRole("button", { name: "Run impulse responses" }).click();
+  await runAndWait(page, panel(page).getByRole("button", { name: "Run impulse responses" }));
   await expect(panel(page).getByTestId("sacrifice-ratio")).toBeVisible();
   // Wait for Plotly's first draw before reading trace data.
   await expect(panel(page).locator(".chart .main-svg").first()).toBeVisible();

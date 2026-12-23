@@ -7,6 +7,18 @@ export async function shownRunId(page: Page): Promise<string> {
   return (await status.textContent())!.match(/Showing run ([0-9a-f-]+)/)![1]!;
 }
 
+/**
+ * Press a run button on a page whose results are not saved, and wait for that run's own answer: a
+ * result alone proves nothing, because the page opens on one.
+ */
+export async function runAndWait(page: Page, button: Locator) {
+  await Promise.all([
+    page.waitForResponse((r) => r.request().method() === "POST" && r.url().includes("/api/")),
+    button.click(),
+  ]);
+  await expect(page.getByText("The results are on this page.", { exact: true })).toBeAttached();
+}
+
 /** This run's row in the experiment log. E2E tests share one database and run in parallel,
  *  so a test must find its own run by id, never "the newest row". */
 export function logRow(page: Page, runId: string): Locator {
