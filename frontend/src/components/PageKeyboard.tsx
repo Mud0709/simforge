@@ -27,7 +27,7 @@ export function markScrollBoxes() {
     if (scrolls === box.hasAttribute("tabindex")) return;
     if (scrolls) {
       box.tabIndex = 0;
-      box.setAttribute("role", "region");
+      box.setAttribute("role", "group");
       box.setAttribute("aria-label", `${nameOf(box)} (scrolls sideways)`);
     } else {
       ["tabindex", "role", "aria-label"].forEach((a) => box.removeAttribute(a));

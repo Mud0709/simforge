@@ -46,5 +46,5 @@ test("field between Earth and Moon: the null point by hand", async ({ page }) =>
   await page.getByRole("button", { name: "Run", exact: true }).click();
   await shownRunId(page);
   expect(await rowText(page, /^Null point/)).toContain("3.46023e8 m");
-  await expect(page.getByRole("img", { name: /^Resultant field on the line/ })).toBeVisible();
+  await expect(page.getByRole("figure", { name: /^Resultant field on the line/ })).toBeVisible();
 });

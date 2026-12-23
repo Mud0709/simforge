@@ -170,7 +170,7 @@ function Diagnostics({ result }: { result: OlsResponse }) {
   return (
     <details data-testid="diagnostics">
       <summary>Diagnostics: is the straight-line model reasonable?</summary>
-      <h4>Influential rows</h4>
+      <h3>Influential rows</h3>
       <p className="note">
         Cook&apos;s distance measures how much the fit moves if a row is removed; above 4/n is a
         rule of thumb for a closer look, not a reason to delete the row. {result.high_leverage}{" "}
@@ -198,7 +198,7 @@ function Diagnostics({ result }: { result: OlsResponse }) {
           </table>
         </div>
       )}
-      <h4>Tests (asymptotic: trustworthy for large n)</h4>
+      <h3>Tests (asymptotic: trustworthy for large n)</h3>
       <div className="table-scroll">
         <table className="data-table" data-testid="tests-table">
           <thead>

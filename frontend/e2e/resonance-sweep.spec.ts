@@ -51,7 +51,7 @@ test("sweep the drive frequency, compare with the formulas, find the run in the 
 
   // Plotly drew the chart: the sweep is on screen once the numbers are.
   await expect(page.getByTestId("peak-frequency")).toBeVisible({ timeout: 30_000 });
-  const chart = panel(page).getByRole("img", {
+  const chart = panel(page).getByRole("figure", {
     name: "Simulated resonance curve: amplitude against drive frequency",
   });
   await expect(chart.locator(".main-svg").first()).toBeVisible();
@@ -125,7 +125,7 @@ test("zeta above 1/sqrt 2 has no exact peak: w_r and A_max are absent and the be
   // The curve and the checks are still there.
   await expect(
     panel(page)
-      .getByRole("img", { name: "Simulated resonance curve: amplitude against drive frequency" })
+      .getByRole("figure", { name: "Simulated resonance curve: amplitude against drive frequency" })
       .locator(".main-svg")
       .first(),
   ).toBeVisible();

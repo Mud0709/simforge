@@ -63,6 +63,8 @@ a {
 code {
   font-family: var(--mono);
   font-size: 0.85em;
+  /* A 64-character fingerprint has no space to break at. */
+  overflow-wrap: anywhere;
 }
 
 main {
@@ -839,6 +841,11 @@ main:focus {
   font-size: 0.87rem;
 }
 
+/* Links stacked on a phone, each tall enough to tap. */
+.page-links a {
+  padding: 2px 0;
+}
+
 .about-text {
   max-width: 75ch;
   padding: 6px 0 8px;
@@ -986,6 +993,13 @@ input[type="range"],
 input[type="checkbox"],
 input[type="radio"] {
   accent-color: var(--accent);
+}
+
+.checkbox > input {
+  flex-shrink: 0;
+  width: 16px;
+  height: 16px;
+  margin: 4px; /* 24 px in all, the smallest size a finger should be asked to hit */
 }
 
 /* A few named values side by side: worlds, cases, presets. */
@@ -1188,6 +1202,7 @@ td.num {
   font-size: 0.85rem;
   color: var(--muted);
   margin: 12px 0 0;
+  overflow-wrap: break-word; /* a formula or a function's name can be wider than a phone */
 }
 
 .chart {
@@ -1240,7 +1255,7 @@ td.num {
 
 .checkbox {
   display: flex;
-  gap: 8px;
+  gap: 4px;
   align-items: center;
   font-size: 0.875rem;
   margin-bottom: 8px;

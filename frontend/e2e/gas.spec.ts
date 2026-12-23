@@ -123,9 +123,9 @@ test("too few collisions: the page says 'not equilibrated' and draws no histogra
   await expect(page.getByTestId("not-equilibrated-summary")).toContainText(
     "neither a pass nor a fail",
   );
-  await expect(region(page, "Visualisation").getByRole("img", { name: /^Speeds of/ })).toHaveCount(
-    0,
-  );
+  await expect(
+    region(page, "Visualisation").getByRole("figure", { name: /^Speeds of/ }),
+  ).toHaveCount(0);
   await expect(results(page).getByRole("row", { name: /^Equilibrated/ })).toContainText("no");
   await expect(results(page).getByRole("row", { name: /^Compressibility factor Z/ })).toContainText(
     "—",
