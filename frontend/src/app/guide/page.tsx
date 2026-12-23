@@ -153,8 +153,8 @@ export default function GuidePage() {
           <li>
             <ThemeImage
               name="step-launch"
-              width={852}
-              height={470}
+              width={846}
+              height={440}
               alt="The ball lands 34 m away."
             />
             <h3>Launch the ball</h3>
@@ -167,7 +167,7 @@ export default function GuidePage() {
             <ThemeImage
               name="step-drag"
               width={284}
-              height={157}
+              height={148}
               alt="The settings, with the drag coefficient at 0."
             />
             <h3>Take the air away</h3>
@@ -179,8 +179,8 @@ export default function GuidePage() {
           <li>
             <ThemeImage
               name="step-again"
-              width={852}
-              height={470}
+              width={846}
+              height={440}
               alt="The new path goes further than the dotted one from the run before."
             />
             <h3>Launch again</h3>

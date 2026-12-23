@@ -443,7 +443,7 @@ function SensitivityResults({ result }: { result: SensitivityResponse }) {
         data={data}
         layout={{
           xaxis: { title: { text: `${named(p)} (the rest stay as set)` } },
-          yaxis: { title: { text: `${label}<br>${unit}` } },
+          yaxis: { title: { text: `${label}<br>(${unit})` } },
           shapes: [
             {
               type: "line",

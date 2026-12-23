@@ -68,7 +68,7 @@ code {
 main {
   max-width: 1400px;
   margin: 0 auto;
-  padding: 10px 24px 48px;
+  padding: 18px 24px 56px;
 }
 
 /* Keyboard users can jump past the navigation; the link shows only when focused. */
@@ -819,7 +819,7 @@ main:focus {
   align-items: baseline;
   gap: 2px 16px;
   max-width: none;
-  margin-bottom: 10px;
+  margin-bottom: 16px;
 }
 
 .lab-header h1 {
@@ -944,7 +944,7 @@ legend {
   grid-template-columns: minmax(0, 1fr) auto;
   align-items: center;
   column-gap: 8px;
-  margin-bottom: 9px;
+  margin-bottom: 12px;
 }
 
 .field.number > label {
@@ -1277,12 +1277,12 @@ td.num {
 /* The simulator: settings on the left; the picture (or the main graph) with its run bar, then
    the graph and the key numbers on the right. Sized so a laptop screen holds all of it. */
 .workspace {
-  --stage: clamp(270px, calc(100vh - 430px), 580px);
+  --stage: clamp(270px, calc(100vh - 460px), 580px);
   display: grid;
   grid-template-columns: 284px minmax(0, 1fr);
   grid-template-rows: auto 1fr;
   grid-template-areas: "settings view" "settings below";
-  gap: 14px;
+  gap: 20px;
   align-items: start;
 }
 
@@ -1294,14 +1294,14 @@ td.num {
   top: 14px;
   max-height: calc(100vh - 28px);
   overflow-y: auto;
-  padding: 14px 16px;
+  padding: 18px;
   background: var(--surface);
   border: 1px solid var(--border);
   border-radius: var(--radius);
 }
 
 .ws-parameters fieldset {
-  margin-bottom: 12px;
+  margin-bottom: 18px;
 }
 
 .ws-parameters fieldset fieldset {
@@ -1333,7 +1333,7 @@ td.num {
 }
 
 .ws-view > .ws-section {
-  padding: 12px 16px;
+  padding: 16px 20px;
 }
 
 .ws-below {
@@ -1341,12 +1341,12 @@ td.num {
   display: flex;
   flex-wrap: wrap;
   align-items: stretch;
-  gap: 14px;
+  gap: 20px;
   min-width: 0;
 }
 
 .ws-below > .card {
-  padding: 10px 16px;
+  padding: 16px 20px;
 }
 
 .ws-graph-card {
@@ -1357,10 +1357,10 @@ td.num {
 /* Under the run button, so the answer is on the first screen. Two lines are kept free for it. */
 .what-happened {
   min-height: 5.4em;
-  padding: 10px 16px 12px;
+  padding: 16px 20px 18px;
   border-top: 1px solid var(--border);
   font-size: 0.95rem;
-  line-height: 1.45;
+  line-height: 1.55;
 }
 
 .what-happened p {
@@ -1369,7 +1369,7 @@ td.num {
 }
 
 .what-happened p + p {
-  margin-top: 3px;
+  margin-top: 8px;
 }
 
 .what-changed {
@@ -1398,7 +1398,7 @@ td.num {
 .ws-readings dt,
 .ws-readings dd {
   margin: 0;
-  padding: 4px 0;
+  padding: 7px 0;
   border-bottom: 1px solid var(--border);
 }
 
@@ -1415,7 +1415,7 @@ td.num {
 }
 
 .ws-readings p {
-  margin: 8px 0 0;
+  margin: 12px 0 0;
   font-size: 0.92rem;
 }
 
@@ -1427,7 +1427,7 @@ td.num {
 .ws-warnings {
   flex: 1 1 100%;
   margin: 0;
-  padding: 10px 16px;
+  padding: 14px 20px;
   border-left: 3px solid var(--danger);
   list-style: none;
   font-size: 0.92rem;
@@ -1450,7 +1450,7 @@ td.num {
 /* With no picture the numbers sit in one row under the main graph. */
 .no-scene .ws-readings dl {
   grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
-  gap: 4px 24px;
+  gap: 14px 28px;
 }
 
 .no-scene .ws-readings dl > div {
@@ -1474,8 +1474,8 @@ td.num {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 8px 12px;
-  padding: 10px 16px;
+  gap: 10px 14px;
+  padding: 14px 20px;
   border-top: 1px solid var(--border);
   font-size: 0.9rem;
 }
@@ -1523,7 +1523,7 @@ td.num {
 .player > .note,
 .ws-view > .note {
   margin: 0;
-  padding: 0 16px 10px;
+  padding: 0 20px 14px;
 }
 
 /* Every moving picture fills the same stage. */
@@ -1537,7 +1537,7 @@ td.num {
 
 .stage-note {
   margin: 0;
-  padding: 6px 14px;
+  padding: 10px 20px;
   color: var(--muted);
   font-size: 0.82rem;
 }
@@ -1554,8 +1554,8 @@ td.num {
 .graph-tabs {
   display: flex;
   flex-wrap: wrap;
-  gap: 4px;
-  margin-bottom: 6px;
+  gap: 6px;
+  margin-bottom: 12px;
 }
 
 .graph-tabs button {
@@ -1602,6 +1602,7 @@ td.num {
   font-size: 0.92rem;
 }
 
+.ws-section .try-this h3,
 .try-this h3 {
   margin: 0;
   font-size: 0.92rem;
@@ -1615,8 +1616,8 @@ td.num {
 /* Above the settings the rule goes underneath. */
 .no-scene .try-this,
 .bench-controls .try-this {
-  margin: 0 0 14px;
-  padding: 0 0 8px;
+  margin: 0 0 18px;
+  padding: 0 0 12px;
   border-top: 0;
   border-bottom: 1px solid var(--border);
 }
@@ -1632,8 +1633,8 @@ td.num {
 /* On these pages the answer opens the result card, right beside the question's settings. */
 .bench-result .what-happened {
   min-height: 0;
-  margin-bottom: 14px;
-  padding: 0 0 12px;
+  margin-bottom: 20px;
+  padding: 0 0 18px;
   border-top: 0;
   border-bottom: 1px solid var(--border);
 }
@@ -1670,8 +1671,8 @@ button.link {
 }
 
 .ws-details {
-  margin-top: 14px;
-  padding: 12px 16px;
+  margin-top: 20px;
+  padding: 16px 20px;
 }
 
 .ws-main {
@@ -1748,7 +1749,7 @@ button.link {
 /* On a phone the picture comes first, then the settings, then the numbers. */
 @media (max-width: 860px) {
   main {
-    padding: 10px 12px 32px;
+    padding: 14px 12px 40px;
   }
 
   .workspace {
@@ -1956,8 +1957,8 @@ button.secondary[aria-pressed="true"] {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 8px 12px;
-  padding: 10px 16px;
+  gap: 10px 14px;
+  padding: 14px 20px;
   border-top: 1px solid var(--border);
   font-size: 0.9rem;
 }
@@ -2033,9 +2034,9 @@ button.secondary[aria-pressed="true"] {
 .bench {
   display: grid;
   grid-template-columns: 272px minmax(0, 1fr);
-  gap: 14px;
+  gap: 20px;
   align-items: start;
-  margin-bottom: 26px;
+  margin-bottom: 36px;
 }
 
 .bench > .card {

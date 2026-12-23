@@ -122,8 +122,8 @@ function MultiplierChartsView({
               title="Rounds of spending"
               data={bars}
               layout={{
-                xaxis: { title: { text: "Round j (0 = the first spending)" } },
-                yaxis: { title: { text: "Extra spending in round j (model units)" } },
+                xaxis: { title: { text: "Round (0 = the first spending)" } },
+                yaxis: { title: { text: "Extra spending in the round (model units)" } },
               }}
             />
           </Graph>

@@ -35,8 +35,10 @@ const LABS = [
 
 /** This page is public: only what the author is happy for anyone to read. */
 const AUTHOR = [
-  "I'm Mudit, an IB Diploma student. I built SimForge to learn the science properly, by making it move instead of just reading about it.",
-  "I pick what goes in, how it looks and what each page should teach. If something confuses me, I change it until it doesn't.",
+  "I'm Mudit, an IB Diploma student. Economics and engineering come naturally to me. I like brainstorming ideas, working out how things fit together and managing a project from start to finish.",
+  "As a student, I believe seeing something works better than just reading about it in a textbook. A textbook shows you one graph. It doesn't let you change a number and watch what happens. That's what I wanted, so I made SimForge.",
+  "It started with physics and grew into three labs: physics, economics and quant research. Projectile motion is the topic I know best, so that page set the style for the rest. Some of the economics graphs didn't make sense to me at first either. That's why every page now asks a question and answers it in plain words after you run it.",
+  "I care about how data is presented. I went through several designs and scrapped most of them because they were too complicated. I want other students to open a page, try something and understand it.",
 ];
 
 export default function AboutPage() {
@@ -54,8 +56,8 @@ export default function AboutPage() {
         </div>
         <ThemeImage
           name="step-again"
-          width={852}
-          height={470}
+          width={846}
+          height={440}
           eager
           alt="Two launches of a ball: the one without air goes further."
         />
