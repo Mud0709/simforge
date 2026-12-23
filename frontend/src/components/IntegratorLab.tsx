@@ -23,6 +23,7 @@ import { ReferenceNotice, ReferenceRunPanel } from "./ReferenceRunPanel";
 import { STALE_INPUTS_NOTE, Workspace, runStatus, usePreviousRun } from "./Workspace";
 import { useReferenceRun } from "./useReferenceRun";
 import { useReopenedRun } from "./useReopenedRun";
+import { useStartingRun } from "./useStartingRun";
 
 export const METHOD_LABELS: Record<IntegratorMethod, string> = {
   euler: "Forward Euler (order 1)",
@@ -51,6 +52,7 @@ export function IntegratorLab() {
   const previous = usePreviousRun(result);
   const [resultKey, setResultKey] = useState<string | null>(null);
   const currentKey = JSON.stringify([values, stepsText, [...methods].sort()]);
+  useStartingRun("physics.projectile.integrators", currentKey, setResult, setResultKey);
   const referenceRun = useReferenceRun();
 
   const reopened = useReopenedRun(["physics.projectile.integrators"], (run) => {

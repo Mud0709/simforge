@@ -185,13 +185,13 @@ function renderWithData() {
 }
 
 describe("RegressionLab", () => {
-  it("asks for a dataset first", () => {
+  it("asks for a dataset first", async () => {
     render(
       <QuantDataProvider>
         <RegressionLab />
       </QuantDataProvider>,
     );
-    expect(screen.getByTestId("regression-needs-profile")).toBeInTheDocument();
+    expect(await screen.findByTestId("regression-needs-profile")).toBeInTheDocument();
   });
 
   it("sends the choices and shows the coefficients, the fit and the diagnostics", async () => {

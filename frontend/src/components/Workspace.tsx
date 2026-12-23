@@ -4,10 +4,12 @@ import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 
 import type { ModelResponse } from "@/lib/api/client";
 import type { NumericFieldSpec } from "@/lib/fields";
-import { readingText, readings } from "@/lib/workspace/readings";
+import { isStartingRun } from "@/lib/starting/starting";
+import { type Readings, readingText, readings } from "@/lib/workspace/readings";
 import { runWarnings } from "@/lib/workspace/warnings";
 import { useAbout } from "./AboutModel";
 import { AnswerPoints } from "./AnswerPoints";
+import { GuessFirst, useGuess } from "./GuessFirst";
 import { LabProvider, RunBar } from "./playback";
 import { usePresetOf } from "./Presets";
 import { RunName } from "./RunName";
@@ -33,6 +35,7 @@ export function runStatus(
   result: { metadata: { run_id: string } } | null,
 ): string {
   if (status === "running") return "Running…";
+  if (isStartingRun(result)) return "Showing the run for the starting settings.";
   return result ? `Run complete. Showing run ${result.metadata.run_id}.` : "";
 }
 
@@ -50,7 +53,7 @@ export function usePreviousRun<T extends ModelResponse>(result: T | null): T | n
 const DETAILS_KEY = "simforge.workspace.details";
 
 /** Whether the full results and checks are open; the browser remembers the choice. */
-function useDetailsOpen(): [boolean, (open: boolean) => void] {
+export function useDetailsOpen(): [boolean, (open: boolean) => void] {
   const [open, setOpen] = useState(false);
   useEffect(() => {
     try {
@@ -153,30 +156,23 @@ export function Workspace({
     </Section>
   );
   const warnings = useMemo(() => (result ? runWarnings(result) : []), [result]);
-  const summary = numbers && (
-    <section className="card ws-readings" aria-label="Key numbers">
-      {staleNote && <p className="stale">For the previous settings. Run again to update.</p>}
-      <dl>
-        {numbers.items.map((item) => (
-          <div key={item.label}>
-            <dt>{item.label}</dt>
-            <dd>{readingText(item)}</dd>
-          </div>
-        ))}
-      </dl>
-      <p className="note">{numbers.how}. Rounded here; full precision is below.</p>
-    </section>
-  );
+  const summary = numbers && <KeyNumbers numbers={numbers} stale={!!staleNote} card />;
+  const guess = useGuess(previous, result);
   // While the settings no longer match the run, the sentences would describe something else.
-  const happened = result && !staleNote && (
-    <WhatHappened
-      previous={previous}
-      current={result}
-      fields={fields}
-      preset={preset}
-      cases={cases}
-    />
-  );
+  const happened =
+    result &&
+    (staleNote ? (
+      <GuessFirst {...guess.ask} />
+    ) : (
+      <WhatHappened
+        previous={previous}
+        current={result}
+        fields={fields}
+        preset={preset}
+        cases={cases}
+        guess={guess.outcome}
+      />
+    ));
   const name = <RunName run={staleNote ? null : result} />;
   const question = tryThis.length > 0 && <TryThis questions={tryThis} />;
   const caution = warnings.length > 0 && (
@@ -197,7 +193,7 @@ export function Workspace({
           <Section id="parameters" title="Parameters" className="ws-parameters">
             {/* Beside a scene the settings are few; a longer form would push the question out of sight. */}
             {!filled(scene) && question}
-            {watch(parameters)}
+            {watch(guess.watch(parameters))}
             {filled(scene) && question}
           </Section>
           {filled(scene) ? (
@@ -255,6 +251,32 @@ export function Workspace({
         </details>
       </LabProvider>
     </AnswerPoints>
+  );
+}
+
+/** The few numbers a page is about, and in a few words how they were obtained. */
+export function KeyNumbers({
+  numbers,
+  stale,
+  card = false,
+}: {
+  numbers: Readings;
+  stale: boolean;
+  card?: boolean;
+}) {
+  return (
+    <section className={card ? "card ws-readings" : "ws-readings"} aria-label="Key numbers">
+      {stale && <p className="stale">For the previous settings. Run again to update.</p>}
+      <dl>
+        {numbers.items.map((item) => (
+          <div key={item.label}>
+            <dt>{item.label}</dt>
+            <dd>{readingText(item)}</dd>
+          </div>
+        ))}
+      </dl>
+      <p className="note">{numbers.how}. Rounded here; full precision is below.</p>
+    </section>
   );
 }
 

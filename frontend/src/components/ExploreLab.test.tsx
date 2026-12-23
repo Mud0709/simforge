@@ -134,13 +134,13 @@ describe("scatterMatrixFigure", () => {
 });
 
 describe("ExploreLab", () => {
-  it("asks for a dataset first", () => {
+  it("asks for a dataset first", async () => {
     render(
       <QuantDataProvider>
         <ExploreLab />
       </QuantDataProvider>,
     );
-    expect(screen.getByTestId("explore-needs-profile")).toBeInTheDocument();
+    expect(await screen.findByTestId("explore-needs-profile")).toBeInTheDocument();
   });
 
   it("sends the choices and shows the statistics, the subset rule and the gaps", async () => {

@@ -168,13 +168,13 @@ describe("breakEven", () => {
 });
 
 describe("BacktestLab", () => {
-  it("asks for a dataset first", () => {
+  it("asks for a dataset first", async () => {
     render(
       <QuantDataProvider>
         <BacktestLab />
       </QuantDataProvider>,
     );
-    expect(screen.getByTestId("backtest-needs-profile")).toBeInTheDocument();
+    expect(await screen.findByTestId("backtest-needs-profile")).toBeInTheDocument();
   });
 
   it("sends the request and shows the strategy beside buy-and-hold", async () => {

@@ -24,6 +24,7 @@ import { IllustrativeNote } from "./IllustrativeNote";
 import { NumberField } from "./NumberField";
 import { PlotlyChart } from "./PlotlyChart";
 import { WhatHappened } from "./WhatHappened";
+import { useStartingRun } from "./useStartingRun";
 
 /** Inputs a reopened run brings back to the panel (as typed text, except the preset). */
 export interface SchoolsInputs {
@@ -112,7 +113,10 @@ export function Nk3SchoolsPanel({ initial }: { initial?: SchoolsInputs }) {
       }
     : null;
   // A shown result can outlive its inputs: say so, never hide it.
-  const stale = result !== null && resultKey !== JSON.stringify(body);
+  const bodyKey = JSON.stringify(body);
+  // The preset comes from the server's library, so the defaults are known once that has loaded.
+  useStartingRun("economy.nk3.schools", bodyKey, setResult, setResultKey, body !== null);
+  const stale = result !== null && resultKey !== bodyKey;
 
   async function run() {
     setTouched(true);
@@ -120,9 +124,8 @@ export function Nk3SchoolsPanel({ initial }: { initial?: SchoolsInputs }) {
     setRunning(true);
     setError(null);
     try {
-      const key = JSON.stringify(body);
       setResult(await runSchools(body));
-      setResultKey(key);
+      setResultKey(bodyKey);
     } catch (err) {
       setError(err instanceof ApiError ? err.message : "Unexpected error");
     } finally {
@@ -231,10 +234,10 @@ function SchoolsResults({ result }: { result: SchoolsResponse }) {
     <>
       <GraphTabs>{charts}</GraphTabs>
       <IllustrativeNote note={result.illustrative_note} />
-      <SetsTable schools={result.schools} />
-      <MetricsTable result={result} />
-      <CsvDownloads response={result} />
       <BenchDetails checks={result.schools.flatMap((x) => x.checks)}>
+        <SetsTable schools={result.schools} />
+        <MetricsTable result={result} />
+        <CsvDownloads response={result} />
         <p className="note" data-testid="schools-framing-result">
           {result.framing_note}
         </p>

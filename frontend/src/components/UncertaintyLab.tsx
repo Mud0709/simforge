@@ -34,6 +34,7 @@ import {
 import { STALE_INPUTS_NOTE, Workspace, runStatus, usePreviousRun } from "./Workspace";
 import { useReferenceRun } from "./useReferenceRun";
 import { useReopenedRun } from "./useReopenedRun";
+import { useStartingRun } from "./useStartingRun";
 
 const MODELS = ["physics.foundations.uncertainty"] as const;
 type Stored = Parameters<typeof toUncertaintyForm>[0];
@@ -52,6 +53,7 @@ export function UncertaintyLab() {
   const [presets, setPresets] = useState<FoundationsUncertaintyPreset[]>([]);
   const [presetNote, setPresetNote] = useState<string | null>(null);
   const currentKey = JSON.stringify(form);
+  useStartingRun("physics.foundations.uncertainty", currentKey, setResult, setResultKey);
   const referenceRun = useReferenceRun();
 
   const reopened = useReopenedRun(MODELS, (run) =>

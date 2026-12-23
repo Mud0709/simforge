@@ -21,6 +21,8 @@ import { SaveRun } from "./RunName";
 import { useReopenedRun } from "./useReopenedRun";
 import { NeedsData } from "./NeedsData";
 import { WhatHappened } from "./WhatHappened";
+import { useStartingRun } from "./useStartingRun";
+import { useStartingSample } from "./useStartingSample";
 
 const MAX_COLUMNS = 8;
 const POINTS = "#2563eb";
@@ -208,48 +210,45 @@ function Results({ result }: { result: ExploreResponse }) {
           ))}
         {!hasPairs && scatter}
       </GraphTabs>
-      <h3>Columns</h3>
-      <div className="table-scroll">
-        <table className="data-table" data-testid="explore-columns">
-          <thead>
-            <tr>
-              <th scope="col">Column</th>
-              <th scope="col">Valid values</th>
-              <th scope="col">Mean</th>
-              <th scope="col">Standard deviation</th>
-              <th scope="col">Min</th>
-              <th scope="col">Max</th>
-              <th scope="col">Lag-1 autocorrelation</th>
-              <th scope="col">Pairs used</th>
-            </tr>
-          </thead>
-          <tbody>
-            {result.columns.map((c) => (
-              <tr key={c.index}>
-                <th scope="row">{c.name}</th>
-                <td>{integer(c.summary?.count ?? 0)}</td>
-                <td>{num(c.summary?.mean)}</td>
-                <td>{num(c.summary?.std)}</td>
-                <td>{num(c.summary?.min)}</td>
-                <td>{num(c.summary?.max)}</td>
-                <td>{num(c.lag1)}</td>
-                <td>{integer(c.lag1_pairs)}</td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      </div>
-      <p className="note" data-testid="lag1-order">
-        The lag-1 autocorrelation r₁ measures how much each value resembles the next one, in {order}
-        . Near +1, neighbouring values are alike. Near 0, there is no straight-line link to the row
-        before. Below 0, high and low values tend to take turns. It means little if the rows are in
-        no special order.
-      </p>
-
-      <CsvDownloads response={result} />
       <BenchDetails checks={result.checks}>
-        {" "}
-        <h3>Assumptions</h3>
+        <h3>Columns</h3>
+        <div className="table-scroll">
+          <table className="data-table" data-testid="explore-columns">
+            <thead>
+              <tr>
+                <th scope="col">Column</th>
+                <th scope="col">Valid values</th>
+                <th scope="col">Mean</th>
+                <th scope="col">Standard deviation</th>
+                <th scope="col">Min</th>
+                <th scope="col">Max</th>
+                <th scope="col">Lag-1 autocorrelation</th>
+                <th scope="col">Pairs used</th>
+              </tr>
+            </thead>
+            <tbody>
+              {result.columns.map((c) => (
+                <tr key={c.index}>
+                  <th scope="row">{c.name}</th>
+                  <td>{integer(c.summary?.count ?? 0)}</td>
+                  <td>{num(c.summary?.mean)}</td>
+                  <td>{num(c.summary?.std)}</td>
+                  <td>{num(c.summary?.min)}</td>
+                  <td>{num(c.summary?.max)}</td>
+                  <td>{num(c.lag1)}</td>
+                  <td>{integer(c.lag1_pairs)}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+        <p className="note" data-testid="lag1-order">
+          The lag-1 autocorrelation r₁ measures how much each value resembles the next one, in{" "}
+          {order}. Near +1, neighbouring values are alike. Near 0, there is no straight-line link to
+          the row before. Below 0, high and low values tend to take turns. It means little if the
+          rows are in no special order.
+        </p>
+        <CsvDownloads response={result} /> <h3>Assumptions</h3>
         <AssumptionsList assumptions={result.assumptions} />
         <h3>Checks</h3>
         <ChecksTable checks={result.checks} format={integer} />
@@ -287,6 +286,9 @@ export function ExploreLab() {
 
   const names = parseNames(columnsText, dataset?.columns);
   const key = JSON.stringify([dataset?.sha256, dataset?.options, recipe, names, timeColumn]);
+  const fill = () => setTimeColumn("date");
+  const start = useStartingSample("lab_measurements", fill);
+  useStartingRun("quant.data.explore", key, setResult, setResultKey, start.started);
   const stale = result !== null && resultKey !== key;
   const tooMany = names.length > MAX_COLUMNS;
 
@@ -329,12 +331,13 @@ export function ExploreLab() {
         empty="Press Explore to plot the columns and summarise each one."
         controls={
           <>
-            {!dataset ? (
+            {!dataset || start.waiting ? (
               <NeedsData
+                waiting={start.waiting}
                 testId="explore-needs-profile"
                 sample="lab_measurements"
                 title="Lab measurements"
-                onUse={() => setTimeColumn("date")}
+                onUse={fill}
               />
             ) : (
               <>

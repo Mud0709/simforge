@@ -25,6 +25,7 @@ import { NumberField } from "./NumberField";
 import { PlotlyChart } from "./PlotlyChart";
 import { WhatHappened } from "./WhatHappened";
 import { usePreviousRun } from "./Workspace";
+import { useStartingRun } from "./useStartingRun";
 
 /** One random shock as typed (text), and a reopened run's inputs. */
 export interface RandomShockValues {
@@ -117,6 +118,7 @@ export function Nk3MonteCarloPanel({
   const [running, setRunning] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [result, setResult] = useState<MonteCarloResponse | null>(null);
+  useStartingRun("economy.nk3.monte_carlo", "", setResult);
   const previous = usePreviousRun(result);
 
   const shockErrors = shocks.map((s, i) => ({
@@ -438,47 +440,48 @@ function MonteCarloResults({ result }: { result: MonteCarloResponse }) {
         band). Bands are pointwise: at each period about 90 % of paths lie inside the 90 % band, but
         far fewer than 90 % of whole paths stay inside it at every period.
       </p>
-      <div className="table-scroll">
-        <table aria-label="Final period: estimates and exact values">
-          <caption>
-            Period {result.horizon}. Estimates come from N = {n} paths with seed {result.seed} and
-            change with the seed; exact values do not.
-          </caption>
-          <thead>
-            <tr>
-              <th scope="col">Series</th>
-              <th scope="col">Mean (estimate)</th>
-              <th scope="col">Mean (exact)</th>
-              <th scope="col">sd (estimate)</th>
-              <th scope="col">sd (exact)</th>
-              <th scope="col">5 % / 95 % (estimate)</th>
-              <th scope="col">Inside exact 90 % band (estimate)</th>
-            </tr>
-          </thead>
-          <tbody>
-            {SERIES.map(([key, label]) => {
-              const f = s[key];
-              return (
-                <tr key={key}>
-                  <th scope="row">{label}</th>
-                  <td data-testid={`mc-${key}-mean`}>{formatSig(f.mc_mean, 6)}</td>
-                  <td>0</td>
-                  <td data-testid={`mc-${key}-sd`}>{formatSig(f.mc_sd, 6)}</td>
-                  <td data-testid={`mc-${key}-exact-sd`}>{formatSig(f.exact_sd, 6)}</td>
-                  <td>
-                    {formatSig(f.mc_q05, 6)} / {formatSig(f.mc_q95, 6)}
-                  </td>
-                  <td>
-                    {f.coverage_90_count} of {n} ({formatSig((100 * f.coverage_90_count) / n, 4)} %)
-                  </td>
-                </tr>
-              );
-            })}
-          </tbody>
-        </table>
-      </div>
-      <CsvDownloads response={result} />
       <BenchDetails checks={result.checks}>
+        <div className="table-scroll">
+          <table aria-label="Final period: estimates and exact values">
+            <caption>
+              Period {result.horizon}. Estimates come from N = {n} paths with seed {result.seed} and
+              change with the seed; exact values do not.
+            </caption>
+            <thead>
+              <tr>
+                <th scope="col">Series</th>
+                <th scope="col">Mean (estimate)</th>
+                <th scope="col">Mean (exact)</th>
+                <th scope="col">sd (estimate)</th>
+                <th scope="col">sd (exact)</th>
+                <th scope="col">5 % / 95 % (estimate)</th>
+                <th scope="col">Inside exact 90 % band (estimate)</th>
+              </tr>
+            </thead>
+            <tbody>
+              {SERIES.map(([key, label]) => {
+                const f = s[key];
+                return (
+                  <tr key={key}>
+                    <th scope="row">{label}</th>
+                    <td data-testid={`mc-${key}-mean`}>{formatSig(f.mc_mean, 6)}</td>
+                    <td>0</td>
+                    <td data-testid={`mc-${key}-sd`}>{formatSig(f.mc_sd, 6)}</td>
+                    <td data-testid={`mc-${key}-exact-sd`}>{formatSig(f.exact_sd, 6)}</td>
+                    <td>
+                      {formatSig(f.mc_q05, 6)} / {formatSig(f.mc_q95, 6)}
+                    </td>
+                    <td>
+                      {f.coverage_90_count} of {n} ({formatSig((100 * f.coverage_90_count) / n, 4)}{" "}
+                      %)
+                    </td>
+                  </tr>
+                );
+              })}
+            </tbody>
+          </table>
+        </div>
+        <CsvDownloads response={result} />
         <p className="note">
           Generator: {result.generator}; draws: {result.draw_order}; NumPy {result.numpy_version}.
           {" " + result.method_note}

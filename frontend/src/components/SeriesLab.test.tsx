@@ -153,13 +153,13 @@ describe("parseBounded", () => {
 });
 
 describe("SeriesLab", () => {
-  it("asks for a dataset first", () => {
+  it("asks for a dataset first", async () => {
     render(
       <QuantDataProvider>
         <SeriesLab />
       </QuantDataProvider>,
     );
-    expect(screen.getByTestId("series-needs-profile")).toBeInTheDocument();
+    expect(await screen.findByTestId("series-needs-profile")).toBeInTheDocument();
   });
 
   it("sends the defaults as null and shows the autocorrelation and both tests", async () => {

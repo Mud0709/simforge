@@ -20,6 +20,8 @@ import { SaveRun } from "./RunName";
 import { useReopenedRun } from "./useReopenedRun";
 import { NeedsData } from "./NeedsData";
 import { WhatHappened } from "./WhatHappened";
+import { useStartingRun } from "./useStartingRun";
+import { useStartingSample } from "./useStartingSample";
 
 type Transform = SeriesResponse["transform"];
 type Annualise = 4 | 12 | 52 | 252;
@@ -361,6 +363,12 @@ function AnalyseSection() {
     sentRobust,
     deterministic,
   ]);
+  const fill = () => {
+    setColumn("price");
+    setTimeColumn("date");
+  };
+  const start = useStartingSample("random_walk_prices", fill);
+  useStartingRun("quant.series.analyse", key, setResult, setResultKey, start.started);
   const stale = result !== null && resultKey !== key;
   const problem =
     column.trim() === ""
@@ -406,19 +414,17 @@ function AnalyseSection() {
     }
   }
 
-  if (!dataset) {
+  if (!dataset || start.waiting) {
     return (
       <>
         <ReopenedNote reopened={reopened} testId="series-reopened" />
         <div className="card">
           <NeedsData
+            waiting={start.waiting}
             testId="series-needs-profile"
             sample="random_walk_prices"
             title="Random-walk prices"
-            onUse={() => {
-              setColumn("price");
-              setTimeColumn("date");
-            }}
+            onUse={fill}
           />
         </div>
       </>
@@ -570,25 +576,6 @@ function AnalyseSection() {
                 </Graph>
               )}
             </GraphTabs>
-            {result.plot.k > 1 && (
-              <p className="note">
-                Charts show every {result.plot.k}th value (at most{" "}
-                {result.plot.cap.toLocaleString("en-GB")}
-                ); every statistic uses all of them.
-              </p>
-            )}
-            <dl className="fit-summary" data-testid="series-summary">
-              <dt>Values analysed</dt>
-              <dd>
-                {result.summary.n.toLocaleString("en-GB")}
-                {result.summary.n !== result.summary.n_levels &&
-                  ` (from ${result.summary.n_levels.toLocaleString("en-GB")} values of the column)`}
-              </dd>
-              <dt>Mean and standard deviation</dt>
-              <dd>
-                {num(result.summary.mean)} and {num(result.summary.sd)}
-              </dd>
-            </dl>
             {result.notes.length > 0 && (
               <ul data-testid="series-notes">
                 {result.notes.map((n) => (
@@ -596,9 +583,28 @@ function AnalyseSection() {
                 ))}
               </ul>
             )}
-            <Stationarity result={result} />
-            <CsvDownloads response={result} />
             <BenchDetails checks={result.checks}>
+              {result.plot.k > 1 && (
+                <p className="note">
+                  Charts show every {result.plot.k}th value (at most{" "}
+                  {result.plot.cap.toLocaleString("en-GB")}
+                  ); every statistic uses all of them.
+                </p>
+              )}
+              <dl className="fit-summary" data-testid="series-summary">
+                <dt>Values analysed</dt>
+                <dd>
+                  {result.summary.n.toLocaleString("en-GB")}
+                  {result.summary.n !== result.summary.n_levels &&
+                    ` (from ${result.summary.n_levels.toLocaleString("en-GB")} values of the column)`}
+                </dd>
+                <dt>Mean and standard deviation</dt>
+                <dd>
+                  {num(result.summary.mean)} and {num(result.summary.sd)}
+                </dd>
+              </dl>
+              <Stationarity result={result} />
+              <CsvDownloads response={result} />
               <h3>Assumptions</h3>
               <AssumptionsList assumptions={result.assumptions} />
               <h3>Checks</h3>

@@ -26,6 +26,7 @@ import { Reproducibility } from "./Reproducibility";
 import { useReopenedRun } from "./useReopenedRun";
 import { WhatHappened } from "./WhatHappened";
 import { MoreSettings } from "./Workspace";
+import { useStartingRun } from "./useStartingRun";
 
 /** The inputs a saved sweep stores (`inputs=` in backend/.../routes/oscillator.py). */
 export interface StoredSweepInputs {
@@ -89,6 +90,7 @@ export function ResonanceSweepPanel({ reopened }: { reopened?: StoredSweepInputs
   // say so rather than let it pass for the current settings.
   const [sweptKey, setSweptKey] = useState<string | null>(null);
   const inputsKey = JSON.stringify({ values, method });
+  useStartingRun("physics.oscillator.resonance_sweep", inputsKey, setSweep, setSweptKey);
   const stale = sweep !== null && sweptKey !== inputsKey;
 
   const errors = Object.fromEntries(
@@ -267,20 +269,20 @@ export function ResonanceSweepPanel({ reopened }: { reopened?: StoredSweepInputs
                 yaxis: { title: { text: "Amplitude A (m)" }, rangemode: "tozero" },
               }}
             />
-            <dl className="stats">
-              {rows.map(([label, id, text]) => (
-                <div key={id}>
-                  <dt>{label}</dt>
-                  <dd data-testid={id}>{text}</dd>
-                </div>
-              ))}
-            </dl>
-            <p className="note">
-              The dots are simulated in small steps ({sweep.solver.method}). The dashed line is the
-              exact formula. {sweep.peak.uncertainty_note}
-            </p>
-            <CsvDownloads response={sweep} />
             <BenchDetails checks={sweep.checks}>
+              <dl className="stats">
+                {rows.map(([label, id, text]) => (
+                  <div key={id}>
+                    <dt>{label}</dt>
+                    <dd data-testid={id}>{text}</dd>
+                  </div>
+                ))}
+              </dl>
+              <p className="note">
+                The dots are simulated in small steps ({sweep.solver.method}). The dashed line is
+                the exact formula. {sweep.peak.uncertainty_note}
+              </p>
+              <CsvDownloads response={sweep} />
               <ChecksTable checks={sweep.checks} />
               <AssumptionsList assumptions={sweep.assumptions} />
               <Reproducibility metadata={sweep.metadata} />

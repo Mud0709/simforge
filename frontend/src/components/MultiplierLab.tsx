@@ -32,6 +32,7 @@ import { ShockListEditor, type ShockValues } from "./ShockListEditor";
 import { STALE_INPUTS_NOTE, Workspace, runStatus, usePreviousRun } from "./Workspace";
 import { useReferenceRun } from "./useReferenceRun";
 import { useReopenedRun } from "./useReopenedRun";
+import { useStartingRun } from "./useStartingRun";
 
 type FormValues = Record<string, string>;
 
@@ -55,6 +56,7 @@ export function MultiplierLab() {
   const previous = usePreviousRun(result);
   const [resultKey, setResultKey] = useState<string | null>(null);
   const currentKey = JSON.stringify({ values, shocks });
+  useStartingRun("economy.multiplier", currentKey, setResult, setResultKey);
   const referenceRun = useReferenceRun();
 
   const reopened = useReopenedRun(PAGE_MODELS, (run) => {

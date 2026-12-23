@@ -20,6 +20,8 @@ import { parseBounded } from "./SeriesLab";
 import { useReopenedRun } from "./useReopenedRun";
 import { NeedsData } from "./NeedsData";
 import { WhatHappened } from "./WhatHappened";
+import { useStartingRun } from "./useStartingRun";
+import { useStartingSample } from "./useStartingSample";
 
 type Grid = OverfitRequest["grid"];
 type GridKind = Grid["kind"];
@@ -643,6 +645,12 @@ export function OverfitLab() {
     reps,
     seed,
   ]);
+  const fill = () => {
+    setColumn("price");
+    setTimeColumn("date");
+  };
+  const start = useStartingSample("random_walk_prices", fill);
+  useStartingRun("quant.backtest.overfit", key, setResult, setResultKey, start.started);
   const stale = result !== null && resultKey !== key;
   const problem =
     column.trim() === ""
@@ -722,15 +730,13 @@ export function OverfitLab() {
         empty="Choose a dataset, set the grid and run it. Every setting appears here, in and out of sample."
         controls={
           <>
-            {!dataset ? (
+            {!dataset || start.waiting ? (
               <NeedsData
+                waiting={start.waiting}
                 testId="overfit-needs-profile"
                 sample="random_walk_prices"
                 title="Random-walk prices"
-                onUse={() => {
-                  setColumn("price");
-                  setTimeColumn("date");
-                }}
+                onUse={fill}
               />
             ) : (
               <>
@@ -884,25 +890,6 @@ export function OverfitLab() {
                 <NullChart result={result} />
               </Graph>
             </GraphTabs>
-            <p className="note" data-testid="overfit-split">
-              {result.resolved.train_periods.toLocaleString("en-GB")} in-sample and{" "}
-              {result.resolved.test_periods.toLocaleString("en-GB")} out-of-sample periods,{" "}
-              {result.resolved.periods_per_year} a year (
-              {result.resolved.periods_per_year_source === "given"
-                ? "given"
-                : "suggested from the dates"}
-              ). Sharpe ratios are annualised by √{result.resolved.periods_per_year}. In-sample
-              Sharpe ratios follow the train convention (no entry cost); out-of-sample ones start
-              flat and pay to enter.
-            </p>
-            <h3>Every setting</h3>
-            <SettingsTable result={result} />
-            <h3>Degradation and the noise guide</h3>
-            <Degradation result={result} />
-            <h3>Shuffling as a null</h3>
-            <NullSection result={result} />
-            <h3>Probabilistic and deflated Sharpe ratio</h3>
-            <DeflatedCard result={result} />
             {result.notes.length > 0 && (
               <ul data-testid="overfit-notes">
                 {result.notes.map((n) => (
@@ -910,8 +897,27 @@ export function OverfitLab() {
                 ))}
               </ul>
             )}
-            <CsvDownloads response={result} />
             <BenchDetails checks={result.checks}>
+              <p className="note" data-testid="overfit-split">
+                {result.resolved.train_periods.toLocaleString("en-GB")} in-sample and{" "}
+                {result.resolved.test_periods.toLocaleString("en-GB")} out-of-sample periods,{" "}
+                {result.resolved.periods_per_year} a year (
+                {result.resolved.periods_per_year_source === "given"
+                  ? "given"
+                  : "suggested from the dates"}
+                ). Sharpe ratios are annualised by √{result.resolved.periods_per_year}. In-sample
+                Sharpe ratios follow the train convention (no entry cost); out-of-sample ones start
+                flat and pay to enter.
+              </p>
+              <h3>Every setting</h3>
+              <SettingsTable result={result} />
+              <h3>Degradation and the noise guide</h3>
+              <Degradation result={result} />
+              <h3>Shuffling as a null</h3>
+              <NullSection result={result} />
+              <h3>Probabilistic and deflated Sharpe ratio</h3>
+              <DeflatedCard result={result} />
+              <CsvDownloads response={result} />
               <h3>Assumptions</h3>
               <AssumptionsList assumptions={result.assumptions} />
               <h3>Checks</h3>

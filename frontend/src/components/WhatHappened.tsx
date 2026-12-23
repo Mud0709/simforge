@@ -13,6 +13,7 @@ export function WhatHappened({
   previous = null,
   current,
   fields = NONE,
+  guess = null,
   preset = null,
   cases,
 }: {
@@ -20,6 +21,8 @@ export function WhatHappened({
   current: ModelResponse;
   /** The form's fields, so a change can be named in words. */
   fields?: readonly Pick<NumericFieldSpec, "name" | "label" | "unit">[];
+  /** What came of the guess made before this run. */
+  guess?: string | null;
   /** The preset this run came from, if its settings weren't edited since. */
   preset?: string | null;
   /** The page's cases, so a switch between them can be named. */
@@ -31,6 +34,7 @@ export function WhatHappened({
   );
   const why = useMemo(() => explain(previous, current), [previous, current]);
   if (!change && !why) return null;
+  // A starting run is there to look at; the first run someone makes is compared with it.
   const first = previous === null;
   const result = change && (
     <p data-testid="change-sentence" className={why && !first ? "what-changed" : undefined}>
@@ -39,6 +43,11 @@ export function WhatHappened({
   );
   return (
     <div className="what-happened">
+      {guess && (
+        <p className="guess-result" data-testid="guess-result">
+          {guess}
+        </p>
+      )}
       {/* On a first run the story comes first, then what to do next. */}
       {!first && result}
       {why && (

@@ -21,6 +21,8 @@ export type ChosenDataset = {
   options: ParseOptions;
   /** Column names of the profiled file, offered as suggestions in the recipe editor. */
   columns: string[];
+  /** Opened by a page to have something to show; nobody chose it, so the next page may replace it. */
+  starting?: boolean;
 };
 
 type QuantData = {

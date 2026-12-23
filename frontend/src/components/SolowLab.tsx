@@ -18,6 +18,7 @@ import { SolowAssumptions, SolowCharts, SolowSummary, SolowValidation } from "./
 import { STALE_INPUTS_NOTE, Workspace, runStatus, usePreviousRun } from "./Workspace";
 import { useReferenceRun } from "./useReferenceRun";
 import { useReopenedRun } from "./useReopenedRun";
+import { useStartingRun } from "./useStartingRun";
 
 type FormValues = Record<string, string>;
 
@@ -55,6 +56,7 @@ export function SolowLab() {
   const previous = usePreviousRun(result);
   const [resultKey, setResultKey] = useState<string | null>(null);
   const currentKey = JSON.stringify(values);
+  useStartingRun("economy.solow", currentKey, setResult, setResultKey);
   const referenceRun = useReferenceRun();
 
   const reopened = useReopenedRun(["economy.solow"], (run) => {

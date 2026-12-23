@@ -209,13 +209,13 @@ function renderWithData() {
 }
 
 describe("ForecastLab", () => {
-  it("asks for a dataset first", () => {
+  it("asks for a dataset first", async () => {
     render(
       <QuantDataProvider>
         <ForecastLab />
       </QuantDataProvider>,
     );
-    expect(screen.getByTestId("forecast-needs-profile")).toBeInTheDocument();
+    expect(await screen.findByTestId("forecast-needs-profile")).toBeInTheDocument();
   });
 
   it("sends the defaults as null and shows forecasts, accuracy and the AR", async () => {

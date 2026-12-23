@@ -20,6 +20,8 @@ import { parseBounded } from "./SeriesLab";
 import { useReopenedRun } from "./useReopenedRun";
 import { NeedsData } from "./NeedsData";
 import { WhatHappened } from "./WhatHappened";
+import { useStartingRun } from "./useStartingRun";
+import { useStartingSample } from "./useStartingSample";
 
 type Kind = BacktestRequest["strategy"]["kind"];
 type Direction = NonNullable<BacktestRequest["direction"]>;
@@ -268,6 +270,12 @@ export function BacktestLab() {
     costText,
     q,
   ]);
+  const fill = () => {
+    setColumn("price");
+    setTimeColumn("date");
+  };
+  const start = useStartingSample("momentum_prices", fill);
+  useStartingRun("quant.backtest.run", key, setResult, setResultKey, start.started);
   const stale = result !== null && resultKey !== key;
   const problem =
     column.trim() === ""
@@ -327,19 +335,17 @@ export function BacktestLab() {
     </>
   );
 
-  if (!dataset) {
+  if (!dataset || start.waiting) {
     return (
       <>
         {reopenedNotes}
         <div className="card">
           <NeedsData
+            waiting={start.waiting}
             testId="backtest-needs-profile"
             sample="momentum_prices"
             title="Prices with momentum"
-            onUse={() => {
-              setColumn("price");
-              setTimeColumn("date");
-            }}
+            onUse={fill}
           />
         </div>
       </>
@@ -493,13 +499,6 @@ export function BacktestLab() {
               </p>
             )}
             <Charts result={result} />
-            <MetricsTable result={result} />
-            <p className="note">
-              The Sharpe ratio and the volatility are scaled to a year by √
-              {result.resolved.periods_per_year}, which assumes the period returns are uncorrelated.
-              A break-even cost is the cost at which the average net return, and so the Sharpe
-              ratio, is exactly zero.
-            </p>
             {result.notes.length > 0 && (
               <ul data-testid="backtest-notes">
                 {result.notes.map((n) => (
@@ -507,8 +506,15 @@ export function BacktestLab() {
                 ))}
               </ul>
             )}
-            <CsvDownloads response={result} />
             <BenchDetails checks={result.checks}>
+              <MetricsTable result={result} />
+              <p className="note">
+                The Sharpe ratio and the volatility are scaled to a year by √
+                {result.resolved.periods_per_year}, which assumes the period returns are
+                uncorrelated. A break-even cost is the cost at which the average net return, and so
+                the Sharpe ratio, is exactly zero.
+              </p>
+              <CsvDownloads response={result} />
               <h3>Assumptions</h3>
               <AssumptionsList assumptions={result.assumptions} />
               <h3>Checks</h3>

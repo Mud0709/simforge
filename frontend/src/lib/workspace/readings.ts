@@ -9,6 +9,7 @@ import { isModelResponse } from "@/lib/api/models";
 import type { NumericFieldSpec } from "@/lib/fields";
 import { formatSig } from "@/lib/format";
 import { inputFields } from "@/lib/reference/compare";
+import { benchReadings } from "./benchReadings";
 
 export interface Reading {
   label: string;
@@ -426,7 +427,7 @@ export function readings(r: ModelResponse): Readings | null {
       how: "From exact formulas for grouped data",
     };
   }
-  return null;
+  return benchReadings(r);
 }
 
 const RAISED = "⁰¹²³⁴⁵⁶⁷⁸⁹";
@@ -463,7 +464,7 @@ const symbol = (unit: string) => {
 };
 
 /** A label inside a sentence: "launch angle", but "MPC c" and "Phillips slope κ" keep theirs. */
-const inSentence = (label: string) =>
+export const inSentence = (label: string) =>
   /^([A-Z]{2}|[A-Z]\S*\d|Phillips|Okun)/.test(label) || !/^[A-Z][a-z]/.test(label)
     ? label
     : label.charAt(0).toLowerCase() + label.slice(1);
@@ -474,6 +475,9 @@ export function readingText({ value, unit }: Reading, sig = 3): string {
   if (typeof value === "string") return value;
   return unit ? `${show(value, sig)} ${unit}` : show(value, sig);
 }
+
+/** Whether two readings of one quantity agree to the 6 figures the page can show. */
+export const sameReading = (a: Reading, b: Reading) => readingText(a, 6) === readingText(b, 6);
 
 const same = (a: unknown, b: unknown) => JSON.stringify(a) === JSON.stringify(b);
 
@@ -546,7 +550,8 @@ interface Case {
   label: string;
 }
 
-const what = (r: Reading) => r.id ?? r.label;
+/** What tells one reading from another, whatever its label says in this run. */
+export const readingId = (r: Reading) => r.id ?? r.label;
 
 /**
  * What the run did to the number the changed setting is about, or to the headline. When that
@@ -557,14 +562,15 @@ function effects(previous: ModelResponse, current: ModelResponse, only: string |
   if (!was || !is) return "";
   const old = [...was.items, ...(was.spoken ?? [])];
   const pair = (now: Reading | undefined) => {
-    const before = now && old.find((b) => what(b) === what(now));
+    const before = now && old.find((b) => readingId(b) === readingId(now));
     return now && before && { before, now };
   };
   const topic = only && is.about?.[only];
   const main =
-    pair(topic ? [...is.items, ...(is.spoken ?? [])].find((i) => what(i) === topic) : undefined) ??
-    pair(is.items[0]);
-  if (!main || what(main.now) !== (topic || what(is.items[0]!))) return "";
+    pair(
+      topic ? [...is.items, ...(is.spoken ?? [])].find((i) => readingId(i) === topic) : undefined,
+    ) ?? pair(is.items[0]);
+  if (!main || readingId(main.now) !== (topic || readingId(is.items[0]!))) return "";
   const first = effectOf(current, main.before, main.now);
   if (!only || main.before.value !== main.now.value) return first;
   const moved = is.items.map(pair).find((p) => p && differ(p.before.value, p.now.value));

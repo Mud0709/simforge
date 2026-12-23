@@ -30,6 +30,7 @@ import {
 import { MoreSettings, STALE_INPUTS_NOTE, Workspace, runStatus, usePreviousRun } from "./Workspace";
 import { useReferenceRun } from "./useReferenceRun";
 import { useReopenedRun } from "./useReopenedRun";
+import { useStartingRun } from "./useStartingRun";
 
 type FormValues = Record<string, string>;
 
@@ -58,6 +59,7 @@ export function ProjectileLab() {
   // form still matches the inputs it was computed from.
   const [resultKey, setResultKey] = useState<string | null>(null);
   const currentKey = JSON.stringify([values, method]);
+  useStartingRun("physics.projectile", currentKey, setResult, setResultKey);
   const referenceRun = useReferenceRun();
 
   const reopened = useReopenedRun(PAGE_MODELS, (run) => {

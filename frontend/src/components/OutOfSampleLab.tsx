@@ -23,6 +23,8 @@ import { parseBounded } from "./SeriesLab";
 import { useReopenedRun } from "./useReopenedRun";
 import { NeedsData } from "./NeedsData";
 import { WhatHappened } from "./WhatHappened";
+import { useStartingRun } from "./useStartingRun";
+import { useStartingSample } from "./useStartingSample";
 
 type Grid = WalkForwardRequest["grid"];
 type GridKind = Grid["kind"];
@@ -357,6 +359,12 @@ export function OutOfSampleLab() {
     block,
     seed,
   ]);
+  const fill = () => {
+    setColumn("price");
+    setTimeColumn("date");
+  };
+  const start = useStartingSample("momentum_prices", fill);
+  useStartingRun("quant.backtest.walk_forward", key, setResult, setResultKey, start.started);
   const stale = result !== null && resultKey !== key;
   const problem =
     column.trim() === ""
@@ -434,15 +442,13 @@ export function OutOfSampleLab() {
         empty="Choose a dataset, set the grid and run it. The out-of-sample path appears here."
         controls={
           <>
-            {!dataset ? (
+            {!dataset || start.waiting ? (
               <NeedsData
+                waiting={start.waiting}
                 testId="oos-needs-profile"
                 sample="momentum_prices"
                 title="Prices with momentum"
-                onUse={() => {
-                  setColumn("price");
-                  setTimeColumn("date");
-                }}
+                onUse={fill}
               />
             ) : (
               <>
@@ -634,9 +640,6 @@ export function OutOfSampleLab() {
               </p>
             )}
             <Charts result={result} />
-            <FoldsTable result={result} />
-            <OosMetrics result={result} />
-            <Intervals result={result} />
             {result.notes.length > 0 && (
               <ul data-testid="oos-notes">
                 {result.notes.map((n) => (
@@ -644,8 +647,11 @@ export function OutOfSampleLab() {
                 ))}
               </ul>
             )}
-            <CsvDownloads response={result} />
             <BenchDetails checks={result.checks}>
+              <FoldsTable result={result} />
+              <OosMetrics result={result} />
+              <Intervals result={result} />
+              <CsvDownloads response={result} />
               <h3>Assumptions</h3>
               <AssumptionsList assumptions={result.assumptions} />
               <h3>Checks</h3>
@@ -679,6 +685,7 @@ export function SharpeCoverageLab() {
   const [result, setResult] = useState<SharpeCoverageResponse | null>(null);
   const [resultKey, setResultKey] = useState<string | null>(null);
   const key = JSON.stringify([scenario, sharpe, n, reps, withBootstrap, bootReps, seed]);
+  useStartingRun("quant.backtest.walk_forward.coverage", key, setResult, setResultKey);
   const stale = result !== null && resultKey !== key;
   const latest = useRef(0);
 
@@ -848,49 +855,49 @@ export function SharpeCoverageLab() {
               }))}
               promised={0.95}
             />
-            <div className="table-scroll">
-              <table data-testid="sharpe-coverage-table">
-                <caption>Observed coverage of 95% intervals for the Sharpe ratio</caption>
-                <thead>
-                  <tr>
-                    <th scope="col">Interval</th>
-                    <th scope="col">Contained the truth</th>
-                    <th scope="col">Coverage (observed)</th>
-                    <th scope="col">Large-n limit</th>
-                    <th scope="col">Limit, where derived</th>
-                    <th scope="col">99.9% band around 95%</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {result.rows.map((r) => (
-                    <tr key={r.row}>
-                      <th scope="row">
-                        {ROW_NAMES[r.row] ?? r.row} ({r.label})
-                      </th>
-                      <td>
-                        {r.hits.toLocaleString("en-GB")} of{" "}
-                        {result.replications.toLocaleString("en-GB")}
-                      </td>
-                      <td>{pct(r.coverage)}</td>
-                      <td>{r.limit_note}</td>
-                      <td>{r.limit === null || r.limit === undefined ? "—" : pct(r.limit)}</td>
-                      <td>
-                        {r.band_low === null || r.band_high === null
-                          ? "— (95% is not the limit here)"
-                          : `${pct(r.band_low)} to ${pct(r.band_high)}`}
-                      </td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-            <p className="note">
-              No row has an exact coverage for a finite n: the band shows where 95% would land by
-              chance, and only the large-n limit is derived. A miss at small n is expected, not an
-              error.
-            </p>
-            <CsvDownloads response={result} />
             <BenchDetails checks={result.checks}>
+              <div className="table-scroll">
+                <table data-testid="sharpe-coverage-table">
+                  <caption>Observed coverage of 95% intervals for the Sharpe ratio</caption>
+                  <thead>
+                    <tr>
+                      <th scope="col">Interval</th>
+                      <th scope="col">Contained the truth</th>
+                      <th scope="col">Coverage (observed)</th>
+                      <th scope="col">Large-n limit</th>
+                      <th scope="col">Limit, where derived</th>
+                      <th scope="col">99.9% band around 95%</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {result.rows.map((r) => (
+                      <tr key={r.row}>
+                        <th scope="row">
+                          {ROW_NAMES[r.row] ?? r.row} ({r.label})
+                        </th>
+                        <td>
+                          {r.hits.toLocaleString("en-GB")} of{" "}
+                          {result.replications.toLocaleString("en-GB")}
+                        </td>
+                        <td>{pct(r.coverage)}</td>
+                        <td>{r.limit_note}</td>
+                        <td>{r.limit === null || r.limit === undefined ? "—" : pct(r.limit)}</td>
+                        <td>
+                          {r.band_low === null || r.band_high === null
+                            ? "— (95% is not the limit here)"
+                            : `${pct(r.band_low)} to ${pct(r.band_high)}`}
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+              <p className="note">
+                No row has an exact coverage for a finite n: the band shows where 95% would land by
+                chance, and only the large-n limit is derived. A miss at small n is expected, not an
+                error.
+              </p>
+              <CsvDownloads response={result} />
               <h3>Checks</h3>
               <ChecksTable checks={result.checks} format={num} />
               <AssumptionsList assumptions={result.assumptions} />

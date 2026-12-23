@@ -1,7 +1,7 @@
 "use client";
 
 import type { Data } from "plotly.js";
-import { type ReactNode, useMemo, useState } from "react";
+import { type Dispatch, type ReactNode, type SetStateAction, useMemo, useState } from "react";
 
 import {
   ApiError,
@@ -27,6 +27,7 @@ import { useFields } from "./useFields";
 import { WhatHappened } from "./WhatHappened";
 import { type ReferenceRun, useReferenceRun } from "./useReferenceRun";
 import { useReopenedRun } from "./useReopenedRun";
+import { useStartingRun } from "./useStartingRun";
 
 /** The models whose response is a range-against-angle sweep. */
 export type SweepModelId =
@@ -97,6 +98,13 @@ export function SweepPanel<R extends SweepResponse>({
   const [touched, setTouched] = useState(false);
   const [sweptKey, setSweptKey] = useState<string | null>(null);
   const currentKey = `${inputsKey}|${angles}`;
+  // Which of the two sweeps R is depends on the adapter, so its setter fits the adapter's model.
+  useStartingRun(
+    adapter.modelId,
+    currentKey,
+    setSweep as Dispatch<SetStateAction<SweepResponse | null>>,
+    setSweptKey,
+  );
   const stale = sweep !== null && sweptKey !== currentKey;
   const anglesError = field ? validateField(field, angles) : null;
 
@@ -210,29 +218,31 @@ export function SweepPanel<R extends SweepResponse>({
                 yaxis: { title: { text: "Range (m)" }, rangemode: "tozero" },
               }}
             />
-            <dl className="stats">
-              <div>
-                <dt>{adapter.bestAngleLabel(sweep)}</dt>
-                <dd data-testid="best-angle">{adapter.bestAngleText(sweep)}</dd>
-              </div>
-              <div>
-                <dt>Maximum range</dt>
-                <dd data-testid="best-range">{formatSig(sweep.best_range, 6)} m</dd>
-              </div>
-              <div>
-                <dt>Best angle in a vacuum (formula)</dt>
-                <dd data-testid="vacuum-angle">
-                  {sweep.vacuum_best_angle_deg.toFixed(2)}° ·{" "}
-                  {formatSig(sweep.vacuum_best_range, 6)} m
-                </dd>
-              </div>
-              {adapter.extraStats?.(sweep)}
-            </dl>
-            {adapter.notes?.(sweep)}
-            <p className="note">{sweep.method_note}</p>
-            {referenceRun && <SweepReference referenceRun={referenceRun} sweep={sweep} />}
-            <CsvDownloads response={sweep} />
-            {details && <BenchDetails checks={sweep.checks}>{details(sweep)}</BenchDetails>}
+            <BenchDetails checks={sweep.checks}>
+              <dl className="stats">
+                <div>
+                  <dt>{adapter.bestAngleLabel(sweep)}</dt>
+                  <dd data-testid="best-angle">{adapter.bestAngleText(sweep)}</dd>
+                </div>
+                <div>
+                  <dt>Maximum range</dt>
+                  <dd data-testid="best-range">{formatSig(sweep.best_range, 6)} m</dd>
+                </div>
+                <div>
+                  <dt>Best angle in a vacuum (formula)</dt>
+                  <dd data-testid="vacuum-angle">
+                    {sweep.vacuum_best_angle_deg.toFixed(2)}° ·{" "}
+                    {formatSig(sweep.vacuum_best_range, 6)} m
+                  </dd>
+                </div>
+                {adapter.extraStats?.(sweep)}
+              </dl>
+              {adapter.notes?.(sweep)}
+              <p className="note">{sweep.method_note}</p>
+              {referenceRun && <SweepReference referenceRun={referenceRun} sweep={sweep} />}
+              <CsvDownloads response={sweep} />
+              {details?.(sweep)}
+            </BenchDetails>
           </div>
         )}
       </Bench>

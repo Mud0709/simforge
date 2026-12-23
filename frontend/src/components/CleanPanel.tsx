@@ -11,6 +11,7 @@ import { RecipeEditor } from "./RecipeEditor";
 import { NeedsData } from "./NeedsData";
 import { SaveRun } from "./RunName";
 import { WhatHappened } from "./WhatHappened";
+import { useStartingSample } from "./useStartingSample";
 
 /** The cleaned response in the shape the profile's summary view reads. */
 function asProfile(r: CleanResponse): ProfileResponse {
@@ -31,6 +32,7 @@ export function CleanPanel() {
   const latest = useRef(0);
 
   const key = JSON.stringify([dataset?.sha256, dataset?.options, recipe]);
+  const start = useStartingSample("messy_survey");
   const stale = result !== null && resultKey !== key;
 
   async function apply() {
@@ -65,8 +67,9 @@ export function CleanPanel() {
         empty="Add a step and press Apply recipe. What each step did appears here."
         controls={
           <>
-            {!dataset ? (
+            {!dataset || start.waiting ? (
               <NeedsData
+                waiting={start.waiting}
                 testId="clean-needs-profile"
                 sample="messy_survey"
                 title="Survey (deliberately messy)"

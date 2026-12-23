@@ -128,13 +128,13 @@ function respond(body: unknown) {
 afterEach(() => vi.unstubAllGlobals());
 
 describe("CorrelationLab", () => {
-  it("asks for a dataset first", () => {
+  it("asks for a dataset first", async () => {
     render(
       <QuantDataProvider>
         <CorrelationLab />
       </QuantDataProvider>,
     );
-    expect(screen.getByTestId("correlation-needs-profile")).toBeInTheDocument();
+    expect(await screen.findByTestId("correlation-needs-profile")).toBeInTheDocument();
   });
 
   it("sends the choices and shows coefficients, p-values, intervals and notes", async () => {

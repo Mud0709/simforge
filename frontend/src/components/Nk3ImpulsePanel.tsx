@@ -26,6 +26,7 @@ import { IllustrativeNote } from "./IllustrativeNote";
 import { NumberField } from "./NumberField";
 import { PlotlyChart } from "./PlotlyChart";
 import { WhatHappened } from "./WhatHappened";
+import { useStartingRun } from "./useStartingRun";
 
 /** Inputs a reopened run brings back to the panel (all as typed text, except the preset). */
 export interface ImpulseInputs {
@@ -157,7 +158,10 @@ export function Nk3ImpulsePanel({
       }
     : null;
   // A shown result can outlive its inputs (the form's parameters included): say so, never hide it.
-  const stale = result !== null && resultKey !== JSON.stringify(body);
+  const bodyKey = JSON.stringify(body);
+  // The preset comes from the server's library, so the defaults are known once that has loaded.
+  useStartingRun("economy.nk3.impulse_responses", bodyKey, setResult, setResultKey, body !== null);
+  const stale = result !== null && resultKey !== bodyKey;
 
   async function run() {
     setTouched(true);
@@ -169,9 +173,8 @@ export function Nk3ImpulsePanel({
     setRunning(true);
     setError(null);
     try {
-      const key = JSON.stringify(body);
       setResult(await runImpulseResponses(body));
-      setResultKey(key);
+      setResultKey(bodyKey);
     } catch (err) {
       setError(err instanceof ApiError ? err.message : "Unexpected error");
     } finally {
@@ -300,52 +303,52 @@ function ImpulseResults({ result }: { result: ImpulseResponse }) {
       <IllustrativeNote
         note={`${result.illustrative_note} The shock has size 1 and the model is linear, so a shock of size A gives A times these responses.`}
       />
-      <div className="table-scroll">
-        <table aria-label="Impulse response metrics">
-          <caption>
-            Peak, half-life and cumulative are measured within the horizon (lags 0 to{" "}
-            {result.horizon - 1}); long-run is the steady state the series settles at.
-          </caption>
-          <thead>
-            <tr>
-              <th scope="col">Series</th>
-              <th scope="col">Peak lag</th>
-              <th scope="col">Peak value</th>
-              <th scope="col">Half-life (lags)</th>
-              <th scope="col">Cumulative</th>
-              <th scope="col">Long-run</th>
-              <th scope="col">Why no half-life</th>
-            </tr>
-          </thead>
-          <tbody>
-            {SERIES.map(([key, label]) => {
-              const m = metrics(key);
-              const td = (field: string, text: string) => (
-                <td data-testid={`metric-${key}-${field}`}>{text}</td>
-              );
-              return (
-                <tr key={key}>
-                  <th scope="row">{label}</th>
-                  {td("peak_lag", formatSig(m.peak_lag, 6))}
-                  {td("peak_value", formatSig(m.peak_value, 6))}
-                  {td("half_life", dash(m.half_life))}
-                  {td("cumulative", formatSig(m.cumulative, 6))}
-                  {td("steady_state", formatSig(m.steady_state, 6))}
-                  <td>{m.half_life_reason ?? ""}</td>
-                </tr>
-              );
-            })}
-          </tbody>
-        </table>
-      </div>
-      <p>
-        Asymptotic half-life (from the slowest decay rate, a formula, not measured):{" "}
-        <span data-testid="asymptotic-half-life">{dash(s.asymptotic_half_life)}</span> lags
-      </p>
-      <SacrificeRatio result={result} />
-      <p className="note">{result.sacrifice_ratio_note}</p>
-      <CsvDownloads response={result} />
       <BenchDetails checks={result.checks}>
+        <div className="table-scroll">
+          <table aria-label="Impulse response metrics">
+            <caption>
+              Peak, half-life and cumulative are measured within the horizon (lags 0 to{" "}
+              {result.horizon - 1}); long-run is the steady state the series settles at.
+            </caption>
+            <thead>
+              <tr>
+                <th scope="col">Series</th>
+                <th scope="col">Peak lag</th>
+                <th scope="col">Peak value</th>
+                <th scope="col">Half-life (lags)</th>
+                <th scope="col">Cumulative</th>
+                <th scope="col">Long-run</th>
+                <th scope="col">Why no half-life</th>
+              </tr>
+            </thead>
+            <tbody>
+              {SERIES.map(([key, label]) => {
+                const m = metrics(key);
+                const td = (field: string, text: string) => (
+                  <td data-testid={`metric-${key}-${field}`}>{text}</td>
+                );
+                return (
+                  <tr key={key}>
+                    <th scope="row">{label}</th>
+                    {td("peak_lag", formatSig(m.peak_lag, 6))}
+                    {td("peak_value", formatSig(m.peak_value, 6))}
+                    {td("half_life", dash(m.half_life))}
+                    {td("cumulative", formatSig(m.cumulative, 6))}
+                    {td("steady_state", formatSig(m.steady_state, 6))}
+                    <td>{m.half_life_reason ?? ""}</td>
+                  </tr>
+                );
+              })}
+            </tbody>
+          </table>
+        </div>
+        <p>
+          Asymptotic half-life (from the slowest decay rate, a formula, not measured):{" "}
+          <span data-testid="asymptotic-half-life">{dash(s.asymptotic_half_life)}</span> lags
+        </p>
+        <SacrificeRatio result={result} />
+        <p className="note">{result.sacrifice_ratio_note}</p>
+        <CsvDownloads response={result} />
         <h3>Equations</h3>
         <EquationsList equations={result.equations} />
         <h3>Checks for this run</h3>

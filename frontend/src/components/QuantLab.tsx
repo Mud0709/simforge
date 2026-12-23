@@ -13,6 +13,7 @@ import {
   profileDataset,
 } from "@/lib/api/client";
 import { requestError, useQuantData } from "@/lib/quant/dataset";
+import { isStartingRun } from "@/lib/starting/starting";
 import { fileSizeProblem, fileToBase64, parseMarkers } from "@/lib/quant/upload";
 import { TRY_THIS } from "@/lib/workspace/tryThis";
 import { QuantAssumptions, QuantCharts, QuantSummary, QuantValidation } from "./QuantResults";
@@ -21,6 +22,7 @@ import { SaveRun } from "./RunName";
 import { Workspace, runStatus } from "./Workspace";
 import { useReferenceRun } from "./useReferenceRun";
 import { useReopenedRun } from "./useReopenedRun";
+import { useStartingRun } from "./useStartingRun";
 
 const PAGE_MODELS = ["quant.dataset_profile"] as const;
 /** Cleaning runs are made on this page too, from the same import settings. */
@@ -106,12 +108,15 @@ export function QuantLab() {
   const source = sourceKind === "sample" ? `sample:${sampleId}` : `file:${fileVersion}`;
   const markers = parseMarkers(markersText);
   const currentKey = settingsKey(source, delimiter, markers, overrides);
+  useStartingRun("quant.dataset_profile", currentKey, setResult, setResultKey);
   const stale = result !== null && resultKey !== currentKey;
   // Overrides refer to column positions of the profiled table, so they only make sense while
   // the same file (or sample) is read with the same delimiter: a different delimiter splits
   // the rows into different columns.
   const sameTable =
-    result !== null && resultSource === source && result.options.delimiter === delimiter;
+    result !== null &&
+    (isStartingRun(result) ? "sample:messy_survey" : resultSource) === source &&
+    result.options.delimiter === delimiter;
 
   /** Anything that changes which columns exist also discards the overrides. */
   function changeSource(next: () => void) {
@@ -336,7 +341,11 @@ export function QuantLab() {
       tryThis={TRY_THIS.datasets}
       runButton={
         <button type="submit" form="lab-form" disabled={status === "running"}>
-          {status === "running" ? "Profiling…" : result ? "Profile again" : "Profile dataset"}
+          {status === "running"
+            ? "Profiling…"
+            : result && !isStartingRun(result)
+              ? "Profile again"
+              : "Profile dataset"}
         </button>
       }
       parameters={form}

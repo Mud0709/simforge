@@ -36,6 +36,7 @@ import { STALE_INPUTS_NOTE, Workspace, runStatus, usePreviousRun } from "./Works
 import { CollisionScene } from "./animation/CollisionScene";
 import { useReferenceRun } from "./useReferenceRun";
 import { useReopenedRun } from "./useReopenedRun";
+import { useStartingRun } from "./useStartingRun";
 
 const LINE_MODELS = ["physics.collisions.line"] as const;
 const WALLS = [WALL_FIELD("left_wall", "Left wall"), WALL_FIELD("right_wall", "Right wall")];
@@ -75,6 +76,7 @@ function LineLab({
   const previous = usePreviousRun(result);
   const [resultKey, setResultKey] = useState<string | null>(null);
   const currentKey = JSON.stringify([values, blocks]);
+  useStartingRun("physics.collisions.line", currentKey, setResult, setResultKey);
   const referenceRun = useReferenceRun();
 
   useEffect(() => {
