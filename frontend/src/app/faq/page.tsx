@@ -49,7 +49,7 @@ const GROUPS: {
         a: "Yes. The settings, picture and graphs stack in one column. A laptop is easier for comparing runs.",
       },
       {
-        q: "It says it could not reach the SimForge API. What now?",
+        q: `It says it could not reach ${RUNS_IN_BROWSER ? "SimForge" : "the SimForge API"}. What now?`,
         a: RUNS_IN_BROWSER
           ? "Your connection dropped, or the part that does the calculations is down. Check your connection, wait a minute and press the button again."
           : "The part that does the calculations isn't running. If you run SimForge on your own computer, start it with make dev, which starts both parts.",
