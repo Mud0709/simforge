@@ -25,8 +25,8 @@ def record_run(
     save: bool,
     elapsed_ms: float,
     replay_of: str | None = None,
-) -> RunMetadata:
-    """Build run metadata and, if requested, store the run in the experiment log.
+) -> tuple[RunMetadata, ExperimentRecord]:
+    """Build a run's metadata and its record, and store the record if requested.
 
     ``inputs`` must contain exactly the fields that affect the numbers, so that identical
     computations share an input hash.
@@ -35,23 +35,22 @@ def record_run(
     run_id = str(uuid.uuid4())
     created_at = datetime.now(UTC).isoformat()
     digest = input_hash(inputs)
+    record = ExperimentRecord(
+        run_id=run_id,
+        model_id=model_info.id,
+        model_version=model_info.version,
+        created_at=created_at,
+        input_hash=digest,
+        inputs=inputs,
+        summary=summary,
+        environment=env,
+        record_version=RECORD_VERSION,
+        output_digest=output_digest,
+        replay_of=replay_of,
+    )
     if save:
-        repo.add(
-            ExperimentRecord(
-                run_id=run_id,
-                model_id=model_info.id,
-                model_version=model_info.version,
-                created_at=created_at,
-                input_hash=digest,
-                inputs=inputs,
-                summary=summary,
-                environment=env,
-                record_version=RECORD_VERSION,
-                output_digest=output_digest,
-                replay_of=replay_of,
-            )
-        )
-    return RunMetadata(
+        repo.add(record)
+    metadata = RunMetadata(
         run_id=run_id,
         created_at=created_at,
         input_hash=digest,
@@ -60,3 +59,4 @@ def record_run(
         experiment_saved=save,
         **env,
     )
+    return metadata, record

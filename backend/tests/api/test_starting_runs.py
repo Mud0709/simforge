@@ -9,6 +9,9 @@ The digests are equal on the machine type that wrote the files. Another CPU may 
 bits differently, so there the values are compared to 1 part in 10^6 (or 10^-6 near zero, where
 many fields are rounding residuals): the page shows at most six figures. Two models are chaotic,
 where a last-bit difference grows with every collision, so for them only the shape is compared.
+The orbit study fits a line to how each error grows. Where the error is itself rounding (1e-14 for
+Verlet's angular momentum, 1e-11 for RK4's energy), so is the fit: its slope moved by 1 part in
+10^6 between two machines and its r^2 by 1 in 300. Those fits are left out; the errors are not.
 
 To rewrite the files after an intended change, see ``frontend/scripts/starting-runs.mjs``.
 """
@@ -28,6 +31,7 @@ from tests.api.test_registry import CASES
 STARTING = Path(__file__).parents[3] / "frontend" / "public" / "starting"
 FILES = sorted(p for p in STARTING.glob("*.json") if p.name != "samples.json")
 CHAOTIC = {"physics.collisions.discs", "physics.kinetic.gas"}
+FITS_OF_ROUNDING = {"physics.orbits.integrators": ".growth["}
 
 
 def differences(stored: Any, now: Any, values: bool, path: str = "") -> list[str]:
@@ -73,7 +77,9 @@ def test_the_stored_run_is_what_the_server_gives(client: TestClient, file: Path)
     assert (was["run_id"], was["experiment_saved"]) == ("starting-run", False)
     assert before["model"]["version"] == now["model"]["version"]
     if was["output_digest"] != digest:
-        assert differences(before, now, values=file.stem not in CHAOTIC) == []
+        found = differences(before, now, values=file.stem not in CHAOTIC)
+        fits = FITS_OF_ROUNDING.get(file.stem)
+        assert [d for d in found if not (fits and fits in d)] == []
 
 
 def test_the_samples_file_matches_the_built_in_samples(client: TestClient) -> None:

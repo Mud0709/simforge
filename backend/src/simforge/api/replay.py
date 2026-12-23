@@ -14,6 +14,7 @@ import math
 from dataclasses import dataclass
 from typing import Any, Literal, TypeGuard
 
+from fastapi import HTTPException, status
 from pydantic import Field
 
 from simforge.api.rerun import DatasetSupply, prepare_rerun
@@ -27,6 +28,11 @@ Verdict = Literal["identical", "within_tolerance", "differs"]
 
 
 class ReplayRequest(StrictModel):
+    record: str | None = Field(
+        default=None,
+        description="The saved run itself, only for a server that stores no runs: the text of "
+        "metadata.saved_run, unchanged. Its inputs are checked like any request's.",
+    )
     dataset: DatasetSupply | None = Field(
         default=None, description="Only for a dataset run of an uploaded file."
     )
@@ -197,8 +203,15 @@ async def replay_run(
     )
 
     metadata = outcome.response.metadata
-    rules = entry.tolerances(record.inputs, record.summary)
-    comparison = compare_summaries(record.summary, outcome.summary, rules)
+    try:
+        rules = entry.tolerances(record.inputs, record.summary)
+        comparison = compare_summaries(record.summary, outcome.summary, rules)
+    except (KeyError, TypeError, ValueError, ArithmeticError, RecursionError) as exc:
+        # Only a summary changed outside SimForge, in the database or in a browser.
+        raise HTTPException(
+            status.HTTP_422_UNPROCESSABLE_CONTENT,
+            "This run's saved summary was changed, so it cannot be compared.",
+        ) from exc
     verdict: Verdict
     if record.output_digest is not None and record.output_digest == metadata.output_digest:
         verdict, basis = "identical", "output_digest"
