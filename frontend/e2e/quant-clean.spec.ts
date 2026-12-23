@@ -3,7 +3,8 @@ import { expect, test } from "@playwright/test";
 // Roadmap 5.1, full stack: profile a sample, build a three-step recipe, apply it, read the log.
 test("clean a profiled sample with a recipe and read what each step did", async ({ page }) => {
   await page.goto("/quant/clean");
-  await expect(page.getByTestId("clean-needs-profile")).toBeVisible();
+  // The page opens on the survey as it came.
+  await expect(page.getByTestId("clean-before")).toContainText("7 cells are empty");
   await page.goto("/quant/datasets");
 
   // The messy survey sample is the default source.
@@ -16,10 +17,13 @@ test("clean a profiled sample with a recipe and read what each step did", async 
   await page.getByRole("button", { name: "Add step" }).click();
   await page.getByLabel("New step").selectOption("drop_missing");
   await page.getByRole("button", { name: "Add step" }).click();
-  await page.getByLabel("Columns (one per line; empty = all) (step 2)").fill("age");
+  await page
+    .getByRole("group", { name: "Columns (none ticked means all) (step 2)" })
+    .getByRole("checkbox", { name: "age" })
+    .check();
   await page.getByLabel("New step").selectOption("sort");
   await page.getByRole("button", { name: "Add step" }).click();
-  await page.getByLabel("Column (step 3)").fill("age");
+  await page.getByLabel("Column (step 3)").selectOption("age");
   await page.getByRole("button", { name: "Apply recipe" }).click();
 
   // By hand from messy_survey.csv: 10 rows; one exact duplicate (row 7 repeats row 3); then

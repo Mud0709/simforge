@@ -20,9 +20,11 @@ const DATASET: ChosenDataset = {
   columns: ["zz_day", "alpha_col", "beta_col"],
 };
 
-function Chosen() {
+const NINE = ["a", "b", "c", "d", "e", "f", "g", "h", "i"];
+
+function Chosen({ columns = DATASET.columns }: { columns?: string[] }) {
   const { setDataset } = useQuantData();
-  useEffect(() => setDataset(DATASET), [setDataset]);
+  useEffect(() => setDataset({ ...DATASET, columns }), [setDataset, columns]);
   return null;
 }
 
@@ -134,13 +136,13 @@ describe("scatterMatrixFigure", () => {
 });
 
 describe("ExploreLab", () => {
-  it("asks for a dataset first", () => {
+  it("asks for a dataset first", async () => {
     render(
       <QuantDataProvider>
         <ExploreLab />
       </QuantDataProvider>,
     );
-    expect(screen.getByTestId("explore-needs-profile")).toBeInTheDocument();
+    expect(await screen.findByTestId("explore-needs-profile")).toBeInTheDocument();
   });
 
   it("sends the choices and shows the statistics, the subset rule and the gaps", async () => {
@@ -160,8 +162,9 @@ describe("ExploreLab", () => {
       </QuantDataProvider>,
     );
     expect(await screen.findByTestId("explore-dataset")).toHaveTextContent("series.csv");
-    await user.type(screen.getByLabelText(/^Numeric columns/), "alpha_col, beta_col");
-    await user.type(screen.getByLabelText(/^Date column/), "zz_day");
+    await user.click(screen.getByRole("checkbox", { name: "alpha_col" }));
+    await user.click(screen.getByRole("checkbox", { name: "beta_col" }));
+    await user.selectOptions(screen.getByLabelText(/^Date column/), "zz_day");
     await user.click(screen.getByRole("button", { name: "Explore" }));
 
     const [url, init] = fetchMock.mock.calls[0] as unknown as [string, RequestInit];
@@ -183,7 +186,7 @@ describe("ExploreLab", () => {
     );
     expect(screen.getAllByRole("img")).toHaveLength(3);
 
-    await user.type(screen.getByLabelText(/^Date column/), "x");
+    await user.selectOptions(screen.getByLabelText(/^Date column/), "alpha_col");
     expect(screen.getByRole("status")).toHaveTextContent("explore again");
   });
 
@@ -191,12 +194,12 @@ describe("ExploreLab", () => {
     const user = userEvent.setup();
     render(
       <QuantDataProvider>
-        <Chosen />
+        <Chosen columns={NINE} />
         <ExploreLab />
       </QuantDataProvider>,
     );
     await screen.findByTestId("explore-dataset");
-    await user.type(screen.getByLabelText(/^Numeric columns/), "a,b,c,d,e,f,g,h,i");
+    for (const name of NINE) await user.click(screen.getByRole("checkbox", { name }));
     expect(screen.getByRole("alert")).toHaveTextContent("remove 1");
     expect(screen.getByRole("button", { name: "Explore" })).toBeDisabled();
   });

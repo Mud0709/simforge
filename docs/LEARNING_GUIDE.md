@@ -2018,9 +2018,9 @@ differ from what's committed, so the two sides can't silently drift apart. (Run
 `frontend/src/**/*.test.ts(x)` (UI logic, with the network faked), and `frontend/e2e/`
 (the whole stack in a real browser).
 
-### [1] The form submit handler: `frontend/src/components/IntegratorLab.tsx:85-108`
+### [1] The form submit handler: `frontend/src/components/IntegratorLab.tsx:87-110`
 
-<!-- src: frontend/src/components/IntegratorLab.tsx:85-108 -->
+<!-- src: frontend/src/components/IntegratorLab.tsx:87-110 -->
 ```tsx
   async function onSubmit(e: FormEvent) {
     e.preventDefault();
@@ -2068,11 +2068,32 @@ It splits on commas and spaces, then rejects non-numbers, non-positive values, v
 (`steps.ts:7-13` reads `openapi.json`), so the frontend and backend can't disagree about
 what's allowed.
 
-### [2] Sending it: `frontend/src/lib/api/client.ts:87-117`
+### [2] Sending it: `frontend/src/lib/api/client.ts:289-317`
 
-<!-- src: frontend/src/lib/api/client.ts:287-302 -->
+<!-- src: frontend/src/lib/api/client.ts:289-300 -->
 ```ts
 async function request<T>(path: string, init?: RequestInit): Promise<T> {
+  if (init?.method !== "POST") return send(path, init);
+  const { signal, done } = startRun();
+  try {
+    return await send(path, { ...init, signal });
+  } catch (err) {
+    if (signal.aborted) throw new ApiError(0, "Run cancelled.");
+    throw err;
+  } finally {
+    done();
+  }
+}
+```
+
+A `POST` asks the server to compute, so it can be cancelled (12.4). `startRun` hands out a *signal*, a
+flag the browser watches: raise it and the request is dropped. `finally` runs either way and marks the run
+as over. `request<T>` has a *type parameter*: `T` is "whatever type the caller expects back". The sending
+itself is the next function:
+
+<!-- src: frontend/src/lib/api/client.ts:302-317 -->
+```ts
+async function send<T>(path: string, init?: RequestInit): Promise<T> {
   let res: Response;
   try {
     res = await fetch(`${API_BASE}${path}`, {
@@ -2090,31 +2111,33 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
 }
 ```
 
-| Line | Meaning |
-|---|---|
-| 73 | A generic helper. `<T>` is a *type parameter*: "whatever type the caller expects back". |
-| 76 | `fetch` sends an HTTP request to `/api/v1` + `path`. |
-| 78 | Tells the server the body is JSON. |
-| 80-81 | If the network itself fails (server not running), throw a friendly error. |
-| 83-85 | HTTP status ≥ 400 means the server refused. Read its JSON `detail` and turn it into a readable message (`describeError`, lines 58-71). |
-| 87 | Success: parse the response JSON. |
+- `fetch` sends an HTTP request to `/api/v1` + `path`; the header says the body is JSON.
+- `catch`: the network itself failed (server not running), so say that in plain words.
+- `!res.ok`: status 400 or above means the server refused. `describeError` turns its JSON `detail`
+  into a readable message.
+- The last line parses the reply.
 
-`runIntegratorStudy` (lines 105-110) calls this with `method: "POST"` and
+`runIntegratorStudy` calls `request` with `method: "POST"` and
 `body: JSON.stringify(body)`, which turns the request object into JSON text. The request
 and response *types* come from `schema.d.ts`, which is **generated** from the backend's
 schemas. Change a backend field without regenerating it, and CI's `api-contract` job fails.
 
-### [3] The proxy: `frontend/next.config.ts:6-16`
+### [3] The proxy: `frontend/next.config.ts:6-21`
 
-<!-- src: frontend/next.config.ts:6-16 -->
+<!-- src: frontend/next.config.ts:6-21 -->
 ```ts
 const backendUrl = process.env.BACKEND_URL ?? "http://127.0.0.1:8000";
 
 const nextConfig: NextConfig = {
   reactStrictMode: true,
-  // Next.js would otherwise add upgrade instructions for coding agents to AGENTS.md on every
-  // `next dev`. Upgrades here are the author's decision; `npm audit` reports advisories.
-  experimental: { agentUpgrade: false },
+  experimental: {
+    // Next.js would otherwise add upgrade instructions for coding agents to AGENTS.md on every
+    // `next dev`. Upgrades here are the author's decision; `npm audit` reports advisories.
+    agentUpgrade: false,
+    // Milliseconds to wait for the API. Next's own 30 s is what every run is planned to fit on an
+    // ordinary computer; on a slow or busy one the page waits, with Cancel beside it.
+    proxyTimeout: 120_000,
+  },
   async rewrites() {
     return [{ source: "/api/:path*", destination: `${backendUrl}/api/:path*` }];
   },
@@ -2122,8 +2145,9 @@ const nextConfig: NextConfig = {
 ```
 The browser only ever talks to the Next.js server (port 3000). Any request starting with
 `/api/` is forwarded to FastAPI (port 8000). The browser therefore never needs the
-backend's address, and there are no cross-origin (CORS) problems. The `experimental` line only
-stops Next.js from editing a notes file; it has nothing to do with the proxy.
+backend's address, and there are no cross-origin (CORS) problems. Under
+`experimental`, `proxyTimeout` is how long the proxy waits for an answer; the other line only stops
+Next.js from editing a notes file.
 
 ### [4] The endpoint: `backend/src/simforge/api/routes/physics.py:248-252`
 
@@ -2147,7 +2171,7 @@ The endpoint's `execute` hands over to the shared path, `execute_run`
 (`backend/src/simforge/api/runs.py:111-146`). It is the same for all six models, and replay
 (roadmap 1.4, Part 15) uses it too:
 
-<!-- src: backend/src/simforge/api/runs.py:113-148 -->
+<!-- src: backend/src/simforge/api/runs.py:122-157 -->
 ```python
 async def execute_run[Req: StrictModel, Res: StrictModel, Result](
     entry: ModelEntry[Req, Res, Result],
@@ -2596,7 +2620,7 @@ The refinement lives in `numerics/sweep.py` (roadmap 2.5), so every sweep in Sim
 same code: this one, the quadratic-drag sweep (Part 19) and later ones. It knows nothing about
 projectiles: it only sees numbers.
 
-<!-- src: backend/src/simforge/numerics/sweep.py:26-36 -->
+<!-- src: backend/src/simforge/numerics/sweep.py:28-38 -->
 ```python
     n = len(grid)
     i = max(range(n), key=lambda j: values[j])
@@ -2780,6 +2804,17 @@ or you cannot say what did it. A preset button moves several settings in one cli
 page names the preset ("You loaded “Equal shares”.") and doesn't count them. The number it reports is
 the one your setting is about: longer contact time is about the force, not the energy.
 
+**A page is never blank.** A new visitor used to see a form and an empty space. Now every page opens
+on a run of its own default settings, worked out beforehand and stored in `public/starting/`. It is a
+real answer from the server, not a drawing: a script opens each page, presses Run and keeps the reply,
+and a backend test runs the same request again and compares. It also counts as the run before yours,
+so your very first change already gets a "what changed" sentence.
+
+**Guess first.** Change a setting and the page asks whether its main number will go up, go down or stay the
+same. You can ignore it and press Run. If you do guess, the result says whether you were right.
+A wrong guess is the useful kind: it shows you which part of your picture needs fixing, and you only
+notice it if you committed to an answer first (`lib/workspace/guess.ts`).
+
 **The question and its answer.** Under each page's name is the one question it can answer, such as
 "Which angle throws furthest?". After a run the page answers it in the question's own words: "About
 42.5° throws furthest here, reaching 34.2 m." Each answer is a small function that reads the
@@ -2825,13 +2860,50 @@ home page, the guide and the experiment log all read one list (`lib/nav/menus.ts
 `lib/nav/foundations.ts`), and a test opens each page's file to check that the question listed is
 the one the page asks.
 
-### 12.4 Checkpoint
+### 12.4 A run you can stop, and a page everyone can use
+**Stopping a run.** Think of ordering food and then leaving. If nobody tells the kitchen, it keeps
+cooking. SimForge used to be that kitchen: leave the page and the server kept computing for up to
+half a minute. Now leaving, or pressing Cancel, closes the connection, and the server takes that
+as "nobody is waiting".
+
+The catch is that Python can't stop a calculation from outside. The calculation has to ask, now and
+then, "does anyone still want this?" So the long loops do. Asking is cheap (one flag is read) and
+it can't change a number, because the flag never enters the physics. A run that stops this way is
+not saved: half a run is not a result.
+
+**Hearing a graph.** A screen reader reads a page aloud, and all it could say about a graph was its
+title. Now it adds "Across: Time t (s). Up: Displacement x (m)", then where each line starts and
+ends and its highest and lowest points. That is what you would say to someone on the phone. It is
+built from the drawn numbers, so it can't disagree with the picture (`lib/charts/describe.ts`).
+
+**No mouse.** Try it: press Tab and use a page. When the focus is lost you are sent back to the top,
+like losing your place in a book. Two things used to do that: deleting a row, because the button you
+were on is gone, and running, because a disabled button can't hold the focus. The focus now goes to the
+row that took its place, and back to the run button.
+
+**Too fast for the page.** A web page arrives in two parts: first the text and boxes, then the code
+that makes them work. On a slow connection you can type in between. The box then showed your 23 m/s
+while the code, arriving late, still believed 20, and ran that. Now a tiny script comes with the first
+part. It notes what you did and repeats it when the code is there (`lib/early.ts`).
+
+**Smooth orbits.** Halley's comet is stored at equal steps of *time*, and it moves about 60 times faster
+near the Sun than far away. So the points were furthest apart where the path bends most, and the
+curve had corners. The page now adds points between the samples, on the exact ellipse, for drawing
+only. The results, the table and the export still hold the computed samples (`lib/orbits/path.ts`).
+
+### 12.5 Checkpoint
 The physics integrators had a *discretisation* error that shrank with the step size. Why does
 the Solow model have none, even though it is also computed one step at a time? (Hint:
 Economy guide 1.4.)
 
+Try it on the projectile page: raise the mass from 1 kg to 3 kg and guess first. Then set the drag to
+0 and do it again. Why does the answer change?
+
 And for the layout: a run's energy check fails. Where on the page must that be said, and why is
 "it is in the checks table" not good enough?
+
+And for cancelling: why must a cancelled run be left out of the experiment log, even if it was 99 %
+done?
 
 ---
 
@@ -5121,7 +5193,7 @@ periods with `2R e^(−γnT) ≤ ε_s·A`**. Solving for `n`:
 
 `n* = ln(2R / (ε_s A)) / (γT)`, then round **up**.
 
-<!-- src: backend/src/simforge/physics/oscillator/resonance_sweep.py:170-181 -->
+<!-- src: backend/src/simforge/physics/oscillator/resonance_sweep.py:177-188 -->
 ```python
 def settle_periods(p: OscillatorInputs, eps_s: float) -> int:
     """The smallest whole n >= 0 with 2 R e^{-gamma n T} <= eps_s A (R5, D7); underdamped,
@@ -5161,7 +5233,7 @@ then `A = √(c² + s²)` and `δ = atan2(s, c)`.
 whole periods. `cos²` averages to `½` and `cos·sin` averages to `0`, so
 `c = 2 · mean(x · cos ωt)` and `s = 2 · mean(x · sin ωt)`.
 
-<!-- src: backend/src/simforge/physics/oscillator/resonance_sweep.py:156-160 -->
+<!-- src: backend/src/simforge/physics/oscillator/resonance_sweep.py:163-167 -->
 ```python
 def lock_in(t: FloatArray, x: FloatArray, omega: float) -> tuple[float, float]:
     """(c, s) = (2/NM) sum x_j (cos w t_j, sin w t_j): (A cos delta, A sin delta) exactly for
@@ -5195,7 +5267,7 @@ over-driven spring `δ` is close to `π` (at `ω = 15 rad/s` the formula gives `
 can push `s` to a tiny negative value: then `atan2` jumps to `−π + …` while the true `δ` is `π − …`.
 A naive `|δ_sim − δ|` would then read `≈ 2π` for a perfect answer. Two conventions fix it:
 
-<!-- src: backend/src/simforge/physics/oscillator/resonance_sweep.py:191-194 -->
+<!-- src: backend/src/simforge/physics/oscillator/resonance_sweep.py:198-201 -->
 ```python
 def wrap_phase(angle: float) -> float:
     """angle wrapped into (-pi, pi] (rad); exact (IEEE remainder)."""
@@ -5295,7 +5367,7 @@ refine it, keep the grid point if it wins". The resonance sweep needed it a thir
 moved it into `numerics/sweep.py`, which knows no physics: the model supplies the grid, the
 objective, units and messages.
 
-<!-- src: backend/src/simforge/numerics/sweep.py:26-36 -->
+<!-- src: backend/src/simforge/numerics/sweep.py:28-38 -->
 ```python
     n = len(grid)
     i = max(range(n), key=lambda j: values[j])
@@ -5672,7 +5744,7 @@ If c > 0 they approach and meet after a time g/c; if c ≤ 0 they never meet (on
 Block 2: m = 3 kg, w = 1 m, left edge at 3 m, v = −1 m/s. Gap g = 3 − (0 + 1) = 2 m; closing speed
 c = 1 − (−1) = 2 m/s; so they meet at t = 2/2 = **1 s**.
 
-<!-- src: backend/src/simforge/physics/collisions/engine.py:150-155 -->
+<!-- src: backend/src/simforge/physics/collisions/engine.py:153-158 -->
 ```python
         for i in range(n - 1):
             c = v[i] - v[i + 1]
@@ -5710,7 +5782,7 @@ J is the **impulse** (N s): the change of momentum each block receives, equal an
 event also records its ΔKE from the formula below, not by subtracting kinetic energies, so the
 bookkeeping check (24.5) compares two different routes.
 
-<!-- src: backend/src/simforge/physics/collisions/engine.py:228-233 -->
+<!-- src: backend/src/simforge/physics/collisions/engine.py:231-236 -->
 ```python
                 mu = m[i] * m[i + 1] / (m[i] + m[i + 1])
                 j_ = (1.0 + e) * mu * c
@@ -5922,7 +5994,7 @@ with μ = mᵢm_j/(mᵢ + m_j) as before. The impulse acts through both centres,
 torque** about any point: momentum and angular momentum are both kept (**proved**, plan R1).
 Walls are simpler: a side wall reverses only vₓ (vₓ′ = −e_w vₓ), the floor and ceiling only v_y.
 
-<!-- src: backend/src/simforge/physics/collisions/engine_discs.py:227-239 -->
+<!-- src: backend/src/simforge/physics/collisions/engine_discs.py:230-242 -->
 ```python
         if j is not None:
             dx, dy = x[j] - x[i], y[j] - y[i]
@@ -5961,7 +6033,7 @@ discriminant in a second form, d = aσ² − (Δ**r** × Δ**v**)², with the 2-
 ΔxΔv_y − ΔyΔvₓ. It equals b² − ac exactly in algebra, but keeps its digits at a **graze** (when
 the discs barely touch and d is tiny).
 
-<!-- src: backend/src/simforge/physics/collisions/engine_discs.py:87-108 -->
+<!-- src: backend/src/simforge/physics/collisions/engine_discs.py:89-110 -->
 ```python
     b = dx * dvx + dy * dvy
     dist = math.sqrt(dx * dx + dy * dy)
@@ -6506,7 +6578,7 @@ disc collides, every prediction involving it is now wrong, but rather than searc
 them, the engine just notes that the counter moved on: a popped prediction whose counters do not
 match is **stale** and skipped.
 
-<!-- src: backend/src/simforge/physics/kinetic/engine_gas.py:182-190 -->
+<!-- src: backend/src/simforge/physics/kinetic/engine_gas.py:183-191 -->
 ```python
     def _valid(self, e: _Entry) -> bool:
         _, _, _, i, j, _, ci, cj = e
@@ -7384,10 +7456,15 @@ an experiment.
 **Added with the rest of the IB physics pages (2026-12-23):** Parts F7 to F13 (slope, energy,
 standing waves, Doppler, heating, gas laws, circuits).
 
-**This version (one simulator layout on every page):**
+**This version (cancelling and accessibility):**
+- **Added 12.4** (stopping a run, describing a graph in words, keeping the keyboard's place, smooth
+  orbit paths) and a question in 12.5; **rewrote** the client and proxy steps in the request walk
+  ([2] and [3]).
+
+**Earlier (one simulator layout on every page):**
 - **Rewrote 12.3** (the layout, the change sentence, lettered points, warnings beside the numbers,
   one clock), added plain headlines (16.1) and naming at save (16.4), and rewrote
-  the layout question in 12.4.
+  the layout question in 12.5.
 - **Updated** 22 and 23 (the resonance page; a run plays when you press Run) and the line numbers
   for `IntegratorLab.tsx` and `timeline.ts`.
 

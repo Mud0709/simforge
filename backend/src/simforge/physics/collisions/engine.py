@@ -17,6 +17,8 @@ from collections.abc import Sequence
 from dataclasses import dataclass, field
 from typing import Literal
 
+from simforge.core.cancellation import stop_if_cancelled
+
 EPS = 2.0**-52
 SNAP = True  # put a colliding pair exactly into contact (plan D3); a mutant test turns it off
 COLLAPSE_SAME_INSTANT = 10  # consecutive events within tau of one instant (plan D4)
@@ -144,6 +146,7 @@ def simulate(
         return 8.0 * EPS * (scale_x + scale_w + max(abs(a) for a in v) * at)
 
     while True:
+        stop_if_cancelled()
         cmin = 4.0 * EPS * max(abs(a) for a in v)
         # (time, order, kind, i, closing speed): order is left to right (plan D3)
         cands: list[tuple[float, int, Kind, int, float]] = []

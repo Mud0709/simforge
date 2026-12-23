@@ -26,8 +26,8 @@ test("analyse an uploaded series: transform, ACF and the stationarity tests", as
   await expect(page.getByRole("heading", { level: 1, name: "Time series" })).toBeVisible();
   await expect(page.getByTestId("series-dataset")).toContainText("levels.csv");
 
-  await page.getByLabel(/^Column/).fill("level");
-  await page.getByLabel(/^Date column/).fill("day");
+  await page.getByLabel(/^Column/).selectOption("level");
+  await page.getByLabel(/^Date column/).selectOption("day");
   await page.getByLabel(/^Transform/).selectOption("difference");
   await page.getByRole("button", { name: "Analyse" }).click();
 
@@ -48,8 +48,8 @@ test("a sample with a season: both tests and the decomposition", async ({ page }
   await expect(page.getByTestId("profile-rows")).toHaveText("144");
   await page.getByTestId("to-series").click();
   await expect(page.getByTestId("series-dataset")).toBeVisible();
-  await page.getByLabel(/^Column/).fill("value");
-  await page.getByLabel(/^Date column/).fill("month");
+  await page.getByLabel(/^Column/).selectOption("value");
+  await page.getByLabel(/^Date column/).selectOption("month");
   await page.getByLabel(/^Seasonal period/).fill("12");
   await page.getByLabel(/^Stationarity tests include/).selectOption("ct");
   await page.getByRole("button", { name: "Analyse" }).click();

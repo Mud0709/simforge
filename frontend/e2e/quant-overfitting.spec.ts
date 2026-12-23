@@ -13,8 +13,8 @@ test("see how the best of many settings fares out of sample", async ({ page }) =
   await expect(page.getByRole("heading", { level: 1, name: "Overfitting" })).toBeVisible();
 
   const lab = page.getByRole("region", { name: /How good does the best/ });
-  await lab.getByLabel(/^Price column/).fill("price");
-  await lab.getByLabel(/^Date column/).fill("date");
+  await lab.getByLabel(/^Price column/).selectOption("price");
+  await lab.getByLabel(/^Date column/).selectOption("date");
   await lab.getByLabel(/^Lookbacks to try/).fill("1, 5, 20, 60");
   await lab.getByLabel(/^Shuffles B/).fill("100");
   await lab.getByRole("button", { name: "Run the overfitting test" }).click();
@@ -29,6 +29,6 @@ test("see how the best of many settings fares out of sample", async ({ page }) =
   await expect(lab.getByTestId("overfit-split")).toContainText("252 a year");
   // Momentum: one line chart, the scatter and the null histogram.
   await drawsGraphs(lab, 3);
-  await unfold(lab, "Assumptions and checks");
+  await unfold(lab, "Full results, checks and assumptions");
   await expect(lab.getByRole("heading", { name: "Checks" })).toBeVisible();
 });

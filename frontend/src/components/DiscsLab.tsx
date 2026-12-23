@@ -21,6 +21,7 @@ import {
 } from "@/lib/collisions/discs_fields";
 import { presetName } from "@/lib/presetName";
 import { type NumericFieldSpec, validateField } from "@/lib/fields";
+import { removeRow } from "@/lib/workspace/keepFocus";
 import { TRY_THIS } from "@/lib/workspace/tryThis";
 import { DiscsAssumptions, DiscsCharts, DiscsSummary, DiscsValidation } from "./DiscsResults";
 import { NumberField } from "./NumberField";
@@ -30,6 +31,7 @@ import { STALE_INPUTS_NOTE, Workspace, runStatus, usePreviousRun } from "./Works
 import { DiscScene } from "./animation/DiscScene";
 import { useReferenceRun } from "./useReferenceRun";
 import { useReopenedRun } from "./useReopenedRun";
+import { useStartingRun } from "./useStartingRun";
 
 const MODELS = ["physics.collisions.discs"] as const;
 const INITIAL = toDiscsFormValues({});
@@ -69,6 +71,7 @@ function DiscsForm({ reopenedRun, reopened }: Props) {
   const previous = usePreviousRun(result);
   const [resultKey, setResultKey] = useState<string | null>(null);
   const currentKey = JSON.stringify([values, discs]);
+  useStartingRun("physics.collisions.discs", currentKey, setResult, setResultKey);
   const referenceRun = useReferenceRun();
 
   useEffect(() => {
@@ -189,7 +192,11 @@ function DiscsForm({ reopenedRun, reopened }: Props) {
             {discs.length > 1 && (
               <button
                 type="button"
-                onClick={() => editDiscs((prev) => prev.filter((_, j) => j !== row))}
+                onClick={(e) =>
+                  removeRow(e.currentTarget, () =>
+                    editDiscs((prev) => prev.filter((_, j) => j !== row)),
+                  )
+                }
               >
                 Remove disc {row + 1}
               </button>

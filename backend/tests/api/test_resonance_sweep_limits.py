@@ -287,6 +287,35 @@ def test_the_work_budget_refuses_naming_the_evaluations_in_time(client: TestClie
     assert seconds < SECONDS_PER_REQUEST, seconds
 
 
+def test_a_sweep_far_over_the_budget_is_refused_after_a_few_runs(
+    client: TestClient, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    # The sweep above with 201 points instead of 21: ~2e5 evaluations a run make ~4e7, 40 times
+    # the budget. One run is enough to see that; before the projection it took five or six.
+    solves = 0
+    real = oscillator_model.run_with_solution
+
+    def counted(*args: Any, **kwargs: Any) -> Any:
+        nonlocal solves
+        solves += 1
+        return real(*args, **kwargs)
+
+    monkeypatch.setattr(oscillator_model, "run_with_solution", counted)
+    params = {"mass": 1.0, "spring_constant": 1.0, "damping_coefficient": 0.015}
+    r = post(
+        client,
+        params | {"omega_min": 0.5, "omega_max": 1.0},
+        solver={"method": "DOP853", "rtol": 1e-13, "atol": 1e-14},
+        n_frequencies=MAX_N_FREQUENCIES,
+    )
+    assert r.status_code == 422, r.text[:300]
+    text = detail_text(r)
+    assert "far above the limit" in text
+    assert "estimated after 1 of 201" in text
+    assert "fewer frequencies" in text
+    assert solves == 1
+
+
 # no_cover: wall-clock test; coverage tracing roughly doubles pure-Python time (measured
 # 2026-11-23: 8.9 s without, 17.7 s with --cov for the budget refusal), so the time limit is
 # checked on untraced code, as the server runs it. The limit itself is unchanged.

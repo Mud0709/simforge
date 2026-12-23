@@ -181,6 +181,7 @@ export function collisionScene(r: FoundationsCollisionsResponse) {
         t={fr.t}
         x={[fr.x1.map((x) => x - w), fr.x2]}
         widths={[w, w]}
+        masses={r.bodies.map((b) => b.mass)}
         leftWall={null}
         rightWall={null}
         eventTimes={explosion ? [] : [0]}

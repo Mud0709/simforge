@@ -16,12 +16,14 @@ const DATASET: ChosenDataset = {
   sha256: "f".repeat(64),
   source: { kind: "sample", sample_id: "lab_measurements" },
   options: { delimiter: "comma", missing_markers: ["NA"], column_types: [] },
-  columns: ["x", "y"],
+  columns: ["x", "y", "date"],
 };
 
-function Chosen() {
+const ELEVEN = ["c1", "c2", "c3", "c4", "c5", "c6", "c7", "c8", "c9", "c10", "c11"];
+
+function Chosen({ columns = DATASET.columns }: { columns?: string[] }) {
   const { setDataset } = useQuantData();
-  useEffect(() => setDataset(DATASET), [setDataset]);
+  useEffect(() => setDataset({ ...DATASET, columns }), [setDataset, columns]);
   return null;
 }
 
@@ -175,23 +177,23 @@ function respond(body: unknown) {
 
 afterEach(() => vi.unstubAllGlobals());
 
-function renderWithData() {
+function renderWithData(columns?: string[]) {
   return render(
     <QuantDataProvider>
-      <Chosen />
+      <Chosen columns={columns} />
       <RegressionLab />
     </QuantDataProvider>,
   );
 }
 
 describe("RegressionLab", () => {
-  it("asks for a dataset first", () => {
+  it("asks for a dataset first", async () => {
     render(
       <QuantDataProvider>
         <RegressionLab />
       </QuantDataProvider>,
     );
-    expect(screen.getByTestId("regression-needs-profile")).toBeInTheDocument();
+    expect(await screen.findByTestId("regression-needs-profile")).toBeInTheDocument();
   });
 
   it("sends the choices and shows the coefficients, the fit and the diagnostics", async () => {
@@ -200,10 +202,10 @@ describe("RegressionLab", () => {
     vi.stubGlobal("fetch", fetchMock);
     renderWithData();
     expect(await screen.findByTestId("regression-dataset")).toHaveTextContent("line.csv");
-    await user.type(screen.getByLabelText(/^Response/), "y");
-    await user.type(screen.getByLabelText(/^Predictors/), "x");
+    await user.selectOptions(screen.getByLabelText(/^Response/), "y");
+    await user.click(screen.getByRole("checkbox", { name: "x" }));
     await user.click(screen.getByLabelText("HC1"));
-    await user.type(screen.getByLabelText(/^Date column/), "date");
+    await user.selectOptions(screen.getByLabelText(/^Date column/), "date");
     await user.click(screen.getByRole("button", { name: "Fit" }));
 
     const [url, init] = fetchMock.mock.calls[0] as unknown as [string, RequestInit];
@@ -238,7 +240,7 @@ describe("RegressionLab", () => {
     expect(screen.getByTestId("tests-table")).toHaveTextContent("Breusch-Pagan (Koenker)");
     expect(screen.queryByTestId("durbin-watson")).not.toBeInTheDocument();
 
-    await user.type(screen.getByLabelText(/^Predictors/), "2");
+    await user.click(screen.getByRole("checkbox", { name: "x" }));
     expect(screen.getByRole("status")).toHaveTextContent("fit again");
   });
 
@@ -255,8 +257,8 @@ describe("RegressionLab", () => {
     );
     renderWithData();
     await screen.findByTestId("regression-dataset");
-    await user.type(screen.getByLabelText(/^Response/), "y");
-    await user.type(screen.getByLabelText(/^Predictors/), "x");
+    await user.selectOptions(screen.getByLabelText(/^Response/), "y");
+    await user.click(screen.getByRole("checkbox", { name: "x" }));
     await user.click(screen.getByRole("button", { name: "Fit" }));
     const table = await screen.findByTestId("coefficients");
     expect(within(table).getByRole("row", { name: /^x/ })).toHaveTextContent("< 1e-300");
@@ -277,8 +279,8 @@ describe("RegressionLab", () => {
     );
     renderWithData();
     await screen.findByTestId("regression-dataset");
-    await user.type(screen.getByLabelText(/^Response/), "y");
-    await user.type(screen.getByLabelText(/^Predictors/), "x");
+    await user.selectOptions(screen.getByLabelText(/^Response/), "y");
+    await user.click(screen.getByRole("checkbox", { name: "x" }));
     await user.click(screen.getByRole("button", { name: "Fit" }));
     expect(await screen.findByTestId("durbin-watson")).toHaveTextContent("2.4");
     const row = within(screen.getByTestId("tests-table")).getByRole("row", { name: /Durbin/ });
@@ -288,13 +290,12 @@ describe("RegressionLab", () => {
 
   it("refuses a missing response or eleven predictors before sending", async () => {
     const user = userEvent.setup();
-    renderWithData();
+    renderWithData([...ELEVEN, "y"]);
     await screen.findByTestId("regression-dataset");
-    await user.type(screen.getByLabelText(/^Predictors/), "x");
-    expect(screen.getByRole("alert")).toHaveTextContent("Name the response column.");
-    await user.type(screen.getByLabelText(/^Response/), "y");
-    await user.clear(screen.getByLabelText(/^Predictors/));
-    await user.type(screen.getByLabelText(/^Predictors/), "a,b,c,d,e,f,g,h,i,j,k");
+    await user.click(screen.getByRole("checkbox", { name: "c1" }));
+    expect(screen.getByRole("alert")).toHaveTextContent("Choose the response column.");
+    await user.selectOptions(screen.getByLabelText(/^Response/), "y");
+    for (const name of ELEVEN.slice(1)) await user.click(screen.getByRole("checkbox", { name }));
     expect(screen.getByRole("alert")).toHaveTextContent("At most 10 predictors: remove 1.");
     expect(screen.getByRole("button", { name: "Fit" })).toBeDisabled();
   });

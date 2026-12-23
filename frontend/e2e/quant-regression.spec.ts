@@ -26,8 +26,8 @@ test("fit a line to an uploaded file and see its coefficients and diagnostics", 
   await expect(page.getByRole("heading", { level: 1, name: "Regression" })).toBeVisible();
   await expect(page.getByTestId("regression-dataset")).toContainText("line.csv");
 
-  await page.getByLabel(/^Response/).fill("y");
-  await page.getByLabel(/^Predictors/).fill("x");
+  await page.getByLabel(/^Response/).selectOption("y");
+  await page.getByRole("checkbox", { name: "x", exact: true }).check();
   await page.getByRole("button", { name: "Fit" }).click();
 
   const slope = page.getByTestId("coefficients").getByRole("row", { name: /^x/ });
@@ -46,7 +46,7 @@ test("fit a line to an uploaded file and see its coefficients and diagnostics", 
 
 test("the coverage simulation compares classical and robust intervals", async ({ page }) => {
   await page.goto("/quant/regression");
-  await expect(page.getByTestId("regression-needs-profile")).toBeVisible();
+  await expect(page.getByTestId("regression-dataset")).toHaveText("sample: unequal spread");
   // The simulation makes its own data, so its page works with no dataset chosen.
   await page.locator('header.page-header a[href="/quant/regression/coverage"]').click();
   await page.getByLabel(/^Samples/).fill("400");

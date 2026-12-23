@@ -8,10 +8,10 @@ import { type ExploreResponse, exploreDataset } from "@/lib/api/client";
 import { formatSig } from "@/lib/format";
 import { requestError, requestSource, useQuantData } from "@/lib/quant/dataset";
 import { reopenedColumns } from "@/lib/quant/reopen";
-import { listNames, parseNames } from "@/lib/quant/names";
 import { TRY_THIS } from "@/lib/workspace/tryThis";
 import { AssumptionsList } from "./AssumptionsList";
 import { Bench, BenchDetails } from "./Bench";
+import { ColumnChecks, ColumnSelect, useColumns } from "./ColumnPicker";
 import { ChecksTable } from "./ChecksTable";
 import { CsvDownloads } from "./CsvDownloads";
 import { Graph, GraphTabs } from "./GraphTabs";
@@ -20,7 +20,8 @@ import { ReopenedNote } from "./ReopenedNote";
 import { SaveRun } from "./RunName";
 import { useReopenedRun } from "./useReopenedRun";
 import { NeedsData } from "./NeedsData";
-import { WhatHappened } from "./WhatHappened";
+import { useStartingRun } from "./useStartingRun";
+import { useStartingSample } from "./useStartingSample";
 
 const MAX_COLUMNS = 8;
 const POINTS = "#2563eb";
@@ -208,48 +209,45 @@ function Results({ result }: { result: ExploreResponse }) {
           ))}
         {!hasPairs && scatter}
       </GraphTabs>
-      <h3>Columns</h3>
-      <div className="table-scroll">
-        <table className="data-table" data-testid="explore-columns">
-          <thead>
-            <tr>
-              <th scope="col">Column</th>
-              <th scope="col">Valid values</th>
-              <th scope="col">Mean</th>
-              <th scope="col">Standard deviation</th>
-              <th scope="col">Min</th>
-              <th scope="col">Max</th>
-              <th scope="col">Lag-1 autocorrelation</th>
-              <th scope="col">Pairs used</th>
-            </tr>
-          </thead>
-          <tbody>
-            {result.columns.map((c) => (
-              <tr key={c.index}>
-                <th scope="row">{c.name}</th>
-                <td>{integer(c.summary?.count ?? 0)}</td>
-                <td>{num(c.summary?.mean)}</td>
-                <td>{num(c.summary?.std)}</td>
-                <td>{num(c.summary?.min)}</td>
-                <td>{num(c.summary?.max)}</td>
-                <td>{num(c.lag1)}</td>
-                <td>{integer(c.lag1_pairs)}</td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      </div>
-      <p className="note" data-testid="lag1-order">
-        The lag-1 autocorrelation r₁ measures how much each value resembles the next one, in {order}
-        . Near +1, neighbouring values are alike. Near 0, there is no straight-line link to the row
-        before. Below 0, high and low values tend to take turns. It means little if the rows are in
-        no special order.
-      </p>
-
-      <CsvDownloads response={result} />
       <BenchDetails checks={result.checks}>
-        {" "}
-        <h3>Assumptions</h3>
+        <h3>Columns</h3>
+        <div className="table-scroll">
+          <table className="data-table" data-testid="explore-columns">
+            <thead>
+              <tr>
+                <th scope="col">Column</th>
+                <th scope="col">Valid values</th>
+                <th scope="col">Mean</th>
+                <th scope="col">Standard deviation</th>
+                <th scope="col">Min</th>
+                <th scope="col">Max</th>
+                <th scope="col">Lag-1 autocorrelation</th>
+                <th scope="col">Pairs used</th>
+              </tr>
+            </thead>
+            <tbody>
+              {result.columns.map((c) => (
+                <tr key={c.index}>
+                  <th scope="row">{c.name}</th>
+                  <td>{integer(c.summary?.count ?? 0)}</td>
+                  <td>{num(c.summary?.mean)}</td>
+                  <td>{num(c.summary?.std)}</td>
+                  <td>{num(c.summary?.min)}</td>
+                  <td>{num(c.summary?.max)}</td>
+                  <td>{num(c.lag1)}</td>
+                  <td>{integer(c.lag1_pairs)}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+        <p className="note" data-testid="lag1-order">
+          The lag-1 autocorrelation r₁ measures how much each value resembles the next one, in{" "}
+          {order}. Near +1, neighbouring values are alike. Near 0, there is no straight-line link to
+          the row before. Below 0, high and low values tend to take turns. It means little if the
+          rows are in no special order.
+        </p>
+        <CsvDownloads response={result} /> <h3>Assumptions</h3>
         <AssumptionsList assumptions={result.assumptions} />
         <h3>Checks</h3>
         <ChecksTable checks={result.checks} format={integer} />
@@ -265,7 +263,8 @@ function Results({ result }: { result: ExploreResponse }) {
  */
 export function ExploreLab() {
   const { dataset, recipe } = useQuantData();
-  const [columnsText, setColumnsText] = useState("");
+  const columns = useColumns();
+  const [names, setNames] = useState<string[]>([]);
   const [timeColumn, setTimeColumn] = useState("");
   const [save, setSave] = useState(false);
   const [status, setStatus] = useState<"idle" | "running">("idle");
@@ -274,19 +273,25 @@ export function ExploreLab() {
   const [resultKey, setResultKey] = useState<string | null>(null);
   const latest = useRef(0);
 
-  const reopened = useReopenedRun(["quant.data.explore"], (run) => {
-    const inputs = run.inputs as { columns: number[]; time_column: number | null };
-    const cols = reopenedColumns(run, dataset, recipe, [
-      ...inputs.columns.map((c): [string, number] => ["column", c]),
-      ["date column", inputs.time_column],
-    ]);
-    setColumnsText(inputs.columns.map(cols.name).filter(Boolean).join("\n"));
-    setTimeColumn(cols.name(inputs.time_column));
-    return cols.note;
-  });
+  const reopened = useReopenedRun(
+    ["quant.data.explore"],
+    (run) => {
+      const inputs = run.inputs as { columns: number[]; time_column: number | null };
+      const cols = reopenedColumns(run, dataset, recipe, [
+        ...inputs.columns.map((c): [string, number] => ["column", c]),
+        ["date column", inputs.time_column],
+      ]);
+      setNames(inputs.columns.map(cols.name).filter(Boolean));
+      setTimeColumn(cols.name(inputs.time_column));
+      return cols.note;
+    },
+    { names: [names, setNames], timeColumn: [timeColumn, setTimeColumn] },
+  );
 
-  const names = parseNames(columnsText, dataset?.columns);
   const key = JSON.stringify([dataset?.sha256, dataset?.options, recipe, names, timeColumn]);
+  const fill = () => setTimeColumn("date");
+  const start = useStartingSample("lab_measurements", fill);
+  useStartingRun("quant.data.explore", key, setResult, setResultKey, start.started);
   const stale = result !== null && resultKey !== key;
   const tooMany = names.length > MAX_COLUMNS;
 
@@ -324,17 +329,32 @@ export function ExploreLab() {
       </h2>
       <ReopenedNote reopened={reopened} testId="explore-reopened" />
       <Bench
-        answer={result && !stale && <WhatHappened current={result} />}
+        run={result}
+        stale={stale}
         tryThis={TRY_THIS.explore}
         empty="Press Explore to plot the columns and summarise each one."
+        action={
+          dataset &&
+          !start.waiting && (
+            <button
+              type="button"
+              onClick={() => void explore()}
+              disabled={status === "running" || tooMany}
+            >
+              {status === "running" ? "Exploring…" : "Explore"}
+            </button>
+          )
+        }
+        error={error}
         controls={
           <>
-            {!dataset ? (
+            {!dataset || start.waiting ? (
               <NeedsData
+                waiting={start.waiting}
                 testId="explore-needs-profile"
                 sample="lab_measurements"
                 title="Lab measurements"
-                onUse={() => setTimeColumn("date")}
+                onUse={fill}
               />
             ) : (
               <>
@@ -357,52 +377,29 @@ export function ExploreLab() {
                   </Link>
                   .
                 </p>
-                <label>
-                  Numeric columns (up to {MAX_COLUMNS}, one per line or comma-separated; a name with
-                  a comma on its own line or in double quotes; empty = the first {MAX_COLUMNS}{" "}
-                  numeric columns)
-                  <textarea
-                    value={columnsText}
-                    onChange={(e) => setColumnsText(e.target.value)}
-                    rows={3}
-                  />
-                </label>
-                {dataset.columns.length > 0 && (
-                  <p className="note">Columns in the file: {listNames(dataset.columns)}</p>
-                )}
+                <ColumnChecks
+                  label={`Columns to plot (up to ${MAX_COLUMNS})`}
+                  columns={columns}
+                  value={names}
+                  onChange={setNames}
+                  note={`None ticked means the first ${MAX_COLUMNS} columns of numbers.`}
+                />
+
                 {tooMany && (
                   <p className="api-error" role="alert">
                     At most {MAX_COLUMNS} columns: remove {names.length - MAX_COLUMNS}.
                   </p>
                 )}
-                <label>
-                  Date column for time plots (optional)
-                  <input
-                    type="text"
-                    value={timeColumn}
-                    onChange={(e) => setTimeColumn(e.target.value)}
-                    list="explore-column-names"
-                  />
-                </label>
-                <datalist id="explore-column-names">
-                  {dataset.columns.map((c) => (
-                    <option key={c} value={c} />
-                  ))}
-                </datalist>
+                <ColumnSelect
+                  label="Date column"
+                  columns={columns}
+                  value={timeColumn}
+                  onChange={setTimeColumn}
+                  none="None: no time plots"
+                />
+
                 <SaveRun save={save} onChange={setSave} run={stale ? null : result} />
-                <button
-                  type="button"
-                  onClick={() => void explore()}
-                  disabled={status === "running" || tooMany}
-                >
-                  {status === "running" ? "Exploring…" : "Explore"}
-                </button>
               </>
-            )}
-            {error && (
-              <p className="api-error" role="alert">
-                {error}
-              </p>
             )}
           </>
         }

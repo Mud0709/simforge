@@ -161,7 +161,7 @@ test("the defaults run: four fan charts, the exact sd from the model, estimates 
   }
 
   // The checks include a statistical test, labelled as such, and it passes on the defaults.
-  await unfold(mc(page), "Assumptions and checks");
+  await unfold(mc(page), "Full results, checks and assumptions");
   await expect(mc(page).getByText("Statistical test").first()).toBeVisible();
   await expect(mc(page).locator(".check-status.fail")).toHaveCount(0);
 });

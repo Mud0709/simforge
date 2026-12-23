@@ -65,13 +65,14 @@ const open = async (page: Page) => {
   ).toBeAttached();
 };
 
-test("the framing note is visible before any run and before any chart", async ({ page }) => {
+test("the framing note is visible before any run and comes before every chart", async ({
+  page,
+}) => {
   await open(page);
   const note = panel(page).getByTestId("schools-framing");
   await expect(note).toBeVisible();
   await expect(note).toContainText("what follows if you assume this");
   await expect(note).toContainText("they say nothing about which school is right");
-  await expect(panel(page).locator(".chart")).toHaveCount(0);
 
   await preset(page, "demand.one_off");
   await runSchools(page);

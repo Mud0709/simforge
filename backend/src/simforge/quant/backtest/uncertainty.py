@@ -17,6 +17,7 @@ from statistics import NormalDist
 import numpy as np
 import numpy.typing as npt
 
+from simforge.core.cancellation import stop_if_cancelled
 from simforge.quant.series.numerics import EPS, is_constant
 
 FloatArray = npt.NDArray[np.float64]
@@ -152,6 +153,7 @@ def bootstrap(r: FloatArray, block: float, reps: int, seed: int) -> BootstrapRes
     flags: list[BoolArray] = []
     done = 0
     while done < reps:
+        stop_if_cancelled()
         k = min(rows, reps - done)
         x = r[bootstrap_indices(n, block, k, rng)]
         m, s, d, c = _row_stats(x)

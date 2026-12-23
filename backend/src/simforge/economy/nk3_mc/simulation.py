@@ -19,6 +19,7 @@ from typing import Any
 
 import numpy as np
 
+from simforge.core.cancellation import stop_if_cancelled
 from simforge.economy.nk3 import simulation as sim
 from simforge.economy.shocks import FloatArray
 
@@ -78,6 +79,7 @@ def simulate(e: sim.Nk3Economy, shocks: Sequence[RandomShock], eta: FloatArray) 
     ar: list[Any] = [np.zeros(n) for _ in range(k)]
     out = {name: np.empty((h, n)) for name in SERIES}
     for t in range(h):
+        stop_if_cancelled()
         x, pi, r, ar = step(e, shocks, pi, r, ar, [eta[j, t] for j in range(k)])
         out["output_gap"][t] = x
         out["inflation_gap"][t] = pi
@@ -130,6 +132,7 @@ def exact_sd(
     bx2 = math.fsum(v * v for v in bx)
     out: dict[str, list[float]] = {name: [] for name in SERIES}
     for _ in range(horizon):
+        stop_if_cancelled()
         var_x = _quad(cx, sig) + bx2
         ms = [[math.fsum(m[i][q] * sig[q][j] for q in range(dim)) for j in range(dim)]
               for i in range(dim)]  # fmt: skip

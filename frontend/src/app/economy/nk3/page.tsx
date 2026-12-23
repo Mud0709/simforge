@@ -10,6 +10,7 @@ export default function Nk3Page() {
   return (
     <ModelPage
       title="New Keynesian model"
+      words={["logPoints", "phillips", "okun", "rule", "spectralRadius"]}
       lead="Can the central bank bring the economy back to normal?"
       links={
         <>

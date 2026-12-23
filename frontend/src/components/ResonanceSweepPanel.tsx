@@ -24,8 +24,8 @@ import { PlotlyChart } from "./PlotlyChart";
 import { ReopenedNote } from "./ReopenedNote";
 import { Reproducibility } from "./Reproducibility";
 import { useReopenedRun } from "./useReopenedRun";
-import { WhatHappened } from "./WhatHappened";
 import { MoreSettings } from "./Workspace";
+import { useStartingRun } from "./useStartingRun";
 
 /** The inputs a saved sweep stores (`inputs=` in backend/.../routes/oscillator.py). */
 export interface StoredSweepInputs {
@@ -89,6 +89,7 @@ export function ResonanceSweepPanel({ reopened }: { reopened?: StoredSweepInputs
   // say so rather than let it pass for the current settings.
   const [sweptKey, setSweptKey] = useState<string | null>(null);
   const inputsKey = JSON.stringify({ values, method });
+  useStartingRun("physics.oscillator.resonance_sweep", inputsKey, setSweep, setSweptKey);
   const stale = sweep !== null && sweptKey !== inputsKey;
 
   const errors = Object.fromEntries(
@@ -206,10 +207,22 @@ export function ResonanceSweepPanel({ reopened }: { reopened?: StoredSweepInputs
     <section aria-label="Simulated resonance curve">
       <Bench
         tryThis={TRY_THIS.resonance}
-        answer={sweep && !stale && <WhatHappened current={sweep} />}
+        run={sweep}
+        stale={stale}
         empty="Run the sweep. The size of the swings at each push rate appears here."
+        action={
+          <button type="submit" form="resonance-form" disabled={running}>
+            {running ? "Sweeping…" : "Sweep drive frequency"}
+          </button>
+        }
+        error={error}
         controls={
-          <form onSubmit={onSubmit} noValidate aria-label="Resonance sweep inputs">
+          <form
+            id="resonance-form"
+            onSubmit={onSubmit}
+            noValidate
+            aria-label="Resonance sweep inputs"
+          >
             <fieldset>
               <legend>Oscillator and drive</legend>
               {RESONANCE_SWEEP_FIELDS.slice(0, 4).map(field)}
@@ -241,14 +254,6 @@ export function ResonanceSweepPanel({ reopened }: { reopened?: StoredSweepInputs
                 {RESONANCE_SWEEP_FIELDS.slice(8).map(field)}
               </fieldset>
             </MoreSettings>
-            <button type="submit" disabled={running}>
-              {running ? "Sweeping…" : "Sweep drive frequency"}
-            </button>
-            {error && (
-              <p className="api-error" role="alert">
-                {error}
-              </p>
-            )}
           </form>
         }
       >
@@ -267,20 +272,20 @@ export function ResonanceSweepPanel({ reopened }: { reopened?: StoredSweepInputs
                 yaxis: { title: { text: "Amplitude A (m)" }, rangemode: "tozero" },
               }}
             />
-            <dl className="stats">
-              {rows.map(([label, id, text]) => (
-                <div key={id}>
-                  <dt>{label}</dt>
-                  <dd data-testid={id}>{text}</dd>
-                </div>
-              ))}
-            </dl>
-            <p className="note">
-              The dots are simulated in small steps ({sweep.solver.method}). The dashed line is the
-              exact formula. {sweep.peak.uncertainty_note}
-            </p>
-            <CsvDownloads response={sweep} />
             <BenchDetails checks={sweep.checks}>
+              <dl className="stats">
+                {rows.map(([label, id, text]) => (
+                  <div key={id}>
+                    <dt>{label}</dt>
+                    <dd data-testid={id}>{text}</dd>
+                  </div>
+                ))}
+              </dl>
+              <p className="note">
+                The dots are simulated in small steps ({sweep.solver.method}). The dashed line is
+                the exact formula. {sweep.peak.uncertainty_note}
+              </p>
+              <CsvDownloads response={sweep} />
               <ChecksTable checks={sweep.checks} />
               <AssumptionsList assumptions={sweep.assumptions} />
               <Reproducibility metadata={sweep.metadata} />

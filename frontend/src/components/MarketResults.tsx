@@ -177,7 +177,9 @@ export function MarketSummary({ result }: Props) {
         <table className="data-table">
           <thead>
             <tr>
-              <th scope="col"></th>
+              <th scope="col">
+                <span className="sr-only">Quantity</span>
+              </th>
               <th scope="col">Before</th>
               <th scope="col">After the shifts</th>
             </tr>

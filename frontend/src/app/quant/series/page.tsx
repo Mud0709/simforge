@@ -9,6 +9,7 @@ export default function SeriesPage() {
   return (
     <ModelPage
       title="Time series"
+      words={["autocorrelation", "unitRoot", "kpss", "stl"]}
       lead="Does this series wander off, or come back?"
       about={
         <>

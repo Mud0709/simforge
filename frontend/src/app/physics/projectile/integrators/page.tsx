@@ -10,6 +10,7 @@ export default function IntegratorsPage() {
   return (
     <ModelPage
       title="How fast do integrators converge?"
+      words={["rk4", "order"]}
       lead="How much does a smaller step help?"
       about={
         <>

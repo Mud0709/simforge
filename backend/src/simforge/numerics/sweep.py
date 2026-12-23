@@ -11,6 +11,8 @@ from collections.abc import Callable, Sequence
 
 from scipy.optimize import minimize_scalar
 
+from simforge.core.cancellation import stop_if_cancelled
+
 
 def refine_maximum(
     objective: Callable[[float], float],
@@ -67,7 +69,9 @@ class WorkBudget:
         self.total = 0
 
     def charge(self, n: int) -> None:
-        """Add n; raise :class:`WorkBudgetExceededError` if the total is now above the limit."""
+        """Add n; raise :class:`WorkBudgetExceededError` if the total is now above the limit.
+        Also where a sweep notices that its request was cancelled."""
+        stop_if_cancelled()
         self.total += n
         if self.total > self.limit:
             raise WorkBudgetExceededError(self.total, self.limit)

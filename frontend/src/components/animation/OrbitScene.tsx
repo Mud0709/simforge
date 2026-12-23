@@ -6,6 +6,7 @@
 import { memo, useMemo } from "react";
 
 import { fitTransform } from "@/lib/animation/timeline";
+import type { OrbitPath } from "@/lib/orbits/path";
 import { useSize } from "@/lib/workspace/useSize";
 import { formatSig } from "@/lib/format";
 import { px } from "./stage";
@@ -18,6 +19,8 @@ interface Props {
   y1: readonly number[];
   x2: readonly number[];
   y2: readonly number[];
+  /** The same paths with points between the samples, for drawing; omitted: straight lines. */
+  path?: OrbitPath | null;
   /** True when the run has fewer than 50 samples per period: the frames skip through the orbit. */
   fewSamples: boolean;
 }
@@ -35,7 +38,7 @@ const DAY = 86400;
 const people = (s: number) =>
   s < 2 * DAY ? `${formatSig(s / 3600, 4)} hours` : `${formatSig(s / DAY, 6)} days`;
 
-function OrbitSceneView({ t, x1, y1, x2, y2, fewSamples }: Props) {
+function OrbitSceneView({ t, x1, y1, x2, y2, path, fewSamples }: Props) {
   const tracks = useMemo(() => [{ t }], [t]);
   const [ref, { width: W, height: H }] = useSize<SVGSVGElement>({ width: 900, height: 400 });
   const scene = useMemo(() => {
@@ -62,14 +65,14 @@ function OrbitSceneView({ t, x1, y1, x2, y2, fewSamples }: Props) {
       toX,
       toY,
       bodies: [
-        { x: x1, y: y1, r: size(f1, f2) },
-        { x: x2, y: y2, r: size(f2, f1) },
-      ].map((o) => ({
+        { x: x1, y: y1, r: size(f1, f2), line: [path?.x1 ?? x1, path?.y1 ?? y1] as const },
+        { x: x2, y: y2, r: size(f2, f1), line: [path?.x2 ?? x2, path?.y2 ?? y2] as const },
+      ].map(({ line: [xs, ys], ...o }) => ({
         ...o,
-        points: o.x.map((v, i) => `${px(toX(v))},${px(toY(o.y[i] as number))}`),
+        points: xs.map((v, i) => `${px(toX(v))},${px(toY(ys[i] as number))}`),
       })),
     };
-  }, [x1, y1, x2, y2, W, H]);
+  }, [x1, y1, x2, y2, path, W, H]);
   const { toX, toY, bodies } = scene;
 
   const draw = ({ places }: Frame) => {
@@ -118,7 +121,7 @@ function OrbitSceneView({ t, x1, y1, x2, y2, fewSamples }: Props) {
             <g key={j}>
               <polyline
                 data-testid={`trail-${j + 1}`}
-                points={b.points.slice(0, k + 1).join(" ")}
+                points={b.points.slice(0, (path?.at[k] ?? k) + 1).join(" ")}
                 fill="none"
                 stroke={COLOURS[j]}
                 strokeOpacity={0.9}

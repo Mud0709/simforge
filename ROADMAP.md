@@ -182,7 +182,14 @@ Performance work and a job queue only if measurement shows a need.
 - **Page layout** 🔜: every page uses one simulator layout (settings left, scene and graph right,
   key numbers, the rest folded), and each study built earlier has its own page (built 2026-12-22
   on `feature/simple-simulator-layout`; ARCHITECTURE decision 11).
-- The rest of the phase (named studies, report export, Docker, accessibility audit) is not started.
+- **Accessibility audit** 🔜: every page was checked with axe-core (light and dark, 1280 and 320 px wide), by
+  keyboard and on a phone-sized screen, and the findings fixed; runs can be cancelled (built
+  2026-12-23 on `feature/accessibility-and-leftovers`; ARCHITECTURE decision 37).
+- **Pages that open on a result** 🔜: every page starts on a run of its default settings, asks for a
+  guess before a rerun, explains its terms and fits a phone; the Quant pages say what changed and pick
+  columns from a list (built 2026-12-23 on `feature/starting-picture-and-predict`; ARCHITECTURE
+  decision 11).
+- The rest of the phase (named studies, report export, Docker) is not started.
 
 ---
 

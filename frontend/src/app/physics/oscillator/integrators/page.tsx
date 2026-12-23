@@ -10,6 +10,7 @@ export default function OscillatorIntegratorsPage() {
   return (
     <ModelPage
       title="Do symplectic integrators keep the energy?"
+      words={["symplectic", "rk4", "order"]}
       lead="Which methods keep the energy right?"
       about={
         <>

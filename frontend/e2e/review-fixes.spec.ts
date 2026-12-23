@@ -11,7 +11,7 @@ test("a preset is named, and an edit after it is not", async ({ page }) => {
   const run = page.getByRole("button", { name: RUN }).first();
   const said = page.getByTestId("change-sentence");
   await run.click();
-  await expect(said).toContainText("Now change one setting");
+  await expect(said).toContainText("Same settings as last time");
   await page.getByRole("button", { name: "equal shares" }).click();
   await run.click();
   await expect(said).toContainText("You loaded “Equal shares”.");

@@ -29,6 +29,7 @@ import { ReferenceNotice, ReferenceRunPanel } from "./ReferenceRunPanel";
 import { MoreSettings, STALE_INPUTS_NOTE, Workspace, runStatus, usePreviousRun } from "./Workspace";
 import { useReferenceRun } from "./useReferenceRun";
 import { useReopenedRun } from "./useReopenedRun";
+import { useStartingRun } from "./useStartingRun";
 
 type Placed = FieldGroup["fields"][number];
 const fieldOf = (p: Placed): KitField => ("field" in p ? p.field : p);
@@ -74,6 +75,7 @@ export function KitLab({ id }: { id: KitId }) {
 
   const request = toRequest(kit, values);
   const currentKey = JSON.stringify(request);
+  useStartingRun(id, currentKey, setResult, setResultKey);
   const errorOf = (p: Placed): string | null => {
     const f = fieldOf(p);
     return isChoice(f) || !shown(p, values) ? null : validateField(f, values[f.name] ?? "");

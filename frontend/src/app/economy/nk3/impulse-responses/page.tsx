@@ -10,6 +10,7 @@ export default function Nk3ImpulsePage() {
   return (
     <ModelPage
       title="Impulse responses"
+      words={["logPoints", "sacrificeRatio", "phillips", "okun"]}
       lead="How long does a shock last?"
       links={
         <>

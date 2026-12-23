@@ -148,7 +148,8 @@ describe("AngleSweepPanel", () => {
     mockFetch(200, { ...RESPONSE, parameters: vacuum });
     render(<AngleSweepPanel parameters={vacuum} />);
     await userEvent.click(screen.getByRole("button", { name: "Sweep launch angle" }));
-    expect(await screen.findByText("Best angle")).toBeInTheDocument();
+    await screen.findByTestId("best-angle");
+    expect(screen.getAllByText("Best angle").length).toBeGreaterThan(0);
     expect(screen.queryByText("Best angle (with drag)")).not.toBeInTheDocument();
   });
 

@@ -192,7 +192,7 @@ function forecastCoverageStory(r: ForecastCoverageResponse): string | null {
 // -------------------------------------------------------------------------------- backtest
 
 /** "made 12%", "lost 3.4%". Never says "lost 100%" of money that is not all gone. */
-function outcome(x: number, sig = 2): string {
+function outcome(x: number, sig = 3): string {
   if (x < 0 && Number((-x * 100).toPrecision(sig)) >= 100) return "lost over 99%";
   if (Math.abs(x) < 5e-6) return "ended where it started";
   return `${x > 0 ? "made" : "lost"} ${percent(Math.abs(x), sig)}`;
@@ -200,7 +200,8 @@ function outcome(x: number, sig = 2): string {
 
 /** Two outcomes with enough figures to tell them apart. */
 function outcomes(a: number, b: number): [string, string] {
-  let sig = 2;
+  // Three figures, as in the key numbers and the change sentence beside it.
+  let sig = 3;
   while (!same(a, b) && sig < 5 && outcome(a, sig) === outcome(b, sig)) sig++;
   return [outcome(a, sig), outcome(b, sig)];
 }

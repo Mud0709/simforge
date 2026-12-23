@@ -1,16 +1,18 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 
 import { type CleanResponse, type ProfileResponse, cleanDataset } from "@/lib/api/client";
 import { requestError, requestSource, useQuantData } from "@/lib/quant/dataset";
+import { sameSettings } from "@/lib/quant/reopen";
+import { startingRun } from "@/lib/starting/starting";
 import { TRY_THIS } from "@/lib/workspace/tryThis";
 import { Bench, BenchDetails } from "./Bench";
-import { QuantSummary, QuantValidation } from "./QuantResults";
+import { QuantCharts, QuantSummary, QuantValidation } from "./QuantResults";
 import { RecipeEditor } from "./RecipeEditor";
 import { NeedsData } from "./NeedsData";
 import { SaveRun } from "./RunName";
-import { WhatHappened } from "./WhatHappened";
+import { useStartingSample } from "./useStartingSample";
 
 /** The cleaned response in the shape the profile's summary view reads. */
 function asProfile(r: CleanResponse): ProfileResponse {
@@ -31,7 +33,21 @@ export function CleanPanel() {
   const latest = useRef(0);
 
   const key = JSON.stringify([dataset?.sha256, dataset?.options, recipe]);
+  const start = useStartingSample("messy_survey");
   const stale = result !== null && resultKey !== key;
+
+  // The survey as it came, to look at while choosing what to clean. It was read with the default
+  // import settings, which an empty `options` stands for.
+  const [untouched, setUntouched] = useState<ProfileResponse | null>(null);
+  useEffect(() => {
+    void startingRun("quant.dataset_profile").then(setUntouched);
+  }, []);
+  const before =
+    dataset &&
+    untouched?.dataset.sha256 === dataset.sha256 &&
+    (Object.keys(dataset.options).length === 0 || sameSettings(dataset.options, untouched.options))
+      ? untouched
+      : null;
 
   async function apply() {
     if (!dataset) return;
@@ -60,13 +76,24 @@ export function CleanPanel() {
   return (
     <section aria-label="Clean">
       <Bench
-        answer={result && !stale && <WhatHappened current={result} />}
+        run={result}
+        stale={stale}
         tryThis={TRY_THIS.clean}
         empty="Add a step and press Apply recipe. What each step did appears here."
+        action={
+          dataset &&
+          !start.waiting && (
+            <button type="button" onClick={() => void apply()} disabled={status === "running"}>
+              {status === "running" ? "Applying…" : "Apply recipe"}
+            </button>
+          )
+        }
+        error={error}
         controls={
           <>
-            {!dataset ? (
+            {!dataset || start.waiting ? (
               <NeedsData
+                waiting={start.waiting}
                 testId="clean-needs-profile"
                 sample="messy_survey"
                 title="Survey (deliberately messy)"
@@ -78,19 +105,22 @@ export function CleanPanel() {
                 </p>
                 <RecipeEditor steps={recipe} onChange={setRecipe} columns={dataset.columns} />
                 <SaveRun save={save} onChange={setSave} run={stale ? null : result} />
-                <button type="button" onClick={() => void apply()} disabled={status === "running"}>
-                  {status === "running" ? "Applying…" : "Apply recipe"}
-                </button>
               </>
-            )}
-            {error && (
-              <p className="api-error" role="alert">
-                {error}
-              </p>
             )}
           </>
         }
       >
+        {!result && before && (
+          <div data-testid="clean-before">
+            <h3>Before cleaning</h3>
+            <QuantCharts result={before} />
+            <p className="note">
+              {before.missing_cells} cells are empty and {before.duplicates.duplicate_rows} row
+              {before.duplicates.duplicate_rows === 1 ? " repeats" : "s repeat"} an earlier one. Add
+              a step and press Apply recipe to see what it changes.
+            </p>
+          </div>
+        )}
         {result && (
           <div className={stale ? "stale" : undefined} data-testid="clean-result">
             {stale && (
@@ -133,8 +163,9 @@ export function CleanPanel() {
               {result.n_rows_in} rows read, {result.n_rows} kept.
             </p>
             <h3>The cleaned table</h3>
-            <QuantSummary result={asProfile(result)} />
+            <QuantCharts key={result.metadata.run_id} result={asProfile(result)} />
             <BenchDetails>
+              <QuantSummary result={asProfile(result)} />
               <h3>Checks</h3>
               <QuantValidation result={asProfile(result)} />
               <p className="note">
