@@ -9,18 +9,14 @@ other branch is warned by the start brief and shown this file from origin/<worki
 # SimForge handoff
 
 ## Next action
-PR #75 (`feature/simple-simulator-layout`, the new interface) is built on every page, holds the
-latest `main` (PR #74 is merged), and is approved to merge. PR #76 (Next.js 16.5.3) is open too;
-both rewrite this file and `docs/INDEX.md`, so whichever merges second first needs `main` merged
-in. GitHub CI is the full check (decision 2026-12-10). Known red: none.
+PR #75 (`feature/simple-simulator-layout`, the new interface) holds the latest `main` (PRs #74 and
+#76 are merged) and is approved to merge once its CI is green. Then PR #77 (hosting setup).
+GitHub CI is the full check (decision 2026-12-10). Known red: none.
 
 Then PR for `feature/public-hosting` (built on #75): the Vercel setup, with saved runs kept in each
-visitor's browser. It also needs PR #76, because the host's build stops on Next.js 16.4.1.
+visitor's browser. PR #76 (Next.js 16.5.3), which the host needs, is merged.
 
 ## Open decisions
-- **Next.js upgrade:** 16.4.1 has published moderate security advisories (`npm audit`); 16.5.3
-  is the fixed version. Its notice also stops the first `next dev`/`next build` (a retry
-  passes). Decided 2026-12-22: upgrade in its own PR (#76).
 - **Bug fixes (choices made, 2026-12-22):** a price that changes more than 1e12-fold in one
   period is refused by all three backtest endpoints; a drag rate above 0 but below 1e-200 1/s is
   refused with "use 0"; forward fill leaves gaps after an invalid cell missing; a robust error

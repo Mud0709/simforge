@@ -10,6 +10,9 @@ const nextConfig: NextConfig = {
   // On the public site the server stores no saved runs (backend/hosted.py), so each visitor's
   // browser keeps its own. VERCEL is set by that host's build.
   env: { NEXT_PUBLIC_RUN_STORAGE: process.env.VERCEL ? "browser" : "server" },
+  // Next.js would otherwise add upgrade instructions for coding agents to AGENTS.md on every
+  // `next dev`. Upgrades here are the author's decision; `npm audit` reports advisories.
+  experimental: { agentUpgrade: false },
   async rewrites() {
     return [{ source: "/api/:path*", destination: `${backendUrl}/api/:path*` }];
   },

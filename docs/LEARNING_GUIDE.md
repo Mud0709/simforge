@@ -2103,7 +2103,7 @@ schemas. Change a backend field without regenerating it, and CI's `api-contract`
 
 ### [3] The proxy: `frontend/next.config.ts`
 
-<!-- src: frontend/next.config.ts:6-16 -->
+<!-- src: frontend/next.config.ts:6-19 -->
 ```ts
 const backendUrl = process.env.BACKEND_URL ?? "http://127.0.0.1:8000";
 
@@ -2112,6 +2112,9 @@ const nextConfig: NextConfig = {
   // On the public site the server stores no saved runs (backend/hosted.py), so each visitor's
   // browser keeps its own. VERCEL is set by that host's build.
   env: { NEXT_PUBLIC_RUN_STORAGE: process.env.VERCEL ? "browser" : "server" },
+  // Next.js would otherwise add upgrade instructions for coding agents to AGENTS.md on every
+  // `next dev`. Upgrades here are the author's decision; `npm audit` reports advisories.
+  experimental: { agentUpgrade: false },
   async rewrites() {
     return [{ source: "/api/:path*", destination: `${backendUrl}/api/:path*` }];
   },
@@ -2119,7 +2122,8 @@ const nextConfig: NextConfig = {
 ```
 The browser only ever talks to the Next.js server (port 3000). Any request starting with
 `/api/` is forwarded to FastAPI (port 8000). The browser therefore never needs the
-backend's address, and there are no cross-origin (CORS) problems.
+backend's address, and there are no cross-origin (CORS) problems. The `experimental` line only
+stops Next.js from editing a notes file; it has nothing to do with the proxy.
 
 ### [4] The endpoint: `backend/src/simforge/api/routes/physics.py:248-252`
 
