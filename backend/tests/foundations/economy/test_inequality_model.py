@@ -270,3 +270,19 @@ def test_gini_is_never_negative_on_near_equal_incomes() -> None:
         r = run(InequalityRequest(income_shares=[0.1] * (k - 1) + [0.1 + 1e-15]))
         assert r.gini_before >= 0.0
         assert r.gini_after >= 0.0
+
+
+@pytest.mark.parametrize(
+    ("country", "survey_gini"),
+    [("norway", 0.265), ("united_kingdom", 0.324), ("brazil", 0.503), ("south_africa", 0.541)],
+)
+def test_real_countries_sit_just_below_the_gini_of_the_full_survey(
+    country: str, survey_gini: float
+) -> None:
+    # Independent reference: the World Bank computes its Gini from every household. Five groups
+    # hide the gaps inside each fifth, so their Gini can only be lower. How much lower is not
+    # fixed by theory; 10 % is the room these four need, and a swapped share would break it.
+    shares = PRESETS[country]["income_shares"]
+    assert sum(shares) == pytest.approx(100.0, abs=0.05)
+    gini = run(req(**PRESETS[country])).summary.gini_before
+    assert 0.9 * survey_gini < gini < survey_gini

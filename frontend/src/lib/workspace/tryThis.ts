@@ -162,6 +162,7 @@ export const TRY_THIS = {
     "Set the maximum price above the free-market price. What does it do?",
   ],
   inequality: [
+    "Load Norway, then South Africa. How much further does the curve bend?",
     "Set the share of revenue returned to 0. Does the tax still close the gap?",
     "Raise the tax to 0.5. How much of the gap is left?",
     "Give every group the same income. What is the Gini coefficient?",
@@ -209,9 +210,10 @@ export const TRY_THIS = {
   series: [
     "Analyse the random-walk prices, then set Transform to difference. Does the answer change?",
     "Load the AR(1) series. How does its graph differ from the random walk's?",
-    "Load the monthly series and set the seasonal period to 12. How big is the yearly swing?",
+    "Load the CO₂ measured at Mauna Loa and set the seasonal period to 12. How big is the yearly swing?",
   ],
   forecast: [
+    "CO₂ in the air, 10 months ahead: which methods know that it falls every summer?",
     "Load the random-walk prices. Can any method beat repeating the last value by much?",
     "Load the monthly series with a period of 12. How much does knowing the season help?",
     "Change the horizon from 1 to 20. Which method's error grows fastest?",
@@ -223,6 +225,7 @@ export const TRY_THIS = {
   ],
   backtest: [
     "Run momentum on the random-walk prices, then on the prices with momentum. Where does it win?",
+    "Load the real oil prices. Does following the trend beat simply holding, and would you trust it?",
     "Set the cost to 0, then to 50 basis points. How much of the result was the cost?",
     "Set the lookback to 1. What happens to the number of trades?",
   ],

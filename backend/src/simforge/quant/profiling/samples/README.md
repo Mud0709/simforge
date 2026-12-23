@@ -1,4 +1,25 @@
-# Bundled synthetic datasets
+# Bundled datasets
+
+## Real public data
+
+Examples, not evidence for any model. Whole years only, so nothing here is a part-year. Made by
+`scripts/make_public_samples.py` from the files named below, downloaded on 23 December 2026.
+
+* `mauna_loa_co2.csv`: monthly average CO₂ at Mauna Loa, Hawaii, in parts per million, 1959 to
+  2025 (804 rows). Source: NOAA Global Monitoring Laboratory
+  (<https://gml.noaa.gov/ccgg/trends/>), with Scripps Institution of Oceanography for the data
+  before May 1974. US government data in the public domain, with a request to credit the source.
+  Some missing months are interpolated by NOAA, and December 2022 to July 2023 was measured at
+  Maunakea while an eruption had cut off the observatory. Read from the copy at
+  <https://github.com/datasets/co2-ppm> (`data/co2-mm-mlo.csv`, column Average).
+* `brent_oil.csv`: monthly average spot price of Brent crude oil, in US dollars a barrel at the
+  prices of the day, 1988 to 2025 (456 rows). Source: U.S. Energy Information Administration
+  (<https://www.eia.gov/dnav/pet/hist/RBRTEd.htm>), US government data in the public domain. Read
+  from the copy at <https://github.com/datasets/oil-prices> (`data/brent-monthly.csv`).
+
+Each row is dated the first of its month.
+
+## Synthetic data
 
 Invented for testing and teaching; they describe no real people or measurements. Their
 profiles are worked out by hand in `backend/tests/quant/test_samples.py`.

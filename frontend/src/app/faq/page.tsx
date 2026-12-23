@@ -71,7 +71,7 @@ const GROUPS: {
       },
       {
         q: "Are the economies real countries?",
-        a: "No. The numbers are chosen to show how each model behaves. They don't describe or predict a real country.",
+        a: "No. The numbers are chosen to show how each model behaves. They don't describe or predict a real country. The one exception is the Lorenz curve page, where you can load the real income shares of four countries from the World Bank.",
       },
       {
         q: "Can I use the backtests to trade?",

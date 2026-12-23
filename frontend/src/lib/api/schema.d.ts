@@ -3182,6 +3182,8 @@ export interface components {
             | "monthly_season"
             | "momentum_prices"
             | "mean_reverting_prices"
+            | "mauna_loa_co2"
+            | "brent_oil"
           )
         | null;
       /**
@@ -10990,7 +10992,9 @@ export interface components {
         | "ar1_series"
         | "monthly_season"
         | "momentum_prices"
-        | "mean_reverting_prices";
+        | "mean_reverting_prices"
+        | "mauna_loa_co2"
+        | "brent_oil";
       /** Title */
       title: string;
     };
@@ -11013,7 +11017,9 @@ export interface components {
         | "ar1_series"
         | "monthly_season"
         | "momentum_prices"
-        | "mean_reverting_prices";
+        | "mean_reverting_prices"
+        | "mauna_loa_co2"
+        | "brent_oil";
     };
     /** Samples */
     Samples: {

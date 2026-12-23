@@ -95,6 +95,17 @@ export async function requestSource(
   return { kind: "upload", content_base64: await fileToBase64(d.source.file) };
 }
 
+/** Measured data says so, and names who published it, wherever the dataset is named. */
+const REAL: Partial<Record<SampleId, string>> = {
+  mauna_loa_co2: "real data: CO₂ at Mauna Loa (NOAA)",
+  brent_oil: "real data: Brent oil price (US EIA)",
+};
+
+export const isReal = (id: SampleId) => id in REAL;
+
+/** What a page calls a built-in sample. */
+export const sampleLabel = (id: SampleId) => REAL[id] ?? `sample: ${id.replaceAll("_", " ")}`;
+
 /** Reads a built-in sample and makes it the chosen dataset's description. Nothing is saved. */
 export async function loadSample(
   sample_id: SampleId,
@@ -103,7 +114,7 @@ export async function loadSample(
   const source = { kind: "sample", sample_id } as const;
   const profile = await profileDataset({ source, options, save_experiment: false });
   return {
-    label: `sample: ${sample_id.replaceAll("_", " ")}`,
+    label: sampleLabel(sample_id),
     sha256: profile.dataset.sha256,
     source,
     options,

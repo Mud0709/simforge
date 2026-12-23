@@ -12,7 +12,7 @@ import {
   listSampleDatasets,
   profileDataset,
 } from "@/lib/api/client";
-import { requestError, useQuantData } from "@/lib/quant/dataset";
+import { requestError, useQuantData, isReal, sampleLabel } from "@/lib/quant/dataset";
 import { fileSizeProblem, fileToBase64, parseMarkers } from "@/lib/quant/upload";
 import { TRY_THIS } from "@/lib/workspace/tryThis";
 import { QuantAssumptions, QuantCharts, QuantSummary, QuantValidation } from "./QuantResults";
@@ -166,8 +166,7 @@ export function QuantLab() {
       reopened.forget();
       setResultSource(requestSource);
       setDataset({
-        label:
-          sourceKind === "upload" && file ? file.name : `sample: ${sampleId.replaceAll("_", " ")}`,
+        label: sourceKind === "upload" && file ? file.name : sampleLabel(sampleId),
         sha256: response.dataset.sha256,
         source:
           sourceKind === "upload" && file
@@ -237,7 +236,8 @@ export function QuantLab() {
               ))}
             </select>
             <p className="note">
-              Invented data. {samples.find((s) => s.id === sampleId)?.description}
+              {isReal(sampleId) ? "Real data." : "Invented data."}{" "}
+              {samples.find((s) => s.id === sampleId)?.description}
             </p>
           </div>
         ) : (

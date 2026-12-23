@@ -5,7 +5,7 @@ import { vi } from "vitest";
 
 import type { ForecastCoverageResponse, ForecastResponse } from "@/lib/api/client";
 import { type ChosenDataset, QuantDataProvider, useQuantData } from "@/lib/quant/dataset";
-import { ForecastCoverageLab, ForecastLab } from "./ForecastLab";
+import { ForecastCoverageLab, ForecastLab, recent } from "./ForecastLab";
 
 const traces: { title: string; names: string[] }[] = [];
 vi.mock("./PlotlyChart", () => ({
@@ -361,5 +361,23 @@ describe("ForecastLab", () => {
     const table = within(await screen.findByTestId("forecast-coverage-table"));
     expect(table.getByRole("row", { name: /true σ/ })).toHaveTextContent("95.2%");
     expect(table.getByRole("row", { name: /estimated σ/ })).toHaveTextContent("94.0%");
+  });
+});
+
+describe("where a long forecast graph opens", () => {
+  // 400 values 0, 1, 2, … and two forecasts of 500.
+  const values = Array.from({ length: 400 }, (_, i) => i);
+  const data = [
+    { x: values, y: values },
+    { x: [400, 401], y: [500, 500] },
+  ];
+
+  it("shows the last 60 values and every forecast, with a little room", () => {
+    // From 400 − 60 = 340 to 402; heights 340 to 500, and 5% of 160 is 8.
+    expect(recent(data, 400, 2)).toEqual({ x: [340, 402], y: [332, 508] });
+  });
+
+  it("shows a short series whole", () => {
+    expect(recent(data, 80, 2)).toBeNull();
   });
 });

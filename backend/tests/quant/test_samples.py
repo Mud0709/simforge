@@ -1,4 +1,4 @@
-"""The bundled synthetic datasets, profiled, against answers worked out by hand.
+"""The bundled datasets, profiled, against answers worked out by hand.
 
 Every expected value below was derived from the CSV text in
 ``src/simforge/quant/profiling/samples/`` without running the code.
@@ -196,6 +196,31 @@ def test_series_samples_match_their_generator() -> None:
         assert [c.type for c in p.columns] == ["date", "numeric"]
     # The first price is the stated start, 100.
     assert made["random_walk_prices.csv"].splitlines()[1] == "2024-01-01,100.0000"
+
+
+def test_public_samples_match_the_figures_their_sources_publish() -> None:
+    # Annual means that NOAA publishes for Mauna Loa (co2_annmean_mlo) and the EIA for Brent,
+    # neither of which is in our files. NOAA averages the months, so it agrees to the 0.01 ppm it
+    # prints. The EIA averages days, not months, so a year of months agrees only to about 1 %.
+    from pathlib import Path
+
+    folder = Path(model.__file__).parent / "samples"
+    for sample, years, published, tolerance in (
+        ("mauna_loa_co2", (1959, 2025), {1959: 315.98, 2000: 369.71, 2023: 421.08}, 0.0051),
+        ("brent_oil", (1988, 2025), {2000: 28.66, 2008: 96.94, 2012: 111.63}, 1.0),
+    ):
+        lines = (folder / f"{sample}.csv").read_text().splitlines()[1:]
+        by_year: dict[int, list[float]] = {}
+        for line in lines:
+            date, value = line.split(",")
+            by_year.setdefault(int(date[:4]), []).append(float(value))
+        assert (min(by_year), max(by_year)) == years
+        assert {len(v) for v in by_year.values()} == {12}
+        for year, mean in published.items():
+            assert abs(np.mean(by_year[year]) - mean) <= tolerance
+        p = profile(sample)
+        assert (len(p.table.header), p.missing_cells) == (2, 0)
+        assert [c.type for c in p.columns] == ["date", "numeric"]
 
 
 def _sample_prices(name: str) -> tuple[list[str], np.ndarray]:

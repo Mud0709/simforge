@@ -2,6 +2,20 @@ import { expect, test } from "@playwright/test";
 
 import { drawsGraphs } from "./helpers";
 
+test("the page's own sample is real CO₂ data, named with its source, and forecasts", async ({
+  page,
+}) => {
+  await page.goto("/quant/forecast");
+  await page.getByRole("button", { name: "Use the sample" }).click();
+  await expect(page.getByTestId("forecast-dataset")).toHaveText(
+    "real data: CO₂ at Mauna Loa (NOAA)",
+  );
+  await page.getByRole("button", { name: "Forecast", exact: true }).click();
+  await expect(page.getByTestId("why")).toContainText("forecast this series best");
+  // The naive forecast is the last month in the file, December 2025: 427.49.
+  await expect(page.getByRole("cell", { name: "427.49" }).first()).toBeVisible();
+});
+
 // Roadmap 5.6, full stack: the seasonal sample, forecast with every method, scored by rolling
 // origin against seasonal naive, then the coverage simulation.
 test("forecast a seasonal sample against the baselines", async ({ page }) => {

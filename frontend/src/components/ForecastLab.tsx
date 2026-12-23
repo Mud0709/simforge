@@ -67,6 +67,22 @@ const num = (x: number | null | undefined) => (x === null || x === undefined ? "
 const percent = (x: number) => `${(x * 100).toFixed(1)}%`;
 const integer = (x: number) => x.toLocaleString("en-GB");
 
+/**
+ * Where a long series' graph opens: its last stretch, so ten forecasts are not a speck at the
+ * edge of 800 values. Null for a series short enough to show whole.
+ */
+export function recent(data: readonly Data[], t: number, h: number) {
+  const from = t - Math.max(60, 12 * h);
+  if (from <= t / 4) return null;
+  const seen = data.flatMap((d) => {
+    const { x, y } = d as { x: number[]; y: number[] };
+    return y.filter((v, i) => x[i]! >= from && Number.isFinite(v));
+  });
+  const [low, high] = [Math.min(...seen), Math.max(...seen)];
+  const room = 0.05 * (high - low) || 1;
+  return { x: [from, t + h], y: [low - room, high + room] };
+}
+
 function ForecastChart({ result, banded }: { result: ForecastResponse; banded: Method | null }) {
   const h = result.resolved.horizon;
   const data = useMemo<Data[]>(() => {
@@ -108,15 +124,27 @@ function ForecastChart({ result, banded }: { result: ForecastResponse; banded: M
     }
     return lines;
   }, [result, banded, h]);
+  const view = useMemo(() => recent(data, result.resolved.t, h), [data, result.resolved.t, h]);
   return (
-    <PlotlyChart
-      title={`${result.column.name} and ${h}-step forecasts`}
-      data={data}
-      layout={{
-        xaxis: { title: { text: "Position in the series (forecasts after the last value)" } },
-        yaxis: { title: { text: result.column.name } },
-      }}
-    />
+    <>
+      <PlotlyChart
+        title={`${result.column.name} and ${h}-step forecasts`}
+        data={data}
+        layout={{
+          xaxis: {
+            title: { text: "Position in the series (forecasts after the last value)" },
+            range: view?.x,
+          },
+          yaxis: { title: { text: result.column.name }, range: view?.y },
+        }}
+      />
+      {view && (
+        <p className="note">
+          Opens on the end of the series, where the forecasts are. Double-click the graph to see it
+          all.
+        </p>
+      )}
+    </>
   );
 }
 
@@ -449,10 +477,10 @@ function ForecastSection() {
         <div className="card">
           <NeedsData
             testId="forecast-needs-profile"
-            sample="monthly_season"
-            title="Monthly series with a season"
+            sample="mauna_loa_co2"
+            title="Carbon dioxide in the air, measured every month since 1959,"
             onUse={() => {
-              setColumn("value");
+              setColumn("co2_ppm");
               setTimeColumn("month");
               setPeriodText("12");
             }}

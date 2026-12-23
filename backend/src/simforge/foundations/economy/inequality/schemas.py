@@ -82,6 +82,10 @@ class InequalityRequest(InequalityInputs):
 
 PRESETS: dict[str, dict[str, Any]] = {
     "made_up_quintiles": {},
+    "norway": {"income_shares": [9.1, 14.4, 18.0, 22.7, 35.8]},
+    "united_kingdom": {"income_shares": [7.6, 12.5, 17.0, 22.9, 40.0]},
+    "brazil": {"income_shares": [3.9, 8.1, 12.8, 19.8, 55.4]},
+    "south_africa": {"income_shares": [3.7, 6.9, 10.8, 19.1, 59.5]},
     "equal_shares": {"income_shares": [20.0, 20.0, 20.0, 20.0, 20.0]},
     "all_to_top_group": {"income_shares": [0.0, 0.0, 0.0, 0.0, 100.0]},
     "made_up_deciles": {
@@ -90,9 +94,23 @@ PRESETS: dict[str, dict[str, Any]] = {
     "tax_without_transfer": {"tax_rate": 0.3, "transfer_share": 0.0},
 }
 
+# Income or consumption shares of each fifth of the population, mostly after taxes and benefits:
+# World Bank, World Development Indicators, table 1.3 (http://wdi.worldbank.org/table/1.3), from its
+# Poverty and Inequality Platform, CC BY 4.0, retrieved 2026-09-26. The World Bank's own Gini comes
+# from the full survey, so it is a little above the one five groups give.
+_REAL = (
+    "Each fifth's real share of all income or spending, as the World Bank reports it, with most "
+    "taxes and benefits already counted. The 20 % tax here comes on top. "
+    "Source: World Bank."
+)
+
 PRESET_NOTES: dict[str, str] = {
     "made_up_quintiles": "Made-up quintile shares 6, 11, 16, 22, 45 %: G ≈ 0.356 before, "
     "≈ 0.285 after a 20 % tax returned in full.",
+    "norway": f"Norway, 2023. {_REAL}",
+    "united_kingdom": f"United Kingdom, 2021. {_REAL}",
+    "brazil": f"Brazil, 2024. {_REAL}",
+    "south_africa": f"South Africa, 2022. {_REAL}",
     "equal_shares": "Every group has 20 %: the Lorenz curve is the line of perfect equality, "
     "G = 0.",
     "all_to_top_group": "All income in the top fifth: G = 0.8, the largest value five equal "

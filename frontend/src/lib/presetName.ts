@@ -1,5 +1,9 @@
 /** Ids whose words need more than spaces between them. */
 const SPECIAL: Record<string, string> = {
+  norway: "Norway (real)",
+  united_kingdom: "United Kingdom (real)",
+  brazil: "Brazil (real)",
+  south_africa: "South Africa (real)",
   on_the_moon: "on the Moon",
   leo_satellite: "satellite in low orbit",
   he_ar_mixture: "helium and argon",
