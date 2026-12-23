@@ -9,9 +9,10 @@ other branch is warned by the start brief and shown this file from origin/<worki
 # SimForge handoff
 
 ## Next action
-Merge in this order, each once its CI is green: PR #75 (the new interface), PR #77 (hosting), PR #79
-(accessibility), the resting-contact rule for discs, the starting picture and guess-first, the IB
-Foundations PRs (#78, #80 and Maths), then `feature/moving-pictures` last, which holds all of them.
+Merge in this order, each once its CI is green: PR #75 (the interface), #77 (hosting), #79
+(accessibility), #83 (discs resting rule), #81 (starting runs), #84 (IB pages, holding #78 and #80),
+then #82 (`feature/moving-pictures`), which holds all of them. IB Maths and the fixes to older IB
+pages still join #84 and then #82.
 
 ## Open decisions
 - **Learning log:** four new `DRAFT` entries (PRs #65 to #76) wait for the author to read them.
