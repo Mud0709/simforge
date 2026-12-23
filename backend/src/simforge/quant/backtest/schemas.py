@@ -16,6 +16,7 @@ from simforge.quant.profiling.schemas import (
     UploadSource,
 )
 from simforge.quant.series.schemas import SeriesColumn
+from simforge.quant.stats.schemas import IntervalTrack
 
 MAX_WINDOW = 1000
 
@@ -480,6 +481,10 @@ class SharpeCoverageResponse(StrictModel):
     block: int | None
     seed: int
     rows: list[SharpeCoverageRow]
+    first_intervals: list[IntervalTrack] = Field(
+        description="The first 100 intervals of the lo and mertens rows, in the order they "
+        "were drawn."
+    )
     assumptions: list[Assumption]
     checks: list[ValidationCheck]
     method_note: str

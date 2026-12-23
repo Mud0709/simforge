@@ -19,6 +19,7 @@ import { AssumptionsList } from "./AssumptionsList";
 import { Bench, BenchDetails } from "./Bench";
 import { ChecksTable } from "./ChecksTable";
 import { CoverageChart } from "./CoverageChart";
+import { IntervalScene } from "./animation/IntervalScene";
 import { CsvDownloads } from "./CsvDownloads";
 import { Graph, GraphTabs } from "./GraphTabs";
 import { PlotlyChart } from "./PlotlyChart";
@@ -752,6 +753,14 @@ export function ForecastCoverageLab() {
                 The settings have changed since this simulation: run it again.
               </p>
             )}
+            <IntervalScene
+              key={result.metadata.run_id}
+              tracks={result.first_intervals}
+              names={ROWS}
+              start={result.scenario === "random_walk" ? "naive" : "ar1_fitted"}
+              yTitle="how far the forecast was above or below what happened"
+              truth="what really happened"
+            />
             <CoverageChart
               rows={result.rows.map((r) => ({
                 name: ROWS[r.row] ?? r.row,

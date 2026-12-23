@@ -139,6 +139,9 @@ const RESULT: OlsResponse = {
 };
 
 const COVERAGE: OlsCoverageResponse = {
+  first_intervals: [
+    { method: "classical", truth: 2, low: [1, 2.25], high: [3, 2.5], contains: [true, false] },
+  ],
   model: { id: "quant.stats.ols.coverage", version: "1.0.0", name: "Coverage", description: "" },
   n: 30,
   replications: 1000,

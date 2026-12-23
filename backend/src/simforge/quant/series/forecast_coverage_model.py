@@ -11,10 +11,11 @@ from simforge.numerics.sweep import WorkBudget, WorkBudgetExceededError
 from simforge.quant.series import forecast_coverage as cov
 from simforge.quant.series.schemas import ForecastCoverageRequest, ForecastCoverageRow
 from simforge.quant.stats.coverage import binomial_band
+from simforge.quant.stats.first_intervals import FirstIntervals
 
 MODEL_INFO = ModelInfo(
     id="quant.series.forecast.coverage",
-    version="1.0.0",
+    version="1.1.0",
     name="Coverage of forecast intervals",
     description="Simulates many series from a random walk or an AR(1) and counts how often "
     "the value h steps ahead lands inside each method's forecast interval.",
@@ -54,6 +55,7 @@ METHOD_NOTE = (
 class ForecastCoverageComputation:
     request: ForecastCoverageRequest
     rows: list[ForecastCoverageRow]
+    first: list[FirstIntervals]
     checks: list[ValidationCheck]
     elapsed_ms: float
 
@@ -95,6 +97,7 @@ def run(request: ForecastCoverageRequest) -> ForecastCoverageComputation:
     return ForecastCoverageComputation(
         request=request,
         rows=rows,
+        first=res.first,
         checks=_checks(request, rows),
         elapsed_ms=(time.perf_counter() - start) * 1e3,
     )

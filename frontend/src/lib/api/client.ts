@@ -201,6 +201,7 @@ export type ExploreResponse = Schemas["ExploreResponse"];
 export type CorrelationRequest = Schemas["CorrelationRequest"];
 export type CorrelationResponse = Schemas["CorrelationResponse"];
 export type CoverageRequest = Schemas["CoverageRequest"];
+export type IntervalTrack = Schemas["IntervalTrack"];
 export type CoverageResponse = Schemas["CoverageResponse"];
 export type OlsRequest = Schemas["OlsRequest"];
 export type OlsResponse = Schemas["OlsResponse"];

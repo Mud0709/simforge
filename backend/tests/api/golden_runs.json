@@ -1645,7 +1645,7 @@
  },
  {
   "environment": {
-   "cpu": "Intel(R) Xeon(R) Processor @ 2.30GHz",
+   "cpu": "Intel(R) Xeon(R) Processor @ 2.10GHz",
    "numpy_version": "2.5.4",
    "platform": "linux-x86_64",
    "scipy_version": "1.18.1"
@@ -1659,8 +1659,8 @@
    "seed": 77
   },
   "model_id": "quant.stats.correlation.coverage",
-  "model_version": "1.0.0",
-  "output_digest": "976eff61e87c643f252fa17b694f0068852bb381cc97fd6e7e4cbc59ac564be7",
+  "model_version": "1.1.0",
+  "output_digest": "2a27bf3b3a52d645e39f1654721b496a843a0d0ccfc42b1e69f80e8ec3b0b474",
   "summary": {
    "pearson_hits": 378,
    "replications": 400,
@@ -1733,8 +1733,8 @@
    "seed": 77
   },
   "model_id": "quant.stats.ols.coverage",
-  "model_version": "1.0.0",
-  "output_digest": "f9e21d8ef7d37fd61e7ec912a52a2f197766990cebb4c82b4e4e0861aebabda6",
+  "model_version": "1.1.0",
+  "output_digest": "dcbf2f74c0c0b7a04e3103b953ef480ebe77331055ce7c846e7bb9794bb75c24",
   "summary": {
    "classical_hits": 203,
    "hc3_hits": 272,
@@ -1854,7 +1854,7 @@
  },
  {
   "environment": {
-   "cpu": "Intel(R) Xeon(R) Processor @ 2.30GHz",
+   "cpu": "Intel(R) Xeon(R) Processor @ 2.10GHz",
    "numpy_version": "2.5.4",
    "platform": "linux-x86_64",
    "scipy_version": "1.18.1"
@@ -1868,8 +1868,8 @@
    "seed": 21
   },
   "model_id": "quant.series.forecast.coverage",
-  "model_version": "1.0.0",
-  "output_digest": "4c8f1aa54e3f1c4507fae409af453c67ccced62f423afc55d59e14d31c52058e",
+  "model_version": "1.1.0",
+  "output_digest": "4771ac41cabe64b1a9acc1c2216b02b791c8a7aee423483eb2980ddd745a533a",
   "summary": {
    "ar1_fitted_hits": 285,
    "ar1_known_parameters_hits": 290,
@@ -2034,8 +2034,8 @@
    "sharpe": 0.1
   },
   "model_id": "quant.backtest.walk_forward.coverage",
-  "model_version": "1.0.0",
-  "output_digest": "289b21315b4259360685c869017b51622dc907cb8fbf69f65a315c4dd8314845",
+  "model_version": "1.1.0",
+  "output_digest": "6194d1c576ec8122fd2c9f46309fe4ceda95bdf656b788948352d2cc718304fa",
   "summary": {
    "bootstrap_hits": 177,
    "lo_hits": 168,

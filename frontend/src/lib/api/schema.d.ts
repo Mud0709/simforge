@@ -2777,6 +2777,11 @@ export interface components {
        * @description The Fisher interval's exact coverage under bivariate normality (numerical integration of Hotelling's density); None under t3.
        */
       exact_pearson_coverage: number | null;
+      /**
+       * First Intervals
+       * @description The first 100 intervals of each method, in the order they were drawn.
+       */
+      first_intervals: components["schemas"]["IntervalTrack"][];
       metadata: components["schemas"]["RunMetadata"];
       /** Method Note */
       method_note: string;
@@ -4171,6 +4176,11 @@ export interface components {
       assumptions: components["schemas"]["Assumption"][];
       /** Checks */
       checks: components["schemas"]["ValidationCheck"][];
+      /**
+       * First Intervals
+       * @description The first 100 intervals of each row, measured from the value that came (interval end minus actual), so the truth is 0.
+       */
+      first_intervals: components["schemas"]["IntervalTrack"][];
       /** Horizon */
       horizon: number;
       /** Level */
@@ -5799,6 +5809,28 @@ export interface components {
       upper: (number | null)[];
     };
     /**
+     * IntervalTrack
+     * @description The first 100 intervals one method gave, each with the yes or no that was counted.
+     */
+    IntervalTrack: {
+      /**
+       * Contains
+       * @description Whether each interval contains the truth.
+       */
+      contains: boolean[];
+      /** High */
+      high: number[];
+      /** Low */
+      low: number[];
+      /** Method */
+      method: string;
+      /**
+       * Truth
+       * @description The value each interval should contain.
+       */
+      truth: number;
+    };
+    /**
      * InterventionDiagram
      * @description Demand, supply and the shifted curve on one quantity grid, for drawing.
      */
@@ -7416,6 +7448,11 @@ export interface components {
       confidence: number;
       /** Counts */
       counts: components["schemas"]["OlsCoverageCount"][];
+      /**
+       * First Intervals
+       * @description The first 100 intervals of the classical and HC3 methods, in the order they were drawn.
+       */
+      first_intervals: components["schemas"]["IntervalTrack"][];
       /**
        * Max Leverage
        * @description The drawn design's largest leverage.
@@ -10841,6 +10878,11 @@ export interface components {
       bootstrap_reps: number;
       /** Checks */
       checks: components["schemas"]["ValidationCheck"][];
+      /**
+       * First Intervals
+       * @description The first 100 intervals of the lo and mertens rows, in the order they were drawn.
+       */
+      first_intervals: components["schemas"]["IntervalTrack"][];
       metadata: components["schemas"]["RunMetadata"];
       /** Method Note */
       method_note: string;

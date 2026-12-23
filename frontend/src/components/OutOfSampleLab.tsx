@@ -17,6 +17,7 @@ import { Bench, BenchDetails } from "./Bench";
 import { breakEven, Charts, num, pct } from "./BacktestLab";
 import { ChecksTable } from "./ChecksTable";
 import { CoverageChart } from "./CoverageChart";
+import { IntervalScene } from "./animation/IntervalScene";
 import { CsvDownloads } from "./CsvDownloads";
 import { SaveRun } from "./RunName";
 import { parseBounded } from "./SeriesLab";
@@ -839,6 +840,14 @@ export function SharpeCoverageLab() {
                 The settings have changed since this simulation: run it again.
               </p>
             )}
+            <IntervalScene
+              key={result.metadata.run_id}
+              tracks={result.first_intervals}
+              names={ROW_NAMES}
+              start="lo"
+              yTitle="Sharpe ratio per period"
+              truth="the true Sharpe ratio"
+            />
             <CoverageChart
               rows={result.rows.map((r) => ({
                 name: ROW_NAMES[r.row] ?? r.row,

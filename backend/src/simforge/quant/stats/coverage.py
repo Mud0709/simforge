@@ -22,6 +22,8 @@ import numpy as np
 import numpy.typing as npt
 from scipy import integrate, special, stats
 
+from simforge.quant.stats.first_intervals import SHOWN, FirstIntervals, first_intervals
+
 Scenario = Literal["normal", "t3"]
 # Values per drawn array, bounding memory (measured peak about 194 MB at the largest request).
 CHUNK_VALUES = 1_000_000
@@ -90,6 +92,7 @@ class CoverageResult:
     spearman_mean: float | None
     spearman_sd: float | None
     perfect_spearman: int  # samples with |r_s| = 1, whose point interval always misses
+    first: list[FirstIntervals]
 
 
 def _rowwise_r(x: FloatArray, y: FloatArray) -> FloatArray:
@@ -99,7 +102,7 @@ def _rowwise_r(x: FloatArray, y: FloatArray) -> FloatArray:
     return np.clip(r, -1.0, 1.0)
 
 
-def _contains(r: FloatArray, target: float, half: FloatArray) -> FloatArray:
+def _contains(r: FloatArray, target: float, half: FloatArray) -> npt.NDArray[np.bool_]:
     """Fisher-type interval tanh(atanh r ± half) contains target; [r, r] at |r| = 1."""
     inner = np.abs(r) < 1.0
     out = np.zeros(r.shape, dtype=bool)
@@ -107,6 +110,13 @@ def _contains(r: FloatArray, target: float, half: FloatArray) -> FloatArray:
     out[inner] = np.abs(z - math.atanh(target)) <= half[inner]
     out[~inner] = r[~inner] == target
     return out
+
+
+def _ends(r: FloatArray, half: FloatArray) -> tuple[FloatArray, FloatArray]:
+    """The ends tanh(atanh r ± half), and [r, r] at |r| = 1, as :func:`_contains` counts them."""
+    inner = np.abs(r) < 1.0
+    z = np.arctanh(np.where(inner, r, 0.0))
+    return np.where(inner, np.tanh(z - half), r), np.where(inner, np.tanh(z + half), r)
 
 
 def simulate(
@@ -120,6 +130,7 @@ def simulate(
     p_hits = s_hits = perfect = 0
     p_sum = p_sq = s_sum = s_sq = 0.0
     done = 0
+    first: list[FirstIntervals] = []
     while done < replications:
         m = min(chunk, replications - done)
         z1 = rng.standard_normal((m, n))
@@ -130,7 +141,12 @@ def simulate(
             scale = np.sqrt(3.0 / rng.chisquare(3.0, size=(m, n)))
             x, y = x * scale, y * scale
         r = _rowwise_r(x, y)
-        p_hits += int(_contains(r, rho, np.full(m, c)).sum())
+        half_p = np.full(m, c)
+        inside = _contains(r, rho, half_p)
+        p_hits += int(inside.sum())
+        if done == 0:
+            low, high = _ends(r[:SHOWN], half_p[:SHOWN])
+            first.append(first_intervals("pearson", rho, low, high, inside))
         p_sum += math.fsum(r.tolist())
         p_sq += math.fsum((r * r).tolist())
         if scenario == "normal":
@@ -138,7 +154,11 @@ def simulate(
             ry = stats.rankdata(y, axis=1, method="average")
             rs = _rowwise_r(rx, ry)
             half = z * np.sqrt((1 + rs * rs / 2) / (n - 3))
-            s_hits += int(_contains(rs, s_target, half).sum())
+            inside = _contains(rs, s_target, half)
+            s_hits += int(inside.sum())
+            if done == 0:
+                low, high = _ends(rs[:SHOWN], half[:SHOWN])
+                first.append(first_intervals("spearman", s_target, low, high, inside))
             perfect += int((np.abs(rs) == 1.0).sum())
             s_sum += math.fsum(rs.tolist())
             s_sq += math.fsum((rs * rs).tolist())
@@ -152,5 +172,5 @@ def simulate(
     pm, psd = mean_sd(p_sum, p_sq)
     if scenario == "normal":
         sm, ssd = mean_sd(s_sum, s_sq)
-        return CoverageResult(p_hits, pm, psd, s_hits, sm, ssd, perfect)
-    return CoverageResult(p_hits, pm, psd, None, None, None, 0)
+        return CoverageResult(p_hits, pm, psd, s_hits, sm, ssd, perfect, first)
+    return CoverageResult(p_hits, pm, psd, None, None, None, 0, first)

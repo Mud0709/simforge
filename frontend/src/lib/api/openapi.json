@@ -2613,6 +2613,14 @@
             "description": "The Fisher interval's exact coverage under bivariate normality (numerical integration of Hotelling's density); None under t3.",
             "title": "Exact Pearson Coverage"
           },
+          "first_intervals": {
+            "description": "The first 100 intervals of each method, in the order they were drawn.",
+            "items": {
+              "$ref": "#/components/schemas/IntervalTrack"
+            },
+            "title": "First Intervals",
+            "type": "array"
+          },
           "metadata": {
             "$ref": "#/components/schemas/RunMetadata"
           },
@@ -2679,6 +2687,7 @@
           "exact_pearson_coverage",
           "spearman",
           "perfect_spearman",
+          "first_intervals",
           "assumptions",
           "checks",
           "method_note",
@@ -5604,6 +5613,14 @@
             "title": "Checks",
             "type": "array"
           },
+          "first_intervals": {
+            "description": "The first 100 intervals of each row, measured from the value that came (interval end minus actual), so the truth is 0.",
+            "items": {
+              "$ref": "#/components/schemas/IntervalTrack"
+            },
+            "title": "First Intervals",
+            "type": "array"
+          },
           "horizon": {
             "title": "Horizon",
             "type": "integer"
@@ -5659,6 +5676,7 @@
           "level",
           "seed",
           "rows",
+          "first_intervals",
           "assumptions",
           "checks",
           "method_note",
@@ -9338,6 +9356,52 @@
         "title": "Interval",
         "type": "object"
       },
+      "IntervalTrack": {
+        "additionalProperties": false,
+        "description": "The first 100 intervals one method gave, each with the yes or no that was counted.",
+        "properties": {
+          "contains": {
+            "description": "Whether each interval contains the truth.",
+            "items": {
+              "type": "boolean"
+            },
+            "title": "Contains",
+            "type": "array"
+          },
+          "high": {
+            "items": {
+              "type": "number"
+            },
+            "title": "High",
+            "type": "array"
+          },
+          "low": {
+            "items": {
+              "type": "number"
+            },
+            "title": "Low",
+            "type": "array"
+          },
+          "method": {
+            "title": "Method",
+            "type": "string"
+          },
+          "truth": {
+            "description": "The value each interval should contain.",
+            "title": "Truth",
+            "type": "number"
+          }
+        },
+        "required": [
+          "method",
+          "truth",
+          "low",
+          "high",
+          "contains"
+        ],
+        "title": "IntervalTrack",
+        "type": "object"
+      },
       "InterventionDiagram": {
         "additionalProperties": false,
         "description": "Demand, supply and the shifted curve on one quantity grid, for drawing.",
@@ -12872,6 +12936,14 @@
             "title": "Counts",
             "type": "array"
           },
+          "first_intervals": {
+            "description": "The first 100 intervals of the classical and HC3 methods, in the order they were drawn.",
+            "items": {
+              "$ref": "#/components/schemas/IntervalTrack"
+            },
+            "title": "First Intervals",
+            "type": "array"
+          },
           "max_leverage": {
             "description": "The drawn design's largest leverage.",
             "title": "Max Leverage",
@@ -12946,6 +13018,7 @@
           "seed",
           "true_slope",
           "counts",
+          "first_intervals",
           "nominal_band_low",
           "nominal_band_high",
           "max_leverage",
@@ -20346,6 +20419,14 @@
             "title": "Checks",
             "type": "array"
           },
+          "first_intervals": {
+            "description": "The first 100 intervals of the lo and mertens rows, in the order they were drawn.",
+            "items": {
+              "$ref": "#/components/schemas/IntervalTrack"
+            },
+            "title": "First Intervals",
+            "type": "array"
+          },
           "metadata": {
             "$ref": "#/components/schemas/RunMetadata"
           },
@@ -20400,6 +20481,7 @@
           "block",
           "seed",
           "rows",
+          "first_intervals",
           "assumptions",
           "checks",
           "method_note",

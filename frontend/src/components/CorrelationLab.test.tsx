@@ -96,6 +96,9 @@ const count = (coverage: number, hits: number) => ({
 });
 
 const COVERAGE: CoverageResponse = {
+  first_intervals: [
+    { method: "pearson", truth: 0.5, low: [-0.5, 0.75], high: [1.5, 1.0], contains: [true, false] },
+  ],
   model: {
     id: "quant.stats.correlation.coverage",
     version: "1.0.0",

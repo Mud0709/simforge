@@ -18,6 +18,7 @@ import numpy.typing as npt
 from scipy import signal
 
 from simforge.quant.backtest import uncertainty as unc
+from simforge.quant.stats.first_intervals import FirstIntervals, first_intervals
 
 FloatArray = npt.NDArray[np.float64]
 Scenario = Literal["iid_normal", "iid_t5", "ar1"]
@@ -126,6 +127,7 @@ def row_moments(x: FloatArray) -> tuple[FloatArray, FloatArray, FloatArray]:
 class CoverageCounts:
     hits: dict[Row, int]
     block: int | None
+    first: list[FirstIntervals]
 
 
 def simulate(
@@ -144,6 +146,7 @@ def simulate(
     rows = max(1, CHUNK_VALUES // n)
     kept: list[FloatArray] = []
     done = 0
+    first: list[FirstIntervals] = []
     while done < replications:
         k = min(rows, replications - done)
         x = draw(scenario, sr0, k, n, rng)
@@ -151,8 +154,12 @@ def simulate(
         lo = np.sqrt((1.0 + sr * sr / 2.0) / n)
         v = 1.0 + sr * sr / 2.0 - skew * sr + (kurt - 3.0) * sr * sr / 4.0
         me = np.sqrt(np.maximum(v, 0.0) / n)
-        hits["lo"] += int(np.count_nonzero(np.abs(sr - sr0) <= z * lo))
-        hits["mertens"] += int(np.count_nonzero(np.abs(sr - sr0) <= z * me))
+        halves: list[tuple[Row, FloatArray]] = [("lo", z * lo), ("mertens", z * me)]
+        for row, half in halves:
+            inside = np.abs(sr - sr0) <= half
+            hits[row] += int(np.count_nonzero(inside))
+            if done == 0:
+                first.append(first_intervals(row, sr0, sr - half, sr + half, inside))
         if bootstrap_reps is not None:
             kept.append(x)
         done += k
@@ -170,4 +177,4 @@ def simulate(
             if res.sharpe is not None and res.sharpe[0] <= sr0 <= res.sharpe[1]:
                 count += 1
         hits["bootstrap"] = count
-    return CoverageCounts(hits, block)
+    return CoverageCounts(hits, block, first)

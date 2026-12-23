@@ -14,7 +14,7 @@ from simforge.quant.stats.schemas import OlsCoverageCount, OlsCoverageRequest
 
 MODEL_INFO = ModelInfo(
     id="quant.stats.ols.coverage",
-    version="1.0.0",
+    version="1.1.0",
     name="Coverage of regression intervals",
     description="Simulates many samples from a line with a known slope and counts how often "
     "the classical and robust (HC0-HC3) intervals for the slope contain it.",

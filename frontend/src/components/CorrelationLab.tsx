@@ -21,6 +21,7 @@ import { AssumptionsList } from "./AssumptionsList";
 import { Bench, BenchDetails } from "./Bench";
 import { ChecksTable } from "./ChecksTable";
 import { CoverageChart } from "./CoverageChart";
+import { IntervalScene } from "./animation/IntervalScene";
 import { CsvDownloads } from "./CsvDownloads";
 import { PlotlyChart } from "./PlotlyChart";
 import { ReopenedNote } from "./ReopenedNote";
@@ -543,6 +544,14 @@ export function CorrelationCoverageLab() {
                 The settings have changed since this simulation: run it again.
               </p>
             )}
+            <IntervalScene
+              key={result.metadata.run_id}
+              tracks={result.first_intervals}
+              names={{ pearson: "Pearson (Fisher z)", spearman: "Spearman (Bonett-Wright)" }}
+              start="pearson"
+              yTitle="correlation, from −1 to 1"
+              truth="the true correlation"
+            />
             <CoverageChart
               rows={rows.map(({ label, c }) => ({
                 name: label,

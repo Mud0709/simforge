@@ -11,10 +11,11 @@ from simforge.numerics.sweep import WorkBudget, WorkBudgetExceededError
 from simforge.quant.backtest import sharpe_coverage as cov
 from simforge.quant.backtest.schemas import SharpeCoverageRequest, SharpeCoverageRow
 from simforge.quant.stats.coverage import binomial_band
+from simforge.quant.stats.first_intervals import FirstIntervals
 
 MODEL_INFO = ModelInfo(
     id="quant.backtest.walk_forward.coverage",
-    version="1.0.0",
+    version="1.1.0",
     name="Coverage of Sharpe-ratio intervals",
     description="Simulates many return series with a known Sharpe ratio and counts how often "
     "each 95 % interval (Lo, Mertens, stationary bootstrap) contains it.",
@@ -60,6 +61,7 @@ class SharpeCoverageComputation:
     request: SharpeCoverageRequest
     rows: list[SharpeCoverageRow]
     block: int | None
+    first: list[FirstIntervals]
     checks: list[ValidationCheck]
     elapsed_ms: float
 
@@ -109,6 +111,7 @@ def run(request: SharpeCoverageRequest) -> SharpeCoverageComputation:
         request=request,
         rows=rows,
         block=counts.block,
+        first=counts.first,
         checks=_checks(request, rows),
         elapsed_ms=(time.perf_counter() - start) * 1e3,
     )

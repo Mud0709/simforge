@@ -152,6 +152,9 @@ const RESULT: ForecastResponse = {
 };
 
 const COVERAGE: ForecastCoverageResponse = {
+  first_intervals: [
+    { method: "naive", truth: 0, low: [-1, 0.25], high: [1, 0.5], contains: [true, false] },
+  ],
   model: {
     id: "quant.series.forecast.coverage",
     version: "1.0.0",

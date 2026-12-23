@@ -19,6 +19,7 @@ import { AssumptionsList } from "./AssumptionsList";
 import { Bench, BenchDetails } from "./Bench";
 import { ChecksTable } from "./ChecksTable";
 import { CoverageChart } from "./CoverageChart";
+import { IntervalScene } from "./animation/IntervalScene";
 import { CsvDownloads } from "./CsvDownloads";
 import { Graph, GraphTabs } from "./GraphTabs";
 import { PlotlyChart } from "./PlotlyChart";
@@ -691,6 +692,14 @@ export function RegressionCoverageLab() {
                 The settings have changed since this simulation: run it again.
               </p>
             )}
+            <IntervalScene
+              key={result.metadata.run_id}
+              tracks={result.first_intervals}
+              names={METHOD_NAME}
+              start="classical"
+              yTitle="slope of the line"
+              truth="the true slope"
+            />
             <CoverageChart
               rows={result.counts.map((c) => ({
                 name: METHOD_NAME[c.method],

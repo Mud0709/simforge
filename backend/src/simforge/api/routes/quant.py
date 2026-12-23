@@ -54,11 +54,13 @@ from simforge.quant.stats import correlation_model as correlating
 from simforge.quant.stats import coverage_model as covering
 from simforge.quant.stats import ols_coverage_model as ols_covering
 from simforge.quant.stats import ols_model as regressing
+from simforge.quant.stats.first_intervals import FirstIntervals
 from simforge.quant.stats.schemas import (
     CorrelationRequest,
     CorrelationResponse,
     CoverageRequest,
     CoverageResponse,
+    IntervalTrack,
     OlsCoverageRequest,
     OlsCoverageResponse,
     OlsRequest,
@@ -475,6 +477,13 @@ async def correlation(request: CorrelationRequest, repo: Repository) -> Correlat
     return await execute(STATS_CORRELATION, request, repo, save=request.save_experiment)
 
 
+def _tracks(first: list[FirstIntervals]) -> list[IntervalTrack]:
+    return [
+        IntervalTrack(method=f.method, truth=f.truth, low=f.low, high=f.high, contains=f.contains)
+        for f in first
+    ]
+
+
 def _coverage_inputs(request: CoverageRequest, _: covering.CoverageComputation) -> dict[str, Any]:
     return request.model_dump(mode="json", exclude={"save_experiment"})
 
@@ -502,6 +511,7 @@ def _coverage_response(
         exact_pearson_coverage=result.exact,
         spearman=result.spearman,
         perfect_spearman=result.result.perfect_spearman,
+        first_intervals=_tracks(result.result.first),
         assumptions=covering.ASSUMPTIONS,
         checks=result.checks,
         method_note=covering.METHOD_NOTE,
@@ -677,6 +687,7 @@ def _ols_coverage_response(
         seed=request.seed,
         true_slope=2.0,
         counts=result.counts,
+        first_intervals=_tracks(r.first),
         nominal_band_low=result.band[0],
         nominal_band_high=result.band[1],
         max_leverage=r.max_leverage,
@@ -966,6 +977,7 @@ def _forecast_coverage_response(
         level=request.level,
         seed=request.seed,
         rows=result.rows,
+        first_intervals=_tracks(result.first),
         assumptions=forecast_covering.ASSUMPTIONS,
         checks=result.checks,
         method_note=forecast_covering.METHOD_NOTE,
@@ -1317,6 +1329,7 @@ def _sharpe_coverage_response(
         block=result.block,
         seed=request.seed,
         rows=result.rows,
+        first_intervals=_tracks(result.first),
         assumptions=sharpe_covering.ASSUMPTIONS,
         checks=result.checks,
         method_note=sharpe_covering.METHOD_NOTE,

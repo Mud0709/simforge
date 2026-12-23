@@ -163,6 +163,9 @@ const RESULT: WalkForwardResponse = {
 };
 
 const COVERAGE: SharpeCoverageResponse = {
+  first_intervals: [
+    { method: "lo", truth: 0.1, low: [-0.9, 0.35], high: [1.1, 0.6], contains: [true, false] },
+  ],
   model: {
     id: "quant.backtest.walk_forward.coverage",
     version: "1.0.0",
