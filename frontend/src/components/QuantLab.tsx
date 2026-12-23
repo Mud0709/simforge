@@ -247,13 +247,22 @@ export function QuantLab() {
               id="file"
               type="file"
               accept=".csv,text/csv,text/plain"
-              onChange={(e) =>
+              // A browser reports no change when the same file is chosen again, which is what
+              // someone does after editing it. Emptying the box first makes it one.
+              onClick={(e) => (e.currentTarget.value = "")}
+              onChange={(e) => {
+                const chosen = e.target.files?.[0];
+                if (!chosen) return; // closed without choosing: the file before stays
                 changeSource(() => {
-                  setFile(e.target.files?.[0] ?? null);
+                  setFile(chosen);
                   setFileVersion((v) => v + 1);
-                })
-              }
+                });
+              }}
+              aria-describedby="file-chosen"
             />
+            <p className="note" id="file-chosen">
+              {file ? `Using ${file.name}.` : "No file chosen yet."}
+            </p>
             <p className="note">
               The file is sent for this profile only and is not stored on the server. It stays in
               this browser tab until you reload or choose another file.

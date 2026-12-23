@@ -21,18 +21,21 @@ from pydantic import BaseModel, ConfigDict, Field, model_validator
 class StrictModel(BaseModel):
     model_config = ConfigDict(extra="forbid", allow_inf_nan=False, frozen=True)
 
-    # On the whole model, not each field: a field that tells variants apart may not have one.
+    # On the whole model, because a field that tells variants apart may not have a validator of
+    # its own. The boolean becomes the word it was, so the field itself refuses it, by name.
     @model_validator(mode="before")
     @classmethod
     def _no_boolean_as_number(cls, data: Any) -> Any:
-        if isinstance(data, dict):
-            for name, value in data.items():
-                if isinstance(value, bool) and name in cls.model_fields:
-                    kind = cls.model_fields[name].annotation
-                    kinds = {kind, *get_args(kind)}
-                    if kinds & {int, float} and bool not in kinds:
-                        raise ValueError(f"{name} should be a number, not true or false")
-        return data
+        if not isinstance(data, dict):
+            return data
+        words: dict[str, str] = {}
+        for name, value in data.items():
+            if isinstance(value, bool) and name in cls.model_fields:
+                kind = cls.model_fields[name].annotation
+                kinds = {kind, *get_args(kind)}
+                if kinds & {int, float} and bool not in kinds:
+                    words[name] = str(value).lower()
+        return {**data, **words} if words else data
 
 
 class ModelInfo(StrictModel):

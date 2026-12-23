@@ -1603,7 +1603,7 @@ td.num {
 }
 
 .ws-section .try-this h3,
-.try-this h3 {
+.try-this .try-this-title {
   margin: 0;
   font-size: 0.92rem;
 }

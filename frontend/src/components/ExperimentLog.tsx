@@ -296,6 +296,8 @@ export function ExperimentLog() {
                               type="file"
                               accept=".csv,text/csv,text/plain"
                               className="sr-only"
+                              // Choosing the same file twice is otherwise no change at all.
+                              onClick={(e) => (e.currentTarget.value = "")}
                               disabled={replays[r.run_id]?.status === "running"}
                               onChange={(e) => {
                                 const file = e.target.files?.[0];

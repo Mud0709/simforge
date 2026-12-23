@@ -6,6 +6,7 @@ import { memo, useMemo } from "react";
 import type { TwoBodyResponse } from "@/lib/api/client";
 import { INK } from "@/lib/charts/ink";
 import { formatSig } from "@/lib/format";
+import { orbitPath } from "@/lib/orbits/path";
 import { followTime } from "@/lib/workspace/follow";
 import { AssumptionsList } from "./AssumptionsList";
 import { ChecksTable } from "./ChecksTable";
@@ -45,10 +46,11 @@ function apsides(result: TwoBodyResponse): Data[] {
 /** Visualisation: the paths about the barycentre (equal aspect), r(t), the energies, dA/dt. */
 function OrbitsChartsView({ result }: Props) {
   const { samples: s } = result;
+  const drawn = useMemo(() => orbitPath(result), [result]);
   const paths = useMemo<Data[]>(
     () => [
-      { x: s.x1, y: s.y1, name: "Body 1", mode: "lines", line: { width: 2 } } as Data,
-      { x: s.x2, y: s.y2, name: "Body 2", mode: "lines", line: { width: 2 } } as Data,
+      { x: drawn.x1, y: drawn.y1, name: "Body 1", mode: "lines", line: { width: 2 } } as Data,
+      { x: drawn.x2, y: drawn.y2, name: "Body 2", mode: "lines", line: { width: 2 } } as Data,
       {
         x: [0],
         y: [0],
@@ -60,7 +62,7 @@ function OrbitsChartsView({ result }: Props) {
       // m₁/M about the barycentre. A circular orbit has no periapsis (e is rounding noise).
       ...apsides(result),
     ],
-    [s, result],
+    [drawn, result],
   );
   const radius = useMemo<Data[]>(
     () => [{ x: s.t, y: s.r, name: "Distance apart", mode: "lines" }],

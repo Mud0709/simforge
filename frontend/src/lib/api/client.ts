@@ -1,3 +1,4 @@
+import { startRun } from "./running";
 import type { components } from "./schema";
 
 type Schemas = components["schemas"];
@@ -269,7 +270,21 @@ export function describeError(detail: FastApiDetail | undefined, status: number)
   return `Request failed with status ${status}`;
 }
 
+/** Asks the API. A POST computes something, so it can be cancelled (`lib/api/running.ts`). */
 async function request<T>(path: string, init?: RequestInit): Promise<T> {
+  if (init?.method !== "POST") return send(path, init);
+  const { signal, done } = startRun();
+  try {
+    return await send(path, { ...init, signal });
+  } catch (err) {
+    if (signal.aborted) throw new ApiError(0, "Run cancelled.");
+    throw err;
+  } finally {
+    done();
+  }
+}
+
+async function send<T>(path: string, init?: RequestInit): Promise<T> {
   let res: Response;
   try {
     res = await fetch(`${API_BASE}${path}`, {

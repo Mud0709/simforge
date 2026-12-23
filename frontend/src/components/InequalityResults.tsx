@@ -92,7 +92,9 @@ export function InequalitySummary({ result }: Props) {
         <table className="data-table">
           <thead>
             <tr>
-              <th scope="col"></th>
+              <th scope="col">
+                <span className="sr-only">Quantity</span>
+              </th>
               <th scope="col">Before taxes and transfers</th>
               <th scope="col">After</th>
             </tr>

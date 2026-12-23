@@ -37,10 +37,16 @@ export function GraphTabs({ children }: { children: ReactNode }) {
   if (graphs.length === 1) return <div className="graph">{open}</div>;
 
   const onKeyDown = (e: KeyboardEvent<HTMLDivElement>) => {
-    const by = e.key === "ArrowRight" ? 1 : e.key === "ArrowLeft" ? -1 : 0;
-    if (!by) return;
+    const n = graphs.length;
+    const to: Record<string, number> = {
+      ArrowRight: (at + 1) % n,
+      ArrowLeft: (at - 1 + n) % n,
+      Home: 0,
+      End: n - 1,
+    };
+    const next = to[e.key];
+    if (next === undefined) return;
     e.preventDefault();
-    const next = (at + by + graphs.length) % graphs.length;
     setChosen(graphs[next]!.props.name);
     (e.currentTarget.children[next] as HTMLElement | undefined)?.focus();
   };

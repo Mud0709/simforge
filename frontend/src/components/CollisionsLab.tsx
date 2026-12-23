@@ -22,6 +22,7 @@ import {
 } from "@/lib/collisions/fields";
 import { presetName } from "@/lib/presetName";
 import { type NumericFieldSpec, validateField } from "@/lib/fields";
+import { removeRow } from "@/lib/workspace/keepFocus";
 import { TRY_THIS } from "@/lib/workspace/tryThis";
 import {
   CollisionsAssumptions,
@@ -200,7 +201,11 @@ function LineLab({
             {blocks.length > 1 && (
               <button
                 type="button"
-                onClick={() => editBlocks((prev) => prev.filter((_, j) => j !== row))}
+                onClick={(e) =>
+                  removeRow(e.currentTarget, () =>
+                    editBlocks((prev) => prev.filter((_, j) => j !== row)),
+                  )
+                }
               >
                 Remove block {row + 1}
               </button>

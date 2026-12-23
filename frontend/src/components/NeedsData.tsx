@@ -3,8 +3,8 @@
 import Link from "next/link";
 import { useState } from "react";
 
-import { type SampleId, profileDataset } from "@/lib/api/client";
-import { requestError, useQuantData } from "@/lib/quant/dataset";
+import type { SampleId } from "@/lib/api/client";
+import { loadSample, requestError, useQuantData } from "@/lib/quant/dataset";
 
 /**
  * What a data page shows before there is any data: one button that loads a sample suited to
@@ -27,20 +27,13 @@ export function NeedsData({
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  async function loadSample() {
+  async function pickSample() {
     setLoading(true);
     setError(null);
     try {
-      const source = { kind: "sample", sample_id: sample } as const;
-      const profile = await profileDataset({ source, options: {}, save_experiment: false });
+      const chosen = await loadSample(sample);
       onUse?.();
-      setDataset({
-        label: `sample: ${sample.replaceAll("_", " ")}`,
-        sha256: profile.dataset.sha256,
-        source,
-        options: {},
-        columns: profile.columns.map((c) => c.name),
-      });
+      setDataset(chosen);
     } catch (err) {
       setError(requestError(err));
       setLoading(false);
@@ -55,7 +48,7 @@ export function NeedsData({
         the Datasets page, then come back here.
       </p>
       <p className="needs-data-actions">
-        <button type="button" disabled={loading} onClick={() => void loadSample()}>
+        <button type="button" disabled={loading} onClick={() => void pickSample()}>
           {loading ? "Loading…" : "Use the sample"}
         </button>
         <Link href="/quant/datasets">Choose my own data</Link>

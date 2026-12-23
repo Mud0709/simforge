@@ -222,37 +222,51 @@ export function BacktestLab() {
   const [resultKey, setResultKey] = useState<string | null>(null);
   const latest = useRef(0);
 
-  const reopened = useReopenedRun(MODELS, (run) => {
-    const inputs = run.inputs as {
-      strategy: BacktestRequest["strategy"];
-      direction: Direction;
-      cost_bps: number;
-      periods_per_year: number | null;
-      column: number;
-      time_column: number | null;
-    };
-    const st = inputs.strategy;
-    setKind(st.kind);
-    if (st.kind === "momentum") setA(String(st.lookback));
-    if (st.kind === "ma_crossover") {
-      setA(String(st.fast));
-      setB(String(st.slow));
-    }
-    if (st.kind === "mean_reversion") {
-      setA(String(st.window));
-      setEntry(String(st.entry));
-    }
-    setDirection(inputs.direction);
-    setCostText(String(inputs.cost_bps));
-    setQText(inputs.periods_per_year === null ? "" : String(inputs.periods_per_year));
-    const cols = reopenedColumns(run, dataset, recipe, [
-      ["price column", inputs.column],
-      ["date column", inputs.time_column],
-    ]);
-    setColumn(cols.name(inputs.column));
-    setTimeColumn(cols.name(inputs.time_column));
-    return cols.note;
-  });
+  const reopened = useReopenedRun(
+    MODELS,
+    (run) => {
+      const inputs = run.inputs as {
+        strategy: BacktestRequest["strategy"];
+        direction: Direction;
+        cost_bps: number;
+        periods_per_year: number | null;
+        column: number;
+        time_column: number | null;
+      };
+      const st = inputs.strategy;
+      setKind(st.kind);
+      if (st.kind === "momentum") setA(String(st.lookback));
+      if (st.kind === "ma_crossover") {
+        setA(String(st.fast));
+        setB(String(st.slow));
+      }
+      if (st.kind === "mean_reversion") {
+        setA(String(st.window));
+        setEntry(String(st.entry));
+      }
+      setDirection(inputs.direction);
+      setCostText(String(inputs.cost_bps));
+      setQText(inputs.periods_per_year === null ? "" : String(inputs.periods_per_year));
+      const cols = reopenedColumns(run, dataset, recipe, [
+        ["price column", inputs.column],
+        ["date column", inputs.time_column],
+      ]);
+      setColumn(cols.name(inputs.column));
+      setTimeColumn(cols.name(inputs.time_column));
+      return cols.note;
+    },
+    {
+      column: [column, setColumn],
+      timeColumn: [timeColumn, setTimeColumn],
+      kind: [kind, setKind],
+      a: [a, setA],
+      b: [b, setB],
+      entry: [entry, setEntry],
+      direction: [direction, setDirection],
+      costText: [costText, setCostText],
+      qText: [qText, setQText],
+    },
+  );
 
   const strategy = strategyFrom(kind, a, b, entry);
   const cost = Number(costText);

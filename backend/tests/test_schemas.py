@@ -18,8 +18,9 @@ class _Inputs(StrictModel):
 @pytest.mark.parametrize("field", ["mass", "count", "limit"])
 @pytest.mark.parametrize("value", [True, False])
 def test_a_boolean_is_not_a_number(field: str, value: bool) -> None:
-    with pytest.raises(ValidationError, match="not true or false"):
+    with pytest.raises(ValidationError) as refusal:
         _Inputs(**{field: value})  # type: ignore[arg-type]
+    assert [e["loc"][0] for e in refusal.value.errors()] == [field]  # it names the field
 
 
 def test_booleans_stay_booleans_where_they_belong() -> None:
@@ -36,4 +37,4 @@ def test_a_route_refuses_true_for_a_mass(client: TestClient) -> None:
         json={"parameters": {"mass": True}, "save_experiment": False},
     )
     assert r.status_code == 422, r.text
-    assert "not true or false" in r.text
+    assert r.json()["detail"][0]["loc"] == ["body", "parameters", "mass"]

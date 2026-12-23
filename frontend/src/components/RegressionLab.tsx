@@ -273,28 +273,39 @@ function FitSection() {
   const [resultKey, setResultKey] = useState<string | null>(null);
   const latest = useRef(0);
 
-  const reopened = useReopenedRun(FIT_MODELS, (run) => {
-    const inputs = run.inputs as {
-      response: number;
-      predictors: number[];
-      intercept: boolean;
-      confidence: Confidence;
-      robust: Hc[];
-      time_column: number | null;
-    };
-    const cols = reopenedColumns(run, dataset, recipe, [
-      ["response column", inputs.response],
-      ...inputs.predictors.map((c): [string, number] => ["predictor column", c]),
-      ["date column", inputs.time_column],
-    ]);
-    setResponse(cols.name(inputs.response));
-    setPredictorsText(inputs.predictors.map(cols.name).filter(Boolean).join("\n"));
-    setTimeColumn(cols.name(inputs.time_column));
-    setIntercept(inputs.intercept);
-    setConfidence(inputs.confidence);
-    setRobust(inputs.robust);
-    return cols.note;
-  });
+  const reopened = useReopenedRun(
+    FIT_MODELS,
+    (run) => {
+      const inputs = run.inputs as {
+        response: number;
+        predictors: number[];
+        intercept: boolean;
+        confidence: Confidence;
+        robust: Hc[];
+        time_column: number | null;
+      };
+      const cols = reopenedColumns(run, dataset, recipe, [
+        ["response column", inputs.response],
+        ...inputs.predictors.map((c): [string, number] => ["predictor column", c]),
+        ["date column", inputs.time_column],
+      ]);
+      setResponse(cols.name(inputs.response));
+      setPredictorsText(inputs.predictors.map(cols.name).filter(Boolean).join("\n"));
+      setTimeColumn(cols.name(inputs.time_column));
+      setIntercept(inputs.intercept);
+      setConfidence(inputs.confidence);
+      setRobust(inputs.robust);
+      return cols.note;
+    },
+    {
+      response: [response, setResponse],
+      predictorsText: [predictorsText, setPredictorsText],
+      intercept: [intercept, setIntercept],
+      confidence: [confidence, setConfidence],
+      robust: [robust, setRobust],
+      timeColumn: [timeColumn, setTimeColumn],
+    },
+  );
 
   const predictors = parseNames(predictorsText, dataset?.columns);
   const key = JSON.stringify([
