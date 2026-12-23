@@ -1,0 +1,145 @@
+"""IB Foundations Economics over HTTP: E4 externalities, E5 AD-AS, E6 exchange rates, E7 trade
+and E9 measuring GDP and inflation."""
+
+from __future__ import annotations
+
+from typing import Any
+
+from fastapi import APIRouter
+
+from simforge.api.dependencies import Repository
+from simforge.api.routes.foundations_kit import kit_entry
+from simforge.api.runs import execute
+from simforge.core import formatting as fmt
+from simforge.core.schemas import ModelInfo
+from simforge.foundations.economy.ad_as import model as ad_as
+from simforge.foundations.economy.ad_as.schemas import (
+    FoundationsAdAsInputs,
+    FoundationsAdAsRequest,
+    FoundationsAdAsResponse,
+)
+from simforge.foundations.economy.exchange_rate import model as exchange_rate
+from simforge.foundations.economy.exchange_rate.schemas import (
+    ExchangeRateInputs,
+    ExchangeRateRequest,
+    ExchangeRateResponse,
+)
+from simforge.foundations.economy.externalities import model as externalities
+from simforge.foundations.economy.externalities.schemas import (
+    ExternalitiesInputs,
+    ExternalitiesRequest,
+    ExternalitiesResponse,
+)
+from simforge.foundations.economy.gdp import model as gdp
+from simforge.foundations.economy.gdp.schemas import GdpInputs, GdpRequest, GdpResponse
+from simforge.foundations.economy.trade import model as trade
+from simforge.foundations.economy.trade.schemas import TradeInputs, TradeRequest, TradeResponse
+
+router = APIRouter(prefix="/foundations/economy", tags=["foundations"])
+
+
+def _externalities_headline(s: dict[str, Any]) -> str:
+    made, best = fmt.words(s["quantity_after"]), fmt.words(s["best_quantity"])
+    return f"{made} units made; {best} would be best for everyone"
+
+
+def _ad_as_headline(s: dict[str, Any]) -> str:
+    output = fmt.moved(s["output_before"], s["output_after"])
+    return f"Output {output}; prices {fmt.moved(s['price_level_before'], s['price_level_after'])}"
+
+
+def _exchange_rate_headline(s: dict[str, Any]) -> str:
+    if s["system"] == "fixed":
+        return f"Rate held at {fmt.words(s['rate_after'], 4)} dollars per pound"
+    moved = fmt.moved(s["rate_before"], s["rate_after"])
+    return f"The pound {moved} dollars"
+
+
+def _trade_headline(s: dict[str, Any]) -> str:
+    n = s["imports_after"]
+    kind = "imported" if n >= 0 else "exported"
+    return f"{fmt.words(abs(n))} units {kind} at {fmt.words(s['price_after'])} each"
+
+
+def _gdp_headline(s: dict[str, Any]) -> str:
+    g = 100 * s["real_growth_per_person"]
+    return f"Real GDP per person {fmt.ends(g, '% higher', '% lower', 'unchanged')}".replace(
+        " %", "%"
+    )
+
+
+EXTERNALITIES = kit_entry(
+    externalities,
+    ExternalitiesRequest,
+    ExternalitiesInputs,
+    ExternalitiesResponse,
+    _externalities_headline,
+)
+FOUNDATIONS_AD_AS = kit_entry(
+    ad_as, FoundationsAdAsRequest, FoundationsAdAsInputs, FoundationsAdAsResponse, _ad_as_headline
+)
+EXCHANGE_RATE = kit_entry(
+    exchange_rate,
+    ExchangeRateRequest,
+    ExchangeRateInputs,
+    ExchangeRateResponse,
+    _exchange_rate_headline,
+)
+TRADE = kit_entry(trade, TradeRequest, TradeInputs, TradeResponse, _trade_headline)
+GDP = kit_entry(gdp, GdpRequest, GdpInputs, GdpResponse, _gdp_headline)
+
+
+@router.get("/externalities/info")
+def externalities_info() -> ModelInfo:
+    return externalities.MODEL_INFO
+
+
+@router.post("/externalities/simulate")
+async def simulate_externalities(
+    request: ExternalitiesRequest, repo: Repository
+) -> ExternalitiesResponse:
+    return await execute(EXTERNALITIES, request, repo, save=request.save_experiment)
+
+
+@router.get("/ad-as/info")
+def ad_as_info() -> ModelInfo:
+    return ad_as.MODEL_INFO
+
+
+@router.post("/ad-as/simulate")
+async def simulate_foundations_ad_as(
+    request: FoundationsAdAsRequest, repo: Repository
+) -> FoundationsAdAsResponse:
+    return await execute(FOUNDATIONS_AD_AS, request, repo, save=request.save_experiment)
+
+
+@router.get("/exchange-rate/info")
+def exchange_rate_info() -> ModelInfo:
+    return exchange_rate.MODEL_INFO
+
+
+@router.post("/exchange-rate/simulate")
+async def simulate_exchange_rate(
+    request: ExchangeRateRequest, repo: Repository
+) -> ExchangeRateResponse:
+    return await execute(EXCHANGE_RATE, request, repo, save=request.save_experiment)
+
+
+@router.get("/trade/info")
+def trade_info() -> ModelInfo:
+    return trade.MODEL_INFO
+
+
+@router.post("/trade/simulate")
+async def simulate_trade(request: TradeRequest, repo: Repository) -> TradeResponse:
+    return await execute(TRADE, request, repo, save=request.save_experiment)
+
+
+@router.get("/gdp/info")
+def gdp_info() -> ModelInfo:
+    return gdp.MODEL_INFO
+
+
+@router.post("/gdp/simulate")
+async def simulate_gdp(request: GdpRequest, repo: Repository) -> GdpResponse:
+    return await execute(GDP, request, repo, save=request.save_experiment)

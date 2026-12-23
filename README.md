@@ -262,6 +262,12 @@ result), a maximum price or a minimum price with the government buying the surpl
 prices buyers pay and sellers keep, quantities, consumer and producer surplus, government
 revenue or spending, the deadweight loss and who bears a tax, all as closed forms.
 
+**IB Foundations: five more economics topics** (Track A). Externalities
+(`/foundations/economy/externalities`, 2.8), the AD-AS diagram (`.../ad-as`, 3.2), exchange rates
+(`.../exchange-rate`, 4.5), trade and protection (`.../trade`, 4.1-4.2) and measuring GDP and inflation
+(`.../gdp`, 3.1 and 3.3). Each page asks one question and answers it in words with every run. All
+numbers are closed forms for made-up straight lines.
+
 **Dataset profile** (`/quant/datasets`, the first Quant Research Lab feature). Upload a CSV
 file (UTF-8, at most 2 MiB and 50,000 rows) or use a bundled synthetic sample, and see what
 is actually in it: row and column counts, inferred column types (with the reason for each,

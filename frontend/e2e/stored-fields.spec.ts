@@ -667,6 +667,40 @@ const CASES: [string, string, Record<string, unknown>][] = [
     { income_shares: [14.5, 0, 41, 8.25, 22], tax_rate: 0.45, transfer_share: 0.35 },
   ],
   [
+    // Track A, E4-E7 and E9: the later economics modules, on values no other test uses. Their
+    // stored inputs and summary are the response's own, nested names joined by dots.
+    "economy.foundations.externalities (a subsidy for a helpful good)",
+    "/foundations/economy/externalities/simulate",
+    {
+      demand_intercept: 913,
+      supply_slope: 87.5,
+      externality: "positive_consumption",
+      external_amount: 2.25,
+      policy: "subsidy",
+      policy_rate: 1.75,
+    },
+  ],
+  [
+    "economy.foundations.ad_as (neoclassical, demand and supply both change)",
+    "/foundations/economy/ad-as/simulate",
+    { supply_model: "neoclassical", investment_change: -37, cost_shock: 3.5, potential_change: 21 },
+  ],
+  [
+    "economy.foundations.exchange_rate (a fixed rate)",
+    "/foundations/economy/exchange-rate/simulate",
+    { system: "fixed", demand_shift: 61, supply_shift: 143, export_price: 17.5 },
+  ],
+  [
+    "economy.foundations.trade (a quota)",
+    "/foundations/economy/trade/simulate",
+    { world_price: 4.25, policy: "quota", quota: 210 },
+  ],
+  [
+    "economy.foundations.gdp (shrinking population)",
+    "/foundations/economy/gdp/simulate",
+    { nominal_gdp_2: 547, deflator_2: 107.5, population_2: 49.3, food_rise: -2.5 },
+  ],
+  [
     // Track A, A3: a subsidy paid to buyers on a market no other test uses:
     // Qd = 812 - 31.5P, Qs = -44 + 57.25P, so P* = 856/88.75 > 0. The stored inputs nest the
     // policy (intervention.kind, intervention.per_unit, intervention.levied_on).

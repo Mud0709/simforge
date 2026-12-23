@@ -1,0 +1,72 @@
+/**
+ * What a page of the later IB Foundations modules is made of. Each module is one definition of
+ * this shape: its fields, its question's answer, its numbers and its graphs. `KitLab` turns any
+ * of them into a page, so every module gets the same form, reopening, comparison and export.
+ */
+import type { Data, Layout } from "plotly.js";
+
+import type { components } from "@/lib/api/schema";
+import type { NumericFieldSpec } from "@/lib/fields";
+import type { Readings } from "@/lib/workspace/readings";
+import type { Rule } from "@/lib/workspace/points";
+
+type Schemas = components["schemas"];
+
+/** Each kit module's response, by model id. */
+export interface KitResponses {
+  "economy.foundations.externalities": Schemas["ExternalitiesResponse"];
+  "economy.foundations.ad_as": Schemas["FoundationsAdAsResponse"];
+  "economy.foundations.exchange_rate": Schemas["ExchangeRateResponse"];
+  "economy.foundations.trade": Schemas["TradeResponse"];
+  "economy.foundations.gdp": Schemas["GdpResponse"];
+}
+export type KitId = keyof KitResponses;
+export type KitResponse = KitResponses[KitId];
+
+/** A choice between named options; its default comes from the API contract. */
+export interface ChoiceSpec {
+  name: string;
+  label: string;
+  options: readonly { value: string; label: string }[];
+  default: string;
+}
+export type KitField = NumericFieldSpec | ChoiceSpec;
+export const isChoice = (f: KitField): f is ChoiceSpec => "options" in f;
+
+export type FormValues = Record<string, string>;
+
+export interface FieldGroup {
+  legend: string;
+  fields: readonly (KitField | { field: KitField; when: (v: FormValues) => boolean })[];
+  /** Settings most people never touch: folded away. */
+  more?: boolean;
+}
+
+export interface ChartSpec {
+  /** The tab's name, when there are several. */
+  tab: string;
+  title: string;
+  data: Data[];
+  layout: Partial<Layout>;
+  /** One line under the graph. */
+  note?: string;
+}
+
+/** A table of the full results: a heading, the column names and labelled rows. */
+export interface ResultTable {
+  title: string;
+  columns: readonly string[];
+  rows: readonly (readonly [string, ...(number | string | null)[]])[];
+}
+
+export interface KitModule<R> {
+  groups: readonly FieldGroup[];
+  tryThis: readonly string[];
+  /** What the graph's place says before the first run. */
+  before: string;
+  readings: (r: R) => Readings;
+  answer: (r: R) => string;
+  marks: readonly Rule[];
+  charts: (r: R) => ChartSpec[];
+  tables: (r: R) => ResultTable[];
+}

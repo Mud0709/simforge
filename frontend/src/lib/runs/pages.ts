@@ -1,4 +1,5 @@
 import type { ModelId } from "@/lib/api/models";
+import { KIT_PAGES } from "@/lib/foundations/kit/ids";
 import { ECONOMICS, MATHS, PHYSICS } from "@/lib/nav/foundations";
 import { MENUS, pagesOf } from "@/lib/nav/menus";
 
@@ -52,6 +53,7 @@ export const PAGES: Record<ModelId, string> = {
   "quant.foundations.descriptive": "/foundations/quant/descriptive",
   "physics.foundations.uncertainty": "/foundations/physics/uncertainty",
   "physics.foundations.graphing": "/foundations/physics/graphing",
+  ...KIT_PAGES,
 };
 
 /** Link that reopens a run on its page, or null for a model SimForge no longer has. */

@@ -7,6 +7,8 @@
 import type { Data } from "plotly.js";
 
 import type { ModelId } from "@/lib/api/models";
+import { KIT } from "@/lib/foundations/kit";
+import type { KitId } from "@/lib/foundations/kit/types";
 
 type Value = number | string;
 interface Line {
@@ -17,7 +19,7 @@ interface Line {
   y: readonly Value[];
   data: readonly Data[];
 }
-interface Rule {
+export interface Rule {
   /** How the graph's title starts. */
   chart: string;
   phrase: RegExp;
@@ -367,7 +369,7 @@ export function marksFor(
   data: readonly Data[],
 ): Mark[] {
   const marks: Mark[] = [];
-  for (const rule of RULES[model as ModelId] ?? []) {
+  for (const rule of RULES[model as ModelId] ?? KIT[model as KitId]?.marks ?? []) {
     if (!title.startsWith(rule.chart)) continue;
     const words = rule.phrase.exec(answer);
     if (!words) continue;

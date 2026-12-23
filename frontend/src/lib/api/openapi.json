@@ -1677,6 +1677,38 @@
         "title": "CategoricalSummary",
         "type": "object"
       },
+      "Category": {
+        "additionalProperties": false,
+        "properties": {
+          "contribution": {
+            "description": "Points it adds to the inflation rate, a fraction.",
+            "title": "Contribution",
+            "type": "number"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "price_index": {
+            "description": "Its price in year 2, with year 1 = 100.",
+            "title": "Price Index",
+            "type": "number"
+          },
+          "weight": {
+            "description": "Share of spending, as a fraction of the total.",
+            "title": "Weight",
+            "type": "number"
+          }
+        },
+        "required": [
+          "name",
+          "weight",
+          "price_index",
+          "contribution"
+        ],
+        "title": "Category",
+        "type": "object"
+      },
       "CategoryCount": {
         "additionalProperties": false,
         "properties": {
@@ -4163,6 +4195,68 @@
         "title": "DurbinWatson",
         "type": "object"
       },
+      "Economy": {
+        "additionalProperties": false,
+        "description": "Where AD meets AS.",
+        "properties": {
+          "long_run_price_level": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Neoclassical only: the price level once wages have adjusted (AD meets LRAS).",
+            "title": "Long Run Price Level"
+          },
+          "output": {
+            "title": "Output",
+            "type": "number"
+          },
+          "output_gap": {
+            "description": "Output minus potential output. On the vertical part of the Keynesian curve: spending at the full-employment price level minus potential output.",
+            "title": "Output Gap",
+            "type": "number"
+          },
+          "potential_output": {
+            "title": "Potential Output",
+            "type": "number"
+          },
+          "price_level": {
+            "title": "Price Level",
+            "type": "number"
+          },
+          "region": {
+            "description": "The part of the Keynesian curve; 'short_run' for the neoclassical model.",
+            "enum": [
+              "spare",
+              "bottleneck",
+              "full",
+              "short_run"
+            ],
+            "title": "Region",
+            "type": "string"
+          },
+          "spending": {
+            "description": "C + I + G + (X \u2212 M) at a price level of 100.",
+            "title": "Spending",
+            "type": "number"
+          }
+        },
+        "required": [
+          "spending",
+          "potential_output",
+          "price_level",
+          "output",
+          "output_gap",
+          "region",
+          "long_run_price_level"
+        ],
+        "title": "Economy",
+        "type": "object"
+      },
       "EnergyEnvelopeSeries": {
         "additionalProperties": false,
         "description": "Min and max of (E_n - E_0)/E_0 in at most 200 contiguous bins of nodes.",
@@ -4707,6 +4801,401 @@
         "title": "Example",
         "type": "object"
       },
+      "ExchangeRateInputs": {
+        "additionalProperties": false,
+        "properties": {
+          "demand_intercept": {
+            "default": 1500.0,
+            "description": "a in Qd = a \u2212 bR: pounds wanted at a rate of 0, in \u00a3 million.",
+            "maximum": 1000000.0,
+            "minimum": 0.001,
+            "title": "Demand Intercept",
+            "type": "number"
+          },
+          "demand_shift": {
+            "default": 128.0,
+            "description": "Extra pounds wanted at every rate: more exports, higher UK interest rates, investment coming in, or speculators expecting a stronger pound. Below 0 for less.",
+            "maximum": 1000000.0,
+            "minimum": -1000000.0,
+            "title": "Demand Shift",
+            "type": "number"
+          },
+          "demand_slope": {
+            "default": 800.0,
+            "description": "b: how many fewer pounds are wanted per $1 on the rate, in \u00a3 million.",
+            "maximum": 10000.0,
+            "minimum": 0.001,
+            "title": "Demand Slope",
+            "type": "number"
+          },
+          "export_price": {
+            "default": 20.0,
+            "description": "Price in pounds of a good made at home.",
+            "exclusiveMinimum": 0.0,
+            "maximum": 1000000000.0,
+            "title": "Export Price",
+            "type": "number"
+          },
+          "import_price": {
+            "default": 50.0,
+            "description": "Price in dollars of a good made abroad.",
+            "exclusiveMinimum": 0.0,
+            "maximum": 1000000000.0,
+            "title": "Import Price",
+            "type": "number"
+          },
+          "supply_intercept": {
+            "default": -100.0,
+            "description": "c in Qs = c + dR, 0 or below, in \u00a3 million.",
+            "maximum": 0.0,
+            "minimum": -1000000.0,
+            "title": "Supply Intercept",
+            "type": "number"
+          },
+          "supply_shift": {
+            "default": 0.0,
+            "description": "Extra pounds offered at every rate: more imports, higher US interest rates, investment going out, or speculators expecting a weaker pound. Below 0 for less.",
+            "maximum": 1000000.0,
+            "minimum": -1000000.0,
+            "title": "Supply Shift",
+            "type": "number"
+          },
+          "supply_slope": {
+            "default": 480.0,
+            "description": "d: how many more pounds are offered per $1 on the rate, in \u00a3 million.",
+            "maximum": 10000.0,
+            "minimum": 0.001,
+            "title": "Supply Slope",
+            "type": "number"
+          },
+          "system": {
+            "default": "floating",
+            "description": "Floating: the market sets the rate. Fixed (HL): the central bank holds it.",
+            "enum": [
+              "floating",
+              "fixed"
+            ],
+            "title": "System",
+            "type": "string"
+          }
+        },
+        "title": "ExchangeRateInputs",
+        "type": "object"
+      },
+      "ExchangeRateRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "demand_intercept": {
+            "default": 1500.0,
+            "description": "a in Qd = a \u2212 bR: pounds wanted at a rate of 0, in \u00a3 million.",
+            "maximum": 1000000.0,
+            "minimum": 0.001,
+            "title": "Demand Intercept",
+            "type": "number"
+          },
+          "demand_shift": {
+            "default": 128.0,
+            "description": "Extra pounds wanted at every rate: more exports, higher UK interest rates, investment coming in, or speculators expecting a stronger pound. Below 0 for less.",
+            "maximum": 1000000.0,
+            "minimum": -1000000.0,
+            "title": "Demand Shift",
+            "type": "number"
+          },
+          "demand_slope": {
+            "default": 800.0,
+            "description": "b: how many fewer pounds are wanted per $1 on the rate, in \u00a3 million.",
+            "maximum": 10000.0,
+            "minimum": 0.001,
+            "title": "Demand Slope",
+            "type": "number"
+          },
+          "export_price": {
+            "default": 20.0,
+            "description": "Price in pounds of a good made at home.",
+            "exclusiveMinimum": 0.0,
+            "maximum": 1000000000.0,
+            "title": "Export Price",
+            "type": "number"
+          },
+          "import_price": {
+            "default": 50.0,
+            "description": "Price in dollars of a good made abroad.",
+            "exclusiveMinimum": 0.0,
+            "maximum": 1000000000.0,
+            "title": "Import Price",
+            "type": "number"
+          },
+          "save_experiment": {
+            "default": true,
+            "title": "Save Experiment",
+            "type": "boolean"
+          },
+          "supply_intercept": {
+            "default": -100.0,
+            "description": "c in Qs = c + dR, 0 or below, in \u00a3 million.",
+            "maximum": 0.0,
+            "minimum": -1000000.0,
+            "title": "Supply Intercept",
+            "type": "number"
+          },
+          "supply_shift": {
+            "default": 0.0,
+            "description": "Extra pounds offered at every rate: more imports, higher US interest rates, investment going out, or speculators expecting a weaker pound. Below 0 for less.",
+            "maximum": 1000000.0,
+            "minimum": -1000000.0,
+            "title": "Supply Shift",
+            "type": "number"
+          },
+          "supply_slope": {
+            "default": 480.0,
+            "description": "d: how many more pounds are offered per $1 on the rate, in \u00a3 million.",
+            "maximum": 10000.0,
+            "minimum": 0.001,
+            "title": "Supply Slope",
+            "type": "number"
+          },
+          "system": {
+            "default": "floating",
+            "description": "Floating: the market sets the rate. Fixed (HL): the central bank holds it.",
+            "enum": [
+              "floating",
+              "fixed"
+            ],
+            "title": "System",
+            "type": "string"
+          }
+        },
+        "title": "ExchangeRateRequest",
+        "type": "object"
+      },
+      "ExchangeRateResponse": {
+        "additionalProperties": false,
+        "properties": {
+          "assumptions": {
+            "items": {
+              "$ref": "#/components/schemas/Assumption"
+            },
+            "title": "Assumptions",
+            "type": "array"
+          },
+          "checks": {
+            "items": {
+              "$ref": "#/components/schemas/ValidationCheck"
+            },
+            "title": "Checks",
+            "type": "array"
+          },
+          "equations": {
+            "items": {
+              "$ref": "#/components/schemas/Equation"
+            },
+            "title": "Equations",
+            "type": "array"
+          },
+          "lines": {
+            "items": {
+              "$ref": "#/components/schemas/simforge__foundations__kit__Line"
+            },
+            "title": "Lines",
+            "type": "array"
+          },
+          "metadata": {
+            "$ref": "#/components/schemas/RunMetadata"
+          },
+          "method_note": {
+            "title": "Method Note",
+            "type": "string"
+          },
+          "model": {
+            "$ref": "#/components/schemas/ModelInfo"
+          },
+          "notes": {
+            "description": "What a reader must know about this run.",
+            "items": {
+              "type": "string"
+            },
+            "title": "Notes",
+            "type": "array"
+          },
+          "parameters": {
+            "$ref": "#/components/schemas/ExchangeRateInputs"
+          },
+          "result": {
+            "$ref": "#/components/schemas/ExchangeRateResult"
+          },
+          "summary": {
+            "$ref": "#/components/schemas/ExchangeRateSummary"
+          },
+          "units": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "title": "Units",
+            "type": "object"
+          }
+        },
+        "required": [
+          "model",
+          "units",
+          "assumptions",
+          "equations",
+          "lines",
+          "checks",
+          "notes",
+          "method_note",
+          "metadata",
+          "parameters",
+          "result",
+          "summary"
+        ],
+        "title": "ExchangeRateResponse",
+        "type": "object"
+      },
+      "ExchangeRateResult": {
+        "additionalProperties": false,
+        "properties": {
+          "bank_buys": {
+            "description": "Fixed only: pounds the central bank buys per day (below 0: sells), \u00a3 million.",
+            "title": "Bank Buys",
+            "type": "number"
+          },
+          "demand_after": {
+            "description": "Pounds wanted by the market at the new rate.",
+            "title": "Demand After",
+            "type": "number"
+          },
+          "dollar_change": {
+            "description": "Change in the dollar's value in pounds, a fraction.",
+            "title": "Dollar Change",
+            "type": "number"
+          },
+          "export_price_after": {
+            "title": "Export Price After",
+            "type": "number"
+          },
+          "export_price_before": {
+            "description": "Dollar price of the home good, before.",
+            "title": "Export Price Before",
+            "type": "number"
+          },
+          "import_price_after": {
+            "title": "Import Price After",
+            "type": "number"
+          },
+          "import_price_before": {
+            "description": "Pound price of the foreign good, before.",
+            "title": "Import Price Before",
+            "type": "number"
+          },
+          "market_rate_after": {
+            "description": "Where a floating rate would settle.",
+            "title": "Market Rate After",
+            "type": "number"
+          },
+          "pound_change": {
+            "description": "Change in the pound's value in dollars, a fraction.",
+            "title": "Pound Change",
+            "type": "number"
+          },
+          "quantity_before": {
+            "description": "Pounds traded per day, \u00a3 million.",
+            "title": "Quantity Before",
+            "type": "number"
+          },
+          "rate_after": {
+            "description": "Dollars per pound after them (unchanged if fixed).",
+            "title": "Rate After",
+            "type": "number"
+          },
+          "rate_before": {
+            "description": "Dollars per pound before the shifts.",
+            "title": "Rate Before",
+            "type": "number"
+          },
+          "reserves_change": {
+            "description": "Fixed only: change in its dollar reserves per day, $ million.",
+            "title": "Reserves Change",
+            "type": "number"
+          },
+          "supply_after": {
+            "description": "Pounds offered by the market at the new rate.",
+            "title": "Supply After",
+            "type": "number"
+          }
+        },
+        "required": [
+          "rate_before",
+          "rate_after",
+          "market_rate_after",
+          "pound_change",
+          "dollar_change",
+          "quantity_before",
+          "demand_after",
+          "supply_after",
+          "bank_buys",
+          "reserves_change",
+          "export_price_before",
+          "export_price_after",
+          "import_price_before",
+          "import_price_after"
+        ],
+        "title": "ExchangeRateResult",
+        "type": "object"
+      },
+      "ExchangeRateSummary": {
+        "additionalProperties": false,
+        "properties": {
+          "bank_buys": {
+            "title": "Bank Buys",
+            "type": "number"
+          },
+          "export_price_after": {
+            "title": "Export Price After",
+            "type": "number"
+          },
+          "import_price_after": {
+            "title": "Import Price After",
+            "type": "number"
+          },
+          "market_rate_after": {
+            "title": "Market Rate After",
+            "type": "number"
+          },
+          "pound_change": {
+            "title": "Pound Change",
+            "type": "number"
+          },
+          "rate_after": {
+            "title": "Rate After",
+            "type": "number"
+          },
+          "rate_before": {
+            "title": "Rate Before",
+            "type": "number"
+          },
+          "reserves_change": {
+            "title": "Reserves Change",
+            "type": "number"
+          },
+          "system": {
+            "title": "System",
+            "type": "string"
+          }
+        },
+        "required": [
+          "system",
+          "rate_before",
+          "rate_after",
+          "market_rate_after",
+          "pound_change",
+          "bank_buys",
+          "reserves_change",
+          "export_price_after",
+          "import_price_after"
+        ],
+        "title": "ExchangeRateSummary",
+        "type": "object"
+      },
       "ExploreColumn": {
         "additionalProperties": false,
         "properties": {
@@ -4961,6 +5450,376 @@
           }
         },
         "title": "Explosion1D",
+        "type": "object"
+      },
+      "ExternalitiesInputs": {
+        "additionalProperties": false,
+        "properties": {
+          "demand_intercept": {
+            "default": 1000.0,
+            "description": "a in Qd = a - bP: the quantity demanded at a price of 0.",
+            "maximum": 1000000.0,
+            "minimum": 0.001,
+            "title": "Demand Intercept",
+            "type": "number"
+          },
+          "demand_slope": {
+            "default": 50.0,
+            "description": "b in Qd = a - bP: how many fewer units are demanded per $1 on the price.",
+            "maximum": 1000.0,
+            "minimum": 0.001,
+            "title": "Demand Slope",
+            "type": "number"
+          },
+          "external_amount": {
+            "default": 3.0,
+            "description": "The harm or benefit each unit brings to other people, in $.",
+            "exclusiveMinimum": 0.0,
+            "maximum": 1000000.0,
+            "title": "External Amount",
+            "type": "number"
+          },
+          "externality": {
+            "default": "negative_production",
+            "description": "Who causes the side effect, and whether it harms or helps other people.",
+            "enum": [
+              "negative_production",
+              "negative_consumption",
+              "positive_production",
+              "positive_consumption"
+            ],
+            "title": "Externality",
+            "type": "string"
+          },
+          "permit_quantity": {
+            "default": 450.0,
+            "description": "How many units the permits (or a legal limit) allow.",
+            "exclusiveMinimum": 0.0,
+            "maximum": 1000000.0,
+            "title": "Permit Quantity",
+            "type": "number"
+          },
+          "policy": {
+            "default": "none",
+            "description": "What the government does.",
+            "enum": [
+              "none",
+              "tax",
+              "subsidy",
+              "permits"
+            ],
+            "title": "Policy",
+            "type": "string"
+          },
+          "policy_rate": {
+            "default": 3.0,
+            "description": "The tax or subsidy on each unit, in $.",
+            "maximum": 1000000.0,
+            "minimum": 0.0,
+            "title": "Policy Rate",
+            "type": "number"
+          },
+          "supply_intercept": {
+            "default": -200.0,
+            "description": "c in Qs = c + dP, 0 or below: nothing is supplied until the price passes -c/d.",
+            "maximum": 0.0,
+            "minimum": -1000000.0,
+            "title": "Supply Intercept",
+            "type": "number"
+          },
+          "supply_slope": {
+            "default": 100.0,
+            "description": "d in Qs = c + dP: how many more units are supplied per $1 on the price.",
+            "maximum": 1000.0,
+            "minimum": 0.001,
+            "title": "Supply Slope",
+            "type": "number"
+          }
+        },
+        "title": "ExternalitiesInputs",
+        "type": "object"
+      },
+      "ExternalitiesRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "demand_intercept": {
+            "default": 1000.0,
+            "description": "a in Qd = a - bP: the quantity demanded at a price of 0.",
+            "maximum": 1000000.0,
+            "minimum": 0.001,
+            "title": "Demand Intercept",
+            "type": "number"
+          },
+          "demand_slope": {
+            "default": 50.0,
+            "description": "b in Qd = a - bP: how many fewer units are demanded per $1 on the price.",
+            "maximum": 1000.0,
+            "minimum": 0.001,
+            "title": "Demand Slope",
+            "type": "number"
+          },
+          "external_amount": {
+            "default": 3.0,
+            "description": "The harm or benefit each unit brings to other people, in $.",
+            "exclusiveMinimum": 0.0,
+            "maximum": 1000000.0,
+            "title": "External Amount",
+            "type": "number"
+          },
+          "externality": {
+            "default": "negative_production",
+            "description": "Who causes the side effect, and whether it harms or helps other people.",
+            "enum": [
+              "negative_production",
+              "negative_consumption",
+              "positive_production",
+              "positive_consumption"
+            ],
+            "title": "Externality",
+            "type": "string"
+          },
+          "permit_quantity": {
+            "default": 450.0,
+            "description": "How many units the permits (or a legal limit) allow.",
+            "exclusiveMinimum": 0.0,
+            "maximum": 1000000.0,
+            "title": "Permit Quantity",
+            "type": "number"
+          },
+          "policy": {
+            "default": "none",
+            "description": "What the government does.",
+            "enum": [
+              "none",
+              "tax",
+              "subsidy",
+              "permits"
+            ],
+            "title": "Policy",
+            "type": "string"
+          },
+          "policy_rate": {
+            "default": 3.0,
+            "description": "The tax or subsidy on each unit, in $.",
+            "maximum": 1000000.0,
+            "minimum": 0.0,
+            "title": "Policy Rate",
+            "type": "number"
+          },
+          "save_experiment": {
+            "default": true,
+            "title": "Save Experiment",
+            "type": "boolean"
+          },
+          "supply_intercept": {
+            "default": -200.0,
+            "description": "c in Qs = c + dP, 0 or below: nothing is supplied until the price passes -c/d.",
+            "maximum": 0.0,
+            "minimum": -1000000.0,
+            "title": "Supply Intercept",
+            "type": "number"
+          },
+          "supply_slope": {
+            "default": 100.0,
+            "description": "d in Qs = c + dP: how many more units are supplied per $1 on the price.",
+            "maximum": 1000.0,
+            "minimum": 0.001,
+            "title": "Supply Slope",
+            "type": "number"
+          }
+        },
+        "title": "ExternalitiesRequest",
+        "type": "object"
+      },
+      "ExternalitiesResponse": {
+        "additionalProperties": false,
+        "properties": {
+          "assumptions": {
+            "items": {
+              "$ref": "#/components/schemas/Assumption"
+            },
+            "title": "Assumptions",
+            "type": "array"
+          },
+          "checks": {
+            "items": {
+              "$ref": "#/components/schemas/ValidationCheck"
+            },
+            "title": "Checks",
+            "type": "array"
+          },
+          "equations": {
+            "items": {
+              "$ref": "#/components/schemas/Equation"
+            },
+            "title": "Equations",
+            "type": "array"
+          },
+          "lines": {
+            "items": {
+              "$ref": "#/components/schemas/simforge__foundations__kit__Line"
+            },
+            "title": "Lines",
+            "type": "array"
+          },
+          "metadata": {
+            "$ref": "#/components/schemas/RunMetadata"
+          },
+          "method_note": {
+            "title": "Method Note",
+            "type": "string"
+          },
+          "model": {
+            "$ref": "#/components/schemas/ModelInfo"
+          },
+          "notes": {
+            "description": "What a reader must know about this run.",
+            "items": {
+              "type": "string"
+            },
+            "title": "Notes",
+            "type": "array"
+          },
+          "parameters": {
+            "$ref": "#/components/schemas/ExternalitiesInputs"
+          },
+          "result": {
+            "$ref": "#/components/schemas/ExternalitiesResult"
+          },
+          "summary": {
+            "$ref": "#/components/schemas/ExternalitiesSummary"
+          },
+          "units": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "title": "Units",
+            "type": "object"
+          }
+        },
+        "required": [
+          "model",
+          "units",
+          "assumptions",
+          "equations",
+          "lines",
+          "checks",
+          "notes",
+          "method_note",
+          "metadata",
+          "parameters",
+          "result",
+          "summary"
+        ],
+        "title": "ExternalitiesResponse",
+        "type": "object"
+      },
+      "ExternalitiesResult": {
+        "additionalProperties": false,
+        "properties": {
+          "after": {
+            "$ref": "#/components/schemas/Outcome",
+            "description": "The market with the policy."
+          },
+          "best": {
+            "$ref": "#/components/schemas/Outcome",
+            "description": "The social optimum, where MSB = MSC."
+          },
+          "best_rate": {
+            "description": "The tax or subsidy that reaches the best quantity.",
+            "title": "Best Rate",
+            "type": "number"
+          },
+          "binding": {
+            "description": "False when the policy changes nothing.",
+            "title": "Binding",
+            "type": "boolean"
+          },
+          "government_revenue": {
+            "description": "Tax collected; negative for a subsidy paid.",
+            "title": "Government Revenue",
+            "type": "number"
+          },
+          "market": {
+            "$ref": "#/components/schemas/Outcome",
+            "description": "The free market."
+          },
+          "permit_price": {
+            "description": "What a permit is worth; 0 if the limit is not met.",
+            "title": "Permit Price",
+            "type": "number"
+          },
+          "permit_value": {
+            "description": "Permit price \u00d7 permits used: revenue only if sold.",
+            "title": "Permit Value",
+            "type": "number"
+          }
+        },
+        "required": [
+          "market",
+          "best",
+          "after",
+          "government_revenue",
+          "permit_price",
+          "permit_value",
+          "best_rate",
+          "binding"
+        ],
+        "title": "ExternalitiesResult",
+        "type": "object"
+      },
+      "ExternalitiesSummary": {
+        "additionalProperties": false,
+        "properties": {
+          "best_quantity": {
+            "title": "Best Quantity",
+            "type": "number"
+          },
+          "externality": {
+            "title": "Externality",
+            "type": "string"
+          },
+          "government_revenue": {
+            "title": "Government Revenue",
+            "type": "number"
+          },
+          "market_quantity": {
+            "title": "Market Quantity",
+            "type": "number"
+          },
+          "permit_price": {
+            "title": "Permit Price",
+            "type": "number"
+          },
+          "policy": {
+            "title": "Policy",
+            "type": "string"
+          },
+          "quantity_after": {
+            "title": "Quantity After",
+            "type": "number"
+          },
+          "welfare_loss_after": {
+            "title": "Welfare Loss After",
+            "type": "number"
+          },
+          "welfare_loss_before": {
+            "title": "Welfare Loss Before",
+            "type": "number"
+          }
+        },
+        "required": [
+          "externality",
+          "policy",
+          "market_quantity",
+          "best_quantity",
+          "quantity_after",
+          "welfare_loss_before",
+          "welfare_loss_after",
+          "government_revenue",
+          "permit_price"
+        ],
+        "title": "ExternalitiesSummary",
         "type": "object"
       },
       "Extreme": {
@@ -6300,6 +7159,415 @@
           "column"
         ],
         "title": "ForwardFill",
+        "type": "object"
+      },
+      "FoundationsAdAsInputs": {
+        "additionalProperties": false,
+        "properties": {
+          "ad_slope": {
+            "default": 5.0,
+            "description": "How much less is bought per index point on the price level, in $ billion.",
+            "maximum": 100.0,
+            "minimum": 0.1,
+            "title": "Ad Slope",
+            "type": "number"
+          },
+          "consumption": {
+            "default": 450.0,
+            "description": "Consumption C at a price level of 100, in $ billion.",
+            "maximum": 100000.0,
+            "minimum": 0.0,
+            "title": "Consumption",
+            "type": "number"
+          },
+          "consumption_change": {
+            "default": 0.0,
+            "description": "Change in consumption, in $ billion.",
+            "maximum": 100000.0,
+            "minimum": -100000.0,
+            "title": "Consumption Change",
+            "type": "number"
+          },
+          "cost_shock": {
+            "default": 0.0,
+            "description": "How far higher costs lift short-run supply, in index points; below 0 for lower costs.",
+            "maximum": 100.0,
+            "minimum": -50.0,
+            "title": "Cost Shock",
+            "type": "number"
+          },
+          "government": {
+            "default": 180.0,
+            "description": "Government spending G at a price level of 100, in $ billion.",
+            "maximum": 100000.0,
+            "minimum": 0.0,
+            "title": "Government",
+            "type": "number"
+          },
+          "government_change": {
+            "default": 50.0,
+            "description": "Change in government spending, in $ billion.",
+            "maximum": 100000.0,
+            "minimum": -100000.0,
+            "title": "Government Change",
+            "type": "number"
+          },
+          "investment": {
+            "default": 120.0,
+            "description": "Investment I at a price level of 100, in $ billion.",
+            "maximum": 100000.0,
+            "minimum": 0.0,
+            "title": "Investment",
+            "type": "number"
+          },
+          "investment_change": {
+            "default": 0.0,
+            "description": "Change in investment, in $ billion.",
+            "maximum": 100000.0,
+            "minimum": -100000.0,
+            "title": "Investment Change",
+            "type": "number"
+          },
+          "net_exports": {
+            "default": -20.0,
+            "description": "Net exports X \u2212 M at a price level of 100, in $ billion.",
+            "maximum": 100000.0,
+            "minimum": -100000.0,
+            "title": "Net Exports",
+            "type": "number"
+          },
+          "net_exports_change": {
+            "default": 0.0,
+            "description": "Change in net exports, in $ billion.",
+            "maximum": 100000.0,
+            "minimum": -100000.0,
+            "title": "Net Exports Change",
+            "type": "number"
+          },
+          "potential_change": {
+            "default": 0.0,
+            "description": "Change in potential output (more or better resources), in $ billion.",
+            "maximum": 100000.0,
+            "minimum": -100000.0,
+            "title": "Potential Change",
+            "type": "number"
+          },
+          "potential_output": {
+            "default": 1000.0,
+            "description": "Output at full employment, in $ billion.",
+            "maximum": 100000.0,
+            "minimum": 200.0,
+            "title": "Potential Output",
+            "type": "number"
+          },
+          "sras_slope": {
+            "default": 10.0,
+            "description": "Neoclassical only: how much more firms make in the short run per index point on the price level, in $ billion.",
+            "maximum": 100.0,
+            "minimum": 0.1,
+            "title": "Sras Slope",
+            "type": "number"
+          },
+          "supply_model": {
+            "default": "keynesian",
+            "description": "Which aggregate supply curve to use.",
+            "enum": [
+              "keynesian",
+              "neoclassical"
+            ],
+            "title": "Supply Model",
+            "type": "string"
+          }
+        },
+        "title": "FoundationsAdAsInputs",
+        "type": "object"
+      },
+      "FoundationsAdAsRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "ad_slope": {
+            "default": 5.0,
+            "description": "How much less is bought per index point on the price level, in $ billion.",
+            "maximum": 100.0,
+            "minimum": 0.1,
+            "title": "Ad Slope",
+            "type": "number"
+          },
+          "consumption": {
+            "default": 450.0,
+            "description": "Consumption C at a price level of 100, in $ billion.",
+            "maximum": 100000.0,
+            "minimum": 0.0,
+            "title": "Consumption",
+            "type": "number"
+          },
+          "consumption_change": {
+            "default": 0.0,
+            "description": "Change in consumption, in $ billion.",
+            "maximum": 100000.0,
+            "minimum": -100000.0,
+            "title": "Consumption Change",
+            "type": "number"
+          },
+          "cost_shock": {
+            "default": 0.0,
+            "description": "How far higher costs lift short-run supply, in index points; below 0 for lower costs.",
+            "maximum": 100.0,
+            "minimum": -50.0,
+            "title": "Cost Shock",
+            "type": "number"
+          },
+          "government": {
+            "default": 180.0,
+            "description": "Government spending G at a price level of 100, in $ billion.",
+            "maximum": 100000.0,
+            "minimum": 0.0,
+            "title": "Government",
+            "type": "number"
+          },
+          "government_change": {
+            "default": 50.0,
+            "description": "Change in government spending, in $ billion.",
+            "maximum": 100000.0,
+            "minimum": -100000.0,
+            "title": "Government Change",
+            "type": "number"
+          },
+          "investment": {
+            "default": 120.0,
+            "description": "Investment I at a price level of 100, in $ billion.",
+            "maximum": 100000.0,
+            "minimum": 0.0,
+            "title": "Investment",
+            "type": "number"
+          },
+          "investment_change": {
+            "default": 0.0,
+            "description": "Change in investment, in $ billion.",
+            "maximum": 100000.0,
+            "minimum": -100000.0,
+            "title": "Investment Change",
+            "type": "number"
+          },
+          "net_exports": {
+            "default": -20.0,
+            "description": "Net exports X \u2212 M at a price level of 100, in $ billion.",
+            "maximum": 100000.0,
+            "minimum": -100000.0,
+            "title": "Net Exports",
+            "type": "number"
+          },
+          "net_exports_change": {
+            "default": 0.0,
+            "description": "Change in net exports, in $ billion.",
+            "maximum": 100000.0,
+            "minimum": -100000.0,
+            "title": "Net Exports Change",
+            "type": "number"
+          },
+          "potential_change": {
+            "default": 0.0,
+            "description": "Change in potential output (more or better resources), in $ billion.",
+            "maximum": 100000.0,
+            "minimum": -100000.0,
+            "title": "Potential Change",
+            "type": "number"
+          },
+          "potential_output": {
+            "default": 1000.0,
+            "description": "Output at full employment, in $ billion.",
+            "maximum": 100000.0,
+            "minimum": 200.0,
+            "title": "Potential Output",
+            "type": "number"
+          },
+          "save_experiment": {
+            "default": true,
+            "title": "Save Experiment",
+            "type": "boolean"
+          },
+          "sras_slope": {
+            "default": 10.0,
+            "description": "Neoclassical only: how much more firms make in the short run per index point on the price level, in $ billion.",
+            "maximum": 100.0,
+            "minimum": 0.1,
+            "title": "Sras Slope",
+            "type": "number"
+          },
+          "supply_model": {
+            "default": "keynesian",
+            "description": "Which aggregate supply curve to use.",
+            "enum": [
+              "keynesian",
+              "neoclassical"
+            ],
+            "title": "Supply Model",
+            "type": "string"
+          }
+        },
+        "title": "FoundationsAdAsRequest",
+        "type": "object"
+      },
+      "FoundationsAdAsResponse": {
+        "additionalProperties": false,
+        "properties": {
+          "assumptions": {
+            "items": {
+              "$ref": "#/components/schemas/Assumption"
+            },
+            "title": "Assumptions",
+            "type": "array"
+          },
+          "checks": {
+            "items": {
+              "$ref": "#/components/schemas/ValidationCheck"
+            },
+            "title": "Checks",
+            "type": "array"
+          },
+          "equations": {
+            "items": {
+              "$ref": "#/components/schemas/Equation"
+            },
+            "title": "Equations",
+            "type": "array"
+          },
+          "lines": {
+            "items": {
+              "$ref": "#/components/schemas/simforge__foundations__kit__Line"
+            },
+            "title": "Lines",
+            "type": "array"
+          },
+          "metadata": {
+            "$ref": "#/components/schemas/RunMetadata"
+          },
+          "method_note": {
+            "title": "Method Note",
+            "type": "string"
+          },
+          "model": {
+            "$ref": "#/components/schemas/ModelInfo"
+          },
+          "notes": {
+            "description": "What a reader must know about this run.",
+            "items": {
+              "type": "string"
+            },
+            "title": "Notes",
+            "type": "array"
+          },
+          "parameters": {
+            "$ref": "#/components/schemas/FoundationsAdAsInputs"
+          },
+          "result": {
+            "$ref": "#/components/schemas/FoundationsAdAsResult"
+          },
+          "summary": {
+            "$ref": "#/components/schemas/FoundationsAdAsSummary"
+          },
+          "units": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "title": "Units",
+            "type": "object"
+          }
+        },
+        "required": [
+          "model",
+          "units",
+          "assumptions",
+          "equations",
+          "lines",
+          "checks",
+          "notes",
+          "method_note",
+          "metadata",
+          "parameters",
+          "result",
+          "summary"
+        ],
+        "title": "FoundationsAdAsResponse",
+        "type": "object"
+      },
+      "FoundationsAdAsResult": {
+        "additionalProperties": false,
+        "properties": {
+          "after": {
+            "$ref": "#/components/schemas/Economy"
+          },
+          "before": {
+            "$ref": "#/components/schemas/Economy"
+          },
+          "inflation": {
+            "description": "Change in the price level as a fraction of its start.",
+            "title": "Inflation",
+            "type": "number"
+          },
+          "output_change": {
+            "title": "Output Change",
+            "type": "number"
+          }
+        },
+        "required": [
+          "before",
+          "after",
+          "output_change",
+          "inflation"
+        ],
+        "title": "FoundationsAdAsResult",
+        "type": "object"
+      },
+      "FoundationsAdAsSummary": {
+        "additionalProperties": false,
+        "properties": {
+          "long_run_price_level_after": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Long Run Price Level After"
+          },
+          "output_after": {
+            "title": "Output After",
+            "type": "number"
+          },
+          "output_before": {
+            "title": "Output Before",
+            "type": "number"
+          },
+          "output_gap_after": {
+            "title": "Output Gap After",
+            "type": "number"
+          },
+          "price_level_after": {
+            "title": "Price Level After",
+            "type": "number"
+          },
+          "price_level_before": {
+            "title": "Price Level Before",
+            "type": "number"
+          },
+          "supply_model": {
+            "title": "Supply Model",
+            "type": "string"
+          }
+        },
+        "required": [
+          "supply_model",
+          "price_level_before",
+          "price_level_after",
+          "output_before",
+          "output_after",
+          "output_gap_after",
+          "long_run_price_level_after"
+        ],
+        "title": "FoundationsAdAsSummary",
         "type": "object"
       },
       "FoundationsCollisionsRequest": {
@@ -7711,6 +8979,449 @@
         "title": "GasSpecies",
         "type": "object"
       },
+      "GdpInputs": {
+        "additionalProperties": false,
+        "properties": {
+          "deflator_1": {
+            "default": 100.0,
+            "description": "GDP deflator in year 1: 100 in the base year.",
+            "maximum": 1000000.0,
+            "minimum": 0.001,
+            "title": "Deflator 1",
+            "type": "number"
+          },
+          "deflator_2": {
+            "default": 104.0,
+            "description": "GDP deflator in year 2: 100 in the base year.",
+            "maximum": 1000000.0,
+            "minimum": 0.001,
+            "title": "Deflator 2",
+            "type": "number"
+          },
+          "food_rise": {
+            "default": 8.0,
+            "description": "How much the price of food rose from year 1 to year 2, in %.",
+            "maximum": 10000.0,
+            "minimum": -99.0,
+            "title": "Food Rise",
+            "type": "number"
+          },
+          "food_weight": {
+            "default": 20.0,
+            "description": "Share of household spending on food in year 1. Any scale.",
+            "maximum": 1000.0,
+            "minimum": 0.0,
+            "title": "Food Weight",
+            "type": "number"
+          },
+          "housing_rise": {
+            "default": 5.0,
+            "description": "How much the price of housing rose from year 1 to year 2, in %.",
+            "maximum": 10000.0,
+            "minimum": -99.0,
+            "title": "Housing Rise",
+            "type": "number"
+          },
+          "housing_weight": {
+            "default": 35.0,
+            "description": "Share of household spending on housing in year 1. Any scale.",
+            "maximum": 1000.0,
+            "minimum": 0.0,
+            "title": "Housing Weight",
+            "type": "number"
+          },
+          "income_abroad_1": {
+            "default": -10.0,
+            "description": "Income residents earn abroad minus income sent abroad in year 1, $ billion.",
+            "maximum": 1000000.0,
+            "minimum": -1000000.0,
+            "title": "Income Abroad 1",
+            "type": "number"
+          },
+          "income_abroad_2": {
+            "default": -12.0,
+            "description": "Income residents earn abroad minus income sent abroad in year 2, $ billion.",
+            "maximum": 1000000.0,
+            "minimum": -1000000.0,
+            "title": "Income Abroad 2",
+            "type": "number"
+          },
+          "nominal_gdp_1": {
+            "default": 500.0,
+            "description": "Nominal GDP in year 1, in $ billion.",
+            "maximum": 1000000.0,
+            "minimum": 0.001,
+            "title": "Nominal Gdp 1",
+            "type": "number"
+          },
+          "nominal_gdp_2": {
+            "default": 530.0,
+            "description": "Nominal GDP in year 2, in $ billion.",
+            "maximum": 1000000.0,
+            "minimum": 0.001,
+            "title": "Nominal Gdp 2",
+            "type": "number"
+          },
+          "other_rise": {
+            "default": 3.0,
+            "description": "How much the price of everything else rose from year 1 to year 2, in %.",
+            "maximum": 10000.0,
+            "minimum": -99.0,
+            "title": "Other Rise",
+            "type": "number"
+          },
+          "other_weight": {
+            "default": 30.0,
+            "description": "Share of household spending on everything else in year 1. Any scale.",
+            "maximum": 1000.0,
+            "minimum": 0.0,
+            "title": "Other Weight",
+            "type": "number"
+          },
+          "population_1": {
+            "default": 50.0,
+            "description": "Population in year 1, in millions.",
+            "maximum": 100000.0,
+            "minimum": 0.001,
+            "title": "Population 1",
+            "type": "number"
+          },
+          "population_2": {
+            "default": 51.5,
+            "description": "Population in year 2, in millions.",
+            "maximum": 100000.0,
+            "minimum": 0.001,
+            "title": "Population 2",
+            "type": "number"
+          },
+          "transport_rise": {
+            "default": -2.0,
+            "description": "How much the price of transport rose from year 1 to year 2, in %.",
+            "maximum": 10000.0,
+            "minimum": -99.0,
+            "title": "Transport Rise",
+            "type": "number"
+          },
+          "transport_weight": {
+            "default": 15.0,
+            "description": "Share of household spending on transport in year 1. Any scale.",
+            "maximum": 1000.0,
+            "minimum": 0.0,
+            "title": "Transport Weight",
+            "type": "number"
+          }
+        },
+        "title": "GdpInputs",
+        "type": "object"
+      },
+      "GdpRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "deflator_1": {
+            "default": 100.0,
+            "description": "GDP deflator in year 1: 100 in the base year.",
+            "maximum": 1000000.0,
+            "minimum": 0.001,
+            "title": "Deflator 1",
+            "type": "number"
+          },
+          "deflator_2": {
+            "default": 104.0,
+            "description": "GDP deflator in year 2: 100 in the base year.",
+            "maximum": 1000000.0,
+            "minimum": 0.001,
+            "title": "Deflator 2",
+            "type": "number"
+          },
+          "food_rise": {
+            "default": 8.0,
+            "description": "How much the price of food rose from year 1 to year 2, in %.",
+            "maximum": 10000.0,
+            "minimum": -99.0,
+            "title": "Food Rise",
+            "type": "number"
+          },
+          "food_weight": {
+            "default": 20.0,
+            "description": "Share of household spending on food in year 1. Any scale.",
+            "maximum": 1000.0,
+            "minimum": 0.0,
+            "title": "Food Weight",
+            "type": "number"
+          },
+          "housing_rise": {
+            "default": 5.0,
+            "description": "How much the price of housing rose from year 1 to year 2, in %.",
+            "maximum": 10000.0,
+            "minimum": -99.0,
+            "title": "Housing Rise",
+            "type": "number"
+          },
+          "housing_weight": {
+            "default": 35.0,
+            "description": "Share of household spending on housing in year 1. Any scale.",
+            "maximum": 1000.0,
+            "minimum": 0.0,
+            "title": "Housing Weight",
+            "type": "number"
+          },
+          "income_abroad_1": {
+            "default": -10.0,
+            "description": "Income residents earn abroad minus income sent abroad in year 1, $ billion.",
+            "maximum": 1000000.0,
+            "minimum": -1000000.0,
+            "title": "Income Abroad 1",
+            "type": "number"
+          },
+          "income_abroad_2": {
+            "default": -12.0,
+            "description": "Income residents earn abroad minus income sent abroad in year 2, $ billion.",
+            "maximum": 1000000.0,
+            "minimum": -1000000.0,
+            "title": "Income Abroad 2",
+            "type": "number"
+          },
+          "nominal_gdp_1": {
+            "default": 500.0,
+            "description": "Nominal GDP in year 1, in $ billion.",
+            "maximum": 1000000.0,
+            "minimum": 0.001,
+            "title": "Nominal Gdp 1",
+            "type": "number"
+          },
+          "nominal_gdp_2": {
+            "default": 530.0,
+            "description": "Nominal GDP in year 2, in $ billion.",
+            "maximum": 1000000.0,
+            "minimum": 0.001,
+            "title": "Nominal Gdp 2",
+            "type": "number"
+          },
+          "other_rise": {
+            "default": 3.0,
+            "description": "How much the price of everything else rose from year 1 to year 2, in %.",
+            "maximum": 10000.0,
+            "minimum": -99.0,
+            "title": "Other Rise",
+            "type": "number"
+          },
+          "other_weight": {
+            "default": 30.0,
+            "description": "Share of household spending on everything else in year 1. Any scale.",
+            "maximum": 1000.0,
+            "minimum": 0.0,
+            "title": "Other Weight",
+            "type": "number"
+          },
+          "population_1": {
+            "default": 50.0,
+            "description": "Population in year 1, in millions.",
+            "maximum": 100000.0,
+            "minimum": 0.001,
+            "title": "Population 1",
+            "type": "number"
+          },
+          "population_2": {
+            "default": 51.5,
+            "description": "Population in year 2, in millions.",
+            "maximum": 100000.0,
+            "minimum": 0.001,
+            "title": "Population 2",
+            "type": "number"
+          },
+          "save_experiment": {
+            "default": true,
+            "title": "Save Experiment",
+            "type": "boolean"
+          },
+          "transport_rise": {
+            "default": -2.0,
+            "description": "How much the price of transport rose from year 1 to year 2, in %.",
+            "maximum": 10000.0,
+            "minimum": -99.0,
+            "title": "Transport Rise",
+            "type": "number"
+          },
+          "transport_weight": {
+            "default": 15.0,
+            "description": "Share of household spending on transport in year 1. Any scale.",
+            "maximum": 1000.0,
+            "minimum": 0.0,
+            "title": "Transport Weight",
+            "type": "number"
+          }
+        },
+        "title": "GdpRequest",
+        "type": "object"
+      },
+      "GdpResponse": {
+        "additionalProperties": false,
+        "properties": {
+          "assumptions": {
+            "items": {
+              "$ref": "#/components/schemas/Assumption"
+            },
+            "title": "Assumptions",
+            "type": "array"
+          },
+          "checks": {
+            "items": {
+              "$ref": "#/components/schemas/ValidationCheck"
+            },
+            "title": "Checks",
+            "type": "array"
+          },
+          "equations": {
+            "items": {
+              "$ref": "#/components/schemas/Equation"
+            },
+            "title": "Equations",
+            "type": "array"
+          },
+          "lines": {
+            "items": {
+              "$ref": "#/components/schemas/simforge__foundations__kit__Line"
+            },
+            "title": "Lines",
+            "type": "array"
+          },
+          "metadata": {
+            "$ref": "#/components/schemas/RunMetadata"
+          },
+          "method_note": {
+            "title": "Method Note",
+            "type": "string"
+          },
+          "model": {
+            "$ref": "#/components/schemas/ModelInfo"
+          },
+          "notes": {
+            "description": "What a reader must know about this run.",
+            "items": {
+              "type": "string"
+            },
+            "title": "Notes",
+            "type": "array"
+          },
+          "parameters": {
+            "$ref": "#/components/schemas/GdpInputs"
+          },
+          "result": {
+            "$ref": "#/components/schemas/GdpResult"
+          },
+          "summary": {
+            "$ref": "#/components/schemas/GdpSummary"
+          },
+          "units": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "title": "Units",
+            "type": "object"
+          }
+        },
+        "required": [
+          "model",
+          "units",
+          "assumptions",
+          "equations",
+          "lines",
+          "checks",
+          "notes",
+          "method_note",
+          "metadata",
+          "parameters",
+          "result",
+          "summary"
+        ],
+        "title": "GdpResponse",
+        "type": "object"
+      },
+      "GdpResult": {
+        "additionalProperties": false,
+        "properties": {
+          "categories": {
+            "items": {
+              "$ref": "#/components/schemas/Category"
+            },
+            "title": "Categories",
+            "type": "array"
+          },
+          "growth": {
+            "$ref": "#/components/schemas/Growth"
+          },
+          "inflation": {
+            "description": "(index \u2212 100)/100: the inflation rate.",
+            "title": "Inflation",
+            "type": "number"
+          },
+          "price_index": {
+            "description": "Weighted price index in year 2, year 1 = 100 (HL).",
+            "title": "Price Index",
+            "type": "number"
+          },
+          "year_1": {
+            "$ref": "#/components/schemas/Year"
+          },
+          "year_2": {
+            "$ref": "#/components/schemas/Year"
+          }
+        },
+        "required": [
+          "year_1",
+          "year_2",
+          "growth",
+          "categories",
+          "price_index",
+          "inflation"
+        ],
+        "title": "GdpResult",
+        "type": "object"
+      },
+      "GdpSummary": {
+        "additionalProperties": false,
+        "properties": {
+          "inflation": {
+            "title": "Inflation",
+            "type": "number"
+          },
+          "nominal_growth": {
+            "title": "Nominal Growth",
+            "type": "number"
+          },
+          "real_gdp_per_person_1": {
+            "title": "Real Gdp Per Person 1",
+            "type": "number"
+          },
+          "real_gdp_per_person_2": {
+            "title": "Real Gdp Per Person 2",
+            "type": "number"
+          },
+          "real_gni_per_person_2": {
+            "title": "Real Gni Per Person 2",
+            "type": "number"
+          },
+          "real_growth": {
+            "title": "Real Growth",
+            "type": "number"
+          },
+          "real_growth_per_person": {
+            "title": "Real Growth Per Person",
+            "type": "number"
+          }
+        },
+        "required": [
+          "nominal_growth",
+          "real_growth",
+          "real_growth_per_person",
+          "real_gdp_per_person_1",
+          "real_gdp_per_person_2",
+          "real_gni_per_person_2",
+          "inflation"
+        ],
+        "title": "GdpSummary",
+        "type": "object"
+      },
       "GraphPoint": {
         "additionalProperties": false,
         "properties": {
@@ -7768,7 +9479,7 @@
           "fallback_max": {
             "anyOf": [
               {
-                "$ref": "#/components/schemas/Line"
+                "$ref": "#/components/schemas/simforge__foundations__physics__graphing__schemas__Line"
               },
               {
                 "type": "null"
@@ -7779,7 +9490,7 @@
           "fallback_min": {
             "anyOf": [
               {
-                "$ref": "#/components/schemas/Line"
+                "$ref": "#/components/schemas/simforge__foundations__physics__graphing__schemas__Line"
               },
               {
                 "type": "null"
@@ -7813,7 +9524,7 @@
             "type": "number"
           },
           "least_squares": {
-            "$ref": "#/components/schemas/Line",
+            "$ref": "#/components/schemas/simforge__foundations__physics__graphing__schemas__Line",
             "description": "Ordinary least squares (extension: not in the IB guide)."
           },
           "line_fits_all": {
@@ -7829,7 +9540,7 @@
           "max_line": {
             "anyOf": [
               {
-                "$ref": "#/components/schemas/Line"
+                "$ref": "#/components/schemas/simforge__foundations__physics__graphing__schemas__Line"
               },
               {
                 "type": "null"
@@ -7840,7 +9551,7 @@
           "min_line": {
             "anyOf": [
               {
-                "$ref": "#/components/schemas/Line"
+                "$ref": "#/components/schemas/simforge__foundations__physics__graphing__schemas__Line"
               },
               {
                 "type": "null"
@@ -7950,6 +9661,46 @@
           "marginal_tax_rate"
         ],
         "title": "GroupRow",
+        "type": "object"
+      },
+      "Growth": {
+        "additionalProperties": false,
+        "description": "Changes from year 1 to year 2, as fractions.",
+        "properties": {
+          "deflator": {
+            "title": "Deflator",
+            "type": "number"
+          },
+          "nominal_gdp": {
+            "title": "Nominal Gdp",
+            "type": "number"
+          },
+          "population": {
+            "title": "Population",
+            "type": "number"
+          },
+          "real_gdp": {
+            "title": "Real Gdp",
+            "type": "number"
+          },
+          "real_gdp_per_person": {
+            "title": "Real Gdp Per Person",
+            "type": "number"
+          },
+          "real_gni_per_person": {
+            "title": "Real Gni Per Person",
+            "type": "number"
+          }
+        },
+        "required": [
+          "nominal_gdp",
+          "deflator",
+          "real_gdp",
+          "population",
+          "real_gdp_per_person",
+          "real_gni_per_person"
+        ],
+        "title": "Growth",
         "type": "object"
       },
       "GrowthFit": {
@@ -9843,25 +11594,6 @@
           "note"
         ],
         "title": "KpssOut",
-        "type": "object"
-      },
-      "Line": {
-        "additionalProperties": false,
-        "properties": {
-          "gradient": {
-            "title": "Gradient",
-            "type": "number"
-          },
-          "intercept": {
-            "title": "Intercept",
-            "type": "number"
-          }
-        },
-        "required": [
-          "gradient",
-          "intercept"
-        ],
-        "title": "Line",
         "type": "object"
       },
       "LineMotion": {
@@ -15210,6 +16942,45 @@
         "title": "OscillatorSteadyState",
         "type": "object"
       },
+      "Outcome": {
+        "additionalProperties": false,
+        "description": "The market at one quantity.",
+        "properties": {
+          "buyers_pay": {
+            "description": "Price buyers pay: marginal private benefit there.",
+            "title": "Buyers Pay",
+            "type": "number"
+          },
+          "external_total": {
+            "description": "Total harm (negative) or benefit to others.",
+            "title": "External Total",
+            "type": "number"
+          },
+          "quantity": {
+            "title": "Quantity",
+            "type": "number"
+          },
+          "sellers_get": {
+            "description": "Price sellers keep: marginal private cost there.",
+            "title": "Sellers Get",
+            "type": "number"
+          },
+          "welfare_loss": {
+            "description": "\u00bd(Q \u2212 Q_opt)\u00b2/k: the welfare-loss triangle (HL).",
+            "title": "Welfare Loss",
+            "type": "number"
+          }
+        },
+        "required": [
+          "quantity",
+          "buyers_pay",
+          "sellers_get",
+          "external_total",
+          "welfare_loss"
+        ],
+        "title": "Outcome",
+        "type": "object"
+      },
       "OutcomeState": {
         "additionalProperties": false,
         "description": "The market without (before) or with (after) the intervention.",
@@ -17680,6 +19451,21 @@
               },
               {
                 "$ref": "#/components/schemas/InterventionResponse"
+              },
+              {
+                "$ref": "#/components/schemas/ExternalitiesResponse"
+              },
+              {
+                "$ref": "#/components/schemas/FoundationsAdAsResponse"
+              },
+              {
+                "$ref": "#/components/schemas/ExchangeRateResponse"
+              },
+              {
+                "$ref": "#/components/schemas/TradeResponse"
+              },
+              {
+                "$ref": "#/components/schemas/GdpResponse"
               }
             ],
             "title": "Response"
@@ -21954,6 +23740,438 @@
         "title": "TornadoSide",
         "type": "object"
       },
+      "TradeInputs": {
+        "additionalProperties": false,
+        "properties": {
+          "demand_intercept": {
+            "default": 1000.0,
+            "description": "a in Qd = a - bP: the quantity demanded at a price of 0.",
+            "maximum": 1000000.0,
+            "minimum": 0.001,
+            "title": "Demand Intercept",
+            "type": "number"
+          },
+          "demand_slope": {
+            "default": 50.0,
+            "description": "b in Qd = a - bP: how many fewer units are demanded per $1 on the price.",
+            "maximum": 1000.0,
+            "minimum": 0.001,
+            "title": "Demand Slope",
+            "type": "number"
+          },
+          "policy": {
+            "default": "none",
+            "description": "How the government protects firms.",
+            "enum": [
+              "none",
+              "tariff",
+              "quota",
+              "subsidy"
+            ],
+            "title": "Policy",
+            "type": "string"
+          },
+          "quota": {
+            "default": 150.0,
+            "description": "The most units that may be imported.",
+            "maximum": 1000000.0,
+            "minimum": 0.0,
+            "title": "Quota",
+            "type": "number"
+          },
+          "subsidy": {
+            "default": 1.0,
+            "description": "Paid to home firms for each unit made, in $.",
+            "maximum": 1000000000.0,
+            "minimum": 0.0,
+            "title": "Subsidy",
+            "type": "number"
+          },
+          "supply_intercept": {
+            "default": -200.0,
+            "description": "c in Qs = c + dP, 0 or below: nothing is supplied until the price passes -c/d.",
+            "maximum": 0.0,
+            "minimum": -1000000.0,
+            "title": "Supply Intercept",
+            "type": "number"
+          },
+          "supply_slope": {
+            "default": 100.0,
+            "description": "d in Qs = c + dP: how many more units are supplied per $1 on the price.",
+            "maximum": 1000.0,
+            "minimum": 0.001,
+            "title": "Supply Slope",
+            "type": "number"
+          },
+          "tariff": {
+            "default": 1.0,
+            "description": "Tax on each import, in $.",
+            "maximum": 1000000000.0,
+            "minimum": 0.0,
+            "title": "Tariff",
+            "type": "number"
+          },
+          "world_price": {
+            "default": 5.0,
+            "description": "The price on the world market, in $.",
+            "exclusiveMinimum": 0.0,
+            "maximum": 1000000000.0,
+            "title": "World Price",
+            "type": "number"
+          }
+        },
+        "title": "TradeInputs",
+        "type": "object"
+      },
+      "TradeRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "demand_intercept": {
+            "default": 1000.0,
+            "description": "a in Qd = a - bP: the quantity demanded at a price of 0.",
+            "maximum": 1000000.0,
+            "minimum": 0.001,
+            "title": "Demand Intercept",
+            "type": "number"
+          },
+          "demand_slope": {
+            "default": 50.0,
+            "description": "b in Qd = a - bP: how many fewer units are demanded per $1 on the price.",
+            "maximum": 1000.0,
+            "minimum": 0.001,
+            "title": "Demand Slope",
+            "type": "number"
+          },
+          "policy": {
+            "default": "none",
+            "description": "How the government protects firms.",
+            "enum": [
+              "none",
+              "tariff",
+              "quota",
+              "subsidy"
+            ],
+            "title": "Policy",
+            "type": "string"
+          },
+          "quota": {
+            "default": 150.0,
+            "description": "The most units that may be imported.",
+            "maximum": 1000000.0,
+            "minimum": 0.0,
+            "title": "Quota",
+            "type": "number"
+          },
+          "save_experiment": {
+            "default": true,
+            "title": "Save Experiment",
+            "type": "boolean"
+          },
+          "subsidy": {
+            "default": 1.0,
+            "description": "Paid to home firms for each unit made, in $.",
+            "maximum": 1000000000.0,
+            "minimum": 0.0,
+            "title": "Subsidy",
+            "type": "number"
+          },
+          "supply_intercept": {
+            "default": -200.0,
+            "description": "c in Qs = c + dP, 0 or below: nothing is supplied until the price passes -c/d.",
+            "maximum": 0.0,
+            "minimum": -1000000.0,
+            "title": "Supply Intercept",
+            "type": "number"
+          },
+          "supply_slope": {
+            "default": 100.0,
+            "description": "d in Qs = c + dP: how many more units are supplied per $1 on the price.",
+            "maximum": 1000.0,
+            "minimum": 0.001,
+            "title": "Supply Slope",
+            "type": "number"
+          },
+          "tariff": {
+            "default": 1.0,
+            "description": "Tax on each import, in $.",
+            "maximum": 1000000000.0,
+            "minimum": 0.0,
+            "title": "Tariff",
+            "type": "number"
+          },
+          "world_price": {
+            "default": 5.0,
+            "description": "The price on the world market, in $.",
+            "exclusiveMinimum": 0.0,
+            "maximum": 1000000000.0,
+            "title": "World Price",
+            "type": "number"
+          }
+        },
+        "title": "TradeRequest",
+        "type": "object"
+      },
+      "TradeResponse": {
+        "additionalProperties": false,
+        "properties": {
+          "assumptions": {
+            "items": {
+              "$ref": "#/components/schemas/Assumption"
+            },
+            "title": "Assumptions",
+            "type": "array"
+          },
+          "checks": {
+            "items": {
+              "$ref": "#/components/schemas/ValidationCheck"
+            },
+            "title": "Checks",
+            "type": "array"
+          },
+          "equations": {
+            "items": {
+              "$ref": "#/components/schemas/Equation"
+            },
+            "title": "Equations",
+            "type": "array"
+          },
+          "lines": {
+            "items": {
+              "$ref": "#/components/schemas/simforge__foundations__kit__Line"
+            },
+            "title": "Lines",
+            "type": "array"
+          },
+          "metadata": {
+            "$ref": "#/components/schemas/RunMetadata"
+          },
+          "method_note": {
+            "title": "Method Note",
+            "type": "string"
+          },
+          "model": {
+            "$ref": "#/components/schemas/ModelInfo"
+          },
+          "notes": {
+            "description": "What a reader must know about this run.",
+            "items": {
+              "type": "string"
+            },
+            "title": "Notes",
+            "type": "array"
+          },
+          "parameters": {
+            "$ref": "#/components/schemas/TradeInputs"
+          },
+          "result": {
+            "$ref": "#/components/schemas/TradeResult"
+          },
+          "summary": {
+            "$ref": "#/components/schemas/TradeSummary"
+          },
+          "units": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "title": "Units",
+            "type": "object"
+          }
+        },
+        "required": [
+          "model",
+          "units",
+          "assumptions",
+          "equations",
+          "lines",
+          "checks",
+          "notes",
+          "method_note",
+          "metadata",
+          "parameters",
+          "result",
+          "summary"
+        ],
+        "title": "TradeResponse",
+        "type": "object"
+      },
+      "TradeResult": {
+        "additionalProperties": false,
+        "properties": {
+          "after": {
+            "$ref": "#/components/schemas/TradeState"
+          },
+          "binding": {
+            "description": "False when the policy changes nothing.",
+            "title": "Binding",
+            "type": "boolean"
+          },
+          "consumption_loss": {
+            "description": "Welfare lost because less is bought.",
+            "title": "Consumption Loss",
+            "type": "number"
+          },
+          "exporter": {
+            "description": "True when the world price is above the home price.",
+            "title": "Exporter",
+            "type": "boolean"
+          },
+          "free_trade": {
+            "$ref": "#/components/schemas/TradeState"
+          },
+          "gain_from_trade": {
+            "description": "Free-trade welfare \u2212 welfare with no trade.",
+            "title": "Gain From Trade",
+            "type": "number"
+          },
+          "no_trade": {
+            "$ref": "#/components/schemas/TradeState"
+          },
+          "production_loss": {
+            "description": "Welfare lost making at home what is cheaper abroad.",
+            "title": "Production Loss",
+            "type": "number"
+          },
+          "quota_rent": {
+            "description": "The quota's extra price \u00d7 imports: here foreign sellers keep it.",
+            "title": "Quota Rent",
+            "type": "number"
+          }
+        },
+        "required": [
+          "no_trade",
+          "free_trade",
+          "after",
+          "exporter",
+          "binding",
+          "gain_from_trade",
+          "consumption_loss",
+          "production_loss",
+          "quota_rent"
+        ],
+        "title": "TradeResult",
+        "type": "object"
+      },
+      "TradeState": {
+        "additionalProperties": false,
+        "description": "The home market in one situation.",
+        "properties": {
+          "bought": {
+            "description": "Units bought at home.",
+            "title": "Bought",
+            "type": "number"
+          },
+          "buyers_pay": {
+            "title": "Buyers Pay",
+            "type": "number"
+          },
+          "consumer_surplus": {
+            "title": "Consumer Surplus",
+            "type": "number"
+          },
+          "firms_get": {
+            "description": "What home firms get per unit, any subsidy included.",
+            "title": "Firms Get",
+            "type": "number"
+          },
+          "government": {
+            "description": "Tariff revenue, or minus the subsidy paid.",
+            "title": "Government",
+            "type": "number"
+          },
+          "imports": {
+            "description": "Bought \u2212 made; below 0 the country exports.",
+            "title": "Imports",
+            "type": "number"
+          },
+          "made": {
+            "description": "Units made at home.",
+            "title": "Made",
+            "type": "number"
+          },
+          "producer_surplus": {
+            "title": "Producer Surplus",
+            "type": "number"
+          },
+          "trade_value": {
+            "description": "Paid to foreign sellers for imports, or earned from exports (below 0).",
+            "title": "Trade Value",
+            "type": "number"
+          },
+          "welfare": {
+            "description": "Consumer + producer surplus + government.",
+            "title": "Welfare",
+            "type": "number"
+          }
+        },
+        "required": [
+          "buyers_pay",
+          "firms_get",
+          "bought",
+          "made",
+          "imports",
+          "trade_value",
+          "consumer_surplus",
+          "producer_surplus",
+          "government",
+          "welfare"
+        ],
+        "title": "TradeState",
+        "type": "object"
+      },
+      "TradeSummary": {
+        "additionalProperties": false,
+        "properties": {
+          "consumer_surplus_change": {
+            "title": "Consumer Surplus Change",
+            "type": "number"
+          },
+          "government": {
+            "title": "Government",
+            "type": "number"
+          },
+          "imports_after": {
+            "title": "Imports After",
+            "type": "number"
+          },
+          "imports_free": {
+            "title": "Imports Free",
+            "type": "number"
+          },
+          "policy": {
+            "title": "Policy",
+            "type": "string"
+          },
+          "price_after": {
+            "title": "Price After",
+            "type": "number"
+          },
+          "price_no_trade": {
+            "title": "Price No Trade",
+            "type": "number"
+          },
+          "producer_surplus_change": {
+            "title": "Producer Surplus Change",
+            "type": "number"
+          },
+          "welfare_change": {
+            "title": "Welfare Change",
+            "type": "number"
+          }
+        },
+        "required": [
+          "policy",
+          "price_no_trade",
+          "price_after",
+          "imports_free",
+          "imports_after",
+          "consumer_surplus_change",
+          "producer_surplus_change",
+          "government",
+          "welfare_change"
+        ],
+        "title": "TradeSummary",
+        "type": "object"
+      },
       "TrajectorySample": {
         "additionalProperties": false,
         "properties": {
@@ -23144,6 +25362,106 @@
           "y"
         ],
         "title": "XYSeries",
+        "type": "object"
+      },
+      "Year": {
+        "additionalProperties": false,
+        "properties": {
+          "nominal_gdp": {
+            "title": "Nominal Gdp",
+            "type": "number"
+          },
+          "nominal_gni": {
+            "description": "GDP + net income from abroad.",
+            "title": "Nominal Gni",
+            "type": "number"
+          },
+          "real_gdp": {
+            "description": "Nominal GDP \u00f7 deflator \u00d7 100, in base-year prices.",
+            "title": "Real Gdp",
+            "type": "number"
+          },
+          "real_gdp_per_person": {
+            "description": "In $ per person.",
+            "title": "Real Gdp Per Person",
+            "type": "number"
+          },
+          "real_gni": {
+            "title": "Real Gni",
+            "type": "number"
+          },
+          "real_gni_per_person": {
+            "description": "In $ per person.",
+            "title": "Real Gni Per Person",
+            "type": "number"
+          }
+        },
+        "required": [
+          "nominal_gdp",
+          "real_gdp",
+          "real_gdp_per_person",
+          "nominal_gni",
+          "real_gni",
+          "real_gni_per_person"
+        ],
+        "title": "Year",
+        "type": "object"
+      },
+      "simforge__foundations__kit__Line": {
+        "additionalProperties": false,
+        "description": "One line, set of points or outline of an area on a module's graph.",
+        "properties": {
+          "id": {
+            "description": "Stable name; the page picks the colour and style by it.",
+            "title": "Id",
+            "type": "string"
+          },
+          "label": {
+            "description": "What the legend says.",
+            "title": "Label",
+            "type": "string"
+          },
+          "x": {
+            "items": {
+              "type": "number"
+            },
+            "title": "X",
+            "type": "array"
+          },
+          "y": {
+            "items": {
+              "type": "number"
+            },
+            "title": "Y",
+            "type": "array"
+          }
+        },
+        "required": [
+          "id",
+          "label",
+          "x",
+          "y"
+        ],
+        "title": "Line",
+        "type": "object"
+      },
+      "simforge__foundations__physics__graphing__schemas__Line": {
+        "additionalProperties": false,
+        "properties": {
+          "gradient": {
+            "title": "Gradient",
+            "type": "number"
+          },
+          "intercept": {
+            "title": "Intercept",
+            "type": "number"
+          }
+        },
+        "required": [
+          "gradient",
+          "intercept"
+        ],
+        "title": "Line",
         "type": "object"
       },
       "simforge__foundations__physics__gravity__schemas__LineCurves": {
@@ -24406,6 +26724,254 @@
         ]
       }
     },
+    "/api/v1/foundations/economy/ad-as/info": {
+      "get": {
+        "operationId": "ad_as_info_api_v1_foundations_economy_ad_as_info_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ModelInfo"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Ad As Info",
+        "tags": [
+          "foundations"
+        ]
+      }
+    },
+    "/api/v1/foundations/economy/ad-as/simulate": {
+      "post": {
+        "operationId": "simulate_foundations_ad_as_api_v1_foundations_economy_ad_as_simulate_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/FoundationsAdAsRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FoundationsAdAsResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Simulate Foundations Ad As",
+        "tags": [
+          "foundations"
+        ]
+      }
+    },
+    "/api/v1/foundations/economy/exchange-rate/info": {
+      "get": {
+        "operationId": "exchange_rate_info_api_v1_foundations_economy_exchange_rate_info_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ModelInfo"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Exchange Rate Info",
+        "tags": [
+          "foundations"
+        ]
+      }
+    },
+    "/api/v1/foundations/economy/exchange-rate/simulate": {
+      "post": {
+        "operationId": "simulate_exchange_rate_api_v1_foundations_economy_exchange_rate_simulate_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ExchangeRateRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ExchangeRateResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Simulate Exchange Rate",
+        "tags": [
+          "foundations"
+        ]
+      }
+    },
+    "/api/v1/foundations/economy/externalities/info": {
+      "get": {
+        "operationId": "externalities_info_api_v1_foundations_economy_externalities_info_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ModelInfo"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Externalities Info",
+        "tags": [
+          "foundations"
+        ]
+      }
+    },
+    "/api/v1/foundations/economy/externalities/simulate": {
+      "post": {
+        "operationId": "simulate_externalities_api_v1_foundations_economy_externalities_simulate_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ExternalitiesRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ExternalitiesResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Simulate Externalities",
+        "tags": [
+          "foundations"
+        ]
+      }
+    },
+    "/api/v1/foundations/economy/gdp/info": {
+      "get": {
+        "operationId": "gdp_info_api_v1_foundations_economy_gdp_info_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ModelInfo"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Gdp Info",
+        "tags": [
+          "foundations"
+        ]
+      }
+    },
+    "/api/v1/foundations/economy/gdp/simulate": {
+      "post": {
+        "operationId": "simulate_gdp_api_v1_foundations_economy_gdp_simulate_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/GdpRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GdpResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Simulate Gdp",
+        "tags": [
+          "foundations"
+        ]
+      }
+    },
     "/api/v1/foundations/economy/inequality/info": {
       "get": {
         "operationId": "inequality_info_api_v1_foundations_economy_inequality_info_get",
@@ -24613,6 +27179,68 @@
           }
         },
         "summary": "Simulate Market",
+        "tags": [
+          "foundations"
+        ]
+      }
+    },
+    "/api/v1/foundations/economy/trade/info": {
+      "get": {
+        "operationId": "trade_info_api_v1_foundations_economy_trade_info_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ModelInfo"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Trade Info",
+        "tags": [
+          "foundations"
+        ]
+      }
+    },
+    "/api/v1/foundations/economy/trade/simulate": {
+      "post": {
+        "operationId": "simulate_trade_api_v1_foundations_economy_trade_simulate_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TradeRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TradeResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Simulate Trade",
         "tags": [
           "foundations"
         ]

@@ -1110,6 +1110,19 @@ registry, the experiment log, replay and the 1.6 wiring.
   0 < |x| < 2.2e-308 (422 naming the field; 0 stays valid). The checks' relative scales
   underflowed to 0 on such inputs and gave false Fails or a 500.
 
+### 37. The later IB Foundations modules share one kit (Track A)
+Twelve small modules across all three labs need the same response, form, reopening, comparison and
+export, so these are written once (2026-12-23):
+- **Backend** `foundations/kit.py`: `KitInputs` (strict floats, no subnormals) and one response shape.
+  A module adds typed `parameters`, `result` and `summary`, and gives its graph as named `lines`.
+  `api/routes/foundations_kit.py` builds the registry entry.
+- **Frontend** `lib/foundations/kit/`: one definition per module (fields, "Try this", key numbers,
+  the answer, letters, graphs, tables), drawn by `components/KitLab.tsx`. `ids.ts` is plain data, so
+  the comparison and the run links can import it without the definitions.
+- **Test data** `kit/fixtures.json` holds real responses, written by
+  `backend/scripts/export_kit_fixtures.py`; expected numbers in the tests are worked by hand.
+- Earlier Foundations modules keep their own components; nothing is moved for its own sake.
+
 ## API endpoints
 
 | Method | Path | Purpose |
@@ -1161,6 +1174,11 @@ registry, the experiment log, replay and the 1.6 wiring.
 | GET | `/api/v1/foundations/physics/shm/info`, `.../presets` | IB Foundations P5: model metadata and presets |
 | GET | `/api/v1/foundations/economy/inequality/info`, `.../presets` | IB Foundations E8: model metadata and presets |
 | POST | `/api/v1/foundations/economy/inequality/simulate` | IB Foundations E8: Lorenz curve and grouped Gini before and after a proportional tax with an equal lump-sum transfer, per-group average, net and marginal rates, and per-run checks |
+| GET, POST | `/api/v1/foundations/economy/externalities/info`, `.../simulate` | IB Foundations E4: market, best and policy quantities, welfare loss, permits |
+| GET, POST | `/api/v1/foundations/economy/ad-as/info`, `.../simulate` | IB Foundations E5: AD-AS before and after a change, Keynesian or neoclassical |
+| GET, POST | `/api/v1/foundations/economy/exchange-rate/info`, `.../simulate` | IB Foundations E6: a floating or fixed rate after shifts, and what goods cost |
+| GET, POST | `/api/v1/foundations/economy/trade/info`, `.../simulate` | IB Foundations E7: no trade, free trade and a tariff, quota or subsidy |
+| GET, POST | `/api/v1/foundations/economy/gdp/info`, `.../simulate` | IB Foundations E9: nominal, real and per-person growth, and a weighted price index |
 | POST | `/api/v1/foundations/physics/shm/simulate` | IB Foundations P5: SHM of a spring or a small-angle pendulum over two periods (x, v, a, energies), the 2.3 engine's x, the pendulum's exact period, and per-run checks |
 | GET | `/api/v1/foundations/physics/uncertainty/info`, `.../presets` | IB Foundations P11: model metadata and presets |
 | POST | `/api/v1/foundations/physics/uncertainty/simulate` | IB Foundations P11: two measurements combined by +, −, ×, ÷ or a power: the IB rule, the true worst case, the quadrature spread, a seeded sample and per-run checks |

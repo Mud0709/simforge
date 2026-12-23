@@ -405,6 +405,142 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  "/api/v1/foundations/economy/ad-as/info": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Ad As Info */
+    get: operations["ad_as_info_api_v1_foundations_economy_ad_as_info_get"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/foundations/economy/ad-as/simulate": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** Simulate Foundations Ad As */
+    post: operations["simulate_foundations_ad_as_api_v1_foundations_economy_ad_as_simulate_post"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/foundations/economy/exchange-rate/info": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Exchange Rate Info */
+    get: operations["exchange_rate_info_api_v1_foundations_economy_exchange_rate_info_get"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/foundations/economy/exchange-rate/simulate": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** Simulate Exchange Rate */
+    post: operations["simulate_exchange_rate_api_v1_foundations_economy_exchange_rate_simulate_post"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/foundations/economy/externalities/info": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Externalities Info */
+    get: operations["externalities_info_api_v1_foundations_economy_externalities_info_get"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/foundations/economy/externalities/simulate": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** Simulate Externalities */
+    post: operations["simulate_externalities_api_v1_foundations_economy_externalities_simulate_post"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/foundations/economy/gdp/info": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Gdp Info */
+    get: operations["gdp_info_api_v1_foundations_economy_gdp_info_get"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/foundations/economy/gdp/simulate": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** Simulate Gdp */
+    post: operations["simulate_gdp_api_v1_foundations_economy_gdp_simulate_post"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   "/api/v1/foundations/economy/inequality/info": {
     parameters: {
       query?: never;
@@ -518,6 +654,40 @@ export interface paths {
     put?: never;
     /** Simulate Market */
     post: operations["simulate_market_api_v1_foundations_economy_market_simulate_post"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/foundations/economy/trade/info": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Trade Info */
+    get: operations["trade_info_api_v1_foundations_economy_trade_info_get"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/foundations/economy/trade/simulate": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** Simulate Trade */
+    post: operations["simulate_trade_api_v1_foundations_economy_trade_simulate_post"];
     delete?: never;
     options?: never;
     head?: never;
@@ -2311,6 +2481,26 @@ export interface components {
       /** Unique */
       unique: number;
     };
+    /** Category */
+    Category: {
+      /**
+       * Contribution
+       * @description Points it adds to the inflation rate, a fraction.
+       */
+      contribution: number;
+      /** Name */
+      name: string;
+      /**
+       * Price Index
+       * @description Its price in year 2, with year 1 = 100.
+       */
+      price_index: number;
+      /**
+       * Weight
+       * @description Share of spending, as a fraction of the total.
+       */
+      weight: number;
+    };
     /** CategoryCount */
     CategoryCount: {
       /** Count */
@@ -3521,6 +3711,39 @@ export interface components {
       time_column: components["schemas"]["OlsColumn"];
     };
     /**
+     * Economy
+     * @description Where AD meets AS.
+     */
+    Economy: {
+      /**
+       * Long Run Price Level
+       * @description Neoclassical only: the price level once wages have adjusted (AD meets LRAS).
+       */
+      long_run_price_level: number | null;
+      /** Output */
+      output: number;
+      /**
+       * Output Gap
+       * @description Output minus potential output. On the vertical part of the Keynesian curve: spending at the full-employment price level minus potential output.
+       */
+      output_gap: number;
+      /** Potential Output */
+      potential_output: number;
+      /** Price Level */
+      price_level: number;
+      /**
+       * Region
+       * @description The part of the Keynesian curve; 'short_run' for the neoclassical model.
+       * @enum {string}
+       */
+      region: "spare" | "bottleneck" | "full" | "short_run";
+      /**
+       * Spending
+       * @description C + I + G + (X − M) at a price level of 100.
+       */
+      spending: number;
+    };
+    /**
      * EnergyEnvelopeSeries
      * @description Min and max of (E_n - E_0)/E_0 in at most 200 contiguous bins of nodes.
      */
@@ -3756,6 +3979,242 @@ export interface components {
       /** Value */
       value: string;
     };
+    /** ExchangeRateInputs */
+    ExchangeRateInputs: {
+      /**
+       * Demand Intercept
+       * @description a in Qd = a − bR: pounds wanted at a rate of 0, in £ million.
+       * @default 1500
+       */
+      demand_intercept?: number;
+      /**
+       * Demand Shift
+       * @description Extra pounds wanted at every rate: more exports, higher UK interest rates, investment coming in, or speculators expecting a stronger pound. Below 0 for less.
+       * @default 128
+       */
+      demand_shift?: number;
+      /**
+       * Demand Slope
+       * @description b: how many fewer pounds are wanted per $1 on the rate, in £ million.
+       * @default 800
+       */
+      demand_slope?: number;
+      /**
+       * Export Price
+       * @description Price in pounds of a good made at home.
+       * @default 20
+       */
+      export_price?: number;
+      /**
+       * Import Price
+       * @description Price in dollars of a good made abroad.
+       * @default 50
+       */
+      import_price?: number;
+      /**
+       * Supply Intercept
+       * @description c in Qs = c + dR, 0 or below, in £ million.
+       * @default -100
+       */
+      supply_intercept?: number;
+      /**
+       * Supply Shift
+       * @description Extra pounds offered at every rate: more imports, higher US interest rates, investment going out, or speculators expecting a weaker pound. Below 0 for less.
+       * @default 0
+       */
+      supply_shift?: number;
+      /**
+       * Supply Slope
+       * @description d: how many more pounds are offered per $1 on the rate, in £ million.
+       * @default 480
+       */
+      supply_slope?: number;
+      /**
+       * System
+       * @description Floating: the market sets the rate. Fixed (HL): the central bank holds it.
+       * @default floating
+       * @enum {string}
+       */
+      system?: "floating" | "fixed";
+    };
+    /** ExchangeRateRequest */
+    ExchangeRateRequest: {
+      /**
+       * Demand Intercept
+       * @description a in Qd = a − bR: pounds wanted at a rate of 0, in £ million.
+       * @default 1500
+       */
+      demand_intercept?: number;
+      /**
+       * Demand Shift
+       * @description Extra pounds wanted at every rate: more exports, higher UK interest rates, investment coming in, or speculators expecting a stronger pound. Below 0 for less.
+       * @default 128
+       */
+      demand_shift?: number;
+      /**
+       * Demand Slope
+       * @description b: how many fewer pounds are wanted per $1 on the rate, in £ million.
+       * @default 800
+       */
+      demand_slope?: number;
+      /**
+       * Export Price
+       * @description Price in pounds of a good made at home.
+       * @default 20
+       */
+      export_price?: number;
+      /**
+       * Import Price
+       * @description Price in dollars of a good made abroad.
+       * @default 50
+       */
+      import_price?: number;
+      /**
+       * Save Experiment
+       * @default true
+       */
+      save_experiment?: boolean;
+      /**
+       * Supply Intercept
+       * @description c in Qs = c + dR, 0 or below, in £ million.
+       * @default -100
+       */
+      supply_intercept?: number;
+      /**
+       * Supply Shift
+       * @description Extra pounds offered at every rate: more imports, higher US interest rates, investment going out, or speculators expecting a weaker pound. Below 0 for less.
+       * @default 0
+       */
+      supply_shift?: number;
+      /**
+       * Supply Slope
+       * @description d: how many more pounds are offered per $1 on the rate, in £ million.
+       * @default 480
+       */
+      supply_slope?: number;
+      /**
+       * System
+       * @description Floating: the market sets the rate. Fixed (HL): the central bank holds it.
+       * @default floating
+       * @enum {string}
+       */
+      system?: "floating" | "fixed";
+    };
+    /** ExchangeRateResponse */
+    ExchangeRateResponse: {
+      /** Assumptions */
+      assumptions: components["schemas"]["Assumption"][];
+      /** Checks */
+      checks: components["schemas"]["ValidationCheck"][];
+      /** Equations */
+      equations: components["schemas"]["Equation"][];
+      /** Lines */
+      lines: components["schemas"]["simforge__foundations__kit__Line"][];
+      metadata: components["schemas"]["RunMetadata"];
+      /** Method Note */
+      method_note: string;
+      model: components["schemas"]["ModelInfo"];
+      /**
+       * Notes
+       * @description What a reader must know about this run.
+       */
+      notes: string[];
+      parameters: components["schemas"]["ExchangeRateInputs"];
+      result: components["schemas"]["ExchangeRateResult"];
+      summary: components["schemas"]["ExchangeRateSummary"];
+      /** Units */
+      units: {
+        [key: string]: string;
+      };
+    };
+    /** ExchangeRateResult */
+    ExchangeRateResult: {
+      /**
+       * Bank Buys
+       * @description Fixed only: pounds the central bank buys per day (below 0: sells), £ million.
+       */
+      bank_buys: number;
+      /**
+       * Demand After
+       * @description Pounds wanted by the market at the new rate.
+       */
+      demand_after: number;
+      /**
+       * Dollar Change
+       * @description Change in the dollar's value in pounds, a fraction.
+       */
+      dollar_change: number;
+      /** Export Price After */
+      export_price_after: number;
+      /**
+       * Export Price Before
+       * @description Dollar price of the home good, before.
+       */
+      export_price_before: number;
+      /** Import Price After */
+      import_price_after: number;
+      /**
+       * Import Price Before
+       * @description Pound price of the foreign good, before.
+       */
+      import_price_before: number;
+      /**
+       * Market Rate After
+       * @description Where a floating rate would settle.
+       */
+      market_rate_after: number;
+      /**
+       * Pound Change
+       * @description Change in the pound's value in dollars, a fraction.
+       */
+      pound_change: number;
+      /**
+       * Quantity Before
+       * @description Pounds traded per day, £ million.
+       */
+      quantity_before: number;
+      /**
+       * Rate After
+       * @description Dollars per pound after them (unchanged if fixed).
+       */
+      rate_after: number;
+      /**
+       * Rate Before
+       * @description Dollars per pound before the shifts.
+       */
+      rate_before: number;
+      /**
+       * Reserves Change
+       * @description Fixed only: change in its dollar reserves per day, $ million.
+       */
+      reserves_change: number;
+      /**
+       * Supply After
+       * @description Pounds offered by the market at the new rate.
+       */
+      supply_after: number;
+    };
+    /** ExchangeRateSummary */
+    ExchangeRateSummary: {
+      /** Bank Buys */
+      bank_buys: number;
+      /** Export Price After */
+      export_price_after: number;
+      /** Import Price After */
+      import_price_after: number;
+      /** Market Rate After */
+      market_rate_after: number;
+      /** Pound Change */
+      pound_change: number;
+      /** Rate After */
+      rate_after: number;
+      /** Rate Before */
+      rate_before: number;
+      /** Reserves Change */
+      reserves_change: number;
+      /** System */
+      system: string;
+    };
     /** ExploreColumn */
     ExploreColumn: {
       /**
@@ -3866,6 +4325,219 @@ export interface components {
        * @default -3
        */
       v1?: number;
+    };
+    /** ExternalitiesInputs */
+    ExternalitiesInputs: {
+      /**
+       * Demand Intercept
+       * @description a in Qd = a - bP: the quantity demanded at a price of 0.
+       * @default 1000
+       */
+      demand_intercept?: number;
+      /**
+       * Demand Slope
+       * @description b in Qd = a - bP: how many fewer units are demanded per $1 on the price.
+       * @default 50
+       */
+      demand_slope?: number;
+      /**
+       * External Amount
+       * @description The harm or benefit each unit brings to other people, in $.
+       * @default 3
+       */
+      external_amount?: number;
+      /**
+       * Externality
+       * @description Who causes the side effect, and whether it harms or helps other people.
+       * @default negative_production
+       * @enum {string}
+       */
+      externality?:
+        | "negative_production"
+        | "negative_consumption"
+        | "positive_production"
+        | "positive_consumption";
+      /**
+       * Permit Quantity
+       * @description How many units the permits (or a legal limit) allow.
+       * @default 450
+       */
+      permit_quantity?: number;
+      /**
+       * Policy
+       * @description What the government does.
+       * @default none
+       * @enum {string}
+       */
+      policy?: "none" | "tax" | "subsidy" | "permits";
+      /**
+       * Policy Rate
+       * @description The tax or subsidy on each unit, in $.
+       * @default 3
+       */
+      policy_rate?: number;
+      /**
+       * Supply Intercept
+       * @description c in Qs = c + dP, 0 or below: nothing is supplied until the price passes -c/d.
+       * @default -200
+       */
+      supply_intercept?: number;
+      /**
+       * Supply Slope
+       * @description d in Qs = c + dP: how many more units are supplied per $1 on the price.
+       * @default 100
+       */
+      supply_slope?: number;
+    };
+    /** ExternalitiesRequest */
+    ExternalitiesRequest: {
+      /**
+       * Demand Intercept
+       * @description a in Qd = a - bP: the quantity demanded at a price of 0.
+       * @default 1000
+       */
+      demand_intercept?: number;
+      /**
+       * Demand Slope
+       * @description b in Qd = a - bP: how many fewer units are demanded per $1 on the price.
+       * @default 50
+       */
+      demand_slope?: number;
+      /**
+       * External Amount
+       * @description The harm or benefit each unit brings to other people, in $.
+       * @default 3
+       */
+      external_amount?: number;
+      /**
+       * Externality
+       * @description Who causes the side effect, and whether it harms or helps other people.
+       * @default negative_production
+       * @enum {string}
+       */
+      externality?:
+        | "negative_production"
+        | "negative_consumption"
+        | "positive_production"
+        | "positive_consumption";
+      /**
+       * Permit Quantity
+       * @description How many units the permits (or a legal limit) allow.
+       * @default 450
+       */
+      permit_quantity?: number;
+      /**
+       * Policy
+       * @description What the government does.
+       * @default none
+       * @enum {string}
+       */
+      policy?: "none" | "tax" | "subsidy" | "permits";
+      /**
+       * Policy Rate
+       * @description The tax or subsidy on each unit, in $.
+       * @default 3
+       */
+      policy_rate?: number;
+      /**
+       * Save Experiment
+       * @default true
+       */
+      save_experiment?: boolean;
+      /**
+       * Supply Intercept
+       * @description c in Qs = c + dP, 0 or below: nothing is supplied until the price passes -c/d.
+       * @default -200
+       */
+      supply_intercept?: number;
+      /**
+       * Supply Slope
+       * @description d in Qs = c + dP: how many more units are supplied per $1 on the price.
+       * @default 100
+       */
+      supply_slope?: number;
+    };
+    /** ExternalitiesResponse */
+    ExternalitiesResponse: {
+      /** Assumptions */
+      assumptions: components["schemas"]["Assumption"][];
+      /** Checks */
+      checks: components["schemas"]["ValidationCheck"][];
+      /** Equations */
+      equations: components["schemas"]["Equation"][];
+      /** Lines */
+      lines: components["schemas"]["simforge__foundations__kit__Line"][];
+      metadata: components["schemas"]["RunMetadata"];
+      /** Method Note */
+      method_note: string;
+      model: components["schemas"]["ModelInfo"];
+      /**
+       * Notes
+       * @description What a reader must know about this run.
+       */
+      notes: string[];
+      parameters: components["schemas"]["ExternalitiesInputs"];
+      result: components["schemas"]["ExternalitiesResult"];
+      summary: components["schemas"]["ExternalitiesSummary"];
+      /** Units */
+      units: {
+        [key: string]: string;
+      };
+    };
+    /** ExternalitiesResult */
+    ExternalitiesResult: {
+      /** @description The market with the policy. */
+      after: components["schemas"]["Outcome"];
+      /** @description The social optimum, where MSB = MSC. */
+      best: components["schemas"]["Outcome"];
+      /**
+       * Best Rate
+       * @description The tax or subsidy that reaches the best quantity.
+       */
+      best_rate: number;
+      /**
+       * Binding
+       * @description False when the policy changes nothing.
+       */
+      binding: boolean;
+      /**
+       * Government Revenue
+       * @description Tax collected; negative for a subsidy paid.
+       */
+      government_revenue: number;
+      /** @description The free market. */
+      market: components["schemas"]["Outcome"];
+      /**
+       * Permit Price
+       * @description What a permit is worth; 0 if the limit is not met.
+       */
+      permit_price: number;
+      /**
+       * Permit Value
+       * @description Permit price × permits used: revenue only if sold.
+       */
+      permit_value: number;
+    };
+    /** ExternalitiesSummary */
+    ExternalitiesSummary: {
+      /** Best Quantity */
+      best_quantity: number;
+      /** Externality */
+      externality: string;
+      /** Government Revenue */
+      government_revenue: number;
+      /** Market Quantity */
+      market_quantity: number;
+      /** Permit Price */
+      permit_price: number;
+      /** Policy */
+      policy: string;
+      /** Quantity After */
+      quantity_after: number;
+      /** Welfare Loss After */
+      welfare_loss_after: number;
+      /** Welfare Loss Before */
+      welfare_loss_before: number;
     };
     /** Extreme */
     Extreme: {
@@ -4406,6 +5078,243 @@ export interface components {
        * @enum {string}
        */
       op: "forward_fill";
+    };
+    /** FoundationsAdAsInputs */
+    FoundationsAdAsInputs: {
+      /**
+       * Ad Slope
+       * @description How much less is bought per index point on the price level, in $ billion.
+       * @default 5
+       */
+      ad_slope?: number;
+      /**
+       * Consumption
+       * @description Consumption C at a price level of 100, in $ billion.
+       * @default 450
+       */
+      consumption?: number;
+      /**
+       * Consumption Change
+       * @description Change in consumption, in $ billion.
+       * @default 0
+       */
+      consumption_change?: number;
+      /**
+       * Cost Shock
+       * @description How far higher costs lift short-run supply, in index points; below 0 for lower costs.
+       * @default 0
+       */
+      cost_shock?: number;
+      /**
+       * Government
+       * @description Government spending G at a price level of 100, in $ billion.
+       * @default 180
+       */
+      government?: number;
+      /**
+       * Government Change
+       * @description Change in government spending, in $ billion.
+       * @default 50
+       */
+      government_change?: number;
+      /**
+       * Investment
+       * @description Investment I at a price level of 100, in $ billion.
+       * @default 120
+       */
+      investment?: number;
+      /**
+       * Investment Change
+       * @description Change in investment, in $ billion.
+       * @default 0
+       */
+      investment_change?: number;
+      /**
+       * Net Exports
+       * @description Net exports X − M at a price level of 100, in $ billion.
+       * @default -20
+       */
+      net_exports?: number;
+      /**
+       * Net Exports Change
+       * @description Change in net exports, in $ billion.
+       * @default 0
+       */
+      net_exports_change?: number;
+      /**
+       * Potential Change
+       * @description Change in potential output (more or better resources), in $ billion.
+       * @default 0
+       */
+      potential_change?: number;
+      /**
+       * Potential Output
+       * @description Output at full employment, in $ billion.
+       * @default 1000
+       */
+      potential_output?: number;
+      /**
+       * Sras Slope
+       * @description Neoclassical only: how much more firms make in the short run per index point on the price level, in $ billion.
+       * @default 10
+       */
+      sras_slope?: number;
+      /**
+       * Supply Model
+       * @description Which aggregate supply curve to use.
+       * @default keynesian
+       * @enum {string}
+       */
+      supply_model?: "keynesian" | "neoclassical";
+    };
+    /** FoundationsAdAsRequest */
+    FoundationsAdAsRequest: {
+      /**
+       * Ad Slope
+       * @description How much less is bought per index point on the price level, in $ billion.
+       * @default 5
+       */
+      ad_slope?: number;
+      /**
+       * Consumption
+       * @description Consumption C at a price level of 100, in $ billion.
+       * @default 450
+       */
+      consumption?: number;
+      /**
+       * Consumption Change
+       * @description Change in consumption, in $ billion.
+       * @default 0
+       */
+      consumption_change?: number;
+      /**
+       * Cost Shock
+       * @description How far higher costs lift short-run supply, in index points; below 0 for lower costs.
+       * @default 0
+       */
+      cost_shock?: number;
+      /**
+       * Government
+       * @description Government spending G at a price level of 100, in $ billion.
+       * @default 180
+       */
+      government?: number;
+      /**
+       * Government Change
+       * @description Change in government spending, in $ billion.
+       * @default 50
+       */
+      government_change?: number;
+      /**
+       * Investment
+       * @description Investment I at a price level of 100, in $ billion.
+       * @default 120
+       */
+      investment?: number;
+      /**
+       * Investment Change
+       * @description Change in investment, in $ billion.
+       * @default 0
+       */
+      investment_change?: number;
+      /**
+       * Net Exports
+       * @description Net exports X − M at a price level of 100, in $ billion.
+       * @default -20
+       */
+      net_exports?: number;
+      /**
+       * Net Exports Change
+       * @description Change in net exports, in $ billion.
+       * @default 0
+       */
+      net_exports_change?: number;
+      /**
+       * Potential Change
+       * @description Change in potential output (more or better resources), in $ billion.
+       * @default 0
+       */
+      potential_change?: number;
+      /**
+       * Potential Output
+       * @description Output at full employment, in $ billion.
+       * @default 1000
+       */
+      potential_output?: number;
+      /**
+       * Save Experiment
+       * @default true
+       */
+      save_experiment?: boolean;
+      /**
+       * Sras Slope
+       * @description Neoclassical only: how much more firms make in the short run per index point on the price level, in $ billion.
+       * @default 10
+       */
+      sras_slope?: number;
+      /**
+       * Supply Model
+       * @description Which aggregate supply curve to use.
+       * @default keynesian
+       * @enum {string}
+       */
+      supply_model?: "keynesian" | "neoclassical";
+    };
+    /** FoundationsAdAsResponse */
+    FoundationsAdAsResponse: {
+      /** Assumptions */
+      assumptions: components["schemas"]["Assumption"][];
+      /** Checks */
+      checks: components["schemas"]["ValidationCheck"][];
+      /** Equations */
+      equations: components["schemas"]["Equation"][];
+      /** Lines */
+      lines: components["schemas"]["simforge__foundations__kit__Line"][];
+      metadata: components["schemas"]["RunMetadata"];
+      /** Method Note */
+      method_note: string;
+      model: components["schemas"]["ModelInfo"];
+      /**
+       * Notes
+       * @description What a reader must know about this run.
+       */
+      notes: string[];
+      parameters: components["schemas"]["FoundationsAdAsInputs"];
+      result: components["schemas"]["FoundationsAdAsResult"];
+      summary: components["schemas"]["FoundationsAdAsSummary"];
+      /** Units */
+      units: {
+        [key: string]: string;
+      };
+    };
+    /** FoundationsAdAsResult */
+    FoundationsAdAsResult: {
+      after: components["schemas"]["Economy"];
+      before: components["schemas"]["Economy"];
+      /**
+       * Inflation
+       * @description Change in the price level as a fraction of its start.
+       */
+      inflation: number;
+      /** Output Change */
+      output_change: number;
+    };
+    /** FoundationsAdAsSummary */
+    FoundationsAdAsSummary: {
+      /** Long Run Price Level After */
+      long_run_price_level_after: number | null;
+      /** Output After */
+      output_after: number;
+      /** Output Before */
+      output_before: number;
+      /** Output Gap After */
+      output_gap_after: number;
+      /** Price Level After */
+      price_level_after: number;
+      /** Price Level Before */
+      price_level_before: number;
+      /** Supply Model */
+      supply_model: string;
     };
     /** FoundationsCollisionsRequest */
     FoundationsCollisionsRequest: {
@@ -4998,6 +5907,271 @@ export interface components {
        */
       mass: number;
     };
+    /** GdpInputs */
+    GdpInputs: {
+      /**
+       * Deflator 1
+       * @description GDP deflator in year 1: 100 in the base year.
+       * @default 100
+       */
+      deflator_1?: number;
+      /**
+       * Deflator 2
+       * @description GDP deflator in year 2: 100 in the base year.
+       * @default 104
+       */
+      deflator_2?: number;
+      /**
+       * Food Rise
+       * @description How much the price of food rose from year 1 to year 2, in %.
+       * @default 8
+       */
+      food_rise?: number;
+      /**
+       * Food Weight
+       * @description Share of household spending on food in year 1. Any scale.
+       * @default 20
+       */
+      food_weight?: number;
+      /**
+       * Housing Rise
+       * @description How much the price of housing rose from year 1 to year 2, in %.
+       * @default 5
+       */
+      housing_rise?: number;
+      /**
+       * Housing Weight
+       * @description Share of household spending on housing in year 1. Any scale.
+       * @default 35
+       */
+      housing_weight?: number;
+      /**
+       * Income Abroad 1
+       * @description Income residents earn abroad minus income sent abroad in year 1, $ billion.
+       * @default -10
+       */
+      income_abroad_1?: number;
+      /**
+       * Income Abroad 2
+       * @description Income residents earn abroad minus income sent abroad in year 2, $ billion.
+       * @default -12
+       */
+      income_abroad_2?: number;
+      /**
+       * Nominal Gdp 1
+       * @description Nominal GDP in year 1, in $ billion.
+       * @default 500
+       */
+      nominal_gdp_1?: number;
+      /**
+       * Nominal Gdp 2
+       * @description Nominal GDP in year 2, in $ billion.
+       * @default 530
+       */
+      nominal_gdp_2?: number;
+      /**
+       * Other Rise
+       * @description How much the price of everything else rose from year 1 to year 2, in %.
+       * @default 3
+       */
+      other_rise?: number;
+      /**
+       * Other Weight
+       * @description Share of household spending on everything else in year 1. Any scale.
+       * @default 30
+       */
+      other_weight?: number;
+      /**
+       * Population 1
+       * @description Population in year 1, in millions.
+       * @default 50
+       */
+      population_1?: number;
+      /**
+       * Population 2
+       * @description Population in year 2, in millions.
+       * @default 51.5
+       */
+      population_2?: number;
+      /**
+       * Transport Rise
+       * @description How much the price of transport rose from year 1 to year 2, in %.
+       * @default -2
+       */
+      transport_rise?: number;
+      /**
+       * Transport Weight
+       * @description Share of household spending on transport in year 1. Any scale.
+       * @default 15
+       */
+      transport_weight?: number;
+    };
+    /** GdpRequest */
+    GdpRequest: {
+      /**
+       * Deflator 1
+       * @description GDP deflator in year 1: 100 in the base year.
+       * @default 100
+       */
+      deflator_1?: number;
+      /**
+       * Deflator 2
+       * @description GDP deflator in year 2: 100 in the base year.
+       * @default 104
+       */
+      deflator_2?: number;
+      /**
+       * Food Rise
+       * @description How much the price of food rose from year 1 to year 2, in %.
+       * @default 8
+       */
+      food_rise?: number;
+      /**
+       * Food Weight
+       * @description Share of household spending on food in year 1. Any scale.
+       * @default 20
+       */
+      food_weight?: number;
+      /**
+       * Housing Rise
+       * @description How much the price of housing rose from year 1 to year 2, in %.
+       * @default 5
+       */
+      housing_rise?: number;
+      /**
+       * Housing Weight
+       * @description Share of household spending on housing in year 1. Any scale.
+       * @default 35
+       */
+      housing_weight?: number;
+      /**
+       * Income Abroad 1
+       * @description Income residents earn abroad minus income sent abroad in year 1, $ billion.
+       * @default -10
+       */
+      income_abroad_1?: number;
+      /**
+       * Income Abroad 2
+       * @description Income residents earn abroad minus income sent abroad in year 2, $ billion.
+       * @default -12
+       */
+      income_abroad_2?: number;
+      /**
+       * Nominal Gdp 1
+       * @description Nominal GDP in year 1, in $ billion.
+       * @default 500
+       */
+      nominal_gdp_1?: number;
+      /**
+       * Nominal Gdp 2
+       * @description Nominal GDP in year 2, in $ billion.
+       * @default 530
+       */
+      nominal_gdp_2?: number;
+      /**
+       * Other Rise
+       * @description How much the price of everything else rose from year 1 to year 2, in %.
+       * @default 3
+       */
+      other_rise?: number;
+      /**
+       * Other Weight
+       * @description Share of household spending on everything else in year 1. Any scale.
+       * @default 30
+       */
+      other_weight?: number;
+      /**
+       * Population 1
+       * @description Population in year 1, in millions.
+       * @default 50
+       */
+      population_1?: number;
+      /**
+       * Population 2
+       * @description Population in year 2, in millions.
+       * @default 51.5
+       */
+      population_2?: number;
+      /**
+       * Save Experiment
+       * @default true
+       */
+      save_experiment?: boolean;
+      /**
+       * Transport Rise
+       * @description How much the price of transport rose from year 1 to year 2, in %.
+       * @default -2
+       */
+      transport_rise?: number;
+      /**
+       * Transport Weight
+       * @description Share of household spending on transport in year 1. Any scale.
+       * @default 15
+       */
+      transport_weight?: number;
+    };
+    /** GdpResponse */
+    GdpResponse: {
+      /** Assumptions */
+      assumptions: components["schemas"]["Assumption"][];
+      /** Checks */
+      checks: components["schemas"]["ValidationCheck"][];
+      /** Equations */
+      equations: components["schemas"]["Equation"][];
+      /** Lines */
+      lines: components["schemas"]["simforge__foundations__kit__Line"][];
+      metadata: components["schemas"]["RunMetadata"];
+      /** Method Note */
+      method_note: string;
+      model: components["schemas"]["ModelInfo"];
+      /**
+       * Notes
+       * @description What a reader must know about this run.
+       */
+      notes: string[];
+      parameters: components["schemas"]["GdpInputs"];
+      result: components["schemas"]["GdpResult"];
+      summary: components["schemas"]["GdpSummary"];
+      /** Units */
+      units: {
+        [key: string]: string;
+      };
+    };
+    /** GdpResult */
+    GdpResult: {
+      /** Categories */
+      categories: components["schemas"]["Category"][];
+      growth: components["schemas"]["Growth"];
+      /**
+       * Inflation
+       * @description (index − 100)/100: the inflation rate.
+       */
+      inflation: number;
+      /**
+       * Price Index
+       * @description Weighted price index in year 2, year 1 = 100 (HL).
+       */
+      price_index: number;
+      year_1: components["schemas"]["Year"];
+      year_2: components["schemas"]["Year"];
+    };
+    /** GdpSummary */
+    GdpSummary: {
+      /** Inflation */
+      inflation: number;
+      /** Nominal Growth */
+      nominal_growth: number;
+      /** Real Gdp Per Person 1 */
+      real_gdp_per_person_1: number;
+      /** Real Gdp Per Person 2 */
+      real_gdp_per_person_2: number;
+      /** Real Gni Per Person 2 */
+      real_gni_per_person_2: number;
+      /** Real Growth */
+      real_growth: number;
+      /** Real Growth Per Person */
+      real_growth_per_person: number;
+    };
     /** GraphPoint */
     GraphPoint: {
       /**
@@ -5030,9 +6204,11 @@ export interface components {
     /** GraphingOut */
     GraphingOut: {
       /** @description When no line fits: the line from the bottom of the first bar to the top of the last (by x), the usual by-eye construction; None otherwise. */
-      fallback_max: components["schemas"]["Line"] | null;
+      fallback_max:
+        components["schemas"]["simforge__foundations__physics__graphing__schemas__Line"] | null;
       /** @description From the top of the first bar to the bottom of the last. */
-      fallback_min: components["schemas"]["Line"] | null;
+      fallback_min:
+        components["schemas"]["simforge__foundations__physics__graphing__schemas__Line"] | null;
       /**
        * Gradient Se
        * @description Standard error of the least-squares gradient from the residuals, √(Σr²/((n − 2)·Sxx)) (extension).
@@ -5059,7 +6235,7 @@ export interface components {
        */
       intercept_uncertainty: number;
       /** @description Ordinary least squares (extension: not in the IB guide). */
-      least_squares: components["schemas"]["Line"];
+      least_squares: components["schemas"]["simforge__foundations__physics__graphing__schemas__Line"];
       /**
        * Line Fits All
        * @description Whether any straight line passes through every error bar.
@@ -5071,9 +6247,11 @@ export interface components {
        */
       ls_fits_all: boolean;
       /** @description The line through every bar with the largest gradient (None when none fits). */
-      max_line: components["schemas"]["Line"] | null;
+      max_line:
+        components["schemas"]["simforge__foundations__physics__graphing__schemas__Line"] | null;
       /** @description The line through every bar with the smallest gradient. */
-      min_line: components["schemas"]["Line"] | null;
+      min_line:
+        components["schemas"]["simforge__foundations__physics__graphing__schemas__Line"] | null;
       /** N Points */
       n_points: number;
     };
@@ -5123,6 +6301,24 @@ export interface components {
       tax_paid: number;
       /** Transfer Received */
       transfer_received: number;
+    };
+    /**
+     * Growth
+     * @description Changes from year 1 to year 2, as fractions.
+     */
+    Growth: {
+      /** Deflator */
+      deflator: number;
+      /** Nominal Gdp */
+      nominal_gdp: number;
+      /** Population */
+      population: number;
+      /** Real Gdp */
+      real_gdp: number;
+      /** Real Gdp Per Person */
+      real_gdp_per_person: number;
+      /** Real Gni Per Person */
+      real_gni_per_person: number;
     };
     /**
      * GrowthFit
@@ -6006,13 +7202,6 @@ export interface components {
       p_value: number | null;
       /** Statistic */
       statistic: number | null;
-    };
-    /** Line */
-    Line: {
-      /** Gradient */
-      gradient: number;
-      /** Intercept */
-      intercept: number;
     };
     /**
      * LineMotion
@@ -8535,6 +9724,34 @@ export interface components {
       phase_lag: number;
     };
     /**
+     * Outcome
+     * @description The market at one quantity.
+     */
+    Outcome: {
+      /**
+       * Buyers Pay
+       * @description Price buyers pay: marginal private benefit there.
+       */
+      buyers_pay: number;
+      /**
+       * External Total
+       * @description Total harm (negative) or benefit to others.
+       */
+      external_total: number;
+      /** Quantity */
+      quantity: number;
+      /**
+       * Sellers Get
+       * @description Price sellers keep: marginal private cost there.
+       */
+      sellers_get: number;
+      /**
+       * Welfare Loss
+       * @description ½(Q − Q_opt)²/k: the welfare-loss triangle (HL).
+       */
+      welfare_loss: number;
+    };
+    /**
      * OutcomeState
      * @description The market without (before) or with (after) the intervention.
      */
@@ -9679,7 +10896,12 @@ export interface components {
         | components["schemas"]["FoundationsUncertaintyResponse"]
         | components["schemas"]["FoundationsGraphingResponse"]
         | components["schemas"]["InequalityResponse"]
-        | components["schemas"]["InterventionResponse"];
+        | components["schemas"]["InterventionResponse"]
+        | components["schemas"]["ExternalitiesResponse"]
+        | components["schemas"]["FoundationsAdAsResponse"]
+        | components["schemas"]["ExchangeRateResponse"]
+        | components["schemas"]["TradeResponse"]
+        | components["schemas"]["GdpResponse"];
     };
     /**
      * ReferenceLine
@@ -11556,6 +12778,258 @@ export interface components {
       /** Swing */
       swing: number | null;
     };
+    /** TradeInputs */
+    TradeInputs: {
+      /**
+       * Demand Intercept
+       * @description a in Qd = a - bP: the quantity demanded at a price of 0.
+       * @default 1000
+       */
+      demand_intercept?: number;
+      /**
+       * Demand Slope
+       * @description b in Qd = a - bP: how many fewer units are demanded per $1 on the price.
+       * @default 50
+       */
+      demand_slope?: number;
+      /**
+       * Policy
+       * @description How the government protects firms.
+       * @default none
+       * @enum {string}
+       */
+      policy?: "none" | "tariff" | "quota" | "subsidy";
+      /**
+       * Quota
+       * @description The most units that may be imported.
+       * @default 150
+       */
+      quota?: number;
+      /**
+       * Subsidy
+       * @description Paid to home firms for each unit made, in $.
+       * @default 1
+       */
+      subsidy?: number;
+      /**
+       * Supply Intercept
+       * @description c in Qs = c + dP, 0 or below: nothing is supplied until the price passes -c/d.
+       * @default -200
+       */
+      supply_intercept?: number;
+      /**
+       * Supply Slope
+       * @description d in Qs = c + dP: how many more units are supplied per $1 on the price.
+       * @default 100
+       */
+      supply_slope?: number;
+      /**
+       * Tariff
+       * @description Tax on each import, in $.
+       * @default 1
+       */
+      tariff?: number;
+      /**
+       * World Price
+       * @description The price on the world market, in $.
+       * @default 5
+       */
+      world_price?: number;
+    };
+    /** TradeRequest */
+    TradeRequest: {
+      /**
+       * Demand Intercept
+       * @description a in Qd = a - bP: the quantity demanded at a price of 0.
+       * @default 1000
+       */
+      demand_intercept?: number;
+      /**
+       * Demand Slope
+       * @description b in Qd = a - bP: how many fewer units are demanded per $1 on the price.
+       * @default 50
+       */
+      demand_slope?: number;
+      /**
+       * Policy
+       * @description How the government protects firms.
+       * @default none
+       * @enum {string}
+       */
+      policy?: "none" | "tariff" | "quota" | "subsidy";
+      /**
+       * Quota
+       * @description The most units that may be imported.
+       * @default 150
+       */
+      quota?: number;
+      /**
+       * Save Experiment
+       * @default true
+       */
+      save_experiment?: boolean;
+      /**
+       * Subsidy
+       * @description Paid to home firms for each unit made, in $.
+       * @default 1
+       */
+      subsidy?: number;
+      /**
+       * Supply Intercept
+       * @description c in Qs = c + dP, 0 or below: nothing is supplied until the price passes -c/d.
+       * @default -200
+       */
+      supply_intercept?: number;
+      /**
+       * Supply Slope
+       * @description d in Qs = c + dP: how many more units are supplied per $1 on the price.
+       * @default 100
+       */
+      supply_slope?: number;
+      /**
+       * Tariff
+       * @description Tax on each import, in $.
+       * @default 1
+       */
+      tariff?: number;
+      /**
+       * World Price
+       * @description The price on the world market, in $.
+       * @default 5
+       */
+      world_price?: number;
+    };
+    /** TradeResponse */
+    TradeResponse: {
+      /** Assumptions */
+      assumptions: components["schemas"]["Assumption"][];
+      /** Checks */
+      checks: components["schemas"]["ValidationCheck"][];
+      /** Equations */
+      equations: components["schemas"]["Equation"][];
+      /** Lines */
+      lines: components["schemas"]["simforge__foundations__kit__Line"][];
+      metadata: components["schemas"]["RunMetadata"];
+      /** Method Note */
+      method_note: string;
+      model: components["schemas"]["ModelInfo"];
+      /**
+       * Notes
+       * @description What a reader must know about this run.
+       */
+      notes: string[];
+      parameters: components["schemas"]["TradeInputs"];
+      result: components["schemas"]["TradeResult"];
+      summary: components["schemas"]["TradeSummary"];
+      /** Units */
+      units: {
+        [key: string]: string;
+      };
+    };
+    /** TradeResult */
+    TradeResult: {
+      after: components["schemas"]["TradeState"];
+      /**
+       * Binding
+       * @description False when the policy changes nothing.
+       */
+      binding: boolean;
+      /**
+       * Consumption Loss
+       * @description Welfare lost because less is bought.
+       */
+      consumption_loss: number;
+      /**
+       * Exporter
+       * @description True when the world price is above the home price.
+       */
+      exporter: boolean;
+      free_trade: components["schemas"]["TradeState"];
+      /**
+       * Gain From Trade
+       * @description Free-trade welfare − welfare with no trade.
+       */
+      gain_from_trade: number;
+      no_trade: components["schemas"]["TradeState"];
+      /**
+       * Production Loss
+       * @description Welfare lost making at home what is cheaper abroad.
+       */
+      production_loss: number;
+      /**
+       * Quota Rent
+       * @description The quota's extra price × imports: here foreign sellers keep it.
+       */
+      quota_rent: number;
+    };
+    /**
+     * TradeState
+     * @description The home market in one situation.
+     */
+    TradeState: {
+      /**
+       * Bought
+       * @description Units bought at home.
+       */
+      bought: number;
+      /** Buyers Pay */
+      buyers_pay: number;
+      /** Consumer Surplus */
+      consumer_surplus: number;
+      /**
+       * Firms Get
+       * @description What home firms get per unit, any subsidy included.
+       */
+      firms_get: number;
+      /**
+       * Government
+       * @description Tariff revenue, or minus the subsidy paid.
+       */
+      government: number;
+      /**
+       * Imports
+       * @description Bought − made; below 0 the country exports.
+       */
+      imports: number;
+      /**
+       * Made
+       * @description Units made at home.
+       */
+      made: number;
+      /** Producer Surplus */
+      producer_surplus: number;
+      /**
+       * Trade Value
+       * @description Paid to foreign sellers for imports, or earned from exports (below 0).
+       */
+      trade_value: number;
+      /**
+       * Welfare
+       * @description Consumer + producer surplus + government.
+       */
+      welfare: number;
+    };
+    /** TradeSummary */
+    TradeSummary: {
+      /** Consumer Surplus Change */
+      consumer_surplus_change: number;
+      /** Government */
+      government: number;
+      /** Imports After */
+      imports_after: number;
+      /** Imports Free */
+      imports_free: number;
+      /** Policy */
+      policy: string;
+      /** Price After */
+      price_after: number;
+      /** Price No Trade */
+      price_no_trade: number;
+      /** Producer Surplus Change */
+      producer_surplus_change: number;
+      /** Welfare Change */
+      welfare_change: number;
+    };
     /** TrajectorySample */
     TrajectorySample: {
       /**
@@ -12094,6 +13568,60 @@ export interface components {
       x: number[];
       /** Y */
       y: number[];
+    };
+    /** Year */
+    Year: {
+      /** Nominal Gdp */
+      nominal_gdp: number;
+      /**
+       * Nominal Gni
+       * @description GDP + net income from abroad.
+       */
+      nominal_gni: number;
+      /**
+       * Real Gdp
+       * @description Nominal GDP ÷ deflator × 100, in base-year prices.
+       */
+      real_gdp: number;
+      /**
+       * Real Gdp Per Person
+       * @description In $ per person.
+       */
+      real_gdp_per_person: number;
+      /** Real Gni */
+      real_gni: number;
+      /**
+       * Real Gni Per Person
+       * @description In $ per person.
+       */
+      real_gni_per_person: number;
+    };
+    /**
+     * Line
+     * @description One line, set of points or outline of an area on a module's graph.
+     */
+    simforge__foundations__kit__Line: {
+      /**
+       * Id
+       * @description Stable name; the page picks the colour and style by it.
+       */
+      id: string;
+      /**
+       * Label
+       * @description What the legend says.
+       */
+      label: string;
+      /** X */
+      x: number[];
+      /** Y */
+      y: number[];
+    };
+    /** Line */
+    simforge__foundations__physics__graphing__schemas__Line: {
+      /** Gradient */
+      gradient: number;
+      /** Intercept */
+      intercept: number;
     };
     /** LineCurves */
     simforge__foundations__physics__gravity__schemas__LineCurves: {
@@ -12956,6 +14484,218 @@ export interface operations {
       };
     };
   };
+  ad_as_info_api_v1_foundations_economy_ad_as_info_get: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ModelInfo"];
+        };
+      };
+    };
+  };
+  simulate_foundations_ad_as_api_v1_foundations_economy_ad_as_simulate_post: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["FoundationsAdAsRequest"];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["FoundationsAdAsResponse"];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  exchange_rate_info_api_v1_foundations_economy_exchange_rate_info_get: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ModelInfo"];
+        };
+      };
+    };
+  };
+  simulate_exchange_rate_api_v1_foundations_economy_exchange_rate_simulate_post: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["ExchangeRateRequest"];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ExchangeRateResponse"];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  externalities_info_api_v1_foundations_economy_externalities_info_get: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ModelInfo"];
+        };
+      };
+    };
+  };
+  simulate_externalities_api_v1_foundations_economy_externalities_simulate_post: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["ExternalitiesRequest"];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ExternalitiesResponse"];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  gdp_info_api_v1_foundations_economy_gdp_info_get: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ModelInfo"];
+        };
+      };
+    };
+  };
+  simulate_gdp_api_v1_foundations_economy_gdp_simulate_post: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["GdpRequest"];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["GdpResponse"];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
   inequality_info_api_v1_foundations_economy_inequality_info_get: {
     parameters: {
       query?: never;
@@ -13124,6 +14864,59 @@ export interface operations {
         };
         content: {
           "application/json": components["schemas"]["MarketResponse"];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  trade_info_api_v1_foundations_economy_trade_info_get: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ModelInfo"];
+        };
+      };
+    };
+  };
+  simulate_trade_api_v1_foundations_economy_trade_simulate_post: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["TradeRequest"];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["TradeResponse"];
         };
       };
       /** @description Validation Error */

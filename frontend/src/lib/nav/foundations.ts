@@ -95,6 +95,51 @@ export const ECONOMICS: readonly ModuleCard[] = [
       "Set each group's income to get the Lorenz curve and the Gini coefficient. Then add a tax " +
       "and a transfer and see how much they change.",
   },
+  {
+    name: "Externalities",
+    syllabus: "2.8 market failure",
+    href: "/foundations/economy/externalities",
+    question: "How much is best for everyone?",
+    description:
+      "A good that harms or helps people outside the market. Try a tax, a subsidy or permits " +
+      "and see how much of the lost welfare comes back.",
+  },
+  {
+    name: "The AD-AS diagram",
+    syllabus: "3.2 aggregate demand and supply",
+    href: "/foundations/economy/ad-as",
+    question: "Does more spending bring more output, or just higher prices?",
+    description:
+      "Change spending, costs or potential output and compare the Keynesian and neoclassical " +
+      "supply curves.",
+  },
+  {
+    name: "Exchange rates",
+    syllabus: "4.5 (fixed rates HL)",
+    href: "/foundations/economy/exchange-rate",
+    question: "What makes a currency stronger?",
+    description:
+      "Shift the demand for pounds or their supply, see the rate move, and see what that does to " +
+      "the prices of exports and imports.",
+  },
+  {
+    name: "Trade and protection",
+    syllabus: "4.1 and 4.2 (calculations HL)",
+    href: "/foundations/economy/trade",
+    question: "Who wins from trade, and who loses?",
+    description:
+      "Open a market to the world price, then protect it with a tariff, a quota or a subsidy " +
+      "and count who gains and who pays.",
+  },
+  {
+    name: "Measuring GDP and inflation",
+    syllabus: "3.1 and 3.3 (weighted index HL)",
+    href: "/foundations/economy/gdp",
+    question: "Are people really better off?",
+    description:
+      "Take rising prices and a growing population out of GDP, and build an inflation rate from " +
+      "a weighted price index.",
+  },
 ];
 
 export const MATHS: readonly ModuleCard[] = [

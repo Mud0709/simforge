@@ -52,6 +52,9 @@ import type {
   FoundationsGraphingResponse,
   FoundationsKinematicsResponse,
 } from "@/lib/api/client";
+import { kitTables } from "@/lib/foundations/kit";
+import { isKit } from "@/lib/foundations/kit/ids";
+import type { KitResponse } from "@/lib/foundations/kit/types";
 import type { Cell, Column, Table } from "./csv";
 
 type Units = Record<string, string> | undefined;
@@ -1861,6 +1864,7 @@ export function overfitTables(r: OverfitResponse): Table[] {
 }
 
 export type ExportableResponse =
+  | KitResponse
   | OverfitResponse
   | WalkForwardResponse
   | SharpeCoverageResponse
@@ -2004,6 +2008,6 @@ export function exportTables(response: ExportableResponse): Table[] {
     case "quant.foundations.descriptive":
       return descriptiveTables(response as DescriptiveResponse);
     default:
-      return [];
+      return isKit(response) ? kitTables(response) : [];
   }
 }

@@ -592,6 +592,47 @@ CASES: list[tuple[str, str, dict[str, Any], bytes | None]] = [
         },
         None,
     ),
+    (  # Track A, E4: a positive consumption externality with a subsidy
+        "economy.foundations.externalities",
+        "/api/v1/foundations/economy/externalities/simulate",
+        {
+            "externality": "positive_consumption",
+            "external_amount": 2.35,
+            "policy": "subsidy",
+            "policy_rate": 1.15,
+            "supply_intercept": -130.0,
+        },
+        None,
+    ),
+    (  # Track A, E5: neoclassical supply, a cost shock and more potential output
+        "economy.foundations.ad_as",
+        "/api/v1/foundations/economy/ad-as/simulate",
+        {
+            "supply_model": "neoclassical",
+            "investment_change": -35.0,
+            "cost_shock": 6.5,
+            "potential_change": 12.0,
+        },
+        None,
+    ),
+    (  # Track A, E6: a fixed rate under pressure
+        "economy.foundations.exchange_rate",
+        "/api/v1/foundations/economy/exchange-rate/simulate",
+        {"system": "fixed", "demand_shift": -73.0, "supply_shift": 41.0, "export_price": 17.5},
+        None,
+    ),
+    (  # Track A, E7: a binding quota
+        "economy.foundations.trade",
+        "/api/v1/foundations/economy/trade/simulate",
+        {"world_price": 3.7, "policy": "quota", "quota": 215.0},
+        None,
+    ),
+    (  # Track A, E9
+        "economy.foundations.gdp",
+        "/api/v1/foundations/economy/gdp/simulate",
+        {"nominal_gdp_2": 561.0, "deflator_2": 107.3, "population_2": 50.9, "food_rise": 11.5},
+        None,
+    ),
 ]
 
 

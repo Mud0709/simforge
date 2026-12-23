@@ -1,3 +1,4 @@
+import type { KitResponses } from "@/lib/foundations/kit/types";
 import type {
   FoundationsGraphingResponse,
   FoundationsUncertaintyResponse,
@@ -49,7 +50,7 @@ import type {
 } from "./client";
 
 /** Each model id and the response it returns. */
-export interface ResponseOf {
+export interface ResponseOf extends KitResponses {
   "physics.projectile": ProjectileResponse;
   "physics.projectile.angle_sweep": AngleSweepResponse;
   "physics.projectile.integrators": IntegratorStudyResponse;

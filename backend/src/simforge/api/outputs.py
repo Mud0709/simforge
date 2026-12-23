@@ -26,6 +26,13 @@ from simforge.api.routes.economy import (
     SOLOW,
 )
 from simforge.api.routes.foundations_economy import INEQUALITY, INTERVENTION, MARKET
+from simforge.api.routes.foundations_economy_kit import (
+    EXCHANGE_RATE,
+    EXTERNALITIES,
+    FOUNDATIONS_AD_AS,
+    GDP,
+    TRADE,
+)
 from simforge.api.routes.foundations_physics import COLLISIONS as FOUNDATIONS_COLLISIONS
 from simforge.api.routes.foundations_physics import DECAY as FOUNDATIONS_DECAY
 from simforge.api.routes.foundations_physics import GRAPHING as FOUNDATIONS_GRAPHING
@@ -75,9 +82,14 @@ from simforge.economy.nk3_mc.schemas import MonteCarloResponse
 from simforge.economy.nk3_schools.schemas import SchoolsResponse
 from simforge.economy.nk3_sens.schemas import SensitivityResponse
 from simforge.economy.solow.schemas import SolowResponse
+from simforge.foundations.economy.ad_as.schemas import FoundationsAdAsResponse
+from simforge.foundations.economy.exchange_rate.schemas import ExchangeRateResponse
+from simforge.foundations.economy.externalities.schemas import ExternalitiesResponse
+from simforge.foundations.economy.gdp.schemas import GdpResponse
 from simforge.foundations.economy.inequality.schemas import InequalityResponse
 from simforge.foundations.economy.intervention.schemas import InterventionResponse
 from simforge.foundations.economy.market.schemas import MarketResponse
+from simforge.foundations.economy.trade.schemas import TradeResponse
 from simforge.foundations.physics.collisions.schemas import FoundationsCollisionsResponse
 from simforge.foundations.physics.decay.schemas import FoundationsDecayResponse
 from simforge.foundations.physics.graphing.schemas import FoundationsGraphingResponse
@@ -179,7 +191,12 @@ ModelResponse = Annotated[
     | Annotated[FoundationsUncertaintyResponse, Tag(FOUNDATIONS_UNCERTAINTY.info.id)]
     | Annotated[FoundationsGraphingResponse, Tag(FOUNDATIONS_GRAPHING.info.id)]
     | Annotated[InequalityResponse, Tag(INEQUALITY.info.id)]
-    | Annotated[InterventionResponse, Tag(INTERVENTION.info.id)],
+    | Annotated[InterventionResponse, Tag(INTERVENTION.info.id)]
+    | Annotated[ExternalitiesResponse, Tag(EXTERNALITIES.info.id)]
+    | Annotated[FoundationsAdAsResponse, Tag(FOUNDATIONS_AD_AS.info.id)]
+    | Annotated[ExchangeRateResponse, Tag(EXCHANGE_RATE.info.id)]
+    | Annotated[TradeResponse, Tag(TRADE.info.id)]
+    | Annotated[GdpResponse, Tag(GDP.info.id)],
     Discriminator(_model_id),
 ]
 

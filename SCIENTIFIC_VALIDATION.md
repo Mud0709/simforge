@@ -3722,6 +3722,58 @@ Equal-sized groups only; one proportional tax and one equal cash transfer (no ta
 indirect taxes or in-kind benefits); no behavioural response; presets are made-up, not any
 country's data.
 
+## IB Foundations economics, second set: externalities, AD-AS, exchange rate, trade, GDP (E4-E7, E9)
+
+Models `economy.foundations.{externalities,ad_as,exchange_rate,trade,gdp}` v1.0.0. Code:
+`backend/src/simforge/foundations/economy/<module>/model.py`, shared line arithmetic in `lines.py`,
+shared response in `foundations/kit.py`. Plan and derivations: `docs/plans/TRACK_A_REMAINING_PLAN.md`.
+Tests: `backend/tests/foundations/economy/test_kit_economy.py`, the five cases in `test_registry.py`
+and `test_golden_digests.py`; page text in `frontend/src/lib/foundations/kit/kit.test.ts`.
+
+**Status of the claims.** Everything here is a **model identity**: closed forms for straight lines
+(and two definitions for GDP). Tests show that the code follows the model. Nothing is estimated from
+data, and the curves are made up.
+
+### Model and formulas
+| Module | Formulas |
+|---|---|
+| Externalities | `k = bd/(b + d)`; best quantity `Q* ± e·k`; loss `(Q − Q_best)²/(2k)`; permit price `(Q* − cap)/k` |
+| AD-AS | AD `Y = AD₁₀₀ − α(P − 100)`; Keynesian supply flat at 80, rising 20 points over the last 100 of output, then upright; neoclassical `Y = Yp + β(P − 100 − shock)`; long run `Y = Yp` |
+| Exchange rate | `Δrate = (ΔD − ΔS)/(b + d)`; fixed: the bank buys supply − demand; change in reserves = −bank purchases × rate |
+| Trade | price `min(world + tariff, home)`; quota price from `Qd − Qs = quota`, with the branch where home firms make nothing; losses `½b(Δp)²` and `½d(Δp)²` |
+| GDP | real = nominal/deflator × 100; GNI = GDP + net income from abroad; index = 100 + Σ weight × rise |
+
+### Tested
+- **Hand-worked defaults**: externalities 600 → 500, loss 150, tax 3 collects 1500; AD-AS 830 → 880
+  at 80, neoclassical 820 → 853.3 and long-run price level 56; rate 1.25 → 1.35; trade gain 675,
+  tariff loss 75, quota rent 300, subsidy loss 50; GDP +6%, real +1.92%, per person −1.05%,
+  inflation 3.95%.
+- **Independent references**: welfare loss against a sum of thin slices; the best quantity and every
+  AD-AS crossing against a bisection along the curves; GDP and the index against exact fractions.
+- **Random cases**: hundreds of seeded markets per module, every per-run check passing and every part
+  of the Keynesian curve visited.
+- **Regimes**: over-correction, a policy in the wrong direction, limits that do not bind, no home
+  supply, prohibitive tariff, quota of 0, exporters (a subsidy reaches them; a tariff on imports does
+  not), a subsidy that turns imports into exports, full employment.
+- **Refusals** say what to change: a best quantity at or below 0, a price below 0, a world price
+  nobody would pay, a price level at or below 0, no pounds traded.
+
+### Per-run checks
+| Module | Checks (threshold 64 ε, about 1.4e-14, of the size of the terms) |
+|---|---|
+| Externalities | `optimum_on_curves` (bisection), `loss_is_missing_welfare` (area under both curves) |
+| AD-AS | `crossing_before`, `crossing_after` (search along supply), `on_ad` |
+| Exchange rate | `market_clears`, `round_trip` |
+| Trade | `welfare_adds_up`, `gain_triangle` |
+| GDP | `growth_multiplies`, `basket_cost` |
+
+Replay is exact: only + − × ÷, comparisons and a fixed order.
+
+### Known limitations
+Straight lines; a constant external effect whose size is known; no multiplier and no time path in
+AD-AS; two currencies and full pass-through; a small country with no retaliation, jobs or infant
+industries; averages that say nothing about who gets the income.
+
 ## `quant.dataset_profile` v1.0.0: CSV import and descriptive profile
 
 ### What it computes, and what it does not

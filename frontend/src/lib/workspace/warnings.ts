@@ -5,6 +5,7 @@
 
 import type { ModelResponse, ValidationCheck } from "@/lib/api/client";
 import { isModelResponse } from "@/lib/api/models";
+import { isKit } from "@/lib/foundations/kit/ids";
 
 const count = (n: number) => (n === 1 ? "1 check" : `${n} checks`);
 
@@ -55,6 +56,7 @@ export function runWarnings(r: ModelResponse): string[] {
     if (notes.length > NOTES_SHOWN)
       out.push(`${notes.length - NOTES_SHOWN} more under "Things to check" in the full results.`);
   }
+  if (isKit(r)) out.push(...r.notes);
   const checks = "checks" in r ? checksWarning(r.checks as ValidationCheck[]) : null;
   if (checks) out.push(checks);
   return out;

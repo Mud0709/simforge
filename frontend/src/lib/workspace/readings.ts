@@ -8,6 +8,8 @@ import type { ModelResponse } from "@/lib/api/client";
 import { isModelResponse } from "@/lib/api/models";
 import type { NumericFieldSpec } from "@/lib/fields";
 import { formatSig } from "@/lib/format";
+import { kitModule } from "@/lib/foundations/kit";
+import { isKit } from "@/lib/foundations/kit/ids";
 import { inputFields } from "@/lib/reference/compare";
 
 export interface Reading {
@@ -372,6 +374,7 @@ export function readings(r: ModelResponse): Readings | null {
       how: "From exact formulas for grouped data",
     };
   }
+  if (isKit(r)) return kitModule(r).readings(r);
   return null;
 }
 

@@ -216,7 +216,8 @@ recorded plan; built modules are marked ✅ below).
 | Q1 | Describing data the IB way (Maths AA 4.2-4.3): IB quartiles and σ beside the interpolated ones, outliers, box plots, y = a x + b ✅ | built after 4.3, alongside Track B |
 | Q2-Q3 | Correlation and regression (after P11 or at Phase 5); binomial and normal distributions by simulation (after P10) | between later Track B steps, if practical |
 | E8 ✅ | Inequality: the Lorenz curve and the Gini coefficient (Econ 3.4), with a proportional tax and an equal transfer | built 2026-12-15 (`economy.foundations.inequality`, `/foundations/economy/inequality`), on its own branch; Track B order unchanged |
-| Later | Externalities, energy, AD-AS explorer, waves, then the rest of the catalogue | between later Track B steps, if practical |
+| E4-E7, E9 ✅ | Externalities (2.8), the AD-AS diagram (3.2), exchange rates (4.5), trade and protection (4.1-4.2), measuring GDP and inflation (3.1, 3.3) | built 2026-12-23 as five pages in `/foundations/economy`; Track B order unchanged |
+| Later | Physics P2, P4, P6-P8 and Maths Q2-Q3 (`docs/plans/TRACK_A_REMAINING_PLAN.md`) | between later Track B steps, if practical |
 
 **Track B is the primary sequence and progresses independently.** The interleaving points are
 suggestions, not dependencies: no Track A module is a prerequisite for any Track B step, and

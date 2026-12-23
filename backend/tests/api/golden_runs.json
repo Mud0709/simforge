@@ -2282,5 +2282,178 @@
    "producer_surplus": 9856.6875,
    "quantity_traded": 41.875
   }
+ },
+ {
+  "environment": {
+   "cpu": "Intel(R) Xeon(R) Processor @ 2.30GHz",
+   "numpy_version": "2.5.4",
+   "platform": "linux-x86_64",
+   "scipy_version": "1.18.1"
+  },
+  "inputs": {
+   "demand_intercept": 1000.0,
+   "demand_slope": 50.0,
+   "external_amount": 2.35,
+   "externality": "positive_consumption",
+   "permit_quantity": 450.0,
+   "policy": "subsidy",
+   "policy_rate": 1.15,
+   "supply_intercept": -130.0,
+   "supply_slope": 100.0
+  },
+  "model_id": "economy.foundations.externalities",
+  "model_version": "1.0.0",
+  "output_digest": "fc4873e4793c86a8bde5f68b75ba28cc6136e4ac2c6db56aa3dce9729051330f",
+  "summary": {
+   "best_quantity": 701.6666666666667,
+   "externality": "positive_consumption",
+   "government_revenue": -760.9166666666667,
+   "market_quantity": 623.3333333333334,
+   "permit_price": 0.0,
+   "policy": "subsidy",
+   "quantity_after": 661.6666666666667,
+   "welfare_loss_after": 24.0,
+   "welfare_loss_before": 92.04166666666674
+  }
+ },
+ {
+  "environment": {
+   "cpu": "Intel(R) Xeon(R) Processor @ 2.30GHz",
+   "numpy_version": "2.5.4",
+   "platform": "linux-x86_64",
+   "scipy_version": "1.18.1"
+  },
+  "inputs": {
+   "ad_slope": 2.5,
+   "consumption": 500.0,
+   "consumption_change": 0.0,
+   "cost_shock": 6.5,
+   "government": 180.0,
+   "government_change": 50.0,
+   "investment": 120.0,
+   "investment_change": -35.0,
+   "net_exports": -20.0,
+   "net_exports_change": 0.0,
+   "potential_change": 12.0,
+   "potential_output": 1000.0,
+   "sras_slope": 10.0,
+   "supply_model": "neoclassical"
+  },
+  "model_id": "economy.foundations.ad_as",
+  "model_version": "1.0.0",
+  "output_digest": "f030df19087cfebfed0b3f10f6d9f8ada2b3954a08389200d0d1206d6908cb73",
+  "summary": {
+   "long_run_price_level_after": 13.200000000000003,
+   "output_after": 825.4,
+   "output_before": 824.0,
+   "output_gap_after": -186.60000000000002,
+   "price_level_after": 87.84,
+   "price_level_before": 82.4,
+   "supply_model": "neoclassical"
+  }
+ },
+ {
+  "environment": {
+   "cpu": "Intel(R) Xeon(R) Processor @ 2.30GHz",
+   "numpy_version": "2.5.4",
+   "platform": "linux-x86_64",
+   "scipy_version": "1.18.1"
+  },
+  "inputs": {
+   "demand_intercept": 1500.0,
+   "demand_shift": -73.0,
+   "demand_slope": 800.0,
+   "export_price": 17.5,
+   "import_price": 50.0,
+   "supply_intercept": -100.0,
+   "supply_shift": 41.0,
+   "supply_slope": 480.0,
+   "system": "fixed"
+  },
+  "model_id": "economy.foundations.exchange_rate",
+  "model_version": "1.0.0",
+  "output_digest": "e993c836e03fee1c64c770ad17a784564e7154e09e6cd7ba381bec9006cf6dc5",
+  "summary": {
+   "bank_buys": 114.0,
+   "export_price_after": 21.875,
+   "import_price_after": 40.0,
+   "market_rate_after": 1.1609375,
+   "pound_change": 0.0,
+   "rate_after": 1.25,
+   "rate_before": 1.25,
+   "reserves_change": -142.5,
+   "system": "fixed"
+  }
+ },
+ {
+  "environment": {
+   "cpu": "Intel(R) Xeon(R) Processor @ 2.30GHz",
+   "numpy_version": "2.5.4",
+   "platform": "linux-x86_64",
+   "scipy_version": "1.18.1"
+  },
+  "inputs": {
+   "demand_intercept": 1000.0,
+   "demand_slope": 50.0,
+   "policy": "quota",
+   "quota": 215.0,
+   "subsidy": 1.0,
+   "supply_intercept": -200.0,
+   "supply_slope": 100.0,
+   "tariff": 1.0,
+   "world_price": 3.7
+  },
+  "model_id": "economy.foundations.trade",
+  "model_version": "1.0.0",
+  "output_digest": "4b394145d4243abf8bf387e4854fbc7aa1821514fafb530e8d32cca5f9eece98",
+  "summary": {
+   "consumer_surplus_change": -2130.8888888888887,
+   "government": 0.0,
+   "imports_after": 215.0000000000001,
+   "imports_free": 645.0,
+   "policy": "quota",
+   "price_after": 6.566666666666666,
+   "price_no_trade": 8.0,
+   "producer_surplus_change": 898.2222222222222,
+   "welfare_change": -1232.666666666666
+  }
+ },
+ {
+  "environment": {
+   "cpu": "Intel(R) Xeon(R) Processor @ 2.30GHz",
+   "numpy_version": "2.5.4",
+   "platform": "linux-x86_64",
+   "scipy_version": "1.18.1"
+  },
+  "inputs": {
+   "deflator_1": 100.0,
+   "deflator_2": 107.3,
+   "food_rise": 11.5,
+   "food_weight": 20.0,
+   "housing_rise": 5.0,
+   "housing_weight": 35.0,
+   "income_abroad_1": -10.0,
+   "income_abroad_2": -12.0,
+   "nominal_gdp_1": 500.0,
+   "nominal_gdp_2": 561.0,
+   "other_rise": 3.0,
+   "other_weight": 30.0,
+   "population_1": 50.0,
+   "population_2": 50.9,
+   "transport_rise": -2.0,
+   "transport_weight": 15.0
+  },
+  "model_id": "economy.foundations.gdp",
+  "model_version": "1.0.0",
+  "output_digest": "386ffbb96219bcf241e1759a171e09533d41d3f6086b769ec64143085fc59a92",
+  "summary": {
+   "inflation": 0.0465,
+   "nominal_growth": 0.122,
+   "real_gdp_per_person_1": 10000.0,
+   "real_gdp_per_person_2": 10271.771670050923,
+   "real_gni_per_person_2": 10052.054628980311,
+   "real_growth": 0.04566635601118378,
+   "real_growth_per_person": 0.02717716700509227
+  }
  }
 ]

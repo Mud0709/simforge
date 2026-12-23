@@ -11,6 +11,8 @@ import type {
   SolowResponse,
 } from "@/lib/api/client";
 import { isModelResponse, type ModelId } from "@/lib/api/models";
+import { kitModule } from "@/lib/foundations/kit";
+import { isKit } from "@/lib/foundations/kit/ids";
 import { economy } from "./answers/economy";
 import { foundations } from "./answers/foundations";
 import { physicsMotion } from "./answers/physicsMotion";
@@ -36,6 +38,7 @@ export function explain(previous: ModelResponse | null, current: ModelResponse):
   const answer = ANSWERS[current.model.id as ModelId] as
     ((r: ModelResponse) => string | null) | undefined;
   if (answer) return answer(current);
+  if (isKit(current)) return kitModule(current).answer(current);
   const changed = changedInputs(previous, current);
   const only = changed?.length === 1 ? changed[0]! : null;
   if (isModelResponse(current, "economy.nk3.monte_carlo")) {

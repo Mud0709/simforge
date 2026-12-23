@@ -19,6 +19,13 @@ from simforge.api.routes.economy import (
     SOLOW,
 )
 from simforge.api.routes.foundations_economy import INEQUALITY, INTERVENTION, MARKET
+from simforge.api.routes.foundations_economy_kit import (
+    EXCHANGE_RATE,
+    EXTERNALITIES,
+    FOUNDATIONS_AD_AS,
+    GDP,
+    TRADE,
+)
 from simforge.api.routes.foundations_physics import COLLISIONS as FOUNDATIONS_COLLISIONS
 from simforge.api.routes.foundations_physics import DECAY as FOUNDATIONS_DECAY
 from simforge.api.routes.foundations_physics import GRAPHING as FOUNDATIONS_GRAPHING
@@ -107,6 +114,11 @@ ENTRIES: tuple[ModelEntry[Any, Any, Any], ...] = (
     FOUNDATIONS_GRAPHING,
     INEQUALITY,
     INTERVENTION,
+    EXTERNALITIES,
+    FOUNDATIONS_AD_AS,
+    EXCHANGE_RATE,
+    TRADE,
+    GDP,
 )
 
 _BY_ID = {entry.info.id: entry for entry in ENTRIES}

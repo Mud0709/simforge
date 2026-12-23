@@ -198,6 +198,8 @@ question, a deeper extension, and links to Track B. Cost is a rough size (S, M o
 - **Track B link:** Phase 3 fiscal policy works at the macro level; this is the micro view.
 
 #### E4. Externalities and policy (cost M, built on E3)
+**Status: built (2026-12-23)** as `economy.foundations.externalities`, page
+`/foundations/economy/externalities`. Not built: common-pool resources (extension).
 - **Syllabus:** Econ 2.8 (negative and positive externalities of production and consumption;
   MSB = MSC as the social optimum; responses including Pigouvian and carbon taxes, tradable
   permits, subsidies, legislation and regulation). HL: calculating welfare loss from a
@@ -229,6 +231,8 @@ question, a deeper extension, and links to Track B. Cost is a rough size (S, M o
   extension's difference equation is the same kind of dynamics as the Economy Lab's Solow model.
 
 #### E5. AD-AS diagram explorer (cost M)
+**Status: built (2026-12-23)** as `economy.foundations.ad_as`, page
+`/foundations/economy/ad-as`. Not built: the multiplier (it has its own page in the Economics lab) and the Phillips curve link (HL).
 - **Syllabus:** Econ 3.2 (AD and its components; SRAS; monetarist/new classical LRAS and
   the Keynesian AS curve; inflationary and deflationary/recessionary gaps); 3.3 objectives
   (HL: AD/AS link to the short-run and long-run Phillips curve). The guide uses diagrams, not
@@ -252,6 +256,8 @@ question, a deeper extension, and links to Track B. Cost is a rough size (S, M o
   model, schools of thought). Phase 3 remains unchanged.
 
 #### E6. Exchange rates (cost S, reuses E1)
+**Status: built (2026-12-23)** as `economy.foundations.exchange_rate`, page
+`/foundations/economy/exchange-rate`. Floating and fixed rates.
 - **Syllabus:** Econ 4.5 Exchange rates (floating-rate determination; factors shifting demand
   and supply of a currency; calculations: the price of a good in different currencies and
   changes in a currency's value from data; HL only: fixed versus floating systems).
@@ -262,6 +268,8 @@ question, a deeper extension, and links to Track B. Cost is a rough size (S, M o
 - **Track B link:** none yet.
 
 #### E7. Trade and protection (cost M, reuses E1 and E3)
+**Status: built (2026-12-23)** as `economy.foundations.trade`, page
+`/foundations/economy/trade`. Tariff, quota and subsidy, for an importer or an exporter.
 - **Syllabus:** Econ 4.1 Benefits of international trade (HL: quantities of exports and imports,
   import expenditure and export revenue from a diagram) and 4.2 Types of trade protection (HL:
   effects on stakeholders of tariffs, quotas and subsidies from a diagram).
@@ -298,6 +306,8 @@ question, a deeper extension, and links to Track B. Cost is a rough size (S, M o
   groupings only (5, 10, 20 groups of 100 people), since non-nested groupings have no order.
 
 #### E9. Measuring economic activity (cost S, lower priority)
+**Status: built (2026-12-23)** as `economy.foundations.gdp`, page
+`/foundations/economy/gdp`. Nominal, real and per-person GDP and GNI, and a weighted price index.
 - **Syllabus:** Econ 3.1 (calculations of nominal GDP, GNI, real GDP and GNI using a price
   deflator, per capita values); 3.3 (inflation rate from CPI data; HL: a weighted price
   index).
@@ -576,7 +586,8 @@ and reuse of existing code.
 | 4 | **P1 + P2** Kinematics graphs and slope forces | A.1-A.2; P1 reuses the projectile engine | S-M | projectile engine |
 | 5 | **P11** Uncertainty and graphing | Useful across the whole course and the IA; precursor to Quant | M | none yet |
 
-Next wave: E4, P4, E5, P6 (P5, P10 and P11 built). Later: E6, E7, E8, P7, P8, P9, E9.
+All economics modules (E1-E9) are built. Remaining: P2, P4, P6, P7, P8 and Q2, Q3
+(`docs/plans/TRACK_A_REMAINING_PLAN.md`).
 
 ## How the two tracks coexist
 - **Track B is the primary sequence.** It proceeds in its own order (the remaining steps of

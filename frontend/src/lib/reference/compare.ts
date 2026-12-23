@@ -12,22 +12,11 @@
 
 import type { ModelResponse } from "@/lib/api/client";
 import { isModelResponse } from "@/lib/api/models";
+import { flatten } from "@/lib/export/flatten";
+import { isKit } from "@/lib/foundations/kit/ids";
 
 /** A flattened record: dotted field name → value (numbers, text, booleans, null or a list). */
 export type Fields = Record<string, unknown>;
-
-/** Nested objects become dotted names; lists and other values are kept whole (as `flatten`). */
-function flatten(d: Record<string, unknown>, prefix = ""): Fields {
-  const out: Fields = {};
-  for (const [key, value] of Object.entries(d)) {
-    if (value !== null && typeof value === "object" && !Array.isArray(value)) {
-      Object.assign(out, flatten(value as Record<string, unknown>, `${prefix}${key}.`));
-    } else {
-      out[`${prefix}${key}`] = value;
-    }
-  }
-  return out;
-}
 
 /**
  * Categorical and mixed: the non-missing values come from at least two of three groups
@@ -430,6 +419,8 @@ export function inputFields(r: ModelResponse): Fields {
     // As inputs= in backend/.../routes/foundations_quant.py: the values as sent, a and b.
     return flatten({ values: r.values, scale: r.scale, shift: r.shift });
   }
+  // As inputs= in backend/.../routes/foundations_kit.py: every kit module, as stored.
+  if (isKit(r)) return flatten({ ...r.parameters });
   return {};
 }
 
@@ -1022,6 +1013,8 @@ export function summaryFields(r: ModelResponse): Fields {
       outliers: r.ib.outliers.length,
     };
   }
+  // As summary= in backend/.../routes/foundations_kit.py: every kit module, as stored.
+  if (isKit(r)) return flatten({ ...r.summary });
   return {};
 }
 

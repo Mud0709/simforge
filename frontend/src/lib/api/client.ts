@@ -471,6 +471,11 @@ export function simulateMarket(body: MarketRequest): Promise<MarketResponse> {
   });
 }
 
+/** Runs any IB Foundations module of the kit, by its definition's address. */
+export function simulateKit<R>(path: string, body: Record<string, unknown>): Promise<R> {
+  return request(path, { method: "POST", body: JSON.stringify(body) });
+}
+
 export function simulateInequality(body: InequalityRequest): Promise<InequalityResponse> {
   return request("/foundations/economy/inequality/simulate", {
     method: "POST",
