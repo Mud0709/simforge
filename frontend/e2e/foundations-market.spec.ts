@@ -19,7 +19,7 @@ test("the default market: equilibrium 8 -> 10 and 600 -> 800, its four graphs of
   await expect(page.getByTestId("q-star-after")).toHaveText("800");
   await expect(page.getByTestId("situation")).toContainText("equilibrium");
   const vis = page.getByRole("region", { name: "Visualisation" });
-  await drawsGraphs(vis, 2);
+  await drawsGraphs(vis, 4);
 });
 
 test("a price 4 below equilibrium shows a shortage of 600, with 400 traded", async ({ page }) => {
