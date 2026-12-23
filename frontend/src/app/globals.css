@@ -842,8 +842,10 @@ main:focus {
 }
 
 /* Links stacked on a phone, each tall enough to tap. */
-.page-links a {
-  padding: 2px 0;
+@media (max-width: 640px) {
+  .page-links a {
+    padding: 2px 0;
+  }
 }
 
 .about-text {
