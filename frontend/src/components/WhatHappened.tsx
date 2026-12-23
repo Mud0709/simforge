@@ -3,7 +3,7 @@ import { useMemo } from "react";
 import type { ModelResponse } from "@/lib/api/client";
 import type { NumericFieldSpec } from "@/lib/fields";
 import { explain } from "@/lib/workspace/explain";
-import { changeSentence } from "@/lib/workspace/readings";
+import { type Case, changeSentence } from "@/lib/workspace/readings";
 import { MarkedAnswer } from "./AnswerPoints";
 
 /** After a run, right under it: what the last change did and, where the numbers show it, why. */
@@ -23,7 +23,7 @@ export function WhatHappened({
   /** The preset this run came from, if its settings weren't edited since. */
   preset?: string | null;
   /** The page's cases, so a switch between them can be named. */
-  cases?: readonly { kind: string; label: string }[];
+  cases?: readonly Case[];
 }) {
   const change = useMemo(
     () => changeSentence(previous, current, fields, { preset, cases }),

@@ -6,7 +6,8 @@ import { marksFor } from "@/lib/workspace/points";
 import { KIT, kitModule } from ".";
 import fixtures from "./fixtures.json";
 import { KIT_IDS } from "./ids";
-import { type KitResponse, isChoice } from "./types";
+import { named } from "./names";
+import { type ChartSpec, type KitResponse, isChoice } from "./types";
 
 // Real responses, written by backend/scripts/export_kit_fixtures.py. The numbers expected of the
 // answers below are worked by hand from the page's starting settings, not read from the file.
@@ -64,6 +65,53 @@ describe("every kit module", () => {
     const text = JSON.stringify(compareRuns(run("trade: default"), run("trade: tariff")));
     expect(text).toContain("policy");
     expect(text).toContain("tariff");
+  });
+});
+
+describe("the names on the lines", () => {
+  const labels = (name: string, tab = 0) =>
+    named(kitModule(run(name)).charts(run(name))[tab]!).annotations!.map((a) => a.text);
+  it("names every curve of the economics diagrams", () => {
+    expect(labels("externalities: default")).toEqual([
+      "<b>MPB = MSB</b>",
+      "<b>MPC</b>",
+      "<b>MSC</b>",
+    ]);
+    expect(labels("ad-as: default")).toEqual(["<b>AD₁</b>", "<b>AD₂</b>", "<b>AS</b>"]);
+    expect(labels("ad-as: long run")).toEqual([
+      "<b>AD₁</b>",
+      "<b>AD₂</b>",
+      "<b>SRAS</b>",
+      "<b>LRAS</b>",
+    ]);
+    expect(labels("exchange-rate: default").sort()).toEqual(["<b>D₁</b>", "<b>D₂</b>", "<b>S</b>"]);
+    expect(labels("trade: tariff")).toEqual([
+      "<b>D</b>",
+      "<b>S</b>",
+      "<b>Pw</b>",
+      "<b>Pw + tariff</b>",
+    ]);
+  });
+  it("puts each name on its own line, and apart from the others", () => {
+    const line = (name: string, y: number[]) => ({ name, mode: "lines", x: [0, 10], y });
+    const { annotations } = named({
+      tab: "",
+      title: "",
+      data: [line("up", [0, 10]), line("down", [10, 0])],
+      layout: {},
+      names: { up: "U", down: "D" },
+    } as ChartSpec);
+    const [u, d] = annotations!.map((a) => [Number(a.x), Number(a.y)]);
+    expect(u![1]).toBeCloseTo(u![0]!, 9);
+    expect(d![1]).toBeCloseTo(10 - d![0]!, 9);
+    // They cross at (5, 5), the one place where neither line could be told from the other.
+    for (const p of [u!, d!]) expect(Math.abs(p[0]! - 5)).toBeGreaterThan(1.5);
+  });
+  it("uses only names of lines the module draws", () => {
+    for (const [name, r] of Object.entries(RUNS))
+      // A ride that never starts has a graph of one point, with no line to write on.
+      for (const c of name === "energy: stuck" ? [] : kitModule(r).charts(r))
+        if (c.names) expect(named(c).annotations!.length, c.title).toBeGreaterThan(0);
   });
 });
 
@@ -167,5 +215,115 @@ describe("measuring GDP", () => {
     expect(say("gdp: small prices")).toMatch(/GDP rose 300%.*taken out it rose 298%/);
     expect(say("gdp: same people")).not.toContain("population");
     expect(marked("gdp: default").map(([x]) => x)).toHaveLength(3);
+  });
+});
+
+describe("forces on a slope", () => {
+  // 5 kg at 30°: 49.05 sin 30° = 24.525 N down the slope, N = 42.479, 0.4N = 16.99, 0.3N = 12.74.
+  it("says whether the block slides and what would stop it", () => {
+    expect(say("slope: default")).toMatch(/slide down, 2\.36 m\/s.*24\.5 N.*17 N.*12\.7 N.*21\.8°/);
+    expect(say("slope: rests")).toMatch(/^The block will not slide.*12\.7 N.*19 N.*21\.8°/);
+    expect(say("slope: flat")).toMatch(/nothing pulls it along the slope/);
+    expect(say("slope: held")).toMatch(/up the slope with 5\.48 N.*41\.5 N/);
+    expect(say("slope: up")).toMatch(/slide up the slope, 4\.55 m\/s.*35\.5 N/);
+    expect(say("slope: weak push")).toMatch(/Even with the push.*A push of 7\.53 N would hold it/);
+    expect(say("slope: lifts")).toMatch(/No push at this angle can hold it/);
+  });
+  it("points at the friction only where the graph shows that number", () => {
+    const [p, ...rest] = marked("slope: default");
+    expect(rest).toEqual([]);
+    expect(p![1]).toBeCloseTo(0.3 * 5 * 9.81 * Math.cos(Math.PI / 6), 9);
+  });
+});
+
+describe("work, energy and power", () => {
+  // 2 kg from 5 m: 98.1 J, and √(2g × 5) = 9.90 m/s without resistance.
+  it("follows the energy to where it goes", () => {
+    expect(say("energy: default")).toMatch(/of the 98\.1 J.*51\.8 J becomes.*46\.3 J.*9\.9 m\/s/);
+    expect(say("energy: smooth")).toMatch(/^All the energy goes into movement.*9\.9 m\/s/);
+    expect(say("energy: rolls back")).toMatch(/runs out before the end.*pull it back/);
+    expect(say("energy: stops")).toMatch(/runs out before the end.*hold it there/);
+    expect(say("energy: stuck")).toMatch(/goes nowhere: all 98\.1 J/);
+    expect(say("energy: motor")).toMatch(/of the 200 J.*98\.1 J lifts.*102 J is wasted.*49%/);
+  });
+  it("points at the end of each line", () => {
+    const [moving, heat] = marked("energy: default");
+    expect([moving![0], heat![0]]).toEqual([12, 12]);
+    expect(Number(moving![1]) + Number(heat![1])).toBeCloseTo(98.1, 9);
+  });
+});
+
+describe("standing waves", () => {
+  it("lists the notes: v/2L and its multiples, or the odd multiples of v/4L", () => {
+    expect(say("standing-waves: default")).toMatch(
+      /220 Hz, 440 Hz, 660 Hz and every other.*3 nodes/,
+    );
+    expect(say("standing-waves: closed")).toMatch(
+      /100 Hz, 300 Hz, 500 Hz.*none of the even.*1 node\./,
+    );
+    expect(say("standing-waves: open")).toMatch(/220 Hz.*the air stands still at 1 node\./);
+  });
+});
+
+describe("the Doppler effect", () => {
+  it("compares what is received with what was sent", () => {
+    // 500 × 340/310 = 548.4, 500 × 340/370 = 459.5, 500 × 370/340 = 544.1.
+    expect(say("doppler: default")).toMatch(
+      /hear 548 Hz instead of 500 Hz.*passed you hear 459 Hz/,
+    );
+    expect(say("doppler: away")).toMatch(/hear 459 Hz.*you heard 548 Hz/);
+    expect(say("doppler: listener")).toMatch(/hear 544 Hz.*would hear 456 Hz/);
+    expect(say("doppler: light")).toMatch(/662\.9 nm instead of 656\.3 nm, a red shift/);
+    expect(say("doppler: still")).toMatch(/^Nothing moves/);
+  });
+  it("points at both notes", () => {
+    const [a, b] = marked("doppler: default");
+    expect(a![1]).toBeCloseTo((500 * 340) / 310, 9);
+    expect(b![1]).toBeCloseTo((500 * 340) / 370, 9);
+  });
+});
+
+describe("heating", () => {
+  it("says where the temperature stops and what the sample is now", () => {
+    // 21 kJ warms the ice, 167 kJ melts it, 210 kJ warms the water: boiling from about 398 s.
+    expect(say("heating: default")).toMatch(/melts at 0 °C and while it boils at 100 °C.*18%/);
+    expect(say("heating: melting")).toMatch(/melting at 0 °C, with 47% of it melted/);
+    expect(say("heating: from liquid")).not.toMatch(/melts/);
+    expect(say("heating: steam")).toMatch(/doesn't stop rising here/);
+  });
+  it("points at the flat parts, not at the ends of the curve", () => {
+    expect(marked("heating: default").map((p) => p[1])).toEqual([0, 100, 100]);
+    expect(marked("heating: from liquid")[0]![1]).toBe(100);
+  });
+});
+
+describe("the gas laws", () => {
+  it("says what changed and why the particles do it", () => {
+    expect(say("gas-laws: default")).toMatch(/squeeze.*1 litre.*rises from 100 to 200 kPa/);
+    expect(say("gas-laws: expand")).toMatch(/expand to 4 litres.*falls from 100 to 50 kPa/);
+    expect(say("gas-laws: pressure")).toMatch(
+      /heat the gas from 300 to 450 K.*expands to 3 litres/,
+    );
+    expect(say("gas-laws: cool")).toMatch(/cool from 300 to 150 K/);
+    expect(say("gas-laws: volume")).toMatch(/from 300 to 450 K in a closed box.*100 to 150 kPa/);
+    expect(say("gas-laws: nothing")).toMatch(/^Nothing happens/);
+  });
+  it("points at the gas before and after", () => {
+    expect(marked("gas-laws: default")).toEqual([
+      [2, 100],
+      [1, 200],
+    ]);
+  });
+});
+
+describe("circuits", () => {
+  it("shares the current or the voltage as the layout does", () => {
+    // 1 + 3 + (6 and 12 in parallel = 4) = 8 Ω across 12 V: 1.5 A.
+    expect(say("circuits: default")).toMatch(/1\.5 A.*R₂ gets 1 A and R₃ gets 0\.5 A.*6 V.*4\.5 V/);
+    expect(say("circuits: series")).toMatch(/same current, 0\.5 A.*largest one, R₃.*6 V/);
+    expect(say("circuits: parallel")).toMatch(/same voltage, 12 V.*smallest one, R₁.*4 A\.$/);
+  });
+  it("points at the bars", () => {
+    expect(marked("circuits: default").map((p) => p[1])).toEqual([1.5, 1, 0.5, 4.5]);
   });
 });

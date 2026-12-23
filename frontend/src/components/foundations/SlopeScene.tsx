@@ -27,9 +27,9 @@ export function SlopeScene({ run }: { run: R }) {
   const draw = (t: number) => {
     const moved = 0.5 * a * t * t;
     // Up the slope counts as positive. The block starts where it has room to move.
-    const place = (r.state === "slides_up" ? -TRAVEL / 2 : moving ? TRAVEL / 2 : 0) + moved;
+    const place = (r.state === "slides_up" ? -TRAVEL / 2 : moving ? TRAVEL / 2 - 0.4 : 0) + moved;
     const note = moving
-      ? `After ${whole(t)} s it has moved ${whole(Math.abs(moved))} m and is going at ${whole(Math.abs(a) * t)} m/s. Arrows are to scale.`
+      ? `After ${whole(t, 2)} s it has moved ${whole(Math.abs(moved), 2)} m and is going at ${whole(Math.abs(a) * t, 2)} m/s. Arrows are to scale.`
       : "The forces balance, so the block stays where it is. Arrows are to scale.";
     return (
       <Stage label="Block on a slope with the forces on it" note={note}>
@@ -89,6 +89,8 @@ export function SlopeScene({ run }: { run: R }) {
               />
               {forces.map((f) => {
                 const [dx, dy] = f.dir as [number, number];
+                // Friction lies along the surface, so its name goes above it.
+                const lift = f.name === "Friction" ? 20 : 0;
                 const end = [
                   centre[0] + dx * f.size * reach,
                   centre[1] + dy * f.size * reach,
@@ -98,8 +100,12 @@ export function SlopeScene({ run }: { run: R }) {
                   <g key={f.name}>
                     <Arrow from={centre} to={end} colour={f.colour} width={4} />
                     <Label
-                      x={px(end[0] + dx * 8)}
-                      y={px(end[1] + (dy > 0.3 ? 16 : dy < -0.3 ? -8 : 5))}
+                      x={px(end[0] + dx * 8 - sin * lift)}
+                      y={px(
+                        end[1] +
+                          (dy > 0.3 && lift === 0 ? 16 : dy < -0.3 && lift === 0 ? -8 : 5) -
+                          cos * lift,
+                      )}
                       anchor={side}
                       colour={f.colour}
                     >

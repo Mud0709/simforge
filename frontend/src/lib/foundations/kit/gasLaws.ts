@@ -104,6 +104,11 @@ export const gasLaws: KitModule<R> = {
         xaxis: { title: { text: "Volume (litres)" }, rangemode: "tozero" },
         yaxis: { title: { text: "Pressure (kPa)" }, rangemode: "tozero" },
       },
+      names: Object.fromEntries(
+        r.lines
+          .filter((l) => l.id.endsWith("_curve"))
+          .map((l) => [l.label, l.label.replace("All states at ", "")]),
+      ),
     },
   ],
   tables: ({ result: { before: b, after: a, moles, particles } }) => [

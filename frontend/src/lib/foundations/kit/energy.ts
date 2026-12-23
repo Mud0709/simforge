@@ -103,12 +103,18 @@ export const energy: KitModule<R> = {
       ],
     },
   ],
-  tryThis: [
-    "Set the resistive force to 0 and change the track. Does the speed at the bottom change?",
-    "Find the resistive force that just stops it on the hill.",
-    "Double the mass. What happens to the energy, and to the speed at the bottom?",
-    "Switch to the motor and lift the load in half the time. What happens to the efficiency?",
-  ],
+  tryThis: (v) =>
+    v.situation === "motor"
+      ? [
+          "Lift the load in half the time with the same power. What happens to the efficiency?",
+          "Double the mass. How much more energy is useful?",
+          "What is the least power that could lift it in this time?",
+        ]
+      : [
+          "Set the resistive force to 0 and change the track. Does the speed at the bottom change?",
+          "Find the resistive force that just stops it on the hill.",
+          "Double the mass. What happens to the energy, and to the speed at the bottom?",
+        ],
   before: "Choose a situation and run. The energy at every point appears here.",
   readings: ({ result: { track: t, motor: m } }) => ({
     items: t
@@ -160,6 +166,7 @@ export const energy: KitModule<R> = {
               xaxis: { title: { text: "Distance along the ground (m)" }, rangemode: "tozero" },
               yaxis: { title: { text: "Energy (J)" }, rangemode: "tozero" },
             },
+            names: { Kinetic: "Kinetic", Potential: "Potential", "Heat and sound": "Heat" },
             note: "At every point the three add up to the energy at the start.",
           },
         ]
@@ -176,6 +183,7 @@ export const energy: KitModule<R> = {
               xaxis: { title: { text: "Time (s)" }, rangemode: "tozero" },
               yaxis: { title: { text: "Energy (J)" }, rangemode: "tozero" },
             },
+            names: { "Taken in": "Taken in", "Useful: lifts the load": "Useful" },
             note: "The steepness of each line is a power. The gap between them is wasted.",
           },
         ],

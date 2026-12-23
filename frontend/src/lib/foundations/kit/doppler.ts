@@ -2,7 +2,7 @@
 import { spec } from "@/lib/fields";
 import { percent } from "@/lib/workspace/answers/words";
 import { choice, COLOURS, distinct, traces, whole } from "./build";
-import type { FormValues, KitModule, KitResponses } from "./types";
+import type { ChartSpec, FormValues, KitModule, KitResponses } from "./types";
 
 type R = KitResponses["physics.foundations.doppler"];
 const S = "DopplerRequest";
@@ -83,12 +83,18 @@ export const doppler: KitModule<R> = {
       ],
     },
   ],
-  tryThis: [
-    "Raise the speed to 170 m/s, half that of sound. What happens to the note?",
-    "Let the listener move instead, at the same speed. Is the note the same?",
-    "Switch to light moving away. By how much does 3000 km/s shift it?",
-    "How fast must a galaxy move for the IB formula to be 1% wrong?",
-  ],
+  tryThis: (v) =>
+    v.case === "light"
+      ? [
+          "Let the galaxy move further away. Which way does the line shift, and by how much at 3000 km/s?",
+          "Double the speed. Does the shift double?",
+          "How fast must it move for the IB formula to be 1 nm wrong?",
+        ]
+      : [
+          "Raise the speed to 170 m/s, half that of sound. What happens to the note?",
+          "Let the listener move instead, at the same speed. Is the note the same?",
+          "Double the frequency. Does the change in per cent stay the same?",
+        ],
   before: "Choose what moves and run. The wave you receive appears here.",
   readings: ({ parameters: p, result: r }) => ({
     items:
@@ -118,7 +124,7 @@ export const doppler: KitModule<R> = {
     },
     { chart: "Wavelength", phrase: /receive [\d.,]+ nm/, trace: "This run", at: () => 0 },
   ],
-  charts: (r) => [
+  charts: (r): ChartSpec[] => [
     r.parameters.case === "light"
       ? {
           tab: "Light",
@@ -133,6 +139,7 @@ export const doppler: KitModule<R> = {
             xaxis: { title: { text: "Speed of the star or galaxy (km/s)" }, rangemode: "tozero" },
             yaxis: { title: { text: "Wavelength received (nm)" } },
           },
+          names: { "Moving away": "Away", "Moving towards you": "Towards you" },
         }
       : {
           tab: "Sound",
@@ -153,6 +160,7 @@ export const doppler: KitModule<R> = {
             },
             yaxis: { title: { text: "Frequency heard (Hz)" } },
           },
+          names: { "Moving closer": "Closer", "Moving apart": "Apart", "Frequency sent": "Sent" },
         },
   ],
   tables: ({ parameters: p, result: r }) => [

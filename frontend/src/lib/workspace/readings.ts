@@ -544,9 +544,11 @@ function effectOf(r: ModelResponse, before: Reading, now: Reading): string {
   return `The throw ${b > a ? "went further" : "didn't go as far"}: ${range}.`;
 }
 
-interface Case {
+/** One option of a page's switch; `field` is the setting it belongs to, "kind" unless said. */
+export interface Case {
   kind: string;
   label: string;
+  field?: string;
 }
 
 const what = (r: Reading) => r.id ?? r.label;
@@ -603,8 +605,10 @@ export function changeSentence(
   const effect = effects(previous, current, only);
   if (preset)
     return `You loaded “${preset.charAt(0).toUpperCase()}${preset.slice(1)}”. ${effect}`.trim();
-  const kind = changed.find((c) => c.key.split(".").at(-1) === "kind");
-  const to = kind && cases.find((c) => c.kind === kind.to);
+  const optionOf = (c: { key: string; to: unknown }) =>
+    cases.find((o) => (o.field ?? "kind") === c.key.split(".").at(-1) && o.kind === c.to);
+  const kind = changed.find(optionOf);
+  const to = kind && optionOf(kind);
   if (to) {
     // Settings only one of the two cases has come and go with the case.
     const others = changed.some((c) => c !== kind && c.from != null && c.to != null);

@@ -126,6 +126,7 @@ export const circuits: KitModule<R> = {
           xaxis: { title: { text: "Current from the cell (A)" }, rangemode: "tozero" },
           yaxis: { title: { text: "Voltage across the terminals (V)" }, rangemode: "tozero" },
         },
+        names: { "What the cell can give": "Cell", "What the resistors need": "Resistors" },
         note: "The more current the cell gives, the less voltage is left at its terminals. The circuit settles where the two lines cross.",
       },
     ];

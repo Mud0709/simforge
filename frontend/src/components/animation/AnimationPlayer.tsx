@@ -72,6 +72,13 @@ const KEY_STEP: Record<string, number> = {
 const fmt = (x: number) => String(Number(x.toPrecision(6)));
 /** The clock on the bar: a steady number of digits for this run's length, so it does not jump. */
 const fmtClock = (tau: number, tEnd: number) =>
+  // A run of a few milliseconds would read 0.00 s from start to end.
+  tEnd < 0.1 && tEnd >= 1e-5
+    ? tEnd < 1e-4
+      ? `${(tau * 1e6).toFixed(1)} µs`
+      : `${(tau * 1e3).toFixed(tEnd < 1e-2 ? 2 : 1)} ms`
+    : fmtSeconds(tau, tEnd);
+const fmtSeconds = (tau: number, tEnd: number) =>
   tEnd >= 1e5 || tEnd < 0.01
     ? `${tau.toExponential(2)} s`
     : `${tau.toFixed(tEnd >= 1000 ? 0 : tEnd >= 100 ? 1 : 2)} s`;

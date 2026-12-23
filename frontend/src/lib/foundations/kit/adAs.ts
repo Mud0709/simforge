@@ -2,7 +2,7 @@
 import { INK } from "@/lib/charts/ink";
 import { spec } from "@/lib/fields";
 import { percent } from "@/lib/workspace/answers/words";
-import { apart, choice, COLOURS, near, traces, whole } from "./build";
+import { apart, choice, COLOURS, near, traces, whole, hasLine } from "./build";
 import type { KitModule, KitResponses } from "./types";
 
 type R = KitResponses["economy.foundations.ad_as"];
@@ -174,19 +174,19 @@ export const adAs: KitModule<R> = {
         ad: {
           kind: "line",
           colour: COLOURS.blue,
-          dash: r.lines.some((l) => l.id === "ad_after") ? "dash" : undefined,
+          dash: hasLine(r.lines, "ad_after") ? "dash" : undefined,
         },
         ad_after: { kind: "line", colour: COLOURS.blue },
         as: {
           kind: "line",
           colour: COLOURS.orange,
-          dash: r.lines.some((l) => l.id === "as_after") ? "dash" : undefined,
+          dash: hasLine(r.lines, "as_after") ? "dash" : undefined,
         },
         as_after: { kind: "line", colour: COLOURS.orange },
         lras: {
           kind: "line",
           colour: COLOURS.grey,
-          dash: r.lines.some((l) => l.id === "lras_after") ? "dash" : undefined,
+          dash: hasLine(r.lines, "lras_after") ? "dash" : undefined,
         },
         lras_after: { kind: "line", colour: COLOURS.grey },
         points: { kind: "dots", colour: INK },
@@ -195,6 +195,19 @@ export const adAs: KitModule<R> = {
       layout: {
         xaxis: { title: { text: "Real output ($ billion)" }, range: outputs(r) },
         yaxis: { title: { text: "Price level (index)" } },
+      },
+      names: {
+        "Demand before": hasLine(r.lines, "ad_after") ? "AD₁" : "AD",
+        "Demand after": "AD₂",
+        Supply: "AS",
+        "Supply before": "AS₁",
+        "Supply after": "AS₂",
+        "Short-run supply": "SRAS",
+        "Short-run supply before": "SRAS₁",
+        "Short-run supply after": "SRAS₂",
+        "Long-run supply": "LRAS",
+        "Long-run supply before": "LRAS₁",
+        "Long-run supply after": "LRAS₂",
       },
     },
   ],

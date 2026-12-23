@@ -93,7 +93,12 @@ export const slope: KitModule<R> = {
   answer,
   marks: [
     { chart: "Friction for", phrase: /friction is [\d.,]+ N/, trace: "This run", at: () => 0 },
-    { chart: "Friction for", phrase: /slope with [\d.,]+ N/, trace: "This run", at: () => 0 },
+    {
+      chart: "Friction for",
+      phrase: /with [\d.,]+ N(?=, and friction)/,
+      trace: "This run",
+      at: () => 0,
+    },
   ],
   charts: (r) => [
     {
@@ -108,6 +113,11 @@ export const slope: KitModule<R> = {
       layout: {
         xaxis: { title: { text: "Push up the slope (N)" }, rangemode: "tozero" },
         yaxis: { title: { text: "Friction, up the slope positive (N)" } },
+      },
+      names: {
+        "Sliding down": "Slides down",
+        "Not moving": "Stays",
+        "Sliding up": "Slides up",
       },
       note: "At rest, friction changes to match the push. It drops when the block starts to move, because dynamic friction is weaker.",
     },

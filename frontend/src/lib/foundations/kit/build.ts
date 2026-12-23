@@ -52,6 +52,10 @@ interface Drawn {
 }
 type Style = { kind: "line" | "dots" | "area"; colour: string; dash?: "dash" | "dot"; on?: string };
 
+/** Whether a run drew this line: a curve that did not move has no "after". */
+export const hasLine = (lines: readonly { id: string }[], id: string) =>
+  lines.some((l) => l.id === id);
+
 /** The server's lines as traces, in its order, each styled by its id. Unstyled lines are skipped. */
 export function traces(lines: readonly Drawn[], styles: Record<string, Style>): Data[] {
   return lines.flatMap(({ id, label, x, y }): Data[] => {

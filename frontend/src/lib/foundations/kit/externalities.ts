@@ -154,6 +154,14 @@ export const externalities: KitModule<R> = {
         xaxis: { title: { text: "Quantity (units)" }, rangemode: "tozero" },
         yaxis: { title: { text: "Price, cost and benefit per unit ($)" }, rangemode: "tozero" },
       },
+      names: {
+        "Benefit (MPB = MSB)": "MPB = MSB",
+        "Benefit to buyers (MPB)": "MPB",
+        "Benefit to everyone (MSB)": "MSB",
+        "Cost (MPC = MSC)": "MPC = MSC",
+        "Cost to sellers (MPC)": "MPC",
+        "Cost to everyone (MSC)": "MSC",
+      },
     },
   ],
   tables: ({ result: s, parameters: p }) => [

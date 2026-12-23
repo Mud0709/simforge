@@ -104,9 +104,10 @@ export const heating: KitModule<R> = {
     {
       chart: "Temperature",
       phrase: /boils at [\d.,−]+ °C/,
-      trace: "",
+      trace: "Melting and boiling",
       at: (c) => c.x.length - 1,
     },
+    { chart: "Temperature", phrase: /boils at [\d.,−]+ °C/, trace: "Boiling", at: () => 0 },
     { chart: "Temperature", phrase: /After [\d.,]+ s/, trace: "End of the heating", at: () => 0 },
   ],
   charts: (r) => [

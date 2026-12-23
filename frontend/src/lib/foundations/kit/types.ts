@@ -55,6 +55,8 @@ export interface ChartSpec {
   title: string;
   data: Data[];
   layout: Partial<Layout>;
+  /** Names written on the lines themselves, by the line's name in the legend. */
+  names?: Record<string, string>;
   /** One line under the graph. */
   note?: string;
 }
@@ -68,7 +70,8 @@ export interface ResultTable {
 
 export interface KitModule<R> {
   groups: readonly FieldGroup[];
-  tryThis: readonly string[];
+  /** Questions to try; a function when they depend on a choice above. */
+  tryThis: readonly string[] | ((v: FormValues) => readonly string[]);
   /** What the graph's place says before the first run. */
   before: string;
   readings: (r: R) => Readings;

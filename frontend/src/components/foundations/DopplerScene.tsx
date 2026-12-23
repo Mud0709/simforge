@@ -3,6 +3,7 @@ import { useMemo } from "react";
 
 import { COLOURS, whole } from "@/lib/foundations/kit/build";
 import type { KitResponses } from "@/lib/foundations/kit/types";
+import { count } from "@/lib/workspace/answers/words";
 import { AnimationPlayer } from "../animation/AnimationPlayer";
 import { INK, SOFT, px } from "../animation/stage";
 import { Label, Stage, evenTimes } from "./Stage";
@@ -23,7 +24,7 @@ function SoundScene({ run }: { run: R }) {
   const closer = p.direction === "towards";
   const sourceMoves = p.case === "source";
   const far = 5 + travel;
-  const span = far + 2.4;
+  const span = far + 4.4;
   // Each start leaves room for the motion, so the two never get closer than five wavelengths.
   const sourceAt = (k: number) => (!sourceMoves ? 0 : closer ? k * speed : travel - k * speed);
   const earAt = (k: number) => (sourceMoves ? far : closer ? far - k * speed : 5 + k * speed);
@@ -37,12 +38,12 @@ function SoundScene({ run }: { run: R }) {
         return (
           <Stage
             label="Sound waves spreading from a source to a listener"
-            note={`In ${whole(tau * 1000)} ms the source has sent ${sent} waves and the listener has met ${heard}. Distances are to scale; one gap is ${whole(length)} m when nothing moves.`}
+            note={`In ${whole(tau * 1000)} ms the source has sent ${count(sent, "wave")} and the listener has met ${heard}. Distances are to scale; one gap is ${whole(length)} m when nothing moves.`}
           >
             {(W, H) => {
               const scale = (W - 60) / span;
               const mid = H / 2;
-              const toX = (v: number) => px(34 + v * scale);
+              const toX = (v: number) => px(34 + (v + 2) * scale);
               const fronts = [];
               for (let k = Math.ceil(n - span - 4); k <= n; k++) {
                 const radius = (n - k) * scale;
