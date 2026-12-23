@@ -4,6 +4,7 @@ import type { Data } from "plotly.js";
 import { memo, useMemo } from "react";
 
 import type { InterventionResponse } from "@/lib/api/client";
+import { INK } from "@/lib/charts/ink";
 import { formatSig } from "@/lib/format";
 import { AssumptionsList } from "./AssumptionsList";
 import { ChecksTable } from "./ChecksTable";
@@ -149,7 +150,7 @@ function InterventionChartsView({ result }: Props) {
       y: [b.consumer_price],
       name: "Free market",
       mode: "markers",
-      marker: { color: "#111827", size: 9 },
+      marker: { color: INK, size: 9 },
     });
     if (control) {
       // The control's own price, which differs from Pc when the control does not bind.

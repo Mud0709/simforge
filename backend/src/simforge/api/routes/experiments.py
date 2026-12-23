@@ -75,7 +75,7 @@ def list_experiments(
     model_id: str | None = None,
     lab: Lab | None = None,
     limit: Annotated[int, Query(ge=1, le=500)] = 50,
-    offset: Annotated[int, Query(ge=0)] = 0,
+    offset: Annotated[int, Query(ge=0, le=1_000_000_000)] = 0,
 ) -> list[LoggedRun]:
     records = repo.list(model_id=model_id, lab=lab, limit=limit, offset=offset)
     return [_logged(r) for r in records]

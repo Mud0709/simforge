@@ -6,6 +6,7 @@
 import { memo, useMemo } from "react";
 
 import { fitTransform } from "@/lib/animation/timeline";
+import { INK } from "@/lib/charts/ink";
 import { formatSig } from "@/lib/format";
 import { AnimationPlayer, type Frame } from "./AnimationPlayer";
 
@@ -60,7 +61,7 @@ function OrbitSceneView({ t, x1, y1, x2, y2, fewSamples }: Props) {
           <path
             data-testid="barycentre"
             d={`M ${cx - 6} ${cy} H ${cx + 6} M ${cx} ${cy - 6} V ${cy + 6}`}
-            stroke="#111827"
+            stroke={INK}
             strokeWidth={2}
           />
           {bodies.map((b, j) => (

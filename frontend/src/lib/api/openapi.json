@@ -602,7 +602,7 @@
                 "type": "null"
               }
             ],
-            "description": "AIC for orders 1..P on a common sample (None: not scored); None if given.",
+            "description": "AIC for orders 1..P on a common sample (None: not scored); None if given. Computed on the series divided by a power of two, so only the differences between orders mean anything, not the level.",
             "title": "Aics"
           },
           "chosen_by": {
@@ -18313,7 +18313,7 @@
                 "type": "null"
               }
             ],
-            "description": "None for HC2 and HC3 when a row has leverage 1.",
+            "description": "None for HC2 and HC3 when a row has leverage 1, and for a coefficient whose robust variance is 0 to rounding (every row that decides it is fitted exactly).",
             "title": "Se"
           },
           "t": {
@@ -22468,7 +22468,6 @@
           "content_base64": {
             "description": "The file's bytes, base64-encoded (2 MiB of file at most). The file name is not sent: the server does not need it.",
             "maxLength": 2796204,
-            "minLength": 1,
             "title": "Content Base64",
             "type": "string"
           },
@@ -24128,6 +24127,7 @@
             "required": false,
             "schema": {
               "default": 0,
+              "maximum": 1000000000,
               "minimum": 0,
               "title": "Offset",
               "type": "integer"

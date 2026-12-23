@@ -136,7 +136,7 @@ leaves"
 That is why we never split lines on commas ourselves: Python's `csv` module implements the
 rules. `strict=True` makes it refuse malformed quoting instead of guessing:
 
-<!-- src: backend/src/simforge/quant/profiling/parsing.py:136-142 -->
+<!-- src: backend/src/simforge/quant/profiling/parsing.py:146-152 -->
 ```python
     reader = csv.reader(
         io.StringIO(text, newline=""),
@@ -150,7 +150,7 @@ rules. `strict=True` makes it refuse malformed quoting instead of guessing:
 ### 2.3 Never repair silently
 The heart of the parser is a loop over records. Read it slowly:
 
-<!-- src: backend/src/simforge/quant/profiling/parsing.py:151-171 -->
+<!-- src: backend/src/simforge/quant/profiling/parsing.py:161-181 -->
 ```python
         for record in reader:
             start_line = previous_line + 1
@@ -561,7 +561,7 @@ The page applies the same idea so that changed settings can never pass as fresh 
 remembers the exact settings each result was computed with, and shows a "settings have
 changed" notice the moment they differ:
 
-<!-- src: frontend/src/components/QuantLab.tsx:42-53 -->
+<!-- src: frontend/src/components/QuantLab.tsx:36-47 -->
 ```tsx
 function settingsKey(
   source: string,
@@ -1174,7 +1174,16 @@ the simulations of Long and Ervin, 2000), with HC0-HC2 on request. HC errors are
 freedom by convention, not by proof. A row with leverage 1 is fitted exactly (its residual is 0
 whatever the data), so HC2 and HC3 are undefined there and the page shows a dash and a note.
 
-<!-- src: backend/src/simforge/quant/stats/ols.py:172-176 -->
+The same happens to a whole coefficient when every row that decides it is fitted exactly. Say
+one predictor is 1 for group A and 0 otherwise, and all of group A's responses are 4. Its
+residuals are all 0, so its robust variance is 0. On a computer the residuals come out near
+10⁻¹⁶ instead, and dividing by that noise once gave "p below 10⁻¹³⁰": rounding error dressed up
+as overwhelming evidence. SimForge now estimates how large an SE rounding alone could produce,
+and shows a dash when the computed one is no larger (after removing the extra error that
+nearly related predictors add). Zero spread in a few rows is not proof of
+certainty; it means those rows cannot tell you their spread.
+
+<!-- src: backend/src/simforge/quant/stats/ols.py:187-191 -->
 ```python
     one_minus_h = 1.0 - leverage
     weights: dict[str, FloatArray | None] = {
@@ -1254,7 +1263,7 @@ nearly the predictors duplicate each other), so a problem with κ = 10⁵ loses 
    split into two parts whose sum is exact, Dekker's trick, and each row summed by
    `math.fsum`), solve for the correction, and add it.
 
-<!-- src: backend/src/simforge/quant/stats/ols.py:141-146 -->
+<!-- src: backend/src/simforge/quant/stats/ols.py:153-158 -->
 ```python
     b = solve(ys)
     resid = exact_residual(xs, ys, b)
@@ -1907,7 +1916,7 @@ best **in-sample** Sharpe ratio wins (ties go to the first in the grid). Then th
 are joined into one **out-of-sample path**. It starts flat and pays to enter, and when the
 chosen setting changes at a fold boundary, that change is a trade and pays its cost:
 
-<!-- src: backend/src/simforge/quant/backtest/walk_forward.py:141-147 -->
+<!-- src: backend/src/simforge/quant/backtest/walk_forward.py:147-153 -->
 ```python
 def joined_positions(grid: GridArray, chosen: list[int], folds: list[Fold]) -> SignalArray:
     """w[t-1] = the chosen configuration's w[t-1] for every test period t; 0 elsewhere, so the

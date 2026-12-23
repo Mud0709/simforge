@@ -122,12 +122,25 @@ export function parseRecipeJson(text: string): RecipeStep[] {
   const parsed: unknown = JSON.parse(text);
   const steps = Array.isArray(parsed) ? parsed : (parsed as { steps?: unknown } | null)?.steps;
   if (!Array.isArray(steps)) throw new Error('Expected {"steps": [...]}.');
-  for (const s of steps) {
+  steps.forEach((s, i) => {
     const op = (s as { op?: unknown } | null)?.op;
-    if (typeof op !== "string" || !(op in SPEC)) {
+    if (typeof op !== "string" || !Object.hasOwn(SPEC, op)) {
       throw new Error(`Unknown step ${JSON.stringify(op)}.`);
     }
-  }
+    // The form draws these fields as text, so another type would break the page.
+    for (const f of SPEC[op as RecipeOp].fields) {
+      const v = (s as Record<string, unknown>)[f.key];
+      if (v === undefined || v === null || f.kind === "bool") continue;
+      const list = f.kind === "columns";
+      if (
+        list ? !(Array.isArray(v) && v.every((x) => typeof x === "string")) : typeof v !== "string"
+      ) {
+        throw new Error(
+          `Step ${i + 1} (${op}): "${f.key}" must be ${list ? "a list of texts" : "a text"}.`,
+        );
+      }
+    }
+  });
   return steps as RecipeStep[];
 }
 
@@ -144,10 +157,15 @@ function ListField(props: {
   value: string[];
   onChange: (list: string[]) => void;
 }) {
+  const value = JSON.stringify(props.value);
   const [text, setText] = useState(props.value.join("\n"));
-  // A change from outside (a pasted recipe, a moved step) replaces the draft.
-  if (JSON.stringify(splitLines(text)) !== JSON.stringify(props.value)) {
-    setText(props.value.join("\n"));
+  const [seen, setSeen] = useState(value);
+  // A change from outside (a pasted recipe, a moved step) replaces the draft. Compared with the
+  // value last seen, not with the draft: names with outer spaces never equal their trimmed
+  // lines, which would set the text again on every render.
+  if (seen !== value) {
+    setSeen(value);
+    if (JSON.stringify(splitLines(text)) !== value) setText(props.value.join("\n"));
   }
   return (
     <label className="field">

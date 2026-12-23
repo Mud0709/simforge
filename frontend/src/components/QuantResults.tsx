@@ -76,7 +76,13 @@ function DistributionChart({ column }: { column: ColumnProfile }) {
       title={`Distribution of ${column.name}`}
       data={data}
       layout={{
-        xaxis: { title: { text: xTitle }, automargin: true },
+        // Plotly guesses the axis from the labels: "$1,100" would be placed as the number 1100 and
+        // the "(all other values)" bar dropped, so a text column says it is categories.
+        xaxis: {
+          title: { text: xTitle },
+          automargin: true,
+          ...(column.numeric ? {} : { type: "category" as const }),
+        },
         yaxis: { title: { text: "count" } },
         showlegend: false,
         bargap: column.numeric ? 0 : 0.2,
@@ -114,7 +120,7 @@ function QuantChartsView({ result }: Props) {
         layout={{
           barmode: "stack",
           yaxis: { title: { text: "% of rows" }, rangemode: "tozero" },
-          xaxis: { automargin: true },
+          xaxis: { type: "category", automargin: true }, // names such as 2019 are not numbers
         }}
         height={300}
       />

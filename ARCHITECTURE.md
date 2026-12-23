@@ -225,7 +225,8 @@ the backend address out of client bundles. CORS is still configurable for direct
 
 ### 7. Charts: Plotly, loaded lazily
 Plotly gives zoom, pan, hover and export for free, which suits exploratory science. It needs
-`window`, so `PlotlyChart` imports it inside an effect. The wrapper is about 50 lines
+`window`, so `PlotlyChart` imports it inside an effect. Data drawn in "black" uses `INK`
+(`lib/charts/ink.ts`), which the wrapper turns into the theme's text colour. The wrapper is about 50 lines
 instead of a dependency on `react-plotly.js`. It also says what a chart cannot show: a note
 under a log axis counts the values of 0 or below that are left out, and a failed load of the
 library is an alert, not an empty box (2026-12-10). An unexpected error while drawing a page
@@ -333,8 +334,13 @@ bytes equal a bundled sample is reported as that sample (`source: "sample"`, its
 whichever way it arrived, so it replays without the file and with an identical verdict
 (2026-12-10; before, the provenance label alone made such a replay "differs"). The model stays
 v1.0.0: no output changes for any other input, and a version bump would refuse every stored
-profile's replay (409). The one exception to "outputs change only with a version bump": such
-an upload saved before the change still replays "differs", on `source` and `sample_id` alone. Because there is no authentication, the
+profile's replay (409). An exception to "outputs change only with a version bump": such
+an upload saved before the change still replays "differs", on `source` and `sample_id` alone.
+Three bug fixes of 2026-12-22 are exceptions for the same reason (versions kept, so every other
+stored run still replays): an OLS run holding a robust error that was only rounding noise, and any
+run whose recipe forward-filled past an invalid cell, replay as "differs"; a backtest with a price
+move above 10¹²-fold, or a projectile with a drag rate between 0 and 1e-200 s⁻¹, is refused.
+Because there is no authentication, the
 experiment log is visible to anyone using the deployment; no stronger isolation is claimed.
 
 Parsing uses the standard `csv` module and statistics use NumPy. Pandas arrived in Phase 5
@@ -355,6 +361,11 @@ its SHA-256 before use and passes it to the model's rebuild under `recipe_suppli
 limit has room for a 32 KiB recipe escaped six-fold, so an oversized recipe is a 422 that
 names the limit, never a bare 413. The browser keeps the chosen file, options and recipe in a
 `QuantDataProvider` around every `/quant` page, in memory only.
+The provider also holds the saved run last reopened: a Quant page sends the user to the dataset
+page to choose the file again, and `useReopenedRun` applies the kept run when they come back. A
+run stores the file's SHA-256 and column positions, so `lib/quant/reopen.ts` fills in the column
+names only when the chosen file has that hash and no recipe was used. The hash, not the file's
+name, also decides whether a result on the page is stale.
 
 **Exploration (roadmap 5.2).** `quant.data.explore` loads the cleaned table with
 `load_table` and reuses 1.3's `numeric_stats` (through the shared `numeric_summary`) for every

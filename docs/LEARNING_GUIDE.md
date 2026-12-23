@@ -1421,9 +1421,9 @@ Rules 3 and 4 keep only runs in the **asymptotic regime**, where the leading err
 `C·hᵖ` dominates the smaller terms. They were fixed *before* looking at results
 (the constants `MAX_KH_FOR_FIT` and `MAX_H_OVER_T_FOR_FIT` near the top of the file).
 
-### 5.9 The whole study: `run_study`, `integrator_study.py:459` onwards (key lines)
+### 5.9 The whole study: `run_study`, `integrator_study.py:470` onwards (key lines)
 
-<!-- src: backend/src/simforge/physics/projectile/integrator_study.py:470-492 -->
+<!-- src: backend/src/simforge/physics/projectile/integrator_study.py:481-503 -->
 ```python
     if setup.k <= 0:
         raise ValueError("The integrator study requires nonzero drag (k > 0)")
@@ -1452,14 +1452,14 @@ Rules 3 and 4 keep only runs in the **asymptotic regime**, where the leading err
 
 | Line(s) | Meaning |
 |---|---|
-| 470-471 | Refuses vacuum (`k = 0`). With no drag, the exact solution is a parabola, which RK4 and Verlet reproduce *exactly*, so there's no error to measure (Part 7.5). |
-| 472-473 | **Horizon `T`**: every order run integrates over `[0, T]`, the exact flight time (computed here unless the caller, which already needed it for the step limits, passes it in). |
-| 474-477 | Samples the exact solution at 1,001 times to find the largest position (`12.51 m`) and speed (`20 m/s`) in the default case. These scales feed the round-off floor. |
-| 479-481 | Builds the problem for the driver, the scale `V` for the velocity-position identity check, and one stepper per method. |
-| 483 | `run_convergence` runs every requested `dt` for each method, **coarsest first**, and fits the orders using only runs that passed the rule (`fit_order` returns `None` if fewer than 3 qualify). |
-| 484 | Turns each generic run back into the projectile's `RunResult` (adding `kh` and the stability class). |
-| 485 | One **event run** per order run, which locates the landing between steps (slice 4 of roadmap 2.4; `SCIENTIFIC_VALIDATION.md` has the results). |
-| 486-492 | Re-runs the coarsest stable run to plot its trajectory. |
+| 481-482 | Refuses vacuum (`k = 0`). With no drag, the exact solution is a parabola, which RK4 and Verlet reproduce *exactly*, so there's no error to measure (Part 7.5). |
+| 483-484 | **Horizon `T`**: every order run integrates over `[0, T]`, the exact flight time (computed here unless the caller, which already needed it for the step limits, passes it in). |
+| 485-488 | Samples the exact solution at 1,001 times to find the largest position (`12.51 m`) and speed (`20 m/s`) in the default case. These scales feed the round-off floor. |
+| 490-492 | Builds the problem for the driver, the scale `V` for the velocity-position identity check, and one stepper per method. |
+| 494 | `run_convergence` runs every requested `dt` for each method, **coarsest first**, and fits the orders using only runs that passed the rule (`fit_order` returns `None` if fewer than 3 qualify). |
+| 495 | Turns each generic run back into the projectile's `RunResult` (adding `kh` and the stability class). |
+| 496 | One **event run** per order run, which locates the landing between steps (slice 4 of roadmap 2.4; `SCIENTIFIC_VALIDATION.md` has the results). |
+| 497-503 | Re-runs the coarsest stable run to plot its trajectory. |
 
 ### 5.10 Estimating the order: `numerics/convergence.py`
 
@@ -1935,7 +1935,7 @@ don't notice.
   measured this with the standalone script from 7.4 (`h = 0.1 s`, 28 steps, vacuum):
   correct RK4, Bug A and Bug B **all** had maximum position errors of about `1 × 10⁻¹⁴ m`.
   Euler, being first order, was off by `1.37 m`. So a vacuum test can't tell a correct
-  RK4 from a broken one. That's why the study refuses `b = 0` (`integrator_study.py:470-471`,
+  RK4 from a broken one. That's why the study refuses `b = 0` (`integrator_study.py:481-482`,
   and with a clear message at `integrator_schemas.py:40-46`).
 - **Double-counted evidence.** Because of the invariant (6.7), Euler's and RK4's velocity
   orders repeat their position orders. Only Verlet's velocity order is independent
@@ -2062,7 +2062,7 @@ what's allowed.
 
 ### [2] Sending it: `frontend/src/lib/api/client.ts:87-117`
 
-<!-- src: frontend/src/lib/api/client.ts:261-276 -->
+<!-- src: frontend/src/lib/api/client.ts:272-287 -->
 ```ts
 async function request<T>(path: string, init?: RequestInit): Promise<T> {
   let res: Response;
@@ -3005,7 +3005,9 @@ summary shape gets "—" instead of an error.
 ### 16.2 Reopening a run
 `/economy/solow?run=<id>` asks the API for that run and fills the form with its stored inputs.
 It does **not** run it: you see what will be computed and press Run yourself. An uploaded
-dataset was never stored (privacy, Part 6 of the Quant guide), so that page asks for the file.
+dataset was never stored (privacy, Part 6 of the Quant guide), so that page asks for the file. The
+Quant pages keep the reopened settings while you fetch it, and fill in the columns if it is the
+same file (compared by its SHA-256 fingerprint, not its name).
 
 ### 16.3 A reply that arrives too late
 Clicking "Physics" and then quickly "Economy" sends two requests. If the Physics reply arrives

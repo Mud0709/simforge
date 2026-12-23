@@ -10,6 +10,7 @@ from __future__ import annotations
 
 import math
 import re
+import warnings
 from fractions import Fraction
 from pathlib import Path
 
@@ -318,3 +319,91 @@ def test_huge_and_tiny_scales(scale: float) -> None:
     assert g.beta == pytest.approx([2.2e300, 0.6e300], rel=1e-14)
     assert g.s == pytest.approx(math.sqrt(0.8) * 1e300, rel=1e-14)
     assert all(v is not None and math.isfinite(v) for v in g.hc_se["HC3"])
+
+
+# ---- robust errors of an exactly fitted group (bug hunt 2026-12-22) --------------------------
+# Group A holds four equal responses, group B six different ones, coded as 0/1 dummies. By hand,
+# with B's mean 26/6 = 13/3: residuals 0 in A and y - 13/3 in B, squared sum e2.
+GROUP_B = [Fraction(v) for v in (1, 2, 4, 7, 3, 9)]
+E2_B = sum((v - Fraction(13, 3)) ** 2 for v in GROUP_B)
+
+
+def _two_groups(scale: float = 1.0) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
+    a = np.array([1.0] * 4 + [0.0] * 6)
+    y = np.array([4.0] * 4 + [float(v) for v in GROUP_B]) * scale
+    return a, 1.0 - a, y
+
+
+@pytest.mark.parametrize("scale", [1.0, 0.1, 1e8, 1e-8])
+def test_exactly_fitted_group_has_no_robust_error(scale: float) -> None:
+    a, b, y = _two_groups(scale)
+    f = fit(np.column_stack([a, b]), y, False)
+    assert f.beta[0] == pytest.approx(4.0 * scale, rel=1e-14)
+    # var(b_A) = sum over A of e^2 (...) = 0 exactly, so every type is undefined for A...
+    # ...and for B, a mean of 6: HC0 = e2/36, HC1 = HC0 n/(n - 2), h = 1/6 in HC2 and HC3.
+    hc0 = E2_B / 36
+    expected = {
+        "HC0": hc0,
+        "HC1": hc0 * Fraction(10, 8),
+        "HC2": hc0 / Fraction(5, 6),
+        "HC3": hc0 / Fraction(5, 6) ** 2,
+    }
+    for name, variance in expected.items():
+        assert f.hc_se[name][0] is None
+        assert f.hc_t[name][0] is None
+        assert f.hc_se[name][1] == pytest.approx(math.sqrt(variance) * scale, rel=1e-13)
+    assert f.hc_rounding == set(expected)
+
+
+def test_intercept_of_an_exactly_fitted_base_group() -> None:
+    _, b, y = _two_groups()
+    f = fit(b[:, None], y, True)  # intercept = mean of A (exact), slope = mean B - mean A
+    for name in ("HC0", "HC1", "HC2", "HC3"):
+        assert f.hc_se[name][0] is None
+        assert f.hc_se[name][1] is not None  # A adds 0, so this is B's own error
+    assert f.hc_se["HC0"][1] == pytest.approx(math.sqrt(E2_B / 36), rel=1e-13)
+
+
+def test_a_small_but_real_robust_error_is_kept() -> None:
+    # Group A varies by 1 part in 1e10, far above rounding (1e-16): its mean's HC0 variance is
+    # sum(d^2)/16 with d = +-delta, so the SE is delta/2.
+    a, b, y = _two_groups()
+    delta = 2.0**-31  # 4 + delta is exact in a double
+    y[:4] += np.array([delta, -delta, delta, -delta])
+    f = fit(np.column_stack([a, b]), y, False)
+    # The residuals carry about 4e-16 of rounding against 5e-10: 1e-6 relative.
+    assert f.hc_se["HC0"][0] == pytest.approx(delta / 2.0, rel=1e-5)
+    assert not f.hc_rounding
+
+
+@pytest.mark.parametrize("powers", [(1,), (1, 2)])
+@pytest.mark.parametrize("seed", range(8))
+def test_exactly_fitted_group_beside_a_badly_scaled_trend(
+    powers: tuple[int, ...], seed: int
+) -> None:
+    # Group B follows a trend in the year (condition number about 4e2, and 2e5 with its square),
+    # which spreads rounding error into A's projection row; A's robust variance is still 0.
+    a = np.array([1.0] * 4 + [0.0] * 20)
+    year = np.concatenate([np.zeros(4), 2000.0 + np.arange(20)])
+    noise = np.random.default_rng(seed).normal(size=20)
+    y = np.concatenate([np.full(4, 4.0), 50.0 + 0.3 * np.arange(20) + noise])
+    x = np.column_stack([a, 1.0 - a, *[year**k for k in powers]])
+    f = fit(x, y, False)
+    for name in ("HC0", "HC1", "HC2", "HC3"):
+        assert f.hc_se[name][0] is None
+        assert all(v is not None for v in f.hc_se[name][1:])
+    # A real scatter of +-1e-9 in A is kept: HC0 variance 4d^2/16, so SE = d/2.
+    y[:4] += np.array([1e-9, -1e-9, 1e-9, -1e-9])
+    # The sum 4 + 1e-9 is rounded to 4e-16 (4e-7 of d); A's row keeps noise of about
+    # 1e-12 beside it, 1e-3 of the SE.
+    assert fit(x, y, False).hc_se["HC0"][0] == pytest.approx(5e-10, rel=1e-2)
+
+
+def test_a_slope_beyond_the_range_of_a_double_is_undefined_without_a_warning() -> None:
+    # y = i, x = i * 2^-1070: the exact slope 2^1070 is above the largest double (about 2^1024).
+    y = np.arange(1.0, 9.0) + np.array([0.0, 0.1, 0.0, -0.1, 0.1, 0.0, -0.1, 0.0])
+    x = np.array([math.ldexp(i, -1070) for i in range(1, 9)]).reshape(-1, 1)
+    with warnings.catch_warnings():
+        warnings.simplefilter("error")
+        out = fit(x, y, intercept=False)
+    assert out.beta == [None]

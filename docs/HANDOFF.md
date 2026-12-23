@@ -1,4 +1,4 @@
-Last updated: 2026-12-15, IB Foundations E8 (Lorenz curve and Gini coefficient) built and reviewed in a project thread; draft PR open
+Last updated: 2026-12-22, second review's fixes built on `fix/untidy-data-files`
 Working branch: autopilot/working
 <!-- Overwrite after each meaningful task (skill simforge-status). Keep these headings: the
 start hook prints "Next action" and "Open decisions"; the fresh-session autopilot reads
@@ -9,43 +9,43 @@ other branch is warned by the start brief and shown this file from origin/<worki
 # SimForge handoff
 
 ## Next action
-P10 radioactive decay, P11 uncertainties and graphing, A3 government intervention and the
-student-walkthrough bug fixes are merged, and `main` is merged into this branch. Review E8
-inequality (`feature/ib-e8-inequality`). GitHub CI is the full check (decision 2026-12-10).
-Known red: none. The Next.js security notice still stops the first `next dev`/`next build`
-(a retry passes).
+Merge in this order: the 16 bug fixes (`fix/bug-hunt-phases-0-6`, PR #73), then the second
+review's fixes (`fix/untidy-data-files`, which contains #73), then the new page layout
+(`feature/simple-simulator-layout`), which merges `main` and resolves the overlap. GitHub CI is
+the full check (decision 2026-12-10). Known red: none.
 
 ## Open decisions
-- **E8 (recommended options, 2026-12-15):** one proportional tax with part or all of the revenue
-  returned as an equal lump-sum transfer (no tax bands); each nonzero group income must be at
-  least 1e-9 of the total so the net rate stays finite; the per-group table shows the average
-  rate (= t), the net rate after the transfer and the marginal rate, with the wording
-  "proportional tax, progressive in net terms"; guide Part 20 (Part 19 is used by A3).
-- **Phase 7 UI direction:** still open; E8's page uses the existing minimal lab layout.
+- **Next.js upgrade:** 16.4.1 has published moderate security advisories (`npm audit`); 16.5.3
+  is the fixed version. Its notice also stops the first `next dev`/`next build` (a retry
+  passes). Recommended: upgrade in its own PR.
+- **Bug fixes (choices made, 2026-12-22):** a price that changes more than 1e12-fold in one
+  period is refused by all three backtest endpoints; a drag rate above 0 but below 1e-200 1/s is
+  refused with "use 0"; forward fill leaves gaps after an invalid cell missing; a robust error
+  that is 0 to rounding is shown as undefined, not as p near 0.
+- **E8 (recommended options, 2026-12-15):** merged with the recommended options; see
+  `docs/plans/TRACK_A_E8_PLAN.md`.
 - **Older notes:** the older Foundations models still accept `true` as 1.0 (E8, P11 are
   strict); a NumPy upgrade changes seeded draws (re-pin those golden runs); a stored summary
   holding `Infinity`, or a non-object `inputs`, gives a 500 in the shared replay layer;
-  `flatten` has no recursion cap; the Next.js upgrade and the ruleset without required checks
-  are unchanged.
-- **Cloud Playwright:** use `http://localhost:3000` as the base URL (127.0.0.1 never hydrates)
-  and the `chromium_headless_shell-1243` executable.
+  `flatten` has no recursion cap; the ruleset without required checks is unchanged.
+- **Cloud Playwright:** use `http://localhost:3000` as the base URL (127.0.0.1 never hydrates).
 
-## Last task: IB Foundations E8 (project thread, 2026-12-15)
-- **Committed and pushed on `feature/ib-e8-inequality`, draft PR open, not merged:** plan
-  `docs/plans/TRACK_A_E8_PLAN.md` (three reviewers: maths, IB Economics, wiring; every must-fix
-  applied); `foundations/economy/inequality/` (`economy.foundations.inequality` v1.0.0,
-  `/api/v1/foundations/economy/inequality/{info,presets,simulate}`); the page
-  `/foundations/economy/inequality` and its card; guide Part 20; validation section; brief
-  `docs/briefs/A-E8.md`; ROADMAP E8 ✅; IB_FOUNDATIONS status.
-- **Checks run locally:** E8 model (253) and API (12) tests from an independent writer,
-  registry/golden/replay (153), ruff, mypy; Vitest (the lab and the export, reference and runs
-  libraries), tsc, eslint, prettier; Playwright on the E8, market and stored-fields specs; doc
-  index and excerpts. The full suite runs in CI.
+## Last task: second review, independent of the first (2026-12-22)
+- **Charts that misled:** a text column such as "$1,100.13" was drawn on a number line and lost
+  its "(all other values)" bar; the correlation matrix drew columns named 2019, 2020, 2030 with
+  false sizes. Both axes are now categories.
+- **Crash:** out-of-sample and overfitting answered 500 on a file with one dated row.
+- **Clearer refusals:** an empty file; a wrong delimiter (names the likely one); a cleaning step
+  left blank (names the step and box); a series shorter than the longest window (no negative
+  period counts).
+- **Small:** no overflow warning for an unrepresentable OLS slope; the AIC level is documented
+  as relative.
+- **Not done, noted:** display findings on the new layout go to that branch; a run cannot be
+  cancelled; the discs view has no error when a reopened run is missing; late refusal in the
+  resonance sweep; the gas default takes about 13 s; choosing the same file twice does nothing.
 
 ## Learning handoff
-- **What it is:** a picture (the Lorenz curve) and a number (the Gini) for how unequally income
-  is shared, and what a tax with a transfer does to both.
-- **Key concept:** a proportional tax alone changes no shares; the equal transfer is what makes
-  the policy progressive in net terms, so G′ = G(1 − t)/(1 − t + s·t).
-- **Trade-off:** grouped data is easy to read but hides inequality inside each group, so the
-  grouped Gini is only a lower bound.
+- **What it is:** fixes for charts and messages that were wrong for ordinary, untidy files.
+- **Key concept:** "2019" can be a number or a name. A chart library guesses which; the program
+  knows, so it must say.
+- **Trade-off:** a guess is convenient until it is wrong silently; stating the type costs one line.

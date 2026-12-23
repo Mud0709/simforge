@@ -188,3 +188,14 @@ def test_file_size_limit_on_decoded_bytes() -> None:
         parse_csv(body, "comma")
     with pytest.raises(DatasetError, match="limit is 2,097,152 bytes"):
         parse_csv(body + b"\n", "comma")
+
+
+def test_a_file_read_with_the_wrong_delimiter_names_the_likely_one() -> None:
+    # Semicolon file with decimal commas, read as comma-separated: the header is one field.
+    data = b"date;price\n2024-01-01;100,13\n2024-01-02;101,85\n"
+    with pytest.raises(DatasetError, match=r"must have 1 field, .*delimiter to semicolon"):
+        parse_csv(data, "comma")
+    assert parse_csv(data, "semicolon").rows[0] == ("2024-01-01", "100,13")
+    # Two columns were found, so the delimiter is right and the rows are at fault.
+    with pytest.raises(DatasetError, match=r"must have 2 fields, .*check the delimiter"):
+        parse_csv(b"a,b;c\n1\n", "comma")

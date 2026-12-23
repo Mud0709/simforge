@@ -4,6 +4,7 @@ import type { Data } from "plotly.js";
 import { memo, useMemo } from "react";
 
 import type { FoundationsGraphingResponse } from "@/lib/api/client";
+import { INK } from "@/lib/charts/ink";
 import { formatSig } from "@/lib/format";
 import { roundResult } from "@/lib/foundations/uncertainty/fields";
 import { AssumptionsList } from "./AssumptionsList";
@@ -11,7 +12,7 @@ import { ChecksTable } from "./ChecksTable";
 import { CsvDownloads } from "./CsvDownloads";
 import { PlotlyChart } from "./PlotlyChart";
 
-const POINTS = "#0f172a";
+const POINTS = INK;
 const BEST = "#64748b";
 const MAX = "#2563eb";
 const MIN = "#ea580c";

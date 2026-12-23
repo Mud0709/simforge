@@ -47,6 +47,12 @@ def holdout(start: int, n: int, ratio: float) -> list[Fold]:
     if not 0.5 <= ratio <= 0.9:
         raise ValueError(f"the train share must be 0.5 to 0.9, got {ratio}")
     m = n - start
+    if m <= 0:
+        raise ValueError(
+            f"a holdout needs at least {MIN_WINDOW} train and {MIN_WINDOW} test periods, but the "
+            "series ends before the longest window has its first signal: use a longer series or "
+            "shorter windows"
+        )
     k = math.floor(ratio * m)
     if k < MIN_WINDOW or m - k < MIN_WINDOW:
         raise ValueError(

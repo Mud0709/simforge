@@ -8,11 +8,12 @@ from __future__ import annotations
 from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
 
-from fastapi import FastAPI
+from fastapi import Depends, FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
 from simforge import __version__
 from simforge.api.body_limit import BodySizeLimitMiddleware
+from simforge.api.dependencies import reject_broken_text
 from simforge.api.errors import register_error_handlers
 from simforge.api.routes import (
     collisions,
@@ -76,7 +77,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         foundations_economy.router,
         experiments.router,
     ):
-        app.include_router(router, prefix=API_PREFIX)
+        app.include_router(router, prefix=API_PREFIX, dependencies=[Depends(reject_broken_text)])
     return app
 
 

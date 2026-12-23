@@ -12,6 +12,7 @@ import {
   type SensitivityRequest,
   type SensitivityResponse,
 } from "@/lib/api/client";
+import { INK } from "@/lib/charts/ink";
 import { type NumericFieldSpec, spec, validateField } from "@/lib/fields";
 import { formatSig } from "@/lib/format";
 import { ChecksTable } from "./ChecksTable";
@@ -92,7 +93,7 @@ const rangeField = (name: "lower" | "upper", p: Param): NumericFieldSpec => ({
 // Low and high differ by colour and by label (never colour alone).
 const LOW = "#2563eb";
 const HIGH = "#c2410c";
-const LINE = "#1f2937";
+const LINE = INK;
 const EXACT = "#6b7280";
 
 const show = (v: number | null | undefined) => (v == null ? "—" : formatSig(v, 6));

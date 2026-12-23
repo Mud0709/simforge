@@ -70,9 +70,10 @@ export function uncertaintySentence(r: FoundationsUncertaintyResponse): string {
   const ib = `By the IB rule, ${symbol(r)} = ${formatSig(u.value)} ± ${formatSig(u.ib_absolute)}`;
   const shown = rounded ? ` (written ${rounded[0]} ± ${rounded[1]})` : "";
   const op = r.parameters.operation ?? "multiply";
-  // For + and − the rule is exact (proved); rounding in ib_gap must not say otherwise.
+  // For +, − and a power of 1 the rule is exact (proved: the result is linear in each value);
+  // rounding in ib_gap must not say otherwise.
   const gap =
-    op === "add" || op === "subtract"
+    op === "add" || op === "subtract" || (op === "power" && r.parameters.exponent === 1)
       ? "exactly the true worst case"
       : `the true worst case is ${formatSig(u.exact_deviation, 4)}, ` +
         `${formatSig((100 * u.ib_gap) / u.ib_absolute, 2)} % more, because the rule drops small ` +

@@ -350,4 +350,15 @@ describe("naming and annotating runs", () => {
     expect(screen.getByLabelText("Name")).toHaveAttribute("maxLength", "80");
     expect(screen.getByLabelText("Note")).toHaveAttribute("maxLength", "2000");
   });
+
+  it("lists a run once when a run saved meanwhile shifts the next page", async () => {
+    const full = Array.from({ length: PAGE_SIZE }, (_, i) => run(i));
+    // One new run on top pushes the last listed run onto the next page as well.
+    mockLog(full, [full[PAGE_SIZE - 1]!, run(999)]);
+    render(<ExperimentLog />);
+    await screen.findByText("headline 0");
+    await userEvent.click(screen.getByRole("button", { name: "Load more" }));
+    expect(await screen.findByText("headline 999")).toBeInTheDocument();
+    expect(screen.getAllByText(`headline ${PAGE_SIZE - 1}`)).toHaveLength(1);
+  });
 });

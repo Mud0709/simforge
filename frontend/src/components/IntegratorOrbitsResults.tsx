@@ -8,6 +8,7 @@ import type {
   OrbitIntegratorResponse,
   OrbitIntegratorRun,
 } from "@/lib/api/client";
+import { INK } from "@/lib/charts/ink";
 import { AssumptionsList } from "./AssumptionsList";
 import { ChecksTable } from "./ChecksTable";
 import { CsvDownloads } from "./CsvDownloads";
@@ -107,7 +108,7 @@ export function IntegratorOrbitsCharts({ result }: Props) {
         y: result.exact_path.y.map((v) => v / AU),
         name: "exact ellipse",
         mode: "lines",
-        line: { color: "#000000", width: 2 },
+        line: { color: INK, width: 2 },
       },
       ...result.runs
         .filter((r) => r.last_orbit_path.x.length > 0)

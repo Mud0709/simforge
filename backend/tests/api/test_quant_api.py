@@ -147,7 +147,7 @@ def test_options_are_echoed_canonically(client: TestClient) -> None:
 @pytest.mark.parametrize(
     ("data", "fragment"),
     [
-        (b"", None),  # rejected by the schema (min_length)
+        (b"", "The file is empty (0 bytes)"),
         (b"\xef\xbb\xbf", "only whitespace"),
         (b"a,b\n", "no data rows"),
         (b"a,a\n1,2\n", "Column names must be unique"),
@@ -156,11 +156,10 @@ def test_options_are_echoed_canonically(client: TestClient) -> None:
         (b"a\n\xff\n", "not valid UTF-8"),
     ],
 )
-def test_bad_files_are_explained(client: TestClient, data: bytes, fragment: str | None) -> None:
+def test_bad_files_are_explained(client: TestClient, data: bytes, fragment: str) -> None:
     r = client.post(URL, json=upload(data))
     assert r.status_code == 422
-    if fragment is not None:
-        assert fragment in r.json()["detail"]
+    assert fragment in r.json()["detail"]
 
 
 @pytest.mark.parametrize(

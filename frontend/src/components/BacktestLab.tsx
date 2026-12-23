@@ -4,14 +4,10 @@ import type { Data } from "plotly.js";
 import Link from "next/link";
 import { useMemo, useRef, useState } from "react";
 
-import {
-  ApiError,
-  type BacktestRequest,
-  type BacktestResponse,
-  runBacktest,
-} from "@/lib/api/client";
+import { type BacktestRequest, type BacktestResponse, runBacktest } from "@/lib/api/client";
 import { formatSig } from "@/lib/format";
-import { requestSource, useQuantData } from "@/lib/quant/dataset";
+import { requestError, requestSource, useQuantData } from "@/lib/quant/dataset";
+import { reopenedColumns } from "@/lib/quant/reopen";
 import { AssumptionsList } from "./AssumptionsList";
 import { ChecksTable } from "./ChecksTable";
 import { CsvDownloads } from "./CsvDownloads";
@@ -41,10 +37,6 @@ export const num = (x: number | null | undefined) =>
   x === null || x === undefined ? "—" : formatSig(x);
 export const pct = (x: number | null | undefined) =>
   x === null || x === undefined ? "—" : `${(x * 100).toFixed(2)}%`;
-
-function message(err: unknown): string {
-  return err instanceof ApiError ? err.message : "Could not reach the server. Try again.";
-}
 
 /** Plain-language break-even cost for one metrics row. */
 export function breakEven(m: Metrics): string {
@@ -252,12 +244,13 @@ export function BacktestLab() {
       setDirection(inputs.direction);
       setCostText(String(inputs.cost_bps));
       setQText(inputs.periods_per_year === null ? "" : String(inputs.periods_per_year));
-      return (
-        "The file and column names are not stored, only positions (price column " +
-        `${inputs.column + 1}` +
-        (inputs.time_column === null ? "" : `, date column ${inputs.time_column + 1}`) +
-        "): choose the same file and type its columns."
-      );
+      const cols = reopenedColumns(run, dataset, recipe, [
+        ["price column", inputs.column],
+        ["date column", inputs.time_column],
+      ]);
+      setColumn(cols.name(inputs.column));
+      setTimeColumn(cols.name(inputs.time_column));
+      return cols.note;
     },
     OOS_MODELS,
   );
@@ -266,7 +259,7 @@ export function BacktestLab() {
   const cost = Number(costText);
   const q = parseBounded(qText, 1, 100000);
   const key = JSON.stringify([
-    dataset?.label,
+    dataset?.sha256,
     dataset?.options,
     recipe,
     column.trim(),
@@ -312,8 +305,9 @@ export function BacktestLab() {
       if (id !== latest.current) return;
       setResult(out);
       setResultKey(requestKey);
+      reopened.forget();
     } catch (err) {
-      if (id === latest.current) setError(message(err));
+      if (id === latest.current) setError(requestError(err));
     } finally {
       if (id === latest.current) setBusy(false);
     }
