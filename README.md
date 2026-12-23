@@ -121,7 +121,7 @@ Foundations area (`/foundations`), kept apart from the main labs. Two bodies col
 (elastic, inelastic or perfectly inelastic, through the coefficient of restitution, an
 extension), push apart in an explosion, or collide in a plane (HL: v₁ given, v₂ from momentum in
 each component). The page shows momentum and kinetic-energy bars before and after, a force-time
-graph whose area is the impulse, the 1-D animation or the 2-D momentum vectors, marks each result
+graph whose area is the impulse, the moving bodies in one or two dimensions, marks each result
 as IB syllabus, extension or modelling choice, and checks momentum, Newton's third law, the energy
 bookkeeping and agreement with the 4.1 collision engine.
 
@@ -129,7 +129,8 @@ bookkeeping and agreement with the 4.1 collision engine.
 `POST /api/v1/foundations/physics/gravity/simulate`). A small body on a circular orbit round a
 planet or star: field strength, orbital speed, period and Kepler's third law as a straight line
 (SL), then the potential, the energies and the escape speed (HL), each marked SL or HL; or the
-field and potential on the line between two bodies, with the null point. The orbit is animated
+field and potential on the line between two bodies, with the null point and a map of the field
+lines (SL) and equipotentials (HL). The orbit is animated
 with the 4.3 two-body engine, which also checks the textbook period.
 
 **IB Foundations: simple harmonic motion** (`/foundations/physics/shm`,
@@ -152,7 +153,7 @@ by-eye fallback when no straight line fits.
 
 **IB Foundations: kinematics and motion graphs** (`/foundations/physics/kinematics`,
 `POST /api/v1/foundations/physics/kinematics/simulate`). Constant acceleration on a line, with the
-s-t, v-t and a-t graphs and read-outs of the area under v-t and the gradient of s-t; or a
+s-t, v-t and a-t graphs, a moving trolley tied to them, and read-outs of the area under v-t and the gradient of s-t; or a
 projectile without air resistance, its velocity components and an animation, with an optional
 drag path (beyond IB) from the main lab's projectile solution.
 
@@ -245,20 +246,21 @@ the computed values.
 **IB Foundations: market equilibrium and elasticity** (`/foundations/economy/market`, `POST
 /api/v1/foundations/economy/market/simulate`; Track A, IB Economics 2.1-2.3 and 2.5-2.6). Straight-line
 demand and supply: shift either curve, read the equilibrium before and after, set a price to see
-the shortage or surplus, and measure consumer and producer surplus, PED (the IB formula, its
+the shortage or surplus, and measure consumer and producer surplus (shaded), PED (the IB formula, its
 reverse and the midpoint form), total revenue, YED and PES. Every number is a closed form; the
 equations are a modelling choice, labelled as such.
 
 **IB Foundations: Lorenz curve and Gini coefficient** (`/foundations/economy/inequality`, `POST
 /api/v1/foundations/economy/inequality/simulate`; Track A, IB Economics 3.4). Enter the income of
 each quintile or decile and see the Lorenz curve and the grouped Gini (a stated lower bound),
-then add a proportional tax with an equal lump-sum transfer: each group's average, net and
+then add a proportional tax, or one with bands, and an equal lump-sum transfer: each group's average, net and
 marginal rates, and the Gini after. Presets are made-up and say so.
 
 **IB Foundations: taxes, subsidies and price controls** (`/foundations/economy/intervention`,
 `POST /api/v1/foundations/economy/intervention/simulate`; Track A, IB Economics 2.7). On the same
 straight-line market: a specific tax or subsidy (levied on buyers or sellers, with the same
-result), a maximum price or a minimum price with the government buying the surplus. Shows the
+result), a percentage tax, a maximum price, a minimum price with the government buying the
+surplus, or a minimum wage. Shows the
 prices buyers pay and sellers keep, quantities, consumer and producer surplus, government
 revenue or spending, the deadweight loss and who bears a tax, all as closed forms.
 
@@ -354,7 +356,7 @@ ratios, each labelled by how it was obtained.
 
 **IB Foundations: describing data the IB way** (`/foundations/quant/descriptive`, Track A,
 Maths AA 4.2-4.3). Type a data set and get the mean, median, mode, quartiles, σ, the 1.5 × IQR
-outliers and a box plot, with the IB conventions (medians of halves, σ dividing by n) beside
+outliers, a box plot, a histogram and a cumulative frequency graph, with the IB conventions (medians of halves, σ dividing by n) beside
 the interpolated quartiles and s that spreadsheets use, and the effect of y = a x + b. Values
 are read as the decimals typed and every statistic is exact before it is rounded once.
 

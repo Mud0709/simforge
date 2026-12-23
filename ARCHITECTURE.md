@@ -1177,7 +1177,7 @@ export, so these are written once (2026-12-23):
 | POST | `/api/v1/foundations/physics/gravity/simulate` | IB Foundations P9: a circular orbit (g, v, T, Kepler's third law; HL potential, energies, escape speed; the 4.3 engine run) or the field and potential on the line between two bodies, with per-run checks |
 | GET | `/api/v1/foundations/physics/shm/info`, `.../presets` | IB Foundations P5: model metadata and presets |
 | GET | `/api/v1/foundations/economy/inequality/info`, `.../presets` | IB Foundations E8: model metadata and presets |
-| POST | `/api/v1/foundations/economy/inequality/simulate` | IB Foundations E8: Lorenz curve and grouped Gini before and after a proportional tax with an equal lump-sum transfer, per-group average, net and marginal rates, and per-run checks |
+| POST | `/api/v1/foundations/economy/inequality/simulate` | IB Foundations E8: Lorenz curve and grouped Gini before and after a proportional or banded tax with an equal lump-sum transfer, per-group average, net and marginal rates, and per-run checks |
 | GET, POST | `/api/v1/foundations/economy/externalities/info`, `.../simulate` | IB Foundations E4: market, best and policy quantities, welfare loss, permits |
 | GET, POST | `/api/v1/foundations/economy/ad-as/info`, `.../simulate` | IB Foundations E5: AD-AS before and after a change, Keynesian or neoclassical |
 | GET, POST | `/api/v1/foundations/economy/exchange-rate/info`, `.../simulate` | IB Foundations E6: a floating or fixed rate after shifts, and what goods cost |

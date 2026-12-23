@@ -3886,6 +3886,47 @@ Straight lines only; no test of whether r could be chance (the Quant Lab's corre
 fixed chance p and independent trials; a real quantity such as height is only roughly normal. The syllabus
 references come from secondary sources, not the official guide.
 
+## IB Foundations: additions to the first pages (P1, P3, P9, E1-E3, E8, Q1)
+
+No number that a released model gave before has changed, so the versions stay at 1.0.0 and older saved runs
+can still be run again. The golden runs are unchanged.
+
+### New calculations
+| Model | Added | Formulas |
+|---|---|---|
+| `economy.foundations.intervention` | `percentage_tax` | `Pp = (a − c)/(b(1 + r) + d)`, `Pc = (1 + r)Pp`, `t = rPp` |
+| | `minimum_wage` | hired `Qd(W)`; without a job `Qs(W) − Qd(W)`; nobody buys the surplus |
+| `economy.foundations.inequality` | `bands` | 0 up to A, t up to B, t₂ above; average = tax/income, marginal = the band's rate |
+| `quant.foundations.descriptive` | `grouped` | `Σ f·m/n`; quartiles read from the straight-line cumulative graph |
+
+### Tested
+- **Hand-worked**: a 100% tax (6, 12, 400 sold, loss 600); a wage of 10 (500 hired of 800, loss 150); bands
+  giving 11 of 45 and G = 0.2592; the ten test scores in classes of 5.
+- **Independent methods**: 300 random runs of each policy against closed forms in exact fractions, with
+  welfare as value minus cost; the loss against `scipy.integrate.quad`; 150 random band systems against
+  fractions, with the Gini by mean differences; 200 data sets against `numpy.histogram` and `numpy.interp`.
+- **Refusals**: a tax that leaves sellers at or below the price where supply starts; a wage nobody would pay;
+  a higher rate below the main one; a class width needing more than 100 classes.
+
+### Per-run checks
+`same_as_fixed_tax`: a fixed tax of the same amount per unit, solved separately, gives the same prices.
+`gini_after_mean_difference` and `income_conserved` for bands, which have no closed form for the Gini.
+`grouped_mean`: the mean from the table is within half a class width of the mean (a theorem).
+
+### Pictures
+Drawn in the browser from the run's own numbers; nothing in them is stored.
+- **Trolley**: the s, v and a of the graphs.
+- **Collision in a plane**: straight lines at u and v. The discs' size is chosen for the drawing. The direction
+  of contact is the direction of the impulse, which assumes smooth round bodies; tested never to overlap when
+  the numbers allow it, and the page says so when they do not.
+- **Field lines and equipotentials**: found numerically (midpoint steps; linear interpolation on a grid), so
+  **approximate**. Tested against finite differences of V, for right angles between the two, and against the
+  hand position where masses 4 and 1 cancel.
+
+### Known limitations
+One minimum wage in one competitive job market (no monopsony), jobs going to the workers who ask least; three
+tax bands; classes of equal width only. The Maths syllabus references come from secondary sources.
+
 ## `quant.dataset_profile` v1.0.0: CSV import and descriptive profile
 
 ### What it computes, and what it does not

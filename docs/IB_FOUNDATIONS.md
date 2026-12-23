@@ -6,7 +6,7 @@
 > postponed indefinitely because of this track. See "Preservation rule" below.
 
 **Status:** recorded plan, merged in PR #4 (2026-10-16; mapping revised that day against the
-official guides supplied by the author). Nothing in this catalogue is implemented yet.
+official guides supplied by the author). Every module below is built; each entry says what it leaves out.
 
 ## Purpose
 Track A adds simpler, interactive simulations aligned with the IB Diploma Programme courses the
@@ -102,7 +102,8 @@ question, a deeper extension, and links to Track B. Cost is a rough size (S, M o
 #### E1. Market equilibrium lab: demand, supply, shifts, shortages and surpluses (cost S-M)
 - **Status:** built 2026-12-05 with E2 as one model, `economy.foundations.market`, page
   `/foundations/economy/market` (plan `docs/plans/TRACK_A_A1_PLAN.md`). Named shift buttons
-  are left for the later UI design; shifts are entered as numbers of units.
+  are left for the later UI design; shifts are entered as numbers of units. The surplus and
+  elasticity graphs were added 2026-12-23.
 - **Syllabus:** Econ 2.1 Demand, 2.2 Supply, 2.3 Competitive market equilibrium (diagrams of
   shifts, shortages and surpluses; consumer, producer and social surplus). HL: calculating
   consumer and producer surplus from a diagram (2.3). **Extension:** explicit linear
@@ -165,10 +166,10 @@ question, a deeper extension, and links to Track B. Cost is a rough size (S, M o
 - **Status:** built 2026-12-14 as `economy.foundations.intervention`, page
   `/foundations/economy/intervention` (plan `docs/plans/TRACK_A_A3_PLAN.md`): specific tax or
   subsidy (levied on either side), maximum price and minimum price with the government buying
-  the surplus, on the E1 core. **Deferred, so 2.7 is not claimed complete:** ad valorem taxes,
-  a floor with unsold surplus (such as a minimum wage), parallel markets and non-price rationing
-  under a ceiling, and the catalogue's before-and-after bar chart (a table instead, until the
-  Phase 7 design is chosen).
+  the surplus, on the E1 core. Percentage (ad valorem) taxes and a minimum wage with unsold
+  surplus were added 2026-12-23. **Deferred, so 2.7 is not claimed complete:** parallel markets
+  and non-price rationing under a ceiling, and the catalogue's before-and-after bar chart (a table
+  instead).
 - **Syllabus:** Econ 2.7 Role of government in microeconomics (indirect taxes, subsidies,
   price ceilings and floors; HL: calculating their effects on markets and stakeholders).
 - **Objective:** see who really pays a tax, and why interventions create welfare losses.
@@ -304,6 +305,7 @@ question, a deeper extension, and links to Track B. Cost is a rough size (S, M o
   proportional income tax with part or all of the revenue returned as an equal lump-sum
   transfer; per-group average (= t), net and marginal rates. The lower-bound test uses nested
   groupings only (5, 10, 20 groups of 100 people), since non-nested groupings have no order.
+  Tax bands, with average and marginal rates that differ, were added 2026-12-23.
 
 #### E9. Measuring economic activity (cost S, lower priority)
 **Status: built (2026-12-23)** as `economy.foundations.gdp`, page
@@ -319,8 +321,8 @@ question, a deeper extension, and links to Track B. Cost is a rough size (S, M o
 #### P1. Kinematics and motion graphs (cost S, high reuse)
 **Status: built (2026-12-05)** as `physics.foundations.kinematics`, page
 `/foundations/physics/kinematics` (validation in `SCIENTIFIC_VALIDATION.md`; brief
-`docs/briefs/A-P1.md`). Not built from the plan below: the shared time cursor and the
-"acceleration" control for projectiles; the drag comparison uses the main lab's linear drag.
+`docs/briefs/A-P1.md`). The moving trolley and the shared time cursor were added 2026-12-23. Not
+built from the plan below: the "acceleration" control for projectiles; the drag comparison uses the main lab's linear drag.
 Syllabus lines re-checked 2026-12-05 against the Physics guide (first assessment 2025).
 - **Syllabus:** Physics A.1 Kinematics (SL and HL; no additional HL content): the equations of
   motion; projectiles without fluid resistance treated quantitatively; the effect of fluid
@@ -366,7 +368,7 @@ Syllabus lines re-checked 2026-12-05 against the Physics guide (first assessment
 **Status: built (2026-12-05)** as `physics.foundations.collisions`, page
 `/foundations/physics/collisions` (plan `docs/plans/TRACK_A_A2_PLAN.md`; validation in
 `SCIENTIFIC_VALIDATION.md`). Built by Claude rather than in author coding sittings (plan
-revision of 2026-12-05).
+revision of 2026-12-05). The moving picture of the plane collision was added 2026-12-23.
 - **Syllabus:** Physics A.2 Forces and momentum (SL and HL): conservation of linear momentum,
   impulse `J = FΔt`, `F = Δp/Δt`, elastic and inelastic collisions of two bodies, explosions,
   and energy considerations in each. Guidance: quantitative collisions and explosions are
@@ -480,7 +482,7 @@ travelling-wave page and two-source interference (C.2, C.3; extensions).
 #### P9. Gravitational fields and circular orbits (cost S-M)
 **Status: built (2026-12-05)** as `physics.foundations.gravity`, page
 `/foundations/physics/gravity` (validation in `SCIENTIFIC_VALIDATION.md`; brief
-`docs/briefs/A-P9.md`).
+`docs/briefs/A-P9.md`). Field lines (SL) and equipotentials (HL) were added 2026-12-23.
 - **Syllabus:** Physics D.1 Gravitational fields. SL: Kepler's laws, Newton's law of gravitation,
   g, field lines. HL: Ep, V, g = −ΔV/Δr, W = mΔV, equipotentials, escape and orbital speed, the
   qualitative effect of drag; orbits circular, fields along the line joining two bodies
@@ -566,7 +568,8 @@ are marked "verify" until checked against the author's copy of the guide. Module
   (`SCIENTIFIC_VALIDATION.md`, `quant.foundations.descriptive`).
 - **Track B link:** a **precursor** to the Quant Lab's exploration (✅ 1.3 profiler, whose
   type 7 quartiles and s it shows beside the IB ones). Phase 5 is unchanged.
-- **Not covered:** grouped data and frequency tables, cumulative frequency graphs.
+- **Added 2026-12-23:** a grouped table with the mean estimated from it, histograms and cumulative
+  frequency graphs. **Not covered:** entering a frequency table without the raw values.
 
 #### Q2. Correlation and the regression lines (cost M)
 **Status: built (2026-12-23)** as `quant.foundations.regression`, page

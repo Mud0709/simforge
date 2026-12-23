@@ -48,6 +48,7 @@ in Part 8, without solutions on purpose: send me your working and I'll give feed
 - [Part 18 — Overfitting: why the best backtest flatters, and how to deflate it (roadmap 6.3-6.4)](#part-18--overfitting-why-the-best-backtest-flatters-and-how-to-deflate-it-roadmap-63-64)
 - [Part 19 — IB Foundations Q2: can one thing predict the other?](#part-19--ib-foundations-q2-can-one-thing-predict-the-other)
 - [Part 20 — IB Foundations Q3: how many tries until luck evens out?](#part-20--ib-foundations-q3-how-many-tries-until-luck-evens-out)
+- [Part 21 — IB Foundations Q1 again: data in classes](#part-21--ib-foundations-q1-again-data-in-classes)
 - [Changelog](#changelog)
 
 ---
@@ -689,7 +690,7 @@ Sort the data. The lower half is everything below the median position, the upper
 everything above it; **with an odd n the median itself goes in neither half**. Q1 and Q3 are
 the medians of the halves. This is the TI-84 and Casio rule.
 
-<!-- src: backend/src/simforge/foundations/quant/descriptive/statistics.py:96-99 -->
+<!-- src: backend/src/simforge/foundations/quant/descriptive/statistics.py:97-100 -->
 ```python
 def ib_halves(xs: list[Fraction]) -> tuple[list[Fraction], list[Fraction]]:
     """Lower and upper halves of sorted values; with an odd count the median is in neither."""
@@ -2326,7 +2327,59 @@ least as often as it says.
 
 ---
 
+## Part 21 — IB Foundations Q1 again: data in classes
+
+### 21.1 Why group at all?
+Ten test scores can be read one by one. A thousand cannot. Sorting them into classes of equal width shows
+the shape, and costs one thing: you no longer know where in its class a value was.
+
+The starting data in classes of 5 are: 10 to 15 (1 value), 15 to 20 (4), 20 to 25 (4), 40 to 45 (1). A value
+on a boundary goes in the upper class, so 15 is in "15 to 20".
+
+### 21.2 The mean from a table
+Pretend every value sits in the middle of its class:
+
+`(1 × 12.5 + 4 × 17.5 + 4 × 22.5 + 1 × 42.5)/10 = 21.5`.
+
+The real mean is 20.6. How wrong can the estimate be? No value is more than half a class from its midpoint,
+so the mean cannot be either. That is a proof, not a rule of thumb, and each run checks it.
+
+### 21.3 Reading a cumulative frequency graph
+Plot how many values lie below each boundary and join the points. Go across from half of the values, then
+down: that is the median. A quarter and three quarters give the quartiles.
+
+<!-- src: backend/src/simforge/foundations/quant/descriptive/statistics.py:165-176 -->
+```python
+    def read_off(self, p: Fraction) -> Fraction:
+        """The value where the straight-line cumulative frequency graph reaches p of n.
+
+        Where the graph is flat at that height (empty classes), the middle of the flat part.
+        """
+        target = p * sum(self.frequencies)
+        c = self.cumulative
+        if target in c:
+            level = [b for b, k in zip(self.boundaries, c, strict=True) if k == target]
+            return (level[0] + level[-1]) / 2
+        k = next(i for i, below in enumerate(c) if below > target) - 1
+        return self.boundaries[k] + self.width * (target - c[k]) / self.frequencies[k]
+```
+
+Straight lines assume that values are spread evenly inside a class. The graph gives 16.9, 20 and 23.1; the
+values themselves give 15, 19 and 23. In an exam, "use the graph to estimate" asks for the first set.
+
+> **Checkpoint 21.** With one huge class, what does the table say the mean is? What does that tell you about
+> the choice of class width?
+
+### Exercises (no solutions)
+1. Work out the mean from the table for a class width of 10, then check it.
+2. Try widths of 2, 5 and 20. Which histogram tells you most about the scores?
+3. Invent six values whose grouped mean is wrong by nearly half a class width.
+
+---
+
 ## Changelog
+- **2026-12-23 (IB Foundations Q1, grouped data):** Part 21 added: classes, the mean from a table and its
+  largest error, histograms and reading a cumulative frequency graph.
 - **2026-12-23 (IB Foundations Q2-Q3):** Parts 19 and 20 added: correlation and both regression lines,
   and the binomial and normal distributions met by chance.
 - **2026-12-11 (roadmap 6.3-6.4):** Part 18 added: overfitting by search (the coin experiment),
