@@ -19,7 +19,7 @@ export type ChosenDataset = {
   sha256: string;
   source: { kind: "sample"; sample_id: SampleId } | { kind: "upload"; file: File };
   options: ParseOptions;
-  /** Column names of the profiled file, offered as suggestions in the recipe editor. */
+  /** Column names of the profiled file, listed wherever a column is picked. */
   columns: string[];
   /** Opened by a page to have something to show; nobody chose it, so the next page may replace it. */
   starting?: boolean;
@@ -57,17 +57,7 @@ export function QuantDataProvider({ children }: { children: ReactNode }) {
     () => ({ dataset, setDataset, recipe, setRecipe, reopened, setReopened }),
     [dataset, recipe, reopened],
   );
-  return (
-    <QuantDataContext.Provider value={value}>
-      {children}
-      {/* Suggested as you type in any box that takes a column's name. */}
-      <datalist id="dataset-columns">
-        {[...new Set(dataset?.columns)].map((c) => (
-          <option key={c} value={c} />
-        ))}
-      </datalist>
-    </QuantDataContext.Provider>
-  );
+  return <QuantDataContext.Provider value={value}>{children}</QuantDataContext.Provider>;
 }
 
 export function useQuantData(): QuantData {

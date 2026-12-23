@@ -1,10 +1,12 @@
 "use client";
 
-import { useId, useState } from "react";
+import { useState } from "react";
 
 import type { ColumnType, RecipeOp, RecipeStep } from "@/lib/api/client";
+import { columnsAfter } from "@/lib/quant/names";
+import { ColumnChecks, ColumnSelect } from "./ColumnPicker";
 
-type FieldKind = "column" | "columns" | "text" | "optional" | "type" | "bool";
+type FieldKind = "column" | "columns" | "values" | "text" | "optional" | "type" | "bool";
 type FieldSpec = { key: string; label: string; kind: FieldKind };
 type OpSpec = { op: RecipeOp; label: string; help: string; fields: FieldSpec[] };
 
@@ -13,14 +15,14 @@ export const OPS: OpSpec[] = [
   {
     op: "select_columns",
     label: "Keep columns",
-    help: "Keeps only these columns, in this order.",
-    fields: [{ key: "columns", label: "Columns (one per line)", kind: "columns" }],
+    help: "Keeps only these columns, in the order you tick them.",
+    fields: [{ key: "columns", label: "Columns", kind: "columns" }],
   },
   {
     op: "drop_columns",
     label: "Drop columns",
     help: "Removes these columns.",
-    fields: [{ key: "columns", label: "Columns (one per line)", kind: "columns" }],
+    fields: [{ key: "columns", label: "Columns", kind: "columns" }],
   },
   {
     op: "rename_column",
@@ -45,7 +47,7 @@ export const OPS: OpSpec[] = [
     label: "Drop rows with missing values",
     help: "Drops rows missing (or invalid) in any listed column; none listed means every column.",
     fields: [
-      { key: "columns", label: "Columns (one per line; empty = all)", kind: "columns" },
+      { key: "columns", label: "Columns (none ticked means all)", kind: "columns" },
       { key: "include_invalid", label: "Also drop invalid values", kind: "bool" },
     ],
   },
@@ -80,7 +82,7 @@ export const OPS: OpSpec[] = [
     help: "Exact text after trimming spaces.",
     fields: [
       { key: "column", label: "Column", kind: "column" },
-      { key: "values", label: "Values (one per line)", kind: "columns" },
+      { key: "values", label: "Values (one per line)", kind: "values" },
       { key: "keep", label: "Keep these (untick to drop them)", kind: "bool" },
     ],
   },
@@ -108,7 +110,7 @@ const TYPES: ColumnType[] = ["numeric", "date", "categorical"];
 export function newStep(op: RecipeOp): RecipeStep {
   const step: Record<string, unknown> = { op };
   for (const f of SPEC[op].fields) {
-    if (f.kind === "columns") step[f.key] = [];
+    if (f.kind === "columns" || f.kind === "values") step[f.key] = [];
     else if (f.kind === "bool") step[f.key] = f.key !== "descending";
     else if (f.kind === "type") step[f.key] = "numeric";
     else if (f.kind === "optional") step[f.key] = null;
@@ -131,7 +133,7 @@ export function parseRecipeJson(text: string): RecipeStep[] {
     for (const f of SPEC[op as RecipeOp].fields) {
       const v = (s as Record<string, unknown>)[f.key];
       if (v === undefined || v === null || f.kind === "bool") continue;
-      const list = f.kind === "columns";
+      const list = f.kind === "columns" || f.kind === "values";
       if (
         list ? !(Array.isArray(v) && v.every((x) => typeof x === "string")) : typeof v !== "string"
       ) {
@@ -150,7 +152,7 @@ const splitLines = (text: string) =>
     .map((x) => x.trim())
     .filter((x) => x !== "");
 
-/** One name or value per line. Keeps the typed text (blank lines included) while editing. */
+/** One value per line. Keeps the typed text (blank lines included) while editing. */
 function ListField(props: {
   label: string;
   ariaLabel: string;
@@ -186,12 +188,11 @@ function ListField(props: {
 type Props = {
   steps: RecipeStep[];
   onChange: (steps: RecipeStep[]) => void;
-  /** Column names of the profiled file, offered as suggestions. */
+  /** Column names of the profiled file; each step picks from what the steps before it leave. */
   columns: string[];
 };
 
 export function RecipeEditor({ steps, onChange, columns }: Props) {
-  const listId = useId();
   const [adding, setAdding] = useState<RecipeOp>("drop_duplicates");
   const [json, setJson] = useState<string | null>(null);
   const [jsonError, setJsonError] = useState<string | null>(null);
@@ -208,11 +209,6 @@ export function RecipeEditor({ steps, onChange, columns }: Props) {
 
   return (
     <div className="recipe-editor">
-      <datalist id={listId}>
-        {columns.map((c) => (
-          <option key={c} value={c} />
-        ))}
-      </datalist>
       {steps.length === 0 ? (
         <p className="note">No steps yet: the cleaned table is the file as profiled.</p>
       ) : (
@@ -220,6 +216,7 @@ export function RecipeEditor({ steps, onChange, columns }: Props) {
           {steps.map((step, i) => {
             const spec = SPEC[step.op];
             const values = step as unknown as Record<string, unknown>;
+            const available = columnsAfter(columns, steps.slice(0, i));
             return (
               <li key={i} aria-label={`Step ${i + 1}: ${spec.label}`}>
                 <div className="recipe-step-head">
@@ -292,6 +289,29 @@ export function RecipeEditor({ steps, onChange, columns }: Props) {
                   }
                   if (f.kind === "columns") {
                     return (
+                      <ColumnChecks
+                        key={f.key}
+                        label={label}
+                        columns={available}
+                        value={(v as string[] | undefined) ?? []}
+                        onChange={(list) => update(i, f.key, list)}
+                      />
+                    );
+                  }
+                  if (f.kind === "column") {
+                    return (
+                      <ColumnSelect
+                        key={f.key}
+                        label={f.label}
+                        ariaLabel={label}
+                        columns={available}
+                        value={(v as string | null) ?? ""}
+                        onChange={(c) => update(i, f.key, c)}
+                      />
+                    );
+                  }
+                  if (f.kind === "values") {
+                    return (
                       <ListField
                         key={f.key}
                         label={f.label}
@@ -307,7 +327,6 @@ export function RecipeEditor({ steps, onChange, columns }: Props) {
                       <input
                         type="text"
                         value={(v as string | null) ?? ""}
-                        list={f.kind === "column" ? listId : undefined}
                         onChange={(e) =>
                           update(
                             i,

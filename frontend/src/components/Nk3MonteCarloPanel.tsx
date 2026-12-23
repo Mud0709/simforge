@@ -12,7 +12,7 @@ import {
   runMonteCarlo,
 } from "@/lib/api/client";
 import { type NumericFieldSpec, spec, validateField } from "@/lib/fields";
-import { NK3_FIELDS, NK3_TABS } from "@/lib/economy/nk3Fields";
+import { NK3_TABS } from "@/lib/economy/nk3Fields";
 import { formatSig } from "@/lib/format";
 import { TRY_THIS } from "@/lib/workspace/tryThis";
 import { Bench, BenchDetails } from "./Bench";
@@ -23,8 +23,6 @@ import { Graph, GraphTabs } from "./GraphTabs";
 import { IllustrativeNote } from "./IllustrativeNote";
 import { NumberField } from "./NumberField";
 import { PlotlyChart } from "./PlotlyChart";
-import { WhatHappened } from "./WhatHappened";
-import { usePreviousRun } from "./Workspace";
 import { useStartingRun } from "./useStartingRun";
 
 /** One random shock as typed (text), and a reopened run's inputs. */
@@ -46,6 +44,7 @@ const KINDS = [
   ["monetary", "Monetary"],
   ["cost_push", "Cost-push"],
 ] as const;
+const CASES = KINDS.map(([kind, label]) => ({ kind, label }));
 const MAX_SHOCKS = 4;
 const MAX_SEED = 2 ** 53 - 1; // mirrored from the server (JavaScript's safe range)
 const MAX_WORK = 1_000_000; // horizon × paths, mirrored from the server (plan D8)
@@ -119,7 +118,6 @@ export function Nk3MonteCarloPanel({
   const [error, setError] = useState<string | null>(null);
   const [result, setResult] = useState<MonteCarloResponse | null>(null);
   useStartingRun("economy.nk3.monte_carlo", "", setResult);
-  const previous = usePreviousRun(result);
 
   const shockErrors = shocks.map((s, i) => ({
     persistence: validateField(rhoField(s.kind, i), s.persistence),
@@ -194,11 +192,16 @@ export function Nk3MonteCarloPanel({
     <section aria-label="Monte Carlo">
       <Bench
         tryThis={TRY_THIS.monteCarlo}
-        answer={
-          result &&
-          !stale && <WhatHappened previous={previous} current={result} fields={CHANGE_FIELDS} />
-        }
+        run={result}
+        cases={CASES}
+        stale={stale}
         empty="Set the random shocks and run. The spread of paths appears here as a fan."
+        action={
+          <button type="button" onClick={run} disabled={running}>
+            {running ? "Running…" : "Run Monte Carlo"}
+          </button>
+        }
+        error={error}
         controls={
           <>
             {shocks.map((s, i) => (
@@ -299,14 +302,6 @@ export function Nk3MonteCarloPanel({
               </p>
             )}
             {settings}
-            <button type="button" onClick={run} disabled={running}>
-              {running ? "Running…" : "Run Monte Carlo"}
-            </button>
-            {error && (
-              <p className="api-error" role="alert">
-                {error}
-              </p>
-            )}
           </>
         }
       >
@@ -338,16 +333,6 @@ const inputsOf = (r: MonteCarloResponse) => ({
   n_paths: r.n_paths,
   seed: r.seed,
 });
-
-/** Names for the change sentence. */
-const CHANGE_FIELDS = [
-  ...NK3_FIELDS.filter((f) => f.name !== "horizon"),
-  { name: "sigma", label: "Standard deviation σ", unit: "" },
-  { name: "persistence", label: "Persistence ρ", unit: "" },
-  N_PATHS,
-  HORIZON,
-  SEED,
-];
 
 function MonteCarloResults({ result }: { result: MonteCarloResponse }) {
   const tag = `Monte Carlo estimate (N ${result.n_paths}, seed ${result.seed})`;

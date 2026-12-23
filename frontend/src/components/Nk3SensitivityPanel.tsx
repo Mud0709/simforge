@@ -24,7 +24,6 @@ import { Graph, GraphTabs } from "./GraphTabs";
 import { IllustrativeNote } from "./IllustrativeNote";
 import { NumberField } from "./NumberField";
 import { PlotlyChart } from "./PlotlyChart";
-import { WhatHappened } from "./WhatHappened";
 import { useStartingRun } from "./useStartingRun";
 
 /** A reopened run's inputs, as typed text (except the choices). */
@@ -152,6 +151,13 @@ export function Nk3SensitivityPanel({
   }, []);
 
   const entry = library.find((e) => e.id === preset);
+  const cases = useMemo(
+    () => [
+      ...library.map((e) => ({ kind: e.id, label: e.name })),
+      ...PARAMS.map(([kind, label]) => ({ kind, label })),
+    ],
+    [library],
+  );
   const persistent = preset.endsWith(".persistent");
   const pField = {
     ...PERSISTENCE,
@@ -220,8 +226,16 @@ export function Nk3SensitivityPanel({
     <section aria-label="Sensitivity">
       <Bench
         tryThis={TRY_THIS.sensitivity}
-        answer={result && !stale && <WhatHappened current={result} />}
+        run={result}
+        cases={cases}
+        stale={stale}
         empty="Choose an outcome and run. The settings are ranked by how much each one changes it."
+        action={
+          <button type="button" onClick={run} disabled={running}>
+            {running ? "Running…" : "Run sensitivity"}
+          </button>
+        }
+        error={error}
         controls={
           <>
             <div className="field">
@@ -317,14 +331,6 @@ export function Nk3SensitivityPanel({
               idPrefix="sens-"
             />
             {settings}
-            <button type="button" onClick={run} disabled={running}>
-              {running ? "Running…" : "Run sensitivity"}
-            </button>
-            {error && (
-              <p className="api-error" role="alert">
-                {error}
-              </p>
-            )}
           </>
         }
       >

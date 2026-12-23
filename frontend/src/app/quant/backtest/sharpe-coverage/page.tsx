@@ -10,6 +10,7 @@ export default function SharpeCoveragePage() {
   return (
     <ModelPage
       title="Testing Sharpe ratio intervals"
+      words={["sharpe", "coverage", "bootstrap"]}
       lead="How sure can you be of a Sharpe ratio?"
       links={
         <>

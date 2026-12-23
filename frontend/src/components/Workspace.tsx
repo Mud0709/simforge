@@ -50,6 +50,23 @@ export function usePreviousRun<T extends ModelResponse>(result: T | null): T | n
   return result && result !== runs.current ? runs.current : runs.previous;
 }
 
+/**
+ * Settings can sit a screen away from the answer, most of all on a phone. When someone's run
+ * arrives and its answer is out of view, scroll to `ref`; the run a page opens on moves nothing.
+ */
+export function useShowAnswer<T extends HTMLElement>(run: ModelResponse | null) {
+  const ref = useRef<T>(null);
+  useEffect(() => {
+    if (!run || isStartingRun(run) || !ref.current) return;
+    const answer = ref.current.querySelector(".what-happened") ?? ref.current;
+    const { top, bottom } = answer.getBoundingClientRect();
+    if (top >= 0 && bottom <= window.innerHeight) return;
+    const still = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
+    ref.current.scrollIntoView?.({ block: "start", behavior: still ? "auto" : "smooth" });
+  }, [run]);
+  return ref;
+}
+
 const DETAILS_KEY = "simforge.workspace.details";
 
 /** Whether the full results and checks are open; the browser remembers the choice. */
@@ -158,6 +175,7 @@ export function Workspace({
   const warnings = useMemo(() => (result ? runWarnings(result) : []), [result]);
   const summary = numbers && <KeyNumbers numbers={numbers} stale={!!staleNote} card />;
   const guess = useGuess(previous, result);
+  const view = useShowAnswer<HTMLDivElement>(result);
   // While the settings no longer match the run, the sentences would describe something else.
   const happened =
     result &&
@@ -197,13 +215,13 @@ export function Workspace({
             {filled(scene) && question}
           </Section>
           {filled(scene) ? (
-            <section className="card ws-view" aria-label="Animation">
+            <section ref={view} className="card ws-view" aria-label="Animation">
               {scene}
               {happened}
               {name}
             </section>
           ) : (
-            <div className="card ws-view">
+            <div ref={view} className="card ws-view">
               {graphs}
               <RunBar />
               {happened}

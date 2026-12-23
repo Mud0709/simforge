@@ -30,7 +30,7 @@ function describe(o: ParseOptions | undefined): string {
 /**
  * What a reopened run says about its columns. A run stores the file's SHA-256, the import
  * settings and column positions, never names. When the chosen file is that same file, read the
- * same way and with no cleaning steps on either side, the positions name its columns exactly, so
+ * same way and with no cleaning steps on either side, the positions choose its columns exactly, so
  * they are filled in. Otherwise the note says what still differs from the saved run.
  */
 export function reopenedColumns(
@@ -68,6 +68,6 @@ export function reopenedColumns(
     name: () => "",
     note:
       `The file and column names are not stored, only positions (${used}). To repeat this run: ` +
-      `${[...todo, "name its columns"].join("; ")}.`,
+      `${[...todo, "choose its columns"].join("; ")}.`,
   };
 }

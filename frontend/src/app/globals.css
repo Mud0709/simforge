@@ -5,6 +5,7 @@
   --muted: #596172;
   --border: #dde1e8;
   --field: #f8f9fb;
+  --more: rgb(15 23 42 / 18%);
   --chosen: #e5edfe;
   --chosen-fg: #173f9c;
   --grid: #e3e6ec;
@@ -25,6 +26,7 @@
     --muted: #9aa3b2;
     --border: #2a2f3a;
     --field: #12151b;
+    --more: rgb(0 0 0 / 60%);
     --chosen: #1f2d4d;
     --chosen-fg: #c3d6ff;
     --grid: #2a2f3a;
@@ -1287,15 +1289,25 @@ td.num {
 }
 
 /* Sticky, but never taller than the window: a long form scrolls inside the panel, so every
-   setting and its error message can always be reached. */
-.ws-parameters {
-  grid-area: settings;
+   setting and its error message can always be reached. A shadow at an edge means there is more
+   that way: the covers scroll with the settings, the shadows do not. */
+.ws-parameters,
+.bench > .bench-controls {
   position: sticky;
   top: 14px;
   max-height: calc(100vh - 28px);
   overflow-y: auto;
+  background:
+    linear-gradient(var(--surface) 40%, transparent) top / 100% 48px no-repeat local,
+    linear-gradient(transparent, var(--surface) 60%) bottom / 100% 48px no-repeat local,
+    linear-gradient(var(--more), transparent) top / 100% 14px no-repeat scroll,
+    linear-gradient(transparent, var(--more)) bottom / 100% 14px no-repeat scroll,
+    var(--surface);
+}
+
+.ws-parameters {
+  grid-area: settings;
   padding: 18px;
-  background: var(--surface);
   border: 1px solid var(--border);
   border-radius: var(--radius);
 }
@@ -1376,11 +1388,48 @@ td.num {
   font-weight: 600;
 }
 
+/* The answer goes here; until the run, a guess at it can. */
+.guess {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 16px;
+  min-height: 5.4em;
+  padding: 14px 20px;
+  border-top: 1px solid var(--border);
+  font-size: 0.95rem;
+}
+
+.guess p {
+  margin: 0;
+}
+
+.guess > div {
+  display: flex;
+  gap: 8px;
+}
+
+.guess button {
+  padding: 5px 14px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: var(--surface);
+  color: var(--fg);
+  font-weight: 500;
+}
+
+.guess button[aria-pressed="true"] {
+  border-color: var(--accent);
+  background: var(--accent);
+  color: var(--accent-fg, #fff);
+}
+
 .ws-readings {
   flex: 0 1 310px;
 }
 
-.no-scene .ws-readings {
+.no-scene .ws-readings,
+.bench-answer .ws-readings {
   display: grid;
   flex: 1 1 100%;
 }
@@ -1448,24 +1497,27 @@ td.num {
 }
 
 /* With no picture the numbers sit in one row under the main graph. */
-.no-scene .ws-readings dl {
+.no-scene .ws-readings dl,
+.bench-answer .ws-readings dl {
   grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
   gap: 14px 28px;
 }
 
-.no-scene .ws-readings dl > div {
+.no-scene .ws-readings dl > div,
+.bench-answer .ws-readings dl > div {
   display: block;
 }
 
-.no-scene .ws-readings dt,
-.no-scene .ws-readings dd {
+.no-scene .ws-readings :is(dt, dd),
+.bench-answer .ws-readings :is(dt, dd) {
   padding: 0;
   border: 0;
   text-align: left;
   font-size: 0.87rem;
 }
 
-.no-scene .ws-readings dd {
+.no-scene .ws-readings dd,
+.bench-answer .ws-readings dd {
   font-size: 1.15rem;
 }
 
@@ -1486,7 +1538,8 @@ td.num {
   font-weight: 500;
 }
 
-.run-bar button[type="submit"] {
+.run-bar button[type="submit"],
+.bench-run > .run-bar > button {
   padding: 6px 22px;
   font-size: 1rem;
   font-weight: 600;
@@ -1633,9 +1686,14 @@ td.num {
 /* On these pages the answer opens the result card, right beside the question's settings. */
 .bench-result .what-happened {
   min-height: 0;
-  margin-bottom: 20px;
-  padding: 0 0 18px;
+  margin-bottom: 16px;
+  padding: 0;
   border-top: 0;
+}
+
+.bench-answer {
+  margin-bottom: 18px;
+  padding-bottom: 16px;
   border-bottom: 1px solid var(--border);
 }
 
@@ -1746,7 +1804,8 @@ button.link {
   color: var(--muted);
 }
 
-/* On a phone the picture comes first, then the settings, then the numbers. */
+/* On a phone the picture and its answer come first, then the numbers, the settings and the graph.
+   Run, and the guess before it, stay at the bottom of the screen: every setting is near it. */
 @media (max-width: 860px) {
   main {
     padding: 14px 12px 40px;
@@ -1754,20 +1813,77 @@ button.link {
 
   .workspace {
     --stage: 270px;
-    grid-template-columns: minmax(0, 1fr);
-    grid-template-rows: none;
-    grid-template-areas: "view" "settings" "below";
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .ws-below {
+    display: contents;
+  }
+
+  .ws-below > * {
+    order: 1;
   }
 
   .ws-parameters {
     position: static;
+    order: 2;
     max-height: none;
     overflow-y: visible;
   }
 
-  .ws-readings {
-    flex: 1 1 100%;
-    order: -1;
+  .ws-below > .ws-graph-card {
+    flex: none;
+    order: 3;
+  }
+
+  .ws-below > :is(.ws-readings, .ws-warnings, .note, .api-error) {
+    flex: none;
+  }
+
+  main:has(.workspace) {
+    padding-bottom: 150px;
+  }
+
+  .workspace .run-bar button[type="submit"] {
+    position: fixed;
+    right: 12px;
+    bottom: 10px;
+    left: 12px;
+    z-index: 6;
+  }
+
+  .run-bar:has(> button[type="submit"]:only-child) {
+    padding: 0;
+    border-top: 0;
+  }
+
+  .workspace .run-bar::after,
+  .workspace .guess {
+    position: fixed;
+    right: 0;
+    bottom: 0;
+    left: 0;
+    z-index: 5;
+    border-top: 1px solid var(--border);
+    background: var(--surface);
+  }
+
+  .workspace .run-bar::after {
+    height: 64px;
+    content: "";
+  }
+
+  .workspace .guess {
+    bottom: 64px;
+  }
+
+  .guess {
+    gap: 6px 12px;
+    min-height: 0;
+    padding: 8px 12px;
+    font-size: 0.87rem;
   }
 
   .run-bar button[type="submit"] {
@@ -2030,11 +2146,32 @@ button.secondary[aria-pressed="true"] {
   break-inside: avoid;
 }
 
+.words {
+  margin-top: 20px;
+}
+
+.words dl {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr));
+  gap: 14px 32px;
+  margin: 0;
+  font-size: 0.92rem;
+}
+
+.words dt {
+  font-weight: 600;
+}
+
+.words dd {
+  max-width: 75ch;
+  margin: 2px 0 0;
+}
+
 /* ---- Quant benches: settings left, result right ---- */
 .bench {
   display: grid;
-  grid-template-columns: 272px minmax(0, 1fr);
-  gap: 20px;
+  grid-template: "settings run" auto "settings result" 1fr / 272px minmax(0, 1fr);
+  column-gap: 20px;
   align-items: start;
   margin-bottom: 36px;
 }
@@ -2044,7 +2181,58 @@ button.secondary[aria-pressed="true"] {
 }
 
 .bench-controls {
+  grid-area: settings;
   font-size: 0.93rem;
+}
+
+/* The run strip and the result read as one card. */
+.bench-run {
+  grid-area: run;
+}
+
+.bench > .bench-run {
+  padding: 0;
+  border-bottom: 0;
+  border-radius: var(--radius) var(--radius) 0 0;
+}
+
+.bench-run:empty {
+  display: none;
+}
+
+.bench-run .run-bar {
+  border-top: 0;
+}
+
+.bench-run .api-error {
+  flex: 1 1 260px;
+  margin: 0;
+}
+
+.bench-run + .bench-result {
+  grid-area: result;
+  border-top-left-radius: 0;
+  border-top-right-radius: 0;
+}
+
+.bench-run:empty + .bench-result {
+  border-radius: var(--radius);
+}
+
+.column-checks > div {
+  max-height: 190px;
+  overflow-y: auto;
+  padding: 8px 10px 2px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+}
+
+.column-checks label {
+  overflow-wrap: anywhere;
+}
+
+.column-checks .note {
+  margin: 6px 0 0;
 }
 
 .bench-controls .field-row {
@@ -2148,6 +2336,13 @@ section:has(> .bench) > h2 {
   min-height: 320px;
 }
 
+/* The note says it; tinting a whole graph would only make it harder to read. */
+.bench-result > div.stale {
+  padding: 0;
+  border: 0;
+  background: none;
+}
+
 .bench-empty {
   display: grid;
   place-items: center;
@@ -2175,7 +2370,56 @@ section:has(> .bench) > h2 {
 
 @media (max-width: 860px) {
   .bench {
-    grid-template-columns: minmax(0, 1fr);
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .bench > .bench-result {
+    order: 1;
+    border-radius: var(--radius);
+  }
+
+  .bench > .bench-controls {
+    position: static;
+    order: 2;
+    max-height: none;
+    margin-top: 14px;
+  }
+
+  .bench > .bench-run {
+    position: sticky;
+    bottom: 0;
+    z-index: 5;
+    order: 3;
+    margin: 14px -12px 0;
+    border-width: 1px 0 0;
+    border-radius: 0;
+  }
+
+  .bench-run > .run-bar > button {
+    flex: 1;
+  }
+
+  /* On a phone each number is a row, as on the other pages. */
+  :is(.bench-answer, .no-scene) .ws-readings dl {
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 0;
+  }
+
+  :is(.bench-answer, .no-scene) .ws-readings dl > div {
+    display: contents;
+  }
+
+  :is(.bench-answer, .no-scene) .ws-readings :is(dt, dd) {
+    padding: 7px 0;
+    border-bottom: 1px solid var(--border);
+  }
+
+  :is(.bench-answer, .no-scene) .ws-readings dd {
+    padding-left: 12px;
+    text-align: right;
+    font-size: 1.05rem;
   }
 }
 

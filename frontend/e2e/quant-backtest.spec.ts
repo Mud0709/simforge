@@ -13,8 +13,8 @@ test("backtest a momentum rule on a sample", async ({ page }) => {
   await expect(page.getByRole("heading", { level: 1, name: "Backtesting" })).toBeVisible();
 
   const single = page.getByRole("region", { name: "Backtest a rule" });
-  await single.getByLabel(/^Price column/).fill("price");
-  await single.getByLabel(/^Date column/).fill("date");
+  await single.getByLabel(/^Price column/).selectOption("price");
+  await single.getByLabel(/^Date column/).selectOption("date");
   await single.getByLabel(/^Lookback/).fill("1");
   await single.getByRole("button", { name: "Run the backtest" }).click();
 
@@ -27,7 +27,7 @@ test("backtest a momentum rule on a sample", async ({ page }) => {
   // The equity chart and the drawdown-and-position chart.
   await drawsGraphs(single, 2);
 
-  await single.getByLabel(/^Price column/).fill("date");
+  await single.getByLabel(/^Price column/).selectOption("date");
   await single.getByRole("button", { name: "Run the backtest" }).click();
   await expect(single.locator(".api-error")).toContainText("not numeric");
 });
@@ -44,8 +44,8 @@ test("choose settings in-sample and judge them out of sample", async ({ page }) 
   await page.locator('header.page-header a[href="/quant/backtest/out-of-sample"]').click();
   await expect(page.getByRole("heading", { level: 1, name: "Out-of-sample test" })).toBeVisible();
 
-  await page.getByLabel(/^Price column/).fill("price");
-  await page.getByLabel(/^Date column/).fill("date");
+  await page.getByLabel(/^Price column/).selectOption("price");
+  await page.getByLabel(/^Date column/).selectOption("date");
   await page.getByLabel(/^Lookbacks to try/).fill("1, 5, 20, 60");
   await page.getByLabel(/^Bootstrap resamples/).fill("200");
   await page.getByRole("button", { name: "Run the out-of-sample test" }).click();

@@ -11,6 +11,7 @@ import { reopenedColumns } from "@/lib/quant/reopen";
 import { TRY_THIS } from "@/lib/workspace/tryThis";
 import { AssumptionsList } from "./AssumptionsList";
 import { Bench, BenchDetails } from "./Bench";
+import { ColumnSelect, useColumns } from "./ColumnPicker";
 import { ChecksTable } from "./ChecksTable";
 import { CsvDownloads } from "./CsvDownloads";
 import { Graph, GraphTabs } from "./GraphTabs";
@@ -19,7 +20,6 @@ import { ReopenedNote } from "./ReopenedNote";
 import { SaveRun } from "./RunName";
 import { useReopenedRun } from "./useReopenedRun";
 import { NeedsData } from "./NeedsData";
-import { WhatHappened } from "./WhatHappened";
 import { useStartingRun } from "./useStartingRun";
 import { useStartingSample } from "./useStartingSample";
 
@@ -300,6 +300,7 @@ function Decomposition({ result }: { result: SeriesResponse }) {
 
 function AnalyseSection() {
   const { dataset, recipe } = useQuantData();
+  const columns = useColumns();
   const [column, setColumn] = useState("");
   const [timeColumn, setTimeColumn] = useState("");
   const [transform, setTransform] = useState<Transform>("none");
@@ -372,7 +373,7 @@ function AnalyseSection() {
   const stale = result !== null && resultKey !== key;
   const problem =
     column.trim() === ""
-      ? "Name the column to analyse."
+      ? "Choose the column to analyse."
       : windowSize === "bad"
         ? "The window is a whole number from 2 to 1,000 (or empty for the default)."
         : lags === "bad"
@@ -435,8 +436,16 @@ function AnalyseSection() {
       <ReopenedNote reopened={reopened} testId="series-reopened" />
       <Bench
         tryThis={TRY_THIS.series}
-        answer={result && !stale && <WhatHappened current={result} />}
-        empty="Name a column, then press Analyse. The series and its graphs appear here."
+        run={result}
+        stale={stale}
+        empty="Choose a column, then press Analyse. The series and its graphs appear here."
+        action={
+          <button type="button" onClick={() => void run()} disabled={busy || problem !== null}>
+            {busy ? "Analysing…" : "Analyse"}
+          </button>
+        }
+        problem={column !== "" ? problem : null}
+        error={error}
         controls={
           <>
             <p>
@@ -444,22 +453,14 @@ function AnalyseSection() {
               {recipe.length > 0 ? `, cleaned by a recipe of ${recipe.length} step(s)` : ""}.{" "}
               <Link href="/quant/datasets">Change the file or the recipe</Link>.
             </p>
-            <label>
-              Column (numeric)
-              <input
-                list="dataset-columns"
-                value={column}
-                onChange={(e) => setColumn(e.target.value)}
-              />
-            </label>
-            <label>
-              Date column (optional: without it the file&apos;s row order is the time order)
-              <input
-                list="dataset-columns"
-                value={timeColumn}
-                onChange={(e) => setTimeColumn(e.target.value)}
-              />
-            </label>
+            <ColumnSelect label="Column" columns={columns} value={column} onChange={setColumn} />
+            <ColumnSelect
+              label="Date column"
+              columns={columns}
+              value={timeColumn}
+              onChange={setTimeColumn}
+              none="None: use the order of the rows"
+            />
             <label>
               Transform
               <select value={transform} onChange={(e) => setTransform(e.target.value as Transform)}>
@@ -536,19 +537,6 @@ function AnalyseSection() {
               </select>
             </label>
             <SaveRun save={save} onChange={setSave} run={stale ? null : result} />
-            {problem && column !== "" && (
-              <p className="api-error" role="alert">
-                {problem}
-              </p>
-            )}
-            <button type="button" onClick={() => void run()} disabled={busy || problem !== null}>
-              {busy ? "Analysing…" : "Analyse"}
-            </button>
-            {error && (
-              <p className="api-error" role="alert">
-                {error}
-              </p>
-            )}
           </>
         }
       >

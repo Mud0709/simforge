@@ -24,7 +24,6 @@ import { NumberField } from "./NumberField";
 import { ReferenceNotice, ReferenceRunPanel, versionWarning } from "./ReferenceRunPanel";
 import { ReopenedNote } from "./ReopenedNote";
 import { useFields } from "./useFields";
-import { WhatHappened } from "./WhatHappened";
 import { type ReferenceRun, useReferenceRun } from "./useReferenceRun";
 import { useReopenedRun } from "./useReopenedRun";
 import { useStartingRun } from "./useStartingRun";
@@ -174,8 +173,15 @@ export function SweepPanel<R extends SweepResponse>({
     <section aria-label="Range against launch angle">
       <Bench
         tryThis={TRY_THIS[adapter.tryThis]}
-        answer={sweep && !stale && <WhatHappened current={sweep} />}
+        run={sweep}
+        stale={stale}
         empty="Press Sweep launch angle to throw at every angle from 0° to 90°. The curve appears here."
+        action={
+          <button type="button" onClick={run} disabled={running}>
+            {running ? "Sweeping…" : "Sweep launch angle"}
+          </button>
+        }
+        error={error}
         controls={
           <>
             {settings}
@@ -187,17 +193,9 @@ export function SweepPanel<R extends SweepResponse>({
                 onChange={setAngles}
               />
             )}
-            <button type="button" onClick={run} disabled={running}>
-              {running ? "Sweeping…" : "Sweep launch angle"}
-            </button>
             {touched && !valid && (
               <p className="api-error" role="alert">
                 A setting is out of range: fix it, then sweep.
-              </p>
-            )}
-            {error && (
-              <p className="api-error" role="alert">
-                {error}
               </p>
             )}
           </>

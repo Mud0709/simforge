@@ -10,6 +10,7 @@ export default function CorrelationPage() {
   return (
     <ModelPage
       title="Correlation"
+      words={["correlation"]}
       lead="Which columns move together?"
       links={<Link href="/quant/correlation/coverage">Test how often the interval is right</Link>}
       about={

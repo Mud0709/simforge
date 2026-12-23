@@ -1,13 +1,12 @@
 import { useMemo } from "react";
 
 import type { ModelResponse } from "@/lib/api/client";
-import type { NumericFieldSpec } from "@/lib/fields";
 import { explain } from "@/lib/workspace/explain";
-import { changeSentence } from "@/lib/workspace/readings";
+import { type ChangeField, changeSentence } from "@/lib/workspace/readings";
 import { MarkedAnswer } from "./AnswerPoints";
 
 /** After a run, right under it: what the last change did and, where the numbers show it, why. */
-const NONE: readonly NumericFieldSpec[] = [];
+const NONE: readonly ChangeField[] = [];
 
 export function WhatHappened({
   previous = null,
@@ -20,7 +19,7 @@ export function WhatHappened({
   previous?: ModelResponse | null;
   current: ModelResponse;
   /** The form's fields, so a change can be named in words. */
-  fields?: readonly Pick<NumericFieldSpec, "name" | "label" | "unit">[];
+  fields?: readonly ChangeField[];
   /** What came of the guess made before this run. */
   guess?: string | null;
   /** The preset this run came from, if its settings weren't edited since. */

@@ -36,5 +36,16 @@
       "date",
       "price"
     ]
+  },
+  "messy_survey": {
+    "sha256": "a6e388e91d3d69462d01581e0db05cd095828d48cba09546a09283077ba4245a",
+    "columns": [
+      "respondent_id",
+      "age",
+      "country",
+      "income_gbp",
+      "visit_date",
+      "rating"
+    ]
   }
 }

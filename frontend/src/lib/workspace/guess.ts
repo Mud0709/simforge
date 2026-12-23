@@ -21,7 +21,9 @@ export function guessTopic(shown: ModelResponse | null, edited: string | null): 
 /** "the range", "the average force", "κ". */
 export function named(topic: Reading): string {
   const label = inSentence(topic.label);
-  return /^(the|its|how) /i.test(label) ? label : `the ${label}`;
+  const name = /^(the|its|how) /i.test(label) ? label : `the ${label}`;
+  // "the fit, R²," closes its comma before the sentence goes on.
+  return name.includes(", ") ? `${name},` : name;
 }
 
 const reading = (r: ModelResponse, id: string) => {

@@ -17,6 +17,7 @@ import { reopenedColumns } from "@/lib/quant/reopen";
 import { TRY_THIS } from "@/lib/workspace/tryThis";
 import { AssumptionsList } from "./AssumptionsList";
 import { Bench, BenchDetails } from "./Bench";
+import { ColumnSelect, useColumns } from "./ColumnPicker";
 import { ChecksTable } from "./ChecksTable";
 import { CoverageChart } from "./CoverageChart";
 import { CsvDownloads } from "./CsvDownloads";
@@ -26,7 +27,6 @@ import { ReopenedNote } from "./ReopenedNote";
 import { SaveRun } from "./RunName";
 import { useReopenedRun } from "./useReopenedRun";
 import { NeedsData } from "./NeedsData";
-import { WhatHappened } from "./WhatHappened";
 import { parseBounded } from "./SeriesLab";
 import { useStartingRun } from "./useStartingRun";
 import { useStartingSample } from "./useStartingSample";
@@ -288,6 +288,7 @@ const COVERAGE_MODELS = ["quant.series.forecast.coverage"] as const;
 
 function ForecastSection() {
   const { dataset, recipe } = useQuantData();
+  const columns = useColumns();
   const [column, setColumn] = useState("");
   const [timeColumn, setTimeColumn] = useState("");
   const [log, setLog] = useState(false);
@@ -364,7 +365,7 @@ function ForecastSection() {
   const stale = result !== null && resultKey !== key;
   const problem =
     column.trim() === ""
-      ? "Name the column to forecast."
+      ? "Choose the column to forecast."
       : horizon === "bad"
         ? "The horizon is a whole number from 1 to 100 (or empty for the default)."
         : period === "bad"
@@ -457,8 +458,16 @@ function ForecastSection() {
       <ReopenedNote reopened={reopened} testId="forecast-reopened" />
       <Bench
         tryThis={TRY_THIS.forecast}
-        answer={result && !stale && <WhatHappened current={result} />}
-        empty="Name a column, then press Forecast. The forecast and its intervals appear here."
+        run={result}
+        stale={stale}
+        empty="Choose a column, then press Forecast. The forecast and its intervals appear here."
+        action={
+          <button type="button" onClick={() => void run()} disabled={busy || problem !== null}>
+            {busy ? "Forecasting…" : "Forecast"}
+          </button>
+        }
+        problem={column !== "" ? problem : null}
+        error={error}
         controls={
           <>
             <p>
@@ -466,22 +475,14 @@ function ForecastSection() {
               {recipe.length > 0 ? `, cleaned by a recipe of ${recipe.length} step(s)` : ""}.{" "}
               <Link href="/quant/datasets">Change the file or the recipe</Link>.
             </p>
-            <label>
-              Column (numeric)
-              <input
-                list="dataset-columns"
-                value={column}
-                onChange={(e) => setColumn(e.target.value)}
-              />
-            </label>
-            <label>
-              Date column (optional: without it the file&apos;s row order is the time order)
-              <input
-                list="dataset-columns"
-                value={timeColumn}
-                onChange={(e) => setTimeColumn(e.target.value)}
-              />
-            </label>
+            <ColumnSelect label="Column" columns={columns} value={column} onChange={setColumn} />
+            <ColumnSelect
+              label="Date column"
+              columns={columns}
+              value={timeColumn}
+              onChange={setTimeColumn}
+              none="None: use the order of the rows"
+            />
             <label className="checkbox">
               <input type="checkbox" checked={log} onChange={(e) => setLog(e.target.checked)} />
               Forecast the log (every value above 0; the point becomes the median)
@@ -541,19 +542,6 @@ function ForecastSection() {
               />
             </label>
             <SaveRun save={save} onChange={setSave} run={stale ? null : result} />
-            {problem && column !== "" && (
-              <p className="api-error" role="alert">
-                {problem}
-              </p>
-            )}
-            <button type="button" onClick={() => void run()} disabled={busy || problem !== null}>
-              {busy ? "Forecasting…" : "Forecast"}
-            </button>
-            {error && (
-              <p className="api-error" role="alert">
-                {error}
-              </p>
-            )}
           </>
         }
       >
@@ -702,8 +690,15 @@ export function ForecastCoverageLab() {
       <ReopenedNote reopened={reopened} testId="forecast-coverage-reopened" />
       <Bench
         tryThis={TRY_THIS.forecastCoverage}
-        answer={result && !stale && <WhatHappened current={result} />}
+        run={result}
+        stale={stale}
         empty="Press Run coverage simulation. The share of futures caught by the intervals appears here."
+        action={
+          <button type="button" onClick={() => void run()} disabled={busy}>
+            {busy ? "Simulating…" : "Run coverage simulation"}
+          </button>
+        }
+        error={error}
         controls={
           <>
             <div className="field-row">
@@ -741,14 +736,6 @@ export function ForecastCoverageLab() {
                 <input type="number" value={seed} onChange={(e) => setSeed(e.target.value)} />
               </label>
             </div>
-            <button type="button" onClick={() => void run()} disabled={busy}>
-              {busy ? "Simulating…" : "Run coverage simulation"}
-            </button>
-            {error && (
-              <p className="api-error" role="alert">
-                {error}
-              </p>
-            )}
           </>
         }
       >

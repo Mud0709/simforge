@@ -20,6 +20,12 @@ export interface Reading {
   unit?: string;
 }
 
+/** A setting as a sentence names it. */
+export type ChangeField = Pick<NumericFieldSpec, "name" | "label" | "unit"> & {
+  /** The setting's value in words, for a choice, a list or a switch; `r` is the run it is from. */
+  say?: (value: unknown, r: ModelResponse) => string;
+};
+
 /** The first reading is the headline: the one the change sentence talks about. */
 export interface Readings {
   items: Reading[];
@@ -257,6 +263,8 @@ export function readings(r: ModelResponse): Readings | null {
         { label: "Adjustment half-life", value: s.adjustment_half_life, unit: "periods" },
       ],
       how: "From formulas, in log points (the gap at the end is step by step)",
+      // How steep SRAS is changes the first periods; prices end up in the same place.
+      about: { kappa: "First-period output gap" },
     };
   }
   if (isModelResponse(r, "economy.nk3")) {
@@ -473,7 +481,11 @@ export const inSentence = (label: string) =>
 export function readingText({ value, unit }: Reading, sig = 3): string {
   if (value === null || value === undefined) return "none";
   if (typeof value === "string") return value;
-  return unit ? `${show(value, sig)} ${unit}` : show(value, sig);
+  const number = show(value, sig);
+  if (!unit) return number;
+  if (unit === "%" || unit === "°") return number + unit;
+  const one = number === "1" && /^(periods|years|days|hours|units|points)$/.test(unit);
+  return `${number} ${one ? unit.slice(0, -1) : unit}`;
 }
 
 /** Whether two readings of one quantity agree to the 6 figures the page can show. */
@@ -488,11 +500,14 @@ function leaves(value: unknown, path: string, out: Record<string, unknown>) {
   else out[path] = value;
 }
 
+/** The settings that are one list: adding to the middle of it moves all the later items. */
+const WHOLE =
+  /(^|\.)(values|columns|predictors|robust|methods|lookback|fast|slow|window|entry|missing_markers)$/;
+
 const inputs = (r: ModelResponse) => {
   const out: Record<string, unknown> = {};
   for (const [k, v] of Object.entries(inputFields(r)))
-    // A typed data set is one input: adding a value in the middle moves all the later ones.
-    if (k === "values") out[k] = JSON.stringify(v);
+    if (WHOLE.test(k)) out[k] = v;
     else leaves(v, k, out);
   return out;
 };
@@ -591,7 +606,7 @@ const differ = (a: Reading["value"], b: Reading["value"]) =>
 export function changeSentence(
   previous: ModelResponse | null,
   current: ModelResponse,
-  fields: readonly Pick<NumericFieldSpec, "name" | "label" | "unit">[],
+  fields: readonly ChangeField[],
   /** The preset this run came from, and the names of the page's cases. */
   { preset = null, cases = [] }: { preset?: string | null; cases?: readonly Case[] } = {},
 ): string | null {
@@ -600,13 +615,19 @@ export function changeSentence(
   if (!now || current.model.id === "quant.dataset_profile") return null;
   const changed = changedInputs(previous, current);
   if (!previous || !changed) return "Now change one setting and run it again to see what it does.";
-  if (changed.length === 0) return "Same settings as last time, so the same result.";
+  if (changed.length === 0)
+    return "Same settings as last time, so the same result. Change one to see what it does.";
 
   const only = changed.length === 1 ? changed[0]!.key.split(".").at(-1)! : null;
+  if (changed.some((c) => c.key.startsWith("dataset.")))
+    return "This run used different data, so its numbers can't be compared with the last run's.";
   const effect = effects(previous, current, only);
+  // A recipe is stored as its hash and its number of steps.
+  if (changed.every((c) => c.key.startsWith("recipe.")))
+    return `You changed the cleaning steps. ${effect}`.trim();
   if (preset)
     return `You loaded “${preset.charAt(0).toUpperCase()}${preset.slice(1)}”. ${effect}`.trim();
-  const kind = changed.find((c) => c.key.split(".").at(-1) === "kind");
+  const kind = changed.find((c) => /(^|\.)(kind|preset|sweep_parameter)$/.test(c.key));
   const to = kind && cases.find((c) => c.kind === kind.to);
   if (to) {
     // Settings only one of the two cases has come and go with the case.
@@ -621,6 +642,10 @@ export function changeSentence(
     ).trim();
   const { key, from: a, to: b } = changed[0]!;
   const field = fields.find((f) => f.name === key.split(".").at(-1));
+  if (field?.say) {
+    const [was, is] = [field.say(a, previous), field.say(b, current)];
+    return `You changed ${inSentence(field.label)} from ${was} to ${is}. ${effect}`.trim();
+  }
   if (!field || typeof a !== "number" || typeof b !== "number")
     return `You changed one setting. ${effect}`.trim();
   const unit = symbol(field.unit);

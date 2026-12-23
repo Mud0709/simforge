@@ -8,10 +8,10 @@ import { type ExploreResponse, exploreDataset } from "@/lib/api/client";
 import { formatSig } from "@/lib/format";
 import { requestError, requestSource, useQuantData } from "@/lib/quant/dataset";
 import { reopenedColumns } from "@/lib/quant/reopen";
-import { listNames, parseNames } from "@/lib/quant/names";
 import { TRY_THIS } from "@/lib/workspace/tryThis";
 import { AssumptionsList } from "./AssumptionsList";
 import { Bench, BenchDetails } from "./Bench";
+import { ColumnChecks, ColumnSelect, useColumns } from "./ColumnPicker";
 import { ChecksTable } from "./ChecksTable";
 import { CsvDownloads } from "./CsvDownloads";
 import { Graph, GraphTabs } from "./GraphTabs";
@@ -20,7 +20,6 @@ import { ReopenedNote } from "./ReopenedNote";
 import { SaveRun } from "./RunName";
 import { useReopenedRun } from "./useReopenedRun";
 import { NeedsData } from "./NeedsData";
-import { WhatHappened } from "./WhatHappened";
 import { useStartingRun } from "./useStartingRun";
 import { useStartingSample } from "./useStartingSample";
 
@@ -264,7 +263,8 @@ function Results({ result }: { result: ExploreResponse }) {
  */
 export function ExploreLab() {
   const { dataset, recipe } = useQuantData();
-  const [columnsText, setColumnsText] = useState("");
+  const columns = useColumns();
+  const [names, setNames] = useState<string[]>([]);
   const [timeColumn, setTimeColumn] = useState("");
   const [save, setSave] = useState(false);
   const [status, setStatus] = useState<"idle" | "running">("idle");
@@ -279,12 +279,11 @@ export function ExploreLab() {
       ...inputs.columns.map((c): [string, number] => ["column", c]),
       ["date column", inputs.time_column],
     ]);
-    setColumnsText(inputs.columns.map(cols.name).filter(Boolean).join("\n"));
+    setNames(inputs.columns.map(cols.name).filter(Boolean));
     setTimeColumn(cols.name(inputs.time_column));
     return cols.note;
   });
 
-  const names = parseNames(columnsText, dataset?.columns);
   const key = JSON.stringify([dataset?.sha256, dataset?.options, recipe, names, timeColumn]);
   const fill = () => setTimeColumn("date");
   const start = useStartingSample("lab_measurements", fill);
@@ -326,9 +325,23 @@ export function ExploreLab() {
       </h2>
       <ReopenedNote reopened={reopened} testId="explore-reopened" />
       <Bench
-        answer={result && !stale && <WhatHappened current={result} />}
+        run={result}
+        stale={stale}
         tryThis={TRY_THIS.explore}
         empty="Press Explore to plot the columns and summarise each one."
+        action={
+          dataset &&
+          !start.waiting && (
+            <button
+              type="button"
+              onClick={() => void explore()}
+              disabled={status === "running" || tooMany}
+            >
+              {status === "running" ? "Exploring…" : "Explore"}
+            </button>
+          )
+        }
+        error={error}
         controls={
           <>
             {!dataset || start.waiting ? (
@@ -360,52 +373,29 @@ export function ExploreLab() {
                   </Link>
                   .
                 </p>
-                <label>
-                  Numeric columns (up to {MAX_COLUMNS}, one per line or comma-separated; a name with
-                  a comma on its own line or in double quotes; empty = the first {MAX_COLUMNS}{" "}
-                  numeric columns)
-                  <textarea
-                    value={columnsText}
-                    onChange={(e) => setColumnsText(e.target.value)}
-                    rows={3}
-                  />
-                </label>
-                {dataset.columns.length > 0 && (
-                  <p className="note">Columns in the file: {listNames(dataset.columns)}</p>
-                )}
+                <ColumnChecks
+                  label={`Columns to plot (up to ${MAX_COLUMNS})`}
+                  columns={columns}
+                  value={names}
+                  onChange={setNames}
+                  note={`None ticked means the first ${MAX_COLUMNS} columns of numbers.`}
+                />
+
                 {tooMany && (
                   <p className="api-error" role="alert">
                     At most {MAX_COLUMNS} columns: remove {names.length - MAX_COLUMNS}.
                   </p>
                 )}
-                <label>
-                  Date column for time plots (optional)
-                  <input
-                    type="text"
-                    value={timeColumn}
-                    onChange={(e) => setTimeColumn(e.target.value)}
-                    list="explore-column-names"
-                  />
-                </label>
-                <datalist id="explore-column-names">
-                  {dataset.columns.map((c) => (
-                    <option key={c} value={c} />
-                  ))}
-                </datalist>
+                <ColumnSelect
+                  label="Date column"
+                  columns={columns}
+                  value={timeColumn}
+                  onChange={setTimeColumn}
+                  none="None: no time plots"
+                />
+
                 <SaveRun save={save} onChange={setSave} run={stale ? null : result} />
-                <button
-                  type="button"
-                  onClick={() => void explore()}
-                  disabled={status === "running" || tooMany}
-                >
-                  {status === "running" ? "Exploring…" : "Explore"}
-                </button>
               </>
-            )}
-            {error && (
-              <p className="api-error" role="alert">
-                {error}
-              </p>
             )}
           </>
         }

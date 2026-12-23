@@ -76,7 +76,10 @@ test("a malformed file is explained, not repaired", async ({ page }) => {
   await expect(page.getByRole("form").getByRole("alert")).toContainText(
     "Every row must have 3 fields, like the header. 1 row(s) do not: row 2 (line 3) has 2.",
   );
-  await expect(page.getByTestId("profile-rows")).toHaveCount(0);
+  // The page opened on a sample's profile; it stays, but not as this file's.
+  await expect(
+    page.getByText("For the previous settings. Run again to update.").first(),
+  ).toBeVisible();
 });
 
 test("a large file near the limit passes through the whole stack", async ({ page }) => {

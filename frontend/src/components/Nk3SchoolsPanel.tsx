@@ -23,7 +23,6 @@ import { Graph, GraphTabs } from "./GraphTabs";
 import { IllustrativeNote } from "./IllustrativeNote";
 import { NumberField } from "./NumberField";
 import { PlotlyChart } from "./PlotlyChart";
-import { WhatHappened } from "./WhatHappened";
 import { useStartingRun } from "./useStartingRun";
 
 /** Inputs a reopened run brings back to the panel (as typed text, except the preset). */
@@ -101,6 +100,7 @@ export function Nk3SchoolsPanel({ initial }: { initial?: SchoolsInputs }) {
   }, []);
 
   const entry = library.find((e) => e.id === preset);
+  const cases = useMemo(() => library.map((e) => ({ kind: e.id, label: e.name })), [library]);
   const persistent = entry?.profile === "persistent";
   const pField = persistenceField(entry?.kind ?? "");
   const pError = persistent ? validateField(pField, persistence) : null;
@@ -142,8 +142,16 @@ export function Nk3SchoolsPanel({ initial }: { initial?: SchoolsInputs }) {
       </p>
       <Bench
         tryThis={TRY_THIS.schools}
-        answer={result && !stale && <WhatHappened current={result} />}
+        run={result}
+        cases={cases}
+        stale={stale}
         empty="Pick a shock and compare. The three sets are drawn together, one graph per gap."
+        action={
+          <button type="button" onClick={run} disabled={running || !entry}>
+            {running ? "Running…" : "Compare the three sets"}
+          </button>
+        }
+        error={error}
         controls={
           <>
             <div className="field">
@@ -177,14 +185,6 @@ export function Nk3SchoolsPanel({ initial }: { initial?: SchoolsInputs }) {
               onChange={setHorizon}
               idPrefix="schools-"
             />
-            <button type="button" onClick={run} disabled={running || !entry}>
-              {running ? "Running…" : "Compare the three sets"}
-            </button>
-            {error && (
-              <p className="api-error" role="alert">
-                {error}
-              </p>
-            )}
           </>
         }
       >

@@ -20,6 +20,10 @@ interface Props {
   /** Velocity of each block on the same grid, for its arrow; omitted: no arrows. */
   v?: readonly (readonly number[])[];
   widths: readonly number[];
+  /** Mass of each block: a heavier block is drawn taller, by the cube root as a cube would be. */
+  masses?: readonly number[];
+  /** When the picture stops before the run does: the run's own end, in seconds. */
+  runsTo?: number;
   leftWall: number | null;
   rightWall: number | null;
   /** Times of the collisions (the response's event rows) and the total. */
@@ -31,6 +35,23 @@ interface Props {
 
 const MARGIN = 24;
 const BLOCK = 72;
+const TALLEST = 0.4;
+const SHORTEST = 26;
+
+/**
+ * How many samples the picture needs. With an open side the blocks drift apart for ever, and
+ * fitting all of that on screen would leave the collision a few pixels wide; so it stops at
+ * three times the last collision's time.
+ */
+export function samplesToShow(
+  t: readonly number[],
+  lastCollision: number | null,
+  open: boolean,
+): number {
+  if (!open || lastCollision === null || lastCollision <= 0) return t.length;
+  const end = t.findIndex((v) => v >= 3 * lastCollision);
+  return end < 1 ? t.length : end + 1;
+}
 
 /** How many of the sorted times are at or before `tau`. */
 export function countUpTo(times: readonly number[], tau: number): number {
@@ -49,6 +70,8 @@ function CollisionSceneView({
   x,
   v,
   widths,
+  masses,
+  runsTo,
   leftWall,
   rightWall,
   eventTimes,
@@ -58,6 +81,12 @@ function CollisionSceneView({
   const tracks = useMemo(() => [{ t }], [t]);
   const [ref, { width: W, height: H }] = useSize<SVGSVGElement>({ width: 900, height: 340 });
   const floor = Math.round(H * 0.68);
+  const heights = useMemo(() => {
+    if (!masses) return widths.map(() => BLOCK);
+    const heaviest = Math.max(...masses);
+    return masses.map((m) => Math.max(SHORTEST, H * TALLEST * Math.cbrt(m / heaviest)));
+  }, [masses, widths, H]);
+  const tallest = Math.max(...heights);
   const fastest = useMemo(() => Math.max(0, ...(v ?? []).flat().map(Math.abs)), [v]);
   const toX = useMemo(() => {
     const lefts = x.flat();
@@ -96,9 +125,9 @@ function CollisionSceneView({
             <rect
               data-testid="left-wall"
               x={toX(leftWall) - 12}
-              y={floor - 1.7 * BLOCK}
+              y={floor - 1.3 * tallest}
               width={12}
-              height={1.7 * BLOCK}
+              height={1.3 * tallest}
               fill="#6b7280"
             />
           )}
@@ -106,9 +135,9 @@ function CollisionSceneView({
             <rect
               data-testid="right-wall"
               x={toX(rightWall)}
-              y={floor - 1.7 * BLOCK}
+              y={floor - 1.3 * tallest}
               width={12}
-              height={1.7 * BLOCK}
+              height={1.3 * tallest}
               fill="#6b7280"
             />
           )}
@@ -119,22 +148,23 @@ function CollisionSceneView({
             const centre = toX(left + w / 2);
             const colour = BODY_COLOURS[j % BODY_COLOURS.length] as string;
             // Labels of neighbouring blocks sit on two levels, so they do not run together.
-            const level = floor - BLOCK - 20 - (j % 2) * 34;
+            const level = floor - tallest - 20 - (j % 2) * 34;
+            const h = heights[j] as number;
             return (
               <g key={j}>
                 <rect
                   data-testid={`block-${j + 1}`}
                   data-x={String(left)}
                   x={toX(left)}
-                  y={floor - BLOCK}
+                  y={floor - h}
                   width={Math.max(toX(left + w) - toX(left), 1)}
-                  height={BLOCK}
+                  height={h}
                   rx={3}
                   fill={colour}
                 />
                 <text
                   x={centre}
-                  y={floor - BLOCK / 2 + 6}
+                  y={floor - h / 2 + 6}
                   textAnchor="middle"
                   fill="#fff"
                   fontSize={16}
@@ -170,7 +200,10 @@ function CollisionSceneView({
           {eventTimes.length < eventsTotal && seen === eventTimes.length
             ? `at least ${seen}`
             : seen}{" "}
-          of {eventsTotal}. Positions to scale, from the exact motion.
+          of {eventsTotal}. Positions to scale, from the exact motion
+          {masses && new Set(masses).size > 1 ? "; heavier blocks are taller" : ""}.
+          {runsTo !== undefined &&
+            ` The picture stops here at ${formatSig(t.at(-1) as number, 3)} s; the run goes on to ${formatSig(runsTo, 3)} s.`}
           {framesSkipCollisions ? " Frames are the even grid only and may skip collisions." : ""}
           {(places[0] as Frame["places"][number]).ended ? " Ended." : ""}
         </p>

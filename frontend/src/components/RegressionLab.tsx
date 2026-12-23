@@ -13,10 +13,10 @@ import {
 import { formatSig } from "@/lib/format";
 import { requestError, requestSource, useQuantData } from "@/lib/quant/dataset";
 import { reopenedColumns } from "@/lib/quant/reopen";
-import { parseNames } from "@/lib/quant/names";
 import { TRY_THIS } from "@/lib/workspace/tryThis";
 import { AssumptionsList } from "./AssumptionsList";
 import { Bench, BenchDetails } from "./Bench";
+import { ColumnChecks, ColumnSelect, useColumns } from "./ColumnPicker";
 import { ChecksTable } from "./ChecksTable";
 import { CoverageChart } from "./CoverageChart";
 import { CsvDownloads } from "./CsvDownloads";
@@ -26,7 +26,6 @@ import { ReopenedNote } from "./ReopenedNote";
 import { SaveRun } from "./RunName";
 import { useReopenedRun } from "./useReopenedRun";
 import { NeedsData } from "./NeedsData";
-import { WhatHappened } from "./WhatHappened";
 import { useStartingRun } from "./useStartingRun";
 import { useStartingSample } from "./useStartingSample";
 
@@ -262,8 +261,9 @@ const COVERAGE_MODELS = ["quant.stats.ols.coverage"] as const;
 
 function FitSection() {
   const { dataset, recipe } = useQuantData();
+  const columns = useColumns();
   const [response, setResponse] = useState("");
-  const [predictorsText, setPredictorsText] = useState("");
+  const [predictors, setPredictors] = useState<string[]>([]);
   const [intercept, setIntercept] = useState(true);
   const [confidence, setConfidence] = useState<Confidence>(0.95);
   const [robust, setRobust] = useState<Hc[]>(["HC3"]);
@@ -290,7 +290,7 @@ function FitSection() {
       ["date column", inputs.time_column],
     ]);
     setResponse(cols.name(inputs.response));
-    setPredictorsText(inputs.predictors.map(cols.name).filter(Boolean).join("\n"));
+    setPredictors(inputs.predictors.map(cols.name).filter(Boolean));
     setTimeColumn(cols.name(inputs.time_column));
     setIntercept(inputs.intercept);
     setConfidence(inputs.confidence);
@@ -298,7 +298,6 @@ function FitSection() {
     return cols.note;
   });
 
-  const predictors = parseNames(predictorsText, dataset?.columns);
   const key = JSON.stringify([
     dataset?.sha256,
     dataset?.options,
@@ -312,14 +311,14 @@ function FitSection() {
   ]);
   const fill = () => {
     setResponse("y");
-    setPredictorsText("x");
+    setPredictors(["x"]);
   };
   const start = useStartingSample("unequal_spread", fill);
   useStartingRun("quant.stats.ols", key, setResult, setResultKey, start.started);
   const stale = result !== null && resultKey !== key;
   const problem =
     response.trim() === ""
-      ? "Name the response column."
+      ? "Choose the response column."
       : predictors.length === 0
         ? "Name at least one predictor."
         : predictors.length > MAX_PREDICTORS
@@ -376,9 +375,17 @@ function FitSection() {
     <>
       <ReopenedNote reopened={reopened} testId="regression-reopened" />
       <Bench
-        answer={result && !stale && <WhatHappened current={result} />}
+        run={result}
+        stale={stale}
         tryThis={TRY_THIS.regression}
-        empty="Name the columns, then press Fit. The line appears here."
+        empty="Choose the columns, then press Fit. The line appears here."
+        action={
+          <button type="button" onClick={() => void run()} disabled={busy || problem !== null}>
+            {busy ? "Fitting…" : "Fit"}
+          </button>
+        }
+        problem={predictors.length > 0 || response !== "" ? problem : null}
+        error={error}
         controls={
           <>
             <p>
@@ -390,28 +397,18 @@ function FitSection() {
               </Link>{" "}
               (rows in time order are rarely independent).
             </p>
-            <label>
-              Response (the column to explain, y)
-              <input
-                list="dataset-columns"
-                value={response}
-                onChange={(e) => setResponse(e.target.value)}
-              />
-            </label>
-            <label>
-              Predictors (1 to {MAX_PREDICTORS}, one per line or comma-separated; a name with a
-              comma on its own line or in double quotes)
-              <textarea
-                value={predictorsText}
-                onChange={(e) => setPredictorsText(e.target.value)}
-                rows={2}
-              />
-            </label>
-            {problem && (predictorsText !== "" || response !== "") && (
-              <p className="api-error" role="alert">
-                {problem}
-              </p>
-            )}
+            <ColumnSelect
+              label="Response (the column to explain, y)"
+              columns={columns}
+              value={response}
+              onChange={setResponse}
+            />
+            <ColumnChecks
+              label={`Predictors (the columns that explain it, up to ${MAX_PREDICTORS})`}
+              columns={columns}
+              value={predictors}
+              onChange={setPredictors}
+            />
             <label className="checkbox">
               <input
                 type="checkbox"
@@ -453,23 +450,14 @@ function FitSection() {
                 </label>
               ))}
             </fieldset>
-            <label>
-              Date column (optional: puts the rows in time order for Durbin-Watson)
-              <input
-                list="dataset-columns"
-                value={timeColumn}
-                onChange={(e) => setTimeColumn(e.target.value)}
-              />
-            </label>
+            <ColumnSelect
+              label="Date column"
+              columns={columns}
+              value={timeColumn}
+              onChange={setTimeColumn}
+              none="None: leave out Durbin-Watson"
+            />
             <SaveRun save={save} onChange={setSave} run={stale ? null : result} />
-            <button type="button" onClick={() => void run()} disabled={busy || problem !== null}>
-              {busy ? "Fitting…" : "Fit"}
-            </button>
-            {error && (
-              <p className="api-error" role="alert">
-                {error}
-              </p>
-            )}
           </>
         }
       >
@@ -638,9 +626,16 @@ export function RegressionCoverageLab() {
     <>
       <ReopenedNote reopened={reopened} testId="regression-coverage-reopened" />
       <Bench
-        answer={result && !stale && <WhatHappened current={result} />}
+        run={result}
+        stale={stale}
         tryThis={TRY_THIS.regressionCoverage}
         empty="Press Run coverage simulation to count how many intervals contain the true slope."
+        action={
+          <button type="button" onClick={() => void run()} disabled={busy}>
+            {busy ? "Simulating…" : "Run coverage simulation"}
+          </button>
+        }
+        error={error}
         controls={
           <>
             <div className="field-row">
@@ -680,14 +675,6 @@ export function RegressionCoverageLab() {
                 <input type="number" value={seed} onChange={(e) => setSeed(e.target.value)} />
               </label>
             </div>
-            <button type="button" onClick={() => void run()} disabled={busy}>
-              {busy ? "Simulating…" : "Run coverage simulation"}
-            </button>
-            {error && (
-              <p className="api-error" role="alert">
-                {error}
-              </p>
-            )}
           </>
         }
       >

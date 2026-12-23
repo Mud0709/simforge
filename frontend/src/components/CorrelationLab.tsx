@@ -15,10 +15,10 @@ import {
 import { formatSig } from "@/lib/format";
 import { requestError, requestSource, useQuantData } from "@/lib/quant/dataset";
 import { reopenedColumns } from "@/lib/quant/reopen";
-import { parseNames } from "@/lib/quant/names";
 import { TRY_THIS } from "@/lib/workspace/tryThis";
 import { AssumptionsList } from "./AssumptionsList";
 import { Bench, BenchDetails } from "./Bench";
+import { ColumnChecks, useColumns } from "./ColumnPicker";
 import { ChecksTable } from "./ChecksTable";
 import { CoverageChart } from "./CoverageChart";
 import { CsvDownloads } from "./CsvDownloads";
@@ -27,7 +27,6 @@ import { ReopenedNote } from "./ReopenedNote";
 import { SaveRun } from "./RunName";
 import { useReopenedRun } from "./useReopenedRun";
 import { NeedsData } from "./NeedsData";
-import { WhatHappened } from "./WhatHappened";
 import { useStartingRun } from "./useStartingRun";
 import { useStartingSample } from "./useStartingSample";
 
@@ -130,7 +129,8 @@ const COVERAGE_MODELS = ["quant.stats.correlation.coverage"] as const;
 
 function MatrixSection() {
   const { dataset, recipe } = useQuantData();
-  const [columnsText, setColumnsText] = useState("");
+  const columns = useColumns();
+  const [names, setNames] = useState<string[]>([]);
   const [confidence, setConfidence] = useState<Confidence>(0.95);
   const [save, setSave] = useState(false);
   const [busy, setBusy] = useState(false);
@@ -150,12 +150,11 @@ function MatrixSection() {
       recipe,
       inputs.columns.map((c) => ["column", c]),
     );
-    setColumnsText(inputs.columns.map(cols.name).filter(Boolean).join("\n"));
+    setNames(inputs.columns.map(cols.name).filter(Boolean));
     setConfidence(inputs.confidence);
     return cols.note;
   });
 
-  const names = parseNames(columnsText, dataset?.columns);
   const key = JSON.stringify([dataset?.sha256, dataset?.options, recipe, names, confidence]);
   const start = useStartingSample("lab_measurements");
   useStartingRun("quant.stats.correlation", key, setResult, setResultKey, start.started);
@@ -232,9 +231,16 @@ function MatrixSection() {
     <>
       <ReopenedNote reopened={reopened} testId="correlation-reopened" />
       <Bench
-        answer={result && !stale && <WhatHappened current={result} />}
+        run={result}
+        stale={stale}
         tryThis={TRY_THIS.correlation}
         empty="Press Compute correlations. Every pair of columns appears here."
+        action={
+          <button type="button" onClick={() => void run()} disabled={busy || badCount}>
+            {busy ? "Computing…" : "Compute correlations"}
+          </button>
+        }
+        error={error}
         controls={
           <>
             <p>
@@ -250,15 +256,13 @@ function MatrixSection() {
               </Link>
               .
             </p>
-            <label>
-              Numeric columns (2 to 8, one per line or comma-separated; a name with a comma on its
-              own line or in double quotes; empty = the first 8 numeric)
-              <textarea
-                value={columnsText}
-                onChange={(e) => setColumnsText(e.target.value)}
-                rows={3}
-              />
-            </label>
+            <ColumnChecks
+              label="Columns to compare (2 to 8)"
+              columns={columns}
+              value={names}
+              onChange={setNames}
+              note="None ticked means the first 8 columns of numbers."
+            />
             {badCount && (
               <p className="api-error" role="alert">
                 Choose 2 to 8 columns, or none.
@@ -278,14 +282,6 @@ function MatrixSection() {
               </select>
             </label>
             <SaveRun save={save} onChange={setSave} run={stale ? null : result} />
-            <button type="button" onClick={() => void run()} disabled={busy || badCount}>
-              {busy ? "Computing…" : "Compute correlations"}
-            </button>
-            {error && (
-              <p className="api-error" role="alert">
-                {error}
-              </p>
-            )}
           </>
         }
       >
@@ -478,9 +474,16 @@ export function CorrelationCoverageLab() {
     <>
       <ReopenedNote reopened={reopened} testId="correlation-coverage-reopened" />
       <Bench
-        answer={result && !stale && <WhatHappened current={result} />}
+        run={result}
+        stale={stale}
         tryThis={TRY_THIS.correlationCoverage}
         empty="Press Run coverage simulation to count how many intervals contain the true value."
+        action={
+          <button type="button" onClick={() => void run()} disabled={busy}>
+            {busy ? "Simulating…" : "Run coverage simulation"}
+          </button>
+        }
+        error={error}
         controls={
           <>
             <div className="field-row">
@@ -531,14 +534,6 @@ export function CorrelationCoverageLab() {
                 <input type="number" value={seed} onChange={(e) => setSeed(e.target.value)} />
               </label>
             </div>
-            <button type="button" onClick={() => void run()} disabled={busy}>
-              {busy ? "Simulating…" : "Run coverage simulation"}
-            </button>
-            {error && (
-              <p className="api-error" role="alert">
-                {error}
-              </p>
-            )}
           </>
         }
       >

@@ -183,8 +183,8 @@ describe("BacktestLab", () => {
     vi.stubGlobal("fetch", fetchMock);
     renderWithData();
     expect(await screen.findByTestId("backtest-dataset")).toHaveTextContent("prices.csv");
-    await user.type(screen.getByLabelText(/^Price column/), "price");
-    await user.type(screen.getByLabelText(/^Date column/), "date");
+    await user.selectOptions(screen.getByLabelText(/^Price column/), "price");
+    await user.selectOptions(screen.getByLabelText(/^Date column/), "date");
     await user.click(screen.getByRole("button", { name: "Run the backtest" }));
 
     const [url, init] = fetchMock.mock.calls[0] as unknown as [string, RequestInit];
@@ -228,8 +228,8 @@ describe("BacktestLab", () => {
       vi.fn(async () => respond(ruined)),
     );
     renderWithData();
-    await user.type(await screen.findByLabelText(/^Price column/), "price");
-    await user.type(screen.getByLabelText(/^Date column/), "date");
+    await user.selectOptions(await screen.findByLabelText(/^Price column/), "price");
+    await user.selectOptions(screen.getByLabelText(/^Date column/), "date");
     await user.click(screen.getByRole("button", { name: "Run the backtest" }));
     expect(await screen.findByTestId("backtest-ruined")).toHaveTextContent(
       "Ruined at row 5 (2024-01-05)",
@@ -239,7 +239,7 @@ describe("BacktestLab", () => {
   it("asks for periods per year without a date column, and checks the windows", async () => {
     const user = userEvent.setup();
     renderWithData();
-    await user.type(await screen.findByLabelText(/^Price column/), "price");
+    await user.selectOptions(await screen.findByLabelText(/^Price column/), "price");
     expect(screen.getByRole("alert")).toHaveTextContent(/give the periods per year/);
     expect(screen.getByRole("button", { name: "Run the backtest" })).toBeDisabled();
     await user.type(screen.getByLabelText(/^Periods per year/), "252");

@@ -10,6 +10,7 @@ import { TRY_THIS } from "@/lib/workspace/tryThis";
 import { AssumptionsList } from "./AssumptionsList";
 import { Bench, BenchDetails } from "./Bench";
 import { num } from "./BacktestLab";
+import { ColumnSelect, useColumns } from "./ColumnPicker";
 import { ChecksTable } from "./ChecksTable";
 import { CsvDownloads } from "./CsvDownloads";
 import { gridFrom, gridSize, settingLabel } from "./OutOfSampleLab";
@@ -19,7 +20,6 @@ import { SaveRun } from "./RunName";
 import { parseBounded } from "./SeriesLab";
 import { useReopenedRun } from "./useReopenedRun";
 import { NeedsData } from "./NeedsData";
-import { WhatHappened } from "./WhatHappened";
 import { useStartingRun } from "./useStartingRun";
 import { useStartingSample } from "./useStartingSample";
 
@@ -561,6 +561,7 @@ function DeflatedCard({ result }: { result: OverfitResponse }) {
 
 export function OverfitLab() {
   const { dataset, recipe } = useQuantData();
+  const columns = useColumns();
   const [column, setColumn] = useState("");
   const [timeColumn, setTimeColumn] = useState("");
   const [kind, setKind] = useState<GridKind>("momentum");
@@ -654,7 +655,7 @@ export function OverfitLab() {
   const stale = result !== null && resultKey !== key;
   const problem =
     column.trim() === ""
-      ? "Name the price column."
+      ? "Choose the price column."
       : typeof grid === "string"
         ? grid
         : share.trim() === "" ||
@@ -726,8 +727,19 @@ export function OverfitLab() {
       )}
       <Bench
         tryThis={TRY_THIS.overfitting}
-        answer={result && !stale && <WhatHappened current={result} />}
+        run={result}
+        stale={stale}
         empty="Choose a dataset, set the grid and run it. Every setting appears here, in and out of sample."
+        action={
+          dataset &&
+          !start.waiting && (
+            <button type="button" onClick={() => void run()} disabled={busy || problem !== null}>
+              {busy ? "Running…" : "Run the overfitting test"}
+            </button>
+          )
+        }
+        problem={column !== "" ? problem : null}
+        error={error}
         controls={
           <>
             {!dataset || start.waiting ? (
@@ -743,22 +755,19 @@ export function OverfitLab() {
                 <p>
                   Testing on <strong data-testid="overfit-dataset">{dataset.label}</strong>
                 </p>
-                <label>
-                  Price column (every value above 0)
-                  <input
-                    list="dataset-columns"
-                    value={column}
-                    onChange={(e) => setColumn(e.target.value)}
-                  />
-                </label>
-                <label>
-                  Date column (optional)
-                  <input
-                    list="dataset-columns"
-                    value={timeColumn}
-                    onChange={(e) => setTimeColumn(e.target.value)}
-                  />
-                </label>
+                <ColumnSelect
+                  label="Price column (every value above 0)"
+                  columns={columns}
+                  value={column}
+                  onChange={setColumn}
+                />
+                <ColumnSelect
+                  label="Date column"
+                  columns={columns}
+                  value={timeColumn}
+                  onChange={setTimeColumn}
+                  none="None: use the order of the rows"
+                />
                 <label>
                   Rule
                   <select value={kind} onChange={(e) => setKind(e.target.value as GridKind)}>
@@ -850,24 +859,7 @@ export function OverfitLab() {
                   <input value={seedText} onChange={(e) => setSeedText(e.target.value)} />
                 </label>
                 <SaveRun save={save} onChange={setSave} run={stale ? null : result} />
-                {problem && column !== "" && (
-                  <p className="api-error" role="alert">
-                    {problem}
-                  </p>
-                )}
-                <button
-                  type="button"
-                  onClick={() => void run()}
-                  disabled={busy || problem !== null}
-                >
-                  {busy ? "Running…" : "Run the overfitting test"}
-                </button>
               </>
-            )}
-            {error && (
-              <p className="api-error" role="alert">
-                {error}
-              </p>
             )}
           </>
         }

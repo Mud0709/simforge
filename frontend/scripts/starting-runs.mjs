@@ -65,6 +65,11 @@ for (const { model, path, button, sample } of pages) {
     const before = await readJson(model);
     const same = before?.response.metadata.output_digest === response.metadata.output_digest;
     const request = res.request().postDataJSON();
+    if (model === "quant.dataset_profile")
+      samples[request.source.sample_id] = {
+        sha256: response.dataset.sha256,
+        columns: response.columns.map((c) => c.name),
+      };
     if (same && JSON.stringify(before.request) === JSON.stringify(request)) {
       console.log(`${model}: unchanged`);
       continue;

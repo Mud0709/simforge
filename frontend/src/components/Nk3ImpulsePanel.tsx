@@ -25,7 +25,6 @@ import { Graph, GraphTabs } from "./GraphTabs";
 import { IllustrativeNote } from "./IllustrativeNote";
 import { NumberField } from "./NumberField";
 import { PlotlyChart } from "./PlotlyChart";
-import { WhatHappened } from "./WhatHappened";
 import { useStartingRun } from "./useStartingRun";
 
 /** Inputs a reopened run brings back to the panel (all as typed text, except the preset). */
@@ -144,6 +143,7 @@ export function Nk3ImpulsePanel({
   }, [library]);
 
   const entry = library.find((e) => e.id === preset);
+  const cases = useMemo(() => library.map((e) => ({ kind: e.id, label: e.name })), [library]);
   const persistent = entry?.profile === "persistent";
   const pField = persistenceField(entry?.kind ?? "");
   const pError = persistent ? validateField(pField, persistence) : null;
@@ -186,8 +186,16 @@ export function Nk3ImpulsePanel({
     <section aria-label="Impulse responses">
       <Bench
         tryThis={TRY_THIS.impulse}
-        answer={result && !stale && <WhatHappened current={result} />}
+        run={result}
+        cases={cases}
+        stale={stale}
         empty="Pick a shock and run it. The gaps appear here, period by period."
+        action={
+          <button type="button" onClick={run} disabled={running || !entry}>
+            {running ? "Running…" : "Run impulse responses"}
+          </button>
+        }
+        error={error}
         controls={
           <>
             <div className="field">
@@ -233,14 +241,6 @@ export function Nk3ImpulsePanel({
               idPrefix="irf-"
             />
             {settings}
-            <button type="button" onClick={run} disabled={running || !entry}>
-              {running ? "Running…" : "Run impulse responses"}
-            </button>
-            {error && (
-              <p className="api-error" role="alert">
-                {error}
-              </p>
-            )}
           </>
         }
       >

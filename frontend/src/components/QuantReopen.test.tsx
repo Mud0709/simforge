@@ -2,7 +2,7 @@
  * Every Quant page reopens its saved runs, keeps the settings while the user visits the dataset
  * page to choose the file again, and treats two files of one name as different.
  */
-import { cleanup, render, screen } from "@testing-library/react";
+import { cleanup, render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { type ComponentType, useState } from "react";
 import { vi } from "vitest";
@@ -110,6 +110,12 @@ afterEach(() => {
   window.history.pushState({}, "", "/");
 });
 
+/** The columns ticked in the page's list. */
+const ticked = () =>
+  within(screen.getByRole("group", { name: /^Columns to/ }))
+    .queryAllByRole("checkbox", { checked: true })
+    .map((c) => c.closest("label")?.textContent);
+
 describe("reopening a saved run", () => {
   it("fills Explore", async () => {
     const note = await reopenThenChoose(
@@ -118,7 +124,7 @@ describe("reopening a saved run", () => {
       "explore-reopened",
     );
     expect(note).toHaveTextContent("its columns are filled in");
-    expect(screen.getByLabelText(/Numeric columns/)).toHaveValue("price\nGDP, US$");
+    expect(ticked()).toEqual(["price", "GDP, US$"]);
     expect(screen.getByLabelText(/Date column/)).toHaveValue("day");
   });
 
@@ -128,7 +134,7 @@ describe("reopening a saved run", () => {
       record("quant.stats.correlation", { columns: [1, 2], confidence: 0.99 }),
       "correlation-reopened",
     );
-    expect(screen.getByLabelText(/Numeric columns/)).toHaveValue("price\nGDP, US$");
+    expect(ticked()).toEqual(["price", "GDP, US$"]);
     expect(screen.getAllByLabelText("Confidence level")[0]).toHaveValue("0.99");
   });
 
@@ -146,7 +152,7 @@ describe("reopening a saved run", () => {
       "regression-reopened",
     );
     expect(screen.getByLabelText(/^Response/)).toHaveValue("GDP, US$");
-    expect(screen.getByLabelText(/^Predictors/)).toHaveValue("price");
+    expect(screen.getByRole("checkbox", { name: "price" })).toBeChecked();
     expect(screen.getByLabelText(/Fit an intercept/)).not.toBeChecked();
     expect(screen.getByLabelText("HC0")).toBeChecked();
     expect(screen.getByLabelText(/HC3/)).not.toBeChecked();
@@ -281,8 +287,8 @@ describe("reopening a saved run", () => {
       { ...DATASET, sha256: "9".repeat(64) },
     );
     expect(note).toHaveTextContent("only positions (column 2, column 3, date column 1)");
-    expect(note).toHaveTextContent("To repeat this run: choose the same file; name its columns.");
-    expect(screen.getByLabelText(/Numeric columns/)).toHaveValue("");
+    expect(note).toHaveTextContent("To repeat this run: choose the same file; choose its columns.");
+    expect(ticked()).toEqual([]);
     cleanup();
     note = await reopenThenChoose(
       ExploreLab,
@@ -290,7 +296,7 @@ describe("reopening a saved run", () => {
       "explore-reopened",
     );
     expect(note).toHaveTextContent("the same 2-step cleaning recipe");
-    expect(screen.getByLabelText(/Numeric columns/)).toHaveValue("");
+    expect(ticked()).toEqual([]);
   });
 
   it("does not fill columns when the file was read with other settings", async () => {
@@ -302,7 +308,7 @@ describe("reopening a saved run", () => {
       "profile it with the saved settings (delimiter comma, missing-value markers -999)",
     );
     expect(note).not.toHaveTextContent("choose the same file");
-    expect(screen.getByLabelText(/Numeric columns/)).toHaveValue("");
+    expect(ticked()).toEqual([]);
   });
 
   it("says why when the chosen file can no longer be read", async () => {
