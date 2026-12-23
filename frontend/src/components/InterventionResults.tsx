@@ -191,12 +191,12 @@ function InterventionChartsView({ result }: Props) {
       };
     const end = Math.max(a.quantity_demanded, a.quantity_supplied);
     return {
-      [kind === "price_ceiling" ? "Maximum price" : "Minimum price"]: {
+      [wage ? "Minimum wage" : kind === "price_ceiling" ? "Maximum price" : "Minimum price"]: {
         x: [0, end],
         y: [b.consumer_price, b.consumer_price],
       },
     };
-  }, [g, a, b, kind]);
+  }, [g, a, b, kind, wage]);
 
   return (
     <>

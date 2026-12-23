@@ -7,8 +7,8 @@ import { InequalityLab } from "./InequalityLab";
 import { STALE_INPUTS_NOTE } from "./Workspace";
 
 // Plotly needs a real browser; the E2E test draws the chart.
-vi.mock("./PlotlyChart", () => ({
-  PlotlyChart: ({ title }: { title: string }) => <div role="img" aria-label={title} />,
+vi.mock("./PlotlyChart", async () => ({
+  PlotlyChart: (await import("./chartStub.fixture")).ChartStub,
 }));
 
 // A hand-made response (a shape fixture), worked by hand: shares 0, 25, 75 (sum 100), t = 0.2,

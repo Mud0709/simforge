@@ -66,7 +66,7 @@ function InequalityChartsView({ result }: Props) {
     (): Record<string, { x: number[]; y: number[] }> =>
       changed
         ? {
-            "After taxes and transfers (disposable income)": {
+            "After taxes and transfers": {
               x: l.population,
               y: l.income_before,
             },

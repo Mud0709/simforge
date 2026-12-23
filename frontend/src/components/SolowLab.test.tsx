@@ -6,8 +6,8 @@ import type { SolowResponse } from "@/lib/api/client";
 import { SolowLab } from "./SolowLab";
 
 // Plotly needs a real browser; charts are covered by the E2E test.
-vi.mock("./PlotlyChart", () => ({
-  PlotlyChart: ({ title }: { title: string }) => <div role="img" aria-label={title} />,
+vi.mock("./PlotlyChart", async () => ({
+  PlotlyChart: (await import("./chartStub.fixture")).ChartStub,
 }));
 
 const path = (s: number[]) => ({
