@@ -33,8 +33,8 @@ const PAGES: [path: string, answer: RegExp, letters: number][] = [
   // 188 s to melt it all, 398 s to boiling: (600 - 398)/1130 = 18%.
   ["physics/heating", /melts at 0 °C.*boils at 100 °C.*18%/, 3],
   ["physics/gas-laws", /^When you squeeze the gas to 1 litre.*from 100.*to 200 kPa/, 2],
-  // 12 V over 1 + 3 + 4 ohms.
-  ["physics/circuits", /1\.5 A.*1 A.*0\.5 A/, 4],
+  // 12 V over 1 + 3 + 4 ohms. The voltages are on the second graph.
+  ["physics/circuits", /1\.5 A.*1 A.*0\.5 A/, 3],
 ];
 
 for (const [path, answer, letters] of PAGES) {
