@@ -13813,6 +13813,18 @@
             "$ref": "#/components/schemas/PathSeries",
             "description": "The exact orbit over one period, PATH_POINTS nodes"
           },
+          "exact_planet": {
+            "$ref": "#/components/schemas/PlanetTrack",
+            "description": "The exact orbit at the same frames"
+          },
+          "frames": {
+            "description": "Orbit number of each picture frame; a long run keeps its first and last orbits only",
+            "items": {
+              "type": "number"
+            },
+            "title": "Frames",
+            "type": "array"
+          },
           "m1": {
             "title": "M1",
             "type": "number"
@@ -13901,6 +13913,8 @@
           "assumptions",
           "orbit",
           "exact_path",
+          "frames",
+          "exact_planet",
           "runs",
           "checks",
           "metadata"
@@ -13976,6 +13990,9 @@
             "title": "Orbits Completed",
             "type": "integer"
           },
+          "planet": {
+            "$ref": "#/components/schemas/PlanetTrack"
+          },
           "steps_per_orbit": {
             "title": "Steps Per Orbit",
             "type": "integer"
@@ -14012,6 +14029,7 @@
           "orbit_ends",
           "energy_envelope",
           "last_orbit_path",
+          "planet",
           "growth"
         ],
         "title": "OrbitIntegratorRun",
@@ -16043,6 +16061,34 @@
           "p_value"
         ],
         "title": "PermutationNull",
+        "type": "object"
+      },
+      "PlanetTrack": {
+        "additionalProperties": false,
+        "description": "Relative position at the response's ``frames``, to 7 significant figures; shorter than\n``frames`` when the run stopped early. A frame between two steps is the cubic through their\npositions and velocities, for drawing only.",
+        "properties": {
+          "x": {
+            "description": "m",
+            "items": {
+              "type": "number"
+            },
+            "title": "X",
+            "type": "array"
+          },
+          "y": {
+            "description": "m",
+            "items": {
+              "type": "number"
+            },
+            "title": "Y",
+            "type": "array"
+          }
+        },
+        "required": [
+          "x",
+          "y"
+        ],
+        "title": "PlanetTrack",
         "type": "object"
       },
       "Preview": {

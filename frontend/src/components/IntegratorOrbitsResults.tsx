@@ -14,7 +14,6 @@ import { ChecksTable } from "./ChecksTable";
 import { CsvDownloads } from "./CsvDownloads";
 import { Graph, GraphTabs } from "./GraphTabs";
 import { PlotlyChart } from "./PlotlyChart";
-import { OrbitScene } from "./animation/OrbitScene";
 import { Reproducibility } from "./Reproducibility";
 
 type Props = { result: OrbitIntegratorResponse };
@@ -94,31 +93,6 @@ function energyTraces(result: OrbitIntegratorResponse): Data[] {
       } as Data,
     ];
   });
-}
-
-/** The exact Kepler orbit over one period, about the barycentre (plan D11); the methods are not
- * animated. exact_path is the separation r = r2 − r1 at equal times over one period, so
- * r1 = −m2 r/M and r2 = m1 r/M. */
-export function exactOrbitScene(result: Props["result"]) {
-  const { x, y } = result.exact_path;
-  const total = result.m1 + result.m2;
-  const [f1, f2] = [-result.m2 / total, result.m1 / total];
-  return (
-    <>
-      <OrbitScene
-        key={result.metadata.run_id}
-        t={x.map((_, i) => (result.orbit.period * i) / (x.length - 1))}
-        x1={x.map((v) => f1 * v)}
-        y1={y.map((v) => f1 * v)}
-        x2={x.map((v) => f2 * v)}
-        y2={y.map((v) => f2 * v)}
-        fewSamples={false}
-      />
-      <p className="note">
-        The exact orbit, for reference. The methods are compared in the graphs.
-      </p>
-    </>
-  );
 }
 
 export function IntegratorOrbitsCharts({ result }: Props) {

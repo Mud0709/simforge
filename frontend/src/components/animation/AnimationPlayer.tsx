@@ -58,6 +58,8 @@ interface Props {
   matchMedia?: MatchMedia;
   /** What one step of the grid is, when it is not seconds: the clock then counts these. */
   unit?: string;
+  /** What the clock reads at a sample, where that is not its place on the grid. */
+  say?: (index: number) => string;
   /** A control of this scene's own, at the end of the bar. */
   extra?: ReactNode;
   children: (frame: Frame) => ReactNode;
@@ -84,6 +86,7 @@ export function AnimationPlayer({
   clock = browserClock,
   matchMedia = browserMatchMedia,
   unit,
+  say,
   extra,
   children,
 }: Props) {
@@ -194,7 +197,11 @@ export function AnimationPlayer({
   };
 
   const tau = masterT[index] as number;
-  const text = unit ? `${unit} ${fmt(tau)}` : `t = ${fmt(tau)} s, sample ${index + 1} of ${n}`;
+  const text = say
+    ? say(index)
+    : unit
+      ? `${unit} ${fmt(tau)}`
+      : `t = ${fmt(tau)} s, sample ${index + 1} of ${n}`;
   const resolution =
     cycles === undefined
       ? null
@@ -247,7 +254,7 @@ export function AnimationPlayer({
           onBlur={() => setSliderFocused(false)}
         />
         <span className="clock" aria-hidden="true">
-          {unit ? text : fmtClock(tau, tEnd)}
+          {say || unit ? text : fmtClock(tau, tEnd)}
         </span>
         <select
           aria-label="Playback rate"

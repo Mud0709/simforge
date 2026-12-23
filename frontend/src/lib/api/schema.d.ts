@@ -7842,6 +7842,13 @@ export interface components {
       checks: components["schemas"]["ValidationCheck"][];
       /** @description The exact orbit over one period, PATH_POINTS nodes */
       exact_path: components["schemas"]["PathSeries"];
+      /** @description The exact orbit at the same frames */
+      exact_planet: components["schemas"]["PlanetTrack"];
+      /**
+       * Frames
+       * @description Orbit number of each picture frame; a long run keeps its first and last orbits only
+       */
+      frames: number[];
       /** M1 */
       m1: number;
       /** M2 */
@@ -7922,6 +7929,7 @@ export interface components {
       orbit_ends: components["schemas"]["OrbitEndSeries"];
       /** Orbits Completed */
       orbits_completed: number;
+      planet: components["schemas"]["PlanetTrack"];
       /** Steps Per Orbit */
       steps_per_orbit: number;
       /** Stop Reason */
@@ -8933,6 +8941,24 @@ export interface components {
        * @description Best in-sample Sharpe ratio of each shuffle.
        */
       values: number[];
+    };
+    /**
+     * PlanetTrack
+     * @description Relative position at the response's ``frames``, to 7 significant figures; shorter than
+     *     ``frames`` when the run stopped early. A frame between two steps is the cubic through their
+     *     positions and velocities, for drawing only.
+     */
+    PlanetTrack: {
+      /**
+       * X
+       * @description m
+       */
+      x: number[];
+      /**
+       * Y
+       * @description m
+       */
+      y: number[];
     };
     /** Preview */
     Preview: {

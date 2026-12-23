@@ -1145,7 +1145,7 @@
  },
  {
   "environment": {
-   "cpu": "Intel(R) Xeon(R) Processor @ 2.30GHz",
+   "cpu": "Intel(R) Xeon(R) Processor @ 2.10GHz",
    "numpy_version": "2.5.4",
    "platform": "linux-x86_64",
    "scipy_version": "1.18.1"
@@ -1170,8 +1170,8 @@
    "y0": -11000000.0
   },
   "model_id": "physics.orbits.integrators",
-  "model_version": "1.0.0",
-  "output_digest": "6761860380743cc2d67a30b641be7c75fe9a81233d6992766ef70eca18192b1a",
+  "model_version": "1.1.0",
+  "output_digest": "dfd81b6d446c76fcff06f906bc2248d7a71822f21d7f4d436f513275cb6bc422",
   "summary": {
    "e": 0.5670398183751298,
    "period": 175698.62887462202,

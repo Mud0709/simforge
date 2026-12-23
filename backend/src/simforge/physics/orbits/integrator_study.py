@@ -163,6 +163,37 @@ def run_long(
     )
 
 
+def frame_orbits(orbits: int, per_orbit: int, ends: int) -> FloatArray:
+    """The orbit numbers of the picture's frames, ``per_orbit`` to an orbit from 0. A run longer
+    than ``2 * ends`` orbits keeps its first and its last ``ends`` orbits: whole orbits, so the
+    planet is seen going round rather than jumping."""
+    k = np.arange(orbits * per_orbit + 1)
+    if orbits > 2 * ends:
+        k = np.concatenate([k[: ends * per_orbit + 1], k[-(ends * per_orbit + 1) :]])
+    return k / per_orbit
+
+
+def positions_at(r: LongRun, orbit: FloatArray) -> FloatArray:
+    """Where the run's planet is at these orbit numbers, up to its last kept step: (m, 2), m.
+
+    A frame on a step is that step. Between steps it is the cubic through the two steps'
+    positions and velocities (Hermite), for drawing only: every error is measured on the steps."""
+    s = np.asarray(orbit, dtype=np.float64) * r.steps_per_orbit  # frames in steps
+    s = s[s <= r.n_completed]
+    if r.n_completed == 0:
+        return np.asarray(r.y[: s.size, :2])
+    i = np.minimum(np.floor(s).astype(np.int64), r.n_completed - 1)
+    u = (s - i)[:, None]
+    a, b = r.y[i], r.y[i + 1]
+    out: FloatArray = (
+        (1 + 2 * u) * (1 - u) ** 2 * a[:, :2]
+        + u * (1 - u) ** 2 * r.h * a[:, 2:]
+        + u**2 * (3 - 2 * u) * b[:, :2]
+        - u**2 * (1 - u) * r.h * b[:, 2:]
+    )
+    return out
+
+
 def run_orders(
     el: Elements, y0: Sequence[float], steps_per_orbit: Sequence[int], methods: Sequence[str]
 ) -> list[MethodConvergence]:

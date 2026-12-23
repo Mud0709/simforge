@@ -19,11 +19,14 @@ import numpy as np
 
 from simforge.core.errors import ModelDomainError
 from simforge.core.schemas import Assumption, ModelInfo, ValidationCheck
+from simforge.numerics.fixed_step import FloatArray
 from simforge.numerics.workbench import energy_envelope
 from simforge.physics.orbits import integrator_study as study
 from simforge.physics.orbits.integrator_schemas import (
     ENVELOPE_BINS,
+    FRAMES_PER_ORBIT,
     PATH_POINTS,
+    SCENE_ENDS,
     EnvelopeSeries,
     GrowthFit,
     IntegratorOrbitOut,
@@ -31,12 +34,13 @@ from simforge.physics.orbits.integrator_schemas import (
     OrbitIntegratorRequest,
     OrbitIntegratorRun,
     PathSeries,
+    PlanetTrack,
 )
 from simforge.physics.orbits.two_body import Elements, elements, state_at
 
 MODEL_INFO = ModelInfo(
     id="physics.orbits.integrators",
-    version="1.0.0",
+    version="1.1.0",
     name="Long-run integrator comparison (Kepler orbits)",
     description="Forward Euler, RK4, symplectic Euler and velocity Verlet on a bound two-body "
     "orbit for many periods, compared at every step with the exact orbit from Kepler's "
@@ -320,6 +324,21 @@ def exact_path(el: Elements) -> PathSeries:
     return PathSeries(x=_floats(ex[:, 0]), y=_floats(ex[:, 1]))
 
 
+def frames(orbits: int) -> FloatArray:
+    return study.frame_orbits(orbits, FRAMES_PER_ORBIT, SCENE_ENDS)
+
+
+def _track(xy: FloatArray) -> PlanetTrack:
+    """7 significant figures: far finer than a pixel, and half the size to send."""
+    x, y = ([float(f"{v:.7g}") for v in c] for c in (xy[:, 0], xy[:, 1]))
+    return PlanetTrack(x=x, y=y)
+
+
+def exact_planet(el: Elements, orbits: int) -> PlanetTrack:
+    # Whole orbits change nothing on the exact orbit, so they are dropped before the rounding.
+    return _track(study.exact_states(el, np.mod(frames(orbits), 1.0) * el.period)[:, :2])
+
+
 def _path(r: study.LongRun) -> PathSeries:
     if r.orbits_completed >= 1:
         end = r.orbits_completed * r.steps_per_orbit
@@ -374,6 +393,7 @@ def run_out(r: study.LongRun) -> OrbitIntegratorRun:
             hi=_floats(env.hi),
         ),
         last_orbit_path=_path(r),
+        planet=_track(study.positions_at(r, frames(r.n_steps // r.steps_per_orbit))),
         growth=growth,
     )
 

@@ -174,11 +174,11 @@ function SolowChartsView({
         </Graph>
       </GraphTabs>
       <p className="note">
-        Dotted line: the year saving changes. The orange line slides out from the grey one to show the
-        difference; only the two lines are worked out. Capital means machines and buildings. The first two
-        graphs are per effective worker, which leaves out growth from technology, so a flat line
-        there does not mean poor. Output per worker puts it back (log scale: steady growth is a
-        straight line).
+        Dotted line: the year saving changes. The orange line slides out from the grey one to show
+        the difference; only the two lines are worked out. Capital means machines and buildings. The
+        first two graphs are per effective worker, which leaves out growth from technology, so a
+        flat line there does not mean poor. Output per worker puts it back (log scale: steady growth
+        is a straight line).
       </p>
     </>
   );
