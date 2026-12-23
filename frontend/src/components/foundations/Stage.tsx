@@ -8,15 +8,18 @@ import { INK } from "../animation/stage";
 export function Stage({
   label,
   note,
+  id = "scene",
   children,
 }: {
   label: string;
   note: ReactNode | ((width: number, height: number) => ReactNode);
+  /** Another test id, for a drawing that sits among the graphs. */
+  id?: string;
   children: (width: number, height: number) => ReactNode;
 }) {
   const [ref, { width, height }] = useSize<SVGSVGElement>({ width: 900, height: 340 });
   return (
-    <div data-testid="scene">
+    <div data-testid={id}>
       <svg
         ref={ref}
         className="stage"

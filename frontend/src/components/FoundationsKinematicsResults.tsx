@@ -13,6 +13,7 @@ import { CsvDownloads } from "./CsvDownloads";
 import { Graph, GraphTabs } from "./GraphTabs";
 import { PlotlyChart } from "./PlotlyChart";
 import { Reproducibility } from "./Reproducibility";
+import { MotionLineScene } from "./foundations/MotionLineScene";
 import { ProjectileScene } from "./animation/ProjectileScene";
 
 type Props = { result: FoundationsKinematicsResponse };
@@ -77,6 +78,7 @@ function ChartsView({ result: r }: Props) {
               yaxis2: { title: { text: "Velocity v (m/s)" } },
               yaxis3: { title: { text: "Acceleration a (m/s²)" } },
             }}
+            follow={followTime}
           />
           <p className="note">
             The gradient of each graph gives the graph below it. The area under each graph gives the
@@ -129,11 +131,12 @@ function ChartsView({ result: r }: Props) {
   return null;
 }
 
-/** The animated flight, for a projectile case; a line case has no picture of its own. */
+/** The moving trolley for a line case, or the flight of a projectile. */
 export function kinematicsScene(
   r: FoundationsKinematicsResponse,
   previous: FoundationsKinematicsResponse | null,
 ) {
+  if (r.line_curves) return <MotionLineScene key={r.metadata.run_id} curves={r.line_curves} />;
   const c = r.projectile_curves;
   const p = r.projectile;
   const m = r.setup;
