@@ -85,6 +85,8 @@ describe("colours written in the components", () => {
       "OverfitLab.tsx #111111",
       "PlotlyChart.tsx #1a1d24",
       "animation/OrbitScene.tsx #0d1220",
+      // Written on the ice and steam blocks, which are pale in both themes.
+      "foundations/HeatingScene.tsx #0f172a",
     ]);
     const dir = path.resolve(__dirname);
     const faint = (readdirSync(dir, { recursive: true }) as string[])

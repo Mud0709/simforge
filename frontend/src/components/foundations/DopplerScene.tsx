@@ -108,14 +108,14 @@ function SoundScene({ run }: { run: R }) {
 
 /** Roughly the colour of light of each wavelength, in nm. */
 const SPECTRUM: readonly [number, string][] = [
-  [380, "#4b0082"],
+  [380, "#7a2be2"],
   [440, "#2a2aff"],
   [490, "#00b7eb"],
   [530, "#1fbf3a"],
   [580, "#ffe100"],
   [620, "#ff7a00"],
   [700, "#d40000"],
-  [750, "#6b0000"],
+  [750, "#a80000"],
 ];
 
 function LightScene({ run }: { run: R }) {
