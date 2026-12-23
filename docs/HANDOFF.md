@@ -14,6 +14,9 @@ Merge in this order, each once its CI is green: PR #75 (new interface), #77 (hos
 (maths) and the PR of `feature/ib-foundations-gaps` (additions to the first IB pages). Each IB PR is
 stacked on the one before it. GitHub CI is the full check (decision 2026-12-10). Known red: none.
 
+Then PR for `feature/public-hosting` (built on #75): the Vercel setup, with saved runs kept in each
+visitor's browser. PR #76 (Next.js 16.5.3), which the host needs, is merged.
+
 ## Open decisions
 - **Maths syllabus labels:** the Maths AA references (Q1-Q3) come from secondary sources, not the
   official guide. They are marked "verify" in `docs/IB_FOUNDATIONS.md`.

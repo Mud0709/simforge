@@ -12614,6 +12614,11 @@ export interface components {
       dataset?: components["schemas"]["DatasetSupply"] | null;
       /** @description Only for a cleaning run whose recipe had steps: the same recipe, checked against the stored SHA-256 (recipes are not stored). */
       recipe?: components["schemas"]["Recipe"] | null;
+      /**
+       * Record
+       * @description The saved run itself, only for a server that stores no runs: the text of metadata.saved_run, unchanged. Its inputs are checked like any request's.
+       */
+      record?: string | null;
     };
     /** RecomputedOutputs */
     RecomputedOutputs: {
@@ -12721,6 +12726,11 @@ export interface components {
       dataset?: components["schemas"]["DatasetSupply"] | null;
       /** @description Only for a cleaning run whose recipe had steps: the same recipe, checked against the stored SHA-256 (recipes are not stored). */
       recipe?: components["schemas"]["Recipe"] | null;
+      /**
+       * Record
+       * @description The saved run itself, only for a server that stores no runs: the text of metadata.saved_run, unchanged. Its inputs are checked like any request's.
+       */
+      record?: string | null;
       /**
        * Save Experiment
        * @description Store the replay as a new record linked to the original (replay_of). The original record is never changed.
@@ -13092,6 +13102,11 @@ export interface components {
        * @description Unique identifier for this run (UUID4).
        */
       run_id: string;
+      /**
+       * Saved Run
+       * @description Only from a server that stores no runs, for a saved run: the run as GET /experiments/{run_id} would show it, for the browser to keep. It is JSON text, to be kept and sent back unchanged: JavaScript would rewrite 1.0 as 1, and the inputs would no longer match their hash.
+       */
+      saved_run?: string | null;
       /** Scipy Version */
       scipy_version: string;
       /** Simforge Version */
