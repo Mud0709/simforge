@@ -43,6 +43,7 @@ from simforge.api.routes.foundations_physics_kit import (
     STANDING_WAVES,
 )
 from simforge.api.routes.foundations_quant import DESCRIPTIVE
+from simforge.api.routes.foundations_quant_kit import DISTRIBUTIONS, FOUNDATIONS_REGRESSION
 from simforge.api.routes.kinetic import GAS
 from simforge.api.routes.orbit_integrators import ORBIT_INTEGRATORS
 from simforge.api.routes.orbits import TWO_BODY
@@ -140,6 +141,8 @@ ENTRIES: tuple[ModelEntry[Any, Any, Any], ...] = (
     HEATING,
     GAS_LAWS,
     CIRCUITS,
+    FOUNDATIONS_REGRESSION,
+    DISTRIBUTIONS,
 )
 
 _BY_ID = {entry.info.id: entry for entry in ENTRIES}

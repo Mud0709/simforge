@@ -1309,7 +1309,7 @@
   },
   "model_id": "quant.foundations.descriptive",
   "model_version": "1.0.0",
-  "output_digest": "3c320372f99aa652859dc68b1e4dc044a4efb59fa2eec544d3d7c594e79dcf4c",
+  "output_digest": "e6ff5fc0d9c30346c5429509954251e9aa7c10d80c5f96ff988c69f68ae74c9d",
   "summary": {
    "ib_q1": 0.4,
    "ib_q3": 3.7,
@@ -2219,7 +2219,7 @@
  },
  {
   "environment": {
-   "cpu": "Intel(R) Xeon(R) Processor @ 2.30GHz",
+   "cpu": "Intel(R) Xeon(R) Processor @ 2.10GHz",
    "numpy_version": "2.5.4",
    "platform": "linux-x86_64",
    "scipy_version": "1.18.1"
@@ -2238,7 +2238,7 @@
   },
   "model_id": "economy.foundations.inequality",
   "model_version": "1.0.0",
-  "output_digest": "8af2e0c2cb2fc7d8b5a98c8310c57556469bfadeab47f78fe63a1288f2dab74e",
+  "output_digest": "a1ae497d97bf25eff48badd34bfb323a02ef58e94148b01c1b4286643c902421",
   "summary": {
    "bottom_net_rate": null,
    "bottom_share_before": 0.0,
@@ -2270,7 +2270,7 @@
   },
   "model_id": "economy.foundations.intervention",
   "model_version": "1.0.0",
-  "output_digest": "8de759020fe37ba9e5ee774da17837f077fe93900629733567072ce77183f07a",
+  "output_digest": "d42a37d869c57e3d66123f17f26241b99d5886cb4fcc95c51cafcfefe5567679",
   "summary": {
    "binding": true,
    "consumer_price": 29.5,
@@ -2775,6 +2775,74 @@
    "external_resistance": 2.5319485842026825,
    "layout": "parallel",
    "terminal_voltage": 7.364076522701466
+  }
+ },
+ {
+  "environment": {
+   "cpu": "Intel(R) Xeon(R) Processor @ 2.30GHz",
+   "numpy_version": "2.5.4",
+   "platform": "linux-x86_64",
+   "scipy_version": "1.18.1"
+  },
+  "inputs": {
+   "known": 4.4,
+   "predict": "x",
+   "x": [
+    1.3,
+    2.1,
+    4.7,
+    5.2
+   ],
+   "y": [
+    7.7,
+    6.1,
+    5.3,
+    2.9
+   ]
+  },
+  "model_id": "quant.foundations.regression",
+  "model_version": "1.0.0",
+  "output_digest": "194147fae7929a5614d04903a5106b27067cdc52ca053d835b7799a37e450578",
+  "summary": {
+   "gradient": -0.8616666666666667,
+   "inside_data": true,
+   "intercept": 8.064166666666667,
+   "predict": "x",
+   "prediction": 4.272833333333334,
+   "r": -0.8996748262256784
+  }
+ },
+ {
+  "environment": {
+   "cpu": "Intel(R) Xeon(R) Processor @ 2.30GHz",
+   "numpy_version": "2.5.4",
+   "platform": "linux-x86_64",
+   "scipy_version": "1.18.1"
+  },
+  "inputs": {
+   "chance": 0.31,
+   "high": 178.0,
+   "kind": "binomial",
+   "least": 5,
+   "low": 162.0,
+   "mean": 170.0,
+   "most": 9,
+   "seed": 77,
+   "share_below": 0.9,
+   "spread": 8.0,
+   "trials": 23,
+   "tries": 731
+  },
+  "model_id": "quant.foundations.distributions",
+  "model_version": "1.0.0",
+  "output_digest": "047fbbc75084a0cd0ac8fc8de949288ace881d03f5873e985474a8ccf979d1ba",
+  "summary": {
+   "kind": "binomial",
+   "landed": 548,
+   "probability": 0.7421240956312851,
+   "sample_mean": 7.102599179206567,
+   "sample_standard_deviation": 2.1885490641603984,
+   "share": 0.7496580027359782
   }
  }
 ]

@@ -35,6 +35,10 @@ const PAGES: [path: string, answer: RegExp, letters: number][] = [
   ["physics/gas-laws", /^When you squeeze the gas to 1 litre.*from 100.*to 200 kPa/, 2],
   // 12 V over 1 + 3 + 4 ohms. The voltages are on the second graph.
   ["physics/circuits", /1\.5 A.*1 A.*0\.5 A/, 3],
+  // Sxy/Sxx = 151/42 = 3.6 and 61 + 3.6 = 64.6.
+  ["quant/correlation", /^x predicts y roughly.*r = 0\.809.*y = 64\.6/, 1],
+  // (210 + 252 + 210)/1024 = 65.6%. The letter is on the second graph.
+  ["quant/distributions", /^After 1,000 tries.*exact chance is 65\.6%/, 0],
 ];
 
 for (const [path, answer, letters] of PAGES) {

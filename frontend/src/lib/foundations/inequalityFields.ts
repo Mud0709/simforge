@@ -7,6 +7,22 @@ export const INEQUALITY_FIELDS = [
   spec("InequalityRequest", "transfer_share", "Share of revenue returned s", "fraction, 0 to 1"),
 ] as const satisfies readonly NumericFieldSpec[];
 
+/** With bands, the tax rate above is the main rate, paid between these two incomes. */
+export const BAND_FIELDS = [
+  spec("TaxBands", "allowance", "No tax up to", "income", {
+    slider: { min: 0, max: 50, step: 1 },
+  }),
+  spec("TaxBands", "higher_from", "Higher rate above", "income", {
+    slider: { min: 1, max: 100, step: 1 },
+  }),
+  spec("TaxBands", "higher_rate", "Higher rate", "fraction, 0 to 0.95"),
+] as const satisfies readonly NumericFieldSpec[];
+
+export const TAX_SYSTEMS = [
+  { value: "flat", label: "One rate for everyone" },
+  { value: "bands", label: "Tax bands" },
+] as const;
+
 export const DEFAULT_SHARES = "6, 11, 16, 22, 45";
 export const MIN_GROUPS = 2;
 export const MAX_GROUPS = 20;
@@ -42,9 +58,14 @@ export function parseShares(text: string): { values: number[]; error: string | n
 export function toInequalityFormValues(r: Partial<InequalityRequest>): Record<string, string> {
   const values: Record<string, string> = {
     income_shares: r.income_shares ? r.income_shares.join(", ") : DEFAULT_SHARES,
+    tax_system: r.bands ? "bands" : "flat",
   };
   for (const f of INEQUALITY_FIELDS) {
     const v = (r as Record<string, unknown>)[f.name];
+    values[f.name] = String(typeof v === "number" ? v : f.default);
+  }
+  for (const f of BAND_FIELDS) {
+    const v = (r.bands as Record<string, unknown> | null | undefined)?.[f.name];
     values[f.name] = String(typeof v === "number" ? v : f.default);
   }
   return values;
@@ -56,5 +77,8 @@ export function toInequalityRequest(values: Record<string, string>): InequalityR
     income_shares: parseShares(values.income_shares ?? "").values,
     tax_rate: Number(values.tax_rate),
     transfer_share: Number(values.transfer_share),
+    ...(values.tax_system === "bands" && {
+      bands: Object.fromEntries(BAND_FIELDS.map((f) => [f.name, Number(values[f.name])])),
+    }),
   } as InequalityRequest;
 }

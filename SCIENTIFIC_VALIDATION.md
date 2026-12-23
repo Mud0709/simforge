@@ -3924,6 +3924,98 @@ A block that never tips; one resistive force for the whole track, and a ball tha
 end correction in pipes; motion along the line of sight only; no heat lost; an ideal gas; resistors
 that keep their resistance when hot.
 
+## IB Foundations maths, second set: regression, binomial and normal (Q2, Q3)
+
+Models `quant.foundations.{regression,distributions}` v1.0.0. Code:
+`backend/src/simforge/foundations/quant/<module>/`. Tests:
+`backend/tests/foundations/quant/test_kit_quant.py`, the two cases in `test_registry.py` and
+`test_golden_digests.py`; page text in `frontend/src/lib/foundations/kit/kit.test.ts`, pictures in
+`src/components/foundations/scenes.test.tsx`.
+
+**Status of the claims.** Regression: closed forms in exact fractions, each value rounded once.
+Probabilities: closed forms to rounding. Tries: **random**, from NumPy's PCG64 with a stored seed.
+
+### Formulas
+| Module | Formulas |
+|---|---|
+| Regression | `r = Sxy/√(Sxx Syy)`; `y = ax + b` with `a = Sxy/Sxx`; `x = cy + d` with `c = Sxy/Syy`; r² = ac |
+| Binomial | `P(X = k) = C(n, k) pᵏ (1 − p)ⁿ⁻ᵏ`; mean np, variance np(1 − p) |
+| Normal | `z = (x − μ)/σ`; the chance of a range as a difference of tails on the side where it lies |
+| Band | central 95% of Binomial(tries, P)/tries, for each number of tries **separately**: a whole run can leave it now and then |
+
+### Tested
+- **Hand-worked**: r = 151/√(42 × 830) and both lines; (210 + 252 + 210)/1024.
+- **Published**: Anscombe's four sets (y = 3.00 + 0.500x, r = 0.816); 68.27, 95.45 and 99.73%; z of 90%
+  and 97.5%; P(Z > 10) = 7.62 × 10⁻²⁴.
+- **Independent methods**: 300 random data sets against `numpy.linalg.lstsq` and Python's `statistics`;
+  500 other lines, none better; binomial chances against exact fractions from `math.comb` (n up to 1000,
+  1e-11 relative, SciPy's own error there); normal chances against `scipy.integrate.quad`.
+- **Empirical**: over 1000 seeds the 95% band holds at least 92.7% of the time (0.95 less 3.3 standard
+  errors); the band halves when the tries are multiplied by four, to 5%.
+- **The checks can fail**: a sampler with p + 0.03, or a normal shifted by 0.05 and stretched by 5%, is caught.
+- **Refusals** say what to change: lists of different length, every x the same, predicting x from a level
+  y, more successes than trials, a range that runs backwards.
+
+### Per-run checks
+| Module | Checks |
+|---|---|
+| Regression | `misses_cancel`, `misses_unrelated` (true only for the best line); `r_from_floats` |
+| Distributions | `two_ways`; `mean_np` or `inverse`; **statistical**, each with a false-alarm rate of about 10⁻⁶: `all_successes`, or `average` and `squares`; `hits` |
+
+`two_ways` compares to 10⁻¹² of 1, so it says nothing about the digits of a far tail; the tests cover those.
+
+### What the pages say in words
+"Well", "roughly", "loosely" and "hardly" are a rule of thumb for |r| (0.9, 0.6, 0.3), and the page says
+so. "Luck starts to even out" means ten hits and ten misses expected, also a rule of thumb. "Four times
+as many tries" for half the gap is the large-number limit, and is said only from that point on.
+
+### Known limitations
+Straight lines only; no test of whether r could be chance (the Quant Lab's correlation page has one); a
+fixed chance p and independent trials; a real quantity such as height is only roughly normal. The syllabus
+references come from secondary sources, not the official guide.
+
+## IB Foundations: additions to the first pages (P1, P3, P9, E1-E3, E8, Q1)
+
+No number that a released model gave before has changed, so the versions stay at 1.0.0 and older saved runs
+can still be run again. The responses of E3, E8 and Q1 gained fields and edited text, so an older run of
+those replays as "within tolerance", not "identical", and their golden digests were pinned again.
+
+### New calculations
+| Model | Added | Formulas |
+|---|---|---|
+| `economy.foundations.intervention` | `percentage_tax` | `Pp = (a − c)/(b(1 + r) + d)`, `Pc = (1 + r)Pp`, `t = rPp` |
+| | `minimum_wage` | hired `Qd(W)`; without a job `Qs(W) − Qd(W)`; nobody buys the surplus |
+| `economy.foundations.inequality` | `bands` | 0 up to A, t up to B, t₂ above; average = tax/income, marginal = the band's rate |
+| `quant.foundations.descriptive` | `grouped` | `Σ f·m/n`; quartiles read from the straight-line cumulative graph |
+
+### Tested
+- **Hand-worked**: a 100% tax (6, 12, 400 sold, loss 600); a wage of 10 (500 hired of 800, loss 150); bands
+  giving 11 of 45 and G = 0.2592; the ten test scores in classes of 5.
+- **Independent methods**: 300 random runs of each policy against closed forms in exact fractions, with
+  welfare as value minus cost; the loss against `scipy.integrate.quad`; 150 random band systems against
+  fractions, with the Gini by mean differences; 200 data sets against `numpy.histogram` and `numpy.interp`.
+- **Refusals**: a tax that leaves sellers at or below the price where supply starts; a wage nobody would pay;
+  a higher rate below the main one; a class width needing more than 100 classes.
+
+### Per-run checks
+`same_as_fixed_tax`: a fixed tax of the same amount per unit, solved separately, gives the same prices.
+`gini_after_mean_difference` and `income_conserved` for bands, which have no closed form for the Gini.
+`grouped_mean`: the mean from the table is within half a class width of the mean (a theorem).
+
+### Pictures
+Drawn in the browser from the run's own numbers; nothing in them is stored.
+- **Trolley**: the s, v and a of the graphs.
+- **Collision in a plane**: straight lines at u and v. The discs' size is chosen for the drawing. The direction
+  of contact is the direction of the impulse, which assumes smooth round bodies; tested never to overlap when
+  the numbers allow it, and the page says so when they do not.
+- **Field lines and equipotentials**: found numerically (midpoint steps; linear interpolation on a grid), so
+  **approximate**. Tested against finite differences of V, for right angles between the two, and against the
+  hand position where masses 4 and 1 cancel.
+
+### Known limitations
+One minimum wage in one competitive job market (no monopsony), jobs going to the workers who ask least; three
+tax bands; classes of equal width only. The Maths syllabus references come from secondary sources.
+
 ## `quant.dataset_profile` v1.0.0: CSV import and descriptive profile
 
 ### What it computes, and what it does not

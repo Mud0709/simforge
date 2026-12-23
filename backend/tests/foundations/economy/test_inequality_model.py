@@ -286,3 +286,85 @@ def test_real_countries_sit_just_below_the_gini_of_the_full_survey(
     assert sum(shares) == pytest.approx(100.0, abs=0.05)
     gini = run(req(**PRESETS[country])).summary.gini_before
     assert 0.9 * survey_gini < gini < survey_gini
+
+
+# --- Tax bands ----------------------------------------------------------------------------
+
+
+def band_tax(y: Fraction, t: Fraction, allowance: Fraction, start: Fraction, high: Fraction):  # type: ignore[no-untyped-def]
+    """The tax as the area under the marginal-rate steps, a different route from the code's."""
+    middle = max(min(y, start) - allowance, Fraction(0))
+    return t * middle + high * max(y - start, Fraction(0))
+
+
+def test_bands_hand_example() -> None:
+    # 20% from 10 to 25, 40% above: the top fifth pays 0.2*15 + 0.4*20 = 11 of its 45.
+    r = run(req(bands={"allowance": 10.0, "higher_from": 25.0, "higher_rate": 0.4}))
+    assert [g.tax_paid for g in r.groups] == pytest.approx([0, 0.2, 1.2, 2.4, 11.0], abs=1e-12)
+    assert r.tax_revenue == pytest.approx(14.8, abs=1e-12)
+    assert r.transfer_per_group == pytest.approx(2.96, abs=1e-12)
+    # Shares .0896, .1376, .1776, .2256, .3696: G = 1 - 3.704/5.
+    assert r.gini_after == pytest.approx(0.2592, abs=1e-12)
+    top = r.groups[-1]
+    assert top.average_tax_rate == pytest.approx(11 / 45, abs=1e-12)
+    assert [g.marginal_tax_rate for g in r.groups] == [0.0, 0.2, 0.2, 0.2, 0.4]
+    assert r.gini_after_closed_form is None
+    assert r.shares_change
+    assert_checks_pass(r)
+
+
+def test_random_bands_against_fractions() -> None:
+    rng = random.Random(20261223)
+    for y in random_cases(150, seed=5):
+        allowance, width = rng.randint(0, 800), rng.randint(1, 800)
+        t, high = sorted((rng.randint(0, 95), rng.randint(0, 95)))
+        s = rng.choice([0.0, 0.5, 1.0])
+        bands = {
+            "allowance": float(allowance),
+            "higher_from": float(allowance + width),
+            "higher_rate": high / 100,
+        }
+        r = run(
+            req(
+                income_shares=[float(v) for v in y], tax_rate=t / 100, transfer_share=s, bands=bands
+            )
+        )
+        args = [Fraction(v) for v in (t / 100, allowance, allowance + width, high / 100)]
+        taxes = [band_tax(Fraction(v), *args) for v in sorted(y)]
+        transfer = Fraction(s) * sum(taxes) / len(y)
+        after = [v - tax + transfer for v, tax in zip(sorted(y), taxes, strict=True)]
+        spread = sum(abs(a - b) for a in after for b in after)
+        assert abs(r.gini_after - float(spread / (2 * len(y) * sum(after)))) <= TOL
+        # The order of the groups never changes: every marginal rate is below 1.
+        assert after == sorted(after)
+        shares = [Fraction(v, sum(y)) for v in sorted(y)]
+        moved = any(abs(a / sum(after) - b) > 1e-12 for a, b in zip(after, shares, strict=True))
+        assert r.shares_change is moved
+        assert_checks_pass(r)
+
+
+def test_one_open_band_is_the_proportional_tax() -> None:
+    bands = {"allowance": 0.0, "higher_from": 1000.0, "higher_rate": 0.2}
+    a, b = run(req()), run(req(bands=bands))
+    assert b.gini_after == pytest.approx(a.gini_after, abs=TOL)
+    assert not run(req(bands=bands, transfer_share=0.0)).shares_change
+
+
+@pytest.mark.parametrize(
+    "bands",
+    [
+        {"allowance": 25.0, "higher_from": 25.0, "higher_rate": 0.4},
+        {"allowance": 10.0, "higher_from": 25.0, "higher_rate": 0.1},  # below the main 20%
+        {"allowance": -1.0},
+        {"higher_rate": 0.96},
+    ],
+)
+def test_bands_refused(bands: dict[str, float]) -> None:
+    with pytest.raises(ValidationError):
+        req(bands=bands)
+
+
+def test_bands_that_tax_everyone_alike_are_not_called_progressive() -> None:
+    flat = {"allowance": 0.0, "higher_from": 25.0, "higher_rate": 0.2}
+    assert "proportional" in run(req(bands=flat)).policy_note
+    assert "progressive" in run(req(bands={})).policy_note

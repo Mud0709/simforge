@@ -72,3 +72,10 @@ describe("guess first", () => {
     expect(named({ label: "Share explained, R²", value: 1 })).toBe("the share explained, R²,");
   });
 });
+
+it("keeps the capital of a person's name inside a sentence", () => {
+  expect(named({ label: "Gini after tax and transfer", value: 0.3 })).toBe(
+    "the Gini after tax and transfer",
+  );
+  expect(named({ label: "Sharpe ratio", value: 1 })).toBe("the Sharpe ratio");
+});

@@ -89,4 +89,6 @@ export const PAGES = [
   page("physics.foundations.heating", "/foundations/physics/heating", "Run"),
   page("physics.foundations.gas_laws", "/foundations/physics/gas-laws", "Run"),
   page("physics.foundations.circuits", "/foundations/physics/circuits", "Run"),
+  page("quant.foundations.regression", "/foundations/quant/correlation", "Run"),
+  page("quant.foundations.distributions", "/foundations/quant/distributions", "Run"),
 ];

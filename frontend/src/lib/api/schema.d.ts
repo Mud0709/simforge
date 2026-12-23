@@ -1289,6 +1289,40 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  "/api/v1/foundations/quant/correlation/info": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Correlation Info */
+    get: operations["correlation_info_api_v1_foundations_quant_correlation_info_get"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/foundations/quant/correlation/simulate": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** Simulate Correlation */
+    post: operations["simulate_correlation_api_v1_foundations_quant_correlation_simulate_post"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   "/api/v1/foundations/quant/descriptive/info": {
     parameters: {
       query?: never;
@@ -1317,6 +1351,40 @@ export interface paths {
     put?: never;
     /** Run Descriptive */
     post: operations["run_descriptive_api_v1_foundations_quant_descriptive_run_post"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/foundations/quant/distributions/info": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Distributions Info */
+    get: operations["distributions_info_api_v1_foundations_quant_distributions_info_get"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/foundations/quant/distributions/simulate": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** Simulate Distributions */
+    post: operations["simulate_distributions_api_v1_foundations_quant_distributions_simulate_post"];
     delete?: never;
     options?: never;
     head?: never;
@@ -4083,6 +4151,11 @@ export interface components {
     /** DescriptiveRequest */
     DescriptiveRequest: {
       /**
+       * Class Width
+       * @description Width of the classes of the grouped table and histogram, in the data's unit; left out, a round width giving about 5 to 10 classes is chosen.
+       */
+      class_width?: number | null;
+      /**
        * Save Experiment
        * @default true
        */
@@ -4111,6 +4184,12 @@ export interface components {
       assumptions: components["schemas"]["Assumption"][];
       /** Checks */
       checks: components["schemas"]["ValidationCheck"][];
+      /**
+       * Class Width
+       * @description The class width asked for; null when it was chosen automatically.
+       */
+      class_width: number | null;
+      grouped: components["schemas"]["GroupedData"];
       ib: components["schemas"]["IbConventions"];
       interpolated: components["schemas"]["InterpolatedConventions"];
       /** Max */
@@ -4434,6 +4513,286 @@ export interface components {
       wall_impulse_total: number[];
       /** Wall Restitution */
       wall_restitution: number;
+    };
+    /** DistributionsInputs */
+    DistributionsInputs: {
+      /**
+       * Chance
+       * @description p, the chance of success in one trial (binomial).
+       * @default 0.5
+       */
+      chance?: number;
+      /**
+       * High
+       * @description Count values up to here.
+       * @default 178
+       */
+      high?: number;
+      /**
+       * Kind
+       * @description Counting successes, or measuring something.
+       * @default binomial
+       * @enum {string}
+       */
+      kind?: "binomial" | "normal";
+      /**
+       * Least
+       * @description Count from this many successes.
+       * @default 4
+       */
+      least?: number;
+      /**
+       * Low
+       * @description Count values from here (normal).
+       * @default 162
+       */
+      low?: number;
+      /**
+       * Mean
+       * @description The mean μ (normal).
+       * @default 170
+       */
+      mean?: number;
+      /**
+       * Most
+       * @description Count up to this many successes.
+       * @default 6
+       */
+      most?: number;
+      /**
+       * Seed
+       * @description Picks the luck: the same seed repeats it.
+       * @default 1
+       */
+      seed?: number;
+      /**
+       * Share Below
+       * @description Find the value with this share of the values below it (normal).
+       * @default 0.9
+       */
+      share_below?: number;
+      /**
+       * Spread
+       * @description The standard deviation σ (normal).
+       * @default 8
+       */
+      spread?: number;
+      /**
+       * Trials
+       * @description n, the number of trials in each try (binomial).
+       * @default 10
+       */
+      trials?: number;
+      /**
+       * Tries
+       * @description How many times to try: each try is one set of n trials, or one measurement.
+       * @default 1000
+       */
+      tries?: number;
+    };
+    /** DistributionsRequest */
+    DistributionsRequest: {
+      /**
+       * Chance
+       * @description p, the chance of success in one trial (binomial).
+       * @default 0.5
+       */
+      chance?: number;
+      /**
+       * High
+       * @description Count values up to here.
+       * @default 178
+       */
+      high?: number;
+      /**
+       * Kind
+       * @description Counting successes, or measuring something.
+       * @default binomial
+       * @enum {string}
+       */
+      kind?: "binomial" | "normal";
+      /**
+       * Least
+       * @description Count from this many successes.
+       * @default 4
+       */
+      least?: number;
+      /**
+       * Low
+       * @description Count values from here (normal).
+       * @default 162
+       */
+      low?: number;
+      /**
+       * Mean
+       * @description The mean μ (normal).
+       * @default 170
+       */
+      mean?: number;
+      /**
+       * Most
+       * @description Count up to this many successes.
+       * @default 6
+       */
+      most?: number;
+      /**
+       * Save Experiment
+       * @default true
+       */
+      save_experiment?: boolean;
+      /**
+       * Seed
+       * @description Picks the luck: the same seed repeats it.
+       * @default 1
+       */
+      seed?: number;
+      /**
+       * Share Below
+       * @description Find the value with this share of the values below it (normal).
+       * @default 0.9
+       */
+      share_below?: number;
+      /**
+       * Spread
+       * @description The standard deviation σ (normal).
+       * @default 8
+       */
+      spread?: number;
+      /**
+       * Trials
+       * @description n, the number of trials in each try (binomial).
+       * @default 10
+       */
+      trials?: number;
+      /**
+       * Tries
+       * @description How many times to try: each try is one set of n trials, or one measurement.
+       * @default 1000
+       */
+      tries?: number;
+    };
+    /** DistributionsResponse */
+    DistributionsResponse: {
+      /** Assumptions */
+      assumptions: components["schemas"]["Assumption"][];
+      /** Checks */
+      checks: components["schemas"]["ValidationCheck"][];
+      /** Equations */
+      equations: components["schemas"]["Equation"][];
+      /** Lines */
+      lines: components["schemas"]["simforge__foundations__kit__Line"][];
+      metadata: components["schemas"]["RunMetadata"];
+      /** Method Note */
+      method_note: string;
+      model: components["schemas"]["ModelInfo"];
+      /**
+       * Notes
+       * @description What a reader must know about this run.
+       */
+      notes: string[];
+      parameters: components["schemas"]["DistributionsInputs"];
+      result: components["schemas"]["DistributionsResult"];
+      summary: components["schemas"]["DistributionsSummary"];
+      /** Units */
+      units: {
+        [key: string]: string;
+      };
+    };
+    /** DistributionsResult */
+    DistributionsResult: {
+      /** Band High */
+      band_high: number;
+      /**
+       * Band Low
+       * @description With this many tries, the share is between band_low and band_high at least 95% of the time.
+       */
+      band_low: number;
+      /**
+       * Bar Edges
+       * @description The bars' edges in order: one more than there are bars.
+       */
+      bar_edges: number[];
+      /**
+       * Exact Bars
+       * @description Exact chance of each bar.
+       */
+      exact_bars: number[];
+      /**
+       * Film Bars
+       * @description How many tries are in each bar after each of those numbers of tries.
+       */
+      film_bars: number[][];
+      /**
+       * Film Tries
+       * @description Numbers of tries at which the film stops.
+       */
+      film_tries: number[];
+      /**
+       * In Range
+       * @description Whether each bar is in the range; null when bars and range don't line up.
+       */
+      in_range: boolean[] | null;
+      /**
+       * Landed
+       * @description How many tries landed in the range.
+       */
+      landed: number;
+      /**
+       * Mean
+       * @description Exact mean of one try: np, or μ.
+       */
+      mean: number;
+      /**
+       * Probability
+       * @description Exact chance that one try lands in the range.
+       */
+      probability: number;
+      /** Sample Mean */
+      sample_mean: number;
+      /**
+       * Sample Standard Deviation
+       * @description Of these tries, dividing by the number of tries.
+       */
+      sample_standard_deviation: number;
+      /**
+       * Share
+       * @description landed / tries.
+       */
+      share: number;
+      /** Standard Deviation */
+      standard_deviation: number;
+      /**
+       * Value Below
+       * @description The value with the chosen share below it; null for the binomial distribution.
+       */
+      value_below: number | null;
+      /**
+       * Variance
+       * @description Exact variance: np(1 − p), or σ².
+       */
+      variance: number;
+      /** Z High */
+      z_high: number | null;
+      /**
+       * Z Low
+       * @description (low − μ)/σ; null for the binomial distribution.
+       */
+      z_low: number | null;
+    };
+    /** DistributionsSummary */
+    DistributionsSummary: {
+      /** Kind */
+      kind: string;
+      /** Landed */
+      landed: number;
+      /** Probability */
+      probability: number;
+      /** Sample Mean */
+      sample_mean: number;
+      /** Sample Standard Deviation */
+      sample_standard_deviation: number;
+      /** Share */
+      share: number;
     };
     /** DopplerInputs */
     DopplerInputs: {
@@ -5959,6 +6318,16 @@ export interface components {
       /** Roundoff Safety Factor */
       roundoff_safety_factor: number;
     };
+    /**
+     * FittedLine
+     * @description One regression line: the predicted quantity = gradient × the known one + intercept.
+     */
+    FittedLine: {
+      /** Gradient */
+      gradient: number;
+      /** Intercept */
+      intercept: number;
+    };
     /** Flight */
     Flight: {
       /**
@@ -6896,6 +7265,144 @@ export interface components {
         [key: string]: string;
       };
     };
+    /** FoundationsRegressionInputs */
+    FoundationsRegressionInputs: {
+      /**
+       * Known
+       * @description The value you know: of x to predict y, of y to predict x.
+       * @default 5.5
+       */
+      known?: number;
+      /**
+       * Predict
+       * @description Which of the two to predict from the other.
+       * @default y
+       * @enum {string}
+       */
+      predict?: "y" | "x";
+      /**
+       * X
+       * @description The first number of every pair, in order.
+       */
+      x?: number[];
+      /**
+       * Y
+       * @description The second number of every pair, in the same order.
+       */
+      y?: number[];
+    };
+    /** FoundationsRegressionRequest */
+    FoundationsRegressionRequest: {
+      /**
+       * Known
+       * @description The value you know: of x to predict y, of y to predict x.
+       * @default 5.5
+       */
+      known?: number;
+      /**
+       * Predict
+       * @description Which of the two to predict from the other.
+       * @default y
+       * @enum {string}
+       */
+      predict?: "y" | "x";
+      /**
+       * Save Experiment
+       * @default true
+       */
+      save_experiment?: boolean;
+      /**
+       * X
+       * @description The first number of every pair, in order.
+       */
+      x?: number[];
+      /**
+       * Y
+       * @description The second number of every pair, in the same order.
+       */
+      y?: number[];
+    };
+    /** FoundationsRegressionResponse */
+    FoundationsRegressionResponse: {
+      /** Assumptions */
+      assumptions: components["schemas"]["Assumption"][];
+      /** Checks */
+      checks: components["schemas"]["ValidationCheck"][];
+      /** Equations */
+      equations: components["schemas"]["Equation"][];
+      /** Lines */
+      lines: components["schemas"]["simforge__foundations__kit__Line"][];
+      metadata: components["schemas"]["RunMetadata"];
+      /** Method Note */
+      method_note: string;
+      model: components["schemas"]["ModelInfo"];
+      /**
+       * Notes
+       * @description What a reader must know about this run.
+       */
+      notes: string[];
+      parameters: components["schemas"]["FoundationsRegressionInputs"];
+      result: components["schemas"]["FoundationsRegressionResult"];
+      summary: components["schemas"]["FoundationsRegressionSummary"];
+      /** Units */
+      units: {
+        [key: string]: string;
+      };
+    };
+    /** FoundationsRegressionResult */
+    FoundationsRegressionResult: {
+      /**
+       * Inside Data
+       * @description Whether the known value lies within the data's range.
+       */
+      inside_data: boolean;
+      /** Known High */
+      known_high: number;
+      /**
+       * Known Low
+       * @description The smallest value of the known quantity in the data.
+       */
+      known_low: number;
+      /** Mean X */
+      mean_x: number;
+      /** Mean Y */
+      mean_y: number;
+      /** N */
+      n: number;
+      /** Prediction */
+      prediction: number;
+      /**
+       * R
+       * @description Pearson's r; null when every y is the same.
+       */
+      r: number | null;
+      /** R Squared */
+      r_squared: number | null;
+      /**
+       * Typical Miss
+       * @description Root mean square distance of the points from the line used to predict.
+       */
+      typical_miss: number;
+      /** @description x = cy + d: predicts x from y; null when every y is the same. */
+      x_on_y: components["schemas"]["FittedLine"] | null;
+      /** @description y = ax + b: predicts y from x. */
+      y_on_x: components["schemas"]["FittedLine"];
+    };
+    /** FoundationsRegressionSummary */
+    FoundationsRegressionSummary: {
+      /** Gradient */
+      gradient: number;
+      /** Inside Data */
+      inside_data: boolean;
+      /** Intercept */
+      intercept: number;
+      /** Predict */
+      predict: string;
+      /** Prediction */
+      prediction: number;
+      /** R */
+      r: number | null;
+    };
     /** FoundationsShmRequest */
     FoundationsShmRequest: {
       /**
@@ -7757,19 +8264,19 @@ export interface components {
     GroupRow: {
       /**
        * Average Tax Rate
-       * @description Tax paid ÷ income = t for every group (proportional); null when income is 0.
+       * @description Tax paid ÷ income: t for every group without bands; null when income is 0.
        */
       average_tax_rate: number | null;
       /**
        * Income After
-       * @description Disposable income (1 − t)y + T.
+       * @description Disposable income: income − tax + T.
        */
       income_after: number;
       /** Income Before */
       income_before: number;
       /**
        * Marginal Tax Rate
-       * @description t: the tax on one more unit of income.
+       * @description The rate on one more unit of income: t without bands.
        */
       marginal_tax_rate: number;
       /**
@@ -7796,6 +8303,53 @@ export interface components {
       tax_paid: number;
       /** Transfer Received */
       transfer_received: number;
+    };
+    /**
+     * GroupedData
+     * @description The same data sorted into classes of equal width, as in a grouped frequency table.
+     */
+    GroupedData: {
+      /**
+       * Boundaries
+       * @description Class k holds boundaries[k] <= x < boundaries[k + 1].
+       */
+      boundaries: number[];
+      /** Class Width */
+      class_width: number;
+      /**
+       * Cumulative
+       * @description How many values lie below each boundary, starting at 0.
+       */
+      cumulative: number[];
+      /**
+       * Estimated Mean
+       * @description sum(frequency x midpoint) / n.
+       */
+      estimated_mean: number;
+      /**
+       * Estimated Median
+       * @description Read off the straight-line cumulative graph at n/2.
+       */
+      estimated_median: number;
+      /**
+       * Estimated Q1
+       * @description Read off the same graph at n/4.
+       */
+      estimated_q1: number;
+      /**
+       * Estimated Q3
+       * @description Read off the same graph at 3n/4.
+       */
+      estimated_q3: number;
+      /** Frequencies */
+      frequencies: number[];
+      /** Midpoints */
+      midpoints: number[];
+      /**
+       * Modal Classes
+       * @description Indices of the classes with most values.
+       */
+      modal_classes: number[];
     };
     /**
      * Growth
@@ -8355,6 +8909,8 @@ export interface components {
      * @description Every input that determines the numbers (what is stored and replayed).
      */
     InequalityInputs: {
+      /** @description Tax bands. Without them every unit of income is taxed at t. */
+      bands?: components["schemas"]["TaxBands"] | null;
       /**
        * Income Shares
        * @description The income of each equal-sized group (quintiles: 5 groups), poorest first, as percentages or any other scale. Sorted into ascending order if not.
@@ -8375,6 +8931,8 @@ export interface components {
     };
     /** InequalityRequest */
     InequalityRequest: {
+      /** @description Tax bands. Without them every unit of income is taxed at t. */
+      bands?: components["schemas"]["TaxBands"] | null;
       /**
        * Income Shares
        * @description The income of each equal-sized group (quintiles: 5 groups), poorest first, as percentages or any other scale. Sorted into ascending order if not.
@@ -8420,9 +8978,9 @@ export interface components {
       gini_after: number;
       /**
        * Gini After Closed Form
-       * @description G(1 − t)/(1 − t + s t), check C2.
+       * @description G(1 − t)/(1 − t + s t), check C2. Null with bands, which have no such formula.
        */
-      gini_after_closed_form: number;
+      gini_after_closed_form: number | null;
       /** Gini Before */
       gini_before: number;
       /** Groups */
@@ -8450,7 +9008,7 @@ export interface components {
       rate_note: string | null;
       /**
        * Shares Change
-       * @description True when the policy changes the income shares: t > 0, s > 0 and the incomes are not all equal. Otherwise the Lorenz curve is the same after.
+       * @description True when the policy changes the income shares: t > 0, s > 0 and the incomes are not all equal (with bands, also when average rates differ). Otherwise the Lorenz curve is the same after.
        */
       shares_change: boolean;
       /**
@@ -8740,7 +9298,7 @@ export interface components {
       quantity: number[];
       /**
        * Shifted Price
-       * @description Supply plus the tax, or minus the subsidy (the sellers' view); null for a price control.
+       * @description Supply plus the tax (a percentage tax turns it, a fixed one shifts it), or minus the subsidy: the sellers' view. Null for a price control.
        */
       shifted_price: number[] | null;
       /**
@@ -8768,13 +9326,15 @@ export interface components {
       demand_slope?: number;
       /**
        * Intervention
-       * @description The government's intervention: a tax, a subsidy, a maximum or a minimum price.
+       * @description The government's intervention: a tax, a subsidy, a maximum or minimum price, or a minimum wage.
        */
       intervention?:
         | components["schemas"]["Tax"]
+        | components["schemas"]["PercentageTax"]
         | components["schemas"]["Subsidy"]
         | components["schemas"]["PriceCeiling"]
-        | components["schemas"]["PriceFloor"];
+        | components["schemas"]["PriceFloor"]
+        | components["schemas"]["MinimumWage"];
       /**
        * Supply Intercept
        * @description c in Qs = c + dP: negative means nothing is supplied until the price reaches -c/d.
@@ -8804,13 +9364,15 @@ export interface components {
       demand_slope?: number;
       /**
        * Intervention
-       * @description The government's intervention: a tax, a subsidy, a maximum or a minimum price.
+       * @description The government's intervention: a tax, a subsidy, a maximum or minimum price, or a minimum wage.
        */
       intervention?:
         | components["schemas"]["Tax"]
+        | components["schemas"]["PercentageTax"]
         | components["schemas"]["Subsidy"]
         | components["schemas"]["PriceCeiling"]
-        | components["schemas"]["PriceFloor"];
+        | components["schemas"]["PriceFloor"]
+        | components["schemas"]["MinimumWage"];
       /**
        * Save Experiment
        * @default true
@@ -9702,6 +10264,23 @@ export interface components {
       /** Velocity Local Orders */
       velocity_local_orders: (number | null)[];
       velocity_reference: components["schemas"]["ReferenceLine"] | null;
+    };
+    /**
+     * MinimumWage
+     * @description A wage floor: the surplus is workers without jobs, which nobody buys up.
+     */
+    MinimumWage: {
+      /**
+       * @description discriminator enum property added by openapi-typescript
+       * @enum {string}
+       */
+      kind: "minimum_wage";
+      /**
+       * Wage
+       * @description The lowest legal wage. It binds only above the free-market wage.
+       * @default 10
+       */
+      wage?: number;
     };
     /**
      * ModelInfo
@@ -11559,6 +12138,8 @@ export interface components {
     /**
      * OutcomeState
      * @description The market without (before) or with (after) the intervention.
+     *
+     *     Under a minimum wage the good is labour: buyers are employers and sellers are workers.
      */
     OutcomeState: {
       /**
@@ -11585,7 +12166,7 @@ export interface components {
       excess_demand: number;
       /**
        * Government Balance
-       * @description Tax revenue (positive), or subsidy spending or the cost of buying a floor's surplus (negative).
+       * @description Tax revenue (positive), or subsidy spending or the cost of buying a floor's surplus (negative); 0 under a maximum price or a minimum wage.
        */
       government_balance: number;
       /**
@@ -12031,6 +12612,23 @@ export interface components {
        * @default 10
        */
       theta0_deg?: number;
+    };
+    /**
+     * PercentageTax
+     * @description An ad valorem indirect tax: a percentage of the price before tax.
+     */
+    PercentageTax: {
+      /**
+       * @description discriminator enum property added by openapi-typescript
+       * @enum {string}
+       */
+      kind: "percentage_tax";
+      /**
+       * Percent
+       * @description The tax as a percentage of the price sellers keep, handed over by sellers.
+       * @default 40
+       */
+      percent?: number;
     };
     /** PeriodCurve */
     PeriodCurve: {
@@ -13044,7 +13642,9 @@ export interface components {
         | components["schemas"]["DopplerResponse"]
         | components["schemas"]["HeatingResponse"]
         | components["schemas"]["GasLawsResponse"]
-        | components["schemas"]["CircuitsResponse"];
+        | components["schemas"]["CircuitsResponse"]
+        | components["schemas"]["FoundationsRegressionResponse"]
+        | components["schemas"]["DistributionsResponse"];
     };
     /**
      * ReferenceLine
@@ -15215,6 +15815,30 @@ export interface components {
        * @default 3
        */
       per_unit?: number;
+    };
+    /**
+     * TaxBands
+     * @description Income tax in bands: each rate is paid only on the part of an income inside its band.
+     */
+    TaxBands: {
+      /**
+       * Allowance
+       * @description Income up to this is not taxed, on the same scale as the group incomes.
+       * @default 10
+       */
+      allowance?: number;
+      /**
+       * Higher From
+       * @description The higher rate is paid on income above this, on the same scale.
+       * @default 25
+       */
+      higher_from?: number;
+      /**
+       * Higher Rate
+       * @description The rate on income above that; not below the main rate t.
+       * @default 0.4
+       */
+      higher_rate?: number;
     };
     /** TimeGap */
     TimeGap: {
@@ -18451,6 +19075,59 @@ export interface operations {
       };
     };
   };
+  correlation_info_api_v1_foundations_quant_correlation_info_get: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ModelInfo"];
+        };
+      };
+    };
+  };
+  simulate_correlation_api_v1_foundations_quant_correlation_simulate_post: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["FoundationsRegressionRequest"];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["FoundationsRegressionResponse"];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
   descriptive_info_api_v1_foundations_quant_descriptive_info_get: {
     parameters: {
       query?: never;
@@ -18491,6 +19168,59 @@ export interface operations {
         };
         content: {
           "application/json": components["schemas"]["DescriptiveResponse"];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  distributions_info_api_v1_foundations_quant_distributions_info_get: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ModelInfo"];
+        };
+      };
+    };
+  };
+  simulate_distributions_api_v1_foundations_quant_distributions_simulate_post: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["DistributionsRequest"];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["DistributionsResponse"];
         };
       };
       /** @description Validation Error */

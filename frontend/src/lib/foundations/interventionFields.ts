@@ -9,19 +9,28 @@ export const INTERVENTION_CURVE_FIELDS = [
   spec("InterventionRequest", "supply_slope", "Supply slope d", "units per $1"),
 ] as const satisfies readonly NumericFieldSpec[];
 
-export type InterventionKind = "tax" | "subsidy" | "price_ceiling" | "price_floor";
+export type InterventionKind =
+  "tax" | "percentage_tax" | "subsidy" | "price_ceiling" | "price_floor" | "minimum_wage";
 export type Side = "sellers" | "buyers";
 
 export const INTERVENTION_KINDS: { kind: InterventionKind; label: string }[] = [
   { kind: "tax", label: "Tax per unit" },
+  { kind: "percentage_tax", label: "Percentage tax" },
   { kind: "subsidy", label: "Subsidy per unit" },
   { kind: "price_ceiling", label: "Maximum price (ceiling)" },
   { kind: "price_floor", label: "Minimum price (floor)" },
+  { kind: "minimum_wage", label: "Minimum wage" },
 ];
 
 /** One amount field per kind, so switching kind keeps what was typed for each. */
 export const INTERVENTION_AMOUNT_FIELDS: Record<InterventionKind, NumericFieldSpec> = {
   tax: { ...spec("Tax", "per_unit", "Tax per unit t", "$ per unit"), name: "tax_per_unit" },
+  percentage_tax: {
+    ...spec("PercentageTax", "percent", "Tax rate", "% of the price", {
+      slider: { min: 1, max: 100, step: 1 },
+    }),
+    name: "tax_percent",
+  },
   subsidy: {
     ...spec("Subsidy", "per_unit", "Subsidy per unit s", "$ per unit"),
     name: "subsidy_per_unit",
@@ -31,6 +40,17 @@ export const INTERVENTION_AMOUNT_FIELDS: Record<InterventionKind, NumericFieldSp
     name: "ceiling_price",
   },
   price_floor: { ...spec("PriceFloor", "price", "Minimum price", "$"), name: "floor_price" },
+  minimum_wage: { ...spec("MinimumWage", "wage", "Minimum wage", "$"), name: "minimum_wage" },
+};
+
+/** What the amount is called in each policy's request. */
+const AMOUNT_KEYS: Record<InterventionKind, string> = {
+  tax: "per_unit",
+  percentage_tax: "percent",
+  subsidy: "per_unit",
+  price_ceiling: "price",
+  price_floor: "price",
+  minimum_wage: "wage",
 };
 
 /** The fields the form checks for a given kind: the curves and that kind's amount. */
@@ -60,16 +80,9 @@ export function toInterventionForm(r: Partial<InterventionRequest>): Interventio
   const iv = r.intervention;
   if (iv) {
     kind = iv.kind ?? "tax";
-    if (iv.kind === "tax" || iv.kind === "subsidy" || iv.kind === undefined) {
-      const t = iv as { per_unit?: number; levied_on: Side };
-      if (typeof t.per_unit === "number")
-        values[INTERVENTION_AMOUNT_FIELDS[kind].name] = String(t.per_unit);
-      side = t.levied_on;
-    } else {
-      const c = iv as { price?: number };
-      if (typeof c.price === "number")
-        values[INTERVENTION_AMOUNT_FIELDS[kind].name] = String(c.price);
-    }
+    const amount = (iv as Record<string, unknown>)[AMOUNT_KEYS[kind]];
+    if (typeof amount === "number") values[INTERVENTION_AMOUNT_FIELDS[kind].name] = String(amount);
+    if ("levied_on" in iv) side = iv.levied_on;
   }
   return { values, kind, side };
 }
@@ -78,10 +91,11 @@ export function toInterventionForm(r: Partial<InterventionRequest>): Interventio
 export function toInterventionRequest(form: InterventionForm): InterventionRequest {
   const { values, kind, side } = form;
   const amount = Number(values[INTERVENTION_AMOUNT_FIELDS[kind].name]);
-  const intervention =
-    kind === "tax" || kind === "subsidy"
-      ? { kind, per_unit: amount, levied_on: side }
-      : { kind, price: amount };
+  const intervention = {
+    kind,
+    [AMOUNT_KEYS[kind]]: amount,
+    ...(kind === "tax" || kind === "subsidy" ? { levied_on: side } : {}),
+  };
   const curves = Object.fromEntries(
     INTERVENTION_CURVE_FIELDS.map((f) => [f.name, Number(values[f.name])]),
   );

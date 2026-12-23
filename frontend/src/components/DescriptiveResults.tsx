@@ -8,6 +8,7 @@ import { formatSig } from "@/lib/format";
 import { AssumptionsList } from "./AssumptionsList";
 import { ChecksTable } from "./ChecksTable";
 import { CsvDownloads } from "./CsvDownloads";
+import { Graph, GraphTabs } from "./GraphTabs";
 import { PlotlyChart } from "./PlotlyChart";
 import { Reproducibility } from "./Reproducibility";
 
@@ -51,7 +52,15 @@ function DescriptiveChartsView({ result: r }: Props) {
       marker: { size: 10, symbol: "x" },
     },
   ];
-  return (
+  const g = r.grouped;
+  const drop = (x: number, y: number, name: string): Data => ({
+    x: [g.boundaries[0]!, x, x],
+    y: [y, y, 0],
+    name,
+    mode: "lines",
+    line: { dash: "dot", width: 2 },
+  });
+  const boxPlot = (
     <PlotlyChart
       title="Box plot with the IB quartiles (dashed line in the box: the mean; dotted lines: outlier limits)"
       data={[box, ...dots]}
@@ -69,6 +78,73 @@ function DescriptiveChartsView({ result: r }: Props) {
         })),
       }}
     />
+  );
+  // Enough figures to show a tenth of a class, so that the estimate and the real value differ.
+  const places = Math.min(20, Math.max(0, 1 - Math.floor(Math.log10(g.class_width))));
+  const near = (x: number) =>
+    Math.abs(x) >= 1e15 || places === 20 ? f(x) : String(Number(x.toFixed(places)));
+  const width = `Classes of width ${f(g.class_width)}. A value on a boundary goes in the class above it.`;
+  return (
+    <GraphTabs>
+      <Graph name="Box plot">{boxPlot}</Graph>
+      <Graph name="Histogram">
+        <PlotlyChart
+          title="How many values fall in each class"
+          data={[
+            {
+              type: "bar",
+              name: "Frequency",
+              x: g.midpoints,
+              y: g.frequencies,
+              width: g.class_width,
+              marker: { color: "#2563eb", line: { color: "#ffffff", width: 1 } },
+            } as Data,
+            {
+              x: [r.mean, r.mean],
+              y: [0, Math.max(...g.frequencies)],
+              name: "Mean",
+              mode: "lines",
+              line: { color: "#ea580c", width: 3 },
+            },
+          ]}
+          layout={{
+            bargap: 0,
+            xaxis: { title: { text: "Value" } },
+            yaxis: { title: { text: "Frequency" }, rangemode: "tozero" },
+          }}
+        />
+        <p className="note">
+          {width} From the table alone, using the middle of each class, the mean would be about{" "}
+          {near(g.estimated_mean)}. The real mean is {near(r.mean)}.
+        </p>
+      </Graph>
+      <Graph name="Cumulative frequency">
+        <PlotlyChart
+          title="How many values are below each boundary"
+          data={[
+            {
+              x: g.boundaries,
+              y: g.cumulative,
+              name: "Cumulative frequency",
+              mode: "lines+markers",
+              line: { color: "#2563eb" },
+            },
+            drop(g.estimated_q1, r.n / 4, "Lower quartile"),
+            drop(g.estimated_median, r.n / 2, "Median"),
+            drop(g.estimated_q3, (3 * r.n) / 4, "Upper quartile"),
+          ]}
+          layout={{
+            xaxis: { title: { text: "Value" } },
+            yaxis: { title: { text: "Cumulative frequency" }, rangemode: "tozero" },
+          }}
+        />
+        <p className="note">
+          Go across from a quarter, half and three quarters of the values, then down. That gives
+          about {near(g.estimated_q1)}, {near(g.estimated_median)} and {near(g.estimated_q3)}. From
+          the values themselves they are {near(ib.q1)}, {near(r.median)} and {near(ib.q3)}.
+        </p>
+      </Graph>
+    </GraphTabs>
   );
 }
 
@@ -159,6 +235,36 @@ export function DescriptiveSummary({ result: r }: Props) {
       <p data-testid="outliers">
         <strong>Outliers</strong> (beyond Q₁ − 1.5 × IQR = {f(ib.lower_fence)} or Q₃ + 1.5 × IQR ={" "}
         {f(ib.upper_fence)}): {outlierText}. A value exactly on a fence is not an outlier.
+      </p>
+      <h3>Grouped frequency table</h3>
+      <div className="table-scroll">
+        <table aria-label="Grouped frequency table">
+          <thead>
+            <tr>
+              <th>Class</th>
+              <th>Midpoint</th>
+              <th>Frequency</th>
+              <th>Cumulative frequency</th>
+            </tr>
+          </thead>
+          <tbody>
+            {r.grouped.frequencies.map((n, k) => (
+              <tr key={k}>
+                <th scope="row">
+                  {f(r.grouped.boundaries[k]!)} ≤ x &lt; {f(r.grouped.boundaries[k + 1]!)}
+                </th>
+                <td>{f(r.grouped.midpoints[k]!)}</td>
+                <td>{n}</td>
+                <td>{r.grouped.cumulative[k + 1]}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+      <p className="note" data-testid="grouped-mean">
+        Estimated mean from the table: {f(r.grouped.estimated_mean)}. It is an estimate because the
+        table no longer says where in its class a value was, and it can be wrong by at most half a
+        class width.
       </p>
       <h3>
         Transformation y = {f(a)} x + {f(r.shift)}

@@ -5,9 +5,11 @@ import { type FormEvent, type ReactNode, memo, useMemo, useState } from "react";
 import { ApiError, simulateKit } from "@/lib/api/client";
 import { type NumericFieldSpec, validateField } from "@/lib/fields";
 import { formatSig } from "@/lib/format";
+import { count } from "@/lib/workspace/answers/words";
 import { KIT, kitModule } from "@/lib/foundations/kit";
-import { startsOf } from "@/lib/foundations/kit/build";
+import { readList, startsOf } from "@/lib/foundations/kit/build";
 import { named } from "@/lib/foundations/kit/names";
+import { decimalCommaWarning } from "@/lib/foundations/quant/descriptive";
 import { KIT_PAGES } from "@/lib/foundations/kit/ids";
 import {
   type FieldGroup,
@@ -17,6 +19,7 @@ import {
   type KitModule,
   type KitResponse,
   isChoice,
+  isList,
 } from "@/lib/foundations/kit/types";
 import { AssumptionsList } from "./AssumptionsList";
 import { ChecksTable } from "./ChecksTable";
@@ -37,12 +40,14 @@ const fieldOf = (p: Placed): KitField => ("field" in p ? p.field : p);
 const shown = (p: Placed, v: FormValues) => !("field" in p) || p.when(v);
 const fieldsOf = (m: KitModule<KitResponse>) => m.groups.flatMap((g) => g.fields);
 
+const textOf = (v: unknown) => (Array.isArray(v) ? v.join(", ") : String(v));
+
 /** Form text for every field: a stored value, or the contract's default. */
 function toForm(m: KitModule<KitResponse>, stored: Record<string, unknown> = {}): FormValues {
   return Object.fromEntries(
     fieldsOf(m).map((p) => {
       const f = fieldOf(p);
-      return [f.name, String(stored[f.name] ?? f.default)];
+      return [f.name, textOf(stored[f.name] ?? f.default)];
     }),
   );
 }
@@ -53,8 +58,8 @@ function toRequest(m: KitModule<KitResponse>, values: FormValues): Record<string
   return Object.fromEntries(
     fieldsOf(m).map((p) => {
       const f = fieldOf(p);
-      const text = shown(p, values) ? values[f.name]! : String(f.default);
-      return [f.name, isChoice(f) ? text : Number(text)];
+      const text = shown(p, values) ? values[f.name]! : textOf(f.default);
+      return [f.name, isChoice(f) ? text : isList(f) ? readList(text, f).values : Number(text)];
     }),
   );
 }
@@ -79,13 +84,15 @@ export function KitLab({ id }: { id: KitId }) {
   useStartingRun(id, currentKey, setResult, setResultKey);
   const errorOf = (p: Placed): string | null => {
     const f = fieldOf(p);
-    return isChoice(f) || !shown(p, values) ? null : validateField(f, values[f.name] ?? "");
+    if (isChoice(f) || !shown(p, values)) return null;
+    const text = values[f.name] ?? "";
+    return isList(f) ? readList(text, f).error : validateField(f, text);
   };
   const numeric = useMemo(
     () =>
       fieldsOf(kit)
         .map(fieldOf)
-        .filter((f): f is NumericFieldSpec => !isChoice(f)),
+        .filter((f): f is NumericFieldSpec => !isChoice(f) && !isList(f)),
     [kit],
   );
 
@@ -119,6 +126,31 @@ export function KitLab({ id }: { id: KitId }) {
   const input = (p: Placed) => {
     const f = fieldOf(p);
     if (!shown(p, values)) return null;
+    if (isList(f)) {
+      const text = values[f.name] ?? "";
+      const error = touched ? errorOf(p) : null;
+      const hint = decimalCommaWarning(text);
+      return (
+        <div className="field" key={f.name}>
+          <label htmlFor={`field-${f.name}`}>{f.label}</label>
+          <textarea
+            id={`field-${f.name}`}
+            rows={2}
+            value={text}
+            aria-invalid={error !== null}
+            aria-describedby={`note-${f.name}`}
+            onChange={(e) => set(f.name)(e.target.value)}
+          />
+          <p
+            className={error ? "field-error" : "note"}
+            id={`note-${f.name}`}
+            role={error ? "alert" : undefined}
+          >
+            {error ?? hint ?? `${count(readList(text, f).values.length, "value")} read.`}
+          </p>
+        </div>
+      );
+    }
     if (!isChoice(f))
       return (
         <NumberField

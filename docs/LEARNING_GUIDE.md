@@ -90,7 +90,7 @@ Don't read straight through in one sitting. Each stage depends on the one before
   motion, needs Part 1; it is a gentler way into the oscillator parts. Part F4, kinematics and
   motion graphs, needs nothing; it is the gentlest start of all, before Part 1. Part F6,
   uncertainties and graphs with error bars, needs nothing either, and serves every practical.
-  Parts F7 to F13 are short and need only school physics; read them in any order.
+  Parts F7 to F14 are short and need only school physics; read them in any order.
 
 If something feels hard, that's a signal to go back one stage, not to push forward.
 
@@ -135,6 +135,7 @@ If something feels hard, that's a signal to go back one stage, not to push forwa
 - [Part F11 — IB Foundations: heating and changes of phase](#part-f11--ib-foundations-heating-and-changes-of-phase)
 - [Part F12 — IB Foundations: the gas laws](#part-f12--ib-foundations-the-gas-laws)
 - [Part F13 — IB Foundations: resistors in circuits](#part-f13--ib-foundations-resistors-in-circuits)
+- [Part F14 — IB Foundations: three new pictures on the first pages](#part-f14--ib-foundations-three-new-pictures-on-the-first-pages)
 - [Appendix — Symbol table](#appendix--symbol-table)
 
 ### ⚠️ Four name clashes to know before reading code
@@ -3222,7 +3223,7 @@ That is exactly what `POST /experiments/{id}/outputs` does. The log never stored
 (ARCHITECTURE decision 5: a projectile run has thousands of numbers, its inputs a dozen), so
 the curves of a stored run exist only after computing it again:
 
-<!-- src: backend/src/simforge/api/outputs.py:266-278 -->
+<!-- src: backend/src/simforge/api/outputs.py:271-283 -->
 ```python
 async def recompute_outputs(
     record: ExperimentRecord, body: RecomputeRequest, repo: ExperimentRepository
@@ -3360,7 +3361,7 @@ For each summary value, with reference value `a` and new value `b`, the table sh
 - the **change** `b − a`, in the value's own units;
 - the **relative change** `(b − a) / |a|`, as a percentage.
 
-<!-- src: frontend/src/lib/reference/compare.ts:1118-1136 -->
+<!-- src: frontend/src/lib/reference/compare.ts:1126-1144 -->
 ```ts
 export function summaryDiff(reference: ModelResponse, current: ModelResponse): SummaryRow[] {
   const [a, b] = [summaryFields(reference), summaryFields(current)];
@@ -7561,6 +7562,48 @@ one by one for the Doppler effect. Each run repeats one to three such checks and
 proves the arithmetic of the *models*; how well a real slope or string follows them is a question for
 an experiment.
 
+## Part F14 — IB Foundations: three new pictures on the first pages
+
+### F14.1 A trolley and its graphs
+On the kinematics page the trolley's place is read from the same numbers as the s-t graph, and a line moves
+along the three graphs with it. The marks are where it was at equal times: wide gaps mean fast. In the starting
+run (u = 4 m/s, a = −2 m/s²) it stops for an instant at 2 s. The velocity is 0 there. The acceleration is not.
+
+### F14.2 A collision in a plane
+Before they touch, both bodies move at constant velocity, and again afterwards, so the picture needs no new
+physics. It does need to know how they touch. Smooth round bodies can only push along the line joining their
+centres, so that line is the direction of the impulse:
+
+<!-- src: frontend/src/components/foundations/CollisionPlaneScene.tsx:32-34 -->
+```ts
+  let n: Vec = size > 0 ? [push[0] / size, push[1] / size] : [1, 0];
+  const slack = 1e-9 * fastest;
+  const possible = size > 0 && dot(closing, n) > slack && dot(minus(v1, v2), n) <= slack;
+```
+
+`possible` asks two things: were the bodies closing in along that line before, and are they separating after?
+You choose the first body's final velocity freely, so you can ask for something no such collision could do.
+Momentum is still conserved then, but the page says that the bodies would have to pass through each other.
+The dot is the centre of mass. It moves in a straight line at a steady speed through the whole collision.
+
+### F14.3 The map of a gravitational field
+A **field line** follows the direction of g. An **equipotential** (HL) joins places with the same potential V.
+Moving along one takes no work, so gravity has no part along it: the two kinds of line always cross at right
+angles. The rings round one planet are equal steps of V apart, and they spread out because g = −ΔV/Δr gets
+smaller. Between two bodies there is one place where the pulls cancel, and the field lines bend away from it.
+
+The page finds both kinds of line by small steps and a grid, so their shape is **approximate**. The numbers
+under the picture are not: they come from the formulas.
+
+> **Checkpoint F14.** At the place where the pulls cancel, is the potential zero? Say why before you check.
+
+### Exercises (no solutions)
+1. Choose u and a so that the trolley ends where it started. Which area on the v-t graph tells you so?
+2. For two equal masses, one at rest, find final velocities at 90° that keep the kinetic energy.
+3. Give the two bodies equal masses. Where do the pulls cancel, and what do the lines look like there?
+
+---
+
 ## Appendix — Symbol table
 
 | Symbol | Meaning | Units | Code name |
@@ -7650,7 +7693,8 @@ an experiment.
   E29.1-E29.5.
 
 **Added with the rest of the IB physics pages (2026-12-23):** Parts F7 to F13 (slope, energy,
-standing waves, Doppler, heating, gas laws, circuits).
+standing waves, Doppler, heating, gas laws, circuits), and F14 (a moving trolley, a collision in a
+plane, the map of a gravitational field).
 
 **Earlier (cancelling and accessibility):**
 - **Added 12.4** (stopping a run, describing a graph in words, keeping the keyboard's place, smooth

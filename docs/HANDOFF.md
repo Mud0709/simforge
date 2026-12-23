@@ -9,10 +9,10 @@ other branch is warned by the start brief and shown this file from origin/<worki
 # SimForge handoff
 
 ## Next action
-PRs #75 (the interface) and #77 (hosting) are merged. Next, in this order, each once its CI is
-green: PR #79 (accessibility), #83 (discs resting rule), #81 (starting runs), #84 (IB pages, holding #78 and #80),
-then #82 (`feature/moving-pictures`), which holds all of them. IB Maths and the fixes to older IB
-pages still join #84 and then #82.
+Merge in this order, each once its CI is green: PR #79 (accessibility), #83 (discs resting rule), #81
+(starting runs), #84 (every IB page, holding #78, #80, #85 and #86), then #82
+(`feature/moving-pictures`), which holds all of them. Before merging one whose base is another
+branch, change its base to `main`.
 
 ## Open decisions
 - **Learning log:** four new `DRAFT` entries (PRs #65 to #76) wait for the author to read them.
@@ -38,6 +38,11 @@ pages still join #84 and then #82.
   each with its source and licence. The World Bank table could not be reopened from the build machine.
 - **Checked:** `SCIENTIFIC_VALIDATION.md`, "Four pages with moving pictures".
 - **Stored runs:** `orbits.integrators` is version 1.1.0; its older runs are view-only.
+
+## Also in this branch: the rest of the IB Foundations track (2026-12-23)
+- **New pages (14)** share one kit (ARCHITECTURE decision 40): five in economics, seven in physics, two in
+  maths. The first IB pages gained moving pictures, more graphs and grouped data.
+- Released numbers did not change, so versions stay at 1.0.0.
 
 ## Learning handoff
 - **What it is:** pages where the thing in the question moves, driven by the calculated run.

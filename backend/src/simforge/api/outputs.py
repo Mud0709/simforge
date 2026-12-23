@@ -50,6 +50,7 @@ from simforge.api.routes.foundations_physics_kit import (
     STANDING_WAVES,
 )
 from simforge.api.routes.foundations_quant import DESCRIPTIVE
+from simforge.api.routes.foundations_quant_kit import DISTRIBUTIONS, FOUNDATIONS_REGRESSION
 from simforge.api.routes.kinetic import GAS
 from simforge.api.routes.orbit_integrators import ORBIT_INTEGRATORS
 from simforge.api.routes.orbits import TWO_BODY
@@ -115,6 +116,8 @@ from simforge.foundations.physics.slope.schemas import SlopeResponse
 from simforge.foundations.physics.standing_waves.schemas import StandingWavesResponse
 from simforge.foundations.physics.uncertainty.schemas import FoundationsUncertaintyResponse
 from simforge.foundations.quant.descriptive.schemas import DescriptiveResponse
+from simforge.foundations.quant.distributions.schemas import DistributionsResponse
+from simforge.foundations.quant.regression.schemas import FoundationsRegressionResponse
 from simforge.persistence.experiments import ExperimentRecord, ExperimentRepository
 from simforge.physics.charged.schemas import ChargedResponse
 from simforge.physics.collisions.discs_schemas import DiscsResponse
@@ -228,7 +231,9 @@ ModelResponse = Annotated[
     | Annotated[DopplerResponse, Tag(DOPPLER.info.id)]
     | Annotated[HeatingResponse, Tag(HEATING.info.id)]
     | Annotated[GasLawsResponse, Tag(GAS_LAWS.info.id)]
-    | Annotated[CircuitsResponse, Tag(CIRCUITS.info.id)],
+    | Annotated[CircuitsResponse, Tag(CIRCUITS.info.id)]
+    | Annotated[FoundationsRegressionResponse, Tag(FOUNDATIONS_REGRESSION.info.id)]
+    | Annotated[DistributionsResponse, Tag(DISTRIBUTIONS.info.id)],
     Discriminator(_model_id),
 ]
 

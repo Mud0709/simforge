@@ -50,6 +50,12 @@ TABLE = {
                 6, 6, 700, 400, 400, 4000, 800, 0, 600, "under"),
     "floor": ({"kind": "price_floor", "price": 10.0},
               10, 10, 500, 800, 500, 2500, 3200, -3000, 2700, "over"),
+    # 100%: 1000 - 100Pp = -200 + 100Pp, so Pp = 6, Pc = 12, t = 6 on 400 units.
+    "percentage": ({"kind": "percentage_tax", "percent": 100.0},
+                   12, 6, 400, 400, 400, 1600, 800, 2400, 600, "under"),
+    # 500 are hired at 10; the 500th worker would work for 7: PS = 500(10 - (2 + 7)/2).
+    "wage": ({"kind": "minimum_wage", "wage": 10.0},
+             10, 10, 500, 800, 500, 2500, 2750, 0, 150, "under"),
 }  # fmt: skip
 
 
@@ -78,7 +84,7 @@ def test_hand_worked_table(kind: str) -> None:
         (a.producer_surplus, ps),
         (a.deadweight_loss, dwl),
         (a.consumer_expenditure, pc * traded),
-        (a.producer_revenue, pp * qs),
+        (a.producer_revenue, pp * (qd if kind == "wage" else qs)),
         (a.total_welfare, 5400 - dwl),
     ]:
         assert got == rel_approx(float(want), tol)
@@ -150,14 +156,18 @@ def reference(x: InterventionInputs) -> dict[str, Any]:
             return (q * q / 2 - c * q) / d
         return F(0) if q <= c else (q - c) ** 2 / (2 * d)
 
-    def outcome(pc: Fraction, pp: Fraction, qd: Fraction, qs: Fraction, gov: Fraction) -> Any:
+    def outcome(
+        pc: Fraction, pp: Fraction, qd: Fraction, qs: Fraction, gov: Fraction, unsold: bool = False
+    ) -> Any:
         # Traded = the short side; consumers value the units they get by V (efficient
         # rationing under a ceiling, D5); producers sell all Qs (a floor's surplus to the
         # government, D6) at a cost C(Qs).
+        # A wage floor leaves its surplus unsold, so only Qt is produced and paid for.
         qt = min(qd, qs)
+        made = qt if unsold else qs
         return {"pc": pc, "pp": pp, "qd": qd, "qs": qs, "qt": qt, "exp": pc * qt,
-                "rev": pp * qs, "gov": gov, "cs": v(qt) - pc * qt,
-                "ps": pp * qs - cost(qs)}  # fmt: skip
+                "rev": pp * made, "gov": gov, "cs": v(qt) - pc * qt,
+                "ps": pp * made - cost(made)}  # fmt: skip
 
     p0 = (a - c) / (b + d)
     q0 = a - b * p0
@@ -172,8 +182,18 @@ def reference(x: InterventionInputs) -> dict[str, Any]:
         ref["alloc"] = "under" if iv.kind == "tax" else "over"
         ref["incidence"] = {"share": d / (b + d), "ped": -b * p0 / q0, "pes": d * p0 / q0}
         ref["dwl_closed"] = t * t * b * d / (2 * (b + d))
+    elif iv.kind == "percentage_tax":  # sellers keep Pp, buyers pay (1 + r)Pp
+        r = F(iv.percent) / 100
+        pp = (a - c) / (b * (1 + r) + d)
+        t = r * pp
+        q = c + d * pp
+        after = outcome(pp + t, pp, q, q, t * q)
+        ref["alloc"] = "under"
+        ref["incidence"] = {"share": d / (b + d), "ped": -b * p0 / q0, "pes": d * p0 / q0}
+        ref["dwl_closed"] = t * t * b * d / (2 * (b + d))
+        ref["amount"] = float(t)
     else:
-        p = F(iv.price)
+        p = F(iv.wage if iv.kind == "minimum_wage" else iv.price)
         qd, qs = a - b * p, c + d * p
         gap = qd - qs
         binding = gap > 0 if iv.kind == "price_ceiling" else gap < 0
@@ -182,6 +202,8 @@ def reference(x: InterventionInputs) -> dict[str, Any]:
             after, ref["alloc"] = dict(free), "none"
         elif iv.kind == "price_ceiling":
             after, ref["alloc"] = outcome(p, p, qd, qs, F(0)), "under"
+        elif iv.kind == "minimum_wage":
+            after, ref["alloc"] = outcome(p, p, qd, qs, F(0), unsold=True), "under"
         else:  # the government buys Qs - Qd at the floor; the bought units give no value
             after, ref["alloc"] = outcome(p, p, qd, qs, -p * (qs - qd)), "over"
             ref["floor"] = {
@@ -215,7 +237,10 @@ def scales(x: InterventionInputs) -> tuple[float, float, float]:
     """
     a, b, c, d = x.demand_intercept, x.demand_slope, x.supply_intercept, x.supply_slope
     iv = x.intervention
-    amount = iv.per_unit if iv.kind in ("tax", "subsidy") else iv.price
+    keys = {"tax": "per_unit", "subsidy": "per_unit", "minimum_wage": "wage"}
+    # A percentage tax takes less per unit than Pc, which is below a/b, already counted.
+    percentage = iv.kind == "percentage_tax"
+    amount = 0.0 if percentage else getattr(iv, keys.get(iv.kind, "price"))
     sp = (abs(a) + abs(c)) / (b + d) + a / b + abs(c) / d + amount
     sq = abs(a) + abs(c) + (b + d) * sp
     return sp, sq, sp * sq
@@ -252,7 +277,7 @@ def assert_matches_reference(x: InterventionInputs, r: Any) -> None:
         assert r.incidence is None
     else:
         inc, ri = ref["incidence"], r.incidence
-        amount = x.intervention.per_unit
+        amount = ref.get("amount") or x.intervention.per_unit
         # The share is (Pc - P*)/t: a difference of prices of size Sp divided by t.
         assert close(ri.consumer_share, inc["share"], sp / amount), x
         assert close(ri.producer_share, 1 - inc["share"], sp / amount), x
@@ -293,9 +318,19 @@ def random_inputs(rng: random.Random, kind: str) -> InterventionInputs:
         elif kind == "price_ceiling":  # binding below P*, not binding above
             amt = float(start + u * (fa / fb - start))
             iv = {"kind": kind, "price": amt}
+        elif kind == "percentage_tax":
+            # Sellers keep more than the supply start price: r < ((a - c)/start - d)/b - 1.
+            top = ((fa - fc) / start - fd) / fb - 1 if start > 0 else F(10)
+            amt = float(100 * u * min(top, F(10)))
+            if not 2e-4 <= amt <= 1000:
+                continue
+            return InterventionInputs(
+                demand_intercept=a, demand_slope=b, supply_intercept=c, supply_slope=d,
+                intervention={"kind": kind, "percent": amt},
+            )  # fmt: skip
         else:
             amt = float(u * fa / fb)
-            iv = {"kind": kind, "price": amt}
+            iv = {"kind": kind, ("wage" if kind == "minimum_wage" else "price"): amt}
         if not (2e-6 * float(p0) <= amt <= 1e6) or abs(F(amt) - p0) < F(1e-9) * p0:
             continue
         return InterventionInputs(
@@ -304,7 +339,10 @@ def random_inputs(rng: random.Random, kind: str) -> InterventionInputs:
         )  # fmt: skip
 
 
-@pytest.mark.parametrize("kind", ["tax", "subsidy", "price_ceiling", "price_floor"])
+@pytest.mark.parametrize(
+    "kind",
+    ["tax", "percentage_tax", "subsidy", "price_ceiling", "price_floor", "minimum_wage"],
+)
 def test_random_runs_agree_with_exact_closed_forms(kind: str) -> None:
     rng = random.Random(f"A3-{kind}")
     for _ in range(300):
@@ -357,6 +395,8 @@ def within(got: float, want: float, w0: float) -> bool:
         {"kind": "subsidy", "per_unit": 2.5, "levied_on": "buyers"},
         {"kind": "price_ceiling", "price": 4.5},
         {"kind": "price_floor", "price": 15.0},
+        {"kind": "percentage_tax", "percent": 40.0},
+        {"kind": "minimum_wage", "wage": 15.0},
     ],
 )
 def test_deadweight_loss_matches_quad(c: float, iv: dict[str, Any]) -> None:
@@ -447,6 +487,11 @@ REFUSED = [
     ({}, {"kind": "price_ceiling", "price": 1.0}),
     ({}, {"kind": "price_floor", "price": 20.0}),  # at the choke price
     ({}, {"kind": "price_floor", "price": 25.0}),
+    ({}, {"kind": "minimum_wage", "wage": 20.0}),  # nobody would be hired
+    ({}, {"kind": "percentage_tax", "percent": 900.0}),  # Pp = 1200/600 = 2 = start
+    ({}, {"kind": "percentage_tax", "percent": 1e-5}),
+    ({}, {"kind": "percentage_tax", "percent": 1001.0}),
+    ({}, {"kind": "percentage_tax", "percent": 40.0, "levied_on": "sellers"}),
     ({}, {"kind": "tax", "per_unit": 7.9e-6, "levied_on": "sellers"}),  # below 1e-6 * P*
     ({}, {"kind": "subsidy", "per_unit": 7.9e-6, "levied_on": "sellers"}),
     ({}, {"kind": "tax", "per_unit": 0.0, "levied_on": "sellers"}),
@@ -544,3 +589,14 @@ def test_amounts_above_the_schema_maximum_are_refused(field: str) -> None:
     with pytest.raises(ValidationError):
         InterventionInputs(demand_intercept=1e6, demand_slope=1e-3, supply_intercept=0.0,
                            supply_slope=1e-3, intervention=iv)  # fmt: skip
+
+
+def test_every_kind_has_plain_words_in_the_log() -> None:
+    from simforge.api.routes.foundations_economy import INTERVENTION
+
+    for iv, *_ in TABLE.values():
+        line = INTERVENTION.headline(run(iv).summary.model_dump())
+        assert "_" not in line
+        assert ("hired" in line) is (iv["kind"] == "minimum_wage")
+    idle = INTERVENTION.headline(run({"kind": "minimum_wage", "wage": 7.0}).summary.model_dump())
+    assert idle == "Minimum wage has no effect: the wage stays at 8"

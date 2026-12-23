@@ -725,6 +725,18 @@ CASES: list[tuple[str, str, dict[str, Any], bytes | None]] = [
         },
         None,
     ),
+    (  # Track A, Q2
+        "quant.foundations.regression",
+        "/api/v1/foundations/quant/correlation/simulate",
+        {"x": [1.3, 2.1, 4.7, 5.2], "y": [7.7, 6.1, 5.3, 2.9], "predict": "x", "known": 4.4},
+        None,
+    ),
+    (  # Track A, Q3
+        "quant.foundations.distributions",
+        "/api/v1/foundations/quant/distributions/simulate",
+        {"trials": 23, "chance": 0.31, "least": 5, "most": 9, "tries": 731, "seed": 77},
+        None,
+    ),
 ]
 
 
