@@ -5,7 +5,15 @@ import { showGraph } from "./helpers";
 // Full stack for the pages with a picture of their own: browser -> Next.js -> FastAPI -> model.
 // Expected values are worked out by hand here, never read back from the page.
 
-const run = (page: Page) => page.getByRole("button", { name: "Run", exact: true }).click();
+/** Runs, and waits for that run: the page opens on a run of its starting settings, and the new
+ *  one starts its picture from the beginning. */
+const run = async (page: Page) => {
+  const status = page.getByRole("status").filter({ hasText: /^(Showing the run|Run complete)/ });
+  const before = (await status.textContent())!;
+  await page.getByRole("button", { name: "Run", exact: true }).click();
+  await expect(status).toHaveText(/^Run complete/);
+  await expect(status).not.toHaveText(before);
+};
 const result = (page: Page, label: string) =>
   page.getByRole("table", { name: "Results" }).getByRole("row", { name: new RegExp(`^${label}`) });
 const end = (page: Page) => page.getByRole("slider", { name: "Time" }).press("End");
