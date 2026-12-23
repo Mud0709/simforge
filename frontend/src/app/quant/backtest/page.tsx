@@ -10,6 +10,7 @@ export default function BacktestPage() {
   return (
     <ModelPage
       title="Backtesting"
+      words={["sharpe", "drawdown", "longShort", "basisPoint"]}
       lead="Does the rule beat simply holding?"
       links={
         <>

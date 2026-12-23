@@ -47,13 +47,13 @@ const CLEANED = {
 afterEach(() => vi.unstubAllGlobals());
 
 describe("CleanPanel", () => {
-  it("asks for a profile first", () => {
+  it("asks for a profile first", async () => {
     render(
       <QuantDataProvider>
         <CleanPanel />
       </QuantDataProvider>,
     );
-    expect(screen.getByTestId("clean-needs-profile")).toBeInTheDocument();
+    expect(await screen.findByTestId("clean-needs-profile")).toBeInTheDocument();
   });
 
   it("sends the dataset and the recipe, then shows the step log", async () => {

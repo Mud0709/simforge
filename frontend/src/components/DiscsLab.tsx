@@ -31,6 +31,7 @@ import { STALE_INPUTS_NOTE, Workspace, runStatus, usePreviousRun } from "./Works
 import { DiscScene } from "./animation/DiscScene";
 import { useReferenceRun } from "./useReferenceRun";
 import { useReopenedRun } from "./useReopenedRun";
+import { useStartingRun } from "./useStartingRun";
 
 const MODELS = ["physics.collisions.discs"] as const;
 const INITIAL = toDiscsFormValues({});
@@ -70,6 +71,7 @@ function DiscsForm({ reopenedRun, reopened }: Props) {
   const previous = usePreviousRun(result);
   const [resultKey, setResultKey] = useState<string | null>(null);
   const currentKey = JSON.stringify([values, discs]);
+  useStartingRun("physics.collisions.discs", currentKey, setResult, setResultKey);
   const referenceRun = useReferenceRun();
 
   useEffect(() => {

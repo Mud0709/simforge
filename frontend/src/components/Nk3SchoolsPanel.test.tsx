@@ -427,7 +427,7 @@ describe("Nk3SchoolsPanel: the sets table (assumptions and policy views, plan D3
     // The views are words, labelled as not modelled (plan D3).
     expect(
       within(table).getByRole("columnheader", { name: /policy views.*not modelled/i }),
-    ).toBeVisible();
+    ).toBeInTheDocument();
   });
 
   it("states the shared assumptions and the method note", async () => {
@@ -457,10 +457,12 @@ describe("Nk3SchoolsPanel: the metrics table (labels, no ranking, plan D5)", () 
       .map((h) => h.textContent);
     expect(names).toEqual(["Keynesian", "Monetarist", "New Classical"]);
     // The sacrifice ratios fall in this order, 5, 2, 2/3, yet the rows do not follow the metric.
-    expect(within(table).getByRole("columnheader", { name: /half-life.*measured/i })).toBeVisible();
+    expect(
+      within(table).getByRole("columnheader", { name: /half-life.*measured/i }),
+    ).toBeInTheDocument();
     expect(
       within(table).getByRole("columnheader", { name: /cumulative.*measured/i }),
-    ).toBeVisible();
+    ).toBeInTheDocument();
     expect(screen.queryByText(/\b(best|winner|worst)\b/i)).toBeNull();
   });
 

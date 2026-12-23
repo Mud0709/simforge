@@ -15,10 +15,10 @@ import {
 import { formatSig } from "@/lib/format";
 import { requestError, requestSource, useQuantData } from "@/lib/quant/dataset";
 import { reopenedColumns } from "@/lib/quant/reopen";
-import { parseNames } from "@/lib/quant/names";
 import { TRY_THIS } from "@/lib/workspace/tryThis";
 import { AssumptionsList } from "./AssumptionsList";
 import { Bench, BenchDetails } from "./Bench";
+import { ColumnChecks, useColumns } from "./ColumnPicker";
 import { ChecksTable } from "./ChecksTable";
 import { CoverageChart } from "./CoverageChart";
 import { IntervalScene } from "./animation/IntervalScene";
@@ -28,7 +28,8 @@ import { ReopenedNote } from "./ReopenedNote";
 import { SaveRun } from "./RunName";
 import { useReopenedRun } from "./useReopenedRun";
 import { NeedsData } from "./NeedsData";
-import { WhatHappened } from "./WhatHappened";
+import { useStartingRun } from "./useStartingRun";
+import { useStartingSample } from "./useStartingSample";
 
 type Confidence = 0.9 | 0.95 | 0.99;
 
@@ -129,7 +130,8 @@ const COVERAGE_MODELS = ["quant.stats.correlation.coverage"] as const;
 
 function MatrixSection() {
   const { dataset, recipe } = useQuantData();
-  const [columnsText, setColumnsText] = useState("");
+  const columns = useColumns();
+  const [names, setNames] = useState<string[]>([]);
   const [confidence, setConfidence] = useState<Confidence>(0.95);
   const [save, setSave] = useState(false);
   const [busy, setBusy] = useState(false);
@@ -151,15 +153,16 @@ function MatrixSection() {
         recipe,
         inputs.columns.map((c) => ["column", c]),
       );
-      setColumnsText(inputs.columns.map(cols.name).filter(Boolean).join("\n"));
+      setNames(inputs.columns.map(cols.name).filter(Boolean));
       setConfidence(inputs.confidence);
       return cols.note;
     },
-    { columnsText: [columnsText, setColumnsText], confidence: [confidence, setConfidence] },
+    { names: [names, setNames], confidence: [confidence, setConfidence] },
   );
 
-  const names = parseNames(columnsText, dataset?.columns);
   const key = JSON.stringify([dataset?.sha256, dataset?.options, recipe, names, confidence]);
+  const start = useStartingSample("lab_measurements");
+  useStartingRun("quant.stats.correlation", key, setResult, setResultKey, start.started);
   const stale = result !== null && resultKey !== key;
   const badCount = names.length === 1 || names.length > 8;
 
@@ -213,12 +216,13 @@ function MatrixSection() {
     }
   }
 
-  if (!dataset) {
+  if (!dataset || start.waiting) {
     return (
       <>
         <ReopenedNote reopened={reopened} testId="correlation-reopened" />
         <div className="card">
           <NeedsData
+            waiting={start.waiting}
             testId="correlation-needs-profile"
             sample="lab_measurements"
             title="Lab measurements"
@@ -232,9 +236,16 @@ function MatrixSection() {
     <>
       <ReopenedNote reopened={reopened} testId="correlation-reopened" />
       <Bench
-        answer={result && !stale && <WhatHappened current={result} />}
+        run={result}
+        stale={stale}
         tryThis={TRY_THIS.correlation}
         empty="Press Compute correlations. Every pair of columns appears here."
+        action={
+          <button type="button" onClick={() => void run()} disabled={busy || badCount}>
+            {busy ? "Computing…" : "Compute correlations"}
+          </button>
+        }
+        error={error}
         controls={
           <>
             <p>
@@ -250,15 +261,13 @@ function MatrixSection() {
               </Link>
               .
             </p>
-            <label>
-              Numeric columns (2 to 8, one per line or comma-separated; a name with a comma on its
-              own line or in double quotes; empty = the first 8 numeric)
-              <textarea
-                value={columnsText}
-                onChange={(e) => setColumnsText(e.target.value)}
-                rows={3}
-              />
-            </label>
+            <ColumnChecks
+              label="Columns to compare (2 to 8)"
+              columns={columns}
+              value={names}
+              onChange={setNames}
+              note="None ticked means the first 8 columns of numbers."
+            />
             {badCount && (
               <p className="api-error" role="alert">
                 Choose 2 to 8 columns, or none.
@@ -278,14 +287,6 @@ function MatrixSection() {
               </select>
             </label>
             <SaveRun save={save} onChange={setSave} run={stale ? null : result} />
-            <button type="button" onClick={() => void run()} disabled={busy || badCount}>
-              {busy ? "Computing…" : "Compute correlations"}
-            </button>
-            {error && (
-              <p className="api-error" role="alert">
-                {error}
-              </p>
-            )}
           </>
         }
       >
@@ -312,65 +313,6 @@ function MatrixSection() {
               ))}
             </fieldset>
             <Heatmap result={result} method={method} />
-            <p className="note" data-testid="many-tests">
-              {result.many_tests_note}
-            </p>
-            <div className="table-scroll">
-              <table className="data-table" data-testid="correlation-pairs">
-                <caption>
-                  {percent(result.confidence)} intervals (approximate) and two-sided p-values for
-                  &quot;no correlation&quot;; each pair uses the rows where both values are valid.
-                </caption>
-                <thead>
-                  <tr>
-                    <th scope="col">Pair</th>
-                    <th scope="col">n</th>
-                    <th scope="col">Pearson r</th>
-                    <th scope="col">Interval</th>
-                    <th scope="col">p</th>
-                    <th scope="col">Spearman r_s</th>
-                    <th scope="col">Interval</th>
-                    <th scope="col">p</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {result.pairs.map((p) => (
-                    <tr key={`${p.a}-${p.b}`}>
-                      <th scope="row">
-                        {name(p.a)} and {name(p.b)}
-                      </th>
-                      <td>{integer(p.n)}</td>
-                      <td>{num(p.pearson.value)}</td>
-                      <td>{intervalText(p.pearson)}</td>
-                      <td title={P_LABEL[p.pearson.p_label]}>{pText(p.pearson)}</td>
-                      <td>{num(p.spearman.value)}</td>
-                      <td>{intervalText(p.spearman)}</td>
-                      <td title={P_LABEL[p.spearman.p_label]}>
-                        {pText(p.spearman)}
-                        {p.spearman.p_label === "exact_permutation" ? " (exact)" : ""}
-                      </td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-            {result.pairs.some((p) => p.pearson.notes.length + p.spearman.notes.length > 0) && (
-              <ul data-testid="pair-notes">
-                {result.pairs.flatMap((p) =>
-                  [...new Set([...p.pearson.notes, ...p.spearman.notes])].map((note) => (
-                    <li key={`${p.a}-${p.b}-${note}`}>
-                      {name(p.a)} and {name(p.b)}: {note}
-                    </li>
-                  )),
-                )}
-              </ul>
-            )}
-            <p className="note">
-              Pearson&apos;s p-value is {P_LABEL.exact_if_bivariate_normal}. Spearman&apos;s is
-              exact for up to 9 rows without ties, and approximate for more. All of them assume the
-              rows are independent. Rows in time order usually aren&apos;t, which makes p-values too
-              small, so use the time series page for those.
-            </p>
             <h3>Look at a pair</h3>
             <p className="note">
               Pearson&apos;s r only measures a straight line, so check the scatter for a curve or a
@@ -396,8 +338,67 @@ function MatrixSection() {
               Show scatter
             </button>
             {scatter && <PairScatter explore={scatter} />}
-            <CsvDownloads response={result} />
             <BenchDetails checks={result.checks}>
+              <p className="note" data-testid="many-tests">
+                {result.many_tests_note}
+              </p>
+              <div className="table-scroll">
+                <table className="data-table" data-testid="correlation-pairs">
+                  <caption>
+                    {percent(result.confidence)} intervals (approximate) and two-sided p-values for
+                    &quot;no correlation&quot;; each pair uses the rows where both values are valid.
+                  </caption>
+                  <thead>
+                    <tr>
+                      <th scope="col">Pair</th>
+                      <th scope="col">n</th>
+                      <th scope="col">Pearson r</th>
+                      <th scope="col">Interval</th>
+                      <th scope="col">p</th>
+                      <th scope="col">Spearman r_s</th>
+                      <th scope="col">Interval</th>
+                      <th scope="col">p</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {result.pairs.map((p) => (
+                      <tr key={`${p.a}-${p.b}`}>
+                        <th scope="row">
+                          {name(p.a)} and {name(p.b)}
+                        </th>
+                        <td>{integer(p.n)}</td>
+                        <td>{num(p.pearson.value)}</td>
+                        <td>{intervalText(p.pearson)}</td>
+                        <td title={P_LABEL[p.pearson.p_label]}>{pText(p.pearson)}</td>
+                        <td>{num(p.spearman.value)}</td>
+                        <td>{intervalText(p.spearman)}</td>
+                        <td title={P_LABEL[p.spearman.p_label]}>
+                          {pText(p.spearman)}
+                          {p.spearman.p_label === "exact_permutation" ? " (exact)" : ""}
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+              {result.pairs.some((p) => p.pearson.notes.length + p.spearman.notes.length > 0) && (
+                <ul data-testid="pair-notes">
+                  {result.pairs.flatMap((p) =>
+                    [...new Set([...p.pearson.notes, ...p.spearman.notes])].map((note) => (
+                      <li key={`${p.a}-${p.b}-${note}`}>
+                        {name(p.a)} and {name(p.b)}: {note}
+                      </li>
+                    )),
+                  )}
+                </ul>
+              )}
+              <p className="note">
+                Pearson&apos;s p-value is {P_LABEL.exact_if_bivariate_normal}. Spearman&apos;s is
+                exact for up to 9 rows without ties, and approximate for more. All of them assume
+                the rows are independent. Rows in time order usually aren&apos;t, which makes
+                p-values too small, so use the time series page for those.
+              </p>
+              <CsvDownloads response={result} />
               <h3>Assumptions</h3>
               <AssumptionsList assumptions={result.assumptions} />
               <h3>Checks</h3>
@@ -440,6 +441,7 @@ export function CorrelationCoverageLab() {
     setSeed(String(i.seed));
   });
   const key = JSON.stringify([rho, n, reps, confidence, scenario, seed]);
+  useStartingRun("quant.stats.correlation.coverage", key, setResult, setResultKey);
   const stale = result !== null && resultKey !== key;
 
   async function run() {
@@ -477,9 +479,16 @@ export function CorrelationCoverageLab() {
     <>
       <ReopenedNote reopened={reopened} testId="correlation-coverage-reopened" />
       <Bench
-        answer={result && !stale && <WhatHappened current={result} />}
+        run={result}
+        stale={stale}
         tryThis={TRY_THIS.correlationCoverage}
         empty="Press Run coverage simulation to count how many intervals contain the true value."
+        action={
+          <button type="button" onClick={() => void run()} disabled={busy}>
+            {busy ? "Simulating…" : "Run coverage simulation"}
+          </button>
+        }
+        error={error}
         controls={
           <>
             <div className="field-row">
@@ -530,14 +539,6 @@ export function CorrelationCoverageLab() {
                 <input type="number" value={seed} onChange={(e) => setSeed(e.target.value)} />
               </label>
             </div>
-            <button type="button" onClick={() => void run()} disabled={busy}>
-              {busy ? "Simulating…" : "Run coverage simulation"}
-            </button>
-            {error && (
-              <p className="api-error" role="alert">
-                {error}
-              </p>
-            )}
           </>
         }
       >
@@ -565,56 +566,56 @@ export function CorrelationCoverageLab() {
               }))}
               promised={result.confidence}
             />
-            <div className="table-scroll">
-              <table className="data-table" data-testid="coverage-table">
-                <thead>
-                  <tr>
-                    <th scope="col">Interval</th>
-                    <th scope="col">True value</th>
-                    <th scope="col">Contained it</th>
-                    <th scope="col">Coverage</th>
-                    <th scope="col">A perfect method lands in</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {rows.map(({ label, c }) => (
-                    <tr key={label}>
-                      <th scope="row">{label}</th>
-                      <td>{num(c.target)}</td>
-                      <td>
-                        {integer(c.hits)} of {integer(result.replications)}
-                      </td>
-                      <td>{percent(c.coverage)}</td>
-                      <td>
-                        {percent(c.nominal_band_low)} to {percent(c.nominal_band_high)}
-                      </td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-            {result.exact_pearson_coverage !== null && (
-              <p data-testid="exact-coverage">
-                Exact coverage of the Pearson interval for bivariate normal data at this ρ and n:{" "}
-                <strong>{percent(result.exact_pearson_coverage)}</strong> (from the exact
-                distribution of r, not simulated). The method is approximate, so a small gap from{" "}
-                {percent(result.confidence)} is normal.
-              </p>
-            )}
-            {result.scenario === "t3" && (
-              <p className="note" data-testid="heavy-tails">
-                Heavy tails break the interval&apos;s assumption, and no formula gives the exact
-                coverage here, so this count is only what was observed. Spearman&apos;s true value
-                has no formula here either, so it isn&apos;t counted.
-              </p>
-            )}
-            {result.perfect_spearman > 0 && (
-              <p className="note">
-                {integer(result.perfect_spearman)} samples had r_s = ±1: their interval is a single
-                point and counts as a miss.
-              </p>
-            )}
             <BenchDetails checks={result.checks}>
+              <div className="table-scroll">
+                <table className="data-table" data-testid="coverage-table">
+                  <thead>
+                    <tr>
+                      <th scope="col">Interval</th>
+                      <th scope="col">True value</th>
+                      <th scope="col">Contained it</th>
+                      <th scope="col">Coverage</th>
+                      <th scope="col">A perfect method lands in</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {rows.map(({ label, c }) => (
+                      <tr key={label}>
+                        <th scope="row">{label}</th>
+                        <td>{num(c.target)}</td>
+                        <td>
+                          {integer(c.hits)} of {integer(result.replications)}
+                        </td>
+                        <td>{percent(c.coverage)}</td>
+                        <td>
+                          {percent(c.nominal_band_low)} to {percent(c.nominal_band_high)}
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+              {result.exact_pearson_coverage !== null && (
+                <p data-testid="exact-coverage">
+                  Exact coverage of the Pearson interval for bivariate normal data at this ρ and n:{" "}
+                  <strong>{percent(result.exact_pearson_coverage)}</strong> (from the exact
+                  distribution of r, not simulated). The method is approximate, so a small gap from{" "}
+                  {percent(result.confidence)} is normal.
+                </p>
+              )}
+              {result.scenario === "t3" && (
+                <p className="note" data-testid="heavy-tails">
+                  Heavy tails break the interval&apos;s assumption, and no formula gives the exact
+                  coverage here, so this count is only what was observed. Spearman&apos;s true value
+                  has no formula here either, so it isn&apos;t counted.
+                </p>
+              )}
+              {result.perfect_spearman > 0 && (
+                <p className="note">
+                  {integer(result.perfect_spearman)} samples had r_s = ±1: their interval is a
+                  single point and counts as a miss.
+                </p>
+              )}
               <h3>Checks</h3>
               <ChecksTable checks={result.checks} format={num} />
               <AssumptionsList assumptions={result.assumptions} />

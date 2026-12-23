@@ -12,10 +12,12 @@ export default function CollisionsPage() {
       title="Collisions on a line"
       links={
         <>
+          <Link href="/physics/collisions/pi">Count to π with two blocks</Link>
           <Link href="/physics/collisions/discs">Discs in a box</Link>
           <Link href="/physics/gas">Kinetic gas</Link>
         </>
       }
+      words={["pi"]}
       lead="What does a collision keep, and what does it lose?"
       about={
         <>

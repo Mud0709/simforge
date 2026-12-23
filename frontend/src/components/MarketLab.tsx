@@ -19,6 +19,7 @@ import { ReferenceNotice, ReferenceRunPanel } from "./ReferenceRunPanel";
 import { STALE_INPUTS_NOTE, Workspace, runStatus, usePreviousRun } from "./Workspace";
 import { useReferenceRun } from "./useReferenceRun";
 import { useReopenedRun } from "./useReopenedRun";
+import { useStartingRun } from "./useStartingRun";
 
 const MODELS = ["economy.foundations.market"] as const;
 
@@ -32,6 +33,7 @@ export function MarketLab() {
   const previous = usePreviousRun(result);
   const [resultKey, setResultKey] = useState<string | null>(null);
   const currentKey = JSON.stringify(values);
+  useStartingRun("economy.foundations.market", currentKey, setResult, setResultKey);
   const referenceRun = useReferenceRun();
 
   const reopened = useReopenedRun(MODELS, (run) => {

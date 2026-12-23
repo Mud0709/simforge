@@ -160,7 +160,7 @@ export default function GuidePage() {
             <h3>Launch the ball</h3>
             <p>
               Open the <Link href="/physics/projectile">projectile page</Link> and press Launch.
-              With the settings it starts with, the ball lands about 34 m away.
+              With the settings it opens with, the ball lands about 34 m away.
             </p>
           </li>
           <li>
@@ -172,8 +172,8 @@ export default function GuidePage() {
             />
             <h3>Take the air away</h3>
             <p>
-              Set the drag coefficient to 0. Before you launch, guess how much further the ball will
-              go.
+              Set the drag coefficient to 0. The page asks what the range will do. Guess if you want
+              to, then launch.
             </p>
           </li>
           <li>
@@ -185,7 +185,8 @@ export default function GuidePage() {
             />
             <h3>Launch again</h3>
             <p>
-              It lands about 41 m away, and the page says why. The dotted line is your first launch.
+              It lands about 41 m away. The page says why, and whether you guessed right. The dotted
+              line is your first launch.
             </p>
           </li>
         </ol>

@@ -141,7 +141,8 @@ describe("the Monte Carlo story", () => {
     expect(why({ horizon: 2 }, { horizon: 4 })).toContain("the more wrong you could be");
     expect(why({}, { a: 0.5 })).toMatch(/50% less.*how weakly/);
     expect(why({}, { sigma: 2, seed: 2 })).toBeNull();
-    expect(why({}, {})).toBeNull();
+    // Running the same settings again must not take the answer away.
+    expect(why({}, {})).toBe(explain(null, futures({})));
   });
 });
 

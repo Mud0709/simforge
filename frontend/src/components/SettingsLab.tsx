@@ -16,6 +16,7 @@ import { Reproducibility } from "./Reproducibility";
 import { STALE_INPUTS_NOTE, Workspace, runStatus, usePreviousRun } from "./Workspace";
 import { useReferenceRun } from "./useReferenceRun";
 import { useReopenedRun } from "./useReopenedRun";
+import { useStartingRun } from "./useStartingRun";
 
 /** Every model here runs its own checks. */
 type Checked = Extract<ModelResponse, { checks: unknown[] }>;
@@ -66,6 +67,7 @@ export function SettingsLab<R extends Checked>({
   const previous = usePreviousRun(result);
   const [resultKey, setResultKey] = useState<string | null>(null);
   const currentKey = JSON.stringify(values);
+  useStartingRun<ModelId>(model, currentKey, setResult as never, setResultKey);
   const referenceRun = useReferenceRun();
   const reopened = useReopenedRun(models, (run) => setValues(toValues(run.inputs)));
 

@@ -11,6 +11,7 @@ import { reopenedColumns } from "@/lib/quant/reopen";
 import { TRY_THIS } from "@/lib/workspace/tryThis";
 import { AssumptionsList } from "./AssumptionsList";
 import { Bench, BenchDetails } from "./Bench";
+import { ColumnSelect, useColumns } from "./ColumnPicker";
 import { ChecksTable } from "./ChecksTable";
 import { CsvDownloads } from "./CsvDownloads";
 import { Graph, GraphTabs } from "./GraphTabs";
@@ -19,7 +20,8 @@ import { SaveRun } from "./RunName";
 import { parseBounded } from "./SeriesLab";
 import { useReopenedRun } from "./useReopenedRun";
 import { NeedsData } from "./NeedsData";
-import { WhatHappened } from "./WhatHappened";
+import { useStartingRun } from "./useStartingRun";
+import { useStartingSample } from "./useStartingSample";
 
 type Kind = BacktestRequest["strategy"]["kind"];
 type Direction = NonNullable<BacktestRequest["direction"]>;
@@ -206,6 +208,7 @@ export function Charts({ result }: { result: Pick<BacktestResponse, "plot"> }) {
 
 export function BacktestLab() {
   const { dataset, recipe } = useQuantData();
+  const columns = useColumns();
   const [column, setColumn] = useState("");
   const [timeColumn, setTimeColumn] = useState("");
   const [kind, setKind] = useState<Kind>("momentum");
@@ -282,10 +285,16 @@ export function BacktestLab() {
     costText,
     q,
   ]);
+  const fill = () => {
+    setColumn("price");
+    setTimeColumn("date");
+  };
+  const start = useStartingSample("momentum_prices", fill);
+  useStartingRun("quant.backtest.run", key, setResult, setResultKey, start.started);
   const stale = result !== null && resultKey !== key;
   const problem =
     column.trim() === ""
-      ? "Name the price column."
+      ? "Choose the price column."
       : typeof strategy === "string"
         ? strategy
         : costText.trim() === "" || !Number.isFinite(cost) || cost < 0 || cost > 500
@@ -341,19 +350,17 @@ export function BacktestLab() {
     </>
   );
 
-  if (!dataset) {
+  if (!dataset || start.waiting) {
     return (
       <>
         {reopenedNotes}
         <div className="card">
           <NeedsData
+            waiting={start.waiting}
             testId="backtest-needs-profile"
             sample="momentum_prices"
             title="Prices with momentum"
-            onUse={() => {
-              setColumn("price");
-              setTimeColumn("date");
-            }}
+            onUse={fill}
           />
         </div>
       </>
@@ -367,8 +374,16 @@ export function BacktestLab() {
       {reopenedNotes}
       <Bench
         tryThis={TRY_THIS.backtest}
-        answer={result && !stale && <WhatHappened current={result} />}
-        empty="Name the price column, then run the rule. Its path beside buying and holding appears here."
+        run={result}
+        stale={stale}
+        empty="Choose the price column, then run the rule. Its path beside buying and holding appears here."
+        action={
+          <button type="button" onClick={() => void run()} disabled={busy || problem !== null}>
+            {busy ? "Running…" : "Run the backtest"}
+          </button>
+        }
+        problem={column !== "" ? problem : null}
+        error={error}
         controls={
           <>
             <p>
@@ -376,22 +391,19 @@ export function BacktestLab() {
               {recipe.length > 0 ? `, cleaned by a recipe of ${recipe.length} step(s)` : ""}.{" "}
               <Link href="/quant/datasets">Change the file or the recipe</Link>.
             </p>
-            <label>
-              Price column (every value above 0)
-              <input
-                list="dataset-columns"
-                value={column}
-                onChange={(e) => setColumn(e.target.value)}
-              />
-            </label>
-            <label>
-              Date column (optional: without it the file&apos;s row order is the time order)
-              <input
-                list="dataset-columns"
-                value={timeColumn}
-                onChange={(e) => setTimeColumn(e.target.value)}
-              />
-            </label>
+            <ColumnSelect
+              label="Price column (every value above 0)"
+              columns={columns}
+              value={column}
+              onChange={setColumn}
+            />
+            <ColumnSelect
+              label="Date column"
+              columns={columns}
+              value={timeColumn}
+              onChange={setTimeColumn}
+              none="None: use the order of the rows"
+            />
             <label>
               Rule
               <select value={kind} onChange={(e) => setKind(e.target.value as Kind)}>
@@ -476,19 +488,6 @@ export function BacktestLab() {
               Timing: a rule decides at a close using prices up to that close, and trades at the
               next close. Costs are paid from equity when a trade happens.
             </p>
-            {problem && column !== "" && (
-              <p className="api-error" role="alert">
-                {problem}
-              </p>
-            )}
-            <button type="button" onClick={() => void run()} disabled={busy || problem !== null}>
-              {busy ? "Running…" : "Run the backtest"}
-            </button>
-            {error && (
-              <p className="api-error" role="alert">
-                {error}
-              </p>
-            )}
           </>
         }
       >
@@ -507,13 +506,6 @@ export function BacktestLab() {
               </p>
             )}
             <Charts result={result} />
-            <MetricsTable result={result} />
-            <p className="note">
-              The Sharpe ratio and the volatility are scaled to a year by √
-              {result.resolved.periods_per_year}, which assumes the period returns are uncorrelated.
-              A break-even cost is the cost at which the average net return, and so the Sharpe
-              ratio, is exactly zero.
-            </p>
             {result.notes.length > 0 && (
               <ul data-testid="backtest-notes">
                 {result.notes.map((n) => (
@@ -521,8 +513,15 @@ export function BacktestLab() {
                 ))}
               </ul>
             )}
-            <CsvDownloads response={result} />
             <BenchDetails checks={result.checks}>
+              <MetricsTable result={result} />
+              <p className="note">
+                The Sharpe ratio and the volatility are scaled to a year by √
+                {result.resolved.periods_per_year}, which assumes the period returns are
+                uncorrelated. A break-even cost is the cost at which the average net return, and so
+                the Sharpe ratio, is exactly zero.
+              </p>
+              <CsvDownloads response={result} />
               <h3>Assumptions</h3>
               <AssumptionsList assumptions={result.assumptions} />
               <h3>Checks</h3>

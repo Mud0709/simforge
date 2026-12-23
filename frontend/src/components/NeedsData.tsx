@@ -14,6 +14,7 @@ export function NeedsData({
   sample,
   title,
   onUse,
+  waiting = false,
   testId,
 }: {
   sample: SampleId;
@@ -21,6 +22,8 @@ export function NeedsData({
   title: string;
   /** Fills in the page's column names for this sample. */
   onUse?: () => void;
+  /** The page may still open a sample by itself: say so rather than ask for data. */
+  waiting?: boolean;
   testId: string;
 }) {
   const { setDataset } = useQuantData();
@@ -39,6 +42,8 @@ export function NeedsData({
       setLoading(false);
     }
   }
+
+  if (waiting) return <p className="bench-empty">Opening a sample…</p>;
 
   return (
     <div className="needs-data" data-testid={testId}>

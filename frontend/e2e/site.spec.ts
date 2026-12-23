@@ -37,8 +37,14 @@ test("every page has the footer, and its links work", async ({ page }) => {
   await expect(page.getByRole("heading", { level: 1, name: "About SimForge" })).toBeVisible();
 });
 
-test("a Quant page with no data offers its sample and fills in the columns", async ({ page }) => {
+test("a Quant page opens on its sample, and still offers it if that can't be loaded", async ({
+  page,
+}) => {
   await page.goto("/quant/regression");
+  await expect(page.getByTestId("regression-dataset")).toHaveText("sample: unequal spread");
+  await expect(page.getByTestId("why")).toBeVisible();
+  await page.route("**/starting/*.json", (r) => r.fulfill({ status: 404 }));
+  await page.reload();
   await page.getByRole("button", { name: "Use the sample" }).click();
   await expect(page.getByTestId("regression-dataset")).toHaveText("sample: unequal spread");
   await page.getByRole("button", { name: "Fit", exact: true }).click();

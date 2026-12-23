@@ -27,6 +27,7 @@ import { ReferenceNotice, ReferenceRunPanel } from "./ReferenceRunPanel";
 import { STALE_INPUTS_NOTE, Workspace, runStatus, usePreviousRun } from "./Workspace";
 import { useReferenceRun } from "./useReferenceRun";
 import { useReopenedRun } from "./useReopenedRun";
+import { useStartingRun } from "./useStartingRun";
 
 const MODELS = ["economy.foundations.intervention"] as const;
 
@@ -46,6 +47,7 @@ export function InterventionLab() {
   const [resultKey, setResultKey] = useState<string | null>(null);
   const request = toInterventionRequest(form);
   const currentKey = JSON.stringify(request);
+  useStartingRun("economy.foundations.intervention", currentKey, setResult, setResultKey);
   const referenceRun = useReferenceRun();
 
   const reopened = useReopenedRun(MODELS, (run) => {

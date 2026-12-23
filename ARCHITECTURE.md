@@ -330,7 +330,23 @@ when those pages' layout changes.
 **Studies have their own pages.** Best angle, resonance, the four NK3 studies, cleaning,
 out-of-sample and the interval simulations used to sit below another model's page. Each now has
 a route and a menu entry. Those that are not a stored-run workspace use `Bench`: settings left,
-result right.
+result right, with the same change sentence, key numbers and guess. `lib/workspace/settings.ts` names
+each setting for the sentence, and its test fails when a setting of a starting run has no name.
+
+**A page opens on a real run.** `public/starting/<model id>.json` holds the request a page's default
+form sends and the server's answer to it. `useStartingRun` shows it when the page opens, and it counts as
+the run before the visitor's first one. It is not saved and has no run id of its own. The files are
+written by `scripts/starting-runs.mjs`, which presses each page's own run button, so the defaults are
+kept in one place. `tests/api/test_starting_runs.py` needs one file per model and computes each one again:
+a model that changes without its file being remade fails there. `e2e/starting-runs.spec.ts` checks
+the other half: that each page's form still sends the stored request. A page opened on a saved run skips it.
+
+**Guess first.** While the settings differ from the result, `GuessFirst` asks whether the headline number
+will go up, down or stay the same. It can be ignored. `lib/workspace/guess.ts` marks the guess from the two
+results, with the same rounding the page shows, so "stayed the same" means the number on screen did.
+
+**Words on this page.** `lib/words.ts` has one plain line for each term a page shows; `ModelPage`
+lists the ones its page uses.
 
 **Real-life scene on top, data below.** The scene carries text labels where they help (the
 cannon: angle, maximum height, range); the graphs mark the start, the highest point and the
@@ -1279,6 +1295,10 @@ network, changes results from day to day and breaks replay.
    response union in `api/outputs.py` and `lib/api/models.ts`, give it CSV tables
    (`lib/export/tables.ts`), reference curves (`lib/reference/overlay.ts`) and its stored
    fields (`lib/reference/compare.ts`), and add a case to `e2e/stored-fields.spec.ts`.
+   Give it a starting run: a line in `scripts/starting-pages.mjs`, `useStartingRun` in the lab, then
+   `node scripts/starting-runs.mjs <model id>` with the app running. Remake the file whenever the
+   model or the page's defaults change. A `Bench` page also names its settings in
+   `lib/workspace/settings.ts`.
 5. Add a chapter to the lab's learning guide (`docs/`).
 
 ## Deliberately not included (yet)

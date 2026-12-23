@@ -2010,9 +2010,9 @@ differ from what's committed, so the two sides can't silently drift apart. (Run
 `frontend/src/**/*.test.ts(x)` (UI logic, with the network faked), and `frontend/e2e/`
 (the whole stack in a real browser).
 
-### [1] The form submit handler: `frontend/src/components/IntegratorLab.tsx:85-108`
+### [1] The form submit handler: `frontend/src/components/IntegratorLab.tsx:87-110`
 
-<!-- src: frontend/src/components/IntegratorLab.tsx:85-108 -->
+<!-- src: frontend/src/components/IntegratorLab.tsx:87-110 -->
 ```tsx
   async function onSubmit(e: FormEvent) {
     e.preventDefault();
@@ -2807,6 +2807,17 @@ or you cannot say what did it. A preset button moves several settings in one cli
 page names the preset ("You loaded “Equal shares”.") and doesn't count them. The number it reports is
 the one your setting is about: longer contact time is about the force, not the energy.
 
+**A page is never blank.** A new visitor used to see a form and an empty space. Now every page opens
+on a run of its own default settings, worked out beforehand and stored in `public/starting/`. It is a
+real answer from the server, not a drawing: a script opens each page, presses Run and keeps the reply,
+and a backend test runs the same request again and compares. It also counts as the run before yours,
+so your very first change already gets a "what changed" sentence.
+
+**Guess first.** Change a setting and the page asks whether its main number will go up, go down or stay the
+same. You can ignore it and press Run. If you do guess, the result says whether you were right.
+A wrong guess is the useful kind: it shows you which part of your picture needs fixing, and you only
+notice it if you committed to an answer first (`lib/workspace/guess.ts`).
+
 **The question and its answer.** Under each page's name is the one question it can answer, such as
 "Which angle throws furthest?". After a run the page answers it in the question's own words: "About
 42.5° throws furthest here, reaching 34.2 m." Each answer is a small function that reads the
@@ -2887,6 +2898,9 @@ only. The results, the table and the export still hold the computed samples (`li
 The physics integrators had a *discretisation* error that shrank with the step size. Why does
 the Solow model have none, even though it is also computed one step at a time? (Hint:
 Economy guide 1.4.)
+
+Try it on the projectile page: raise the mass from 1 kg to 3 kg and guess first. Then set the drag to
+0 and do it again. Why does the answer change?
 
 And for the layout: a run's energy check fails. Where on the page must that be said, and why is
 "it is in the checks table" not good enough?

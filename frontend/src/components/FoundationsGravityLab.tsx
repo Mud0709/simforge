@@ -32,6 +32,7 @@ import { ReferenceNotice, ReferenceRunPanel } from "./ReferenceRunPanel";
 import { STALE_INPUTS_NOTE, Workspace, runStatus, usePreviousRun } from "./Workspace";
 import { useReferenceRun } from "./useReferenceRun";
 import { useReopenedRun } from "./useReopenedRun";
+import { useStartingRun } from "./useStartingRun";
 
 const MODELS = ["physics.foundations.gravity"] as const;
 
@@ -52,6 +53,7 @@ export function FoundationsGravityLab() {
   const previous = usePreviousRun(result);
   const [resultKey, setResultKey] = useState<string | null>(null);
   const currentKey = JSON.stringify([kind, values]);
+  useStartingRun("physics.foundations.gravity", currentKey, setResult, setResultKey);
   const referenceRun = useReferenceRun();
 
   const load = (r: Stored) => {

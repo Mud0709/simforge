@@ -1,4 +1,4 @@
-import { render, screen } from "@testing-library/react";
+import { render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { useState } from "react";
 
@@ -55,7 +55,7 @@ describe("RecipeEditor", () => {
 
     await user.selectOptions(screen.getByLabelText("New step"), "sort");
     await user.click(screen.getByRole("button", { name: "Add step" }));
-    await user.type(screen.getByLabelText("Column (step 1)"), "city");
+    await user.selectOptions(screen.getByLabelText("Column (step 1)"), "city");
     await user.selectOptions(screen.getByLabelText("New step"), "drop_duplicates");
     await user.click(screen.getByRole("button", { name: "Add step" }));
     expect(latest).toEqual([
@@ -70,7 +70,7 @@ describe("RecipeEditor", () => {
     expect(latest).toEqual([{ op: "sort", column: "city", descending: false }]);
   });
 
-  it("turns list fields into one name per line and empty bounds into null", async () => {
+  it("lists ticked columns in the order they were ticked, and turns empty bounds into null", async () => {
     const user = userEvent.setup();
     let latest: RecipeStep[] = [];
     render(
@@ -79,11 +79,10 @@ describe("RecipeEditor", () => {
         onSteps={(s) => (latest = s)}
       />,
     );
-    await user.type(
-      screen.getByLabelText("Columns (one per line) (step 1)"),
-      "city{enter} temp_c ",
-    );
-    expect(latest[0]).toEqual({ op: "drop_columns", columns: ["city", "temp_c"] });
+    const columns = within(screen.getByRole("group", { name: "Columns (step 1)" }));
+    await user.click(columns.getByRole("checkbox", { name: "temp_c" }));
+    await user.click(columns.getByRole("checkbox", { name: "city" }));
+    expect(latest[0]).toEqual({ op: "drop_columns", columns: ["temp_c", "city"] });
     const min = screen.getByLabelText("Minimum (optional) (step 2)");
     await user.type(min, "5");
     expect(latest[1]).toMatchObject({ min: "5" });
@@ -114,7 +113,7 @@ describe("RecipeEditor", () => {
     expect(() => parseRecipeJson("{}")).toThrow();
   });
 
-  it("shows names with outer spaces or line breaks as pasted, without looping", async () => {
+  it("keeps pasted names exactly, with outer spaces or line breaks", async () => {
     const user = userEvent.setup();
     let latest: RecipeStep[] = [];
     render(<Harness onSteps={(s) => (latest = s)} />);
@@ -126,11 +125,11 @@ describe("RecipeEditor", () => {
     await user.click(screen.getByRole("button", { name: "Load JSON" }));
     // Sent exactly as pasted: a trimmed name could be another column.
     expect(latest).toEqual([{ op: "drop_columns", columns: [" city ", "", "a\nb"] }]);
-    const names = screen.getByLabelText(/^Columns/);
-    expect(names).toHaveValue(" city \n\na\nb");
-    // Editing it by hand goes back to one trimmed name per line.
-    await user.type(names, "2");
-    expect(latest).toEqual([{ op: "drop_columns", columns: ["city", "a", "b2"] }]);
+    // Both are ticked in the list, beside the file's own columns, and unticking takes only one.
+    const ticked = screen.getAllByRole("checkbox", { checked: true });
+    expect(ticked).toHaveLength(2);
+    await user.click(ticked[0]!);
+    expect(latest).toEqual([{ op: "drop_columns", columns: ["", "a\nb"] }]);
   });
 
   it("refuses a field of the wrong type with the step's number", () => {

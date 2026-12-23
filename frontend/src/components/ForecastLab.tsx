@@ -17,6 +17,7 @@ import { reopenedColumns } from "@/lib/quant/reopen";
 import { TRY_THIS } from "@/lib/workspace/tryThis";
 import { AssumptionsList } from "./AssumptionsList";
 import { Bench, BenchDetails } from "./Bench";
+import { ColumnSelect, useColumns } from "./ColumnPicker";
 import { ChecksTable } from "./ChecksTable";
 import { CoverageChart } from "./CoverageChart";
 import { IntervalScene } from "./animation/IntervalScene";
@@ -27,8 +28,9 @@ import { ReopenedNote } from "./ReopenedNote";
 import { SaveRun } from "./RunName";
 import { useReopenedRun } from "./useReopenedRun";
 import { NeedsData } from "./NeedsData";
-import { WhatHappened } from "./WhatHappened";
 import { parseBounded } from "./SeriesLab";
+import { useStartingRun } from "./useStartingRun";
+import { useStartingSample } from "./useStartingSample";
 
 type Method = ForecastResponse["resolved"]["methods"][number];
 type Scenario = ForecastCoverageResponse["scenario"];
@@ -315,6 +317,7 @@ const COVERAGE_MODELS = ["quant.series.forecast.coverage"] as const;
 
 function ForecastSection() {
   const { dataset, recipe } = useQuantData();
+  const columns = useColumns();
   const [column, setColumn] = useState("");
   const [timeColumn, setTimeColumn] = useState("");
   const [log, setLog] = useState(false);
@@ -395,10 +398,17 @@ function ForecastSection() {
     origins,
     initial,
   ]);
+  const fill = () => {
+    setColumn("co2_ppm");
+    setTimeColumn("month");
+    setPeriodText("12");
+  };
+  const start = useStartingSample("mauna_loa_co2", fill);
+  useStartingRun("quant.series.forecast", key, setResult, setResultKey, start.started);
   const stale = result !== null && resultKey !== key;
   const problem =
     column.trim() === ""
-      ? "Name the column to forecast."
+      ? "Choose the column to forecast."
       : horizon === "bad"
         ? "The horizon is a whole number from 1 to 100 (or empty for the default)."
         : period === "bad"
@@ -470,20 +480,17 @@ function ForecastSection() {
     }
   }
 
-  if (!dataset) {
+  if (!dataset || start.waiting) {
     return (
       <>
         <ReopenedNote reopened={reopened} testId="forecast-reopened" />
         <div className="card">
           <NeedsData
+            waiting={start.waiting}
             testId="forecast-needs-profile"
             sample="mauna_loa_co2"
             title="Carbon dioxide in the air, measured every month since 1959,"
-            onUse={() => {
-              setColumn("co2_ppm");
-              setTimeColumn("month");
-              setPeriodText("12");
-            }}
+            onUse={fill}
           />
         </div>
       </>
@@ -494,8 +501,16 @@ function ForecastSection() {
       <ReopenedNote reopened={reopened} testId="forecast-reopened" />
       <Bench
         tryThis={TRY_THIS.forecast}
-        answer={result && !stale && <WhatHappened current={result} />}
-        empty="Name a column, then press Forecast. The forecast and its intervals appear here."
+        run={result}
+        stale={stale}
+        empty="Choose a column, then press Forecast. The forecast and its intervals appear here."
+        action={
+          <button type="button" onClick={() => void run()} disabled={busy || problem !== null}>
+            {busy ? "Forecasting…" : "Forecast"}
+          </button>
+        }
+        problem={column !== "" ? problem : null}
+        error={error}
         controls={
           <>
             <p>
@@ -503,22 +518,14 @@ function ForecastSection() {
               {recipe.length > 0 ? `, cleaned by a recipe of ${recipe.length} step(s)` : ""}.{" "}
               <Link href="/quant/datasets">Change the file or the recipe</Link>.
             </p>
-            <label>
-              Column (numeric)
-              <input
-                list="dataset-columns"
-                value={column}
-                onChange={(e) => setColumn(e.target.value)}
-              />
-            </label>
-            <label>
-              Date column (optional: without it the file&apos;s row order is the time order)
-              <input
-                list="dataset-columns"
-                value={timeColumn}
-                onChange={(e) => setTimeColumn(e.target.value)}
-              />
-            </label>
+            <ColumnSelect label="Column" columns={columns} value={column} onChange={setColumn} />
+            <ColumnSelect
+              label="Date column"
+              columns={columns}
+              value={timeColumn}
+              onChange={setTimeColumn}
+              none="None: use the order of the rows"
+            />
             <label className="checkbox">
               <input type="checkbox" checked={log} onChange={(e) => setLog(e.target.checked)} />
               Forecast the log (every value above 0; the point becomes the median)
@@ -578,19 +585,6 @@ function ForecastSection() {
               />
             </label>
             <SaveRun save={save} onChange={setSave} run={stale ? null : result} />
-            {problem && column !== "" && (
-              <p className="api-error" role="alert">
-                {problem}
-              </p>
-            )}
-            <button type="button" onClick={() => void run()} disabled={busy || problem !== null}>
-              {busy ? "Forecasting…" : "Forecast"}
-            </button>
-            {error && (
-              <p className="api-error" role="alert">
-                {error}
-              </p>
-            )}
           </>
         }
       >
@@ -636,21 +630,6 @@ function ForecastSection() {
                 </Graph>
               )}
             </GraphTabs>
-            <dl className="fit-summary" data-testid="forecast-summary">
-              <dt>Values</dt>
-              <dd>{integer(result.resolved.t)}</dd>
-              <dt>Horizon</dt>
-              <dd>{result.resolved.horizon} steps ahead</dd>
-              <dt>Benchmark</dt>
-              <dd>{NAMES[result.resolved.benchmark]}</dd>
-            </dl>
-            {result.plot.k > 1 && (
-              <p className="note">
-                The history shows every {result.plot.k}th value plus the last{" "}
-                {2 * result.resolved.horizon}; every statistic uses all of them.
-              </p>
-            )}
-            <ForecastTable result={result} />
             {result.notes.length > 0 && (
               <ul data-testid="forecast-notes">
                 {result.notes.map((n) => (
@@ -658,10 +637,25 @@ function ForecastSection() {
                 ))}
               </ul>
             )}
-            <Accuracy result={result} />
-            <ArSection result={result} />
-            <CsvDownloads response={result} />
             <BenchDetails checks={result.checks}>
+              <dl className="fit-summary" data-testid="forecast-summary">
+                <dt>Values</dt>
+                <dd>{integer(result.resolved.t)}</dd>
+                <dt>Horizon</dt>
+                <dd>{result.resolved.horizon} steps ahead</dd>
+                <dt>Benchmark</dt>
+                <dd>{NAMES[result.resolved.benchmark]}</dd>
+              </dl>
+              {result.plot.k > 1 && (
+                <p className="note">
+                  The history shows every {result.plot.k}th value plus the last{" "}
+                  {2 * result.resolved.horizon}; every statistic uses all of them.
+                </p>
+              )}
+              <ForecastTable result={result} />
+              <Accuracy result={result} />
+              <ArSection result={result} />
+              <CsvDownloads response={result} />
               <h3>Assumptions</h3>
               <AssumptionsList assumptions={result.assumptions} />
               <h3>Checks</h3>
@@ -704,6 +698,7 @@ export function ForecastCoverageLab() {
     setSeed(String(i.seed));
   });
   const key = JSON.stringify([scenario, n, horizon, reps, level, seed]);
+  useStartingRun("quant.series.forecast.coverage", key, setResult, setResultKey);
   const stale = result !== null && resultKey !== key;
   const latest = useRef(0);
 
@@ -738,8 +733,15 @@ export function ForecastCoverageLab() {
       <ReopenedNote reopened={reopened} testId="forecast-coverage-reopened" />
       <Bench
         tryThis={TRY_THIS.forecastCoverage}
-        answer={result && !stale && <WhatHappened current={result} />}
+        run={result}
+        stale={stale}
         empty="Press Run coverage simulation. The share of futures caught by the intervals appears here."
+        action={
+          <button type="button" onClick={() => void run()} disabled={busy}>
+            {busy ? "Simulating…" : "Run coverage simulation"}
+          </button>
+        }
+        error={error}
         controls={
           <>
             <div className="field-row">
@@ -777,14 +779,6 @@ export function ForecastCoverageLab() {
                 <input type="number" value={seed} onChange={(e) => setSeed(e.target.value)} />
               </label>
             </div>
-            <button type="button" onClick={() => void run()} disabled={busy}>
-              {busy ? "Simulating…" : "Run coverage simulation"}
-            </button>
-            {error && (
-              <p className="api-error" role="alert">
-                {error}
-              </p>
-            )}
           </>
         }
       >
@@ -812,43 +806,43 @@ export function ForecastCoverageLab() {
               }))}
               promised={result.level}
             />
-            <div className="table-scroll">
-              <table className="data-table" data-testid="forecast-coverage-table">
-                <thead>
-                  <tr>
-                    <th scope="col">Interval</th>
-                    <th scope="col">Caught the future value</th>
-                    <th scope="col">Coverage</th>
-                    <th scope="col">Exact coverage</th>
-                    <th scope="col">99.9% band</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {result.rows.map((r) => (
-                    <tr key={r.row}>
-                      <th scope="row">{ROWS[r.row] ?? r.row}</th>
-                      <td>
-                        {integer(r.hits)} of {integer(result.replications)}
-                      </td>
-                      <td>{percent(r.coverage)}</td>
-                      <td>{r.exact === null ? "observed only" : percent(r.exact)}</td>
-                      <td>
-                        {r.band_low === null || r.band_high === null
-                          ? "—"
-                          : `${percent(r.band_low)} to ${percent(r.band_high)}`}
-                      </td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-            <p className="note">
-              With the true σ or the true parameters an interval is exact. With σ estimated, a z
-              interval is a little too narrow; for naive and drift on a random walk the shortfall is
-              known exactly (Student-t). The fitted AR(1) treats its estimates as known, so its
-              coverage is only observed.
-            </p>
             <BenchDetails checks={result.checks}>
+              <div className="table-scroll">
+                <table className="data-table" data-testid="forecast-coverage-table">
+                  <thead>
+                    <tr>
+                      <th scope="col">Interval</th>
+                      <th scope="col">Caught the future value</th>
+                      <th scope="col">Coverage</th>
+                      <th scope="col">Exact coverage</th>
+                      <th scope="col">99.9% band</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {result.rows.map((r) => (
+                      <tr key={r.row}>
+                        <th scope="row">{ROWS[r.row] ?? r.row}</th>
+                        <td>
+                          {integer(r.hits)} of {integer(result.replications)}
+                        </td>
+                        <td>{percent(r.coverage)}</td>
+                        <td>{r.exact === null ? "observed only" : percent(r.exact)}</td>
+                        <td>
+                          {r.band_low === null || r.band_high === null
+                            ? "—"
+                            : `${percent(r.band_low)} to ${percent(r.band_high)}`}
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+              <p className="note">
+                With the true σ or the true parameters an interval is exact. With σ estimated, a z
+                interval is a little too narrow; for naive and drift on a random walk the shortfall
+                is known exactly (Student-t). The fitted AR(1) treats its estimates as known, so its
+                coverage is only observed.
+              </p>
               <h3>Checks</h3>
               <ChecksTable checks={result.checks} format={num} />
               <AssumptionsList assumptions={result.assumptions} />

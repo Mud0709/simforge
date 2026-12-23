@@ -28,6 +28,7 @@ import { ReferenceNotice, ReferenceRunPanel } from "./ReferenceRunPanel";
 import { STALE_INPUTS_NOTE, Workspace, runStatus, usePreviousRun } from "./Workspace";
 import { useReferenceRun } from "./useReferenceRun";
 import { useReopenedRun } from "./useReopenedRun";
+import { useStartingRun } from "./useStartingRun";
 
 const MODELS = ["physics.foundations.graphing"] as const;
 
@@ -50,6 +51,7 @@ export function GraphingLab() {
   const referenceRun = useReferenceRun();
   const parsed = parsePoints(text);
   const currentKey = JSON.stringify(parsed.points);
+  useStartingRun("physics.foundations.graphing", currentKey, setResult, setResultKey);
 
   const reopened = useReopenedRun(MODELS, (run) => setText(formatPoints(pointsOf(run.inputs))));
 

@@ -34,9 +34,10 @@ import { NumberField } from "./NumberField";
 import { PresetButtons } from "./Presets";
 import { ReferenceNotice, ReferenceRunPanel } from "./ReferenceRunPanel";
 import { STALE_INPUTS_NOTE, Workspace, runStatus, usePreviousRun } from "./Workspace";
-import { CollisionScene } from "./animation/CollisionScene";
+import { CollisionScene, samplesToShow } from "./animation/CollisionScene";
 import { useReferenceRun } from "./useReferenceRun";
 import { useReopenedRun } from "./useReopenedRun";
+import { useStartingRun } from "./useStartingRun";
 
 const LINE_MODELS = ["physics.collisions.line"] as const;
 const WALLS = [WALL_FIELD("left_wall", "Left wall"), WALL_FIELD("right_wall", "Right wall")];
@@ -52,6 +53,22 @@ export function CollisionsLab() {
   const [run, setRun] = useState<LoggedRun | null>(null);
   const reopened = useReopenedRun(LINE_MODELS, (r) => setRun(r));
   return <LineLab key={run?.run_id} reopenedRun={run} reopened={reopened} />;
+}
+
+/** The part of the motion the picture shows; the graphs always show all of it. */
+function shownMotion({ samples, events, events_total, left_wall, right_wall }: LineResponse) {
+  const open = left_wall == null || right_wall == null;
+  // With more collisions than rows, the last one's time is not known.
+  const last = events.length === events_total ? (events.at(-1)?.t ?? null) : null;
+  const n = samplesToShow(samples.t, last, open);
+  if (n === samples.t.length) return samples;
+  const cut = (rows: readonly (readonly number[])[]) => rows.map((r) => r.slice(0, n));
+  return {
+    t: samples.t.slice(0, n),
+    x: cut(samples.x),
+    v: cut(samples.v),
+    runsTo: samples.t.at(-1),
+  };
 }
 
 function LineLab({
@@ -76,6 +93,7 @@ function LineLab({
   const previous = usePreviousRun(result);
   const [resultKey, setResultKey] = useState<string | null>(null);
   const currentKey = JSON.stringify([values, blocks]);
+  useStartingRun("physics.collisions.line", currentKey, setResult, setResultKey);
   const referenceRun = useReferenceRun();
 
   useEffect(() => {
@@ -252,10 +270,9 @@ function LineLab({
         result && (
           <CollisionScene
             key={result.metadata.run_id}
-            t={result.samples.t}
-            x={result.samples.x}
-            v={result.samples.v}
+            {...shownMotion(result)}
             widths={result.blocks.map((b) => b.width)}
+            masses={result.blocks.map((b) => b.mass)}
             leftWall={result.left_wall ?? null}
             rightWall={result.right_wall ?? null}
             eventTimes={result.events.map((e) => e.t)}

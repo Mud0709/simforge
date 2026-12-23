@@ -191,6 +191,10 @@ Performance work and a job queue only if measurement shows a need.
   collisions on pages of their own; economics curves that slide between two results; intervals that
   land one by one; CO₂ and oil prices bundled with their sources (built 2026-12-23 on
   `feature/moving-pictures`; ARCHITECTURE decision 39).
+- **Pages that open on a result** 🔜: every page starts on a run of its default settings, asks for a
+  guess before a rerun, explains its terms and fits a phone; the Quant pages say what changed and pick
+  columns from a list (built 2026-12-23 on `feature/starting-picture-and-predict`; ARCHITECTURE
+  decision 11).
 - The rest of the phase (named studies, report export, Docker) is not started.
 
 ---

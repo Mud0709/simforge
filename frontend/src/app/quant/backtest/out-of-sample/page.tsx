@@ -10,6 +10,7 @@ export default function OutOfSamplePage() {
   return (
     <ModelPage
       title="Out-of-sample test"
+      words={["outOfSample", "walkForward", "sharpe", "drawdown", "longShort", "bootstrap"]}
       lead="Does the rule still work on prices it never saw?"
       links={
         <>

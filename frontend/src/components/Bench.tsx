@@ -1,65 +1,101 @@
 "use client";
 
-import { isValidElement, useEffect, useRef, type ReactNode } from "react";
+import { useMemo, type ReactNode } from "react";
 
 import type { ModelResponse, ValidationCheck } from "@/lib/api/client";
 import { useRunning } from "@/lib/api/running";
+import { readings } from "@/lib/workspace/readings";
+import { BENCH_CASES, settingsOf } from "@/lib/workspace/settings";
 import { checksWarning } from "@/lib/workspace/warnings";
 import { AnswerPoints } from "./AnswerPoints";
 import { CancelRun } from "./CancelRun";
-import { TryThis } from "./Workspace";
+import { GuessFirst, useGuess } from "./GuessFirst";
+import { WhatHappened } from "./WhatHappened";
+import { KeyNumbers, TryThis, useDetailsOpen, usePreviousRun, useShowAnswer } from "./Workspace";
 
 /**
- * The Quant pages' version of the simulator layout: settings and the run button on the left,
- * what came out on the right, graphs first. A page can hold several, each a question of its own.
+ * The simulator layout for a page that answers with one study: settings on the left; on the
+ * right the run button, what the last change did, the key numbers, then the graphs. A page can
+ * hold several, each a question of its own.
  */
 export function Bench({
   controls,
+  action,
+  problem = null,
+  error = null,
   empty,
   tryThis = [],
-  answer = null,
+  run,
+  stale = false,
+  cases = BENCH_CASES,
   children,
 }: {
   controls: ReactNode;
+  /** The run button, or nothing while the page has no data to run on. */
+  action?: ReactNode;
+  /** What to fix before it can run, and why the last run failed: said beside the button. */
+  problem?: string | null;
+  error?: string | null;
   /** Questions to try, one at a time, above the settings. */
   tryThis?: readonly string[];
-  /** `<WhatHappened>` for the run on screen, or null when there is none or it is out of date. */
-  answer?: ReactNode;
+  /** The run on screen, and whether the settings have moved on since. */
+  run: ModelResponse | null;
+  stale?: boolean;
+  /** Choices that bring settings of their own, so a switch between them can be named. */
+  cases?: readonly { kind: string; label: string }[];
   /** What the right side says before there is a result. */
   empty: string;
   /** The result, or null before the first run. */
   children: ReactNode;
 }) {
-  // Long forms put the run button far below the answer: bring a new answer into view.
   const running = useRunning();
-  const shown = useRef<HTMLDivElement>(null);
-  const { previous = null, current: run = null } = isValidElement<{
-    previous?: ModelResponse | null;
-    current?: ModelResponse;
-  }>(answer)
-    ? answer.props
-    : {};
-  useEffect(() => {
-    const box = run ? shown.current?.getBoundingClientRect() : null;
-    if (!box || (box.top >= 0 && box.bottom <= window.innerHeight)) return;
-    const still = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
-    shown.current?.scrollIntoView?.({ block: "start", behavior: still ? "auto" : "smooth" });
-  }, [run]);
+  const previous = usePreviousRun(run);
+  const guess = useGuess(previous, run);
+  const numbers = useMemo(() => (run ? readings(run) : null), [run]);
+  const shown = useShowAnswer<HTMLDivElement>(run);
   return (
-    <AnswerPoints previous={previous} current={run}>
+    <AnswerPoints previous={previous} current={stale ? null : run}>
       <p className="sr-only" aria-live="polite">
         {running ? "Running…" : children ? "The results are on this page." : ""}
       </p>
       <div className="bench">
         <div className="card bench-controls">
           {tryThis.length > 0 && <TryThis questions={tryThis} heading="h2" />}
-          {controls}
-          <CancelRun />
+          {guess.watch(controls)}
+        </div>
+        {/* A strip of its own, so a phone can keep it at the bottom of the screen. */}
+        <div className="card bench-run">
+          {(action || problem || error) && (
+            <div className="run-bar">
+              {action}
+              <CancelRun />
+              {problem && (
+                <p className="api-error" role="alert">
+                  {problem}
+                </p>
+              )}
+              {error && (
+                <p className="api-error" role="alert">
+                  {error}
+                </p>
+              )}
+            </div>
+          )}
+          {stale && <GuessFirst {...guess.ask} />}
         </div>
         <div className="card bench-result">
-          {answer && (
+          {run && (
             <div ref={shown} className="bench-answer">
-              {answer}
+              {!stale && (
+                <WhatHappened
+                  previous={previous}
+                  current={run}
+                  fields={settingsOf(run)}
+                  cases={cases}
+                  guess={guess.outcome}
+                />
+              )}
+              {numbers && <KeyNumbers numbers={numbers} stale={stale} />}
             </div>
           )}
           {children ? children : <p className="bench-empty">{empty}</p>}
@@ -70,8 +106,8 @@ export function Bench({
 }
 
 /**
- * Assumptions and checks: always one click away, never in front of the result. A check that
- * failed, or could not decide, is said above the fold.
+ * Tables, assumptions and checks: always one click away, never in front of the result. A check
+ * that failed, or could not decide, is said above the fold.
  */
 export function BenchDetails({
   checks,
@@ -81,11 +117,18 @@ export function BenchDetails({
   children: ReactNode;
 }) {
   const warning = checksWarning(checks);
+  const [open, setOpen] = useDetailsOpen();
   return (
     <>
       {warning && <p className="ws-warnings">{warning}</p>}
-      <details className="bench-details">
-        <summary>Assumptions and checks</summary>
+      <details
+        className="bench-details"
+        open={open}
+        onToggle={(e) => {
+          if (e.currentTarget.open !== open) setOpen(e.currentTarget.open);
+        }}
+      >
+        <summary>Full results, checks and assumptions</summary>
         {children}
       </details>
     </>

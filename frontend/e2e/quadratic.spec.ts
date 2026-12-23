@@ -86,7 +86,7 @@ test("sweep the launch angle with quadratic drag, pin it, find it in the log and
   await expect(chart.locator(".main-svg").first()).toBeVisible();
 
   const checks = page.getByRole("region", { name: "Angle sweep: checks over every run" });
-  await unfold(page, "Assumptions and checks");
+  await unfold(page, "Full results, checks and assumptions");
   await expect(checks.getByTestId("check-energy_balance")).toContainText("Pass");
   await expect(checks.getByText(/largest value \/ threshold is at/).first()).toBeVisible();
   await expect(

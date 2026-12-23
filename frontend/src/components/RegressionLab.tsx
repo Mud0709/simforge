@@ -13,10 +13,10 @@ import {
 import { formatSig } from "@/lib/format";
 import { requestError, requestSource, useQuantData } from "@/lib/quant/dataset";
 import { reopenedColumns } from "@/lib/quant/reopen";
-import { parseNames } from "@/lib/quant/names";
 import { TRY_THIS } from "@/lib/workspace/tryThis";
 import { AssumptionsList } from "./AssumptionsList";
 import { Bench, BenchDetails } from "./Bench";
+import { ColumnChecks, ColumnSelect, useColumns } from "./ColumnPicker";
 import { ChecksTable } from "./ChecksTable";
 import { CoverageChart } from "./CoverageChart";
 import { IntervalScene } from "./animation/IntervalScene";
@@ -27,7 +27,8 @@ import { ReopenedNote } from "./ReopenedNote";
 import { SaveRun } from "./RunName";
 import { useReopenedRun } from "./useReopenedRun";
 import { NeedsData } from "./NeedsData";
-import { WhatHappened } from "./WhatHappened";
+import { useStartingRun } from "./useStartingRun";
+import { useStartingSample } from "./useStartingSample";
 
 type Confidence = 0.9 | 0.95 | 0.99;
 type Hc = "HC0" | "HC1" | "HC2" | "HC3";
@@ -261,8 +262,9 @@ const COVERAGE_MODELS = ["quant.stats.ols.coverage"] as const;
 
 function FitSection() {
   const { dataset, recipe } = useQuantData();
+  const columns = useColumns();
   const [response, setResponse] = useState("");
-  const [predictorsText, setPredictorsText] = useState("");
+  const [predictors, setPredictors] = useState<string[]>([]);
   const [intercept, setIntercept] = useState(true);
   const [confidence, setConfidence] = useState<Confidence>(0.95);
   const [robust, setRobust] = useState<Hc[]>(["HC3"]);
@@ -291,7 +293,7 @@ function FitSection() {
         ["date column", inputs.time_column],
       ]);
       setResponse(cols.name(inputs.response));
-      setPredictorsText(inputs.predictors.map(cols.name).filter(Boolean).join("\n"));
+      setPredictors(inputs.predictors.map(cols.name).filter(Boolean));
       setTimeColumn(cols.name(inputs.time_column));
       setIntercept(inputs.intercept);
       setConfidence(inputs.confidence);
@@ -300,7 +302,7 @@ function FitSection() {
     },
     {
       response: [response, setResponse],
-      predictorsText: [predictorsText, setPredictorsText],
+      predictors: [predictors, setPredictors],
       intercept: [intercept, setIntercept],
       confidence: [confidence, setConfidence],
       robust: [robust, setRobust],
@@ -308,7 +310,6 @@ function FitSection() {
     },
   );
 
-  const predictors = parseNames(predictorsText, dataset?.columns);
   const key = JSON.stringify([
     dataset?.sha256,
     dataset?.options,
@@ -320,10 +321,16 @@ function FitSection() {
     robust,
     timeColumn.trim(),
   ]);
+  const fill = () => {
+    setResponse("y");
+    setPredictors(["x"]);
+  };
+  const start = useStartingSample("unequal_spread", fill);
+  useStartingRun("quant.stats.ols", key, setResult, setResultKey, start.started);
   const stale = result !== null && resultKey !== key;
   const problem =
     response.trim() === ""
-      ? "Name the response column."
+      ? "Choose the response column."
       : predictors.length === 0
         ? "Name at least one predictor."
         : predictors.length > MAX_PREDICTORS
@@ -360,19 +367,17 @@ function FitSection() {
     }
   }
 
-  if (!dataset) {
+  if (!dataset || start.waiting) {
     return (
       <>
         <ReopenedNote reopened={reopened} testId="regression-reopened" />
         <div className="card">
           <NeedsData
+            waiting={start.waiting}
             testId="regression-needs-profile"
             sample="unequal_spread"
             title="Line with unequal spread"
-            onUse={() => {
-              setResponse("y");
-              setPredictorsText("x");
-            }}
+            onUse={fill}
           />
         </div>
       </>
@@ -382,9 +387,17 @@ function FitSection() {
     <>
       <ReopenedNote reopened={reopened} testId="regression-reopened" />
       <Bench
-        answer={result && !stale && <WhatHappened current={result} />}
+        run={result}
+        stale={stale}
         tryThis={TRY_THIS.regression}
-        empty="Name the columns, then press Fit. The line appears here."
+        empty="Choose the columns, then press Fit. The line appears here."
+        action={
+          <button type="button" onClick={() => void run()} disabled={busy || problem !== null}>
+            {busy ? "Fitting…" : "Fit"}
+          </button>
+        }
+        problem={predictors.length > 0 || response !== "" ? problem : null}
+        error={error}
         controls={
           <>
             <p>
@@ -396,28 +409,18 @@ function FitSection() {
               </Link>{" "}
               (rows in time order are rarely independent).
             </p>
-            <label>
-              Response (the column to explain, y)
-              <input
-                list="dataset-columns"
-                value={response}
-                onChange={(e) => setResponse(e.target.value)}
-              />
-            </label>
-            <label>
-              Predictors (1 to {MAX_PREDICTORS}, one per line or comma-separated; a name with a
-              comma on its own line or in double quotes)
-              <textarea
-                value={predictorsText}
-                onChange={(e) => setPredictorsText(e.target.value)}
-                rows={2}
-              />
-            </label>
-            {problem && (predictorsText !== "" || response !== "") && (
-              <p className="api-error" role="alert">
-                {problem}
-              </p>
-            )}
+            <ColumnSelect
+              label="Response (the column to explain, y)"
+              columns={columns}
+              value={response}
+              onChange={setResponse}
+            />
+            <ColumnChecks
+              label={`Predictors (the columns that explain it, up to ${MAX_PREDICTORS})`}
+              columns={columns}
+              value={predictors}
+              onChange={setPredictors}
+            />
             <label className="checkbox">
               <input
                 type="checkbox"
@@ -459,23 +462,14 @@ function FitSection() {
                 </label>
               ))}
             </fieldset>
-            <label>
-              Date column (optional: puts the rows in time order for Durbin-Watson)
-              <input
-                list="dataset-columns"
-                value={timeColumn}
-                onChange={(e) => setTimeColumn(e.target.value)}
-              />
-            </label>
+            <ColumnSelect
+              label="Date column"
+              columns={columns}
+              value={timeColumn}
+              onChange={setTimeColumn}
+              none="None: leave out Durbin-Watson"
+            />
             <SaveRun save={save} onChange={setSave} run={stale ? null : result} />
-            <button type="button" onClick={() => void run()} disabled={busy || problem !== null}>
-              {busy ? "Fitting…" : "Fit"}
-            </button>
-            {error && (
-              <p className="api-error" role="alert">
-                {error}
-              </p>
-            )}
           </>
         }
       >
@@ -487,73 +481,6 @@ function FitSection() {
               </p>
             )}
             <Graphs result={result} />
-            <div className="table-scroll">
-              <table className="data-table" data-testid="coefficients">
-                <caption>
-                  {percent(result.confidence)} intervals and two-sided p-values for &quot;this
-                  coefficient is 0&quot;. Classical: exact if the line is the right shape and the
-                  errors are independent, normal and equally spread. Robust: asymptotic, no
-                  equal-spread assumption.
-                </caption>
-                <thead>
-                  <tr>
-                    <th scope="col">Term</th>
-                    <th scope="col">Estimate</th>
-                    <th scope="col">Standard error</th>
-                    <th scope="col">Interval</th>
-                    <th scope="col">p</th>
-                    {result.robust.map((hc) => (
-                      <th key={hc} scope="col">
-                        {hc} SE and interval
-                      </th>
-                    ))}
-                  </tr>
-                </thead>
-                <tbody>
-                  {result.coefficients.map((c) => (
-                    <tr key={c.name}>
-                      <th scope="row">{c.name}</th>
-                      <td>{num(c.estimate)}</td>
-                      <td>{num(c.se)}</td>
-                      <td>{interval(c.interval_low, c.interval_high)}</td>
-                      <td>{pText(c.p_value, c.p_below)}</td>
-                      {c.robust.map((h) => (
-                        <td key={h.type}>
-                          {num(h.se)} {interval(h.interval_low, h.interval_high)}
-                        </td>
-                      ))}
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-            <dl className="fit-summary" data-testid="fit-summary">
-              <dt>Rows used</dt>
-              <dd>
-                {integer(result.fit.n_used)}
-                {result.fit.n_dropped > 0 &&
-                  ` (${integer(result.fit.n_dropped)} left out for a missing value)`}
-              </dd>
-              <dt>R²{result.fit.r2_kind === "uncentred" ? " (uncentred)" : ""}</dt>
-              <dd data-testid="r2">
-                {num(result.fit.r2)} (adjusted {num(result.fit.adj_r2)})
-              </dd>
-              <dt>Residual standard deviation s</dt>
-              <dd>{num(result.fit.s)}</dd>
-              {result.fit.f !== null && (
-                <>
-                  <dt>
-                    F test (all slopes 0; {result.fit.f_df1} and {result.fit.f_df2} degrees of
-                    freedom)
-                  </dt>
-                  <dd>
-                    F = {num(result.fit.f)}, p = {pText(result.fit.f_p, result.fit.f_p_below)}
-                  </dd>
-                </>
-              )}
-              <dt>Condition number of the predictors</dt>
-              <dd>{num(result.fit.kappa)}</dd>
-            </dl>
             {result.notes.length > 0 && (
               <ul data-testid="regression-notes">
                 {result.notes.map((n) => (
@@ -561,17 +488,84 @@ function FitSection() {
                 ))}
               </ul>
             )}
-            <p className="note" data-testid="meaning">
-              A coefficient is how much the fitted {result.response.name} changes when its predictor
-              goes up by 1 <em>and the other predictors stay the same</em>. The standard error is
-              roughly how much it would vary from sample to sample. p is the chance of a t at least
-              this far from 0 <em>if the coefficient were really 0</em>. A large p doesn&apos;t
-              prove there is no effect. R² never falls when you add a predictor, so a higher one
-              doesn&apos;t always mean a better model. Regression is not causation.
-            </p>
-            <Diagnostics result={result} />
-            <CsvDownloads response={result} />
             <BenchDetails checks={result.checks}>
+              <div className="table-scroll">
+                <table className="data-table" data-testid="coefficients">
+                  <caption>
+                    {percent(result.confidence)} intervals and two-sided p-values for &quot;this
+                    coefficient is 0&quot;. Classical: exact if the line is the right shape and the
+                    errors are independent, normal and equally spread. Robust: asymptotic, no
+                    equal-spread assumption.
+                  </caption>
+                  <thead>
+                    <tr>
+                      <th scope="col">Term</th>
+                      <th scope="col">Estimate</th>
+                      <th scope="col">Standard error</th>
+                      <th scope="col">Interval</th>
+                      <th scope="col">p</th>
+                      {result.robust.map((hc) => (
+                        <th key={hc} scope="col">
+                          {hc} SE and interval
+                        </th>
+                      ))}
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {result.coefficients.map((c) => (
+                      <tr key={c.name}>
+                        <th scope="row">{c.name}</th>
+                        <td>{num(c.estimate)}</td>
+                        <td>{num(c.se)}</td>
+                        <td>{interval(c.interval_low, c.interval_high)}</td>
+                        <td>{pText(c.p_value, c.p_below)}</td>
+                        {c.robust.map((h) => (
+                          <td key={h.type}>
+                            {num(h.se)} {interval(h.interval_low, h.interval_high)}
+                          </td>
+                        ))}
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+              <dl className="fit-summary" data-testid="fit-summary">
+                <dt>Rows used</dt>
+                <dd>
+                  {integer(result.fit.n_used)}
+                  {result.fit.n_dropped > 0 &&
+                    ` (${integer(result.fit.n_dropped)} left out for a missing value)`}
+                </dd>
+                <dt>R²{result.fit.r2_kind === "uncentred" ? " (uncentred)" : ""}</dt>
+                <dd data-testid="r2">
+                  {num(result.fit.r2)} (adjusted {num(result.fit.adj_r2)})
+                </dd>
+                <dt>Residual standard deviation s</dt>
+                <dd>{num(result.fit.s)}</dd>
+                {result.fit.f !== null && (
+                  <>
+                    <dt>
+                      F test (all slopes 0; {result.fit.f_df1} and {result.fit.f_df2} degrees of
+                      freedom)
+                    </dt>
+                    <dd>
+                      F = {num(result.fit.f)}, p = {pText(result.fit.f_p, result.fit.f_p_below)}
+                    </dd>
+                  </>
+                )}
+                <dt>Condition number of the predictors</dt>
+                <dd>{num(result.fit.kappa)}</dd>
+              </dl>
+              <p className="note" data-testid="meaning">
+                A coefficient is how much the fitted {result.response.name} changes when its
+                predictor goes up by 1 <em>and the other predictors stay the same</em>. The standard
+                error is roughly how much it would vary from sample to sample. p is the chance of a
+                t at least this far from 0 <em>if the coefficient were really 0</em>. A large p
+                doesn&apos;t prove there is no effect. R² never falls when you add a predictor, so a
+                higher one doesn&apos;t always mean a better model. Regression is not causation.
+              </p>
+              <Diagnostics result={result} />
+              <CsvDownloads response={result} />
               <h3>Assumptions</h3>
               <AssumptionsList assumptions={result.assumptions} />
               <h3>Checks</h3>
@@ -611,6 +605,7 @@ export function RegressionCoverageLab() {
     setSeed(String(i.seed));
   });
   const key = JSON.stringify([n, reps, confidence, scenario, seed]);
+  useStartingRun("quant.stats.ols.coverage", key, setResult, setResultKey);
   const stale = result !== null && resultKey !== key;
   const latest = useRef(0);
 
@@ -643,9 +638,16 @@ export function RegressionCoverageLab() {
     <>
       <ReopenedNote reopened={reopened} testId="regression-coverage-reopened" />
       <Bench
-        answer={result && !stale && <WhatHappened current={result} />}
+        run={result}
+        stale={stale}
         tryThis={TRY_THIS.regressionCoverage}
         empty="Press Run coverage simulation to count how many intervals contain the true slope."
+        action={
+          <button type="button" onClick={() => void run()} disabled={busy}>
+            {busy ? "Simulating…" : "Run coverage simulation"}
+          </button>
+        }
+        error={error}
         controls={
           <>
             <div className="field-row">
@@ -685,14 +687,6 @@ export function RegressionCoverageLab() {
                 <input type="number" value={seed} onChange={(e) => setSeed(e.target.value)} />
               </label>
             </div>
-            <button type="button" onClick={() => void run()} disabled={busy}>
-              {busy ? "Simulating…" : "Run coverage simulation"}
-            </button>
-            {error && (
-              <p className="api-error" role="alert">
-                {error}
-              </p>
-            )}
           </>
         }
       >
@@ -720,40 +714,41 @@ export function RegressionCoverageLab() {
               }))}
               promised={result.confidence}
             />
-            <div className="table-scroll">
-              <table className="data-table" data-testid="ols-coverage-table">
-                <thead>
-                  <tr>
-                    <th scope="col">Interval</th>
-                    <th scope="col">Contained the true slope</th>
-                    <th scope="col">Coverage</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {result.counts.map((c) => (
-                    <tr key={c.method}>
-                      <th scope="row">{METHOD_NAME[c.method]}</th>
-                      <td>
-                        {integer(c.hits)} of {integer(result.replications)}
-                      </td>
-                      <td>{percent(c.coverage)}</td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-            <p data-testid="ols-band">
-              A perfect {percent(result.confidence)} method lands between{" "}
-              {percent(result.nominal_band_low)} and {percent(result.nominal_band_high)} in at least
-              999 simulations out of 1,000.
-            </p>
-            <p className="note">
-              One drawn design: x from {num(result.x_min)} to {num(result.x_max)}, largest leverage{" "}
-              {num(result.max_leverage)}. Another seed draws another design and gives other counts.
-              On every sample HC0&apos;s interval sits inside HC1&apos;s and HC2&apos;s, and
-              HC2&apos;s inside HC3&apos;s, so along those steps the count never falls.
-            </p>
             <BenchDetails checks={result.checks}>
+              <div className="table-scroll">
+                <table className="data-table" data-testid="ols-coverage-table">
+                  <thead>
+                    <tr>
+                      <th scope="col">Interval</th>
+                      <th scope="col">Contained the true slope</th>
+                      <th scope="col">Coverage</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {result.counts.map((c) => (
+                      <tr key={c.method}>
+                        <th scope="row">{METHOD_NAME[c.method]}</th>
+                        <td>
+                          {integer(c.hits)} of {integer(result.replications)}
+                        </td>
+                        <td>{percent(c.coverage)}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+              <p data-testid="ols-band">
+                A perfect {percent(result.confidence)} method lands between{" "}
+                {percent(result.nominal_band_low)} and {percent(result.nominal_band_high)} in at
+                least 999 simulations out of 1,000.
+              </p>
+              <p className="note">
+                One drawn design: x from {num(result.x_min)} to {num(result.x_max)}, largest
+                leverage {num(result.max_leverage)}. Another seed draws another design and gives
+                other counts. On every sample HC0&apos;s interval sits inside HC1&apos;s and
+                HC2&apos;s, and HC2&apos;s inside HC3&apos;s, so along those steps the count never
+                falls.
+              </p>
               <h3>Checks</h3>
               <ChecksTable checks={result.checks} format={num} />
               <AssumptionsList assumptions={result.assumptions} />

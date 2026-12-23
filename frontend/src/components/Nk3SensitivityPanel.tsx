@@ -24,7 +24,7 @@ import { Graph, GraphTabs } from "./GraphTabs";
 import { IllustrativeNote } from "./IllustrativeNote";
 import { NumberField } from "./NumberField";
 import { PlotlyChart } from "./PlotlyChart";
-import { WhatHappened } from "./WhatHappened";
+import { useStartingRun } from "./useStartingRun";
 
 /** A reopened run's inputs, as typed text (except the choices). */
 export interface SensitivityInputs {
@@ -134,6 +134,7 @@ export function Nk3SensitivityPanel({
   const [running, setRunning] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [result, setResult] = useState<SensitivityResponse | null>(null);
+  useStartingRun("economy.nk3.sensitivity", "", setResult);
 
   useEffect(() => {
     let current = true;
@@ -150,6 +151,13 @@ export function Nk3SensitivityPanel({
   }, []);
 
   const entry = library.find((e) => e.id === preset);
+  const cases = useMemo(
+    () => [
+      ...library.map((e) => ({ kind: e.id, label: e.name })),
+      ...PARAMS.map(([kind, label]) => ({ kind, label })),
+    ],
+    [library],
+  );
   const persistent = preset.endsWith(".persistent");
   const pField = {
     ...PERSISTENCE,
@@ -218,8 +226,16 @@ export function Nk3SensitivityPanel({
     <section aria-label="Sensitivity">
       <Bench
         tryThis={TRY_THIS.sensitivity}
-        answer={result && !stale && <WhatHappened current={result} />}
+        run={result}
+        cases={cases}
+        stale={stale}
         empty="Choose an outcome and run. The settings are ranked by how much each one changes it."
+        action={
+          <button type="button" onClick={run} disabled={running}>
+            {running ? "Running…" : "Run sensitivity"}
+          </button>
+        }
+        error={error}
         controls={
           <>
             <div className="field">
@@ -315,14 +331,6 @@ export function Nk3SensitivityPanel({
               idPrefix="sens-"
             />
             {settings}
-            <button type="button" onClick={run} disabled={running}>
-              {running ? "Running…" : "Run sensitivity"}
-            </button>
-            {error && (
-              <p className="api-error" role="alert">
-                {error}
-              </p>
-            )}
           </>
         }
       >
@@ -477,86 +485,86 @@ function SensitivityResults({ result }: { result: SensitivityResponse }) {
         <Graph name="Sweep">{sweep}</Graph>
       </GraphTabs>
       <IllustrativeNote note={result.illustrative_note} />
-      <p className="note" data-testid="sens-base">
-        {label} at the form&apos;s parameters (computed):{" "}
-        {base == null ? `undefined (${result.base_reason ?? "no reason given"})` : show(base)}{" "}
-        {base == null ? "" : unit}. It depends on:{" "}
-        {result.uses.map((u) => SHORT[u] ?? u).join(", ")}.
-        {result.closed_form && <> Exact closed form: {result.closed_form}.</>}
-      </p>
-      <div className="table-scroll">
-        <table aria-label="Tornado values">
-          <caption>
-            Each parameter at (1 − {result.delta}) and (1 + {result.delta}) times its base, the
-            others at the base; ranked by swing (computed). Clamped values stay inside the
-            parameter&apos;s range.
-          </caption>
-          <thead>
-            <tr>
-              <th scope="col">Rank</th>
-              <th scope="col">Parameter</th>
-              <th scope="col">Low value</th>
-              <th scope="col">High value</th>
-              <th scope="col">Outcome at low</th>
-              <th scope="col">Outcome at high</th>
-              <th scope="col">Swing</th>
-              <th scope="col">Note</th>
-            </tr>
-          </thead>
-          <tbody>
-            {result.tornado.map((r) => (
-              <tr key={r.parameter} data-testid={`tornado-row-${r.parameter}`}>
-                <td>{r.rank}</td>
-                <th scope="row">
-                  {SHORT[r.parameter]}
-                  {r.tied ? " (tied)" : ""}
-                </th>
-                <td>
-                  {show(r.low_parameter_value)}
-                  {r.low_clamped ? " (clamped)" : ""}
-                </td>
-                <td>
-                  {show(r.high_parameter_value)}
-                  {r.high_clamped ? " (clamped)" : ""}
-                </td>
-                <td title={r.low_reason ?? undefined}>{show(r.low)}</td>
-                <td title={r.high_reason ?? undefined}>{show(r.high)}</td>
-                <td>{show(r.swing)}</td>
-                <td>{r.note ?? r.low_reason ?? r.high_reason ?? ""}</td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      </div>
-      {firstGap && (
-        <p className="note" data-testid="sens-gaps">
-          {result.summary.undefined_points} of {result.n_points} sweep points are gaps; for example:{" "}
-          {firstGap}.
-        </p>
-      )}
-      <ul>
-        {(
-          [
-            ["Lowest", result.minimum, "sens-minimum"],
-            ["Highest", result.maximum, "sens-maximum"],
-          ] as const
-        ).map(([name, ex, id]) => (
-          <li key={id} data-testid={id}>
-            {name}: {show(ex.value)} at {SHORT[p]} = {show(ex.at)}{" "}
-            {ex.refined
-              ? "(refined between grid points with Brent's method)"
-              : `(grid point${ex.reason ? `: ${ex.reason}` : ""})`}
-          </li>
-        ))}
-      </ul>
-      {result.interior_peaks > 1 && (
-        <p className="note">
-          The sweep turns {result.interior_peaks} times inside the range, so the lowest and highest
-          values found are local: another may lie between grid points elsewhere.
-        </p>
-      )}
-      <CsvDownloads response={result} />
       <BenchDetails checks={result.checks}>
+        <p className="note" data-testid="sens-base">
+          {label} at the form&apos;s parameters (computed):{" "}
+          {base == null ? `undefined (${result.base_reason ?? "no reason given"})` : show(base)}{" "}
+          {base == null ? "" : unit}. It depends on:{" "}
+          {result.uses.map((u) => SHORT[u] ?? u).join(", ")}.
+          {result.closed_form && <> Exact closed form: {result.closed_form}.</>}
+        </p>
+        <div className="table-scroll">
+          <table aria-label="Tornado values">
+            <caption>
+              Each parameter at (1 − {result.delta}) and (1 + {result.delta}) times its base, the
+              others at the base; ranked by swing (computed). Clamped values stay inside the
+              parameter&apos;s range.
+            </caption>
+            <thead>
+              <tr>
+                <th scope="col">Rank</th>
+                <th scope="col">Parameter</th>
+                <th scope="col">Low value</th>
+                <th scope="col">High value</th>
+                <th scope="col">Outcome at low</th>
+                <th scope="col">Outcome at high</th>
+                <th scope="col">Swing</th>
+                <th scope="col">Note</th>
+              </tr>
+            </thead>
+            <tbody>
+              {result.tornado.map((r) => (
+                <tr key={r.parameter} data-testid={`tornado-row-${r.parameter}`}>
+                  <td>{r.rank}</td>
+                  <th scope="row">
+                    {SHORT[r.parameter]}
+                    {r.tied ? " (tied)" : ""}
+                  </th>
+                  <td>
+                    {show(r.low_parameter_value)}
+                    {r.low_clamped ? " (clamped)" : ""}
+                  </td>
+                  <td>
+                    {show(r.high_parameter_value)}
+                    {r.high_clamped ? " (clamped)" : ""}
+                  </td>
+                  <td title={r.low_reason ?? undefined}>{show(r.low)}</td>
+                  <td title={r.high_reason ?? undefined}>{show(r.high)}</td>
+                  <td>{show(r.swing)}</td>
+                  <td>{r.note ?? r.low_reason ?? r.high_reason ?? ""}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+        {firstGap && (
+          <p className="note" data-testid="sens-gaps">
+            {result.summary.undefined_points} of {result.n_points} sweep points are gaps; for
+            example: {firstGap}.
+          </p>
+        )}
+        <ul>
+          {(
+            [
+              ["Lowest", result.minimum, "sens-minimum"],
+              ["Highest", result.maximum, "sens-maximum"],
+            ] as const
+          ).map(([name, ex, id]) => (
+            <li key={id} data-testid={id}>
+              {name}: {show(ex.value)} at {SHORT[p]} = {show(ex.at)}{" "}
+              {ex.refined
+                ? "(refined between grid points with Brent's method)"
+                : `(grid point${ex.reason ? `: ${ex.reason}` : ""})`}
+            </li>
+          ))}
+        </ul>
+        {result.interior_peaks > 1 && (
+          <p className="note">
+            The sweep turns {result.interior_peaks} times inside the range, so the lowest and
+            highest values found are local: another may lie between grid points elsewhere.
+          </p>
+        )}
+        <CsvDownloads response={result} />
         <h3>Assumptions</h3>
         <ul>
           {result.assumptions

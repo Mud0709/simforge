@@ -9,6 +9,7 @@ export default function OverfittingPage() {
   return (
     <ModelPage
       title="Overfitting"
+      words={["sharpe", "outOfSample", "psr", "dsr", "longShort", "basisPoint"]}
       lead="Is the best rule good, or just lucky?"
       about={
         <>

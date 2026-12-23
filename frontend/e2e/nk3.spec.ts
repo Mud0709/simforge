@@ -230,7 +230,7 @@ test("a permanent demand shock: pi* = d/(a phi_pi) and r* = d/a, dashed on the c
   expect(Math.abs(u.y![5]! + 1.5)).toBeLessThan(1e-9);
 });
 
-test("phi_pi = 2 with the other defaults: the server's 422 appears beside the form and no chart is drawn", async ({
+test("phi_pi = 2 with the other defaults: the server's 422 appears beside the form and the old result is marked as old", async ({
   page,
 }) => {
   await page.goto("/economy/nk3");
@@ -241,9 +241,11 @@ test("phi_pi = 2 with the other defaults: the server's 422 appears beside the fo
   const alert = region(page, "Parameters").getByRole("alert");
   await expect(alert).toContainText("unstable");
   await expect(alert).toContainText("Lower φ_π or φ_x");
-  await expect(page.locator(".chart")).toHaveCount(0);
-  await expect(page.getByRole("status").filter({ hasText: "Showing run" })).toHaveCount(0);
-  await expect(page.getByTestId("summary-spectral-radius")).toHaveCount(0);
+  // The page opened on a run of the default settings; it stays, but not as this one's result.
+  await expect(
+    page.getByText("For the previous settings. Run again to update.").first(),
+  ).toBeVisible();
+  await expect(page.getByTestId("change-sentence")).toHaveCount(0);
 });
 
 test("the editor offers four kinds, refuses a size of 101 and a rate sensitivity of 6", async ({

@@ -169,8 +169,8 @@ async function runWith(result: OverfitResponse) {
       <OverfitLab />
     </QuantDataProvider>,
   );
-  await user.type(await screen.findByLabelText(/^Price column/), "price");
-  await user.type(screen.getByLabelText(/^Date column/), "date");
+  await user.selectOptions(await screen.findByLabelText(/^Price column/), "price");
+  await user.selectOptions(screen.getByLabelText(/^Date column/), "date");
   await user.click(screen.getByRole("button", { name: "Run the overfitting test" }));
   await screen.findByTestId("overfit-result");
   return { user, fetchMock };
@@ -273,8 +273,8 @@ describe("OverfitLab", () => {
         <OverfitLab />
       </QuantDataProvider>,
     );
-    await user.type(await screen.findByLabelText(/^Price column/), "price");
-    await user.type(screen.getByLabelText(/^Date column/), "date");
+    await user.selectOptions(await screen.findByLabelText(/^Price column/), "price");
+    await user.selectOptions(screen.getByLabelText(/^Date column/), "date");
     await user.clear(screen.getByLabelText(/^Shuffles B/));
     await user.type(screen.getByLabelText(/^Shuffles B/), "50");
     expect(screen.getByRole("alert")).toHaveTextContent(/100 to 2,000/);

@@ -38,13 +38,15 @@ export function explain(previous: ModelResponse | null, current: ModelResponse):
   if (answer) return answer(current);
   const changed = changedInputs(previous, current);
   const only = changed?.length === 1 ? changed[0]! : null;
+  // The same settings again say the same thing as the first time.
+  const first = !changed?.length;
   if (isModelResponse(current, "economy.nk3.monte_carlo")) {
-    if (!changed) return monteCarloStory(current);
+    if (first) return monteCarloStory(current);
     return only && previous && isModelResponse(previous, "economy.nk3.monte_carlo")
       ? whyMonteCarlo(previous, current, only)
       : null;
   }
-  if (!previous && isModelResponse(current, "physics.projectile")) return firstThrow(current);
+  if (first && isModelResponse(current, "physics.projectile")) return firstThrow(current);
   if (!only || !previous) return null;
   if (
     isModelResponse(current, "physics.projectile") &&

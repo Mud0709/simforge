@@ -24,6 +24,9 @@ evidence goes. It is a living document: every new model adds a section.
    on paper. A *test* checks that the implementation behaves as the proof says. An
    *empirical bound* (e.g. on rounding error) held on a stated grid of inputs and is not a
    theorem. Each section says which is which.
+7. **Stored runs are regression evidence only.** The run each page opens on is a stored answer from
+   the same server. `tests/api/test_starting_runs.py` computes it again and compares, which shows it
+   is current, not that it is right; the sections below are the evidence for that.
 
 ---
 

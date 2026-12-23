@@ -12,7 +12,7 @@ import {
   runMonteCarlo,
 } from "@/lib/api/client";
 import { type NumericFieldSpec, spec, validateField } from "@/lib/fields";
-import { NK3_FIELDS, NK3_TABS } from "@/lib/economy/nk3Fields";
+import { NK3_TABS } from "@/lib/economy/nk3Fields";
 import { formatSig } from "@/lib/format";
 import { removeRow } from "@/lib/workspace/keepFocus";
 import { TRY_THIS } from "@/lib/workspace/tryThis";
@@ -24,8 +24,7 @@ import { Graph, GraphTabs } from "./GraphTabs";
 import { IllustrativeNote } from "./IllustrativeNote";
 import { NumberField } from "./NumberField";
 import { PlotlyChart } from "./PlotlyChart";
-import { WhatHappened } from "./WhatHappened";
-import { usePreviousRun } from "./Workspace";
+import { useStartingRun } from "./useStartingRun";
 
 /** One random shock as typed (text), and a reopened run's inputs. */
 export interface RandomShockValues {
@@ -46,6 +45,7 @@ const KINDS = [
   ["monetary", "Monetary"],
   ["cost_push", "Cost-push"],
 ] as const;
+const CASES = KINDS.map(([kind, label]) => ({ kind, label }));
 const MAX_SHOCKS = 4;
 const MAX_SEED = 2 ** 53 - 1; // mirrored from the server (JavaScript's safe range)
 const MAX_WORK = 1_000_000; // horizon × paths, mirrored from the server (plan D8)
@@ -118,7 +118,7 @@ export function Nk3MonteCarloPanel({
   const [running, setRunning] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [result, setResult] = useState<MonteCarloResponse | null>(null);
-  const previous = usePreviousRun(result);
+  useStartingRun("economy.nk3.monte_carlo", "", setResult);
 
   const shockErrors = shocks.map((s, i) => ({
     persistence: validateField(rhoField(s.kind, i), s.persistence),
@@ -193,11 +193,16 @@ export function Nk3MonteCarloPanel({
     <section aria-label="Monte Carlo">
       <Bench
         tryThis={TRY_THIS.monteCarlo}
-        answer={
-          result &&
-          !stale && <WhatHappened previous={previous} current={result} fields={CHANGE_FIELDS} />
-        }
+        run={result}
+        cases={CASES}
+        stale={stale}
         empty="Set the random shocks and run. The spread of paths appears here as a fan."
+        action={
+          <button type="button" onClick={run} disabled={running}>
+            {running ? "Running…" : "Run Monte Carlo"}
+          </button>
+        }
+        error={error}
         controls={
           <>
             {shocks.map((s, i) => (
@@ -302,14 +307,6 @@ export function Nk3MonteCarloPanel({
               </p>
             )}
             {settings}
-            <button type="button" onClick={run} disabled={running}>
-              {running ? "Running…" : "Run Monte Carlo"}
-            </button>
-            {error && (
-              <p className="api-error" role="alert">
-                {error}
-              </p>
-            )}
           </>
         }
       >
@@ -341,16 +338,6 @@ const inputsOf = (r: MonteCarloResponse) => ({
   n_paths: r.n_paths,
   seed: r.seed,
 });
-
-/** Names for the change sentence. */
-const CHANGE_FIELDS = [
-  ...NK3_FIELDS.filter((f) => f.name !== "horizon"),
-  { name: "sigma", label: "Standard deviation σ", unit: "" },
-  { name: "persistence", label: "Persistence ρ", unit: "" },
-  N_PATHS,
-  HORIZON,
-  SEED,
-];
 
 function MonteCarloResults({ result }: { result: MonteCarloResponse }) {
   const tag = `Monte Carlo estimate (N ${result.n_paths}, seed ${result.seed})`;
@@ -443,47 +430,48 @@ function MonteCarloResults({ result }: { result: MonteCarloResponse }) {
         band). Bands are pointwise: at each period about 90 % of paths lie inside the 90 % band, but
         far fewer than 90 % of whole paths stay inside it at every period.
       </p>
-      <div className="table-scroll">
-        <table aria-label="Final period: estimates and exact values">
-          <caption>
-            Period {result.horizon}. Estimates come from N = {n} paths with seed {result.seed} and
-            change with the seed; exact values do not.
-          </caption>
-          <thead>
-            <tr>
-              <th scope="col">Series</th>
-              <th scope="col">Mean (estimate)</th>
-              <th scope="col">Mean (exact)</th>
-              <th scope="col">sd (estimate)</th>
-              <th scope="col">sd (exact)</th>
-              <th scope="col">5 % / 95 % (estimate)</th>
-              <th scope="col">Inside exact 90 % band (estimate)</th>
-            </tr>
-          </thead>
-          <tbody>
-            {SERIES.map(([key, label]) => {
-              const f = s[key];
-              return (
-                <tr key={key}>
-                  <th scope="row">{label}</th>
-                  <td data-testid={`mc-${key}-mean`}>{formatSig(f.mc_mean, 6)}</td>
-                  <td>0</td>
-                  <td data-testid={`mc-${key}-sd`}>{formatSig(f.mc_sd, 6)}</td>
-                  <td data-testid={`mc-${key}-exact-sd`}>{formatSig(f.exact_sd, 6)}</td>
-                  <td>
-                    {formatSig(f.mc_q05, 6)} / {formatSig(f.mc_q95, 6)}
-                  </td>
-                  <td>
-                    {f.coverage_90_count} of {n} ({formatSig((100 * f.coverage_90_count) / n, 4)} %)
-                  </td>
-                </tr>
-              );
-            })}
-          </tbody>
-        </table>
-      </div>
-      <CsvDownloads response={result} />
       <BenchDetails checks={result.checks}>
+        <div className="table-scroll">
+          <table aria-label="Final period: estimates and exact values">
+            <caption>
+              Period {result.horizon}. Estimates come from N = {n} paths with seed {result.seed} and
+              change with the seed; exact values do not.
+            </caption>
+            <thead>
+              <tr>
+                <th scope="col">Series</th>
+                <th scope="col">Mean (estimate)</th>
+                <th scope="col">Mean (exact)</th>
+                <th scope="col">sd (estimate)</th>
+                <th scope="col">sd (exact)</th>
+                <th scope="col">5 % / 95 % (estimate)</th>
+                <th scope="col">Inside exact 90 % band (estimate)</th>
+              </tr>
+            </thead>
+            <tbody>
+              {SERIES.map(([key, label]) => {
+                const f = s[key];
+                return (
+                  <tr key={key}>
+                    <th scope="row">{label}</th>
+                    <td data-testid={`mc-${key}-mean`}>{formatSig(f.mc_mean, 6)}</td>
+                    <td>0</td>
+                    <td data-testid={`mc-${key}-sd`}>{formatSig(f.mc_sd, 6)}</td>
+                    <td data-testid={`mc-${key}-exact-sd`}>{formatSig(f.exact_sd, 6)}</td>
+                    <td>
+                      {formatSig(f.mc_q05, 6)} / {formatSig(f.mc_q95, 6)}
+                    </td>
+                    <td>
+                      {f.coverage_90_count} of {n} ({formatSig((100 * f.coverage_90_count) / n, 4)}{" "}
+                      %)
+                    </td>
+                  </tr>
+                );
+              })}
+            </tbody>
+          </table>
+        </div>
+        <CsvDownloads response={result} />
         <p className="note">
           Generator: {result.generator}; draws: {result.draw_order}; NumPy {result.numpy_version}.
           {" " + result.method_note}

@@ -48,6 +48,7 @@ export function NumberField({
         <input
           type="range"
           // The box is the labelled control; the slider is a second way to set the same value.
+          data-setting={field.name}
           aria-label={`Slider: ${field.label}`}
           min={range.min}
           max={range.max}

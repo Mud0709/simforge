@@ -9,6 +9,7 @@ export default function GasPage() {
   return (
     <ModelPage
       title="A gas of hard discs: pressure, temperature and speeds"
+      words={["z"]}
       lead="Where does pressure come from?"
       about={
         <>

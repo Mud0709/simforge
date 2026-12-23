@@ -22,6 +22,7 @@ import { orbitPath } from "@/lib/orbits/path";
 import { OrbitScene } from "./animation/OrbitScene";
 import { useReferenceRun } from "./useReferenceRun";
 import { useReopenedRun } from "./useReopenedRun";
+import { useStartingRun } from "./useStartingRun";
 
 const MODELS = ["physics.orbits.two_body"] as const;
 
@@ -38,6 +39,7 @@ export function OrbitsLab() {
   const path = useMemo(() => result && orbitPath(result), [result]);
   const [resultKey, setResultKey] = useState<string | null>(null);
   const currentKey = JSON.stringify(values);
+  useStartingRun("physics.orbits.two_body", currentKey, setResult, setResultKey);
   const referenceRun = useReferenceRun();
 
   const reopened = useReopenedRun(MODELS, (run) => {

@@ -10,6 +10,7 @@ export default function PiPage() {
   return (
     <ModelPage
       title="Collisions that count π"
+      words={["pi"]}
       lead="How can collisions count the digits of π?"
       links={<Link href="/physics/collisions">Set up your own blocks</Link>}
       about={

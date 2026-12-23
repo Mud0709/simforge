@@ -26,8 +26,8 @@ test("forecast a seasonal sample against the baselines", async ({ page }) => {
   await page.getByTestId("to-forecast").click();
   await expect(page.getByRole("heading", { level: 1, name: "Forecasting" })).toBeVisible();
 
-  await page.getByLabel(/^Column/).fill("value");
-  await page.getByLabel(/^Date column/).fill("month");
+  await page.getByLabel(/^Column/).selectOption("value");
+  await page.getByLabel(/^Date column/).selectOption("month");
   await page.getByLabel(/^Seasonal period/).fill("12");
   await page.getByLabel(/^Horizon/).fill("12");
   await page.getByRole("button", { name: "Forecast", exact: true }).click();
@@ -62,12 +62,12 @@ test("a refused request shows the server's reason", async ({ page }) => {
   await expect(page.getByTestId("profile-rows")).toHaveText("300");
   await page.getByTestId("to-forecast").click();
   await expect(page.getByTestId("forecast-dataset")).toBeVisible();
-  await page.getByLabel(/^Column/).fill("value");
+  await page.getByLabel(/^Column/).selectOption("value");
   await page.getByLabel(/^AR order/).fill("24");
   await page.getByLabel(/^Evaluation origins/).fill("0");
   await page.getByRole("button", { name: "Forecast", exact: true }).click();
   await expect(page.getByTestId("forecast-result")).toBeVisible();
-  await page.getByLabel(/^Column/).fill("date");
+  await page.getByLabel(/^Column/).selectOption("date");
   await page.getByRole("button", { name: "Forecast", exact: true }).click();
   await expect(page.locator(".api-error")).toContainText("not numeric");
 });
