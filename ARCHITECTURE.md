@@ -398,7 +398,8 @@ stored run still replays): an OLS run holding a robust error that was only round
 run whose recipe forward-filled past an invalid cell, replay as "differs"; a backtest with a price
 move above 10¹²-fold, or a projectile with a drag rate between 0 and 1e-200 s⁻¹, is refused.
 Because there is no authentication, the
-experiment log is visible to anyone using the deployment; no stronger isolation is claimed.
+experiment log is visible to anyone using the deployment; no stronger isolation is claimed. The
+public site therefore stores no runs (decision 37).
 
 Parsing uses the standard `csv` module and statistics use NumPy. Pandas arrived in Phase 5
 (the author's decision of 2026-12-10), but its CSV reader is still not used: it pads short
@@ -1077,38 +1078,6 @@ Plan and decisions D1-D8: `docs/plans/ROADMAP_4_5_PLAN.md`; model `physics.kinet
 - **Own page** (fork 5) `/physics/gas`, with its own scene (`GasScene`: species colours, 100
   frames that skip collisions, labelled so) rather than 4.2's per-event `DiscScene`.
 
-### 37. A run can be cancelled, and every page works without a mouse or sight (roadmap 7.3)
-**Cancelling.** Closing the connection is the signal, so there is no job id and no queue.
-- *Browser:* `lib/api/running.ts` gives every POST an `AbortSignal`. "Cancel run" appears after
-  0.6 s; leaving the page or starting another run there cancels too.
-- *API:* `api/cancellation.py` (plain ASGI middleware) watches for the disconnect and sets a flag.
-- *Models:* long loops call `core/cancellation.py`'s `stop_if_cancelled()`, which only reads
-  the flag, so it cannot change a number. The run ends as status 499 and nothing is recorded.
-- Work inside one library call (a single SciPy solve, a statsmodels fit) can't be interrupted;
-  the run stops at the next check.
-- The proxy waits 120 s instead of Next's 30 s. Runs are still planned to fit 30 s.
-
-**Reading a graph without seeing it.** `PlotlyChart` is a `figure` with a name and a description in
-words, built by `lib/charts/describe.ts` from the drawn data: the axes, then each line's start, end,
-highest and lowest point. It states what is drawn and draws no conclusion. The SVG itself is hidden from
-screen readers; the toolbar is not. Plotly's "Share" button is removed: it uploads the
-chart to another company's site.
-
-**Keyboard.** `PageKeyboard` (once, in the layout) makes a table that overflows its box focusable, so
-the arrow keys scroll it; moves the focus to the first refused field after a submit; and brings an error that
-appears off-screen into view. `removeRow` keeps the focus in the list when a row is deleted.
-
-**Pressed too early.** A page is readable before its code arrives. `lib/early.ts` notes a setting
-typed or a Run pressed in that gap and replays them once the code is there. Before, the page showed the
-new setting but ran the old one, and Run reloaded the page.
-
-**Reopened runs keep later edits.** `useReopenedRun` lays what the reader changed on top of the
-stored inputs, so fetching a file for a Quant run no longer undoes them.
-
-**Checked by** `e2e/accessibility.spec.ts`: every page in the menus has orderly headings and named
-controls and fits 320 px, and a cancelled run is not in the log. The axe-core audit was run by hand; it is
-not in CI, because it would add a dependency.
-
 ### 34. IB Foundations live in their own area, on the same studio core (Track A)
 Track A modules (`docs/IB_FOUNDATIONS.md`) are kept apart from the main labs, for a later UI of
 their own, but use everything the labs use: strict schemas, `ModelEntry` and `execute`, the
@@ -1145,6 +1114,55 @@ registry, the experiment log, replay and the 1.6 wiring.
   `foundations/physics/inputs.py::FoundationsInput`, which refuses a float with
   0 < |x| < 2.2e-308 (422 naming the field; 0 stays valid). The checks' relative scales
   underflowed to 0 on such inputs and gave false Fails or a 500.
+
+### 37. The public site stores no runs; each browser keeps its own
+Two storage modes, one setting (`SIMFORGE_RUN_STORAGE`, 2026-12-23). `server` is the default and is
+unchanged: one SQLite log. `browser` is for a server that strangers share: `BrowserKeptRuns` stores
+nothing and opens no file, and a saved run comes back in `metadata.saved_run`, which the browser
+keeps (`lib/runs/browserRuns.ts`, newest 200). Replay and recomputed outputs then take the run in
+the body (`record`). It is JSON **text** in both directions, never re-serialised, because
+JavaScript writes 1.0 as 1 and the input hash would no longer match. The server treats it as
+untrusted: hash check, then the same rebuild, limits and refusals as a stored run. A server with
+its own log refuses a sent run. `metadata` is outside the output digest, so no digest changed.
+
+**Hosting.** `vercel.json` deploys both halves as one Vercel project: `/api/*` goes to FastAPI
+(`backend/hosted.py`), everything else to Next.js, so there is still one origin and no CORS. The
+Python bundle is about 280 MB and needs the host's large-function option
+(`VERCEL_SUPPORT_LARGE_FUNCTIONS=1`). Alternatives: one shared list (strangers could read and rename
+runs) and no saving online. Considered and not chosen: a host that sleeps when idle, and a
+fractional CPU for the ~10 s gas run.
+
+### 38. A run can be cancelled, and every page works without a mouse or sight (roadmap 7.3)
+**Cancelling.** Closing the connection is the signal, so there is no job id and no queue.
+- *Browser:* `lib/api/running.ts` gives every POST an `AbortSignal`. "Cancel run" appears after
+  0.6 s; leaving the page or starting another run there cancels too.
+- *API:* `api/cancellation.py` (plain ASGI middleware) watches for the disconnect and sets a flag.
+- *Models:* long loops call `core/cancellation.py`'s `stop_if_cancelled()`, which only reads
+  the flag, so it cannot change a number. The run ends as status 499 and nothing is recorded.
+- Work inside one library call (a single SciPy solve, a statsmodels fit) can't be interrupted;
+  the run stops at the next check.
+- The proxy waits 120 s instead of Next's 30 s. Runs are still planned to fit 30 s.
+
+**Reading a graph without seeing it.** `PlotlyChart` is a `figure` with a name and a description in
+words, built by `lib/charts/describe.ts` from the drawn data: the axes, then each line's start, end,
+highest and lowest point. It states what is drawn and draws no conclusion. The SVG itself is hidden from
+screen readers; the toolbar is not. Plotly's "Share" button is removed: it uploads the
+chart to another company's site.
+
+**Keyboard.** `PageKeyboard` (once, in the layout) makes a table that overflows its box focusable, so
+the arrow keys scroll it; moves the focus to the first refused field after a submit; and brings an error that
+appears off-screen into view. `removeRow` keeps the focus in the list when a row is deleted.
+
+**Pressed too early.** A page is readable before its code arrives. `lib/early.ts` notes a setting
+typed or a Run pressed in that gap and replays them once the code is there. Before, the page showed the
+new setting but ran the old one, and Run reloaded the page.
+
+**Reopened runs keep later edits.** `useReopenedRun` lays what the reader changed on top of the
+stored inputs, so fetching a file for a Quant run no longer undoes them.
+
+**Checked by** `e2e/accessibility.spec.ts`: every page in the menus has orderly headings and named
+controls and fits 320 px, and a cancelled run is not in the log. The axe-core audit was run by hand; it is
+not in CI, because it would add a dependency.
 
 ## API endpoints
 
@@ -1244,6 +1262,6 @@ registry, the experiment log, replay and the 1.6 wiring.
 5. Add a chapter to the lab's learning guide (`docs/`).
 
 ## Deliberately not included (yet)
-No authentication, no background job queue, no ORM or migrations framework, no
+No accounts or authentication, no background job queue, no ORM or migrations framework, no
 containerised deployment and no paid APIs. Each will be added only when a concrete
 need appears (see ROADMAP.md).

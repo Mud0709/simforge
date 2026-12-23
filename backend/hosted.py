@@ -1,0 +1,18 @@
+"""Entry point of the public site (``vercel.json`` runs ``hosted:app``).
+
+Strangers share that server, so it stores no runs: each visitor's browser keeps its own. Its
+code is not a git checkout either, so the commit in each run's metadata comes from the host.
+Both are set before the app is created. Anything set explicitly in the environment wins.
+"""
+
+from __future__ import annotations
+
+import os
+
+os.environ.setdefault("SIMFORGE_RUN_STORAGE", "browser")
+if commit := os.environ.get("VERCEL_GIT_COMMIT_SHA"):
+    os.environ.setdefault("SIMFORGE_GIT_COMMIT", commit)
+
+from simforge.main import app
+
+__all__ = ["app"]
