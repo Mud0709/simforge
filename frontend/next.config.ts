@@ -7,6 +7,9 @@ const backendUrl = process.env.BACKEND_URL ?? "http://127.0.0.1:8000";
 
 const nextConfig: NextConfig = {
   reactStrictMode: true,
+  // On the public site the server stores no saved runs (backend/hosted.py), so each visitor's
+  // browser keeps its own. VERCEL is set by that host's build.
+  env: { NEXT_PUBLIC_RUN_STORAGE: process.env.VERCEL ? "browser" : "server" },
   // Next.js would otherwise add upgrade instructions for coding agents to AGENTS.md on every
   // `next dev`. Upgrades here are the author's decision; `npm audit` reports advisories.
   experimental: { agentUpgrade: false },
