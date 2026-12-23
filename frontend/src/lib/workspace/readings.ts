@@ -489,7 +489,7 @@ const symbol = (unit: string) => {
 
 /** A label inside a sentence: "launch angle", but "MPC c" and "Phillips slope κ" keep theirs. */
 export const inSentence = (label: string) =>
-  /^([A-Z]{2}|[A-Z]\S*\d|Phillips|Okun)/.test(label) || !/^[A-Z][a-z]/.test(label)
+  /^([A-Z]{2}|[A-Z]\S*\d|Phillips|Okun|Gini|Sharpe)/.test(label) || !/^[A-Z][a-z]/.test(label)
     ? label
     : label.charAt(0).toLowerCase() + label.slice(1);
 

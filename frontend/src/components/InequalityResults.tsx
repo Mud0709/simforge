@@ -52,7 +52,7 @@ function InequalityChartsView({ result }: Props) {
             {
               x: l.population,
               y: l.income_after,
-              name: "After taxes and transfers (disposable income)",
+              name: "After taxes and transfers",
               mode: "lines+markers" as const,
               line: { color: AFTER },
             },
