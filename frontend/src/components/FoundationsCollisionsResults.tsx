@@ -67,7 +67,12 @@ function ChartsView({ result: r }: Props) {
     );
     const pick = (key: "p_before" | "p_after", total: number[]) =>
       comps.flatMap((k) => [b1[key][k] ?? 0, b2[key][k] ?? 0, total[k] ?? 0]);
-    return bars(labels, pick("p_before", r.p_before), pick("p_after", r.p_after), "p (kg m/s)");
+    return bars(
+      labels,
+      pick("p_before", r.p_before),
+      pick("p_after", r.p_after),
+      "Momentum p (kg m/s)",
+    );
   }, [r, two, b1, b2]);
   const energy = useMemo(
     () =>
@@ -75,7 +80,7 @@ function ChartsView({ result: r }: Props) {
         ["Ek₁", "Ek₂", "Total"],
         [b1.ke_before, b2.ke_before, r.ke_before],
         [b1.ke_after, b2.ke_after, r.ke_after],
-        "Ek (J)",
+        "Kinetic energy (J)",
       ),
     [r, b1, b2],
   );
@@ -137,8 +142,8 @@ function ChartsView({ result: r }: Props) {
           title="Force-time graph: the area is the impulse J (pulse shape is a modelling choice)"
           data={pulse}
           layout={{
-            xaxis: { title: { text: "t (s)" } },
-            yaxis: { title: { text: "F (N)" }, rangemode: "tozero" },
+            xaxis: { title: { text: "Time (s)" } },
+            yaxis: { title: { text: "Force F (N)" }, rangemode: "tozero" },
           }}
         />
       </Graph>
@@ -148,8 +153,12 @@ function ChartsView({ result: r }: Props) {
             title="Momentum vectors, tip to tail: p₁ + p₂ ends at the same point before and after"
             data={vectors}
             layout={{
-              xaxis: { title: { text: "pₓ (kg m/s)" } },
-              yaxis: { title: { text: "p_y (kg m/s)" }, scaleanchor: "x", scaleratio: 1 },
+              xaxis: { title: { text: "Momentum in x, pₓ (kg m/s)" } },
+              yaxis: {
+                title: { text: "Momentum in y, p_y (kg m/s)" },
+                scaleanchor: "x",
+                scaleratio: 1,
+              },
             }}
           />
         </Graph>

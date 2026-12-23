@@ -163,9 +163,10 @@ export function IntegratorOrbitsCharts({ result }: Props) {
         <PlotlyChart
           title="Largest energy error against orbit"
           data={energy}
+          height={400}
           layout={{
             xaxis,
-            yaxis: { title: { text: "largest |E − E₀| / |E₀| in each stretch" }, type: "log" },
+            yaxis: { title: { text: "Largest energy error (share of start)" }, type: "log" },
           }}
         />
         <p className="note">
@@ -178,14 +179,16 @@ export function IntegratorOrbitsCharts({ result }: Props) {
         <PlotlyChart
           title="Angular-momentum error against orbit"
           data={lmom}
-          layout={{ xaxis, yaxis: { title: { text: "(L − L₀) / |L₀|" } } }}
+          height={400}
+          layout={{ xaxis, yaxis: { title: { text: "Angular momentum error (share of start)" } } }}
         />
       </Graph>
       <Graph name="Phase error">
         <PlotlyChart
           title="Phase error against orbit"
           data={phase}
-          layout={{ xaxis, yaxis: { title: { text: "Phase error (rad)" } } }}
+          height={400}
+          layout={{ xaxis, yaxis: { title: { text: "Angle ahead or behind (rad)" } } }}
         />
       </Graph>
       <Graph name="Last orbit">
@@ -193,8 +196,8 @@ export function IntegratorOrbitsCharts({ result }: Props) {
           title="Last orbit against the exact ellipse"
           data={paths}
           layout={{
-            xaxis: { title: { text: "x (au)" } },
-            yaxis: { title: { text: "y (au)" }, scaleanchor: "x" },
+            xaxis: { title: { text: "Position x (au)" } },
+            yaxis: { title: { text: "Position y (au)" }, scaleanchor: "x" },
           }}
         />
       </Graph>

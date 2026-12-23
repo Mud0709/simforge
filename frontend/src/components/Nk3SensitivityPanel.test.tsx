@@ -719,7 +719,13 @@ describe("Nk3SensitivityPanel: the tornado", () => {
       expect(s.base).toBe(4.5); // bars start at the base value
     }
     // Plotly draws the first category at the bottom: the list is reversed, rank 1 last.
-    const labels = ["β", "a", "φ_π (tied)", "κ (tied)", "φ_x"];
+    const labels = [
+      "Okun coefficient β",
+      "Rate sensitivity a",
+      "Inflation response φ_π (tied)",
+      "Phillips slope κ (tied)",
+      "Output response φ_x",
+    ];
     expect(low.y).toEqual(labels);
     expect(high.y).toEqual(labels);
     // Bar lengths are the outcome minus the base 4.5 (binary fractions: exact); a null side is a gap.

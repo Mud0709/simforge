@@ -28,7 +28,7 @@ test("integrator study shows fitted orders near theory and log-log plots", async
   // Both convergence plots rendered with logarithmic axes and labelled units.
   const plot = await showGraph(vis, /maximum position error against time step/);
   await expect(plot).toContainText("Time step h (s)");
-  await expect(plot).toContainText("Max position error over grid nodes (m)");
+  await expect(plot).toContainText(/Largest position ?error \(m\)/);
   await drawsGraphs(vis, 3);
   // One heading per method (outside its <summary>, so every screen reader lists it).
   await expect(region("Validation").getByRole("heading", { name: /^All runs:/ })).toHaveCount(3);

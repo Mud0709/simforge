@@ -84,7 +84,7 @@ function DistributionChart({ column }: { column: ColumnProfile }) {
           automargin: true,
           ...(column.numeric ? {} : { type: "category" as const }),
         },
-        yaxis: { title: { text: "count" } },
+        yaxis: { title: { text: "Number of rows" } },
         showlegend: false,
         bargap: column.numeric ? 0 : 0.2,
       }}

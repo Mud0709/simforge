@@ -82,8 +82,8 @@ function ChartsView({ result: r }: Props) {
             title="Field strength against distance from the centre (inverse square)"
             data={orbit.g}
             layout={{
-              xaxis: { title: { text: "r (m)" }, type: "log" },
-              yaxis: { title: { text: "g (N/kg)" }, type: "log" },
+              xaxis: { title: { text: "Distance from the centre r (m)" }, type: "log" },
+              yaxis: { title: { text: "Field strength g (N/kg)" }, type: "log" },
             }}
           />
         </Graph>
@@ -92,8 +92,8 @@ function ChartsView({ result: r }: Props) {
             title="Kepler's third law: T² against r³ is a straight line through the origin"
             data={orbit.kepler}
             layout={{
-              xaxis: { title: { text: "r³ (m³)" } },
-              yaxis: { title: { text: "T² (s²)" } },
+              xaxis: { title: { text: "Orbit radius cubed r³ (m³)" } },
+              yaxis: { title: { text: "Period squared T² (s²)" } },
             }}
           />
         </Graph>
@@ -101,7 +101,10 @@ function ChartsView({ result: r }: Props) {
           <PlotlyChart
             title="Gravitational potential against distance (HL; zero at infinity)"
             data={orbit.v}
-            layout={{ xaxis: { title: { text: "r (m)" } }, yaxis: { title: { text: "V (J/kg)" } } }}
+            layout={{
+              xaxis: { title: { text: "Distance from the centre r (m)" } },
+              yaxis: { title: { text: "Potential V (J/kg)" } },
+            }}
           />
         </Graph>
       </GraphTabs>
@@ -115,8 +118,8 @@ function ChartsView({ result: r }: Props) {
             title="Resultant field on the line between the surfaces (+ towards body 2)"
             data={line.g}
             layout={{
-              xaxis: { title: { text: "distance from body 1's centre (m)" } },
-              yaxis: { title: { text: "g (N/kg)" } },
+              xaxis: { title: { text: "Distance from body 1's centre (m)" } },
+              yaxis: { title: { text: "Field strength g (N/kg)" } },
             }}
           />
         </Graph>
@@ -125,8 +128,8 @@ function ChartsView({ result: r }: Props) {
             title="Potential on the line (HL): the field is minus its gradient"
             data={line.v}
             layout={{
-              xaxis: { title: { text: "distance from body 1's centre (m)" } },
-              yaxis: { title: { text: "V (J/kg)" } },
+              xaxis: { title: { text: "Distance from body 1's centre (m)" } },
+              yaxis: { title: { text: "Potential V (J/kg)" } },
             }}
           />
         </Graph>

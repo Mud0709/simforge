@@ -2778,6 +2778,10 @@ with the same letter. `lib/workspace/points.ts` holds the rules: which phrase, w
 it (the highest, the last, or the one at the year in the sentence). The dot's position is read from
 the line on screen, so a dot can't sit somewhere the curve doesn't go.
 
+Axes follow the same rule as a lab report: say the quantity, then the unit. "Consumption per effective
+worker" can be read by anyone; "c" only by someone who already knows the model. A symbol stays beside
+the word when a formula on the page uses it, as in "Amplitude A (m)".
+
 **And why.** On the projectile page a second line gives the reason: "A steeper throw stays up longer,
 but covers less ground each second. The extra time doesn't make up for it." Every reason rests on one idea:
 range = (average forward speed) × (time in the air). A steeper throw wins on time and loses on

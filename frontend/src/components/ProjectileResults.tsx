@@ -109,8 +109,8 @@ function ProjectileChartsView({
           title="Trajectory: height against horizontal distance"
           data={path}
           layout={{
-            xaxis: { title: { text: "x (m)" } },
-            yaxis: { title: { text: "y (m)" }, rangemode: "tozero" },
+            xaxis: { title: { text: "Distance (m)" } },
+            yaxis: { title: { text: "Height (m)" }, rangemode: "tozero" },
           }}
           follow={followPath(series.t, series.x_numerical, series.y_numerical)}
         />
@@ -124,8 +124,8 @@ function ProjectileChartsView({
           title="Height against time"
           data={height}
           layout={{
-            xaxis: { title: { text: "t (s)" } },
-            yaxis: { title: { text: "y (m)" }, rangemode: "tozero" },
+            xaxis: { title: { text: "Time (s)" } },
+            yaxis: { title: { text: "Height (m)" }, rangemode: "tozero" },
           }}
           follow={followTime}
         />
@@ -135,7 +135,7 @@ function ProjectileChartsView({
           title="Energy against time"
           data={energy}
           layout={{
-            xaxis: { title: { text: "t (s)" } },
+            xaxis: { title: { text: "Time (s)" } },
             yaxis: { title: { text: "Energy (J)" } },
           }}
           follow={followTime}

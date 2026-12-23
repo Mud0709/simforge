@@ -14,6 +14,7 @@ import {
 } from "@/lib/api/client";
 import { INK } from "@/lib/charts/ink";
 import { type NumericFieldSpec, spec, validateField } from "@/lib/fields";
+import { NK3_FIELDS } from "@/lib/economy/nk3Fields";
 import { formatSig } from "@/lib/format";
 import { TRY_THIS } from "@/lib/workspace/tryThis";
 import { Bench, BenchDetails } from "./Bench";
@@ -64,6 +65,8 @@ const SHORT: Record<string, string> = {
   beta: "β",
   preset: "the shock",
 };
+/** On a graph a parameter goes by its name in the form, such as "Phillips slope κ". */
+const named = (p: string) => NK3_FIELDS.find((f) => f.name === p)?.label ?? SHORT[p] ?? p;
 // The parameters' own bounds, read from the API contract (the sweep must stay inside them).
 const BOUNDS = Object.fromEntries(
   PARAMS.map(([p]) => {
@@ -366,7 +369,7 @@ function SensitivityResults({ result }: { result: SensitivityResponse }) {
     if (base == null) return null;
     // Rank 1 at the top: Plotly draws the first category at the bottom, so reverse.
     const rows = [...result.tornado].reverse();
-    const y = rows.map((r) => `${SHORT[r.parameter]}${r.tied ? " (tied)" : ""}`);
+    const y = rows.map((r) => `${named(r.parameter)}${r.tied ? " (tied)" : ""}`);
     // `base` (bars start at the base value) is a Plotly bar option missing from its types.
     const side = (which: "low" | "high"): Data =>
       ({
@@ -390,7 +393,7 @@ function SensitivityResults({ result }: { result: SensitivityResponse }) {
         layout={{
           // Side by side, so both bars show when both sides fall on the same side of the base.
           barmode: "group",
-          xaxis: { title: { text: `${label} (${unit}); bars start at the base value` } },
+          xaxis: { title: { text: `${label} (${unit})` } },
           yaxis: { automargin: true },
         }}
       />
@@ -439,8 +442,8 @@ function SensitivityResults({ result }: { result: SensitivityResponse }) {
         title={`Sweep of ${SHORT[p]}: ${label}`}
         data={data}
         layout={{
-          xaxis: { title: { text: `${SHORT[p]} (other parameters at the base)` } },
-          yaxis: { title: { text: unit } },
+          xaxis: { title: { text: `${named(p)} (the rest stay as set)` } },
+          yaxis: { title: { text: `${label}<br>${unit}` } },
           shapes: [
             {
               type: "line",
@@ -469,6 +472,7 @@ function SensitivityResults({ result }: { result: SensitivityResponse }) {
               The base value is undefined, so no tornado can be drawn around it.
             </p>
           )}
+          {tornado && <p className="note">Each bar starts at the value your settings give.</p>}
         </Graph>
         <Graph name="Sweep">{sweep}</Graph>
       </GraphTabs>

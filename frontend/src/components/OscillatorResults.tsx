@@ -122,8 +122,8 @@ function OscillatorChartsView({
           title="Displacement against time"
           data={displacement}
           layout={{
-            xaxis: { title: { text: "t (s)" } },
-            yaxis: { title: { text: "x (m)" } },
+            xaxis: { title: { text: "Time (s)" } },
+            yaxis: { title: { text: "Displacement x (m)" } },
           }}
           follow={followTime}
         />
@@ -143,7 +143,7 @@ function OscillatorChartsView({
           title="Energy against time"
           data={energy}
           layout={{
-            xaxis: { title: { text: "t (s)" } },
+            xaxis: { title: { text: "Time (s)" } },
             yaxis: { title: { text: "Energy (J)" } },
           }}
           follow={followTime}

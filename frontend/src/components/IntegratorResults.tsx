@@ -139,13 +139,14 @@ function IntegratorChartsView({
         <PlotlyChart
           title="Log-log convergence plot of maximum position error against time step"
           data={position}
-          layout={{ ...logAxes("Max position error over grid nodes (m)") }}
+          layout={{ ...logAxes("Largest position error (m)") }}
         />
         <p className="note">
-          Filled markers set the measured slope; open markers are left out (hover for the reason).
-          Dotted lines have the theoretical slope: they start at the finest fitted point and are
-          shifted down ×{REFERENCE_OFFSET} so they don&apos;t hide the data. They are guides, not
-          fits. On log-log axes, error ∝ hᵖ appears as a straight line of slope p.
+          The largest error is over the computed steps. Filled markers set the measured slope; open
+          markers are left out (hover for the reason). Dotted lines have the theoretical slope: they
+          start at the finest fitted point and are shifted down ×{REFERENCE_OFFSET} so they
+          don&apos;t hide the data. They are guides, not fits. On log-log axes, error ∝ hᵖ appears
+          as a straight line of slope p.
         </p>
       </Graph>
 
@@ -153,7 +154,7 @@ function IntegratorChartsView({
         <PlotlyChart
           title="Log-log convergence plot of maximum velocity error against time step"
           data={velocity}
-          layout={{ ...logAxes("Max velocity error over grid nodes (m/s)") }}
+          layout={{ ...logAxes("Largest velocity error (m/s)") }}
         />
       </Graph>
       <Graph name="Paths">
@@ -161,8 +162,8 @@ function IntegratorChartsView({
           title="Trajectories from each method compared with the exact solution"
           data={trajectories}
           layout={{
-            xaxis: { title: { text: "x (m)" } },
-            yaxis: { title: { text: "y (m)" } },
+            xaxis: { title: { text: "Distance (m)" } },
+            yaxis: { title: { text: "Height (m)" } },
           }}
         />
       </Graph>

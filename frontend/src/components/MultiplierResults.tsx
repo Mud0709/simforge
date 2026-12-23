@@ -103,14 +103,17 @@ function MultiplierChartsView({
           <PlotlyChart
             title="Output Y: with and without the change"
             data={output}
-            layout={{ xaxis, yaxis: { title: { text: "Y (model units per period)" } } }}
+            layout={{ xaxis, yaxis: { title: { text: "Output (model units per period)" } } }}
           />
         </Graph>
         <Graph name="Change in output">
           <PlotlyChart
             title="Change in output ΔY"
             data={deviationTraces}
-            layout={{ xaxis, yaxis: { title: { text: "ΔY (model units per period)" } } }}
+            layout={{
+              xaxis,
+              yaxis: { title: { text: "Change in output (model units per period)" } },
+            }}
           />
         </Graph>
         {rounds.length > 0 && (
@@ -131,7 +134,7 @@ function MultiplierChartsView({
             data={budget}
             layout={{
               xaxis,
-              yaxis: { title: { text: "τY + T − G (positive = surplus)" } },
+              yaxis: { title: { text: "Budget balance (positive = surplus)" } },
             }}
           />
         </Graph>

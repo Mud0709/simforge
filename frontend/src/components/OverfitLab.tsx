@@ -218,7 +218,7 @@ function Heatmaps({ result }: { result: OverfitResponse }) {
           title="Sharpe ratio (annualised) against the lookback"
           data={lookbackLines}
           layout={{
-            xaxis: { title: { text: "lookback, periods" } },
+            xaxis: { title: { text: "Lookback, periods" } },
             yaxis: { title: { text: "Sharpe, per year" }, zeroline: true },
           }}
         />
@@ -286,8 +286,8 @@ function ScatterChart({ result }: { result: OverfitResponse }) {
       }, observed, ${result.degradation.pairs} pairs)`}
       data={data}
       layout={{
-        xaxis: { title: { text: "in-sample Sharpe, per year" }, zeroline: true },
-        yaxis: { title: { text: "out-of-sample Sharpe, per year" }, zeroline: true },
+        xaxis: { title: { text: "In-sample Sharpe, per year" }, zeroline: true },
+        yaxis: { title: { text: "Out-of-sample Sharpe, per year" }, zeroline: true },
       }}
     />
   );
@@ -413,8 +413,8 @@ function NullChart({ result }: { result: OverfitResponse }) {
   );
   const layout = useMemo<Partial<Layout>>(
     () => ({
-      xaxis: { title: { text: "best in-sample Sharpe after shuffling, per year" } },
-      yaxis: { title: { text: "shuffles" } },
+      xaxis: { title: { text: "Best in-sample Sharpe after shuffling, per year" } },
+      yaxis: { title: { text: "Number of shuffles" } },
       shapes:
         n.observed === null
           ? []

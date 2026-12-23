@@ -81,10 +81,10 @@ const sigmaField = (i: number): NumericFieldSpec => ({
 });
 
 const SERIES = [
-  ["output_gap", "Output gap x", "x (log points from potential)"],
-  ["inflation_gap", "Inflation gap π̃", "π̃ (percentage points per period)"],
-  ["rate_gap", "Real-rate gap r̃", "r̃ (percentage points per period)"],
-  ["unemployment_gap", "Unemployment gap ũ", "ũ (percentage points)"],
+  ["output_gap", "Output gap x", "Output gap (log points, about % if small)"],
+  ["inflation_gap", "Inflation gap π̃", "Inflation gap (percentage points per period)"],
+  ["rate_gap", "Real-rate gap r̃", "Real-rate gap (percentage points per period)"],
+  ["unemployment_gap", "Unemployment gap ũ", "Unemployment gap (percentage points)"],
 ] as const;
 
 const BAND = "rgba(37, 99, 235, 0.15)";

@@ -123,8 +123,8 @@ function Graphs({ result }: { result: OlsResponse }) {
               } as Data,
             ]}
             layout={{
-              xaxis: { title: { text: "fitted value" } },
-              yaxis: { title: { text: "residual" }, zeroline: true },
+              xaxis: { title: { text: "Predicted value" } },
+              yaxis: { title: { text: "Residual (actual − predicted)" }, zeroline: true },
             }}
           />
         </Graph>
@@ -156,8 +156,8 @@ function Graphs({ result }: { result: OlsResponse }) {
             ]}
             layout={{
               showlegend: false,
-              xaxis: { title: { text: "normal quantile" } },
-              yaxis: { title: { text: "standardised residual" } },
+              xaxis: { title: { text: "Normal quantile" } },
+              yaxis: { title: { text: "Standardised residual" } },
             }}
           />
         </Graph>

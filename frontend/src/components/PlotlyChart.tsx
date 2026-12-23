@@ -71,6 +71,45 @@ export function boldLines(data: Data[]): Data[] {
   });
 }
 
+/** An axis name broken at its spaces into as few lines of `room` characters as fit, evenly. */
+export function wrapName(name: string, room: number): string {
+  const fill = (width: number) =>
+    name.split(" ").reduce<string[]>((lines, word) => {
+      const line = lines.at(-1);
+      return line !== undefined && line.length + 1 + word.length <= width
+        ? [...lines.slice(0, -1), `${line} ${word}`]
+        : [...lines, word];
+    }, []);
+  let lines = fill(room);
+  for (let width = room - 1; width > 0; width--) {
+    const narrower = fill(width);
+    if (narrower.length > lines.length) break;
+    lines = narrower;
+  }
+  return lines.join("<br>");
+}
+
+/** Axis names too long for the graph as drawn, wrapped: what to hand to Plotly's `relayout`. */
+function longNames(el: HTMLElement, layout: Partial<Layout>): Record<string, string> {
+  const drawn = (el as { _fullLayout?: Record<string, { _length?: number } | undefined> })
+    ._fullLayout;
+  const axes = Object.entries(layout).filter(([key]) => /^[xy]axis\d*$/.test(key));
+  const stacked = axes.filter(([key]) => key.startsWith("y")).length > 2;
+  const wrapped: Record<string, string> = {};
+  for (const [key, axis] of axes) {
+    const name = (axis as Partial<Layout["yaxis"]>).title?.text;
+    const length = drawn?.[key]?._length;
+    const text = el.querySelector<SVGTextElement>(`.${key.replace("axis", "")}title`);
+    if (!name || name.includes("<br>") || !length || !text?.getComputedTextLength) continue;
+    // A name is centred on its axis and may run a little past both ends, unless axes are stacked.
+    const room = length + (key.startsWith("x") ? 20 : stacked ? -12 : 50);
+    const long = text.getComputedTextLength();
+    if (long > room)
+      wrapped[`${key}.title.text`] = wrapName(name, Math.floor((name.length * room) / long));
+  }
+  return wrapped;
+}
+
 /** Plotly's own drawing does not know CSS variables, so letters get the theme's colours here. */
 function inkLabels(layout: Partial<Layout>, fg: string, surface: string): Partial<Layout> {
   if (!layout.annotations) return layout;
@@ -137,8 +176,9 @@ export function PlotlyChart({ data: own, layout: ownLayout, title, height, follo
               // Every axis, also the extra ones of stacked graphs and scatter matrices.
               template: {
                 layout: {
-                  xaxis: { gridcolor: grid, zerolinecolor: grid },
-                  yaxis: { gridcolor: grid, zerolinecolor: grid },
+                  xaxis: { gridcolor: grid, zerolinecolor: grid, automargin: true },
+                  // Room for the axis name beside long numbers such as 0.00015.
+                  yaxis: { gridcolor: grid, zerolinecolor: grid, automargin: true },
                 },
               },
               ...drawing,
@@ -147,6 +187,8 @@ export function PlotlyChart({ data: own, layout: ownLayout, title, height, follo
             },
             CONFIG,
           );
+          const wrapped = longNames(el, layout);
+          if (!cancelled && Object.keys(wrapped).length > 0) await Plotly.relayout(el, wrapped);
           if (!cancelled) {
             setFailed(null);
             setDrawn((n) => n + 1);

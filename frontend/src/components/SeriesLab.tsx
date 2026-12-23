@@ -91,7 +91,7 @@ function SeriesChart({ result }: { result: SeriesResponse }) {
       title={`${result.column.name} in time order${p.transformed ? `, and its ${SHOWN[result.transform].toLowerCase()}` : ""}`}
       data={data}
       layout={{
-        xaxis: { title: { text: p.dates ? "date" : "position" } },
+        xaxis: { title: { text: p.dates ? "Date" : "Position" } },
         yaxis: { title: { text: result.column.name } },
         ...(p.transformed
           ? { yaxis2: { title: { text: SHOWN[result.transform] }, overlaying: "y", side: "right" } }
@@ -119,8 +119,8 @@ function RollingChart({ result }: { result: SeriesResponse }) {
         } as Data,
       ]}
       layout={{
-        xaxis: { title: { text: p.dates ? "date" : "position" } },
-        yaxis: { title: { text: "standard deviation" }, rangemode: "tozero" },
+        xaxis: { title: { text: p.dates ? "Date" : "Position" } },
+        yaxis: { title: { text: "Standard deviation" }, rangemode: "tozero" },
       }}
     />
   );
@@ -164,7 +164,7 @@ function BarsChart({
       title={title}
       data={data}
       layout={{
-        xaxis: { title: { text: "lag" } },
+        xaxis: { title: { text: "Lag (steps apart)" } },
         yaxis: { title: { text: title }, range: [-1, 1] },
       }}
     />
@@ -280,7 +280,7 @@ function Decomposition({ result }: { result: SeriesResponse }) {
           part("Season", p.seasonal),
           part("What is left", p.remainder),
         ]}
-        layout={{ xaxis: { title: { text: p.dates ? "date" : "position" } } }}
+        layout={{ xaxis: { title: { text: p.dates ? "Date" : "Position" } } }}
       />
       <p className="note">
         Additive: series = trend + seasonal + remainder. Trend window {result.summary.trend_window},

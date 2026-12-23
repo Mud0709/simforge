@@ -110,18 +110,38 @@ function Nk3ChartsView({
   return (
     <>
       <GraphTabs>
-        {gap("Output gap", "Output gap x", "x (log points from potential)", "output_gap")}
-        {gap("Inflation", "Inflation gap π̃", "π̃ (percentage points per period)", "inflation_gap")}
-        {gap("Real rate", "Real-rate gap r̃", "r̃ (percentage points per period)", "rate_gap")}
-        {gap("Unemployment", "Unemployment gap ũ", "ũ (percentage points)", "unemployment_gap")}
+        {gap(
+          "Output gap",
+          "Output gap x",
+          "Output gap (log points, about % if small)",
+          "output_gap",
+        )}
+        {gap(
+          "Inflation",
+          "Inflation gap π̃",
+          "Inflation gap (percentage points per period)",
+          "inflation_gap",
+        )}
+        {gap(
+          "Real rate",
+          "Real-rate gap r̃",
+          "Real-rate gap (percentage points per period)",
+          "rate_gap",
+        )}
+        {gap(
+          "Unemployment",
+          "Unemployment gap ũ",
+          "Unemployment gap (percentage points)",
+          "unemployment_gap",
+        )}
         <Graph name="Stability">
           {" "}
           <PlotlyChart
             title="Stability triangle"
             data={triangle}
             layout={{
-              xaxis: { title: { text: "a·φ_x" } },
-              yaxis: { title: { text: "κ·a·φ_π" } },
+              xaxis: { title: { text: "Reaction to output, a·φ_x" } },
+              yaxis: { title: { text: "Reaction to inflation, κ·a·φ_π" } },
             }}
           />
         </Graph>

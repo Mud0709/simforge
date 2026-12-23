@@ -54,12 +54,13 @@ function ChartsView({ result: r }: Props) {
         <PlotlyChart
           title="Displacement, velocity and acceleration against time"
           data={charts.motion}
+          height={460}
           layout={{
             grid: { rows: 3, columns: 1, pattern: "coupled" },
-            xaxis: { title: { text: "t (s)" } },
-            yaxis: { title: { text: "x (m)" } },
-            yaxis2: { title: { text: "v (m/s)" } },
-            yaxis3: { title: { text: "a (m/s²)" } },
+            xaxis: { title: { text: "Time (s)" } },
+            yaxis: { title: { text: "Displacement x (m)" } },
+            yaxis2: { title: { text: "Velocity v (m/s)" } },
+            yaxis3: { title: { text: "Acceleration a (m/s²)" } },
           }}
           follow={followTime}
         />
@@ -69,8 +70,8 @@ function ChartsView({ result: r }: Props) {
           title="Acceleration against displacement: a = −ω²x, a straight line through the origin"
           data={charts.ax}
           layout={{
-            xaxis: { title: { text: "x (m)" } },
-            yaxis: { title: { text: "a (m/s²)" } },
+            xaxis: { title: { text: "Displacement x (m)" } },
+            yaxis: { title: { text: "Acceleration a (m/s²)" } },
           }}
         />
       </Graph>
@@ -79,8 +80,8 @@ function ChartsView({ result: r }: Props) {
           title="Velocity against displacement (HL): v = ±ω√(x₀² − x²)"
           data={charts.vx}
           layout={{
-            xaxis: { title: { text: "x (m)" } },
-            yaxis: { title: { text: "v (m/s)" } },
+            xaxis: { title: { text: "Displacement x (m)" } },
+            yaxis: { title: { text: "Velocity v (m/s)" } },
           }}
         />
       </Graph>
@@ -89,8 +90,8 @@ function ChartsView({ result: r }: Props) {
           title="Energy against time (HL)"
           data={charts.energy}
           layout={{
-            xaxis: { title: { text: "t (s)" } },
-            yaxis: { title: { text: "energy (J)" } },
+            xaxis: { title: { text: "Time (s)" } },
+            yaxis: { title: { text: "Energy (J)" } },
           }}
           follow={followTime}
         />

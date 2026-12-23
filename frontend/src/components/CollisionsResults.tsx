@@ -79,7 +79,10 @@ function CollisionsChartsView({ result }: Props) {
         <PlotlyChart
           title="Position against time (exact samples)"
           data={positions}
-          layout={{ xaxis: { title: { text: "t (s)" } }, yaxis: { title: { text: "x (m)" } } }}
+          layout={{
+            xaxis: { title: { text: "Time (s)" } },
+            yaxis: { title: { text: "Position (m)" } },
+          }}
           follow={followTime}
         />
       </Graph>
@@ -88,9 +91,9 @@ function CollisionsChartsView({ result }: Props) {
           title="Momentum and kinetic energy (from the sampled velocities)"
           data={bookkeeping}
           layout={{
-            xaxis: { title: { text: "t (s)" } },
-            yaxis: { title: { text: "p (kg m/s)" } },
-            yaxis2: { title: { text: "KE (J)" }, overlaying: "y", side: "right" },
+            xaxis: { title: { text: "Time (s)" } },
+            yaxis: { title: { text: "Momentum (kg m/s)" } },
+            yaxis2: { title: { text: "Kinetic energy (J)" }, overlaying: "y", side: "right" },
           }}
           follow={followTime}
         />

@@ -137,8 +137,8 @@ function GasChartsView({ result: r }: Props) {
             title={`Speeds of ${speciesName(r, k)}: measured against both laws`}
             data={data}
             layout={{
-              xaxis: { title: { text: "speed v (m/s)" } },
-              yaxis: { title: { text: "count per bin" } },
+              xaxis: { title: { text: "Speed (m/s)" } },
+              yaxis: { title: { text: "Number of speeds measured" } },
               bargap: 0,
             }}
           />
@@ -150,8 +150,8 @@ function GasChartsView({ result: r }: Props) {
             title="Compressibility factor Z = P A′/(N k_B T) per time block"
             data={zData}
             layout={{
-              xaxis: { title: { text: "t (s)" } },
-              yaxis: { title: { text: "Z" } },
+              xaxis: { title: { text: "Time (s)" } },
+              yaxis: { title: { text: "Pressure ÷ ideal gas pressure (Z)" } },
             }}
             follow={followTime}
           />
@@ -163,8 +163,8 @@ function GasChartsView({ result: r }: Props) {
             title="Temperature of each species per time block"
             data={tData}
             layout={{
-              xaxis: { title: { text: "t (s)" } },
-              yaxis: { title: { text: "T (K)" } },
+              xaxis: { title: { text: "Time (s)" } },
+              yaxis: { title: { text: "Temperature (K)" } },
             }}
             follow={followTime}
           />

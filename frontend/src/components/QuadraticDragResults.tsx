@@ -144,8 +144,8 @@ function QuadraticDragChartsView({
           title="Trajectory: height against horizontal distance"
           data={path}
           layout={{
-            xaxis: { title: { text: "x (m)" } },
-            yaxis: { title: { text: "y (m)" }, rangemode: "tozero" },
+            xaxis: { title: { text: "Distance (m)" } },
+            yaxis: { title: { text: "Height (m)" }, rangemode: "tozero" },
           }}
           follow={followPath(series.t, series.x, series.y)}
         />
@@ -160,8 +160,8 @@ function QuadraticDragChartsView({
           title="Height against time"
           data={height}
           layout={{
-            xaxis: { title: { text: "t (s)" } },
-            yaxis: { title: { text: "y (m)" }, rangemode: "tozero" },
+            xaxis: { title: { text: "Time (s)" } },
+            yaxis: { title: { text: "Height (m)" }, rangemode: "tozero" },
           }}
           follow={followTime}
         />
@@ -172,7 +172,7 @@ function QuadraticDragChartsView({
           title="Speed against time"
           data={speed}
           layout={{
-            xaxis: { title: { text: "t (s)" } },
+            xaxis: { title: { text: "Time (s)" } },
             yaxis: { title: { text: "Speed (m/s)" }, rangemode: "tozero" },
           }}
           follow={followTime}
@@ -191,7 +191,7 @@ function QuadraticDragChartsView({
           title="Energy against time"
           data={energy}
           layout={{
-            xaxis: { title: { text: "t (s)" } },
+            xaxis: { title: { text: "Time (s)" } },
             yaxis: { title: { text: "Energy (J)" } },
           }}
           follow={followTime}

@@ -112,7 +112,7 @@ function ForecastChart({ result, banded }: { result: ForecastResponse; banded: M
       title={`${result.column.name} and ${h}-step forecasts`}
       data={data}
       layout={{
-        xaxis: { title: { text: "position in the series (forecasts after the last value)" } },
+        xaxis: { title: { text: "Position in the series (forecasts after the last value)" } },
         yaxis: { title: { text: result.column.name } },
       }}
     />
@@ -137,8 +137,8 @@ function StepChart({ result }: { result: ForecastResponse }) {
           }) as Data,
       )}
       layout={{
-        xaxis: { title: { text: "steps ahead" }, dtick: 1 },
-        yaxis: { title: { text: "mean absolute error" }, rangemode: "tozero" },
+        xaxis: { title: { text: "Steps ahead" }, dtick: 1 },
+        yaxis: { title: { text: "Mean absolute error" }, rangemode: "tozero" },
       }}
     />
   );

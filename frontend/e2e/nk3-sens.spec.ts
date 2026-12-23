@@ -171,9 +171,14 @@ test("the default run: κ and φ_π tie, the lowest half-life is 2 near κ* = 1,
     expect.stringMatching(/lowered/),
     expect.stringMatching(/raised/),
   ]);
-  expect((tornado[0]!.y as unknown as string[]).slice().reverse()).toEqual(
-    rows.map((r) => r.label),
-  );
+  // On the graph a parameter goes by its name in the form; the table keeps the symbol.
+  expect((tornado[0]!.y as unknown as string[]).slice().reverse()).toEqual([
+    "Phillips slope κ (tied)",
+    "Inflation response φ_π (tied)",
+    "Rate sensitivity a",
+    "Output response φ_x",
+    "Okun coefficient β",
+  ]);
 
   // --- the sweep of κ over [0.01, 5]: gaps, closed form, extremes ---
   const sweep = await traces(sens(page), "Sweep of κ: Asymptotic half-life");

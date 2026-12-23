@@ -48,10 +48,10 @@ const persistenceField = (kind: string): NumericFieldSpec => ({
 });
 
 const SERIES = [
-  ["output_gap", "Output gap x", "x (log points from potential)"],
-  ["inflation_gap", "Inflation gap π̃", "π̃ (percentage points per period)"],
-  ["rate_gap", "Real-rate gap r̃", "r̃ (percentage points per period)"],
-  ["unemployment_gap", "Unemployment gap ũ", "ũ (percentage points)"],
+  ["output_gap", "Output gap x", "Output gap (log points, about % if small)"],
+  ["inflation_gap", "Inflation gap π̃", "Inflation gap (percentage points per period)"],
+  ["rate_gap", "Real-rate gap r̃", "Real-rate gap (percentage points per period)"],
+  ["unemployment_gap", "Unemployment gap ũ", "Unemployment gap (percentage points)"],
 ] as const;
 
 // Plan D5: equal-weight colours (similar lightness, no "best" highlight) and a dash per set,
@@ -217,7 +217,7 @@ function SchoolsResults({ result }: { result: SchoolsResponse }) {
               title={title}
               data={data}
               layout={{
-                xaxis: { title: { text: "Lag (periods after the shock starts)" } },
+                xaxis: { title: { text: "Periods after the shock starts" } },
                 yaxis: { title: { text: unit } },
               }}
             />

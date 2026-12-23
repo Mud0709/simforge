@@ -137,14 +137,22 @@ function SolowChartsView({
           <PlotlyChart
             title="Consumption per effective worker over time"
             data={consumption}
-            layout={{ ...shared, xaxis, yaxis: { title: { text: "c (per effective worker)" } } }}
+            layout={{
+              ...shared,
+              xaxis,
+              yaxis: { title: { text: "Consumption per effective worker" } },
+            }}
           />
         </Graph>
         <Graph name="Capital">
           <PlotlyChart
             title="Capital per effective worker over time"
             data={capital}
-            layout={{ ...shared, xaxis, yaxis: { title: { text: "k (per effective worker)" } } }}
+            layout={{
+              ...shared,
+              xaxis,
+              yaxis: { title: { text: "Capital per effective worker" } },
+            }}
           />
         </Graph>
         <Graph name="Output per worker">
@@ -154,15 +162,19 @@ function SolowChartsView({
             layout={{
               ...shared,
               xaxis,
-              yaxis: { title: { text: "Y/L (year 0 = 100, log scale)" }, type: "log" },
+              yaxis: {
+                title: { text: "Output per worker (year 0 = 100, log scale)" },
+                type: "log",
+              },
             }}
           />
         </Graph>
       </GraphTabs>
       <p className="note">
         Dotted line: the year saving changes. Capital means machines and buildings. The first two
-        graphs leave out growth from technology, so a flat line there does not mean poor; Output per
-        worker puts it back (log scale: steady growth is a straight line).
+        graphs are per effective worker, which leaves out growth from technology, so a flat line
+        there does not mean poor. Output per worker puts it back (log scale: steady growth is a
+        straight line).
       </p>
     </>
   );

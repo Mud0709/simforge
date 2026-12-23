@@ -38,11 +38,12 @@ latest `main` (PR #74 is merged), and stays a draft until the author commits to 
   also gives a reason for each setting. Tested against separately computed runs.
 - **Site pages:** home (small launcher and the questions), Experiments, guide, FAQ, About, footer.
 - **Lettered points:** the places an answer mentions carry the same letter on the graph
-  (`lib/workspace/points.ts`). Thicker lines, plain legends.
+  (`lib/workspace/points.ts`). Thicker lines, plain legends,
+  axes named in words that wrap to fit a phone.
 - **Runs:** named as they are saved; the log's one-line results are plain sentences
   (`core/formatting.py`). Guide, questions and About fill the page width.
 - **Quant pages** with no data offer a suited sample. No model or equation change.
-- **Checks:** Vitest 1,375 and Playwright 240 pass (failures of the full runs fixed and rerun);
+- **Checks:** Vitest 1,379 and Playwright 244 pass (failures of the full runs fixed and rerun);
   backend API, scripts and formatting tests pass; types, lint, format and build clean.
 - **Warnings stay visible:** a failed check, an early stop or a note about an untidy file is said
   beside the key numbers.

@@ -265,7 +265,7 @@ function Charts({ result }: { result: OscillatorIntegratorResponse }) {
           data={convergence}
           layout={{
             xaxis: { title: { text: "Time step h (s)" }, type: "log" },
-            yaxis: { title: { text: "Max error / amplitude scale" }, type: "log" },
+            yaxis: { title: { text: "Largest error (share of the swing)" }, type: "log" },
           }}
         />
       </Graph>
@@ -275,7 +275,7 @@ function Charts({ result }: { result: OscillatorIntegratorResponse }) {
           data={drift}
           layout={{
             xaxis: { title: { text: "Time (s)" } },
-            yaxis: { title: { text: "Energy / initial energy" }, type: "log" },
+            yaxis: { title: { text: "Energy (share of the start)" }, type: "log" },
           }}
         />
       </Graph>

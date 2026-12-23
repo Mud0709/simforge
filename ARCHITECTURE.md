@@ -308,6 +308,8 @@ doesn't drift is made only where it is proved (symplectic methods with ωh < 2).
 A mark is always read from the drawn data, never worked out separately; a phrase the answer doesn't
 use, or a line the graph doesn't have, gives no mark. Legends name what a line stands for; how it was
 computed is said in the note under the graph and in the fold.
+Axes are named in words, with the symbol only where a formula on the page uses it; `PlotlyChart` wraps
+a name that is longer than its axis (`wrapName`), and a test refuses an axis named by a symbol alone.
 
 **A run is named where it is saved.** `RunName` sits under the answer on every page that saves runs
 (`SaveRun` on the Quant pages) and writes through the same `PATCH` as the experiment log.

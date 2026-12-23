@@ -170,7 +170,7 @@ export function Charts({ result }: { result: Pick<BacktestResponse, "plot"> }) {
     ],
     [p, x],
   );
-  const xTitle = p.dates ? "date" : "position in the series";
+  const xTitle = p.dates ? "Date" : "Position in the series";
   return (
     <GraphTabs>
       <Graph name="Equity">
@@ -179,7 +179,7 @@ export function Charts({ result }: { result: Pick<BacktestResponse, "plot"> }) {
           data={equity}
           layout={{
             xaxis: { title: { text: xTitle } },
-            yaxis: { title: { text: "equity" } },
+            yaxis: { title: { text: "Equity (starts at 1)" } },
           }}
         />
       </Graph>
@@ -189,9 +189,9 @@ export function Charts({ result }: { result: Pick<BacktestResponse, "plot"> }) {
           data={lower}
           layout={{
             xaxis: { title: { text: xTitle } },
-            yaxis: { title: { text: "drawdown (fall from the peak)" }, tickformat: ".0%" },
+            yaxis: { title: { text: "Drawdown (fall from the peak)" }, tickformat: ".0%" },
             yaxis2: {
-              title: { text: "position" },
+              title: { text: "Position held" },
               overlaying: "y",
               side: "right",
               range: [-1.2, 1.2],

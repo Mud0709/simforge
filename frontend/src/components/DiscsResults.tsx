@@ -104,10 +104,10 @@ function DiscsChartsView({ result }: Props) {
           title="Momentum and kinetic energy (from the sampled velocities)"
           data={bookkeeping}
           layout={{
-            xaxis: { title: { text: "t (s)" } },
-            yaxis: { title: { text: "p (kg m/s)" } },
+            xaxis: { title: { text: "Time (s)" } },
+            yaxis: { title: { text: "Momentum (kg m/s)" } },
             margin: { l: 64, r: 64, t: 28, b: 44 },
-            yaxis2: { title: { text: "KE (J)" }, overlaying: "y", side: "right" },
+            yaxis2: { title: { text: "Kinetic energy (J)" }, overlaying: "y", side: "right" },
           }}
           follow={followTime}
         />
@@ -117,8 +117,8 @@ function DiscsChartsView({ result }: Props) {
           title="Paths of the centres (exact samples, to scale)"
           data={paths}
           layout={{
-            xaxis: { title: { text: "x (m)" } },
-            yaxis: { title: { text: "y (m)" }, scaleanchor: "x", scaleratio: 1 },
+            xaxis: { title: { text: "Position x (m)" } },
+            yaxis: { title: { text: "Position y (m)" }, scaleanchor: "x", scaleratio: 1 },
           }}
         />
       </Graph>

@@ -69,12 +69,13 @@ function ChartsView({ result: r }: Props) {
           <PlotlyChart
             title="Displacement, velocity and acceleration against time"
             data={line}
+            height={480}
             layout={{
               grid: { rows: 3, columns: 1, pattern: "coupled" },
-              xaxis: { title: { text: "t (s)" } },
-              yaxis: { title: { text: "s (m)" } },
-              yaxis2: { title: { text: "v (m/s)" } },
-              yaxis3: { title: { text: "a (m/s²)" } },
+              xaxis: { title: { text: "Time (s)" } },
+              yaxis: { title: { text: "Displacement s (m)" } },
+              yaxis2: { title: { text: "Velocity v (m/s)" } },
+              yaxis3: { title: { text: "Acceleration a (m/s²)" } },
             }}
           />
           <p className="note">
@@ -94,8 +95,8 @@ function ChartsView({ result: r }: Props) {
             title="Path of the projectile"
             data={path.out}
             layout={{
-              xaxis: { title: { text: "x (m)" } },
-              yaxis: { title: { text: "y (m)" }, rangemode: "tozero" },
+              xaxis: { title: { text: "Distance (m)" } },
+              yaxis: { title: { text: "Height (m)" }, rangemode: "tozero" },
             }}
             follow={followPath(c.t, c.x, c.y)}
           />
@@ -105,8 +106,8 @@ function ChartsView({ result: r }: Props) {
             title="Height against time"
             data={path.height}
             layout={{
-              xaxis: { title: { text: "t (s)" } },
-              yaxis: { title: { text: "y (m)" }, rangemode: "tozero" },
+              xaxis: { title: { text: "Time (s)" } },
+              yaxis: { title: { text: "Height (m)" }, rangemode: "tozero" },
             }}
             follow={followTime}
           />
@@ -116,8 +117,8 @@ function ChartsView({ result: r }: Props) {
             title="Horizontal and vertical velocity against time (no air)"
             data={path.vel}
             layout={{
-              xaxis: { title: { text: "t (s)" } },
-              yaxis: { title: { text: "velocity (m/s)" } },
+              xaxis: { title: { text: "Time (s)" } },
+              yaxis: { title: { text: "Velocity (m/s)" } },
             }}
             follow={followTime}
           />

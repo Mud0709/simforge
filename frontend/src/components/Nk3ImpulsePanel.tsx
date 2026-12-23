@@ -58,19 +58,29 @@ const persistenceField = (kind: string): NumericFieldSpec => ({
 });
 
 const SERIES = [
-  ["output_gap", "Output gap x", "Output gap response x", "x (log points from potential)"],
+  [
+    "output_gap",
+    "Output gap x",
+    "Output gap response x",
+    "Output gap (log points, about % if small)",
+  ],
   [
     "inflation_gap",
     "Inflation gap π̃",
     "Inflation gap response π̃",
-    "π̃ (percentage points per period)",
+    "Inflation gap (percentage points per period)",
   ],
-  ["rate_gap", "Real-rate gap r̃", "Real-rate gap response r̃", "r̃ (percentage points per period)"],
+  [
+    "rate_gap",
+    "Real-rate gap r̃",
+    "Real-rate gap response r̃",
+    "Real-rate gap (percentage points per period)",
+  ],
   [
     "unemployment_gap",
     "Unemployment gap ũ",
     "Unemployment gap response ũ",
-    "ũ (percentage points)",
+    "Unemployment gap (percentage points)",
   ],
 ] as const;
 type SeriesKey = (typeof SERIES)[number][0];
@@ -272,7 +282,7 @@ function ImpulseResults({ result }: { result: ImpulseResponse }) {
               title={title}
               data={data}
               layout={{
-                xaxis: { title: { text: "Lag (periods after the shock starts)" } },
+                xaxis: { title: { text: "Periods after the shock starts" } },
                 yaxis: { title: { text: unit } },
               }}
             />

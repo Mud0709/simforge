@@ -127,7 +127,6 @@ function AdAsChartsView({
   }, [result]);
 
   const xaxis = { title: { text: "Period" } };
-  const log = "log points from the starting steady state";
   return (
     <>
       <GraphTabs>
@@ -135,14 +134,20 @@ function AdAsChartsView({
           <PlotlyChart
             title="Output gap x"
             data={gapTraces}
-            layout={{ xaxis, yaxis: { title: { text: `x (${log})` } } }}
+            layout={{
+              xaxis,
+              yaxis: { title: { text: "Output gap (log points, about % if small)" } },
+            }}
           />
         </Graph>
         <Graph name="Price level">
           <PlotlyChart
             title="Price level p"
             data={priceTraces}
-            layout={{ xaxis, yaxis: { title: { text: `p (${log})` } } }}
+            layout={{
+              xaxis,
+              yaxis: { title: { text: "Price level (log points, about % if small)" } },
+            }}
           />
         </Graph>
         <Graph name="Inflation">
@@ -151,7 +156,7 @@ function AdAsChartsView({
             data={inflationTraces}
             layout={{
               xaxis,
-              yaxis: { title: { text: "π = p_t − p_(t−1) (log points per period)" } },
+              yaxis: { title: { text: "Inflation (log points per period)" } },
             }}
           />
         </Graph>
@@ -160,8 +165,8 @@ function AdAsChartsView({
             title="AD-AS diagram"
             data={plane}
             layout={{
-              xaxis: { title: { text: "Output gap x (log points)" } },
-              yaxis: { title: { text: "Price level p (log points)" } },
+              xaxis: { title: { text: "Output gap (log points, about % if small)" } },
+              yaxis: { title: { text: "Price level (log points, about % if small)" } },
             }}
           />
         </Graph>

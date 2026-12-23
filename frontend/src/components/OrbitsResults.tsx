@@ -85,8 +85,8 @@ function OrbitsChartsView({ result }: Props) {
           title="Separation r against time (samples of the exact solution)"
           data={radius}
           layout={{
-            xaxis: { title: { text: "t (s)" } },
-            yaxis: { title: { text: "r (m)" }, rangemode: "tozero" },
+            xaxis: { title: { text: "Time (s)" } },
+            yaxis: { title: { text: "Distance apart (m)" }, rangemode: "tozero" },
           }}
           follow={followTime}
         />
@@ -95,7 +95,10 @@ function OrbitsChartsView({ result }: Props) {
         <PlotlyChart
           title="Kinetic, potential and total energy (total is constant)"
           data={energies}
-          layout={{ xaxis: { title: { text: "t (s)" } }, yaxis: { title: { text: "E (J)" } } }}
+          layout={{
+            xaxis: { title: { text: "Time (s)" } },
+            yaxis: { title: { text: "Energy (J)" } },
+          }}
           follow={followTime}
         />
       </Graph>
@@ -104,8 +107,8 @@ function OrbitsChartsView({ result }: Props) {
           title="Areal velocity against time (flat: Kepler's second law)"
           data={areal}
           layout={{
-            xaxis: { title: { text: "t (s)" } },
-            yaxis: { title: { text: "dA/dt (m²/s)" }, rangemode: "tozero" },
+            xaxis: { title: { text: "Time (s)" } },
+            yaxis: { title: { text: "Area swept each second (m²/s)" }, rangemode: "tozero" },
           }}
           follow={followTime}
         />
@@ -115,8 +118,8 @@ function OrbitsChartsView({ result }: Props) {
           title="Paths of both bodies about the barycentre (samples of the exact solution, to scale)"
           data={paths}
           layout={{
-            xaxis: { title: { text: "x (m)" } },
-            yaxis: { title: { text: "y (m)" }, scaleanchor: "x", scaleratio: 1 },
+            xaxis: { title: { text: "Position x (m)" } },
+            yaxis: { title: { text: "Position y (m)" }, scaleanchor: "x", scaleratio: 1 },
           }}
         />
       </Graph>
