@@ -20,7 +20,7 @@
     "gen:api": "openapi-typescript src/lib/api/openapi.json --default-non-nullable false -o src/lib/api/schema.d.ts && prettier --write src/lib/api/schema.d.ts"
   },
   "dependencies": {
-    "next": "16.4.1",
+    "next": "16.5.3",
     "plotly.js-dist-min": "4.1.2",
     "react": "19.3.1",
     "react-dom": "19.3.1"
@@ -37,7 +37,7 @@
     "@types/react-dom": "19.3.0",
     "@vitejs/plugin-react": "6.1.2",
     "eslint": "9.39.5",
-    "eslint-config-next": "16.4.1",
+    "eslint-config-next": "16.5.3",
     "jsdom": "29.1.1",
     "openapi-typescript": "7.13.0",
     "prettier": "3.9.10",
