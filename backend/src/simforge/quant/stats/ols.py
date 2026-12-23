@@ -174,7 +174,8 @@ def fit(predictors: FloatArray, y: FloatArray, intercept: bool) -> OlsFit:
     leverage = np.sum(q * q, axis=1)
     ones = leverage >= LEVERAGE_ONE
 
-    factor = cx / cy  # beta = b_scaled * cx / cy
+    with np.errstate(over="ignore"):  # an infinite factor becomes None in _unscale
+        factor = cx / cy  # beta = b_scaled * cx / cy
     beta = [_unscale(float(b[j]), float(factor[j])) for j in range(p)]
     se_scaled = np.sqrt(s2 * var_unit)
     se = [_unscale(float(se_scaled[j]), float(factor[j])) for j in range(p)]

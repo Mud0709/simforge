@@ -84,7 +84,11 @@ function Heatmap({
     <PlotlyChart
       title={`${method === "pearson" ? "Pearson r" : "Spearman r_s"} for every pair of columns`}
       data={data}
-      layout={{ yaxis: { autorange: "reversed", automargin: true }, xaxis: { automargin: true } }}
+      layout={{
+        // Column names such as 2019 and 2030 are labels, not positions on a number line.
+        yaxis: { type: "category", autorange: "reversed", automargin: true },
+        xaxis: { type: "category", automargin: true },
+      }}
       height={Math.max(320, 70 * result.columns.length)}
     />
   );

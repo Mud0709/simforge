@@ -148,7 +148,10 @@ def largest_window(spec: StrategySpec) -> int:
 def suggest_periods_per_year(dates: IntArray) -> int:
     """From the median spacing: half a day to a day and a half gives 252 if at least 95 % of
     the dates are Monday-Friday (a trading calendar), else 365; otherwise round(365.25 / median
-    days), so hourly data give about 8,766."""
+    days), so hourly data give about 8,766. Fewer than two dates have no spacing: 1, a
+    placeholder, because such a series is refused later for being too short."""
+    if len(dates) < 2:
+        return 1
     gaps = np.diff(dates)
     median_days = float(np.median(gaps)) / MICROS_PER_DAY
     if 0.5 <= median_days <= 1.5:

@@ -8,7 +8,9 @@ import { type ChosenDataset, QuantDataProvider, useQuantData } from "@/lib/quant
 import { CorrelationLab } from "./CorrelationLab";
 
 vi.mock("./PlotlyChart", () => ({
-  PlotlyChart: ({ title }: { title: string }) => <div role="img" aria-label={title} />,
+  PlotlyChart: ({ title, layout }: { title: string; layout?: { xaxis?: { type?: string } } }) => (
+    <div role="img" aria-label={title} data-xaxis={layout?.xaxis?.type ?? "guessed"} />
+  ),
 }));
 
 const DATASET: ChosenDataset = {
@@ -162,6 +164,11 @@ describe("CorrelationLab", () => {
       save_experiment: false,
     });
 
+    // Column names are categories: 2019 or 2030 must not become positions on a number line.
+    expect(await screen.findByRole("img", { name: /for every pair of columns/ })).toHaveAttribute(
+      "data-xaxis",
+      "category",
+    );
     const row = within(await screen.findByTestId("correlation-pairs")).getByRole("row", {
       name: /x_col and y_col/,
     });

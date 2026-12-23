@@ -10,6 +10,7 @@ from __future__ import annotations
 
 import math
 import re
+import warnings
 from fractions import Fraction
 from pathlib import Path
 
@@ -396,3 +397,13 @@ def test_exactly_fitted_group_beside_a_badly_scaled_trend(
     # The sum 4 + 1e-9 is rounded to 4e-16 (4e-7 of d); A's row keeps noise of about
     # 1e-12 beside it, 1e-3 of the SE.
     assert fit(x, y, False).hc_se["HC0"][0] == pytest.approx(5e-10, rel=1e-2)
+
+
+def test_a_slope_beyond_the_range_of_a_double_is_undefined_without_a_warning() -> None:
+    # y = i, x = i * 2^-1070: the exact slope 2^1070 is above the largest double (about 2^1024).
+    y = np.arange(1.0, 9.0) + np.array([0.0, 0.1, 0.0, -0.1, 0.1, 0.0, -0.1, 0.0])
+    x = np.array([math.ldexp(i, -1070) for i in range(1, 9)]).reshape(-1, 1)
+    with warnings.catch_warnings():
+        warnings.simplefilter("error")
+        out = fit(x, y, intercept=False)
+    assert out.beta == [None]
