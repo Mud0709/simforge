@@ -956,8 +956,9 @@ expectations have not caught up; the long run is when they have.
 SimForge draws the same picture with the horizontal axis as the **output gap** `x` (0 is
 potential) and the vertical axis the price level `p`. LRAS is the vertical line `x = 0`. A shock
 shifts AD or SRAS; the economy moves along its curves in the short run, then drifts to the new
-point where AD meets LRAS. The page's "AD-AS plane" shows AD and SRAS before the first shock, at
-the first shock and at the horizon, and the path of `(x, p)` between them.
+point where AD meets LRAS. The page's AD-AS diagram shows AD and SRAS before the first shock (AD₁,
+SRAS₁), at the first shock (AD₂, SRAS₂) and at the horizon (AD₃, SRAS₃), named on the lines, and the
+path of `(x, p)` between them. Curves that did not move share one label, such as "AD₂, AD₃".
 
 ### 12.2 The model in four lines **[IB Maths]**
 Each period `t`, two equations hold **together**:

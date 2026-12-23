@@ -23,6 +23,7 @@ import {
   GraphingSummary,
   GraphingValidation,
 } from "./GraphingResults";
+import { PresetButtons } from "./Presets";
 import { ReferenceNotice, ReferenceRunPanel } from "./ReferenceRunPanel";
 import { STALE_INPUTS_NOTE, Workspace, runStatus, usePreviousRun } from "./Workspace";
 import { useReferenceRun } from "./useReferenceRun";
@@ -87,22 +88,15 @@ export function GraphingLab() {
           {reopened.error}
         </p>
       )}
-      {presets.length > 0 && (
-        <div className="presets" role="group" aria-label="Presets">
-          {presets.map((p) => (
-            <button
-              key={p.id}
-              type="button"
-              onClick={() => {
-                setText(formatPoints(pointsOf(p.request)));
-                setPresetNote(p.note);
-              }}
-            >
-              {presetName(p.id)}
-            </button>
-          ))}
-        </div>
-      )}
+      <PresetButtons
+        presets={presets.map((p) => ({
+          name: presetName(p.id),
+          load: () => {
+            setText(formatPoints(pointsOf(p.request)));
+            setPresetNote(p.note);
+          },
+        }))}
+      />
       {presetNote && <p className="note">{presetNote}</p>}
       <fieldset>
         <legend>The data</legend>

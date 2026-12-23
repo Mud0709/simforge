@@ -14,6 +14,8 @@ import { inputFields } from "@/lib/reference/compare";
 
 export interface Reading {
   label: string;
+  /** What it measures, when the label changes from run to run ("Mean" and "New mean"). */
+  id?: string;
   /** A number to round for display, or text shown as it is. */
   value: number | string | null | undefined;
   unit?: string;
@@ -24,9 +26,16 @@ export interface Readings {
   items: Reading[];
   /** How these numbers were obtained, in a few words. */
   how: string;
+  /** Settings that are about another number than the headline: the sentence talks about that one. */
+  about?: Record<string, string>;
+  /** Numbers only the sentence uses. */
+  spoken?: Reading[];
 }
 
 const FORMULA = "From exact formulas";
+
+const SWING_SIZE = "The size of each swing compared with the one before";
+const AT_PRICE = "The result at the price you chose to look at";
 
 const METHOD: Record<string, string> = {
   euler: "Euler",
@@ -80,12 +89,24 @@ export function readings(r: ModelResponse): Readings | null {
       items: [
         steady != null
           ? { label: "Steady amplitude", value: steady, unit: "m" }
-          : { label: "Time for one swing", value: d.damped_period ?? "does not swing", unit: "s" },
+          : { label: "Time for one swing", value: d.damped_period ?? "no swing", unit: "s" },
         { label: "Natural frequency ω₀", value: d.natural_angular_frequency, unit: "rad/s" },
         { label: "Damping ratio ζ", value: d.damping_ratio },
         { label: "Type of motion", value: d.regime.replaceAll("_", " ") },
       ],
       how: FORMULA,
+      ...(steady == null && {
+        about: { damping_coefficient: SWING_SIZE },
+        spoken: [
+          {
+            label: SWING_SIZE,
+            value:
+              d.damped_period == null
+                ? "no swing"
+                : `${show(Math.exp(-d.damping_rate * d.damped_period) * 100)}%`,
+          },
+        ],
+      }),
     };
   }
   if (isModelResponse(r, "physics.orbits.two_body")) {
@@ -125,14 +146,17 @@ export function readings(r: ModelResponse): Readings | null {
     };
   }
   if (isModelResponse(r, "physics.kinetic.gas")) {
+    // The speed with the average kinetic energy: ½ (total mass) v² is the total energy.
+    const mass = r.species_results.reduce((sum, s) => sum + s.count * s.mass, 0);
     return {
       items: [
-        { label: "Compressibility factor Z", value: r.z ?? "not settled yet" },
+        { label: "Pressure ÷ ideal gas pressure (Z)", value: r.z ?? "not settled yet" },
         { label: "Temperature", value: r.temperature_measured, unit: "K" },
-        { label: "Discs", value: r.n },
+        { label: "Typical speed (rms)", value: Math.sqrt((2 * r.ke_end) / mass), unit: "m/s" },
         { label: "Collisions between discs", value: r.pair_events },
       ],
       how: "Measured in the simulation (Z is a time average)",
+      about: { temperature: "Typical speed (rms)" },
     };
   }
   if (isModelResponse(r, "physics.projectile.integrators"))
@@ -161,7 +185,25 @@ export function readings(r: ModelResponse): Readings | null {
       ],
       how: "Counted from the file",
     };
-  if (isModelResponse(r, "quant.foundations.descriptive"))
+  if (isModelResponse(r, "quant.foundations.descriptive")) {
+    if (r.scale !== 1 || r.shift !== 0)
+      return {
+        items: [
+          { id: "Mean", label: "New mean", value: r.transformed.mean },
+          { id: "Median", label: "New median", value: r.transformed.median },
+          {
+            id: "Standard deviation σ",
+            label: "New standard deviation σ",
+            value: r.transformed.standard_deviation,
+          },
+          {
+            id: "Interquartile range",
+            label: "New interquartile range",
+            value: r.transformed.iqr,
+          },
+        ],
+        how: "Calculated from the new values ax + b, with the IB rules for quartiles and σ",
+      };
     return {
       items: [
         { label: "Mean", value: r.mean },
@@ -171,6 +213,7 @@ export function readings(r: ModelResponse): Readings | null {
       ],
       how: "Calculated from your values, with the IB rules for quartiles and σ",
     };
+  }
   if (isModelResponse(r, "economy.solow")) {
     return {
       items: [
@@ -300,6 +343,7 @@ export function readings(r: ModelResponse): Readings | null {
         { label: "Average force", value: r.pulse.average_force, unit: "N" },
       ],
       how: FORMULA,
+      about: { contact_time: "Average force" },
     };
   }
   if (isModelResponse(r, "physics.foundations.decay")) {
@@ -340,8 +384,18 @@ export function readings(r: ModelResponse): Readings | null {
     };
   }
   if (isModelResponse(r, "economy.foundations.market")) {
-    const { before: b, after: a } = r;
+    const { before: b, after: a, at_price: at } = r;
     return {
+      about: { price_gap: AT_PRICE },
+      spoken: [
+        {
+          label: AT_PRICE,
+          value:
+            at.situation === "equilibrium"
+              ? "no shortage or surplus"
+              : `a ${at.situation} of ${show(Math.abs(at.excess_demand))} units`,
+        },
+      ],
       items: [
         { label: "New equilibrium price", value: a.equilibrium_price },
         { label: "Old equilibrium price", value: b.equilibrium_price },
@@ -473,7 +527,12 @@ export function changedInputs(
 /** The headline's change; a throw's is said in the words of its page's question. */
 function effectOf(r: ModelResponse, before: Reading, now: Reading): string {
   const [a, b] = [before.value, now.value];
-  if (!isModelResponse(r, "physics.projectile") || typeof a !== "number" || typeof b !== "number")
+  if (
+    !isModelResponse(r, "physics.projectile") ||
+    now.label !== "Range" ||
+    typeof a !== "number" ||
+    typeof b !== "number"
+  )
     return `${now.label} ${movement(before, now)}.`;
   // Under a micrometre is the rounding of the calculation, not a longer throw.
   if (Math.abs(b - a) < 1e-6) return `The throw went just as far: ${readingText(now)}.`;
@@ -485,6 +544,42 @@ function effectOf(r: ModelResponse, before: Reading, now: Reading): string {
   return `The throw ${b > a ? "went further" : "didn't go as far"}: ${range}.`;
 }
 
+interface Case {
+  kind: string;
+  label: string;
+}
+
+const what = (r: Reading) => r.id ?? r.label;
+
+/**
+ * What the run did to the number the changed setting is about, or to the headline. When that
+ * stayed put, also the first number that did move, so a change that did something says so.
+ */
+function effects(previous: ModelResponse, current: ModelResponse, only: string | null): string {
+  const [was, is] = [readings(previous), readings(current)];
+  if (!was || !is) return "";
+  const old = [...was.items, ...(was.spoken ?? [])];
+  const pair = (now: Reading | undefined) => {
+    const before = now && old.find((b) => what(b) === what(now));
+    return now && before && { before, now };
+  };
+  const topic = only && is.about?.[only];
+  const main =
+    pair(topic ? [...is.items, ...(is.spoken ?? [])].find((i) => what(i) === topic) : undefined) ??
+    pair(is.items[0]);
+  if (!main || what(main.now) !== (topic || what(is.items[0]!))) return "";
+  const first = effectOf(current, main.before, main.now);
+  if (!only || main.before.value !== main.now.value) return first;
+  const moved = is.items.map(pair).find((p) => p && differ(p.before.value, p.now.value));
+  return moved ? `${first} ${effectOf(current, moved.before, moved.now)}` : first;
+}
+
+/** Different by more than the rounding of the calculation. */
+const differ = (a: Reading["value"], b: Reading["value"]) =>
+  typeof a === "number" && typeof b === "number"
+    ? Math.abs(a - b) > 1e-9 * Math.max(Math.abs(a), Math.abs(b))
+    : a !== b;
+
 /**
  * What changed since the last run and what it did to the headline number, for example "You
  * changed the launch angle from 45° to 60°. Range went down from 34.1 m to 28.5 m." Plain
@@ -494,6 +589,8 @@ export function changeSentence(
   previous: ModelResponse | null,
   current: ModelResponse,
   fields: readonly Pick<NumericFieldSpec, "name" | "label" | "unit">[],
+  /** The preset this run came from, and the names of the page's cases. */
+  { preset = null, cases = [] }: { preset?: string | null; cases?: readonly Case[] } = {},
 ): string | null {
   const now = readings(current)?.items[0];
   // Another file is not a changed setting, so a profile has nothing to say about cause.
@@ -502,8 +599,17 @@ export function changeSentence(
   if (!previous || !changed) return "Now change one setting and run it again to see what it does.";
   if (changed.length === 0) return "Same settings as last time, so the same result.";
 
-  const before = readings(previous)?.items[0];
-  const effect = !before || before.label !== now.label ? "" : effectOf(current, before, now);
+  const only = changed.length === 1 ? changed[0]!.key.split(".").at(-1)! : null;
+  const effect = effects(previous, current, only);
+  if (preset)
+    return `You loaded “${preset.charAt(0).toUpperCase()}${preset.slice(1)}”. ${effect}`.trim();
+  const kind = changed.find((c) => c.key.split(".").at(-1) === "kind");
+  const to = kind && cases.find((c) => c.kind === kind.to);
+  if (to) {
+    // Settings only one of the two cases has come and go with the case.
+    const others = changed.some((c) => c !== kind && c.from != null && c.to != null);
+    return `You switched to “${to.label}”${others ? ", and other settings changed too" : ""}. ${effect}`.trim();
+  }
 
   if (changed.length > 1)
     return (

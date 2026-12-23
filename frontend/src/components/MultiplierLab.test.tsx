@@ -500,7 +500,7 @@ describe("MultiplierLab: the shock editor (slice check 2)", () => {
     await clickRun();
     const alert = await screen.findByRole("alert");
     expect(alert).toHaveTextContent(
-      "parameters: import_propensity m = 0.9 is above c(1 - tau) = 0.64: lower m or raise c.",
+      "import propensity m = 0.9 is above c(1 - tau) = 0.64: lower m or raise c.",
     );
     expect(region("Parameters")).toContainElement(alert);
   });

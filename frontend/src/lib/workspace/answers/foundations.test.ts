@@ -496,7 +496,7 @@ describe("inequality", () => {
 });
 
 describe("descriptive", () => {
-  const make = (values: number[], outliers: number[] = []) => {
+  const make = (values: number[], outliers: number[] = [], scale = 1, shift = 0) => {
     const x = [...values].sort((a, b) => a - b);
     const mid = x.length / 2;
     return answer("quant.foundations.descriptive", {
@@ -506,6 +506,10 @@ describe("descriptive", () => {
       mean: x.reduce((a, b) => a + b, 0) / x.length,
       median: x.length % 2 ? x[Math.floor(mid)] : (x[mid - 1]! + x[mid]!) / 2,
       ib: { outliers },
+      scale,
+      shift,
+      // Worked out from the changed values themselves, not from the rule for the mean.
+      transformed: { mean: x.reduce((a, b) => a + (scale * b + shift), 0) / x.length },
     });
   };
 
@@ -529,5 +533,19 @@ describe("descriptive", () => {
     expect(make([1, 2, 3, 10])).toContain("The mean is higher, 4,");
     expect(make([1, 8, 9, 10])).toContain("The mean is lower, 7,");
     expect(make([5, 5, 5])).toContain("all 3 values are the same");
+  });
+
+  it("says what multiplying and adding did to the mean and the spread", () => {
+    const x = [1, 3, 5, 7, 9];
+    expect(make(x)).not.toContain("spread");
+    expect(make(x, [], 2)).toContain(
+      "Multiplying by 2 turns the mean into 10 and multiplies the spread by 2.",
+    );
+    expect(make(x, [], 1, -4)).toContain(
+      "Subtracting 4 turns the mean into 1 and leaves the spread the same, because",
+    );
+    expect(make(x, [], -3, 10)).toContain(
+      "Multiplying by −3 and adding 10 turns the mean into −5 and multiplies the spread by 3,",
+    );
   });
 });

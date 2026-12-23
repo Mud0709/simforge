@@ -445,7 +445,7 @@ describe("OscillatorLab: running and the results", () => {
     await userEvent.click(screen.getByRole("button", { name: "Run simulation" }));
     const alert = await screen.findByRole("alert");
     expect(alert).toHaveTextContent(/the drive frequency w = 700 rad\/s is above 100 w0/);
-    expect(alert).toHaveTextContent("lower drive_angular_frequency");
+    expect(alert).toHaveTextContent("lower drive angular frequency");
     expect(alert).not.toHaveTextContent("Value error");
     expect(region("Results").queryByText("Final displacement (numerical)")).not.toBeInTheDocument();
   });

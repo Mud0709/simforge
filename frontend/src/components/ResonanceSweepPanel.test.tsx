@@ -299,7 +299,7 @@ describe("ResonanceSweepPanel: running the default", () => {
     render(<ResonanceSweepPanel />);
     await userEvent.click(sweepButton());
     const alert = await screen.findByRole("alert");
-    expect(alert).toHaveTextContent("omega_min (9 rad/s) must be below omega_max (4 rad/s)");
+    expect(alert).toHaveTextContent("omega min (9 rad/s) must be below omega max (4 rad/s)");
     expect(alert).not.toHaveTextContent("Value error");
     expect(screen.queryByTestId("peak-frequency")).not.toBeInTheDocument();
     expect(sweepButton()).toBeEnabled();

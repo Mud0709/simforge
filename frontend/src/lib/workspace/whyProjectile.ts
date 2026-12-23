@@ -35,7 +35,11 @@ export function whyProjectile(was: Throw, now: Throw, changed: Setting): string 
   const vertical = was.angle === 90 && now.angle === 90;
   // Nothing ever moves forward here, so the height is the only thing left to talk about.
   if (vertical && !equal(was.peak, now.peak))
-    return `Thrown straight up, it lands where it started. What changed is how high it went: ${plain(was.peak)} m before, ${plain(now.peak)} m now.`;
+    return `Thrown straight up, it ${
+      now.height === 0
+        ? "lands where it started"
+        : `comes back down past where it started and lands ${plain(now.height)} m below`
+    }. What changed is how high it went: ${plain(was.peak)} m before, ${plain(now.peak)} m now.`;
 
   const longer = up(was.time, now.time);
   const sooner = down(was.time, now.time);

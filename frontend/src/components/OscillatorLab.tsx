@@ -24,6 +24,7 @@ import {
   OscillatorSummary,
   OscillatorValidation,
 } from "./OscillatorResults";
+import { PresetButtons } from "./Presets";
 import { ReferenceNotice, ReferenceRunPanel } from "./ReferenceRunPanel";
 import { MoreSettings, STALE_INPUTS_NOTE, Workspace, runStatus, usePreviousRun } from "./Workspace";
 import { useReferenceRun } from "./useReferenceRun";
@@ -120,19 +121,12 @@ export function OscillatorLab() {
           {reopened.error}
         </p>
       )}
-      <div className="presets" role="group" aria-label="Presets">
-        {(Object.keys(PRESETS) as (keyof typeof PRESETS)[]).map((name) => (
-          <button
-            key={name}
-            type="button"
-            onClick={() =>
-              setValues((prev) => ({ ...prev, ...PHYSICAL_DEFAULTS, ...PRESETS[name] }))
-            }
-          >
-            {name}
-          </button>
-        ))}
-      </div>
+      <PresetButtons
+        presets={(Object.keys(PRESETS) as (keyof typeof PRESETS)[]).map((name) => ({
+          name,
+          load: () => setValues((prev) => ({ ...prev, ...PHYSICAL_DEFAULTS, ...PRESETS[name] })),
+        }))}
+      />
       <fieldset>
         <legend>Physical parameters</legend>
         {OSCILLATOR_PARAMETER_FIELDS.map(field)}
