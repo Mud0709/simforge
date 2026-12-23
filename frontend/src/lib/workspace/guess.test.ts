@@ -58,6 +58,16 @@ describe("guess first", () => {
     expect(wayOf("Range", throwOf(30), run("physics.oscillator"))).toBeNull();
   });
 
+  it("asks about sums of money, which are written as text", () => {
+    const price = (p: number) =>
+      run("economy.foundations.trade", (r) => {
+        r.result.after.buyers_pay = p;
+      });
+    const topic = guessTopic(price(5), null)!;
+    expect(guessResult("up", topic, price(5), price(12))).toContain("would go up, and it did.");
+    expect(wayOf(topic.label, price(1200), price(-5))).toBe("down");
+  });
+
   it("closes the comma in a name that has one", () => {
     expect(named({ label: "Share explained, R²", value: 1 })).toBe("the share explained, R²,");
   });
