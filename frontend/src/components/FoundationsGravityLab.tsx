@@ -18,7 +18,7 @@ import {
   toGravityRequest,
   toGravityValues,
 } from "@/lib/foundations/gravity/fields";
-import { TRY_THIS } from "@/lib/workspace/tryThis";
+import { TRY_THIS_BY_CASE } from "@/lib/workspace/tryThis";
 import {
   FoundationsGravityAssumptions,
   FoundationsGravityCharts,
@@ -27,6 +27,7 @@ import {
   gravityScene,
 } from "./FoundationsGravityResults";
 import { NumberField } from "./NumberField";
+import { PresetButtons } from "./Presets";
 import { ReferenceNotice, ReferenceRunPanel } from "./ReferenceRunPanel";
 import { STALE_INPUTS_NOTE, Workspace, runStatus, usePreviousRun } from "./Workspace";
 import { useReferenceRun } from "./useReferenceRun";
@@ -132,22 +133,15 @@ export function FoundationsGravityLab() {
           </button>
         ))}
       </div>
-      {presets.length > 0 && (
-        <div className="presets" role="group" aria-label="Presets">
-          {presets.map((p) => (
-            <button
-              key={p.id}
-              type="button"
-              onClick={() => {
-                load(p.request as Stored);
-                setPresetNote(p.note);
-              }}
-            >
-              {presetName(p.id)}
-            </button>
-          ))}
-        </div>
-      )}
+      <PresetButtons
+        presets={presets.map((p) => ({
+          name: presetName(p.id),
+          load: () => {
+            load(p.request as Stored);
+            setPresetNote(p.note);
+          },
+        }))}
+      />
       {presetNote && <p className="note">{presetNote}</p>}
       <fieldset>
         <legend>{GRAVITY_KINDS.find((k) => k.kind === kind)?.label}</legend>
@@ -166,7 +160,8 @@ export function FoundationsGravityLab() {
 
   return (
     <Workspace
-      tryThis={TRY_THIS.gravity}
+      tryThis={TRY_THIS_BY_CASE.gravity[kind]}
+      cases={GRAVITY_KINDS}
       fields={GRAVITY_FIELDS[kind]}
       runButton={
         <button type="submit" form="lab-form" disabled={status === "running"}>

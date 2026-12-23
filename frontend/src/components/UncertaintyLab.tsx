@@ -23,6 +23,7 @@ import {
 } from "@/lib/foundations/uncertainty/fields";
 import { TRY_THIS } from "@/lib/workspace/tryThis";
 import { NumberField } from "./NumberField";
+import { PresetButtons } from "./Presets";
 import { ReferenceNotice, ReferenceRunPanel } from "./ReferenceRunPanel";
 import {
   UncertaintyAssumptions,
@@ -113,22 +114,15 @@ export function UncertaintyLab() {
           {reopened.error}
         </p>
       )}
-      {presets.length > 0 && (
-        <div className="presets" role="group" aria-label="Presets">
-          {presets.map((p) => (
-            <button
-              key={p.id}
-              type="button"
-              onClick={() => {
-                setForm(toUncertaintyForm(p.request as Stored));
-                setPresetNote(p.note);
-              }}
-            >
-              {presetName(p.id)}
-            </button>
-          ))}
-        </div>
-      )}
+      <PresetButtons
+        presets={presets.map((p) => ({
+          name: presetName(p.id),
+          load: () => {
+            setForm(toUncertaintyForm(p.request as Stored));
+            setPresetNote(p.note);
+          },
+        }))}
+      />
       {presetNote && <p className="note">{presetNote}</p>}
       <fieldset>
         <legend>The measurements</legend>

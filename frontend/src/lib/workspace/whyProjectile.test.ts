@@ -127,6 +127,8 @@ describe("why a throw changed", () => {
     expect(why({ angle: 90, drag: 0, gravity: 10 }, { speed: 40 })).toContain(
       "20 m before, 80 m now",
     );
+    expect(why({ angle: 90, height: 0 }, { speed: 40 })).toContain("lands where it started");
+    expect(why({ angle: 90, height: 50 }, { speed: 40 })).toContain("lands 50 m below");
     expect(why({ angle: 90, drag: 0 }, { mass: 3 })).toContain("mass makes no difference");
   });
 

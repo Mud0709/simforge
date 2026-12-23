@@ -219,6 +219,15 @@ describe("OverfitLab", () => {
     expect(screen.getByText(/not a p-value/)).toBeInTheDocument();
   });
 
+  it("starts every rule with windows it can run", async () => {
+    const { user } = await runWith(BASE);
+    const run = () => screen.getByRole("button", { name: "Run the overfitting test" });
+    for (const rule of ["ma_crossover", "mean_reversion", "momentum"]) {
+      await user.selectOptions(screen.getByLabelText("Rule"), rule);
+      expect(run()).toBeEnabled();
+    }
+  });
+
   it("draws two lines for momentum and no heatmap", async () => {
     await runWith(BASE);
     const titles = charts.map((c) => c.title);

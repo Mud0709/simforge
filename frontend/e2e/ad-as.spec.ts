@@ -112,24 +112,28 @@ test("the AD-AS page: default run, x and p against the zero baseline, pi, the pl
   const lras = plane.find((t) => /^LRAS/.test(t.name ?? ""))!;
   expect(lras.x!.every((v) => v === 0)).toBe(true);
   const names = plane.map((t) => t.name ?? "");
-  for (const t of [4, 5, 40]) {
-    expect(names).toContain(`AD (period ${t})`);
-    expect(names).toContain(`SRAS (period ${t})`);
+  for (const [n, t] of [
+    ["₁", 4],
+    ["₂", 5],
+    ["₃", 40],
+  ]) {
+    expect(names).toContain(`AD${n} (period ${t})`);
+    expect(names).toContain(`SRAS${n} (period ${t})`);
   }
   // Value of the straight line through a trace's first two points, at x.
   const lineAt = (t: Trace, x: number) =>
     t.y![0]! + ((t.y![1]! - t.y![0]!) / (t.x![1]! - t.x![0]!)) * (x - t.x![0]!);
   // At period 5 the curves cross at the period's equilibrium (x_5, p_5) = (5 phi, 5 (1 - phi)):
   // AD p = 5 - x/eta and SRAS p = p_4 + kappa x = kappa x both give it (the plan's R4).
-  const ad5 = plane.find((t) => t.name === "AD (period 5)")!;
-  const sras5 = plane.find((t) => t.name === "SRAS (period 5)")!;
+  const ad5 = plane.find((t) => t.name === "AD₂ (period 5)")!;
+  const sras5 = plane.find((t) => t.name === "SRAS₂ (period 5)")!;
   expect(Math.abs(lineAt(ad5, 5 * phi) - 5 * (1 - phi))).toBeLessThan(1e-9);
   expect(Math.abs(lineAt(sras5, 5 * phi) - 5 * (1 - phi))).toBeLessThan(1e-9);
   // Before the shock the curves cross at the origin (x = p = 0): AD p = -x, SRAS p = 0.5 x.
   expect(
     Math.abs(
       lineAt(
-        plane.find((t) => t.name === "AD (period 4)")!,
+        plane.find((t) => t.name === "AD₁ (period 4)")!,
         0,
       ),
     ),
@@ -137,7 +141,7 @@ test("the AD-AS page: default run, x and p against the zero baseline, pi, the pl
   expect(
     Math.abs(
       lineAt(
-        plane.find((t) => t.name === "SRAS (period 4)")!,
+        plane.find((t) => t.name === "SRAS₁ (period 4)")!,
         0,
       ),
     ),

@@ -55,11 +55,15 @@ export function AnswerPoints({
   return <Context.Provider value={value}>{children}</Context.Provider>;
 }
 
+/** A Lorenz graph already calls two areas A and B, as in Gini = A/(A + B), so its points don't. */
+const FIRST_LETTER: Record<string, string> = { "economy.foundations.inequality": "P" };
+
 /** The letter of every mark on screen, in the order the answer mentions them. */
-function letters(shown: Points["shown"]): Map<string, string> {
+function letters({ shown, model }: Pick<Points, "shown" | "model">): Map<string, string> {
+  const first = (FIRST_LETTER[model] ?? "A").charCodeAt(0);
   const all = new Map(Object.values(shown).flatMap((ms) => ms.map((m) => [key(m), m])));
   const inOrder = [...all.values()].sort((a, b) => a.after - b.after || a.nth - b.nth);
-  return new Map(inOrder.map((m, i) => [key(m), String.fromCharCode(65 + i)]));
+  return new Map(inOrder.map((m, i) => [key(m), String.fromCharCode(first + i)]));
 }
 
 /** The answer, with a letter after each phrase that is marked on a graph. */
@@ -67,7 +71,7 @@ export function MarkedAnswer({ text }: { text: string }) {
   const points = useContext(Context);
   if (!points || points.answer !== text) return <>{text}</>;
   const parts: ReactNode[] = [];
-  const named = letters(points.shown);
+  const named = letters(points);
   let from = 0;
   for (const [id, letter] of named) {
     const at = Math.min(Number(id.split(".")[0]), text.length);
@@ -108,7 +112,7 @@ export function useAnswerPoints(
 
   return useMemo(() => {
     if (!shown || marks.length === 0) return { data, layout };
-    const named = letters(shown);
+    const named = letters({ shown, model: model ?? "" });
     /** Every number drawn against an axis: how far up a point is decides where its letter goes. */
     const spread = (axis: "x" | "y", yaxis: string) => {
       const all = data.flatMap((t) => {
@@ -182,5 +186,5 @@ export function useAnswerPoints(
       data: [...data, ...dots],
       layout: { ...layout, annotations: [...(layout.annotations ?? []), ...labels] },
     };
-  }, [data, layout, marks, shown]);
+  }, [data, layout, marks, shown, model]);
 }
