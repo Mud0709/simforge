@@ -23,8 +23,11 @@ from simforge.foundations.economy.intervention.schemas import (
     InterventionDiagram,
     InterventionInputs,
     InterventionSummary,
+    MinimumWage,
     OutcomeState,
+    PercentageTax,
     PriceCeiling,
+    PriceFloor,
     Subsidy,
     Tax,
 )
@@ -34,8 +37,9 @@ MODEL_INFO = ModelInfo(
     id="economy.foundations.intervention",
     version="1.0.0",
     name="Taxes, subsidies and price controls (IB Foundations)",
-    description="A specific tax or subsidy, or a maximum or minimum price, on a straight-line "
-    "market: the prices buyers pay and sellers keep, shortages and surpluses, consumer and "
+    description="A tax (per unit or a percentage), a subsidy, a maximum or minimum price, or a "
+    "minimum wage, on a straight-line market:"
+    " the prices buyers pay and sellers keep, shortages and surpluses, consumer and "
     "producer surplus, government revenue or spending, deadweight loss and who bears a tax. "
     "Every number is a closed form.",
 )
@@ -78,9 +82,10 @@ ASSUMPTIONS: list[Assumption] = [
         "effects on other markets.",
     ),
     Assumption(
-        id="specific_only",
-        statement="Taxes and subsidies are specific (a fixed amount per unit). Ad valorem taxes "
-        "(a percentage of the price, also in IB 2.7) are not modelled here.",
+        id="percentage_base",
+        statement="A percentage (ad valorem) tax is a percentage of the price before tax, the "
+        "price sellers keep, as with VAT or GST. The other taxes and the subsidy are specific: "
+        "a fixed amount per unit.",
     ),
     Assumption(
         id="efficient_rationing",
@@ -93,8 +98,16 @@ ASSUMPTIONS: list[Assumption] = [
         id="floor_purchase",
         statement="Under a binding minimum price producers sell all they supply at the floor; "
         "the government buys the surplus at the floor price and the bought units give no value "
-        "(stored or destroyed). Storage costs, exports, giving the surplus away and a floor "
-        "with unsold surplus (such as a minimum wage) are not modelled.",
+        "(stored or destroyed). Storage costs, exports and giving the surplus away are not "
+        "modelled.",
+    ),
+    Assumption(
+        id="wage_surplus",
+        statement="Under a minimum wage the good is labour: employers are the buyers and workers "
+        "the sellers. Nobody buys the surplus, so it is workers who want a job at that wage and "
+        "cannot find one. The jobs go to the workers willing to work for least, so the welfare "
+        "lost is the smallest a wage floor can cause. An employer with the power to set wages "
+        "(a monopsony) would give a different answer and is not modelled.",
     ),
     Assumption(
         id="comparative_statics",
@@ -110,6 +123,12 @@ EQUATIONS: list[Equation] = [
         id="tax",
         text="Pc = P* + t·d/(b + d),  Pp = Pc − t,  Qt = Q* − t·bd/(b + d)",
         meaning="A tax t shifts supply up by t: buyers pay Pc, sellers keep Pp.",
+    ),
+    Equation(
+        id="percentage_tax",
+        text="Pp = (a − c)/(b(1 + r) + d),  Pc = (1 + r)Pp,  t = r·Pp",
+        meaning="A tax of r (40% is r = 0.4) of the sellers' price: the gap between the curves "
+        "grows with the price. The outcome is that of a fixed tax of t per unit.",
     ),
     Equation(
         id="subsidy",
@@ -131,6 +150,12 @@ EQUATIONS: list[Equation] = [
         id="controls",
         text="shortage = Qd(Pmax) − Qs(Pmax);  surplus bought = Qs(Pf) − Qd(Pf)",
         meaning="A ceiling binds below P*, a floor above P*; the short side is traded.",
+    ),
+    Equation(
+        id="minimum_wage",
+        text="workers without a job = Qs(Wmin) − Qd(Wmin)",
+        meaning="A minimum wage binds above the free-market wage; employers decide how many "
+        "are hired.",
     ),
     Equation(
         id="welfare",
@@ -187,7 +212,12 @@ def scales(request: InterventionInputs) -> tuple[float, float]:
     a, b = request.demand_intercept, request.demand_slope
     c, d = request.supply_intercept, request.supply_slope
     iv = request.intervention
-    amount = iv.per_unit if isinstance(iv, Tax | Subsidy) else iv.price
+    if isinstance(iv, Tax | Subsidy):
+        amount = iv.per_unit
+    elif isinstance(iv, PercentageTax):
+        amount = 0.0  # the tax per unit is below Pc, so below a/b, which is counted already
+    else:
+        amount = iv.wage if isinstance(iv, MinimumWage) else iv.price
     sp = (abs(a) + abs(c)) / (b + d) + a / b + abs(c) / d + amount
     sq = abs(a) + abs(c) + (b + d) * sp
     return sp, sq
@@ -207,8 +237,11 @@ def _state(
     cs: float,
     gov: float,
     w0: float | None,
+    ps: float | None = None,
 ) -> OutcomeState:
-    ps = core.producer_surplus(c, d, pp, qs)
+    sold = qs if ps is None else traded  # a wage floor's surplus stays unsold
+    if ps is None:
+        ps = core.producer_surplus(c, d, pp, qs)
     total = cs + ps + gov
     return OutcomeState(
         consumer_price=pc,
@@ -218,7 +251,7 @@ def _state(
         quantity_traded=traded,
         excess_demand=qd - qs,
         consumer_expenditure=pc * traded,
-        producer_revenue=pp * qs,
+        producer_revenue=pp * sold,
         government_balance=gov,
         consumer_surplus=cs,
         producer_surplus=ps,
@@ -259,10 +292,15 @@ def run(request: InterventionInputs) -> InterventionComputation:
     checks: list[ValidationCheck] = []
     binding = True
 
-    if isinstance(iv, Tax | Subsidy):
-        is_tax = isinstance(iv, Tax)
-        t = iv.per_unit if is_tax else -iv.per_unit
-        pc, pp, q = _shifted(a, b, c, d, t, iv.levied_on)
+    if isinstance(iv, Tax | Subsidy | PercentageTax):
+        is_tax = not isinstance(iv, Subsidy)
+        if isinstance(iv, PercentageTax):
+            rate = iv.percent / 100
+            pp, q = core.equilibrium(a, b * (1 + rate), c, d)
+            pc, t = (1 + rate) * pp, rate * pp
+        else:
+            t = iv.per_unit if is_tax else -iv.per_unit
+            pc, pp, q = _shifted(a, b, c, d, t, iv.levied_on)
         after = _state(
             a,
             b,
@@ -290,11 +328,15 @@ def run(request: InterventionInputs) -> InterventionComputation:
         )
         direct = abs(t) * (abs(t) * b * d / (b + d)) / 2  # t(Q* − Qt)/2, no cancellation
         checks.append(_loss_check(a, b, c, d, q0, after, q, q, sp, sq, direct))
-        other = "buyers" if iv.levied_on == "sellers" else "sellers"
-        checks.append(_levy_check(_shifted(a, b, c, d, t, other), (pc, pp, q), b, d, sp, sq))
+        if isinstance(iv, PercentageTax):
+            same = _shifted(a, b, c, d, t, "sellers")
+            checks.append(_levy_check(same, (pc, pp, q), b, d, sp, sq, percentage=True))
+        else:
+            other = "buyers" if iv.levied_on == "sellers" else "sellers"
+            checks.append(_levy_check(_shifted(a, b, c, d, t, other), (pc, pp, q), b, d, sp, sq))
         checks.append(_share_check(share, b, d, sp, abs(t)))
     else:
-        p = iv.price
+        p = iv.wage if isinstance(iv, MinimumWage) else iv.price
         qd = core.quantity_demanded(a, b, p)
         qs = core.quantity_supplied(c, d, p)
         is_ceiling = isinstance(iv, PriceCeiling)
@@ -308,6 +350,24 @@ def run(request: InterventionInputs) -> InterventionComputation:
             # trapezium between demand and Pmax over [0, Qs].
             cs = qs * ((a / b - p) + ((a - qs) / b - p)) / 2
             after = _state(a, b, c, d, pc=p, pp=p, qd=qd, qs=qs, traded=qs, cs=cs, gov=0.0, w0=w0)
+            allocation = "under"
+        elif isinstance(iv, MinimumWage):
+            # Nobody buys the surplus: Qd are hired, the workers with the lowest supply price.
+            after = _state(
+                a,
+                b,
+                c,
+                d,
+                pc=p,
+                pp=p,
+                qd=qd,
+                qs=qs,
+                traded=qd,
+                cs=core.consumer_surplus(a, b, p, qd),
+                gov=0.0,
+                w0=w0,
+                ps=p * qd - cost_of(c, d, qd),
+            )
             allocation = "under"
         else:
             after = _state(
@@ -333,7 +393,8 @@ def run(request: InterventionInputs) -> InterventionComputation:
                 wasted_production=cost_of(c, d, qs) - cost_of(c, d, qd),
             )
         consumed = after.quantity_traded
-        produced = after.quantity_supplied if binding and not is_ceiling else consumed
+        bought_up = binding and isinstance(iv, PriceFloor)
+        produced = after.quantity_supplied if bought_up else consumed
         checks.append(_loss_check(a, b, c, d, q0, after, consumed, produced, sp, sq, None))
         checks.append(_excess_check(a, b, c, d, p0, p, after, sq, binding))
 
@@ -342,7 +403,8 @@ def run(request: InterventionInputs) -> InterventionComputation:
         if isinstance(iv, Tax | Subsidy)
         else None
     )
-    diagram = _diagram(a, b, c, d, max(a, after.quantity_supplied), shifted_by)
+    turned_by = 1 + iv.percent / 100 if isinstance(iv, PercentageTax) else None
+    diagram = _diagram(a, b, c, d, max(a, after.quantity_supplied), shifted_by, turned_by)
     summary = InterventionSummary(
         kind=iv.kind,
         binding=binding,
@@ -371,16 +433,27 @@ def run(request: InterventionInputs) -> InterventionComputation:
 
 
 def _diagram(
-    a: float, b: float, c: float, d: float, top: float, shifted_by: float | None
+    a: float,
+    b: float,
+    c: float,
+    d: float,
+    top: float,
+    shifted_by: float | None,
+    turned_by: float | None,
 ) -> InterventionDiagram:
     qs = [top * k / (GRID_POINTS - 1) for k in range(GRID_POINTS)]
     demand = [max((a - q) / b, 0.0) for q in qs]
     supply = [max((q - c) / d, 0.0) for q in qs]
+    shifted = None
+    if shifted_by is not None:
+        shifted = [max(p + shifted_by, 0.0) for p in supply]
+    elif turned_by is not None:
+        shifted = [p * turned_by for p in supply]
     return InterventionDiagram(
         quantity=qs,
         demand_price=demand,
         supply_price=supply,
-        shifted_price=None if shifted_by is None else [max(p + shifted_by, 0.0) for p in supply],
+        shifted_price=shifted,
     )
 
 
@@ -445,21 +518,31 @@ def _levy_check(
     d: float,
     sp: float,
     sq: float,
+    *,
+    percentage: bool = False,
 ) -> ValidationCheck:
     diff = max(
         abs(other[0] - shown[0]), abs(other[1] - shown[1]), abs(other[2] - shown[2]) / (b + d)
     )
     bound = 32 * U * (sp + sq / (b + d))
     return ValidationCheck(
-        id="levy_side_equivalence",
-        label="C2 levying on the other side gives the same outcome",
+        id="same_as_fixed_tax" if percentage else "levy_side_equivalence",
+        label="C2 a fixed tax of the same amount per unit gives the same outcome"
+        if percentage
+        else "C2 levying on the other side gives the same outcome",
         value=diff,
         threshold=bound,
         passed=diff <= bound,
         kind="exact_identity",
-        note="A model identity (proved in the plan): shifting demand down by t or supply up by "
-        "t gives the same two equations. The other side is solved separately; the value is the "
-        "largest price difference (a quantity difference divided by b + d). The threshold is "
+        note=(
+            "A model identity: at the outcome the percentage takes t = r·Pp per unit, and a fixed "
+            "tax of that t leads to the same prices. It is solved separately; "
+            if percentage
+            else "A model identity (proved in the plan): shifting demand down by t or supply up "
+            "by t gives the same two equations. The other side is solved separately; "
+        )
+        + "the value is the largest price difference (a quantity difference divided by b + d). "
+        "The threshold is "
         "an engineering rounding bound, 32u × (price scale + quantity scale/(b + d)).",
     )
 

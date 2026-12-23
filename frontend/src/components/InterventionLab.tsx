@@ -15,7 +15,7 @@ import {
   toInterventionForm,
   toInterventionRequest,
 } from "@/lib/foundations/interventionFields";
-import { TRY_THIS } from "@/lib/workspace/tryThis";
+import { TRY_THIS_BY_CASE } from "@/lib/workspace/tryThis";
 import {
   InterventionAssumptions,
   InterventionCharts,
@@ -100,7 +100,11 @@ export function InterventionLab() {
         </p>
       )}
       <fieldset>
-        <legend>The market: Qd = a − bP and Qs = c + dP</legend>
+        <legend>
+          {form.kind === "minimum_wage"
+            ? "The job market: P is the wage, and the units are workers"
+            : "The market: Qd = a − bP and Qs = c + dP"}
+        </legend>
         {INTERVENTION_CURVE_FIELDS.map(field)}
       </fieldset>
       <fieldset>
@@ -144,7 +148,7 @@ export function InterventionLab() {
 
   return (
     <Workspace
-      tryThis={TRY_THIS.intervention}
+      tryThis={TRY_THIS_BY_CASE.intervention[form.kind]}
       cases={INTERVENTION_KINDS}
       fields={SENTENCE_FIELDS}
       runButton={

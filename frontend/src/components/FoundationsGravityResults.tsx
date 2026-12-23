@@ -11,6 +11,7 @@ import { CsvDownloads } from "./CsvDownloads";
 import { Graph, GraphTabs } from "./GraphTabs";
 import { PlotlyChart } from "./PlotlyChart";
 import { Reproducibility } from "./Reproducibility";
+import { OneBodyFieldMap, TwoBodyFieldScene } from "./foundations/FieldScene";
 import { OrbitScene } from "./animation/OrbitScene";
 
 type Props = { result: FoundationsGravityResponse };
@@ -87,6 +88,9 @@ function ChartsView({ result: r }: Props) {
             }}
           />
         </Graph>
+        <Graph name="Field lines">
+          <OneBodyFieldMap run={r} />
+        </Graph>
         <Graph name="Kepler's third law">
           <PlotlyChart
             title="Kepler's third law: T² against r³ is a straight line through the origin"
@@ -139,10 +143,10 @@ function ChartsView({ result: r }: Props) {
   return null;
 }
 
-/** One period of the orbit, for the orbit case; the field between two bodies does not move. */
+/** One period of the orbit, or a map of the field round two bodies, which does not move. */
 export function gravityScene(r: FoundationsGravityResponse) {
   const s = r.samples;
-  if (!s) return null;
+  if (!s) return <TwoBodyFieldScene key={r.metadata.run_id} run={r} />;
   return (
     <OrbitScene
       key={r.metadata.run_id}

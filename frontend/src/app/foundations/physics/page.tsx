@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 
 import { ModuleCards } from "@/components/ModuleCards";
-import { PHYSICS } from "@/lib/nav/foundations";
+import { PHYSICS, PHYSICS_LAB } from "@/lib/nav/foundations";
 
 export const metadata: Metadata = { title: "IB Foundations: Physics" };
 
@@ -17,6 +17,9 @@ export default function FoundationsPhysicsPage() {
         <p>Short simulations that follow the IB Physics course.</p>
       </header>
       <ModuleCards modules={PHYSICS} />
+      <h2>Also in the syllabus</h2>
+      <p>These two are in the main Physics lab and cover damping and resonance.</p>
+      <ModuleCards modules={PHYSICS_LAB} />
     </>
   );
 }

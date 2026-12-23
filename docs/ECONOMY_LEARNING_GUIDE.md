@@ -56,6 +56,7 @@ give feedback.
 - [Part 23 — IB Foundations: exchange rates](#part-23--ib-foundations-exchange-rates)
 - [Part 24 — IB Foundations: trade and protection](#part-24--ib-foundations-trade-and-protection)
 - [Part 25 — IB Foundations: measuring GDP and inflation](#part-25--ib-foundations-measuring-gdp-and-inflation)
+- [Part 26 — IB Foundations: percentage taxes, a minimum wage and tax bands](#part-26--ib-foundations-percentage-taxes-a-minimum-wage-and-tax-bands)
 - [Appendix — Symbol table](#appendix--symbol-table)
 
 ---
@@ -2141,7 +2142,7 @@ gives Pc = 10, Pp = 7 and Q = 500.
 
 The code solves exactly that: move one curve by t and find where the lines cross (Part 18.1).
 
-<!-- src: backend/src/simforge/foundations/economy/intervention/model.py:238-242 -->
+<!-- src: backend/src/simforge/foundations/economy/intervention/model.py:271-275 -->
 ```python
     if side == "sellers":
         pc, q = core.equilibrium(a, b, c - d * t, d)
@@ -2460,6 +2461,72 @@ Every formula is worked by hand for the defaults in
 thin slices or a search along the curves on hundreds of random markets. Each run repeats two or
 three such checks and shows them. All of this proves the arithmetic of the *model*. None of it is
 evidence that a real market behaves this way.
+
+## Part 26 — IB Foundations: percentage taxes, a minimum wage and tax bands
+
+### 26.1 A tax that grows with the price
+**Intuition.** A tax of $3 per unit lifts the supply curve by the same distance everywhere. A tax of 40%
+takes little from a cheap good and a lot from an expensive one, so the new curve is steeper and turns away
+from the old one.
+
+The tax r is a share of the price sellers keep, Pp. Buyers pay `Pc = (1 + r)Pp`. Put that into demand and set
+it equal to supply:
+
+`a − b(1 + r)Pp = c + dPp`, so `Pp = (a − c)/(b(1 + r) + d)`.
+
+With the starting market and 100%: `Pp = 1200/(100 + 100) = 6`, so buyers pay 12 and 400 units are sold.
+Now look at the tax per unit: 12 − 6 = 6. A fixed tax of $6 gives exactly the same prices. Each run checks
+this by solving that fixed tax separately. The two taxes differ only when the market moves: if demand
+rises, the fixed tax stays at $6 and the percentage takes more.
+
+### 26.2 A minimum wage is a price floor nobody pays for
+In this lab's minimum price the government buys the surplus. In a job market nobody does. The "good" is
+labour, employers are the buyers and the surplus is people who want a job at that wage and cannot find one.
+
+At a wage of 10, employers want 500 workers and 800 people want a job, so 300 go without. The 500 hired earn
+2 more each, but workers as a group gain only 950: the first 500 gain 1000 between them, and the 100 who
+lost their jobs give up 50.
+
+That is the **best case**, because the model gives the jobs to the people willing to work for least. It also
+assumes many employers. One large employer that sets wages (a monopsony) can behave very differently, and
+real studies disagree about how many jobs a minimum wage costs. The page shows a model, not that evidence.
+
+### 26.3 Average and marginal tax rates
+With tax bands, each rate applies only to the part of an income inside its band.
+
+<!-- src: backend/src/simforge/foundations/economy/inequality/core.py:57-63 -->
+```python
+def band_tax(y: float, t: float, allowance: float, higher_from: float, higher: float) -> float:
+    """Tax with bands: nothing up to the allowance, then t, then the higher rate on the rest."""
+    if y <= allowance:
+        return 0.0
+    if y <= higher_from:
+        return t * (y - allowance)
+    return t * (higher_from - allowance) + higher * (y - higher_from)
+```
+
+Take the richest group, with an income of 45: nothing on the first 10, 20% of the next 15 (3) and 40% of the
+last 20 (8). It pays 11. Its **marginal** rate is 40%, the tax on one more unit. Its **average** rate is
+11/45 = 24.4%. A common mistake is to say that moving into a higher band taxes everything at the higher rate.
+
+The average rate rises with income, which is what "progressive" means. So bands narrow the gap even when
+none of the money is paid back, which one rate for everyone never does.
+
+### 26.4 Two new graphs on the market page
+**Surplus** shades what buyers and sellers gain at the equilibrium. **Elasticity** colours the demand line:
+above its middle |PED| is more than 1, below it less than 1. The slope is the same all the way down, but the
+same $1 is a large percentage of a low price and a small one of a high price.
+
+> **Checkpoint 26.** A government doubles a percentage tax from 40% to 80%. Does the tax per unit double?
+> Decide first, using what happens to the price sellers keep.
+
+### Exercises (no solutions)
+1. Find the fixed tax that matches a 40% tax in the starting market, by hand, then check it.
+2. Set a wage of 12, then make demand for labour less sensitive to it (b = 20). Do more or fewer people lose out? Why?
+3. Set the tax bands so that every group pays the same average rate. What do you have to do to the tax-free
+   income?
+
+---
 
 ## Appendix — Symbol table
 

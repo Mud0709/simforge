@@ -10,8 +10,9 @@ other branch is warned by the start brief and shown this file from origin/<worki
 
 ## Next action
 Merge in this order, each once its CI is green: PR #79 (accessibility), PR #81
-(`feature/starting-picture-and-predict`, this work), PR #84 (the new IB pages joined with it), then the
-extras (#82) and the resting-contact rule (#83). The new interface (#75) and the hosting setup (#77) are
+(`feature/starting-picture-and-predict`, this work), PR #84 (every new IB page
+joined with it; it holds all of #78, #80, #85 and `feature/ib-foundations-gaps`), then the extras (#82) and
+the resting-contact rule (#83). The new interface (#75) and the hosting setup (#77) are
 merged. GitHub CI is the full check (decision 2026-12-10).
 
 ## Open decisions
@@ -22,6 +23,9 @@ merged. GitHub CI is the full check (decision 2026-12-10).
   period is refused by all three backtest endpoints; a drag rate above 0 but below 1e-200 1/s is
   refused with "use 0"; forward fill leaves gaps after an invalid cell missing; a robust error
   that is 0 to rounding is shown as undefined, not as p near 0.
+- **Maths syllabus labels:** the Maths AA references (Q1-Q3) come from secondary sources, not the
+  official guide. They are marked "verify" in `docs/IB_FOUNDATIONS.md`, which also lists the
+  extensions not built.
 - **Discs (decided 2026-12-23):** the resting rule is PR #83; stored disc runs stay view-only.
 - **Older notes:** a NumPy upgrade changes seeded draws (re-pin those golden runs); the ruleset
   without required checks is unchanged; the gas page's default run takes 10 s or more on purpose.
@@ -41,6 +45,11 @@ merged. GitHub CI is the full check (decision 2026-12-10).
 - **A new page needs:** a starting run and, inside `Bench`, setting names (ARCHITECTURE, "Adding a new
   model").
 - **No model result changed:** versions and golden runs are untouched.
+
+## Also in this branch: the rest of the IB Foundations track (2026-12-23)
+- **New pages (14)** share one kit (ARCHITECTURE decision 40): five in economics, seven in physics, two in
+  maths. The first IB pages gained moving pictures, more graphs and grouped data.
+- Released numbers did not change, so versions stay at 1.0.0.
 
 ## Learning handoff
 - **What it is:** a page that shows an answer first and asks for a prediction before the next one.

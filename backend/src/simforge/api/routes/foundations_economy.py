@@ -151,17 +151,22 @@ def _intervention_tolerances(
 
 _KIND_WORDS = {
     "tax": "Tax",
+    "percentage_tax": "Percentage tax",
     "subsidy": "Subsidy",
     "price_ceiling": "Price ceiling",
     "price_floor": "Price floor",
+    "minimum_wage": "Minimum wage",
 }
 
 
 def _intervention_headline(s: dict[str, Any]) -> str:
     word = _KIND_WORDS.get(s["kind"], s["kind"])
     buyers, sellers = fmt.words(s["consumer_price"]), fmt.words(s["producer_price"])
+    wage = s["kind"] == "minimum_wage"
     if not s["binding"]:
-        return f"{word} has no effect: the price stays at {buyers}"
+        return f"{word} has no effect: the {'wage' if wage else 'price'} stays at {buyers}"
+    if wage:
+        return f"{word}: {fmt.words(s['quantity_traded'])} hired at {buyers}"
     if buyers == sellers:
         return f"{word}: {fmt.words(s['quantity_traded'])} sold at {buyers}"
     return f"{word}: buyers pay {buyers}, sellers get {sellers}"
@@ -247,7 +252,8 @@ INEQUALITY = ModelEntry(
     info=inequality.MODEL_INFO,
     request_type=InequalityRequest,
     compute=inequality.run,
-    inputs=lambda req, _: req.model_dump(exclude={"save_experiment"}),
+    # Without bands the key is left out, as in runs from before they existed.
+    inputs=lambda req, _: req.model_dump(exclude={"save_experiment"}, exclude_none=True),
     summary=lambda r: r.summary.model_dump(),
     respond=_inequality_response,
     elapsed_ms=lambda r: r.elapsed_ms,

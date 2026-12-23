@@ -413,6 +413,9 @@ Three bug fixes of 2026-12-22 are exceptions for the same reason (versions kept,
 stored run still replays): an OLS run holding a robust error that was only rounding noise, and any
 run whose recipe forward-filled past an invalid cell, replay as "differs"; a backtest with a price
 move above 10¹²-fold, or a projectile with a drag rate between 0 and 1e-200 s⁻¹, is refused.
+The options added on 2026-12-23 to three IB models (taxes, inequality, describing data) are an
+exception too: no earlier number changes, but the responses gain fields and edited text, so an
+older run replays as "within tolerance" and not "identical".
 Because there is no authentication, the
 experiment log is visible to anyone using the deployment; no stronger isolation is claimed. The
 public site therefore stores no runs (decision 37).
@@ -1245,7 +1248,7 @@ export, so these are written once (2026-12-23):
 | POST | `/api/v1/foundations/physics/gravity/simulate` | IB Foundations P9: a circular orbit (g, v, T, Kepler's third law; HL potential, energies, escape speed; the 4.3 engine run) or the field and potential on the line between two bodies, with per-run checks |
 | GET | `/api/v1/foundations/physics/shm/info`, `.../presets` | IB Foundations P5: model metadata and presets |
 | GET | `/api/v1/foundations/economy/inequality/info`, `.../presets` | IB Foundations E8: model metadata and presets |
-| POST | `/api/v1/foundations/economy/inequality/simulate` | IB Foundations E8: Lorenz curve and grouped Gini before and after a proportional tax with an equal lump-sum transfer, per-group average, net and marginal rates, and per-run checks |
+| POST | `/api/v1/foundations/economy/inequality/simulate` | IB Foundations E8: Lorenz curve and grouped Gini before and after a proportional or banded tax with an equal lump-sum transfer, per-group average, net and marginal rates, and per-run checks |
 | GET, POST | `/api/v1/foundations/economy/externalities/info`, `.../simulate` | IB Foundations E4: market, best and policy quantities, welfare loss, permits |
 | GET, POST | `/api/v1/foundations/economy/ad-as/info`, `.../simulate` | IB Foundations E5: AD-AS before and after a change, Keynesian or neoclassical |
 | GET, POST | `/api/v1/foundations/economy/exchange-rate/info`, `.../simulate` | IB Foundations E6: a floating or fixed rate after shifts, and what goods cost |
@@ -1258,6 +1261,8 @@ export, so these are written once (2026-12-23):
 | GET, POST | `/api/v1/foundations/physics/heating/info`, `.../simulate` | IB Foundations P7: temperature and phase of a heated sample over time |
 | GET, POST | `/api/v1/foundations/physics/gas-laws/info`, `.../simulate` | IB Foundations P7: an ideal gas before and after one change |
 | GET, POST | `/api/v1/foundations/physics/circuits/info`, `.../simulate` | IB Foundations P8: three resistors on a real cell, in series, parallel or both |
+| GET, POST | `/api/v1/foundations/quant/correlation/info`, `.../simulate` | IB Foundations Q2: Pearson's r, both regression lines and a prediction, from two lists of numbers |
+| GET, POST | `/api/v1/foundations/quant/distributions/info`, `.../simulate` | IB Foundations Q3: seeded binomial or normal tries beside the exact chances |
 | POST | `/api/v1/foundations/physics/shm/simulate` | IB Foundations P5: SHM of a spring or a small-angle pendulum over two periods (x, v, a, energies), the 2.3 engine's x, the pendulum's exact period, and per-run checks |
 | GET | `/api/v1/foundations/physics/uncertainty/info`, `.../presets` | IB Foundations P11: model metadata and presets |
 | POST | `/api/v1/foundations/physics/uncertainty/simulate` | IB Foundations P11: two measurements combined by +, −, ×, ÷ or a power: the IB rule, the true worst case, the quadrature spread, a seeded sample and per-run checks |

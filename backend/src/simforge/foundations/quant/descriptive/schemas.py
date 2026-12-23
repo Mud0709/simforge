@@ -23,6 +23,7 @@ MAX_ABS_VALUE = 1e12
 MAX_ABS_SCALE = 1e3
 MAX_ABS_SHIFT = 1e12
 MIN_ABS_NONZERO = 1e-100
+MAX_CLASSES = 100
 
 _DEFAULT_VALUES = [12.0, 15.0, 15.0, 17.0, 18.0, 20.0, 21.0, 23.0, 24.0, 41.0]
 
@@ -46,6 +47,13 @@ class DescriptiveRequest(StrictModel):
         le=MAX_ABS_SHIFT,
         description="b in the transformation y = a x + b, in the data's unit.",
     )
+    class_width: float | None = Field(
+        default=None,
+        gt=0,
+        le=MAX_ABS_VALUE,
+        description="Width of the classes of the grouped table and histogram, in the data's "
+        "unit; left out, a round width giving about 5 to 10 classes is chosen.",
+    )
     save_experiment: bool = True
 
     @model_validator(mode="after")
@@ -65,6 +73,15 @@ class DescriptiveRequest(StrictModel):
             if v != 0 and abs(v) < MIN_ABS_NONZERO:
                 raise ValueError(
                     f"{name} is {v!r}; it must be 0 or at least {MIN_ABS_NONZERO:.0e} in size"
+                )
+        w = self.class_width
+        if w is not None:
+            if w < MIN_ABS_NONZERO:
+                raise ValueError(f"the class width must be at least {MIN_ABS_NONZERO:.0e}")
+            if (max(self.values) - min(self.values)) / w > MAX_CLASSES - 2:
+                raise ValueError(
+                    f"a class width of {w:.6g} would need more than {MAX_CLASSES} classes: use a "
+                    f"width of at least {(max(self.values) - min(self.values)) / 50:.3g}"
                 )
         return self
 
@@ -104,6 +121,27 @@ class TransformStats(StrictModel):
     standard_deviation: float = Field(description="sigma (IB convention).")
 
 
+class GroupedData(StrictModel):
+    """The same data sorted into classes of equal width, as in a grouped frequency table."""
+
+    class_width: float
+    boundaries: list[float] = Field(
+        description="Class k holds boundaries[k] <= x < boundaries[k + 1]."
+    )
+    midpoints: list[float]
+    frequencies: list[int]
+    cumulative: list[int] = Field(
+        description="How many values lie below each boundary, starting at 0."
+    )
+    modal_classes: list[int] = Field(description="Indices of the classes with most values.")
+    estimated_mean: float = Field(description="sum(frequency x midpoint) / n.")
+    estimated_median: float = Field(
+        description="Read off the straight-line cumulative graph at n/2."
+    )
+    estimated_q1: float = Field(description="Read off the same graph at n/4.")
+    estimated_q3: float = Field(description="Read off the same graph at 3n/4.")
+
+
 class DescriptiveResponse(StrictModel):
     model: ModelInfo
     units: dict[str, str]
@@ -120,6 +158,10 @@ class DescriptiveResponse(StrictModel):
     range: float
     ib: IbConventions
     interpolated: InterpolatedConventions
+    class_width: float | None = Field(
+        description="The class width asked for; null when it was chosen automatically."
+    )
+    grouped: GroupedData
     scale: float
     shift: float
     transformed: TransformStats = Field(

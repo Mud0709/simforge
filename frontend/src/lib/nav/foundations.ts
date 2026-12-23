@@ -215,4 +215,44 @@ export const MATHS: readonly ModuleCard[] = [
       "Type in your own data and get its averages, quartiles, standard deviation, outliers and " +
       "box plot. Then see what changes when every value becomes ax + b.",
   },
+  {
+    name: "Correlation and regression",
+    syllabus: "Maths AA 4.4 and 4.10",
+    href: "/foundations/quant/correlation",
+    question: "Can one thing predict the other?",
+    description:
+      "Type in pairs of numbers and watch a line turn until it fits them best. Then use it to " +
+      "predict, and see when you shouldn’t.",
+  },
+  {
+    name: "Binomial and normal distributions",
+    syllabus: "Maths AA 4.8, 4.9 and 4.12",
+    href: "/foundations/quant/distributions",
+    question: "How many tries until luck evens out?",
+    description:
+      "Repeat coin flips or measurements up to 100,000 times and compare what comes up with the " +
+      "exact chances.",
+  },
+];
+
+/** Pages of the main Physics lab that cover an IB topic with no page of its own here. */
+export const PHYSICS_LAB: readonly ModuleCard[] = [
+  {
+    name: "Oscillators and damping",
+    syllabus: "C.4 (SL and HL)",
+    href: "/physics/oscillator",
+    question: "What makes a swing die out?",
+    description:
+      "Add friction to an oscillation and see light, critical and heavy damping. Then push it at " +
+      "a steady rhythm.",
+  },
+  {
+    name: "Resonance",
+    syllabus: "C.4 (SL and HL)",
+    href: "/physics/oscillator/resonance",
+    question: "How fast should you push to make it swing most?",
+    description:
+      "Push the same oscillator at many frequencies and get its resonance curve. More friction " +
+      "makes the peak lower and wider.",
+  },
 ];

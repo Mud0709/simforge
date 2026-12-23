@@ -14,14 +14,16 @@ export default function InterventionPage() {
       about={
         <>
           <p>
-            Put an indirect tax or a subsidy on a market, or set a maximum or minimum price. Gains
-            and losses are measured by consumer surplus, producer surplus and what the government
-            collects or spends. Welfare lost is the fall in the total of the three.
+            Put an indirect tax or a subsidy on a market, or set a maximum price, a minimum price or
+            a minimum wage. Gains and losses are measured by consumer surplus, producer surplus and
+            what the government collects or spends. Welfare lost is the fall in the total of the
+            three.
           </p>
           <p>
             Limits: the curves are straight lines, and there are no black markets or running costs.
             With a maximum price the goods go to the buyers who value them most; with a minimum
-            price the government buys whatever is left over.
+            price the government buys whatever is left over. With a minimum wage the jobs go to the
+            people who would work for least, and there are many employers.
           </p>
         </>
       }

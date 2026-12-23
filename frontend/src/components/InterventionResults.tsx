@@ -38,9 +38,11 @@ type Props = { result: InterventionResponse };
 
 const KIND_NAMES: Record<string, string> = {
   tax: "tax",
+  percentage_tax: "percentage tax",
   subsidy: "subsidy",
   price_ceiling: "maximum price",
   price_floor: "minimum price",
+  minimum_wage: "minimum wage",
 };
 
 const money = (x: number) => `$${formatSig(Math.abs(x))}`;
@@ -48,7 +50,8 @@ const money = (x: number) => `$${formatSig(Math.abs(x))}`;
 function InterventionChartsView({ result }: Props) {
   const { diagram: g, before: b, after: a } = result;
   const kind = result.summary.kind;
-  const control = kind === "price_ceiling" || kind === "price_floor";
+  const wage = kind === "minimum_wage";
+  const control = kind === "price_ceiling" || kind === "price_floor" || wage;
 
   const data = useMemo<Data[]>(() => {
     const traces: Data[] = [];
@@ -61,7 +64,7 @@ function InterventionChartsView({ result }: Props) {
       if (!control) {
         traces.push(
           area(
-            kind === "tax" ? "Tax revenue" : "Subsidy spending",
+            kind === "subsidy" ? "Subsidy spending" : "Tax revenue",
             [0, a.quantity_traded, a.quantity_traded, 0],
             [a.producer_price, a.producer_price, a.consumer_price, a.consumer_price],
             GOV,
@@ -83,6 +86,24 @@ function InterventionChartsView({ result }: Props) {
             DWL,
           ),
         );
+      } else if (wage) {
+        const q = a.quantity_demanded;
+        const c0 = p.supply_intercept ?? 0;
+        traces.push(
+          area(
+            "Welfare lost",
+            // With c > 0 the first c workers would work for nothing, so the supply line has a
+            // corner at (c, 0).
+            [b.quantity_traded, q, q, ...(q < c0 ? [c0] : [])],
+            [
+              b.consumer_price,
+              a.consumer_price,
+              Math.max((q - c0) / (p.supply_slope ?? 1), 0),
+              ...(q < c0 ? [0] : []),
+            ],
+            DWL,
+          ),
+        );
       } else {
         traces.push(
           area(
@@ -95,14 +116,26 @@ function InterventionChartsView({ result }: Props) {
       }
     }
     traces.push(
-      { x: g.quantity, y: g.demand_price, name: "Demand", mode: "lines", line: { color: DEMAND } },
-      { x: g.quantity, y: g.supply_price, name: "Supply", mode: "lines", line: { color: SUPPLY } },
+      {
+        x: g.quantity,
+        y: g.demand_price,
+        name: wage ? "Employers want" : "Demand",
+        mode: "lines",
+        line: { color: DEMAND },
+      },
+      {
+        x: g.quantity,
+        y: g.supply_price,
+        name: wage ? "Workers offer" : "Supply",
+        mode: "lines",
+        line: { color: SUPPLY },
+      },
     );
     if (g.shifted_price) {
       traces.push({
         x: g.quantity,
         y: g.shifted_price,
-        name: kind === "tax" ? "Supply + tax" : "Supply − subsidy",
+        name: kind === "subsidy" ? "Supply − subsidy" : "Supply + tax",
         mode: "lines",
         line: { color: SHIFTED, dash: "dash" },
       });
@@ -116,12 +149,12 @@ function InterventionChartsView({ result }: Props) {
     });
     if (control) {
       // The control's own price, which differs from Pc when the control does not bind.
-      const iv = result.parameters.intervention as { price?: number } | undefined;
-      const price = iv?.price ?? a.consumer_price;
+      const iv = result.parameters.intervention as { price?: number; wage?: number } | undefined;
+      const price = iv?.price ?? iv?.wage ?? a.consumer_price;
       traces.push({
         x: [0, Math.max(a.quantity_demanded, a.quantity_supplied)],
         y: [price, price],
-        name: kind === "price_ceiling" ? "Maximum price" : "Minimum price",
+        name: wage ? "Minimum wage" : kind === "price_ceiling" ? "Maximum price" : "Minimum price",
         mode: "lines",
         line: { color: POLICY, width: 3 },
       });
@@ -129,9 +162,10 @@ function InterventionChartsView({ result }: Props) {
         traces.push({
           x: [a.quantity_demanded, a.quantity_supplied],
           y: [price, price],
-          name: "Units wanted and offered",
-          mode: "markers",
+          name: wage ? "Without a job" : "Units wanted and offered",
+          mode: wage ? "lines+markers" : "markers",
           marker: { color: POLICY, size: 9, symbol: "diamond" },
+          line: { color: POLICY, width: 7 },
         });
       }
     } else {
@@ -144,29 +178,47 @@ function InterventionChartsView({ result }: Props) {
       });
     }
     return traces;
-  }, [g, b, a, kind, control, result]);
+  }, [g, b, a, kind, control, wage, result]);
 
   return (
     <>
       <PlotlyChart
-        title="Demand and supply with the policy"
+        title={wage ? "Demand and supply of workers" : "Demand and supply with the policy"}
         data={data}
         height={360}
         layout={{
-          xaxis: { title: { text: "Quantity (units per period)" }, rangemode: "tozero" },
-          yaxis: { title: { text: "Price ($)" }, rangemode: "tozero" },
+          xaxis: {
+            title: { text: wage ? "Workers" : "Quantity (units per period)" },
+            rangemode: "tozero",
+          },
+          yaxis: { title: { text: wage ? "Wage ($)" : "Price ($)" }, rangemode: "tozero" },
         }}
       />
       <p className="note">
         {result.summary.kind === "price_floor"
           ? "Green shading is what the government pays for the surplus. The welfare lost is not " +
             "shaded: the full results split it into two parts."
-          : "Green shading is the government's revenue or spending. Red is the welfare lost " +
-            "(deadweight loss)."}
+          : wage
+            ? "The thick green line is the workers who want a job at this wage and can't find one. " +
+              "Red is the welfare lost."
+            : "Green shading is the government's revenue or spending. Red is the welfare lost " +
+              "(deadweight loss)."}
       </p>
     </>
   );
 }
+
+/** The same rows for a labour market, where the buyers are employers. */
+const WAGE_ROWS: Partial<Record<keyof InterventionResponse["before"], string>> = {
+  consumer_price: "Wage employers pay ($)",
+  producer_price: "Wage workers get ($)",
+  quantity_demanded: "Workers employers want",
+  quantity_supplied: "People who want a job",
+  quantity_traded: "Workers hired",
+  excess_demand: "Too few workers (+) or too few jobs (−)",
+  consumer_surplus: "Employers' surplus ($)",
+  producer_surplus: "Workers' surplus ($)",
+};
 
 type State = InterventionResponse["before"];
 const ROWS: [keyof State, string][] = [
@@ -185,6 +237,7 @@ const ROWS: [keyof State, string][] = [
 
 export function InterventionSummary({ result }: Props) {
   const { before: b, after: a, incidence: inc, floor_loss: fl } = result;
+  const wage = result.summary.kind === "minimum_wage";
   return (
     <>
       <IllustrativeNote note={result.illustrative_note} />
@@ -209,7 +262,7 @@ export function InterventionSummary({ result }: Props) {
           <tbody>
             {ROWS.map(([k, label]) => (
               <tr key={k}>
-                <th scope="row">{label}</th>
+                <th scope="row">{(wage && WAGE_ROWS[k]) || label}</th>
                 <td>{formatSig(b[k] as number)}</td>
                 <td data-testid={`after-${k}`}>
                   {formatSig(a[k] as number)}

@@ -410,12 +410,25 @@ export function readings(r: ModelResponse): Readings | null {
         { label: "Old equilibrium price", value: b.equilibrium_price },
         { label: "New quantity", value: a.equilibrium_quantity },
         { label: "Old quantity", value: b.equilibrium_quantity },
+        ...(r.demand_elasticity ? [{ label: "PED", value: r.demand_elasticity.ped_ib }] : []),
+        { label: "Consumer surplus", value: a.consumer_surplus },
+        { label: "Producer surplus", value: a.producer_surplus },
       ],
       how: FORMULA,
     };
   }
   if (isModelResponse(r, "economy.foundations.intervention")) {
     const { before: b, after: a } = r;
+    if (r.summary.kind === "minimum_wage")
+      return {
+        items: [
+          { label: "Workers hired", value: a.quantity_traded },
+          { label: "People without a job", value: Math.max(0, -a.excess_demand) },
+          { label: "Free-market wage", value: b.consumer_price },
+          { label: "Welfare lost", value: a.deadweight_loss },
+        ],
+        how: FORMULA,
+      };
     return {
       items: [
         { label: "Price buyers pay", value: a.consumer_price },
