@@ -2093,13 +2093,14 @@ downs, the same average, spread, skew and fat tails, but no order. Rebuild a pri
 rerun **the whole search** (every setting, choose the best) and record the best Sharpe ratio.
 Do this B times.
 
-<!-- src: backend/src/simforge/quant/backtest/overfit.py:194-206 -->
+<!-- src: backend/src/simforge/quant/backtest/overfit.py:195-208 -->
 ```python
     g = p[1:] / p[:-1] - 1.0
     observed = search(rebuild(float(p[0]), g))
     rng = np.random.Generator(np.random.PCG64(seed))
     trace = np.empty(reps, dtype=np.float64)
     for b in range(reps):
+        stop_if_cancelled()
         s = search(rebuild(float(p[0]), g[rng.permutation(len(g))]))
         trace[b] = math.nan if s is None else s
     arr = trace[~np.isnan(trace)]

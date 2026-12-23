@@ -1551,6 +1551,13 @@ minimum is at an end); a tiny F₀ had given a 500 in the settle time. Tested in
 any solve before a pre-solve refusal) and `tests/api/test_resonance_sweep_api.py` (contract,
 R1/R2 written out, saved run replays "identical", stored inputs rebuild the request).
 
+**Early refusal (2026-12-23).** The cycles of every run are known before any solve, so after each run
+the rest of the grid is projected at the fewest evaluations per cycle seen so far. A sweep whose
+projection exceeds 3 times the budget is refused there. **Observed:** over 93 random sweeps (Q 0.6
+to 250, both methods, rtol 1e-12 to 1e-6) the projection was at most 1.9 times the true total. That is
+evidence, not a proof, for the margin of 3. **Tested:** a hopeless sweep is refused after far less
+work than the budget; admitted sweeps keep their golden digest, because nothing in them changed.
+
 **Budget measurement (observed, 2026-11-22; one machine: Intel Xeon @ 2.10 GHz, 4 cores,
 linux-x86_64, Python 3.12.3, NumPy 2.5.4, SciPy 1.18.1; full HTTP requests through the test
 client, scratch scripts not kept).** 36 sweeps at 1e6 (DOP853 and RK45 × tightest, default

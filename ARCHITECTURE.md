@@ -744,7 +744,9 @@ Plan and decisions D1-D14: `docs/plans/ROADMAP_2_5_PLAN.md`; model
 - **The cost limit is measured, not assumed.** A work budget of 1e6 right-hand-side evaluations
   (charged after each run, so a refusal can overshoot by one run), Q <= 300, 201 frequencies and
   DOP853 or RK45 only were set against the 30 s proxy limit with half of it as margin
-  (decisions 19 and 20's method).
+  (decisions 19 and 20's method). A sweep far over the budget is refused after its first runs, from
+  a projection of the rest (2026-12-23). The projection only refuses above 3 times the budget, so it
+  never turns away a sweep the budget would admit in the cases measured, and changes no result.
 - **The page's panel is separate.** `ResonanceSweepPanel.tsx` has its own form and run button on
   its own page, `/physics/oscillator/resonance`; `AngleSweepPanel`'s `SweepPanel` was not generalised to any swept
   variable (a D13 deviation). No cross-model overlay (decision 17).
@@ -1072,6 +1074,34 @@ Plan and decisions D1-D8: `docs/plans/ROADMAP_4_5_PLAN.md`; model `physics.kinet
   start; the stored statistics allow 10⁻⁹ relative for a library's last bit.
 - **Own page** (fork 5) `/physics/gas`, with its own scene (`GasScene`: species colours, 100
   frames that skip collisions, labelled so) rather than 4.2's per-event `DiscScene`.
+
+### 37. A run can be cancelled, and every page works without a mouse or sight (roadmap 7.3)
+**Cancelling.** Closing the connection is the signal, so there is no job id and no queue.
+- *Browser:* `lib/api/running.ts` gives every POST an `AbortSignal`. "Cancel run" appears after
+  0.6 s; leaving the page or starting another run there cancels too.
+- *API:* `api/cancellation.py` (plain ASGI middleware) watches for the disconnect and sets a flag.
+- *Models:* long loops call `core/cancellation.py`'s `stop_if_cancelled()`, which only reads
+  the flag, so it cannot change a number. The run ends as status 499 and nothing is recorded.
+- Work inside one library call (a single SciPy solve, a statsmodels fit) can't be interrupted;
+  the run stops at the next check.
+- The proxy waits 120 s instead of Next's 30 s. Runs are still planned to fit 30 s.
+
+**Reading a graph without seeing it.** `PlotlyChart` is a `figure` with a name and a description in
+words, built by `lib/charts/describe.ts` from the drawn data: the axes, then each line's start, end,
+highest and lowest point. It states what is drawn and draws no conclusion. The SVG itself is hidden from
+screen readers; the toolbar is not. Plotly's "Share" button is removed: it uploads the
+chart to another company's site.
+
+**Keyboard.** `PageKeyboard` (once, in the layout) makes a table that overflows its box focusable, so
+the arrow keys scroll it; moves the focus to the first refused field after a submit; and brings an error that
+appears off-screen into view. `removeRow` keeps the focus in the list when a row is deleted.
+
+**Reopened runs keep later edits.** `useReopenedRun` lays what the reader changed on top of the
+stored inputs, so fetching a file for a Quant run no longer undoes them.
+
+**Checked by** `e2e/accessibility.spec.ts`: every page in the menus has orderly headings and named
+controls and fits 320 px, and a cancelled run is not in the log. The axe-core audit was run by hand; it is
+not in CI, because it would add a dependency.
 
 ### 34. IB Foundations live in their own area, on the same studio core (Track A)
 Track A modules (`docs/IB_FOUNDATIONS.md`) are kept apart from the main labs, for a later UI of
