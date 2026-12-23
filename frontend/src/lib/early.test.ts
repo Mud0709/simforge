@@ -23,13 +23,12 @@ it("submits once the settings have been taken in, and only while the form is the
   form.requestSubmit = vi.fn(() => order.push("submitted"));
   (window as EarlyWindow).simforgeEarly = { edited: new Map([[box, "2"]]), form };
   replayEarly();
-  await new Promise((done) => setTimeout(done, 5));
-  expect(order).toEqual(["typed 2", "submitted"]);
+  await vi.waitFor(() => expect(order).toEqual(["typed 2", "submitted"]));
 
   (window as EarlyWindow).simforgeEarly = { edited: new Map([[box, "2"]]), form };
   form.remove();
   replayEarly();
-  await new Promise((done) => setTimeout(done, 5));
+  await new Promise((done) => setTimeout(done, 50));
   expect(form.requestSubmit).toHaveBeenCalledTimes(1);
 });
 
@@ -53,6 +52,5 @@ it("keeps what was chosen when the box was put back to its default meanwhile", a
   c!.checked = false;
   replayEarly();
   expect(seen).toEqual([]); // not during React's own update
-  await new Promise((done) => setTimeout(done, 5));
-  expect(seen).toEqual(["ceiling", "7", true]);
+  await vi.waitFor(() => expect(seen).toEqual(["ceiling", "7", true]));
 });
