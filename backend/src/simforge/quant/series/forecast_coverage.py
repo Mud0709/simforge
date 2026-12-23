@@ -24,6 +24,8 @@ import numpy as np
 import numpy.typing as npt
 from scipy import stats
 
+from simforge.core.cancellation import stop_if_cancelled
+
 Scenario = Literal["random_walk", "ar1"]
 PHI = 0.7
 BURN_IN = 100
@@ -136,6 +138,7 @@ def simulate(
     hits = dict.fromkeys(ROWS[scenario], 0)
     done = 0
     while done < replications:
+        stop_if_cancelled()
         rows = min(chunk, replications - done)
         out = (_random_walk if scenario == "random_walk" else _ar1)(rng, rows, n, h, z)
         for key, inside in out.items():

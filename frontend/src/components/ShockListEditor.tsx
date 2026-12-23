@@ -1,6 +1,7 @@
 "use client";
 
 import { type NumericFieldSpec, validateField } from "@/lib/fields";
+import { removeRow } from "@/lib/workspace/keepFocus";
 import { NumberField } from "./NumberField";
 
 /** A shock as typed: every number kept as text, sent as typed. */
@@ -65,7 +66,9 @@ export function ShockListEditor({
           <button
             type="button"
             className="secondary"
-            onClick={() => onChange(shocks.filter((_, j) => j !== i))}
+            onClick={(e) =>
+              removeRow(e.currentTarget, () => onChange(shocks.filter((_, j) => j !== i)))
+            }
           >
             {`Remove shock ${i + 1}`}
           </button>

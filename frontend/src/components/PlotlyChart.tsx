@@ -1,8 +1,9 @@
 "use client";
 
 import type { Config, Data, Layout } from "plotly.js";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useId, useMemo, useRef, useState } from "react";
 
+import { describeChart } from "@/lib/charts/describe";
 import { INK } from "@/lib/charts/ink";
 import { useAnswerPoints } from "./AnswerPoints";
 import { type Follow, Playhead } from "./Playhead";
@@ -17,7 +18,12 @@ interface Props {
   follow?: Follow;
 }
 
-const CONFIG: Partial<Config> = { responsive: true, displaylogo: false };
+const CONFIG: Partial<Config> = {
+  responsive: true,
+  displaylogo: false,
+  // Fewer stops for the Tab key: selecting does nothing here, and Share uploads to Plotly's site.
+  modeBarButtonsToRemove: ["select2d", "lasso2d", "sendChartToCloud"],
+};
 
 // Every chart on a page shares one import of Plotly. (Vitest's module mock also needs this:
 // several imports of a mocked module started at the same moment can get the real one.)
@@ -135,6 +141,8 @@ export function PlotlyChart({ data: own, layout: ownLayout, title, height, follo
   // "load": the chart library could not be fetched; "draw": it loaded but rejected the figure.
   const [failed, setFailed] = useState<"load" | "draw" | null>(null);
   const [drawn, setDrawn] = useState(0);
+  const inWords = useMemo(() => describeChart(own, ownLayout), [own, ownLayout]);
+  const wordsId = useId();
   const hidden = useMemo(() => hiddenOnLogAxes(own, ownLayout), [own, ownLayout]);
 
   // The colours are read when the chart is drawn, so a theme change draws it again.
@@ -189,6 +197,8 @@ export function PlotlyChart({ data: own, layout: ownLayout, title, height, follo
           );
           const wrapped = longNames(el, layout);
           if (!cancelled && Object.keys(wrapped).length > 0) await Plotly.relayout(el, wrapped);
+          // Read out, the drawing is a string of loose axis numbers: the words below stand for it.
+          el.querySelectorAll(".main-svg").forEach((s) => s.setAttribute("aria-hidden", "true"));
           if (!cancelled) {
             setFailed(null);
             setDrawn((n) => n + 1);
@@ -225,12 +235,17 @@ export function PlotlyChart({ data: own, layout: ownLayout, title, height, follo
         <div
           ref={ref}
           className="chart"
-          role="img"
+          // Not an "img": the toolbar inside it has buttons.
+          role="figure"
           aria-label={title}
+          aria-describedby={wordsId}
           style={height ? { height } : undefined}
         />
         {follow && <Playhead chart={ref} follow={follow} drawn={drawn} />}
       </div>
+      <p className="sr-only" id={wordsId}>
+        {inWords}
+      </p>
       {hidden > 0 && (
         <p className="note" data-testid="log-hidden">
           {hidden === 1 ? "1 value" : `${hidden} values`} of 0 or below cannot be drawn on this

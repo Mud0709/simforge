@@ -299,11 +299,18 @@ export function KeyNumbers({
 }
 
 /** One question at a time, beside the settings that answer it. */
-export function TryThis({ questions }: { questions: readonly string[] }) {
+export function TryThis({
+  questions,
+  heading: Heading = "h3",
+}: {
+  questions: readonly string[];
+  /** One level below the heading it sits under. */
+  heading?: "h2" | "h3";
+}) {
   const [at, setAt] = useState(0);
   return (
     <aside className="try-this" aria-label="Try this">
-      <h3>Try this</h3>
+      <Heading className="try-this-title">Try this</Heading>
       <p>{questions[at % questions.length]}</p>
       {questions.length > 1 && (
         <button type="button" className="link" onClick={() => setAt((n) => n + 1)}>

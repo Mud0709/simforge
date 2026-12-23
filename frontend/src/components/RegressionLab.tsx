@@ -171,7 +171,7 @@ function Diagnostics({ result }: { result: OlsResponse }) {
   return (
     <details data-testid="diagnostics">
       <summary>Diagnostics: is the straight-line model reasonable?</summary>
-      <h4>Influential rows</h4>
+      <h3>Influential rows</h3>
       <p className="note">
         Cook&apos;s distance measures how much the fit moves if a row is removed; above 4/n is a
         rule of thumb for a closer look, not a reason to delete the row. {result.high_leverage}{" "}
@@ -199,7 +199,7 @@ function Diagnostics({ result }: { result: OlsResponse }) {
           </table>
         </div>
       )}
-      <h4>Tests (asymptotic: trustworthy for large n)</h4>
+      <h3>Tests (asymptotic: trustworthy for large n)</h3>
       <div className="table-scroll">
         <table className="data-table" data-testid="tests-table">
           <thead>
@@ -275,28 +275,39 @@ function FitSection() {
   const [resultKey, setResultKey] = useState<string | null>(null);
   const latest = useRef(0);
 
-  const reopened = useReopenedRun(FIT_MODELS, (run) => {
-    const inputs = run.inputs as {
-      response: number;
-      predictors: number[];
-      intercept: boolean;
-      confidence: Confidence;
-      robust: Hc[];
-      time_column: number | null;
-    };
-    const cols = reopenedColumns(run, dataset, recipe, [
-      ["response column", inputs.response],
-      ...inputs.predictors.map((c): [string, number] => ["predictor column", c]),
-      ["date column", inputs.time_column],
-    ]);
-    setResponse(cols.name(inputs.response));
-    setPredictors(inputs.predictors.map(cols.name).filter(Boolean));
-    setTimeColumn(cols.name(inputs.time_column));
-    setIntercept(inputs.intercept);
-    setConfidence(inputs.confidence);
-    setRobust(inputs.robust);
-    return cols.note;
-  });
+  const reopened = useReopenedRun(
+    FIT_MODELS,
+    (run) => {
+      const inputs = run.inputs as {
+        response: number;
+        predictors: number[];
+        intercept: boolean;
+        confidence: Confidence;
+        robust: Hc[];
+        time_column: number | null;
+      };
+      const cols = reopenedColumns(run, dataset, recipe, [
+        ["response column", inputs.response],
+        ...inputs.predictors.map((c): [string, number] => ["predictor column", c]),
+        ["date column", inputs.time_column],
+      ]);
+      setResponse(cols.name(inputs.response));
+      setPredictors(inputs.predictors.map(cols.name).filter(Boolean));
+      setTimeColumn(cols.name(inputs.time_column));
+      setIntercept(inputs.intercept);
+      setConfidence(inputs.confidence);
+      setRobust(inputs.robust);
+      return cols.note;
+    },
+    {
+      response: [response, setResponse],
+      predictors: [predictors, setPredictors],
+      intercept: [intercept, setIntercept],
+      confidence: [confidence, setConfidence],
+      robust: [robust, setRobust],
+      timeColumn: [timeColumn, setTimeColumn],
+    },
+  );
 
   const key = JSON.stringify([
     dataset?.sha256,

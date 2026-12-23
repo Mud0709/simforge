@@ -3,10 +3,12 @@
 import { useMemo, type ReactNode } from "react";
 
 import type { ModelResponse, ValidationCheck } from "@/lib/api/client";
+import { useRunning } from "@/lib/api/running";
 import { readings } from "@/lib/workspace/readings";
 import { BENCH_CASES, settingsOf } from "@/lib/workspace/settings";
 import { checksWarning } from "@/lib/workspace/warnings";
 import { AnswerPoints } from "./AnswerPoints";
+import { CancelRun } from "./CancelRun";
 import { GuessFirst, useGuess } from "./GuessFirst";
 import { WhatHappened } from "./WhatHappened";
 import { KeyNumbers, TryThis, useDetailsOpen, usePreviousRun, useShowAnswer } from "./Workspace";
@@ -46,15 +48,19 @@ export function Bench({
   /** The result, or null before the first run. */
   children: ReactNode;
 }) {
+  const running = useRunning();
   const previous = usePreviousRun(run);
   const guess = useGuess(previous, run);
   const numbers = useMemo(() => (run ? readings(run) : null), [run]);
   const shown = useShowAnswer<HTMLDivElement>(run);
   return (
     <AnswerPoints previous={previous} current={stale ? null : run}>
+      <p className="sr-only" aria-live="polite">
+        {running ? "Running…" : children ? "The results are on this page." : ""}
+      </p>
       <div className="bench">
         <div className="card bench-controls">
-          {tryThis.length > 0 && <TryThis questions={tryThis} />}
+          {tryThis.length > 0 && <TryThis questions={tryThis} heading="h2" />}
           {guess.watch(controls)}
         </div>
         {/* A strip of its own, so a phone can keep it at the bottom of the screen. */}
@@ -62,6 +68,7 @@ export function Bench({
           {(action || problem || error) && (
             <div className="run-bar">
               {action}
+              <CancelRun />
               {problem && (
                 <p className="api-error" role="alert">
                   {problem}

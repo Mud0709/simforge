@@ -84,7 +84,7 @@ test("angle sweep finds 45 degrees in a vacuum from the ground", async ({ page }
   await expect(page.getByTestId("best-range")).toHaveText(
     `${Number((100 / 9.80665).toPrecision(6))} m`,
   );
-  const chart = page.getByRole("img", { name: "Range against launch angle" });
+  const chart = page.getByRole("figure", { name: "Range against launch angle" });
   await expect(chart.locator(".main-svg").first()).toBeVisible();
   await expect(chart).toContainText("Launch angle (°)");
 });

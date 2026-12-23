@@ -14,6 +14,64 @@ maps each to its new hash. GitHub PR pages keep the old hashes.
 
 ---
 
+## Bug hunts two and three, and a safer Next.js (DRAFT, awaiting the author)
+- **Merged:** PR #73 (2026-12-22, `12a18cf`), PR #74 (2026-12-23, `8305d05`) and PR #76
+  (2026-12-23, `86a6766`).
+- **What changed:** 16 bugs from a second review of Phases 0 to 6 (#73): black chart data invisible
+  in dark mode, robust errors divided by rounding noise, results judged stale by a file's name
+  instead of its contents, forward fill copying an invalid cell. Then charts that went wrong on
+  ordinary untidy files (#74): text such as `$1,100.13`, or columns named 2019 and 2020, were drawn
+  on a number line. #76 moves Next.js to 16.5.3, because the old version had published security
+  advisories.
+- **Key concepts:** a variance that is 0 to rounding has no meaningful p-value, so "undefined" is
+  the right answer; a hash of the contents identifies a file, its name does not; a label that looks
+  like a number is still a label.
+- **Decisions and trade-offs:** absurd inputs (a price moving more than 1e12-fold in a period, a
+  drag rate below 1e-200 1/s) are refused with a reason; model versions kept, so a few old runs
+  that held a wrong number replay as "differs".
+- **Revisit:** why a robust standard error of 1e-17 is worse than one that is missing.
+- **Next:** the new page layout.
+
+## IB Foundations: intervention, decay, uncertainties, inequality (DRAFT, awaiting the author)
+- **Merged:** PRs #67 (A3 taxes, subsidies and price controls), #68 (P10 radioactive decay), #69
+  (P11 uncertainties and graphs) and #70 (E8 Lorenz curve and Gini), all 2026-12-15.
+- **What it does:** four IB topics, each with its own page, checks and guide part: who really
+  pays a tax; random decay runs around the smooth half-life curve; the IB error rules beside the
+  exact worst case; how a tax and transfer change the Gini coefficient.
+- **Key concepts:** welfare loss as an area; a random process has a predictable average; the IB
+  rule is exact for sums and first order for products; a Gini from groups is a lower bound on the
+  Gini of the people in them.
+- **Decisions and trade-offs:** percentage taxes left for later; the decay band is for one moment
+  at a time, not a whole run; Gini 0 is exact when incomes are equal.
+- **Revisit:** why two graphs with the same data can have different maximum-gradient lines by eye.
+- **Next:** the remaining IB topics; Track B is unaffected.
+
+## A student walkthrough, and plainer words (DRAFT, awaiting the author)
+- **Merged:** PR #66 (2026-12-15, `ce82333`) and PR #72 (2026-12-15, `f97b576`).
+- **What changed:** every page driven in a browser the way a student would. A two-column scatter
+  chart stayed blank, some Quant forms ran together on one line, wide tables stretched a phone's
+  screen, and the resonance sweep didn't say its result was out of date. Then the home, Foundations and Quant pages
+  were reworded to say what you do there.
+- **Key concepts:** unit tests check the parts, a walkthrough checks the whole; a skip link
+  lets a keyboard user jump past the menu.
+- **Decisions and trade-offs:** wording only in #72, so no result could change.
+- **Revisit:** which of these bugs a unit test could have caught.
+- **Next:** Phase 7, one design for every page.
+
+## Roadmap 6.3-6.4: overfitting and the deflated Sharpe ratio (DRAFT, awaiting the author)
+- **Merged:** PR #65 (2026-12-11, `cad0ac8`): `quant.backtest.overfit`, page `/quant/overfitting`.
+  Phase 6 complete.
+- **What it does:** tries every setting of one trading rule on the first part of a price series and
+  shows how each does on the rest. It then asks how good the best would look if the returns were
+  pure noise: by shuffling them, and with the deflated Sharpe ratio.
+- **Key concepts:** the best of N tries looks good even when nothing works, and more tries make it
+  look better; a permutation test builds its own "no pattern" world by shuffling.
+- **Decisions and trade-offs:** heatmaps on one split only; a shuffle destroys volatility
+  clustering too, so it tests "no order at all"; the published approximation is shown beside the
+  computed integral.
+- **Revisit:** the deflated ratio's false-alarm rate is about 5 % for one trial only, and why.
+- **Next:** Phase 7.
+
 ## Roadmap 6.1-6.2: an honest backtester and out-of-sample validation (DRAFT, awaiting the author)
 - **Merged:** PR #64 (2026-12-11): the Phase 6 plan, 6.1 `quant.backtest.run` and 6.2
   `quant.backtest.walk_forward` (+ its coverage simulation), page `/quant/backtest`.

@@ -561,7 +561,7 @@ The page applies the same idea so that changed settings can never pass as fresh 
 remembers the exact settings each result was computed with, and shows a "settings have
 changed" notice the moment they differ:
 
-<!-- src: frontend/src/components/QuantLab.tsx:38-49 -->
+<!-- src: frontend/src/components/QuantLab.tsx:40-51 -->
 ```tsx
 function settingsKey(
   source: string,
@@ -576,6 +576,12 @@ function settingsKey(
   return JSON.stringify([source, delimiter, canonicalMarkers, canonicalOverrides]);
 }
 ```
+
+The first profile on the page was worked out beforehand from a built-in sample, so there is a table to
+look at before you choose a file. Columns are picked from a list of the file's own names rather than
+typed, because a typed name can be wrong and a listed one can't. After a rerun the page says what you
+changed. It gives no cause when the *data* changed: two different tables are not a controlled
+comparison.
 
 It also numbers each request and ignores a reply that arrives after a newer request has
 started, so a slow old reply can never overwrite a newer result.
@@ -2093,13 +2099,14 @@ downs, the same average, spread, skew and fat tails, but no order. Rebuild a pri
 rerun **the whole search** (every setting, choose the best) and record the best Sharpe ratio.
 Do this B times.
 
-<!-- src: backend/src/simforge/quant/backtest/overfit.py:194-206 -->
+<!-- src: backend/src/simforge/quant/backtest/overfit.py:195-208 -->
 ```python
     g = p[1:] / p[:-1] - 1.0
     observed = search(rebuild(float(p[0]), g))
     rng = np.random.Generator(np.random.PCG64(seed))
     trace = np.empty(reps, dtype=np.float64)
     for b in range(reps):
+        stop_if_cancelled()
         s = search(rebuild(float(p[0]), g[rng.permutation(len(g))]))
         trace[b] = math.nan if s is None else s
     arr = trace[~np.isnan(trace)]
@@ -2187,6 +2194,8 @@ it charges for 7 tries as if they were independent.
 
 
 ## Changelog
+- **2026-12-23:** Part 6.3 says how a page opens on a stored profile, why columns are picked from a list and
+  why a change of data gets no cause.
 - **2026-12-11 (roadmap 6.3-6.4):** Part 18 added: overfitting by search (the coin experiment),
   reading the in- and out-of-sample heatmaps and the rank correlation, E[max of N] and the best
   Sharpe ratio expected on noise, the shuffle null and its p-value (an exactly valid test), PSR and DSR (and why

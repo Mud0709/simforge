@@ -306,33 +306,47 @@ function ForecastSection() {
   const [resultKey, setResultKey] = useState<string | null>(null);
   const latest = useRef(0);
 
-  const reopened = useReopenedRun(FORECAST_MODELS, (run) => {
-    const inputs = run.inputs as {
-      column: number;
-      time_column: number | null;
-      log: boolean;
-      horizon: number | null;
-      period: number | null;
-      methods: Method[] | null;
-      ar_order: number | null;
-      origins: number;
-      initial: number | null;
-    };
-    const cols = reopenedColumns(run, dataset, recipe, [
-      ["column", inputs.column],
-      ["date column", inputs.time_column],
-    ]);
-    setColumn(cols.name(inputs.column));
-    setTimeColumn(cols.name(inputs.time_column));
-    setLog(inputs.log);
-    setHorizonText(String(inputs.horizon ?? ""));
-    setPeriodText(String(inputs.period ?? ""));
-    setChosen(inputs.methods ?? []);
-    setOrderText(String(inputs.ar_order ?? ""));
-    setOriginsText(String(inputs.origins));
-    setInitialText(String(inputs.initial ?? ""));
-    return cols.note;
-  });
+  const reopened = useReopenedRun(
+    FORECAST_MODELS,
+    (run) => {
+      const inputs = run.inputs as {
+        column: number;
+        time_column: number | null;
+        log: boolean;
+        horizon: number | null;
+        period: number | null;
+        methods: Method[] | null;
+        ar_order: number | null;
+        origins: number;
+        initial: number | null;
+      };
+      const cols = reopenedColumns(run, dataset, recipe, [
+        ["column", inputs.column],
+        ["date column", inputs.time_column],
+      ]);
+      setColumn(cols.name(inputs.column));
+      setTimeColumn(cols.name(inputs.time_column));
+      setLog(inputs.log);
+      setHorizonText(String(inputs.horizon ?? ""));
+      setPeriodText(String(inputs.period ?? ""));
+      setChosen(inputs.methods ?? []);
+      setOrderText(String(inputs.ar_order ?? ""));
+      setOriginsText(String(inputs.origins));
+      setInitialText(String(inputs.initial ?? ""));
+      return cols.note;
+    },
+    {
+      column: [column, setColumn],
+      timeColumn: [timeColumn, setTimeColumn],
+      log: [log, setLog],
+      horizonText: [horizonText, setHorizonText],
+      periodText: [periodText, setPeriodText],
+      chosen: [chosen, setChosen],
+      orderText: [orderText, setOrderText],
+      originsText: [originsText, setOriginsText],
+      initialText: [initialText, setInitialText],
+    },
+  );
 
   const horizon = parseBounded(horizonText, 1, 100);
   const period = parseBounded(periodText, 2, 1000);

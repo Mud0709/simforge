@@ -31,7 +31,8 @@ New here? The app's own guide (`/guide`) shows what is on a page and where every
 
 Every model page has the same layout: settings on the left; on the right the moving picture, one
 graph at a time behind tabs, and the key numbers with a sentence about what your last change did.
-Each page asks one question and answers it after a run.
+Each page asks one question and opens on a real run that answers it. Change a setting and you can
+guess what will happen before you press Run.
 "Full results, checks and assumptions" unfolds the rest, including **Validation**: the comparison
 with the exact solution (or, for the integrator study, the pre-declared fit rule and every run's
 inclusion decision). A failed check or an early stop is always said beside the key numbers.

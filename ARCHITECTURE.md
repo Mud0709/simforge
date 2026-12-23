@@ -330,7 +330,22 @@ when those pages' layout changes.
 **Studies have their own pages.** Best angle, resonance, the four NK3 studies, cleaning,
 out-of-sample and the interval simulations used to sit below another model's page. Each now has
 a route and a menu entry. Those that are not a stored-run workspace use `Bench`: settings left,
-result right.
+result right, with the same change sentence, key numbers and guess. `lib/workspace/settings.ts` names
+each setting for the sentence, and its test fails when a setting of a starting run has no name.
+
+**A page opens on a real run.** `public/starting/<model id>.json` holds the request a page's default
+form sends and the server's answer to it. `useStartingRun` shows it when the page opens, and it counts as
+the run before the visitor's first one. It is not saved and has no run id of its own. The files are
+written by `scripts/starting-runs.mjs`, which presses each page's own run button, so the defaults are
+kept in one place. `tests/api/test_starting_runs.py` needs one file per model and computes each one again:
+a model that changes without its file being remade fails there. A page opened on a saved run skips it.
+
+**Guess first.** While the settings differ from the result, `GuessFirst` asks whether the headline number
+will go up, down or stay the same. It can be ignored. `lib/workspace/guess.ts` marks the guess from the two
+results, with the same rounding the page shows, so "stayed the same" means the number on screen did.
+
+**Words on this page.** `lib/words.ts` has one plain line for each term a page shows; `ModelPage`
+lists the ones its page uses.
 
 **Real-life scene on top, data below.** The scene carries text labels where they help (the
 cannon: angle, maximum height, range); the graphs mark the start, the highest point and the
@@ -746,7 +761,9 @@ Plan and decisions D1-D14: `docs/plans/ROADMAP_2_5_PLAN.md`; model
 - **The cost limit is measured, not assumed.** A work budget of 1e6 right-hand-side evaluations
   (charged after each run, so a refusal can overshoot by one run), Q <= 300, 201 frequencies and
   DOP853 or RK45 only were set against the 30 s proxy limit with half of it as margin
-  (decisions 19 and 20's method).
+  (decisions 19 and 20's method). A sweep far over the budget is refused after its first runs, from
+  a projection of the rest (2026-12-23). The projection only refuses above 3 times the budget, so it
+  never turns away a sweep the budget would admit in the cases measured, and changes no result.
 - **The page's panel is separate.** `ResonanceSweepPanel.tsx` has its own form and run button on
   its own page, `/physics/oscillator/resonance`; `AngleSweepPanel`'s `SweepPanel` was not generalised to any swept
   variable (a D13 deviation). No cross-model overlay (decision 17).
@@ -1075,6 +1092,38 @@ Plan and decisions D1-D8: `docs/plans/ROADMAP_4_5_PLAN.md`; model `physics.kinet
 - **Own page** (fork 5) `/physics/gas`, with its own scene (`GasScene`: species colours, 100
   frames that skip collisions, labelled so) rather than 4.2's per-event `DiscScene`.
 
+### 37. A run can be cancelled, and every page works without a mouse or sight (roadmap 7.3)
+**Cancelling.** Closing the connection is the signal, so there is no job id and no queue.
+- *Browser:* `lib/api/running.ts` gives every POST an `AbortSignal`. "Cancel run" appears after
+  0.6 s; leaving the page or starting another run there cancels too.
+- *API:* `api/cancellation.py` (plain ASGI middleware) watches for the disconnect and sets a flag.
+- *Models:* long loops call `core/cancellation.py`'s `stop_if_cancelled()`, which only reads
+  the flag, so it cannot change a number. The run ends as status 499 and nothing is recorded.
+- Work inside one library call (a single SciPy solve, a statsmodels fit) can't be interrupted;
+  the run stops at the next check.
+- The proxy waits 120 s instead of Next's 30 s. Runs are still planned to fit 30 s.
+
+**Reading a graph without seeing it.** `PlotlyChart` is a `figure` with a name and a description in
+words, built by `lib/charts/describe.ts` from the drawn data: the axes, then each line's start, end,
+highest and lowest point. It states what is drawn and draws no conclusion. The SVG itself is hidden from
+screen readers; the toolbar is not. Plotly's "Share" button is removed: it uploads the
+chart to another company's site.
+
+**Keyboard.** `PageKeyboard` (once, in the layout) makes a table that overflows its box focusable, so
+the arrow keys scroll it; moves the focus to the first refused field after a submit; and brings an error that
+appears off-screen into view. `removeRow` keeps the focus in the list when a row is deleted.
+
+**Pressed too early.** A page is readable before its code arrives. `lib/early.ts` notes a setting
+typed or a Run pressed in that gap and replays them once the code is there. Before, the page showed the
+new setting but ran the old one, and Run reloaded the page.
+
+**Reopened runs keep later edits.** `useReopenedRun` lays what the reader changed on top of the
+stored inputs, so fetching a file for a Quant run no longer undoes them.
+
+**Checked by** `e2e/accessibility.spec.ts`: every page in the menus has orderly headings and named
+controls and fits 320 px, and a cancelled run is not in the log. The axe-core audit was run by hand; it is
+not in CI, because it would add a dependency.
+
 ### 34. IB Foundations live in their own area, on the same studio core (Track A)
 Track A modules (`docs/IB_FOUNDATIONS.md`) are kept apart from the main labs, for a later UI of
 their own, but use everything the labs use: strict schemas, `ModelEntry` and `execute`, the
@@ -1207,6 +1256,10 @@ registry, the experiment log, replay and the 1.6 wiring.
    response union in `api/outputs.py` and `lib/api/models.ts`, give it CSV tables
    (`lib/export/tables.ts`), reference curves (`lib/reference/overlay.ts`) and its stored
    fields (`lib/reference/compare.ts`), and add a case to `e2e/stored-fields.spec.ts`.
+   Give it a starting run: a line in `scripts/starting-pages.mjs`, `useStartingRun` in the lab, then
+   `node scripts/starting-runs.mjs <model id>` with the app running. Remake the file whenever the
+   model or the page's defaults change. A `Bench` page also names its settings in
+   `lib/workspace/settings.ts`.
 5. Add a chapter to the lab's learning guide (`docs/`).
 
 ## Deliberately not included (yet)

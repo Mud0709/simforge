@@ -22,6 +22,8 @@ from collections.abc import Sequence
 from dataclasses import dataclass, field
 from typing import Literal
 
+from simforge.core.cancellation import stop_if_cancelled
+
 EPS = 2.0**-52
 COLLAPSE_SAME_INSTANT = 10  # as 4.1 (plan D7): consecutive events within τ of one instant
 COLLAPSE_SHRINKING = 10  # consecutive non-zero intervals and closing speeds each shrinking ...
@@ -164,6 +166,7 @@ def simulate(
     pairs = [(i, j) for i in range(n) for j in range(i + 1, n)]
 
     while True:
+        stop_if_cancelled()
         # |vx| + |vy| (within √2 of |v|) for the rounding floors: squaring a speed below about
         # 1e-154 m/s underflows to 0, which removed the floors and let a jam repeat at t + 0
         # until the event cap (review fix).

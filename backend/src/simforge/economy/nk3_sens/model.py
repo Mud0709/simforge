@@ -13,6 +13,7 @@ import math
 import time
 from dataclasses import dataclass
 
+from simforge.core.cancellation import stop_if_cancelled
 from simforge.core.errors import ModelDomainError
 from simforge.core.schemas import Assumption, ModelInfo, ValidationCheck
 from simforge.economy.nk3 import model as nk3
@@ -237,6 +238,7 @@ def _tornado(
     rows: list[TornadoRow] = []
     points: list[Point] = []
     for name in PARAMETERS:
+        stop_if_cancelled()
         b = getattr(base, name)
         lo_bound, hi_bound = parameter_bounds(name)
         lo_raw, hi_raw = b * (1.0 - d), b * (1.0 + d)

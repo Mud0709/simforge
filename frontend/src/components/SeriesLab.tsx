@@ -317,33 +317,47 @@ function AnalyseSection() {
   const [resultKey, setResultKey] = useState<string | null>(null);
   const latest = useRef(0);
 
-  const reopened = useReopenedRun(["quant.series.analyse"], (run) => {
-    const inputs = run.inputs as {
-      column: number;
-      time_column: number | null;
-      transform: Transform;
-      window: number | null;
-      annualise: Annualise | null;
-      lags: number | null;
-      period: number | null;
-      stl_robust: boolean;
-      deterministic: Deterministic;
-    };
-    const cols = reopenedColumns(run, dataset, recipe, [
-      ["column", inputs.column],
-      ["date column", inputs.time_column],
-    ]);
-    setColumn(cols.name(inputs.column));
-    setTimeColumn(cols.name(inputs.time_column));
-    setTransform(inputs.transform);
-    setWindowText(String(inputs.window ?? ""));
-    setAnnualise(inputs.annualise);
-    setLagsText(String(inputs.lags ?? ""));
-    setPeriodText(String(inputs.period ?? ""));
-    setRobust(inputs.stl_robust);
-    setDeterministic(inputs.deterministic);
-    return cols.note;
-  });
+  const reopened = useReopenedRun(
+    ["quant.series.analyse"],
+    (run) => {
+      const inputs = run.inputs as {
+        column: number;
+        time_column: number | null;
+        transform: Transform;
+        window: number | null;
+        annualise: Annualise | null;
+        lags: number | null;
+        period: number | null;
+        stl_robust: boolean;
+        deterministic: Deterministic;
+      };
+      const cols = reopenedColumns(run, dataset, recipe, [
+        ["column", inputs.column],
+        ["date column", inputs.time_column],
+      ]);
+      setColumn(cols.name(inputs.column));
+      setTimeColumn(cols.name(inputs.time_column));
+      setTransform(inputs.transform);
+      setWindowText(String(inputs.window ?? ""));
+      setAnnualise(inputs.annualise);
+      setLagsText(String(inputs.lags ?? ""));
+      setPeriodText(String(inputs.period ?? ""));
+      setRobust(inputs.stl_robust);
+      setDeterministic(inputs.deterministic);
+      return cols.note;
+    },
+    {
+      column: [column, setColumn],
+      timeColumn: [timeColumn, setTimeColumn],
+      transform: [transform, setTransform],
+      windowText: [windowText, setWindowText],
+      annualise: [annualise, setAnnualise],
+      lagsText: [lagsText, setLagsText],
+      periodText: [periodText, setPeriodText],
+      robust: [robust, setRobust],
+      deterministic: [deterministic, setDeterministic],
+    },
+  );
 
   const windowSize = parseBounded(windowText, 2, 1000);
   const lags = parseBounded(lagsText, 1, 200);

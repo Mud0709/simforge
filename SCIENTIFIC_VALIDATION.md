@@ -24,6 +24,9 @@ evidence goes. It is a living document: every new model adds a section.
    on paper. A *test* checks that the implementation behaves as the proof says. An
    *empirical bound* (e.g. on rounding error) held on a stated grid of inputs and is not a
    theorem. Each section says which is which.
+7. **Stored runs are regression evidence only.** The run each page opens on is a stored answer from
+   the same server. `tests/api/test_starting_runs.py` computes it again and compares, which shows it
+   is current, not that it is right; the sections below are the evidence for that.
 
 ---
 
@@ -1550,6 +1553,13 @@ minimum is at an end); a tiny F₀ had given a 500 in the settle time. Tested in
 `tests/api/test_resonance_sweep_limits.py` (each refusal worked by hand, with a fixture failing
 any solve before a pre-solve refusal) and `tests/api/test_resonance_sweep_api.py` (contract,
 R1/R2 written out, saved run replays "identical", stored inputs rebuild the request).
+
+**Early refusal (2026-12-23).** The cycles of every run are known before any solve, so after each run
+the rest of the grid is projected at the fewest evaluations per cycle seen so far. A sweep whose
+projection exceeds 3 times the budget is refused there. **Observed:** over 93 random sweeps (Q 0.6
+to 250, both methods, rtol 1e-12 to 1e-6) the projection was at most 1.9 times the true total. That is
+evidence, not a proof, for the margin of 3. **Tested:** a hopeless sweep is refused after far less
+work than the budget; admitted sweeps keep their golden digest, because nothing in them changed.
 
 **Budget measurement (observed, 2026-11-22; one machine: Intel Xeon @ 2.10 GHz, 4 cores,
 linux-x86_64, Python 3.12.3, NumPy 2.5.4, SciPy 1.18.1; full HTTP requests through the test

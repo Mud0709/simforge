@@ -588,43 +588,60 @@ export function OverfitLab() {
   const [resultKey, setResultKey] = useState<string | null>(null);
   const latest = useRef(0);
 
-  const reopened = useReopenedRun(MODELS, (run) => {
-    const inputs = run.inputs as {
-      grid: Grid;
-      train_share: number;
-      direction: Direction;
-      cost_bps: number;
-      periods_per_year: number | null;
-      null_reps: number;
-      seed: number;
-      column: number;
-      time_column: number | null;
-    };
-    const g = inputs.grid;
-    setKind(g.kind);
-    if (g.kind === "momentum") setA(g.lookback.join(", "), g.kind);
-    if (g.kind === "ma_crossover") {
-      setA(g.fast.join(", "), g.kind);
-      setB(g.slow.join(", "));
-    }
-    if (g.kind === "mean_reversion") {
-      setA(g.window.join(", "), g.kind);
-      setEntry(g.entry.join(", "));
-    }
-    setShare(String(inputs.train_share));
-    setDirection(inputs.direction);
-    setCostText(String(inputs.cost_bps));
-    setQText(inputs.periods_per_year === null ? "" : String(inputs.periods_per_year));
-    setRepsText(String(inputs.null_reps));
-    setSeedText(String(inputs.seed));
-    const cols = reopenedColumns(run, dataset, recipe, [
-      ["price column", inputs.column],
-      ["date column", inputs.time_column],
-    ]);
-    setColumn(cols.name(inputs.column));
-    setTimeColumn(cols.name(inputs.time_column));
-    return cols.note;
-  });
+  const reopened = useReopenedRun(
+    MODELS,
+    (run) => {
+      const inputs = run.inputs as {
+        grid: Grid;
+        train_share: number;
+        direction: Direction;
+        cost_bps: number;
+        periods_per_year: number | null;
+        null_reps: number;
+        seed: number;
+        column: number;
+        time_column: number | null;
+      };
+      const g = inputs.grid;
+      setKind(g.kind);
+      if (g.kind === "momentum") setA(g.lookback.join(", "), g.kind);
+      if (g.kind === "ma_crossover") {
+        setA(g.fast.join(", "), g.kind);
+        setB(g.slow.join(", "));
+      }
+      if (g.kind === "mean_reversion") {
+        setA(g.window.join(", "), g.kind);
+        setEntry(g.entry.join(", "));
+      }
+      setShare(String(inputs.train_share));
+      setDirection(inputs.direction);
+      setCostText(String(inputs.cost_bps));
+      setQText(inputs.periods_per_year === null ? "" : String(inputs.periods_per_year));
+      setRepsText(String(inputs.null_reps));
+      setSeedText(String(inputs.seed));
+      const cols = reopenedColumns(run, dataset, recipe, [
+        ["price column", inputs.column],
+        ["date column", inputs.time_column],
+      ]);
+      setColumn(cols.name(inputs.column));
+      setTimeColumn(cols.name(inputs.time_column));
+      return cols.note;
+    },
+    {
+      column: [column, setColumn],
+      timeColumn: [timeColumn, setTimeColumn],
+      kind: [kind, setKind],
+      lists: [lists, setLists],
+      b: [b, setB],
+      entry: [entry, setEntry],
+      share: [share, setShare],
+      direction: [direction, setDirection],
+      costText: [costText, setCostText],
+      qText: [qText, setQText],
+      repsText: [repsText, setRepsText],
+      seedText: [seedText, setSeedText],
+    },
+  );
 
   const grid = gridFrom(kind, a, b, entry);
   const cost = Number(costText);

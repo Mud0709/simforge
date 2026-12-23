@@ -57,7 +57,10 @@ export function reopenedColumns(
   if (dataset !== null && todo.length === 0) {
     return {
       name: (p) => (p === null ? "" : (dataset.columns[p] ?? "")),
-      note: "The chosen file is the one it used, so its columns are filled in.",
+      note:
+        dataset.source.kind === "sample"
+          ? "The sample it used is loaded, and its columns are filled in."
+          : "The chosen file is the one it used, so its columns are filled in.",
     };
   }
   const used = positions

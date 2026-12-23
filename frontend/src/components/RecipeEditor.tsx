@@ -1,9 +1,11 @@
 "use client";
 
 import { useState } from "react";
+import { flushSync } from "react-dom";
 
 import type { ColumnType, RecipeOp, RecipeStep } from "@/lib/api/client";
 import { columnsAfter } from "@/lib/quant/names";
+import { removeRow } from "@/lib/workspace/keepFocus";
 import { ColumnChecks, ColumnSelect } from "./ColumnPicker";
 
 type FieldKind = "column" | "columns" | "values" | "text" | "optional" | "type" | "bool";
@@ -200,11 +202,16 @@ export function RecipeEditor({ steps, onChange, columns }: Props) {
   function update(i: number, key: string, value: unknown) {
     onChange(steps.map((s, j) => (j === i ? ({ ...s, [key]: value } as RecipeStep) : s)));
   }
-  function move(i: number, by: -1 | 1) {
+  /** The focus follows the step; at an end, where its button is off, it takes the other one. */
+  function move(i: number, by: -1 | 1, button: HTMLElement) {
+    const list = button.closest("ol");
     const next = [...steps];
     const [moved] = next.splice(i, 1);
     if (moved) next.splice(i + by, 0, moved);
-    onChange(next);
+    flushSync(() => onChange(next));
+    const [up, down] = list?.children[i + by]?.querySelectorAll("button") ?? [];
+    const [same, other] = by === -1 ? [up, down] : [down, up];
+    (same?.disabled ? other : same)?.focus();
   }
 
   return (
@@ -227,7 +234,7 @@ export function RecipeEditor({ steps, onChange, columns }: Props) {
                     <button
                       type="button"
                       className="secondary"
-                      onClick={() => move(i, -1)}
+                      onClick={(e) => move(i, -1, e.currentTarget)}
                       disabled={i === 0}
                       aria-label={`Move step ${i + 1} up`}
                     >
@@ -236,7 +243,7 @@ export function RecipeEditor({ steps, onChange, columns }: Props) {
                     <button
                       type="button"
                       className="secondary"
-                      onClick={() => move(i, 1)}
+                      onClick={(e) => move(i, 1, e.currentTarget)}
                       disabled={i === steps.length - 1}
                       aria-label={`Move step ${i + 1} down`}
                     >
@@ -245,7 +252,9 @@ export function RecipeEditor({ steps, onChange, columns }: Props) {
                     <button
                       type="button"
                       className="secondary"
-                      onClick={() => onChange(steps.filter((_, j) => j !== i))}
+                      onClick={(e) =>
+                        removeRow(e.currentTarget, () => onChange(steps.filter((_, j) => j !== i)))
+                      }
                       aria-label={`Remove step ${i + 1}`}
                     >
                       Remove

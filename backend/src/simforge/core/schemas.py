@@ -1,24 +1,41 @@
 """Base schema types shared by every model.
 
 Every request and result schema in SimForge derives from :class:`StrictModel`, so
-three guarantees hold everywhere without each model re-implementing them:
+these guarantees hold everywhere without each model re-implementing them:
 
 * unknown fields are rejected (a typo such as ``"masss"`` is an error, not a silent default);
 * ``NaN`` and ``±inf`` are rejected for every float field — Python's ``json`` module
   happily parses the non-standard literals ``NaN`` and ``Infinity``, so this has to be
   enforced explicitly;
+* ``true`` is never read as the number 1, which Pydantic would do by default;
 * instances are immutable once validated.
 """
 
 from __future__ import annotations
 
-from typing import Literal
+from typing import Any, Literal, get_args
 
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import BaseModel, ConfigDict, Field, model_validator
 
 
 class StrictModel(BaseModel):
     model_config = ConfigDict(extra="forbid", allow_inf_nan=False, frozen=True)
+
+    # On the whole model, because a field that tells variants apart may not have a validator of
+    # its own. The boolean becomes the word it was, so the field itself refuses it, by name.
+    @model_validator(mode="before")
+    @classmethod
+    def _no_boolean_as_number(cls, data: Any) -> Any:
+        if not isinstance(data, dict):
+            return data
+        words: dict[str, str] = {}
+        for name, value in data.items():
+            if isinstance(value, bool) and name in cls.model_fields:
+                kind = cls.model_fields[name].annotation
+                kinds = {kind, *get_args(kind)}
+                if kinds & {int, float} and bool not in kinds:
+                    words[name] = str(value).lower()
+        return {**data, **words} if words else data
 
 
 class ModelInfo(StrictModel):
