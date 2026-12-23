@@ -137,3 +137,34 @@ test("Halley's comet passes the Sun on a curve", async ({ page }) => {
   });
   expect(corner).toBeLessThan(35);
 });
+
+test.describe("on a slow connection, before the page's code has arrived", () => {
+  test.beforeEach(async ({ page }) => {
+    await page.route("**/*.js*", async (route) => {
+      await new Promise((done) => setTimeout(done, 1500));
+      await route.continue();
+    });
+  });
+
+  test("Run uses the setting typed, and does not reload the page", async ({ page }) => {
+    const sent = page.waitForRequest((r) => r.url().endsWith("/projectile/simulate"));
+    await page.goto("/physics/projectile", { waitUntil: "commit" });
+    await page.getByLabel(/^Initial speed/).fill("23");
+    await page.getByRole("button", { name: "Launch" }).click();
+    const body = (await sent).postDataJSON() as { parameters: { initial_speed: number } };
+    expect(body.parameters.initial_speed).toBe(23);
+    expect(new URL(page.url()).search).toBe("");
+  });
+
+  test("a tick box keeps what was chosen", async ({ page }) => {
+    const sent = page.waitForRequest((r) =>
+      r.url().endsWith("/api/v1/physics/projectile/integrators"),
+    );
+    await page.goto("/physics/projectile/integrators", { waitUntil: "commit" });
+    await page.getByRole("checkbox", { name: /Euler/ }).first().uncheck();
+    await page.getByRole("button", { name: /^Run/ }).click();
+    const body = (await sent).postDataJSON() as { methods: string[] };
+    expect(body.methods).not.toContain("euler");
+    expect(body.methods.length).toBeGreaterThan(0);
+  });
+});

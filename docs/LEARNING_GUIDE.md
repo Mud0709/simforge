@@ -2862,6 +2862,11 @@ like losing your place in a book. Two things used to do that: deleting a row, be
 were on is gone, and running, because a disabled button can't hold the focus. The focus now goes to the
 row that took its place, and back to the run button.
 
+**Too fast for the page.** A web page arrives in two parts: first the text and boxes, then the code
+that makes them work. On a slow connection you can type in between. The box then showed your 23 m/s
+while the code, arriving late, still believed 20, and ran that. Now a tiny script comes with the first
+part. It notes what you did and repeats it when the code is there (`lib/early.ts`).
+
 **Smooth orbits.** Halley's comet is stored at equal steps of *time*, and it moves about 60 times faster
 near the Sun than far away. So the points were furthest apart where the path bends most, and the
 curve had corners. The page now adds points between the samples, on the exact ellipse, for drawing

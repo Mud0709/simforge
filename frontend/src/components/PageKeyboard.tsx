@@ -4,6 +4,7 @@ import { usePathname } from "next/navigation";
 import { useEffect } from "react";
 
 import { cancelRunsElsewhere } from "@/lib/api/running";
+import { replayEarly } from "@/lib/early";
 
 /** A wide table's own name: its caption, or else the nearest heading above it. */
 function nameOf(box: Element): string {
@@ -62,6 +63,8 @@ export function PageKeyboard() {
   useEffect(() => {
     if (pathname) cancelRunsElsewhere(pathname);
   }, [pathname]);
+
+  useEffect(replayEarly, []);
 
   useEffect(() => {
     let frame = 0;

@@ -1098,6 +1098,10 @@ chart to another company's site.
 the arrow keys scroll it; moves the focus to the first refused field after a submit; and brings an error that
 appears off-screen into view. `removeRow` keeps the focus in the list when a row is deleted.
 
+**Pressed too early.** A page is readable before its code arrives. `lib/early.ts` notes a setting
+typed or a Run pressed in that gap and replays them once the code is there. Before, the page showed the
+new setting but ran the old one, and Run reloaded the page.
+
 **Reopened runs keep later edits.** `useReopenedRun` lays what the reader changed on top of the
 stored inputs, so fetching a file for a Quant run no longer undoes them.
 

@@ -37,6 +37,8 @@ fork 1, version 1.1.0) in its own PR. GitHub CI is the full check (decision 2026
 - **Leftovers:** hopeless resonance sweeps refused early; a boolean is refused where a number is
   expected, in every model; choosing the same file again works; edits after reopening a Quant run
   are kept, and its built-in sample loads by itself; Halley's path is drawn smoothly.
+- **Slow connections:** a setting typed, or Run pressed, before the page's code arrived is no longer
+  lost (`lib/early.ts`).
 - **No model result changed:** versions and golden runs are untouched.
 - **Learning log:** drafts for PRs #65 to #76.
 
