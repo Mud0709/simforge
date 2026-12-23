@@ -91,6 +91,15 @@ function MarketChartsView({ result }: Props) {
     return traces;
   }, [before, after, at, shifted, d, top]);
 
+  // The shift this run asked for: each curve starts where it was before.
+  const slide = useMemo(
+    () =>
+      shifted
+        ? { Demand: demandLine(before), Supply: supplyLine(before, d, top) }
+        : ({} as Record<string, { x: number[]; y: number[] }>),
+    [before, shifted, d, top],
+  );
+
   const revenue = useMemo<Data[]>(
     () => [
       {
@@ -128,6 +137,7 @@ function MarketChartsView({ result }: Props) {
         <Graph name="Demand and supply">
           <PlotlyChart
             title="Demand and supply"
+            slide={slide}
             data={diagram}
             layout={{
               xaxis: { title: { text: "Quantity (units per period)" }, rangemode: "tozero" },
@@ -147,8 +157,9 @@ function MarketChartsView({ result }: Props) {
         </Graph>
       </GraphTabs>
       <p className="note">
-        Grey lines are the curves before the shift, and dots mark each equilibrium. If you examine
-        another price, a green bar shows the shortage or surplus there.
+        Grey lines are the curves before the shift, and dots mark each equilibrium. The slide shows
+        which way a curve moved: only its start and end are worked out. If you examine another
+        price, a green bar shows the shortage or surplus there.
       </p>
     </>
   );

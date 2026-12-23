@@ -18,6 +18,9 @@ const BASELINE = "#64748b";
 const SCENARIO = "#ea580c";
 const STABLE = "#16a34a";
 
+/** Lines slide from the last run, so it is clear what a setting did. */
+const BETWEEN_RUNS = {};
+
 type Props = { result: Nk3Response };
 
 const lines = (x: number[], y: number[]) => ({ x, y, mode: "lines" as const });
@@ -103,6 +106,7 @@ function Nk3ChartsView({
       <PlotlyChart
         title={title}
         data={series[key]}
+        slide={BETWEEN_RUNS}
         layout={{ xaxis, yaxis: { title: { text: unit } } }}
       />
     </Graph>

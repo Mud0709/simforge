@@ -56,6 +56,8 @@ interface Props {
   cycles?: number;
   clock?: Clock;
   matchMedia?: MatchMedia;
+  /** What one step of the grid is, when it is not seconds: the clock then counts these. */
+  unit?: string;
   /** A control of this scene's own, at the end of the bar. */
   extra?: ReactNode;
   children: (frame: Frame) => ReactNode;
@@ -81,6 +83,7 @@ export function AnimationPlayer({
   cycles,
   clock = browserClock,
   matchMedia = browserMatchMedia,
+  unit,
   extra,
   children,
 }: Props) {
@@ -191,13 +194,16 @@ export function AnimationPlayer({
   };
 
   const tau = masterT[index] as number;
-  const text = `t = ${fmt(tau)} s, sample ${index + 1} of ${n}`;
+  const text = unit ? `${unit} ${fmt(tau)}` : `t = ${fmt(tau)} s, sample ${index + 1} of ${n}`;
   const resolution =
     cycles === undefined
       ? null
       : displayedSamplesPerPeriod(n, cycles, tEnd / cycles, rate, F_FRAME);
-  const rateLabel =
-    rate === 1 ? "real time (approximate)" : `${String(rate)}× (model seconds per second)`;
+  const rateLabel = unit
+    ? `${fmt(rate)} ${unit}${rate === 1 ? "" : "s"} per second`
+    : rate === 1
+      ? "real time (approximate)"
+      : `${String(rate)}× (model seconds per second)`;
 
   return (
     <div className="player">
@@ -241,7 +247,7 @@ export function AnimationPlayer({
           onBlur={() => setSliderFocused(false)}
         />
         <span className="clock" aria-hidden="true">
-          {fmtClock(tau, tEnd)}
+          {unit ? text : fmtClock(tau, tEnd)}
         </span>
         <select
           aria-label="Playback rate"
@@ -251,9 +257,11 @@ export function AnimationPlayer({
         >
           {ratesNear(initial.rate).map((r) => (
             <option key={r} value={String(r)}>
-              {r === 1
-                ? "Real time"
-                : `${r >= 1e4 ? r.toLocaleString("en") : r < 1e-3 ? r.toExponential(0) : String(r)}×`}
+              {unit
+                ? `${fmt(r)} per second`
+                : r === 1
+                  ? "Real time"
+                  : `${r >= 1e4 ? r.toLocaleString("en") : r < 1e-3 ? r.toExponential(0) : String(r)}×`}
             </option>
           ))}
         </select>

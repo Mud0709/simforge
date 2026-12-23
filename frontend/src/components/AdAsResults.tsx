@@ -19,6 +19,9 @@ const SCENARIO = "#ea580c";
 const AD = "#2563eb";
 const SRAS = "#16a34a";
 
+/** Lines slide from the last run, so it is clear what a setting did. */
+const BETWEEN_RUNS = {};
+
 type Props = { result: AdAsResponse };
 
 const lines = (x: number[], y: number[]) => ({ x, y, mode: "lines" as const });
@@ -134,6 +137,7 @@ function AdAsChartsView({
           <PlotlyChart
             title="Output gap x"
             data={gapTraces}
+            slide={BETWEEN_RUNS}
             layout={{
               xaxis,
               yaxis: { title: { text: "Output gap (log points, about % if small)" } },
@@ -144,6 +148,7 @@ function AdAsChartsView({
           <PlotlyChart
             title="Price level p"
             data={priceTraces}
+            slide={BETWEEN_RUNS}
             layout={{
               xaxis,
               yaxis: { title: { text: "Price level (log points, about % if small)" } },
@@ -154,6 +159,7 @@ function AdAsChartsView({
           <PlotlyChart
             title="Inflation π"
             data={inflationTraces}
+            slide={BETWEEN_RUNS}
             layout={{
               xaxis,
               yaxis: { title: { text: "Inflation (log points per period)" } },

@@ -146,10 +146,29 @@ function InterventionChartsView({ result }: Props) {
     return traces;
   }, [g, b, a, kind, control, result]);
 
+  // A tax or subsidy moves supply away from where it was; a price control starts at the market price.
+  const slide = useMemo((): Record<string, { x: number[]; y: number[] }> => {
+    if (g.shifted_price)
+      return {
+        [kind === "tax" ? "Supply + tax" : "Supply − subsidy"]: {
+          x: g.quantity,
+          y: g.supply_price,
+        },
+      };
+    const end = Math.max(a.quantity_demanded, a.quantity_supplied);
+    return {
+      [kind === "price_ceiling" ? "Maximum price" : "Minimum price"]: {
+        x: [0, end],
+        y: [b.consumer_price, b.consumer_price],
+      },
+    };
+  }, [g, a, b, kind]);
+
   return (
     <>
       <PlotlyChart
         title="Demand and supply with the policy"
+        slide={slide}
         data={data}
         height={360}
         layout={{

@@ -60,10 +60,24 @@ function InequalityChartsView({ result }: Props) {
     ],
     [l, changed],
   );
+  // The policy bends the curve from where it was before.
+  const slide = useMemo(
+    (): Record<string, { x: number[]; y: number[] }> =>
+      changed
+        ? {
+            "After taxes and transfers (disposable income)": {
+              x: l.population,
+              y: l.income_before,
+            },
+          }
+        : {},
+    [l, changed],
+  );
   return (
     <>
       <PlotlyChart
         title="Lorenz curve"
+        slide={slide}
         data={data}
         height={380}
         layout={{

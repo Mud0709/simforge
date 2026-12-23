@@ -1,6 +1,6 @@
 "use client";
 
-import { type FormEvent, useState } from "react";
+import { type FormEvent, useMemo, useState } from "react";
 
 import {
   type AdAsRequest,
@@ -19,6 +19,7 @@ import {
 import { type NumericFieldSpec, validateField } from "@/lib/fields";
 import { TRY_THIS } from "@/lib/workspace/tryThis";
 import { AdAsAssumptions, AdAsCharts, AdAsSummary, AdAsValidation } from "./AdAsResults";
+import { AdAsScene } from "./animation/AdAsScene";
 import { NumberField } from "./NumberField";
 import { ReferenceNotice, ReferenceRunPanel } from "./ReferenceRunPanel";
 import { ShockListEditor, type ShockValues } from "./ShockListEditor";
@@ -164,6 +165,12 @@ export function AdAsLab() {
     </form>
   );
 
+  // Built once per run, so a form edit does not redraw it.
+  const scene = useMemo(
+    () => result && <AdAsScene key={result.metadata.run_id} result={result} />,
+    [result],
+  );
+
   return (
     <Workspace
       tryThis={TRY_THIS.adAs}
@@ -184,6 +191,7 @@ export function AdAsLab() {
           <ReferenceRunPanel run={referenceRun} current={result} />
         )
       }
+      scene={scene}
       visualisation={
         result && (
           <AdAsCharts result={result} reference={referenceRun.response} previous={previous} />

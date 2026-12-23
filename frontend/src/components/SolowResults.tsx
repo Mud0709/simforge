@@ -137,6 +137,7 @@ function SolowChartsView({
           <PlotlyChart
             title="Consumption per effective worker over time"
             data={consumption}
+            slide={{ [changed]: { x: years, y: baseline.consumption } }}
             layout={{
               ...shared,
               xaxis,
@@ -148,6 +149,7 @@ function SolowChartsView({
           <PlotlyChart
             title="Capital per effective worker over time"
             data={capital}
+            slide={{ [changed]: { x: years, y: baseline.capital } }}
             layout={{
               ...shared,
               xaxis,
@@ -159,6 +161,7 @@ function SolowChartsView({
           <PlotlyChart
             title="Output per actual worker, index"
             data={perWorker}
+            slide={{ [changed]: { x: years, y: baseline.output_per_worker_index } }}
             layout={{
               ...shared,
               xaxis,
@@ -171,7 +174,8 @@ function SolowChartsView({
         </Graph>
       </GraphTabs>
       <p className="note">
-        Dotted line: the year saving changes. Capital means machines and buildings. The first two
+        Dotted line: the year saving changes. The orange line slides out from the grey one to show the
+        difference; only the two lines are worked out. Capital means machines and buildings. The first two
         graphs are per effective worker, which leaves out growth from technology, so a flat line
         there does not mean poor. Output per worker puts it back (log scale: steady growth is a
         straight line).

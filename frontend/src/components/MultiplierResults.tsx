@@ -103,6 +103,7 @@ function MultiplierChartsView({
           <PlotlyChart
             title="Output Y: with and without the change"
             data={output}
+            slide={{ "With the change": { x: periods, y: baseline.output } }}
             layout={{ xaxis, yaxis: { title: { text: "Output (model units per period)" } } }}
           />
         </Graph>
@@ -132,6 +133,7 @@ function MultiplierChartsView({
           <PlotlyChart
             title="Budget balance"
             data={budget}
+            slide={{ "With the change": { x: periods, y: baseline.budget_balance } }}
             layout={{
               xaxis,
               yaxis: { title: { text: "Budget balance (positive = surplus)" } },
@@ -142,7 +144,8 @@ function MultiplierChartsView({
       <p className="note">
         Y is output (= income) per period. ΔY is output with the change minus output without it. The
         dashed line is its long-run value ΔY*, shown when a shock is permanent. The bars are the
-        first shock&apos;s rounds of spending, each the previous one times b.
+        first shock&apos;s rounds of spending, each the previous one times b. The orange line slides out
+        from the grey one to show the difference; only the two lines are worked out.
       </p>
     </>
   );
