@@ -31,8 +31,8 @@ export function plane(run: FoundationsCollisionsResponse) {
   const meet = Math.hypot(...closing);
   let n: Vec = size > 0 ? [push[0] / size, push[1] / size] : [1, 0];
   const slack = 1e-9 * fastest;
-  const changed = size > 1e-9 * fastest * Math.max(b1.mass, b2.mass);
   const possible = size > 0 && dot(closing, n) > slack && dot(minus(v1, v2), n) <= slack;
+  const changed = size > 1e-9 * fastest * Math.max(b1.mass, b2.mass);
   if (!possible && meet > 0) n = [closing[0] / meet, closing[1] / meet];
   const at = (side: number, u: Vec, v: Vec) => (t: number) => {
     const w = t < 0 ? u : v;

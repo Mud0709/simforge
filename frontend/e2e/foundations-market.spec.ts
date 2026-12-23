@@ -8,7 +8,7 @@ import { drawsGraphs, shownRunId } from "./helpers";
 // by 300 gives 1300 - 50P = -200 + 100P, so P* = 10 and Q* = 800. At P = 6 (gap -4):
 // Qd = 1300 - 300 = 1000, Qs = -200 + 600 = 400, a shortage of 600 with 400 traded.
 
-test("the default market: equilibrium 8 -> 10 and 600 -> 800, both charts drawn", async ({
+test("the default market: equilibrium 8 -> 10 and 600 -> 800, its four graphs offered", async ({
   page,
 }) => {
   await page.goto("/foundations/economy/market");

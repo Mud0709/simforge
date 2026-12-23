@@ -13,7 +13,8 @@ test("a trolley moves with the three motion graphs", async ({ page }) => {
   await shownRunId(page);
   // u = 4, a = -2 for 5 s: s = 4·5 - 25 = -5 m at the end.
   await page.getByRole("button", { name: "Pause" }).click();
-  await page.getByRole("slider", { name: "Time", exact: true }).fill("100000");
+  const time = page.getByRole("slider", { name: "Time", exact: true });
+  await time.fill((await time.getAttribute("max"))!);
   await expect(page.getByTestId("trolley")).toHaveAttribute("data-x", /^-5(\.0+\d*)?$/);
 });
 
