@@ -1,10 +1,11 @@
 import { readFileSync } from "node:fs";
 
-import { render, renderHook, screen, waitFor } from "@testing-library/react";
+import { fireEvent, render, renderHook, screen, waitFor } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { QuantDataProvider } from "@/lib/quant/dataset";
 import { BacktestLab } from "./BacktestLab";
+import { Nk3SchoolsPanel } from "./Nk3SchoolsPanel";
 import { useStartingRun } from "./useStartingRun";
 
 vi.unmock("@/lib/starting/starting");
@@ -44,6 +45,26 @@ describe("a page's starting run", () => {
     renderHook(() => useStartingRun("physics.projectile", "key", set as never));
     await waitFor(() => expect(set).toHaveBeenCalled());
     expect(shown).toBe("theirs");
+  });
+
+  it("is marked as old when the form was edited before the page had finished loading", async () => {
+    let arrive = () => {};
+    const library = new Promise<void>((r) => (arrive = r)).then(
+      () =>
+        new Response(
+          JSON.stringify([
+            { id: "demand.one_off", name: "Demand shock", kind: "demand", profile: "one_off" },
+          ]),
+          { headers: { "content-type": "application/json" } },
+        ),
+    );
+    vi.stubGlobal("fetch", (url: string) =>
+      url.startsWith("/starting/") ? fromPublic(url) : library,
+    );
+    render(<Nk3SchoolsPanel />);
+    fireEvent.change(screen.getByLabelText(/^Horizon/), { target: { value: "20" } });
+    arrive();
+    expect(await screen.findByText(/^For the previous settings/)).toBeInTheDocument();
   });
 
   it("stays out of the way of a saved run being reopened", async () => {

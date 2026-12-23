@@ -18,6 +18,13 @@ const share = (label: string, v: number | null | undefined): Reading => ({
 const peak = (series: readonly number[]) =>
   series.reduce((a, b) => (Math.abs(b) > Math.abs(a) ? b : a), 0);
 
+/** A gap by its size and side, so "biggest" is compared by size and never by sign. */
+const gap = (label: string, v: number, unit: string): Reading => ({
+  label,
+  value: Math.abs(v),
+  unit: v === 0 ? unit : `${unit} ${v > 0 ? "above" : "below"} normal`,
+});
+
 const SIMULATED = "Counted in the simulation";
 
 /** Coverage pages: how often the interval on trial held the truth, against its promise. */
@@ -61,20 +68,18 @@ export function benchReadings(r: ModelResponse): Readings | null {
     return {
       items: [
         { label: "Time for output's gap to halve", value: x.half_life, unit: "periods" },
-        { label: "Biggest output gap", value: x.peak_value, unit: "%" },
+        gap("Biggest output gap", x.peak_value, "%"),
         { label: "Time for inflation's gap to halve", value: pi.half_life, unit: "periods" },
-        { label: "Biggest inflation gap", value: pi.peak_value, unit: "points" },
+        gap("Biggest inflation gap", pi.peak_value, "points"),
       ],
       how: "Computed step by step for a shock of size 1 (small gaps read as percent)",
     };
   }
   if (isModelResponse(r, "economy.nk3.schools"))
     return {
-      items: r.schools.map((s) => ({
-        label: `Biggest output gap, ${s.name.replace(/ \(.*$/, "")}`,
-        value: peak(s.output_gap),
-        unit: "%",
-      })),
+      items: r.schools.map((s) =>
+        gap(`Biggest output gap, ${s.name.replace(/ \(.*$/, "")}`, peak(s.output_gap), "%"),
+      ),
       how: "Computed step by step for a shock of size 1 (small gaps read as percent)",
     };
   if (isModelResponse(r, "economy.nk3.sensitivity")) {
@@ -115,7 +120,7 @@ export function benchReadings(r: ModelResponse): Readings | null {
     const name = (i: number) => short(r.columns[i]?.name ?? "");
     return {
       items: [
-        { label: "Strongest correlation r", value: best.pearson.value },
+        { label: "r of the closest pair", value: best.pearson.value },
         { label: "Between", value: `${name(best.a)} and ${name(best.b)}` },
         { label: "Rows used", value: String(best.n) },
       ],

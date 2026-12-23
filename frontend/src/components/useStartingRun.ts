@@ -8,7 +8,8 @@ import { opensSavedRun, startingRun } from "@/lib/starting/starting";
 /**
  * Opens a page on its starting run (`lib/starting/starting.ts`), so there is something to look
  * at, and something to compare the first run with, before anyone presses Run. `key` is the
- * page's own string for its settings; the one from the first render is the defaults'. A run the
+ * page's own string for its default settings: the one from the render that turned this on, so a page
+ * that turns it on later than its first render must build it from the defaults, not from the form. A run the
  * visitor makes first always wins, and a page opened on a saved run waits for that one.
  */
 export function useStartingRun<K extends ModelId>(

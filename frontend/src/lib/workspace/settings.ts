@@ -6,6 +6,7 @@
 import type { ModelResponse } from "@/lib/api/client";
 import type { ModelId } from "@/lib/api/models";
 import { NK3_FIELDS } from "@/lib/economy/nk3Fields";
+import { formatSig } from "@/lib/format";
 import { RESONANCE_SWEEP_FIELDS } from "@/lib/oscillator/fields";
 import { PARAMETER_FIELDS } from "@/lib/projectile/fields";
 import { QUADRATIC_PARAMETER_FIELDS } from "@/lib/projectile/quadraticFields";
@@ -23,7 +24,7 @@ const words =
   (v) =>
     names[String(v)] ?? String(v);
 const list: ChangeField["say"] = (v) => (Array.isArray(v) && v.length ? v.join(", ") : "none");
-const percent: ChangeField["say"] = (v) => `${100 * Number(v)}%`;
+const percent: ChangeField["say"] = (v) => `${formatSig(100 * Number(v), 6)}%`;
 const onOff: ChangeField["say"] = (v) => (v ? "on" : "off");
 const automatic: ChangeField["say"] = (v) => (v == null ? "automatic" : String(v));
 

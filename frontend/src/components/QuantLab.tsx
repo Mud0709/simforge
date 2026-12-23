@@ -67,7 +67,7 @@ export function QuantLab() {
   const [resultSource, setResultSource] = useState<string | null>(null);
   const latestRequest = useRef(0);
   const referenceRun = useReferenceRun();
-  const { setDataset } = useQuantData();
+  const { dataset, setDataset } = useQuantData();
 
   const reopened = useReopenedRun(REOPENED_MODELS, (run) => {
     const inputs = run.inputs as {
@@ -108,7 +108,9 @@ export function QuantLab() {
   const source = sourceKind === "sample" ? `sample:${sampleId}` : `file:${fileVersion}`;
   const markers = parseMarkers(markersText);
   const currentKey = settingsKey(source, delimiter, markers, overrides);
-  useStartingRun("quant.dataset_profile", currentKey, setResult, setResultKey);
+  // Someone who comes back with a file of their own must not see the sample's profile as its.
+  const [ownData] = useState(dataset !== null && !dataset.starting);
+  useStartingRun("quant.dataset_profile", currentKey, setResult, setResultKey, !ownData);
   const stale = result !== null && resultKey !== currentKey;
   // Overrides refer to column positions of the profiled table, so they only make sense while
   // the same file (or sample) is read with the same delimiter: a different delimiter splits
@@ -117,6 +119,8 @@ export function QuantLab() {
     result !== null &&
     (isStartingRun(result) ? "sample:messy_survey" : resultSource) === source &&
     result.options.delimiter === delimiter;
+
+  const runLabel = result && !isStartingRun(result) ? "Profile again" : "Profile dataset";
 
   /** Anything that changes which columns exist also discards the overrides. */
   function changeSource(next: () => void) {
@@ -350,11 +354,7 @@ export function QuantLab() {
       tryThis={TRY_THIS.datasets}
       runButton={
         <button type="submit" form="lab-form" disabled={status === "running"}>
-          {status === "running"
-            ? "Profiling…"
-            : result && !isStartingRun(result)
-              ? "Profile again"
-              : "Profile dataset"}
+          {status === "running" ? "Profiling…" : runLabel}
         </button>
       }
       parameters={form}
@@ -362,8 +362,8 @@ export function QuantLab() {
       status={runStatus(status, result)}
       staleNote={
         stale
-          ? "The settings or the data have changed since this profile was made. Press " +
-            "\u201cProfile again\u201d to update it; the results below are for the previous settings."
+          ? `The settings or the data have changed since this profile was made. Press “${runLabel}” to ` +
+            "update it; the results below are for the previous settings."
           : null
       }
       notice={<ReferenceNotice run={referenceRun} current={result} modelIds={PAGE_MODELS} />}

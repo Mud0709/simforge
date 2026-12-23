@@ -38,7 +38,7 @@ export const WORDS = {
   ],
   pi: [
     "Why the bounces count out π",
-    "Put a light block between a wall and a block 100 times heavier and they collide 31 times; make it 10,000 times heavier and it is 314. If you plot the two speeds, each scaled by the square root of its mass, constant energy keeps the point on a circle, and every bounce turns it by the same small angle. The count is how many of those angles fit into half a turn, and half a turn is π.",
+    "Put a light block between a wall and a block 100 times heavier and they collide 31 times; make it 10,000 times heavier and it is 314. If you plot the two speeds, each scaled by the square root of its mass, constant energy keeps the point on a circle, and every two bounces, block then wall, turn it by the same small angle. The count is twice the number of those turns that fit into half a turn, and half a turn is π.",
   ],
   rk4: [
     "RK4",

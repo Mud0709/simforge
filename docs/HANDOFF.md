@@ -1,4 +1,4 @@
-Last updated: 2026-12-23, accessibility and leftovers built on `feature/accessibility-and-leftovers`
+Last updated: 2026-12-23, starting runs and guess-first built on `feature/starting-picture-and-predict`
 Working branch: autopilot/working
 <!-- Overwrite after each meaningful task (skill simforge-status). Keep these headings: the
 start hook prints "Next action" and "Open decisions"; the fresh-session autopilot reads
@@ -9,10 +9,10 @@ other branch is warned by the start brief and shown this file from origin/<worki
 # SimForge handoff
 
 ## Next action
-Merge in this order, each once its CI is green: PR #75 (`feature/simple-simulator-layout`, the new
-interface), PR #77 (hosting setup), then `feature/accessibility-and-leftovers` (this work, built on
-#75). After it: the resting-contact rule for jammed discs (`docs/plans/DISCS_RESTING_CONTACT_PLAN.md`,
-fork 1, version 1.1.0) in its own PR. GitHub CI is the full check (decision 2026-12-10).
+Merge in this order, each once its CI is green: PR #75 (the interface), PR #77 (hosting setup), PR #79
+(`feature/accessibility-and-leftovers`), then `feature/starting-picture-and-predict` (this work, built
+on #79), then the IB Foundations PRs (from #78), then the extras. GitHub CI is the full check
+(decision 2026-12-10).
 
 ## Open decisions
 - **Learning log:** four new `DRAFT` entries (PRs #65 to #76) wait for the author to read them.
@@ -28,23 +28,22 @@ fork 1, version 1.1.0) in its own PR. GitHub CI is the full check (decision 2026
 - **Cloud Playwright:** use `http://localhost:3000` as the base URL (127.0.0.1 never hydrates); a
   production build (`next build`, `next start`) runs the suite far faster than `next dev`.
 
-## Last task: accessibility and leftovers (2026-12-23)
-- **Cancel:** a run stops on Cancel or on leaving the page, on the server too, and is not saved
-  (ARCHITECTURE decision 37).
-- **Accessibility:** graphs described in words, focus kept after a run or a deleted row, wide
-  tables scroll by keyboard, refused fields get the focus, off-screen errors come into view, headings
-  in order, every page fits 320 px. Checked by `e2e/accessibility.spec.ts` and an axe-core audit.
-- **Leftovers:** hopeless resonance sweeps refused early; a boolean is refused where a number is
-  expected, in every model; choosing the same file again works; edits after reopening a Quant run
-  are kept, and its built-in sample loads by itself; Halley's path is drawn smoothly.
-- **Slow connections:** a setting typed, or Run pressed, before the page's code arrived is no longer
-  lost (`lib/early.ts`).
+## Last task: starting runs and guess-first (2026-12-23)
+- **No blank pages:** every page opens on a stored real run of its default settings
+  (`public/starting/`). `tests/api/test_starting_runs.py` recomputes each one and
+  `e2e/starting-runs.spec.ts` checks that the page's form still asks for it.
+- **Guess first:** after a setting changes, the page asks whether its main number will go up, down or
+  stay the same. It can be skipped.
+- **Quant and study pages (`Bench`):** they say what the last change did, fold their tables and take
+  columns from lists.
+- **Smaller:** a plain line for each term, collision blocks sized by mass, and a phone layout with Run
+  always in reach.
+- **A new page needs:** a starting run and, inside `Bench`, setting names (ARCHITECTURE, "Adding a new
+  model").
 - **No model result changed:** versions and golden runs are untouched.
-- **Learning log:** drafts for PRs #65 to #76.
 
 ## Learning handoff
-- **What it is:** a site you can use without a mouse, without seeing it, or on a small phone.
-- **Key concept:** a calculation can't be stopped from outside; it has to ask whether it is still
-  wanted.
-- **Trade-off:** the extra points on an orbit are for drawing only, so the table and the export show
-  fewer points than the picture.
+- **What it is:** a page that shows an answer first and asks for a prediction before the next one.
+- **Key concept:** a stored answer is only honest while something checks that it is still true; here
+  one test checks the model and another checks the form.
+- **Trade-off:** changing a model or a default now means remaking its file.

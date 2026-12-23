@@ -17,6 +17,9 @@ function settings(o: ParseOptions | undefined): string {
   ]);
 }
 
+/** Whether two sets of import settings read a file the same way. */
+export const sameSettings = (a: ParseOptions, b: ParseOptions) => settings(a) === settings(b);
+
 function describe(o: ParseOptions | undefined): string {
   const markers = o?.missing_markers ?? [];
   const types = (o?.column_types ?? []).map((t) => `column ${t.column + 1} as ${t.type}`);

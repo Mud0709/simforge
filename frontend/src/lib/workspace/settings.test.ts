@@ -69,6 +69,34 @@ describe("what a change is called on the Quant pages", () => {
     );
   });
 
+  it("rounds a percentage the computer can't hold exactly", () => {
+    // 100 × 0.55 is 55.00000000000001 in floating point.
+    expect(sentence("quant.backtest.overfit", (r) => (r.settings.train_share = 0.55))).toContain(
+      "to 55%.",
+    );
+  });
+
+  it("calls a deeper slump a bigger gap, and says which side of normal it is on", () => {
+    const slump = (depth: number) =>
+      run("economy.nk3.schools", (r) => {
+        r.schools[0].output_gap = [0, -depth, 0];
+        r.horizon = 40 + depth;
+      });
+    expect(changeSentence(slump(0.4), slump(0.8), settingsOf(slump(0.8)))).toContain(
+      "went up from 0.4% below normal to 0.8% below normal",
+    );
+  });
+
+  it("doesn't count the range that comes with a swept setting", () => {
+    expect(
+      sentence("economy.nk3.sensitivity", (r) => {
+        r.sweep_parameter = "a";
+        r.lower = 0.1;
+        r.upper = 3;
+      }),
+    ).not.toContain("other settings changed");
+  });
+
   it("names another rule, whose windows are its own", () => {
     expect(
       sentence("quant.backtest.run", (r) => {

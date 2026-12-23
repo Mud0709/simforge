@@ -16,10 +16,10 @@ is in `CLAUDE.md`).
 - 323-333: 6. Pausing and resuming
 - 334-343: 7. Reply at the end of a tick
 
-## `ARCHITECTURE.md` (1268 lines)
+## `ARCHITECTURE.md` (1269 lines)
 - 7-19: System overview
 - 20-148: Repository layout
-- 149-1163: Key decisions
+- 149-1164: Key decisions
   - 151-156: 1. Modular monolith, not microservices
   - 157-166: 2. The scientific core is pure and framework-free
   - 167-186: 3. Validation at the boundary, with stated units
@@ -30,36 +30,36 @@ is in `CLAUDE.md`).
   - 234-241: 8. Tooling
   - 242-248: 9. Generic numerics live apart from any model
   - 249-266: 10. One experiment-log path for every model, and a model registry
-  - 267-369: 11. One scientific workspace for every lab
-  - 370-386: 12. Per-run validation is data, not decoration
-  - 387-529: 13. Imported datasets live for one request; their identity is a hash
-  - 530-539: 14. Request bodies are capped before they are read
-  - 540-549: 15. Replay compares answers, not just questions
-  - 550-565: 16. The experiment log is generic (roadmap 1.5)
-  - 566-632: 17. Comparison and export (roadmap 1.6)
-  - 633-663: 18. Quadratic drag is a new model, not an option (roadmap 2.1)
-  - 664-698: 19. The quadratic-drag angle sweep is a new model built from 2.1 runs (roadmap 2.2)
-  - 699-718: 20. The oscillator is a pure exact solution plus a checked numerical solve (roadmap 2.3)
-  - 719-740: 21. The methods workbench is a model-free driver, with studies per model (roadmap 2.4)
-  - 741-770: 22. A resonance sweep is a new model built from 2.3 runs, on a shared sweep driver (roadmap 2.5)
-  - 771-800: 23. The animation plays back computed samples; the player is shared inside the Physics lab (roadmap 2.6)
-  - 801-828: 24. Shocks and equations are data in the response; deviations have their own recurrence (roadmap 3.1)
-  - 829-859: 25. AD-AS is a gap-form model with two contracting recurrences, and the shock editor is shared (roadmap 3.2)
-  - 860-894: 26. The NK model is in deviation form, refuses unstable sets exactly and has a second-order gap recurrence (roadmap 3.3)
-  - 895-920: 27. Impulse responses are a study model on the NK engine, with the shock library served as data (roadmap 3.4)
-  - 921-938: 28. Schools of thought are fixed, named parameter sets run through the 3.4 study (roadmap 3.5)
-  - 939-957: 29. Monte Carlo is a model of its own on the NK engine, with the seed as an input (roadmap 3.6)
-  - 958-972: 30. Sensitivity is a study model over the 3.4 study, on the shared sweep driver (roadmap 3.7)
-  - 973-992: 31. Collisions are event-driven, and their samples are exact (roadmap 4.1)
-  - 993-1022: 32. Discs in a box: 2-D events, no position correction, a stable root (roadmap 4.2)
-  - 1023-1046: 33. Two-body orbits: exact from Kepler's equation, a safeguarded solver, replay within tolerance (roadmap 4.3)
-  - 1047-1064: 35. Long-run integrator comparison: a relative-motion study on the 2.4 driver, errors against the 4.3 exact orbit (roadmap 4.4)
-  - 1065-1094: 36. A kinetic-theory gas: an event-queue engine beside 4.2's, statistics with stated error rates (roadmap 4.5)
-  - 1095-1126: 37. A run can be cancelled, and every page works without a mouse or sight (roadmap 7.3)
-  - 1127-1163: 34. IB Foundations live in their own area, on the same studio core (Track A)
-- 1164-1243: API endpoints
-- 1244-1264: Adding a new model (the intended pattern)
-- 1265-1268: Deliberately not included (yet)
+  - 267-370: 11. One scientific workspace for every lab
+  - 371-387: 12. Per-run validation is data, not decoration
+  - 388-530: 13. Imported datasets live for one request; their identity is a hash
+  - 531-540: 14. Request bodies are capped before they are read
+  - 541-550: 15. Replay compares answers, not just questions
+  - 551-566: 16. The experiment log is generic (roadmap 1.5)
+  - 567-633: 17. Comparison and export (roadmap 1.6)
+  - 634-664: 18. Quadratic drag is a new model, not an option (roadmap 2.1)
+  - 665-699: 19. The quadratic-drag angle sweep is a new model built from 2.1 runs (roadmap 2.2)
+  - 700-719: 20. The oscillator is a pure exact solution plus a checked numerical solve (roadmap 2.3)
+  - 720-741: 21. The methods workbench is a model-free driver, with studies per model (roadmap 2.4)
+  - 742-771: 22. A resonance sweep is a new model built from 2.3 runs, on a shared sweep driver (roadmap 2.5)
+  - 772-801: 23. The animation plays back computed samples; the player is shared inside the Physics lab (roadmap 2.6)
+  - 802-829: 24. Shocks and equations are data in the response; deviations have their own recurrence (roadmap 3.1)
+  - 830-860: 25. AD-AS is a gap-form model with two contracting recurrences, and the shock editor is shared (roadmap 3.2)
+  - 861-895: 26. The NK model is in deviation form, refuses unstable sets exactly and has a second-order gap recurrence (roadmap 3.3)
+  - 896-921: 27. Impulse responses are a study model on the NK engine, with the shock library served as data (roadmap 3.4)
+  - 922-939: 28. Schools of thought are fixed, named parameter sets run through the 3.4 study (roadmap 3.5)
+  - 940-958: 29. Monte Carlo is a model of its own on the NK engine, with the seed as an input (roadmap 3.6)
+  - 959-973: 30. Sensitivity is a study model over the 3.4 study, on the shared sweep driver (roadmap 3.7)
+  - 974-993: 31. Collisions are event-driven, and their samples are exact (roadmap 4.1)
+  - 994-1023: 32. Discs in a box: 2-D events, no position correction, a stable root (roadmap 4.2)
+  - 1024-1047: 33. Two-body orbits: exact from Kepler's equation, a safeguarded solver, replay within tolerance (roadmap 4.3)
+  - 1048-1065: 35. Long-run integrator comparison: a relative-motion study on the 2.4 driver, errors against the 4.3 exact orbit (roadmap 4.4)
+  - 1066-1095: 36. A kinetic-theory gas: an event-queue engine beside 4.2's, statistics with stated error rates (roadmap 4.5)
+  - 1096-1127: 37. A run can be cancelled, and every page works without a mouse or sight (roadmap 7.3)
+  - 1128-1164: 34. IB Foundations live in their own area, on the same studio core (Track A)
+- 1165-1244: API endpoints
+- 1245-1265: Adding a new model (the intended pattern)
+- 1266-1269: Deliberately not included (yet)
 
 ## `README.md` (434 lines)
 - 16-377: What works today

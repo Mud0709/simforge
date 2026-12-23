@@ -114,8 +114,12 @@ export function Nk3SchoolsPanel({ initial }: { initial?: SchoolsInputs }) {
     : null;
   // A shown result can outlive its inputs: say so, never hide it.
   const bodyKey = JSON.stringify(body);
-  // The preset comes from the server's library, so the defaults are known once that has loaded.
-  useStartingRun("economy.nk3.schools", bodyKey, setResult, setResultKey, body !== null);
+  // The settings the page opened on. The form can be edited before the library arrives, and the
+  // starting run belongs to these, not to the edits.
+  const [openingKey] = useState(() =>
+    JSON.stringify({ preset: DEFAULT_PRESET, persistence: null, horizon: Number(horizon) }),
+  );
+  useStartingRun("economy.nk3.schools", openingKey, setResult, setResultKey, body !== null);
   const stale = result !== null && resultKey !== bodyKey;
 
   async function run() {

@@ -483,7 +483,7 @@ export function readingText({ value, unit }: Reading, sig = 3): string {
   if (typeof value === "string") return value;
   const number = show(value, sig);
   if (!unit) return number;
-  if (unit === "%" || unit === "°") return number + unit;
+  if (/^[%°]/.test(unit)) return number + unit;
   const one = number === "1" && /^(periods|years|days|hours|units|points)$/.test(unit);
   return `${number} ${one ? unit.slice(0, -1) : unit}`;
 }
@@ -631,7 +631,12 @@ export function changeSentence(
   const to = kind && cases.find((c) => c.kind === kind.to);
   if (to) {
     // Settings only one of the two cases has come and go with the case.
-    const others = changed.some((c) => c !== kind && c.from != null && c.to != null);
+    // A sweep's range is set to suit the setting it sweeps, so it isn't a choice of its own.
+    const comes = (key: string) =>
+      kind.key.endsWith("sweep_parameter") && /(^|\.)(lower|upper)$/.test(key);
+    const others = changed.some(
+      (c) => c !== kind && c.from != null && c.to != null && !comes(c.key),
+    );
     return `You switched to “${to.label}”${others ? ", and other settings changed too" : ""}. ${effect}`.trim();
   }
 

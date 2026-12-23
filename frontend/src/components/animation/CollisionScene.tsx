@@ -41,7 +41,8 @@ const SHORTEST = 26;
 /**
  * How many samples the picture needs. With an open side the blocks drift apart for ever, and
  * fitting all of that on screen would leave the collision a few pixels wide; so it stops at
- * three times the last collision's time.
+ * three times the last collision's time, or a tenth of the run if that is later: a collision at
+ * the very start would otherwise leave a picture of two or three samples.
  */
 export function samplesToShow(
   t: readonly number[],
@@ -49,7 +50,8 @@ export function samplesToShow(
   open: boolean,
 ): number {
   if (!open || lastCollision === null || lastCollision <= 0) return t.length;
-  const end = t.findIndex((v) => v >= 3 * lastCollision);
+  const until = Math.max(3 * lastCollision, (t.at(-1) ?? 0) / 10);
+  const end = t.findIndex((v) => v >= until);
   return end < 1 ? t.length : end + 1;
 }
 

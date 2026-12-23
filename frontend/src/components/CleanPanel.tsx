@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from "react";
 
 import { type CleanResponse, type ProfileResponse, cleanDataset } from "@/lib/api/client";
 import { requestError, requestSource, useQuantData } from "@/lib/quant/dataset";
+import { sameSettings } from "@/lib/quant/reopen";
 import { startingRun } from "@/lib/starting/starting";
 import { TRY_THIS } from "@/lib/workspace/tryThis";
 import { Bench, BenchDetails } from "./Bench";
@@ -35,13 +36,16 @@ export function CleanPanel() {
   const start = useStartingSample("messy_survey");
   const stale = result !== null && resultKey !== key;
 
-  // The survey as it came, to look at while choosing what to clean.
+  // The survey as it came, to look at while choosing what to clean. It was read with the default
+  // import settings, which an empty `options` stands for.
   const [untouched, setUntouched] = useState<ProfileResponse | null>(null);
   useEffect(() => {
     void startingRun("quant.dataset_profile").then(setUntouched);
   }, []);
   const before =
-    dataset && untouched?.dataset.sha256 === dataset.sha256 && !dataset.options.column_types?.length
+    dataset &&
+    untouched?.dataset.sha256 === dataset.sha256 &&
+    (Object.keys(dataset.options).length === 0 || sameSettings(dataset.options, untouched.options))
       ? untouched
       : null;
 

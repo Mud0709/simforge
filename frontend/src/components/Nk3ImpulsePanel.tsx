@@ -159,8 +159,23 @@ export function Nk3ImpulsePanel({
     : null;
   // A shown result can outlive its inputs (the form's parameters included): say so, never hide it.
   const bodyKey = JSON.stringify(body);
-  // The preset comes from the server's library, so the defaults are known once that has loaded.
-  useStartingRun("economy.nk3.impulse_responses", bodyKey, setResult, setResultKey, body !== null);
+  // The settings the page opened on. The form can be edited before the library arrives, and the
+  // starting run belongs to these, not to the edits.
+  const [openingKey] = useState(() =>
+    JSON.stringify({
+      parameters,
+      preset: DEFAULT_PRESET,
+      persistence: null,
+      horizon: Number(horizon),
+    }),
+  );
+  useStartingRun(
+    "economy.nk3.impulse_responses",
+    openingKey,
+    setResult,
+    setResultKey,
+    body !== null,
+  );
   const stale = result !== null && resultKey !== bodyKey;
 
   async function run() {

@@ -338,7 +338,8 @@ form sends and the server's answer to it. `useStartingRun` shows it when the pag
 the run before the visitor's first one. It is not saved and has no run id of its own. The files are
 written by `scripts/starting-runs.mjs`, which presses each page's own run button, so the defaults are
 kept in one place. `tests/api/test_starting_runs.py` needs one file per model and computes each one again:
-a model that changes without its file being remade fails there. A page opened on a saved run skips it.
+a model that changes without its file being remade fails there. `e2e/starting-runs.spec.ts` checks
+the other half: that each page's form still sends the stored request. A page opened on a saved run skips it.
 
 **Guess first.** While the settings differ from the result, `GuessFirst` asks whether the headline number
 will go up, down or stay the same. It can be ignored. `lib/workspace/guess.ts` marks the guess from the two
