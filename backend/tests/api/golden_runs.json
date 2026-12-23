@@ -1,2288 +1,2288 @@
 [
-  {
-    "environment": {
-      "cpu": "Intel(R) Xeon(R) Processor @ 2.10GHz",
-      "numpy_version": "2.5.4",
-      "platform": "linux-x86_64",
-      "scipy_version": "1.18.1"
-    },
-    "inputs": {
-      "n_samples": 400,
-      "parameters": {
-        "drag_coefficient": 0.3,
-        "gravity": 9.80665,
-        "initial_speed": 20.0,
-        "launch_angle_deg": 30.0,
-        "launch_height": 0.0,
-        "mass": 1.0
-      },
-      "solver": {
-        "atol": 1e-10,
-        "method": "DOP853",
-        "rtol": 1e-10
-      }
-    },
-    "model_id": "physics.projectile",
-    "model_version": "1.1.0",
-    "output_digest": "b088d6346c3d5134c0ee2b47e47b0f881a8f3d6a5ae63553badbba0c01f72fc1",
-    "summary": {
-      "analytical": {
-        "apex_time": 0.8896794676211058,
-        "flight_time": 1.8662002186163749,
-        "impact_speed": 12.915912653202657,
-        "max_height": 4.250749496178273,
-        "range": 24.751641053406477
-      },
-      "comparison": {
-        "flight_time": {
-          "absolute": 6.505906924303417e-14,
-          "relative": 3.486178417194154e-14
-        },
-        "impact_speed": {
-          "absolute": 2.0961010704922955e-13,
-          "relative": 1.622882661700675e-14
-        },
-        "max_energy_balance_residual": 9.93054527498316e-13,
-        "max_height": {
-          "absolute": 4.290523492045395e-11,
-          "relative": 1.00935693714788e-11
-        },
-        "max_position_error": 2.139663106134858e-12,
-        "range": {
-          "absolute": 8.668621376273222e-13,
-          "relative": 3.502241066589883e-14
-        }
-      },
-      "numerical": {
-        "apex_time": 0.8896794676224195,
-        "atol": 1e-10,
-        "flight_time": 1.86620021861644,
-        "impact_speed": 12.915912653202867,
-        "max_height": 4.250749496135367,
-        "method": "DOP853",
-        "n_rhs_evaluations": 92,
-        "n_steps": 6,
-        "range": 24.751641053407344,
-        "rtol": 1e-10
-      }
-    }
+ {
+  "environment": {
+   "cpu": "Intel(R) Xeon(R) Processor @ 2.10GHz",
+   "numpy_version": "2.5.4",
+   "platform": "linux-x86_64",
+   "scipy_version": "1.18.1"
   },
-  {
-    "environment": {
-      "cpu": "Intel(R) Xeon(R) Processor @ 2.30GHz",
-      "numpy_version": "2.5.4",
-      "platform": "linux-x86_64",
-      "scipy_version": "1.18.1"
-    },
-    "inputs": {
-      "dt_values": [
-        0.1,
-        0.05,
-        0.025
-      ],
-      "methods": [
-        "rk4",
-        "euler"
-      ],
-      "parameters": {
-        "drag_coefficient": 1.0,
-        "gravity": 9.80665,
-        "initial_speed": 20.0,
-        "launch_angle_deg": 45.0,
-        "launch_height": 0.0,
-        "mass": 1.0
-      }
-    },
-    "model_id": "physics.projectile.integrators",
-    "model_version": "1.1.0",
-    "output_digest": "209db8753d08d6d0b9867c42bf295738e37f2fadc81fd4c4300921700c118d56",
-    "summary": {
-      "horizon": 2.160642244407215,
-      "methods": {
-        "euler": {
-          "finest_max_position_error": 0.12838587678853097,
-          "position_fit_points": 3,
-          "position_order": 1.0233034399091856,
-          "theoretical_order": 1,
-          "velocity_order": 1.0233034399091918
-        },
-        "rk4": {
-          "finest_max_position_error": 3.3113309112020924e-08,
-          "position_fit_points": 3,
-          "position_order": 4.044478845995405,
-          "theoretical_order": 4,
-          "velocity_order": 4.044478898499326
-        }
-      }
-    }
+  "inputs": {
+   "n_samples": 400,
+   "parameters": {
+    "drag_coefficient": 0.3,
+    "gravity": 9.80665,
+    "initial_speed": 20.0,
+    "launch_angle_deg": 30.0,
+    "launch_height": 0.0,
+    "mass": 1.0
+   },
+   "solver": {
+    "atol": 1e-10,
+    "method": "DOP853",
+    "rtol": 1e-10
+   }
   },
-  {
-    "environment": {
-      "cpu": "Intel(R) Xeon(R) Processor @ 2.10GHz",
-      "numpy_version": "2.5.4",
-      "platform": "linux-x86_64",
-      "scipy_version": "1.18.1"
+  "model_id": "physics.projectile",
+  "model_version": "1.1.0",
+  "output_digest": "b088d6346c3d5134c0ee2b47e47b0f881a8f3d6a5ae63553badbba0c01f72fc1",
+  "summary": {
+   "analytical": {
+    "apex_time": 0.8896794676211058,
+    "flight_time": 1.8662002186163749,
+    "impact_speed": 12.915912653202657,
+    "max_height": 4.250749496178273,
+    "range": 24.751641053406477
+   },
+   "comparison": {
+    "flight_time": {
+     "absolute": 6.505906924303417e-14,
+     "relative": 3.486178417194154e-14
     },
-    "inputs": {
-      "n_angles": 31,
-      "parameters": {
-        "drag_coefficient": 0.2,
-        "gravity": 9.80665,
-        "initial_speed": 20.0,
-        "launch_height": 0.0,
-        "mass": 1.0
-      }
+    "impact_speed": {
+     "absolute": 2.0961010704922955e-13,
+     "relative": 1.622882661700675e-14
     },
-    "model_id": "physics.projectile.angle_sweep",
-    "model_version": "1.1.0",
-    "output_digest": "ece3caed9ca1e5e21accd98496daad985b93c47f5ef2d7aad49a2b66bf8e526e",
-    "summary": {
-      "best_angle_deg": 40.3510006620548,
-      "best_range": 29.45427692230627,
-      "vacuum_best_angle_deg": 45.0,
-      "vacuum_best_range": 40.78864851911713
+    "max_energy_balance_residual": 9.93054527498316e-13,
+    "max_height": {
+     "absolute": 4.290523492045395e-11,
+     "relative": 1.00935693714788e-11
+    },
+    "max_position_error": 2.139663106134858e-12,
+    "range": {
+     "absolute": 8.668621376273222e-13,
+     "relative": 3.502241066589883e-14
     }
-  },
-  {
-    "environment": {
-      "cpu": "Intel(R) Xeon(R) Processor @ 2.10GHz",
-      "numpy_version": "2.5.4",
-      "platform": "linux-x86_64",
-      "scipy_version": "1.18.1"
-    },
-    "inputs": {
-      "horizon_years": 40,
-      "parameters": {
-        "capital_share": 0.3,
-        "depreciation": 0.05,
-        "initial_capital_ratio": 0.5,
-        "population_growth": 0.01,
-        "savings_rate": 0.2,
-        "technology_growth": 0.02
-      },
-      "policy": {
-        "new_savings_rate": 0.25,
-        "policy_year": 5
-      }
-    },
-    "model_id": "economy.solow",
-    "model_version": "1.0.0",
-    "output_digest": "74e3847314690424fbdab562073df689bef734d925d3fc9ddde22f273265f873",
-    "summary": {
-      "baseline_steady_state_capital": 3.689237466703935,
-      "final_capital": 4.636096698579133,
-      "golden_rule_savings_rate": 0.3,
-      "half_life_years": 12.369823364170164,
-      "scenario_steady_state_capital": 5.074339100704069
-    }
-  },
-  {
-    "environment": {
-      "cpu": "Intel(R) Xeon(R) Processor @ 2.10GHz",
-      "numpy_version": "2.5.4",
-      "platform": "linux-x86_64",
-      "scipy_version": "1.18.1"
-    },
-    "inputs": {
-      "dataset": {
-        "byte_size": 349,
-        "sha256": "a6e388e91d3d69462d01581e0db05cd095828d48cba09546a09283077ba4245a"
-      },
-      "options": {
-        "column_types": [],
-        "delimiter": "comma",
-        "missing_markers": [
-          "NA"
-        ]
-      }
-    },
-    "model_id": "quant.dataset_profile",
-    "model_version": "1.0.0",
-    "output_digest": "fedec99079dee306ccd58c162e803a96bb69d314415876e7bf3ea0f3416c79c2",
-    "summary": {
-      "columns": 6,
-      "duplicate_rows": 1,
-      "missing_cells": 7,
-      "mixed_columns": 2,
-      "rows": 10,
-      "sample_id": "messy_survey",
-      "source": "sample"
-    }
-  },
-  {
-    "environment": {
-      "cpu": "Intel(R) Xeon(R) Processor @ 2.10GHz",
-      "numpy_version": "2.5.4",
-      "platform": "linux-x86_64",
-      "scipy_version": "1.18.1"
-    },
-    "inputs": {
-      "dataset": {
-        "byte_size": 42,
-        "sha256": "6350a7e12e04b9995dc2e9c1354f57af530d50ae46bd94499084f10ebfd87d46"
-      },
-      "options": {
-        "column_types": [
-          {
-            "column": 0,
-            "type": "categorical"
-          }
-        ],
-        "delimiter": "comma",
-        "missing_markers": [
-          "N/A",
-          "NA",
-          "NaN",
-          "None",
-          "null"
-        ]
-      }
-    },
-    "model_id": "quant.dataset_profile",
-    "model_version": "1.0.0",
-    "output_digest": "a9f059e5a3b427e7564828d8df9962e0d852c58194f7126f7dffaf5fe77b2213",
-    "summary": {
-      "columns": 3,
-      "duplicate_rows": 0,
-      "missing_cells": 2,
-      "mixed_columns": 0,
-      "rows": 3,
-      "sample_id": null,
-      "source": "upload"
-    }
-  },
-  {
-    "environment": {
-      "cpu": "Intel(R) Xeon(R) Processor @ 2.10GHz",
-      "numpy_version": "2.5.4",
-      "platform": "linux-x86_64",
-      "scipy_version": "1.18.1"
-    },
-    "inputs": {
-      "n_samples": 400,
-      "parameters": {
-        "drag_constant": 0.02,
-        "gravity": 9.80665,
-        "initial_speed": 20.0,
-        "launch_angle_deg": 30.0,
-        "launch_height": 0.0,
-        "mass": 1.0
-      },
-      "solver": {
-        "atol": 1e-10,
-        "method": "DOP853",
-        "rtol": 1e-10
-      }
-    },
-    "model_id": "physics.projectile.quadratic_drag",
-    "model_version": "1.0.1",
-    "output_digest": "38af592a953de6c2f5ac6e50126137d37cb35e49f7f213e1ed49c038590a1690",
-    "summary": {
-      "diagnostics": {
-        "drag_time_bound": 0.7367202302308717,
-        "flight_time_bound": 2.122316270404709,
-        "max_energy_balance_residual": 6.517097972391639e-13,
-        "max_invariant_residual": 1.1515662325492034e-11
-      },
-      "numerical": {
-        "apex_time": 0.8757696630598631,
-        "atol": 1e-10,
-        "flight_time": 1.8304608727606597,
-        "impact_speed": 13.231358955313713,
-        "max_height": 4.131620873833654,
-        "method": "DOP853",
-        "n_rhs_evaluations": 152,
-        "n_steps": 10,
-        "range": 24.234500533490575,
-        "rtol": 1e-10
-      },
-      "terminal_speed": 22.143452756966337,
-      "vacuum": {
-        "apex_time": 1.019716212977928,
-        "flight_time": 2.039432425955856,
-        "impact_speed": 20.0,
-        "max_height": 5.09858106488964,
-        "range": 35.324005803589955
-      }
-    }
-  },
-  {
-    "environment": {
-      "cpu": "Intel(R) Xeon(R) Processor @ 2.10GHz",
-      "numpy_version": "2.5.4",
-      "platform": "linux-x86_64",
-      "scipy_version": "1.18.1"
-    },
-    "inputs": {
-      "n_angles": 31,
-      "parameters": {
-        "drag_constant": 0.02,
-        "gravity": 9.80665,
-        "initial_speed": 20.0,
-        "launch_height": 2.0,
-        "mass": 1.0
-      },
-      "solver": {
-        "atol": 1e-10,
-        "method": "RK45",
-        "rtol": 1e-10
-      }
-    },
-    "model_id": "physics.projectile.quadratic_angle_sweep",
-    "model_version": "1.0.1",
-    "output_digest": "e4cbb404f24f01ad99e3fb0760e3353c6cd99b9c271a5a0e69047c54bcc2f8de",
-    "summary": {
-      "best_angle_deg": 39.40473489594955,
-      "best_angle_uncertainty_deg": 0.0021910266746024087,
-      "best_range": 27.47408883863581,
-      "n_rhs_evaluations": 11334,
-      "terminal_speed": 22.143452756966337,
-      "vacuum_best_angle_deg": 43.660470360402165,
-      "vacuum_best_range": 42.74188159279543
-    }
-  },
-  {
-    "environment": {
-      "cpu": "Intel(R) Xeon(R) Processor @ 2.10GHz",
-      "numpy_version": "2.5.4",
-      "platform": "linux-x86_64",
-      "scipy_version": "1.18.1"
-    },
-    "inputs": {
-      "n_samples": 201,
-      "parameters": {
-        "damping_coefficient": 0.5,
-        "drive_amplitude": 1.0,
-        "drive_angular_frequency": 4.0,
-        "duration": 20.0,
-        "initial_displacement": 0.1,
-        "initial_velocity": 0.0,
-        "mass": 1.0,
-        "spring_constant": 25.0
-      },
-      "solver": {
-        "atol": 1e-10,
-        "method": "DOP853",
-        "rtol": 1e-10
-      }
-    },
-    "model_id": "physics.oscillator",
-    "model_version": "1.0.0",
-    "output_digest": "409cbfd2818123e98c0af6f0f7163526035b38ecd8829bb12843c31ae34a3204",
-    "summary": {
-      "derived": {
-        "damped_angular_frequency": 4.993746088859544,
-        "damped_period": 1.2582108091552007,
-        "damping_rate": 0.25,
-        "damping_ratio": 0.05,
-        "natural_angular_frequency": 5.0,
-        "overdamped_rate": null,
-        "quality_factor": 10.0,
-        "regime": "underdamped",
-        "scale": 0.31600776897545924
-      },
-      "diagnostics": {
-        "free_decay_period_residual": null,
-        "free_decay_ratio_residual": null,
-        "max_displacement_error": 2.9777214902149405e-10,
-        "max_energy_balance_residual": 5.865767535383998e-11,
-        "max_velocity_error": 2.8512464819374115e-10
-      },
-      "initial_displacement": 0.1,
-      "numerical": {
-        "n_rhs_evaluations": 2879,
-        "n_steps": 191
-      },
-      "steady_state": {
-        "amplitude": 0.10846522890932808,
-        "peak_amplitude": 0.4005009394574071,
-        "peak_angular_frequency": 4.987484335815001,
-        "phase_lag": 0.21866894587394195
-      }
-    }
-  },
-  {
-    "environment": {
-      "cpu": "Intel(R) Xeon(R) Processor @ 2.10GHz",
-      "numpy_version": "2.5.4",
-      "platform": "linux-x86_64",
-      "scipy_version": "1.18.1"
-    },
-    "inputs": {
-      "dt_values": [
-        0.04,
-        0.02,
-        0.01,
-        0.005
-      ],
-      "energy_dt": 0.05,
-      "methods": [
-        "velocity_verlet",
-        "euler"
-      ],
-      "parameters": {
-        "initial_displacement": 0.05,
-        "initial_velocity": 0.2,
-        "mass": 1.0,
-        "spring_constant": 25.0
-      },
-      "periods": 10
-    },
-    "model_id": "physics.oscillator.integrators",
-    "model_version": "1.0.0",
-    "output_digest": "a2e271308afba6a19d3fe517c70d1223d14074ecedd0b502079f576d127fccc2",
-    "summary": {
-      "methods": {
-        "euler": {
-          "final_energy_ratio": 3986283.635745485,
-          "fit_points": 0,
-          "max_relative_energy_error": 3986282.635745485,
-          "order": null
-        },
-        "velocity_verlet": {
-          "final_energy_ratio": 1.0023718179319154,
-          "fit_points": 4,
-          "max_relative_energy_error": 0.009476645730622516,
-          "order": 2.001495950675084
-        }
-      }
-    }
-  },
-  {
-    "environment": {
-      "cpu": "Intel(R) Xeon(R) Processor @ 2.10GHz",
-      "numpy_version": "2.5.4",
-      "platform": "linux-x86_64",
-      "scipy_version": "1.18.1"
-    },
-    "inputs": {
-      "n_frequencies": 5,
-      "parameters": {
-        "damping_coefficient": 2.0,
-        "drive_amplitude": 1.0,
-        "mass": 1.0,
-        "omega_max": 10.0,
-        "omega_min": 1.0,
-        "settle_tolerance": 1e-06,
-        "spring_constant": 25.0
-      },
-      "solver": {
-        "atol": 1e-10,
-        "method": "RK45",
-        "rtol": 1e-10
-      }
-    },
-    "model_id": "physics.oscillator.resonance_sweep",
-    "model_version": "1.0.0",
-    "output_digest": "5585ad3694441e933081fd3fd04f0db3f8ae82c5f5ccc4e78e436bae720593bc",
-    "summary": {
-      "peak": {
-        "amplitude": 0.10206207273503985,
-        "amplitude_bound": 1.0213353378520208e-07,
-        "angular_frequency": 4.795830632941476,
-        "uncertainty": 0.005256764538174686
-      },
-      "worst_amplitude_error_ratio": 0.13418508091780237
-    }
-  },
-  {
-    "environment": {
-      "cpu": "Intel(R) Xeon(R) Processor @ 2.10GHz",
-      "numpy_version": "2.5.4",
-      "platform": "linux-x86_64",
-      "scipy_version": "1.18.1"
-    },
-    "inputs": {
-      "horizon": 40,
-      "parameters": {
-        "autonomous_consumption": 50.0,
-        "exports": 0.0,
-        "government_spending": 200.0,
-        "import_propensity": 0.1,
-        "investment": 150.0,
-        "lump_sum_tax": 0.0,
-        "mpc": 0.8,
-        "tax_rate": 0.2
-      },
-      "shocks": [
-        {
-          "kind": "government_spending",
-          "profile": {
-            "persistence": 1.0,
-            "size": 10.0,
-            "start_period": 5
-          }
-        },
-        {
-          "kind": "lump_sum_tax",
-          "profile": {
-            "persistence": 0.5,
-            "size": -5.0,
-            "start_period": 3
-          }
-        }
-      ]
-    },
-    "model_id": "economy.multiplier",
-    "model_version": "1.0.0",
-    "output_digest": "fc1230789c7b7322bf6ab6561397475b93a540c86c5f4bbc2f796cf558529fb6",
-    "summary": {
-      "cumulative_multiplier": null,
-      "final_deviation": 21.739130441551396,
-      "impact_multiplier": 1.0,
-      "long_run_deviation": 21.73913043478261,
-      "multiplier": 2.173913043478261,
-      "tax_multiplier": -1.7391304347826089
-    }
-  },
-  {
-    "environment": {
-      "cpu": "Intel(R) Xeon(R) Processor @ 2.10GHz",
-      "numpy_version": "2.5.4",
-      "platform": "linux-x86_64",
-      "scipy_version": "1.18.1"
-    },
-    "inputs": {
-      "horizon": 40,
-      "parameters": {
-        "eta": 1.5,
-        "kappa": 0.4
-      },
-      "shocks": [
-        {
-          "kind": "monetary",
-          "profile": {
-            "persistence": 1.0,
-            "size": 5.0,
-            "start_period": 5
-          }
-        },
-        {
-          "kind": "cost_push",
-          "profile": {
-            "persistence": 0.5,
-            "size": 2.0,
-            "start_period": 3
-          }
-        }
-      ]
-    },
-    "model_id": "economy.ad_as",
-    "model_version": "1.0.0",
-    "output_digest": "8aa68805fdfcdbdbbf3908c90c69ba3f7e82aaba39a3bac44b656007286cf226",
-    "summary": {
-      "adjustment_half_life": 1.4747698473569486,
-      "convergence_factor": 0.625,
-      "final_output_gap": 7.362273905915929e-08,
-      "final_price_change": 4.999999950918175,
-      "impact_output_gap": 4.6875,
-      "impact_price_change": 1.8750000000000002,
-      "long_run_price_change": 5.0
-    }
-  },
-  {
-    "environment": {
-      "cpu": "Intel(R) Xeon(R) Processor @ 2.30GHz",
-      "numpy_version": "2.5.4",
-      "platform": "linux-x86_64",
-      "scipy_version": "1.18.1"
-    },
-    "inputs": {
-      "horizon": 40,
-      "parameters": {
-        "a": 0.8,
-        "beta": 2.5,
-        "kappa": 0.3,
-        "phi_pi": 1.2,
-        "phi_x": 0.25
-      },
-      "shocks": [
-        {
-          "kind": "demand",
-          "profile": {
-            "persistence": 1.0,
-            "size": 2.0,
-            "start_period": 5
-          }
-        },
-        {
-          "kind": "cost_push",
-          "profile": {
-            "persistence": 0.5,
-            "size": 1.0,
-            "start_period": 3
-          }
-        }
-      ]
-    },
-    "model_id": "economy.nk3",
-    "model_version": "1.0.0",
-    "output_digest": "9eda46f6f55cab510a83dbecd53fd5a58258b727332fbf776fbc5d312f7a7716",
-    "summary": {
-      "alternating_mode": true,
-      "eigenvalues": [
-        0.7713018532860133,
-        -0.25930185328601335
-      ],
-      "final_inflation_gap": 2.0833423192118894,
-      "final_output_gap": -8.881316127735172e-06,
-      "final_rate_gap": 2.5000085627252355,
-      "final_unemployment_gap": 3.5525264510940687e-06,
-      "spectral_radius": 0.7713018532860133,
-      "stability_margin": 1.312,
-      "steady_state_inflation_gap": 2.0833333333333335,
-      "steady_state_rate_gap": 2.5
-    }
-  },
-  {
-    "environment": {
-      "cpu": "Intel(R) Xeon(R) Processor @ 2.10GHz",
-      "numpy_version": "2.5.4",
-      "platform": "linux-x86_64",
-      "scipy_version": "1.18.1"
-    },
-    "inputs": {
-      "horizon": 40,
-      "parameters": {
-        "a": 0.8,
-        "beta": 2.5,
-        "kappa": 0.3,
-        "phi_pi": 1.2,
-        "phi_x": 0.25
-      },
-      "persistence": 0.6,
-      "preset": "cost_push.persistent"
-    },
-    "model_id": "economy.nk3.impulse_responses",
-    "model_version": "1.0.0",
-    "output_digest": "b13996894255a428224ecdf26dcd4d6dcc2bd47c37509c76c8438871b929c97a",
-    "summary": {
-      "asymptotic_half_life": 2.669282439038206,
-      "inflation_gap": {
-        "cumulative": 10.416094623360944,
-        "half_life": 5,
-        "half_life_reason": null,
-        "peak_lag": 2,
-        "peak_value": 1.3517439999999998,
-        "steady_state": 0.0
-      },
-      "output_gap": {
-        "cumulative": -8.332767948503129,
-        "half_life": 5,
-        "half_life_reason": null,
-        "peak_lag": 3,
-        "peak_value": -1.08417024,
-        "steady_state": 0.0
-      },
-      "rate_gap": {
-        "cumulative": 10.41612156090735,
-        "half_life": 5,
-        "half_life_reason": null,
-        "peak_lag": 2,
-        "peak_value": 1.3552127999999997,
-        "steady_state": 0.0
-      },
-      "sacrifice_ratio": 4.665113518711611,
-      "sacrifice_ratio_peak_lag": 2,
-      "sacrifice_ratio_reason": null,
-      "sacrifice_ratio_trough_lag": 39,
-      "unemployment_gap": {
-        "cumulative": 3.333107179401252,
-        "half_life": 5,
-        "half_life_reason": null,
-        "peak_lag": 3,
-        "peak_value": 0.433668096,
-        "steady_state": 0.0
-      }
-    }
-  },
-  {
-    "environment": {
-      "cpu": "Intel(R) Xeon(R) Processor @ 2.30GHz",
-      "numpy_version": "2.5.4",
-      "platform": "linux-x86_64",
-      "scipy_version": "1.18.1"
-    },
-    "inputs": {
-      "horizon": 40,
-      "persistence": 0.7,
-      "preset": "demand.persistent"
-    },
-    "model_id": "economy.nk3.schools",
-    "model_version": "1.0.0",
-    "output_digest": "d36437a7bdc22cc8eeda7c6a42b79671a2947ebae453bf3d2ce1c9ae65d99e76",
-    "summary": {
-      "keynesian": {
-        "asymptotic_half_life": 13.513407333964874,
-        "inflation_gap": {
-          "cumulative": 11.37994974201416,
-          "half_life": 17,
-          "half_life_reason": null,
-          "peak_lag": 5,
-          "peak_value": 0.4939543124999998,
-          "steady_state": 0.0
-        },
-        "output_gap": {
-          "cumulative": 0.5140460795381088,
-          "half_life": 2,
-          "half_life_reason": null,
-          "peak_lag": 0,
-          "peak_value": 1.0,
-          "steady_state": 0.0
-        },
-        "rate_gap": {
-          "cumulative": 5.68997487100708,
-          "half_life": 17,
-          "half_life_reason": null,
-          "peak_lag": 5,
-          "peak_value": 0.2469771562499999,
-          "steady_state": 0.0
-        },
-        "sacrifice_ratio": 4.999999999999998,
-        "sacrifice_ratio_peak_lag": 5,
-        "sacrifice_ratio_reason": null,
-        "sacrifice_ratio_trough_lag": 39,
-        "unemployment_gap": {
-          "cumulative": -0.2570230397690544,
-          "half_life": 2,
-          "half_life_reason": null,
-          "peak_lag": 0,
-          "peak_value": -0.5,
-          "steady_state": 0.0
-        }
-      },
-      "monetarist": {
-        "asymptotic_half_life": 1.9433582098747315,
-        "inflation_gap": {
-          "cumulative": 4.444434616549679,
-          "half_life": 5,
-          "half_life_reason": null,
-          "peak_lag": 1,
-          "peak_value": 0.6625,
-          "steady_state": 0.0
-        },
-        "output_gap": {
-          "cumulative": 8.397843978991126e-06,
-          "half_life": 1,
-          "half_life_reason": null,
-          "peak_lag": 0,
-          "peak_value": 1.0,
-          "steady_state": 0.0
-        },
-        "rate_gap": {
-          "cumulative": 2.2222173082748395,
-          "half_life": 5,
-          "half_life_reason": null,
-          "peak_lag": 1,
-          "peak_value": 0.33125,
-          "steady_state": 0.0
-        },
-        "sacrifice_ratio": 2.0,
-        "sacrifice_ratio_peak_lag": 1,
-        "sacrifice_ratio_reason": null,
-        "sacrifice_ratio_trough_lag": 39,
-        "unemployment_gap": {
-          "cumulative": -4.198921989495563e-06,
-          "half_life": 1,
-          "half_life_reason": null,
-          "peak_lag": 0,
-          "peak_value": -0.5,
-          "steady_state": 0.0
-        }
-      },
-      "new_classical": {
-        "asymptotic_half_life": 1.9433582098747315,
-        "inflation_gap": {
-          "cumulative": 6.666661714706629,
-          "half_life": 4,
-          "half_life_reason": null,
-          "peak_lag": 0,
-          "peak_value": 1.5,
-          "steady_state": 0.0
-        },
-        "output_gap": {
-          "cumulative": 1.4148457247453727e-06,
-          "half_life": 1,
-          "half_life_reason": null,
-          "peak_lag": 0,
-          "peak_value": 1.0,
-          "steady_state": 0.0
-        },
-        "rate_gap": {
-          "cumulative": 3.3333308573533147,
-          "half_life": 4,
-          "half_life_reason": null,
-          "peak_lag": 0,
-          "peak_value": 0.75,
-          "steady_state": 0.0
-        },
-        "sacrifice_ratio": 0.6666666666666666,
-        "sacrifice_ratio_peak_lag": 0,
-        "sacrifice_ratio_reason": null,
-        "sacrifice_ratio_trough_lag": 39,
-        "unemployment_gap": {
-          "cumulative": -7.074228623726864e-07,
-          "half_life": 1,
-          "half_life_reason": null,
-          "peak_lag": 0,
-          "peak_value": -0.5,
-          "steady_state": 0.0
-        }
-      }
-    }
-  },
-  {
-    "environment": {
-      "cpu": "Intel(R) Xeon(R) Processor @ 2.10GHz",
-      "numpy_version": "2.5.4",
-      "platform": "linux-x86_64",
-      "scipy_version": "1.18.1"
-    },
-    "inputs": {
-      "horizon": 30,
-      "n_paths": 500,
-      "parameters": {
-        "a": 0.8,
-        "beta": 2.5,
-        "kappa": 0.3,
-        "phi_pi": 1.2,
-        "phi_x": 0.25
-      },
-      "seed": 20261202,
-      "shocks": [
-        {
-          "kind": "demand",
-          "persistence": 0.6,
-          "sigma": 1.5
-        },
-        {
-          "kind": "monetary",
-          "persistence": 0.3,
-          "sigma": 0.5
-        }
-      ]
-    },
-    "model_id": "economy.nk3.monte_carlo",
-    "model_version": "1.0.0",
-    "output_digest": "081abf98a60d2581642761af6b538a247f78309c930b6d4b9431261a1d016388",
-    "summary": {
-      "inflation_gap": {
-        "coverage_90_count": 454,
-        "exact_sd": 1.1918174686185423,
-        "mc_mean": 0.10093370580155031,
-        "mc_q05": -1.819947993717611,
-        "mc_q50": 0.12044669934606224,
-        "mc_q95": 1.9577049561293773,
-        "mc_sd": 1.1668478594406233
-      },
-      "n_paths": 500,
-      "output_gap": {
-        "coverage_90_count": 449,
-        "exact_sd": 1.6461075987429699,
-        "mc_mean": -0.10865252920853409,
-        "mc_q05": -2.8435530304084016,
-        "mc_q50": -0.09219208057433814,
-        "mc_q95": 2.4757735847286404,
-        "mc_sd": 1.6140645992651887
-      },
-      "rate_gap": {
-        "coverage_90_count": 455,
-        "exact_sd": 1.6273305540494611,
-        "mc_mean": 0.08426239058415992,
-        "mc_q05": -2.4974702738540677,
-        "mc_q50": 0.05130608519966083,
-        "mc_q95": 2.6891254147992063,
-        "mc_sd": 1.5826007321622162
-      },
-      "unemployment_gap": {
-        "coverage_90_count": 449,
-        "exact_sd": 0.658443039497188,
-        "mc_mean": 0.04346101168341364,
-        "mc_q05": -0.9903094338914563,
-        "mc_q50": 0.03687683222973526,
-        "mc_q95": 1.1374212121633607,
-        "mc_sd": 0.6456258397060756
-      }
-    }
-  },
-  {
-    "environment": {
-      "cpu": "Intel(R) Xeon(R) Processor @ 2.10GHz",
-      "numpy_version": "2.5.4",
-      "platform": "linux-x86_64",
-      "scipy_version": "1.18.1"
-    },
-    "inputs": {
-      "delta": 0.2,
-      "horizon": 30,
-      "lower": 0.2,
-      "n_points": 25,
-      "outcome": "cumulative_unemployment",
-      "parameters": {
-        "a": 0.8,
-        "beta": 2.5,
-        "kappa": 0.3,
-        "phi_pi": 1.2,
-        "phi_x": 0.15
-      },
-      "persistence": 0.4,
-      "preset": "monetary.persistent",
-      "sweep_parameter": "a",
-      "upper": 4.0
-    },
-    "model_id": "economy.nk3.sensitivity",
-    "model_version": "1.0.0",
-    "output_digest": "4b11c2857758b53c38f4df7f8d3f3d89145ce7ef2262f8e60d180a3235a2bc9a",
-    "summary": {
-      "base_value": 0.00019047259747423628,
-      "interior_peaks": 1,
-      "maximum": {
-        "at": 2.8916666666666666,
-        "value": 0.088945592845222
-      },
-      "minimum": {
-        "at": 1.9794119209162018,
-        "value": 6.122742342641715e-08
-      },
-      "tornado": {
-        "a": {
-          "high": 5.15064276571725e-05,
-          "low": 0.0007120919756669531,
-          "swing": 0.0006605855480097807
-        },
-        "beta": {
-          "high": 0.00015872716456184045,
-          "low": 0.0002380907468428162,
-          "swing": 7.936358228097576e-05
-        },
-        "kappa": {
-          "high": 3.305265809471787e-05,
-          "low": 0.0010305530185356021,
-          "swing": 0.0009975003604408843
-        },
-        "phi_pi": {
-          "high": 3.305265809471787e-05,
-          "low": 0.0010305530185356021,
-          "swing": 0.0009975003604408843
-        },
-        "phi_x": {
-          "high": 0.00023132206830109726,
-          "low": 0.00015441051410661737,
-          "swing": 7.69115541944799e-05
-        }
-      },
-      "undefined_points": 7
-    }
-  },
-  {
-    "environment": {
-      "cpu": "Intel(R) Xeon(R) Processor @ 2.10GHz",
-      "numpy_version": "2.5.4",
-      "platform": "linux-x86_64",
-      "scipy_version": "1.18.1"
-    },
-    "inputs": {
-      "blocks": [
-        {
-          "mass": 1.7,
-          "v0": 2.9,
-          "width": 0.6,
-          "x0": -2.3
-        },
-        {
-          "mass": 0.45,
-          "v0": -0.7,
-          "width": 0.35,
-          "x0": 0.4
-        },
-        {
-          "mass": 3.1,
-          "v0": -1.6,
-          "width": 0.9,
-          "x0": 2.2
-        }
-      ],
-      "duration": 7.5,
-      "left_wall": -4.1,
-      "max_events": 300,
-      "n_samples": 57,
-      "restitution": 0.83,
-      "right_wall": 5.3,
-      "wall_restitution": 0.97
-    },
-    "model_id": "physics.collisions.line",
-    "model_version": "1.0.0",
-    "output_digest": "1b70d9b50611a9e6a4241714ecd49832f74b947edfc6910d915b4131f9ce18ce",
-    "summary": {
-      "collapse_flag": false,
-      "dke_total": -9.724351485078662,
-      "events_total": 11,
-      "ke_end": 1.5023985149213421,
-      "p_end": 0.15116534162096462,
-      "simultaneous_events": 0,
-      "stopped_reason": "duration",
-      "t_end": 7.5,
-      "v_end": [
-        -0.5265456204200369,
-        -1.7832187249693936,
-        0.5963681685713724
-      ],
-      "wall_events": 2,
-      "wall_impulse_total": 0.4961653416209657
-    }
-  },
-  {
-    "environment": {
-      "cpu": "Intel(R) Xeon(R) Processor @ 2.10GHz",
-      "numpy_version": "2.5.4",
-      "platform": "linux-x86_64",
-      "scipy_version": "1.18.1"
-    },
-    "inputs": {
-      "box_height": 4.9,
-      "box_width": 5.3,
-      "discs": [
-        {
-          "mass": 1.3,
-          "radius": 0.35,
-          "vx0": 2.3,
-          "vy0": 0.9,
-          "x0": 1.1,
-          "y0": 1.7
-        },
-        {
-          "mass": 0.6,
-          "radius": 0.25,
-          "vx0": -0.8,
-          "vy0": 1.4,
-          "x0": 3.4,
-          "y0": 2.1
-        },
-        {
-          "mass": 2.2,
-          "radius": 0.45,
-          "vx0": 0.4,
-          "vy0": -1.9,
-          "x0": 2.6,
-          "y0": 3.8
-        }
-      ],
-      "duration": 6.5,
-      "jam_rule": "resting_contact",
-      "max_events": 400,
-      "n_samples": 61,
-      "restitution": 0.87,
-      "wall_restitution": 0.95
-    },
-    "model_id": "physics.collisions.discs",
-    "model_version": "1.1.0",
-    "output_digest": "4578da6356fcf815e90924480e24ebcdeff9471cb02c32f9a9e816c764ac1c18",
-    "summary": {
-      "collapse_flag": false,
-      "dke_total": -4.660996712020034,
-      "events_total": 16,
-      "jam_events": 0,
-      "ke_end": 4.231003287979966,
-      "p_end": [
-        -2.494640703916216,
-        0.42064936862457053
-      ],
-      "simultaneous_events": 0,
-      "stopped_reason": "duration",
-      "t_end": 6.5,
-      "v_end": [
-        [
-          -0.9658829012650654,
-          -0.9524929949879057
-        ],
-        [
-          0.7343948531480842,
-          2.727516915243106
-        ],
-        [
-          -0.763468110982037,
-          0.01017277861953847
-        ]
-      ],
-      "wall_events": 11,
-      "wall_impulse_total": [
-        -5.884640703916216,
-        2.5906493686245735
-      ]
-    }
-  },
-  {
-    "environment": {
-      "cpu": "Intel(R) Xeon(R) Processor @ 2.10GHz",
-      "numpy_version": "2.5.4",
-      "platform": "linux-x86_64",
-      "scipy_version": "1.18.1"
-    },
-    "inputs": {
-      "duration": 440000.0,
-      "m1": 3.1e+24,
-      "m2": 7.7e+23,
-      "n_samples": 97,
-      "vx0": -1900.0,
-      "vy0": -3500.0,
-      "x0": 23000000.0,
-      "y0": -11000000.0
-    },
-    "model_id": "physics.orbits.two_body",
-    "model_version": "1.0.0",
-    "output_digest": "62d574a970e35a6caf6af8f609d470e4309404bfe7046d82e07a1d10c8cfda82",
-    "summary": {
-      "a": 58672045.87867911,
-      "apoapsis_passages": 2,
-      "e": 0.5670398183751298,
-      "energy": -2201179.5066265296,
-      "h": -101400000000.0,
-      "periapsis_passages": 3,
-      "period": 175698.62887462202,
-      "vx_end": 607.739877621481,
-      "vy_end": 920.3258734794375,
-      "x_end": -76602654.1780637,
-      "y_end": 50845100.87385779
-    }
-  },
-  {
-    "environment": {
-      "cpu": "Intel(R) Xeon(R) Processor @ 2.30GHz",
-      "numpy_version": "2.5.4",
-      "platform": "linux-x86_64",
-      "scipy_version": "1.18.1"
-    },
-    "inputs": {
-      "m1": 3.1e+24,
-      "m2": 7.7e+23,
-      "methods": [
-        "euler",
-        "rk4",
-        "symplectic_euler",
-        "velocity_verlet"
-      ],
-      "orbits": 6,
-      "steps_per_orbit": [
-        24,
-        300
-      ],
-      "vx0": -1900.0,
-      "vy0": -3500.0,
-      "x0": 23000000.0,
-      "y0": -11000000.0
-    },
-    "model_id": "physics.orbits.integrators",
-    "model_version": "1.0.0",
-    "output_digest": "6761860380743cc2d67a30b641be7c75fe9a81233d6992766ef70eca18192b1a",
-    "summary": {
-      "e": 0.5670398183751298,
-      "period": 175698.62887462202,
-      "runs": {
-        "euler@24": {
-          "max_abs_angular_momentum_error": 0.0,
-          "max_abs_energy_error": 0.0,
-          "max_lrl_error": 0.0,
-          "max_position_error": 2.356080457693621e-08,
-          "n_completed": 0,
-          "orbits_completed": 0,
-          "stop_reason": "escape"
-        },
-        "euler@300": {
-          "max_abs_angular_momentum_error": 0.2831505510518381,
-          "max_abs_energy_error": 0.7668518321642482,
-          "max_lrl_error": 0.3138447829360483,
-          "max_position_error": 485210742.84196424,
-          "n_completed": 1800,
-          "orbits_completed": 6,
-          "stop_reason": null
-        },
-        "rk4@24": {
-          "max_abs_angular_momentum_error": 0.8208559373985075,
-          "max_abs_energy_error": 11.264653202002819,
-          "max_lrl_error": 1.0678001395731576,
-          "max_position_error": 116390396.12880011,
-          "n_completed": 136,
-          "orbits_completed": 5,
-          "stop_reason": "escape"
-        },
-        "rk4@300": {
-          "max_abs_angular_momentum_error": 3.2539334494686694e-07,
-          "max_abs_energy_error": 3.085189479894666e-06,
-          "max_lrl_error": 7.489417920511567e-06,
-          "max_position_error": 12554.21806119751,
-          "n_completed": 1800,
-          "orbits_completed": 6,
-          "stop_reason": null
-        },
-        "symplectic_euler@24": {
-          "max_abs_angular_momentum_error": 0.0,
-          "max_abs_energy_error": 0.0,
-          "max_lrl_error": 0.0,
-          "max_position_error": 2.356080457693621e-08,
-          "n_completed": 0,
-          "orbits_completed": 0,
-          "stop_reason": "escape"
-        },
-        "symplectic_euler@300": {
-          "max_abs_angular_momentum_error": 2.7086607803254438e-15,
-          "max_abs_energy_error": 0.0632340477985106,
-          "max_lrl_error": 0.0528970140525766,
-          "max_position_error": 71315790.41016321,
-          "n_completed": 1800,
-          "orbits_completed": 6,
-          "stop_reason": null
-        },
-        "velocity_verlet@24": {
-          "max_abs_angular_momentum_error": 9.02886926775148e-16,
-          "max_abs_energy_error": 0.541614306768495,
-          "max_lrl_error": 0.58992771488274,
-          "max_position_error": 226168081.4455707,
-          "n_completed": 144,
-          "orbits_completed": 6,
-          "stop_reason": null
-        },
-        "velocity_verlet@300": {
-          "max_abs_angular_momentum_error": 3.611547707100592e-15,
-          "max_abs_energy_error": 0.002229737573270592,
-          "max_lrl_error": 0.008192078247945553,
-          "max_position_error": 13588034.183689442,
-          "n_completed": 1800,
-          "orbits_completed": 6,
-          "stop_reason": null
-        }
-      }
-    }
-  },
-  {
-    "environment": {
-      "cpu": "Intel(R) Xeon(R) Processor @ 2.30GHz",
-      "numpy_version": "2.5.4",
-      "platform": "linux-x86_64",
-      "scipy_version": "1.18.1"
-    },
-    "inputs": {
-      "contact_time": 0.05,
-      "setup": {
-        "e": 0.35,
-        "kind": "collision_1d",
-        "m1": 0.7,
-        "m2": 2.9,
-        "u1": 3.3,
-        "u2": -1.9
-      }
-    },
-    "model_id": "physics.foundations.collisions",
-    "model_version": "1.0.0",
-    "output_digest": "0a8c1102c0811469e4f73dbf5d72eefc270ef3fee1281890dd84fd07739390e5",
-    "summary": {
-      "impulse_magnitude": 3.958499999999999,
-      "ke_after": 2.356135,
-      "ke_before": 9.046,
-      "ke_change": -6.689864999999998,
-      "kind": "collision_1d",
-      "outcome": "inelastic",
-      "v1x": -2.355,
-      "v1y": 0.0,
-      "v2x": -0.5350000000000003,
-      "v2y": 0.0
-    }
-  },
-  {
-    "environment": {
-      "cpu": "Intel(R) Xeon(R) Processor @ 2.10GHz",
-      "numpy_version": "2.5.4",
-      "platform": "linux-x86_64",
-      "scipy_version": "1.18.1"
-    },
-    "inputs": {
-      "scale": -0.5,
-      "shift": 2.5,
-      "values": [
-        3.7,
-        -1.2,
-        3.7,
-        0.4,
-        19.5,
-        2.25,
-        1.1
-      ]
-    },
-    "model_id": "quant.foundations.descriptive",
-    "model_version": "1.0.0",
-    "output_digest": "3c320372f99aa652859dc68b1e4dc044a4efb59fa2eec544d3d7c594e79dcf4c",
-    "summary": {
-      "ib_q1": 0.4,
-      "ib_q3": 3.7,
-      "ib_standard_deviation": 6.454258205215518,
-      "mean": 4.207142857142857,
-      "median": 2.25,
-      "n": 7,
-      "outliers": 1
-    }
-  },
-  {
-    "environment": {
-      "cpu": "Intel(R) Xeon(R) Processor @ 2.10GHz",
-      "numpy_version": "2.5.4",
-      "platform": "linux-x86_64",
-      "scipy_version": "1.18.1"
-    },
-    "inputs": {
-      "demand_intercept": 830.5,
-      "demand_shift": -47.5,
-      "demand_slope": 17.3,
-      "income": 1730.0,
-      "income_change_pct": 12.5,
-      "income_effect": -0.0625,
-      "price_change_pct": -7.5,
-      "price_gap": 1.35,
-      "supply_intercept": -61.25,
-      "supply_shift": 23.75,
-      "supply_slope": 41.9
-    },
-    "model_id": "economy.foundations.market",
-    "model_version": "1.0.0",
-    "output_digest": "cc1e5bea3c2cc7f8e68793f96c04e0f499b84883d0d69a2e74dc72dafdeb0104",
-    "summary": {
-      "consumer_surplus_after": 8528.726913038587,
-      "equilibrium_price_after": 13.859797297297296,
-      "equilibrium_price_before": 15.063344594594595,
-      "equilibrium_quantity_after": 543.2255067567567,
-      "equilibrium_quantity_before": 569.9041385135134,
-      "examined_price": 15.209797297297296,
-      "excess_demand": -79.91999999999996,
-      "ped_ib": -0.50614429905784,
-      "pes_ib": 1.062521829834843,
-      "producer_surplus_after": 3521.407532113784,
-      "revenue_change": -315.3854806935742,
-      "yed": -0.20798448574154413
-    }
-  },
-  {
-    "environment": {
-      "cpu": "Intel(R) Xeon(R) Processor @ 2.30GHz",
-      "numpy_version": "2.5.4",
-      "platform": "linux-x86_64",
-      "scipy_version": "1.18.1"
-    },
-    "inputs": {
-      "setup": {
-        "big_m": 6.42e+23,
-        "kind": "circular_orbit",
-        "m": 1.07e+16,
-        "r": 9380000.0,
-        "r_new": 23500000.0,
-        "radius": 3390000.0
-      }
-    },
-    "model_id": "physics.foundations.gravity",
-    "model_version": "1.0.0",
-    "output_digest": "39d97ff48dd7bc8a7afb594da5f7b5836973263f7691ebba5bd2d47fbcc7382f",
-    "summary": {
-      "change_energy": 1.4684478570303498e+22,
-      "engine_e": 1.6666666047271406e-08,
-      "engine_period": 27574.886630475106,
-      "escape_speed": 3022.622803803428,
-      "g_orbit": 0.48700685576079394,
-      "kind": "circular_orbit",
-      "period": 27574.887549637966,
-      "speed": 2137.317081538499,
-      "total_energy": -2.4439465042643924e+22
-    }
-  },
-  {
-    "environment": {
-      "cpu": "Intel(R) Xeon(R) Processor @ 2.30GHz",
-      "numpy_version": "2.5.4",
-      "platform": "linux-x86_64",
-      "scipy_version": "1.18.1"
-    },
-    "inputs": {
-      "setup": {
-        "g": 3.7,
-        "kind": "pendulum",
-        "length": 2.3,
-        "m": 0.35,
-        "phi": 0.0,
-        "theta0_deg": 23.0
-      }
-    },
-    "model_id": "physics.foundations.shm",
-    "model_version": "1.0.0",
-    "output_digest": "830fc7caf8a6acee6df9eadaa74bb88a5c7afe16e81b8f7c6478bd551be20646",
-    "summary": {
-      "kind": "pendulum",
-      "max_acceleration": 1.4852751934471748,
-      "max_speed": 1.1710352916208833,
-      "omega": 1.268343664853463,
-      "period": 4.953850822368013,
-      "period_exact": 5.004208636757396,
-      "total_energy": 0.23998163948878123
-    }
-  },
-  {
-    "environment": {
-      "cpu": "Intel(R) Xeon(R) Processor @ 2.10GHz",
-      "numpy_version": "2.5.4",
-      "platform": "linux-x86_64",
-      "scipy_version": "1.18.1"
-    },
-    "inputs": {
-      "setup": {
-        "angle_deg": 38.0,
-        "drag_coefficient": 0.02,
-        "g": 9.81,
-        "height": 2.1,
-        "kind": "projectile",
-        "mass": 0.43,
-        "speed": 17.5
-      }
-    },
-    "model_id": "physics.foundations.kinematics",
-    "model_version": "1.0.0",
-    "output_digest": "cc0e7019848077967cea5516f02b4a1878271eaf8d277b60054808e9fa8bd95b",
-    "summary": {
-      "drag_range": 30.655060230070216,
-      "impact_speed": 18.640064377571232,
-      "kind": "projectile",
-      "max_height": 8.016447998792094,
-      "range": 32.77498447969305,
-      "time_of_flight": 2.3766887030543744
-    }
-  },
-  {
-    "environment": {
-      "cpu": "Intel(R) Xeon(R) Processor @ 2.30GHz",
-      "numpy_version": "2.5.4",
-      "platform": "linux-x86_64",
-      "scipy_version": "1.18.1"
-    },
-    "inputs": {
-      "box_height": 4.2e-09,
-      "box_width": 4.4e-09,
-      "max_events": 10000,
-      "radius": 2e-10,
-      "seed": 7,
-      "species": [
-        {
-          "count": 6,
-          "mass": 6.6e-26
-        },
-        {
-          "count": 6,
-          "mass": 1.3e-26
-        }
-      ],
-      "start": "equal_speeds",
-      "temperature": 250.0
-    },
-    "model_id": "physics.kinetic.gas",
-    "model_version": "1.1.0",
-    "output_digest": "d8a798e1952d668769f3ae1adc7bf91db326000ae5d4ee8af232b96de8021f1d",
-    "summary": {
-      "equilibrated": true,
-      "eta": 0.09920818906073031,
-      "events": 10000,
-      "ke0": 4.141947e-20,
-      "ke_end": 4.141946999999941e-20,
-      "n": 12,
-      "pair_collisions_per_disc": 883.0,
-      "pair_events": 5298,
-      "simultaneous_events": 0,
-      "species": {
-        "0": {
-          "ks_pvalue": null,
-          "ks_statistic": null,
-          "samples": 40,
-          "temperature": 247.3825867371272
-        },
-        "1": {
-          "ks_pvalue": null,
-          "ks_statistic": null,
-          "samples": 53,
-          "temperature": 252.6174132628693
-        }
-      },
-      "t_end": 2.1499067770331263e-09,
-      "temperature": 249.99999999999997,
-      "z": 1.1834753625597785,
-      "z_se": 0.00354299717317671
-    }
-  },
-  {
-    "environment": {
-      "cpu": "Intel(R) Xeon(R) Processor @ 2.30GHz",
-      "numpy_version": "2.5.4",
-      "platform": "linux-x86_64",
-      "scipy_version": "1.18.1"
-    },
-    "inputs": {
-      "dataset": {
-        "byte_size": 349,
-        "sha256": "a6e388e91d3d69462d01581e0db05cd095828d48cba09546a09283077ba4245a"
-      },
-      "options": {
-        "column_types": [],
-        "delimiter": "comma",
-        "missing_markers": [
-          "N/A",
-          "NA",
-          "NaN",
-          "None",
-          "null"
-        ]
-      },
-      "recipe": {
-        "sha256": "f7ad8e9e2644faafb4e3c2909d666f005de77f38d38f1d34aa4d07d564efa925",
-        "steps": 4
-      }
-    },
-    "model_id": "quant.data.clean",
-    "model_version": "1.0.0",
-    "output_digest": "f9123dc33e2817fdf0c4b8aabbd89a8061c1251bd7b7085518fefb18fcf883de",
-    "summary": {
-      "cells_changed": 0,
-      "columns": 6,
-      "duplicate_rows": 0,
-      "missing_cells": 2,
-      "rows": 6,
-      "rows_in": 10,
-      "sample_id": "messy_survey",
-      "source": "sample"
-    }
-  },
-  {
-    "environment": {
-      "cpu": "Intel(R) Xeon(R) Processor @ 2.30GHz",
-      "numpy_version": "2.5.4",
-      "platform": "linux-x86_64",
-      "scipy_version": "1.18.1"
-    },
-    "inputs": {
-      "columns": [
-        4,
-        3
-      ],
-      "dataset": {
-        "byte_size": 382,
-        "sha256": "78f4873f95afad908a219eb3e5ad133111b1b3f5c449a987033b09a6b21acd84"
-      },
-      "options": {
-        "column_types": [],
-        "delimiter": "comma",
-        "missing_markers": [
-          "N/A",
-          "NA",
-          "NaN",
-          "None",
-          "null"
-        ]
-      },
-      "recipe": {
-        "sha256": "16298fbec3ca2a0faaad4960fe2b67c7fc27cfc6e8702b9dae3d7b5333b86266",
-        "steps": 1
-      },
-      "time_column": 1
-    },
-    "model_id": "quant.data.explore",
-    "model_version": "1.0.0",
-    "output_digest": "be06e3c487e1ee4188105494adc48d06174ef3c8916b9bd212e219da8bb5a253",
-    "summary": {
-      "columns": 2,
-      "complete_rows": 12,
-      "gaps": 0,
-      "rows": 12,
-      "sample_id": "lab_measurements",
-      "shown_every_k": 1,
-      "source": "sample",
-      "time_rows_left_out": 0
-    }
-  },
-  {
-    "environment": {
-      "cpu": "Intel(R) Xeon(R) Processor @ 2.30GHz",
-      "numpy_version": "2.5.4",
-      "platform": "linux-x86_64",
-      "scipy_version": "1.18.1"
-    },
-    "inputs": {
-      "columns": [
-        4,
-        3,
-        0
-      ],
-      "confidence": 0.9,
-      "dataset": {
-        "byte_size": 382,
-        "sha256": "78f4873f95afad908a219eb3e5ad133111b1b3f5c449a987033b09a6b21acd84"
-      },
-      "options": {
-        "column_types": [],
-        "delimiter": "comma",
-        "missing_markers": [
-          "N/A",
-          "NA",
-          "NaN",
-          "None",
-          "null"
-        ]
-      },
-      "recipe": {
-        "sha256": "16298fbec3ca2a0faaad4960fe2b67c7fc27cfc6e8702b9dae3d7b5333b86266",
-        "steps": 1
-      }
-    },
-    "model_id": "quant.stats.correlation",
-    "model_version": "1.0.0",
-    "output_digest": "f11a00e7ea7da734116725715f2b10526f160457add4e368249c289717619316",
-    "summary": {
-      "clipped": 0,
-      "columns": 3,
-      "pairs": 3,
-      "pairs_with_pearson": 3,
-      "rows": 12,
-      "sample_id": "lab_measurements",
-      "source": "sample"
-    }
-  },
-  {
-    "environment": {
-      "cpu": "Intel(R) Xeon(R) Processor @ 2.30GHz",
-      "numpy_version": "2.5.4",
-      "platform": "linux-x86_64",
-      "scipy_version": "1.18.1"
-    },
-    "inputs": {
-      "confidence": 0.95,
-      "n": 15,
-      "replications": 400,
-      "rho": 0.6,
-      "scenario": "normal",
-      "seed": 77
-    },
-    "model_id": "quant.stats.correlation.coverage",
-    "model_version": "1.0.0",
-    "output_digest": "976eff61e87c643f252fa17b694f0068852bb381cc97fd6e7e4cbc59ac564be7",
-    "summary": {
-      "pearson_hits": 378,
-      "replications": 400,
-      "spearman_hits": 387
-    }
-  },
-  {
-    "environment": {
-      "cpu": "Intel(R) Xeon(R) Processor @ 2.10GHz",
-      "numpy_version": "2.5.4",
-      "platform": "linux-x86_64",
-      "scipy_version": "1.18.1"
-    },
-    "inputs": {
-      "confidence": 0.95,
-      "dataset": {
-        "byte_size": 382,
-        "sha256": "78f4873f95afad908a219eb3e5ad133111b1b3f5c449a987033b09a6b21acd84"
-      },
-      "intercept": true,
-      "options": {
-        "column_types": [],
-        "delimiter": "comma",
-        "missing_markers": [
-          "N/A",
-          "NA",
-          "NaN",
-          "None",
-          "null"
-        ]
-      },
-      "predictors": [
-        3
-      ],
-      "recipe": {
-        "sha256": "fb1550bc1ded647e016aa3b83772e26fff3d10827f5e688a27914e9e099fac50",
-        "steps": 1
-      },
-      "response": 4,
-      "robust": [
-        "HC1",
-        "HC3"
-      ],
-      "time_column": 1
-    },
-    "model_id": "quant.stats.ols",
-    "model_version": "1.0.0",
-    "output_digest": "b8fcdba490a0d1ee4e5466c665f90f9caa5de562beb5263620d492f35e10160e",
-    "summary": {
-      "coefficients": 2,
-      "perfect": false,
-      "rows": 12,
-      "rows_used": 12,
-      "sample_id": "lab_measurements",
-      "source": "sample"
-    }
-  },
-  {
-    "environment": {
-      "cpu": "Intel(R) Xeon(R) Processor @ 2.10GHz",
-      "numpy_version": "2.5.4",
-      "platform": "linux-x86_64",
-      "scipy_version": "1.18.1"
-    },
-    "inputs": {
-      "confidence": 0.95,
-      "n": 12,
-      "replications": 300,
-      "scenario": "unequal",
-      "seed": 77
-    },
-    "model_id": "quant.stats.ols.coverage",
-    "model_version": "1.0.0",
-    "output_digest": "f9e21d8ef7d37fd61e7ec912a52a2f197766990cebb4c82b4e4e0861aebabda6",
-    "summary": {
-      "classical_hits": 203,
-      "hc3_hits": 272,
-      "replications": 300
-    }
-  },
-  {
-    "environment": {
-      "cpu": "Intel(R) Xeon(R) Processor @ 2.10GHz",
-      "numpy_version": "2.5.4",
-      "platform": "linux-x86_64",
-      "scipy_version": "1.18.1"
-    },
-    "inputs": {
-      "annualise": null,
-      "column": 1,
-      "dataset": {
-        "byte_size": 2748,
-        "sha256": "c8d621f5f73d5f0245ea4cc79bd2551e639cf611a590bea08e5c6089ba009f5f"
-      },
-      "deterministic": "ct",
-      "lags": null,
-      "options": {
-        "column_types": [],
-        "delimiter": "comma",
-        "missing_markers": [
-          "N/A",
-          "NA",
-          "NaN",
-          "None",
-          "null"
-        ]
-      },
-      "period": 12,
-      "recipe": {
-        "sha256": "4430e7786edc0f8419f02e909c15422ebf572287a58132d8f6f33250ce053121",
-        "steps": 0
-      },
-      "stl_robust": false,
-      "time_column": 0,
-      "transform": "log",
-      "window": null
-    },
-    "model_id": "quant.series.analyse",
-    "model_version": "1.0.0",
-    "output_digest": "decb2e9b7bb05a4d4d11232b0e62c22460fa769d00d7c21555088021a0d8fb58",
-    "summary": {
-      "adf_ran": true,
-      "kpss_ran": true,
-      "lags": 21,
-      "ljung_box_h": 24,
-      "n": 144,
-      "rows": 144,
-      "sample_id": "monthly_season",
-      "source": "sample",
-      "statsmodels_version": "0.15.0",
-      "stl_ran": true
-    }
-  },
-  {
-    "environment": {
-      "cpu": "Intel(R) Xeon(R) Processor @ 2.30GHz",
-      "numpy_version": "2.5.4",
-      "platform": "linux-x86_64",
-      "scipy_version": "1.18.1"
-    },
-    "inputs": {
-      "ar_order": null,
-      "column": 1,
-      "dataset": {
-        "byte_size": 2748,
-        "sha256": "c8d621f5f73d5f0245ea4cc79bd2551e639cf611a590bea08e5c6089ba009f5f"
-      },
-      "horizon": 12,
-      "initial": null,
-      "log": true,
-      "methods": null,
-      "options": {
-        "column_types": [],
-        "delimiter": "comma",
-        "missing_markers": [
-          "N/A",
-          "NA",
-          "NaN",
-          "None",
-          "null"
-        ]
-      },
-      "origins": 10,
-      "period": 12,
-      "recipe": {
-        "sha256": "4430e7786edc0f8419f02e909c15422ebf572287a58132d8f6f33250ce053121",
-        "steps": 0
-      },
-      "time_column": 0
-    },
-    "model_id": "quant.series.forecast",
-    "model_version": "1.0.0",
-    "output_digest": "9d00098d1cc56d7a560c8bb9f5fa4b9e6e2c376ce1065ecbc8cefc2422202243",
-    "summary": {
-      "ar_order": 12,
-      "horizon": 12,
-      "initial": 72,
-      "methods": [
-        "mean",
-        "naive",
-        "seasonal_naive",
-        "drift",
-        "ar"
-      ],
-      "origins_used": 10,
-      "rows": 144,
-      "sample_id": "monthly_season",
-      "source": "sample",
-      "t": 144
-    }
-  },
-  {
-    "environment": {
-      "cpu": "Intel(R) Xeon(R) Processor @ 2.30GHz",
-      "numpy_version": "2.5.4",
-      "platform": "linux-x86_64",
-      "scipy_version": "1.18.1"
-    },
-    "inputs": {
-      "horizon": 3,
-      "level": 0.95,
-      "n": 40,
-      "replications": 300,
-      "scenario": "ar1",
-      "seed": 21
-    },
-    "model_id": "quant.series.forecast.coverage",
-    "model_version": "1.0.0",
-    "output_digest": "4c8f1aa54e3f1c4507fae409af453c67ccced62f423afc55d59e14d31c52058e",
-    "summary": {
-      "ar1_fitted_hits": 285,
-      "ar1_known_parameters_hits": 290,
-      "replications": 300
-    }
-  },
-  {
-    "environment": {
-      "cpu": "Intel(R) Xeon(R) Processor @ 2.10GHz",
-      "numpy_version": "2.5.4",
-      "platform": "linux-x86_64",
-      "scipy_version": "1.18.1"
-    },
-    "inputs": {
-      "column": 1,
-      "cost_bps": 5.0,
-      "dataset": {
-        "byte_size": 19430,
-        "sha256": "ecf9f44afbe766fbfc3d19a8123ac6d17f2ac32efab1d6b5f0e5118d8ab97574"
-      },
-      "direction": "long_short",
-      "options": {
-        "column_types": [],
-        "delimiter": "comma",
-        "missing_markers": [
-          "N/A",
-          "NA",
-          "NaN",
-          "None",
-          "null"
-        ]
-      },
-      "periods_per_year": null,
-      "recipe": {
-        "sha256": "4430e7786edc0f8419f02e909c15422ebf572287a58132d8f6f33250ce053121",
-        "steps": 0
-      },
-      "strategy": {
-        "entry": 1.5,
-        "kind": "mean_reversion",
-        "window": 20
-      },
-      "time_column": 0
-    },
-    "model_id": "quant.backtest.run",
-    "model_version": "1.0.0",
-    "output_digest": "fbca33f5c86b36773a3681d5a498dda8a848725107a1eb63b1fce0c4db516d15",
-    "summary": {
-      "benchmark_total_return": -0.015605572430543946,
-      "break_even_status": "value",
-      "direction": "long_short",
-      "max_drawdown": 0.14350928163980115,
-      "periods": 979,
-      "periods_per_year": 252,
-      "rows": 1000,
-      "ruined": false,
-      "sample_id": "mean_reverting_prices",
-      "sharpe": 0.6703260541518613,
-      "source": "sample",
-      "strategy": "mean_reversion",
-      "total_return": 0.23048202760226744,
-      "trades": 203
-    }
-  },
-  {
-    "environment": {
-      "cpu": "Intel(R) Xeon(R) Processor @ 2.10GHz",
-      "numpy_version": "2.5.4",
-      "platform": "linux-x86_64",
-      "scipy_version": "1.18.1"
-    },
-    "inputs": {
-      "block": null,
-      "bootstrap_reps": 200,
-      "column": 1,
-      "cost_bps": 5.0,
-      "dataset": {
-        "byte_size": 19276,
-        "sha256": "b4564b8177893663f89ddbd1f0feef3a2c13422a1c1b530166d700d7be58f51d"
-      },
-      "direction": "long_short",
-      "grid": {
-        "kind": "momentum",
-        "lookback": [
-          5,
-          20,
-          60
-        ]
-      },
-      "options": {
-        "column_types": [],
-        "delimiter": "comma",
-        "missing_markers": [
-          "N/A",
-          "NA",
-          "NaN",
-          "None",
-          "null"
-        ]
-      },
-      "periods_per_year": null,
-      "recipe": {
-        "sha256": "4430e7786edc0f8419f02e909c15422ebf572287a58132d8f6f33250ce053121",
-        "steps": 0
-      },
-      "seed": 12345,
-      "split": {
-        "anchored": false,
-        "kind": "walk_forward",
-        "test": 125,
-        "train": 250
-      },
-      "time_column": 0
-    },
-    "model_id": "quant.backtest.walk_forward",
-    "model_version": "1.0.0",
-    "output_digest": "f93250fc3fbf4b60d850f30b4e0060919d5f1b7d609cf8465f5ea45f4161ae74",
-    "summary": {
-      "benchmark_total_return": 0.7744902721559834,
-      "block": 9,
-      "bootstrap_sharpe_high": 4.3530556360320904,
-      "bootstrap_sharpe_low": 0.811962388195031,
-      "chosen": [
-        2,
-        1,
-        0,
-        0,
-        2,
-        2
-      ],
-      "configurations": 3,
-      "direction": "long_short",
-      "folds": 6,
-      "lo_se": 0.6093066947682493,
-      "periods": 688,
-      "periods_per_year": 252,
-      "rows": 1000,
-      "ruined": false,
-      "rule": "momentum",
-      "sample_id": "momentum_prices",
-      "sharpe": 2.6165618750998423,
-      "source": "sample",
-      "split": "walk_forward",
-      "total_return": 2.1440716696041218,
-      "trades": 43
-    }
-  },
-  {
-    "environment": {
-      "cpu": "Intel(R) Xeon(R) Processor @ 2.10GHz",
-      "numpy_version": "2.5.4",
-      "platform": "linux-x86_64",
-      "scipy_version": "1.18.1"
-    },
-    "inputs": {
-      "bootstrap": true,
-      "bootstrap_reps": 200,
-      "n": 100,
-      "replications": 200,
-      "scenario": "ar1",
-      "seed": 12345,
-      "sharpe": 0.1
-    },
-    "model_id": "quant.backtest.walk_forward.coverage",
-    "model_version": "1.0.0",
-    "output_digest": "289b21315b4259360685c869017b51622dc907cb8fbf69f65a315c4dd8314845",
-    "summary": {
-      "bootstrap_hits": 177,
-      "lo_hits": 168,
-      "mertens_hits": 168,
-      "replications": 200
-    }
-  },
-  {
-    "environment": {
-      "cpu": "Intel(R) Xeon(R) Processor @ 2.30GHz",
-      "numpy_version": "2.5.4",
-      "platform": "linux-x86_64",
-      "scipy_version": "1.18.1"
-    },
-    "inputs": {
-      "column": 1,
-      "cost_bps": 5.0,
-      "dataset": {
-        "byte_size": 19276,
-        "sha256": "b4564b8177893663f89ddbd1f0feef3a2c13422a1c1b530166d700d7be58f51d"
-      },
-      "direction": "long_short",
-      "grid": {
-        "kind": "momentum",
-        "lookback": [
-          5,
-          20,
-          60
-        ]
-      },
-      "null_reps": 100,
-      "options": {
-        "column_types": [],
-        "delimiter": "comma",
-        "missing_markers": [
-          "N/A",
-          "NA",
-          "NaN",
-          "None",
-          "null"
-        ]
-      },
-      "periods_per_year": null,
-      "recipe": {
-        "sha256": "4430e7786edc0f8419f02e909c15422ebf572287a58132d8f6f33250ce053121",
-        "steps": 0
-      },
-      "seed": 12345,
-      "time_column": 0,
-      "train_share": 0.7
-    },
-    "model_id": "quant.backtest.overfit",
-    "model_version": "1.0.0",
-    "output_digest": "64b0f2c15ebbcecca880e403b24719c8dc3b32d022546b4f467d9be888f187e5",
-    "summary": {
-      "best": 1,
-      "best_out_of_sample_rank": 2,
-      "direction": "long_short",
-      "dsr": 0.9998272145417942,
-      "in_sample_sharpe": 2.7109315330151422,
-      "null_exceed": 0,
-      "null_reps": 100,
-      "out_of_sample_sharpe": 4.647536688358646,
-      "p_value": 0.009900990099009901,
-      "periods_per_year": 252,
-      "psr": 0.9999927143175497,
-      "rank_correlation": 0.5,
-      "rows": 1000,
-      "rule": "momentum",
-      "sample_id": "momentum_prices",
-      "seed": 12345,
-      "settings": 3,
-      "source": "sample",
-      "train_share": 0.7
-    }
-  },
-  {
-    "environment": {
-      "cpu": "Intel(R) Xeon(R) Processor @ 2.10GHz",
-      "numpy_version": "2.5.4",
-      "platform": "linux-x86_64",
-      "scipy_version": "1.18.1"
-    },
-    "inputs": {
-      "half_life": 4.7,
-      "half_lives": 5,
-      "n0": 73,
-      "runs": 12,
-      "seed": 20261214,
-      "steps_per_half_life": 3
-    },
-    "model_id": "physics.foundations.decay",
-    "model_version": "1.0.0",
-    "output_digest": "ba3de6aa9e535534a8c1ad8c44c9fd98876b06382575f65095d0763da23b9899",
-    "summary": {
-      "decay_constant": 0.1474781235233926,
-      "first_run_final": 2,
-      "half_life_first_run": 5.056060606060607,
-      "half_life_fit": 4.5010248329292635,
-      "half_life_mean": 4.557575757575758,
-      "mean_at_half_life": 35.5,
-      "mean_final": 2.1666666666666665
-    }
-  },
-  {
-    "environment": {
-      "cpu": "Intel(R) Xeon(R) Processor @ 2.30GHz",
-      "numpy_version": "2.5.4",
-      "platform": "linux-x86_64",
-      "scipy_version": "1.18.1"
-    },
-    "inputs": {
-      "a": 7.3,
-      "b": 2.9,
-      "delta_a": 0.4,
-      "delta_b": 0.35,
-      "error_shape": "uniform",
-      "exponent": 2.0,
-      "operation": "divide",
-      "samples": 20000,
-      "seed": 20261215
-    },
-    "model_id": "physics.foundations.uncertainty",
-    "model_version": "1.0.0",
-    "output_digest": "50ac33c15a9dc1c8e2abb56c2eecb801569977f2b464d30c51ff7aa7bb7d9577",
-    "summary": {
-      "exact_deviation": 0.5023664638269105,
-      "ib_absolute": 0.44173602853745536,
-      "mc_mean": 2.5332829952886606,
-      "mc_sd": 0.19502955761072893,
-      "quadrature_sd": 0.19263302303089008,
-      "value": 2.5172413793103448
-    }
-  },
-  {
-    "environment": {
-      "cpu": "Intel(R) Xeon(R) Processor @ 2.30GHz",
-      "numpy_version": "2.5.4",
-      "platform": "linux-x86_64",
-      "scipy_version": "1.18.1"
-    },
-    "inputs": {
-      "points": [
-        {
-          "delta_y": 0.6,
-          "x": 3.5,
-          "y": 11.2
-        },
-        {
-          "delta_y": 0.4,
-          "x": 0.5,
-          "y": 1.9
-        },
-        {
-          "delta_y": 0.5,
-          "x": 2.0,
-          "y": 6.8
-        },
-        {
-          "delta_y": 0.7,
-          "x": 5.0,
-          "y": 15.1
-        }
-      ]
-    },
-    "model_id": "physics.foundations.graphing",
-    "model_version": "1.0.0",
-    "output_digest": "dcfe64044fe9b1955e63c8077a47e7315f5a5aaec90ca503fe07a68fda27e3ab",
-    "summary": {
-      "gradient": 2.933333333333333,
-      "gradient_uncertainty": 0.19999999999999973,
-      "intercept": 0.6833333333333336,
-      "intercept_uncertainty": 0.47499999999999876,
-      "line_fits_all": true,
-      "max_gradient": 3.1666666666666665,
-      "min_gradient": 2.766666666666667,
-      "n_points": 4
-    }
-  },
-  {
-    "environment": {
-      "cpu": "Intel(R) Xeon(R) Processor @ 2.30GHz",
-      "numpy_version": "2.5.4",
-      "platform": "linux-x86_64",
-      "scipy_version": "1.18.1"
-    },
-    "inputs": {
-      "income_shares": [
-        31.5,
-        0.0,
-        7.25,
-        18.0,
-        12.75,
-        3.5
-      ],
-      "tax_rate": 0.35,
-      "transfer_share": 0.6
-    },
-    "model_id": "economy.foundations.inequality",
-    "model_version": "1.0.0",
-    "output_digest": "8af2e0c2cb2fc7d8b5a98c8310c57556469bfadeab47f78fe63a1288f2dab74e",
-    "summary": {
-      "bottom_net_rate": null,
-      "bottom_share_before": 0.0,
-      "gini_after": 0.35633694382499737,
-      "gini_before": 0.47146118721461183,
-      "gini_change": -0.11512424338961447,
-      "n_groups": 6,
-      "tax_revenue": 25.549999999999997,
-      "top_share_before": 0.4315068493150685,
-      "transfer_per_group": 2.5549999999999997
-    }
-  },
-  {
-    "environment": {
-      "cpu": "Intel(R) Xeon(R) Processor @ 2.10GHz",
-      "numpy_version": "2.5.4",
-      "platform": "linux-x86_64",
-      "scipy_version": "1.18.1"
-    },
-    "inputs": {
-      "demand_intercept": 742.5,
-      "demand_slope": 23.75,
-      "intervention": {
-        "kind": "price_floor",
-        "price": 29.5
-      },
-      "supply_intercept": 61.25,
-      "supply_slope": 18.5
-    },
-    "model_id": "economy.foundations.intervention",
-    "model_version": "1.0.0",
-    "output_digest": "8de759020fe37ba9e5ee774da17837f077fe93900629733567072ce77183f07a",
-    "summary": {
-      "binding": true,
-      "consumer_price": 29.5,
-      "consumer_share": null,
-      "consumer_surplus": 36.91611842105264,
-      "deadweight_loss": 12891.705066568047,
-      "excess_demand": -565.125,
-      "government_balance": -16671.1875,
-      "kind": "price_floor",
-      "producer_price": 29.5,
-      "producer_surplus": 9856.6875,
-      "quantity_traded": 41.875
-    }
+   },
+   "numerical": {
+    "apex_time": 0.8896794676224195,
+    "atol": 1e-10,
+    "flight_time": 1.86620021861644,
+    "impact_speed": 12.915912653202867,
+    "max_height": 4.250749496135367,
+    "method": "DOP853",
+    "n_rhs_evaluations": 92,
+    "n_steps": 6,
+    "range": 24.751641053407344,
+    "rtol": 1e-10
+   }
   }
+ },
+ {
+  "environment": {
+   "cpu": "Intel(R) Xeon(R) Processor @ 2.30GHz",
+   "numpy_version": "2.5.4",
+   "platform": "linux-x86_64",
+   "scipy_version": "1.18.1"
+  },
+  "inputs": {
+   "dt_values": [
+    0.1,
+    0.05,
+    0.025
+   ],
+   "methods": [
+    "rk4",
+    "euler"
+   ],
+   "parameters": {
+    "drag_coefficient": 1.0,
+    "gravity": 9.80665,
+    "initial_speed": 20.0,
+    "launch_angle_deg": 45.0,
+    "launch_height": 0.0,
+    "mass": 1.0
+   }
+  },
+  "model_id": "physics.projectile.integrators",
+  "model_version": "1.1.0",
+  "output_digest": "209db8753d08d6d0b9867c42bf295738e37f2fadc81fd4c4300921700c118d56",
+  "summary": {
+   "horizon": 2.160642244407215,
+   "methods": {
+    "euler": {
+     "finest_max_position_error": 0.12838587678853097,
+     "position_fit_points": 3,
+     "position_order": 1.0233034399091856,
+     "theoretical_order": 1,
+     "velocity_order": 1.0233034399091918
+    },
+    "rk4": {
+     "finest_max_position_error": 3.3113309112020924e-08,
+     "position_fit_points": 3,
+     "position_order": 4.044478845995405,
+     "theoretical_order": 4,
+     "velocity_order": 4.044478898499326
+    }
+   }
+  }
+ },
+ {
+  "environment": {
+   "cpu": "Intel(R) Xeon(R) Processor @ 2.10GHz",
+   "numpy_version": "2.5.4",
+   "platform": "linux-x86_64",
+   "scipy_version": "1.18.1"
+  },
+  "inputs": {
+   "n_angles": 31,
+   "parameters": {
+    "drag_coefficient": 0.2,
+    "gravity": 9.80665,
+    "initial_speed": 20.0,
+    "launch_height": 0.0,
+    "mass": 1.0
+   }
+  },
+  "model_id": "physics.projectile.angle_sweep",
+  "model_version": "1.1.0",
+  "output_digest": "ece3caed9ca1e5e21accd98496daad985b93c47f5ef2d7aad49a2b66bf8e526e",
+  "summary": {
+   "best_angle_deg": 40.3510006620548,
+   "best_range": 29.45427692230627,
+   "vacuum_best_angle_deg": 45.0,
+   "vacuum_best_range": 40.78864851911713
+  }
+ },
+ {
+  "environment": {
+   "cpu": "Intel(R) Xeon(R) Processor @ 2.10GHz",
+   "numpy_version": "2.5.4",
+   "platform": "linux-x86_64",
+   "scipy_version": "1.18.1"
+  },
+  "inputs": {
+   "horizon_years": 40,
+   "parameters": {
+    "capital_share": 0.3,
+    "depreciation": 0.05,
+    "initial_capital_ratio": 0.5,
+    "population_growth": 0.01,
+    "savings_rate": 0.2,
+    "technology_growth": 0.02
+   },
+   "policy": {
+    "new_savings_rate": 0.25,
+    "policy_year": 5
+   }
+  },
+  "model_id": "economy.solow",
+  "model_version": "1.0.0",
+  "output_digest": "74e3847314690424fbdab562073df689bef734d925d3fc9ddde22f273265f873",
+  "summary": {
+   "baseline_steady_state_capital": 3.689237466703935,
+   "final_capital": 4.636096698579133,
+   "golden_rule_savings_rate": 0.3,
+   "half_life_years": 12.369823364170164,
+   "scenario_steady_state_capital": 5.074339100704069
+  }
+ },
+ {
+  "environment": {
+   "cpu": "Intel(R) Xeon(R) Processor @ 2.10GHz",
+   "numpy_version": "2.5.4",
+   "platform": "linux-x86_64",
+   "scipy_version": "1.18.1"
+  },
+  "inputs": {
+   "dataset": {
+    "byte_size": 349,
+    "sha256": "a6e388e91d3d69462d01581e0db05cd095828d48cba09546a09283077ba4245a"
+   },
+   "options": {
+    "column_types": [],
+    "delimiter": "comma",
+    "missing_markers": [
+     "NA"
+    ]
+   }
+  },
+  "model_id": "quant.dataset_profile",
+  "model_version": "1.0.0",
+  "output_digest": "fedec99079dee306ccd58c162e803a96bb69d314415876e7bf3ea0f3416c79c2",
+  "summary": {
+   "columns": 6,
+   "duplicate_rows": 1,
+   "missing_cells": 7,
+   "mixed_columns": 2,
+   "rows": 10,
+   "sample_id": "messy_survey",
+   "source": "sample"
+  }
+ },
+ {
+  "environment": {
+   "cpu": "Intel(R) Xeon(R) Processor @ 2.10GHz",
+   "numpy_version": "2.5.4",
+   "platform": "linux-x86_64",
+   "scipy_version": "1.18.1"
+  },
+  "inputs": {
+   "dataset": {
+    "byte_size": 42,
+    "sha256": "6350a7e12e04b9995dc2e9c1354f57af530d50ae46bd94499084f10ebfd87d46"
+   },
+   "options": {
+    "column_types": [
+     {
+      "column": 0,
+      "type": "categorical"
+     }
+    ],
+    "delimiter": "comma",
+    "missing_markers": [
+     "N/A",
+     "NA",
+     "NaN",
+     "None",
+     "null"
+    ]
+   }
+  },
+  "model_id": "quant.dataset_profile",
+  "model_version": "1.0.0",
+  "output_digest": "a9f059e5a3b427e7564828d8df9962e0d852c58194f7126f7dffaf5fe77b2213",
+  "summary": {
+   "columns": 3,
+   "duplicate_rows": 0,
+   "missing_cells": 2,
+   "mixed_columns": 0,
+   "rows": 3,
+   "sample_id": null,
+   "source": "upload"
+  }
+ },
+ {
+  "environment": {
+   "cpu": "Intel(R) Xeon(R) Processor @ 2.10GHz",
+   "numpy_version": "2.5.4",
+   "platform": "linux-x86_64",
+   "scipy_version": "1.18.1"
+  },
+  "inputs": {
+   "n_samples": 400,
+   "parameters": {
+    "drag_constant": 0.02,
+    "gravity": 9.80665,
+    "initial_speed": 20.0,
+    "launch_angle_deg": 30.0,
+    "launch_height": 0.0,
+    "mass": 1.0
+   },
+   "solver": {
+    "atol": 1e-10,
+    "method": "DOP853",
+    "rtol": 1e-10
+   }
+  },
+  "model_id": "physics.projectile.quadratic_drag",
+  "model_version": "1.0.1",
+  "output_digest": "38af592a953de6c2f5ac6e50126137d37cb35e49f7f213e1ed49c038590a1690",
+  "summary": {
+   "diagnostics": {
+    "drag_time_bound": 0.7367202302308717,
+    "flight_time_bound": 2.122316270404709,
+    "max_energy_balance_residual": 6.517097972391639e-13,
+    "max_invariant_residual": 1.1515662325492034e-11
+   },
+   "numerical": {
+    "apex_time": 0.8757696630598631,
+    "atol": 1e-10,
+    "flight_time": 1.8304608727606597,
+    "impact_speed": 13.231358955313713,
+    "max_height": 4.131620873833654,
+    "method": "DOP853",
+    "n_rhs_evaluations": 152,
+    "n_steps": 10,
+    "range": 24.234500533490575,
+    "rtol": 1e-10
+   },
+   "terminal_speed": 22.143452756966337,
+   "vacuum": {
+    "apex_time": 1.019716212977928,
+    "flight_time": 2.039432425955856,
+    "impact_speed": 20.0,
+    "max_height": 5.09858106488964,
+    "range": 35.324005803589955
+   }
+  }
+ },
+ {
+  "environment": {
+   "cpu": "Intel(R) Xeon(R) Processor @ 2.10GHz",
+   "numpy_version": "2.5.4",
+   "platform": "linux-x86_64",
+   "scipy_version": "1.18.1"
+  },
+  "inputs": {
+   "n_angles": 31,
+   "parameters": {
+    "drag_constant": 0.02,
+    "gravity": 9.80665,
+    "initial_speed": 20.0,
+    "launch_height": 2.0,
+    "mass": 1.0
+   },
+   "solver": {
+    "atol": 1e-10,
+    "method": "RK45",
+    "rtol": 1e-10
+   }
+  },
+  "model_id": "physics.projectile.quadratic_angle_sweep",
+  "model_version": "1.0.1",
+  "output_digest": "e4cbb404f24f01ad99e3fb0760e3353c6cd99b9c271a5a0e69047c54bcc2f8de",
+  "summary": {
+   "best_angle_deg": 39.40473489594955,
+   "best_angle_uncertainty_deg": 0.0021910266746024087,
+   "best_range": 27.47408883863581,
+   "n_rhs_evaluations": 11334,
+   "terminal_speed": 22.143452756966337,
+   "vacuum_best_angle_deg": 43.660470360402165,
+   "vacuum_best_range": 42.74188159279543
+  }
+ },
+ {
+  "environment": {
+   "cpu": "Intel(R) Xeon(R) Processor @ 2.10GHz",
+   "numpy_version": "2.5.4",
+   "platform": "linux-x86_64",
+   "scipy_version": "1.18.1"
+  },
+  "inputs": {
+   "n_samples": 201,
+   "parameters": {
+    "damping_coefficient": 0.5,
+    "drive_amplitude": 1.0,
+    "drive_angular_frequency": 4.0,
+    "duration": 20.0,
+    "initial_displacement": 0.1,
+    "initial_velocity": 0.0,
+    "mass": 1.0,
+    "spring_constant": 25.0
+   },
+   "solver": {
+    "atol": 1e-10,
+    "method": "DOP853",
+    "rtol": 1e-10
+   }
+  },
+  "model_id": "physics.oscillator",
+  "model_version": "1.0.0",
+  "output_digest": "409cbfd2818123e98c0af6f0f7163526035b38ecd8829bb12843c31ae34a3204",
+  "summary": {
+   "derived": {
+    "damped_angular_frequency": 4.993746088859544,
+    "damped_period": 1.2582108091552007,
+    "damping_rate": 0.25,
+    "damping_ratio": 0.05,
+    "natural_angular_frequency": 5.0,
+    "overdamped_rate": null,
+    "quality_factor": 10.0,
+    "regime": "underdamped",
+    "scale": 0.31600776897545924
+   },
+   "diagnostics": {
+    "free_decay_period_residual": null,
+    "free_decay_ratio_residual": null,
+    "max_displacement_error": 2.9777214902149405e-10,
+    "max_energy_balance_residual": 5.865767535383998e-11,
+    "max_velocity_error": 2.8512464819374115e-10
+   },
+   "initial_displacement": 0.1,
+   "numerical": {
+    "n_rhs_evaluations": 2879,
+    "n_steps": 191
+   },
+   "steady_state": {
+    "amplitude": 0.10846522890932808,
+    "peak_amplitude": 0.4005009394574071,
+    "peak_angular_frequency": 4.987484335815001,
+    "phase_lag": 0.21866894587394195
+   }
+  }
+ },
+ {
+  "environment": {
+   "cpu": "Intel(R) Xeon(R) Processor @ 2.10GHz",
+   "numpy_version": "2.5.4",
+   "platform": "linux-x86_64",
+   "scipy_version": "1.18.1"
+  },
+  "inputs": {
+   "dt_values": [
+    0.04,
+    0.02,
+    0.01,
+    0.005
+   ],
+   "energy_dt": 0.05,
+   "methods": [
+    "velocity_verlet",
+    "euler"
+   ],
+   "parameters": {
+    "initial_displacement": 0.05,
+    "initial_velocity": 0.2,
+    "mass": 1.0,
+    "spring_constant": 25.0
+   },
+   "periods": 10
+  },
+  "model_id": "physics.oscillator.integrators",
+  "model_version": "1.0.0",
+  "output_digest": "a2e271308afba6a19d3fe517c70d1223d14074ecedd0b502079f576d127fccc2",
+  "summary": {
+   "methods": {
+    "euler": {
+     "final_energy_ratio": 3986283.635745485,
+     "fit_points": 0,
+     "max_relative_energy_error": 3986282.635745485,
+     "order": null
+    },
+    "velocity_verlet": {
+     "final_energy_ratio": 1.0023718179319154,
+     "fit_points": 4,
+     "max_relative_energy_error": 0.009476645730622516,
+     "order": 2.001495950675084
+    }
+   }
+  }
+ },
+ {
+  "environment": {
+   "cpu": "Intel(R) Xeon(R) Processor @ 2.10GHz",
+   "numpy_version": "2.5.4",
+   "platform": "linux-x86_64",
+   "scipy_version": "1.18.1"
+  },
+  "inputs": {
+   "n_frequencies": 5,
+   "parameters": {
+    "damping_coefficient": 2.0,
+    "drive_amplitude": 1.0,
+    "mass": 1.0,
+    "omega_max": 10.0,
+    "omega_min": 1.0,
+    "settle_tolerance": 1e-06,
+    "spring_constant": 25.0
+   },
+   "solver": {
+    "atol": 1e-10,
+    "method": "RK45",
+    "rtol": 1e-10
+   }
+  },
+  "model_id": "physics.oscillator.resonance_sweep",
+  "model_version": "1.0.0",
+  "output_digest": "5585ad3694441e933081fd3fd04f0db3f8ae82c5f5ccc4e78e436bae720593bc",
+  "summary": {
+   "peak": {
+    "amplitude": 0.10206207273503985,
+    "amplitude_bound": 1.0213353378520208e-07,
+    "angular_frequency": 4.795830632941476,
+    "uncertainty": 0.005256764538174686
+   },
+   "worst_amplitude_error_ratio": 0.13418508091780237
+  }
+ },
+ {
+  "environment": {
+   "cpu": "Intel(R) Xeon(R) Processor @ 2.10GHz",
+   "numpy_version": "2.5.4",
+   "platform": "linux-x86_64",
+   "scipy_version": "1.18.1"
+  },
+  "inputs": {
+   "horizon": 40,
+   "parameters": {
+    "autonomous_consumption": 50.0,
+    "exports": 0.0,
+    "government_spending": 200.0,
+    "import_propensity": 0.1,
+    "investment": 150.0,
+    "lump_sum_tax": 0.0,
+    "mpc": 0.8,
+    "tax_rate": 0.2
+   },
+   "shocks": [
+    {
+     "kind": "government_spending",
+     "profile": {
+      "persistence": 1.0,
+      "size": 10.0,
+      "start_period": 5
+     }
+    },
+    {
+     "kind": "lump_sum_tax",
+     "profile": {
+      "persistence": 0.5,
+      "size": -5.0,
+      "start_period": 3
+     }
+    }
+   ]
+  },
+  "model_id": "economy.multiplier",
+  "model_version": "1.0.0",
+  "output_digest": "fc1230789c7b7322bf6ab6561397475b93a540c86c5f4bbc2f796cf558529fb6",
+  "summary": {
+   "cumulative_multiplier": null,
+   "final_deviation": 21.739130441551396,
+   "impact_multiplier": 1.0,
+   "long_run_deviation": 21.73913043478261,
+   "multiplier": 2.173913043478261,
+   "tax_multiplier": -1.7391304347826089
+  }
+ },
+ {
+  "environment": {
+   "cpu": "Intel(R) Xeon(R) Processor @ 2.10GHz",
+   "numpy_version": "2.5.4",
+   "platform": "linux-x86_64",
+   "scipy_version": "1.18.1"
+  },
+  "inputs": {
+   "horizon": 40,
+   "parameters": {
+    "eta": 1.5,
+    "kappa": 0.4
+   },
+   "shocks": [
+    {
+     "kind": "monetary",
+     "profile": {
+      "persistence": 1.0,
+      "size": 5.0,
+      "start_period": 5
+     }
+    },
+    {
+     "kind": "cost_push",
+     "profile": {
+      "persistence": 0.5,
+      "size": 2.0,
+      "start_period": 3
+     }
+    }
+   ]
+  },
+  "model_id": "economy.ad_as",
+  "model_version": "1.0.0",
+  "output_digest": "8aa68805fdfcdbdbbf3908c90c69ba3f7e82aaba39a3bac44b656007286cf226",
+  "summary": {
+   "adjustment_half_life": 1.4747698473569486,
+   "convergence_factor": 0.625,
+   "final_output_gap": 7.362273905915929e-08,
+   "final_price_change": 4.999999950918175,
+   "impact_output_gap": 4.6875,
+   "impact_price_change": 1.8750000000000002,
+   "long_run_price_change": 5.0
+  }
+ },
+ {
+  "environment": {
+   "cpu": "Intel(R) Xeon(R) Processor @ 2.30GHz",
+   "numpy_version": "2.5.4",
+   "platform": "linux-x86_64",
+   "scipy_version": "1.18.1"
+  },
+  "inputs": {
+   "horizon": 40,
+   "parameters": {
+    "a": 0.8,
+    "beta": 2.5,
+    "kappa": 0.3,
+    "phi_pi": 1.2,
+    "phi_x": 0.25
+   },
+   "shocks": [
+    {
+     "kind": "demand",
+     "profile": {
+      "persistence": 1.0,
+      "size": 2.0,
+      "start_period": 5
+     }
+    },
+    {
+     "kind": "cost_push",
+     "profile": {
+      "persistence": 0.5,
+      "size": 1.0,
+      "start_period": 3
+     }
+    }
+   ]
+  },
+  "model_id": "economy.nk3",
+  "model_version": "1.0.0",
+  "output_digest": "9eda46f6f55cab510a83dbecd53fd5a58258b727332fbf776fbc5d312f7a7716",
+  "summary": {
+   "alternating_mode": true,
+   "eigenvalues": [
+    0.7713018532860133,
+    -0.25930185328601335
+   ],
+   "final_inflation_gap": 2.0833423192118894,
+   "final_output_gap": -8.881316127735172e-06,
+   "final_rate_gap": 2.5000085627252355,
+   "final_unemployment_gap": 3.5525264510940687e-06,
+   "spectral_radius": 0.7713018532860133,
+   "stability_margin": 1.312,
+   "steady_state_inflation_gap": 2.0833333333333335,
+   "steady_state_rate_gap": 2.5
+  }
+ },
+ {
+  "environment": {
+   "cpu": "Intel(R) Xeon(R) Processor @ 2.10GHz",
+   "numpy_version": "2.5.4",
+   "platform": "linux-x86_64",
+   "scipy_version": "1.18.1"
+  },
+  "inputs": {
+   "horizon": 40,
+   "parameters": {
+    "a": 0.8,
+    "beta": 2.5,
+    "kappa": 0.3,
+    "phi_pi": 1.2,
+    "phi_x": 0.25
+   },
+   "persistence": 0.6,
+   "preset": "cost_push.persistent"
+  },
+  "model_id": "economy.nk3.impulse_responses",
+  "model_version": "1.0.0",
+  "output_digest": "b13996894255a428224ecdf26dcd4d6dcc2bd47c37509c76c8438871b929c97a",
+  "summary": {
+   "asymptotic_half_life": 2.669282439038206,
+   "inflation_gap": {
+    "cumulative": 10.416094623360944,
+    "half_life": 5,
+    "half_life_reason": null,
+    "peak_lag": 2,
+    "peak_value": 1.3517439999999998,
+    "steady_state": 0.0
+   },
+   "output_gap": {
+    "cumulative": -8.332767948503129,
+    "half_life": 5,
+    "half_life_reason": null,
+    "peak_lag": 3,
+    "peak_value": -1.08417024,
+    "steady_state": 0.0
+   },
+   "rate_gap": {
+    "cumulative": 10.41612156090735,
+    "half_life": 5,
+    "half_life_reason": null,
+    "peak_lag": 2,
+    "peak_value": 1.3552127999999997,
+    "steady_state": 0.0
+   },
+   "sacrifice_ratio": 4.665113518711611,
+   "sacrifice_ratio_peak_lag": 2,
+   "sacrifice_ratio_reason": null,
+   "sacrifice_ratio_trough_lag": 39,
+   "unemployment_gap": {
+    "cumulative": 3.333107179401252,
+    "half_life": 5,
+    "half_life_reason": null,
+    "peak_lag": 3,
+    "peak_value": 0.433668096,
+    "steady_state": 0.0
+   }
+  }
+ },
+ {
+  "environment": {
+   "cpu": "Intel(R) Xeon(R) Processor @ 2.30GHz",
+   "numpy_version": "2.5.4",
+   "platform": "linux-x86_64",
+   "scipy_version": "1.18.1"
+  },
+  "inputs": {
+   "horizon": 40,
+   "persistence": 0.7,
+   "preset": "demand.persistent"
+  },
+  "model_id": "economy.nk3.schools",
+  "model_version": "1.0.0",
+  "output_digest": "d36437a7bdc22cc8eeda7c6a42b79671a2947ebae453bf3d2ce1c9ae65d99e76",
+  "summary": {
+   "keynesian": {
+    "asymptotic_half_life": 13.513407333964874,
+    "inflation_gap": {
+     "cumulative": 11.37994974201416,
+     "half_life": 17,
+     "half_life_reason": null,
+     "peak_lag": 5,
+     "peak_value": 0.4939543124999998,
+     "steady_state": 0.0
+    },
+    "output_gap": {
+     "cumulative": 0.5140460795381088,
+     "half_life": 2,
+     "half_life_reason": null,
+     "peak_lag": 0,
+     "peak_value": 1.0,
+     "steady_state": 0.0
+    },
+    "rate_gap": {
+     "cumulative": 5.68997487100708,
+     "half_life": 17,
+     "half_life_reason": null,
+     "peak_lag": 5,
+     "peak_value": 0.2469771562499999,
+     "steady_state": 0.0
+    },
+    "sacrifice_ratio": 4.999999999999998,
+    "sacrifice_ratio_peak_lag": 5,
+    "sacrifice_ratio_reason": null,
+    "sacrifice_ratio_trough_lag": 39,
+    "unemployment_gap": {
+     "cumulative": -0.2570230397690544,
+     "half_life": 2,
+     "half_life_reason": null,
+     "peak_lag": 0,
+     "peak_value": -0.5,
+     "steady_state": 0.0
+    }
+   },
+   "monetarist": {
+    "asymptotic_half_life": 1.9433582098747315,
+    "inflation_gap": {
+     "cumulative": 4.444434616549679,
+     "half_life": 5,
+     "half_life_reason": null,
+     "peak_lag": 1,
+     "peak_value": 0.6625,
+     "steady_state": 0.0
+    },
+    "output_gap": {
+     "cumulative": 8.397843978991126e-06,
+     "half_life": 1,
+     "half_life_reason": null,
+     "peak_lag": 0,
+     "peak_value": 1.0,
+     "steady_state": 0.0
+    },
+    "rate_gap": {
+     "cumulative": 2.2222173082748395,
+     "half_life": 5,
+     "half_life_reason": null,
+     "peak_lag": 1,
+     "peak_value": 0.33125,
+     "steady_state": 0.0
+    },
+    "sacrifice_ratio": 2.0,
+    "sacrifice_ratio_peak_lag": 1,
+    "sacrifice_ratio_reason": null,
+    "sacrifice_ratio_trough_lag": 39,
+    "unemployment_gap": {
+     "cumulative": -4.198921989495563e-06,
+     "half_life": 1,
+     "half_life_reason": null,
+     "peak_lag": 0,
+     "peak_value": -0.5,
+     "steady_state": 0.0
+    }
+   },
+   "new_classical": {
+    "asymptotic_half_life": 1.9433582098747315,
+    "inflation_gap": {
+     "cumulative": 6.666661714706629,
+     "half_life": 4,
+     "half_life_reason": null,
+     "peak_lag": 0,
+     "peak_value": 1.5,
+     "steady_state": 0.0
+    },
+    "output_gap": {
+     "cumulative": 1.4148457247453727e-06,
+     "half_life": 1,
+     "half_life_reason": null,
+     "peak_lag": 0,
+     "peak_value": 1.0,
+     "steady_state": 0.0
+    },
+    "rate_gap": {
+     "cumulative": 3.3333308573533147,
+     "half_life": 4,
+     "half_life_reason": null,
+     "peak_lag": 0,
+     "peak_value": 0.75,
+     "steady_state": 0.0
+    },
+    "sacrifice_ratio": 0.6666666666666666,
+    "sacrifice_ratio_peak_lag": 0,
+    "sacrifice_ratio_reason": null,
+    "sacrifice_ratio_trough_lag": 39,
+    "unemployment_gap": {
+     "cumulative": -7.074228623726864e-07,
+     "half_life": 1,
+     "half_life_reason": null,
+     "peak_lag": 0,
+     "peak_value": -0.5,
+     "steady_state": 0.0
+    }
+   }
+  }
+ },
+ {
+  "environment": {
+   "cpu": "Intel(R) Xeon(R) Processor @ 2.10GHz",
+   "numpy_version": "2.5.4",
+   "platform": "linux-x86_64",
+   "scipy_version": "1.18.1"
+  },
+  "inputs": {
+   "horizon": 30,
+   "n_paths": 500,
+   "parameters": {
+    "a": 0.8,
+    "beta": 2.5,
+    "kappa": 0.3,
+    "phi_pi": 1.2,
+    "phi_x": 0.25
+   },
+   "seed": 20261202,
+   "shocks": [
+    {
+     "kind": "demand",
+     "persistence": 0.6,
+     "sigma": 1.5
+    },
+    {
+     "kind": "monetary",
+     "persistence": 0.3,
+     "sigma": 0.5
+    }
+   ]
+  },
+  "model_id": "economy.nk3.monte_carlo",
+  "model_version": "1.0.0",
+  "output_digest": "081abf98a60d2581642761af6b538a247f78309c930b6d4b9431261a1d016388",
+  "summary": {
+   "inflation_gap": {
+    "coverage_90_count": 454,
+    "exact_sd": 1.1918174686185423,
+    "mc_mean": 0.10093370580155031,
+    "mc_q05": -1.819947993717611,
+    "mc_q50": 0.12044669934606224,
+    "mc_q95": 1.9577049561293773,
+    "mc_sd": 1.1668478594406233
+   },
+   "n_paths": 500,
+   "output_gap": {
+    "coverage_90_count": 449,
+    "exact_sd": 1.6461075987429699,
+    "mc_mean": -0.10865252920853409,
+    "mc_q05": -2.8435530304084016,
+    "mc_q50": -0.09219208057433814,
+    "mc_q95": 2.4757735847286404,
+    "mc_sd": 1.6140645992651887
+   },
+   "rate_gap": {
+    "coverage_90_count": 455,
+    "exact_sd": 1.6273305540494611,
+    "mc_mean": 0.08426239058415992,
+    "mc_q05": -2.4974702738540677,
+    "mc_q50": 0.05130608519966083,
+    "mc_q95": 2.6891254147992063,
+    "mc_sd": 1.5826007321622162
+   },
+   "unemployment_gap": {
+    "coverage_90_count": 449,
+    "exact_sd": 0.658443039497188,
+    "mc_mean": 0.04346101168341364,
+    "mc_q05": -0.9903094338914563,
+    "mc_q50": 0.03687683222973526,
+    "mc_q95": 1.1374212121633607,
+    "mc_sd": 0.6456258397060756
+   }
+  }
+ },
+ {
+  "environment": {
+   "cpu": "Intel(R) Xeon(R) Processor @ 2.10GHz",
+   "numpy_version": "2.5.4",
+   "platform": "linux-x86_64",
+   "scipy_version": "1.18.1"
+  },
+  "inputs": {
+   "delta": 0.2,
+   "horizon": 30,
+   "lower": 0.2,
+   "n_points": 25,
+   "outcome": "cumulative_unemployment",
+   "parameters": {
+    "a": 0.8,
+    "beta": 2.5,
+    "kappa": 0.3,
+    "phi_pi": 1.2,
+    "phi_x": 0.15
+   },
+   "persistence": 0.4,
+   "preset": "monetary.persistent",
+   "sweep_parameter": "a",
+   "upper": 4.0
+  },
+  "model_id": "economy.nk3.sensitivity",
+  "model_version": "1.0.0",
+  "output_digest": "4b11c2857758b53c38f4df7f8d3f3d89145ce7ef2262f8e60d180a3235a2bc9a",
+  "summary": {
+   "base_value": 0.00019047259747423628,
+   "interior_peaks": 1,
+   "maximum": {
+    "at": 2.8916666666666666,
+    "value": 0.088945592845222
+   },
+   "minimum": {
+    "at": 1.9794119209162018,
+    "value": 6.122742342641715e-08
+   },
+   "tornado": {
+    "a": {
+     "high": 5.15064276571725e-05,
+     "low": 0.0007120919756669531,
+     "swing": 0.0006605855480097807
+    },
+    "beta": {
+     "high": 0.00015872716456184045,
+     "low": 0.0002380907468428162,
+     "swing": 7.936358228097576e-05
+    },
+    "kappa": {
+     "high": 3.305265809471787e-05,
+     "low": 0.0010305530185356021,
+     "swing": 0.0009975003604408843
+    },
+    "phi_pi": {
+     "high": 3.305265809471787e-05,
+     "low": 0.0010305530185356021,
+     "swing": 0.0009975003604408843
+    },
+    "phi_x": {
+     "high": 0.00023132206830109726,
+     "low": 0.00015441051410661737,
+     "swing": 7.69115541944799e-05
+    }
+   },
+   "undefined_points": 7
+  }
+ },
+ {
+  "environment": {
+   "cpu": "Intel(R) Xeon(R) Processor @ 2.10GHz",
+   "numpy_version": "2.5.4",
+   "platform": "linux-x86_64",
+   "scipy_version": "1.18.1"
+  },
+  "inputs": {
+   "blocks": [
+    {
+     "mass": 1.7,
+     "v0": 2.9,
+     "width": 0.6,
+     "x0": -2.3
+    },
+    {
+     "mass": 0.45,
+     "v0": -0.7,
+     "width": 0.35,
+     "x0": 0.4
+    },
+    {
+     "mass": 3.1,
+     "v0": -1.6,
+     "width": 0.9,
+     "x0": 2.2
+    }
+   ],
+   "duration": 7.5,
+   "left_wall": -4.1,
+   "max_events": 300,
+   "n_samples": 57,
+   "restitution": 0.83,
+   "right_wall": 5.3,
+   "wall_restitution": 0.97
+  },
+  "model_id": "physics.collisions.line",
+  "model_version": "1.0.0",
+  "output_digest": "1b70d9b50611a9e6a4241714ecd49832f74b947edfc6910d915b4131f9ce18ce",
+  "summary": {
+   "collapse_flag": false,
+   "dke_total": -9.724351485078662,
+   "events_total": 11,
+   "ke_end": 1.5023985149213421,
+   "p_end": 0.15116534162096462,
+   "simultaneous_events": 0,
+   "stopped_reason": "duration",
+   "t_end": 7.5,
+   "v_end": [
+    -0.5265456204200369,
+    -1.7832187249693936,
+    0.5963681685713724
+   ],
+   "wall_events": 2,
+   "wall_impulse_total": 0.4961653416209657
+  }
+ },
+ {
+  "environment": {
+   "cpu": "Intel(R) Xeon(R) Processor @ 2.10GHz",
+   "numpy_version": "2.5.4",
+   "platform": "linux-x86_64",
+   "scipy_version": "1.18.1"
+  },
+  "inputs": {
+   "box_height": 4.9,
+   "box_width": 5.3,
+   "discs": [
+    {
+     "mass": 1.3,
+     "radius": 0.35,
+     "vx0": 2.3,
+     "vy0": 0.9,
+     "x0": 1.1,
+     "y0": 1.7
+    },
+    {
+     "mass": 0.6,
+     "radius": 0.25,
+     "vx0": -0.8,
+     "vy0": 1.4,
+     "x0": 3.4,
+     "y0": 2.1
+    },
+    {
+     "mass": 2.2,
+     "radius": 0.45,
+     "vx0": 0.4,
+     "vy0": -1.9,
+     "x0": 2.6,
+     "y0": 3.8
+    }
+   ],
+   "duration": 6.5,
+   "jam_rule": "resting_contact",
+   "max_events": 400,
+   "n_samples": 61,
+   "restitution": 0.87,
+   "wall_restitution": 0.95
+  },
+  "model_id": "physics.collisions.discs",
+  "model_version": "1.1.0",
+  "output_digest": "4578da6356fcf815e90924480e24ebcdeff9471cb02c32f9a9e816c764ac1c18",
+  "summary": {
+   "collapse_flag": false,
+   "dke_total": -4.660996712020034,
+   "events_total": 16,
+   "jam_events": 0,
+   "ke_end": 4.231003287979966,
+   "p_end": [
+    -2.494640703916216,
+    0.42064936862457053
+   ],
+   "simultaneous_events": 0,
+   "stopped_reason": "duration",
+   "t_end": 6.5,
+   "v_end": [
+    [
+     -0.9658829012650654,
+     -0.9524929949879057
+    ],
+    [
+     0.7343948531480842,
+     2.727516915243106
+    ],
+    [
+     -0.763468110982037,
+     0.01017277861953847
+    ]
+   ],
+   "wall_events": 11,
+   "wall_impulse_total": [
+    -5.884640703916216,
+    2.5906493686245735
+   ]
+  }
+ },
+ {
+  "environment": {
+   "cpu": "Intel(R) Xeon(R) Processor @ 2.10GHz",
+   "numpy_version": "2.5.4",
+   "platform": "linux-x86_64",
+   "scipy_version": "1.18.1"
+  },
+  "inputs": {
+   "duration": 440000.0,
+   "m1": 3.1e+24,
+   "m2": 7.7e+23,
+   "n_samples": 97,
+   "vx0": -1900.0,
+   "vy0": -3500.0,
+   "x0": 23000000.0,
+   "y0": -11000000.0
+  },
+  "model_id": "physics.orbits.two_body",
+  "model_version": "1.0.0",
+  "output_digest": "62d574a970e35a6caf6af8f609d470e4309404bfe7046d82e07a1d10c8cfda82",
+  "summary": {
+   "a": 58672045.87867911,
+   "apoapsis_passages": 2,
+   "e": 0.5670398183751298,
+   "energy": -2201179.5066265296,
+   "h": -101400000000.0,
+   "periapsis_passages": 3,
+   "period": 175698.62887462202,
+   "vx_end": 607.739877621481,
+   "vy_end": 920.3258734794375,
+   "x_end": -76602654.1780637,
+   "y_end": 50845100.87385779
+  }
+ },
+ {
+  "environment": {
+   "cpu": "Intel(R) Xeon(R) Processor @ 2.30GHz",
+   "numpy_version": "2.5.4",
+   "platform": "linux-x86_64",
+   "scipy_version": "1.18.1"
+  },
+  "inputs": {
+   "m1": 3.1e+24,
+   "m2": 7.7e+23,
+   "methods": [
+    "euler",
+    "rk4",
+    "symplectic_euler",
+    "velocity_verlet"
+   ],
+   "orbits": 6,
+   "steps_per_orbit": [
+    24,
+    300
+   ],
+   "vx0": -1900.0,
+   "vy0": -3500.0,
+   "x0": 23000000.0,
+   "y0": -11000000.0
+  },
+  "model_id": "physics.orbits.integrators",
+  "model_version": "1.0.0",
+  "output_digest": "6761860380743cc2d67a30b641be7c75fe9a81233d6992766ef70eca18192b1a",
+  "summary": {
+   "e": 0.5670398183751298,
+   "period": 175698.62887462202,
+   "runs": {
+    "euler@24": {
+     "max_abs_angular_momentum_error": 0.0,
+     "max_abs_energy_error": 0.0,
+     "max_lrl_error": 0.0,
+     "max_position_error": 2.356080457693621e-08,
+     "n_completed": 0,
+     "orbits_completed": 0,
+     "stop_reason": "escape"
+    },
+    "euler@300": {
+     "max_abs_angular_momentum_error": 0.2831505510518381,
+     "max_abs_energy_error": 0.7668518321642482,
+     "max_lrl_error": 0.3138447829360483,
+     "max_position_error": 485210742.84196424,
+     "n_completed": 1800,
+     "orbits_completed": 6,
+     "stop_reason": null
+    },
+    "rk4@24": {
+     "max_abs_angular_momentum_error": 0.8208559373985075,
+     "max_abs_energy_error": 11.264653202002819,
+     "max_lrl_error": 1.0678001395731576,
+     "max_position_error": 116390396.12880011,
+     "n_completed": 136,
+     "orbits_completed": 5,
+     "stop_reason": "escape"
+    },
+    "rk4@300": {
+     "max_abs_angular_momentum_error": 3.2539334494686694e-07,
+     "max_abs_energy_error": 3.085189479894666e-06,
+     "max_lrl_error": 7.489417920511567e-06,
+     "max_position_error": 12554.21806119751,
+     "n_completed": 1800,
+     "orbits_completed": 6,
+     "stop_reason": null
+    },
+    "symplectic_euler@24": {
+     "max_abs_angular_momentum_error": 0.0,
+     "max_abs_energy_error": 0.0,
+     "max_lrl_error": 0.0,
+     "max_position_error": 2.356080457693621e-08,
+     "n_completed": 0,
+     "orbits_completed": 0,
+     "stop_reason": "escape"
+    },
+    "symplectic_euler@300": {
+     "max_abs_angular_momentum_error": 2.7086607803254438e-15,
+     "max_abs_energy_error": 0.0632340477985106,
+     "max_lrl_error": 0.0528970140525766,
+     "max_position_error": 71315790.41016321,
+     "n_completed": 1800,
+     "orbits_completed": 6,
+     "stop_reason": null
+    },
+    "velocity_verlet@24": {
+     "max_abs_angular_momentum_error": 9.02886926775148e-16,
+     "max_abs_energy_error": 0.541614306768495,
+     "max_lrl_error": 0.58992771488274,
+     "max_position_error": 226168081.4455707,
+     "n_completed": 144,
+     "orbits_completed": 6,
+     "stop_reason": null
+    },
+    "velocity_verlet@300": {
+     "max_abs_angular_momentum_error": 3.611547707100592e-15,
+     "max_abs_energy_error": 0.002229737573270592,
+     "max_lrl_error": 0.008192078247945553,
+     "max_position_error": 13588034.183689442,
+     "n_completed": 1800,
+     "orbits_completed": 6,
+     "stop_reason": null
+    }
+   }
+  }
+ },
+ {
+  "environment": {
+   "cpu": "Intel(R) Xeon(R) Processor @ 2.30GHz",
+   "numpy_version": "2.5.4",
+   "platform": "linux-x86_64",
+   "scipy_version": "1.18.1"
+  },
+  "inputs": {
+   "contact_time": 0.05,
+   "setup": {
+    "e": 0.35,
+    "kind": "collision_1d",
+    "m1": 0.7,
+    "m2": 2.9,
+    "u1": 3.3,
+    "u2": -1.9
+   }
+  },
+  "model_id": "physics.foundations.collisions",
+  "model_version": "1.0.0",
+  "output_digest": "0a8c1102c0811469e4f73dbf5d72eefc270ef3fee1281890dd84fd07739390e5",
+  "summary": {
+   "impulse_magnitude": 3.958499999999999,
+   "ke_after": 2.356135,
+   "ke_before": 9.046,
+   "ke_change": -6.689864999999998,
+   "kind": "collision_1d",
+   "outcome": "inelastic",
+   "v1x": -2.355,
+   "v1y": 0.0,
+   "v2x": -0.5350000000000003,
+   "v2y": 0.0
+  }
+ },
+ {
+  "environment": {
+   "cpu": "Intel(R) Xeon(R) Processor @ 2.10GHz",
+   "numpy_version": "2.5.4",
+   "platform": "linux-x86_64",
+   "scipy_version": "1.18.1"
+  },
+  "inputs": {
+   "scale": -0.5,
+   "shift": 2.5,
+   "values": [
+    3.7,
+    -1.2,
+    3.7,
+    0.4,
+    19.5,
+    2.25,
+    1.1
+   ]
+  },
+  "model_id": "quant.foundations.descriptive",
+  "model_version": "1.0.0",
+  "output_digest": "3c320372f99aa652859dc68b1e4dc044a4efb59fa2eec544d3d7c594e79dcf4c",
+  "summary": {
+   "ib_q1": 0.4,
+   "ib_q3": 3.7,
+   "ib_standard_deviation": 6.454258205215518,
+   "mean": 4.207142857142857,
+   "median": 2.25,
+   "n": 7,
+   "outliers": 1
+  }
+ },
+ {
+  "environment": {
+   "cpu": "Intel(R) Xeon(R) Processor @ 2.10GHz",
+   "numpy_version": "2.5.4",
+   "platform": "linux-x86_64",
+   "scipy_version": "1.18.1"
+  },
+  "inputs": {
+   "demand_intercept": 830.5,
+   "demand_shift": -47.5,
+   "demand_slope": 17.3,
+   "income": 1730.0,
+   "income_change_pct": 12.5,
+   "income_effect": -0.0625,
+   "price_change_pct": -7.5,
+   "price_gap": 1.35,
+   "supply_intercept": -61.25,
+   "supply_shift": 23.75,
+   "supply_slope": 41.9
+  },
+  "model_id": "economy.foundations.market",
+  "model_version": "1.0.0",
+  "output_digest": "cc1e5bea3c2cc7f8e68793f96c04e0f499b84883d0d69a2e74dc72dafdeb0104",
+  "summary": {
+   "consumer_surplus_after": 8528.726913038587,
+   "equilibrium_price_after": 13.859797297297296,
+   "equilibrium_price_before": 15.063344594594595,
+   "equilibrium_quantity_after": 543.2255067567567,
+   "equilibrium_quantity_before": 569.9041385135134,
+   "examined_price": 15.209797297297296,
+   "excess_demand": -79.91999999999996,
+   "ped_ib": -0.50614429905784,
+   "pes_ib": 1.062521829834843,
+   "producer_surplus_after": 3521.407532113784,
+   "revenue_change": -315.3854806935742,
+   "yed": -0.20798448574154413
+  }
+ },
+ {
+  "environment": {
+   "cpu": "Intel(R) Xeon(R) Processor @ 2.30GHz",
+   "numpy_version": "2.5.4",
+   "platform": "linux-x86_64",
+   "scipy_version": "1.18.1"
+  },
+  "inputs": {
+   "setup": {
+    "big_m": 6.42e+23,
+    "kind": "circular_orbit",
+    "m": 1.07e+16,
+    "r": 9380000.0,
+    "r_new": 23500000.0,
+    "radius": 3390000.0
+   }
+  },
+  "model_id": "physics.foundations.gravity",
+  "model_version": "1.0.0",
+  "output_digest": "39d97ff48dd7bc8a7afb594da5f7b5836973263f7691ebba5bd2d47fbcc7382f",
+  "summary": {
+   "change_energy": 1.4684478570303498e+22,
+   "engine_e": 1.6666666047271406e-08,
+   "engine_period": 27574.886630475106,
+   "escape_speed": 3022.622803803428,
+   "g_orbit": 0.48700685576079394,
+   "kind": "circular_orbit",
+   "period": 27574.887549637966,
+   "speed": 2137.317081538499,
+   "total_energy": -2.4439465042643924e+22
+  }
+ },
+ {
+  "environment": {
+   "cpu": "Intel(R) Xeon(R) Processor @ 2.30GHz",
+   "numpy_version": "2.5.4",
+   "platform": "linux-x86_64",
+   "scipy_version": "1.18.1"
+  },
+  "inputs": {
+   "setup": {
+    "g": 3.7,
+    "kind": "pendulum",
+    "length": 2.3,
+    "m": 0.35,
+    "phi": 0.0,
+    "theta0_deg": 23.0
+   }
+  },
+  "model_id": "physics.foundations.shm",
+  "model_version": "1.0.0",
+  "output_digest": "830fc7caf8a6acee6df9eadaa74bb88a5c7afe16e81b8f7c6478bd551be20646",
+  "summary": {
+   "kind": "pendulum",
+   "max_acceleration": 1.4852751934471748,
+   "max_speed": 1.1710352916208833,
+   "omega": 1.268343664853463,
+   "period": 4.953850822368013,
+   "period_exact": 5.004208636757396,
+   "total_energy": 0.23998163948878123
+  }
+ },
+ {
+  "environment": {
+   "cpu": "Intel(R) Xeon(R) Processor @ 2.10GHz",
+   "numpy_version": "2.5.4",
+   "platform": "linux-x86_64",
+   "scipy_version": "1.18.1"
+  },
+  "inputs": {
+   "setup": {
+    "angle_deg": 38.0,
+    "drag_coefficient": 0.02,
+    "g": 9.81,
+    "height": 2.1,
+    "kind": "projectile",
+    "mass": 0.43,
+    "speed": 17.5
+   }
+  },
+  "model_id": "physics.foundations.kinematics",
+  "model_version": "1.0.0",
+  "output_digest": "cc0e7019848077967cea5516f02b4a1878271eaf8d277b60054808e9fa8bd95b",
+  "summary": {
+   "drag_range": 30.655060230070216,
+   "impact_speed": 18.640064377571232,
+   "kind": "projectile",
+   "max_height": 8.016447998792094,
+   "range": 32.77498447969305,
+   "time_of_flight": 2.3766887030543744
+  }
+ },
+ {
+  "environment": {
+   "cpu": "Intel(R) Xeon(R) Processor @ 2.30GHz",
+   "numpy_version": "2.5.4",
+   "platform": "linux-x86_64",
+   "scipy_version": "1.18.1"
+  },
+  "inputs": {
+   "box_height": 4.2e-09,
+   "box_width": 4.4e-09,
+   "max_events": 10000,
+   "radius": 2e-10,
+   "seed": 7,
+   "species": [
+    {
+     "count": 6,
+     "mass": 6.6e-26
+    },
+    {
+     "count": 6,
+     "mass": 1.3e-26
+    }
+   ],
+   "start": "equal_speeds",
+   "temperature": 250.0
+  },
+  "model_id": "physics.kinetic.gas",
+  "model_version": "1.1.0",
+  "output_digest": "d8a798e1952d668769f3ae1adc7bf91db326000ae5d4ee8af232b96de8021f1d",
+  "summary": {
+   "equilibrated": true,
+   "eta": 0.09920818906073031,
+   "events": 10000,
+   "ke0": 4.141947e-20,
+   "ke_end": 4.141946999999941e-20,
+   "n": 12,
+   "pair_collisions_per_disc": 883.0,
+   "pair_events": 5298,
+   "simultaneous_events": 0,
+   "species": {
+    "0": {
+     "ks_pvalue": null,
+     "ks_statistic": null,
+     "samples": 40,
+     "temperature": 247.3825867371272
+    },
+    "1": {
+     "ks_pvalue": null,
+     "ks_statistic": null,
+     "samples": 53,
+     "temperature": 252.6174132628693
+    }
+   },
+   "t_end": 2.1499067770331263e-09,
+   "temperature": 249.99999999999997,
+   "z": 1.1834753625597785,
+   "z_se": 0.00354299717317671
+  }
+ },
+ {
+  "environment": {
+   "cpu": "Intel(R) Xeon(R) Processor @ 2.30GHz",
+   "numpy_version": "2.5.4",
+   "platform": "linux-x86_64",
+   "scipy_version": "1.18.1"
+  },
+  "inputs": {
+   "dataset": {
+    "byte_size": 349,
+    "sha256": "a6e388e91d3d69462d01581e0db05cd095828d48cba09546a09283077ba4245a"
+   },
+   "options": {
+    "column_types": [],
+    "delimiter": "comma",
+    "missing_markers": [
+     "N/A",
+     "NA",
+     "NaN",
+     "None",
+     "null"
+    ]
+   },
+   "recipe": {
+    "sha256": "f7ad8e9e2644faafb4e3c2909d666f005de77f38d38f1d34aa4d07d564efa925",
+    "steps": 4
+   }
+  },
+  "model_id": "quant.data.clean",
+  "model_version": "1.0.0",
+  "output_digest": "f9123dc33e2817fdf0c4b8aabbd89a8061c1251bd7b7085518fefb18fcf883de",
+  "summary": {
+   "cells_changed": 0,
+   "columns": 6,
+   "duplicate_rows": 0,
+   "missing_cells": 2,
+   "rows": 6,
+   "rows_in": 10,
+   "sample_id": "messy_survey",
+   "source": "sample"
+  }
+ },
+ {
+  "environment": {
+   "cpu": "Intel(R) Xeon(R) Processor @ 2.30GHz",
+   "numpy_version": "2.5.4",
+   "platform": "linux-x86_64",
+   "scipy_version": "1.18.1"
+  },
+  "inputs": {
+   "columns": [
+    4,
+    3
+   ],
+   "dataset": {
+    "byte_size": 382,
+    "sha256": "78f4873f95afad908a219eb3e5ad133111b1b3f5c449a987033b09a6b21acd84"
+   },
+   "options": {
+    "column_types": [],
+    "delimiter": "comma",
+    "missing_markers": [
+     "N/A",
+     "NA",
+     "NaN",
+     "None",
+     "null"
+    ]
+   },
+   "recipe": {
+    "sha256": "16298fbec3ca2a0faaad4960fe2b67c7fc27cfc6e8702b9dae3d7b5333b86266",
+    "steps": 1
+   },
+   "time_column": 1
+  },
+  "model_id": "quant.data.explore",
+  "model_version": "1.0.0",
+  "output_digest": "be06e3c487e1ee4188105494adc48d06174ef3c8916b9bd212e219da8bb5a253",
+  "summary": {
+   "columns": 2,
+   "complete_rows": 12,
+   "gaps": 0,
+   "rows": 12,
+   "sample_id": "lab_measurements",
+   "shown_every_k": 1,
+   "source": "sample",
+   "time_rows_left_out": 0
+  }
+ },
+ {
+  "environment": {
+   "cpu": "Intel(R) Xeon(R) Processor @ 2.30GHz",
+   "numpy_version": "2.5.4",
+   "platform": "linux-x86_64",
+   "scipy_version": "1.18.1"
+  },
+  "inputs": {
+   "columns": [
+    4,
+    3,
+    0
+   ],
+   "confidence": 0.9,
+   "dataset": {
+    "byte_size": 382,
+    "sha256": "78f4873f95afad908a219eb3e5ad133111b1b3f5c449a987033b09a6b21acd84"
+   },
+   "options": {
+    "column_types": [],
+    "delimiter": "comma",
+    "missing_markers": [
+     "N/A",
+     "NA",
+     "NaN",
+     "None",
+     "null"
+    ]
+   },
+   "recipe": {
+    "sha256": "16298fbec3ca2a0faaad4960fe2b67c7fc27cfc6e8702b9dae3d7b5333b86266",
+    "steps": 1
+   }
+  },
+  "model_id": "quant.stats.correlation",
+  "model_version": "1.0.0",
+  "output_digest": "f11a00e7ea7da734116725715f2b10526f160457add4e368249c289717619316",
+  "summary": {
+   "clipped": 0,
+   "columns": 3,
+   "pairs": 3,
+   "pairs_with_pearson": 3,
+   "rows": 12,
+   "sample_id": "lab_measurements",
+   "source": "sample"
+  }
+ },
+ {
+  "environment": {
+   "cpu": "Intel(R) Xeon(R) Processor @ 2.30GHz",
+   "numpy_version": "2.5.4",
+   "platform": "linux-x86_64",
+   "scipy_version": "1.18.1"
+  },
+  "inputs": {
+   "confidence": 0.95,
+   "n": 15,
+   "replications": 400,
+   "rho": 0.6,
+   "scenario": "normal",
+   "seed": 77
+  },
+  "model_id": "quant.stats.correlation.coverage",
+  "model_version": "1.0.0",
+  "output_digest": "976eff61e87c643f252fa17b694f0068852bb381cc97fd6e7e4cbc59ac564be7",
+  "summary": {
+   "pearson_hits": 378,
+   "replications": 400,
+   "spearman_hits": 387
+  }
+ },
+ {
+  "environment": {
+   "cpu": "Intel(R) Xeon(R) Processor @ 2.10GHz",
+   "numpy_version": "2.5.4",
+   "platform": "linux-x86_64",
+   "scipy_version": "1.18.1"
+  },
+  "inputs": {
+   "confidence": 0.95,
+   "dataset": {
+    "byte_size": 382,
+    "sha256": "78f4873f95afad908a219eb3e5ad133111b1b3f5c449a987033b09a6b21acd84"
+   },
+   "intercept": true,
+   "options": {
+    "column_types": [],
+    "delimiter": "comma",
+    "missing_markers": [
+     "N/A",
+     "NA",
+     "NaN",
+     "None",
+     "null"
+    ]
+   },
+   "predictors": [
+    3
+   ],
+   "recipe": {
+    "sha256": "fb1550bc1ded647e016aa3b83772e26fff3d10827f5e688a27914e9e099fac50",
+    "steps": 1
+   },
+   "response": 4,
+   "robust": [
+    "HC1",
+    "HC3"
+   ],
+   "time_column": 1
+  },
+  "model_id": "quant.stats.ols",
+  "model_version": "1.0.0",
+  "output_digest": "b8fcdba490a0d1ee4e5466c665f90f9caa5de562beb5263620d492f35e10160e",
+  "summary": {
+   "coefficients": 2,
+   "perfect": false,
+   "rows": 12,
+   "rows_used": 12,
+   "sample_id": "lab_measurements",
+   "source": "sample"
+  }
+ },
+ {
+  "environment": {
+   "cpu": "Intel(R) Xeon(R) Processor @ 2.10GHz",
+   "numpy_version": "2.5.4",
+   "platform": "linux-x86_64",
+   "scipy_version": "1.18.1"
+  },
+  "inputs": {
+   "confidence": 0.95,
+   "n": 12,
+   "replications": 300,
+   "scenario": "unequal",
+   "seed": 77
+  },
+  "model_id": "quant.stats.ols.coverage",
+  "model_version": "1.0.0",
+  "output_digest": "f9e21d8ef7d37fd61e7ec912a52a2f197766990cebb4c82b4e4e0861aebabda6",
+  "summary": {
+   "classical_hits": 203,
+   "hc3_hits": 272,
+   "replications": 300
+  }
+ },
+ {
+  "environment": {
+   "cpu": "Intel(R) Xeon(R) Processor @ 2.10GHz",
+   "numpy_version": "2.5.4",
+   "platform": "linux-x86_64",
+   "scipy_version": "1.18.1"
+  },
+  "inputs": {
+   "annualise": null,
+   "column": 1,
+   "dataset": {
+    "byte_size": 2748,
+    "sha256": "c8d621f5f73d5f0245ea4cc79bd2551e639cf611a590bea08e5c6089ba009f5f"
+   },
+   "deterministic": "ct",
+   "lags": null,
+   "options": {
+    "column_types": [],
+    "delimiter": "comma",
+    "missing_markers": [
+     "N/A",
+     "NA",
+     "NaN",
+     "None",
+     "null"
+    ]
+   },
+   "period": 12,
+   "recipe": {
+    "sha256": "4430e7786edc0f8419f02e909c15422ebf572287a58132d8f6f33250ce053121",
+    "steps": 0
+   },
+   "stl_robust": false,
+   "time_column": 0,
+   "transform": "log",
+   "window": null
+  },
+  "model_id": "quant.series.analyse",
+  "model_version": "1.0.0",
+  "output_digest": "decb2e9b7bb05a4d4d11232b0e62c22460fa769d00d7c21555088021a0d8fb58",
+  "summary": {
+   "adf_ran": true,
+   "kpss_ran": true,
+   "lags": 21,
+   "ljung_box_h": 24,
+   "n": 144,
+   "rows": 144,
+   "sample_id": "monthly_season",
+   "source": "sample",
+   "statsmodels_version": "0.15.0",
+   "stl_ran": true
+  }
+ },
+ {
+  "environment": {
+   "cpu": "Intel(R) Xeon(R) Processor @ 2.30GHz",
+   "numpy_version": "2.5.4",
+   "platform": "linux-x86_64",
+   "scipy_version": "1.18.1"
+  },
+  "inputs": {
+   "ar_order": null,
+   "column": 1,
+   "dataset": {
+    "byte_size": 2748,
+    "sha256": "c8d621f5f73d5f0245ea4cc79bd2551e639cf611a590bea08e5c6089ba009f5f"
+   },
+   "horizon": 12,
+   "initial": null,
+   "log": true,
+   "methods": null,
+   "options": {
+    "column_types": [],
+    "delimiter": "comma",
+    "missing_markers": [
+     "N/A",
+     "NA",
+     "NaN",
+     "None",
+     "null"
+    ]
+   },
+   "origins": 10,
+   "period": 12,
+   "recipe": {
+    "sha256": "4430e7786edc0f8419f02e909c15422ebf572287a58132d8f6f33250ce053121",
+    "steps": 0
+   },
+   "time_column": 0
+  },
+  "model_id": "quant.series.forecast",
+  "model_version": "1.0.0",
+  "output_digest": "9d00098d1cc56d7a560c8bb9f5fa4b9e6e2c376ce1065ecbc8cefc2422202243",
+  "summary": {
+   "ar_order": 12,
+   "horizon": 12,
+   "initial": 72,
+   "methods": [
+    "mean",
+    "naive",
+    "seasonal_naive",
+    "drift",
+    "ar"
+   ],
+   "origins_used": 10,
+   "rows": 144,
+   "sample_id": "monthly_season",
+   "source": "sample",
+   "t": 144
+  }
+ },
+ {
+  "environment": {
+   "cpu": "Intel(R) Xeon(R) Processor @ 2.30GHz",
+   "numpy_version": "2.5.4",
+   "platform": "linux-x86_64",
+   "scipy_version": "1.18.1"
+  },
+  "inputs": {
+   "horizon": 3,
+   "level": 0.95,
+   "n": 40,
+   "replications": 300,
+   "scenario": "ar1",
+   "seed": 21
+  },
+  "model_id": "quant.series.forecast.coverage",
+  "model_version": "1.0.0",
+  "output_digest": "4c8f1aa54e3f1c4507fae409af453c67ccced62f423afc55d59e14d31c52058e",
+  "summary": {
+   "ar1_fitted_hits": 285,
+   "ar1_known_parameters_hits": 290,
+   "replications": 300
+  }
+ },
+ {
+  "environment": {
+   "cpu": "Intel(R) Xeon(R) Processor @ 2.10GHz",
+   "numpy_version": "2.5.4",
+   "platform": "linux-x86_64",
+   "scipy_version": "1.18.1"
+  },
+  "inputs": {
+   "column": 1,
+   "cost_bps": 5.0,
+   "dataset": {
+    "byte_size": 19430,
+    "sha256": "ecf9f44afbe766fbfc3d19a8123ac6d17f2ac32efab1d6b5f0e5118d8ab97574"
+   },
+   "direction": "long_short",
+   "options": {
+    "column_types": [],
+    "delimiter": "comma",
+    "missing_markers": [
+     "N/A",
+     "NA",
+     "NaN",
+     "None",
+     "null"
+    ]
+   },
+   "periods_per_year": null,
+   "recipe": {
+    "sha256": "4430e7786edc0f8419f02e909c15422ebf572287a58132d8f6f33250ce053121",
+    "steps": 0
+   },
+   "strategy": {
+    "entry": 1.5,
+    "kind": "mean_reversion",
+    "window": 20
+   },
+   "time_column": 0
+  },
+  "model_id": "quant.backtest.run",
+  "model_version": "1.0.0",
+  "output_digest": "fbca33f5c86b36773a3681d5a498dda8a848725107a1eb63b1fce0c4db516d15",
+  "summary": {
+   "benchmark_total_return": -0.015605572430543946,
+   "break_even_status": "value",
+   "direction": "long_short",
+   "max_drawdown": 0.14350928163980115,
+   "periods": 979,
+   "periods_per_year": 252,
+   "rows": 1000,
+   "ruined": false,
+   "sample_id": "mean_reverting_prices",
+   "sharpe": 0.6703260541518613,
+   "source": "sample",
+   "strategy": "mean_reversion",
+   "total_return": 0.23048202760226744,
+   "trades": 203
+  }
+ },
+ {
+  "environment": {
+   "cpu": "Intel(R) Xeon(R) Processor @ 2.10GHz",
+   "numpy_version": "2.5.4",
+   "platform": "linux-x86_64",
+   "scipy_version": "1.18.1"
+  },
+  "inputs": {
+   "block": null,
+   "bootstrap_reps": 200,
+   "column": 1,
+   "cost_bps": 5.0,
+   "dataset": {
+    "byte_size": 19276,
+    "sha256": "b4564b8177893663f89ddbd1f0feef3a2c13422a1c1b530166d700d7be58f51d"
+   },
+   "direction": "long_short",
+   "grid": {
+    "kind": "momentum",
+    "lookback": [
+     5,
+     20,
+     60
+    ]
+   },
+   "options": {
+    "column_types": [],
+    "delimiter": "comma",
+    "missing_markers": [
+     "N/A",
+     "NA",
+     "NaN",
+     "None",
+     "null"
+    ]
+   },
+   "periods_per_year": null,
+   "recipe": {
+    "sha256": "4430e7786edc0f8419f02e909c15422ebf572287a58132d8f6f33250ce053121",
+    "steps": 0
+   },
+   "seed": 12345,
+   "split": {
+    "anchored": false,
+    "kind": "walk_forward",
+    "test": 125,
+    "train": 250
+   },
+   "time_column": 0
+  },
+  "model_id": "quant.backtest.walk_forward",
+  "model_version": "1.0.0",
+  "output_digest": "f93250fc3fbf4b60d850f30b4e0060919d5f1b7d609cf8465f5ea45f4161ae74",
+  "summary": {
+   "benchmark_total_return": 0.7744902721559834,
+   "block": 9,
+   "bootstrap_sharpe_high": 4.3530556360320904,
+   "bootstrap_sharpe_low": 0.811962388195031,
+   "chosen": [
+    2,
+    1,
+    0,
+    0,
+    2,
+    2
+   ],
+   "configurations": 3,
+   "direction": "long_short",
+   "folds": 6,
+   "lo_se": 0.6093066947682493,
+   "periods": 688,
+   "periods_per_year": 252,
+   "rows": 1000,
+   "ruined": false,
+   "rule": "momentum",
+   "sample_id": "momentum_prices",
+   "sharpe": 2.6165618750998423,
+   "source": "sample",
+   "split": "walk_forward",
+   "total_return": 2.1440716696041218,
+   "trades": 43
+  }
+ },
+ {
+  "environment": {
+   "cpu": "Intel(R) Xeon(R) Processor @ 2.10GHz",
+   "numpy_version": "2.5.4",
+   "platform": "linux-x86_64",
+   "scipy_version": "1.18.1"
+  },
+  "inputs": {
+   "bootstrap": true,
+   "bootstrap_reps": 200,
+   "n": 100,
+   "replications": 200,
+   "scenario": "ar1",
+   "seed": 12345,
+   "sharpe": 0.1
+  },
+  "model_id": "quant.backtest.walk_forward.coverage",
+  "model_version": "1.0.0",
+  "output_digest": "289b21315b4259360685c869017b51622dc907cb8fbf69f65a315c4dd8314845",
+  "summary": {
+   "bootstrap_hits": 177,
+   "lo_hits": 168,
+   "mertens_hits": 168,
+   "replications": 200
+  }
+ },
+ {
+  "environment": {
+   "cpu": "Intel(R) Xeon(R) Processor @ 2.30GHz",
+   "numpy_version": "2.5.4",
+   "platform": "linux-x86_64",
+   "scipy_version": "1.18.1"
+  },
+  "inputs": {
+   "column": 1,
+   "cost_bps": 5.0,
+   "dataset": {
+    "byte_size": 19276,
+    "sha256": "b4564b8177893663f89ddbd1f0feef3a2c13422a1c1b530166d700d7be58f51d"
+   },
+   "direction": "long_short",
+   "grid": {
+    "kind": "momentum",
+    "lookback": [
+     5,
+     20,
+     60
+    ]
+   },
+   "null_reps": 100,
+   "options": {
+    "column_types": [],
+    "delimiter": "comma",
+    "missing_markers": [
+     "N/A",
+     "NA",
+     "NaN",
+     "None",
+     "null"
+    ]
+   },
+   "periods_per_year": null,
+   "recipe": {
+    "sha256": "4430e7786edc0f8419f02e909c15422ebf572287a58132d8f6f33250ce053121",
+    "steps": 0
+   },
+   "seed": 12345,
+   "time_column": 0,
+   "train_share": 0.7
+  },
+  "model_id": "quant.backtest.overfit",
+  "model_version": "1.0.0",
+  "output_digest": "64b0f2c15ebbcecca880e403b24719c8dc3b32d022546b4f467d9be888f187e5",
+  "summary": {
+   "best": 1,
+   "best_out_of_sample_rank": 2,
+   "direction": "long_short",
+   "dsr": 0.9998272145417942,
+   "in_sample_sharpe": 2.7109315330151422,
+   "null_exceed": 0,
+   "null_reps": 100,
+   "out_of_sample_sharpe": 4.647536688358646,
+   "p_value": 0.009900990099009901,
+   "periods_per_year": 252,
+   "psr": 0.9999927143175497,
+   "rank_correlation": 0.5,
+   "rows": 1000,
+   "rule": "momentum",
+   "sample_id": "momentum_prices",
+   "seed": 12345,
+   "settings": 3,
+   "source": "sample",
+   "train_share": 0.7
+  }
+ },
+ {
+  "environment": {
+   "cpu": "Intel(R) Xeon(R) Processor @ 2.10GHz",
+   "numpy_version": "2.5.4",
+   "platform": "linux-x86_64",
+   "scipy_version": "1.18.1"
+  },
+  "inputs": {
+   "half_life": 4.7,
+   "half_lives": 5,
+   "n0": 73,
+   "runs": 12,
+   "seed": 20261214,
+   "steps_per_half_life": 3
+  },
+  "model_id": "physics.foundations.decay",
+  "model_version": "1.0.0",
+  "output_digest": "ba3de6aa9e535534a8c1ad8c44c9fd98876b06382575f65095d0763da23b9899",
+  "summary": {
+   "decay_constant": 0.1474781235233926,
+   "first_run_final": 2,
+   "half_life_first_run": 5.056060606060607,
+   "half_life_fit": 4.5010248329292635,
+   "half_life_mean": 4.557575757575758,
+   "mean_at_half_life": 35.5,
+   "mean_final": 2.1666666666666665
+  }
+ },
+ {
+  "environment": {
+   "cpu": "Intel(R) Xeon(R) Processor @ 2.30GHz",
+   "numpy_version": "2.5.4",
+   "platform": "linux-x86_64",
+   "scipy_version": "1.18.1"
+  },
+  "inputs": {
+   "a": 7.3,
+   "b": 2.9,
+   "delta_a": 0.4,
+   "delta_b": 0.35,
+   "error_shape": "uniform",
+   "exponent": 2.0,
+   "operation": "divide",
+   "samples": 20000,
+   "seed": 20261215
+  },
+  "model_id": "physics.foundations.uncertainty",
+  "model_version": "1.0.0",
+  "output_digest": "50ac33c15a9dc1c8e2abb56c2eecb801569977f2b464d30c51ff7aa7bb7d9577",
+  "summary": {
+   "exact_deviation": 0.5023664638269105,
+   "ib_absolute": 0.44173602853745536,
+   "mc_mean": 2.5332829952886606,
+   "mc_sd": 0.19502955761072893,
+   "quadrature_sd": 0.19263302303089008,
+   "value": 2.5172413793103448
+  }
+ },
+ {
+  "environment": {
+   "cpu": "Intel(R) Xeon(R) Processor @ 2.30GHz",
+   "numpy_version": "2.5.4",
+   "platform": "linux-x86_64",
+   "scipy_version": "1.18.1"
+  },
+  "inputs": {
+   "points": [
+    {
+     "delta_y": 0.6,
+     "x": 3.5,
+     "y": 11.2
+    },
+    {
+     "delta_y": 0.4,
+     "x": 0.5,
+     "y": 1.9
+    },
+    {
+     "delta_y": 0.5,
+     "x": 2.0,
+     "y": 6.8
+    },
+    {
+     "delta_y": 0.7,
+     "x": 5.0,
+     "y": 15.1
+    }
+   ]
+  },
+  "model_id": "physics.foundations.graphing",
+  "model_version": "1.0.0",
+  "output_digest": "dcfe64044fe9b1955e63c8077a47e7315f5a5aaec90ca503fe07a68fda27e3ab",
+  "summary": {
+   "gradient": 2.933333333333333,
+   "gradient_uncertainty": 0.19999999999999973,
+   "intercept": 0.6833333333333336,
+   "intercept_uncertainty": 0.47499999999999876,
+   "line_fits_all": true,
+   "max_gradient": 3.1666666666666665,
+   "min_gradient": 2.766666666666667,
+   "n_points": 4
+  }
+ },
+ {
+  "environment": {
+   "cpu": "Intel(R) Xeon(R) Processor @ 2.30GHz",
+   "numpy_version": "2.5.4",
+   "platform": "linux-x86_64",
+   "scipy_version": "1.18.1"
+  },
+  "inputs": {
+   "income_shares": [
+    31.5,
+    0.0,
+    7.25,
+    18.0,
+    12.75,
+    3.5
+   ],
+   "tax_rate": 0.35,
+   "transfer_share": 0.6
+  },
+  "model_id": "economy.foundations.inequality",
+  "model_version": "1.0.0",
+  "output_digest": "8af2e0c2cb2fc7d8b5a98c8310c57556469bfadeab47f78fe63a1288f2dab74e",
+  "summary": {
+   "bottom_net_rate": null,
+   "bottom_share_before": 0.0,
+   "gini_after": 0.35633694382499737,
+   "gini_before": 0.47146118721461183,
+   "gini_change": -0.11512424338961447,
+   "n_groups": 6,
+   "tax_revenue": 25.549999999999997,
+   "top_share_before": 0.4315068493150685,
+   "transfer_per_group": 2.5549999999999997
+  }
+ },
+ {
+  "environment": {
+   "cpu": "Intel(R) Xeon(R) Processor @ 2.10GHz",
+   "numpy_version": "2.5.4",
+   "platform": "linux-x86_64",
+   "scipy_version": "1.18.1"
+  },
+  "inputs": {
+   "demand_intercept": 742.5,
+   "demand_slope": 23.75,
+   "intervention": {
+    "kind": "price_floor",
+    "price": 29.5
+   },
+   "supply_intercept": 61.25,
+   "supply_slope": 18.5
+  },
+  "model_id": "economy.foundations.intervention",
+  "model_version": "1.0.0",
+  "output_digest": "8de759020fe37ba9e5ee774da17837f077fe93900629733567072ce77183f07a",
+  "summary": {
+   "binding": true,
+   "consumer_price": 29.5,
+   "consumer_share": null,
+   "consumer_surplus": 36.91611842105264,
+   "deadweight_loss": 12891.705066568047,
+   "excess_demand": -565.125,
+   "government_balance": -16671.1875,
+   "kind": "price_floor",
+   "producer_price": 29.5,
+   "producer_surplus": 9856.6875,
+   "quantity_traded": 41.875
+  }
+ }
 ]

@@ -1,4 +1,4 @@
-Last updated: 2026-12-23, accessibility and leftovers built on `feature/accessibility-and-leftovers`
+Last updated: 2026-12-23, resting rule for jammed discs built on `feature/discs-resting-contact`
 Working branch: autopilot/working
 <!-- Overwrite after each meaningful task (skill simforge-status). Keep these headings: the
 start hook prints "Next action" and "Open decisions"; the fresh-session autopilot reads
@@ -10,9 +10,9 @@ other branch is warned by the start brief and shown this file from origin/<worki
 
 ## Next action
 Merge in this order, each once its CI is green: PR #75 (`feature/simple-simulator-layout`, the new
-interface), PR #77 (hosting setup), then `feature/accessibility-and-leftovers` (this work, built on
-#75). After it: the resting-contact rule for jammed discs (`docs/plans/DISCS_RESTING_CONTACT_PLAN.md`,
-fork 1, version 1.1.0) in its own PR. GitHub CI is the full check (decision 2026-12-10).
+interface), PR #77 (hosting setup), PR #79 (`feature/accessibility-and-leftovers`), then
+`feature/discs-resting-contact` (this work, built on #79). GitHub CI is the full check (decision
+2026-12-10).
 
 ## Open decisions
 - **Learning log:** four new `DRAFT` entries (PRs #65 to #76) wait for the author to read them.
@@ -22,13 +22,19 @@ fork 1, version 1.1.0) in its own PR. GitHub CI is the full check (decision 2026
   period is refused by all three backtest endpoints; a drag rate above 0 but below 1e-200 1/s is
   refused with "use 0"; forward fill leaves gaps after an invalid cell missing; a robust error
   that is 0 to rounding is shown as undefined, not as p near 0.
-- **Discs (decided 2026-12-23):** build the resting rule; stored disc runs stay view-only.
+- **Discs (decided 2026-12-23):** resting rule built as v1.1.0; stored v1.0.0 disc runs open but
+  can't be rerun. Open: a heavy disc squeezing a much lighter one still reaches the event cap.
 - **Older notes:** a NumPy upgrade changes seeded draws (re-pin those golden runs); the ruleset
   without required checks is unchanged; the gas page's default run takes 10 s or more on purpose.
 - **Cloud Playwright:** use `http://localhost:3000` as the base URL (127.0.0.1 never hydrates); a
   production build (`next build`, `next start`) runs the suite far faster than `next dev`.
 
-## Last task: accessibility and leftovers (2026-12-23)
+## Last task: jammed discs come to rest (2026-12-23)
+- One push on every touching contact replaces endless collisions at a wall
+  (`resting_contact.py`, ARCHITECTURE decision 32); a tick box on the page switches it off; a new
+  "Wall jam" preset. Discs model 1.1.0, golden run re-pinned.
+
+## The task before: accessibility and leftovers (PR #79)
 - **Cancel:** a run stops on Cancel or on leaving the page, on the server too, and is not saved
   (ARCHITECTURE decision 37).
 - **Accessibility:** graphs described in words, focus kept after a run or a deleted row, wide
@@ -43,8 +49,7 @@ fork 1, version 1.1.0) in its own PR. GitHub CI is the full check (decision 2026
 - **Learning log:** drafts for PRs #65 to #76.
 
 ## Learning handoff
-- **What it is:** a site you can use without a mouse, without seeing it, or on a small phone.
-- **Key concept:** a calculation can't be stopped from outside; it has to ask whether it is still
-  wanted.
-- **Trade-off:** the extra points on an orbit are for drawing only, so the table and the export show
-  fewer points than the picture.
+- **What it is:** discs squeezed against a wall now stop there, as real ones do.
+- **Key concept:** an endless process can have a finite result; the rule computes the result.
+- **Trade-off:** the rule is a modelling choice that matches the collisions in every case tried, not
+  a proved equal, so the page says when it was used.

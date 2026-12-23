@@ -273,6 +273,8 @@ def test_the_corner_jam_that_used_up_the_cap_now_comes_to_rest() -> None:
     on = engine_discs.simulate(**corner(), jam_rule="resting_contact")
     assert on.stopped_reason == "no_more_events"
     assert len(on.events) < 100
+    assert off.collapse_flag
+    assert not on.collapse_flag  # nothing is left unresolved to warn about
     assert on.events[-1].v_after == ((0.0, 0.0), (0.0, 0.0))
 
 

@@ -3327,7 +3327,7 @@ For each summary value, with reference value `a` and new value `b`, the table sh
 - the **change** `b − a`, in the value's own units;
 - the **relative change** `(b − a) / |a|`, as a percentage.
 
-<!-- src: frontend/src/lib/reference/compare.ts:1074-1092 -->
+<!-- src: frontend/src/lib/reference/compare.ts:1076-1094 -->
 ```ts
 export function summaryDiff(reference: ModelResponse, current: ModelResponse): SummaryRow[] {
   const [a, b] = [summaryFields(reference), summaryFields(current)];
@@ -5972,7 +5972,7 @@ with μ = mᵢm_j/(mᵢ + m_j) as before. The impulse acts through both centres,
 torque** about any point: momentum and angular momentum are both kept (**proved**, plan R1).
 Walls are simpler: a side wall reverses only vₓ (vₓ′ = −e_w vₓ), the floor and ceiling only v_y.
 
-<!-- src: backend/src/simforge/physics/collisions/engine_discs.py:230-242 -->
+<!-- src: backend/src/simforge/physics/collisions/engine_discs.py:312-324 -->
 ```python
         if j is not None:
             dx, dy = x[j] - x[i], y[j] - y[i]
@@ -6011,7 +6011,7 @@ discriminant in a second form, d = aσ² − (Δ**r** × Δ**v**)², with the 2-
 ΔxΔv_y − ΔyΔvₓ. It equals b² − ac exactly in algebra, but keeps its digits at a **graze** (when
 the discs barely touch and d is tiny).
 
-<!-- src: backend/src/simforge/physics/collisions/engine_discs.py:89-110 -->
+<!-- src: backend/src/simforge/physics/collisions/engine_discs.py:126-147 -->
 ```python
     b = dx * dvx + dy * dvy
     dist = math.sqrt(dx * dx + dy * dy)
@@ -6068,8 +6068,34 @@ off the wall, hits its neighbour, is pushed back, hits the wall again... When th
 restitution is small (with e_w = 0 each round multiplies the speed by about (1 − e)/2), each round
 only shrinks the speeds and the discs never separate, so the true motion is the limit of infinitely many
 collisions at one instant, and the computer keeps going until the speeds underflow (fall below
-the smallest float). Real discs simply come to rest in contact; this model has no
-**resting-contact** rule, so a jam can use up the event cap, and the page labels it.
+the smallest float). Real discs simply come to rest in contact.
+
+**The resting-contact rule** (model 1.1.0) skips to the end of that story. Think of a full lift: the
+last person steps in, and everyone shuffles until nobody is pressing into anyone. The rule asks
+for one push at every touching place, all at once, such that:
+1. pushes only push, they never pull;
+2. afterwards nothing is still moving into anything else;
+3. a contact that opens by itself gets no push.
+
+Exactly one set of velocities fits all three, and it is also the one with the **least kinetic energy**
+that pushes can reach. That is what makes it computable: finding a smallest value is a standard
+problem ("non-negative least squares"). A two-disc example by hand: equal discs, the first resting
+against the left wall, the second arriving straight at it at 1 m/s. The second must stop, so the pair push
+is 1 N s. That push would drive the first into the wall, so the wall pushes back with 1 N s. Both
+rest, and ½ J is gone.
+
+It waits until ten collisions share one instant, a wall is touched, and the closing speeds are
+halving. Without that patience it would spoil a Newton's cradle, where a long run of collisions
+at one instant ends by itself. **It is a modelling rule, not a law:** nobody has proved that it
+always equals the endless collisions. In the 45 jams tested, the two agree to rounding. You can
+switch it off and compare.
+
+It doesn't catch everything. A very heavy disc squeezing a very light one loses speed so slowly that
+the rule never sees it dying out, and such a run can still reach the event cap. The page says so.
+
+One engineering choice is worth knowing. With a 1,000,000 kg disc behind a 0.01 kg one, ordinary
+floating-point arithmetic loses about eight digits. So this small calculation uses exact fractions
+(`resting_contact.py`) and rounds once, at the end.
 
 ### 25.6 Why 2-D collisions are chaotic **[Beyond IB, as an idea]**
 Two discs hit at angle φ. A tiny change in where the first disc is when it arrives changes φ, and
@@ -6095,7 +6121,9 @@ in 4b do not need the exact path, only its averages.)
 | The stable root and the cross-product discriminant against 50-digit roots; the textbook root fails a separating case | **tested** |
 | The checks' allowances | **engineering choice**, stated |
 | The worst valid run (8 discs, 20,000 events) takes about 1.5 s | **observed** on the cloud machine |
-| A jam against a wall or in a corner cascades at one instant (no resting-contact rule) | **tested**, labelled on the page |
+| A jam against a wall or in a corner cascades at one instant | **tested**, with the rule off |
+| The resting-contact velocities exist, are unique and never add energy | **proved** (jam plan J1-J2) |
+| They equal the limit of the cascade they replace | **observed and tested** on 45 two-disc jams, not proved |
 
 ### 25.8 Checkpoint **[answer in your own words]**
 1. Why must the engine check every pair of discs, when on a line it checked only neighbours?
@@ -6103,7 +6131,8 @@ in 4b do not need the exact path, only its averages.)
 3. Why does a smooth collision leave the tangential velocity components unchanged?
 4. Explain the 90° rule using the two parts of **v**.
 5. Why is c / (−b + √d) safer to compute than (−b − √d)/a? When do the two agree?
-6. Is "a long 8-disc run follows the true motion" proved, tested, observed or none of these?
+6. Why must the resting-contact rule wait before it acts, and what would go wrong with a cradle?
+7. Is "a long 8-disc run follows the true motion" proved, tested, observed or none of these?
 
 ### 25.9 Exercises (no solutions given)
 - **E25.1** Disc 1 (R = 0.5 m) at (0, 0) moving at (3, 1) m/s; disc 2 (R = 0.5 m) at rest at (4, 2) m.
@@ -7213,6 +7242,8 @@ line through the origin. The "pendulum, linearised" preset plots T² against L, 
 - **Added 12.4** (stopping a run, describing a graph in words, keeping the keyboard's place, smooth
   orbit paths) and a question in 12.5; **rewrote** the client and proxy steps in the request walk
   ([2] and [3]).
+
+- **Extended 25.5** with the resting-contact rule for jammed discs, and a question in 25.8.
 
 **Earlier (one simulator layout on every page):**
 - **Rewrote 12.3** (the layout, the change sentence, lettered points, warnings beside the numbers,

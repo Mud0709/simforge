@@ -44,6 +44,7 @@ def _corner(e: float, e_w: float, max_events: int = 20_000) -> DiscsRequest:
         duration=10,
         max_events=max_events,
         n_samples=101,
+        jam_rule="none",
     )
 
 

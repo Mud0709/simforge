@@ -22,6 +22,7 @@ const STOP_TEXT: Record<DiscsResponse["stopped_reason"], string> = {
   duration: "the run reached the duration T",
   event_cap: "the event cap was reached",
   no_more_events: "every disc is at rest (beyond rounding), so no further collisions are computed",
+  jam_cap: "the limit of 100 jams in one run was reached",
 };
 
 const KIND_TEXT: Record<DiscsResponse["events"][number]["kind"], string> = {
@@ -30,7 +31,21 @@ const KIND_TEXT: Record<DiscsResponse["events"][number]["kind"], string> = {
   right: "right wall",
   bottom: "bottom wall",
   top: "top wall",
+  jam: "jam at a wall",
 };
+
+/** The discs an event moves: one at a wall, two in a pair, the whole group in a jam. */
+function discsOf(r: DiscsResponse, e: DiscsResponse["events"][number], place: number): string {
+  if (e.kind === "jam") {
+    const jam = r.jams.find((j) => j.event === place);
+    const group = new Set(jam?.contacts.flatMap((c) => (c.j == null ? [c.i] : [c.i, c.j])));
+    return [...group]
+      .sort((a, b) => a - b)
+      .map((d) => d + 1)
+      .join("-");
+  }
+  return e.j == null ? String(e.i + 1) : `${e.i + 1}-${e.j + 1}`;
+}
 
 const vec = (v: readonly number[], d = 6) => `(${v.map((a) => formatSig(a, d)).join(", ")})`;
 
@@ -132,6 +147,7 @@ export function DiscsSummary({ result: r }: Props) {
   const rows: [string, string][] = [
     ["Collisions (all kinds)", String(r.events_total)],
     ["At the walls", String(r.wall_events)],
+    ["Jams settled by the resting rule", r.jam_rule === "none" ? "rule off" : String(r.jam_events)],
     ["At the same instant as another", String(r.simultaneous_events)],
     ["Stopped because", STOP_TEXT[r.stopped_reason]],
     ["End time", `${formatSig(r.t_end, 8)} s`],
@@ -186,7 +202,7 @@ export function DiscsSummary({ result: r }: Props) {
       <h3>Collisions</h3>
       <p className="note">
         The first {shown.length} of {r.events_total} (the CSV holds the first {r.events.length}).
-        Impulse is the vector on the first disc named.
+        Impulse is the vector on the first disc named; in a jam it is the walls&apos; whole push.
       </p>
       <div className="table-scroll">
         <table aria-label="Collisions">
@@ -210,7 +226,7 @@ export function DiscsSummary({ result: r }: Props) {
                   {KIND_TEXT[e.kind]}
                   {e.simultaneous ? " (same instant)" : ""}
                 </td>
-                <td>{e.j == null ? e.i + 1 : `${e.i + 1}-${e.j + 1}`}</td>
+                <td>{discsOf(r, e, n)}</td>
                 <td>{vec(e.impulse)}</td>
                 <td>{formatSig(e.dke, 6)}</td>
                 <td>{e.v_after.map((v) => vec(v)).join(", ")}</td>

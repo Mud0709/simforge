@@ -3269,24 +3269,24 @@ export interface components {
       dke: number;
       /**
        * I
-       * @description The first disc of a pair, or the disc at the wall (from 0).
+       * @description The first disc of a pair, the disc at the wall, or the first disc of a jam (from 0).
        */
       i: number;
       /**
        * Impulse
-       * @description Impulse vector on disc i, [x, y] in N s.
+       * @description Impulse vector on disc i, [x, y] in N s; in a jam, the walls' total impulse.
        */
       impulse: number[];
       /**
        * J
-       * @description The second disc of a pair; null at a wall.
+       * @description The second disc of a pair; null at a wall or in a jam.
        */
       j: number | null;
       /**
        * Kind
        * @enum {string}
        */
-      kind: "pair" | "left" | "right" | "bottom" | "top";
+      kind: "pair" | "left" | "right" | "bottom" | "top" | "jam";
       /**
        * Momentum
        * @description Total momentum [px, py] after the event, in kg m/s.
@@ -3353,6 +3353,13 @@ export interface components {
        */
       duration?: number;
       /**
+       * Jam Rule
+       * @description What happens to discs squeezed against a wall: they come to rest against it, or (none) collide on until the event cap.
+       * @default resting_contact
+       * @enum {string}
+       */
+      jam_rule?: "none" | "resting_contact";
+      /**
        * Max Events
        * @description The run stops at this many.
        * @default 1000
@@ -3414,6 +3421,18 @@ export interface components {
       events_total: number;
       /** Frames Skip Collisions */
       frames_skip_collisions: boolean;
+      /**
+       * Jam Events
+       * @description How often the resting-contact rule was used.
+       */
+      jam_events: number;
+      /**
+       * Jam Rule
+       * @enum {string}
+       */
+      jam_rule: "none" | "resting_contact";
+      /** Jams */
+      jams: components["schemas"]["JamRow"][];
       /** Ke0 */
       ke0: number;
       /** Ke End */
@@ -3439,7 +3458,7 @@ export interface components {
        * Stopped Reason
        * @enum {string}
        */
-      stopped_reason: "duration" | "event_cap" | "no_more_events";
+      stopped_reason: "duration" | "event_cap" | "no_more_events" | "jam_cap";
       /** T End */
       t_end: number;
       /** Units */
@@ -5959,6 +5978,43 @@ export interface components {
       producer_surplus: number;
       /** Quantity Traded */
       quantity_traded: number;
+    };
+    /** JamContactRow */
+    JamContactRow: {
+      /** I */
+      i: number;
+      /** J */
+      j: number | null;
+      /**
+       * Kind
+       * @enum {string}
+       */
+      kind: "pair" | "left" | "right" | "bottom" | "top";
+      /**
+       * Push
+       * @description Impulse along the contact, in N s (≥ 0).
+       */
+      push: number;
+      /**
+       * Separating
+       * @description How fast the contact opens afterwards, in m/s.
+       */
+      separating: number;
+    };
+    /**
+     * JamRow
+     * @description One use of the resting-contact rule.
+     */
+    JamRow: {
+      /** Contacts */
+      contacts: components["schemas"]["JamContactRow"][];
+      /**
+       * Event
+       * @description Its place among all events (from 0).
+       */
+      event: number;
+      /** T */
+      t: number;
     };
     /**
      * KindCounts

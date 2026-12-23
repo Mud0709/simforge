@@ -234,6 +234,7 @@ export function inputFields(r: ModelResponse): Fields {
       duration: r.duration,
       max_events: r.max_events,
       n_samples: r.n_samples,
+      jam_rule: r.jam_rule,
     });
   }
   if (isModelResponse(r, "physics.collisions.line")) {
@@ -774,6 +775,7 @@ export function summaryFields(r: ModelResponse): Fields {
     return flatten({
       events_total: r.events_total,
       wall_events: r.wall_events,
+      jam_events: r.jam_events,
       simultaneous_events: r.simultaneous_events,
       stopped_reason: r.stopped_reason,
       t_end: r.t_end,

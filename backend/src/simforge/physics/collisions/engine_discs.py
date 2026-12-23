@@ -412,6 +412,7 @@ def simulate(
         simultaneous += 1
         same_instant = 0
         cascade = []
+        collapse = False  # the crowding that the label warns of has been settled
         if len(events) >= max_events:
             stop = "event_cap"
             break

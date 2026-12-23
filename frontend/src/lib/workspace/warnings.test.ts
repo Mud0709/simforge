@@ -32,6 +32,19 @@ describe("what is said beside the numbers", () => {
     expect(early).toContain("stopped early");
   });
 
+  it("says that a rule, not the collisions, stopped jammed discs", () => {
+    const jammed = (n: number) =>
+      runWarnings(run("physics.collisions.discs", { jam_events: n, stopped_reason: "duration" }));
+    expect(jammed(0)).toEqual([]);
+    expect(jammed(1)[0]).toMatch(/^Discs jammed against a wall\. A simple rule/);
+    expect(jammed(3)[0]).toContain("3 times");
+    expect(
+      runWarnings(
+        run("physics.collisions.discs", { jam_events: 100, stopped_reason: "jam_cap" }),
+      )[0],
+    ).toContain("limit of 100 jams");
+  });
+
   it("says beside the chart what is odd about a data file, and counts what it leaves out", () => {
     const column = (name: string, ...notes: string[]) => ({ name, notes });
     const columns = [

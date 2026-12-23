@@ -1,6 +1,6 @@
 # Plan: a resting-contact rule for jammed discs (`physics.collisions.discs` v1.1.0)
 
-Status: **plan, reviewed** (2026-12-04; 3 reviewers, must-fix applied, see Review record). A follow-up to roadmap 4.2
+Status: **built 2026-12-23** (fork 1; changes from the plan in ARCHITECTURE decision 32); plan reviewed (2026-12-04; 3 reviewers, must-fix applied, see Review record). A follow-up to roadmap 4.2
 (`docs/plans/ROADMAP_4_2_PLAN.md`, D4's build change and the open decision "jams against walls").
 Not a roadmap step: it is built in a project thread when the author says go, not by the autopilot.
 It touches the scientific core and the inputs, so it gets 3 reviewers before any build.

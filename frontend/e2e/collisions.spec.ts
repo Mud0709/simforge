@@ -583,3 +583,18 @@ test("discs: a refused request shows the server's reason (overlapping discs)", a
   await page.getByRole("button", { name: "Run simulation" }).click();
   await expect(page.getByRole("alert").filter({ hasText: /must start apart/ })).toBeVisible();
 });
+
+test("jammed discs come to rest at the wall, or collide on with the rule off", async ({ page }) => {
+  await page.goto("/physics/collisions/discs");
+  await page.getByRole("button", { name: "Wall jam" }).click();
+  await page.getByRole("button", { name: "Run simulation" }).click();
+  await expect(page.getByText(/A simple rule, not the collisions themselves/)).toBeVisible();
+  const table = page.getByRole("table", { name: "Collisions" });
+  await expect(table.getByRole("cell", { name: /^jam at a wall/ })).toHaveCount(1);
+  await expect(page.getByTestId("collapse-label")).toHaveCount(0);
+
+  await page.getByLabel("Jammed discs come to rest").uncheck();
+  await page.getByRole("button", { name: "Run simulation" }).click();
+  await expect(page.getByTestId("collapse-label")).toBeVisible();
+  await expect(table.getByRole("cell", { name: /^jam at a wall/ })).toHaveCount(0);
+});
