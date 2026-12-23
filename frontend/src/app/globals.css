@@ -1871,7 +1871,7 @@ button.link {
     z-index: 6;
   }
 
-  .run-bar:has(> button[type="submit"]:only-child) {
+  .workspace .run-bar:has(> button[type="submit"]:only-child) {
     padding: 0;
     border-top: 0;
   }
@@ -2211,6 +2211,10 @@ button.secondary[aria-pressed="true"] {
   padding: 0;
   border-bottom: 0;
   border-radius: var(--radius) var(--radius) 0 0;
+}
+
+.note:has(~ .bench) {
+  margin-bottom: 14px;
 }
 
 .bench-run:empty {
