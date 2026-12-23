@@ -16,10 +16,10 @@ is in `CLAUDE.md`).
 - 323-333: 6. Pausing and resuming
 - 334-343: 7. Reply at the end of a tick
 
-## `ARCHITECTURE.md` (1233 lines)
+## `ARCHITECTURE.md` (1234 lines)
 - 7-19: System overview
 - 20-148: Repository layout
-- 149-1127: Key decisions
+- 149-1128: Key decisions
   - 151-156: 1. Modular monolith, not microservices
   - 157-166: 2. The scientific core is pure and framework-free
   - 167-186: 3. Validation at the boundary, with stated units
@@ -56,10 +56,10 @@ is in `CLAUDE.md`).
   - 1030-1047: 35. Long-run integrator comparison: a relative-motion study on the 2.4 driver, errors against the 4.3 exact orbit (roadmap 4.4)
   - 1048-1077: 36. A kinetic-theory gas: an event-queue engine beside 4.2's, statistics with stated error rates (roadmap 4.5)
   - 1078-1114: 34. IB Foundations live in their own area, on the same studio core (Track A)
-  - 1115-1127: 37. The later IB Foundations modules share one kit (Track A)
-- 1128-1212: API endpoints
-- 1213-1229: Adding a new model (the intended pattern)
-- 1230-1233: Deliberately not included (yet)
+  - 1115-1128: 37. The later IB Foundations modules share one kit (Track A)
+- 1129-1213: API endpoints
+- 1214-1230: Adding a new model (the intended pattern)
+- 1231-1234: Deliberately not included (yet)
 
 ## `README.md` (439 lines)
 - 16-382: What works today

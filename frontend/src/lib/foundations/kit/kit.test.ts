@@ -6,7 +6,8 @@ import { marksFor } from "@/lib/workspace/points";
 import { KIT, kitModule } from ".";
 import fixtures from "./fixtures.json";
 import { KIT_IDS } from "./ids";
-import { type KitResponse, isChoice } from "./types";
+import { named } from "./names";
+import { type ChartSpec, type KitResponse, isChoice } from "./types";
 
 // Real responses, written by backend/scripts/export_kit_fixtures.py. The numbers expected of the
 // answers below are worked by hand from the page's starting settings, not read from the file.
@@ -64,6 +65,52 @@ describe("every kit module", () => {
     const text = JSON.stringify(compareRuns(run("trade: default"), run("trade: tariff")));
     expect(text).toContain("policy");
     expect(text).toContain("tariff");
+  });
+});
+
+describe("the names on the lines", () => {
+  const labels = (name: string, tab = 0) =>
+    named(kitModule(run(name)).charts(run(name))[tab]!).annotations!.map((a) => a.text);
+  it("names every curve of the economics diagrams", () => {
+    expect(labels("externalities: default")).toEqual([
+      "<b>MPB = MSB</b>",
+      "<b>MPC</b>",
+      "<b>MSC</b>",
+    ]);
+    expect(labels("ad-as: default")).toEqual(["<b>AD₁</b>", "<b>AD₂</b>", "<b>AS</b>"]);
+    expect(labels("ad-as: long run")).toEqual([
+      "<b>AD₁</b>",
+      "<b>AD₂</b>",
+      "<b>SRAS</b>",
+      "<b>LRAS</b>",
+    ]);
+    expect(labels("exchange-rate: default").sort()).toEqual(["<b>D₁</b>", "<b>D₂</b>", "<b>S</b>"]);
+    expect(labels("trade: tariff")).toEqual([
+      "<b>D</b>",
+      "<b>S</b>",
+      "<b>Pw</b>",
+      "<b>Pw + tariff</b>",
+    ]);
+  });
+  it("puts each name on its own line, and apart from the others", () => {
+    const line = (name: string, y: number[]) => ({ name, mode: "lines", x: [0, 10], y });
+    const { annotations } = named({
+      tab: "",
+      title: "",
+      data: [line("up", [0, 10]), line("down", [10, 0])],
+      layout: {},
+      names: { up: "U", down: "D" },
+    } as ChartSpec);
+    const [u, d] = annotations!.map((a) => [Number(a.x), Number(a.y)]);
+    expect(u![1]).toBeCloseTo(u![0]!, 9);
+    expect(d![1]).toBeCloseTo(10 - d![0]!, 9);
+    // They cross at (5, 5), the one place where neither line could be told from the other.
+    for (const p of [u!, d!]) expect(Math.abs(p[0]! - 5)).toBeGreaterThan(1.5);
+  });
+  it("uses only names of lines the module draws", () => {
+    for (const r of Object.values(RUNS))
+      for (const c of kitModule(r).charts(r))
+        if (c.names) expect(named(c).annotations!.length, c.title).toBeGreaterThan(0);
   });
 });
 

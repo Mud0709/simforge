@@ -2324,8 +2324,8 @@
    "scipy_version": "1.18.1"
   },
   "inputs": {
-   "ad_slope": 2.5,
-   "consumption": 500.0,
+   "ad_slope": 5.0,
+   "consumption": 450.0,
    "consumption_change": 0.0,
    "cost_shock": 6.5,
    "government": 180.0,
@@ -2341,14 +2341,14 @@
   },
   "model_id": "economy.foundations.ad_as",
   "model_version": "1.0.0",
-  "output_digest": "f030df19087cfebfed0b3f10f6d9f8ada2b3954a08389200d0d1206d6908cb73",
+  "output_digest": "7962809c778e75fb7ceeb624595803759294332bbae02de885adfc3db454fbe5",
   "summary": {
-   "long_run_price_level_after": 13.200000000000003,
-   "output_after": 825.4,
-   "output_before": 824.0,
-   "output_gap_after": -186.60000000000002,
-   "price_level_after": 87.84,
-   "price_level_before": 82.4,
+   "long_run_price_level_after": 46.6,
+   "output_after": 812.3333333333334,
+   "output_before": 820.0,
+   "output_gap_after": -199.66666666666663,
+   "price_level_after": 86.53333333333333,
+   "price_level_before": 82.0,
    "supply_model": "neoclassical"
   }
  },
@@ -2405,11 +2405,11 @@
   },
   "model_id": "economy.foundations.trade",
   "model_version": "1.0.0",
-  "output_digest": "4b394145d4243abf8bf387e4854fbc7aa1821514fafb530e8d32cca5f9eece98",
+  "output_digest": "1dfb38c780fe0a9b9126ae99c8789372f909541f0c7620f00787689854c4d9dd",
   "summary": {
    "consumer_surplus_change": -2130.8888888888887,
    "government": 0.0,
-   "imports_after": 215.0000000000001,
+   "imports_after": 215.0,
    "imports_free": 645.0,
    "policy": "quota",
    "price_after": 6.566666666666666,
@@ -2445,7 +2445,7 @@
   },
   "model_id": "economy.foundations.gdp",
   "model_version": "1.0.0",
-  "output_digest": "386ffbb96219bcf241e1759a171e09533d41d3f6086b769ec64143085fc59a92",
+  "output_digest": "8983fa73fa616556a60dff8bacde52bfa6650b2c672384539521806a1d495c85",
   "summary": {
    "inflation": 0.0465,
    "nominal_growth": 0.122,

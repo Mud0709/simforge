@@ -2,7 +2,7 @@
 import { INK } from "@/lib/charts/ink";
 import { spec } from "@/lib/fields";
 import { percent } from "@/lib/workspace/answers/words";
-import { apart, choice, COLOURS, money, near, traces, whole } from "./build";
+import { apart, choice, COLOURS, money, near, traces, whole, hasLine } from "./build";
 import type { KitModule, KitResponses } from "./types";
 
 type R = KitResponses["economy.foundations.exchange_rate"];
@@ -103,16 +103,30 @@ export const exchangeRate: KitModule<R> = {
       tab: "Market",
       title: "The market for pounds",
       data: traces(r.lines, {
-        demand: { kind: "line", colour: COLOURS.blue },
-        demand_after: { kind: "line", colour: COLOURS.blue, dash: "dash" },
-        supply: { kind: "line", colour: COLOURS.orange },
-        supply_after: { kind: "line", colour: COLOURS.orange, dash: "dash" },
+        demand: {
+          kind: "line",
+          colour: COLOURS.blue,
+          dash: hasLine(r.lines, "demand_after") ? "dash" : undefined,
+        },
+        demand_after: { kind: "line", colour: COLOURS.blue },
+        supply: {
+          kind: "line",
+          colour: COLOURS.orange,
+          dash: hasLine(r.lines, "supply_after") ? "dash" : undefined,
+        },
+        supply_after: { kind: "line", colour: COLOURS.orange },
         points: { kind: "dots", colour: INK },
         bank: { kind: "dots", colour: COLOURS.green },
       }),
       layout: {
         xaxis: { title: { text: "Pounds traded (£ million a day)" }, rangemode: "tozero" },
         yaxis: { title: { text: "Exchange rate (dollars per pound)" }, rangemode: "tozero" },
+      },
+      names: {
+        "Demand for pounds": hasLine(r.lines, "demand_after") ? "D₁" : "D",
+        "Demand after": "D₂",
+        "Supply of pounds": hasLine(r.lines, "supply_after") ? "S₁" : "S",
+        "Supply after": "S₂",
       },
     },
   ],

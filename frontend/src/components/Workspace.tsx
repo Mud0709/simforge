@@ -4,7 +4,7 @@ import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 
 import type { ModelResponse } from "@/lib/api/client";
 import type { NumericFieldSpec } from "@/lib/fields";
-import { readingText, readings } from "@/lib/workspace/readings";
+import { type Case, readingText, readings } from "@/lib/workspace/readings";
 import { runWarnings } from "@/lib/workspace/warnings";
 import { useAbout } from "./AboutModel";
 import { AnswerPoints } from "./AnswerPoints";
@@ -105,7 +105,7 @@ export function Workspace({
   /** The form's fields, so a change can be named in words. */
   fields?: readonly NumericFieldSpec[];
   /** The page's cases, when it has buttons or a list to switch between them. */
-  cases?: readonly { kind: string; label: string }[];
+  cases?: readonly Case[];
   /** The run on screen and the one before it: the numbers and the sentence come from these. */
   result?: ModelResponse | null;
   previous?: ModelResponse | null;

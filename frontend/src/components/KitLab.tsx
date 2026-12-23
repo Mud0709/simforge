@@ -1,11 +1,12 @@
 "use client";
 
-import { type FormEvent, type ReactNode, memo, useMemo, useState } from "react";
+import { type FormEvent, memo, useMemo, useState } from "react";
 
 import { ApiError, simulateKit } from "@/lib/api/client";
 import { type NumericFieldSpec, validateField } from "@/lib/fields";
 import { formatSig } from "@/lib/format";
 import { KIT, kitModule } from "@/lib/foundations/kit";
+import { named } from "@/lib/foundations/kit/names";
 import { KIT_PAGES } from "@/lib/foundations/kit/ids";
 import {
   type FieldGroup,
@@ -56,14 +57,7 @@ function toRequest(m: KitModule<KitResponse>, values: FormValues): Record<string
 }
 
 /** The page of one IB Foundations module of the kit, from its definition. */
-export function KitLab({
-  id,
-  scene,
-}: {
-  id: KitId;
-  /** The module's picture of a run, when it has one. */
-  scene?: (r: KitResponse) => ReactNode;
-}) {
+export function KitLab({ id }: { id: KitId }) {
   const kit = KIT[id] as KitModule<KitResponse>;
   const models = useMemo(() => [id], [id]);
   const [values, setValues] = useState<FormValues>(() => toForm(kit));
@@ -87,6 +81,15 @@ export function KitLab({
       fieldsOf(kit)
         .map(fieldOf)
         .filter((f): f is NumericFieldSpec => !isChoice(f)),
+    [kit],
+  );
+
+  const cases = useMemo(
+    () =>
+      fieldsOf(kit)
+        .map(fieldOf)
+        .filter(isChoice)
+        .flatMap((f) => f.options.map((o) => ({ field: f.name, kind: o.value, label: o.label }))),
     [kit],
   );
 
@@ -163,23 +166,25 @@ export function KitLab({
           </fieldset>
         ),
       )}
-      {apiError && (
-        <p className="api-error" role="alert">
-          {apiError}
-        </p>
-      )}
     </form>
   );
 
   return (
     <Workspace
-      tryThis={kit.tryThis}
+      tryThis={typeof kit.tryThis === "function" ? kit.tryThis(values) : kit.tryThis}
+      cases={cases}
       fields={numeric}
-      scene={result && scene ? scene(result) : null}
       runButton={
-        <button type="submit" form="lab-form" disabled={status === "running"}>
-          {status === "running" ? "Running…" : "Run"}
-        </button>
+        <>
+          <button type="submit" form="lab-form" disabled={status === "running"}>
+            {status === "running" ? "Running…" : "Run"}
+          </button>
+          {apiError && (
+            <p className="api-error" role="alert">
+              {apiError}
+            </p>
+          )}
+        </>
       }
       parameters={form}
       result={result}
@@ -232,7 +237,7 @@ const KitCharts = memo(function KitCharts({ result }: { result: KitResponse }) {
     <GraphTabs>
       {charts.map((c) => (
         <Graph key={c.tab} name={c.tab}>
-          <PlotlyChart title={c.title} data={c.data} layout={c.layout} height={400} />
+          <PlotlyChart title={c.title} data={c.data} layout={named(c)} height={400} />
           {c.note && <p className="note">{c.note}</p>}
         </Graph>
       ))}
