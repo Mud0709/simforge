@@ -18,7 +18,7 @@ import {
   toShmRequest,
   toShmValues,
 } from "@/lib/foundations/shm/fields";
-import { TRY_THIS } from "@/lib/workspace/tryThis";
+import { TRY_THIS_BY_CASE } from "@/lib/workspace/tryThis";
 import {
   FoundationsShmAssumptions,
   FoundationsShmCharts,
@@ -27,6 +27,7 @@ import {
   shmScene,
 } from "./FoundationsShmResults";
 import { NumberField } from "./NumberField";
+import { PresetButtons } from "./Presets";
 import { ReferenceNotice, ReferenceRunPanel } from "./ReferenceRunPanel";
 import { STALE_INPUTS_NOTE, Workspace, runStatus, usePreviousRun } from "./Workspace";
 import { useReferenceRun } from "./useReferenceRun";
@@ -130,22 +131,15 @@ export function FoundationsShmLab() {
           </button>
         ))}
       </div>
-      {presets.length > 0 && (
-        <div className="presets" role="group" aria-label="Presets">
-          {presets.map((p) => (
-            <button
-              key={p.id}
-              type="button"
-              onClick={() => {
-                load(p.request as Stored);
-                setPresetNote(p.note);
-              }}
-            >
-              {presetName(p.id)}
-            </button>
-          ))}
-        </div>
-      )}
+      <PresetButtons
+        presets={presets.map((p) => ({
+          name: presetName(p.id),
+          load: () => {
+            load(p.request as Stored);
+            setPresetNote(p.note);
+          },
+        }))}
+      />
       {presetNote && <p className="note">{presetNote}</p>}
       <fieldset>
         <legend>{SHM_KINDS.find((k) => k.kind === kind)?.label}</legend>
@@ -164,7 +158,8 @@ export function FoundationsShmLab() {
 
   return (
     <Workspace
-      tryThis={TRY_THIS.shm}
+      tryThis={TRY_THIS_BY_CASE.shm[kind]}
+      cases={SHM_KINDS}
       fields={SHM_FIELDS[kind]}
       runButton={
         <button type="submit" form="lab-form" disabled={status === "running"}>

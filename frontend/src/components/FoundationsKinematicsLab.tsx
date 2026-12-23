@@ -18,7 +18,7 @@ import {
   toKinematicsRequest,
   toKinematicsValues,
 } from "@/lib/foundations/kinematics/fields";
-import { TRY_THIS } from "@/lib/workspace/tryThis";
+import { TRY_THIS_BY_CASE } from "@/lib/workspace/tryThis";
 import {
   FoundationsKinematicsAssumptions,
   FoundationsKinematicsCharts,
@@ -27,6 +27,7 @@ import {
   kinematicsScene,
 } from "./FoundationsKinematicsResults";
 import { NumberField } from "./NumberField";
+import { PresetButtons } from "./Presets";
 import { ReferenceNotice, ReferenceRunPanel } from "./ReferenceRunPanel";
 import { STALE_INPUTS_NOTE, Workspace, runStatus, usePreviousRun } from "./Workspace";
 import { useReferenceRun } from "./useReferenceRun";
@@ -132,22 +133,15 @@ export function FoundationsKinematicsLab() {
           </button>
         ))}
       </div>
-      {presets.length > 0 && (
-        <div className="presets" role="group" aria-label="Presets">
-          {presets.map((p) => (
-            <button
-              key={p.id}
-              type="button"
-              onClick={() => {
-                load(p.request as Stored);
-                setPresetNote(p.note);
-              }}
-            >
-              {presetName(p.id)}
-            </button>
-          ))}
-        </div>
-      )}
+      <PresetButtons
+        presets={presets.map((p) => ({
+          name: presetName(p.id),
+          load: () => {
+            load(p.request as Stored);
+            setPresetNote(p.note);
+          },
+        }))}
+      />
       {presetNote && <p className="note">{presetNote}</p>}
       <fieldset>
         <legend>{KINEMATICS_KINDS.find((k) => k.kind === kind)?.label}</legend>
@@ -166,7 +160,8 @@ export function FoundationsKinematicsLab() {
 
   return (
     <Workspace
-      tryThis={TRY_THIS.kinematics}
+      tryThis={TRY_THIS_BY_CASE.kinematics[kind]}
+      cases={KINEMATICS_KINDS}
       fields={KINEMATICS_FIELDS[kind]}
       runButton={
         <button type="submit" form="lab-form" disabled={status === "running"}>

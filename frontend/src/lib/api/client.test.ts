@@ -11,8 +11,28 @@ describe("describeError", () => {
       { loc: ["body", "parameters"], msg: "Value error, zero flight time" },
     ];
     expect(describeError(detail, 422)).toBe(
-      "parameters.mass: Input should be greater than 0; parameters: zero flight time",
+      "mass: Input should be greater than 0; zero flight time",
     );
+  });
+
+  it("says a setting's name as the page does, and leaves the reader's own words alone", () => {
+    expect(
+      describeError(
+        [
+          {
+            loc: ["body", "parameters"],
+            msg: "Value error, launch_angle_deg = 0 with launch_height = 0 gives zero flight time",
+          },
+          { loc: ["body", "discs", 0, "drag_coefficient"], msg: "Input should be at least 0" },
+        ],
+        422,
+      ),
+    ).toBe(
+      "launch angle = 0 with launch height = 0 gives zero flight time; " +
+        "discs 1 drag coefficient: Input should be at least 0",
+    );
+    const own = "Column 'income_gbp' is not in economy.nk3_mc, and v_t is a symbol";
+    expect(describeError(own, 400)).toBe(own);
   });
 
   it("names the cleaning step and box that were left blank", () => {
