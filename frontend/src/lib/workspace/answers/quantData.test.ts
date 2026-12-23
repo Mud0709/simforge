@@ -271,7 +271,7 @@ describe("which columns move together", () => {
       for (let r = -0.95; r < 1; r += 0.05) {
         const clear = Math.abs(Math.atanh(r)) > 1.959964 / Math.sqrt(n - 3);
         const t = compare([{ r, n }]);
-        expect(t.includes("no link at all")).toBe(!clear);
+        expect(t.includes("no straight-line link")).toBe(!clear);
         expect(t.includes("tends to be lower")).toBe(clear && r < 0);
       }
   });
@@ -403,7 +403,7 @@ describe("how much the line explains", () => {
     expect(fit({ r2: 0.002 })).toContain("less than 1%");
     expect(fit({ r2: 0.9999 })).toContain("more than 99%");
     expect(fit({ usual: [-0.3, 1.5] })).toContain(
-      "The slope's 95% interval, −0.3 to 1.5, includes 0, so there may be no link at all.",
+      "The slope's 95% interval, −0.3 to 1.5, includes 0, so there may be no straight-line link. Look at the scatter for a curve.",
     );
     expect(fit({ slope: 2e9, usual: [1e9, 3e9] })).toContain("goes with 2e9 more");
   });

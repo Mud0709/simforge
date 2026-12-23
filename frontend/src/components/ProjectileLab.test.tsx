@@ -241,7 +241,7 @@ describe("ProjectileLab", () => {
     });
     render(<ProjectileLab />);
     await userEvent.click(screen.getByRole("button", { name: "Launch" }));
-    expect(await screen.findByRole("alert")).toHaveTextContent("parameters: zero flight time");
+    expect(await screen.findByRole("alert")).toHaveTextContent("zero flight time");
   });
 });
 

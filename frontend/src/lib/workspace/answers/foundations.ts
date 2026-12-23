@@ -456,6 +456,27 @@ function inequality(r: InequalityResponse): string | null {
 }
 
 function descriptive(r: DescriptiveResponse): string | null {
+  const story = typicalValue(r);
+  const { scale: a, shift: b } = r;
+  if (a === 1 && b === 0) return story;
+  // Exact rules: the mean of ax + b is a(mean) + b, and σ becomes |a|σ.
+  const signed = (v: number) => say(v, "", 6);
+  const did =
+    a === 1
+      ? `${b > 0 ? "Adding" : "Subtracting"} ${signed(Math.abs(b))}`
+      : `Multiplying by ${signed(a)}` +
+        (b === 0 ? "" : ` and ${b > 0 ? "adding" : "subtracting"} ${signed(Math.abs(b))}`);
+  const spread =
+    Math.abs(a) === 1
+      ? "leaves the spread the same"
+      : `multiplies the spread by ${signed(Math.abs(a))}`;
+  return (
+    `${story} ${did} turns the mean into ${say(r.transformed.mean, "", 4)} and ${spread}` +
+    `${b === 0 ? "" : ", because adding or subtracting moves every value equally"}.`
+  );
+}
+
+function typicalValue(r: DescriptiveResponse): string {
   if (r.range === 0)
     return `The typical value is ${say(r.median, "", 6)} and nothing stands out, because all ${r.n} values are the same.`;
   const out = r.ib.outliers;

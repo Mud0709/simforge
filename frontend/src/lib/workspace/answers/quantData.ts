@@ -279,7 +279,8 @@ function correlationStory(r: CorrelationResponse): string {
         ? `${both(top)} don't clearly move together. Their correlation is r = `
         : `None of these columns clearly move together. The closest pair is ${both(top)}, with r = `) +
       `${coefficient(top.pearson.value!)}, but the ${level} interval runs from ` +
-      `${between(top.pearson)}. That includes 0, so there may be no link at all.`
+      `${between(top.pearson)}. That includes 0, so there may be no straight-line link. ` +
+      "Look at the scatter too, because r can be close to 0 when the points follow a curve."
     );
   }
 
@@ -380,7 +381,7 @@ function olsStory(r: OlsResponse): string | null {
     second =
       low !== null && high !== null && low <= 0 && high >= 0
         ? ` The slope's ${percent(r.confidence)} interval, ${amount(low)} to ${amount(high)}, ` +
-          "includes 0, so there may be no link at all."
+          "includes 0, so there may be no straight-line link. Look at the scatter for a curve."
         : ` On average, 1 more in ${quoted(slope.name)} goes with ${amount(Math.abs(slope.estimate))} ` +
           `${slope.estimate < 0 ? "less" : "more"} in ${y}.`;
   } else if (!one && fit.f_p !== null && fit.f_p > 1 - r.confidence) {

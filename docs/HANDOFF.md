@@ -39,7 +39,11 @@ GitHub CI is the full check (decision 2026-12-10). Known red: none.
 - **Runs:** named as they are saved; the log's one-line results are plain sentences
   (`core/formatting.py`). Guide, questions and About fill the page width.
 - **Quant pages** with no data offer a suited sample. No model or equation change.
-- **Checks:** Vitest 1,382 and Playwright 246 pass;
+- **First-visitor fixes:** presets and switched cases are named; the change sentence follows the
+  setting that changed; curve names sit on the AD-AS lines; multiplied data moves the shown mean;
+  "Try this" fits the chosen case; every overfitting rule starts runnable; refusals use plain names.
+- **Next in a follow-up:** errors shown below the screen, and reopened Quant runs asking for data.
+- **Checks:** Vitest 1,389 and Playwright 254 pass;
   backend API, scripts and formatting tests pass; types, lint, format and build clean.
 - **Warnings stay visible:** a failed check, an early stop or a note about an untidy file is said
   beside the key numbers.

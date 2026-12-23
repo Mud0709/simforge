@@ -417,7 +417,7 @@ describe("opening a page with ?ref=", () => {
     render(<ProjectileLab />);
     const alert = await screen.findByRole("alert");
     expect(alert).toHaveTextContent(/reference run gone/i);
-    expect(alert).toHaveTextContent(detail);
+    expect(alert).toHaveTextContent(detail.replace("run_id", "run id"));
 
     await runSimulation();
     expect(await screen.findByText("Analytical vs numerical")).toBeInTheDocument();
