@@ -247,7 +247,8 @@ INEQUALITY = ModelEntry(
     info=inequality.MODEL_INFO,
     request_type=InequalityRequest,
     compute=inequality.run,
-    inputs=lambda req, _: req.model_dump(exclude={"save_experiment"}),
+    # Without bands the key is left out, as in runs from before they existed.
+    inputs=lambda req, _: req.model_dump(exclude={"save_experiment"}, exclude_none=True),
     summary=lambda r: r.summary.model_dump(),
     respond=_inequality_response,
     elapsed_ms=lambda r: r.elapsed_ms,

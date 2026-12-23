@@ -3620,6 +3620,20 @@
       "DescriptiveRequest": {
         "additionalProperties": false,
         "properties": {
+          "class_width": {
+            "anyOf": [
+              {
+                "exclusiveMinimum": 0.0,
+                "maximum": 1000000000000.0,
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Width of the classes of the grouped table and histogram, in the data's unit; left out, a round width giving about 5 to 10 classes is chosen.",
+            "title": "Class Width"
+          },
           "save_experiment": {
             "default": true,
             "title": "Save Experiment",
@@ -3671,6 +3685,21 @@
             },
             "title": "Checks",
             "type": "array"
+          },
+          "class_width": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The class width asked for; null when it was chosen automatically.",
+            "title": "Class Width"
+          },
+          "grouped": {
+            "$ref": "#/components/schemas/GroupedData"
           },
           "ib": {
             "$ref": "#/components/schemas/IbConventions"
@@ -3780,6 +3809,8 @@
           "range",
           "ib",
           "interpolated",
+          "class_width",
+          "grouped",
           "scale",
           "shift",
           "transformed",
@@ -11734,11 +11765,11 @@
                 "type": "null"
               }
             ],
-            "description": "Tax paid \u00f7 income = t for every group (proportional); null when income is 0.",
+            "description": "Tax paid \u00f7 income: t for every group without bands; null when income is 0.",
             "title": "Average Tax Rate"
           },
           "income_after": {
-            "description": "Disposable income (1 \u2212 t)y + T.",
+            "description": "Disposable income: income \u2212 tax + T.",
             "title": "Income After",
             "type": "number"
           },
@@ -11747,7 +11778,7 @@
             "type": "number"
           },
           "marginal_tax_rate": {
-            "description": "t: the tax on one more unit of income.",
+            "description": "The rate on one more unit of income: t without bands.",
             "title": "Marginal Tax Rate",
             "type": "number"
           },
@@ -11800,6 +11831,88 @@
           "marginal_tax_rate"
         ],
         "title": "GroupRow",
+        "type": "object"
+      },
+      "GroupedData": {
+        "additionalProperties": false,
+        "description": "The same data sorted into classes of equal width, as in a grouped frequency table.",
+        "properties": {
+          "boundaries": {
+            "description": "Class k holds boundaries[k] <= x < boundaries[k + 1].",
+            "items": {
+              "type": "number"
+            },
+            "title": "Boundaries",
+            "type": "array"
+          },
+          "class_width": {
+            "title": "Class Width",
+            "type": "number"
+          },
+          "cumulative": {
+            "description": "How many values lie below each boundary, starting at 0.",
+            "items": {
+              "type": "integer"
+            },
+            "title": "Cumulative",
+            "type": "array"
+          },
+          "estimated_mean": {
+            "description": "sum(frequency x midpoint) / n.",
+            "title": "Estimated Mean",
+            "type": "number"
+          },
+          "estimated_median": {
+            "description": "Read off the straight-line cumulative graph at n/2.",
+            "title": "Estimated Median",
+            "type": "number"
+          },
+          "estimated_q1": {
+            "description": "Read off the same graph at n/4.",
+            "title": "Estimated Q1",
+            "type": "number"
+          },
+          "estimated_q3": {
+            "description": "Read off the same graph at 3n/4.",
+            "title": "Estimated Q3",
+            "type": "number"
+          },
+          "frequencies": {
+            "items": {
+              "type": "integer"
+            },
+            "title": "Frequencies",
+            "type": "array"
+          },
+          "midpoints": {
+            "items": {
+              "type": "number"
+            },
+            "title": "Midpoints",
+            "type": "array"
+          },
+          "modal_classes": {
+            "description": "Indices of the classes with most values.",
+            "items": {
+              "type": "integer"
+            },
+            "title": "Modal Classes",
+            "type": "array"
+          }
+        },
+        "required": [
+          "class_width",
+          "boundaries",
+          "midpoints",
+          "frequencies",
+          "cumulative",
+          "modal_classes",
+          "estimated_mean",
+          "estimated_median",
+          "estimated_q1",
+          "estimated_q3"
+        ],
+        "title": "GroupedData",
         "type": "object"
       },
       "Growth": {
@@ -12896,6 +13009,17 @@
         "additionalProperties": false,
         "description": "Every input that determines the numbers (what is stored and replayed).",
         "properties": {
+          "bands": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/TaxBands"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Tax bands. Without them every unit of income is taxed at t."
+          },
           "income_shares": {
             "description": "The income of each equal-sized group (quintiles: 5 groups), poorest first, as percentages or any other scale. Sorted into ascending order if not.",
             "items": {
@@ -12929,6 +13053,17 @@
       "InequalityRequest": {
         "additionalProperties": false,
         "properties": {
+          "bands": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/TaxBands"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Tax bands. Without them every unit of income is taxed at t."
+          },
           "income_shares": {
             "description": "The income of each equal-sized group (quintiles: 5 groups), poorest first, as percentages or any other scale. Sorted into ascending order if not.",
             "items": {
@@ -13003,9 +13138,16 @@
             "type": "number"
           },
           "gini_after_closed_form": {
-            "description": "G(1 \u2212 t)/(1 \u2212 t + s t), check C2.",
-            "title": "Gini After Closed Form",
-            "type": "number"
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "G(1 \u2212 t)/(1 \u2212 t + s t), check C2. Null with bands, which have no such formula.",
+            "title": "Gini After Closed Form"
           },
           "gini_before": {
             "title": "Gini Before",
@@ -13061,7 +13203,7 @@
             "title": "Rate Note"
           },
           "shares_change": {
-            "description": "True when the policy changes the income shares: t > 0, s > 0 and the incomes are not all equal. Otherwise the Lorenz curve is the same after.",
+            "description": "True when the policy changes the income shares: t > 0, s > 0 and the incomes are not all equal (with bands, also when average rates differ). Otherwise the Lorenz curve is the same after.",
             "title": "Shares Change",
             "type": "boolean"
           },
@@ -13651,7 +13793,7 @@
                 "type": "null"
               }
             ],
-            "description": "Supply plus the tax, or minus the subsidy (the sellers' view); null for a price control.",
+            "description": "Supply plus the tax (a percentage tax turns it, a fixed one shifts it), or minus the subsidy: the sellers' view. Null for a price control.",
             "title": "Shifted Price"
           },
           "supply_price": {
@@ -13693,9 +13835,11 @@
             "type": "number"
           },
           "intervention": {
-            "description": "The government's intervention: a tax, a subsidy, a maximum or a minimum price.",
+            "description": "The government's intervention: a tax, a subsidy, a maximum or minimum price, or a minimum wage.",
             "discriminator": {
               "mapping": {
+                "minimum_wage": "#/components/schemas/MinimumWage",
+                "percentage_tax": "#/components/schemas/PercentageTax",
                 "price_ceiling": "#/components/schemas/PriceCeiling",
                 "price_floor": "#/components/schemas/PriceFloor",
                 "subsidy": "#/components/schemas/Subsidy",
@@ -13708,6 +13852,9 @@
                 "$ref": "#/components/schemas/Tax"
               },
               {
+                "$ref": "#/components/schemas/PercentageTax"
+              },
+              {
                 "$ref": "#/components/schemas/Subsidy"
               },
               {
@@ -13715,6 +13862,9 @@
               },
               {
                 "$ref": "#/components/schemas/PriceFloor"
+              },
+              {
+                "$ref": "#/components/schemas/MinimumWage"
               }
             ],
             "title": "Intervention"
@@ -13759,9 +13909,11 @@
             "type": "number"
           },
           "intervention": {
-            "description": "The government's intervention: a tax, a subsidy, a maximum or a minimum price.",
+            "description": "The government's intervention: a tax, a subsidy, a maximum or minimum price, or a minimum wage.",
             "discriminator": {
               "mapping": {
+                "minimum_wage": "#/components/schemas/MinimumWage",
+                "percentage_tax": "#/components/schemas/PercentageTax",
                 "price_ceiling": "#/components/schemas/PriceCeiling",
                 "price_floor": "#/components/schemas/PriceFloor",
                 "subsidy": "#/components/schemas/Subsidy",
@@ -13774,6 +13926,9 @@
                 "$ref": "#/components/schemas/Tax"
               },
               {
+                "$ref": "#/components/schemas/PercentageTax"
+              },
+              {
                 "$ref": "#/components/schemas/Subsidy"
               },
               {
@@ -13781,6 +13936,9 @@
               },
               {
                 "$ref": "#/components/schemas/PriceFloor"
+              },
+              {
+                "$ref": "#/components/schemas/MinimumWage"
               }
             ],
             "title": "Intervention"
@@ -15736,6 +15894,28 @@
           "landing_fit_hermite"
         ],
         "title": "MethodStudyResult",
+        "type": "object"
+      },
+      "MinimumWage": {
+        "additionalProperties": false,
+        "description": "A wage floor: the surplus is workers without jobs, which nobody buys up.",
+        "properties": {
+          "kind": {
+            "const": "minimum_wage",
+            "default": "minimum_wage",
+            "title": "Kind",
+            "type": "string"
+          },
+          "wage": {
+            "default": 10.0,
+            "description": "The lowest legal wage. It binds only above the free-market wage.",
+            "exclusiveMinimum": 0.0,
+            "maximum": 1000000.0,
+            "title": "Wage",
+            "type": "number"
+          }
+        },
+        "title": "MinimumWage",
         "type": "object"
       },
       "ModelInfo": {
@@ -19560,7 +19740,7 @@
       },
       "OutcomeState": {
         "additionalProperties": false,
-        "description": "The market without (before) or with (after) the intervention.",
+        "description": "The market without (before) or with (after) the intervention.\n\nUnder a minimum wage the good is labour: buyers are employers and sellers are workers.",
         "properties": {
           "consumer_expenditure": {
             "description": "Pc x quantity bought by consumers.",
@@ -19587,7 +19767,7 @@
             "type": "number"
           },
           "government_balance": {
-            "description": "Tax revenue (positive), or subsidy spending or the cost of buying a floor's surplus (negative).",
+            "description": "Tax revenue (positive), or subsidy spending or the cost of buying a floor's surplus (negative); 0 under a maximum price or a minimum wage.",
             "title": "Government Balance",
             "type": "number"
           },
@@ -20252,6 +20432,28 @@
           }
         },
         "title": "PendulumSHM",
+        "type": "object"
+      },
+      "PercentageTax": {
+        "additionalProperties": false,
+        "description": "An ad valorem indirect tax: a percentage of the price before tax.",
+        "properties": {
+          "kind": {
+            "const": "percentage_tax",
+            "default": "percentage_tax",
+            "title": "Kind",
+            "type": "string"
+          },
+          "percent": {
+            "default": 40.0,
+            "description": "The tax as a percentage of the price sellers keep, handed over by sellers.",
+            "exclusiveMinimum": 0.0,
+            "maximum": 1000.0,
+            "title": "Percent",
+            "type": "number"
+          }
+        },
+        "title": "PercentageTax",
         "type": "object"
       },
       "PermutationNull": {
@@ -26736,6 +26938,38 @@
           "levied_on"
         ],
         "title": "Tax",
+        "type": "object"
+      },
+      "TaxBands": {
+        "additionalProperties": false,
+        "description": "Income tax in bands: each rate is paid only on the part of an income inside its band.",
+        "properties": {
+          "allowance": {
+            "default": 10.0,
+            "description": "Income up to this is not taxed, on the same scale as the group incomes.",
+            "maximum": 1000000000000.0,
+            "minimum": 0.0,
+            "title": "Allowance",
+            "type": "number"
+          },
+          "higher_from": {
+            "default": 25.0,
+            "description": "The higher rate is paid on income above this, on the same scale.",
+            "exclusiveMinimum": 0.0,
+            "maximum": 1000000000000.0,
+            "title": "Higher From",
+            "type": "number"
+          },
+          "higher_rate": {
+            "default": 0.4,
+            "description": "The rate on income above that; not below the main rate t.",
+            "maximum": 0.95,
+            "minimum": 0.0,
+            "title": "Higher Rate",
+            "type": "number"
+          }
+        },
+        "title": "TaxBands",
         "type": "object"
       },
       "TimeGap": {

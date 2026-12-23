@@ -154,8 +154,10 @@ export function inputFields(r: ModelResponse): Fields {
   }
   if (isModelResponse(r, "economy.foundations.inequality")) {
     // As inputs= in backend/.../routes/foundations_economy.py (INEQUALITY): the request
-    // without save_experiment, echoed as `parameters` (the shares as given, unsorted).
-    return flatten({ ...r.parameters });
+    // without save_experiment, echoed as `parameters` (the shares as given, unsorted). Bands are
+    // stored only when they are used.
+    const { bands, ...rest } = r.parameters;
+    return flatten({ ...rest, ...(bands && { bands }) });
   }
   if (isModelResponse(r, "economy.foundations.intervention")) {
     // As inputs= in backend/.../routes/foundations_economy.py (INTERVENTION): the request
@@ -416,8 +418,14 @@ export function inputFields(r: ModelResponse): Fields {
     });
   }
   if (isModelResponse(r, "quant.foundations.descriptive")) {
-    // As inputs= in backend/.../routes/foundations_quant.py: the values as sent, a and b.
-    return flatten({ values: r.values, scale: r.scale, shift: r.shift });
+    // As inputs= in backend/.../routes/foundations_quant.py: the values as sent, a and b, and the
+    // class width when one was chosen.
+    return flatten({
+      values: r.values,
+      scale: r.scale,
+      shift: r.shift,
+      ...(r.class_width != null && { class_width: r.class_width }),
+    });
   }
   // As inputs= in backend/.../routes/foundations_kit.py: every kit module, as stored.
   if (isKit(r)) return flatten({ ...r.parameters });

@@ -7,6 +7,15 @@ export const TRANSFORM_FIELDS = [
   spec("DescriptiveRequest", "shift", "Then add b", "data's unit"),
 ] as const satisfies readonly NumericFieldSpec[];
 
+/** What is wrong with a typed class width; empty means one is chosen for you. */
+export function classWidthError(text: string): string | null {
+  const t = text.trim();
+  if (t === "") return null;
+  return DECIMAL.test(t) && Number(t) > 0 && Number.isFinite(Number(t))
+    ? null
+    : "Enter a number above 0, or leave it empty";
+}
+
 /** The size limits the server enforces (backend schemas.py), repeated for early feedback. */
 export const MIN_VALUES = 2;
 export const MAX_VALUES = 1000;
@@ -75,5 +84,10 @@ export function toDescriptiveRequest(
   values: number[],
   fields: Record<string, string>,
 ): DescriptiveRequest {
-  return { values, scale: Number(fields.scale), shift: Number(fields.shift) };
+  return {
+    values,
+    scale: Number(fields.scale),
+    shift: Number(fields.shift),
+    ...(fields.class_width?.trim() && { class_width: Number(fields.class_width) }),
+  };
 }

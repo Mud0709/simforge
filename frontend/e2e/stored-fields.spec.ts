@@ -631,6 +631,12 @@ const CASES: [string, string, Record<string, unknown>][] = [
     { values: [2.6, -0.4, 2.6, 1.15, 18.25, 0.9, 3.3], scale: -1.5, shift: 0.75 },
   ],
   [
+    // The same lab with a class width of its own, which is then stored too.
+    "quant.foundations.descriptive (a chosen class width)",
+    "/foundations/quant/descriptive/run",
+    { values: [3.5, 7.25, 11, 4.5, 6], scale: 1, shift: 0, class_width: 2.5 },
+  ],
+  [
     // Track A, A1: the market lab. Values no other test uses: Qd = 640 - 12.5P, Qs = -35 + 27P,
     // demand -22, supply +15, so P* = (618 + 20)/39.5 = 16.15 > 0 and Q* > 0; a price 2.4 below
     // it (a shortage) and an inferior good. The stored inputs are the eleven request fields;
@@ -665,6 +671,17 @@ const CASES: [string, string, Record<string, unknown>][] = [
     "economy.foundations.inequality (unsorted, a zero group, a partial transfer)",
     "/foundations/economy/inequality/simulate",
     { income_shares: [14.5, 0, 41, 8.25, 22], tax_rate: 0.45, transfer_share: 0.35 },
+  ],
+  [
+    // The same lab with tax bands: the stored inputs gain the three nested band fields.
+    "economy.foundations.inequality (tax bands)",
+    "/foundations/economy/inequality/simulate",
+    {
+      income_shares: [5, 9.5, 17, 24.5, 44],
+      tax_rate: 0.15,
+      transfer_share: 0.6,
+      bands: { allowance: 7, higher_from: 21, higher_rate: 0.35 },
+    },
   ],
   [
     // Track A, E4-E7 and E9: the later economics modules, on values no other test uses. Their
@@ -768,6 +785,16 @@ const CASES: [string, string, Record<string, unknown>][] = [
       supply_slope: 57.25,
       intervention: { kind: "subsidy", per_unit: 2.35, levied_on: "buyers" },
     },
+  ],
+  [
+    "economy.foundations.intervention (a percentage tax)",
+    "/foundations/economy/intervention/simulate",
+    { demand_intercept: 777, intervention: { kind: "percentage_tax", percent: 17.5 } },
+  ],
+  [
+    "economy.foundations.intervention (a minimum wage)",
+    "/foundations/economy/intervention/simulate",
+    { demand_intercept: 823, intervention: { kind: "minimum_wage", wage: 9.25 } },
   ],
   [
     // IB Foundations P9: a Mars-like circular orbit no preset uses (summary: speed, period,

@@ -3787,6 +3787,11 @@ export interface components {
     /** DescriptiveRequest */
     DescriptiveRequest: {
       /**
+       * Class Width
+       * @description Width of the classes of the grouped table and histogram, in the data's unit; left out, a round width giving about 5 to 10 classes is chosen.
+       */
+      class_width?: number | null;
+      /**
        * Save Experiment
        * @default true
        */
@@ -3815,6 +3820,12 @@ export interface components {
       assumptions: components["schemas"]["Assumption"][];
       /** Checks */
       checks: components["schemas"]["ValidationCheck"][];
+      /**
+       * Class Width
+       * @description The class width asked for; null when it was chosen automatically.
+       */
+      class_width: number | null;
+      grouped: components["schemas"]["GroupedData"];
       ib: components["schemas"]["IbConventions"];
       interpolated: components["schemas"]["InterpolatedConventions"];
       /** Max */
@@ -7700,19 +7711,19 @@ export interface components {
     GroupRow: {
       /**
        * Average Tax Rate
-       * @description Tax paid ÷ income = t for every group (proportional); null when income is 0.
+       * @description Tax paid ÷ income: t for every group without bands; null when income is 0.
        */
       average_tax_rate: number | null;
       /**
        * Income After
-       * @description Disposable income (1 − t)y + T.
+       * @description Disposable income: income − tax + T.
        */
       income_after: number;
       /** Income Before */
       income_before: number;
       /**
        * Marginal Tax Rate
-       * @description t: the tax on one more unit of income.
+       * @description The rate on one more unit of income: t without bands.
        */
       marginal_tax_rate: number;
       /**
@@ -7739,6 +7750,53 @@ export interface components {
       tax_paid: number;
       /** Transfer Received */
       transfer_received: number;
+    };
+    /**
+     * GroupedData
+     * @description The same data sorted into classes of equal width, as in a grouped frequency table.
+     */
+    GroupedData: {
+      /**
+       * Boundaries
+       * @description Class k holds boundaries[k] <= x < boundaries[k + 1].
+       */
+      boundaries: number[];
+      /** Class Width */
+      class_width: number;
+      /**
+       * Cumulative
+       * @description How many values lie below each boundary, starting at 0.
+       */
+      cumulative: number[];
+      /**
+       * Estimated Mean
+       * @description sum(frequency x midpoint) / n.
+       */
+      estimated_mean: number;
+      /**
+       * Estimated Median
+       * @description Read off the straight-line cumulative graph at n/2.
+       */
+      estimated_median: number;
+      /**
+       * Estimated Q1
+       * @description Read off the same graph at n/4.
+       */
+      estimated_q1: number;
+      /**
+       * Estimated Q3
+       * @description Read off the same graph at 3n/4.
+       */
+      estimated_q3: number;
+      /** Frequencies */
+      frequencies: number[];
+      /** Midpoints */
+      midpoints: number[];
+      /**
+       * Modal Classes
+       * @description Indices of the classes with most values.
+       */
+      modal_classes: number[];
     };
     /**
      * Growth
@@ -8298,6 +8356,8 @@ export interface components {
      * @description Every input that determines the numbers (what is stored and replayed).
      */
     InequalityInputs: {
+      /** @description Tax bands. Without them every unit of income is taxed at t. */
+      bands?: components["schemas"]["TaxBands"] | null;
       /**
        * Income Shares
        * @description The income of each equal-sized group (quintiles: 5 groups), poorest first, as percentages or any other scale. Sorted into ascending order if not.
@@ -8318,6 +8378,8 @@ export interface components {
     };
     /** InequalityRequest */
     InequalityRequest: {
+      /** @description Tax bands. Without them every unit of income is taxed at t. */
+      bands?: components["schemas"]["TaxBands"] | null;
       /**
        * Income Shares
        * @description The income of each equal-sized group (quintiles: 5 groups), poorest first, as percentages or any other scale. Sorted into ascending order if not.
@@ -8363,9 +8425,9 @@ export interface components {
       gini_after: number;
       /**
        * Gini After Closed Form
-       * @description G(1 − t)/(1 − t + s t), check C2.
+       * @description G(1 − t)/(1 − t + s t), check C2. Null with bands, which have no such formula.
        */
-      gini_after_closed_form: number;
+      gini_after_closed_form: number | null;
       /** Gini Before */
       gini_before: number;
       /** Groups */
@@ -8393,7 +8455,7 @@ export interface components {
       rate_note: string | null;
       /**
        * Shares Change
-       * @description True when the policy changes the income shares: t > 0, s > 0 and the incomes are not all equal. Otherwise the Lorenz curve is the same after.
+       * @description True when the policy changes the income shares: t > 0, s > 0 and the incomes are not all equal (with bands, also when average rates differ). Otherwise the Lorenz curve is the same after.
        */
       shares_change: boolean;
       /**
@@ -8661,7 +8723,7 @@ export interface components {
       quantity: number[];
       /**
        * Shifted Price
-       * @description Supply plus the tax, or minus the subsidy (the sellers' view); null for a price control.
+       * @description Supply plus the tax (a percentage tax turns it, a fixed one shifts it), or minus the subsidy: the sellers' view. Null for a price control.
        */
       shifted_price: number[] | null;
       /**
@@ -8689,13 +8751,15 @@ export interface components {
       demand_slope?: number;
       /**
        * Intervention
-       * @description The government's intervention: a tax, a subsidy, a maximum or a minimum price.
+       * @description The government's intervention: a tax, a subsidy, a maximum or minimum price, or a minimum wage.
        */
       intervention?:
         | components["schemas"]["Tax"]
+        | components["schemas"]["PercentageTax"]
         | components["schemas"]["Subsidy"]
         | components["schemas"]["PriceCeiling"]
-        | components["schemas"]["PriceFloor"];
+        | components["schemas"]["PriceFloor"]
+        | components["schemas"]["MinimumWage"];
       /**
        * Supply Intercept
        * @description c in Qs = c + dP: negative means nothing is supplied until the price reaches -c/d.
@@ -8725,13 +8789,15 @@ export interface components {
       demand_slope?: number;
       /**
        * Intervention
-       * @description The government's intervention: a tax, a subsidy, a maximum or a minimum price.
+       * @description The government's intervention: a tax, a subsidy, a maximum or minimum price, or a minimum wage.
        */
       intervention?:
         | components["schemas"]["Tax"]
+        | components["schemas"]["PercentageTax"]
         | components["schemas"]["Subsidy"]
         | components["schemas"]["PriceCeiling"]
-        | components["schemas"]["PriceFloor"];
+        | components["schemas"]["PriceFloor"]
+        | components["schemas"]["MinimumWage"];
       /**
        * Save Experiment
        * @default true
@@ -9586,6 +9652,23 @@ export interface components {
       /** Velocity Local Orders */
       velocity_local_orders: (number | null)[];
       velocity_reference: components["schemas"]["ReferenceLine"] | null;
+    };
+    /**
+     * MinimumWage
+     * @description A wage floor: the surplus is workers without jobs, which nobody buys up.
+     */
+    MinimumWage: {
+      /**
+       * @description discriminator enum property added by openapi-typescript
+       * @enum {string}
+       */
+      kind: "minimum_wage";
+      /**
+       * Wage
+       * @description The lowest legal wage. It binds only above the free-market wage.
+       * @default 10
+       */
+      wage?: number;
     };
     /**
      * ModelInfo
@@ -11430,6 +11513,8 @@ export interface components {
     /**
      * OutcomeState
      * @description The market without (before) or with (after) the intervention.
+     *
+     *     Under a minimum wage the good is labour: buyers are employers and sellers are workers.
      */
     OutcomeState: {
       /**
@@ -11456,7 +11541,7 @@ export interface components {
       excess_demand: number;
       /**
        * Government Balance
-       * @description Tax revenue (positive), or subsidy spending or the cost of buying a floor's surplus (negative).
+       * @description Tax revenue (positive), or subsidy spending or the cost of buying a floor's surplus (negative); 0 under a maximum price or a minimum wage.
        */
       government_balance: number;
       /**
@@ -11757,6 +11842,23 @@ export interface components {
        * @default 10
        */
       theta0_deg?: number;
+    };
+    /**
+     * PercentageTax
+     * @description An ad valorem indirect tax: a percentage of the price before tax.
+     */
+    PercentageTax: {
+      /**
+       * @description discriminator enum property added by openapi-typescript
+       * @enum {string}
+       */
+      kind: "percentage_tax";
+      /**
+       * Percent
+       * @description The tax as a percentage of the price sellers keep, handed over by sellers.
+       * @default 40
+       */
+      percent?: number;
     };
     /** PermutationNull */
     PermutationNull: {
@@ -14720,6 +14822,30 @@ export interface components {
        * @default 3
        */
       per_unit?: number;
+    };
+    /**
+     * TaxBands
+     * @description Income tax in bands: each rate is paid only on the part of an income inside its band.
+     */
+    TaxBands: {
+      /**
+       * Allowance
+       * @description Income up to this is not taxed, on the same scale as the group incomes.
+       * @default 10
+       */
+      allowance?: number;
+      /**
+       * Higher From
+       * @description The higher rate is paid on income above this, on the same scale.
+       * @default 25
+       */
+      higher_from?: number;
+      /**
+       * Higher Rate
+       * @description The rate on income above that; not below the main rate t.
+       * @default 0.4
+       */
+      higher_rate?: number;
     };
     /** TimeGap */
     TimeGap: {

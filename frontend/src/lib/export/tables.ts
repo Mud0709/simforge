@@ -1785,6 +1785,17 @@ export function descriptiveTables(r: DescriptiveResponse): Table[] {
       ],
     },
     {
+      name: "grouped",
+      label: "grouped table (lower boundary included, upper boundary not)",
+      columns: [
+        { name: "from", values: r.grouped.boundaries.slice(0, -1) },
+        { name: "to", values: r.grouped.boundaries.slice(1) },
+        { name: "midpoint", values: r.grouped.midpoints },
+        { name: "frequency", values: r.grouped.frequencies },
+        { name: "cumulative_frequency", values: r.grouped.cumulative.slice(1) },
+      ],
+    },
+    {
       name: "statistics",
       label: "statistics",
       columns: [

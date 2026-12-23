@@ -375,6 +375,11 @@ function intervention(r: InterventionResponse): string | null {
   const free = money(b.consumer_price);
   if (!r.binding) {
     const max = kind === "price_ceiling";
+    if (kind === "minimum_wage")
+      return (
+        `Nobody gains or loses from this minimum wage. The free-market wage, ${free}, is already ` +
+        `at least that high, so nothing changes. It only does something if you set it above ${free}.`
+      );
     return (
       `Nobody gains or loses from this ${max ? "maximum" : "minimum"} price. The free-market ` +
       `price, ${free}, is already allowed, so nothing changes. The limit only does something if ` +
@@ -388,9 +393,28 @@ function intervention(r: InterventionResponse): string | null {
   // A loss this far below the market's size is rounding, not welfare.
   const waste = a.deadweight_loss > 1e-9 * b.total_welfare ? money(a.deadweight_loss) : null;
   const unit = (from: number, to: number) => abs(to - from);
-  if (kind === "tax")
+  if (kind === "minimum_wage") {
+    const even = Math.abs(sellers) <= 1e-9 * b.total_welfare;
+    const effect = even
+      ? "break even at best"
+      : sellers > 0
+        ? `gain at most ${abs(sellers)}`
+        : `lose at least ${abs(sellers)}`;
     return (
-      `Buyers and sellers both lose from this tax, and the government gains ${abs(gov)}. Buyers ` +
+      `Employers lose ${abs(buyers)} from this minimum wage, and workers as a group ${effect}. ` +
+      `Those with a job earn ${unit(b.consumer_price, a.consumer_price)} more, but employers hire ` +
+      `${say(a.quantity_traded)} people when ${say(a.quantity_supplied)} want a job, so ` +
+      `${say(-a.excess_demand)} go without.` +
+      (waste ? ` ${waste} of welfare is lost.` : "")
+    );
+  }
+  if (kind === "tax" || kind === "percentage_tax")
+    return (
+      `Buyers and sellers both lose from this tax, and the government gains ${abs(gov)}` +
+      (kind === "percentage_tax"
+        ? `, ${unit(a.producer_price, a.consumer_price)} per unit. `
+        : ". ") +
+      `Buyers ` +
       `pay ${unit(b.consumer_price, a.consumer_price)} more per unit and sellers keep ` +
       `${unit(b.producer_price, a.producer_price)} less.` +
       (waste
@@ -431,6 +455,7 @@ function intervention(r: InterventionResponse): string | null {
 function inequality(r: InequalityResponse): string | null {
   const gini = (v: number, sig = 3) => say(v, "", sig);
   const t = r.parameters.tax_rate!;
+  if (r.parameters.bands && r.gini_before > 0) return banded(r);
   if (r.gini_before === 0)
     return "There is no gap for taxes to close: every group has the same income, so the Gini coefficient is 0. A tax paid back equally takes and gives everyone the same.";
   const before = gini(r.gini_before);
@@ -452,6 +477,31 @@ function inequality(r: InequalityResponse): string | null {
     `falls from ${shown[0]} to ${shown[1]}. The tax takes the same percentage from everyone, so ` +
     "it is the equal payment back that does it, because it means most to the poorest. Their share " +
     `of income goes from ${share[0]} to ${share[1]}.`
+  );
+}
+
+/** Tax bands: what the richest and poorest groups pay, on average and on their last unit. */
+function banded(r: InequalityResponse): string {
+  const share = (v: number) => `${say(v * 100)}%`;
+  const [poor, rich] = [r.groups[0]!, r.groups.at(-1)!];
+  if (r.tax_revenue === 0)
+    return "This tax doesn't close the gap at all, because it takes nothing: either every group is under the tax-free income or the rates are 0.";
+  const shown = pair(r.gini_before, r.gini_after, (v, sig) => say(v, "", sig));
+  const start =
+    r.shares_change && shown
+      ? `This tax closes ${percent(1 - r.gini_after / r.gini_before)} of the gap: the Gini ` +
+        `coefficient falls from ${shown[0]} to ${shown[1]}. `
+      : "This tax hardly changes the gap. ";
+  const [average, last] = [share(rich.average_tax_rate!), share(rich.marginal_tax_rate)];
+  return (
+    start +
+    (average === last
+      ? `The richest group pays ${average} of its income in tax`
+      : `The richest group pays ${average} of its income in tax, not ${last}: the higher rate is only for ` +
+        "the part of its income above the limit") +
+    (poor.average_tax_rate == null
+      ? "."
+      : `. The poorest group pays ${share(poor.average_tax_rate)}.`)
   );
 }
 

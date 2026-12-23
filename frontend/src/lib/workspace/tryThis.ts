@@ -133,21 +133,17 @@ export const TRY_THIS = {
     "Set the demand shift to 0 and shift supply right. Do price and quantity move the same way?",
     "Make demand steeper by lowering b. Does the same shift move the price more or less?",
   ],
-  intervention: [
-    "Double the tax. Does the welfare lost double too?",
-    "Who pays more of the tax, buyers or sellers? Change a slope and look again.",
-    "Try a maximum price of $6. Do all the buyers gain?",
-    "Set the maximum price above the free-market price. What does it do?",
-  ],
   inequality: [
     "Set the share of revenue returned to 0. Does the tax still close the gap?",
     "Raise the tax to 0.5. How much of the gap is left?",
     "Give every group the same income. What is the Gini coefficient?",
+    "Switch to tax bands. Does the richest group really pay the higher rate on everything?",
   ],
   descriptive: [
     "Change 41 to 400. Which moves more, the mean or the median?",
     "Add 10 to every value. What happens to the standard deviation?",
     "Multiply every value by −1. Which statistics change sign?",
+    "Make the class width 10. How far is the mean from the table from the real mean?",
   ],
   datasets: [
     "Profile the survey. Which columns can't be averaged, and why?",
@@ -223,6 +219,35 @@ export const TRY_THIS = {
 
 /** The same, for a page with several cases: a question must be one the chosen case can answer. */
 export const TRY_THIS_BY_CASE = {
+  intervention: {
+    tax: [
+      "Double the tax. Does the welfare lost double too?",
+      "Who pays more of the tax, buyers or sellers? Change a slope and look again.",
+      "Make buyers pay the tax instead of sellers. Who ends up paying more now?",
+    ],
+    percentage_tax: [
+      "Raise demand to 1500. The rate is the same, so is the tax per unit?",
+      "Find a tax per unit that gives the same result as this one.",
+      "Raise the rate from 40% to 80%. Does the government get twice as much?",
+    ],
+    subsidy: [
+      "Double the subsidy. Does the government pay twice as much?",
+      "Who gains more from the subsidy, buyers or sellers? Change a slope and look again.",
+    ],
+    price_ceiling: [
+      "Set the maximum price to $5. Do all the buyers gain?",
+      "Set the maximum price above the free-market price. What does it do?",
+    ],
+    price_floor: [
+      "Raise the minimum price by $2. How much more does the government pay?",
+      "Set the minimum price below the free-market price. What does it do?",
+    ],
+    minimum_wage: [
+      "Raise the minimum wage by $2. How many more people can't find a job?",
+      "Make demand less sensitive to the wage (b = 20). Do fewer people lose out?",
+      "Set the minimum wage below the free-market wage. What does it do?",
+    ],
+  },
   kinematics: {
     line: [
       "Change the acceleration from −2 to 2. Does the object still turn back?",

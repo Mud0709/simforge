@@ -12,7 +12,9 @@ import {
 import { presetName } from "@/lib/presetName";
 import { type NumericFieldSpec, validateField } from "@/lib/fields";
 import {
+  BAND_FIELDS,
   INEQUALITY_FIELDS,
+  TAX_SYSTEMS,
   MAX_GROUPS,
   parseShares,
   toInequalityFormValues,
@@ -33,6 +35,8 @@ import { useReferenceRun } from "./useReferenceRun";
 import { useReopenedRun } from "./useReopenedRun";
 
 const MODELS = ["economy.foundations.inequality"] as const;
+
+const SENTENCE_FIELDS = [...INEQUALITY_FIELDS, ...BAND_FIELDS];
 
 /** IB Foundations E8: the Lorenz curve and Gini coefficient (Econ 3.4). */
 export function InequalityLab() {
@@ -63,8 +67,12 @@ export function InequalityLab() {
     };
   }, []);
 
+  const banded = values.tax_system === "bands";
   const errors: Record<string, string | null> = Object.fromEntries(
-    INEQUALITY_FIELDS.map((f) => [f.name, validateField(f, values[f.name] ?? "")]),
+    [...INEQUALITY_FIELDS, ...(banded ? BAND_FIELDS : [])].map((f) => [
+      f.name,
+      validateField(f, values[f.name] ?? ""),
+    ]),
   );
   const parsed = parseShares(values.income_shares ?? "");
   errors.income_shares = parsed.error;
@@ -148,7 +156,24 @@ export function InequalityLab() {
       </fieldset>
       <fieldset>
         <legend>Tax and transfer</legend>
-        {INEQUALITY_FIELDS.map(field)}
+        <div className="field">
+          <label htmlFor="tax-system">Income tax</label>
+          <select
+            id="tax-system"
+            value={values.tax_system}
+            onChange={(e) => edit("tax_system", e.target.value)}
+          >
+            {TAX_SYSTEMS.map((s) => (
+              <option key={s.value} value={s.value}>
+                {s.label}
+              </option>
+            ))}
+          </select>
+        </div>
+        {banded && field(BAND_FIELDS[0])}
+        {field(INEQUALITY_FIELDS[0])}
+        {banded && BAND_FIELDS.slice(1).map(field)}
+        {field(INEQUALITY_FIELDS[1])}
       </fieldset>
       {apiError && (
         <p className="api-error" role="alert">
@@ -161,7 +186,7 @@ export function InequalityLab() {
   return (
     <Workspace
       tryThis={TRY_THIS.inequality}
-      fields={INEQUALITY_FIELDS}
+      fields={SENTENCE_FIELDS}
       runButton={
         <button type="submit" form="lab-form" disabled={status === "running"}>
           {status === "running" ? "Running…" : "Run"}

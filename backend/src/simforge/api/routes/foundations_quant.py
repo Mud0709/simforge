@@ -38,6 +38,8 @@ def _descriptive_response(
         range=r.range,
         ib=r.ib,
         interpolated=r.interpolated,
+        class_width=request.class_width,
+        grouped=r.grouped,
         scale=request.scale,
         shift=request.shift,
         transformed=r.transformed,
@@ -59,7 +61,10 @@ DESCRIPTIVE = ModelEntry(
     info=descriptive.MODEL_INFO,
     request_type=DescriptiveRequest,
     compute=descriptive.run,
-    inputs=lambda req, _: req.model_dump(include={"values", "scale", "shift"}),
+    # The class width is stored only when it was chosen, as runs from before it existed.
+    inputs=lambda req, _: req.model_dump(
+        include={"values", "scale", "shift", "class_width"}, exclude_none=True
+    ),
     summary=lambda r: {
         "n": r.n,
         "mean": r.mean,

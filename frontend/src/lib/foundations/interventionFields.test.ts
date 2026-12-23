@@ -37,6 +37,14 @@ describe("intervention form", () => {
     expect(toInterventionRequest(toInterventionForm(subsidy))).toEqual(subsidy);
   });
 
+  it.each([
+    { kind: "percentage_tax" as const, percent: 25 },
+    { kind: "minimum_wage" as const, wage: 11.5 },
+  ])("round-trips a stored $kind, which has no side to choose", (intervention) => {
+    const request = toInterventionRequest(toInterventionForm({ intervention }));
+    expect(request.intervention).toEqual(intervention);
+  });
+
   it("keeps each kind's amount when the kind changes", () => {
     const form = toInterventionForm({});
     form.values.tax_per_unit = "4";

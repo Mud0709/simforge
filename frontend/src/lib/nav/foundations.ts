@@ -234,3 +234,25 @@ export const MATHS: readonly ModuleCard[] = [
       "exact chances.",
   },
 ];
+
+/** Pages of the main Physics lab that cover an IB topic with no page of its own here. */
+export const PHYSICS_LAB: readonly ModuleCard[] = [
+  {
+    name: "Oscillators and damping",
+    syllabus: "C.4 (SL and HL)",
+    href: "/physics/oscillator",
+    question: "What makes a swing die out?",
+    description:
+      "Add friction to an oscillation and see light, critical and heavy damping. Then push it at " +
+      "a steady rhythm.",
+  },
+  {
+    name: "Resonance",
+    syllabus: "C.4 (SL and HL)",
+    href: "/physics/oscillator/resonance",
+    question: "How fast should you push to make it swing most?",
+    description:
+      "Push the same oscillator at many frequencies and get its resonance curve. More friction " +
+      "makes the peak lower and wider.",
+  },
+];

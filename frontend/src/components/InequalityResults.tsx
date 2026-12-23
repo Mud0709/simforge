@@ -10,6 +10,7 @@ import { ChecksTable } from "./ChecksTable";
 import { CsvDownloads } from "./CsvDownloads";
 import { EquationsList } from "./EquationsList";
 import { IllustrativeNote } from "./IllustrativeNote";
+import { Graph, GraphTabs } from "./GraphTabs";
 import { PlotlyChart } from "./PlotlyChart";
 
 const EQUALITY = "#64748b";
@@ -60,7 +61,28 @@ function InequalityChartsView({ result }: Props) {
     ],
     [l, changed],
   );
-  return (
+  // Average and marginal tax rates of each group, in the order of the table.
+  const rates = useMemo<Data[]>(() => {
+    const x = result.groups.map((g) => String(g.rank));
+    return [
+      {
+        type: "bar",
+        name: "Average rate",
+        x,
+        y: result.groups.map((g) => (g.average_tax_rate == null ? null : 100 * g.average_tax_rate)),
+        marker: { color: BEFORE },
+      },
+      {
+        type: "bar",
+        name: "Marginal rate",
+        x,
+        y: result.groups.map((g) => 100 * g.marginal_tax_rate),
+        marker: { color: "#ea580c" },
+      },
+    ] as Data[];
+  }, [result]);
+  const banded = result.parameters.bands != null;
+  const lorenz = (
     <>
       <PlotlyChart
         title="Lorenz curve"
@@ -78,6 +100,29 @@ function InequalityChartsView({ result }: Props) {
         {!changed && " The policy leaves the curve unchanged, so only one curve is drawn."}
       </p>
     </>
+  );
+  return (
+    <GraphTabs>
+      <Graph name="Lorenz curve">{lorenz}</Graph>
+      <Graph name="Tax rates (HL)">
+        <PlotlyChart
+          title="Average and marginal tax rate of each group"
+          data={rates}
+          layout={{
+            barmode: "group",
+            xaxis: { type: "category", title: { text: "Group (1 is the poorest)" } },
+            yaxis: { title: { text: "Tax rate (% of income)" }, rangemode: "tozero" },
+          }}
+        />
+        <p className="note">
+          The average rate is the tax a group pays out of its whole income. The marginal rate is the
+          tax on its last unit.{" "}
+          {banded
+            ? "Bands make them different: a higher rate applies only to the income above its limit."
+            : "One rate for everyone makes them equal. Choose tax bands to see them separate."}
+        </p>
+      </Graph>
+    </GraphTabs>
   );
 }
 
@@ -162,9 +207,11 @@ export function InequalitySummary({ result }: Props) {
       </div>
       {r.rate_note && <p className="note">{r.rate_note}</p>}
       <p className="note">
-        Every group pays the same average rate, {pct(t)}, so the tax is proportional. The net rate
-        is tax paid minus transfer received, as a share of pre-tax income: negative means the group
-        receives more than it pays.
+        {r.parameters.bands
+          ? "With bands the average rate rises with income, so the tax is progressive. "
+          : `Every group pays the same average rate, ${pct(t)}, so the tax is proportional. `}
+        The net rate is tax paid minus transfer received, as a share of pre-tax income: negative
+        means the group receives more than it pays.
         {r.shares_change &&
           " Because the transfer is the same amount for everyone, the net rate rises with " +
             "income, so tax and transfer together are progressive in net terms."}
