@@ -2,7 +2,7 @@ import { readFile } from "node:fs/promises";
 
 import { expect, test, type Page, type Response } from "@playwright/test";
 
-import { logRow, shownRunId } from "./helpers";
+import { logRow, showGraph, shownRunId } from "./helpers";
 
 // Full stack for the long-run orbit integrator comparison (roadmap 4.4, slice 3): browser ->
 // Next.js -> FastAPI -> four integrators against the Kepler reference -> SQLite. The builder's
@@ -54,12 +54,12 @@ const run = (body: Body, method: string, n: number): Run => {
   return r;
 };
 
-test("the integrators page is reached from the orbits page and the home page", async ({ page }) => {
-  await page.goto("/");
-  await expect(page.locator('a[href="/physics/orbits/integrators"]').first()).toBeVisible();
+test("the integrators page is reached from the orbits page and the guide", async ({ page }) => {
+  await page.goto("/guide");
+  await expect(page.locator('main a[href="/physics/orbits/integrators"]').first()).toBeVisible();
 
   await page.goto("/physics/orbits");
-  await page.locator('a[href="/physics/orbits/integrators"]').first().click();
+  await page.locator('main a[href="/physics/orbits/integrators"]').first().click();
   await expect(page).toHaveURL(/\/physics\/orbits\/integrators$/);
   await expect(page.getByRole("heading", { level: 1 })).toHaveText(
     "Long-run integrator comparison",
@@ -70,15 +70,14 @@ test("earth_sun: four energy-error curves on a log axis; Euler grows, Verlet sta
   page,
 }) => {
   await page.goto("/physics/orbits/integrators");
-  await page.getByRole("button", { name: "earth sun", exact: true }).click();
+  await page.getByRole("button", { name: "Earth and Sun", exact: true }).click();
   await page.getByLabel(/^Steps per orbit/).fill("100, 1000");
   const body = await runStudy(page);
   expect(body.orbits).toBe(20);
   expect(body.runs).toHaveLength(8);
 
   // The chart exists, is drawn, and its y axis is logarithmic (read from Plotly's own state).
-  const chart = region(page, "Visualisation").getByRole("img", { name: ENERGY });
-  await expect(chart.locator(".main-svg").first()).toBeVisible();
+  const chart = await showGraph(region(page, "Visualisation"), ENERGY);
   const state = await chart.evaluate((el) => {
     const gd = el as unknown as {
       data: { name?: string; y?: number[] }[];
@@ -92,7 +91,9 @@ test("earth_sun: four energy-error curves on a log axis; Euler grows, Verlet sta
   expect(state.axis).toBe("log");
   // Each of the four methods has a curve; every plotted value is positive (log axis).
   for (const m of ["euler", "rk4", "symplectic_euler", "velocity_verlet"]) {
-    const mine = state.traces.filter((t) => new RegExp(`^${m}(\\W|$)`).test(t.name));
+    const mine = state.traces.filter((t) =>
+      new RegExp(`^${m.replace("_", " ")}(\\W|$)`, "i").test(t.name),
+    );
     expect(mine.length, `curves of ${m}`).toBeGreaterThan(0);
     expect(mine.every((t) => t.y.length > 0)).toBe(true);
   }
@@ -115,13 +116,13 @@ test("earth_sun: four energy-error curves on a log axis; Euler grows, Verlet sta
       1000 * run(body, "velocity_verlet", n).max_abs_energy_error,
     );
   }
-  // The four other charts of the page are drawn too.
+  // The other charts of the page are drawn too.
   for (const name of [
     "Angular-momentum error against orbit",
     "Phase error against orbit",
     "Last orbit against the exact ellipse",
   ]) {
-    await expect(region(page, "Visualisation").getByRole("img", { name })).toBeVisible();
+    await showGraph(region(page, "Visualisation"), name);
   }
 });
 
@@ -151,7 +152,7 @@ test("a run that stops early shows its reason and the orbit reached", async ({ p
   // finishing orbit 1 and RK4 after 4 orbits; the rest of the 20 orbits is not run. (No real
   // request was found that stops by "close_encounter"; the page writes any reason the same way.)
   await page.goto("/physics/orbits/integrators");
-  await page.getByRole("button", { name: "eccentric 0 7", exact: true }).click();
+  await page.getByRole("button", { name: "eccentric (e = 0.7)", exact: true }).click();
   await page.getByLabel(/^Steps per orbit/).fill("40");
   const body = await runStudy(page);
   expect(body.runs).toHaveLength(4);
@@ -177,7 +178,7 @@ test("a run that stops early shows its reason and the orbit reached", async ({ p
 test("the CSV download holds one node-summary row per run, equal to the response", async ({
   page,
 }) => {
-  await page.goto("/physics/orbits/integrators");
+  await page.goto("/physics/orbits/integrators", { waitUntil: "networkidle" });
   await page.getByLabel(/^Steps per orbit/).fill("50, 200");
   await page.getByLabel(/^Orbits/).fill("5");
   const body = await runStudy(page);
@@ -241,7 +242,7 @@ test("a saved run reopens from the experiment log with its inputs, and runs noth
   await page.getByRole("link", { name: "Experiments" }).click();
   await page.getByRole("button", { name: "Physics" }).click();
   const row = logRow(page, runId);
-  await expect(row).toContainText("physics.orbits.integrators");
+  await expect(row).toContainText("Orbit integrators");
   await row.getByRole("link", { name: "Open" }).click();
   await expect(page).toHaveURL(new RegExp(`/physics/orbits/integrators\\?run=${runId}`));
   await expect(page.getByText(/Loaded the inputs of run/)).toBeVisible();

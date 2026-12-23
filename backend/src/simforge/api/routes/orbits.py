@@ -127,10 +127,7 @@ def _tolerances(inputs: dict[str, Any], summary: dict[str, Any]) -> dict[str, To
 
 
 def _headline(s: dict[str, Any]) -> str:
-    return (
-        f"a {fmt.sig(s['a'])} m, e {fmt.sig(s['e'])}, period {fmt.sig(s['period'])} s, "
-        f"{s['periapsis_passages']} periapsis passages"
-    )
+    return f"One orbit takes {fmt.duration(s['period'])}"
 
 
 TWO_BODY = ModelEntry(

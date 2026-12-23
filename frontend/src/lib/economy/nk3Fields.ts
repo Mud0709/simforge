@@ -28,3 +28,11 @@ export const NK3_DEFAULT_SHOCK: ShockValues = {
   start_period: "5",
   persistence: "0.8",
 };
+
+/** The NK gaps' short names, as graph tabs. */
+export const NK3_TABS = {
+  output_gap: "Output",
+  inflation_gap: "Inflation",
+  rate_gap: "Real rate",
+  unemployment_gap: "Unemployment",
+} as const;

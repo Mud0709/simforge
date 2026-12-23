@@ -11,6 +11,7 @@ import {
 import { DEFAULT_DT_TEXT, parseSteps } from "@/lib/integrators/steps";
 import { validateField } from "@/lib/fields";
 import { PARAMETER_FIELDS, toProjectileParameters } from "@/lib/projectile/fields";
+import { TRY_THIS } from "@/lib/workspace/tryThis";
 import {
   IntegratorAssumptions,
   IntegratorCharts,
@@ -18,8 +19,8 @@ import {
   IntegratorValidation,
 } from "./IntegratorResults";
 import { NumberField } from "./NumberField";
-import { ReferenceRunPanel } from "./ReferenceRunPanel";
-import { STALE_INPUTS_NOTE, Workspace, runStatus } from "./Workspace";
+import { ReferenceNotice, ReferenceRunPanel } from "./ReferenceRunPanel";
+import { STALE_INPUTS_NOTE, Workspace, runStatus, usePreviousRun } from "./Workspace";
 import { useReferenceRun } from "./useReferenceRun";
 import { useReopenedRun } from "./useReopenedRun";
 
@@ -47,6 +48,7 @@ export function IntegratorLab() {
   const [running, setRunning] = useState(false);
   const [apiError, setApiError] = useState<string | null>(null);
   const [result, setResult] = useState<IntegratorStudyResponse | null>(null);
+  const previous = usePreviousRun(result);
   const [resultKey, setResultKey] = useState<string | null>(null);
   const currentKey = JSON.stringify([values, stepsText, [...methods].sort()]);
   const referenceRun = useReferenceRun();
@@ -106,7 +108,7 @@ export function IntegratorLab() {
   }
 
   const form = (
-    <form onSubmit={onSubmit} noValidate aria-label="Study inputs">
+    <form id="lab-form" onSubmit={onSubmit} noValidate aria-label="Study inputs">
       {reopened.note && <p className="note">{reopened.note}</p>}
       {reopened.error && (
         <p className="api-error" role="alert">
@@ -161,9 +163,6 @@ export function IntegratorLab() {
           )}
         </div>
       </fieldset>
-      <button type="submit" disabled={running}>
-        {running ? "Running…" : "Run study"}
-      </button>
       {apiError && (
         <p className="api-error" role="alert">
           {apiError}
@@ -174,16 +173,28 @@ export function IntegratorLab() {
 
   return (
     <Workspace
+      tryThis={TRY_THIS.integrators}
+      fields={PARAMETER_FIELDS}
+      runButton={
+        <button type="submit" form="lab-form" disabled={running}>
+          {running ? "Running…" : "Run study"}
+        </button>
+      }
       parameters={form}
+      result={result}
+      previous={previous}
       status={runStatus(running ? "running" : "idle", result)}
       staleNote={result && resultKey !== currentKey ? STALE_INPUTS_NOTE : null}
+      notice={<ReferenceNotice run={referenceRun} current={result} modelIds={PAGE_MODELS} />}
       reference={
         (result || referenceRun.reference) && (
-          <ReferenceRunPanel run={referenceRun} current={result} modelIds={PAGE_MODELS} />
+          <ReferenceRunPanel run={referenceRun} current={result} />
         )
       }
       visualisation={
-        result && <IntegratorCharts result={result} reference={referenceRun.response} />
+        result && (
+          <IntegratorCharts result={result} reference={referenceRun.response} previous={previous} />
+        )
       }
       results={result && <IntegratorOrders result={result} />}
       assumptions={result && <IntegratorAssumptions result={result} />}

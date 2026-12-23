@@ -11,12 +11,18 @@ import {
 } from "@/lib/api/client";
 import { requestError, requestSource, useQuantData } from "@/lib/quant/dataset";
 import { reopenedColumns } from "@/lib/quant/reopen";
+import { TRY_THIS } from "@/lib/workspace/tryThis";
 import { AssumptionsList } from "./AssumptionsList";
+import { Bench, BenchDetails } from "./Bench";
 import { breakEven, Charts, num, pct } from "./BacktestLab";
 import { ChecksTable } from "./ChecksTable";
+import { CoverageChart } from "./CoverageChart";
 import { CsvDownloads } from "./CsvDownloads";
+import { SaveRun } from "./RunName";
 import { parseBounded } from "./SeriesLab";
 import { useReopenedRun } from "./useReopenedRun";
+import { NeedsData } from "./NeedsData";
+import { WhatHappened } from "./WhatHappened";
 
 type Grid = WalkForwardRequest["grid"];
 type GridKind = Grid["kind"];
@@ -26,7 +32,6 @@ type Metrics = WalkForwardResponse["out_of_sample"];
 
 const WF_MODELS = ["quant.backtest.walk_forward"] as const;
 const COVERAGE_MODELS = ["quant.backtest.walk_forward.coverage"] as const;
-const OTHERS = ["quant.backtest.run"] as const;
 const MAX_VALUES = 20;
 
 /** A list such as "5, 10, 20": numbers in [lo, hi] (whole if `whole`), sorted, no repeats. */
@@ -106,8 +111,8 @@ function FoldsTable({ result }: { result: WalkForwardResponse }) {
       <table data-testid="oos-folds">
         <caption>
           Each fold chooses on its train periods and is judged on the test periods after them. The
-          in-sample Sharpe ratio is the winner&apos;s own score, so it flatters; the out-of-sample
-          one is the honest grade.
+          in-sample Sharpe ratio is usually too high, because it is the score that won. The
+          out-of-sample one played no part in the choice.
         </caption>
         <thead>
           <tr>
@@ -244,7 +249,8 @@ function Intervals({ result }: { result: WalkForwardResponse }) {
   );
 }
 
-function WalkForwardSection() {
+/** Roadmap 6.2: choose settings on past prices, judge them on later ones. */
+export function OutOfSampleLab() {
   const { dataset, recipe } = useQuantData();
   const [column, setColumn] = useState("");
   const [timeColumn, setTimeColumn] = useState("");
@@ -270,59 +276,54 @@ function WalkForwardSection() {
   const [resultKey, setResultKey] = useState<string | null>(null);
   const latest = useRef(0);
 
-  const reopened = useReopenedRun(
-    WF_MODELS,
-    (run) => {
-      const inputs = run.inputs as {
-        grid: Grid;
-        split: WalkForwardRequest["split"];
-        direction: Direction;
-        cost_bps: number;
-        periods_per_year: number | null;
-        bootstrap_reps: number;
-        block: number | null;
-        seed: number;
-        column: number;
-        time_column: number | null;
-      };
-      const g = inputs.grid;
-      setKind(g.kind);
-      if (g.kind === "momentum") setA(g.lookback.join(", "));
-      if (g.kind === "ma_crossover") {
-        setA(g.fast.join(", "));
-        setB(g.slow.join(", "));
-      }
-      if (g.kind === "mean_reversion") {
-        setA(g.window.join(", "));
-        setEntry(g.entry.join(", "));
-      }
-      const s = inputs.split;
-      if (s && s.kind === "walk_forward") {
-        setSplitKind("walk_forward");
-        setTrain(String(s.train));
-        setTest(String(s.test));
-        setAnchored(Boolean(s.anchored));
-      } else if (s) {
-        setSplitKind("holdout");
-        setShare(String(s.train_share ?? 0.7));
-      }
-      setDirection(inputs.direction);
-      setCostText(String(inputs.cost_bps));
-      setQText(inputs.periods_per_year === null ? "" : String(inputs.periods_per_year));
-      setRepsText(String(inputs.bootstrap_reps));
-      setBlockText(inputs.block === null ? "" : String(inputs.block));
-      setSeedText(String(inputs.seed));
-      const cols = reopenedColumns(run, dataset, recipe, [
-        ["price column", inputs.column],
-        ["date column", inputs.time_column],
-      ]);
-      setColumn(cols.name(inputs.column));
-      setTimeColumn(cols.name(inputs.time_column));
-      return cols.note;
-    },
-    [...OTHERS, ...COVERAGE_MODELS],
-    false,
-  );
+  const reopened = useReopenedRun(WF_MODELS, (run) => {
+    const inputs = run.inputs as {
+      grid: Grid;
+      split: WalkForwardRequest["split"];
+      direction: Direction;
+      cost_bps: number;
+      periods_per_year: number | null;
+      bootstrap_reps: number;
+      block: number | null;
+      seed: number;
+      column: number;
+      time_column: number | null;
+    };
+    const g = inputs.grid;
+    setKind(g.kind);
+    if (g.kind === "momentum") setA(g.lookback.join(", "));
+    if (g.kind === "ma_crossover") {
+      setA(g.fast.join(", "));
+      setB(g.slow.join(", "));
+    }
+    if (g.kind === "mean_reversion") {
+      setA(g.window.join(", "));
+      setEntry(g.entry.join(", "));
+    }
+    const s = inputs.split;
+    if (s && s.kind === "walk_forward") {
+      setSplitKind("walk_forward");
+      setTrain(String(s.train));
+      setTest(String(s.test));
+      setAnchored(Boolean(s.anchored));
+    } else if (s) {
+      setSplitKind("holdout");
+      setShare(String(s.train_share ?? 0.7));
+    }
+    setDirection(inputs.direction);
+    setCostText(String(inputs.cost_bps));
+    setQText(inputs.periods_per_year === null ? "" : String(inputs.periods_per_year));
+    setRepsText(String(inputs.bootstrap_reps));
+    setBlockText(inputs.block === null ? "" : String(inputs.block));
+    setSeedText(String(inputs.seed));
+    const cols = reopenedColumns(run, dataset, recipe, [
+      ["price column", inputs.column],
+      ["date column", inputs.time_column],
+    ]);
+    setColumn(cols.name(inputs.column));
+    setTimeColumn(cols.name(inputs.time_column));
+    return cols.note;
+  });
 
   const grid = gridFrom(kind, a, b, entry);
   const cost = Number(costText);
@@ -427,221 +428,245 @@ function WalkForwardSection() {
           {reopened.error}
         </p>
       )}
-      <p>
-        A backtest that picked its settings on the same prices it reports has graded its own exam.
-        Here a grid of settings is tried on <em>train</em> periods only, the best in-sample Sharpe
-        ratio wins, and the winner is judged on the <em>test</em> periods that follow. The test
-        windows join into one out-of-sample path.
-      </p>
-      {!dataset ? (
-        <p className="note" data-testid="oos-needs-profile">
-          Choose a file or a sample on the dataset page first.
-        </p>
-      ) : (
-        <>
-          <label>
-            Price column (every value above 0)
-            <input value={column} onChange={(e) => setColumn(e.target.value)} />
-          </label>
-          <label>
-            Date column (optional)
-            <input value={timeColumn} onChange={(e) => setTimeColumn(e.target.value)} />
-          </label>
-          <label>
-            Rule
-            <select value={kind} onChange={(e) => setKind(e.target.value as GridKind)}>
-              <option value="momentum">momentum</option>
-              <option value="ma_crossover">moving-average crossover</option>
-              <option value="mean_reversion">mean reversion</option>
-            </select>
-          </label>
-          {kind === "momentum" && (
-            <label>
-              Lookbacks to try, periods (comma-separated)
-              <input value={a} onChange={(e) => setA(e.target.value)} />
-            </label>
-          )}
-          {kind === "ma_crossover" && (
-            <>
-              <label>
-                Fast windows to try (comma-separated)
-                <input value={a} onChange={(e) => setA(e.target.value)} />
-              </label>
-              <label>
-                Slow windows to try (only pairs with fast below slow are used)
-                <input value={b} onChange={(e) => setB(e.target.value)} />
-              </label>
-            </>
-          )}
-          {kind === "mean_reversion" && (
-            <>
-              <label>
-                Windows to try (comma-separated)
-                <input value={a} onChange={(e) => setA(e.target.value)} />
-              </label>
-              <label>
-                Entry thresholds to try, SDs (comma-separated)
-                <input value={entry} onChange={(e) => setEntry(e.target.value)} />
-              </label>
-            </>
-          )}
-          {typeof grid !== "string" && (
-            <p className="note" data-testid="oos-grid-size">
-              {gridSize(grid)} setting(s) tried in each fold. More settings means more chances to
-              look good in-sample by luck.
-            </p>
-          )}
-          <fieldset>
-            <legend>Split</legend>
-            <label className="checkbox">
-              <input
-                type="radio"
-                name="split"
-                checked={splitKind === "holdout"}
-                onChange={() => setSplitKind("holdout")}
+      <Bench
+        tryThis={TRY_THIS.outOfSample}
+        answer={result && !stale && <WhatHappened current={result} />}
+        empty="Choose a dataset, set the grid and run it. The out-of-sample path appears here."
+        controls={
+          <>
+            {!dataset ? (
+              <NeedsData
+                testId="oos-needs-profile"
+                sample="momentum_prices"
+                title="Prices with momentum"
+                onUse={() => {
+                  setColumn("price");
+                  setTimeColumn("date");
+                }}
               />
-              holdout: choose on the first part, test on the rest
-            </label>
-            <label className="checkbox">
-              <input
-                type="radio"
-                name="split"
-                checked={splitKind === "walk_forward"}
-                onChange={() => setSplitKind("walk_forward")}
-              />
-              walk-forward: choose again before every test window
-            </label>
-          </fieldset>
-          {splitKind === "holdout" ? (
-            <label>
-              Train share (0.5 to 0.9)
-              <input value={share} onChange={(e) => setShare(e.target.value)} />
-            </label>
-          ) : (
-            <>
-              <label>
-                Train window, periods
-                <input value={train} onChange={(e) => setTrain(e.target.value)} />
-              </label>
-              <label>
-                Test window, periods
-                <input value={test} onChange={(e) => setTest(e.target.value)} />
-              </label>
-              <label className="checkbox">
-                <input
-                  type="checkbox"
-                  checked={anchored}
-                  onChange={(e) => setAnchored(e.target.checked)}
-                />
-                anchored (train on everything so far, not only the last window)
-              </label>
-            </>
-          )}
-          <fieldset>
-            <legend>Direction</legend>
-            <label className="checkbox">
-              <input
-                type="radio"
-                name="oos-direction"
-                checked={direction === "long_only"}
-                onChange={() => setDirection("long_only")}
-              />
-              long only
-            </label>
-            <label className="checkbox">
-              <input
-                type="radio"
-                name="oos-direction"
-                checked={direction === "long_short"}
-                onChange={() => setDirection("long_short")}
-              />
-              long and short
-            </label>
-          </fieldset>
-          <label>
-            Cost per unit traded, basis points
-            <input value={costText} onChange={(e) => setCostText(e.target.value)} />
-          </label>
-          <label>
-            Periods per year (empty = suggested from the dates)
-            <input value={qText} onChange={(e) => setQText(e.target.value)} />
-          </label>
-          <label>
-            Bootstrap resamples (200 to 5,000)
-            <input value={repsText} onChange={(e) => setRepsText(e.target.value)} />
-          </label>
-          <label>
-            Mean block length (empty = the smallest b with b³ at least the periods)
-            <input value={blockText} onChange={(e) => setBlockText(e.target.value)} />
-          </label>
-          <label>
-            Seed
-            <input value={seedText} onChange={(e) => setSeedText(e.target.value)} />
-          </label>
-          <label className="checkbox">
-            <input type="checkbox" checked={save} onChange={(e) => setSave(e.target.checked)} />
-            Save to the experiment log (hashes, column positions and the settings; never names or
-            rows)
-          </label>
-          {problem && column !== "" && (
-            <p className="api-error" role="alert">
-              {problem}
-            </p>
-          )}
-          <button type="button" onClick={() => void run()} disabled={busy || problem !== null}>
-            {busy ? "Running…" : "Run the out-of-sample test"}
-          </button>
-        </>
-      )}
-      {error && (
-        <p className="api-error" role="alert">
-          {error}
-        </p>
-      )}
-      {result && (
-        <div className={stale ? "stale" : undefined} data-testid="oos-result">
-          {stale && (
-            <p className="note" role="status">
-              The choices, the recipe or the dataset have changed since this run: run it again.
-            </p>
-          )}
-          {result.ruined && (
-            <p className="api-error" role="status" data-testid="oos-ruined">
-              Ruined at row {result.ruined.source_row}
-              {result.ruined.date ? ` (${result.ruined.date})` : ""}: the short position lost
-              everything.
-            </p>
-          )}
-          <FoldsTable result={result} />
-          <OosMetrics result={result} />
-          <Intervals result={result} />
-          <Charts result={result} />
-          {result.notes.length > 0 && (
-            <ul data-testid="oos-notes">
-              {result.notes.map((n) => (
-                <li key={n}>{n}</li>
-              ))}
-            </ul>
-          )}
-          <CsvDownloads response={result} />
-          <h3>Assumptions</h3>
-          <AssumptionsList assumptions={result.assumptions} />
-          <h3>Checks</h3>
-          <ChecksTable checks={result.checks} format={num} />
-          <p className="note">{result.method_note}</p>
-        </div>
-      )}
+            ) : (
+              <>
+                <p>
+                  Testing on <strong data-testid="oos-dataset">{dataset.label}</strong>
+                </p>
+                <label>
+                  Price column (every value above 0)
+                  <input
+                    list="dataset-columns"
+                    value={column}
+                    onChange={(e) => setColumn(e.target.value)}
+                  />
+                </label>
+                <label>
+                  Date column (optional)
+                  <input
+                    list="dataset-columns"
+                    value={timeColumn}
+                    onChange={(e) => setTimeColumn(e.target.value)}
+                  />
+                </label>
+                <label>
+                  Rule
+                  <select value={kind} onChange={(e) => setKind(e.target.value as GridKind)}>
+                    <option value="momentum">momentum</option>
+                    <option value="ma_crossover">moving-average crossover</option>
+                    <option value="mean_reversion">mean reversion</option>
+                  </select>
+                </label>
+                {kind === "momentum" && (
+                  <label>
+                    Lookbacks to try, periods (comma-separated)
+                    <input value={a} onChange={(e) => setA(e.target.value)} />
+                  </label>
+                )}
+                {kind === "ma_crossover" && (
+                  <>
+                    <label>
+                      Fast windows to try (comma-separated)
+                      <input value={a} onChange={(e) => setA(e.target.value)} />
+                    </label>
+                    <label>
+                      Slow windows to try (only pairs with fast below slow are used)
+                      <input value={b} onChange={(e) => setB(e.target.value)} />
+                    </label>
+                  </>
+                )}
+                {kind === "mean_reversion" && (
+                  <>
+                    <label>
+                      Windows to try (comma-separated)
+                      <input value={a} onChange={(e) => setA(e.target.value)} />
+                    </label>
+                    <label>
+                      Entry thresholds to try, SDs (comma-separated)
+                      <input value={entry} onChange={(e) => setEntry(e.target.value)} />
+                    </label>
+                  </>
+                )}
+                {typeof grid !== "string" && (
+                  <p className="note" data-testid="oos-grid-size">
+                    {gridSize(grid)} setting(s) tried in each fold. More settings means more chances
+                    to look good in-sample by luck.
+                  </p>
+                )}
+                <fieldset>
+                  <legend>Split</legend>
+                  <label className="checkbox">
+                    <input
+                      type="radio"
+                      name="split"
+                      checked={splitKind === "holdout"}
+                      onChange={() => setSplitKind("holdout")}
+                    />
+                    holdout: choose on the first part, test on the rest
+                  </label>
+                  <label className="checkbox">
+                    <input
+                      type="radio"
+                      name="split"
+                      checked={splitKind === "walk_forward"}
+                      onChange={() => setSplitKind("walk_forward")}
+                    />
+                    walk-forward: choose again before every test window
+                  </label>
+                </fieldset>
+                {splitKind === "holdout" ? (
+                  <label>
+                    Train share (0.5 to 0.9)
+                    <input value={share} onChange={(e) => setShare(e.target.value)} />
+                  </label>
+                ) : (
+                  <>
+                    <label>
+                      Train window, periods
+                      <input value={train} onChange={(e) => setTrain(e.target.value)} />
+                    </label>
+                    <label>
+                      Test window, periods
+                      <input value={test} onChange={(e) => setTest(e.target.value)} />
+                    </label>
+                    <label className="checkbox">
+                      <input
+                        type="checkbox"
+                        checked={anchored}
+                        onChange={(e) => setAnchored(e.target.checked)}
+                      />
+                      anchored (train on everything so far, not only the last window)
+                    </label>
+                  </>
+                )}
+                <fieldset>
+                  <legend>Direction</legend>
+                  <label className="checkbox">
+                    <input
+                      type="radio"
+                      name="oos-direction"
+                      checked={direction === "long_only"}
+                      onChange={() => setDirection("long_only")}
+                    />
+                    long only
+                  </label>
+                  <label className="checkbox">
+                    <input
+                      type="radio"
+                      name="oos-direction"
+                      checked={direction === "long_short"}
+                      onChange={() => setDirection("long_short")}
+                    />
+                    long and short
+                  </label>
+                </fieldset>
+                <label>
+                  Cost per unit traded, basis points
+                  <input value={costText} onChange={(e) => setCostText(e.target.value)} />
+                </label>
+                <label>
+                  Periods per year (empty = suggested from the dates)
+                  <input value={qText} onChange={(e) => setQText(e.target.value)} />
+                </label>
+                <label>
+                  Bootstrap resamples (200 to 5,000)
+                  <input value={repsText} onChange={(e) => setRepsText(e.target.value)} />
+                </label>
+                <label>
+                  Mean block length (empty = the smallest b with b³ at least the periods)
+                  <input value={blockText} onChange={(e) => setBlockText(e.target.value)} />
+                </label>
+                <label>
+                  Seed
+                  <input value={seedText} onChange={(e) => setSeedText(e.target.value)} />
+                </label>
+                <SaveRun save={save} onChange={setSave} run={stale ? null : result} />
+                {problem && column !== "" && (
+                  <p className="api-error" role="alert">
+                    {problem}
+                  </p>
+                )}
+                <button
+                  type="button"
+                  onClick={() => void run()}
+                  disabled={busy || problem !== null}
+                >
+                  {busy ? "Running…" : "Run the out-of-sample test"}
+                </button>
+              </>
+            )}
+            {error && (
+              <p className="api-error" role="alert">
+                {error}
+              </p>
+            )}
+          </>
+        }
+      >
+        {result && (
+          <div className={stale ? "stale" : undefined} data-testid="oos-result">
+            {stale && (
+              <p className="note" role="status">
+                The choices, the recipe or the dataset have changed since this run: run it again.
+              </p>
+            )}
+            {result.ruined && (
+              <p className="api-error" role="status" data-testid="oos-ruined">
+                Ruined at row {result.ruined.source_row}
+                {result.ruined.date ? ` (${result.ruined.date})` : ""}: the short position lost
+                everything.
+              </p>
+            )}
+            <Charts result={result} />
+            <FoldsTable result={result} />
+            <OosMetrics result={result} />
+            <Intervals result={result} />
+            {result.notes.length > 0 && (
+              <ul data-testid="oos-notes">
+                {result.notes.map((n) => (
+                  <li key={n}>{n}</li>
+                ))}
+              </ul>
+            )}
+            <CsvDownloads response={result} />
+            <BenchDetails checks={result.checks}>
+              <h3>Assumptions</h3>
+              <AssumptionsList assumptions={result.assumptions} />
+              <h3>Checks</h3>
+              <ChecksTable checks={result.checks} format={num} />
+              <p className="note">{result.method_note}</p>
+            </BenchDetails>
+          </div>
+        )}
+      </Bench>
     </>
   );
 }
 
 const ROW_NAMES: Record<string, string> = {
-  lo: "Lo (2002)",
-  mertens: "Mertens (2002)",
-  bootstrap: "Stationary bootstrap",
+  lo: "Lo (2002), standard formula",
+  mertens: "Mertens (2002), allows extreme returns",
+  bootstrap: "Stationary bootstrap, resampled blocks",
 };
 
-function SharpeCoverageSection() {
+/** Roadmap 6.2: how often each interval contains a known Sharpe ratio, by simulation. */
+export function SharpeCoverageLab() {
   const [scenario, setScenario] = useState<Scenario>("iid_normal");
   const [sharpe, setSharpe] = useState("0.1");
   const [n, setN] = useState("250");
@@ -657,29 +682,24 @@ function SharpeCoverageSection() {
   const stale = result !== null && resultKey !== key;
   const latest = useRef(0);
 
-  const reopened = useReopenedRun(
-    COVERAGE_MODELS,
-    (run) => {
-      const i = run.inputs as {
-        scenario: Scenario;
-        sharpe: number;
-        n: number;
-        replications: number;
-        bootstrap: boolean;
-        bootstrap_reps: number;
-        seed: number;
-      };
-      setScenario(i.scenario);
-      setSharpe(String(i.sharpe));
-      setN(String(i.n));
-      setReps(String(i.replications));
-      setWithBootstrap(i.bootstrap);
-      setBootReps(String(i.bootstrap_reps));
-      setSeed(String(i.seed));
-    },
-    [...OTHERS, ...WF_MODELS],
-    false,
-  );
+  const reopened = useReopenedRun(COVERAGE_MODELS, (run) => {
+    const i = run.inputs as {
+      scenario: Scenario;
+      sharpe: number;
+      n: number;
+      replications: number;
+      bootstrap: boolean;
+      bootstrap_reps: number;
+      seed: number;
+    };
+    setScenario(i.scenario);
+    setSharpe(String(i.sharpe));
+    setN(String(i.n));
+    setReps(String(i.replications));
+    setWithBootstrap(i.bootstrap);
+    setBootReps(String(i.bootstrap_reps));
+    setSeed(String(i.seed));
+  });
 
   const srValue = Number(sharpe);
   const nValue = parseBounded(n, 50, 2000);
@@ -746,135 +766,138 @@ function SharpeCoverageSection() {
           {reopened.error}
         </p>
       )}
-      <p>
-        An interval is only as good as how often it contains the truth. Here the true Sharpe ratio
-        is known: many return series are simulated with it, and each interval is counted as a hit
-        when it contains it. A 95% interval should hit about 95 times in 100, but only in the
-        conditions its method assumes.
-      </p>
-      <div className="field-row">
-        <label>
-          Returns to simulate
-          <select value={scenario} onChange={(e) => setScenario(e.target.value as Scenario)}>
-            <option value="iid_normal">independent, normal</option>
-            <option value="iid_t5">independent, fat-tailed (Student-t, 5 df)</option>
-            <option value="ar1">autocorrelated (AR(1), φ = 0.3)</option>
-          </select>
-        </label>
-        <label>
-          True Sharpe ratio per period (−0.2 to 0.5)
-          <input value={sharpe} onChange={(e) => setSharpe(e.target.value)} />
-        </label>
-        <label>
-          Returns per series n (50 to 2,000)
-          <input type="number" value={n} onChange={(e) => setN(e.target.value)} />
-        </label>
-        <label>
-          Simulated series (100 to 5,000)
-          <input type="number" value={reps} onChange={(e) => setReps(e.target.value)} />
-        </label>
-        <label className="checkbox">
-          <input
-            type="checkbox"
-            checked={withBootstrap}
-            onChange={(e) => setWithBootstrap(e.target.checked)}
-          />
-          also the stationary bootstrap (slower)
-        </label>
-        {withBootstrap && (
-          <label>
-            Bootstrap resamples per series (100 to 1,000)
-            <input type="number" value={bootReps} onChange={(e) => setBootReps(e.target.value)} />
-          </label>
-        )}
-        <label>
-          Seed
-          <input type="number" value={seed} onChange={(e) => setSeed(e.target.value)} />
-        </label>
-      </div>
-      {problem && (
-        <p className="api-error" role="alert">
-          {problem}
-        </p>
-      )}
-      <button type="button" onClick={() => void run()} disabled={busy || problem !== null}>
-        {busy ? "Simulating…" : "Run coverage simulation"}
-      </button>
-      {error && (
-        <p className="api-error" role="alert">
-          {error}
-        </p>
-      )}
-      {result && (
-        <div className={stale ? "stale" : undefined} data-testid="sharpe-coverage-result">
-          {stale && (
-            <p className="note" role="status">
-              The settings have changed since this simulation: run it again.
-            </p>
-          )}
-          <div className="table-scroll">
-            <table data-testid="sharpe-coverage-table">
-              <caption>Observed coverage of 95% intervals for the Sharpe ratio</caption>
-              <thead>
-                <tr>
-                  <th scope="col">Interval</th>
-                  <th scope="col">Contained the truth</th>
-                  <th scope="col">Coverage (observed)</th>
-                  <th scope="col">Large-n limit</th>
-                  <th scope="col">Limit, where derived</th>
-                  <th scope="col">99.9% band around 95%</th>
-                </tr>
-              </thead>
-              <tbody>
-                {result.rows.map((r) => (
-                  <tr key={r.row}>
-                    <th scope="row">
-                      {ROW_NAMES[r.row] ?? r.row} ({r.label})
-                    </th>
-                    <td>
-                      {r.hits.toLocaleString("en-GB")} of{" "}
-                      {result.replications.toLocaleString("en-GB")}
-                    </td>
-                    <td>{pct(r.coverage)}</td>
-                    <td>{r.limit_note}</td>
-                    <td>{r.limit === null || r.limit === undefined ? "—" : pct(r.limit)}</td>
-                    <td>
-                      {r.band_low === null || r.band_high === null
-                        ? "— (95% is not the limit here)"
-                        : `${pct(r.band_low)} to ${pct(r.band_high)}`}
-                    </td>
+      <Bench
+        tryThis={TRY_THIS.sharpeCoverage}
+        answer={result && !stale && <WhatHappened current={result} />}
+        empty="Press Run coverage simulation. The share of intervals that caught the true Sharpe ratio appears here."
+        controls={
+          <>
+            <div className="field-row">
+              <label>
+                Returns to simulate
+                <select value={scenario} onChange={(e) => setScenario(e.target.value as Scenario)}>
+                  <option value="iid_normal">independent, normal</option>
+                  <option value="iid_t5">independent, fat-tailed (Student-t, 5 df)</option>
+                  <option value="ar1">autocorrelated (AR(1), φ = 0.3)</option>
+                </select>
+              </label>
+              <label>
+                True Sharpe ratio per period (−0.2 to 0.5)
+                <input value={sharpe} onChange={(e) => setSharpe(e.target.value)} />
+              </label>
+              <label>
+                Returns per series n (50 to 2,000)
+                <input type="number" value={n} onChange={(e) => setN(e.target.value)} />
+              </label>
+              <label>
+                Simulated series (100 to 5,000)
+                <input type="number" value={reps} onChange={(e) => setReps(e.target.value)} />
+              </label>
+              <label className="checkbox">
+                <input
+                  type="checkbox"
+                  checked={withBootstrap}
+                  onChange={(e) => setWithBootstrap(e.target.checked)}
+                />
+                also the stationary bootstrap (slower)
+              </label>
+              {withBootstrap && (
+                <label>
+                  Bootstrap resamples per series (100 to 1,000)
+                  <input
+                    type="number"
+                    value={bootReps}
+                    onChange={(e) => setBootReps(e.target.value)}
+                  />
+                </label>
+              )}
+              <label>
+                Seed
+                <input type="number" value={seed} onChange={(e) => setSeed(e.target.value)} />
+              </label>
+            </div>
+            {problem && (
+              <p className="api-error" role="alert">
+                {problem}
+              </p>
+            )}
+            <button type="button" onClick={() => void run()} disabled={busy || problem !== null}>
+              {busy ? "Simulating…" : "Run coverage simulation"}
+            </button>
+            {error && (
+              <p className="api-error" role="alert">
+                {error}
+              </p>
+            )}
+          </>
+        }
+      >
+        {result && (
+          <div className={stale ? "stale" : undefined} data-testid="sharpe-coverage-result">
+            {stale && (
+              <p className="note" role="status">
+                The settings have changed since this simulation: run it again.
+              </p>
+            )}
+            <CoverageChart
+              rows={result.rows.map((r) => ({
+                name: ROW_NAMES[r.row] ?? r.row,
+                coverage: r.coverage,
+                low: r.band_low,
+                high: r.band_high,
+              }))}
+              promised={0.95}
+            />
+            <div className="table-scroll">
+              <table data-testid="sharpe-coverage-table">
+                <caption>Observed coverage of 95% intervals for the Sharpe ratio</caption>
+                <thead>
+                  <tr>
+                    <th scope="col">Interval</th>
+                    <th scope="col">Contained the truth</th>
+                    <th scope="col">Coverage (observed)</th>
+                    <th scope="col">Large-n limit</th>
+                    <th scope="col">Limit, where derived</th>
+                    <th scope="col">99.9% band around 95%</th>
                   </tr>
-                ))}
-              </tbody>
-            </table>
+                </thead>
+                <tbody>
+                  {result.rows.map((r) => (
+                    <tr key={r.row}>
+                      <th scope="row">
+                        {ROW_NAMES[r.row] ?? r.row} ({r.label})
+                      </th>
+                      <td>
+                        {r.hits.toLocaleString("en-GB")} of{" "}
+                        {result.replications.toLocaleString("en-GB")}
+                      </td>
+                      <td>{pct(r.coverage)}</td>
+                      <td>{r.limit_note}</td>
+                      <td>{r.limit === null || r.limit === undefined ? "—" : pct(r.limit)}</td>
+                      <td>
+                        {r.band_low === null || r.band_high === null
+                          ? "— (95% is not the limit here)"
+                          : `${pct(r.band_low)} to ${pct(r.band_high)}`}
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+            <p className="note">
+              No row has an exact coverage for a finite n: the band shows where 95% would land by
+              chance, and only the large-n limit is derived. A miss at small n is expected, not an
+              error.
+            </p>
+            <CsvDownloads response={result} />
+            <BenchDetails checks={result.checks}>
+              <h3>Checks</h3>
+              <ChecksTable checks={result.checks} format={num} />
+              <AssumptionsList assumptions={result.assumptions} />
+            </BenchDetails>
           </div>
-          <p className="note">
-            No row has an exact coverage for a finite n: the band shows where 95% would land by
-            chance, and only the large-n limit is derived. A miss at small n is expected, not an
-            error.
-          </p>
-          <CsvDownloads response={result} />
-          <h3>Checks</h3>
-          <ChecksTable checks={result.checks} format={num} />
-          <AssumptionsList assumptions={result.assumptions} />
-        </div>
-      )}
-    </>
-  );
-}
-
-/** Roadmap 6.2: out-of-sample validation and how sure a Sharpe ratio is. */
-export function OutOfSampleLab() {
-  return (
-    <>
-      <section aria-labelledby="oos-heading">
-        <h2 id="oos-heading">Out of sample</h2>
-        <WalkForwardSection />
-      </section>
-      <section aria-labelledby="sharpe-coverage-heading">
-        <h2 id="sharpe-coverage-heading">How sure is a Sharpe ratio?</h2>
-        <SharpeCoverageSection />
-      </section>
+        )}
+      </Bench>
     </>
   );
 }

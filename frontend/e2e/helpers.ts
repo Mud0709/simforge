@@ -10,5 +10,57 @@ export async function shownRunId(page: Page): Promise<string> {
 /** This run's row in the experiment log. E2E tests share one database and run in parallel,
  *  so a test must find its own run by id, never "the newest row". */
 export function logRow(page: Page, runId: string): Locator {
-  return page.getByRole("row").filter({ has: page.locator(`code[title="${runId}"]`) });
+  return page.getByRole("row").filter({ has: page.locator(`time[title="Run ${runId}"]`) });
+}
+
+/**
+ * A link in the main navigation (Phase 7.1): opens its menu first, as a person would. `menu` is
+ * the menu's button ("Physics", "Economics", "Quant", "IB Foundations").
+ */
+export async function navLink(page: Page, menu: string, name: string): Promise<Locator> {
+  const nav = page.getByRole("navigation", { name: "Main" });
+  await nav.locator("summary", { hasText: menu }).click();
+  return nav.getByRole("link", { name, exact: true });
+}
+
+/** The tabs that switch a page's graphs; none when it has a single graph. */
+const graphTabs = (scope: Page | Locator) =>
+  scope.getByRole("tablist", { name: "Graphs" }).getByRole("tab");
+
+/** Opens every graph of a page in turn and checks that Plotly drew it: `n` graphs in all. */
+export async function drawsGraphs(scope: Page | Locator, n: number) {
+  const drawn = scope.locator(".chart");
+  await expect(drawn.locator(".main-svg").first()).toBeVisible();
+  await expect(graphTabs(scope)).toHaveCount(n === 1 ? 0 : n);
+  for (let i = 0; i < n; i++) {
+    if (n > 1) await graphTabs(scope).nth(i).click();
+    await expect(drawn).toHaveCount(1);
+    await expect(drawn.locator(".main-svg").first()).toBeVisible();
+  }
+}
+
+/** The graph with this title, opening its tab if it is not the one on show. */
+export async function showGraph(scope: Page | Locator, title: string | RegExp): Promise<Locator> {
+  const graph = scope.getByRole("img", { name: title });
+  await expect(scope.locator(".chart .main-svg").first()).toBeVisible();
+  const n = await graphTabs(scope).count();
+  for (let i = 0; i < n && (await graph.count()) === 0; i++) await graphTabs(scope).nth(i).click();
+  await expect(graph.locator(".main-svg").first()).toBeVisible();
+  return graph;
+}
+
+/** Opens a folded part of a page by its title, if it is closed. */
+export async function unfold(scope: Page | Locator, title: string) {
+  const summary = scope.locator("summary", { hasText: title }).first();
+  if (!(await summary.evaluate((el) => (el.parentElement as HTMLDetailsElement).open))) {
+    await summary.click();
+  }
+}
+
+/** Stops the animation, which plays by itself after a run, at whatever frame it has reached. */
+export async function holdStill(page: Page) {
+  const scene = page.getByRole("region", { name: "Animation" });
+  await expect(scene.getByRole("slider", { name: "Time" })).toBeVisible();
+  const pause = scene.getByRole("button", { name: "Pause" });
+  if (await pause.isVisible()) await pause.click();
 }

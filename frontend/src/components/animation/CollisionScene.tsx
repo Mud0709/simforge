@@ -7,13 +7,18 @@
 import { memo, useMemo } from "react";
 
 import { fitTransform } from "@/lib/animation/timeline";
+import { readingText } from "@/lib/workspace/readings";
+import { useSize } from "@/lib/workspace/useSize";
 import { formatSig } from "@/lib/format";
+import { Arrow, BODY_COLOURS, INK, Ruler, SOFT } from "./stage";
 import { AnimationPlayer, type Frame } from "./AnimationPlayer";
 
 interface Props {
   t: readonly number[];
   /** Left edges, one list per block, on the grid `t`. */
   x: readonly (readonly number[])[];
+  /** Velocity of each block on the same grid, for its arrow; omitted: no arrows. */
+  v?: readonly (readonly number[])[];
   widths: readonly number[];
   leftWall: number | null;
   rightWall: number | null;
@@ -24,11 +29,8 @@ interface Props {
   framesSkipCollisions: boolean;
 }
 
-const W = 600;
-const H = 110;
-const MID = 60;
-const MARGIN = 20;
-const COLOURS = ["#ea580c", "#2563eb", "#16a34a", "#9333ea"];
+const MARGIN = 24;
+const BLOCK = 72;
 
 /** How many of the sorted times are at or before `tau`. */
 export function countUpTo(times: readonly number[], tau: number): number {
@@ -45,6 +47,7 @@ export function countUpTo(times: readonly number[], tau: number): number {
 function CollisionSceneView({
   t,
   x,
+  v,
   widths,
   leftWall,
   rightWall,
@@ -53,6 +56,9 @@ function CollisionSceneView({
   framesSkipCollisions,
 }: Props) {
   const tracks = useMemo(() => [{ t }], [t]);
+  const [ref, { width: W, height: H }] = useSize<SVGSVGElement>({ width: 900, height: 340 });
+  const floor = Math.round(H * 0.68);
+  const fastest = useMemo(() => Math.max(0, ...(v ?? []).flat().map(Math.abs)), [v]);
   const toX = useMemo(() => {
     const lefts = x.flat();
     const rights = x.flatMap((xs, j) => xs.map((v) => v + (widths[j] ?? 0)));
@@ -67,7 +73,7 @@ function CollisionSceneView({
       { x: MARGIN, y: 0, width: W - 2 * MARGIN, height: H },
       false,
     ).toX;
-  }, [x, widths, leftWall, rightWall]);
+  }, [x, widths, leftWall, rightWall, W, H]);
 
   const draw = ({ places }: Frame) => {
     const k = (places[0] as Frame["places"][number]).sample;
@@ -76,20 +82,23 @@ function CollisionSceneView({
     return (
       <div data-testid="scene">
         <svg
+          ref={ref}
+          className="stage"
           viewBox={`0 0 ${W} ${H}`}
           role="img"
           aria-label="Animated blocks on a line"
-          style={{ width: "100%", maxWidth: W }}
         >
           <title>Blocks on a line, positions to scale; grey bars are walls</title>
-          <line x1={0} x2={W} y1={MID + 20} y2={MID + 20} stroke="#9ca3af" />
+          <rect width={W} height={floor} fill="var(--field)" />
+          <path d={`M0 ${floor}H${W}`} stroke={SOFT} strokeWidth={2} />
+          <Ruler toX={toX} width={W} y={floor} />
           {leftWall !== null && (
             <rect
               data-testid="left-wall"
-              x={toX(leftWall) - 6}
-              y={MID - 40}
-              width={6}
-              height={60}
+              x={toX(leftWall) - 12}
+              y={floor - 1.7 * BLOCK}
+              width={12}
+              height={1.7 * BLOCK}
               fill="#6b7280"
             />
           )}
@@ -97,41 +106,66 @@ function CollisionSceneView({
             <rect
               data-testid="right-wall"
               x={toX(rightWall)}
-              y={MID - 40}
-              width={6}
-              height={60}
+              y={floor - 1.7 * BLOCK}
+              width={12}
+              height={1.7 * BLOCK}
               fill="#6b7280"
             />
           )}
           {x.map((xs, j) => {
             const left = xs[k] as number;
             const w = widths[j] ?? 0;
+            const speed = v?.[j]?.[k];
+            const centre = toX(left + w / 2);
+            const colour = BODY_COLOURS[j % BODY_COLOURS.length] as string;
+            // Labels of neighbouring blocks sit on two levels, so they do not run together.
+            const level = floor - BLOCK - 20 - (j % 2) * 34;
             return (
               <g key={j}>
                 <rect
                   data-testid={`block-${j + 1}`}
                   data-x={String(left)}
                   x={toX(left)}
-                  y={MID - 20}
+                  y={floor - BLOCK}
                   width={Math.max(toX(left + w) - toX(left), 1)}
-                  height={40}
-                  fill={COLOURS[j % COLOURS.length]}
-                  fillOpacity={0.85}
+                  height={BLOCK}
+                  rx={3}
+                  fill={colour}
                 />
                 <text
-                  x={toX(left + w / 2)}
-                  y={MID + 5}
+                  x={centre}
+                  y={floor - BLOCK / 2 + 6}
                   textAnchor="middle"
                   fill="#fff"
-                  fontSize={14}
+                  fontSize={16}
+                  fontWeight={650}
                 >
                   {j + 1}
                 </text>
+                {speed !== undefined && (
+                  <>
+                    <Arrow
+                      from={[centre, level]}
+                      to={[centre + (fastest > 0 ? (speed / fastest) * 70 : 0), level]}
+                      colour={colour}
+                    />
+                    <text
+                      x={centre}
+                      y={level - 9}
+                      textAnchor="middle"
+                      fontSize={13}
+                      fontWeight={600}
+                      fill={INK}
+                    >
+                      {readingText({ label: "", value: speed, unit: "m/s" })}
+                    </text>
+                  </>
+                )}
               </g>
             );
           })}
         </svg>
-        <p className="note" data-testid="scene-caption">
+        <p className="stage-note" data-testid="scene-caption">
           t = {formatSig(now, 6)} s (sample {k + 1} of {t.length}). Collisions so far:{" "}
           {eventTimes.length < eventsTotal && seen === eventTimes.length
             ? `at least ${seen}`

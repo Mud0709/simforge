@@ -9,6 +9,7 @@ import {
   listGasPresets,
   simulateKineticGas,
 } from "@/lib/api/client";
+import { presetName } from "@/lib/presetName";
 import { type NumericFieldSpec, validateField } from "@/lib/fields";
 import {
   GAS_FIELDS,
@@ -23,10 +24,12 @@ import {
   toGasFormValues,
   toGasRequest,
 } from "@/lib/kinetic/gas_fields";
+import { TRY_THIS } from "@/lib/workspace/tryThis";
 import { GasAssumptions, GasCharts, GasSummary, GasValidation } from "./GasResults";
 import { NumberField } from "./NumberField";
-import { ReferenceRunPanel } from "./ReferenceRunPanel";
-import { STALE_INPUTS_NOTE, Workspace, runStatus } from "./Workspace";
+import { PresetButtons } from "./Presets";
+import { ReferenceNotice, ReferenceRunPanel } from "./ReferenceRunPanel";
+import { STALE_INPUTS_NOTE, Workspace, runStatus, usePreviousRun } from "./Workspace";
 import { GasScene } from "./animation/GasScene";
 import { useReferenceRun } from "./useReferenceRun";
 import { useReopenedRun } from "./useReopenedRun";
@@ -34,6 +37,8 @@ import { useReopenedRun } from "./useReopenedRun";
 const MODELS = ["physics.kinetic.gas"] as const;
 
 type SpeciesRow = Record<SpeciesKey, string>;
+
+const SENTENCE_FIELDS = [...GAS_FIELDS, ...Object.values(SPECIES_FIELDS)];
 
 /** A kinetic-theory gas of hard discs (roadmap 4.5). */
 export function GasLab() {
@@ -44,6 +49,7 @@ export function GasLab() {
   const [status, setStatus] = useState<"idle" | "running">("idle");
   const [apiError, setApiError] = useState<string | null>(null);
   const [result, setResult] = useState<GasResponse | null>(null);
+  const previous = usePreviousRun(result);
   const [resultKey, setResultKey] = useState<string | null>(null);
   const currentKey = JSON.stringify(form);
   const referenceRun = useReferenceRun();
@@ -120,29 +126,22 @@ export function GasLab() {
     }));
 
   const formView = (
-    <form onSubmit={onSubmit} noValidate aria-label="Simulation inputs">
+    <form id="lab-form" onSubmit={onSubmit} noValidate aria-label="Simulation inputs">
       {reopened.note && <p className="note">{reopened.note}</p>}
       {reopened.error && (
         <p className="api-error" role="alert">
           {reopened.error}
         </p>
       )}
-      {presets.length > 0 && (
-        <div className="presets" role="group" aria-label="Presets">
-          {presets.map((p) => (
-            <button
-              key={p.id}
-              type="button"
-              onClick={() => {
-                setForm(toGasFormValues(p.request));
-                setPresetNote(p.note);
-              }}
-            >
-              {p.id.replaceAll("_", " ")}
-            </button>
-          ))}
-        </div>
-      )}
+      <PresetButtons
+        presets={presets.map((p) => ({
+          name: presetName(p.id),
+          load: () => {
+            setForm(toGasFormValues(p.request));
+            setPresetNote(p.note);
+          },
+        }))}
+      />
       {presetNote && <p className="note">{presetNote}</p>}
       <fieldset>
         <legend>Species (same radius; 2 to 200 discs in all; mass ratio at most 100)</legend>
@@ -199,9 +198,6 @@ export function GasLab() {
           </select>
         </div>
       </fieldset>
-      <button type="submit" disabled={status === "running"}>
-        {status === "running" ? "Running…" : "Run simulation"}
-      </button>
       {apiError && (
         <p className="api-error" role="alert">
           {apiError}
@@ -212,44 +208,49 @@ export function GasLab() {
 
   return (
     <Workspace
+      tryThis={TRY_THIS.gas}
+      fields={SENTENCE_FIELDS}
+      runButton={
+        <button type="submit" form="lab-form" disabled={status === "running"}>
+          {status === "running" ? "Running…" : "Run simulation"}
+        </button>
+      }
       parameters={formView}
+      result={result}
+      previous={previous}
       status={runStatus(status, result)}
       staleNote={result && resultKey !== currentKey ? STALE_INPUTS_NOTE : null}
+      notice={<ReferenceNotice run={referenceRun} current={result} modelIds={MODELS} />}
       reference={
         (result || referenceRun.reference) && (
-          <ReferenceRunPanel run={referenceRun} current={result} modelIds={MODELS} />
+          <ReferenceRunPanel run={referenceRun} current={result} />
         )
       }
-      visualisation={
+      scene={
         result && (
-          <>
-            <GasCharts result={result} />
-            <h3>Animation</h3>
-            <GasScene
-              key={result.metadata.run_id}
-              t={result.frames.t}
-              x={result.frames.x}
-              y={result.frames.y}
-              species={result.frames.species}
-              radius={result.radius}
-              boxWidth={result.box_width}
-              boxHeight={result.box_height}
-              events={result.events}
-            />
-          </>
+          <GasScene
+            key={result.metadata.run_id}
+            t={result.frames.t}
+            x={result.frames.x}
+            y={result.frames.y}
+            species={result.frames.species}
+            radius={result.radius}
+            boxWidth={result.box_width}
+            boxHeight={result.box_height}
+            events={result.events}
+          />
         )
       }
+      visualisation={result && <GasCharts result={result} />}
       results={result && <GasSummary result={result} />}
       assumptions={result && <GasAssumptions result={result} />}
       validation={result && <GasValidation result={result} />}
       placeholders={{
         visualisation:
-          "Pick a preset or set the gas, then run. Each species' speed histogram against the " +
-          "exact law for N discs and the Maxwell-Boltzmann law, the pressure and temperature per " +
-          "time block, and an animation of the discs appear here.",
+          "Pick a preset or set the gas, then run. The discs move here, with graphs of their " +
+          "speeds, the pressure and the temperature.",
         results:
-          "The compressibility factor Z with its two approximate references, each species' " +
-          "temperature and the speed test, each labelled by how it was obtained.",
+          "Run it to see how the pressure compares with an ideal gas (Z), and the temperature.",
         assumptions: "The model's assumptions are listed with every run.",
         validation:
           "Each run checks energy, overlaps and each collision's momentum, then tests the speeds " +

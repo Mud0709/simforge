@@ -47,17 +47,17 @@ def logged(client: TestClient, run_id: str) -> dict[str, Any]:
         (
             "physics.projectile",
             {"analytical": {"range": 36.3885591}, "comparison": {"max_position_error": 2.2e-11}},
-            "range 36.3886 m, error 2.2e-11 m",
+            "Landed 36.4 m away",
         ),
         (
             "physics.projectile.integrators",
             {"methods": {"euler": {"position_order": 1.0089}, "rk4": {"position_order": None}}},
-            "euler p≈1.01, rk4 p≈n/a",
+            "Euler gains most from smaller steps",
         ),
         (
             "physics.projectile.angle_sweep",
             {"best_angle_deg": 42.482715067753304, "best_range": 34.20957706621005},
-            "best angle 42.48°, range 34.2096 m",
+            "Best angle 42.5°, landing 34.2 m away",
         ),
         (
             "economy.solow",
@@ -66,32 +66,59 @@ def logged(client: TestClient, run_id: str) -> dict[str, Any]:
                 "scenario_steady_state_capital": 6.584086866307975,
                 "half_life_years": 12.369823364170164,
             },
-            "k* 3.689 → 6.584, half-life 12.4 y",
+            "Long-run capital rose from 3.69 to 6.58",
         ),
         (
             "quant.dataset_profile",
             {"rows": 10, "columns": 6, "missing_cells": 7, "duplicate_rows": 1},
-            "10 rows \N{MULTIPLICATION SIGN} 6 columns, 7 missing cells, 1 duplicate rows",
+            "10 rows, 6 columns, 7 missing cells",
         ),
         (
             "physics.projectile.quadratic_drag",
             {"numerical": {"range": 30.12345678}, "terminal_speed": 31.31557},
-            "range 30.1235 m, v_t 31.3156 m/s",
+            "Landed 30.1 m away",
         ),
         (
             "physics.projectile.quadratic_drag",
             {"numerical": {"range": 10.183098861837907}, "terminal_speed": None},
-            "range 10.1831 m, no drag",
+            "Landed 10.2 m away",
         ),
         (
             "physics.projectile.quadratic_angle_sweep",
             {"best_angle_deg": 42.97849, "best_range": 30.12345678, "terminal_speed": 31.31557},
-            "best angle 42.98°, range 30.1235 m, v_t 31.3156 m/s",
+            "Best angle 43.0°, landing 30.1 m away",
         ),
         (
             "physics.projectile.quadratic_angle_sweep",
             {"best_angle_deg": 45.0000001, "best_range": 10.19716212977928, "terminal_speed": None},
-            "best angle 45.00°, range 10.1972 m, no drag",
+            "Best angle 45.0°, landing 10.2 m away",
+        ),
+        (
+            "physics.projectile.integrators",
+            {"methods": {"euler": {"position_order": None}, "rk4": {"position_order": None}}},
+            "2 methods compared",
+        ),
+        (
+            "physics.foundations.shm",
+            # A pendulum shows its exact period, not the small-angle approximation.
+            {"kind": "pendulum", "period": 8.83075, "period_exact": 9.04121},
+            "One swing takes 9.04 s",
+        ),
+        ("physics.orbits.two_body", {"period": 31558149.5}, "One orbit takes 365 days"),
+        (
+            "physics.foundations.uncertainty",
+            {"value": 0.140507, "ib_absolute": 0.0341773},
+            "Answer 0.14 ± 0.03",
+        ),
+        (
+            "economy.foundations.market",
+            {"equilibrium_price_before": 10.0, "equilibrium_price_after": 10.0001},
+            "Price stayed at 10",
+        ),
+        (
+            "economy.multiplier",
+            {"multiplier": 2.17391, "long_run_deviation": -21.7391},
+            "Multiplier 2.17, output ends 21.7 lower",
         ),
     ],
 )
@@ -105,7 +132,9 @@ def test_each_model_writes_its_own_headline(
 
 def test_a_real_run_gets_a_headline(client: TestClient) -> None:
     run = client.post("/api/v1/economy/solow/simulate", json={}).json()
-    assert logged(client, run["metadata"]["run_id"])["headline"].startswith("k* 3.689 → ")
+    assert logged(client, run["metadata"]["run_id"])["headline"].startswith(
+        "Long-run capital rose from 3.69 "
+    )
 
 
 @pytest.mark.parametrize(

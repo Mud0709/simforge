@@ -46,7 +46,7 @@ describe("ExperimentLog", () => {
   it("shows the headline each model wrote", async () => {
     mockLog([run(1, { headline: "k* 3.689 → 6.584, half-life 12.4 y" })]);
     render(<ExperimentLog />);
-    const row = await screen.findByRole("row", { name: /economy\.solow/ });
+    const row = await screen.findByRole("row", { name: /Solow growth/ });
     expect(within(row).getByText("k* 3.689 → 6.584, half-life 12.4 y")).toBeInTheDocument();
   });
 
@@ -82,7 +82,7 @@ describe("ExperimentLog", () => {
   it("links each saved run to its JSON export", async () => {
     mockLog([run(1, { run_id: "0123abcd-ef" })]);
     render(<ExperimentLog />);
-    const row = await screen.findByRole("row", { name: /economy\.solow/ });
+    const row = await screen.findByRole("row", { name: /Solow growth/ });
     const link = within(row).getByRole("link", { name: "Export JSON" });
     expect(link).toHaveAttribute("href", "/api/v1/experiments/0123abcd-ef/export");
     expect(link).toHaveAttribute("download");
@@ -110,7 +110,7 @@ describe("ExperimentLog", () => {
     answerLoadMore(json([run(999)]));
     await new Promise((r) => setTimeout(r, 0));
     expect(screen.queryByText("headline 999")).not.toBeInTheDocument();
-    expect(screen.getAllByRole("row", { name: /economy\.solow/ })).toHaveLength(1);
+    expect(screen.getAllByRole("row", { name: /Solow growth/ })).toHaveLength(1);
   });
 
   it("hides 'Load more' while a newly chosen lab's first page is loading", async () => {
@@ -280,7 +280,7 @@ describe("replaying from the log", () => {
   it("saves replays when asked", async () => {
     const posts = mockReplayApi([run(1)], () => ({ status: 200, body: verdict() }));
     render(<ExperimentLog />);
-    await userEvent.click(await screen.findByLabelText(/Save replays/));
+    await userEvent.click(await screen.findByLabelText(/Save each replay/));
     await userEvent.click(screen.getByRole("button", { name: "Replay" }));
     await screen.findByText(/Identical/);
     expect(posts[0]!.body).toEqual({ save_experiment: true });
@@ -318,13 +318,13 @@ describe("naming and annotating runs", () => {
       }),
     );
     render(<ExperimentLog />);
-    await userEvent.click(await screen.findByRole("button", { name: "Edit labels" }));
+    await userEvent.click(await screen.findByRole("button", { name: /name$/ }));
     const name = screen.getByLabelText("Name");
     expect(name).toHaveValue("Old");
     await userEvent.clear(name);
     await userEvent.type(name, "Baseline");
     await userEvent.type(screen.getByLabelText("Note"), "first try");
-    await userEvent.click(screen.getByRole("button", { name: "Save labels" }));
+    await userEvent.click(screen.getByRole("button", { name: "Save" }));
     expect(await screen.findByText("Baseline")).toBeInTheDocument();
     expect(screen.getByText("first try")).toBeInTheDocument();
     expect(patches).toEqual([
@@ -336,7 +336,7 @@ describe("naming and annotating runs", () => {
   it("cancelling an edit changes nothing", async () => {
     mockLog([run(1, { name: "Old" })]);
     render(<ExperimentLog />);
-    await userEvent.click(await screen.findByRole("button", { name: "Edit labels" }));
+    await userEvent.click(await screen.findByRole("button", { name: /name$/ }));
     await userEvent.type(screen.getByLabelText("Name"), " changed");
     await userEvent.click(screen.getByRole("button", { name: "Cancel" }));
     expect(screen.getByText("Old")).toBeInTheDocument();
@@ -346,7 +346,7 @@ describe("naming and annotating runs", () => {
   it("limits the lengths the server accepts", async () => {
     mockLog([run(1)]);
     render(<ExperimentLog />);
-    await userEvent.click(await screen.findByRole("button", { name: "Edit labels" }));
+    await userEvent.click(await screen.findByRole("button", { name: /name$/ }));
     expect(screen.getByLabelText("Name")).toHaveAttribute("maxLength", "80");
     expect(screen.getByLabelText("Note")).toHaveAttribute("maxLength", "2000");
   });

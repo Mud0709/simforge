@@ -33,7 +33,7 @@ test("the default tax of 3: Pc 10, Pp 7, Q 500, DWL 150, chart drawn, checks pas
   await expectDefaultTax(page);
   const vis = page.getByRole("region", { name: "Visualisation" });
   await expect(vis.locator(".chart .main-svg").first()).toBeVisible();
-  await expect(page.getByTestId("intervention-sentence")).toContainText("about 67% of the tax");
+  await expect(page.getByTestId("why")).toContainText("Buyers and sellers both lose from this tax");
   const validation = page.getByRole("region", { name: "Validation" });
   await expect(validation.locator(".check-status.pass").first()).toBeVisible();
   await expect(validation.locator(".check-status:not(.pass)")).toHaveCount(0);

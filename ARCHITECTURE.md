@@ -115,17 +115,16 @@ simforge/
 │   │                                persistence
 │   └── scripts/export_openapi.py    Writes the API contract for the frontend
 ├── frontend/                        Next.js 16 App Router, React 19, TypeScript (strict)
-│   ├── src/app/                     Routes: /, /physics/projectile, /physics/projectile/integrators,
-│   │                                /physics/projectile/quadratic-drag, /physics/oscillator, /physics/oscillator/integrators,
-│   │                                /economy/solow, /economy/multiplier, /economy/ad-as, /economy/nk3,
-│   │                                /quant/datasets, /experiments
-│   ├── src/components/              Workspace (shared layout, used by every model page),
-│   │                                SolowLab/Results, ProjectileLab/Results, AngleSweepPanel
-│   │                                (the shared SweepPanel and a per-model SweepAdapter; the
-│   │                                linear adapter), QuadraticAngleSweepPanel (the quadratic
-│   │                                adapter and its Validation block),
-│   │                                IntegratorLab/Results, OscillatorIntegratorLab, QuadraticDragLab/Results,
-│   │                                QuantLab/Results, ChecksTable,
+│   ├── src/app/                     One folder per page (55 routes). The menu in lib/nav/menus.ts
+│   │                                lists them; every study a model offers has its own route,
+│   │                                e.g. /physics/projectile/best-angle, /economy/nk3/monte-carlo
+│   ├── src/components/              Workspace (shared layout, used by every model page), Bench
+│   │                                (the same layout for studies without a stored-run
+│   │                                workspace), GraphTabs, playback (the moment the scene and
+│   │                                the graphs share), animation/ (the scenes and the player),
+│   │                                one <Model>Lab and <Model>Results per model,
+│   │                                AngleSweepPanel (the shared SweepPanel and a per-model
+│   │                                SweepAdapter), Nk3Studies, ChecksTable,
 │   │                                NumberField, PlotlyChart, ExperimentLog; the reference run
 │   │                                and export pieces: useReferenceRun, ReferenceRunPanel,
 │   │                                ComparisonTable, CsvDownloads
@@ -266,27 +265,85 @@ response was compared byte for byte before and after. The frontend's experiment 
 headlines supplied by a model registry).
 
 ### 11. One scientific workspace for every lab
-`components/Workspace.tsx` lays out every model page the same way: **Parameters** on the
-left; **Visualisation**, **Results**, **Assumptions** and **Validation** on the right. Each
-section is a labelled region, so tests and screen readers can find it. The component only
-arranges content; each model supplies its own form, charts and tables, split into one piece
-per region (e.g. `ProjectileCharts`, `ProjectileValidation`, `IntegratorOrders`). It was built
-for the Solow model first; in roadmap step 1.2 the projectile and integrator pages moved into
-it. The only change the second real example needed: Assumptions and Validation are stacked at
-full width, because validation tables (exact vs numerical, per-run inclusion decisions) did not
-fit at half width. **Validation** always answers "how do we know these numbers are right?":
-per-run checks for Solow, the comparison with the exact solution for the projectile, the
-pre-declared fit rule and per-run evidence for the integrator study.
+`components/Workspace.tsx` lays out every model page the same way (layout of 2026-12-22, which
+replaced five stacked sections):
 
-The workspace also owns three behaviours every page needs, so no lab can forget one:
+- **Left:** the settings (**Parameters**), the run button, and one or two "Try this" questions.
+- **Right:** the moving picture, where the model has one, with its play bar; below it one graph
+  at a time behind tabs (`GraphTabs`), and the **key numbers** with one sentence saying what the
+  last change did (`lib/workspace/readings.ts`: it compares two results and names the setting
+  that changed; with more than one changed it says so and names no cause).
+- **Folded below:** "Full results, checks and assumptions", which holds **Results**,
+  **Validation** and **Assumptions**. **Validation** still answers "how do we know these numbers
+  are right?" and nothing in it was removed.
+
+**What limits the numbers is never folded away.** A failed check, a check without a verdict, a
+run that stopped early, a gas that has not settled or a note about an untidy data file is listed
+beside the key numbers (`lib/workspace/warnings.ts`). Key numbers are rounded for reading and say
+how they were obtained; full precision stays in Results.
+
+Each region is a labelled section, so tests and screen readers can find it. The component only
+arranges content; each model supplies its own form, scene, charts and tables, split into one piece
+per region (e.g. `ProjectileCharts`, `ProjectileValidation`, `IntegratorOrders`).
+
+**The page explains itself where the reader is looking**, with no separate instructions. The
+subtitle is the question the page answers, the graph's lines are named for what they stand for,
+one thing to try sits beside the settings, and the model's description and limits are in the fold, as
+"How the model works" (`ModelPage`). Right under the run button (at the top of the result on
+`Bench` pages), `WhatHappened` says what the last change did (`changeSentence`) and why
+(`lib/workspace/explain.ts`). A reason is given only when exactly one setting changed and the
+numbers of the two runs bear it out; otherwise the page gives none. The sentence reports the reading the
+changed setting is about, or the first one that moved. A loaded preset (`Presets`) or a switched case is
+named instead of counted, until a setting is edited. `whyProjectile.ts` covers all
+six projectile settings; the Solow and Monte Carlo rules are in `explain.ts`. Their tests check every
+claim against separately computed runs over a grid of settings, and `e2e/explain.spec.ts` checks
+them against real ones.
+
+**Every page answers its question.** `lib/workspace/answers/` has one function per model that
+reads the result and answers the page's question in the question's own words, never with a bare yes
+or no. It returns null when the numbers support none of its sentences. The integrator studies always give
+the measured error and never call an energy or an orbit "kept": the claim that an energy error
+doesn't drift is made only where it is proved (symplectic methods with ωh < 2).
+
+**The answer is lettered on the graph.** `lib/workspace/points.ts` ties a phrase of the answer
+("in year 42") to a point of a line already drawn, and `AnswerPoints` puts the same A, B, C on both.
+A mark is always read from the drawn data, never worked out separately; a phrase the answer doesn't
+use, or a line the graph doesn't have, gives no mark. On bars the letter sits at the bar's end. Legends name what a line stands for; how it was
+computed is said in the note under the graph and in the fold.
+Axes are named in words, with the symbol only where a formula on the page uses it; `PlotlyChart` wraps
+a name that is longer than its axis (`wrapName`), and a test refuses an axis named by a symbol alone.
+
+**A run is named where it is saved.** `RunName` sits under the answer on every page that saves runs
+(`SaveRun` on the Quant pages) and writes through the same `PATCH` as the experiment log.
+
+**Pages about SimForge itself.** `/` (a small launcher computed in the browser from the exact no-air
+formula, then the questions), `/guide`, `/faq` and `/about` are static and linked from the footer
+(`SITE_LINKS`), so the menu bar holds simulators only. `lib/nav/menus.ts` and
+`lib/nav/foundations.ts` are the one list of pages and questions; the menus, home page, guide and
+experiment log read it, and `lib/nav/pages.test.ts` checks it against each page's source. The
+pictures in `public/guide/` (light and dark) are screenshots of real pages and have to be retaken
+when those pages' layout changes.
+
+**A data page is never empty.** With no dataset chosen, a Quant page offers one suited sample
+(`NeedsData`): one unsaved profile request, then the column names are filled in.
+
+**Studies have their own pages.** Best angle, resonance, the four NK3 studies, cleaning,
+out-of-sample and the interval simulations used to sit below another model's page. Each now has
+a route and a menu entry. Those that are not a stored-run workspace use `Bench`: settings left,
+result right.
+
+**Real-life scene on top, data below.** The scene carries text labels where they help (the
+cannon: angle, maximum height, range); the graphs mark the start, the highest point and the
+finish with solid dots and no text.
+
+The workspace also owns three behaviours every page needs:
 - **Placeholders.** A page passes each region's content, or `null` before there is a result,
   plus one placeholder text per region.
 - **Out-of-date results.** Each page remembers the inputs its result was computed from (one
   string of all the form's values). When the form no longer matches, the page passes a
-  `staleNote` and the workspace marks Visualisation, Results and Validation. Old results stay
-  visible, labelled, rather than disappearing or passing as current. Panels outside the
-  workspace regions (the NK3 impulse, schools, Monte Carlo and sensitivity panels) keep the
-  same rule with their own note.
+  `staleNote` and the workspace marks the key numbers, Visualisation, Results and Validation.
+  Old results stay visible, labelled, rather than disappearing or passing as current. The
+  `Bench` studies keep the same rule with their own note.
 - **One short live status line.** Screen readers hear "Running…" and "Run complete. Showing run
   …", not every chart and table (the regions themselves are not live).
 
@@ -554,8 +611,8 @@ and any saved run's record as JSON. The plan and its decisions (D1-D8) are in
   requires the browser's fields to equal the stored record's exactly, so a change to what the
   backend stores cannot silently desynchronise the table.
 
-On the page, the reference run is one more `Workspace` section, "Reference run", above
-Visualisation; the CSV buttons sit in each model's Results (the angle sweep's in its own panel),
+On the page, the reference run is a section of the folded details, and a line beside the key
+numbers says so while one is drawn (`ReferenceNotice`); the CSV buttons sit in each model's Results,
 and the experiment log has an "Export JSON" link per run.
 
 ### 18. Quadratic drag is a new model, not an option (roadmap 2.1)
@@ -691,7 +748,7 @@ Plan and decisions D1-D14: `docs/plans/ROADMAP_2_5_PLAN.md`; model
   DOP853 or RK45 only were set against the 30 s proxy limit with half of it as margin
   (decisions 19 and 20's method).
 - **The page's panel is separate.** `ResonanceSweepPanel.tsx` has its own form and run button on
-  `/physics/oscillator`; `AngleSweepPanel`'s `SweepPanel` was not generalised to any swept
+  its own page, `/physics/oscillator/resonance`; `AngleSweepPanel`'s `SweepPanel` was not generalised to any swept
   variable (a D13 deviation). No cross-model overlay (decision 17).
 
 ### 23. The animation plays back computed samples; the player is shared inside the Physics lab (roadmap 2.6)
@@ -718,8 +775,11 @@ already returns.
   sample index.
 - **Display choices are labelled.** The 1-2-5 rate list, the 8-samples-per-period warning and the
   assumed 60 Hz frame rate are display decisions, not model results (`SCIENTIFIC_VALIDATION.md`,
-  "Animation"). `prefers-reduced-motion` disables Play without removing any content; nothing
-  autoplays.
+  "Animation"). `prefers-reduced-motion` disables Play without removing any content.
+- **A run plays when it is run (2026-12-22).** Inside a workspace the scene plays once after Run
+  is pressed, because pressing Run is the request. Under reduced motion it does not move and shows
+  the finished run. The scene owns the clock; graphs read the moment from a small store
+  (`playback.tsx`), so a frame redraws only the marker and never the page.
 
 ### 24. Shocks and equations are data in the response; deviations have their own recurrence (roadmap 3.1)
 (23 is taken by 2.6 Animation, PR #31 on another branch.) Plan and decisions D1-D10:
@@ -817,7 +877,7 @@ Plan and decisions D1-D12: `docs/plans/ROADMAP_3_3_PLAN.md`; model `economy.nk3`
 
 ### 27. Impulse responses are a study model on the NK engine, with the shock library served as data (roadmap 3.4)
 Plan and decisions D1-D7: `docs/plans/ROADMAP_3_4_PLAN.md`; model `economy.nk3.impulse_responses`
-v1.0.0 in `economy/nk3_irf/`, panel "Impulse responses" on `/economy/nk3`.
+v1.0.0 in `economy/nk3_irf/`, page `/economy/nk3/impulse-responses`.
 
 - **A study, not a new engine** (as decisions 19 and 22 for the sweeps). The model takes
   `Nk3Parameters`, one preset and a horizon, builds one unit shock and calls `economy.nk3`'s
@@ -837,14 +897,13 @@ v1.0.0 in `economy/nk3_irf/`, panel "Impulse responses" on `/economy/nk3`.
   rounding is "differs" (D7); real metrics get per-field bounds from the stored inputs
   (`_irf_tolerances`). The response echoes the request's `persistence` (null when the preset's own
   or the default was used) so the stored inputs and the comparison's fields agree.
-- **Frontend.** `Nk3ImpulsePanel` sits under the NK `Workspace`, outside its five regions, and
-  takes the NK form's parameters; `Nk3Lab` mounts it only with `withImpulses` (the page sets it), so
-  the simulation's own tests see only its requests. A stored IRF run reopens on `/economy/nk3`
-  with its parameters in the form and its preset, persistence and horizon in the panel.
+- **Frontend.** `Nk3ImpulsePanel` has its own page with the model's parameters in its form
+  (`Nk3Studies.tsx`, `Nk3Parameters.tsx`; the other three studies share them). A stored IRF run
+  reopens there with its parameters, preset, persistence and horizon.
 
 ### 28. Schools of thought are fixed, named parameter sets run through the 3.4 study (roadmap 3.5)
 Plan and decisions D1-D8: `docs/plans/ROADMAP_3_5_PLAN.md`; model `economy.nk3.schools` v1.0.0 in
-`economy/nk3_schools/`, panel "Schools of thought" on `/economy/nk3`.
+`economy/nk3_schools/`, page `/economy/nk3/schools`.
 
 - **A study of a study.** The request is 3.4's without parameters (preset, persistence, horizon;
   the persistence rule is 3.4's own `check_persistence`, shared). `run` calls 3.4's `run` once per
@@ -862,7 +921,7 @@ Plan and decisions D1-D8: `docs/plans/ROADMAP_3_5_PLAN.md`; model `economy.nk3.s
 
 ### 29. Monte Carlo is a model of its own on the NK engine, with the seed as an input (roadmap 3.6)
 Plan and decisions D1-D9: `docs/plans/ROADMAP_3_6_PLAN.md`; model `economy.nk3.monte_carlo` v1.0.0
-in `economy/nk3_mc/`, panel "Monte Carlo" on `/economy/nk3`.
+in `economy/nk3_mc/`, page `/economy/nk3/monte-carlo`.
 
 - **Randomness is an input, never hidden state.** The seed is part of the request (default
   12345, a strict integer in `[0, 2⁵³ − 1]` so JavaScript holds it exactly); the server never
@@ -881,7 +940,7 @@ in `economy/nk3_mc/`, panel "Monte Carlo" on `/economy/nk3`.
 
 ### 30. Sensitivity is a study model over the 3.4 study, on the shared sweep driver (roadmap 3.7)
 Plan and decisions D1-D9: `docs/plans/ROADMAP_3_7_PLAN.md`; model `economy.nk3.sensitivity`
-v1.0.0 in `economy/nk3_sens/`, panel "Sensitivity" on `/economy/nk3`.
+v1.0.0 in `economy/nk3_sens/`, page `/economy/nk3/sensitivity`.
 
 - **The first Economy user of `numerics/sweep.py`** (P6): `WorkBudget` (charged before any
   work), `refine_maximum` (with a new, backward-compatible `maxiter`) and `interior_peaks`. These
@@ -1142,8 +1201,9 @@ registry, the experiment log, replay and the 1.6 wiring.
 3. Add a route in `api/routes/` with the model's `ModelEntry` next to it, call
    `execute(entry, ...)` from the endpoint, and add the entry to `api/registry.py`. The
    registry test then checks that stored inputs rebuild the same computation.
-4. Run `make api-types`, then build the UI in `frontend/src/components/` inside `Workspace`,
-   with form fields declared through `spec()` in `lib/fields.ts`. Add the model to the
+4. Run `make api-types`, then build the UI in `frontend/src/components/` inside `Workspace`
+   (a study: inside `Bench`), with its route in `src/app/` and its entry in
+   `lib/nav/menus.ts`, with form fields declared through `spec()` in `lib/fields.ts`. Add the model to the
    response union in `api/outputs.py` and `lib/api/models.ts`, give it CSV tables
    (`lib/export/tables.ts`), reference curves (`lib/reference/overlay.ts`) and its stored
    fields (`lib/reference/compare.ts`), and add a case to `e2e/stored-fields.spec.ts`.

@@ -6,9 +6,11 @@ import { memo, useMemo } from "react";
 import type { ModelResponse, OscillatorResponse } from "@/lib/api/client";
 import { formatExp, formatSig } from "@/lib/format";
 import { overlayFor, referenceTraces } from "@/lib/reference/overlay";
+import { followTime } from "@/lib/workspace/follow";
 import { AssumptionsList } from "./AssumptionsList";
 import { ChecksTable } from "./ChecksTable";
 import { CsvDownloads } from "./CsvDownloads";
+import { Graph, GraphTabs } from "./GraphTabs";
 import { PlotlyChart } from "./PlotlyChart";
 import { Reproducibility } from "./Reproducibility";
 
@@ -27,9 +29,12 @@ function value(x: number | null, unit: string, why: string): string {
 function OscillatorChartsView({
   result,
   reference = null,
-}: Props & { reference?: ModelResponse | null }) {
-  const { series, solver, resonance, steady_state: ss, parameters } = result;
-  const overlay = useMemo(() => overlayFor(reference, MODEL_ID), [reference]);
+  previous = null,
+}: Props & { reference?: ModelResponse | null; previous?: ModelResponse | null }) {
+  const { series, resonance, steady_state: ss, parameters } = result;
+  const overlay = useMemo(() => overlayFor(reference, MODEL_ID, previous), [reference, previous]);
+
+  const driven = (parameters.drive_amplitude ?? 0) > 0;
 
   const displacement = useMemo<Data[]>(() => {
     const traces: Data[] = [
@@ -37,48 +42,44 @@ function OscillatorChartsView({
       {
         x: series.t,
         y: series.x,
-        name: `Displacement (numerical, ${solver.method})`,
+        name: "Displacement",
         mode: "lines",
         line: { color: NUMERICAL, width: 2 },
-      },
-      {
-        x: series.t,
-        y: series.x_exact,
-        name: "Exact (formula)",
-        mode: "lines",
-        line: { color: EXACT, width: 2, dash: "dash" },
       },
     ];
     if (series.envelope) {
       const envelope = series.envelope;
       const style = { color: "#64748b", width: 1, dash: "dot" } as const;
+      // With a push, the envelope is what is left of the start, not the size of the swings.
+      const name = driven ? "What is left of the start" : "Size of the swings";
       traces.push(
         {
           x: series.t,
           y: envelope,
-          name: "Envelope +R e^(−γt) (formula)",
+          name,
           mode: "lines",
           line: style,
         },
         {
           x: series.t,
           y: envelope.map((e) => -e),
-          name: "Envelope −R e^(−γt) (formula)",
+          name: `${name}, other side`,
+          showlegend: false,
           mode: "lines",
           line: style,
         },
       );
     }
     return traces;
-  }, [series, solver.method, overlay]);
+  }, [series, overlay, driven]);
 
   const energy = useMemo<Data[]>(
     () => [
       ...referenceTraces(overlay.energy),
       { x: series.t, y: series.kinetic_energy, name: "Kinetic", mode: "lines" },
       { x: series.t, y: series.potential_energy, name: "Potential", mode: "lines" },
-      { x: series.t, y: series.damping_work, name: "Work done against damping", mode: "lines" },
-      { x: series.t, y: series.drive_work, name: "Work done by the drive", mode: "lines" },
+      { x: series.t, y: series.damping_work, name: "Taken out by damping", mode: "lines" },
+      { x: series.t, y: series.drive_work, name: "Put in by the drive", mode: "lines" },
     ],
     [series, overlay],
   );
@@ -115,66 +116,74 @@ function OscillatorChartsView({
   }, [resonance, ss, parameters.drive_angular_frequency]);
 
   return (
-    <>
-      <h3>Displacement</h3>
-      <PlotlyChart
-        title="Displacement against time"
-        data={displacement}
-        layout={{
-          xaxis: { title: { text: "t (s)" } },
-          yaxis: { title: { text: "x (m)" } },
-        }}
-      />
-      <p className="note">
-        The solid curve is numerical; the dashed curve is the exact solution from its formula.
-        {series.envelope
-          ? " The dotted curves are the envelope ±R e^(−γt) the underdamped oscillation fits inside."
-          : " There is no envelope: it exists only for an underdamped oscillator."}
-      </p>
-
-      <h3>Energy budget</h3>
-      <PlotlyChart
-        title="Energy against time"
-        data={energy}
-        layout={{
-          xaxis: { title: { text: "t (s)" } },
-          yaxis: { title: { text: "Energy (J)" } },
-        }}
-      />
-      <p className="note">
-        Kinetic + potential + work done against damping − work done by the drive stays equal to the
-        starting energy; any drift is numerical error.
-      </p>
-
-      <h3>Resonance</h3>
-      {resonance ? (
-        <>
-          <PlotlyChart
-            title="Resonance: steady-state amplitude and phase against drive frequency"
-            data={resonanceData}
-            layout={{
-              xaxis: { title: { text: "Drive angular frequency ω (rad/s)" } },
-              yaxis: { title: { text: "Amplitude A (m)" }, rangemode: "tozero" },
-              yaxis2: {
-                title: { text: "Phase lag δ (rad)" },
-                overlaying: "y",
-                side: "right",
-                range: [0, Math.PI],
-              },
-            }}
-          />
-          <p className="note">
-            Both curves are from the exact steady-state formulas. The marker is this run&apos;s
-            drive frequency and its steady-state amplitude.
-          </p>
-        </>
-      ) : (
+    <GraphTabs>
+      <Graph name="Displacement">
+        <PlotlyChart
+          title="Displacement against time"
+          data={displacement}
+          layout={{
+            xaxis: { title: { text: "Time (s)" } },
+            yaxis: { title: { text: "Displacement x (m)" } },
+          }}
+          follow={followTime}
+        />
         <p className="note">
-          The resonance curve needs a drive and some damping: set a drive amplitude and a damping
-          coefficient above zero. Without damping the amplitude at resonance has no finite value.
+          The line is worked out in small steps. It is compared with the exact formula under Full
+          results, checks and assumptions.
+          {series.envelope
+            ? driven
+              ? " The dotted curves, ±R e^(−γt), show how fast the effect of the start dies away."
+              : " The swings fit inside the dotted curves, ±R e^(−γt)."
+            : ""}
         </p>
-      )}
-    </>
+      </Graph>
+
+      <Graph name="Energy">
+        <PlotlyChart
+          title="Energy against time"
+          data={energy}
+          layout={{
+            xaxis: { title: { text: "Time (s)" } },
+            yaxis: { title: { text: "Energy (J)" } },
+          }}
+          follow={followTime}
+        />
+        <p className="note">
+          Kinetic + potential + work done against damping − work done by the drive stays equal to
+          the starting energy; any drift is numerical error.
+        </p>
+      </Graph>
+
+      <Graph name="Resonance">
+        {resonance ? (
+          <>
+            <PlotlyChart
+              title="Resonance: steady-state amplitude and phase against drive frequency"
+              data={resonanceData}
+              layout={{
+                xaxis: { title: { text: "Drive angular frequency ω (rad/s)" } },
+                yaxis: { title: { text: "Amplitude A (m)" }, rangemode: "tozero" },
+                yaxis2: {
+                  title: { text: "Phase lag δ (rad)" },
+                  overlaying: "y",
+                  side: "right",
+                  range: [0, Math.PI],
+                },
+              }}
+            />
+            <p className="note">
+              Both curves are from the exact steady-state formulas. The marker is this run&apos;s
+              drive frequency and its steady-state amplitude.
+            </p>
+          </>
+        ) : (
+          <p className="note">
+            The resonance curve needs a drive and some damping: set a drive amplitude and a damping
+            coefficient above zero. Without damping the amplitude at resonance has no finite value.
+          </p>
+        )}
+      </Graph>
+    </GraphTabs>
   );
 }
 

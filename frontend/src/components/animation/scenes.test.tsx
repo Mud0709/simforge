@@ -437,7 +437,7 @@ describe("OrbitScene (roadmap 4.3: two bodies about the barycentre, equal aspect
     expect(num(body(1), "data-y")).toBe(Y1[0]);
     expect(num(body(2), "data-x")).toBe(X2[0]);
     expect(num(body(2), "data-y")).toBe(Y2[0]);
-    expect(caption()).toHaveTextContent("t = 0 s = 0 days (sample 1 of 4)");
+    expect(caption()).toHaveTextContent("t = 0 s = 0 hours (sample 1 of 4)");
   });
 
   it("at End shows the last sample, and each trail holds every point so far", () => {
@@ -448,7 +448,7 @@ describe("OrbitScene (roadmap 4.3: two bodies about the barycentre, equal aspect
     expect(num(body(1), "data-y")).toBe(Y1[3]);
     expect(trailPoints(1)).toBe(4);
     expect(trailPoints(2)).toBe(4);
-    expect(caption()).toHaveTextContent("t = 3 s = 3.47222e-5 days (sample 4 of 4)");
+    expect(caption()).toHaveTextContent("t = 3 s = 8.333e-4 hours (sample 4 of 4)");
   });
 
   it("uses one scale on both axes: pixels per metre agree for x and for y", () => {
@@ -480,7 +480,7 @@ describe("OrbitScene (roadmap 4.3: two bodies about the barycentre, equal aspect
     for (let k = 0; k < OT.length; k++) {
       for (const n of [1, 2]) {
         expect(num(body(n), "cx")).toBeGreaterThan(0);
-        expect(num(body(n), "cx")).toBeLessThan(600);
+        expect(num(body(n), "cx")).toBeLessThan(900);
         expect(num(body(n), "cy")).toBeGreaterThan(0);
         expect(num(body(n), "cy")).toBeLessThan(400);
       }

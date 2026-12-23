@@ -8,6 +8,7 @@ import { formatSig } from "@/lib/format";
 import { AssumptionsList } from "./AssumptionsList";
 import { ChecksTable } from "./ChecksTable";
 import { CsvDownloads } from "./CsvDownloads";
+import { Graph, GraphTabs } from "./GraphTabs";
 import { PlotlyChart } from "./PlotlyChart";
 
 const RUN = "rgba(100, 116, 139, 0.35)";
@@ -22,26 +23,6 @@ const ESTIMATE_LABELS: Record<string, string> = {
   mean: "Read off the mean of all runs",
   log_fit: "Gradient of ln N against t (AHL)",
 };
-
-/** One plain sentence on the run, from its own numbers. */
-export function decaySentence(r: FoundationsDecayResponse): string {
-  const p = r.parameters;
-  const d = r.decay;
-  const runs = p.runs ?? 1;
-  const first = d.estimates.find((e) => e.method === "first_run")?.value;
-  const mean =
-    runs === 1
-      ? `After one half-life the run has ${formatSig(d.mean_at_half_life)} ${d.mean_at_half_life === 1 ? "nucleus" : "nuclei"} left`
-      : `After one half-life the ${runs} runs have ${formatSig(d.mean_at_half_life)} nuclei left on average`;
-  return (
-    `${mean}; exactly half, ${formatSig(d.expected_at_half_life)}, is expected, and no ` +
-    `single run is guaranteed to hit it.` +
-    (first != null
-      ? ` Reading run 1's graph gives a half-life of ${formatSig(first)} against the true ` +
-        `${formatSig(p.half_life ?? 0)}.`
-      : "")
-  );
-}
 
 /** The expected curve on a dense grid, so it is drawn as the exponential even with coarse steps. */
 function expectedCurve(r: FoundationsDecayResponse): { x: number[]; y: number[] } {
@@ -59,7 +40,7 @@ function DecayChartsView({ result }: Props) {
       {
         x: [...c.t, ...[...c.t].reverse()],
         y: [...c.band_high, ...[...c.band_low].reverse()],
-        name: "95 % band (each time)",
+        name: "Where most runs are (95% at each moment)",
         mode: "lines",
         fill: "toself",
         fillcolor: BAND,
@@ -77,7 +58,7 @@ function DecayChartsView({ result }: Props) {
       })),
       {
         ...expectedCurve(result),
-        name: "Expected N₀·2^(−t/T½)",
+        name: "Expected number left",
         mode: "lines",
         line: { color: EXPECTED, width: 3 },
       },
@@ -103,7 +84,7 @@ function DecayChartsView({ result }: Props) {
       {
         x: c.activity_t,
         y: c.activity_expected,
-        name: "Expected",
+        name: "Expected activity",
         mode: "lines",
         line: { color: EXPECTED, width: 3 },
       },
@@ -112,29 +93,28 @@ function DecayChartsView({ result }: Props) {
   );
   return (
     <>
-      <div className="chart-grid">
-        <PlotlyChart
-          title="Nuclei left against time"
-          data={counts}
-          height={340}
-          layout={{
-            xaxis: { title: { text: "Time (time units)" }, rangemode: "tozero" },
-            yaxis: { title: { text: "Nuclei left N" }, rangemode: "tozero" },
-          }}
-        />
-        <PlotlyChart
-          title="Activity (mean over each step)"
-          data={activity}
-          height={340}
-          layout={{
-            xaxis: { title: { text: "Time (time units)" }, rangemode: "tozero" },
-            yaxis: { title: { text: "Decays per time unit" }, rangemode: "tozero" },
-          }}
-        />
-      </div>
-      <p className="note" data-testid="decay-sentence">
-        {decaySentence(result)}
-      </p>
+      <GraphTabs>
+        <Graph name="Nuclei left">
+          <PlotlyChart
+            title="Nuclei left against time"
+            data={counts}
+            layout={{
+              xaxis: { title: { text: "Time (time units)" }, rangemode: "tozero" },
+              yaxis: { title: { text: "Nuclei left N" }, rangemode: "tozero" },
+            }}
+          />
+        </Graph>
+        <Graph name="Activity">
+          <PlotlyChart
+            title="Activity (mean over each step)"
+            data={activity}
+            layout={{
+              xaxis: { title: { text: "Time (time units)" }, rangemode: "tozero" },
+              yaxis: { title: { text: "Decays per time unit" }, rangemode: "tozero" },
+            }}
+          />
+        </Graph>
+      </GraphTabs>
     </>
   );
 }

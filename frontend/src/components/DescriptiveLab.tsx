@@ -12,6 +12,7 @@ import {
   parseValues,
   toDescriptiveRequest,
 } from "@/lib/foundations/quant/descriptive";
+import { TRY_THIS } from "@/lib/workspace/tryThis";
 import {
   DescriptiveAssumptions,
   DescriptiveCharts,
@@ -19,8 +20,9 @@ import {
   DescriptiveValidation,
 } from "./DescriptiveResults";
 import { NumberField } from "./NumberField";
-import { ReferenceRunPanel } from "./ReferenceRunPanel";
-import { STALE_INPUTS_NOTE, Workspace, runStatus } from "./Workspace";
+import { PresetButtons } from "./Presets";
+import { ReferenceNotice, ReferenceRunPanel } from "./ReferenceRunPanel";
+import { STALE_INPUTS_NOTE, Workspace, runStatus, usePreviousRun } from "./Workspace";
 import { useReferenceRun } from "./useReferenceRun";
 import { useReopenedRun } from "./useReopenedRun";
 
@@ -39,6 +41,7 @@ export function DescriptiveLab() {
   const [status, setStatus] = useState<"idle" | "running">("idle");
   const [apiError, setApiError] = useState<string | null>(null);
   const [result, setResult] = useState<DescriptiveResponse | null>(null);
+  const previous = usePreviousRun(result);
   const [resultKey, setResultKey] = useState<string | null>(null);
   const currentKey = JSON.stringify([text, fields]);
   const referenceRun = useReferenceRun();
@@ -74,44 +77,42 @@ export function DescriptiveLab() {
   }
 
   const form = (
-    <form onSubmit={onSubmit} noValidate aria-label="Data and transformation">
+    <form id="lab-form" onSubmit={onSubmit} noValidate aria-label="Data and transformation">
       {reopened.note && <p className="note">{reopened.note}</p>}
       {reopened.error && (
         <p className="api-error" role="alert">
           {reopened.error}
         </p>
       )}
-      <div className="presets" role="group" aria-label="Example data sets">
-        {DATA_PRESETS.map((p) => (
-          <button
-            key={p.id}
-            type="button"
-            onClick={() => {
-              setText(formatValues(p.values));
-              setPresetNote(p.note);
-            }}
-          >
-            {p.label}
-          </button>
-        ))}
-      </div>
+      <PresetButtons
+        label="Example data sets"
+        presets={DATA_PRESETS.map((p) => ({
+          name: p.label,
+          load: () => {
+            setText(formatValues(p.values));
+            setPresetNote(p.note);
+          },
+        }))}
+      />
       {presetNote && <p className="note">{presetNote}</p>}
       <fieldset>
         <legend>
           Data (2 to 1000 values, separated by commas, spaces or new lines; use a point for
           decimals)
         </legend>
-        <label htmlFor="descriptive-values">Values</label>
-        <textarea
-          id="descriptive-values"
-          rows={4}
-          value={text}
-          aria-invalid={touched && parsed.error !== null}
-          onChange={(e) => {
-            setPresetNote(null);
-            setText(e.target.value);
-          }}
-        />
+        <div className="field">
+          <label htmlFor="descriptive-values">Values</label>
+          <textarea
+            id="descriptive-values"
+            rows={4}
+            value={text}
+            aria-invalid={touched && parsed.error !== null}
+            onChange={(e) => {
+              setPresetNote(null);
+              setText(e.target.value);
+            }}
+          />
+        </div>
         <p className="note">{parsed.values.length} values read.</p>
         {decimalCommaWarning(text) && (
           <p className="note" role="status" data-testid="decimal-comma">
@@ -136,9 +137,6 @@ export function DescriptiveLab() {
           />
         ))}
       </fieldset>
-      <button type="submit" disabled={status === "running"}>
-        {status === "running" ? "Calculating…" : "Describe the data"}
-      </button>
       {apiError && (
         <p className="api-error" role="alert">
           {apiError}
@@ -149,12 +147,22 @@ export function DescriptiveLab() {
 
   return (
     <Workspace
+      tryThis={TRY_THIS.descriptive}
+      fields={TRANSFORM_FIELDS}
+      runButton={
+        <button type="submit" form="lab-form" disabled={status === "running"}>
+          {status === "running" ? "Calculating…" : "Describe the data"}
+        </button>
+      }
       parameters={form}
+      result={result}
+      previous={previous}
       status={runStatus(status, result)}
       staleNote={result && resultKey !== currentKey ? STALE_INPUTS_NOTE : null}
+      notice={<ReferenceNotice run={referenceRun} current={result} modelIds={MODELS} />}
       reference={
         (result || referenceRun.reference) && (
-          <ReferenceRunPanel run={referenceRun} current={result} modelIds={MODELS} />
+          <ReferenceRunPanel run={referenceRun} current={result} />
         )
       }
       visualisation={result && <DescriptiveCharts result={result} />}

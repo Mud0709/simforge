@@ -4,7 +4,6 @@ import { type FormEvent, useState } from "react";
 
 import {
   ApiError,
-  type LoggedRun,
   type OscillatorResponse,
   type SolverSettings,
   simulateOscillator,
@@ -16,6 +15,7 @@ import {
   toOscillatorParameters,
 } from "@/lib/oscillator/fields";
 import { SOLVER_FIELDS, SOLVER_METHODS } from "@/lib/projectile/fields";
+import { TRY_THIS } from "@/lib/workspace/tryThis";
 import { NumberField } from "./NumberField";
 import { OscillatorScene } from "./animation/OscillatorScene";
 import {
@@ -24,9 +24,9 @@ import {
   OscillatorSummary,
   OscillatorValidation,
 } from "./OscillatorResults";
-import { ReferenceRunPanel } from "./ReferenceRunPanel";
-import { ResonanceSweepPanel, type StoredSweepInputs } from "./ResonanceSweepPanel";
-import { STALE_INPUTS_NOTE, Workspace, runStatus } from "./Workspace";
+import { PresetButtons } from "./Presets";
+import { ReferenceNotice, ReferenceRunPanel } from "./ReferenceRunPanel";
+import { MoreSettings, STALE_INPUTS_NOTE, Workspace, runStatus, usePreviousRun } from "./Workspace";
 import { useReferenceRun } from "./useReferenceRun";
 import { useReopenedRun } from "./useReopenedRun";
 
@@ -41,8 +41,6 @@ const PHYSICAL_DEFAULTS = Object.fromEntries(
   OSCILLATOR_PARAMETER_FIELDS.map((f) => [f.name, String(f.default)]),
 );
 const PAGE_MODELS = ["physics.oscillator"] as const;
-// A saved sweep reopens into its own panel, not into the simulation form.
-const SWEEP_MODEL = "physics.oscillator.resonance_sweep";
 
 export function OscillatorLab() {
   const [values, setValues] = useState<FormValues>(INITIAL_VALUES);
@@ -51,18 +49,13 @@ export function OscillatorLab() {
   const [status, setStatus] = useState<"idle" | "running">("idle");
   const [apiError, setApiError] = useState<string | null>(null);
   const [result, setResult] = useState<OscillatorResponse | null>(null);
+  const previous = usePreviousRun(result);
   // The result is current only while the form still matches the inputs it came from.
   const [resultKey, setResultKey] = useState<string | null>(null);
   const currentKey = JSON.stringify([values, method]);
   const referenceRun = useReferenceRun();
 
-  const [reopenedSweep, setReopenedSweep] = useState<LoggedRun | null>(null);
-
-  const reopened = useReopenedRun([...PAGE_MODELS, SWEEP_MODEL], (run) => {
-    if (run.model_id === SWEEP_MODEL) {
-      setReopenedSweep(run);
-      return;
-    }
+  const reopened = useReopenedRun(PAGE_MODELS, (run) => {
     const inputs = run.inputs as {
       parameters: Record<string, number>;
       solver: { method: SolverSettings["method"]; rtol: number; atol: number };
@@ -121,51 +114,46 @@ export function OscillatorLab() {
   );
 
   const form = (
-    <form onSubmit={onSubmit} noValidate aria-label="Simulation inputs">
+    <form id="lab-form" onSubmit={onSubmit} noValidate aria-label="Simulation inputs">
       {reopened.note && <p className="note">{reopened.note}</p>}
       {reopened.error && (
         <p className="api-error" role="alert">
           {reopened.error}
         </p>
       )}
-      <div className="presets" role="group" aria-label="Presets">
-        {(Object.keys(PRESETS) as (keyof typeof PRESETS)[]).map((name) => (
-          <button
-            key={name}
-            type="button"
-            onClick={() =>
-              setValues((prev) => ({ ...prev, ...PHYSICAL_DEFAULTS, ...PRESETS[name] }))
-            }
-          >
-            {name}
-          </button>
-        ))}
-      </div>
+      <PresetButtons
+        presets={(Object.keys(PRESETS) as (keyof typeof PRESETS)[]).map((name) => ({
+          name,
+          load: () => setValues((prev) => ({ ...prev, ...PHYSICAL_DEFAULTS, ...PRESETS[name] })),
+        }))}
+      />
       <fieldset>
         <legend>Physical parameters</legend>
         {OSCILLATOR_PARAMETER_FIELDS.map(field)}
       </fieldset>
-      <fieldset>
-        <legend>Numerical solver</legend>
-        <div className="field">
-          <label htmlFor="field-method">Method</label>
-          <select
-            id="field-method"
-            value={method}
-            onChange={(e) => setMethod(e.target.value as SolverSettings["method"])}
-          >
-            {SOLVER_METHODS.map((m) => (
-              <option key={m} value={m}>
-                {m}
-              </option>
-            ))}
-          </select>
-        </div>
-        {SOLVER_FIELDS.map(field)}
-      </fieldset>
-      <button type="submit" disabled={status === "running"}>
-        {status === "running" ? "Running…" : "Run simulation"}
-      </button>
+      <MoreSettings
+        title="Solver settings"
+        invalid={touched && SOLVER_FIELDS.some((f) => errors[f.name])}
+      >
+        <fieldset>
+          <legend>Numerical solver</legend>
+          <div className="field">
+            <label htmlFor="field-method">Method</label>
+            <select
+              id="field-method"
+              value={method}
+              onChange={(e) => setMethod(e.target.value as SolverSettings["method"])}
+            >
+              {SOLVER_METHODS.map((m) => (
+                <option key={m} value={m}>
+                  {m}
+                </option>
+              ))}
+            </select>
+          </div>
+          {SOLVER_FIELDS.map(field)}
+        </fieldset>
+      </MoreSettings>
       {apiError && (
         <p className="api-error" role="alert">
           {apiError}
@@ -175,53 +163,56 @@ export function OscillatorLab() {
   );
 
   return (
-    <>
-      <Workspace
-        parameters={form}
-        status={runStatus(status, result)}
-        staleNote={result && resultKey !== currentKey ? STALE_INPUTS_NOTE : null}
-        reference={
-          (result || referenceRun.reference) && (
-            <ReferenceRunPanel run={referenceRun} current={result} modelIds={PAGE_MODELS} />
-          )
-        }
-        visualisation={
-          result && (
-            <>
-              <OscillatorCharts result={result} reference={referenceRun.response} />
-              <h3>Animation</h3>
-              <OscillatorScene
-                key={result.metadata.run_id}
-                t={result.series.t}
-                x={result.series.x}
-                xExact={result.series.x_exact}
-                cycles={result.diagnostics.cycles}
-              />
-            </>
-          )
-        }
-        results={result && <OscillatorSummary result={result} />}
-        assumptions={result && <OscillatorAssumptions result={result} />}
-        validation={result && <OscillatorValidation result={result} />}
-        placeholders={{
-          visualisation:
-            "Set the parameters (or pick a preset) and run the simulation. The displacement, the " +
-            "energy budget and, for a driven run, the resonance curve appear here.",
-          results:
-            "The natural frequency, damping and regime (formulas), the steady state of a driven " +
-            "run, and the final state from the numerical solution.",
-          assumptions: "The model's assumptions are listed with every run.",
-          validation:
-            "Each run is checked against the exact solution and the energy balance, and the " +
-            "numerical cost is reported.",
-        }}
-      />
-      <ResonanceSweepPanel
-        key={reopenedSweep?.run_id ?? "new"}
-        reopened={
-          reopenedSweep ? (reopenedSweep.inputs as unknown as StoredSweepInputs) : undefined
-        }
-      />
-    </>
+    <Workspace
+      tryThis={TRY_THIS.oscillator}
+      fields={ALL_FIELDS}
+      runButton={
+        <button type="submit" form="lab-form" disabled={status === "running"}>
+          {status === "running" ? "Running…" : "Run simulation"}
+        </button>
+      }
+      parameters={form}
+      result={result}
+      previous={previous}
+      status={runStatus(status, result)}
+      staleNote={result && resultKey !== currentKey ? STALE_INPUTS_NOTE : null}
+      notice={<ReferenceNotice run={referenceRun} current={result} modelIds={PAGE_MODELS} />}
+      reference={
+        (result || referenceRun.reference) && (
+          <ReferenceRunPanel run={referenceRun} current={result} />
+        )
+      }
+      scene={
+        result && (
+          <OscillatorScene
+            key={result.metadata.run_id}
+            t={result.series.t}
+            x={result.series.x}
+            xExact={result.series.x_exact}
+            cycles={result.diagnostics.cycles}
+            repeats={
+              (result.parameters.drive_amplitude ?? 0) > 0 ||
+              !["overdamped", "critically_damped"].includes(result.derived.regime)
+            }
+          />
+        )
+      }
+      visualisation={
+        result && (
+          <OscillatorCharts result={result} reference={referenceRun.response} previous={previous} />
+        )
+      }
+      results={result && <OscillatorSummary result={result} />}
+      assumptions={result && <OscillatorAssumptions result={result} />}
+      validation={result && <OscillatorValidation result={result} />}
+      placeholders={{
+        visualisation:
+          "Pick a preset or set your own spring, then run it. The graphs of position and energy " +
+          "appear here.",
+        results: "Run it to see the natural frequency, the damping and where the mass ends up.",
+        assumptions: "The model's assumptions are listed with every run.",
+        validation: "Each run is checked against the exact solution and against its energy budget.",
+      }}
+    />
   );
 }

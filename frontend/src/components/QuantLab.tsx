@@ -14,8 +14,10 @@ import {
 } from "@/lib/api/client";
 import { requestError, useQuantData } from "@/lib/quant/dataset";
 import { fileSizeProblem, fileToBase64, parseMarkers } from "@/lib/quant/upload";
+import { TRY_THIS } from "@/lib/workspace/tryThis";
 import { QuantAssumptions, QuantCharts, QuantSummary, QuantValidation } from "./QuantResults";
-import { ReferenceRunPanel } from "./ReferenceRunPanel";
+import { ReferenceNotice, ReferenceRunPanel } from "./ReferenceRunPanel";
+import { SaveRun } from "./RunName";
 import { Workspace, runStatus } from "./Workspace";
 import { useReferenceRun } from "./useReferenceRun";
 import { useReopenedRun } from "./useReopenedRun";
@@ -77,7 +79,7 @@ export function QuantLab() {
     const recipeNote =
       steps > 0
         ? `Its ${steps}-step cleaning recipe is not stored either (it can hold values from the ` +
-          "file): build it again below."
+          "file): build it again on the Clean page."
         : undefined;
     const summary = run.summary as { source?: string; sample_id?: SampleId | null };
     setDelimiter(inputs.options.delimiter);
@@ -183,7 +185,7 @@ export function QuantLab() {
   }
 
   const form = (
-    <form onSubmit={onSubmit} noValidate aria-label="Dataset import settings">
+    <form id="lab-form" onSubmit={onSubmit} noValidate aria-label="Dataset import settings">
       {reopened.note && <p className="note">{reopened.note}</p>}
       {reopened.error && (
         <p className="api-error" role="alert">
@@ -320,13 +322,7 @@ export function QuantLab() {
           ))}
         </fieldset>
       )}
-      <label className="checkbox">
-        <input type="checkbox" checked={save} onChange={(e) => setSave(e.target.checked)} />
-        Save to the experiment log (the file&rsquo;s hash, size, settings and counts only)
-      </label>
-      <button type="submit" disabled={status === "running"}>
-        {status === "running" ? "Profiling…" : result ? "Profile again" : "Profile dataset"}
-      </button>
+      <SaveRun save={save} onChange={setSave} run={stale ? null : result} />
       {error && (
         <p className="api-error" role="alert">
           {error}
@@ -337,7 +333,14 @@ export function QuantLab() {
 
   return (
     <Workspace
+      tryThis={TRY_THIS.datasets}
+      runButton={
+        <button type="submit" form="lab-form" disabled={status === "running"}>
+          {status === "running" ? "Profiling…" : result ? "Profile again" : "Profile dataset"}
+        </button>
+      }
       parameters={form}
+      result={result}
       status={runStatus(status, result)}
       staleNote={
         stale
@@ -345,9 +348,10 @@ export function QuantLab() {
             "\u201cProfile again\u201d to update it; the results below are for the previous settings."
           : null
       }
+      notice={<ReferenceNotice run={referenceRun} current={result} modelIds={PAGE_MODELS} />}
       reference={
         (result || referenceRun.reference) && (
-          <ReferenceRunPanel run={referenceRun} current={result} modelIds={PAGE_MODELS} />
+          <ReferenceRunPanel run={referenceRun} current={result} />
         )
       }
       visualisation={result && <QuantCharts key={result.metadata.run_id} result={result} />}
@@ -355,13 +359,11 @@ export function QuantLab() {
       assumptions={result && <QuantAssumptions result={result} />}
       validation={result && <QuantValidation result={result} />}
       placeholders={{
-        visualisation:
-          "Profile a dataset to see where values are missing and how each column is spread.",
+        visualisation: "Press Profile dataset to see each column and where values are missing.",
         results:
           "Row and column counts, types, missing values, duplicates and summaries appear here.",
-        assumptions: "How each cell is interpreted is listed with every profile.",
-        validation:
-          "Each profile reports its own accounting checks and the dataset's identity here.",
+        assumptions: "The rules for reading each cell appear here.",
+        validation: "Checks that every cell was counted once appear here.",
       }}
     />
   );

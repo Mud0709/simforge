@@ -53,10 +53,10 @@ function DescriptiveChartsView({ result: r }: Props) {
   ];
   return (
     <PlotlyChart
-      title="Box plot with the IB quartiles (whiskers end at the last values inside the fences; the dashed line is the mean)"
+      title="Box plot with the IB quartiles (dashed line in the box: the mean; dotted lines: outlier limits)"
       data={[box, ...dots]}
       layout={{
-        xaxis: { title: { text: "value" } },
+        xaxis: { title: { text: "Value" } },
         yaxis: { automargin: true },
         shapes: [ib.lower_fence, ib.upper_fence].map((x) => ({
           type: "line",

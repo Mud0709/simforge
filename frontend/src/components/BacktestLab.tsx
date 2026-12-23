@@ -8,12 +8,18 @@ import { type BacktestRequest, type BacktestResponse, runBacktest } from "@/lib/
 import { formatSig } from "@/lib/format";
 import { requestError, requestSource, useQuantData } from "@/lib/quant/dataset";
 import { reopenedColumns } from "@/lib/quant/reopen";
+import { TRY_THIS } from "@/lib/workspace/tryThis";
 import { AssumptionsList } from "./AssumptionsList";
+import { Bench, BenchDetails } from "./Bench";
 import { ChecksTable } from "./ChecksTable";
 import { CsvDownloads } from "./CsvDownloads";
+import { Graph, GraphTabs } from "./GraphTabs";
 import { PlotlyChart } from "./PlotlyChart";
+import { SaveRun } from "./RunName";
 import { parseBounded } from "./SeriesLab";
 import { useReopenedRun } from "./useReopenedRun";
+import { NeedsData } from "./NeedsData";
+import { WhatHappened } from "./WhatHappened";
 
 type Kind = BacktestRequest["strategy"]["kind"];
 type Direction = NonNullable<BacktestRequest["direction"]>;
@@ -28,11 +34,6 @@ const KINDS: [Kind, string][] = [
 
 const MODELS = ["quant.backtest.run"] as const;
 /** Reopened by the out-of-sample sections of the same page. */
-export const OOS_MODELS = [
-  "quant.backtest.walk_forward",
-  "quant.backtest.walk_forward.coverage",
-] as const;
-
 export const num = (x: number | null | undefined) =>
   x === null || x === undefined ? "—" : formatSig(x);
 export const pct = (x: number | null | undefined) =>
@@ -107,7 +108,7 @@ function MetricsTable({ result }: { result: BacktestResponse }) {
           {result.resolved.periods_per_year_source === "given"
             ? "as given"
             : "suggested from the dates"}
-          ). Point estimates from one path; intervals come with the out-of-sample test below.
+          ). Point estimates from one path; the out-of-sample page adds intervals.
         </caption>
         <thead>
           <tr>
@@ -135,11 +136,11 @@ export function Charts({ result }: { result: Pick<BacktestResponse, "plot"> }) {
   const x = p.dates ?? p.positions;
   const equity = useMemo<Data[]>(
     () => [
-      { type: "scatter", mode: "lines", name: "strategy", x, y: p.equity } as Data,
+      { type: "scatter", mode: "lines", name: "The rule", x, y: p.equity } as Data,
       {
         type: "scatter",
         mode: "lines",
-        name: "buy and hold",
+        name: "Simply holding",
         x,
         y: p.benchmark,
         line: { dash: "dot" },
@@ -152,7 +153,7 @@ export function Charts({ result }: { result: Pick<BacktestResponse, "plot"> }) {
       {
         type: "scatter",
         mode: "lines",
-        name: "drawdown",
+        name: "Fall from the peak",
         x,
         y: p.drawdown.map((d) => -d),
         fill: "tozeroy",
@@ -160,7 +161,7 @@ export function Charts({ result }: { result: Pick<BacktestResponse, "plot"> }) {
       {
         type: "scatter",
         mode: "lines",
-        name: "position",
+        name: "Position held (right axis)",
         x,
         y: p.position,
         yaxis: "y2",
@@ -169,35 +170,37 @@ export function Charts({ result }: { result: Pick<BacktestResponse, "plot"> }) {
     ],
     [p, x],
   );
-  const xTitle = p.dates ? "date" : "position in the series";
+  const xTitle = p.dates ? "Date" : "Position in the series";
   return (
-    <>
-      <PlotlyChart
-        title="Equity (1 at the start of the span)"
-        data={equity}
-        layout={{
-          xaxis: { title: { text: xTitle } },
-          yaxis: { title: { text: "equity" } },
-        }}
-        height={340}
-      />
-      <PlotlyChart
-        title="Strategy drawdown and position"
-        data={lower}
-        layout={{
-          xaxis: { title: { text: xTitle } },
-          yaxis: { title: { text: "drawdown (fall from the peak)" }, tickformat: ".0%" },
-          yaxis2: {
-            title: { text: "position" },
-            overlaying: "y",
-            side: "right",
-            range: [-1.2, 1.2],
-            tickvals: [-1, 0, 1],
-          },
-        }}
-        height={280}
-      />
-    </>
+    <GraphTabs>
+      <Graph name="Equity">
+        <PlotlyChart
+          title="Equity (1 at the start of the span)"
+          data={equity}
+          layout={{
+            xaxis: { title: { text: xTitle } },
+            yaxis: { title: { text: "Equity (starts at 1)" } },
+          }}
+        />
+      </Graph>
+      <Graph name="Drawdown and position">
+        <PlotlyChart
+          title="Strategy drawdown and position"
+          data={lower}
+          layout={{
+            xaxis: { title: { text: xTitle } },
+            yaxis: { title: { text: "Drawdown (fall from the peak)" }, tickformat: ".0%" },
+            yaxis2: {
+              title: { text: "Position held" },
+              overlaying: "y",
+              side: "right",
+              range: [-1.2, 1.2],
+              tickvals: [-1, 0, 1],
+            },
+          }}
+        />
+      </Graph>
+    </GraphTabs>
   );
 }
 
@@ -219,41 +222,37 @@ export function BacktestLab() {
   const [resultKey, setResultKey] = useState<string | null>(null);
   const latest = useRef(0);
 
-  const reopened = useReopenedRun(
-    MODELS,
-    (run) => {
-      const inputs = run.inputs as {
-        strategy: BacktestRequest["strategy"];
-        direction: Direction;
-        cost_bps: number;
-        periods_per_year: number | null;
-        column: number;
-        time_column: number | null;
-      };
-      const st = inputs.strategy;
-      setKind(st.kind);
-      if (st.kind === "momentum") setA(String(st.lookback));
-      if (st.kind === "ma_crossover") {
-        setA(String(st.fast));
-        setB(String(st.slow));
-      }
-      if (st.kind === "mean_reversion") {
-        setA(String(st.window));
-        setEntry(String(st.entry));
-      }
-      setDirection(inputs.direction);
-      setCostText(String(inputs.cost_bps));
-      setQText(inputs.periods_per_year === null ? "" : String(inputs.periods_per_year));
-      const cols = reopenedColumns(run, dataset, recipe, [
-        ["price column", inputs.column],
-        ["date column", inputs.time_column],
-      ]);
-      setColumn(cols.name(inputs.column));
-      setTimeColumn(cols.name(inputs.time_column));
-      return cols.note;
-    },
-    OOS_MODELS,
-  );
+  const reopened = useReopenedRun(MODELS, (run) => {
+    const inputs = run.inputs as {
+      strategy: BacktestRequest["strategy"];
+      direction: Direction;
+      cost_bps: number;
+      periods_per_year: number | null;
+      column: number;
+      time_column: number | null;
+    };
+    const st = inputs.strategy;
+    setKind(st.kind);
+    if (st.kind === "momentum") setA(String(st.lookback));
+    if (st.kind === "ma_crossover") {
+      setA(String(st.fast));
+      setB(String(st.slow));
+    }
+    if (st.kind === "mean_reversion") {
+      setA(String(st.window));
+      setEntry(String(st.entry));
+    }
+    setDirection(inputs.direction);
+    setCostText(String(inputs.cost_bps));
+    setQText(inputs.periods_per_year === null ? "" : String(inputs.periods_per_year));
+    const cols = reopenedColumns(run, dataset, recipe, [
+      ["price column", inputs.column],
+      ["date column", inputs.time_column],
+    ]);
+    setColumn(cols.name(inputs.column));
+    setTimeColumn(cols.name(inputs.time_column));
+    return cols.note;
+  });
 
   const strategy = strategyFrom(kind, a, b, entry);
   const cost = Number(costText);
@@ -332,161 +331,193 @@ export function BacktestLab() {
     return (
       <>
         {reopenedNotes}
-        <p className="note" data-testid="backtest-needs-profile">
-          Choose a file or a sample on the <Link href="/quant/datasets">dataset page</Link> first
-          (the <em>Prices with momentum</em>, <em>Mean-reverting prices</em> and{" "}
-          <em>Random-walk prices</em> samples suit this page); its cleaning recipe is applied here
-          too.
-        </p>
+        <div className="card">
+          <NeedsData
+            testId="backtest-needs-profile"
+            sample="momentum_prices"
+            title="Prices with momentum"
+            onUse={() => {
+              setColumn("price");
+              setTimeColumn("date");
+            }}
+          />
+        </div>
       </>
     );
   }
   return (
     <section aria-labelledby="backtest-heading">
-      <h2 id="backtest-heading">Backtest a rule</h2>
+      <h2 id="backtest-heading" className="sr-only">
+        Backtest a rule
+      </h2>
       {reopenedNotes}
-      <p>
-        Backtesting <strong data-testid="backtest-dataset">{dataset.label}</strong>
-        {recipe.length > 0 ? `, cleaned by a recipe of ${recipe.length} step(s)` : ""}.{" "}
-        <Link href="/quant/datasets">Change the file or the recipe</Link>.
-      </p>
-      <label>
-        Price column (every value above 0)
-        <input value={column} onChange={(e) => setColumn(e.target.value)} />
-      </label>
-      <label>
-        Date column (optional: without it the file&apos;s row order is the time order)
-        <input value={timeColumn} onChange={(e) => setTimeColumn(e.target.value)} />
-      </label>
-      <label>
-        Rule
-        <select value={kind} onChange={(e) => setKind(e.target.value as Kind)}>
-          {KINDS.map(([k, label]) => (
-            <option key={k} value={k}>
-              {label}
-            </option>
-          ))}
-        </select>
-      </label>
-      {kind === "momentum" && (
-        <label>
-          Lookback L, periods
-          <input value={a} onChange={(e) => setA(e.target.value)} inputMode="numeric" />
-        </label>
-      )}
-      {kind === "ma_crossover" && (
-        <>
-          <label>
-            Fast window, periods
-            <input value={a} onChange={(e) => setA(e.target.value)} inputMode="numeric" />
-          </label>
-          <label>
-            Slow window, periods
-            <input value={b} onChange={(e) => setB(e.target.value)} inputMode="numeric" />
-          </label>
-        </>
-      )}
-      {kind === "mean_reversion" && (
-        <>
-          <label>
-            Window, periods
-            <input value={a} onChange={(e) => setA(e.target.value)} inputMode="numeric" />
-          </label>
-          <label>
-            Entry threshold k, standard deviations
-            <input value={entry} onChange={(e) => setEntry(e.target.value)} inputMode="decimal" />
-          </label>
-        </>
-      )}
-      {kind !== "buy_and_hold" && (
-        <fieldset>
-          <legend>Direction</legend>
-          <label className="checkbox">
-            <input
-              type="radio"
-              name="direction"
-              checked={direction === "long_only"}
-              onChange={() => setDirection("long_only")}
-            />
-            long only (a short signal means holding nothing)
-          </label>
-          <label className="checkbox">
-            <input
-              type="radio"
-              name="direction"
-              checked={direction === "long_short"}
-              onChange={() => setDirection("long_short")}
-            />
-            long and short (a short can lose everything if the price doubles)
-          </label>
-        </fieldset>
-      )}
-      <label>
-        Cost per unit traded, basis points (10 bps = 0.1%)
-        <input value={costText} onChange={(e) => setCostText(e.target.value)} inputMode="decimal" />
-      </label>
-      <label>
-        Periods per year (empty = suggested from the dates: 252 for trading days)
-        <input value={qText} onChange={(e) => setQText(e.target.value)} inputMode="numeric" />
-      </label>
-      <label className="checkbox">
-        <input type="checkbox" checked={save} onChange={(e) => setSave(e.target.checked)} />
-        Save to the experiment log (hashes, column positions and the settings; never names or rows)
-      </label>
-      <p className="note">
-        Timing: a rule decides at a close using prices up to that close, and trades at the next
-        close. Costs are paid from equity when a trade happens.
-      </p>
-      {problem && column !== "" && (
-        <p className="api-error" role="alert">
-          {problem}
-        </p>
-      )}
-      <button type="button" onClick={() => void run()} disabled={busy || problem !== null}>
-        {busy ? "Running…" : "Run the backtest"}
-      </button>
-      {error && (
-        <p className="api-error" role="alert">
-          {error}
-        </p>
-      )}
-      {result && (
-        <div className={stale ? "stale" : undefined} data-testid="backtest-result">
-          {stale && (
-            <p className="note" role="status">
-              The choices, the recipe or the dataset have changed since this run: run it again.
+      <Bench
+        tryThis={TRY_THIS.backtest}
+        answer={result && !stale && <WhatHappened current={result} />}
+        empty="Name the price column, then run the rule. Its path beside buying and holding appears here."
+        controls={
+          <>
+            <p>
+              Backtesting <strong data-testid="backtest-dataset">{dataset.label}</strong>
+              {recipe.length > 0 ? `, cleaned by a recipe of ${recipe.length} step(s)` : ""}.{" "}
+              <Link href="/quant/datasets">Change the file or the recipe</Link>.
             </p>
-          )}
-          {result.ruined && (
-            <p className="api-error" role="status" data-testid="backtest-ruined">
-              Ruined at row {result.ruined.source_row}
-              {result.ruined.date ? ` (${result.ruined.date})` : ""}: the short position lost
-              everything.
+            <label>
+              Price column (every value above 0)
+              <input
+                list="dataset-columns"
+                value={column}
+                onChange={(e) => setColumn(e.target.value)}
+              />
+            </label>
+            <label>
+              Date column (optional: without it the file&apos;s row order is the time order)
+              <input
+                list="dataset-columns"
+                value={timeColumn}
+                onChange={(e) => setTimeColumn(e.target.value)}
+              />
+            </label>
+            <label>
+              Rule
+              <select value={kind} onChange={(e) => setKind(e.target.value as Kind)}>
+                {KINDS.map(([k, label]) => (
+                  <option key={k} value={k}>
+                    {label}
+                  </option>
+                ))}
+              </select>
+            </label>
+            {kind === "momentum" && (
+              <label>
+                Lookback L, periods
+                <input value={a} onChange={(e) => setA(e.target.value)} inputMode="numeric" />
+              </label>
+            )}
+            {kind === "ma_crossover" && (
+              <>
+                <label>
+                  Fast window, periods
+                  <input value={a} onChange={(e) => setA(e.target.value)} inputMode="numeric" />
+                </label>
+                <label>
+                  Slow window, periods
+                  <input value={b} onChange={(e) => setB(e.target.value)} inputMode="numeric" />
+                </label>
+              </>
+            )}
+            {kind === "mean_reversion" && (
+              <>
+                <label>
+                  Window, periods
+                  <input value={a} onChange={(e) => setA(e.target.value)} inputMode="numeric" />
+                </label>
+                <label>
+                  Entry threshold k, standard deviations
+                  <input
+                    value={entry}
+                    onChange={(e) => setEntry(e.target.value)}
+                    inputMode="decimal"
+                  />
+                </label>
+              </>
+            )}
+            {kind !== "buy_and_hold" && (
+              <fieldset>
+                <legend>Direction</legend>
+                <label className="checkbox">
+                  <input
+                    type="radio"
+                    name="direction"
+                    checked={direction === "long_only"}
+                    onChange={() => setDirection("long_only")}
+                  />
+                  long only (a short signal means holding nothing)
+                </label>
+                <label className="checkbox">
+                  <input
+                    type="radio"
+                    name="direction"
+                    checked={direction === "long_short"}
+                    onChange={() => setDirection("long_short")}
+                  />
+                  long and short (a short can lose everything if the price doubles)
+                </label>
+              </fieldset>
+            )}
+            <label>
+              Cost per unit traded, basis points (10 bps = 0.1%)
+              <input
+                value={costText}
+                onChange={(e) => setCostText(e.target.value)}
+                inputMode="decimal"
+              />
+            </label>
+            <label>
+              Periods per year (empty = suggested from the dates: 252 for trading days)
+              <input value={qText} onChange={(e) => setQText(e.target.value)} inputMode="numeric" />
+            </label>
+            <SaveRun save={save} onChange={setSave} run={stale ? null : result} />
+            <p className="note">
+              Timing: a rule decides at a close using prices up to that close, and trades at the
+              next close. Costs are paid from equity when a trade happens.
             </p>
-          )}
-          <MetricsTable result={result} />
-          <p className="note">
-            The Sharpe ratio and the volatility are scaled to a year by √
-            {result.resolved.periods_per_year}, which assumes the period returns are uncorrelated. A
-            break-even cost is the cost at which the average net return, and so the Sharpe ratio, is
-            exactly zero.
-          </p>
-          <Charts result={result} />
-          {result.notes.length > 0 && (
-            <ul data-testid="backtest-notes">
-              {result.notes.map((n) => (
-                <li key={n}>{n}</li>
-              ))}
-            </ul>
-          )}
-          <CsvDownloads response={result} />
-          <h3>Assumptions</h3>
-          <AssumptionsList assumptions={result.assumptions} />
-          <h3>Checks</h3>
-          <ChecksTable checks={result.checks} format={num} />
-          <p className="note">{result.method_note}</p>
-        </div>
-      )}
+            {problem && column !== "" && (
+              <p className="api-error" role="alert">
+                {problem}
+              </p>
+            )}
+            <button type="button" onClick={() => void run()} disabled={busy || problem !== null}>
+              {busy ? "Running…" : "Run the backtest"}
+            </button>
+            {error && (
+              <p className="api-error" role="alert">
+                {error}
+              </p>
+            )}
+          </>
+        }
+      >
+        {result && (
+          <div className={stale ? "stale" : undefined} data-testid="backtest-result">
+            {stale && (
+              <p className="note" role="status">
+                The choices, the recipe or the dataset have changed since this run: run it again.
+              </p>
+            )}
+            {result.ruined && (
+              <p className="api-error" role="status" data-testid="backtest-ruined">
+                Ruined at row {result.ruined.source_row}
+                {result.ruined.date ? ` (${result.ruined.date})` : ""}: the short position lost
+                everything.
+              </p>
+            )}
+            <Charts result={result} />
+            <MetricsTable result={result} />
+            <p className="note">
+              The Sharpe ratio and the volatility are scaled to a year by √
+              {result.resolved.periods_per_year}, which assumes the period returns are uncorrelated.
+              A break-even cost is the cost at which the average net return, and so the Sharpe
+              ratio, is exactly zero.
+            </p>
+            {result.notes.length > 0 && (
+              <ul data-testid="backtest-notes">
+                {result.notes.map((n) => (
+                  <li key={n}>{n}</li>
+                ))}
+              </ul>
+            )}
+            <CsvDownloads response={result} />
+            <BenchDetails checks={result.checks}>
+              <h3>Assumptions</h3>
+              <AssumptionsList assumptions={result.assumptions} />
+              <h3>Checks</h3>
+              <ChecksTable checks={result.checks} format={num} />
+              <p className="note">{result.method_note}</p>
+            </BenchDetails>
+          </div>
+        )}
+      </Bench>
     </section>
   );
 }

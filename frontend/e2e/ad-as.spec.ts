@@ -2,7 +2,7 @@ import { readFile } from "node:fs/promises";
 
 import { type Page, expect, test } from "@playwright/test";
 
-import { shownRunId } from "./helpers";
+import { drawsGraphs, navLink, showGraph, shownRunId } from "./helpers";
 
 // Roadmap 3.2, slice 4, end to end: browser -> Next.js -> FastAPI -> NumPy -> SQLite
 // (docs/plans/ROADMAP_3_2_PLAN.md, D1-D11). The page is /economy/ad-as, reached from the nav
@@ -30,19 +30,22 @@ const text = (page: Page, testId: string) => page.getByTestId(testId).innerText(
 
 type Trace = { name?: string; x?: number[]; y?: number[]; line?: { dash?: string } };
 /** The traces handed to a Plotly chart, read from its graph div (as e2e/reference.spec.ts). */
-const traces = (page: Page, title: string) =>
-  page
-    .getByRole("img", { name: title })
-    .evaluate((el) => (el as unknown as { data: Trace[] }).data.map((t) => ({ ...t })));
+const traces = async (page: Page, title: string) => {
+  const chart = await showGraph(page, title);
+  // Plotly draws after the result renders: wait until it has attached its traces.
+  await expect
+    .poll(() => chart.evaluate((el) => Array.isArray((el as unknown as { data?: Trace[] }).data)), {
+      message: `${title}: Plotly has attached its traces`,
+    })
+    .toBe(true);
+  return chart.evaluate((el) => (el as unknown as { data: Trace[] }).data.map((t) => ({ ...t })));
+};
 
 test("the AD-AS page: default run, x and p against the zero baseline, pi, the plane, summary, equations, checks", async ({
   page,
 }) => {
   await page.goto("/");
-  await page
-    .getByRole("navigation", { name: "Main" })
-    .getByRole("link", { name: "AD-AS", exact: true })
-    .click();
+  await (await navLink(page, "Economics", "AD-AS")).click();
   await expect(page).toHaveURL(/\/economy\/ad-as$/);
   await expect(page.getByRole("heading", { name: "AD-AS model" })).toBeVisible();
   await page.getByRole("button", { name: "Run model" }).click();
@@ -75,13 +78,12 @@ test("the AD-AS page: default run, x and p against the zero baseline, pi, the pl
 
   // Four charts, drawn by the real Plotly.
   const vis = region(page, "Visualisation");
-  await expect(vis.locator(".chart")).toHaveCount(4);
-  await expect(vis.locator(".chart .main-svg").first()).toBeVisible();
+  await drawsGraphs(vis, 4);
 
   // x_t: zero baseline; the scenario is 0 before period 5, then 5 phi^(n+1).
-  const gap = await traces(page, "Output gap x: baseline and scenario");
-  const gapBase = gap.find((t) => t.name === "Baseline")!;
-  const gapScen = gap.find((t) => t.name === "Scenario")!;
+  const gap = await traces(page, "Output gap x");
+  const gapBase = gap.find((t) => t.name === "Without the shock")!;
+  const gapScen = gap.find((t) => t.name === "With the shock")!;
   expect(gapBase.y!.length).toBe(41);
   expect(gapBase.y!.every((v) => v === 0)).toBe(true);
   expect(gapScen.y!.slice(0, 5).every((v) => v === 0)).toBe(true);
@@ -89,9 +91,9 @@ test("the AD-AS page: default run, x and p against the zero baseline, pi, the pl
   expect(Math.abs(gapScen.y![6]! - 5 * phi ** 2)).toBeLessThan(1e-9);
 
   // p_t with the dashed dp* = 5.
-  const price = await traces(page, "Price level p: baseline and scenario");
-  const priceScen = price.find((t) => t.name === "Scenario")!;
-  expect(price.find((t) => t.name === "Baseline")!.y!.every((v) => v === 0)).toBe(true);
+  const price = await traces(page, "Price level p");
+  const priceScen = price.find((t) => t.name === "With the shock")!;
+  expect(price.find((t) => t.name === "Without the shock")!.y!.every((v) => v === 0)).toBe(true);
   expect(priceScen.y!.slice(0, 5).every((v) => v === 0)).toBe(true);
   expect(Math.abs(priceScen.y![5]! - 5 * (1 - phi))).toBeLessThan(1e-9);
   expect(Math.abs(priceScen.y![40]! - 5 * (1 - phi ** 36))).toBeLessThan(1e-9);
@@ -100,34 +102,38 @@ test("the AD-AS page: default run, x and p against the zero baseline, pi, the pl
   for (const v of star.y!) expect(Math.abs(v - 5)).toBeLessThan(1e-9);
 
   // pi_t = p_t - p_{t-1}: 0 before 5, then 5(1 - phi) at 5 and 5 phi (1 - phi) at 6.
-  const infl = (await traces(page, "Inflation π")).find((t) => t.name === "π")!;
+  const infl = (await traces(page, "Inflation π")).find((t) => t.name === "With the shock")!;
   expect(infl.y![4]).toBe(0);
   expect(Math.abs(infl.y![5]! - 5 * (1 - phi))).toBeLessThan(1e-9);
   expect(Math.abs(infl.y![6]! - 5 * phi * (1 - phi))).toBeLessThan(1e-9);
 
   // The AD-AS plane: LRAS at x = 0, AD and SRAS at periods 4, 5 and 40 (s_min - 1, s_min, H).
-  const plane = await traces(page, "AD-AS plane");
+  const plane = await traces(page, "AD-AS diagram");
   const lras = plane.find((t) => /^LRAS/.test(t.name ?? ""))!;
   expect(lras.x!.every((v) => v === 0)).toBe(true);
   const names = plane.map((t) => t.name ?? "");
-  for (const t of [4, 5, 40]) {
-    expect(names).toContain(`AD (period ${t})`);
-    expect(names).toContain(`SRAS (period ${t})`);
+  for (const [n, t] of [
+    ["₁", 4],
+    ["₂", 5],
+    ["₃", 40],
+  ]) {
+    expect(names).toContain(`AD${n} (period ${t})`);
+    expect(names).toContain(`SRAS${n} (period ${t})`);
   }
   // Value of the straight line through a trace's first two points, at x.
   const lineAt = (t: Trace, x: number) =>
     t.y![0]! + ((t.y![1]! - t.y![0]!) / (t.x![1]! - t.x![0]!)) * (x - t.x![0]!);
   // At period 5 the curves cross at the period's equilibrium (x_5, p_5) = (5 phi, 5 (1 - phi)):
   // AD p = 5 - x/eta and SRAS p = p_4 + kappa x = kappa x both give it (the plan's R4).
-  const ad5 = plane.find((t) => t.name === "AD (period 5)")!;
-  const sras5 = plane.find((t) => t.name === "SRAS (period 5)")!;
+  const ad5 = plane.find((t) => t.name === "AD₂ (period 5)")!;
+  const sras5 = plane.find((t) => t.name === "SRAS₂ (period 5)")!;
   expect(Math.abs(lineAt(ad5, 5 * phi) - 5 * (1 - phi))).toBeLessThan(1e-9);
   expect(Math.abs(lineAt(sras5, 5 * phi) - 5 * (1 - phi))).toBeLessThan(1e-9);
   // Before the shock the curves cross at the origin (x = p = 0): AD p = -x, SRAS p = 0.5 x.
   expect(
     Math.abs(
       lineAt(
-        plane.find((t) => t.name === "AD (period 4)")!,
+        plane.find((t) => t.name === "AD₁ (period 4)")!,
         0,
       ),
     ),
@@ -135,12 +141,12 @@ test("the AD-AS page: default run, x and p against the zero baseline, pi, the pl
   expect(
     Math.abs(
       lineAt(
-        plane.find((t) => t.name === "SRAS (period 4)")!,
+        plane.find((t) => t.name === "SRAS₁ (period 4)")!,
         0,
       ),
     ),
   ).toBeLessThan(1e-9);
-  const path = plane.find((t) => t.name === "Path (x, p)")!;
+  const path = plane.find((t) => t.name === "Where the economy went")!;
   expect(Math.abs(path.x![5]! - 5 * phi)).toBeLessThan(1e-9);
   expect(Math.abs(path.y![5]! - 5 * (1 - phi))).toBeLessThan(1e-9);
 
@@ -185,7 +191,7 @@ test("a temporary cost-push shock: prices up, output down, prices return (stagfl
   await expect(region(page, "Results")).toContainText(/all shocks temporary/i);
   // Wait for Plotly's first draw before reading trace data (as the first test does).
   await expect(region(page, "Visualisation").locator(".chart .main-svg").first()).toBeVisible();
-  const price = await traces(page, "Price level p: baseline and scenario");
+  const price = await traces(page, "Price level p");
   const star = price.find((t) => /Δp\*/.test(t.name ?? ""))!;
   expect(star.y!.every((v) => v === 0)).toBe(true);
 });
@@ -271,7 +277,7 @@ test("save, reopen from ?run=, pin as the reference run, and export CSV", async 
   const runId = await shownRunId(page);
 
   // The reference is drawn faded and dashed on the output-gap chart, and one input differs.
-  const faded = (await traces(page, "Output gap x: baseline and scenario"))
+  const faded = (await traces(page, "Output gap x"))
     .map((t) => t as Trace & { opacity?: number })
     .filter((t) => t.name === "reference run");
   expect(faded.length).toBeGreaterThanOrEqual(1);

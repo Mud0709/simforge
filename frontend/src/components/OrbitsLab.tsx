@@ -9,12 +9,15 @@ import {
   listOrbitsPresets,
   simulateOrbitsTwoBody,
 } from "@/lib/api/client";
+import { presetName } from "@/lib/presetName";
 import { type NumericFieldSpec, validateField } from "@/lib/fields";
 import { ORBITS_FIELDS, toOrbitsFormValues, toOrbitsRequest } from "@/lib/orbits/fields";
+import { TRY_THIS } from "@/lib/workspace/tryThis";
 import { NumberField } from "./NumberField";
 import { OrbitsAssumptions, OrbitsCharts, OrbitsSummary, OrbitsValidation } from "./OrbitsResults";
-import { ReferenceRunPanel } from "./ReferenceRunPanel";
-import { STALE_INPUTS_NOTE, Workspace, runStatus } from "./Workspace";
+import { PresetButtons } from "./Presets";
+import { ReferenceNotice, ReferenceRunPanel } from "./ReferenceRunPanel";
+import { STALE_INPUTS_NOTE, Workspace, runStatus, usePreviousRun } from "./Workspace";
 import { OrbitScene } from "./animation/OrbitScene";
 import { useReferenceRun } from "./useReferenceRun";
 import { useReopenedRun } from "./useReopenedRun";
@@ -30,6 +33,7 @@ export function OrbitsLab() {
   const [status, setStatus] = useState<"idle" | "running">("idle");
   const [apiError, setApiError] = useState<string | null>(null);
   const [result, setResult] = useState<TwoBodyResponse | null>(null);
+  const previous = usePreviousRun(result);
   const [resultKey, setResultKey] = useState<string | null>(null);
   const currentKey = JSON.stringify(values);
   const referenceRun = useReferenceRun();
@@ -85,37 +89,27 @@ export function OrbitsLab() {
   );
 
   const form = (
-    <form onSubmit={onSubmit} noValidate aria-label="Simulation inputs">
+    <form id="lab-form" onSubmit={onSubmit} noValidate aria-label="Simulation inputs">
       {reopened.note && <p className="note">{reopened.note}</p>}
       {reopened.error && (
         <p className="api-error" role="alert">
           {reopened.error}
         </p>
       )}
-      {presets.length > 0 && (
-        <div className="presets" role="group" aria-label="Presets">
-          {presets.map((p) => (
-            <button
-              key={p.id}
-              type="button"
-              onClick={() => {
-                setValues(toOrbitsFormValues(p.request));
-                setPresetNote(p.note);
-              }}
-            >
-              {p.id.replaceAll("_", " ")}
-            </button>
-          ))}
-        </div>
-      )}
+      <PresetButtons
+        presets={presets.map((p) => ({
+          name: presetName(p.id),
+          load: () => {
+            setValues(toOrbitsFormValues(p.request));
+            setPresetNote(p.note);
+          },
+        }))}
+      />
       {presetNote && <p className="note">{presetNote}</p>}
       <fieldset>
         <legend>Masses and the relative state at t = 0 (body 2 seen from body 1)</legend>
         {ORBITS_FIELDS.map(field)}
       </fieldset>
-      <button type="submit" disabled={status === "running"}>
-        {status === "running" ? "Running…" : "Run simulation"}
-      </button>
       {apiError && (
         <p className="api-error" role="alert">
           {apiError}
@@ -126,41 +120,46 @@ export function OrbitsLab() {
 
   return (
     <Workspace
+      tryThis={TRY_THIS.orbits}
+      fields={ORBITS_FIELDS}
+      runButton={
+        <button type="submit" form="lab-form" disabled={status === "running"}>
+          {status === "running" ? "Running…" : "Run simulation"}
+        </button>
+      }
       parameters={form}
+      result={result}
+      previous={previous}
       status={runStatus(status, result)}
       staleNote={result && resultKey !== currentKey ? STALE_INPUTS_NOTE : null}
+      notice={<ReferenceNotice run={referenceRun} current={result} modelIds={MODELS} />}
       reference={
         (result || referenceRun.reference) && (
-          <ReferenceRunPanel run={referenceRun} current={result} modelIds={MODELS} />
+          <ReferenceRunPanel run={referenceRun} current={result} />
         )
       }
-      visualisation={
+      scene={
         result && (
-          <>
-            <OrbitsCharts result={result} />
-            <h3>Animation</h3>
-            <OrbitScene
-              key={result.metadata.run_id}
-              t={result.samples.t}
-              x1={result.samples.x1}
-              y1={result.samples.y1}
-              x2={result.samples.x2}
-              y2={result.samples.y2}
-              fewSamples={result.few_samples_per_period}
-            />
-          </>
+          <OrbitScene
+            key={result.metadata.run_id}
+            t={result.samples.t}
+            x1={result.samples.x1}
+            y1={result.samples.y1}
+            x2={result.samples.x2}
+            y2={result.samples.y2}
+            fewSamples={result.few_samples_per_period}
+          />
         )
       }
+      visualisation={result && <OrbitsCharts result={result} />}
       results={result && <OrbitsSummary result={result} />}
       assumptions={result && <OrbitsAssumptions result={result} />}
       validation={result && <OrbitsValidation result={result} />}
       placeholders={{
         visualisation:
-          "Pick a preset or set the masses and the starting state, then run. The paths of both " +
-          "bodies, the separation, the energies, the areal velocity and an animation appear here.",
-        results:
-          "The semi-major axis, eccentricity, period, periapsis and apoapsis, the escape speed " +
-          "and Kepler's third law, each labelled by how it was obtained.",
+          "Pick a preset or set the masses and the start, then run. The bodies move here, with " +
+          "graphs of their distance, energy and paths.",
+        results: "Run it to see the size and shape of the orbit, its period and the escape speed.",
         assumptions: "The model's assumptions are listed with every run.",
         validation:
           "Each run checks that the energy, the angular momentum and the eccentricity vector " +

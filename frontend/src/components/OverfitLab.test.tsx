@@ -8,6 +8,7 @@ import { type ChosenDataset, QuantDataProvider, useQuantData } from "@/lib/quant
 import { OverfitLab } from "./OverfitLab";
 
 const charts: { title: string; data: unknown[]; layout: Record<string, unknown> }[] = [];
+vi.mock("./GraphTabs", async () => await import("./GraphTabs.all"));
 vi.mock("./PlotlyChart", () => ({
   PlotlyChart: (p: { title: string; data: unknown[]; layout: Record<string, unknown> }) => {
     charts.push(p);
@@ -216,6 +217,15 @@ describe("OverfitLab", () => {
     expect(within(card).getByRole("row", { name: /^DSR/ })).toHaveTextContent("0.9300");
     expect(card).toHaveTextContent("approximate");
     expect(screen.getByText(/not a p-value/)).toBeInTheDocument();
+  });
+
+  it("starts every rule with windows it can run", async () => {
+    const { user } = await runWith(BASE);
+    const run = () => screen.getByRole("button", { name: "Run the overfitting test" });
+    for (const rule of ["ma_crossover", "mean_reversion", "momentum"]) {
+      await user.selectOptions(screen.getByLabelText("Rule"), rule);
+      expect(run()).toBeEnabled();
+    }
   });
 
   it("draws two lines for momentum and no heatmap", async () => {

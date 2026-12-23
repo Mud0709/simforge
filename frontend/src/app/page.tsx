@@ -1,107 +1,86 @@
 import Link from "next/link";
 
-type LabCard = { name: string; href: string | null; status: string; description: string };
+import { HomeLauncher } from "@/components/HomeLauncher";
+import { QuestionList } from "@/components/QuestionList";
+import { ECONOMICS, MATHS, PHYSICS } from "@/lib/nav/foundations";
+import { FEATURED, MENUS, pagesOf } from "@/lib/nav/menus";
 
-const MODULES: readonly LabCard[] = [
+const IB = [
+  { name: "Physics", href: "/foundations/physics", count: PHYSICS.length },
+  { name: "Economics", href: "/foundations/economy", count: ECONOMICS.length },
+  { name: "Maths", href: "/foundations/quant", count: MATHS.length },
+];
+
+const LABS = [
+  { menu: "Physics", id: "physics", about: "Things that fly, swing, collide and orbit." },
   {
-    name: "Physics Lab",
-    href: "/physics/projectile",
-    status: "Projectiles with linear or quadratic drag, and an integrator comparison",
-    description:
-      "Launch a projectile with air resistance and see how far it goes. With linear drag the " +
-      "path has an exact formula, and the simulation is compared with it.",
+    menu: "Economics",
+    id: "economics",
+    about: "How economies react to saving, spending and interest rates.",
   },
-  {
-    name: "Oscillators",
-    href: "/physics/oscillator",
-    status: "Simple, damped and driven oscillators available",
-    description:
-      "A mass on a spring: simple harmonic motion, damping and resonance, checked against " +
-      "the exact solution.",
-  },
-  {
-    name: "Collisions",
-    href: "/physics/collisions",
-    status: "On a line and discs in a box available",
-    description:
-      "Blocks on a line, or discs in a box, with a coefficient of restitution: exact motion " +
-      "between collisions, with momentum and energy bookkeeping.",
-  },
-  {
-    name: "Two-body orbits",
-    href: "/physics/orbits",
-    status: "Two bodies under gravity available",
-    description:
-      "Planets, moons, comets and binary stars: the orbit's shape and period from the starting " +
-      "state, with energy and angular momentum checked on every run.",
-  },
-  {
-    name: "Kinetic gas",
-    href: "/physics/gas",
-    status: "Up to 200 hard discs available",
-    description:
-      "Pressure from wall impacts, temperature from kinetic energy, and the spread of speeds " +
-      "tested against the exact law for a finite gas.",
-  },
-  {
-    name: "Long-run orbit integrators",
-    href: "/physics/orbits/integrators",
-    status: "Four methods over many orbits available",
-    description:
-      "Euler, RK4, symplectic Euler and velocity Verlet on the same orbit, with energy, " +
-      "angular-momentum and phase errors against the exact orbit.",
-  },
-  {
-    name: "IB Foundations",
-    href: "/foundations",
-    status: "IB Physics, Economics and Maths (statistics) modules",
-    description:
-      "Shorter simulations for IB Physics, Economics and Maths. Each one marks which parts are " +
-      "in the IB guide and which go further.",
-  },
-  {
-    name: "Economy Lab",
-    href: "/economy/solow",
-    status: "Solow growth, the multiplier, AD-AS and a New Keynesian model",
-    description:
-      "Change saving, government spending, taxes or the central bank's interest-rate rule, and " +
-      "watch output, inflation and unemployment respond over time.",
-  },
-  {
-    name: "Quant Research Lab",
-    href: "/quant/datasets",
-    status: "Datasets, regression, correlation, time series, forecasting and backtesting",
-    description:
-      "Load a CSV and explore it, fit a regression, forecast a series, or backtest a simple " +
-      "trading rule and see how easily a lucky rule fools you.",
-  },
+  { menu: "Quant", id: "quant", about: "What a set of data can and can't tell you." },
 ];
 
 export default function Home() {
   return (
     <>
-      <section className="hero">
-        <h1>Physics, economics and data models you can take apart</h1>
-        <p>
-          Change an input and run the model. Each page lists its assumptions and units, and where an
-          exact answer exists the result is compared with it.
-        </p>
+      <section className="home-hero">
+        <div>
+          <h1>Simulations for physics, economics and data</h1>
+          <p>
+            Every page asks a question. Change a setting and run it, and the page tells you what
+            happened and why.
+          </p>
+          <p>
+            This cannon is a small version. There&apos;s no air here, so its path comes from an
+            exact formula. The <Link href="/physics/projectile">projectile page</Link> adds air,
+            height and gravity.
+          </p>
+          <Link className="button" href="/guide">
+            How to use SimForge
+          </Link>
+        </div>
+        <HomeLauncher />
       </section>
-      <ul className="modules">
-        {MODULES.map((m) => (
-          <li key={m.name} className="card module">
-            <h2>{m.name}</h2>
-            <p>{m.description}</p>
-            {m.href ? (
-              <Link className="button" href={m.href}>
-                Open {m.name}
-              </Link>
-            ) : (
-              <span className="badge">{m.status}</span>
-            )}
-          </li>
-        ))}
-      </ul>
+
+      <h2 className="home-heading">Pick a question</h2>
+      <div className="home-labs">
+        {LABS.map((lab) => {
+          const pages = pagesOf(MENUS.find((m) => m.label === lab.menu)!);
+          return (
+            <section key={lab.id} className="card" aria-labelledby={`home-${lab.id}`}>
+              <h3 id={`home-${lab.id}`}>{lab.menu}</h3>
+              <p>{lab.about}</p>
+              <QuestionList links={pages.filter((l) => FEATURED.includes(l.href))} />
+              <p className="home-more">
+                <Link href={`/guide#${lab.id}`}>
+                  All {pages.length} {lab.menu.toLowerCase()} pages
+                </Link>
+              </p>
+            </section>
+          );
+        })}
+      </div>
+
+      <section className="card home-ib" aria-labelledby="home-ib">
+        <div>
+          <h2 id="home-ib">Studying the IB?</h2>
+          <p>
+            These are shorter simulations that follow the IB guide. Each one says which topic it
+            covers and which parts are HL.
+          </p>
+        </div>
+        <ul>
+          {IB.map((s) => (
+            <li key={s.name}>
+              <Link href={s.href}>IB {s.name}</Link>
+              <span>
+                {s.count} {s.count === 1 ? "simulation" : "simulations"}
+              </span>
+            </li>
+          ))}
+        </ul>
+      </section>
     </>
   );
 }

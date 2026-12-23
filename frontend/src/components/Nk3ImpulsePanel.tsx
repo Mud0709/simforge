@@ -1,7 +1,7 @@
 "use client";
 
 import type { Data } from "plotly.js";
-import { useEffect, useMemo, useState } from "react";
+import { type ReactNode, useEffect, useMemo, useState } from "react";
 
 import {
   ApiError,
@@ -14,13 +14,18 @@ import {
   type SeriesMetrics,
 } from "@/lib/api/client";
 import { type NumericFieldSpec, spec, validateField } from "@/lib/fields";
+import { NK3_TABS } from "@/lib/economy/nk3Fields";
 import { formatSig } from "@/lib/format";
+import { TRY_THIS } from "@/lib/workspace/tryThis";
+import { Bench, BenchDetails } from "./Bench";
 import { ChecksTable } from "./ChecksTable";
 import { CsvDownloads } from "./CsvDownloads";
 import { EquationsList } from "./EquationsList";
+import { Graph, GraphTabs } from "./GraphTabs";
 import { IllustrativeNote } from "./IllustrativeNote";
 import { NumberField } from "./NumberField";
 import { PlotlyChart } from "./PlotlyChart";
+import { WhatHappened } from "./WhatHappened";
 
 /** Inputs a reopened run brings back to the panel (all as typed text, except the preset). */
 export interface ImpulseInputs {
@@ -39,7 +44,7 @@ const DEFAULT_PRESET = "demand.one_off";
 const COST_PUSH_PERSISTENCE_CAP = 0.9; // 3.3 D3, mirrored from the server
 const PERSISTENCE_CAP = 0.95; // 3.4 D2, mirrored from the server
 
-const HORIZON = spec("ImpulseRequest", "horizon", "IRF horizon", "periods");
+const HORIZON = spec("ImpulseRequest", "horizon", "Horizon", "periods");
 // Built by hand: the contract's persistence has no numeric default (null means "the preset's
 // own"), and its cap depends on the kind, so spec() cannot describe it. The server decides.
 const persistenceField = (kind: string): NumericFieldSpec => ({
@@ -53,27 +58,29 @@ const persistenceField = (kind: string): NumericFieldSpec => ({
 });
 
 const SERIES = [
-  ["output_gap", "Output gap x", "x", "Output gap response x", "x (log points from potential)"],
+  [
+    "output_gap",
+    "Output gap x",
+    "Output gap response x",
+    "Output gap (log points, about % if small)",
+  ],
   [
     "inflation_gap",
     "Inflation gap π̃",
-    "π̃",
     "Inflation gap response π̃",
-    "π̃ (percentage points per period)",
+    "Inflation gap (percentage points per period)",
   ],
   [
     "rate_gap",
     "Real-rate gap r̃",
-    "r̃",
     "Real-rate gap response r̃",
-    "r̃ (percentage points per period)",
+    "Real-rate gap (percentage points per period)",
   ],
   [
     "unemployment_gap",
     "Unemployment gap ũ",
-    "ũ",
     "Unemployment gap response ũ",
-    "ũ (percentage points)",
+    "Unemployment gap (percentage points)",
   ],
 ] as const;
 type SeriesKey = (typeof SERIES)[number][0];
@@ -91,8 +98,11 @@ const dash = (v: number | null | undefined) => (v == null ? "—" : formatSig(v,
 export function Nk3ImpulsePanel({
   parameters,
   initial,
+  settings,
 }: {
   parameters: Nk3Parameters;
+  /** The fields that edit `parameters`, shown with the other settings. */
+  settings?: ReactNode;
   /** A reopened run's preset, persistence and horizon. */
   initial?: ImpulseInputs;
 }) {
@@ -153,7 +163,7 @@ export function Nk3ImpulsePanel({
     setTouched(true);
     if (!body || pError || hError) return;
     if (!paramsOk) {
-      setError("Fix the model parameters in the form above first.");
+      setError("Fix the economy and policy rule settings first.");
       return;
     }
     setRunning(true);
@@ -170,69 +180,78 @@ export function Nk3ImpulsePanel({
   }
 
   return (
-    <section className="card" aria-labelledby="irf-heading">
-      <h2 id="irf-heading">Impulse responses</h2>
-      <p className="note">
-        Pick one shock from the library. It has size 1 and starts at period 1, with every other
-        shock switched off and the parameters of the form above. The charts show how far each gap
-        moves at each lag after the shock starts.
-      </p>
-      <div className="field">
-        <label htmlFor="irf-preset">Shock preset</label>
-        <select
-          id="irf-preset"
-          value={preset}
-          title={entry?.description}
-          onChange={(e) => setPreset(e.target.value)}
-        >
-          {groups.map(([kind, entries]) => (
-            <optgroup key={kind} label={KIND_LABELS[kind] ?? kind}>
-              {entries.map((e) => (
-                <option key={e.id} value={e.id}>
-                  {e.name}
-                </option>
-              ))}
-            </optgroup>
-          ))}
-        </select>
-      </div>
-      {entry && <p className="note">{entry.description}</p>}
-      {entry?.kind === "fiscal" && (
-        <p className="note">
-          A fiscal shock works through the same channel as demand in this model: both shift d_t in
-          the IS curve one for one, so their responses are identical.
-        </p>
-      )}
-      {persistent && (
-        <NumberField
-          field={pField}
-          value={persistence}
-          error={touched ? pError : null}
-          onChange={setPersistence}
-          idPrefix="irf-"
-        />
-      )}
-      <NumberField
-        field={HORIZON}
-        value={horizon}
-        error={touched ? hError : null}
-        onChange={setHorizon}
-        idPrefix="irf-"
-      />
-      <button type="button" onClick={run} disabled={running || !entry}>
-        {running ? "Running…" : "Run impulse responses"}
-      </button>
-      {error && (
-        <p className="api-error" role="alert">
-          {error}
-        </p>
-      )}
-      {stale && (
-        <p className="note" role="status" data-testid="irf-stale">
-          These results are for earlier inputs. Run again to update them.
-        </p>
-      )}
-      {result && <ImpulseResults result={result} />}
+    <section aria-label="Impulse responses">
+      <Bench
+        tryThis={TRY_THIS.impulse}
+        answer={result && !stale && <WhatHappened current={result} />}
+        empty="Pick a shock and run it. The gaps appear here, period by period."
+        controls={
+          <>
+            <div className="field">
+              <label htmlFor="irf-preset">Shock preset</label>
+              <select
+                id="irf-preset"
+                value={preset}
+                title={entry?.description}
+                onChange={(e) => setPreset(e.target.value)}
+              >
+                {groups.map(([kind, entries]) => (
+                  <optgroup key={kind} label={KIND_LABELS[kind] ?? kind}>
+                    {entries.map((e) => (
+                      <option key={e.id} value={e.id}>
+                        {e.name}
+                      </option>
+                    ))}
+                  </optgroup>
+                ))}
+              </select>
+            </div>
+            {entry && <p className="note">{entry.description}</p>}
+            {entry?.kind === "fiscal" && (
+              <p className="note">
+                A fiscal shock works through the same channel as demand in this model: both shift
+                d_t in the IS curve one for one, so their responses are identical.
+              </p>
+            )}
+            {persistent && (
+              <NumberField
+                field={pField}
+                value={persistence}
+                error={touched ? pError : null}
+                onChange={setPersistence}
+                idPrefix="irf-"
+              />
+            )}
+            <NumberField
+              field={HORIZON}
+              value={horizon}
+              error={touched ? hError : null}
+              onChange={setHorizon}
+              idPrefix="irf-"
+            />
+            {settings}
+            <button type="button" onClick={run} disabled={running || !entry}>
+              {running ? "Running…" : "Run impulse responses"}
+            </button>
+            {error && (
+              <p className="api-error" role="alert">
+                {error}
+              </p>
+            )}
+          </>
+        }
+      >
+        {result && (
+          <div className={stale ? "stale" : undefined}>
+            {stale && (
+              <p className="note" role="status" data-testid="irf-stale">
+                These results are for earlier inputs. Run again to update them.
+              </p>
+            )}
+            <ImpulseResults result={result} />
+          </div>
+        )}
+      </Bench>
     </section>
   );
 }
@@ -240,34 +259,34 @@ export function Nk3ImpulsePanel({
 function ImpulseResults({ result }: { result: ImpulseResponse }) {
   const charts = useMemo(
     () =>
-      SERIES.map(([key, , trace, title, unit]) => {
+      SERIES.map(([key, , title, unit]) => {
         const data: Data[] = [
           {
             x: result.lags,
             y: result.lags.map(() => 0),
-            name: "baseline (no shock)",
+            name: "Without the shock",
             mode: "lines",
             line: { color: BASELINE, width: 1, dash: "dot" },
           },
           {
             x: result.lags,
             y: result[key],
-            name: trace,
+            name: "With the shock",
             mode: "lines+markers",
             line: { color: RESPONSE, width: 2 },
           },
         ];
         return (
-          <PlotlyChart
-            key={key}
-            title={title}
-            data={data}
-            height={300}
-            layout={{
-              xaxis: { title: { text: "Lag (periods after the shock starts)" } },
-              yaxis: { title: { text: unit } },
-            }}
-          />
+          <Graph key={key} name={NK3_TABS[key]}>
+            <PlotlyChart
+              title={title}
+              data={data}
+              layout={{
+                xaxis: { title: { text: "Periods after the shock starts" } },
+                yaxis: { title: { text: unit } },
+              }}
+            />
+          </Graph>
         );
       }),
     [result],
@@ -277,10 +296,10 @@ function ImpulseResults({ result }: { result: ImpulseResponse }) {
 
   return (
     <>
+      <GraphTabs>{charts}</GraphTabs>
       <IllustrativeNote
         note={`${result.illustrative_note} The shock has size 1 and the model is linear, so a shock of size A gives A times these responses.`}
       />
-      <div className="chart-grid">{charts}</div>
       <div className="table-scroll">
         <table aria-label="Impulse response metrics">
           <caption>
@@ -325,11 +344,13 @@ function ImpulseResults({ result }: { result: ImpulseResponse }) {
       </p>
       <SacrificeRatio result={result} />
       <p className="note">{result.sacrifice_ratio_note}</p>
-      <h3>Equations</h3>
-      <EquationsList equations={result.equations} />
-      <h3>Checks for this run</h3>
-      <ChecksTable checks={result.checks} />
       <CsvDownloads response={result} />
+      <BenchDetails checks={result.checks}>
+        <h3>Equations</h3>
+        <EquationsList equations={result.equations} />
+        <h3>Checks for this run</h3>
+        <ChecksTable checks={result.checks} />
+      </BenchDetails>
     </>
   );
 }

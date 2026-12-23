@@ -1,11 +1,11 @@
 import { expect, test } from "@playwright/test";
 
-import { logRow, shownRunId } from "./helpers";
+import { drawsGraphs, logRow, shownRunId } from "./helpers";
 
 // Full stack for the Economy Lab: browser -> Next.js -> FastAPI -> NumPy -> SQLite.
 test("run the Solow model and find it in the experiment log", async ({ page }) => {
   await page.goto("/");
-  await page.getByRole("link", { name: "Open Economy Lab" }).click();
+  await page.getByRole("link", { name: "Can a country get rich just by saving more?" }).click();
   await expect(page.getByRole("heading", { name: "Solow growth model" })).toBeVisible();
   // Defaults: alpha = 0.3, s0 = 0.2, delta = 0.05, n = 0.01, g = 0.02. Move to s1 = alpha.
   await page.getByLabel(/^New savings rate/).fill("0.3");
@@ -32,13 +32,12 @@ test("run the Solow model and find it in the experiment log", async ({ page }) =
   await expect(region("Results").getByTestId("steady-state-baseline")).toBeVisible();
 
   const vis = region("Visualisation");
-  await expect(vis.locator(".chart .main-svg").first()).toBeVisible();
-  await expect(vis.locator(".chart")).toHaveCount(3);
+  await drawsGraphs(vis, 3);
 
   const runId = await shownRunId(page);
   await page.getByRole("link", { name: "Experiments" }).click();
   const row = logRow(page, runId);
   await expect(row).toContainText(
-    `k* ${Number(kStar(0.2).toPrecision(4))} → ${Number(kStar(0.3).toPrecision(4))}`,
+    `Long-run capital rose from ${Number(kStar(0.2).toPrecision(3))} to ${Number(kStar(0.3).toPrecision(3))}`,
   );
 });

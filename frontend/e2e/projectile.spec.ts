@@ -1,11 +1,11 @@
 import { expect, test } from "@playwright/test";
 
-import { logRow, shownRunId } from "./helpers";
+import { drawsGraphs, logRow, shownRunId } from "./helpers";
 
 // Full stack: browser -> Next.js -> FastAPI -> SciPy -> SQLite, and back.
 test("run a projectile simulation and find it in the experiment log", async ({ page }) => {
   await page.goto("/");
-  await page.getByRole("link", { name: "Open Physics Lab" }).click();
+  await page.getByRole("link", { name: "What makes a throw go further?" }).click();
   await expect(
     page.getByRole("heading", { name: "Projectile motion with linear drag" }),
   ).toBeVisible();
@@ -14,7 +14,7 @@ test("run a projectile simulation and find it in the experiment log", async ({ p
   await page.getByLabel(/^Initial speed/).fill("10");
   await page.getByLabel(/^Launch angle/).fill("30");
   await page.getByLabel(/^Drag coefficient/).fill("0");
-  await page.getByRole("button", { name: "Run simulation" }).click();
+  await page.getByRole("button", { name: "Launch" }).click();
 
   // The shared workspace: each part of the result is checked inside its own region, after
   // the run (the regions exist, with placeholders, before it).
@@ -30,38 +30,36 @@ test("run a projectile simulation and find it in the experiment log", async ({ p
   await expect(region("Results").getByText("Range (analytical)")).toBeVisible();
   await expect(region("Assumptions").locator("li").first()).toBeVisible();
 
-  // Plotly rendered both charts, in Visualisation and nowhere else.
+  // Plotly draws the path, the height and the error against time, in Visualisation.
   const vis = region("Visualisation");
-  await expect(vis.locator(".chart .main-svg").first()).toBeVisible();
-  await expect(vis.locator(".chart")).toHaveCount(2);
-  await expect(page.locator(".chart")).toHaveCount(2);
+  await drawsGraphs(vis, 3);
 
   const runId = await shownRunId(page);
   await page.getByRole("link", { name: "Experiments" }).click();
   const row = logRow(page, runId);
-  await expect(row).toContainText(`range ${Number(expectedRange.toPrecision(6))} m`);
+  await expect(row).toContainText(`Landed ${Number(expectedRange.toPrecision(3))} m away`);
 });
 
 test("the run button stays reachable on a short window after a run", async ({ page }) => {
   // A 768 px-high laptop window: the form is taller than the screen, and the panel is sticky.
   await page.setViewportSize({ width: 1280, height: 768 });
   await page.goto("/physics/projectile");
-  await page.getByRole("button", { name: "Run simulation" }).click();
+  await page.getByRole("button", { name: "Launch" }).click();
   await expect(page.getByTestId("max-position-error")).toBeVisible();
   // Scroll part-way down, where the panel is stuck to the top (near the very bottom of the
   // page it scrolls away with its container, and would look fine either way).
-  await page.evaluate(() => window.scrollTo(0, 400));
+  await page.evaluate(() => window.scrollTo(0, 120));
   const panel = page.getByRole("region", { name: "Parameters" });
-  await expect.poll(async () => (await panel.boundingBox())!.y).toBeCloseTo(16, 0);
+  await expect.poll(async () => (await panel.boundingBox())!.y).toBeCloseTo(14, 0);
 
   // The stuck panel fits inside the window, so nothing in it is cut off below the screen...
   const box = (await panel.boundingBox())!;
   expect(box.y + box.height).toBeLessThanOrEqual(768);
   // ...and the button is reached by scrolling inside the panel, not by moving the page.
-  const button = page.getByRole("button", { name: "Run simulation" });
+  const button = page.getByRole("button", { name: "Launch" });
   await button.scrollIntoViewIfNeeded();
   await expect(button).toBeInViewport();
-  expect(await page.evaluate(() => window.scrollY)).toBe(400);
+  expect(await page.evaluate(() => window.scrollY)).toBe(120);
 });
 
 test("invalid input is rejected without calling the API", async ({ page }) => {
@@ -71,17 +69,15 @@ test("invalid input is rejected without calling the API", async ({ page }) => {
   });
   await page.goto("/physics/projectile");
   await page.getByLabel(/^Mass/).fill("NaN");
-  await page.getByRole("button", { name: "Run simulation" }).click();
+  await page.getByRole("button", { name: "Launch" }).click();
   await expect(page.getByText("Must be a finite number")).toBeVisible();
   expect(apiCalls).toBe(0);
 });
 
 test("angle sweep finds 45 degrees in a vacuum from the ground", async ({ page }) => {
-  await page.goto("/physics/projectile");
+  await page.goto("/physics/projectile/best-angle");
   await page.getByLabel(/^Initial speed/).fill("10");
   await page.getByLabel(/^Drag coefficient/).fill("0");
-  await page.getByRole("button", { name: "Run simulation" }).click();
-
   await page.getByRole("button", { name: "Sweep launch angle" }).click();
   await expect(page.getByTestId("best-angle")).toHaveText("45.00°");
   // R = v^2 / g = 100 / 9.80665 = 10.1972 m (6 significant figures)

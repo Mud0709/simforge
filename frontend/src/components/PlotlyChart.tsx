@@ -4,6 +4,8 @@ import type { Config, Data, Layout } from "plotly.js";
 import { useEffect, useMemo, useRef, useState } from "react";
 
 import { INK } from "@/lib/charts/ink";
+import { useAnswerPoints } from "./AnswerPoints";
+import { type Follow, Playhead } from "./Playhead";
 
 interface Props {
   data: Data[];
@@ -11,6 +13,8 @@ interface Props {
   title: string;
   /** Container height in px (default 380, from CSS). */
   height?: number;
+  /** Marks the moment the page's animation shows on this chart. */
+  follow?: Follow;
 }
 
 const CONFIG: Partial<Config> = { responsive: true, displaylogo: false };
@@ -54,14 +58,84 @@ export function inkTraces(data: Data[], colour: string): Data[] {
 }
 
 /**
+ * Lines thick enough to follow across the page: one that asks for no width, or for the usual 2,
+ * is drawn at 3, and a thinner one in proportion. The edges of a shaded band stay as they are.
+ */
+export function boldLines(data: Data[]): Data[] {
+  return data.map((trace) => {
+    const t = trace as { mode?: string; fill?: string; line?: { width?: number } };
+    if (!t.mode?.includes("lines")) return trace;
+    const width = t.line?.width ?? (t.fill && t.fill !== "none" ? 0 : 2);
+    if (width === 0 || width > 2.5) return trace;
+    return { ...trace, line: { ...t.line, width: width * 1.5 } } as Data;
+  });
+}
+
+/** An axis name broken at its spaces into as few lines of `room` characters as fit, evenly. */
+export function wrapName(name: string, room: number): string {
+  const fill = (width: number) =>
+    name.split(" ").reduce<string[]>((lines, word) => {
+      const line = lines.at(-1);
+      return line !== undefined && line.length + 1 + word.length <= width
+        ? [...lines.slice(0, -1), `${line} ${word}`]
+        : [...lines, word];
+    }, []);
+  let lines = fill(room);
+  for (let width = room - 1; width > 0; width--) {
+    const narrower = fill(width);
+    if (narrower.length > lines.length) break;
+    lines = narrower;
+  }
+  return lines.join("<br>");
+}
+
+/** Axis names too long for the graph as drawn, wrapped: what to hand to Plotly's `relayout`. */
+function longNames(el: HTMLElement, layout: Partial<Layout>): Record<string, string> {
+  const drawn = (el as { _fullLayout?: Record<string, { _length?: number } | undefined> })
+    ._fullLayout;
+  const axes = Object.entries(layout).filter(([key]) => /^[xy]axis\d*$/.test(key));
+  const stacked = axes.filter(([key]) => key.startsWith("y")).length > 2;
+  const wrapped: Record<string, string> = {};
+  for (const [key, axis] of axes) {
+    const name = (axis as Partial<Layout["yaxis"]>).title?.text;
+    const length = drawn?.[key]?._length;
+    const text = el.querySelector<SVGTextElement>(`.${key.replace("axis", "")}title`);
+    if (!name || name.includes("<br>") || !length || !text?.getComputedTextLength) continue;
+    // A name is centred on its axis and may run a little past both ends, unless axes are stacked.
+    const room = length + (key.startsWith("x") ? 20 : stacked ? -12 : 50);
+    const long = text.getComputedTextLength();
+    if (long > room)
+      wrapped[`${key}.title.text`] = wrapName(name, Math.floor((name.length * room) / long));
+  }
+  return wrapped;
+}
+
+/** Plotly's own drawing does not know CSS variables, so letters get the theme's colours here. */
+function inkLabels(layout: Partial<Layout>, fg: string, surface: string): Partial<Layout> {
+  if (!layout.annotations) return layout;
+  const swap = (c: unknown) => (c === INK ? fg : c === "var(--surface)" ? surface : c);
+  return {
+    ...layout,
+    annotations: layout.annotations.map((a) => ({
+      ...a,
+      ...(a.arrowcolor && { arrowcolor: swap(a.arrowcolor) as string }),
+      ...(a.bgcolor && { bgcolor: swap(a.bgcolor) as string }),
+      ...(a.font?.color && { font: { ...a.font, color: swap(a.font.color) as string } }),
+    })),
+  };
+}
+
+/**
  * Thin wrapper around Plotly. Plotly touches `window`, so it is imported lazily on the
  * client inside an effect; `Plotly.react` diffs against the previous figure for cheap updates.
  */
-export function PlotlyChart({ data, layout, title, height }: Props) {
+export function PlotlyChart({ data: own, layout: ownLayout, title, height, follow }: Props) {
+  const { data, layout } = useAnswerPoints(title, own, ownLayout);
   const ref = useRef<HTMLDivElement>(null);
   // "load": the chart library could not be fetched; "draw": it loaded but rejected the figure.
   const [failed, setFailed] = useState<"load" | "draw" | null>(null);
-  const hidden = useMemo(() => hiddenOnLogAxes(data, layout), [data, layout]);
+  const [drawn, setDrawn] = useState(0);
+  const hidden = useMemo(() => hiddenOnLogAxes(own, ownLayout), [own, ownLayout]);
 
   // The colours are read when the chart is drawn, so a theme change draws it again.
   const [theme, setTheme] = useState(0);
@@ -81,23 +155,44 @@ export function PlotlyChart({ data, layout, title, height }: Props) {
         const styles = getComputedStyle(document.documentElement);
         const fg = styles.getPropertyValue("--fg").trim() || "#1a1d24";
         const grid = styles.getPropertyValue("--grid").trim() || "#e3e6ec";
+        const surface = styles.getPropertyValue("--surface").trim() || "#ffffff";
+        const drawing = inkLabels(layout, fg, surface);
         try {
           await Plotly.react(
             el,
-            inkTraces(data, fg),
+            inkTraces(boldLines(data), fg),
             {
-              margin: { l: 64, r: 16, t: 16, b: 52 },
+              margin: { l: 64, r: 16, t: 28, b: 44 },
               paper_bgcolor: "transparent",
               plot_bgcolor: "transparent",
-              font: { family: "inherit", color: fg, size: 12 },
-              legend: { orientation: "h", y: -0.22 },
-              ...layout,
+              font: {
+                family: getComputedStyle(el).fontFamily || "sans-serif",
+                color: fg,
+                size: 14,
+              },
+              // Above the plot, where it cannot meet the axis title however short the chart is.
+              legend: { orientation: "h", y: 1.01, yanchor: "bottom", x: 0 },
+              modebar: { bgcolor: "transparent" },
+              // Every axis, also the extra ones of stacked graphs and scatter matrices.
+              template: {
+                layout: {
+                  xaxis: { gridcolor: grid, zerolinecolor: grid, automargin: true },
+                  // Room for the axis name beside long numbers such as 0.00015.
+                  yaxis: { gridcolor: grid, zerolinecolor: grid, automargin: true },
+                },
+              },
+              ...drawing,
               xaxis: { gridcolor: grid, zerolinecolor: grid, ...layout.xaxis },
               yaxis: { gridcolor: grid, zerolinecolor: grid, ...layout.yaxis },
             },
             CONFIG,
           );
-          if (!cancelled) setFailed(null);
+          const wrapped = longNames(el, layout);
+          if (!cancelled && Object.keys(wrapped).length > 0) await Plotly.relayout(el, wrapped);
+          if (!cancelled) {
+            setFailed(null);
+            setDrawn((n) => n + 1);
+          }
         } catch {
           // Plotly loaded but could not draw this figure: a fault in the page, not the network.
           if (!cancelled) setFailed("draw");
@@ -126,13 +221,16 @@ export function PlotlyChart({ data, layout, title, height }: Props) {
 
   return (
     <>
-      <div
-        ref={ref}
-        className="chart"
-        role="img"
-        aria-label={title}
-        style={height ? { height } : undefined}
-      />
+      <div className="chart-box">
+        <div
+          ref={ref}
+          className="chart"
+          role="img"
+          aria-label={title}
+          style={height ? { height } : undefined}
+        />
+        {follow && <Playhead chart={ref} follow={follow} drawn={drawn} />}
+      </div>
       {hidden > 0 && (
         <p className="note" data-testid="log-hidden">
           {hidden === 1 ? "1 value" : `${hidden} values`} of 0 or below cannot be drawn on this

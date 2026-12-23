@@ -1,16 +1,15 @@
 /**
- * The simulated resonance curve panel (roadmap 2.5, slice 5, plan D13), on /physics/oscillator.
+ * The simulated resonance curve panel (roadmap 2.5, slice 5, plan D13), on /physics/oscillator/resonance.
  *
  * Contract assumed here (the builder follows it; see the slice report):
  *  - `ResonanceSweepPanel` is exported from "./ResonanceSweepPanel", takes no required props,
- *    has its own form (it does not read the simulation form beside it) and its own run button.
+ *    has its own form and its own run button.
  *  - Its section is a region named "Simulated resonance curve".
- *  - Field labels start with: "Sweep mass", "Sweep spring constant", "Sweep damping coefficient",
- *    "Sweep drive amplitude", "Lowest drive frequency", "Highest drive frequency",
- *    "Number of frequencies", "Settle tolerance", "Sweep relative tolerance",
- *    "Sweep absolute tolerance", and a select "Sweep solver method" (DOP853 and RK45 only: the
- *    server refuses Radau). None starts like the simulation form's labels, so both forms can
- *    share one page.
+ *  - Field labels start with: "Mass", "Spring constant", "Damping coefficient",
+ *    "Drive amplitude", "Lowest drive frequency", "Highest drive frequency",
+ *    "Number of frequencies", "Settle tolerance", "Relative tolerance",
+ *    "Absolute tolerance", and a select "Method" (DOP853 and RK45 only: the
+ *    server refuses Radau).
  *  - Button "Sweep drive frequency" (busy: "Sweeping…"); POST to
  *    /api/v1/physics/oscillator/resonance-sweep with { parameters, solver, n_frequencies }.
  *
@@ -182,16 +181,16 @@ describe("ResonanceSweepPanel: the form", () => {
     render(<ResonanceSweepPanel />);
     // Defaults typed from ResonanceSweepParameters and SolverSettings in the OpenAPI contract.
     const expected: [RegExp, string, string][] = [
-      [/^Sweep mass/, "kg", "1"],
-      [/^Sweep spring constant/, "N/m", "25"],
-      [/^Sweep damping coefficient/, "kg/s", "1"],
-      [/^Sweep drive amplitude/, "N", "1"],
+      [/^Mass/, "kg", "1"],
+      [/^Spring constant/, "N/m", "25"],
+      [/^Damping coefficient/, "kg/s", "1"],
+      [/^Drive amplitude/, "N", "1"],
       [/^Lowest drive frequency/, "rad/s", "0.5"],
       [/^Highest drive frequency/, "rad/s", "15"],
       [/^Number of frequencies/, "", "21"],
       [/^Settle tolerance/, "", "0.000001"],
-      [/^Sweep relative tolerance/, "", "1e-10"],
-      [/^Sweep absolute tolerance/, "", "1e-10"],
+      [/^Relative tolerance/, "", "1e-10"],
+      [/^Absolute tolerance/, "", "1e-10"],
     ];
     for (const [label, unit, value] of expected) {
       const input = panel().getByLabelText(label);
@@ -200,12 +199,12 @@ describe("ResonanceSweepPanel: the form", () => {
       if (unit) expect(labelEl).toHaveTextContent(`(${unit})`);
       else expect(labelEl).not.toHaveTextContent("(");
     }
-    expect(panel().getByLabelText("Sweep solver method")).toHaveValue("DOP853");
+    expect(panel().getByLabelText("Method")).toHaveValue("DOP853");
   });
 
   it("offers DOP853 and RK45 only: the server refuses Radau for an underdamped run", () => {
     render(<ResonanceSweepPanel />);
-    const options = within(panel().getByLabelText("Sweep solver method")).getAllByRole("option");
+    const options = within(panel().getByLabelText("Method")).getAllByRole("option");
     expect(options.map((o) => o.textContent)).toEqual(["DOP853", "RK45"]);
   });
 
@@ -249,12 +248,12 @@ describe("ResonanceSweepPanel: running the default", () => {
       await userEvent.clear(input);
       await userEvent.type(input, value);
     };
-    await type(/^Sweep mass/, "1.3");
-    await type(/^Sweep damping coefficient/, "0.9");
+    await type(/^Mass/, "1.3");
+    await type(/^Damping coefficient/, "0.9");
     await type(/^Lowest drive frequency/, "3");
     await type(/^Highest drive frequency/, "7");
     await type(/^Number of frequencies/, "15");
-    await userEvent.selectOptions(panel().getByLabelText("Sweep solver method"), "RK45");
+    await userEvent.selectOptions(panel().getByLabelText("Method"), "RK45");
     await userEvent.click(sweepButton());
     await screen.findByTestId("peak-frequency");
     const sent = JSON.parse(fetchMock.mock.calls[0]![1].body);
@@ -300,7 +299,7 @@ describe("ResonanceSweepPanel: running the default", () => {
     render(<ResonanceSweepPanel />);
     await userEvent.click(sweepButton());
     const alert = await screen.findByRole("alert");
-    expect(alert).toHaveTextContent("omega_min (9 rad/s) must be below omega_max (4 rad/s)");
+    expect(alert).toHaveTextContent("omega min (9 rad/s) must be below omega max (4 rad/s)");
     expect(alert).not.toHaveTextContent("Value error");
     expect(screen.queryByTestId("peak-frequency")).not.toBeInTheDocument();
     expect(sweepButton()).toBeEnabled();
@@ -308,18 +307,13 @@ describe("ResonanceSweepPanel: running the default", () => {
 });
 
 describe("ResonanceSweepPanel: the chart", () => {
-  it("draws simulated points over the dashed exact curve, then the two peaks", async () => {
+  it("draws simulated points over the dashed exact curve, then the peak", async () => {
     await sweep();
     expect(panel().getByRole("img", { name: CHART })).toBeInTheDocument();
     const { data, layout } = charts.get(CHART)!;
     // Drawn in this order, so the numerical points lie on top of the exact line.
-    expect(data.map((t) => t.name)).toEqual([
-      "Exact amplitude (formula)",
-      "Simulated amplitude (numerical, DOP853)",
-      "Refined peak (numerical)",
-      "Exact peak ω_r (formula)",
-    ]);
-    const [exact, simulated, refined, exactPeak] = data as [Trace, Trace, Trace, Trace];
+    expect(data.map((t) => t.name)).toEqual(["From the formula", "Simulated", "Biggest swing"]);
+    const [exact, simulated, refined] = data as [Trace, Trace, Trace];
     expect(exact.line?.dash).toBe("dash");
     expect(exact.x).toEqual([0, 5, 15]);
     expect(exact.y).toEqual([0.04, 0.2, 0.004986]);
@@ -328,26 +322,13 @@ describe("ResonanceSweepPanel: the chart", () => {
     expect(simulated.y).toEqual([0.040396, 0.2, 0.004986]);
     expect(refined.x).toEqual([4.9497]);
     expect(refined.y).toEqual([0.201]);
-    expect(exactPeak.x).toEqual([4.949747]);
-    expect(exactPeak.y).toEqual([0.2010076]);
     expect(layout.xaxis?.title?.text).toMatch(/rad\/s/);
     expect(layout.yaxis?.title?.text).toMatch(/\(m\)/);
   });
 
   it("names the solver that made the points (RK45 when RK45 ran)", async () => {
     await sweep({ ...BASE, solver: { ...BASE.solver, method: "RK45" } });
-    expect(charts.get(CHART)!.data.map((t) => t.name)).toContain(
-      "Simulated amplitude (numerical, RK45)",
-    );
-  });
-
-  it("draws no exact-peak marker when there is no exact peak (zeta >= 1/sqrt 2)", async () => {
-    await sweep(NO_PEAK);
-    expect(charts.get(CHART)!.data.map((t) => t.name)).toEqual([
-      "Exact amplitude (formula)",
-      "Simulated amplitude (numerical, DOP853)",
-      "Refined peak (numerical)",
-    ]);
+    expect(panel().getByText(/simulated in small steps \(RK45\)/)).toBeInTheDocument();
   });
 });
 
@@ -405,9 +386,7 @@ describe("ResonanceSweepPanel: checks, record and download", () => {
   it("shows the run record: its id and whether it was saved", async () => {
     await sweep();
     expect(panel().getByText("res-run-1")).toBeInTheDocument();
-    expect(panel().getByText("Saved to experiment log").nextElementSibling).toHaveTextContent(
-      "Yes",
-    );
+    expect(panel().getByText("Saved to Experiments").nextElementSibling).toHaveTextContent("Yes");
   });
 
   it("lists the model's assumptions", async () => {
@@ -427,7 +406,7 @@ describe("ResonanceSweepPanel: a result older than its inputs", () => {
   it("says so after an input or the solver changes, and not before", async () => {
     await sweep();
     expect(screen.queryByTestId("sweep-stale")).not.toBeInTheDocument();
-    const mass = panel().getByLabelText(/^Sweep mass/);
+    const mass = panel().getByLabelText(/^Mass/);
     const original = (mass as HTMLInputElement).value;
     await userEvent.clear(mass);
     await userEvent.type(mass, "2");
@@ -435,7 +414,7 @@ describe("ResonanceSweepPanel: a result older than its inputs", () => {
     await userEvent.clear(mass);
     await userEvent.type(mass, original);
     expect(screen.queryByTestId("sweep-stale")).not.toBeInTheDocument();
-    await userEvent.selectOptions(panel().getByLabelText("Sweep solver method"), "RK45");
+    await userEvent.selectOptions(panel().getByLabelText("Method"), "RK45");
     expect(screen.getByTestId("sweep-stale")).toBeInTheDocument();
   });
 });

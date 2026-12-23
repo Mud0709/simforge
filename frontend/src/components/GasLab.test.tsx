@@ -7,6 +7,7 @@ import { GasLab } from "./GasLab";
 
 // Plotly needs a real browser; the E2E test draws the charts. The stand-in keeps each chart's
 // title, so a test can say which charts are on the page.
+vi.mock("./GraphTabs", async () => await import("./GraphTabs.all"));
 vi.mock("./PlotlyChart", () => ({
   PlotlyChart: ({ title }: { title: string }) => <div role="img" aria-label={title} />,
 }));
@@ -278,7 +279,7 @@ describe("GasLab: the form", () => {
   it("lists the server's presets; one fills the form and shows its note, sending nothing", async () => {
     const fetchMock = mockApi({ presets: PRESETS });
     render(<GasLab />);
-    await userEvent.click(await screen.findByRole("button", { name: "he ar mixture" }));
+    await userEvent.click(await screen.findByRole("button", { name: "helium and argon" }));
     expect(screen.getByText(PRESETS[1]!.note)).toBeInTheDocument();
     expect(species(1).getByLabelText(/^Number of discs/)).toHaveValue("20");
     expect(species(2).getByLabelText(/^Number of discs/)).toHaveValue("20");
@@ -339,7 +340,7 @@ describe("GasLab: running", () => {
   it("sends both species of a two-species run, in order", async () => {
     const fetchMock = mockApi({ presets: PRESETS });
     render(<GasLab />);
-    await userEvent.click(await screen.findByRole("button", { name: "he ar mixture" }));
+    await userEvent.click(await screen.findByRole("button", { name: "helium and argon" }));
     await run();
     const sent = JSON.parse(bodyOf(posts(fetchMock)[0]!));
     expect(sent.species).toEqual([
@@ -420,7 +421,7 @@ describe("GasLab: client validation and the species rows", () => {
   it("removing species 1 renumbers the other as species 1", async () => {
     mockApi({ presets: PRESETS });
     render(<GasLab />);
-    await userEvent.click(await screen.findByRole("button", { name: "he ar mixture" }));
+    await userEvent.click(await screen.findByRole("button", { name: "helium and argon" }));
     await userEvent.click(screen.getByRole("button", { name: "Remove species 1" }));
     expect(screen.queryByRole("group", { name: "Species 2" })).not.toBeInTheDocument();
     // The old species 2 is the argon-like one.

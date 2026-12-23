@@ -123,6 +123,10 @@ def _projectile_tolerances(inputs: dict[str, Any], summary: dict[str, Any]) -> d
     return rules
 
 
+def _best_angle_headline(s: dict[str, Any]) -> str:
+    return f"Best angle {s['best_angle_deg']:.1f}°, landing {fmt.words(s['best_range'])} m away"
+
+
 PROJECTILE = ModelEntry(
     info=projectile.MODEL_INFO,
     request_type=ProjectileRequest,
@@ -140,10 +144,7 @@ PROJECTILE = ModelEntry(
         {**inputs, "save_experiment": False}
     ),
     tolerances=_projectile_tolerances,
-    headline=lambda s: (
-        f"range {fmt.sig(s['analytical']['range'])} m, "
-        f"error {fmt.exp(s['comparison']['max_position_error'])} m"
-    ),
+    headline=lambda s: f"Landed {fmt.words(s['analytical']['range'])} m away",
 )
 
 
@@ -240,10 +241,7 @@ INTEGRATOR_STUDY = ModelEntry(
         {**inputs, "save_experiment": False}
     ),
     tolerances=lambda inputs, summary: _STUDY_TOLERANCES,
-    headline=lambda s: ", ".join(
-        f"{method} p≈{'n/a' if m['position_order'] is None else f'{m["position_order"]:.2f}'}"
-        for method, m in s["methods"].items()
-    ),
+    headline=lambda s: fmt.fastest({k: m["position_order"] for k, m in s["methods"].items()}),
 )
 
 
@@ -321,7 +319,7 @@ ANGLE_SWEEP = ModelEntry(
     tolerances=lambda inputs, summary: _SWEEP_TOLERANCES,
     # The response echoes the request's launch angle, which a sweep does not use.
     digest_exclude={"parameters": {"launch_angle_deg": True}},
-    headline=lambda s: f"best angle {s['best_angle_deg']:.2f}°, range {fmt.sig(s['best_range'])} m",
+    headline=_best_angle_headline,
 )
 
 
@@ -530,9 +528,7 @@ def _quadratic_tolerances(inputs: dict[str, Any], summary: dict[str, Any]) -> di
 
 
 def _quadratic_headline(s: dict[str, Any]) -> str:
-    v_t = s["terminal_speed"]
-    drag = "no drag" if v_t is None else f"v_t {fmt.sig(v_t)} m/s"
-    return f"range {fmt.sig(s['numerical']['range'])} m, {drag}"
+    return f"Landed {fmt.words(s['numerical']['range'])} m away"
 
 
 QUADRATIC_DRAG = ModelEntry(
@@ -703,9 +699,7 @@ def _quadratic_sweep_tolerances(
 
 
 def _quadratic_sweep_headline(s: dict[str, Any]) -> str:
-    v_t = s["terminal_speed"]
-    drag = "no drag" if v_t is None else f"v_t {fmt.sig(v_t)} m/s"
-    return f"best angle {s['best_angle_deg']:.2f}°, range {fmt.sig(s['best_range'])} m, {drag}"
+    return _best_angle_headline(s)
 
 
 QUADRATIC_ANGLE_SWEEP = ModelEntry(

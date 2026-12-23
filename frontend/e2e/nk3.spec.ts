@@ -2,7 +2,7 @@ import { readFile } from "node:fs/promises";
 
 import { type Page, expect, test } from "@playwright/test";
 
-import { shownRunId } from "./helpers";
+import { drawsGraphs, navLink, showGraph, shownRunId } from "./helpers";
 
 // Roadmap 3.3, slice 4, end to end: browser -> Next.js -> FastAPI -> NumPy -> SQLite
 // (docs/plans/ROADMAP_3_3_PLAN.md, D1-D11). The page is /economy/nk3, reached from the nav link
@@ -31,7 +31,7 @@ const text = (page: Page, testId: string) => page.getByTestId(testId).innerText(
 type Trace = { name?: string; x?: number[]; y?: number[]; line?: { dash?: string } };
 /** The traces handed to a Plotly chart, read from its graph div (as e2e/reference.spec.ts). */
 const traces = async (page: Page, title: string) => {
-  const chart = page.getByRole("img", { name: title });
+  const chart = await showGraph(page, title);
   // Plotly attaches `data` to the div once it has drawn; under load that can lag the render.
   await expect
     .poll(() => chart.evaluate((el) => Array.isArray((el as unknown as { data?: Trace[] }).data)))
@@ -50,10 +50,7 @@ test("the NK page: default run, four gaps against the zero line, triangle, summa
   page,
 }) => {
   await page.goto("/");
-  await page
-    .getByRole("navigation", { name: "Main" })
-    .getByRole("link", { name: "NK model", exact: true })
-    .click();
+  await (await navLink(page, "Economics", "NK model")).click();
   await expect(page).toHaveURL(/\/economy\/nk3$/);
   await expect(page.getByRole("heading", { name: "New Keynesian model" })).toBeVisible();
   await run(page);
@@ -86,14 +83,14 @@ test("the NK page: default run, four gaps against the zero line, triangle, summa
 
   // Five charts (four series and the triangle), drawn by the real Plotly.
   const vis = region(page, "Visualisation");
-  await expect(vis.locator(".chart")).toHaveCount(5);
+  await drawsGraphs(vis, 5);
 
-  // Every series chart has the zero line "baseline (no shock)", 41 periods of exact zeros.
+  // Every series chart has the zero line "Without the shock", 41 periods of exact zeros.
   const series: [string, string, [number, number][]][] = [
     // [title, scenario trace, [period, exact value] pairs worked out above]
     [
       "Output gap x",
-      "x",
+      "With the shock",
       [
         [5, 1],
         [6, 0.05],
@@ -101,7 +98,7 @@ test("the NK page: default run, four gaps against the zero line, triangle, summa
     ],
     [
       "Inflation gap π̃",
-      "π̃",
+      "With the shock",
       [
         [5, 0.5],
         [6, 0.525],
@@ -109,7 +106,7 @@ test("the NK page: default run, four gaps against the zero line, triangle, summa
     ],
     [
       "Real-rate gap r̃",
-      "r̃",
+      "With the shock",
       [
         [5, 0.75],
         [6, 0.2875],
@@ -117,7 +114,7 @@ test("the NK page: default run, four gaps against the zero line, triangle, summa
     ],
     [
       "Unemployment gap ũ",
-      "ũ",
+      "With the shock",
       [
         [5, -0.5],
         [6, -0.025],
@@ -126,7 +123,7 @@ test("the NK page: default run, four gaps against the zero line, triangle, summa
   ];
   for (const [title, name, points] of series) {
     const t = await traces(page, title);
-    const base = t.find((s) => s.name === "baseline (no shock)")!;
+    const base = t.find((s) => s.name === "Without the shock")!;
     expect(base.y!.length).toBe(41);
     expect(base.y!.every((v) => v === 0)).toBe(true);
     const scen = t.find((s) => s.name === name)!;
@@ -147,7 +144,7 @@ test("the NK page: default run, four gaps against the zero line, triangle, summa
   // The stability triangle: the current point (a phi_x, kappa a phi_pi) = (0.5, 0.25) lies
   // inside the triangle with corners (0,0), (1,0), (0,2): 0.25 < 2 (1 - 0.5) = 1.
   const tri = await traces(page, "Stability triangle");
-  const now = tri.find((t) => t.name === "Current point")!;
+  const now = tri.find((t) => t.name === "Your settings")!;
   expect(now.x).toEqual([0.5]);
   expect(now.y).toEqual([0.25]);
   const region_ = tri.find((t) => t.name === "Stable region")!;
@@ -219,17 +216,17 @@ test("a permanent demand shock: pi* = d/(a phi_pi) and r* = d/a, dashed on the c
   for (const v of rStar.y!) expect(Math.abs(v - 2.4)).toBeLessThan(1e-9);
 
   // The paths: x_{5+n} = 3 q^n and pi_{5+n} = 6 (1 - q^(n+1)), exactly before period 5 zero.
-  const x = (await traces(page, "Output gap x")).find((t) => t.name === "x")!;
-  const p = (await traces(page, "Inflation gap π̃")).find((t) => t.name === "π̃")!;
+  const x = (await traces(page, "Output gap x")).find((t) => t.name === "With the shock")!;
+  const p = (await traces(page, "Inflation gap π̃")).find((t) => t.name === "With the shock")!;
   expect(x.y!.slice(0, 5).every((v) => v === 0)).toBe(true);
   for (const n of [0, 1, 2, 10, 35]) {
     expect(Math.abs(x.y![5 + n]! - 3 * q ** n)).toBeLessThan(1e-9);
     expect(Math.abs(p.y![5 + n]! - 6 * (1 - q ** (n + 1)))).toBeLessThan(1e-9);
   }
   // The Taylor rule with phi_x = 0 is r = 0.4 pi, and Okun with beta = 2 is u = -x / 2.
-  const r = rate.find((t) => t.name === "r̃")!;
+  const r = rate.find((t) => t.name === "With the shock")!;
   expect(Math.abs(r.y![10]! - 0.4 * p.y![10]!)).toBeLessThan(1e-9);
-  const u = (await traces(page, "Unemployment gap ũ")).find((t) => t.name === "ũ")!;
+  const u = (await traces(page, "Unemployment gap ũ")).find((t) => t.name === "With the shock")!;
   expect(Math.abs(u.y![5]! + 1.5)).toBeLessThan(1e-9);
 });
 

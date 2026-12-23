@@ -179,6 +179,11 @@ overfitting dashboard.
 Design system, named studies, report export, Docker deployment, accessibility audit.
 Performance work and a job queue only if measurement shows a need.
 
+- **Page layout** 🔜: every page uses one simulator layout (settings left, scene and graph right,
+  key numbers, the rest folded), and each study built earlier has its own page (built 2026-12-22
+  on `feature/simple-simulator-layout`; ARCHITECTURE decision 11).
+- The rest of the phase (named studies, report export, Docker, accessibility audit) is not started.
+
 ---
 
 ## Track A: IB Foundations (ADDITIVE) ⏳

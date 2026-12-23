@@ -45,44 +45,6 @@ const KIND_NAMES: Record<string, string> = {
 
 const money = (x: number) => `$${formatSig(Math.abs(x))}`;
 
-/** One plain sentence on what the policy did, from the run's own numbers. */
-export function interventionSentence(r: InterventionResponse): string {
-  const { before: b, after: a, incidence: inc } = r;
-  const kind = r.summary.kind;
-  if (!r.binding) {
-    return (
-      `This ${KIND_NAMES[kind]} does not bind: the free-market price ${money(b.consumer_price)} ` +
-      `already satisfies it, so nothing changes.`
-    );
-  }
-  if ((kind === "tax" || kind === "subsidy") && inc) {
-    // Shown as a whole percentage, kept inside 1-99% because the share is strictly between.
-    const buyers = Math.min(99, Math.max(1, Math.round(inc.consumer_share * 100)));
-    const tax = kind === "tax";
-    return (
-      `Buyers pay ${money(a.consumer_price - b.consumer_price)} ${tax ? "more" : "less"} per ` +
-      `unit and sellers keep ${money(a.producer_price - b.producer_price)} ` +
-      `${tax ? "less" : "more"}, so buyers ${tax ? "bear" : "receive"} about ${buyers}% of the ` +
-      `${kind}. Quantity ${tax ? "falls" : "rises"} from ${formatSig(b.quantity_traded)} to ` +
-      `${formatSig(a.quantity_traded)} units, and ${money(a.deadweight_loss)} of welfare is lost.`
-    );
-  }
-  if (kind === "price_ceiling") {
-    return (
-      `At the maximum price buyers want ${formatSig(a.quantity_demanded)} units but sellers ` +
-      `offer only ${formatSig(a.quantity_supplied)}: a shortage of ` +
-      `${formatSig(a.excess_demand)} units, and ${money(a.deadweight_loss)} of welfare is lost.`
-    );
-  }
-  // The model's floor: the government buys the surplus at the floor price (a stated choice).
-  return (
-    `At the minimum price sellers offer ${formatSig(a.quantity_supplied)} units but buyers want ` +
-    `only ${formatSig(a.quantity_demanded)}: the government buys the surplus of ` +
-    `${formatSig(-a.excess_demand)} units for ${money(a.government_balance)}, and ` +
-    `${money(a.deadweight_loss)} of welfare is lost.`
-  );
-}
-
 function InterventionChartsView({ result }: Props) {
   const { diagram: g, before: b, after: a } = result;
   const kind = result.summary.kind;
@@ -105,7 +67,7 @@ function InterventionChartsView({ result }: Props) {
             GOV,
           ),
           area(
-            "Deadweight loss",
+            "Welfare lost",
             [b.quantity_traded, a.quantity_traded, a.quantity_traded],
             [b.consumer_price, a.producer_price, a.consumer_price],
             DWL,
@@ -115,7 +77,7 @@ function InterventionChartsView({ result }: Props) {
         const q = a.quantity_supplied;
         traces.push(
           area(
-            "Deadweight loss",
+            "Welfare lost",
             [b.quantity_traded, q, q],
             [b.consumer_price, a.consumer_price, (a0 - q) / b0],
             DWL,
@@ -133,14 +95,14 @@ function InterventionChartsView({ result }: Props) {
       }
     }
     traces.push(
-      { x: g.quantity, y: g.demand_price, name: "D", mode: "lines", line: { color: DEMAND } },
-      { x: g.quantity, y: g.supply_price, name: "S", mode: "lines", line: { color: SUPPLY } },
+      { x: g.quantity, y: g.demand_price, name: "Demand", mode: "lines", line: { color: DEMAND } },
+      { x: g.quantity, y: g.supply_price, name: "Supply", mode: "lines", line: { color: SUPPLY } },
     );
     if (g.shifted_price) {
       traces.push({
         x: g.quantity,
         y: g.shifted_price,
-        name: kind === "tax" ? "S + tax" : "S − subsidy",
+        name: kind === "tax" ? "Supply + tax" : "Supply − subsidy",
         mode: "lines",
         line: { color: SHIFTED, dash: "dash" },
       });
@@ -167,7 +129,7 @@ function InterventionChartsView({ result }: Props) {
         traces.push({
           x: [a.quantity_demanded, a.quantity_supplied],
           y: [price, price],
-          name: "Qd and Qs",
+          name: "Units wanted and offered",
           mode: "markers",
           marker: { color: POLICY, size: 9, symbol: "diamond" },
         });
@@ -176,7 +138,7 @@ function InterventionChartsView({ result }: Props) {
       traces.push({
         x: [a.quantity_traded, a.quantity_traded],
         y: [a.producer_price, a.consumer_price],
-        name: "Pc and Pp",
+        name: "Price buyers pay and sellers keep",
         mode: "lines+markers",
         line: { color: POLICY, width: 3 },
       });
@@ -197,12 +159,10 @@ function InterventionChartsView({ result }: Props) {
       />
       <p className="note">
         {result.summary.kind === "price_floor"
-          ? "Green shading is what the government pays for the surplus. The floor's deadweight " +
-            "loss is not shaded: the table below splits it into its two parts."
-          : "Green shading is the government's revenue or spending; red is the deadweight loss."}
-      </p>
-      <p className="note" data-testid="intervention-sentence">
-        {interventionSentence(result)}
+          ? "Green shading is what the government pays for the surplus. The welfare lost is not " +
+            "shaded: the full results split it into two parts."
+          : "Green shading is the government's revenue or spending. Red is the welfare lost " +
+            "(deadweight loss)."}
       </p>
     </>
   );

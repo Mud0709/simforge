@@ -34,6 +34,7 @@ import type { Nk3Parameters, SensitivityResponse } from "@/lib/api/client";
 import { Nk3SensitivityPanel } from "./Nk3SensitivityPanel";
 
 // Plotly needs a real browser; the mock keeps the traces it was handed (as JSON in an attribute).
+vi.mock("./GraphTabs", async () => await import("./GraphTabs.all"));
 vi.mock("./PlotlyChart", () => ({
   PlotlyChart: ({ title, data }: { title: string; data: unknown }) => (
     <div role="img" aria-label={title} data-traces={JSON.stringify(data)} />
@@ -268,7 +269,7 @@ const OUTCOME = () => screen.getByLabelText("Outcome") as HTMLSelectElement;
 const SHOCK = () => screen.getByLabelText("Shock") as HTMLSelectElement;
 const PARAM = () => screen.getByLabelText("Parameter to sweep") as HTMLSelectElement;
 const RHO = () => screen.getByLabelText(/^Shock persistence/);
-const H = () => screen.getByLabelText(/^Sensitivity horizon/);
+const H = () => screen.getByLabelText(/^Horizon/);
 const DELTA = () => screen.getByLabelText(/^Tornado change/);
 const LO = () => screen.getByLabelText(/^Sweep from/);
 const HI = () => screen.getByLabelText(/^Sweep to/);
@@ -431,11 +432,11 @@ describe("Nk3SensitivityPanel: the form and the request", () => {
     expect(screen.queryByRole("table")).toBeNull();
   });
 
-  it("refuses a non-finite parameter of the form above without sending anything", async () => {
+  it("refuses a non-finite model parameter without sending anything", async () => {
     const fn = mockApi();
     await panel({ parameters: { ...PARAMS, kappa: Number.NaN } });
     await run();
-    expect(screen.getByRole("alert")).toHaveTextContent(/parameters/i);
+    expect(screen.getByRole("alert")).toHaveTextContent(/economy and policy rule/i);
     expect(posts(fn)).toHaveLength(0);
   });
 });
@@ -707,18 +708,24 @@ describe("Nk3SensitivityPanel: the tornado", () => {
     const t = traces("Tornado: Asymptotic half-life");
     expect(t).toHaveLength(2);
     const [low, high] = [
-      t.find((s) => /^low/.test(s.name ?? ""))!,
-      t.find((s) => /^high/.test(s.name ?? ""))!,
+      t.find((s) => /lowered/.test(s.name ?? ""))!,
+      t.find((s) => /raised/.test(s.name ?? ""))!,
     ];
-    expect(low.name).toContain("0.25"); // the δ of the run
-    expect(high.name).toContain("0.25");
+    expect(low.name).toContain("0.75"); // the δ of the run
+    expect(high.name).toContain("1.25");
     expect(low.name).not.toBe(high.name);
     for (const s of [low, high]) {
       expect(s.orientation).toBe("h");
       expect(s.base).toBe(4.5); // bars start at the base value
     }
     // Plotly draws the first category at the bottom: the list is reversed, rank 1 last.
-    const labels = ["β", "a", "φ_π (tied)", "κ (tied)", "φ_x"];
+    const labels = [
+      "Okun coefficient β",
+      "Rate sensitivity a",
+      "Inflation response φ_π (tied)",
+      "Phillips slope κ (tied)",
+      "Output response φ_x",
+    ];
     expect(low.y).toEqual(labels);
     expect(high.y).toEqual(labels);
     // Bar lengths are the outcome minus the base 4.5 (binary fractions: exact); a null side is a gap.
@@ -767,18 +774,18 @@ describe("Nk3SensitivityPanel: the sweep, the extremes and the closed form", () 
   it("draws the sweep with a gap where the outcome is undefined, the closed form dashed beside it, and the extremes", async () => {
     await ran();
     const t = traces("Sweep of κ: Asymptotic half-life");
-    const computed = t.find((s) => s.name === "computed")!;
+    const computed = t.find((s) => s.name === "Computed")!;
     expect(computed.x).toEqual([0.5, 1, 1.5, 2, 2.5]);
     expect(computed.y).toEqual([5.5, 2.25, 3.5, null, null]);
     const exact = t.find((s) => /exact/i.test(s.name ?? ""))!;
     expect(exact.line?.dash).toBe("dash");
     // The closed form is hidden wherever the computed outcome is a gap (index 3 holds a 7).
     expect(exact.y).toEqual([5.5625, 2.1875, 3.4375, null, null]);
-    const low = t.find((s) => /^lowest/.test(s.name ?? ""))!;
-    expect(low.name).toBe("lowest (refined)");
+    const low = t.find((s) => /^Lowest/.test(s.name ?? ""))!;
+    expect(low.name).toBe("Lowest (refined)");
     expect([low.x, low.y]).toEqual([[1.0625], [2.125]]);
-    const high = t.find((s) => /^highest/.test(s.name ?? ""))!;
-    expect(high.name).toBe("highest"); // not refined: no such word
+    const high = t.find((s) => /^Highest/.test(s.name ?? ""))!;
+    expect(high.name).toBe("Highest"); // not refined: no such word
     expect([high.x, high.y]).toEqual([[0.5], [5.5]]);
   });
 
@@ -807,7 +814,7 @@ describe("Nk3SensitivityPanel: the sweep, the extremes and the closed form", () 
       summary: { ...response().summary, undefined_points: 5 },
     });
     const t = traces("Sweep of κ: Asymptotic half-life");
-    expect(t.map((s) => s.name)).toEqual(["computed"]);
+    expect(t.map((s) => s.name)).toEqual(["Computed"]);
     expect(screen.getByTestId("sens-minimum")).toHaveTextContent("Lowest: — at κ = —");
     expect(screen.getByTestId("sens-minimum")).toHaveTextContent("no defined point");
   });

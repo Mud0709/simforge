@@ -11,8 +11,12 @@ export const MARKET_CURVE_FIELDS = [
 
 export const MARKET_SHIFT_FIELDS = [
   spec("MarketRequest", "demand_shift", "Shift demand by", "units"),
-  spec("MarketRequest", "supply_shift", "Shift supply by", "units"),
-  spec("MarketRequest", "price_gap", "Examine a price above equilibrium by", "$"),
+  spec("MarketRequest", "supply_shift", "Shift supply by", "units", {
+    slider: { min: -1000, max: 1000, step: 20 },
+  }),
+  spec("MarketRequest", "price_gap", "Examine a price above equilibrium by", "$", {
+    slider: { min: -5, max: 5, step: 0.5 },
+  }),
 ] as const satisfies readonly NumericFieldSpec[];
 
 export const MARKET_ELASTICITY_FIELDS = [

@@ -27,6 +27,7 @@ import type { SchoolsResponse } from "@/lib/api/client";
 import { Nk3SchoolsPanel } from "./Nk3SchoolsPanel";
 
 // Plotly needs a real browser; the mock keeps the traces it was handed (as JSON in an attribute).
+vi.mock("./GraphTabs", async () => await import("./GraphTabs.all"));
 vi.mock("./PlotlyChart", () => ({
   PlotlyChart: ({ title, data }: { title: string; data: unknown }) => (
     <div role="img" aria-label={title} data-traces={JSON.stringify(data)} />
@@ -197,7 +198,6 @@ describe("Nk3SchoolsPanel: the framing note (plan D5)", () => {
     mockApi(response());
     render(<Nk3SchoolsPanel />);
     expect(screen.getByRole("region", { name: "Schools of thought" })).toBeInTheDocument();
-    expect(screen.getByRole("heading", { name: "Schools of thought" })).toBeInTheDocument();
     expect(screen.getByTestId("schools-framing")).toHaveTextContent(FRAMING);
     expect(screen.queryAllByRole("img")).toHaveLength(0);
     expect(screen.queryByRole("table")).toBeNull();
@@ -215,11 +215,9 @@ describe("Nk3SchoolsPanel: the framing note (plan D5)", () => {
       !!(a.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_FOLLOWING);
     expect(before(note, firstChart)).toBe(true);
     expect(before(note, firstTable)).toBe(true);
-    // The response repeats the note, also before the charts, and the illustrative note too.
-    const again = screen.getByTestId("schools-framing-result");
-    expect(again).toHaveTextContent(FRAMING);
-    expect(before(again, firstChart)).toBe(true);
-    expect(before(screen.getByTestId("illustrative-note"), firstChart)).toBe(true);
+    // The response repeats the note with its result, and says the model is illustrative.
+    expect(screen.getByTestId("schools-framing-result")).toHaveTextContent(FRAMING);
+    expect(screen.getByTestId("illustrative-note")).toBeInTheDocument();
   });
 });
 
@@ -239,7 +237,7 @@ describe("Nk3SchoolsPanel: the form and the request", () => {
     mockApi(response());
     await open();
     expect(screen.queryByLabelText(/^Persistence/)).toBeNull();
-    expect(screen.getByLabelText(/horizon/i)).toHaveValue("40");
+    expect(screen.getByLabelText(/^(?!Slider).*horizon/i)).toHaveValue("40");
     await pick("demand.persistent");
     expect(screen.getByLabelText(/^Persistence/)).toHaveValue("0.5");
     await pick("demand.permanent");
@@ -267,8 +265,8 @@ describe("Nk3SchoolsPanel: the form and the request", () => {
     await pick("demand.persistent");
     await userEvent.clear(screen.getByLabelText(/^Persistence/));
     await userEvent.type(screen.getByLabelText(/^Persistence/), "0.7");
-    await userEvent.clear(screen.getByLabelText(/horizon/i));
-    await userEvent.type(screen.getByLabelText(/horizon/i), "25");
+    await userEvent.clear(screen.getByLabelText(/^(?!Slider).*horizon/i));
+    await userEvent.type(screen.getByLabelText(/^(?!Slider).*horizon/i), "25");
     await run();
     await sets();
     expect(body(fn)).toMatchObject({ preset: "demand.persistent", persistence: 0.7, horizon: 25 });
@@ -291,10 +289,10 @@ describe("Nk3SchoolsPanel: the form and the request", () => {
     ["cost_push.persistent", "0.95", /^Persistence/], // above the 0.9 cost-push cap (3.3 D3)
     ["demand.persistent", "-0.1", /^Persistence/],
     ["demand.persistent", "", /^Persistence/],
-    ["demand.one_off", "1", /horizon/i], // below 2
-    ["demand.one_off", "401", /horizon/i], // above 400
-    ["demand.one_off", "10.5", /horizon/i], // not whole
-    ["demand.one_off", "abc", /horizon/i],
+    ["demand.one_off", "1", /^(?!Slider).*horizon/i], // below 2
+    ["demand.one_off", "401", /^(?!Slider).*horizon/i], // above 400
+    ["demand.one_off", "10.5", /^(?!Slider).*horizon/i], // not whole
+    ["demand.one_off", "abc", /^(?!Slider).*horizon/i],
   ])("%s with %s is refused client-side and nothing is sent", async (preset, typed, label) => {
     const fn = mockApi(response());
     await open();
@@ -313,16 +311,16 @@ describe("Nk3SchoolsPanel: the form and the request", () => {
     await pick("demand.persistent");
     await userEvent.clear(screen.getByLabelText(/^Persistence/));
     await userEvent.type(screen.getByLabelText(/^Persistence/), "0.95");
-    await userEvent.clear(screen.getByLabelText(/horizon/i));
-    await userEvent.type(screen.getByLabelText(/horizon/i), "400");
+    await userEvent.clear(screen.getByLabelText(/^(?!Slider).*horizon/i));
+    await userEvent.type(screen.getByLabelText(/^(?!Slider).*horizon/i), "400");
     await run();
     await sets();
     expect(posts(fn)).toHaveLength(1);
     await pick("cost_push.persistent");
     await userEvent.clear(screen.getByLabelText(/^Persistence/));
     await userEvent.type(screen.getByLabelText(/^Persistence/), "0.9");
-    await userEvent.clear(screen.getByLabelText(/horizon/i));
-    await userEvent.type(screen.getByLabelText(/horizon/i), "2");
+    await userEvent.clear(screen.getByLabelText(/^(?!Slider).*horizon/i));
+    await userEvent.type(screen.getByLabelText(/^(?!Slider).*horizon/i), "2");
     await run();
     await vi.waitFor(() => expect(posts(fn)).toHaveLength(2));
     expect(JSON.parse((posts(fn)[1]![1] as RequestInit).body as string)).toMatchObject({
@@ -349,7 +347,7 @@ describe("Nk3SchoolsPanel: a reopened run", () => {
     });
     expect(select.value).toBe("monetary.persistent");
     expect(screen.getByLabelText(/^Persistence/)).toHaveValue("0.45");
-    expect(screen.getByLabelText(/horizon/i)).toHaveValue("23");
+    expect(screen.getByLabelText(/^(?!Slider).*horizon/i)).toHaveValue("23");
     expect(posts(fn)).toHaveLength(0); // opening a run does not run it
     await run();
     await sets();
@@ -367,7 +365,7 @@ describe("Nk3SchoolsPanel: a reopened run", () => {
     });
     expect(select.value).toBe("fiscal.one_off");
     expect(screen.queryByLabelText(/^Persistence/)).toBeNull();
-    expect(screen.getByLabelText(/horizon/i)).toHaveValue("17");
+    expect(screen.getByLabelText(/^(?!Slider).*horizon/i)).toHaveValue("17");
   });
 });
 
@@ -603,7 +601,7 @@ describe("Nk3SchoolsPanel: results for earlier inputs are marked, never hidden",
     await pick("monetary.one_off");
     expect(screen.queryByTestId("schools-stale")).toBeNull();
 
-    const horizon = screen.getByLabelText(/horizon/i);
+    const horizon = screen.getByLabelText(/^(?!Slider).*horizon/i);
     await userEvent.clear(horizon);
     await userEvent.type(horizon, "12");
     expect(screen.getByTestId("schools-stale")).toBeTruthy();

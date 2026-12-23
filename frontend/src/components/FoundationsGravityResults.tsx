@@ -8,6 +8,7 @@ import { formatSig } from "@/lib/format";
 import { AssumptionsList } from "./AssumptionsList";
 import { ChecksTable } from "./ChecksTable";
 import { CsvDownloads } from "./CsvDownloads";
+import { Graph, GraphTabs } from "./GraphTabs";
 import { PlotlyChart } from "./PlotlyChart";
 import { Reproducibility } from "./Reproducibility";
 import { OrbitScene } from "./animation/OrbitScene";
@@ -63,80 +64,96 @@ function ChartsView({ result: r }: Props) {
     const nul: Data = {
       x: [o.null_point],
       y: [0],
-      name: "Null point",
+      name: "Where the pulls cancel (null point)",
       mode: "markers",
       marker: { symbol: "x", size: 12 },
     } as Data;
     return {
-      g: [{ x: l.x, y: l.g, name: "Resultant g", mode: "lines" } as Data, nul],
-      v: [{ x: l.x, y: l.potential, name: "V", mode: "lines" } as Data],
+      g: [{ x: l.x, y: l.g, name: "Combined field g", mode: "lines" } as Data, nul],
+      v: [{ x: l.x, y: l.potential, name: "Potential V", mode: "lines" } as Data],
     };
   }, [r]);
 
   if (orbit && r.samples) {
-    const s = r.samples;
     return (
-      <>
-        <PlotlyChart
-          title="Field strength against distance from the centre (inverse square)"
-          data={orbit.g}
-          layout={{
-            xaxis: { title: { text: "r (m)" }, type: "log" },
-            yaxis: { title: { text: "g (N/kg)" }, type: "log" },
-          }}
-        />
-        <PlotlyChart
-          title="Kepler's third law: T² against r³ is a straight line through the origin"
-          data={orbit.kepler}
-          layout={{
-            xaxis: { title: { text: "r³ (m³)" } },
-            yaxis: { title: { text: "T² (s²)" } },
-          }}
-        />
-        <PlotlyChart
-          title="Gravitational potential against distance (HL; zero at infinity)"
-          data={orbit.v}
-          layout={{ xaxis: { title: { text: "r (m)" } }, yaxis: { title: { text: "V (J/kg)" } } }}
-        />
-        <h3>Animation</h3>
-        <OrbitScene
-          key={r.metadata.run_id}
-          t={s.t}
-          x1={s.x1}
-          y1={s.y1}
-          x2={s.x2}
-          y2={s.y2}
-          fewSamples={false}
-        />
-        <p className="note">
-          One period from the roadmap 4.3 two-body engine, to scale. The bodies are drawn as dots.
-        </p>
-      </>
+      <GraphTabs>
+        <Graph name="Field strength">
+          <PlotlyChart
+            title="Field strength against distance from the centre (inverse square)"
+            data={orbit.g}
+            layout={{
+              xaxis: { title: { text: "Distance from the centre r (m)" }, type: "log" },
+              yaxis: { title: { text: "Field strength g (N/kg)" }, type: "log" },
+            }}
+          />
+        </Graph>
+        <Graph name="Kepler's third law">
+          <PlotlyChart
+            title="Kepler's third law: T² against r³ is a straight line through the origin"
+            data={orbit.kepler}
+            layout={{
+              xaxis: { title: { text: "Orbit radius cubed r³ (m³)" } },
+              yaxis: { title: { text: "Period squared T² (s²)" } },
+            }}
+          />
+        </Graph>
+        <Graph name="Potential">
+          <PlotlyChart
+            title="Gravitational potential against distance (HL; zero at infinity)"
+            data={orbit.v}
+            layout={{
+              xaxis: { title: { text: "Distance from the centre r (m)" } },
+              yaxis: { title: { text: "Potential V (J/kg)" } },
+            }}
+          />
+        </Graph>
+      </GraphTabs>
     );
   }
   if (line) {
     return (
-      <>
-        <PlotlyChart
-          title="Resultant field on the line between the surfaces (+ towards body 2)"
-          data={line.g}
-          layout={{
-            xaxis: { title: { text: "distance from body 1's centre (m)" } },
-            yaxis: { title: { text: "g (N/kg)" } },
-          }}
-        />
-        <PlotlyChart
-          title="Potential on the line (HL): the field is minus its gradient"
-          data={line.v}
-          layout={{
-            xaxis: { title: { text: "distance from body 1's centre (m)" } },
-            yaxis: { title: { text: "V (J/kg)" } },
-          }}
-        />
-      </>
+      <GraphTabs>
+        <Graph name="Field strength">
+          <PlotlyChart
+            title="Resultant field on the line between the surfaces (+ towards body 2)"
+            data={line.g}
+            layout={{
+              xaxis: { title: { text: "Distance from body 1's centre (m)" } },
+              yaxis: { title: { text: "Field strength g (N/kg)" } },
+            }}
+          />
+        </Graph>
+        <Graph name="Potential">
+          <PlotlyChart
+            title="Potential on the line (HL): the field is minus its gradient"
+            data={line.v}
+            layout={{
+              xaxis: { title: { text: "Distance from body 1's centre (m)" } },
+              yaxis: { title: { text: "Potential V (J/kg)" } },
+            }}
+          />
+        </Graph>
+      </GraphTabs>
     );
   }
   return null;
+}
+
+/** One period of the orbit, for the orbit case; the field between two bodies does not move. */
+export function gravityScene(r: FoundationsGravityResponse) {
+  const s = r.samples;
+  if (!s) return null;
+  return (
+    <OrbitScene
+      key={r.metadata.run_id}
+      t={s.t}
+      x1={s.x1}
+      y1={s.y1}
+      x2={s.x2}
+      y2={s.y2}
+      fewSamples={false}
+    />
+  );
 }
 
 type Row = [string, string, string, string];

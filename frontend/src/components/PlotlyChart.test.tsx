@@ -11,7 +11,7 @@ vi.mock("plotly.js-dist-min", () => {
 });
 
 import { INK } from "@/lib/charts/ink";
-import { hiddenOnLogAxes, inkTraces, PlotlyChart } from "./PlotlyChart";
+import { hiddenOnLogAxes, inkTraces, PlotlyChart, wrapName } from "./PlotlyChart";
 
 describe("PlotlyChart", () => {
   it("says so when the chart library cannot be loaded, instead of an empty box", async () => {
@@ -80,10 +80,17 @@ describe("colours written in the components", () => {
   it("stay visible on the dark theme's panel (black data uses INK)", () => {
     const panel = luminance("#171a21"); // --surface in the dark theme (globals.css)
     // The overfitting heat map writes its best-setting star on a white box of its own.
-    const allowed = new Set(["OverfitLab.tsx #111111", "PlotlyChart.tsx #1a1d24"]);
+    // The orbit scene paints its own night sky.
+    const allowed = new Set([
+      "OverfitLab.tsx #111111",
+      "PlotlyChart.tsx #1a1d24",
+      "animation/OrbitScene.tsx #0d1220",
+    ]);
     const dir = path.resolve(__dirname);
     const faint = (readdirSync(dir, { recursive: true }) as string[])
       .filter((f) => f.endsWith(".tsx") && !f.endsWith(".test.tsx"))
+      // The launcher paints its own sky and ground, so its ink never meets the dark panel.
+      .filter((f) => !f.endsWith("LaunchStage.tsx"))
       .flatMap((f) =>
         [...readFileSync(path.join(dir, f), "utf8").matchAll(/"(#[0-9a-f]{6})"/gi)]
           .map((m) => m[1] as string)
@@ -94,5 +101,37 @@ describe("colours written in the components", () => {
       )
       .filter((x) => !allowed.has(x));
     expect(faint).toEqual([]);
+  });
+});
+
+describe("axis names", () => {
+  it("leaves a name that fits on one line", () => {
+    expect(wrapName("Time (s)", 8)).toBe("Time (s)");
+  });
+
+  it("breaks a long name at spaces into the fewest lines, evenly", () => {
+    expect(wrapName("Capital per effective worker", 24)).toBe("Capital per<br>effective worker");
+    expect(wrapName("Displacement x (m)", 14)).toBe("Displacement<br>x (m)");
+  });
+
+  it("never breaks a word, however short the axis", () => {
+    expect(wrapName("Consumption now", 4)).toBe("Consumption<br>now");
+  });
+
+  it("are words: no graph names an axis by a symbol alone", () => {
+    const dir = path.resolve(__dirname);
+    const bare = (readdirSync(dir, { recursive: true }) as string[])
+      .filter((f) => f.endsWith(".tsx") && !f.endsWith(".test.tsx"))
+      // Its x and y are the reader's own data, which has no other name.
+      .filter((f) => !f.endsWith("GraphingResults.tsx"))
+      .flatMap((f) =>
+        [
+          ...readFileSync(path.join(dir, f), "utf8").matchAll(
+            /axis\d?: \{\s*title: \{ text: "([^"]+)"/g,
+          ),
+        ].map((m) => `${f}: ${m[1]}`),
+      );
+    expect(bare.length).toBeGreaterThan(50); // the search still finds the graphs
+    expect(bare.filter((s) => !/: (%|\S*\p{L}{3,})/u.test(s))).toEqual([]);
   });
 });

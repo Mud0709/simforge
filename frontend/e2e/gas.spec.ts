@@ -2,7 +2,7 @@ import { readFile } from "node:fs/promises";
 
 import { expect, test, type Page } from "@playwright/test";
 
-import { logRow, shownRunId } from "./helpers";
+import { logRow, showGraph, shownRunId } from "./helpers";
 
 // Full stack for the hard-disc gas (roadmap 4.5): browser -> Next.js -> FastAPI -> event-driven
 // simulation -> SQLite. Expected values are closed forms worked here by hand, never read back
@@ -30,10 +30,10 @@ async function runFinished(page: Page): Promise<string> {
 
 type Trace = { name?: string; x?: number[]; y?: number[] };
 /** The traces handed to a Plotly chart, read from its graph div (as e2e/ad-as.spec.ts). */
-const traces = (page: Page, title: string | RegExp) =>
-  page
-    .getByRole("img", { name: title })
-    .evaluate((el) => (el as unknown as { data: Trace[] }).data.map((t) => ({ ...t })));
+const traces = async (page: Page, title: string | RegExp) =>
+  (await showGraph(page, title)).evaluate((el) =>
+    (el as unknown as { data: Trace[] }).data.map((t) => ({ ...t })),
+  );
 
 async function runPreset(page: Page, name: string, events = "20000") {
   await page.goto("/physics/gas");
@@ -52,8 +52,8 @@ test("the default preset: the speed histogram with both laws, Z with its two ref
   await expect(vis.locator(".chart .main-svg").first()).toBeVisible();
   const hist = await traces(page, /^Speeds of Species 1/);
   const names = hist.map((t) => t.name);
-  expect(names).toContain("Exact law for N discs (expected count)");
-  expect(names).toContain("2-D Maxwell-Boltzmann (expected count)");
+  expect(names).toContain("Exact law for this many discs");
+  expect(names).toContain("Maxwell-Boltzmann law");
   // Both laws predict counts per bin and add up to the same number of samples, and the
   // measured histogram holds that many too, within a bin's rounding: compare the totals.
   const total = (n: string) => hist.find((t) => t.name?.startsWith(n))!.y!.reduce((a, b) => a + b);
@@ -62,14 +62,14 @@ test("the default preset: the speed histogram with both laws, Z with its two ref
   // Both laws are normalised to the same sample count; a bin range that stops short of the
   // tail loses a little probability, so 5 % is generous.
   expect(Math.abs(total("Exact law") / measured - 1)).toBeLessThan(0.05);
-  expect(Math.abs(total("2-D Maxwell-Boltzmann") / measured - 1)).toBeLessThan(0.05);
+  expect(Math.abs(total("Maxwell-Boltzmann") / measured - 1)).toBeLessThan(0.05);
 
   const z = await traces(page, /^Compressibility factor Z/);
   expect(z.map((t) => t.name)).toEqual(
     expect.arrayContaining([
-      "Z in each time block",
-      "Virial series (approximate)",
-      "Henderson (approximate)",
+      "Measured Z, one point per time slot",
+      "Virial series, a formula (approximate)",
+      "Henderson's formula (approximate)",
     ]),
   );
   // At eta' = 0.01 both references are close to the ideal gas value and above it (the discs'
@@ -78,7 +78,7 @@ test("the default preset: the speed histogram with both laws, Z with its two ref
   for (const t of z.filter((t) => /approximate/.test(t.name ?? ""))) {
     expect(Math.abs(t.y![0]! - 1.02)).toBeLessThan(0.02);
   }
-  await expect(vis.getByRole("img", { name: /^Temperature of each species/ })).toBeVisible();
+  await showGraph(vis, /^Temperature of each species/);
 });
 
 test("every statistical result carries its label", async ({ page }) => {
@@ -95,15 +95,13 @@ test("every statistical result carries its label", async ({ page }) => {
 });
 
 test("a two-species run tests each species at alpha = 0.0005", async ({ page }) => {
-  await runPreset(page, "he ar mixture");
+  await runPreset(page, "helium and argon");
   for (const k of [1, 2]) {
     await expect(
       results(page).getByRole("row", { name: new RegExp(`^Speed test, Species ${k}`) }),
     ).toContainText("α = 0.0005 per species");
   }
-  await expect(
-    region(page, "Visualisation").getByRole("img", { name: /^Speeds of Species 2/ }),
-  ).toBeVisible();
+  await showGraph(region(page, "Visualisation"), /^Speeds of Species 2/);
 });
 
 test("too few collisions: the page says 'not equilibrated' and draws no histogram", async ({
@@ -144,24 +142,22 @@ test("the animation plays 200 discs and its caption says the frames skip collisi
   await page.locator("#field-g-max_events").fill("10000");
   await page.getByRole("button", { name: "Run simulation" }).click();
   await runFinished(page);
-  const vis = region(page, "Visualisation");
-  await expect(vis.getByTestId("gas-disc")).toHaveCount(200);
-  await expect(vis.getByTestId("scene-caption")).toContainText(/frames skip collisions/i);
-  await expect(vis.getByTestId("scene-caption")).toContainText("200 discs");
-  // Play to the last frame at 10x.
-  await vis.getByLabel("Playback rate").selectOption("10");
-  await vis.getByRole("button", { name: "Play" }).click();
+  const scene = region(page, "Animation");
+  await expect(scene.getByTestId("gas-disc")).toHaveCount(200);
+  await expect(scene.getByTestId("scene-caption")).toContainText(/frames skip collisions/i);
+  await expect(scene.getByTestId("scene-caption")).toContainText("200 discs");
+  // It plays by itself after a run, to the last frame.
   // The end state, not the transient "Pause" label: a short run can finish playing before a
   // check for "Pause" runs (it did on CI), so wait for the last frame ("frame k of k") instead.
-  await expect(vis.getByTestId("scene-caption")).toContainText(/frame (\d+) of \1\b/, {
+  await expect(scene.getByTestId("scene-caption")).toContainText(/frame (\d+) of \1\b/, {
     timeout: 30_000,
   });
-  await expect(vis.getByTestId("gas-disc")).toHaveCount(200);
+  await expect(scene.getByTestId("gas-disc")).toHaveCount(200);
 });
 
 test("a saved run reopens from the experiment log with its inputs", async ({ page }) => {
   await page.goto("/physics/gas");
-  await page.getByRole("button", { name: "he ar mixture", exact: true }).click();
+  await page.getByRole("button", { name: "helium and argon", exact: true }).click();
   // Values no other test uses. Valid: N = 14 + 6 = 20; R = 1.93e-10, a 4.2e-9 m square box
   // (>= 20 R = 3.86e-9); reachable side 4.2e-9 - 3.86e-10 = 3.814e-9, so
   // eta' = 20 pi (1.93e-10)^2 / (3.814e-9)^2 = 0.161 (inside [0.001, 0.4]); mass ratio
@@ -186,7 +182,7 @@ test("a saved run reopens from the experiment log with its inputs", async ({ pag
   await page.getByRole("link", { name: "Experiments" }).click();
   await page.getByRole("button", { name: "Physics" }).click();
   const row = logRow(page, runId);
-  await expect(row).toContainText("physics.kinetic.gas");
+  await expect(row).toContainText("Gas");
   await row.getByRole("link", { name: "Open" }).click();
   await expect(page).toHaveURL(new RegExp(`/physics/gas\\?run=${runId}`));
   await expect(page.getByText(/Loaded the inputs of run/)).toBeVisible();

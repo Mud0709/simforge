@@ -115,7 +115,7 @@ def _headline(s: dict[str, Any]) -> str:
     if not isinstance(runs, dict):  # a stored summary is data: a shape error, not a 500
         raise TypeError("runs is not an object")
     stopped = sum(1 for r in runs.values() if r["stop_reason"] is not None)
-    return f"e {fmt.sig(s['e'])}, {len(runs)} runs, {stopped} stopped early"
+    return fmt.count(len(runs), "run") + f" compared, {stopped} stopped early"
 
 
 ORBIT_INTEGRATORS = ModelEntry(

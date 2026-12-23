@@ -6,7 +6,6 @@ import type { FoundationsDecayResponse } from "@/lib/api/client";
 import { foundationsDecayTables } from "@/lib/export/tables";
 import { toDecayRequest, toDecayValues } from "@/lib/foundations/decay/fields";
 import { DecayLab } from "./DecayLab";
-import { decaySentence } from "./DecayResults";
 import { STALE_INPUTS_NOTE } from "./Workspace";
 
 // Plotly needs a real browser; the E2E test draws the charts.
@@ -154,8 +153,8 @@ describe("DecayLab", () => {
     expect(results.getByTestId("estimate-first_run")).toHaveTextContent("9.8");
     expect(results.getByTestId("estimate-log_fit")).toHaveTextContent("none");
     expect(results.getByTestId("mean-at-half-life")).toHaveTextContent("497 / 500");
-    expect(screen.getByTestId("decay-sentence")).toHaveTextContent(
-      "After one half-life the 2 runs have 497 nuclei left on average",
+    expect(screen.getByTestId("why")).toHaveTextContent(
+      "Run 1 gives a half-life of 9.8 time units",
     );
   });
 
@@ -190,12 +189,7 @@ describe("DecayLab", () => {
   });
 });
 
-describe("decaySentence and CSV tables", () => {
-  it("says one run when there is one", () => {
-    const one = { ...SAMPLE, parameters: { ...PARAMS, runs: 1 } } as FoundationsDecayResponse;
-    expect(decaySentence(one)).toContain("After one half-life the run has 497 nuclei left;");
-  });
-
+describe("decay CSV tables", () => {
   it("exports the counts with one column per drawn run, and the activity", () => {
     const [counts, activity] = foundationsDecayTables(SAMPLE);
     expect(counts!.columns.map((c) => c.name)).toEqual([

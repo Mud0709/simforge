@@ -2,6 +2,8 @@ import { readFile } from "node:fs/promises";
 
 import { type Locator, type Page, expect, test } from "@playwright/test";
 
+import { drawsGraphs, showGraph, unfold } from "./helpers";
+
 // Roadmap 3.4, slice 3, end to end: browser -> Next.js -> FastAPI -> NumPy
 // (docs/plans/ROADMAP_3_4_PLAN.md, D2-D5). The "Impulse responses" panel sits on /economy/nk3
 // (region "Impulse responses"); its labels, chart titles and test ids are those fixed in
@@ -9,7 +11,7 @@ import { type Locator, type Page, expect, test } from "@playwright/test";
 // from the model, never read from the app:
 //   IS  x_t = -a r_{t-1} + d_t,  PC  pi_t = pi_{t-1} + kappa x_t + s_t,
 //   rule  r_t = phi_pi pi_t + phi_x x_t + m_t,  Okun  u_t = -x_t / beta   (all deviations).
-// Defaults: a = 1, kappa = 0.5, phi_pi = 0.5, phi_x = 0.5, beta = 2, IRF horizon 40. A unit
+// Defaults: a = 1, kappa = 0.5, phi_pi = 0.5, phi_x = 0.5, beta = 2, Horizon 40. A unit
 // shock starts at lag 0 (plan D3), so before it every gap is 0.
 //
 // Demand one-off (d_0 = 1, nothing after), by hand from the equations:
@@ -26,10 +28,10 @@ const panel = (page: Page) => page.getByRole("region", { name: "Impulse response
 
 type Trace = { name?: string; x?: number[]; y?: number[] };
 /** The traces handed to a Plotly chart, read from its graph div (as e2e/nk3.spec.ts). */
-const traces = (scope: Locator, title: string) =>
-  scope
-    .getByRole("img", { name: title })
-    .evaluate((el) => (el as unknown as { data: Trace[] }).data.map((t) => ({ ...t })));
+const traces = async (scope: Locator, title: string) =>
+  (await showGraph(scope, title)).evaluate((el) =>
+    (el as unknown as { data: Trace[] }).data.map((t) => ({ ...t })),
+  );
 
 const preset = (page: Page, id: string) => panel(page).getByLabel("Shock preset").selectOption(id);
 
@@ -41,7 +43,7 @@ const runIrf = async (page: Page) => {
 };
 
 const open = async (page: Page) => {
-  await page.goto("/economy/nk3");
+  await page.goto("/economy/nk3/impulse-responses");
   // Library loaded from the API: the picker holds options.
   await expect(panel(page).getByLabel("Shock preset").locator("option").first()).toBeAttached();
 };
@@ -110,16 +112,16 @@ test("monetary.one_off at the defaults: SR = 1/kappa = 2, proved for this preset
     return !!(note.compareDocumentPosition(table) & Node.DOCUMENT_POSITION_FOLLOWING);
   });
   expect(noteFirst).toBe(true);
-  await expect(panel(page).locator(".chart")).toHaveCount(4);
+  await drawsGraphs(panel(page), 4);
   const titles: [string, string][] = [
-    ["Output gap response x", "x"],
-    ["Inflation gap response π̃", "π̃"],
-    ["Real-rate gap response r̃", "r̃"],
-    ["Unemployment gap response ũ", "ũ"],
+    ["Output gap response x", "With the shock"],
+    ["Inflation gap response π̃", "With the shock"],
+    ["Real-rate gap response r̃", "With the shock"],
+    ["Unemployment gap response ũ", "With the shock"],
   ];
   for (const [title, name] of titles) {
     const t = await traces(panel(page), title);
-    const base = t.find((s) => s.name === "baseline (no shock)")!;
+    const base = t.find((s) => s.name === "Without the shock")!;
     expect(base.y!.length).toBe(40); // lags 0..39
     expect(base.y!.every((v) => v === 0)).toBe(true);
     expect(base.x).toEqual(Array.from({ length: 40 }, (_, j) => j));
@@ -127,7 +129,9 @@ test("monetary.one_off at the defaults: SR = 1/kappa = 2, proved for this preset
   }
 
   // A monetary shock acts through the rule first: x_0 = 0 (the IS curve looks one period back).
-  const x = (await traces(panel(page), "Output gap response x")).find((s) => s.name === "x")!;
+  const x = (await traces(panel(page), "Output gap response x")).find(
+    (s) => s.name === "With the shock",
+  )!;
   expect(Math.abs(x.y![0]!)).toBeLessThan(1e-12);
 });
 
@@ -153,15 +157,23 @@ test("demand.one_off: x at lag 0 is 1, at lag 1 is -a phi_pi kappa under phi_x =
 
   // Defaults (phi_x = 0.5): x_0 = 1, pi_0 = kappa = 0.5, r_0 = 0.75, u_0 = -1/2, x_1 = -0.75.
   // 1e-9 is far above the rounding of a handful of operations on numbers of size 1.
-  let x = (await traces(panel(page), "Output gap response x")).find((s) => s.name === "x")!;
+  let x = (await traces(panel(page), "Output gap response x")).find(
+    (s) => s.name === "With the shock",
+  )!;
   expect(x.x!.slice(0, 3)).toEqual([0, 1, 2]);
   expect(Math.abs(x.y![0]! - 1)).toBeLessThan(1e-9);
   expect(Math.abs(x.y![1]! - -0.75)).toBeLessThan(1e-9);
-  const pi = (await traces(panel(page), "Inflation gap response π̃")).find((s) => s.name === "π̃")!;
+  const pi = (await traces(panel(page), "Inflation gap response π̃")).find(
+    (s) => s.name === "With the shock",
+  )!;
   expect(Math.abs(pi.y![0]! - 0.5)).toBeLessThan(1e-9);
-  const r = (await traces(panel(page), "Real-rate gap response r̃")).find((s) => s.name === "r̃")!;
+  const r = (await traces(panel(page), "Real-rate gap response r̃")).find(
+    (s) => s.name === "With the shock",
+  )!;
   expect(Math.abs(r.y![0]! - 0.75)).toBeLessThan(1e-9);
-  const u = (await traces(panel(page), "Unemployment gap response ũ")).find((s) => s.name === "ũ")!;
+  const u = (await traces(panel(page), "Unemployment gap response ũ")).find(
+    (s) => s.name === "With the shock",
+  )!;
   expect(Math.abs(u.y![0]! - -0.5)).toBeLessThan(1e-9);
   // A one-off shock is temporary: the long-run value of x is 0 and the peak is at lag 0.
   await expect(panel(page).getByTestId("metric-output_gap-steady_state")).toHaveText("0");
@@ -170,11 +182,14 @@ test("demand.one_off: x at lag 0 is 1, at lag 1 is -a phi_pi kappa under phi_x =
 
   // phi_x = 0 (plan R3): x_1 = -a phi_pi kappa = -1 * 0.5 * 0.5 = -0.25 (stable: kappa a phi_pi
   // = 0.25 < 2). The panel reads the page's NK form, so change it there and run again.
+  await unfold(page, "Economy and policy rule");
   await page.getByLabel(/^Output response φ_x/).fill("0");
   await runIrf(page);
   // Poll: under load the chart can still hold the previous run's traces for a moment.
   const lagOne = async () => {
-    x = (await traces(panel(page), "Output gap response x")).find((s) => s.name === "x")!;
+    x = (await traces(panel(page), "Output gap response x")).find(
+      (s) => s.name === "With the shock",
+    )!;
     return Math.abs(x.y![1]! - -0.25);
   };
   await expect.poll(lagOne, { message: "x at lag 1 after the rerun" }).toBeLessThan(1e-9);

@@ -1,3 +1,4 @@
+import type { SliderRange } from "@/lib/workspace/slider";
 import type { CollisionBlock, LineRequest } from "@/lib/api/client";
 import openapi from "@/lib/api/openapi.json";
 import { type NumericFieldSpec, spec } from "@/lib/fields";
@@ -30,6 +31,12 @@ const BLOCK_LABELS: Record<BlockKey, [string, string]> = {
   v0: ["Velocity v₀", "m/s"],
 };
 
+/** The values worth sliding; the rest are typed. */
+const SLIDERS: Partial<Record<BlockKey, SliderRange>> = {
+  mass: { min: 0.1, max: 10, step: 0.1 },
+  v0: { min: -10, max: 10, step: 0.1 },
+};
+
 export const BLOCK_FIELDS: Record<BlockKey, NumericFieldSpec> = Object.fromEntries(
   BLOCK_KEYS.map((k) => {
     const p = schemas.Block?.properties[k] ?? {};
@@ -40,6 +47,7 @@ export const BLOCK_FIELDS: Record<BlockKey, NumericFieldSpec> = Object.fromEntri
         name: k,
         label,
         unit,
+        slider: SLIDERS[k] ?? null,
         description: p.description ?? "",
         default: 0,
         min: p.minimum,

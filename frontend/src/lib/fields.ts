@@ -27,14 +27,31 @@ export interface NumericFieldSpec {
   exclusiveMax?: number;
   /** True for JSON-schema "integer" fields (e.g. a number of years). */
   integer?: boolean;
+  /** The slider's own range, when the automatic one is not useful (null: no slider). */
+  slider?: { min: number; max: number; step: number } | null;
+  /** Named values offered as buttons, such as the gravity of three worlds. */
+  choices?: readonly { label: string; value: number }[];
 }
+
+/** Surface gravity to three figures (Earth: standard gravity), in m/s². */
+export const GRAVITIES = [
+  { label: "Earth", value: 9.80665 },
+  { label: "Mars", value: 3.71 },
+  { label: "Moon", value: 1.62 },
+] as const;
 
 const schemas = openapi.components.schemas as Record<
   string,
   { properties: Record<string, JsonSchemaProperty> }
 >;
 
-export function spec(schema: string, name: string, label: string, unit: string): NumericFieldSpec {
+export function spec(
+  schema: string,
+  name: string,
+  label: string,
+  unit: string,
+  control: Pick<NumericFieldSpec, "slider" | "choices"> = {},
+): NumericFieldSpec {
   const prop = schemas[schema]?.properties[name];
   if (!prop || typeof prop.default !== "number") {
     throw new Error(`OpenAPI schema ${schema}.${name} is missing or has no numeric default`);
@@ -50,6 +67,7 @@ export function spec(schema: string, name: string, label: string, unit: string):
     exclusiveMin: prop.exclusiveMinimum,
     exclusiveMax: prop.exclusiveMaximum,
     ...(prop.type === "integer" ? { integer: true } : {}),
+    ...control,
   };
 }
 

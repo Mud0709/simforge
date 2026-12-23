@@ -1,6 +1,6 @@
 import { expect, test, type Page } from "@playwright/test";
 
-import { logRow, shownRunId } from "./helpers";
+import { drawsGraphs, logRow, navLink, showGraph, shownRunId } from "./helpers";
 
 // Full stack for the harmonic oscillator (roadmap 2.3): browser -> Next.js -> FastAPI ->
 // SciPy -> SQLite. Every run uses inputs no other test uses and is found in the log by its
@@ -34,7 +34,7 @@ async function logAndReopen(page: Page, runId: string, inputs: Record<string, st
   await page.getByRole("link", { name: "Experiments" }).click();
   await page.getByRole("button", { name: "Physics" }).click();
   const row = logRow(page, runId);
-  await expect(row).toContainText("physics.oscillator");
+  await expect(row).toContainText("Oscillators");
   await row.getByRole("link", { name: "Open" }).click();
   await expect(page).toHaveURL(new RegExp(`/physics/oscillator\\?run=${runId}`));
   await expect(page.getByText(/Loaded the inputs of run/)).toBeVisible();
@@ -45,15 +45,12 @@ async function logAndReopen(page: Page, runId: string, inputs: Record<string, st
 
 test("the page is reached from the nav link and from the home-page card", async ({ page }) => {
   await page.goto("/");
-  await page
-    .getByRole("navigation", { name: "Main" })
-    .getByRole("link", { name: "Oscillators" })
-    .click();
+  await (await navLink(page, "Physics", "Oscillators")).click();
   await expect(page).toHaveURL(/\/physics\/oscillator$/);
   await expect(page.getByRole("heading", { level: 1, name: /Harmonic oscillator/ })).toBeVisible();
 
   await page.goto("/");
-  await page.getByRole("link", { name: "Open Oscillators" }).click();
+  await page.getByRole("link", { name: "What makes a swing die out?" }).click();
   await expect(page).toHaveURL(/\/physics\/oscillator$/);
   for (const name of ["Simple", "Damped", "Driven"]) {
     await expect(page.getByRole("button", { name })).toBeVisible();
@@ -85,8 +82,11 @@ test("Simple preset: undamped SHM has w0 = sqrt(k/m), no Q, no steady state", as
     "Pass",
   );
   const vis = region(page, "Visualisation");
-  await expect(vis.locator(".chart .main-svg").first()).toBeVisible();
-  await expect(vis.locator(".chart")).toHaveCount(2); // no resonance curve without a drive
+  await showGraph(vis, "Displacement against time");
+  await showGraph(vis, "Energy against time");
+  // No resonance curve without a drive.
+  await vis.getByRole("tab", { name: "Resonance" }).click();
+  await expect(vis.locator(".chart")).toHaveCount(0);
 
   await logAndReopen(page, runId, inputs);
 });
@@ -117,9 +117,10 @@ test("Damped preset: gamma, zeta, Q and the damped period from their formulas", 
   const validation = region(page, "Validation");
   await expect(validation.getByTestId("check-energy_balance")).toContainText("Pass");
   await expect(
-    validation.getByText("Saved to experiment log").locator("xpath=following-sibling::dd[1]"),
+    validation.getByText("Saved to Experiments").locator("xpath=following-sibling::dd[1]"),
   ).toHaveText("Yes");
-  await expect(region(page, "Visualisation").locator(".chart")).toHaveCount(2);
+  await showGraph(region(page, "Visualisation"), "Displacement against time");
+  await showGraph(region(page, "Visualisation"), "Energy against time");
 
   await logAndReopen(page, runId, inputs);
 });
@@ -150,7 +151,7 @@ test("Driven preset at resonance: A = F0/(b w0), phase lag pi/2, and the resonan
     "Pass",
   );
   const vis = region(page, "Visualisation");
-  await expect(vis.locator(".chart")).toHaveCount(3); // displacement, energy, resonance
+  await drawsGraphs(vis, 3); // displacement, energy, resonance
   await expect(
     vis
       .getByRole("img", {
@@ -183,7 +184,7 @@ test("pin a reference run and see its curve on the displacement and energy chart
     .not.toBe(referenceId);
 
   for (const title of ["Displacement against time", "Energy against time"]) {
-    const chart = page.getByRole("img", { name: title });
+    const chart = await showGraph(page, title);
     await expect(chart.locator(".legendtext", { hasText: "reference run" }).first()).toBeVisible();
     const faded = await chart.evaluate((el) =>
       (

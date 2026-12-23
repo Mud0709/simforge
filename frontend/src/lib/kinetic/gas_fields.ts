@@ -1,3 +1,4 @@
+import type { SliderRange } from "@/lib/workspace/slider";
 import type { GasRequest, GasSpecies } from "@/lib/api/client";
 import openapi from "@/lib/api/openapi.json";
 import { type NumericFieldSpec, spec } from "@/lib/fields";
@@ -30,6 +31,9 @@ const SPECIES_LABELS: Record<SpeciesKey, [string, string]> = {
   mass: ["Mass of one disc", "kg"],
 };
 
+/** The values worth sliding; the rest are typed. */
+const SLIDERS: Partial<Record<SpeciesKey, SliderRange>> = { count: { min: 2, max: 200, step: 1 } };
+
 export const SPECIES_FIELDS: Record<SpeciesKey, NumericFieldSpec> = Object.fromEntries(
   SPECIES_KEYS.map((k) => {
     const p = schemas.GasSpecies?.properties[k] ?? {};
@@ -40,6 +44,7 @@ export const SPECIES_FIELDS: Record<SpeciesKey, NumericFieldSpec> = Object.fromE
         name: k,
         label,
         unit,
+        slider: SLIDERS[k] ?? null,
         description: p.description ?? "",
         default: 0,
         min: p.minimum,

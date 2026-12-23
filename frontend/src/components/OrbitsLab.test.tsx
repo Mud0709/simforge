@@ -7,6 +7,7 @@ import { OrbitsLab } from "./OrbitsLab";
 import { STALE_INPUTS_NOTE } from "./Workspace";
 
 // Plotly needs a real browser; the E2E test draws the charts.
+vi.mock("./GraphTabs", async () => await import("./GraphTabs.all"));
 vi.mock("./PlotlyChart", () => ({
   PlotlyChart: ({ title }: { title: string }) => <div role="img" aria-label={title} />,
 }));
@@ -189,8 +190,8 @@ describe("OrbitsLab: the form", () => {
     expect(field(/^Mass m₂/)).toHaveValue("5.9722e+24");
     expect(field(/^Relative position x₀/)).toHaveValue("147099733358.89624");
     expect(field(/^Relative position y₀/)).toHaveValue("0");
-    expect(field(/^Relative velocity vₓ₀/)).toHaveValue("0");
-    expect(field(/^Relative velocity v_y0/)).toHaveValue("30286.35009294769");
+    expect(field(/^Relative velocity, x/)).toHaveValue("0");
+    expect(field(/^Relative velocity, y/)).toHaveValue("30286.35009294769");
     expect(field(/^Duration/)).toHaveValue("31558195.965114955");
     expect(field(/^Samples/)).toHaveValue("401");
   });
@@ -219,7 +220,7 @@ describe("OrbitsLab: running", () => {
     const fetchMock = mockApi();
     render(<OrbitsLab />);
     await setText(field(/^Mass m₂/), "2e30");
-    await setText(field(/^Relative velocity v_y0/), "25000");
+    await setText(field(/^Relative velocity, y/), "25000");
     await setText(field(/^Samples/), "50");
     await run();
     const calls = posts(fetchMock);
@@ -360,7 +361,7 @@ describe("OrbitsLab: the presets", () => {
   it("shows one button per preset the server lists", async () => {
     mockApi({ presets: PRESETS });
     render(<OrbitsLab />);
-    expect(await screen.findByRole("button", { name: "earth sun" })).toBeInTheDocument();
+    expect(await screen.findByRole("button", { name: "Earth and Sun" })).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "equal binary" })).toBeInTheDocument();
   });
 
@@ -369,7 +370,7 @@ describe("OrbitsLab: the presets", () => {
     render(<OrbitsLab />);
     await userEvent.click(await screen.findByRole("button", { name: "equal binary" }));
     expect(field(/^Mass m₂/)).toHaveValue("1.9884e+30");
-    expect(field(/^Relative velocity v_y0/)).toHaveValue("25000");
+    expect(field(/^Relative velocity, y/)).toHaveValue("25000");
     expect(field(/^Duration/)).toHaveValue("100000000");
     expect(screen.getByText(PRESETS[1]!.note)).toBeInTheDocument();
     expect(posts(fetchMock)).toHaveLength(0);
@@ -378,7 +379,7 @@ describe("OrbitsLab: the presets", () => {
   it("an edit after a preset removes the preset's note", async () => {
     mockApi({ presets: PRESETS });
     render(<OrbitsLab />);
-    await userEvent.click(await screen.findByRole("button", { name: "earth sun" }));
+    await userEvent.click(await screen.findByRole("button", { name: "Earth and Sun" }));
     expect(screen.getByText(PRESETS[0]!.note)).toBeInTheDocument();
     await setText(field(/^Samples/), "100");
     expect(screen.queryByText(PRESETS[0]!.note)).not.toBeInTheDocument();
@@ -423,8 +424,8 @@ describe("OrbitsLab: reopening a saved run with ?run=", () => {
     expect(field(/^Mass m₂/)).toHaveValue("4e+29");
     expect(field(/^Relative position x₀/)).toHaveValue("250000000000");
     expect(field(/^Relative position y₀/)).toHaveValue("10000000000");
-    expect(field(/^Relative velocity vₓ₀/)).toHaveValue("-100");
-    expect(field(/^Relative velocity v_y0/)).toHaveValue("22000");
+    expect(field(/^Relative velocity, x/)).toHaveValue("-100");
+    expect(field(/^Relative velocity, y/)).toHaveValue("22000");
     expect(field(/^Duration/)).toHaveValue("50000000");
     expect(field(/^Samples/)).toHaveValue("123");
     expect(posts(fetchMock)).toHaveLength(0);
@@ -436,6 +437,6 @@ describe("OrbitsLab: reopening a saved run with ?run=", () => {
     mockApi({ experiment: record("physics.oscillator", {}) });
     open();
     render(<OrbitsLab />);
-    expect(await screen.findByRole("alert")).toHaveTextContent(/does not show/);
+    expect(await screen.findByRole("alert")).toHaveTextContent(/can't open here/);
   });
 });

@@ -262,7 +262,7 @@ of the statistics. They are not converted and not deleted. For every column, exa
 
 > missing + invalid + valid = rows
 
-which is the first per-run check on the Validation panel.
+which is the first per-run check in the Validation section (unfold "Full results, checks and assumptions").
 
 **Checkpoint 3:** a column holds `5`, `07`, `12`. What type is inferred, and why? If you
 override it to numeric, what are the valid values?
@@ -527,7 +527,7 @@ It does **not** show the data are accurate. A file of invented numbers hashes pe
 A profile depends on more than the file: the delimiter, the markers and the overrides change
 the result. So the run's identity (`input_hash`) covers all of them:
 
-<!-- src: backend/src/simforge/api/routes/quant.py:70-76 -->
+<!-- src: backend/src/simforge/api/routes/quant.py:71-77 -->
 ```python
 def _profile_inputs(_: ProfileRequest, result: profiling.ProfileComputation) -> dict[str, Any]:
     # Identity of the computation: the file's bytes (by hash and size) and every option.
@@ -561,7 +561,7 @@ The page applies the same idea so that changed settings can never pass as fresh 
 remembers the exact settings each result was computed with, and shows a "settings have
 changed" notice the moment they differ:
 
-<!-- src: frontend/src/components/QuantLab.tsx:36-47 -->
+<!-- src: frontend/src/components/QuantLab.tsx:38-49 -->
 ```tsx
 function settingsKey(
   source: string,
@@ -616,7 +616,7 @@ server never keeps (6.4); it is lost on reload, and the page says so.
 
 | Reused as is | Why it fits |
 |---|---|
-| `Workspace` (five regions) | A profile has inputs, charts, results, assumptions and checks, just like a model |
+| `Workspace` (the shared layout) | A profile has inputs, charts, results, assumptions and checks, just like a model |
 | `record_run` and the experiment log | A profile is a deterministic computation from inputs (bytes + options) |
 | `StrictModel`, the OpenAPI contract, the 422 error path | Uploads are just another validated request |
 | `PlotlyChart` | Bar charts for missingness and distributions |

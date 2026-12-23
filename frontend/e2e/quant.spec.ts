@@ -2,7 +2,7 @@ import { createHash } from "node:crypto";
 
 import { expect, test } from "@playwright/test";
 
-import { logRow, shownRunId } from "./helpers";
+import { drawsGraphs, logRow, shownRunId } from "./helpers";
 
 // Full stack for the Quant Lab: browser -> Next.js -> FastAPI -> parser/profile -> SQLite.
 const CSV = [
@@ -17,7 +17,7 @@ const CSV = [
 
 test("upload a CSV, read its profile, override a type and find it in the log", async ({ page }) => {
   await page.goto("/");
-  await page.getByRole("link", { name: "Open Quant Research Lab" }).click();
+  await page.getByRole("link", { name: "What is really in this file?" }).click();
   await expect(page.getByRole("heading", { name: "Dataset profile" })).toBeVisible();
   for (const name of ["Parameters", "Visualisation", "Results", "Assumptions", "Validation"]) {
     await expect(page.getByRole("region", { name })).toBeVisible();
@@ -29,7 +29,7 @@ test("upload a CSV, read its profile, override a type and find it in the log", a
     mimeType: "text/csv",
     buffer: Buffer.from(CSV),
   });
-  await page.getByLabel(/Save to the experiment log/).check();
+  await page.getByLabel(/Save this run to Experiments/).check();
   await page.getByRole("button", { name: "Profile dataset" }).click();
 
   const results = page.getByRole("region", { name: "Results" });
@@ -48,8 +48,7 @@ test("upload a CSV, read its profile, override a type and find it in the log", a
   await expect(validation.getByTestId("dataset-sha256")).toHaveText(
     createHash("sha256").update(CSV).digest("hex"),
   );
-  await expect(page.locator(".chart .main-svg").first()).toBeVisible();
-  await expect(page.locator(".chart")).toHaveCount(2);
+  await drawsGraphs(page, 2);
 
   // Override temp_c to categorical: the stale notice appears until the profile is redone.
   await page.getByLabel("temp_c", { exact: true }).selectOption("categorical");
@@ -61,7 +60,7 @@ test("upload a CSV, read its profile, override a type and find it in the log", a
   const runId = await shownRunId(page);
   await page.getByRole("link", { name: "Experiments" }).click();
   const row = logRow(page, runId);
-  await expect(row).toContainText("5 rows × 3 columns, 2 missing cells, 1 duplicate rows");
+  await expect(row).toContainText("5 rows, 3 columns, 2 missing cells");
   await expect(page.getByText("Oslo")).toHaveCount(0); // no data in the log
 });
 

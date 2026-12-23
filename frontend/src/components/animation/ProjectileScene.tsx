@@ -1,15 +1,15 @@
 /**
- * The x-y flight scene (docs/plans/ROADMAP_2_6_PLAN.md, D3, D10, D11). Two tracks, each on its own
- * time grid: the numerical body (solid marker) and a reference (hollow ghost). Every position drawn
- * is a sample of the API's series (sample-and-hold, nothing interpolated); markers carry the
- * series numbers in model units (m) as data-x/data-y, written with String(value). One scale
- * serves both axes. The linear page's reference is the exact position at the numerical grid's
- * times; the quadratic page's is the drag-free flight on its own grid.
+ * The flight scene (docs/plans/ROADMAP_2_6_PLAN.md, D3, D10, D11). Two tracks, each on its own
+ * time grid: the body and a reference. Every position drawn is a sample of the API's series
+ * (sample-and-hold, nothing interpolated); markers carry the series numbers in model units (m)
+ * as data-x/data-y, written with String(value). One scale serves both axes. The linear page's
+ * reference is the exact position at the numerical grid's times, drawn as the ball's outline;
+ * the quadratic page's is the drag-free flight on its own grid, drawn as a second ball.
  */
-import { memo, useMemo } from "react";
+import { memo, useMemo, useState } from "react";
 
-import { fitTransform } from "@/lib/animation/timeline";
 import { AnimationPlayer, type Frame } from "./AnimationPlayer";
+import { type Launch, LaunchStage, type Path } from "./LaunchStage";
 
 interface Props {
   t: readonly number[];
@@ -20,90 +20,61 @@ interface Props {
   refY: readonly number[];
   /** What the ghost is, e.g. "Vacuum, exact". */
   referenceLabel: string;
+  /** The words beside the ghost in the picture, e.g. "no air"; omitted when both coincide. */
+  ghostLabel?: string;
   /** What the solid body is, when not a solver's dense output (e.g. "closed form (suvat)"). */
   bodyLabel?: string;
+  /** The settings this run was launched with. */
+  launch?: Launch;
+  range?: number;
+  maxHeight?: number;
+  /** Speed at every sample, for the velocity arrows. */
+  speed?: readonly number[];
+  /** The run before this one. */
+  before?: (Path & { range?: number }) | null;
 }
 
-const W = 600;
-const H = 300;
-const MARGIN = 24;
-const NUMERICAL = "#ea580c";
-const EXACT = "#2563eb";
-
-/** [lo, hi] of values and 0 (the ground and the launch point); a zero extent is widened. */
-function bounds(values: readonly number[], otherSpan: number): [number, number] {
-  const lo = Math.min(0, ...values);
-  const hi = Math.max(0, ...values);
-  if (hi > lo) return [lo, hi];
-  const h = otherSpan > 0 ? otherSpan / 4 : 1; // a vertical launch has no x extent
-  return [lo - h, hi + h];
-}
-
-function ProjectileSceneView({ t, x, y, refT, refX, refY, referenceLabel, bodyLabel }: Props) {
+function ProjectileSceneView({
+  t,
+  x,
+  y,
+  refT,
+  refX,
+  refY,
+  referenceLabel,
+  ghostLabel = "",
+  bodyLabel,
+  launch,
+  range,
+  maxHeight,
+  speed,
+  before,
+}: Props) {
   const tracks = useMemo(() => [{ t }, { t: refT }], [t, refT]);
-  const scene = useMemo(() => {
-    const xs = [...x, ...refX];
-    const ys = [...y, ...refY];
-    const spanX = Math.max(0, ...xs) - Math.min(0, ...xs);
-    const spanY = Math.max(0, ...ys) - Math.min(0, ...ys);
-    const [xMin, xMax] = bounds(xs, spanY);
-    const [yMin, yMax] = bounds(ys, spanX);
-    const { toX, toY } = fitTransform(
-      { xMin, xMax, yMin, yMax },
-      { x: MARGIN, y: MARGIN, width: W - 2 * MARGIN, height: H - 2 * MARGIN },
-      true,
-    );
-    const path = (px: readonly number[], py: readonly number[]) =>
-      px.map((v, i) => `${toX(v).toFixed(2)},${toY(py[i] as number).toFixed(2)}`).join(" ");
-    const faint = (
-      <>
-        <line x1={MARGIN} x2={W - MARGIN} y1={toY(0)} y2={toY(0)} stroke="#6b7280" />
-        <polyline points={path(refX, refY)} fill="none" stroke={EXACT} opacity={0.3} />
-        <polyline points={path(x, y)} fill="none" stroke={NUMERICAL} opacity={0.3} />
-      </>
-    );
-    return { toX, toY, faint };
-  }, [x, y, refX, refY]);
+  const [arrows, setArrows] = useState(true);
 
   const draw = ({ places }: Frame) => {
     const [num, ref] = places as [Frame["places"][number], Frame["places"][number]];
     return (
       <div data-testid="scene">
-        <svg
-          viewBox={`0 0 ${W} ${H}`}
-          role="img"
-          aria-label="Animated flight: x against y, equal scales"
-          style={{ width: "100%", maxWidth: W }}
-        >
-          <title>
-            Animated flight in the x-y plane, one scale on both axes; solid marker numerical, hollow
-            marker {referenceLabel}
-          </title>
-          {scene.faint}
-          <circle
-            data-testid="marker-reference"
-            data-x={String(refX[ref.sample])}
-            data-y={String(refY[ref.sample])}
-            data-sample={ref.sample}
-            cx={scene.toX(refX[ref.sample] as number)}
-            cy={scene.toY(refY[ref.sample] as number)}
-            r={7}
-            fill="none"
-            stroke={EXACT}
-            strokeWidth={2}
-          />
-          <circle
-            data-testid="marker-numerical"
-            data-x={String(x[num.sample])}
-            data-y={String(y[num.sample])}
-            data-sample={num.sample}
-            cx={scene.toX(x[num.sample] as number)}
-            cy={scene.toY(y[num.sample] as number)}
-            r={5}
-            fill={NUMERICAL}
-          />
-        </svg>
-        <ul className="note">
+        <LaunchStage
+          label="Animated flight: x against y, equal scales"
+          title={`Animated flight in the x-y plane, one scale on both axes; the ball is ${bodyLabel ?? "the numerical solution"}, the ring is ${referenceLabel}`}
+          launch={launch ?? { speed: 0, angle: 0, height: y[0] ?? 0, gravity: 9.81 }}
+          flight={{
+            t,
+            x,
+            y,
+            sample: num.sample,
+            landed: num.ended,
+            ...(arrows && speed ? { speed } : {}),
+            ...(range === undefined ? {} : { range }),
+            ...(maxHeight === undefined ? {} : { maxHeight }),
+          }}
+          ghost={{ x: refX, y: refY, sample: ref.sample, label: ghostLabel }}
+          before={before ?? null}
+        />
+        <ul className="sr-only">
           <li data-testid="label-numerical">
             {bodyLabel
               ? `Solid marker: sample ${num.sample + 1} of ${t.length} (${bodyLabel})`
@@ -119,7 +90,21 @@ function ProjectileSceneView({ t, x, y, refT, refX, refY, referenceLabel, bodyLa
     );
   };
 
-  return <AnimationPlayer tracks={tracks}>{draw}</AnimationPlayer>;
+  return (
+    <AnimationPlayer
+      tracks={tracks}
+      extra={
+        speed && (
+          <label className="checkbox">
+            <input type="checkbox" checked={arrows} onChange={(e) => setArrows(e.target.checked)} />
+            Velocity arrows
+          </label>
+        )
+      }
+    >
+      {draw}
+    </AnimationPlayer>
+  );
 }
 
 /** Keyed by the page with the run's id: a new run needs a new player. */

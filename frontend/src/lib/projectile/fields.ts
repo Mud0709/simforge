@@ -1,13 +1,18 @@
 import type { ProjectileParameters, SolverSettings } from "@/lib/api/client";
-import { type NumericFieldSpec, spec } from "@/lib/fields";
+import { GRAVITIES, type NumericFieldSpec, spec } from "@/lib/fields";
 
 export const PARAMETER_FIELDS = [
   spec("ProjectileParameters", "initial_speed", "Initial speed", "m/s"),
   spec("ProjectileParameters", "launch_angle_deg", "Launch angle", "°"),
-  spec("ProjectileParameters", "launch_height", "Launch height", "m"),
+  spec("ProjectileParameters", "launch_height", "Launch height", "m", {
+    slider: { min: 0, max: 50, step: 0.5 },
+  }),
   spec("ProjectileParameters", "mass", "Mass", "kg"),
   spec("ProjectileParameters", "drag_coefficient", "Drag coefficient b", "kg/s"),
-  spec("ProjectileParameters", "gravity", "Gravity g", "m/s²"),
+  spec("ProjectileParameters", "gravity", "Gravity g", "m/s²", {
+    slider: { min: 0.5, max: 25, step: 0.1 },
+    choices: GRAVITIES,
+  }),
 ] as const satisfies readonly NumericFieldSpec[];
 
 export const SOLVER_FIELDS = [

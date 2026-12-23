@@ -1,6 +1,6 @@
 import { expect, test } from "@playwright/test";
 
-import { shownRunId } from "./helpers";
+import { drawsGraphs, shownRunId } from "./helpers";
 
 // Full stack for the IB market lab (Track A, A1): browser -> Next.js -> FastAPI -> SQLite.
 // Expected values are worked here by hand, never read back from the page. Defaults:
@@ -19,13 +19,12 @@ test("the default market: equilibrium 8 -> 10 and 600 -> 800, both charts drawn"
   await expect(page.getByTestId("q-star-after")).toHaveText("800");
   await expect(page.getByTestId("situation")).toContainText("equilibrium");
   const vis = page.getByRole("region", { name: "Visualisation" });
-  await expect(vis.locator(".chart .main-svg").first()).toBeVisible();
-  await expect(vis.locator(".chart")).toHaveCount(2);
+  await drawsGraphs(vis, 2);
 });
 
 test("a price 4 below equilibrium shows a shortage of 600, with 400 traded", async ({ page }) => {
   await page.goto("/foundations/economy/market");
-  await page.getByLabel(/Examine a price above equilibrium by/).fill("-4");
+  await page.getByLabel(/^Examine a price above equilibrium by/).fill("-4");
   await page.getByRole("button", { name: "Run", exact: true }).click();
   await shownRunId(page);
   await expect(page.getByTestId("situation")).toContainText("shortage of 600 units; 400 units");

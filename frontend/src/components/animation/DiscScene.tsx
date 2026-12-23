@@ -8,7 +8,9 @@
 import { memo, useMemo } from "react";
 
 import { fitTransform } from "@/lib/animation/timeline";
+import { useSize } from "@/lib/workspace/useSize";
 import { formatSig } from "@/lib/format";
+import { Arrow, BODY_COLOURS, INK, SOFT } from "./stage";
 import { AnimationPlayer, type Frame } from "./AnimationPlayer";
 import { countUpTo } from "./CollisionScene";
 
@@ -17,6 +19,9 @@ interface Props {
   /** Centres, one list per disc, on the grid `t`. */
   x: readonly (readonly number[])[];
   y: readonly (readonly number[])[];
+  /** Velocities on the same grid, for the arrows; omitted: no arrows. */
+  vx?: readonly (readonly number[])[];
+  vy?: readonly (readonly number[])[];
   radii: readonly number[];
   boxWidth: number;
   boxHeight: number;
@@ -27,24 +32,14 @@ interface Props {
   framesSkipCollisions: boolean;
 }
 
-const W = 600;
-const H = 400;
-const MARGIN = 10;
-const COLOURS = [
-  "#ea580c",
-  "#2563eb",
-  "#16a34a",
-  "#9333ea",
-  "#db2777",
-  "#0891b2",
-  "#ca8a04",
-  "#4b5563",
-];
+const MARGIN = 14;
 
 function DiscSceneView({
   t,
   x,
   y,
+  vx,
+  vy,
   radii,
   boxWidth,
   boxHeight,
@@ -53,6 +48,15 @@ function DiscSceneView({
   framesSkipCollisions,
 }: Props) {
   const tracks = useMemo(() => [{ t }], [t]);
+  const [ref, { width: W, height: H }] = useSize<SVGSVGElement>({ width: 900, height: 400 });
+  const fastest = useMemo(
+    () =>
+      Math.max(
+        0,
+        ...(vx ?? []).flatMap((u, j) => u.map((a, i) => Math.hypot(a, vy?.[j]?.[i] ?? 0))),
+      ),
+    [vx, vy],
+  );
   const { toX, toY } = useMemo(
     () =>
       fitTransform(
@@ -60,7 +64,7 @@ function DiscSceneView({
         { x: MARGIN, y: MARGIN, width: W - 2 * MARGIN, height: H - 2 * MARGIN },
         true,
       ),
-    [boxWidth, boxHeight],
+    [boxWidth, boxHeight, W, H],
   );
   const scale = toX(1) - toX(0);
 
@@ -71,10 +75,11 @@ function DiscSceneView({
     return (
       <div data-testid="scene">
         <svg
+          ref={ref}
+          className="stage"
           viewBox={`0 0 ${W} ${H}`}
           role="img"
           aria-label="Animated discs in a box"
-          style={{ width: "100%", maxWidth: W }}
         >
           <title>Discs in a box, positions and sizes to scale</title>
           <rect
@@ -83,8 +88,8 @@ function DiscSceneView({
             y={toY(boxHeight)}
             width={toX(boxWidth) - toX(0)}
             height={toY(0) - toY(boxHeight)}
-            fill="none"
-            stroke="#6b7280"
+            fill="var(--field)"
+            stroke={SOFT}
             strokeWidth={3}
           />
           {x.map((xs, j) => {
@@ -100,9 +105,19 @@ function DiscSceneView({
                   cx={toX(cx)}
                   cy={toY(cy)}
                   r={Math.max(r * scale, 1)}
-                  fill={COLOURS[j % COLOURS.length]}
-                  fillOpacity={0.85}
+                  fill={BODY_COLOURS[j % BODY_COLOURS.length]}
                 />
+                {vx && vy && fastest > 0 && (
+                  <Arrow
+                    from={[toX(cx), toY(cy)]}
+                    to={[
+                      toX(cx) + ((vx[j]?.[k] ?? 0) / fastest) * 70,
+                      toY(cy) - ((vy[j]?.[k] ?? 0) / fastest) * 70,
+                    ]}
+                    colour={INK}
+                    width={2.5}
+                  />
+                )}
                 <text x={toX(cx)} y={toY(cy) + 5} textAnchor="middle" fill="#fff" fontSize={14}>
                   {j + 1}
                 </text>
@@ -110,7 +125,7 @@ function DiscSceneView({
             );
           })}
         </svg>
-        <p className="note" data-testid="scene-caption">
+        <p className="stage-note" data-testid="scene-caption">
           t = {formatSig(now, 6)} s (sample {k + 1} of {t.length}). Collisions so far:{" "}
           {eventTimes.length < eventsTotal && seen === eventTimes.length
             ? `at least ${seen}`

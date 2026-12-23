@@ -67,8 +67,8 @@ side, a **baseline** (no change) and a **scenario** (the change), and shows:
 - the **golden-rule** savings rate, which gives the most consumption in the long run;
 - this run's **validation checks**.
 
-The page uses the studio's shared **workspace**: Parameters, Visualisation, Results,
-Assumptions and Validation. Every future model in every lab will use the same layout.
+The page uses the studio's shared **workspace**: settings on the left, graphs and key numbers on
+the right, and the full results, checks and assumptions folded below. Every lab uses it.
 
 **Where the lab is going** (see `ROADMAP.md`): short-run macroeconomics next (the multiplier,
 AD-AS, and a three-equation New Keynesian model with inflation, output and unemployment), then
@@ -576,15 +576,12 @@ the two checks cannot drift; the server still decides.
 `model.py` runs both paths, builds the steady states, the golden rule and ρ, and computes the
 per-run **checks**. Each check has a *kind*: exact identity (must be exactly right),
 numerical diagnostic (must be below a limit), or information. The frontend's
-`Workspace.tsx` arranges every model page into the five sections; `SolowResults.tsx` fills
-them. The route records every run in the experiment log through the shared `record_run`
+`Workspace.tsx` arranges every model page (Learning Guide 12.3); `SolowResults.tsx` fills it. The route records every run in the experiment log through the shared `record_run`
 helper (`api/recording.py`), which every lab now uses. When the Quant Lab's dataset profile
 became the second model with per-run checks, the check schema (`ValidationCheck`) moved to
 `core/schemas.py` and the table that draws the checks became the shared `ChecksTable.tsx`.
-The Solow page looks exactly as before: the code moved, its behaviour did not. (One later change did reach this page: when the physics pages joined the workspace,
-Assumptions and Validation became full-width sections stacked one above the other instead of
-side by side, because the physics tables needed the width. The workspace now also marks results
-as out of date when you edit an input after a run; see ARCHITECTURE decision 11.) This is the
+The workspace also marks results as out of date when you edit an input after a run (ARCHITECTURE
+decision 11). This is the
 project's rule for shared code in action: extract it when a second real example needs it,
 not before.
 
@@ -954,8 +951,9 @@ expectations have not caught up; the long run is when they have.
 SimForge draws the same picture with the horizontal axis as the **output gap** `x` (0 is
 potential) and the vertical axis the price level `p`. LRAS is the vertical line `x = 0`. A shock
 shifts AD or SRAS; the economy moves along its curves in the short run, then drifts to the new
-point where AD meets LRAS. The page's "AD-AS plane" shows AD and SRAS before the first shock, at
-the first shock and at the horizon, and the path of `(x, p)` between them.
+point where AD meets LRAS. The page's AD-AS diagram shows AD and SRAS before the first shock (AD₁,
+SRAS₁), at the first shock (AD₂, SRAS₂) and at the horizon (AD₃, SRAS₃), named on the lines, and the
+path of `(x, p)` between them. Curves that did not move share one label, such as "AD₂, AD₃".
 
 ### 12.2 The model in four lines **[IB Maths]**
 Each period `t`, two equations hold **together**:
@@ -1424,7 +1422,7 @@ would the page's checks notice?
 
 ## Part 14 — Shock library and impulse responses: one push, traced to the end
 
-Open `/economy/nk3` and scroll below the workspace to **Impulse responses**. Pick "monetary,
+Open `/economy/nk3/impulse-responses`. Pick "monetary,
 one-off" and press Run. The central bank raises the real rate by 1 percentage point for one
 period. Next period output falls 1 below potential and inflation falls 0.5 below target; then both
 swing back and forth and fade. Under the charts a line says the **sacrifice ratio is 2, which is
@@ -1614,7 +1612,7 @@ shows the difference?
 
 ## Part 15 — Schools of thought: what follows if you assume this
 
-Open `/economy/nk3` and scroll past Impulse responses to **Schools of thought**. Leave "demand,
+Open `/economy/nk3/schools`. Leave "demand,
 one-off" and press Compare. Three lines appear on each chart, labelled Keynesian, Monetarist and New
 Classical. The blue Keynesian inflation line barely moves and then takes ages to fade; the green New
 Classical one jumps to 1.5 and is almost gone within three lags. Above the charts a note says these
@@ -1769,7 +1767,7 @@ tests/api/test_golden_digests.py -q`. Which tests fail, and why does the golden 
 
 ## Part 16 — Monte Carlo: many random futures, one honest band
 
-Open `/economy/nk3` and scroll to **Monte Carlo**. Leave the defaults (one demand shock with
+Open `/economy/nk3/monte-carlo`. Leave the defaults (one demand shock with
 ρ = 0.8 and σ = 1, N = 2000 paths, 40 periods, seed 12345) and press Run. Four fan charts appear:
 a shaded band that widens over the first periods and then settles, a median line near zero, five
 thin grey sample paths, and two dashed lines. The table says the output gap's standard deviation
@@ -1894,7 +1892,7 @@ Which test catches it, and why can the mean check alone not?
 
 ## Part 17 — Sensitivity: which assumption matters most?
 
-Open `/economy/nk3` and scroll to **Sensitivity**. Leave the defaults (outcome: asymptotic
+Open `/economy/nk3/sensitivity`. Leave the defaults (outcome: asymptotic
 half-life; shock: demand, one-off; δ = 0.1; sweep κ from 0.01 to 5 in 41 points) and press Run.
 A **tornado chart** appears: horizontal bars for κ and φ_π (marked "tied"), then a, then φ_x, and
 an empty row for β. Below it, a **sweep** of the half-life against κ dips to a minimum near κ = 1

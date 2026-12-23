@@ -1,6 +1,6 @@
 "use client";
 
-import { type FormEvent, type KeyboardEvent, useEffect, useState } from "react";
+import { type FormEvent, useEffect, useState } from "react";
 
 import {
   ApiError,
@@ -20,7 +20,9 @@ import {
   toFormValues,
   toLineRequest,
 } from "@/lib/collisions/fields";
+import { presetName } from "@/lib/presetName";
 import { type NumericFieldSpec, validateField } from "@/lib/fields";
+import { TRY_THIS } from "@/lib/workspace/tryThis";
 import {
   CollisionsAssumptions,
   CollisionsCharts,
@@ -28,87 +30,27 @@ import {
   CollisionsValidation,
 } from "./CollisionsResults";
 import { NumberField } from "./NumberField";
-import { ReferenceRunPanel } from "./ReferenceRunPanel";
-import { STALE_INPUTS_NOTE, Workspace, runStatus } from "./Workspace";
-import { DiscsLab } from "./DiscsLab";
+import { PresetButtons } from "./Presets";
+import { ReferenceNotice, ReferenceRunPanel } from "./ReferenceRunPanel";
+import { STALE_INPUTS_NOTE, Workspace, runStatus, usePreviousRun } from "./Workspace";
 import { CollisionScene } from "./animation/CollisionScene";
-import { setRefParam, useReferenceRun } from "./useReferenceRun";
+import { useReferenceRun } from "./useReferenceRun";
 import { useReopenedRun } from "./useReopenedRun";
 
-const LINE_MODEL = "physics.collisions.line";
-const DISCS_MODEL = "physics.collisions.discs";
-/** The page shows both views; a reopened run picks the view from its model id (plan D11). */
-const PAGE_MODELS = [LINE_MODEL, DISCS_MODEL] as const;
-const LINE_MODELS = [LINE_MODEL] as const;
+const LINE_MODELS = ["physics.collisions.line"] as const;
 const WALLS = [WALL_FIELD("left_wall", "Left wall"), WALL_FIELD("right_wall", "Right wall")];
 const INITIAL = toFormValues({});
 
 type BlockRow = Record<BlockKey, string>;
-type View = "line" | "discs";
-const VIEWS = [
-  ["line", "On a line"],
-  ["discs", "Discs in a box"],
-] as const satisfies readonly (readonly [View, string])[];
 type Reopened = { note: string | null; error: string | null };
 
-/** The collisions page: a switch between blocks on a line (4.1) and discs in a box (4.2). */
+const SENTENCE_FIELDS = [...LINE_FIELDS, ...Object.values(BLOCK_FIELDS)];
+
+/** Blocks on a line (roadmap 4.1). A reopened run remounts the form with its inputs. */
 export function CollisionsLab() {
-  const [view, setView] = useState<View>("line");
   const [run, setRun] = useState<LoggedRun | null>(null);
-  const reopened = useReopenedRun(PAGE_MODELS, (r) => {
-    setView(r.model_id === DISCS_MODEL ? "discs" : "line");
-    setRun(r);
-  });
-  const isLine = !run || run.model_id === LINE_MODEL;
-  const choose = (next: View) => {
-    if (next === view) return;
-    // A pinned reference belongs to the other view's model: drop it rather than recompute it
-    // there as an "other model" run.
-    setRefParam(null);
-    setView(next);
-  };
-  // ARIA radio group: one tab stop (the checked radio); arrow keys move and select.
-  const onKeyDown = (e: KeyboardEvent<HTMLDivElement>) => {
-    const step = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 }[e.key];
-    if (step === undefined) return;
-    e.preventDefault();
-    const i = (VIEWS.findIndex(([v]) => v === view) + step + VIEWS.length) % VIEWS.length;
-    choose(VIEWS[i]![0]);
-    e.currentTarget.querySelectorAll<HTMLButtonElement>('[role="radio"]')[i]?.focus();
-  };
-  return (
-    <>
-      <div className="presets" role="radiogroup" aria-label="View" onKeyDown={onKeyDown}>
-        {VIEWS.map(([v, label]) => (
-          <button
-            key={v}
-            type="button"
-            role="radio"
-            aria-checked={view === v}
-            tabIndex={view === v ? 0 : -1}
-            onClick={() => choose(v)}
-          >
-            {label}
-          </button>
-        ))}
-      </div>
-      {/* Only the view shown is mounted (the two forms share field labels), so switching
-          starts that view afresh (or from the reopened run, for that run's own view). */}
-      {view === "line" ? (
-        <LineLab
-          key={isLine ? run?.run_id : undefined}
-          reopenedRun={isLine ? run : null}
-          reopened={isLine ? reopened : null}
-        />
-      ) : (
-        <DiscsLab
-          key={isLine ? undefined : run?.run_id}
-          reopenedRun={isLine ? null : run}
-          reopened={isLine ? undefined : reopened}
-        />
-      )}
-    </>
-  );
+  const reopened = useReopenedRun(LINE_MODELS, (r) => setRun(r));
+  return <LineLab key={run?.run_id} reopenedRun={run} reopened={reopened} />;
 }
 
 function LineLab({
@@ -130,6 +72,7 @@ function LineLab({
   const [status, setStatus] = useState<"idle" | "running">("idle");
   const [apiError, setApiError] = useState<string | null>(null);
   const [result, setResult] = useState<LineResponse | null>(null);
+  const previous = usePreviousRun(result);
   const [resultKey, setResultKey] = useState<string | null>(null);
   const currentKey = JSON.stringify([values, blocks]);
   const referenceRun = useReferenceRun();
@@ -216,29 +159,22 @@ function LineLab({
     });
 
   const form = (
-    <form onSubmit={onSubmit} noValidate aria-label="Simulation inputs">
+    <form id="lab-form" onSubmit={onSubmit} noValidate aria-label="Simulation inputs">
       {reopened?.note && <p className="note">{reopened.note}</p>}
       {reopened?.error && (
         <p className="api-error" role="alert">
           {reopened.error}
         </p>
       )}
-      {presets.length > 0 && (
-        <div className="presets" role="group" aria-label="Presets">
-          {presets.map((p) => (
-            <button
-              key={p.id}
-              type="button"
-              onClick={() => {
-                load(p.request);
-                setPresetNote(p.note);
-              }}
-            >
-              {p.id.replaceAll("_", " ")}
-            </button>
-          ))}
-        </div>
-      )}
+      <PresetButtons
+        presets={presets.map((p) => ({
+          name: presetName(p.id),
+          load: () => {
+            load(p.request);
+            setPresetNote(p.note);
+          },
+        }))}
+      />
       {presetNote && <p className="note">{presetNote}</p>}
       <fieldset>
         <legend>Blocks (left to right, not touching)</legend>
@@ -279,9 +215,6 @@ function LineLab({
         <legend>Collisions and run</legend>
         {LINE_FIELDS.map(field)}
       </fieldset>
-      <button type="submit" disabled={status === "running"}>
-        {status === "running" ? "Running…" : "Run simulation"}
-      </button>
       {apiError && (
         <p className="api-error" role="alert">
           {apiError}
@@ -292,43 +225,50 @@ function LineLab({
 
   return (
     <Workspace
+      tryThis={TRY_THIS.collisions}
+      fields={SENTENCE_FIELDS}
+      runButton={
+        <button type="submit" form="lab-form" disabled={status === "running"}>
+          {status === "running" ? "Running…" : "Run simulation"}
+        </button>
+      }
       parameters={form}
+      result={result}
+      previous={previous}
       status={runStatus(status, result)}
       staleNote={result && resultKey !== currentKey ? STALE_INPUTS_NOTE : null}
+      notice={<ReferenceNotice run={referenceRun} current={result} modelIds={LINE_MODELS} />}
       reference={
         (result || referenceRun.reference) && (
-          <ReferenceRunPanel run={referenceRun} current={result} modelIds={LINE_MODELS} />
+          <ReferenceRunPanel run={referenceRun} current={result} />
         )
       }
-      visualisation={
+      scene={
         result && (
-          <>
-            <CollisionsCharts result={result} />
-            <h3>Animation</h3>
-            <CollisionScene
-              key={result.metadata.run_id}
-              t={result.samples.t}
-              x={result.samples.x}
-              widths={result.blocks.map((b) => b.width)}
-              leftWall={result.left_wall ?? null}
-              rightWall={result.right_wall ?? null}
-              eventTimes={result.events.map((e) => e.t)}
-              eventsTotal={result.events_total}
-              framesSkipCollisions={result.frames_skip_collisions}
-            />
-          </>
+          <CollisionScene
+            key={result.metadata.run_id}
+            t={result.samples.t}
+            x={result.samples.x}
+            v={result.samples.v}
+            widths={result.blocks.map((b) => b.width)}
+            leftWall={result.left_wall ?? null}
+            rightWall={result.right_wall ?? null}
+            eventTimes={result.events.map((e) => e.t)}
+            eventsTotal={result.events_total}
+            framesSkipCollisions={result.frames_skip_collisions}
+          />
         )
       }
+      visualisation={result && <CollisionsCharts result={result} />}
       results={result && <CollisionsSummary result={result} />}
       assumptions={result && <CollisionsAssumptions result={result} />}
       validation={result && <CollisionsValidation result={result} />}
       placeholders={{
         visualisation:
-          "Pick a preset or set the blocks, then run. The position-time diagram, momentum and " +
-          "energy, and an animation of the blocks appear here.",
+          "Pick a preset or set the blocks, then run. The blocks move here, with graphs of their " +
+          "position, momentum and energy.",
         results:
-          "The number of collisions, why the run stopped, the momentum and energy bookkeeping " +
-          "and the table of collisions.",
+          "Run it to see the momentum and energy before and after, and a table of every collision.",
         assumptions: "The model's assumptions are listed with every run.",
         validation:
           "Each run checks that momentum and energy balance, that no blocks overlap, and that " +

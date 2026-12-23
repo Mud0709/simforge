@@ -72,9 +72,9 @@ function InequalityChartsView({ result }: Props) {
         }}
       />
       <p className="note">
-        The shaded area A lies between the line of perfect equality and the Lorenz curve before the
-        policy; the Gini coefficient is A/(A + B), where B is the area under the curve. The further
-        the curve bows below the line of perfect equality, the larger A and the Gini.
+        Shaded area A is between the line of perfect equality and the Lorenz curve before the
+        policy. B is the area under that curve. The Gini coefficient is A/(A + B), so more bend
+        means a higher Gini.
         {!changed && " The policy leaves the curve unchanged, so only one curve is drawn."}
       </p>
     </>

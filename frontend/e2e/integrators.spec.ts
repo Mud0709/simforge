@@ -1,6 +1,6 @@
 import { expect, test } from "@playwright/test";
 
-import { logRow, shownRunId } from "./helpers";
+import { drawsGraphs, logRow, showGraph, shownRunId } from "./helpers";
 
 // Full stack: browser -> Next.js -> FastAPI -> from-scratch integrators -> SQLite.
 test("integrator study shows fitted orders near theory and log-log plots", async ({ page }) => {
@@ -26,19 +26,17 @@ test("integrator study shows fitted orders near theory and log-log plots", async
   }
 
   // Both convergence plots rendered with logarithmic axes and labelled units.
-  const plot = vis.getByRole("img", { name: /maximum position error against time step/ });
-  await expect(plot.locator(".main-svg").first()).toBeVisible();
+  const plot = await showGraph(vis, /maximum position error against time step/);
   await expect(plot).toContainText("Time step h (s)");
-  await expect(plot).toContainText("Max position error over grid nodes (m)");
-  await expect(vis.locator(".chart")).toHaveCount(3);
-  await expect(page.locator(".chart")).toHaveCount(3);
+  await expect(plot).toContainText(/Largest position ?error \(m\)/);
+  await drawsGraphs(vis, 3);
   // One heading per method (outside its <summary>, so every screen reader lists it).
   await expect(region("Validation").getByRole("heading", { name: /^All runs:/ })).toHaveCount(3);
 
   const runId = await shownRunId(page);
   await page.getByRole("link", { name: "Experiments" }).click();
   const row = logRow(page, runId);
-  await expect(row).toContainText(/rk4 p≈(3\.9|4\.0|4\.1)/);
+  await expect(row).toContainText("RK4 gains most from smaller steps");
 });
 
 test("a server-side refusal is explained to the user", async ({ page }) => {

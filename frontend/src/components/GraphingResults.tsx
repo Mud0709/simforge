@@ -6,7 +6,6 @@ import { memo, useMemo } from "react";
 import type { FoundationsGraphingResponse } from "@/lib/api/client";
 import { INK } from "@/lib/charts/ink";
 import { formatSig } from "@/lib/format";
-import { roundResult } from "@/lib/foundations/uncertainty/fields";
 import { AssumptionsList } from "./AssumptionsList";
 import { ChecksTable } from "./ChecksTable";
 import { CsvDownloads } from "./CsvDownloads";
@@ -25,26 +24,6 @@ export function extremes(r: FoundationsGraphingResponse): { hi: LineT; lo: LineT
   const g = r.result;
   if (g.max_line && g.min_line) return { hi: g.max_line, lo: g.min_line, exact: true };
   return { hi: g.fallback_max!, lo: g.fallback_min!, exact: false };
-}
-
-/** One plain sentence on the run, from its own numbers. */
-export function graphingSentence(r: FoundationsGraphingResponse): string {
-  const g = r.result;
-  const { hi, lo, exact } = extremes(r);
-  const m = g.least_squares.gradient;
-  const rounded = roundResult(m, g.gradient_uncertainty);
-  const pct = m !== 0 ? ` (${formatSig((100 * g.gradient_uncertainty) / Math.abs(m), 3)} %)` : "";
-  const head = exact
-    ? `The maximum-gradient line through every bar has gradient ${formatSig(hi.gradient, 4)} and the ` +
-      `minimum-gradient line ${formatSig(lo.gradient, 4)}, so with the best-fit (least-squares) ` +
-      `gradient the result is ` +
-      `${rounded ? `${rounded[0]} ± ${rounded[1]}` : `${formatSig(m)} ± ${formatSig(g.gradient_uncertainty)}`}` +
-      `${pct}.`
-    : `No straight line passes through every error bar, so either a point is wrong, the ` +
-      `uncertainties are too small, or the relationship is not a straight line. Lines through ` +
-      `opposite ends of the first and last bars give ${formatSig(hi.gradient, 4)} and ` +
-      `${formatSig(lo.gradient, 4)}: a by-eye fallback, not a true range.`;
-  return head;
 }
 
 function lineXs(xs: number[]): [number, number] {
@@ -81,17 +60,17 @@ function GraphingChartView({ result }: Props) {
       },
       line(
         hi,
-        exact ? "Maximum-gradient line through every bar" : "Fallback: maximum gradient",
+        exact ? "Maximum-gradient line" : "Rough guide: maximum gradient",
         MAX,
         exact ? "solid" : "dot",
       ),
       line(
         lo,
-        exact ? "Minimum-gradient line through every bar" : "Fallback: minimum gradient",
+        exact ? "Minimum-gradient line" : "Rough guide: minimum gradient",
         MIN,
         exact ? "solid" : "dot",
       ),
-      line(g.least_squares, "Least-squares line (extension)", BEST, "dash"),
+      line(g.least_squares, "Best-fit line", BEST, "dash"),
     ];
   }, [g, result]);
   return (
@@ -102,9 +81,6 @@ function GraphingChartView({ result }: Props) {
         height={380}
         layout={{ xaxis: { title: { text: "x" } }, yaxis: { title: { text: "y" } } }}
       />
-      <p className="note" data-testid="graphing-sentence">
-        {graphingSentence(result)}
-      </p>
     </>
   );
 }
@@ -121,7 +97,9 @@ export function GraphingSummary({ result }: Props) {
           <tbody>
             <tr>
               <th scope="row">
-                {exact ? "Maximum-gradient line through every bar" : "Fallback: maximum gradient"}
+                {exact
+                  ? "Maximum-gradient line through every bar"
+                  : "Rough guide: maximum gradient"}
               </th>
               <td data-testid="max-gradient">
                 gradient {formatSig(hi.gradient)}, intercept {formatSig(hi.intercept)}
@@ -129,7 +107,9 @@ export function GraphingSummary({ result }: Props) {
             </tr>
             <tr>
               <th scope="row">
-                {exact ? "Minimum-gradient line through every bar" : "Fallback: minimum gradient"}
+                {exact
+                  ? "Minimum-gradient line through every bar"
+                  : "Rough guide: minimum gradient"}
               </th>
               <td data-testid="min-gradient">
                 gradient {formatSig(lo.gradient)}, intercept {formatSig(lo.intercept)}

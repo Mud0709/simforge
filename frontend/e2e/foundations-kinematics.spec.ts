@@ -17,7 +17,7 @@ async function rowText(page: Page, label: RegExp): Promise<string> {
 
 test("the Physics page leads to the kinematics module", async ({ page }) => {
   await page.goto("/foundations/physics");
-  await page.getByRole("link", { name: "Open Kinematics and motion graphs" }).click();
+  await page.getByRole("link", { name: "Kinematics and motion graphs" }).click();
   await expect(
     page.getByRole("heading", { level: 1, name: "Kinematics and motion graphs" }),
   ).toBeVisible();

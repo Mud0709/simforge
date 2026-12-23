@@ -1,5 +1,7 @@
 import { expect, test, type Page, type Response } from "@playwright/test";
 
+import { holdStill } from "./helpers";
+
 // Full stack for the animation (roadmap 2.6): browser -> Next.js -> FastAPI -> SciPy. The
 // expected numbers are the API's own series, read from the response the page received (the
 // series are what the animation may show; no science is computed here), compared exactly with
@@ -7,9 +9,9 @@ import { expect, test, type Page, type Response } from "@playwright/test";
 // the Results/Validation rows the plan names, to their displayed figures.
 
 const region = (page: Page, name: string) => page.getByRole("region", { name });
-const slider = (page: Page) => region(page, "Visualisation").getByRole("slider", { name: "Time" });
+const slider = (page: Page) => region(page, "Animation").getByRole("slider", { name: "Time" });
 const marker = (page: Page, id: "numerical" | "reference") =>
-  region(page, "Visualisation").getByTestId(`marker-${id}`);
+  region(page, "Animation").getByTestId(`marker-${id}`);
 /** The readout's time: the player writes it with 6 significant figures. */
 const fmt = (t: number) => String(Number(t.toPrecision(6)));
 
@@ -21,10 +23,10 @@ async function runAndSeries(page: Page, endsWith: string): Promise<Series> {
   const isRun = (r: Response) => r.request().method() === "POST" && r.url().endsWith(endsWith);
   const [response] = await Promise.all([
     page.waitForResponse(isRun),
-    page.getByRole("button", { name: "Run simulation" }).click(),
+    page.getByRole("button", { name: /^(Run simulation|Launch)$/ }).click(),
   ]);
   const body = (await response.json()) as { series: Series };
-  await expect(slider(page)).toBeVisible();
+  await holdStill(page);
   return body.series;
 }
 
@@ -45,7 +47,7 @@ test("linear page: End shows t = the last sample, markers on the last numerical 
   await slider(page).focus();
   await page.keyboard.press("End");
   const n = s.t!.length;
-  await expect(region(page, "Visualisation").getByTestId("readout")).toHaveText(
+  await expect(region(page, "Animation").getByTestId("readout")).toHaveText(
     `t = ${fmt(last(s.t!))} s, sample ${n} of ${n}`,
   );
   const flight = region(page, "Validation")
@@ -74,7 +76,7 @@ test("quadratic page: End shows the vacuum flight time, the drag body landed; be
   const results = region(page, "Results");
   await slider(page).focus();
   await page.keyboard.press("End");
-  await expect(region(page, "Visualisation").getByTestId("readout")).toHaveText(
+  await expect(region(page, "Animation").getByTestId("readout")).toHaveText(
     `t = ${fmt(last(s.vacuum_t!))} s, sample ${n} of ${n}`,
   );
   const noDrag = results
@@ -91,7 +93,7 @@ test("quadratic page: End shows the vacuum flight time, the drag body landed; be
   expectDisplayed(await landing.textContent(), last(s.t!));
 
   const drag = marker(page, "numerical");
-  const label = region(page, "Visualisation").getByTestId("label-numerical");
+  const label = region(page, "Animation").getByTestId("label-numerical");
   await expect(drag).toHaveAttribute("data-x", String(last(s.x!)));
   await expect(drag).toHaveAttribute("data-y", String(last(s.y!)));
   await expect(label).toContainText("landed");
@@ -125,14 +127,14 @@ test("oscillator page: End shows t = the typed duration; the D9 warning appears 
   await slider(page).focus();
   await page.keyboard.press("End");
   const n = s.t!.length;
-  await expect(region(page, "Visualisation").getByTestId("readout")).toHaveText(
+  await expect(region(page, "Animation").getByTestId("readout")).toHaveText(
     `t = 20 s, sample ${n} of ${n}`,
   );
   expect(last(s.t!)).toBe(20);
   await expect(marker(page, "numerical")).toHaveAttribute("data-x", String(last(s.x!)));
   await expect(marker(page, "reference")).toHaveAttribute("data-x", String(last(s.x_exact!)));
 
-  const vis = region(page, "Visualisation");
+  const vis = region(page, "Animation");
   await expect(vis.getByRole("note")).toHaveCount(0); // 1x: no warning
   await vis.getByLabel("Playback rate").selectOption("100");
   await expect(vis.getByRole("note")).toContainText("Under-resolved motion");
@@ -146,8 +148,9 @@ test("ArrowRight on the slider moves exactly one sample (no double step from the
   await page.goto("/physics/projectile");
   const s = await runAndSeries(page, "/physics/projectile/simulate");
   const n = s.t!.length;
-  const readout = region(page, "Visualisation").getByTestId("readout");
+  const readout = region(page, "Animation").getByTestId("readout");
   await slider(page).focus();
+  await page.keyboard.press("Home");
   await expect(readout).toContainText(`sample 1 of ${n}`);
   await page.keyboard.press("ArrowRight");
   await expect(readout).toContainText(`sample 2 of ${n}`);
@@ -159,8 +162,8 @@ test("Play runs on the real clock to the last sample, then the button returns to
   await page.goto("/physics/projectile");
   const s = await runAndSeries(page, "/physics/projectile/simulate");
   const n = s.t!.length;
-  const vis = region(page, "Visualisation");
-  await vis.getByLabel("Playback rate").selectOption("10"); // a short wall-clock run
+  const vis = region(page, "Animation");
+  await slider(page).press("Home");
   await vis.getByRole("button", { name: "Play" }).click();
   await expect(vis.getByRole("button", { name: "Pause" })).toBeVisible();
   await expect(vis.getByTestId("readout")).toContainText(`sample ${n} of ${n}`);
@@ -182,8 +185,10 @@ test.describe("reduced motion", () => {
     test(`${name} page: Play is disabled, the slider and steps still work`, async ({ page }) => {
       await page.goto(path);
       await runAndSeries(page, endsWith);
-      const vis = region(page, "Visualisation");
+      const vis = region(page, "Animation");
       await expect(vis.getByRole("button", { name: "Play" })).toBeDisabled();
+      // With no playback the scene opens on the finished motion.
+      await slider(page).press("Home");
       await vis.getByRole("button", { name: "Step forward" }).click();
       await expect(marker(page, "numerical")).toHaveAttribute("data-sample", "1");
     });

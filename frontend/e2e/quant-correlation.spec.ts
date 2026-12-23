@@ -1,5 +1,7 @@
 import { expect, test } from "@playwright/test";
 
+import { drawsGraphs } from "./helpers";
+
 // Hand-checked (as in backend/tests/api/test_quant_correlation_api.py): alpha_col and beta_col
 // over rows 1, 2, 4, 5 have deviations -2,-1,1,2 and -1,-2,1,2, so r = 9/10 = 0.9; their ranks
 // differ by one swap (sum of d^2 = 2), so r_s = 1 - 6*2/60 = 0.8. With n - 2 = 2 degrees of
@@ -41,7 +43,7 @@ test("correlate an uploaded pair and see its p-values and intervals", async ({ p
   await expect(row.getByRole("cell").nth(3)).toHaveText("0.1");
   await expect(row.getByRole("cell").nth(4)).toHaveText("0.8");
   await expect(row.getByRole("cell").nth(6)).toHaveText("0.333333 (exact)");
-  await expect(page.locator(".js-plotly-plot")).toHaveCount(1);
+  await drawsGraphs(page, 1);
 
   await page.getByRole("button", { name: "Show scatter" }).click();
   await expect(page.locator(".js-plotly-plot")).toHaveCount(2);
@@ -52,6 +54,8 @@ test("the coverage simulation counts how often intervals contain the true value"
 }) => {
   await page.goto("/quant/correlation");
   await expect(page.getByTestId("correlation-needs-profile")).toBeVisible();
+  // The simulation makes its own data, so its page works with no dataset chosen.
+  await page.locator('header.page-header a[href="/quant/correlation/coverage"]').click();
   await page.getByLabel(/^Samples/).fill("400");
   await page.getByRole("button", { name: "Run coverage simulation" }).click();
   const table = page.getByTestId("coverage-table");

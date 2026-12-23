@@ -1,4 +1,4 @@
-import { render, screen } from "@testing-library/react";
+import { fireEvent, render, screen } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 import type { ProfileResponse } from "@/lib/api/client";
 import { QuantCharts } from "./QuantResults";
@@ -33,12 +33,14 @@ describe("QuantCharts", () => {
   it("places text values and column names as categories, never as numbers", () => {
     render(<QuantCharts result={profile(["price"], true)} />);
     expect(axis(/^Distribution of price/)).toBe("category");
+    fireEvent.click(screen.getByRole("tab", { name: "Missing values" }));
     expect(axis(/^Missing and invalid/)).toBe("category");
   });
 
   it("keeps a number line for a numeric column", () => {
     render(<QuantCharts result={profile(["2019", "2020"], false)} />);
     expect(axis(/^Distribution of 2019/)).toBe("guessed");
+    fireEvent.click(screen.getByRole("tab", { name: "Missing values" }));
     expect(axis(/^Missing and invalid/)).toBe("category");
   });
 });

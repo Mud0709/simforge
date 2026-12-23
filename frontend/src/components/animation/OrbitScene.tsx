@@ -6,8 +6,9 @@
 import { memo, useMemo } from "react";
 
 import { fitTransform } from "@/lib/animation/timeline";
-import { INK } from "@/lib/charts/ink";
+import { useSize } from "@/lib/workspace/useSize";
 import { formatSig } from "@/lib/format";
+import { px } from "./stage";
 import { AnimationPlayer, type Frame } from "./AnimationPlayer";
 
 interface Props {
@@ -21,27 +22,55 @@ interface Props {
   fewSamples: boolean;
 }
 
-const W = 600;
-const H = 400;
-const MARGIN = 20;
-const COLOURS = ["#ea580c", "#2563eb"];
+const MARGIN = 26;
+const COLOURS = ["#f6b73c", "#7eaaff"];
+/** Backdrop only: a fixed scatter, not real stars. */
+const STARS = Array.from({ length: 90 }, (_, i) => [
+  px(((i + 1) * 0.61803) % 1),
+  px(((i + 1) * 0.75488) % 1),
+  i % 9 === 0 ? 1.4 : 0.8,
+]);
 const DAY = 86400;
+/** A time in the unit people would use for it. */
+const people = (s: number) =>
+  s < 2 * DAY ? `${formatSig(s / 3600, 4)} hours` : `${formatSig(s / DAY, 6)} days`;
 
 function OrbitSceneView({ t, x1, y1, x2, y2, fewSamples }: Props) {
   const tracks = useMemo(() => [{ t }], [t]);
-  const { toX, toY } = useMemo(() => {
-    // Equal scale, centred on the barycentre (the origin), so both orbits fit.
-    const half = Math.max(...[x1, y1, x2, y2].map((v) => Math.max(...v.map(Math.abs)))) || 1;
-    return fitTransform(
-      { xMin: -half, xMax: half, yMin: -half, yMax: half },
+  const [ref, { width: W, height: H }] = useSize<SVGSVGElement>({ width: 900, height: 400 });
+  const scene = useMemo(() => {
+    // One scale on both axes, around everything drawn and the barycentre (the origin).
+    const [xs, ys] = [
+      [0, ...x1, ...x2],
+      [0, ...y1, ...y2],
+    ];
+    const b = { xMin: Math.min(...xs), xMax: Math.max(...xs), yMin: Math.min(...ys), yMax: Math.max(...ys) }; // prettier-ignore
+    const flat = Math.max(b.xMax - b.xMin, b.yMax - b.yMin) || 1;
+    if (b.xMax - b.xMin < 0.02 * flat) [b.xMin, b.xMax] = [b.xMin - flat / 50, b.xMax + flat / 50];
+    if (b.yMax - b.yMin < 0.02 * flat) [b.yMin, b.yMax] = [b.yMin - flat / 50, b.yMax + flat / 50];
+    const { toX, toY } = fitTransform(
+      b,
       { x: MARGIN, y: MARGIN, width: W - 2 * MARGIN, height: H - 2 * MARGIN },
       true,
     );
-  }, [x1, y1, x2, y2]);
-  const bodies = [
-    { x: x1, y: y1 },
-    { x: x2, y: y2 },
-  ];
+    const far = (x: readonly number[], y: readonly number[]) =>
+      x.reduce((m, v, i) => Math.max(m, Math.hypot(v, y[i] as number)), 0);
+    // The body that moves less is the heavier one, so it is drawn larger (not to scale).
+    const [f1, f2] = [far(x1, y1), far(x2, y2)];
+    const size = (own: number, other: number) => (own < 0.5 * other ? 13 : own > 2 * other ? 6 : 9);
+    return {
+      toX,
+      toY,
+      bodies: [
+        { x: x1, y: y1, r: size(f1, f2) },
+        { x: x2, y: y2, r: size(f2, f1) },
+      ].map((o) => ({
+        ...o,
+        points: o.x.map((v, i) => `${px(toX(v))},${px(toY(o.y[i] as number))}`),
+      })),
+    };
+  }, [x1, y1, x2, y2, W, H]);
+  const { toX, toY, bodies } = scene;
 
   const draw = ({ places }: Frame) => {
     const place = places[0] as Frame["places"][number];
@@ -49,33 +78,51 @@ function OrbitSceneView({ t, x1, y1, x2, y2, fewSamples }: Props) {
     const now = t[k] as number;
     const cx = toX(0);
     const cy = toY(0);
+    const [p1, p2] = bodies.map((b) => [toX(b.x[k] as number), toY(b.y[k] as number)] as const);
+    // Close together, the second name goes under its body, so both can be read.
+    const close = Math.abs(p1![0] - p2![0]) < 64 && Math.abs(p1![1] - p2![1]) < 34;
     return (
       <div data-testid="scene">
         <svg
+          ref={ref}
+          className="stage"
           viewBox={`0 0 ${W} ${H}`}
           role="img"
           aria-label="Animated two-body orbit"
-          style={{ width: "100%", maxWidth: W }}
         >
           <title>Two bodies orbiting their barycentre, positions to scale</title>
+          <rect width={W} height={H} fill="#0d1220" />
+          <g fill="#dfe7ff" opacity={0.45} aria-hidden="true">
+            {STARS.map(([sx, sy, sr], i) => (
+              <circle key={i} cx={px((sx as number) * W)} cy={px((sy as number) * H)} r={sr} />
+            ))}
+          </g>
+          {bodies.map((b, j) => (
+            <polyline
+              key={j}
+              points={b.points.join(" ")}
+              fill="none"
+              stroke={COLOURS[j]}
+              strokeOpacity={0.3}
+              strokeDasharray="2 5"
+            />
+          ))}
           <path
             data-testid="barycentre"
             d={`M ${cx - 6} ${cy} H ${cx + 6} M ${cx} ${cy - 6} V ${cy + 6}`}
-            stroke={INK}
-            strokeWidth={2}
+            stroke="#dfe7ff"
+            strokeOpacity={0.7}
+            strokeWidth={1.5}
           />
           {bodies.map((b, j) => (
             <g key={j}>
               <polyline
                 data-testid={`trail-${j + 1}`}
-                points={b.x
-                  .slice(0, k + 1)
-                  .map((xv, i) => `${toX(xv)},${toY(b.y[i] as number)}`)
-                  .join(" ")}
+                points={b.points.slice(0, k + 1).join(" ")}
                 fill="none"
                 stroke={COLOURS[j]}
-                strokeOpacity={0.5}
-                strokeWidth={1.5}
+                strokeOpacity={0.9}
+                strokeWidth={2}
               />
               <circle
                 data-testid={`body-${j + 1}`}
@@ -83,16 +130,23 @@ function OrbitSceneView({ t, x1, y1, x2, y2, fewSamples }: Props) {
                 data-y={String(b.y[k])}
                 cx={toX(b.x[k] as number)}
                 cy={toY(b.y[k] as number)}
-                r={6}
+                r={b.r}
                 fill={COLOURS[j]}
               />
+              <text
+                x={Math.min(px(toX(b.x[k] as number)) + b.r + 6, W - 46)}
+                y={px(toY(b.y[k] as number)) + (close && j === 1 ? b.r + 24 : -b.r - 2)}
+                fontSize={12}
+                fill="#dfe7ff"
+              >
+                Body {j + 1}
+              </text>
             </g>
           ))}
         </svg>
-        <p className="note" data-testid="scene-caption">
-          t = {formatSig(now, 6)} s = {formatSig(now / DAY, 6)} days (sample {k + 1} of {t.length}).
-          Positions to scale about the barycentre, from the exact solution; the dots are drawn at
-          one size, not the bodies&apos; sizes.
+        <p className="stage-note" data-testid="scene-caption">
+          t = {formatSig(now, 6)} s = {people(now)} (sample {k + 1} of {t.length}). Positions to
+          scale, from the exact solution; the bodies&apos; sizes are not.
           {fewSamples ? " Few samples per period: the frames skip through the orbit." : ""}
           {place.ended ? " Ended." : ""}
         </p>

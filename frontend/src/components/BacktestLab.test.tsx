@@ -8,6 +8,7 @@ import { type ChosenDataset, QuantDataProvider, useQuantData } from "@/lib/quant
 import { BacktestLab, breakEven, strategyFrom } from "./BacktestLab";
 
 const charts: string[] = [];
+vi.mock("./GraphTabs", async () => await import("./GraphTabs.all"));
 vi.mock("./PlotlyChart", () => ({
   PlotlyChart: ({ title }: { title: string }) => {
     charts.push(title);

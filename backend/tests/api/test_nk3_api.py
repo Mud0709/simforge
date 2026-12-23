@@ -360,14 +360,14 @@ def test_stored_inputs_that_no_longer_validate_or_are_unstable_are_422(
         assert all(w in r.text for w in words), (path, r.text)
 
 
-def test_headline_names_both_eigenvalues_and_the_steady_inflation_gap(client: TestClient) -> None:
+def test_headline_says_where_inflation_ends(client: TestClient) -> None:
     entry = get_entry(MODEL_ID)
     assert entry is not None
     run = client.post(URL, json={}).json()
-    # (1/4 +- sqrt(33/16)) / 2 = 0.84307..., -0.59307... to 4 significant figures.
-    assert entry.headline(run["summary"]) == "λ 0.8431, -0.5931; π̃* 0"
+    assert entry.headline(run["summary"]) == "Inflation returns to its target"
     permanent = client.post(URL, json={"shocks": [shock("demand", 2.0, 5, 1.0)]}).json()
-    assert entry.headline(permanent["summary"]).endswith("π̃* 4")  # 2 / (1 * 0.5)
+    # 2 / (1 * 0.5) = 4
+    assert entry.headline(permanent["summary"]) == "Inflation ends 4 points above target"
 
 
 def test_info_endpoint(client: TestClient) -> None:

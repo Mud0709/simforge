@@ -22,7 +22,7 @@ export function Reproducibility({ metadata }: { metadata: ModelResponse["metadat
         </dd>
         <dt>Compute time</dt>
         <dd>{formatSig(metadata.elapsed_ms, 3)} ms</dd>
-        <dt>Saved to experiment log</dt>
+        <dt>Saved to Experiments</dt>
         <dd>{metadata.experiment_saved ? "Yes" : "No"}</dd>
       </dl>
     </>

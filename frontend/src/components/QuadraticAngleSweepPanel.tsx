@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo } from "react";
+import { type ReactNode, useMemo, useState } from "react";
 
 import {
   type QuadraticAngleSweepResponse,
@@ -10,10 +10,19 @@ import {
 } from "@/lib/api/client";
 import { spec } from "@/lib/fields";
 import { formatSig } from "@/lib/format";
-import { type SweepAdapter, SweepPanel } from "./AngleSweepPanel";
+import { SOLVER_FIELDS, SOLVER_METHODS } from "@/lib/projectile/fields";
+import {
+  QUADRATIC_PARAMETER_FIELDS,
+  toQuadraticDragParameters,
+} from "@/lib/projectile/quadraticFields";
+import { type SweepAdapter, SweepPanel, SweepReferenceCard } from "./AngleSweepPanel";
 import { ChecksTable } from "./ChecksTable";
 import { Reproducibility } from "./Reproducibility";
-import type { ReferenceRun } from "./useReferenceRun";
+import { ReopenedNote } from "./ReopenedNote";
+import { useFields } from "./useFields";
+import { type ReferenceRun, useReferenceRun } from "./useReferenceRun";
+import { useReopenedRun } from "./useReopenedRun";
+import { MoreSettings } from "./Workspace";
 
 /** The sweep's own checks (not aggregated from the 2.1 model's runs), by id. */
 const SWEEP_OWN_CHECKS: readonly string[] = ["interior_peaks", "sweep_cost"];
@@ -28,35 +37,111 @@ function bestAngleText(s: QuadraticAngleSweepResponse): string {
   return u === null ? angle : `${angle} ± ${formatSig(u, 1)}° (estimate)`;
 }
 
+const FIELDS = QUADRATIC_PARAMETER_FIELDS.filter((f) => f.name !== "launch_angle_deg");
+const MODELS = ["physics.projectile.quadratic_angle_sweep"] as const;
+
+/** The best launch angle in real air (roadmap 2.2), with its own settings. */
+export function QuadraticAngleSweepLab() {
+  const form = useFields(FIELDS);
+  const tolerances = useFields(SOLVER_FIELDS);
+  const [method, setMethod] = useState<SolverSettings["method"]>("DOP853");
+  // A reopened sweep's number of angles; the key remounts the panel with it.
+  const [angles, setAngles] = useState<{ key: number; value?: string }>({ key: 0 });
+  const referenceRun = useReferenceRun();
+  const reopened = useReopenedRun(MODELS, (run) => {
+    const inputs = run.inputs as {
+      parameters: Record<string, number>;
+      solver: { method: SolverSettings["method"]; rtol: number; atol: number };
+      n_angles: number;
+    };
+    form.load(inputs.parameters);
+    tolerances.load({ rtol: inputs.solver.rtol, atol: inputs.solver.atol });
+    setMethod(inputs.solver.method);
+    setAngles((p) => ({ key: p.key + 1, value: String(inputs.n_angles) }));
+  });
+  return (
+    <>
+      <ReopenedNote reopened={reopened} testId="sweep-reopened" />
+      <QuadraticAngleSweepPanel
+        key={angles.key}
+        // The server ignores the launch angle: every angle is swept.
+        parameters={toQuadraticDragParameters({ ...form.values, launch_angle_deg: "45" })}
+        solver={{
+          method,
+          rtol: Number(tolerances.values.rtol),
+          atol: Number(tolerances.values.atol),
+        }}
+        settings={
+          <>
+            <fieldset>
+              <legend>The throw</legend>
+              {form.inputs}
+            </fieldset>
+            <MoreSettings title="Solver settings" invalid={!tolerances.valid}>
+              <div className="field">
+                <label htmlFor="field-method">Method</label>
+                <select
+                  id="field-method"
+                  value={method}
+                  onChange={(e) => setMethod(e.target.value as SolverSettings["method"])}
+                >
+                  {SOLVER_METHODS.map((m) => (
+                    <option key={m} value={m}>
+                      {m}
+                    </option>
+                  ))}
+                </select>
+              </div>
+              {tolerances.inputs}
+            </MoreSettings>
+          </>
+        }
+        valid={form.valid && tolerances.valid}
+        referenceRun={referenceRun}
+        initialAngles={angles.value}
+      />
+      <SweepReferenceCard run={referenceRun} modelIds={MODELS} />
+    </>
+  );
+}
+
 /**
  * The quadratic-drag sweep (roadmap 2.2): every range is a numerical run, so the curve says
  * which solver made it, the best angle carries its estimated accuracy, and the exact
- * drag-free curve is drawn dashed for comparison. Sends the simulation's own parameters and
- * solver; the launch angle is ignored by the server.
+ * drag-free curve is drawn dashed for comparison.
  */
 export function QuadraticAngleSweepPanel({
   parameters,
   solver,
+  settings,
+  valid,
   referenceRun,
   initialAngles,
-  onAnglesChange,
-  onSweep,
 }: {
   parameters: QuadraticDragParameters;
   solver: SolverSettings;
+  settings?: ReactNode;
+  valid?: boolean;
   referenceRun?: ReferenceRun;
   initialAngles?: string;
-  onAnglesChange?: (value: string) => void;
-  onSweep?: (sweep: QuadraticAngleSweepResponse) => void;
 }) {
+  const inputsKey = JSON.stringify({ parameters, solver });
   const adapter = useMemo<SweepAdapter<QuadraticAngleSweepResponse>>(
     () => ({
       modelId: "physics.projectile.quadratic_angle_sweep",
-      run: (nAngles) => runQuadraticAngleSweep({ parameters, solver, n_angles: nAngles }),
-      curveName: (s) => `Range (numerical, ${s.solver.method})`,
+      tryThis: "bestAngleAir",
+      run: (nAngles) =>
+        runQuadraticAngleSweep({
+          ...(JSON.parse(inputsKey) as {
+            parameters: QuadraticDragParameters;
+            solver: SolverSettings;
+          }),
+          n_angles: nAngles,
+        }),
+      curveName: (s) => (s.parameters.drag_constant ? "With air" : "Range"),
       bestAngleLabel: () => "Best angle (numerical)",
       bestAngleText,
-      bestMarkerName: "Best angle (numerical)",
+      bestMarkerName: "Best angle",
       vacuumCurve: (s) => s.vacuum_ranges,
       extraStats: (s) => {
         const peaks = s.checks.find((c) => c.id === "interior_peaks");
@@ -71,27 +156,29 @@ export function QuadraticAngleSweepPanel({
       },
       notes: (s) => (
         <p className="note">
-          {s.best_angle_note} The dashed curve is the same launch with no drag, from the exact
-          formula.
+          {s.best_angle_note} The solid curve is worked out in small steps. The dashed one is the
+          same launch with no air, from the exact formula.
         </p>
       ),
       angles: N_ANGLES,
     }),
-    [parameters, solver],
+    [inputsKey],
   );
   return (
     <SweepPanel
       adapter={adapter}
+      settings={settings}
+      inputsKey={inputsKey}
+      valid={valid}
       referenceRun={referenceRun}
       initialAngles={initialAngles}
-      onAnglesChange={onAnglesChange}
-      onSweep={onSweep}
+      details={(s) => <QuadraticSweepValidation sweep={s} />}
     />
   );
 }
 
 /**
- * The sweep's checks, shown under Validation: each 2.1 check over every run of the sweep
+ * The sweep's checks: each 2.1 check over every run of the sweep
  * (passed only if every run passed, with the value and limit of the run closest to its limit),
  * the sweep's own (peaks on the grid, the work used), and the sweep's run record.
  */

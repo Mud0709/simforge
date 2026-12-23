@@ -2,12 +2,14 @@ import { expect, test } from "@playwright/test";
 
 // Roadmap 5.1, full stack: profile a sample, build a three-step recipe, apply it, read the log.
 test("clean a profiled sample with a recipe and read what each step did", async ({ page }) => {
-  await page.goto("/quant/datasets");
+  await page.goto("/quant/clean");
   await expect(page.getByTestId("clean-needs-profile")).toBeVisible();
+  await page.goto("/quant/datasets");
 
   // The messy survey sample is the default source.
   await page.getByRole("button", { name: /^Profile/ }).click();
   await expect(page.getByTestId("profile-rows")).toHaveText("10");
+  await page.getByTestId("to-clean").click();
   await expect(page.getByTestId("clean-dataset")).toContainText("messy survey");
 
   await page.getByLabel("New step").selectOption("drop_duplicates");

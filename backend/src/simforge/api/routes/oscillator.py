@@ -136,14 +136,8 @@ def _tolerances(inputs: dict[str, Any], summary: dict[str, Any]) -> dict[str, To
 
 
 def _headline(s: dict[str, Any]) -> str:
-    d = s["derived"]
-    q = d["quality_factor"]
-    regime = d["regime"].replace("_", " ")
-    damping = "no damping" if q is None else f"Q {fmt.sig(q)}"
-    return (
-        f"x0 {fmt.sig(s['initial_displacement'])} m, zeta {fmt.sig(d['damping_ratio'])} "
-        f"({regime}), {damping}"
-    )
+    regime = s["derived"]["regime"].replace("_", " ")
+    return f"Started at {fmt.words(s['initial_displacement'])} m, {regime}"
 
 
 OSCILLATOR = ModelEntry(
@@ -254,10 +248,7 @@ OSCILLATOR_INTEGRATORS = ModelEntry(
         {**inputs, "save_experiment": False}
     ),
     tolerances=lambda inputs, summary: _STUDY_TOLERANCES,
-    headline=lambda s: ", ".join(
-        f"{method} p≈{'n/a' if m['order'] is None else f'{m["order"]:.2f}'}"
-        for method, m in s["methods"].items()
-    ),
+    headline=lambda s: fmt.fastest({k: m["order"] for k, m in s["methods"].items()}),
 )
 
 
@@ -390,8 +381,8 @@ def _sweep_tolerances(inputs: dict[str, Any], summary: dict[str, Any]) -> dict[s
 def _sweep_headline(s: dict[str, Any]) -> str:
     p = s["peak"]
     return (
-        f"peak {fmt.sig(p['angular_frequency'])} rad/s, A {fmt.sig(p['amplitude'])} m, "
-        f"C1 worst {s['worst_amplitude_error_ratio']:.2f} of B1"
+        f"Swings most at {fmt.words(p['angular_frequency'])} rad/s, "
+        f"reaching {fmt.words(p['amplitude'])} m"
     )
 
 

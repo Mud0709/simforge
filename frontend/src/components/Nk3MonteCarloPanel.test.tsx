@@ -31,6 +31,7 @@ import type { MonteCarloResponse, Nk3Parameters } from "@/lib/api/client";
 import { Nk3MonteCarloPanel } from "./Nk3MonteCarloPanel";
 
 // Plotly needs a real browser; the mock keeps the traces it was handed (as JSON in an attribute).
+vi.mock("./GraphTabs", async () => await import("./GraphTabs.all"));
 vi.mock("./PlotlyChart", () => ({
   PlotlyChart: ({ title, data }: { title: string; data: unknown }) => (
     <div role="img" aria-label={title} data-traces={JSON.stringify(data)} />
@@ -195,7 +196,7 @@ const panel = (props: Parameters<typeof Nk3MonteCarloPanel>[0] = { parameters: P
 const group = (n: number) => screen.getByRole("group", { name: `Random shock ${n}` });
 const groups = () => screen.getAllByRole("group", { name: /^Random shock \d+$/ });
 const N_FIELD = () => screen.getByLabelText(/^Number of paths/);
-const H_FIELD = () => screen.getByLabelText(/^Monte Carlo horizon/);
+const H_FIELD = () => screen.getByLabelText(/^Horizon/);
 const SEED_FIELD = () => screen.getByLabelText(/^Seed/);
 const rho = (n: number) => within(group(n)).getByLabelText(/^Persistence/);
 const sigma = (n: number) => within(group(n)).getByLabelText(/^Standard deviation/);
@@ -542,7 +543,7 @@ describe("Nk3MonteCarloPanel: results", () => {
         expect(hit, `${title}: ${key}`).toHaveLength(1);
         expect(hit[0]!.x).toEqual(PERIODS);
         // Estimates are named as such (the median, the 50 % and the 90 % band).
-        if (key !== "q05" && key !== "q25") expect(hit[0]!.name).toMatch(/estimate/i);
+        if (key !== "q05" && key !== "q25") expect(hit[0]!.name).toMatch(/from the runs/);
       }
       // Exactly two traces are exact, and they are the exact band, dashed.
       const exact = t.filter((s) => /exact/i.test(s.name ?? ""));

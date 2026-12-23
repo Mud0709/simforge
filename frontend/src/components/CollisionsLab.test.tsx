@@ -7,6 +7,7 @@ import { CollisionsLab } from "./CollisionsLab";
 import { STALE_INPUTS_NOTE } from "./Workspace";
 
 // Plotly needs a real browser; the E2E test draws the charts.
+vi.mock("./GraphTabs", async () => await import("./GraphTabs.all"));
 vi.mock("./PlotlyChart", () => ({
   PlotlyChart: ({ title }: { title: string }) => <div role="img" aria-label={title} />,
 }));
@@ -489,7 +490,7 @@ describe("CollisionsLab: the presets", () => {
     mockApi({ presets: PRESETS });
     render(<CollisionsLab />);
     expect(await screen.findByRole("button", { name: "inelastic pair" })).toBeInTheDocument();
-    expect(screen.getByRole("button", { name: "pi billiard 100" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "pi billiard, 1 : 100" })).toBeInTheDocument();
   });
 
   it("a preset button loads its request into the fields and shows its note, sending nothing", async () => {
@@ -519,7 +520,7 @@ describe("CollisionsLab: the presets", () => {
   it("a preset with a wall fills it, and a later one without a wall empties it", async () => {
     mockApi({ presets: PRESETS });
     render(<CollisionsLab />);
-    await userEvent.click(await screen.findByRole("button", { name: "pi billiard 100" }));
+    await userEvent.click(await screen.findByRole("button", { name: "pi billiard, 1 : 100" }));
     expect(field(/^Left wall/)).toHaveValue("0");
     expect(field(/^Event cap/)).toHaveValue("5000");
     expect(block(2).getByLabelText(/^Mass/)).toHaveValue("100");
@@ -531,7 +532,7 @@ describe("CollisionsLab: the presets", () => {
   it("running after a preset sends that preset's request", async () => {
     const fetchMock = mockApi({ presets: PRESETS });
     render(<CollisionsLab />);
-    await userEvent.click(await screen.findByRole("button", { name: "pi billiard 100" }));
+    await userEvent.click(await screen.findByRole("button", { name: "pi billiard, 1 : 100" }));
     await run();
     const sent = JSON.parse(bodyOf(posts(fetchMock)[0]!));
     expect(sent.left_wall).toBe(0);

@@ -1,5 +1,7 @@
 import { expect, test } from "@playwright/test";
 
+import { showGraph } from "./helpers";
+
 // 30 values given newest first, so the date column has to put them in order (the order itself
 // is checked in backend/tests/quant/series/test_model.py): 0.5t plus a repeating pattern.
 const rows = Array.from({ length: 30 }, (_, t) => {
@@ -31,10 +33,12 @@ test("analyse an uploaded series: transform, ACF and the stationarity tests", as
 
   // 30 levels give 29 differences; below 50 values the tests are not run, and say why.
   await expect(page.getByTestId("series-summary")).toContainText("29 (from 30 values");
+  await page.getByRole("tab", { name: "Autocorrelation" }).click();
   await expect(page.getByTestId("ljung-box")).toContainText("Ljung-Box over 5 lags");
   await expect(page.getByTestId("series-tests")).toContainText("need at least 50 values");
   await expect(page.getByTestId("series-stl")).toHaveCount(0);
-  await expect(page.locator(".js-plotly-plot")).toHaveCount(4);
+  await showGraph(page, /^Autocorrelation$/);
+  await showGraph(page, /^Partial autocorrelation$/);
 });
 
 test("a sample with a season: both tests and the decomposition", async ({ page }) => {
@@ -53,5 +57,6 @@ test("a sample with a season: both tests and the decomposition", async ({ page }
   await expect(tests.getByRole("row", { name: /^ADF/ })).toContainText("has a unit root");
   await expect(tests.getByRole("row", { name: /^KPSS/ })).toContainText("is stationary");
   await expect(page.getByTestId("series-reading")).toContainText("Joint reading at 5%");
+  await page.getByRole("tab", { name: "Trend and season" }).click();
   await expect(page.getByTestId("series-stl")).toContainText("Trend window 23");
 });

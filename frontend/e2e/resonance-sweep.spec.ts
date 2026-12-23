@@ -33,16 +33,16 @@ function expectClose(actual: number, expected: number, rel = 1e-5) {
 test("sweep the drive frequency, compare with the formulas, find the run in the log and reopen it", async ({
   page,
 }) => {
-  await page.goto("/physics/oscillator");
+  await page.goto("/physics/oscillator/resonance");
   const m = 1.3;
   const k = 31.7;
   const b = 0.9;
   const f0 = 1.7;
   await setInputs(page, {
-    "Sweep mass": String(m),
-    "Sweep spring constant": String(k),
-    "Sweep damping coefficient": String(b),
-    "Sweep drive amplitude": String(f0),
+    Mass: String(m),
+    "Spring constant": String(k),
+    "Damping coefficient": String(b),
+    "Drive amplitude": String(f0),
     "Lowest drive frequency": "3",
     "Highest drive frequency": "7",
     "Number of frequencies": "15",
@@ -77,39 +77,37 @@ test("sweep the drive frequency, compare with the formulas, find the run in the 
   await expect(page.getByTestId("check-lock_in_amplitude")).toContainText("Pass");
   await expect(page.getByTestId("check-extraction_amplitude")).toContainText("Pass");
   await expect(
-    panel(page).getByText("Saved to experiment log").locator("xpath=following-sibling::dd[1]"),
+    panel(page).getByText("Saved to Experiments").locator("xpath=following-sibling::dd[1]"),
   ).toHaveText("Yes");
   const sweepId = (await panel(page).locator("dl.meta code").first().textContent())!;
 
   await page.getByRole("link", { name: "Experiments" }).click();
   await page.getByRole("button", { name: "Physics" }).click();
   const row = logRow(page, sweepId);
-  await expect(row).toContainText("physics.oscillator.resonance_sweep");
-  await expect(row).toContainText(/peak .+ rad\/s/);
+  await expect(row).toContainText("Resonance curve");
+  await expect(row).toContainText(/Swings most at .+ rad\/s/);
   await row.getByRole("link", { name: "Open" }).click();
-  await expect(page).toHaveURL(new RegExp(`/physics/oscillator\\?run=${sweepId}`));
+  await expect(page).toHaveURL(new RegExp(`/physics/oscillator/resonance\\?run=${sweepId}`));
   await expect(page.getByText(/Loaded the inputs of run/)).toBeVisible();
   const reopened = panel(page);
-  await expect(reopened.getByLabel(/^Sweep mass/)).toHaveValue("1.3");
-  await expect(reopened.getByLabel(/^Sweep spring constant/)).toHaveValue("31.7");
-  await expect(reopened.getByLabel(/^Sweep damping coefficient/)).toHaveValue("0.9");
-  await expect(reopened.getByLabel(/^Sweep drive amplitude/)).toHaveValue("1.7");
+  await expect(reopened.getByLabel(/^Mass/)).toHaveValue("1.3");
+  await expect(reopened.getByLabel(/^Spring constant/)).toHaveValue("31.7");
+  await expect(reopened.getByLabel(/^Damping coefficient/)).toHaveValue("0.9");
+  await expect(reopened.getByLabel(/^Drive amplitude/)).toHaveValue("1.7");
   await expect(reopened.getByLabel(/^Lowest drive frequency/)).toHaveValue("3");
   await expect(reopened.getByLabel(/^Highest drive frequency/)).toHaveValue("7");
   await expect(reopened.getByLabel(/^Number of frequencies/)).toHaveValue("15");
-  // The simulation form beside it is untouched.
-  await expect(page.getByLabel(/^Mass/)).toHaveValue("1");
 });
 
 test("zeta above 1/sqrt 2 has no exact peak: w_r and A_max are absent and the best point is the lowest frequency", async ({
   page,
 }) => {
-  await page.goto("/physics/oscillator");
+  await page.goto("/physics/oscillator/resonance");
   // m = 1, k = 25.3, b = 7.7: zeta = b / (2 sqrt(mk)) = 7.7 / 10.06 = 0.765 > 0.7071, and
   // b < 2 sqrt(mk) = 10.06, so it is still underdamped (the server accepts it).
   await setInputs(page, {
-    "Sweep spring constant": "25.3",
-    "Sweep damping coefficient": "7.7",
+    "Spring constant": "25.3",
+    "Damping coefficient": "7.7",
     "Lowest drive frequency": "1",
     "Highest drive frequency": "12",
     "Number of frequencies": "9",
@@ -137,10 +135,10 @@ test("zeta above 1/sqrt 2 has no exact peak: w_r and A_max are absent and the be
 test("the server's reason is shown when the range is empty, and no result appears", async ({
   page,
 }) => {
-  await page.goto("/physics/oscillator");
+  await page.goto("/physics/oscillator/resonance");
   // The combined rule omega_min < omega_max is checked by the server, not by the form.
   await setInputs(page, { "Lowest drive frequency": "9", "Highest drive frequency": "4" });
   await panel(page).getByRole("button", { name: "Sweep drive frequency" }).click();
-  await expect(panel(page).getByRole("alert")).toContainText("must be below omega_max");
+  await expect(panel(page).getByRole("alert")).toContainText("must be below omega max");
   await expect(page.getByTestId("peak-frequency")).toHaveCount(0);
 });

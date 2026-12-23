@@ -12,14 +12,21 @@ import {
 import type { ResponseOf } from "@/lib/api/models";
 import { type NumericFieldSpec, validateField } from "@/lib/fields";
 import { formatSig } from "@/lib/format";
+import { PARAMETER_FIELDS, toProjectileParameters } from "@/lib/projectile/fields";
 import { overlayFor, referenceTraces } from "@/lib/reference/overlay";
+import { TRY_THIS } from "@/lib/workspace/tryThis";
+import { Bench, BenchDetails } from "./Bench";
 import { ChecksTable } from "./ChecksTable";
 import { CsvDownloads } from "./CsvDownloads";
 import { PlotlyChart } from "./PlotlyChart";
 import { ComparisonTable } from "./ComparisonTable";
 import { NumberField } from "./NumberField";
-import { versionWarning } from "./ReferenceRunPanel";
-import type { ReferenceRun } from "./useReferenceRun";
+import { ReferenceNotice, ReferenceRunPanel, versionWarning } from "./ReferenceRunPanel";
+import { ReopenedNote } from "./ReopenedNote";
+import { useFields } from "./useFields";
+import { WhatHappened } from "./WhatHappened";
+import { type ReferenceRun, useReferenceRun } from "./useReferenceRun";
+import { useReopenedRun } from "./useReopenedRun";
 
 /** The models whose response is a range-against-angle sweep. */
 export type SweepModelId =
@@ -33,9 +40,10 @@ export type SweepResponse = ResponseOf[SweepModelId];
  */
 export interface SweepAdapter<R extends SweepResponse> {
   modelId: SweepModelId;
+  tryThis: "bestAngle" | "bestAngleAir";
   /** Runs the sweep; `nAngles` is set only when the adapter has an `angles` field. */
   run: (nAngles?: number) => Promise<R>;
-  /** The computed range curve's legend entry, saying how it was obtained. */
+  /** The computed range curve's name in the legend. */
   curveName: (sweep: R) => string;
   bestAngleLabel: (sweep: R) => string;
   bestAngleText: (sweep: R) => string;
@@ -55,26 +63,31 @@ const BEST = "#ea580c";
 const EXACT = "#64748b";
 
 /**
- * Range against launch angle for the current settings, and the angle that maximises it.
- * Uses the parameters of the simulation already on screen; only the angle is varied. A
- * reference sweep, if the page has one, is drawn faded under it, and a sweep can be pinned.
+ * Range against launch angle, and the angle that maximises it: the settings beside the curve.
+ * Only the angle is varied. A reference sweep, if the page has one, is drawn faded under it,
+ * and a sweep can be pinned.
  */
 export function SweepPanel<R extends SweepResponse>({
   adapter,
+  settings,
+  inputsKey = "",
+  valid = true,
   referenceRun,
   initialAngles,
-  onAnglesChange,
-  onSweep,
+  details,
 }: {
   adapter: SweepAdapter<R>;
+  /** The fields that set everything but the angle. */
+  settings?: ReactNode;
+  /** The settings as one string, to tell when a shown sweep no longer matches them. */
+  inputsKey?: string;
+  /** False while a setting is out of range: the sweep is not sent. */
+  valid?: boolean;
   referenceRun?: ReferenceRun;
-  /** The number of angles to start from (a reopened run's, or the one typed before a new
-   *  simulation remounted the panel); else the contract's default. */
+  /** The number of angles to start from (a reopened run's); else the contract's default. */
   initialAngles?: string;
-  /** Told about each edit of the number of angles, so the page can keep it across remounts. */
-  onAnglesChange?: (value: string) => void;
-  /** Told about each sweep, so the page can show its checks under Validation. */
-  onSweep?: (sweep: R) => void;
+  /** The sweep's checks, assumptions and run record, folded under the result. */
+  details?: (sweep: R) => ReactNode;
 }) {
   const [sweep, setSweep] = useState<R | null>(null);
   const [running, setRunning] = useState(false);
@@ -82,17 +95,21 @@ export function SweepPanel<R extends SweepResponse>({
   const field = adapter.angles;
   const [angles, setAngles] = useState(initialAngles ?? String(field?.default ?? ""));
   const [touched, setTouched] = useState(false);
+  const [sweptKey, setSweptKey] = useState<string | null>(null);
+  const currentKey = `${inputsKey}|${angles}`;
+  const stale = sweep !== null && sweptKey !== currentKey;
   const anglesError = field ? validateField(field, angles) : null;
 
   async function run() {
     setTouched(true);
-    if (anglesError) return;
+    if (anglesError || !valid) return;
+    const key = currentKey;
     setRunning(true);
     setError(null);
     try {
       const result = await adapter.run(field ? Number(angles) : undefined);
       setSweep(result);
-      onSweep?.(result);
+      setSweptKey(key);
     } catch (err) {
       setError(err instanceof ApiError ? err.message : "Unexpected error");
     } finally {
@@ -118,7 +135,7 @@ export function SweepPanel<R extends SweepResponse>({
             {
               x: sweep.angles_deg,
               y: vacuum,
-              name: "No drag (exact)",
+              name: "With no air",
               mode: "lines",
               line: { color: EXACT, width: 2, dash: "dash" },
             } satisfies Data,
@@ -136,7 +153,7 @@ export function SweepPanel<R extends SweepResponse>({
             {
               x: [sweep.vacuum_best_angle_deg],
               y: [sweep.vacuum_best_range],
-              name: "Best angle, no drag (exact)",
+              name: "Best angle, no air",
               mode: "markers",
               marker: { color: EXACT, size: 9, symbol: "diamond" },
             } satisfies Data,
@@ -146,94 +163,166 @@ export function SweepPanel<R extends SweepResponse>({
   }, [sweep, reference, adapter]);
 
   return (
-    <section aria-labelledby="sweep-heading">
-      <h3 id="sweep-heading">Range against launch angle</h3>
-      {!sweep && (
-        <>
-          <p className="note">
-            Keep everything else the same and vary only the launch angle from 0° to 90°. Which angle
-            throws furthest?
-          </p>
-          {field && (
-            <NumberField
-              field={field}
-              value={angles}
-              error={touched ? anglesError : null}
-              onChange={(value) => {
-                setAngles(value);
-                onAnglesChange?.(value);
+    <section aria-label="Range against launch angle">
+      <Bench
+        tryThis={TRY_THIS[adapter.tryThis]}
+        answer={sweep && !stale && <WhatHappened current={sweep} />}
+        empty="Press Sweep launch angle to throw at every angle from 0° to 90°. The curve appears here."
+        controls={
+          <>
+            {settings}
+            {field && (
+              <NumberField
+                field={field}
+                value={angles}
+                error={touched ? anglesError : null}
+                onChange={setAngles}
+              />
+            )}
+            <button type="button" onClick={run} disabled={running}>
+              {running ? "Sweeping…" : "Sweep launch angle"}
+            </button>
+            {touched && !valid && (
+              <p className="api-error" role="alert">
+                A setting is out of range: fix it, then sweep.
+              </p>
+            )}
+            {error && (
+              <p className="api-error" role="alert">
+                {error}
+              </p>
+            )}
+          </>
+        }
+      >
+        {sweep && (
+          <div className={stale ? "stale" : undefined}>
+            {stale && (
+              <p className="note" role="status" data-testid="sweep-stale">
+                This sweep is for earlier settings. Sweep again to update it.
+              </p>
+            )}
+            <PlotlyChart
+              title="Range against launch angle"
+              data={data}
+              layout={{
+                xaxis: { title: { text: "Launch angle (°)" }, range: [0, 90], dtick: 15 },
+                yaxis: { title: { text: "Range (m)" }, rangemode: "tozero" },
               }}
             />
-          )}
-          <button type="button" onClick={run} disabled={running}>
-            {running ? "Sweeping…" : "Sweep launch angle"}
-          </button>
-        </>
-      )}
-      {error && (
-        <p className="api-error" role="alert">
-          {error}
-        </p>
-      )}
-      {sweep && (
-        <>
-          <dl className="stats">
-            <div>
-              <dt>{adapter.bestAngleLabel(sweep)}</dt>
-              <dd data-testid="best-angle">{adapter.bestAngleText(sweep)}</dd>
-            </div>
-            <div>
-              <dt>Maximum range</dt>
-              <dd data-testid="best-range">{formatSig(sweep.best_range, 6)} m</dd>
-            </div>
-            <div>
-              <dt>Best angle in a vacuum (formula)</dt>
-              <dd data-testid="vacuum-angle">
-                {sweep.vacuum_best_angle_deg.toFixed(2)}° · {formatSig(sweep.vacuum_best_range, 6)}{" "}
-                m
-              </dd>
-            </div>
-            {adapter.extraStats?.(sweep)}
-          </dl>
-          <PlotlyChart
-            title="Range against launch angle"
-            data={data}
-            layout={{
-              xaxis: { title: { text: "Launch angle (°)" }, range: [0, 90], dtick: 15 },
-              yaxis: { title: { text: "Range (m)" }, rangemode: "tozero" },
-            }}
-          />
-          <p className="note">{sweep.method_note}</p>
-          {adapter.notes?.(sweep)}
-          {referenceRun && <SweepReference referenceRun={referenceRun} sweep={sweep} />}
-          <CsvDownloads response={sweep} />
-        </>
-      )}
+            <dl className="stats">
+              <div>
+                <dt>{adapter.bestAngleLabel(sweep)}</dt>
+                <dd data-testid="best-angle">{adapter.bestAngleText(sweep)}</dd>
+              </div>
+              <div>
+                <dt>Maximum range</dt>
+                <dd data-testid="best-range">{formatSig(sweep.best_range, 6)} m</dd>
+              </div>
+              <div>
+                <dt>Best angle in a vacuum (formula)</dt>
+                <dd data-testid="vacuum-angle">
+                  {sweep.vacuum_best_angle_deg.toFixed(2)}° ·{" "}
+                  {formatSig(sweep.vacuum_best_range, 6)} m
+                </dd>
+              </div>
+              {adapter.extraStats?.(sweep)}
+            </dl>
+            {adapter.notes?.(sweep)}
+            <p className="note">{sweep.method_note}</p>
+            {referenceRun && <SweepReference referenceRun={referenceRun} sweep={sweep} />}
+            <CsvDownloads response={sweep} />
+            {details && <BenchDetails checks={sweep.checks}>{details(sweep)}</BenchDetails>}
+          </div>
+        )}
+      </Bench>
     </section>
   );
 }
 
-/** The linear-drag sweep (roadmap 1.5): exact ranges, so no solver and no estimate. */
+const FIELDS = PARAMETER_FIELDS.filter((f) => f.name !== "launch_angle_deg");
+const MODELS = ["physics.projectile.angle_sweep"] as const;
+
+/** The best launch angle with linear drag (roadmap 1.5): exact ranges, so no solver. */
+export function AngleSweepLab() {
+  const form = useFields(FIELDS);
+  const referenceRun = useReferenceRun();
+  const reopened = useReopenedRun(MODELS, (run) => {
+    form.load((run.inputs as { parameters: Record<string, number> }).parameters);
+  });
+  // The server ignores the launch angle: every angle is swept.
+  const parameters = toProjectileParameters({ ...form.values, launch_angle_deg: "45" });
+  return (
+    <>
+      <ReopenedNote reopened={reopened} testId="sweep-reopened" />
+      <AngleSweepPanel
+        parameters={parameters}
+        settings={
+          <fieldset>
+            <legend>The throw</legend>
+            {form.inputs}
+          </fieldset>
+        }
+        valid={form.valid}
+        referenceRun={referenceRun}
+      />
+      <SweepReferenceCard run={referenceRun} modelIds={MODELS} />
+    </>
+  );
+}
+
 export function AngleSweepPanel({
   parameters,
+  settings,
+  valid,
   referenceRun,
 }: {
   parameters: ProjectileParameters;
+  settings?: ReactNode;
+  valid?: boolean;
   referenceRun?: ReferenceRun;
 }) {
-  const adapter = useMemo<SweepAdapter<AngleSweepResponse>>(() => {
-    const drag = (parameters.drag_coefficient ?? 0) > 0;
-    return {
+  const inputsKey = JSON.stringify(parameters);
+  const adapter = useMemo<SweepAdapter<AngleSweepResponse>>(
+    () => ({
       modelId: "physics.projectile.angle_sweep",
-      run: () => runAngleSweep({ parameters }),
-      curveName: () => "Range (analytical)",
-      bestAngleLabel: () => `Best angle${drag ? " (with drag)" : ""}`,
+      tryThis: "bestAngle",
+      run: () => runAngleSweep({ parameters: JSON.parse(inputsKey) as ProjectileParameters }),
+      curveName: (s) => ((s.parameters.drag_coefficient ?? 0) > 0 ? "With air" : "With no air"),
+      bestAngleLabel: (s) =>
+        `Best angle${(s.parameters.drag_coefficient ?? 0) > 0 ? " (with drag)" : ""}`,
       bestAngleText: (s) => `${s.best_angle_deg.toFixed(2)}°`,
       bestMarkerName: "Best angle",
-      notes: (s) => <ChecksTable checks={s.checks} />,
-    };
-  }, [parameters]);
-  return <SweepPanel adapter={adapter} referenceRun={referenceRun} />;
+    }),
+    [inputsKey],
+  );
+  return (
+    <SweepPanel
+      adapter={adapter}
+      settings={settings}
+      inputsKey={inputsKey}
+      valid={valid}
+      referenceRun={referenceRun}
+      details={(s) => <ChecksTable checks={s.checks} />}
+    />
+  );
+}
+
+/** The page's reference sweep, once one is chosen (or could not be loaded). */
+export function SweepReferenceCard({
+  run,
+  modelIds,
+}: {
+  run: ReferenceRun;
+  modelIds: readonly SweepModelId[];
+}) {
+  if (!run.reference) return null;
+  return (
+    <section className="card" aria-label="Reference run">
+      <ReferenceNotice run={run} current={null} modelIds={modelIds} />
+      <ReferenceRunPanel run={run} current={null} />
+    </section>
+  );
 }
 
 /**

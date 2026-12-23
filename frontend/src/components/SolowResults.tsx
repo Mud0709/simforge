@@ -9,6 +9,7 @@ import { overlayFor, referenceTraces } from "@/lib/reference/overlay";
 import { AssumptionsList } from "./AssumptionsList";
 import { ChecksTable } from "./ChecksTable";
 import { CsvDownloads } from "./CsvDownloads";
+import { Graph, GraphTabs } from "./GraphTabs";
 import { PlotlyChart } from "./PlotlyChart";
 
 const BASELINE = "#64748b";
@@ -35,6 +36,17 @@ function hline(y: number, name: string, years: number[], color: string): Data {
   };
 }
 
+const SAME = "Saving stays the same";
+
+/** The lines by what they stand for: the country that changes its saving, and the one that does not. */
+function lineNames({ baseline, policy }: SolowResponse) {
+  const from = baseline.savings_rate[0]!;
+  const to = present(policy.new_savings_rate, "new_savings_rate");
+  const year = present(policy.policy_year, "policy_year");
+  const change = to > from ? "Saves more" : to < from ? "Saves less" : "Saves the same";
+  return { changed: `${change} from year ${year}` };
+}
+
 function policyLine(year: number): Partial<Layout> {
   return {
     shapes: [
@@ -55,19 +67,24 @@ function policyLine(year: number): Partial<Layout> {
 function SolowChartsView({
   result,
   reference = null,
-}: Props & { reference?: ModelResponse | null }) {
+  previous = null,
+}: Props & { reference?: ModelResponse | null; previous?: ModelResponse | null }) {
   const { years, baseline, scenario, policy } = result;
-  const overlay = useMemo(() => overlayFor(reference, "economy.solow"), [reference]);
+  const { changed } = lineNames(result);
+  const overlay = useMemo(
+    () => overlayFor(reference, "economy.solow", previous),
+    [reference, previous],
+  );
 
   const capital = useMemo<Data[]>(
     () => [
       ...referenceTraces(overlay.capital),
-      { x: years, y: baseline.capital, name: "Baseline", mode: "lines", line: { color: BASELINE } },
-      { x: years, y: scenario.capital, name: "Scenario", mode: "lines", line: { color: SCENARIO } },
-      hline(result.baseline_steady_state.capital, "k*(s₀)", years, BASELINE),
-      hline(result.scenario_steady_state.capital, "k*(s₁)", years, SCENARIO),
+      { x: years, y: baseline.capital, name: SAME, mode: "lines", line: { color: BASELINE } },
+      { x: years, y: scenario.capital, name: changed, mode: "lines", line: { color: SCENARIO } },
+      hline(result.baseline_steady_state.capital, "Where it settles, old rate", years, BASELINE),
+      hline(result.scenario_steady_state.capital, "Where it settles, new rate", years, SCENARIO),
     ],
-    [result, years, baseline, scenario, overlay],
+    [result, years, baseline, scenario, overlay, changed],
   );
   const consumption = useMemo<Data[]>(
     () => [
@@ -75,20 +92,20 @@ function SolowChartsView({
       {
         x: years,
         y: baseline.consumption,
-        name: "Baseline",
+        name: SAME,
         mode: "lines",
         line: { color: BASELINE },
       },
       {
         x: years,
         y: scenario.consumption,
-        name: "Scenario",
+        name: changed,
         mode: "lines",
         line: { color: SCENARIO },
       },
-      hline(result.golden_rule.consumption, "Golden-rule c*", years, REFERENCE),
+      hline(result.golden_rule.consumption, "Most it could be in the long run", years, REFERENCE),
     ],
-    [result, years, baseline, scenario, overlay],
+    [result, years, baseline, scenario, overlay, changed],
   );
   const perWorker = useMemo<Data[]>(
     () => [
@@ -96,53 +113,68 @@ function SolowChartsView({
       {
         x: years,
         y: baseline.output_per_worker_index,
-        name: "Baseline",
+        name: SAME,
         mode: "lines",
         line: { color: BASELINE },
       },
       {
         x: years,
         y: scenario.output_per_worker_index,
-        name: "Scenario",
+        name: changed,
         mode: "lines",
         line: { color: SCENARIO },
       },
     ],
-    [years, baseline, scenario, overlay],
+    [years, baseline, scenario, overlay, changed],
   );
 
   const shared = policyLine(present(policy.policy_year, "policy_year"));
   const xaxis = { title: { text: "Year" } };
   return (
     <>
-      <div className="chart-grid">
-        <PlotlyChart
-          title="Capital per effective worker over time"
-          data={capital}
-          height={300}
-          layout={{ ...shared, xaxis, yaxis: { title: { text: "k (per effective worker)" } } }}
-        />
-        <PlotlyChart
-          title="Consumption per effective worker over time"
-          data={consumption}
-          height={300}
-          layout={{ ...shared, xaxis, yaxis: { title: { text: "c (per effective worker)" } } }}
-        />
-        <PlotlyChart
-          title="Output per actual worker, index"
-          data={perWorker}
-          height={300}
-          layout={{
-            ...shared,
-            xaxis,
-            yaxis: { title: { text: "Y/L (year 0 = 100, log scale)" }, type: "log" },
-          }}
-        />
-      </div>
+      <GraphTabs>
+        <Graph name="Consumption">
+          <PlotlyChart
+            title="Consumption per effective worker over time"
+            data={consumption}
+            layout={{
+              ...shared,
+              xaxis,
+              yaxis: { title: { text: "Consumption per effective worker" } },
+            }}
+          />
+        </Graph>
+        <Graph name="Capital">
+          <PlotlyChart
+            title="Capital per effective worker over time"
+            data={capital}
+            layout={{
+              ...shared,
+              xaxis,
+              yaxis: { title: { text: "Capital per effective worker" } },
+            }}
+          />
+        </Graph>
+        <Graph name="Output per worker">
+          <PlotlyChart
+            title="Output per actual worker, index"
+            data={perWorker}
+            layout={{
+              ...shared,
+              xaxis,
+              yaxis: {
+                title: { text: "Output per worker (year 0 = 100, log scale)" },
+                type: "log",
+              },
+            }}
+          />
+        </Graph>
+      </GraphTabs>
       <p className="note">
-        Dotted vertical line: the policy year. Per effective worker, the economy settles at a steady
-        state; per actual worker, output keeps growing at the technology growth rate g, so the index
-        uses a log scale, on which constant growth is a straight line.
+        Dotted line: the year saving changes. Capital means machines and buildings. The first two
+        graphs are per effective worker, which leaves out growth from technology, so a flat line
+        there does not mean poor. Output per worker puts it back (log scale: steady growth is a
+        straight line).
       </p>
     </>
   );

@@ -1,4 +1,17 @@
-import type { ReactNode } from "react";
+"use client";
+
+import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
+
+import type { ModelResponse } from "@/lib/api/client";
+import type { NumericFieldSpec } from "@/lib/fields";
+import { readingText, readings } from "@/lib/workspace/readings";
+import { runWarnings } from "@/lib/workspace/warnings";
+import { useAbout } from "./AboutModel";
+import { AnswerPoints } from "./AnswerPoints";
+import { LabProvider, RunBar } from "./playback";
+import { usePresetOf } from "./Presets";
+import { RunName } from "./RunName";
+import { WhatHappened } from "./WhatHappened";
 
 type OutputRegion = "visualisation" | "results" | "assumptions" | "validation";
 
@@ -23,22 +36,80 @@ export function runStatus(
   return result ? `Run complete. Showing run ${result.metadata.run_id}.` : "";
 }
 
+/** The run shown before this one, on this page, in this visit. */
+export function usePreviousRun<T extends ModelResponse>(result: T | null): T | null {
+  const [runs, setRuns] = useState<{ previous: T | null; current: T | null }>({
+    previous: null,
+    current: result,
+  });
+  // React's "adjust state while rendering" pattern: no frame shows the old pair.
+  if (result && result !== runs.current) setRuns({ previous: runs.current, current: result });
+  return result && result !== runs.current ? runs.current : runs.previous;
+}
+
+const DETAILS_KEY = "simforge.workspace.details";
+
+/** Whether the full results and checks are open; the browser remembers the choice. */
+function useDetailsOpen(): [boolean, (open: boolean) => void] {
+  const [open, setOpen] = useState(false);
+  useEffect(() => {
+    try {
+      // eslint-disable-next-line react-hooks/set-state-in-effect -- browser-only state on mount
+      if (localStorage.getItem(DETAILS_KEY) === "open") setOpen(true);
+    } catch {
+      // Storage can be blocked: the section then simply starts closed.
+    }
+  }, []);
+  return [
+    open,
+    (next) => {
+      setOpen(next);
+      try {
+        localStorage.setItem(DETAILS_KEY, next ? "open" : "closed");
+      } catch {
+        // As above.
+      }
+    },
+  ];
+}
+
 /**
- * The scientific workspace every lab model uses: inputs on the left; on the right, what the
- * model shows (visualisation), what it computed (results), what it assumes, and how this
- * run was checked (validation). A region with no content (before the first run) shows its
- * placeholder. Functional layout only; visual polish comes later.
+ * The simulator page every lab model uses, in the order a person needs it: set it up (left),
+ * run it and watch (the picture, or the main graph when the model has nothing to animate), read
+ * the graph and a few numbers, then see what the last change did. The full-precision results,
+ * the comparison with a pinned run, the checks and the assumptions are one click away.
  */
 export function Workspace({
   parameters,
+  runButton,
+  scene = null,
+  tryThis = [],
+  fields = [],
+  cases,
+  result = null,
+  previous = null,
   placeholders,
   status = "",
   staleNote = null,
   reference = null,
+  notice = null,
   ...regions
 }: {
   parameters: ReactNode;
-  /** Each output region's content, or null/false before there is a result. */
+  /** The submit button of the page's form (`form="lab-form"`), shown under the picture. */
+  runButton: ReactNode;
+  /** The moving picture, when the model has one; it brings its own playback controls. */
+  scene?: ReactNode;
+  /** Questions to try, one at a time. */
+  tryThis?: readonly string[];
+  /** The form's fields, so a change can be named in words. */
+  fields?: readonly NumericFieldSpec[];
+  /** The page's cases, when it has buttons or a list to switch between them. */
+  cases?: readonly { kind: string; label: string }[];
+  /** The run on screen and the one before it: the numbers and the sentence come from these. */
+  result?: ModelResponse | null;
+  previous?: ModelResponse | null;
+  /** The page's graphs, or null/false before there is a result. */
   visualisation: ReactNode;
   results: ReactNode;
   assumptions: ReactNode;
@@ -47,44 +118,181 @@ export function Workspace({
   placeholders: Record<OutputRegion, string>;
   /** A short line read out by screen readers when it changes (the regions are not). */
   status?: string;
-  /** When set, the shown results no longer match the inputs; marked in each region. */
+  /** When set, the shown results no longer match the inputs. */
   staleNote?: string | null;
-  /** The reference run (pinned or loading), shown above the charts; omitted when absent. */
+  /** The reference run (pinned or loading); omitted when absent. */
   reference?: ReactNode;
+  /** What a reader must know about the reference run without opening the details. */
+  notice?: ReactNode;
 }) {
-  const region = (id: OutputRegion, title: string) => {
+  const about = useAbout();
+  const { preset, watch } = usePresetOf(result);
+  const [detailsOpen, setDetailsOpen] = useDetailsOpen();
+  const numbers = useMemo(() => (result ? readings(result) : null), [result]);
+  const filled = (c: ReactNode) => c !== null && c !== undefined && c !== false;
+
+  const body = (id: OutputRegion) => {
     const content = regions[id];
-    const hasContent = content !== null && content !== undefined && content !== false;
     return (
-      <Section id={id} title={title}>
-        {hasContent && staleNote && INPUT_DEPENDENT.has(id) && (
-          <p className="api-error stale">{staleNote}</p>
+      <>
+        {filled(content) && staleNote && INPUT_DEPENDENT.has(id) && (
+          <p className="stale">{staleNote}</p>
         )}
-        {hasContent ? content : <p className="empty">{placeholders[id]}</p>}
-      </Section>
+        {filled(content) ? content : <p className="empty">{placeholders[id]}</p>}
+      </>
     );
   };
+
+  const graphs = (
+    <Section
+      id="visualisation"
+      title="Visualisation"
+      className={filled(scene) ? "ws-graph" : "ws-graph ws-graph-main"}
+    >
+      {body("visualisation")}
+    </Section>
+  );
+  const warnings = useMemo(() => (result ? runWarnings(result) : []), [result]);
+  const summary = numbers && (
+    <section className="card ws-readings" aria-label="Key numbers">
+      {staleNote && <p className="stale">For the previous settings. Run again to update.</p>}
+      <dl>
+        {numbers.items.map((item) => (
+          <div key={item.label}>
+            <dt>{item.label}</dt>
+            <dd>{readingText(item)}</dd>
+          </div>
+        ))}
+      </dl>
+      <p className="note">{numbers.how}. Rounded here; full precision is below.</p>
+    </section>
+  );
+  // While the settings no longer match the run, the sentences would describe something else.
+  const happened = result && !staleNote && (
+    <WhatHappened
+      previous={previous}
+      current={result}
+      fields={fields}
+      preset={preset}
+      cases={cases}
+    />
+  );
+  const name = <RunName run={staleNote ? null : result} />;
+  const question = tryThis.length > 0 && <TryThis questions={tryThis} />;
+  const caution = warnings.length > 0 && (
+    <ul className="card ws-warnings" aria-label="Before you use these numbers">
+      {warnings.map((w) => (
+        <li key={w}>{w}</li>
+      ))}
+    </ul>
+  );
+
   return (
-    <div className="workspace">
-      <Section id="parameters" title="Parameters" className="ws-parameters">
-        {parameters}
-      </Section>
-      <div className="ws-main">
+    <AnswerPoints previous={previous} current={staleNote ? null : result}>
+      <LabProvider runButton={runButton}>
         <p className="sr-only" role="status" aria-live="polite">
           {status}
         </p>
-        {reference !== null && reference !== undefined && reference !== false && (
-          <Section id="reference" title="Reference run">
-            {reference}
+        <div className={filled(scene) ? "workspace" : "workspace no-scene"}>
+          <Section id="parameters" title="Parameters" className="ws-parameters">
+            {/* Beside a scene the settings are few; a longer form would push the question out of sight. */}
+            {!filled(scene) && question}
+            {watch(parameters)}
+            {filled(scene) && question}
           </Section>
-        )}
-        {region("visualisation", "Visualisation")}
-        {region("results", "Results")}
-        {/* Full width: validation tables (exact vs numerical, per-run checks) need the room. */}
-        {region("assumptions", "Assumptions")}
-        {region("validation", "Validation")}
-      </div>
-    </div>
+          {filled(scene) ? (
+            <section className="card ws-view" aria-label="Animation">
+              {scene}
+              {happened}
+              {name}
+            </section>
+          ) : (
+            <div className="card ws-view">
+              {graphs}
+              <RunBar />
+              {happened}
+              {name}
+            </div>
+          )}
+          {(filled(scene) || summary || caution || filled(notice)) && (
+            <div className="ws-below">
+              {notice}
+              {caution}
+              {filled(scene) && <div className="card ws-graph-card">{graphs}</div>}
+              {summary}
+            </div>
+          )}
+        </div>
+        <details
+          className="card ws-details"
+          open={detailsOpen}
+          onToggle={(e) => {
+            if (e.currentTarget.open !== detailsOpen) setDetailsOpen(e.currentTarget.open);
+          }}
+        >
+          <summary>Full results, checks and assumptions</summary>
+          <div className="ws-main">
+            <Section id="results" title="Results">
+              {body("results")}
+            </Section>
+            <Section id="validation" title="Validation">
+              {body("validation")}
+            </Section>
+            {filled(reference) && (
+              <Section id="reference" title="Reference run">
+                {reference}
+              </Section>
+            )}
+            <Section id="assumptions" title="Assumptions">
+              {body("assumptions")}
+            </Section>
+            {filled(about) && (
+              <Section id="about" title="How the model works">
+                {about}
+              </Section>
+            )}
+          </div>
+        </details>
+      </LabProvider>
+    </AnswerPoints>
+  );
+}
+
+/** One question at a time, beside the settings that answer it. */
+export function TryThis({ questions }: { questions: readonly string[] }) {
+  const [at, setAt] = useState(0);
+  return (
+    <aside className="try-this" aria-label="Try this">
+      <h3>Try this</h3>
+      <p>{questions[at % questions.length]}</p>
+      {questions.length > 1 && (
+        <button type="button" className="link" onClick={() => setAt((n) => n + 1)}>
+          Another question
+        </button>
+      )}
+    </aside>
+  );
+}
+
+/** Settings most people never touch, folded away; they open by themselves if one is wrong. */
+export function MoreSettings({
+  title,
+  invalid = false,
+  children,
+}: {
+  title: string;
+  invalid?: boolean;
+  children: ReactNode;
+}) {
+  const ref = useRef<HTMLDetailsElement>(null);
+  useEffect(() => {
+    if (invalid && ref.current) ref.current.open = true;
+  }, [invalid]);
+  return (
+    <details className="more-settings" ref={ref}>
+      <summary>{title}</summary>
+      {children}
+    </details>
   );
 }
 
@@ -101,7 +309,7 @@ function Section({
 }) {
   const headingId = `ws-${id}-heading`;
   return (
-    <section className={`card ws-section ${className ?? ""}`} aria-labelledby={headingId}>
+    <section className={`ws-section ${className ?? ""}`} aria-labelledby={headingId}>
       <h2 id={headingId}>{title}</h2>
       {children}
     </section>

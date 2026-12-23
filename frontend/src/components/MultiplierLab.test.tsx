@@ -31,12 +31,12 @@
  *   (b >= 0, Y* > 0, start < horizon) belong to the server; its 422 text is shown (the
  *   e2e test relies on this for Y* <= 0).
  * - Charts (`PlotlyChart` with these exact titles, in the Visualisation region):
- *   "Output Y: baseline and scenario" (traces named "Baseline" and "Scenario", x = periods,
- *   y = path output); "Deviation ΔY from baseline" (a trace named "ΔY" with the deviation,
+ *   "Output Y: with and without the change" (traces named "Without the change" and "With the change", x = periods,
+ *   y = path output); "Change in output ΔY" (a trace named "Change in output" with the deviation,
  *   and, only when summary.long_run_deviation is not null, a trace whose name contains "ΔY*"
  *   with line.dash "dash" and y constant at that value); "Rounds of spending" (one trace of
  *   type "bar", x = 0..n-1, y = response.rounds; chart omitted when rounds is empty);
- *   "Budget balance" (traces "Baseline" and "Scenario", y = path budget_balance).
+ *   "Budget balance" (traces "Without the change" and "With the change", y = path budget_balance).
  * - Results: `IllustrativeNote` (`components/IllustrativeNote.tsx`, prop `note`, an element
  *   with data-testid "illustrative-note" showing response.illustrative_note) comes BEFORE the
  *   summary in document order. Summary values by data-testid, written with `formatSig`
@@ -58,6 +58,7 @@ import { MultiplierLab } from "./MultiplierLab";
 
 // Plotly needs a real browser; charts are covered by the E2E test. The mock keeps the
 // traces it was handed (as JSON in an attribute) so a test can read exactly what is drawn.
+vi.mock("./GraphTabs", async () => await import("./GraphTabs.all"));
 vi.mock("./PlotlyChart", () => ({
   PlotlyChart: ({ title, data }: { title: string; data: unknown }) => (
     <div role="img" aria-label={title} data-traces={JSON.stringify(data)} />
@@ -300,16 +301,16 @@ describe("MultiplierLab: the default run shows every element (slice check 1)", (
 
   it("draws both Y paths", async () => {
     await runDefault();
-    const title = "Output Y: baseline and scenario";
+    const title = "Output Y: with and without the change";
     expect(region("Visualisation")).toContainElement(screen.getByRole("img", { name: title }));
-    expect(byName(title, "Baseline")).toMatchObject({ x: PERIODS, y: BASE_Y });
-    expect(byName(title, "Scenario")).toMatchObject({ x: PERIODS, y: SCEN_Y });
+    expect(byName(title, "Without the change")).toMatchObject({ x: PERIODS, y: BASE_Y });
+    expect(byName(title, "With the change")).toMatchObject({ x: PERIODS, y: SCEN_Y });
   });
 
   it("draws the deviation with the long-run deviation as a dashed line", async () => {
     await runDefault();
-    const title = "Deviation ΔY from baseline";
-    expect(byName(title, "ΔY")).toMatchObject({ x: PERIODS, y: DEVIATION });
+    const title = "Change in output ΔY";
+    expect(byName(title, "Change in output")).toMatchObject({ x: PERIODS, y: DEVIATION });
     const star = byName(title, /ΔY\*/);
     expect(star).toBeDefined();
     expect(star!.line?.dash).toBe("dash");
@@ -329,8 +330,8 @@ describe("MultiplierLab: the default run shows every element (slice check 1)", (
   it("draws the budget balance for both paths", async () => {
     await runDefault();
     const title = "Budget balance";
-    expect(byName(title, "Baseline")!.y).toEqual(BASE_BUDGET);
-    expect(byName(title, "Scenario")!.y).toEqual(SCEN_BUDGET);
+    expect(byName(title, "Without the change")!.y).toEqual(BASE_BUDGET);
+    expect(byName(title, "With the change")!.y).toEqual(SCEN_BUDGET);
   });
 
   it("shows the summary after the illustrative-output note, in the Results region", async () => {
@@ -405,7 +406,7 @@ describe("MultiplierLab: the default run shows every element (slice check 1)", (
     render(<MultiplierLab />);
     await clickRun();
     await screen.findByTestId("summary-multiplier");
-    expect(byName("Deviation ΔY from baseline", /ΔY\*/)).toBeUndefined();
+    expect(byName("Change in output ΔY", /ΔY\*/)).toBeUndefined();
     for (const id of ["long-run", "impact", "cumulative"]) {
       expect(screen.getByTestId(`summary-${id}`)).toHaveTextContent("—");
     }
@@ -499,7 +500,7 @@ describe("MultiplierLab: the shock editor (slice check 2)", () => {
     await clickRun();
     const alert = await screen.findByRole("alert");
     expect(alert).toHaveTextContent(
-      "parameters: import_propensity m = 0.9 is above c(1 - tau) = 0.64: lower m or raise c.",
+      "import propensity m = 0.9 is above c(1 - tau) = 0.64: lower m or raise c.",
     );
     expect(region("Parameters")).toContainElement(alert);
   });
@@ -605,7 +606,7 @@ describe("MultiplierLab: save, reopen and reference run (slice check 3)", () => 
     mockApi(record("economy.solow", { parameters: {}, policy: {}, horizon_years: 100 }));
     window.history.pushState({}, "", "/economy/multiplier?run=0123456789abcdef");
     render(<MultiplierLab />);
-    expect(await screen.findByRole("alert")).toHaveTextContent(/economy\.solow/);
+    expect(await screen.findByRole("alert")).toHaveTextContent(/the Solow growth page/);
     expect(screen.getByLabelText(/^MPC c/)).toHaveValue("0.8");
   });
 

@@ -15,16 +15,19 @@ import {
   SOLVER_METHODS,
   toProjectileParameters,
 } from "@/lib/projectile/fields";
+import { TRY_THIS } from "@/lib/workspace/tryThis";
+import { LaunchStage, launchOf } from "./animation/LaunchStage";
+import { RunBar } from "./playback";
 import { NumberField } from "./NumberField";
 import { ProjectileScene } from "./animation/ProjectileScene";
-import { ReferenceRunPanel } from "./ReferenceRunPanel";
+import { ReferenceNotice, ReferenceRunPanel } from "./ReferenceRunPanel";
 import {
   ProjectileAssumptions,
   ProjectileCharts,
   ProjectileSummary,
   ProjectileValidation,
 } from "./ProjectileResults";
-import { STALE_INPUTS_NOTE, Workspace, runStatus } from "./Workspace";
+import { MoreSettings, STALE_INPUTS_NOTE, Workspace, runStatus, usePreviousRun } from "./Workspace";
 import { useReferenceRun } from "./useReferenceRun";
 import { useReopenedRun } from "./useReopenedRun";
 
@@ -34,8 +37,14 @@ const ALL_FIELDS: readonly NumericFieldSpec[] = [...PARAMETER_FIELDS, ...SOLVER_
 const INITIAL_VALUES: FormValues = Object.fromEntries(
   ALL_FIELDS.map((f) => [f.name, String(f.default)]),
 );
-// The page shows the simulation and, under its results, the launch-angle sweep.
-const PAGE_MODELS = ["physics.projectile", "physics.projectile.angle_sweep"] as const;
+const PAGE_MODELS = ["physics.projectile"] as const;
+
+/** A finished run as the dotted path the next launch is compared with. */
+const flightOf = (r: ProjectileResponse) => ({
+  x: r.series.x_numerical,
+  y: r.series.y_numerical,
+  range: r.analytical.range,
+});
 
 export function ProjectileLab() {
   const [values, setValues] = useState<FormValues>(INITIAL_VALUES);
@@ -44,38 +53,30 @@ export function ProjectileLab() {
   const [status, setStatus] = useState<"idle" | "running">("idle");
   const [apiError, setApiError] = useState<string | null>(null);
   const [result, setResult] = useState<ProjectileResponse | null>(null);
+  const previous = usePreviousRun(result);
   // Everything the result depends on, as one string: the result is current only while the
   // form still matches the inputs it was computed from.
   const [resultKey, setResultKey] = useState<string | null>(null);
   const currentKey = JSON.stringify([values, method]);
   const referenceRun = useReferenceRun();
 
-  // A sweep's stored parameters have no launch angle (it does not use one): keep the current.
-  const reopened = useReopenedRun(
-    ["physics.projectile", "physics.projectile.angle_sweep"],
-    (run) => {
-      const inputs = run.inputs as {
-        parameters: Record<string, number>;
-        solver?: { method: SolverSettings["method"]; rtol: number; atol: number };
-      };
-      const stored: Record<string, number | undefined> = {
-        ...inputs.parameters,
-        rtol: inputs.solver?.rtol,
-        atol: inputs.solver?.atol,
-      };
-      setValues((prev) =>
-        Object.fromEntries(
-          Object.entries(prev).map(([k, v]) => [
-            k,
-            stored[k] === undefined ? v : String(stored[k]),
-          ]),
-        ),
-      );
-      if (inputs.solver) setMethod(inputs.solver.method);
-      if (run.model_id === "physics.projectile.angle_sweep")
-        return "Run the simulation, then sweep the launch angle.";
-    },
-  );
+  const reopened = useReopenedRun(PAGE_MODELS, (run) => {
+    const inputs = run.inputs as {
+      parameters: Record<string, number>;
+      solver: { method: SolverSettings["method"]; rtol: number; atol: number };
+    };
+    const stored: Record<string, number | undefined> = {
+      ...inputs.parameters,
+      rtol: inputs.solver.rtol,
+      atol: inputs.solver.atol,
+    };
+    setValues((prev) =>
+      Object.fromEntries(
+        Object.entries(prev).map(([k, v]) => [k, stored[k] === undefined ? v : String(stored[k])]),
+      ),
+    );
+    setMethod(inputs.solver.method);
+  });
 
   const errors = Object.fromEntries(
     ALL_FIELDS.map((f) => [f.name, validateField(f, values[f.name] ?? "")]),
@@ -116,7 +117,7 @@ export function ProjectileLab() {
   );
 
   const form = (
-    <form onSubmit={onSubmit} noValidate aria-label="Simulation inputs">
+    <form id="lab-form" onSubmit={onSubmit} noValidate aria-label="Simulation inputs">
       {reopened.note && <p className="note">{reopened.note}</p>}
       {reopened.error && (
         <p className="api-error" role="alert">
@@ -127,27 +128,29 @@ export function ProjectileLab() {
         <legend>Physical parameters</legend>
         {PARAMETER_FIELDS.map(field)}
       </fieldset>
-      <fieldset>
-        <legend>Numerical solver</legend>
-        <div className="field">
-          <label htmlFor="field-method">Method</label>
-          <select
-            id="field-method"
-            value={method}
-            onChange={(e) => setMethod(e.target.value as SolverSettings["method"])}
-          >
-            {SOLVER_METHODS.map((m) => (
-              <option key={m} value={m}>
-                {m}
-              </option>
-            ))}
-          </select>
-        </div>
-        {SOLVER_FIELDS.map(field)}
-      </fieldset>
-      <button type="submit" disabled={status === "running"}>
-        {status === "running" ? "Running…" : "Run simulation"}
-      </button>
+      <MoreSettings
+        title="Solver settings"
+        invalid={touched && SOLVER_FIELDS.some((f) => errors[f.name])}
+      >
+        <fieldset>
+          <legend>Numerical solver</legend>
+          <div className="field">
+            <label htmlFor="field-method">Method</label>
+            <select
+              id="field-method"
+              value={method}
+              onChange={(e) => setMethod(e.target.value as SolverSettings["method"])}
+            >
+              {SOLVER_METHODS.map((m) => (
+                <option key={m} value={m}>
+                  {m}
+                </option>
+              ))}
+            </select>
+          </div>
+          {SOLVER_FIELDS.map(field)}
+        </fieldset>
+      </MoreSettings>
       {apiError && (
         <p className="api-error" role="alert">
           {apiError}
@@ -156,35 +159,72 @@ export function ProjectileLab() {
     </form>
   );
 
+  const stale = result !== null && resultKey !== currentKey;
+  const shown = result && flightOf(result);
+  const aim = launchOf(toProjectileParameters(values));
+  const onAim = ({ speed, angle }: { speed: number; angle: number }) =>
+    setValues((prev) => ({
+      ...prev,
+      initial_speed: String(speed),
+      launch_angle_deg: String(angle),
+    }));
+
   return (
     <Workspace
+      tryThis={TRY_THIS.projectile}
+      fields={ALL_FIELDS}
+      runButton={
+        <button type="submit" form="lab-form" disabled={status === "running"}>
+          {status === "running" ? "Running…" : "Launch"}
+        </button>
+      }
       parameters={form}
+      result={result}
+      previous={previous}
       status={runStatus(status, result)}
-      staleNote={result && resultKey !== currentKey ? STALE_INPUTS_NOTE : null}
+      staleNote={stale ? STALE_INPUTS_NOTE : null}
+      notice={<ReferenceNotice run={referenceRun} current={result} modelIds={PAGE_MODELS} />}
       reference={
         (result || referenceRun.reference) && (
-          <ReferenceRunPanel run={referenceRun} current={result} modelIds={PAGE_MODELS} />
+          <ReferenceRunPanel run={referenceRun} current={result} />
+        )
+      }
+      scene={
+        !result || stale ? (
+          <>
+            <LaunchStage
+              label="The launcher, aimed with the current settings"
+              title="The launcher; drag the arrow or use the settings to aim it"
+              launch={aim}
+              before={shown}
+              onAim={onAim}
+            />
+            <RunBar />
+          </>
+        ) : (
+          <ProjectileScene
+            key={result.metadata.run_id}
+            t={result.series.t}
+            x={result.series.x_numerical}
+            y={result.series.y_numerical}
+            refT={result.series.t}
+            refX={result.series.x_analytical}
+            refY={result.series.y_analytical}
+            referenceLabel="Exact position at the numerical grid's times"
+            speed={result.series.speed_numerical}
+            launch={launchOf(result.parameters)}
+            range={result.analytical.range}
+            maxHeight={result.analytical.max_height}
+            before={previous && flightOf(previous)}
+          />
         )
       }
       visualisation={
         result && (
-          <>
-            <ProjectileCharts result={result} reference={referenceRun.response} />
-            <h3>Animation</h3>
-            <ProjectileScene
-              key={result.metadata.run_id}
-              t={result.series.t}
-              x={result.series.x_numerical}
-              y={result.series.y_numerical}
-              refT={result.series.t}
-              refX={result.series.x_analytical}
-              refY={result.series.y_analytical}
-              referenceLabel="Exact position at the numerical grid's times"
-            />
-          </>
+          <ProjectileCharts result={result} reference={referenceRun.response} previous={previous} />
         )
       }
-      results={result && <ProjectileSummary result={result} referenceRun={referenceRun} />}
+      results={result && <ProjectileSummary result={result} />}
       assumptions={result && <ProjectileAssumptions result={result} />}
       validation={result && <ProjectileValidation result={result} />}
       placeholders={{

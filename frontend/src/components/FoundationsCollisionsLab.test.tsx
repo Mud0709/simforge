@@ -5,6 +5,7 @@ import { afterEach, vi } from "vitest";
 import { FoundationsCollisionsLab } from "./FoundationsCollisionsLab";
 
 // Plotly needs a real browser; the E2E test draws the charts.
+vi.mock("./GraphTabs", async () => await import("./GraphTabs.all"));
 vi.mock("./PlotlyChart", () => ({
   PlotlyChart: ({ title }: { title: string }) => <div role="img" aria-label={title} />,
 }));
@@ -132,14 +133,14 @@ describe("FoundationsCollisionsLab", () => {
     expect(results.getByRole("row", { name: /Total momentum after/ })).toHaveTextContent(
       "IB syllabus (A.2)",
     );
-    expect(region("Visualisation").getByTestId("scene")).toBeInTheDocument();
+    expect(screen.getByTestId("scene")).toBeInTheDocument();
   });
 
   it("switches to the HL 2-D case and sends its eight inputs", async () => {
     const f = mockApi({ ...SAMPLE, setup: { kind: "collision_2d" }, frames: null });
     render(<FoundationsCollisionsLab />);
     await userEvent.click(screen.getByRole("button", { name: /Collision in a plane \(HL\)/ }));
-    expect(screen.getByLabelText(/v₁ y-component after/)).toBeInTheDocument();
+    expect(screen.getByLabelText(/^v₁ y-component after/)).toBeInTheDocument();
     await userEvent.click(screen.getByRole("button", { name: "Run" }));
     await screen.findByText(/Run complete/);
     expect(bodyOf(posts(f)[0] as unknown[])).toEqual({
@@ -164,7 +165,7 @@ describe("FoundationsCollisionsLab", () => {
   it("blocks e above 1 without calling the simulate endpoint", async () => {
     const f = mockApi();
     render(<FoundationsCollisionsLab />);
-    const e = screen.getByLabelText(/Coefficient of restitution/);
+    const e = screen.getByLabelText(/^Coefficient of restitution/);
     await userEvent.clear(e);
     await userEvent.type(e, "1.5");
     await userEvent.click(screen.getByRole("button", { name: "Run" }));

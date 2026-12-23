@@ -9,6 +9,7 @@ import {
   listFoundationsUncertaintyPresets,
   simulateFoundationsUncertainty,
 } from "@/lib/api/client";
+import { presetName } from "@/lib/presetName";
 import { validateField } from "@/lib/fields";
 import {
   type ErrorShape,
@@ -20,20 +21,24 @@ import {
   toUncertaintyRequest,
   visibleFields,
 } from "@/lib/foundations/uncertainty/fields";
+import { TRY_THIS } from "@/lib/workspace/tryThis";
 import { NumberField } from "./NumberField";
-import { ReferenceRunPanel } from "./ReferenceRunPanel";
+import { PresetButtons } from "./Presets";
+import { ReferenceNotice, ReferenceRunPanel } from "./ReferenceRunPanel";
 import {
   UncertaintyAssumptions,
   UncertaintyChart,
   UncertaintySummary,
   UncertaintyValidation,
 } from "./UncertaintyResults";
-import { STALE_INPUTS_NOTE, Workspace, runStatus } from "./Workspace";
+import { STALE_INPUTS_NOTE, Workspace, runStatus, usePreviousRun } from "./Workspace";
 import { useReferenceRun } from "./useReferenceRun";
 import { useReopenedRun } from "./useReopenedRun";
 
 const MODELS = ["physics.foundations.uncertainty"] as const;
 type Stored = Parameters<typeof toUncertaintyForm>[0];
+
+const SENTENCE_FIELDS = Object.values(UNCERTAINTY_FIELDS);
 
 /** IB Foundations P11, part 1: propagating uncertainties (Physics Tool 3). */
 export function UncertaintyLab() {
@@ -42,6 +47,7 @@ export function UncertaintyLab() {
   const [status, setStatus] = useState<"idle" | "running">("idle");
   const [apiError, setApiError] = useState<string | null>(null);
   const [result, setResult] = useState<FoundationsUncertaintyResponse | null>(null);
+  const previous = usePreviousRun(result);
   const [resultKey, setResultKey] = useState<string | null>(null);
   const [presets, setPresets] = useState<FoundationsUncertaintyPreset[]>([]);
   const [presetNote, setPresetNote] = useState<string | null>(null);
@@ -101,29 +107,22 @@ export function UncertaintyLab() {
   );
 
   const formView = (
-    <form onSubmit={onSubmit} noValidate aria-label="Simulation inputs">
+    <form id="lab-form" onSubmit={onSubmit} noValidate aria-label="Simulation inputs">
       {reopened.note && <p className="note">{reopened.note}</p>}
       {reopened.error && (
         <p className="api-error" role="alert">
           {reopened.error}
         </p>
       )}
-      {presets.length > 0 && (
-        <div className="presets" role="group" aria-label="Presets">
-          {presets.map((p) => (
-            <button
-              key={p.id}
-              type="button"
-              onClick={() => {
-                setForm(toUncertaintyForm(p.request as Stored));
-                setPresetNote(p.note);
-              }}
-            >
-              {p.id.replaceAll("_", " ")}
-            </button>
-          ))}
-        </div>
-      )}
+      <PresetButtons
+        presets={presets.map((p) => ({
+          name: presetName(p.id),
+          load: () => {
+            setForm(toUncertaintyForm(p.request as Stored));
+            setPresetNote(p.note);
+          },
+        }))}
+      />
       {presetNote && <p className="note">{presetNote}</p>}
       <fieldset>
         <legend>The measurements</legend>
@@ -162,9 +161,6 @@ export function UncertaintyLab() {
         {numberField("samples")}
         {numberField("seed")}
       </fieldset>
-      <button type="submit" disabled={status === "running"}>
-        {status === "running" ? "Running…" : "Run"}
-      </button>
       {apiError && (
         <p className="api-error" role="alert">
           {apiError}
@@ -175,12 +171,22 @@ export function UncertaintyLab() {
 
   return (
     <Workspace
+      tryThis={TRY_THIS.uncertainty}
+      fields={SENTENCE_FIELDS}
+      runButton={
+        <button type="submit" form="lab-form" disabled={status === "running"}>
+          {status === "running" ? "Running…" : "Run"}
+        </button>
+      }
       parameters={formView}
+      result={result}
+      previous={previous}
       status={runStatus(status, result)}
       staleNote={result && resultKey !== currentKey ? STALE_INPUTS_NOTE : null}
+      notice={<ReferenceNotice run={referenceRun} current={result} modelIds={MODELS} />}
       reference={
         (result || referenceRun.reference) && (
-          <ReferenceRunPanel run={referenceRun} current={result} modelIds={MODELS} />
+          <ReferenceRunPanel run={referenceRun} current={result} />
         )
       }
       visualisation={result && <UncertaintyChart result={result} />}

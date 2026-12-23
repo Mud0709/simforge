@@ -2,7 +2,7 @@ import { readFile } from "node:fs/promises";
 
 import { expect, test, type Page } from "@playwright/test";
 
-import { logRow, shownRunId } from "./helpers";
+import { drawsGraphs, holdStill, logRow, showGraph, shownRunId } from "./helpers";
 
 // Full stack for two-body orbits (roadmap 4.3): browser -> Next.js -> FastAPI -> Kepler's
 // equation -> SQLite. Expected values are closed forms worked here by hand, never read back from
@@ -44,7 +44,7 @@ const allNumbers = (text: string): number[] =>
 test("earth_sun: a, e and a period of 365.25 days (0.1 %), an almost circular orbit", async ({
   page,
 }) => {
-  await runPreset(page, "earth sun");
+  await runPreset(page, "Earth and Sun");
 
   const a = allNumbers((await rowText(page, /^Semi-major axis/)).replace("Semi-major axis a", ""));
   expect(Math.abs(a[0]! / (1.000001 * AU) - 1)).toBeLessThan(1e-6);
@@ -55,15 +55,14 @@ test("earth_sun: a, e and a period of 365.25 days (0.1 %), an almost circular or
   expect(Math.abs(Number(period) / 365.25 - 1)).toBeLessThan(1e-3);
 
   const vis = region(page, "Visualisation");
-  await expect(vis.locator(".chart .main-svg").first()).toBeVisible();
-  await expect(vis.locator(".chart")).toHaveCount(4);
-  await expect(vis.getByRole("img", { name: /^Areal velocity against time/ })).toBeVisible();
+  await drawsGraphs(vis, 4);
+  await showGraph(vis, /^Areal velocity against time/);
 });
 
 test("the third-law row shows both periods with the 'exact by construction' label", async ({
   page,
 }) => {
-  await runPreset(page, "earth sun");
+  await runPreset(page, "Earth and Sun");
   const row = results(page).getByRole("row", { name: /^Kepler's third law/ });
   await expect(row).toContainText("exact by construction; the independent check is in the tests");
   const [t, law] = allNumbers((await row.locator("td").first().textContent())!);
@@ -73,7 +72,7 @@ test("the third-law row shows both periods with the 'exact by construction' labe
 test("halley: a long ellipse, T = a^1.5 years and apoapsis / periapsis = (1 + e) / (1 - e)", async ({
   page,
 }) => {
-  await runPreset(page, "halley");
+  await runPreset(page, "Halley's comet");
 
   const days = Number((await rowText(page, /^Period T/)).match(/= ([\d.e-]+) days/)![1]);
   // 27 499 days (the page's masses include the comet's, a 1e-9 effect): 0.5 % covers au rounding.
@@ -88,21 +87,24 @@ test("halley: a long ellipse, T = a^1.5 years and apoapsis / periapsis = (1 + e)
   expect(Math.abs(apo[0]! / peri[0]! / ((1 + 0.967) / (1 - 0.967)) - 1)).toBeLessThan(1e-4);
   expect(Math.abs(peri[0]! / AU - 17.83 * (1 - 0.967))).toBeLessThan(1e-3);
 
-  await expect(region(page, "Visualisation").getByTestId("scene")).toBeVisible();
+  await expect(region(page, "Animation").getByTestId("scene")).toBeVisible();
 });
 
 test("equal_binary: the animation draws two bodies on opposite sides of a fixed barycentre", async ({
   page,
 }) => {
   await runPreset(page, "equal binary");
-  const vis = region(page, "Visualisation");
-  await expect(vis.getByTestId("body-1")).toBeVisible();
-  await expect(vis.getByTestId("body-2")).toBeVisible();
-  await expect(vis.getByTestId("barycentre")).toBeVisible();
+  const scene = region(page, "Animation");
+  await expect(scene.getByTestId("body-1")).toBeVisible();
+  await expect(scene.getByTestId("body-2")).toBeVisible();
+  await expect(scene.getByTestId("barycentre")).toBeVisible();
   const xy = async (n: number) => {
-    const b = vis.getByTestId(`body-${n}`);
+    const b = scene.getByTestId(`body-${n}`);
     return [Number(await b.getAttribute("data-x")), Number(await b.getAttribute("data-y"))];
   };
+  await holdStill(page);
+  const slider = scene.getByRole("slider", { name: "Time" });
+  await slider.press("Home");
   // At t = 0 (periapsis): body 2 at +0.25 au and body 1 at -0.25 au on the x axis.
   const [x2, y2] = await xy(2);
   const [x1, y1] = await xy(1);
@@ -111,7 +113,6 @@ test("equal_binary: the animation draws two bodies on opposite sides of a fixed 
   expect(Math.abs(y1!)).toBeLessThan(1e-3 * AU);
   expect(Math.abs(y2!)).toBeLessThan(1e-3 * AU);
   // At the last sample (two periods, back at periapsis) and mid-run they stay opposite.
-  const slider = vis.getByRole("slider", { name: "Time" });
   for (const key of ["End", "Home"]) {
     await slider.press(key);
     const [ax, ay] = await xy(1);
@@ -120,14 +121,14 @@ test("equal_binary: the animation draws two bodies on opposite sides of a fixed 
     expect(Math.abs(ay! + by!)).toBeLessThan(1e-9 * AU);
   }
   await slider.press("End");
-  await expect(vis.getByTestId("scene-caption")).toContainText("sample 401 of 401");
+  await expect(scene.getByTestId("scene-caption")).toContainText("sample 401 of 401");
 });
 
 test("few samples per period: the page says so and the animation says it skips", async ({
   page,
 }) => {
   await page.goto("/physics/orbits");
-  await page.getByRole("button", { name: "earth sun", exact: true }).click();
+  await page.getByRole("button", { name: "Earth and Sun", exact: true }).click();
   await page.locator("#field-n_samples").fill("20"); // 19 intervals in one period: below 50
   await page.getByRole("button", { name: "Run simulation" }).click();
   await shownRunId(page);
@@ -136,7 +137,7 @@ test("few samples per period: the page says so and the animation says it skips",
       .getByTestId("run-note")
       .filter({ hasText: /samples per period/ }),
   ).toBeVisible();
-  await expect(region(page, "Visualisation").getByTestId("scene-caption")).toContainText(
+  await expect(region(page, "Animation").getByTestId("scene-caption")).toContainText(
     "skip through the orbit",
   );
 });
@@ -144,7 +145,7 @@ test("few samples per period: the page says so and the animation says it skips",
 test("the CSV holds the samples: energy adds up and the areal velocity is flat", async ({
   page,
 }) => {
-  await runPreset(page, "earth sun");
+  await runPreset(page, "Earth and Sun");
   const download = page.waitForEvent("download");
   await results(page)
     .getByRole("button", { name: /^Download orbit samples/ })
@@ -201,7 +202,7 @@ test("a saved run reopens from the experiment log with its inputs, and runs noth
   await page.getByRole("link", { name: "Experiments" }).click();
   await page.getByRole("button", { name: "Physics" }).click();
   const row = logRow(page, runId);
-  await expect(row).toContainText("physics.orbits.two_body");
+  await expect(row).toContainText("Orbits");
   await row.getByRole("link", { name: "Open" }).click();
   await expect(page).toHaveURL(new RegExp(`/physics/orbits\\?run=${runId}`));
   await expect(page.getByText(/Loaded the inputs of run/)).toBeVisible();

@@ -1,6 +1,6 @@
 "use client";
 
-import { type FormEvent, useEffect, useState } from "react";
+import { type FormEvent, useEffect, useMemo, useState } from "react";
 
 import {
   ApiError,
@@ -10,6 +10,7 @@ import {
   listOrbitIntegratorPresets,
   simulateOrbitIntegrators,
 } from "@/lib/api/client";
+import { presetName } from "@/lib/presetName";
 import { type NumericFieldSpec, validateField } from "@/lib/fields";
 import {
   DEFAULT_STEPS_TEXT,
@@ -19,16 +20,19 @@ import {
   toIntegratorFormValues,
   toIntegratorRequest,
 } from "@/lib/orbits/integratorFields";
+import { TRY_THIS } from "@/lib/workspace/tryThis";
 import {
   IntegratorOrbitsAssumptions,
   IntegratorOrbitsCharts,
   IntegratorOrbitsSummary,
   IntegratorOrbitsValidation,
   METHOD_LABELS,
+  exactOrbitScene,
 } from "./IntegratorOrbitsResults";
 import { NumberField } from "./NumberField";
-import { ReferenceRunPanel } from "./ReferenceRunPanel";
-import { STALE_INPUTS_NOTE, Workspace, runStatus } from "./Workspace";
+import { PresetButtons } from "./Presets";
+import { ReferenceNotice, ReferenceRunPanel } from "./ReferenceRunPanel";
+import { STALE_INPUTS_NOTE, Workspace, runStatus, usePreviousRun } from "./Workspace";
 import { useReferenceRun } from "./useReferenceRun";
 import { useReopenedRun } from "./useReopenedRun";
 
@@ -45,6 +49,7 @@ export function IntegratorOrbitsLab() {
   const [running, setRunning] = useState(false);
   const [apiError, setApiError] = useState<string | null>(null);
   const [result, setResult] = useState<OrbitIntegratorResponse | null>(null);
+  const previous = usePreviousRun(result);
   const [resultKey, setResultKey] = useState<string | null>(null);
   const currentKey = JSON.stringify([values, stepsText, [...methods].sort()]);
   const referenceRun = useReferenceRun();
@@ -105,29 +110,22 @@ export function IntegratorOrbitsLab() {
   );
 
   const form = (
-    <form onSubmit={onSubmit} noValidate aria-label="Study inputs">
+    <form id="lab-form" onSubmit={onSubmit} noValidate aria-label="Study inputs">
       {reopened.note && <p className="note">{reopened.note}</p>}
       {reopened.error && (
         <p className="api-error" role="alert">
           {reopened.error}
         </p>
       )}
-      {presets.length > 0 && (
-        <div className="presets" role="group" aria-label="Presets">
-          {presets.map((p) => (
-            <button
-              key={p.id}
-              type="button"
-              onClick={() => {
-                setValues(toIntegratorFormValues(p.request));
-                setPresetNote(p.note);
-              }}
-            >
-              {p.id.replaceAll("_", " ")}
-            </button>
-          ))}
-        </div>
-      )}
+      <PresetButtons
+        presets={presets.map((p) => ({
+          name: presetName(p.id),
+          load: () => {
+            setValues(toIntegratorFormValues(p.request));
+            setPresetNote(p.note);
+          },
+        }))}
+      />
       {presetNote && <p className="note">{presetNote}</p>}
       <fieldset>
         <legend>The orbit (body 2 seen from body 1 at t = 0) and its length</legend>
@@ -170,9 +168,6 @@ export function IntegratorOrbitsLab() {
           )}
         </div>
       </fieldset>
-      <button type="submit" disabled={running}>
-        {running ? "Running…" : "Run study"}
-      </button>
       {apiError && (
         <p className="api-error" role="alert">
           {apiError}
@@ -181,16 +176,30 @@ export function IntegratorOrbitsLab() {
     </form>
   );
 
+  // Built once per run, so a form edit does not redraw it.
+  const scene = useMemo(() => result && exactOrbitScene(result), [result]);
+
   return (
     <Workspace
+      tryThis={TRY_THIS.orbitIntegrators}
+      fields={INTEGRATOR_FIELDS}
+      runButton={
+        <button type="submit" form="lab-form" disabled={running}>
+          {running ? "Running…" : "Run study"}
+        </button>
+      }
       parameters={form}
+      result={result}
+      previous={previous}
       status={runStatus(running ? "running" : "idle", result)}
       staleNote={result && resultKey !== currentKey ? STALE_INPUTS_NOTE : null}
+      notice={<ReferenceNotice run={referenceRun} current={result} modelIds={MODELS} />}
       reference={
         (result || referenceRun.reference) && (
-          <ReferenceRunPanel run={referenceRun} current={result} modelIds={MODELS} />
+          <ReferenceRunPanel run={referenceRun} current={result} />
         )
       }
+      scene={scene}
       visualisation={result && <IntegratorOrbitsCharts result={result} />}
       results={result && <IntegratorOrbitsSummary result={result} />}
       assumptions={result && <IntegratorOrbitsAssumptions result={result} />}

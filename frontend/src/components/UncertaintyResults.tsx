@@ -63,28 +63,6 @@ export function ibSteps(r: FoundationsUncertaintyResponse): string[] {
   ];
 }
 
-/** One plain sentence on the run, from its own numbers. */
-export function uncertaintySentence(r: FoundationsUncertaintyResponse): string {
-  const u = r.result;
-  const rounded = roundResult(u.value, u.ib_absolute);
-  const ib = `By the IB rule, ${symbol(r)} = ${formatSig(u.value)} ± ${formatSig(u.ib_absolute)}`;
-  const shown = rounded ? ` (written ${rounded[0]} ± ${rounded[1]})` : "";
-  const op = r.parameters.operation ?? "multiply";
-  // For +, − and a power of 1 the rule is exact (proved: the result is linear in each value);
-  // rounding in ib_gap must not say otherwise.
-  const gap =
-    op === "add" || op === "subtract" || (op === "power" && r.parameters.exponent === 1)
-      ? "exactly the true worst case"
-      : `the true worst case is ${formatSig(u.exact_deviation, 4)}, ` +
-        `${formatSig((100 * u.ib_gap) / u.ib_absolute, 2)} % more, because the rule drops small ` +
-        `second-order terms`;
-  return (
-    `${ib}${shown}: ${gap}. A typical result lies much closer: the random sample's standard ` +
-    `deviation is ${formatSig(u.mc_sd, 3)}, about ${formatSig((100 * u.mc_sd) / u.ib_absolute, 2)} ` +
-    `% of the IB range.`
-  );
-}
-
 function UncertaintyChartView({ result }: Props) {
   const u = result.result;
   const data = useMemo<Data[]>(() => {
@@ -111,7 +89,7 @@ function UncertaintyChartView({ result }: Props) {
         y: [0, 1, null, 0, 1],
         yaxis: "y2",
         mode: "lines",
-        name: "IB range f ± Δf",
+        name: "Range from the IB rule",
         line: { color: IB, width: 2, dash: "dash" },
       },
       {
@@ -133,9 +111,6 @@ function UncertaintyChartView({ result }: Props) {
   return (
     <>
       <PlotlyChart title="Where the results land" data={data} height={340} layout={layout} />
-      <p className="note" data-testid="uncertainty-sentence">
-        {uncertaintySentence(result)}
-      </p>
     </>
   );
 }

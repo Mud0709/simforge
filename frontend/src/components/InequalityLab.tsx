@@ -9,6 +9,7 @@ import {
   listInequalityPresets,
   simulateInequality,
 } from "@/lib/api/client";
+import { presetName } from "@/lib/presetName";
 import { type NumericFieldSpec, validateField } from "@/lib/fields";
 import {
   INEQUALITY_FIELDS,
@@ -17,6 +18,7 @@ import {
   toInequalityFormValues,
   toInequalityRequest,
 } from "@/lib/foundations/inequalityFields";
+import { TRY_THIS } from "@/lib/workspace/tryThis";
 import {
   InequalityAssumptions,
   InequalityCharts,
@@ -24,8 +26,9 @@ import {
   InequalityValidation,
 } from "./InequalityResults";
 import { NumberField } from "./NumberField";
-import { ReferenceRunPanel } from "./ReferenceRunPanel";
-import { STALE_INPUTS_NOTE, Workspace, runStatus } from "./Workspace";
+import { PresetButtons } from "./Presets";
+import { ReferenceNotice, ReferenceRunPanel } from "./ReferenceRunPanel";
+import { STALE_INPUTS_NOTE, Workspace, runStatus, usePreviousRun } from "./Workspace";
 import { useReferenceRun } from "./useReferenceRun";
 import { useReopenedRun } from "./useReopenedRun";
 
@@ -40,6 +43,7 @@ export function InequalityLab() {
   const [status, setStatus] = useState<"idle" | "running">("idle");
   const [apiError, setApiError] = useState<string | null>(null);
   const [result, setResult] = useState<InequalityResponse | null>(null);
+  const previous = usePreviousRun(result);
   const [resultKey, setResultKey] = useState<string | null>(null);
   const currentKey = JSON.stringify(values);
   const referenceRun = useReferenceRun();
@@ -101,41 +105,36 @@ export function InequalityLab() {
 
   const sharesError = touched ? errors.income_shares : null;
   const form = (
-    <form onSubmit={onSubmit} noValidate aria-label="Simulation inputs">
+    <form id="lab-form" onSubmit={onSubmit} noValidate aria-label="Simulation inputs">
       {reopened.note && <p className="note">{reopened.note}</p>}
       {reopened.error && (
         <p className="api-error" role="alert">
           {reopened.error}
         </p>
       )}
-      {presets.length > 0 && (
-        <div className="presets" role="group" aria-label="Presets">
-          {presets.map((p) => (
-            <button
-              key={p.id}
-              type="button"
-              onClick={() => {
-                setValues(toInequalityFormValues(p.request));
-                setPresetNote(p.note);
-              }}
-            >
-              {p.id.replaceAll("_", " ")}
-            </button>
-          ))}
-        </div>
-      )}
+      <PresetButtons
+        presets={presets.map((p) => ({
+          name: presetName(p.id),
+          load: () => {
+            setValues(toInequalityFormValues(p.request));
+            setPresetNote(p.note);
+          },
+        }))}
+      />
       {presetNote && <p className="note">{presetNote}</p>}
       <fieldset>
         <legend>Income of each equal-sized group</legend>
-        <label htmlFor="inequality-shares">Group incomes, poorest first</label>
-        <textarea
-          id="inequality-shares"
-          rows={2}
-          value={values.income_shares ?? ""}
-          aria-invalid={sharesError ? true : undefined}
-          aria-describedby="inequality-shares-help"
-          onChange={(e) => edit("income_shares", e.target.value)}
-        />
+        <div className="field">
+          <label htmlFor="inequality-shares">Group incomes, poorest first</label>
+          <textarea
+            id="inequality-shares"
+            rows={2}
+            value={values.income_shares ?? ""}
+            aria-invalid={sharesError ? true : undefined}
+            aria-describedby="inequality-shares-help"
+            onChange={(e) => edit("income_shares", e.target.value)}
+          />
+        </div>
         <p id="inequality-shares-help" className="note">
           2 to {MAX_GROUPS} numbers separated by commas or spaces (use a point for decimals): 5 for
           quintiles, 10 for deciles. Percentages or any other scale; only each group&apos;s share of
@@ -151,9 +150,6 @@ export function InequalityLab() {
         <legend>Tax and transfer</legend>
         {INEQUALITY_FIELDS.map(field)}
       </fieldset>
-      <button type="submit" disabled={status === "running"}>
-        {status === "running" ? "Running…" : "Run"}
-      </button>
       {apiError && (
         <p className="api-error" role="alert">
           {apiError}
@@ -164,12 +160,22 @@ export function InequalityLab() {
 
   return (
     <Workspace
+      tryThis={TRY_THIS.inequality}
+      fields={INEQUALITY_FIELDS}
+      runButton={
+        <button type="submit" form="lab-form" disabled={status === "running"}>
+          {status === "running" ? "Running…" : "Run"}
+        </button>
+      }
       parameters={form}
+      result={result}
+      previous={previous}
       status={runStatus(status, result)}
       staleNote={result && resultKey !== currentKey ? STALE_INPUTS_NOTE : null}
+      notice={<ReferenceNotice run={referenceRun} current={result} modelIds={MODELS} />}
       reference={
         (result || referenceRun.reference) && (
-          <ReferenceRunPanel run={referenceRun} current={result} modelIds={MODELS} />
+          <ReferenceRunPanel run={referenceRun} current={result} />
         )
       }
       visualisation={result && <InequalityCharts result={result} />}

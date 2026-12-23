@@ -1,7 +1,7 @@
 "use client";
 
 import type { Data } from "plotly.js";
-import { useMemo, useState } from "react";
+import { type ReactNode, useMemo, useState } from "react";
 
 import {
   ApiError,
@@ -12,13 +12,19 @@ import {
   runMonteCarlo,
 } from "@/lib/api/client";
 import { type NumericFieldSpec, spec, validateField } from "@/lib/fields";
+import { NK3_FIELDS, NK3_TABS } from "@/lib/economy/nk3Fields";
 import { formatSig } from "@/lib/format";
+import { TRY_THIS } from "@/lib/workspace/tryThis";
+import { Bench, BenchDetails } from "./Bench";
 import { ChecksTable } from "./ChecksTable";
 import { CsvDownloads } from "./CsvDownloads";
 import { EquationsList } from "./EquationsList";
+import { Graph, GraphTabs } from "./GraphTabs";
 import { IllustrativeNote } from "./IllustrativeNote";
 import { NumberField } from "./NumberField";
 import { PlotlyChart } from "./PlotlyChart";
+import { WhatHappened } from "./WhatHappened";
+import { usePreviousRun } from "./Workspace";
 
 /** One random shock as typed (text), and a reopened run's inputs. */
 export interface RandomShockValues {
@@ -44,7 +50,7 @@ const MAX_SEED = 2 ** 53 - 1; // mirrored from the server (JavaScript's safe ran
 const MAX_WORK = 1_000_000; // horizon × paths, mirrored from the server (plan D8)
 const DEFAULT_SHOCK: RandomShockValues = { kind: "demand", persistence: "0.8", sigma: "1" };
 
-const HORIZON = spec("MonteCarloRequest", "horizon", "Monte Carlo horizon", "periods");
+const HORIZON = spec("MonteCarloRequest", "horizon", "Horizon", "periods");
 const N_PATHS = spec("MonteCarloRequest", "n_paths", "Number of paths N", "paths");
 const SEED: NumericFieldSpec = {
   name: "seed",
@@ -75,10 +81,10 @@ const sigmaField = (i: number): NumericFieldSpec => ({
 });
 
 const SERIES = [
-  ["output_gap", "Output gap x", "x (log points from potential)"],
-  ["inflation_gap", "Inflation gap π̃", "π̃ (percentage points per period)"],
-  ["rate_gap", "Real-rate gap r̃", "r̃ (percentage points per period)"],
-  ["unemployment_gap", "Unemployment gap ũ", "ũ (percentage points)"],
+  ["output_gap", "Output gap x", "Output gap (log points, about % if small)"],
+  ["inflation_gap", "Inflation gap π̃", "Inflation gap (percentage points per period)"],
+  ["rate_gap", "Real-rate gap r̃", "Real-rate gap (percentage points per period)"],
+  ["unemployment_gap", "Unemployment gap ũ", "Unemployment gap (percentage points)"],
 ] as const;
 
 const BAND = "rgba(37, 99, 235, 0.15)";
@@ -96,8 +102,11 @@ const isWhole = (s: string) => /^\d+$/.test(s.trim());
 export function Nk3MonteCarloPanel({
   parameters,
   initial,
+  settings,
 }: {
   parameters: Nk3Parameters;
+  /** The fields that edit `parameters`, shown with the other settings. */
+  settings?: ReactNode;
   initial?: MonteCarloInputs;
 }) {
   const [shocks, setShocks] = useState<RandomShockValues[]>(initial?.shocks ?? [DEFAULT_SHOCK]);
@@ -108,6 +117,7 @@ export function Nk3MonteCarloPanel({
   const [running, setRunning] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [result, setResult] = useState<MonteCarloResponse | null>(null);
+  const previous = usePreviousRun(result);
 
   const shockErrors = shocks.map((s, i) => ({
     persistence: validateField(rhoField(s.kind, i), s.persistence),
@@ -153,7 +163,7 @@ export function Nk3MonteCarloPanel({
       return;
     }
     if (!paramsOk) {
-      setError("Fix the model parameters in the form above first.");
+      setError("Fix the economy and policy rule settings first.");
       return;
     }
     setRunning(true);
@@ -179,122 +189,136 @@ export function Nk3MonteCarloPanel({
   }
 
   return (
-    <section className="card" aria-labelledby="mc-heading">
-      <h2 id="mc-heading">Monte Carlo</h2>
-      <p className="note">
-        Random shocks hit the economy every period: each is e_t = ρ e_(t−1) + σ η_t with a fresh
-        normal draw η_t. Many paths are simulated from the steady state with the parameters of the
-        form above. The fan shows where the paths spread (Monte Carlo estimates); the dashed lines
-        show the exact 90 % band the model implies.
-      </p>
-      {shocks.map((s, i) => (
-        <fieldset key={i} className="shock-row">
-          <legend>Random shock {i + 1}</legend>
-          <div className="field">
-            <label htmlFor={`mc-kind-${i}`}>Kind (shock {i + 1})</label>
-            <select
-              id={`mc-kind-${i}`}
-              value={s.kind}
-              onChange={(e) => update(i, { kind: e.target.value })}
-            >
-              {KINDS.map(([id, name]) => (
-                <option key={id} value={id}>
-                  {name}
-                </option>
-              ))}
-            </select>
-          </div>
-          <NumberField
-            field={rhoField(s.kind, i)}
-            value={s.persistence}
-            error={touched ? (shockErrors[i]?.persistence ?? null) : null}
-            onChange={(v) => update(i, { persistence: v })}
-            idPrefix="mc-"
-          />
-          <NumberField
-            field={sigmaField(i)}
-            value={s.sigma}
-            error={touched ? (shockErrors[i]?.sigma ?? null) : null}
-            onChange={(v) => update(i, { sigma: v })}
-            idPrefix="mc-"
-          />
-          {shocks.length > 1 && (
+    <section aria-label="Monte Carlo">
+      <Bench
+        tryThis={TRY_THIS.monteCarlo}
+        answer={
+          result &&
+          !stale && <WhatHappened previous={previous} current={result} fields={CHANGE_FIELDS} />
+        }
+        empty="Set the random shocks and run. The spread of paths appears here as a fan."
+        controls={
+          <>
+            {shocks.map((s, i) => (
+              <fieldset key={i} className="shock-row">
+                <legend>Random shock {i + 1}</legend>
+                <div className="field">
+                  <label htmlFor={`mc-kind-${i}`}>Kind (shock {i + 1})</label>
+                  <select
+                    id={`mc-kind-${i}`}
+                    value={s.kind}
+                    onChange={(e) => update(i, { kind: e.target.value })}
+                  >
+                    {KINDS.map(([id, name]) => (
+                      <option key={id} value={id}>
+                        {name}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+                <NumberField
+                  field={rhoField(s.kind, i)}
+                  value={s.persistence}
+                  error={touched ? (shockErrors[i]?.persistence ?? null) : null}
+                  onChange={(v) => update(i, { persistence: v })}
+                  idPrefix="mc-"
+                />
+                <NumberField
+                  field={sigmaField(i)}
+                  value={s.sigma}
+                  error={touched ? (shockErrors[i]?.sigma ?? null) : null}
+                  onChange={(v) => update(i, { sigma: v })}
+                  idPrefix="mc-"
+                />
+                {shocks.length > 1 && (
+                  <button
+                    type="button"
+                    className="secondary"
+                    onClick={() => setShocks((prev) => prev.filter((_, j) => j !== i))}
+                  >
+                    Remove shock {i + 1}
+                  </button>
+                )}
+              </fieldset>
+            ))}
+            {shocks.length < MAX_SHOCKS && (
+              <button
+                type="button"
+                className="secondary"
+                onClick={() =>
+                  setShocks((prev) => [
+                    ...prev,
+                    {
+                      ...DEFAULT_SHOCK,
+                      kind: KINDS.find(([k]) => !prev.some((s) => s.kind === k))?.[0] ?? "demand",
+                    },
+                  ])
+                }
+              >
+                Add a random shock
+              </button>
+            )}
+            {touched && duplicate && (
+              <p className="field-error" role="alert">
+                Each kind may appear once: merge the shocks of the same kind.
+              </p>
+            )}
+            <NumberField
+              field={N_PATHS}
+              value={nPaths}
+              error={touched ? nError : null}
+              onChange={setNPaths}
+              idPrefix="mc-"
+            />
+            <NumberField
+              field={HORIZON}
+              value={horizon}
+              error={touched ? hError : null}
+              onChange={setHorizon}
+              idPrefix="mc-"
+            />
+            <NumberField
+              field={SEED}
+              value={seed}
+              error={touched ? seedError : null}
+              onChange={setSeed}
+              idPrefix="mc-"
+            />
             <button
               type="button"
-              onClick={() => setShocks((prev) => prev.filter((_, j) => j !== i))}
+              className="secondary"
+              onClick={() => setSeed(String(Math.floor(Math.random() * (MAX_SEED + 1))))}
             >
-              Remove shock {i + 1}
+              New seed
             </button>
-          )}
-        </fieldset>
-      ))}
-      {shocks.length < MAX_SHOCKS && (
-        <button
-          type="button"
-          onClick={() =>
-            setShocks((prev) => [
-              ...prev,
-              {
-                ...DEFAULT_SHOCK,
-                kind: KINDS.find(([k]) => !prev.some((s) => s.kind === k))?.[0] ?? "demand",
-              },
-            ])
-          }
-        >
-          Add a random shock
-        </button>
-      )}
-      {touched && duplicate && (
-        <p className="field-error" role="alert">
-          Each kind may appear once: merge the shocks of the same kind.
-        </p>
-      )}
-      <NumberField
-        field={N_PATHS}
-        value={nPaths}
-        error={touched ? nError : null}
-        onChange={setNPaths}
-        idPrefix="mc-"
-      />
-      <NumberField
-        field={HORIZON}
-        value={horizon}
-        error={touched ? hError : null}
-        onChange={setHorizon}
-        idPrefix="mc-"
-      />
-      <NumberField
-        field={SEED}
-        value={seed}
-        error={touched ? seedError : null}
-        onChange={setSeed}
-        idPrefix="mc-"
-      />
-      <button
-        type="button"
-        onClick={() => setSeed(String(Math.floor(Math.random() * (MAX_SEED + 1))))}
+            {touched && workError && (
+              <p className="field-error" role="alert">
+                {workError}
+              </p>
+            )}
+            {settings}
+            <button type="button" onClick={run} disabled={running}>
+              {running ? "Running…" : "Run Monte Carlo"}
+            </button>
+            {error && (
+              <p className="api-error" role="alert">
+                {error}
+              </p>
+            )}
+          </>
+        }
       >
-        New seed
-      </button>
-      {touched && workError && (
-        <p className="field-error" role="alert">
-          {workError}
-        </p>
-      )}
-      <button type="button" onClick={run} disabled={running}>
-        {running ? "Running…" : "Run Monte Carlo"}
-      </button>
-      {error && (
-        <p className="api-error" role="alert">
-          {error}
-        </p>
-      )}
-      {stale && (
-        <p className="note" role="status" data-testid="mc-stale">
-          These results are for earlier inputs. Run again to update them.
-        </p>
-      )}
-      {result && <MonteCarloResults result={result} />}
+        {result && (
+          <div className={stale ? "stale" : undefined}>
+            {stale && (
+              <p className="note" role="status" data-testid="mc-stale">
+                These results are for earlier inputs. Run again to update them.
+              </p>
+            )}
+            <MonteCarloResults result={result} />
+          </div>
+        )}
+      </Bench>
     </section>
   );
 }
@@ -313,6 +337,16 @@ const inputsOf = (r: MonteCarloResponse) => ({
   seed: r.seed,
 });
 
+/** Names for the change sentence. */
+const CHANGE_FIELDS = [
+  ...NK3_FIELDS.filter((f) => f.name !== "horizon"),
+  { name: "sigma", label: "Standard deviation σ", unit: "" },
+  { name: "persistence", label: "Persistence ρ", unit: "" },
+  N_PATHS,
+  HORIZON,
+  SEED,
+];
+
 function MonteCarloResults({ result }: { result: MonteCarloResponse }) {
   const tag = `Monte Carlo estimate (N ${result.n_paths}, seed ${result.seed})`;
   const charts = useMemo(
@@ -324,7 +358,7 @@ function MonteCarloResults({ result }: { result: MonteCarloResponse }) {
         const samples: Data[] = (result.sample_paths[key] ?? []).map((y, i) => ({
           x,
           y,
-          name: i === 0 ? "five sample paths" : `sample path ${i + 1}`,
+          name: i === 0 ? "Five possible futures" : `Possible future ${i + 1}`,
           showlegend: i === 0,
           legendgroup: "samples",
           mode: "lines",
@@ -335,7 +369,7 @@ function MonteCarloResults({ result }: { result: MonteCarloResponse }) {
           {
             x,
             y: b.q95,
-            name: "90 % band (5-95 %, estimate)",
+            name: "9 in 10 futures (from the runs)",
             mode: "lines",
             fill: "tonexty",
             fillcolor: BAND,
@@ -345,18 +379,24 @@ function MonteCarloResults({ result }: { result: MonteCarloResponse }) {
           {
             x,
             y: b.q75,
-            name: "50 % band (25-75 %, estimate)",
+            name: "Half of all futures (from the runs)",
             mode: "lines",
             fill: "tonexty",
             fillcolor: BAND_INNER,
             line: { width: 0 },
           },
-          { x, y: b.q50, name: "median (estimate)", mode: "lines", line: { color: MEDIAN } },
+          {
+            x,
+            y: b.q50,
+            name: "Middle future (from the runs)",
+            mode: "lines",
+            line: { color: MEDIAN },
+          },
           ...samples,
           {
             x,
             y: b.exact_upper_90,
-            name: "exact 90 % band",
+            name: "9 in 10 futures (exact)",
             mode: "lines",
             legendgroup: "exact",
             line: { color: EXACT, dash: "dash" },
@@ -364,7 +404,7 @@ function MonteCarloResults({ result }: { result: MonteCarloResponse }) {
           {
             x,
             y: b.exact_lower_90,
-            name: "exact 90 % band (lower)",
+            name: "9 in 10 futures (exact, lower)",
             showlegend: false,
             legendgroup: "exact",
             mode: "lines",
@@ -372,16 +412,16 @@ function MonteCarloResults({ result }: { result: MonteCarloResponse }) {
           },
         ];
         return (
-          <PlotlyChart
-            key={key}
-            title={title}
-            data={data}
-            height={320}
-            layout={{
-              xaxis: { title: { text: "Period" } },
-              yaxis: { title: { text: unit } },
-            }}
-          />
+          <Graph key={key} name={NK3_TABS[key]}>
+            <PlotlyChart
+              title={title}
+              data={data}
+              layout={{
+                xaxis: { title: { text: "Period" } },
+                yaxis: { title: { text: unit } },
+              }}
+            />
+          </Graph>
         );
       }),
     [result],
@@ -391,13 +431,13 @@ function MonteCarloResults({ result }: { result: MonteCarloResponse }) {
 
   return (
     <>
+      <GraphTabs>{charts}</GraphTabs>
       <IllustrativeNote note={result.illustrative_note} />
       <p className="note" data-testid="mc-tag">
         Shaded bands and the median are a {tag}. Dashed lines are exact (the model&apos;s Gaussian
         band). Bands are pointwise: at each period about 90 % of paths lie inside the 90 % band, but
         far fewer than 90 % of whole paths stay inside it at every period.
       </p>
-      <div className="chart-grid">{charts}</div>
       <div className="table-scroll">
         <table aria-label="Final period: estimates and exact values">
           <caption>
@@ -437,15 +477,17 @@ function MonteCarloResults({ result }: { result: MonteCarloResponse }) {
           </tbody>
         </table>
       </div>
-      <p className="note">
-        Generator: {result.generator}; draws: {result.draw_order}; NumPy {result.numpy_version}.
-        {" " + result.method_note}
-      </p>
-      <h3>Equations</h3>
-      <EquationsList equations={result.equations} />
-      <h3>Checks for this run</h3>
-      <ChecksTable checks={result.checks} />
       <CsvDownloads response={result} />
+      <BenchDetails checks={result.checks}>
+        <p className="note">
+          Generator: {result.generator}; draws: {result.draw_order}; NumPy {result.numpy_version}.
+          {" " + result.method_note}
+        </p>
+        <h3>Equations</h3>
+        <EquationsList equations={result.equations} />
+        <h3>Checks for this run</h3>
+        <ChecksTable checks={result.checks} />
+      </BenchDetails>
     </>
   );
 }

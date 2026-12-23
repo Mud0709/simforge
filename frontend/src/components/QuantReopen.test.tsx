@@ -9,13 +9,13 @@ import { vi } from "vitest";
 
 import { type ChosenDataset, QuantDataProvider, useQuantData } from "@/lib/quant/dataset";
 import { BacktestLab } from "./BacktestLab";
-import { CorrelationLab } from "./CorrelationLab";
+import { CorrelationCoverageLab, CorrelationLab } from "./CorrelationLab";
 import { ExploreLab } from "./ExploreLab";
-import { ForecastLab } from "./ForecastLab";
+import { ForecastCoverageLab, ForecastLab } from "./ForecastLab";
 import { OutOfSampleLab } from "./OutOfSampleLab";
 import { OverfitLab } from "./OverfitLab";
 import { QuantLab } from "./QuantLab";
-import { RegressionLab } from "./RegressionLab";
+import { RegressionCoverageLab, RegressionLab } from "./RegressionLab";
 import { SeriesLab } from "./SeriesLab";
 
 vi.mock("./PlotlyChart", () => ({
@@ -245,19 +245,19 @@ describe("reopening a saved run", () => {
     const seeds = { n: 44, replications: 300, seed: 9 };
     const cases: [ComponentType, string, object, string][] = [
       [
-        CorrelationLab,
+        CorrelationCoverageLab,
         "quant.stats.correlation.coverage",
         { ...seeds, rho: -0.4, confidence: 0.9, scenario: "t3" },
         "correlation-coverage-reopened",
       ],
       [
-        RegressionLab,
+        RegressionCoverageLab,
         "quant.stats.ols.coverage",
         { ...seeds, confidence: 0.9, scenario: "equal" },
         "regression-coverage-reopened",
       ],
       [
-        ForecastLab,
+        ForecastCoverageLab,
         "quant.series.forecast.coverage",
         { ...seeds, scenario: "ar1", horizon: 4, level: 0.8 },
         "forecast-coverage-reopened",

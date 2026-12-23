@@ -119,7 +119,9 @@ describe("SolowLab", () => {
       screen.getByRole("button", { name: "Download baseline and scenario paths (CSV)" }),
     ).toBeInTheDocument();
     expect(screen.getByText("Production is Cobb-Douglas.")).toBeInTheDocument();
-    expect(screen.getByRole("img", { name: /Capital per effective worker/ })).toBeInTheDocument();
+    expect(
+      screen.getByRole("img", { name: /Consumption per effective worker/ }),
+    ).toBeInTheDocument();
     const check = screen.getByTestId("check-identical_before_policy");
     expect(within(check).getByText("Pass")).toBeInTheDocument();
     expect(within(check).getByText("Exact identity")).toBeInTheDocument();
@@ -211,8 +213,6 @@ describe("SolowLab", () => {
     });
     render(<SolowLab />);
     await userEvent.click(screen.getByRole("button", { name: "Run model" }));
-    expect(await screen.findByRole("alert")).toHaveTextContent(
-      "parameters: no steady state for these rates",
-    );
+    expect(await screen.findByRole("alert")).toHaveTextContent("no steady state for these rates");
   });
 });

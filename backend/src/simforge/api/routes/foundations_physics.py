@@ -4,6 +4,7 @@
 
 from __future__ import annotations
 
+import math
 from typing import Any
 
 from fastapi import APIRouter
@@ -136,10 +137,8 @@ def _collisions_tolerances(inputs: dict[str, Any], summary: dict[str, Any]) -> d
 
 
 def _collisions_headline(s: dict[str, Any]) -> str:
-    return (
-        f"{s['kind']}: v1 ({fmt.sig(s['v1x'])}, {fmt.sig(s['v1y'])}) m/s, "
-        f"v2 ({fmt.sig(s['v2x'])}, {fmt.sig(s['v2y'])}) m/s, ΔKE {fmt.sig(s['ke_change'])} J"
-    )
+    first, second = math.hypot(s["v1x"], s["v1y"]), math.hypot(s["v2x"], s["v2y"])
+    return f"Speeds afterwards: {fmt.words(first)} m/s and {fmt.words(second)} m/s"
 
 
 COLLISIONS = ModelEntry(
@@ -213,11 +212,8 @@ def _gravity_tolerances(inputs: dict[str, Any], summary: dict[str, Any]) -> dict
 
 def _gravity_headline(s: dict[str, Any]) -> str:
     if s["kind"] == "circular_orbit":
-        return (
-            f"circular orbit: v {fmt.sig(s['speed'])} m/s, T {fmt.sig(s['period'])} s, "
-            f"E {fmt.sig(s['total_energy'])} J"
-        )
-    return f"field on a line: null point {fmt.sig(s['null_point'])} m from body 1"
+        return f"One orbit takes {fmt.duration(s['period'])}"
+    return f"The pulls cancel {fmt.words(s['null_point'])} m from body 1"
 
 
 GRAVITY = ModelEntry(
@@ -281,10 +277,8 @@ def _shm_tolerances(inputs: dict[str, Any], summary: dict[str, Any]) -> dict[str
 
 
 def _shm_headline(s: dict[str, Any]) -> str:
-    head = f"{s['kind']}: T {fmt.sig(s['period'])} s, v_max {fmt.sig(s['max_speed'])} m/s"
-    if "period_exact" in s:
-        head += f", exact T {fmt.sig(s['period_exact'])} s"
-    return head
+    # A pendulum's exact period when there is one; its small-angle formula is an approximation.
+    return f"One swing takes {fmt.duration(s.get('period_exact', s['period']))}"
 
 
 SHM = ModelEntry(
@@ -360,11 +354,9 @@ def _kinematics_tolerances(inputs: dict[str, Any], summary: dict[str, Any]) -> d
 
 def _kinematics_headline(s: dict[str, Any]) -> str:
     if s["kind"] == "line":
-        return f"line: v {fmt.sig(s['v_end'])} m/s, s {fmt.sig(s['s_end'])} m at the end"
-    return (
-        f"projectile: range {fmt.sig(s['range'])} m, flight {fmt.sig(s['time_of_flight'])} s, "
-        f"height {fmt.sig(s['max_height'])} m"
-    )
+        end, speed = (fmt.words(s[k]).replace("-", "−") for k in ("s_end", "v_end"))
+        return f"Ends at {end} m, moving at {speed} m/s"
+    return f"Landed {fmt.words(s['range'])} m away"
 
 
 KINEMATICS = ModelEntry(
@@ -438,10 +430,7 @@ def _decay_tolerances(inputs: dict[str, Any], summary: dict[str, Any]) -> dict[s
 
 
 def _decay_headline(s: dict[str, Any]) -> str:
-    head = f"λ {fmt.sig(s['decay_constant'])}, mean N at T½ {fmt.sig(s['mean_at_half_life'])}"
-    if s.get("half_life_fit") is not None:
-        head += f", fitted T½ {fmt.sig(s['half_life_fit'])}"
-    return head
+    return f"About {fmt.words(s['mean_at_half_life'])} nuclei left after one half-life"
 
 
 DECAY = ModelEntry(
@@ -509,10 +498,7 @@ def _uncertainty_tolerances(
 
 
 def _uncertainty_headline(s: dict[str, Any]) -> str:
-    return (
-        f"f {fmt.sig(s['value'])} ± {fmt.sig(s['ib_absolute'])} (IB), "
-        f"sample sd {fmt.sig(s['mc_sd'])}"
-    )
+    return f"Answer {fmt.plus_minus(s['value'], s['ib_absolute'])}"
 
 
 UNCERTAINTY = ModelEntry(
@@ -580,10 +566,8 @@ def _graphing_tolerances(inputs: dict[str, Any], summary: dict[str, Any]) -> dic
 
 
 def _graphing_headline(s: dict[str, Any]) -> str:
-    head = f"gradient {fmt.sig(s['gradient'])} ± {fmt.sig(s['gradient_uncertainty'])}"
-    if not s["line_fits_all"]:
-        head += " (no line fits every bar)"
-    return head
+    head = f"Gradient {fmt.plus_minus(s['gradient'], s['gradient_uncertainty'])}"
+    return head if s["line_fits_all"] else f"{head}, but no line fits every bar"
 
 
 GRAPHING = ModelEntry(

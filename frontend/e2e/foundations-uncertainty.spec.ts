@@ -1,6 +1,6 @@
 import { expect, test } from "@playwright/test";
 
-import { shownRunId } from "./helpers";
+import { drawsGraphs, shownRunId } from "./helpers";
 
 // Full stack for the IB uncertainty and graphing labs (Track A, P11): browser -> Next.js ->
 // FastAPI -> SQLite. Expected values are worked here, never read back from the page.
@@ -20,9 +20,7 @@ test("propagation defaults: IB 2.5, worst case 2.52, sample sd near 1.19; checks
   await page.goto("/foundations/physics/uncertainty");
   await page.getByRole("button", { name: "Run", exact: true }).click();
   await shownRunId(page);
-  await expect(page.getByRole("region", { name: "Visualisation" }).locator(".chart")).toHaveCount(
-    1,
-  );
+  await drawsGraphs(page.getByRole("region", { name: "Visualisation" }), 1);
   await expect(page.getByTestId("ib-absolute")).toContainText("2.5 (5 %)");
   await expect(page.getByTestId("exact-deviation")).toContainText("2.52");
   const sd = Number((await page.getByTestId("mc-sd").textContent())!.trim());
@@ -54,8 +52,8 @@ test("the no-line-fits preset says so and shows the fallback", async ({ page }) 
   await page.goto("/foundations/physics/graphing");
   await page.getByRole("button", { name: "no line fits" }).click();
   await page.getByRole("button", { name: "Run", exact: true }).click();
-  await expect(page.getByTestId("graphing-sentence")).toContainText(
-    "No straight line passes through every error bar",
+  await expect(page.getByTestId("why")).toContainText(
+    "no straight line passes through every error bar",
   );
   // Fallback: (1, 1.9) to (5, 10.0) gives 8.1/4 = 2.025.
   await expect(page.getByTestId("max-gradient")).toContainText("gradient 2.025");
@@ -70,9 +68,9 @@ test("a bad line in the data is named before anything is sent", async ({ page })
 
 test("the Physics page links to both labs", async ({ page }) => {
   await page.goto("/foundations/physics");
-  await page.getByRole("link", { name: "Open Propagating uncertainties" }).click();
+  await page.getByRole("link", { name: "Propagating uncertainties" }).click();
   await expect(page).toHaveURL(/\/foundations\/physics\/uncertainty$/);
   await page.goto("/foundations/physics");
-  await page.getByRole("link", { name: "Open Graphs with error bars" }).click();
+  await page.getByRole("link", { name: "Graphs with error bars" }).click();
   await expect(page).toHaveURL(/\/foundations\/physics\/graphing$/);
 });

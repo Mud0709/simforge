@@ -1,4 +1,4 @@
-Last updated: 2026-12-23, Next.js upgrade built on `fix/upgrade-nextjs`
+Last updated: 2026-12-23, new page layout and site pages built on `feature/simple-simulator-layout`
 Working branch: autopilot/working
 <!-- Overwrite after each meaningful task (skill simforge-status). Keep these headings: the
 start hook prints "Next action" and "Open decisions"; the fresh-session autopilot reads
@@ -9,14 +9,11 @@ other branch is warned by the start brief and shown this file from origin/<worki
 # SimForge handoff
 
 ## Next action
-Review and merge the Next.js upgrade (`fix/upgrade-nextjs`, 16.4.1 to 16.5.3, with the developer
-tools that had published advisories). PRs #73 and #74 (bug fixes) are merged. The new page layout
-(`feature/simple-simulator-layout`, PR #75) merges `main` and resolves the overlap. GitHub CI is
-the full check (decision 2026-12-10). Known red: none.
+PR #75 (`feature/simple-simulator-layout`, the new interface) holds the latest `main` (PRs #74 and
+#76 are merged) and is approved to merge once its CI is green. Then PR #77 (hosting setup).
+GitHub CI is the full check (decision 2026-12-10). Known red: none.
 
 ## Open decisions
-- **Next.js (2026-12-22):** upgraded in its own PR; `experimental.agentUpgrade` is off, so
-  Next.js does not write upgrade instructions into `frontend/AGENTS.md`. Upgrades stay a decision.
 - **Bug fixes (choices made, 2026-12-22):** a price that changes more than 1e12-fold in one
   period is refused by all three backtest endpoints; a drag rate above 0 but below 1e-200 1/s is
   refused with "use 0"; forward fill leaves gaps after an invalid cell missing; a robust error
@@ -29,22 +26,32 @@ the full check (decision 2026-12-10). Known red: none.
   `flatten` has no recursion cap; the ruleset without required checks is unchanged.
 - **Cloud Playwright:** use `http://localhost:3000` as the base URL (127.0.0.1 never hydrates).
 
-## Last task: second review, independent of the first (2026-12-22)
-- **Charts that misled:** a text column such as "$1,100.13" was drawn on a number line and lost
-  its "(all other values)" bar; the correlation matrix drew columns named 2019, 2020, 2030 with
-  false sizes. Both axes are now categories.
-- **Crash:** out-of-sample and overfitting answered 500 on a file with one dated row.
-- **Clearer refusals:** an empty file; a wrong delimiter (names the likely one); a cleaning step
-  left blank (names the step and box); a series shorter than the longest window (no negative
-  period counts).
-- **Small:** no overflow warning for an unrepresentable OLS slope; the AIC level is documented
-  as relative.
-- **Not done, noted:** display findings on the new layout go to that branch; a run cannot be
-  cancelled; the discs view has no error when a reopened run is missing; late refusal in the
-  resonance sweep; the gas default takes about 13 s; choosing the same file twice does nothing.
+## Last task: the new interface on every page (2026-12-23)
+- **Layout:** settings left; moving scene, one graph at a time and key numbers right; the rest folded
+  below (ARCHITECTURE decision 11). 14 new pages for studies that sat below another page.
+- **Question and answer:** every page asks one question and answers it after a run; the projectile
+  also gives a reason for each setting. Tested against separately computed runs.
+- **Site pages:** home (small launcher and the questions), Experiments, guide, FAQ, About, footer.
+- **Lettered points:** the places an answer mentions carry the same letter on the graph
+  (`lib/workspace/points.ts`), on every graph of the page that shows them, bars included. A
+  landing that rounding left just under the ground is drawn on it. Thicker lines, plain legends,
+  axes named in words that wrap to fit a phone.
+- **Runs:** named as they are saved; the log's one-line results are plain sentences
+  (`core/formatting.py`). Guide, questions and About fill the page width.
+- **Quant pages** with no data offer a suited sample. No model or equation change.
+- **First-visitor fixes:** presets and switched cases are named; the change sentence follows the
+  setting that changed; curve names sit on the AD-AS lines; multiplied data moves the shown mean;
+  "Try this" fits the chosen case; every overfitting rule starts runnable; refusals use plain names.
+- **Next in a follow-up:** errors shown below the screen, and reopened Quant runs asking for data.
+- **Checks:** Vitest 1,389 and Playwright 254 pass;
+  backend API, scripts and formatting tests pass; types, lint, format and build clean.
+- **Warnings stay visible:** a failed check, an early stop or a note about an untidy file is said
+  beside the key numbers.
+- **Not done, noted:** Halley's path has visible corners near the Sun (samples are equally spaced
+  in time, so they are sparse where the comet is fastest).
 
 ## Learning handoff
-- **What it is:** fixes for charts and messages that were wrong for ordinary, untidy files.
-- **Key concept:** "2019" can be a number or a name. A chart library guesses which; the program
-  knows, so it must say.
-- **Trade-off:** a guess is convenient until it is wrong silently; stating the type costs one line.
+- **What it is:** a page that answers "what did my change do?" before it shows every number.
+- **Key concept:** change one setting at a time. The page names a cause only when one input moved.
+- **Trade-off:** folding results away makes a page calm but can hide a failed check, so warnings
+  are lifted out of the fold.

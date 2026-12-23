@@ -5,9 +5,12 @@ import { memo, useMemo } from "react";
 
 import type { FoundationsKinematicsResponse } from "@/lib/api/client";
 import { formatSig } from "@/lib/format";
+import { heightMarks, pathMarks } from "@/lib/workspace/flightMarks";
+import { followPath, followTime } from "@/lib/workspace/follow";
 import { AssumptionsList } from "./AssumptionsList";
 import { ChecksTable } from "./ChecksTable";
 import { CsvDownloads } from "./CsvDownloads";
+import { Graph, GraphTabs } from "./GraphTabs";
 import { PlotlyChart } from "./PlotlyChart";
 import { Reproducibility } from "./Reproducibility";
 import { ProjectileScene } from "./animation/ProjectileScene";
@@ -37,89 +40,146 @@ function ChartsView({ result: r }: Props) {
   const path = useMemo(() => {
     const c = r.projectile_curves;
     if (!c) return null;
-    const out: Data[] = [{ x: c.x, y: c.y, name: "No air resistance", mode: "lines" } as Data];
+    const out: Data[] = [{ x: c.x, y: c.y, name: "With no air", mode: "lines" } as Data];
     if (c.drag_x && c.drag_y) {
       out.push({
         x: c.drag_x,
         y: c.drag_y,
-        name: "With drag (beyond IB)",
+        name: "With air resistance (beyond IB)",
         mode: "lines",
         line: { dash: "dash" },
       } as Data);
     }
     const vel: Data[] = [
-      { x: c.t, y: c.vx, name: "vₓ (constant)", mode: "lines" } as Data,
-      { x: c.t, y: c.vy, name: "v_y (falls by g each second)", mode: "lines" } as Data,
+      { x: c.t, y: c.vx, name: "Horizontal velocity", mode: "lines" } as Data,
+      { x: c.t, y: c.vy, name: "Vertical velocity", mode: "lines" } as Data,
     ];
-    return { out, vel };
-  }, [r.projectile_curves]);
+    const p = r.projectile;
+    if (!p) return null;
+    const flight = { ...c, maxHeight: p.max_height, range: p.range, flightTime: p.time_of_flight };
+    out.push(pathMarks(flight));
+    const height = [{ x: c.t, y: c.y, name: "Height", mode: "lines" } as Data, heightMarks(flight)];
+    return { out, vel, height };
+  }, [r.projectile_curves, r.projectile]);
 
   if (line) {
     return (
-      <>
-        <PlotlyChart
-          title="Displacement, velocity and acceleration against time"
-          data={line}
-          layout={{
-            grid: { rows: 3, columns: 1, pattern: "coupled" },
-            xaxis: { title: { text: "t (s)" } },
-            yaxis: { title: { text: "s (m)" } },
-            yaxis2: { title: { text: "v (m/s)" } },
-            yaxis3: { title: { text: "a (m/s²)" } },
-          }}
-        />
-        <p className="note">
-          The gradient of each graph is the one below it; the area under each graph is the change in
-          the one above it.
-        </p>
-      </>
+      <GraphTabs>
+        <Graph name="Motion graphs">
+          <PlotlyChart
+            title="Displacement, velocity and acceleration against time"
+            data={line}
+            height={480}
+            layout={{
+              grid: { rows: 3, columns: 1, pattern: "coupled" },
+              xaxis: { title: { text: "Time (s)" } },
+              yaxis: { title: { text: "Displacement s (m)" } },
+              yaxis2: { title: { text: "Velocity v (m/s)" } },
+              yaxis3: { title: { text: "Acceleration a (m/s²)" } },
+            }}
+          />
+          <p className="note">
+            The gradient of each graph gives the graph below it. The area under each graph gives the
+            change in the graph above it.
+          </p>
+        </Graph>
+      </GraphTabs>
     );
   }
   if (path && r.projectile_curves) {
     const c = r.projectile_curves;
-    const ref =
-      c.drag_t && c.drag_x && c.drag_y
-        ? {
-            t: c.drag_t,
-            x: c.drag_x,
-            y: c.drag_y,
-            label: "with drag, main lab's solution (beyond IB)",
-          }
-        : { t: c.t, x: c.x, y: c.y, label: "the same path (no drag set)" };
     return (
-      <>
-        <PlotlyChart
-          title="Path of the projectile"
-          data={path.out}
-          layout={{
-            xaxis: { title: { text: "x (m)" } },
-            yaxis: { title: { text: "y (m)" }, scaleanchor: "x" },
-          }}
-        />
-        <PlotlyChart
-          title="Velocity components against time: independent motions"
-          data={path.vel}
-          layout={{
-            xaxis: { title: { text: "t (s)" } },
-            yaxis: { title: { text: "velocity (m/s)" } },
-          }}
-        />
-        <h3>Animation</h3>
-        <ProjectileScene
-          key={r.metadata.run_id}
-          t={c.t}
-          x={c.x}
-          y={c.y}
-          refT={ref.t}
-          refX={ref.x}
-          refY={ref.y}
-          referenceLabel={ref.label}
-          bodyLabel="no air resistance, closed form (suvat)"
-        />
-      </>
+      <GraphTabs>
+        <Graph name="Path">
+          <PlotlyChart
+            title="Path of the projectile"
+            data={path.out}
+            layout={{
+              xaxis: { title: { text: "Distance (m)" } },
+              yaxis: { title: { text: "Height (m)" }, rangemode: "tozero" },
+            }}
+            follow={followPath(c.t, c.x, c.y)}
+          />
+        </Graph>
+        <Graph name="Height">
+          <PlotlyChart
+            title="Height against time"
+            data={path.height}
+            layout={{
+              xaxis: { title: { text: "Time (s)" } },
+              yaxis: { title: { text: "Height (m)" }, rangemode: "tozero" },
+            }}
+            follow={followTime}
+          />
+        </Graph>
+        <Graph name="Velocity">
+          <PlotlyChart
+            title="Horizontal and vertical velocity against time (no air)"
+            data={path.vel}
+            layout={{
+              xaxis: { title: { text: "Time (s)" } },
+              yaxis: { title: { text: "Velocity (m/s)" } },
+            }}
+            follow={followTime}
+          />
+        </Graph>
+      </GraphTabs>
     );
   }
   return null;
+}
+
+/** The animated flight, for a projectile case; a line case has no picture of its own. */
+export function kinematicsScene(
+  r: FoundationsKinematicsResponse,
+  previous: FoundationsKinematicsResponse | null,
+) {
+  const c = r.projectile_curves;
+  const p = r.projectile;
+  const m = r.setup;
+  if (!c || !p || m.kind !== "projectile") return null;
+  const drag = c.drag_t && c.drag_x && c.drag_y;
+  const ref = drag
+    ? {
+        t: c.drag_t as number[],
+        x: c.drag_x as number[],
+        y: c.drag_y as number[],
+        label: "with drag, main lab's solution (beyond IB)",
+      }
+    : { t: c.t, x: c.x, y: c.y, label: "the same path (no drag set)" };
+  const old = previous?.projectile_curves;
+  return (
+    <ProjectileScene
+      key={r.metadata.run_id}
+      t={c.t}
+      x={c.x}
+      y={c.y}
+      speed={c.vx.map((v, i) => Math.hypot(v, c.vy[i] as number))}
+      refT={ref.t}
+      refX={ref.x}
+      refY={ref.y}
+      referenceLabel={ref.label}
+      ghostLabel={drag ? "with drag" : ""}
+      bodyLabel="no air resistance, closed form (suvat)"
+      launch={{
+        speed: m.speed ?? 0,
+        angle: m.angle_deg ?? 0,
+        height: m.height ?? 0,
+        gravity: m.g ?? 9.81,
+      }}
+      range={p.range}
+      maxHeight={p.max_height}
+      before={
+        old
+          ? {
+              x: old.x,
+              y: old.y,
+              ...(previous.projectile ? { range: previous.projectile.range } : {}),
+            }
+          : null
+      }
+    />
+  );
 }
 
 type Row = [string, string, string, string];

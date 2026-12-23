@@ -1,23 +1,34 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 
+import { ModelPage } from "@/components/ModelPage";
 import { CorrelationLab } from "@/components/CorrelationLab";
 
 export const metadata: Metadata = { title: "Correlation" };
 
 export default function CorrelationPage() {
   return (
-    <>
-      <header className="page-header">
-        <p className="eyebrow">Quant Research Lab</p>
-        <h1>Correlation</h1>
-        <p>
-          Measure how strongly pairs of numeric columns move together, with p-values and confidence
-          intervals that state their assumptions. Then check those intervals by simulation: how
-          often does a 95% interval really contain the true correlation? Correlation is not
-          causation, and a straight-line measure can miss a curved relationship.
-        </p>
-      </header>
+    <ModelPage
+      title="Correlation"
+      lead="Which columns move together?"
+      links={<Link href="/quant/correlation/coverage">Test how often the interval is right</Link>}
+      about={
+        <>
+          <p>
+            Pearson&apos;s r says how closely two columns follow a straight line, from −1 to 1.
+            Spearman&apos;s r_s does the same with the order of the values, so it also picks up a
+            curve that only rises or only falls. The interval shows how far r could be from its true
+            value.
+          </p>
+          <p>
+            Limits: a correlation never shows that one column causes the other. The intervals assume
+            the rows don&apos;t affect each other, which is often false for data in time order.
+          </p>
+        </>
+      }
+      foldAbout
+    >
       <CorrelationLab />
-    </>
+    </ModelPage>
   );
 }

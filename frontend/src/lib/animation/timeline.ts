@@ -38,10 +38,17 @@ export function clockAt(anchor: ClockAnchor, now: number): number {
   return Math.min(anchor.tau0 + anchor.rate * (now - anchor.wall0), anchor.tEnd);
 }
 
-/** The 1-2-5 rate list 1e-5 .. 1e5 (model seconds per wall second), ascending (D5). */
-export const RATES: readonly number[] = Array.from({ length: 11 }, (_, k) => k - 5)
+/**
+ * The 1-2-5 rate list 1e-12 .. 1e10 (model seconds per wall second), ascending (D5, widened so
+ * a gas of nanoseconds and an orbit of decades both play in seconds).
+ */
+export const RATES: readonly number[] = Array.from({ length: 23 }, (_, k) => k - 12)
   .flatMap((e) => [1, 2, 5].map((m) => Number(`${m}e${e}`)))
-  .filter((r) => r <= 1e5);
+  .filter((r) => r <= 1e10);
+
+/** The rates worth offering for a run: up to about 100 times slower or faster than its default. */
+export const ratesNear = (rate: number): readonly number[] =>
+  RATES.filter((r) => r >= rate / 101 && r <= rate * 101);
 
 const TARGET_PLAYBACK_S = 8;
 

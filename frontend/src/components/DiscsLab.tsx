@@ -19,13 +19,17 @@ import {
   toDiscsFormValues,
   toDiscsRequest,
 } from "@/lib/collisions/discs_fields";
+import { presetName } from "@/lib/presetName";
 import { type NumericFieldSpec, validateField } from "@/lib/fields";
+import { TRY_THIS } from "@/lib/workspace/tryThis";
 import { DiscsAssumptions, DiscsCharts, DiscsSummary, DiscsValidation } from "./DiscsResults";
 import { NumberField } from "./NumberField";
-import { ReferenceRunPanel } from "./ReferenceRunPanel";
-import { STALE_INPUTS_NOTE, Workspace, runStatus } from "./Workspace";
+import { PresetButtons } from "./Presets";
+import { ReferenceNotice, ReferenceRunPanel } from "./ReferenceRunPanel";
+import { STALE_INPUTS_NOTE, Workspace, runStatus, usePreviousRun } from "./Workspace";
 import { DiscScene } from "./animation/DiscScene";
 import { useReferenceRun } from "./useReferenceRun";
+import { useReopenedRun } from "./useReopenedRun";
 
 const MODELS = ["physics.collisions.discs"] as const;
 const INITIAL = toDiscsFormValues({});
@@ -34,12 +38,20 @@ type DiscRow = Record<DiscKey, string>;
 
 interface Props {
   /** A saved discs run to load (reopened by the page), and the page's note or error about it. */
-  reopenedRun?: LoggedRun | null;
-  reopened?: { note: string | null; error: string | null };
+  reopenedRun: LoggedRun | null;
+  reopened: { note: string | null; error: string | null };
 }
 
-/** Discs in a box (roadmap 4.2): the second view of the collisions page. */
-export function DiscsLab({ reopenedRun = null, reopened }: Props) {
+const SENTENCE_FIELDS = [...DISCS_FIELDS, ...Object.values(DISC_FIELDS)];
+
+/** Discs in a box (roadmap 4.2). A reopened run remounts the form with its inputs. */
+export function DiscsLab() {
+  const [run, setRun] = useState<LoggedRun | null>(null);
+  const reopened = useReopenedRun(MODELS, (r) => setRun(r));
+  return <DiscsForm key={run?.run_id} reopenedRun={run} reopened={reopened} />;
+}
+
+function DiscsForm({ reopenedRun, reopened }: Props) {
   // A reopened run's inputs fill the form; the page remounts this view for each run.
   const [init] = useState(() =>
     reopenedRun
@@ -54,6 +66,7 @@ export function DiscsLab({ reopenedRun = null, reopened }: Props) {
   const [status, setStatus] = useState<"idle" | "running">("idle");
   const [apiError, setApiError] = useState<string | null>(null);
   const [result, setResult] = useState<DiscsResponse | null>(null);
+  const previous = usePreviousRun(result);
   const [resultKey, setResultKey] = useState<string | null>(null);
   const currentKey = JSON.stringify([values, discs]);
   const referenceRun = useReferenceRun();
@@ -141,29 +154,22 @@ export function DiscsLab({ reopenedRun = null, reopened }: Props) {
     ]);
 
   const form = (
-    <form onSubmit={onSubmit} noValidate aria-label="Simulation inputs">
-      {reopened?.note && <p className="note">{reopened.note}</p>}
-      {reopened?.error && (
+    <form id="lab-form" onSubmit={onSubmit} noValidate aria-label="Simulation inputs">
+      {reopened.note && <p className="note">{reopened.note}</p>}
+      {reopened.error && (
         <p className="api-error" role="alert">
           {reopened.error}
         </p>
       )}
-      {presets.length > 0 && (
-        <div className="presets" role="group" aria-label="Presets">
-          {presets.map((p) => (
-            <button
-              key={p.id}
-              type="button"
-              onClick={() => {
-                load(p.request);
-                setPresetNote(p.note);
-              }}
-            >
-              {p.id.replaceAll("_", " ")}
-            </button>
-          ))}
-        </div>
-      )}
+      <PresetButtons
+        presets={presets.map((p) => ({
+          name: presetName(p.id),
+          load: () => {
+            load(p.request);
+            setPresetNote(p.note);
+          },
+        }))}
+      />
       {presetNote && <p className="note">{presetNote}</p>}
       <fieldset>
         <legend>Discs (centres inside the box, not touching)</legend>
@@ -200,9 +206,6 @@ export function DiscsLab({ reopenedRun = null, reopened }: Props) {
         <legend>Box, collisions and run</legend>
         {DISCS_FIELDS.map(field)}
       </fieldset>
-      <button type="submit" disabled={status === "running"}>
-        {status === "running" ? "Running…" : "Run simulation"}
-      </button>
       {apiError && (
         <p className="api-error" role="alert">
           {apiError}
@@ -213,44 +216,52 @@ export function DiscsLab({ reopenedRun = null, reopened }: Props) {
 
   return (
     <Workspace
+      tryThis={TRY_THIS.discs}
+      fields={SENTENCE_FIELDS}
+      runButton={
+        <button type="submit" form="lab-form" disabled={status === "running"}>
+          {status === "running" ? "Running…" : "Run simulation"}
+        </button>
+      }
       parameters={form}
+      result={result}
+      previous={previous}
       status={runStatus(status, result)}
       staleNote={result && resultKey !== currentKey ? STALE_INPUTS_NOTE : null}
+      notice={<ReferenceNotice run={referenceRun} current={result} modelIds={MODELS} />}
       reference={
         (result || referenceRun.reference) && (
-          <ReferenceRunPanel run={referenceRun} current={result} modelIds={MODELS} />
+          <ReferenceRunPanel run={referenceRun} current={result} />
         )
       }
-      visualisation={
+      scene={
         result && (
-          <>
-            <DiscsCharts result={result} />
-            <h3>Animation</h3>
-            <DiscScene
-              key={result.metadata.run_id}
-              t={result.samples.t}
-              x={result.samples.x}
-              y={result.samples.y}
-              radii={result.discs.map((d) => d.radius)}
-              boxWidth={result.box_width}
-              boxHeight={result.box_height}
-              eventTimes={result.events.map((e) => e.t)}
-              eventsTotal={result.events_total}
-              framesSkipCollisions={result.frames_skip_collisions}
-            />
-          </>
+          <DiscScene
+            key={result.metadata.run_id}
+            t={result.samples.t}
+            x={result.samples.x}
+            y={result.samples.y}
+            vx={result.samples.vx}
+            vy={result.samples.vy}
+            radii={result.discs.map((d) => d.radius)}
+            boxWidth={result.box_width}
+            boxHeight={result.box_height}
+            eventTimes={result.events.map((e) => e.t)}
+            eventsTotal={result.events_total}
+            framesSkipCollisions={result.frames_skip_collisions}
+          />
         )
       }
+      visualisation={result && <DiscsCharts result={result} />}
       results={result && <DiscsSummary result={result} />}
       assumptions={result && <DiscsAssumptions result={result} />}
       validation={result && <DiscsValidation result={result} />}
       placeholders={{
         visualisation:
-          "Pick a preset or set the discs, then run. The paths of the centres, momentum and " +
-          "energy, and an animation of the discs appear here.",
+          "Pick a preset or set the discs, then run. The discs move here, with graphs of their " +
+          "paths, momentum and energy.",
         results:
-          "The number of collisions, why the run stopped, the momentum and energy bookkeeping " +
-          "and the table of collisions.",
+          "Run it to see the momentum and energy before and after, and a table of the collisions.",
         assumptions: "The model's assumptions are listed with every run.",
         validation:
           "Each run checks that momentum and energy balance, that no discs overlap, and that " +

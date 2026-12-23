@@ -14,8 +14,8 @@ import { STALE_INPUTS_NOTE } from "./Workspace";
  * "Visualisation", "Results", "Assumptions", "Validation".
  *
  * Parameters (labels as OrbitsLab, defaults from the contract): "Mass m₁", "Mass m₂",
- * "Relative position x₀", "Relative position y₀", "Relative velocity vₓ₀",
- * "Relative velocity v_y0", "Orbits" (20); a textarea labelled "Steps per orbit" whose default
+ * "Relative position x₀", "Relative position y₀", "Relative velocity, x",
+ * "Relative velocity, y", "Orbits" (20); a textarea labelled "Steps per orbit" whose default
  * text is the backend's default list 100, 1000 (ASSUMED: the server's default_factory); one
  * checkbox per method named /^Euler/, /^RK4/, /^Symplectic Euler/, /^Velocity Verlet/ (all four
  * checked); the button "Run study" (POST /api/v1/physics/orbits/integrators/simulate with the
@@ -27,7 +27,7 @@ import { STALE_INPUTS_NOTE } from "./Workspace";
  * Visualisation: four PlotlyChart charts, `title` = aria-label: "Largest energy error against
  * orbit" (layout.yaxis.type "log"), "Angular-momentum error against orbit", "Phase error against
  * orbit", "Last orbit against the exact ellipse". Each has, per run with data, a trace named by
- * the method id followed by a non-word character or nothing (e.g. "euler, 100 steps/orbit").
+ * the method name first (e.g. "Euler, 100 steps/orbit").
  * The energy chart draws the response's energy_envelope (4.4 review fix: a symplectic method's
  * error swings within each orbit, so orbit-end values alone hide its band): x = bin end t_end /
  * period (orbits), y = max(|lo|, |hi|) of the bin, zero values left out. The angular-momentum
@@ -48,6 +48,7 @@ import { STALE_INPUTS_NOTE } from "./Workspace";
 type Trace = { name?: string; x?: number[]; y?: number[] };
 type Chart = { data: Trace[]; layout: { yaxis?: { type?: string } } };
 const charts = new Map<string, Chart>();
+vi.mock("./GraphTabs", async () => await import("./GraphTabs.all"));
 vi.mock("./PlotlyChart", () => ({
   PlotlyChart: ({
     title,
@@ -290,7 +291,9 @@ async function setText(el: HTMLElement, text: string) {
 }
 /** The traces of one chart that belong to this method (its id, then a non-word character or end). */
 const tracesOf = (chart: string, method: string) =>
-  charts.get(chart)!.data.filter((t) => new RegExp(`^${method}(\\W|$)`).test(t.name ?? ""));
+  charts
+    .get(chart)!
+    .data.filter((t) => new RegExp(`^${method.replace("_", " ")}(\\W|$)`, "i").test(t.name ?? ""));
 /** The y value at orbit k on any of the method's traces (undefined if none has that point). */
 const yAt = (chart: string, method: string, k: number) => {
   for (const t of tracesOf(chart, method)) {
@@ -323,8 +326,8 @@ describe("IntegratorOrbitsLab: the form", () => {
     expect(field(/^Mass m₂/)).toHaveValue("5.9722e+24");
     expect(field(/^Relative position x₀/)).toHaveValue("147099733358.89624");
     expect(field(/^Relative position y₀/)).toHaveValue("0");
-    expect(field(/^Relative velocity vₓ₀/)).toHaveValue("0");
-    expect(field(/^Relative velocity v_y0/)).toHaveValue("30286.35009294769");
+    expect(field(/^Relative velocity, x/)).toHaveValue("0");
+    expect(field(/^Relative velocity, y/)).toHaveValue("30286.35009294769");
     expect(field(/^Orbits/)).toHaveValue("20");
     expect((field(/^Steps per orbit/) as HTMLTextAreaElement).value).toMatch(
       /^\s*100\s*,\s*1000\s*$/,
@@ -452,9 +455,7 @@ describe("IntegratorOrbitsLab: the charts (acceptance 1)", () => {
     mockApi();
     render(<IntegratorOrbitsLab />);
     await runStudy();
-    expect(
-      region("Visualisation").getByRole("heading", { name: /Animation: the exact orbit/ }),
-    ).toBeInTheDocument();
+    expect(screen.getByRole("img", { name: "Animated two-body orbit" })).toBeInTheDocument();
   });
 
   it("a stopped run's curve ends at the orbit it reached (rk4 at 40 steps: orbit 4)", async () => {
@@ -572,18 +573,18 @@ describe("IntegratorOrbitsLab: the presets", () => {
   it("shows one button per preset the server lists", async () => {
     mockApi({ presets: PRESETS });
     render(<IntegratorOrbitsLab />);
-    expect(await screen.findByRole("button", { name: "earth sun" })).toBeInTheDocument();
-    expect(screen.getByRole("button", { name: "eccentric 0 7" })).toBeInTheDocument();
+    expect(await screen.findByRole("button", { name: "Earth and Sun" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "eccentric (e = 0.7)" })).toBeInTheDocument();
   });
 
   it("a preset loads its orbit fields and note, keeps the steps, and sends nothing", async () => {
     const fetchMock = mockApi({ presets: PRESETS });
     render(<IntegratorOrbitsLab />);
     await setText(field(/^Steps per orbit/), "30, 60");
-    await userEvent.click(await screen.findByRole("button", { name: "eccentric 0 7" }));
+    await userEvent.click(await screen.findByRole("button", { name: "eccentric (e = 0.7)" }));
     expect(field(/^Mass m₁/)).toHaveValue("2e+30");
     expect(field(/^Relative position x₀/)).toHaveValue("45000000000");
-    expect(field(/^Relative velocity v_y0/)).toHaveValue("55000");
+    expect(field(/^Relative velocity, y/)).toHaveValue("55000");
     expect(screen.getByText(PRESETS[1]!.note)).toBeInTheDocument();
     expect((field(/^Steps per orbit/) as HTMLTextAreaElement).value).toMatch(/30\D+60/);
     expect(posts(fetchMock)).toHaveLength(0);
@@ -630,8 +631,8 @@ describe("IntegratorOrbitsLab: reopening a saved run with ?run= (acceptance 4)",
     expect(field(/^Mass m₂/)).toHaveValue("4e+29");
     expect(field(/^Relative position x₀/)).toHaveValue("250000000000");
     expect(field(/^Relative position y₀/)).toHaveValue("10000000000");
-    expect(field(/^Relative velocity vₓ₀/)).toHaveValue("-100");
-    expect(field(/^Relative velocity v_y0/)).toHaveValue("22000");
+    expect(field(/^Relative velocity, x/)).toHaveValue("-100");
+    expect(field(/^Relative velocity, y/)).toHaveValue("22000");
     expect(field(/^Orbits/)).toHaveValue("7");
     expect((field(/^Steps per orbit/) as HTMLTextAreaElement).value).toMatch(/12\D+34\D+56/);
     expect(screen.getByRole("checkbox", { name: /^Euler/ })).not.toBeChecked();
@@ -647,6 +648,6 @@ describe("IntegratorOrbitsLab: reopening a saved run with ?run= (acceptance 4)",
     mockApi({ experiment: record("physics.orbits.two_body", {}) });
     open();
     render(<IntegratorOrbitsLab />);
-    expect(await screen.findByRole("alert")).toHaveTextContent(/does not show/);
+    expect(await screen.findByRole("alert")).toHaveTextContent(/can't open here/);
   });
 });

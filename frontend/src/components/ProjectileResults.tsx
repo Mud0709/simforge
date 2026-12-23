@@ -6,16 +6,16 @@ import { memo, useMemo } from "react";
 import type { ErrorMetric, ModelResponse, ProjectileResponse } from "@/lib/api/client";
 import { formatExp, formatSig } from "@/lib/format";
 import { overlayFor, referenceTraces } from "@/lib/reference/overlay";
+import { heightMarks, pathMarks } from "@/lib/workspace/flightMarks";
+import { followPath, followTime } from "@/lib/workspace/follow";
 import { AssumptionsList } from "./AssumptionsList";
-import { AngleSweepPanel } from "./AngleSweepPanel";
 import { ChecksTable } from "./ChecksTable";
 import { CsvDownloads } from "./CsvDownloads";
+import { Graph, GraphTabs } from "./GraphTabs";
 import { PlotlyChart } from "./PlotlyChart";
 import { Reproducibility } from "./Reproducibility";
-import type { ReferenceRun } from "./useReferenceRun";
 
 const ANALYTICAL = "#2563eb";
-const NUMERICAL = "#ea580c";
 
 type MetricKey = "flight_time" | "range" | "max_height" | "impact_speed";
 const METRICS: { key: MetricKey; label: string; unit: string }[] = [
@@ -35,9 +35,13 @@ type Props = { result: ProjectileResponse };
 function ProjectileChartsView({
   result,
   reference = null,
-}: Props & { reference?: ModelResponse | null }) {
-  const { numerical, series } = result;
-  const overlay = useMemo(() => overlayFor(reference, "physics.projectile"), [reference]);
+  previous = null,
+}: Props & { reference?: ModelResponse | null; previous?: ModelResponse | null }) {
+  const { series } = result;
+  const overlay = useMemo(
+    () => overlayFor(reference, "physics.projectile", previous),
+    [reference, previous],
+  );
 
   const trajectory = useMemo<Data[]>(
     () => [
@@ -45,20 +49,38 @@ function ProjectileChartsView({
       {
         x: series.x_analytical,
         y: series.y_analytical,
-        name: "Analytical",
+        name: "This throw",
         mode: "lines",
         line: { color: ANALYTICAL, width: 2 },
       },
-      {
-        // Show every ~20th sample as a marker so both curves stay visible where they overlap.
-        x: series.x_numerical.filter((_, i) => i % 20 === 0),
-        y: series.y_numerical.filter((_, i) => i % 20 === 0),
-        name: `Numerical (${numerical.method})`,
-        mode: "markers",
-        marker: { color: NUMERICAL, size: 7, symbol: "circle-open", line: { width: 2 } },
-      },
     ],
-    [series, numerical.method, overlay],
+    [series, overlay],
+  );
+
+  const flight = useMemo(
+    () => ({
+      t: series.t,
+      x: series.x_analytical,
+      y: series.y_analytical,
+      maxHeight: result.analytical.max_height,
+      range: result.analytical.range,
+      flightTime: result.analytical.flight_time,
+    }),
+    [series, result],
+  );
+  const path = useMemo(() => [...trajectory, pathMarks(flight)], [trajectory, flight]);
+  const height = useMemo<Data[]>(
+    () => [
+      {
+        x: series.t,
+        y: series.y_analytical,
+        name: "Height",
+        mode: "lines",
+        line: { color: ANALYTICAL, width: 2 },
+      },
+      heightMarks(flight),
+    ],
+    [series, flight],
   );
 
   const energy = useMemo<Data[]>(() => {
@@ -81,40 +103,55 @@ function ProjectileChartsView({
   }, [series, overlay]);
 
   return (
-    <>
-      <h3>Trajectory</h3>
-      <PlotlyChart
-        title="Trajectory: height against horizontal distance"
-        data={trajectory}
-        layout={{
-          xaxis: { title: { text: "x (m)" } },
-          yaxis: { title: { text: "y (m)" }, rangemode: "tozero" },
-        }}
-      />
-
-      <h3>Energy budget</h3>
-      <PlotlyChart
-        title="Energy against time"
-        data={energy}
-        layout={{
-          xaxis: { title: { text: "t (s)" } },
-          yaxis: { title: { text: "Energy (J)" } },
-        }}
-      />
-      <p className="note">
-        The dashed line should be flat: energy lost to drag is accounted for, so any drift is
-        numerical error (integration error, plus interpolation between solver steps).
-      </p>
-    </>
+    <GraphTabs>
+      <Graph name="Path">
+        <PlotlyChart
+          title="Trajectory: height against horizontal distance"
+          data={path}
+          layout={{
+            xaxis: { title: { text: "Distance (m)" } },
+            yaxis: { title: { text: "Height (m)" }, rangemode: "tozero" },
+          }}
+          follow={followPath(series.t, series.x_numerical, series.y_numerical)}
+        />
+        <p className="note">
+          The line comes from the exact formula. The same throw worked out in small steps is
+          compared with it under Full results, checks and assumptions.
+        </p>
+      </Graph>
+      <Graph name="Height">
+        <PlotlyChart
+          title="Height against time"
+          data={height}
+          layout={{
+            xaxis: { title: { text: "Time (s)" } },
+            yaxis: { title: { text: "Height (m)" }, rangemode: "tozero" },
+          }}
+          follow={followTime}
+        />
+      </Graph>
+      <Graph name="Energy">
+        <PlotlyChart
+          title="Energy against time"
+          data={energy}
+          layout={{
+            xaxis: { title: { text: "Time (s)" } },
+            yaxis: { title: { text: "Energy (J)" } },
+          }}
+          follow={followTime}
+        />
+        <p className="note">
+          The dashed line should be flat: energy lost to drag is accounted for, so any drift is
+          numerical error (integration error, plus interpolation between solver steps).
+        </p>
+      </Graph>
+    </GraphTabs>
   );
 }
 
-/** Results: the exact flight quantities, and the launch-angle sweep built on them. */
-export function ProjectileSummary({
-  result,
-  referenceRun,
-}: Props & { referenceRun?: ReferenceRun }) {
-  const { analytical, metadata } = result;
+/** Results: the exact flight quantities. */
+export function ProjectileSummary({ result }: Props) {
+  const { analytical } = result;
   return (
     <>
       <dl className="stats">
@@ -129,12 +166,6 @@ export function ProjectileSummary({
       </dl>
       <p className="note">{analytical.method_note}</p>
       <CsvDownloads response={result} />
-      {/* Keyed by run, so a new simulation clears any earlier sweep. */}
-      <AngleSweepPanel
-        key={metadata.run_id}
-        parameters={result.parameters}
-        referenceRun={referenceRun}
-      />
     </>
   );
 }

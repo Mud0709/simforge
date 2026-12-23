@@ -13,12 +13,14 @@ import { StrictMode } from "react";
 import { vi } from "vitest";
 
 import { IntegratorLab } from "./IntegratorLab";
+import { AngleSweepLab } from "./AngleSweepPanel";
 import { ProjectileLab } from "./ProjectileLab";
 import { QuantLab } from "./QuantLab";
 import { SolowLab } from "./SolowLab";
 import PROFILE from "./fixtures/messySurveyProfile.json";
 
 const plotly = vi.hoisted(() => ({ react: vi.fn(), purge: vi.fn() }));
+vi.mock("./GraphTabs", async () => await import("./GraphTabs.all"));
 vi.mock("plotly.js-dist-min", () => ({ default: plotly }));
 
 type Trace = {
@@ -201,7 +203,8 @@ const TRAJECTORY = "Trajectory: height against horizontal distance";
 const ENERGY = "Energy against time";
 
 const SIMULATE = "POST /api/v1/physics/projectile/simulate";
-const runSimulation = () => userEvent.click(screen.getByRole("button", { name: "Run simulation" }));
+const runSimulation = () =>
+  userEvent.click(screen.getByRole("button", { name: /^(Launch|Run simulation)$/ }));
 
 describe("pinning a run as the reference run", () => {
   it("puts a saved run's id in the URL as ?ref= and draws it under the run", async () => {
@@ -351,7 +354,10 @@ describe("opening a page with ?ref=", () => {
       model_version: "1.0.0",
       created_at: "2026-10-23T10:00:00+00:00",
       input_hash: "a".repeat(64),
-      inputs: { parameters: { initial_speed: 33 } },
+      inputs: {
+        parameters: { initial_speed: 33 },
+        solver: { method: "DOP853", rtol: 1e-10, atol: 1e-10 },
+      },
       summary: {},
       environment: {},
       record_version: 2,
@@ -411,7 +417,7 @@ describe("opening a page with ?ref=", () => {
     render(<ProjectileLab />);
     const alert = await screen.findByRole("alert");
     expect(alert).toHaveTextContent(/reference run gone/i);
-    expect(alert).toHaveTextContent(detail);
+    expect(alert).toHaveTextContent(detail.replace("run_id", "run id"));
 
     await runSimulation();
     expect(await screen.findByText("Analytical vs numerical")).toBeInTheDocument();
@@ -460,6 +466,7 @@ function sweep(runId: string, angles: number[], ranges: number[]) {
     best_range: 9,
     vacuum_best_angle_deg: 45,
     vacuum_best_range: 40.79,
+    checks: [],
     method_note: "Exact.",
     metadata: metadata(runId, true),
   };
@@ -468,21 +475,17 @@ function sweep(runId: string, angles: number[], ranges: number[]) {
 it("overlays a reference angle sweep on the sweep chart", async () => {
   mockApi({
     ...outputs("ref-sweep", sweep("recomputed", [0, 30, 60, 90], [0, 7, 6, 0])),
-    [SIMULATE]: { body: CURRENT },
     "POST /api/v1/physics/projectile/angle-sweep": {
       body: sweep("sweep-now", [0, 45, 90], [0, 12, 0]),
     },
   });
-  openPage("/physics/projectile?ref=ref-sweep");
-  render(<ProjectileLab />);
-  await runSimulation();
+  openPage("/physics/projectile/best-angle?ref=ref-sweep");
+  render(<AngleSweepLab />);
   await userEvent.click(await screen.findByRole("button", { name: "Sweep launch angle" }));
 
   const [trace] = await drawnReference("Range against launch angle");
   expect(trace!.x).toEqual([0, 30, 60, 90]);
   expect(trace!.y).toEqual([0, 7, 6, 0]);
-  // A sweep is not a trajectory: nothing is drawn on the projectile's own charts.
-  expect(referenceTraces(TRAJECTORY)).toEqual([]);
 });
 
 function studyRun(h: number, error: number | null) {

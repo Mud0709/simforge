@@ -1,6 +1,9 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 
+import { ModuleCards } from "@/components/ModuleCards";
+import { MATHS } from "@/lib/nav/foundations";
+
 export const metadata: Metadata = { title: "IB Foundations: Quant" };
 
 /** IB Foundations, Quant modules (Track A): IB Mathematics analysis and approaches. */
@@ -8,20 +11,16 @@ export default function FoundationsQuantPage() {
   return (
     <>
       <header className="page-header">
-        <p className="eyebrow">IB Foundations</p>
+        <p className="eyebrow">
+          <Link href="/foundations">IB Foundations</Link>
+        </p>
         <h1>Quant: statistics for IB Maths</h1>
         <p>
-          Short statistics modules for IB Maths. Each number on the page says how it was worked out,
-          and you can save a run and open it again later.
+          Short statistics simulations for IB Maths. Each number says how it was worked out, and
+          every run is saved so you can open it again later.
         </p>
       </header>
-      <ul>
-        <li>
-          <Link href="/foundations/quant/descriptive">Describing data the IB way</Link>: mean,
-          median, mode, quartiles, standard deviation, outliers and box plots, and the effect of y =
-          a x + b (Maths AA 4.2-4.3).
-        </li>
-      </ul>
+      <ModuleCards modules={MATHS} />
     </>
   );
 }

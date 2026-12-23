@@ -5,6 +5,7 @@ import { afterEach, vi } from "vitest";
 import { FoundationsShmLab } from "./FoundationsShmLab";
 
 // Plotly needs a real browser; the E2E test draws the charts.
+vi.mock("./GraphTabs", async () => await import("./GraphTabs.all"));
 vi.mock("./PlotlyChart", () => ({
   PlotlyChart: ({ title }: { title: string }) => <div role="img" aria-label={title} />,
 }));
@@ -141,7 +142,7 @@ describe("FoundationsShmLab", () => {
     const energy = results.getByRole("row", { name: /Total energy/ });
     expect(energy).toHaveTextContent("0.1 J");
     expect(energy).toHaveTextContent("IB C.1 (HL)");
-    expect(region("Visualisation").getByTestId("scene")).toBeInTheDocument();
+    expect(screen.getByTestId("scene")).toBeInTheDocument();
   });
 
   it("switches to the pendulum and sends its five inputs", async () => {
@@ -166,7 +167,7 @@ describe("FoundationsShmLab", () => {
     const f = mockApi();
     render(<FoundationsShmLab />);
     await userEvent.click(screen.getByRole("button", { name: "Simple pendulum" }));
-    const th = screen.getByLabelText(/Angular amplitude/);
+    const th = screen.getByLabelText(/^Angular amplitude/);
     await userEvent.clear(th);
     await userEvent.type(th, "120");
     await userEvent.click(screen.getByRole("button", { name: "Run" }));

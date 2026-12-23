@@ -2,7 +2,7 @@ import { readFile } from "node:fs/promises";
 
 import { type Page, expect, test } from "@playwright/test";
 
-import { shownRunId } from "./helpers";
+import { drawsGraphs, navLink, showGraph, shownRunId } from "./helpers";
 
 // Roadmap 3.1, slice 4, end to end: browser -> Next.js -> FastAPI -> NumPy -> SQLite. The
 // expected numbers are closed forms written here from the plan's D1 (Y_t = A + bY_{t-1},
@@ -25,7 +25,7 @@ type Trace = { name?: string; type?: string; x?: number[]; y?: number[]; line?: 
  * After a rerun the chart is drawn again, and Plotly attaches `data` to the new div only once it
  * has plotted, so wait for it before reading. */
 const traces = async (page: Page, title: string) => {
-  const chart = page.getByRole("img", { name: title });
+  const chart = await showGraph(page, title);
   await expect
     .poll(() => chart.evaluate((el) => Array.isArray((el as unknown as { data?: Trace[] }).data)), {
       message: `${title}: Plotly has attached its traces`,
@@ -38,10 +38,7 @@ test("the multiplier page: default run, both Y paths, dY and dY*, rounds, budget
   page,
 }) => {
   await page.goto("/");
-  await page
-    .getByRole("navigation", { name: "Main" })
-    .getByRole("link", { name: "Multiplier", exact: true })
-    .click();
+  await (await navLink(page, "Economics", "Multiplier")).click();
   await expect(page).toHaveURL(/\/economy\/multiplier$/);
   await expect(page.getByRole("heading", { name: "Multiplier model" })).toBeVisible();
   await page.getByRole("button", { name: "Run model" }).click();
@@ -73,20 +70,19 @@ test("the multiplier page: default run, both Y paths, dY and dY*, rounds, budget
 
   // Four charts, drawn by the real Plotly.
   const vis = region(page, "Visualisation");
-  await expect(vis.locator(".chart")).toHaveCount(4);
-  await expect(vis.locator(".chart .main-svg").first()).toBeVisible();
+  await drawsGraphs(vis, 4);
 
-  const y = await traces(page, "Output Y: baseline and scenario");
-  const base = y.find((t) => t.name === "Baseline")!;
-  const scen = y.find((t) => t.name === "Scenario")!;
+  const y = await traces(page, "Output Y: with and without the change");
+  const base = y.find((t) => t.name === "Without the change")!;
+  const scen = y.find((t) => t.name === "With the change")!;
   expect(base.y!.length).toBe(41);
   // Baseline is the steady state Y* = A/w at every period; before the shock both paths agree.
   for (const v of base.y!) expect(Math.abs(v - 400 / w) / (400 / w)).toBeLessThan(1e-9);
   expect(scen.y!.slice(0, 5)).toEqual(base.y!.slice(0, 5));
   expect(scen.y![40]! - base.y![40]!).toBeGreaterThan(0);
 
-  const d = await traces(page, "Deviation ΔY from baseline");
-  const dy = d.find((t) => t.name === "ΔY")!;
+  const d = await traces(page, "Change in output ΔY");
+  const dy = d.find((t) => t.name === "Change in output")!;
   const star = d.find((t) => /ΔY\*/.test(t.name ?? ""))!;
   expect(star.line?.dash).toBe("dash");
   for (const v of star.y!) expect(Math.abs(v - 10 / w) / (10 / w)).toBeLessThan(1e-9);
@@ -104,7 +100,7 @@ test("the multiplier page: default run, both Y paths, dY and dY*, rounds, budget
   }
 
   // Budget balance, baseline: tau Y* + T - G = 0.2 x 400/w - 200.
-  const bb = (await traces(page, "Budget balance")).find((t) => t.name === "Baseline")!;
+  const bb = (await traces(page, "Budget balance")).find((t) => t.name === "Without the change")!;
   expect(Math.abs(bb.y![0]! - (0.2 * (400 / w) - 200))).toBeLessThan(1e-9 * 400);
 
   // E1-E6 under Assumptions; the five checks under Validation, none failing.
@@ -195,7 +191,7 @@ test("save, reopen from ?run=, pin as the reference run, and export CSV", async 
   const runId = await shownRunId(page);
 
   // The reference is drawn faded and dashed on the Y chart, and one input differs.
-  const faded = (await traces(page, "Output Y: baseline and scenario"))
+  const faded = (await traces(page, "Output Y: with and without the change"))
     .map((t) => t as Trace & { opacity?: number })
     .filter((t) => t.name === "reference run");
   expect(faded.length).toBeGreaterThanOrEqual(1);

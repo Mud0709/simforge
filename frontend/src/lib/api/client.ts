@@ -252,16 +252,31 @@ function blankRecipeField(d: { loc?: (string | number)[]; type?: string }): stri
   return `Step ${index + 1}: fill in "${String(field).replace(/_/g, " ")}"`;
 }
 
+/**
+ * launch_angle_deg as the page says it: launch angle. Text in quotes is a column or a value the
+ * reader typed, so it stays as it is.
+ */
+const plainNames = (text: string) =>
+  text.replace(/"[^"]*"|'[^']*'|“[^”]*”|(?<![\w.])[a-z][a-z0-9]+(?:_[a-z0-9]+)+\b/g, (word) =>
+    /^["'“]/.test(word) ? word : word.replace(/_deg$/, "").replaceAll("_", " "),
+  );
+
+/** Groups of the request that the reader never sees: only the setting inside has a name. */
+const GROUPS = new Set<string | number>(["body", "parameters", "setup", "solver", "options"]);
+
 export function describeError(detail: FastApiDetail | undefined, status: number): string {
-  if (typeof detail === "string") return detail;
+  if (typeof detail === "string") return plainNames(detail);
   if (Array.isArray(detail) && detail.length > 0) {
     return detail
       .map((d) => {
         const blank = blankRecipeField(d);
         if (blank) return blank;
-        // Drop the "body" prefix FastAPI adds; keep the field path the user recognises.
-        const field = (d.loc ?? []).filter((p) => p !== "body").join(".");
-        const msg = (d.msg ?? "invalid value").replace(/^Value error, /, "");
+        // Keep the part of the field path the user recognises, counting from 1 as the page does.
+        const field = (d.loc ?? [])
+          .filter((p) => !GROUPS.has(p))
+          .map((p) => (typeof p === "number" ? p + 1 : plainNames(p)))
+          .join(" ");
+        const msg = plainNames((d.msg ?? "invalid value").replace(/^Value error, /, ""));
         return field ? `${field}: ${msg}` : msg;
       })
       .join("; ");

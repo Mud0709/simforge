@@ -1,7 +1,7 @@
 "use client";
 
 import type { Data } from "plotly.js";
-import { useEffect, useMemo, useState } from "react";
+import { type ReactNode, useEffect, useMemo, useState } from "react";
 
 import {
   ApiError,
@@ -14,12 +14,17 @@ import {
 } from "@/lib/api/client";
 import { INK } from "@/lib/charts/ink";
 import { type NumericFieldSpec, spec, validateField } from "@/lib/fields";
+import { NK3_FIELDS } from "@/lib/economy/nk3Fields";
 import { formatSig } from "@/lib/format";
+import { TRY_THIS } from "@/lib/workspace/tryThis";
+import { Bench, BenchDetails } from "./Bench";
 import { ChecksTable } from "./ChecksTable";
 import { CsvDownloads } from "./CsvDownloads";
+import { Graph, GraphTabs } from "./GraphTabs";
 import { IllustrativeNote } from "./IllustrativeNote";
 import { NumberField } from "./NumberField";
 import { PlotlyChart } from "./PlotlyChart";
+import { WhatHappened } from "./WhatHappened";
 
 /** A reopened run's inputs, as typed text (except the choices). */
 export interface SensitivityInputs {
@@ -60,6 +65,8 @@ const SHORT: Record<string, string> = {
   beta: "β",
   preset: "the shock",
 };
+/** On a graph a parameter goes by its name in the form, such as "Phillips slope κ". */
+const named = (p: string) => NK3_FIELDS.find((f) => f.name === p)?.label ?? SHORT[p] ?? p;
 // The parameters' own bounds, read from the API contract (the sweep must stay inside them).
 const BOUNDS = Object.fromEntries(
   PARAMS.map(([p]) => {
@@ -68,7 +75,7 @@ const BOUNDS = Object.fromEntries(
   }),
 ) as Record<Param, readonly [number, number]>;
 
-const HORIZON = spec("SensitivityRequest", "horizon", "Sensitivity horizon", "periods");
+const HORIZON = spec("SensitivityRequest", "horizon", "Horizon", "periods");
 const DELTA = spec("SensitivityRequest", "delta", "Tornado change δ", "relative");
 const N_POINTS = spec("SensitivityRequest", "n_points", "Sweep points", "points");
 const PERSISTENCE: NumericFieldSpec = {
@@ -106,8 +113,11 @@ const show = (v: number | null | undefined) => (v == null ? "—" : formatSig(v,
 export function Nk3SensitivityPanel({
   parameters,
   initial,
+  settings,
 }: {
   parameters: Nk3Parameters;
+  /** The fields that edit `parameters`, shown with the other settings. */
+  settings?: ReactNode;
   initial?: SensitivityInputs;
 }) {
   const [library, setLibrary] = useState<ImpulseLibraryEntry[]>([]);
@@ -190,7 +200,7 @@ export function Nk3SensitivityPanel({
       return;
     }
     if (!paramsOk) {
-      setError("Fix the model parameters in the form above first.");
+      setError("Fix the economy and policy rule settings first.");
       return;
     }
     setRunning(true);
@@ -205,115 +215,128 @@ export function Nk3SensitivityPanel({
   }
 
   return (
-    <section className="card" aria-labelledby="sens-heading">
-      <h2 id="sens-heading">Sensitivity</h2>
-      <p className="note">
-        How much does one outcome depend on each parameter? The tornado moves each parameter of the
-        form above by ±δ with the others held at their values; the sweep moves one parameter across
-        a range. One at a time: effects that need two parameters to move together stay hidden.
-      </p>
-      <div className="field">
-        <label htmlFor="sens-outcome">Outcome</label>
-        <select id="sens-outcome" value={outcome} onChange={(e) => setOutcome(e.target.value)}>
-          {OUTCOMES.map(([id, name]) => (
-            <option key={id} value={id}>
-              {name}
-            </option>
-          ))}
-        </select>
-      </div>
-      <div className="field">
-        <label htmlFor="sens-preset">Shock</label>
-        <select
-          id="sens-preset"
-          value={preset}
-          title={entry?.description}
-          onChange={(e) => setPreset(e.target.value)}
-        >
-          {library.map((e) => (
-            <option key={e.id} value={e.id}>
-              {e.name}
-            </option>
-          ))}
-        </select>
-      </div>
-      {touched && outcomeError && (
-        <p className="field-error" role="alert">
-          {outcomeError}
-        </p>
-      )}
-      {persistent && (
-        <NumberField
-          field={pField}
-          value={persistence}
-          error={touched ? pError : null}
-          onChange={setPersistence}
-          idPrefix="sens-"
-        />
-      )}
-      <NumberField
-        field={HORIZON}
-        value={horizon}
-        error={touched ? hError : null}
-        onChange={setHorizon}
-        idPrefix="sens-"
-      />
-      <NumberField
-        field={DELTA}
-        value={delta}
-        error={touched ? dError : null}
-        onChange={setDelta}
-        idPrefix="sens-"
-      />
-      <div className="field">
-        <label htmlFor="sens-param">Parameter to sweep</label>
-        <select
-          id="sens-param"
-          value={param}
-          onChange={(e) => chooseParam(e.target.value as Param)}
-        >
-          {PARAMS.map(([id, name]) => (
-            <option key={id} value={id}>
-              {name}
-            </option>
-          ))}
-        </select>
-      </div>
-      <NumberField
-        field={rangeField("lower", param)}
-        value={lower}
-        error={touched ? loError : null}
-        onChange={setLower}
-        idPrefix="sens-"
-      />
-      <NumberField
-        field={rangeField("upper", param)}
-        value={upper}
-        error={touched ? hiError : null}
-        onChange={setUpper}
-        idPrefix="sens-"
-      />
-      <NumberField
-        field={N_POINTS}
-        value={nPoints}
-        error={touched ? nError : null}
-        onChange={setNPoints}
-        idPrefix="sens-"
-      />
-      <button type="button" onClick={run} disabled={running}>
-        {running ? "Running…" : "Run sensitivity"}
-      </button>
-      {error && (
-        <p className="api-error" role="alert">
-          {error}
-        </p>
-      )}
-      {stale && (
-        <p className="note" role="status" data-testid="sens-stale">
-          These results are for earlier inputs. Run again to update them.
-        </p>
-      )}
-      {result && <SensitivityResults result={result} />}
+    <section aria-label="Sensitivity">
+      <Bench
+        tryThis={TRY_THIS.sensitivity}
+        answer={result && !stale && <WhatHappened current={result} />}
+        empty="Choose an outcome and run. The settings are ranked by how much each one changes it."
+        controls={
+          <>
+            <div className="field">
+              <label htmlFor="sens-outcome">Outcome</label>
+              <select
+                id="sens-outcome"
+                value={outcome}
+                onChange={(e) => setOutcome(e.target.value)}
+              >
+                {OUTCOMES.map(([id, name]) => (
+                  <option key={id} value={id}>
+                    {name}
+                  </option>
+                ))}
+              </select>
+            </div>
+            <div className="field">
+              <label htmlFor="sens-preset">Shock</label>
+              <select
+                id="sens-preset"
+                value={preset}
+                title={entry?.description}
+                onChange={(e) => setPreset(e.target.value)}
+              >
+                {library.map((e) => (
+                  <option key={e.id} value={e.id}>
+                    {e.name}
+                  </option>
+                ))}
+              </select>
+            </div>
+            {touched && outcomeError && (
+              <p className="field-error" role="alert">
+                {outcomeError}
+              </p>
+            )}
+            {persistent && (
+              <NumberField
+                field={pField}
+                value={persistence}
+                error={touched ? pError : null}
+                onChange={setPersistence}
+                idPrefix="sens-"
+              />
+            )}
+            <NumberField
+              field={HORIZON}
+              value={horizon}
+              error={touched ? hError : null}
+              onChange={setHorizon}
+              idPrefix="sens-"
+            />
+            <NumberField
+              field={DELTA}
+              value={delta}
+              error={touched ? dError : null}
+              onChange={setDelta}
+              idPrefix="sens-"
+            />
+            <div className="field">
+              <label htmlFor="sens-param">Parameter to sweep</label>
+              <select
+                id="sens-param"
+                value={param}
+                onChange={(e) => chooseParam(e.target.value as Param)}
+              >
+                {PARAMS.map(([id, name]) => (
+                  <option key={id} value={id}>
+                    {name}
+                  </option>
+                ))}
+              </select>
+            </div>
+            <NumberField
+              field={rangeField("lower", param)}
+              value={lower}
+              error={touched ? loError : null}
+              onChange={setLower}
+              idPrefix="sens-"
+            />
+            <NumberField
+              field={rangeField("upper", param)}
+              value={upper}
+              error={touched ? hiError : null}
+              onChange={setUpper}
+              idPrefix="sens-"
+            />
+            <NumberField
+              field={N_POINTS}
+              value={nPoints}
+              error={touched ? nError : null}
+              onChange={setNPoints}
+              idPrefix="sens-"
+            />
+            {settings}
+            <button type="button" onClick={run} disabled={running}>
+              {running ? "Running…" : "Run sensitivity"}
+            </button>
+            {error && (
+              <p className="api-error" role="alert">
+                {error}
+              </p>
+            )}
+          </>
+        }
+      >
+        {result && (
+          <div className={stale ? "stale" : undefined}>
+            {stale && (
+              <p className="note" role="status" data-testid="sens-stale">
+                These results are for earlier inputs. Run again to update them.
+              </p>
+            )}
+            <SensitivityResults result={result} />
+          </div>
+        )}
+      </Bench>
     </section>
   );
 }
@@ -346,7 +369,7 @@ function SensitivityResults({ result }: { result: SensitivityResponse }) {
     if (base == null) return null;
     // Rank 1 at the top: Plotly draws the first category at the bottom, so reverse.
     const rows = [...result.tornado].reverse();
-    const y = rows.map((r) => `${SHORT[r.parameter]}${r.tied ? " (tied)" : ""}`);
+    const y = rows.map((r) => `${named(r.parameter)}${r.tied ? " (tied)" : ""}`);
     // `base` (bars start at the base value) is a Plotly bar option missing from its types.
     const side = (which: "low" | "high"): Data =>
       ({
@@ -357,8 +380,8 @@ function SensitivityResults({ result }: { result: SensitivityResponse }) {
         base: base,
         name:
           which === "low"
-            ? `low: parameter × (1 − ${result.delta})`
-            : `high: parameter × (1 + ${result.delta})`,
+            ? `Setting lowered (× ${formatSig(1 - result.delta)})`
+            : `Setting raised (× ${formatSig(1 + result.delta)})`,
         marker: { color: which === "low" ? LOW : HIGH },
         text: rows.map((r) => (r[which] == null ? "" : which === "low" ? "low" : "high")),
         textposition: "inside",
@@ -367,11 +390,10 @@ function SensitivityResults({ result }: { result: SensitivityResponse }) {
       <PlotlyChart
         title={`Tornado: ${label}`}
         data={[side("low"), side("high")]}
-        height={300}
         layout={{
           // Side by side, so both bars show when both sides fall on the same side of the base.
           barmode: "group",
-          xaxis: { title: { text: `${label} (${unit}); bars start at the base value` } },
+          xaxis: { title: { text: `${label} (${unit})` } },
           yaxis: { automargin: true },
         }}
       />
@@ -384,7 +406,7 @@ function SensitivityResults({ result }: { result: SensitivityResponse }) {
       {
         x: s.values,
         y: s.outcome.map((v) => (v == null ? null : v)),
-        name: "computed",
+        name: "Computed",
         mode: "lines+markers",
         connectgaps: false,
         line: { color: LINE },
@@ -395,15 +417,15 @@ function SensitivityResults({ result }: { result: SensitivityResponse }) {
       data.push({
         x: s.values,
         y: s.exact.map((v, i) => (s.outcome[i] == null || v == null ? null : v)),
-        name: "exact (closed form)",
+        name: "Exact formula",
         mode: "lines",
         connectgaps: false,
         line: { color: EXACT, dash: "dash" },
       });
     }
     for (const [ex, name, color] of [
-      [result.minimum, "lowest", LOW],
-      [result.maximum, "highest", HIGH],
+      [result.minimum, "Lowest", LOW],
+      [result.maximum, "Highest", HIGH],
     ] as const) {
       if (ex.at != null && ex.value != null) {
         data.push({
@@ -411,7 +433,7 @@ function SensitivityResults({ result }: { result: SensitivityResponse }) {
           y: [ex.value],
           name: `${name}${ex.refined ? " (refined)" : ""}`,
           mode: "markers",
-          marker: { color, size: 10, symbol: name === "lowest" ? "triangle-down" : "triangle-up" },
+          marker: { color, size: 10, symbol: name === "Lowest" ? "triangle-down" : "triangle-up" },
         });
       }
     }
@@ -419,10 +441,9 @@ function SensitivityResults({ result }: { result: SensitivityResponse }) {
       <PlotlyChart
         title={`Sweep of ${SHORT[p]}: ${label}`}
         data={data}
-        height={320}
         layout={{
-          xaxis: { title: { text: `${SHORT[p]} (other parameters at the base)` } },
-          yaxis: { title: { text: unit } },
+          xaxis: { title: { text: `${named(p)} (the rest stay as set)` } },
+          yaxis: { title: { text: `${label}<br>(${unit})` } },
           shapes: [
             {
               type: "line",
@@ -444,6 +465,17 @@ function SensitivityResults({ result }: { result: SensitivityResponse }) {
 
   return (
     <>
+      <GraphTabs>
+        <Graph name="Tornado">
+          {tornado ?? (
+            <p className="note">
+              The base value is undefined, so no tornado can be drawn around it.
+            </p>
+          )}
+          {tornado && <p className="note">Each bar starts at the value your settings give.</p>}
+        </Graph>
+        <Graph name="Sweep">{sweep}</Graph>
+      </GraphTabs>
       <IllustrativeNote note={result.illustrative_note} />
       <p className="note" data-testid="sens-base">
         {label} at the form&apos;s parameters (computed):{" "}
@@ -452,9 +484,6 @@ function SensitivityResults({ result }: { result: SensitivityResponse }) {
         {result.uses.map((u) => SHORT[u] ?? u).join(", ")}.
         {result.closed_form && <> Exact closed form: {result.closed_form}.</>}
       </p>
-      {tornado ?? (
-        <p className="note">The base value is undefined, so no tornado can be drawn around it.</p>
-      )}
       <div className="table-scroll">
         <table aria-label="Tornado values">
           <caption>
@@ -499,7 +528,6 @@ function SensitivityResults({ result }: { result: SensitivityResponse }) {
           </tbody>
         </table>
       </div>
-      <div className="chart-grid">{sweep}</div>
       {firstGap && (
         <p className="note" data-testid="sens-gaps">
           {result.summary.undefined_points} of {result.n_points} sweep points are gaps; for example:{" "}
@@ -527,17 +555,19 @@ function SensitivityResults({ result }: { result: SensitivityResponse }) {
           values found are local: another may lie between grid points elsewhere.
         </p>
       )}
-      <h3>Assumptions</h3>
-      <ul>
-        {result.assumptions
-          .filter((a) => ["one_at_a_time", "sweep_grid", "unit_shock"].includes(a.id))
-          .map((a) => (
-            <li key={a.id}>{a.statement}</li>
-          ))}
-      </ul>
-      <p className="note">{result.method_note}</p>
-      <ChecksTable checks={result.checks} />
       <CsvDownloads response={result} />
+      <BenchDetails checks={result.checks}>
+        <h3>Assumptions</h3>
+        <ul>
+          {result.assumptions
+            .filter((a) => ["one_at_a_time", "sweep_grid", "unit_shock"].includes(a.id))
+            .map((a) => (
+              <li key={a.id}>{a.statement}</li>
+            ))}
+        </ul>
+        <p className="note">{result.method_note}</p>
+        <ChecksTable checks={result.checks} />
+      </BenchDetails>
     </>
   );
 }

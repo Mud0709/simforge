@@ -5,6 +5,7 @@ import { type FormEvent, useMemo, useState } from "react";
 
 import {
   ApiError,
+  type LoggedRun,
   type ResonanceSweepParameters,
   type ResonanceSweepResponse,
   type SolverSettings,
@@ -12,13 +13,19 @@ import {
 } from "@/lib/api/client";
 import { type NumericFieldSpec, validateField } from "@/lib/fields";
 import { formatSig } from "@/lib/format";
+import { TRY_THIS } from "@/lib/workspace/tryThis";
 import { RESONANCE_SWEEP_FIELDS, RESONANCE_SWEEP_METHODS } from "@/lib/oscillator/fields";
 import { AssumptionsList } from "./AssumptionsList";
+import { Bench, BenchDetails } from "./Bench";
 import { ChecksTable } from "./ChecksTable";
 import { CsvDownloads } from "./CsvDownloads";
 import { NumberField } from "./NumberField";
 import { PlotlyChart } from "./PlotlyChart";
+import { ReopenedNote } from "./ReopenedNote";
 import { Reproducibility } from "./Reproducibility";
+import { useReopenedRun } from "./useReopenedRun";
+import { WhatHappened } from "./WhatHappened";
+import { MoreSettings } from "./Workspace";
 
 /** The inputs a saved sweep stores (`inputs=` in backend/.../routes/oscillator.py). */
 export interface StoredSweepInputs {
@@ -48,10 +55,26 @@ function initialValues(stored?: StoredSweepInputs): Record<string, string> {
   );
 }
 
+const MODELS = ["physics.oscillator.resonance_sweep"] as const;
+
+/** The simulated resonance curve's page (roadmap 2.5); a saved sweep fills its settings. */
+export function ResonanceLab() {
+  const [run, setRun] = useState<LoggedRun | null>(null);
+  const reopened = useReopenedRun(MODELS, (r) => setRun(r));
+  return (
+    <>
+      <ReopenedNote reopened={reopened} testId="resonance-reopened" />
+      <ResonanceSweepPanel
+        key={run?.run_id ?? "new"}
+        reopened={run ? (run.inputs as unknown as StoredSweepInputs) : undefined}
+      />
+    </>
+  );
+}
+
 /**
- * The simulated resonance curve (roadmap 2.5): the lock-in amplitude of a driven, damped
- * oscillator at each drive frequency, against the exact formula. It has its own form and run
- * button: it does not read the simulation beside it. `reopened` fills the form from a saved run.
+ * The lock-in amplitude of a driven, damped oscillator at each drive frequency, against the
+ * exact formula. `reopened` fills the settings from a saved run.
  */
 export function ResonanceSweepPanel({ reopened }: { reopened?: StoredSweepInputs }) {
   const [values, setValues] = useState(() => initialValues(reopened));
@@ -123,35 +146,24 @@ export function ResonanceSweepPanel({ reopened }: { reopened?: StoredSweepInputs
       {
         x: curve.angular_frequency,
         y: curve.amplitude,
-        name: "Exact amplitude (formula)",
+        name: "From the formula",
         mode: "lines",
         line: { color: EXACT, width: 2, dash: "dash" },
       },
       {
         x: sweep.angular_frequencies,
         y: sweep.amplitudes,
-        name: `Simulated amplitude (numerical, ${sweep.solver.method})`,
+        name: "Simulated",
         mode: "markers",
         marker: { color: NUMERICAL, size: 7 },
       },
       {
         x: [p.angular_frequency],
         y: [p.amplitude],
-        name: "Refined peak (numerical)",
+        name: "Biggest swing",
         mode: "markers",
         marker: { color: "#dc2626", size: 11 },
       },
-      ...(p.exact_angular_frequency !== null && p.exact_amplitude !== null
-        ? [
-            {
-              x: [p.exact_angular_frequency],
-              y: [p.exact_amplitude],
-              name: "Exact peak ω_r (formula)",
-              mode: "markers",
-              marker: { color: EXACT, size: 10, symbol: "diamond-open" },
-            } satisfies Data,
-          ]
-        : []),
     ];
   }, [sweep]);
 
@@ -191,79 +203,91 @@ export function ResonanceSweepPanel({ reopened }: { reopened?: StoredSweepInputs
   ];
 
   return (
-    <section className="card" aria-labelledby="resonance-sweep-heading">
-      <h2 id="resonance-sweep-heading">Simulated resonance curve</h2>
-      <p className="note">
-        Drive a damped oscillator at each frequency in a range, wait for the transient to die away,
-        and measure the steady amplitude. The dashed curve is the exact formula; the points are the
-        solver&apos;s. This form is separate from the simulation above.
-      </p>
-      <form onSubmit={onSubmit} noValidate aria-label="Resonance sweep inputs">
-        <fieldset>
-          <legend>Oscillator and drive</legend>
-          {RESONANCE_SWEEP_FIELDS.slice(0, 4).map(field)}
-        </fieldset>
-        <fieldset>
-          <legend>Frequencies and settling</legend>
-          {RESONANCE_SWEEP_FIELDS.slice(4, 8).map(field)}
-        </fieldset>
-        <fieldset>
-          <legend>Numerical solver</legend>
-          <div className="field">
-            <label htmlFor="sweep-method">Sweep solver method</label>
-            <select
-              id="sweep-method"
-              value={method}
-              onChange={(e) => setMethod(e.target.value as SolverSettings["method"])}
+    <section aria-label="Simulated resonance curve">
+      <Bench
+        tryThis={TRY_THIS.resonance}
+        answer={sweep && !stale && <WhatHappened current={sweep} />}
+        empty="Run the sweep. The size of the swings at each push rate appears here."
+        controls={
+          <form onSubmit={onSubmit} noValidate aria-label="Resonance sweep inputs">
+            <fieldset>
+              <legend>Oscillator and drive</legend>
+              {RESONANCE_SWEEP_FIELDS.slice(0, 4).map(field)}
+            </fieldset>
+            <fieldset>
+              <legend>Frequencies and settling</legend>
+              {RESONANCE_SWEEP_FIELDS.slice(4, 8).map(field)}
+            </fieldset>
+            <MoreSettings
+              title="Solver settings"
+              invalid={touched && RESONANCE_SWEEP_FIELDS.slice(8).some((f) => errors[f.name])}
             >
-              {RESONANCE_SWEEP_METHODS.map((m) => (
-                <option key={m} value={m}>
-                  {m}
-                </option>
+              <fieldset>
+                <legend>Numerical solver</legend>
+                <div className="field">
+                  <label htmlFor="sweep-method">Method</label>
+                  <select
+                    id="sweep-method"
+                    value={method}
+                    onChange={(e) => setMethod(e.target.value as SolverSettings["method"])}
+                  >
+                    {RESONANCE_SWEEP_METHODS.map((m) => (
+                      <option key={m} value={m}>
+                        {m}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+                {RESONANCE_SWEEP_FIELDS.slice(8).map(field)}
+              </fieldset>
+            </MoreSettings>
+            <button type="submit" disabled={running}>
+              {running ? "Sweeping…" : "Sweep drive frequency"}
+            </button>
+            {error && (
+              <p className="api-error" role="alert">
+                {error}
+              </p>
+            )}
+          </form>
+        }
+      >
+        {sweep && rows && (
+          <div className={stale ? "stale" : undefined}>
+            {stale && (
+              <p className="note" role="status" data-testid="sweep-stale">
+                This sweep is for earlier inputs. Sweep again to update it.
+              </p>
+            )}
+            <PlotlyChart
+              title="Simulated resonance curve: amplitude against drive frequency"
+              data={data}
+              layout={{
+                xaxis: { title: { text: "Drive angular frequency ω (rad/s)" } },
+                yaxis: { title: { text: "Amplitude A (m)" }, rangemode: "tozero" },
+              }}
+            />
+            <dl className="stats">
+              {rows.map(([label, id, text]) => (
+                <div key={id}>
+                  <dt>{label}</dt>
+                  <dd data-testid={id}>{text}</dd>
+                </div>
               ))}
-            </select>
+            </dl>
+            <p className="note">
+              The dots are simulated in small steps ({sweep.solver.method}). The dashed line is the
+              exact formula. {sweep.peak.uncertainty_note}
+            </p>
+            <CsvDownloads response={sweep} />
+            <BenchDetails checks={sweep.checks}>
+              <ChecksTable checks={sweep.checks} />
+              <AssumptionsList assumptions={sweep.assumptions} />
+              <Reproducibility metadata={sweep.metadata} />
+            </BenchDetails>
           </div>
-          {RESONANCE_SWEEP_FIELDS.slice(8).map(field)}
-        </fieldset>
-        <button type="submit" disabled={running}>
-          {running ? "Sweeping…" : "Sweep drive frequency"}
-        </button>
-        {error && (
-          <p className="api-error" role="alert">
-            {error}
-          </p>
         )}
-      </form>
-      {stale && (
-        <p className="note" role="status" data-testid="sweep-stale">
-          This sweep is for earlier inputs. Sweep again to update it.
-        </p>
-      )}
-      {sweep && rows && (
-        <div className={stale ? "stale" : undefined}>
-          <dl className="stats">
-            {rows.map(([label, id, text]) => (
-              <div key={id}>
-                <dt>{label}</dt>
-                <dd data-testid={id}>{text}</dd>
-              </div>
-            ))}
-          </dl>
-          <p className="note">{sweep.peak.uncertainty_note}</p>
-          <PlotlyChart
-            title="Simulated resonance curve: amplitude against drive frequency"
-            data={data}
-            layout={{
-              xaxis: { title: { text: "Drive angular frequency ω (rad/s)" } },
-              yaxis: { title: { text: "Amplitude A (m)" }, rangemode: "tozero" },
-            }}
-          />
-          <ChecksTable checks={sweep.checks} />
-          <AssumptionsList assumptions={sweep.assumptions} />
-          <CsvDownloads response={sweep} />
-          <Reproducibility metadata={sweep.metadata} />
-        </div>
-      )}
+      </Bench>
     </section>
   );
 }

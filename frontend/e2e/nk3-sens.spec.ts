@@ -2,6 +2,8 @@ import { readFile } from "node:fs/promises";
 
 import { type Locator, type Page, expect, test } from "@playwright/test";
 
+import { showGraph, unfold } from "./helpers";
+
 // Roadmap 3.7, slice 3, end to end: browser -> Next.js -> FastAPI -> NumPy -> SQLite
 // (docs/plans/ROADMAP_3_7_PLAN.md, D2, D4, D5, R1, R2, R5; slice 3 acceptance). The "Sensitivity"
 // panel sits on /economy/nk3 (region "Sensitivity"); its labels, chart titles and test ids are
@@ -47,7 +49,7 @@ const zero = (shown: string) => expect(Math.abs(num(shown))).toBeLessThan(1e-9);
 
 const sens = (page: Page) => page.getByRole("region", { name: "Sensitivity", exact: true });
 const open = async (page: Page) => {
-  await page.goto("/economy/nk3");
+  await page.goto("/economy/nk3/sensitivity");
   await expect(sens(page).getByRole("button", { name: "Run sensitivity" })).toBeVisible();
   // The Shock select is filled from the library: wait for it.
   await expect(sens(page).getByLabel("Shock", { exact: true }).locator("option")).not.toHaveCount(
@@ -64,8 +66,8 @@ const norm = (s: string) => s.replace(/−/g, "-").replace(/\s+/g, " ").trim();
 
 type Trace = { name?: string; x?: (number | null)[]; y?: (number | null)[] };
 /** The traces handed to a Plotly chart, read from its graph div (as e2e/nk3-mc.spec.ts). */
-const traces = (scope: Locator, title: string) =>
-  scope.getByRole("img", { name: title }).evaluate((el) =>
+const traces = async (scope: Locator, title: string) =>
+  (await showGraph(scope, title)).evaluate((el) =>
     (el as unknown as { data: Trace[] }).data.map((t) => ({
       ...t,
       x: Array.from((t.x ?? []) as ArrayLike<number | null>),
@@ -166,16 +168,21 @@ test("the default run: κ and φ_π tie, the lowest half-life is 2 near κ* = 1,
   // The tornado chart: two bar series (low, high), rank 1 on top, both bars of the tied pair marked.
   const tornado = await traces(sens(page), "Tornado: Asymptotic half-life");
   expect(tornado.map((t) => t.name)).toEqual([
-    expect.stringMatching(/^low/),
-    expect.stringMatching(/^high/),
+    expect.stringMatching(/lowered/),
+    expect.stringMatching(/raised/),
   ]);
-  expect((tornado[0]!.y as unknown as string[]).slice().reverse()).toEqual(
-    rows.map((r) => r.label),
-  );
+  // On the graph a parameter goes by its name in the form; the table keeps the symbol.
+  expect((tornado[0]!.y as unknown as string[]).slice().reverse()).toEqual([
+    "Phillips slope κ (tied)",
+    "Inflation response φ_π (tied)",
+    "Rate sensitivity a",
+    "Output response φ_x",
+    "Okun coefficient β",
+  ]);
 
   // --- the sweep of κ over [0.01, 5]: gaps, closed form, extremes ---
   const sweep = await traces(sens(page), "Sweep of κ: Asymptotic half-life");
-  const computed = sweep.find((t) => t.name === "computed")!;
+  const computed = sweep.find((t) => t.name === "Computed")!;
   expect(computed.x).toHaveLength(N);
   computed.x!.forEach((x, i) => expect(Math.abs(x! - GRID[i]!)).toBeLessThan(1e-12));
   // Unstable (kappa >= 2) points are gaps; the others are the half-life of R1 and R5. 1e-9 relative:
@@ -220,7 +227,7 @@ test("the default run: κ and φ_π tie, the lowest half-life is 2 near κ* = 1,
     ...GRID.filter((_, i) => STABLE[i]).map((k) => halfLife(withP({ kappa: k }))),
   );
   expect(num(minValue!)).toBeLessThan(gridBest + 5e-6);
-  const refined = sweep.find((t) => /^lowest/.test(t.name ?? ""))!;
+  const refined = sweep.find((t) => /^Lowest/.test(t.name ?? ""))!;
   expect(refined.name).toContain("refined");
   expect(Math.abs(refined.x![0]! - num(minAt!))).toBeLessThan(1e-6);
 
@@ -282,7 +289,7 @@ test("the sacrifice ratio of a one-off demand shock: only κ has a bar, the base
   // The sweep of κ over [0.01, 5]: 1/κ where stable (relative 1e-9: a ratio of two sums of 40
   // terms, rounding about 1e-15), a gap where unstable, with the reason.
   const sweep = await traces(sens(page), "Sweep of κ: Sacrifice ratio");
-  const computed = sweep.find((t) => t.name === "computed")!;
+  const computed = sweep.find((t) => t.name === "Computed")!;
   computed.y!.forEach((y, i) => {
     if (!STABLE[i]) expect(y, `kappa ${GRID[i]} is a gap`).toBeNull();
     else expect(Math.abs(y! * GRID[i]! - 1)).toBeLessThan(1e-9);
@@ -412,6 +419,7 @@ test("a run reopens from ?run= with its inputs in the form and the panel, and ru
   await expect(field(/^Sweep from/)).toHaveValue("0.01");
   await expect(field(/^Sweep to/)).toHaveValue("5");
 
+  await unfold(page, "Economy and policy rule");
   await page.getByLabel(/^Rate sensitivity a/).fill("1.15");
   await page.getByLabel(/^Phillips slope κ/).fill("0.45");
   await page.getByLabel(/^Inflation response φ_π/).fill("0.65");
@@ -420,7 +428,7 @@ test("a run reopens from ?run= with its inputs in the form and the panel, and ru
   await sens(page).getByLabel("Outcome", { exact: true }).selectOption("cumulative_output");
   await sens(page).getByLabel("Shock", { exact: true }).selectOption("monetary.persistent");
   await field(/^Shock persistence/).fill("0.35");
-  await field(/^Sensitivity horizon/).fill("33");
+  await field(/^Horizon/).fill("33");
   await field(/^Tornado change/).fill("0.2");
   await sens(page).getByLabel("Parameter to sweep").selectOption("phi_pi");
   await field(/^Sweep from/).fill("0.1");
@@ -437,9 +445,8 @@ test("a run reopens from ?run= with its inputs in the form and the panel, and ru
   const firstBase = norm(await sens(page).getByTestId("sens-base").innerText());
 
   // Reopen: a fresh page, the stored inputs fill the NK form and the panel; no result yet.
-  await page.goto(`/economy/nk3?run=${runId}`);
+  await page.goto(`/economy/nk3/sensitivity?run=${runId}`);
   await expect(page.getByText(/Loaded the inputs of run/)).toBeVisible();
-  await expect(page.getByText(/sensitivity run/)).toBeVisible();
   await expect(page.getByLabel(/^Rate sensitivity a/)).toHaveValue("1.15");
   await expect(page.getByLabel(/^Phillips slope κ/)).toHaveValue("0.45");
   await expect(page.getByLabel(/^Inflation response φ_π/)).toHaveValue("0.65");
@@ -448,7 +455,7 @@ test("a run reopens from ?run= with its inputs in the form and the panel, and ru
   await expect(sens(page).getByLabel("Outcome", { exact: true })).toHaveValue("cumulative_output");
   await expect(sens(page).getByLabel("Shock", { exact: true })).toHaveValue("monetary.persistent");
   await expect(field(/^Shock persistence/)).toHaveValue("0.35");
-  await expect(field(/^Sensitivity horizon/)).toHaveValue("33");
+  await expect(field(/^Horizon/)).toHaveValue("33");
   await expect(field(/^Tornado change/)).toHaveValue("0.2");
   await expect(sens(page).getByLabel("Parameter to sweep")).toHaveValue("phi_pi");
   await expect(field(/^Sweep from/)).toHaveValue("0.1");

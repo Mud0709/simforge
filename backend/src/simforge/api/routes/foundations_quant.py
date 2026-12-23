@@ -76,8 +76,8 @@ DESCRIPTIVE = ModelEntry(
     ),
     tolerances=_descriptive_tolerances,
     headline=lambda s: (
-        f"n {s['n']}, mean {fmt.sig(s['mean'], 4)}, median {fmt.sig(s['median'], 4)}, "
-        f"σ {fmt.sig(s['ib_standard_deviation'], 4)}, {s['outliers']} outlier(s)"  # noqa: RUF001 (Greek sigma)
+        f"Mean {fmt.words(s['mean'])}, median {fmt.words(s['median'])}, "
+        + fmt.count(s["outliers"], "outlier")
     ),
 )
 

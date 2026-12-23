@@ -2,6 +2,8 @@ import { readFile } from "node:fs/promises";
 
 import { type Locator, type Page, expect, test } from "@playwright/test";
 
+import { drawsGraphs, showGraph, unfold } from "./helpers";
+
 // Roadmap 3.6, slice 3, end to end: browser -> Next.js -> FastAPI -> NumPy
 // (docs/plans/ROADMAP_3_6_PLAN.md, D2, D3, D5, D6, D8; slice 3 acceptance). The "Monte Carlo"
 // panel sits on /economy/nk3 (region "Monte Carlo"); its labels and chart titles are those of
@@ -47,7 +49,7 @@ const close = (shown: string, exact: number) =>
 
 const mc = (page: Page) => page.getByRole("region", { name: "Monte Carlo" });
 const open = async (page: Page) => {
-  await page.goto("/economy/nk3");
+  await page.goto("/economy/nk3/monte-carlo");
   await expect(mc(page).getByRole("button", { name: "Run Monte Carlo" })).toBeVisible();
 };
 const field = (page: Page, label: RegExp) => mc(page).getByLabel(label);
@@ -92,8 +94,8 @@ async function finalTable(page: Page) {
 
 type Trace = { name?: string; x?: number[]; y?: number[]; line?: { dash?: string } };
 /** The traces handed to a Plotly chart, read from its graph div (as e2e/nk3-irf.spec.ts). */
-const traces = (scope: Locator, title: string) =>
-  scope.getByRole("img", { name: title }).evaluate((el) =>
+const traces = async (scope: Locator, title: string) =>
+  (await showGraph(scope, title)).evaluate((el) =>
     (el as unknown as { data: Trace[] }).data.map((t) => ({
       ...t,
       x: Array.from((t.x ?? []) as ArrayLike<number>),
@@ -135,7 +137,7 @@ test("the defaults run: four fan charts, the exact sd from the model, estimates 
   });
 
   // Four charts; each has the exact 90 % band dashed, equal to mean 0 +- z sd at every period.
-  await expect(mc(page).locator(".chart")).toHaveCount(4);
+  await drawsGraphs(mc(page), 4);
   for (const [i, title] of [
     "Output gap x",
     "Inflation gap π̃",
@@ -159,6 +161,7 @@ test("the defaults run: four fan charts, the exact sd from the model, estimates 
   }
 
   // The checks include a statistical test, labelled as such, and it passes on the defaults.
+  await unfold(mc(page), "Assumptions and checks");
   await expect(mc(page).getByText("Statistical test").first()).toBeVisible();
   await expect(mc(page).locator(".check-status.fail")).toHaveCount(0);
 });
@@ -172,7 +175,7 @@ test("the same seed gives the same final-period numbers twice; another seed chan
     await set(page, /^Persistence/, "0.5");
     await set(page, /^Standard deviation/, "2");
     await set(page, /^Number of paths/, "300");
-    await set(page, /^Monte Carlo horizon/, "12");
+    await set(page, /^Horizon/, "12");
   };
   await setup();
   await set(page, /^Seed/, "31415");
@@ -213,7 +216,7 @@ test("the tag shows N and the seed, also for New seed and for the largest seed",
 }) => {
   await open(page);
   await set(page, /^Number of paths/, "250");
-  await set(page, /^Monte Carlo horizon/, "8");
+  await set(page, /^Horizon/, "8");
   await set(page, /^Seed/, "424242");
   await runMc(page, "424242");
   const tag = (await mc(page).getByTestId("mc-tag").innerText()).replace(/\s+/g, " ");
@@ -244,7 +247,7 @@ test("the CSV holds the period, the estimates, the exact sd and the exact band, 
   await set(page, /^Persistence/, "0.5");
   await set(page, /^Standard deviation/, "2");
   await set(page, /^Number of paths/, "200");
-  await set(page, /^Monte Carlo horizon/, "6");
+  await set(page, /^Horizon/, "6");
   await set(page, /^Seed/, "99");
   await runMc(page, "99");
   const download = page.waitForEvent("download");

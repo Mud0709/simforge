@@ -9,6 +9,7 @@ import { binGeometry } from "@/lib/quant/histogram";
 import { AssumptionsList } from "./AssumptionsList";
 import { ChecksTable } from "./ChecksTable";
 import { CsvDownloads } from "./CsvDownloads";
+import { Graph, GraphTabs } from "./GraphTabs";
 import { PlotlyChart } from "./PlotlyChart";
 
 const MISSING = "#64748b";
@@ -83,7 +84,7 @@ function DistributionChart({ column }: { column: ColumnProfile }) {
           automargin: true,
           ...(column.numeric ? {} : { type: "category" as const }),
         },
-        yaxis: { title: { text: "count" } },
+        yaxis: { title: { text: "Number of rows" } },
         showlegend: false,
         bargap: column.numeric ? 0 : 0.2,
       }}
@@ -97,50 +98,51 @@ function QuantChartsView({ result }: Props) {
   const column = result.columns.find((c) => c.index === chosen) ?? result.columns[0]!;
   const names = result.columns.map((c) => c.name);
   return (
-    <>
-      <h3>Missing and invalid values by column</h3>
-      <PlotlyChart
-        title="Missing and invalid values by column, as a percentage of rows"
-        data={[
-          {
-            type: "bar",
-            name: "missing",
-            x: names,
-            y: result.columns.map((c) => c.missing_percent),
-            marker: { color: MISSING },
-          },
-          {
-            type: "bar",
-            name: "invalid for the chosen type",
-            x: names,
-            y: result.columns.map((c) => c.invalid_percent),
-            marker: { color: INVALID },
-          },
-        ]}
-        layout={{
-          barmode: "stack",
-          yaxis: { title: { text: "% of rows" }, rangemode: "tozero" },
-          xaxis: { type: "category", automargin: true }, // names such as 2019 are not numbers
-        }}
-        height={300}
-      />
-      <h3>Distribution of one column</h3>
-      <div className="field">
-        <label htmlFor="plot-column">Column to plot</label>
-        <select
-          id="plot-column"
-          value={column.index}
-          onChange={(e) => setChosen(Number(e.target.value))}
-        >
-          {result.columns.map((c) => (
-            <option key={c.index} value={c.index}>
-              {c.name} ({c.type})
-            </option>
-          ))}
-        </select>
-      </div>
-      <DistributionChart column={column} />
-    </>
+    <GraphTabs>
+      <Graph name="Distribution">
+        <div className="field">
+          <label htmlFor="plot-column">Column to plot</label>
+          <select
+            id="plot-column"
+            value={column.index}
+            onChange={(e) => setChosen(Number(e.target.value))}
+          >
+            {result.columns.map((c) => (
+              <option key={c.index} value={c.index}>
+                {c.name} ({c.type})
+              </option>
+            ))}
+          </select>
+        </div>
+        <DistributionChart column={column} />
+      </Graph>
+      <Graph name="Missing values">
+        <PlotlyChart
+          title="Missing and invalid values by column, as a percentage of rows"
+          data={[
+            {
+              type: "bar",
+              name: "missing",
+              x: names,
+              y: result.columns.map((c) => c.missing_percent),
+              marker: { color: MISSING },
+            },
+            {
+              type: "bar",
+              name: "invalid for the chosen type",
+              x: names,
+              y: result.columns.map((c) => c.invalid_percent),
+              marker: { color: INVALID },
+            },
+          ]}
+          layout={{
+            barmode: "stack",
+            yaxis: { title: { text: "% of rows" }, rangemode: "tozero" },
+            xaxis: { title: { text: "Column" }, type: "category", automargin: true }, // names such as 2019 are not numbers
+          }}
+        />
+      </Graph>
+    </GraphTabs>
   );
 }
 
@@ -453,7 +455,7 @@ export function QuantValidation({ result }: Props) {
         <dt>Run</dt>
         <dd>
           {m.created_at.slice(0, 19).replace("T", " ")} UTC, {formatSig(m.elapsed_ms, 3)} ms,
-          {m.experiment_saved ? " saved to the experiment log" : " not saved"}
+          {m.experiment_saved ? " saved to Experiments" : " not saved"}
         </dd>
       </dl>
       <p className="note">

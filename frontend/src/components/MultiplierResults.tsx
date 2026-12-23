@@ -11,6 +11,7 @@ import { ChecksTable } from "./ChecksTable";
 import { CsvDownloads } from "./CsvDownloads";
 import { EquationsList } from "./EquationsList";
 import { IllustrativeNote } from "./IllustrativeNote";
+import { Graph, GraphTabs } from "./GraphTabs";
 import { PlotlyChart } from "./PlotlyChart";
 
 const BASELINE = "#64748b";
@@ -22,13 +23,29 @@ type Props = { result: MultiplierResponse };
 function MultiplierChartsView({
   result,
   reference = null,
-}: Props & { reference?: ModelResponse | null }) {
+  previous = null,
+}: Props & { reference?: ModelResponse | null; previous?: ModelResponse | null }) {
   const { periods, baseline, scenario, deviation, rounds } = result;
   const longRun = result.summary.long_run_deviation;
-  const overlay = useMemo(() => overlayFor(reference, "economy.multiplier"), [reference]);
+  const overlay = useMemo(
+    () => overlayFor(reference, "economy.multiplier", previous),
+    [reference, previous],
+  );
   const both = (key: "output" | "budget_balance"): Data[] => [
-    { x: periods, y: baseline[key], name: "Baseline", mode: "lines", line: { color: BASELINE } },
-    { x: periods, y: scenario[key], name: "Scenario", mode: "lines", line: { color: SCENARIO } },
+    {
+      x: periods,
+      y: baseline[key],
+      name: "Without the change",
+      mode: "lines",
+      line: { color: BASELINE },
+    },
+    {
+      x: periods,
+      y: scenario[key],
+      name: "With the change",
+      mode: "lines",
+      line: { color: SCENARIO },
+    },
   ];
 
   const output = useMemo<Data[]>(
@@ -39,14 +56,20 @@ function MultiplierChartsView({
   const deviationTraces = useMemo<Data[]>(
     () => [
       ...referenceTraces(overlay.deviation),
-      { x: periods, y: deviation, name: "ΔY", mode: "lines", line: { color: DEVIATION } },
+      {
+        x: periods,
+        y: deviation,
+        name: "Change in output",
+        mode: "lines",
+        line: { color: DEVIATION },
+      },
       ...(longRun === null
         ? []
         : [
             {
               x: [periods[0] ?? 0, periods[periods.length - 1] ?? 0],
               y: [longRun, longRun],
-              name: "ΔY* (long run)",
+              name: "Where it settles (ΔY*)",
               mode: "lines" as const,
               line: { color: DEVIATION, dash: "dash" as const, width: 1.5 },
             },
@@ -75,44 +98,51 @@ function MultiplierChartsView({
   const xaxis = { title: { text: "Period" } };
   return (
     <>
-      <div className="chart-grid">
-        <PlotlyChart
-          title="Output Y: baseline and scenario"
-          data={output}
-          height={300}
-          layout={{ xaxis, yaxis: { title: { text: "Y (model units per period)" } } }}
-        />
-        <PlotlyChart
-          title="Deviation ΔY from baseline"
-          data={deviationTraces}
-          height={300}
-          layout={{ xaxis, yaxis: { title: { text: "ΔY (model units per period)" } } }}
-        />
-        {rounds.length > 0 && (
+      <GraphTabs>
+        <Graph name="Output">
           <PlotlyChart
-            title="Rounds of spending"
-            data={bars}
-            height={300}
+            title="Output Y: with and without the change"
+            data={output}
+            layout={{ xaxis, yaxis: { title: { text: "Output (model units per period)" } } }}
+          />
+        </Graph>
+        <Graph name="Change in output">
+          <PlotlyChart
+            title="Change in output ΔY"
+            data={deviationTraces}
             layout={{
-              xaxis: { title: { text: "Round j (0 = the first spending)" } },
-              yaxis: { title: { text: "Extra spending in round j (model units)" } },
+              xaxis,
+              yaxis: { title: { text: "Change in output (model units per period)" } },
             }}
           />
+        </Graph>
+        {rounds.length > 0 && (
+          <Graph name="Rounds of spending">
+            <PlotlyChart
+              title="Rounds of spending"
+              data={bars}
+              layout={{
+                xaxis: { title: { text: "Round (0 = the first spending)" } },
+                yaxis: { title: { text: "Extra spending in the round (model units)" } },
+              }}
+            />
+          </Graph>
         )}
-        <PlotlyChart
-          title="Budget balance"
-          data={budget}
-          height={300}
-          layout={{
-            xaxis,
-            yaxis: { title: { text: "τY + T − G (positive = surplus)" } },
-          }}
-        />
-      </div>
+        <Graph name="Budget">
+          <PlotlyChart
+            title="Budget balance"
+            data={budget}
+            layout={{
+              xaxis,
+              yaxis: { title: { text: "Budget balance (positive = surplus)" } },
+            }}
+          />
+        </Graph>
+      </GraphTabs>
       <p className="note">
-        Y is output (= income) per period. ΔY is the scenario minus the baseline; the dashed line is
-        its long-run value ΔY*, shown when a shock is permanent. The bars are the first shock&apos;s
-        rounds of spending, each the previous one times b.
+        Y is output (= income) per period. ΔY is output with the change minus output without it. The
+        dashed line is its long-run value ΔY*, shown when a shock is permanent. The bars are the
+        first shock&apos;s rounds of spending, each the previous one times b.
       </p>
     </>
   );
@@ -154,9 +184,9 @@ export function MultiplierSummary({ result }: Props) {
         <Stat label="Final ΔY at the horizon, numerical" id="final" value={s.final_deviation} />
       </dl>
       <p className="note">
-        Baseline output Y* = {formatSig(result.steady_state_output)} model units per period. The
-        multiplier and ΔY* are closed forms of the inputs; the rest come from the period-by-period
-        recurrence.
+        Output without the change: Y* = {formatSig(result.steady_state_output)} model units per
+        period. The multiplier and ΔY* are closed forms of the inputs; the rest come from the
+        period-by-period recurrence.
       </p>
       <CsvDownloads response={result} />
     </>

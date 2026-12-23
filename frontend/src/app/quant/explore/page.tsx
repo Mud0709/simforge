@@ -1,22 +1,30 @@
 import type { Metadata } from "next";
 
+import { ModelPage } from "@/components/ModelPage";
 import { ExploreLab } from "@/components/ExploreLab";
 
 export const metadata: Metadata = { title: "Explore a dataset" };
 
 export default function ExplorePage() {
   return (
-    <>
-      <header className="page-header">
-        <p className="eyebrow">Quant Research Lab</p>
-        <h1>Explore a dataset</h1>
-        <p>
-          Look at the cleaned table before modelling it: how numeric columns move together, how they
-          change over time, where the time axis has gaps, and how much each value resembles the
-          next. This describes the data; it does not test or predict anything.
-        </p>
-      </header>
+    <ModelPage
+      title="Explore a dataset"
+      lead="What should you know before you model this data?"
+      about={
+        <>
+          <p>
+            This page plots the columns against each other and over time. It also finds gaps in the
+            dates and measures how much each value resembles the next one.
+          </p>
+          <p>
+            Limits: it describes this data and tests nothing. The link between rows is measured one
+            row apart and along a straight line, so slower patterns such as seasons can be missed.
+          </p>
+        </>
+      }
+      foldAbout
+    >
       <ExploreLab />
-    </>
+    </ModelPage>
   );
 }

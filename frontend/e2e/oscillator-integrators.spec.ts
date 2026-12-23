@@ -1,6 +1,6 @@
 import { expect, test, type Page } from "@playwright/test";
 
-import { logRow, shownRunId } from "./helpers";
+import { logRow, showGraph, shownRunId } from "./helpers";
 
 // Full stack for roadmap 2.4's oscillator integrator workbench (builder: see the contract in
 // src/components/OscillatorIntegratorLab.test.tsx). Orders are compared with theory (Euler and
@@ -28,15 +28,9 @@ test("the page is reached from the oscillator page and runs its default", async 
 
   // Both charts are drawn, with labelled axes.
   const vis = region(page, "Visualisation");
-  const conv = vis.getByRole("img", {
-    name: "Convergence: maximum scaled error against time step",
-  });
-  await expect(conv.locator(".main-svg").first()).toBeVisible();
+  const conv = await showGraph(vis, "Convergence: maximum scaled error against time step");
   await expect(conv).toContainText("Time step h (s)");
-  const drift = vis.getByRole("img", {
-    name: "Energy drift: relative energy envelope against time",
-  });
-  await expect(drift.locator(".main-svg").first()).toBeVisible();
+  const drift = await showGraph(vis, "Energy drift: relative energy envelope against time");
   await expect(drift).toContainText("Time (s)");
 
   // The checks of the default run all pass (information rows have no verdict).
@@ -56,7 +50,7 @@ test("a run is saved, listed and reopened with its inputs", async ({ page }) => 
   await page.getByRole("link", { name: "Experiments" }).click();
   await page.getByRole("button", { name: "Physics" }).click();
   const row = logRow(page, runId);
-  await expect(row).toContainText("physics.oscillator.integrators");
+  await expect(row).toContainText("Oscillator integrators");
   await row.getByRole("link", { name: "Open" }).click();
   await expect(page).toHaveURL(new RegExp(`/physics/oscillator/integrators\\?run=${runId}`));
   await expect(page.getByText(/Loaded the inputs of run/)).toBeVisible();

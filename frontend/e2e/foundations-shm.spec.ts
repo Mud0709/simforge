@@ -1,6 +1,6 @@
 import { expect, test, type Page } from "@playwright/test";
 
-import { shownRunId } from "./helpers";
+import { showGraph, shownRunId } from "./helpers";
 
 // Full stack for IB Foundations P5 (simple harmonic motion, IB C.1). Expected values are worked
 // by hand, never read back from the page:
@@ -17,7 +17,7 @@ async function rowText(page: Page, label: RegExp): Promise<string> {
 
 test("the Physics page leads to the SHM module", async ({ page }) => {
   await page.goto("/foundations/physics");
-  await page.getByRole("link", { name: "Open Simple harmonic motion" }).click();
+  await page.getByRole("link", { name: "Simple harmonic motion" }).click();
   await expect(
     page.getByRole("heading", { level: 1, name: "Simple harmonic motion" }),
   ).toBeVisible();
@@ -32,7 +32,7 @@ test("default spring: ω, T, a_max and E by hand; the motion animates", async ({
   expect(await rowText(page, /^Largest acceleration/)).toContain("4 m/s²");
   expect(await rowText(page, /^Total energy/)).toContain("0.1 J");
   await expect(page.getByTestId("scene")).toBeVisible();
-  await expect(page.getByRole("img", { name: /^Acceleration against displacement/ })).toBeVisible();
+  await showGraph(page, /^Acceleration against displacement/);
 });
 
 test("large-angle pendulum: SHM period against the exact period", async ({ page }) => {

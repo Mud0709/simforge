@@ -1,6 +1,6 @@
 import { expect, test, type Page } from "@playwright/test";
 
-import { shownRunId } from "./helpers";
+import { showGraph, shownRunId } from "./helpers";
 
 // Full stack for IB Foundations P9 (gravitational fields and circular orbits, IB D.1).
 // Expected values are worked by hand from the closed forms with G = 6.6743e-11 (CODATA 2018),
@@ -19,7 +19,7 @@ async function rowText(page: Page, label: RegExp): Promise<string> {
 
 test("the Physics page leads to the orbits module", async ({ page }) => {
   await page.goto("/foundations/physics");
-  await page.getByRole("link", { name: "Open Gravitational fields and circular orbits" }).click();
+  await page.getByRole("link", { name: "Gravitational fields and circular orbits" }).click();
   await expect(
     page.getByRole("heading", { level: 1, name: "Gravitational fields and circular orbits" }),
   ).toBeVisible();
@@ -37,12 +37,12 @@ test("default orbit: g, speed, period and escape speed by hand; orbit animates",
   expect(await rowText(page, /^Field strength at the surface/)).toContain("9.81997 N/kg");
   expect(await rowText(page, /^Escape speed from the surface/)).toContain("11186 m/s");
   await expect(page.getByTestId("scene")).toBeVisible();
-  await expect(page.getByRole("img", { name: /^Kepler's third law: T² against r³/ })).toBeVisible();
+  await showGraph(page, /^Kepler's third law: T² against r³/);
 });
 
 test("field between Earth and Moon: the null point by hand", async ({ page }) => {
   await page.goto("/foundations/physics/gravity");
-  await page.getByRole("button", { name: "earth moon line", exact: true }).click();
+  await page.getByRole("button", { name: "Earth to Moon line", exact: true }).click();
   await page.getByRole("button", { name: "Run", exact: true }).click();
   await shownRunId(page);
   expect(await rowText(page, /^Null point/)).toContain("3.46023e8 m");

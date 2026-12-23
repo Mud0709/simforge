@@ -10,7 +10,7 @@
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 
 import {
-  RATES,
+  ratesNear,
   clockAt,
   defaultRate,
   displayedSamplesPerPeriod,
@@ -18,6 +18,7 @@ import {
   sampleIndexAt,
   type ClockAnchor,
 } from "@/lib/animation/timeline";
+import { RunBar, useLab } from "../playback";
 
 /** The injected time source: wall seconds and frame requests (a test drives it by hand). */
 export interface Clock {
@@ -55,6 +56,8 @@ interface Props {
   cycles?: number;
   clock?: Clock;
   matchMedia?: MatchMedia;
+  /** A control of this scene's own, at the end of the bar. */
+  extra?: ReactNode;
   children: (frame: Frame) => ReactNode;
 }
 
@@ -67,12 +70,18 @@ const KEY_STEP: Record<string, number> = {
   ArrowDown: -1,
 };
 const fmt = (x: number) => String(Number(x.toPrecision(6)));
+/** The clock on the bar: a steady number of digits for this run's length, so it does not jump. */
+const fmtClock = (tau: number, tEnd: number) =>
+  tEnd >= 1e5 || tEnd < 0.01
+    ? `${tau.toExponential(2)} s`
+    : `${tau.toFixed(tEnd >= 1000 ? 0 : tEnd >= 100 ? 1 : 2)} s`;
 
 export function AnimationPlayer({
   tracks,
   cycles,
   clock = browserClock,
   matchMedia = browserMatchMedia,
+  extra,
   children,
 }: Props) {
   const { master, placeAt } = useMemo(() => masterTimeline(tracks), [tracks]);
@@ -81,8 +90,13 @@ export function AnimationPlayer({
   const tEnd = masterT[n - 1] as number;
   const initial = useMemo(() => defaultRate(tEnd), [tEnd]);
 
-  const [index, setIndex] = useState(0);
-  const [playing, setPlaying] = useState(false);
+  // In a workspace a new run plays at once: pressing Run is the go. A person who asks for reduced
+  // motion gets the finished picture instead, with every sample still reachable.
+  const lab = useLab();
+  const [index, setIndex] = useState(() => (lab && matchMedia(REDUCED)?.matches ? n - 1 : 0));
+  const [playing, setPlaying] = useState(
+    () => lab !== null && !(matchMedia(REDUCED)?.matches ?? false),
+  );
   // While the slider has focus a screen reader already reads its aria-valuetext, so the live
   // readout stays quiet then (else every step is announced twice).
   const [sliderFocused, setSliderFocused] = useState(false);
@@ -100,6 +114,21 @@ export function AnimationPlayer({
     mq.addEventListener("change", onChange);
     return () => mq.removeEventListener("change", onChange);
   }, [matchMedia]);
+
+  // The clock of a run that plays at once starts when it is on screen, not when it was built.
+  const started = useRef(false);
+  useEffect(() => {
+    if (started.current) return;
+    started.current = true;
+    if (playing) anchor.current = { ...anchor.current, wall0: clock.now() };
+  }, [playing, clock]);
+
+  // Tell the graphs where the picture is.
+  const playback = lab?.playback;
+  useEffect(() => {
+    playback?.set({ index, tau: masterT[index] as number, ended: index === n - 1 });
+  }, [playback, index, masterT, n]);
+  useEffect(() => () => playback?.set(null), [playback]);
 
   useEffect(() => {
     if (!playing) return;
@@ -171,57 +200,84 @@ export function AnimationPlayer({
     rate === 1 ? "real time (approximate)" : `${String(rate)}× (model seconds per second)`;
 
   return (
-    <div>
+    <div className="player">
       {children({ index, tau, places: placeAt(tau) })}
-      <div>
-        <button type="button" onClick={() => step(-1)}>
-          Step back
-        </button>
-        <button type="button" disabled={reduced} onClick={playing ? () => setPlaying(false) : play}>
+      <RunBar>
+        <button
+          type="button"
+          className="secondary"
+          disabled={reduced}
+          onClick={playing ? () => setPlaying(false) : play}
+        >
           {playing ? "Pause" : "Play"}
         </button>
-        <button type="button" onClick={() => step(1)}>
-          Step forward
+        <button
+          type="button"
+          className="secondary step"
+          aria-label="Step back"
+          onClick={() => step(-1)}
+        >
+          ‹
         </button>
-        <label>
-          Playback rate
-          <select value={String(rate)} onChange={(e) => changeRate(Number(e.target.value))}>
-            {RATES.map((r) => (
-              <option key={r} value={String(r)}>
-                {String(r)}&times;
-              </option>
-            ))}
-          </select>
-        </label>
-        <span data-testid="rate-label">
-          {rateLabel}
-          {rate === initial.rate && initial.label ? `; ${initial.label}` : ""}
+        <button
+          type="button"
+          className="secondary step"
+          aria-label="Step forward"
+          onClick={() => step(1)}
+        >
+          ›
+        </button>
+        <input
+          type="range"
+          aria-label="Time"
+          min={0}
+          max={n - 1}
+          step={1}
+          value={index}
+          aria-valuetext={text}
+          onChange={(e) => goTo(Number(e.target.value))}
+          onKeyDown={onKeyDown}
+          onFocus={() => setSliderFocused(true)}
+          onBlur={() => setSliderFocused(false)}
+        />
+        <span className="clock" aria-hidden="true">
+          {fmtClock(tau, tEnd)}
         </span>
-      </div>
+        <select
+          aria-label="Playback rate"
+          title={`${rateLabel}${rate === initial.rate && initial.label ? `; ${initial.label}` : ""}`}
+          value={String(rate)}
+          onChange={(e) => changeRate(Number(e.target.value))}
+        >
+          {ratesNear(initial.rate).map((r) => (
+            <option key={r} value={String(r)}>
+              {r === 1
+                ? "Real time"
+                : `${r >= 1e4 ? r.toLocaleString("en") : r < 1e-3 ? r.toExponential(0) : String(r)}×`}
+            </option>
+          ))}
+        </select>
+        {extra}
+      </RunBar>
+      <p className="sr-only" data-testid="rate-label">
+        {rateLabel}
+        {rate === initial.rate && initial.label ? `; ${initial.label}` : ""}
+      </p>
+      <p
+        className="sr-only"
+        data-testid="readout"
+        aria-live={playing || sliderFocused ? "off" : "polite"}
+      >
+        {text}
+      </p>
       {reduced && (
-        <p>
+        <p className="note">
           Playback is off because your device asks for reduced motion. Use the slider or the step
           buttons to move through the run; every sample stays reachable.
         </p>
       )}
-      <input
-        type="range"
-        aria-label="Time"
-        min={0}
-        max={n - 1}
-        step={1}
-        value={index}
-        aria-valuetext={text}
-        onChange={(e) => goTo(Number(e.target.value))}
-        onKeyDown={onKeyDown}
-        onFocus={() => setSliderFocused(true)}
-        onBlur={() => setSliderFocused(false)}
-      />
-      <p data-testid="readout" aria-live={playing || sliderFocused ? "off" : "polite"}>
-        {text}
-      </p>
       {resolution?.warn && (
-        <p role="note">
+        <p role="note" className="note">
           Under-resolved motion: about {resolution.value.toPrecision(2)} displayed samples per
           period (below 8, a display choice; the frame rate is an assumed nominal 60 Hz).{" "}
           {resolution.binding === "series"
