@@ -37,8 +37,8 @@ test("analyse an uploaded series: transform, ACF and the stationarity tests", as
   await expect(page.getByTestId("ljung-box")).toContainText("Ljung-Box over 5 lags");
   await expect(page.getByTestId("series-tests")).toContainText("need at least 50 values");
   await expect(page.getByTestId("series-stl")).toHaveCount(0);
-  await showGraph(page, "ACF");
-  await showGraph(page, "PACF");
+  await showGraph(page, /^Autocorrelation$/);
+  await showGraph(page, /^Partial autocorrelation$/);
 });
 
 test("a sample with a season: both tests and the decomposition", async ({ page }) => {

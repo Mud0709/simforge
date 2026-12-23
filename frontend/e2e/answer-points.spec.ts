@@ -20,6 +20,10 @@ for (const [url, button, letters] of [
   ["/economy/nk3/monte-carlo", /^Run/, ["A", "B"]],
   ["/foundations/economy/market", /^Run/, ["A", "B"]],
   ["/physics/orbits", /^Run/, ["A", "B"]],
+  // Both ends lie on the ground, at the very edge of the graph.
+  ["/physics/projectile/quadratic-drag", "Launch", ["A", "B"]],
+  // Letters on bars.
+  ["/economy/nk3/sensitivity", /^Run/, ["A", "B"]],
 ] as const) {
   test(`${url} marks the points its answer mentions`, async ({ page }) => {
     await page.goto(url);
@@ -27,6 +31,9 @@ for (const [url, button, letters] of [
     const why = page.getByTestId("why");
     await expect(why).toBeVisible({ timeout: 30_000 });
     await expect.poll(async () => (await onGraph(page)).map((a) => a.text)).toEqual(letters);
+    // Drawn, and not only asked for: Plotly leaves out a point outside the axes.
+    const drawn = page.locator(".js-plotly-plot .annotation-text").filter({ hasText: /^[A-Z]$/ });
+    await expect(drawn).toHaveText([...letters]);
     await expect(why.locator(".point-letter")).toHaveText(letters.map((l) => new RegExp(l)));
     if (url === "/economy/solow") {
       const [, b] = await onGraph(page);

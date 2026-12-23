@@ -10,15 +10,14 @@ other branch is warned by the start brief and shown this file from origin/<worki
 
 ## Next action
 PR #75 (`feature/simple-simulator-layout`, the new interface) is built on every page, holds the
-latest `main` (PR #74 is merged), and stays a draft until the author commits to it. Then: merge
-`main` again if it moved, confirm CI, mark it ready. GitHub CI is the full check (decision 2026-12-10). Known red: none.
+latest `main` (PR #74 is merged), and is approved to merge. PR #76 (Next.js 16.5.3) is open too;
+both rewrite this file and `docs/INDEX.md`, so whichever merges second first needs `main` merged
+in. GitHub CI is the full check (decision 2026-12-10). Known red: none.
 
 ## Open decisions
-- **About page:** the "Who made it" text is public and needs the author's yes (`AUTHOR` in
-  `frontend/src/app/about/page.tsx`).
 - **Next.js upgrade:** 16.4.1 has published moderate security advisories (`npm audit`); 16.5.3
   is the fixed version. Its notice also stops the first `next dev`/`next build` (a retry
-  passes). Decided 2026-12-22: upgrade in its own PR.
+  passes). Decided 2026-12-22: upgrade in its own PR (#76).
 - **Bug fixes (choices made, 2026-12-22):** a price that changes more than 1e12-fold in one
   period is refused by all three backtest endpoints; a drag rate above 0 but below 1e-200 1/s is
   refused with "use 0"; forward fill leaves gaps after an invalid cell missing; a robust error
@@ -38,12 +37,13 @@ latest `main` (PR #74 is merged), and stays a draft until the author commits to 
   also gives a reason for each setting. Tested against separately computed runs.
 - **Site pages:** home (small launcher and the questions), Experiments, guide, FAQ, About, footer.
 - **Lettered points:** the places an answer mentions carry the same letter on the graph
-  (`lib/workspace/points.ts`). Thicker lines, plain legends,
+  (`lib/workspace/points.ts`), on every graph of the page that shows them, bars included. A
+  landing that rounding left just under the ground is drawn on it. Thicker lines, plain legends,
   axes named in words that wrap to fit a phone.
 - **Runs:** named as they are saved; the log's one-line results are plain sentences
   (`core/formatting.py`). Guide, questions and About fill the page width.
 - **Quant pages** with no data offer a suited sample. No model or equation change.
-- **Checks:** Vitest 1,379 and Playwright 244 pass (failures of the full runs fixed and rerun);
+- **Checks:** Vitest 1,382 and Playwright 246 pass;
   backend API, scripts and formatting tests pass; types, lint, format and build clean.
 - **Warnings stay visible:** a failed check, an early stop or a note about an untidy file is said
   beside the key numbers.

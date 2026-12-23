@@ -192,8 +192,8 @@ describe("SeriesLab", () => {
     });
 
     expect(await screen.findByTestId("series-result")).toBeInTheDocument();
-    expect(screen.getByRole("img", { name: "ACF" })).toBeVisible();
-    expect(screen.getByRole("img", { name: "PACF" })).toBeVisible();
+    expect(screen.getByRole("img", { name: "Autocorrelation" })).toBeVisible();
+    expect(screen.getByRole("img", { name: "Partial autocorrelation" })).toBeVisible();
     expect(screen.getByTestId("ljung-box")).toHaveTextContent(
       "Q = 0.084 on 1 degrees of freedom, p = 0.772 (asymptotic)",
     );
