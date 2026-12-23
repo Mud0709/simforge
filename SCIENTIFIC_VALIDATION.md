@@ -1815,12 +1815,15 @@ D1-D11 and references R1-R8: `docs/plans/ROADMAP_4_2_PLAN.md`.
   D4 claim that
   e ≥ 0.01 ends a cascade in a few events holds only between free discs; corrected in the plan).
   With `jam_rule="none"` such a jam can use up the event cap; the page says so.
-- **Resting-contact rule (v1.1.0, default; a modelling rule).** At the 10th or a later event of one
-  instant, if the largest of the last 5 closing speeds is below half that of the 5 before and the
-  group of touching discs touches a wall, one set of pushes λ ≥ 0 along the contacts gives the
+- **Resting-contact rule (v1.1.0, default; a modelling rule).** When e or e_w is below 1, a
+  wall has been hit in the cascade, its last 10 closing speeds are all below 10⁻³ of its largest, and
+  the group of touching discs touches a wall, one set of pushes λ ≥ 0 along the contacts gives the
   velocities of least kinetic energy (Moreau's perfectly inelastic impact), by an active-set method in
-  exact fractions, rounded once. Contacts are those within δ_g. A contact starts to push only if it
-  approaches faster than f = 8ε × (contacts) × (fastest disc when the cascade began). **CD-C5**: no
+  exact fractions, rounded once. Contacts are gaps of at most 64ε(L + R_max + v t) per
+  disc (v its speed when the cascade began), and never more than 10⁻³ of its radius. If one of them still
+  closes faster than that 10⁻³, there is no jam yet: the rest of the cascade takes the fastest contact
+  first, because "pairs first" can keep it waiting. A contact starts to push only if it approaches faster
+  than f = 8ε × (contacts) × (fastest disc before; the check uses the fastest before or after). **CD-C5**: no
   pull, no approach above f, no pushing contact opening faster than f. CD-C1, C2 and C4 count the walls'
   share of the pushes, the formula −½ Σ|Jᵀλ|²/m and the walls' torque.
 
@@ -1872,15 +1875,20 @@ D1-D11 and references R1-R8: `docs/plans/ROADMAP_4_2_PLAN.md`.
 - **Tested, resting-contact rule** (`tests/physics/test_collisions_discs_jam.py`): closed forms (corner,
   wall, a push at an angle by hand); SciPy's `nnls` on 120 random packs of 2 to 8 discs, mass ratios to 10⁸,
   within a bound that grows with the ratio; the least-energy conditions at masses 0.01 to 10⁶ kg; the
-  cascade itself on 45 two-disc jams (six angles to 25°, e to 0.3, three masses) within 16ε per event;
+  cascade itself on 45 two-disc jams (five angles to 25°, e to 0.3, three masses) within 16ε per event;
   4.1's stuck blocks; every other preset bit for bit the same with the rule on or off; no jam in an
-  eight-disc cradle; 40 crowded boxes with more than 50 jams, all checks passing; a rule that forgets
+  eight-disc cradle away from walls, nor in rows of 4 to 8 elastic discs or of six bouncy ones (e ≥ 0.8,
+  e_w ≥ 0.5) struck against a wall, whose events stay the same bit for bit; a disc 3 mm clear of a jam in
+  a box of 10⁶ m is left out of it; 40 crowded boxes with more than 50 jams, all checks passing; a rule that forgets
   to push fails CD-C5. The tests were written after the code.
 
 ### Observed (2026-12-04, x86_64, Python 3.13, this cloud machine)
-- Resting-contact rule (2026-12-23, Python 3.12, cloud machine): 177 random boxes of 2 to 8 equal-mass
-  discs (e 0.01 to 0.5, e_w 0 to 0.3, 30 s, cap 4,000): 36 used up the event cap without the rule, none with
-  it. With masses from 0.01 to 10⁶ kg, 30 of 47 still did, against 36 (see Limitations). Slowest solve
+- Resting-contact rule (2026-12-23, Python 3.12, cloud machine): 200 random boxes of 2 to 8 equal-mass
+  discs (e 0.01 to 0.5, e_w 0 to 0.3, 30 s, cap 4,000): 31 used up the event cap without the rule, 4 with
+  it. With masses from 0.01 to 10⁶ kg, 26 of 50 still did, against 30 (see Limitations).
+- The rule on cascades that would have ended by themselves: 1,000 packs of discs 10⁻¹⁵ m apart at a wall,
+  struck at 2 m/s. It acted in 248, never with elastic discs. In the 144 of those that end without it, the
+  velocities just after differ by about 10⁻⁹ m/s in the median and 0.005 m/s at worst. Slowest solve
   35 ms (8 discs, 18 contacts, speeds to 10⁴ m/s).
 - Presets: largest check values CD-C1 0.005, CD-C2 0.049, CD-C3 0.021 and CD-C4 0.035 of their
   bounds; run times 1-7 ms.
@@ -1893,6 +1901,8 @@ D1-D11 and references R1-R8: `docs/plans/ROADMAP_4_2_PLAN.md`.
 - Long runs with many discs are chaotic: the computed path leaves the true path after some tens
   of collisions, so long runs are checked only by the conservation laws. A replay "differs" after
   a code change is expected.
+- No finite check can tell a jam from a cascade that is about to end by itself, so the rule can act on one
+  (measured above: a small change).
 - A heavy disc squeezing a much lighter one shrinks the speeds too slowly for the resting-contact rule to
   recognise, and discs that crowd together away from any wall are left alone. Both can still use up
   the event cap (labelled). A run stops after 100 jams.

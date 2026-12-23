@@ -1000,10 +1000,14 @@ second view ("Discs in a box") of `/physics/collisions`.
   version yet.
 - **Jammed discs come to rest by a modelling rule** (v1.1.0, decided 2026-12-23; plan
   `docs/plans/DISCS_RESTING_CONTACT_PLAN.md`). A disc pressed into a wall by another cascades at one
-  instant when e_w is small. After 10 such events with halving closing speeds in a group that touches
-  a wall, one perfectly inelastic push on every touching contact replaces the rest (an event of kind
-  `"jam"`). `jam_rule: "none"` keeps the old behaviour. At most 100 jams per run.
-  - *Changed from the plan:* the active-set method solves its small systems in exact fractions, not by
+  instant when e_w is small. When the last 10 closing speeds of such a cascade are all below a thousandth
+  of its largest, and the touching group presses on a wall, one perfectly inelastic push on every
+  touching contact replaces the rest (an event of kind `"jam"`). Elastic discs never qualify. `jam_rule: "none"` keeps the old behaviour. At most 100 jams per run.
+  - *Changed from the plan (J4):* "halving closing speeds" also stopped rows of bouncy discs whose
+    collisions end by themselves, so the test is now how little speed is left. While a cascade dies
+    out, "pairs first" can keep a fast contact waiting again and again; from there on, the fastest
+    collides first. Touching means a gap of at most 64 roundings of the coordinates.
+  - *Changed from the plan (J5):* the active-set method solves its small systems in exact fractions, not by
     QR in floating point. That removes the error at mass ratios of 10⁸ (measured with floats: up to
     2e-7 of the speed) and keeps every machine's bits the same, in fewer lines. The worst
     solve measured took 35 ms, so 100 jams add at most a few seconds and the work limit is unchanged.

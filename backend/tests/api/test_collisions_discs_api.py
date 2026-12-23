@@ -607,7 +607,7 @@ def test_the_jam_preset_settles_with_one_jam_and_collides_on_without_the_rule(
     off = post(client, {**request, "jam_rule": "none"})
     assert off["jam_events"] == 0
     assert off["jams"] == []
-    assert off["events_total"] > 5 * on["events_total"]
+    assert off["events_total"] > 2 * on["events_total"]
     assert {c["id"] for c in off["checks"]} == CHECK_IDS - {"CD-C5"}
 
 

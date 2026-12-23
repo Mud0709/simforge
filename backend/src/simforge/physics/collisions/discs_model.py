@@ -75,10 +75,12 @@ ASSUMPTIONS: list[Assumption] = [
     Assumption(
         id="resting_contact",
         statement="Discs squeezed against a wall can collide without end at one instant, each "
-        "round only shrinking their speeds. After 10 such collisions with halving speeds, one "
-        "push at every touching contact replaces the rest: the smallest kinetic energy that "
-        "pushes (never pulls) can reach, so nothing approaches afterwards. This is a modelling "
-        "rule, not a law derived from the collisions it replaces, and it can be switched off.",
+        "round only shrinking their speeds. Once the last 10 closing speeds are all below a "
+        "thousandth of the largest, one push at every touching contact replaces the rest: the "
+        "smallest kinetic energy that pushes (never pulls) can reach, so nothing approaches "
+        "afterwards. If a fast contact is kept waiting meanwhile, the fastest collides first. "
+        "This is a modelling rule, not a law derived from the collisions it replaces, and it can "
+        "be switched off.",
     ),
     Assumption(
         id="no_position_correction",
@@ -307,8 +309,8 @@ def run(request: DiscsRequest) -> DiscsComputation:
                 ],
                 [floor for c, floor in contacts if c.push or c.separating < 0],
                 "The conditions that make a jam's velocities the least-energy ones, over the "
-                "rounding allowance f = 8ε × contacts × the fastest disc before the jam. A run "
-                "without a jam passes with nothing to check.",
+                "rounding allowance f = 8ε × contacts × the fastest disc before or after "
+                "the jam. A run without a jam passes with nothing to check.",
             )
         )
 
@@ -346,8 +348,8 @@ def run(request: DiscsRequest) -> DiscsComputation:
                 "The resting-contact rule is off, so such a jam can use up the event cap before "
                 "the duration."
                 if request.jam_rule == "none"
-                else "The resting-contact rule waits until the speeds are clearly dying out and a "
-                "wall is touched; a heavy disc squeezing a much lighter one dies out too slowly."
+                else "The resting-contact rule waits until almost no speed is left and a wall is "
+                "touched; a heavy disc squeezing a much lighter one dies out too slowly."
             )
         )
     if res.stopped_reason == "event_cap":

@@ -1076,7 +1076,7 @@
   },
   "model_id": "physics.collisions.discs",
   "model_version": "1.1.0",
-  "output_digest": "4578da6356fcf815e90924480e24ebcdeff9471cb02c32f9a9e816c764ac1c18",
+  "output_digest": "a3603833f6799eb791f5fe39f8064c30e47188388d4fe1d10d8cf6c3bedd1d36",
   "summary": {
    "collapse_flag": false,
    "dke_total": -4.660996712020034,

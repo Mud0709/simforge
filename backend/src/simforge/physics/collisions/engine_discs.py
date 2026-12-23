@@ -34,7 +34,9 @@ COLLAPSE_SAME_INSTANT = 10  # as 4.1 (plan D7): consecutive events within τ of 
 COLLAPSE_SHRINKING = 10  # consecutive non-zero intervals and closing speeds each shrinking ...
 COLLAPSE_RATIO = 0.9  # ... by a factor below this
 
-JAM_WINDOW = 5  # a cascade is dying out if its closing speeds halve from one five to the next
+JAM_WINDOW = 10  # a cascade has died out when this many closing speeds in a row are all below ...
+JAM_LEFT = 1e-3  # ... this fraction of its largest
+JAM_GAP = 64.0  # touching: a gap of up to this many roundings of the coordinates
 JAM_CAP = 100  # jams per run; the next one stops it (jam plan J4b)
 JAM_FLOOR = 8.0  # engineering constant, as the check bounds' (jam plan J7)
 
@@ -168,7 +170,7 @@ def _p(m: Sequence[float], v: Sequence[Vec]) -> Vec:
 
 
 def _touching(
-    r: Sequence[Vec], rad: Sequence[float], box: Vec, start: int, gap: float
+    r: Sequence[Vec], rad: Sequence[float], box: Vec, start: int, gap: Sequence[float]
 ) -> list[tuple[Kind, Contact]]:
     """Every contact of the group of touching discs that ``start`` belongs to, pairs first."""
     n = len(r)
@@ -178,7 +180,7 @@ def _touching(
         for j in range(i + 1, n):
             dx, dy = r[j][0] - r[i][0], r[j][1] - r[i][1]
             dist = math.sqrt(dx * dx + dy * dy)
-            if dist - (rad[i] + rad[j]) <= gap:
+            if dist - (rad[i] + rad[j]) <= gap[i] + gap[j]:
                 contacts.append(("pair", Contact(i, j, (dx / dist, dy / dist))))
                 touching[i].add(j)
                 touching[j].add(i)
@@ -195,15 +197,21 @@ def _touching(
             ("bottom", r[i][1] - rad[i]),
             ("top", box[1] - rad[i] - r[i][1]),
         ):
-            if space <= gap:
+            if space <= gap[i]:
                 contacts.append((kind, Contact(i, None, WALLS[kind])))  # type: ignore[index, arg-type]
     return [(kind, c) for kind, c in contacts if c.i in group]
 
 
+def _opening(c: Contact, v: Sequence[Vec]) -> float:
+    """How fast a contact opens (negative: it closes)."""
+    ox, oy = (0.0, 0.0) if c.j is None else v[c.j]
+    return (ox - v[c.i][0]) * c.normal[0] + (oy - v[c.i][1]) * c.normal[1]
+
+
 def _dying_out(closing: Sequence[float]) -> bool:
-    """The last five closing speeds are all below half the largest of the five before."""
-    last, before = closing[-JAM_WINDOW:], closing[-2 * JAM_WINDOW : -JAM_WINDOW]
-    return len(before) == JAM_WINDOW and max(last) < 0.5 * max(before)
+    """Only a thousandth of the cascade's largest closing speed is left. No finite check can tell a
+    jam from a cascade that would have ended by itself; this keeps the effect of a mistake small."""
+    return max(closing[-JAM_WINDOW:]) < JAM_LEFT * max(closing)
 
 
 def simulate(
@@ -232,7 +240,6 @@ def simulate(
     history = [_Snapshot(0.0, tuple(zip(x, y, strict=True)), tuple(zip(vx, vy, strict=True)))]
     scale = max(lx, ly) + max(rad)
     simultaneous = 0
-    collapse = False
     same_instant = 0
     shrinking = 0
     last_interval: float | None = None
@@ -244,8 +251,11 @@ def simulate(
     jams: list[Jam] = []
     # Of the cascade at this instant: its closing speeds and the fastest disc when it began.
     cascade: list[float] = []
-    fastest = 0.0
-    v_bound = math.sqrt(2.0 * _ke(m, history[0].v) / min(m))  # no speed can exceed it
+    before: list[float] = []  # every disc's speed when it began
+    hit_wall = False
+    fastest_first = False  # which of the contacts at one instant goes next
+    # The discs of each collision that set the collapse label, until a jam settles them.
+    crowded: set[tuple[int, int]] = set()
 
     while True:
         stop_if_cancelled()
@@ -298,7 +308,8 @@ def simulate(
         # Candidates within τ of the earliest happen at t_min, in the stated order (plan D6);
         # the earliest candidate's speed bounds the window, as in 4.1.
         near = [c for c in cands if c[0] <= t_min + tau(max(c[5], first[5]))]
-        _, _, kind, i, j, closing = min(near, key=lambda c: c[1])
+        # A cascade found to keep a fast contact waiting (below) takes the fastest first instead.
+        _, _, kind, i, j, closing = min(near, key=lambda c: (-c[5] if fastest_first else 0.0, c[1]))
         t_ev = max(t_min, t)
         v_max = max(speed)
         is_simul = bool(events) and t_ev - events[-1].t <= tau(v_max or 1.0)
@@ -346,8 +357,11 @@ def simulate(
 
         if not is_simul:
             cascade = []
-            fastest = v_max
+            fastest_first = False
+            before = speed
+            hit_wall = False
         cascade.append(closing)
+        hit_wall = hit_wall or j is None
         if is_simul:
             simultaneous += 1
             same_instant += 1
@@ -370,7 +384,7 @@ def simulate(
         if dissipative and (
             same_instant >= COLLAPSE_SAME_INSTANT or shrinking >= COLLAPSE_SHRINKING
         ):
-            collapse = True
+            crowded.add((i, i if j is None else j))
         v_after = tuple(zip(vx, vy, strict=True))
         events.append(DiscEvent(t, kind, i, j, impulse, dke, v_after, _p(m, v_after), is_simul))
         history.append(_Snapshot(t, tuple(zip(x, y, strict=True)), v_after))
@@ -378,31 +392,42 @@ def simulate(
             stop = "event_cap"
             break
 
-        if jam_rule == "none" or same_instant < COLLAPSE_SAME_INSTANT or not _dying_out(cascade):
+        if jam_rule == "none" or not (dissipative and hit_wall):
             continue
-        gap = 8.0 * EPS * (scale + v_bound * t)  # what rounding can leave open (δ_g, plan D5)
+        if same_instant < COLLAPSE_SAME_INSTANT or not _dying_out(cascade):
+            continue
+        # What rounding can leave open between touching discs: from the size of the coordinates and
+        # the last flight (each disc's own share), and never a visible part of a disc.
+        gap = [min(JAM_GAP * EPS * (scale + before[k] * t), 1e-3 * rad[k]) for k in range(n)]
         r = history[-1].r
         network = _touching(r, rad, box, i, gap)
+        # A contact still closing at a real speed is a collision to come, with its own bounce. The
+        # order "pairs first" can keep it waiting while slow ones die down to rounding, again and
+        # again, so from here to the end of this cascade the fastest goes first.
+        if max(-_opening(c, v_after) for _, c in network) >= JAM_LEFT * max(cascade):
+            fastest_first = True
+            continue
         if not any(c.j is None for _, c in network):
             continue
         if len(jams) == JAM_CAP:
             stop = "jam_cap"
             break
-        floor = JAM_FLOOR * EPS * len(network) * fastest
+        floor = JAM_FLOOR * EPS * len(network) * max(before)
         rest = bring_to_rest(m, v_after, [c for _, c in network], floor)
         vx = [q[0] for q in rest.v]
         vy = [q[1] for q in rest.v]
         done = []
         for (name, c), push in zip(network, rest.push, strict=True):
-            ox, oy = (0.0, 0.0) if c.j is None else rest.v[c.j]
-            opening = (ox - vx[c.i]) * c.normal[0] + (oy - vy[c.i]) * c.normal[1]
-            done.append(JamContact(name, c.i, c.j, c.normal, push, opening))
+            done.append(JamContact(name, c.i, c.j, c.normal, push, _opening(c, rest.v)))
         walls = [c for c in done if c.j is None]
         push_in = (
             -math.fsum(c.push * c.normal[0] for c in walls),
             -math.fsum(c.push * c.normal[1] for c in walls),
         )
-        jams.append(Jam(len(events), t, tuple(done), floor))
+        # The new velocities are rounded too, and a light disc can be squeezed out faster.
+        out = max(abs(a) + abs(b) for a, b in rest.v)
+        allowed = JAM_FLOOR * EPS * len(network) * max(*before, out)
+        jams.append(Jam(len(events), t, tuple(done), allowed))
         first_disc = min(c.i for c in done)
         momentum = _p(m, rest.v)
         events.append(
@@ -412,7 +437,9 @@ def simulate(
         simultaneous += 1
         same_instant = 0
         cascade = []
-        collapse = False  # the crowding that the label warns of has been settled
+        fastest_first = False
+        group = {c.i for c in done} | {c.j for c in done}
+        crowded = {p for p in crowded if not group & set(p)}  # settled: no longer a warning
         if len(events) >= max_events:
             stop = "event_cap"
             break
@@ -422,7 +449,7 @@ def simulate(
         stopped_reason=stop,
         t_end=t if stop in ("event_cap", "jam_cap") else duration,
         simultaneous_events=simultaneous,
-        collapse_flag=collapse,
+        collapse_flag=bool(crowded),
         max_overlap=max(max_overlap, 0.0),
         jams=jams,
         _history=history,

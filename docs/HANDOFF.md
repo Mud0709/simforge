@@ -51,5 +51,5 @@ interface), PR #77 (hosting setup), PR #79 (`feature/accessibility-and-leftovers
 ## Learning handoff
 - **What it is:** discs squeezed against a wall now stop there, as real ones do.
 - **Key concept:** an endless process can have a finite result; the rule computes the result.
-- **Trade-off:** the rule is a modelling choice that matches the collisions in every case tried, not
+- **Trade-off:** the rule is a modelling choice that matches the endless collisions in the cases tried, not
   a proved equal, so the page says when it was used.

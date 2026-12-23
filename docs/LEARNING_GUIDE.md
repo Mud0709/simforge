@@ -5972,7 +5972,7 @@ with μ = mᵢm_j/(mᵢ + m_j) as before. The impulse acts through both centres,
 torque** about any point: momentum and angular momentum are both kept (**proved**, plan R1).
 Walls are simpler: a side wall reverses only vₓ (vₓ′ = −e_w vₓ), the floor and ceiling only v_y.
 
-<!-- src: backend/src/simforge/physics/collisions/engine_discs.py:312-324 -->
+<!-- src: backend/src/simforge/physics/collisions/engine_discs.py:323-335 -->
 ```python
         if j is not None:
             dx, dy = x[j] - x[i], y[j] - y[i]
@@ -6011,7 +6011,7 @@ discriminant in a second form, d = aσ² − (Δ**r** × Δ**v**)², with the 2-
 ΔxΔv_y − ΔyΔvₓ. It equals b² − ac exactly in algebra, but keeps its digits at a **graze** (when
 the discs barely touch and d is tiny).
 
-<!-- src: backend/src/simforge/physics/collisions/engine_discs.py:126-147 -->
+<!-- src: backend/src/simforge/physics/collisions/engine_discs.py:128-149 -->
 ```python
     b = dx * dvx + dy * dvy
     dist = math.sqrt(dx * dx + dy * dy)
@@ -6084,14 +6084,18 @@ against the left wall, the second arriving straight at it at 1 m/s. The second m
 is 1 N s. That push would drive the first into the wall, so the wall pushes back with 1 N s. Both
 rest, and ½ J is gone.
 
-It waits until ten collisions share one instant, a wall is touched, and the closing speeds are
-halving. Without that patience it would spoil a Newton's cradle, where a long run of collisions
-at one instant ends by itself. **It is a modelling rule, not a law:** nobody has proved that it
+It waits until a wall is touched and almost nothing is left: the last ten closing speeds must all be
+below a thousandth of the largest. Without that patience it would spoil a row of bouncy discs (a
+Newton's cradle), where a long run of collisions at one instant ends by itself. With perfectly
+elastic discs it never acts, because they lose no energy. **It is a modelling rule, not a law:** nobody has proved that it
 always equals the endless collisions. In the 45 jams tested, the two agree to rounding. You can
 switch it off and compare.
 
 It doesn't catch everything. A very heavy disc squeezing a very light one loses speed so slowly that
 the rule never sees it dying out, and such a run can still reach the event cap. The page says so.
+Nor can any check be certain that a run of collisions is endless. Sometimes the rule steps in on one that
+was about to end. By then so little speed is left that the result changes very little: in 144 such cases,
+by 0.005 m/s at most after a hit at 2 m/s.
 
 One engineering choice is worth knowing. With a 1,000,000 kg disc behind a 0.01 kg one, ordinary
 floating-point arithmetic loses about eight digits. So this small calculation uses exact fractions
