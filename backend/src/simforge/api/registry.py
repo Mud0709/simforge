@@ -33,6 +33,15 @@ from simforge.api.routes.foundations_physics import GRAVITY as FOUNDATIONS_GRAVI
 from simforge.api.routes.foundations_physics import KINEMATICS as FOUNDATIONS_KINEMATICS
 from simforge.api.routes.foundations_physics import SHM as FOUNDATIONS_SHM
 from simforge.api.routes.foundations_physics import UNCERTAINTY as FOUNDATIONS_UNCERTAINTY
+from simforge.api.routes.foundations_physics_kit import (
+    CIRCUITS,
+    DOPPLER,
+    ENERGY,
+    GAS_LAWS,
+    HEATING,
+    SLOPE,
+    STANDING_WAVES,
+)
 from simforge.api.routes.foundations_quant import DESCRIPTIVE
 from simforge.api.routes.kinetic import GAS
 from simforge.api.routes.orbit_integrators import ORBIT_INTEGRATORS
@@ -119,6 +128,13 @@ ENTRIES: tuple[ModelEntry[Any, Any, Any], ...] = (
     EXCHANGE_RATE,
     TRADE,
     GDP,
+    SLOPE,
+    ENERGY,
+    STANDING_WAVES,
+    DOPPLER,
+    HEATING,
+    GAS_LAWS,
+    CIRCUITS,
 )
 
 _BY_ID = {entry.info.id: entry for entry in ENTRIES}

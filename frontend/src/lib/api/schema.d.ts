@@ -694,6 +694,40 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  "/api/v1/foundations/physics/circuits/info": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Circuits Info */
+    get: operations["circuits_info_api_v1_foundations_physics_circuits_info_get"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/foundations/physics/circuits/simulate": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** Simulate Circuits */
+    post: operations["simulate_circuits_api_v1_foundations_physics_circuits_simulate_post"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   "/api/v1/foundations/physics/collisions/info": {
     parameters: {
       query?: never;
@@ -790,6 +824,108 @@ export interface paths {
     put?: never;
     /** Simulate Foundations Decay */
     post: operations["simulate_foundations_decay_api_v1_foundations_physics_decay_simulate_post"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/foundations/physics/doppler/info": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Doppler Info */
+    get: operations["doppler_info_api_v1_foundations_physics_doppler_info_get"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/foundations/physics/doppler/simulate": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** Simulate Doppler */
+    post: operations["simulate_doppler_api_v1_foundations_physics_doppler_simulate_post"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/foundations/physics/energy/info": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Energy Info */
+    get: operations["energy_info_api_v1_foundations_physics_energy_info_get"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/foundations/physics/energy/simulate": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** Simulate Energy */
+    post: operations["simulate_energy_api_v1_foundations_physics_energy_simulate_post"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/foundations/physics/gas-laws/info": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Gas Laws Info */
+    get: operations["gas_laws_info_api_v1_foundations_physics_gas_laws_info_get"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/foundations/physics/gas-laws/simulate": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** Simulate Gas Laws */
+    post: operations["simulate_gas_laws_api_v1_foundations_physics_gas_laws_simulate_post"];
     delete?: never;
     options?: never;
     head?: never;
@@ -898,6 +1034,40 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  "/api/v1/foundations/physics/heating/info": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Heating Info */
+    get: operations["heating_info_api_v1_foundations_physics_heating_info_get"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/foundations/physics/heating/simulate": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** Simulate Heating */
+    post: operations["simulate_heating_api_v1_foundations_physics_heating_simulate_post"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   "/api/v1/foundations/physics/kinematics/info": {
     parameters: {
       query?: never;
@@ -994,6 +1164,74 @@ export interface paths {
     put?: never;
     /** Simulate Foundations Shm */
     post: operations["simulate_foundations_shm_api_v1_foundations_physics_shm_simulate_post"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/foundations/physics/slope/info": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Slope Info */
+    get: operations["slope_info_api_v1_foundations_physics_slope_info_get"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/foundations/physics/slope/simulate": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** Simulate Slope */
+    post: operations["simulate_slope_api_v1_foundations_physics_slope_simulate_post"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/foundations/physics/standing-waves/info": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Standing Waves Info */
+    get: operations["standing_waves_info_api_v1_foundations_physics_standing_waves_info_get"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/foundations/physics/standing-waves/simulate": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** Simulate Standing Waves */
+    post: operations["simulate_standing_waves_api_v1_foundations_physics_standing_waves_simulate_post"];
     delete?: never;
     options?: never;
     head?: never;
@@ -2508,6 +2746,172 @@ export interface components {
       /** Value */
       value: string;
     };
+    /** CircuitsInputs */
+    CircuitsInputs: {
+      /**
+       * Emf
+       * @description Emf of the cell ε, in V.
+       * @default 12
+       */
+      emf?: number;
+      /**
+       * Internal Resistance
+       * @description Internal resistance of the cell r, in Ω.
+       * @default 1
+       */
+      internal_resistance?: number;
+      /**
+       * Layout
+       * @description Three resistors in series, in parallel, or R₁ in series with R₂ and R₃ in parallel.
+       * @default mixed
+       * @enum {string}
+       */
+      layout?: "series" | "parallel" | "mixed";
+      /**
+       * Resistance 1
+       * @description Resistance of R₁, in Ω.
+       * @default 3
+       */
+      resistance_1?: number;
+      /**
+       * Resistance 2
+       * @description Resistance of R₂, in Ω.
+       * @default 6
+       */
+      resistance_2?: number;
+      /**
+       * Resistance 3
+       * @description Resistance of R₃, in Ω.
+       * @default 12
+       */
+      resistance_3?: number;
+    };
+    /** CircuitsRequest */
+    CircuitsRequest: {
+      /**
+       * Emf
+       * @description Emf of the cell ε, in V.
+       * @default 12
+       */
+      emf?: number;
+      /**
+       * Internal Resistance
+       * @description Internal resistance of the cell r, in Ω.
+       * @default 1
+       */
+      internal_resistance?: number;
+      /**
+       * Layout
+       * @description Three resistors in series, in parallel, or R₁ in series with R₂ and R₃ in parallel.
+       * @default mixed
+       * @enum {string}
+       */
+      layout?: "series" | "parallel" | "mixed";
+      /**
+       * Resistance 1
+       * @description Resistance of R₁, in Ω.
+       * @default 3
+       */
+      resistance_1?: number;
+      /**
+       * Resistance 2
+       * @description Resistance of R₂, in Ω.
+       * @default 6
+       */
+      resistance_2?: number;
+      /**
+       * Resistance 3
+       * @description Resistance of R₃, in Ω.
+       * @default 12
+       */
+      resistance_3?: number;
+      /**
+       * Save Experiment
+       * @default true
+       */
+      save_experiment?: boolean;
+    };
+    /** CircuitsResponse */
+    CircuitsResponse: {
+      /** Assumptions */
+      assumptions: components["schemas"]["Assumption"][];
+      /** Checks */
+      checks: components["schemas"]["ValidationCheck"][];
+      /** Equations */
+      equations: components["schemas"]["Equation"][];
+      /** Lines */
+      lines: components["schemas"]["simforge__foundations__kit__Line"][];
+      metadata: components["schemas"]["RunMetadata"];
+      /** Method Note */
+      method_note: string;
+      model: components["schemas"]["ModelInfo"];
+      /**
+       * Notes
+       * @description What a reader must know about this run.
+       */
+      notes: string[];
+      parameters: components["schemas"]["CircuitsInputs"];
+      result: components["schemas"]["CircuitsResult"];
+      summary: components["schemas"]["CircuitsSummary"];
+      /** Units */
+      units: {
+        [key: string]: string;
+      };
+    };
+    /** CircuitsResult */
+    CircuitsResult: {
+      /**
+       * Cell Power
+       * @description εI, in W.
+       */
+      cell_power: number;
+      /**
+       * Current
+       * @description Through the cell, in A.
+       */
+      current: number;
+      /**
+       * External Resistance
+       * @description Of the three resistors together, in Ω.
+       */
+      external_resistance: number;
+      /**
+       * Internal Power
+       * @description Wasted inside the cell, in W.
+       */
+      internal_power: number;
+      /**
+       * Lost Voltage
+       * @description Across the internal resistance, in V.
+       */
+      lost_voltage: number;
+      /** Resistors */
+      resistors: components["schemas"]["Resistor"][];
+      /**
+       * Terminal Voltage
+       * @description Across the cell's terminals, in V.
+       */
+      terminal_voltage: number;
+    };
+    /** CircuitsSummary */
+    CircuitsSummary: {
+      /** Cell Power */
+      cell_power: number;
+      /** Current */
+      current: number;
+      /** Current 1 */
+      current_1: number;
+      /** Current 2 */
+      current_2: number;
+      /** Current 3 */
+      current_3: number;
+      /** External Resistance */
+      external_resistance: number;
+      /** Layout */
+      layout: string;
+      /** Terminal Voltage */
+      terminal_voltage: number;
+    };
     /**
      * CircularOrbit
      * @description A small body on a circular orbit round a planet or star (SL and HL).
@@ -3648,6 +4052,193 @@ export interface components {
       /** Wall Restitution */
       wall_restitution: number;
     };
+    /** DopplerInputs */
+    DopplerInputs: {
+      /**
+       * Case
+       * @description A moving source of sound, a moving listener (HL), or light from a moving star or galaxy.
+       * @default source
+       * @enum {string}
+       */
+      case?: "source" | "observer" | "light";
+      /**
+       * Direction
+       * @description Whether the two are getting closer or further apart.
+       * @default towards
+       * @enum {string}
+       */
+      direction?: "towards" | "away";
+      /**
+       * Frequency
+       * @description Sound: frequency sent out, in Hz.
+       * @default 500
+       */
+      frequency?: number;
+      /**
+       * Light Speed
+       * @description Light: speed of the star or galaxy, in km/s.
+       * @default 3000
+       */
+      light_speed?: number;
+      /**
+       * Speed
+       * @description Sound: speed of the source or listener, in m/s.
+       * @default 30
+       */
+      speed?: number;
+      /**
+       * Wave Speed
+       * @description Sound: speed of sound, in m/s.
+       * @default 340
+       */
+      wave_speed?: number;
+      /**
+       * Wavelength
+       * @description Light: wavelength sent out, in nm.
+       * @default 656.3
+       */
+      wavelength?: number;
+    };
+    /** DopplerRequest */
+    DopplerRequest: {
+      /**
+       * Case
+       * @description A moving source of sound, a moving listener (HL), or light from a moving star or galaxy.
+       * @default source
+       * @enum {string}
+       */
+      case?: "source" | "observer" | "light";
+      /**
+       * Direction
+       * @description Whether the two are getting closer or further apart.
+       * @default towards
+       * @enum {string}
+       */
+      direction?: "towards" | "away";
+      /**
+       * Frequency
+       * @description Sound: frequency sent out, in Hz.
+       * @default 500
+       */
+      frequency?: number;
+      /**
+       * Light Speed
+       * @description Light: speed of the star or galaxy, in km/s.
+       * @default 3000
+       */
+      light_speed?: number;
+      /**
+       * Save Experiment
+       * @default true
+       */
+      save_experiment?: boolean;
+      /**
+       * Speed
+       * @description Sound: speed of the source or listener, in m/s.
+       * @default 30
+       */
+      speed?: number;
+      /**
+       * Wave Speed
+       * @description Sound: speed of sound, in m/s.
+       * @default 340
+       */
+      wave_speed?: number;
+      /**
+       * Wavelength
+       * @description Light: wavelength sent out, in nm.
+       * @default 656.3
+       */
+      wavelength?: number;
+    };
+    /** DopplerResponse */
+    DopplerResponse: {
+      /** Assumptions */
+      assumptions: components["schemas"]["Assumption"][];
+      /** Checks */
+      checks: components["schemas"]["ValidationCheck"][];
+      /** Equations */
+      equations: components["schemas"]["Equation"][];
+      /** Lines */
+      lines: components["schemas"]["simforge__foundations__kit__Line"][];
+      metadata: components["schemas"]["RunMetadata"];
+      /** Method Note */
+      method_note: string;
+      model: components["schemas"]["ModelInfo"];
+      /**
+       * Notes
+       * @description What a reader must know about this run.
+       */
+      notes: string[];
+      parameters: components["schemas"]["DopplerInputs"];
+      result: components["schemas"]["DopplerResult"];
+      summary: components["schemas"]["DopplerSummary"];
+      /** Units */
+      units: {
+        [key: string]: string;
+      };
+    };
+    /** DopplerResult */
+    DopplerResult: {
+      /**
+       * Frequency Change
+       * @description As a fraction of the frequency sent.
+       */
+      frequency_change: number;
+      /**
+       * Other Way Frequency
+       * @description With the motion reversed, in Hz.
+       */
+      other_way_frequency: number;
+      /**
+       * Received Frequency
+       * @description In Hz.
+       */
+      received_frequency: number;
+      /**
+       * Received Wavelength
+       * @description As the receiver measures it.
+       */
+      received_wavelength: number;
+      /**
+       * Sent Frequency
+       * @description In Hz.
+       */
+      sent_frequency: number;
+      /**
+       * Sent Wavelength
+       * @description In m for sound, in nm for light.
+       */
+      sent_wavelength: number;
+      /**
+       * Simple Error
+       * @description Light: how far that is from the exact wavelength, as a fraction of it.
+       */
+      simple_error: number | null;
+      /**
+       * Simple Wavelength
+       * @description Light: λ(1 ± v/c), the IB formula, good when v is far below c.
+       */
+      simple_wavelength: number | null;
+      /**
+       * Wavelength Change
+       * @description As a fraction: Δλ/λ.
+       */
+      wavelength_change: number;
+    };
+    /** DopplerSummary */
+    DopplerSummary: {
+      /** Case */
+      case: string;
+      /** Direction */
+      direction: string;
+      /** Received Frequency */
+      received_frequency: number;
+      /** Received Wavelength */
+      received_wavelength: number;
+      /** Wavelength Change */
+      wavelength_change: number;
+    };
     /** DropColumns */
     DropColumns: {
       /** Columns */
@@ -3762,6 +4353,196 @@ export interface components {
        * @description s
        */
       t_start: number[];
+    };
+    /** EnergyInputs */
+    EnergyInputs: {
+      /**
+       * Gravity
+       * @description Gravitational field strength, in N/kg.
+       * @default 9.81
+       */
+      gravity?: number;
+      /**
+       * Height
+       * @description Height it comes down, or is lifted, in m.
+       * @default 5
+       */
+      height?: number;
+      /**
+       * Input Power
+       * @description Motor: electrical power it takes in, in W.
+       * @default 50
+       */
+      input_power?: number;
+      /**
+       * Length
+       * @description Track: its length along the ground, in m.
+       * @default 12
+       */
+      length?: number;
+      /**
+       * Mass
+       * @description Mass moved, in kg.
+       * @default 2
+       */
+      mass?: number;
+      /**
+       * Resistance
+       * @description Track: friction and drag together, in N.
+       * @default 3
+       */
+      resistance?: number;
+      /**
+       * Shape
+       * @description Track: its shape.
+       * @default dip_and_hill
+       * @enum {string}
+       */
+      shape?: "straight" | "steep_start" | "dip_and_hill";
+      /**
+       * Situation
+       * @description A ride down a track, or a motor.
+       * @default track
+       * @enum {string}
+       */
+      situation?: "track" | "motor";
+      /**
+       * Start Speed
+       * @description Track: speed at the start, in m/s.
+       * @default 0
+       */
+      start_speed?: number;
+      /**
+       * Time
+       * @description Motor: time taken, in s.
+       * @default 4
+       */
+      time?: number;
+    };
+    /** EnergyRequest */
+    EnergyRequest: {
+      /**
+       * Gravity
+       * @description Gravitational field strength, in N/kg.
+       * @default 9.81
+       */
+      gravity?: number;
+      /**
+       * Height
+       * @description Height it comes down, or is lifted, in m.
+       * @default 5
+       */
+      height?: number;
+      /**
+       * Input Power
+       * @description Motor: electrical power it takes in, in W.
+       * @default 50
+       */
+      input_power?: number;
+      /**
+       * Length
+       * @description Track: its length along the ground, in m.
+       * @default 12
+       */
+      length?: number;
+      /**
+       * Mass
+       * @description Mass moved, in kg.
+       * @default 2
+       */
+      mass?: number;
+      /**
+       * Resistance
+       * @description Track: friction and drag together, in N.
+       * @default 3
+       */
+      resistance?: number;
+      /**
+       * Save Experiment
+       * @default true
+       */
+      save_experiment?: boolean;
+      /**
+       * Shape
+       * @description Track: its shape.
+       * @default dip_and_hill
+       * @enum {string}
+       */
+      shape?: "straight" | "steep_start" | "dip_and_hill";
+      /**
+       * Situation
+       * @description A ride down a track, or a motor.
+       * @default track
+       * @enum {string}
+       */
+      situation?: "track" | "motor";
+      /**
+       * Start Speed
+       * @description Track: speed at the start, in m/s.
+       * @default 0
+       */
+      start_speed?: number;
+      /**
+       * Time
+       * @description Motor: time taken, in s.
+       * @default 4
+       */
+      time?: number;
+    };
+    /** EnergyResponse */
+    EnergyResponse: {
+      /** Assumptions */
+      assumptions: components["schemas"]["Assumption"][];
+      /** Checks */
+      checks: components["schemas"]["ValidationCheck"][];
+      /** Equations */
+      equations: components["schemas"]["Equation"][];
+      /** Lines */
+      lines: components["schemas"]["simforge__foundations__kit__Line"][];
+      metadata: components["schemas"]["RunMetadata"];
+      /** Method Note */
+      method_note: string;
+      model: components["schemas"]["ModelInfo"];
+      /**
+       * Notes
+       * @description What a reader must know about this run.
+       */
+      notes: string[];
+      parameters: components["schemas"]["EnergyInputs"];
+      result: components["schemas"]["EnergyResult"];
+      summary: components["schemas"]["EnergySummary"];
+      /** Units */
+      units: {
+        [key: string]: string;
+      };
+    };
+    /** EnergyResult */
+    EnergyResult: {
+      motor: components["schemas"]["MotorResult"] | null;
+      track: components["schemas"]["TrackResult"] | null;
+    };
+    /** EnergySummary */
+    EnergySummary: {
+      /** Efficiency */
+      efficiency: number | null;
+      /** End Speed */
+      end_speed: number;
+      /** Outcome */
+      outcome: string;
+      /** Situation */
+      situation: string;
+      /** Start Energy */
+      start_energy: number;
+      /**
+       * Useful Energy
+       * @description Kinetic energy at the end, or energy lifted.
+       */
+      useful_energy: number;
+      /**
+       * Wasted Energy
+       * @description Energy turned into heat and sound.
+       */
+      wasted_energy: number;
     };
     /**
      * EnvelopeSeries
@@ -5734,6 +6515,144 @@ export interface components {
        */
       y: number[][];
     };
+    /** GasLawsInputs */
+    GasLawsInputs: {
+      /**
+       * Keep
+       * @description What is kept the same during the change.
+       * @default temperature
+       * @enum {string}
+       */
+      keep?: "temperature" | "pressure" | "volume";
+      /**
+       * New Temperature
+       * @description After the change, in K (volume kept).
+       * @default 450
+       */
+      new_temperature?: number;
+      /**
+       * New Volume
+       * @description After the change, in litres (temperature or pressure kept).
+       * @default 1
+       */
+      new_volume?: number;
+      /**
+       * Pressure
+       * @description At the start, in kPa.
+       * @default 100
+       */
+      pressure?: number;
+      /**
+       * Temperature
+       * @description At the start, in K.
+       * @default 300
+       */
+      temperature?: number;
+      /**
+       * Volume
+       * @description At the start, in litres.
+       * @default 2
+       */
+      volume?: number;
+    };
+    /** GasLawsRequest */
+    GasLawsRequest: {
+      /**
+       * Keep
+       * @description What is kept the same during the change.
+       * @default temperature
+       * @enum {string}
+       */
+      keep?: "temperature" | "pressure" | "volume";
+      /**
+       * New Temperature
+       * @description After the change, in K (volume kept).
+       * @default 450
+       */
+      new_temperature?: number;
+      /**
+       * New Volume
+       * @description After the change, in litres (temperature or pressure kept).
+       * @default 1
+       */
+      new_volume?: number;
+      /**
+       * Pressure
+       * @description At the start, in kPa.
+       * @default 100
+       */
+      pressure?: number;
+      /**
+       * Save Experiment
+       * @default true
+       */
+      save_experiment?: boolean;
+      /**
+       * Temperature
+       * @description At the start, in K.
+       * @default 300
+       */
+      temperature?: number;
+      /**
+       * Volume
+       * @description At the start, in litres.
+       * @default 2
+       */
+      volume?: number;
+    };
+    /** GasLawsResponse */
+    GasLawsResponse: {
+      /** Assumptions */
+      assumptions: components["schemas"]["Assumption"][];
+      /** Checks */
+      checks: components["schemas"]["ValidationCheck"][];
+      /** Equations */
+      equations: components["schemas"]["Equation"][];
+      /** Lines */
+      lines: components["schemas"]["simforge__foundations__kit__Line"][];
+      metadata: components["schemas"]["RunMetadata"];
+      /** Method Note */
+      method_note: string;
+      model: components["schemas"]["ModelInfo"];
+      /**
+       * Notes
+       * @description What a reader must know about this run.
+       */
+      notes: string[];
+      parameters: components["schemas"]["GasLawsInputs"];
+      result: components["schemas"]["GasLawsResult"];
+      summary: components["schemas"]["GasLawsSummary"];
+      /** Units */
+      units: {
+        [key: string]: string;
+      };
+    };
+    /** GasLawsResult */
+    GasLawsResult: {
+      after: components["schemas"]["GasState"];
+      before: components["schemas"]["GasState"];
+      /** Moles */
+      moles: number;
+      /** Particles */
+      particles: number;
+    };
+    /** GasLawsSummary */
+    GasLawsSummary: {
+      /** Keep */
+      keep: string;
+      /** Pressure After */
+      pressure_after: number;
+      /** Pressure Before */
+      pressure_before: number;
+      /** Temperature After */
+      temperature_after: number;
+      /** Temperature Before */
+      temperature_before: number;
+      /** Volume After */
+      volume_after: number;
+      /** Volume Before */
+      volume_before: number;
+    };
     /** GasRequest */
     GasRequest: {
       /**
@@ -5906,6 +6825,29 @@ export interface components {
        * @description Mass of one disc m, in kg.
        */
       mass: number;
+    };
+    /** GasState */
+    GasState: {
+      /**
+       * Particle Energy
+       * @description Average kinetic energy of a particle, in J.
+       */
+      particle_energy: number;
+      /**
+       * Pressure
+       * @description In kPa.
+       */
+      pressure: number;
+      /**
+       * Temperature
+       * @description In K.
+       */
+      temperature: number;
+      /**
+       * Volume
+       * @description In litres.
+       */
+      volume: number;
     };
     /** GdpInputs */
     GdpInputs: {
@@ -6371,6 +7313,15 @@ export interface components {
        */
       value: number | null;
     };
+    /** Harmonic */
+    Harmonic: {
+      /** Frequency */
+      frequency: number;
+      /** Harmonic */
+      harmonic: number;
+      /** Wavelength */
+      wavelength: number;
+    };
     /** Health */
     Health: {
       /** Environment */
@@ -6379,6 +7330,212 @@ export interface components {
       };
       /** Status */
       status: string;
+    };
+    /** HeatingInputs */
+    HeatingInputs: {
+      /**
+       * Boiling Point
+       * @description In °C.
+       * @default 100
+       */
+      boiling_point?: number;
+      /**
+       * Fusion Heat
+       * @description Specific latent heat of fusion, in J/kg.
+       * @default 334000
+       */
+      fusion_heat?: number;
+      /**
+       * Gas Capacity
+       * @description Specific heat capacity of the gas, in J/(kg·K).
+       * @default 2000
+       */
+      gas_capacity?: number;
+      /**
+       * Liquid Capacity
+       * @description Specific heat capacity of the liquid, in J/(kg·K).
+       * @default 4200
+       */
+      liquid_capacity?: number;
+      /**
+       * Mass
+       * @description Mass heated, in kg.
+       * @default 0.5
+       */
+      mass?: number;
+      /**
+       * Melting Point
+       * @description In °C.
+       * @default 0
+       */
+      melting_point?: number;
+      /**
+       * Power
+       * @description Heater power, in W.
+       * @default 1000
+       */
+      power?: number;
+      /**
+       * Solid Capacity
+       * @description Specific heat capacity of the solid, in J/(kg·K).
+       * @default 2100
+       */
+      solid_capacity?: number;
+      /**
+       * Start Temperature
+       * @description Temperature at the start, in °C.
+       * @default -20
+       */
+      start_temperature?: number;
+      /**
+       * Time
+       * @description Time heated, in s.
+       * @default 600
+       */
+      time?: number;
+      /**
+       * Vaporisation Heat
+       * @description Specific latent heat of vaporisation, in J/kg.
+       * @default 2260000
+       */
+      vaporisation_heat?: number;
+    };
+    /** HeatingRequest */
+    HeatingRequest: {
+      /**
+       * Boiling Point
+       * @description In °C.
+       * @default 100
+       */
+      boiling_point?: number;
+      /**
+       * Fusion Heat
+       * @description Specific latent heat of fusion, in J/kg.
+       * @default 334000
+       */
+      fusion_heat?: number;
+      /**
+       * Gas Capacity
+       * @description Specific heat capacity of the gas, in J/(kg·K).
+       * @default 2000
+       */
+      gas_capacity?: number;
+      /**
+       * Liquid Capacity
+       * @description Specific heat capacity of the liquid, in J/(kg·K).
+       * @default 4200
+       */
+      liquid_capacity?: number;
+      /**
+       * Mass
+       * @description Mass heated, in kg.
+       * @default 0.5
+       */
+      mass?: number;
+      /**
+       * Melting Point
+       * @description In °C.
+       * @default 0
+       */
+      melting_point?: number;
+      /**
+       * Power
+       * @description Heater power, in W.
+       * @default 1000
+       */
+      power?: number;
+      /**
+       * Save Experiment
+       * @default true
+       */
+      save_experiment?: boolean;
+      /**
+       * Solid Capacity
+       * @description Specific heat capacity of the solid, in J/(kg·K).
+       * @default 2100
+       */
+      solid_capacity?: number;
+      /**
+       * Start Temperature
+       * @description Temperature at the start, in °C.
+       * @default -20
+       */
+      start_temperature?: number;
+      /**
+       * Time
+       * @description Time heated, in s.
+       * @default 600
+       */
+      time?: number;
+      /**
+       * Vaporisation Heat
+       * @description Specific latent heat of vaporisation, in J/kg.
+       * @default 2260000
+       */
+      vaporisation_heat?: number;
+    };
+    /** HeatingResponse */
+    HeatingResponse: {
+      /** Assumptions */
+      assumptions: components["schemas"]["Assumption"][];
+      /** Checks */
+      checks: components["schemas"]["ValidationCheck"][];
+      /** Equations */
+      equations: components["schemas"]["Equation"][];
+      /** Lines */
+      lines: components["schemas"]["simforge__foundations__kit__Line"][];
+      metadata: components["schemas"]["RunMetadata"];
+      /** Method Note */
+      method_note: string;
+      model: components["schemas"]["ModelInfo"];
+      /**
+       * Notes
+       * @description What a reader must know about this run.
+       */
+      notes: string[];
+      parameters: components["schemas"]["HeatingInputs"];
+      result: components["schemas"]["HeatingResult"];
+      summary: components["schemas"]["HeatingSummary"];
+      /** Units */
+      units: {
+        [key: string]: string;
+      };
+    };
+    /** HeatingResult */
+    HeatingResult: {
+      /**
+       * Changed
+       * @description While melting or boiling: the fraction that has already changed.
+       */
+      changed: number | null;
+      /**
+       * Energy
+       * @description Total energy supplied, in J.
+       */
+      energy: number;
+      /**
+       * Phase
+       * @enum {string}
+       */
+      phase: "solid" | "melting" | "liquid" | "boiling" | "gas";
+      /** Stages */
+      stages: components["schemas"]["Stage"][];
+      /**
+       * Temperature
+       * @description At the end of the heating, in °C.
+       */
+      temperature: number;
+    };
+    /** HeatingSummary */
+    HeatingSummary: {
+      /** Changed */
+      changed: number | null;
+      /** Energy */
+      energy: number;
+      /** Phase */
+      phase: string;
+      /** Temperature */
+      temperature: number;
     };
     /** Histogram */
     Histogram: {
@@ -8065,6 +9222,29 @@ export interface components {
       output_gap: components["schemas"]["FinalStats"];
       rate_gap: components["schemas"]["FinalStats"];
       unemployment_gap: components["schemas"]["FinalStats"];
+    };
+    /** MotorResult */
+    MotorResult: {
+      /** Efficiency */
+      efficiency: number;
+      /**
+       * Force
+       * @description Force needed at a steady speed: the weight, in N.
+       */
+      force: number;
+      /** Input Energy */
+      input_energy: number;
+      /**
+       * Speed
+       * @description Steady lifting speed, in m/s.
+       */
+      speed: number;
+      /** Useful Energy */
+      useful_energy: number;
+      /** Useful Power */
+      useful_power: number;
+      /** Wasted Energy */
+      wasted_energy: number;
     };
     /** MultiplierParameters */
     MultiplierParameters: {
@@ -10901,7 +12081,14 @@ export interface components {
         | components["schemas"]["FoundationsAdAsResponse"]
         | components["schemas"]["ExchangeRateResponse"]
         | components["schemas"]["TradeResponse"]
-        | components["schemas"]["GdpResponse"];
+        | components["schemas"]["GdpResponse"]
+        | components["schemas"]["SlopeResponse"]
+        | components["schemas"]["EnergyResponse"]
+        | components["schemas"]["StandingWavesResponse"]
+        | components["schemas"]["DopplerResponse"]
+        | components["schemas"]["HeatingResponse"]
+        | components["schemas"]["GasLawsResponse"]
+        | components["schemas"]["CircuitsResponse"];
     };
     /**
      * ReferenceLine
@@ -10996,6 +12183,28 @@ export interface components {
       x: number[] | null;
       /** Y */
       y: number[];
+    };
+    /** Resistor */
+    Resistor: {
+      /**
+       * Current
+       * @description In A.
+       */
+      current: number;
+      /** Name */
+      name: string;
+      /**
+       * Power
+       * @description In W.
+       */
+      power: number;
+      /** Resistance */
+      resistance: number;
+      /**
+       * Voltage
+       * @description Potential difference across it, in V.
+       */
+      voltage: number;
     };
     /**
      * ResonanceSweepParameters
@@ -12276,6 +13485,209 @@ export interface components {
        */
       start_period: number;
     };
+    /** SlopeInputs */
+    SlopeInputs: {
+      /**
+       * Dynamic Friction
+       * @description Coefficient of dynamic friction (sliding).
+       * @default 0.3
+       */
+      dynamic_friction?: number;
+      /**
+       * Gravity
+       * @description Gravitational field strength, in N/kg.
+       * @default 9.81
+       */
+      gravity?: number;
+      /**
+       * Mass
+       * @description Mass of the block, in kg.
+       * @default 5
+       */
+      mass?: number;
+      /**
+       * Push
+       * @description Size of the push, in N.
+       * @default 0
+       */
+      push?: number;
+      /**
+       * Push Angle
+       * @description Angle of the push above the up-slope direction, in °.
+       * @default 0
+       */
+      push_angle?: number;
+      /**
+       * Slope Angle
+       * @description Angle of the slope to the horizontal, in °.
+       * @default 30
+       */
+      slope_angle?: number;
+      /**
+       * Static Friction
+       * @description Coefficient of static friction (at rest).
+       * @default 0.4
+       */
+      static_friction?: number;
+    };
+    /** SlopeRequest */
+    SlopeRequest: {
+      /**
+       * Dynamic Friction
+       * @description Coefficient of dynamic friction (sliding).
+       * @default 0.3
+       */
+      dynamic_friction?: number;
+      /**
+       * Gravity
+       * @description Gravitational field strength, in N/kg.
+       * @default 9.81
+       */
+      gravity?: number;
+      /**
+       * Mass
+       * @description Mass of the block, in kg.
+       * @default 5
+       */
+      mass?: number;
+      /**
+       * Push
+       * @description Size of the push, in N.
+       * @default 0
+       */
+      push?: number;
+      /**
+       * Push Angle
+       * @description Angle of the push above the up-slope direction, in °.
+       * @default 0
+       */
+      push_angle?: number;
+      /**
+       * Save Experiment
+       * @default true
+       */
+      save_experiment?: boolean;
+      /**
+       * Slope Angle
+       * @description Angle of the slope to the horizontal, in °.
+       * @default 30
+       */
+      slope_angle?: number;
+      /**
+       * Static Friction
+       * @description Coefficient of static friction (at rest).
+       * @default 0.4
+       */
+      static_friction?: number;
+    };
+    /** SlopeResponse */
+    SlopeResponse: {
+      /** Assumptions */
+      assumptions: components["schemas"]["Assumption"][];
+      /** Checks */
+      checks: components["schemas"]["ValidationCheck"][];
+      /** Equations */
+      equations: components["schemas"]["Equation"][];
+      /** Lines */
+      lines: components["schemas"]["simforge__foundations__kit__Line"][];
+      metadata: components["schemas"]["RunMetadata"];
+      /** Method Note */
+      method_note: string;
+      model: components["schemas"]["ModelInfo"];
+      /**
+       * Notes
+       * @description What a reader must know about this run.
+       */
+      notes: string[];
+      parameters: components["schemas"]["SlopeInputs"];
+      result: components["schemas"]["SlopeResult"];
+      summary: components["schemas"]["SlopeSummary"];
+      /** Units */
+      units: {
+        [key: string]: string;
+      };
+    };
+    /** SlopeResult */
+    SlopeResult: {
+      /**
+       * Acceleration
+       * @description Up the slope positive, in m/s².
+       */
+      acceleration: number;
+      /**
+       * Friction
+       * @description Friction on the block, up the slope positive, in N.
+       */
+      friction: number;
+      /**
+       * Friction Limit
+       * @description The most static friction can give, μs·N.
+       */
+      friction_limit: number;
+      /**
+       * Net Force
+       * @description Up the slope positive, in N.
+       */
+      net_force: number;
+      /** Normal Force */
+      normal_force: number;
+      /** Push Along Slope */
+      push_along_slope: number;
+      /**
+       * Push To Hold
+       * @description Smallest push that stops it sliding down; null if no push at this angle can.
+       */
+      push_to_hold: number | null;
+      /**
+       * Push To Move Up
+       * @description Push above which it starts up the slope; null if it would lift off first.
+       */
+      push_to_move_up: number | null;
+      /**
+       * Slipping Angle
+       * @description Steepest slope it rests on with no push, in °.
+       */
+      slipping_angle: number;
+      /**
+       * State
+       * @enum {string}
+       */
+      state: "rests" | "slides_down" | "slides_up";
+      /**
+       * Weight
+       * @description mg, in N.
+       */
+      weight: number;
+      /**
+       * Weight Down Slope
+       * @description Part of the weight along the slope, mg sin θ.
+       */
+      weight_down_slope: number;
+      /**
+       * Weight Into Slope
+       * @description Part of the weight into the slope, mg cos θ.
+       */
+      weight_into_slope: number;
+    };
+    /** SlopeSummary */
+    SlopeSummary: {
+      /** Acceleration */
+      acceleration: number;
+      /** Friction */
+      friction: number;
+      /** Friction Limit */
+      friction_limit: number;
+      /** Net Force */
+      net_force: number;
+      /** Normal Force */
+      normal_force: number;
+      /** Push To Move Up */
+      push_to_move_up: number | null;
+      /** Slipping Angle */
+      slipping_angle: number;
+      /** State */
+      state: string;
+    };
     /** SolowParameters */
     SolowParameters: {
       /**
@@ -12517,6 +13929,168 @@ export interface components {
        * @default 0.1
        */
       x0?: number;
+    };
+    /** Stage */
+    Stage: {
+      /**
+       * Ends
+       * @description Time it ends, in s; null for the gas, which has none.
+       */
+      ends: number | null;
+      /**
+       * Energy
+       * @description Energy this stage takes from start to finish, in J.
+       */
+      energy: number;
+      /**
+       * Phase
+       * @enum {string}
+       */
+      phase: "solid" | "melting" | "liquid" | "boiling" | "gas";
+      /**
+       * Starts
+       * @description Time it starts, in s.
+       */
+      starts: number;
+    };
+    /** StandingWavesInputs */
+    StandingWavesInputs: {
+      /**
+       * Harmonic
+       * @description Which harmonic to draw.
+       * @default 2
+       */
+      harmonic?: number;
+      /**
+       * Length
+       * @description Length L, in m.
+       * @default 0.65
+       */
+      length?: number;
+      /**
+       * Medium
+       * @description A string fixed at both ends, a pipe open at both ends, or a pipe closed at one end.
+       * @default string
+       * @enum {string}
+       */
+      medium?: "string" | "open_pipe" | "closed_pipe";
+      /**
+       * Wave Speed
+       * @description Speed of the waves, in m/s: about 340 for sound in air.
+       * @default 286
+       */
+      wave_speed?: number;
+    };
+    /** StandingWavesRequest */
+    StandingWavesRequest: {
+      /**
+       * Harmonic
+       * @description Which harmonic to draw.
+       * @default 2
+       */
+      harmonic?: number;
+      /**
+       * Length
+       * @description Length L, in m.
+       * @default 0.65
+       */
+      length?: number;
+      /**
+       * Medium
+       * @description A string fixed at both ends, a pipe open at both ends, or a pipe closed at one end.
+       * @default string
+       * @enum {string}
+       */
+      medium?: "string" | "open_pipe" | "closed_pipe";
+      /**
+       * Save Experiment
+       * @default true
+       */
+      save_experiment?: boolean;
+      /**
+       * Wave Speed
+       * @description Speed of the waves, in m/s: about 340 for sound in air.
+       * @default 286
+       */
+      wave_speed?: number;
+    };
+    /** StandingWavesResponse */
+    StandingWavesResponse: {
+      /** Assumptions */
+      assumptions: components["schemas"]["Assumption"][];
+      /** Checks */
+      checks: components["schemas"]["ValidationCheck"][];
+      /** Equations */
+      equations: components["schemas"]["Equation"][];
+      /** Lines */
+      lines: components["schemas"]["simforge__foundations__kit__Line"][];
+      metadata: components["schemas"]["RunMetadata"];
+      /** Method Note */
+      method_note: string;
+      model: components["schemas"]["ModelInfo"];
+      /**
+       * Notes
+       * @description What a reader must know about this run.
+       */
+      notes: string[];
+      parameters: components["schemas"]["StandingWavesInputs"];
+      result: components["schemas"]["StandingWavesResult"];
+      summary: components["schemas"]["StandingWavesSummary"];
+      /** Units */
+      units: {
+        [key: string]: string;
+      };
+    };
+    /** StandingWavesResult */
+    StandingWavesResult: {
+      /**
+       * Antinodes
+       * @description Where the movement is largest, in m.
+       */
+      antinodes: number[];
+      /**
+       * First Harmonic
+       * @description The lowest frequency that fits, in Hz.
+       */
+      first_harmonic: number;
+      /**
+       * Frequency
+       * @description Of the harmonic drawn, in Hz.
+       */
+      frequency: number;
+      /**
+       * Nodes
+       * @description Where nothing moves, in m from the left end.
+       */
+      nodes: number[];
+      /**
+       * Period
+       * @description In s.
+       */
+      period: number;
+      /**
+       * Series
+       * @description The first six harmonics that fit.
+       */
+      series: components["schemas"]["Harmonic"][];
+      /**
+       * Wavelength
+       * @description Of the harmonic drawn, in m.
+       */
+      wavelength: number;
+    };
+    /** StandingWavesSummary */
+    StandingWavesSummary: {
+      /** First Harmonic */
+      first_harmonic: number;
+      /** Frequency */
+      frequency: number;
+      /** Harmonic */
+      harmonic: number;
+      /** Medium */
+      medium: string;
+      /** Wavelength */
+      wavelength: number;
     };
     /** Stationarity */
     Stationarity: {
@@ -12777,6 +14351,64 @@ export interface components {
       low: number | null;
       /** Swing */
       swing: number | null;
+    };
+    /** TrackResult */
+    TrackResult: {
+      /** Distances */
+      distances: number[];
+      /**
+       * End Distance
+       * @description Along the ground, where the ride ends, in m.
+       */
+      end_distance: number;
+      /** End Height */
+      end_height: number;
+      /** End Speed */
+      end_speed: number;
+      /** Heights */
+      heights: number[];
+      /**
+       * Kinetic
+       * @description At the end of the ride, in J.
+       */
+      kinetic: number;
+      /**
+       * Outcome
+       * @enum {string}
+       */
+      outcome: "reaches_end" | "stops" | "never_starts";
+      /**
+       * Path Length
+       * @description Distance travelled along the track, in m.
+       */
+      path_length: number;
+      /** Potential */
+      potential: number;
+      /**
+       * Rolls Back
+       * @description True if it stops where the slope beats the resistance.
+       */
+      rolls_back: boolean;
+      /**
+       * Speed Without Resistance
+       * @description At the bottom, √(v₀² + 2gH).
+       */
+      speed_without_resistance: number;
+      /**
+       * Start Energy
+       * @description Kinetic + potential energy at the start, in J.
+       */
+      start_energy: number;
+      /**
+       * Thermal
+       * @description Work done against the resistive force, in J.
+       */
+      thermal: number;
+      /**
+       * Times
+       * @description Time at each point of the ride, in s (numerical).
+       */
+      times: number[];
     };
     /** TradeInputs */
     TradeInputs: {
@@ -14930,6 +16562,59 @@ export interface operations {
       };
     };
   };
+  circuits_info_api_v1_foundations_physics_circuits_info_get: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ModelInfo"];
+        };
+      };
+    };
+  };
+  simulate_circuits_api_v1_foundations_physics_circuits_simulate_post: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["CircuitsRequest"];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["CircuitsResponse"];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
   foundations_collisions_info_api_v1_foundations_physics_collisions_info_get: {
     parameters: {
       query?: never;
@@ -15067,6 +16752,165 @@ export interface operations {
         };
         content: {
           "application/json": components["schemas"]["FoundationsDecayResponse"];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  doppler_info_api_v1_foundations_physics_doppler_info_get: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ModelInfo"];
+        };
+      };
+    };
+  };
+  simulate_doppler_api_v1_foundations_physics_doppler_simulate_post: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["DopplerRequest"];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["DopplerResponse"];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  energy_info_api_v1_foundations_physics_energy_info_get: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ModelInfo"];
+        };
+      };
+    };
+  };
+  simulate_energy_api_v1_foundations_physics_energy_simulate_post: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["EnergyRequest"];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["EnergyResponse"];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  gas_laws_info_api_v1_foundations_physics_gas_laws_info_get: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ModelInfo"];
+        };
+      };
+    };
+  };
+  simulate_gas_laws_api_v1_foundations_physics_gas_laws_simulate_post: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["GasLawsRequest"];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["GasLawsResponse"];
         };
       };
       /** @description Validation Error */
@@ -15230,6 +17074,59 @@ export interface operations {
       };
     };
   };
+  heating_info_api_v1_foundations_physics_heating_info_get: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ModelInfo"];
+        };
+      };
+    };
+  };
+  simulate_heating_api_v1_foundations_physics_heating_simulate_post: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["HeatingRequest"];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HeatingResponse"];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
   foundations_kinematics_info_api_v1_foundations_physics_kinematics_info_get: {
     parameters: {
       query?: never;
@@ -15367,6 +17264,112 @@ export interface operations {
         };
         content: {
           "application/json": components["schemas"]["FoundationsShmResponse"];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  slope_info_api_v1_foundations_physics_slope_info_get: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ModelInfo"];
+        };
+      };
+    };
+  };
+  simulate_slope_api_v1_foundations_physics_slope_simulate_post: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["SlopeRequest"];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["SlopeResponse"];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  standing_waves_info_api_v1_foundations_physics_standing_waves_info_get: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ModelInfo"];
+        };
+      };
+    };
+  };
+  simulate_standing_waves_api_v1_foundations_physics_standing_waves_simulate_post: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["StandingWavesRequest"];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["StandingWavesResponse"];
         };
       };
       /** @description Validation Error */

@@ -633,6 +633,74 @@ CASES: list[tuple[str, str, dict[str, Any], bytes | None]] = [
         {"nominal_gdp_2": 561.0, "deflator_2": 107.3, "population_2": 50.9, "food_rise": 11.5},
         None,
     ),
+    (  # Track A, P2
+        "physics.foundations.slope",
+        "/api/v1/foundations/physics/slope/simulate",
+        {
+            "mass": 7.3,
+            "slope_angle": 27.0,
+            "static_friction": 0.21,
+            "dynamic_friction": 0.17,
+            "push": 4.5,
+            "push_angle": 12.0,
+        },
+        None,
+    ),
+    (  # Track A, P4
+        "physics.foundations.energy",
+        "/api/v1/foundations/physics/energy/simulate",
+        {
+            "shape": "steep_start",
+            "height": 3.7,
+            "length": 9.1,
+            "resistance": 1.35,
+            "start_speed": 0.8,
+        },
+        None,
+    ),
+    (  # Track A, P6
+        "physics.foundations.standing_waves",
+        "/api/v1/foundations/physics/standing-waves/simulate",
+        {"medium": "closed_pipe", "length": 0.83, "wave_speed": 341.0, "harmonic": 5},
+        None,
+    ),
+    (  # Track A, P6
+        "physics.foundations.doppler",
+        "/api/v1/foundations/physics/doppler/simulate",
+        {"case": "light", "direction": "away", "wavelength": 486.1, "light_speed": 7350.0},
+        None,
+    ),
+    (  # Track A, P7
+        "physics.foundations.heating",
+        "/api/v1/foundations/physics/heating/simulate",
+        {"mass": 0.37, "start_temperature": -11.0, "power": 640.0, "time": 431.0},
+        None,
+    ),
+    (  # Track A, P7
+        "physics.foundations.gas_laws",
+        "/api/v1/foundations/physics/gas-laws/simulate",
+        {
+            "keep": "pressure",
+            "pressure": 87.0,
+            "volume": 3.1,
+            "temperature": 281.0,
+            "new_volume": 4.7,
+        },
+        None,
+    ),
+    (  # Track A, P8
+        "physics.foundations.circuits",
+        "/api/v1/foundations/physics/circuits/simulate",
+        {
+            "layout": "parallel",
+            "emf": 9.4,
+            "internal_resistance": 0.7,
+            "resistance_1": 5.1,
+            "resistance_2": 8.2,
+            "resistance_3": 13.0,
+        },
+        None,
+    ),
 ]
 
 

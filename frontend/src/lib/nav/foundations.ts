@@ -21,6 +21,24 @@ export const PHYSICS: readonly ModuleCard[] = [
       "read the impulse off a force-time graph.",
   },
   {
+    name: "Forces on a slope",
+    syllabus: "A.2 (SL and HL)",
+    href: "/foundations/physics/slope",
+    question: "Will the block slide?",
+    description:
+      "Tilt a slope and see every force on the block. Find the angle where friction gives way, " +
+      "and the push that starts it moving up.",
+  },
+  {
+    name: "Work, energy and power",
+    syllabus: "A.3 (SL and HL)",
+    href: "/foundations/physics/energy",
+    question: "Where does the energy go?",
+    description:
+      "Follow a ride down a track as height turns into speed and heat. Or lift a load with a " +
+      "motor and find its efficiency.",
+  },
+  {
     name: "Gravitational fields and circular orbits",
     syllabus: "D.1 (SL; potential, energy and escape speed HL)",
     href: "/foundations/physics/gravity",
@@ -37,6 +55,51 @@ export const PHYSICS: readonly ModuleCard[] = [
     description:
       "A mass on a spring or a pendulum: its motion graphs, period and energy. The pendulum's " +
       "small-angle period is shown beside its exact one.",
+  },
+  {
+    name: "Standing waves",
+    syllabus: "C.4 (SL and HL)",
+    href: "/foundations/physics/standing-waves",
+    question: "Which notes can a string or pipe play?",
+    description:
+      "Watch a harmonic on a string or in a pipe, with its nodes and antinodes, and see which " +
+      "notes fit the length.",
+  },
+  {
+    name: "The Doppler effect",
+    syllabus: "C.5 (SL; moving source or observer of sound HL)",
+    href: "/foundations/physics/doppler",
+    question: "How does motion change the wave you receive?",
+    description:
+      "Move the source of a sound, the listener or a galaxy, and compare the wave sent with the " +
+      "wave received.",
+  },
+  {
+    name: "Heating and changing phase",
+    syllabus: "B.1 (SL and HL)",
+    href: "/foundations/physics/heating",
+    question: "Why does the temperature stop rising?",
+    description:
+      "Heat ice until it is steam. See how long each stage takes, and what the energy does while " +
+      "the temperature stays the same.",
+  },
+  {
+    name: "The gas laws",
+    syllabus: "B.3 (SL and HL)",
+    href: "/foundations/physics/gas-laws",
+    question: "What happens when you squeeze or heat a gas?",
+    description:
+      "Keep the temperature, pressure or volume the same and change the others. See the " +
+      "particles before and after.",
+  },
+  {
+    name: "Resistors in circuits",
+    syllabus: "B.5 (SL and HL)",
+    href: "/foundations/physics/circuits",
+    question: "How do resistors share the current and voltage?",
+    description:
+      "Connect three resistors in series, in parallel or both, to a cell with its own " +
+      "resistance. Follow the current round.",
   },
   {
     name: "Radioactive decay as a random process",

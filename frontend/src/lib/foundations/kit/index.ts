@@ -5,6 +5,13 @@ import { adAs } from "./adAs";
 import { exchangeRate } from "./exchangeRate";
 import { externalities } from "./externalities";
 import { gdp } from "./gdp";
+import { circuits } from "./circuits";
+import { doppler } from "./doppler";
+import { energy } from "./energy";
+import { gasLaws } from "./gasLaws";
+import { heating } from "./heating";
+import { slope } from "./slope";
+import { standingWaves } from "./standingWaves";
 import { trade } from "./trade";
 import type { KitId, KitModule, KitResponse, KitResponses } from "./types";
 
@@ -14,6 +21,13 @@ export const KIT: { readonly [K in KitId]: KitModule<KitResponses[K]> } = {
   "economy.foundations.exchange_rate": exchangeRate,
   "economy.foundations.trade": trade,
   "economy.foundations.gdp": gdp,
+  "physics.foundations.slope": slope,
+  "physics.foundations.energy": energy,
+  "physics.foundations.standing_waves": standingWaves,
+  "physics.foundations.doppler": doppler,
+  "physics.foundations.heating": heating,
+  "physics.foundations.gas_laws": gasLaws,
+  "physics.foundations.circuits": circuits,
 };
 
 /** The definition that belongs to this response. */

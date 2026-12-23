@@ -19,6 +19,13 @@ export interface KitResponses {
   "economy.foundations.exchange_rate": Schemas["ExchangeRateResponse"];
   "economy.foundations.trade": Schemas["TradeResponse"];
   "economy.foundations.gdp": Schemas["GdpResponse"];
+  "physics.foundations.slope": Schemas["SlopeResponse"];
+  "physics.foundations.energy": Schemas["EnergyResponse"];
+  "physics.foundations.standing_waves": Schemas["StandingWavesResponse"];
+  "physics.foundations.doppler": Schemas["DopplerResponse"];
+  "physics.foundations.heating": Schemas["HeatingResponse"];
+  "physics.foundations.gas_laws": Schemas["GasLawsResponse"];
+  "physics.foundations.circuits": Schemas["CircuitsResponse"];
 }
 export type KitId = keyof KitResponses;
 export type KitResponse = KitResponses[KitId];

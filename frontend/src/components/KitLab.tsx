@@ -20,6 +20,7 @@ import { AssumptionsList } from "./AssumptionsList";
 import { ChecksTable } from "./ChecksTable";
 import { CsvDownloads } from "./CsvDownloads";
 import { EquationsList } from "./EquationsList";
+import { SCENES } from "./foundations";
 import { Graph, GraphTabs } from "./GraphTabs";
 import { NumberField } from "./NumberField";
 import { PlotlyChart } from "./PlotlyChart";
@@ -56,14 +57,8 @@ function toRequest(m: KitModule<KitResponse>, values: FormValues): Record<string
 }
 
 /** The page of one IB Foundations module of the kit, from its definition. */
-export function KitLab({
-  id,
-  scene,
-}: {
-  id: KitId;
-  /** The module's picture of a run, when it has one. */
-  scene?: (r: KitResponse) => ReactNode;
-}) {
+export function KitLab({ id }: { id: KitId }) {
+  const scene = SCENES[id] as ((r: KitResponse) => ReactNode) | undefined;
   const kit = KIT[id] as KitModule<KitResponse>;
   const models = useMemo(() => [id], [id]);
   const [values, setValues] = useState<FormValues>(() => toForm(kit));

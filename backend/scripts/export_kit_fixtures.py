@@ -20,6 +20,7 @@ from simforge.main import create_app
 OUT = Path(__file__).parents[2] / "frontend/src/lib/foundations/kit/fixtures.json"
 
 E = "economy/"
+P = "physics/"
 CASES: list[tuple[str, str, dict[str, Any]]] = [
     ("externalities: default", E + "externalities", {}),
     ("externalities: right tax", E + "externalities", {"policy": "tax"}),
@@ -77,6 +78,48 @@ CASES: list[tuple[str, str, dict[str, Any]]] = [
     ("gdp: nothing", E + "gdp", {"nominal_gdp_2": 500, "deflator_2": 100}),
     ("gdp: small prices", E + "gdp", {"nominal_gdp_2": 2000, "deflator_2": 100.5}),
     ("gdp: same people", E + "gdp", {"population_2": 50}),
+    ("slope: default", P + "slope", {}),
+    ("slope: rests", P + "slope", {"slope_angle": 15}),
+    ("slope: flat", P + "slope", {"slope_angle": 0}),
+    ("slope: held", P + "slope", {"push": 30}),
+    ("slope: up", P + "slope", {"push": 60}),
+    ("slope: weak push", P + "slope", {"push": 5}),
+    ("slope: lifts", P + "slope", {"slope_angle": 40, "push": 25, "push_angle": 60}),
+    ("energy: default", P + "energy", {}),
+    ("energy: smooth", P + "energy", {"resistance": 0}),
+    ("energy: rolls back", P + "energy", {"resistance": 6}),
+    (
+        "energy: stops",
+        P + "energy",
+        {"shape": "straight", "resistance": 40, "start_speed": 6},
+    ),
+    ("energy: stuck", P + "energy", {"shape": "straight", "resistance": 10}),
+    ("energy: motor", P + "energy", {"situation": "motor"}),
+    ("standing-waves: default", P + "standing-waves", {}),
+    (
+        "standing-waves: closed",
+        P + "standing-waves",
+        {"medium": "closed_pipe", "length": 0.85, "wave_speed": 340, "harmonic": 1},
+    ),
+    ("standing-waves: open", P + "standing-waves", {"medium": "open_pipe", "harmonic": 1}),
+    ("doppler: default", P + "doppler", {}),
+    ("doppler: away", P + "doppler", {"direction": "away"}),
+    ("doppler: listener", P + "doppler", {"case": "observer"}),
+    ("doppler: light", P + "doppler", {"case": "light", "direction": "away"}),
+    ("doppler: still", P + "doppler", {"speed": 0}),
+    ("heating: default", P + "heating", {}),
+    ("heating: melting", P + "heating", {"time": 100}),
+    ("heating: from liquid", P + "heating", {"start_temperature": 20, "time": 60}),
+    ("heating: steam", P + "heating", {"start_temperature": 110, "time": 60}),
+    ("gas-laws: default", P + "gas-laws", {}),
+    ("gas-laws: expand", P + "gas-laws", {"new_volume": 4}),
+    ("gas-laws: pressure", P + "gas-laws", {"keep": "pressure", "new_volume": 3}),
+    ("gas-laws: cool", P + "gas-laws", {"keep": "pressure"}),
+    ("gas-laws: volume", P + "gas-laws", {"keep": "volume"}),
+    ("gas-laws: nothing", P + "gas-laws", {"new_volume": 2}),
+    ("circuits: default", P + "circuits", {}),
+    ("circuits: series", P + "circuits", {"layout": "series", "internal_resistance": 3}),
+    ("circuits: parallel", P + "circuits", {"layout": "parallel", "internal_resistance": 0}),
 ]
 
 

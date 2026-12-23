@@ -40,6 +40,15 @@ from simforge.api.routes.foundations_physics import GRAVITY as FOUNDATIONS_GRAVI
 from simforge.api.routes.foundations_physics import KINEMATICS as FOUNDATIONS_KINEMATICS
 from simforge.api.routes.foundations_physics import SHM as FOUNDATIONS_SHM
 from simforge.api.routes.foundations_physics import UNCERTAINTY as FOUNDATIONS_UNCERTAINTY
+from simforge.api.routes.foundations_physics_kit import (
+    CIRCUITS,
+    DOPPLER,
+    ENERGY,
+    GAS_LAWS,
+    HEATING,
+    SLOPE,
+    STANDING_WAVES,
+)
 from simforge.api.routes.foundations_quant import DESCRIPTIVE
 from simforge.api.routes.kinetic import GAS
 from simforge.api.routes.orbit_integrators import ORBIT_INTEGRATORS
@@ -90,12 +99,19 @@ from simforge.foundations.economy.inequality.schemas import InequalityResponse
 from simforge.foundations.economy.intervention.schemas import InterventionResponse
 from simforge.foundations.economy.market.schemas import MarketResponse
 from simforge.foundations.economy.trade.schemas import TradeResponse
+from simforge.foundations.physics.circuits.schemas import CircuitsResponse
 from simforge.foundations.physics.collisions.schemas import FoundationsCollisionsResponse
 from simforge.foundations.physics.decay.schemas import FoundationsDecayResponse
+from simforge.foundations.physics.doppler.schemas import DopplerResponse
+from simforge.foundations.physics.energy.schemas import EnergyResponse
+from simforge.foundations.physics.gas_laws.schemas import GasLawsResponse
 from simforge.foundations.physics.graphing.schemas import FoundationsGraphingResponse
 from simforge.foundations.physics.gravity.schemas import FoundationsGravityResponse
+from simforge.foundations.physics.heating.schemas import HeatingResponse
 from simforge.foundations.physics.kinematics.schemas import FoundationsKinematicsResponse
 from simforge.foundations.physics.shm.schemas import FoundationsShmResponse
+from simforge.foundations.physics.slope.schemas import SlopeResponse
+from simforge.foundations.physics.standing_waves.schemas import StandingWavesResponse
 from simforge.foundations.physics.uncertainty.schemas import FoundationsUncertaintyResponse
 from simforge.foundations.quant.descriptive.schemas import DescriptiveResponse
 from simforge.persistence.experiments import ExperimentRecord, ExperimentRepository
@@ -196,7 +212,14 @@ ModelResponse = Annotated[
     | Annotated[FoundationsAdAsResponse, Tag(FOUNDATIONS_AD_AS.info.id)]
     | Annotated[ExchangeRateResponse, Tag(EXCHANGE_RATE.info.id)]
     | Annotated[TradeResponse, Tag(TRADE.info.id)]
-    | Annotated[GdpResponse, Tag(GDP.info.id)],
+    | Annotated[GdpResponse, Tag(GDP.info.id)]
+    | Annotated[SlopeResponse, Tag(SLOPE.info.id)]
+    | Annotated[EnergyResponse, Tag(ENERGY.info.id)]
+    | Annotated[StandingWavesResponse, Tag(STANDING_WAVES.info.id)]
+    | Annotated[DopplerResponse, Tag(DOPPLER.info.id)]
+    | Annotated[HeatingResponse, Tag(HEATING.info.id)]
+    | Annotated[GasLawsResponse, Tag(GAS_LAWS.info.id)]
+    | Annotated[CircuitsResponse, Tag(CIRCUITS.info.id)],
     Discriminator(_model_id),
 ]
 
