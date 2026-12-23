@@ -9,6 +9,8 @@ import { Label, Stage, evenTimes } from "./Stage";
 
 type R = KitResponses["physics.foundations.gas_laws"];
 const COUNT = 40;
+/** The narrowest box that can still be seen. */
+const THINNEST = 4;
 const GOLDEN = (Math.sqrt(5) - 1) / 2;
 
 /** Where a particle is that bounces between 0 and `size`, having gone `distance` from `start`. */
@@ -27,7 +29,13 @@ export function GasBoxScene({ run }: { run: R }) {
       {({ tau }) => (
         <Stage
           label="Gas particles in a box before and after the change"
-          note={`The same ${COUNT} particles stand for the gas in both boxes. Volumes and speeds are to scale between the boxes; the motion is slowed down.`}
+          note={(W) =>
+            `The same ${COUNT} particles stand for the gas in both boxes. ` +
+            ((Math.min(before.volume, after.volume) / largest) * (W / 2 - 40) < THINNEST
+              ? "The smaller box should be even narrower than drawn. "
+              : "Volumes and speeds are to scale between the boxes. ") +
+            "The motion is slowed down."
+          }
         >
           {(W, H) => {
             const half = W / 2;
@@ -37,7 +45,7 @@ export function GasBoxScene({ run }: { run: R }) {
               { name: "Before", s: before, left: 24, colour: COLOURS.blue },
               { name: "After", s: after, left: half + 16, colour: COLOURS.orange },
             ].map(({ name, s, left, colour }) => {
-              const wide = Math.max(8, (s.volume / largest) * full);
+              const wide = Math.max(THINNEST, (s.volume / largest) * full);
               const speed = 90 * Math.sqrt(s.temperature / hottest);
               const radius = Math.min(4, wide / 3);
               const [rx, ry] = [Math.max(1, wide - 2 * radius), tall - 2 * radius];

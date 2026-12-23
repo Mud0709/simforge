@@ -85,6 +85,13 @@ CASES: list[tuple[str, str, dict[str, Any]]] = [
     ("slope: up", P + "slope", {"push": 60}),
     ("slope: weak push", P + "slope", {"push": 5}),
     ("slope: lifts", P + "slope", {"slope_angle": 40, "push": 25, "push_angle": 60}),
+    ("slope: tipped", P + "slope", {"slope_angle": 20, "push": 20, "push_angle": 85}),
+    ("slope: pushed flat", P + "slope", {"slope_angle": 0, "push": 30}),
+    (
+        "slope: ice",
+        P + "slope",
+        {"static_friction": 0, "dynamic_friction": 0},
+    ),
     ("energy: default", P + "energy", {}),
     ("energy: smooth", P + "energy", {"resistance": 0}),
     ("energy: rolls back", P + "energy", {"resistance": 6}),
@@ -119,6 +126,12 @@ CASES: list[tuple[str, str, dict[str, Any]]] = [
     ("gas-laws: nothing", P + "gas-laws", {"new_volume": 2}),
     ("circuits: default", P + "circuits", {}),
     ("circuits: series", P + "circuits", {"layout": "series", "internal_resistance": 3}),
+    (
+        "circuits: two equal",
+        P + "circuits",
+        {"layout": "series", "resistance_1": 6, "resistance_2": 12},
+    ),
+    ("doppler: fast", P + "doppler", {"speed": 300}),
     ("circuits: parallel", P + "circuits", {"layout": "parallel", "internal_resistance": 0}),
 ]
 

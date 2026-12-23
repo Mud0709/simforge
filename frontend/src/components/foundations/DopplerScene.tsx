@@ -13,21 +13,33 @@ type R = KitResponses["physics.foundations.doppler"];
 /** Waves sent while the picture runs. */
 const SENT = 10;
 
+/**
+ * Where the source and the listener are, k periods after the start, in wavelengths: the same
+ * picture at every pitch. `gap` is the distance between waves in front of the listener.
+ */
+export function positions(p: R["parameters"]) {
+  const speed = p.speed! / p.wave_speed!;
+  const travel = SENT * speed;
+  const closer = p.direction === "towards";
+  const sourceMoves = p.case === "source";
+  // The two start with room for the motion, at least five wavelengths apart, and with a wave just
+  // reaching the listener. So the waves they meet are the ones that cross them in the picture.
+  const gap = !sourceMoves ? 1 : closer ? 1 - speed : 1 + speed;
+  const room = sourceMoves && !closer ? travel : 0;
+  const far = room + gap * Math.ceil((5 + (closer ? travel : 0)) / gap - 1e-9);
+  const right = sourceMoves || closer ? far : far + travel;
+  const span = right + 4.4;
+  const sourceAt = (k: number) => (!sourceMoves ? 0 : closer ? k * speed : travel - k * speed);
+  const earAt = (k: number) => (sourceMoves ? far : closer ? far - k * speed : far + k * speed);
+  return { gap, span, sourceAt, earAt };
+}
+
 function SoundScene({ run }: { run: R }) {
   const { parameters: p, result: r } = run;
   const period = 1 / p.frequency!;
   const length = p.wave_speed! * period;
   const tracks = useMemo(() => [{ t: evenTimes(SENT * period, 500) }], [period]);
-  // Distances in wavelengths, times in periods: the same picture at every pitch.
-  const speed = p.speed! / p.wave_speed!;
-  const travel = SENT * speed;
-  const closer = p.direction === "towards";
-  const sourceMoves = p.case === "source";
-  const far = 5 + travel;
-  const span = far + 4.4;
-  // Each start leaves room for the motion, so the two never get closer than five wavelengths.
-  const sourceAt = (k: number) => (!sourceMoves ? 0 : closer ? k * speed : travel - k * speed);
-  const earAt = (k: number) => (sourceMoves ? far : closer ? far - k * speed : 5 + k * speed);
+  const { gap, span, sourceAt, earAt } = positions(p);
 
   return (
     <AnimationPlayer tracks={tracks}>
@@ -35,23 +47,29 @@ function SoundScene({ run }: { run: R }) {
         const n = tau / period;
         const heard = Math.floor((r.received_frequency / r.sent_frequency) * n + 1e-9);
         const sent = Math.floor(n + 1e-9);
+        // Ahead of a fast source the waves fall behind it only slowly, so older ones still show.
+        const oldest = Math.ceil(n - (span + 4) / Math.min(1, gap));
+        const step = Math.ceil((n - oldest) / 200);
         return (
           <Stage
             label="Sound waves spreading from a source to a listener"
-            note={`In ${whole(tau * 1000)} ms the source has sent ${count(sent, "wave")} and the listener has met ${heard}. Distances are to scale; one gap is ${whole(length)} m when nothing moves.`}
+            note={`In ${whole(tau * 1000)} ms the source has sent ${count(sent, "wave")} and the listener has met ${heard}. Distances are to scale; one gap is ${whole(length)} m when nothing moves.${step > 1 ? ` Only one wave in ${step} is drawn.` : ""}`}
           >
             {(W, H) => {
               const scale = (W - 60) / span;
               const mid = H / 2;
               const toX = (v: number) => px(34 + (v + 2) * scale);
               const fronts = [];
-              for (let k = Math.ceil(n - span - 4); k <= n; k++) {
+              for (let k = Math.ceil(oldest / step) * step; k <= n; k += step) {
                 const radius = (n - k) * scale;
-                if (radius > 1)
+                const from = toX(sourceAt(k));
+                // A circle wider than the whole picture passes outside it.
+                const corner = Math.hypot(Math.max(from, W - from), mid);
+                if (radius > 1 && radius < corner)
                   fronts.push(
                     <circle
                       key={k}
-                      cx={toX(sourceAt(k))}
+                      cx={from}
                       cy={mid}
                       r={px(radius)}
                       fill="none"
@@ -113,7 +131,9 @@ function LightScene({ run }: { run: R }) {
       note={
         outside > 0
           ? "The grey part is light that eyes cannot see. The colours are approximate."
-          : "The line has moved along the spectrum. The colours are approximate."
+          : sent === received
+            ? "The line stays where it is. The colours are approximate."
+            : "The line has moved along the spectrum. The colours are approximate."
       }
     >
       {(W, H) => {

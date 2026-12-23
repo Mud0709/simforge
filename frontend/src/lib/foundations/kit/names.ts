@@ -17,7 +17,9 @@ const numbers = (v: unknown) => (Array.isArray(v) ? v : []) as number[];
 function extent(all: number[], axis: { range?: unknown; rangemode?: string } | undefined): Spot {
   if (Array.isArray(axis?.range)) return axis.range as unknown as Spot;
   if (axis?.rangemode === "tozero") all = [...all, 0];
-  return [Math.min(...all), Math.max(...all)];
+  const [low, high] = [Math.min(...all), Math.max(...all)];
+  // Everything on one level sits in the middle of the axis.
+  return low === high ? [low - 1, high + 1] : [low, high];
 }
 
 /** Points along a line, evenly spread over the part of the graph it crosses. */

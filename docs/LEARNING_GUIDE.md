@@ -7292,7 +7292,7 @@ The cell's own resistance takes `Ir = 1.5 V`, so only 10.5 V reach its terminals
 
 ### How we know the numbers in Parts F7-F13 are right
 The defaults are worked by hand in `backend/tests/foundations/physics/test_kit_physics.py`. Hundreds of
-random settings are compared with other methods: SciPy's integrator and root finder for the track, a
+random settings must pass their own checks, and many are compared with other methods: SciPy's integrator and root finder for the track, a
 linear solver for the circuits, small steps of energy for the heating curve, and single crests timed
 one by one for the Doppler effect. Each run repeats one to three such checks and shows them. This
 proves the arithmetic of the *models*; how well a real slope or string follows them is a question for

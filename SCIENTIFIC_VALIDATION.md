@@ -3806,8 +3806,10 @@ experiment.
   `brentq` (1e-8 relative or better); the heating curve against 20,000 small portions of energy;
   circuits against Kirchhoff's equations solved by `numpy.linalg.solve`; the two special pushes on a
   slope against where the motion really changes; `R` against `k·Nₐ`.
-- **Random cases**: hundreds of seeded settings per module, every per-run check passing.
-- **Refusals** say what to change: a push that lifts the block, dynamic friction above static, more
+- **Random cases**: 400 seeded settings tried per module, every accepted one passing its per-run
+  checks. The SciPy comparison covers 60 rides on each curved track; the small steps of energy, 30
+  heating runs.
+- **Refusals** say what to change: a track steeper than 100 to 1, a push that lifts the block, dynamic friction above static, more
   work out of a motor than goes in, an even harmonic of a closed pipe, a source at or above the speed
   of sound, a boiling point below the melting point.
 
@@ -3824,9 +3826,10 @@ experiment.
 
 ### The pictures
 Positions, forces, shares and speeds in the moving pictures come from the run. The block's path is
-`½at²` and the heated sample's stages are read from the run and tested against hand values. Three
-things are only illustrations and say so on the page: the size of a wave's swing, the number of gas
-particles and the speed of the charge.
+`½at²` and the heated sample's stages are read from the run and tested against hand values. The
+rest is illustration, and the line under the picture says so: the size of a wave's swing, the number
+of gas particles, the speed of the charge (comparable only within one circuit) and, on narrow
+screens or tall tracks, a height scale that differs from the length scale.
 
 ### Known limitations
 A block that never tips; one resistive force for the whole track, and a ball that does not spin; no

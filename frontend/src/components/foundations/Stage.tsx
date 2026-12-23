@@ -11,7 +11,7 @@ export function Stage({
   children,
 }: {
   label: string;
-  note: ReactNode;
+  note: ReactNode | ((width: number, height: number) => ReactNode);
   children: (width: number, height: number) => ReactNode;
 }) {
   const [ref, { width, height }] = useSize<SVGSVGElement>({ width: 900, height: 340 });
@@ -27,7 +27,7 @@ export function Stage({
         <rect width={width} height={height} fill="var(--field)" />
         {children(width, height)}
       </svg>
-      <p className="stage-note">{note}</p>
+      <p className="stage-note">{typeof note === "function" ? note(width, height) : note}</p>
     </div>
   );
 }

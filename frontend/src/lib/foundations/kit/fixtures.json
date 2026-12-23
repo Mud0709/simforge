@@ -154,7 +154,7 @@
       "input_hash": "b62e8108fd541405b2ae66f24a601ec40672753789d94c12597bfd58a30b3adb",
       "output_digest": "0b9ff7c4b59196c5cef7531c3a15eaecde4e575331ffee197ccb3b5fad014907",
       "simforge_version": "0.1.0",
-      "git_commit": "69a382bf3c24b20185ed935dbeade4964c481ac0-dirty",
+      "git_commit": "63cf07053f78f5a0a308d7d88d2bda6f30010329-dirty",
       "python_implementation": "CPython",
       "python_version": "3.12",
       "numpy_version": "2.5.4",
@@ -370,7 +370,7 @@
       "input_hash": "8f55a48cee7892406ef18f37fe1547a8da68df299d92e823de4b0f370fbd50e6",
       "output_digest": "bb573fdec13fbb4b71d9d35687d19df341b2712caf87bbf088030bf76a6b205f",
       "simforge_version": "0.1.0",
-      "git_commit": "69a382bf3c24b20185ed935dbeade4964c481ac0-dirty",
+      "git_commit": "63cf07053f78f5a0a308d7d88d2bda6f30010329-dirty",
       "python_implementation": "CPython",
       "python_version": "3.12",
       "numpy_version": "2.5.4",
@@ -592,7 +592,7 @@
       "input_hash": "83045554d6b41fb8f42efb869d27183c37d9dc9b54fc40bece86efeafeb26907",
       "output_digest": "b03e241cd265167bb6dd979a515ac0a0783306d6729ab208cb067153e10f0698",
       "simforge_version": "0.1.0",
-      "git_commit": "69a382bf3c24b20185ed935dbeade4964c481ac0-dirty",
+      "git_commit": "63cf07053f78f5a0a308d7d88d2bda6f30010329-dirty",
       "python_implementation": "CPython",
       "python_version": "3.12",
       "numpy_version": "2.5.4",
@@ -814,7 +814,7 @@
       "input_hash": "6702ab547f81e2d25433300a6d292a1ba1a6707491083a5c0473c34a74036558",
       "output_digest": "da17c59dd0e7d2f52217d973b764280dbc32604b503a9606b42973f7f5df126d",
       "simforge_version": "0.1.0",
-      "git_commit": "69a382bf3c24b20185ed935dbeade4964c481ac0-dirty",
+      "git_commit": "63cf07053f78f5a0a308d7d88d2bda6f30010329-dirty",
       "python_implementation": "CPython",
       "python_version": "3.12",
       "numpy_version": "2.5.4",
@@ -1036,7 +1036,7 @@
       "input_hash": "7ebca3a0bb7f18ab2ba5a91d3a4346fba56bbb20fdfabb0a81e5e3586455f318",
       "output_digest": "6cc11006232ad3a27ae9cc82c764831ad22030ee916924a77a720a4071003d62",
       "simforge_version": "0.1.0",
-      "git_commit": "69a382bf3c24b20185ed935dbeade4964c481ac0-dirty",
+      "git_commit": "63cf07053f78f5a0a308d7d88d2bda6f30010329-dirty",
       "python_implementation": "CPython",
       "python_version": "3.12",
       "numpy_version": "2.5.4",
@@ -1288,7 +1288,7 @@
       "input_hash": "5891c6f3a291be2facd6d6a1cc23131e0be271cc82e374b15ca8335c06057db3",
       "output_digest": "47b80f8eca55326c2a4e829d70bdd81cea4f3a280e77678fe6e3046ee3878f01",
       "simforge_version": "0.1.0",
-      "git_commit": "69a382bf3c24b20185ed935dbeade4964c481ac0-dirty",
+      "git_commit": "63cf07053f78f5a0a308d7d88d2bda6f30010329-dirty",
       "python_implementation": "CPython",
       "python_version": "3.12",
       "numpy_version": "2.5.4",
@@ -1510,7 +1510,7 @@
       "input_hash": "1a28b69b87199e559e026088f9ca724e25c61f9f6a3f1aa3adcb85603f060dd2",
       "output_digest": "35004ec43b26809b37ff8e278a791057512511dc382db1eacce699362c646c2f",
       "simforge_version": "0.1.0",
-      "git_commit": "69a382bf3c24b20185ed935dbeade4964c481ac0-dirty",
+      "git_commit": "63cf07053f78f5a0a308d7d88d2bda6f30010329-dirty",
       "python_implementation": "CPython",
       "python_version": "3.12",
       "numpy_version": "2.5.4",
@@ -1726,7 +1726,7 @@
       "input_hash": "78f762f05adc329899ab2504b53f050e7f58cd2634cf5a3d1200e50b7e56099e",
       "output_digest": "0e656db32600510f56aff9f2042bc312db1cec3fbc556c6ccce9677a084cc9d9",
       "simforge_version": "0.1.0",
-      "git_commit": "69a382bf3c24b20185ed935dbeade4964c481ac0-dirty",
+      "git_commit": "63cf07053f78f5a0a308d7d88d2bda6f30010329-dirty",
       "python_implementation": "CPython",
       "python_version": "3.12",
       "numpy_version": "2.5.4",
@@ -1942,7 +1942,7 @@
       "input_hash": "419f4484e71e261717d38da92f2292f21e51867aa3b63a9e63d1f793505eaf4d",
       "output_digest": "f456fbaf5e2ccda5ce66dbcf9b6ba05e7c1175f43174d6fd735b43216230191d",
       "simforge_version": "0.1.0",
-      "git_commit": "69a382bf3c24b20185ed935dbeade4964c481ac0-dirty",
+      "git_commit": "63cf07053f78f5a0a308d7d88d2bda6f30010329-dirty",
       "python_implementation": "CPython",
       "python_version": "3.12",
       "numpy_version": "2.5.4",
@@ -2188,7 +2188,7 @@
       "input_hash": "58838ad7e88fdb41e82fdef1b1bb43cf2c3410298ad7ba5d6d05749db3148e78",
       "output_digest": "71dd3d753dca8b9c3c7c7d80e5100bf372d7864157c1e359cd3be9a378d68fa0",
       "simforge_version": "0.1.0",
-      "git_commit": "69a382bf3c24b20185ed935dbeade4964c481ac0-dirty",
+      "git_commit": "63cf07053f78f5a0a308d7d88d2bda6f30010329-dirty",
       "python_implementation": "CPython",
       "python_version": "3.12",
       "numpy_version": "2.5.4",
@@ -2442,7 +2442,7 @@
       "input_hash": "68b4fbd2870f97a9600a70acfe2eec93ddd8e6fd24ce054a550b7d33d228ed44",
       "output_digest": "0444be82ed978cc6341d77d7648ba31044058a27a170ec59f42d34aba8632102",
       "simforge_version": "0.1.0",
-      "git_commit": "69a382bf3c24b20185ed935dbeade4964c481ac0-dirty",
+      "git_commit": "63cf07053f78f5a0a308d7d88d2bda6f30010329-dirty",
       "python_implementation": "CPython",
       "python_version": "3.12",
       "numpy_version": "2.5.4",
@@ -2674,7 +2674,7 @@
       "input_hash": "1dbb1619e89b3b946c9ec429eb87b65eb16ef15b896b1fbee759be68505da0ba",
       "output_digest": "7b09f7f15c5da27aeca5b62fae60a43b3ef7fcfd1f5902dc6292aa16d0c63cfc",
       "simforge_version": "0.1.0",
-      "git_commit": "69a382bf3c24b20185ed935dbeade4964c481ac0-dirty",
+      "git_commit": "63cf07053f78f5a0a308d7d88d2bda6f30010329-dirty",
       "python_implementation": "CPython",
       "python_version": "3.12",
       "numpy_version": "2.5.4",
@@ -2903,7 +2903,7 @@
       "input_hash": "e0b86bbd1659a0f1c78071ed6f9a2d66ff3d80819bb57328988bd9cca4bac148",
       "output_digest": "a8339e8cbdf8ff1ceffb41cb20780717f72859841789bd8dc0d610a779017bec",
       "simforge_version": "0.1.0",
-      "git_commit": "69a382bf3c24b20185ed935dbeade4964c481ac0-dirty",
+      "git_commit": "63cf07053f78f5a0a308d7d88d2bda6f30010329-dirty",
       "python_implementation": "CPython",
       "python_version": "3.12",
       "numpy_version": "2.5.4",
@@ -3109,7 +3109,7 @@
       "input_hash": "ef4dc9af511c9af48d3612e171abeace13fd7cb3f914dcd4569133e244be291a",
       "output_digest": "23a698386f42c5474aed2baba2033d016249823756c06a5032db08f7ddb914a9",
       "simforge_version": "0.1.0",
-      "git_commit": "69a382bf3c24b20185ed935dbeade4964c481ac0-dirty",
+      "git_commit": "63cf07053f78f5a0a308d7d88d2bda6f30010329-dirty",
       "python_implementation": "CPython",
       "python_version": "3.12",
       "numpy_version": "2.5.4",
@@ -3341,7 +3341,7 @@
       "input_hash": "9591f6f0a9ed758dc45f8a08c830d2a62e6d6ed9aee33291de7caa0b9d3c0a7f",
       "output_digest": "a593ebf15483b03d61bdec871575229ab10c56d9b2790f73c84fd23b2c20fac8",
       "simforge_version": "0.1.0",
-      "git_commit": "69a382bf3c24b20185ed935dbeade4964c481ac0-dirty",
+      "git_commit": "63cf07053f78f5a0a308d7d88d2bda6f30010329-dirty",
       "python_implementation": "CPython",
       "python_version": "3.12",
       "numpy_version": "2.5.4",
@@ -3574,7 +3574,7 @@
       "input_hash": "f515c3e0e55764ce5e145386f98a90430b46f8f3505fe67203323cfca5229cd7",
       "output_digest": "0cf936a560990735425c92f644f8fe0e36d4dba0414c5c779bfe9d80976f68d6",
       "simforge_version": "0.1.0",
-      "git_commit": "69a382bf3c24b20185ed935dbeade4964c481ac0-dirty",
+      "git_commit": "63cf07053f78f5a0a308d7d88d2bda6f30010329-dirty",
       "python_implementation": "CPython",
       "python_version": "3.12",
       "numpy_version": "2.5.4",
@@ -3768,7 +3768,7 @@
       "input_hash": "451206582e79957a2151a116261ce7d0f847a41081fbb3b813fcd087bc936ad2",
       "output_digest": "961327df2821504a8a223d7f5e64746d9c59f98a07834d15f3e551f1adc141ff",
       "simforge_version": "0.1.0",
-      "git_commit": "69a382bf3c24b20185ed935dbeade4964c481ac0-dirty",
+      "git_commit": "63cf07053f78f5a0a308d7d88d2bda6f30010329-dirty",
       "python_implementation": "CPython",
       "python_version": "3.12",
       "numpy_version": "2.5.4",
@@ -3997,7 +3997,7 @@
       "input_hash": "f64bbb2b08e602e3390eb5a5e68b61e946f2a40a47f3483c19129b60896a9458",
       "output_digest": "845b1e0c6c882e10796edcfe0609a2bffd0298210ce69411e1c9322107a54a3e",
       "simforge_version": "0.1.0",
-      "git_commit": "69a382bf3c24b20185ed935dbeade4964c481ac0-dirty",
+      "git_commit": "63cf07053f78f5a0a308d7d88d2bda6f30010329-dirty",
       "python_implementation": "CPython",
       "python_version": "3.12",
       "numpy_version": "2.5.4",
@@ -4282,7 +4282,7 @@
       "input_hash": "179d988eccda2fa00ec06092ce3ffdf08472b3b4f2dfd1912e43568fe442c026",
       "output_digest": "6da0d4eccbf2698f098c9917a0118d2cd05f81891fb851125131e3a27d689b54",
       "simforge_version": "0.1.0",
-      "git_commit": "69a382bf3c24b20185ed935dbeade4964c481ac0-dirty",
+      "git_commit": "63cf07053f78f5a0a308d7d88d2bda6f30010329-dirty",
       "python_implementation": "CPython",
       "python_version": "3.12",
       "numpy_version": "2.5.4",
@@ -4487,7 +4487,7 @@
       "input_hash": "3478f3ddab7aee7c30838ad080d56976f39167e24df369ec550696d604859b79",
       "output_digest": "eaf92eb75cd07598c919ed68eec47d46c43c406c47bc6070ab3e82f0915b59aa",
       "simforge_version": "0.1.0",
-      "git_commit": "69a382bf3c24b20185ed935dbeade4964c481ac0-dirty",
+      "git_commit": "63cf07053f78f5a0a308d7d88d2bda6f30010329-dirty",
       "python_implementation": "CPython",
       "python_version": "3.12",
       "numpy_version": "2.5.4",
@@ -4686,7 +4686,7 @@
       "input_hash": "69b3fae03cc8e7a9ac60f58e677148577bfa78b5bc37e4f0e5839d4b46817bdf",
       "output_digest": "de2609fe74f3cdffb132ee39920753d8494bbb07e884bdbdf3cebf41a6889af1",
       "simforge_version": "0.1.0",
-      "git_commit": "69a382bf3c24b20185ed935dbeade4964c481ac0-dirty",
+      "git_commit": "63cf07053f78f5a0a308d7d88d2bda6f30010329-dirty",
       "python_implementation": "CPython",
       "python_version": "3.12",
       "numpy_version": "2.5.4",
@@ -4921,7 +4921,7 @@
       "input_hash": "56b3a8146d344b94b3a38dfd5ab02cbafc9c4d416795ac7437099139fc68ff11",
       "output_digest": "a7387fa3aa5dbcaaec678f2f6335179a2605849e101ef70cc2b5c0015331a21b",
       "simforge_version": "0.1.0",
-      "git_commit": "69a382bf3c24b20185ed935dbeade4964c481ac0-dirty",
+      "git_commit": "63cf07053f78f5a0a308d7d88d2bda6f30010329-dirty",
       "python_implementation": "CPython",
       "python_version": "3.12",
       "numpy_version": "2.5.4",
@@ -5142,7 +5142,7 @@
       "input_hash": "59346742211f6579f3c36f0ca3257738d84088cb211d2181bbddb569a5a77125",
       "output_digest": "9954fd74bbe6f68f165bfb363c9b729c117a8243edc005663ca3c8a877d7fa79",
       "simforge_version": "0.1.0",
-      "git_commit": "69a382bf3c24b20185ed935dbeade4964c481ac0-dirty",
+      "git_commit": "63cf07053f78f5a0a308d7d88d2bda6f30010329-dirty",
       "python_implementation": "CPython",
       "python_version": "3.12",
       "numpy_version": "2.5.4",
@@ -5362,7 +5362,7 @@
       "input_hash": "a1d28e853f614bc43ed525dcda90bce265066f1cec81d8176f4c353b4ba7981a",
       "output_digest": "d2cc3515ef3ed39b1558c777cce53c1a3b0678413c510a8481437266408261df",
       "simforge_version": "0.1.0",
-      "git_commit": "69a382bf3c24b20185ed935dbeade4964c481ac0-dirty",
+      "git_commit": "63cf07053f78f5a0a308d7d88d2bda6f30010329-dirty",
       "python_implementation": "CPython",
       "python_version": "3.12",
       "numpy_version": "2.5.4",
@@ -5584,7 +5584,7 @@
       "input_hash": "d33cee84f09fa84f56dd50ee0b580251c06a179bf12e7ef7394519bbfd35bcb4",
       "output_digest": "4aadba47ac9af0711c5ea53a1305b97610cdc9bd5d7111ecb22abcbaad0e899f",
       "simforge_version": "0.1.0",
-      "git_commit": "69a382bf3c24b20185ed935dbeade4964c481ac0-dirty",
+      "git_commit": "63cf07053f78f5a0a308d7d88d2bda6f30010329-dirty",
       "python_implementation": "CPython",
       "python_version": "3.12",
       "numpy_version": "2.5.4",
@@ -5790,7 +5790,7 @@
       "input_hash": "f7da7c1b2d12171ccda2e3126e0cabafbbc7a525e014465d9c3d9680ec35acf4",
       "output_digest": "a44dbf9efb72dbecfd89b7dd015b2f530253019312c74a5b9ed70a83eea7aa4e",
       "simforge_version": "0.1.0",
-      "git_commit": "69a382bf3c24b20185ed935dbeade4964c481ac0-dirty",
+      "git_commit": "63cf07053f78f5a0a308d7d88d2bda6f30010329-dirty",
       "python_implementation": "CPython",
       "python_version": "3.12",
       "numpy_version": "2.5.4",
@@ -5971,7 +5971,7 @@
       "input_hash": "8fb52b9b13a3e94eedfdca4e0c777396e93bd4892a80906bee7842a4d15e56de",
       "output_digest": "c5f228a874b9b8d1ece4d5c0f0f22bb5db0af7ba6198507e93e05458b600f23a",
       "simforge_version": "0.1.0",
-      "git_commit": "69a382bf3c24b20185ed935dbeade4964c481ac0-dirty",
+      "git_commit": "63cf07053f78f5a0a308d7d88d2bda6f30010329-dirty",
       "python_implementation": "CPython",
       "python_version": "3.12",
       "numpy_version": "2.5.4",
@@ -6167,7 +6167,7 @@
       "input_hash": "edc0edf57680268559db9c925a5e02b157b96b674a967be843dc802bf5023ebb",
       "output_digest": "26107832070a598b454fd163c981488c4675ac0e6937a1963fd101694fc6272f",
       "simforge_version": "0.1.0",
-      "git_commit": "69a382bf3c24b20185ed935dbeade4964c481ac0-dirty",
+      "git_commit": "63cf07053f78f5a0a308d7d88d2bda6f30010329-dirty",
       "python_implementation": "CPython",
       "python_version": "3.12",
       "numpy_version": "2.5.4",
@@ -6424,7 +6424,7 @@
       "input_hash": "881aeee9ae35cf1ee948fffcba96ac437089cd0bed4878e88a0558e8aae08795",
       "output_digest": "2be6a86c6ade2b65765346a0d153290a716f1672d244fa145db9ff7dcced340d",
       "simforge_version": "0.1.0",
-      "git_commit": "69a382bf3c24b20185ed935dbeade4964c481ac0-dirty",
+      "git_commit": "63cf07053f78f5a0a308d7d88d2bda6f30010329-dirty",
       "python_implementation": "CPython",
       "python_version": "3.12",
       "numpy_version": "2.5.4",
@@ -6681,7 +6681,7 @@
       "input_hash": "11f5f3cbbb40094650aa4baa898024fb37f2d9ac9d14ce737dcec7dcd6a27779",
       "output_digest": "ecc71a2fb33ad9d420b4f5bac18f9591a4ce2f6065c45a1a17a1167a5db9c97d",
       "simforge_version": "0.1.0",
-      "git_commit": "69a382bf3c24b20185ed935dbeade4964c481ac0-dirty",
+      "git_commit": "63cf07053f78f5a0a308d7d88d2bda6f30010329-dirty",
       "python_implementation": "CPython",
       "python_version": "3.12",
       "numpy_version": "2.5.4",
@@ -6917,7 +6917,7 @@
       "input_hash": "6d12fc05024d8810abe29a981b6e9299f83926c88bbb44eabacc87aa7f6bc1e7",
       "output_digest": "6d355e6297bbbe6c59003856985fb2ac39290e1057df65520cc236a3d31818b0",
       "simforge_version": "0.1.0",
-      "git_commit": "69a382bf3c24b20185ed935dbeade4964c481ac0-dirty",
+      "git_commit": "63cf07053f78f5a0a308d7d88d2bda6f30010329-dirty",
       "python_implementation": "CPython",
       "python_version": "3.12",
       "numpy_version": "2.5.4",
@@ -7143,7 +7143,7 @@
       "input_hash": "f92efcd4e33ce80d42eb225f7ef4e20b21ce6d9f133e37f7f373182c15e5df99",
       "output_digest": "a20faad0b57b749b0d3add198a37819720df65711b1e30e6c02962bd67a80183",
       "simforge_version": "0.1.0",
-      "git_commit": "69a382bf3c24b20185ed935dbeade4964c481ac0-dirty",
+      "git_commit": "63cf07053f78f5a0a308d7d88d2bda6f30010329-dirty",
       "python_implementation": "CPython",
       "python_version": "3.12",
       "numpy_version": "2.5.4",
@@ -7377,7 +7377,7 @@
       "input_hash": "3aa1aef39c16ae20ae739bc2684f1058a911eb46e0546351eb79ffdb93b71a92",
       "output_digest": "3008bcf35534801e9d20c139678e4c71a42810a501c0c15b319f10bf1c5a5d78",
       "simforge_version": "0.1.0",
-      "git_commit": "69a382bf3c24b20185ed935dbeade4964c481ac0-dirty",
+      "git_commit": "63cf07053f78f5a0a308d7d88d2bda6f30010329-dirty",
       "python_implementation": "CPython",
       "python_version": "3.12",
       "numpy_version": "2.5.4",
@@ -7628,7 +7628,7 @@
       "input_hash": "bcd7f889cc757097ff62d487dc0939338f20b08cf2af1472d61cbb81ca60d686",
       "output_digest": "a2b60c79f53f1584e8e40b74b0c8cdfa0de4d1288393ce5645eefede2f04fc0e",
       "simforge_version": "0.1.0",
-      "git_commit": "69a382bf3c24b20185ed935dbeade4964c481ac0-dirty",
+      "git_commit": "63cf07053f78f5a0a308d7d88d2bda6f30010329-dirty",
       "python_implementation": "CPython",
       "python_version": "3.12",
       "numpy_version": "2.5.4",
@@ -7879,7 +7879,7 @@
       "input_hash": "ac4d74438da90c9205adf566c40a79a31e50a24c84661552997d4cf6ecee3c94",
       "output_digest": "596932f44db60c5fdbcaee13bf7448ccd9d94de00c839dd033e67ea40b158627",
       "simforge_version": "0.1.0",
-      "git_commit": "69a382bf3c24b20185ed935dbeade4964c481ac0-dirty",
+      "git_commit": "63cf07053f78f5a0a308d7d88d2bda6f30010329-dirty",
       "python_implementation": "CPython",
       "python_version": "3.12",
       "numpy_version": "2.5.4",
@@ -8050,7 +8050,7 @@
       "input_hash": "a8ea9aca03c7fdd92c37cc9a9603cac852ad82270ccb3fa990823a266cb273c4",
       "output_digest": "a498d5313e70889964bcd28994577e5995d936b19ead5abe8becd12028cea055",
       "simforge_version": "0.1.0",
-      "git_commit": "69a382bf3c24b20185ed935dbeade4964c481ac0-dirty",
+      "git_commit": "63cf07053f78f5a0a308d7d88d2bda6f30010329-dirty",
       "python_implementation": "CPython",
       "python_version": "3.12",
       "numpy_version": "2.5.4",
@@ -8236,7 +8236,7 @@
       "input_hash": "e74402adea3bf303fd13e63cc1f1f415e9acdfd0a31a19a54eeb79e44ed13cca",
       "output_digest": "1fad6e7c77ddafc3b58014eeb68a16839796c8cb484c2d100c4b6fa18ee9ff82",
       "simforge_version": "0.1.0",
-      "git_commit": "69a382bf3c24b20185ed935dbeade4964c481ac0-dirty",
+      "git_commit": "63cf07053f78f5a0a308d7d88d2bda6f30010329-dirty",
       "python_implementation": "CPython",
       "python_version": "3.12",
       "numpy_version": "2.5.4",
@@ -8422,7 +8422,7 @@
       "input_hash": "268c17cedc54a49b9d4040121c0f728c536fb17cda85b43fb6352265de92de3a",
       "output_digest": "4d00c577ad01f584e9d829e04f7191249b49fc0ba404d90cf9a81a9a30e3e38f",
       "simforge_version": "0.1.0",
-      "git_commit": "69a382bf3c24b20185ed935dbeade4964c481ac0-dirty",
+      "git_commit": "63cf07053f78f5a0a308d7d88d2bda6f30010329-dirty",
       "python_implementation": "CPython",
       "python_version": "3.12",
       "numpy_version": "2.5.4",
@@ -8608,7 +8608,7 @@
       "input_hash": "5b98fe75776c48b7edd2c9ef5ca0fe57a5b9eed8ff54c9c8cc92bae9b2263c60",
       "output_digest": "1578779f9181db040a962887c023c9d9031e814b8ebfde33411f10ff34344b91",
       "simforge_version": "0.1.0",
-      "git_commit": "69a382bf3c24b20185ed935dbeade4964c481ac0-dirty",
+      "git_commit": "63cf07053f78f5a0a308d7d88d2bda6f30010329-dirty",
       "python_implementation": "CPython",
       "python_version": "3.12",
       "numpy_version": "2.5.4",
@@ -8794,7 +8794,7 @@
       "input_hash": "ece1b83294692fa371d0fca0cb4ffb5715f25bbd2df098cc7ee9239662d04940",
       "output_digest": "2e53733a7b74a138cb54c00b726e9efa955033e663aacc4399388355d5879674",
       "simforge_version": "0.1.0",
-      "git_commit": "69a382bf3c24b20185ed935dbeade4964c481ac0-dirty",
+      "git_commit": "63cf07053f78f5a0a308d7d88d2bda6f30010329-dirty",
       "python_implementation": "CPython",
       "python_version": "3.12",
       "numpy_version": "2.5.4",
@@ -9035,7 +9035,7 @@
       "input_hash": "2a82248adc57207cbd7f391f1d0ba9c1f1dc2239a2c890339445a00e361bbcd2",
       "output_digest": "41015b88c6d89d51325865e9f3f0af03280fa16c495d8479eb76d572e527e5a6",
       "simforge_version": "0.1.0",
-      "git_commit": "69a382bf3c24b20185ed935dbeade4964c481ac0-dirty",
+      "git_commit": "63cf07053f78f5a0a308d7d88d2bda6f30010329-dirty",
       "python_implementation": "CPython",
       "python_version": "3.12",
       "numpy_version": "2.5.4",
@@ -9218,7 +9218,7 @@
       "input_hash": "5e9f595f56b62070800214b5287ca88ba6f6af6a5bfad0e3520b8aa6726008b0",
       "output_digest": "53ff4d902c7ceac0e35a2b975ab2a45026705ba6799f845f72e870596e0ffada",
       "simforge_version": "0.1.0",
-      "git_commit": "69a382bf3c24b20185ed935dbeade4964c481ac0-dirty",
+      "git_commit": "63cf07053f78f5a0a308d7d88d2bda6f30010329-dirty",
       "python_implementation": "CPython",
       "python_version": "3.12",
       "numpy_version": "2.5.4",
@@ -9395,7 +9395,7 @@
       "input_hash": "f1287f9cea5883f1225d90cd8f9a313d60b7ae97b27ddf65bdfabd6878fc2270",
       "output_digest": "663fb170891d0b5b500a4ae0b72ae74463ea251f1da29aa3f4a041ab45eaa481",
       "simforge_version": "0.1.0",
-      "git_commit": "69a382bf3c24b20185ed935dbeade4964c481ac0-dirty",
+      "git_commit": "63cf07053f78f5a0a308d7d88d2bda6f30010329-dirty",
       "python_implementation": "CPython",
       "python_version": "3.12",
       "numpy_version": "2.5.4",
@@ -9589,7 +9589,7 @@
       "input_hash": "01c226eff2715e554adddf1b0cdeb927f0d9481ca0202ddab7fb321de8f1b8c7",
       "output_digest": "af113193e3938e202cf5c44c847d1b0054f846a479c84fadabfcbe781162d91b",
       "simforge_version": "0.1.0",
-      "git_commit": "69a382bf3c24b20185ed935dbeade4964c481ac0-dirty",
+      "git_commit": "63cf07053f78f5a0a308d7d88d2bda6f30010329-dirty",
       "python_implementation": "CPython",
       "python_version": "3.12",
       "numpy_version": "2.5.4",
@@ -9769,7 +9769,7 @@
       "input_hash": "b5d38a5588b8993df90d62224b1e08f9e71c9340b93e15947b3086e8da0d0b65",
       "output_digest": "f1265a34adaff002fdcb45b23b5524e646a1e3c220c147cd64cab8c600addc73",
       "simforge_version": "0.1.0",
-      "git_commit": "69a382bf3c24b20185ed935dbeade4964c481ac0-dirty",
+      "git_commit": "63cf07053f78f5a0a308d7d88d2bda6f30010329-dirty",
       "python_implementation": "CPython",
       "python_version": "3.12",
       "numpy_version": "2.5.4",
@@ -9963,7 +9963,7 @@
       "input_hash": "e459642433d7e3c00dac102d95964a7ea68a131aa37802b0a822c2d52e70c1f0",
       "output_digest": "5561bf0c633231617a3b4a83b9849a1fb9696a97f89eab42998dd73fd0045214",
       "simforge_version": "0.1.0",
-      "git_commit": "69a382bf3c24b20185ed935dbeade4964c481ac0-dirty",
+      "git_commit": "63cf07053f78f5a0a308d7d88d2bda6f30010329-dirty",
       "python_implementation": "CPython",
       "python_version": "3.12",
       "numpy_version": "2.5.4",
@@ -10137,7 +10137,7 @@
       "input_hash": "9c41fd47074ddf89ee768e2b3232b217b2da7441502700d155117c0ed0d2f97d",
       "output_digest": "6cfb385175e2dcd5396c45104eb77c2748baac3e99c44a37fa1e873a88030501",
       "simforge_version": "0.1.0",
-      "git_commit": "69a382bf3c24b20185ed935dbeade4964c481ac0-dirty",
+      "git_commit": "63cf07053f78f5a0a308d7d88d2bda6f30010329-dirty",
       "python_implementation": "CPython",
       "python_version": "3.12",
       "numpy_version": "2.5.4",
@@ -10180,6 +10180,524 @@
       "acceleration": -2.850315760602455,
       "slipping_angle": 21.80140948635181,
       "push_to_move_up": null
+    }
+  },
+  "slope: tipped": {
+    "model": {
+      "id": "physics.foundations.slope",
+      "version": "1.0.0",
+      "name": "Forces on a slope (IB Foundations)",
+      "description": "A block on a rough slope, with or without a push: the forces on it, whether it stays at rest, and its acceleration if it does not."
+    },
+    "units": {
+      "force": "N",
+      "acceleration": "m/s²",
+      "angle": "°",
+      "mass": "kg"
+    },
+    "assumptions": [
+      {
+        "id": "block",
+        "statement": "The block is a single point: it can't tip over or roll, and there is no air resistance."
+      },
+      {
+        "id": "dry_friction",
+        "statement": "Friction depends only on the two surfaces and on how hard they are pressed together, not on the area or the speed."
+      },
+      {
+        "id": "from_rest",
+        "statement": "The block starts at rest and the push is steady."
+      }
+    ],
+    "equations": [
+      {
+        "id": "along",
+        "text": "F‖ = mg sin θ",
+        "meaning": "The part of the weight down the slope."
+      },
+      {
+        "id": "normal",
+        "text": "N = mg cos θ − F sin φ",
+        "meaning": "The slope pushes back only as hard as it is pressed."
+      },
+      {
+        "id": "static",
+        "text": "f ≤ μs·N",
+        "meaning": "At rest: friction is as large as it needs."
+      },
+      {
+        "id": "dynamic",
+        "text": "f = μd·N",
+        "meaning": "Sliding: friction against the motion."
+      },
+      {
+        "id": "newton",
+        "text": "ΣF = ma",
+        "meaning": "Newton's second law, along the slope."
+      }
+    ],
+    "lines": [
+      {
+        "id": "rests",
+        "label": "Not moving",
+        "x": [
+          0.0, 0.755710449558423, 1.511420899116846, 2.267131348675269, 3.022841798233692,
+          3.778552247792115, 4.534262697350538, 5.289973146908961
+        ],
+        "y": [
+          16.77608803012405, 16.71022352459062, 16.644359019057188, 16.578494513523758,
+          16.512630007990328, 16.446765502456895, 16.380900996923465, 16.315036491390032
+        ]
+      },
+      {
+        "id": "slides_down",
+        "label": "Sliding down",
+        "x": [
+          6.045683596467384, 6.801394046025807, 7.55710449558423, 8.312814945142653,
+          9.068525394701076, 9.8242358442595, 10.579946293817923, 11.335656743376346,
+          12.091367192934769, 12.847077642493192, 13.602788092051615, 14.358498541610038,
+          15.11420899116846, 15.869919440726884, 16.625629890285307, 17.38134033984373,
+          18.137050789402153, 18.892761238960578, 19.648471688519, 20.404182138077424,
+          21.159892587635845, 21.91560303719427, 22.67131348675269, 23.427023936311116,
+          24.182734385869537, 24.93844483542796, 25.694155284986383, 26.449865734544804,
+          27.20557618410323, 27.96128663366165, 28.716997083220075, 29.472707532778497,
+          30.22841798233692, 30.984128431895343, 31.739838881453768, 32.49554933101219,
+          33.251259780570614, 34.006970230129035, 34.76268067968746, 35.518391129245884,
+          36.274101578804306, 37.02981202836273, 37.785522477921155, 38.54123292747957,
+          39.296943377038, 40.05265382659642, 40.80836427615485, 41.56407472571326,
+          42.31978517527169, 43.07549562483011, 43.83120607438854, 44.586916523946954,
+          45.34262697350538
+        ],
+        "y": [
+          12.02077353132233, 11.79492310837954, 11.569072685436751, 11.343222262493962,
+          11.117371839551172, 10.891521416608384, 10.665670993665595, 10.439820570722805,
+          10.213970147780016, 9.988119724837228, 9.762269301894436, 9.536418878951649,
+          9.31056845600886, 9.084718033066071, 8.858867610123282, 8.633017187180492,
+          8.407166764237703, 8.181316341294913, 7.955465918352125, 7.729615495409336,
+          7.503765072466547, 7.2779146495237566, 7.052064226580968, 6.826213803638178,
+          6.60036338069539, 6.374512957752601, 6.148662534809811, 5.922812111867024,
+          5.696961688924234, 5.4711112659814445, 5.245260843038655, 5.019410420095866,
+          4.793559997153077, 4.567709574210288, 4.341859151267498, 4.116008728324708,
+          3.8901583053819193, 3.6643078824391306, 3.43845745949634, 3.212607036553552,
+          2.9867566136107633, 2.7609061906679746, 2.535055767725184, 2.3092053447823977,
+          2.0833549218396072, 1.8575044988968186, 1.6316540759540281, 1.4058036530112417,
+          1.179953230068451, 0.9541028071256625, 0.7282523841828699, 0.5024019612400835,
+          0.27655153829729284
+        ]
+      },
+      {
+        "id": "now",
+        "label": "This run",
+        "x": [20.0],
+        "y": [7.8504087263141695]
+      }
+    ],
+    "checks": [
+      {
+        "id": "horizontal",
+        "label": "ΣF = ma, horizontally",
+        "value": 8.61736568960823e-18,
+        "threshold": 1.4210854715202004e-14,
+        "passed": true,
+        "kind": "exact_identity",
+        "note": "The forces added horizontally instead of along the slope, against mass × acceleration. The gap is relative to the size of the numbers it is made of."
+      },
+      {
+        "id": "vertical",
+        "label": "ΣF = ma, vertically",
+        "value": 1.723473137921646e-17,
+        "threshold": 1.4210854715202004e-14,
+        "passed": true,
+        "kind": "exact_identity",
+        "note": "The forces added vertically instead of along the slope, against mass × acceleration. The gap is relative to the size of the numbers it is made of."
+      }
+    ],
+    "notes": [],
+    "method_note": "Exact formulas, rounded only in the last digits. Real coefficients of friction vary by 10% or more from one try to the next.",
+    "metadata": {
+      "run_id": "slope: tipped",
+      "created_at": "2026-01-01T00:00:00Z",
+      "input_hash": "a8d11d28a855df5d0474b49c78b45c6c52b8c0ff966301c459c938f0e1bea1c8",
+      "output_digest": "b7afb75f8f003c52e6d131c32cefceff6f768c6c4684beb42fbcf5b5708b4bfb",
+      "simforge_version": "0.1.0",
+      "git_commit": "63cf07053f78f5a0a308d7d88d2bda6f30010329-dirty",
+      "python_implementation": "CPython",
+      "python_version": "3.12",
+      "numpy_version": "2.5.4",
+      "scipy_version": "1.18.1",
+      "platform": "test",
+      "cpu": "Intel(R) Xeon(R) Processor @ 2.30GHz",
+      "elapsed_ms": 1,
+      "experiment_saved": true
+    },
+    "parameters": {
+      "mass": 5.0,
+      "slope_angle": 20.0,
+      "static_friction": 0.4,
+      "dynamic_friction": 0.3,
+      "push": 20.0,
+      "push_angle": 85.0,
+      "gravity": 9.81
+    },
+    "result": {
+      "state": "slides_down",
+      "weight": 49.050000000000004,
+      "weight_down_slope": 16.77608803012405,
+      "weight_into_slope": 46.09192304954881,
+      "push_along_slope": 1.7431148549531628,
+      "normal_force": 26.1680290877139,
+      "friction": 7.8504087263141695,
+      "friction_limit": 10.467211635085562,
+      "net_force": -7.182564448856718,
+      "acceleration": -1.4365128897713437,
+      "slipping_angle": 21.80140948635181,
+      "push_to_hold": 0.0,
+      "push_to_move_up": null
+    },
+    "summary": {
+      "state": "slides_down",
+      "normal_force": 26.1680290877139,
+      "friction": 7.8504087263141695,
+      "friction_limit": 10.467211635085562,
+      "net_force": -7.182564448856718,
+      "acceleration": -1.4365128897713437,
+      "slipping_angle": 21.80140948635181,
+      "push_to_move_up": null
+    }
+  },
+  "slope: pushed flat": {
+    "model": {
+      "id": "physics.foundations.slope",
+      "version": "1.0.0",
+      "name": "Forces on a slope (IB Foundations)",
+      "description": "A block on a rough slope, with or without a push: the forces on it, whether it stays at rest, and its acceleration if it does not."
+    },
+    "units": {
+      "force": "N",
+      "acceleration": "m/s²",
+      "angle": "°",
+      "mass": "kg"
+    },
+    "assumptions": [
+      {
+        "id": "block",
+        "statement": "The block is a single point: it can't tip over or roll, and there is no air resistance."
+      },
+      {
+        "id": "dry_friction",
+        "statement": "Friction depends only on the two surfaces and on how hard they are pressed together, not on the area or the speed."
+      },
+      {
+        "id": "from_rest",
+        "statement": "The block starts at rest and the push is steady."
+      }
+    ],
+    "equations": [
+      {
+        "id": "along",
+        "text": "F‖ = mg sin θ",
+        "meaning": "The part of the weight down the slope."
+      },
+      {
+        "id": "normal",
+        "text": "N = mg cos θ − F sin φ",
+        "meaning": "The slope pushes back only as hard as it is pressed."
+      },
+      {
+        "id": "static",
+        "text": "f ≤ μs·N",
+        "meaning": "At rest: friction is as large as it needs."
+      },
+      {
+        "id": "dynamic",
+        "text": "f = μd·N",
+        "meaning": "Sliding: friction against the motion."
+      },
+      {
+        "id": "newton",
+        "text": "ΣF = ma",
+        "meaning": "Newton's second law, along the slope."
+      }
+    ],
+    "lines": [
+      {
+        "id": "rests",
+        "label": "Not moving",
+        "x": [
+          0.0, 0.65, 1.3, 1.95, 2.6, 3.25, 3.9, 4.55, 5.2, 5.85, 6.5, 7.15, 7.8, 8.45, 9.1, 9.75,
+          10.4, 11.05, 11.7, 12.35, 13.0, 13.65, 14.3, 14.95, 15.6, 16.25, 16.9, 17.55, 18.2, 18.85,
+          19.5, 19.619999980380005
+        ],
+        "y": [
+          -0.0, -0.65, -1.3, -1.95, -2.6, -3.25, -3.9, -4.55, -5.2, -5.85, -6.5, -7.15, -7.8, -8.45,
+          -9.1, -9.75, -10.4, -11.05, -11.7, -12.35, -13.0, -13.65, -14.3, -14.95, -15.6, -16.25,
+          -16.9, -17.55, -18.2, -18.85, -19.5, -19.619999980380005
+        ]
+      },
+      {
+        "id": "slides_up",
+        "label": "Sliding up",
+        "x": [
+          19.620000019620008, 20.15, 20.8, 21.45, 22.1, 22.75, 23.4, 24.05, 24.7, 25.35, 26.0,
+          26.65, 27.3, 27.95, 28.6, 29.25, 29.9, 30.55, 31.2, 31.85, 32.5, 33.15, 33.8, 34.45, 35.1,
+          35.75, 36.4, 37.05, 37.7, 38.35, 39.0
+        ],
+        "y": [
+          -14.715, -14.715, -14.715, -14.715, -14.715, -14.715, -14.715, -14.715, -14.715, -14.715,
+          -14.715, -14.715, -14.715, -14.715, -14.715, -14.715, -14.715, -14.715, -14.715, -14.715,
+          -14.715, -14.715, -14.715, -14.715, -14.715, -14.715, -14.715, -14.715, -14.715, -14.715,
+          -14.715
+        ]
+      },
+      {
+        "id": "now",
+        "label": "This run",
+        "x": [30.0],
+        "y": [-14.715]
+      }
+    ],
+    "checks": [
+      {
+        "id": "horizontal",
+        "label": "ΣF = ma, horizontally",
+        "value": 0.0,
+        "threshold": 1.4210854715202004e-14,
+        "passed": true,
+        "kind": "exact_identity",
+        "note": "The forces added horizontally instead of along the slope, against mass × acceleration. The gap is relative to the size of the numbers it is made of."
+      },
+      {
+        "id": "vertical",
+        "label": "ΣF = ma, vertically",
+        "value": 0.0,
+        "threshold": 1.4210854715202004e-14,
+        "passed": true,
+        "kind": "exact_identity",
+        "note": "The forces added vertically instead of along the slope, against mass × acceleration. The gap is relative to the size of the numbers it is made of."
+      }
+    ],
+    "notes": [],
+    "method_note": "Exact formulas, rounded only in the last digits. Real coefficients of friction vary by 10% or more from one try to the next.",
+    "metadata": {
+      "run_id": "slope: pushed flat",
+      "created_at": "2026-01-01T00:00:00Z",
+      "input_hash": "23f1012b61161c9b544b649899e7b022bcc41b607e2d2f11f8d5458e8d94cf19",
+      "output_digest": "8ffd8f494822f20ad7d8514f20ce2c38af5e75c7e7b13bdfbc9583ae2a779066",
+      "simforge_version": "0.1.0",
+      "git_commit": "63cf07053f78f5a0a308d7d88d2bda6f30010329-dirty",
+      "python_implementation": "CPython",
+      "python_version": "3.12",
+      "numpy_version": "2.5.4",
+      "scipy_version": "1.18.1",
+      "platform": "test",
+      "cpu": "Intel(R) Xeon(R) Processor @ 2.30GHz",
+      "elapsed_ms": 1,
+      "experiment_saved": true
+    },
+    "parameters": {
+      "mass": 5.0,
+      "slope_angle": 0.0,
+      "static_friction": 0.4,
+      "dynamic_friction": 0.3,
+      "push": 30.0,
+      "push_angle": 0.0,
+      "gravity": 9.81
+    },
+    "result": {
+      "state": "slides_up",
+      "weight": 49.050000000000004,
+      "weight_down_slope": 0.0,
+      "weight_into_slope": 49.050000000000004,
+      "push_along_slope": 30.0,
+      "normal_force": 49.050000000000004,
+      "friction": -14.715,
+      "friction_limit": 19.620000000000005,
+      "net_force": 15.285,
+      "acceleration": 3.057,
+      "slipping_angle": 21.80140948635181,
+      "push_to_hold": 0.0,
+      "push_to_move_up": 19.620000000000005
+    },
+    "summary": {
+      "state": "slides_up",
+      "normal_force": 49.050000000000004,
+      "friction": -14.715,
+      "friction_limit": 19.620000000000005,
+      "net_force": 15.285,
+      "acceleration": 3.057,
+      "slipping_angle": 21.80140948635181,
+      "push_to_move_up": 19.620000000000005
+    }
+  },
+  "slope: ice": {
+    "model": {
+      "id": "physics.foundations.slope",
+      "version": "1.0.0",
+      "name": "Forces on a slope (IB Foundations)",
+      "description": "A block on a rough slope, with or without a push: the forces on it, whether it stays at rest, and its acceleration if it does not."
+    },
+    "units": {
+      "force": "N",
+      "acceleration": "m/s²",
+      "angle": "°",
+      "mass": "kg"
+    },
+    "assumptions": [
+      {
+        "id": "block",
+        "statement": "The block is a single point: it can't tip over or roll, and there is no air resistance."
+      },
+      {
+        "id": "dry_friction",
+        "statement": "Friction depends only on the two surfaces and on how hard they are pressed together, not on the area or the speed."
+      },
+      {
+        "id": "from_rest",
+        "statement": "The block starts at rest and the push is steady."
+      }
+    ],
+    "equations": [
+      {
+        "id": "along",
+        "text": "F‖ = mg sin θ",
+        "meaning": "The part of the weight down the slope."
+      },
+      {
+        "id": "normal",
+        "text": "N = mg cos θ − F sin φ",
+        "meaning": "The slope pushes back only as hard as it is pressed."
+      },
+      {
+        "id": "static",
+        "text": "f ≤ μs·N",
+        "meaning": "At rest: friction is as large as it needs."
+      },
+      {
+        "id": "dynamic",
+        "text": "f = μd·N",
+        "meaning": "Sliding: friction against the motion."
+      },
+      {
+        "id": "newton",
+        "text": "ΣF = ma",
+        "meaning": "Newton's second law, along the slope."
+      }
+    ],
+    "lines": [
+      {
+        "id": "slides_down",
+        "label": "Sliding down",
+        "x": [
+          0.0, 0.5722499999999999, 1.1444999999999999, 1.7167499999999998, 2.2889999999999997,
+          2.861249999999999, 3.4334999999999996, 4.00575, 4.577999999999999, 5.150249999999999,
+          5.722499999999998, 6.294749999999999, 6.866999999999999, 7.439249999999999, 8.0115,
+          8.583749999999998, 9.155999999999999, 9.72825, 10.300499999999998, 10.872749999999998,
+          11.444999999999997, 12.017249999999997, 12.589499999999997, 13.161749999999996,
+          13.733999999999998, 14.306249999999999, 14.878499999999997, 15.450749999999998, 16.023,
+          16.595249999999997, 17.167499999999997, 17.739749999999997, 18.311999999999998,
+          18.884249999999998, 19.4565, 20.028749999999995, 20.600999999999996, 21.173249999999996,
+          21.745499999999996, 22.317749999999997, 22.889999999999993, 23.462249999999994,
+          24.034499999999994, 24.524999975474998
+        ],
+        "y": [
+          0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0,
+          0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0,
+          0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0
+        ]
+      },
+      {
+        "id": "slides_up",
+        "label": "Sliding up",
+        "x": [
+          24.525000024525, 24.606749999999995, 25.178999999999995, 25.751249999999995,
+          26.323499999999992, 26.895749999999996, 27.467999999999996, 28.040249999999997,
+          28.612499999999997, 29.184749999999994, 29.756999999999994, 30.329249999999995,
+          30.901499999999995, 31.473749999999995, 32.046, 32.618249999999996, 33.19049999999999,
+          33.76275, 34.334999999999994
+        ],
+        "y": [
+          -0.0, -0.0, -0.0, -0.0, -0.0, -0.0, -0.0, -0.0, -0.0, -0.0, -0.0, -0.0, -0.0, -0.0, -0.0,
+          -0.0, -0.0, -0.0, -0.0
+        ]
+      },
+      {
+        "id": "now",
+        "label": "This run",
+        "x": [0.0],
+        "y": [0.0]
+      }
+    ],
+    "checks": [
+      {
+        "id": "horizontal",
+        "label": "ΣF = ma, horizontally",
+        "value": 0.0,
+        "threshold": 1.4210854715202004e-14,
+        "passed": true,
+        "kind": "exact_identity",
+        "note": "The forces added horizontally instead of along the slope, against mass × acceleration. The gap is relative to the size of the numbers it is made of."
+      },
+      {
+        "id": "vertical",
+        "label": "ΣF = ma, vertically",
+        "value": 1.94076811656187e-17,
+        "threshold": 1.4210854715202004e-14,
+        "passed": true,
+        "kind": "exact_identity",
+        "note": "The forces added vertically instead of along the slope, against mass × acceleration. The gap is relative to the size of the numbers it is made of."
+      }
+    ],
+    "notes": [],
+    "method_note": "Exact formulas, rounded only in the last digits. Real coefficients of friction vary by 10% or more from one try to the next.",
+    "metadata": {
+      "run_id": "slope: ice",
+      "created_at": "2026-01-01T00:00:00Z",
+      "input_hash": "ab789fa9154b92cc97b3465c9cb85abcbdd6c814fbffa8094ffbe5c9804c0aa9",
+      "output_digest": "0a1783505b31537cd921fa6e9f1b30c93791c1462ba56f7293e0578ef93caedb",
+      "simforge_version": "0.1.0",
+      "git_commit": "63cf07053f78f5a0a308d7d88d2bda6f30010329-dirty",
+      "python_implementation": "CPython",
+      "python_version": "3.12",
+      "numpy_version": "2.5.4",
+      "scipy_version": "1.18.1",
+      "platform": "test",
+      "cpu": "Intel(R) Xeon(R) Processor @ 2.30GHz",
+      "elapsed_ms": 1,
+      "experiment_saved": true
+    },
+    "parameters": {
+      "mass": 5.0,
+      "slope_angle": 30.0,
+      "static_friction": 0.0,
+      "dynamic_friction": 0.0,
+      "push": 0.0,
+      "push_angle": 0.0,
+      "gravity": 9.81
+    },
+    "result": {
+      "state": "slides_down",
+      "weight": 49.050000000000004,
+      "weight_down_slope": 24.525,
+      "weight_into_slope": 42.47854605562672,
+      "push_along_slope": 0.0,
+      "normal_force": 42.47854605562672,
+      "friction": 0.0,
+      "friction_limit": 0.0,
+      "net_force": -24.525,
+      "acceleration": -4.904999999999999,
+      "slipping_angle": 0.0,
+      "push_to_hold": 24.525,
+      "push_to_move_up": 24.525
+    },
+    "summary": {
+      "state": "slides_down",
+      "normal_force": 42.47854605562672,
+      "friction": 0.0,
+      "friction_limit": 0.0,
+      "net_force": -24.525,
+      "acceleration": -4.904999999999999,
+      "slipping_angle": 0.0,
+      "push_to_move_up": 24.525
     }
   },
   "energy: default": {
@@ -10727,7 +11245,7 @@
       "input_hash": "d397b004195d9abc00c127c1fec28e9179184688ccea51ae9fab121b4cbd26a0",
       "output_digest": "bb1abc9fe40c553d7433eaa8542dfefdd92b154881741d2c16078a4670c9f7e9",
       "simforge_version": "0.1.0",
-      "git_commit": "69a382bf3c24b20185ed935dbeade4964c481ac0-dirty",
+      "git_commit": "63cf07053f78f5a0a308d7d88d2bda6f30010329-dirty",
       "python_implementation": "CPython",
       "python_version": "3.12",
       "numpy_version": "2.5.4",
@@ -11476,7 +11994,7 @@
       "input_hash": "a1321235af118129784ff2c76fb0153c1847f4acfb9442b470578ecc89c47023",
       "output_digest": "1cc8b189b8ec895f4a2bc10d12ea00942476040a46dc9b2c2f72fb8a34968e82",
       "simforge_version": "0.1.0",
-      "git_commit": "69a382bf3c24b20185ed935dbeade4964c481ac0-dirty",
+      "git_commit": "63cf07053f78f5a0a308d7d88d2bda6f30010329-dirty",
       "python_implementation": "CPython",
       "python_version": "3.12",
       "numpy_version": "2.5.4",
@@ -12115,7 +12633,7 @@
       "input_hash": "b92cd40c50a48a390af4e5905140dfb72b693104e49465ac77dafa5a1b4774f6",
       "output_digest": "7dd217b92cbff76604ae08d9ad176d1e82661b5d650a35c5caf447900425e5c7",
       "simforge_version": "0.1.0",
-      "git_commit": "69a382bf3c24b20185ed935dbeade4964c481ac0-dirty",
+      "git_commit": "63cf07053f78f5a0a308d7d88d2bda6f30010329-dirty",
       "python_implementation": "CPython",
       "python_version": "3.12",
       "numpy_version": "2.5.4",
@@ -12471,7 +12989,7 @@
       "input_hash": "d62b668a112c5e9e968d3284e797308c9a7401a9181d078cf356d4be563b4e0c",
       "output_digest": "4d404fb3d55eb20a82f6fdf03fd79597aac9e5409afe7234170ebb17e751c249",
       "simforge_version": "0.1.0",
-      "git_commit": "69a382bf3c24b20185ed935dbeade4964c481ac0-dirty",
+      "git_commit": "63cf07053f78f5a0a308d7d88d2bda6f30010329-dirty",
       "python_implementation": "CPython",
       "python_version": "3.12",
       "numpy_version": "2.5.4",
@@ -12688,7 +13206,7 @@
       "input_hash": "0c83bd829143ecd962d73dd59427aacc531a86689180dd412c0552f01f469971",
       "output_digest": "7f51cc5329c09d48219ed0e663d0330800e971b4e64e2f6d46f6583da1d078d9",
       "simforge_version": "0.1.0",
-      "git_commit": "69a382bf3c24b20185ed935dbeade4964c481ac0-dirty",
+      "git_commit": "63cf07053f78f5a0a308d7d88d2bda6f30010329-dirty",
       "python_implementation": "CPython",
       "python_version": "3.12",
       "numpy_version": "2.5.4",
@@ -12839,7 +13357,7 @@
       "input_hash": "cdbfb4acc4db97260011251953a35f7fe35ea2a32fe055c0f370a4a731f7481c",
       "output_digest": "3b932609d1313c6d8ffb062766a3117e68b4a3ede36599d405547316b1eb2f60",
       "simforge_version": "0.1.0",
-      "git_commit": "69a382bf3c24b20185ed935dbeade4964c481ac0-dirty",
+      "git_commit": "63cf07053f78f5a0a308d7d88d2bda6f30010329-dirty",
       "python_implementation": "CPython",
       "python_version": "3.12",
       "numpy_version": "2.5.4",
@@ -13152,7 +13670,7 @@
       "input_hash": "94eab91b8492c5c1fb540762b2dab59ccf857ace3ee24ec03e77f535f88a9f40",
       "output_digest": "1dd90262247d9501c114f842409f5a5d39bf500d32fb5fce6b3be5fae49018ee",
       "simforge_version": "0.1.0",
-      "git_commit": "69a382bf3c24b20185ed935dbeade4964c481ac0-dirty",
+      "git_commit": "63cf07053f78f5a0a308d7d88d2bda6f30010329-dirty",
       "python_implementation": "CPython",
       "python_version": "3.12",
       "numpy_version": "2.5.4",
@@ -13479,7 +13997,7 @@
       "input_hash": "46d84cbff3a4117b694f1d4bca4bbed4a98796dd825d02a50ae506369eb8ae8f",
       "output_digest": "9871e1a3bf43555749a62c3ae8f7a6d857c4dd727834f47571f78e2dd22b74a5",
       "simforge_version": "0.1.0",
-      "git_commit": "69a382bf3c24b20185ed935dbeade4964c481ac0-dirty",
+      "git_commit": "63cf07053f78f5a0a308d7d88d2bda6f30010329-dirty",
       "python_implementation": "CPython",
       "python_version": "3.12",
       "numpy_version": "2.5.4",
@@ -13812,7 +14330,7 @@
       "input_hash": "7e013c6d3e015ffc6a053e502d518f9b20f19c395c04d081d85947bee2992cc5",
       "output_digest": "5a4677894b5d1ad4624e459dbbdb1e6374ac9afbcfb8d848cb1ea90bc0189c94",
       "simforge_version": "0.1.0",
-      "git_commit": "69a382bf3c24b20185ed935dbeade4964c481ac0-dirty",
+      "git_commit": "63cf07053f78f5a0a308d7d88d2bda6f30010329-dirty",
       "python_implementation": "CPython",
       "python_version": "3.12",
       "numpy_version": "2.5.4",
@@ -14072,7 +14590,7 @@
       "input_hash": "e1c889f017e45769455aceb35126571b80eac4d061dd02f0d7ec5dc96334dd70",
       "output_digest": "c132098ea3aceebdfd17a9fd76a28e83b52c0256498f786b6359f8d2210885a5",
       "simforge_version": "0.1.0",
-      "git_commit": "69a382bf3c24b20185ed935dbeade4964c481ac0-dirty",
+      "git_commit": "63cf07053f78f5a0a308d7d88d2bda6f30010329-dirty",
       "python_implementation": "CPython",
       "python_version": "3.12",
       "numpy_version": "2.5.4",
@@ -14306,7 +14824,7 @@
       "input_hash": "e4d962491ca271f4815c099684f38118848f337ee11beca007ce38b62e97b19b",
       "output_digest": "aadb959ab08111835e14cd57fb2e120cbbe029107c7fa843ca7dcb0df7582aa2",
       "simforge_version": "0.1.0",
-      "git_commit": "69a382bf3c24b20185ed935dbeade4964c481ac0-dirty",
+      "git_commit": "63cf07053f78f5a0a308d7d88d2bda6f30010329-dirty",
       "python_implementation": "CPython",
       "python_version": "3.12",
       "numpy_version": "2.5.4",
@@ -14510,7 +15028,7 @@
       "input_hash": "105a6356131f05ebd3339f05354c7991b46ab6f5d4a8ceb803eeb1ed0cca4fc3",
       "output_digest": "df849e5a045c4036a6bc19d049b563f8f7537e1ea54ab3e95c7cd3e8f4fb13f1",
       "simforge_version": "0.1.0",
-      "git_commit": "69a382bf3c24b20185ed935dbeade4964c481ac0-dirty",
+      "git_commit": "63cf07053f78f5a0a308d7d88d2bda6f30010329-dirty",
       "python_implementation": "CPython",
       "python_version": "3.12",
       "numpy_version": "2.5.4",
@@ -14773,7 +15291,7 @@
       "input_hash": "ce5b12df74d154fb2a132783de206a7c733fe8a75328aa25e453942bd488a3fb",
       "output_digest": "a57cf6ca53e40481df95601dc4b3583d6f25c7d2a3007313a827a16414e8c4be",
       "simforge_version": "0.1.0",
-      "git_commit": "69a382bf3c24b20185ed935dbeade4964c481ac0-dirty",
+      "git_commit": "63cf07053f78f5a0a308d7d88d2bda6f30010329-dirty",
       "python_implementation": "CPython",
       "python_version": "3.12",
       "numpy_version": "2.5.4",
@@ -15007,7 +15525,7 @@
       "input_hash": "09c53f41a0dbc1c378d9f51de3c5c031afa23f0301e4c8e755f82cba93672dd6",
       "output_digest": "661cb9a55ca415c16bcb07f418b158e2802680fd61206e81ceda0bc7d2100db3",
       "simforge_version": "0.1.0",
-      "git_commit": "69a382bf3c24b20185ed935dbeade4964c481ac0-dirty",
+      "git_commit": "63cf07053f78f5a0a308d7d88d2bda6f30010329-dirty",
       "python_implementation": "CPython",
       "python_version": "3.12",
       "numpy_version": "2.5.4",
@@ -15128,7 +15646,7 @@
       "input_hash": "b80ccc40f14d59fab368c685155096a7e15285d0fc1540a3e803f913af105013",
       "output_digest": "bfa1c8a9940a1a1e5ed7011bc4c91dd62c25b8f88494ac92d5ed5a0cecb6a5c7",
       "simforge_version": "0.1.0",
-      "git_commit": "69a382bf3c24b20185ed935dbeade4964c481ac0-dirty",
+      "git_commit": "63cf07053f78f5a0a308d7d88d2bda6f30010329-dirty",
       "python_implementation": "CPython",
       "python_version": "3.12",
       "numpy_version": "2.5.4",
@@ -15279,7 +15797,7 @@
       "input_hash": "1c5c983132d109bb53a7d79a3727fa4ab069a1da259f4b421c879427e4e7d79f",
       "output_digest": "b05889874c22400c1f86664342c770ef0d78f047d31122af4d7d7080d4814435",
       "simforge_version": "0.1.0",
-      "git_commit": "69a382bf3c24b20185ed935dbeade4964c481ac0-dirty",
+      "git_commit": "63cf07053f78f5a0a308d7d88d2bda6f30010329-dirty",
       "python_implementation": "CPython",
       "python_version": "3.12",
       "numpy_version": "2.5.4",
@@ -15430,7 +15948,7 @@
       "input_hash": "d83bcafe38b11bf9da7a638f28076ad4d475a49e643d11c97ee6efcf9d90b997",
       "output_digest": "a1467921367b26a724f3bbf3cbd0d90cfca0f37a67b986d292bf6ab0c81fb058",
       "simforge_version": "0.1.0",
-      "git_commit": "69a382bf3c24b20185ed935dbeade4964c481ac0-dirty",
+      "git_commit": "63cf07053f78f5a0a308d7d88d2bda6f30010329-dirty",
       "python_implementation": "CPython",
       "python_version": "3.12",
       "numpy_version": "2.5.4",
@@ -15569,7 +16087,7 @@
       "input_hash": "8b1bd83062a3c1a174e5692e1e50ddc295d4a35111245c64adbff0089f8872c9",
       "output_digest": "c45f0bfb709ce202ed4862d27d34dbec33ac9943e4b52151df3b38f9e213a19e",
       "simforge_version": "0.1.0",
-      "git_commit": "69a382bf3c24b20185ed935dbeade4964c481ac0-dirty",
+      "git_commit": "63cf07053f78f5a0a308d7d88d2bda6f30010329-dirty",
       "python_implementation": "CPython",
       "python_version": "3.12",
       "numpy_version": "2.5.4",
@@ -15769,7 +16287,7 @@
       "input_hash": "8f1aeb36020856bde86ff7f4d391d73d87fe4ed74986c68928c9196c0d680f05",
       "output_digest": "6fde747e589148957c6c9f28cd5e397b8f67eb05920a6dd61ec8e8ca7a3c53e5",
       "simforge_version": "0.1.0",
-      "git_commit": "69a382bf3c24b20185ed935dbeade4964c481ac0-dirty",
+      "git_commit": "63cf07053f78f5a0a308d7d88d2bda6f30010329-dirty",
       "python_implementation": "CPython",
       "python_version": "3.12",
       "numpy_version": "2.5.4",
@@ -15969,7 +16487,7 @@
       "input_hash": "d4bfa76653e1a2ef70f715510bff2a9fd03e23ac4eff376d3d2cbe8c9dda1412",
       "output_digest": "1e00a3cd784db58694eedef795356ba7ac88f8ba715da2a445d4ebe999f41c8a",
       "simforge_version": "0.1.0",
-      "git_commit": "69a382bf3c24b20185ed935dbeade4964c481ac0-dirty",
+      "git_commit": "63cf07053f78f5a0a308d7d88d2bda6f30010329-dirty",
       "python_implementation": "CPython",
       "python_version": "3.12",
       "numpy_version": "2.5.4",
@@ -16196,7 +16714,7 @@
       "input_hash": "2af0f48e0a2e49a4ef0bed59b5fe1002258b8ab5c5594deaf6d9bd806f0eb1f2",
       "output_digest": "4e5f24f7c2648aa427a194e43871d7e1404ef05d4fb583e24268c42c9ad49ee5",
       "simforge_version": "0.1.0",
-      "git_commit": "69a382bf3c24b20185ed935dbeade4964c481ac0-dirty",
+      "git_commit": "63cf07053f78f5a0a308d7d88d2bda6f30010329-dirty",
       "python_implementation": "CPython",
       "python_version": "3.12",
       "numpy_version": "2.5.4",
@@ -16422,7 +16940,7 @@
       "input_hash": "3f463def83438d591fefa7c5727e3ff3c7734caab726e980216fe9647cfa8930",
       "output_digest": "7dbad19a5c0d45a4e215b812c894110735434d64dbc0d86fb27a71a07ecf56bc",
       "simforge_version": "0.1.0",
-      "git_commit": "69a382bf3c24b20185ed935dbeade4964c481ac0-dirty",
+      "git_commit": "63cf07053f78f5a0a308d7d88d2bda6f30010329-dirty",
       "python_implementation": "CPython",
       "python_version": "3.12",
       "numpy_version": "2.5.4",
@@ -16648,7 +17166,7 @@
       "input_hash": "e03084e7abe501ab8fa271f9244b6ca3f5ee16c29f4030a363a52975e143ec3d",
       "output_digest": "882494597131580b53b6f2f9071db5437e8d02a90def4fc2adbc8838fa1cdb3a",
       "simforge_version": "0.1.0",
-      "git_commit": "69a382bf3c24b20185ed935dbeade4964c481ac0-dirty",
+      "git_commit": "63cf07053f78f5a0a308d7d88d2bda6f30010329-dirty",
       "python_implementation": "CPython",
       "python_version": "3.12",
       "numpy_version": "2.5.4",
@@ -16835,7 +17353,7 @@
       "input_hash": "f00defc4e7818eca367279b54e77b297c6e17e2e6b296313551c4a03f83421ab",
       "output_digest": "5736d12df930ed902d2954d595b6814581a8c1fd1324a07e9e712ca227f1e946",
       "simforge_version": "0.1.0",
-      "git_commit": "69a382bf3c24b20185ed935dbeade4964c481ac0-dirty",
+      "git_commit": "63cf07053f78f5a0a308d7d88d2bda6f30010329-dirty",
       "python_implementation": "CPython",
       "python_version": "3.12",
       "numpy_version": "2.5.4",
@@ -16990,7 +17508,7 @@
       "input_hash": "14be778b53d91b516145dd0ccc57bffe568ed8a834b5fb9d0171b00d01c6ec9b",
       "output_digest": "3637218e37d06ba54bf2b4eed87fd5a3be9cf32cff40a6b136b0c9c7c1020277",
       "simforge_version": "0.1.0",
-      "git_commit": "69a382bf3c24b20185ed935dbeade4964c481ac0-dirty",
+      "git_commit": "63cf07053f78f5a0a308d7d88d2bda6f30010329-dirty",
       "python_implementation": "CPython",
       "python_version": "3.12",
       "numpy_version": "2.5.4",
@@ -17161,7 +17679,7 @@
       "input_hash": "5e841f8c7f511fb72ad0005e09aaefdae78f8ebc36eaf8243f144c907bb561b2",
       "output_digest": "33f478c78cd1709af8cb675eef7f32113c49314c75285e2daaa84a160dcff4c2",
       "simforge_version": "0.1.0",
-      "git_commit": "69a382bf3c24b20185ed935dbeade4964c481ac0-dirty",
+      "git_commit": "63cf07053f78f5a0a308d7d88d2bda6f30010329-dirty",
       "python_implementation": "CPython",
       "python_version": "3.12",
       "numpy_version": "2.5.4",
@@ -17219,6 +17737,413 @@
       "current_1": 0.5,
       "current_2": 0.5,
       "current_3": 0.5
+    }
+  },
+  "circuits: two equal": {
+    "model": {
+      "id": "physics.foundations.circuits",
+      "version": "1.0.0",
+      "name": "Resistors in circuits (IB Foundations)",
+      "description": "A cell with internal resistance and three resistors in series, in parallel or both: how they share the current, the voltage and the power."
+    },
+    "units": {
+      "current": "A",
+      "voltage": "V",
+      "resistance": "Ω",
+      "power": "W"
+    },
+    "assumptions": [
+      {
+        "id": "ohmic",
+        "statement": "Every resistor obeys Ohm's law: its resistance stays the same when it warms up. A filament lamp does not."
+      },
+      {
+        "id": "wires",
+        "statement": "The wires have no resistance."
+      },
+      {
+        "id": "cell",
+        "statement": "The cell's emf and internal resistance stay the same as it is used."
+      }
+    ],
+    "equations": [
+      {
+        "id": "ohm",
+        "text": "V = IR",
+        "meaning": "For each resistor."
+      },
+      {
+        "id": "series",
+        "text": "R = R₁ + R₂ + …",
+        "meaning": "In series: the same current in all."
+      },
+      {
+        "id": "parallel",
+        "text": "1/R = 1/R₁ + 1/R₂ + …",
+        "meaning": "In parallel: the same voltage across all."
+      },
+      {
+        "id": "cell",
+        "text": "ε = I(R + r)",
+        "meaning": "The cell drives the whole circuit."
+      },
+      {
+        "id": "power",
+        "text": "P = IV = I²R",
+        "meaning": "Energy per second in each part."
+      }
+    ],
+    "lines": [
+      {
+        "id": "cell",
+        "label": "What the cell can give",
+        "x": [0.0, 0.7741935483870968],
+        "y": [12.0, 11.225806451612904]
+      },
+      {
+        "id": "circuit",
+        "label": "What the resistors need",
+        "x": [0.0, 0.4],
+        "y": [0.0, 12.0]
+      },
+      {
+        "id": "now",
+        "label": "This circuit",
+        "x": [0.3870967741935484],
+        "y": [11.612903225806452]
+      }
+    ],
+    "checks": [
+      {
+        "id": "junction",
+        "label": "Kirchhoff's first law: current in = current out",
+        "value": 0.0,
+        "threshold": 1.4210854715202004e-14,
+        "passed": true,
+        "kind": "exact_identity",
+        "note": "Where the wires join; in series, the same current in every resistor. The gap is relative to the size of the numbers it is made of."
+      },
+      {
+        "id": "loop",
+        "label": "Kirchhoff's second law: voltages around a loop = emf",
+        "value": 1.4802973661668753e-16,
+        "threshold": 1.4210854715202004e-14,
+        "passed": true,
+        "kind": "exact_identity",
+        "note": "Going round through the last resistor of the loop and the cell. The gap is relative to the size of the numbers it is made of."
+      },
+      {
+        "id": "power",
+        "label": "Power from the cell = power used in every part",
+        "value": 1.9120507646322144e-16,
+        "threshold": 1.4210854715202004e-14,
+        "passed": true,
+        "kind": "exact_identity",
+        "note": "The energy the cell gives each second all turns into heat. The gap is relative to the size of the numbers it is made of."
+      }
+    ],
+    "notes": [],
+    "method_note": "Exact formulas, rounded only in the last digits.",
+    "metadata": {
+      "run_id": "circuits: two equal",
+      "created_at": "2026-01-01T00:00:00Z",
+      "input_hash": "98872fa10e906d2763ae3c851eeb92d76f93cd838017e00bcf04248e2a8d4aed",
+      "output_digest": "08c7bfb6ce93c645af752dbcfe36668b056c9c9227652d6a7db710dc4f0022ae",
+      "simforge_version": "0.1.0",
+      "git_commit": "63cf07053f78f5a0a308d7d88d2bda6f30010329-dirty",
+      "python_implementation": "CPython",
+      "python_version": "3.12",
+      "numpy_version": "2.5.4",
+      "scipy_version": "1.18.1",
+      "platform": "test",
+      "cpu": "Intel(R) Xeon(R) Processor @ 2.30GHz",
+      "elapsed_ms": 1,
+      "experiment_saved": true
+    },
+    "parameters": {
+      "layout": "series",
+      "emf": 12.0,
+      "internal_resistance": 1.0,
+      "resistance_1": 6.0,
+      "resistance_2": 12.0,
+      "resistance_3": 12.0
+    },
+    "result": {
+      "current": 0.3870967741935484,
+      "external_resistance": 30.0,
+      "terminal_voltage": 11.612903225806452,
+      "lost_voltage": 0.3870967741935484,
+      "resistors": [
+        {
+          "name": "R₁",
+          "resistance": 6.0,
+          "current": 0.3870967741935484,
+          "voltage": 2.32258064516129,
+          "power": 0.8990634755463058
+        },
+        {
+          "name": "R₂",
+          "resistance": 12.0,
+          "current": 0.3870967741935484,
+          "voltage": 4.64516129032258,
+          "power": 1.7981269510926117
+        },
+        {
+          "name": "R₃",
+          "resistance": 12.0,
+          "current": 0.3870967741935484,
+          "voltage": 4.64516129032258,
+          "power": 1.7981269510926117
+        }
+      ],
+      "cell_power": 4.64516129032258,
+      "internal_power": 0.14984391259105098
+    },
+    "summary": {
+      "layout": "series",
+      "current": 0.3870967741935484,
+      "external_resistance": 30.0,
+      "terminal_voltage": 11.612903225806452,
+      "cell_power": 4.64516129032258,
+      "current_1": 0.3870967741935484,
+      "current_2": 0.3870967741935484,
+      "current_3": 0.3870967741935484
+    }
+  },
+  "doppler: fast": {
+    "model": {
+      "id": "physics.foundations.doppler",
+      "version": "1.0.0",
+      "name": "The Doppler effect (IB Foundations)",
+      "description": "How motion changes the frequency and wavelength received: a moving source of sound, a moving listener, and light from a moving galaxy."
+    },
+    "units": {
+      "frequency": "Hz",
+      "wavelength": "m (sound), nm (light)",
+      "speed": "m/s (sound), km/s (light)"
+    },
+    "assumptions": [
+      {
+        "id": "in_line",
+        "statement": "The motion is straight towards or away from the other one, at a steady speed."
+      },
+      {
+        "id": "still_air",
+        "statement": "The air is still, so sound has one speed everywhere."
+      },
+      {
+        "id": "light",
+        "statement": "Light needs no air, so only the speed of one relative to the other matters. The exact formula includes the slow-running clocks of special relativity."
+      }
+    ],
+    "equations": [
+      {
+        "id": "source",
+        "text": "f′ = f·v/(v ∓ u)",
+        "meaning": "Moving source: − when it approaches. The waves themselves are squeezed."
+      },
+      {
+        "id": "observer",
+        "text": "f′ = f·(v ± u)/v",
+        "meaning": "Moving listener (HL): + when approaching. The waves keep their length but are met more often."
+      },
+      {
+        "id": "light",
+        "text": "Δλ/λ ≈ v/c",
+        "meaning": "Light, when v is far below c: + (red shift) when it moves away."
+      },
+      {
+        "id": "exact",
+        "text": "λ′ = λ·√((1 + v/c)/(1 − v/c))",
+        "meaning": "Light moving away, exactly (beyond IB). Towards: swap the signs."
+      }
+    ],
+    "lines": [
+      {
+        "id": "towards",
+        "label": "Moving closer",
+        "x": [
+          0.0, 3.3000000000000003, 6.6000000000000005, 9.9, 13.200000000000001, 16.500000000000004,
+          19.8, 23.1, 26.400000000000002, 29.700000000000003, 33.00000000000001, 36.300000000000004,
+          39.6, 42.900000000000006, 46.2, 49.5, 52.800000000000004, 56.1, 59.400000000000006,
+          62.70000000000001, 66.00000000000001, 69.3, 72.60000000000001, 75.9, 79.2, 82.5,
+          85.80000000000001, 89.10000000000001, 92.4, 95.7, 99.0, 102.30000000000003,
+          105.60000000000001, 108.9, 112.2, 115.50000000000003, 118.80000000000001,
+          122.10000000000001, 125.40000000000002, 128.70000000000002, 132.00000000000003, 135.3,
+          138.6, 141.90000000000003, 145.20000000000002, 148.5, 151.8, 155.10000000000002, 158.4,
+          161.70000000000002, 165.0, 168.3, 171.60000000000002, 174.9, 178.20000000000002,
+          181.50000000000003, 184.8, 188.1, 191.4, 194.70000000000005, 198.0, 201.30000000000004,
+          204.60000000000005, 207.90000000000003, 211.20000000000002, 214.50000000000003, 217.8,
+          221.1, 224.4, 227.70000000000002, 231.00000000000006, 234.30000000000004,
+          237.60000000000002, 240.90000000000003, 244.20000000000002, 247.50000000000003,
+          250.80000000000004, 254.10000000000005, 257.40000000000003, 260.70000000000005,
+          264.00000000000006, 267.3, 270.6, 273.90000000000003, 277.2, 280.50000000000006,
+          283.80000000000007, 287.1, 290.40000000000003, 293.70000000000005, 297.0, 300.3, 303.6,
+          306.90000000000003, 310.20000000000005, 313.50000000000006, 316.8, 320.1,
+          323.40000000000003, 326.70000000000005, 330.0
+        ],
+        "y": [
+          500.0, 504.900504900505, 509.8980203959208, 514.9954559224478, 520.1958384332926,
+          525.5023183925812, 530.9181761399126, 536.4468286525718, 542.0918367346939,
+          547.8569126651628, 553.7459283387623, 559.7629239380968, 565.9121171770972,
+          572.197913160552, 578.6249149081008, 585.1979345955249, 591.9220055710306,
+          598.8023952095809, 605.8446186742694, 613.0544536602957, 620.4379562043796,
+          628.0014776505357, 635.7516828721018, 643.6955698599016, 651.8404907975461,
+          660.1941747572816, 668.7647521636508, 677.5607811877243, 686.5912762520193,
+          695.8657388456816, 705.3941908713693, 715.1872107698781, 725.2559726962456,
+          735.6122890523583, 746.2686567164179, 757.238307349666, 768.5352622061482,
+          780.1743919229004, 792.1714818266543, 804.5433033601515, 817.3076923076924,
+          830.4836345872008, 844.0913604766635, 858.1524482584555, 872.6899383983574,
+          887.7284595300262, 903.2943676939427, 919.4159004867498, 936.1233480176212,
+          953.4492428491307, 971.4285714285716, 990.0990099009903, 1009.501187648456,
+          1029.678982434888, 1050.679851668727, 1072.5552050473189, 1095.360824742268,
+          1119.1573403554971, 1144.0107671601615, 1169.9931176875434, 1197.1830985915494,
+          1225.6669069935115, 1255.5391432791735, 1286.9038607115824, 1319.8757763975157,
+          1354.5816733067732, 1391.1620294599018, 1429.7729184188393, 1470.5882352941178,
+          1513.8023152270707, 1559.6330275229363, 1608.3254493850525, 1660.1562500000002,
+          1715.4389505549955, 1774.5302713987476, 1837.8378378378384, 1905.829596412557,
+          1979.0454016298036, 2058.1113801452793, 2143.7578814628, 2236.8421052631593,
+          2338.376891334251, 2449.5677233429396, 2571.860816944025, 2707.0063694267515,
+          2857.14285714286, 3024.9110320284717, 3213.6105860113435, 3427.4193548387125,
+          3671.7062634989215, 3953.488372093024, 4282.115869017635, 4670.329670329675,
+          5135.9516616314295, 5704.697986577188, 6415.094339622655, 7327.586206896563,
+          8542.713567839204, 10240.963855421709, 12781.954887218062, 16999.999999999996
+        ]
+      },
+      {
+        "id": "away",
+        "label": "Moving apart",
+        "x": [
+          0.0, 3.3000000000000003, 6.6000000000000005, 9.9, 13.200000000000001, 16.500000000000004,
+          19.8, 23.1, 26.400000000000002, 29.700000000000003, 33.00000000000001, 36.300000000000004,
+          39.6, 42.900000000000006, 46.2, 49.5, 52.800000000000004, 56.1, 59.400000000000006,
+          62.70000000000001, 66.00000000000001, 69.3, 72.60000000000001, 75.9, 79.2, 82.5,
+          85.80000000000001, 89.10000000000001, 92.4, 95.7, 99.0, 102.30000000000003,
+          105.60000000000001, 108.9, 112.2, 115.50000000000003, 118.80000000000001,
+          122.10000000000001, 125.40000000000002, 128.70000000000002, 132.00000000000003, 135.3,
+          138.6, 141.90000000000003, 145.20000000000002, 148.5, 151.8, 155.10000000000002, 158.4,
+          161.70000000000002, 165.0, 168.3, 171.60000000000002, 174.9, 178.20000000000002,
+          181.50000000000003, 184.8, 188.1, 191.4, 194.70000000000005, 198.0, 201.30000000000004,
+          204.60000000000005, 207.90000000000003, 211.20000000000002, 214.50000000000003, 217.8,
+          221.1, 224.4, 227.70000000000002, 231.00000000000006, 234.30000000000004,
+          237.60000000000002, 240.90000000000003, 244.20000000000002, 247.50000000000003,
+          250.80000000000004, 254.10000000000005, 257.40000000000003, 260.70000000000005,
+          264.00000000000006, 267.3, 270.6, 273.90000000000003, 277.2, 280.50000000000006,
+          283.80000000000007, 287.1, 290.40000000000003, 293.70000000000005, 297.0, 300.3, 303.6,
+          306.90000000000003, 310.20000000000005, 313.50000000000006, 316.8, 320.1,
+          323.40000000000003, 326.70000000000005, 330.0
+        ],
+        "y": [
+          500.0, 495.1937081270026, 490.47893825735713, 485.8531008859674, 481.3137032842582,
+          476.85834502103785, 472.48471372984983, 468.1905811071331, 463.9737991266376,
+          459.8322964565864, 455.7640750670241, 451.767207015679, 447.83983140147524,
+          443.98015147558107, 440.18643190056963, 436.45699614890884, 432.79022403258654,
+          429.1845493562232, 425.63845768652976, 422.15048423143776, 418.7192118226601,
+          415.3432689958466, 412.02132816286957, 408.75210387112287, 405.53435114503816,
+          402.36686390532543, 399.2484734617191, 396.17804707527375, 393.154486586494,
+          390.1767271058068, 387.24373576309796, 384.3545105132263, 381.50807899461404,
+          378.70349743818224, 375.9398496240601, 373.2162458836443, 370.5318221447254,
+          367.8857390175287, 365.277180919639, 362.705355237892, 360.1694915254238,
+          357.66884073216914, 355.202674467196, 352.77028429134674, 350.3709810387469,
+          348.00409416581374, 345.66897112647416, 343.36497677236923, 341.09149277688607,
+          338.8479170819215, 336.6336633663366, 334.44816053511704, 332.2908522283033,
+          330.16119634880556, 328.05866460825933, 325.98274209012465, 323.93292682926835,
+          321.90872940730924, 319.90967256304106, 317.9352908172807, 315.98513011152414,
+          314.05874745981896, 312.1557106132941, 310.27559773681327, 308.4179970972424,
+          306.58250676284945, 304.76873431337395, 302.9762965603279, 301.2048192771084,
+          299.45393693852384, 297.723292469352, 296.0125370015671, 294.3213296398892,
+          292.6493372353245, 290.9962341663814, 289.36170212765956, 287.7454299255247,
+          286.14711328059246, 284.5664546367592, 283.0031629765274, 281.4569536423841,
+          279.92754816400463, 278.414674091058, 276.91806483140573, 275.43745949449124,
+          273.972602739726, 272.523244629689, 271.08914048796044, 269.6700507614213,
+          268.265740886855, 266.8759811616954, 265.50054661877243, 264.13921690490986,
+          262.79177616324006, 261.4580129191018, 260.1377199693955, 258.830694275274,
+          257.5367368580518, 256.25565269822124, 254.98725063746812, 253.7313432835821
+        ]
+      },
+      {
+        "id": "sent",
+        "label": "Frequency sent",
+        "x": [0.0, 330.0],
+        "y": [500.0, 500.0]
+      },
+      {
+        "id": "now",
+        "label": "This run",
+        "x": [300.0],
+        "y": [4249.999999999999]
+      },
+      {
+        "id": "other",
+        "label": "With the motion reversed",
+        "x": [300.0],
+        "y": [265.625]
+      }
+    ],
+    "checks": [
+      {
+        "id": "crests",
+        "label": "Two crests, timed one by one, arrive this often",
+        "value": 3.882040078820437e-18,
+        "threshold": 1.4210854715202004e-14,
+        "passed": true,
+        "kind": "exact_identity",
+        "note": "Each crest is sent and followed until it arrives, instead of using the formula. The gap is relative to the size of the numbers it is made of."
+      },
+      {
+        "id": "wave_equation",
+        "label": "Received frequency × wavelength = the wave's speed past the receiver",
+        "value": 9.834501533011769e-18,
+        "threshold": 1.4210854715202004e-14,
+        "passed": true,
+        "kind": "exact_identity",
+        "note": "v = fλ, with the speed at which waves pass a moving listener. The gap is relative to the size of the numbers it is made of."
+      }
+    ],
+    "notes": [],
+    "method_note": "Exact formulas, rounded only in the last digits.",
+    "metadata": {
+      "run_id": "doppler: fast",
+      "created_at": "2026-01-01T00:00:00Z",
+      "input_hash": "0fec01f57a239de1450fc520407229e534c4faa85a69101a20a033abe212f91e",
+      "output_digest": "bd2aafe6d59518b52e24f20637ea4f263eb1c05a82b3d1d498d4cbaefd90ffce",
+      "simforge_version": "0.1.0",
+      "git_commit": "63cf07053f78f5a0a308d7d88d2bda6f30010329-dirty",
+      "python_implementation": "CPython",
+      "python_version": "3.12",
+      "numpy_version": "2.5.4",
+      "scipy_version": "1.18.1",
+      "platform": "test",
+      "cpu": "Intel(R) Xeon(R) Processor @ 2.30GHz",
+      "elapsed_ms": 1,
+      "experiment_saved": true
+    },
+    "parameters": {
+      "case": "source",
+      "direction": "towards",
+      "frequency": 500.0,
+      "wave_speed": 340.0,
+      "speed": 300.0,
+      "wavelength": 656.3,
+      "light_speed": 3000.0
+    },
+    "result": {
+      "sent_frequency": 500.0,
+      "received_frequency": 4249.999999999999,
+      "other_way_frequency": 265.625,
+      "sent_wavelength": 0.68,
+      "received_wavelength": 0.08000000000000003,
+      "frequency_change": 7.499999999999998,
+      "wavelength_change": -0.8823529411764706,
+      "simple_wavelength": null,
+      "simple_error": null
+    },
+    "summary": {
+      "case": "source",
+      "direction": "towards",
+      "received_frequency": 4249.999999999999,
+      "received_wavelength": 0.08000000000000003,
+      "wavelength_change": -0.8823529411764706
     }
   },
   "circuits: parallel": {
@@ -17332,7 +18257,7 @@
       "input_hash": "708c4de30df6ee50b447d2be85d7f8d2e198f851ca0d561aff1005fc4cdd9513",
       "output_digest": "7e50ba26b6cb9f1def0c619f7d6ad287e902e03d067580f1468210e6843b5433",
       "simforge_version": "0.1.0",
-      "git_commit": "69a382bf3c24b20185ed935dbeade4964c481ac0-dirty",
+      "git_commit": "63cf07053f78f5a0a308d7d88d2bda6f30010329-dirty",
       "python_implementation": "CPython",
       "python_version": "3.12",
       "numpy_version": "2.5.4",

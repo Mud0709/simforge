@@ -37,7 +37,7 @@ export function CircuitScene({ run }: { run: R }) {
       {({ tau }) => (
         <Stage
           label="Circuit diagram with moving charge"
-          note="The dots are charge going round. Twice the current is twice the speed. Real charges drift far more slowly."
+          note="The dots are charge going round. Within this circuit, twice the current is twice the speed. Real charges drift far more slowly."
         >
           {(W, H) => {
             const narrow = W < 560;
@@ -62,53 +62,69 @@ export function CircuitScene({ run }: { run: R }) {
                 current: r.current,
               });
             } else if (p.layout === "parallel") {
-              const rows = [0.14, 0.36, 0.58].map((f) => px(H * f));
+              const [r1y, r2y, r3y] = [0.14, 0.36, 0.58].map((f) => px(H * f)) as [
+                number,
+                number,
+                number,
+              ];
               const [a, b] = [px(W * 0.22), px(W * 0.78)];
-              places = rows.map((y) => [mid, y]);
-              // Each branch carries its own current all the way round, so junctions add up by eye.
+              places = [r1y, r2y, r3y].map((y) => [mid, y]);
+              // The wire up to R₁ and R₂ carries both their currents until it splits again.
               wires.push(
                 {
                   path: [
                     [mid, bottom],
                     [left, bottom],
-                    [left, rows[2]!],
-                    [a, rows[2]!],
+                    [left, r3y],
+                    [a, r3y],
                   ],
                   current: r.current,
                 },
                 {
                   path: [
-                    [b, rows[2]!],
-                    [right, rows[2]!],
-                    [right, bottom],
-                    [mid, bottom],
-                  ],
-                  current: r.current,
-                },
-                {
-                  path: [
-                    [a, rows[2]!],
-                    [b, rows[2]!],
+                    [a, r3y],
+                    [b, r3y],
                   ],
                   current: i3,
                 },
                 {
                   path: [
-                    [a, rows[2]!],
-                    [a, rows[1]!],
-                    [b, rows[1]!],
-                    [b, rows[2]!],
+                    [a, r3y],
+                    [a, r2y],
+                  ],
+                  current: i1 + i2,
+                },
+                {
+                  path: [
+                    [a, r2y],
+                    [b, r2y],
                   ],
                   current: i2,
                 },
                 {
                   path: [
-                    [a, rows[2]!],
-                    [a, rows[0]!],
-                    [b, rows[0]!],
-                    [b, rows[2]!],
+                    [a, r2y],
+                    [a, r1y],
+                    [b, r1y],
+                    [b, r2y],
                   ],
                   current: i1,
+                },
+                {
+                  path: [
+                    [b, r2y],
+                    [b, r3y],
+                  ],
+                  current: i1 + i2,
+                },
+                {
+                  path: [
+                    [b, r3y],
+                    [right, r3y],
+                    [right, bottom],
+                    [mid, bottom],
+                  ],
+                  current: r.current,
                 },
               );
             } else {
@@ -208,16 +224,22 @@ export function CircuitScene({ run }: { run: R }) {
                       >
                         {x.name}
                       </text>
-                      <Label x={cx} y={cy + 30} size={12}>
-                        {whole(x.current)} A, {whole(x.voltage)} V
-                      </Label>
+                      {/* Side by side on a phone, the two values need a line each. */}
+                      {(narrow && p.layout === "series"
+                        ? [`${whole(x.current)} A`, `${whole(x.voltage)} V`]
+                        : [`${whole(x.current)} A, ${whole(x.voltage)} V`]
+                      ).map((text, line) => (
+                        <Label key={text} x={cx} y={cy + 30 + 15 * line} size={12}>
+                          {text}
+                        </Label>
+                      ))}
                     </g>
                   );
                 })}
                 <rect x={mid - 9} y={bottom - 24} width={18} height={48} fill="var(--field)" />
                 <path d={`M${mid - 8} ${bottom - 22}v44`} stroke={INK} strokeWidth={2.5} />
                 <path d={`M${mid + 8} ${bottom - 12}v24`} stroke={INK} strokeWidth={7} />
-                <Label x={mid} y={bottom - 30} size={12}>
+                <Label x={mid - 22} y={bottom + 22} size={12} anchor="end">
                   Cell {whole(p.emf!)} V
                 </Label>
                 <Label x={mid + 22} y={bottom + 22} size={12} anchor="start">

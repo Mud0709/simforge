@@ -38,7 +38,12 @@ class EnergyInputs(KitInputs):
     )
 
     @model_validator(mode="after")
-    def _no_free_energy(self) -> Self:
+    def _within_reach(self) -> Self:
+        if self.situation == "track" and self.height > 100 * self.length:
+            raise ValueError(
+                "this track is too steep to follow accurately: make it longer or lower "
+                "(at most 100 m of height for each metre of length)"
+            )
         need = self.mass * self.gravity * self.height / self.time
         if self.situation == "motor" and self.input_power < need * (1 - 1e-12):
             raise ValueError(

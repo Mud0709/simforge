@@ -16,7 +16,7 @@ LIGHT = 299_792.458  # speed of light in km/s, exact by definition
 class DopplerInputs(KitInputs):
     case: Case = Field(
         default="source",
-        description="A moving source of sound, a moving listener (HL), or light from a moving "
+        description="A moving source of sound (HL), a moving listener (HL), or light from a moving "
         "star or galaxy.",
     )
     direction: Literal["towards", "away"] = Field(

@@ -84,7 +84,7 @@ is in `CLAUDE.md`).
 - 178-188: Phase 7: Integration and visual polish ⏳
 - 189-227: Track A: IB Foundations (ADDITIVE) ⏳
 
-## `SCIENTIFIC_VALIDATION.md` (4859 lines)
+## `SCIENTIFIC_VALIDATION.md` (4862 lines)
 - 6-29: Principles
 - 30-203: `physics.projectile` v1.1.0: projectile motion with linear drag
   - 35-46: Model
@@ -313,94 +313,94 @@ is in `CLAUDE.md`).
   - 3746-3760: Tested
   - 3761-3771: Per-run checks
   - 3772-3776: Known limitations
-- 3777-3835: IB Foundations physics, second set: slope, energy, waves, heating, gases, circuits (P2, P4, P6-P8)
+- 3777-3838: IB Foundations physics, second set: slope, energy, waves, heating, gases, circuits (P2, P4, P6-P8)
   - 3789-3800: Model and formulas
-  - 3801-3813: Tested
-  - 3814-3824: Per-run checks
-  - 3825-3830: The pictures
-  - 3831-3835: Known limitations
-- 3836-3923: `quant.dataset_profile` v1.0.0: CSV import and descriptive profile
-  - 3838-3844: What it computes, and what it does not
-  - 3845-3860: Definitions
-  - 3861-3877: Numerical-analysis issues handled
-  - 3878-3893: What is tested (`backend/tests/quant/`, `tests/api/test_quant_api.py`; 226 tests)
-  - 3894-3900: Per-run checks shown in the app
-  - 3901-3905: Observed (2026-10-16; Python 3.12.3, NumPy 2.5.4)
-  - 3906-3923: Limitations
-- 3924-3968: `quant.data.clean` v1.0.0: cleaning recipes (roadmap 5.1)
-  - 3926-3935: What it computes, and what it does not
-  - 3936-3944: Definitions that matter for later steps
-  - 3945-3956: What is tested (`backend/tests/quant/data/`, `tests/api/test_quant_clean_api.py`)
-  - 3957-3962: Per-run checks
-  - 3963-3968: Measured cost (2026-12-10, cloud CPU)
-- 3969-4024: `quant.data.explore` v1.0.0: exploration (roadmap 5.2)
-  - 3971-3983: What it computes, and what it does not
-  - 3984-4012: What is tested (`backend/tests/quant/data/test_explore.py`, `tests/api/test_quant_explore_api.py`)
-  - 4013-4016: Per-run checks
-  - 4017-4024: Measured cost (2026-12-10, cloud CPU)
-- 4025-4067: `quant.stats.correlation` v1.0.0: correlation with p-values and intervals (roadmap 5.3)
-  - 4027-4041: What it computes, and what it does not
-  - 4042-4058: What is tested (`backend/tests/quant/stats/test_correlation.py`, `tests/api/test_quant_correlation_api.py`)
-  - 4059-4063: Per-run checks
-  - 4064-4067: Measured cost (2026-12-10, cloud CPU)
-- 4068-4105: `quant.stats.correlation.coverage` v1.0.0: interval coverage by simulation (roadmap 5.3)
-  - 4070-4080: What it computes, and what it does not
-  - 4081-4096: What is tested (`backend/tests/quant/stats/test_coverage.py`, `tests/api/test_quant_correlation_api.py`)
-  - 4097-4101: Per-run checks
-  - 4102-4105: Measured cost (2026-12-10, cloud CPU)
-- 4106-4183: `quant.stats.ols` v1.0.0: linear regression with classical and robust errors (roadmap 5.4)
-  - 4108-4137: What it computes, and what it does not
-  - 4138-4174: What is tested (`backend/tests/quant/stats/test_ols.py`, `test_ols_diagnostics.py`, `test_ols_model.py`, `tests/api/test_quant_ols_api.py`)
-  - 4175-4179: Per-run checks
-  - 4180-4183: Measured cost (2026-12-10, cloud CPU)
-- 4184-4217: `quant.stats.ols.coverage` v1.0.0: coverage of regression intervals by simulation (roadmap 5.4)
-  - 4186-4194: What it computes, and what it does not
-  - 4195-4207: What is tested (`backend/tests/quant/stats/test_ols_coverage.py`, `tests/api/test_quant_ols_api.py`)
-  - 4208-4213: Per-run checks
-  - 4214-4217: Measured cost (2026-12-10, cloud CPU)
-- 4218-4294: `quant.series.analyse` v1.0.0: time-series analysis (roadmap 5.5)
-  - 4220-4248: What it computes, and what it does not
-  - 4249-4284: What is tested (`backend/tests/quant/series/`, `tests/api/test_quant_series_api.py`)
-  - 4285-4290: Per-run checks
-  - 4291-4294: Measured cost (2026-12-10, cloud CPU)
-- 4295-4381: `quant.series.forecast` v1.0.0: forecasting against baselines (roadmap 5.6)
-  - 4297-4329: What it computes, and what it does not
-  - 4330-4355: Coverage simulation: `quant.series.forecast.coverage` v1.0.0
-  - 4356-4369: What is tested (`backend/tests/quant/series/test_forecast*.py`, `test_evaluate.py`, `tests/api/test_quant_forecast_api.py`)
-  - 4370-4375: Per-run checks
-  - 4376-4381: Measured cost (2026-12-11, cloud CPU)
-- 4382-4437: `quant.backtest.run` v1.0.0: the backtest engine (roadmap 6.1)
-  - 4384-4412: What it computes, and what it does not
-  - 4413-4425: What is tested (`backend/tests/quant/backtest/test_engine.py`, `tests/api/test_quant_backtest_api.py`, `tests/api/test_backtest_limits.py`, `tests/quant/test_samples.py`)
-  - 4426-4430: Per-run checks
-  - 4431-4437: Measured cost (2026-12-11, cloud CPU)
-- 4438-4493: `quant.backtest.walk_forward` v1.0.0: out-of-sample validation and Sharpe intervals (roadmap 6.2)
-  - 4440-4463: What it computes, and what it does not
-  - 4464-4474: What is tested (`tests/quant/backtest/test_uncertainty.py`, `test_walk_forward.py`, `tests/api/test_quant_backtest_wf_api.py`, `tests/api/test_backtest_limits.py`)
-  - 4475-4480: Per-run checks
-  - 4481-4488: Measured cost (2026-12-11, cloud CPU)
-  - 4489-4493: Observed, not derived
-- 4494-4521: `quant.backtest.walk_forward.coverage` v1.0.0: coverage of Sharpe-ratio intervals (roadmap 6.2)
-- 4522-4581: `quant.backtest.overfit` v1.0.0: overfitting dashboard and the deflated Sharpe ratio (roadmaps 6.3-6.4)
-  - 4524-4547: What it computes, and what it does not
-  - 4548-4561: What is tested (`tests/quant/backtest/test_overfit.py`, `tests/api/test_quant_backtest_overfit_api.py`, `tests/api/test_backtest_limits.py`)
-  - 4562-4567: Per-run checks
-  - 4568-4576: Measured cost (2026-12-11, cloud CPU)
-  - 4577-4581: Observed, not derived
-- 4582-4640: `quant.foundations.descriptive` v1.0.0: describing data the IB way (IB Foundations Q1)
-  - 4589-4610: What it computes, and how each number is obtained
-  - 4611-4632: Proved, tested
-  - 4633-4640: Limitations
-- 4641-4734: Reproducibility and replay (run record v2, roadmap 1.4)
-  - 4670-4714: Declared tolerances (used only when the digests are unavailable or differ)
-  - 4715-4726: Tests
-  - 4727-4734: Known limitations
-- 4735-4859: Comparison and export (roadmap 1.6)
-  - 4744-4778: Recomputed series: the digest says whether they are exact
-  - 4779-4807: CSV: what is written is the number that was computed
-  - 4808-4815: JSON export
-  - 4816-4849: The comparison: differences, not verdicts
-  - 4850-4859: Limitations
+  - 3801-3815: Tested
+  - 3816-3826: Per-run checks
+  - 3827-3833: The pictures
+  - 3834-3838: Known limitations
+- 3839-3926: `quant.dataset_profile` v1.0.0: CSV import and descriptive profile
+  - 3841-3847: What it computes, and what it does not
+  - 3848-3863: Definitions
+  - 3864-3880: Numerical-analysis issues handled
+  - 3881-3896: What is tested (`backend/tests/quant/`, `tests/api/test_quant_api.py`; 226 tests)
+  - 3897-3903: Per-run checks shown in the app
+  - 3904-3908: Observed (2026-10-16; Python 3.12.3, NumPy 2.5.4)
+  - 3909-3926: Limitations
+- 3927-3971: `quant.data.clean` v1.0.0: cleaning recipes (roadmap 5.1)
+  - 3929-3938: What it computes, and what it does not
+  - 3939-3947: Definitions that matter for later steps
+  - 3948-3959: What is tested (`backend/tests/quant/data/`, `tests/api/test_quant_clean_api.py`)
+  - 3960-3965: Per-run checks
+  - 3966-3971: Measured cost (2026-12-10, cloud CPU)
+- 3972-4027: `quant.data.explore` v1.0.0: exploration (roadmap 5.2)
+  - 3974-3986: What it computes, and what it does not
+  - 3987-4015: What is tested (`backend/tests/quant/data/test_explore.py`, `tests/api/test_quant_explore_api.py`)
+  - 4016-4019: Per-run checks
+  - 4020-4027: Measured cost (2026-12-10, cloud CPU)
+- 4028-4070: `quant.stats.correlation` v1.0.0: correlation with p-values and intervals (roadmap 5.3)
+  - 4030-4044: What it computes, and what it does not
+  - 4045-4061: What is tested (`backend/tests/quant/stats/test_correlation.py`, `tests/api/test_quant_correlation_api.py`)
+  - 4062-4066: Per-run checks
+  - 4067-4070: Measured cost (2026-12-10, cloud CPU)
+- 4071-4108: `quant.stats.correlation.coverage` v1.0.0: interval coverage by simulation (roadmap 5.3)
+  - 4073-4083: What it computes, and what it does not
+  - 4084-4099: What is tested (`backend/tests/quant/stats/test_coverage.py`, `tests/api/test_quant_correlation_api.py`)
+  - 4100-4104: Per-run checks
+  - 4105-4108: Measured cost (2026-12-10, cloud CPU)
+- 4109-4186: `quant.stats.ols` v1.0.0: linear regression with classical and robust errors (roadmap 5.4)
+  - 4111-4140: What it computes, and what it does not
+  - 4141-4177: What is tested (`backend/tests/quant/stats/test_ols.py`, `test_ols_diagnostics.py`, `test_ols_model.py`, `tests/api/test_quant_ols_api.py`)
+  - 4178-4182: Per-run checks
+  - 4183-4186: Measured cost (2026-12-10, cloud CPU)
+- 4187-4220: `quant.stats.ols.coverage` v1.0.0: coverage of regression intervals by simulation (roadmap 5.4)
+  - 4189-4197: What it computes, and what it does not
+  - 4198-4210: What is tested (`backend/tests/quant/stats/test_ols_coverage.py`, `tests/api/test_quant_ols_api.py`)
+  - 4211-4216: Per-run checks
+  - 4217-4220: Measured cost (2026-12-10, cloud CPU)
+- 4221-4297: `quant.series.analyse` v1.0.0: time-series analysis (roadmap 5.5)
+  - 4223-4251: What it computes, and what it does not
+  - 4252-4287: What is tested (`backend/tests/quant/series/`, `tests/api/test_quant_series_api.py`)
+  - 4288-4293: Per-run checks
+  - 4294-4297: Measured cost (2026-12-10, cloud CPU)
+- 4298-4384: `quant.series.forecast` v1.0.0: forecasting against baselines (roadmap 5.6)
+  - 4300-4332: What it computes, and what it does not
+  - 4333-4358: Coverage simulation: `quant.series.forecast.coverage` v1.0.0
+  - 4359-4372: What is tested (`backend/tests/quant/series/test_forecast*.py`, `test_evaluate.py`, `tests/api/test_quant_forecast_api.py`)
+  - 4373-4378: Per-run checks
+  - 4379-4384: Measured cost (2026-12-11, cloud CPU)
+- 4385-4440: `quant.backtest.run` v1.0.0: the backtest engine (roadmap 6.1)
+  - 4387-4415: What it computes, and what it does not
+  - 4416-4428: What is tested (`backend/tests/quant/backtest/test_engine.py`, `tests/api/test_quant_backtest_api.py`, `tests/api/test_backtest_limits.py`, `tests/quant/test_samples.py`)
+  - 4429-4433: Per-run checks
+  - 4434-4440: Measured cost (2026-12-11, cloud CPU)
+- 4441-4496: `quant.backtest.walk_forward` v1.0.0: out-of-sample validation and Sharpe intervals (roadmap 6.2)
+  - 4443-4466: What it computes, and what it does not
+  - 4467-4477: What is tested (`tests/quant/backtest/test_uncertainty.py`, `test_walk_forward.py`, `tests/api/test_quant_backtest_wf_api.py`, `tests/api/test_backtest_limits.py`)
+  - 4478-4483: Per-run checks
+  - 4484-4491: Measured cost (2026-12-11, cloud CPU)
+  - 4492-4496: Observed, not derived
+- 4497-4524: `quant.backtest.walk_forward.coverage` v1.0.0: coverage of Sharpe-ratio intervals (roadmap 6.2)
+- 4525-4584: `quant.backtest.overfit` v1.0.0: overfitting dashboard and the deflated Sharpe ratio (roadmaps 6.3-6.4)
+  - 4527-4550: What it computes, and what it does not
+  - 4551-4564: What is tested (`tests/quant/backtest/test_overfit.py`, `tests/api/test_quant_backtest_overfit_api.py`, `tests/api/test_backtest_limits.py`)
+  - 4565-4570: Per-run checks
+  - 4571-4579: Measured cost (2026-12-11, cloud CPU)
+  - 4580-4584: Observed, not derived
+- 4585-4643: `quant.foundations.descriptive` v1.0.0: describing data the IB way (IB Foundations Q1)
+  - 4592-4613: What it computes, and how each number is obtained
+  - 4614-4635: Proved, tested
+  - 4636-4643: Limitations
+- 4644-4737: Reproducibility and replay (run record v2, roadmap 1.4)
+  - 4673-4717: Declared tolerances (used only when the digests are unavailable or differ)
+  - 4718-4729: Tests
+  - 4730-4737: Known limitations
+- 4738-4862: Comparison and export (roadmap 1.6)
+  - 4747-4781: Recomputed series: the digest says whether they are exact
+  - 4782-4810: CSV: what is written is the number that was computed
+  - 4811-4818: JSON export
+  - 4819-4852: The comparison: differences, not verdicts
+  - 4853-4862: Limitations
 
 ## `docs/ECONOMY_LEARNING_GUIDE.md` (2489 lines)
 - 17-62: How to use this guide

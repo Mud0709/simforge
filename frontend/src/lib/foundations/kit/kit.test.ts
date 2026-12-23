@@ -225,8 +225,13 @@ describe("forces on a slope", () => {
     expect(say("slope: rests")).toMatch(/^The block will not slide.*12\.7 N.*19 N.*21\.8°/);
     expect(say("slope: flat")).toMatch(/nothing pulls it along the slope/);
     expect(say("slope: held")).toMatch(/up the slope with 5\.48 N.*41\.5 N/);
-    expect(say("slope: up")).toMatch(/slide up the slope, 4\.55 m\/s.*35\.5 N/);
+    expect(say("slope: up")).toMatch(
+      /slide up the slope, 4\.55 m\/s.*35\.5 N more than the pull of its weight/,
+    );
     expect(say("slope: weak push")).toMatch(/Even with the push.*A push of 7\.53 N would hold it/);
+    expect(say("slope: tipped")).toMatch(/the push is the cause.*only 10\.5 N.*15 N.*would stay/);
+    expect(say("slope: pushed flat")).toMatch(/^The block will slide, .*pushed along with 30 N/);
+    expect(say("slope: ice")).toMatch(/With no friction it slides on any slope/);
     expect(say("slope: lifts")).toMatch(/No push at this angle can hold it/);
   });
   it("points at the friction only where the graph shows that number", () => {
@@ -241,8 +246,10 @@ describe("work, energy and power", () => {
   it("follows the energy to where it goes", () => {
     expect(say("energy: default")).toMatch(/of the 98\.1 J.*51\.8 J becomes.*46\.3 J.*9\.9 m\/s/);
     expect(say("energy: smooth")).toMatch(/^All the energy goes into movement.*9\.9 m\/s/);
-    expect(say("energy: rolls back")).toMatch(/runs out before the end.*pull it back/);
-    expect(say("energy: stops")).toMatch(/runs out before the end.*hold it there/);
+    expect(say("energy: rolls back")).toMatch(
+      /stops before the end, with no movement energy left.*pull it back/,
+    );
+    expect(say("energy: stops")).toMatch(/stops before the end.*hold it there/);
     expect(say("energy: stuck")).toMatch(/goes nowhere: all 98\.1 J/);
     expect(say("energy: motor")).toMatch(/of the 200 J.*98\.1 J lifts.*102 J is wasted.*49%/);
   });
@@ -321,6 +328,8 @@ describe("circuits", () => {
     // 1 + 3 + (6 and 12 in parallel = 4) = 8 Ω across 12 V: 1.5 A.
     expect(say("circuits: default")).toMatch(/1\.5 A.*R₂ gets 1 A and R₃ gets 0\.5 A.*6 V.*4\.5 V/);
     expect(say("circuits: series")).toMatch(/same current, 0\.5 A.*largest one, R₃.*6 V/);
+    // 12 V over 1 + 6 + 12 + 12 = 31 Ω: 0.387 A, and 4.65 V across each 12 Ω.
+    expect(say("circuits: two equal")).toMatch(/R₂ and R₃ are the largest and get 4\.65 V each/);
     expect(say("circuits: parallel")).toMatch(/same voltage, 12 V.*smallest one, R₁.*4 A\.$/);
   });
   it("points at the bars", () => {

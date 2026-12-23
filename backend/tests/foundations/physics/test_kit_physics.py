@@ -122,6 +122,15 @@ def test_the_two_special_pushes_are_where_the_motion_changes() -> None:
     assert states == {"rests", "slides_down", "slides_up"}
 
 
+def test_a_push_that_lifts_can_be_what_starts_the_slide() -> None:
+    # 20° holds on its own (tan 20° = 0.36 < 0.4). 20 N at 85° takes 19.92 N off N = 46.09 N, so
+    # friction holds at most 10.47 N against 16.78 - 1.74 = 15.03 N.
+    r = p2(slope_angle=20, push=20, push_angle=85)
+    assert (r.state, r.push_to_hold) == ("slides_down", 0)
+    assert r.friction_limit == pytest.approx(10.47, abs=0.005)
+    assert p2(slope_angle=20).state == "rests"
+
+
 def test_slope_refusals() -> None:
     with pytest.raises(ValidationError, match="never harder"):
         SlopeInputs(static_friction=0.2, dynamic_friction=0.3)
@@ -219,6 +228,14 @@ def test_a_ball_can_roll_back_from_the_hill() -> None:
     assert 0.3 < r.end_distance / 12 < 0.69  # between the dip and the top of the hill
 
 
+def test_the_steepest_tracks_still_pass_their_checks() -> None:
+    for shape, height in itertools.product(("straight", "steep_start", "dip_and_hill"), (1, 1000)):
+        r = EnergyInputs(shape=shape, height=height, length=height / 100, resistance=0.5)
+        assert all(c.passed for c in energy.run(r).checks), r
+    with pytest.raises(ValidationError, match="too steep"):
+        EnergyInputs(height=101, length=1)
+
+
 def test_motor_by_hand() -> None:
     # 2 kg × 9.81 × 5 m = 98.1 J in 4 s from 200 J.
     m = p4(situation="motor").motor
@@ -245,7 +262,7 @@ def test_random_rides_pass_their_checks() -> None:
             "input_power": 10 ** rng.uniform(0, 6),
         }
 
-    seen = {s.track.outcome for _, s in random_runs(energy, EnergyInputs, make, 3, 120) if s.track}
+    seen = {s.track.outcome for _, s in random_runs(energy, EnergyInputs, make, 3) if s.track}
     assert seen == {"reaches_end", "stops", "never_starts"}
 
 
@@ -293,6 +310,21 @@ def test_the_drawn_wave_is_still_at_nodes_and_largest_at_antinodes() -> None:
         assert len(out.result.nodes) + len(out.result.antinodes) == (
             n + 1 if medium == "closed_pipe" else 2 * n + 1
         )
+
+
+def test_standing_waves_random_cases() -> None:
+    def make(rng: random.Random) -> dict[str, Any]:
+        return {
+            "medium": rng.choice(["string", "open_pipe", "closed_pipe"]),
+            "length": 10 ** rng.uniform(-2, 2),
+            "wave_speed": 10 ** rng.uniform(0, 4),
+            "harmonic": rng.randint(1, 15),
+        }
+
+    for r, s in random_runs(standing_waves, StandingWavesInputs, make, 8):
+        # The wave travels one wavelength in one period, whatever the instrument.
+        assert s.wavelength == close(r.wave_speed * s.period)
+        assert s.frequency == close(r.harmonic * s.first_harmonic)
 
 
 # --- P6: Doppler ---------------------------------------------------------------------------
@@ -386,7 +418,8 @@ def test_heating_against_small_steps() -> None:
         }
 
     steps, seen = 20_000, set()
-    for r, s in random_runs(heating, HeatingInputs, make, 5, 40):
+    # Every run passes its own checks; the first 30 are also marched through, which is slow.
+    for r, s in random_runs(heating, HeatingInputs, make, 5)[:30]:
         seen.add(s.phase)
         portion = r.power * r.time / steps / r.mass
         t = r.start_temperature

@@ -1,5 +1,6 @@
 /** IB Foundations P8: resistors in circuits (Physics B.5). */
 import { spec } from "@/lib/fields";
+import { list } from "@/lib/workspace/answers/words";
 import { choice, COLOURS, distinct, near, traces, whole } from "./build";
 import type { KitModule, KitResponses } from "./types";
 
@@ -8,23 +9,32 @@ const S = "CircuitsRequest";
 const amps = (v: number, sig = 3) => `${whole(v, sig)} A`;
 const volts = (v: number, sig = 3) => `${whole(v, sig)} V`;
 
+type Resistor = R["result"]["resistors"][number];
+
+/** Who gets the most, with ties said as ties. */
+function share(
+  all: readonly Resistor[],
+  of: (x: Resistor) => number,
+  say: (v: number) => string,
+  size: string,
+): string {
+  const most = Math.max(...all.map(of));
+  const top = all.filter((x) => near(of(x), most));
+  if (top.length === all.length) return `They are equal, so each gets ${say(most)}.`;
+  return top.length === 1
+    ? `The ${size} one, ${top[0]!.name}, takes the most: ${say(most)}.`
+    : `${list(top.map((x) => x.name))} are the ${size} and get ${say(most)} each.`;
+}
+
 function answer({ parameters: p, result: r }: R): string {
-  const [r1, r2, r3] = r.resistors as [
-    R["result"]["resistors"][number],
-    R["result"]["resistors"][number],
-    R["result"]["resistors"][number],
-  ];
+  const [r1, r2, r3] = r.resistors as [Resistor, Resistor, Resistor];
   const lost =
     p.internal_resistance === 0 ? "" : ` The cell keeps ${volts(r.lost_voltage)} for itself.`;
   if (p.layout === "series") {
-    const most = r.resistors.reduce((a, b) => (b.voltage > a.voltage ? b : a));
-    const same = near(r1.voltage, r2.voltage) && near(r2.voltage, r3.voltage);
-    return `In series the resistors all have the same current, ${amps(r.current)}, and share the voltage. ${same ? `They are equal, so each gets ${volts(most.voltage)}.` : `The largest one, ${most.name}, takes the most: ${volts(most.voltage)}.`}${lost}`;
+    return `In series the resistors all have the same current, ${amps(r.current)}, and share the voltage. ${share(r.resistors, (x) => x.voltage, volts, "largest")}${lost}`;
   }
   if (p.layout === "parallel") {
-    const most = r.resistors.reduce((a, b) => (b.current > a.current ? b : a));
-    const same = near(r1.current, r2.current) && near(r2.current, r3.current);
-    return `In parallel the resistors all have the same voltage, ${volts(r.terminal_voltage)}, and share the current. ${same ? `They are equal, so each gets ${amps(most.current)}.` : `The smallest one, ${most.name}, takes the most: ${amps(most.current)}.`}${lost}`;
+    return `In parallel the resistors all have the same voltage, ${volts(r.terminal_voltage)}, and share the current. ${share(r.resistors, (x) => x.current, amps, "smallest")}${lost}`;
   }
   const [i1, i2, i3] = distinct([r1.current, r2.current, r3.current], amps) as [
     string,
@@ -96,6 +106,18 @@ export const circuits: KitModule<R> = {
     { chart: "Current", phrase: /R(₃) gets [\d.,]+ A/, trace: "Current", at: which },
     { chart: "Current", phrase: /R(.) takes the most: [\d.,]+ A/, trace: "Current", at: which },
     { chart: "Voltage", phrase: /R(.) takes the most: [\d.,]+ V/, trace: "Voltage", at: which },
+    {
+      chart: "Current",
+      phrase: /R(.) are the smallest and get [\d.,]+ A/,
+      trace: "Current",
+      at: which,
+    },
+    {
+      chart: "Voltage",
+      phrase: /R(.) are the largest and get [\d.,]+ V/,
+      trace: "Voltage",
+      at: which,
+    },
     { chart: "Voltage", phrase: /R(₁) has [\d.,]+ V/, trace: "Voltage", at: which },
   ],
   charts: (r) => {

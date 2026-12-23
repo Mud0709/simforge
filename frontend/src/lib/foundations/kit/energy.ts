@@ -30,7 +30,7 @@ function answer({ parameters: p, result: { track: t, motor: m } }: R): string {
     return `The energy goes nowhere: all ${start} stays stored as height. The resistance is as strong as the pull of the slope at the start, so nothing moves.`;
   if (t.outcome === "stops")
     return (
-      `The energy runs out before the end. After ${whole(t.path_length)} m of track, ${heat} has become heat and sound, ` +
+      `The ride stops before the end, with no movement energy left. After ${whole(t.path_length)} m of track, ${heat} has become heat and sound, ` +
       `and ${high} is still stored as height. ` +
       (t.rolls_back
         ? "The slope is steep enough there to pull it back the way it came."

@@ -31,13 +31,19 @@ function answer({ parameters: p, result: r }: R): string {
   }
   const gain = `${whole(Math.abs(r.acceleration))} m/s`;
   if (r.state === "slides_up")
-    return `The block will slide up the slope, ${gain} faster every second. The push beats its weight by ${pull}, more than the ${limit} friction can hold at rest. Once it moves, friction is ${friction}.`;
+    return p.slope_angle === 0
+      ? `The block will slide, ${gain} faster every second. It is pushed along with ${pull}, more than the ${limit} friction can hold at rest. Once it moves, friction is ${friction}.`
+      : `The block will slide up the slope, ${gain} faster every second. The push is ${pull} more than the pull of its weight down the slope, and friction at rest can hold only ${limit}. Once it moves, friction is ${friction}.`;
+  if (p.push! > 0 && r.push_to_hold === 0)
+    return `The block will slide down, ${gain} faster every second, and the push is the cause. It lifts the block a little, so friction at rest can hold only ${limit} against a pull of ${pull}. Without the push it would stay.`;
   return (
     `The block will slide down, ${gain} faster every second. ` +
     `${p.push === 0 ? "Its weight pulls" : "Even with the push, its weight pulls"} it down the slope with ${pull}, more than the ${limit} friction can hold at rest. ` +
     `Once it moves, friction is ${friction}. ` +
     (p.push === 0
-      ? `It would stay put below ${steepest}.`
+      ? r.slipping_angle > 0
+        ? `It would stay put below ${steepest}.`
+        : "With no friction it slides on any slope."
       : r.push_to_hold === null
         ? "No push at this angle can hold it."
         : `A push of ${newtons(r.push_to_hold)} would hold it.`)

@@ -4056,7 +4056,7 @@ export interface components {
     DopplerInputs: {
       /**
        * Case
-       * @description A moving source of sound, a moving listener (HL), or light from a moving star or galaxy.
+       * @description A moving source of sound (HL), a moving listener (HL), or light from a moving star or galaxy.
        * @default source
        * @enum {string}
        */
@@ -4103,7 +4103,7 @@ export interface components {
     DopplerRequest: {
       /**
        * Case
-       * @description A moving source of sound, a moving listener (HL), or light from a moving star or galaxy.
+       * @description A moving source of sound (HL), a moving listener (HL), or light from a moving star or galaxy.
        * @default source
        * @enum {string}
        */

@@ -4365,7 +4365,7 @@
         "properties": {
           "case": {
             "default": "source",
-            "description": "A moving source of sound, a moving listener (HL), or light from a moving star or galaxy.",
+            "description": "A moving source of sound (HL), a moving listener (HL), or light from a moving star or galaxy.",
             "enum": [
               "source",
               "observer",
@@ -4433,7 +4433,7 @@
         "properties": {
           "case": {
             "default": "source",
-            "description": "A moving source of sound, a moving listener (HL), or light from a moving star or galaxy.",
+            "description": "A moving source of sound (HL), a moving listener (HL), or light from a moving star or galaxy.",
             "enum": [
               "source",
               "observer",

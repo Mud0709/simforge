@@ -43,7 +43,7 @@ export const standingWaves: KitModule<R> = {
   tryThis: [
     "Halve the length, as a guitarist does by pressing a string. What happens to the notes?",
     "Tighten the string: raise the speed of the waves. Which way do the notes go?",
-    "Close one end of a pipe. What happens to its lowest note?",
+    "Set the harmonic to 1 and choose an open pipe, then close one end. What happens to the note?",
     "Raise the harmonic by one. How many nodes are added?",
   ],
   before: "Choose an instrument and run. The standing wave appears here.",

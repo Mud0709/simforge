@@ -19,13 +19,13 @@ notes a string or pipe can play (C.4), how motion changes a wave (C.5), why a te
 | Real slopes, strings and gases behave this way | not tested | Not claimed |
 
 ## One figure to reproduce
-The Doppler page with the default source: 10 waves sent and 10 or 11 met, with the gaps in front of the
+The Doppler page with the default source: 10 waves sent and 10 met (548/500 × 10 = 10.97, just short of the 11th), with the gaps in front of the
 source shorter than those behind it.
 
 ## Two-minute demo
 1. Open `/foundations/physics/slope`, run, then lower the angle to 20° and run again: the block stays.
 2. Open Energy and set the resistive force to 6 N: the ball stops on the hill and would roll back.
-3. Open Circuits and switch to parallel: watch the charge speed up.
+3. Open Circuits: the charge in R₂ moves twice as fast as in R₃, and together they carry what R₁ does.
 
 ## Three questions you should be able to answer
 1. Why is friction on a block at rest usually less than μs·N?

@@ -80,14 +80,26 @@ function TrackScene({ run }: { run: R }) {
       : last && ride.outcome === "stops"
         ? `It stops ${whole(x)} m along, ${whole(y)} m up.`
         : `${whole(x)} m along, ${whole(y)} m up. The three bars always add up to ${whole(ride.start_energy)} J.`;
+    const scales = (W: number, H: number) => {
+      const sx = (W - 250) / p.length!;
+      return [sx, Math.min(sx * 1.6, (H - 70) / highest)] as const;
+    };
+    const uneven = (W: number, H: number) => {
+      const [sx, sy] = scales(W, H);
+      return Math.abs(sy / sx - 1) > 0.02;
+    };
     return (
-      <Stage label="Ball on a track with its energy as bars" note={note}>
+      <Stage
+        label="Ball on a track with its energy as bars"
+        note={(W, H) =>
+          uneven(W, H) ? `${note} Heights and lengths are drawn to different scales.` : note
+        }
+      >
         {(W, H) => {
           const room = 210;
           const floor = H - 30;
           const wide = W - room - 40;
-          const sx = wide / p.length!;
-          const sy = Math.min(sx * 1.6, (floor - 40) / highest);
+          const [sx, sy] = scales(W, H);
           const at = (d: number, h: number) => `${px(20 + d * sx)},${px(floor - h * sy)}`;
           const ground = track.x.map((d, k) => at(d, track.y[k]!)).join(" ");
           const [bx, by] = at(x, y).split(",").map(Number) as [number, number];

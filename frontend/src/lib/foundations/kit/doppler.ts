@@ -42,7 +42,7 @@ export const doppler: KitModule<R> = {
       legend: "What moves",
       fields: [
         choice(S, "case", "Case", {
-          source: "The source of a sound",
+          source: "The source of a sound (HL)",
           observer: "The listener (HL)",
           light: "A star or galaxy sending light",
         }),

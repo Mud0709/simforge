@@ -1,9 +1,10 @@
-import { cleanup, render, screen } from "@testing-library/react";
+import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it } from "vitest";
 
 import fixtures from "@/lib/foundations/kit/fixtures.json";
 import type { KitId, KitResponse, KitResponses } from "@/lib/foundations/kit/types";
 import { SCENES } from ".";
+import { positions } from "./DopplerScene";
 import { sampleAt } from "./HeatingScene";
 
 const RUNS = fixtures as unknown as Record<string, KitResponse>;
@@ -27,6 +28,32 @@ describe("the moving pictures", () => {
     cleanup();
     render(<>{picture(RUNS["slope: default"]!)}</>);
     expect(screen.getByRole("button", { name: "Play" })).toBeTruthy();
+  });
+});
+
+describe("the waves in the Doppler picture", () => {
+  const names = ["doppler: default", "doppler: away", "doppler: listener", "doppler: fast"];
+  const sound = (name: string) => RUNS[name] as KitResponses["physics.foundations.doppler"];
+
+  it.each(names)("%s: the count is the number of waves that cross the listener", (name) => {
+    const { sourceAt, earAt } = positions(sound(name).parameters);
+    // How far wave k is past the listener after n periods: it spreads one wavelength a period.
+    const past = (k: number, n: number) => n - k - Math.abs(earAt(n) - sourceAt(k));
+    let crossed = 0;
+    for (let k = -200; k <= 10; k++) if (past(k, 0) < -1e-9 && past(k, 10) > -1e-9) crossed++;
+    const { container } = render(<>{picture(sound(name))}</>);
+    fireEvent.change(screen.getByRole("slider", { name: "Time" }), { target: { value: "500" } });
+    expect(container.querySelector(".stage-note")!.textContent).toContain(`has met ${crossed}.`);
+  });
+
+  it.each(names)("%s: waves are drawn at the listener from the start", (name) => {
+    const { container } = render(<>{picture(sound(name))}</>);
+    const ear = Number(container.querySelector('circle[fill="#9333ea"]')!.getAttribute("cx"));
+    const edges = [...container.querySelectorAll('[data-testid="wavefronts"] circle')].map(
+      (c) => Number(c.getAttribute("cx")) + Number(c.getAttribute("r")),
+    );
+    // The first wave to be met is at the listener when the picture starts.
+    expect(Math.min(...edges.map((x) => Math.abs(x - ear)))).toBeLessThan(0.1);
   });
 });
 
