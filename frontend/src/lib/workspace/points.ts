@@ -37,6 +37,8 @@ export interface Mark {
   y: Value;
   /** The line's own axis, on a graph that stacks several. */
   yaxis: string;
+  /** On a bar: the side its end is on. The letter goes there and the bar needs no dot. */
+  bar?: "left" | "right" | "up" | "down";
 }
 
 const extreme = (y: readonly Value[], score: (v: number) => number) =>
@@ -82,8 +84,17 @@ const bestOf = (name: string) => (l: Line) => {
   return other ? extreme(values(other).y, (v) => v) : -1;
 };
 
+/** The total, in a bar graph of each body and the two together. */
+const total = ({ x }: Line) => x.indexOf("Total");
+/** The bar of the setting whose symbol the sentence gives. */
+const setting = ({ y, words }: Line) =>
+  y.findIndex((name) => String(name).replace(" (tied)", "").endsWith(` ${words[1]}`));
+/** The end of a band drawn as its upper edge out and its lower edge back. */
+const bandEnd = ({ x }: Line) => x.length / 2 - 1;
+
 const SHOCK = "With the shock";
 const GAP = "Output gap x";
+const INFLATION = "Inflation gap";
 const TRUTH = "How often each interval contained the truth";
 const SEEN = "Observed in the simulation";
 const EQUITY = "Equity";
@@ -142,14 +153,40 @@ const RULES: { [K in ModelId]?: readonly Rule[] } = {
       trace: "With the change",
       at: last,
     },
+    {
+      chart: "Change in output",
+      phrase: /adds up to about .*? a period/,
+      trace: "Change in output",
+      at: last,
+    },
   ],
   "economy.ad_as": [
     { chart: GAP, phrase: /in period (\d+)/, trace: SHOCK, at: said },
     { chart: GAP, phrase: /by period (\d+)/, trace: SHOCK, at: said },
+    {
+      chart: "Price level",
+      phrase: /in prices, which end up about [^.]*?[\d.]*\d%? \w+/,
+      trace: SHOCK,
+      at: last,
+    },
   ],
   "economy.nk3": [
     { chart: GAP, phrase: /normal by period (\d+)/, trace: SHOCK, at: said },
     { chart: GAP, phrase: /Output got to about .*? in period (\d+)/, trace: SHOCK, at: said },
+    { chart: INFLATION, phrase: /normal by period (\d+)/, trace: SHOCK, at: said },
+    {
+      chart: INFLATION,
+      phrase: /inflation to about [\d.]+ .*? target(?: in period \d+)?/,
+      trace: SHOCK,
+      at: furthest,
+    },
+    { chart: INFLATION, phrase: /Inflation settles at about .*? target/, trace: SHOCK, at: last },
+    {
+      chart: "Real-rate gap",
+      phrase: /real interest rate by up to [\d.]+ percentage points?/,
+      trace: SHOCK,
+      at: furthest,
+    },
   ],
   "economy.nk3.impulse_responses": [
     {
@@ -161,6 +198,18 @@ const RULES: { [K in ModelId]?: readonly Rule[] } = {
     {
       chart: "Output gap response",
       phrase: /Output gets to about .*? takes (\d+) periods?/,
+      trace: SHOCK,
+      at: saidAfterPeak,
+    },
+    {
+      chart: "Inflation gap response",
+      phrase: /Inflation gets to about .*? target/,
+      trace: SHOCK,
+      at: furthest,
+    },
+    {
+      chart: "Inflation gap response",
+      phrase: /Inflation gets to about .*? takes (\d+) periods? to fall to half that/,
       trace: SHOCK,
       at: saidAfterPeak,
     },
@@ -183,6 +232,32 @@ const RULES: { [K in ModelId]?: readonly Rule[] } = {
       phrase: /have output getting to about \S+ (?:above|below) normal/,
       trace: "New Classical",
       at: furthest,
+    },
+    {
+      chart: INFLATION,
+      phrase: /Inflation gets to about .*? with the (.+?) assumptions/,
+      trace: "$1",
+      at: furthest,
+    },
+    {
+      chart: INFLATION,
+      phrase: /Inflation gets to about .*? against about \S+ with the (.+?) ones/,
+      trace: "$1",
+      at: furthest,
+    },
+  ],
+  "economy.nk3.sensitivity": [
+    {
+      chart: "Tornado",
+      phrase: /Moving (\S+) from \S+ to \S+ takes .*? from \S*\d/,
+      trace: "Setting lowered",
+      at: setting,
+    },
+    {
+      chart: "Tornado",
+      phrase: /Moving (\S+) from \S+ to \S+ takes .*? from \S+ to \S*\d[^.]*/,
+      trace: "Setting raised",
+      at: setting,
     },
   ],
   "economy.nk3.monte_carlo": [
@@ -226,6 +301,10 @@ const RULES: { [K in ModelId]?: readonly Rule[] } = {
       at: () => 1,
     },
   ],
+  "physics.foundations.collisions": [
+    { chart: "Kinetic energy", phrase: /[\d.,]+ J before/, trace: "Before", at: total },
+    { chart: "Kinetic energy", phrase: /[\d.,]+ J after/, trace: "After", at: total },
+  ],
   "physics.foundations.decay": [
     {
       chart: "Nuclei left",
@@ -245,6 +324,7 @@ const RULES: { [K in ModelId]?: readonly Rule[] } = {
   ],
   "physics.foundations.gravity": [
     { chart: "Field strength", phrase: /At this orbit/, trace: "This orbit", at: first },
+    { chart: "Kepler", phrase: /once round every [\d.,]+ \w+/, trace: "This orbit", at: first },
   ],
   "physics.foundations.kinematics": [
     {
@@ -293,6 +373,20 @@ const RULES: { [K in ModelId]?: readonly Rule[] } = {
       phrase: /as big as the one before/,
       trace: "Displacement",
       at: top(1),
+    },
+  ],
+  "physics.oscillator.integrators": [
+    {
+      chart: "Energy drift",
+      phrase: /RK4 (?:lost .*? of its energy|ended closer, .*? off)/,
+      trace: "RK4",
+      at: bandEnd,
+    },
+    {
+      chart: "Energy drift",
+      phrase: /ended with .*? its starting energy/,
+      trace: "Euler",
+      at: bandEnd,
     },
   ],
   "physics.oscillator.resonance_sweep": [
@@ -359,6 +453,30 @@ const RULES: { [K in ModelId]?: readonly Rule[] } = {
 const named = (t: Data) => (t as { name?: string }).name ?? "";
 const values = (t: Data) => t as unknown as { x: readonly Value[]; y: readonly Value[] };
 
+/**
+ * A landing worked out as −1e-15 m is on the ground. Plotly would leave it out, as being outside
+ * an axis that starts at 0.
+ */
+const atZero = (v: Value | undefined, line: readonly Value[]) =>
+  typeof v === "number" && Math.abs(v) < 1e-9 * Math.max(...line.map((w) => Math.abs(Number(w))))
+    ? 0
+    : v;
+
+/** Where a bar of a grouped bar graph ends. Its place among the names is given by number. */
+function barEnd(line: Data, data: readonly Data[], i: number): Partial<Mark> {
+  const isBar = (t: Data) => (t as { type?: string }).type === "bar";
+  if (!isBar(line)) return {};
+  const { x, y } = values(line);
+  const { orientation, base = 0 } = line as { orientation?: string; base?: number };
+  const group = data.filter(isBar);
+  // Plotly gives a group 0.8 of the space between two names.
+  const place = i + (0.8 / group.length) * (group.indexOf(line) - (group.length - 1) / 2);
+  const [long, across] = orientation === "h" ? [Number(x[i]), true] : [Number(y[i]), false];
+  return across
+    ? { x: base + long, y: place, bar: long < 0 ? "left" : "right" }
+    : { x: place, y: base + long, bar: long < 0 ? "down" : "up" };
+}
+
 /** The marks for one graph: the answer's phrases that this graph can show. */
 export function marksFor(
   model: string,
@@ -377,10 +495,11 @@ export function marksFor(
     const { yaxis = "y" } = (line ?? {}) as { yaxis?: string };
     if (!Array.isArray(x) || !Array.isArray(y) || x.length === 0) continue;
     const i = rule.at({ said: Number(words[1]?.replace("−", "-")), words, x, y, data });
-    const [px, py] = [read(x, i), read(y, i)];
+    const [px, py] = [atZero(read(x, i), x), atZero(read(y, i), y)];
     if (px === undefined || py === undefined || i < 0) continue;
     const after = words.index + words[0].length;
-    marks.push({ after, nth: marks.filter((m) => m.after === after).length, x: px, y: py, yaxis });
+    const mark = { after, nth: marks.filter((m) => m.after === after).length, yaxis };
+    marks.push({ ...mark, x: px, y: py, ...barEnd(line!, data, i) });
   }
   return marks;
 }

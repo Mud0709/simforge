@@ -149,15 +149,22 @@ export function useAnswerPoints(
         arrowwidth: 1.5,
         arrowcolor: INK,
         standoff: 6,
-        ax: beside ? (near ? 30 : -30) : 0,
-        ay: beside ? 0 : below ? 30 : -30,
+        ax: m.bar
+          ? { left: -30, right: 30, up: 0, down: 0 }[m.bar]
+          : beside
+            ? near
+              ? 30
+              : -30
+            : 0,
+        ay: m.bar ? { left: 0, right: 0, up: -30, down: 30 }[m.bar] : beside ? 0 : below ? 30 : -30,
         font: { size: 14, color: "var(--surface)" },
         bgcolor: INK,
         borderpad: 4,
       };
     });
-    const dots = [...new Set(marks.map((m) => m.yaxis))].map((yaxis) => {
-      const own = marks.filter((m) => m.yaxis === yaxis);
+    const dotted = marks.filter((m) => !m.bar);
+    const dots = [...new Set(dotted.map((m) => m.yaxis))].map((yaxis) => {
+      const own = dotted.filter((m) => m.yaxis === yaxis);
       return {
         x: own.map((m) => m.x),
         y: own.map((m) => m.y),

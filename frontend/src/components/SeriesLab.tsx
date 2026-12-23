@@ -177,8 +177,13 @@ function Autocorrelation({ result }: { result: SeriesResponse }) {
   return (
     <section aria-labelledby="series-acf-heading" data-testid="series-acf">
       <h3 id="series-acf-heading">Autocorrelation</h3>
-      <BarsChart title="ACF" values={a.acf} band={a.white_noise_band} bartlett={a.bartlett_band} />
-      <BarsChart title="PACF" values={a.pacf} band={a.white_noise_band} />
+      <BarsChart
+        title="Autocorrelation"
+        values={a.acf}
+        band={a.white_noise_band}
+        bartlett={a.bartlett_band}
+      />
+      <BarsChart title="Partial autocorrelation" values={a.pacf} band={a.white_noise_band} />
       <p className="note">
         Bands are approximate 95% bands: ±1.96/√n = ±{num(a.white_noise_band)} if the values were
         independent; Bartlett&apos;s band at lag k if the autocorrelations from lag k on were zero.
