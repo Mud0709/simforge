@@ -35,8 +35,8 @@ const LABS = [
 
 /** This page is public: only what the author is happy for anyone to read. */
 const AUTHOR = [
-  "SimForge is made by Mudit, an IB Diploma student. One aim is to learn the science by building it.",
-  "Mudit decides what gets built, how it looks and what each page should teach. The code is written with Claude, an AI coding assistant, working to those decisions.",
+  "I'm Mudit, an IB Diploma student. I built SimForge to learn the science properly, by making it move instead of just reading about it.",
+  "I pick what goes in, how it looks and what each page should teach. If something confuses me, I change it until it doesn't.",
 ];
 
 export default function AboutPage() {
