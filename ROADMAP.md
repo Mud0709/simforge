@@ -214,11 +214,10 @@ recorded plan; built modules are marked ✅ below).
 | A4 ✅ | Kinematics graphs and forces on a slope (Physics A.1-A.2) | kinematics graphs (P1) built 2026-12-05 and forces on a slope (P2) 2026-12-23, in `/foundations/physics` |
 | A5 ✅ | Measurement uncertainty and graphing (Physics Tool 3; P11) | built after Phase 6 (2026-12-15), in `/foundations/physics` as two pages; x error bars and linearising transforms not yet covered; Track B order unchanged |
 | Q1 | Describing data the IB way (Maths AA 4.2-4.3): IB quartiles and σ beside the interpolated ones, outliers, box plots, y = a x + b ✅ | built after 4.3, alongside Track B |
-| Q2-Q3 | Correlation and regression (after P11 or at Phase 5); binomial and normal distributions by simulation (after P10) | between later Track B steps, if practical |
+| Q2-Q3 ✅ | Correlation and regression (Maths AA 4.4, 4.10); binomial and normal distributions by chance (4.8, 4.9, 4.12) | built 2026-12-23 as two pages in `/foundations/quant`; Track B order unchanged |
 | E8 ✅ | Inequality: the Lorenz curve and the Gini coefficient (Econ 3.4), with a proportional tax and an equal transfer | built 2026-12-15 (`economy.foundations.inequality`, `/foundations/economy/inequality`), on its own branch; Track B order unchanged |
 | E4-E7, E9 ✅ | Externalities (2.8), the AD-AS diagram (3.2), exchange rates (4.5), trade and protection (4.1-4.2), measuring GDP and inflation (3.1, 3.3) | built 2026-12-23 as five pages in `/foundations/economy`; Track B order unchanged |
 | P2, P4, P6-P8 ✅ | Forces on a slope (A.2), work, energy and power (A.3), standing waves (C.4), the Doppler effect (C.5), heating (B.1), gas laws (B.3), circuits (B.5) | built 2026-12-23 as seven pages in `/foundations/physics`; Track B order unchanged |
-| Later | Maths Q2-Q3 (`docs/plans/TRACK_A_REMAINING_PLAN.md`) | between later Track B steps, if practical |
 
 **Track B is the primary sequence and progresses independently.** The interleaving points are
 suggestions, not dependencies: no Track A module is a prerequisite for any Track B step, and

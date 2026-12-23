@@ -358,6 +358,11 @@ outliers and a box plot, with the IB conventions (medians of halves, σ dividing
 the interpolated quartiles and s that spreadsheets use, and the effect of y = a x + b. Values
 are read as the decimals typed and every statistic is exact before it is rounded once.
 
+**IB Foundations: correlation, and luck** (Track A). Correlation and regression
+(`/foundations/quant/correlation`, Maths AA 4.4 and 4.10) turns a line until it fits your points best,
+then predicts with it. Binomial and normal distributions (`/foundations/quant/distributions`, 4.8, 4.9
+and 4.12) piles up as many as 100,000 random tries beside the exact chances.
+
 **Experiment log and replay** (`/experiments`). Every saved run from all three labs, newest
 first and filterable by lab, each under its page's name with a one-line result written by its model. Name a
 run as you save it, or later here. Open one to load its inputs back into its page, add a note, or replay it.

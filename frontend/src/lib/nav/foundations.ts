@@ -217,7 +217,7 @@ export const MATHS: readonly ModuleCard[] = [
   },
   {
     name: "Correlation and regression",
-    syllabus: "Maths AA 4.4 and 4.10 (x on y HL)",
+    syllabus: "Maths AA 4.4 and 4.10",
     href: "/foundations/quant/correlation",
     question: "Can one thing predict the other?",
     description:

@@ -21,8 +21,8 @@ export default function Page() {
           </p>
           <p>
             Limits: only straight-line links count here, and a link does not show that one thing
-            causes the other. Words such as “well” and “roughly” are a rule of thumb: 0.9 and 0.6
-            for the size of r.
+            causes the other. The words in the answer are a rule of thumb: 0.9 and 0.6 for the size
+            of r.
           </p>
         </>
       }

@@ -6,7 +6,7 @@ import { OUTSIDE } from "@/lib/foundations/kit/distributions";
 import type { KitResponses } from "@/lib/foundations/kit/types";
 import { count } from "@/lib/workspace/answers/words";
 import { AnimationPlayer } from "../animation/AnimationPlayer";
-import { INK, SOFT, niceStep, plain, px } from "../animation/stage";
+import { INK, SOFT, niceStep, px } from "../animation/stage";
 import { Label, Stage, evenTimes } from "./Stage";
 
 type R = KitResponses["quant.foundations.distributions"];
@@ -17,11 +17,11 @@ export function DistributionScene({ run }: { run: R }) {
   const stops = r.film_tries.length;
   const tracks = useMemo(() => [{ t: evenTimes(SECONDS, stops - 1) }], [stops]);
   const edges = r.bar_edges;
-  // Room for the tallest bar the film shows once a few dozen tries are in.
+  // Room for the tallest bar of the last part of the film; the first few tries can go off the top.
   const tallest = Math.max(
     ...r.exact_bars,
     ...r.film_bars.flatMap((bars, i) =>
-      r.film_tries[i]! >= Math.min(30, p.tries!) ? bars.map((n) => n / r.film_tries[i]!) : [],
+      r.film_tries[i]! >= p.tries! / 5 ? bars.map((n) => n / r.film_tries[i]!) : [],
     ),
   );
   const normal = p.kind === "normal";
@@ -33,7 +33,7 @@ export function DistributionScene({ run }: { run: R }) {
         return (
           <Stage
             label={`Results of the tries piling up: ${n} so far`}
-            note={`${count(n, "try", "tries")} so far. The dark outline is what the formula expects.`}
+            note={`${count(n, "try", "tries")} so far. The dark outline is what the formula expects.${Math.max(...bars) / n > tallest * 1.04 ? " With so few tries, some bars go off the top." : ""}`}
           >
             {(W, H) => {
               const [left, wide, floor] = [20, W - 40, H - 30];
@@ -44,7 +44,9 @@ export function DistributionScene({ run }: { run: R }) {
               const outline = r.exact_bars
                 .map((e, i) => `L${toX(edges[i]!)} ${toY(e)}H${toX(edges[i + 1]!)}`)
                 .join("");
+              const gap = wide / bars.length > 5 ? 1 : 0;
               const step = Math.max(normal ? 0 : 1, niceStep(last - first, W / 90));
+              const decimals = Math.max(0, -Math.floor(Math.log10(step)));
               const marks = [];
               for (let k = Math.ceil(first / step); k * step <= last; k++) marks.push(k * step);
               return (
@@ -58,9 +60,9 @@ export function DistributionScene({ run }: { run: R }) {
                     return (
                       <rect
                         key={i}
-                        x={toX(edges[i]!) + 0.5}
+                        x={px(toX(edges[i]!) + gap / 2)}
                         y={top}
-                        width={Math.max(0.5, px(toX(edges[i + 1]!) - toX(edges[i]!) - 1))}
+                        width={px(toX(edges[i + 1]!) - toX(edges[i]!) - gap)}
                         height={px(floor - top)}
                         fill={inside ? COLOURS.blue : OUTSIDE}
                       />
@@ -82,7 +84,7 @@ export function DistributionScene({ run }: { run: R }) {
                       fontSize={12}
                       fill={SOFT}
                     >
-                      {plain(m)}
+                      {m.toFixed(decimals).replace("-", "−")}
                     </text>
                   ))}
                   <Label x={left} y={22} anchor="start">

@@ -1,7 +1,7 @@
 /** Q2: the line turns about the mean point. The squares on its misses are smallest at the best fit. */
 import { useMemo } from "react";
 
-import { COLOURS, whole } from "@/lib/foundations/kit/build";
+import { COLOURS, compact } from "@/lib/foundations/kit/build";
 import { roles } from "@/lib/foundations/kit/regression";
 import type { KitResponses } from "@/lib/foundations/kit/types";
 import { AnimationPlayer } from "../animation/AnimationPlayer";
@@ -41,19 +41,22 @@ export function LeastSquaresScene({ run }: { run: R }) {
   };
   const [x0, x1] = reach(xs);
   const [y0, y1] = reach(ys);
-  const smallest = squares(run, line.gradient);
+  const smallest = r.n * r.typical_miss ** 2;
+  // Below this a total is only the rounding of points that lie on the line.
+  const nothing = 1e-12 * squares(run, 0);
   return (
     <AnimationPlayer tracks={tracks}>
       {({ tau, index }) => {
         const gradient = line.gradient * turned(tau / SECONDS);
-        const total = squares(run, gradient);
+        const found = squares(run, gradient);
+        const total = found > nothing ? found : 0;
         const done = index === 240;
         const says =
           line.gradient === 0
             ? "The best line is flat."
             : done
-              ? `The best line: the squares add up to ${whole(total)}, the smallest total there is.`
-              : `The squares on the misses add up to ${whole(total)}. The best line makes this ${whole(smallest)}.`;
+              ? `The best line: the squares add up to ${compact(total)}, the smallest total there is.`
+              : `The squares on the misses add up to ${compact(total)}. The best line makes this ${compact(smallest)}.`;
         return (
           <Stage
             label={`A line turning until it fits the points best, for predicting ${wanted}`}
@@ -73,13 +76,21 @@ export function LeastSquaresScene({ run }: { run: R }) {
                   <g fill={COLOURS.orange} fillOpacity={0.22} stroke={COLOURS.orange}>
                     {xs.map((x, i) => {
                       const y = ys[i]!;
-                      // A square drawn on the miss, on the side away from the line.
+                      // A square on the miss. It goes to the right of a vertical miss and below a
+                      // level one, or to the other side where it would leave the picture.
                       const [a, b] = byY ? [toY(y), toY(fit(x))] : [toX(x), toX(fit(y))];
                       const side = px(Math.abs(a - b));
-                      return byY ? (
-                        <rect key={i} x={toX(x)} y={Math.min(a, b)} width={side} height={side} />
-                      ) : (
-                        <rect key={i} x={Math.min(a, b)} y={toY(y)} width={side} height={side} />
+                      const [from, edge] = byY ? [toX(x), W] : [toY(y), H];
+                      const across = px(from + side > edge && from >= side ? from - side : from);
+                      const along = Math.min(a, b);
+                      return (
+                        <rect
+                          key={i}
+                          x={byY ? across : along}
+                          y={byY ? along : across}
+                          width={side}
+                          height={side}
+                        />
                       );
                     })}
                   </g>

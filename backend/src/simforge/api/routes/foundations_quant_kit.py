@@ -8,7 +8,7 @@ from typing import Any
 from fastapi import APIRouter
 
 from simforge.api.dependencies import Repository
-from simforge.api.routes.foundations_kit import LABEL, exact, kit_entry
+from simforge.api.routes.foundations_kit import LABEL, kit_entry
 from simforge.api.runs import Tolerance, execute
 from simforge.core import formatting as fmt
 from simforge.core.schemas import ModelInfo
@@ -70,7 +70,12 @@ FOUNDATIONS_REGRESSION = kit_entry(
     FoundationsRegressionInputs,
     FoundationsRegressionResponse,
     _regression_headline,
-    exact,
+    lambda inputs, summary: {
+        "*": Tolerance.exact(
+            "Exact fractions, each rounded once at the end, and one square root, which IEEE 754 "
+            "also rounds correctly: a replay on any CPU gives the same bits."
+        )
+    },
 )
 DISTRIBUTIONS = kit_entry(
     distributions,

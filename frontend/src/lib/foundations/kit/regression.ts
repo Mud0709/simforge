@@ -1,7 +1,7 @@
 /** IB Foundations Q2: correlation and the regression lines (Maths AA 4.4 and 4.10). */
 import { INK } from "@/lib/charts/ink";
 import { spec } from "@/lib/fields";
-import { choice, COLOURS, distinct, list, traces, whole } from "./build";
+import { choice, COLOURS, compact, distinct, list, traces } from "./build";
 import type { KitModule, KitResponses } from "./types";
 
 type R = KitResponses["quant.foundations.regression"];
@@ -21,29 +21,47 @@ const how = (r: number) => {
   return size >= 0.9 ? "well" : size >= 0.6 ? "roughly" : size >= 0.3 ? "only loosely" : null;
 };
 
+/** r with enough figures not to read as 1, or as the other side of one of those limits. */
+function sayR(r: number): string {
+  for (let sig = 3; sig <= 6; sig++) {
+    const text = compact(r, sig);
+    const read = Number(r.toPrecision(sig));
+    if (Math.abs(r) === 1 || (Math.abs(read) < 1 && how(read) === how(r))) return `r = ${text}`;
+  }
+  return `r is almost ${r > 0 ? "1" : "−1"}`;
+}
+
 function answer(run: R): string {
   const { parameters: p, result: r } = run;
   const { known, wanted, line, mean } = roles(run);
   if (r.r === null)
-    return `x says nothing about y here, because every y is ${whole(mean)}. The best guess for y is always ${whole(mean)}.`;
+    return `x says nothing about y here, because every y is ${compact(mean)}. The best guess for y is always ${compact(mean)}.`;
   const well = how(r.r);
-  const at = `At ${known} = ${whole(p.known!)} the line gives ${wanted} = ${whole(r.prediction)}`;
-  const [low, high] = distinct([r.known_low, r.known_high]);
+  const at = `At ${known} = ${compact(p.known!)} the line gives ${wanted} = ${compact(r.prediction)}`;
+  const [low, high] = distinct([r.known_low, r.known_high], compact);
   const outside = `, but the data only cover ${known} from ${low} to ${high}, so nothing shows that the line carries on that far.`;
-  if (!well)
-    return `A straight line hardly helps to predict ${wanted} from ${known}, because the points hardly follow one (r = ${whole(r.r)}). ${at}${r.inside_data ? `, about the same as just guessing the mean, ${whole(mean)}.` : outside}`;
-  const each = `Each extra 1 in ${known} goes with ${whole(Math.abs(line.gradient))} ${line.gradient > 0 ? "more" : "less"} in ${wanted}.`;
+  const few = r.n < 6 ? ` With only ${r.n} pairs, a link like this can easily be chance.` : "";
+  if (!well) {
+    // The spread of the wanted values, from what the line leaves over.
+    const spread = r.typical_miss / Math.sqrt(1 - r.r ** 2);
+    const guess =
+      Math.abs(r.prediction - mean) < 0.3 * spread
+        ? `, about the same as just guessing the mean, ${compact(mean)}.`
+        : `. The mean is ${compact(mean)}.`;
+    return `A straight line hardly helps to predict ${wanted} from ${known}, because the points hardly follow one (${sayR(r.r)}). ${at}${r.inside_data ? guess : outside}`;
+  }
+  const each = `Each extra 1 in ${known} goes with ${compact(Math.abs(line.gradient))} ${line.gradient > 0 ? "more" : "less"} in ${wanted}.`;
   const lie =
-    Math.abs(r.r) > 1 - 1e-12
+    r.typical_miss === 0
       ? "all the points lie on one straight line"
       : well === "well"
         ? "the points lie close to a straight line"
         : "the points are scattered around a straight line";
   const inside =
-    r.typical_miss > 1e-9 * Math.abs(r.prediction)
-      ? `, and the points typically miss the line by ${whole(r.typical_miss, 2)}.`
+    r.typical_miss > 0
+      ? `, and the points typically miss the line by ${compact(r.typical_miss, 2)}.`
       : ".";
-  return `${known} predicts ${wanted} ${well}, because ${lie} (r = ${whole(r.r)}). ${each} ${at}${r.inside_data ? inside : outside}`;
+  return `${known} predicts ${wanted} ${well}, because ${lie} (${sayR(r.r)}). ${each} ${at}${r.inside_data ? inside : outside}${few}`;
 }
 
 export const regression: KitModule<R> = {
@@ -66,7 +84,7 @@ export const regression: KitModule<R> = {
   tryThis: (v) =>
     v.predict === "x"
       ? [
-          "Predict x from y = 60. Then put your answer into the other line: do you get 60 back?",
+          "Predict x from y = 79. Then predict y from your answer: do you get 79 back?",
           "Make the points more scattered. What happens to the angle between the two lines?",
           "Change the data so that r = 1. Where are the two lines now?",
         ]
@@ -82,7 +100,7 @@ export const regression: KitModule<R> = {
     return {
       items: [
         { label: `Predicted ${wanted}`, value: run.result.prediction },
-        { label: "Correlation r", value: run.result.r ?? "none" },
+        { label: "Correlation r", value: run.result.r ?? "not defined" },
         { label: "Gradient", value: line.gradient },
         { label: "Intercept", value: line.intercept },
       ],

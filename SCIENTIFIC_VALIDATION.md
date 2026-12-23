@@ -3836,6 +3836,56 @@ A block that never tips; one resistive force for the whole track, and a ball tha
 end correction in pipes; motion along the line of sight only; no heat lost; an ideal gas; resistors
 that keep their resistance when hot.
 
+## IB Foundations maths, second set: regression, binomial and normal (Q2, Q3)
+
+Models `quant.foundations.{regression,distributions}` v1.0.0. Code:
+`backend/src/simforge/foundations/quant/<module>/`. Tests:
+`backend/tests/foundations/quant/test_kit_quant.py`, the two cases in `test_registry.py` and
+`test_golden_digests.py`; page text in `frontend/src/lib/foundations/kit/kit.test.ts`, pictures in
+`src/components/foundations/scenes.test.tsx`.
+
+**Status of the claims.** Regression: closed forms in exact fractions, each value rounded once.
+Probabilities: closed forms to rounding. Tries: **random**, from NumPy's PCG64 with a stored seed.
+
+### Formulas
+| Module | Formulas |
+|---|---|
+| Regression | `r = Sxy/√(Sxx Syy)`; `y = ax + b` with `a = Sxy/Sxx`; `x = cy + d` with `c = Sxy/Syy`; r² = ac |
+| Binomial | `P(X = k) = C(n, k) pᵏ (1 − p)ⁿ⁻ᵏ`; mean np, variance np(1 − p) |
+| Normal | `z = (x − μ)/σ`; the chance of a range as a difference of tails on the side where it lies |
+| Band | central 95% of Binomial(tries, P)/tries, for each number of tries **separately**: a whole run can leave it now and then |
+
+### Tested
+- **Hand-worked**: r = 151/√(42 × 830) and both lines; (210 + 252 + 210)/1024.
+- **Published**: Anscombe's four sets (y = 3.00 + 0.500x, r = 0.816); 68.27, 95.45 and 99.73%; z of 90%
+  and 97.5%; P(Z > 10) = 7.62 × 10⁻²⁴.
+- **Independent methods**: 300 random data sets against `numpy.linalg.lstsq` and Python's `statistics`;
+  500 other lines, none better; binomial chances against exact fractions from `math.comb` (n up to 1000,
+  1e-11 relative, SciPy's own error there); normal chances against `scipy.integrate.quad`.
+- **Empirical**: over 1000 seeds the 95% band holds at least 92.7% of the time (0.95 less 3.3 standard
+  errors); the band halves when the tries are multiplied by four, to 5%.
+- **The checks can fail**: a sampler with p + 0.03, or a normal shifted by 0.05 and stretched by 5%, is caught.
+- **Refusals** say what to change: lists of different length, every x the same, predicting x from a level
+  y, more successes than trials, a range that runs backwards.
+
+### Per-run checks
+| Module | Checks |
+|---|---|
+| Regression | `misses_cancel`, `misses_unrelated` (true only for the best line); `r_from_floats` |
+| Distributions | `two_ways`; `mean_np` or `inverse`; **statistical**, each with a false-alarm rate of about 10⁻⁶: `all_successes`, or `average` and `squares`; `hits` |
+
+`two_ways` compares to 10⁻¹² of 1, so it says nothing about the digits of a far tail; the tests cover those.
+
+### What the pages say in words
+"Well", "roughly", "loosely" and "hardly" are a rule of thumb for |r| (0.9, 0.6, 0.3), and the page says
+so. "Luck starts to even out" means ten hits and ten misses expected, also a rule of thumb. "Four times
+as many tries" for half the gap is the large-number limit, and is said only from that point on.
+
+### Known limitations
+Straight lines only; no test of whether r could be chance (the Quant Lab's correlation page has one); a
+fixed chance p and independent trials; a real quantity such as height is only roughly normal. The syllabus
+references come from secondary sources, not the official guide.
+
 ## `quant.dataset_profile` v1.0.0: CSV import and descriptive profile
 
 ### What it computes, and what it does not

@@ -5,6 +5,7 @@ import { type FormEvent, type ReactNode, memo, useMemo, useState } from "react";
 import { ApiError, simulateKit } from "@/lib/api/client";
 import { type NumericFieldSpec, validateField } from "@/lib/fields";
 import { formatSig } from "@/lib/format";
+import { count } from "@/lib/workspace/answers/words";
 import { KIT, kitModule } from "@/lib/foundations/kit";
 import { readList } from "@/lib/foundations/kit/build";
 import { named } from "@/lib/foundations/kit/names";
@@ -143,7 +144,7 @@ export function KitLab({ id }: { id: KitId }) {
             id={`note-${f.name}`}
             role={error ? "alert" : undefined}
           >
-            {error ?? hint ?? `${readList(text, f).values.length} values read.`}
+            {error ?? hint ?? `${count(readList(text, f).values.length, "value")} read.`}
           </p>
         </div>
       );

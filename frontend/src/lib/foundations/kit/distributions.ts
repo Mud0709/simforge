@@ -24,16 +24,35 @@ export function range({ parameters: p }: R): string {
     : `on ${p.least} to ${p.most} successes`;
 }
 
-const asPercent = (v: number, sig: number) => `${num(100 * v, sig)}%`;
+/** The most tries the page allows. */
+const MOST_TRIES = 1e5;
+/** Tries needed for about ten hits and ten misses, from which on the share settles steadily. */
+const ENOUGH = 10;
+
+function asPercent(v: number, sig: number): string {
+  if (v > 0 && v < 1e-6) return "less than 0.0001%";
+  if (v < 1 && v > 1 - 1e-6) return "more than 99.9999%";
+  return `${num(100 * v, sig)}%`;
+}
 
 function answer(run: R): string {
   const { parameters: p, result: r } = run;
   const [share, exact] = distinct([r.share, r.probability], asPercent);
   const start = `After ${p.tries!.toLocaleString("en")} tries, ${share} landed ${range(run)}`;
-  if (r.band_low === r.band_high)
-    return `${start}. The formula says that is ${r.probability > 0.5 ? "all but certain" : "next to impossible"} (${exact}), so luck has nothing to even out here.`;
+  const rarer = Math.min(r.probability, 1 - r.probability);
+  if (rarer < 1e-12)
+    return `${start}. The formula says that is ${rarer === 0 ? "" : "practically "}${r.probability > 0.5 ? "certain" : "impossible"} (${exact}), so luck has nothing to even out here.`;
+  if (rarer * p.tries! < ENOUGH) {
+    const need = ENOUGH / rarer;
+    const unit = 10 ** Math.floor(Math.log10(need));
+    const when =
+      need > MOST_TRIES
+        ? "It would take more tries than this page allows."
+        : `Luck starts to even out after about ${(Math.ceil(need / unit) * unit).toLocaleString("en")} tries.`;
+    return `${start}, and the exact chance is ${exact}. Luck still rules here: ${p.tries!.toLocaleString("en")} tries are too few to show a chance like that well. ${when}`;
+  }
   const off = Math.max(r.probability - r.band_low, r.band_high - r.probability);
-  return `${start}, and the exact chance is ${exact}. Luck never evens out completely, but with this many tries the share is within ${num(100 * off, 2)} percentage points of the exact chance 95% of the time. To halve that gap you need about four times as many tries.`;
+  return `${start}, and the exact chance is ${exact}. Luck never evens out completely, but with this many tries the share is within ${num(100 * off, 2)} percentage points of the exact chance at least 95% of the time. To halve that gap you need about four times as many tries.`;
 }
 
 /** Bars of the tries, with what was expected drawn over them. */
@@ -54,7 +73,8 @@ function bars(run: R): Data[] {
       },
     },
   ];
-  if (p.kind === "normal")
+  // On a phone more than a few dozen dots would run together.
+  if (p.kind === "normal" || exact.x.length > 40)
     drawn.push({
       x: exact.x,
       y: exact.y,
@@ -177,7 +197,7 @@ export const distributions: KitModule<R> = {
     v.kind === "normal"
       ? [
           "Count one standard deviation either side of the mean. Then two, then three.",
-          "Double σ and the width of the range together. What happens to the exact chance?",
+          "Double σ, and make the range twice as wide around the same middle. What happens to the exact chance?",
           "Try 10 tries, then 100, then 10,000. When does the shape become clear?",
         ]
       : [
@@ -208,7 +228,7 @@ export const distributions: KitModule<R> = {
     },
   ],
   charts: (run) => {
-    const { parameters: p, lines } = run;
+    const { parameters: p, result: r, lines } = run;
     const isNormal = p.kind === "normal";
     return [
       {
@@ -220,8 +240,9 @@ export const distributions: KitModule<R> = {
           yaxis: { title: { text: "Share of the tries" }, rangemode: "tozero" },
         },
         note: isNormal
-          ? "Each bar is a quarter of a standard deviation wide. The shaded part is your range."
-          : "Blue bars are in your range.",
+          ? `Each bar is a quarter of a standard deviation wide. ${area(run).length ? "The shaded part is your range." : "Your range is too far out to fit on this graph."}`
+          : "Blue bars are in your range." +
+            (r.in_range!.includes(true) ? "" : " It is too rare to show here."),
       },
       {
         tab: "Luck evening out",

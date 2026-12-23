@@ -46,6 +46,8 @@ in Part 8, without solutions on purpose: send me your working and I'll give feed
 - [Part 16 — Backtesting a trading rule honestly (roadmap 6.1)](#part-16--backtesting-a-trading-rule-honestly-roadmap-61)
 - [Part 17 — Out-of-sample testing, and how sure a Sharpe ratio is (roadmap 6.2)](#part-17--out-of-sample-testing-and-how-sure-a-sharpe-ratio-is-roadmap-62)
 - [Part 18 — Overfitting: why the best backtest flatters, and how to deflate it (roadmap 6.3-6.4)](#part-18--overfitting-why-the-best-backtest-flatters-and-how-to-deflate-it-roadmap-63-64)
+- [Part 19 — IB Foundations Q2: can one thing predict the other?](#part-19--ib-foundations-q2-can-one-thing-predict-the-other)
+- [Part 20 — IB Foundations Q3: how many tries until luck evens out?](#part-20--ib-foundations-q3-how-many-tries-until-luck-evens-out)
 - [Changelog](#changelog)
 
 ---
@@ -2186,7 +2188,147 @@ it charges for 7 tries as if they were independent.
    best one's expected Sharpe ratio passes 1.0 a year over 1,000 daily prices (q = 252)?
 
 
+## Part 19 — IB Foundations Q2: can one thing predict the other?
+
+*Track A (IB Foundations), Maths AA 4.4 and 4.10. Page: `/foundations/quant/correlation`. Model
+`quant.foundations.regression`.* Part 13 fits lines too, and asks how sure the slope is. This page
+stays with what a graphic calculator gives you, and with what those numbers mean.
+
+### 19.1 r: how close to a line? **[IB Maths]**
+Take each point's distance from the mean point: `x − mean x` across and `y − mean y` up. If the two
+are usually both positive or both negative, their products add up to a large positive number. That sum
+is Sxy. Dividing by `√(Sxx·Syy)` removes the units, and leaves a number from −1 to 1: r.
+
+The starting data are eight made-up students: hours of revision and test scores. Mean x is 4.5 and
+mean y is 61. Sxx = 42, Sxy = 151 and Syy = 830, so
+
+`r = 151/√(42 × 830) = 0.809`
+
+r has no unit, so measuring in minutes instead of hours changes nothing. What it can't see is a
+curve: points on a perfect U can have r = 0.
+
+### 19.2 Which line is best?
+A line misses most points. Draw a square on each miss. The best line is the one whose squares have the
+smallest total area. The moving picture shows this: the line turns about the mean point, goes past the
+best position and comes back, and the total under the picture falls to its lowest value and stops.
+
+The best line always goes through the mean point, and its gradient is `a = Sxy/Sxx`. Here
+`a = 151/42 = 3.60`: each extra hour goes with 3.6 more marks. The intercept `b = 61 − 4.5a = 44.8`
+is what the line gives at zero hours. That only means something if zero is near your data.
+
+<!-- src: backend/src/simforge/foundations/quant/regression/model.py:68-75 -->
+```python
+def _fit(known: Sequence[Fraction], wanted: Sequence[Fraction]) -> tuple[Fraction, Fraction]:
+    """Gradient and intercept of the least-squares line that predicts ``wanted``."""
+    n = len(known)
+    mean_k, mean_w = sum(known, Fraction(0)) / n, sum(wanted, Fraction(0)) / n
+    s_kw = sum(((k - mean_k) * (w - mean_w) for k, w in zip(known, wanted, strict=True)), 0)
+    s_kk = sum(((k - mean_k) ** 2 for k in known), 0)
+    gradient = Fraction(s_kw) / s_kk
+    return gradient, mean_w - gradient * mean_k
+```
+
+The names are `known` and `wanted`, not x and y, because the same function makes both lines. The
+numbers are `Fraction`s, so 0.1 is one tenth and nothing is rounded until the end.
+
+### 19.3 Two lines, two jobs
+The y-on-x line makes the **vertical** misses small, so use it to predict y. To predict x, use the
+x-on-y line, which makes the **horizontal** misses small. They are different lines unless r is 1 or
+−1. Try it: from y = 79 the x-on-y line gives x = 7.77. Put 7.77 into the other line and you get 72.8,
+not 79. Neither line is wrong. Each answers its own question.
+
+Multiply the two gradients and you get r² exactly: `(Sxy/Sxx)(Sxy/Syy) = Sxy²/(Sxx·Syy)`.
+
+### 19.4 When not to trust it
+- **Outside the data** (extrapolation). At 20 hours the line promises 117 marks. The data stop at 8.
+- **Few points.** With three unrelated pairs, |r| is above 0.9 more than a quarter of the time.
+- **One odd point.** Change the last score to 20 and r falls from 0.809 to −0.08.
+- **Cause.** Students who revise more may also sleep more, or like the subject more.
+
+### 19.5 How we know it works
+Hand-worked values; the published answers of Anscombe's four data sets, which share a line and an r
+but look nothing alike; 300 random data sets against NumPy and Python's `statistics` module; and 500
+other lines, none of which beats the best one. Every run also checks that the misses add up to 0 and
+have no link left with the known quantity, which is true for the best line only.
+
+> **Checkpoint 19.** r = 0.95 between ice-cream sales and drownings. What does r tell you, and what
+> doesn't it?
+
+### Exercises (no solutions)
+1. By hand, find r and both lines for (1, 2), (2, 3), (3, 7). Check them on the page.
+2. Make a data set of five points with r = 0 that anyone would call strongly linked.
+3. Add 10 to every y. Which of r, a and b change? Then double every x. Say why before you run it.
+
+---
+
+## Part 20 — IB Foundations Q3: how many tries until luck evens out?
+
+*Track A (IB Foundations), Maths AA 4.8, 4.9 and 4.12. Page: `/foundations/quant/distributions`.
+Model `quant.foundations.distributions`.*
+
+### 20.1 One try, many tries **[IB Maths]**
+Flip ten coins and count the heads. That count is one **try**. You could get 3 or 8. Do it 1000 times
+and the counts pile up into a shape: about a quarter of them are 5, and almost none are 0 or 10. The
+page plays this as a film, with the shape that the formula expects drawn as an outline.
+
+### 20.2 Counting: the binomial distribution
+Each of n trials succeeds with chance p, and the trials don't affect each other. The chance of exactly
+k successes is `C(n, k)·pᵏ·(1 − p)ⁿ⁻ᵏ`: the chance of one such pattern, times the number of patterns.
+For ten coins, `P(5) = 252/1024 = 24.6%`, and `P(4 to 6) = (210 + 252 + 210)/1024 = 65.6%`. The mean is
+np = 5 and the variance np(1 − p) = 2.5.
+
+### 20.3 Measuring: the normal distribution
+Heights aren't counted, they are measured, so ask for a **range** instead of one exact value. The
+chance is the area under the curve. `z = (x − μ)/σ` says how many standard deviations x is from the
+mean, and every normal distribution has the same chances in terms of z: 68.3% within 1, 95.4% within 2,
+99.7% within 3. Going backwards, from a chance to a value, is what a calculator calls the inverse
+normal: 90% of values lie below μ + 1.28σ.
+
+### 20.4 Does luck even out?
+Not completely. The *share* of tries in your range gets closer to the exact chance, but slowly. After
+1000 tries of the coins it is within 3 percentage points at least 95% of the time. For half that gap
+you need four times the tries, because the gap goes as `1/√(tries)`.
+
+A common mistake is to think that luck pays you back, so that tails is due after five heads. It isn't.
+The five heads are still there after 10,000 flips. They just stop mattering.
+
+Rare results need more patience. A chance of 1 in 1000 needs about 10,000 tries before you have seen
+ten of them, and until then the share jumps about. The page says so when that is the case.
+
+### 20.5 Where the band comes from
+The number of tries that land in your range is itself binomial: each try is a hit with the exact
+chance. So the band needs no approximation. The same idea gives the check on every run:
+
+<!-- src: backend/src/simforge/foundations/quant/distributions/model.py:95-97 -->
+```python
+def _count_limits(n: int, p: float) -> tuple[float, float]:
+    """The central range of Binomial(n, p) that a run leaves with chance at most FALSE_ALARM."""
+    return float(binom.ppf(FALSE_ALARM / 2, n, p)), float(binom.isf(FALSE_ALARM / 2, n, p))
+```
+
+A hit count outside these limits would happen to correct code about once in a million runs. That makes
+it a **statistical** check: passing it is evidence, not proof. The unit tests feed the model a slightly
+unfair coin and make sure that the check notices.
+
+### 20.6 How we know it works
+The chances are compared with exact fractions built from `math.comb`, with SciPy integrating the
+normal curve, and with the 68-95-99.7 values. Over 1000 different seeds the band is tested to hold at
+least as often as it says.
+
+> **Checkpoint 20.** A coin has landed heads 60 times in 100. You flip it 900 more times and it behaves
+> fairly from now on. Roughly what share of heads do you expect at the end, and did luck "pay back"?
+
+### Exercises (no solutions)
+1. A test has 10 questions with 4 options each. What is the chance of 5 or more by guessing? Check it.
+2. Keep p = 0.5 and raise n from 10 to 50 to 200. Which distribution do the bars start to look like?
+3. How many tries bring the share within half a percentage point for the coins? Predict it from the
+   rule of four, then try.
+
+---
+
 ## Changelog
+- **2026-12-23 (IB Foundations Q2-Q3):** Parts 19 and 20 added: correlation and both regression lines,
+  and the binomial and normal distributions met by chance.
 - **2026-12-11 (roadmap 6.3-6.4):** Part 18 added: overfitting by search (the coin experiment),
   reading the in- and out-of-sample heatmaps and the rank correlation, E[max of N] and the best
   Sharpe ratio expected on noise, the shuffle null and its p-value (an exactly valid test), PSR and DSR (and why

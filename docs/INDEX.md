@@ -16,7 +16,7 @@ is in `CLAUDE.md`).
 - 323-333: 6. Pausing and resuming
 - 334-343: 7. Reply at the end of a tick
 
-## `ARCHITECTURE.md` (1242 lines)
+## `ARCHITECTURE.md` (1244 lines)
 - 7-19: System overview
 - 20-148: Repository layout
 - 149-1129: Key decisions
@@ -57,18 +57,18 @@ is in `CLAUDE.md`).
   - 1048-1077: 36. A kinetic-theory gas: an event-queue engine beside 4.2's, statistics with stated error rates (roadmap 4.5)
   - 1078-1114: 34. IB Foundations live in their own area, on the same studio core (Track A)
   - 1115-1129: 37. The later IB Foundations modules share one kit (Track A)
-- 1130-1221: API endpoints
-- 1222-1238: Adding a new model (the intended pattern)
-- 1239-1242: Deliberately not included (yet)
+- 1130-1223: API endpoints
+- 1224-1240: Adding a new model (the intended pattern)
+- 1241-1244: Deliberately not included (yet)
 
-## `README.md` (444 lines)
-- 16-387: What works today
-- 388-407: Quick start (macOS or Linux)
-- 408-423: Checks
-- 424-436: Project layout
-- 437-444: Engineering standards
+## `README.md` (449 lines)
+- 16-392: What works today
+- 393-412: Quick start (macOS or Linux)
+- 413-428: Checks
+- 429-441: Project layout
+- 442-449: Engineering standards
 
-## `ROADMAP.md` (227 lines)
+## `ROADMAP.md` (226 lines)
 - 25-75: Capability map: what each lab will eventually contain
   - 30-41: Physics Lab
   - 42-52: Economy Lab
@@ -82,9 +82,9 @@ is in `CLAUDE.md`).
 - 152-165: Phase 5: Quant Research Lab, data, statistics and forecasting ✅
 - 166-177: Phase 6: Quant Research Lab, backtesting and overfitting ✅
 - 178-188: Phase 7: Integration and visual polish ⏳
-- 189-227: Track A: IB Foundations (ADDITIVE) ⏳
+- 189-226: Track A: IB Foundations (ADDITIVE) ⏳
 
-## `SCIENTIFIC_VALIDATION.md` (4862 lines)
+## `SCIENTIFIC_VALIDATION.md` (4912 lines)
 - 6-29: Principles
 - 30-203: `physics.projectile` v1.1.0: projectile motion with linear drag
   - 35-46: Model
@@ -319,88 +319,94 @@ is in `CLAUDE.md`).
   - 3816-3826: Per-run checks
   - 3827-3833: The pictures
   - 3834-3838: Known limitations
-- 3839-3926: `quant.dataset_profile` v1.0.0: CSV import and descriptive profile
-  - 3841-3847: What it computes, and what it does not
-  - 3848-3863: Definitions
-  - 3864-3880: Numerical-analysis issues handled
-  - 3881-3896: What is tested (`backend/tests/quant/`, `tests/api/test_quant_api.py`; 226 tests)
-  - 3897-3903: Per-run checks shown in the app
-  - 3904-3908: Observed (2026-10-16; Python 3.12.3, NumPy 2.5.4)
-  - 3909-3926: Limitations
-- 3927-3971: `quant.data.clean` v1.0.0: cleaning recipes (roadmap 5.1)
-  - 3929-3938: What it computes, and what it does not
-  - 3939-3947: Definitions that matter for later steps
-  - 3948-3959: What is tested (`backend/tests/quant/data/`, `tests/api/test_quant_clean_api.py`)
-  - 3960-3965: Per-run checks
-  - 3966-3971: Measured cost (2026-12-10, cloud CPU)
-- 3972-4027: `quant.data.explore` v1.0.0: exploration (roadmap 5.2)
-  - 3974-3986: What it computes, and what it does not
-  - 3987-4015: What is tested (`backend/tests/quant/data/test_explore.py`, `tests/api/test_quant_explore_api.py`)
-  - 4016-4019: Per-run checks
-  - 4020-4027: Measured cost (2026-12-10, cloud CPU)
-- 4028-4070: `quant.stats.correlation` v1.0.0: correlation with p-values and intervals (roadmap 5.3)
-  - 4030-4044: What it computes, and what it does not
-  - 4045-4061: What is tested (`backend/tests/quant/stats/test_correlation.py`, `tests/api/test_quant_correlation_api.py`)
-  - 4062-4066: Per-run checks
-  - 4067-4070: Measured cost (2026-12-10, cloud CPU)
-- 4071-4108: `quant.stats.correlation.coverage` v1.0.0: interval coverage by simulation (roadmap 5.3)
-  - 4073-4083: What it computes, and what it does not
-  - 4084-4099: What is tested (`backend/tests/quant/stats/test_coverage.py`, `tests/api/test_quant_correlation_api.py`)
-  - 4100-4104: Per-run checks
-  - 4105-4108: Measured cost (2026-12-10, cloud CPU)
-- 4109-4186: `quant.stats.ols` v1.0.0: linear regression with classical and robust errors (roadmap 5.4)
-  - 4111-4140: What it computes, and what it does not
-  - 4141-4177: What is tested (`backend/tests/quant/stats/test_ols.py`, `test_ols_diagnostics.py`, `test_ols_model.py`, `tests/api/test_quant_ols_api.py`)
-  - 4178-4182: Per-run checks
-  - 4183-4186: Measured cost (2026-12-10, cloud CPU)
-- 4187-4220: `quant.stats.ols.coverage` v1.0.0: coverage of regression intervals by simulation (roadmap 5.4)
-  - 4189-4197: What it computes, and what it does not
-  - 4198-4210: What is tested (`backend/tests/quant/stats/test_ols_coverage.py`, `tests/api/test_quant_ols_api.py`)
-  - 4211-4216: Per-run checks
-  - 4217-4220: Measured cost (2026-12-10, cloud CPU)
-- 4221-4297: `quant.series.analyse` v1.0.0: time-series analysis (roadmap 5.5)
-  - 4223-4251: What it computes, and what it does not
-  - 4252-4287: What is tested (`backend/tests/quant/series/`, `tests/api/test_quant_series_api.py`)
-  - 4288-4293: Per-run checks
-  - 4294-4297: Measured cost (2026-12-10, cloud CPU)
-- 4298-4384: `quant.series.forecast` v1.0.0: forecasting against baselines (roadmap 5.6)
-  - 4300-4332: What it computes, and what it does not
-  - 4333-4358: Coverage simulation: `quant.series.forecast.coverage` v1.0.0
-  - 4359-4372: What is tested (`backend/tests/quant/series/test_forecast*.py`, `test_evaluate.py`, `tests/api/test_quant_forecast_api.py`)
-  - 4373-4378: Per-run checks
-  - 4379-4384: Measured cost (2026-12-11, cloud CPU)
-- 4385-4440: `quant.backtest.run` v1.0.0: the backtest engine (roadmap 6.1)
-  - 4387-4415: What it computes, and what it does not
-  - 4416-4428: What is tested (`backend/tests/quant/backtest/test_engine.py`, `tests/api/test_quant_backtest_api.py`, `tests/api/test_backtest_limits.py`, `tests/quant/test_samples.py`)
-  - 4429-4433: Per-run checks
-  - 4434-4440: Measured cost (2026-12-11, cloud CPU)
-- 4441-4496: `quant.backtest.walk_forward` v1.0.0: out-of-sample validation and Sharpe intervals (roadmap 6.2)
-  - 4443-4466: What it computes, and what it does not
-  - 4467-4477: What is tested (`tests/quant/backtest/test_uncertainty.py`, `test_walk_forward.py`, `tests/api/test_quant_backtest_wf_api.py`, `tests/api/test_backtest_limits.py`)
-  - 4478-4483: Per-run checks
-  - 4484-4491: Measured cost (2026-12-11, cloud CPU)
-  - 4492-4496: Observed, not derived
-- 4497-4524: `quant.backtest.walk_forward.coverage` v1.0.0: coverage of Sharpe-ratio intervals (roadmap 6.2)
-- 4525-4584: `quant.backtest.overfit` v1.0.0: overfitting dashboard and the deflated Sharpe ratio (roadmaps 6.3-6.4)
-  - 4527-4550: What it computes, and what it does not
-  - 4551-4564: What is tested (`tests/quant/backtest/test_overfit.py`, `tests/api/test_quant_backtest_overfit_api.py`, `tests/api/test_backtest_limits.py`)
-  - 4565-4570: Per-run checks
-  - 4571-4579: Measured cost (2026-12-11, cloud CPU)
-  - 4580-4584: Observed, not derived
-- 4585-4643: `quant.foundations.descriptive` v1.0.0: describing data the IB way (IB Foundations Q1)
-  - 4592-4613: What it computes, and how each number is obtained
-  - 4614-4635: Proved, tested
-  - 4636-4643: Limitations
-- 4644-4737: Reproducibility and replay (run record v2, roadmap 1.4)
-  - 4673-4717: Declared tolerances (used only when the digests are unavailable or differ)
-  - 4718-4729: Tests
-  - 4730-4737: Known limitations
-- 4738-4862: Comparison and export (roadmap 1.6)
-  - 4747-4781: Recomputed series: the digest says whether they are exact
-  - 4782-4810: CSV: what is written is the number that was computed
-  - 4811-4818: JSON export
-  - 4819-4852: The comparison: differences, not verdicts
-  - 4853-4862: Limitations
+- 3839-3888: IB Foundations maths, second set: regression, binomial and normal (Q2, Q3)
+  - 3850-3857: Formulas
+  - 3858-3870: Tested
+  - 3871-3878: Per-run checks
+  - 3879-3883: What the pages say in words
+  - 3884-3888: Known limitations
+- 3889-3976: `quant.dataset_profile` v1.0.0: CSV import and descriptive profile
+  - 3891-3897: What it computes, and what it does not
+  - 3898-3913: Definitions
+  - 3914-3930: Numerical-analysis issues handled
+  - 3931-3946: What is tested (`backend/tests/quant/`, `tests/api/test_quant_api.py`; 226 tests)
+  - 3947-3953: Per-run checks shown in the app
+  - 3954-3958: Observed (2026-10-16; Python 3.12.3, NumPy 2.5.4)
+  - 3959-3976: Limitations
+- 3977-4021: `quant.data.clean` v1.0.0: cleaning recipes (roadmap 5.1)
+  - 3979-3988: What it computes, and what it does not
+  - 3989-3997: Definitions that matter for later steps
+  - 3998-4009: What is tested (`backend/tests/quant/data/`, `tests/api/test_quant_clean_api.py`)
+  - 4010-4015: Per-run checks
+  - 4016-4021: Measured cost (2026-12-10, cloud CPU)
+- 4022-4077: `quant.data.explore` v1.0.0: exploration (roadmap 5.2)
+  - 4024-4036: What it computes, and what it does not
+  - 4037-4065: What is tested (`backend/tests/quant/data/test_explore.py`, `tests/api/test_quant_explore_api.py`)
+  - 4066-4069: Per-run checks
+  - 4070-4077: Measured cost (2026-12-10, cloud CPU)
+- 4078-4120: `quant.stats.correlation` v1.0.0: correlation with p-values and intervals (roadmap 5.3)
+  - 4080-4094: What it computes, and what it does not
+  - 4095-4111: What is tested (`backend/tests/quant/stats/test_correlation.py`, `tests/api/test_quant_correlation_api.py`)
+  - 4112-4116: Per-run checks
+  - 4117-4120: Measured cost (2026-12-10, cloud CPU)
+- 4121-4158: `quant.stats.correlation.coverage` v1.0.0: interval coverage by simulation (roadmap 5.3)
+  - 4123-4133: What it computes, and what it does not
+  - 4134-4149: What is tested (`backend/tests/quant/stats/test_coverage.py`, `tests/api/test_quant_correlation_api.py`)
+  - 4150-4154: Per-run checks
+  - 4155-4158: Measured cost (2026-12-10, cloud CPU)
+- 4159-4236: `quant.stats.ols` v1.0.0: linear regression with classical and robust errors (roadmap 5.4)
+  - 4161-4190: What it computes, and what it does not
+  - 4191-4227: What is tested (`backend/tests/quant/stats/test_ols.py`, `test_ols_diagnostics.py`, `test_ols_model.py`, `tests/api/test_quant_ols_api.py`)
+  - 4228-4232: Per-run checks
+  - 4233-4236: Measured cost (2026-12-10, cloud CPU)
+- 4237-4270: `quant.stats.ols.coverage` v1.0.0: coverage of regression intervals by simulation (roadmap 5.4)
+  - 4239-4247: What it computes, and what it does not
+  - 4248-4260: What is tested (`backend/tests/quant/stats/test_ols_coverage.py`, `tests/api/test_quant_ols_api.py`)
+  - 4261-4266: Per-run checks
+  - 4267-4270: Measured cost (2026-12-10, cloud CPU)
+- 4271-4347: `quant.series.analyse` v1.0.0: time-series analysis (roadmap 5.5)
+  - 4273-4301: What it computes, and what it does not
+  - 4302-4337: What is tested (`backend/tests/quant/series/`, `tests/api/test_quant_series_api.py`)
+  - 4338-4343: Per-run checks
+  - 4344-4347: Measured cost (2026-12-10, cloud CPU)
+- 4348-4434: `quant.series.forecast` v1.0.0: forecasting against baselines (roadmap 5.6)
+  - 4350-4382: What it computes, and what it does not
+  - 4383-4408: Coverage simulation: `quant.series.forecast.coverage` v1.0.0
+  - 4409-4422: What is tested (`backend/tests/quant/series/test_forecast*.py`, `test_evaluate.py`, `tests/api/test_quant_forecast_api.py`)
+  - 4423-4428: Per-run checks
+  - 4429-4434: Measured cost (2026-12-11, cloud CPU)
+- 4435-4490: `quant.backtest.run` v1.0.0: the backtest engine (roadmap 6.1)
+  - 4437-4465: What it computes, and what it does not
+  - 4466-4478: What is tested (`backend/tests/quant/backtest/test_engine.py`, `tests/api/test_quant_backtest_api.py`, `tests/api/test_backtest_limits.py`, `tests/quant/test_samples.py`)
+  - 4479-4483: Per-run checks
+  - 4484-4490: Measured cost (2026-12-11, cloud CPU)
+- 4491-4546: `quant.backtest.walk_forward` v1.0.0: out-of-sample validation and Sharpe intervals (roadmap 6.2)
+  - 4493-4516: What it computes, and what it does not
+  - 4517-4527: What is tested (`tests/quant/backtest/test_uncertainty.py`, `test_walk_forward.py`, `tests/api/test_quant_backtest_wf_api.py`, `tests/api/test_backtest_limits.py`)
+  - 4528-4533: Per-run checks
+  - 4534-4541: Measured cost (2026-12-11, cloud CPU)
+  - 4542-4546: Observed, not derived
+- 4547-4574: `quant.backtest.walk_forward.coverage` v1.0.0: coverage of Sharpe-ratio intervals (roadmap 6.2)
+- 4575-4634: `quant.backtest.overfit` v1.0.0: overfitting dashboard and the deflated Sharpe ratio (roadmaps 6.3-6.4)
+  - 4577-4600: What it computes, and what it does not
+  - 4601-4614: What is tested (`tests/quant/backtest/test_overfit.py`, `tests/api/test_quant_backtest_overfit_api.py`, `tests/api/test_backtest_limits.py`)
+  - 4615-4620: Per-run checks
+  - 4621-4629: Measured cost (2026-12-11, cloud CPU)
+  - 4630-4634: Observed, not derived
+- 4635-4693: `quant.foundations.descriptive` v1.0.0: describing data the IB way (IB Foundations Q1)
+  - 4642-4663: What it computes, and how each number is obtained
+  - 4664-4685: Proved, tested
+  - 4686-4693: Limitations
+- 4694-4787: Reproducibility and replay (run record v2, roadmap 1.4)
+  - 4723-4767: Declared tolerances (used only when the digests are unavailable or differ)
+  - 4768-4779: Tests
+  - 4780-4787: Known limitations
+- 4788-4912: Comparison and export (roadmap 1.6)
+  - 4797-4831: Recomputed series: the digest says whether they are exact
+  - 4832-4860: CSV: what is written is the number that was computed
+  - 4861-4868: JSON export
+  - 4869-4902: The comparison: differences, not verdicts
+  - 4903-4912: Limitations
 
 ## `docs/ECONOMY_LEARNING_GUIDE.md` (2489 lines)
 - 17-62: How to use this guide
@@ -667,19 +673,19 @@ is in `CLAUDE.md`).
 - 876-884: Authorship ledger
 - 885-892: Review log
 
-## `docs/IB_FOUNDATIONS.md` (653 lines)
+## `docs/IB_FOUNDATIONS.md` (658 lines)
 - 11-18: Purpose
 - 19-34: Preservation rule (non-negotiable)
 - 35-70: Syllabus sources and their limits
 - 71-93: Model identities vs claims about the real world
-- 94-589: Catalogue
+- 94-595: Catalogue
   - 100-316: Economics
   - 317-546: Physics
-  - 547-589: Quant (IB Mathematics: analysis and approaches)
-- 590-605: Prioritised shortlist
-- 606-623: How the two tracks coexist
-- 624-636: Product structure (proposed)
-- 637-653: Sources
+  - 547-595: Quant (IB Mathematics: analysis and approaches)
+- 596-610: Prioritised shortlist
+- 611-628: How the two tracks coexist
+- 629-641: Product structure (proposed)
+- 642-658: Sources
 
 ## `docs/LEARNING_GUIDE.md` (7588 lines)
 - 30-155: How to use this guide
@@ -1056,126 +1062,141 @@ is in `CLAUDE.md`).
 - 485-493: Roadmap 1.1: Economy Lab, Solow growth model
 - 494-500: Phase 0: Physics foundation, integrator study and angle sweep
 
-## `docs/QUANT_LEARNING_GUIDE.md` (2238 lines)
-- 18-52: How to use this guide
-  - 29-52: Contents
-- 53-78: Part 0 — What the Quant Lab does now, and where it is going
-- 79-111: Part 1 — The journey of a file
-- 112-196: Part 2 — Parsing: from bytes to a table of text
-  - 114-125: 2.1 Bytes are not text **[IB CS-ish]**
-  - 126-149: 2.2 What CSV actually is
-  - 150-196: 2.3 Never repair silently
-- 197-271: Part 3 — Type inference: what is each value?
-  - 199-237: 3.1 Cells first
-  - 238-249: 3.2 The ambiguous cases, and the decision for each
-  - 250-257: 3.3 Columns
-  - 258-271: 3.4 Overrides never change the data
-- 272-322: Part 4 — Missing values and duplicates
-  - 274-289: 4.1 How "missing" is represented
-  - 290-322: 4.2 Duplicates: exact, counted, not removed
-- 323-445: Part 5 — The statistics, and two numerical traps
-  - 325-356: 5.1 The definitions **[IB Maths]**
-  - 357-396: 5.2 Trap 1: overflow **[Beyond IB]**
-  - 397-429: 5.3 Trap 2: answers that do not fit
-  - 430-445: 5.4 How we know the numbers are right
-- 446-614: Part 6 — Validation, security and privacy decisions
-  - 448-459: 6.1 Uploaded files are untrusted input
-  - 460-518: 6.2 Two size limits, and why base64 makes them different
-  - 519-582: 6.3 Identity: what a hash proves, and what it does not **[IB CS-ish]**
-  - 583-596: 6.4 Privacy: keep as little as possible
-  - 597-614: 6.5 Exporting and comparing a profile (roadmap 1.6)
-- 615-643: Part 7 — What was reused, and what was not
-- 644-671: Part 8 — Exercises
-- 672-764: Part 9 — IB Foundations Q1: describing data the IB way
-  - 679-684: 9.1 What you put in, what you get **[IB Maths]**
-  - 685-709: 9.2 The IB's quartiles: medians of halves
-  - 710-717: 9.3 σ divides by n, s by n − 1
-  - 718-723: 9.4 Outliers and box plots
-  - 724-734: 9.5 Transformations: y = a x + b
-  - 735-744: 9.6 Exact arithmetic, and why 0.1 means one tenth **[Beyond IB]**
-  - 745-756: 9.7 How we know it is right
-  - 757-764: 9.8 Exercises (no solutions on purpose)
-- 765-845: Part 10 — Cleaning recipes (roadmap 5.1)
-  - 767-781: 10.1 Why a recipe, not an edit
-  - 782-794: 10.2 The eleven steps
-  - 795-812: 10.3 Filling is not measuring
-  - 813-818: 10.4 Sorting fairly
-  - 819-825: 10.5 Privacy: a recipe is part of the data
-  - 826-837: 10.6 How we know it works
-  - 838-845: Exercises (no solutions)
-- 846-930: Part 11 — Exploring the cleaned table (roadmap 5.2)
-  - 848-855: 11.1 Look before you model
-  - 856-867: 11.2 Drawing a subset, honestly
-  - 868-892: 11.3 Lag-1 autocorrelation: does each value resemble the next?
-  - 893-900: 11.4 Gaps in time
-  - 901-908: 11.5 Why "centring" needs care
-  - 909-921: 11.6 How we know it works
-  - 922-930: Exercises (no solutions)
-- 931-1081: Part 12 — Correlation, and how far to trust its interval (roadmap 5.3)
-  - 933-962: 12.1 What r measures, and what it does not
-  - 963-969: 12.2 Missing values: pairwise, with n per pair
-  - 970-996: 12.3 The p-value: "how surprising, if there were no correlation?"
-  - 997-1025: 12.4 The interval: Fisher's z trick
-  - 1026-1057: 12.5 What "95 %" means: a simulation that counts
-  - 1058-1071: 12.6 How we know it works
-  - 1072-1081: Exercises (no solutions)
-- 1082-1321: Part 13 — Regression with honest standard errors (roadmap 5.4)
-  - 1084-1111: 13.1 The idea: the line that misses least
-  - 1112-1126: 13.2 How much of the variation is fitted: R², and what it is not
-  - 1127-1155: 13.3 Standard errors, t, p and intervals (classical)
-  - 1156-1198: 13.4 When the spread is not constant: robust (HC) standard errors
-  - 1199-1219: 13.5 Which interval keeps its promise? A simulation
-  - 1220-1248: 13.6 Diagnostics: is the straight line reasonable?
-  - 1249-1286: 13.7 Getting the digits right
-  - 1287-1296: 13.8 What regression cannot tell you
-  - 1297-1310: 13.9 How we know it works
-  - 1311-1321: Exercises (no solutions)
-- 1322-1515: Part 14 — Time series: memory, stationarity and seasons (roadmap 5.5)
-  - 1324-1341: 14.1 Order is information
-  - 1342-1367: 14.2 Transforms: levels, changes and returns
-  - 1368-1382: 14.3 Rolling volatility
-  - 1383-1426: 14.4 Autocorrelation: how much does each value remember?
-  - 1427-1469: 14.5 Stationarity: does it settle or wander?
-  - 1470-1483: 14.6 Seasons: STL decomposition
-  - 1484-1491: 14.7 Scaling and libraries
-  - 1492-1504: 14.8 How we know it works
-  - 1505-1515: Exercises (no solutions)
-- 1516-1718: Part 15 — Forecasting, and scoring forecasts honestly (roadmap 5.6)
-  - 1518-1548: 15.1 The simplest honest guesses
-  - 1549-1591: 15.2 Why intervals widen
-  - 1592-1625: 15.3 Training data and test data
-  - 1626-1660: 15.4 MASE: better than naive?
-  - 1661-1672: 15.5 Logs: the median, not the mean
-  - 1673-1694: 15.6 Plug-in intervals are too narrow
-  - 1695-1706: 15.7 How we know it works
-  - 1707-1718: Exercises (no solutions)
-- 1719-1887: Part 16 — Backtesting a trading rule honestly (roadmap 6.1)
-  - 1721-1745: 16.1 A backtest replays decisions in time order
-  - 1746-1787: 16.2 When the trade happens
-  - 1788-1820: 16.3 Costs, turnover and the break-even cost
-  - 1821-1842: 16.4 Reading the metrics
-  - 1843-1857: 16.5 Numerical care **[Beyond IB]**
-  - 1858-1864: 16.6 What one backtest cannot tell you
-  - 1865-1875: 16.7 How we know it works
-  - 1876-1887: Exercises (no solutions)
-- 1888-2027: Part 17 — Out-of-sample testing, and how sure a Sharpe ratio is (roadmap 6.2)
-  - 1890-1904: 17.1 A backtest that chose its own settings grades its own exam
-  - 1905-1943: 17.2 Holdout and walk-forward
-  - 1944-1964: 17.3 A Sharpe ratio has a standard error
-  - 1965-1977: 17.4 The stationary bootstrap: resampling without losing the order
-  - 1978-2002: 17.5 Does "95 %" keep its promise? A simulation
-  - 2003-2014: 17.6 How we know it works
-  - 2015-2027: Exercises (no solutions)
-- 2028-2188: Part 18 — Overfitting: why the best backtest flatters, and how to deflate it (roadmap 6.3-6.4)
-  - 2030-2043: 18.1 An experiment you can do with coins
-  - 2044-2066: 18.2 Reading the dashboard on `/quant/overfitting`
-  - 2067-2088: 18.3 How good does the best look on pure noise?
-  - 2089-2127: 18.4 Shuffling: a null that accounts for every setting
-  - 2128-2153: 18.5 PSR and DSR: one probability for the best **[Beyond IB]**
-  - 2154-2161: 18.6 What this cannot tell you
-  - 2162-2175: 18.7 How we know it works
-  - 2176-2188: Exercises (no solutions)
-- 2189-2238: Changelog
+## `docs/QUANT_LEARNING_GUIDE.md` (2380 lines)
+- 18-54: How to use this guide
+  - 29-54: Contents
+- 55-80: Part 0 — What the Quant Lab does now, and where it is going
+- 81-113: Part 1 — The journey of a file
+- 114-198: Part 2 — Parsing: from bytes to a table of text
+  - 116-127: 2.1 Bytes are not text **[IB CS-ish]**
+  - 128-151: 2.2 What CSV actually is
+  - 152-198: 2.3 Never repair silently
+- 199-273: Part 3 — Type inference: what is each value?
+  - 201-239: 3.1 Cells first
+  - 240-251: 3.2 The ambiguous cases, and the decision for each
+  - 252-259: 3.3 Columns
+  - 260-273: 3.4 Overrides never change the data
+- 274-324: Part 4 — Missing values and duplicates
+  - 276-291: 4.1 How "missing" is represented
+  - 292-324: 4.2 Duplicates: exact, counted, not removed
+- 325-447: Part 5 — The statistics, and two numerical traps
+  - 327-358: 5.1 The definitions **[IB Maths]**
+  - 359-398: 5.2 Trap 1: overflow **[Beyond IB]**
+  - 399-431: 5.3 Trap 2: answers that do not fit
+  - 432-447: 5.4 How we know the numbers are right
+- 448-616: Part 6 — Validation, security and privacy decisions
+  - 450-461: 6.1 Uploaded files are untrusted input
+  - 462-520: 6.2 Two size limits, and why base64 makes them different
+  - 521-584: 6.3 Identity: what a hash proves, and what it does not **[IB CS-ish]**
+  - 585-598: 6.4 Privacy: keep as little as possible
+  - 599-616: 6.5 Exporting and comparing a profile (roadmap 1.6)
+- 617-645: Part 7 — What was reused, and what was not
+- 646-673: Part 8 — Exercises
+- 674-766: Part 9 — IB Foundations Q1: describing data the IB way
+  - 681-686: 9.1 What you put in, what you get **[IB Maths]**
+  - 687-711: 9.2 The IB's quartiles: medians of halves
+  - 712-719: 9.3 σ divides by n, s by n − 1
+  - 720-725: 9.4 Outliers and box plots
+  - 726-736: 9.5 Transformations: y = a x + b
+  - 737-746: 9.6 Exact arithmetic, and why 0.1 means one tenth **[Beyond IB]**
+  - 747-758: 9.7 How we know it is right
+  - 759-766: 9.8 Exercises (no solutions on purpose)
+- 767-847: Part 10 — Cleaning recipes (roadmap 5.1)
+  - 769-783: 10.1 Why a recipe, not an edit
+  - 784-796: 10.2 The eleven steps
+  - 797-814: 10.3 Filling is not measuring
+  - 815-820: 10.4 Sorting fairly
+  - 821-827: 10.5 Privacy: a recipe is part of the data
+  - 828-839: 10.6 How we know it works
+  - 840-847: Exercises (no solutions)
+- 848-932: Part 11 — Exploring the cleaned table (roadmap 5.2)
+  - 850-857: 11.1 Look before you model
+  - 858-869: 11.2 Drawing a subset, honestly
+  - 870-894: 11.3 Lag-1 autocorrelation: does each value resemble the next?
+  - 895-902: 11.4 Gaps in time
+  - 903-910: 11.5 Why "centring" needs care
+  - 911-923: 11.6 How we know it works
+  - 924-932: Exercises (no solutions)
+- 933-1083: Part 12 — Correlation, and how far to trust its interval (roadmap 5.3)
+  - 935-964: 12.1 What r measures, and what it does not
+  - 965-971: 12.2 Missing values: pairwise, with n per pair
+  - 972-998: 12.3 The p-value: "how surprising, if there were no correlation?"
+  - 999-1027: 12.4 The interval: Fisher's z trick
+  - 1028-1059: 12.5 What "95 %" means: a simulation that counts
+  - 1060-1073: 12.6 How we know it works
+  - 1074-1083: Exercises (no solutions)
+- 1084-1323: Part 13 — Regression with honest standard errors (roadmap 5.4)
+  - 1086-1113: 13.1 The idea: the line that misses least
+  - 1114-1128: 13.2 How much of the variation is fitted: R², and what it is not
+  - 1129-1157: 13.3 Standard errors, t, p and intervals (classical)
+  - 1158-1200: 13.4 When the spread is not constant: robust (HC) standard errors
+  - 1201-1221: 13.5 Which interval keeps its promise? A simulation
+  - 1222-1250: 13.6 Diagnostics: is the straight line reasonable?
+  - 1251-1288: 13.7 Getting the digits right
+  - 1289-1298: 13.8 What regression cannot tell you
+  - 1299-1312: 13.9 How we know it works
+  - 1313-1323: Exercises (no solutions)
+- 1324-1517: Part 14 — Time series: memory, stationarity and seasons (roadmap 5.5)
+  - 1326-1343: 14.1 Order is information
+  - 1344-1369: 14.2 Transforms: levels, changes and returns
+  - 1370-1384: 14.3 Rolling volatility
+  - 1385-1428: 14.4 Autocorrelation: how much does each value remember?
+  - 1429-1471: 14.5 Stationarity: does it settle or wander?
+  - 1472-1485: 14.6 Seasons: STL decomposition
+  - 1486-1493: 14.7 Scaling and libraries
+  - 1494-1506: 14.8 How we know it works
+  - 1507-1517: Exercises (no solutions)
+- 1518-1720: Part 15 — Forecasting, and scoring forecasts honestly (roadmap 5.6)
+  - 1520-1550: 15.1 The simplest honest guesses
+  - 1551-1593: 15.2 Why intervals widen
+  - 1594-1627: 15.3 Training data and test data
+  - 1628-1662: 15.4 MASE: better than naive?
+  - 1663-1674: 15.5 Logs: the median, not the mean
+  - 1675-1696: 15.6 Plug-in intervals are too narrow
+  - 1697-1708: 15.7 How we know it works
+  - 1709-1720: Exercises (no solutions)
+- 1721-1889: Part 16 — Backtesting a trading rule honestly (roadmap 6.1)
+  - 1723-1747: 16.1 A backtest replays decisions in time order
+  - 1748-1789: 16.2 When the trade happens
+  - 1790-1822: 16.3 Costs, turnover and the break-even cost
+  - 1823-1844: 16.4 Reading the metrics
+  - 1845-1859: 16.5 Numerical care **[Beyond IB]**
+  - 1860-1866: 16.6 What one backtest cannot tell you
+  - 1867-1877: 16.7 How we know it works
+  - 1878-1889: Exercises (no solutions)
+- 1890-2029: Part 17 — Out-of-sample testing, and how sure a Sharpe ratio is (roadmap 6.2)
+  - 1892-1906: 17.1 A backtest that chose its own settings grades its own exam
+  - 1907-1945: 17.2 Holdout and walk-forward
+  - 1946-1966: 17.3 A Sharpe ratio has a standard error
+  - 1967-1979: 17.4 The stationary bootstrap: resampling without losing the order
+  - 1980-2004: 17.5 Does "95 %" keep its promise? A simulation
+  - 2005-2016: 17.6 How we know it works
+  - 2017-2029: Exercises (no solutions)
+- 2030-2190: Part 18 — Overfitting: why the best backtest flatters, and how to deflate it (roadmap 6.3-6.4)
+  - 2032-2045: 18.1 An experiment you can do with coins
+  - 2046-2068: 18.2 Reading the dashboard on `/quant/overfitting`
+  - 2069-2090: 18.3 How good does the best look on pure noise?
+  - 2091-2129: 18.4 Shuffling: a null that accounts for every setting
+  - 2130-2155: 18.5 PSR and DSR: one probability for the best **[Beyond IB]**
+  - 2156-2163: 18.6 What this cannot tell you
+  - 2164-2177: 18.7 How we know it works
+  - 2178-2190: Exercises (no solutions)
+- 2191-2263: Part 19 — IB Foundations Q2: can one thing predict the other?
+  - 2197-2209: 19.1 r: how close to a line? **[IB Maths]**
+  - 2210-2233: 19.2 Which line is best?
+  - 2234-2241: 19.3 Two lines, two jobs
+  - 2242-2247: 19.4 When not to trust it
+  - 2248-2256: 19.5 How we know it works
+  - 2257-2263: Exercises (no solutions)
+- 2264-2328: Part 20 — IB Foundations Q3: how many tries until luck evens out?
+  - 2269-2273: 20.1 One try, many tries **[IB Maths]**
+  - 2274-2279: 20.2 Counting: the binomial distribution
+  - 2280-2286: 20.3 Measuring: the normal distribution
+  - 2287-2297: 20.4 Does luck even out?
+  - 2298-2312: 20.5 Where the band comes from
+  - 2313-2320: 20.6 How we know it works
+  - 2321-2328: Exercises (no solutions)
+- 2329-2380: Changelog
 
 ## `docs/plans/ROADMAP_2_1_PLAN.md` (368 lines)
 - 20-34: What 2.1 builds

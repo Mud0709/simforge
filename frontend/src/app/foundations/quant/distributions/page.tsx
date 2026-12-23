@@ -10,7 +10,7 @@ export default function Page() {
     <ModelPage
       title="Binomial and normal distributions"
       lead="How many tries until luck evens out?"
-      tag={<>IB Foundations · Maths AA 4.8 and 4.9</>}
+      tag={<>IB Foundations · Maths AA 4.8, 4.9 and 4.12</>}
       about={
         <>
           <p>

@@ -354,10 +354,16 @@ describe("correlation", () => {
     expect(say("correlation: x from y")).toMatch(
       /^y predicts x roughly.*0\.182 more in x.*x = 4\.32/,
     );
+    // r = 0.99990: three figures would read as 1.
+    expect(say("correlation: nearly one")).toMatch(/lie close to .*r = 0\.9999\)/);
+    expect(say("correlation: tiny")).toMatch(/\d × 10⁻¹⁰ more in y/);
+    expect(say("correlation: odd point")).not.toMatch(/just guessing/);
     expect(say("correlation: flat")).toMatch(/every y is 5/);
     expect(say("correlation: none")).toMatch(/hardly helps.*r = 0\).*the mean, 1\.5/);
     // The points (1, 7), (2, 5), (4, 1) are on y = 9 − 2x.
-    expect(say("correlation: exact")).toMatch(/one straight line \(r = −1\).*2 less.*y = 3\.$/);
+    expect(say("correlation: exact")).toMatch(
+      /one straight line \(r = −1\).*2 less.*y = 3\. With only 3 pairs/,
+    );
   });
 });
 
@@ -368,8 +374,18 @@ describe("binomial and normal distributions", () => {
       /^After 1,000 tries, 66% landed on 4 to 6 successes, .*65\.6%.*within 3 percentage points/,
     );
     expect(say("distributions: normal")).toMatch(/between 162 and 178, .*chance is 68\.3%/);
-    expect(say("distributions: one count")).toMatch(/on exactly 1 success, .*0\.977%/);
-    expect(say("distributions: certain")).toMatch(/100% landed .*nothing to even out/);
+    // 10/1024 is 0.977%, so ten hits take 1024 tries.
+    expect(say("distributions: one count")).toMatch(/on exactly 1 success, .*0\.977%.*2,000 tries/);
+    expect(say("distributions: certain")).toMatch(
+      /100% landed .*is certain \(100%\).*nothing to even/,
+    );
+    // 1/1024 against 10 tries, one of which hit.
+    expect(say("distributions: rare")).toMatch(/^After 10 tries, 10% .*0\.0977%.*too few.*20,000/);
+    // Three standard deviations: about 2.7 of 1000 miss.
+    expect(say("distributions: usual")).toMatch(/99\.7%.*too few.*4,000 tries/);
+    expect(say("distributions: tail")).toMatch(
+      /0% landed.*practically impossible \(less than 0\.0001%\)/,
+    );
     expect(marked("distributions: default")).toEqual([[1000, 0.66]]);
   });
   it("shades the whole of a range that lies on the graph", () => {

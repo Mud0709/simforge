@@ -51,13 +51,14 @@ export function list(
   return { name, label, default: start, min: prop.minItems, max: prop.maxItems };
 }
 
-/** The numbers in a box, or what is wrong with the text. */
+/** The numbers in a box, and what is wrong with the text, if anything is. */
 export function readList(
   text: string,
   { min, max }: Pick<ListSpec, "min" | "max">,
 ): { values: number[]; error: string | null } {
   const parts = text.split(/[\s,;]+/).filter(Boolean);
-  const bad = parts.findIndex((p) => !DECIMAL.test(p) || !Number.isFinite(Number(p)));
+  const ok = (p: string) => DECIMAL.test(p) && Number.isFinite(Number(p));
+  const bad = parts.findIndex((p) => !ok(p));
   const error =
     bad >= 0
       ? `Value ${bad + 1} ("${parts[bad]}") is not a decimal number`
@@ -66,7 +67,7 @@ export function readList(
         : parts.length > max
           ? `At most ${max} values`
           : null;
-  return { values: error ? [] : parts.map(Number), error };
+  return { values: parts.filter(ok).map(Number), error };
 }
 
 export const COLOURS = {
@@ -135,6 +136,15 @@ export const money = (v: number, sig = 3) => {
 export const whole = (v: number, sig = 3) => num(v, Math.max(sig, digits(v)));
 const digits = (v: number) => Math.min(6, Math.floor(Math.log10(Math.max(1, Math.abs(v)))) + 1);
 
+/** The same, with a power of ten where the zeros would run on: "1.05 × 10⁻¹⁵". */
+export function compact(v: number, sig = 3): string {
+  const size = Math.abs(v);
+  if (size === 0 || (size >= 1e-5 && size < 1e10)) return whole(v, sig);
+  const [digits, power] = v.toExponential(sig - 1).split("e") as [string, string];
+  const raised = [...String(Number(power))].map((c) => "⁰¹²³⁴⁵⁶⁷⁸⁹"[Number(c)] ?? "⁻").join("");
+  return `${String(Number(digits)).replace("-", "−")} × 10${raised}`;
+}
+
 /** Two different numbers with enough figures to look different; the same text when they are equal. */
 export const apart = (a: number, b: number, text: Text = whole) =>
   distinct([a, b], text) as [string, string];
@@ -142,7 +152,7 @@ type Text = (v: number, sig: number) => string;
 
 /** The same for several: numbers that differ never read the same. */
 export function distinct(values: readonly number[], text: Text = whole): string[] {
-  for (let sig = 3; sig < 6; sig++) {
+  for (let sig = 3; sig < 12; sig++) {
     const said = values.map((v) => text(v, sig));
     if (values.every((v, i) => values.every((w, j) => near(v, w) || said[i] !== said[j])))
       return said;

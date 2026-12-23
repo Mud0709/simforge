@@ -568,22 +568,28 @@ are marked "verify" until checked against the author's copy of the guide. Module
   type 7 quartiles and s it shows beside the IB ones). Phase 5 is unchanged.
 - **Not covered:** grouped data and frequency tables, cumulative frequency graphs.
 
-#### Q2. Correlation and the regression line (cost M; proposed, not built)
-- **Syllabus (verify):** AA SL 4.4 (scatter diagrams, Pearson's r, the y-on-x regression
-  line, interpolation versus extrapolation); HL adds no new regression content here.
-- **Why later:** overlaps Physics **P11** (least squares, graphing) and Phase 5 OLS with
-  NIST references. Build it after P11 or at the start of Phase 5, sharing the least-squares
-  reference tests; Phase 5 remains unchanged.
+#### Q2. Correlation and the regression lines (cost M)
+**Status: built (2026-12-23)** as `quant.foundations.regression`, page
+`/foundations/quant/correlation`.
+- **Syllabus (verify: from secondary sources, not the official guide):** AA SL 4.4 (scatter diagrams,
+  Pearson's r, the y-on-x line, interpolation and extrapolation) and 4.10 (the x-on-y line).
+- **Validation:** exact fractions; hand-worked values, Anscombe's published sets, two other
+  implementations.
+- **Track B link:** a **precursor** to the Quant Lab's correlation and regression pages (Phase 5), which
+  add intervals and standard errors. Phase 5 is unchanged.
+- **Not built:** Spearman's rank correlation (not in AA), piecewise models.
 
-#### Q3. Binomial and normal distributions by simulation (cost M; proposed, not built)
-- **Syllabus (verify):** AA SL 4.8-4.9 (binomial distribution, mean and variance; normal
-  distribution and standardisation), with 4.5-4.6 probability as background.
-- **Objective:** watch sampled frequencies converge to the binomial probabilities and the
-  normal curve, with statistical tests labelled as such.
-- **Why later:** needs a seeded Monte Carlo engine with statistical checks, which Physics
-  **P10** (radioactive decay as a random process) also needs. P10 (built 2026-12-14) keeps
-  its seeded binomial stepping inside its own module: a shared engine is extracted only when
-  Q3 becomes the second model that needs it (the shared-abstraction rule).
+#### Q3. Binomial and normal distributions by chance (cost M)
+**Status: built (2026-12-23)** as `quant.foundations.distributions`, page
+`/foundations/quant/distributions`.
+- **Syllabus (verify: from secondary sources, not the official guide):** AA SL 4.8 (binomial, mean and
+  variance), 4.9 (normal, inverse normal) and 4.12 (z-values).
+- **Validation:** exact fractions and direct integration for the chances; statistical checks, labelled as
+  such, for the tries.
+- **Decision (2026-12-23):** no shared random engine with P10. Each needs two library calls and its own
+  exact law, so there is nothing to share.
+- **Not built:** general discrete distributions and expected value (4.7), Bayes' theorem (4.13),
+  finding μ or σ from given chances.
 
 ---
 
@@ -600,8 +606,7 @@ and reuse of existing code.
 | 4 | **P1 + P2** Kinematics graphs and slope forces | A.1-A.2; P1 reuses the projectile engine | S-M | projectile engine |
 | 5 | **P11** Uncertainty and graphing | Useful across the whole course and the IA; precursor to Quant | M | none yet |
 
-All economics modules (E1-E9) are built. Remaining: P2, P4, P6, P7, P8 and Q2, Q3
-(`docs/plans/TRACK_A_REMAINING_PLAN.md`).
+Every module of this catalogue is built (2026-12-23). What each one leaves out is listed under it.
 
 ## How the two tracks coexist
 - **Track B is the primary sequence.** It proceeds in its own order (the remaining steps of
