@@ -184,7 +184,9 @@ Performance work and a job queue only if measurement shows a need.
   on `feature/simple-simulator-layout`; ARCHITECTURE decision 11).
 - **Accessibility audit** 🔜: every page was checked with axe-core (light and dark, 1280 and 320 px wide), by
   keyboard and on a phone-sized screen, and the findings fixed; runs can be cancelled (built
-  2026-12-23 on `feature/accessibility-and-leftovers`; ARCHITECTURE decision 37).
+  2026-12-23 on `feature/accessibility-and-leftovers`; ARCHITECTURE decision 38).
+- **Public site** 🔜: deployed from `vercel.json`, with saved runs kept in each visitor's browser
+  (built 2026-12-23 on `feature/public-hosting`; ARCHITECTURE decision 37).
 - The rest of the phase (named studies, report export, Docker) is not started.
 
 ---

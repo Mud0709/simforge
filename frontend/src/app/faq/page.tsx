@@ -3,6 +3,7 @@ import Link from "next/link";
 import type { ReactNode } from "react";
 
 import { LabPicture } from "@/components/LabPicture";
+import { MAX_RUNS, RUNS_IN_BROWSER } from "@/lib/runs/browserRuns";
 
 export const metadata: Metadata = { title: "Questions" };
 
@@ -48,8 +49,10 @@ const GROUPS: {
         a: "Yes. The settings, picture and graphs stack in one column. A laptop is easier for comparing runs.",
       },
       {
-        q: "It says it could not reach the SimForge API. What now?",
-        a: "The part that does the calculations isn't running. If you run SimForge on your own computer, start it with make dev, which starts both parts.",
+        q: `It says it could not reach ${RUNS_IN_BROWSER ? "SimForge" : "the SimForge API"}. What now?`,
+        a: RUNS_IN_BROWSER
+          ? "Your connection dropped, or the part that does the calculations is down. Check your connection, wait a minute and press the button again."
+          : "The part that does the calculations isn't running. If you run SimForge on your own computer, start it with make dev, which starts both parts.",
       },
     ],
   },
@@ -87,11 +90,13 @@ const GROUPS: {
     items: [
       {
         q: "What happens to a file I upload?",
-        a: "The server reads it to do the calculation and doesn't keep it. If you choose to save the run, it keeps the settings, a few totals and a code that identifies the file. It doesn't keep the rows or the column names.",
+        a: "The server reads it to do the calculation and doesn't keep it. A saved run holds the settings, a few totals and a code that identifies the file. It doesn't hold the rows or the column names.",
       },
       {
         q: "Who can see my saved runs?",
-        a: "Anyone using the same copy of SimForge. There are no accounts, so there's one shared list. If it runs on your own computer, that's just you.",
+        a: RUNS_IN_BROWSER
+          ? `Only people who use this browser. Your runs are kept here and not on the server, so they won't show up on your other devices. It keeps your last ${MAX_RUNS}.`
+          : "Anyone using the same copy of SimForge. There are no accounts, so there's one shared list. If it runs on your own computer, that's just you.",
       },
       {
         q: "How do I find a run again?",
@@ -103,7 +108,9 @@ const GROUPS: {
       },
       {
         q: "Can I delete a saved run?",
-        a: "Not from the app yet.",
+        a: RUNS_IN_BROWSER
+          ? "Not one at a time yet. Clearing this site's data in your browser settings deletes them all."
+          : "Not from the app yet.",
       },
     ],
   },

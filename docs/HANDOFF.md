@@ -9,10 +9,9 @@ other branch is warned by the start brief and shown this file from origin/<worki
 # SimForge handoff
 
 ## Next action
-Merge in this order, each once its CI is green: PR #75 (`feature/simple-simulator-layout`, the new
-interface), PR #77 (hosting setup), PR #79 (`feature/accessibility-and-leftovers`), then
-`feature/discs-resting-contact` (this work, built on #79). GitHub CI is the full check (decision
-2026-12-10).
+Merge PR #79 (`feature/accessibility-and-leftovers`), then PR #83 (`feature/discs-resting-contact`,
+this work, built on it), each once its CI is green. The new interface (#75) and the hosting setup
+(#77) are merged. GitHub CI is the full check (decision 2026-12-10).
 
 ## Open decisions
 - **Learning log:** four new `DRAFT` entries (PRs #65 to #76) wait for the author to read them.
@@ -36,7 +35,7 @@ interface), PR #77 (hosting setup), PR #79 (`feature/accessibility-and-leftovers
 
 ## The task before: accessibility and leftovers (PR #79)
 - **Cancel:** a run stops on Cancel or on leaving the page, on the server too, and is not saved
-  (ARCHITECTURE decision 37).
+  (ARCHITECTURE decision 38).
 - **Accessibility:** graphs described in words, focus kept after a run or a deleted row, wide
   tables scroll by keyboard, refused fields get the focus, off-screen errors come into view, headings
   in order, every page fits 320 px. Checked by `e2e/accessibility.spec.ts` and an axe-core audit.

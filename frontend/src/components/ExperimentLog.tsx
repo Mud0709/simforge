@@ -315,8 +315,11 @@ export function ExperimentLog() {
                             Replay
                           </button>
                         )}
-                        {/* The server names the file <model>_<run8>.json; labels never appear. */}
-                        <a href={exportUrl(r.run_id)} download>
+                        {/* Model and run id only: labels never go in a file name. */}
+                        <a
+                          href={exportUrl(r)}
+                          download={`${r.model_id}_${r.run_id.slice(0, 8)}.json`}
+                        >
                           Export JSON
                         </a>
                       </div>

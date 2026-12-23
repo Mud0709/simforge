@@ -8,9 +8,11 @@ from fastapi.concurrency import run_in_threadpool
 from pydantic import AwareDatetime, Field
 
 from simforge.api.dependencies import Repository
+from simforge.api.logged import LoggedRun, logged_run
 from simforge.api.outputs import RecomputedOutputs, RecomputeRequest, recompute_outputs
 from simforge.api.registry import get_entry
 from simforge.api.replay import ReplayRequest, ReplayResponse, replay_run
+from simforge.core.reproducibility import canonical_json, input_hash
 from simforge.core.schemas import StrictModel
 from simforge.persistence.experiments import ExperimentRecord, ExperimentRepository
 
@@ -19,54 +21,8 @@ router = APIRouter(prefix="/experiments", tags=["experiments"])
 Lab = Literal["physics", "economy", "quant"]
 
 
-class LoggedRun(ExperimentRecord):
-    """A stored run as the log shows it: the record plus its lab and a one-line headline."""
-
-    lab: str = Field(description="The lab, from the model id: physics, economy or quant.")
-    headline: str = Field(description="One line written by the model; '—' if unavailable.")
-    replay_needs_file: bool = Field(
-        description="True if replaying needs the user to supply a file again (an upload)."
-    )
-    replay_needs_recipe: bool = Field(
-        default=False,
-        description="True if replaying needs the user to supply a cleaning recipe again.",
-    )
-
-
-def _headline(record: ExperimentRecord) -> str:
-    entry = get_entry(record.model_id)
-    if entry is None:
-        return "—"
-    try:
-        return entry.headline(record.summary)
-    except (KeyError, TypeError, ValueError, ArithmeticError):  # an older or tampered summary
-        return "—"
-
-
-def _needs_file(record: ExperimentRecord) -> bool:
-    entry = get_entry(record.model_id)
-    try:
-        return entry is not None and entry.replay_needs_file(record.inputs)
-    except (KeyError, TypeError):  # an older inputs shape
-        return False
-
-
-def _needs_recipe(record: ExperimentRecord) -> bool:
-    entry = get_entry(record.model_id)
-    try:
-        return entry is not None and entry.replay_needs_recipe(record.inputs)
-    except (KeyError, TypeError):  # an older inputs shape
-        return False
-
-
 def _logged(record: ExperimentRecord) -> LoggedRun:
-    return LoggedRun(
-        **record.model_dump(),
-        lab=record.model_id.split(".", 1)[0],
-        headline=_headline(record),
-        replay_needs_file=_needs_file(record),
-        replay_needs_recipe=_needs_recipe(record),
-    )
+    return logged_run(get_entry(record.model_id), record)
 
 
 @router.get("")
@@ -139,8 +95,32 @@ def label_experiment(run_id: str, labels: RunLabels, repo: Repository) -> Logged
     return _logged(updated)
 
 
-async def _stored(run_id: str, repo: ExperimentRepository) -> ExperimentRecord:
-    """The stored run a rerun starts from (replay or recomputed outputs), or 404."""
+def _sent_record(run_id: str, repo: ExperimentRepository, sent: str) -> ExperimentRecord:
+    """The run the browser sent back, refused if it is not one this server could have made."""
+
+    def refuse(reason: str) -> HTTPException:
+        return HTTPException(status.HTTP_422_UNPROCESSABLE_CONTENT, reason)
+
+    if repo.keeps_runs:
+        raise refuse("This server keeps its own saved runs, so a run cannot be sent to it.")
+    try:
+        record = LoggedRun.model_validate_json(sent)
+        intact = input_hash(record.inputs) == record.input_hash
+        canonical_json(record.summary)
+    except (ValueError, RecursionError) as exc:  # a ValidationError is a ValueError
+        raise refuse("The saved run holds values that cannot be read.") from exc
+    if not intact:
+        raise refuse("The saved run was changed: its inputs do not match their fingerprint.")
+    if record.run_id != run_id:
+        raise refuse("The run sent is not the one named in the address.")
+    return record
+
+
+async def _stored(run_id: str, repo: ExperimentRepository, sent: str | None) -> ExperimentRecord:
+    """The run a rerun starts from (replay or recomputed outputs): the stored one, or on a
+    server that stores no runs, the one the browser sent."""
+    if sent is not None:
+        return _sent_record(run_id, repo, sent)
     record = await run_in_threadpool(repo.get, run_id)
     if record is None:
         raise HTTPException(status.HTTP_404_NOT_FOUND, f"No experiment with run_id {run_id!r}")
@@ -151,7 +131,7 @@ async def _stored(run_id: str, repo: ExperimentRepository) -> ExperimentRecord:
 async def replay_experiment(run_id: str, body: ReplayRequest, repo: Repository) -> ReplayResponse:
     """Rerun a stored run with the same inputs and the same model version, and say whether
     the same answer came back: identical, within tolerance, or differs."""
-    return await replay_run(await _stored(run_id, repo), body, repo)
+    return await replay_run(await _stored(run_id, repo, body.record), body, repo)
 
 
 @router.post("/{run_id}/outputs")
@@ -161,4 +141,4 @@ async def recompute_experiment_outputs(
     """Compute a stored run again and return its full response (series included), with
     whether it is bit-identical to the original. Refuses exactly what replay refuses; never
     saves anything."""
-    return await recompute_outputs(await _stored(run_id, repo), body, repo)
+    return await recompute_outputs(await _stored(run_id, repo, body.record), body, repo)
