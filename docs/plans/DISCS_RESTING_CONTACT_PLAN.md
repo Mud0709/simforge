@@ -1,6 +1,6 @@
 # Plan: a resting-contact rule for jammed discs (`physics.collisions.discs` v1.1.0)
 
-Status: **plan, reviewed** (2026-12-04; 3 reviewers, must-fix applied, see Review record). A follow-up to roadmap 4.2
+Status: **built 2026-12-23** (fork 1; changes from the plan in ARCHITECTURE decision 32); plan reviewed (2026-12-04; 3 reviewers, must-fix applied, see Review record). A follow-up to roadmap 4.2
 (`docs/plans/ROADMAP_4_2_PLAN.md`, D4's build change and the open decision "jams against walls").
 Not a roadmap step: it is built in a project thread when the author says go, not by the autopilot.
 It touches the scientific core and the inputs, so it gets 3 reviewers before any build.
@@ -52,7 +52,8 @@ a jam.
   to 0.3, e_w ∈ {0, 0.05}) and the cascade's final velocities matched the rule's to 9 digits
   (**Observed**). No general proof is known to us, so the page calls it "the resting-contact rule
   (a modelling rule)" and slice 1 tests the agreement where a cascade converges (R2).
-- **J4. When it applies.** All three must hold (numerics review: K alone misfires; an 8-disc
+- **J4. When it applies.** *(Changed when built: see ARCHITECTURE decision 32. "Below half" also
+  stopped bouncy rows whose cascade ends by itself.)* All three must hold (numerics review: K alone misfires; an 8-disc
   Newton's cradle with e = 0.99 and no wall has a same-instant run of 27 events and ends on its
   own, and the rule would have made it perfectly inelastic):
   - the engine's same-instant counter reaches K = 10 (`COLLAPSE_SAME_INSTANT`, as 4.1 and 4.2);

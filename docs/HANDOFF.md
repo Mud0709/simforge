@@ -21,7 +21,8 @@ Foundations PRs (#78, #80 and Maths), then `feature/moving-pictures` last, which
   period is refused by all three backtest endpoints; a drag rate above 0 but below 1e-200 1/s is
   refused with "use 0"; forward fill leaves gaps after an invalid cell missing; a robust error
   that is 0 to rounding is shown as undefined, not as p near 0.
-- **Discs (decided 2026-12-23):** build the resting rule; stored disc runs stay view-only.
+- **Discs (decided 2026-12-23):** resting rule built as v1.1.0; stored v1.0.0 disc runs open but
+  can't be rerun. Open: a heavy disc squeezing a much lighter one still reaches the event cap.
 - **Older notes:** a NumPy upgrade changes seeded draws (re-pin those golden runs); the ruleset
   without required checks is unchanged; the gas page's default run takes 10 s or more on purpose.
 - **Cloud Playwright:** use `http://localhost:3000` as the base URL (127.0.0.1 never hydrates); a

@@ -57,11 +57,16 @@ function DiscsForm({ reopenedRun, reopened }: Props) {
   // A reopened run's inputs fill the form; the page remounts this view for each run.
   const [init] = useState(() =>
     reopenedRun
-      ? toDiscsFormValues(reopenedRun.inputs as Parameters<typeof toDiscsFormValues>[0])
+      ? // A run saved before the resting rule existed did without it.
+        toDiscsFormValues({
+          jam_rule: "none",
+          ...(reopenedRun.inputs as Parameters<typeof toDiscsFormValues>[0]),
+        })
       : INITIAL,
   );
   const [values, setValues] = useState<Record<string, string>>(init.values);
   const [discs, setDiscs] = useState<DiscRow[]>(init.discs);
+  const [rest, setRest] = useState(init.rest);
   const [presets, setPresets] = useState<DiscsPreset[]>([]);
   const [presetNote, setPresetNote] = useState<string | null>(null);
   const [touched, setTouched] = useState(false);
@@ -70,7 +75,7 @@ function DiscsForm({ reopenedRun, reopened }: Props) {
   const [result, setResult] = useState<DiscsResponse | null>(null);
   const previous = usePreviousRun(result);
   const [resultKey, setResultKey] = useState<string | null>(null);
-  const currentKey = JSON.stringify([values, discs]);
+  const currentKey = JSON.stringify([values, discs, rest]);
   useStartingRun("physics.collisions.discs", currentKey, setResult, setResultKey);
   const referenceRun = useReferenceRun();
 
@@ -89,6 +94,7 @@ function DiscsForm({ reopenedRun, reopened }: Props) {
     setPresetNote(null);
     setValues(f.values);
     setDiscs(f.discs);
+    setRest(f.rest);
   };
 
   const fieldErrors = Object.fromEntries(
@@ -109,7 +115,7 @@ function DiscsForm({ reopenedRun, reopened }: Props) {
     setStatus("running");
     setApiError(null);
     try {
-      setResult(await simulateCollisionsDiscs(toDiscsRequest(values, discs)));
+      setResult(await simulateCollisionsDiscs(toDiscsRequest(values, discs, rest)));
       setResultKey(key);
     } catch (err) {
       // The server checks the box, the gaps and the work budget and says what to change.
@@ -212,6 +218,20 @@ function DiscsForm({ reopenedRun, reopened }: Props) {
       <fieldset>
         <legend>Box, collisions and run</legend>
         {DISCS_FIELDS.map(field)}
+        <label className="checkbox">
+          <input
+            type="checkbox"
+            checked={rest}
+            onChange={(e) => {
+              setPresetNote(null);
+              setRest(e.target.checked);
+            }}
+          />
+          Jammed discs come to rest
+        </label>
+        <p className="note">
+          Off: discs squeezed against a wall keep colliding until the event cap.
+        </p>
       </fieldset>
       {apiError && (
         <p className="api-error" role="alert">

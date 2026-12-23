@@ -564,6 +564,26 @@ const CASES: [string, string, Record<string, unknown>][] = [
     },
   ],
   [
+    // The resting-contact rule (discs v1.1.0): a soft disc driven at another beside the left wall,
+    // so the stored summary's jam_events is 1.
+    "physics.collisions.discs (a jam at the wall)",
+    "/physics/collisions/discs/simulate",
+    {
+      discs: [
+        { mass: 1.4, radius: 0.5, x0: 2.1, y0: 2.6, vx0: -1.7, vy0: 0 },
+        { mass: 0.9, radius: 0.5, x0: 4.3, y0: 2.7, vx0: -3.1, vy0: 0 },
+      ],
+      box_width: 8.3,
+      box_height: 5.2,
+      restitution: 0.02,
+      wall_restitution: 0,
+      duration: 3,
+      max_events: 200,
+      n_samples: 31,
+      jam_rule: "resting_contact",
+    },
+  ],
+  [
     // Roadmap 4.3: two-body orbits. A bound orbit that no preset uses: mu = G (7.1e24 + 3.3e22)
     // = 4.76e14 m^3/s^2, r0 = sqrt(3.7^2 + 1.1^2) e8 = 3.86e8 m, v0^2 = 180^2 + 880^2 = 8.07e5
     // (m/s)^2, so the energy is 4.03e5 - 4.76e14 / 3.86e8 = -8.3e5 J/kg < 0 (bound), a = 2.87e8 m

@@ -3880,12 +3880,12 @@
             "type": "number"
           },
           "i": {
-            "description": "The first disc of a pair, or the disc at the wall (from 0).",
+            "description": "The first disc of a pair, the disc at the wall, or the first disc of a jam (from 0).",
             "title": "I",
             "type": "integer"
           },
           "impulse": {
-            "description": "Impulse vector on disc i, [x, y] in N s.",
+            "description": "Impulse vector on disc i, [x, y] in N s; in a jam, the walls' total impulse.",
             "items": {
               "type": "number"
             },
@@ -3901,7 +3901,7 @@
                 "type": "null"
               }
             ],
-            "description": "The second disc of a pair; null at a wall.",
+            "description": "The second disc of a pair; null at a wall or in a jam.",
             "title": "J"
           },
           "kind": {
@@ -3910,7 +3910,8 @@
               "left",
               "right",
               "bottom",
-              "top"
+              "top",
+              "jam"
             ],
             "title": "Kind",
             "type": "string"
@@ -4059,6 +4060,16 @@
             "title": "Duration",
             "type": "number"
           },
+          "jam_rule": {
+            "default": "resting_contact",
+            "description": "What happens to discs squeezed against a wall: they come to rest against it, or (none) collide on until the event cap.",
+            "enum": [
+              "none",
+              "resting_contact"
+            ],
+            "title": "Jam Rule",
+            "type": "string"
+          },
           "max_events": {
             "default": 1000,
             "description": "The run stops at this many.",
@@ -4165,6 +4176,26 @@
             "title": "Frames Skip Collisions",
             "type": "boolean"
           },
+          "jam_events": {
+            "description": "How often the resting-contact rule was used.",
+            "title": "Jam Events",
+            "type": "integer"
+          },
+          "jam_rule": {
+            "enum": [
+              "none",
+              "resting_contact"
+            ],
+            "title": "Jam Rule",
+            "type": "string"
+          },
+          "jams": {
+            "items": {
+              "$ref": "#/components/schemas/JamRow"
+            },
+            "title": "Jams",
+            "type": "array"
+          },
           "ke0": {
             "title": "Ke0",
             "type": "number"
@@ -4223,7 +4254,8 @@
             "enum": [
               "duration",
               "event_cap",
-              "no_more_events"
+              "no_more_events",
+              "jam_cap"
             ],
             "title": "Stopped Reason",
             "type": "string"
@@ -4276,11 +4308,14 @@
           "duration",
           "max_events",
           "n_samples",
+          "jam_rule",
           "units",
           "assumptions",
           "events",
           "events_total",
           "wall_events",
+          "jam_events",
+          "jams",
           "simultaneous_events",
           "stopped_reason",
           "t_end",
@@ -10337,6 +10372,85 @@
           "consumer_share"
         ],
         "title": "InterventionSummary",
+        "type": "object"
+      },
+      "JamContactRow": {
+        "additionalProperties": false,
+        "properties": {
+          "i": {
+            "title": "I",
+            "type": "integer"
+          },
+          "j": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "J"
+          },
+          "kind": {
+            "enum": [
+              "pair",
+              "left",
+              "right",
+              "bottom",
+              "top"
+            ],
+            "title": "Kind",
+            "type": "string"
+          },
+          "push": {
+            "description": "Impulse along the contact, in N s (\u2265 0).",
+            "title": "Push",
+            "type": "number"
+          },
+          "separating": {
+            "description": "How fast the contact opens afterwards, in m/s.",
+            "title": "Separating",
+            "type": "number"
+          }
+        },
+        "required": [
+          "kind",
+          "i",
+          "j",
+          "push",
+          "separating"
+        ],
+        "title": "JamContactRow",
+        "type": "object"
+      },
+      "JamRow": {
+        "additionalProperties": false,
+        "description": "One use of the resting-contact rule.",
+        "properties": {
+          "contacts": {
+            "items": {
+              "$ref": "#/components/schemas/JamContactRow"
+            },
+            "title": "Contacts",
+            "type": "array"
+          },
+          "event": {
+            "description": "Its place among all events (from 0).",
+            "title": "Event",
+            "type": "integer"
+          },
+          "t": {
+            "title": "T",
+            "type": "number"
+          }
+        },
+        "required": [
+          "event",
+          "t",
+          "contacts"
+        ],
+        "title": "JamRow",
         "type": "object"
       },
       "KindCounts": {

@@ -55,7 +55,7 @@ describe("OrbitRaceScene", () => {
     render(<OrbitRaceScene result={result} />);
     step();
     step();
-    fireEvent.change(screen.getByLabelText("Steps per orbit in the picture"), {
+    fireEvent.change(screen.getByLabelText("Picture: steps per orbit"), {
       target: { value: "100" },
     });
     expect(screen.getByTestId("away-euler")).toHaveTextContent("Euler: 30% away");

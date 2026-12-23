@@ -74,6 +74,7 @@ export const DEFAULT_DISCS: CollisionDisc[] = [
 export function toDiscsFormValues(r: Partial<DiscsRequest>): {
   values: Record<string, string>;
   discs: Record<DiscKey, string>[];
+  rest: boolean;
 } {
   const values: Record<string, string> = Object.fromEntries(
     DISCS_FIELDS.map((f) => {
@@ -84,13 +85,14 @@ export function toDiscsFormValues(r: Partial<DiscsRequest>): {
   const discs = (r.discs ?? DEFAULT_DISCS).map(
     (d) => Object.fromEntries(DISC_KEYS.map((k) => [k, String(d[k])])) as Record<DiscKey, string>,
   );
-  return { values, discs };
+  return { values, discs, rest: r.jam_rule !== "none" };
 }
 
 /** The request from the form's text values (the server checks the box and the gaps). */
 export function toDiscsRequest(
   values: Record<string, string>,
   discs: Record<DiscKey, string>[],
+  rest: boolean,
 ): DiscsRequest {
   const num = (s: string | undefined) => Number(s);
   return {
@@ -109,5 +111,6 @@ export function toDiscsRequest(
     duration: num(values.duration),
     max_events: num(values.max_events),
     n_samples: num(values.n_samples),
+    jam_rule: rest ? "resting_contact" : "none",
   };
 }

@@ -22,12 +22,12 @@ from simforge.core.schemas import Assumption, ModelInfo, ValidationCheck
 from simforge.numerics.sweep import WorkBudget, WorkBudgetExceededError
 from simforge.physics.collisions import engine_discs
 from simforge.physics.collisions.discs_schemas import DiscsRequest
-from simforge.physics.collisions.engine_discs import EPS, DiscEvent, Vec
+from simforge.physics.collisions.engine_discs import EPS, JAM_CAP, DiscEvent, Jam, Vec
 from simforge.physics.collisions.model import _ratio_check
 
 MODEL_INFO = ModelInfo(
     id="physics.collisions.discs",
-    version="1.0.0",
+    version="1.1.0",
     name="Discs in a box (event-driven)",
     description="Up to eight smooth discs in a rectangular box, with a coefficient of "
     "restitution between discs and one at the walls. The motion between collisions is exact "
@@ -73,6 +73,16 @@ ASSUMPTIONS: list[Assumption] = [
         "this rule, so touching starts are refused.",
     ),
     Assumption(
+        id="resting_contact",
+        statement="Discs squeezed against a wall can collide without end at one instant, each "
+        "round only shrinking their speeds. Once the last 10 closing speeds are all below a "
+        "thousandth of the largest, one push at every touching contact replaces the rest: the "
+        "smallest kinetic energy that pushes (never pulls) can reach, so nothing approaches "
+        "afterwards. If a fast contact is kept waiting meanwhile, the fastest collides first. "
+        "This is a modelling rule, not a law derived from the collisions it replaces, and it can "
+        "be switched off.",
+    ),
+    Assumption(
         id="no_position_correction",
         statement="Rounding can leave two discs a hair inside contact. They are not pushed "
         "apart; only an approaching pair can collide, and the deepest overlap is measured and "
@@ -103,6 +113,7 @@ class DiscsComputation:
     events: list[DiscEvent]
     events_total: int
     wall_events: int
+    jams: list[Jam]
     simultaneous_events: int
     stopped_reason: str
     t_end: float
@@ -176,6 +187,7 @@ def run(request: DiscsRequest) -> DiscsComputation:
         e_wall=request.wall_restitution,
         duration=request.duration,
         max_events=request.max_events,
+        jam_rule=request.jam_rule,
     )
     events = res.events
     n_ev = len(events)
@@ -204,8 +216,13 @@ def run(request: DiscsRequest) -> DiscsComputation:
     v_end: list[Vec] = list(events[-1].v_after) if events else v0
     p0, p_end = _p(m, v0), _p(m, v_end)
     ke0, ke_end = _ke(m, v0), _ke(m, v_end)
-    walls = [ev for ev in events if ev.kind != "pair"]
-    wall_imp = (math.fsum(ev.impulse[0] for ev in walls), math.fsum(ev.impulse[1] for ev in walls))
+    walls = [ev for ev in events if ev.kind not in ("pair", "jam")]
+    # A jam's impulse is the walls' share of its pushes, so it belongs in the walls' total.
+    from_walls = [ev for ev in events if ev.kind != "pair"]
+    wall_imp = (
+        math.fsum(ev.impulse[0] for ev in from_walls),
+        math.fsum(ev.impulse[1] for ev in from_walls),
+    )
     dke_total = math.fsum(ev.dke for ev in events)
     p_scale = max(
         math.fsum(a * math.hypot(*q) for a, q in zip(m, vs, strict=True))
@@ -226,7 +243,7 @@ def run(request: DiscsRequest) -> DiscsComputation:
         [abs(ke_end - ke0 - dke_total)],
         [kb * ke_scale],
         "Each event's ΔKE comes from its formula, not from a difference of kinetic energies: "
-        "−½μ(1 − e²)u² for a pair, ½m(e_w² − 1)v_n² at a wall.",
+        "−½μ(1 − e²)u² for a pair, ½m(e_w² − 1)v_n² at a wall, −½ Σ |push|²/m in a jam.",
     )
     m_min = min(m)
     v_bound = math.sqrt(2.0 * ke0 / m_min)  # no speed can exceed it: KE never grows (plan D5)
@@ -245,12 +262,25 @@ def run(request: DiscsRequest) -> DiscsComputation:
     bnd4: list[float] = []
     prev_v: tuple[Vec, ...] = tuple(v0)
     prev_p = p0
-    for ev in events:
-        if ev.kind == "pair":
+    jam_at = {jam.event: jam for jam in res.jams}
+    for k, ev in enumerate(events):
+        if ev.kind in ("pair", "jam"):
             r = res.positions(ev.t)
             la, sa = _angular(m, r, prev_v, centre)
             lb, sb = _angular(m, r, ev.v_after, centre)
-            err4 += [abs(ev.momentum[0] - prev_p[0]), abs(ev.momentum[1] - prev_p[1]), abs(lb - la)]
+            # What the walls add: nothing in a pair's collision; in a jam, their pushes and torque.
+            px, py = ev.impulse if ev.kind == "jam" else (0.0, 0.0)
+            torque = math.fsum(
+                -c.push
+                * ((r[c.i][0] - centre[0]) * c.normal[1] - (r[c.i][1] - centre[1]) * c.normal[0])
+                for c in (jam_at[k].contacts if ev.kind == "jam" else ())
+                if c.j is None
+            )
+            err4 += [
+                abs(ev.momentum[0] - prev_p[0] - px),
+                abs(ev.momentum[1] - prev_p[1] - py),
+                abs(lb - la - torque),
+            ]
             bnd4 += [CHECK_FACTOR * EPS * p_scale] * 2 + [CHECK_FACTOR * EPS * max(sa, sb)]
         prev_v = ev.v_after
         prev_p = ev.momentum
@@ -261,8 +291,28 @@ def run(request: DiscsRequest) -> DiscsComputation:
         bnd4 or [1.0],
         "The momentum vector and the angular momentum Σ m r × v about the box's centre, just "
         "before and just after each collision between discs: the impulse acts along the line "
-        "through both centres, so it exerts no torque.",
+        "through both centres, so it exerts no torque. In a jam only the walls' pushes and their "
+        "torque may change them.",
     )
+    checks = [c1, c2, c3, c4]
+    if request.jam_rule == "resting_contact":
+        contacts = [(c, jam.floor) for jam in res.jams for c in jam.contacts]
+        checks.append(
+            _ratio_check(
+                "CD-C5",
+                "Jams: every contact pushes or lets go, and nothing approaches afterwards",
+                # A contact that pushes must stay closed; one that does not may only open.
+                [
+                    math.inf if c.push < 0 else abs(c.separating) if c.push else -c.separating
+                    for c, _ in contacts
+                    if c.push or c.separating < 0
+                ],
+                [floor for c, floor in contacts if c.push or c.separating < 0],
+                "The conditions that make a jam's velocities the least-energy ones, over the "
+                "rounding allowance f = 8ε × contacts × the fastest disc before or after "
+                "the jam. A run without a jam passes with nothing to check.",
+            )
+        )
 
     notes: list[str] = []
     if res.simultaneous_events:
@@ -270,6 +320,14 @@ def run(request: DiscsRequest) -> DiscsComputation:
             f"{res.simultaneous_events} collisions happened at the same instant as another; they "
             "were resolved one at a time (pairs by disc number, then walls), which is a "
             "modelling rule."
+        )
+    if res.jams:
+        when = ", ".join(f"{jam.t:.4g}" for jam in res.jams[:3])
+        count = f"{len(res.jams)} jams" if len(res.jams) > 1 else "1 jam"
+        notes.append(
+            f"{count} settled by the resting-contact rule (a modelling rule), at t = {when}"
+            f"{', …' if len(res.jams) > 3 else ''} s: discs squeezed against a wall stopped "
+            "pressing into it."
         )
     if res.collapse_flag:
         notes.append(
@@ -285,12 +343,22 @@ def run(request: DiscsRequest) -> DiscsComputation:
         notes.append(
             "Discs pressed into each other against a wall or into a corner collide again and "
             "again at one instant, each round only shrinking their speeds; the true motion is "
-            "the limit of infinitely many collisions. This model has no resting-contact rule, so "
-            "such a jam can use up the event cap before the duration."
+            "the limit of infinitely many collisions. "
+            + (
+                "The resting-contact rule is off, so such a jam can use up the event cap before "
+                "the duration."
+                if request.jam_rule == "none"
+                else "The resting-contact rule waits until almost no speed is left and a wall is "
+                "touched; a heavy disc squeezing a much lighter one dies out too slowly."
+            )
         )
     if res.stopped_reason == "event_cap":
         notes.append(
             f"The run stopped at the event cap ({request.max_events}) at t = {t_end:.6g} s."
+        )
+    if res.stopped_reason == "jam_cap":
+        notes.append(
+            f"The run stopped after {JAM_CAP} jams, the most in one run, at t = {t_end:.6g} s."
         )
 
     wall_events = len(walls)
@@ -298,6 +366,7 @@ def run(request: DiscsRequest) -> DiscsComputation:
     summary: dict[str, Any] = {
         "events_total": n_ev,
         "wall_events": wall_events,
+        "jam_events": len(res.jams),
         "simultaneous_events": res.simultaneous_events,
         "stopped_reason": res.stopped_reason,
         "t_end": t_end,
@@ -312,6 +381,7 @@ def run(request: DiscsRequest) -> DiscsComputation:
         events=events[:EVENT_ROWS],
         events_total=n_ev,
         wall_events=wall_events,
+        jams=res.jams,
         simultaneous_events=res.simultaneous_events,
         stopped_reason=res.stopped_reason,
         t_end=t_end,
@@ -330,7 +400,7 @@ def run(request: DiscsRequest) -> DiscsComputation:
         angular_momentum0=l0,
         wall_impulse_total=list(wall_imp),
         dke_total=dke_total,
-        checks=[c1, c2, c3, c4],
+        checks=checks,
         notes=notes,
         summary=summary,
         elapsed_ms=(time.perf_counter() - start) * 1e3,

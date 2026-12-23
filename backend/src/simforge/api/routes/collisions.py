@@ -19,6 +19,8 @@ from simforge.physics.collisions.discs_schemas import (
     DiscSamples,
     DiscsRequest,
     DiscsResponse,
+    JamContactRow,
+    JamRow,
 )
 from simforge.physics.collisions.schemas import (
     PRESET_NOTES,
@@ -164,6 +166,7 @@ def _discs_response(
         duration=request.duration,
         max_events=request.max_events,
         n_samples=request.n_samples,
+        jam_rule=request.jam_rule,
         units=discs_model.UNITS,
         assumptions=discs_model.ASSUMPTIONS,
         events=[
@@ -182,6 +185,18 @@ def _discs_response(
         ],
         events_total=r.events_total,
         wall_events=r.wall_events,
+        jam_events=len(r.jams),
+        jams=[
+            JamRow(
+                event=jam.event,
+                t=jam.t,
+                contacts=[
+                    JamContactRow(kind=c.kind, i=c.i, j=c.j, push=c.push, separating=c.separating)
+                    for c in jam.contacts
+                ],
+            )
+            for jam in r.jams
+        ],
         simultaneous_events=r.simultaneous_events,
         stopped_reason=r.stopped_reason,
         t_end=r.t_end,
@@ -227,6 +242,7 @@ def _discs_tolerances(inputs: dict[str, Any], summary: dict[str, Any]) -> dict[s
     return {
         "events_total": exact,
         "wall_events": exact,
+        "jam_events": exact,
         "simultaneous_events": exact,
         "stopped_reason": exact,
         "collapse_flag": exact,

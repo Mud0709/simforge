@@ -6,7 +6,6 @@ test("the page's own sample is real CO₂ data, named with its source, and forec
   page,
 }) => {
   await page.goto("/quant/forecast");
-  await page.getByRole("button", { name: "Use the sample" }).click();
   await expect(page.getByTestId("forecast-dataset")).toHaveText(
     "real data: CO₂ at Mauna Loa (NOAA)",
   );

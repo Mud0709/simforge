@@ -186,7 +186,7 @@ function OrbitRaceSceneView({ result }: { result: OrbitIntegratorResponse }) {
       extra={
         choices.length > 1 && (
           <select
-            aria-label="Steps per orbit in the picture"
+            aria-label="Picture: steps per orbit"
             value={steps}
             onChange={(e) => setSteps(Number(e.target.value))}
           >

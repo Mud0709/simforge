@@ -1033,7 +1033,7 @@
  },
  {
   "environment": {
-   "cpu": "Intel(R) Xeon(R) Processor @ 2.30GHz",
+   "cpu": "Intel(R) Xeon(R) Processor @ 2.10GHz",
    "numpy_version": "2.5.4",
    "platform": "linux-x86_64",
    "scipy_version": "1.18.1"
@@ -1068,18 +1068,20 @@
     }
    ],
    "duration": 6.5,
+   "jam_rule": "resting_contact",
    "max_events": 400,
    "n_samples": 61,
    "restitution": 0.87,
    "wall_restitution": 0.95
   },
   "model_id": "physics.collisions.discs",
-  "model_version": "1.0.0",
-  "output_digest": "418fccd8fc21c5c83996f720e120960fc91234404dfe26ab3da73efa9af3be97",
+  "model_version": "1.1.0",
+  "output_digest": "a3603833f6799eb791f5fe39f8064c30e47188388d4fe1d10d8cf6c3bedd1d36",
   "summary": {
    "collapse_flag": false,
    "dke_total": -4.660996712020034,
    "events_total": 16,
+   "jam_events": 0,
    "ke_end": 4.231003287979966,
    "p_end": [
     -2.494640703916216,
