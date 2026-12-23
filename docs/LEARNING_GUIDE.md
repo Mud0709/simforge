@@ -2096,14 +2096,17 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
 and response *types* come from `schema.d.ts`, which is **generated** from the backend's
 schemas. Change a backend field without regenerating it, and CI's `api-contract` job fails.
 
-### [3] The proxy: `frontend/next.config.ts:6-13`
+### [3] The proxy: `frontend/next.config.ts:6-16`
 
-<!-- src: frontend/next.config.ts:6-13 -->
+<!-- src: frontend/next.config.ts:6-16 -->
 ```ts
 const backendUrl = process.env.BACKEND_URL ?? "http://127.0.0.1:8000";
 
 const nextConfig: NextConfig = {
   reactStrictMode: true,
+  // Next.js would otherwise add upgrade instructions for coding agents to AGENTS.md on every
+  // `next dev`. Upgrades here are the author's decision; `npm audit` reports advisories.
+  experimental: { agentUpgrade: false },
   async rewrites() {
     return [{ source: "/api/:path*", destination: `${backendUrl}/api/:path*` }];
   },
@@ -2111,7 +2114,8 @@ const nextConfig: NextConfig = {
 ```
 The browser only ever talks to the Next.js server (port 3000). Any request starting with
 `/api/` is forwarded to FastAPI (port 8000). The browser therefore never needs the
-backend's address, and there are no cross-origin (CORS) problems.
+backend's address, and there are no cross-origin (CORS) problems. The `experimental` line only
+stops Next.js from editing a notes file; it has nothing to do with the proxy.
 
 ### [4] The endpoint: `backend/src/simforge/api/routes/physics.py:246-250`
 

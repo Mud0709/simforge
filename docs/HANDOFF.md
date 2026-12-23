@@ -1,4 +1,4 @@
-Last updated: 2026-12-22, second review's fixes built on `fix/untidy-data-files`
+Last updated: 2026-12-23, Next.js upgrade built on `fix/upgrade-nextjs`
 Working branch: autopilot/working
 <!-- Overwrite after each meaningful task (skill simforge-status). Keep these headings: the
 start hook prints "Next action" and "Open decisions"; the fresh-session autopilot reads
@@ -9,15 +9,14 @@ other branch is warned by the start brief and shown this file from origin/<worki
 # SimForge handoff
 
 ## Next action
-Merge in this order: the 16 bug fixes (`fix/bug-hunt-phases-0-6`, PR #73), then the second
-review's fixes (`fix/untidy-data-files`, which contains #73), then the new page layout
-(`feature/simple-simulator-layout`), which merges `main` and resolves the overlap. GitHub CI is
+Review and merge the Next.js upgrade (`fix/upgrade-nextjs`, 16.4.1 to 16.5.3, with the developer
+tools that had published advisories). PRs #73 and #74 (bug fixes) are merged. The new page layout
+(`feature/simple-simulator-layout`, PR #75) merges `main` and resolves the overlap. GitHub CI is
 the full check (decision 2026-12-10). Known red: none.
 
 ## Open decisions
-- **Next.js upgrade:** 16.4.1 has published moderate security advisories (`npm audit`); 16.5.3
-  is the fixed version. Its notice also stops the first `next dev`/`next build` (a retry
-  passes). Recommended: upgrade in its own PR.
+- **Next.js (2026-12-22):** upgraded in its own PR; `experimental.agentUpgrade` is off, so
+  Next.js does not write upgrade instructions into `frontend/AGENTS.md`. Upgrades stay a decision.
 - **Bug fixes (choices made, 2026-12-22):** a price that changes more than 1e12-fold in one
   period is refused by all three backtest endpoints; a drag rate above 0 but below 1e-200 1/s is
   refused with "use 0"; forward fill leaves gaps after an invalid cell missing; a robust error
