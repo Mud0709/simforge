@@ -268,6 +268,11 @@ revenue or spending, the deadweight loss and who bears a tax, all as closed form
 (`.../gdp`, 3.1 and 3.3). Each page asks one question and answers it in words with every run. All
 numbers are closed forms for made-up straight lines.
 
+**IB Foundations: seven more physics topics** (Track A). Forces on a slope (`/foundations/physics/slope`,
+A.2), work, energy and power (`.../energy`, A.3), standing waves (`.../standing-waves`, C.4), the
+Doppler effect (`.../doppler`, C.5), heating and changes of phase (`.../heating`, B.1), the gas laws
+(`.../gas-laws`, B.3) and circuits (`.../circuits`, B.5). Each has a moving picture drawn from the run.
+
 **Dataset profile** (`/quant/datasets`, the first Quant Research Lab feature). Upload a CSV
 file (UTF-8, at most 2 MiB and 50,000 rows) or use a bundled synthetic sample, and see what
 is actually in it: row and column counts, inferred column types (with the reason for each,

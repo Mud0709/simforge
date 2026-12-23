@@ -1120,7 +1120,8 @@ export, so these are written once (2026-12-23):
   `api/routes/foundations_kit.py` builds the registry entry.
 - **Frontend** `lib/foundations/kit/`: one definition per module (fields, "Try this", key numbers,
   the answer, letters, graphs, tables), drawn by `components/KitLab.tsx`. `names.ts` writes each
-  curve's name (AD₁, MPC, Pw) on the curve itself, clear of the other names and points. `ids.ts` is plain data, so
+  curve's name (AD₁, MPC, Pw) on the curve itself, clear of the other names and points.
+  A module with a moving picture has it in `components/foundations/`, listed by model id in `SCENES`. `ids.ts` is plain data, so
   the comparison and the run links can import it without the definitions.
 - **Test data** `kit/fixtures.json` holds real responses, written by
   `backend/scripts/export_kit_fixtures.py`; expected numbers in the tests are worked by hand.
@@ -1182,6 +1183,13 @@ export, so these are written once (2026-12-23):
 | GET, POST | `/api/v1/foundations/economy/exchange-rate/info`, `.../simulate` | IB Foundations E6: a floating or fixed rate after shifts, and what goods cost |
 | GET, POST | `/api/v1/foundations/economy/trade/info`, `.../simulate` | IB Foundations E7: no trade, free trade and a tariff, quota or subsidy |
 | GET, POST | `/api/v1/foundations/economy/gdp/info`, `.../simulate` | IB Foundations E9: nominal, real and per-person growth, and a weighted price index |
+| GET, POST | `/api/v1/foundations/physics/slope/info`, `.../simulate` | IB Foundations P2: forces on a block on a slope, whether it slides, and the pushes that hold or move it |
+| GET, POST | `/api/v1/foundations/physics/energy/info`, `.../simulate` | IB Foundations P4: energy along a track with resistance, or the efficiency of a motor |
+| GET, POST | `/api/v1/foundations/physics/standing-waves/info`, `.../simulate` | IB Foundations P6: harmonics of a string, an open or a closed pipe |
+| GET, POST | `/api/v1/foundations/physics/doppler/info`, `.../simulate` | IB Foundations P6: a moving source or listener of sound, or light |
+| GET, POST | `/api/v1/foundations/physics/heating/info`, `.../simulate` | IB Foundations P7: temperature and phase of a heated sample over time |
+| GET, POST | `/api/v1/foundations/physics/gas-laws/info`, `.../simulate` | IB Foundations P7: an ideal gas before and after one change |
+| GET, POST | `/api/v1/foundations/physics/circuits/info`, `.../simulate` | IB Foundations P8: three resistors on a real cell, in series, parallel or both |
 | POST | `/api/v1/foundations/physics/shm/simulate` | IB Foundations P5: SHM of a spring or a small-angle pendulum over two periods (x, v, a, energies), the 2.3 engine's x, the pendulum's exact period, and per-run checks |
 | GET | `/api/v1/foundations/physics/uncertainty/info`, `.../presets` | IB Foundations P11: model metadata and presets |
 | POST | `/api/v1/foundations/physics/uncertainty/simulate` | IB Foundations P11: two measurements combined by +, −, ×, ÷ or a power: the IB rule, the true worst case, the quadrature spread, a seeded sample and per-run checks |

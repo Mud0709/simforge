@@ -343,6 +343,9 @@ Syllabus lines re-checked 2026-12-05 against the Physics guide (first assessment
   not label it as an extension yet, and building P1 should add that label.
 
 #### P2. Forces and Newton's laws: free-body diagrams on a slope (cost S-M)
+**Status: built (2026-12-23)** as `physics.foundations.slope`, page
+`/foundations/physics/slope`. Not built: tension, springs, viscous drag and buoyancy
+(extensions).
 - **Syllabus:** Physics A.2 Forces and momentum (SL and HL): Newton's three laws; free-body
   diagrams in one and two dimensions; friction `Ff ≤ μs·FN` (static) and `Ff = μd·FN`
   (dynamic); tension; Hooke's law; viscous drag `Fd = 6πηrv` (the linear drag already in
@@ -407,6 +410,9 @@ revision of 2026-12-05).
   Phase 4, but Phase 4 can derive them itself.
 
 #### P4. Work, energy, power and efficiency (cost M)
+**Status: built (2026-12-23)** as `physics.foundations.energy`, page
+`/foundations/physics/energy`. Not built: elastic energy, Sankey diagrams and fuels
+(extensions).
 - **Syllabus:** Physics A.3 Work, energy and power (SL and HL): `W = Fs cos θ`, Sankey diagrams,
   conservation of mechanical energy without resistive forces, the change in mechanical energy
   as the work of non-conservative forces, `P = Fv`, efficiency, energy density of fuels.
@@ -440,6 +446,9 @@ x = x₀ sin(ωt + φ) rather than the cosine form below.
   the nonlinear-pendulum extension. Phase 2 remains unchanged.
 
 #### P6. Waves, superposition, standing waves and the Doppler effect (cost M-L)
+**Status: C.4 and C.5 built (2026-12-23)** as `physics.foundations.standing_waves` and
+`physics.foundations.doppler`, pages `/foundations/physics/standing-waves` and `.../doppler`. Not built: a
+travelling-wave page and two-source interference (C.2, C.3; extensions).
 - **Syllabus:** Physics C.2 Wave model, C.3 Wave phenomena, C.4 Standing waves and resonance,
   C.5 Doppler effect.
 - **Objective:** see `v = fλ`, superposition, standing-wave harmonics in strings and pipes,
@@ -451,6 +460,8 @@ x = x₀ sin(ωt + φ) rather than the cosine form below.
   checks.
 
 #### P7. Thermal physics: heating curves and gas laws (cost M)
+**Status: built (2026-12-23)** as `physics.foundations.heating` and `physics.foundations.gas_laws`, pages
+`/foundations/physics/heating` and `.../gas-laws`.
 - **Syllabus:** Physics B.1 Thermal energy transfers (specific heat capacity, specific
   latent heat), B.3 Gas laws.
 - **Equations:** `Q = mcΔT`, `Q = mL`, `pV = nRT`.
@@ -459,6 +470,9 @@ x = x₀ sin(ωt + φ) rather than the cosine form below.
   temperature emerge from particles. Phase 4b remains unchanged.
 
 #### P8. Electric circuits (cost M)
+**Status: built (2026-12-23)** as `physics.foundations.circuits`, page
+`/foundations/physics/circuits`. Not built: resistivity, variable resistors and thermistors
+(extensions).
 - **Syllabus:** Physics B.5 Current and circuits (all students; detailed lines: verify).
 - **Validation:** Kirchhoff's laws checked on every circuit; power delivered equals power
   dissipated.

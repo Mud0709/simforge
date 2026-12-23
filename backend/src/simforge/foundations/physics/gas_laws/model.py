@@ -67,7 +67,7 @@ def run(r: GasLawsInputs) -> KitRun[GasLawsResult, GasLawsSummary]:
             particle_energy=1.5 * BOLTZMANN * temperature,
         )
 
-    moles = p * v / (GAS_CONSTANT * t)  # kPa × litres = Pa × m³ = J
+    moles = p * v / (GAS_CONSTANT * t)  # kPa times litres is joules
     result = GasLawsResult(
         before=state(p, v, t),
         after=state(p1, v1, t1),

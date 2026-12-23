@@ -22,6 +22,19 @@ const PAGES: [path: string, answer: RegExp, letters: number][] = [
   ["economy/trade", /^Buyers win from trade.*\$2025.*\$1350.*\$675/, 1],
   // 1.06/1.04/1.03 = 0.9895.
   ["economy/gdp", /^People are worse off.*fell 1%/, 3],
+  // 5 kg at 30 degrees: 24.5 N down the slope against 0.4 x 42.5 = 17 N.
+  ["physics/slope", /^The block will slide down, 2\.36 m\/s.*24\.5 N.*17 N/, 1],
+  // 2 kg from 5 m: 98.1 J.
+  ["physics/energy", /^The energy goes two ways: of the 98\.1 J/, 2],
+  // 286/(2 x 0.65) = 220 Hz.
+  ["physics/standing-waves", /^This string can play 220 Hz.*440 Hz.*660 Hz/, 1],
+  // 500 x 340/310 and 500 x 340/370.
+  ["physics/doppler", /548 Hz.*459 Hz/, 2],
+  // 188 s to melt it all, 398 s to boiling: (600 - 398)/1130 = 18%.
+  ["physics/heating", /melts at 0 °C.*boils at 100 °C.*18%/, 3],
+  ["physics/gas-laws", /^When you squeeze the gas to 1 litre.*from 100.*to 200 kPa/, 2],
+  // 12 V over 1 + 3 + 4 ohms.
+  ["physics/circuits", /1\.5 A.*1 A.*0\.5 A/, 4],
 ];
 
 for (const [path, answer, letters] of PAGES) {
@@ -68,4 +81,27 @@ test("settings the model can't handle are explained, not run", async ({ page }) 
   await page.getByLabel(/^World price/).fill("25");
   await page.getByRole("button", { name: "Run", exact: true }).click();
   await expect(page.locator(".api-error, .field-error").first()).toBeVisible();
+});
+
+test("the picture plays when a run starts, and the clock moves with it", async ({ page }) => {
+  await page.goto("/foundations/physics/energy");
+  await run(page);
+  const ball = page.getByTestId("ball");
+  await expect(ball).toBeVisible();
+  const x = async () => Number(await ball.getAttribute("cx"));
+  const start = await x();
+  await expect.poll(x).toBeGreaterThan(start + 20);
+  // A motor has no track: its own fields and its own picture.
+  await page.getByLabel("Situation").selectOption("motor");
+  await expect(page.getByLabel(/^Resistive force/)).toHaveCount(0);
+  await run(page);
+  await expect(page.getByTestId("load")).toBeVisible();
+  await expect(page.getByTestId("why")).toContainText("49%");
+});
+
+test("a setting the model refuses is explained beside Run", async ({ page }) => {
+  await page.goto("/foundations/physics/doppler");
+  await page.getByLabel(/^Speed \(/).fill("340");
+  await page.getByRole("button", { name: "Run", exact: true }).click();
+  await expect(page.locator(".run-bar .api-error")).toContainText("below that of sound");
 });

@@ -3774,6 +3774,65 @@ Straight lines; a constant external effect whose size is known; no multiplier an
 AD-AS; two currencies and full pass-through; a small country with no retaliation, jobs or infant
 industries; averages that say nothing about who gets the income.
 
+## IB Foundations physics, second set: slope, energy, waves, heating, gases, circuits (P2, P4, P6-P8)
+
+Models `physics.foundations.{slope,energy,standing_waves,doppler,heating,gas_laws,circuits}` v1.0.0.
+Code: `backend/src/simforge/foundations/physics/<module>/`. Plan and derivations:
+`docs/plans/TRACK_A_REMAINING_PLAN.md`. Tests: `backend/tests/foundations/physics/test_kit_physics.py`,
+the seven cases in `test_registry.py` and `test_golden_digests.py`; page text in
+`frontend/src/lib/foundations/kit/kit.test.ts`, pictures in `src/components/foundations/scenes.test.tsx`.
+
+**Status of the claims.** Closed forms of ideal school models, except the ride down a curved track,
+whose length and stopping point are **numerical approximations**. Nothing is compared with a real
+experiment.
+
+### Model and formulas
+| Module | Formulas |
+|---|---|
+| Slope | `N = mg cos θ − F sin φ`; rests if `\|F cos φ − mg sin θ\| ≤ μs N`; then friction is the difference, otherwise `μd N` against the motion |
+| Energy, track | `Ek(s) = Ek₀ + mg(h₀ − h) − R s`, s along the track; 400 cells of 5-point Gauss-Legendre; the stopping point by bisection |
+| Energy, motor | useful `mgh`, in `Pt`; efficiency their ratio; `P = mg·h/t` |
+| Standing waves | string and open pipe `λ = 2L/n`; closed pipe `λ = 4L/n`, n odd; `f = v/λ` |
+| Doppler | source `f v/(v ∓ us)`; listener `f(v ± uo)/v`; light `f√((1 + β)/(1 − β))`, with the IB's `Δλ/λ ≈ v/c` beside it |
+| Heating | `Q = mcΔT` and `Q = mL`, stage by stage |
+| Gas laws | `pV/T` constant; `n = pV/(RT)`; `Ek = (3/2)kT`, with the exact SI values of k and Nₐ |
+| Circuits | series and parallel sums; `I = ε/(R + r)` |
+
+### Tested
+- **Hand-worked defaults**: slides at 2.36 m/s², limit 16.99 N, slips above 21.8°; 98.1 J and
+  9.90 m/s without resistance; 220 and 440 Hz; 548, 459 and 544 Hz; stages at 21, 188, 398 and
+  1528 s; 200 kPa; 1.5, 1 and 0.5 A.
+- **Independent references**: track length and stopping point against `scipy.integrate.quad` and
+  `brentq` (1e-8 relative or better); the heating curve against 20,000 small portions of energy;
+  circuits against Kirchhoff's equations solved by `numpy.linalg.solve`; the two special pushes on a
+  slope against where the motion really changes; `R` against `k·Nₐ`.
+- **Random cases**: hundreds of seeded settings per module, every per-run check passing.
+- **Refusals** say what to change: a push that lifts the block, dynamic friction above static, more
+  work out of a motor than goes in, an even harmonic of a closed pipe, a source at or above the speed
+  of sound, a boiling point below the melting point.
+
+### Per-run checks
+| Module | Checks |
+|---|---|
+| Slope | `horizontal`, `vertical`: ΣF = ma in the ground's directions, not the slope's |
+| Energy | `work_energy`, `energy_adds_up`; `power_two_ways` |
+| Standing waves | `two_waves` (sum of two travelling waves), `right_end` |
+| Doppler | `crests` (two crests timed one by one), `wave_equation` |
+| Heating | `energy_adds_up` |
+| Gas laws | `gas_law`, `counting_particles` |
+| Circuits | `junction`, `loop`, `power` |
+
+### The pictures
+Positions, forces, shares and speeds in the moving pictures come from the run. The block's path is
+`½at²` and the heated sample's stages are read from the run and tested against hand values. Three
+things are only illustrations and say so on the page: the size of a wave's swing, the number of gas
+particles and the speed of the charge.
+
+### Known limitations
+A block that never tips; one resistive force for the whole track, and a ball that does not spin; no
+end correction in pipes; motion along the line of sight only; no heat lost; an ideal gas; resistors
+that keep their resistance when hot.
+
 ## `quant.dataset_profile` v1.0.0: CSV import and descriptive profile
 
 ### What it computes, and what it does not
