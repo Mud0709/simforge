@@ -27,6 +27,7 @@ from collections.abc import Sequence
 from dataclasses import dataclass
 from typing import Literal
 
+from simforge.core.cancellation import stop_if_cancelled
 from simforge.physics.collisions.engine_discs import _pair
 
 EPS = 2.0**-52
@@ -205,6 +206,7 @@ class GasEngine:
 
     def step(self) -> GasEvent | None:
         """Apply the next event; None only when no event can ever occur."""
+        stop_if_cancelled()
         first = self._pop_valid()
         if first is None:
             return None

@@ -22,6 +22,8 @@ import numpy as np
 import numpy.typing as npt
 from scipy import integrate, special, stats
 
+from simforge.core.cancellation import stop_if_cancelled
+
 Scenario = Literal["normal", "t3"]
 # Values per drawn array, bounding memory (measured peak about 194 MB at the largest request).
 CHUNK_VALUES = 1_000_000
@@ -121,6 +123,7 @@ def simulate(
     p_sum = p_sq = s_sum = s_sq = 0.0
     done = 0
     while done < replications:
+        stop_if_cancelled()
         m = min(chunk, replications - done)
         z1 = rng.standard_normal((m, n))
         z2 = rng.standard_normal((m, n))

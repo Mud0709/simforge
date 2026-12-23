@@ -22,6 +22,8 @@ import numpy as np
 import numpy.typing as npt
 from scipy import linalg, stats
 
+from simforge.core.cancellation import stop_if_cancelled
+
 Scenario = Literal["equal", "unequal"]
 METHODS = ("classical", "HC0", "HC1", "HC2", "HC3")
 TRUE_SLOPE = 2.0
@@ -69,6 +71,7 @@ def simulate(
     total = squares = 0.0
     done = 0
     while done < replications:
+        stop_if_cancelled()
         m = min(chunk, replications - done)
         y = mean_y + rng.standard_normal((m, n)) * spread
         slope = y @ a
