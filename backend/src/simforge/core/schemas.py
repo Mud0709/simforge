@@ -64,6 +64,13 @@ class RunMetadata(StrictModel):
     cpu: str = Field(description="Processor model; another CPU can change the last bits.")
     elapsed_ms: float = Field(description="Wall-clock compute time. Not reproducible by nature.")
     experiment_saved: bool
+    saved_run: str | None = Field(
+        default=None,
+        description="Only from a server that stores no runs, for a saved run: the run as "
+        "GET /experiments/{run_id} would show it, for the browser to keep. It is JSON text, to "
+        "be kept and sent back unchanged: JavaScript would rewrite 1.0 as 1, and the inputs "
+        "would no longer match their hash.",
+    )
 
 
 class ValidationCheck(StrictModel):

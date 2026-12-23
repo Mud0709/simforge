@@ -1,3 +1,12 @@
+import {
+  type KeptRun,
+  RUNS_IN_BROWSER,
+  exportLink,
+  findRun,
+  keepRun,
+  labelRun,
+  listRuns,
+} from "@/lib/runs/browserRuns";
 import type { components } from "./schema";
 
 type Schemas = components["schemas"];
@@ -16,6 +25,7 @@ export type OscillatorResponse = Schemas["OscillatorResponse"];
 export type ResonanceSweepParameters = Schemas["ResonanceSweepParameters"];
 export type ResonanceSweepRequest = Schemas["ResonanceSweepRequest"];
 export type ResonanceSweepResponse = Schemas["ResonanceSweepResponse"];
+export type RunMetadata = Schemas["RunMetadata"];
 export type LoggedRun = Schemas["LoggedRun"];
 export type ReplayRequest = Schemas["ReplayRequest"];
 export type RunLabels = Schemas["RunLabels"];
@@ -307,13 +317,37 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
       headers: { "Content-Type": "application/json", ...init?.headers },
     });
   } catch {
-    throw new ApiError(0, "Could not reach the SimForge API. Is the backend running on :8000?");
+    throw new ApiError(
+      0,
+      RUNS_IN_BROWSER
+        ? "Could not reach SimForge. Check your connection and try again."
+        : "Could not reach the SimForge API. Is the backend running on :8000?",
+    );
   }
   if (!res.ok) {
     const body = (await res.json().catch(() => ({}))) as { detail?: FastApiDetail };
     throw new ApiError(res.status, describeError(body.detail, res.status));
   }
-  return (await res.json()) as T;
+  return keepSavedRun((await res.json()) as T);
+}
+
+/** A server that stores no runs hands a saved run back in the response: keep it here, and say
+ *  it was not saved if the browser refuses. */
+function keepSavedRun<T>(body: T): T {
+  const metadata = (body as { metadata?: RunMetadata } | null)?.metadata;
+  if (metadata?.saved_run && !keepRun(metadata.saved_run)) metadata.experiment_saved = false;
+  return body;
+}
+
+/** The kept run a rerun must send along, or nothing when the server has its own log. */
+function sentRun(runId: string): { record?: string } {
+  return RUNS_IN_BROWSER ? { record: keptRun(runId).text } : {};
+}
+
+function keptRun(runId: string): KeptRun {
+  const kept = findRun(runId);
+  if (!kept) throw new ApiError(404, "This run isn't saved in this browser.");
+  return kept;
 }
 
 export function simulateProjectile(body: ProjectileRequest): Promise<ProjectileResponse> {
@@ -681,12 +715,18 @@ export function runOlsCoverage(body: OlsCoverageRequest): Promise<OlsCoverageRes
 }
 
 /** One saved run. */
-export function getExperiment(runId: string): Promise<LoggedRun> {
+export async function getExperiment(runId: string): Promise<LoggedRun> {
+  if (RUNS_IN_BROWSER) return keptRun(runId).run;
   return request(`/experiments/${encodeURIComponent(runId)}`);
 }
 
 /** Set a run's name and note (omitted: kept; "" or null: cleared). Results never change. */
-export function labelExperiment(runId: string, labels: RunLabels): Promise<LoggedRun> {
+export async function labelExperiment(runId: string, labels: RunLabels): Promise<LoggedRun> {
+  if (RUNS_IN_BROWSER) {
+    const run = labelRun(runId, labels);
+    if (!run) throw new ApiError(404, "Could not save the name in this browser.");
+    return run;
+  }
   return request(`/experiments/${encodeURIComponent(runId)}`, {
     method: "PATCH",
     body: JSON.stringify(labels),
@@ -694,10 +734,13 @@ export function labelExperiment(runId: string, labels: RunLabels): Promise<Logge
 }
 
 /** Rerun a saved run and get the reproducibility verdict. */
-export function replayExperiment(runId: string, body: ReplayRequest): Promise<ReplayResponse> {
+export async function replayExperiment(
+  runId: string,
+  body: ReplayRequest,
+): Promise<ReplayResponse> {
   return request(`/experiments/${encodeURIComponent(runId)}/replay`, {
     method: "POST",
-    body: JSON.stringify(body),
+    body: JSON.stringify({ ...body, ...sentRun(runId) }),
   });
 }
 
@@ -706,25 +749,27 @@ export function replayExperiment(runId: string, body: ReplayRequest): Promise<Re
  * answer says whether they are bit-identical to the original's. Refused with 409 if the
  * model's version has changed, and 422 for an uploaded file's profile sent without its file.
  */
-export function recomputeOutputs(
+export async function recomputeOutputs(
   runId: string,
   body: RecomputeRequest = {},
 ): Promise<RecomputedOutputs> {
   return request(`/experiments/${encodeURIComponent(runId)}/outputs`, {
     method: "POST",
-    body: JSON.stringify(body),
+    body: JSON.stringify({ ...body, ...sentRun(runId) }),
   });
 }
 
 /** Where a saved run's versioned JSON record downloads from (a plain link, not a fetch). */
-export function exportUrl(runId: string): string {
-  return `${API_BASE}/experiments/${encodeURIComponent(runId)}/export`;
+export function exportUrl(run: LoggedRun): string {
+  if (RUNS_IN_BROWSER) return exportLink(run);
+  return `${API_BASE}/experiments/${encodeURIComponent(run.run_id)}/export`;
 }
 
 /** Saved runs, newest first; optionally one lab, one page at a time. */
-export function listExperiments(
+export async function listExperiments(
   options: { lab?: Lab; limit?: number; offset?: number } = {},
 ): Promise<LoggedRun[]> {
+  if (RUNS_IN_BROWSER) return listRuns(options);
   const query = new URLSearchParams({
     limit: String(options.limit ?? 50),
     offset: String(options.offset ?? 0),

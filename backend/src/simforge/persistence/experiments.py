@@ -160,6 +160,9 @@ def _connect(path: Path) -> Iterator[sqlite3.Connection]:
 
 
 class ExperimentRepository:
+    #: Whether a run given to ``add`` is kept here. If not, the caller must hand it back.
+    keeps_runs = True
+
     def __init__(self, path: Path) -> None:
         self._path = path
 
@@ -234,6 +237,36 @@ class ExperimentRepository:
             except UnreadableRecordError:
                 records.append(_placeholder(row))
         return records
+
+
+class BrowserKeptRuns(ExperimentRepository):
+    """The log of a server that stores no runs: always empty, and it never opens a file."""
+
+    keeps_runs = False
+
+    def __init__(self) -> None:
+        super().__init__(Path())
+
+    def add(self, record: ExperimentRecord) -> None:
+        pass
+
+    def set_labels(
+        self, run_id: str, *, name: str | None, note: str | None
+    ) -> ExperimentRecord | None:
+        return None
+
+    def get(self, run_id: str) -> ExperimentRecord | None:
+        return None
+
+    def list(
+        self,
+        *,
+        model_id: str | None = None,
+        lab: str | None = None,
+        limit: int = 50,
+        offset: int = 0,
+    ) -> list[ExperimentRecord]:
+        return []
 
 
 class UnreadableRecordError(ValueError):

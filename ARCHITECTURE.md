@@ -398,7 +398,8 @@ stored run still replays): an OLS run holding a robust error that was only round
 run whose recipe forward-filled past an invalid cell, replay as "differs"; a backtest with a price
 move above 10¹²-fold, or a projectile with a drag rate between 0 and 1e-200 s⁻¹, is refused.
 Because there is no authentication, the
-experiment log is visible to anyone using the deployment; no stronger isolation is claimed.
+experiment log is visible to anyone using the deployment; no stronger isolation is claimed. The
+public site therefore stores no runs (decision 37).
 
 Parsing uses the standard `csv` module and statistics use NumPy. Pandas arrived in Phase 5
 (the author's decision of 2026-12-10), but its CSV reader is still not used: it pads short
@@ -1112,6 +1113,23 @@ registry, the experiment log, replay and the 1.6 wiring.
   0 < |x| < 2.2e-308 (422 naming the field; 0 stays valid). The checks' relative scales
   underflowed to 0 on such inputs and gave false Fails or a 500.
 
+### 37. The public site stores no runs; each browser keeps its own
+Two storage modes, one setting (`SIMFORGE_RUN_STORAGE`, 2026-12-23). `server` is the default and is
+unchanged: one SQLite log. `browser` is for a server that strangers share: `BrowserKeptRuns` stores
+nothing and opens no file, and a saved run comes back in `metadata.saved_run`, which the browser
+keeps (`lib/runs/browserRuns.ts`, newest 200). Replay and recomputed outputs then take the run in
+the body (`record`). It is JSON **text** in both directions, never re-serialised, because
+JavaScript writes 1.0 as 1 and the input hash would no longer match. The server treats it as
+untrusted: hash check, then the same rebuild, limits and refusals as a stored run. A server with
+its own log refuses a sent run. `metadata` is outside the output digest, so no digest changed.
+
+**Hosting.** `vercel.json` deploys both halves as one Vercel project: `/api/*` goes to FastAPI
+(`backend/hosted.py`), everything else to Next.js, so there is still one origin and no CORS. The
+Python bundle is about 280 MB and needs the host's large-function option
+(`VERCEL_SUPPORT_LARGE_FUNCTIONS=1`). Alternatives: one shared list (strangers could read and rename
+runs) and no saving online. Considered and not chosen: a host that sleeps when idle, and a
+fractional CPU for the ~10 s gas run.
+
 ## API endpoints
 
 | Method | Path | Purpose |
@@ -1210,6 +1228,6 @@ registry, the experiment log, replay and the 1.6 wiring.
 5. Add a chapter to the lab's learning guide (`docs/`).
 
 ## Deliberately not included (yet)
-No authentication, no background job queue, no ORM or migrations framework, no
+No accounts or authentication, no background job queue, no ORM or migrations framework, no
 containerised deployment and no paid APIs. Each will be added only when a concrete
 need appears (see ROADMAP.md).

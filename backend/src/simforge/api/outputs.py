@@ -194,6 +194,11 @@ ModelResponse = Annotated[
 
 
 class RecomputeRequest(StrictModel):
+    record: str | None = Field(
+        default=None,
+        description="The saved run itself, only for a server that stores no runs: the text of "
+        "metadata.saved_run, unchanged. Its inputs are checked like any request's.",
+    )
     dataset: DatasetSupply | None = Field(
         default=None, description="Only for a dataset run of an uploaded file."
     )
