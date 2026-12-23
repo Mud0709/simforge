@@ -134,6 +134,80 @@ describe("readings and the sentence about the last change", () => {
     );
   });
 
+  it("names a preset or a switched case instead of counting its settings", () => {
+    const two = [run(45, 34), run(30, 60, 30)] as const;
+    expect(changeSentence(...two, FIELDS, { preset: "equal shares" })).toBe(
+      "You loaded “Equal shares”. The throw went further: 60 m instead of 34 m.",
+    );
+    const policy = (kind: string, tax: number | null, cap: number | null, slope = 1) =>
+      ({
+        ...run(45, 34),
+        parameters: { kind, tax, cap, slope },
+      }) as unknown as ProjectileResponse;
+    const cases = [{ kind: "ceiling", label: "Maximum price" }];
+    expect(
+      changeSentence(policy("tax", 3, null), policy("ceiling", null, 8), FIELDS, { cases }),
+    ).toMatch(/^You switched to “Maximum price”\. /);
+    expect(
+      changeSentence(policy("tax", 3, null), policy("ceiling", null, 8, 2), FIELDS, { cases }),
+    ).toMatch(/^You switched to “Maximum price”, and other settings changed too\. /);
+  });
+
+  it("talks about the number the changed setting is about, or the first one that moved", () => {
+    // Impulse 6 N s: over 0.1 s the average force is 60 N, over 0.2 s it is 30 N.
+    const crash = (contact_time: number, m1 = 1) =>
+      ({
+        model: { id: "physics.foundations.collisions" },
+        setup: { kind: "collision_1d", m1 },
+        contact_time,
+        ke_after: 8,
+        ke_before: 8,
+        impulse_magnitude: 6 * m1,
+        pulse: { average_force: (6 * m1) / contact_time },
+      }) as unknown as ProjectileResponse;
+    const contact = [field({ name: "contact_time", label: "Contact time Δt", unit: "s" })];
+    expect(changeSentence(crash(0.1), crash(0.2), contact)).toBe(
+      "You changed contact time Δt from 0.1 s to 0.2 s. Average force went down from 60 N to 30 N.",
+    );
+    expect(changeSentence(crash(0.1), crash(0.1, 2), contact)).toBe(
+      "You changed one setting. Kinetic energy after stayed at 8 J. Impulse went up from 6 N s to 12 N s.",
+    );
+  });
+
+  it("gives the typical speed of a gas when its temperature changes", () => {
+    // 10 discs of 2 kg with 160 J: ½ · 20 · v² = 160, so v = 4 m/s. Four times the energy: 8 m/s.
+    const gas = (temperature: number, ke_end: number) =>
+      ({
+        model: { id: "physics.kinetic.gas" },
+        temperature,
+        temperature_measured: temperature,
+        z: 1.02,
+        ke_end,
+        species: [{ count: 10, mass: 2 }],
+        species_results: [{ count: 10, mass: 2 }],
+      }) as unknown as ProjectileResponse;
+    const kelvin = [field({ name: "temperature", label: "Starting temperature T₀", unit: "K" })];
+    expect(changeSentence(gas(300, 160), gas(1200, 640), kelvin)).toContain(
+      "Typical speed (rms) went up from 4 m/s to 8 m/s.",
+    );
+  });
+
+  it("shows the new mean once the data are multiplied, and compares it with the old one", () => {
+    const data = (scale: number) =>
+      ({
+        model: { id: "quant.foundations.descriptive" },
+        values: [1, 2, 6],
+        scale,
+        shift: 0,
+        mean: 3,
+        median: 2,
+        ib: { standard_deviation: 2.16, iqr: 5 },
+        transformed: { mean: (scale * (1 + 2 + 6)) / 3, median: 2 * scale, iqr: 5 * scale },
+      }) as unknown as ProjectileResponse;
+    expect(changeSentence(data(1), data(2), [])).toContain("New mean went up from 3 to 6.");
+    expect(changeSentence(data(2), data(1), [])).toContain("Mean went down from 6 to 3.");
+  });
+
   it("gives each method the order it reached, and says when none was fitted", () => {
     const study = {
       model: { id: "physics.oscillator.integrators" },

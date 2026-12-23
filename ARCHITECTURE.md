@@ -292,7 +292,9 @@ one thing to try sits beside the settings, and the model's description and limit
 "How the model works" (`ModelPage`). Right under the run button (at the top of the result on
 `Bench` pages), `WhatHappened` says what the last change did (`changeSentence`) and why
 (`lib/workspace/explain.ts`). A reason is given only when exactly one setting changed and the
-numbers of the two runs bear it out; otherwise the page gives none. `whyProjectile.ts` covers all
+numbers of the two runs bear it out; otherwise the page gives none. The sentence reports the reading the
+changed setting is about, or the first one that moved. A loaded preset (`Presets`) or a switched case is
+named instead of counted, until a setting is edited. `whyProjectile.ts` covers all
 six projectile settings; the Solow and Monte Carlo rules are in `explain.ts`. Their tests check every
 claim against separately computed runs over a grid of settings, and `e2e/explain.spec.ts` checks
 them against real ones.

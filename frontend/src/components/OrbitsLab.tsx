@@ -15,6 +15,7 @@ import { ORBITS_FIELDS, toOrbitsFormValues, toOrbitsRequest } from "@/lib/orbits
 import { TRY_THIS } from "@/lib/workspace/tryThis";
 import { NumberField } from "./NumberField";
 import { OrbitsAssumptions, OrbitsCharts, OrbitsSummary, OrbitsValidation } from "./OrbitsResults";
+import { PresetButtons } from "./Presets";
 import { ReferenceNotice, ReferenceRunPanel } from "./ReferenceRunPanel";
 import { STALE_INPUTS_NOTE, Workspace, runStatus, usePreviousRun } from "./Workspace";
 import { orbitPath } from "@/lib/orbits/path";
@@ -97,22 +98,15 @@ export function OrbitsLab() {
           {reopened.error}
         </p>
       )}
-      {presets.length > 0 && (
-        <div className="presets" role="group" aria-label="Presets">
-          {presets.map((p) => (
-            <button
-              key={p.id}
-              type="button"
-              onClick={() => {
-                setValues(toOrbitsFormValues(p.request));
-                setPresetNote(p.note);
-              }}
-            >
-              {presetName(p.id)}
-            </button>
-          ))}
-        </div>
-      )}
+      <PresetButtons
+        presets={presets.map((p) => ({
+          name: presetName(p.id),
+          load: () => {
+            setValues(toOrbitsFormValues(p.request));
+            setPresetNote(p.note);
+          },
+        }))}
+      />
       {presetNote && <p className="note">{presetNote}</p>}
       <fieldset>
         <legend>Masses and the relative state at t = 0 (body 2 seen from body 1)</legend>

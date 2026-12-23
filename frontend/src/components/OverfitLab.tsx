@@ -562,7 +562,14 @@ export function OverfitLab() {
   const [column, setColumn] = useState("");
   const [timeColumn, setTimeColumn] = useState("");
   const [kind, setKind] = useState<GridKind>("momentum");
-  const [a, setA] = useState("1, 5, 10, 20, 40, 60, 120");
+  // Each rule keeps its own list: a 1-period lookback is fine, a 1-period average is not.
+  const [lists, setLists] = useState<Record<GridKind, string>>({
+    momentum: "1, 5, 10, 20, 40, 60, 120",
+    ma_crossover: "5, 10, 20, 40",
+    mean_reversion: "5, 10, 20, 40",
+  });
+  const a = lists[kind];
+  const setA = (text: string, of: GridKind = kind) => setLists((was) => ({ ...was, [of]: text }));
   const [b, setB] = useState("50, 100, 200");
   const [entry, setEntry] = useState("1, 1.5, 2");
   const [share, setShare] = useState("0.7");
@@ -594,13 +601,13 @@ export function OverfitLab() {
       };
       const g = inputs.grid;
       setKind(g.kind);
-      if (g.kind === "momentum") setA(g.lookback.join(", "));
+      if (g.kind === "momentum") setA(g.lookback.join(", "), g.kind);
       if (g.kind === "ma_crossover") {
-        setA(g.fast.join(", "));
+        setA(g.fast.join(", "), g.kind);
         setB(g.slow.join(", "));
       }
       if (g.kind === "mean_reversion") {
-        setA(g.window.join(", "));
+        setA(g.window.join(", "), g.kind);
         setEntry(g.entry.join(", "));
       }
       setShare(String(inputs.train_share));
@@ -621,7 +628,7 @@ export function OverfitLab() {
       column: [column, setColumn],
       timeColumn: [timeColumn, setTimeColumn],
       kind: [kind, setKind],
-      a: [a, setA],
+      lists: [lists, setLists],
       b: [b, setB],
       entry: [entry, setEntry],
       share: [share, setShare],

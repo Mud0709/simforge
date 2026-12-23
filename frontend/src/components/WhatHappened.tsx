@@ -13,15 +13,21 @@ export function WhatHappened({
   previous = null,
   current,
   fields = NONE,
+  preset = null,
+  cases,
 }: {
   previous?: ModelResponse | null;
   current: ModelResponse;
   /** The form's fields, so a change can be named in words. */
   fields?: readonly Pick<NumericFieldSpec, "name" | "label" | "unit">[];
+  /** The preset this run came from, if its settings weren't edited since. */
+  preset?: string | null;
+  /** The page's cases, so a switch between them can be named. */
+  cases?: readonly { kind: string; label: string }[];
 }) {
   const change = useMemo(
-    () => changeSentence(previous, current, fields),
-    [previous, current, fields],
+    () => changeSentence(previous, current, fields, { preset, cases }),
+    [previous, current, fields, preset, cases],
   );
   const why = useMemo(() => explain(previous, current), [previous, current]);
   if (!change && !why) return null;

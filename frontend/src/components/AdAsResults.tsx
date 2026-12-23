@@ -1,6 +1,6 @@
 "use client";
 
-import type { Data } from "plotly.js";
+import type { Annotations, Data } from "plotly.js";
 import { memo, useMemo } from "react";
 
 import type { AdAsResponse, ModelResponse } from "@/lib/api/client";
@@ -30,6 +30,64 @@ function planePeriods(result: AdAsResponse): number[] {
   const wanted =
     starts.length > 0 ? [Math.min(...starts) - 1, Math.min(...starts), horizon] : [horizon];
   return [...new Set(wanted)].filter((t) => t >= 0 && t <= horizon).sort((a, b) => a - b);
+}
+
+const SUB = ["₁", "₂", "₃"];
+
+/**
+ * AD₁, SRAS₁ and so on, written on the lines. Two periods with the same curve share one label.
+ * They go on the side of the graph the economy didn't move to, each at the point along its line
+ * that is furthest from the labels already there, so they stay apart on a phone too.
+ */
+function planeLabels(result: AdAsResponse): Partial<Annotations>[] {
+  const { periods, output_gap, price, ad_position, sras_position } = result;
+  const { eta = 1, kappa = 0.5 } = result.parameters;
+  const widest = output_gap.reduce((a, b) => (Math.abs(b) > Math.abs(a) ? b : a), 0);
+  const xMax = Math.max(1, Math.abs(widest)) * 1.2;
+  const side = widest > 0 ? -1 : 1;
+  const top = Math.max(1, ...[...price, ...ad_position, ...sras_position].map(Math.abs)) * 1.2;
+  const label = (text: string, color: string, x: number, y: number): Partial<Annotations> => ({
+    text: `<b>${text}</b>`,
+    x,
+    y,
+    showarrow: false,
+    font: { size: 13, color },
+    bgcolor: "var(--surface)",
+    borderpad: 1,
+  });
+  // About the size of a label on a phone, as a share of half the graph.
+  type Spot = [number, number];
+  const apart = (a: Spot, b: Spot) =>
+    Math.max(Math.abs(a[0] - b[0]) / (0.7 * xMax), Math.abs(a[1] - b[1]) / (0.2 * top));
+  const placed: Spot[] = [[0, top]];
+  const place = (y: number, slope: number) => {
+    const room = (p: Spot) => Math.min(...placed.map((q) => apart(p, q)));
+    const spots = [0.75, 0.65, 0.55, 0.45, 0.35].map((s): Spot => {
+      const x = side * s * xMax;
+      return [x, y + slope * x];
+    });
+    const best = spots.reduce((a, b) => (room(b) > room(a) ? b : a));
+    placed.push(best);
+    return best;
+  };
+  const curves = (name: string, color: string, at: readonly number[], slope: number) => {
+    const names = new Map<number, string>();
+    planePeriods(result).forEach((t, k) => {
+      const y = at[periods.indexOf(t)] ?? 0;
+      const same = [...names.keys()].find((o) => Math.abs(o - y) < 0.01 * top) ?? y;
+      const own = `${name}${SUB[k]}`;
+      names.set(same, names.has(same) ? `${names.get(same)}, ${own}` : own);
+    });
+    return [...names].map(([y, text]) => {
+      const [px, py] = place(y, slope);
+      return label(text, color, px, py);
+    });
+  };
+  return [
+    label("LRAS", BASELINE, 0, top),
+    ...curves("AD", AD, ad_position, -1 / eta),
+    ...curves("SRAS", SRAS, sras_position, kappa),
+  ];
 }
 
 function AdAsChartsView({
@@ -89,7 +147,10 @@ function AdAsChartsView({
     const xs = [-xMax, xMax];
     const prices = [0, ...price, ...ad_position, ...sras_position];
     const yMax = Math.max(1, ...prices.map(Math.abs)) * 1.2;
-    const curves: Data[] = planePeriods(result).flatMap((t) => {
+    const drawn = planePeriods(result);
+    const curves: Data[] = drawn.flatMap((t, k) => {
+      // The last period is solid; the earlier ones are dashed, the first with the shortest dashes.
+      const dash = (["solid", "dash", "dot"] as const)[drawn.length - 1 - k] ?? "dot";
       const i = periods.indexOf(t);
       const ad = ad_position[i] ?? 0;
       const sr = sras_position[i] ?? 0;
@@ -99,21 +160,28 @@ function AdAsChartsView({
             xs,
             xs.map((x) => ad - x / eta),
           ),
-          name: `AD (period ${t})`,
-          line: { color: AD },
+          name: `AD${SUB[k]} (period ${t})`,
+          line: { color: AD, dash },
+          showlegend: false,
         },
         {
           ...lines(
             xs,
             xs.map((x) => sr + kappa * x),
           ),
-          name: `SRAS (period ${t})`,
-          line: { color: SRAS },
+          name: `SRAS${SUB[k]} (period ${t})`,
+          line: { color: SRAS, dash },
+          showlegend: false,
         },
       ];
     });
     return [
-      { ...lines([0, 0], [-yMax, yMax]), name: "LRAS (x = 0)", line: { color: BASELINE } },
+      {
+        ...lines([0, 0], [-yMax, yMax]),
+        name: "LRAS (x = 0)",
+        line: { color: BASELINE },
+        showlegend: false,
+      },
       ...curves,
       {
         ...lines(output_gap, price),
@@ -121,12 +189,14 @@ function AdAsChartsView({
         name: "Where the economy went",
         line: { color: SCENARIO },
         marker: { size: 4 },
+        showlegend: true,
       },
     ];
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [result]);
 
   const xaxis = { title: { text: "Period" } };
+  const drawnAt = planePeriods(result);
   return (
     <>
       <GraphTabs>
@@ -167,6 +237,7 @@ function AdAsChartsView({
             layout={{
               xaxis: { title: { text: "Output gap (log points, about % if small)" } },
               yaxis: { title: { text: "Price level (log points, about % if small)" } },
+              annotations: planeLabels(result),
             }}
           />
         </Graph>
@@ -174,8 +245,11 @@ function AdAsChartsView({
       <p className="note">
         Both lines start at 0: output at its normal level (potential), prices unchanged. The dashed
         line is the long-run price change Δp*, 0 when every shock is temporary. In the AD-AS diagram
-        the curves are drawn for the period before the first shock, the period it hits and the last
-        period.
+        {drawnAt.length === 1
+          ? ` the curves are drawn for the last period, ${drawnAt[0]}.`
+          : ` the numbers on the curves are periods: ${drawnAt
+              .map((t, k) => `${SUB[k]} is period ${t}`)
+              .join(", ")}. A shock moves a curve, and the economy sits where AD and SRAS cross.`}
       </p>
     </>
   );

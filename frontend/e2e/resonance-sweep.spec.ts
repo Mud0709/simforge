@@ -139,6 +139,6 @@ test("the server's reason is shown when the range is empty, and no result appear
   // The combined rule omega_min < omega_max is checked by the server, not by the form.
   await setInputs(page, { "Lowest drive frequency": "9", "Highest drive frequency": "4" });
   await panel(page).getByRole("button", { name: "Sweep drive frequency" }).click();
-  await expect(panel(page).getByRole("alert")).toContainText("must be below omega_max");
+  await expect(panel(page).getByRole("alert")).toContainText("must be below omega max");
   await expect(page.getByTestId("peak-frequency")).toHaveCount(0);
 });

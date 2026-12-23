@@ -9,6 +9,7 @@ import { runWarnings } from "@/lib/workspace/warnings";
 import { useAbout } from "./AboutModel";
 import { AnswerPoints } from "./AnswerPoints";
 import { LabProvider, RunBar } from "./playback";
+import { usePresetOf } from "./Presets";
 import { RunName } from "./RunName";
 import { WhatHappened } from "./WhatHappened";
 
@@ -84,6 +85,7 @@ export function Workspace({
   scene = null,
   tryThis = [],
   fields = [],
+  cases,
   result = null,
   previous = null,
   placeholders,
@@ -102,6 +104,8 @@ export function Workspace({
   tryThis?: readonly string[];
   /** The form's fields, so a change can be named in words. */
   fields?: readonly NumericFieldSpec[];
+  /** The page's cases, when it has buttons or a list to switch between them. */
+  cases?: readonly { kind: string; label: string }[];
   /** The run on screen and the one before it: the numbers and the sentence come from these. */
   result?: ModelResponse | null;
   previous?: ModelResponse | null;
@@ -122,6 +126,7 @@ export function Workspace({
   notice?: ReactNode;
 }) {
   const about = useAbout();
+  const { preset, watch } = usePresetOf(result);
   const [detailsOpen, setDetailsOpen] = useDetailsOpen();
   const numbers = useMemo(() => (result ? readings(result) : null), [result]);
   const filled = (c: ReactNode) => c !== null && c !== undefined && c !== false;
@@ -164,7 +169,13 @@ export function Workspace({
   );
   // While the settings no longer match the run, the sentences would describe something else.
   const happened = result && !staleNote && (
-    <WhatHappened previous={previous} current={result} fields={fields} />
+    <WhatHappened
+      previous={previous}
+      current={result}
+      fields={fields}
+      preset={preset}
+      cases={cases}
+    />
   );
   const name = <RunName run={staleNote ? null : result} />;
   const question = tryThis.length > 0 && <TryThis questions={tryThis} />;
@@ -186,7 +197,7 @@ export function Workspace({
           <Section id="parameters" title="Parameters" className="ws-parameters">
             {/* Beside a scene the settings are few; a longer form would push the question out of sight. */}
             {!filled(scene) && question}
-            {parameters}
+            {watch(parameters)}
             {filled(scene) && question}
           </Section>
           {filled(scene) ? (
