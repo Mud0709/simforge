@@ -9,7 +9,7 @@ other branch is warned by the start brief and shown this file from origin/<worki
 # SimForge handoff
 
 ## Next action
-Merge in this order, each once its CI is green: PR #79 (accessibility), #83 (discs resting rule), #81
+Merge in this order, each once its CI is green: PR #87 (hosting fix), #79 (accessibility), #83 (discs resting rule), #81
 (starting runs), #84 (every IB page, holding #78, #80, #85 and #86), then #82
 (`feature/moving-pictures`), which holds all of them. Before merging one whose base is another
 branch, change its base to `main`.
