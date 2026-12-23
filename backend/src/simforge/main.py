@@ -31,7 +31,7 @@ from simforge.api.routes import (
     quant,
 )
 from simforge.config import Settings
-from simforge.persistence.experiments import ExperimentRepository, init_db
+from simforge.persistence.experiments import BrowserKeptRuns, ExperimentRepository, init_db
 from simforge.quant.profiling.limits import MAX_REQUEST_BYTES
 
 API_PREFIX = "/api/v1"
@@ -42,8 +42,11 @@ def create_app(settings: Settings | None = None) -> FastAPI:
 
     @asynccontextmanager
     async def lifespan(app: FastAPI) -> AsyncIterator[None]:
-        init_db(settings.db_path)
-        app.state.experiments = ExperimentRepository(settings.db_path)
+        if settings.run_storage == "browser":
+            app.state.experiments = BrowserKeptRuns()
+        else:
+            init_db(settings.db_path)
+            app.state.experiments = ExperimentRepository(settings.db_path)
         yield
 
     app = FastAPI(

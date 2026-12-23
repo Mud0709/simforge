@@ -394,6 +394,12 @@ startup the same way CI does; `.claude/skills/` holds the project's Claude Code 
 
 Configuration is optional. See [.env.example](.env.example); no secrets are required.
 
+## Public site
+
+`vercel.json` deploys the app to Vercel as one project: import the repository there and set
+`VERCEL_SUPPORT_LARGE_FUNCTIONS=1`. The public server stores no runs or files; each visitor's
+saved runs stay in their own browser (ARCHITECTURE decision 37).
+
 ## Checks
 
 ```bash
