@@ -76,4 +76,58 @@ describe("marksFor", () => {
     ]);
     expect(mark).toMatchObject({ x: 42, y: "values" });
   });
+
+  it("puts a landing that rounding left just under the ground on the ground", () => {
+    const answer = "it landed 31.3 m away instead of 40.8 m.";
+    const marks = marksFor("physics.projectile.quadratic_drag", answer, "Trajectory: height", [
+      line("With air", [0, 16, 31.3], [0, 8.8, -1.3e-15]),
+      line("With no air", [0, 20, 40.8], [0, 10, -7.1e-15]),
+    ]);
+    expect(at(marks)).toEqual([
+      [31.3, 0],
+      [40.8, 0],
+    ]);
+  });
+
+  it("marks the ends of upright bars, side by side over their name", () => {
+    const answer = "It all stays as kinetic energy: 8 J before and 6 J after.";
+    const bar = (name: string, y: number[]) =>
+      ({ type: "bar", name, x: ["Ek₁", "Ek₂", "Total"], y }) as unknown as Data;
+    const marks = marksFor(
+      "physics.foundations.collisions",
+      answer,
+      "Kinetic energy before and after",
+      [bar("Before", [6, 2, 8]), bar("After", [1, 5, 6])],
+    );
+    // Two bars share 0.8 of a name's space, so their centres are 0.2 either side of name 2.
+    expect(at(marks)).toEqual([
+      [1.8, 8],
+      [2.2, 6],
+    ]);
+    expect(marks.map((m) => m.bar)).toEqual(["up", "up"]);
+  });
+
+  it("marks the ends of sideways bars, on the row of the setting in the sentence", () => {
+    const answer =
+      "Moving κ from 0.45 to 0.55 takes the half-life of a gap from 4.5 to 3.7 periods.";
+    const bar = (name: string, x: number[]) =>
+      ({
+        type: "bar",
+        orientation: "h",
+        base: 4,
+        name,
+        x,
+        y: ["Rate sensitivity a", "Phillips slope κ (tied)"],
+      }) as unknown as Data;
+    const marks = marksFor("economy.nk3.sensitivity", answer, "Tornado: half-life", [
+      bar("Setting lowered (× 0.9)", [0.2, 0.5]),
+      bar("Setting raised (× 1.1)", [-0.1, -0.3]),
+    ]);
+    expect(at(marks)).toEqual([
+      [4.5, 0.8],
+      [3.7, 1.2],
+    ]);
+    expect(marks.map((m) => m.bar)).toEqual(["right", "left"]);
+    expect(answer.slice(marks[1]!.after)).toBe(".");
+  });
 });

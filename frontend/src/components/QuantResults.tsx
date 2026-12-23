@@ -138,7 +138,7 @@ function QuantChartsView({ result }: Props) {
           layout={{
             barmode: "stack",
             yaxis: { title: { text: "% of rows" }, rangemode: "tozero" },
-            xaxis: { type: "category", automargin: true }, // names such as 2019 are not numbers
+            xaxis: { title: { text: "Column" }, type: "category", automargin: true }, // names such as 2019 are not numbers
           }}
         />
       </Graph>
