@@ -9,13 +9,11 @@ other branch is warned by the start brief and shown this file from origin/<worki
 # SimForge handoff
 
 ## Next action
-Merge in this order, each once its CI is green: PR #75 (new interface), #77 (hosting), #79
-(accessibility), #81 (starting pictures), then the IB stack: #78 (economics), #80 (physics), #85
-(maths) and the PR of `feature/ib-foundations-gaps` (additions to the first IB pages). Each IB PR is
-stacked on the one before it. GitHub CI is the full check (decision 2026-12-10). Known red: none.
-
-Then PR for `feature/public-hosting` (built on #75): the Vercel setup, with saved runs kept in each
-visitor's browser. PR #76 (Next.js 16.5.3), which the host needs, is merged.
+PR #75 (new interface), #76 (Next.js 16.5.3) and #77 (hosting) are merged. Next, in this order, each
+once its CI is green: #79 (accessibility), #81 (starting pictures), then the IB stack: #78
+(economics), #80 (physics), #85 (maths) and the PR of `feature/ib-foundations-gaps` (additions to the
+first IB pages). Each IB PR is stacked on the one before it. `feature/ib-starting-runs` (#84) joins
+#78 and #80 with #81. GitHub CI is the full check (decision 2026-12-10). Known red: none.
 
 ## Open decisions
 - **Maths syllabus labels:** the Maths AA references (Q1-Q3) come from secondary sources, not the
@@ -30,7 +28,7 @@ visitor's browser. PR #76 (Next.js 16.5.3), which the host needs, is merged.
 ## Last task: the rest of the IB Foundations track (2026-12-23)
 - **New pages (14):** externalities, AD-AS, exchange rates, trade, GDP; slope, energy, standing waves,
   Doppler, heating, gas laws, circuits; correlation, distributions. They share one kit
-  (ARCHITECTURE decision 37): a page is a definition plus its picture.
+  (ARCHITECTURE decision 40): a page is a definition plus its picture.
 - **Additions to the first pages:** a trolley tied to the motion graphs, a moving plane collision, field
   lines and equipotentials, surplus and elasticity graphs, percentage taxes, a minimum wage, tax bands,
   grouped data. The physics list links to the oscillator and resonance pages for C.4.
