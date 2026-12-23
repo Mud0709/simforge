@@ -9,8 +9,8 @@ other branch is warned by the start brief and shown this file from origin/<worki
 # SimForge handoff
 
 ## Next action
-Merge in this order, each once its CI is green: PR #75 (the interface), #77 (hosting), #79
-(accessibility), #83 (discs resting rule), #81 (starting runs), #84 (IB pages, holding #78 and #80),
+PRs #75 (the interface) and #77 (hosting) are merged. Next, in this order, each once its CI is
+green: PR #79 (accessibility), #83 (discs resting rule), #81 (starting runs), #84 (IB pages, holding #78 and #80),
 then #82 (`feature/moving-pictures`), which holds all of them. IB Maths and the fixes to older IB
 pages still join #84 and then #82.
 
