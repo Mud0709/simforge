@@ -9,10 +9,10 @@ other branch is warned by the start brief and shown this file from origin/<worki
 # SimForge handoff
 
 ## Next action
-Merge in this order, each once its CI is green: PR #75 (the interface), PR #77 (hosting setup), PR #79
-(`feature/accessibility-and-leftovers`), then `feature/starting-picture-and-predict` (this work, built
-on #79), then the IB Foundations PRs (from #78), then the extras. GitHub CI is the full check
-(decision 2026-12-10).
+Merge in this order, each once its CI is green: PR #79 (accessibility), PR #81
+(`feature/starting-picture-and-predict`, this work), PR #84 (the new IB pages joined with it), then the
+extras (#82) and the resting-contact rule (#83). The new interface (#75) and the hosting setup (#77) are
+merged. GitHub CI is the full check (decision 2026-12-10).
 
 ## Open decisions
 - **Learning log:** four new `DRAFT` entries (PRs #65 to #76) wait for the author to read them.
@@ -22,7 +22,7 @@ on #79), then the IB Foundations PRs (from #78), then the extras. GitHub CI is t
   period is refused by all three backtest endpoints; a drag rate above 0 but below 1e-200 1/s is
   refused with "use 0"; forward fill leaves gaps after an invalid cell missing; a robust error
   that is 0 to rounding is shown as undefined, not as p near 0.
-- **Discs (decided 2026-12-23):** build the resting rule; stored disc runs stay view-only.
+- **Discs (decided 2026-12-23):** the resting rule is PR #83; stored disc runs stay view-only.
 - **Older notes:** a NumPy upgrade changes seeded draws (re-pin those golden runs); the ruleset
   without required checks is unchanged; the gas page's default run takes 10 s or more on purpose.
 - **Cloud Playwright:** use `http://localhost:3000` as the base URL (127.0.0.1 never hydrates); a

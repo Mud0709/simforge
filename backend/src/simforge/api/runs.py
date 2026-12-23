@@ -15,10 +15,11 @@ from fastapi import HTTPException, status
 from fastapi.concurrency import run_in_threadpool
 from pydantic import Field
 
+from simforge.api.logged import logged_run
 from simforge.api.recording import record_run
 from simforge.core.cancellation import RunCancelledError, stop_if_cancelled
 from simforge.core.errors import ModelDomainError, SolverError
-from simforge.core.reproducibility import input_hash, output_digest
+from simforge.core.reproducibility import canonical_json, input_hash, output_digest
 from simforge.core.schemas import ModelInfo, RunMetadata, StrictModel
 from simforge.persistence.experiments import ExperimentRepository
 from simforge.quant.profiling.parsing import DatasetError
@@ -143,7 +144,7 @@ async def execute_run[Req: StrictModel, Res: StrictModel, Result](
     draft = entry.respond(request, result, _DRAFT_METADATA)
     exclude: dict[str, Any] = {"metadata": True, **(entry.digest_exclude or {})}
     digest = output_digest(draft.model_dump(mode="json", exclude=exclude))
-    metadata = await run_in_threadpool(
+    metadata, record = await run_in_threadpool(
         record_run,
         repo,
         entry.info,
@@ -154,6 +155,9 @@ async def execute_run[Req: StrictModel, Res: StrictModel, Result](
         elapsed_ms=entry.elapsed_ms(result),
         replay_of=replay_of,
     )
+    if save and not repo.keeps_runs:
+        kept = canonical_json(logged_run(entry, record).model_dump(mode="json"))
+        metadata = metadata.model_copy(update={"saved_run": kept})
     return Outcome(draft.model_copy(update={"metadata": metadata}), inputs, summary)
 
 
