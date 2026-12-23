@@ -48,7 +48,7 @@ ASSUMPTIONS: list[Assumption] = [
     Assumption(
         id="elastic",
         statement="No collision loses any energy, and the wall never moves. Real blocks lose some "
-        "each time, so the real count would be smaller.",
+        "each time, so the real count would differ. It is often larger.",
     ),
     Assumption(id="no_friction", statement="The floor is perfectly smooth."),
     Assumption(
@@ -125,6 +125,9 @@ def run(request: PiRequest) -> PiComputation:
     scaled = after * np.sqrt(np.array(masses)) / (math.sqrt(masses[1]) * request.speed)
     radius = np.hypot(scaled[:, 0], scaled[:, 1])
     every = math.ceil((n + 1) / CIRCLE_POINTS)
+    circle = scaled[::every]
+    if n % every:  # the end of the run is always shown
+        circle = np.vstack([circle, scaled[-1]])
     closest = min(sim.positions(ev.t)[1] for ev in events if ev.kind == "pair") - SMALL_W
     formula = predicted(ratio)
     digits = PI_DIGITS[: request.digits]
@@ -190,9 +193,7 @@ def run(request: PiRequest) -> PiComputation:
             v_big=v[:, 1].tolist(),
             count=count.tolist(),
         ),
-        circle=PiCircle(
-            small=scaled[::every, 0].tolist(), big=scaled[::every, 1].tolist(), every=every
-        ),
+        circle=PiCircle(small=circle[:, 0].tolist(), big=circle[:, 1].tolist(), every=every),
         checks=checks,
         summary={
             "collisions": n,

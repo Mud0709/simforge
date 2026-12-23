@@ -63,9 +63,9 @@ function charts(r: PiResponse) {
         />
         <p className="note">
           Each speed is multiplied by √ of its block&apos;s mass, then scaled so the run starts at
-          −1. Kinetic energy is then the distance from the middle of this graph, so keeping it means
-          staying on the circle. The run ends where the big block moves away faster than the small
-          one.
+          −1. The square of a point&apos;s distance from the middle is then the kinetic energy, so
+          keeping it means staying on the circle. The run ends where the big block moves away faster
+          than the small one.
         </p>
       </Graph>
     </GraphTabs>

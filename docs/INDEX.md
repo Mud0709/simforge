@@ -655,7 +655,7 @@ is in `CLAUDE.md`).
 - 599-611: Product structure (proposed)
 - 612-628: Sources
 
-## `docs/LEARNING_GUIDE.md` (7580 lines)
+## `docs/LEARNING_GUIDE.md` (7581 lines)
 - 30-147: How to use this guide
   - 32-41: Difficulty labels
   - 42-95: Suggested reading order
@@ -916,60 +916,60 @@ is in `CLAUDE.md`).
   - 6623-6634: 28.8 What is proved, cited, tested, statistical and observed
   - 6635-6638: 28.9 Checkpoint **[answer in your own words]**
   - 6639-6654: 28.10 Exercises (no solutions given)
-- 6655-6771: Part 29 — Four moving pictures: a pendulum, a circle, π, and two kinds of air
+- 6655-6772: Part 29 — Four moving pictures: a pendulum, a circle, π, and two kinds of air
   - 6660-6686: 29.1 Does a bigger swing take longer? (`/physics/pendulum`)
   - 6687-6700: 29.2 What sets the size and time of the circle? (`/physics/charged-particle`)
   - 6701-6729: 29.3 How can collisions count the digits of π? (`/physics/collisions/pi`)
   - 6730-6745: 29.4 Does it matter which kind of air drag you use? (`/physics/projectile/drag-comparison`)
-  - 6746-6756: 29.5 A picture is a claim
-  - 6757-6771: Checkpoint and exercises (no solutions)
-- 6772-6869: Part F1 — IB Foundations: momentum, impulse and collisions
-  - 6778-6792: F1.1 Momentum is kept; kinetic energy usually is not **[IB core]**
-  - 6793-6805: F1.2 Impulse and the force-time graph **[IB core]**
-  - 6806-6816: F1.3 Explosions **[IB core]**
-  - 6817-6830: F1.4 The coefficient of restitution **[Extension, beyond the IB guide]**
-  - 6831-6841: F1.5 Two dimensions **[IB HL]**
-  - 6842-6854: F1.6 How we know it is right
-  - 6855-6869: Exercises (no solutions)
-- 6870-6952: Part F2 — IB Foundations: gravitational fields and circular orbits
-  - 6876-6889: F2.1 Field strength falls with the square of the distance **[IB core]**
-  - 6890-6902: F2.2 A circular orbit is a fall that never lands **[IB core]**
-  - 6903-6916: F2.3 Potential and energy **[IB HL]**
-  - 6917-6923: F2.4 The field between two bodies **[IB HL]**
-  - 6924-6931: F2.5 What the IB picture leaves out **[Beyond IB]**
-  - 6932-6941: F2.6 How we know it is right
-  - 6942-6952: Exercises (no solutions)
-- 6953-7023: Part F3 — IB Foundations: simple harmonic motion
-  - 6960-6972: F3.1 The defining equation a = −ω²x **[IB core]**
-  - 6973-6982: F3.2 The period does not depend on the amplitude **[IB core]**
-  - 6983-6996: F3.3 Phase, velocity and energy **[IB HL]**
-  - 6997-7003: F3.4 How good is the small-angle pendulum? **[Beyond IB]**
-  - 7004-7013: F3.5 How we know it is right
-  - 7014-7023: Exercises (no solutions)
-- 7024-7088: Part F4 — IB Foundations: kinematics and motion graphs
-  - 7031-7044: F4.1 Three graphs, linked by gradient and area **[IB core]**
-  - 7045-7053: F4.2 The suvat equations **[IB core]**
-  - 7054-7062: F4.3 A projectile is two motions at once **[IB core]**
-  - 7063-7068: F4.4 What air resistance changes **[Beyond IB; qualitative in the guide]**
-  - 7069-7077: F4.5 How we know it is right
-  - 7078-7088: Exercises (no solutions)
-- 7089-7175: Part F5 — IB Foundations: radioactive decay as a random process
-  - 7096-7119: F5.1 Each nucleus is a coin **[IB core]**
-  - 7120-7135: F5.2 Random runs, one smooth curve **[IB core]**
-  - 7136-7145: F5.3 Reading the half-life off a noisy graph **[IB core, AHL]**
-  - 7146-7153: F5.4 Activity **[AHL]**
-  - 7154-7163: F5.5 How we know the numbers are right
-  - 7164-7175: F5.6 Exercises (no solutions)
-- 7176-7285: Part F6 — IB Foundations: uncertainties and graphs with error bars
-  - 7183-7189: F6.1 A measurement is a range **[IB core]**
-  - 7190-7220: F6.2 The IB rules **[IB core]**
-  - 7221-7228: F6.3 What the rule leaves out **[Beyond IB]**
-  - 7229-7238: F6.4 Worst case or typical? **[Beyond IB]**
-  - 7239-7262: F6.5 Error bars and the maximum and minimum gradient lines **[IB core]**
-  - 7263-7272: F6.6 How we know it is right
-  - 7273-7285: Exercises (no solutions)
-- 7286-7366: Appendix — Symbol table
-- 7367-7580: Changes from the previous version of this guide
+  - 6746-6757: 29.5 A picture is a claim
+  - 6758-6772: Checkpoint and exercises (no solutions)
+- 6773-6870: Part F1 — IB Foundations: momentum, impulse and collisions
+  - 6779-6793: F1.1 Momentum is kept; kinetic energy usually is not **[IB core]**
+  - 6794-6806: F1.2 Impulse and the force-time graph **[IB core]**
+  - 6807-6817: F1.3 Explosions **[IB core]**
+  - 6818-6831: F1.4 The coefficient of restitution **[Extension, beyond the IB guide]**
+  - 6832-6842: F1.5 Two dimensions **[IB HL]**
+  - 6843-6855: F1.6 How we know it is right
+  - 6856-6870: Exercises (no solutions)
+- 6871-6953: Part F2 — IB Foundations: gravitational fields and circular orbits
+  - 6877-6890: F2.1 Field strength falls with the square of the distance **[IB core]**
+  - 6891-6903: F2.2 A circular orbit is a fall that never lands **[IB core]**
+  - 6904-6917: F2.3 Potential and energy **[IB HL]**
+  - 6918-6924: F2.4 The field between two bodies **[IB HL]**
+  - 6925-6932: F2.5 What the IB picture leaves out **[Beyond IB]**
+  - 6933-6942: F2.6 How we know it is right
+  - 6943-6953: Exercises (no solutions)
+- 6954-7024: Part F3 — IB Foundations: simple harmonic motion
+  - 6961-6973: F3.1 The defining equation a = −ω²x **[IB core]**
+  - 6974-6983: F3.2 The period does not depend on the amplitude **[IB core]**
+  - 6984-6997: F3.3 Phase, velocity and energy **[IB HL]**
+  - 6998-7004: F3.4 How good is the small-angle pendulum? **[Beyond IB]**
+  - 7005-7014: F3.5 How we know it is right
+  - 7015-7024: Exercises (no solutions)
+- 7025-7089: Part F4 — IB Foundations: kinematics and motion graphs
+  - 7032-7045: F4.1 Three graphs, linked by gradient and area **[IB core]**
+  - 7046-7054: F4.2 The suvat equations **[IB core]**
+  - 7055-7063: F4.3 A projectile is two motions at once **[IB core]**
+  - 7064-7069: F4.4 What air resistance changes **[Beyond IB; qualitative in the guide]**
+  - 7070-7078: F4.5 How we know it is right
+  - 7079-7089: Exercises (no solutions)
+- 7090-7176: Part F5 — IB Foundations: radioactive decay as a random process
+  - 7097-7120: F5.1 Each nucleus is a coin **[IB core]**
+  - 7121-7136: F5.2 Random runs, one smooth curve **[IB core]**
+  - 7137-7146: F5.3 Reading the half-life off a noisy graph **[IB core, AHL]**
+  - 7147-7154: F5.4 Activity **[AHL]**
+  - 7155-7164: F5.5 How we know the numbers are right
+  - 7165-7176: F5.6 Exercises (no solutions)
+- 7177-7286: Part F6 — IB Foundations: uncertainties and graphs with error bars
+  - 7184-7190: F6.1 A measurement is a range **[IB core]**
+  - 7191-7221: F6.2 The IB rules **[IB core]**
+  - 7222-7229: F6.3 What the rule leaves out **[Beyond IB]**
+  - 7230-7239: F6.4 Worst case or typical? **[Beyond IB]**
+  - 7240-7263: F6.5 Error bars and the maximum and minimum gradient lines **[IB core]**
+  - 7264-7273: F6.6 How we know it is right
+  - 7274-7286: Exercises (no solutions)
+- 7287-7367: Appendix — Symbol table
+- 7368-7581: Changes from the previous version of this guide
 
 ## `docs/LEARNING_LOG.md` (558 lines)
 - 17-34: Bug hunts two and three, and a safer Next.js (DRAFT, awaiting the author)

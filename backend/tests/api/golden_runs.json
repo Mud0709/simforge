@@ -2340,7 +2340,7 @@
  },
  {
   "environment": {
-   "cpu": "Intel(R) Xeon(R) Processor @ 2.10GHz",
+   "cpu": "Intel(R) Xeon(R) Processor @ 2.30GHz",
    "numpy_version": "2.5.4",
    "platform": "linux-x86_64",
    "scipy_version": "1.18.1"
@@ -2351,7 +2351,7 @@
   },
   "model_id": "physics.collisions.pi",
   "model_version": "1.0.0",
-  "output_digest": "3ded5320d43c6eaa9e32c7899dcaa6ba086f777fd4744bf6ceba622f0e38f20c",
+  "output_digest": "428215ded855097618d24cb7a0d7e7999411071bba55ec4b5d30d0271592c053",
   "summary": {
    "collisions": 3141,
    "formula": 3141,

@@ -6659,7 +6659,7 @@ course; what goes beyond it is marked **[beyond IB]**.
 
 ### 29.1 Does a bigger swing take longer? (`/physics/pendulum`)
 **Intuition.** Pull a pendulum further and it has further to go, but it also gets pulled back harder
-and moves faster. For small swings the two cancel exactly, so the time stays the same. For big swings
+and moves faster. For small swings the two almost cancel, so the time stays the same. For big swings
 the pull stops keeping up, and the swing takes longer.
 
 **Why.** Gravity's pull along the arc is `mg sin θ`. The IB formula swaps `sin θ` for `θ`:
@@ -6746,7 +6746,8 @@ real ball the squared kind is the one that fits.
 ### 29.5 A picture is a claim
 Animation is persuasive, so it has rules here:
 
-1. Every position on screen comes from the run, not from the drawing code.
+1. Every position on screen comes from the run, not from the drawing code. When a method's steps are
+   too far apart to look smooth, the server joins them with a curve and the caption says so.
 2. When the clock is not real time, the page says so.
 3. When a model has no path, only a start and an end (a market before and after a tax), the lines may
    slide so you can see which one moved, but the note says the places between are not calculated.

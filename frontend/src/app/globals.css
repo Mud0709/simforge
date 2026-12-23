@@ -1568,7 +1568,8 @@ td.num {
     transition: none;
   }
 
-  .chart-replay {
+  .chart-replay,
+  .slide-note {
     display: none;
   }
 }

@@ -55,6 +55,9 @@ function ChargedSceneView({ result: r }: { result: ChargedResponse }) {
     );
   }, [W, H, r.field]);
 
+  const slower = SECONDS_A_CIRCLE / period;
+  const pace = slower > 1.5 ? "Shown in slow motion." : slower < 0.67 ? "Shown speeded up." : "";
+
   const draw = ({ index: k }: Frame) => {
     const [x, y] = [toX(c.x[k]!), toY(c.y[k]!)];
     const [fx, fy] = [toX(c.x_fast[k]!), toY(c.y_fast[k]!)];
@@ -136,7 +139,7 @@ function ChargedSceneView({ result: r }: { result: ChargedResponse }) {
           {r.field > 0
             ? "Dots: the field points out of the screen."
             : "Crosses: the field points into the screen."}{" "}
-          The dashed circle is the same particle at twice the speed. Slowed down enormously.
+          The dashed circle is the same particle at twice the speed. {pace}
         </p>
       </div>
     );

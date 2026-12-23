@@ -299,6 +299,11 @@ export function PlotlyChart({ data: own, layout: ownLayout, title, height, follo
           Show the shift again
         </button>
       )}
+      {slide && (
+        <p className="note slide-note">
+          When a line moves here, only its old and new places are worked out, not the ones between.
+        </p>
+      )}
       {hidden > 0 && (
         <p className="note" data-testid="log-hidden">
           {hidden === 1 ? "1 value" : `${hidden} values`} of 0 or below cannot be drawn on this

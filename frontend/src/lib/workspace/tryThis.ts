@@ -79,7 +79,7 @@ export const TRY_THIS = {
   ],
   dragComparison: [
     "Set the drag at launch to 0.05. Can you still tell the three balls apart?",
-    "Drop it slowly from high up: 5 m/s from 100 m. Which kind of drag stops it soonest now?",
+    "Throw it at 5 m/s from 100 m up, with drag at launch 0.05. Which kind of drag stops it soonest now?",
     "Which kind of drag needs the lower launch angle to go furthest?",
   ],
   gas: [

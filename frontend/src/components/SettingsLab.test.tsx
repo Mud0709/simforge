@@ -186,7 +186,12 @@ describe("the answers", () => {
   });
 
   it("π: the count and the digits, and silence if they ever disagree", () => {
-    expect(say(PI)).toMatch(/^These blocks collide 3 times, and π starts 3\.1\./);
+    expect(say(PI)).toMatch(/^These blocks collide 3 times, and π starts with 3\./);
+    // Digits of π cut short, never rounded: 3.1415, not 3.1416.
+    const five = { digits: 5, collisions: 31415, pi_digits: "31415" };
+    expect(say(PI, five)).toContain("collide 31,415 times, and π starts 3.1415.");
+    const four = { digits: 4, collisions: 3141, pi_digits: "3141" };
+    expect(say(PI, four)).toContain("collide 3,141 times, and π starts 3.141.");
     expect(explain(null, as({ ...PI, collisions: 4 }))).toBeNull();
   });
 
@@ -194,6 +199,8 @@ describe("the answers", () => {
     expect(say(DRAG)).toMatch(/lands 20 m away if drag grows with speed and 25 m.*fades faster/);
     const [none, linear, squared] = DRAG.flights;
     const swap = (range: number) => ({ flights: [none, linear, { ...squared, range }] });
+    const fast = { flights: [none, linear, { ...squared, impact_speed: 30 }] };
+    expect(say(DRAG, fast)).toContain("more here than the fast fall");
     expect(say(DRAG, swap(15))).toContain("Falling faster than it was thrown");
     expect(say(DRAG, swap(20.1))).toMatch(/hardly matters here.*With no air it would land 40 m/);
   });

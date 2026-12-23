@@ -171,7 +171,8 @@ function OrbitRaceSceneView({ result }: { result: OrbitIntegratorResponse }) {
           Distances are from the true planet, as a share of the orbit&apos;s size
           {skip > 0 &&
             `. The picture skips from orbit ${frames[skip - 1]} to orbit ${frames[skip]}`}
-          . The centre is the first body.
+          . Between two steps a planet follows a smooth curve through them. The centre is the first
+          body.
         </p>
       </div>
     );

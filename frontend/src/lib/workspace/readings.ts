@@ -136,7 +136,7 @@ export function readings(r: ModelResponse): Readings | null {
     return {
       items: [
         { label: "Number of collisions", value: r.collisions.toLocaleString("en") },
-        { label: "Big block is heavier by", value: `${r.mass_ratio.toLocaleString("en")} times` },
+        { label: "Big block's mass ÷ small block's", value: r.mass_ratio.toLocaleString("en") },
         { label: "Last collision", value: r.last_collision, unit: "s" },
         { label: "Smallest gap left for the small block", value: r.closest, unit: "m" },
       ],

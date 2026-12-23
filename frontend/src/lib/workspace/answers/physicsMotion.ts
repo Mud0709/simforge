@@ -58,7 +58,7 @@ function piStory(r: ResponseOf["physics.collisions.pi"]): string | null {
   if (String(r.collisions) !== r.pi_digits) return null;
   const n = r.collisions.toLocaleString("en");
   return (
-    `These blocks collide ${n} times, and π starts ${num(Math.PI, Math.max(r.digits, 2))}` +
+    `These blocks collide ${n} times, and π starts ${r.digits > 1 ? `3.${r.pi_digits.slice(1)}` : "with 3"}` +
     `. No energy is lost, so on a graph of the two speeds every collision ` +
     `lands on the same circle and cuts off an equal piece of it. ${n} pieces fit before the small ` +
     "block is too slow to catch the big one, and how many fit depends on π."
@@ -79,7 +79,9 @@ function kindsOfAir(r: ResponseOf["physics.projectile.drag_comparison"]): string
   return (
     `The kind of drag matters here: ${both}. Both start with the same drag at launch. ` +
     (gap > 0
-      ? "As the ball slows down, the squared kind fades faster, so it takes less off the throw."
+      ? squared.impact_speed <= r.initial_speed!
+        ? "As the ball slows down, the squared kind fades faster, so it takes less off the throw."
+        : "While the ball is slow the squared kind is weaker, which counts for more here than the fast fall."
       : "Falling faster than it was thrown, the ball meets more drag from the squared kind.")
   );
 }

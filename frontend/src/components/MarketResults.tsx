@@ -157,9 +157,8 @@ function MarketChartsView({ result }: Props) {
         </Graph>
       </GraphTabs>
       <p className="note">
-        Grey lines are the curves before the shift, and dots mark each equilibrium. The slide shows
-        which way a curve moved: only its start and end are worked out. If you examine another
-        price, a green bar shows the shortage or surplus there.
+        Grey lines are the curves before the shift, and dots mark each equilibrium. If you examine
+        another price, a green bar shows the shortage or surplus there.
       </p>
     </>
   );

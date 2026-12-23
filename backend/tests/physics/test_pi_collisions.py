@@ -88,6 +88,10 @@ def test_the_circle_is_a_circle(runs: dict[int, pi_model.PiComputation]) -> None
     for c in runs.values():
         assert np.allclose(np.hypot(c.circle.small, c.circle.big), 1.0, atol=1e-9)
         assert len(c.circle.small) <= pi_model.CIRCLE_POINTS + 1
+        # The graph's note talks about where the run ends, so its last point is the end.
+        heavy = math.sqrt(c.mass_ratio)
+        assert c.circle.small[-1] == pytest.approx(c.v_end[0] / heavy, abs=1e-12)
+        assert c.circle.big[-1] == pytest.approx(c.v_end[1], abs=1e-12)
 
 
 def test_the_prediction_is_not_pushed_up_by_rounding() -> None:
