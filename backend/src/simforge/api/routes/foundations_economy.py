@@ -151,17 +151,22 @@ def _intervention_tolerances(
 
 _KIND_WORDS = {
     "tax": "Tax",
+    "percentage_tax": "Percentage tax",
     "subsidy": "Subsidy",
     "price_ceiling": "Price ceiling",
     "price_floor": "Price floor",
+    "minimum_wage": "Minimum wage",
 }
 
 
 def _intervention_headline(s: dict[str, Any]) -> str:
     word = _KIND_WORDS.get(s["kind"], s["kind"])
     buyers, sellers = fmt.words(s["consumer_price"]), fmt.words(s["producer_price"])
+    wage = s["kind"] == "minimum_wage"
     if not s["binding"]:
-        return f"{word} has no effect: the price stays at {buyers}"
+        return f"{word} has no effect: the {'wage' if wage else 'price'} stays at {buyers}"
+    if wage:
+        return f"{word}: {fmt.words(s['quantity_traded'])} hired at {buyers}"
     if buyers == sellers:
         return f"{word}: {fmt.words(s['quantity_traded'])} sold at {buyers}"
     return f"{word}: buyers pay {buyers}, sellers get {sellers}"

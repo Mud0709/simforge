@@ -79,6 +79,10 @@ function DescriptiveChartsView({ result: r }: Props) {
       }}
     />
   );
+  // Enough figures to show a tenth of a class, so that the estimate and the real value differ.
+  const places = Math.min(20, Math.max(0, 1 - Math.floor(Math.log10(g.class_width))));
+  const near = (x: number) =>
+    Math.abs(x) >= 1e15 || places === 20 ? f(x) : String(Number(x.toFixed(places)));
   const width = `Classes of width ${f(g.class_width)}. A value on a boundary goes in the class above it.`;
   return (
     <GraphTabs>
@@ -111,7 +115,7 @@ function DescriptiveChartsView({ result: r }: Props) {
         />
         <p className="note">
           {width} From the table alone, using the middle of each class, the mean would be about{" "}
-          {formatSig(g.estimated_mean, 4)}. The real mean is {formatSig(r.mean, 4)}.
+          {near(g.estimated_mean)}. The real mean is {near(r.mean)}.
         </p>
       </Graph>
       <Graph name="Cumulative frequency">
@@ -136,9 +140,8 @@ function DescriptiveChartsView({ result: r }: Props) {
         />
         <p className="note">
           Go across from a quarter, half and three quarters of the values, then down. That gives
-          about {formatSig(g.estimated_q1, 3)}, {formatSig(g.estimated_median, 3)} and{" "}
-          {formatSig(g.estimated_q3, 3)}. From the values themselves they are {formatSig(ib.q1, 3)},{" "}
-          {formatSig(r.median, 3)} and {formatSig(ib.q3, 3)}.
+          about {near(g.estimated_q1)}, {near(g.estimated_median)} and {near(g.estimated_q3)}. From
+          the values themselves they are {near(ib.q1)}, {near(r.median)} and {near(ib.q3)}.
         </p>
       </Graph>
     </GraphTabs>

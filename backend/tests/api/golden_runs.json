@@ -1307,7 +1307,7 @@
   },
   "model_id": "quant.foundations.descriptive",
   "model_version": "1.0.0",
-  "output_digest": "3c320372f99aa652859dc68b1e4dc044a4efb59fa2eec544d3d7c594e79dcf4c",
+  "output_digest": "e6ff5fc0d9c30346c5429509954251e9aa7c10d80c5f96ff988c69f68ae74c9d",
   "summary": {
    "ib_q1": 0.4,
    "ib_q3": 3.7,
@@ -2217,7 +2217,7 @@
  },
  {
   "environment": {
-   "cpu": "Intel(R) Xeon(R) Processor @ 2.30GHz",
+   "cpu": "Intel(R) Xeon(R) Processor @ 2.10GHz",
    "numpy_version": "2.5.4",
    "platform": "linux-x86_64",
    "scipy_version": "1.18.1"
@@ -2236,7 +2236,7 @@
   },
   "model_id": "economy.foundations.inequality",
   "model_version": "1.0.0",
-  "output_digest": "8af2e0c2cb2fc7d8b5a98c8310c57556469bfadeab47f78fe63a1288f2dab74e",
+  "output_digest": "a1ae497d97bf25eff48badd34bfb323a02ef58e94148b01c1b4286643c902421",
   "summary": {
    "bottom_net_rate": null,
    "bottom_share_before": 0.0,
@@ -2268,7 +2268,7 @@
   },
   "model_id": "economy.foundations.intervention",
   "model_version": "1.0.0",
-  "output_digest": "8de759020fe37ba9e5ee774da17837f077fe93900629733567072ce77183f07a",
+  "output_digest": "d42a37d869c57e3d66123f17f26241b99d5886cb4fcc95c51cafcfefe5567679",
   "summary": {
    "binding": true,
    "consumer_price": 29.5,

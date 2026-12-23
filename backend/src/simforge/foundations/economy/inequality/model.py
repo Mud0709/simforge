@@ -27,7 +27,8 @@ MODEL_INFO = ModelInfo(
     version="1.0.0",
     name="Lorenz curve and Gini coefficient (IB Foundations)",
     description="Income shares of equal-sized groups: the Lorenz curve, the grouped Gini "
-    "coefficient, and how a proportional tax with an equal lump-sum transfer changes both. "
+    "coefficient, and how an income tax (one rate or bands) with an equal lump-sum transfer "
+    "changes both. "
     "Every number is a closed form.",
 )
 
@@ -35,7 +36,7 @@ ULP_OF_ONE = 2.0**-52
 ALLOWANCE = 64 * ULP_OF_ONE  # ≈ 1.4e-14; the measured worst case is under 2 ulp (plan D5)
 
 UNITS: dict[str, str] = {
-    "income": "currency units per period (any scale: only shares of the total matter)",
+    "income": "currency units per period (any scale; tax bands are on the same scale)",
     "share": "fraction of total income (0 to 1)",
     "population": "cumulative fraction of households (0 to 1)",
     "gini": "dimensionless, 0 (perfect equality) to 1; the Gini index is G × 100",
@@ -156,11 +157,16 @@ def _policy_note(t: float, s: float, g: float, g2: float, equal: bool) -> str:
     )
 
 
-def _bands_note(changed: bool, equal: bool, g: float, g2: float) -> str:
+def _bands_note(changed: bool, equal: bool, progressive: bool, g: float, g2: float) -> str:
     if equal:
         return "Every group has the same income, so the Gini is 0 before and after."
     if not changed:
         return "These bands change no group's share of income, so the Gini stays the same."
+    if not progressive:
+        return (
+            "These bands take the same fraction of every income, so the tax is proportional here "
+            f"and the equal transfer does the work. The Gini goes from {g:.3g} to {g2:.3g}."
+        )
     return (
         "The bands make the tax progressive: the average rate rises with income, because only "
         "the part of an income inside a band is taxed at that band's rate. The Gini goes from "
@@ -168,13 +174,9 @@ def _bands_note(changed: bool, equal: bool, g: float, g2: float) -> str:
     )
 
 
-def _shares_change(y: list[float], taxes: list[float], s: float) -> bool:
-    """Whether tax and transfer change any share. Exact comparisons of tax_i·y_j and tax_j·y_i
+def _rates_differ(y: list[float], taxes: list[float]) -> bool:
+    """Whether some group pays a larger fraction of its income than another. Exact comparisons
     would be at the mercy of rounding, so the average rates are compared to 1e-12."""
-    if y[0] == y[-1] or not any(taxes):
-        return False
-    if s > 0:
-        return True
     rates = [tax / income for tax, income in zip(taxes, y, strict=True) if income > 0]
     return max(rates) - min(rates) > 1e-12
 
@@ -208,7 +210,10 @@ def run(request: InequalityInputs) -> InequalityComputation:
     cum_after = core.lorenz(y_after)
     g2 = _gini(cum_after, y_after[0] == y_after[-1])
     g2_closed = core.gini_after_closed_form(g, t, s) if bands is None else None
-    changed = t > 0 and s > 0 and not equal if bands is None else _shares_change(y, taxes, s)
+    if bands is None:
+        changed = t > 0 and s > 0 and not equal
+    else:
+        changed = not equal and any(taxes) and (s > 0 or _rates_differ(y, taxes))
 
     groups = []
     undefined = False
@@ -288,7 +293,7 @@ def run(request: InequalityInputs) -> InequalityComputation:
         shares_change=changed,
         policy_note=_policy_note(t, s, g, g2, equal)
         if bands is None
-        else _bands_note(changed, equal, g, g2),
+        else _bands_note(changed, equal, _rates_differ(y, taxes), g, g2),
         summary=summary,
         checks=checks,
         elapsed_ms=(time.perf_counter() - start) * 1000.0,

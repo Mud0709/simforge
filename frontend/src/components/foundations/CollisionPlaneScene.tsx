@@ -31,6 +31,7 @@ export function plane(run: FoundationsCollisionsResponse) {
   const meet = Math.hypot(...closing);
   let n: Vec = size > 0 ? [push[0] / size, push[1] / size] : [1, 0];
   const slack = 1e-9 * fastest;
+  const changed = size > 1e-9 * fastest * Math.max(b1.mass, b2.mass);
   const possible = size > 0 && dot(closing, n) > slack && dot(minus(v1, v2), n) <= slack;
   if (!possible && meet > 0) n = [closing[0] / meet, closing[1] / meet];
   const at = (side: number, u: Vec, v: Vec) => (t: number) => {
@@ -39,6 +40,7 @@ export function plane(run: FoundationsCollisionsResponse) {
   };
   return {
     r,
+    changed,
     possible,
     fastest,
     bodies: [
@@ -50,7 +52,7 @@ export function plane(run: FoundationsCollisionsResponse) {
 
 export function CollisionPlaneScene({ run }: { run: FoundationsCollisionsResponse }) {
   const tracks = useMemo(() => [{ t: evenTimes(2 * SECONDS, STEPS) }], []);
-  const { r, possible, fastest, bodies } = useMemo(() => plane(run), [run]);
+  const { r, changed, possible, fastest, bodies } = useMemo(() => plane(run), [run]);
   const total = bodies[0]!.mass + bodies[1]!.mass;
   const centre = (t: number): Vec => {
     const [p, q] = bodies.map((b) => b.at(t)) as [Vec, Vec];
@@ -71,7 +73,9 @@ export function CollisionPlaneScene({ run }: { run: FoundationsCollisionsRespons
             note={
               possible
                 ? `${when} The arrows are velocities. The small dot is the centre of mass, which never changes course. The bodies are drawn as equal discs.`
-                : `${when} With these velocities two smooth round bodies would have to pass through each other, so no such collision could give this result. Momentum is still conserved.`
+                : !changed
+                  ? "Neither velocity changed, so these bodies did not collide."
+                  : `${when} With these velocities two smooth round bodies would have to pass through each other, so no such collision could give this result. Momentum is still conserved.`
             }
           >
             {(W, H) => {

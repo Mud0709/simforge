@@ -2522,7 +2522,7 @@ same $1 is a large percentage of a low price and a small one of a high price.
 
 ### Exercises (no solutions)
 1. Find the fixed tax that matches a 40% tax in the starting market, by hand, then check it.
-2. Make demand for labour less sensitive to the wage (b = 20). Do more or fewer people lose out? Why?
+2. Set a wage of 12, then make demand for labour less sensitive to it (b = 20). Do more or fewer people lose out? Why?
 3. Set the tax bands so that every group pays the same average rate. What do you have to do to the tax-free
    income?
 

@@ -397,6 +397,9 @@ Three bug fixes of 2026-12-22 are exceptions for the same reason (versions kept,
 stored run still replays): an OLS run holding a robust error that was only rounding noise, and any
 run whose recipe forward-filled past an invalid cell, replay as "differs"; a backtest with a price
 move above 10¹²-fold, or a projectile with a drag rate between 0 and 1e-200 s⁻¹, is refused.
+The options added on 2026-12-23 to three IB models (taxes, inequality, describing data) are an
+exception too: no earlier number changes, but the responses gain fields and edited text, so an
+older run replays as "within tolerance" and not "identical".
 Because there is no authentication, the
 experiment log is visible to anyone using the deployment; no stronger isolation is claimed.
 

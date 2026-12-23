@@ -82,6 +82,9 @@ function InequalityChartsView({ result }: Props) {
     ] as Data[];
   }, [result]);
   const banded = result.parameters.bands != null;
+  const differ = result.groups.some(
+    (g) => g.average_tax_rate != null && g.marginal_tax_rate - g.average_tax_rate > 1e-12,
+  );
   const lorenz = (
     <>
       <PlotlyChart
@@ -116,10 +119,12 @@ function InequalityChartsView({ result }: Props) {
         />
         <p className="note">
           The average rate is the tax a group pays out of its whole income. The marginal rate is the
-          tax on its last unit.{" "}
-          {banded
-            ? "Bands make them different: a higher rate applies only to the income above its limit."
-            : "One rate for everyone makes them equal. Choose tax bands to see them separate."}
+          tax on one more unit.{" "}
+          {banded && !differ
+            ? "With these bands the two are the same for every group."
+            : banded
+              ? "Bands make them different: a higher rate applies only to the income above its limit."
+              : "One rate for everyone makes them equal. Choose tax bands to see them separate."}
         </p>
       </Graph>
     </GraphTabs>
@@ -129,6 +134,9 @@ function InequalityChartsView({ result }: Props) {
 export function InequalitySummary({ result }: Props) {
   const r = result;
   const t = r.parameters.tax_rate ?? 0;
+  const rates = r.groups.flatMap((g) => g.average_tax_rate ?? []);
+  // Equal rates can differ in their last digits.
+  const progressive = Math.max(...rates) - Math.min(...rates) > 1e-12;
   return (
     <>
       <IllustrativeNote note={r.illustrative_note} />
@@ -208,11 +216,14 @@ export function InequalitySummary({ result }: Props) {
       {r.rate_note && <p className="note">{r.rate_note}</p>}
       <p className="note">
         {r.parameters.bands
-          ? "With bands the average rate rises with income, so the tax is progressive. "
+          ? progressive
+            ? "The average rate rises with income, so the tax is progressive. "
+            : "Every group pays the same average rate, so with these bands the tax is not progressive. "
           : `Every group pays the same average rate, ${pct(t)}, so the tax is proportional. `}
         The net rate is tax paid minus transfer received, as a share of pre-tax income: negative
         means the group receives more than it pays.
         {r.shares_change &&
+          r.transfer_per_group > 0 &&
           " Because the transfer is the same amount for everyone, the net rate rises with " +
             "income, so tax and transfer together are progressive in net terms."}
       </p>

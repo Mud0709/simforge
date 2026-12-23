@@ -589,3 +589,14 @@ def test_amounts_above_the_schema_maximum_are_refused(field: str) -> None:
     with pytest.raises(ValidationError):
         InterventionInputs(demand_intercept=1e6, demand_slope=1e-3, supply_intercept=0.0,
                            supply_slope=1e-3, intervention=iv)  # fmt: skip
+
+
+def test_every_kind_has_plain_words_in_the_log() -> None:
+    from simforge.api.routes.foundations_economy import INTERVENTION
+
+    for iv, *_ in TABLE.values():
+        line = INTERVENTION.headline(run(iv).summary.model_dump())
+        assert "_" not in line
+        assert ("hired" in line) is (iv["kind"] == "minimum_wage")
+    idle = INTERVENTION.headline(run({"kind": "minimum_wage", "wage": 7.0}).summary.model_dump())
+    assert idle == "Minimum wage has no effect: the wage stays at 8"

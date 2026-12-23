@@ -434,6 +434,8 @@ describe("intervention", () => {
     expect(text).toContain("Employers lose $1100");
     expect(text).toContain("workers as a group gain at most $950");
     expect(text).toContain("hire 500 people when 800 want a job, so 300 go without");
+    const barely = { ...before, quantity_supplied: 600.01, excess_demand: -0.015 };
+    expect(make("minimum_wage", barely)).toContain("Almost nobody gains or loses");
     expect(make("minimum_wage", before, false)).toContain("set it above $8");
   });
 
@@ -516,20 +518,33 @@ describe("inequality", () => {
     // The hand example: 11 paid out of 45 is 24.4%, although the last unit is taxed at 40%.
     const bands = (over: object) =>
       answer("economy.foundations.inequality", {
-        parameters: { tax_rate: 0.2, transfer_share: 1, bands: {} },
+        parameters: {
+          tax_rate: 0.2,
+          transfer_share: 1,
+          bands: { allowance: 10, higher_from: 25, higher_rate: 0.4 },
+        },
         gini_before: 0.356,
         gini_after: 0.2592,
         shares_change: true,
         tax_revenue: 14.8,
         groups: [
-          { average_tax_rate: 0, marginal_tax_rate: 0 },
-          { average_tax_rate: 11 / 45, marginal_tax_rate: 0.4 },
+          { income_before: 6, average_tax_rate: 0, marginal_tax_rate: 0 },
+          { income_before: 45, average_tax_rate: 11 / 45, marginal_tax_rate: 0.4 },
         ],
         ...over,
       });
     expect(bands({})).toContain("closes 27% of the gap");
     expect(bands({})).toContain("pays 24.4% of its income in tax, not 40%");
     expect(bands({})).toContain("The poorest group pays 0%");
+    // Nobody reaches the higher rate: 0.2 × 35 = 7 of 45, because the first 10 is tax-free.
+    const low = bands({
+      parameters: { tax_rate: 0.2, bands: { allowance: 10, higher_from: 50, higher_rate: 0.4 } },
+      groups: [
+        { income_before: 6, average_tax_rate: 0, marginal_tax_rate: 0 },
+        { income_before: 45, average_tax_rate: 7 / 45, marginal_tax_rate: 0.2 },
+      ],
+    });
+    expect(low).toContain("15.6% of its income in tax, not 20%: the first 10 of its income is not");
     expect(bands({ tax_revenue: 0, shares_change: false })).toContain("it takes nothing");
   });
 

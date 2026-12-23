@@ -31,7 +31,7 @@ test("a collision in a plane is drawn, and so is the field between two bodies", 
   await page.getByRole("button", { name: "Field between two bodies" }).click();
   await run(page);
   await expect(page.getByTestId("field-line")).toHaveCount(32);
-  await expect(page.getByText("Pulls cancel")).toBeVisible();
+  await expect(page.getByText("Pulls cancel", { exact: true })).toBeVisible();
 });
 
 test("the physics list links to damping and resonance", async ({ page }) => {

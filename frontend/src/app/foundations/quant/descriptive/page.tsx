@@ -16,8 +16,9 @@ export default function DescriptivePage() {
           <p>
             Type or paste some data to get its mean, median, mode, quartiles, standard deviation and
             outliers. Quartiles and standard deviation are given twice: the IB way, which is what
-            your calculator gives, and the way spreadsheets do it. You can also change every value
-            with y = ax + b and see what happens to each statistic.
+            your calculator gives, and the way spreadsheets do it. It also groups the data for a
+            histogram and a cumulative frequency graph. You can also change every value with y = ax
+            + b and see what happens to each statistic.
           </p>
           <p>
             Limits: an outlier here is a value more than 1.5 × IQR beyond the quartiles, which is a

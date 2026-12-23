@@ -35,11 +35,14 @@ function Head({ line, at }: { line: readonly Spot[]; at: number }) {
 
 function Lines({
   bodies,
+  shown,
   starts,
   W,
   H,
 }: {
   bodies: Body[];
+  /** Which bodies get lines of their own. */
+  shown: number[];
   starts: number[];
   W: number;
   H: number;
@@ -47,8 +50,9 @@ function Lines({
   const frame = { xMin: -10, xMax: W + 10, yMin: -10, yMax: H + 10 };
   return (
     <g>
-      {bodies.flatMap((b, n) =>
-        Array.from({ length: LINES }, (_, i) => {
+      {shown.flatMap((n) => {
+        const b = bodies[n]!;
+        return Array.from({ length: LINES }, (_, i) => {
           const angle = (2 * Math.PI * (i + 0.5)) / LINES;
           const from: Spot = [
             b.x + starts[n]! * Math.cos(angle),
@@ -61,8 +65,8 @@ function Lines({
               <Head line={line} at={Math.min(16, Math.floor(line.length / 2))} />
             </g>
           );
-        }),
-      )}
+        });
+      })}
     </g>
   );
 }
@@ -84,10 +88,22 @@ export function TwoBodyFieldScene({ run }: { run: FoundationsGravityResponse }) 
   const o = run.line;
   if (m.kind !== "field_on_line" || !o) return null;
   const [m1, m2, d] = [m.m1!, m.m2!, m.d!];
+  // How far along the line the pulls cancel. Very close to a small body, its own part of the map
+  // is too small to draw, and its lines would show only the big body's pull.
+  const along = o.null_point / d;
+  const clear = o.null_between_surfaces && along > 0.03 && along < 0.97;
+  const small = clear ? null : along > 0.5 ? 1 : 0;
   return (
     <Stage
       label="Field lines and equipotentials round two bodies"
-      note="Blue lines show which way a small mass is pulled. Purple lines join places of equal potential (HL): they cross the field lines at right angles, and crowd together where the field is strong. Each body gets 16 lines whatever its mass, so compare spacing round one body only."
+      note={
+        "Blue lines show which way a small mass is pulled. Purple lines join places of equal " +
+        "potential (HL): they cross the field lines at right angles, and crowd together where the " +
+        "field is strong. " +
+        (small === null
+          ? "Each body gets 16 lines whatever its mass, so compare spacing round one body only."
+          : `The pulls cancel so close to body ${small + 1} that its own field is too small to draw here.`)
+      }
     >
       {(W, H) => {
         // Distances to scale; a body too small to see is drawn larger.
@@ -102,7 +118,8 @@ export function TwoBodyFieldScene({ run }: { run: FoundationsGravityResponse }) 
         const frame = { xMin: 0, xMax: W, yMin: 0, yMax: H };
         // Equal steps of potential, with one through the place where the pulls cancel.
         const levels = [-3, -2, -1, 0, 1, 2, 3, 4, 6, 8, 12].map((k) => level * (1 + k / 5));
-        const visible = o.null_between_surfaces && gap[0] < bodies[1]!.x - radii[1]!;
+        // The bodies whose lines are drawn; both still pull on every line.
+        const shown = [0, 1].filter((n) => n !== small);
         return (
           <>
             <path
@@ -115,10 +132,10 @@ export function TwoBodyFieldScene({ run }: { run: FoundationsGravityResponse }) 
               stroke={EQUIPOTENTIAL}
               strokeWidth={1.6}
             />
-            <Lines bodies={bodies} starts={radii} W={W} H={H} />
+            <Lines bodies={bodies} shown={shown} starts={radii} W={W} H={H} />
             <Planet body={bodies[0]!} r={radii[0]!} name="Body 1" />
             <Planet body={bodies[1]!} r={radii[1]!} name="Body 2" />
-            {visible && (
+            {clear && (
               <>
                 <path
                   d={`M${px(gap[0] - 6)} ${H / 2 - 6}l12 12m0 -12l-12 12`}
@@ -146,18 +163,25 @@ export function OneBodyFieldMap({ run }: { run: FoundationsGravityResponse }): R
     <Stage
       id="field-map"
       label="Field lines and equipotentials round the central body"
-      note="Blue lines point the way a small mass is pulled: straight at the centre, and further apart where the field is weaker. The purple circles are equipotentials (HL), equal steps of potential apart. They spread out because the field gets weaker."
+      note={
+        "Blue lines point the way a small mass is pulled: straight at the centre, and further " +
+        "apart where the field is weaker. The purple circles are equipotentials (HL), equal steps " +
+        "of potential apart. They spread out because the field gets weaker." +
+        (ratio > 30 ? " Your orbit is too far out to fit in this picture." : "")
+      }
     >
       {(W, H) => {
         const centre: Body = { x: W / 2, y: H / 2, mass: 1 };
-        const planet = Math.min(W, H) * 0.09;
+        const half = Math.min(W, H) / 2;
+        // Smaller when that brings the orbit inside the picture, but never below 5 pixels.
+        const planet = Math.max(5, Math.min(0.18 * half, (0.85 * half) / ratio));
         const far = Math.hypot(W, H) / 2;
         // V(r) = −GM/r, so V falls to (1 − k/10) of its surface value at r = R/(1 − k/10).
         const circles = [1, 2, 3, 4, 5, 6, 7, 8, 9].map((k) => planet / (1 - k / 10));
         const orbit = planet * ratio;
         return (
           <>
-            <Lines bodies={[centre]} starts={[planet]} W={W} H={H} />
+            <Lines bodies={[centre]} shown={[0]} starts={[planet]} W={W} H={H} />
             <g fill="none" stroke={EQUIPOTENTIAL} strokeWidth={1.6}>
               {circles
                 .filter((r) => r < far)

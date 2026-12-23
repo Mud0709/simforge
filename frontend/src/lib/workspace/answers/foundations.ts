@@ -393,6 +393,11 @@ function intervention(r: InterventionResponse): string | null {
   // A loss this far below the market's size is rounding, not welfare.
   const waste = a.deadweight_loss > 1e-9 * b.total_welfare ? money(a.deadweight_loss) : null;
   const unit = (from: number, to: number) => abs(to - from);
+  if (kind === "minimum_wage" && -a.excess_demand < 1e-3 * a.quantity_supplied)
+    return (
+      "Almost nobody gains or loses from this minimum wage, because it is only just above the " +
+      `free-market wage, ${free}. Nearly everyone who wants a job still has one.`
+    );
   if (kind === "minimum_wage") {
     const even = Math.abs(sellers) <= 1e-9 * b.total_welfare;
     const effect = even
@@ -405,7 +410,7 @@ function intervention(r: InterventionResponse): string | null {
       `Those with a job earn ${unit(b.consumer_price, a.consumer_price)} more, but employers hire ` +
       `${say(a.quantity_traded)} people when ${say(a.quantity_supplied)} want a job, so ` +
       `${say(-a.excess_demand)} go without.` +
-      (waste ? ` ${waste} of welfare is lost.` : "")
+      (waste ? ` At least ${waste} of welfare is lost.` : "")
     );
   }
   if (kind === "tax" || kind === "percentage_tax")
@@ -492,13 +497,20 @@ function banded(r: InequalityResponse): string {
       ? `This tax closes ${percent(1 - r.gini_after / r.gini_before)} of the gap: the Gini ` +
         `coefficient falls from ${shown[0]} to ${shown[1]}. `
       : "This tax hardly changes the gap. ";
-  const [average, last] = [share(rich.average_tax_rate!), share(rich.marginal_tax_rate)];
+  const { allowance = 0, higher_from = 0 } = r.parameters.bands!;
+  const higher = rich.income_before > higher_from;
+  const [average, last] = [
+    share(rich.average_tax_rate!),
+    share(higher ? rich.marginal_tax_rate : r.parameters.tax_rate!),
+  ];
+  const why = higher
+    ? `the higher rate is only for the part of its income above ${say(higher_from)}`
+    : `the first ${say(allowance)} of its income is not taxed`;
   return (
     start +
     (average === last
       ? `The richest group pays ${average} of its income in tax`
-      : `The richest group pays ${average} of its income in tax, not ${last}: the higher rate is only for ` +
-        "the part of its income above the limit") +
+      : `The richest group pays ${average} of its income in tax, not ${last}: ${why}`) +
     (poor.average_tax_rate == null
       ? "."
       : `. The poorest group pays ${share(poor.average_tax_rate)}.`)

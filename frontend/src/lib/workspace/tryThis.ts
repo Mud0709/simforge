@@ -135,7 +135,7 @@ export const TRY_THIS = {
   ],
   inequality: [
     "Set the share of revenue returned to 0. Does the tax still close the gap?",
-    "Raise the tax to 0.5. How much of the gap is left?",
+    "Raise the tax to 0.4. How much of the gap is left?",
     "Give every group the same income. What is the Gini coefficient?",
     "Switch to tax bands. Does the richest group really pay the higher rate on everything?",
   ],
@@ -244,7 +244,7 @@ export const TRY_THIS_BY_CASE = {
     ],
     minimum_wage: [
       "Raise the minimum wage by $2. How many more people can't find a job?",
-      "Make demand less sensitive to the wage (b = 20). Do fewer people lose out?",
+      "Set a wage of $12, then make demand less sensitive to it (b = 20). Do fewer people lose out?",
       "Set the minimum wage below the free-market wage. What does it do?",
     ],
   },

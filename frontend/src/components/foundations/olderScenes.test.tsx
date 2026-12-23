@@ -80,6 +80,11 @@ describe("the collision in a plane", () => {
     expect(screen.getByTestId("scene").parentElement!.textContent).toContain("pass through");
   });
 
+  it("does not claim a collision when no velocity changed", () => {
+    render(<CollisionPlaneScene run={collision([1, 1], [1, 1], [1, 1], [1, 1])} />);
+    expect(screen.getByTestId("scene").parentElement!.textContent).toContain("did not collide");
+  });
+
   it("draws bodies that never meet or never move without breaking", () => {
     for (const r of [
       collision([1, 1], [1, 1], [1, 1], [1, 1]),
@@ -106,6 +111,29 @@ describe("the gravity field maps", () => {
     expect(screen.getByTestId("equipotentials").getAttribute("d")!.length).toBeGreaterThan(1000);
     expect(container.textContent).toContain("Pulls cancel");
     expect(container.innerHTML).not.toMatch(/NaN|Infinity/);
+  });
+
+  it("leaves out the lines of a body too small to have a field at this scale", () => {
+    // The Sun and the Earth: the pulls cancel 0.17% of the way from the Earth.
+    const sun = {
+      setup: { ...setup, m1: 1.99e30, r1: 7e8, m2: 5.97e24, r2: 6.4e6, d: 1.5e11 },
+      line: { null_point: 1.4974e11, null_between_surfaces: true },
+    } as unknown as FoundationsGravityResponse;
+    const { container } = render(<TwoBodyFieldScene run={sun} />);
+    expect(screen.getAllByTestId("field-line")).toHaveLength(16);
+    expect(container.textContent).toContain("cancel so close to body 2");
+    expect(container.textContent).not.toContain("Pulls cancelThe");
+  });
+
+  it("keeps a far orbit inside the picture, or says that it does not fit", () => {
+    const at = (r: number) =>
+      ({
+        setup: { kind: "circular_orbit", r, radius: 1 },
+      }) as unknown as FoundationsGravityResponse;
+    expect(render(<OneBodyFieldMap run={at(6.6)} />).container.textContent).toContain("Your orbit");
+    cleanup();
+    const far = render(<OneBodyFieldMap run={at(400)} />).container;
+    expect(far.textContent).toContain("too far out to fit");
   });
 
   it("spaces a single body's equipotentials by equal steps of −1/r", () => {

@@ -3889,7 +3889,8 @@ references come from secondary sources, not the official guide.
 ## IB Foundations: additions to the first pages (P1, P3, P9, E1-E3, E8, Q1)
 
 No number that a released model gave before has changed, so the versions stay at 1.0.0 and older saved runs
-can still be run again. The golden runs are unchanged.
+can still be run again. The responses of E3, E8 and Q1 gained fields and edited text, so an older run of
+those replays as "within tolerance", not "identical", and their golden digests were pinned again.
 
 ### New calculations
 | Model | Added | Formulas |

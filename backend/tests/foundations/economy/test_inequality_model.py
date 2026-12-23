@@ -346,3 +346,9 @@ def test_one_open_band_is_the_proportional_tax() -> None:
 def test_bands_refused(bands: dict[str, float]) -> None:
     with pytest.raises(ValidationError):
         req(bands=bands)
+
+
+def test_bands_that_tax_everyone_alike_are_not_called_progressive() -> None:
+    flat = {"allowance": 0.0, "higher_from": 25.0, "higher_rate": 0.2}
+    assert "proportional" in run(req(bands=flat)).policy_note
+    assert "progressive" in run(req(bands={})).policy_note
